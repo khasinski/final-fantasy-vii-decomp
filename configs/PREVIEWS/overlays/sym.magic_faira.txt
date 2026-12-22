@@ -1,0 +1,10 @@
+MAGIC_Faira = 0x801B0000; // type:func
+FairaRenderModel = 0x801B0020; // type:func
+FairaAttachToTarget = 0x801B020C; // type:func
+FairaDoubleBufferFlip = 0x801B02BC; // type:func
+FairaMainSetup = 0x801B031C; // type:func
+faira_texture = 0x801B03A4;
+faira_model = 0x801BD3E4;
+faira_matrix = 0x801BD7C8; // absolute:True
+faira_prim_buffer = 0x801BD7E8; // absolute:True
+faira_buffer_ptr = 0x801DD7E8; // absolute:True

@@ -1,0 +1,7 @@
+CHNGMENU_Init = 0x801D0000; // type:func
+CHNGMENU_Main = 0x801D00C4; // type:func
+CHNGMENU_Noop = 0x801D01BC; // type:func
+g_ChngMenuState = 0x801D01C4;
+g_ChngWindows = 0x801D01C8;
+g_ChngUnderConstruction = 0x801D01D8;
+g_ChngMenuTables = 0x801D01E0;

@@ -1,0 +1,67 @@
+name: eqipmenu (MENU/EQIPMENU.MNU) - Final Fantasy VII (USA) PREVIEWS
+sha1: 5800c3554e1a0e7c6159d2ab6bf69dc5f47ede89
+options:
+  basename: eqipmenu
+  target_path: original/PREVIEWS/overlays/eqipmenu.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/eqipmenu
+  src_path: src/PREVIEWS/overlays/eqipmenu
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/eqipmenu.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: True
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.eqipmenu.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.eqipmenu.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.eqipmenu.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Loaded at 0x801D0000; 0x15678 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x124..0x6310.
+segments:
+  - name: eqipmenu
+    type: code
+    start: 0x0
+    vram: 0x801D0000
+    align: 4
+    subalign: 4
+    bss_size: 0xEE74
+    subsegments:
+      - [0x0, .rodata, eqipmenu]
+      - [0x124, c, eqipmenu]
+      - [0x6310, .data, eqipmenu]
+      - { type: .bss, vram: 0x801D6804, name: eqipmenu }
+
+  - [0x6804]

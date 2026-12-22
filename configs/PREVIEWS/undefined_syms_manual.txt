@@ -1,0 +1,5 @@
+/* Linker symbols no object defines. */
+_gp = 0x80062BB0;
+previews_D_8009C780 = 0x8009C780;
+previews_D_801D6788 = 0x801D6788;
+previews_D_8009C774 = 0x8009C774;

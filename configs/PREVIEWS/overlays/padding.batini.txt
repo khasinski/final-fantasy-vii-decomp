@@ -1,0 +1,2 @@
+# Garbage after g_BattleTypeMap, see tools/scripts/fit_image.py
+0x4D: 14 00 80

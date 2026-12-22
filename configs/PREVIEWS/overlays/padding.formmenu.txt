@@ -1,0 +1,2 @@
+# Garbage after the last string, see tools/scripts/fit_image.py
+0x196: 1d 80

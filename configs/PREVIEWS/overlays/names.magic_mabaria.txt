@@ -1,0 +1,17 @@
+/* Names only the C of this module uses (linker addresses). */
+RotMatrixYXZ = 0x8003BFCC;
+BattleEffectRegister = 0x800BC660;
+BattleModelAddPrims = 0x800D2E4C;
+BattleGetPartPosition = 0x800D3E0C;
+MagicAnimationRegister = 0x800D6290;
+BattleAkaoCommand = 0x800D6440;
+BattleQueueTargetImpact = 0x800D65C0;
+g_BattleWorldView = 0x800F9C9C;
+g_BattleEffectCursor = 0x80150CF8;
+g_cDb = 0x80150E0C;
+g_BattleModels = 0x80150F2C;
+g_BattleEffectCount = 0x801616C8;
+g_BattleEffectSlots = 0x80161FBC;
+mabaria_model_desc = 0x801B0C90;
+mabaria_base_scale = 0x801B0CA0;
+mabaria_base_fade = 0x801B0CA4;

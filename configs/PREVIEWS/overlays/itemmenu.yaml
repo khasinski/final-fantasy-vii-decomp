@@ -1,0 +1,68 @@
+name: itemmenu (MENU/ITEMMENU.MNU) - Final Fantasy VII (USA) PREVIEWS
+sha1: 8d34fc1b0c31a10cbaf6a64bf9a663a4fd3a06b8
+options:
+  basename: itemmenu
+  target_path: original/PREVIEWS/overlays/itemmenu.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/itemmenu
+  src_path: src/PREVIEWS/overlays/itemmenu
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/itemmenu.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: True
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.itemmenu.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.itemmenu.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.itemmenu.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: itemmenu (MENU/ITEMMENU.MNU)
+# Loaded at 0x801D0000; 0x4208 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x1E8..0x33D0.
+segments:
+  - name: itemmenu
+    type: code
+    start: 0x0
+    vram: 0x801D0000
+    align: 4
+    subalign: 4
+    bss_size: 0x29C
+    subsegments:
+      - [0x0, .rodata, itemmenu]
+      - [0x1E8, c, itemmenu]
+      - [0x33D0, .data, itemmenu]
+      - { type: .bss, vram: 0x801D3F6C, name: itemmenu }
+
+  - [0x3F6C]

@@ -1,0 +1,4 @@
+# Garbage between short strings, see tools/scripts/fit_image.py
+0x1A919: 21 e3 75
+0x1A92A: 20 20
+0x1ACDE: 6f 76

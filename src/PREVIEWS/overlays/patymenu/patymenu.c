@@ -1,0 +1,103 @@
+//! PSYQ=3.3 CC1=2.7.2
+#include "menu/menu.h"
+
+// The portraits on the developers' drive, no longer used
+char* g_PatyPortraitFiles[14] = {
+    "x:\\master\\menu\\data\\cloud.tim",
+    "x:\\master\\menu\\data\\barre.tim",
+    "x:\\master\\menu\\data\\tifa.tim",
+    "x:\\master\\menu\\data\\earith.tim",
+    "x:\\master\\menu\\data\\red.tim",
+    "x:\\master\\menu\\data\\yufi.tim",
+    "x:\\master\\menu\\data\\ketc.tim",
+    "x:\\master\\menu\\data\\bins.tim",
+    "x:\\master\\menu\\data\\cido.tim",
+    "x:\\master\\menu\\data\\pcloud.tim",
+    "x:\\master\\menu\\data\\pcefi.tim",
+    "x:\\master\\menu\\data\\aya.tim",
+    "x:\\master\\menu\\data\\aya.tim",
+    "x:\\master\\menu\\data\\choco.tim",
+};
+s32 g_PatyCursor; // selected party slot
+u8 g_PatyBuffer[4916];
+u_long g_PatyFontVramBackup[2560];
+u_long g_PatyAvatarVramBackup[3264];
+
+// The portraits of all characters go over the party's portraits and the font.
+void PATYMENU_Init(void) {
+    s32 unused[2];
+
+    SysMenuStoreAvatarVram(g_PatyAvatarVramBackup);
+    DrawSync(0);
+    SysMenuStoreFontVram(g_PatyFontVramBackup);
+    DrawSync(0);
+    SysMenuLoadAvatars();
+    DrawSync(0);
+}
+
+static void RestoreVram(void) {
+    SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
+    DrawSync(0);
+    SysMenuRestoreAvatarVram(g_PatyAvatarVramBackup);
+    DrawSync(0);
+    SysMenuRestoreFontVram(g_PatyFontVramBackup);
+    DrawSync(0);
+}
+
+// Debug party editor. Up/Down pick a slot, Left/Right cycle through the
+// characters and "empty", Circle swaps front and back row, Cross leaves.
+// Young Cloud and Sephiroth have no portrait here: their id is shown instead.
+void PATYMENU_Main(void) {
+    MenuRect win;
+    RECT tw;
+    s32 i;
+
+    SysMenuDrawMenuList(g_MenuRenderBufferIndex);
+    SysMenuDrawCursor(16, g_PatyCursor * 56 + 52);
+    for (i = 0; i < NUM_PARTY; i++) {
+        if ((s8)Savemap.partyID[i] != -1 && Savemap.partyID[i] < NUM_CHARACTERS) {
+            SysMenuDrawString(160, i * 56 + 56, Savemap.party[Savemap.partyID[i]].name, 7);
+        } else {
+            SysMenuDrawDigitsWithoutLeadingZeroes(160, i * 56 + 56, Savemap.partyID[i], 5, 7);
+        }
+        if ((s8)Savemap.partyID[i] != -1 && Savemap.partyID[i] < NUM_CHARACTERS) {
+            SysMenuDrawAvatar2(((Savemap.party[Savemap.partyID[i]].order ^ 1) & 1) * 24 + 80, i * 56 + 36, 48, 48,
+                               Savemap.partyID[i] < 5 ? 0 : 48, (u8)(Savemap.partyID[i] % 5) * 48, 48, 48,
+                               Savemap.partyID[i], 0);
+        }
+        setRECT(&tw, 0, 0, 256, 256);
+        SysMenuSetDrawMode(0, 1, 0x7F, &tw);
+        SysMenuSetWindowRect(&win, 0, i * 56 + 32, 364, 56);
+        SysMenuDrawWindow(&win);
+    }
+    if (g_Pad0KeysRepeat & PAD_DOWN) {
+        g_PatyCursor = (g_PatyCursor + 1) % NUM_PARTY;
+    }
+    if (g_Pad0KeysRepeat & PAD_UP) {
+        if (--g_PatyCursor < 0) {
+            g_PatyCursor = NUM_PARTY - 1;
+        }
+    }
+    if (g_Pad0KeysRepeat & PAD_RIGHT) {
+        Savemap.partyID[g_PatyCursor]++;
+        if (Savemap.partyID[g_PatyCursor] == CHAR_SEPHIROTH + 1) {
+            Savemap.partyID[g_PatyCursor] = CHAR_EMPTY;
+        }
+    }
+    if (g_Pad0KeysRepeat & PAD_LEFT) {
+        Savemap.partyID[g_PatyCursor]--;
+        if ((s8)Savemap.partyID[g_PatyCursor] == -2) {
+            Savemap.partyID[g_PatyCursor] = CHAR_SEPHIROTH;
+        }
+    }
+    if (g_Pad0KeysRepeat & PAD_CIRCLE) {
+        Savemap.party[Savemap.partyID[g_PatyCursor]].order ^= 1;
+    }
+    if (g_Pad0KeysRepeat & PAD_CROSS) {
+        SysMenuSetMenuListAnimation(5, 0);
+        SysMenuLoadMenuFileById(0);
+        SysMenuLoadParty();
+        g_PartyLimitsPending = 1;
+        RestoreVram();
+    }
+}

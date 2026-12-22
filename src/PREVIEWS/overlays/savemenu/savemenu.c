@@ -1,0 +1,899 @@
+//! PSYQ=3.3 CC1=2.7.2
+
+#include <game.h>
+#include <libapi.h>
+#include <libgpu.h>
+#include <kernel.h>
+#include <romio.h>
+
+#include "menu/savemenu.h"
+#include <libetc.h>
+
+// The states are also the indices of their cursor tables.
+typedef enum {
+    SAVE_STATE_SLOT = 0,
+    SAVE_STATE_FILE = 1,
+    SAVE_STATE_CHECKING = 2,
+    SAVE_STATE_CHECKING_WAIT = 3,
+    SAVE_STATE_SAVING = 4,
+    SAVE_STATE_FORMAT = 6,
+    SAVE_STATE_CONFIRM = 7,
+} SaveMenuState;
+
+#define SHIFT_JIS_DIGITS 0x66 // of shiftJis_table
+
+typedef enum {
+    SAVE_FADE_DONE = -1,
+    SAVE_FADE_IN = 0,
+    SAVE_FADE_ACTIVE = 1,
+    SAVE_FADE_OUT = 2,
+} SaveFadeState;
+
+static s16 SaveCheckFile(s32 saveId);
+
+s32 g_SaveFadeBrightness = 255;
+MenuRect g_SaveSlotWindow = {150, 93, 64, 32};
+MenuRect g_SaveConfirmWindow = {104, 86, 156, 47};
+u8 g_SaveFlags[4] = {0, 0, 0, 0};
+u8 buster_tim[] = {
+#include "savemenu/buster_tim.inc"
+};
+u8 g_SaveTitle[8] = _S("セーブ"); // "Save"
+MenuRect g_SaveFileWindows[3] = {
+    {278, 4, 86, 36},
+    {184, 40, 180, 24},
+    {0, 0, 364, 64},
+};
+MenuRect g_SaveTitleWindow = {278, 5, 86, 24};
+u8 g_SaveSjisStar[] = "＊";
+// The characters of the game's font in Shift-JIS, for the titles of the save files
+u8 shiftJis_table[] = "バばビびブぶベべボぼガがギぎグぐゲげゴごザざジじズずゼぜゾぞダだヂぢヅづデでドどヴパ"
+                      "ぱピぴプぷペぺポぽ０１２３４５６７８９、。　ハはヒひフふヘへホほカかキきクくケけコこ"
+                      "サさシしスすセせソそタたチちツつテてトとウうアあイいエえオおナなニにヌぬネねノのマま"
+                      "ミみムむメめモもラらリりルるレれロろヤやユゆヨよワわンんヲをッっャゃュゅョょァぁィぃ"
+                      "ゥぅェぇォぉ！？『』．＋ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ・＊ー～"
+                      "…％／：＆【】\x86\xA5→αβ「」（）－＝＊＊＊\x85\xAB\0\0必殺技地獄火炎裁雷大怒斬鉄剣槍海衝"
+                      "聖審判転生改暗黒釜天崩壊零式自爆使放射臭息死宣告凶破晄撃画龍晴点睛超究武神覇癒風邪気"
+                      "封印吹烙星守護命鼓動福音掌打水面蹴乱闘合体疾迅明鏡止抜山蓋世血祭鎧袖一触者滅森羅万象"
+                      "装備器攻魔法召喚獣呼出持相手物確率弱投付与変化片方行決定分直前真似覚列後位置防御発回"
+                      "連続敵全即効果尾毒消金針乙女興奮剤鎮静能薬英雄榴弾右腕砂時計糸戦惑草牙南極冷結晶電鳥"
+                      "角有害質爪光月反巨目砲重力球空双野菜実兵単毛茶色髪\0\0\0\0安香花会員蜂蜜館下着入先不"
+                      "子供屋商品景交換階模型部離場所仲間無制限殿様秘氷河図何材料雪上進事古代種鍵娘紙町住奥"
+                      "眠楽最初村雨釘陸吉揮叢雲軍異常通威父蛇矛青偃刀戟十字裏車円輪卍折鶴倶戴螺貝突銀玉正宗"
+                      "具甲烈属性吸収半減土高級状態縁闇睡石徐々的指混呪開始歩復盗小治理同速遅逃去視複味沈黙"
+                      "還倍数瀕取返人今差誰当拡散飛以外暴避振身中旋津波育機械擲炉新両本君洞内作警特殊板強穴"
+                      "隊族亡霊鎖足刃頭怪奇虫跳侍左首潜長親衛塔宝条像忍謎般見報充填完了銃元経験値終獲得名悲"
+                      "蛙操成費背切替割\0\0由閉記憶選番街底忘都過艇路運搬船墓心港末宿西道艦家乗竜巻迷宮絶壁"
+                      "支社久件想秒予多落受組余系標起迫日勝形引現解除磁互口廃棄汚染液活令副隠主斉登温泉百段"
+                      "熱走急降奪響嵐移危戻遠吠軟骨言葉震叫噴舞狩粉失敗眼激盤逆鱗踏喰盾叩食凍退木吐線魅押潰"
+                      "曲翼教皇太陽界案挑援赤往殴意東北参知聞来仕別集信用思毎悪枯考然張好伍早各独配腐話帰永"
+                      "救感故売浮市加流約宇礼束母男年待宙立残俺少精士私険関倒休我許郷助要問係旧固荒稼良議導"
+                      "夢追説声任柱満未顔旅";
+// The memory card icons, one for each save slot
+u8 save_icon_tims[] = {
+#include "savemenu/save_icon_tims.inc"
+};
+s32 g_TitleResult;
+u8 g_SaveWork[4];
+s32 g_SaveScanCount;
+s32 g_SaveTimer;
+s32 g_SaveScanInitial;
+s32 g_SaveScanFileIndex;
+s32 g_SaveFadeState;
+s32 g_SaveBufferIndex;
+s32 g_SaveStandalone; // opened by the field script, not from the main menu
+DRAWENV g_SaveDrawEnv[2];
+DISPENV g_SaveDispEnv[2];
+MenuTable g_SaveMenuTables[10];
+s32 g_SaveState;
+OT_TYPE* g_SaveActiveOT;
+OT_TYPE* g_SaveOrderingTable[2][1];
+s32 g_SaveCardWait; // frames in which a missing card may still be found
+SaveHeader g_SaveHeaders[NUM_SAVE_FILES_PER_CARD];
+s32 g_SaveSlot;
+
+static void PlaySfx(u16 id) {
+    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
+    g_AkaoCmd.params[0] = id;
+    g_AkaoCmd.params[1] = id;
+    AkaoExec();
+}
+
+static s32 SaveMenuDoFade(s32 fadeDirection) {
+    RECT rect;
+
+    setTile(g_PolyPtr.tile);
+    SetSemiTrans(g_PolyPtr.tile, 1);
+    g_PolyPtr.tile->x0 = 0;
+    g_PolyPtr.tile->y0 = 0;
+    g_PolyPtr.tile->w = 384;
+    g_PolyPtr.tile->h = 232;
+    g_PolyPtr.tile->r0 = g_SaveFadeBrightness;
+    g_PolyPtr.tile->g0 = g_SaveFadeBrightness;
+    g_PolyPtr.tile->b0 = g_SaveFadeBrightness;
+    AddPrim(g_CurrentOT, g_PolyPtr.tile++);
+    setRECT(&rect, 0, 0, 255, 255);
+    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
+    g_SaveFadeBrightness += fadeDirection;
+    if (g_SaveFadeBrightness < 0) {
+        g_SaveFadeBrightness = 0;
+    }
+    if (g_SaveFadeBrightness > 255) {
+        g_SaveFadeBrightness = 255;
+    }
+    return g_SaveFadeBrightness;
+}
+
+static void SAVEMENU_Init(u8 standalone) {
+    g_SaveCardWait = 240;
+    g_SaveStandalone = standalone;
+    g_SaveState = SAVE_STATE_SLOT;
+    SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_SLOT], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0);
+    SysMenuStoreAvatarVram(g_SaveAvatarVramBackup);
+    SysMenuStoreFontVram(g_SaveFontVramBackup);
+    SysMenuLoadAvatars();
+    SaveInitCardEvents();
+}
+
+static void SaveMenuClose(void) {
+    SysMenuRestoreAvatarVram(g_SaveAvatarVramBackup);
+    SysMenuRestoreFontVram(g_SaveFontVramBackup);
+    SaveCleanupCardEvents();
+}
+
+int SAVEMENU_HandleSave(s32 counter) {
+    MenuRect win;
+    RECT rect;
+    s32 width;
+    s32 promptWidth;
+    s32 formatStatus;
+    s32 i;
+    s32 green;
+    s32 red;
+    s32 rows;
+    s32 saveId;
+    s8 choice;
+
+    if (g_SaveStandalone == 0) {
+        SysMenuDrawMenuList(g_MenuRenderBufferIndex);
+    } else if (g_SaveFadeState == SAVE_FADE_IN) {
+        if (SaveMenuDoFade(-TITLE_FADE_STEP) == 0) {
+            g_SaveFadeState = SAVE_FADE_ACTIVE;
+        }
+    } else if (g_SaveFadeState == SAVE_FADE_OUT) {
+        if (SaveMenuDoFade(TITLE_FADE_STEP) == 255) {
+            g_SaveFadeState = SAVE_FADE_DONE;
+        }
+    }
+    if (!SysMenuGetMenuListState() || (g_SaveStandalone && g_SaveFadeState == SAVE_FADE_ACTIVE)) {
+        if (!(u8)SysMenuIsWindowActive()) {
+            if (g_SaveState >= SAVE_STATE_SLOT && g_SaveState < SAVE_STATE_CHECKING) {
+                SaveFetchAllCardStatus(counter);
+            }
+            if (g_SaveCardWait) {
+                g_SaveCardWait--;
+            }
+        }
+    }
+    SysMenuDebugMark(0x80);
+    switch (g_SaveState) {
+    case SAVE_STATE_SLOT:
+        SysMenuDrawCursor(g_SaveSlotWindow.x - 18,
+                          g_SaveSlotWindow.y + 6 + (g_SaveMenuTables[SAVE_STATE_SLOT].row * 12));
+        SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_SLOT], 7);
+        SysMenuDraw8widthFont(g_SaveSlotWindow.x + 8, g_SaveSlotWindow.y + 6, g_SaveLabels[SAVE_STR_SLOT_1],
+                              -(g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] != 0) & 7);
+        SysMenuDraw8widthFont(g_SaveSlotWindow.x + 8, g_SaveSlotWindow.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
+                              -(g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] != 0) & 7);
+        setRECT(&rect, 0, 0, 256, 256);
+        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuDrawWindow(&g_SaveSlotWindow);
+        break;
+    case SAVE_STATE_CONFIRM:
+        SysMenuDrawCursor(g_SaveConfirmWindow.x + 22,
+                          21 + g_SaveConfirmWindow.y + g_SaveMenuTables[SAVE_STATE_CONFIRM].row * 12);
+        setRECT(&rect, 0, 0, 256, 256);
+        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuDrawString(g_SaveConfirmWindow.x + 10, g_SaveConfirmWindow.y + 6, g_SaveLabels[SAVE_STR_CONFIRM_SAVE],
+                          7);
+        SysMenuDrawString(g_SaveConfirmWindow.x + 48, g_SaveConfirmWindow.y + 19, g_SaveLabels[SAVE_STR_YES], 7);
+        SysMenuDrawString(g_SaveConfirmWindow.x + 48, g_SaveConfirmWindow.y + 31, g_SaveLabels[SAVE_STR_NO], 7);
+        SysMenuDrawWindow(&g_SaveConfirmWindow);
+        /* fallthrough */
+    case SAVE_STATE_FILE:
+        if (!g_MemCardSlotStatus[g_SaveMenuTables[SAVE_STATE_SLOT].row][CARD_STATUS_INSERTED]) {
+            g_SaveState = SAVE_STATE_SLOT;
+        } else {
+            SysMenuSavePoly();
+            if (g_SaveStandalone == 0) {
+                SysMenuSetPoly(buster_tim + g_MenuRenderBufferIndex * SAVE_POLY_BUFFER_SIZE);
+            } else {
+                SysMenuSetPoly(buster_tim + g_SaveBufferIndex * SAVE_POLY_BUFFER_SIZE);
+            }
+            if (g_SaveState != SAVE_STATE_CONFIRM || (counter & 2)) {
+                SysMenuDrawCursor(8, (g_SaveMenuTables[SAVE_STATE_FILE].row * 64) + 56);
+            }
+            rows = !g_SaveMenuTables[SAVE_STATE_FILE].scrolling ? 3 : 4;
+            for (i = 0; i < rows; i++) {
+                if ((g_SaveSlotMask >> (i + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset)) & 1) {
+                    SysMenuStoreWindowColor();
+                    SaveDrawSlot(0, i * 64 + 29 + g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY * 8,
+                                 i + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset);
+                    SysMenuRestoreWindowColor();
+                } else {
+                    SysMenuDrawString(50, i * 64 + 55 + g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY * 8,
+                                      g_SaveLabels[SAVE_STR_EMPTY], 6);
+                    SysMenuCopyWindowRect(&win, &g_SaveFileWindows[2]);
+                    SysMenuMoveWindowRect(&win, 0, i * 64 + 29 + g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY * 8);
+                    SysMenuDrawWindow(&win);
+                }
+            }
+            SysMenuDebugMark(0x80);
+            setRECT(&rect, 0, 29, 364, 195);
+            if (g_SaveStandalone == 0) {
+                SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
+            } else {
+                SysMenuSetDrawenv(&g_SaveDrawEnv[g_SaveBufferIndex], &rect);
+            }
+            SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_FILE], 7);
+            SysMenuDrawString(210, 11, g_SaveLabels[SAVE_STR_FILE], 6);
+            SysMenuDrawString(252, 11,
+                              g_SaveLabels[SAVE_STR_NUMBERS + g_SaveMenuTables[SAVE_STATE_FILE].row +
+                                           g_SaveMenuTables[SAVE_STATE_FILE].rowOffset],
+                              7);
+            SysMenuSetWindowRect(&win, 200, 5, 78, 24);
+            SysMenuDrawWindow(&win);
+            SysMenuRestorePoly();
+        }
+        break;
+    case SAVE_STATE_CHECKING:
+    case SAVE_STATE_CHECKING_WAIT:
+        if (g_SaveState == SAVE_STATE_CHECKING) {
+            red = 64;
+            green = 32;
+            i = 160;
+        } else {
+            red = 224;
+            green = 128;
+            i = 0;
+        }
+        SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_CHECKING_CARD], 7);
+        if (g_SaveScanInitial == 0) {
+            SysMenuDrawProgressBar(122, 117, (g_SaveScanFileIndex + 1) * 8, 8, red, green, i);
+            setRECT(&rect, 0, 0, 255, 255);
+            SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+        }
+        SysMenuSetWindowRect(&win, 112, 109, 140, 24);
+        SysMenuDrawWindow(&win);
+        break;
+    case SAVE_STATE_SAVING:
+        width = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_SAVING]) + 16;
+        SysMenuDrawString(190 - width / 2, 115, g_SaveLabels[SAVE_STR_SAVING], 7);
+        SysMenuSetWindowRect(&win, 182 - width / 2, 109, width, 24);
+        SysMenuDrawWindow(&win);
+        break;
+    case SAVE_STATE_FORMAT:
+        SysMenuDrawString(10, 11, g_SaveFormatStrings[SAVE_FORMAT_STR_UNFORMATTED], 7);
+        promptWidth = SysGetSingleStringWidth(g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT]) + 16;
+        SysMenuDrawString(190 - promptWidth / 2, 91, g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT], 7);
+        SysMenuDrawString(228 - promptWidth / 2, 104, g_SaveLabels[SAVE_STR_YES], 7);
+        SysMenuDrawString(228 - promptWidth / 2, 116, g_SaveLabels[SAVE_STR_NO], 7);
+        SysMenuDrawCursor(200 - promptWidth / 2, 107 + (g_SaveMenuTables[SAVE_STATE_FORMAT].row * 12));
+        SysMenuSetWindowRect(&win, 182 - promptWidth / 2, 85, promptWidth, 48);
+        SysMenuDrawWindow(&win);
+        break;
+    }
+    if (g_SaveStandalone != 0) {
+        SysMenuDebugMark(0x80);
+        SysMenuDrawString(294, 11, g_SaveTitle, 7);
+        SysMenuDrawWindow(&g_SaveTitleWindow);
+    }
+    SysMenuSetWindowRect(&win, 0, 5, 364, 24);
+    SysMenuDrawWindow(&win);
+    if (!(g_SaveStandalone == 0 && !SysMenuGetMenuListState()) &&
+        (g_SaveStandalone == 0 || g_SaveFadeState != SAVE_FADE_ACTIVE)) {
+        return;
+    }
+    if ((u8)SysMenuIsWindowActive()) {
+        return;
+    }
+    switch (g_SaveState) {
+    case SAVE_STATE_SLOT:
+        if (g_Pad0KeysPressed & PAD_CIRCLE) {
+            if (g_MemCardSlotStatus[g_SaveMenuTables[SAVE_STATE_SLOT].row][CARD_STATUS_INSERTED]) {
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
+                if (g_MemCardSlotStatus[g_SaveMenuTables[SAVE_STATE_SLOT].row][CARD_STATUS_UNFORMATTED]) {
+                    g_SaveState = SAVE_STATE_FORMAT;
+                    SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_FORMAT], 0, 1, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1,
+                                             0);
+                } else {
+                    g_SaveState = SAVE_STATE_CHECKING;
+                    g_SaveScanFileIndex = 0;
+                    g_SaveScanCount = 0;
+                    g_SaveSlotMask = 0;
+                    g_SaveScanInitial = 1;
+                    g_SaveTimer = 60;
+                    SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_FILE], 0, 0, 1, 3, 0, 0, 1,
+                                             NUM_SAVE_FILES_PER_CARD, 0, 0, 0, 0, 0);
+                }
+            } else {
+                PlaySfx(SFX_MENU_BAD);
+                SysMenuRequestAddWindow(!g_SaveCardWait ? g_SaveErrorStrings[SAVE_ERROR_STR_NO_CARD]
+                                                        : g_SaveFormatStrings[SAVE_FORMAT_STR_DETECTING],
+                                        7);
+            }
+        } else {
+            SysMenuHandleButtons(&g_SaveMenuTables[SAVE_STATE_SLOT]);
+            if (g_SaveStandalone != 0) {
+                if (g_Pad0KeysPressed & PAD_CROSS) {
+                    PlaySfx(SFX_MENU_BACK);
+                    g_SaveFadeState = SAVE_FADE_OUT;
+                }
+            } else if (g_Pad0KeysPressed & PAD_CROSS) {
+                PlaySfx(SFX_MENU_BACK);
+                SaveMenuClose();
+                SysMenuSetMenuListAnimation(5, 0);
+                SysMenuLoadMenuFileById(0);
+            }
+        }
+        break;
+    case SAVE_STATE_FILE:
+        i = g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY;
+        SaveHandleScrollCursor(&g_SaveMenuTables[SAVE_STATE_FILE]);
+        if ((g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY == 0) && (i == 0)) {
+            if (g_Pad0KeysPressed & PAD_CIRCLE) {
+                g_SaveState = SAVE_STATE_CONFIRM;
+                SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_CONFIRM], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
+            } else if (g_Pad0KeysPressed & PAD_CROSS) {
+                PlaySfx(SFX_MENU_BACK);
+                g_SaveState = SAVE_STATE_SLOT;
+            }
+        }
+        break;
+    case SAVE_STATE_CHECKING:
+        if (g_SaveTimer == 0) {
+            if (g_SaveScanInitial) {
+                g_SaveTimer = 0;
+                g_SaveScanInitial = 0;
+                g_SaveSlotMask = GetSaveSlotMask(g_SaveMenuTables[SAVE_STATE_SLOT].row);
+            } else {
+                i = 0;
+                if ((g_SaveSlotMask >> g_SaveScanFileIndex) & 1) {
+                    i = SaveFetchHeader(g_SaveMenuTables[SAVE_STATE_SLOT].row, g_SaveScanFileIndex);
+                }
+                g_SaveScanFileIndex++;
+                if (i) {
+                    g_SaveState = SAVE_STATE_SLOT;
+                    SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_UNREADABLE], 2);
+                }
+                if (g_SaveScanFileIndex == NUM_SAVE_FILES_PER_CARD) {
+                    g_SaveScanFileIndex = NUM_SAVE_FILES_PER_CARD - 1;
+                    g_SaveState = SAVE_STATE_CHECKING_WAIT;
+                    g_SaveTimer = TITLE_TRANSITION_DELAY;
+                    PlaySfx(SFX_MENU_CONFIRMED);
+                }
+            }
+        } else {
+            g_SaveTimer--;
+        }
+        break;
+    case SAVE_STATE_CHECKING_WAIT:
+        if (g_SaveTimer == 0) {
+            g_SaveState = SAVE_STATE_FILE;
+        }
+        g_SaveTimer--;
+        break;
+    case SAVE_STATE_SAVING:
+        if (g_SaveTimer != 0) {
+            g_SaveTimer--;
+            return;
+        }
+        g_SaveState = SAVE_STATE_FILE;
+        saveId = g_SaveMenuTables[SAVE_STATE_FILE].row + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset;
+        if (g_SaveMenuTables[SAVE_STATE_SLOT].row != 0) {
+            saveId |= CARD_PORT_STRIDE;
+        }
+        if (!SaveCheckFile(saveId)) {
+            PlaySfx(SFX_MEMCARD_LOADED);
+            SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_SAVED], 7);
+            g_SaveSlotMask |=
+                1 << (g_SaveMenuTables[SAVE_STATE_FILE].row + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset);
+        } else {
+            PlaySfx(SFX_MENU_BAD);
+            SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_CARD_FULL], 7);
+        }
+        break;
+    case SAVE_STATE_FORMAT:
+        SysMenuHandleButtons(&g_SaveMenuTables[SAVE_STATE_FORMAT]);
+        if (g_Pad0KeysPressed & PAD_CIRCLE) {
+            if (g_SaveMenuTables[SAVE_STATE_FORMAT].row) {
+                g_SaveState = SAVE_STATE_SLOT;
+                PlaySfx(SFX_MENU_BACK);
+            } else {
+                if (g_SaveMenuTables[SAVE_STATE_SLOT].row) {
+                    formatStatus = format("bu10:");
+                } else {
+                    formatStatus = format("bu00:");
+                }
+                g_SaveState = SAVE_STATE_SLOT;
+                if (formatStatus == 1) {
+                    g_MemCardSlotStatus[g_SaveMenuTables[SAVE_STATE_SLOT].row][CARD_STATUS_UNFORMATTED] = 0;
+                    SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], 7);
+                    PlaySfx(SFX_MEMCARD_LOADED);
+                } else {
+                    SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], 7);
+                    PlaySfx(SFX_MENU_BAD);
+                }
+            }
+        } else if (g_Pad0KeysPressed & PAD_CROSS) {
+            g_SaveState = SAVE_STATE_SLOT;
+            PlaySfx(SFX_MENU_BACK);
+        }
+        break;
+    case SAVE_STATE_CONFIRM:
+        if (g_Pad0KeysPressed & PAD_CIRCLE) {
+            choice = g_SaveMenuTables[SAVE_STATE_CONFIRM].row;
+            switch (g_SaveMenuTables[SAVE_STATE_CONFIRM].row) {
+            case 0: // yes
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
+                g_SaveState = SAVE_STATE_SAVING;
+                g_SaveTimer = TITLE_TRANSITION_DELAY;
+                break;
+            case 1: // no
+                PlaySfx(SFX_MENU_BACK);
+                g_SaveState = SAVE_STATE_FILE;
+                break;
+            }
+        } else if (g_Pad0KeysPressed & PAD_CROSS) {
+            g_SaveState = SAVE_STATE_FILE;
+            PlaySfx(SFX_MENU_BACK);
+        } else {
+            SysMenuHandleButtons(&g_SaveMenuTables[SAVE_STATE_CONFIRM]);
+        }
+        break;
+    }
+}
+
+s32 SAVEMENU_Main(void) {
+    s32 ret;
+    s32 i;
+
+    SysMenuCreateDrawenvDispenv(g_SaveDrawEnv, g_SaveDispEnv);
+    i = 0;
+    g_SaveFadeState = SAVE_FADE_IN;
+    SAVEMENU_Init(1);
+    g_SaveBufferIndex = 0;
+    while (1) {
+        InputUpdateKeyStates();
+        SysMenuSetPoly(g_MenuPolyBuffers[g_SaveBufferIndex]);
+        g_SaveActiveOT = g_SaveOrderingTable[g_SaveBufferIndex];
+        ClearOTag(g_SaveActiveOT, 1);
+        SysMenuSetOtag(g_SaveActiveOT);
+        SysMenuDrawAddWindow();
+        ret = SAVEMENU_HandleSave(i);
+        if (g_SaveFadeState == SAVE_FADE_DONE) {
+            break;
+        }
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&g_SaveDispEnv[g_SaveBufferIndex]);
+        PutDrawEnv(&g_SaveDrawEnv[g_SaveBufferIndex]);
+        DrawOTag(g_SaveActiveOT);
+        g_SaveBufferIndex ^= 1;
+        i++;
+    }
+    SaveMenuClose();
+    VSync(0);
+    PutDispEnv(&g_SaveDispEnv[0]);
+    PutDrawEnv(&g_SaveDrawEnv[0]);
+    VSync(0);
+    PutDispEnv(&g_SaveDispEnv[1]);
+    PutDrawEnv(&g_SaveDrawEnv[1]);
+    return ret;
+}
+
+u16 SaveCalcChecksum(u16 len, u8* data) {
+    u16 i, j;
+    s32 sum = 0xFFFF;
+    for (i = 0; i < len; i++) {
+        sum ^= data[i] << 8;
+        for (j = 0; j < 8; j++) {
+            if (sum & 0x8000) {
+                sum = (sum * 2) ^ 0x1021;
+            } else {
+                sum *= 2;
+            }
+        }
+    }
+    return ~sum;
+}
+
+void SaveInitCardEvents(void) {
+    s32 i;
+
+    if (g_MemcardInitialized == 0) {
+        EnterCriticalSection();
+        g_MemcardEvents[0] = OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, NULL);
+        g_MemcardEvents[1] = OpenEvent(SwCARD, EvSpERROR, EvMdNOINTR, NULL);
+        g_MemcardEvents[2] = OpenEvent(SwCARD, EvSpTIMOUT, EvMdNOINTR, NULL);
+        g_MemcardEvents[3] = OpenEvent(SwCARD, EvSpNEW, EvMdNOINTR, NULL);
+        g_MemcardEvents[4] = OpenEvent(HwCARD, EvSpIOE, EvMdNOINTR, NULL);
+        g_MemcardEvents[5] = OpenEvent(HwCARD, EvSpERROR, EvMdNOINTR, NULL);
+        g_MemcardEvents[6] = OpenEvent(HwCARD, EvSpTIMOUT, EvMdNOINTR, NULL);
+        g_MemcardEvents[7] = OpenEvent(HwCARD, EvSpNEW, EvMdNOINTR, NULL);
+        InitCARD(1);
+        StartCARD();
+        ChangeClearPAD(0);
+        _bu_init();
+        _card_auto(0);
+        for (i = 0; i < 8; i++) {
+            EnableEvent(g_MemcardEvents[i]);
+        }
+        ExitCriticalSection();
+        g_MemcardInitialized = 1;
+    }
+    for (i = 0; i < 2; i++) {
+        g_MemCardSlotStatus[i][CARD_STATUS_INSERTED] = 0;
+        g_MemCardSlotStatus[i][CARD_STATUS_ERROR] = 0;
+        g_MemCardSlotStatus[i][CARD_STATUS_UNFORMATTED] = 0;
+    }
+}
+
+void SaveCleanupCardEvents(void) {}
+
+static void PollCardEvent(s32 unused, s32 event) { TestEvent(g_MemcardEvents[event]); }
+
+static s32 IsSameString(u8* a, u8* b) {
+    while (1) {
+        if (*a++ != *b++) {
+            return 0;
+        }
+        if (!*a && !*b) {
+            return 1;
+        }
+    }
+}
+
+char* g_SaveFileNames[NUM_SAVE_FILES_PER_CARD] = {
+    "BISLPS-00700FF7-S01", "BISLPS-00700FF7-S02", "BISLPS-00700FF7-S03", "BISLPS-00700FF7-S04",
+    "BISLPS-00700FF7-S05", "BISLPS-00700FF7-S06", "BISLPS-00700FF7-S07", "BISLPS-00700FF7-S08",
+    "BISLPS-00700FF7-S09", "BISLPS-00700FF7-S10", "BISLPS-00700FF7-S11", "BISLPS-00700FF7-S12",
+    "BISLPS-00700FF7-S13", "BISLPS-00700FF7-S14", "BISLPS-00700FF7-S15",
+};
+s32 g_SaveNameLength = 0; // limit of CopyName
+
+// "bu10:" is memory card slot 2, "bu00:" slot 1; the wildcard lists every
+// file on the card.
+static const char SaveSearchCard2[] = "bu10:*";
+static const char SaveSearchCard1[] = "bu00:*";
+static const char SavePathCard2[] = "bu10:%s";
+static const char SavePathCard1[] = "bu00:%s";
+
+// Titles the card manager shows.
+// Shift-JIS
+u8* g_SaveFileTitles[NUM_SAVE_FILES_PER_CARD] = {
+    "ＦＦ７／セーブ０１／００：００", "ＦＦ７／セーブ０２／００：００", "ＦＦ７／セーブ０３／００：００", "ＦＦ７／セーブ０４／００：００", "ＦＦ７／セーブ０５／００：００", "ＦＦ７／セーブ０６／００：００",
+    "ＦＦ７／セーブ０７／００：００", "ＦＦ７／セーブ０８／００：００", "ＦＦ７／セーブ０９／００：００", "ＦＦ７／セーブ１０／１１：１１", "ＦＦ７／セーブ１１／１１：１１", "ＦＦ７／セーブ１２／１１：１１",
+    "ＦＦ７／セーブ１３／１１：１１", "ＦＦ７／セーブ１４／１１：１１", "ＦＦ７／セーブ１５／１１：１１",
+};
+
+// Returns a bitmask of the save files on the memory card in `cardSlot`, bit N for
+// file N + 1. Retries the directory open up to 100 times, and gives up with an
+// empty mask.
+u16 GetSaveSlotMask(s32 cardSlot) {
+    struct DIRENTRY dirEntry;
+    s32 i;
+    struct DIRENTRY* entry;
+    u16 slotMask;
+
+    slotMask = 0;
+    for (i = 0; i < 100; i++) {
+        if (cardSlot) {
+            entry = firstfile(SaveSearchCard2, &dirEntry);
+        } else {
+            entry = firstfile(SaveSearchCard1, &dirEntry);
+        }
+        if (entry) {
+            break;
+        }
+    }
+
+    if (entry) {
+        while (entry) {
+            for (i = 0; i < NUM_SAVE_FILES_PER_CARD; i++) {
+                if (IsSameString(entry->name, g_SaveFileNames[i]) != 0) {
+                    slotMask |= 1 << i;
+                }
+            }
+            entry = nextfile(entry);
+        }
+    } else {
+        slotMask = 0;
+    }
+    return slotMask;
+}
+
+SaveHeader* SaveGetHeader(s32 file) { return &g_SaveHeaders[file]; }
+
+s32 LoadSaveHeader(s32 saveId) {
+    struct DIRENTRY unused;
+    char path[32];
+    s32 fd;
+    s32 readCount;
+    s32 readRetry;
+    u8* headerSrc;
+    u8* headerDst;
+    SaveHeader* headers;
+    s32 slot;
+
+    // Only the header page is needed to build the slot preview.
+    g_SaveWriteRemaining = 0x280;
+    if (saveId & CARD_PORT_STRIDE) {
+        sprintf(path, SavePathCard2, g_SaveFileNames[saveId & 15]);
+    } else {
+        sprintf(path, SavePathCard1, g_SaveFileNames[saveId & 15]);
+    }
+    fd = open(path, O_RDONLY);
+    if (fd == -1) {
+        return 1;
+    }
+    readRetry = 30;
+    do {
+        readCount = read(fd, &g_SaveFile, g_SaveWriteRemaining);
+        if (readCount == g_SaveWriteRemaining) {
+            goto read_ok;
+        }
+        readRetry--;
+        if (readCount != -1) {
+            g_SaveWriteRemaining -= readCount;
+        }
+    } while (readRetry != 0);
+    if (readRetry == 0) {
+        close(fd);
+        return 2;
+    }
+read_ok:
+    close(fd);
+    slot = saveId & 15;
+    headers = g_SaveHeaders;
+    headerDst = (u8*)&headers[slot];
+    headerSrc = (u8*)&g_SaveFile.save;
+    memcpy(headerDst, headerSrc, sizeof(SaveHeader));
+    return 0;
+}
+
+s32 LoadSaveFile(s32 saveId) {
+    struct DIRENTRY unused;
+    char path[32];
+    s32 fd;
+    s32 readCount;
+    s32 readRetry;
+    s32 i;
+    u8* saveSrc;
+    u8* saveDst;
+
+    readCount = saveId;
+    g_SaveWriteRemaining = sizeof(MemcardSaveFile);
+    if (readCount & CARD_PORT_STRIDE) {
+        fd = readCount;
+        sprintf(path, SavePathCard2, g_SaveFileNames[fd & 15]);
+    } else {
+        sprintf(path, SavePathCard1, g_SaveFileNames[readCount & 15]);
+    }
+    fd = open(path, O_RDONLY);
+    if (fd == -1) {
+        return 1;
+    }
+    readRetry = 30;
+    do {
+        readCount = read(fd, &g_SaveFile, g_SaveWriteRemaining);
+        if (readCount == g_SaveWriteRemaining) {
+            goto read_ok;
+        }
+        readRetry++;
+        if (readCount != -1) {
+            g_SaveWriteRemaining -= readCount;
+        }
+    } while (readRetry != 0);
+    if (readRetry == 0) {
+        close(fd);
+        return 2;
+    }
+read_ok:
+    close(fd);
+    saveDst = (u8*)&Savemap;
+    saveSrc = (u8*)&g_SaveFile.save;
+    memcpy(saveDst, saveSrc, sizeof(SaveWork));
+    for (i = 0; i < NUM_MENU_COLOR; i++) {
+        g_MenuColors[i] = Savemap.header.menu_color[i];
+    }
+    return 0;
+}
+
+// Lead byte of a two-byte Shift-JIS kanji.
+static s32 IsShiftJisKanji(s8 c) {
+    if (c > (s8)0x98 && c < (s8)0xA0 || c > (s8)0xE0 && c < (s8)0xFD) {
+        return 1;
+    }
+    return 0;
+}
+
+// Lead byte of any two-byte Shift-JIS character.
+static s32 IsShiftJisLead(u8 c) {
+    if ((s8)c > (s8)0x80 && (s8)c < (s8)0xA0 || (s8)c > (s8)0xDF && (s8)c < (s8)0xFD) {
+        return 1;
+    }
+    return 0;
+}
+
+static void CopyShiftJisString(u8* dst, u8* src) {
+    while (1) {
+        if (IsShiftJisLead(*src)) {
+            *dst = *src;
+            src++;
+            dst++;
+            *dst = *src;
+        } else {
+            *dst = *src;
+        }
+        dst++;
+        if (*src == 0) {
+            break;
+        }
+        src++;
+    }
+}
+
+static void SetNameLength(s32 length) { g_SaveNameLength = length; }
+
+static void CopyName(u8* dst, u8* src) {
+    s32 i;
+
+    for (i = 0; i < g_SaveNameLength; i++) {
+        *dst++ = *src;
+        if (*src == 0xFF) {
+            break;
+        }
+        src++;
+    }
+}
+
+static void UpdateSaveHeader(void) {
+    s32 i;
+    u8 id;
+
+    for (i = 0; i < NUM_PARTY; i++) {
+        Savemap.header.party_portraits[i] = Savemap.partyID[i];
+    }
+    SetNameLength(sizeof(Savemap.header.leader_name));
+    for (i = 0; i < NUM_PARTY; i++) {
+        id = Savemap.partyID[i];
+        if (id != CHAR_EMPTY) {
+            CopyName(Savemap.header.leader_name, Savemap.party[id].name);
+            Savemap.header.leader_level = Savemap.party[id].level;
+            Savemap.header.leader_hp = g_ActiveCharacters[i].hp;
+            Savemap.header.leader_hp_max = g_ActiveCharacters[i].baseHp;
+            Savemap.header.leader_mp = g_ActiveCharacters[i].mp;
+            Savemap.header.leader_mp_max = g_ActiveCharacters[i].baseMp;
+            break;
+        }
+    }
+    for (i = 0; i < NUM_MENU_COLOR; i++) {
+        Savemap.header.menu_color[i] = g_MenuColors[i];
+    }
+    Savemap.header.gil = Savemap.gil;
+    Savemap.header.time = Savemap.time;
+    SetNameLength(24);
+    CopyName(Savemap.header.place_name, &Savemap.memory_bank_4[104]);
+}
+
+static s32 WriteSaveFile(s8* path, u8* title) {
+    u8 hour;
+    u8 minute;
+    u8 digit;
+    s32 existingFd;
+    s32 createdFd;
+    s32 fd;
+    s32 written;
+    s32 deleteRetry;
+    s32 createRetry;
+    s32 openRetry;
+    s32 writeRetry;
+    u8* savemapSrc;
+    MemcardFileHeader unused;
+
+    UpdateSaveHeader();
+    g_SaveWriteRemaining = sizeof(MemcardSaveFile);
+    g_SaveFileHeader.magic[0] = 'S';
+    g_SaveFileHeader.magic[1] = 'C';
+    g_SaveFileHeader.iconFlag = 0x11;
+    g_SaveFileHeader.blockCount = 1;
+    CopyShiftJisString(g_SaveFileHeader.title, title);
+    hour = SysGetHoursFromSeconds(Savemap.header.time);
+    digit = hour / 10 * 2 + SHIFT_JIS_DIGITS;
+    g_SaveFileHeader.title[0x14] = shiftJis_table[digit];
+    g_SaveFileHeader.title[0x15] = shiftJis_table[digit + 1];
+    digit = ((hour % 10) * 2) + SHIFT_JIS_DIGITS;
+    g_SaveFileHeader.title[0x16] = shiftJis_table[digit];
+    g_SaveFileHeader.title[0x17] = shiftJis_table[digit + 1];
+    minute = SysGetMinutesFromSeconds(Savemap.header.time);
+    digit = ((minute / 10) * 2) + SHIFT_JIS_DIGITS;
+    g_SaveFileHeader.title[0x1A] = shiftJis_table[digit];
+    g_SaveFileHeader.title[0x1B] = shiftJis_table[digit + 1];
+    digit = ((minute % 10) * 2) + SHIFT_JIS_DIGITS;
+    g_SaveFileHeader.title[0x1C] = shiftJis_table[digit];
+    g_SaveFileHeader.title[0x1D] = shiftJis_table[digit + 1];
+    memcpy(g_SaveFileHeader.iconPalette, &g_SaveIcons[g_SaveSlot * SAVE_ICON_SIZE],
+           sizeof(g_SaveFileHeader.iconPalette));
+    memcpy(g_SaveFileHeader.iconFrame[0], &g_SaveIcons[(g_SaveSlot * SAVE_ICON_SIZE) + SAVE_ICON_BITMAP],
+           sizeof(g_SaveFileHeader.iconFrame[0]));
+    memcpy(&g_SaveFile.header, &g_SaveFileHeader, sizeof(MemcardFileHeader));
+    g_SavemapBusy = 1;
+    Savemap.header.checksum = SaveCalcChecksum(sizeof(SaveWork) - 4, &Savemap.header.leader_level);
+    savemapSrc = (u8*)&Savemap;
+    memcpy((u8*)&g_SaveFile.save, savemapSrc, sizeof(SaveWork));
+    g_SavemapBusy = 0;
+
+    for (deleteRetry = 0; deleteRetry < 10; deleteRetry++) {
+        existingFd = fd = open(path, O_RDONLY);
+        if (existingFd != -1) {
+            delete(path);
+            close(existingFd);
+            break;
+        }
+    }
+    for (createRetry = 30; createRetry != 0; createRetry--) {
+        createdFd = open(path, (g_SaveFileHeader.blockCount << 16) | O_CREAT);
+        if (createdFd != -1) {
+            goto created;
+        }
+    }
+    return 1;
+created:
+    close(createdFd);
+    for (openRetry = 30; openRetry != 0; openRetry--) {
+        fd = open(path, O_WRONLY);
+        if (fd != -1) {
+            goto opened;
+        }
+    }
+    return 2;
+opened:
+    writeRetry = 30;
+    do {
+        createdFd = fd;
+        written = write(createdFd, &g_SaveFile, g_SaveWriteRemaining);
+        if (written == g_SaveWriteRemaining) {
+            goto written_ok;
+        }
+        writeRetry--;
+        if (written != -1) {
+            g_SaveWriteRemaining -= written;
+        }
+    } while (writeRetry != 0);
+    close(createdFd);
+    return 3;
+written_ok:
+    close(createdFd);
+    return 0;
+}
+
+static s16 SaveCheckFile(s32 saveId) {
+    char path[64];
+    s32 ret;
+    s32 slot;
+
+    if (saveId & CARD_PORT_STRIDE) {
+        sprintf(path, SavePathCard2, g_SaveFileNames[saveId & 15]);
+    } else {
+        sprintf(path, SavePathCard1, g_SaveFileNames[saveId & 15]);
+    }
+    slot = saveId & 15;
+    g_SaveSlot = slot;
+    ret = WriteSaveFile(path, g_SaveFileTitles[slot]);
+    if (!(s16)ret) {
+        g_SaveHeaders[slot] = Savemap.header;
+    }
+    return ret;
+}

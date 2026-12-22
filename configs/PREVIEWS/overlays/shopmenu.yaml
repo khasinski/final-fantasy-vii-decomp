@@ -1,0 +1,67 @@
+name: shopmenu (MENU/SHOPMENU.MNU) - Final Fantasy VII (USA) PREVIEWS
+sha1: aefcf5d9d3a82be25a0c9dd6e7fd2929c208e730
+options:
+  basename: shopmenu
+  target_path: original/PREVIEWS/overlays/shopmenu.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/shopmenu
+  src_path: src/PREVIEWS/overlays/shopmenu
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/shopmenu.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: True
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.shopmenu.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.shopmenu.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.shopmenu.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Loaded at 0x801D0000; 0xee04 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x84..0x40D8.
+segments:
+  - name: shopmenu
+    type: code
+    start: 0x0
+    vram: 0x801D0000
+    align: 4
+    subalign: 4
+    bss_size: 0x80E8
+    subsegments:
+      - [0x0, .rodata, shopmenu]
+      - [0x84, c, shopmenu]
+      - [0x40D8, .data, shopmenu]
+      - { type: .bss, vram: 0x801D6D1C, name: shopmenu }
+
+  - [0x6D1C]

@@ -1,0 +1,17 @@
+/* Names only the C of this module uses (linker addresses). */
+SYS_GetDiskNo = 0x800341AC;
+diskchange_pics = 0x800A1578;
+db_index = 0x800A15D8;
+db_drawenv = 0x800A15DC;
+db_dispenv = 0x800A1694;
+cdb_dispenv = 0x800A16BC;
+cdb_drawenv = 0x800A16C0;
+pad0_released = 0x800A16C4;
+pad1_released = 0x800A16C8;
+pad0_raw = 0x800A16CC;
+pad1_raw = 0x800A16D0;
+pad0_pressed = 0x800A16D4;
+pad1_pressed = 0x800A16D8;
+db_ot = 0x800A16DC;
+db_fadeTile = 0x800A16E4;
+db_drMode = 0x800A1704;

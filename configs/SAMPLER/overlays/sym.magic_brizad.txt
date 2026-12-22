@@ -1,0 +1,6 @@
+BrizadRenderIce = 0x801A0000; // type:func
+BrizadSpawnIce = 0x801A017C; // type:func
+BrizadAttachToTargetUnused = 0x801A0274; // type:func
+BrizadAttachToTarget = 0x801A02BC; // type:func
+MAGIC_Brizad = 0x801A0304; // type:func
+brizad_ice_model = 0x801A0354;

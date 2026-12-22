@@ -1,0 +1,276 @@
+name: Main Executable (FF7/PSX.EXE) - Final Fantasy VII (USA) (Interactive Sampler CD)
+sha1: 56563720fae41d9c87ffa35e13a0ab7820f558c3
+options:
+  basename: main
+  target_path: assets/SAMPLER/main.exe
+  base_path: ../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/SAMPLER/main
+  src_path: src/SAMPLER/main
+  hasm_in_src_path: True
+  build_path: build/SAMPLER
+
+  ld_script_path: linkers/SAMPLER/main.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: True
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # The SN startup (__SN_ENTRY_POINT) loads $gp with this value.
+  gp_value: 0x80050CA0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/SAMPLER/sym.main.txt
+
+  undefined_funcs_auto_path: linkers/SAMPLER/undefined_funcs_auto.main.txt
+  undefined_syms_auto_path: linkers/SAMPLER/undefined_syms_auto.main.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# PS-X EXE layout of FF7/PSX.EXE (text 0x80010000, one load):
+#   0x80010000..0x80011370  rodata (PsyQ/libgpu strings last)
+#   0x80011370..0x80036268  text (`jr ra` stub, then __SN_ENTRY_POINT)
+#   0x80036268..end of file  data, then BSS cleared by the startup
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    bss_size: 0x3D5B8
+    align: 4
+    subalign: 4
+    subsegments:
+      - [0x800, .rodata, main]
+      - [0x834, .rodata, debug]
+      - [0x86C, .rodata, kernel]
+      - [0x8C0, .rodata, cd]
+      - [0x8F8, .rodata, movie]
+      - [0x910, .rodata, menu]
+      - [0x924, .rodata, menudraw]
+      - [0x938, .rodata, akao_cmd]
+      - [0x1048, .rodata, akao]
+      - [0x11C4, rodata, rodata_800109C4]
+      - [0x1244, rodata, rodata_80010A44]
+      - [0x128C, .rodata, psxsdk/libgte/matrix]
+      - [0x12B0, rodata, rodata_80010AB0]
+      - [0x12E4, rodata, rodata_80010AE4]
+      - [0x1358, .rodata, psxsdk/libcd/cdread]
+      - [0x1370, rodata, rodata_80010B70]
+      - [0x1AF0, rodata, rodata_800112F0]
+      - [0x1B70, asm, psxsdk/2mbyte]
+      - [0x1C34, c, main]
+      - [0x2004, c, swirl]
+      - [0x27CC, c, unzip]
+      - [0x3D28, c, yamada]
+      - [0x3EB4, c, results]
+      - [0x4198, c, debug]
+      - [0x49A8, c, btlrand]
+      - [0x4A58, c, kernload]
+      - [0x4C54, c, kernel]
+      - [0x4FAC, c, btlinit]
+      - [0x502C, c, gzipbin]
+      - [0x5120, c, cd]
+      - [0x59AC, hasm, lzss]
+      - [0x5BF8, c, movie]
+      - [0x6528, c, input]
+      - [0x6868, c, debugtext]
+      - [0x6958, c, menu]
+      - [0x8610, c, menudraw]
+      - [0xB984, c, akao_init]
+      - [0xBD60, c, akao_cmd]
+      - [0xF538, c, akao]
+      - [0x13238, c, fieldmem]
+      - [0x1325C, asm, psxsdk/libspu/s_sva]
+      - [0x138EC, asm, psxsdk/libspu/s_n2p]
+      - [0x139E0, asm, psxsdk/libspu/s_p2n]
+      - [0x13B38, asm, psxsdk/libspu/s_srmp]
+      - [0x14518, asm, psxsdk/libspu/23D18]
+      - [0x14600, asm, psxsdk/libspu/s_snc]
+      - [0x14650, asm, psxsdk/libspu/s_snv]
+      - [0x14674, asm, psxsdk/libspu/23E74]
+      - [0x15B60, asm, psxsdk/libspu/spu]
+      - [0x15D78, asm, psxsdk/libspu/25578]
+      - [0x16064, asm, psxsdk/libspu/s_dcb]
+      - [0x16088, asm, psxsdk/libspu/s_m_wsa]
+      - [0x1669C, asm, psxsdk/libspu/s_srd]
+      - [0x1671C, asm, psxsdk/libspu/s_srv]
+      - [0x16740, asm, psxsdk/libspu/25F40]
+      - [0x16760, asm, psxsdk/libspu/s_sr]
+      - [0x16830, asm, psxsdk/libspu/26030]
+      - [0x168D8, asm, psxsdk/libspu/s_m_init]
+      - [0x1692C, asm, psxsdk/libspu/s_stm]
+      - [0x16960, asm, psxsdk/libspu/s_splv]
+      - [0x16984, asm, psxsdk/libspu/26184]
+      - [0x16A98, asm, psxsdk/libspu/s_m_int]
+      - [0x16D98, c, psxsdk/libspu/s_m_util]
+      - [0x16E4C, asm, psxsdk/libgte/mtx_00]
+      - [0x1786C, asm, psxsdk/libgte/cmb_02]
+      - [0x178EC, asm, psxsdk/libgte/fgo_00]
+      - [0x1793C, asm, psxsdk/libgte/ratan]
+      - [0x17AC4, asm, psxsdk/libgte/reg03]
+      - [0x17B3C, asm, psxsdk/libgte/reg10]
+      - [0x17B68, asm, psxsdk/libgte/reg11]
+      - [0x17B88, asm, psxsdk/libgte/reg03_2]
+      - [0x17BF0, asm, psxsdk/libgte/reg12]
+      - [0x17C14, asm, psxsdk/libgte/27414]
+      - [0x17D64, asm, psxsdk/libgte/mtx_03]
+      - [0x17E70, asm, psxsdk/libgte/mtx_04]
+      - [0x17F7C, asm, psxsdk/libgte/mtx_05]
+      - [0x17FCC, asm, psxsdk/libgte/mtx_06]
+      - [0x18028, asm, psxsdk/libgte/mtx_07]
+      - [0x1804C, asm, psxsdk/libgte/mtx_08]
+      - [0x18170, asm, psxsdk/libgte/mtx_09]
+      - [0x181A0, asm, psxsdk/libgte/mtx_10]
+      - [0x181D0, asm, psxsdk/libgte/mtx_11]
+      - [0x18200, asm, psxsdk/libgte/mtx_12]
+      - [0x18224, asm, psxsdk/libgte/rotyxz]
+      - [0x184B4, asm, psxsdk/libgte/smp_02]
+      - [0x184E0, asm, psxsdk/libgte/smp_03]
+      - [0x18534, asm, psxsdk/libgte/smp_04]
+      - [0x1855C, asm, psxsdk/libgte/smp]
+      - [0x18764, asm, psxsdk/libgte/msc02]
+      - [0x18A04, asm, psxsdk/libgte/msc00]
+      - [0x18A84, asm, psxsdk/libgte/patchgte]
+      - [0x18B24, asm, psxsdk/libgte/smp_00]
+      - [0x18D34, asm, psxsdk/libgte/28534]
+      - [0x18D88, asm, psxsdk/libgte/reg08]
+      - [0x18DA8, asm, psxsdk/libgte/285A8]
+      - [0x19910, asm, psxsdk/libgte/geo_00]
+      - [0x1994C, asm, psxsdk/libgte/sin]
+      - [0x199EC, asm, psxsdk/libgte/geo_01]
+      - [0x19A9C, c, psxsdk/libgte/matrix]
+      - [0x1A274, c, psxsdk/libetc/pad]
+      - [0x1A2D4, asm, psxsdk/libetc/padread]
+      - [0x1A304, asm, psxsdk/libetc/29B04]
+      - [0x1A324, asm, psxsdk/libetc/intr]
+      - [0x1AA0C, asm, psxsdk/libetc/2A20C]
+      - [0x1AA38, asm, psxsdk/libetc/intr_dma]
+      - [0x1ACB4, asm, psxsdk/libetc/2A4B4]
+      - [0x1ACE0, asm, psxsdk/libetc/intr_vb]
+      - [0x1ADE0, asm, psxsdk/libetc/2A5E0]
+      - [0x1AE0C, asm, psxsdk/libetc/vsync]
+      - [0x1AFF0, c, psxsdk/libcd/cdread]
+      - [0x1B218, asm, psxsdk/libcd/cdread_start]
+      - [0x1B5C4, asm, psxsdk/libcd/2ADC4]
+      - [0x1B60C, asm, psxsdk/libcd/sys]
+      - [0x1BD58, asm, psxsdk/libcd/bios]
+      - [0x1D490, asm, psxsdk/libcd/event]
+      - [0x1D548, asm, psxsdk/libcd/2CD48]
+      - [0x1D598, asm, psxsdk/libcd/c_003]
+      - [0x1D5F0, asm, psxsdk/libcd/cdread2]
+      - [0x1D684, asm, psxsdk/libcd/2CE84]
+      - [0x1D6A4, asm, psxsdk/libcd/c_005]
+      - [0x1D72C, asm, psxsdk/libcd/c_011]
+      - [0x1E294, asm, psxsdk/libcd/c_008]
+      - [0x1E2D4, asm, psxsdk/libcd/c_010]
+      - [0x1E2F4, asm, psxsdk/libcd/cdrom]
+      - [0x1E324, asm, psxsdk/libcd/c_002]
+      - [0x1E384, asm, psxsdk/libcd/c_009]
+      - [0x1E448, asm, psxsdk/libcd/c_004]
+      - [0x1E538, asm, psxsdk/libcd/c_007]
+      - [0x1E5F4, asm, psxsdk/libpress/libpress]
+      - [0x1ED0C, asm, psxsdk/libpress/vlc]
+      - [0x1F070, asm, psxsdk/libapi/a09]
+      - [0x1F080, asm, psxsdk/libapi/a22]
+      - [0x1F090, asm, psxsdk/libapi/a36]
+      - [0x1F0A0, asm, psxsdk/libapi/2E8A0]
+      - [0x1F18C, asm, psxsdk/libapi/counter]
+      - [0x1F1C4, asm, psxsdk/libapi/2E9C4]
+      - [0x1F320, asm, psxsdk/libapi/a37]
+      - [0x1F330, asm, psxsdk/libapi/c0a10]
+      - [0x1F340, asm, psxsdk/libapi/a50]
+      - [0x1F350, asm, psxsdk/libapi/c114]
+      - [0x1F360, asm, psxsdk/libapi/a23]
+      - [0x1F370, asm, psxsdk/libapi/c68]
+      - [0x1F380, asm, psxsdk/libc/c63]
+      - [0x1F390, asm, psxsdk/libc/c19]
+      - [0x1F3A0, asm, psxsdk/libc2/sprintf]
+      - [0x20120, asm, psxsdk/libc/c46]
+      - [0x20130, asm, psxsdk/libc/c27]
+      - [0x20140, asm, psxsdk/libc2/memmove]
+      - [0x201D0, asm, psxsdk/libc/c47]
+      - [0x201E0, asm, psxsdk/libapi/a56]
+      - [0x201F0, asm, psxsdk/libapi/a63]
+      - [0x20200, asm, psxsdk/libgpu/sys]
+      - [0x22E24, asm, psxsdk/libgpu/32624]
+      - [0x22E6C, asm, psxsdk/libgpu/prim]
+      - [0x235FC, asm, psxsdk/libgpu/tmd]
+      - [0x24D98, asm, psxsdk/libc/c43]
+      - [0x24E40, asm, psxsdk/libgpu/break]
+      - [0x25268, asm, psxsdk/libgpu/ext]
+      - [0x254B8, asm, psxsdk/libsio/sio]
+      - [0x26A28, asm, psxsdk/libapi/c0a02]
+      - [0x26A38, asm, psxsdk/libapi/a71]
+      - [0x26A48, asm, psxsdk/libapi/a72]
+      - [0x26A58, asm, psxsdk/libapi/c0a25]
+      - [0x26A68, .data, unzip]
+      - [0x26FD0, .data, yamada]
+      - [0x27008, .data, results]
+      - [0x27014, .data, btlrand]
+      - [0x2712C, .data, kernload]
+      - [0x27150, .data, movie]
+      - [0x271C8, .data, debugtext]
+      - [0x273CC, .data, menu]
+      - [0x273D0, .data, menudraw]
+      - [0x28218, .data, akao_init]
+      - [0x28234, .data, akao]
+      - [0x28B7C, data, psxsdk]
+      - [0x414A0, .sdata, swirl]
+      - [0x414A8, .sdata, unzip]
+      - [0x414B8, .sdata, debug]
+      - [0x414E0, .sdata, padwork]
+      - [0x4151C, .sdata, input]
+      - [0x41530, .sdata, menu]
+      - [0x41534, .sdata, menudraw]
+      - [0x41560, .sdata, akao_init]
+      - [0x41564, .sdata, akao_cmd]
+      - [0x41568, .sdata, akao]
+      - { type: .sbss, vram: 0x80050D74, name: swirl }
+      - { type: .sbss, vram: 0x80050D90, name: unzip }
+      - { type: .sbss, vram: 0x80050DAC, name: debug }
+      - { type: .sbss, vram: 0x80050DC4, name: btlrand }
+      - { type: .sbss, vram: 0x80050DCC, name: gzipbin }
+      - { type: .sbss, vram: 0x80050DD0, name: cd }
+      - { type: .sbss, vram: 0x80050DD8, name: movie }
+      - { type: .sbss, vram: 0x80050DF4, name: debugtext }
+      - { type: .sbss, vram: 0x80050DFC, name: menu }
+      - { type: .sbss, vram: 0x80050E24, name: menudraw }
+      - { type: sbss, vram: 0x80050E28, name: common }
+      - { type: .bss, vram: 0x80050F40, name: swirl }
+      - { type: .bss, vram: 0x80054A64, name: unzip }
+      - { type: .bss, vram: 0x80056A64, name: yamada }
+      - { type: .bss, vram: 0x80056C24, name: debug }
+      - { type: .bss, vram: 0x80056D44, name: kernel }
+      - { type: .bss, vram: 0x80056D84, name: kernload }
+      - { type: .bss, vram: 0x8005729C, name: cd }
+      - { type: .bss, vram: 0x8005B370, name: menu }
+      - { type: .bss, vram: 0x8005B540, name: menudraw }
+      - { type: .bss, vram: 0x8005B560, name: globals }
+      - { type: bss, vram: 0x8005B560, name: psxsdk }
+
+  - [0x41574]

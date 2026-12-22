@@ -1,0 +1,67 @@
+name: magic_thunder (MAGIC/THUNDER.BIN) - Final Fantasy VII (USA) SAMPLER
+sha1: 1e3681ba81f6df141c3bfae54e42b4b53693627f
+options:
+  basename: magic_thunder
+  target_path: original/SAMPLER/overlays/magic_thunder.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/SAMPLER/overlays/magic_thunder
+  src_path: src/SAMPLER/overlays/magic_thunder
+  build_path: build/SAMPLER
+
+  ld_script_path: linkers/SAMPLER/overlays/magic_thunder.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: False
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80050CA0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/SAMPLER/sym.main.txt
+    - configs/SAMPLER/overlays/sym.magic_thunder.txt
+
+  undefined_funcs_auto_path: linkers/SAMPLER/overlays/undefined_funcs_auto.magic_thunder.txt
+  undefined_syms_auto_path: linkers/SAMPLER/overlays/undefined_syms_auto.magic_thunder.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: magic-thunder (MAGIC/THUNDER.BIN)
+# Loaded at 0x801A0000; 0x10dd8 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x0..0x69C.
+segments:
+  - name: magic_thunder
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    align: 4
+    subalign: 4
+    bss_size: 0x4
+    subsegments:
+      - [0x0, c, thunder]
+      - [0x69C, .data, thunder]
+      - { type: .bss, vram: 0x801B0DD4, name: thunder }
+
+  - [0x10DD4]

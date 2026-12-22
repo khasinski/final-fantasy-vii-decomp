@@ -1,0 +1,3 @@
+/* Linker symbols no object defines. */
+_gp = 0x80050CA0;
+g_BattleStageLayoutOffset = 0x801480E4; /* g_BattleStage.header.offsets[0] */

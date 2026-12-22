@@ -1,0 +1,36 @@
+# name      disc path (disc/extracted/PREVIEWS/)  vram        retail name  retail path (disc/extracted/RETAIL/)
+field       FIELD/FIELD.BIN     0x800A0000  field     FIELD/FIELD.BIN
+dschange    FIELD/DSCHANGE.X    0x800A0000  dschange  FIELD/DSCHANGE.X
+ending      FIELD/ENDING.X      0x800A0000  ending    FIELD/ENDING.X
+battle      BATTLE/BATTLE.X     0x800A0000  battle    BATTLE/BATTLE.X
+batini      BATTLE/BATINI.X     0x801B0000  batini    BATTLE/BATINI.X
+batres      BATTLE/BATRES.X     0x801B0000  batres    BATTLE/BATRES.X
+brom        BATTLE/BROM.X       0x800A0000  brom      BATTLE/BROM.X
+# Menus, loaded at 0x801D0000.
+bginmenu    MENU/BGINMENU.MNU   0x801D0000  bginmenu  MENU/BGINMENU.MNU
+chngmenu    MENU/CHNGMENU.MNU   0x801D0000
+cnfgmenu    MENU/CNFGMENU.MNU   0x801D0000  cnfgmenu  MENU/CNFGMENU.MNU
+eqipmenu    MENU/EQIPMENU.MNU   0x801D0000
+formmenu    MENU/FORMMENU.MNU   0x801D0000
+itemmenu    MENU/ITEMMENU.MNU   0x801D0000  itemmenu  MENU/ITEMMENU.MNU
+limtmenu    MENU/LIMTMENU.MNU   0x801D0000
+mgicmenu    MENU/MGICMENU.MNU   0x801D0000
+namemenu    MENU/NAMEMENU.MNU   0x801D0000
+patymenu    MENU/PATYMENU.MNU   0x801D0000
+savemenu    MENU/SAVEMENU.MNU   0x801D0000  savemenu  MENU/SAVEMENU.MNU
+shopmenu    MENU/SHOPMENU.MNU   0x801D0000
+statmenu    MENU/STATMENU.MNU   0x801D0000
+# Battle magic effects with a retail counterpart in ff7-decomp, loaded at
+# 0x801B0000. Any other MAGIC/*.BIN can be added the same way.
+magic_barrier   MAGIC/BARRIER.BIN   0x801B0000  magic-barrier   MAGIC/BARRIER.BIN
+magic_brizad    MAGIC/BRIZAD.BIN    0x801B0000  magic-brizad    MAGIC/BRIZAD.BIN
+magic_brizara   MAGIC/BRIZARA.BIN   0x801B0000  magic-brizara   MAGIC/BRIZARA.BIN
+magic_choco0    MAGIC/CHOCO0.BIN    0x801B0000  magic-choco0    MAGIC/CHOCO0.BIN
+magic_faira     MAGIC/FAIRA.BIN     0x801B0000  magic-faira     MAGIC/FAIRA.BIN
+magic_fire      MAGIC/FIRE.BIN      0x801B0000  magic-fire      MAGIC/FIRE.BIN
+magic_lv5deth   MAGIC/LV5DETH.BIN   0x801B0000  magic-lv5deth   MAGIC/LV5DETH.BIN
+magic_mabaria   MAGIC/MABARIA.BIN   0x801B0000  magic-mabaria   MAGIC/MABARIA.BIN
+magic_refrec    MAGIC/REFREC.BIN    0x801B0000  magic-refrec    MAGIC/REFREC.BIN
+magic_sennkoku  MAGIC/SENNKOKU.BIN  0x801B0000  magic-sennkoku  MAGIC/SENNKOKU.BIN
+magic_thunder   MAGIC/THUNDER.BIN   0x801B0000  magic-thunder   MAGIC/THUNDER.BIN
+magic_thundera  MAGIC/THUNDERA.BIN  0x801B0000  magic-thundera  MAGIC/THUNDERA.BIN

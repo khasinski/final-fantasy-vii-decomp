@@ -1,0 +1,2 @@
+/* Names only the C of this module uses (linker addresses). */
+Savemap = 0x8009C720;

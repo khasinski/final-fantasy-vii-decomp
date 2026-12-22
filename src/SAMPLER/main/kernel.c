@@ -1,0 +1,98 @@
+//! PSYQ=3.3 CC1=2.6.3 COMM=true
+
+#include "main/main_private.h"
+#include "battle/battle.h"
+
+#define END_OF_TEXT 0xFF
+#define BATTLE_TEXT_TARGET 42 // message that starts with the name of a unit
+#define MAX_TEXT 63
+
+// Fixed length texts
+typedef struct {
+    u8* text;
+    s32 length;
+} TextTable;
+
+u8 g_MagicNames[63][8];
+u8 g_SummonNames[20][10];
+u8 g_EnemySkillNames[24][8];
+u8 g_LimitNames[64][16];
+u8 g_CommandNames[24][8];
+u8 g_SummonAttackNames[20][16];
+
+// First AttackRecord of each kind
+static const s32 s_AttackStart[] = {0, 63, 83, 107};
+
+// First description of each string type
+static const s16 s_DescriptionStart[] = {0, 63, 83, 107, 256, 768};
+
+static u8 g_BattleTextBuffer[0x40];
+
+// Submenu a spell or an item opens in battle, -1 for none
+s32 SysKernGetConditionSubmenu(s32 type, s32 id) {
+    s32 result = -1;
+
+    switch (type) {
+    case STRING_MAGIC:
+    case STRING_SUMMON:
+    case STRING_ENEMY_SKILL:
+    case STRING_LIMIT:
+        result = g_KernelData.attacks[id + s_AttackStart[type]].conditionSubmenu;
+        break;
+    case STRING_ITEM:
+        result = g_KernelData.items[id].conditionSubmenu;
+        break;
+    }
+    return result;
+}
+
+u8* SysKernGetDescription(s32 type, s32 id) {
+    return g_BattleData.descriptionOffsets[s_DescriptionStart[type] + id] + g_BattleData.descriptions;
+}
+
+// Returns the 0xFF-terminated text number index of a StringType
+u8* SysKernGetString(s32 type, s32 index) {
+    TextTable tables[] = {
+        {g_MagicNames[0], sizeof(g_MagicNames[0])},
+        {g_SummonNames[0], sizeof(g_SummonNames[0])},
+        {g_EnemySkillNames[0], sizeof(g_EnemySkillNames[0])},
+        {g_LimitNames[0], sizeof(g_LimitNames[0])},
+        {g_ItemNames[0], sizeof(g_ItemNames[0])},
+        {g_CommandNames[0], sizeof(g_CommandNames[0])},
+        {g_SummonAttackNames[0], sizeof(g_SummonAttackNames[0])},
+    };
+    s32 unused[2];
+    u8* text;
+    s32 length;
+    s32 i;
+
+    switch (type) {
+    case STRING_ENEMY_ATTACK:
+        return g_LimitNames[0] + (index + NUM_LIMITS) * sizeof(g_LimitNames[0]);
+    case STRING_BATTLE_MESSAGE:
+        if (index == BATTLE_TEXT_TARGET) {
+            length = 0;
+            if (g_BattleMessageUnit < NUM_PARTY) {
+                text = Savemap.party[g_BattleState.units[g_BattleMessageUnit].actorId].name;
+            } else {
+                text = SysKernGetString(STRING_ENEMY, g_BattleMessageUnit - NUM_PARTY);
+            }
+            for (i = 0; text[i] != END_OF_TEXT && i < MAX_TEXT; i++) {
+                g_BattleTextBuffer[length++] = text[i];
+            }
+            text = g_KernelBattleText.text + g_KernelBattleText.offsets[index];
+            for (i = 0; text[i] != END_OF_TEXT && i < MAX_TEXT; i++) {
+                g_BattleTextBuffer[length++] = text[i];
+            }
+            g_BattleTextBuffer[length] = END_OF_TEXT;
+            return g_BattleTextBuffer;
+        }
+        return g_KernelBattleText.text + g_KernelBattleText.offsets[index];
+    case STRING_ENEMY:
+        return g_KernelData
+            .enemies[g_BattleData.activeEncounter
+                         .enemyModelIDs[g_BattleData.activeEncounter.formation[index].enemyTypeIndex]]
+            .name;
+    }
+    return tables[type].text + index * tables[type].length;
+}

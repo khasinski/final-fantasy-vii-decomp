@@ -1,0 +1,20 @@
+/* Names only the C of this module uses (linker addresses). */
+RotMatrixYXZ = 0x80027A24;
+BattlePlaySoundCentered = 0x800A95C4;
+BattleEffectRegister = 0x800AB464;
+BattleEventQueuePush = 0x800B6480;
+MagicAnimationRegister = 0x800B67E4;
+BattleSpriteAnimAdd = 0x800B83B4;
+BattleGetPartPosition = 0x800B8580;
+BattleSetMatrixPosition = 0x800B8C7C;
+BattleSetBillboardMatrix = 0x800B8D60;
+BattleSetLoadTimToVram = 0x800B9010;
+g_BattlePaused = 0x800CF84C;
+g_BattleEffectCursor = 0x801406A4;
+g_cDb = 0x80140788;
+g_BattleModels = 0x80140848;
+g_BattleEffectSlots = 0x80152C6C;
+g_BattlePrim = 0x80153EB8;
+kyogiri_stroke1_frames = 0x801A26A0;
+kyogiri_stroke2_frames = 0x801A26C0;
+kyogiri_stroke3_frames = 0x801A271C;

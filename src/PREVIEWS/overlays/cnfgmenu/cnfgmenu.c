@@ -1,0 +1,656 @@
+//! PSYQ=3.3 CC1=2.7.2
+#include "menu/menu.h"
+
+#define NUM_BUTTONS 12
+#define NUM_CONFIG_BUTTONS 10 // buttons shown on the controller page
+#define LABEL_LEN 28
+
+// Savemap.config: each setting is a field of two bits, the magic order has three.
+#define CONFIG_SOUND(config) ((config) & 3)
+#define CONFIG_CONTROLLER(config) (((config) >> 2) & 3)
+#define CONFIG_CURSOR(config) (((config) >> 4) & 3)
+#define CONFIG_ATB(config) (((config) >> 6) & 3)
+#define CONFIG_CAMERA(config) (((config) >> 8) & 3)
+#define CONFIG_MAGIC_ORDER(config) (((config) >> 10) & 7)
+
+typedef enum {
+    SOUND_MONO,
+    SOUND_STEREO,
+    SOUND_WIDE,
+} SoundMode;
+
+// The states are also the indices of their cursor tables.
+typedef enum {
+    CONFIG_STATE_LIST,
+    CONFIG_STATE_CORNER, // picks a corner of the window colour
+    CONFIG_STATE_COLOR,  // mixes its colour
+    CONFIG_STATE_BUTTONS,
+    CONFIG_STATE_4,
+} ConfigState;
+
+typedef enum {
+    CONFIG_ROW_WINDOW_COLOR,
+    CONFIG_ROW_SOUND,
+    CONFIG_ROW_CONTROLLER,
+    CONFIG_ROW_CURSOR,
+    CONFIG_ROW_ATB,
+    CONFIG_ROW_BATTLE_SPEED,
+    CONFIG_ROW_BATTLE_MESSAGE,
+    CONFIG_ROW_FIELD_MESSAGE,
+    CONFIG_ROW_CAMERA,
+    CONFIG_ROW_MAGIC_ORDER,
+} ConfigRow;
+
+// g_ConfigLabels, after the names of the first nine rows
+#define LABEL_SOUND_MODES 15
+#define LABEL_MAGIC_ORDER 33
+
+// g_ConfigValueLabels
+#define LABEL_ATB_MODES 0
+#define LABEL_CAMERA_MODES 3
+#define LABEL_SLOW 6
+#define LABEL_FAST 7
+#define LABEL_RED 8
+#define LABEL_GREEN 9
+#define LABEL_BLUE 10
+#define LABEL_MAGIC_KINDS 12
+#define LABEL_NUMBER 16
+
+// g_ButtonFunctionLabels: the two slots no button has hold the help texts
+#define LABEL_CUSTOMIZE_START 9
+#define LABEL_CUSTOMIZE_END 10
+
+typedef struct {
+    u8 cell; // in the 4 cells wide sheet of 16x16 icons
+    u8 clut;
+} ButtonIcon;
+
+typedef struct {
+    u16 held;
+    u16 prevHeld;
+} ConfigPad;
+
+s32 g_ConfigState = -1;
+// by pad bit
+ButtonIcon g_ButtonIcons[NUM_BUTTONS] = {
+    {7, 7},
+    {5, 7},
+    {6, 7},
+    {4, 7},
+    {3, 10},
+    {0, 10},
+    {1, 10},
+    {2, 10},
+    {8, 7},
+    {0, 0},
+    {0, 0},
+    {9, 7},
+    {1, 0},
+    {2, 0},
+    {4, 0},
+    {8, 0},
+    {16, 0},
+    {32, 0},
+    {64, 0},
+    {128, 0},
+    {0, 1},
+    {0, 0},
+    {0, 0},
+    {0, 8},
+};
+// pad bit of each row of the controller page
+u8 g_ConfigButtons[NUM_CONFIG_BUTTONS] = {5, 6, 4, 7, 2, 3, 0, 1, 8, 11};
+u8 g_ConfigLabels[18][LABEL_LEN] = {
+    _S("ウィンドウカラー"),
+    _S("サウンド"),
+    _S("コントローラ"),
+    _S("カーソル"),
+    _S("ＡＴＢ"),
+    _S("バトルスピード"),
+    _S("バトルメッセージ"),
+    _S("フィールドメッセージ"),
+    _S("カメラアングル"),
+    _S("けってい"),
+    _S("キャンセル"),
+    _S("メニュー"),
+    _S("ウィンドウＯＦＦ"),
+    _S("ポーズ"),
+    _S("バトルヘルプ"),
+    _S("モノラル"),
+    _S("ステレオ"),
+    _S("ワイド"),
+};
+u8 g_ConfigControllerLabels[2][LABEL_LEN] = {
+    _S("ノーマル"),
+    _S("カスタム"),
+};
+u8 g_ConfigCursorLabels[2][LABEL_LEN] = {
+    _S("しょき"),
+    _S("きおく"),
+};
+u8 g_ConfigValueLabels[17][LABEL_LEN] = {
+    _S("アクティブ"),
+    _S("おすすめ"),
+    _S("ウェイト"),
+    _S("オート"),
+    _S("こてい"),
+    _S("げきしゃ"),
+    _S("おそい"),
+    _S("はやい"),
+    _S("ＲＥＤ"),
+    _S("ＧＲＥＥＮ"),
+    _S("ＢＬＵＥ"),
+    _S("まほうのならびかた"),
+    _S("かいふく"),
+    _S("こうげき"),
+    _S("かんせつ"),
+    _S("きんだん"),
+    _S("ＮＯ．"),
+};
+u8 g_ButtonFunctionLabels[NUM_BUTTONS][LABEL_LEN] = {
+    _S("ひだり２"),
+    _S("みぎ２"),
+    _S("ひだり１"),
+    _S("みぎ１"),
+    _S("メニュー"),
+    _S("けってい"),
+    _S("キャンセル"),
+    _S("ＥＸＴ"),
+    _S("ヘルプ"),
+    _S("ＳＴＡＲＴボタンでカスタマイズをはじめる。"),
+    _S("ほうこうキーの「みぎ」「ひだり」でおわる。"),
+    _S("ポーズ"),
+};
+u8 g_MagicOrders[6][3] = {
+    {0, 1, 2},
+    {0, 2, 1},
+    {1, 2},
+    {1, 0, 2},
+    {2, 0, 1},
+    {2, 1},
+};
+MenuRect g_ConfigWindows[3] = {
+    {0, 5, 364, 24},
+    {0, 29, 364, 195},
+    {26963, 24855, 27041, 255},
+};
+ConfigPad g_ConfigPad = {0, 0}; // unmapped buttons
+u16 g_ConfigPadPressed = 0;
+s32 g_RequiredButtonFunctions[3] = {4, 5, 6}; // menu, OK and cancel need a button
+MenuTable g_ConfigMenuTables[5];
+s32 g_ConfigButtonRow; // controller page row, 0 before START
+u8 g_ConfigColors[NUM_MENU_COLOR];
+
+static void PlaySfx(u16 id) {
+    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
+    g_AkaoCmd.params[0] = id;
+    g_AkaoCmd.params[1] = id;
+    AkaoExec();
+}
+
+static void SetSoundMode(s32 mode) {
+    switch (mode) {
+    case SOUND_MONO:
+        g_AkaoCmd.opcode = AKAO_SET_MONO_MODE;
+        g_AkaoCmd.params[0] = AKAO_SET_MONO_MODE;
+        g_AkaoCmd.params[1] = AKAO_SET_MONO_MODE;
+        break;
+    case SOUND_STEREO:
+        g_AkaoCmd.opcode = AKAO_SET_STEREO_MODE;
+        g_AkaoCmd.params[0] = AKAO_SET_STEREO_MODE;
+        g_AkaoCmd.params[1] = AKAO_SET_STEREO_MODE;
+        break;
+    case SOUND_WIDE:
+        g_AkaoCmd.opcode = AKAO_RESET_VOLUME;
+        g_AkaoCmd.params[0] = AKAO_RESET_VOLUME;
+        g_AkaoCmd.params[1] = AKAO_RESET_VOLUME;
+        break;
+    }
+    AkaoExec();
+}
+
+// Pad bit of the first button down, 255 for none.
+static u8 GetPressedButton(u16 pad) {
+    s32 i;
+
+    for (i = 0; i < NUM_BUTTONS; i++) {
+        if ((pad >> i) & 1) {
+            return i;
+        }
+    }
+    return 255;
+}
+
+static void DrawButtonIcon(s32 x, s32 y, s32 button) {
+    s32 unused[2];
+    u8 cell = g_ButtonIcons[button].cell;
+    u8 clut = g_ButtonIcons[button].clut;
+
+    SysMenuDrawTexturedRect(x, y, (cell & 3) * 16 + 96, (cell >> 2) * 16 + 64, 16, 16, clut, 0);
+}
+
+static void DrawSettings(void) {
+    RECT rect;
+    s32 y;
+    s32 i;
+
+    y = g_ConfigWindows[1].y + 33;
+    SysMenuDraw8widthFont(40, g_ConfigWindows[1].y + 14, g_ConfigLabels[0], 5);
+    for (i = 1; i < 9; i++) {
+        SysMenuDraw8widthFont(40, y + (i - 1) * 18, g_ConfigLabels[i], 5);
+    }
+    SysMenuDraw8widthFont(40, y + (i - 1) * 18, g_ConfigLabels[LABEL_MAGIC_ORDER], 5);
+    for (i = 0; i < 2; i++) {
+        SysMenuDraw8widthFont(165 + i * 65, y, g_ConfigLabels[LABEL_SOUND_MODES + i],
+                              -(CONFIG_SOUND(Savemap.config) == i) & 7);
+    }
+    for (i = 0; i < 2; i++) {
+        SysMenuDraw8widthFont(165 + i * 65, y + 18, g_ConfigControllerLabels[i],
+                              -(CONFIG_CONTROLLER(Savemap.config) == i) & 7);
+    }
+    for (i = 0; i < 2; i++) {
+        SysMenuDraw8widthFont(165 + i * 65, y + 36, g_ConfigCursorLabels[i], -(CONFIG_CURSOR(Savemap.config) == i) & 7);
+    }
+    for (i = 0; i < 3; i++) {
+        SysMenuDraw8widthFont(165 + i * 65, y + 54, g_ConfigValueLabels[LABEL_ATB_MODES + i],
+                              -(CONFIG_ATB(Savemap.config) == i) & 7);
+    }
+    for (i = 0; i < 2; i++) {
+        SysMenuDraw8widthFont(165 + i * 65, y + 126, g_ConfigValueLabels[LABEL_CAMERA_MODES + i],
+                              -(CONFIG_CAMERA(Savemap.config) == i) & 7);
+    }
+    for (i = 0; i < 3; i++) {
+        SysMenuDraw8widthFont(
+            213 + i * 40, y + 144,
+            g_ConfigValueLabels[LABEL_MAGIC_KINDS + g_MagicOrders[CONFIG_MAGIC_ORDER(Savemap.config)][i]], 7);
+    }
+    SysMenuDraw8widthFont(165, y + 144, g_ConfigValueLabels[LABEL_NUMBER], 7);
+    SysMenuDrawDigitsWithLeadingZeroes(189, y + 144, CONFIG_MAGIC_ORDER(Savemap.config) + 1, 1, 7);
+
+    rect.y = y + 72;
+    rect.w = 8;
+    rect.h = 11;
+    rect.x = (Savemap.battle_speed >> 1) + 184;
+    SysMenuDrawScrollbarSlider(&rect);
+
+    rect.y = y + 90;
+    rect.w = 8;
+    rect.h = 11;
+    rect.x = (Savemap.battle_msg_speed >> 1) + 184;
+    SysMenuDrawScrollbarSlider(&rect);
+
+    rect.y = y + 108;
+    rect.w = 8;
+    rect.h = 11;
+    rect.x = (Savemap.field_msg_speed >> 1) + 184;
+    SysMenuDrawScrollbarSlider(&rect);
+
+    for (i = 0; i < 3; i++) {
+        SysMenuDraw8widthFont(157, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_FAST], 7);
+        SysMenuDraw8widthFont(324, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_SLOW], 7);
+        setRECT(&rect, 184, y + 72 + i * 18, 136, 11);
+        SysMenuDrawScrollbarTrack(&rect);
+    }
+
+    setRECT(&rect, 0, 0, 256, 256);
+    SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+}
+
+void CNFGMENU_Init(void) {
+    volatile s32 unused;
+    s32 i;
+
+    SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_LIST], 0, 0, 1, 10, 0, 0, 1, 10, 0, 0, 0, 1, 0);
+    SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_CORNER], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, 1, 1, 0);
+    SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_COLOR], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
+    SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_BUTTONS], 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0);
+    g_ConfigState = CONFIG_STATE_LIST;
+    for (i = 0; i < NUM_MENU_COLOR; i++) {
+        g_ConfigColors[i] = g_MenuColors[i];
+    }
+}
+
+s32 CNFGMENU_Main(s32 frame) {
+    MenuRect win;
+    RECT rect;
+    s32 i, k, x, y, mask;
+    u16 v;
+
+    g_ConfigPad.held = InputReadPadsRaw();
+    g_ConfigPadPressed = g_ConfigPad.held & (g_ConfigPad.prevHeld ^ g_ConfigPad.held);
+    SysMenuDrawMenuList(g_MenuRenderBufferIndex);
+    switch (g_ConfigState) {
+    case CONFIG_STATE_LIST:
+        SysMenuDrawString(16, 11, SysKernGetString(8, g_ConfigMenuTables[CONFIG_STATE_LIST].row + 55, 8), 7);
+        if (g_ConfigMenuTables[CONFIG_STATE_LIST].row == 0) {
+            SysMenuDrawCursor(12, g_ConfigWindows[1].y + 16);
+        } else {
+            SysMenuDrawCursor(12, g_ConfigWindows[1].y + 35 + (g_ConfigMenuTables[CONFIG_STATE_LIST].row - 1) * 18);
+        }
+        break;
+    case CONFIG_STATE_CORNER:
+        if (frame & 2) {
+            if (g_ConfigMenuTables[CONFIG_STATE_LIST].row == 0) {
+                SysMenuDrawCursor(12, g_ConfigWindows[1].y + 16);
+            } else {
+                SysMenuDrawCursor(12, g_ConfigWindows[1].y + 37 + (g_ConfigMenuTables[CONFIG_STATE_LIST].row - 1) * 18);
+            }
+        }
+        SysMenuDrawCursor(g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 61 + 141,
+                          g_ConfigWindows[1].y + 4 + g_ConfigMenuTables[CONFIG_STATE_CORNER].row * 18);
+        break;
+    case CONFIG_STATE_COLOR:
+        if (frame & 2) {
+            SysMenuDrawCursor(12, g_ConfigWindows[1].y + 16 + g_ConfigMenuTables[CONFIG_STATE_LIST].row * 18);
+            SysMenuDrawCursor(g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 61 + 141,
+                              g_ConfigWindows[1].y + 4 + g_ConfigMenuTables[CONFIG_STATE_CORNER].row * 19);
+        }
+        SysMenuDrawCursor(147, g_ConfigWindows[1].y + 36 + g_ConfigMenuTables[CONFIG_STATE_COLOR].row * 12);
+        x = g_ConfigWindows[1].x + 173;
+        y = g_ConfigWindows[1].y + 35;
+        SysMenuDrawSingleFontLetter(x, y, g_ConfigValueLabels[LABEL_RED][0], 2);
+        SysMenuDrawSingleFontLetter(x, y + 12, g_ConfigValueLabels[LABEL_GREEN][0], 4);
+        SysMenuDrawSingleFontLetter(x, y + 24, g_ConfigValueLabels[LABEL_BLUE][0], 1);
+        for (i = 0; i < 3; i++) {
+            SysMenuDrawDigitsWithLeadingZeroes(x + 16, y + i * 12,
+                                               g_ConfigColors[g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 3 +
+                                                              g_ConfigMenuTables[CONFIG_STATE_CORNER].row * 6 + i],
+                                               3, 7);
+            rect.x = (g_ConfigColors[g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 3 +
+                                     g_ConfigMenuTables[CONFIG_STATE_CORNER].row * 6 + i] >>
+                      1) +
+                     213;
+            rect.y = g_ConfigWindows[1].y + 33 + i * 12;
+            rect.w = 8;
+            rect.h = 11;
+            SysMenuDrawScrollbarSlider(&rect);
+            setRECT(&rect, 213, g_ConfigWindows[1].y + 33 + i * 12, 136, 11);
+            SysMenuDrawScrollbarTrack(&rect);
+        }
+        setRECT(&rect, 0, 0, 256, 256);
+        SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+        SysMenuSetWindowRect(&win, g_ConfigWindows[1].x + 165, g_ConfigWindows[1].y + 29, 192, 43);
+        SysMenuDrawWindow(&win);
+        SysMenuSetWindowRect(&win, g_ConfigWindows[1].x + 248, g_ConfigWindows[1].y + 7, 26, 18);
+        SysMenuDrawColoredRect(&win,
+                               g_ConfigColors[g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 3 +
+                                              g_ConfigMenuTables[CONFIG_STATE_CORNER].row * 6],
+                               g_ConfigColors[g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 3 +
+                                              g_ConfigMenuTables[CONFIG_STATE_CORNER].row * 6 + 1],
+                               g_ConfigColors[g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 3 +
+                                              g_ConfigMenuTables[CONFIG_STATE_CORNER].row * 6 + 2]);
+        SysMenuSetWindowRect(&win, g_ConfigWindows[1].x + 245, g_ConfigWindows[1].y + 4, 32, 24);
+        SysMenuDrawWindow(&win);
+        break;
+    case CONFIG_STATE_BUTTONS:
+        if (frame & 2) {
+            SysMenuDrawCursor(12, g_ConfigWindows[1].y + 10 + g_ConfigMenuTables[CONFIG_STATE_LIST].row * 21);
+        }
+        if (g_ConfigButtonRow == 0) {
+            SysMenuDrawString(16, 11, g_ButtonFunctionLabels[LABEL_CUSTOMIZE_START], 7);
+        } else {
+            SysMenuDrawString(16, 11, g_ButtonFunctionLabels[LABEL_CUSTOMIZE_END], 7);
+        }
+        x = g_ConfigWindows[1].x + 140;
+        y = g_ConfigWindows[1].y + 3;
+        if (g_ConfigButtonRow != 0) {
+            SysMenuDrawCursor(x - 20, y + 10 + (g_ConfigButtonRow - 1) * 18);
+        }
+        for (i = 0; i < NUM_CONFIG_BUTTONS; i++) {
+            SysMenuDrawSingleFontLetter(x + 34, y + 10 + i * 18, 0xDA, 5);
+        }
+        SysMenuSetWindowRect(&win, x, y, 120, 187);
+        y += 6;
+        x += 10;
+        for (i = 0; i < NUM_CONFIG_BUTTONS; i++) {
+            DrawButtonIcon(x, y + i * 18, g_ConfigButtons[i]);
+            DrawButtonIcon(x + 44, y + i * 18, Savemap.button_config[g_ConfigButtons[i]]);
+            SysMenuDraw8widthFont(x + 62, y + 4 + i * 18,
+                                  g_ButtonFunctionLabels[Savemap.button_config[g_ConfigButtons[i]]], 6);
+        }
+        setRECT(&rect, 0, 0, 256, 256);
+        SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+        SysMenuDrawWindow(&win);
+        break;
+    }
+    DrawSettings();
+    setRECT(&rect, 0, 0, 255, 255);
+    SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+    SysMenuStoreWindowColor();
+    MENU_SetWindowColors(g_ConfigColors);
+    SysMenuSetWindowRect(&win, g_ConfigWindows[1].x + 165, g_ConfigWindows[1].y + 4, 64, 24);
+    SysMenuDrawWindow(&win);
+    SysMenuRestoreWindowColor();
+    for (i = 0; i < 2; i++) {
+        SysMenuDrawWindow(&g_ConfigWindows[i]);
+    }
+    if (SysMenuGetMenuListState() == 0) {
+        SysMenuHandleButtons(&g_ConfigMenuTables[g_ConfigState]);
+        switch (g_ConfigState) {
+        case CONFIG_STATE_LIST:
+            if (g_Pad0KeysRepeat & PAD_CROSS) {
+                PlaySfx(SFX_MENU_BACK);
+                SysMenuSetMenuListAnimation(5, 0);
+                SysMenuLoadMenuFileById(0);
+                break;
+            }
+            switch (g_ConfigMenuTables[CONFIG_STATE_LIST].row) {
+            case CONFIG_ROW_WINDOW_COLOR:
+                if (g_Pad0KeysPressed & PAD_CIRCLE) {
+                    g_ConfigState = CONFIG_STATE_CORNER;
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                }
+                break;
+            case CONFIG_ROW_SOUND:
+                v = CONFIG_SOUND(Savemap.config);
+                if ((g_Pad0KeysRepeat & PAD_RIGHT) && v != 1) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v++;
+                    Savemap.config &= ~3;
+                    Savemap.config |= v;
+                    SetSoundMode(v);
+                }
+                if ((g_Pad0KeysRepeat & PAD_LEFT) && v != 0) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v--;
+                    Savemap.config &= ~3;
+                    Savemap.config |= v;
+                    SetSoundMode(v);
+                }
+                break;
+            case CONFIG_ROW_CONTROLLER:
+                v = CONFIG_CONTROLLER(Savemap.config);
+                if (g_Pad0KeysPressed & PAD_CIRCLE) {
+                    if (v == 1) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                        g_ConfigState = CONFIG_STATE_BUTTONS;
+                        g_ConfigButtonRow = 0;
+                    }
+                    break;
+                }
+                if ((g_Pad0KeysRepeat & PAD_RIGHT) && v != 1) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v++;
+                    Savemap.config = (Savemap.config & ~(3 << 2)) | (v << 2);
+                }
+                if ((g_Pad0KeysRepeat & PAD_LEFT) && v != 0) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v--;
+                    Savemap.config = (Savemap.config & ~(3 << 2)) | (v << 2);
+                }
+                break;
+            case CONFIG_ROW_CURSOR:
+                v = CONFIG_CURSOR(Savemap.config);
+                if ((g_Pad0KeysRepeat & PAD_RIGHT) && v != 1) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v++;
+                    Savemap.config = (Savemap.config & ~(3 << 4)) | (v << 4);
+                }
+                if ((g_Pad0KeysRepeat & PAD_LEFT) && v != 0) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v--;
+                    Savemap.config = (Savemap.config & ~(3 << 4)) | (v << 4);
+                }
+                break;
+            case CONFIG_ROW_ATB:
+                v = CONFIG_ATB(Savemap.config);
+                if ((g_Pad0KeysRepeat & PAD_RIGHT) && v != 2) {
+                    v++;
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    Savemap.config = (Savemap.config & ~(3 << 6)) | (v << 6);
+                }
+                if ((g_Pad0KeysRepeat & PAD_LEFT) && v != 0) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v--;
+                    Savemap.config = (Savemap.config & ~(3 << 6)) | (v << 6);
+                }
+                break;
+            case CONFIG_ROW_BATTLE_SPEED:
+                if ((g_Pad0Keys & PAD_RIGHT) && Savemap.battle_speed != 0xFF) {
+                    if (frame & 4) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    }
+                    Savemap.battle_speed++;
+                }
+                if ((g_Pad0Keys & PAD_LEFT) && Savemap.battle_speed != 0) {
+                    if (frame & 4) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    }
+                    Savemap.battle_speed--;
+                }
+                break;
+            case CONFIG_ROW_BATTLE_MESSAGE:
+                if ((g_Pad0Keys & PAD_RIGHT) && Savemap.battle_msg_speed != 0xFF) {
+                    if (frame & 4) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    }
+                    Savemap.battle_msg_speed++;
+                }
+                if ((g_Pad0Keys & PAD_LEFT) && Savemap.battle_msg_speed != 0) {
+                    if (frame & 4) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    }
+                    Savemap.battle_msg_speed--;
+                }
+                break;
+            case CONFIG_ROW_FIELD_MESSAGE:
+                if ((g_Pad0Keys & PAD_RIGHT) && Savemap.field_msg_speed != 0xFF) {
+                    if (frame & 4) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    }
+                    Savemap.field_msg_speed++;
+                }
+                if ((g_Pad0Keys & PAD_LEFT) && Savemap.field_msg_speed != 0) {
+                    if (frame & 4) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    }
+                    Savemap.field_msg_speed--;
+                }
+                break;
+            case CONFIG_ROW_CAMERA:
+                v = CONFIG_CAMERA(Savemap.config);
+                if ((g_Pad0KeysRepeat & PAD_RIGHT) && v != 1) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v++;
+                    Savemap.config = (Savemap.config & ~(3 << 8)) | (v << 8);
+                }
+                if ((g_Pad0KeysRepeat & PAD_LEFT) && v != 0) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v--;
+                    Savemap.config = (Savemap.config & ~(3 << 8)) | (v << 8);
+                }
+                break;
+            case CONFIG_ROW_MAGIC_ORDER:
+                v = CONFIG_MAGIC_ORDER(Savemap.config);
+                if ((g_Pad0KeysRepeat & PAD_RIGHT) && v != 5) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v++;
+                    Savemap.config = (Savemap.config & ~(7 << 10)) | (v << 10);
+                }
+                if ((g_Pad0KeysRepeat & PAD_LEFT) && v != 0) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    v--;
+                    Savemap.config = (Savemap.config & ~(7 << 10)) | (v << 10);
+                }
+                break;
+            }
+            break;
+        case CONFIG_STATE_CORNER:
+            if (g_Pad0KeysPressed & PAD_CROSS) {
+                for (i = 0; i < NUM_MENU_COLOR; i++) {
+                    g_MenuColors[i] = g_ConfigColors[i];
+                }
+                PlaySfx(SFX_MENU_BACK);
+                g_ConfigState = CONFIG_STATE_LIST;
+            } else if (g_Pad0KeysPressed & PAD_CIRCLE) {
+                g_ConfigState = CONFIG_STATE_COLOR;
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
+            }
+            break;
+        case CONFIG_STATE_COLOR:
+            k = g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 3 + g_ConfigMenuTables[CONFIG_STATE_CORNER].row * 6 +
+                g_ConfigMenuTables[CONFIG_STATE_COLOR].row;
+            if (g_Pad0KeysPressed & PAD_CROSS) {
+                PlaySfx(SFX_MENU_BACK);
+                g_ConfigState = CONFIG_STATE_CORNER;
+            } else if (g_Pad0Keys & PAD_RIGHT) {
+                if (g_ConfigColors[k] != 0xFF) {
+                    if (frame & 4) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    }
+                    g_ConfigColors[k]++;
+                }
+            } else if (g_Pad0Keys & PAD_LEFT) {
+                if (g_ConfigColors[k] != 0) {
+                    if (frame & 4) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    }
+                    g_ConfigColors[k]--;
+                }
+            }
+            break;
+        case CONFIG_STATE_BUTTONS:
+            if ((g_ConfigPadPressed & PAD_CROSS) && g_ConfigButtonRow == 0) {
+                PlaySfx(SFX_MENU_BACK);
+                g_ConfigState = CONFIG_STATE_LIST;
+            } else if (g_ConfigButtonRow == 0) {
+                if (g_ConfigPadPressed & PAD_START) {
+                    g_ConfigButtonRow = 1;
+                }
+            } else if (g_ConfigPadPressed != 0) {
+                if (GetPressedButton(g_ConfigPadPressed) != 0xFF) {
+                    Savemap.button_config[g_ConfigButtons[g_ConfigButtonRow - 1]] =
+                        GetPressedButton(g_ConfigPadPressed);
+                } else if ((g_Pad0KeysRepeat & PAD_UP) && g_ConfigButtonRow != 1) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    g_ConfigButtonRow--;
+                } else if ((g_Pad0KeysRepeat & PAD_DOWN) && g_ConfigButtonRow != NUM_CONFIG_BUTTONS) {
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    g_ConfigButtonRow++;
+                } else if (g_Pad0KeysRepeat & (PAD_LEFT | PAD_RIGHT)) {
+                    mask = 0;
+                    for (v = 0; v < 3; v++) {
+                        for (i = 0; i < 16; i++) {
+                            if (g_RequiredButtonFunctions[v] == Savemap.button_config[i]) {
+                                mask |= 1 << v;
+                            }
+                        }
+                    }
+                    if (mask == 7) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
+                        g_ConfigButtonRow = 0;
+                        g_ConfigState = CONFIG_STATE_LIST;
+                    } else {
+                        PlaySfx(SFX_MENU_BAD);
+                    }
+                }
+            }
+            break;
+        case CONFIG_STATE_4:
+            break;
+        }
+    }
+    g_ConfigPad.prevHeld = g_ConfigPad.held;
+}
+
+void CNFGMENU_Noop(void) {}

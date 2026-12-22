@@ -1,0 +1,278 @@
+# MAGIC/<name>.BIN followed by shared C units in src/retail/magic/.
+aeroga dispatch flip
+alex camera dispatch_data duration script_alex sprite
+almighty dispatch flip_large
+altema dispatch select
+angermax dispatch_data flip_large
+antlion anchor36 camera dispatch duration ease_zero script_antlion
+aqua dispatch select
+atomic endpoints flip
+awa dispatch endpoints_8 flip impact_1000
+ayasii dispatch select
+bacume dispatch endpoints_8 flip
+beam select
+beast select
+beat dispatch_data flip_large
+beata dispatch select
+berserk dispatch
+bio flip_large pair_position
+bioga1 dispatch
+bioga2 dispatch
+biora dispatch flip_large launch_4
+blaster burst dispatch flip_8000
+blaver dispatch_data flip_large launch_0 pair
+boost dispatch_data impact_battle_exact
+brand dispatch_data flip_large
+break flip_large
+brizag dispatch select
+brizag2 dispatch geometry select_brizag2
+bushin2 dispatch_data
+carel dispatch flip_large
+catastro camera dispatch_data duration ease_signed script
+cbreath endpoints_8 flip impact_1000
+chi dispatch_data flip_8000 impact_battle_exact
+chikasui dispatch flip path
+cho_kyu burst debris dispatch drift_large flip impact_battle_2800 plume targets view
+climb dispatch_data flip_large
+club1 card card_begin card_motion card_trigger dispatch geometry select
+club2 card card_begin card_motion dispatch geometry select
+comet dispatch follow
+cometeo dispatch
+conf geometry select variants_data
+cosmo burst_30 dispatch_data flip impact_battle_4000
+daichi dispatch_data flip_large
+daionpa dispatch flip pulse
+daisenp select
+deadsef anchor camera dispatch duration ease_zero script_deadsef
+death dispatch_data geometry select
+debaria select
+debucho camera dispatch_data duration script_alex sprite
+dejon dispatch flip_large
+dethfo dispatch select
+dethper dispatch geometry select
+dia dispatch flip targets view
+dia1 card card_begin card_motion card_trigger dispatch geometry select
+dia2 card card_begin card_motion card_trigger dispatch geometry select
+dise card dispatch_data geometry select
+dive dispatch_data flip_8000
+dokueki dispatch endpoints_8 flip
+dokufuki flip
+dragonn dispatch select
+dynamite debris_small dispatch_data flip targets view
+echoes dispatch flip_large launch_0
+elecball dispatch pair
+elevator dispatch flip_large
+energy debris_long dispatch flip impact impact_battle_2800 launch targets view
+erave dispatch_data geometry select
+escape dispatch
+esna dispatch flip_large
+faiga dispatch select
+faiga2 dispatch select
+flame flip_large
+flea dispatch select
+freeze dispatch flip_8000 launch_0
+frog dispatch flip impact_exact_3000
+fubuki dispatch flip impact_battle_1000
+fullcare dispatch follow
+gaisei debris_small dispatch_data flip targets view
+gaishu dispatch_data flip
+garyu dispatch_pair_data
+gas debris_mixed dispatch flip launch targets view
+gattai gattai
+geki1 debris_short dispatch flip impact_exact path_root sequence_geki
+geki2 dispatch flip impact_exact_2800 targets view
+gesui dispatch_pair flip sequence_water
+goblinp dispatch select
+gospel camera dispatch_data duration follow script_gospel sprite
+gravide launch_8
+graviga1 pair_position
+graviga2 dispatch
+gravira dispatch launch_8 pair
+grenade dispatch_data flip_8000
+h_blow dispatch_data flip_large launch_0
+hades camera dispatch_data duration ease_zero geometry script_hades
+hado debris_long dispatch flip impact impact_battle_2800 launch targets view
+hadoho burst debris dispatch drift flip impact_battle_2800 plume targets view
+hakai dispatch flip
+hakou dispatch_pair_data
+hakugek1 dispatch flip launch targets view
+hakugek2 dispatch flip launch targets view
+hanmmer dispatch select
+hari1000 endpoints flip targets view
+harrier dispatch flip
+hatena dispatch select
+heart1 card card_begin card_motion card_trigger dispatch geometry select
+heart2 card card_begin card_motion dispatch geometry select
+heatbu dispatch select
+heist dispatch geometry select
+hikari flip impact impact_exact_1800
+hikari2 dispatch flip impact_1800 impact_exact_1800
+hikari3 dispatch flip impact_1800 impact_exact_1800
+hiwind dispatch_data flip impact_3000
+hmoon dispatch_data geometry select
+ho_den dispatch flip impact launch
+hvshot dispatch_data flip_large launch_0 pair
+hyper dispatch_data flip impact_battle_exact
+ifleet camera dispatch_data duration ease script script_ifleet sprite
+ito dispatch flip
+iyashi dispatch_data
+jaki dispatch_data follow
+jammer dispatch flip launch pulse
+jammer2 dispatch flip pulse
+jibaku1 flip impact
+jibaku2 debris_large dispatch flip targets view
+jibasiri debris_short dispatch flip impact_exact launch path_root sequence_geki
+jinrai dispatch_data impact_battle_exact_3000
+joker1 card card_begin card_motion card_trigger dispatch_data geometry select
+joker2 card card_begin card_motion card_trigger dispatch geometry select
+kaen debris_mixed dispatch endpoints_8 flip targets view
+kaen2 debris_mixed dispatch flip launch targets view
+kaeru dispatch geometry select
+kafun flip impact_1800
+kakusan dispatch flip impact_exact_2800 targets view
+kama dispatch endpoints flip sequence_kama
+kama2 endpoints_6 flip sequence_kama
+kien flip sequence_kama
+kinzan dispatch flip path
+knights anchor_knights camera_knights dispatch duration ease_zero knight_part script_knights shake sprite
+kona dispatch endpoints_9 flip
+konoha dispatch flip
+korosi dispatch geometry select
+koudan1 dispatch flip sequence_koudan
+koudan2 dispatch endpoints_8 flip
+kujata camera dispatch_data duration ease script shake sprite
+kusai dispatch select
+kyogiri flip_large
+lamu camera dispatch_data duration script_lamu
+lasboss camera dispatch duration ease impact_exact script
+lasboss2 dispatch flip
+laser dispatch flip_large launch_1
+laser2 dispatch flip impact
+lgirl select
+lunatic card dispatch_data select
+lv4jibak dispatch geometry select
+m_break dispatch_data flip_large launch_0 pair
+magend dispatch flip_8000 launch
+magikal dispatch select
+magma dispatch flip path
+magma2 dispatch flip
+matra dispatch geometry select_matra
+mdance dispatch_data select
+meikyo dispatch_data flip
+mgbeam dispatch flip
+minimam dispatch select
+missile dispatch endpoints_9 flip impact
+mizu dispatch endpoints_8 flip
+mizufuki dispatch flip impact_exact
+mod dispatch_data flip launch
+mrain dispatch_data geometry select
+mytyg dispatch select
+nadare dispatch flip impact_1800
+nanntoka dispatch select
+napalm debris_rocket dispatch flip launch targets view
+netsu dispatch flip impact
+night card dispatch geometry select
+nonoshi dispatch endpoints_8 flip impact_battle_1000 targets view
+northern dispatch flip sequence_north
+odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite
+odin2 camera dispatch_data duration script_gospel sprite
+oil dispatch endpoints flip
+onpa dispatch flip_8000
+onsen dispatch flip path
+osen dispatch flip impact_battle_exact_1000
+otsunami dispatch flip sequence_water
+phoenix camera dispatch_data duration ease script sprite
+pink dispatch flip impact_1000
+punch flip
+q_ketsu flip impact impact_exact
+q_shu flip impact impact_exact
+quasar dispatch flip impact_exact
+queig dispatch select
+queik dispatch select
+queir dispatch select
+raise select
+rakuseki dispatch flip impact_1800
+ranto dispatch_data flip_8000
+re_do burst debris dispatch drift flip impact_battle_2800 plume targets view
+reazer dispatch geometry select
+reiki dispatch flip impact
+reito dispatch flip impact_exact_1000
+renbaku dispatch select
+resist flip_large
+riva camera dispatch_data duration ease script sprite
+rmissile debris_missile dispatch flip impact impact_battle_2800 launch targets view
+rocket debris_rocket dispatch endpoints_9 flip targets view
+rollfire dispatch flip_large
+s_beam dispatch_data flip_large
+s_guard dispatch_data flip_large follow
+saikyo dispatch flip impact_exact_3000
+sailess dispatch select
+satan camera_satan ease_zero geometry script_satan select
+scope flip targets view
+sdust dispatch_data select_sdust
+seald dispatch select
+search flip impact_1800
+seed endpoints_8 flip
+seija dispatch_data flip_8000 sequence_seija
+sekika dispatch flip pulse
+sflea dispatch select
+shaku burst debris dispatch drift flip impact_battle_2800 plume targets view
+shield flip
+shinra dispatch_data flip_8000
+shower dispatch flip launch sequence_shower
+siva camera dispatch_data duration ease script_siva script_siva36 sprite
+sldfang geometry select variants_data
+slipl dispatch select
+slow dispatch flip_large
+smkball dispatch flip_large
+smog2 dispatch flip
+southern dispatch flip sequence_south
+spade1 card card_begin card_motion dispatch geometry select
+spade2 card card_begin card_motion card_trigger dispatch geometry select
+spark geometry select
+sting anchor36 camera dispatch_pair duration ease_zero script_antlion shake sprite
+stop dispatch select
+sumi flip
+suna flip sequence_suna
+tail debris_short dispatch flip sequence_geki
+tan flip impact_exact_1c00
+tbreath dispatch impact_exact_3000 targets view
+tears dispatch flip_large follow
+threat dispatch flip_large
+thunder2 debris_short dispatch path_9 sequence_geki
+thundg1 dispatch pair_position
+thundg2 dispatch
+tifa dispatch_data geometry variants_combo
+timedmg dispatch
+titan camera dispatch_data duration ease script
+to_seki dispatch flip_4000
+toboe dispatch flip pulse
+todo dispatch select
+tornado dispatch launch_90
+toybox geometry select variants
+trainn dispatch select
+triangle dispatch endpoints flip pulse_16
+tsol dispatch_data select
+tsurara dispatch drift_small
+tupon camera dispatch_data duration script_gospel sprite
+utagoe dispatch select
+vahamut camera dispatch_data duration ease script shake sprite
+vahamut0 anchor camera dispatch_data duration ease_zero script_vahamut0 sprite
+vahamut2 camera dispatch_data duration ease script shake_depth sprite
+veget flip_large launch_0
+w_wind flip_large
+wall dispatch flip_large
+wep3 dispatch select
+wep4 dispatch select
+whirl dispatch launch_90
+wlaser dispatch flip sequence_geki
+wpba geometry select weapon_ba weapon_start
+wpbi geometry select weapon weapon_start
+wpcu geometry select weapon_cu weapon_start
+wpea geometry select weapon_ea weapon_start
+wpke geometry select weapon weapon_start
+wpsi geometry select weapon_si weapon_start
+wpyu geometry select weapon_start weapon_yu
+yami dispatch endpoints_9 flip impact_exact
+yu_waku dispatch endpoints
+zenbaku dispatch select

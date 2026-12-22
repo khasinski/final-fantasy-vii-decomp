@@ -1,0 +1,12 @@
+ScenePickerInit = 0x800A0000; // type:func
+BROM_Main = 0x800A00CC; // type:func
+LoadBackground = 0x800A015C; // type:func
+RawImageConvert = 0x800A0538; // type:func
+RawImageLoad = 0x800A05D8; // type:func
+text_scene = 0x800A06B8;
+text_id = 0x800A06C0;
+text_box = 0x800A06C8;
+draw_env = 0x800A06D0;
+disp_env = 0x800A072C;
+prim_buffer = 0x800A0740;
+ot = 0x800A4740;

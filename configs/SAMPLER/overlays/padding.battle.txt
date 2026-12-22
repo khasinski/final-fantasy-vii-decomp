@@ -1,0 +1,4 @@
+# Garbage after objects whose size is no multiple of four, see tools/scripts/fit_image.py
+0x287A2: 50 4d
+0x28806: 35 66
+0x2F869: 41 54 20

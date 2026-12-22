@@ -1,0 +1,73 @@
+name: savemenu (MENU/SAVEMENU.MNU) - Final Fantasy VII (USA) PREVIEWS
+sha1: a2bbaa2a46b88b0b1d378025073e051a99398059
+options:
+  basename: savemenu
+  target_path: original/PREVIEWS/overlays/savemenu.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/savemenu
+  src_path: src/PREVIEWS/overlays/savemenu
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/savemenu.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: True
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.savemenu.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.savemenu.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.savemenu.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: savemenu (MENU/SAVEMENU.MNU)
+# Loaded at 0x801D0000; 0x1bd28 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x3CC..0x4D88.
+segments:
+  - name: savemenu
+    type: code
+    start: 0x0
+    vram: 0x801D0000
+    align: 4
+    subalign: 4
+    bss_size: 0x85AC
+    subsegments:
+      - [0x0, .rodata, savemenu]
+      - [0x37C, .rodata, title]
+      - [0x3CC, c, savemenu]
+      - [0x2A44, c, title]
+      - [0x4D88, .data, savemenu]
+      - [0x130A4, .data, title]
+      - { type: .bss, vram: 0x801E377C, name: savemenu }
+      - { type: .bss, vram: 0x801E3E38, name: title }
+      - { type: .bss, vram: 0x801E4010, name: savework }
+
+  - [0x1377C]

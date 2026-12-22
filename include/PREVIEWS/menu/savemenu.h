@@ -1,0 +1,171 @@
+#ifndef SAVEMENU_H
+#define SAVEMENU_H
+
+#include "menu/menu.h"
+
+typedef enum {
+    MONO = 0,
+    STEREO = 1,
+    VOL_RESET = 2,
+} MenuAudioMode;
+
+typedef enum {
+    START_MENU_MODE_SELECT_SLOT = 0,
+    START_MENU_MODE_SELECT_FILE = 1,
+    START_MENU_MODE_CHECKING_FILES = 2,
+    START_MENU_MODE_CHECKING_WAIT = 3,
+    START_MENU_MODE_LOADING = 4,
+    START_MENU_MODE_FORMAT_PROMPT = 6,
+    START_MENU_MODE_TITLE = 7,
+} StartMenuMode;
+
+typedef enum {
+    TITLE_FADE_DONE = -1,
+    TITLE_FADE_IN = 0,
+    TITLE_FADE_ACTIVE = 1,
+    TITLE_FADE_OUT = 2,
+} TitleFadeState;
+
+typedef enum {
+    TITLE_OPTION_NEW_GAME = 0,
+    TITLE_OPTION_CONTINUE = 1,
+} TitleMenuOption;
+
+typedef enum {
+    FORMAT_OPTION_YES = 0,
+    FORMAT_OPTION_NO = 1,
+} FormatMenuOption;
+
+typedef enum {
+    TITLE_RESULT_CONTINUE = 0,
+    TITLE_RESULT_NEW_GAME = 1,
+} TitleResult;
+
+typedef enum {
+    CARD_STATUS_INSERTED = 0,
+    CARD_STATUS_ERROR = 1,
+    CARD_STATUS_UNFORMATTED = 2,
+} CardStatusFlag;
+
+typedef enum {
+    CARD_EVENT_SUCCESS = 0,
+    CARD_EVENT_ERROR = 1,
+    CARD_EVENT_TIMEOUT = 2,
+    CARD_EVENT_NEW_CARD = 3,
+} CardEventCode;
+
+typedef enum {
+    TITLE_TABLE_SLOTS = 0,
+    TITLE_TABLE_FILES = 1,
+    TITLE_TABLE_FORMAT = 6,
+    TITLE_TABLE_TITLE = 7,
+} TitleMenuTableIndex;
+
+#define NUM_CARD_SLOTS 2
+#define CARD_SLOT_1 0
+#define CARD_SLOT_2 1
+#define CARD_PORT_STRIDE 0x10
+#define NUM_SAVE_FILES_PER_CARD 15
+#define SAVE_HEADER_MAX_RETRIES 20
+#define TITLE_TRANSITION_DELAY 10
+#define TITLE_FADE_STEP 15
+
+// g_SaveLabels
+typedef enum {
+    LABEL_LOAD = 0,
+    SAVE_STR_SELECT_SLOT = 1,
+    SAVE_STR_SELECT_FILE = 2,
+    SAVE_STR_SLOT_1 = 3,
+    SAVE_STR_SLOT_2 = 4,
+    SAVE_STR_ARE_YOU_SURE = 5,
+    LABEL_LOADING = 6,
+    SAVE_STR_SAVING = 7,
+    SAVE_STR_EMPTY = 8,
+    SAVE_STR_FILE = 9,
+    SAVE_STR_CONTINUE = 10,
+    SAVE_STR_OF_15 = 11, // "/15"
+    SAVE_STR_CHECKING_CARD = 12,
+    SAVE_STR_NUMBERS = 13, // "01" to "15"
+    SAVE_STR_SAVED = 28,
+    SAVE_STR_COULD_NOT_SAVE = 29,
+    SAVE_STR_COULD_NOT_LOAD = 30,
+    SAVE_STR_FILE_RUINED = 31,
+    SAVE_STR_NEW_GAME = 32,
+    SAVE_STR_CONFIRM_SAVE = 33,
+    SAVE_STR_YES = 34,
+    SAVE_STR_NO = 35,
+} SaveMenuStringId;
+
+// g_SaveFormatStrings
+typedef enum {
+    SAVE_FORMAT_STR_COMPLETED = 0,
+    SAVE_FORMAT_STR_DONE = 3,
+    SAVE_FORMAT_STR_FAILED = 4,
+    SAVE_FORMAT_STR_UNFORMATTED = 5,
+    SAVE_FORMAT_STR_PROMPT = 6,
+    SAVE_FORMAT_STR_DETECTING = 7,
+} SaveFormatStringId;
+
+// g_SaveErrorStrings
+typedef enum {
+    SAVE_ERROR_STR_NO_CARD = 0,
+    SAVE_ERROR_STR_CARD_FULL = 3,
+    SAVE_ERROR_STR_UNREADABLE = 8,
+} SaveErrorStringId;
+
+// PlayStation memory-card file header: a 0x80 title frame followed by three
+// 0x80 icon frames. Built in g_SaveFileHeader, then copied to the head of the
+// block that gets written to the card.
+typedef struct {
+    u8 magic[2]; // "SC"
+    u8 iconFlag; // 0x11..0x13, low nibble = icon frame count
+    u8 blockCount;
+    u8 title[0x40]; // Shift-JIS, shown by the card manager
+    u8 reserved[0x1C];
+    u16 iconPalette[16];
+    u8 iconFrame[3][0x80];
+} MemcardFileHeader;
+
+// The 8 KiB block written to the memory card.
+typedef struct {
+    MemcardFileHeader header;
+    SaveWork save;
+    u8 pad[0xD0C];
+} MemcardSaveFile;
+
+#define SAVE_POLY_BUFFER_SIZE 0x5000 // two of them lie over buster_tim
+#define SAVE_ICON_SIZE 0x3F6
+#define SAVE_ICON_BITMAP 0x2C
+
+extern u8 save_icon_tims[];
+#define g_SaveIcons (save_icon_tims + 0x14) // SAVE_ICON_SIZE each: palette at 0, bitmap at SAVE_ICON_BITMAP
+extern u8 buster_tim[];                     // also the second polygon buffer once uploaded
+extern StartMenuMode g_MenuStartMode;
+extern u8 g_SaveLabels[37][0x18];
+extern u8 g_SaveFormatStrings[8][30];
+extern u8 g_SaveErrorStrings[13][30];
+extern MenuRect wnd_slot_window_rect[3]; // name, place and whole file
+extern s32 g_TitleResult;
+extern u_long g_SaveCharClutBackup[0x183];
+extern u_long g_SaveFontVramBackup[0xA00];
+extern MemcardFileHeader g_SaveFileHeader;
+extern MemcardSaveFile g_SaveFile;
+extern u8 g_MemCardSlotStatus[NUM_CARD_SLOTS][3]; // by CardStatusFlag
+extern s32 g_SaveWriteRemaining;
+extern u_long g_SaveAvatarVramBackup[0xB40];
+
+s32 SysGetMinutesFromSeconds(s32 seconds);
+s32 SAVEMENU_Title(void);
+s32 SAVEMENU_Main(void);
+void SaveInitCardEvents(void);
+void SaveCleanupCardEvents(void);
+u16 GetSaveSlotMask(s32 cardSlot);
+SaveHeader* SaveGetHeader(s32 file);
+void SaveFetchAllCardStatus(s32 retryCounter);
+s32 SaveFetchHeader(s32 cardId, s32 slotId);
+void SaveDrawSlot(s32 x, s32 y, s32 slotIndex);
+void SaveHandleScrollCursor(MenuTable* menu);
+s32 LoadSaveHeader(s32 saveId);
+s32 LoadSaveFile(s32 saveId);
+
+#endif

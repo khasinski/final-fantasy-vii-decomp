@@ -1,0 +1,19 @@
+# name      disc path (disc/extracted/SAMPLER/)  vram        retail name  retail path (disc/extracted/RETAIL/)
+field       NARITA/FIELD.BIN    0x800A0000  field     FIELD/FIELD.BIN
+battle      BATTLE/BATTLE.BIN   0x800A0000  battle    BATTLE/BATTLE.X
+brom        BATTLE/BROM.BIN     0x800A0000  brom      BATTLE/BROM.X
+# Battle magic effects, loaded at 0x801A0000.
+magic_blaver   MAGIC/BLAVER.BIN   0x801A0000
+magic_brizad   MAGIC/BRIZAD.BIN   0x801A0000  magic-brizad    MAGIC/BRIZAD.BIN
+magic_brizara  MAGIC/BRIZARA.BIN  0x801A0000  magic-brizara   MAGIC/BRIZARA.BIN
+magic_faira    MAGIC/FAIRA.BIN    0x801A0000  magic-faira     MAGIC/FAIRA.BIN
+magic_fire     MAGIC/FIRE.BIN     0x801A0000  magic-fire      MAGIC/FIRE.BIN
+magic_gravide  MAGIC/GRAVIDE.BIN  0x801A0000
+magic_hvshot   MAGIC/HVSHOT.BIN   0x801A0000
+magic_iyashi   MAGIC/IYASHI.BIN   0x801A0000
+magic_kyogiri  MAGIC/KYOGIRI.BIN  0x801A0000
+magic_laser    MAGIC/LASER.BIN    0x801A0000
+magic_riva     MAGIC/RIVA.BIN     0x801A0000
+magic_threat   MAGIC/THREAT.BIN   0x801A0000
+magic_thunder  MAGIC/THUNDER.BIN  0x801A0000  magic-thunder   MAGIC/THUNDER.BIN
+magic_thundera MAGIC/THUNDERA.BIN 0x801A0000  magic-thundera  MAGIC/THUNDERA.BIN

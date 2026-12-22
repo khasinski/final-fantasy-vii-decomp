@@ -1,0 +1,2185 @@
+//! PSYQ=3.3 CC1=2.7.2 COMM=true
+#include "battle/battle_private.h"
+
+static void BattleMenuDrawItemIcon(/* s16 x, s16 y, s32 itemId, s32 semiTrans */);
+static s32 BattleAbsS32(s32 value);
+
+u8 g_BattleStartFXFlags;
+u8 g_BattleTargetZone;
+u16 g_BattleTargetMask;
+u8 g_HandicapRound;
+s32 g_BattleTimerDivisors[4] = {600, 60, 10, 1};
+u8 g_BattleTimerDigits[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+u8 g_BattleStatusNames[32][5] = {
+    _S("うんこ"),
+    _S("うんこ"),
+    _S("すいみん"),
+    _S("どく"),
+    _S("かなしい"),
+    _S("いかり"),
+    _S("こんらん"),
+    _S("ちんもく"),
+    _S("ヘイスト"),
+    _S("スロウ"),
+    _S("ストップ"),
+    _S("うんこ"),
+    _S("うんこ"),
+    _S("うんこ"),
+    _S("せきか"),
+    _S("リジェネ"),
+    _S("うんこ"),
+    _S("うんこ"),
+    _S("リフレク"),
+    _S("リフアブ"),
+    _S("シールド"),
+    _S("うんこ"),
+    _S("うんこ"),
+    _S("バーサク"),
+    _S("むてき"),
+    _S("まひ"),
+    _S("くらやみ"),
+    _S("うんこ"),
+    _S("うんこ"),
+    _S("うんこ"),
+    _S("うんこ"),
+    _S("うんこ"),
+};
+s16 g_AtbBarPulseColor = 0;
+s16 g_AtbBarPulseValue = 4;
+s16 g_ActiveCharsHPMPInited = 0;
+u8 g_BattleLimitBarColors[8][3] = {
+    {0, 0, 128},
+    {128, 0, 128},
+    {128},
+    {128, 64},
+    {128, 128},
+    {64, 128},
+    {0, 128},
+    {0, 128, 128},
+};
+s32 g_BattleShownStatus[NUM_PARTY] = {0, 0, 0};
+u8 g_BattleLimitTintHeights[4] = {25, 41, 57, 0};
+u8 g_BattleLimitLevelDigitU[4] = {64, 72, 80, 88};
+u8 g_BattleCoinTitleText[16] = _S("いかほど、くめんしやすか？");
+u8 g_BattleCoinAmountText[4] = _S("ギル");
+u8 g_BattleCoinRemainingText[8] = _S("ぜになげご");
+u8 g_BattleCoinHeldText[8] = _S("てもちギル");
+u8 g_CaitSithReels[3][16] = {
+    {2, 5, 4, 3, 1, 2, 4, 0, 1, 3, 5, 2, 4, 0, 5, 1},
+    {1, 2, 4, 0, 2, 1, 3, 5, 4, 0, 2, 1, 5, 4, 2, 3},
+    {2, 4, 3, 2, 1, 4, 0, 5, 2, 1, 3, 2, 4, 1, 2, 5},
+};
+BattleReelSymbolUV g_CaitSithSymbolUVs[3][8] = {
+    {
+        {0, 64},
+        {0, 112},
+        {32, 112},
+        {64, 112},
+        {0, 160},
+        {32, 160},
+        {64, 160},
+    },
+    {
+        {32, 64},
+        {0, 112},
+        {32, 112},
+        {64, 112},
+        {0, 160},
+        {32, 160},
+        {64, 160},
+    },
+    {
+        {64, 64},
+        {0, 112},
+        {32, 112},
+        {64, 112},
+        {0, 160},
+        {32, 160},
+        {64, 160},
+    },
+};
+s16 g_BattleReelPositions[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+u8 g_BattleReelStopped[10] = {0};
+u8 g_BattleReelsStoppedCount = 0;
+u8 g_BattleReelFramesPerSymbol[4] = {2, 4, 8, 16};
+u8 g_TifaReels[10][16] = {
+    {1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+    {1, 0, 2, 2, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+    {0},
+    {1, 1, 0, 2, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+    {1, 1, 1, 0, 2, 2, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1},
+    {0},
+    {1, 1, 1, 0, 0, 2, 0, 2, 0, 1, 1, 1, 1, 1, 1, 1},
+    {1, 1, 1, 1, 0, 0, 2, 0, 2, 0, 0, 1, 1, 1, 1, 1},
+    {0},
+    {1, 1, 1, 1, 0, 0, 0, 2, 0, 0, 0, 0, 1, 1, 1, 1},
+};
+u8 g_HandicapSymbolCluts[24] = {
+    2, 3, 4, 5, 6, 7, 9, 8, 9, 9, 8, 0, 13, 10, 11, 9, 0, 0, 0, 0, 0, 0, 1, 12,
+};
+s8 g_HandicapInputFlag = 0;
+u8 g_HandicapTitleText[16] = _S("つづけて、チャレンジしますね？");
+u8 g_HandicapOptionsText[16] = _S("もちろん！　　　もうやめます");
+u8 g_HandicapPointsText[16] = _S("げんざいのバトルポイント");
+u8 g_HandicapStartText[16] = _S("スロットスタート！");
+u8 g_HandicapIntroText[2][16] = {
+    _S("ＧＲＥＡＴ！！"),
+    _S("かくとくバトルポイント"),
+};
+u8 g_HandicapNames[25][17] = {
+    _S("で、チャレンジ！"),
+    _S("「まほうマテリア、こわれる」"),
+    _S("「しょうかんマテリア、こわれる」"),
+    _S("「しえんマテリア、こわれる」"),
+    _S("「どくりつマテリア、こわれる」"),
+    _S("「コマンドマテリア、こわれる」"),
+    _S("「マテリア、せんぶこわれる」"),
+    _S("「アクセサリ、こわれる」"),
+    _S("「アイテムコマンドふういん」"),
+    _S("「ぼうぐ、こわれる」"),
+    _S("「ぶき、こわれる」"),
+    _S("「すばやさ１／２」"),
+    _S("「めいちゅうりつ１／２」"),
+    _S("「ミニマム」"),
+    _S("「どく」"),
+    _S("「トード」"),
+    _S("「じかんＸ３０のダメージ」"),
+    _S("「５レベルダウン」"),
+    _S("「１０レベルダウン」"),
+    _S("「ＨＰ１／２」"),
+    _S("「ＭＰ１／２」"),
+    _S("「ＨＰ＆ＭＰ１／２」"),
+    _S("「ＭＰゼロ」"),
+    _S("「ラッキー！　ハンデなし！！」"),
+    _S("「ＨＰかいふく」"),
+};
+s16 g_HandicapReelPositions[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+u8 g_HandicapReelStopped[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+u8 g_ArenaPromptText[3][20] = {
+    _S("ほかのパーティーが、きになりますか？"),
+    _S("はい"),
+    _S("いいえ"),
+};
+u8 g_BattleTargetMemory[4] = {255, 255, 255, 255};
+s16 g_BattleTargetReturnWidget = -1;
+s16 g_BattleMenuModalWidgetId = -1;
+DVECTOR g_BattleHandCursorPos = {0, 0};
+u8 g_BattleMenuCommandId = 0;
+u8 g_BattleMenuCursorAction = 0;
+s16 g_BattleMenuActionId = 0;
+u8 g_BattleMenuPartySlot = 0;
+u8 g_BattleMenuLimitSlot = 0;
+s16 g_BattleMenuTargetFlags = 0;
+u8 g_WCommandStep = 0;
+u8 g_BattleTargetMaskType = 0;
+u8 g_BattleTargetMode = 0;
+u8 g_BattleTargetUnit = 0;
+u8 g_BattleTargetBlinkUnit = 0;
+u8 g_BattleTargetCursorUnit = 0;
+u8 g_BattleTargetBlink = 0;
+u8 g_BattleTargetBlinkTime = 12;
+TILE g_BattleLimitTintTiles[2];
+u8 g_BattleReelInputDelay;
+u8 g_BattleReelSpeed;
+u8 g_CaitSithReelsRigged;
+u8 g_CaitSithReelResults[4];
+u8 g_CaitSithReelNudges[2];
+u8 g_TifaReelCount;
+s32 g_HandicapReels[21];
+s32 g_BattlePartyShownStatusMasks[NUM_PARTY];
+u8 g_BattleHpBarModes[12];
+u8 g_BattleMpBarModes[12];
+s32 g_BattleShownHp[NUM_BATTLE_ACTOR];
+s32 g_BattleShownMp[NUM_BATTLE_ACTOR];
+s32 g_BattleHpBarValue[NUM_BATTLE_ACTOR];
+s32 g_BattleMpBarValue[NUM_BATTLE_ACTOR];
+s32 g_BattleHpBarFill[NUM_BATTLE_ACTOR];
+s32 g_BattleMpBarFill[10];
+u8 g_TifaReelIds[12];
+
+// Minutes and seconds, with a colon that blinks.
+void BattleDrawCountdownTimer(OT_TYPE* ot, s32 x, s32 y, s32 seconds) {
+    RECT texWindow;
+    SPRT* sprt = g_BattlePrim;
+    s32 i;
+    s32 digit;
+
+    setSprt(sprt);
+    SetShadeTex(sprt, 1);
+    sprt->x0 = x + 32;
+    sprt->y0 = y;
+    sprt->u0 = (seconds & 1) ? 168 : 160;
+    sprt->v0 = 80;
+    sprt->w = 8;
+    sprt->h = 21;
+    sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 12);
+    AddPrim(ot, sprt++);
+    if (seconds >= 6000) {
+        seconds = 5999;
+    }
+    for (i = 0; i < 4; i++) {
+        digit = seconds / g_BattleTimerDivisors[i];
+        setSprt(sprt);
+        SetShadeTex(sprt, 1);
+        sprt->x0 = x;
+        sprt->y0 = y;
+        sprt->u0 = (digit % 5) * 16 - 80;
+        sprt->v0 = digit >= 5 ? 104 : 80;
+        sprt->w = 16;
+        sprt->h = 21;
+        sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 12);
+        AddPrim(ot, sprt++);
+        if (i == 1) {
+            x += 8;
+        }
+        x += 16;
+        seconds %= g_BattleTimerDivisors[i];
+    }
+    setRECT(&texWindow, 0, 0, 256, 256);
+    SetDrawMode((DR_MODE*)sprt, 0, 1, 0x3F, &texWindow);
+    AddPrim(ot, ((DR_MODE*)sprt)++);
+    g_BattlePrim = sprt;
+}
+
+// Item ids: first the items, then the weapons of each character, armors and accessories.
+static void BattleMenuDrawItemIcon(x, y, itemId, semiTrans)
+s16 x;
+s16 y;
+s32 itemId;
+s32 semiTrans; // unused
+{
+    s32 weapon;
+    u32 icon;
+    s32 u;
+    s32 v;
+
+    if (itemId < INV_TYPE_WEAPON_START) {
+        icon = 0;
+    } else if (itemId < INV_TYPE_ARMOR_START) {
+        weapon = itemId - INV_TYPE_WEAPON_START;
+        if (weapon < 0x10) {
+            icon = 1;
+        } else if (weapon < 0x20) {
+            icon = 3;
+        } else if (weapon < 0x30) {
+            icon = 2;
+        } else if (weapon < 0x3E) {
+            icon = 5;
+        } else if (weapon < 0x49) {
+            icon = 4;
+        } else if (weapon < 0x57) {
+            icon = 9;
+        } else if (weapon < 0x65) {
+            icon = 6;
+        } else if (weapon < 0x72) {
+            icon = 7;
+        } else {
+            icon = 8;
+        }
+    } else if (itemId < INV_TYPE_ACCESSORY_START) {
+        icon = 10;
+    } else {
+        icon = 11;
+    }
+    u = ((icon & 1) << 4) | 96;
+    v = ((icon >> 1) << 4) + 112;
+    SysMenuDrawTexturedRect(x, y, u, v, 16, 16, 1, 0);
+}
+
+// 0xFFFF = full. BUG: no value without Cloud in the party.
+s32 BattleMenuGetCloudHpRatio(void) {
+    s32 i;
+
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.partyID[i] == CHAR_CLOUD) {
+            s16 hp = g_ActiveCharacters[i].hp;
+            s16 maxHp = g_ActiveCharacters[i].baseHp;
+
+            return (hp * 0xFFFF) / maxHp;
+        }
+    }
+}
+
+static void BattleMenuDrawPartyHpMpBars(s16 slot) {
+    MenuHpMpBar bar;
+    ActiveCharacterData* unit = &g_ActiveCharacters[slot];
+
+    bar.x = 144;
+    bar.y = slot * 16 + 16;
+    bar.w = 60;
+    bar.h = 1;
+    bar.barValue = g_BattleHpBarValue[slot] >> 8;
+    bar.fillValue = g_BattleHpBarFill[slot] >> 8;
+    bar.max = unit->baseHp;
+    bar.barMode = g_BattleHpBarModes[slot];
+    bar.r = 0;
+    bar.g = 128;
+    bar.b = 255;
+    SysMenuDrawHpMpBar(&bar);
+    bar.x = 207;
+    bar.y = slot * 16 + 16;
+    bar.w = 30;
+    bar.h = 1;
+    bar.barValue = g_BattleMpBarValue[slot] >> 8;
+    bar.fillValue = g_BattleMpBarFill[slot] >> 8;
+    bar.max = unit->baseMp;
+    bar.barMode = g_BattleMpBarModes[slot];
+    bar.r = 0;
+    bar.g = 255;
+    bar.b = 128;
+    SysMenuDrawHpMpBar(&bar);
+}
+
+// A full bar takes 240 frames to run empty.
+void BattleMenuUpdateHpMpBars(void) {
+    ActiveCharacterData* units = g_ActiveCharacters;
+    s16 i;
+    s32 hp;
+    s32 mp;
+
+    if (!g_ActiveCharsHPMPInited) {
+        for (i = 0; i < NUM_PARTY; i++) {
+            g_BattleShownHp[i] = units[i].hp << 8;
+            g_BattleShownMp[i] = units[i].mp << 8;
+        }
+        g_ActiveCharsHPMPInited = 1;
+    }
+
+    // colour of the full time gauge
+    g_AtbBarPulseColor += g_AtbBarPulseValue;
+    if (g_AtbBarPulseColor > 176) {
+        g_AtbBarPulseValue = -g_AtbBarPulseValue;
+    }
+    if (g_AtbBarPulseColor < 0) {
+        g_AtbBarPulseColor = 0;
+        g_AtbBarPulseValue = -g_AtbBarPulseValue;
+    }
+
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.party[i].char_id != CHAR_EMPTY) {
+            hp = units[i].hp << 8;
+            if (g_BattleShownHp[i] > hp) {
+                g_BattleShownHp[i] -= (units[i].baseHp << 8) / 240;
+                if (g_BattleShownHp[i] < hp) {
+                    g_BattleShownHp[i] = units[i].hp << 8;
+                }
+                g_BattleHpBarValue[i] = hp;
+                g_BattleHpBarFill[i] = g_BattleShownHp[i];
+                g_BattleHpBarModes[i] = 2;
+            } else if (g_BattleShownHp[i] < hp) {
+                g_BattleShownHp[i] += (units[i].baseHp << 8) / 240;
+                if (g_BattleShownHp[i] > hp) {
+                    g_BattleShownHp[i] = units[i].hp << 8;
+                }
+                g_BattleHpBarValue[i] = g_BattleShownHp[i];
+                g_BattleHpBarFill[i] = hp;
+                g_BattleHpBarModes[i] = 1;
+            } else {
+                g_BattleHpBarValue[i] = hp;
+                g_BattleHpBarFill[i] = hp;
+                g_BattleHpBarModes[i] = 0;
+            }
+
+            mp = units[i].mp << 8;
+            if (g_BattleShownMp[i] > mp) {
+                g_BattleShownMp[i] -= (units[i].baseMp << 8) / 240;
+                if (g_BattleShownMp[i] < mp) {
+                    g_BattleShownMp[i] = units[i].mp << 8;
+                }
+                g_BattleMpBarValue[i] = mp;
+                g_BattleMpBarFill[i] = g_BattleShownMp[i];
+                g_BattleMpBarModes[i] = 2;
+            } else if (g_BattleShownMp[i] < mp) {
+                g_BattleShownMp[i] += (units[i].baseMp << 8) / 240;
+                if (g_BattleShownMp[i] > mp) {
+                    g_BattleShownMp[i] = units[i].mp << 8;
+                }
+                g_BattleMpBarValue[i] = g_BattleShownMp[i];
+                g_BattleMpBarFill[i] = mp;
+                g_BattleMpBarModes[i] = 1;
+            } else {
+                g_BattleMpBarFill[i] = mp;
+                g_BattleMpBarValue[i] = mp;
+                g_BattleMpBarModes[i] = 0;
+            }
+        }
+    }
+}
+
+static void BattleMenuDrawStatusName(s32 y, s32 status) {
+    SysMenuDraw8widthFont(176, y, g_BattleStatusNames[status], 3);
+}
+
+// Statuses that show in other ways than by their name
+#define STATUS_UNNAMED                                                                                                 \
+    (STATUS_DEATH | STATUS_NEAR_DEATH | STATUS_FROG | STATUS_SMALL | STATUS_SLOW_NUMB | STATUS_BARRIER |               \
+     STATUS_M_BARRIER | STATUS_D_SENTENCE | STATUS_MANIPULATE)
+
+#define NUM_NAMED_STATUSES 27
+
+// The bottom strip: names, Barrier gauges, HP and MP, Limit and time gauges. A list that covers it hides
+// it, and Square brings it out again.
+void BattleMenuDrawStatus(void) {
+    RECT texWindow;
+    s16 i;
+    s16 k;
+    s16 alive;
+    s32 x;
+    s32 letter;
+    u8 r, g, b;
+    ActiveCharacterData* units = g_ActiveCharacters;
+    s32* masks = g_BattlePartyShownStatusMasks;
+    s32* shown = g_BattleShownStatus;
+    s32 bit;
+    s32 bit2;
+
+    if (g_BattleTimeStopped) {
+        SysMenuDrawTexturedRect(279, 3, 96, 8, 24, 5, 1, 0);
+    } else {
+        SysMenuDrawTexturedRect(279, 3, 112, 0, 24, 5, 1, 0);
+    }
+    SysMenuDrawTexturedRect(14, 3, 128, 16, 26, 5, 1, 0);
+    SysMenuDrawTexturedRect(144, 3, 80, 0, 16, 5, 1, 0);
+    SysMenuDrawTexturedRect(210, 3, 96, 0, 16, 5, 1, 0);
+    SysMenuDrawTexturedRect(240, 3, 56, 0, 24, 5, 1, 0);
+    SysMenuDrawTexturedRect(93, 3, 56, 8, 38, 5, 1, 0);
+    if ((BattleMenuWidgetGetState(WIDGET_ITEM) == WIDGET_STATE_OPEN ||
+         BattleMenuWidgetGetState(WIDGET_MAGIC) == WIDGET_STATE_OPEN ||
+         BattleMenuWidgetGetState(WIDGET_ENEMY_SKILL) == WIDGET_STATE_OPEN ||
+         BattleMenuWidgetGetState(WIDGET_SUMMON) == WIDGET_STATE_OPEN ||
+         BattleMenuWidgetGetState(WIDGET_TIFA_SLOTS) == WIDGET_STATE_OPEN ||
+         BattleMenuWidgetGetState(WIDGET_CAIT_SITH_SLOTS) == WIDGET_STATE_OPEN) &&
+        !(g_Pad0Keys & PAD_SQUARE)) {
+        return;
+    }
+    SysMenuSetDrawMode(0, 1, 0x5F, NULL);
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.partyID[i] == CHAR_EMPTY) {
+            continue;
+        }
+        // the names of the statuses take turns
+        masks[i] &= ~STATUS_UNNAMED;
+        if (!(g_BattleMenuFrameCount & 0xF) || (bit2 = masks[i] & (1 << shown[i])) == 0) {
+            if (masks[i] != 0) {
+                do {
+                    shown[i] = (shown[i] + 1) % NUM_NAMED_STATUSES;
+                    bit = 1 << shown[i];
+                } while (!(masks[i] & bit));
+            }
+        }
+        alive = !(g_BattleData.actors[i].displayStatus & STATUS_DEATH);
+        BattleMenuDrawPartyHpMpBars(i);
+        SysMenuSetDrawMode(0, 1, 0x5F, NULL);
+        SysMenuDebugMark(8);
+        if (g_ActiveCharacters[i].hp == 7777) {
+            // lucky sevens
+            x = 14;
+            for (k = 0; k < 6; k++) {
+                letter = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].name[k];
+                if (letter == CHAR_END) {
+                    break;
+                }
+                x = SysMenuDrawSingleLetter(x, i * 16 + 8, ((g_BattleMenuFrameCount >> 3) - k) & 7, letter);
+            }
+            setRECT(&texWindow, 0, 0, 255, 255);
+            SetDrawMode(g_PolyPtr.dr_mode, 0, 1, 0x3E, &texWindow);
+            AddPrim(g_CurrentOT, g_PolyPtr.dr_mode++);
+        } else if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i &&
+                   BattleMenuWidgetGetState(WIDGET_LIMIT) != WIDGET_STATE_OPEN) {
+            SysMenuDrawString(14, i * 16 + 8, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].name,
+                              ((g_BattleMenuFrameCount >> 3) & 1) ? 0 : 7);
+        } else {
+            SysMenuDrawString(14, i * 16 + 8, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].name,
+                              alive ? 7 : 2);
+        }
+        if (units[i].atbTimer == 0xFFFF) {
+            if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i) {
+                SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbTimer >> 11, 6, g_AtbBarPulseColor,
+                                       g_AtbBarPulseColor / 2, 0);
+            } else {
+                SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbTimer >> 11, 6, 128, 128, 32);
+            }
+        } else {
+            SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbTimer >> 11, 6, 16, 128, 64);
+        }
+        SysMenuDrawTexturedRect(277, i * 16 + 9, 16, 0, 40, 10, 1, 0);
+        if ((g_BattleData.limitReadyMask >> i) & 1) {
+            r = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][0];
+            g = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][1];
+            b = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][2];
+        } else if (masks[i] & STATUS_SADNESS) {
+            r = g_BattleLimitBarColors[0][0];
+            g = g_BattleLimitBarColors[0][1];
+            b = g_BattleLimitBarColors[0][2];
+        } else if (masks[i] & STATUS_FURY) {
+            r = g_BattleLimitBarColors[2][0];
+            g = g_BattleLimitBarColors[2][1];
+            b = g_BattleLimitBarColors[2][2];
+        } else {
+            r = 128;
+            g = 32;
+            b = 80;
+        }
+        SysMenuDrawProgressBar(241, i * 16 + 10, units[i].limitGauge >> 11, 6, r, g, b);
+        SysMenuDrawTexturedRect(238, i * 16 + 9, 16, 0, 40, 10, 1, 0);
+        // the command window covers what is left of the MP, more of it with every column
+        if (BattleMenuWidgetGetState(WIDGET_COMMAND) != WIDGET_STATE_OPEN || (g_Pad0Keys & PAD_SQUARE)) {
+            SysMenuDrawProgressBar(98, i * 16 + 9, units[i].barrierGauge >> 3, 4, 128, 0, 0);
+            SysMenuDrawProgressBar(98, i * 16 + 14, units[i].mBarrierGauge >> 3, 4, 128, 64, 0);
+            SysMenuDrawTexturedRect(95, i * 16 + 8, 160, 16, 38, 12, 1, 0);
+        }
+        if (units[g_BattleMenuPartySlot].commandColumns < 2 ||
+            BattleMenuWidgetGetState(WIDGET_COMMAND) != WIDGET_STATE_OPEN || (g_Pad0Keys & PAD_SQUARE)) {
+            if (alive) {
+                SysMenuDrawDigitsWithoutLeadingZeroes(144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4,
+                                                      units[i].baseHp / 4 < g_BattleShownHp[i] >> 8 ? 7 : 6);
+            } else {
+                SysMenuDrawDigitsWithoutLeadingZeroes(144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4, 2);
+            }
+            SysMenuDrawTexturedRect(172, i * 16 + 8, 216, 0, 4, 8, 1, 0);
+        }
+        if (units[g_BattleMenuPartySlot].commandColumns < 3 ||
+            BattleMenuWidgetGetState(WIDGET_COMMAND) != WIDGET_STATE_OPEN || (g_Pad0Keys & PAD_SQUARE)) {
+            if (masks[i] == 0) {
+                SysMenuDrawDigitsWithoutLeadingZeroes(176, i * 16 + 8, units[i].baseHp, 4, alive ? 7 : 2);
+            } else {
+                BattleMenuDrawStatusName(i * 16 + 8, shown[i]);
+            }
+        }
+        if (alive) {
+            SysMenuDrawDigitsWithoutLeadingZeroes(208, i * 16 + 8, g_BattleShownMp[i] >> 8, 4,
+                                                  units[i].baseMp / 4 < g_BattleShownMp[i] >> 8 ? 7 : 6);
+        } else {
+            SysMenuDrawDigitsWithoutLeadingZeroes(208, i * 16 + 8, g_BattleShownMp[i] >> 8, 4, 2);
+        }
+        SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    }
+}
+
+void BattleMenuDrawCommands(BattleMenuTables* tables) {
+    s32 column;
+    s32 row;
+    s32 index;
+    s32 x;
+    s32 color;
+    s32 id;
+    s32 k;
+    s32 markX;
+    s32 textX;
+    const char* name;
+    ActiveCharacterData* units = g_ActiveCharacters;
+
+    if (BattleMenuWidgetGetState(WIDGET_ITEM) == WIDGET_STATE_OPEN ||
+        BattleMenuWidgetGetState(WIDGET_MAGIC) == WIDGET_STATE_OPEN ||
+        BattleMenuWidgetGetState(WIDGET_ENEMY_SKILL) == WIDGET_STATE_OPEN ||
+        BattleMenuWidgetGetState(WIDGET_SUMMON) == WIDGET_STATE_OPEN ||
+        BattleMenuWidgetGetState(WIDGET_TIFA_SLOTS) == WIDGET_STATE_OPEN ||
+        BattleMenuWidgetGetState(WIDGET_CAIT_SITH_SLOTS) == WIDGET_STATE_OPEN) {
+        return;
+    }
+    for (column = 0; column < units[g_BattleMenuPartySlot].commandColumns; column++) {
+        s32 left = column * 44;
+
+        for (row = 0; row < 4; row++) {
+            markX = 0;
+            textX = x = left + 6;
+            if (column != 0) {
+                x = left + 14;
+            }
+            index = column * 4 + row;
+            id = units[g_BattleMenuPartySlot].commandMenu[index].id;
+            if (id != 0xFF) {
+                color =
+                    (units[g_BattleMenuPartySlot].commandMenu[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7;
+                if (id == CMD_LIMIT) {
+                    // the letters of "Limit" cycle through the colours
+                    name = SysKernGetString(TEXT_COMMAND, CMD_LIMIT, TEXT_NAME);
+                    for (k = 0; k < 32; k++) {
+                        if ((u8)name[k] == CHAR_END) {
+                            break;
+                        }
+                        x = SysMenuDrawSingleLetter(x, row * 12 + 5, ((g_BattleMenuFrameCount >> 1) - k) & 7,
+                                                    (u8)name[k]);
+                    }
+                } else if (id == CMD_COIN) {
+                    // Coin and Throw share a place
+                    if (g_BattleMenuFrameCount & 0x40) {
+                        SysMenuDrawString(column ? left + 14 : textX, row * 12 + 5,
+                                          SysKernGetString(TEXT_COMMAND, CMD_COIN, TEXT_NAME), color);
+                    } else {
+                        SysMenuDrawString(column ? left + 14 : textX, row * 12 + 5,
+                                          SysKernGetString(TEXT_COMMAND, CMD_THROW, TEXT_NAME), color);
+                    }
+                } else {
+                    SysMenuDrawString(column ? left + 14 : textX, row * 12 + 5,
+                                      SysKernGetString(TEXT_COMMAND, id, TEXT_NAME), color);
+                }
+                if (units[g_BattleMenuPartySlot].commandMenu[index].menuOptionFlags & MENU_OPTION_MULTI_TARGET) {
+                    SysMenuDrawTexturedRect(column ? (markX = left + 46) : left + 38, row * 12 + 7, 128, 8, 8, 8, 2, 0);
+                }
+            }
+        }
+    }
+}
+
+void BattleMenuDrawItems(void) {
+    MenuScrollbar bar;
+    MenuTable* table;
+    u16 rows;
+    s16 first;
+    s16 scrollY;
+    s32 anim;
+    s32 topRow;
+    s32 index;
+    s32 disabled;
+    s32 color;
+    s16 i;
+    s32 j;
+    BattleItemEntry* items = g_BattleItemList;
+
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot].item;
+    if (g_BattleItemMenuRowCount >= 4) {
+        bar.visibleRows = 3;
+        bar.totalRows = g_BattleItemMenuRowCount;
+        bar.topRow = table->rowOffset;
+        setRECT(&bar.track, 307, 3, 10, 50);
+        SysMenuDrawScrollbar(&bar);
+    }
+    rows = 3;
+    anim = table->scrollAnimY;
+    topRow = table->rowOffset;
+    scrollY = (s8)anim * 4;
+    first = topRow * 2;
+    if (anim * 4 != 0) {
+        rows = 4;
+    }
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < 2; j++) {
+            index = j + (s16)(topRow * 2) + i * 2;
+            if (g_BattleMenuCursorAction == CURSOR_ACTION_ITEM || g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
+                disabled = items[index].restrictionMask & ITEM_RESTRICT_BATTLE;
+            } else {
+                disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
+            }
+            color = disabled ? 0 : 7;
+            if (items[index].id != 0xFFFF) {
+                s32 offsetY = anim * 4;
+                s32 iconY = i * 16 + 4;
+                s32 y = i * 16 + 8;
+
+                BattleMenuDrawItemIcon(j * 154 + 22, offsetY + iconY, items[index].id, 0);
+                SysMenuDrawSingleFontLetter(j * 154 + 128, offsetY + y, 0xD5, color);
+                SysMenuDrawDigitsWithoutLeadingZeroes(j * 154 + 134, offsetY + y, items[index].count, 2, color);
+            }
+        }
+    }
+    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    SysMenuDebugMark(8);
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < 2; j++) {
+            s32 rowIndex = i * 2;
+            s32 firstIndex = first;
+            s32 offsetY = scrollY;
+            s32 y = i * 16 + 6;
+            s32 textColor;
+
+            index = j + firstIndex + rowIndex;
+            if (g_BattleMenuCursorAction == CURSOR_ACTION_ITEM || g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
+                disabled = items[index].restrictionMask & ITEM_RESTRICT_BATTLE;
+            } else {
+                disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
+            }
+            color = disabled;
+            textColor = color ? 0 : 7;
+            if (items[index].id != 0xFFFF) {
+                SysMenuDrawString(j * 154 + 40, offsetY + y, SysKernGetString(TEXT_ITEM, items[index].id, TEXT_NAME),
+                                  textColor);
+            }
+        }
+    }
+    BattleMenuSetListClip(WIDGET_ITEM);
+}
+
+void BattleMenuDrawLimits(void) {
+    RECT texWindow;
+    u8* limitIds;
+    s32 charId;
+    s16 i;
+
+    if (Savemap.partyID[g_BattleMenuLimitSlot] == CHAR_EMPTY) {
+        return;
+    }
+    limitIds = g_ActiveCharacters[g_BattleMenuLimitSlot].limits.limitId;
+    SysMenuDebugMark(8);
+    for (i = 0; i < g_BattleLimitCount; i++) {
+        SysMenuDrawString(8, i * 15 + 10, SysKernGetString(TEXT_LIMIT, limitIds[i], TEXT_NAME), 7);
+    }
+    SysMenuDrawTexturedRect(5, 4, 56, 0, 24, 6, 1, 0);
+    SysMenuDrawTexturedRect(34, 4, 200, 24, 26, 6, 1, 0);
+    charId = g_BattleCharIdToCharId[Savemap.partyID[g_BattleMenuLimitSlot]];
+    SysMenuDrawTexturedRect(60, 2, g_BattleLimitLevelDigitU[Savemap.party[charId].limit_level - 1], 16, 8, 8, 1, 0);
+    SetTile(&g_BattleLimitTintTiles[g_dbIndex]);
+    SetSemiTrans(&g_BattleLimitTintTiles[g_dbIndex], 1);
+    setXY0(&g_BattleLimitTintTiles[g_dbIndex], 3, 3);
+    setWH(&g_BattleLimitTintTiles[g_dbIndex], 101, g_BattleLimitTintHeights[g_BattleLimitCount - 1] - 6);
+    setRGB0(&g_BattleLimitTintTiles[g_dbIndex], 144, 0, 0);
+    AddPrim(g_CurrentOT, &g_BattleLimitTintTiles[g_dbIndex]);
+    setRECT(&texWindow, 0, 0, 256, 256);
+    SysMenuSetDrawMode(0, 1, 0x3F, &texWindow);
+}
+
+// What the spell under the cursor costs, and how often it can still be cast on all targets or four times.
+static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
+    RECT texWindow;
+    MagicRecord* spells;
+    s32 index;
+
+    SysMenuDrawTexturedRect(x + 3, y, 0, 16, 40, 16, 1, 0);
+    switch (list) {
+    case 0:
+        spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[MAGIC_START];
+        index = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column +
+                g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 3 +
+                g_BattleMenuTables[g_BattleMenuPartySlot].magic.rowOffset * 3;
+        if (spells[index].id != 0xFF && spells[index].quadraAttacksLeft) {
+            setRECT(&texWindow, 0, 0, 256, 256);
+            SysMenuSetDrawMode(0, 1, 0x3F, &texWindow);
+            SysMenuDrawString(x - 5, y + 41, SysKernGetString(TEXT_COMMAND, 14, TEXT_NAME), 7);
+        }
+        break;
+    case 1:
+        spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
+        index = g_BattleMenuTables[g_BattleMenuPartySlot].summon.column +
+                g_BattleMenuTables[g_BattleMenuPartySlot].summon.row * 2 +
+                g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset * 2;
+        break;
+    case 2:
+        spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[ENEMY_SKILL_START];
+        index = g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.column +
+                g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.row * 2 +
+                g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.rowOffset * 2;
+        break;
+    }
+    if (spells[index].id != 0xFF) {
+        if (list != 2) {
+            if (spells[index].allAttacksLeft) {
+                if (spells[index].allAttacksLeft != 0xFF) {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 30, spells[index].allAttacksLeft, 2, 7, 0);
+                } else {
+                    SysMenuDrawTexturedRect(x + 19, y + 30, 144, 96, 16, 8, 6, 0);
+                }
+                SysMenuDrawTexturedRect(x + 35, y + 30, 120, 8, 8, 8, 7, 0);
+                SysMenuDrawTexturedRect(x + 11, y + 30, 112, 16, 8, 10, 7, 0);
+            }
+            if (spells[index].quadraAttacksLeft) {
+                if (spells[index].quadraAttacksLeft != 0xFF) {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, spells[index].quadraAttacksLeft, 2, 7, 0);
+                } else {
+                    SysMenuDrawTexturedRect(x + 19, y + 42, 144, 96, 16, 8, 6, 0);
+                }
+                SysMenuDrawTexturedRect(x + 35, y + 42, 120, 8, 8, 8, 7, 0);
+            }
+        }
+        SysMenuDrawDigitsWithoutLeadingZeroes(x, y + 18, spells[index].mpCost, 3, 7);
+    }
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 25, y + 18, g_ActiveCharacters[g_BattleMenuPartySlot].mp, 3, 7);
+    SysMenuDrawTexturedRect(x + 21, y + 18, 216, 0, 4, 8, 1, 0);
+}
+
+void BattleMenuDrawMagic(void) {
+    MenuScrollbar bar;
+    s16 scrollY;
+    s16 first;
+    MenuTable* table;
+    MagicRecord* spells;
+    s32 rows;
+    s32 anim;
+    s16 i;
+    s32 j;
+
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot].magic;
+    bar.visibleRows = 3;
+    bar.totalRows = NUM_MAGICS / 3;
+    bar.topRow = table->rowOffset;
+    setRECT(&bar.track, 238, 3, 10, 50);
+    spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[MAGIC_START];
+    SysMenuDrawScrollbar(&bar);
+    rows = 3;
+    anim = table->scrollAnimY;
+    scrollY = (s8)anim * 4;
+    first = table->rowOffset * 3;
+    SysMenuDebugMark(4);
+    if (anim * 4 != 0) {
+        rows = 4;
+    }
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < 3; j++) {
+            s32 firstIndex = first;
+            s32 offsetY = anim * 4;
+            s32 rowIndex = i * 3;
+            s32 y = i * 16 + 6;
+            s32 index = rowIndex + (j + firstIndex);
+
+            if (spells[index].id != 0xFF) {
+                SysMenuDrawString(j * 78 + 24, offsetY + y, SysKernGetString(TEXT_MAGIC, spells[index].id, TEXT_NAME),
+                                  (spells[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
+            }
+        }
+    }
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < 3; j++) {
+            s32 y = i * 16 + 8;
+            s32 index = i * 3 + (j + first);
+
+            if (spells[index].id != 0xFF && (spells[index].menuOptionFlags & MENU_OPTION_MULTI_TARGET)) {
+                SysMenuDrawTexturedRect(j * 78 + 68, scrollY + y, 128, 8, 8, 8, 2, 0);
+            }
+        }
+    }
+    BattleMenuDrawMpCost(264, 0, 0);
+    BattleMenuSetListClip(WIDGET_MAGIC);
+}
+
+void BattleMenuDrawSummons(void) {
+    MenuScrollbar bar;
+    MenuTable* table;
+    MagicRecord* summons;
+    s32 anim;
+    s32 topRow;
+    s32 index;
+    s32 j;
+    u16 rows;
+    s16 i;
+
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot].summon;
+    bar.visibleRows = 3;
+    bar.totalRows = NUM_SUMMONS / 2;
+    bar.topRow = table->rowOffset;
+    setRECT(&bar.track, 238, 3, 10, 50);
+    summons = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
+    SysMenuDrawScrollbar(&bar);
+    rows = 3;
+    anim = table->scrollAnimY;
+    topRow = table->rowOffset;
+    SysMenuDebugMark(9);
+    if (anim * 4 != 0) {
+        rows = 4;
+    }
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < 2; j++) {
+            s32 first = (s16)(topRow * 2);
+            s32 offsetY = anim * 4;
+            s32 y = i * 16 + 6;
+
+            index = 2;
+            index *= i;
+            index += j + first;
+            if (summons[index].id != 0xFF) {
+                SysMenuDrawString(j * 120 + 24, offsetY + y,
+                                  SysKernGetString(TEXT_SUMMON, summons[index].id, TEXT_NAME),
+                                  (summons[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
+            }
+        }
+    }
+    SysMenuSetDrawMode(0, 1, 0x3E, NULL);
+    BattleMenuDrawMpCost(264, 0, 1);
+    BattleMenuSetListClip(WIDGET_SUMMON);
+}
+
+void BattleMenuDrawEnemySkills(void) {
+    MenuScrollbar bar;
+    MenuTable* table;
+    MagicRecord* skills;
+    s32 anim;
+    s32 topRow;
+    s32 index;
+    s32 j;
+    s32 rows;
+    s16 i;
+
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill;
+    bar.visibleRows = 3;
+    bar.totalRows = NUM_ENEMY_SKILLS / 2;
+    bar.topRow = table->rowOffset;
+    setRECT(&bar.track, 238, 3, 10, 50);
+    skills = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[ENEMY_SKILL_START];
+    SysMenuDrawScrollbar(&bar);
+    anim = table->scrollAnimY;
+    topRow = table->rowOffset;
+    rows = 3;
+    if (anim * 4 != 0) {
+        rows = 4;
+    }
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < 2; j++) {
+            s32 first = (s16)(topRow * 2);
+            s32 offsetY = anim * 4;
+            s32 y = i * 16 + 6;
+
+            index = 2;
+            index *= i;
+            index += j + first;
+            if (skills[index].id != 0xFF) {
+                SysMenuDrawString(j * 120 + 24, offsetY + y,
+                                  SysKernGetString(TEXT_ENEMY_SKILL, skills[index].id, TEXT_NAME),
+                                  (skills[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
+            }
+        }
+    }
+    SysMenuSetDrawMode(0, 1, 0x3E, NULL);
+    BattleMenuDrawMpCost(264, 0, 2);
+    BattleMenuSetListClip(WIDGET_ENEMY_SKILL);
+}
+
+// The amount to throw, what is left and what the party has, over a drifting background.
+void BattleMenuDrawCoin(void) {
+    RECT texWindow;
+
+    SysMenuDrawString(10, 6, g_BattleCoinTitleText, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(82, 21, g_BattleCoinAmount, 10, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(82, 33, Savemap.gil - g_BattleCoinAmount, 10, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(82, 45, Savemap.gil, 10, 7);
+    SysMenuDraw8widthFont(32, 21, g_BattleCoinAmountText, 5);
+    SysMenuDraw8widthFont(32, 33, g_BattleCoinRemainingText, 5);
+    SysMenuDraw8widthFont(32, 45, g_BattleCoinHeldText, 5);
+    setRECT(&texWindow, 0, 0, 256, 256);
+    SysMenuSetDrawMode(0, 1, 0x3F, &texWindow);
+    SetSprt(g_PolyPtr.sprt);
+    SetShadeTex(g_PolyPtr.sprt, 1);
+    g_PolyPtr.sprt->x0 = 3;
+    g_PolyPtr.sprt->y0 = 3;
+    g_PolyPtr.sprt->u0 = ((g_BattleMenuFrameCount * 2) & 0x3F) + 3;
+    g_PolyPtr.sprt->v0 = 3 - (g_BattleMenuFrameCount & 0x1F);
+    g_PolyPtr.sprt->w = 158;
+    g_PolyPtr.sprt->h = 52;
+    g_PolyPtr.sprt->clut = GetClut(272, MENU_CLUT_Y);
+    AddPrim(g_CurrentOT, g_PolyPtr.sprt++);
+    setRECT(&texWindow, 192, 32, 64, 32);
+    SysMenuSetDrawMode(0, 1, 0x1F, &texWindow);
+}
+
+void BattleMenuDrawTargetStatus(void) {
+    MenuHpMpBar bar;
+    ActiveCharacterData* units = g_ActiveCharacters;
+    s16 i;
+    s16 present;
+    s32 alive;
+    s32 bit;
+    s32 bit2;
+
+    SysMenuDebugMark(6);
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.partyID[i] != CHAR_EMPTY) {
+            alive = (u16)g_BattleData.actors[i].displayStatus ^ STATUS_DEATH;
+            SysMenuDrawString(8, i * 16 + 8, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].name,
+                              (alive & STATUS_DEATH) ? 7 : 2);
+        }
+    }
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.partyID[i] != CHAR_EMPTY) {
+            present = g_BattleData.unitPresentMask & (1 << i);
+            switch (g_BattleTargetStatusKind) {
+            case TARGET_STATUS_HP:
+                if (present) {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(91, i * 16 + 10, g_BattleShownHp[i] >> 8, 4,
+                                                          units[i].baseHp / 4 < (g_BattleShownHp[i] >> 8) ? 7 : 6);
+                } else {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(91, i * 16 + 10, g_BattleShownHp[i] >> 8, 4, 2);
+                }
+                SysMenuDrawTexturedRect(119, i * 16 + 10, 216, 0, 4, 8, 1, 0);
+                SysMenuDrawDigitsWithoutLeadingZeroes(123, i * 16 + 10, units[i].baseHp, 4, present ? 7 : 2);
+                bar.x = 91;
+                bar.y = i * 16 + 18;
+                bar.w = 60;
+                bar.h = 1;
+                bar.barValue = g_BattleHpBarValue[i] >> 8;
+                bar.fillValue = g_BattleHpBarFill[i] >> 8;
+                bar.max = units[i].baseHp;
+                bar.barMode = g_BattleHpBarModes[i];
+                bar.r = 0;
+                bar.g = 128;
+                bar.b = 255;
+                SysMenuDrawHpMpBar(&bar);
+                break;
+            case TARGET_STATUS_MP:
+                if (present) {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(91, i * 16 + 10, g_BattleShownMp[i] >> 8, 4,
+                                                          units[i].baseMp / 4 < (g_BattleShownMp[i] >> 8) ? 7 : 6);
+                } else {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(91, i * 16 + 10, g_BattleShownMp[i] >> 8, 4, 2);
+                }
+                SysMenuDrawTexturedRect(119, i * 16 + 10, 216, 0, 4, 8, 1, 0);
+                SysMenuDrawDigitsWithoutLeadingZeroes(123, i * 16 + 10, units[i].baseMp, 4, present ? 7 : 2);
+                bar.x = 91;
+                bar.y = i * 16 + 18;
+                bar.w = 60;
+                bar.h = 1;
+                bar.barValue = g_BattleMpBarValue[i] >> 8;
+                bar.fillValue = g_BattleMpBarFill[i] >> 8;
+                bar.max = units[i].baseMp;
+                bar.barMode = g_BattleMpBarModes[i];
+                bar.r = 0;
+                bar.g = 255;
+                bar.b = 128;
+                SysMenuDrawHpMpBar(&bar);
+                break;
+            case TARGET_STATUS_CONDITION:
+                g_BattlePartyShownStatusMasks[i] &= ~STATUS_UNNAMED;
+                if (!(g_BattleMenuFrameCount & 0xF) ||
+                    (bit2 = 1 << g_BattleShownStatus[i], !(g_BattlePartyShownStatusMasks[i] & bit2))) {
+                    if (g_BattlePartyShownStatusMasks[i] != 0) {
+                        do {
+                            g_BattleShownStatus[i] = (g_BattleShownStatus[i] + 1) % NUM_NAMED_STATUSES;
+                            bit = 1 << g_BattleShownStatus[i];
+                        } while (!(g_BattlePartyShownStatusMasks[i] & bit));
+                    }
+                }
+                if (g_BattlePartyShownStatusMasks[i] != 0) {
+                    SysMenuDrawString(80, i * 16 + 8, g_BattleStatusNames[g_BattleShownStatus[i]], 3);
+                }
+                break;
+            }
+        }
+    }
+    SysMenuDrawTexturedRect(6, 3, 128, 16, 26, 5, 1, 0);
+    switch (g_BattleTargetStatusKind) {
+    case TARGET_STATUS_HP:
+        SysMenuDrawTexturedRect(95, 3, 80, 0, 16, 5, 1, 0);
+        break;
+    case TARGET_STATUS_MP:
+        SysMenuDrawTexturedRect(95, 3, 96, 0, 16, 5, 1, 0);
+        break;
+    case TARGET_STATUS_CONDITION:
+        SysMenuDrawTexturedRect(80, 3, 128, 24, 32, 5, 1, 0);
+        break;
+    }
+}
+
+void BattleMenuDrawManipulate(void) {
+    MenuScrollbar bar; // unused
+    BattleManipulateAttack* attacks;
+    MenuTable* table;
+    s32 anim;
+    s16 rows;
+    s16 i;
+
+    attacks = g_BattleManipulateAttacks[g_BattleManipulatedEnemy];
+    table = &g_BattleMenuTables[0].manipulate;
+    anim = table->scrollAnimY;
+    SysMenuDebugMark(9);
+    rows = 3;
+    if (anim * 4 != 0) {
+        rows = 4;
+    }
+    for (i = 0; i < rows; i++) {
+        s32 top = 6;
+
+        SysMenuDrawString(8, anim * 4 + (i * 16 + top),
+                          SysKernGetString(TEXT_ENEMY_ATTACK, attacks[table->rowOffset + i].attackIndex, TEXT_NAME), 7);
+    }
+    SysMenuSetDrawMode(0, 1, 0x3E, NULL);
+    BattleMenuSetListClip(WIDGET_MANIPULATE);
+}
+
+void BattleCaitSithSlotsReset(void) {
+    s32 i;
+
+    for (i = 0; i < NUM_CAIT_SITH_REELS; i++) {
+        g_BattleReelStopped[i] = 0;
+    }
+    g_BattleReelInputDelay = 10;
+    g_BattleReelsStoppedCount = 0;
+    g_BattleReelSpeed = 2;
+}
+
+s32 BattleCaitSithSlotsGetState(void) {
+    if (!g_BattleReelStopped[0]) {
+        return REELS_SPINNING;
+    }
+    if (g_BattleReelsStoppedCount == NUM_CAIT_SITH_REELS) {
+        return REELS_STOPPED;
+    }
+    return REELS_STOPPING;
+}
+
+// The first reel stops where the button is pressed. Depending on what it shows and on chance the other two
+// may then slip on for up to four symbols until they show the same.
+void BattleMenuDrawCaitSithSlots(void) {
+    s32 i;
+    s32 j;
+    s32 texX;
+    s32 texY;
+    s32 top;
+    s32 scrollY;
+    s32 clutY;
+    s32 frames;
+    s32 x;
+    u8 u;
+    u8 v;
+
+    x = 108;
+    SysMenuDrawReelShade(x, 3, NUM_CAIT_SITH_REELS * 32, 50);
+    for (i = 0; i < NUM_CAIT_SITH_REELS; i++) {
+        if (!g_BattleReelStopped[i]) {
+            g_BattleReelPositions[i]++;
+        } else if (g_BattleReelPositions[i] & (g_BattleReelFramesPerSymbol[g_BattleReelSpeed] - 1)) {
+            g_BattleReelPositions[i]++;
+        } else {
+            switch (i) {
+            case 1:
+                if (g_CaitSithReelsRigged && g_CaitSithReelResults[0] != g_CaitSithReelResults[1] &&
+                    g_CaitSithReelNudges[0] != 0) {
+                    g_CaitSithReelNudges[0]--;
+                    g_BattleReelPositions[1]++;
+                }
+                break;
+            case 2:
+                if (g_CaitSithReelsRigged) {
+                    if (g_CaitSithReelResults[1] != g_CaitSithReelResults[2] && g_CaitSithReelNudges[1] != 0) {
+                        g_CaitSithReelNudges[1]--;
+                        g_BattleReelPositions[2]++;
+                    }
+                } else if (g_CaitSithReelResults[0] == g_CaitSithReelResults[1] &&
+                           g_CaitSithReelResults[0] == g_CaitSithReelResults[2]) {
+                    g_BattleReelPositions[2]++;
+                }
+                break;
+            }
+        }
+    }
+    switch (g_BattleMenuLimitSlot) {
+    case 0:
+        texX = 320;
+        texY = 0;
+        break;
+    case 1:
+        texX = 320;
+        texY = 256;
+        break;
+    case 2:
+        texX = 384;
+        texY = 256;
+        break;
+    }
+    for (i = 0; i < NUM_CAIT_SITH_REELS; i++) {
+        frames = g_BattleReelFramesPerSymbol[g_BattleReelSpeed];
+        x = i * 32 + 108;
+        top = (g_BattleReelPositions[i] >> (g_BattleReelSpeed + 1)) & 0xF;
+        scrollY = (48 / frames) * (g_BattleReelPositions[i] & (frames - 1));
+        for (j = 0; j < 3; j++) {
+            u = g_CaitSithSymbolUVs[i][g_CaitSithReels[i][(j - top) & 0xF]].u;
+            v = g_CaitSithSymbolUVs[i][g_CaitSithReels[i][(j - top) & 0xF]].v;
+            SetPolyFT4(g_PolyPtr.ft4);
+            SetShadeTex(g_PolyPtr.ft4, 1);
+            g_PolyPtr.ft4->x0 = x;
+            g_PolyPtr.ft4->y0 = scrollY + j * 48 - 44;
+            g_PolyPtr.ft4->x1 = x + 32;
+            g_PolyPtr.ft4->y1 = scrollY + j * 48 - 44;
+            g_PolyPtr.ft4->x2 = x;
+            g_PolyPtr.ft4->y2 = scrollY + j * 48 + 4;
+            g_PolyPtr.ft4->x3 = x + 32;
+            g_PolyPtr.ft4->y3 = scrollY + j * 48 + 4;
+            g_PolyPtr.ft4->u0 = u;
+            g_PolyPtr.ft4->v0 = v;
+            g_PolyPtr.ft4->u1 = u + 32;
+            g_PolyPtr.ft4->v1 = v;
+            g_PolyPtr.ft4->u2 = u;
+            g_PolyPtr.ft4->v2 = v + 48;
+            g_PolyPtr.ft4->u3 = u + 32;
+            g_PolyPtr.ft4->v3 = v + 48;
+            clutY = 482;
+            if (g_CaitSithReels[i][(j - top) & 0xF] == 0) {
+                clutY = 481;
+            }
+            g_PolyPtr.ft4->clut = GetClut(16, clutY);
+            g_PolyPtr.ft4->tpage = GetTPage(0, 2, texX, texY);
+            AddPrim(g_CurrentOT, g_PolyPtr.ft4);
+            g_PolyPtr.ft4++;
+        }
+    }
+    if (g_BattleReelInputDelay != 0) {
+        g_BattleReelInputDelay--;
+    }
+    if ((g_Pad0KeysPressed & PAD_CIRCLE) && g_BattleReelInputDelay == 0 && !g_SavemapBusy) {
+        switch (g_BattleReelsStoppedCount) {
+        case 1:
+            if (g_CaitSithReelsRigged) {
+                g_CaitSithReelNudges[0] = 4;
+            }
+            break;
+        case 2:
+            if (g_CaitSithReelsRigged) {
+                g_CaitSithReelNudges[1] = 4;
+            }
+            break;
+        }
+        if (g_BattleReelsStoppedCount == 0) {
+            g_CaitSithReelsRigged = 0;
+            switch (g_CaitSithReelResults[0]) {
+            case 0:
+                if (!(Savemap.time & 0x3F)) {
+                    g_CaitSithReelsRigged = 1;
+                }
+                break;
+            case 1:
+            case 5:
+                if (!(Savemap.time & 1)) {
+                    g_CaitSithReelsRigged = 1;
+                }
+                break;
+            case 3:
+                if (!(Savemap.time & 3)) {
+                    g_CaitSithReelsRigged = 1;
+                }
+                break;
+            case 2:
+            case 4:
+                g_CaitSithReelsRigged = 1;
+                break;
+            }
+        }
+        g_BattleReelStopped[g_BattleReelsStoppedCount] = 1;
+        if (g_BattleReelsStoppedCount < NUM_CAIT_SITH_REELS + 1) {
+            if (g_BattleReelsStoppedCount == NUM_CAIT_SITH_REELS - 1) {
+                BattlePlaySoundSlot3(SOUND_REEL_STOP);
+            }
+            g_BattleReelsStoppedCount++;
+        }
+    }
+    for (i = 0; i < NUM_CAIT_SITH_REELS; i++) {
+        top = g_BattleReelPositions[i] & (g_BattleReelFramesPerSymbol[g_BattleReelSpeed] - 1);
+        top = ((g_BattleReelPositions[i] >> (g_BattleReelSpeed + 1)) & 0xF) + (top != 0);
+        g_CaitSithReelResults[i] = g_CaitSithReels[i][(1 - top) & 0xF];
+    }
+    BattleMenuSetListClip(WIDGET_CAIT_SITH_SLOTS);
+}
+
+void BattleCaitSithSlotsStoreResult(void) {
+    s32 i;
+    s32 symbol;
+
+    for (i = 0; i < NUM_CAIT_SITH_REELS; i++) {
+        symbol = (1 - ((g_BattleReelPositions[i] >> (g_BattleReelSpeed + 1)) & 0xF)) & 0xF;
+        g_BattleData.caitSithRolls[i] = g_CaitSithReels[i][symbol];
+    }
+}
+
+// One reel for every Limit that has been learned
+void BattleTifaSlotsReset(void) {
+    s32 i;
+    s32 limitCount;
+
+    for (i = 0; i < NUM_TIFA_REELS; i++) {
+        g_BattleReelStopped[i] = 0;
+    }
+    g_BattleReelInputDelay = 10;
+    g_BattleReelSpeed = 2;
+    g_BattleReelsStoppedCount = 0;
+    switch (Savemap.party[CHAR_TIFA].limit_level) {
+    case 1:
+        limitCount = 3;
+        break;
+    case 2:
+        limitCount = 6;
+        break;
+    case 3:
+        limitCount = 9;
+        break;
+    case 4:
+        limitCount = 10;
+        break;
+    }
+    g_TifaReelCount = 0;
+    for (i = 0; i < limitCount; i++) {
+        if ((Savemap.party[CHAR_TIFA].limit_learn >> i) & 1) {
+            g_TifaReelIds[g_TifaReelCount] = i;
+            g_TifaReelCount++;
+        }
+    }
+}
+
+s32 BattleTifaSlotsGetState(void) {
+    if (!g_BattleReelStopped[0]) {
+        return REELS_SPINNING;
+    }
+    if (g_BattleReelsStoppedCount == g_TifaReelCount) {
+        return REELS_STOPPED;
+    }
+    return REELS_STOPPING;
+}
+
+void BattleMenuDrawTifaSlots(void) {
+    s32 i;
+    s32 j;
+    s32 left;
+    s16 u;
+
+    left = 160 - g_TifaReelCount * 16;
+    SysMenuDrawReelShade(left, 3, g_TifaReelCount * 32, 50);
+    for (i = 0; i < g_TifaReelCount; i++) {
+        for (j = 0; j < 5; j++) {
+            switch (g_TifaReels[g_TifaReelIds[i]][(j - g_BattleReelPositions[i] / 4) & 0xF]) {
+            case 2:
+                u = 160;
+                break;
+            case 1:
+                u = 192;
+                break;
+            case 0:
+                u = 224;
+                break;
+            }
+            SysMenuDrawTexturedRect(left + i * 32, j * 16 + (s16)((g_BattleReelPositions[i] & 3) * 4 - 12), u, 64, 32,
+                                    16, 11, 0);
+        }
+    }
+    SysMenuSetDrawMode(0, 1, 0x5F, NULL);
+    BattleMenuSetListClip(WIDGET_TIFA_SLOTS);
+    // a stopped reel goes on to the next whole symbol
+    for (i = 0; i < g_TifaReelCount; i++) {
+        if (!g_BattleReelStopped[i]) {
+            g_BattleReelPositions[i]++;
+        } else if (g_BattleReelPositions[i] & 3) {
+            g_BattleReelPositions[i]++;
+        }
+    }
+    if (g_BattleReelInputDelay != 0) {
+        g_BattleReelInputDelay--;
+    }
+    if ((g_Pad0KeysPressed & PAD_CIRCLE) && g_BattleReelInputDelay == 0 && !g_SavemapBusy) {
+        g_BattleReelStopped[g_BattleReelsStoppedCount] = 1;
+        if (g_BattleReelsStoppedCount < g_TifaReelCount) {
+            if (++g_BattleReelsStoppedCount == g_TifaReelCount) {
+                BattlePlaySoundSlot3(SOUND_REEL_STOP);
+            }
+        }
+    }
+}
+
+void BattleTifaSlotsStoreResult(void) {
+    s32 i;
+
+    for (i = 0; i < g_TifaReelCount; i++) {
+        g_BattleData.tifaReels[i] = g_TifaReels[g_TifaReelIds[i]][(2 - g_BattleReelPositions[i] / 4) & 0xF];
+    }
+}
+
+void BattleHandicapResetInput(void) {
+    g_HandicapInputFlag = 0;
+    g_BattleReelInputDelay = 10;
+}
+
+// The reels to choose from are in the file loaded to the battle buffer: by seed, reel and round.
+void BattleHandicapLoadReel(void) {
+    s32* reels = (s32*)BATTLE_LOAD_BUFFER;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        g_HandicapReels[g_HandicapRound * 3 + i] = reels[g_HandicapReelSeed * 21 + i * 7 + g_HandicapRound];
+    }
+}
+
+s32 BattleHandicapIsReelStopped(void) { return g_HandicapReelStopped[g_HandicapRound]; }
+
+static s32 BattleAbsS32(s32 value) { return value < 0 ? -value : value; }
+
+// Symbol of a handicap reel, `row` symbols below the top of the window
+#define HANDICAP_SYMBOL(round, row)                                                                                    \
+    g_HandicapReels[(round) * 3 + BattleAbsS32(((row) - g_HandicapReelPositions[round] / 8) % 3)]
+
+void BattleMenuDrawHandicap(void) {
+    RECT texWindow;
+    s32 i;
+    s32 j;
+    s32 reelCount;
+    s32 left;
+    s32 symbol;
+    s32 points;
+    s32 y;
+    s32 scrollY;
+    s32 u;
+    s32 v;
+    s32 top;
+    s32 halfWidth;
+    u8* text;
+
+    switch (g_HandicapState) {
+    case HANDICAP_STATE_MENU:
+        Savemap.memory_bank_1[BANK1_ARENA_ROUND] = g_HandicapRound + 1;
+        SysMenuDrawString(16, 8, g_HandicapTitleText, 7);
+        SysMenuDrawString(46, 28, g_HandicapOptionsText, 7);
+        points = Savemap.memory_bank_1[BANK1_BATTLE_POINTS] + (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 1] << 8) +
+                 (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 2] << 16) +
+                 (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 3] << 24);
+        SysMenuDraw8widthFont(208, 12, g_HandicapPointsText, 5);
+        SysMenuDrawDigitsWithoutLeadingZeroes(240, 28, points, 10, 7);
+        break;
+    case HANDICAP_STATE_SPIN:
+        // the reels of the earlier rounds stay in view
+        reelCount = g_HandicapRound + 1;
+        left = 160 - reelCount * 16;
+        SysMenuDrawReelShade(left, 3, reelCount * 32, 50);
+        for (i = 0; i < reelCount; i++) {
+            for (j = 0; j < 4; j++) {
+                top = g_HandicapReelPositions[i] / 8 + 1;
+                symbol = HANDICAP_ID(g_HandicapReels[i * 3 + BattleAbsS32((j - top) % 3)]);
+                y = j * 32;
+                u = symbol % 5;
+                v = symbol / 5;
+                u *= 32;
+                v *= 32;
+                scrollY = (g_HandicapReelPositions[i] & 7) * 4 - 52;
+                y += scrollY;
+                SetSprt(g_PolyPtr.sprt);
+                SetShadeTex(g_PolyPtr.sprt, 1);
+                g_PolyPtr.sprt->x0 = left + i * 32;
+                g_PolyPtr.sprt->y0 = y;
+                g_PolyPtr.sprt->u0 = u;
+                g_PolyPtr.sprt->v0 = v;
+                g_PolyPtr.sprt->w = 32;
+                g_PolyPtr.sprt->h = 32;
+                g_PolyPtr.sprt->clut = GetClut(288, g_HandicapSymbolCluts[symbol] + MENU_CLUT_Y);
+                AddPrim(g_CurrentOT, g_PolyPtr.sprt++);
+            }
+        }
+        setRECT(&texWindow, 0, 0, 256, 256);
+        SysMenuSetDrawMode(0, 1, 0x58, texWindow); // BUG: passed by value
+        BattleMenuSetListClip(WIDGET_HANDICAP);
+        for (i = 0; i < reelCount; i++) {
+            if (!g_HandicapReelStopped[i]) {
+                g_HandicapReelPositions[i]++;
+            } else if (g_HandicapReelPositions[i] & 7) {
+                g_HandicapReelPositions[i]++;
+            }
+        }
+        if (g_BattleReelInputDelay != 0) {
+            g_BattleReelInputDelay--;
+        }
+        if ((g_Pad0KeysPressed & PAD_CIRCLE) && g_BattleReelInputDelay == 0 && !g_SavemapBusy) {
+            g_HandicapReelStopped[g_HandicapRound] = 1;
+            BattlePlaySoundSlot3(SOUND_REEL_STOP);
+        }
+        break;
+    case HANDICAP_STATE_START:
+        text = g_HandicapStartText;
+        halfWidth = SysGetSingleStringWidth(text) / 2;
+        SysMenuDrawString(160 - halfWidth, 22, text, g_BattleMenuFrameCount & 7);
+        break;
+    case HANDICAP_STATE_RESULT:
+        SysMenuDrawString(137, 28, g_HandicapNames[0], 7);
+        SysMenuDrawString(85, 12, g_HandicapNames[HANDICAP_ID(HANDICAP_SYMBOL(g_HandicapRound, 1)) + 1],
+                          g_BattleMenuFrameCount & 7);
+        break;
+    case HANDICAP_STATE_INTRO:
+        text = g_HandicapIntroText[0];
+        halfWidth = SysGetSingleStringWidth(text) / 2;
+        SysMenuDrawString(160 - halfWidth, 12, text, g_BattleMenuFrameCount & 7);
+        break;
+    case HANDICAP_STATE_DONE:
+        break;
+    }
+}
+
+// BUG: no value with an empty party
+static s32 BattleMenuGetLastActivePartyId(void) {
+    s32 i;
+    s32 id;
+
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.partyID[i] != CHAR_EMPTY) {
+            id = Savemap.partyID[i];
+        }
+    }
+    return id;
+}
+
+// BUG: no value with an empty party
+static s32 BattleMenuGetLastActivePartyIndex(void) {
+    s32 i;
+    s32 slot;
+
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.partyID[i] != CHAR_EMPTY) {
+            slot = i;
+        }
+    }
+    return slot;
+}
+
+static s32 BattleMenuIsMateriaColorBanned(u32 handicap, s32 color) {
+    s32 banned = 0;
+
+    switch (handicap) {
+    case HANDICAP_NO_MAGIC_MATERIA:
+        if (color == MATERIA_COLOR_MAGIC) {
+            banned = 1;
+        }
+        break;
+    case HANDICAP_NO_SUMMON_MATERIA:
+        if (color == MATERIA_COLOR_SUMMON) {
+            banned = 1;
+        }
+        break;
+    case HANDICAP_NO_SUPPORT_MATERIA:
+        if (color == MATERIA_COLOR_SUPPORT) {
+            banned = 1;
+        }
+        break;
+    case HANDICAP_NO_INDEPENDENT_MATERIA:
+        if (color == MATERIA_COLOR_INDEPENDENT) {
+            banned = 1;
+        }
+        break;
+    case HANDICAP_NO_COMMAND_MATERIA:
+        if (color == MATERIA_COLOR_COMMAND) {
+            banned = 1;
+        }
+        break;
+    case HANDICAP_NO_MATERIA:
+        banned = 1;
+        break;
+    }
+    return banned;
+}
+
+static void BattleMenuStripRestrictedMateria(s32 charId, s32 handicap) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (Savemap.party[charId].materia_weapon[i] != -1 &&
+            BattleMenuIsMateriaColorBanned(handicap,
+                                           SysMenuGetMateriaColorByType(Savemap.party[charId].materia_weapon[i]))) {
+            Savemap.party[charId].materia_weapon[i] = -1;
+        }
+        if (Savemap.party[charId].materia_armor[i] != -1 &&
+            BattleMenuIsMateriaColorBanned(handicap,
+                                           SysMenuGetMateriaColorByType(Savemap.party[charId].materia_armor[i]))) {
+            Savemap.party[charId].materia_armor[i] = -1;
+        }
+    }
+}
+
+// Called before the next fight: adds the points of the last reel and applies its handicap, to the savemap where
+// it can. The ones that change values derived from the equipment are applied again for every round so far.
+void BattleHandicapApply(void) {
+    u8* const savedPoints = &Savemap.memory_bank_1[BANK1_BATTLE_POINTS];
+    s32 round;
+    s32 points;
+    s32 handicap;
+    s32 charId;
+    s32 slot;
+    s32 i;
+
+    round = g_HandicapRound - 1;
+    points = savedPoints[0] + (savedPoints[1] << 8) + (savedPoints[2] << 16) + (savedPoints[3] << 24);
+    points += HANDICAP_POINTS(HANDICAP_SYMBOL(round, 1));
+    savedPoints[0] = points;
+    savedPoints[1] = points >> 8;
+    savedPoints[2] = points >> 16;
+    savedPoints[3] = points >> 24;
+    handicap = HANDICAP_ID(HANDICAP_SYMBOL(round, 1));
+    charId = BattleMenuGetLastActivePartyId();
+    slot = BattleMenuGetLastActivePartyIndex();
+    g_BattleStartFXFlags = 0;
+    switch (handicap) {
+    case HANDICAP_NO_MAGIC_MATERIA:
+    case HANDICAP_NO_SUMMON_MATERIA:
+    case HANDICAP_NO_SUPPORT_MATERIA:
+    case HANDICAP_NO_INDEPENDENT_MATERIA:
+    case HANDICAP_NO_COMMAND_MATERIA:
+    case HANDICAP_NO_MATERIA:
+        BattleMenuStripRestrictedMateria(charId, handicap);
+        g_BattleMenuTables[slot].command.column = 0;
+        g_BattleMenuTables[slot].command.row = 0;
+        break;
+    case HANDICAP_NO_ACCESSORY:
+        Savemap.party[charId].accessory = 0xFF;
+        break;
+    case HANDICAP_HALF_DEXTERITY:
+        Savemap.party[charId].dexterity >>= 1;
+        break;
+    case HANDICAP_TIME_DAMAGE:
+        Savemap.party[charId].curHP -= SysGetHoursFromSeconds(Savemap.time) * 30;
+        break;
+    case HANDICAP_LEVEL_DOWN_5:
+        Savemap.party[charId].level -= 5;
+        break;
+    case HANDICAP_LEVEL_DOWN_10:
+        Savemap.party[charId].level -= 10;
+        break;
+    case HANDICAP_HALF_HP:
+        Savemap.party[charId].hp_base >>= 1;
+        break;
+    case HANDICAP_HALF_MP:
+        Savemap.party[charId].mp_base >>= 1;
+        break;
+    case HANDICAP_HALF_HP_MP:
+        Savemap.party[charId].hp_base >>= 1;
+        Savemap.party[charId].mp_base >>= 1;
+        break;
+    case HANDICAP_ZERO_MP:
+        Savemap.party[charId].curMP = 0;
+        break;
+    case HANDICAP_HP_RESTORED:
+        g_BattleStartFXFlags |= START_FX_RESTORE_HP;
+        break;
+    case HANDICAP_SMALL:
+        g_BattleStartFXFlags |= START_FX_SMALL;
+        break;
+    case HANDICAP_POISON:
+        g_BattleStartFXFlags |= START_FX_POISON;
+        break;
+    case HANDICAP_FROG:
+        g_BattleStartFXFlags |= START_FX_FROG;
+        break;
+    }
+    if (Savemap.party[charId].level > 100 || Savemap.party[charId].level == 0) {
+        Savemap.party[charId].level = 1;
+    }
+    if (Savemap.party[charId].curHP > 9999 || Savemap.party[charId].curHP == 0) {
+        Savemap.party[charId].curHP = 1;
+    }
+    SysInitPlayerStatFromEquip(slot);
+    SysInitPlayerStatFromMateria((u8)slot);
+    for (i = 0; i < g_HandicapRound; i++) {
+        handicap = HANDICAP_ID(HANDICAP_SYMBOL(i, 1));
+        switch (handicap) {
+        case HANDICAP_ATTACK_ONLY:
+            g_BattleStartFXFlags |= START_FX_ATTACK_ONLY;
+            break;
+        case HANDICAP_HALF_DEFENCE:
+            g_ActiveCharacters[slot].physDefence >>= 1;
+            break;
+        case HANDICAP_HALF_ATTACK:
+            g_ActiveCharacters[slot].physAttack >>= 1;
+            break;
+        case HANDICAP_HALF_ATTACK_PERCENT:
+            g_ActiveCharacters[slot].weapon.attackPercent >>= 1;
+            break;
+        }
+    }
+    g_BattleShownHp[slot] = g_ActiveCharacters[slot].hp << 8;
+    g_BattleShownMp[slot] = g_ActiveCharacters[slot].mp << 8;
+    g_BattleMenuTables[slot].command.column = 0;
+    g_BattleMenuTables[slot].command.row = 0;
+}
+
+void BattleMenuDrawArenaPrompt(void) {
+    SysMenuDrawString(16, 8, g_ArenaPromptText[0], 7);
+    SysMenuDrawString(111, 28, g_ArenaPromptText[1], 7);
+    SysMenuDrawString(163, 28, g_ArenaPromptText[2], 7);
+}
+
+void BattleMenuSetTargetMask(void) {
+    switch (g_BattleTargetMaskType) {
+    case 0:
+        g_BattleTargetMask = g_BattleData.shortRangeTargetMask;
+        break;
+    case 1:
+        g_BattleTargetMask = g_BattleData.longRangeTargetMask;
+        break;
+    }
+}
+
+#define TARGET_IN_MASK(unit) ((g_BattleTargetMask >> (unit)) & 1)
+
+#define PARTY_UNITS 0xF // units 0-3, the enemies are 4-11
+
+// Moves on to the next unit that can be a target.
+static void BattleMenuNextTarget(s32 mode) {
+    s32 i;
+    u16 mask = g_BattleTargetMask;
+
+    if (mask == 0) {
+        return;
+    }
+    switch (mode & 3) {
+    case TARGET_MODE_ANY:
+        if (g_BattleTargetUnit < START_ENEMY && (mask & PARTY_UNITS)) {
+        party:
+            for (i = 0; i < 20; i++) {
+                g_BattleTargetUnit = (g_BattleTargetUnit + 1) & 3;
+                if (TARGET_IN_MASK(g_BattleTargetUnit)) {
+                    break;
+                }
+            }
+        } else {
+            for (i = 0; i < 20; i++) {
+                g_BattleTargetUnit++;
+                if (g_BattleTargetUnit >= 12) {
+                    g_BattleTargetUnit = START_ENEMY;
+                }
+                if (TARGET_IN_MASK(g_BattleTargetUnit)) {
+                    break;
+                }
+            }
+            if (!TARGET_IN_MASK(g_BattleTargetUnit)) {
+                goto party;
+            }
+        }
+        break;
+    case TARGET_MODE_PARTY:
+        if (mask & PARTY_UNITS) {
+            for (i = 0; i < 20; i++) {
+                g_BattleTargetUnit = (g_BattleTargetUnit + 1) & 3;
+                if (TARGET_IN_MASK(g_BattleTargetUnit)) {
+                    break;
+                }
+            }
+        }
+        break;
+    case TARGET_MODE_ENEMY:
+        if (mask & ~PARTY_UNITS) {
+            for (i = 0; i < 20; i++) {
+                g_BattleTargetUnit++;
+                if (g_BattleTargetUnit >= 12) {
+                    g_BattleTargetUnit = START_ENEMY;
+                }
+                if (TARGET_IN_MASK(g_BattleTargetUnit)) {
+                    break;
+                }
+            }
+        }
+        break;
+    }
+    g_BattleTargetBlinkUnit = g_BattleTargetUnit;
+    g_BattleTargetCursorUnit = g_BattleTargetUnit;
+}
+
+// BUG: no value for a unit in none of the zones
+static s32 BattleMenuFindTargetZone(void) {
+    s32 i;
+
+    for (i = 0; i < NUM_ZONES; i++) {
+        if ((1 << g_BattleTargetUnit) & g_BattleTargetMask & g_BattleData.unitZoneMask[i]) {
+            return i;
+        }
+    }
+}
+
+// Where the target cursor starts. A manipulated enemy aims the other way round.
+void BattleMenuInitTarget(void) {
+    s32 commandState = BattleMenuWidgetGetState(WIDGET_COMMAND);
+
+    BattleMenuSetTargetMask();
+    if (g_BattleMenuTargetFlags & TARGET_MULTIPLE_DEFAULT) {
+        if (!(g_BattleMenuTargetFlags & TARGET_ALL_ROWS)) {
+            if (commandState == WIDGET_STATE_OPEN) {
+                if (!(g_BattleMenuTargetFlags & TARGET_START_ENEMY_ROW)) {
+                    g_BattleTargetMode = TARGET_MODE_PARTY;
+                    g_BattleTargetUnit = g_BattleMenuPartySlot;
+                } else {
+                    g_BattleTargetMode = TARGET_MODE_ENEMY;
+                    g_BattleTargetUnit = START_ENEMY;
+                }
+            } else if (g_BattleMenuTargetFlags & TARGET_START_ENEMY_ROW) {
+                g_BattleTargetMode = TARGET_MODE_PARTY;
+                g_BattleTargetUnit = 0;
+            } else {
+                g_BattleTargetMode = TARGET_MODE_ENEMY;
+                g_BattleTargetUnit = START_ENEMY;
+            }
+            g_BattleTargetZone = BattleMenuFindTargetZone();
+            g_BattleTargetMode |= TARGET_MODE_ALL;
+        } else {
+            g_BattleTargetMode = TARGET_MODE_ALL;
+        }
+    } else if (g_BattleMenuTargetFlags & TARGET_START_ENEMY_ROW) {
+        if (commandState == WIDGET_STATE_OPEN) {
+            if (g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY) {
+                g_BattleTargetMode = TARGET_MODE_ENEMY;
+            } else {
+                g_BattleTargetMode = TARGET_MODE_ANY;
+            }
+            g_BattleTargetUnit = START_ENEMY;
+        } else {
+            if (g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY) {
+                g_BattleTargetMode = TARGET_MODE_PARTY;
+            } else {
+                g_BattleTargetMode = TARGET_MODE_ANY;
+            }
+            g_BattleTargetUnit = 0;
+        }
+    } else if (commandState == WIDGET_STATE_OPEN) {
+        if (g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY) {
+            g_BattleTargetMode = TARGET_MODE_PARTY;
+        } else {
+            g_BattleTargetMode = TARGET_MODE_ANY;
+        }
+        g_BattleTargetUnit = g_BattleMenuPartySlot;
+    } else {
+        if (g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY) {
+            g_BattleTargetMode = TARGET_MODE_ENEMY;
+        } else {
+            g_BattleTargetMode = TARGET_MODE_ANY;
+        }
+        g_BattleTargetUnit = g_BattleManipulatedEnemy;
+    }
+    if (!TARGET_IN_MASK(g_BattleTargetUnit)) {
+        BattleMenuNextTarget(g_BattleTargetMode);
+        g_BattleTargetZone = BattleMenuFindTargetZone();
+    }
+    g_BattleTargetBlinkUnit = g_BattleTargetUnit;
+    g_BattleTargetCursorUnit = g_BattleTargetUnit;
+}
+
+// The nearest target on that side of the screen from `unit`, or `unit` itself.
+// direction: 0 = up, then clockwise in steps of 45 degrees
+static s16 BattleMenuFindTargetInDirection(s16 unit, s16 mode, s16 direction) {
+    s16 units[12];
+    s16 xs[12];
+    s16 ys[12];
+    s16 i;
+    s16 count;
+    s16 x;
+    s16 y;
+    s16 otherX;
+    s16 otherY;
+    s16 inDirection;
+    s16 minDistance;
+    s16 distance;
+    s16 nearest;
+
+    count = 0;
+    x = g_modelScreenPos[unit].prevX;
+    y = g_modelScreenPos[unit].prevY;
+    for (i = 0; i < 12; i++) {
+        if (i == unit) {
+            continue;
+        }
+        if (mode == TARGET_MODE_PARTY && i >= NUM_PARTY) {
+            continue;
+        }
+        if (mode == TARGET_MODE_ENEMY && i < NUM_PARTY) {
+            continue;
+        }
+        if (!TARGET_IN_MASK(i)) {
+            continue;
+        }
+        otherX = g_modelScreenPos[i].prevX;
+        otherY = g_modelScreenPos[i].prevY;
+        switch (direction) {
+        case 0:
+            inDirection = abs(x - otherX) <= abs(y - otherY) && y >= otherY;
+            break;
+        case 4:
+            inDirection = abs(x - otherX) <= abs(y - otherY) && otherY >= y;
+            break;
+        case 2:
+            inDirection = abs(x - otherX) >= abs(y - otherY) && otherX >= x;
+            break;
+        case 6:
+            inDirection = abs(x - otherX) >= abs(y - otherY) && x >= otherX;
+            break;
+        case 1:
+            inDirection = y >= otherY && otherX >= x;
+            break;
+        case 7:
+            inDirection = y >= otherY && x >= otherX;
+            break;
+        case 3:
+            inDirection = otherY >= y && otherX >= x;
+            break;
+        case 5:
+            inDirection = otherY >= y && x >= otherX;
+            break;
+        }
+        if (inDirection) {
+            units[count] = i;
+            xs[count] = otherX;
+            ys[count] = otherY;
+            count++;
+        }
+    }
+    if (count == 0) {
+        return unit;
+    }
+    minDistance = 32000;
+    for (i = 0; i < count; i++) {
+        distance = (abs(x - xs[i]) + abs(y - ys[i])) >> 1;
+        if (distance < minDistance) {
+            minDistance = distance;
+            nearest = units[i];
+        }
+    }
+    return nearest;
+}
+
+// Moves the target cursor with the pad. In a side attack or between two enemy groups Left and Right go from
+// one group to the next; L1 and R1 switch between one target and the whole side.
+void BattleMenuUpdateTarget(void) {
+    u16* pad = &g_Pad0KeysRepeat;
+    s32 keys = *pad >> 12;
+    s16 direction;
+    s32 i;
+    u16 mask;
+
+    switch (g_BattleTargetMode) {
+    case TARGET_MODE_ALL_PARTY:
+        if (g_Pad0KeysRepeat & (PAD_LEFT | PAD_RIGHT)) {
+            BattlePlayMenuSound(MENU_SOUND_CURSOR);
+            switch (g_BattleData.activeEncounter.setup.type) {
+            case SETUP_SIDE_ATTACK:
+            case SETUP_PINCER_2:
+            case SETUP_SIDE_ATTACK_2:
+            case SETUP_SIDE_ATTACK_3:
+                if (!(g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY)) {
+                    if (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION) {
+                        if (g_Pad0KeysRepeat & PAD_RIGHT) {
+                            if (g_BattleTargetZone != 0) {
+                                if (g_BattleTargetMask & g_BattleData.unitZoneMask[1]) {
+                                    g_BattleTargetMode = TARGET_MODE_ALL_ENEMIES;
+                                    g_BattleTargetZone = 1;
+                                }
+                            } else if (g_BattleTargetMask & g_BattleData.unitZoneMask[2]) {
+                                g_BattleTargetZone = 2;
+                            }
+                        } else if (g_Pad0KeysRepeat & PAD_LEFT) {
+                            if (g_BattleTargetZone == 0) {
+                                if (g_BattleTargetMask & g_BattleData.unitZoneMask[1]) {
+                                    g_BattleTargetZone = 1;
+                                    g_BattleTargetMode = TARGET_MODE_ALL_ENEMIES;
+                                }
+                            } else if (g_BattleTargetMask & g_BattleData.unitZoneMask[0]) {
+                                g_BattleTargetZone = 0;
+                            }
+                        }
+                    }
+                } else if (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION) {
+                    if (g_BattleTargetZone == 0) {
+                        if (g_BattleTargetMask & g_BattleData.unitZoneMask[2]) {
+                            g_BattleTargetZone = 2;
+                        }
+                    } else if (g_BattleTargetMask & g_BattleData.unitZoneMask[0]) {
+                        g_BattleTargetZone = 0;
+                    }
+                }
+                break;
+            case SETUP_PINCER:
+                if (!(g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY) &&
+                    (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION)) {
+                    if (g_Pad0KeysRepeat & PAD_LEFT) {
+                        if (g_BattleTargetMask & g_BattleData.unitZoneMask[0]) {
+                            g_BattleTargetMode = TARGET_MODE_ALL_ENEMIES;
+                            g_BattleTargetZone = 0;
+                        }
+                    } else if (g_Pad0KeysRepeat & PAD_RIGHT) {
+                        if (g_BattleTargetMask & g_BattleData.unitZoneMask[2]) {
+                            g_BattleTargetMode = TARGET_MODE_ALL_ENEMIES;
+                            g_BattleTargetZone = 2;
+                        }
+                    }
+                }
+                break;
+            default:
+                if (!(g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY) &&
+                    (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION)) {
+                    g_BattleTargetMode = TARGET_MODE_ALL_ENEMIES;
+                }
+                break;
+            }
+        }
+        break;
+    case TARGET_MODE_ALL_ENEMIES:
+        if (g_Pad0KeysRepeat & (PAD_LEFT | PAD_RIGHT)) {
+            BattlePlayMenuSound(MENU_SOUND_CURSOR);
+            switch (g_BattleData.activeEncounter.setup.type) {
+            case SETUP_SIDE_ATTACK:
+            case SETUP_PINCER_2:
+            case SETUP_SIDE_ATTACK_2:
+            case SETUP_SIDE_ATTACK_3:
+                if (!(g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY) &&
+                    (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION)) {
+                    if (g_Pad0KeysRepeat & PAD_RIGHT) {
+                        if (g_BattleTargetMask & g_BattleData.unitZoneMask[0]) {
+                            g_BattleTargetMode = TARGET_MODE_ALL_PARTY;
+                            g_BattleTargetZone = 0;
+                        }
+                    } else if (g_Pad0KeysRepeat & PAD_LEFT) {
+                        if (g_BattleTargetMask & g_BattleData.unitZoneMask[2]) {
+                            g_BattleTargetMode = TARGET_MODE_ALL_PARTY;
+                            g_BattleTargetZone = 2;
+                        }
+                    }
+                }
+                break;
+            case SETUP_PINCER:
+                if (!(g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY)) {
+                    if (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION) {
+                        if (g_Pad0KeysRepeat & PAD_LEFT) {
+                            if (g_BattleTargetZone != 0) {
+                                if (g_BattleTargetMask & g_BattleData.unitZoneMask[1]) {
+                                    g_BattleTargetZone = 1;
+                                    g_BattleTargetMode = TARGET_MODE_ALL_PARTY;
+                                }
+                            } else if (g_BattleTargetMask & g_BattleData.unitZoneMask[2]) {
+                                g_BattleTargetZone = 2;
+                            }
+                        } else if (g_Pad0KeysRepeat & PAD_RIGHT) {
+                            if (g_BattleTargetZone == 0) {
+                                if (g_BattleTargetMask & g_BattleData.unitZoneMask[1]) {
+                                    g_BattleTargetZone = 1;
+                                    g_BattleTargetMode = TARGET_MODE_ALL_PARTY;
+                                }
+                            } else if (g_BattleTargetMask & g_BattleData.unitZoneMask[0]) {
+                                g_BattleTargetZone = 0;
+                            }
+                        }
+                    }
+                } else if (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION) {
+                    if (g_BattleTargetZone == 0) {
+                        if (g_BattleTargetMask & g_BattleData.unitZoneMask[2]) {
+                            g_BattleTargetZone = 2;
+                        }
+                    } else if (g_BattleTargetMask & g_BattleData.unitZoneMask[0]) {
+                        g_BattleTargetZone = 0;
+                    }
+                }
+                break;
+            default:
+                if (!(g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY) &&
+                    (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION)) {
+                    g_BattleTargetMode = TARGET_MODE_ALL_PARTY;
+                }
+                break;
+            }
+        }
+        break;
+    }
+    switch (g_BattleTargetMode) {
+    case TARGET_MODE_ANY:
+    case TARGET_MODE_PARTY:
+    case TARGET_MODE_ENEMY:
+        if (!TARGET_IN_MASK(g_BattleTargetUnit)) {
+            BattleMenuNextTarget(g_BattleTargetMode);
+        } else if (keys != 0) {
+            BattlePlayMenuSound(MENU_SOUND_CURSOR);
+            switch (keys) {
+            case PAD_UP >> 12:
+                direction = 0;
+                break;
+            case PAD_DOWN >> 12:
+                direction = 4;
+                break;
+            case PAD_RIGHT >> 12:
+                direction = 2;
+                break;
+            case PAD_LEFT >> 12:
+                direction = 6;
+                break;
+            case (PAD_UP | PAD_RIGHT) >> 12:
+                direction = 1;
+                break;
+            case (PAD_UP | PAD_LEFT) >> 12:
+                direction = 7;
+                break;
+            case (PAD_DOWN | PAD_RIGHT) >> 12:
+                direction = 3;
+                break;
+            case (PAD_DOWN | PAD_LEFT) >> 12:
+                direction = 5;
+                break;
+            }
+            if (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION) {
+                g_BattleTargetUnit = BattleMenuFindTargetInDirection(g_BattleTargetUnit, g_BattleTargetMode, direction);
+            }
+        }
+        g_BattleTargetCursorUnit = g_BattleTargetUnit;
+        break;
+    case TARGET_MODE_ALL:
+        if (g_BattleTargetMask != 0) {
+            i = 0;
+            while (1) {
+                g_BattleTargetBlinkUnit = (u8)(g_BattleTargetBlinkUnit + 1) % 12;
+                if (TARGET_IN_MASK(g_BattleTargetBlinkUnit)) {
+                    break;
+                }
+                if (++i >= 20) {
+                    break;
+                }
+            }
+            g_BattleTargetCursorUnit = g_BattleTargetBlinkUnit;
+            BattleMenuFindTargetZone();
+        }
+        break;
+    case TARGET_MODE_ALL_PARTY:
+        mask = g_BattleTargetMask;
+        switch (g_BattleData.activeEncounter.setup.type) {
+        case SETUP_SIDE_ATTACK:
+        case SETUP_PINCER:
+        case SETUP_PINCER_2:
+        case SETUP_SIDE_ATTACK_2:
+        case SETUP_SIDE_ATTACK_3:
+            mask &= g_BattleData.unitZoneMask[g_BattleTargetZone];
+            break;
+        }
+        if (mask & PARTY_UNITS) {
+            i = 0;
+            while (1) {
+                g_BattleTargetBlinkUnit = (g_BattleTargetBlinkUnit + 1) & 3;
+                if ((mask >> g_BattleTargetBlinkUnit) & 1) {
+                    break;
+                }
+                if (++i >= 20) {
+                    break;
+                }
+            }
+            g_BattleTargetCursorUnit = g_BattleTargetBlinkUnit;
+            BattleMenuFindTargetZone();
+        }
+        break;
+    case TARGET_MODE_ALL_ENEMIES:
+        mask = g_BattleTargetMask;
+        switch (g_BattleData.activeEncounter.setup.type) {
+        case SETUP_SIDE_ATTACK:
+        case SETUP_PINCER:
+        case SETUP_PINCER_2:
+        case SETUP_SIDE_ATTACK_2:
+        case SETUP_SIDE_ATTACK_3:
+            mask &= g_BattleData.unitZoneMask[g_BattleTargetZone];
+            break;
+        }
+        if (mask & ~PARTY_UNITS) {
+            i = 0;
+            while (1) {
+                g_BattleTargetBlinkUnit++;
+                if (g_BattleTargetBlinkUnit >= 12) {
+                    g_BattleTargetBlinkUnit = START_ENEMY;
+                }
+                if ((mask >> g_BattleTargetBlinkUnit) & 1) {
+                    break;
+                }
+                if (++i >= 20) {
+                    break;
+                }
+            }
+            g_BattleTargetCursorUnit = g_BattleTargetBlinkUnit;
+            BattleMenuFindTargetZone();
+        }
+        break;
+    case 8:
+        break;
+    }
+    if (g_Pad0KeysRepeat & (PAD_L1 | PAD_R1)) {
+        if ((g_BattleMenuTargetFlags & TARGET_TOGGLE_MULTIPLE) && (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION) &&
+            !(g_BattleMenuTargetFlags & TARGET_ALL_ROWS)) {
+            BattlePlayMenuSound(MENU_SOUND_CURSOR);
+            if (g_BattleTargetMode & TARGET_MODE_ALL) {
+                g_BattleTargetMode &= ~TARGET_MODE_ALL;
+                if (!(g_BattleMenuTargetFlags & TARGET_ONE_ROW_ONLY)) {
+                    g_BattleTargetMode = TARGET_MODE_ANY;
+                }
+            } else {
+                g_BattleTargetMode |= TARGET_MODE_ALL;
+                if (g_BattleTargetMode == TARGET_MODE_ALL) {
+                    if (g_BattleTargetCursorUnit < START_ENEMY) {
+                        g_BattleTargetMode = TARGET_MODE_ALL_PARTY;
+                    } else {
+                        g_BattleTargetMode = TARGET_MODE_ALL_ENEMIES;
+                    }
+                }
+                g_BattleTargetZone = BattleMenuFindTargetZone();
+            }
+        }
+    }
+}

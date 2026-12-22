@@ -1,0 +1,13 @@
+MAGIC_Thundera = 0x801B0000; // type:func
+ThunderaRenderBolt = 0x801B0020; // type:func
+ThunderaSpawnBolt = 0x801B04D8; // type:func
+ThunderaAttachToTarget = 0x801B07F0; // type:func
+ThunderaDoubleBufferFlip = 0x801B0894; // type:func
+ThunderaMainSetup = 0x801B08F4; // type:func
+thundera_flash_frames = 0x801B097C;
+thundera_spark_frames1 = 0x801B09B0;
+thundera_spark_frames2 = 0x801B0A78;
+thundera_bolt_model = 0x801B0C08;
+thundera_texture = 0x801B0E9C;
+thundera_prim_buffer = 0x801C90EC; // absolute:True
+thundera_buffer_ptr = 0x801E90EC; // absolute:True

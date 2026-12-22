@@ -1,0 +1,5 @@
+/* Names only the C of this module uses (linker addresses). */
+SysMenuStoreAvatarVram = 0x80023070;
+SysMenuRestoreAvatarVram = 0x800230B4;
+SysMenuSetPoly = 0x80026794;
+Savemap = 0x8009C720;

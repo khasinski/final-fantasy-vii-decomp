@@ -1,0 +1,230 @@
+//! PSYQ=3.3 CC1=2.6.3 COMM=true
+
+#include <game.h>
+#include <libetc.h>
+#include "field/field_private.h"
+#include "disc_files.h"
+const u32 g_FieldModelLoadOptions = 0x01750600;
+
+#define MAX_MODEL_DEPTH 3840 // models farther away are not drawn
+
+Yamada global_model_files[9] = {
+    {DISC_FILE(FIELD_CLOUD_BCX)},
+    {DISC_FILE(FIELD_EARITH_BCX)},
+    {DISC_FILE(FIELD_BALLET_BCX)},
+    {DISC_FILE(FIELD_TIFA_BCX)},
+    {DISC_FILE(FIELD_RED_BCX)},
+    {DISC_FILE(FIELD_CID_BCX)},
+    {DISC_FILE(FIELD_YUFI_BCX)},
+    {DISC_FILE(FIELD_KETCY_BCX)},
+    {DISC_FILE(FIELD_VINCENT_BCX)},
+};
+Yamada face_texture_file = {53264, 13631};
+
+FieldRenderData* g_FieldCurrentRenderData;
+volatile s16 g_FieldMoviePlayed;
+u8 g_BlinkRandomIndex;
+
+void FieldModelLoadAndInit(void) {
+    u32 i;
+
+    g_FieldFaceTextureData = FIELD_TEXTURE_BUFFER;
+    g_FieldModelDataEnd = FieldModelStructInit(g_FieldModelLoaderHeader, g_FieldModelData);
+    g_FieldModelLoadCursor = g_FieldModelDataEnd;
+    SysCdromStartLoadLzs(FIELD_FILE_SECTOR(g_FieldCurrentMap, FILE_BSX), FIELD_FILE_SIZE(g_FieldCurrentMap, FILE_BSX),
+                         FIELD_LOAD_BUFFER, NULL);
+    while (SystemCdromReadChain()) {
+    }
+
+    FIELD_MODEL_SCRATCH->globalModels = global_model_files;
+    FIELD_MODEL_SCRATCH->faceTexture = (FieldModelLzsRequest*)&face_texture_file;
+    g_FieldModelDataEnd =
+        FieldModelLoadGlobalModels(g_FieldModelLoaderHeader, g_FieldModelData, g_FieldModelDataEnd, 1);
+    g_FieldModelDataEnd = LoadLocalFieldModelAndInitAll(g_FieldModelLoaderHeader, g_FieldModelData,
+                                                        &g_FieldModelLoadOptions, FIELD_LOAD_BUFFER);
+
+    for (i = 1; i < g_FieldModelData->modelCount; i++) {
+        g_FieldModelData->models[i].flags = 0;
+    }
+
+    for (i = 0; i < g_FieldModelData->modelCount; i++) {
+        u8* faceParams = (u8*)getScratchAddr(0);
+        faceParams[1] = 1;
+        faceParams[2] = 0;
+        faceParams[3] = i;
+        faceParams[0] = 1;
+        KawaiLoadEyesMouthTexToVram(&g_FieldModelData->models[i], faceParams);
+    }
+    KawaiClearData();
+}
+
+void HandleKawaiDataInModel(FieldRenderData* buf) {
+    SVECTOR pos;
+    SVECTOR screenPos;
+    MATRIX identity;
+    FieldModelLoaderData* models;
+    s32 i;
+    s32 blinkRandomIndex;
+    s8 matrixKawaiType;
+    s8 kawaiType;
+    u8* faceParams = (u8*)getScratchAddr(0);
+    u32* matrixSrc;
+    u32* matrixDst;
+
+    g_FieldPrimitiveBufferIndex = g_RenderBufferIndex;
+    g_FieldCurrentRenderData = buf;
+    models = (FieldModelLoaderData*)(g_FieldModelLoaderHeader + 1);
+
+    for (i = 0; i < g_FieldState.modelCount; i++) {
+        if (models[i].modelEntryIndex == NO_MODEL) {
+            continue;
+        }
+        pos.vx = (g_FieldEntity[i].PosX >> 12) + g_FieldEntity[i].OffsetX;
+        pos.vy = (g_FieldEntity[i].PosY >> 12) + g_FieldEntity[i].OffsetY;
+        pos.vz = (g_FieldEntity[i].PosZ >> 12) + g_FieldEntity[i].OffsetZ - 10;
+        g_FieldModelData->models[models[i].modelEntryIndex].translationX = pos.vx;
+        g_FieldModelData->models[models[i].modelEntryIndex].translationY = pos.vy;
+        g_FieldModelData->models[models[i].modelEntryIndex].translationZ = pos.vz;
+
+        if (FieldCalcWorldToScreenPos(&pos, &screenPos) >= MAX_MODEL_DEPTH) {
+            continue;
+        }
+        g_FieldModelData->models[models[i].modelEntryIndex].rotationZ = g_FieldEntity[i].Dir;
+        matrixKawaiType = g_FieldModelData->models[models[i].modelEntryIndex].kawaiType;
+        if (matrixKawaiType == KAWAI_COLOR_BELOW_LEVEL || matrixKawaiType == KAWAI_COLOR_FADE_BELOW_LEVEL ||
+            matrixKawaiType == KAWAI_SPLASH || matrixKawaiType == KAWAI_COLOR_GRADIENT ||
+            matrixKawaiType == KAWAI_CLIP_PLANE) {
+            identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 4096;
+            identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
+                identity.m[2][1] = identity.t[0] = identity.t[1] = identity.t[2] = 0;
+            *getScratchAddr(0) = ANIM_MOVE_BONES | ANIM_TURN_MODEL;
+            FieldModelAnimCalcMtrxs(&g_FieldModelData->models[models[i].modelEntryIndex], &identity,
+                                    g_FieldEntity[i].activeAnimId, g_FieldEntity[i].animCurrentFrame >> 4);
+            matrixDst = (u32*)g_FieldModelData->models[models[i].modelEntryIndex].partMatrices;
+            matrixSrc = (u32*)&g_FieldCamera->lookAt;
+            matrixDst[0] = matrixSrc[0];
+            matrixDst[1] = matrixSrc[1];
+            matrixDst[2] = matrixSrc[2];
+            matrixDst[3] = matrixSrc[3];
+            matrixDst[4] = matrixSrc[4];
+            matrixDst[5] = matrixSrc[5];
+            matrixDst[6] = matrixSrc[6];
+            matrixDst[7] = matrixSrc[7];
+        } else {
+            *getScratchAddr(0) = ANIM_MOVE_BONES | ANIM_TURN_MODEL;
+            FieldModelAnimCalcMtrxs(&g_FieldModelData->models[models[i].modelEntryIndex], &g_FieldCamera->lookAt,
+                                    g_FieldEntity[i].activeAnimId, g_FieldEntity[i].animCurrentFrame >> 4);
+        }
+    }
+
+    for (i = 0; i < g_FieldState.modelCount; i++) {
+        if (models[i].modelEntryIndex == NO_MODEL) {
+            continue;
+        }
+        pos.vx = g_FieldEntity[i].PosX >> 12;
+        pos.vy = g_FieldEntity[i].PosY >> 12;
+        pos.vz = (g_FieldEntity[i].PosZ >> 12) - 10;
+
+        if (FieldCalcWorldToScreenPos(&pos, &screenPos) >= MAX_MODEL_DEPTH) {
+            continue;
+        }
+        kawaiType = g_FieldModelData->models[models[i].modelEntryIndex].kawaiType;
+        if (kawaiType == KAWAI_COLOR_BELOW_LEVEL || kawaiType == KAWAI_COLOR_FADE_BELOW_LEVEL ||
+            kawaiType == KAWAI_SPLASH || kawaiType == KAWAI_COLOR_GRADIENT || kawaiType == KAWAI_CLIP_PLANE) {
+            FieldModelPrepareRender(&g_FieldModelData->models[models[i].modelEntryIndex]);
+        } else {
+            g_FieldModelData->models[models[i].modelEntryIndex].kawaiType = KAWAI_NONE;
+            FieldModelPrepareRender(&g_FieldModelData->models[models[i].modelEntryIndex]);
+            g_FieldModelData->models[models[i].modelEntryIndex].kawaiType = kawaiType;
+        }
+    }
+
+    for (i = 0; i < g_FieldState.modelCount; i++) {
+        if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].KawaiOp1 == KAWAI_REQUESTED) {
+            pos.vx = g_FieldEntity[i].PosX >> 12;
+            pos.vy = g_FieldEntity[i].PosY >> 12;
+            pos.vz = (g_FieldEntity[i].PosZ >> 12) - 10;
+            if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
+                if (KawaiExecute(&g_FieldModelData->models[models[i].modelEntryIndex], g_FieldEntity[i].KawaiDataOffset,
+                                 models[i].modelEntryIndex, &g_FieldCamera->lookAt) == 1) {
+                    g_FieldEntity[i].KawaiOp1 = KAWAI_FINISHED;
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < g_FieldState.modelCount; i++) {
+        if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].BlinkOn != 1) {
+            if (!g_FieldEntity[i].KawaiA) {
+                faceParams[0] = 2;
+                blinkRandomIndex = g_BlinkRandomIndex++;
+                faceParams[1] = 2;
+                faceParams[2] = 0;
+                faceParams[3] = i;
+                g_FieldEntity[i].KawaiA = (g_RandomTable[blinkRandomIndex] & 0x1F) + 64;
+            } else {
+                faceParams[0] = 1;
+                faceParams[1] = 1;
+                faceParams[2] = 0;
+                faceParams[3] = i;
+                g_FieldEntity[i].KawaiA--;
+            }
+            KawaiLoadEyesMouthTexToVram(&g_FieldModelData->models[i], faceParams);
+        }
+    }
+}
+
+void DebugRunEveryLoop(void) {}
+
+void FieldCameraAssign(void) {
+    if (g_FieldMovieJustStarted == 0 || g_FieldState.movieCamDisabled == 1) {
+        g_FieldCamera = *g_FieldCameraP;
+    } else {
+        g_FieldCamera = g_MovieCamera;
+    }
+}
+
+void FieldUpdateMovieStream(void) {
+    if (g_IsFieldLoading == 1) {
+        if (!SystemCdromReadChain()) {
+            g_IsFieldLoading = 2;
+        }
+        return;
+    }
+    if (g_FieldState.eventCmd == EVTCMD_ABORT_MOVIE) {
+        SysMovieAbortPlay();
+        g_FieldMovieJustStarted = 0;
+        g_FieldMoviePlayed = 0;
+        g_FieldState.movieCommandState = MOVCMD_DONE;
+        return;
+    }
+    switch (SystemCdromReadChain()) {
+    case 0:
+        if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE && g_FieldState.movieCommandState == MOVCMD_IDLE) {
+            if (g_FieldModelDataEnd < (u8*)FIELD_LOAD_BUFFER) {
+                SysMoviePlay(g_FieldModelDataEnd, g_FieldState.eventCmdParam);
+            } else {
+                SysMoviePlay(FIELD_LOAD_BUFFER, g_FieldState.eventCmdParam);
+            }
+            g_FieldState.movieCommandState = MOVCMD_ACTIVE;
+            g_FieldMoviePlayed = 1;
+        }
+        if (g_FieldMovieJustStarted == 1) {
+            g_FieldMovieJustEnded = 1;
+            g_FieldMovieJustStarted = 0;
+            g_FieldMoviePlayed = 0;
+            g_FieldState.movieCommandState = MOVCMD_DONE;
+        }
+        break;
+    case 10: // the stream is ready
+        if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE) {
+            g_FieldState.movieCommandState = MOVCMD_DONE;
+        }
+        if (g_FieldState.eventCmd == EVTCMD_PLAY_MOVIE) {
+            g_FieldState.movieCommandState = MOVCMD_ACTIVE;
+            SysMovieStartPlay();
+            g_FieldMovieJustStarted = 1;
+        }
+        break;
+    }
+}

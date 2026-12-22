@@ -1,0 +1,21 @@
+/* Names only the C of this module uses (linker addresses). */
+BattleEffectRegister = 0x800BC660;
+BattleSetLoadTimToVram = 0x800D2DF8;
+BattleModelAddPrims = 0x800D2E4C;
+BattleGetPartPosition = 0x800D3E0C;
+BattleSetBillboardMatrix = 0x800D47E0;
+BattleSpriteAnimAdd = 0x800D5BDC;
+MagicAnimationRegister = 0x800D6290;
+BattleAkaoCommand = 0x800D6440;
+BattlePositionToStereoPan = 0x800D64F4;
+BattleQueueTargetImpact = 0x800D65C0;
+g_BattleStageFarColor = 0x800F5404;
+g_BattleStageFade = 0x800F5408;
+g_dbIndex = 0x800F79C8;
+g_BattleEffectCursor = 0x80150CF8;
+g_cDb = 0x80150E0C;
+g_BattleModels = 0x80150F2C;
+g_BattleEffectCount = 0x801616C8;
+g_BattleEffectSlots = 0x80161FBC;
+lv5deth_sprite_desc = 0x801C0E44;
+lv5deth_prim_buffer = 0x801C0E50;

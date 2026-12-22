@@ -1,0 +1,67 @@
+name: magic_blaver (MAGIC/BLAVER.BIN) - Final Fantasy VII (USA) SAMPLER
+sha1: 2a88e037e2f16b9698baa1e76eeb83b86aa1e68e
+options:
+  basename: magic_blaver
+  target_path: original/SAMPLER/overlays/magic_blaver.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/SAMPLER/overlays/magic_blaver
+  src_path: src/SAMPLER/overlays/magic_blaver
+  build_path: build/SAMPLER
+
+  ld_script_path: linkers/SAMPLER/overlays/magic_blaver.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: False
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80050CA0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/SAMPLER/sym.main.txt
+    - configs/SAMPLER/overlays/sym.magic_blaver.txt
+
+  undefined_funcs_auto_path: linkers/SAMPLER/overlays/undefined_funcs_auto.magic_blaver.txt
+  undefined_syms_auto_path: linkers/SAMPLER/overlays/undefined_syms_auto.magic_blaver.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Loaded at 0x801A0000; 0x7a8c bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x18..0x744.
+segments:
+  - name: magic_blaver
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    align: 4
+    subalign: 4
+    bss_size: 0x100
+    subsegments:
+      - [0x0, .rodata, blaver]
+      - [0x18, c, blaver]
+      - [0x744, .data, blaver]
+      - { type: .bss, vram: 0x801A798C, name: blaver }
+
+  - [0x798C]

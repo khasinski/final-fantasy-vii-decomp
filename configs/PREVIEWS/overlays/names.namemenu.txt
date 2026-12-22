@@ -1,0 +1,4 @@
+/* Names only the C of this module uses (linker addresses). */
+SysMenuSetPoly = 0x80026794;
+SysMenuSetOtag = 0x800267D4;
+Savemap = 0x8009C720;

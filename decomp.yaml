@@ -1,0 +1,23 @@
+name: Final Fantasy VII (demos)
+platform: psx
+versions:
+  - name: sampler
+    fullname: USA Interactive Sampler CD (FF7/PSX.EXE)
+    sha1: 56563720fae41d9c87ffa35e13a0ab7820f558c3
+    paths:
+      target: assets/SAMPLER/main.exe
+      build_dir: build/SAMPLER
+      map: build/SAMPLER/main.map
+      compiled_target: build/SAMPLER/main.exe
+      elf: build/SAMPLER/main.elf
+      asm: asm/SAMPLER/main
+  - name: previews
+    fullname: USA Square Soft on PlayStation Previews (FF7.EXE)
+    sha1: a56584cc5580d18c2f4d4a45852b50406ef64c51
+    paths:
+      target: assets/PREVIEWS/main.exe
+      build_dir: build/PREVIEWS
+      map: build/PREVIEWS/main.map
+      compiled_target: build/PREVIEWS/main.exe
+      elf: build/PREVIEWS/main.elf
+      asm: asm/PREVIEWS/main

@@ -1,0 +1,14 @@
+//! PSYQ=3.3 CC1=2.6.3
+
+#include "dispatch.c"
+
+void MagicStartAlternate(s32 targetMask, s32 caster);
+
+#ifdef MAGIC_RETURN_DATA
+void* MagicDispatchAlternate(s32 targetMask, s32 caster) {
+    MagicStartAlternate(targetMask, caster);
+    return g_MagicEntryData;
+}
+#else
+void MagicDispatchAlternate(s32 targetMask, s32 caster) { MagicStartAlternate(targetMask, caster); }
+#endif

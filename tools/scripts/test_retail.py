@@ -1,0 +1,363 @@
+"""Small synthetic fixtures for the retail reader and match locator. No disc required."""
+
+import gzip
+import hashlib
+import io
+import os
+import shutil
+import struct
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from effect_progress import function_bytes
+from retail_match import (
+    check_effect_symbols,
+    check_group,
+    check_sprite_animation,
+    effect_addresses,
+    effect_externals,
+    find_groups,
+    function_addresses,
+    infer,
+    locate,
+    object_code,
+    run,
+)
+from spain_revision import descriptions
+
+from retail import BOOT, header, identify, layout, read_directory, unpack
+
+
+def fixture(name):
+    image = bytearray(2352 * 21)
+
+    def sector(i):
+        start = i * 2352 + 24
+        return memoryview(image)[start : start + 2048]
+
+    def record(label, lba, size):
+        row = bytearray(33 + len(label))
+        row[0] = len(row)
+        struct.pack_into("<I", row, 2, lba)
+        struct.pack_into("<I", row, 10, size)
+        row[32] = len(label)
+        row[33:] = label
+        return row
+
+    sector(16)[:7] = b"\x01CD001\x01"
+    sector(16)[156:190] = record(b"\0", 17, 2048)
+    config = f"BOOT = cdrom:\\{name};1\r\n".encode()
+    records = record(b"SYSTEM.CNF;1", 18, len(config)) + record(
+        name.encode() + b";1", 19, 2048
+    )
+    sector(17)[: len(records)] = records
+    sector(18)[: len(config)] = config
+    return io.BytesIO(image)
+
+
+class RetailTests(unittest.TestCase):
+    def test_effect_binding(self):
+        plan = {
+            "units": {
+                "first": {"addresses": {"rsin": "0x80039a74", "other": "0x80011000"}},
+                "second": {"groups": [{"addresses": {"other": "0x80011100"}}]},
+            }
+        }
+        common = effect_externals(plan)
+        self.assertEqual(common, {"rsin": "0x80039a74"})
+        local = {".text": "0x801b0040", "MagicUpdateCamera": "0x801b0060"}
+        rel = [(0, 4, 1, "rsin", 0), (12, 4, 2, "MagicUpdateCamera", 0)]
+        self.assertEqual(effect_addresses(rel, common, local), {**local, **common})
+        with self.assertRaisesRegex(ValueError, "overlay-local"):
+            effect_addresses(rel, common, dict(local, rsin="0x80012340"))
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            effect_addresses(rel + [(16, 4, 3, "other", 0)], common, local)
+
+    def test_animation_register_uses_battle_address(self):
+        symbol = "MagicAnimationRegister"
+        rel = [(0, 4, 1, symbol, 0)]
+        common = {symbol: "0x800d5444"}
+        local = {".text": "0x801b0200"}
+        self.assertEqual(effect_addresses(rel, common, local), {**local, **common})
+        with self.assertRaisesRegex(ValueError, "overlay-local"):
+            effect_addresses(rel, common, {**local, symbol: "0x801b0100"})
+
+    def test_internal_battle_callback(self):
+        symbol = "BattleModelScaleTick"
+        unit = {"module": "battle", "offset": "0x200", "symbols": {symbol: [32, 220]}}
+        plan = {"units": {}}
+        rows = [unit, dict(unit, module="magic_other", offset="0x300")]
+        self.assertEqual(
+            effect_externals(plan, rows, 0x800A0000), {symbol: "0x800a0220"}
+        )
+        # A conflicting reference must never silently override the linked body.
+        plan["units"]["caller"] = {"addresses": {symbol: "0x800a0420"}}
+        self.assertNotIn(symbol, effect_externals(plan, rows, 0x800A0000))
+
+    def test_sprite_frame_limit(self):
+        origin = 0x801B0000
+        data = (origin + 12).to_bytes(4, "little") + bytes(16)
+        impact = {
+            "g_MagicImpact": hex(origin),
+            "g_MagicImpactFrameCount": hex(origin + 16),
+        }
+        drift = {"g_MagicDrift": hex(origin), "g_MagicDriftFrames": hex(origin + 12)}
+        check_sprite_animation(impact, data, origin)
+        check_sprite_animation(drift, data, origin)
+        with self.assertRaisesRegex(ValueError, "frame limit"):
+            check_sprite_animation(
+                dict(impact, g_MagicImpactFrameCount=hex(origin + 12)), data, origin
+            )
+        with self.assertRaisesRegex(ValueError, "header outside"):
+            check_sprite_animation(drift, data[:-1], origin)
+        with self.assertRaisesRegex(ValueError, "descriptor outside"):
+            check_sprite_animation(impact, data[:8], origin)
+
+    def test_effect_callback_and_definition(self):
+        known = {}
+        check_effect_symbols(
+            known, {".text": "0x801b0000", "MagicUpdateCamera": "0x801b0060"}, {}
+        )
+        check_effect_symbols(
+            known, {".text": "0x801b0040"}, {"MagicUpdateCamera": (32, 80)}
+        )
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            check_effect_symbols(
+                known, {".text": "0x801b0040"}, {"MagicUpdateCamera": (36, 80)}
+            )
+
+    def test_effect_byte_count(self):
+        row = {"source": "a.c", "bytes": 8, "symbols": {"a": (0, 4), "b": (4, 4)}}
+        bodies = [body for _, body in function_bytes(row, b"abcdabcd")]
+        self.assertEqual(sum(map(len, bodies)), 8)
+        self.assertEqual(sum(map(len, set(bodies))), 4)
+        for invalid in [(0, 4), (5, 3), (4, 0), (4, 3), (4, 8)]:
+            row["symbols"]["b"] = invalid
+            with self.assertRaises(ValueError):
+                list(function_bytes(row, b"abcdabcd"))
+
+    def test_verify_requires_a_reviewed_map(self):
+        with TemporaryDirectory() as tmp:
+            profile = Path(tmp)
+            (profile / "candidate.json").write_text('{"exe":"abc"}')
+            with (
+                patch(
+                    "retail_match.address_map", return_value=profile / "missing.json"
+                ),
+                self.assertRaisesRegex(ValueError, "missing reviewed map"),
+            ):
+                run(str(profile), {"sha1": "abc"}, "verify")
+            with (
+                patch(
+                    "retail_match.address_map", return_value=profile / "candidate.json"
+                ),
+                self.assertRaisesRegex(ValueError, "wrong executable revision"),
+            ):
+                run(str(profile), {"sha1": "xyz"}, "verify")
+
+    def test_japanese_overlay_layout(self):
+        for version in BOOT:
+            folder = "FIELD" if version == "JP" else "MINI"
+            self.assertEqual(
+                layout(version)["submar"], (folder + "/SUBMAR.BIN", 0x800A0000)
+            )
+            self.assertEqual(layout(version)["world"][0], "WORLD/WORLD.BIN")
+
+    def test_signed_relocations(self):
+        source = struct.pack("<3I", 0x3C020000, 0x24420004, 0x8F830000)
+        target = struct.pack("<3I", 0x3C02800B, 0x2442F004, 0x8F83FFFC)
+        rel = [(0, 5, 1, "x", 0), (4, 6, 1, "x", 0), (8, 7, 2, "y", 0)]
+        result = infer(source, rel, target, 0x800A0000, 0x80011000)
+        self.assertEqual(result["addresses"]["x"], "0x800af000")
+        self.assertEqual(result["addresses"]["y"], "0x80010ffc")
+        with self.assertRaisesRegex(ValueError, "unknown gp"):
+            infer(source, rel, target, 0x800A0000, 0)
+        with self.assertRaisesRegex(ValueError, "unpaired"):
+            infer(source[4:8], [(0, 6, 1, "x", 0)], target, 0x800A0000, 0)
+
+    def test_function_filter(self):
+        body = bytes(range(32))
+        code = (body, [], {"f": (0, 32), "tiny": (0, 16)})
+
+        def groups(target, occupied=()):
+            return find_groups(
+                code, target, {"origin": 0x800A0000}, 0, "test", occupied
+            )
+
+        self.assertEqual(groups(body + body), [])
+        self.assertEqual(groups(b"x" + body), [])
+        self.assertEqual(groups(body, [(28, 36)]), [])
+        self.assertEqual(groups(body)[0]["functions"], {"f": [0, 32]})
+
+    def test_relink_one_function(self):
+        cross = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
+        if not all(shutil.which(cross + cmd) for cmd in ("as", "ld")):
+            self.skipTest("MIPS binutils unavailable")
+        with TemporaryDirectory() as tmp:
+            obj = Path(tmp) / "unit.o"
+            subprocess.run(
+                [cross + "as", "-EL", "-march=r3000", "-o", obj, "-"],
+                check=True,
+                input=b""".set noreorder
+.text
+.ent unrelated
+unrelated:
+jal missing
+nop
+.end unrelated
+.ent selected
+selected:
+lui $2,%hi(counter)
+lw $2,%lo(counter)($2)
+nop
+addiu $2,$2,2
+sll $3,$2,4
+addu $2,$3,$2
+jr $31
+nop
+.end selected
+""",
+            )
+            original = obj.read_bytes()
+            code = object_code(obj)
+            info = {"origin": 0x800A0000}
+            data = (
+                bytes(16) + struct.pack("<II", 0x3C02800B, 0x8C42F004) + code[0][16:40]
+            )
+            (group,) = find_groups(code, data, info, 0, "test", [])
+            self.assertEqual(
+                group["addresses"], {".text": "0x800a0008", "counter": "0x800af004"}
+            )
+
+            def check(target):
+                return check_group(obj, code, group, "test", target, info, [])
+
+            self.assertEqual(check(data), [("selected", 16, 32)])
+            self.assertEqual(obj.read_bytes(), original)
+            with self.assertRaisesRegex(ValueError, "differs"):
+                check(data[:-1] + b"x")
+            with self.assertRaisesRegex(ValueError, "overlapping"):
+                check_group(obj, code, group, "test", data, info, [(44, 48)])
+            del group["addresses"]["counter"]
+            with self.assertRaisesRegex(ValueError, "missing relocation target"):
+                check(data)
+            group["functions"]["selected"][1] -= 4
+            with self.assertRaisesRegex(ValueError, "boundaries"):
+                check(data)
+
+    def test_reordered_local_call(self):
+        cross = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
+        if not all(shutil.which(cross + cmd) for cmd in ("as", "ld")):
+            self.skipTest("MIPS binutils unavailable")
+        with TemporaryDirectory() as tmp:
+            obj = Path(tmp) / "unit.o"
+            subprocess.run(
+                [cross + "as", "-EL", "-march=r3000", "-o", obj, "-"],
+                check=True,
+                input=b""".set noreorder
+.text
+.weak caller
+.ent caller
+caller:
+jal other
+nop
+addiu $2,$2,2
+sll $3,$2,4
+addu $2,$3,$2
+nop
+jr $31
+nop
+.end caller
+.weak other
+.ent other
+other:
+jr $31
+nop
+.end other
+""",
+            )
+            code = object_code(obj, named_calls=True)
+            origin = 0x800A0000
+            call = struct.pack("<I", 0x0C000000 | (((origin + 64) >> 2) & 0x3FFFFFF))
+            target = call + code[0][4:32] + bytes(32) + code[0][32:]
+            info = {"origin": origin, "size": len(target)}
+            self.assertFalse(find_groups(object_code(obj), target, info, 0, "test", []))
+            (group,) = find_groups(code, target, info, 0, "test", [])
+            self.assertEqual(
+                function_addresses(group, code[2], info, "test"),
+                {"caller": origin, "other": origin + 64},
+            )
+            self.assertEqual(
+                check_group(obj, code, group, "test", target, info, []),
+                [("caller", 0, 32)],
+            )
+            group["functions"]["other"] = list(code[2]["other"])
+            with self.assertRaisesRegex(ValueError, "disagrees"):
+                function_addresses(group, code[2], info, "test")
+            for offset in (-4, 1, len(target)):
+                group["addresses"]["other"] = hex(origin + offset)
+                with self.assertRaisesRegex(ValueError, "outside"):
+                    function_addresses(group, code[2], info, "test")
+
+    def test_spanish_revisions(self):
+        boot = BOOT["PAL_ES"]
+        self.assertEqual(boot, BOOT["PAL_ES_REV1"])
+        variants = {"PAL_ES": b"first", "PAL_ES_REV1": b"later"}
+        hashes = {key: hashlib.sha1(data).hexdigest() for key, data in variants.items()}
+        entries = {"INIT/KERNEL.BIN": (1, 5)}
+        with patch("retail.ES_KERNEL", hashes):
+            for key, data in variants.items():
+                f = io.BytesIO(bytes(2352 + 24) + data + bytes(2048))
+                self.assertEqual(identify(f, boot, entries), key)
+            with self.assertRaises(ValueError):
+                identify(io.BytesIO(bytes(4704)), boot, entries)
+
+    def test_f9(self):
+        packed = struct.pack("<HH", 4, 9) + b"ABCD\xff\xf9\x04\xff"
+        self.assertEqual(descriptions(packed), [b"ABCD", b"ABCD"])
+
+    def test_disc_names(self):
+        for boot in BOOT.values():
+            with self.subTest(boot=boot):
+                name, files = read_directory(fixture(boot))
+                self.assertEqual(name, boot)
+                self.assertEqual(files[name], (19, 2048))
+
+    def test_truncated(self):
+        with self.assertRaises(ValueError):
+            read_directory(io.BytesIO(bytes(2352 * 16)))
+
+    def test_bad_path(self):
+        with self.assertRaises(ValueError):
+            read_directory(fixture("../GAME"))
+
+    def test_header_gp(self):
+        exe = bytearray(0x1000)
+        exe[:8] = b"PS-X EXE"
+        struct.pack_into("<4I", exe, 16, 0x80010000, 0, 0x80010000, 0x800)
+        struct.pack_into("<II", exe, 0x800, 0x3C1C8006, 0x279CFFFF)
+        self.assertEqual(header(exe), (0x80010000, 0x80010000, 0x8005FFFF))
+        with self.assertRaises(ValueError):
+            header(exe[:-1])
+
+    def test_overlays(self):
+        body = b"payload"
+        raw = gzip.compress(body)
+        for data in (body, raw, struct.pack("<II", len(body), 20) + raw):
+            self.assertEqual(unpack(data), body)
+        with self.assertRaises(ValueError):
+            unpack(bytes(8) + raw)
+
+    def test_unique_match(self):
+        obj = b"ABCD1234"
+        self.assertEqual(locate(obj, [(4, 7)], b"....ABCDxx34"), 4)
+        for bad in (b"ABCDzz44", obj + obj, b"." + obj):
+            with self.assertRaises(ValueError):
+                locate(obj, [(4, 7)], bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

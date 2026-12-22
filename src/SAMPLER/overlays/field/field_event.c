@@ -1,0 +1,298 @@
+//! PSYQ=3.3 CC1=2.6.3 G=8
+
+#include <game.h>
+#include <libetc.h>
+#include "field/field_private.h"
+#include "field/field_opcodes.h"
+
+static void FieldEventOpcodeCycle(void);
+static void FieldInitDefaultValues(void);
+static void FieldEventRunInit(void);
+
+s32 (*g_FieldOpcodes[256])(void) = {
+    OpcodeFuncRet, OpcodeFuncReq, OpcodeFuncReq, OpcodeFuncReq, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncSkip, OpcodeFuncLskip, OpcodeFuncBack, OpcodeFuncLback, OpcodeFuncIf,
+    OpcodeFuncBad, OpcodeFuncIf2, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncWait, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncKey,
+    OpcodeFuncKey, OpcodeFuncKey, OpcodeFuncUc, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncMes, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncWsize, OpcodeFuncWmove, OpcodeFuncWmode, OpcodeFuncWrest,
+    OpcodeFuncWclse, OpcodeFuncWrow, OpcodeFuncWvset, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncMjump, OpcodeFuncScrlo,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncScr2d, OpcodeFuncScrcc, OpcodeFuncScr2dc, OpcodeFuncScrlw,
+    OpcodeFuncScr2dl, OpcodeFuncMpdsp, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBatle, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncSet, OpcodeFuncSet2, OpcodeFuncBiton, OpcodeFuncBitof,
+    OpcodeFuncBitxr, OpcodeFuncPlus, OpcodeFuncPlus2, OpcodeFuncMinus, OpcodeFuncMins2, OpcodeFuncMul,
+    OpcodeFuncMul2, OpcodeFuncDiv, OpcodeFuncDiv2, OpcodeFuncRemai, OpcodeFuncRema2, OpcodeFuncAnd, OpcodeFuncAnd2,
+    OpcodeFuncOr, OpcodeFuncOr2, OpcodeFuncXor, OpcodeFuncXor2, OpcodeFuncInc, OpcodeFuncInc2, OpcodeFuncDec,
+    OpcodeFuncDec2, OpcodeFuncRandm, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncChar, OpcodeFuncDfanm, OpcodeFuncAnime, OpcodeFuncVisi, OpcodeFuncXyzi,
+    OpcodeFuncXyi, OpcodeFuncXyz, OpcodeFuncMove, OpcodeFuncBad, OpcodeFuncMova, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncFmove, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncMsped, OpcodeFuncDir,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncTura, OpcodeFuncBad, OpcodeFuncGetaxy, OpcodeFuncGetai, OpcodeFuncAnimEx,
+    OpcodeFuncCanim, OpcodeFuncCanmEx, OpcodeFuncAsped, OpcodeFuncBad, OpcodeFuncCc, OpcodeFuncJump, OpcodeFuncAxyzi,
+    OpcodeFuncLader, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBgon, OpcodeFuncBgoff, OpcodeFuncBgrol, OpcodeFuncBgrol2,
+    OpcodeFuncBgclr, OpcodeFuncStpal, OpcodeFuncLdpal, OpcodeFuncCppal, OpcodeFuncRtpal, OpcodeFuncAdpal,
+    OpcodeFuncMppal, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncMusic,
+    OpcodeFuncSe, OpcodeFuncAkao, OpcodeFuncMusvt, OpcodeFuncMusvm, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncPmvie, OpcodeFuncMovie, OpcodeFuncMvief, OpcodeFuncMvcam, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
+    OpcodeFuncGmovr,
+};
+char g_FieldDebugDigits[] = {
+    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
+};
+char g_FieldDebugLowerDigits[] = {
+    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
+};
+u8* g_FieldFaceTextureData = NULL;
+u8* g_FieldScratchPad = (u8*)0x1F800000;
+u8 g_DebugActorTraced[48];
+u8 g_FieldEventWork[52];
+
+void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts) {
+    g_pFieldState = fieldState;
+    g_FieldModels = fieldModels;
+    g_FieldScripts = fieldScripts;
+    g_FieldDebugErrorShown = 0;
+    g_FieldEventReinit = 1;
+    g_DebugCtrlPageOn = 0;
+    FieldDebugInitBuffers();
+    if (fieldScripts->eventDataVersion == 0) {
+        FieldEventDebugError("old Event data!");
+    } else if (fieldScripts->eventDataVersion >= 2 || fieldScripts->eventVersion >= 4) {
+        FieldEventDebugError("old Event program!");
+    } else if (fieldScripts->eventVersion < 3) {
+        FieldEventDebugError("old Event version!");
+    } else {
+        FieldWindowResetAll();
+        FieldDebugScriptsStub(fieldScripts);
+        InitFieldDebugPages();
+        g_pFieldState->eventCmd = EVTCMD_NONE;
+        g_pFieldState->eventCmdParam = 0;
+        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->modelCount = g_FieldScripts->numModels;
+        g_pFieldState->pcModelId = 0;
+        g_pFieldState->characterLock = 0;
+        g_pFieldState->suspendWalkAndAnim = 0;
+        g_pFieldState->menuDisabled = 0;
+        g_pFieldState->reserved = 0;
+        g_pFieldState->battlesDisabled = 0;
+        g_pFieldState->mapJumpDisabled = 0;
+        g_pFieldState->scrloSet = 0;
+        FieldInitDefaultValues();
+        FieldEventRunInit();
+    }
+}
+
+void FieldEventUpdate(OT_TYPE* ot) {
+    if (g_FieldEventReinit) {
+        FieldDebugInitBuffers();
+        InitFieldDebugPages();
+        g_FieldDebugErrorShown = 0;
+        g_DebugCtrlPageOn = 0;
+        g_FieldEventReinit = 0;
+    }
+    if (g_FieldDebugRunMode != DEBUG_RUN_STOP) {
+        if (g_FieldDebugRunMode != DEBUG_RUN_STEP || g_DebugStepRequest != 0) {
+            FieldEventOpcodeCycle();
+        }
+    }
+    if (g_WindowCount) {
+        SystemMenuDrawDialog(g_WindowData, NUM_WINDOWS, ot, g_pFieldState->renderBuffer ^ 1);
+    }
+}
+
+static void FieldInitDefaultValues(void) {
+    s32 i, j;
+
+    for (i = 0; i < LEN(g_FieldMapVars); i++) {
+        g_FieldMapVars[i] = 0;
+    }
+    for (i = 0; i < LEN(g_FieldTempVars); i++) {
+        g_FieldTempVars[i] = 0;
+    }
+    for (i = 0; i < NUM_PRIORITIES; i++) {
+        for (j = 0; j < g_FieldScripts->numEntities; j++) {
+            g_SavedFieldScriptPC[j][i] = 0;
+            g_FieldScriptSyncState[j][i] = SYNC_NONE;
+            g_FieldScriptSyncWaitEntity[j][i] = NO_ENTITY;
+            g_FieldWaitCounter[j][i] = 0;
+            g_FieldSavedScriptIds[j][i] = 0;
+        }
+    }
+    for (i = 0; i < g_FieldScripts->numEntities; i++) {
+        g_FieldScriptPriority[i] = LOWEST_PRIORITY;
+        g_EntityToModel[i] = NO_MODEL;
+        g_FieldModelAnimId[i] = 0;
+        g_FieldModelAnimStatus[i] = ANIMSTATUS_DEFAULT_LOOP;
+        g_DebugActorTraced[i] = 0;
+    }
+    for (i = 0; i < g_FieldScripts->numModels; i++) {
+        g_FieldModels[i].charId = 0;
+        g_FieldModels[i].PosX = 0;
+        g_FieldModels[i].PosY = 0;
+        g_FieldModels[i].PosZ = 0;
+        g_FieldModels[i].PosI = 0;
+        g_FieldModels[i].MoveEndI = 0;
+        g_FieldModels[i].MoveDir = 0;
+        g_FieldModels[i].Dir = 0;
+        g_FieldModels[i].activeAnimId = 0;
+        g_FieldModels[i].animSpeed = 1;
+        g_FieldModels[i].MoveEndX = 0;
+        g_FieldModels[i].MoveEndY = 0;
+        g_FieldModels[i].MoveEndZ = 0;
+        g_FieldModels[i].animCurrentFrame = 0;
+        g_FieldModels[i].animLastFrame = 0;
+        g_FieldModels[i].visible = 0;
+        g_FieldModels[i].MoveSpeed = 1024;
+        g_FieldModels[i].scriptedMoveMode = SMODE_NONE;
+        g_FieldModels[i].ActionArg = 0;
+        g_FieldModels[i].ActionState = ACTION_START;
+    }
+    for (i = 0; i < 32; i++) {
+        g_pFieldState->backgroundLayerVisibility[i] = 0;
+    }
+}
+
+static void FieldEventRunInit(void) {
+    g_FieldModelCount = 0;
+    for (g_CurrentEntity = 0; g_CurrentEntity < g_FieldScripts->numEntities; g_CurrentEntity++) {
+        s16 extrasHeaderSize;
+
+        if (g_DebugActorFlags & DEBUG_ANY) {
+            FieldDebugStringCopy(g_DebugText, g_FieldDebugActorLabel);
+            FieldDebugStringConcat(g_DebugText, GET_ENTITY_NAME(g_CurrentEntity));
+            if (g_DebugActorFlags & DEBUG_PAGE) {
+                SetStrToDebugRow(DEBUG_PAGE_ACTOR, 0, g_DebugText);
+            }
+            if (g_DebugActorFlags & DEBUG_WINDOW) {
+                DebugPrintToFieldWindow(g_DebugText);
+            }
+        }
+
+        extrasHeaderSize = g_FieldScripts->numExtras * 4;
+        GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[g_CurrentEntity], 0,
+                                8 * g_FieldScripts->numEntities + 32 * g_CurrentEntity, extrasHeaderSize);
+
+        // Keep executing the init script until we reach 0x00 = RET opcode.
+        while ((g_FieldCurrentOpcode = ((u8*)g_FieldScripts)[g_FieldScriptPC[g_CurrentEntity]]) != 0) {
+            g_FieldOpcodes[g_FieldCurrentOpcode]();
+        }
+        // Advance PC to the start of the next script.
+        g_FieldScriptPC[g_CurrentEntity]++;
+    }
+    g_CurrentEntity = 0;
+}
+
+// The debug menu runs the scripts step by step and the page shows the current entity.
+#define IS_STEPPING(debugFlags)                                                                                        \
+    (g_FieldDebugRunMode == DEBUG_RUN_STEP && (debugFlags) & DEBUG_PAGE &&                                             \
+     (!(g_DebugActorFlags & DEBUG_TRACED_ONLY) || g_DebugActorTraced[g_CurrentEntity]))
+
+static void FieldEventOpcodeCycle(void) {
+    s32 i, j, count;
+
+    // Loop through all entities in field map and execute up to 8 opcodes of
+    // each entity's active script.
+    count = g_FieldScripts->numEntities;
+    do {
+        if (g_CurrentEntity >= g_FieldScripts->numEntities) {
+            g_CurrentEntity = 0;
+        }
+        if (g_DebugActorFlags & DEBUG_ANY) {
+            DebugUpdateActor(DEBUG_PAGE_ACTOR, g_CurrentEntity);
+        }
+        for (j = 8; j != 0; j--) {
+            if (IS_STEPPING(g_DebugLevel)) {
+                for (i = 1; i < 9; i++) {
+                    SetStrToDebugRow(DEBUG_PAGE_WORD, i, "");
+                }
+            }
+            g_FieldCurrentOpcode = ((u8*)g_FieldScripts)[g_FieldScriptPC[g_CurrentEntity]];
+
+            // Script can yield early if opcode returns 1.
+            if (g_FieldOpcodes[g_FieldCurrentOpcode]()) {
+                if (IS_STEPPING(g_DebugLevel)) {
+                    g_CurrentEntity++;
+                    goto done;
+                }
+                break;
+            }
+            if (IS_STEPPING(g_DebugLevel)) {
+                if (++g_DebugStepCount >= 8) {
+                    g_DebugStepCount = 0;
+                    g_CurrentEntity++;
+                }
+                goto done;
+            }
+        }
+        g_CurrentEntity++;
+        count--;
+        if (IS_STEPPING(g_DebugActorFlags)) {
+            break;
+        }
+    } while (count != 0);
+
+done:
+    if (g_FieldDebugRunMode == DEBUG_RUN_STEP) {
+        g_DebugStepRequest = 0;
+    }
+
+    for (count = 0; count < g_FieldScripts->numEntities; count++) {
+        if (g_EntityToModel[count] != NO_MODEL &&
+            (g_pFieldState->pcModelId != g_EntityToModel[count] || g_pFieldState->characterLock)) {
+            switch (g_FieldModelAnimStatus[count]) {
+            case ANIMSTATUS_DEFAULT_LOOP:
+                if (g_FieldModels[g_EntityToModel[count]].activeAnimId != g_FieldModelAnimId[count]) {
+                    g_FieldModels[g_EntityToModel[count]].activeAnimId = g_FieldModelAnimId[count];
+                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = 0;
+                } else if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >=
+                           g_FieldModels[g_EntityToModel[count]].animLastFrame) {
+                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = 0;
+                }
+                break;
+            case ANIMSTATUS_DEFAULT_HOLD:
+                if (g_FieldModels[g_EntityToModel[count]].activeAnimId != g_FieldModelAnimId[count]) {
+                    g_FieldModels[g_EntityToModel[count]].activeAnimId = g_FieldModelAnimId[count];
+                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = 0;
+                }
+                break;
+            case ANIMSTATUS_SCRIPTED_LOOP:
+                if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >=
+                    g_FieldModels[g_EntityToModel[count]].animLastFrame) {
+                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = 0;
+                }
+                break;
+            case ANIMSTATUS_PLAY_ONCE_SYNC:
+                if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >=
+                    g_FieldModels[g_EntityToModel[count]].animLastFrame) {
+                    g_FieldModelAnimStatus[count] = ANIMSTATUS_PLAY_ONCE_SYNC_DONE;
+                }
+                break;
+            case ANIMSTATUS_HOLD_FRAME:
+                if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >= g_FieldModelAnimEndFrame[count]) {
+                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = g_FieldModelAnimEndFrame[count];
+                }
+                break;
+            case ANIMSTATUS_PLAY_RANGE_SYNC:
+                if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >= g_FieldModelAnimEndFrame[count] ||
+                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame >=
+                        g_FieldModels[g_EntityToModel[count]].animLastFrame) {
+                    g_FieldModelAnimStatus[count] = ANIMSTATUS_PLAY_ONCE_SYNC_DONE;
+                }
+                break;
+            }
+        }
+    }
+}

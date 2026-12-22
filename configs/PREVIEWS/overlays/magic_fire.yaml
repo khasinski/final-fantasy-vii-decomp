@@ -1,0 +1,65 @@
+name: magic_fire (MAGIC/FIRE.BIN) - Final Fantasy VII (USA) PREVIEWS
+sha1: 409b3bb28d773b8469f9e6833a39ded805422e55
+options:
+  basename: magic_fire
+  target_path: original/PREVIEWS/overlays/magic_fire.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/magic_fire
+  src_path: src/PREVIEWS/overlays/magic_fire
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/magic_fire.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: False
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.magic_fire.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.magic_fire.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.magic_fire.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: magic-fire (MAGIC/FIRE.BIN)
+# Loaded at 0x801B0000; 0x10604 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x0..0x39C.
+segments:
+  - name: magic_fire
+    type: code
+    start: 0x0
+    vram: 0x801B0000
+    align: 4
+    subalign: 4
+    subsegments:
+      - [0x0, c, fire]
+      - [0x39C, .data, fire]
+
+  - [0x10604]

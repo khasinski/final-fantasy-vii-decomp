@@ -1,0 +1,7 @@
+Lv5DeathDoubleBufferFlip = 0x801B0000; // type:func
+MAGIC_Lv5Death = 0x801B0054; // type:func
+lv5deth_texture = 0x801B05E0;
+lv5deth_ring_model = 0x801C0868;
+lv5deth_buffer_ptr = 0x801D8E50;
+lv5deth_flip_effect = 0x801D8E54;
+lv5deth_targets_remaining = 0x801D8E58;

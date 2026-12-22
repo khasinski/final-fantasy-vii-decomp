@@ -1,0 +1,255 @@
+# ff7-demos-decomp
+
+The C code of the two Final Fantasy VII (USA) demos for the PlayStation. It builds the original executables and
+overlays, byte for byte.
+
+This repository is source-only. It contains no disc images, extracted game files, SDK libraries or compiler
+binaries.
+
+| `VERSION` | Disc | Executable | SHA-1 |
+|---|---|---|---|
+| `SAMPLER` | Final Fantasy VII (USA) (Interactive Sampler CD) | `FF7/PSX.EXE` | `56563720fae41d9c87ffa35e13a0ab7820f558c3` |
+| `PREVIEWS` | Final Fantasy VII (USA) (Square Soft on PlayStation Previews) | `FF7.EXE` | `a56584cc5580d18c2f4d4a45852b50406ef64c51` |
+
+The boot executables of the discs (`SCUS_949.61`, `STARTUP/SCUS_941.79`) are the menus of the demo discs, not
+FF7 itself, and are not covered.
+
+## What is C and what is not
+
+Nearly all of the game is C. Still assembly:
+
+- 18 functions of each demo and the LZSS extractor (`main/lzss.s`): the GTE render loops of battle and field,
+  the small helpers next to them, a memory copy, the lookup of a sprite frame in `PREVIEWS`, a run of `nop`s that
+  empties the instruction cache. Most were certainly written in assembly: they use instructions the compiler never
+  emits, keep variables among the code, or leave wait slots empty that it would fill. The field model functions
+  may have been C; what we have for them comes close but is not identical. They are modules
+  of their own, the `.s` files next to the C.
+- Sony's library. It is split from the executable at build time; the few parts that had to be C are in
+  `src/<VERSION>/main/psxsdk/`.
+
+Two functions are C with a variable tied to a register, because no ordinary form was found that gives the same
+bytes: `BattleTileSheetInitPolys` (`SAMPLER`) and `KawaiSetColorToPartPktsBelowLvl` (`PREVIEWS`).
+`KawaiGradientColor` (`PREVIEWS`) also names four registers: they carry vertices between its inline assembly macros.
+A few `do { ... } while (0)` stand for macros that are lost.
+
+The files of the battle module follow the original ones. The two demos link the same groups of functions in a
+different order, which shows where one object file ended and the next began; the order of the data, the alignment of
+the jump tables and the assembly in between agree with it. Where only one demo has the code, a border can be missing.
+The names of the files are ours.
+
+`nonmatching/` holds C that does the same as most of the assembly. It is not built.
+
+## Layout
+
+- `src/<VERSION>/main/`: the executable. `globals.c` holds the variables that several files share.
+- `src/<VERSION>/overlays/<name>/`: one directory per overlay. Field, battle, brom and the magic effects are on
+  both discs; the menus, batini, batres, dschange and ending only on Previews.
+- `include/<VERSION>/`: headers of the game. `game.h` is the savemap, the kernel data and what every module
+  uses; `field/`, `battle/`, `menu/`, `magic/` and `main/` have the rest. A `*_private.h` header is for the
+  files of one module.
+- `include/<VERSION>/disc_files.h`: where every file of the disc is. `DISC_FILE(name)` gives sector and size.
+  `tools/scripts/gen_lba.py` writes it.
+- `include/psxsdk/`: headers of the PsyQ library.
+- `configs/<VERSION>/`: how the original files are cut into pieces, and the addresses of everything.
+- `tools/`: compiler wrapper, `str.c` and the scripts.
+- Generated and local, ignored by git: `disc/`, `original/`, `assets/`, `asm/`, `linkers/`, `build/`,
+  `reference/`, downloaded tools.
+
+Textures, models and animations are not in the repository. `configs/<VERSION>/assets.txt` lists them, the build
+extracts them to `assets/`, and the C has
+
+```c
+u_long fire_texture[] = {
+#include "magic_fire/fire_texture.inc"
+};
+```
+
+## Setup
+
+Needs Python 3, a C compiler, a GNU `cpp` and `mipsel-linux-gnu` binutils (Homebrew, or Debian
+`binutils-mipsel-linux-gnu`). `tools/scripts/setup_linker.sh` builds bare-metal binutils instead.
+
+```sh
+make setup   # .venv with splat, gcc 2.7.2 and 2.6.3, maspsx, objdiff-cli, tools/str
+```
+
+Put the disc images (bin/cue) under `disc/`, named as in the table, e.g.
+`disc/Final Fantasy VII (USA) (Interactive Sampler CD)/Final Fantasy VII (USA) (Interactive Sampler CD).bin`.
+
+```sh
+make VERSION=PREVIEWS extract                      # disc -> disc/extracted/, assets/PREVIEWS/main.exe
+make VERSION=PREVIEWS overlay-configs              # unpack the overlays into original/
+make VERSION=PREVIEWS check                        # build the executable and compare it
+make VERSION=PREVIEWS OVERLAY=battle overlay-check # one overlay
+make VERSION=PREVIEWS verify                       # the executable and every overlay
+make verify-all                                    # both versions
+make diff FUNC=BattleDrawModel                     # compare one function, instruction by instruction
+```
+
+## Retail Disc 1 comparisons
+
+The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL` (English),
+`PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The first Japanese profile has verified code in the EXE
+and 273 unpacked modules. The other seven have the EXE and 279 modules each. All builds are partial. The Spanish releases share an address
+map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
+
+The inputs are the local Disc 1 BINs, the Previews demo and the existing toolchain.
+A few shared sources include initializers from the Previews battle and menu modules.
+For the additional retail sources, use a clean checkout of
+[Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp/tree/33ce78c94021b2e1705785347da58a2ca30ba705)
+at `reference/ff7-decomp`, commit `33ce78c94021b2e1705785347da58a2ca30ba705` (AGPL-3.0).
+The build defines `SKIP_ASM` for that checkout to exclude assembly stubs. The local demo
+builds and tests run independently of this checkout.
+
+```sh
+make VERSION=PREVIEWS extract overlay-configs
+.venv/bin/python tools/scripts/retail.py status
+.venv/bin/python tools/scripts/test_retail.py
+make VERSION=JP_INT verify
+make VERSION=PAL report
+make -j4 verify-retail                 # all eight profiles and the HTML report
+.venv/bin/python tools/scripts/region_visuals.py
+.venv/bin/python tools/scripts/spain_revision.py
+```
+
+For one profile you can pass `DISC_BIN=/path/to/disc.bin` to make. The multi-profile
+target looks under `disc/`. The gallery generator reads all eight first discs and
+writes local PNGs under `docs/local/`. The USA tunnel preview uses zeroes for missing
+texture bytes in the decoded stream.
+
+With all eight verified profiles, the report also checks the [snowboard pose
+comparison](docs/regions.html#pozy). `tools/scripts/snow_poses.py` checks the
+dispatch tables and direct calls against the linked symbols, counts every static
+SetPose operand and compares the 116-byte records. The counts do not establish
+runtime reachability. Later SNOBO2 modules use a separate script layout.
+
+### Shared battle effects
+
+The [MAGIC comparison](docs/regions.html#efekty) covers shared code in
+`src/retail/magic/`. Each line in `configs/retail/effects.txt` names a disc file
+without its extension and the source stems to test in that overlay. Discovery
+accepts complete object sections only. Each profile compiles a source once and
+links a separate ELF per overlay under `build/<VERSION>/effects/`. The map stores
+private buffer addresses, callbacks and section locations in `effects`.
+Engine and SDK addresses must agree with unambiguous symbols in the other verified
+units. The camera script check also links and compares the two jump tables.
+Their data bytes are excluded from the code total.
+
+With all profiles available, the report compares complete function bodies as byte
+strings, both before and after relocation. Different addresses can yield distinct
+linked bodies from the same C function. The net linked metric also excludes bodies
+present elsewhere in the verified retail code. A partial match in a file does
+not imply that the entire effect, its assets or every callback has been recovered.
+
+The [camera comparison](docs/regions.html#kamery) shows how the command set
+varies by overlay. LAMU ends at opcode 7. ALEX, DEBUCHO, GOSPEL, ODIN1, ODIN2
+and TUPON use opcode 8 to release a camera vector. KNIGHTS inserts two arcs
+at 6 and 7, moving attach, detach, projection and release to 8–11. The other
+matched scripts use 8 for projection and 9 for release. See the `script_*.c` wrappers for the
+per-effect options. IFLEET and SIVA each use the same C logic across regions
+with different PSYQ assembler versions. CATASTRO and ODIN1 use a signed pass
+count and an independent blend weight in `ease_signed.c`.
+
+The [card timeline](docs/regions.html#karty) follows the controller in
+`card_motion.c`. Its three drawing tasks each run on their own frame counter.
+For weapons, a single translation unit covers a consecutive group of entry
+points. This lets discovery distinguish the wrappers even when they differ
+only in resource addresses. GATTAI is a complete 448-byte overlay with two
+functions. The JP build resolves its scale callback from the function symbol
+inside the linked BATTLE unit. The other builds also have a named relocation.
+
+The sprite verifier checks the animation pointer stored in each matched
+impact or drift descriptor against the animation header used for the frame
+limit. Those header and descriptor bytes are excluded from code coverage.
+
+### Extending a map
+
+1. Put new C files under `src/retail/<module>/`. The compiler uses the `//!` options and
+   defines `RETAIL_<VERSION>`. Add each source to `configs/retail/sources.txt`.
+2. Run `make VERSION=USA discover`. Inspect `build/USA/candidate.json` and
+   `build/USA/discovery.json`. Check the placement of each new range, the inferred
+   symbols and the existing coverage. Discovery prefers complete object sections.
+   Where a section differs, it looks for unique aligned ELF functions of at least
+   32 bytes, with at least 24 fixed bytes before relocation.
+3. After review, replace the corresponding map under `configs/retail/`. The two
+   Spanish profiles use `PAL_ES.json`. Run `make VERSION=USA verify` for a fresh build
+   with the saved addresses. Repeat for each affected release. Use `report` to update
+   the site from verified outputs.
+
+Verification checks module hashes and links with GNU ld. For partial objects it
+retains the original instructions, symbols and addends, filtering out only the
+relocation records for functions outside the selected group. It verifies function
+boundaries, checks the linked bytes against the original and rejects overlapping
+ranges. Symbols indexed inside a complete section are searchable and their bytes
+are counted once. Retail assembly uses weak function symbols to preserve named
+MIPS call relocations within an object. Whole sections keep the original relative
+layout. Partial groups can move callees independently, with aligned in-module
+addresses that must agree across groups and with any selected definition in that
+object. Other symbols may still require different placements across groups.
+A common link layout, full data sections and the remaining code are still open work.
+The number of matched bytes is unsuitable as a percentage of the executable code.
+
+### Permuting on darwine
+
+For a prepared single-function workspace containing self-contained `base.c`,
+`settings.toml` and a relocatable MIPS `target.o`, run the following command.
+The second argument supplies the original file's compiler options.
+
+```sh
+JOBS=4 SECONDS_LIMIT=180 tools/scripts/permute_darwine.sh scratch/my-function src/retail/snobo/motion.c
+```
+
+The helper uses the existing `~/ff7perm/env.sh`, compiler and permuter on the SSH
+host. Each run has a private temporary directory and low CPU priority. Review
+`darwine.c` and `darwine.log` in the workspace before integrating a candidate.
+The initial runs reached zero for `SnowUpdateJump` at iteration 1397 and
+`SubSetCounterDigits` at iteration 9224. The simplified C was verified locally on
+each disc. Iteration counts depend on the random search.
+
+## Text
+
+The game has its own character set. `_S("ポーション")` is a string in it, with the `0xFF` at the end; `_SL(n,
+"…")` fills up to `n` bytes with zeros and `_SF(n, "…")` with `0xFF`. `tools/str.c` replaces them before the compiler
+sees the file, and has the character table: `shiftJis_table` in the `savemenu` overlay lists the characters of
+the font in order. Other Japanese strings are plain Shift-JIS for the compiler; the sources are UTF-8.
+
+## Compiler
+
+`tools/scripts/cc.sh` runs GNU cpp, `tools/str`, `iconv`, the original gcc from
+[decompals/old-gcc](https://github.com/decompals/old-gcc),
+[maspsx](https://github.com/mkst/maspsx) in place of Sony's assembler, and GNU as. The first line of a file has
+its options:
+
+```c
+//! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
+```
+
+`PSYQ` picks gcc and the assembler version (3.3: 2.6.3/2.21, 3.5: 2.6.3/2.34, 3.6: 2.7.2/2.34, 4.0:
+2.7.2/2.56), `CC1` another gcc, `G` is `-G`, and `COMM` puts variables without a value into `.comm`. The demos
+were built with PsyQ 3.3; Sampler with gcc 2.6.3, Previews with 2.6.3 for some
+files and 2.7.2 for others.
+
+On arm64 Macs both old compilers crash while they print a warning or an error, so a broken file can show up as a
+crash of `cc1`. Look above the crash for the line number.
+
+Things to know when changing code that must stay identical:
+
+- A jump table is aligned to 8 bytes from the start of its file. That is how the files of `battle` were found:
+  where the alignment changes, a new file starts. Which function comes first in the new file is a guess from
+  the order of the data.
+- With `COMM=true`, a variable without a value gets the address that `configs/` has for its name.
+- A call without a prototype passes `short` arguments differently. Where a declaration is missing, or has an
+  empty `()`, the original did the same.
+- Bytes between two arrays are sometimes not zero in the original. `configs/<VERSION>/overlays/padding.*.txt`
+  has them.
+
+## Names
+
+Most names and many comments come from the decompilation of the retail game,
+[Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp), and so does part of the C, adapted to the
+demos. ff7-decomp is under the AGPL-3.0, so that license covers this code too. Names of code that is only in the
+demos were made up here. The file names of the disc are Square's own.
+
+A few variables are never read, so their names (`g_MenuGridSize`, `g_FormWork`, `s_MovieWork0`) are only guesses
+from the data and the neighbours. Members called `pad`, `unused` or `reserved` are not read by any code; the
+`reserved` ones are cleared or copied.

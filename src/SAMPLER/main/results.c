@@ -1,0 +1,77 @@
+//! PSYQ=3.3 CC1=2.6.3 G=8 COMM=true
+
+#include "main/main_private.h"
+
+#define ITEM_ID_MASK 0x1FF
+#define ITEM_EMPTY 0xFFFF
+
+// exp each member needs for the next level
+
+s32 g_LevelUpExp[NUM_PARTY] = {8000, 6000, 8000};
+
+// Counts the exp up towards its new total. Returns 0 when every member is done
+s32 SysResultsExpUpdate(void) {
+    s32 counting = 0;
+    s32 i;
+    s32* gained;
+    u16 prev;
+
+    for (i = 0; i < NUM_PARTY; i++) {
+        gained = g_ResultsExpGained;
+        if (g_ResultsExpCounted[i] < (g_ResultsExpGained[i] << 8)) {
+            prev = g_ResultsExpFraction[i];
+            g_ResultsExpFraction[i] = prev + g_LevelUpExp[i] * 2;
+            if (g_ResultsExpFraction[i] < prev) {
+                g_ResultsExpCounted[i] += (g_LevelUpExp[i] << 8) / 62;
+                if ((gained[i] << 8) < g_ResultsExpCounted[i]) {
+                    g_ResultsExpCounted[i] = g_ResultsExpGained[i] << 8;
+                }
+            }
+            g_BattleRewards.levels[i].xp = g_ResultsExpStart[i] + (g_ResultsExpCounted[i] >> 8);
+            if (g_LevelUpExp[i] < g_BattleRewards.levels[i].xp) {
+                g_BattleRewards.levels[i].xp = g_LevelUpExp[i];
+            }
+            g_BattleRewards.levels[i].xpNextLevel = g_LevelUpExp[i] - g_BattleRewards.levels[i].xp;
+            g_BattleRewards.levels[i].levelProgressBar = g_BattleRewards.levels[i].xp * 61 / g_LevelUpExp[i];
+            counting = 1;
+        }
+    }
+    return counting;
+}
+
+// Puts the items won in the inventory
+void SysAddBattleEarnedItems(void) {
+    s32 i;
+    s32 j;
+    s32 freeSlot;
+    s16 id;
+    u16 quantity;
+
+    for (i = 0; i < LEN(g_BattleRewards.items); i++) {
+        if (g_BattleRewards.items[i].enabled == 0) {
+            continue;
+        }
+        id = g_BattleRewards.items[i].id;
+        if (id == -1) {
+            continue;
+        }
+        freeSlot = -1;
+        quantity = g_BattleRewards.items[i].quantity;
+        for (j = 0; j < MAX_INVENTORY_COUNT; j++) {
+            if ((Savemap.inventory[j] & ITEM_ID_MASK) == id) {
+                quantity += Savemap.inventory[j] >> 9;
+                if (quantity > 99) {
+                    quantity = 99;
+                }
+                Savemap.inventory[j] = id | (quantity << 9);
+                break;
+            }
+            if (Savemap.inventory[j] == ITEM_EMPTY && freeSlot == -1) {
+                freeSlot = j;
+            }
+        }
+        if (j == MAX_INVENTORY_COUNT && freeSlot != -1) {
+            Savemap.inventory[freeSlot] = id | (quantity << 9);
+        }
+    }
+}

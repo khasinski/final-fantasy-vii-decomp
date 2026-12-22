@@ -1,0 +1,65 @@
+name: magic_brizara (MAGIC/BRIZARA.BIN) - Final Fantasy VII (USA) SAMPLER
+sha1: 724765258237dc7ca76bd706126eb5a0929ef1a8
+options:
+  basename: magic_brizara
+  target_path: original/SAMPLER/overlays/magic_brizara.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/SAMPLER/overlays/magic_brizara
+  src_path: src/SAMPLER/overlays/magic_brizara
+  build_path: build/SAMPLER
+
+  ld_script_path: linkers/SAMPLER/overlays/magic_brizara.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: False
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80050CA0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/SAMPLER/sym.main.txt
+    - configs/SAMPLER/overlays/sym.magic_brizara.txt
+
+  undefined_funcs_auto_path: linkers/SAMPLER/overlays/undefined_funcs_auto.magic_brizara.txt
+  undefined_syms_auto_path: linkers/SAMPLER/overlays/undefined_syms_auto.magic_brizara.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: magic-brizara (MAGIC/BRIZARA.BIN)
+# Loaded at 0x801A0000; 0x149c bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x0..0x398.
+segments:
+  - name: magic_brizara
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    align: 4
+    subalign: 4
+    subsegments:
+      - [0x0, c, brizara]
+      - [0x398, .data, brizara]
+
+  - [0x149C]

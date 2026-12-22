@@ -1,0 +1,20 @@
+/* Names only the C of this module uses (linker addresses). */
+rand = 0x80042B78;
+BattleEffectRegister = 0x800BC660;
+BattleSetLoadTimToVram = 0x800D2DF8;
+g_BattleSennkokuTargetMask = 0x800D39BC;
+g_BattleSennkokuCandidateMask = 0x800D39BE;
+BattleGetPartPosition = 0x800D3E0C;
+BattleEventQueuePush = 0x800D5DF4;
+BattleAkaoCommand = 0x800D6440;
+BattlePositionToStereoPan = 0x800D64F4;
+BattleQueueTargetImpact = 0x800D65C0;
+g_dbIndex = 0x800F79C8;
+g_BattleWorldView = 0x800F9C9C;
+g_BattleEffectCursor = 0x80150CF8;
+g_cDb = 0x80150E0C;
+g_BattleModels = 0x80150F2C;
+g_BattleEffectCount = 0x801616C8;
+g_BattleEffectSlots = 0x80161FBC;
+g_BattleData = 0x80162C50;
+g_BattlePrim = 0x801632B8;

@@ -1,0 +1,67 @@
+name: dschange (FIELD/DSCHANGE.X) - Final Fantasy VII (USA) PREVIEWS
+sha1: 4e6e3a8a5c3cd4b4af91f09014b64577ba9e031a
+options:
+  basename: dschange
+  target_path: original/PREVIEWS/overlays/dschange.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/dschange
+  src_path: src/PREVIEWS/overlays/dschange
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/dschange.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: False
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.dschange.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.dschange.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.dschange.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: dschange (FIELD/DSCHANGE.X)
+# Loaded at 0x800A0000; 0x176c bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x0..0x1578.
+segments:
+  - name: dschange
+    type: code
+    start: 0x0
+    vram: 0x800A0000
+    align: 4
+    subalign: 4
+    bss_size: 0x194
+    subsegments:
+      - [0x0, c, dschange]
+      - [0x1578, .data, dschange]
+      - { type: .bss, vram: 0x800A15D8, name: dschange }
+
+  - [0x15D8]

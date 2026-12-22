@@ -1,0 +1,65 @@
+name: brom (BATTLE/BROM.X) - Final Fantasy VII (USA) PREVIEWS
+sha1: 480b964acec70b344e36c46ae68282574fdfb05a
+options:
+  basename: brom
+  target_path: original/PREVIEWS/overlays/brom.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/brom
+  src_path: src/PREVIEWS/overlays/brom
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/brom.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: False
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.brom.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.brom.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.brom.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: brom (BATTLE/BROM.X)
+# Loaded at 0x800A0000; 0x6d0 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x0..0x6B8.
+segments:
+  - name: brom
+    type: code
+    start: 0x0
+    vram: 0x800A0000
+    align: 4
+    subalign: 4
+    subsegments:
+      - [0x0, c, brom]
+      - [0x6B8, .data, brom]
+
+  - [0x6D0]

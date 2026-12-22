@@ -1,0 +1,26 @@
+/* Names only the C of this module uses (linker addresses). */
+RotMatrixYXZ = 0x80027A24;
+rand = 0x8002F9D0;
+BattlePlaySoundCentered = 0x800A95C4;
+BattleEffectRegister = 0x800AB464;
+BattleEventQueuePush = 0x800B6480;
+BattleFixedPointRampInit = 0x800B6600;
+BattleFixedPointRampReconfigure = 0x800B6690;
+MagicAnimationRegister = 0x800B67E4;
+BattleEffectSpriteAdd = 0x800B7EFC;
+BattleGetPartPosition = 0x800B8580;
+BattleComputeRelativeMatrix = 0x800B8BF4;
+BattleSetBillboardMatrix = 0x800B8D60;
+BattleSetLoadTimToVram = 0x800B9010;
+BattleModelAddPrims2 = 0x800B92D0;
+g_BattlePaused = 0x800CF84C;
+g_BattleWorldView = 0x800DD5DC;
+g_BattleWeaponModels = 0x80138058;
+g_BattleEffectCursor = 0x801406A4;
+g_cDb = 0x80140788;
+g_BattleModels = 0x80140848;
+g_BattleEffectSlots = 0x80152C6C;
+g_BattlePrim = 0x80153EB8;
+hvshot_charge_model = 0x801A4064;
+hvshot_unused_color = 0x801A48C0;
+hvshot_unused_matrix = 0x801A4964;

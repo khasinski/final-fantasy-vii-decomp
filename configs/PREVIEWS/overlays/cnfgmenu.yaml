@@ -1,0 +1,68 @@
+name: cnfgmenu (MENU/CNFGMENU.MNU) - Final Fantasy VII (USA) PREVIEWS
+sha1: 87598c7dd853c897a7dacae06c99d475ebbed0cc
+options:
+  basename: cnfgmenu
+  target_path: original/PREVIEWS/overlays/cnfgmenu.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/cnfgmenu
+  src_path: src/PREVIEWS/overlays/cnfgmenu
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/cnfgmenu.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: True
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.cnfgmenu.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.cnfgmenu.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.cnfgmenu.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: cnfgmenu (MENU/CNFGMENU.MNU)
+# Loaded at 0x801D0000; 0x20a0 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x40..0x1A20.
+segments:
+  - name: cnfgmenu
+    type: code
+    start: 0x0
+    vram: 0x801D0000
+    align: 4
+    subalign: 4
+    bss_size: 0x6C
+    subsegments:
+      - [0x0, .rodata, cnfgmenu]
+      - [0x40, c, cnfgmenu]
+      - [0x1A20, .data, cnfgmenu]
+      - { type: .bss, vram: 0x801D2034, name: cnfgmenu }
+
+  - [0x2034]

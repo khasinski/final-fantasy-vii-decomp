@@ -1,0 +1,974 @@
+#ifndef BATTLE_H
+#define BATTLE_H
+
+#include <game.h>
+
+#define PARTY_TEAM_MASK 0x7
+#define ALLY_TEAM_MASK 0xF
+#define ENEMY_TEAM_MASK 0x3F0
+#define ALL_UNITS_MASK (ENEMY_TEAM_MASK | ALLY_TEAM_MASK)
+
+#define EFFECT_MODEL_SLOT (NUM_PARTY) // holds the model an effect overlay supplies
+#define START_ENEMY (NUM_PARTY + 1)
+#define NUM_ENEMY (6)
+#define NUM_ENEMY_TYPES (3)                        // distinct enemy records per scene (SceneContainer.enemy)
+#define NUM_BATTLE_ACTOR (START_ENEMY + NUM_ENEMY) // 10
+#define NUM_ZONES (3)                              // battlefield zones, see BattleData.unitZoneMask
+#define LIMIT_LEVEL_DISABLED 0xFF                  // BattlePartyWork.limitLevel: no Limit Breaks
+
+// ItemRestrictionFlags kept in BattleItemEntry.restrictionMask; field use doesn't apply in battle
+#define BATTLE_ITEM_RESTRICT_MASK (ITEM_RESTRICT_SELL | ITEM_RESTRICT_BATTLE | ITEM_RESTRICT_THROW)
+
+// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/BattleFlags.cs#L4
+typedef enum {
+    SETUP_NO_INTRO_ANIMS = 0x2,
+    SETUP_CAN_ESCAPE = 0x4,
+    SETUP_NO_VICTORY_POSE = 0x8,
+    SETUP_NO_PREEMPTIVE_STRIKE = 0x10,
+} BattleSetupFlags;
+
+// attackEffectId of a summon (currentActionId 3), named after its MAGIC/*.BIN.
+typedef enum {
+    SUMMON_CHOCO0,   // Choco/Mog
+    SUMMON_SIVA,     // Shiva
+    SUMMON_IFLEET,   // Ifrit
+    SUMMON_LAMU,     // Ramuh
+    SUMMON_TITAN,    // Titan
+    SUMMON_ODIN2,    // Odin
+    SUMMON_RIVA,     // Leviathan
+    SUMMON_VAHAMUT,  // Bahamut
+    SUMMON_KUJATA,   // Kujata
+    SUMMON_ALEX,     // Alexander
+    SUMMON_PHOENIX,  // Phoenix
+    SUMMON_VAHAMUT2, // Neo Bahamut
+    SUMMON_HADES,    // Hades
+    SUMMON_TUPON,    // Typhon
+    SUMMON_VAHAMUT0, // Bahamut ZERO
+    SUMMON_KNIGHTS,  // Knights of the Round
+    SUMMON_DEBUCHO,  // Fat Chocobo
+    SUMMON_ODIN1,    // Odin
+} Summon;
+
+// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/BattleType.cs#L3
+typedef enum {
+    SETUP_DEFAULT,
+    SETUP_PREEMPTIVE,
+    SETUP_BACK_ATTACK,
+    SETUP_SIDE_ATTACK,
+    SETUP_PINCER,
+    SETUP_PINCER_2,
+    SETUP_SIDE_ATTACK_2,
+    SETUP_SIDE_ATTACK_3,
+    SETUP_FRONT_ROW_ONLY,
+    NUM_SETUP,
+} BattleSetupType;
+
+// BattleState.setupFlags, set by the AI scripts
+typedef enum {
+    BATTLE_MODE_STOP_TIME = 0x1,
+    BATTLE_MODE_PAUSED = 0x2,        // while a question is on the screen
+    BATTLE_MODE_KEEP_ENEMY_HP = 0x4, // the party takes turns fighting; see BattleSavedEnemyHP
+    BATTLE_MODE_LIMIT_ONLY = 0x8,    // no commands but Limit, whose gauge fills over time
+    BATTLE_MODE_LEARN_LIMITS = 0x10, // Cloud knows every Limit after the battle
+} BattleModeFlags;
+
+// BattleState.cycleFlags: why the battle is over
+typedef enum {
+    BATTLE_END_SCRIPT = 0x1,
+    BATTLE_END_DEFEAT = 0x2,
+    BATTLE_END_ESCAPED = 0x4,       // ran away with L1+R1, or left the Battle Square
+    BATTLE_END_ESCAPE_EFFECT = 0x8, // ran away with an attack or an item
+    BATTLE_END_TIME_OUT = 0x10,
+    BATTLE_END_SIDE_GONE = 0x20,
+} BattleEndFlags;
+
+// BattleData.flags
+typedef enum {
+    EVENT_BATTLE_COUNTDOWN = 0x2,
+    EVENT_BATTLE_PREEMPTIVE = 0x4,
+    EVENT_BATTLE_NO_ESCAPE = 0x8,
+    EVENT_BATTLE_SAVE_MUSIC = 0x10, // remember the battle music under the next one
+    EVENT_BATTLE_NO_VICTORY_MUSIC = 0x20,
+    EVENT_BATTLE_SQUARE = 0x40,
+} BattleEventType;
+
+// Battle message IDs, the entries of KERNEL_TEXT_BATTLE_MESSAGES.
+typedef enum {
+    BATTLE_TEXT_ALL_ALLIES = 0x05,
+    BATTLE_TEXT_ALL_ENEMIES = 0x06,
+    BATTLE_TEXT_LIMIT_BREAK = 0x26,
+    BATTLE_TEXT_STOLE_ITEM = 0x2F,
+    BATTLE_TEXT_STEAL_FAILED = 0x30,
+    BATTLE_TEXT_NOTHING_TO_STEAL = 0x31,
+    BATTLE_TEXT_PREEMPTIVE_ATTACK = 0x32,
+    BATTLE_TEXT_BACK_ATTACK = 0x33,
+    BATTLE_TEXT_SIDE_ATTACK = 0x34,
+    BATTLE_TEXT_PINCER_ATTACK = 0x35,
+    BATTLE_TEXT_CANNOT_ESCAPE = 0x36,
+    BATTLE_TEXT_FAIL_UNION = 0x50,
+    BATTLE_TEXT_LUCKY_7777 = 0x51,
+    BATTLE_TEXT_RECEIVED_ITEM = 0x52,
+    BATTLE_TEXT_ITEM_STOLEN = 0x53,
+    BATTLE_TEXT_RECEIVED_GIL = 0x54,
+    BATTLE_TEXT_GIL_STOLEN = 0x55,
+    BATTLE_TEXT_MORPH_ITEM = 0x56,
+    BATTLE_TEXT_CANNOT_MIMIC = 0x57,
+    BATTLE_TEXT_USELESS_IMITATION = 0x58,
+    BATTLE_TEXT_CANNOT_MANIPULATE = 0x59,
+    BATTLE_TEXT_MANIPULATED = 0x5A,
+    BATTLE_TEXT_NOT_ENOUGH_MP = 0x5B,
+    BATTLE_TEXT_SKILL_POWER_USED_UP = 0x5C,
+    BATTLE_TEXT_ELEMENT_NAMES_START = 0x5D,
+    BATTLE_TEXT_WEAK_AGAINST_ELEMENT = 0x6D,
+    BATTLE_TEXT_BACK_ROW = 0x71,
+    BATTLE_TEXT_DATA_ERROR_START = 0x6E,
+    BATTLE_TEXT_SENSE_HP = 0x72,
+    BATTLE_TEXT_LEARNED_ENEMY_SKILL = 0x73,
+    BATTLE_TEXT_SENSE_NAME_LEVEL = 0x74,
+    BATTLE_TEXT_SENSE_HP_MP = 0x75,
+    BATTLE_TEXT_SENSE_FAILED = 0x76,
+    BATTLE_TEXT_CANNOT_REACH = 0x77,
+    BATTLE_TEXT_SUMMON_DEPLETED = 0x79,
+    BATTLE_TEXT_CAUGHT_BY_SURPRISE = 0x7A,
+    BATTLE_TEXT_OFFSET_ENTRY = 0x7E,
+} BattleTextId;
+
+typedef enum {
+    FORMULA_MODIFIER_NONE = 0x0,
+    FORMULA_MODIFIER_FORCE_PHYSICAL = 0x1, // clears attackFlags 0x04 (magical attack)
+    FORMULA_MODIFIER_CUSTOM_DMG = 0x2,     // adds 16 to dmgFormulaId (custom formula slots)
+    FORMULA_MODIFIER_SPECIAL_EFFECT = 0x4, // selects effect from table, forces physical damage formula
+} BattleFormulaModifierFlags;
+
+// Used to index BattleTurnWork.statusTimers; g_StatusBitTable[index] is the bit
+// number (0-31) of the BattleUnit.status flag that timer belongs to, and also
+// used to index g_StatusTimerInitValues
+typedef enum {
+    TIMER_STOP,
+    TIMER_PARALYSIS,
+    TIMER_D_SENTENCE,
+    TIMER_SLOW_NUMB,
+    TIMER_BARRIER,
+    TIMER_M_BARRIER,
+    TIMER_POISON,
+    TIMER_SLEEP,
+    TIMER_REGEN,
+    TIMER_DUAL_DRAIN,
+    TIMER_SHIELD,
+    TIMER_PEERLESS,
+    NUM_STATUS_TIMERS = 16,
+} BattleStatusTimerIndex;
+
+// Used to index BattleTurnWork.statMults
+typedef enum {
+    STAT_MULT_PHYS_ATTACK,
+    STAT_MULT_MAG_ATTACK,
+    STAT_MULT_PHYS_DEFENCE,
+    STAT_MULT_MAG_DEFENCE,
+    STAT_MULT_PHYS_EVADE,
+    STAT_MULT_DEXTERITY,
+    NUM_STAT_MULTS = 8,
+} BattleStatMultIndex;
+
+typedef enum {
+    AFFINITY_DEATH = 0x1,
+    AFFINITY_SURE_HIT = 0x2,
+    AFFINITY_DOUBLE = 0x4,
+    AFFINITY_NORMAL = 0x8, // Unused?
+    AFFINITY_HALF = 0x10,
+    AFFINITY_NULLIFY = 0x20,
+    AFFINITY_ABSORB = 0x40,
+    AFFINITY_FULL_CURE = 0x80,
+} BattleAffinityFlags;
+
+// BattleUnit.stateFlags. For enemies, the low five bits come from the formation data
+// (FormationEntry.flags). AI scripts address the bits as 0x4020 + n.
+typedef enum {
+    UNIT_VISIBLE = 0x1,      // read once at battle start: clear = the model starts hidden (still targetable)
+    UNIT_ALT_ZONE = 0x2,     // in zone index 2; only side-attack-style setups and pincers use it
+    UNIT_MODEL_ACTIVE = 0x4, // read once at battle start: clear = the model is never posed or drawn (still targetable)
+    UNIT_TARGETABLE = 0x8,
+    UNIT_AI_CONTROLLED = 0x10, // main AI script runs; a party member skips the command menu (e.g. Vincent's Limits)
+    UNIT_DEFENDING = 0x20,
+    UNIT_BACK_ROW = 0x40,
+    UNIT_FACING_REVERSED = 0x80, // turned 180 degrees from the default facing; enemies have it in a normal battle
+    UNIT_IMMUNE_PHYSICAL = 0x100,
+    UNIT_IMMUNE_MAGICAL = 0x200,
+    UNIT_SKIP_ACTION_CHECKS = 0x400, // skips the MP cost and the Silence/Frog checks
+    UNIT_BEHIND_COVER = 0x800,       // covered by an enemy in a lower row: short-range attacks can't target it
+    UNIT_DEATH_IMMUNE = 0x1000,      // protects against Death and D.Sentence; on KO, default action 0x25 isn't queued
+    UNIT_KO_PROCESSED = 0x2000,      // KO handling has run; cleared on revive
+    UNIT_AUTO_EVADE = 0x4000,        // every action on this unit misses (even beneficial ones like Cure)
+} UnitStateFlags;
+
+typedef enum {
+    BATTLE_MSG_ARG_CHAR_NAME = 0xEA,
+    BATTLE_MSG_ARG_ITEM_NAME = 0xEB,
+    BATTLE_MSG_ARG_NUMBER = 0xEC,
+    BATTLE_MSG_ARG_UNIT_NAME = 0xED,
+    BATTLE_MSG_ARG_MAGIC_NAME = 0xEE,
+    BATTLE_MSG_ARG_ENEMY_LETTER = 0xEF,
+    BATTLE_MSG_ARG_BATTLE_TEXT = 0xF0,
+    BATTLE_MSG_ARG_KERNEL_TEXT = 0xF1,
+    BATTLE_MSG_ARG_START = BATTLE_MSG_ARG_CHAR_NAME,
+    BATTLE_MSG_ARG_END = BATTLE_MSG_ARG_KERNEL_TEXT,
+} BattleMessageArgType;
+
+typedef struct {
+    s32 status;     // BattleStatusFlags
+    u32 stateFlags; // UnitStateFlags
+    s8 actorId;     // party: character ID (Savemap.partyID, BattleInitPlayer);
+                    // enemies: enemy type index (0-2, BattleInitEnemyUnits); -1 = empty slot
+    u8 level;
+    s8 targetSubSlot;
+    s8 minElemInfluence;
+    u8 formationIndex;
+    u8 physAttack;
+    u8 magAttack;
+    u8 physEvade;
+    s8 idleActionId;
+    u8 hurtActionId;
+    u8 backDamageMult;
+    u8 modelScale; // 16 = full size
+    u8 dexterity;
+    u8 luck;
+    s8 idleActionOverride; // party member's forced idle pose, 0 = none
+    u8 coverTargetSlot;
+    u16 attackMask;
+    u16 attackerMask;     // bit of the last unit whose action hit or killed this one
+    u16 physAttackerMask; // attackerMask, but only for physical actions that provoked this unit
+    u16 magAttackerMask;  // attackerMask, but only for magical actions that provoked this unit
+    u16 physDefence;
+    u16 magDefence;
+    u16 enemyId;
+    u16 elemAbsorbExtra;
+    u16 curMP;
+    u16 maxMP;
+    u32 curHP;
+    u32 maxHP;
+    u32 elemHalve;
+    u32 elemNullify;
+    u32 elemAbsorb;
+    u32 elemWeakness;
+    u32 prevStatus;
+    u32 pad0;
+    u8 hurtActionId2;
+    u8 magEvade;
+    u8 formationRow;
+    u8 rootBoneIndex; // 0xFF = the model's own
+    u16 stolenGil;
+    u16 stolenItem;
+    u16 elemImmuneExtra;
+    u8 evadeActionId;
+    u8 pad1;
+    u32 gil;
+    u32 exp;
+    u32 pad2[2];
+} BattleUnit;
+
+typedef struct {
+    // AI scripts address global battle data from 0x2000, in bits (byte n = 0x2000 + n * 8)
+    u8 lastActionCmdIndex;
+    u8 lastActionRelIndex;
+    u8 memoryBankValue;
+    u8 pad0;
+    u8 encounterType;
+    u8 pad1;
+    u8 pad2;
+    u8 vincentLimitLevel;
+    u16 pad3;
+    u16 presentMask;
+    u16 scriptSelfMask;
+    u16 scriptOpponentNonPetrifiedMask;
+    u16 scriptAllyAliveMask;
+    u16 scriptAllyDeadMask;
+    u16 scriptOpponentAliveMask;
+    u16 scriptOpponentDeadMask;
+    u16 playerUnitMask;
+    u16 enemyUnitMask;
+    u16 allUnitsMask;
+    u16 pad4;
+    u16 pad5;
+    u16 cycleFlags;         // BattleEndFlags
+    u16 lastActionElements; // g_CurrentAction->elements of the last dispatched action
+    u16 pad6;
+    u16 sceneID;
+    u16 lastActionIndex; // g_CurrentAction->absoluteActionIndex of the last dispatched action
+    u16 setupFlags;      // BattleModeFlags
+    u16 attackCategoryFlags;
+    u16 setupParam;
+    u16 pad7;
+    u16 messageArgs[2]; // arguments of the message an AI script shows
+    u32 partyGil;
+
+    // AI scripts address each unit's record from 0x4000, in bits (byte n of combatant[unit] = 0x4000 + n * 8)
+    BattleUnit combatant[NUM_BATTLE_ACTOR];
+
+    // AI scripts address the running script's own unit vars from 0x0000, in bits (byte n = n * 8)
+    s32 scriptUnitVars[NUM_BATTLE_ACTOR][32];
+} BattleState;
+
+typedef struct {
+    s32 displayExp[4];
+    s32 exp[4];
+    s32 levelExp[4][12];
+    u8 expFrac[4];
+    u8 startLevel[4];
+} BatresSummary;
+
+// Enemy HP carried over between battles. BattleInitMain restores it when
+// BATTLE_MODE_KEEP_ENEMY_HP is set: the party is split up into up to 3 groups that
+// take turns fighting, probably against Bizarro-Sephiroth
+typedef struct {
+    s32 restoreSkipMask; // bit (tableIndex * NUM_ENEMY + enemy slot) skips one restore
+    s32 tableIndex;
+    s32 enemyHP[3][NUM_ENEMY]; // [tableIndex][enemy slot]
+} BattleSavedEnemyHP;
+
+// The results summary and the saved enemy HP use the same memory; these share the
+// same memory region and are accessed differently depending on the battle setup flags
+typedef union {
+    BatresSummary summary;
+    BattleSavedEnemyHP savedEnemyHP;
+} BatresShared;
+
+// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/BattleSetupData.cs
+typedef struct {
+    /* 0x00 0x80163614 */ u16 stageID; // load STAGE/ files
+    /* 0x02 0x80163616 */ u16 nextStageID;
+    /* 0x04 0x80163618 */ s16 escapeCounter;
+    /* 0x06 0x8016361A */ s16 pad;
+    /* 0x08 0x8016361C */ u16 battleSquareSceneIDs[4];
+    /* 0x10 0x80163624 */ u16 flags; // BattleSetupFlags
+    /* 0x12 0x80163626 */ u8 type;   // BattleSetupType
+    /* 0x13 0x80163627 */ s8 cameraID;
+} BattleSetup;
+
+// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/CameraPlacementData.cs
+typedef struct {
+    short x, y, z;
+} CameraPos;
+typedef struct {
+    CameraPos start;
+    CameraPos direction;
+} CameraPlacement;
+
+// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/EnemyLocation.cs
+typedef struct {
+    // SCENE.BIN enemy ID as loaded (-1 = empty position); BattleInitEnemyUnits replaces it
+    // with the enemy type index (0-2) into g_BattleWork.enemy[]
+    s16 enemyTypeIndex;
+    u16 x, y;
+    s16 z;
+    u16 row;
+    u16 coverFlags;
+    u32 flags; // the enemy's starting UnitStateFlags (low five bits)
+} FormationEntry;
+
+// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/Enemy.cs
+typedef struct {
+    u8 name[0x10];
+
+    u8 level;
+    u8 speed;
+    u8 luck;
+    u8 evade;
+    u8 strength;
+    u8 defense;
+    u8 magic;
+    u8 magicDef;
+    u8 affinityIds[8];   // which element or status bit (0-63, 0xFF empty)
+    u8 affinityTypes[8]; // 4 = half, 5 = nullify, 6 = absorb
+    u8 actionAnimeIdx[16];
+    u16 attackID[16];
+    u16 cameraMovementIDs[16];
+    u8 dropItemRates[4];
+    u16 dropItemIDs[4];
+    u16 manipAttackIDs[3];
+    u16 silenceFlags; // bit 0: the AI script still runs under Silence
+    u16 mp;
+    u16 ap;
+    u16 morphItem;
+    u8 backAttackMultiplier;
+    u8 pad0;
+    u32 hp;
+    u32 exp;
+    u32 gil;
+    u32 statusImmunities;
+    u32 pad1;
+} SceneEnemy;
+
+// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/Shared/DataParser.cs
+
+typedef struct {
+    u16 scriptOffsets[4]; // Offsets for formations 1 through 4 (0x00 - 0x07)
+    u8 scriptData[504];   // Bytecode stream for formation scripts (0x08 - 0x1FF)
+} FormationAIScripts;
+
+// an uncompressed chunk from SCENE.BIN
+typedef struct {
+    s16 enemyModelIDs[4];
+    BattleSetup setup[4];
+    CameraPlacement camera[4][4];
+    FormationEntry formation[4][6];
+    SceneEnemy enemy[NUM_ENEMY_TYPES];
+    AttackData attacks[0x20];
+    u16 attackIDs[0x20];
+    u8 attackNames[0x20][0x10];
+
+    FormationAIScripts formationAI;
+    u8 script[0x1000];
+} SceneContainer;
+
+typedef struct {
+    s16 enemyModelIDs[4];
+    BattleSetup setup;
+    CameraPlacement camera[4];
+    FormationEntry formation[NUM_ENEMY];
+} ActiveEncounterData;
+
+typedef struct {
+    s8 charId;
+    u8 idleActionId;
+    s8 deathSentenceCount;
+    s8 slowNumbCount;
+    u8 deathType;
+    s8 pad;
+    s16 backRow;
+    s32 status;
+    s32 displayStatus;
+} BattleActor;
+
+typedef struct {
+    ActiveEncounterData activeEncounter;
+    BattleActor actors[NUM_BATTLE_ACTOR];
+    u16 targetableMask;
+    u16 unitPresentMask;
+    u16 shortRangeTargetMask;
+    u16 longRangeTargetMask;
+    u16 pad0;
+    u16 limitReadyMask;
+    u16 pad1;
+    u16 downedActors;
+    u16 aiControlledMask;        // units with UNIT_AI_CONTROLLED
+    u16 flags;                   // BattleEventType
+    u16 isMultiBattle;           // number of Battle Square rounds won
+    u16 unitZoneMask[NUM_ZONES]; // set by BattleInitFormation; [1] is the middle in pincer/side attacks
+    u8 caitSithRolls[4];         // Dice: packed die values, 2 per byte; Slots: the 3 landed reel symbols
+    u8 tifaReels[7];
+    u8 pad2;
+    u16 pincerClearedSide; // pincer attack: side without enemies left, 2 = both sides have some
+    u16 pad3;
+} BattleData;
+
+// One command of a unit.
+// Entries reach g_BattleWork.actionQueue (a 64-slot priority table) through BattleScheduleAction,
+// either directly (BattleQueueImmediateAction) or via the g_BattlePendingActions ring
+// (BattleQueuePendingAction). BattleExecuteQueuedActions drains the table in priority
+// order into BattleCmdScriptDispatch, which runs the command as a sequence of byte
+// opcodes (g_BattleCmdOpcodeStream).
+typedef struct {
+    u8 priority;        // BattleActionPriority, 0xFF = free entry
+    s8 orderInPriority; // position within the priority band, set by BattleScheduleAction
+    s8 unitSlot;
+    s8 cmdIndex;     // BattleCommand;
+                     // -1 = the AI picks the command; CMD_FLAG_MIMED marks a mimed action
+    u16 attackIndex; // depends on the command: spell for CMD_MAGIC, gil / 10 for
+                     // CMD_COIN, item for CMD_ITEM, etc.
+    u16 targetMask;
+} BattleActionEntry;
+
+// BattleActionEntry.cmdIndex bits
+#define CMD_INDEX_MASK 0x3F
+#define CMD_FLAG_MIMED 0x40 // queued by Mime (BattleActionMime)
+
+#define BATTTLE_SCENE 7
+
+typedef struct {
+    MATRIX m;
+    SVECTOR rot;
+    SVECTOR trans;
+    MATRIX* parentMatrix;
+} BattleModelSub;
+
+enum BattleModelSpecialFlags {
+    BATTLE_MODEL_NO_CURSOR = 0x1,
+    BATTLE_MODEL_INACTIVE = 0x2,
+    BATTLE_MODEL_HIDDEN = 0x4,
+    BATTLE_MODEL_PULSE_TINT = 0x8,
+    BATTLE_MODEL_NO_SHADOW = 0x10,
+    BATTLE_MODEL_REMOVED = 0x40, // enemy of a battle that is over, its file is about to be replaced
+    BATTLE_MODEL_LOADED = 0x80,
+};
+
+enum BattleModelAnimControlFlags {
+    ANIM_CTRL_RESTART = 0x1, // start the script of animId from the beginning
+    ANIM_CTRL_FADE_OUT = 0x2,
+    ANIM_CTRL_FADE_IN = 0x4,
+    ANIM_CTRL_STATUS_CHANGED = 0x20,
+};
+
+// BattleModel.deathType: the type itself and two flags
+enum BattleModelDeathTypeBits {
+    DEATH_TYPE_MASK = 0x3F,
+    DEATH_TYPE_NO_TURN = 0x40, // never turned towards its attacker
+    DEATH_TYPE_HAS_WEAPON = 0x80,
+};
+
+typedef struct {
+    s16 animDescOffset;
+    s16 animId;
+    s16 queuedActionId;
+    s16 scale;
+    u16 shadowScaleX;
+    u16 shadowScaleZ;
+    s16 shadowOffsetZ; // -1: the shadow stays at the root
+    s16 nextAnimId;
+    s16 numBones;
+    s16 collisionRadius;
+    s16 blendAlpha;
+    s16 clutOffset;
+    s16 defaultRotY;     // way the unit faces when it is not turned to a target
+    s16 muzzleDepths[2]; // distance from the gun hand's bone to the muzzle, right and left
+    s16 pad;
+    s16 modelFlags;
+    u8 attackEffectId;
+    u8 currentActionId;
+    u8 pulsePhase;
+    u8 specialFlags;
+    u8 ready;
+    u8 deathType;
+    u8 colorR;
+    u8 colorG;
+    u8 colorB;
+    u8 boneIndices[16]; // [0] root, [11] and [12] feet
+
+    u8 scriptEnabled;
+    u8 scriptPc;
+    u8 scriptWaitFrames;
+    u8 animControlFlags;
+    u8 boneFlags[53];
+    s32 animInProgress;
+    s32* boneModels[50];
+    MATRIX stageMatrix;
+    SVECTOR rootRot;
+    SVECTOR rootTrans;
+    MATRIX* pCameraMatrix;
+    BattleModelSub boneTransforms[50];
+} BattleModel;
+
+// Everything one of the two frames needs. The ordering tables are joined before drawing.
+typedef struct {
+    DRAWENV draw;
+    DISPENV disp;
+    u_long* ot[0x1000];         // the scene, by depth
+    u_long* otStage[2];         // ground of the stage
+    u_long* otShadow[2];        // shadows and blending modes
+    u_long* otFront[9];         // numbers and flashes over the scene
+    u_long* otBackground[0x10]; // far part of the stage
+    u_long* otSpare[2];         // nothing uses it
+    u_long* otScreen[2];        // fades and bands over everything
+} DB;
+
+typedef struct {
+    MATRIX m;
+    SVECTOR rot;
+    union {
+        VECTOR v;
+        SVECTOR trans;
+    } u;
+} BattleWorldView;
+
+// Flag word at offset 4, as BattleModelAddPrims tests it. Each mirror bit negates
+// one rotation column, reversing polygon winding, so the cull test XORs their
+// parity back out. Readings agree with Akari's q-gears_reverse
+// (ffvii/DISC/BATTLE/BATTLE.X_model.cpp, "funcd29d4").
+enum ModelRenderFlags {
+    MODEL_MIRROR_X = 0x1,           // negates R11/R21/R31
+    MODEL_MIRROR_Y = 0x2,           // negates R12/R22/R32
+    MODEL_MIRROR_Z = 0x4,           // negates R13/R23/R33
+    MODEL_SEMI_TRANS = 0x8,         // sets bit 1 of the GPU command byte
+    MODEL_NO_DEPTH_CUE = 0x10,      // skips dpcs/dpct under MODEL_DEPTH_CUE
+    MODEL_NO_CULL = 0x20,           // skips nclip; both faces emitted
+    MODEL_PRIM_TPAGE = 0x40,        // tpage from primitive byte 7, not tpage
+    MODEL_DEPTH_CUE = 0x80,         // offset 0xA feeds GTE IR0; see below
+    MODEL_PRIM_PACKET_BITS = 0x100, // primitive byte 7 << 18 ORed into colour
+};
+
+// Model descriptor read by BattleModelAddPrims. Field readings agree with Akari's
+// q-gears_reverse (ffvii/DISC/BATTLE/BATTLE.X_model.cpp, "funcd29d4").
+typedef struct {
+    s32* model;
+    s32 flags;    // ModelRenderFlags
+    u16 uvOffset; // added to every UV halfword
+    s16 color;    // grey level ORed into the colour word; under
+                  // MODEL_DEPTH_CUE it feeds GTE IR0 instead, so
+                  // 0x1000 blends the model fully into SetFarColor
+    s16 tpage;    // packet +0x16; Akari: "blending option"
+    s16 clut;     // packet clut halfword
+} ModelRenderDesc;
+
+typedef struct {
+    u32 flags;
+    s16 x;
+    s16 y;
+    u16 u;
+    u16 v;
+    u16 tpage;
+    u16 clut;
+    u8 w;
+    u8 uw;
+    u8 h;
+    u8 vh;
+} SpriteQuad;
+
+typedef struct {
+    s16 pad;
+    s16 quadCount;
+    SpriteQuad quads[1];
+} SpriteFrame;
+
+typedef struct {
+    s32 pad;
+    s32 frameCount;
+    SpriteFrame frames[1];
+} SpriteAnim;
+
+// Textured-quad descriptor read by BattleSpriteAnimAdd; ROM instances are packed
+// 0xC apart. Akari: BATTLE.X_units_functions.cpp, "funcd4d90".
+typedef struct {
+    SpriteAnim* frames;
+    CVECTOR color;  // packet colour word; cd is 0x2C or 0x2E (POLY_FT4)
+    u16 frameIndex; // blocks skipped; bit 15 enables clutBias
+    s16 clutBias;   // added to each quad's clut halfword
+} SpriteRenderDesc;
+
+// Sprite descriptor read by BattleEffectSpriteAdd.
+typedef struct {
+    s16 x;
+    s16 y;
+    u8 u;
+    u8 v;
+    u8 w;
+    u8 h;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 code;
+    u16 tpage; // POLY_FT4 tpage halfword
+    u16 clut;  // POLY_FT4 clut halfword
+} BattleSpriteDesc;
+
+typedef enum {
+    BATTLE_MISC_UNSTEALABLE = 0x1,   // can't be stolen from: party members, enemies stolen from or hit by Remove
+    BATTLE_MISC_LONG_RANGE = 0x2,    // attacks aren't short range (long-range weapon or CHARFLAG_LONG_RANGE)
+    BATTLE_MISC_SNEAK_ATTACK = 0x4,  // Sneak Attack auto action set to run; cleared by BattleCmdScriptDispatch
+    BATTLE_MISC_TRANSFORMED = 0x8,   // transformed by one of Vincent's Limits; cleared on KO
+    BATTLE_MISC_MORPHED = 0x10,      // Morph has already given this unit's item
+    BATTLE_MISC_KILL_COUNTED = 0x20, // enemy KO already processed for killCount (only party killers add to it)
+    BATTLE_MISC_SENSED = 0x40,       // Sense was used on the unit: its HP / max HP are shown with its name
+    BATTLE_MISC_LUCKY7 = 0x80,       // All Lucky 7s auto action set to run; cleared by BattleCmdScriptDispatch
+} BattleUnitMiscFlags;
+
+typedef struct {
+    u16 varSpeed;
+    u16 atbIncrement;
+    u16 atbGauge;     // ATB fill gauge, saturates/compares at 0xFFFF -- unsigned
+    s16 hpChangeRate; // HP per 4 var ticks: +maxHP/32 Regen, -maxHP/32 Dual Drain
+    s16 limitSpeedFlag;
+    u16 constSpeed;
+    u8 successorSlot; // slot that took over this unit's state (-1 = none)
+    u8 accessoryEffectId;
+    u8 menuListFlags;
+    u8 formationIndex;
+    u8 statusTimers[NUM_STATUS_TIMERS];
+    s8 statMults[NUM_STAT_MULTS];
+    u8 reflectsLeft; // before the Reflect status wears off
+    u8 miscFlags;    // BattleUnitMiscFlags
+    u8 turnCount;    // turns this unit has finished; all multi-actions are grouped as one turn
+    u8 deathEffectState;
+    s32 pendingHpAbsorb; // negative = gain; see BattleAddPendingAbsorb
+    s32 pendingMpAbsorb;
+    s32 statusProtectionMask;
+    SceneEnemy* enemy;
+    u16 prevHP;
+    u16 prevMP;
+    s32 pad;
+} BattleTurnWork;
+
+/* one battle-usable item in the in-battle item list (built from the inventory
+   by BATINI; counts are committed back when the battle ends) */
+typedef struct {
+    u16 id;
+    u8 count;
+    u8 targetFlags;
+    u8 restrictionMask;
+    u8 pad;
+} BattleItemEntry; /* size: 0x6 */
+
+// Written by BattleInitEnemyUnits, seems to track attacks usable by enemies under manipulation
+typedef struct {
+    u8 attackIndex;
+    u8 initialCursorAction; // always 0
+    u8 targetFlags;
+    u8 menuOptionFlags;
+    u8 pad[2];
+} BattleManipulateAttack;
+
+typedef struct {
+    SavePartyMember* partyMember;
+    u8 limitCount; // Limit Breaks used
+    u8 limitLevel;
+    u8 manipulatedSlot; // enemy this member is manipulating; 0 = none
+    u8 killCount;       // enemy kills this battle; added to
+                        // SavePartyMember.kill_count after the battle
+    u16 limitBar;
+    u16 limitBarUI;
+    u16 curMP;
+    u16 curHP;
+    u16 maxMP;
+    u16 maxHP;
+    u16 capMP;
+    u16 capHP;
+    u16 mimeContexts[2]; // BattleWork.postExecContext of the actions being mimed, 0xFFFF = none
+    u32 limitBreakHPDivisor;
+    u32 accessoryStatusMask; // status mask granted by the equipped accessory
+    u32 enemySkillMateriaData;
+    u32 enemySkillMateriaData2;
+    u16 pad0;
+    u16 pad1;
+    u16 pad2;
+    u16 pad3;
+} BattlePartyWork;
+
+typedef struct {
+    u8 targetFlags;
+    u8 attackEffectId;
+    u8 damageFormulaId;
+    u8 hitChance;
+    u8 impactEffectId;
+    u8 criticalHitChance;
+    u8 pad0;
+    u8 pad1;
+    s16 attackSound[3]; // [0] normal hit, [1] critical, [2] miss; 0x100 set from WeaponRecord.soundIdMask
+    u16 attackElement;
+    u16 cameraMovementId;
+    u16 specialAttackFlags;
+    s32 attackStatusMask;
+} BattleUnitAttackSetup;
+
+typedef struct {
+    BattleTurnWork turn[NUM_BATTLE_ACTOR];
+    BattlePartyWork party[NUM_PARTY];
+    BattleUnitAttackSetup setup[NUM_PARTY];
+    SceneEnemy enemy[NUM_ENEMY_TYPES];
+    AttackData attacks[0x20];
+    u16 attackIDs[0x20];
+    u8 attackNames[0x20][0x10];
+
+    BattleActionEntry currentAction;
+    BattleActionEntry actionQueue[64];
+    BattleActionEntry subActionSlots[10];
+    BattleActionEntry postExecAction[2];
+    u8 nextOrderToExecute[7];
+    u8 nextOrderToAssign[7];
+    u8 pad0[2];
+    FormationAIScripts formationAI;
+    u8 aiScriptBuffer[0x1000];
+    u16 configFlags;
+    u16 battleSpeed;
+    u16 avgPartyDexterity;
+    u16 atbWaitMode;
+    u16 activeUnitCmdMask;
+    u16 escapeHoldTicks;
+    u16 escapeTicks;
+    u16 escapeCounter1;
+    u16 escapeSubCounter;
+    u16 escapeCounter2;
+    u16 isQueueExecuting;
+    u16 currentQueuePriority;
+    u16 activeScriptMask;
+    u16 lucky7777StringID;
+    u16 lucky7777ActionParam;
+    u16 turnReadyUnitMask;
+    u16 disabledUnitMask;
+    u16 imprisonedType;
+    u16 encounterType;
+    u16 manipulatedUnitMask;
+    u16 escapedUnitMask; // left the battle alive
+    u16 petrifiedMask;
+    u16 frameRnd; // Random u16 roll every frame, used for steal and escape
+    u16 reviveMask;
+    u8 enemyTypeCount[NUM_ENEMY_TYPES];
+    u8 pad1;
+    u16 attackerUnitMask;
+    u16 postExecContext[2]; // materiaEffects | quadraLevel << 8 of postExecAction
+    s16 pendingActionPriority;
+    u16 ejectedUnitMask; // removed by an attack, no reaction or KO script
+    u16 lucky7777Count;
+} BattleWork;
+
+typedef struct BattleCurrentAction {
+    s32 actorSlot;
+    s32 characterLevel;
+    s32 enemyTypeIndex;
+    s32 queuedCmdIndex;
+    s32 relativeActionIndex; // index within its own category (spell #, summon
+                             // #, etc) - see MAGIC_START in game.h for range defines
+    s32 enabledMagicIndex;   // -1 means unset
+    s32 allowedTargetsMask;
+    s32 queueEntryType; // BattleQueueEntryType
+    s32 animId;         // actor's animation (copied to BattleModel.animId), -1 = none
+    s32 attackEffectId;
+    s32 cmdIndex;
+    s32 absoluteActionIndex; // relativeActionIndex remapped into the single
+                             // shared spell/summon/enemy-skill/limit name
+                             // table (kernel.bin section 18) - see MAGIC_START
+                             // in game.h for range defines
+    s32 actorMask;
+    u8 pad0[4];
+    s32 mpCost;
+    s32 attackPercent;
+    s32 formulaIds;
+    s32 elements;
+    s32 power;
+    s32 attackStat;
+    s32 targetFlags;
+    s32 impactSfxIds[3];
+    s32 cameraIdSingle; // camera movement for one target, -1 = none, -4 = keep the current one
+    s32 cameraIdMulti;
+    s32 impactEffectId;
+    s32 attackFlags; // BattleAttackFlags
+    s32 pad1;
+    s32 pad2;
+    s32 hitMask;          // targets hit by this action (never the actor)
+    s32 killedMask;       // targets with STATUS_DEATH after this action's hit
+    s32 statusChanges[3]; // statuses to inflict, cure and toggle
+    s32 statusChangeChance;
+    s32 actionFlags;       // BattleActionFlags
+    s32 initialTargetMask; // targets as queued, before targeting logic (final targets if none were queued)
+    s32 displayActionIndex;
+    s32 pad3;
+    s32 hitFormulaId;
+    s32 dmgFormulaId;
+    s32 provokedMask;   // targets damaged (not healed) or given one of the action's statuses
+    s32 quadraHitsLeft; // damage and chances are halved while it isn't 0
+    s32 multiHitsLeft;
+    s32 sequenceLength;
+    s32 targetCount;
+    s32 effectId;
+    s32 effectModifier;
+    s32 basePower;
+    s32 attackerStatus;
+    s32 impactAnimId;
+    u8 sequenceActions[8]; // Action index per later sequence step; 0xFF = empty
+    s32 throwAttackPower;
+    s32 failReasonTextId;
+    s32 landedHitCount;
+    s32 endTextId; // message after the action, -1 = none
+    s32 powerBonusPercent;
+    s32 sequenceTargetsMask;
+    s32 materiaEffects; // BattleMateriaEffects
+    s32 sourceSlot;     // unit the current hit comes from: the actor, or the reflector on a reflected pass
+    s32 quadraLevel;
+    s32 multiHitCount; // 0 = not a multi-hit (one round of hits only)
+    s32 pad4[0x40];
+    BattleTurnWork* turnWork;
+    BattlePartyWork* partyWork;
+    s32 targetSlot;
+    s32 targetEnemyTypeIndex;
+    s32 targetDefense;
+    s32 tmpDamage;
+    s32 hitFlags; // BattleActionFlags; starts as a copy of actionFlags
+    s32 reserved;
+    s32 damageFlags; // BattleDamageFlags
+    s32 hurtAnimScript;
+    u32 targetStatus;
+    s32 targetProtectionStatus;
+    s32 affinityFlags;
+    s32 facingFlags; // BattleFacingFlags
+    s32 targetStatusChanges[3];
+    s32 targetStatusChangeMask;
+    s32 targetImpactSfxId;
+    s32 targetImpactEffectId;
+    s32 displayDamage; // number or BattleDamageText
+    s32 targetLevel;
+    s32 targetHP;
+    s32 targetMP;
+    s32 targetAttackPercent;
+} BattleCurrentAction;
+
+extern s16 g_BattleStageFade;
+extern BattleWork g_BattleWork;
+extern BattleState g_BattleState;
+extern BatresShared g_BatresShared;
+extern DB* g_cDb;
+extern volatile s32 g_dbIndex; // frame buffer being drawn; the menu reads it from the VSync interrupt
+extern s16 g_BattleCurrentTargetMask;
+extern BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
+extern s32 g_BattleStartMessage;
+extern BattleData g_BattleData;
+extern u8 g_BattlePartyIDs[]; // copy of Savemap.partyID taken when the battle starts
+// pending battle-start status flags, one bit per entry of battle_start_statuses in batini (bit 4 = full heal)
+extern BattleItemEntry g_BattleItemList[];
+
+// Scratch copy of a party member's save record, taken when g_BattleData.flags bit EVENT_BATTLE_SQUARE is set.
+extern SavePartyMember g_BattleSquareSavedMember;
+
+void BattleSetLoadTimToVram(u_long* addr, s16 imgXY, s16 clutX, s16 clutY);
+void BattleEnqueueClearImage(RECT* rect, s32 r, s32 g, s32 b);
+void* BattleModelAddPrims(ModelRenderDesc*, u_long**, int, void*);
+// Build the model matrix for a battle effect: `scale` goes on the matrix
+// diagonal, `pos` is transformed into view space to become the translation,
+// and `depthBias` nudges it along that view vector (negative pulls it toward
+// the camera). Leaves the result installed as the rot/trans matrix.
+MATRIX* BattleSetBillboardMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
+void* BattleSpriteAnimAdd(SpriteRenderDesc* desc, u_long** ot, int otLen, void* prim);
+void* BattleEffectSpriteAdd(BattleSpriteDesc* desc, u_long** ot, int otLen, void* prim);
+
+// Returns a scale derived from the target's model size.
+s32 BattleGetTargetRadius(s32 target);
+void BattleAkaoCommand(s32 cmdId, ...);
+void BattleGetPartPosition(s32 actor, s32 bone, SVECTOR* pos);
+SVECTOR* BattleEntityGetCenter(s32 targetMask, SVECTOR* center);
+enum BattleEventQueueType {
+    BATTLE_EVENT_EFFECT_MODEL_START = 1,
+    BATTLE_EVENT_EFFECT_MODEL_END = 2,
+    BATTLE_EVENT_TARGET_IMPACT = 4,
+    BATTLE_EVENT_TARGET_IMPACT_2 = 5,
+    BATTLE_EVENT_TARGET_REFLECT = 6,
+    BATTLE_EVENT_LOAD_FILE = 7,
+    BATTLE_EVENT_TARGET_DAMAGE = 9,    // an impact that leaves the shown status alone
+    BATTLE_EVENT_TARGET_SEQUENCE = 10, // an impact on the next target of a list
+};
+s16* BattleEventQueuePush(s32 type);
+// Runs `func` once per set bit in targetMask, frameStep frames apart.
+void MagicAnimationRegister(s32 targetMask, s32 callbackArg, s32 frameStep, void (*func)(s32, s32));
+s32 BattlePositionToStereoPan(SVECTOR* sv);
+s32 BattleEntityGetStereoPan(s32 targetMask);
+void BattleQueueTargetImpact(u32 target);
+void BattleRunFrame(void);
+void BattleUnitCalcSpeed(s32 unitSlot);
+void BattleCheckAllLucky7s(void);
+void BattleCmdScriptInitTbl(void);
+void BattleHitFormulaInit(void);
+void BattleEventQueueInit(void);
+void BattleResetReservedItems(void);
+void BattleInitUnitAction(s32 unitSlot);
+void BattleEnableLimitToPlayerWithSpeed(s32 unitSlot);
+
+s8* BattleGetStringPtrFromStringBuffer(s32 slot);
+
+// BATINI entry points, called by BATTLE_Main after loading the overlay
+void BattleInitMain(s32 sceneID);
+void BattleInitSetup(s32 sceneID);
+
+// BATRES entry point, called by BATTLE_Main after the battle ends
+void BattleResultsMain(void);
+
+extern BattleWorldView g_BattleWorldView;
+extern short g_BattleEffectCursor;
+extern short g_BattleEffectCount;
+extern void* g_BattlePrim; // battle's own primitive buffer cursor
+
+#endif

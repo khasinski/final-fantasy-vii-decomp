@@ -1,0 +1,593 @@
+//! PSYQ=3.3 CC1=2.6.3 COMM=true
+#include "battle/battle_menu.h"
+#undef BOX
+
+void BattleMenuSetListClip(OT_TYPE* ot, s16 id);
+
+s32 g_BattleAllUsesLeft = 0;
+s32 g_BattleQuadUsesLeft = 0;
+s16 g_AtbBarPulseColor = 0;
+s16 g_AtbBarPulseValue = 4;
+s16 g_ActiveCharsHPMPInited = 0;
+u8 g_BattleLimitBarColors[8][3] = {
+    {0, 0, 128},
+    {128, 0, 128},
+    {128},
+    {128, 64},
+    {128, 128},
+    {64, 128},
+    {0, 128},
+    {0, 128, 128},
+};
+u8 g_BattleTimesText[4] = {175, 255, 0, 0};
+u8 g_BattleLimitTintHeights[4] = {24, 40, 56, 32};
+s16 g_BattleStatusBlinkTimers[3];
+u8 g_BattleHpBarModes[12];
+u8 g_BattleMpBarModes[12];
+TILE g_BattleLimitTintTiles[2];
+s32 g_BattleShownHp[NUM_PARTY];
+s32 g_BattleShownMp[NUM_PARTY];
+s32 g_BattleHpBarValue[10];
+s32 g_BattleMpBarValue[10];
+s32 g_BattleHpBarFill[10];
+s32 g_BattleMpBarFill[10];
+
+static void BattleMenuDrawPartyHpMpBars(OT_TYPE* ot, s16 slot) {
+    MenuHpMpBar bar;
+    ActiveCharacterData* unit;
+
+    bar.x = 144;
+    bar.y = slot * 16 + 16;
+    bar.w = 60;
+    bar.h = 1;
+    bar.barValue = g_BattleHpBarValue[slot] >> 8;
+    bar.fillValue = g_BattleHpBarFill[slot] >> 8;
+    unit = &g_ActiveCharacters[slot];
+    bar.max = unit->baseHp;
+    bar.barMode = g_BattleHpBarModes[slot];
+    bar.r = 0;
+    bar.g = 128;
+    bar.b = 255;
+    BattleDrawHpMpBar(ot, &bar);
+    bar.x = 207;
+    bar.y = slot * 16 + 16;
+    bar.w = 32;
+    bar.h = 1;
+    bar.barValue = g_BattleMpBarValue[slot] >> 8;
+    bar.fillValue = g_BattleMpBarFill[slot] >> 8;
+    bar.max = unit->baseMp;
+    bar.barMode = g_BattleMpBarModes[slot];
+    bar.r = 0;
+    bar.g = 255;
+    bar.b = 128;
+    BattleDrawHpMpBar(ot, &bar);
+}
+
+// A full bar takes 240 frames to run empty.
+void BattleMenuUpdateHpMpBars(void) {
+    ActiveCharacterData* units = g_ActiveCharacters;
+    s16 i;
+    s32 hp;
+    s32 mp;
+
+    if (!g_ActiveCharsHPMPInited) {
+        for (i = 0; i < NUM_PARTY; i++) {
+            g_BattleShownHp[i] = units[i].hp << 8;
+            g_BattleShownMp[i] = units[i].mp << 8;
+        }
+        g_ActiveCharsHPMPInited = 1;
+    }
+
+    // colour of the full time gauge
+    g_AtbBarPulseColor += g_AtbBarPulseValue;
+    if (g_AtbBarPulseColor > 176) {
+        g_AtbBarPulseValue = -g_AtbBarPulseValue;
+    }
+    if (g_AtbBarPulseColor < 0) {
+        g_AtbBarPulseColor = 0;
+        g_AtbBarPulseValue = -g_AtbBarPulseValue;
+    }
+
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.party[i].char_id != CHAR_EMPTY) {
+            hp = units[i].hp << 8;
+            if (g_BattleShownHp[i] > hp) {
+                g_BattleShownHp[i] -= (units[i].baseHp << 8) / 240;
+                if (g_BattleShownHp[i] < hp) {
+                    g_BattleShownHp[i] = units[i].hp << 8;
+                }
+                g_BattleHpBarValue[i] = hp;
+                g_BattleHpBarFill[i] = g_BattleShownHp[i];
+                g_BattleHpBarModes[i] = 2;
+            } else if (g_BattleShownHp[i] < hp) {
+                g_BattleShownHp[i] += (units[i].baseHp << 8) / 240;
+                if (g_BattleShownHp[i] > hp) {
+                    g_BattleShownHp[i] = units[i].hp << 8;
+                }
+                g_BattleHpBarValue[i] = g_BattleShownHp[i];
+                g_BattleHpBarFill[i] = hp;
+                g_BattleHpBarModes[i] = 1;
+            } else {
+                g_BattleHpBarValue[i] = hp;
+                g_BattleHpBarFill[i] = hp;
+                g_BattleHpBarModes[i] = 0;
+            }
+
+            mp = units[i].mp << 8;
+            if (g_BattleShownMp[i] > mp) {
+                g_BattleShownMp[i] -= (units[i].baseMp << 8) / 240;
+                if (g_BattleShownMp[i] < mp) {
+                    g_BattleShownMp[i] = units[i].mp << 8;
+                }
+                g_BattleMpBarValue[i] = mp;
+                g_BattleMpBarFill[i] = g_BattleShownMp[i];
+                g_BattleMpBarModes[i] = 2;
+            } else if (g_BattleShownMp[i] < mp) {
+                g_BattleShownMp[i] += (units[i].baseMp << 8) / 240;
+                if (g_BattleShownMp[i] > mp) {
+                    g_BattleShownMp[i] = units[i].mp << 8;
+                }
+                g_BattleMpBarValue[i] = g_BattleShownMp[i];
+                g_BattleMpBarFill[i] = mp;
+                g_BattleMpBarModes[i] = 1;
+            } else {
+                g_BattleMpBarFill[i] = mp;
+                g_BattleMpBarValue[i] = mp;
+                g_BattleMpBarModes[i] = 0;
+            }
+        }
+    }
+}
+
+// The party's names, gauges, HP and MP. A list that covers them hides them, and Square brings them out again.
+void BattleMenuDrawStatus(OT_TYPE* ot) {
+    s16 i;
+    s32 targetable;
+    ActiveCharacterData* units = g_ActiveCharacters;
+    u8 r, g, b;
+
+    g_BattleStatusBlinkTimers[0] = (g_BattleStatusBlinkTimers[0] + 1) & 0x3F;
+    g_BattleStatusBlinkTimers[1] = (g_BattleStatusBlinkTimers[1] - 1) & 0x3F;
+    g_BattleStatusBlinkTimers[2] = (g_BattleStatusBlinkTimers[2] + 2) & 0x3F;
+    if (g_BattleAtbPaused) {
+        BattleDrawTexturedRect(ot, 279, 3, 96, 8, 24, 5, 1);
+    } else {
+        BattleDrawTexturedRect(ot, 279, 3, 112, 0, 24, 5, 1);
+    }
+    BattleDrawTexturedRect(ot, 6, 3, 128, 16, 26, 5, 1);
+    BattleDrawTexturedRect(ot, 210, 3, 96, 0, 16, 5, 1);
+    BattleDrawTexturedRect(ot, 241, 3, 56, 32, 38, 5, 1);
+    BattleDrawTexturedRect(ot, 93, 3, 56, 8, 38, 5, 1);
+    if ((BattleMenuWidgetGetState(WIDGET_ITEM) == WIDGET_STATE_OPEN ||
+         BattleMenuWidgetGetState(WIDGET_MAGIC) == WIDGET_STATE_OPEN ||
+         BattleMenuWidgetGetState(WIDGET_SUMMON) == WIDGET_STATE_OPEN) &&
+        !(g_Pad0Keys & PAD_SQUARE)) {
+        return;
+    }
+    BattleSetDrawMode(ot, 0, 1, 0x5F, NULL);
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.partyID[i] == CHAR_EMPTY) {
+            continue;
+        }
+        targetable = g_BattleTargetMask & (1 << i);
+        BattleMenuDrawPartyHpMpBars(ot, i);
+        BattleSetDrawMode(ot, 0, 1, 0x5F, NULL);
+        BattleSetTextLength(8);
+        if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i &&
+            BattleMenuWidgetGetState(WIDGET_LIMIT) != WIDGET_STATE_OPEN) {
+            BattleDrawString(ot, 14, i * 16 + 8, Savemap.party[Savemap.partyID[i]].name,
+                             ((g_BattleMenuFrameCount >> 3) & 1) ? 0 : 7);
+        } else {
+            BattleDrawString(ot, 14, i * 16 + 8, Savemap.party[Savemap.partyID[i]].name, targetable ? 7 : 2);
+        }
+        if (units[i].atbTimer == 0xFFFF) {
+            if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i) {
+                BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbTimer >> 11, 6, g_AtbBarPulseColor,
+                                      g_AtbBarPulseColor / 2, 0);
+            } else {
+                BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbTimer >> 11, 6, 128, 128, 32);
+            }
+        } else {
+            BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbTimer >> 11, 6, 16, 128, 64);
+        }
+        BattleDrawTexturedRect(ot, 279, i * 16 + 9, 16, 0, 40, 8, 1);
+        r = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][0];
+        g = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][1];
+        b = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][2];
+        if ((g_BattleData.limitReadyMask >> i) & 1) {
+            BattleDrawProgressBar(ot, 244, i * 16 + 10, units[i].limitGauge >> 11, 6, r, g, b);
+        } else {
+            BattleDrawProgressBar(ot, 244, i * 16 + 10, units[i].limitGauge >> 11, 6, 128, 32, 80);
+        }
+        BattleDrawTexturedRect(ot, 241, i * 16 + 9, 16, 0, 40, 8, 1);
+        BattleDrawTexturedRect(ot, 95, i * 16 + 8, 160, 16, 38, 12, 1);
+        if (targetable) {
+            BattleDrawDigitsWithoutLeadingZeroes(ot, 144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4,
+                                                 g_BattleShownHp[i] >> 8 > units[i].baseHp / 4 ? 7 : 6);
+        } else {
+            BattleDrawDigitsWithoutLeadingZeroes(ot, 144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4, 2);
+        }
+        BattleDrawTexturedRect(ot, 172, i * 16 + 8, 216, 0, 4, 8, 1);
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 176, i * 16 + 8, units[i].baseHp, 4, targetable ? 7 : 2);
+        if (targetable) {
+            BattleDrawDigitsWithoutLeadingZeroes(ot, 210, i * 16 + 8, g_BattleShownMp[i] >> 8, 3,
+                                                 g_BattleShownMp[i] >> 8 > units[i].baseMp / 4 ? 7 : 6);
+        } else {
+            BattleDrawDigitsWithoutLeadingZeroes(ot, 210, i * 16 + 8, g_BattleShownMp[i] >> 8, 3, 2);
+        }
+        BattleDrawTexturedRect(ot, 231, i * 16 + 8, 216, 0, 4, 8, 1);
+        BattleSetDrawMode(ot, 0, 1, 0x3F, NULL);
+    }
+}
+
+#define COMMAND_AT(row) units[g_BattleMenuPartySlot].commandMenu[column * 4 + (row)]
+
+#define COMMAND_COLOR(row) ((COMMAND_AT(row).menuOptionFlags & (MENU_OPTION_EMPTY | MENU_OPTION_DISABLED)) ? 0 : 7)
+
+void BattleMenuDrawCommands(OT_TYPE* ot, BattleMenuTables* tables) {
+    s32 column;
+    ActiveCharacterData* units = g_ActiveCharacters;
+
+    BattleSetTextLength(8);
+    if (BattleMenuWidgetGetState(WIDGET_ITEM) != WIDGET_STATE_OPEN &&
+        BattleMenuWidgetGetState(WIDGET_MAGIC) != WIDGET_STATE_OPEN) {
+        for (column = 0; column < (u16)units[g_BattleMenuPartySlot].numCommandColumns; column++) {
+            if (COMMAND_AT(0).id == CMD_LIMIT) {
+                BattleDrawString(ot, column * 44 + 6, 5, SysKernGetString(STRING_COMMAND, CMD_LIMIT),
+                                 g_BattleMenuFrameCount & 7);
+            } else {
+                BattleDrawString(ot, column * 44 + 6, 5, SysKernGetString(STRING_COMMAND, COMMAND_AT(0).id),
+                                 COMMAND_COLOR(0));
+            }
+            BattleDrawString(ot, column * 44 + 6, 17, SysKernGetString(STRING_COMMAND, COMMAND_AT(1).id),
+                             COMMAND_COLOR(1));
+            BattleDrawString(ot, column * 44 + 6, 29, SysKernGetString(STRING_COMMAND, COMMAND_AT(2).id),
+                             COMMAND_COLOR(2));
+            BattleDrawString(ot, column * 44 + 6, 41, SysKernGetString(STRING_COMMAND, COMMAND_AT(3).id),
+                             COMMAND_COLOR(3));
+        }
+    }
+}
+
+void BattleMenuDrawItems(OT_TYPE* ot) {
+    MenuScrollbar bar; // unused
+    s16 first;
+    s16 i;
+    s32 rows;
+    BattleItemEntry* items = g_BattleItemList;
+    s16 scrollY;
+    MenuTable* table;
+
+    rows = 3;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot].item;
+    bar.visibleRows = 3;
+    bar.totalRows = 256;
+    bar.topRow = table->rowOffset;
+    setRECT(&bar.track, 307, 3, 10, 50);
+    scrollY = table->scrollAnimY * 4;
+    first = table->rowOffset * 2;
+    if (scrollY != 0) {
+        rows = 4;
+    }
+    for (i = 0; i < rows; i++) {
+        if (items[i * 2 + first].id != 0xFFFF) {
+            BattleDraw8widthFont(ot, 128, scrollY + (s16)(i * 16 + 8), g_BattleTimesText, 7);
+            BattleDrawDigitsWithoutLeadingZeroes(ot, 134, scrollY + (s16)(i * 16 + 8), items[i * 2 + first].count, 2,
+                                                 7);
+        }
+        if (items[i * 2 + first + 1].id != 0xFFFF) {
+            BattleDraw8widthFont(ot, 282, scrollY + (s16)(i * 16 + 8), g_BattleTimesText, 7);
+            BattleDrawDigitsWithoutLeadingZeroes(ot, 288, scrollY + (s16)(i * 16 + 8), items[i * 2 + first + 1].count,
+                                                 2, 7);
+        }
+    }
+    BattleSetDrawMode(ot, 0, 1, 0x3F, NULL);
+    BattleSetTextLength(10);
+    for (i = 0; i < rows; i++) {
+        if (items[i * 2 + first + 1].id != 0xFFFF) {
+            BattleDrawString(ot, 178, scrollY + (s16)(i * 16 + 6),
+                             SysKernGetString(STRING_ITEM, items[i * 2 + first + 1].id), 7);
+        }
+        if (items[i * 2 + first].id != 0xFFFF) {
+            BattleDrawString(ot, 24, scrollY + (s16)(i * 16 + 6),
+                             SysKernGetString(STRING_ITEM, items[i * 2 + first].id), 7);
+        }
+    }
+    BattleMenuSetListClip(ot, WIDGET_ITEM);
+}
+
+void BattleMenuDrawLimits(OT_TYPE* ot) {
+    RECT texWindow;
+    u8* limitIds = g_ActiveCharacters[g_BattleMenuLimitSlot].limits.limitId;
+    s16 i;
+
+    BattleSetTextLength(16);
+    for (i = 0; i < g_BattleLimitCount; i++) {
+        BattleDrawString(ot, 8, i * 15 + 9, SysKernGetString(STRING_LIMIT, limitIds[i]), 7);
+    }
+    BattleDrawTexturedRect(ot, 5, 3, 56, 32, 38, 5, 1);
+    BattleDrawTexturedRect(ot, 46, 3, 128, 120, 40, 5, 1);
+    SetTile(&g_BattleLimitTintTiles[g_dbIndex]);
+    SetSemiTrans(&g_BattleLimitTintTiles[g_dbIndex], 1);
+    setXY0(&g_BattleLimitTintTiles[g_dbIndex], 3, 3);
+    setWH(&g_BattleLimitTintTiles[g_dbIndex], 114, g_BattleLimitTintHeights[g_BattleLimitCount - 1] - 6);
+    setRGB0(&g_BattleLimitTintTiles[g_dbIndex], 144, 0, 0);
+    AddPrim(ot, &g_BattleLimitTintTiles[g_dbIndex]);
+    setRECT(&texWindow, 0, 0, 256, 256);
+    BattleSetDrawMode(ot, 0, 1, 0x3F, &texWindow);
+}
+
+void BattleMenuDrawMagic(OT_TYPE* ot) {
+    MenuScrollbar bar;
+    s16 i;
+    s16 first;
+    s16 scrollY;
+    s32 index;
+    s16 rows;
+    MenuTable* table;
+    ActiveCharacterData* units;
+    MagicRecord* spells;
+
+    units = g_ActiveCharacters;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot].magic;
+    spells = g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic;
+    bar.visibleRows = 3;
+    bar.totalRows = 21;
+    bar.topRow = table->rowOffset;
+    setRECT(&bar.track, 238, 3, 10, 50);
+    BattleDrawScrollbar(ot, &bar);
+    scrollY = table->scrollAnimY * 4;
+    first = table->rowOffset * 3;
+    index = table->column + table->row * 3 + table->rowOffset * 3;
+    BattleSetTextLength(8);
+    rows = 3;
+    if (scrollY != 0) {
+        rows = 4;
+    }
+    for (i = 0; i < rows; i++) {
+        if (spells[i * 3 + first].id != 0xFF) {
+            BattleDrawString(ot, 24, scrollY + (s16)(i * 16 + 6),
+                             SysKernGetString(STRING_MAGIC, spells[i * 3 + first].id),
+                             units[g_BattleMenuPartySlot].mp >= spells[i * 3 + first].mpCost ? 7 : 0);
+        }
+        if (spells[i * 3 + first + 1].id != 0xFF) {
+            BattleDrawString(ot, 102, scrollY + (s16)(i * 16 + 6),
+                             SysKernGetString(STRING_MAGIC, spells[i * 3 + first + 1].id),
+                             units[g_BattleMenuPartySlot].mp >= spells[i * 3 + first + 1].mpCost ? 7 : 0);
+        }
+        if (spells[i * 3 + first + 2].id != 0xFF) {
+            BattleDrawString(ot, 180, scrollY + (s16)(i * 16 + 6),
+                             SysKernGetString(STRING_MAGIC, spells[i * 3 + first + 2].id),
+                             units[g_BattleMenuPartySlot].mp >= spells[i * 3 + first + 2].mpCost ? 7 : 0);
+        }
+    }
+    for (i = 0; i < rows; i++) {
+        if (spells[i * 3 + first].id != 0xFF && (spells[i * 3 + first].menuOptionFlags & MENU_OPTION_MULTI_TARGET)) {
+            BattleDrawTexturedRect(ot, 68, scrollY + (s16)(i * 16 + 8), 128, 8, 8, 8, 2);
+        }
+        if (spells[i * 3 + first + 1].id != 0xFF &&
+            (spells[i * 3 + first + 1].menuOptionFlags & MENU_OPTION_MULTI_TARGET)) {
+            BattleDrawTexturedRect(ot, 146, scrollY + (s16)(i * 16 + 8), 128, 8, 8, 8, 2);
+        }
+        if (spells[i * 3 + first + 2].id != 0xFF &&
+            (spells[i * 3 + first + 2].menuOptionFlags & MENU_OPTION_MULTI_TARGET)) {
+            BattleDrawTexturedRect(ot, 224, scrollY + (s16)(i * 16 + 8), 128, 8, 8, 8, 2);
+        }
+    }
+    BattleDrawTexturedRect(ot, 259, 5, 0, 32, 54, 12, 1);
+    if (spells[index].id != 0xFF) {
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 264, 24, spells[index].mpCost, 3, 7);
+    }
+    BattleDrawDigitsWithoutLeadingZeroes(ot, 289, 24, g_ActiveCharacters[g_BattleMenuPartySlot].mp, 3, 7);
+    BattleDrawTexturedRect(ot, 285, 24, 216, 0, 4, 8, 1);
+    BattleMenuSetListClip(ot, WIDGET_MAGIC);
+}
+
+void BattleMenuDrawSummons(OT_TYPE* ot) {
+    MenuScrollbar bar;
+    s16 i;
+    s16 first;
+    s16 scrollY;
+    s16 index;
+    s32 rows;
+    MenuTable* table;
+    ActiveCharacterData* units;
+    MagicRecord* summons;
+
+    units = g_ActiveCharacters;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot].summon;
+    summons = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
+    bar.visibleRows = 3;
+    bar.totalRows = 10;
+    bar.topRow = table->rowOffset;
+    setRECT(&bar.track, 238, 3, 10, 50);
+    BattleDrawScrollbar(ot, &bar);
+    scrollY = table->scrollAnimY * 4;
+    first = table->rowOffset * 2;
+    BattleDrawString(ot, 287, 38, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_USES_LEFT), 7);
+    BattleSetTextLength(9);
+    rows = 3;
+    if (scrollY != 0) {
+        rows = 4;
+    }
+    for (i = 0; i < rows; i++) {
+        if (summons[i * 2 + first].id != 0xFF) {
+            BattleDrawString(ot, 24, scrollY + (s16)(i * 16 + 6),
+                             SysKernGetString(STRING_SUMMON, summons[i * 2 + first].id),
+                             (units[g_BattleMenuPartySlot].mp >= summons[i * 2 + first].mpCost &&
+                              summons[i * 2 + first].usesLeft != 0)
+                                 ? 7
+                                 : 0);
+        }
+        if (summons[i * 2 + first + 1].id != 0xFF) {
+            BattleDrawString(ot, 144, scrollY + (s16)(i * 16 + 6),
+                             SysKernGetString(STRING_SUMMON, summons[i * 2 + first + 1].id),
+                             (units[g_BattleMenuPartySlot].mp >= summons[i * 2 + first + 1].mpCost &&
+                              summons[i * 2 + first + 1].usesLeft != 0)
+                                 ? 7
+                                 : 0);
+        }
+    }
+    BattleSetDrawMode(ot, 0, 1, 0x3E, NULL);
+    index = table->column + table->row * 2 + table->rowOffset * 2;
+    BattleDrawTexturedRect(ot, 259, 5, 0, 32, 54, 12, 1);
+    if (summons[index].id != 0xFF) {
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 264, 24, summons[index].mpCost, 3, 7);
+    }
+    BattleDrawDigitsWithoutLeadingZeroes(ot, 289, 24, g_ActiveCharacters[g_BattleMenuPartySlot].mp, 3, 7);
+    BattleDrawTexturedRect(ot, 285, 24, 216, 0, 4, 8, 1);
+    BattleDrawDigitsWithoutLeadingZeroes(ot, 263, 40, summons[index].usesLeft, 2, 7);
+    BattleMenuSetListClip(ot, WIDGET_SUMMON);
+}
+
+void BattleMenuDrawEnemySkills(OT_TYPE* ot) { BattleSetTextLength(8); }
+
+void BattleMenuDrawTargetCount(OT_TYPE* ot) {
+    s32 color;
+    s32 uses;
+
+    BattleSetTextLength(8);
+    switch (g_BattleTargetCountKind) {
+    case TARGET_COUNT_ALL:
+        color = g_BattleAllUsesLeft ? 7 : 0;
+        BattleDrawString(ot, 8, 6, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_CAST_ONCE), 7);
+        BattleDrawString(ot, 8, 18, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_CAST_ALL), color);
+        BattleDrawString(ot, 84, 18, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_USES_LEFT), color);
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 68, 20, g_BattleAllUsesLeft, 2, color);
+        break;
+    case TARGET_COUNT_QUAD:
+        BattleDrawString(ot, 8, 8, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_CAST_ONCE), 7);
+        BattleDrawString(ot, 8, 20, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_CAST_QUAD), 7);
+        BattleDrawString(ot, 64, 20, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_USES_LEFT), 7);
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 80, 20, g_BattleQuadUsesLeft, 2, 7);
+        BattleDrawTexturedRect(ot, 96, 20, 120, 8, 8, 8, 7);
+        break;
+    case TARGET_COUNT_ALL_QUAD:
+        BattleDrawString(ot, 8, 8, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_CAST_ONCE), 7);
+        BattleDrawString(ot, 8, 20, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_CAST_ALL), 7);
+        BattleDrawString(ot, 8, 32, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_CAST_QUAD), 7);
+        BattleDrawString(ot, 8, 44, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_CAST_ALL_QUAD), 7);
+        BattleDrawString(ot, 64, 20, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_USES_LEFT), 7);
+        BattleDrawString(ot, 64, 32, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_USES_LEFT), 7);
+        BattleDrawString(ot, 64, 44, SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_USES_LEFT), 7);
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 80, 20, g_BattleAllUsesLeft, 2, 7);
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 80, 32, g_BattleQuadUsesLeft, 2, 7);
+        uses = g_BattleAllUsesLeft;
+        if (g_BattleQuadUsesLeft < uses) {
+            uses = g_BattleQuadUsesLeft;
+        }
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 80, 44, uses, 2, 7);
+        BattleDrawTexturedRect(ot, 96, 20, 120, 8, 8, 8, 7);
+        BattleDrawTexturedRect(ot, 96, 32, 120, 8, 8, 8, 7);
+        BattleDrawTexturedRect(ot, 96, 44, 120, 8, 8, 8, 7);
+        break;
+    }
+}
+
+void BattleMenuDrawTargetStatus(OT_TYPE* ot) {
+    MenuHpMpBar bar;
+    ActiveCharacterData* units = g_ActiveCharacters;
+    s16 i;
+    s16 targetable;
+    s32 nameTargetable;
+
+    BattleSetTextLength(6);
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.party[i].char_id != CHAR_EMPTY) {
+            nameTargetable = g_BattleTargetMask & (1 << i);
+            BattleDrawString(ot, 8, i * 16 + 8, Savemap.party[Savemap.partyID[i]].name, nameTargetable ? 7 : 2);
+        }
+    }
+    BattleDrawTexturedRect(ot, 6, 3, 128, 16, 26, 5, 1);
+    switch (g_BattleTargetStatusKind) {
+    case TARGET_STATUS_HP:
+        BattleDrawTexturedRect(ot, 95, 3, 80, 0, 16, 5, 1);
+        break;
+    case TARGET_STATUS_MP:
+        BattleDrawTexturedRect(ot, 109, 3, 96, 0, 16, 5, 1);
+        break;
+    }
+    for (i = 0; i < NUM_PARTY; i++) {
+        if (Savemap.party[i].char_id != CHAR_EMPTY) {
+            targetable = g_BattleTargetMask & (1 << i);
+            switch (g_BattleTargetStatusKind) {
+            case TARGET_STATUS_HP:
+                if (targetable) {
+                    BattleDrawDigitsWithoutLeadingZeroes(ot, 91, i * 16 + 10, g_BattleShownHp[i] >> 8, 4,
+                                                         g_BattleShownHp[i] >> 8 > units[i].baseHp / 4 ? 7 : 6);
+                } else {
+                    BattleDrawDigitsWithoutLeadingZeroes(ot, 91, i * 16 + 10, g_BattleShownHp[i] >> 8, 4, 2);
+                }
+                BattleDrawTexturedRect(ot, 119, i * 16 + 10, 216, 0, 4, 8, 1);
+                BattleDrawDigitsWithoutLeadingZeroes(ot, 123, i * 16 + 10, units[i].baseHp, 4, targetable ? 7 : 2);
+                bar.x = 91;
+                bar.y = i * 16 + 18;
+                bar.w = 60;
+                bar.h = 1;
+                bar.barValue = g_BattleHpBarValue[i] >> 8;
+                bar.fillValue = g_BattleHpBarFill[i] >> 8;
+                bar.max = units[i].baseHp;
+                bar.barMode = g_BattleHpBarModes[i];
+                bar.r = 0;
+                bar.g = 128;
+                bar.b = 255;
+                BattleDrawHpMpBar(ot, &bar);
+                break;
+            case TARGET_STATUS_MP:
+                if (targetable) {
+                    BattleDrawDigitsWithoutLeadingZeroes(ot, 105, i * 16 + 10, g_BattleShownMp[i] >> 8, 3,
+                                                         g_BattleShownMp[i] >> 8 > units[i].baseMp / 4 ? 7 : 6);
+                } else {
+                    BattleDrawDigitsWithoutLeadingZeroes(ot, 105, i * 16 + 10, g_BattleShownMp[i] >> 8, 3, 2);
+                }
+                BattleDrawTexturedRect(ot, 126, i * 16 + 10, 216, 0, 4, 8, 1);
+                BattleDrawDigitsWithoutLeadingZeroes(ot, 123, i * 16 + 10, units[i].baseMp, 4, targetable ? 7 : 2);
+                bar.x = 105;
+                bar.y = i * 16 + 18;
+                bar.w = 46;
+                bar.h = 1;
+                bar.barValue = g_BattleMpBarValue[i] >> 8;
+                bar.fillValue = g_BattleMpBarFill[i] >> 8;
+                bar.max = units[i].baseMp;
+                bar.barMode = g_BattleMpBarModes[i];
+                bar.r = 0;
+                bar.g = 255;
+                bar.b = 128;
+                BattleDrawHpMpBar(ot, &bar);
+                break;
+            }
+        }
+    }
+}
+
+void BattleMenuDrawManipulate(OT_TYPE* ot) {
+    MenuScrollbar bar;
+    s16 i;
+    s32 topRow;
+    s16 scrollY;
+    s16 visibleRows;
+    s32 rows;
+    BattleManipulateAttack* attacks;
+    MenuTable* table = &g_BattleMenuTables[0].manipulate;
+
+    bar.visibleRows = 3;
+    bar.totalRows = 128;
+    bar.topRow = table->rowOffset;
+    setRECT(&bar.track, 238, 3, 10, 50);
+    BattleDrawScrollbar(ot, &bar);
+    scrollY = table->scrollAnimY * 4;
+    topRow = table->rowOffset;
+    BattleSetTextLength(9);
+    attacks = g_BattleManipulateAttacks;
+    visibleRows = scrollY != 0 ? 4 : 3;
+    for (i = 0; rows = visibleRows, i < rows; i++) {
+        BattleDrawString(ot, 24, scrollY + (s16)(i * 16 + 6),
+                         SysKernGetString(STRING_ENEMY_ATTACK, attacks[i * 2 + (s16)(topRow * 2)].attackIndex), 7);
+        BattleDrawString(ot, 144, scrollY + (s16)(i * 16 + 6),
+                         SysKernGetString(STRING_ENEMY_ATTACK, attacks[i * 2 + (s16)(topRow * 2) + 1].attackIndex), 7);
+    }
+    BattleSetDrawMode(ot, 0, 1, 0x3E, NULL);
+    BattleMenuSetListClip(ot, WIDGET_MANIPULATE);
+}
+
+static void BattleMenuDrawNoop(void) {}

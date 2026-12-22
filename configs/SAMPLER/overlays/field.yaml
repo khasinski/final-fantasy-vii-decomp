@@ -1,0 +1,100 @@
+name: field (NARITA/FIELD.BIN) - Final Fantasy VII (USA) SAMPLER
+sha1: 00eb2ef27852f2dde68cce14864b817c3f46a164
+options:
+  basename: field
+  target_path: original/SAMPLER/overlays/field.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/SAMPLER/overlays/field
+  src_path: src/SAMPLER/overlays/field
+  build_path: build/SAMPLER
+
+  ld_script_path: linkers/SAMPLER/overlays/field.ld
+  ld_wildcard_sections: True
+  hasm_in_src_path: True
+
+  migrate_rodata_to_functions: True
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80050CA0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/SAMPLER/sym.main.txt
+    - configs/SAMPLER/overlays/sym.field.txt
+
+  undefined_funcs_auto_path: linkers/SAMPLER/overlays/undefined_funcs_auto.field.txt
+  undefined_syms_auto_path: linkers/SAMPLER/overlays/undefined_syms_auto.field.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: field (FIELD/FIELD.BIN)
+# Loaded at 0x800A0000; 0x3fa38 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x38C..0x1945C.
+segments:
+  - name: field
+    type: code
+    start: 0x0
+    vram: 0x800A0000
+    align: 4
+    subalign: 4
+    bss_size: 0x24D28
+    subsegments:
+      - [0x0, .rodata, field_bg]
+      - [0x50, .rodata, field_fade]
+      - [0x64, .rodata, field_loop]
+      - [0x84, .rodata, field_event]
+      - [0xD4, .rodata, field_opcodes]
+      - [0x2B0, .rodata, field_dialog]
+      - [0x2E4, .rodata, field_debug]
+      - [0x38C, c, field_main]
+      - [0xA08, c, field_bg]
+      - [0x17C0, c, field_fade]
+      - [0x2288, c, field_entity]
+      - [0x4854, c, field_loop]
+      - [0x4EFC, c, field_camera]
+      - [0x55BC, c, field_model]
+      - [0x6880, hasm, field_model_draw]
+      - [0x7674, c, field_kawai_char_model]
+      - [0xA674, c, field_event]
+      - [0xB424, c, field_opcodes]
+      - [0x167A0, c, field_dialog]
+      - [0x1751C, c, field_debug]
+      - [0x1945C, .data, field_main]
+      - [0x196B4, .data, field_entity]
+      - [0x19868, .data, field_camera]
+      - [0x198D0, .data, field_model]
+      - [0x19CD0, .data, field_kawai_char_model]
+      - [0x1A4F0, .data, field_event]
+      - [0x1A910, .sdata, field_event]
+      - [0x1A91C, .sdata, field_opcodes]
+      - [0x1ACE0, .sdata, field_debug]
+      - { type: .bss, vram: 0x800BAD10, name: field_main }
+      - { type: .bss, vram: 0x800BED20, name: field_bg }
+      - { type: .bss, vram: 0x800DF9B8, name: field_entity }
+      - { type: .bss, vram: 0x800DF9C0, name: field_loop }
+      - { type: .bss, vram: 0x800DF9CC, name: field_camera }
+      - { type: .bss, vram: 0x800DF9D4, name: field_event }
+
+  - [0x1AD10]

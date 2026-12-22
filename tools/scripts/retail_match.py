@@ -1,0 +1,693 @@
+"""Find and independently relink complete translation units and individual C functions.
+
+Discovery infers section placements and external symbol addresses. Checks only use saved
+addresses and report the provenance of the map. GNU ld resolves the relocations in both cases.
+"""
+
+import hashlib
+import io
+import json
+import os
+import re
+import struct
+import subprocess
+from collections import Counter
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from elftools.elf.elffile import ELFFile
+from extract_assets import write_assets
+
+from retail import address_map, effect_units, layout
+
+CONFIG = Path("configs/retail")
+REFERENCE = Path("reference/ff7-decomp")
+
+
+def module_for(src):
+    """Some retail objects are grouped by subsystem instead of by overlay."""
+    if src.is_relative_to(REFERENCE):
+        if src.parent.name == "menu":
+            return "savemenu" if src.stem == "title" else src.stem
+        if src.stem in ("batini", "batres"):
+            return src.stem
+    return src.parent.name
+
+
+def s16(value):
+    return ((value + 32768) & 65535) - 32768
+
+
+def locate(text, relocs, target):
+    """Match unrelocated instructions, requiring a unique aligned position."""
+    pieces = []
+    last = 0
+    for off, kind, *_ in sorted(relocs):
+        pieces.append(re.escape(text[last:off]))
+        if kind not in (4, 5, 6, 7):
+            raise ValueError(f"unsupported MIPS relocation {kind}")
+        width = 4 if kind == 4 else 2
+        pieces.append(b"." * width)
+        last = off + width
+    pieces.append(re.escape(text[last:]))
+    matches = [
+        m.start()
+        for m in re.finditer(b"(?=" + b"".join(pieces) + b")", target, re.DOTALL)
+        if not m.start() % 4
+    ]
+    if len(matches) != 1:
+        raise ValueError(f"{len(matches)} aligned matches")
+    return matches[0]
+
+
+def object_code(obj, *, named_calls=False):
+    with obj.open("rb") as f:
+        elf = ELFFile(f)
+        sym = elf.get_section_by_name(".symtab")
+        text = elf.get_section_by_name(".text").data()
+        rel = elf.get_section_by_name(".rel.text")
+        if not text:
+            raise ValueError("no text")
+        relocs = []
+        for r in rel.iter_relocations() if rel else []:
+            idx = r["r_info_sym"]
+            symbol = sym.get_symbol(idx)
+            section = symbol["st_shndx"]
+            local = isinstance(section, int)
+            if (
+                named_calls
+                and local
+                and symbol["st_info"]["bind"] == "STB_WEAK"
+                and symbol["st_info"]["type"] == "STT_FUNC"
+            ):
+                local = False
+            name = elf.get_section(section).name if local else symbol.name
+            relocs.append(
+                (
+                    r["r_offset"],
+                    r["r_info_type"],
+                    idx,
+                    name,
+                    symbol["st_value"] if local else 0,
+                )
+            )
+        text_section = elf.get_section_index(".text")
+        functions = {
+            s.name: (s["st_value"], s["st_size"])
+            for s in sym.iter_symbols()
+            if s["st_info"]["type"] == "STT_FUNC"
+            and s["st_shndx"] == text_section
+            and s["st_size"] > 0
+        }
+    return text, relocs, functions
+
+
+def infer(text, relocs, target, origin, gp, offset_in_object=0):
+    start = locate(text, relocs, target)
+    names = {".text": origin + start - offset_in_object}
+    hi = {}
+    for off, kind, idx, name, offset in relocs:
+        a = struct.unpack_from("<I", text, off)[0]
+        b = struct.unpack_from("<I", target, start + off)[0]
+        if kind == 4:  # R_MIPS_26
+            value = 0x80000000 + ((b - a) & 0x3FFFFFF) * 4
+        elif kind == 7:  # R_MIPS_GPREL16
+            if not gp:
+                raise ValueError("unknown gp")
+            names["_gp"] = gp
+            value = gp + s16(b - a)
+        elif kind == 5:  # R_MIPS_HI16
+            hi[idx] = a, b
+            continue
+        else:  # R_MIPS_LO16: low half is sign-extended by addiu or the load/store.
+            if idx not in hi:
+                raise ValueError("unpaired low relocation")
+            src, dst = hi[idx]
+            value = (((dst - src) << 16) + s16(b) - s16(a)) & 0xFFFFFFFF
+        value -= offset
+        if names.setdefault(name, value) != value:
+            raise ValueError(f"inconsistent addresses for {name}")
+    return {
+        "size": len(text),
+        "addresses": {n: hex(v) for n, v in sorted(names.items())},
+    }
+
+
+def link(obj, entry, output_path=None, *, check_rodata=False):
+    # Ignore data contents. Referenced sections still need virtual addresses.
+    lines = ["SECTIONS {"]
+    for name, value in entry["addresses"].items():
+        if name.startswith("."):
+            attr = (
+                ""
+                if name == ".text" or (name == ".rodata" and check_rodata)
+                else "(NOLOAD)"
+            )
+            lines.append(f"  {name} {value} {attr} : SUBALIGN(4) {{ *({name}) }}")
+        else:
+            lines.append(f"  {name} = {value};")
+    lines.append("  /DISCARD/ : { *(*) }\n}")
+    output_path = output_path or obj
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    ld = output_path.with_suffix(".ld")
+    ld.write_text("\n".join(lines) + "\n")
+    output = output_path.with_suffix(".elf")
+    subprocess.run(
+        [
+            os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-") + "ld",
+            "-EL",
+            "-T",
+            ld,
+            "--no-check-sections",
+            "-o",
+            output,
+            obj,
+        ],
+        check=True,
+    )
+    with output.open("rb") as f:
+        text = ELFFile(f).get_section_by_name(".text")
+        if text["sh_addr"] != int(entry["addresses"][".text"], 16):
+            raise ValueError(f"unexpected linked address for {obj}")
+        return text.data()
+
+
+def prepare_demo_assets(sources, version):
+    """Provide initializers included by shared C sources without running a demo split."""
+    shared = {"battle", "itemmenu", "namemenu", "savemenu"}
+    needed = {
+        module_for(Path(src)) for src in sources if src.startswith("src/PREVIEWS/")
+    }
+    listing = Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
+    for module in sorted(shared & needed):
+        rows = [line.split() for line in listing if line.startswith(module + " ")]
+        if all(
+            (Path("assets/PREVIEWS") / module / (row[4] + ".inc")).exists()
+            for row in rows
+        ):
+            continue
+        binary = Path("original/PREVIEWS/overlays") / (module + ".bin")
+        if not binary.exists():
+            raise RuntimeError(
+                f"Missing {binary}. Run make VERSION=PREVIEWS extract overlay-configs first."
+            )
+        base = layout("PREVIEWS")[module][1]
+        write_assets(rows, binary.read_bytes(), base, Path("assets") / version / module)
+
+
+def compile_unit(src, version, folder, info, target):
+    cpp = f"-Iassets/{version}"
+    if src.is_relative_to(REFERENCE):
+        # Skip the upstream assembly stubs. Only locally compiled C is eligible.
+        if not src.is_file():
+            raise RuntimeError(
+                f"Missing {src}. See README for the pinned reference checkout."
+            )
+        folder = folder / "reference"
+        cpp = f"-DSKIP_ASM=1 -I{REFERENCE}/include -I{REFERENCE}/include/psxsdk"
+    elif src.parts[1] == "retail":
+        folder = folder / "retail"
+        cpp += f" -DRETAIL_{version}"
+    module = module_for(src)
+    obj = folder / module / (src.name + ".o")
+    if module.startswith("magic_"):
+        rows = [
+            l.split()
+            for l in Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
+            if l.startswith(module + " ")
+        ]
+        # Original Japanese Choco/Mog has 32 extra bytes before both arrays.
+        if version == "JP" and module == "magic_choco0":
+            for row in rows:
+                row[1] = hex(int(row[1], 16) + 32)
+        write_assets(rows, target, info["origin"], Path("assets") / version / module)
+    env = dict(
+        os.environ,
+        FF7D_VERSION="PREVIEWS",
+        FF7D_CPP_FLAGS=cpp,
+        FF7D_FUNCTION_SYMBOLS="1",
+    )
+    obj.parent.mkdir(parents=True, exist_ok=True)
+    with obj.with_suffix(".log").open("wb") as log:
+        proc = subprocess.run(
+            ["tools/scripts/cc.sh", src, obj], check=False, env=env, stderr=log
+        )
+        if proc.returncode:
+            raise RuntimeError(f"compiler failed for {src}, see {log.name}")
+    return obj
+
+
+def check_range(module, start, size, limit, ranges):
+    end = start + size
+    if (
+        start < (0x800 if module == "main" else 0)
+        or end > limit
+        or size <= 0
+        or start % 4
+        or size % 4
+    ):
+        raise ValueError(f"invalid {module} code range at {start:#x}")
+    if any(start < b and end > a for a, b in ranges):
+        raise ValueError(f"overlapping {module} code at {start:#x}")
+
+
+def find_groups(code, target, info, gp, module, occupied):
+    """Use unique, aligned functions. Group only compatible placements of a .o."""
+    text, relocs, functions = code
+    groups = []
+    claimed = list(occupied)
+    for name, (off, size) in sorted(functions.items(), key=lambda item: item[1]):
+        if size < 32 or off % 4 or off + size > len(text):
+            continue
+        local = [(p - off, *r) for p, *r in relocs if off <= p < off + size]
+        if size - sum(4 if r[1] == 4 else 2 for r in local) < 24:
+            continue
+        try:
+            entry = infer(
+                text[off : off + size], local, target, info["origin"], gp, off
+            )
+            addrs = entry["addresses"]
+            start = int(addrs[".text"], 16) + off - info["origin"]
+            check_range(module, start, size, len(target), claimed)
+        except ValueError:
+            continue
+        if not all(0x80000000 <= int(v, 16) < 0x80200000 for v in addrs.values()):
+            continue
+        for group in groups:
+            if all(group["addresses"].get(k, v) == v for k, v in addrs.items()):
+                break
+        else:
+            group = {"addresses": {}, "functions": {}}
+            groups.append(group)
+        group["addresses"].update(addrs)
+        group["functions"][name] = [off, size]
+        claimed.append((start, start + size))
+    return groups
+
+
+def select_relocations(data, spans):
+    """Keep the original ELF .text, symbols and addends. Remove only relocation
+    records for unrelated functions, which may have no counterpart in this build.
+    The input is an assembler-produced little-endian ELF32 relocatable object.
+    """
+    elf = ELFFile(io.BytesIO(data))
+    if elf.elfclass != 32 or not elf.little_endian or elf["e_type"] != "ET_REL":
+        raise ValueError("expected little-endian ELF32 relocatable object")
+    rel = elf.get_section_by_name(".rel.text")
+    if rel is None:
+        return data
+    stride = rel["sh_entsize"]
+    pos = rel["sh_offset"]
+    kept = bytearray()
+    for i, record in enumerate(rel.iter_relocations()):
+        if any(a <= record["r_offset"] < b for a, b in spans):
+            kept += data[pos + i * stride : pos + (i + 1) * stride]
+    out = bytearray(data)
+    out[pos : pos + len(kept)] = kept
+    hdr = elf["e_shoff"] + elf.get_section_index(".rel.text") * elf["e_shentsize"]
+    struct.pack_into("<I", out, hdr + 20, len(kept))  # Elf32_Shdr.sh_size
+    return out
+
+
+def function_addresses(group, functions, info, module):
+    """Combine the addresses of selected bodies and named calls in the same object."""
+    base = int(group["addresses"][".text"], 16)
+    addresses = {name: base + off for name, (off, _) in group["functions"].items()}
+    for name, value in group["addresses"].items():
+        if name not in functions:
+            continue
+        address = int(value, 16)
+        offset = address - info["origin"]
+        if (
+            offset % 4
+            or offset < (0x800 if module == "main" else 0)
+            or offset >= info["size"]
+        ):
+            raise ValueError(f"{name}: call outside {module}")
+        if addresses.setdefault(name, address) != address:
+            raise ValueError(f"{name}: call disagrees with linked definition")
+    return addresses
+
+
+def check_group(obj, code, group, module, target, info, occupied):
+    text, relocs, functions = code
+    spans = []
+    rows = []
+    checked = list(occupied)
+    base = int(group["addresses"][".text"], 16) - info["origin"]
+    for name, (off, size) in group["functions"].items():
+        if functions.get(name) != (off, size) or off + size > len(text):
+            raise ValueError(f"{name}: compiled function has changed boundaries")
+        start = base + off
+        check_range(module, start, size, len(target), checked)
+        checked.append((start, start + size))
+        rows.append((name, start, size))
+        spans.append((off, off + size))
+    if not spans:
+        raise ValueError("empty function group")
+    for pos, kind, _, symbol, _ in relocs:
+        if not any(a <= pos < b for a, b in spans):
+            continue
+        if symbol not in group["addresses"] or (
+            kind == 7 and "_gp" not in group["addresses"]
+        ):
+            raise ValueError(f"missing relocation target {symbol}")
+    with TemporaryDirectory(dir=obj.parent) as tmp:
+        partial = Path(tmp) / obj.name
+        partial.write_bytes(select_relocations(obj.read_bytes(), spans))
+        actual = link(partial, group)
+    for (name, start, size), (a, b) in zip(rows, spans):
+        if actual[a:b] != target[start : start + size]:
+            raise ValueError(f"{name}: linked function differs at {module}+{start:#x}")
+    return rows
+
+
+def effect_externals(plan, linked=(), battle_origin=None):
+    """Reuse only unambiguous addresses from independently linked game code."""
+    values = {}
+    for unit in plan["units"].values():
+        for group in unit.get("groups", [unit]):
+            for name, value in group["addresses"].items():
+                if not name.startswith("."):
+                    values.setdefault(name, set()).add(value)
+    # A fully linked BATTLE unit can resolve internal calls without a named
+    # relocation. JP's battle_popup.c exposes BattleModelScaleTick this way.
+    if battle_origin is not None:
+        for row in linked:
+            if row["module"] != "battle":
+                continue
+            start = battle_origin + int(row["offset"], 16)
+            for name, (offset, _) in row.get("symbols", {}).items():
+                values.setdefault(name, set()).add(hex(start + offset))
+    return {name: next(iter(v)) for name, v in values.items() if len(v) == 1}
+
+
+def effect_local(name):
+    # MagicAnimationRegister lives in BATTLE, shared by every overlay.
+    if name == "MagicAnimationRegister":
+        return False
+    return name in (".text", ".rodata") or name.startswith(("g_Magic", "Magic"))
+
+
+def effect_addresses(relocs, common, local):
+    # A MAGIC overlay replaces the previous one at the same address. Its own
+    # buffers move, but its calls into the engine and SDK must stay fixed.
+    required = {name for _, _, _, name, _ in relocs}
+    private = {name for name in required if effect_local(name)}
+    if set(local) != private | {".text"}:
+        raise ValueError("unexpected overlay-local symbols")
+    missing = required - private - common.keys()
+    if missing:
+        raise ValueError(f"unresolved shared symbols: {sorted(missing)}")
+    return {**local, **{name: common[name] for name in sorted(required - private)}}
+
+
+def check_effect_symbols(definitions, local, functions):
+    """Cross-check calls, callbacks and globals between units in this overlay."""
+    base = int(local[".text"], 16)
+    for symbol, value in local.items():
+        if not symbol.startswith("."):
+            address = int(value, 16)
+            if definitions.setdefault(symbol, address) != address:
+                raise ValueError(f"{symbol}: inconsistent effect address")
+    for symbol, (offset, _) in functions.items():
+        if definitions.setdefault(symbol, base + offset) != base + offset:
+            raise ValueError(f"{symbol}: effect call disagrees with definition")
+
+
+def check_sprite_animation(local, target, origin):
+    """Cross-check the frame limit against the sprite's on-disc animation pointer."""
+    for desc in (
+        "g_MagicImpact",
+        "g_MagicImpactExact",
+        "g_MagicBattleImpact",
+        "g_MagicDrift",
+    ):
+        if desc not in local:
+            continue
+        offset = int(local[desc], 16) - origin
+        if offset < 0 or offset + 12 > len(target):
+            raise ValueError(f"{desc}: descriptor outside overlay")
+        frames = struct.unpack_from("<I", target, offset)[0]
+        if frames < origin or frames + 8 > origin + len(target):
+            raise ValueError(f"{desc}: animation header outside overlay")
+        # Drift addresses SpriteAnim itself. Impact references frameCount at +4.
+        if desc == "g_MagicDrift":
+            expected = int(local[desc + "Frames"], 16)
+        else:
+            expected = int(local[desc + "FrameCount"], 16) - 4
+        if expected != frames:
+            raise ValueError(f"{desc}: frame limit disagrees with animation pointer")
+
+
+def match_effects(version, manifest, plan, discover, folder, occupied, totals, results):
+    """Compile each shared source once, then link it separately for each file."""
+    common = effect_externals(
+        plan, results, manifest["modules"].get("battle", {}).get("origin")
+    )
+    objects = {}
+    catalog = effect_units()
+    saved = plan.setdefault("effects", {})
+    for module, units in (catalog if discover else saved).items():
+        info = manifest["modules"].get(module)
+        if discover and not info:
+            continue
+        if not info or module not in catalog:
+            raise ValueError(f"{module}: missing effect overlay")
+        target = Path(info["path"]).read_bytes()
+        sha = hashlib.sha1(target).hexdigest()
+        if sha != info["sha1"] or (not discover and plan["modules"][module] != sha):
+            raise ValueError(f"{module}: effect SHA-1 mismatch")
+        ranges = occupied.setdefault(module, [])
+        definitions = {}
+        for name in units:
+            if name not in catalog[module]:
+                raise ValueError(f"{module}: unlisted effect unit {name}")
+            src = Path("src/retail/magic") / (name + ".c")
+            if name not in objects:
+                obj = compile_unit(src, version, folder / "units", info, target)
+                objects[name] = obj, object_code(obj)
+            obj, (text, relocs, functions) = objects[name]
+            if discover:
+                try:
+                    candidate = infer(
+                        text, relocs, target, info["origin"], manifest["gp"]
+                    )
+                except ValueError:
+                    continue
+                entry = {
+                    "size": len(text),
+                    "addresses": {
+                        k: v
+                        for k, v in candidate["addresses"].items()
+                        if effect_local(k)
+                    },
+                }
+            else:
+                entry = units[name]
+            addresses = effect_addresses(relocs, common, entry["addresses"])
+            check_sprite_animation(entry["addresses"], target, info["origin"])
+            for symbol, value in entry["addresses"].items():
+                addr = int(value, 16)
+                if symbol.startswith("Magic"):
+                    check_range(module, addr - info["origin"], 4, len(target), [])
+                if not 0x80000000 <= addr < 0x80200000:
+                    raise ValueError(f"{module}: {symbol} outside RAM")
+            start = int(addresses[".text"], 16) - info["origin"]
+            size = entry["size"]
+            check_range(module, start, size, len(target), ranges)
+            output = folder / "effects" / module / obj.name
+            linked = link(obj, {"addresses": addresses}, output, check_rodata=True)
+            if size != len(text) or linked != target[start : start + size]:
+                raise ValueError(
+                    f"{module}/{name}: linked effect differs at {start:#x}"
+                )
+            # The camera dispatcher uses two adjacent jump tables. Check the
+            # linked destinations too, without counting the tables as code.
+            if ".rodata" in addresses:
+                with output.with_suffix(".elf").open("rb") as f:
+                    section = ELFFile(f).get_section_by_name(".rodata")
+                    offset = section["sh_addr"] - info["origin"]
+                    table = section.data()
+                check_range(
+                    module,
+                    offset,
+                    len(table),
+                    len(target),
+                    ranges + [(start, start + size)],
+                )
+                if table != target[offset : offset + len(table)]:
+                    raise ValueError(f"{module}/{name}: jump tables differ")
+            check_effect_symbols(definitions, entry["addresses"], functions)
+            ranges.append((start, start + size))
+            if discover:
+                saved.setdefault(module, {})[name] = entry
+                plan["modules"][module] = sha
+            totals[module] += size
+            results.append(
+                {
+                    "source": str(src),
+                    "module": module,
+                    "offset": hex(start),
+                    "bytes": size,
+                    "symbols": functions,
+                }
+            )
+
+
+def run(version, manifest, action):
+    folder = Path("build") / version
+    reviewed = address_map(version)
+    candidate = folder / "candidate.json"
+    discover_mode = action == "discover"
+    output = folder / ("discovery.json" if discover_mode else "matched.json")
+    output.unlink(missing_ok=True)
+    if discover_mode:
+        plan = {"exe": manifest["sha1"], "modules": {}, "units": {}}
+        sources = [
+            line.strip()
+            for line in (CONFIG / "sources.txt").read_text().splitlines()
+            if line.strip() and not line.startswith("#")
+        ]
+    else:
+        path = reviewed
+        if not path.exists():
+            raise ValueError(
+                f"missing reviewed map {reviewed}, run make VERSION={version} discover and review the candidate"
+            )
+        plan = json.loads(path.read_text())
+        if plan["exe"] != manifest["sha1"]:
+            raise ValueError(f"{path}: wrong executable revision")
+        print(f"Address map: {path}")
+        sources = plan["units"]
+    prepare_demo_assets(sources, version)
+    totals = Counter()
+    occupied = {}
+    results = []
+    pending = []
+    for source in sources:
+        src = Path(source)
+        module = module_for(src)
+        info = manifest["modules"].get(module)
+        if not info:
+            if discover_mode:
+                continue
+            raise ValueError(f"{module}: module absent from disc")
+        target = Path(info["path"]).read_bytes()
+        sha = hashlib.sha1(target).hexdigest()
+        if sha != info["sha1"] or (
+            not discover_mode and plan["modules"][module] != sha
+        ):
+            raise ValueError(f"{module}: module SHA-1 mismatch")
+        obj = compile_unit(src, version, folder / "units", info, target)
+        ranges = occupied.setdefault(module, [])
+        try:
+            if discover_mode:
+                code = object_code(obj)
+                entry = infer(*code[:2], target, info["origin"], manifest["gp"])
+            else:
+                entry = plan["units"][source]
+            if "groups" in entry:
+                pending.append((source, obj, entry))
+                continue
+            start = int(entry["addresses"][".text"], 16) - info["origin"]
+            size = entry["size"]
+            check_range(module, start, size, len(target), ranges)
+            actual = link(obj, entry)
+            if actual != target[start : start + size]:
+                raise ValueError(f"{source}: linked .text differs at offset {start:#x}")
+        except ValueError as exc:
+            if not discover_mode:
+                raise
+            if str(exc) != "no text":
+                pending.append((source, obj, None))
+            continue
+        ranges.append((start, start + size))
+        if discover_mode:
+            plan["modules"][module] = sha
+            plan["units"][source] = entry
+        totals[module] += size
+        # Index symbols within a full match for source navigation. Count the bytes once.
+        funcs = (code if discover_mode else object_code(obj))[2]
+        results.append(
+            {
+                "source": source,
+                "module": module,
+                "offset": hex(start),
+                "bytes": size,
+                "symbols": {
+                    name: [off, n]
+                    for name, (off, n) in sorted(
+                        funcs.items(), key=lambda item: item[1]
+                    )
+                    if off + n <= size
+                },
+            }
+        )
+
+    # Full sections always take precedence, regardless of source order.
+    for source, obj, entry in pending:
+        module = module_for(Path(source))
+        info = manifest["modules"][module]
+        target = Path(info["path"]).read_bytes()
+        ranges = occupied[module]
+        code = object_code(obj, named_calls=True)
+        if discover_mode:
+            groups = find_groups(code, target, info, manifest["gp"], module, ranges)
+        else:
+            groups = entry["groups"]
+            if not groups:
+                raise ValueError(f"{source}: no functions in address map")
+        accepted = []
+        known_functions = {}
+        for group in groups:
+            try:
+                addresses = function_addresses(group, code[2], info, module)
+                for name, addr in addresses.items():
+                    if known_functions.get(name, addr) != addr:
+                        raise ValueError(f"{name}: inconsistent address across groups")
+                rows = check_group(obj, code, group, module, target, info, ranges)
+            except ValueError as exc:
+                if not discover_mode:
+                    raise
+                print(f"Skipped group in {source}: {exc}")
+                continue
+            accepted.append(group)
+            known_functions.update(addresses)
+            for name, pos, length in rows:
+                ranges.append((pos, pos + length))
+                totals[module] += length
+                results.append(
+                    {
+                        "source": source,
+                        "module": module,
+                        "offset": hex(pos),
+                        "bytes": length,
+                        "function": name,
+                    }
+                )
+        if discover_mode and accepted:
+            plan["modules"][module] = info["sha1"]
+            plan["units"][source] = {"groups": accepted}
+    match_effects(
+        version, manifest, plan, discover_mode, folder, occupied, totals, results
+    )
+    if not results:
+        raise ValueError("no code matched")
+    if discover_mode:
+        candidate.write_text(json.dumps(plan, indent=2) + "\n")
+        print(f"Review {candidate} before adopting it as {reviewed}")
+    report = {
+        "version": version,
+        "boot": manifest["boot"],
+        "exe": manifest["sha1"],
+        "map_sha256": hashlib.sha256(
+            (candidate if discover_mode else path).read_bytes()
+        ).hexdigest(),
+        "totals": dict(totals),
+        "matches": results,
+    }
+    output.write_text(json.dumps(report, indent=2) + "\n")
+    print(
+        f"{version}: {len(results)} matched code ranges, {sum(totals.values())} bytes in {len(totals)} binaries. Partial build only."
+    )

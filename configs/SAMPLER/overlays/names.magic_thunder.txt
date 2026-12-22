@@ -1,0 +1,21 @@
+/* Names only the C of this module uses (linker addresses). */
+rand = 0x8002F9D0;
+BattlePlaySoundCentered = 0x800A95C4;
+BattleEffectRegister = 0x800AB464;
+BattleEventQueuePush = 0x800B6480;
+MagicAnimationRegister = 0x800B67E4;
+BattleSpriteAnimAdd = 0x800B83B4;
+BattleGetPartPosition = 0x800B8580;
+BattleSetBillboardMatrix = 0x800B8D60;
+BattleSetLoadTimToVram = 0x800B9010;
+BattleModelAddPrims2 = 0x800B92D0;
+g_BattlePaused = 0x800CF84C;
+g_BattleWorldView = 0x800DD5DC;
+g_BattleEffectCursor = 0x801406A4;
+g_cDb = 0x80140788;
+g_BattleModels = 0x80140848;
+g_BattleEffectSlots = 0x80152C6C;
+g_BattlePrim = 0x80153EB8;
+thunder_impact_frames = 0x801A069C;
+thunder_spark_frames = 0x801A0730;
+thunder_model = 0x801A07F8;

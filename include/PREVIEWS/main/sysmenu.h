@@ -1,0 +1,99 @@
+#ifndef MAIN_SYSMENU_H
+#define MAIN_SYSMENU_H
+
+#include <game.h>
+
+// Control codes of the FF7 text encoding. Plain characters are glyph indices.
+enum {
+    TEXT_SPACE = 0x3F,
+    TEXT_ELLIPSIS = 0xD2,
+    TEXT_NEWLINE = 0xE7,
+    TEXT_PAGE_END = 0xE8, // 0xE8 and 0xE9 both close a dialog page
+    TEXT_PAGE_END2 = 0xE9,
+    TEXT_CLOUD = 0xEA, // names of the characters
+    TEXT_BARRET,
+    TEXT_TIFA,
+    TEXT_AERITH,
+    TEXT_REDXIII,
+    TEXT_YUFFIE,
+    TEXT_CAITSITH,
+    TEXT_VINCENT,
+    TEXT_CID,
+    TEXT_PARTY1, // names of the party members
+    TEXT_PARTY2,
+    TEXT_PARTY3,
+    TEXT_BUTTON = 0xF6, // 0xF6-0xF9: circle, triangle, square, cross
+    TEXT_COLOR = 0xF8,  // menu strings: colour prefix, not drawn
+    TEXT_FONT_PAGE1 = 0xFA,
+    TEXT_FONT_PAGE2 = 0xFB,
+    TEXT_FONT_PAGE3 = 0xFC,
+    TEXT_FONT_PAGE4 = 0xFD,
+    TEXT_FONT_PAGE5 = 0xFE, // or a dialog attribute when the next byte is 0xD2 and up
+    TEXT_END = 0xFF,
+};
+
+// Second byte of a 0xFE dialog attribute.
+enum {
+    TEXT_ATTR_COLOR = 0xD2, // 0xD2-0xD9: one of 8 colours
+    TEXT_ATTR_BLINK = 0xDA,
+    TEXT_ATTR_RAINBOW = 0xDB,
+    TEXT_ATTR_FIXED_PITCH = 0xE9,
+};
+
+// First glyph of each font page in g_FontWidths.
+#define FONT_PAGE1_GLYPHS 231
+#define FONT_PAGE2_GLYPHS 441
+#define FONT_PAGE3_GLYPHS 672
+#define FONT_PAGE4_GLYPHS 882
+#define FONT_PAGE5_GLYPHS 1092
+
+#define FONT_GLYPH_SIZE 12
+#define FONT_GLYPHS_PER_ROW 21
+#define FONT_PAGE_V 132 // odd pages start at this texture row
+#define FONT_TPAGE_X 896
+#define FONT_TPAGE2_DX (-64)                        // pages 4 and 5 live in the texture page to the left
+#define FONT_CLUT_Y 496                             // 8 text colours, one per row
+#define FONT_TPAGE(x) ((((x) & 0x3FF) >> 6) | 0x30) // 4bpp, additive, y 256
+
+// g_FontWidths packs the blank columns before a glyph and its advance.
+#define FONT_LEFT(w) ((w) >> 5)
+#define FONT_ADVANCE(w) ((w) & 0x1F)
+
+// Window frame, cursor, digit and portrait texture page and its CLUTs.
+#define MENU_TPAGE_X 960
+#define MENU_TPAGE_Y 256
+#define MENU_CLUT_X 256
+#define MENU_CLUT_Y 480
+
+// menuwin.c
+void SysMenuDrawColoredRect(RECT* rect, u8 r, u8 g, u8 b);
+void SysMenuDrawDialogTimer(s32 x, s32 y, s32 seconds);
+s32 SystemMenuDrawDialog(WindowData* windows, s32 count, OT_TYPE* ot, s32 buffer);
+
+// menudraw.c
+void SysMenuSaveOtag(void);
+void SysMenuRestoreOtag(void);
+s32 SysMenuDrawSingleLetter(s32 x, s32 y, s32 color, s32 character);
+
+void SysMenuSetWindowRect(MenuRect* rect, s32 x, s32 y, s32 w, s32 h);
+void SysMenuDrawWindow(MenuRect* window);
+void SysMenuDrawHpMpBar(MenuHpMpBar* bar);
+void SysMenuDrawScrollbar(MenuScrollbar* bar);
+s32 SysMenuAddMateria(s32 materia);
+void SysMenuLoadParty(void);
+void SysMenuCopyWindowRect(MenuRect* rect, MenuRect* src);
+void SysMenuDrawAvatar(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tw, s32 th, s32 clut, s32 semiTrans);
+void SysMenuDrawAvatar2(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tw, s32 th, s32 clut, s32 semiTrans);
+void SysMenuDrawCursor(s32 x, s32 y);
+void SysMenuDrawHorizontalLine(s32 x0, s32 x1, s32 y, s32 color); // horizontal line, colour as 0xRRGGBB
+void SysMenuDrawScrollbarSlider(RECT* rect);
+void SysMenuDrawScrollbarTrack(RECT* rect);
+void SysMenuLoadCharacterClutFromRam(u_long* image);
+void SysMenuMoveWindowRect(MenuRect* rect, s32 dx, s32 dy);
+void SysMenuRestoreWindowColor(void);
+void SysMenuSetDrawenv(DRAWENV* src, RECT* rect);
+void SysMenuSetMaxStringLength(s32 length);
+void SysMenuStoreCharacterClutToRam(u_long* image);
+void SysMenuStoreWindowColor(void);
+
+#endif

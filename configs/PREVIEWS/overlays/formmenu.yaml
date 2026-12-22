@@ -1,0 +1,67 @@
+name: formmenu (MENU/FORMMENU.MNU) - Final Fantasy VII (USA) PREVIEWS
+sha1: a39edb92c1964c8f7980db70775cb3040dbd235e
+options:
+  basename: formmenu
+  target_path: original/PREVIEWS/overlays/formmenu.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/PREVIEWS/overlays/formmenu
+  src_path: src/PREVIEWS/overlays/formmenu
+  build_path: build/PREVIEWS
+
+  ld_script_path: linkers/PREVIEWS/overlays/formmenu.ld
+  ld_wildcard_sections: True
+
+  migrate_rodata_to_functions: False
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80062BB0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/PREVIEWS/sym.main.txt
+    - configs/PREVIEWS/overlays/sym.formmenu.txt
+
+  undefined_funcs_auto_path: linkers/PREVIEWS/overlays/undefined_funcs_auto.formmenu.txt
+  undefined_syms_auto_path: linkers/PREVIEWS/overlays/undefined_syms_auto.formmenu.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Loaded at 0x801D0000; 0xe960 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x198..0x1C94.
+segments:
+  - name: formmenu
+    type: code
+    start: 0x0
+    vram: 0x801D0000
+    align: 4
+    subalign: 4
+    bss_size: 0xC978
+    subsegments:
+      - [0x0, .rodata, formmenu]
+      - [0x198, c, formmenu]
+      - [0x1C94, .data, formmenu]
+      - { type: .bss, vram: 0x801D1FE8, name: formmenu }
+
+  - [0x1FE8]

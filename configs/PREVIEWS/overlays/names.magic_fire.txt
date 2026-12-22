@@ -1,0 +1,20 @@
+/* Names only the C of this module uses (linker addresses). */
+rand = 0x80042B78;
+BattleEffectRegister = 0x800BC660;
+BattleSetLoadTimToVram = 0x800D2DF8;
+BattleGetPartPosition = 0x800D3E0C;
+BattleSetBillboardMatrix = 0x800D47E0;
+BattleSpriteAnimAdd = 0x800D5BDC;
+MagicAnimationRegister = 0x800D6290;
+BattleAkaoCommand = 0x800D6440;
+BattleEntityGetStereoPan = 0x800D6598;
+BattleQueueTargetImpact = 0x800D65C0;
+g_dbIndex = 0x800F79C8;
+g_BattleEffectCursor = 0x80150CF8;
+g_BattleCurrentTargetMask = 0x80150DD0;
+g_cDb = 0x80150E0C;
+g_BattleModels = 0x80150F2C;
+g_BattleEffectCount = 0x801616C8;
+g_BattleEffectSlots = 0x80161FBC;
+fire_sprite_desc = 0x801C05F8;
+fire_prim_buffer = 0x801C0604;

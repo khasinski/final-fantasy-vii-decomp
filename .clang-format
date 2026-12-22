@@ -1,0 +1,10 @@
+Language: C
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+PointerAlignment: Left
+QualifierAlignment: Left
+BreakStringLiterals: false
+InsertBraces: true
+SortIncludes: Never
+TypeNames: [s8, u8, s16, u16, s32, u32]

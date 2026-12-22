@@ -1,0 +1,4 @@
+MAGIC_Fire = 0x801B02EC; // type:func
+FireUnused = 0x801B037C; // type:func
+fire_texture = 0x801B039C;
+fire_buffer_ptr = 0x801C8604; // absolute:True

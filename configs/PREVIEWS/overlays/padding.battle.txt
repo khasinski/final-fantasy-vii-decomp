@@ -1,0 +1,2 @@
+# Garbage after g_BattlePartyHurtAnims, see tools/scripts/fit_image.py
+0x1AD: ee dd ca

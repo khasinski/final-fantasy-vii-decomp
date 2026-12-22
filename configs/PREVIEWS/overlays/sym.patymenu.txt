@@ -1,0 +1,7 @@
+PATYMENU_Init = 0x801D0198; // type:func
+RestoreVram = 0x801D01F0; // type:func
+PATYMENU_Main = 0x801D0250; // type:func
+g_PatyCursor = 0x801D0694;
+g_PatyBuffer = 0x801D0698;
+g_PatyFontVramBackup = 0x801D19CC;
+g_PatyAvatarVramBackup = 0x801D41CC;

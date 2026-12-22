@@ -1,0 +1,505 @@
+# Drawing of the effect models
+.include "macro.inc"
+
+.set noat
+.set noreorder
+
+.section .text, "ax"
+
+glabel BattleModelAddPrims2
+    sw         $s0, -0x4($sp)
+    sw         $s1, -0x8($sp)
+    sw         $s2, -0xC($sp)
+    sw         $s3, -0x10($sp)
+    sw         $s4, -0x14($sp)
+    sw         $s5, -0x18($sp)
+    sw         $s6, -0x1C($sp)
+    sw         $s7, -0x20($sp)
+    sw         $ra, -0x24($sp)
+    lw         $s0, 0x4($a0)
+    lhu        $s1, 0x8($a0)
+    lhu        $s2, 0xA($a0)
+    lhu        $s3, 0xC($a0)
+    lhu        $s4, 0xE($a0)
+    lw         $s7, 0x10($a0)
+    lw         $a0, 0x0($a0)
+    andi       $v0, $s0, 0x80
+    bnez       $v0, .LBattleModelAddPrims2_1
+     nop
+    addu       $v0, $s2, $zero
+    sll        $v0, $v0, 8
+    or         $s2, $s2, $v0
+    sll        $v0, $v0, 8
+    or         $s2, $s2, $v0
+.LBattleModelAddPrims2_1:
+    sll        $s4, $s4, 16
+    addiu      $v0, $zero, 0xE
+    sub        $a2, $v0, $a2
+    lw         $v0, 0x0($a0)
+    addiu      $s5, $a0, 0x4
+    addu       $a0, $s5, $v0
+    andi       $v0, $s0, 0x8
+    sll        $v0, $v0, 22
+    or         $s2, $s2, $v0
+    addu       $s6, $zero, $zero
+    lui        $at, 0x800D # address of .LBattleModelAddPrims2_11
+    ori        $at, $at, 0x84AC
+    andi       $v0, $s0, 0x40
+    bnez       $v0, .LBattleModelAddPrims2_2
+     nop
+    lh         $v0, 0x2($a0)
+    nop
+    andi       $v0, $v0, 0x19F
+    add        $s3, $v0, $s3
+.LBattleModelAddPrims2_2:
+    lh         $t8, 0x0($a0)
+    addiu      $a0, $a0, 0x4
+    beqz       $t8, .LBattleModelAddPrims2_12
+     addiu     $t8, $t8, -0x1
+    lh         $t4, 0x0($a0)
+    lh         $t5, 0x2($a0)
+    lh         $t6, 0x4($a0)
+    addu       $t4, $s5, $t4
+    addu       $t5, $s5, $t5
+    addu       $t6, $s5, $t6
+.LBattleModelAddPrims2_3:
+    lw         $t0, 0x0($s7)
+    lw         $t1, 0x4($s7)
+    addiu      $s7, $s7, 0x8
+    lw         $v0, 0x0($t4)
+    lw         $v1, 0x4($t4)
+    add        $v0, $v0, $t0
+    add        $v1, $v1, $t1
+    mtc2       $v0, $0
+    mtc2       $v1, $1
+    lw         $v0, 0x0($t5)
+    lw         $v1, 0x4($t5)
+    add        $v0, $v0, $t0
+    add        $v1, $v1, $t1
+    mtc2       $v0, $2
+    mtc2       $v1, $3
+    lw         $v0, 0x0($t6)
+    lw         $v1, 0x4($t6)
+    add        $v0, $v0, $t0
+    add        $v1, $v1, $t1
+    mtc2       $v0, $4
+    mtc2       $v1, $5
+    addiu      $a0, $a0, 0x10
+    rtpt
+    lh         $t4, 0x0($a0)
+    lh         $t5, 0x2($a0)
+    lh         $t6, 0x4($a0)
+    addu       $t4, $s5, $t4
+    addu       $t5, $s5, $t5
+    addu       $t6, $s5, $t6
+    cfc2       $v0, $31
+    nclip
+    lui        $v1, 0x6
+    and        $v0, $v0, $v1
+    bnez       $v0, .LBattleModelAddPrims2_11
+     nop
+    andi       $v0, $s0, 0x20
+    bnez       $v0, .LBattleModelAddPrims2_4
+     nop
+    mfc2       $v0, $24
+    nop
+    beqz       $v0, .LBattleModelAddPrims2_11
+     xor       $v0, $v0, $s6
+    bltz       $v0, .LBattleModelAddPrims2_11
+     nop
+.LBattleModelAddPrims2_4:
+    mfc2       $t0, $12
+    mfc2       $t1, $13
+    mfc2       $t2, $14
+    jal        BattleIsTriangleVisible2
+     nop
+    sw         $t0, 0x8($a3)
+    sw         $t1, 0x10($a3)
+    sw         $t2, 0x18($a3)
+    avsz3
+    mfc2       $t0, $7
+    nop
+    srav       $t0, $t0, $a2
+    sll        $t0, $t0, 2
+    addu       $t0, $t0, $a1
+    lw         $t1, 0x0($t0)
+    lui        $v0, 0xFF
+    ori        $v0, $v0, 0xFFFF
+    lui        $v1, 0x700
+    and        $t1, $t1, $v0
+    or         $t1, $t1, $v1
+    sw         $t1, 0x0($a3)
+    and        $v0, $a3, $v0
+    sw         $v0, 0x0($t0)
+    lw         $t0, -0x8($a0)
+    lh         $t1, -0x4($a0)
+    lh         $t2, -0x2($a0)
+    add        $t0, $t0, $s4
+    add        $t0, $t0, $s1
+    add        $t1, $t1, $s1
+    add        $t2, $t2, $s1
+    andi       $v0, $s0, 0x200
+    beqz       $v0, .LBattleModelAddPrims2_5
+     nop
+    xori       $t0, $t0, 0xFF00
+    xori       $t1, $t1, 0xFF00
+    xori       $t2, $t2, 0xFF00
+.LBattleModelAddPrims2_5:
+    sw         $t0, 0xC($a3)
+    sh         $t1, 0x14($a3)
+    sh         $t2, 0x1C($a3)
+    lh         $t0, -0xA($a0)
+    andi       $v0, $s0, 0x40
+    beqz       $v0, .LBattleModelAddPrims2_6
+     nop
+    srl        $v0, $t0, 8
+    andi       $v0, $v0, 0x19F
+    add        $v0, $v0, $s3
+    sh         $v0, 0x16($a3)
+    j          .LBattleModelAddPrims2_7
+     addu      $t1, $zero, $zero
+.LBattleModelAddPrims2_6:
+    sh         $s3, 0x16($a3)
+    andi       $v0, $s0, 0x100
+    beqz       $v0, .LBattleModelAddPrims2_7
+     addu      $t1, $zero, $zero
+    andi       $t1, $t0, 0xFF00
+    sll        $t1, $t1, 16
+.LBattleModelAddPrims2_7:
+    andi       $v0, $s0, 0x80
+    beqz       $v0, .LBattleModelAddPrims2_8
+     nop
+    lui        $v0, 0xFF00
+    and        $v0, $s2, $v0
+    lui        $v1, 0x2400
+    or         $v0, $v0, $v1
+    andi       $v1, $t0, 0xFF
+    or         $v0, $v0, $v1
+    sll        $v1, $v1, 8
+    or         $v0, $v0, $v1
+    sll        $v1, $v1, 8
+    or         $v0, $v0, $v1
+    andi       $v1, $s0, 0x10
+    bnez       $v1, .LBattleModelAddPrims2_9
+     andi      $v1, $s2, 0xFFFF
+    beqz       $v1, .LBattleModelAddPrims2_9
+     nop
+    mtc2       $v1, $8
+    mtc2       $v0, $6
+    nop
+    nop
+    dpcs
+    nop
+    nop
+    mfc2       $v0, $22
+    srl        $v1, $s2, 16
+    sll        $v1, $v1, 16
+    or         $v0, $v0, $v1
+    or         $v0, $v0, $t1
+    sw         $v0, 0x4($a3)
+    j          .LBattleModelAddPrims2_10
+     nop
+.LBattleModelAddPrims2_8:
+    lui        $v0, 0x2400
+    or         $v0, $v0, $s2
+.LBattleModelAddPrims2_9:
+    or         $v0, $v0, $t1
+    sw         $v0, 0x4($a3)
+.LBattleModelAddPrims2_10:
+    addiu      $a3, $a3, 0x20
+.LBattleModelAddPrims2_11:
+    bnez       $t8, .LBattleModelAddPrims2_3
+     addi      $t8, $t8, -0x1
+.LBattleModelAddPrims2_12:
+    lui        $at, 0x800D # address of .LBattleModelAddPrims2_21
+    ori        $at, $at, 0x8748
+    lw         $t8, 0x0($a0)
+    addiu      $a0, $a0, 0x4
+    beqz       $t8, .LBattleModelAddPrims2_22
+     addiu     $t8, $t8, -0x1
+    lh         $t4, 0x0($a0)
+    lh         $t5, 0x2($a0)
+    lh         $t6, 0x4($a0)
+    addu       $t4, $s5, $t4
+    addu       $t5, $s5, $t5
+    addu       $t6, $s5, $t6
+.LBattleModelAddPrims2_13:
+    lw         $t0, 0x0($s7)
+    lw         $t1, 0x4($s7)
+    addi       $s7, $s7, 0x8
+    lw         $v0, 0x0($t4)
+    lw         $v1, 0x4($t4)
+    add        $v0, $v0, $t0
+    add        $v1, $v1, $t1
+    mtc2       $v0, $0
+    mtc2       $v1, $1
+    lw         $v0, 0x0($t5)
+    lw         $v1, 0x4($t5)
+    add        $v0, $v0, $t0
+    add        $v1, $v1, $t1
+    mtc2       $v0, $2
+    mtc2       $v1, $3
+    lw         $v0, 0x0($t6)
+    lw         $v1, 0x4($t6)
+    add        $v0, $v0, $t0
+    add        $v1, $v1, $t1
+    mtc2       $v0, $4
+    mtc2       $v1, $5
+    addiu      $a0, $a0, 0x14
+    rtpt
+    lh         $t4, 0x0($a0)
+    lh         $t5, 0x2($a0)
+    lh         $t6, 0x4($a0)
+    addu       $t4, $s5, $t4
+    addu       $t5, $s5, $t5
+    addu       $t6, $s5, $t6
+    cfc2       $v0, $31
+    nclip
+    lui        $v1, 0x6
+    and        $v0, $v0, $v1
+    bnez       $v0, .LBattleModelAddPrims2_21
+     nop
+    andi       $v0, $s0, 0x20
+    bnez       $v0, .LBattleModelAddPrims2_14
+     nop
+    mfc2       $v0, $24
+    nop
+    beqz       $v0, .LBattleModelAddPrims2_14
+     xor       $v0, $v0, $s6
+    bltz       $v0, .LBattleModelAddPrims2_21
+     nop
+.LBattleModelAddPrims2_14:
+    lh         $t7, -0xE($a0)
+    nop
+    addu       $t7, $s5, $t7
+    lw         $v0, 0x0($t7)
+    lw         $v1, 0x4($t7)
+    add        $v0, $v0, $t0
+    add        $v1, $v1, $t1
+    mtc2       $v0, $0
+    mtc2       $v1, $1
+    mfc2       $t0, $12
+    mfc2       $t1, $13
+    mfc2       $t2, $14
+    rtps
+    mfc2       $t3, $14
+    jal        BattleIsQuadVisible2
+     nop
+    sw         $t0, 0x8($a3)
+    sw         $t1, 0x10($a3)
+    sw         $t2, 0x18($a3)
+    sw         $t3, 0x20($a3)
+    avsz4
+    mfc2       $t0, $7
+    nop
+    srav       $t0, $t0, $a2
+    sll        $t0, $t0, 2
+    addu       $t0, $t0, $a1
+    lw         $t1, 0x0($t0)
+    lui        $v0, 0xFF
+    ori        $v0, $v0, 0xFFFF
+    lui        $v1, 0x900
+    and        $t1, $t1, $v0
+    or         $t1, $t1, $v1
+    sw         $t1, 0x0($a3)
+    and        $v0, $a3, $v0
+    sw         $v0, 0x0($t0)
+    lw         $t0, -0xC($a0)
+    lh         $t1, -0x8($a0)
+    lh         $t2, -0x6($a0)
+    lh         $t3, -0x4($a0)
+    add        $t0, $t0, $s4
+    add        $t0, $t0, $s1
+    add        $t1, $t1, $s1
+    add        $t2, $t2, $s1
+    add        $t3, $t3, $s1
+    andi       $v0, $s0, 0x200
+    beqz       $v0, .LBattleModelAddPrims2_15
+     nop
+    xori       $t0, $t0, 0xFF00
+    xori       $t1, $t1, 0xFF00
+    xori       $t2, $t2, 0xFF00
+    xori       $t3, $t3, 0xFF00
+.LBattleModelAddPrims2_15:
+    sw         $t0, 0xC($a3)
+    sh         $t1, 0x14($a3)
+    sh         $t2, 0x1C($a3)
+    sh         $t3, 0x24($a3)
+    lh         $t0, -0x2($a0)
+    andi       $v0, $s0, 0x40
+    beqz       $v0, .LBattleModelAddPrims2_16
+     nop
+    srl        $v0, $t0, 8
+    andi       $v0, $v0, 0x19F
+    add        $v0, $v0, $s3
+    sh         $v0, 0x16($a3)
+    j          .LBattleModelAddPrims2_17
+     addu      $t1, $zero, $zero
+.LBattleModelAddPrims2_16:
+    sh         $s3, 0x16($a3)
+    andi       $v0, $s0, 0x100
+    beqz       $v0, .LBattleModelAddPrims2_17
+     addu      $t1, $zero, $zero
+    andi       $t1, $t0, 0xFF00
+    sll        $t1, $t1, 16
+.LBattleModelAddPrims2_17:
+    andi       $v0, $s0, 0x80
+    beqz       $v0, .LBattleModelAddPrims2_18
+     nop
+    lui        $v0, 0xFF00
+    and        $v0, $s2, $v0
+    lui        $v1, 0x2C00
+    or         $v0, $v0, $v1
+    andi       $v1, $t0, 0xFF
+    or         $v0, $v0, $v1
+    sll        $v1, $v1, 8
+    or         $v0, $v0, $v1
+    sll        $v1, $v1, 8
+    or         $v0, $v0, $v1
+    andi       $v1, $s0, 0x10
+    bnez       $v1, .LBattleModelAddPrims2_19
+     andi      $v1, $s2, 0xFFFF
+    beqz       $v1, .LBattleModelAddPrims2_19
+     nop
+    mtc2       $v1, $8
+    mtc2       $v0, $6
+    nop
+    nop
+    dpcs
+    nop
+    nop
+    mfc2       $v0, $22
+    srl        $v1, $s1, 16
+    sll        $v1, $v1, 16
+    or         $v0, $v0, $v1
+    or         $v0, $v0, $t1
+    sw         $v0, 0x4($a3)
+    j          .LBattleModelAddPrims2_20
+     nop
+.LBattleModelAddPrims2_18:
+    lui        $v0, 0x2C00
+    or         $v0, $v0, $s2
+.LBattleModelAddPrims2_19:
+    or         $v0, $v0, $t1
+    sw         $v0, 0x4($a3)
+.LBattleModelAddPrims2_20:
+    addiu      $a3, $a3, 0x28
+.LBattleModelAddPrims2_21:
+    bnez       $t8, .LBattleModelAddPrims2_13
+     addi      $t8, $t8, -0x1
+.LBattleModelAddPrims2_22:
+    lw         $ra, -0x24($sp)
+    lw         $s7, -0x20($sp)
+    lw         $s6, -0x1C($sp)
+    lw         $s5, -0x18($sp)
+    lw         $s4, -0x14($sp)
+    lw         $s3, -0x10($sp)
+    lw         $s2, -0xC($sp)
+    lw         $s1, -0x8($sp)
+    lw         $s0, -0x4($sp)
+    jr         $ra
+     addu      $v0, $a3, $zero
+endlabel BattleModelAddPrims2
+
+glabel BattleIsTriangleVisible2
+    sll        $v0, $t0, 16
+    bltz       $v0, .LBattleIsTriangleVisible2_1
+     lui       $v1, 0x140
+    slt        $v0, $v0, $v1
+    bnez       $v0, .LBattleIsTriangleVisible2_2
+     sll       $v0, $t1, 16
+    slt        $v0, $v0, $v1
+    bnez       $v0, .LBattleIsTriangleVisible2_2
+     sll       $v0, $t2, 16
+    slt        $v0, $v0, $v1
+    bnez       $v0, .LBattleIsTriangleVisible2_2
+     nop
+    jr         $at
+     nop
+.LBattleIsTriangleVisible2_1:
+    sll        $v0, $t1, 16
+    bgez       $v0, .LBattleIsTriangleVisible2_2
+     sll       $v0, $t2, 16
+    bgez       $v0, .LBattleIsTriangleVisible2_2
+     nop
+    jr         $at
+     nop
+.LBattleIsTriangleVisible2_2:
+    bltz       $t0, .LBattleIsTriangleVisible2_3
+     lui       $v1, 0xA6
+    slt        $v0, $t0, $v1
+    bnez       $v0, .LBattleIsTriangleVisible2_4
+     slt       $v0, $t1, $v1
+    bnez       $v0, .LBattleIsTriangleVisible2_4
+     slt       $v0, $t2, $v1
+    bnez       $v0, .LBattleIsTriangleVisible2_4
+     nop
+    jr         $at
+     nop
+.LBattleIsTriangleVisible2_3:
+    bgez       $t1, .LBattleIsTriangleVisible2_4
+     nop
+    bgez       $t2, .LBattleIsTriangleVisible2_4
+     nop
+    jr         $at
+     nop
+.LBattleIsTriangleVisible2_4:
+    jr         $ra
+     nop
+endlabel BattleIsTriangleVisible2
+
+glabel BattleIsQuadVisible2
+    sll        $v0, $t0, 16
+    bltz       $v0, .LBattleIsQuadVisible2_1
+     lui       $v1, 0x140
+    slt        $v0, $v0, $v1
+    bnez       $v0, .LBattleIsQuadVisible2_2
+     sll       $v0, $t1, 16
+    slt        $v0, $v0, $v1
+    bnez       $v0, .LBattleIsQuadVisible2_2
+     sll       $v0, $t2, 16
+    slt        $v0, $v0, $v1
+    bnez       $v0, .LBattleIsQuadVisible2_2
+     sll       $v0, $t3, 16
+    slt        $v0, $v0, $v1
+    bnez       $v0, .LBattleIsQuadVisible2_2
+     nop
+    jr         $at
+     nop
+.LBattleIsQuadVisible2_1:
+    sll        $v0, $t1, 16
+    bgez       $v0, .LBattleIsQuadVisible2_2
+     sll       $v0, $t2, 16
+    bgez       $v0, .LBattleIsQuadVisible2_2
+     sll       $v0, $t3, 16
+    bgez       $v0, .LBattleIsQuadVisible2_2
+     nop
+    jr         $at
+     nop
+.LBattleIsQuadVisible2_2:
+    bltz       $t0, .LBattleIsQuadVisible2_3
+     lui       $v1, 0xA6
+    slt        $v0, $t0, $v1
+    bnez       $v0, .LBattleIsQuadVisible2_4
+     slt       $v0, $t1, $v1
+    bnez       $v0, .LBattleIsQuadVisible2_4
+     slt       $v0, $t2, $v1
+    bnez       $v0, .LBattleIsQuadVisible2_4
+     slt       $v0, $t3, $v1
+    bnez       $v0, .LBattleIsQuadVisible2_4
+     nop
+    jr         $at
+     nop
+.LBattleIsQuadVisible2_3:
+    bgez       $t1, .LBattleIsQuadVisible2_4
+     nop
+    bgez       $t2, .LBattleIsQuadVisible2_4
+     nop
+    bgez       $t3, .LBattleIsQuadVisible2_4
+     nop
+    jr         $at
+     nop
+.LBattleIsQuadVisible2_4:
+    jr         $ra
+     nop
+endlabel BattleIsQuadVisible2

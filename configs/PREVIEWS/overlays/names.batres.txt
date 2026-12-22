@@ -1,0 +1,21 @@
+/* Names only the C of this module uses (linker addresses). */
+g_BatresShared = 0x80076560;
+Savemap = 0x8009C720;
+BattleActionQueueAdd = 0x800A32BC;
+BattleRunFrame = 0x800A3474;
+BattleGiveApToEquippedMateria = 0x800A4CC4;
+BattleReleaseUnitReservedItems = 0x800A5998;
+BattleRunUnitScript = 0x800A6320;
+BattleQueueEvent = 0x800A7688;
+BattleGetRndItemIdForSteal = 0x800B167C;
+BattleQueueMessage = 0x800B17D8;
+BattleStopAllSounds = 0x800BC0F8;
+BattleBannerSetMessage = 0x800DD43C;
+g_BattleWork = 0x800F544C;
+g_BattleState = 0x800F7A04;
+g_BattleVictoryMusicPending = 0x800F9D18;
+g_BattleData = 0x80162C50;
+g_BattlePartyIDs = 0x80162DD4;
+g_BattleGameOverMusicPending = 0x801631C4;
+g_BattleItemList = 0x801667FC;
+g_BattleSquareSavedMember = 0x80166F7C;

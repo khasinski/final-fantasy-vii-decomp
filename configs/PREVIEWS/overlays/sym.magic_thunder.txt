@@ -1,0 +1,9 @@
+MAGIC_Thunder = 0x801B0000; // type:func
+ThunderRenderModel = 0x801B0020; // type:func
+ThunderSpawnBolt = 0x801B0350; // type:func
+ThunderAttachToTarget = 0x801B05A4; // type:func
+ThunderDoubleBufferFlip = 0x801B066C; // type:func
+ThunderMainSetup = 0x801B06CC; // type:func
+thunder_texture = 0x801B0DAC;
+thunder_prim_buffer = 0x801C0E78; // absolute:True
+thunder_buffer_ptr = 0x801E0E78; // absolute:True

@@ -1,0 +1,119 @@
+name: battle (BATTLE/BATTLE.BIN) - Final Fantasy VII (USA) SAMPLER
+sha1: ef5ee241194a84b9e63a4d01c815f01400b51ded
+options:
+  basename: battle
+  target_path: original/SAMPLER/overlays/battle.bin
+  base_path: ../../..
+  platform: psx
+  compiler: GCC
+
+  asm_path: asm/SAMPLER/overlays/battle
+  src_path: src/SAMPLER/overlays/battle
+  build_path: build/SAMPLER
+
+  ld_script_path: linkers/SAMPLER/overlays/battle.ld
+  ld_wildcard_sections: True
+  hasm_in_src_path: True
+
+  migrate_rodata_to_functions: True
+  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  disassemble_all: True
+  find_file_boundaries: True
+
+  # Overlays share main's $gp.
+  gp_value: 0x80050CA0
+
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+
+  symbol_addrs_path:
+    - configs/SAMPLER/sym.main.txt
+    - configs/SAMPLER/overlays/sym.battle.txt
+
+  undefined_funcs_auto_path: linkers/SAMPLER/overlays/undefined_funcs_auto.battle.txt
+  undefined_syms_auto_path: linkers/SAMPLER/overlays/undefined_syms_auto.battle.txt
+
+  subalign: 4
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  ld_bss_is_noload: True
+
+# Retail counterpart: battle (BATTLE/BATTLE.X)
+# Loaded at 0x800A0000; 0xb8b44 bytes decompressed. Layout is a first
+# guess (tools/scripts/gen_overlay_configs.py): text 0x7B0..0x28624.
+segments:
+  - name: battle
+    type: code
+    start: 0x0
+    vram: 0x800A0000
+    align: 4
+    subalign: 4
+    bss_size: 0x892D4
+    subsegments:
+      - [0x0, .rodata, battle]
+      - [0x1AC, .rodata, battle_damage]
+      - [0x1C4, .rodata, battle_scene]
+      - [0x200, .rodata, battle_popup]
+      - [0x208, .rodata, battle_anim]
+      - [0x418, .rodata, battle_camera]
+      - [0x504, .rodata, battle_matrix]
+      - [0x534, .rodata, battle_menu]
+      - [0x7B0, c, battle]
+      - [0x412C, c, battle_damage]
+      - [0x4BD0, c, battle_scene]
+      - [0x9744, c, battle_popup]
+      - [0xB464, c, battle_callback]
+      - [0xBCD4, c, battle_anim]
+      - [0xF660, c, battle_model]
+      - [0xFDF8, c, battle_camera]
+      - [0x13228, hasm, battle_icache]
+      - [0x14230, hasm, battle_draw]
+      - [0x15138, c, battle_flash]
+      - [0x1591C, c, battle_hit]
+      - [0x16480, c, battle_event]
+      - [0x16944, c, battle_anim_read]
+      - [0x170E4, c, battle_glitter]
+      - [0x17EFC, hasm, battle_sprite]
+      - [0x18030, c, battle_hit_sprite]
+      - [0x183B4, hasm, battle_sprite_anim]
+      - [0x18580, c, battle_matrix]
+      - [0x19010, c, battle_vram]
+      - [0x192D0, hasm, battle_draw2]
+      - [0x19D9C, c, battle_view]
+      - [0x1B1E8, c, battle_menu]
+      - [0x24E50, c, battle_window]
+      - [0x27D38, c, battle_sys]
+      - [0x28624, .data, battle]
+      - [0x28688, .data, battle_scene]
+      - [0x287CC, .data, battle_popup]
+      - [0x28808, .data, battle_anim]
+      - [0x288A8, .data, battle_model]
+      - [0x28B0C, .data, battle_camera]
+      - [0x2C754, .data, battle_flash]
+      - [0x2C92C, .data, battle_hit]
+      - [0x2CB6C, .data, battle_event]
+      - [0x2CB78, .data, battle_glitter]
+      - [0x2CB90, .data, battle_hit_sprite]
+      - [0x2D2DC, .data, battle_matrix]
+      - [0x2D33C, .data, battle_menu]
+      - [0x2F81C, .data, battle_window]
+      - [0x2F84C, .data, battle_sys]
+      - { type: .bss, vram: 0x800CF870, name: battle }
+      - { type: .bss, vram: 0x800CF8D8, name: battle_damage }
+      - { type: .bss, vram: 0x800CF9F8, name: battle_scene }
+      - { type: .bss, vram: 0x800CFA00, name: battle_popup }
+      - { type: .bss, vram: 0x800CFA08, name: battle_event }
+      - { type: .bss, vram: 0x800CFB48, name: battle_view }
+
+  - [0x2F870]

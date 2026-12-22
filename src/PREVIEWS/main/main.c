@@ -1,0 +1,587 @@
+//! PSYQ=3.3 G=0 COMM=true
+
+#include "main/main_private.h"
+#include "unzip.h"
+#include <kernel.h>
+#include <libapi.h>
+#include <libetc.h>
+#include <libspu.h>
+
+// Where the modules are loaded
+#define MODULE_ADDR ((u_long*)0x800A0000)
+#define MODULE_PACKED_ADDR ((u_long*)0x80180000)
+#define NEXT_MODULE_PACKED_ADDR ((u_long*)0x801C0000)
+
+extern s32 g_WorldMapExitAction; // what to do when leaving the world map
+
+Yamada yama_sound_instr_all = {231, 483232};
+Yamada yama_sound_effect = {467, 51200};
+Yamada yama_sound_instr_dat = {492, 8192};
+Yamada yama_sound_instr2_all = {496, 251120};
+Yamada yama_sound_instr2_dat = {619, 8192};
+Yamada yama_field_field = {51800, 73519};
+Yamada yama_world_world = {700, 28};
+Yamada yama_field_ending = {53274, 23468};
+Yamada yama_mini_condor = {124990, 39601};
+Yamada yama_mini_snobo = {124800, 74789};
+Yamada yama_mini_snobo2 = {126030, 74120};
+Yamada yama_field_dschange = {53271, 5996};
+Yamada yama_mini_chocobo = {123600, 36672};
+Yamada yama_mini_jet = {125430, 14056};
+Yamada yama_mini_submar = {125360, 30239};
+Yamada yama_mini_highway = {123000, 34143};
+
+void AkaoPlaySoundEffect(u16 soundId) {
+    g_AkaoCmd.opcode = AKAO_STOP_ALL_SOUNDS;
+    AkaoExec();
+    g_AkaoCmd.opcode = AKAO_PLAY_SOUND;
+    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+    g_AkaoCmd.params[1] = soundId;
+    AkaoExec();
+}
+
+static void RunBattle(void) {
+    g_AkaoCmd.opcode = AKAO_SAVE_STATE;
+    AkaoExec();
+    if (!(Savemap.memory_bank_4[97] & 0x30)) {
+        AkaoPlaySoundEffect(SFX_BATTLE_SWIRL);
+    }
+    g_BattleParams.sceneId = g_FieldState.eventCmdParam;
+    g_BattleParams.mode = g_FieldState.battleMode2;
+    g_BattleParams.mode = g_BattleModeFlags | g_BattleParams.mode;
+    SysRunBattleModules();
+    g_BattleModeFlags = 0;
+}
+
+static void LoadInstr2(void) {
+    SystemLoadFileBySector(yama_sound_instr2_dat.loc, yama_sound_instr2_dat.len, (u_long*)0x800E0000, NULL);
+
+    while (1) {
+        if (SystemCdromReadChain() == 0) {
+            break;
+        }
+    }
+
+    SystemLoadFileBySector(yama_sound_instr2_all.loc, yama_sound_instr2_all.len, MODULE_ADDR, NULL);
+
+    while (1) {
+        if (SystemCdromReadChain() == 0) {
+            break;
+        }
+    }
+
+    AkaoLoadInstr2((u32*)MODULE_ADDR, (u32*)0x800E0000);
+}
+
+void HandleWorld(void) {}
+
+// Fades the last picture of the previous screen while the next one loads.
+void SysBgFadeRender(void) {
+    if (g_BgFadeMode) {
+        g_RenderBufferIndex++;
+        g_RenderBufferIndex &= 1;
+        SysFadeBgUpdate();
+        PutDispEnv(&g_DispEnvs[g_RenderBufferIndex]);
+        PutDrawEnv(&g_DrawEnvs[g_RenderBufferIndex]);
+        DrawOTag(&g_FadeOT[g_RenderBufferIndex]);
+    }
+}
+
+static void VSyncCallbackFunc(void) {
+    switch (g_VSyncRenderMode) {
+    case VSYNC_RENDER_NONE:
+        break;
+    case VSYNC_RENDER_BG_FADE:
+        SysBgFadeRender();
+        break;
+    case VSYNC_RENDER_BATTLE:
+        BattleMenuVsyncUpdate();
+        break;
+    case VSYNC_RENDER_SWIRL:
+        SysBattleSwirlRender();
+        break;
+    case VSYNC_RENDER_BATTLE_RESULT:
+        SysMenuDrawBattleResult();
+        break;
+    }
+    if (!g_BattlePaused && !g_SavemapBusy) {
+        Savemap.game_timer_fraction += 1092; // 65536 / 1092 = ~60
+        if (Savemap.game_timer_fraction >> 16) {
+            Savemap.time++;
+            Savemap.game_timer_fraction &= 0xFFFF;
+        }
+        Savemap.countdown_timer_fraction += 1092;
+        if (Savemap.countdown_timer_fraction >> 16) {
+            if (!(Savemap.memory_bank_1[95] & 2)) {
+                if (Savemap.countdown_timer_seconds != 0) {
+                    Savemap.countdown_timer_seconds--;
+                }
+            } else {
+                Savemap.countdown_timer_seconds++;
+            }
+            Savemap.countdown_timer_fraction &= 0xFFFF;
+        }
+    }
+    g_VSyncFlag = 1;
+}
+
+static void SysInitBase(void) {
+    SetMem(2);
+    StopCallback();
+    ResetCallback();
+    ResetGraph(0);
+    SpuInit();
+    g_VSyncRenderMode = VSYNC_RENDER_NONE;
+    VSyncCallback(VSyncCallbackFunc);
+    SetGraphDebug(0);
+    SetDispMask(0);
+    InitGeom();
+}
+
+static void SysInitDispenvDrawenv(void) {
+    SetDefDispEnv(&g_DispEnvs[0], 0, 232, 320, 240);
+    SetDefDispEnv(&g_DispEnvs[1], 0, 0, 320, 240);
+    SetDefDrawEnv(&g_DrawEnvs[0], 0, 8, 320, 224);
+    SetDefDrawEnv(&g_DrawEnvs[1], 0, 240, 320, 224);
+    g_DrawEnvs[0].dtd = 1;
+    g_DrawEnvs[1].dtd = 1;
+    g_DrawEnvs[0].isbg = 0;
+    g_DrawEnvs[1].isbg = 0;
+    PutDispEnv(&g_DispEnvs[0]);
+    PutDrawEnv(&g_DrawEnvs[0]);
+}
+
+static void HandleField(void) {
+    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+        if (g_PrevGameState != GAMESTATE_BATTLE) {
+            SystemLoadFileBySector(yama_field_field.loc, yama_field_field.len, MODULE_PACKED_ADDR, NULL);
+            while (1) {
+                if (SystemCdromReadChain() == 0) {
+                    break;
+                }
+            }
+            SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+        } else {
+            while (1) {
+                if (SystemCdromReadChain() == 0) {
+                    break;
+                }
+            }
+            SysGzipBinDecompress((GzHeader*)NEXT_MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+        }
+    }
+    FIELD_Init();
+    FIELD_Main();
+}
+
+static void ResetFieldPreload(void) {
+    g_IsFieldLoading = 0;
+    g_FieldPreloadedMapId = 0;
+}
+
+static void AkaoInit(void) {
+    SystemLoadFileBySector(yama_sound_instr_all.loc, yama_sound_instr_all.len, (u_long*)0x800F0000, NULL);
+    do {
+    } while (SystemCdromReadChain());
+    SystemLoadFileBySector(yama_sound_effect.loc, yama_sound_effect.len, (u_long*)0x801B0000, NULL);
+    do {
+    } while (SystemCdromReadChain());
+    SystemLoadFileBySector(yama_sound_instr_dat.loc, yama_sound_instr_dat.len, (u_long*)0x801BC800, NULL);
+    do {
+    } while (SystemCdromReadChain());
+    AkaoStart((u32*)0x800F0000, (u32*)0x801BC800);
+    AkaoLoadEffect((u32*)0x801B0000);
+}
+
+static void InitWorldFromSavemap(void) {
+    s32 modelId;
+    s32 state;
+
+    state = g_GameState;
+    if (state == GAMESTATE_WORLD) {
+        Savemap.worldmap_exit_action = 2;
+        Savemap.current_module = GAMESTATE_WORLD;
+    } else {
+        Savemap.worldmap_exit_action = 0;
+        Savemap.current_module = GAMESTATE_FIELD;
+    }
+    Savemap.current_location_id = g_FieldCurrentMap;
+    modelId = g_PlayerModelId;
+    Savemap.field_x = g_FieldEntity[modelId].PosX >> 12;
+    Savemap.field_y = g_FieldEntity[modelId].PosY >> 12;
+    Savemap.field_triangle = g_FieldEntity[modelId].PosI;
+    Savemap.field_direction = g_FieldEntity[modelId].MoveDir;
+    Savemap.step_id = g_FieldStepId;
+    Savemap.step_offset = g_FieldStepOffset;
+}
+
+static void InitFieldFromSavemap(void) {
+    s32 exitAction;
+
+    exitAction = Savemap.worldmap_exit_action;
+    g_GameState = Savemap.current_module;
+    g_WorldMapExitAction = exitAction;
+    if (g_GameState == 0) {
+        g_GameState = GAMESTATE_FIELD;
+    }
+    g_FieldCurrentMap = Savemap.current_location_id;
+    g_FieldState.prevFieldId = Savemap.current_location_id;
+    g_FieldState.pcPosX = Savemap.field_x;
+    g_FieldState.pcPosY = Savemap.field_y;
+    g_FieldState.pcPosI = Savemap.field_triangle;
+    g_FieldState.pcDirection = Savemap.field_direction;
+    g_FieldStepId = Savemap.step_id;
+    g_FieldStepOffset = Savemap.step_offset;
+}
+
+void SysInitNewGame(void) {
+    Savemap.memory_bank_4[0] = 1;
+    Savemap.worldmap_exit_action = 0;
+    Savemap.current_module = GAMESTATE_FIELD;
+    Savemap.current_location_id = 3;
+    Savemap.field_x = 0;
+    Savemap.field_y = 0;
+    Savemap.field_triangle = 0;
+    Savemap.field_direction = 0;
+    Savemap.step_id = 0;
+    Savemap.step_offset = 0;
+}
+
+void main(void) {
+    char name[9] = "battle.x";
+    RECT rect = {0, 0, 480, 472};
+    u16 minigameResult;
+
+    SysInitBase();
+    SysCdromInit();
+    SysLoadKernel();
+    do {
+        SysBattleModeReset();
+        g_BattleLoadFlags = 0;
+        AkaoInit();
+        InputInit();
+        {
+            AkaoCmd* cmd = &g_AkaoCmd;
+            cmd->opcode = AKAO_VOLUME_SET;
+            cmd->params[0] = AKAO_VOL_MAX;
+            AkaoExec();
+        }
+        ClearImage(&rect, 0, 0, 0);
+        SysMenuInit();
+        ResetFieldPreload();
+        SysSavemapReset();
+        SysLoadInitialSavemap();
+        SysMenuInit();
+        SysSavemapReset();
+        SysInitNewGame();
+        SysMenuLoadPartyLimits();
+        while (1) {
+            if (Savemap.memory_bank_4[0] != SYS_GetDiskNo()) {
+                SysCdromLoadFile(yama_field_dschange.loc, yama_field_dschange.len, MODULE_ADDR, NULL);
+                if (DSCHANGE_WaitDiskLoop(Savemap.memory_bank_4[0]) == 1) {
+                    g_FieldState.eventCmd = EVTCMD_NONE;
+                    break;
+                }
+            }
+            SysInitDispenvDrawenv();
+            g_EncounterTriggered = 0;
+            g_EncounterCheckTimer = 0;
+            g_EncounterDanger = 0;
+            InitFieldFromSavemap();
+            g_PrevGameState = 0;
+            do {
+                switch (g_GameState) {
+                case GAMESTATE_FIELD:
+                    HandleField();
+                    break;
+                case GAMESTATE_BATTLE:
+                case GAMESTATE_BROM:
+                    Savemap.memory_bank_1[24] += 1;
+                    if (!Savemap.memory_bank_1[24]) {
+                        Savemap.memory_bank_1[25] += 1;
+                    }
+                    if (g_PartyUpdatedByFieldScript == 1) {
+                        SysMenuLoadParty();
+                        SysMenuLoadPartyLimits();
+                        g_PartyUpdatedByFieldScript = 0;
+                    }
+                    if (g_PrevGameState == GAMESTATE_FIELD) {
+                        if (!g_BattleLock) {
+                            if (g_FieldState.nextBattleMusic) {
+                                AkaoCmd* cmd = &g_AkaoCmd;
+                                cmd->opcode = AKAO_PLAY_MUSIC_SAVE_CURR;
+                                cmd->params[0] = (u_long)g_FieldState.nextBattleMusic;
+                                AkaoExec();
+                            }
+                            g_NextModuleDst = NEXT_MODULE_PACKED_ADDR;
+                            g_NextModuleLoc = yama_field_field.loc;
+                            g_NextModuleLen = yama_field_field.len;
+                            RunBattle();
+                            if (g_BattleParams.mode & 8) {
+                                Savemap.memory_bank_1[26] += 1;
+                                if (!Savemap.memory_bank_1[26]) {
+                                    Savemap.memory_bank_1[27] += 1;
+                                }
+                            }
+                        }
+                        if (g_BattleParams.mode & 1) {
+                            if (!g_FieldState.battleMode1) {
+                                g_FieldState.eventCmd = EVTCMD_GAME_OVER;
+                                g_BattleParams.mode = 0;
+                            }
+                        }
+                        g_PrevGameState = GAMESTATE_BATTLE;
+                        g_GameState = GAMESTATE_FIELD;
+                    } else {
+                        if (g_WorldBattleParams & 0x80000000) { // Pre-emptive battle
+                            g_BattleModeFlags = 4;
+                        } else {
+                            g_BattleModeFlags = 0;
+                        }
+                        g_NextModuleDst = NEXT_MODULE_PACKED_ADDR;
+                        g_FieldState.eventCmdParam = g_WorldBattleParams;
+                        g_NextModuleLoc = yama_world_world.loc;
+                        g_NextModuleLen = yama_world_world.len;
+                        RunBattle();
+                        if (g_BattleParams.mode & 8) {
+                            Savemap.memory_bank_1[26] += 1;
+                            if (!Savemap.memory_bank_1[26]) {
+                                Savemap.memory_bank_1[27] += 1;
+                            }
+                        } else if (g_BattleParams.mode & 1) {
+                            g_BattleParams.mode = 0;
+                            g_FieldState.eventCmd = EVTCMD_GAME_OVER;
+                        } else if (g_WorldBattleParams & 0x40000000) { // Yuffie battle
+                            while (g_VSyncRenderMode != VSYNC_RENDER_NONE) {
+                            }
+                            g_PrevGameState = GAMESTATE_FIELD;
+                            g_GameState = GAMESTATE_FIELD;
+                            break;
+                        }
+                        g_PrevGameState = GAMESTATE_BATTLE;
+                        g_GameState = GAMESTATE_WORLD;
+                    }
+                    break;
+                case GAMESTATE_LOAD_INSTR2:
+                    LoadInstr2();
+                    g_FieldState.movieCommandState = MOVCMD_DONE;
+                    g_PrevGameState = GAMESTATE_LOAD_INSTR2;
+                    g_GameState = GAMESTATE_FIELD;
+                    break;
+                case GAMESTATE_MENU:
+                    while (g_VSyncRenderMode != VSYNC_RENDER_NONE) {
+                    }
+                    while (DrawSync(1)) {
+                    }
+                    InitWorldFromSavemap();
+                    if (g_PartyUpdatedByFieldScript == 1) {
+                        SysMenuLoadParty();
+                        SysMenuLoadPartyLimits();
+                        g_PartyUpdatedByFieldScript = 0;
+                    }
+                    switch (g_FieldState.eventCmd) {
+                    case EVTCMD_CHAR_NAME_ENTRY:
+                        HandleNameMenu(g_FieldState.eventCmdParam);
+                        break;
+                    case EVTCMD_PARTY_SELECT:
+                        HandlePartySelectMenu(g_FieldState.eventCmdParam);
+                        SysMenuLoadParty();
+                        SysMenuLoadPartyLimits();
+                        break;
+                    case EVTCMD_SHOP:
+                        HandleShopMenu(g_FieldState.eventCmdParam);
+                        break;
+                    case EVTCMD_PARTY_MENU:
+                        if (g_FieldState.eventCmdParam == 1) {
+                            SysMenuShow(g_MenuTutorial);
+                        } else {
+                            SysMenuShow(NULL);
+                            g_FieldState.eventCmd = EVTCMD_NONE;
+                        }
+                        break;
+                    case EVTCMD_SAVE_SCREEN:
+                        HandleSaveMenu();
+                        break;
+                    case EVTCMD_BACKUP_MATERIA:
+                        HandleBackupCharacterMateria(g_FieldState.eventCmdParam);
+                        break;
+                    case EVTCMD_RESTORE_MATERIA:
+                        HandleRestoreCharacterMateria(g_FieldState.eventCmdParam);
+                        break;
+                    }
+                    FIELD_Init();
+                    g_FieldState.movieCommandState = MOVCMD_DONE;
+                    g_PrevGameState = GAMESTATE_MENU;
+                    g_GameState = GAMESTATE_FIELD;
+                    break;
+                case GAMESTATE_MENU_COMMANND:
+                    InitWorldFromSavemap();
+                    switch (g_FieldState.eventCmd) {
+                    case EVTCMD_YUFFIE_STEALS_MATERIA:
+                        HandleStealAllMateria();
+                        break;
+                    case EVTCMD_YUFFIE_RETURNS_MATERIA:
+                        HandleReturnStolenMateria();
+                        break;
+                    case EVTCMD_REMOVE_CHARS_MATERIA_ACCESSORY:
+                        HandleUnequipCharacterMateria(g_FieldState.eventCmdParam);
+                        break;
+                    case EVTCMD_SCALE_PARTY_HP:
+                        HandleScalePartyHp();
+                        break;
+                    case EVTCMD_MASTER_MATERIA_CHECK:
+                        HandleMasterMateriaCheck(g_FieldState.eventCmdParam);
+                        break;
+                    case EVTCMD_ADD_MASTER_MATERIA:
+                        HandleAddMasterMateria(g_FieldState.eventCmdParam);
+                        break;
+                    case EVTCMD_JENOVA_SYNTH_COPY_LEVELS:
+                        SnapshotPartyLevels();
+                        break;
+                    }
+                    if (g_FieldState.eventCmd != EVTCMD_LOAD_INSTR2) {
+                        FIELD_Init();
+                    }
+                    g_FieldState.movieCommandState = MOVCMD_DONE;
+                    g_PrevGameState = GAMESTATE_MENU_COMMANND;
+                    g_GameState = GAMESTATE_FIELD;
+                    break;
+                case GAMESTATE_CHANGE_DISK:
+                    if (Savemap.memory_bank_4[0] != SYS_GetDiskNo()) {
+                        SysCdromLoadFile(yama_field_dschange.loc, yama_field_dschange.len, MODULE_ADDR, NULL);
+                        if (DSCHANGE_WaitDiskLoop(Savemap.memory_bank_4[0]) == 1) {
+                            g_FieldState.eventCmd = EVTCMD_TITLE_SCREEN;
+                            break;
+                        }
+                    }
+                    SysInitDispenvDrawenv();
+                    g_FieldState.movieCommandState = MOVCMD_DONE;
+                    g_PrevGameState = GAMESTATE_CHANGE_DISK;
+                    g_GameState = GAMESTATE_FIELD;
+                    break;
+                case GAMESTATE_HIGHWAY:
+                    SystemLoadFileBySector(yama_mini_highway.loc, yama_mini_highway.len, MODULE_PACKED_ADDR, NULL);
+                    while (SystemCdromReadChain()) {
+                    }
+                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    MINI_Highway();
+                    g_PrevGameState = GAMESTATE_HIGHWAY;
+                    g_GameState = GAMESTATE_FIELD;
+                    g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+                    break;
+                case GAMESTATE_CHOCOBO:
+                    SystemLoadFileBySector(yama_mini_chocobo.loc, yama_mini_chocobo.len, MODULE_PACKED_ADDR, NULL);
+                    while (SystemCdromReadChain()) {
+                    }
+                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    MINI_Chocobo();
+                    g_PrevGameState = GAMESTATE_CHOCOBO;
+                    g_GameState = GAMESTATE_FIELD;
+                    g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+                    break;
+                case GAMESTATE_SNOWBOARD1:
+                    SystemLoadFileBySector(yama_mini_snobo.loc, yama_mini_snobo.len, MODULE_PACKED_ADDR, NULL);
+                    while (SystemCdromReadChain()) {
+                    }
+                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    MINI_Snobo();
+                    g_PrevGameState = GAMESTATE_SNOWBOARD1;
+                    g_GameState = GAMESTATE_FIELD;
+                    g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+                    break;
+                case GAMESTATE_SNOWBOARD2:
+                    SystemLoadFileBySector(yama_mini_snobo2.loc, yama_mini_snobo2.len, MODULE_PACKED_ADDR, NULL);
+                    while (SystemCdromReadChain()) {
+                    }
+                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    MINI_Snobo2();
+                    g_PrevGameState = GAMESTATE_SNOWBOARD2;
+                    g_GameState = GAMESTATE_FIELD;
+                    g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+                    break;
+                case GAMESTATE_FORTCONDOR:
+                    SystemLoadFileBySector(yama_mini_condor.loc, yama_mini_condor.len, MODULE_PACKED_ADDR, NULL);
+                    while (SystemCdromReadChain()) {
+                    }
+                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    MINI_Condor();
+                    g_PrevGameState = GAMESTATE_FORTCONDOR;
+                    g_GameState = GAMESTATE_FIELD;
+                    g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+                    break;
+                case GAMESTATE_JET:
+                    SystemLoadFileBySector(yama_mini_jet.loc, yama_mini_jet.len, MODULE_PACKED_ADDR, NULL);
+                    while (SystemCdromReadChain()) {
+                    }
+                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    minigameResult = MINI_Jet();
+                    Savemap.memory_bank_2[98] = minigameResult;
+                    Savemap.memory_bank_2[99] = minigameResult >> 8;
+                    g_PrevGameState = GAMESTATE_JET;
+                    g_GameState = GAMESTATE_FIELD;
+                    g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+                    break;
+                case GAMESTATE_SUBMARIME:
+                    SystemLoadFileBySector(yama_mini_submar.loc, yama_mini_submar.len, MODULE_PACKED_ADDR, NULL);
+                    while (SystemCdromReadChain()) {
+                    }
+                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    minigameResult = MINI_Submar(Savemap.memory_bank_4[93]);
+                    Savemap.memory_bank_4[94] = minigameResult;
+                    Savemap.memory_bank_4[95] = minigameResult >> 8;
+                    g_PrevGameState = GAMESTATE_SUBMARIME;
+                    g_GameState = GAMESTATE_FIELD;
+                    g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+                    break;
+                }
+            } while (g_FieldState.eventCmd != EVTCMD_PLAY_ENDING_FMV && g_FieldState.eventCmd != EVTCMD_GAME_OVER &&
+                     g_FieldState.eventCmd != EVTCMD_TITLE_SCREEN);
+
+            if (g_FieldState.eventCmd == EVTCMD_PLAY_ENDING_FMV) {
+                SysCdromLoadFile(yama_field_ending.loc, yama_field_ending.len, MODULE_ADDR, NULL);
+                ENDING_Loop(1);
+                break;
+            }
+            if (g_FieldState.eventCmd == EVTCMD_GAME_OVER) {
+                if (!Savemap.memory_bank_1[238]) {
+                    AkaoExec();
+                    SysCdromLoadFile(yama_field_dschange.loc, yama_field_dschange.len, MODULE_ADDR, NULL);
+                    DSCHANGE_GameOver();
+                }
+                {
+                    AkaoCmd* cmd = &g_AkaoCmd;
+                    cmd->opcode = AKAO_VOLUME_SET;
+                    cmd->params[0] = AKAO_VOL_MAX;
+                    AkaoExec();
+                }
+                break;
+            }
+            if (g_FieldState.eventCmd == EVTCMD_TITLE_SCREEN) {
+                g_FieldState.eventCmd = EVTCMD_NONE;
+                break;
+            }
+        }
+        SysCdromShutdown();
+        AkaoDeinit();
+    } while (g_FieldState.eventCmd != EVTCMD_GAME_OVER);
+
+    DrawSync(0);
+    g_AkaoCmd.opcode = AKAO_STOP_MUSIC;
+    AkaoExec();
+    SetDispMask(0);
+    VSync(60);
+    StopRCnt(RCntCNT0);
+    StopRCnt(RCntCNT1);
+    StopRCnt(RCntCNT2);
+    StopRCnt(RCntCNT3);
+    AkaoDeinit();
+    SpuQuit();
+    ResetGraph(3);
+    CdFlush();
+    PadStop();
+    VSyncCallback(NULL);
+    StopCallback();
+    _96_remove();
+    _96_init();
+    LoadExec("cdrom:\\MINT\\MENU.EXE;1", 0x801FFF00, 0);
+}

@@ -1,0 +1,514 @@
+//! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
+
+#include "main/main_private.h"
+#include "battle/battle.h"
+
+typedef struct {
+    s32 dataOffsets[3];
+    u16 itemOffsets[6];
+    u8 itemToType[5];
+    u8 pad_1[3];
+    u8 magicTypeOffsets[4];
+    u8 typeToSection[16];
+    u8 pad_2[4];
+} KernelTextMaps;
+
+static const KernelTextMaps kernel_maps = {
+    // dataOffsets: first AttackData of each kind
+    {MAGIC_START, SUMMON_START, ENEMY_SKILL_START},
+    // itemOffsets: first item id of each kind, items, weapons, armor, accessories and materia
+    {0, 128, 256, 288, 384, 65535},
+    // itemToType: the string type of each kind of item
+    {STRING_ITEM, STRING_WEAPON, STRING_ARMOR, STRING_ACCESSORY, STRING_MATERIA},
+    {0, 0, 0},
+    // magicTypeOffsets: first name of string types 0 to 3
+    {MAGIC_START, SUMMON_START, ENEMY_SKILL_START, LIMIT_START},
+    // typeToSection: text block of each string type
+    {KERNEL_TEXT_DESC_MAGIC, KERNEL_TEXT_DESC_MAGIC, KERNEL_TEXT_DESC_MAGIC, KERNEL_TEXT_DESC_MAGIC,
+     KERNEL_TEXT_DESC_ITEM, KERNEL_TEXT_DESC_COMMAND, KERNEL_TEXT_INVALID, KERNEL_TEXT_INVALID, KERNEL_TEXT_INVALID,
+     KERNEL_TEXT_INVALID, KERNEL_TEXT_DESC_WEAPON, KERNEL_TEXT_DESC_ARMOR, KERNEL_TEXT_DESC_ACCESSORY,
+     KERNEL_TEXT_DESC_MATERIA, KERNEL_TEXT_DESC_KEY_ITEM, KERNEL_TEXT_DESC_COMMAND},
+    {0, 0, 0, 0},
+};
+
+#define END_OF_TEXT 0xFF
+#define TEXT_BACK_REF 0xF9 // copies earlier bytes: 2 bits of length, 6 bits of distance
+#define TEXT_LETTER_A 0x21
+#define TEXT_DIGIT_0 0x10
+#define ITEM_ID_MASK 0x1FF
+#define MATERIA_ID_START 0x180 // rewards from here on are materia
+#define MAX_LEVEL 99
+#define EXP_LEVELS 11 // levels the results screen can count through
+#define ALL_COUNTED ((1 << NUM_PARTY) - 1)
+
+s32 g_EngineErrorCode;
+s32 g_EngineErrorTimer;
+
+// message with the HP and max HP of a sensed enemy
+u8 g_EnemyHpText[16] = {63, 63, 187, 195, 213, 236, 255, 255, 212, 236, 255, 255, 255, 255, 0, 0};
+s32 g_KernelEmptyText = 255; // just the terminator
+
+static s32 g_KernelTextBlockCount;
+static s32 g_KernelTextSize;
+static s32 g_ResultsExpFrame;
+static s32 g_ResultsExpDoneMask;
+static s32 g_ResultsAbsentMask;
+static u8 g_KernelTextBuffer[26624];
+static u16 g_KernelTextBlockOffsets[18];
+
+// Empties the text buffer before KERNEL.BIN is unpacked
+void SysKernTextInit(void) {
+    g_KernelTextBlockCount = 0;
+    g_KernelTextSize = 0;
+}
+
+// Makes room for the next text block and returns where it goes
+u8* SysKernTextAlloc(s32 size) {
+    s32 blockId;
+    s32 offset;
+
+    blockId = g_KernelTextBlockCount++;
+    offset = g_KernelTextSize;
+    g_KernelTextBlockOffsets[blockId] = offset;
+    g_KernelTextSize = offset + size;
+    return g_KernelTextBuffer + offset;
+}
+
+// Submenu a spell or an item opens in battle, -1 for none
+s32 SysKernGetConditionSubmenu(s32 type, s32 id) {
+    s32 result;
+    u8 submenu;
+
+    submenu = 0xFF;
+    result = -1;
+    switch (type) {
+    case STRING_MAGIC:
+    case STRING_SUMMON:
+    case STRING_ENEMY_SKILL:
+        submenu = g_AttackTable[kernel_maps.dataOffsets[type] + id].conditionSubmenu;
+        break;
+    case STRING_ITEM:
+        if (id < 128) {
+            submenu = g_ItemTable[id].conditionSubmenu;
+        }
+    }
+    if (submenu != 0xFF) {
+        result = submenu;
+    }
+    return result;
+}
+
+// Copies src to dst up to (but not including) the 0xFF terminator, stopping
+// after limit + 1 bytes (-1 = no limit). Returns the new end of dst
+static u8* SysAppendString(u8* dst, const u8* src, s32 limit) {
+    while (*src != END_OF_TEXT) {
+        *dst++ = *src++;
+        if (--limit == -1) {
+            break;
+        }
+    }
+    return dst;
+}
+
+static u8* SysGetKernTextPtr(s32 blockId, s32 entryId, s32 blockOffset) {
+    u8* sectionBase = g_KernelTextBuffer + g_KernelTextBlockOffsets[blockId + blockOffset];
+    return (u8*)&sectionBase[*(u16*)&sectionBase[entryId * 2]];
+}
+
+static u8* SysKernAppendText(s32 blockId, s32 entryId, u8* dst) {
+    return SysAppendString(dst, SysGetKernTextPtr(blockId, entryId, 0), -1);
+}
+
+static u8* SysAppendCharName(s32 charId, u8* dst) {
+    s32 i;
+
+    for (i = 0; i < NUM_CHARACTERS; i++) {
+        if (Savemap.party[i].char_id == charId) {
+            dst = SysAppendString(dst, Savemap.party[i].name, LEN(Savemap.party[i].name));
+            break;
+        }
+    }
+    return dst;
+}
+
+#define MAX_DIGITS 16U // unsigned for the loop condition
+
+// Copies a battle message and puts names and numbers in place of its arguments
+static u8* SysExpandBattleString(u8* dst, const u8* src) {
+    s32 digits[MAX_DIGITS];
+    u8* cursor = dst;
+    u8 value = 0;
+    s32 pos = 0;
+    s32 i;
+
+    while (value != END_OF_TEXT) {
+        value = src[pos++];
+        if (value >= BATTLE_MSG_ARG_START && value <= BATTLE_MSG_ARG_END) {
+            u16 arg = src[pos++] << 8;
+            arg |= src[pos++];
+            switch (value) {
+            case BATTLE_MSG_ARG_CHAR_NAME:
+                cursor = SysAppendCharName(arg, cursor);
+                break;
+            case BATTLE_MSG_ARG_ITEM_NAME:
+                cursor = SysAppendString(cursor, SysKernGetString(STRING_ITEM, arg, 8), -1);
+                break;
+            case BATTLE_MSG_ARG_NUMBER:
+                i = 0;
+                do {
+                    digits[i++] = arg % 10;
+                    {
+                        u16 rest = arg / 10;
+                        arg = rest;
+                    }
+                } while (arg > 0 && i < MAX_DIGITS);
+                if (i > 0) {
+                    do {
+                        *cursor++ = digits[i - 1] + TEXT_DIGIT_0;
+                    } while (--i > 0);
+                }
+                break;
+            case BATTLE_MSG_ARG_UNIT_NAME:
+                if (arg < NUM_PARTY) {
+                    cursor = SysAppendCharName(g_BattleData.actors[arg].charId, cursor);
+                } else if (arg >= START_ENEMY) {
+                    s16 enemyTypeIndex = g_BattleData.activeEncounter.formation[arg - START_ENEMY].enemyTypeIndex;
+                    cursor = SysAppendString(cursor, g_BattleWork.enemy[enemyTypeIndex].name,
+                                             LEN(g_BattleWork.enemy[0].name));
+                }
+                break;
+            case BATTLE_MSG_ARG_MAGIC_NAME:
+                cursor = SysKernAppendText(KERNEL_TEXT_NAME_MAGIC, arg, cursor);
+                break;
+            case BATTLE_MSG_ARG_ENEMY_LETTER:
+                if (arg < 26) {
+                    *cursor++ = arg + TEXT_LETTER_A;
+                }
+                break;
+            case BATTLE_MSG_ARG_BATTLE_TEXT:
+                cursor = SysKernAppendText(KERNEL_TEXT_BATTLE_MESSAGES, arg, cursor);
+                break;
+            case BATTLE_MSG_ARG_KERNEL_TEXT:
+                cursor = SysKernAppendText(arg >> 8, arg & 0xFF, cursor);
+                break;
+            }
+        } else {
+            *cursor++ = value;
+            if (value == TEXT_BACK_REF) {
+                *cursor++ = src[pos++];
+            }
+        }
+    }
+    return dst;
+}
+
+// Unpacks a string with back references into a buffer of its own
+static u8* SysDecompKernStringWithF9(u8* src, u8* dst) {
+    static u8 unpacked[0x100];
+    u8 value;
+    s32 pos;
+    s32 len;
+    s32 count;
+    u32 i;
+    s32 off;
+    s32 start;
+
+    i = 0;
+    pos = 0;
+    do {
+        value = src[pos++];
+        if (value == TEXT_BACK_REF) {
+            value = src[pos++];
+            start = pos - 3;
+            off = start - (value & 0x3F);
+            len = (value >> 6) * 2 + 4;
+            for (count = 0; count < len; count++) {
+                value = dst[off++];
+                unpacked[i++] = value;
+            }
+        } else {
+            unpacked[i++] = value;
+        }
+    } while (value != END_OF_TEXT && i < LEN(unpacked));
+    return unpacked;
+}
+
+u8* SysGetKernBattleTextPtr(s32 textId) { return SysGetKernTextPtr(KERNEL_TEXT_BATTLE_MESSAGES, textId, 0); }
+
+static inline u8* SysUnpackKernBattleText(s32 textId) {
+    u8* text = SysGetKernBattleTextPtr(textId);
+    return SysDecompKernStringWithF9(text, text);
+}
+
+// Returns a pointer to an 0xFF-terminated string
+// type: Which string is returned depends on the type
+// index: Meaning changes depending on the type
+// blockOffset values when type maps to a valid section:
+//  0: Resolves the desc of the respective KERNEL_TEXT_DESC_* blockId entry
+//  8: Resolves the name of the respective KERNEL_TEXT_NAME_* blockId entry
+const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
+    static u8 enemyName[32];
+    u8 buffer[0x100];
+    u8* result;
+    u8* str;
+    u8* text;
+    s32 blockId;
+    s32 slot;
+    s32 i;
+
+    result = (u8*)&g_KernelEmptyText;
+
+    if (type == STRING_ITEM) {
+        for (i = 0; i < sizeof(kernel_maps.itemToType); i++) {
+            if (index < kernel_maps.itemOffsets[i + 1]) {
+                type = kernel_maps.itemToType[i];
+                index -= kernel_maps.itemOffsets[i];
+                break;
+            }
+        }
+    }
+
+    if (type == STRING_LIMIT && index == 0x7F) {
+        index = 0xFF;
+    }
+
+    if (index != 0xFF) {
+        if (type < 4U && index + kernel_maps.magicTypeOffsets[type] < 0xE0) {
+            index += kernel_maps.magicTypeOffsets[type];
+        }
+
+        if (kernel_maps.typeToSection[type] != KERNEL_TEXT_INVALID) {
+            result = SysGetKernTextPtr(kernel_maps.typeToSection[type] + blockOffset, index, 0);
+            if (blockOffset == 0) {
+                result = SysDecompKernStringWithF9(result, result);
+            }
+        } else {
+            switch (type) {
+            case STRING_SUMMON_ATTACK:
+                blockId = KERNEL_TEXT_NAME_MAGIC;
+                if (index < NUM_SUMMONS) {
+                    blockId = KERNEL_TEXT_NAME_SUMMON;
+                }
+                result = SysGetKernTextPtr(blockId, index, 0);
+                break;
+
+            case STRING_ENEMY: // index is the enemy slot
+                if (index >= NUM_ENEMY) {
+                    break;
+                }
+
+                slot = index + START_ENEMY;
+                str = enemyName;
+                str = SysAppendString(
+                    str, g_BattleWork.enemy[g_BattleData.activeEncounter.formation[index].enemyTypeIndex].name, -1);
+
+                if (g_BattleWork.turn[slot].formationIndex != 0xFF) {
+                    *str++ = g_BattleWork.turn[slot].formationIndex + TEXT_LETTER_A;
+                }
+
+                if (g_BattleState.combatant[slot].stateFlags & UNIT_BACK_ROW) {
+                    str = SysAppendString(str, SysUnpackKernBattleText(BATTLE_TEXT_BACK_ROW), -1);
+                }
+
+                if (g_BattleWork.turn[slot].miscFlags & BATTLE_MISC_SENSED) {
+                    u8 hpText[0x100];
+                    u16 strArgs[2]; // left over, unused
+                    u16 hp = g_BattleWork.turn[slot].prevHP;
+
+                    *(u16*)&g_EnemyHpText[6] = (hp << 8) | (hp >> 8);
+                    *(u16*)&g_EnemyHpText[10] =
+                        (g_BattleState.combatant[slot].maxHP << 8) | ((u8*)&g_BattleState.combatant[slot].maxHP)[1];
+                    str = SysAppendString(str, SysExpandBattleString(hpText, g_EnemyHpText), -1);
+                }
+                *str = END_OF_TEXT;
+                result = enemyName;
+                break;
+
+            case STRING_BATTLE_MESSAGE: // from 0x100 on, a string of the battle's own buffer
+                if (index >= 0x100) {
+                    text = BattleGetStringPtrFromStringBuffer(index - 0x100);
+                } else {
+                    text = SysGetKernBattleTextPtr(index);
+                }
+                result = SysDecompKernStringWithF9(SysExpandBattleString(buffer, text), text);
+                break;
+
+            case STRING_ENEMY_ATTACK:
+                result = g_BattleWork.attackNames[index];
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+// Reports an error that stops the battle, see SysShowEngineError
+void SysSetEngineErrorCode(s32 errorCode) { g_EngineErrorCode = errorCode; }
+
+// Shows the error on the battle screen, once a battle, until L1+R1+START are held
+void SysShowEngineError(void) {
+    if (g_EngineErrorCode >= 0 && !(g_BattleState.cycleFlags & 8)) {
+        g_EngineErrorCode |= 0x100;
+        g_EngineErrorTimer = 0;
+        while (*(volatile u16*)&g_Pad0BattleKeys != (PAD_L1 | PAD_R1 | PAD_SELECT)) {
+            BattleActionQueueReset();
+            BattleQueue1Execute();
+        }
+        g_BattleState.cycleFlags |= 8;
+    }
+}
+
+// Starts the exp count of the results screen; absentMask has a bit for each empty party slot
+void SysResultsExpInit(s32 absentMask) {
+    g_ResultsExpFrame = 0;
+    g_ResultsExpDoneMask = 0;
+    g_ResultsAbsentMask = absentMask;
+}
+
+// Counts the exp up towards its new total and works out the levels to show.
+// Returns 0 when every member is done, which finishAll asks for at once
+s32 SysResultsExpUpdate(s32 finishAll) {
+    s32 i;
+    s32 j;
+    s32 lvl;
+    s32 row;
+    u32 prev;
+    u32 next;
+    u32 t;
+    s32 id;
+
+    if (finishAll) {
+        g_ResultsExpDoneMask |= ALL_COUNTED;
+    }
+    for (i = 0; i < NUM_PARTY; i++) {
+        id = Savemap.partyID[i];
+        if (id == 0xFF) {
+            g_ResultsExpDoneMask |= 1 << i;
+            continue;
+        }
+
+        for (j = 0; j < NUM_CHARACTERS; j++) {
+            if (Savemap.party[j].char_id == id) {
+                lvl = 1;
+                prev = g_ResultsExp.levelExp[i][0];
+                next = g_ResultsExp.levelExp[i][lvl];
+                row = i;
+                while (lvl < EXP_LEVELS) {
+                    if (g_ResultsExp.exp[i] < next) {
+                        break;
+                    }
+                    prev = next;
+                    lvl++;
+                    next = g_ResultsLevelExp[row][lvl];
+                }
+                if (lvl == EXP_LEVELS) {
+                    g_ResultsExp.exp[i] = g_ResultsExp.target[i];
+                }
+                if (g_ResultsExpFrame) {
+                    if (g_ResultsExp.target[i] > g_ResultsExp.exp[i]) {
+                        if (g_ResultsExp.exp[i] < next) {
+                            t = g_ResultsExp.fraction[i] + (next - prev);
+                            g_ResultsExp.exp[i] += t >> 8;
+                            g_ResultsExp.fraction[i] = t;
+                            if (g_ResultsExp.exp[i] >= next) {
+                                g_ResultsExp.exp[i] = next;
+                                g_ResultsExp.fraction[i] = 0;
+                            }
+                        } else {
+                            g_ResultsExp.exp[i] = next;
+                            g_ResultsExp.fraction[i] = 0;
+                        }
+                    } else {
+                        g_ResultsExpDoneMask |= 1 << i;
+                        g_ResultsExp.exp[i] = g_ResultsExp.target[i];
+                    }
+                }
+                if (((g_ResultsExpDoneMask >> i) & 1) || g_ResultsExp.startLevel[i] + lvl - 1 >= MAX_LEVEL) {
+                    g_BattleRewards.levels[i].level = Savemap.party[j].level;
+                    g_BattleRewards.levels[i].xp = Savemap.party[j].exp;
+                    g_BattleRewards.levels[i].xpNextLevel = Savemap.party[j].exp_to_next_level;
+                    g_BattleRewards.levels[i].levelProgressBar = Savemap.party[j].level_progress_bar;
+                } else {
+                    g_BattleRewards.levels[i].level = g_ResultsExp.startLevel[i] + lvl - 1;
+                    g_BattleRewards.levels[i].xp = g_ResultsExp.exp[i];
+                    g_BattleRewards.levels[i].xpNextLevel = next - g_ResultsExp.exp[i];
+                    g_BattleRewards.levels[i].levelProgressBar = 0;
+                    if (next != prev) {
+                        g_BattleRewards.levels[i].levelProgressBar = (g_ResultsExp.exp[i] - prev) * 61 / (next - prev);
+                    }
+                }
+                break;
+            }
+        }
+        if ((g_ResultsAbsentMask >> i) & 1) {
+            g_BattleRewards.levels[i].level = 0;
+        }
+    }
+    g_ResultsExpFrame++;
+    return g_ResultsExpDoneMask != ALL_COUNTED;
+}
+
+// Puts the items won in the inventory
+void SysAddBattleEarnedItems(void) {
+    s32 i;
+    s32 j;
+    s32 freeSlot;
+    s16 id;
+    s32 quantity;
+    u16 entry;
+
+    for (i = 0; i < LEN(g_BattleRewards.items); i++) {
+        if (g_BattleRewards.items[i].enabled == 0) {
+            continue;
+        }
+        id = g_BattleRewards.items[i].id;
+        if (id == -1) {
+            continue;
+        }
+        quantity = g_BattleRewards.items[i].quantity;
+        freeSlot = -1;
+        if (id < MATERIA_ID_START) {
+            for (j = 0; j < MAX_INVENTORY_COUNT; j++) {
+                entry = Savemap.inventory[j];
+                if ((entry & ITEM_ID_MASK) == id) {
+                    quantity += entry >> 9;
+                    if (quantity > 99) {
+                        quantity = 99;
+                    }
+                    Savemap.inventory[j] = id | (quantity << 9);
+                    break;
+                }
+                if (entry == 0xFFFF && freeSlot == -1) {
+                    freeSlot = j;
+                }
+            }
+            if (j == MAX_INVENTORY_COUNT && freeSlot != -1) {
+                Savemap.inventory[freeSlot] = id | (quantity << 9);
+            }
+        } else {
+            // scans 0x100 slots, past MAX_MATERIA_COUNT (200)
+            for (j = 0; j < 0x100; j++) {
+                if (Savemap.materia[j] != -1) {
+                    continue;
+                }
+                quantity--;
+                Savemap.materia[j] = id - MATERIA_ID_START;
+                if (!quantity) {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+s32 SysGetLimitCmdId(s32 charId, s32 limitIndex) {
+    s32 unused[12]; // unknown locals
+    s32 cmdId;
+
+    cmdId = LIMIT_CMD_NONE;
+    if (charId >= 0 && charId < NUM_CHARACTERS) {
+        u32 addr = (u32)g_CharacterTable[charId].limitCmdId;
+        cmdId = *(u8*)(limitIndex + addr) - LIMIT_START;
+    }
+    return cmdId;
+}

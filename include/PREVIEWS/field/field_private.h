@@ -1,0 +1,490 @@
+#ifndef FIELD_PRIVATE_H
+#define FIELD_PRIVATE_H
+#include <game.h>
+#include "main/cd.h"
+#include "main/sysmenu.h"
+
+#define GET_ENTITY_NAME(entityId) ((char*)g_FieldScripts + sizeof(FieldScriptHeader) + (entityId) * 8)
+
+#define GET_FIELD_SCRIPT_OFFSET(dst, scriptOffset, entityDataOffset, extrasHeaderSize)                                 \
+    (dst) = *((u8*)((scriptOffset) + (entityDataOffset) + (extrasHeaderSize) + (u_long)g_FieldScripts) +               \
+              sizeof(FieldScriptHeader));                                                                              \
+    (dst) |= *((u8*)((scriptOffset) + ((entityDataOffset) + (u_long)g_FieldScripts) + (extrasHeaderSize)) +            \
+               sizeof(FieldScriptHeader) + 1)                                                                          \
+             << 8
+
+// "Nothing here" in the g_EntityToModel, g_EntityToLine and g_CharIdToEntity tables.
+#define NO_MODEL 0xFF
+#define NO_LINE 0xFF
+#define NO_ENTITY 0xFF
+
+// Bits of g_DebugLevel and g_DebugActorFlags: where the event debugger prints.
+#define DEBUG_PAGE 1   // on the debug pages
+#define DEBUG_WINDOW 2 // in the debug window
+#define DEBUG_ANY 3
+#define DEBUG_TRACED_ONLY 4 // only for the actors marked in g_DebugActorTraced
+
+// Savemap.memory_bank_2: the party of the field scripts, CHAR_EMPTY where there is nobody.
+#define FIELD_PARTY(slot) Savemap.memory_bank_2[9 + (slot)]
+#define CHAR_FORCE_EMPTY 0xFE // slot that PRTYE leaves free
+
+// Savemap.memory_bank_1
+#define PLAY_HOURS 16
+#define PLAY_MINUTES 17
+#define PLAY_SECONDS 18
+#define PLAY_FRAMES 19
+#define COUNTDOWN_HOURS 20
+#define COUNTDOWN_MINUTES 21
+#define COUNTDOWN_SECONDS 22
+#define COUNTDOWN_FRAMES 23
+#define MENU_LOCKS 31
+
+// Savemap.memory_bank_4
+#define REQUESTED_DISC 0
+#define POS_CURSOR_MODE 30
+#define MATERIA_ADDED 31
+
+// Savemap.memory_bank_5
+#define IS_RAINING (Savemap.memory_bank_5[131] & 0x80)
+
+// FieldGateway.fieldMapId of an unused gateway.
+#define NO_GATEWAY 0x7FFF
+
+// FieldState.pcPosX: put the player in the middle of the triangle.
+#define NO_POSITION 0x7FFF
+
+// Priority of the main script of an entity; 0 is the highest.
+#define LOWEST_PRIORITY 7
+
+// FieldEntity.ActionState
+enum { ACTION_START, ACTION_RUNNING, ACTION_DONE };
+
+// Animations that every walking model has.
+enum { ANIM_STAND, ANIM_WALK, ANIM_RUN };
+
+// g_EntitySplitJoinState
+enum { SPLIT_JOIN_NONE, SPLIT_JOIN_MOVE, SPLIT_JOIN_TURN, SPLIT_JOIN_DONE };
+
+// FieldBgTrigger.behaviour
+enum {
+    TRIGGER_SHOW,
+    TRIGGER_HIDE,
+    TRIGGER_SHOW_ON_LINE, // undone when the player leaves the line
+    TRIGGER_HIDE_ON_LINE,
+    TRIGGER_SHOW_BEHIND, // undone when the player leaves to the front
+    TRIGGER_HIDE_BEHIND
+};
+
+typedef enum {
+    DEBUG_PAGE_ERROR,
+    DEBUG_PAGE_CTRL,
+    DEBUG_PAGE_VALUES,
+    DEBUG_PAGE_WORD, // current opcode and its arguments
+    DEBUG_PAGE_ACTOR,
+    DEBUG_PAGE_MENU,
+    NUM_DEBUG_PAGES
+} FieldDebugPageId;
+
+// g_FieldDebugRunMode, numbered as the rows of the debug menu.
+typedef enum {
+    DEBUG_RUN_GO = 3,
+    DEBUG_RUN_STOP,
+    DEBUG_RUN_STEP,
+} FieldDebugRunMode;
+
+// Scripts every entity has; the ones after them are called by other scripts.
+typedef enum {
+    SCRIPT_MAIN,
+    SCRIPT_TALK,
+    SCRIPT_PUSH,
+    SCRIPT_ACROSS, // from here on for lines only
+    SCRIPT_TOUCH,
+    SCRIPT_TOUCH_ON,
+    SCRIPT_TOUCH_OFF,
+} FieldScriptSlot;
+
+#define NUM_WINDOWS 4
+
+// Codes of the field text.
+
+typedef enum {
+    TEXT_CMD_GRAY = 0xD2,
+    TEXT_CMD_BLUE,
+    TEXT_CMD_RED,
+    TEXT_CMD_PURPLE,
+    TEXT_CMD_GREEN,
+    TEXT_CMD_CYAN,
+    TEXT_CMD_YELLOW,
+    TEXT_CMD_WHITE,
+    TEXT_CMD_FLASH,
+    TEXT_CMD_RAINBOW,
+    TEXT_CMD_WAIT_OK,
+    TEXT_CMD_WAIT,    // u16 frames follow
+    TEXT_CMD_DECIMAL, // variable of the window, see MPARA
+    TEXT_CMD_HEX,
+    TEXT_CMD_SCROLL_OK,
+    TEXT_CMD_DECIMAL_PAD, // filled up with spaces
+    TEXT_CMD_STRING,      // u16 address in the memory banks and u16 length follow
+    TEXT_CMD_PADDING = 0xE9,
+} FieldTextCommand;
+
+typedef struct {
+    u8 parameter;
+    u8 state;
+} FieldBgAnimEntry;
+
+typedef struct {
+    u32 layer1Offset;
+    u32 texturePageOffset;
+    u32 layer2Offset;
+    u32 layer3Offset;
+    s16 data[1];
+} FieldTilemap;
+
+typedef struct {
+    OT_TYPE ot[4096];     // 0x00000: Main scene ordering table
+    OT_TYPE otFadeDrenv;  // 0x0418c: Fade draw environment OT entry
+    OT_TYPE otSceneDrenv; // 0x04190: Scene draw environment OT entry
+
+    DR_ENV fadeDrenv;  // 0x04194: Screen fade draw environment
+    DR_ENV sceneDrenv; // 0x041d4: Main scene draw environment
+
+    DR_ENV bgDrenv3S; // 0x04214: Background layer 3 start env
+    DR_ENV bgDrenv4S; // 0x04254: Background layer 4 start env
+    DR_ENV bgDrenv3E; // 0x04294: Background layer 3 end env
+    DR_ENV bgDrenv4E; // 0x042d4: Background layer 4 end env
+
+    u8 pad[1536];
+
+    SPRT_16 bg1[2500]; // 0x04914: Background layer 1/2 sprites
+    SPRT bg2[512];     // 0x0e554: Background layer 3/4 sprites
+
+    FieldBgAnimEntry bgAnim[3012]; // 0x10d54: Background animation data
+    DR_MODE bgDm[1700];            // 0x124dc: Background draw mode packets
+
+    OT_TYPE otUi;     // 0x1748c: UI ordering table
+    DR_MODE rainDm;   // 0x17490: Rain draw mode
+    LINE_F2 rain[64]; // 0x1749c: Rain line primitives
+} FieldRenderData;
+
+// Effects of the KAWAI opcode, in the order of kawai_ops.
+typedef enum {
+    KAWAI_NONE = -1,
+    KAWAI_EYES_MOUTH,
+    KAWAI_TRANSPARENCY,
+    KAWAI_COLOR,
+    KAWAI_CUSTOM_LIGHT,
+    KAWAI_COLOR_BELOW_LEVEL,
+    KAWAI_LIGHTING,
+    KAWAI_COLOR_FADE,
+    KAWAI_CUSTOM_LIGHTING,
+    KAWAI_COLOR_FADE_BELOW_LEVEL,
+    KAWAI_SPLASH,
+    KAWAI_PART_ATTRIBUTE,
+    KAWAI_COLOR_GRADIENT,
+    KAWAI_CLIP_PLANE,
+    KAWAI_POINT_LIGHT,
+} KawaiType;
+
+// FieldEntity.KawaiOp1
+enum { KAWAI_IDLE, KAWAI_REQUESTED, KAWAI_FINISHED };
+
+// Options that FieldModelAnimCalcMtrxs takes from the start of the scratchpad.
+#define ANIM_MOVE_BONES 1
+#define ANIM_TURN_MODEL 2
+
+// g_KawaiPointLightState
+typedef enum {
+    POINT_LIGHT_OFF = -1,
+    POINT_LIGHT_INIT = 1,
+    POINT_LIGHT_ON,
+} KawaiPointLightState;
+
+// One per-bone slot for the waterline effect: a pair of blending textured quads plus the
+// per-bone vector and scale used to displace them.
+typedef struct {
+    POLY_FT4 poly[2];
+    SVECTOR position;
+    s16 effectScale; // abs() divisor, negated bone length
+    s16 flags;       // bitmask
+} FieldSplashEntry;
+
+// Thirty slots of scratch per model, pointed at by g_FieldKawaiSplashEntries.
+#define FIELD_SPLASH_SLOTS 30
+
+// Staged in scratchpad at 0x1F800004; describes the LZS blob to stream off the CD.
+typedef struct {
+    s32 sector;
+    s32 size;
+} FieldModelLzsRequest;
+
+typedef struct {
+    Yamada* globalModels;
+    FieldModelLzsRequest* faceTexture;
+} FieldModelScratch;
+
+#define FIELD_MODEL_SCRATCH ((FieldModelScratch*)getScratchAddr(0))
+
+typedef struct {
+    u32 size;
+    u16 textureCount;
+    u16 paletteCount;
+    u32 texturesOffset;
+    u32 palettesOffset;
+} FieldFaceTextureHeader;
+
+typedef struct {
+    s16 enabled;
+    s16 standard[6];
+    s16 special[4];
+    s16 pad;
+} FieldEncounters;
+
+typedef struct {
+    s16 access1;
+    s16 access2;
+    s16 access3;
+} FieldWalkmeshAccess;
+
+typedef struct {
+    u16 triangleCount;
+    u16 pad;
+    u8 data[1];
+    /*
+    SVECTOR triangles[triangleCount][3];
+    FieldWalkmeshAccess[triangleCount];
+    */
+} FieldWalkmesh; // data offset: 0x04
+
+typedef struct {
+    FieldScriptHeader* scripts;
+    FieldWalkmesh* walkmesh;
+    FieldTilemap* tilemap;
+    FieldCamera* camera;
+    FieldTriggers* triggers;
+    FieldEncounters* encounters;
+    FieldModelLoaderHeader* modelLoader;
+} FieldDatHeader;
+
+// Files of a map in g_FieldFileInfo.
+enum { FILE_DAT, FILE_MIM, FILE_BSX };
+#define FIELD_FILE_SECTOR(map, file) g_FieldFileInfo[(map) * 6 + (file) * 2]
+#define FIELD_FILE_SIZE(map, file) g_FieldFileInfo[(map) * 6 + (file) * 2 + 1]
+
+#define FIELD_DAT ((u8*)0x80115000)
+#define FIELD_DAT_HEADER ((FieldDatHeader*)(FIELD_DAT - sizeof(FieldDatHeader)))
+// MIM during map loading then face textures after the MIM is uploaded.
+#define FIELD_TEXTURE_BUFFER ((void*)0x80128000)
+// Shared by map preloads, BSX staging, and movie playback.
+#define FIELD_LOAD_BUFFER ((void*)0x801B0000)
+#define FIELD_LOAD_BUFFER_SIZE 0x4E000
+
+extern u8* g_FieldModelDataEnd;
+extern FieldTilemap** g_FieldTilemap;
+extern FieldCamera* g_FieldCamera;
+extern FieldCamera** g_FieldCameraP;
+extern u32 g_FieldFileInfo[13 * 6]; // sector and size of the three files of each map
+
+extern FieldRenderData g_FieldRenderData[2];
+extern FieldTriggers* g_FieldTriggers;
+extern FieldEncounters* g_FieldEncounters;
+extern FieldEncounters** g_FieldEncountersP;
+extern volatile s16 g_FieldMoviePlayed;
+extern s32 g_CameraCenterX;
+extern s32 g_CameraCenterY;
+extern s16 g_CameraScrollX;
+extern s16 g_CameraScrollY;
+extern s16 g_CameraScrollEnabled;
+extern s16 g_FieldSinCosTable[256][2]; // sine and cosine of a direction
+extern u8 g_RandomTable[256];
+extern u8 g_RainForce;
+extern u8 g_FieldPrimitiveBufferIndex;
+extern FieldWalkmesh** g_FieldWalkmeshP;
+extern FieldRenderData* g_FieldCurrentRenderData;
+extern u32 g_FieldKeyState;
+extern s16 g_FieldPreloadMapId;
+extern s8 g_KawaiPointLightState[16];
+extern u8 g_PlayerSlipDisabled;
+extern u8 g_EntityForSplitJoin;
+extern SVECTOR* g_WalkmeshTriangles;
+extern FieldWalkmeshAccess* g_WalkmeshAccesses;
+extern DRAWENV g_SceneDrawEnvs[2];
+extern DRAWENV g_BgLayer3StartEnvs[2];
+extern DRAWENV g_BgLayer4StartEnvs[2];
+extern DRAWENV g_BgLayer3EndEnvs[2];
+extern DRAWENV g_BgLayer4EndEnvs[2];
+extern s16 g_PosCursorX;
+extern s16 g_PosCursorY;
+extern s16 g_FieldMovieJustEnded;
+extern u8 g_DebugActorTraced[48];
+extern u8 g_PosCursorDisabled;
+extern u8 g_WindowReplaceBank[NUM_WINDOWS][8];
+extern u16 g_WindowReplaceBankAddr[NUM_WINDOWS][8];
+
+extern char g_FieldDebugActorLabel[8];
+extern char g_FieldDebugWordLabel[8];
+extern char g_DebugText[];
+extern char g_DebugMessageBuffer[];
+
+extern FieldFaceTextureHeader* g_FieldFaceTextureData;
+extern FieldSplashEntry* g_FieldKawaiSplashEntries;
+extern u8* g_FieldModelLoadCursor;
+extern u8 g_FieldSavedScriptIds[48][8];
+extern s32 (*g_FieldOpcodes[256])(void);
+extern char g_FieldDebugDigits[32];
+
+// main
+void SysFadeInitPoly(void);
+void SysFadeCopyScreen(void);
+void SysFadeUpdate(void);
+u16 SysMenuSearchItem(u16 item);
+void SysMenuRemoveHpByPartyId(s32 partyId, s32 hp);
+void SysMenuRemoveMpByPartyId(s32 partyId, s32 mp);
+
+// field_main.c
+void StopFieldMapPreload(void);
+void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways);
+
+// field_loop.c
+s32 FieldMainLoop(void);
+void FieldLoadMimToVram(s32 unused1, void* mimData);
+
+// field_bg.c
+void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntry* animation, DR_MODE* drawMode);
+void AddBackgroundToRender(FieldRenderData* renderData);
+s32 FieldCalcWorldToScreenPos(SVECTOR* worldPos, SVECTOR* screenPos);
+s32 FieldCalcLinearStep(s32 start, s32 target, s32 duration, s32 step);
+s32 FieldCalcEaseInOut(s32 start, s32 target, s32 duration, s32 step);
+void FieldBGScrollInit(void);
+void FieldBGScrollUpdate(void);
+void FieldBGShakeUpdate(FieldShakeData* data);
+void FieldBGUpdateDrawenv(FieldRenderData* renderData);
+
+// field_entity.c
+void FieldEntityInitPos(void);
+void FieldEntityBgTriggerInit(FieldBgTrigger* triggers);
+void FieldEntityLineClear(FieldLine* lines);
+void FieldEntityLineInteract(FieldEntity* entity, FieldLine* lines);
+void FieldEntityMovementUpdate(u32 keys);
+void FieldEntityCheckTalk(void);
+u8 FieldEntityDirByVec(VECTOR* start, VECTOR* target, s32* distance);
+
+// field_camera.c
+void FieldModelLoadAndInit(void);
+void HandleKawaiDataInModel(FieldRenderData* renderData);
+void DebugRunEveryLoop(void);
+void FieldCameraAssign(void);
+void FieldUpdateMovieStream(void);
+
+// field_rain.c
+void FieldRainInit(FieldRenderData* renderData);
+void FieldRainUpdate(void);
+void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* rainDm);
+
+// field_battle.c
+void FieldBattleCheck(void);
+
+// field_kawai_char_model.c
+void KawaiClearData(void);
+s32 KawaiExecute(FieldModel* model, u8* params, s32 slot, MATRIX* matrix);
+s32 KawaiLoadEyesMouthTexToVram(FieldModel* model, u8* params);
+s32 KawaiSetColorToModelPkts(FieldModel* model, u8* params);
+
+// field_event.c
+void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts);
+void FieldEventUpdate(OT_TYPE* ot);
+void FieldEnablePartyModels(void);
+u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId);
+
+// field_opcodes.c
+void DebugUpdateActor(s16 pageId, s16 entityId);
+void FieldDebugAddParseValueToPage2(const char* str, s32 val, s32 digits);
+void FieldEventClearAkaoStruct(void);
+
+// field_dialog.c
+void DebugPrintToFieldWindow(const char* str);
+void FieldEventDebugError(const char* errmsg);
+void FieldWindowResetAll(void);
+void FieldWindowReset(s16 window);
+s32 FieldWindowSetStateToClose(s16 window);
+void FieldDialogSetWindowStyleCbc(s16 window, u8 style, s16 preventClose);
+void FieldWindowResetTextAll(void);
+void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height);
+void FieldDialogMove(s16 window, s16 dx, s16 dy);
+void FieldDialogSetWindowHeight(s16 window, s16 height);
+s32 FieldDialogMessageUpdateStates(u8 window, u8 message);
+s32 CopyDialogToMapName(s16 stringId);
+void SystemMessageSetCharName(s16 battleCharId, s16 stringId);
+
+// field_debug.c
+void FieldDebugInitBuffers(void);
+void InitFieldDebugPages(void);
+void FieldDebugPageInit(s16 pageId, s16 x, s16 y, s16 width, s16 height);
+void FieldDebugPageSetPosSize(s16 pageId, s16 x, s16 y, s16 width, s16 height);
+void FieldDebugPageResetStrings(s16 pageId);
+void FieldDebugRenderPage(s16 pageId);
+void FieldDebugRenderString(s16 pageId, s16 row, char* str, s32 x, s32 y);
+s32 AddStrNextDebugRow(s16 pageId, const char* msg);
+s32 SetStrToDebugRow(s16 pageId, s16 row, const char* str);
+s32 SetDebugStrRowColor(s16 pageId, s16 row, u8 color);
+void FieldDebugPageSetColor(s16 pageId, u8 r, u8 g, u8 b);
+void FieldDebugStringCopy(char* dst, const char* src);
+void FieldDebugStringConcat(char* dest, const char* src);
+void FieldDebugStringU8hex(s32 val, char* msgOut);
+void FieldDebugStringU16hex(s32 val, char* msgOut);
+void FieldDebugStringU32hex(s32 val, char* msgOut);
+void FieldDebugIntToString(s32 val, char* msgOut);
+
+typedef struct {
+    s16 x;
+    s16 y;
+    u8 u;
+    u8 v;
+    u16 clut;
+} FieldBgTile16;
+
+typedef struct {
+    FieldBgTile16 tile;
+    u8 parameter;
+    u8 state;
+} FieldBgTile;
+
+typedef struct FieldBgSourceOffsets {
+    DVECTOR layer01;
+    DVECTOR layer2;
+    DVECTOR layer3;
+} FieldBgSourceOffsets;
+
+extern FieldBgSourceOffsets g_FieldBgSourceOffsets;
+extern s16 g_CameraScrollCurrentStep;
+extern s16 g_CameraScrollStartX;
+extern s16 g_CameraScrollTargetX;
+extern s16 g_CameraScrollStartY;
+extern s16 g_CameraScrollTargetY;
+extern s16 g_CameraScrollNumSteps;
+extern FieldBgTile* g_FieldBgLayer3;
+extern FieldModelLoaderHeader** g_FieldModelsP;
+extern FieldTriggers** g_FieldTriggersP;
+extern FieldScriptHeader** g_FieldScriptsP;
+extern u8 g_RandomTableStep;
+extern u8 g_RandomTableIndex;
+extern s8 g_DebugLastActor;
+extern u8* g_MenuTutorial;
+extern u8 g_EncounterRandomIndex;
+extern s16 g_PrevEncounterId;
+
+// field_model.c
+u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelData);
+u8* FieldModelLoadGlobalModels(FieldModelLoaderHeader* header, FieldModelData* modelData, u8* buffer, s32 loadTextures);
+u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData* models, const u32* options,
+                                  void* data);
+
+// field_model_draw.s
+void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId, s32 frame);
+void FieldModelPrepareRender(FieldModel* model);
+void FieldModelAddToRender(FieldModelPart* part);
+
+// field_model_scale.c
+void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force);
+
+#endif

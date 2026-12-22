@@ -1,0 +1,55 @@
+//! PSYQ=3.3 CC1=2.6.3
+
+#include <common.h>
+#include <battle/battle.h>
+#include <magic/magic_private.h>
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    u8 pad[20];
+} MagicBurstEffect;
+
+extern MagicBurstEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicPlumeRotation;
+extern MATRIX g_MagicBurstBasis;
+extern ModelRenderDesc g_MagicPlumeModel;
+extern void* g_MagicPrimBuffer;
+
+extern s32 g_MagicPlumeOuter[];
+extern s32 g_MagicPlumeInner[];
+extern s16 g_MagicPlumeFade;
+
+void MagicDrawPlume(void) {
+    MATRIX transform;
+    MATRIX view;
+    VECTOR scale;
+    MagicBurstEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+
+    RotMatrixYXZ(&g_MagicPlumeRotation, &transform);
+    MulMatrix0(&g_MagicBurstBasis, &transform, &transform);
+    scale.vx = scale.vz = 16384 - effect->frame * 300;
+    scale.vy = effect->frame * 900;
+    ScaleMatrix(&transform, &scale);
+    transform.t[0] = effect->pos.vx;
+    transform.t[1] = effect->pos.vy;
+    transform.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &transform, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    SetFarColor(0, 0, 0);
+    g_MagicPlumeModel.color = 4096 - g_MagicPlumeFade * 256;
+    g_MagicPlumeModel.model = g_MagicPlumeOuter;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPlumeModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPlumeModel.model = g_MagicPlumeInner;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPlumeModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (effect->frame >= 13) {
+            g_MagicPlumeFade--;
+        }
+        if (++effect->frame == 20) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}

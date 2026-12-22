@@ -1,0 +1,9 @@
+ENDING_Loop = 0x800A0000; // type:func
+EndingOpSetSprite = 0x800A0FF4; // type:func
+EndingOpHalt = 0x800A13BC; // type:func
+EndingInsertNode = 0x800A1E48; // type:func
+EndingPauseNode = 0x800A1FC0; // type:func
+EndingResumeNode = 0x800A1FCC; // type:func
+EndingKillNode = 0x800A1FD8; // type:func
+g_endingFadeWork = 0x800A48D0;
+g_endingMovieBuffer = 0x800A4920;

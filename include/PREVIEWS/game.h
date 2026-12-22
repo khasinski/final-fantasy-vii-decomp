@@ -1,0 +1,1746 @@
+#ifndef GAME_H
+#define GAME_H
+
+#include <common.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "item.h"
+#include "sfx.h"
+#include "bgm.h"
+#include "akao.h"
+
+#define INFOF(...) (void)0
+
+#ifndef FF7_STR
+#define _S(x) x       // check the usage of 'bin/str' to see how this works
+#define _SL(len, x) x // same as _S, but for fixed-length strings with padding
+#define _SF(len, x) x // same as _SL, but pads with 0xFF instead of 0
+#endif
+
+#define NUM_PARTY 3
+#define NUM_CHARACTERS 9
+#define NUM_MATERIA_ROW 8 // maximum amount of materia per row (weapon or armor)
+#define NUM_BATTLE_COMMANDS 16
+#define NUM_MAGICS 56
+#define NUM_MAGICS_ALL (NUM_MAGICS + NUM_SUMMONS + NUM_ENEMY_SKILLS)
+#define NUM_SUMMONS 16
+#define NUM_ENEMY_SKILLS 24
+#define MAX_INVENTORY_COUNT 320
+#define MAX_INVENTORY_STACK 99
+#define MAX_MATERIA_COUNT 200
+#define NUM_MENU_COLOR 12
+#define LABEL_SIZE 12
+#define STAT_MAX 255
+#define MAX_HP 10000
+#define MAX_MP 10000
+
+// Index ranges for spells, summons and enemy skills. The same layout is used by
+// enabledMagic[] slots and by attack ids. Ends are exclusive (start + count).
+// Useful because these are stored in one long list in the kernel, and code often
+// requires operating on specific subregions of this list.
+#define MAGIC_START 0
+#define MAGIC_END (MAGIC_START + NUM_MAGICS)
+#define SUMMON_START MAGIC_END
+#define SUMMON_END (SUMMON_START + NUM_SUMMONS)
+#define ENEMY_SKILL_START SUMMON_END
+#define ENEMY_SKILL_END (ENEMY_SKILL_START + NUM_ENEMY_SKILLS)
+#define LIMIT_START 0x80
+#define LIMIT_CMD_NONE 0x7F // SysGetLimitCmdId: empty slot or invalid character
+
+#define KAWAI_READ_S16(params, offset) ((s16)((((params)[(offset) + 1] << 8) & 0xFF00) | ((params)[(offset)] & 0xFF)))
+#define KAWAI_READ_S32(params, offset)                                                                                 \
+    ((s32)((((params)[(offset) + 3] << 24) & 0xFF000000) | (((params)[(offset) + 2] << 16) & 0xFF0000) |               \
+           (((params)[(offset) + 1] << 8) & 0xFF00) | ((params)[(offset)] & 0xFF)))
+#define KAWAI_WRITE_S16(params, offset, value) ((params)[(offset)] = (value), (params)[(offset) + 1] = (value) >> 8)
+#define KAWAI_WRITE_S32(params, offset, value)                                                                         \
+    ((params)[(offset)] = (value), (params)[(offset) + 1] = (value) >> 8, (params)[(offset) + 2] = (value) >> 16,      \
+     (params)[(offset) + 3] = (value) >> 24)
+
+typedef enum {
+    CHAR_CLOUD = 0,
+    CHAR_BARRET = 1,
+    CHAR_TIFA = 2,
+    CHAR_AERITH = 3,
+    CHAR_RED = 4,
+    CHAR_YUFFIE = 5,
+    CHAR_CAITSITH = 6,
+    CHAR_VINCENT = 7,
+    CHAR_CID = 8,
+    CHAR_YOUNGCLOUD = 9,
+    CHAR_SEPHIROTH = 10,
+    CHAR_CHOCOBO = 11,
+    CHAR_EMPTY = 0xFF
+} CharacterId;
+
+enum PadButtons {
+    PAD_NONE = 0x0000,
+    PAD_L2 = 0x0001,
+    PAD_R2 = 0x0002,
+    PAD_L1 = 0x0004,
+    PAD_R1 = 0x0008,
+    PAD_TRIANGLE = 0x0010,
+    PAD_CIRCLE = 0x0020,
+    PAD_CROSS = 0x0040,
+    PAD_SQUARE = 0x0080,
+    PAD_SELECT = 0x0100,
+    PAD_L3 = 0x0200,
+    PAD_R3 = 0x0400,
+    PAD_START = 0x0800,
+    PAD_UP = 0x1000,
+    PAD_RIGHT = 0x2000,
+    PAD_DOWN = 0x4000,
+    PAD_LEFT = 0x8000,
+};
+
+typedef unsigned char ff7s[];
+
+typedef enum {
+    GAMESTATE_FIELD = 1,
+    GAMESTATE_BATTLE = 2,
+    GAMESTATE_WORLD = 3, // Also used for snowfield
+    GAMESTATE_BROM = 4,  // Unused?
+    GAMESTATE_MENU = 5,
+    GAMESTATE_HIGHWAY = 6,
+    GAMESTATE_CHOCOBO = 7,
+    GAMESTATE_SNOWBOARD1 = 8,
+    GAMESTATE_FORTCONDOR = 9,
+    GAMESTATE_SUBMARIME = 10,
+    GAMESTATE_JET = 11,
+    GAMESTATE_CHANGE_DISK = 12,
+    GAMESTATE_MENU_COMMANND = 13, // Commands called from field to menus
+    GAMESTATE_SNOWBOARD2 = 14,
+    GAMESTATE_LOAD_INSTR2 = 16, // Load instrument bank for One-Winged Angel
+} GameState;
+
+typedef enum {
+    LABEL_ITEM,
+    LABEL_MAGIC,
+    LABEL_MATERIA,
+    LABEL_EQUIP,
+    LABEL_STATUS,
+    LABEL_ORDER,
+    LABEL_LIMIT,
+    LABEL_CONFIG,
+    LABEL_PHS,
+    LABEL_SAVE,
+    LABEL_USO_10,
+    LABEL_BEGINNER,
+    LABEL_USO_12,
+    LABEL_USO_13,
+    LABEL_TIME,
+    LABEL_GIL,
+    LABEL_NEXT_LEVEL,
+    LABEL_LIMIT_LEVEL,
+    LABEL_TUTORIAL,
+    LABEL_UNDER,
+    LABEL_LEVEL_UP,
+    LABEL_FURY,
+    LABEL_SADNESS,
+} Labels;
+
+extern u8 g_MenuLabels[][18]; // by Labels
+
+typedef enum {
+    INIT_YAMADA,
+    INIT_WINDOW,
+    INIT_KERNEL,
+    BATTLE_BROM,
+    BATTLE_TITLE,
+    BATTLE_BATTLE,
+    BATTLE_BATINI,
+    BATTTLE_SCENE,
+    BATTLE_BATRES,
+    BATTLE_CO,
+    YAMADA_FILE_NUM,
+} YamadaFile;
+
+typedef struct {
+    s32 loc; // disk sector where the file can be found
+    s32 len; // file size in bytes
+} Yamada;
+
+// Words of an entry of the file tables
+enum {
+    FILE_SECTOR,
+    FILE_SIZE,
+};
+
+typedef struct {
+    s32 len;    // decompressed length
+    s32 bssLen; // cleared after the decompressed data
+} GzHeader;
+
+typedef enum Lba {
+#include "lba.inc"
+} Lba;
+
+typedef enum {
+    SYNC_NONE = 0x0,
+    SYNC_WAITING = 0x1,
+    SYNC_DONE = 0x2,
+} ScriptSyncState;
+
+// Script controlled movement modes.
+typedef enum {
+    SMODE_NONE = 0x0,
+    SMODE_WALK = 0x1,
+    SMODE_JUMP = 0x3,
+    SMODE_LADDER_V = 0x4,
+    SMODE_LADDER_H = 0x5,
+} ScriptedMoveMode;
+
+typedef enum {
+    EVTCMD_NONE,
+    EVTCMD_FIELD_MAP_CHANGE,
+    EVTCMD_ENTERING_BATTLE,
+    EVTCMD_LOAD_MOVIE,
+    EVTCMD_PLAY_MOVIE,
+    EVTCMD_PLAY_ENDING_FMV,
+    EVTCMD_CHAR_NAME_ENTRY,
+    EVTCMD_PARTY_SELECT,
+    EVTCMD_SHOP,
+    EVTCMD_PARTY_MENU,
+    EVTCMD_TITLE_SCREEN,
+    EVTCMD_RESERVED,
+    EVTCMD_LOAD_MINIGAME,
+    EVTCMD_CD_CHANGE,
+    EVTCMD_SAVE_SCREEN,
+    EVTCMD_YUFFIE_STEALS_MATERIA,
+    EVTCMD_YUFFIE_RETURNS_MATERIA,
+    EVTCMD_REMOVE_CHARS_MATERIA_ACCESSORY,
+    EVTCMD_BACKUP_MATERIA,
+    EVTCMD_RESTORE_MATERIA,
+    EVTCMD_ABORT_MOVIE,
+    EVTCMD_SCALE_PARTY_HP,
+    EVTCMD_MASTER_MATERIA_CHECK,
+    EVTCMD_ADD_MASTER_MATERIA,
+    EVTCMD_JENOVA_SYNTH_COPY_LEVELS,
+    EVTCMD_LOAD_INSTR2,
+    EVTCMD_GAME_OVER,
+} FieldEventCmd;
+
+typedef enum {
+    SCRL_OFF,
+    // Scroll to center camera on given entity's 3D model.
+    // Immediately sets camera to target coordinates.
+    SCRL_TO_ENTITY_INSTANT,
+    // Constant movement speed determined by number of steps.
+    SCRL_TO_ENTITY_LINEAR,
+    // Uses a precalculated sine table for a smoother start and stop.
+    SCRL_TO_ENTITY_SMOOTH,
+    // Scroll to center camera on given coordinates.
+    SCRL_TO_COORDS_INSTANT,
+    SCRL_TO_COORDS_LINEAR,
+    SCRL_TO_COORDS_SMOOTH,
+} ScrollMode;
+
+typedef enum {
+    SCRLST_INIT,
+    SCRLST_ACTIVE,
+    SCRLST_DONE,
+} ScrollState;
+
+// https://wiki.ffrtt.ru/index.php/FF7/Field/Script/Opcodes/6B_FADE
+typedef enum {
+    FFT_INSTANT,
+    FFT_INV4_TO_FIELD_SUB,
+    FFT_FIELD_TO_INV4_SUB,
+    // Fade to black when changing field map.
+    FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE,
+    FFT_INSTANT_BLACK,
+    FFT_STANDARD_TO_FIELD_ADD,
+    FFT_FIELD_TO_STANDARD_ADD,
+    FFT_INSTANT_INV1_SUB_HOLD_FIELD,
+    FFT_INSTANT_INV1_SUB_HOLD_COLOR,
+    FFT_INSTANT_STANDARD_ADD_HOLD_FIELD,
+    FFT_INSTANT_STANDARD_ADD_HOLD_COLOR,
+    FFT_FIELD_TO_STANDARD_ADD_HOLD_COLOR,
+    FFT_FIELD_TO_STANDARD_SUB_HOLD_COLOR,
+    // Fade to black when opening menu.
+    FFT_SYS_FADE_TO_BLACK_MENU,
+} FieldFadeType;
+
+typedef enum {
+    OMODE_INSTANT,
+    OMODE_LINEAR,
+    OMODE_SMOOTH,
+    OMODE_DONE,
+} OffsetMode;
+
+typedef enum {
+    MOVCMD_IDLE,
+    MOVCMD_ACTIVE,
+    MOVCMD_DONE,
+} MovieCommandState;
+
+typedef enum {
+    WSTYLE_NORMAL,
+    WSTYLE_BACKGROUND_BORDER_OFF,
+    WSTYLE_TRANS_BACKGROUND,
+} WindowStyle;
+
+typedef enum {
+    WNDT_OFF,
+    WNDT_CLOCK,
+    WNDT_NUMERICAL,
+} WindowNumDispType;
+
+typedef enum {
+    WSTATE_INIT,
+    WSTATE_SHOW,
+    WSTATE_TXT,
+    WSTATE_PAUSE_TXT,
+    WSTATE_WAIT_ROW,
+    WSTATE_CLOSE,
+    WSTATE_TXT_DONE,
+    WSTATE_CLOSING,
+    WSTATE_SCROLL_ROW,
+    WSTATE_INIT_NEXT,
+    WSTATE_RESERVED,
+    WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK,
+    WSTATE_SCROLL_TXT_WHILE_OK,
+    WSTATE_PAUSE_TXT_UNTIL_OK,
+    WSTATE_WAIT_NEXT_WINDOW,
+} WindowState;
+
+typedef enum {
+    ANIMSTATUS_DEFAULT_LOOP,         // Loop and track animId/effAnimSpeed.
+    ANIMSTATUS_SCRIPTED_LOOP,        // Loop current requested animation without
+                                     // re-tracking defaults.
+    ANIMSTATUS_PLAY_ONCE_SYNC,       // Blocking one-shot.
+    ANIMSTATUS_HOLD_FRAME,           // Freeze on last frame.
+    ANIMSTATUS_PLAY_ONCE_SYNC_DONE,  // Blocking one-shot finished, waiting for
+                                     // script-side consumption.
+    ANIMSTATUS_PLAY_ONCE_THEN_RESET, // Non-blocking one-shot, return to
+                                     // DEFAULT_LOOP when done.
+    ANIMSTATUS_PLAY_ONCE_THEN_HOLD,  // Non-blocking one-shot, go to HOLD_FRAME
+                                     // when done.
+} ModelAnimationStatus;
+
+// full standard FF7 status bitmask
+typedef enum {
+    STATUS_DEATH = 0x1,
+    STATUS_NEAR_DEATH = 0x2,
+    STATUS_SLEEP = 0x4,
+    STATUS_POISON = 0x8,
+    STATUS_SADNESS = 0x10,
+    STATUS_FURY = 0x20,
+    STATUS_CONFUSE = 0x40,
+    STATUS_SILENCE = 0x80,
+    STATUS_HASTE = 0x100,
+    STATUS_SLOW = 0x200,
+    STATUS_STOP = 0x400,
+    STATUS_FROG = 0x800,
+    STATUS_SMALL = 0x1000,
+    STATUS_SLOW_NUMB = 0x2000,
+    STATUS_PETRIFY = 0x4000,
+    STATUS_REGEN = 0x8000,
+    STATUS_BARRIER = 0x10000,
+    STATUS_M_BARRIER = 0x20000,
+    STATUS_REFLECT = 0x40000,
+    STATUS_DUAL = 0x80000,
+    STATUS_SHIELD = 0x100000,
+    STATUS_D_SENTENCE = 0x200000,
+    STATUS_MANIPULATE = 0x400000,
+    STATUS_BERSERK = 0x800000,
+    STATUS_PEERLESS = 0x1000000,
+    STATUS_PARALYSIS = 0x2000000,
+    STATUS_DARKNESS = 0x4000000,
+    STATUS_DUAL_DRAIN = 0x8000000,
+    STATUS_DEATH_FORCE = 0x10000000,
+    STATUS_RESIST = 0x20000000,
+    STATUS_LUCKY_GIRL = 0x40000000,
+    STATUS_IMPRISONED = 0x80000000,
+} BattleStatusFlags;
+
+typedef struct {
+    s16 x1;
+    s16 y1;
+    s16 z1;
+    s16 x2;
+    s16 y2;
+    s16 z2;
+} LinePos;
+
+// What SysKernGetString looks up
+typedef enum {
+    STRING_MAGIC,
+    STRING_SUMMON,
+    STRING_ENEMY_SKILL,
+    STRING_LIMIT,
+    STRING_ITEM, // any item id, weapons to materia included
+    STRING_COMMAND,
+    STRING_SUMMON_ATTACK,
+    STRING_ENEMY, // name, letter and HP if sensed
+    STRING_BATTLE_MESSAGE,
+    STRING_ENEMY_ATTACK,
+    STRING_WEAPON,
+    STRING_ARMOR,
+    STRING_ACCESSORY,
+    STRING_MATERIA,
+    STRING_KEY_ITEM,
+} StringType;
+
+typedef struct {
+    s16 colOffset;       // Horizontal scroll offset (left visible column).
+    s16 rowOffset;       // Vertical scroll offset (top visible row).
+    s16 numTotalColumns; // Total columns in table.
+    s16 numTotalRows;    // Total rows in table.
+    s16 scrolling;       // Scroll animation direction / active state (0=idle).
+    s8 column;           // Selected column index.
+    s8 row;              // Selected row index.
+    s8 numColumns;       // Visible columns per page.
+    s8 numRowsPerPage;   // Visible rows per page.
+    s8 scrollAnimX;      // Horizontal scroll animation pixel offset.
+    s8 scrollAnimY;      // Vertical smooth-scroll animation pixel offset.
+    s8 wrapModeX;        // Horizontal wrap mode (0=clamp, 1=wrap column, 2=wrap row).
+    s8 wrapModeY;        // Vertical scroll/wrap mode (0=scroll, 1/2=wrap, 3+=infinite).
+} MenuTable;
+
+typedef struct {
+    s16 visibleRows; // rows shown at once, sets slider length
+    s16 totalRows;   // rows in the whole list, the divisor
+    s16 topRow;      // index of the first visible row
+    RECT track;      // full extent of the scrollbar
+} MenuScrollbar;
+
+typedef struct {
+    u16 x;
+    u16 y;
+    s16 w;
+    u16 h;
+    s16 barValue;  // length of the second bar, same scale as max
+    s16 max;       // full-scale value; nothing is drawn when zero
+    s16 barMode;   // 0:hidden, 1:green tint, else black
+    s16 fillValue; // length of the main coloured fill
+    u8 r, g, b;    // colour of the main fill
+} MenuHpMpBar;
+
+typedef struct {
+    s16 id;
+    s16 quantity;
+    u16 enabled;
+} BattleItemReward;
+
+typedef struct {
+    s32 xpNextLevel;
+    s32 xp;
+    u8 levelProgressBar;
+    u8 level;
+    u16 newLimitBreaks;
+} CharacterLevelData;
+
+// Exp count of the battle results screen, a row or an entry per party slot
+typedef struct {
+    u32 exp[4];          // shown now
+    u32 target[4];       // shown at the end
+    u32 levelExp[4][12]; // exp at the start of each level, from startLevel on
+    u8 fraction[4];      // 1/256ths of exp
+    u8 startLevel[4];
+} ResultsExp;
+
+// Screen-space geometry of a menu window. Same layout as RECT, but these are
+// window coordinates rather than a VRAM region, so they never reach libgpu.
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} MenuRect;
+
+typedef union {
+    void* poly;
+    POLY_FT4* ft4;
+    POLY_G4* polyg4;
+    SPRT* sprt;
+    SPRT_8* sprt8;
+    TILE* tile;
+    TILE_1* tile1;
+    BLK_FILL* blk_fill;
+    LINE_F2* linef2;
+    LINE_F4* linef4;
+    DR_MODE* dr_mode;
+    DR_ENV* dr_env;
+} Gpu;
+
+typedef struct {
+    u32 checksum;
+    u8 leader_level;
+    u8 party_portraits[3]; // lead, 2nd and 3rd character ids, 0xFF = empty
+    s8 leader_name[0x10];
+    u16 leader_hp;
+    u16 leader_hp_max;
+    u16 leader_mp;
+    u16 leader_mp_max;
+    s32 gil;
+    s32 time;
+    s8 place_name[0x20];
+    u8 menu_color[NUM_MENU_COLOR]; // 4 corners x RGB
+} SaveHeader;
+
+// partially inspired by Q-Gears 'VI. The Save game format'
+typedef struct {
+    u8 char_id;
+    u8 level;
+    u8 strength;
+    u8 vitality;
+    u8 magic;
+    u8 spirit;
+    u8 dexterity;
+    u8 luck;
+    u8 strength_bonus;
+    u8 vitality_bonus;
+    u8 magic_bonus;
+    u8 spirit_bonus;
+    u8 dexterity_bonus;
+    u8 luck_bonus;
+    u8 limit_level;
+    u8 limit_charge;
+    u8 name[12];
+    u8 weapon;
+    u8 armor;
+    u8 accessory;
+    u8 status_flags;       // Status effects that remain after battle. 0x10 = Sadness,
+                           // 0x20 = Fury.
+    u8 order;              // 0xFF = front row, 0xFE = back row
+    u8 level_progress_bar; // ui related
+    u16 limit_learn;
+    u16 kill_count;
+    u16 limit_lv1_count;
+    u16 limit_lv2_count;
+    u16 limit_lv3_count;
+    u16 curHP;
+    u16 hp_base;
+    u16 curMP;
+    u16 mp_base;
+    u32 pad;
+    u16 hp_max;
+    u16 mp_max;
+    u32 exp;
+    u32 materia_weapon[8];
+    u32 materia_armor[8];
+    u32 exp_to_next_level;
+} SavePartyMember;
+
+// https://ff7-mods.github.io/ff7-flat-wiki/FF7/Savemap
+typedef struct {
+    SaveHeader header;
+    SavePartyMember party[NUM_CHARACTERS];
+    u8 partyID[4];
+    u16 inventory[MAX_INVENTORY_COUNT];
+    s32 materia[MAX_MATERIA_COUNT];
+    s32 yuffie_stolen_materia[48];
+    u8 unk_b5c[32];
+    u32 gil;
+    volatile u32 time;
+    volatile u32 countdown_timer_seconds;
+    volatile u32 game_timer_fraction;
+    volatile u32 countdown_timer_fraction;
+    s32 worldmap_exit_action;
+    u16 current_module;
+    u16 current_location_id;
+    u16 padding2;
+    s16 field_x;
+    s16 field_y;
+    u16 field_triangle;
+    u8 field_direction;
+    u8 step_id;
+    u8 step_offset;
+    u8 padding3;
+    u8 memory_bank_1[256];
+    u8 memory_bank_2[256];
+    u8 memory_bank_3[256];
+    u8 memory_bank_4[256];
+    u8 memory_bank_5[256];
+    u16 phs_locking_mask;
+    u16 phs_visibility_mask;
+    u8 unk_10a8[48];
+    u8 battle_speed;
+    u8 battle_msg_speed;
+    u16 config;
+    u8 button_config[16];
+    u8 field_msg_speed;
+    u8 unk_10ed;  // ??
+    u16 unk_10ee; // ??
+    u32 unk_10f0;
+} SaveWork;
+
+typedef struct {
+    u8 color[4];
+    u8 labels[23][LABEL_SIZE];
+} MainMenuColorLabels;
+
+// Targeting byte shared by weapons, magic, items and battle commands.
+// Bit meanings per https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Targeting_Data.html
+typedef enum {
+    TARGET_ENABLE_SELECTION = 0x01, // cursor moves to the field; a target can be picked
+    TARGET_START_ENEMY_ROW = 0x02,  // cursor starts on the first enemy row
+    TARGET_MULTIPLE_DEFAULT = 0x04, // cursor selects every target in a row
+    TARGET_TOGGLE_MULTIPLE = 0x08,  // player may switch single/multi (splits damage)
+    TARGET_ONE_ROW_ONLY = 0x10,     // cursor is locked to one row
+    TARGET_SHORT_RANGE = 0x20,      // halved physical damage unless both are front row
+    TARGET_ALL_ROWS = 0x40,         // cursor selects viable targets across every row
+    TARGET_RANDOM = 0x80,           // one of the selected targets is picked at random
+} TargetFlags;
+
+// MagicRecord.menuOptionFlags and ActiveCharCommandMenu.menuOptionFlags
+typedef enum {
+    MENU_OPTION_NONE = 0x00,
+    MENU_OPTION_EMPTY = 0x01,
+    MENU_OPTION_DISABLED = 0x02,     // greyed out and can't be selected
+    MENU_OPTION_MULTI_TARGET = 0x10, // shows the multi-target icon (red arrow >)
+} BattleMenuOptionFlags;
+
+typedef struct {
+    u8 id;
+    u8 mpCost;
+    u8 quadraAttacksLeft;
+    u8 quadEnabled;
+    u8 allAttacksLeft;
+    u8 targetFlags;
+    u8 menuOptionFlags;
+    u8 costModifier;
+} MagicRecord;
+
+// Battle command ids. The "All" versions of Steal, Sense and so on keep the id of the
+// command. 0x0E to 0x10 and the ones past 0x1B do nothing
+typedef enum {
+    CMD_ATTACK = 0x01,
+    CMD_MAGIC = 0x02,
+    CMD_SUMMON = 0x03,
+    CMD_ITEM = 0x04,
+    CMD_STEAL = 0x05,
+    CMD_SENSE = 0x06,
+    CMD_COIN = 0x07,
+    CMD_THROW = 0x08,
+    CMD_MORPH = 0x09,
+    CMD_DEATHBLOW = 0x0A,
+    CMD_MANIPULATE = 0x0B,
+    CMD_MIME = 0x0C,
+    CMD_ENEMY_SKILL = 0x0D,
+    CMD_MUG = 0x11, // Steal + attack; Steal materia's second command once mastered
+    CMD_CHANGE = 0x12,
+    CMD_DEFEND = 0x13,
+    CMD_LIMIT = 0x14, // has its own priority
+    CMD_W_MAGIC = 0x15,
+    CMD_W_SUMMON = 0x16,
+    CMD_W_ITEM = 0x17,
+    CMD_SLASH_ALL = 0x18, // materia-granted Attack-command replacement
+    CMD_2X_CUT = 0x19,    // materia-granted Attack-command replacement
+    CMD_FLASH = 0x1A,     // materia-granted Attack-command replacement
+    CMD_4X_CUT = 0x1B,    // materia-granted Attack-command replacement
+    CMD_ENEMY_ATTACK = 0x20,
+    CMD_SHOW_MESSAGE = 0x21,
+    CMD_RUN_SCRIPT = 0x22,
+    CMD_POISON_TICK = 0x23,
+    CMD_WAIT_MESSAGES = 0x24,
+    CMD_KO = 0x25,   // default action of a unit killed by a timer or with a KO script
+    CMD_NONE = 0xFF, // queued for an enemy turn; its real command is chosen later
+} BattleCommand;
+
+typedef struct {
+    u8 value;
+    u8 selected;
+} MateriaInfoAttribute;
+
+typedef struct {
+    u8 id;
+    u8 quadCount;
+    u8 quadEnabled;
+    u8 allCount;
+    u8 costModifier;
+} CurrentCharMagicCommand;
+
+typedef struct {
+    s16 id;
+    s16 coverChance;
+    s16 strength;
+    s16 vitality;
+    s16 magic;
+    s16 spirit;
+    s16 dexterity;
+    s16 luck;
+    s16 physAttack;
+    s16 physDefence;
+    s16 magAttack;
+    s16 magDefence;
+    s16 baseHp;
+    s16 baseMp;
+} CurrentCharStats;
+
+typedef struct {
+    u8 id;
+    u8 allCount;
+    u8 materiaEffectFlags;
+} CurrentCharBattleMenuCommand;
+
+typedef struct {
+    u8 initialCursorAction;
+    u8 targetFlags;
+    u16 unknown;
+    u16 cameraMovementSingleTarget;
+    u16 cameraMovementMultipleTargets;
+} BattleCommandData;
+
+// Used with AttackData.cameraIDs[]
+typedef enum {
+    BATTLE_ATK_CAMERA_SINGLE,
+    BATTLE_ATK_CAMERA_MULTI,
+    NUM_BATTLE_ATK_CAMERAS,
+} BattleAttackCameraIndex;
+
+typedef struct {
+    u8 accuracyRate;
+    u8 impactEffectID;
+    u8 impactAnimID;
+    u8 unused;
+    u16 mpCost;
+    s16 impactSfxID;
+    u16 cameraIDs[NUM_BATTLE_ATK_CAMERAS]; // Use BattleAttackCameraIndex
+    u8 targetFlags;
+    u8 attackEffectID;
+    u8 damageCalcID; // Packed byte contains hit and damage formulas (hit formula << 4 | damage formula)
+    u8 strength;
+    u8 conditionSubmenu;
+    u8 statusChange;
+    u8 additionalEffects;
+    u8 effectsModifier;
+    u32 statuses;
+    u16 elements;
+    u16 flags;
+} AttackData;
+
+// Kernel item record, one per item id below 0x80 (g_ItemTable). From 0x0C on it
+// has AttackData's layout and field names.
+typedef struct {
+    u8 unused[8]; // unused, filled with 0xFF
+    u16 cameraID;
+    u16 restrictionMask; // same bits as WeaponRecord.restrictionMask
+    u8 targetFlags;
+    u8 attackEffectID;
+    u8 damageCalcID; // Packed byte contains hit and damage formulas (hit formula << 4 | damage formula)
+    u8 strength;
+    u8 conditionSubmenu;
+    u8 statusChange;
+    u8 additionalEffects;
+    u8 effectsModifier;
+    u32 statuses;
+    u16 elements;
+    u16 flags;
+} ItemRecord;
+
+// Kernel armor record, one per armor id (g_ArmorTable).
+typedef struct {
+    u8 unused0;         // 0 on every armor except Wizard Bracelet (0xFF)
+    u8 elementalEffect; // "damage type": 0xFF=none, 0=absorb, 1=nullify,
+                        // 2=halve
+    u8 defense;
+    u8 magicDefense;
+    u8 defensePercent;
+    u8 magicDefensePercent;
+    u8 statusDefense; // index of the status bit this armor guards against;
+                      // 0xFF (none) on every armor (a mostly-accessory field)
+    u8 unused1;
+    u8 unused2;           // 0 on every armor except Four Slots (0xFF)
+    u8 materiaSlot[8];    // one byte per possible slot; 0=none, else slot present
+                          // (5=single/6,7=linked-pair when materiaGrowth!=None;
+                          //  1=single/2,3=linked-pair when materiaGrowth==None)
+    u8 materiaGrowth;     // 0=None, 1=Normal, 2=Double
+    u16 equipMask;        // equippable-by-character bitmask (bit0=Cloud,1=Barret,
+                          // 2=Tifa,3=Aeris,4=RedXIII,5=Yuffie,6=CaitSith,7=Vincent,
+                          // 8=Cid,9=Young Cloud). 0x01FF=all; Minerva=0x002C
+                          // (women), Escort Guard=0x03D3 (men + Young Cloud).
+    u16 elementalMask;    // bit0=Fire,1=Ice,2=Lightning,3=Earth,4=Poison,5=Gravity,
+                          // 6=Water,7=Wind,8=Holy,10=Cut,11=Hit,12=Punch,13=Shoot
+    u16 unused3;          // unknown, always 0x00FF
+    u8 statBonusId[4];    // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
+                          // 4=Dex,5=Lck; unused slot when paired value==0
+    u8 statBonusValue[4]; // bonus amount; 0 = slot unused
+    u16 restrictionMask;  // restriction flags (see ItemRestrictionFlags, 0xFFFE on armor)
+    u16 unused4;          // unknown, always 0xFFFF
+} ArmorRecord;
+
+// Kernel weapon record, one per weapon id (g_WeaponTable).
+typedef struct {
+    u8 targetFlags;         // 0x23 = melee, 0x03 = long-range (hits back row)
+    u8 attackEffectId;      // always 0xFF (unused by weapons)
+    u8 damageFormula;       // 0x11 = physical; 0xA0-0xA8 select a special formula
+                            // (HP/MP/AP/Limit/kills/status/dead-allies), shared by
+                            // formula across weapons
+    u8 unused0;             // always 0xFF (unused)
+    u8 attack;              // attack power
+    u8 statusAttack;        // index of the status this attack inflicts; 0xFF (none)
+                            // on every weapon (cf. ArmorRecord.statusDefense)
+    u8 materiaGrowth;       // 0=None, 1=Normal, 2=Double, 3=Triple
+    u8 criticalPercent;     // bonus critical-hit %
+    u8 attackPercent;       // hit rate
+    u8 weaponModel;         // lo nibble = model index, hi nibble = animation mod
+    u8 alignmentA;          // always 0xFF (alignment padding)
+    u8 soundIdMask;         // mask to reach the high (0x100+) sound-effect ids
+    u16 cameraMovementId;   // attack camera; always 0xFFFF
+    u16 equipMask;          // equippable-by-character bitmask (see ArmorRecord);
+                            // Cloud weapons add bit9 (Young Cloud) = 0x0201
+    u16 attackElement;      // 0x0400=Cut,0x0800=Hit,0x1000=Punch,0x2000=Shoot
+    u16 unused1;            // unknown, always 0xFFFF
+    u8 statBonusId[4];      // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
+                            // 4=Dex,5=Lck; 0xFF = unused (the Mag column is id 2)
+    u8 statBonusValue[4];   // bonus amount, paired with statBonusId; 0xFF unused
+    u8 materiaSlot[8];      // one byte per slot; same encoding as ArmorRecord
+                            // (5=single/6,7=linked-pair when materiaGrowth!=None;
+                            //  1=single/2,3=linked-pair when materiaGrowth==None)
+    u8 attackSound[3];      // sound-effect ids: [0] normal hit (constant per weapon
+                            // class), [1] critical hit, [2] miss (0x2F on firearms,
+                            // else 0x05)
+    u8 impactEffect;        // impact-effect id (varies per weapon)
+    u16 specialAttackFlags; // always 0xFFFF
+    u16 restrictionMask;    // a set bit forbids: see ItemRestrictionFlags (0xFFF6 base; the
+                            // initial weapons add sell+throw -> 0xFFFF)
+} WeaponRecord;
+
+// Kernel accessory record, one per accessory id (g_AccessoryTable).
+typedef struct {
+    u8 statBonusId[2];    // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
+                          // 4=Dex,5=Lck; 0xFF = unused
+    u8 statBonusValue[2]; // bonus amount, paired with statBonusId
+    u8 elementalStrength; // 0=absorb, 1=nullify, 2=halve; 0xFF = none
+    u8 specialEffect;     // 0xFF none; 0=Haste, 1=Berserk, 2=Curse, 3=Reflect,
+                          // 4=raise steal rate, 5=raise manipulate rate,
+                          // 6=Barrier/MBarrier
+    u8 elementMask[2];    // elements the elementalStrength applies to (u16 mask,
+                          // same element bits as ArmorRecord.elementalMask)
+    u8 statusProtect[4];  // status-immunity bitmask (u32); e.g. Ribbon sets most
+    u16 equipMask;        // equippable-by-character bitmask (see ArmorRecord);
+                          // 0x01FF (all nine) on every accessory
+    u16 restrictionMask;  // a set bit forbids: (see ItemRestrictionFlags, 0xFFFE on every accessory)
+} AccessoryRecord;
+
+// Per-character record of KERNEL.BIN section 3 (battle and growth data). The limit commands and HP divisors the
+// limit-break code reads are the third and last fields.
+typedef struct {
+    u8 curve[9]; // growth curve ids: str, vit, mag, spr, dex, lck, hp, mp, exp
+    u8 unused0;
+    s8 startLevelBias; // 0, -2, -4 ... added to the average party level
+    u8 unused1;
+    u8 limitCmdId[12];   // 3 per limit level; 0x80 + command id, 0xFF none
+    u16 killsToLevel[2]; // kills that open limit levels 2 and 3, 0xFFFF none
+    u16 limitUses[3][2]; // by limit level: uses that teach the next limits, 0xFFFF none
+    s32 hpDivisor[4];    // by limit level
+} KernelCharRecord;
+
+typedef struct {
+    u32 materiaId : 8;
+    u32 ap : 24;
+} Materia;
+
+enum MateriaType {
+    MATERIA_TYPE_STAT = 0,
+    MATERIA_TYPE_FIELD = 1,
+    MATERIA_TYPE_COMMAND_REPLACE = 2,
+    MATERIA_TYPE_W_COMMAND = 3,
+    MATERIA_TYPE_MEGA_ALL = 4,
+    MATERIA_TYPE_SUPPORT = 5,
+    MATERIA_TYPE_COMMAND = 6,
+    MATERIA_TYPE_ENEMY_SKILL = 7,
+    MATERIA_TYPE_MASTER_COMMAND = 8,
+    MATERIA_TYPE_MAGIC = 9,
+    MATERIA_TYPE_MASTER_MAGIC = 10,
+    MATERIA_TYPE_SUMMON = 11,
+    MATERIA_TYPE_MASTER_SUMMON = 12,
+};
+
+typedef enum {
+    MATERIA_SUPPORT_ALL = 0x51,
+    MATERIA_SUPPORT_COUNTER = 0x54,
+    MATERIA_SUPPORT_MAGIC_COUNTER = 0x55,
+    MATERIA_SUPPORT_FINAL_ATTACK = 0x56,
+    MATERIA_SUPPORT_SNEAK_ATTACK = 0x57,
+    MATERIA_SUPPORT_MP_TURBO = 0x58,
+    MATERIA_SUPPORT_FLAG_01 = 0x59,
+    MATERIA_SUPPORT_FLAG_02 = 0x5A,
+    MATERIA_SUPPORT_FLAG_10 = 0x5C,
+    MATERIA_SUPPORT_FLAG_08 = 0x5D,
+    MATERIA_SUPPORT_ELEMENTAL = 0x5E,
+    MATERIA_SUPPORT_ADDED_EFFECT = 0x5F,
+    MATERIA_SUPPORT_QUADRA_MAGIC = 0x63,
+} MateriaSupportAbility;
+
+typedef struct {
+    u16 levelUpApLimits[4];
+    u8 equipEffect;
+    u8 statusEffects[3];
+    u8 elementIndex;
+    u8 materiaType;
+    u8 materiaAttributes[6];
+} MateriaData;
+
+typedef struct {
+    u8 counterType;
+    u8 battleCommand;
+    u8 materiaAttribute;
+} ActiveCharEnabledCounter;
+
+typedef struct {
+    u8 id;
+    u8 initialCursorAction;
+    u8 targetFlags;
+    u8 menuOptionFlags;
+    u8 allCount;
+    u8 materiaEffectFlags;
+} ActiveCharCommandMenu;
+
+// The character's three limit techniques: their ids, the learned-limit filter
+// applied by BattleInitLimits, and the 0x1C-byte record behind each one.
+typedef struct {
+    u8 limitId[3];
+    u8 targetFlags[3];
+    u8 activeLimits;
+    u8 reserved;
+    AttackData limitData[3];
+} BattleLimitData;
+
+// ActiveCharacterData.characterFlags bits.
+// https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Battle_Mechanics.html
+typedef enum {
+    CHARFLAG_LONG_RANGE = 0x04, // clears TARGET_SHORT_RANGE on the character's attacks
+    CHARFLAG_HP_MP_SWAP = 0x08, // HP<->MP materia: swaps the HP and MP caps
+} CharacterFlags;
+
+// Field names and offsets per the "Active Character Data" table in
+// https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Battle_Mechanics.html
+typedef struct {
+    u8 expRate; // in 1/16, 0 = none
+    u8 coverChance;
+    u8 strength;
+    u8 vitality;
+    u8 magic;
+    u8 spirit;
+    u8 dexterity;
+    u8 luck;
+    u16 physAttack;
+    u16 physDefence;
+    u16 magAttack;
+    u16 magDefence;
+    s16 hp;
+    s16 baseHp;
+    s16 mp;
+    s16 baseMp;
+    u16 atbTimer;   // seeded from BattleWork.turn[].atbGauge
+    u16 limitGauge; // limitBar << 8
+    u16 barrierGauge;
+    u16 mBarrierGauge;
+    s8 limitLevel; // 1-based, unlike BattlePartyWork.limitLevel
+    u8 commandColumns;
+    s8 reserved;
+    u8 characterFlags;
+    ActiveCharEnabledCounter enabledCounters[8];
+    u16 physicalAttackElements;
+    u16 halvedElements;
+    u16 nullifiedElements;
+    u16 absorbedElements;
+    u32 physicalAttackStatuses;
+    u32 immuneStatuses;
+    ActiveCharCommandMenu commandMenu[NUM_BATTLE_COMMANDS];
+    BattleLimitData limits;
+    MagicRecord enabledMagic[NUM_MAGICS_ALL];
+    WeaponRecord weapon;
+    s16 pad0;
+    u8 pad1;
+    u8 encounterDownRate;
+    s16 pad2;
+    s16 pad3;
+    u8 gilBonus;
+    u8 encounterRate;
+    u8 chocoboChance;
+    u8 preemptiveChance;
+} ActiveCharacterData;
+
+// What the menu shows about a materia, filled by SysParseMateriaEquip
+typedef struct {
+    u8 stars;
+    u8 maxStars;
+    u8 pad0[2];
+    s32 apToNextStar;
+    u16 pad1;
+    s16 statBonus[8]; // order of the equip effect table: the six primary stats, HP and MP percent
+    MateriaInfoAttribute attributes[5];
+} MateriaInfo;
+
+typedef enum {
+    CAMRAIL_NONE = 0,
+    CAMRAIL_TL_BR = 1,
+    CAMRAIL_BL_TR = 2,
+} FieldCameraRailModes;
+
+typedef struct {
+    s16 left;
+    s16 top;
+    s16 right;
+    s16 bottom;
+} FieldCameraRange;
+
+typedef struct {
+    LinePos pos;
+    DVECTOR destFieldPos;
+    s16 pcPosI;
+    u16 fieldMapId;
+    u8 pcDirection;
+    u8 pad[3];
+} FieldGateway;
+
+typedef struct {
+    LinePos pos;
+    u8 backgroundGroupId;
+    u8 backgroundFrameId;
+    u8 behaviour;
+    u8 soundId; // Index into the trigger sound table.
+} FieldBgTrigger;
+
+typedef struct {
+    s32 x;
+    s32 z;
+    s32 y;
+    s32 type;
+} FieldArrow;
+
+typedef struct {
+    char name[9];
+    u8 controlDirection;
+    s16 viewOffset;
+    FieldCameraRange cameraRange;
+    u8 cameraRailMode; // FieldCameraRailModes
+    u8 pad0[3];
+    s16 layer2AnimWidth;
+    s16 layer2AnimHeight;
+    s16 layer3AnimWidth;
+    s16 layer3AnimHeight;
+    s16 layer2ScrollPhaseX;
+    s16 layer2ScrollPhaseY;
+    s16 layer3ScrollPhaseX;
+    s16 layer3ScrollPhaseY;
+    s16 layer2ParallaxFactorX;
+    s16 layer2ParallaxFactorY;
+    s16 layer3ParallaxFactorX;
+    s16 layer3ParallaxFactorY;
+    u8 pad1[8];
+    FieldGateway gateways[12];
+    FieldBgTrigger triggers[12];
+    u8 showArrow[12];
+    FieldArrow arrows[12];
+} FieldTriggers;
+
+typedef struct {
+    LinePos pos;
+    u8 isActive;
+    u8 entityId;
+    u8 touch;
+    u8 across;
+    u8 requestPushScript;
+    u8 requestTalkScript;
+    u8 touchOn;
+    u8 touchOff;
+    u8 proximityAngle;
+    u8 isOnLine;
+    u8 slipDisabled;
+    u8 pad;
+} FieldLine;
+
+typedef struct {
+    s16 KawaiOp1;
+    u16 KawaiOp0;
+    u8* KawaiDataOffset;
+    u8 BlinkOn;
+    u8 KawaiA;
+    u8 KawaiB;
+    u8 KawaiC;
+    s32 PosX;
+    s32 PosY;
+    s32 PosZ;
+    s32 MoveStartX;
+    s32 MoveStartY;
+    s32 MoveStartZ;
+    s8 pad24[8];
+    s32 MoveB;
+    s16 MoveSteps;
+    s16 MoveStep;
+    u8 pad34;
+    u8 MoveDirAdd;
+    u8 MoveDir;
+    u8 DirLock;
+    u8 Dir;
+    u8 TurnSteps;
+    u8 TurnStep;
+    u8 TurnType;
+    s16 TurnStart;
+    s16 TurnEnd;
+    s16 OffsetX;
+    s16 OffsetStartX;
+    s16 OffsetEndX;
+    s16 OffsetY;
+    s16 OffsetStartY;
+    s16 OffsetEndY;
+    s16 OffsetZ;
+    s16 OffsetStartZ;
+    s16 OffsetEndZ;
+    u16 OffsetSteps;
+    u16 OffsetStep;
+    u8 OfsType;
+    u8 entityId; // 0x57 - entity model is attached to
+    u8 requestPushScript;
+    u8 SolidOff;
+    u8 requestTalkScript;
+    u8 TalkOff;
+    u8 visible;
+    u8 scriptedMoveMode; // 0x5D - enum ScriptedMoveMode
+    u8 activeAnimId;
+    s8 pad;
+    s16 animSpeed;
+    s16 animCurrentFrame;
+    s16 animLastFrame;
+    u16 charId; // 0x66 - model id
+    s16 ActionArg;
+    s16 ActionState;
+    u16 SolidRange;
+    u16 TalkRange;
+    u16 MoveSpeed;
+    u16 PosI;
+    u16 MoveEndI;
+    u16 Pad76;
+    s32 MoveEndX;
+    s32 MoveEndY;
+    s32 MoveEndZ;
+} FieldEntity;
+
+typedef struct {
+    u8 faceId;          // texture face/palette id
+    u8 boneCount;       // number of bones
+    u8 partCount;       // number of model parts
+    u8 animationCount;  // number of animations
+    u8 modelEntryIndex; // index into FieldModelData->models
+    u8 npcFlag;         // NPC/model type flag?
+    u8 globalModelLoaded;
+    s8 globalModelId; // BCX/global model lookup id
+} FieldModelLoaderData;
+
+// Start of the model file; the models follow
+typedef struct {
+    u8 pad[2];
+    u16 modelCount;
+} FieldModelLoaderHeader;
+
+typedef struct {
+    s16 length;
+    s8 parentIndex;
+    s8 hasPart;
+} FieldModelBone;
+
+typedef struct {
+    u16 frameCount;
+    u8 boneCount;
+    u8 translationCount;
+    u8 staticTranslationCount;
+    u8 rotationCount;
+    u16 translationOffset;
+    u16 staticTranslationsOffset;
+    u16 rotationOffset;
+    u8* data;
+} FieldModelAnimation;
+
+typedef struct {
+    u8 flags;
+    u8 boneIndex;
+    u8 vertexCount;
+    u8 texCoordCount;
+    u8 polyGT4Count;
+    u8 polyGT3Count;
+    u8 polyFT4Count;
+    u8 polyFT3Count;
+    u8 polyF3Count;
+    u8 polyF4Count;
+    u8 polyG3Count;
+    u8 polyG4Count;
+    u8 textureCount;
+    u8 texturedPolygonCount;
+    u16 polygonsOffset;
+    u16 texCoordsOffset;
+    u16 texturesOffset;
+    u16 textureFlagsOffset;
+    u16 packetBufferSize;
+    u8* data;
+    u8* packets;
+} FieldModelPart;
+
+typedef struct {
+    u8 flags;     // initialized to 1, later cleared
+    s8 kawaiType; // KAWAI second byte
+    u8 boneCount;
+    u8 partCount;
+    u8 animationCount;
+    u8 rotationX;
+    u8 rotationY;
+    u8 rotationZ;
+    s32 translationX;
+    s32 translationY;
+    s32 translationZ;
+    u8 globalModelId;
+    u8 textureFaceId;
+    s16 scale;
+    u16 partsOffset;
+    u16 animationOffset;
+    u8* modelData;
+    MATRIX* partMatrices; // part matrix data
+} FieldModel;
+
+typedef struct {
+    u8 modelCount;
+    u8 reserved0;       // (initialized to 0)
+    u16 reserved1;      // (initialized to 0)
+    FieldModel* models; // per-model-file records
+    void* reserved2;    // (initialized to NULL)
+} FieldModelData;
+
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 normalIndex;
+} FieldModelColor;
+
+typedef struct {
+    u8 vertexIndices[4];
+    FieldModelColor colors[4];
+    u8 texCoordIndices[4];
+} FieldModelPolyGT4;
+
+typedef struct {
+    u8 vertexIndices[3];
+    u8 pad0;
+    FieldModelColor colors[3];
+    u8 texCoordIndices[3];
+    u8 pad1;
+} FieldModelPolyGT3;
+
+typedef struct {
+    u8 vertexIndices[4];
+    FieldModelColor color;
+    u8 texCoordIndices[4];
+} FieldModelPolyFT4;
+
+typedef struct {
+    u8 vertexIndices[3];
+    u8 pad0;
+    FieldModelColor color;
+    u8 texCoordIndices[3];
+    u8 pad1;
+} FieldModelPolyFT3;
+
+typedef struct {
+    u8 vertexIndices[3];
+    u8 pad;
+    FieldModelColor color;
+} FieldModelPolyF3;
+
+typedef struct {
+    u8 vertexIndices[4];
+    FieldModelColor color;
+} FieldModelPolyF4;
+
+typedef struct {
+    u8 vertexIndices[3];
+    u8 pad;
+    FieldModelColor colors[3];
+} FieldModelPolyG3;
+
+typedef struct {
+    u8 vertexIndices[4];
+    FieldModelColor colors[4];
+} FieldModelPolyG4;
+
+typedef struct {
+    s16 normal[3];
+    s16 distance;
+    s16 unitNormal[3];
+    s16 anchor[3];
+    s16 rotation[3][3];
+} KawaiClipPlane;
+
+typedef struct {
+    s32 screen;
+    u32 depth;
+    SVECTOR position;
+} KawaiClippedVertex;
+
+typedef struct {
+    DR_MODE mode;
+    TILE tile[2];
+    s32 pad;
+} FadePrims;
+
+typedef struct {
+    u8 enabled;
+    u8 segmentActive;
+    u8 rngId;
+    s8 currentOffset;
+    s16 amplitude;
+    s16 start;
+    s16 target;
+    s16 numStepsPerSegment;
+    s16 currentStep;
+} FieldShakeData;
+
+typedef struct {
+    u8 renderBuffer;
+    // enum FieldEventCmd.
+    u8 eventCmd;
+    // Used by some event commands to carry extra info, ie. shop id
+    // for shop menu, char id for name entry screen.
+    s16 eventCmdParam;
+    // Stores player position when exiting field or jumping between field maps.
+    s16 pcPosX;
+    s16 pcPosY;
+    s16 pcPosZ;
+    // Used by field script opcodes SCR2D, SCRLC, and SCRLA to set target
+    // coordinates when scrolling camera.
+    s16 cameraScrollTargetX;
+    s16 cameraScrollTargetY;
+    s16 cameraScrollTargetZ; // Unused.
+    // Scale of current field map. Affects 3D model sizes, movement speed, and
+    // collision and interaction radius.
+    s16 currentFieldScale;
+    // viewOffset* are set by VWOFT opcode which applies viewOffset to
+    // player's Z axis when camera is not scrolling.
+    u8 viewOffsetNumSteps;
+    u8 viewOffsetCurrentStep;
+    u8 viewOffsetMode; // enum OffsetMode.
+    u8 pad0;
+    u16 viewOffset;
+    s16 viewOffsetStart;
+    s16 viewOffsetTarget;
+    u8 pad1;
+    u8 cameraScrollMode; // enum ScrollMode.
+    u8 cameraScrollTargetId;
+    u8 cameraScrollState; // enum ScrollState.
+    u16 cameraScrollNumSteps;
+    // Following two variables are set when exiting from field to mini games,
+    // world map, or another field map.
+    u16 pcPosI;            // Walk mesh triangle id player is inside of.
+    s16 pcDirection;       // Direction player is facing.
+    s16 movieCommandState; // enum MovieCommandState.
+    s16 modelCount;
+    s16 pcModelId;
+    s16 idleAnimId;
+    s16 walkAnimId;
+    s16 runAnimId;
+    u8 characterLock;
+    u8 suspendWalkAndAnim;
+    u8 menuDisabled; // Set by MENU2.
+    u8 reserved0;
+    u8 mapJumpDisabled; // Set by MPJPO. Disables gateways to other maps.
+    u8 scrloSet;        // Set by SCRLO. Unused(?)
+    // Set by MPDSP in field map junbin5. Also set to 1 if
+    // fade.fadeType == FFT_INSTANT_BLACK.
+    u8 mpdspSet;
+    // Set by MVCAM. Static field map camera is used instead of dynamic movie
+    // camera.
+    u8 movieCamDisabled;
+    // Set by BGMOVIE. Enables movie camera if moviecamDisabled is not set.
+    // Increases movement speed.
+    u8 backgroundMovieEnabled;
+    // Set by BTLON to disable or enable random encounters.
+    u8 battlesDisabled;
+    // Set by BTLTB.
+    // Each field map has two sets of encounters BTLTB can switch between.
+    u8 encounterTableId;
+    // Set by BTLMD and BTMD2.
+    u8 battleMode1;
+    u16 battleMode2;
+    u16 reserved1;
+    u8 pad2;
+    u8 pad3;
+    u8* nextBattleMusic;
+    s32 nextFieldMusic;
+    // Set by FADE or NFADE to start fades.
+    volatile s16 fadeType; // enum FieldFadeType.
+    volatile s16 fadeAdjust;
+    volatile s16 fadeSpeed;
+    s16 fadeRed;
+    s16 fadeGreen;
+    s16 fadeBlue;
+    u16 nFadeRedStart;
+    u16 nFadeGreenStart;
+    u16 nFadeBlueStart;
+    s16 nFadeRedTarget;
+    s16 nFadeGreenTarget;
+    s16 nFadeBlueTarget;
+    u16 prevFieldId;
+    u8 pad4;
+    u8 pad5;
+    // Raw states ignore custom key mapping set by player.
+    s32 activeKeysRaw;     // Currently active keys.
+    s32 activeKeysPrevRaw; // activeKeysRaw from last frame.
+    s32 pressedKeysRaw;    // Was inactive last frame.
+    s32 releasedKeysRaw;   // Was active last frame.
+    s32 activeKeys;
+    s32 activeKeysPrev;
+    s32 pressedKeys;
+    s32 releasedKeys;
+    s16 currentMovieFrame;
+    // Set by SHAKE to enable a randomized camera shake effect.
+    FieldShakeData shakeX;
+    FieldShakeData shakeY;
+    // Set by BGSCR. Affects parallax effect on camera movements.
+    u16 layer2ScrollXSpeed;
+    u16 layer2ScrollYSpeed;
+    u16 layer3ScrollXSpeed;
+    u16 layer3ScrollYSpeed;
+    // Can be overridden by BGPDH.
+    u16 layer3Depth; // Default: 1.
+    u16 layer2Depth; // Default: 4095.
+    // Bit fields that define which walk mesh triangles
+    // the player can't travel between. IDLCK can override the accesses.
+    u8 blockedAccesses[64];
+    // Bit fields. Set by BGON, BGOFF, BGCLR, BGROL, and BGROL2.
+    u8 backgroundLayerVisibility[64];
+    u16 pad6; // Necessary with 4 byte alignment?
+} FieldState;
+
+typedef struct {
+    u8 eventDataVersion;
+    u8 eventVersion;
+    u8 numEntities;
+    u8 numModels;
+    u16 stringOffset; // Offset to strings
+    u16 numExtras;    // Akao and tutorials
+    u16 scale;
+    u16 pad[3];
+    char author[8];
+    char name[8];
+    /*
+    char entityNames[numEntities][8];
+    u32 extras[numExtras]; // Offsets to akao/tutorial blocks
+    u16 entityScripts[numEntities][32]; // Offsets to entity scripts
+    */
+} FieldScriptHeader; // size:Varies
+
+typedef struct {
+    MATRIX lookAt;
+    DVECTOR offset;
+    s16 zoom;
+    u16 rgb24; // movies: the picture is 24 bit
+} FieldCamera;
+
+extern FieldCamera* g_MovieCamera;
+
+// Frame header of a streamed movie, laid out like libcd's StHEADER.
+typedef struct {
+    u16 id;
+    u16 type;
+    u16 secCount;
+    u16 nSectors;
+    u32 frameCount;
+    u32 frameSize;
+    u16 width;
+    u16 height;
+    u32 dummy1;
+    u32 dummy2;
+} MovieFrameHeader;
+
+typedef struct {
+    u16 sceneId;
+    u16 mode;
+} BattleParams;
+
+typedef struct WindowData {
+    u8* text;
+    s16 x;
+    s16 y;
+    s16 width;
+    s16 height;
+    s16 currentWidth;
+    s16 currentHeight;
+    s16 textScrolling;
+    s16 stringLength;
+    s16 stringByteLength;
+    s16 currentRow;
+    u8 isFull;
+    u8 style; // enum WindowStyle
+    u8 pointerEnabled;
+    u8 numDisplayType; // enum WindowNumDispType
+    u8 numDisplayMode;
+    u8 numDisplayLength;
+    s16 pad;
+    s32 numDisplayValue;
+    s16 pointerX;
+    s16 pointerY;
+    s16 numDisplayX;
+    s16 numDisplayY;
+    s16 state; // enum WindowState
+    u16 preventClose;
+} WindowData;
+
+typedef struct {
+    u16 opcode;
+    u16 pad;
+    u_long params[8];
+} AkaoCmd;
+
+extern u8* g_SpriteFrameHeader;
+extern u8* g_SpriteFrameParts;
+extern u16 g_Pad0Keys;
+extern u16 g_Pad0KeysPressed;
+extern u16 g_Pad0KeysRepeat;
+
+// Map between battle character IDs and index into character record array.
+// Battle characters have IDs 0-10. 9 and 10 are young Cloud and Sephiroth from
+// flashback sequence and they use same character records as Cait Sith and
+// Vincent.
+extern s32 g_BattleCharIdToCharId[14];
+extern u8 g_MenuColors[NUM_MENU_COLOR]; // 4 corners x RGB
+extern FieldModelData* g_FieldModelData;
+#ifdef MAGIC_CAMERA_RECHECK_PAUSE
+// Preserve both pause reads around the summon camera interpreter.
+extern volatile u8 g_BattlePaused;
+#else
+extern u8 g_BattlePaused;
+#endif
+// Set while a memory-card transfer is in flight and the savemap must not be
+// touched; battle code spin-waits on it.
+extern volatile u8 g_SavemapBusy;
+extern s32 g_MemcardInitialized;
+extern u8 g_MenuDrawModePerString;
+extern u8 g_GilRate;
+extern u8 g_EncounterRate; // Enemy Lure/Away Modifier
+extern u8 g_ChocoboRate;
+extern u8 g_PreemptiveRate;
+extern s32 g_BattleSceneID;
+extern Gpu g_PolyPtr;
+extern u16 g_SaveSlotMask;
+extern s32 g_MenuRenderBufferIndex;
+extern s32 g_BattleLoadFlags;
+extern OT_TYPE* g_CurrentOT;
+extern struct BattleCurrentAction* g_CurrentAction;
+extern DRAWENV g_MenuDrawEnvs[2];
+extern u8 g_FieldMusicLock; // MUSIC/FMUSC skip the sound engine while nonzero
+                            // (set by the MULCK opcode)
+extern u8 g_DebugStepRequest;
+extern u8 g_MovieLock;
+extern u8 g_EntityToLine[48];
+extern BattleParams g_BattleParams;
+extern u16 g_FieldWaitCounter[48];      // Used by WAIT opcode to pause script
+extern u16 g_SavedFieldScriptPC[48][8]; // Program counters of paused scripts
+extern u8 g_FieldScriptSyncWaitEntity[48][8];
+extern s8 g_FieldDebugCurPage;
+extern u8 g_DebugActorFlags;
+extern u8 g_WindowCount;
+extern u8 g_BattleLock;
+extern u8 g_PartyUpdatedByFieldScript;
+extern u8 g_CurrentEntity; // entity owning the currently executing script
+extern MateriaData g_MateriaData[100];
+
+extern u8* g_FontWidths;
+extern BattleCommandData g_BattleCommandTable[32];
+extern AttackData g_AttackTable[];
+extern ItemRecord g_ItemTable[];            // by item id
+extern KernelCharRecord g_CharacterTable[]; // by character id
+extern FieldEntity g_FieldEntity[];
+extern u8 g_FieldModelAnimStatus[16]; // per-model flags, indexed by field model id
+extern s32 g_PartyPortraitClut[];
+extern MovieFrameHeader* g_MovieFrameHeader;
+extern volatile s16 g_RenderBufferIndex; // buffer index, also updated by the VSync callback
+extern u8 g_FieldMapVars[256];           // map-local memory bank for field scripts
+extern s8 g_MenuPolyBuffers[2][0x3000];  // polygon buffer (smaller in the demo)
+extern OT_TYPE g_FadeOT[2];
+extern u8* g_FieldText;
+extern FieldLine g_FieldLines[32];
+extern DRAWENV g_DrawEnvs[2];
+extern DISPENV g_DispEnvs[2];
+extern u8 g_EntityToModel[48]; // entity id -> model id (0xFF: none)
+extern s8 g_FieldDebugMenuCursor;
+extern DRAWENV* g_CurrentDrawEnv;
+extern DISPENV* g_CurrentDispEnv;
+extern s8 g_FieldDebugRowCount;
+extern u8 g_FieldEventReinit;            // reset the windows and debug pages at the next field event update
+extern u8 g_CharacterLock;               // mirror of the UC opcode's control-lock flag
+extern u8 g_EntitySplitJoinState[48];    // states for SPLIT and JOIN opcodes
+extern s16 g_FieldModelEffAnimSpeed[16]; // per-model current animation playback speed
+extern u8 g_BattleScenePackStarts[0x40];
+// Magic Order table from kernel.bin section 3.
+extern u16 g_FieldScriptPC[48];   // program counters for active entity scripts
+extern u8 g_FieldModelAnimId[16]; // per-model default animation id (DFANM)
+extern u8 g_WindowToEntity[4];
+extern WindowData g_WindowData[4];
+
+extern u8 g_FieldScriptSyncState[48][8]; // sync states of entity scripts per
+                                         // priority level
+extern FieldModelLoaderData* g_FieldModelLoaderData;
+extern s16 g_VSyncFlag;
+extern FieldModelLoaderHeader* g_FieldModelLoaderHeader;
+extern s16 g_FieldLineCount;
+extern u16 g_FieldPaletteBuffer[64][16];
+extern s8 g_FieldDebugErrorShown;
+extern volatile s16 g_VSyncRenderMode;
+extern s16 g_PlayerModelId;
+extern s16 g_IsFieldLoading;
+extern volatile s16 g_PrevGameState;
+extern u8 g_FieldDebugRunMode;
+extern AkaoCmd g_AkaoCmd;
+extern s32 g_MemcardEvents[8];
+extern u8 g_FieldCurrentOpcode;
+extern s16 g_FieldCurrentMap;
+extern s32 g_DebugStepCount;
+extern FadePrims g_FadePrims[2];
+extern MenuTable g_PartyMenuTables[3];
+extern u8 g_FieldScriptPriority[48]; // active scripts execution priority
+extern FieldState g_FieldState;
+extern u8 g_FieldStepOffset;
+extern u8 g_CharIdToEntity[9];
+extern u8 g_FieldStepId;
+extern FieldEntity* g_FieldModels; // loaded field models
+extern volatile s16 g_GameState;
+extern u8 g_FieldModelCount; // number of allocated field models
+extern FieldScriptHeader* g_FieldScripts;
+extern FieldState* g_pFieldState; // points to g_FieldState
+extern SaveWork Savemap;
+extern u8 g_DebugLevel; // field debug related
+extern ResultsExp g_ResultsExp;
+extern u32 g_ResultsLevelExp[4][12]; // levelExp of g_ResultsExp
+extern u8 g_FieldDebugRedraw;
+extern s16 g_FieldModelBaseAnimSpeed[16]; // per-model base animation speed
+extern ActiveCharacterData g_ActiveCharacters[9];
+extern u8 g_DebugCtrlPageOn;
+
+// PSXSDK funcs
+SVECTOR* ApplyMatrixSV(MATRIX* m, SVECTOR* v0, SVECTOR* v1);
+MATRIX* RotMatrixYXZ(SVECTOR* r, MATRIX* m);
+MATRIX* ScaleMatrix(MATRIX*, VECTOR*);
+long VectorNormal(VECTOR*, VECTOR*);
+s32 SetGraphDebug(s32);
+
+void SystemError(char c, long n);
+void SysIncSeedForRandom(void);
+u16 SysRandomTwoBytes(void);
+s32 SysGetKernBattleTextById(s32);
+u8* SysGetKernBattleTextPtr(s32 textId);
+const char* SysKernGetString(s32 type, s32 index, s32 blockOffset);
+void SysSetEngineErrorCode(); // battle passes values the function ignores
+u32 SysAddSubWithMaxMinBound(u32 val, u32 addend, u32 max, u32 isAdd);
+void SysGiveApToEquippedMateria(s16 partyId, u16 ap);
+void SysLoadYamadaFile(s32 fileNo, void* dst, void (*cb)(void));
+void SystemCdWaitCallback(void (*cb)(void));
+void SysGzipBinDecompress(GzHeader* src, u8* dst);
+void SysLoadUncompressImg(u8* tim);
+s32 SysGetLsbNumber(u32 mask);
+s32 SysSelectRandomBit(u32 mask);
+void SysGzipSetDataBlock(u8* bin);
+u16 SysGzipGetType(void);
+u32 SysGzipPackDecompressNextBlock(u8* dst);
+void SysNop(void);
+u32 InputReadPadsRaw(void);
+u32 InputReadPads(void);
+void SysMenuCreateDrawenvDispenv(DRAWENV* drawEnv, DISPENV* dispEnv);
+s32 SysMenuGetMenuListState(void);
+void SysMenuSetMenuListAnimation(s32 state, s32 menuId);
+u8* GetCharacterName(s32 battleCharId);
+void SysUpdateCatsBell(void);
+void SysMenuSetCursorMovement(MenuTable* table, s32 column, s32 row, s32 numColumns, s32 numRowsPerPage, s32 colOffset,
+                              s32 rowOffset, s32 numTotalColumns, s32 numTotalRows, s32 scrollAnimX, s32 scrollAnimY,
+                              s32 wrapModeX, s32 wrapModeY, u16 scrolling);
+void SysMenuHandleButtons(MenuTable* table);
+void SysMenuSetPoly(void* prim);
+void SysMenuSavePoly(void);
+void SysMenuRestorePoly(void);
+void SysMenuDrawAddWindow(void);
+void SysMenuStoreAvatarVram(u_long* image);
+void SysMenuRestoreAvatarVram(u_long* image);
+void SysMenuStoreFontVram(u_long* image);
+void SysMenuRestoreFontVram(u_long* image);
+void SysMenuLoadPartyPortraits(void);
+void SysMenuDebugMark(s32 color);
+void SysMenuDrawDigitsWithoutLeadingZeroes(/* s32 x, s32 y, u32 value, s32 digits, s32 clutY */); // some pass a 6th
+s32 SysGetSingleStringWidth(unsigned char* str);
+void SysMenuDrawString(s32 x, s32 y, const char*, s32 color); // print FF7 string
+s32 AkaoExec(void);
+void AkaoPlaySoundEffect(u16 soundId);
+void SysInitRndTablePos(s32 seed);
+void SysInitPlayerStatFromEquip(s32 charId);
+void SysInitPlayerStatFromMateria(s32 slot);
+void SysCalcTotalLureGilPreempVal(void);
+s32 SysMenuGetMateriaColorByType(s32 materiaId);
+void SysMenuSetDrawMode(/* s32 dfe, s32 dtd, s32 tpage, RECT* tw */);
+void SysMovieAbortPlay(void);
+s32 SysCdromGetOp(void);
+void* SysMoviePlay(void* buffer, s32 movie);
+void* SysCdromGetPackPointer(void* ptr, s32);
+void SysCdromSetLzsExtract(void* src, void* dst);
+s32 SysCdromContinueLzsExtract(void);
+s32 SysGetSpriteFrame(void* anim, s32 frame);
+s32 SysMovieStartPlay(void);
+void MENU_LoadTim(u_long* addr, s32 px, s32 py, s32 cx, s32 cy);
+void MENU_SetWindowColors(u8* menuColors);
+
+int SysCdromStartSeek(int sectorNo, void (*cb)());
+int SysCdromSetLocation(int sectorNo);
+int SystemLoadFileBySector(int sectorNo, size_t size, u_long* dst, void (*cb)());
+int SysCdromStartLoadLzs(int sectorNo, size_t size, u_long* dst, void (*cb)());
+int SysCdromSeek(int sectorNo, void (*cb)());
+int SysCdromLoadFile(int sectorNo, size_t size, u_long* dst, void (*cb)());
+int SysCdromLoadLzs(int sectorNo, size_t size, u_long* dst, void (*cb)());
+void SystemLzsDecompress(u8* src, u8* dst);
+u32 SystemCdromReadChain(void);
+s32 SysGetLimitCmdId(s32 charId, s32 limitIndex);
+int SYS_GetDiskNo(void);
+
+// from overlays
+u16 MINI_Jet(void);
+
+extern s32 g_EngineErrorCode; // engine error code, -1 = none; set by SysSetEngineErrorCode
+extern s32 g_EngineErrorTimer;
+extern s16 g_FieldPreloadedMapId;
+extern WeaponRecord g_WeaponTable[];       // by weapon id
+extern AccessoryRecord g_AccessoryTable[]; // by accessory id
+extern ArmorRecord g_ArmorTable[];         // by armor id
+void SysMemCopy32(void* dst, const void* src, const s32 len);
+void SysMenuSetOtag(OT_TYPE* otag);
+u8 SysMenuIsWindowActive(void);
+ActiveCharacterData* SysGetPartyPlayerStructureAddressByPartyId(s32 partyId);
+void InputUpdateKeyStates(void);
+s32 SysGetHoursFromSeconds(s32 seconds);
+s32 BattleMenuVsyncUpdate(void);
+extern u8 g_BattleModeFlags;
+extern u16 g_EncounterDanger;
+extern u8 g_EncounterTriggered;
+extern u8 g_EncounterCheckTimer;
+extern volatile s16 g_FieldMovieJustStarted;
+void SystemMenuAddHpByPartyId(s32 partySlot, s32 amount);
+void SystemMenuAddMpByPartyId(s32 partySlot, s32 amount);
+u16 SaveCalcChecksum(u16 len, u8* data);
+extern MateriaInfo* g_MateriaInfo;
+extern u8 g_MateriaInfoType; // MateriaInfoType
+extern u16 g_Pad1Keys;
+u8* GetPartySlotArmorMateriaSlots(s32 partySlot);
+void SysAddMateriaReplacingLowest(s32 materia);
+
+// What the battle has earned, for the results screen.
+typedef struct {
+    s32 exp;
+    s32 ap;
+    s32 gil;
+    CharacterLevelData levels[NUM_PARTY];
+    BattleItemReward items[4];
+} BattleRewards;
+
+extern BattleRewards g_BattleRewards;
+
+// Growth curves are stored as a multiplier and an offset per (stat, tier).
+typedef struct {
+    u8 mul;
+    s8 add;
+} StatGrowth;
+
+extern u8 g_StatGrowthRolls[3][12]; // one 12-entry roll table per gauge kind
+extern StatGrowth g_StatGrowthCurves[][8];
+
+extern s32 g_MovieFromMemory;
+extern s32 g_MovieDrawBackground;
+extern u8 g_BgFadeMode; // screen fade run from the VSync callback, 0 = none
+
+#endif

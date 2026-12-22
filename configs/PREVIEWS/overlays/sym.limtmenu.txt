@@ -1,0 +1,13 @@
+LimitPlaySfx = 0x801D002C; // type:func
+LIMTMENU_Init = 0x801D006C; // type:func
+LimitDrawHeader = 0x801D013C; // type:func
+LIMTMENU_Update = 0x801D044C; // type:func
+LIMTMENU_Exit = 0x801D11C4; // type:func
+LIMTMENU_SetPartyLimits = 0x801D11CC; // type:func
+g_LimitAttackData = 0x801D1348;
+g_LimitText = 0x801D214C;
+g_LimitMenuState = 0x801D22AC;
+g_LimitWindows = 0x801D22B0;
+g_LimitGaugeColors = 0x801D22D0;
+g_LimitMenuTables = 0x801D22E8;
+g_LimitPartySlot = 0x801D239C;

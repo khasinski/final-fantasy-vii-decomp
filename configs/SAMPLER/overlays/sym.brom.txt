@@ -1,0 +1,4 @@
+BROM_Main = 0x800A00D8; // type:func
+LoadBackground = 0x800A0140; // type:func
+RawImageConvert = 0x800A03C8; // type:func
+RawImageLoad = 0x800A0468; // type:func

@@ -1,0 +1,432 @@
+//! PSYQ=3.3 CC1=2.7.2
+#include "menu/menu.h"
+
+#define NUM_ELEMENTS 9 // shown by the menu
+#define NUM_STATUSES 27
+
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+} GaugeColor;
+
+s32 g_StatPage = -1; // 0: stats and equipment, 1: elements and statuses
+u8 g_StatElementLabels[10][10] = {
+    _S("ぞくせい"),
+    _S("ついか"),
+    _S("こうげき"),
+    _S("ぼうぎょ"),
+    _S("はんげん"),
+    _S("むこう"),
+    _S("きゅうしゅう"),
+    _S(""),
+    _S(""),
+    _S(""),
+};
+u8 g_StatLabels[6][10] = {
+    _S("ちから"),
+    _S("すばやさ"),
+    _S("たいりょく"),
+    _S("まりょく"),
+    _S("せいしん"),
+    _S("うん"),
+};
+// 7-9: weapon, armor, accessory
+u8 g_StatDerivedLabels[10][10] = {
+    _S("こうげきりょく"),
+    _S("めいちゅうりつ"),
+    _S("ぼうぎょりょく"),
+    _S("かいひりつ"),
+    _S("まほうこうげき"),
+    _S("まほうぼうぎょ"),
+    _S("まほうかいひりつ"),
+    _S("ぶ　き："),
+    _S("ぼうぐ："),
+    _S("アクセサリ："),
+};
+u8 g_StatLimitLevelLabels[9][10] = {
+    _S("リミットレベル"), {255}, {255}, {255}, {255}, {255}, {255}, {255}, {255},
+};
+MenuRect g_StatWindow[1] = {
+    {0, 5, 364, 219},
+};
+s16 g_CommandWindowWidths[4] = {60, 104, 152, 192}; // by number of command columns
+MenuRect g_CommandWindow[8] = {
+    {0, 0, 0, 56},
+    {0, 0, 251, 56},
+    {0, 0, 69, 56},
+};
+GaugeColor g_LimitGaugeColors[8] = {
+    {0, 0, 128},
+    {128, 0, 128},
+    {128, 0, 0},
+    {128, 64, 0},
+    {128, 128, 0},
+    {64, 128, 0},
+    {0, 128, 0},
+    {0, 128, 128},
+};
+MenuTable g_StatMenuTables[3];
+s32 g_StatPartySlot; // party slot on display
+
+static void PlaySfx(u16 id) {
+    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
+    g_AkaoCmd.params[0] = id;
+    g_AkaoCmd.params[1] = id;
+    AkaoExec();
+}
+
+void STATMENU_Init(void) {
+    s32 unused[2];
+
+    SysMenuSetCursorMovement(&g_StatMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
+    SysMenuSetCursorMovement(&g_StatMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, 0, 0, 0);
+    g_StatPage = 0;
+    g_StatPartySlot = g_MenuPartySlot;
+}
+
+static void DrawCharacterHeader(void) {
+    RECT rect;
+
+    SysMenuDrawPartyStatus(62, 14, g_StatPartySlot);
+    SysMenuDrawAvatar(10, 9, 48, 48, 0, g_StatPartySlot * 48 + 56, 48, 48, g_StatPartySlot + 13, 0);
+    setRECT(&rect, 0, 0, 256, 256);
+    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+}
+
+// The status names as single letters, 13 to a line, the ones that apply lit up.
+// Row 0 is what the character's attack inflicts, row 1 what the character is immune to.
+static void DrawStatusRow(s32 x, s32 y, s32 row) {
+    s32 i;
+    s32 active;
+    u8* letters; // two bytes each, elements first, then statuses
+    s32 letterX;
+    s32 letterY;
+    s32 unused[4];
+
+    for (i = 0; i < NUM_STATUSES; i++) {
+        if (i == 19) {
+            continue;
+        }
+        letters = SysKernGetString(8, 11, 8);
+        switch (row) {
+        case 0:
+            active = g_ActiveCharacters[g_StatPartySlot].physicalAttackStatuses & (1 << i);
+            break;
+        case 1:
+            active = g_ActiveCharacters[g_StatPartySlot].immuneStatuses & (1 << i);
+            break;
+        }
+        if (i != 26) {
+            letterX = x + ((i % 13) * 14 + 106);
+            if (i >= 20) {
+                letterX -= 14;
+            }
+            letterY = y + row * 32;
+            if (i / 13) {
+                letterY += 16;
+            }
+            SysMenuDrawSingleLetter(letterX, letterY, active ? 7 : 0,
+                                    (letters[(NUM_ELEMENTS + i) * 2 + 1] << 8) | letters[(NUM_ELEMENTS + i) * 2]);
+        } else {
+            SysMenuDrawSingleLetter(x + 274, y + row * 32 + 16, active ? 7 : 0,
+                                    (letters[(NUM_ELEMENTS + 26) * 2 + 1] << 8) | letters[(NUM_ELEMENTS + 26) * 2]);
+        }
+    }
+}
+
+// Same for the elements: 0 attack, 1 halved, 2 nullified, 3 absorbed.
+static void DrawElementRow(s32 x, s32 y, s32 row) {
+    s32 i;
+    s32 active;
+    u8* letters;
+    s32 unused[4];
+
+    for (i = 0; i < NUM_ELEMENTS; i++) {
+        letters = SysKernGetString(8, 11, 8);
+        switch (row) {
+        case 0:
+            active = g_ActiveCharacters[g_StatPartySlot].physicalAttackElements & (1 << i);
+            break;
+        case 1:
+            active = g_ActiveCharacters[g_StatPartySlot].halvedElements & (1 << i);
+            break;
+        case 2:
+            active = g_ActiveCharacters[g_StatPartySlot].nullifiedElements & (1 << i);
+            break;
+        case 3:
+            active = g_ActiveCharacters[g_StatPartySlot].absorbedElements & (1 << i);
+            break;
+        }
+        SysMenuDrawSingleLetter(x + 106 + i * 14, y + row * 16, active ? 7 : 0,
+                                (letters[i * 2 + 1] << 8) | letters[i * 2]);
+    }
+}
+
+static void DrawElementPage(s32 x, s32 y) {
+    s32 unused[2];
+    RECT rect;
+    RECT* r;
+
+    DrawElementRow(x, y, 0);
+    DrawElementRow(x, y, 1);
+    DrawElementRow(x, y, 2);
+    DrawElementRow(x, y, 3);
+    DrawStatusRow(x, y + 68, 0);
+    DrawStatusRow(x, y + 68, 1);
+    r = &rect;
+    setRECT(r, 0, 0, 255, 255);
+    SysMenuSetDrawMode(0, 1, 0x3E, r);
+    SysMenuDraw8widthFont(x, y + 4, g_StatElementLabels[0], 5);
+    SysMenuDraw8widthFont(x + 48, y + 4, g_StatElementLabels[2], 5);
+    SysMenuDraw8widthFont(x + 48, y + 20, g_StatElementLabels[4], 5);
+    SysMenuDraw8widthFont(x + 48, y + 36, g_StatElementLabels[5], 5);
+    SysMenuDraw8widthFont(x + 48, y + 52, g_StatElementLabels[6], 5);
+    SysMenuDraw8widthFont(x, y + 72, g_StatElementLabels[1], 5);
+    SysMenuDraw8widthFont(x + 48, y + 72, g_StatElementLabels[2], 5);
+    SysMenuDraw8widthFont(x + 48, y + 104, g_StatElementLabels[3], 5);
+    SysMenuSetDrawMode(0, 1, 0x3F, r);
+}
+
+// The slots of a weapon or an armor with the materia in them. See ArmorRecord for the slot kinds:
+// 3 and 7 are the right half of a linked pair, 5 and up let the materia grow.
+static void DrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
+    RECT rect;
+    s32 i;
+
+    for (i = 0; i < NUM_MATERIA_ROW; i++) {
+        if (slots[i] != 0 && (slots[i] == 3 || slots[i] == 7)) {
+            SysMenuDrawTexturedRect(x + i * 16 - 8, y, 0x70, 0x30, 16, 16, 1, 0);
+        }
+    }
+    for (i = 0; i < NUM_MATERIA_ROW; i++) {
+        if (slots[i] != 0) {
+            if (materia[i].materiaId != 0xFF) {
+                SysMenuDrawTexturedRect(x + i * 16, y, 0x80, 0x20, 16, 16,
+                                        SysMenuGetMateriaColorByType(materia[i].materiaId), 1);
+            }
+            if (slots[i] >= 5) {
+                SysMenuDrawTexturedRect(x + i * 16, y, 0x80, 0x30, 16, 16, 1, 0);
+            } else {
+                SysMenuDrawTexturedRect(x + i * 16, y, 0x70, 0x20, 16, 16, 1, 0);
+            }
+        }
+    }
+    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    rect.x = x - 2;
+    rect.w = 128;
+    rect.y = y;
+    rect.h = 11;
+    SysMenuDrawScrollbarTrack(&rect);
+    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+}
+
+static void DrawEquipment(s32 x, s32 y) {
+    SavePartyMember* chr;
+    SavePartyMember* party = Savemap.party;
+
+    chr = &party[g_BattleCharIdToCharId[Savemap.partyID[g_StatPartySlot]]];
+    SysMenuDrawString(x + 56, y, SysGetItemName(chr->weapon + INV_TYPE_WEAPON_START), 7);
+    SysMenuDrawString(x + 56, y + 32, SysGetItemName(chr->armor | INV_TYPE_ARMOR_START), 7);
+    if (chr->accessory != 0xFF) {
+        SysMenuDrawString(x + 56, y + 64, SysGetItemName(chr->accessory + INV_TYPE_ACCESSORY_START), 7);
+    }
+    SysMenuDraw8widthFont(x + 16, y + 3, g_StatDerivedLabels[7], 5);
+    SysMenuDraw8widthFont(x + 16, y + 35, g_StatDerivedLabels[8], 5);
+    SysMenuDraw8widthFont(x, y + 67, g_StatDerivedLabels[9], 5);
+    DrawMateriaSlots(x + 48, y + 16, g_WeaponTable[chr->weapon].materiaSlot, (Materia*)chr->materia_weapon);
+    DrawMateriaSlots(x + 48, y + 48, g_ArmorTable[chr->armor].materiaSlot, (Materia*)chr->materia_armor);
+}
+
+static void DrawStats(s32 x, s32 y) {
+    RECT rect;
+    s32 i;
+    s32 chr;
+    s32 attack, attackPercent, defense, defensePercent, magicAttack, magicDefense, magicDefensePercent;
+
+    chr = Savemap.partyID[g_StatPartySlot];
+    for (i = 0; i < LEN(g_StatLabels); i++) {
+        SysMenuDraw8widthFont(x, y + i * 12, g_StatLabels[i], 5);
+    }
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y, g_ActiveCharacters[g_StatPartySlot].strength, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 12, g_ActiveCharacters[g_StatPartySlot].dexterity, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 24, g_ActiveCharacters[g_StatPartySlot].vitality, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 36, g_ActiveCharacters[g_StatPartySlot].magic, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 48, g_ActiveCharacters[g_StatPartySlot].spirit, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 60, g_ActiveCharacters[g_StatPartySlot].luck, 3, 7);
+    y += 77;
+    for (i = 0; i < 7; i++) {
+        SysMenuDraw8widthFont(x, y + i * 12, g_StatDerivedLabels[i], 5);
+    }
+    attack = g_ActiveCharacters[g_StatPartySlot].physAttack;
+    attackPercent = g_WeaponTable[Savemap.party[g_BattleCharIdToCharId[chr]].weapon].attackPercent;
+    defense = g_ActiveCharacters[g_StatPartySlot].physDefence;
+    defensePercent = (g_ActiveCharacters[g_StatPartySlot].dexterity >> 2) +
+                     g_ArmorTable[Savemap.party[g_BattleCharIdToCharId[chr]].armor].defensePercent;
+    magicAttack = g_ActiveCharacters[g_StatPartySlot].magAttack;
+    magicDefense = g_ActiveCharacters[g_StatPartySlot].magDefence;
+    magicDefensePercent = g_ArmorTable[Savemap.party[g_BattleCharIdToCharId[chr]].armor].magicDefensePercent;
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y, attack, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 12, attackPercent, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 24, defense, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 36, defensePercent, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 48, magicAttack, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 60, magicDefense, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 88, y + 72, magicDefensePercent, 3, 7);
+    setRECT(&rect, 0, 0, 255, 255);
+    SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+}
+
+// Experience and limit gauges. The limit gauge shows Sadness and Fury in their colour and
+// runs through all of them when full.
+static void DrawLimitAndExp(s32 frame) {
+    RECT rect;
+    s32 id;
+    s32 r, g, b;
+    s32 k;
+
+    id = g_BattleCharIdToCharId[Savemap.partyID[g_StatPartySlot]];
+    k = id;
+    if (Savemap.party[id].limit_charge == 0xFF) {
+        r = g_LimitGaugeColors[(frame >> 1) & 7].r;
+        g = g_LimitGaugeColors[(frame >> 1) & 7].g;
+        b = g_LimitGaugeColors[(frame >> 1) & 7].b;
+    } else if (Savemap.party[id].status_flags & STATUS_SADNESS) {
+        r = g_LimitGaugeColors[0].r;
+        g = g_LimitGaugeColors[0].g;
+        b = g_LimitGaugeColors[0].b;
+    } else if (Savemap.party[id].status_flags & STATUS_FURY) {
+        r = g_LimitGaugeColors[2].r;
+        g = g_LimitGaugeColors[2].g;
+        b = g_LimitGaugeColors[2].b;
+    } else {
+        r = 128;
+        g = 32;
+        b = 80;
+    }
+    SysMenuDrawProgressBar(253, 51, Savemap.party[k].limit_charge * 61 / 256, 6, r, g, b);
+    SysMenuDrawString(148, 11, SysKernGetString(8, 9, 8), 7);
+    SysMenuDrawProgressBar(206, 27, Savemap.party[id].level_progress_bar, 6, 128, 32, 32);
+    SysMenuDrawTexturedRect(205, 26, 0x88, 8, 64, 8, 7, 0);
+    SysMenuDrawTexturedRect(266, 13, 0xF8, 8, 8, 8, 7, 0);
+    SysMenuDrawTexturedRect(306, 38, 0xF8, 8, 8, 8, 7, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(196, 13, Savemap.party[id].exp, 10, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(236, 38, Savemap.party[id].exp_to_next_level, 10, 7);
+    SysMenuDraw8widthFont(148, 38, SysKernGetString(8, 44, 8), 7);
+    SysMenuDraw8widthFont(148, 50, g_StatLimitLevelLabels[0], 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(212, 50, Savemap.party[id].limit_level, 1, 7);
+    SysMenuDrawTexturedRect(252, 50, 0x88, 8, 64, 8, 7, 0);
+    setRECT(&rect, 0, 0, 255, 255);
+    SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+}
+
+// Battle command window, as wide as the command materia make it.
+static void DrawCommands(s32 x, s32 y) {
+    RECT rect;
+    MenuRect win;
+    ActiveCharacterData* chr;
+    s32 columns;
+    s32 i;
+    s32 j;
+    s32 indent;
+    s32 single;
+    s32 offset;
+    s32 columnX;
+    s32 mask;
+    s32 zero;
+    s32 id;
+
+    chr = &g_ActiveCharacters[g_StatPartySlot];
+    columns = chr->commandColumns;
+    for (i = 0; i < columns; i++) {
+        single = columns < 2;
+        offset = i * 44 + 6;
+        zero = 0;
+        j = 0;
+        mask = -(i > 0);
+        columnX = x + offset;
+        for (; j < 4; j++) {
+            id = chr->commandMenu[j + i * 4].id;
+            if (id != 0xFF) {
+                indent = zero;
+                if (!single) {
+                    indent = mask & 8;
+                }
+                SysMenuDraw8widthFont(columnX + indent, y + j * 12 + 7, SysKernGetString(5, id, 8), 7);
+            }
+        }
+    }
+    setRECT(&rect, 0, 0, 255, 255);
+    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetWindowRect(&win, x, y, g_CommandWindowWidths[columns - 1], g_CommandWindow[0].h);
+    SysMenuDrawWindow(&win);
+}
+
+// Circle turns the page, L1 and R1 go to the previous or next party member, Cross leaves.
+void STATMENU_Main(s32 frame) {
+    s32 unused[2];
+    RECT rect;
+    s32 i;
+
+    SysMenuDrawMenuList(g_MenuRenderBufferIndex);
+    setRECT(&rect, 0, 0, 255, 255);
+    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    DrawCharacterHeader();
+    switch (g_StatPage) {
+    case 0:
+        DrawCommands(178, 69);
+        DrawEquipment(170, 139);
+        DrawStats(36, 61);
+        DrawLimitAndExp(frame);
+        break;
+    case 1:
+        DrawElementPage(38, 73);
+        DrawLimitAndExp(frame);
+        break;
+    }
+    for (i = 0; i < LEN(g_StatWindow); i++) {
+        SysMenuDrawWindow(&g_StatWindow[i]);
+    }
+    if (SysMenuGetMenuListState() != 0) {
+        return;
+    }
+    switch (g_StatPage) {
+    case 0:
+        if (g_Pad0KeysPressed & PAD_CIRCLE) {
+            PlaySfx(SFX_MENU_CURSOR_MOVE);
+            g_StatPage = 1;
+        } else if (g_Pad0KeysRepeat & PAD_CROSS) {
+            PlaySfx(SFX_MENU_BACK);
+            SysMenuSetMenuListAnimation(5, 0);
+            SysMenuLoadMenuFileById(0);
+        }
+        break;
+    case 1:
+        if (g_Pad0KeysPressed & PAD_CIRCLE) {
+            PlaySfx(SFX_MENU_CURSOR_MOVE);
+            g_StatPage = 0;
+        } else if (g_Pad0KeysRepeat & PAD_CROSS) {
+            PlaySfx(SFX_MENU_BACK);
+            SysMenuSetMenuListAnimation(5, 0);
+            SysMenuLoadMenuFileById(0);
+        }
+        break;
+    }
+    if (g_Pad0KeysRepeat & PAD_L1) {
+        PlaySfx(SFX_MENU_CURSOR_MOVE);
+        do {
+            if (--g_StatPartySlot < 0) {
+                g_StatPartySlot = NUM_PARTY - 1;
+            }
+        } while (Savemap.partyID[g_StatPartySlot] == CHAR_EMPTY);
+    } else if (g_Pad0KeysRepeat & PAD_R1) {
+        PlaySfx(SFX_MENU_CURSOR_MOVE);
+        do {
+            if (++g_StatPartySlot >= NUM_PARTY) {
+                g_StatPartySlot = 0;
+            }
+        } while (Savemap.partyID[g_StatPartySlot] == CHAR_EMPTY);
+    }
+}
+
+void STATMENU_Noop(void) {}

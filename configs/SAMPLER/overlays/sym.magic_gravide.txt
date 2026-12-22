@@ -1,0 +1,11 @@
+GravideRenderBall = 0x801A0000; // type:func
+GravideRenderSphere = 0x801A00F0; // type:func
+GravideRenderField = 0x801A01F4; // type:func
+GravideAnimationUpdate = 0x801A02E8; // type:func
+GravideAttachToSingleTarget = 0x801A052C; // type:func
+GravideAttachToTarget = 0x801A067C; // type:func
+MAGIC_Gravide = 0x801A07B8; // type:func
+gravide_texture = 0x801A0818;
+gravide_ball_desc = 0x801C0AB8;
+gravide_sphere_desc = 0x801C0AC4;
+gravide_field_desc = 0x801C0AD0;
