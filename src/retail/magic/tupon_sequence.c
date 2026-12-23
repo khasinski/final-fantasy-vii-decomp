@@ -15,10 +15,9 @@ extern s16 g_MagicSavedHeights[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraVars[];
 extern s16 g_MagicCameraScript[];
 
-void BattleWaitCdrom(void);
-void MagicResetSubFuncs300(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
+// One white flash while the world turns over
 void MagicFlashWhite(void) {
     TuponEffect* effect = CURRENT_EFFECT;
 
@@ -33,7 +32,7 @@ void MagicFlashWhite(void) {
     }
 }
 
-// The whole attack, one act after another.
+// The whole attack, one act after another. The acts without code only let the time pass.
 void MagicUpdateSequence(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;
@@ -153,6 +152,7 @@ void MagicUpdateSequence(void) {
     }
 }
 
+// Looks from the side of the caster at the middle of the targets.
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
     s32 i;

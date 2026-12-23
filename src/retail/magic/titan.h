@@ -26,7 +26,6 @@ typedef struct {
 } MagicPoints;
 
 extern MagicSpriteEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;    // the summon in the world: its place and the way it looks
 extern VECTOR g_MagicPos;
 extern SVECTOR g_MagicAngles;

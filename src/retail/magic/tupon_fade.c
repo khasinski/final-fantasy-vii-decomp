@@ -3,6 +3,7 @@
 
 extern TuponFadeEffect g_BattleEffectSlots[];
 
+// Covers the screen with white; "step" changes the level until it is full or gone.
 void MagicDrawWhiteFade(void) {
     TuponFadeEffect* effect = CURRENT_EFFECT;
     s32 level;
@@ -30,6 +31,7 @@ void MagicDrawWhiteFade(void) {
     g_MagicFadeFlip ^= 1;
 }
 
+// Turns the screen white in "frames" frames.
 void MagicStartWhiteFade(s32 frames) {
     TuponFadeEffect* effect;
     s32 step;
@@ -43,6 +45,7 @@ void MagicStartWhiteFade(s32 frames) {
     }
 }
 
+// Brings the picture back in "frames" frames.
 void MagicFadeOutWhite(s32 frames) {
     if (g_MagicFadeSlot != NULL) {
         g_MagicFadeSlot->step = -g_MagicFadeSlot->level / frames;
