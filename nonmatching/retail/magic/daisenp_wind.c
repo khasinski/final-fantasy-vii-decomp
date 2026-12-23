@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// daisenp 0x4AC: registers differ around the sway.
+// daisenp 0x4AC: registers differ around the size.
 #include "daisenp.h"
 
 extern s32 g_MagicWandering;
@@ -93,9 +93,9 @@ void MagicUpdateWind(void) {
         dust = effect->first * 8;
         size = (dust * angle) >> 12;
         effect->angle += effect->spin;
-        effect->pos.vx = g_MagicPathPos.vx + ((size * g_MagicPathSide.vx) >> 12);
+        effect->pos.vx = ((size * g_MagicPathSide.vx) >> 12) + g_MagicPathPos.vx;
         effect->pos.vy = 0;
-        effect->pos.vz = g_MagicPathPos.vz + ((size * g_MagicPathSide.vz) >> 12);
+        effect->pos.vz = ((size * g_MagicPathSide.vz) >> 12) + g_MagicPathPos.vz;
     }
     g_MagicWindPos = effect->pos;
     effect->frame++;

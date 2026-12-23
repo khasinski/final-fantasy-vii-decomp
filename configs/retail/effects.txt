@@ -18,18 +18,18 @@ berserk dispatch flip_f000
 bio flip_large pair_position
 bioga1 dispatch flip_texture bioga1 bioga1_start
 bioga2 dispatch flip_texture
-biora dispatch flip_large launch_4
+biora dispatch flip_large launch_4 biora
 blaster burst dispatch flip_8000
 blaver braver dispatch_data flip_large launch_0 pair
 boost dispatch_data impact_battle_exact
-brand dispatch_data flip_large
+brand dispatch_data flip_large brand brand_start
 break flip_large
 brizag dispatch select
 brizag2 dispatch geometry select_brizag2
 bushin2 dispatch_data flip_table
 carel dispatch flip_large carel carel_start
 catastro camera dispatch_data duration ease_signed model_prims script
-cbreath endpoints_8 flip impact_1000
+cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact
 chikasui dispatch eruption eruption_path eruption_start flip path
 cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view
@@ -40,13 +40,13 @@ comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet
 cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_rock comet_shower comet_shower_start comet_spark dispatch
 conf geometry select variants_data confu confu_start
 cosmo burst_30 dispatch_data flip impact_battle_4000
-daichi dispatch_data flip_large
+daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse
 daisenp select daisenp daisenp_start
 deadsef anchor camera dispatch duration ease_zero script_deadsef
 death dispatch_data geometry select death_ribbon death_blade death
 debaria select debaria_model dispatch debaria
-debucho camera dispatch_data duration script_alex sprite
+debucho camera dispatch_data duration script_alex sprite debucho debucho_start
 dejon dispatch flip_large
 dethfo dispatch select
 dethper dispatch geometry select dethper_model dethper
@@ -54,7 +54,7 @@ dia dispatch flip targets view dia
 dia1 card card_begin card_motion card_trigger dispatch geometry select dia1
 dia2 card card_begin card_motion card_trigger dispatch geometry select
 dise card dispatch_data geometry select dise
-dive dispatch_data flip_8000
+dive dispatch_data flip_8000 dive dive_start
 dokueki breath breath_cloud breath_start dispatch endpoints_8 flip
 dokufuki breath breath_puff_dark breath_start_mouth flip
 dragonn dispatch select
@@ -63,7 +63,7 @@ echoes dispatch flip_large launch_0
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
 energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view
-erave dispatch_data geometry select erave erave_debris
+erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
 escape dispatch
 esna dispatch flip_large
 faiga dispatch select faiga
@@ -148,8 +148,8 @@ lasboss camera dispatch duration ease flip_table impact_exact script
 lasboss2 dispatch flip
 laser dispatch flip_large launch_1
 laser2 dispatch flip impact
-lgirl select
-lunatic card dispatch_data select
+lgirl select lgirl_entry lgirl lgirl_start
+lunatic card dispatch_data select lunatic
 lv4jibak dispatch geometry select lv4jibak lv4jibak_arc
 m_break dispatch_data flip_large launch_0 pair
 magend dispatch flip_8000 launch
@@ -253,7 +253,7 @@ toybox geometry select variants toybox
 trainn dispatch select
 triangle dispatch endpoints flip pulse_16 triangle triangle_flight triangle_start
 tsol dispatch_data select
-tsurara dispatch drift_small
+tsurara dispatch drift_small tsurara tsurara_start
 tupon camera dispatch_data duration model_prims script_gospel sprite
 utagoe dispatch select
 vahamut camera dispatch_data duration ease script shake sprite

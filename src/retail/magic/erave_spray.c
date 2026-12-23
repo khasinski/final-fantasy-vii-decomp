@@ -49,8 +49,7 @@ void MagicDrawSpray(void) {
             if (j >= SPRAY_LENGTH) {
                 break;
             }
-            spray = sprays;
-            spray += j;
+            spray = (MagicSpray*)(j * sizeof(MagicSpray) + (s32)sprays);
             spray->active = 1;
             spray->frame = 0;
             spray->pos.vx = effect->pos.vx + rand() % 200 - 100;
@@ -64,6 +63,7 @@ void MagicDrawSpray(void) {
                 spray->velocity.vz = (rcos(angle) * speed) >> 12;
                 spray->velocity.pad = rand() % 20 + 16;
                 angle = rand() % 0x900 + 0x600 - effect->frame * 0x200;
+                spray->size = (size * angle) >> 12;
             } else {
                 angle = rand() % 0x1000;
                 speed = rand() % 90 + 70;
@@ -72,8 +72,8 @@ void MagicDrawSpray(void) {
                 spray->velocity.vz = (rcos(angle) * speed) >> 12;
                 spray->velocity.pad = rand() % 10 + 8;
                 angle = rand() % 0x700 + 0x400 - effect->frame * 0x180;
+                spray->size = (size * angle) >> 12;
             }
-            spray->size = (size * angle) >> 12;
         }
     }
     effect->frame++;
