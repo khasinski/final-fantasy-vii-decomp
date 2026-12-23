@@ -7,8 +7,6 @@
 #endif
 
 // The settings of the snowboard games: files, screens, courses and sound.
-// No known code uses the zero word between g_SnowDispEnv and g_SnowCourseFirstSec, which is not defined here
-// (0x800BFE6C in SNOBO and 0x800B8358 in SNOBO2 of the American version).
 
 // The files are in the field folder of the first release. The European ones have a texture file for every language.
 #define SNOW_DISC_FILE_IN(folder, name) {LBA_##folder##_##name##_LZS, SIZE_##folder##_##name##_LZS}
@@ -47,6 +45,13 @@ SnowFile g_SnowModelFile = SNOW_DISC_FILE(TMD);
 #define SNOW_DISP_ENV(y) {{0, y, 320, 240}, {0, SNOW_SCREEN_Y, 256, 240}, 0, 0, 0, 0}
 DRAWENV g_SnowDrawEnv[2] = {SNOW_DRAW_ENV(0), SNOW_DRAW_ENV(240)};
 DISPENV g_SnowDispEnv[2] = {SNOW_DISP_ENV(240), SNOW_DISP_ENV(0)};
+
+// How the camera moves in a run, see SnowUpdateCamera. The second course always asks for mode 0 and leaves this unused.
+#if defined(SNOW_PAL) && !defined(SNOW_SECOND_COURSE)
+u16 g_SnowSpeedDigits = 0;
+#endif
+s16 g_SnowUnusedMode = 0; // no code uses this halfword, but the code of SNOBO reads the next one as an s16
+s16 g_SnowCameraMode = 0;
 
 // The first segment of every course and the one with the goal, counted through all the courses.
 #ifdef SNOW_SECOND_COURSE
