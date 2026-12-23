@@ -77,9 +77,11 @@ s16 CondorDuel(s32 index, s32 other) {
             unit->anim = 0;
             CondorResetUnitAnim(unit);
             unit->duelStep = 3;
+#ifndef RETAIL_JP
             if (target->flags == 0 || target->deadTimer != 0) {
                 unit->duelStep = 5;
             }
+#endif
             if (g_CondorSubMode == 5 && unit->weapon != 0xFF) {
                 g_CondorUnits[unit->weapon].flags = 0;
             }
@@ -124,7 +126,11 @@ s16 CondorDuel(s32 index, s32 other) {
         if (g_CondorCurUnit != -1) {
             CondorDrawUnitHpText();
         }
+#ifdef RETAIL_JP
+        {
+#else
         if (target->flags != 0 && target->deadTimer == 0) {
+#endif
             if (value == 0) {
                 if (target->type >= 16) {
                     if (g_CondorCurUnit == -1) {
@@ -147,7 +153,11 @@ s16 CondorDuel(s32 index, s32 other) {
             }
             if (target->anim != 2 && target->anim != 3) {
                 target->anim = 0;
+#ifdef RETAIL_JP
+                CondorResetUnitAnim(unit); // the wrong one of the two
+#else
                 CondorResetUnitAnim(target);
+#endif
             }
             return 1;
         }
