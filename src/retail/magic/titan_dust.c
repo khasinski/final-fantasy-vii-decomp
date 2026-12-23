@@ -6,7 +6,7 @@ extern SpriteAnim g_MagicDustFrames;
 extern SVECTOR g_MagicDustRotation;
 extern SVECTOR g_MagicDustTilt;
 extern VECTOR g_MagicDustScale;
-extern MagicPoints g_MagicCrack;
+extern MagicPoints g_MagicRim;
 extern SVECTOR g_MagicAngles;
 
 #define DUST_MATRIX ((MATRIX*)0x1F800000)
@@ -57,8 +57,8 @@ void MagicRaiseDust(void) {
     if (!g_BattlePaused) {
         world = (VECTOR*)0x1F800020;
         pos = (SVECTOR*)0x1F800030;
-        points = g_MagicCrack.vertices;
-        count = g_MagicCrack.count / 8;
+        points = g_MagicRim.vertices;
+        count = g_MagicRim.count / 8;
         RotMatrixYXZ(&g_MagicDustTilt, DUST_MATRIX);
         DUST_MATRIX->t[0] = effect->pos.vx;
         DUST_MATRIX->t[1] = effect->pos.vy;

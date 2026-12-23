@@ -14,8 +14,8 @@ void MagicDrawFlame(void) {
     CompMatrix(&g_MagicView, &g_MagicFlameMat, SCRATCH_MAT);
     SetRotMatrix(SCRATCH_MAT);
     SetTransMatrix(SCRATCH_MAT);
-    g_MagicFlameDesc.anim = g_MagicFlameAnims[(s16)(slot->frame % 9)];
-    g_BattlePrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicFlameDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicFlameDesc.frames = g_MagicFlameAnims[(s16)(slot->frame % 9)];
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlameDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 9) {

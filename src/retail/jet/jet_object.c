@@ -230,12 +230,12 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
         minZ = g_JetModelInfo[modelId].boundsMin.vz;
         maxZ = g_JetModelInfo[modelId].boundsMax.vz;
         box = &g_JetObjects[index];
-        setVector(&box->boxFaceCentres[0], (maxX + minX) >> 1, (maxY + minY) >> 1, maxZ);
-        setVector(&box->boxFaceCentres[1], (maxX + minX) >> 1, (maxY + minY) >> 1, minZ);
-        setVector(&box->boxFaceCentres[2], (maxX + minX) >> 1, maxY, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[3], (maxX + minX) >> 1, minY, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[4], maxX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[5], minX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[0], (maxX + minX) >> 1, (maxY + minY) >> 1, maxZ);
+        setVector(&box->boxPoints[1], (maxX + minX) >> 1, (maxY + minY) >> 1, minZ);
+        setVector(&box->boxPoints[2], (maxX + minX) >> 1, maxY, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[3], (maxX + minX) >> 1, minY, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[4], maxX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[5], minX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
     }
     return index;
 }
@@ -379,7 +379,6 @@ void JetObjectsUpdate(JetBuffer* db) {
     VECTOR pos;
     SVECTOR rot;
     JetObject* obj;
-    JetObject* pool;
     JetObjectState* objState;
     POLY_G4* fade;
     POLY_FT4* tpagePrim;
@@ -397,6 +396,7 @@ void JetObjectsUpdate(JetBuffer* db) {
     s32 sound;
     u8 order;
     u8 drawMode;
+    s32 unusedArg; // for the parameter that the drawing functions do not use
     u16 otIndex;
 
     JetObjectsSpawnScheduled();
@@ -404,16 +404,13 @@ void JetObjectsUpdate(JetBuffer* db) {
     JetDrawBeams();
     for (i = 0; i < LEN(g_JetObjects); i++) {
         otIndex = 0;
-        pool = g_JetObjects;
-        obj = &pool[i];
+        obj = &g_JetObjects[i];
         objState = &obj->state;
         if (obj->active == 0) {
             continue;
         }
         drawMode = 0;
-        // The original stores drawMode before it loads the type, which GCC does only with this empty loop.
-        do {
-        } while (0);
+        unusedArg = 0;
         switch (obj->state.type) {
         case JET_OBJ_INCOMING:
             if (objState->needsInit == 1) {
@@ -1067,10 +1064,10 @@ void JetObjectsUpdate(JetBuffer* db) {
             RotMatrix(&obj->rotation, &obj->node->m);
         }
         if (drawMode == 0) {
-            JetDrawObjectAndCheckHit(db, obj->node, otIndex, 0, obj);
+            JetDrawObjectAndCheckHit(db, obj->node, otIndex, unusedArg, obj);
         }
         if (drawMode == 1) {
-            JetDrawCartAndProjectBeams(db, obj->node, otIndex, 0, obj);
+            JetDrawCartAndProjectBeams(db, obj->node, otIndex, unusedArg, obj);
         }
     }
 }

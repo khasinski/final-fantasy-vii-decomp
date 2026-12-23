@@ -20,7 +20,7 @@ typedef struct {
 
 extern CatastroLineSlot g_BattleEffectSlots[];
 extern CatastroLineWork* g_MagicLineWork;
-extern MATRIX g_MagicLineMatrix;
+extern MATRIX g_MagicBeamView;
 
 void MagicDrawLine(void) {
     CatastroLineSlot* slot = CURRENT_EFFECT;
@@ -53,8 +53,8 @@ void MagicDrawLine(void) {
     }
 
     line = (LINE_F2*)g_BattlePrim;
-    SetRotMatrix(&g_MagicLineMatrix);
-    SetTransMatrix(&g_MagicLineMatrix);
+    SetRotMatrix(&g_MagicBeamView);
+    SetTransMatrix(&g_MagicBeamView);
 
     g_MagicLineWork->otz = RotTransPers3(
         &g_MagicLineWork->p0, &g_MagicLineWork->p1, &g_MagicLineWork->p1,

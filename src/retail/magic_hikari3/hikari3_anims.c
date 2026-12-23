@@ -1,15 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect hikari3 between its pictures and models.
-#include "../magic/effect_data.h"
-
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
-
-// g_MagicImpactExactFrameCount is its number of frames.
-SPRITE_ANIM(6) g_Hikari3ImpactExactAnim = {
-    SPRITE_ANIM_MARK, 6, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE, PALETTE(0)),
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 1, PAGE, PALETTE(0)),
-        SPRITE_CELL(64, SPRITE_TRANS, 1, 1, PAGE, PALETTE(0)),
-    },
-};
+// The effect hikari3 has the animations of hikari2.
+#define NAME(name) g_Hikari3##name
+#include "../magic_hikari2/hikari2_anims.c"

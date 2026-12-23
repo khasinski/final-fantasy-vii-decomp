@@ -270,7 +270,8 @@ void ChocoboUpdateCameraAndEvents(void) {
         break;
     }
     case CAMERA_FINISH: {
-        // Based at the first position, so that every element starts with the position of its racer.
+        // Based at the first position, so that every element starts with the position of its racer. FOCUS.pos would
+        // give the same instructions in another order.
         Chocobo* racers = (Chocobo*)&g_ChocoboRacers[0].pos;
 
         g_ChocoboLastVisibleSegment = 70;

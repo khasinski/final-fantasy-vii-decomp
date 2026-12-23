@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect bioga2, after its pictures and models.
 #include "../magic/effect_data.h"
-
-#define SMOKE_SHAPES 15
+#include "../magic/bioga2.h"
 
 #define PAGE TPAGE(0, 1, 832, 0)
 #define PALETTE(row) getClut(128, 481 + (row))

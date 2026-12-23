@@ -43,8 +43,14 @@ void SubLoadMusic(u8 mission) {
     AkaoExec();
 }
 
+#define TIM_MAGIC 0x10
+#define TIM_MODE_MASK 7
+#define TIM_HAS_CLUT 8
+#define TIM_HEADER_SIZE 8
+
+// The palette or the picture of a TIM file.
 typedef struct {
-    /* 0x00 */ u32 bnum;
+    /* 0x00 */ u32 bnum; // the bytes of the block
     /* 0x04 */ RECT rect;
     /* 0x0C */ u32 data[1];
 } SubTimBlock;
@@ -54,15 +60,15 @@ void SubLoadTim(u8* buf, SubTimInfo* info) {
     u32 mode;
     RECT rect;
 
-    if (*(u16*)buf != 0x10) {
+    if (*(u16*)buf != TIM_MAGIC) {
         return;
     }
 
-    mode = *(u32*)(buf + 4) & 7;
+    mode = *(u32*)(buf + 4) & TIM_MODE_MASK;
     info->mode = mode;
 
-    if (*(u32*)(buf + 4) & 8) {
-        buf += 8;
+    if (*(u32*)(buf + 4) & TIM_HAS_CLUT) {
+        buf += TIM_HEADER_SIZE;
         if (((SubTimBlock*)buf)->bnum >= 5) {
             rect.x = ((SubTimBlock*)buf)->rect.x;
             rect.y = ((SubTimBlock*)buf)->rect.y;
@@ -77,7 +83,7 @@ void SubLoadTim(u8* buf, SubTimInfo* info) {
         }
         buf += ((SubTimBlock*)buf)->bnum;
     } else {
-        buf += 8;
+        buf += TIM_HEADER_SIZE;
     }
 
     if (((SubTimBlock*)buf)->bnum >= 5) {

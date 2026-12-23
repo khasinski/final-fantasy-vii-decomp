@@ -79,7 +79,7 @@ u8 g_SubLevelFree[1388] = {0};
 // The points of the routes. Each block is a round trip: its last point leads back to the first one.
 #define WAYPOINT(x, y, z, radius, speed, next) {x, y, z, 0, radius, speed, {next}, 0}
 
-SubWaypoint g_SubWaypoints[128] = {
+SubWaypoint g_SubWaypoints[SUB_WAYPOINTS] = {
     // 0
     WAYPOINT(-6, 15, -22, 128, 9830, 1),
     WAYPOINT(-6, 12, -16, 128, 6144, 2),

@@ -70,8 +70,7 @@ void HighwayObjectIndexFree(s16 index) {
 }
 
 void HighwayObjectsUpdate(HighwayBuffer* db) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused;
+    VECTOR unused; // Only the size of the stack frame shows it.
     HighwayObject* obj;
     HighwayRiderState* state;
     s32 i;

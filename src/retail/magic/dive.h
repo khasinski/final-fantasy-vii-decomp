@@ -18,6 +18,13 @@ typedef struct {
 
 extern MagicDiveEffect g_BattleEffectSlots[];
 
+#define BURST_VERTICES 122
+extern SVECTOR g_MagicBurstFrom[BURST_VERTICES];
+extern SVECTOR g_MagicBurstTo[BURST_VERTICES];
+
+#define HIT_COUNT 6
+extern s16 g_MagicHitFrames[HIT_COUNT];
+
 void MagicUpdateDives(void);
 
 void MagicUpdateDive(void);

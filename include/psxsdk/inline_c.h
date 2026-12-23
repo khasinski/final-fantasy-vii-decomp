@@ -22,6 +22,7 @@
 #define gte_SetLightMatrix(r0)
 #define gte_SetColorMatrix(r0)
 #define gte_SetBackColor(r0, r1, r2)
+#define gte_SetFarColor(r0, r1, r2)
 #define gte_rtps()
 #define gte_rtpt()
 #define gte_rt()
@@ -304,6 +305,17 @@
 	"ctc2	%2, $23"					\
 	:							\
 	: "r"( r0 ), "r"( r1 ), "r"( r2 ) )
+
+#define gte_SetFarColor( r0, r1, r2 ) __asm__ volatile (	\
+	"sll	$12, %0, 4;"					\
+	"sll	$13, %1, 4;"					\
+	"sll	$14, %2, 4;"					\
+	"ctc2	$12, $21;"					\
+	"ctc2	$13, $22;"					\
+	"ctc2	$14, $23"					\
+	:							\
+	: "r"( r0 ), "r"( r1 ), "r"( r2 )			\
+	: "$12", "$13", "$14" )
 
 /*
  * Type 2 functions

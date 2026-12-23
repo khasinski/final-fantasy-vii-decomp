@@ -167,38 +167,23 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     goal = (torpedo->targetRot.vx + 0x1000) & 0xFFF;
     angle = (torpedo->rot.vx + 0x1000) & 0xFFF;
     turn = goal - angle;
-    if (turn > 0x800) {
-        turn -= 0x1000;
-    }
-    if (turn < -0x800) {
-        turn += 0x1000;
-    }
+    SUB_WRAP_ANGLE(turn);
     TURN_STEP(step, turn);
     angle += step;
-    if (angle > 0x800) {
-        angle -= 0x1000;
-    }
-    if (angle < -0x800) {
-        angle += 0x1000;
-    }
+    SUB_WRAP_ANGLE(angle);
     torpedo->rot.vx = angle;
 
     goal = (torpedo->targetRot.vy + 0x1000) & 0xFFF;
     angle = (torpedo->rot.vy + 0x1000) & 0xFFF;
     turn = goal - angle;
-    if (turn > 0x800) {
-        turn -= 0x1000;
-    } else if (turn < -0x800) {
-        turn += 0x1000;
+    if (turn > SUB_HALF_CIRCLE) {
+        turn -= SUB_CIRCLE;
+    } else if (turn < -SUB_HALF_CIRCLE) {
+        turn += SUB_CIRCLE;
     }
     TURN_STEP(step, turn);
     angle += step;
-    if (angle > 0x800) {
-        angle -= 0x1000;
-    }
-    if (angle < -0x800) {
-        angle += 0x1000;
-    }
+    SUB_WRAP_ANGLE(angle);
     torpedo->rot.vy = angle;
 
     torpedo->rot.vz = (torpedo->rot.vz + 0x100) & 0xFFF;

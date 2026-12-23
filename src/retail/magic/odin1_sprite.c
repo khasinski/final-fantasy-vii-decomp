@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "model_prims.h"
-#include "gte_stdp.h"
 #include "scaled_quad.h"
 #include <psxsdk/inline_o.h>
 

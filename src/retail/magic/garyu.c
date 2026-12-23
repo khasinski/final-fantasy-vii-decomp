@@ -3,7 +3,6 @@
 #include "weapon_model.h"
 
 #define BURST_COUNT 48
-#define FLASH_FRAMES 4
 #ifdef RETAIL_JP
 #define LANDS(effect) (!(effect)->killed)
 #else
@@ -17,7 +16,6 @@ extern SpriteRenderDesc g_MagicBurstSprite;
 extern SpriteRenderDesc g_MagicDustSprite;
 extern s32 g_MagicFlashModel[];
 extern s32 g_MagicChargeModel[];
-extern s32 g_MagicFlashScales[FLASH_FRAMES];
 
 void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
 
