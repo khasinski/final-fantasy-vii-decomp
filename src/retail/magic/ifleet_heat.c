@@ -33,7 +33,6 @@ void MagicDrawIfleetHeat(void) {
     s32 top;
     s32 bottom;
     s16 x;
-    s32 unused[1]; // only for the size of the stack frame
     u8 level;
 
     if (slot->frame == 0) {

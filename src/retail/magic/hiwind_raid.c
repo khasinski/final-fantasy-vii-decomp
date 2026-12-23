@@ -13,7 +13,7 @@ void MagicUpdateRaid(void) {
     s16 hit;
     SVECTOR unused;
     SVECTOR goal;
-    SVECTOR unused2[4];
+    MATRIX unusedMatrix;
     s16 angle;
     s16 i;
 

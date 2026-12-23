@@ -7,7 +7,7 @@ void MagicUpdatePath(void) {
     MagicSickleEffect* burst;
     SVECTOR unused[3];
     SVECTOR distance;
-    SVECTOR unused2[4];
+    MATRIX unusedMatrix;
     s16 i;
 
     if (g_BattlePaused) {

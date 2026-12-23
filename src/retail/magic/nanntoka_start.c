@@ -20,7 +20,7 @@ void MagicSelectPage(void);
 void MagicUpdateScene(void);
 
 void MagicBegin(void) {
-    s32 unused[2];
+    SVECTOR unused;
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)].step = 0;

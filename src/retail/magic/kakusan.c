@@ -183,12 +183,10 @@ void MagicDrawWave(void) {
 void MagicUpdateBeam(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
+    MATRIX matrix; // the first release does not use it yet
 #ifndef RETAIL_JP
-    MATRIX matrix;
     SVECTOR offset;
     SVECTOR rotation;
-#else
-    SVECTOR unused[4];
 #endif
     s16 i;
 
