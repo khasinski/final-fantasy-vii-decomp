@@ -18,9 +18,10 @@ void HighwayKawaiModelsInit(void) {
         g_HighwayKawaiPktCursor = KawaiInitModel(&g_HighwayKawaiModels[i], g_HighwayKawaiPktCursor, i);
         g_HighwayKawaiModels[i].flags = 0;
         g_HighwayKawaiStates[i].lastAnimation = g_HighwayKawaiModels[i].animationCount - 1;
-        g_HighwayKawaiModels[i].rotationX = 64;
+        // 256 is a full turn.
+        g_HighwayKawaiModels[i].rotationX = 256 / 4;
         g_HighwayKawaiModels[i].rotationY = 0;
-        g_HighwayKawaiModels[i].rotationZ = 128;
+        g_HighwayKawaiModels[i].rotationZ = 256 / 2;
     }
     for (i = 0; i < g_HighwayKawai->count; i++) {
         for (k = LEN(g_HighwayKawaiStates[i].lastFrame) - 1; k >= 0; k--) {
@@ -65,7 +66,7 @@ void HighwayKawaiModelsUpdate(void) {
             state->applyFlash = 0;
         }
         if (state->flash > 0) {
-            state->flash -= 0x80;
+            state->flash -= HIGHWAY_FLASH_FADE;
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);

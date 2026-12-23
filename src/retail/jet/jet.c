@@ -681,7 +681,7 @@ static void JetInitialize(void) {
 }
 
 static void JetLoadAssets(void) {
-    RECT viewport; // Set and never read.
+    RECT viewport; // Never read, but the code fills it.
 
     viewport = g_JetUnusedViewport;
 
