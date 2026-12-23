@@ -202,7 +202,6 @@ src/retail/snobo/interpolate.c
 src/retail/snobo/limits.c
 src/retail/snobo/model.c
 src/retail/snobo/motion.c
-src/retail/snobo/next_course.c
 src/retail/snobo/pad.c
 src/retail/snobo/play_sfx_ch.c
 src/retail/snobo/player_shadow.c
@@ -226,7 +225,6 @@ src/retail/snobo/sections_cliff.c
 src/retail/snobo/sections_end.c
 src/retail/snobo/seg_events.c
 src/retail/snobo/seg_matrix.c
-src/retail/snobo/seg_transform.c
 src/retail/snobo/seg_verts.c
 src/retail/snobo/seg_verts_stitch.c
 src/retail/snobo/slide_sfx.c
@@ -267,7 +265,6 @@ src/retail/snobo2/limits.c
 src/retail/snobo2/model.c
 src/retail/snobo2/moogle.c
 src/retail/snobo2/motion.c
-src/retail/snobo2/next_course.c
 src/retail/snobo2/pad.c
 src/retail/snobo2/play_sfx_ch.c
 src/retail/snobo2/player_shadow.c
@@ -287,7 +284,6 @@ src/retail/snobo2/sections.c
 src/retail/snobo2/sections_end.c
 src/retail/snobo2/seg_events.c
 src/retail/snobo2/seg_matrix.c
-src/retail/snobo2/seg_transform.c
 src/retail/snobo2/seg_verts.c
 src/retail/snobo2/seg_verts_stitch.c
 src/retail/snobo2/signs.c
@@ -468,3 +464,16 @@ src/retail/snobo/prop_moogle_idle.c
 src/retail/snobo/prop_tree_fade.c
 src/retail/snobo/update_intro_fade.c
 src/retail/snobo/prop_moogle_fade.c
+src/retail/snobo/camera_follow.c
+src/retail/snobo/draw_tile.c
+src/retail/snobo/subdivide_row.c
+src/retail/snobo/draw_tile_models.c
+src/retail/snobo/track.c
+src/retail/snobo/run.c
+src/retail/snobo/load.c
+src/retail/snobo/start.c
+src/retail/snobo2/camera_follow.c
+src/retail/snobo2/draw_tile.c
+src/retail/snobo2/subdivide_row.c
+src/retail/snobo2/draw_tile_models.c
+src/retail/snobo2/track.c

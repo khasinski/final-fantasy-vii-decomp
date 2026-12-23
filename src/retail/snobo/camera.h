@@ -1,0 +1,44 @@
+#ifndef RETAIL_SNOW_CAMERA_H
+#define RETAIL_SNOW_CAMERA_H
+
+#include "tile.h"
+#include <inline_o.h>
+
+typedef struct {
+    /* 0x00 */ DVECTOR screen;
+    /* 0x04 */ u8 pad04[0x0C];
+    /* 0x10 */ SVECTOR target;
+    /* 0x18 */ u8 pad18[0x28];
+    /* 0x40 */ MATRIX mat;
+} SnowCamWork;
+
+typedef struct {
+    SVECTOR rot;
+    SVECTOR offset;
+} SnowCamRig;
+
+#define SNOW_SEGMENT_STEEP 8
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_STEEP_PITCH 0x20
+#else
+#define SNOW_STEEP_PITCH 0x40
+#endif
+
+// How the camera turns in a state of the rider.
+enum {
+    SNOW_CAMERA_KEEP,
+    SNOW_CAMERA_BEHIND_RIDER,
+    SNOW_CAMERA_ALONG_COURSE
+};
+
+extern SnowCamRig g_SnowCamRig;
+extern SnowCamRig g_SnowCamPreset;
+extern MATRIX g_SnowCamMat;
+extern SnowPoint g_SnowCamPos;
+extern s16 g_SnoboTrackYaw;
+extern u32 g_SnowButtons;
+extern u8 g_SnowCameraTurns[];
+
+s16 SnowStepAngle(s16 target, s32 current, s32 step);
+
+#endif

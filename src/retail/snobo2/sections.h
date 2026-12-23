@@ -3,7 +3,19 @@
 
 #define SNOW_SECOND_COURSE
 #include "../snobo/props.h"
+#include "../snobo/region.h"
 #include "../snobo/snow.h"
+
+// Faster runs than these get the extra balloons of a course.
+#ifdef SNOW_PAL
+#define SNOW_TRIAL_TIME1 0x1180000
+#define SNOW_TRIAL_TIME2 0x1450000
+#define SNOW_TRIAL_TIME3 0x1540000
+#else
+#define SNOW_TRIAL_TIME1 0x1050000
+#define SNOW_TRIAL_TIME2 0x1200000
+#define SNOW_TRIAL_TIME3 0x1350000
+#endif
 
 // Where a section places its props, relative to the origin of the section.
 #define SNOW_SPOT                                                                                                      \
