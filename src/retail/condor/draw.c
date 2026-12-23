@@ -21,9 +21,9 @@ void CondorDrawShadowBox(u_long* ot, s32 bufIdx) {
     pos.vx = g_CondorBoxX - 256;
     pos.vy = g_CondorBoxY - 512;
     pos.vz = 0;
-    scale.vx = g_CondorCurZ;
-    scale.vy = g_CondorCurZ;
-    scale.vz = g_CondorCurZ;
+    scale.vx = g_CondorScreenDist;
+    scale.vy = g_CondorScreenDist;
+    scale.vz = g_CondorScreenDist;
 
     PushMatrix();
     buf = g_CondorDrawBuf;
@@ -32,7 +32,7 @@ void CondorDrawShadowBox(u_long* ot, s32 bufIdx) {
     buf->shadow.verts[1].vx = buf->shadow.verts[3].vx = g_CondorBoxW * 2;
     buf->shadow.verts[0].vy = buf->shadow.verts[1].vy = -8;
     buf->shadow.verts[2].vy = buf->shadow.verts[3].vy = g_CondorBoxH * 2;
-    buf->shadow.verts[0].vz = buf->shadow.verts[1].vz = buf->shadow.verts[2].vz = buf->shadow.verts[3].vz = g_CondorCurZ * 2;
+    buf->shadow.verts[0].vz = buf->shadow.verts[1].vz = buf->shadow.verts[2].vz = buf->shadow.verts[3].vz = g_CondorScreenDist * 2;
 
     RotMatrix(&rot, &mat);
     ScaleMatrix(&mat, &scale);
@@ -135,7 +135,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     s32 flag;
     MATRIX* bodyMatrix;
     MATRIX* turnMatrix;
-    MATRIX* view; // never set, as in CondorDrawEffects
+    MATRIX* view; // never set, as in CondorDrawRing
     CondorUnit* unit;
     s16 i;
 
@@ -212,7 +212,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
 
 // Draws the ring of the kinds of units, and the units that go with the explanation of the kind in
 // front.
-void CondorDrawEffects(u_long* ot, s32 bufIdx) {
+void CondorDrawRing(u_long* ot, s32 bufIdx) {
     MATRIX body;
     MATRIX turn;
     SVECTOR angle;

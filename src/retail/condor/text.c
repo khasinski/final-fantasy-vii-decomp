@@ -37,7 +37,7 @@ void CondorInitPopupDigits(s32 slot, s32 value) {
     s32 digit;
     s32 i;
 
-    dst = &((u32*)g_CondorHpBuf)[slot * 2];
+    dst = &((u32*)g_CondorPopupImage)[slot * 2];
     digit = value % 100 / 10;
     if (digit != 0 || value >= 100) {
         for (i = 0; i < 8; i++) {
@@ -50,13 +50,13 @@ void CondorInitPopupDigits(s32 slot, s32 value) {
             dst += 32;
         }
     }
-    dst = &((u32*)g_CondorHpBuf)[slot * 2];
+    dst = &((u32*)g_CondorPopupImage)[slot * 2];
     digit = value % 10;
     for (i = 0; i < 8; i++) {
         dst[1] = CONDOR_DIGITS[i][digit];
         dst += 32;
     }
-    g_CondorUploadHpFlag++;
+    g_CondorUploadPopups++;
 }
 
 static inline void CondorCopyDigit(u8 digit, u8 column) {

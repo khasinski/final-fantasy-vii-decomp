@@ -25,7 +25,7 @@ static inline s32 CondorHasLanded(CondorUnit* unit) {
 }
 
 // The bombs lie, the big stones fall and the others roll until they hit something.
-s16 CondorUpdateBomb(CondorUnit* unit) {
+s16 CondorMoveProjectile(CondorUnit* unit) {
     s16 hit;
 
     CondorApplyVelocity(unit);
@@ -101,7 +101,7 @@ s16 CondorUpdateProjectiles(void) {
         if (unit->flags != 0 && (unit->stepTimer--, unit->stepTimer == 0)) {
             unit->stepTimer = unit->stepReload;
             if (unit->type == 24) {
-                CondorUpdateBomb(unit);
+                CondorMoveProjectile(unit);
             } else {
                 if (unit->anim == 7) {
                     thrower = &g_CondorUnits[unit->unitClass];
@@ -121,7 +121,7 @@ s16 CondorUpdateProjectiles(void) {
                         owner->pathPos &= 0x7F;
                     }
                 }
-                CondorStepEffectAnim(unit);
+                CondorStepUnitAnim(unit);
                 if (unit->frameTimer == 0xFF) {
                     unit->flags = 0;
                     unit->deadTimer = 0;

@@ -7,7 +7,7 @@ void CondorInitMarkers(void) {
     CondorUnit* unit;
 
     unit = &g_CondorUnits[69];
-    g_CondorSpawnBuf->time = g_CondorSpawnBuf->pad3 = 0;
+    g_CondorSpawnBuf->time = g_CondorSpawnBuf->path = 0;
     g_CondorSpawnBuf->x = g_CondorSpawnBuf->y = 0;
     point.x = point.y = point.z = 0;
     g_CondorSpawnBuf->type = 26;

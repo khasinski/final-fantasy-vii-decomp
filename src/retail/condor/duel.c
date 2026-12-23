@@ -1,6 +1,6 @@
 //! PSYQ=3.3
 #include "combat.h"
-#include "open_menu.h"
+#include "notice.h"
 
 void CondorPlayAttackSound(CondorUnit* unit) {
     switch (unit->type) {
@@ -93,7 +93,7 @@ s16 CondorDuel(s32 index, s32 other) {
         } else if (g_CondorSubMode == 5 && unit->weapon != 0xFF) {
             CondorUnit* thrown = &g_CondorUnits[unit->weapon];
             if (thrown->flags != 0) {
-                CondorStepEffectAnim(thrown);
+                CondorStepUnitAnim(thrown);
             }
         }
         break;
@@ -139,7 +139,7 @@ s16 CondorDuel(s32 index, s32 other) {
                         CondorDrawUnitHpText();
                         g_CondorCurUnit = -1;
                     }
-                    CondorOpenUnitMenu(11, 10, unit - g_CondorUnits);
+                    CondorShowNotice(11, 10, unit - g_CondorUnits);
                 }
                 if (target == &g_CondorUnits[unit->owner]) {
                     unit->owner = 0xFF;
@@ -178,9 +178,9 @@ void CondorEndMeleeDuel(s32 index, s32 other) {
         g_CondorCurUnit = g_CondorFocusUnit;
         if (g_CondorUnits[g_CondorFocusUnit].flags != 0 &&
             g_CondorUnits[g_CondorFocusUnit].deadTimer == 0) {
-            g_CondorFlagC = 0;
+            g_CondorCursorMoved = 0;
             if (CondorCanFight(&g_CondorUnits[g_CondorFocusUnit]) != 0) {
-                CondorRefreshUnitUi();
+                CondorOpenCommands();
             } else {
                 CondorStartPhase(1);
             }

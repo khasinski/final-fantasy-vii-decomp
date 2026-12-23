@@ -26,7 +26,7 @@ s32 CondorDrawCommands(void) {
         CondorDrawUnitPanel(-40, 16);
         return 0;
     }
-    CondorDrawPanel(6, g_CondorConfirmX + 56, g_CondorConfirmY + 16);
+    CondorDrawPanel(6, g_CondorFingerX + 56, g_CondorFingerY + 16);
     CondorDrawUnitPanel(-40, 16);
     CondorSetPanelImage(11, 0xC0, g_CondorCmd0 * 16);
     CondorDrawPanel(11, 64, 16);
@@ -112,7 +112,7 @@ void CondorDrawHud(void) {
     s16 height;
 
     if (g_CondorBattleState != 1 && g_CondorSubMode != 14) {
-        if (g_CondorFrontlinePct >= 88 && g_CondorOutcome == 0 && g_CondorWarningTimer & 8) {
+        if (g_CondorEnemyAdvance >= 88 && g_CondorOutcome == 0 && g_CondorWarningTimer & 8) {
             if ((g_CondorWarningTimer & 7) == 0) {
                 g_AkaoCmd.opcode = 0x28;
                 g_CondorSoundParam1 = 0x40;
@@ -131,7 +131,7 @@ void CondorDrawHud(void) {
         g_CondorPanels[34].x = g_CondorCamX + 12;
         g_CondorPanels[35].x = g_CondorCamX + 12;
         g_CondorPanels[36].x = g_CondorCamX + 12;
-        height = g_CondorFrontlinePct;
+        height = g_CondorEnemyAdvance;
         if (height >= 16) {
             CondorSetPanelImage(31, 0x10, 0x20);
             CondorDrawScreenPanelY(31, 163);
@@ -185,7 +185,7 @@ void CondorDrawHud(void) {
 #endif
     }
 
-    if (g_CondorEndFlag != 0) {
+    if (g_CondorNotice != 0) {
         if (g_CondorPauseFlag == 0) {
             g_CondorPauseFlag++;
             if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
@@ -210,7 +210,7 @@ void CondorDrawHud(void) {
         if (g_CondorIntroStep >= 480) {
             g_CondorNextPhase = 1;
             g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
-            g_CondorEndFlag = 0;
+            g_CondorNotice = 0;
             g_CondorPauseFlag = 0;
             CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
         }

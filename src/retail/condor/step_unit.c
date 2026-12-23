@@ -1,5 +1,5 @@
 //! PSYQ=3.3
-#include "open_menu.h"
+#include "notice.h"
 
 // The triangle if the place is in it, -1 if it is not.
 static inline s16 CondorCheckNav(s16 index, s16 x, s16 y) {
@@ -34,7 +34,7 @@ static inline void CondorStandOn(CondorUnit* unit) {
     tri = &g_CondorNavTris[unit->navTri];
     unit->angle.vx = tri->angleX;
     unit->angle.vz = tri->angleZ;
-    unit->view.vz = g_CondorCurZ;
+    unit->view.vz = g_CondorScreenDist;
 }
 
 // Follows the triangles of the ground and looks if the unit is where it was going.
@@ -94,7 +94,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
                 CondorDrawUnitHpText();
                 g_CondorCurUnit = -1;
             }
-            CondorOpenUnitMenu(4, 3, unit - g_CondorUnits);
+            CondorShowNotice(4, 3, unit - g_CondorUnits);
         }
     }
 }

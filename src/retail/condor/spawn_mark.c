@@ -11,7 +11,7 @@ s16 CondorSpawnMark(CondorUnit* owner, s16 type) {
     slot = CondorFindFreeProjectile();
     if (slot != 0xFFFF) {
         g_CondorSpawnBuf->type = type;
-        g_CondorSpawnBuf->time = g_CondorSpawnBuf->pad3 = 0;
+        g_CondorSpawnBuf->time = g_CondorSpawnBuf->path = 0;
         g_CondorSpawnBuf->x = g_CondorSpawnBuf->y = 0;
         point.x = g_CondorSpawnBuf->x;
         point.y = g_CondorSpawnBuf->y;

@@ -61,13 +61,13 @@ void CondorPlaceArrows(void) {
             arrow = &g_CondorUnits[68];
             arrow->frame = 0;
             CondorBuildUnitMesh(arrow, 1);
-            g_CondorUnits[68].scale.vz = g_CondorCurZ / (u16)g_CondorMaxWait;
+            g_CondorUnits[68].scale.vz = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
             break;
         case 6:
             arrow = &g_CondorUnits[68];
             arrow->frame = 0;
             CondorBuildUnitMesh(arrow, 1);
-            g_CondorUnits[68].scale.vz = g_CondorCurZ / (u16)g_CondorMaxWait * 100 / 75;
+            g_CondorUnits[68].scale.vz = g_CondorScreenDist / (u16)g_CondorScaleDivisor * 100 / 75;
             break;
         case 8:
         default:
@@ -91,9 +91,9 @@ void CondorPlaceArrows(void) {
             arrow->view.vx = unit->view.vx + g_CondorLineStepX;
             arrow->view.vy = unit->view.vy + g_CondorLineStepY - 40;
             if (unit->type == 8) {
-                arrow->scale.vx = g_CondorCurZ / (u16)g_CondorMaxWait * 2;
+                arrow->scale.vx = g_CondorScreenDist / (u16)g_CondorScaleDivisor * 2;
             } else {
-                arrow->scale.vx = g_CondorCurZ / (u16)g_CondorMaxWait;
+                arrow->scale.vx = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
             }
         }
     }

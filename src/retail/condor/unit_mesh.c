@@ -35,9 +35,9 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     shape = (CondorShapeTri*)data;
     offset += (s32)start;
     verts = (CondorFileVec*)offset;
-    g_CondorTerrainTris[slot].tris = tri;
+    g_CondorFxShapes[slot].tris = tri;
     g_CondorFxMeshes[slot].triCount = count;
-    g_CondorTerrainTris[slot].count = count;
+    g_CondorFxShapes[slot].count = count;
     for (i = 0; i < count; i++) {
         if (slot == 0) {
             poly = &tri->polys[g_CondorBufIdx];
@@ -76,7 +76,7 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     u8 shade;
     s32 old;
 
-    index = unit->pad08;
+    index = unit->slot;
     file = (u8*)CONDOR_SHAPES;
     data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
     tri = g_CondorUnitMeshes[index].tris;

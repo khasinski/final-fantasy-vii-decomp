@@ -26,8 +26,8 @@ void CondorUpdateDeathDissolve(CondorUnit* unit) {
     s32 count;
     CondorFxTri* tri;
 
-    count = g_CondorTerrainTris[0].count;
-    tri = g_CondorTerrainTris[0].tris;
+    count = g_CondorFxShapes[0].count;
+    tri = g_CondorFxShapes[0].tris;
     for (i = 0; i < count; i++, tri++) {
         setRGB0(&tri->polys[g_CondorBufIdx], unit->deadTimer, 0, 0);
         setRGB1(&tri->polys[g_CondorBufIdx], unit->deadTimer, 0, 0);
@@ -41,7 +41,7 @@ void CondorUpdateUnitAnims(void) {
 
     for (unit = g_CondorUnits, i = 0; i < CONDOR_FIGHTERS; i++, unit++) {
         if (unit->flags != 0) {
-            CondorStepEffectAnim(unit);
+            CondorStepUnitAnim(unit);
         }
     }
 }
@@ -107,7 +107,7 @@ s32 CondorUpdateAllUnits(void) {
                 enemyY = unit->pos.vy;
             }
         } else {
-            y = unit->pos.vy + (unit->deployBonus << 4);
+            y = unit->pos.vy + (unit->sight << 4);
             if (y >= deployY) {
                 deployY = y;
             }
@@ -121,22 +121,22 @@ s32 CondorUpdateAllUnits(void) {
                 }
             }
         } else {
-            if (g_CondorUiState < 2 && g_CondorEndFlag == 0) {
+            if (g_CondorUiState < 2 && g_CondorNotice == 0) {
                 if (CondorIsFighter(unit)) {
                     CondorUpdateMeleeDuel(unit, i);
                 }
             }
         }
-        CondorStepEffectAnim(unit);
+        CondorStepUnitAnim(unit);
     }
 
-    oldPct = g_CondorFrontlinePct;
+    oldPct = g_CondorEnemyAdvance;
     if (enemyY <= 448) {
-        g_CondorFrontlinePct = 96;
+        g_CondorEnemyAdvance = 96;
     } else {
-        g_CondorFrontlinePct = 96 - (enemyY - 448) / 6;
+        g_CondorEnemyAdvance = 96 - (enemyY - 448) / 6;
     }
-    if (g_CondorFrontlinePct < 88 && oldPct >= 88) {
+    if (g_CondorEnemyAdvance < 88 && oldPct >= 88) {
         g_CondorSoundCmd = 0x28;
         g_CondorSoundParam1 = 0x40;
         g_CondorSoundParam2 = 0;

@@ -8,7 +8,7 @@
 void CondorMoveCursor(s32 pad) {
     CondorPoint* point = &g_CondorCursor;
 
-    if (g_CondorEndFlag == 0) {
+    if (g_CondorNotice == 0) {
         point = &g_CondorGoal;
     }
     if (g_CondorUiState != 3 && g_CondorSubMode == 0) {

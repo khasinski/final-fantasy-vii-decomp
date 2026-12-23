@@ -11,7 +11,7 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
     unit->frameTimer = 0;
     unit->duelStep = 0;
     unit->damage = 0;
-    unit->pad2F = 0;
+    unit->unused2F = 0;
     unit->animPos = 0;
     data = (u8*)CONDOR_DATA;
     place = *(u16*)(data + 6) + unit->type * 16;
@@ -25,7 +25,7 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
     return script;
 }
 
-void CondorStepEffectAnim(CondorUnit* unit) {
+void CondorStepUnitAnim(CondorUnit* unit) {
     u16 light;
     u8* data;
 

@@ -139,7 +139,7 @@ s16 CondorUpdateChoice(void) {
             g_CondorPauseFlag = 0;
             if (g_CondorUiState == 1) {
                 if (g_CondorOrderStatus == 1 && g_CondorUnits[g_CondorCurUnit].type < 16) {
-                    CondorRefreshUnitUi();
+                    CondorOpenCommands();
                 } else {
                     g_CondorNextPhase = 1;
                     g_CondorBufDirty0 = g_CondorBufDirty1 = 1;

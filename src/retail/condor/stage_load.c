@@ -103,8 +103,8 @@ void CondorLoadStageAssets(s32 x, s32 y, s32 unused) {
     CondorLoadFileLzs(0, 0x80, (u_long*)CONDOR_FILE);
     bcopy(CondorFilePart(g_CondorFileOffsets[0]), (u8*)CONDOR_CAMERA, 0x80);
     g_CondorViewMatrix = *(MATRIX*)CONDOR_CAMERA;
-    g_CondorCurZ = *(s16*)(CONDOR_CAMERA + 0x24);
-    SetGeomScreen(g_CondorCurZ);
+    g_CondorScreenDist = *(s16*)(CONDOR_CAMERA + 0x24);
+    SetGeomScreen(g_CondorScreenDist);
     SetRotMatrix(&g_CondorViewMatrix);
     SetTransMatrix(&g_CondorViewMatrix);
     g_CondorViewAngle.vx = 0x46;

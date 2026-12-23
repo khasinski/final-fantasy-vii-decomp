@@ -11,9 +11,9 @@ static inline void CondorCopySpawn(CondorSpawn* spawn, u16* place) {
     g_CondorSpawnBuf->type = spawn->type;
     g_CondorSpawnBuf->x = spawn->x;
     g_CondorSpawnBuf->y = spawn->y;
-    g_CondorSpawnBuf->pad3 = spawn->pad3;
+    g_CondorSpawnBuf->path = spawn->path;
     g_CondorSpawnBuf->time = spawn->time;
-    g_CondorSpawnBuf->pad6 = spawn->pad6;
+    g_CondorSpawnBuf->targeting = spawn->targeting;
     place[0] = g_CondorSpawnBuf->x << 4;
     place[1] = g_CondorSpawnBuf->y << 4;
 }
@@ -50,8 +50,8 @@ void CondorSpawnInitialAllies(void) {
             g_CondorSpawnBuf->type = saved->type;
             g_CondorSpawnBuf->x = 0;
             g_CondorSpawnBuf->y = 0;
-            g_CondorSpawnBuf->pad3 = 0;
-            g_CondorSpawnBuf->time = g_CondorSpawnBuf->pad6 = 0;
+            g_CondorSpawnBuf->path = 0;
+            g_CondorSpawnBuf->time = g_CondorSpawnBuf->targeting = 0;
             point.x = saved->x;
             point.y = saved->y;
             failed = CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
@@ -82,7 +82,7 @@ void CondorSpawnNextEnemy(void) {
         return;
     }
     spawn = CONDOR_ENEMIES(g_CondorStageId);
-    spawn += g_CondorEnemyWaveIdx;
+    spawn += g_CondorEnemiesSent;
     if (spawn->type == 0xFF) {
         return;
     }
@@ -109,6 +109,6 @@ void CondorSpawnNextEnemy(void) {
         g_CondorEnemyCount++;
         CondorUpdateUnitCounts();
         CondorNumberUnit(unit);
-        g_CondorEnemyWaveIdx++;
+        g_CondorEnemiesSent++;
     }
 }

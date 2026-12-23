@@ -2,7 +2,7 @@
 #include "condor.h"
 
 // Lists the soldiers around a point of the map and returns the closest one.
-s16 CondorFindOrderTargets(CondorPoint* point) {
+s16 CondorFindUnitsAt(CondorPoint* point) {
     CondorUnit* unit;
     s16 i;
     s16 best;

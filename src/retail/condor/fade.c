@@ -16,7 +16,7 @@ static inline void CondorEndFade(void) {
     }
 }
 
-void CondorInitStagePhase(void) {
+void CondorStartDarkFade(void) {
     if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 < 81) {
         g_CondorPhase = 3;
     } else {
@@ -26,7 +26,7 @@ void CondorInitStagePhase(void) {
 }
 
 // Goes to the darkness behind a menu, from the full light or from the deeper darkness.
-void CondorUpdateStageFade(void) {
+void CondorStepDarkFade(void) {
     SPRT_16* tile;
     s32 i;
 
@@ -122,7 +122,7 @@ void CondorUpdateColorQueue(void) {
         }
         break;
     case 2:
-        CondorUpdateStageFade();
+        CondorStepDarkFade();
         break;
     case 3:
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;

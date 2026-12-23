@@ -25,7 +25,7 @@ static inline void CondorResetMapTiles(void) {
 }
 
 // Leaves the picture that covered the map. It never sets its result.
-s32 CondorHandlePauseRedraw(void) {
+s32 CondorUpdatePicture(void) {
     g_CondorPauseFlag = 1;
     if (g_CondorPadPressed & 0x100) {
         CondorPlayMenuSound(1);
@@ -108,7 +108,7 @@ s16 CondorUpdatePause(void) {
         }
         CondorUpdateUnitCounts();
         CondorClearSelection();
-        g_CondorFlagC = 1;
+        g_CondorCursorMoved = 1;
         g_CondorCursor.x = g_CondorPauseX + g_CondorCamX;
         g_CondorCursor.y = g_CondorPauseY + g_CondorCamY;
     }
@@ -117,7 +117,7 @@ s16 CondorUpdatePause(void) {
 // Asks whether to go on.
 void CondorUpdateConfirmMenu(void) {
     if (g_CondorPadPressed & 0x20) {
-        if (g_CondorConfirmY == 0) {
+        if (g_CondorFingerY == 0) {
             CondorPlayMenuSound(1);
             g_CondorResult = 3;
         } else {
@@ -125,7 +125,7 @@ void CondorUpdateConfirmMenu(void) {
             CondorStartPhase(1);
             g_CondorSubMode = 0;
             g_CondorPauseFlag = 0;
-            g_CondorUploadIconId = 12;
+            g_CondorUploadTextId = 12;
         }
     }
 
@@ -134,26 +134,26 @@ void CondorUpdateConfirmMenu(void) {
         CondorStartPhase(1);
         g_CondorSubMode = 0;
         g_CondorPauseFlag = 0;
-        g_CondorUploadIconId = 12;
+        g_CondorUploadTextId = 12;
     }
 
     if (g_CondorPadPressed & 0x1000) {
         CondorPlayMenuSound(1);
-        g_CondorConfirmY -= 16;
-        if (g_CondorConfirmY < 0) {
-            g_CondorConfirmY = 16;
+        g_CondorFingerY -= 16;
+        if (g_CondorFingerY < 0) {
+            g_CondorFingerY = 16;
         }
     }
 
     if (g_CondorPadPressed & 0x4000) {
         CondorPlayMenuSound(1);
-        g_CondorConfirmY += 16;
-        if (g_CondorConfirmY > 16) {
-            g_CondorConfirmY = 0;
+        g_CondorFingerY += 16;
+        if (g_CondorFingerY > 16) {
+            g_CondorFingerY = 0;
         }
     }
 
-    g_CondorPanels[6].y = g_CondorCamY + (s16)(g_CondorConfirmY + 76);
+    g_CondorPanels[6].y = g_CondorCamY + (s16)(g_CondorFingerY + 76);
 }
 
 static inline void CondorSpeedUpCursor(void) {
@@ -172,20 +172,20 @@ s16 CondorMoveCursorToUnit(void) {
         CondorStepAutoCursor();
         if (g_CondorSubMode == 0) {
             g_CondorCurUnit = g_CondorNextCurUnit;
-            CondorSetupUnitUi();
+            CondorSetupCommands();
             CondorDrawUnitHpText();
-            if (g_CondorEndFlag == 0) {
+            if (g_CondorNotice == 0) {
                 g_CondorCurUnit = -1;
-                g_CondorFlagC = 1;
-                g_CondorCurUnit = CondorFindOrderTargets(&g_CondorCursor);
-                CondorRefreshUnitUi();
-            } else if (g_CondorEndFlag == 1) {
+                g_CondorCursorMoved = 1;
+                g_CondorCurUnit = CondorFindUnitsAt(&g_CondorCursor);
+                CondorOpenCommands();
+            } else if (g_CondorNotice == 1) {
                 g_CondorSubMode = 5;
                 g_CondorUnits[g_CondorFocusUnit].duelStep = 1;
                 g_CondorUiState = 1;
             } else {
                 g_CondorSubMode = 0;
-                g_CondorEndFlag = 0;
+                g_CondorNotice = 0;
                 g_CondorPauseFlag = 0;
                 g_CondorUiState = 2;
             }
@@ -213,8 +213,8 @@ s16 CondorMoveCursorToOrder(void) {
                 CondorStartPhase(1);
                 g_CondorPauseFlag = 0;
                 g_CondorCurUnit = -1;
-                g_CondorFlagC = 1;
-                g_CondorCurUnit = CondorFindOrderTargets(&g_CondorCursor);
+                g_CondorCursorMoved = 1;
+                g_CondorCurUnit = CondorFindUnitsAt(&g_CondorCursor);
                 CondorDrawUnitHpText();
                 return 0;
             }
@@ -283,7 +283,7 @@ void CondorUpdateSubMode(void) {
         s32 other;
         s32 result;
 
-        g_CondorEndFlag = 0;
+        g_CondorNotice = 0;
         focus = g_CondorFocusUnit;
         other = g_CondorUnits[focus].owner;
         result = CondorTryDuel(focus, other);
@@ -362,7 +362,7 @@ void CondorUpdateSubMode(void) {
         }
         break;
     case 14:
-        CondorHandlePauseRedraw();
+        CondorUpdatePicture();
         break;
     case 16:
         CondorUpdateRotateAim();

@@ -5,7 +5,7 @@
 // The commands of a unit: 0 repairs or sets a trap, 2 sends it away, 3 moves it, 5 turns it, and
 // 1 and 4 only close the menu.
 
-void CondorSetupUnitUi(void) {
+void CondorSetupCommands(void) {
     switch (g_CondorUnits[g_CondorCurUnit].aiType) {
     case 0:
         g_CondorCmdCount = 1;
@@ -67,7 +67,7 @@ void CondorExecMenuSelection(void) {
             unit->vel.vx = 0;
             CondorStartPhase(1);
             g_CondorCurUnit = -1;
-            g_CondorFlagC = 1;
+            g_CondorCursorMoved = 1;
         } else {
             CondorPlayMenuSound(3);
         }
@@ -94,9 +94,9 @@ void CondorExecMenuSelection(void) {
         break;
 
     case 5:
-        g_CondorCamStep = 0;
-        g_CondorCamAngle0 = g_CondorUnits[g_CondorCurUnit].aimDir;
-        g_CondorAimAngle = (g_CondorCamAngle0 + 512) & 0xFFF;
+        g_CondorRingFront = 0;
+        g_CondorOldAim = g_CondorUnits[g_CondorCurUnit].aimDir;
+        g_CondorAimAngle = (g_CondorOldAim + 512) & 0xFFF;
         g_CondorRangeRadius = unit->range;
         g_CondorSubMode = 16;
         break;
@@ -143,7 +143,7 @@ void CondorStartPath(CondorUnit* unit) {
 // The unit gets the closest target, or the one that the player picks from a few. The status is 2
 // when the player gave up.
 static inline void CondorPickTarget(void) {
-    CondorFindOrderTargets(&g_CondorGoal);
+    CondorFindUnitsAt(&g_CondorGoal);
     if (g_CondorHitCount >= 2) {
         CondorChooseUnit();
     }
@@ -184,7 +184,7 @@ void CondorExecUnitCmd(s32 index) {
         unit->owner = 0xFF;
         unit->duelStep = 0;
         unit->damage = 0;
-        unit->pad2F = 0;
+        unit->unused2F = 0;
         unit->target = 0xFF;
         unit->flags &= 0xD3;
         break;

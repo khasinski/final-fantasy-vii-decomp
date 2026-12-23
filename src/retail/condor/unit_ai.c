@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "combat.h"
 #include "line.h"
-#include "open_menu.h"
+#include "notice.h"
 
 // What the units do by themselves.
 
@@ -54,7 +54,7 @@ void CondorCheckMeleeStart(CondorUnit* unit, s32 index) {
             hit = other - g_CondorUnits;
         }
         if (known == 0) {
-            CondorOpenUnitMenu(1, 0, hit);
+            CondorShowNotice(1, 0, hit);
         }
     }
 }
@@ -69,9 +69,9 @@ static inline s16 CondorLookAround(CondorUnit* unit) {
         unit->waitTimer = (unit - g_CondorUnits + 20) & 7;
         if (unit->owner == 0xFF) {
             reach.pos.vx = unit->pos.vx;
-            reach.pos.vy = unit->pos.vy - unit->deployBonus * 4;
+            reach.pos.vy = unit->pos.vy - unit->sight * 4;
             reach.pos.vz = unit->pos.vz;
-            reach.width = reach.height = unit->deployBonus * 16;
+            reach.width = reach.height = unit->sight * 16;
             hit = CondorFindNearestHit(&reach, 0, CONDOR_ALLIES);
             if (hit != -1) {
                 return hit;

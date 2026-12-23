@@ -131,7 +131,7 @@ void CondorGoAround(CondorUnit* unit) {
         tri = &g_CondorNavTris[unit->navTri];
         unit->angle.vx = tri->angleX;
         unit->angle.vz = tri->angleZ;
-        unit->view.vz = g_CondorCurZ;
+        unit->view.vz = g_CondorScreenDist;
         CondorRestorePlace(unit);
         CondorApplyVelocity(unit);
     } else {

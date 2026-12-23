@@ -147,10 +147,10 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
         buf->shadow.verts[2].vy = 8;
         buf->shadow.verts[3].vx = 32;
         buf->shadow.verts[3].vy = 8;
-        buf->shadow.verts[0].vz = g_CondorCurZ;
-        buf->shadow.verts[1].vz = g_CondorCurZ;
-        buf->shadow.verts[2].vz = g_CondorCurZ;
-        buf->shadow.verts[3].vz = g_CondorCurZ;
+        buf->shadow.verts[0].vz = g_CondorScreenDist;
+        buf->shadow.verts[1].vz = g_CondorScreenDist;
+        buf->shadow.verts[2].vz = g_CondorScreenDist;
+        buf->shadow.verts[3].vz = g_CondorScreenDist;
 
         tp = GetTPage(0, 2, 0x350, 0x10);
         SetDrawMode(&sh->drMode, 0, 0, tp, 0);

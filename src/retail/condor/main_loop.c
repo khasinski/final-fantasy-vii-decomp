@@ -7,7 +7,7 @@
 #define BANK1_CONDOR_DEFEATED 0xAB
 #define BANK1_CONDOR_WON 0xAC
 #define BANK1_CONDOR_ENEMIES 0xAF
-#define BANK1_CONDOR_UNIT_INIT 0xB3
+#define BANK1_CONDOR_KIND_SET 0xB3
 
 static inline u32 CondorAlign(u32 offset) {
     if (offset & 3) {
@@ -45,7 +45,7 @@ void CondorMainLoop(void) {
     s32 running;
     SaveWork* save;
 
-    g_CondorMaxWait = 10;
+    g_CondorScaleDivisor = 10;
     g_CondorBattleState = 1;
     save = &Savemap;
     g_CondorStageId = Savemap.memory_bank_1[BANK1_CONDOR_STAGE];
@@ -53,7 +53,7 @@ void CondorMainLoop(void) {
         g_CondorStageId = 0;
     }
     g_CondorResult = 0;
-    g_CondorUnitInit = Savemap.memory_bank_1[BANK1_CONDOR_UNIT_INIT];
+    g_CondorKindSet = Savemap.memory_bank_1[BANK1_CONDOR_KIND_SET];
     g_CondorFunds = Savemap.gil;
 
     CondorLoadStageAssets(160, 120, 1);
@@ -75,7 +75,7 @@ void CondorMainLoop(void) {
 
     save->memory_bank_1[BANK1_CONDOR_ALLIES] = g_CondorAllyCount;
     save->memory_bank_1[BANK1_CONDOR_ENEMIES] = g_CondorEnemyCount;
-    save->memory_bank_1[BANK1_CONDOR_DEFEATED] = g_CondorEnemyWaveIdx - g_CondorEnemyCount;
+    save->memory_bank_1[BANK1_CONDOR_DEFEATED] = g_CondorEnemiesSent - g_CondorEnemyCount;
     save->memory_bank_1[BANK1_CONDOR_WON] = g_CondorResult == 4;
     save->gil = g_CondorFunds;
 }
@@ -122,7 +122,7 @@ void CondorRunFrame(s16 input) {
             CondorPlayBattleMusic(file);
         }
         AkaoExec();
-        g_CondorUploadIconId = 12;
+        g_CondorUploadTextId = 12;
         break;
     case 3: // the battle, with the units that were placed
         CondorStopScreen();

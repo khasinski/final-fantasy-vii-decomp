@@ -12,7 +12,7 @@ static inline s16 CondorRingPlace(s16 value) {
     } else {
         place = angle / g_CondorRingSlice;
     }
-    if (angle == g_CondorPreviewCount) {
+    if (angle == g_CondorRingCount) {
         place = 0;
     }
     return place;
@@ -23,7 +23,7 @@ static inline void CondorClearRing(void) {
     s32 i;
 
     unit = &g_CondorUnits[CONDOR_RING];
-    for (i = 0; i < g_CondorPreviewCount; i++, unit++) {
+    for (i = 0; i < g_CondorRingCount; i++, unit++) {
         unit->flags = 0;
     }
 }
@@ -42,7 +42,7 @@ void CondorUpdateRing(void) {
     unit = &g_CondorUnits[CONDOR_RING];
     g_CondorMarkSpin += 16;
     spin = g_CondorSoldierSpin += 32;
-    for (angle = 0; angle < g_CondorPreviewCount; angle++, unit++) {
+    for (angle = 0; angle < g_CondorRingCount; angle++, unit++) {
         unit->angle.vy = spin;
     }
     g_CondorUnits[64].angle.vy = g_CondorUnits[65].angle.vy = g_CondorUnits[66].angle.vy = -g_CondorMarkSpin;
@@ -92,18 +92,18 @@ void CondorUpdateRing(void) {
     }
 
     place = (g_CondorAimAngle & 0xFFF) / g_CondorRingSlice;
-    if (place == g_CondorPreviewCount) {
+    if (place == g_CondorRingCount) {
         place = 0;
     }
-    if (place != g_CondorCamStep) {
-        g_CondorCamStep = place;
+    if (place != g_CondorRingFront) {
+        g_CondorRingFront = place;
         g_AkaoCmd.opcode = 0x28;
         g_CondorSoundParam1 = 0x40;
         g_CondorSoundParam2 = 1;
         AkaoExec();
         place += g_CondorListTop;
-        if (place >= g_CondorPreviewCount) {
-            place -= g_CondorPreviewCount;
+        if (place >= g_CondorRingCount) {
+            place -= g_CondorRingCount;
         }
         CondorUploadName(g_CondorRingKinds[place], g_CondorPlacedSlot + 1);
         CondorDrawKindInfo(g_CondorRingKinds[place]);
@@ -128,7 +128,7 @@ void CondorUpdateRing(void) {
         if (g_CondorRingKinds[place] != 9 && (u32)g_CondorFunds >= g_CondorUnitCost) {
             CondorClearRing();
             if (g_CondorBattleState == 1) {
-                g_CondorUploadIconId = 12;
+                g_CondorUploadTextId = 12;
             }
             CondorSpawnAllyUnit(g_CondorRingKinds[place]);
             CondorUpdateUnitCounts();
@@ -146,7 +146,7 @@ void CondorUpdateRing(void) {
         AkaoExec();
         CondorClearRing();
         if (g_CondorBattleState == 1) {
-            g_CondorUploadIconId = 12;
+            g_CondorUploadTextId = 12;
         }
         g_CondorNextPhase = 1;
         g_CondorBufDirty0 = g_CondorBufDirty1 = 1;

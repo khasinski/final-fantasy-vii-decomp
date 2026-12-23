@@ -26,7 +26,7 @@ void CondorStartDefeat(void) {
     u8* file;
 
     CondorStopBattleSfx();
-    g_CondorUploadIconId = 7;
+    g_CondorUploadTextId = 7;
     if (g_CondorStageId == 6) {
         file = (u8*)CONDOR_SOUNDS;
         offset = *(u32*)(CONDOR_SOUNDS + 8);
@@ -52,16 +52,16 @@ void CondorStartDefeat(void) {
 void CondorSwapFrame(void) {
     s16 iconId;
 
-    if (g_CondorUploadHpFlag != 0) {
+    if (g_CondorUploadPopups != 0) {
         g_CondorUploadRect.x = 0x3C0;
         g_CondorUploadRect.y = 0xB0;
         g_CondorUploadRect.w = 0x40;
-        g_CondorUploadHpFlag = 0;
+        g_CondorUploadPopups = 0;
         g_CondorUploadRect.h = 8;
-        LoadImage(&g_CondorUploadRect, g_CondorHpBuf);
+        LoadImage(&g_CondorUploadRect, g_CondorPopupImage);
     }
 
-    iconId = g_CondorUploadIconId;
+    iconId = g_CondorUploadTextId;
     if (iconId != -1) {
         g_CondorUploadRect.x = 0x3C0;
         g_CondorUploadRect.y = 0xE0;
@@ -72,7 +72,7 @@ void CondorSwapFrame(void) {
         } else {
             LoadImage(&g_CondorUploadRect, (u32*)(0x801A0040 | ((iconId & 0xF) << 11)));
         }
-        g_CondorUploadIconId = -1;
+        g_CondorUploadTextId = -1;
     }
 
     g_CondorVSync1 = VSync(1);
@@ -82,14 +82,14 @@ void CondorSwapFrame(void) {
     PutDrawEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw : &g_CondorBuffers[1].draw);
     PutDispEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].disp : &g_CondorBuffers[1].disp);
 
-    if (g_CondorMode == 2 || g_CondorSubMode == 14) {
+    if (g_CondorDebugMode == 2 || g_CondorSubMode == 14) {
         ClearImage((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw.clip : &g_CondorBuffers[1].draw.clip, 0, 0, 0x30);
     }
 
     DrawOTag(g_CondorDrawBuf->ot + 0xFFF);
     g_CondorFrameCount++;
     g_CondorAnimTick++;
-    if (g_CondorMode != 0) {
+    if (g_CondorDebugMode != 0) {
         CondorUpdateDebugTri();
     }
 
@@ -127,7 +127,7 @@ void CondorUpdateFrame(void) {
             CondorSpawnNextEnemy();
             if (g_CondorSpawnPending != 0) {
                 g_CondorSpawnPending = 0;
-                if (g_CondorSubMode == 0 && g_CondorEndFlag == 0) {
+                if (g_CondorSubMode == 0 && g_CondorNotice == 0) {
                     if (g_CondorAllyCount < 21) {
                         g_CondorSoundCmd = 0x29;
                         g_CondorSoundParam1 = 0x40;
@@ -143,7 +143,7 @@ void CondorUpdateFrame(void) {
                 }
             }
         }
-        if (g_CondorSubMode != 9 && g_CondorEndFlag == 0) {
+        if (g_CondorSubMode != 9 && g_CondorNotice == 0) {
             if (g_CondorBattleState != 1) {
                 CondorUpdateAllUnits();
                 CondorUpdateProjectiles();
@@ -151,7 +151,7 @@ void CondorUpdateFrame(void) {
                 unit = g_CondorUnits;
                 for (i = 0; i < 40; i++, unit++) {
                     if (unit->flags != 0) {
-                        CondorStepEffectAnim(unit);
+                        CondorStepUnitAnim(unit);
                     }
                 }
             }
@@ -160,7 +160,7 @@ void CondorUpdateFrame(void) {
     }
 
     if (g_CondorSubMode == 0) {
-        if (g_CondorEndFlag == 0 && g_CondorBattleState != 1) {
+        if (g_CondorNotice == 0 && g_CondorBattleState != 1) {
             if (g_CondorEnemyCount == 0 && g_CondorOutcome == 0) {
                 g_CondorOutcome = 1;
             }
@@ -168,7 +168,7 @@ void CondorUpdateFrame(void) {
                 g_CondorOutcome = 2;
             }
         }
-        if (g_CondorSubMode == 0 && g_CondorEndFlag == 0) {
+        if (g_CondorSubMode == 0 && g_CondorNotice == 0) {
             if (g_CondorOutcome == 1) {
                 u8* base;
                 u32 size;
@@ -176,7 +176,7 @@ void CondorUpdateFrame(void) {
                 CondorStopBattleSfx();
                 base = (u8*)0x80188000;
                 size = *(u32*)0x80188004;
-                g_CondorUploadIconId = 2;
+                g_CondorUploadTextId = 2;
                 if (size & 3) {
                     size &= ~3;
                     size += 4;
