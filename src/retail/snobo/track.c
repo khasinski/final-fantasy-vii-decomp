@@ -16,11 +16,9 @@ enum {
 #endif
 };
 
-extern s16 g_SnowCourseId;
 extern s16 g_SnowPolyIdx;
-extern u8 g_SnowCourseState;
+extern u8 g_SnowSurfaceType;
 extern u8 g_SnowGoalReady;
-extern s16 g_SnoboTrackYaw;
 extern s16 g_SnowLocalX;
 extern s16 g_SnowLocalZ;
 extern u8 g_SnowTileZones[];
@@ -147,7 +145,7 @@ s32 SnowStayOnTile(SnowTrackWork* work) {
         return SNOW_TRACK_OUTSIDE;
     }
     g_SnowPolyIdx = work->poly;
-    g_SnowCourseState = work->surface;
+    g_SnowSurfaceType = work->surface;
     return SNOW_TRACK_INSIDE;
 }
 
@@ -170,7 +168,7 @@ s32 SnowEnterNextTile(SnowTrackWork* work) {
     }
     g_SnowSegment = work->segment;
     g_SnowPolyIdx = work->poly;
-    g_SnowCourseState = work->surface;
+    g_SnowSurfaceType = work->surface;
     return SNOW_TRACK_INSIDE;
 }
 
@@ -198,7 +196,7 @@ s32 SnowEnterPreviousTile(SnowTrackWork* work) {
     }
     g_SnowSegment = work->segment;
     g_SnowPolyIdx = work->poly;
-    g_SnowCourseState = work->surface;
+    g_SnowSurfaceType = work->surface;
     return SNOW_TRACK_INSIDE;
 }
 
@@ -208,7 +206,7 @@ s32 SnowStayOrEnterNextTile(SnowTrackWork* work) {
         return SnowEnterNextTile(work);
     }
     g_SnowPolyIdx = work->poly;
-    g_SnowCourseState = work->surface;
+    g_SnowSurfaceType = work->surface;
     return SNOW_TRACK_INSIDE;
 }
 
@@ -236,7 +234,7 @@ s32 SnowEnterNextCourse(SnowTrackWork* work) {
     g_SnowSegment = work->segment;
     g_SnowPolyIdx = work->poly;
     g_SnowCourse = work->course;
-    g_SnowCourseState = work->surface;
+    g_SnowSurfaceType = work->surface;
     return SNOW_TRACK_INSIDE;
 }
 
@@ -262,7 +260,7 @@ s32 SnowStayOrEnterLeftCourse(SnowTrackWork* work) {
         return SnowEnterNextCourse(work);
     }
     g_SnowPolyIdx = work->poly;
-    g_SnowCourseState = work->surface;
+    g_SnowSurfaceType = work->surface;
     return SNOW_TRACK_INSIDE;
 }
 
@@ -278,7 +276,7 @@ s32 SnowStayOrEnterRightCourse(SnowTrackWork* work) {
         return SnowEnterNextCourse(work);
     }
     g_SnowPolyIdx = work->poly;
-    g_SnowCourseState = work->surface;
+    g_SnowSurfaceType = work->surface;
     return SNOW_TRACK_INSIDE;
 }
 
@@ -313,7 +311,7 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
     if (g_SnowRider.state.bytes[0] != 2) {
         if (work->result >= SNOW_TRACK_LEFT_WALL) {
             if (g_SnowRider.speed > 0x80) {
-                impact = (g_SnoboTrackYaw + (work->result == SNOW_TRACK_LEFT_WALL ? 0x200 : -0x200)) & 0x7FF;
+                impact = (g_SnowTrackYaw + (work->result == SNOW_TRACK_LEFT_WALL ? 0x200 : -0x200)) & 0x7FF;
                 SnowHandleCollision(&g_SnowRider, impact);
                 return;
             }
@@ -351,7 +349,7 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     case SNOW_TRACK_END:
     case SNOW_TRACK_LEFT_CLOSED:
     case SNOW_TRACK_RIGHT_CLOSED:
-        turn = g_SnoboTrackYaw + 0x400;
+        turn = g_SnowTrackYaw + 0x400;
         break;
     }
     turn = (0x800 - (angle - (turn & 0x7FF))) * 2 & 0xFFF;

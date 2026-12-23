@@ -6,6 +6,10 @@
 #define SNOW_PAL
 #endif
 
+#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define SNOW_SPANISH
+#endif
+
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
 #define SNOW_JAPAN
 #endif

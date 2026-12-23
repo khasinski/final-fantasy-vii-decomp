@@ -188,16 +188,16 @@ void SnowSection163(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0xA00, &g_SnowPos163[0], 2);
     }
-    if (section == g_SnowCurSec && (u32)(g_SnowGoalTimer - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
+    if (section == g_SnowCurSec && (u32)(g_SnowPolyIdx - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
         g_SnowRider.state.bytes[0] != 12) {
         height = (g_SnowRider.ground - g_SnowRider.position.vy) >> 12;
         if (height >= 80) {
             if (height < 448) {
                 g_SnowRider.state.value = 12;
-                SnoboPlayChannelSfx(2, 0xF0, 0);
+                SnowPlaySfx(2, 0xF0, 0);
             } else if (height < 456) {
                 g_SnowRider.state.value = 10;
-                SnoboPlayChannelSfx(2, 0xF0, 0);
+                SnowPlaySfx(2, 0xF0, 0);
             }
         }
     }

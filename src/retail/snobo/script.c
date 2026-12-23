@@ -12,7 +12,6 @@ extern u8 g_SnowTriggerEnabled[4];
 extern u8 g_SnowTriggerTarget[4];
 extern u8 g_SnowBranch;
 extern u8 g_SnowScriptFlag;
-extern u16 g_SnowButtons;
 extern u16 g_SnowButtonMasks[];
 extern u16 g_SnowSounds[];
 
@@ -22,7 +21,6 @@ typedef s32 (*SnowHandler)(const u8* cmd);
 #ifndef SNOW_VARIABLE_POSE
 extern SnowCommand g_SnowScripts[][64];
 #endif
-
 extern SnowHandler g_SnowScriptHandlers[14];
 void SnowUpdatePose(void);
 #ifdef SNOW_VARIABLE_POSE

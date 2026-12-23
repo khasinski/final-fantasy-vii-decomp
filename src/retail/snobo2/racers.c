@@ -28,7 +28,7 @@ void SnowSkisFall(SnowProp* prop);
 void SnowSpawnSkierAcross(s16 section, SnowSpot* spot) {
     SnowProp* prop;
 
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowSkierAcrossInit, section, spot);
         prop = SnowSpawnPropAs(section, &g_SnowSkierAcrossInit, SNOW_PROP_KEPT);
         prop->fade = -1;
@@ -108,7 +108,7 @@ void SnowSkierCrash(SnowProp* prop) {
     prop->velY = -0x20000;
     prop->velZ = prop->hitVz * 3 / 4;
     prop->init.update = SnowSkierTumble;
-    SnoboPlayChannelSfx(3, 0x135, 0);
+    SnowPlaySfx(3, 0x135, 0);
 }
 
 // Flies through the air and gets stuck in the snow head first.
@@ -145,7 +145,7 @@ void SnowSkierTumble(SnowProp* prop) {
         SnowSpawnPropAs(SNOW_SECTION_AT(prop->init.pos.z), &g_SnowStuckSkierInit, SNOW_PROP_ACTIVE);
         ahead = prop->init.pos.z - g_SnowRider.position.vz;
         if ((u32)((ahead >> 12) - 1) < 0xFFF) {
-            SnoboPlayChannelSfx(4, 0x1AB, 127 - (ahead >> 17));
+            SnowPlaySfx(4, 0x1AB, 127 - (ahead >> 17));
         }
     }
     prop->init.pos.y = y;
@@ -173,7 +173,7 @@ void SnowStuckSkier(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & 2) {
             prop->init.hitRadius = 0;
-            SnoboPlayChannelSfx(3, 0x135, 0);
+            SnowPlaySfx(3, 0x135, 0);
         }
         prop->timer = 0;
         prop->init.update = SnowPropFallen;
@@ -213,7 +213,7 @@ void SnowRacerLeave(SnowProp* prop) {
 void SnowSpawnSkier(s16 section, SnowRacerSpot* spot) {
     SnowProp* prop;
 
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowSkierInit, section, (SnowSpot*)spot);
         prop = SnowSpawnPropAs(section, &g_SnowSkierInit, SNOW_PROP_KEPT);
         prop->timer = spot->phase;
@@ -248,7 +248,7 @@ void SnowSkierRace(SnowProp* prop) {
         prop->velY = -0x20000;
         prop->velZ = prop->hitVz * 3 / 4;
         prop->init.update = SnowSkierTumble;
-        SnoboPlayChannelSfx(3, 0x135, 0);
+        SnowPlaySfx(3, 0x135, 0);
         return;
     }
     riderZ = g_SnowRider.position.vz;
@@ -294,7 +294,7 @@ void SnowSkierSlip(SnowProp* prop) {
         prop->velY = -0x20000;
         prop->velZ = prop->hitVz * 3 / 4;
         prop->init.update = SnowSkierTumble;
-        SnoboPlayChannelSfx(3, 0x135, 0);
+        SnowPlaySfx(3, 0x135, 0);
         return;
     }
     prop->timer += 0x10;
@@ -315,7 +315,7 @@ void SnowSkierSlip(SnowProp* prop) {
 void SnowSpawnBoarderAcross(s16 section, SnowSpot* spot) {
     SnowProp* prop;
 
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowBoarderAcrossInit, section, spot);
         prop = SnowSpawnPropAs(section, &g_SnowBoarderAcrossInit, SNOW_PROP_KEPT);
         prop->fade = -1;
@@ -390,7 +390,7 @@ void SnowBoarderCrash(SnowProp* prop) {
     g_SnowLostBoardInit.pos.z = prop->init.pos.z;
     g_SnowLostBoardInit.rot.vx = prop->init.rot.vx;
     g_SnowLostBoardInit.rot.vy = prop->init.rot.vy;
-    board = SnowSpawnPropAs(g_Snow2CurSection, &g_SnowLostBoardInit, SNOW_PROP_ACTIVE);
+    board = SnowSpawnPropAs(g_SnowCurSec, &g_SnowLostBoardInit, SNOW_PROP_ACTIVE);
     board->velX = prop->velX * 4 / 5;
     board->velY = -0x22000;
     board->velZ = prop->velZ * 4 / 5;
@@ -402,7 +402,7 @@ void SnowBoarderCrash(SnowProp* prop) {
     prop->init.subModel = 0xD0;
     prop->init.hitRadius = 0;
     prop->init.update = SnowBoarderTumble;
-    SnoboPlayChannelSfx(3, 0x135, 0);
+    SnowPlaySfx(3, 0x135, 0);
 }
 
 void SnowBoarderTumble(SnowProp* prop) {
@@ -437,7 +437,7 @@ void SnowBoarderTumble(SnowProp* prop) {
         prop->section = SNOW_SECTION_AT(prop->init.pos.z);
         ahead = prop->init.pos.z - g_SnowRider.position.vz;
         if ((u32)((ahead >> 12) - 1) < 0xFFF) {
-            SnoboPlayChannelSfx(4, 0x1AB, 127 - (ahead >> 17));
+            SnowPlaySfx(4, 0x1AB, 127 - (ahead >> 17));
         }
     } else {
         prop->init.pos.y = y;
@@ -463,7 +463,7 @@ void SnowBoardFall(SnowProp* prop) {
 void SnowSpawnBoarder(s16 section, SnowRacerSpot* spot) {
     SnowProp* prop;
 
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowBoarderInit, section, (SnowSpot*)spot);
         prop = SnowSpawnPropAs(section, &g_SnowBoarderInit, SNOW_PROP_KEPT);
         prop->timer = spot->phase;
@@ -539,7 +539,7 @@ void SnowBoarderSlip(SnowProp* prop) {
         prop->velY = -0x20000;
         prop->velZ = prop->hitVz * 3 / 4;
         prop->init.update = SnowSkierTumble;
-        SnoboPlayChannelSfx(3, 0x135, 0);
+        SnowPlaySfx(3, 0x135, 0);
         return;
     }
     prop->timer += 0x10;

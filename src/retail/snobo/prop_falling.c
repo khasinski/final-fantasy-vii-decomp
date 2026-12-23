@@ -11,9 +11,16 @@ extern SnowPropInit g_SnowBoulder;
 extern s16 g_SnowBallSpeed[];
 extern s16 g_SnowBoulderAngle[];
 extern SnowPos g_SnowBoulderSpeed[];
-extern s16 g_SnowFrameCount;
+extern s16 g_SnowFrameCounter;
+
+extern u16 g_SnowBoulderDelays[];
+extern u16 g_SnowBoulderSpin[];
 
 s32 rand(void);
+void SnowPropFadeOut(SnowProp* prop);
+void SnowPropDropBounce(SnowProp* prop);
+void SnowPropBoulderWait(SnowProp* prop);
+void SnowPropBoulderRoll(SnowProp* prop);
 void SnowPropIcicleWait(SnowProp* prop);
 void SnowPropBallWait(SnowProp* prop);
 
@@ -70,7 +77,7 @@ void SnowPropBallBounce(SnowProp* prop) {
         prop->hitFlags = 0;
         prop->init.hitRadius = 0;
         prop->phase = 1;
-        SnoboPlayChannelSfx(2, 0xF0, 0);
+        SnowPlaySfx(2, 0xF0, 0);
     }
     prop->init.rot.pad = 0;
     prop->init.pos.x += prop->velX;
@@ -83,10 +90,10 @@ void SnowPropBallBounce(SnowProp* prop) {
         prop->velY = -prop->velY >> 1;
         if (prop->bounces++ < 3) {
             volume = (7 - (prop->section - g_SnowCurSec)) << 4;
-            if (volume >= g_SnowBallSfxVolume || g_SnowFrameCount - g_SnowBallSfxFrame > 10) {
+            if (volume >= g_SnowBallSfxVolume || g_SnowFrameCounter - g_SnowBallSfxFrame > 10) {
                 g_SnowBallSfxVolume = volume;
-                g_SnowBallSfxFrame = g_SnowFrameCount;
-                SnoboPlayChannelSfx(4, 0x1AB, volume);
+                g_SnowBallSfxFrame = g_SnowFrameCounter;
+                SnowPlaySfx(4, 0x1AB, volume);
             }
         }
     }
@@ -124,4 +131,113 @@ void SnowSpawnBoulder(s16 section, s16 path, SnowPos* pos) {
     prop->velY = g_SnowBoulderSpeed[path].y;
     prop->velZ = g_SnowBoulderSpeed[path].z;
     prop->fade = -1;
+}
+
+void SnowPropDropBounce(SnowProp* prop) {
+    if (prop->timer++ < 8) {
+        prop->init.drawMode = 1;
+        prop->init.drawFlags = (8 - prop->timer) << 7;
+    } else {
+        prop->init.drawMode = 0;
+    }
+
+    prop->velY += 0x1000;
+    prop->init.pos.y += prop->velY;
+    if (prop->init.pos.y > prop->init.ground) {
+        prop->init.update = SnowPropFadeOut;
+        prop->timer = 0x3C;
+    }
+
+    if (prop->phase == 0 && prop->init.pos.y > prop->init.ground - 0x20000) {
+        SnowPlaySfx(3, 0x1AB, 0);
+        prop->phase = 1;
+    }
+
+    if (prop->hitFlags & 2) {
+        SnowPlaySfx(2, 0xF0, 0);
+        prop->hitFlags = 0;
+        prop->init.hitRadius = 0;
+    }
+}
+
+void SnowPropBoulderWait(SnowProp* prop) {
+    if (prop->section - g_SnowCurSec < 4) {
+        if (--prop->timer != -1) {
+            prop->fade = -1;
+            return;
+        }
+        prop->init.hitRadius = 0xA0;
+        prop->init.pos.x = prop->init.param[0];
+        prop->init.pos.y = prop->init.param[1];
+        prop->init.pos.z = prop->init.param[2];
+        prop->timer = g_SnowBoulderDelays[prop->init.param[3] >> 1];
+        prop->fade = 0;
+        prop->init.update = SnowPropBoulderRoll;
+    }
+}
+
+void SnowPropBoulderRoll(SnowProp* prop) {
+    s16 t;
+
+    if (prop->hitFlags) {
+        prop->hitFlags = 0;
+        prop->init.hitRadius = 0;
+        prop->phase = 1;
+        SnowPlaySfx(2, 0xF0, 0);
+    }
+    t = prop->timer--;
+    if (t == 0) {
+        if (prop->phase) {
+            prop->active = 0;
+        } else {
+            prop->hitFlags = 0;
+            prop->init.update = SnowPropBoulderWait;
+            prop->timer = (rand() & 0x1F) + 8;
+        }
+    } else if (t < 0x10) {
+        prop->fade++;
+    }
+    prop->init.pos.x += prop->velX;
+    prop->init.pos.y += prop->velY;
+    prop->init.pos.z += prop->velZ;
+    prop->init.rot.vx += g_SnowBoulderSpin[prop->init.param[3]];
+    prop->init.rot.pad = 0;
+}
+
+// The icicle drops when the rider comes close.
+void SnowPropIcicleWait(SnowProp* prop) {
+    s32 dx;
+    s32 dz;
+
+    prop->fade = -(prop->section - g_SnowCurSec >= 3);
+    dx = (g_SnowRider.position.vx - prop->init.pos.x) >> 12;
+    dz = (g_SnowRider.position.vz - prop->init.pos.z) >> 12;
+    if (SquareRoot0(dx * dx + dz * dz) < g_SnowRider.speed + 0x400) {
+        prop->init.update = SnowPropDropBounce;
+        if (prop->init.param[0] & 1) {
+            prop->init.hitRadius = 0x60;
+        } else {
+            prop->init.hitRadius = 0x40;
+        }
+        prop->init.hitAbove = 0x100;
+        prop->init.hitBelow = 0x100;
+    }
+}
+
+void SnowPropBallWait(SnowProp* prop) {
+    if (prop->section - g_SnowCurSec < 4) {
+        if (--prop->timer != -1) {
+            prop->fade = -1;
+            return;
+        }
+        prop->init.hitRadius = 0xA0;
+        prop->fade = 0;
+        prop->velY = 0x8000;
+        prop->bounces = 0;
+        prop->timer = prop->init.param[3];
+        prop->init.pos.x = prop->init.param[0];
+        prop->init.pos.y = ((rand() & 0xF) << 16) + prop->init.param[1];
+        prop->init.pos.z = prop->init.param[2];
+        prop->init.update = SnowPropBallBounce;
+    }
 }

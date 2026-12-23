@@ -11,7 +11,7 @@ void SnowHopperHit(SnowProp* prop);
 void SnowHopperThrown(SnowProp* prop);
 
 void SnowSpawnHopper(s16 section, SnowKindSpot* spot) {
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         g_SnowHopperInit.model = spot->kind + 0xE6;
         SnowPlaceInit(&g_SnowHopperInit, section, (SnowSpot*)spot);
         g_SnowHopperInit.ground = g_SnowHopperInit.pos.y;
@@ -62,7 +62,7 @@ void SnowHopperHit(SnowProp* prop) {
     prop->velY = -0x20000;
     prop->velZ = prop->hitVz;
     prop->init.update = SnowHopperThrown;
-    SnoboPlayChannelSfx(3, 0x135, 0);
+    SnowPlaySfx(3, 0x135, 0);
 }
 
 void SnowHopperThrown(SnowProp* prop) {
@@ -82,7 +82,7 @@ void SnowHopperThrown(SnowProp* prop) {
 
 // The balloons of the last kind stay for the time trial.
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot) {
-    if (spot->kind == 4 || !g_Snow2FinishFlag) {
+    if (spot->kind == 4 || !g_SnowTimeTrial) {
         g_SnowBalloonInit.param[0] = spot->kind;
         g_SnowBalloonInit.drawFlags = (((spot->kind + 0x1F0) << 6) & 0xFFFF) | 0x02000000;
         SnowPlaceInit(&g_SnowBalloonInit, section, (SnowSpot*)spot);

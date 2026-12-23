@@ -1,7 +1,7 @@
 #ifndef RETAIL_SNOW_MENU_H
 #define RETAIL_SNOW_MENU_H
 
-#include <common.h>
+#include "../snobo/snow.h"
 #include <libgte.h>
 #include <libgpu.h>
 
@@ -86,10 +86,8 @@ typedef struct {
 #define SNOW_GREY(level) ((level) | (((level) << 16) | ((level) << 8)))
 #define SNOW_PAIR(x, y) (((y) << 16) | (u16)(x))
 
-extern u8* g_SnoboPrimPtr;
-extern u_long* g_SnoboOt;
 extern s16 g_SnowFrameCounter;
-extern s16 g_Snow2CourseIdx;
+extern s16 g_SnowCourseIdx;
 extern u32 g_SnowBestTimes[];
 extern u8 g_SnowBestScores[];
 extern u32 g_SnowRecords[][SNOW_LINES];
