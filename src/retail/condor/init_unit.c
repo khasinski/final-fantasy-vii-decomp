@@ -3,9 +3,7 @@
 #include "line.h"
 #include "nav.h"
 
-// The first half-words of the file are the places of its parts. This one lists the paths of the
-// enemies, and a path lists points of the map in sixteenths, x in the low byte.
-#define CONDOR_PATHS (CONDOR_DATA + 4)
+// A path lists points of the map in sixteenths, x in the low byte.
 #define CONDOR_PATH_END 0xFF
 
 // Sends an enemy to the next point of its path. A soldier stands and looks up.
@@ -27,7 +25,7 @@ void CondorAdvancePath(CondorUnit* unit) {
         unit->dir = CondorDirToAngle(&unit->vel);
     } else {
         data = (u8*)CONDOR_DATA;
-        place = (u16*)(data + *(u16*)CONDOR_PATHS);
+        place = (u16*)(data + *(u16*)(CONDOR_DATA + CONDOR_DATA_PATHS));
         place += unit->pathPos >> 8;
         place = (u16*)(data + *place);
         place += unit->pathPos & 0xFF;
@@ -63,7 +61,7 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
     unit->unused2F = 0;
     unit->animPos = 0;
     data = (u8*)CONDOR_DATA;
-    place = *(u16*)(data + 6) + unit->type * 16;
+    place = *(u16*)(data + CONDOR_DATA_ANIMS) + unit->type * 16;
     place += unit->anim * 2;
     script = *(u16*)(data + place);
     unit->animScript = script;
@@ -80,7 +78,7 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
     z = g_CondorScreenDist;                                                                              \
     (unit)->pos.vy = 0x400 - (point)->y;                                                           \
     (unit)->pos.vz = z;                                                                            \
-    kind = (CondorUnitKind*)(CONDOR_DATA + *(u16*)CONDOR_DATA);                                    \
+    kind = CONDOR_KINDS;                                    \
     kind += type;                                                                                  \
     (unit)->view.vx = (point)->x - 0x100;                                                          \
     (unit)->view.vy = 0x200 - (point)->y;                                                          \
@@ -124,7 +122,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     u16 index;
     s32 step;
 
-    kind = (CondorUnitKind*)(CONDOR_DATA + *(u16*)CONDOR_DATA);
+    kind = CONDOR_KINDS;
     kind += spawn->type;
 
     unit->pos.vx = point->x;

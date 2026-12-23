@@ -128,7 +128,7 @@ void CondorUploadName(s16 type, s16 index) {
     if (type != -1) {
 #else
     if (type == -1) {
-        src = 14;
+        src = CONDOR_NO_NAME;
         for (i = 0; i < 16; i++) {
             for (j = 0; j < 11; j++) {
                 g_CondorImage[out++] = *(u32*)(src * 2048 + i * 128 + j * 4 + (s32)CONDOR_TEXTS);
@@ -330,7 +330,6 @@ void CondorDrawKindInfo(s16 type) {
     u8 glyphs[16];
     u8 portraits[] = {10, 6, 0, 0, 0, 2, 0, 4, 0, 6, 5, 0, 5, 2, 5, 4, 5, 6, 10, 6, 10, 6, 10, 6, 10, 0, 10, 2};
     CondorUnitKind* kind;
-    u8* data;
     s32 i;
 
     CondorUploadImage(&g_CondorPortraitRect,
@@ -340,8 +339,7 @@ void CondorDrawKindInfo(s16 type) {
     for (i = 0; i < 0x200; i++) {
         g_CondorImage[i] = 0;
     }
-    data = (u8*)CONDOR_DATA;
-    kind = (CondorUnitKind*)(data + *(u16*)data);
+    kind = CONDOR_KINDS;
     kind += type;
 
     g_CondorNumber = kind->hp;

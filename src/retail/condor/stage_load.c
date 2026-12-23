@@ -1,7 +1,6 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "align.h"
 
-#define CONDOR_FILE 0x801B0000 // where files are unpacked first
 #define CONDOR_CAMERA 0x8018FF80
 
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
@@ -88,11 +87,7 @@ void CondorSetNavBounds(CondorNavTri* tri) {
 
 // The start of a part of the file, whose offsets are at its beginning.
 static inline u8* CondorFilePart(s32 offset) {
-    if (offset & 3) {
-        offset &= ~3;
-        offset += 4;
-    }
-    return (u8*)(offset + CONDOR_FILE);
+    return (u8*)(CondorAlign(offset) + CONDOR_FILE);
 }
 
 // Loads what is the same in every battle and sets up the camera.
@@ -209,21 +204,21 @@ s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
     g_CondorUploadRect.y = clutY;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 1;
-    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + 0x14));
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + CONDOR_CLUT));
     DrawSync(0);
 
     g_CondorUploadRect.x = clutX;
     g_CondorUploadRect.y = clutY + 8;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 1;
-    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + 0x14));
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + CONDOR_CLUT));
     DrawSync(0);
 
     g_CondorUploadRect.x = x;
     g_CondorUploadRect.y = y;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 0x200;
-    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + 0x220));
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + CONDOR_PIXELS));
     DrawSync(0);
 
     CondorLoadFileLzs(2, 0x48000, (u_long*)CONDOR_FILE);
@@ -235,13 +230,13 @@ s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
     LoadImage(&g_CondorUploadRect, (u_long*)CONDOR_FILE);
     DrawSync(0);
 
-    CondorLoadFileLzs(5, 0x130000, (u_long*)0x80168000);
+    CondorLoadFileLzs(5, 0x130000, (u_long*)CONDOR_HELP_PICTURE);
 
     g_CondorUploadRect.x = 0;
     g_CondorUploadRect.y = 0x1F1;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 1;
-    LoadImage(&g_CondorUploadRect, (u_long*)0x80168014);
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_CLUT));
     DrawSync(0);
 
     return 0;

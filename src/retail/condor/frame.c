@@ -1,5 +1,5 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "music.h"
 
 // A frame of the battle, and how it ends.
 
@@ -8,10 +8,10 @@ void CondorFileLoaded(void) {
 }
 
 void CondorStopBattleSfx(void) {
-    CONDOR_STOP_CHANNEL(0x28);
-    CONDOR_STOP_CHANNEL(0x29);
-    CONDOR_STOP_CHANNEL(0x2A);
-    CONDOR_STOP_CHANNEL(0x2B);
+    CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL1);
+    CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL2);
+    CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL3);
+    CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL4);
     g_CondorCurUnit = -1;
     g_CondorPauseFlag = 1;
     g_CondorIntroStep = 0;
@@ -29,19 +29,11 @@ void CondorStartDefeat(void) {
     g_CondorUploadTextId = 7;
     if (g_CondorStageId == 6) {
         file = (u8*)CONDOR_SOUNDS;
-        offset = *(u32*)(CONDOR_SOUNDS + 8);
-        if (offset & 3) {
-            offset &= ~3;
-            offset += 4;
-        }
+        offset = CondorAlign(((u32*)CONDOR_SOUNDS)[CONDOR_MUSIC_LAST_DEFEAT]);
         g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = (s32)(file + offset);
     } else {
-        offset2 = *(u32*)(CONDOR_SOUNDS + 16);
-        if (offset2 & 3) {
-            offset2 &= ~3;
-            offset2 += 4;
-        }
+        offset2 = CondorAlign(((u32*)CONDOR_SOUNDS)[CONDOR_MUSIC_DEFEAT]);
         g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = CONDOR_SOUNDS + offset2;
     }
@@ -68,7 +60,7 @@ void CondorSwapFrame(void) {
         g_CondorUploadRect.w = 0x40;
         g_CondorUploadRect.h = 0x10;
         if (textId < 16) {
-            LoadImage(&g_CondorUploadRect, (u32*)(0x80190040 + (textId << 11)));
+            LoadImage(&g_CondorUploadRect, (u32*)((s32)CONDOR_TEXTS + (textId << 11)));
         } else {
             LoadImage(&g_CondorUploadRect, (u32*)(0x801A0040 | ((textId & 0xF) << 11)));
         }
@@ -170,19 +162,19 @@ void CondorUpdateFrame(void) {
         }
         if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
             if (g_CondorOutcome == CONDOR_WON) {
-                u8* base;
-                u32 size;
+                u8* file;
+                u32 offset;
 
                 CondorStopBattleSfx();
-                base = (u8*)0x80188000;
-                size = *(u32*)0x80188004;
+                file = (u8*)CONDOR_SOUNDS;
+                offset = *(u32*)(CONDOR_SOUNDS + CONDOR_MUSIC_VICTORY * 4);
                 g_CondorUploadTextId = 2;
-                if (size & 3) {
-                    size &= ~3;
-                    size += 4;
+                if (offset & 3) {
+                    offset &= ~3;
+                    offset += 4;
                 }
                 g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
-                g_CondorSoundParam1 = (s32)(base + size);
+                g_CondorSoundParam1 = (s32)(file + offset);
                 AkaoExec();
                 g_CondorSubMode = CONDOR_MODE_VICTORY;
             }

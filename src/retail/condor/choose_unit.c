@@ -21,6 +21,16 @@ static inline void CondorMoveChoice(s16* pos, s16 goal, u16* speed, u8* frac) {
     }
 }
 
+// Moves a unit of the choice by 8 steps.
+static inline void CondorStepChoice(CondorChoice* choice) {
+    u16 j;
+
+    for (j = 0; j < 8; j++) {
+        CondorMoveChoice(&choice->pos.x, choice->goal.x, &choice->stepX, &choice->fracX);
+        CondorMoveChoice(&choice->pos.y, choice->goal.y, &choice->stepY, &choice->fracY);
+    }
+}
+
 static inline void CondorShowCurUnit(void) {
     CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
     CondorDrawUnitHpText();
@@ -33,7 +43,6 @@ s16 CondorUpdateChoice(void) {
     CondorUnit* unit;
     s16 moving;
     s16 i;
-    u16 j;
 
     switch (g_CondorPauseFlag) {
     case 1:
@@ -43,10 +52,7 @@ s16 CondorUpdateChoice(void) {
             if ((choice->stepX | choice->stepY) == 0) {
                 moving--;
             } else {
-                for (j = 0; j < 8; j++) {
-                    CondorMoveChoice(&choice->pos.x, choice->goal.x, &choice->stepX, &choice->fracX);
-                    CondorMoveChoice(&choice->pos.y, choice->goal.y, &choice->stepY, &choice->fracY);
-                }
+                CondorStepChoice(choice);
                 unit = choice->unit;
                 unit->view.vx = choice->pos.x;
                 unit->view.vy = choice->pos.y;
@@ -108,10 +114,7 @@ s16 CondorUpdateChoice(void) {
             if ((choice->stepX | choice->stepY) == 0) {
                 moving--;
             } else {
-                for (j = 0; j < 8; j++) {
-                    CondorMoveChoice(&choice->pos.x, choice->goal.x, &choice->stepX, &choice->fracX);
-                    CondorMoveChoice(&choice->pos.y, choice->goal.y, &choice->stepY, &choice->fracY);
-                }
+                CondorStepChoice(choice);
                 unit = choice->unit;
                 unit->view.vx = choice->pos.x;
                 unit->view.vy = choice->pos.y;

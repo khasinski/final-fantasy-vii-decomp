@@ -3,9 +3,8 @@
 
 // The units that a stage starts with, and the enemies that come later.
 
-// The first half-words of the file are the places of its parts.
-#define CONDOR_FIRST_ALLIES ((CondorSpawn*)(CONDOR_DATA + *(u16*)(CONDOR_DATA + 8)))
-#define CONDOR_ENEMIES(stage) ((CondorSpawn*)(CONDOR_DATA + ((u16*)(CONDOR_DATA + 10))[stage]))
+#define CONDOR_FIRST_ALLIES ((CondorSpawn*)CONDOR_PART(CONDOR_DATA_ALLIES))
+#define CONDOR_ENEMIES(stage) ((CondorSpawn*)(CONDOR_DATA + ((u16*)(CONDOR_DATA + CONDOR_DATA_ENEMIES))[stage]))
 
 static inline void CondorCopySpawn(CondorSpawn* spawn, u16* place) {
     g_CondorSpawnBuf->type = spawn->type;

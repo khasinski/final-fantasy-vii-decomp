@@ -1,52 +1,5 @@
 //! PSYQ=3.3
-#include "condor.h"
-
-#define CONDOR_SAVED_PICTURE 0x80150000
-#define CONDOR_HELP_PICTURE 0x80168000
-
-// The tiles take their colors from another line, so that this one can change.
-static inline void CondorHideMapTiles(void) {
-    CondorBuffer* buf;
-    SPRT_16* tile;
-    u16 clut;
-    s32 y;
-    s32 x;
-
-    buf = g_CondorDrawBuf;
-    clut = GetClut(0, 0x1F8);
-    tile = buf->tiles;
-    for (y = 0; y < CONDOR_TILE_ROWS; y++) {
-        for (x = 0; x < CONDOR_TILES_IN_ROW; x++) {
-            tile->clut = clut;
-            tile->b0 = 0x80;
-            tile->g0 = 0x80;
-            tile->r0 = 0x80;
-            tile++;
-        }
-    }
-}
-
-// The colors of the picture, a little lighter.
-static inline void CondorShowPictureTiles(void) {
-    CondorBuffer* buf;
-    SPRT_16* tile;
-    u16 clut;
-    s32 y;
-    s32 x;
-
-    buf = g_CondorDrawBuf;
-    clut = GetClut(0, 0x1F0);
-    tile = buf->tiles;
-    for (y = 0; y < CONDOR_TILE_ROWS; y++) {
-        for (x = 0; x < CONDOR_TILES_IN_ROW; x++) {
-            tile->clut = clut;
-            tile->b0 = 0xA0;
-            tile->g0 = 0xA0;
-            tile->r0 = 0xA0;
-            tile++;
-        }
-    }
-}
+#include "tiles.h"
 
 static inline void CondorSetChannel(s32 cmd, s32 param) {
     g_AkaoCmd.opcode = cmd;
@@ -74,13 +27,13 @@ void CondorShowPicture(void) {
     g_CondorUploadRect.h = 0xDC;
     g_CondorSavedCamX = g_CondorCamX;
     g_CondorSavedCamY = g_CondorCamY;
-    StoreImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + 0x220));
+    StoreImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
     DrawSync(0);
     g_CondorUploadRect.x = 0;
     g_CondorUploadRect.y = 0x1F0;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 1;
-    StoreImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + 0x14));
+    StoreImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + CONDOR_CLUT));
     DrawSync(0);
     g_CondorUploadRect.x = 0;
     g_CondorUploadRect.y = 0x1F0;
@@ -89,13 +42,13 @@ void CondorShowPicture(void) {
     LoadImage(&g_CondorUploadRect, (u_long*)black);
     DrawSync(0);
 
-    CondorHideMapTiles();
+    CondorSetMapTiles(0x1F8, 0x80);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorHideMapTiles();
+    CondorSetMapTiles(0x1F8, 0x80);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorHideMapTiles();
+    CondorSetMapTiles(0x1F8, 0x80);
     CondorSwapFrame();
     CondorDrawScene();
     g_CondorSubMode = CONDOR_MODE_PICTURE;
@@ -109,21 +62,21 @@ void CondorShowPicture(void) {
     g_CondorUploadRect.y = 0;
     g_CondorUploadRect.w = 0xA0;
     g_CondorUploadRect.h = 0xDC;
-    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + 0x220));
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_PIXELS));
     DrawSync(0);
     g_CondorUploadRect.x = 0;
     g_CondorUploadRect.y = 0x1F0;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 1;
-    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + 0x14));
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_CLUT));
     DrawSync(0);
-    CondorShowPictureTiles();
+    CondorSetMapTiles(0x1F0, 0xA0);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorShowPictureTiles();
+    CondorSetMapTiles(0x1F0, 0xA0);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorShowPictureTiles();
+    CondorSetMapTiles(0x1F0, 0xA0);
     CondorSwapFrame();
     CondorDrawScene();
     VSync(0);

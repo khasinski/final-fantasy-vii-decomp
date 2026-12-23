@@ -1,28 +1,7 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "tiles.h"
 
 // What the game does while the battle stands still, and the duels.
-
-static inline void CondorResetMapTiles(void) {
-    CondorBuffer* db;
-    SPRT_16* sprt;
-    u16 clut;
-    s32 y;
-    s32 x;
-
-    db = g_CondorDrawBuf;
-    clut = GetClut(0, 0x1F0);
-    sprt = db->tiles;
-    for (y = 0; y < CONDOR_TILE_ROWS; y++) {
-        for (x = 0; x < CONDOR_TILES_IN_ROW; x++) {
-            sprt->clut = clut;
-            sprt->b0 = 0x80;
-            sprt->g0 = 0x80;
-            sprt->r0 = 0x80;
-            sprt++;
-        }
-    }
-}
 
 // Leaves the picture that covered the map. It never sets its result.
 s32 CondorUpdatePicture(void) {
@@ -39,26 +18,26 @@ s32 CondorUpdatePicture(void) {
         g_CondorUploadRect.h = 0xDC;
         g_CondorCamX = g_CondorSavedCamX;
         g_CondorCamY = g_CondorSavedCamY;
-        LoadImage(&g_CondorUploadRect, (u32*)0x80150220);
+        LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
         DrawSync(0);
 
         g_CondorUploadRect.x = 0;
         g_CondorUploadRect.y = 0x1F0;
         g_CondorUploadRect.w = 0x100;
         g_CondorUploadRect.h = 1;
-        LoadImage(&g_CondorUploadRect, (u32*)0x80150014);
+        LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_SAVED_PICTURE + CONDOR_CLUT));
         DrawSync(0);
 
         g_CondorSubMode = CONDOR_MODE_BATTLE;
-        CondorResetMapTiles();
+        CondorSetMapTiles(0x1F0, 0x80);
         CondorSwapFrame();
         CondorDrawScene();
 
-        CondorResetMapTiles();
+        CondorSetMapTiles(0x1F0, 0x80);
         CondorSwapFrame();
         CondorDrawScene();
 
-        CondorResetMapTiles();
+        CondorSetMapTiles(0x1F0, 0x80);
         CondorSwapFrame();
         CondorDrawScene();
 

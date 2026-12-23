@@ -4,7 +4,7 @@
 #include "condor.h"
 
 // How much of its strength a kind of weapon has against each class of unit, in percent.
-#define CONDOR_STRENGTH ((u8*)(*(u16*)(CONDOR_DATA + 0x18) + CONDOR_DATA))
+#define CONDOR_STRENGTH ((u8*)CONDOR_PART(CONDOR_DATA_STRENGTHS))
 
 static inline s16 CondorFreePopup(void) {
     s32 i;

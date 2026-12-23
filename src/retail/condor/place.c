@@ -4,7 +4,7 @@
 static inline s16 CondorIsTooDear(s32 type) {
     CondorUnitKind* kind;
 
-    kind = (CondorUnitKind*)(CONDOR_DATA + *(u16*)CONDOR_DATA);
+    kind = CONDOR_KINDS;
     kind += type;
     if ((u32)g_CondorFunds >= kind->cost) {
         return 0;

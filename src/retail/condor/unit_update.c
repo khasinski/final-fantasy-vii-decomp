@@ -2,8 +2,6 @@
 #include "anim_step.h"
 #include "combat.h"
 
-#define CONDOR_HEAL_AMOUNT (CONDOR_DATA + 0x1C)
-
 // Whether a unit can meet others in a duel.
 s16 CondorCanFight(CondorUnit* unit) {
     return CondorIsFighter(unit);
@@ -155,7 +153,7 @@ void CondorHealUnit(CondorUnit* unit) {
     s16 slot;
     s16 hp;
 
-    amount = *(u16*)CONDOR_HEAL_AMOUNT;
+    amount = *(u16*)(CONDOR_DATA + CONDOR_DATA_HEAL_AMOUNT);
     unit->flags &= 0xFF & ~CONDOR_UNIT_HEALED;
     slot = CondorFreePopup();
     if (slot != 0xFF) {

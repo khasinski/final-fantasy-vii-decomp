@@ -4,8 +4,6 @@
 // Builds the triangles of a unit from its shape, which has an offset for each kind of unit, then
 // one for each of its frames.
 
-#define CONDOR_SHAPES 0x801B0000
-
 #define CONDOR_COPY_VERT(dst, src)                                                                 \
     (dst)->vx = (src)->x;                                                                          \
     (dst)->vy = (src)->y;                                                                          \
@@ -25,7 +23,7 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     s32 i;
 
     tri = g_CondorFxMeshes[slot].tris;
-    file = (u8*)CONDOR_SHAPES;
+    file = (u8*)CONDOR_FILE;
     data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
     start = (u8*)data;
     count = *(u8*)data;
@@ -77,7 +75,7 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     s32 old;
 
     index = unit->slot;
-    file = (u8*)CONDOR_SHAPES;
+    file = (u8*)CONDOR_FILE;
     data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
     tri = g_CondorUnitMeshes[index].tris;
     start = (u8*)data;

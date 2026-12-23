@@ -1,5 +1,5 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "music.h"
 
 // What the field scripts and this program tell each other, in the first bank of the save.
 #define BANK1_CONDOR_STAGE 0xA9
@@ -9,15 +9,6 @@
 #define BANK1_CONDOR_ENEMIES 0xAF
 #define BANK1_CONDOR_KIND_SET 0xB3
 
-static inline u32 CondorAlign(u32 offset) {
-    if (offset & 3) {
-        offset &= ~3;
-        offset += 4;
-    }
-    return offset;
-}
-
-// The file of sounds starts with the offsets of its parts, the first one is the music of the battle.
 static inline void CondorPlayMusic(s32 index) {
     u32 offset;
 
@@ -59,7 +50,7 @@ void CondorMainLoop(void) {
     CondorLoadStageAssets(160, 120, 1);
     CondorInitStageUnits();
     CondorInitBattle();
-    CondorPlayMusic(3);
+    CondorPlayMusic(CONDOR_MUSIC_PLACING);
     AkaoExec();
 
     running = 1;
@@ -102,7 +93,7 @@ void CondorRunFrame(s16 input) {
 
             CondorPlayBattleMusic(file);
         } else {
-            CondorPlayMusic(3);
+            CondorPlayMusic(CONDOR_MUSIC_PLACING);
         }
         AkaoExec();
         break;
@@ -115,7 +106,7 @@ void CondorRunFrame(s16 input) {
         }
         CondorInitBattle();
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            CondorPlayMusic(3);
+            CondorPlayMusic(CONDOR_MUSIC_PLACING);
         } else {
             u8* file = (u8*)CONDOR_SOUNDS;
 

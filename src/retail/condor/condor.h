@@ -210,6 +210,11 @@ enum CondorSoundCommand {
 };
 
 // Places of the files in memory.
+#define CONDOR_SAVED_PICTURE 0x80150000 // the part of the map that the help picture covers
+#define CONDOR_HELP_PICTURE 0x80168000
+#define CONDOR_FILE 0x801B0000 // where files are unpacked first; in a battle the shapes of the units
+#define CONDOR_CLUT 0x14       // the colors and the pixels in a picture
+#define CONDOR_PIXELS 0x220
 #define CONDOR_DATA 0x80180000 // starts with the offsets of its parts
 #define CONDOR_SOUNDS 0x80188000
 
@@ -490,6 +495,20 @@ typedef struct {
     /* 0x10 */ u8 reloadTime;
     /* 0x11 */ u8 pad11[15];
 } CondorUnitKind;
+
+// The file at CONDOR_DATA starts with half-words. All but the last are the offsets of its parts.
+enum CondorDataPart {
+    CONDOR_DATA_KINDS = 0,        // a CondorUnitKind for each kind of unit
+    CONDOR_DATA_PATHS = 4,        // the offsets of the paths of the enemies
+    CONDOR_DATA_ANIMS = 6,        // the offsets of 8 scripts for each kind of unit
+    CONDOR_DATA_ALLIES = 8,       // a list of CondorSpawn
+    CONDOR_DATA_ENEMIES = 10,     // one for each of the 7 stages
+    CONDOR_DATA_STRENGTHS = 0x18, // in percent
+    CONDOR_DATA_HEAL_AMOUNT = 0x1C
+};
+
+#define CONDOR_PART(part) (CONDOR_DATA + *(u16*)(CONDOR_DATA + (part)))
+#define CONDOR_KINDS ((CondorUnitKind*)CONDOR_PART(CONDOR_DATA_KINDS))
 
 extern CondorUnit g_CondorUnits[CONDOR_UNITS];
 extern CondorUnitMesh g_CondorUnitMeshes[CONDOR_UNITS];
