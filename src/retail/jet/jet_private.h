@@ -48,6 +48,9 @@ typedef struct {
 
 #include "jet_model.h"
 
+// Speed after the picture has faded in, in 16.16 track points a frame.
+#define JET_START_SPEED 0x4000
+
 // Indices into g_JetSpriteTPage and g_JetSpriteClut.
 enum JetSprite {
     JET_SPRITE_CURSOR = 0,
@@ -234,7 +237,7 @@ typedef struct {
     /* 0xDC */ SVECTOR boxFaceCentres[6];
     /* 0x10C */ char pad10C[0x10];
     /* 0x11C */ u_long boxFaceScreenXY[6];
-    /* 0x134 */ char pad134[8];
+    /* 0x134 */ u_long boxOverflow[2]; // JetProjectBox writes eight positions, not six
 } JetObject; // size: 0x13C
 
 // One scheduled object spawn, read from xbin stream 0xE.
@@ -288,7 +291,7 @@ extern s32 g_JetTrackSegment;
 extern JetNode g_JetRootNode;
 extern u8 g_JetBeamScroll;
 extern JetModel* g_JetModelTable[100];
-extern JetBuffer* g_JetBufferPtr[1];
+extern JetBuffer* g_JetBufferPtr;
 extern JetXbinAdr g_JetXbinAdr;
 extern u8 g_JetFiring;
 extern s32 g_JetCameraPathPos;
@@ -296,7 +299,7 @@ extern s16 g_JetShotPower;
 extern u8 g_JetShotRepeatCounter;
 extern s16 g_JetCursorX;
 extern s16 g_JetCursorY;
-extern u8 g_JetScorePopupAlternate;
+extern u8 g_JetPopupVisible;
 extern u8 g_JetDrawEnabled;
 extern u8 g_JetExit;
 extern SVECTOR g_JetPopupRot;
