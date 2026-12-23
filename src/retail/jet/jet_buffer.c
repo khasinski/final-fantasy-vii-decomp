@@ -31,14 +31,14 @@ void JetBuffersInit(void) {
     JetPrimCursorsReset(&g_JetBuffers[1].prims);
     ClearOTagR(g_JetBuffers[0].ot, LEN(g_JetBuffers[0].ot));
     ClearOTagR(g_JetBuffers[1].ot, LEN(g_JetBuffers[1].ot));
-    ClearOTagR(g_JetBuffers[0].ot2, LEN(g_JetBuffers[0].ot2));
-    ClearOTagR(g_JetBuffers[1].ot2, LEN(g_JetBuffers[1].ot2));
+    ClearOTagR(g_JetBuffers[0].hudOt, LEN(g_JetBuffers[0].hudOt));
+    ClearOTagR(g_JetBuffers[1].hudOt, LEN(g_JetBuffers[1].hudOt));
     *g_JetBufferPtr = &g_JetBuffers[0];
 }
 
 static void JetBufferReset(void) {
     ClearOTagR(g_JetBufferPtr[0]->ot, LEN(g_JetBufferPtr[0]->ot));
-    ClearOTagR(g_JetBufferPtr[0]->ot2, LEN(g_JetBufferPtr[0]->ot2));
+    ClearOTagR(g_JetBufferPtr[0]->hudOt, LEN(g_JetBufferPtr[0]->hudOt));
     JetPrimCursorsReset(&g_JetBufferPtr[0]->prims);
 }
 
