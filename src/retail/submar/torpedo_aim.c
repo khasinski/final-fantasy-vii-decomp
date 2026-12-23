@@ -2,7 +2,7 @@
 
 #include "aim.h"
 
-// Turns the torpedoes to their targets.
+// Finds how far every torpedo is from its target, and the angles that lead it there. SubSteerTorpedo turns it.
 void SubAimTorpedoes(void) {
     SubTorpedo* torpedo;
     AimWork* work;
@@ -164,8 +164,8 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     SVECTOR* v;
 
     step = 0;
-    goal = (torpedo->targetRot.vx + 0x1000) & 0xFFF;
-    angle = (torpedo->rot.vx + 0x1000) & 0xFFF;
+    goal = SUB_FULL_ANGLE(torpedo->targetRot.vx);
+    angle = SUB_FULL_ANGLE(torpedo->rot.vx);
     turn = goal - angle;
     SUB_WRAP_ANGLE(turn);
     TURN_STEP(step, turn);
@@ -173,8 +173,8 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     SUB_WRAP_ANGLE(angle);
     torpedo->rot.vx = angle;
 
-    goal = (torpedo->targetRot.vy + 0x1000) & 0xFFF;
-    angle = (torpedo->rot.vy + 0x1000) & 0xFFF;
+    goal = SUB_FULL_ANGLE(torpedo->targetRot.vy);
+    angle = SUB_FULL_ANGLE(torpedo->rot.vy);
     turn = goal - angle;
     if (turn > SUB_HALF_CIRCLE) {
         turn -= SUB_CIRCLE;

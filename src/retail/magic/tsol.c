@@ -1,9 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#include <magic/magic_private.h>
 #define SPARK_COUNT 6
-
+#define MARCH_START 26
+#define MARCH_FRAMES 13
+#define SHOT_FRAME 58
 
 typedef struct {
     s16 startFrame;
@@ -31,6 +32,7 @@ extern MagicSoldierEffect* g_MagicPageTask;
 void MagicSelectPage(void);
 void BattleSpawnFloatingIcon(s32 target, s32 icon);
 
+// The sparks at the gun: each begins by chance and shows two pictures.
 void MagicDrawSparks(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
@@ -87,7 +89,7 @@ void MagicUpdateSoldier(void) {
         event->pos = effect->pos;
         event->u.rotY = effect->pos.pad;
     }
-    if (effect->frame >= 26 && effect->frame < 39) {
+    if (effect->frame >= MARCH_START && effect->frame < MARCH_START + MARCH_FRAMES) {
         g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx += effect->speedX;
         g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz += effect->speedZ;
         g_MagicMatrix.t[0] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx;
@@ -98,7 +100,7 @@ void MagicUpdateSoldier(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL_SLOT].rootTrans),
                           0xCC);
     }
-    if (effect->frame == 58) {
+    if (effect->frame == SHOT_FRAME) {
         BattleEffectRegister(MagicDrawSparks);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL_SLOT].rootTrans),
                           0x1C6);
@@ -106,7 +108,7 @@ void MagicUpdateSoldier(void) {
     if (effect->frame == 70) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
-    if (effect->frame == 60) {
+    if (effect->frame == SHOT_FRAME + 2) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
@@ -120,6 +122,7 @@ void MagicUpdateSoldier(void) {
     effect->frame++;
 }
 
+// Puts the soldier beside the caster, with the way to the targets.
 void MagicBeginMarch(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

@@ -51,8 +51,8 @@ s32 g_Vahamut2PlanetModel[] = {
 #include "magic_vahamut2/g_Vahamut2PlanetModel.inc"
 };
 
-s32 g_Vahamut2DomeModel[] = {
-#include "magic_vahamut2/g_Vahamut2DomeModel.inc"
+s32 g_Vahamut2DiscModel[] = {
+#include "magic_vahamut2/g_Vahamut2DiscModel.inc"
 };
 
 s32 g_Vahamut2RingModel[] = {

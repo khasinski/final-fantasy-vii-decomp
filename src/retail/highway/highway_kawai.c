@@ -1,0 +1,83 @@
+//! PSYQ=3.3
+
+#include "highway_private.h"
+
+void HighwayKawaiModelsInit(void) {
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 count;
+
+    g_HighwayModelInitCounter0 = 0;
+    g_HighwayModelInitCounter1 = 0;
+    g_HighwayModelInitCounter2 = 0;
+    g_HighwayKawaiPktCursor = (u8*)HIGHWAY_KAWAI_PACKET_ADDR;
+    g_HighwayKawai = (HighwayKawaiHeader*)HIGHWAY_KAWAI_ADDR;
+    g_HighwayKawaiModels = g_HighwayKawai->models;
+    for (i = 0; i < g_HighwayKawai->count; i++) {
+        g_HighwayKawaiPktCursor = KawaiInitModel(&g_HighwayKawaiModels[i], g_HighwayKawaiPktCursor, i);
+        g_HighwayKawaiModels[i].flags = 0;
+        g_HighwayKawaiStates[i].lastAnimation = g_HighwayKawaiModels[i].animationCount - 1;
+        g_HighwayKawaiModels[i].rotationX = 64;
+        g_HighwayKawaiModels[i].rotationY = 0;
+        g_HighwayKawaiModels[i].rotationZ = 128;
+    }
+    for (i = 0; i < g_HighwayKawai->count; i++) {
+        for (k = LEN(g_HighwayKawaiStates[i].lastFrame) - 1; k >= 0; k--) {
+            g_HighwayKawaiStates[i].lastFrame[k] = 0;
+        }
+        count = g_HighwayKawaiModels[i].animationCount;
+        for (j = 0; j < count; j++) {
+            g_HighwayKawaiAnim =
+                (FieldModelAnimation*)(g_HighwayKawaiModels[i].modelData + g_HighwayKawaiModels[i].animationOffset) + j;
+            g_HighwayKawaiStates[i].lastFrame[j] = g_HighwayKawaiAnim->frameCount - 1;
+        }
+        g_HighwayKawaiStates[i].m.t[0] = 0;
+        g_HighwayKawaiStates[i].m.t[1] = 0;
+        g_HighwayKawaiStates[i].m.t[2] = 0;
+        g_HighwayKawaiStates[i].unused98 = 0;
+        g_HighwayKawaiStates[i].unused9C = 0;
+        g_HighwayKawaiStates[i].animation = 0;
+        g_HighwayKawaiStates[i].frame = 0;
+        g_HighwayKawaiStates[i].unusedA8 = 0;
+        g_HighwayKawaiStates[i].flash = 0;
+        g_HighwayKawaiStates[i].applyFlash = 0;
+    }
+}
+
+void HighwayKawaiModelsUpdate(void) {
+    HighwayKawaiState* state;
+    s32 i;
+
+    state = g_HighwayKawaiStates;
+    for (i = 0; i < g_HighwayKawai->count; i++, state++) {
+        *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
+        KawaiBuildBoneMatrices(&g_HighwayKawaiModels[i], &state->m, state->animation, state->frame);
+    }
+    state = g_HighwayKawaiStates;
+    for (i = 0; i < g_HighwayKawai->count; i++, state++) {
+        if (state->applyFlash == 1) {
+            KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
+            KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
+            KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
+            g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;
+            KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
+            state->applyFlash = 0;
+        }
+        if (state->flash > 0) {
+            state->flash -= 0x80;
+            KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
+            KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
+            KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
+            g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;
+            KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
+            if (state->flash < 0) {
+                state->flash = 0;
+            }
+            state->applyFlash = 1;
+        }
+    }
+    for (i = 0; i < g_HighwayKawai->count; i++) {
+        KawaiDrawModel(&g_HighwayKawaiModels[i]);
+    }
+}

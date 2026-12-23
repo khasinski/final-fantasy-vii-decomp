@@ -141,7 +141,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 20) < 100) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawFlareDome);
+                BattleEffectRegister(MagicDrawFlareDisc);
                 BattleEffectRegister(MagicDrawFlareOverlay);
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
                 event->u.file = DRAGON_FILE_BEAM;

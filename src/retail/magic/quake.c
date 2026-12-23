@@ -18,7 +18,9 @@ void MagicUpdatePath(void) {
     MagicQuakeEffect* child;
     s16 angle;
     s16 i;
-    SVECTOR unused[6]; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
 
 #ifdef QUAKE_SHOCKWAVE
     g_BattlePrim = BattleAddScreenFlash(g_MagicFlashLevel, 0, 0);

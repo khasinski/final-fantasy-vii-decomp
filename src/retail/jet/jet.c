@@ -81,7 +81,6 @@ u16 g_JetFadeTPage;
 s32 g_JetScore;
 s32 g_JetTrackSegment;
 u8 g_JetBeamScroll;
-RideModel* g_RideModelTable[100];
 JetXbinAdr g_JetXbinAdr;
 u8 g_JetFiring;
 s32 g_JetCameraPathPos;
@@ -94,7 +93,7 @@ u8 g_JetDrawEnabled;
 u8 g_JetExit;
 SVECTOR g_JetPopupRot;
 u16 g_JetSpriteClut[12];
-extern void* g_JetScratchpad;
+void* g_JetScratchpad;
 void* JetDrawModelTris(RideModelDrawArgs* args);
 void JetProject3Points(SVECTOR* points, u_long* screen);
 void JetProjectBox(SVECTOR* points, u_long* screen);
@@ -339,7 +338,7 @@ static void JetDrawNodeUI(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused
     db->prims.g3Cursor = JetDrawModelTrisUI(&args);
 }
 
-// Draw every background triangle on the draw list, front to back.
+// Draw every background triangle on the draw list.
 static void JetDrawTriangleList(void) {
     JetListLink* list;
     RideTriangle* tris;
@@ -359,7 +358,7 @@ static void JetDrawTriangleList(void) {
     g_JetBufferPtr->prims.g3Cursor = prim;
 }
 
-// Draw every track element on the draw list, front to back.
+// Draw every track element on the draw list.
 static void JetDrawTrack(void) {
     u16 trackId;
     POLY_FT4* prim;
@@ -816,7 +815,7 @@ void JetPlaySfx(s16 soundId) {
 }
 
 static void JetUpdateLaserSfx(u8 power) {
-    if (g_JetLaserPitch == 0 && (power)) {
+    if (g_JetLaserPitch == 0 && power) {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
         g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
         g_AkaoCmd.params[1] = SFX_JET_LASER;
@@ -856,6 +855,10 @@ static void JetTrackInit(void) {
     g_JetAimMode = 1;
 }
 
+// The slope of the track changes the speed only between these limits.
+#define JET_MIN_SPEED 43000
+#define JET_MAX_SPEED 120000
+
 // Advance the camera along its path and rebuild the view matrices.
 static void JetCameraUpdate(void) {
     VECTOR pos;
@@ -874,12 +877,12 @@ static void JetCameraUpdate(void) {
     g_JetCameraRoll.vz = -rot.vz;
     step = rsin(rot.vx) / 15;
     if (step > 0) {
-        if (g_JetSpeed > 43000) {
+        if (g_JetSpeed > JET_MIN_SPEED) {
             g_JetSpeed -= step;
         }
     }
     if (step < 0) {
-        if (g_JetSpeed < 120000) {
+        if (g_JetSpeed < JET_MAX_SPEED) {
             g_JetSpeed -= step;
         }
     }
@@ -905,9 +908,11 @@ static void JetTrackPathLoad(s32 pathIndex, s32 unused) {
     g_JetTrackPathLength = *g_JetTrackPathLengths;
 }
 
+// Empty in the game, and nothing calls it.
 static void JetUnusedHook(void) {}
 
-// Read the pad and drive the cursor, the camera tweaks and the pause toggle.
+// Read the pad: move the cursor, fire and pause. The debug mode, g_JetAimMode 0, changes the fog and the speed instead;
+// nothing in the game turns it on.
 static void JetInputUpdate(void) {
     u32 pad;
 
@@ -1044,7 +1049,7 @@ static void JetInputUpdate(void) {
     }
 }
 
-// Reset both draw lists and the object streams for a new run.
+// Empty both draw lists and go to the start of their changes along the track.
 static void JetDrawListsInit(void) {
     JetListLink* list;
     s32 i;

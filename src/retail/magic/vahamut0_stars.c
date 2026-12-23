@@ -60,7 +60,7 @@ void MagicDrawStars(void) {
 
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= 550) {
+        if (effect->frame >= SPACE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

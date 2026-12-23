@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
+#include "model_prims.h"
 
 #define SHARD_COUNT 273
 #define SHARD_ROWS 25
@@ -81,9 +82,9 @@ void MagicInitShards(void) {
     face += 2;
     shard = g_MagicShards;
     for (i = 0; i < count; i++) {
-        a = (SVECTOR*)(data + face[0]);
-        b = (SVECTOR*)(data + face[1]);
-        c = (SVECTOR*)(data + face[2]);
+        a = MODEL_VERTEX(data, face[0]);
+        b = MODEL_VERTEX(data, face[1]);
+        c = MODEL_VERTEX(data, face[2]);
         shard->pos.vx = (a->vx + b->vx + c->vx) / 3;
         shard->pos.vy = (a->vy + b->vy + c->vy) / 3;
         shard->pos.vz = (a->vz + b->vz + c->vz) / 3;

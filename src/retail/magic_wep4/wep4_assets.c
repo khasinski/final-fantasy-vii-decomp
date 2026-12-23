@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_wep4/g_MagicTexture.inc"
 };
 
-s32 g_MagicRingModel[] = {
-#include "magic_wep4/g_MagicRingModel.inc"
+s32 g_MagicGeyserModel[] = {
+#include "magic_wep4/g_MagicGeyserModel.inc"
 };
 
 s32 g_Wep4RockModel[] = {

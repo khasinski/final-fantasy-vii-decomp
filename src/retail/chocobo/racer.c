@@ -14,50 +14,50 @@ void ChocoboApplyNameEffect(s32 id, s32 effect) {
     Chocobo* c = &g_ChocoboRacers[id];
 
     switch (effect) {
-    case 1:
+    case NAME_EFFECT_LATE_SPURT:
         c->spurtSegment = g_ChocoboTrack->spurtSegment + 20;
         break;
-    case 2:
+    case NAME_EFFECT_STAMINA:
         c->maxStamina += c->maxStamina * 4 / 3;
         c->stamina = c->maxStamina;
         break;
-    case 3:
+    case NAME_EFFECT_EARLY_SPURT:
         c->spurtSegment = g_ChocoboTrack->spurtSegment - 20;
         break;
-    case 4:
+    case NAME_EFFECT_WILD:
         c->personality = PERSONALITY_WILD;
         break;
-    case 5:
+    case NAME_EFFECT_NO_SPURT:
         c->canSpurt = 0;
         break;
-    case 6:
+    case NAME_EFFECT_CLEVER:
         c->intelligence = 100;
         c->racingLine = 0;
         c->raceStyle = RACE_STYLE_SPURT;
         break;
-    case 7:
+    case NAME_EFFECT_UNUSED:
         c->unusedEffect = -1;
         break;
-    case 8:
+    case NAME_EFFECT_TIRED:
         c->maxStamina /= 2;
         c->stamina = c->maxStamina;
         break;
-    case 9:
+    case NAME_EFFECT_WATER:
         c->slowSurfaces &= SURFACE_ROUGH; // Not slowed by water any more.
         break;
-    case 10:
+    case NAME_EFFECT_ROUGH:
         c->slowSurfaces &= SURFACE_WATER; // Not slowed by rough ground any more.
         break;
-    case 11:
+    case NAME_EFFECT_FAST_START:
         c->fastStart = -1;
         if (rand() & 1) {
             c->maxStamina /= 2;
         }
         break;
-    case 12:
+    case NAME_EFFECT_STEADY:
         c->steadySpeed = -1;
         break;
-    case 13:
+    case NAME_EFFECT_WORST_LINE:
         c->racingLine = 3;
         break;
     }
@@ -82,6 +82,8 @@ void ChocoboApplyNameEffect(s32 id, s32 effect) {
 #define NUM_NAMES 43
 #endif
 #endif
+
+#define START_SEGMENT 10
 
 // The direction from the place of a racer to its next way point.
 static inline void FindDirection(Chocobo* c, VECTOR* dir) {
@@ -197,8 +199,8 @@ void ChocoboSetupRacers(void) {
         lane = c->laneWeight;
         c->spurtLane = lane;
         c->targetSpeed = c->runSpeed;
-        c->segment = 10;
-        c->nextSegment = 11;
+        c->segment = START_SEGMENT;
+        c->nextSegment = START_SEGMENT + 1;
         c->canSpurt = -1;
         otherLane = 256 - lane;
         SET_LANE_POINT(c->pos, c->segment, otherLane);
@@ -212,7 +214,8 @@ void ChocoboSetupRacers(void) {
         c->targetHeading.vx = 0;
         c->targetHeading.vy = 0;
         c->targetHeading.vz = 0;
-        c->heading.vy = ChocoboCalcAngleToPoint(&g_ChocoboSegments[10].p0, &g_ChocoboSegments[11].p0);
+        c->heading.vy = ChocoboCalcAngleToPoint(&g_ChocoboSegments[START_SEGMENT].p0,
+                                                &g_ChocoboSegments[START_SEGMENT + 1].p0);
         c->finishPlace = 0;
         c->animationTime = 0;
         c->finished = 0;
@@ -236,7 +239,7 @@ void ChocoboSetupRacers(void) {
         g_ChocoboRacers[1].intelligence = 100;
         g_ChocoboRacers[1].runSpeed += g_ChocoboRacers[1].runSpeed / 10;
         g_ChocoboRacers[1].topSpeed += g_ChocoboRacers[1].topSpeed / 10;
-        g_ChocoboRacers[1].riderModel = 2;
+        g_ChocoboRacers[1].riderModel = 2; // Replaced by Joe below.
         g_ChocoboRacers[1].raceStyle = RACE_STYLE_SPURT;
         g_ChocoboRacers[1].slowSurfaces = 0;
         g_ChocoboRacers[1].riderModel = MODEL_JOE;
@@ -315,8 +318,8 @@ void ChocoboSetupRacers(void) {
             }
             g_ChocoboRacers[i].name[6] = TEXT_END;
             if (g_ChocoboPlayerRacing && i != 0) {
-                ChocoboApplyNameEffect(i, 0);
-                ChocoboApplyNameEffect(i, 0);
+                ChocoboApplyNameEffect(i, NAME_EFFECT_NONE);
+                ChocoboApplyNameEffect(i, NAME_EFFECT_NONE);
             }
 #endif
         }
@@ -339,16 +342,16 @@ void ChocoboSetupRacers(void) {
         }
         switch (c->raceStyle) {
         case RACE_STYLE_FOLLOW:
-            SET_MOUNT_LIGHT(0, 0, 0);
+            SET_MODEL_LIGHT(0, 0, 0);
             break;
         case RACE_STYLE_LAST:
-            SET_MOUNT_LIGHT(64, 64, 0);
+            SET_MODEL_LIGHT(64, 64, 0);
             break;
         case RACE_STYLE_LEAD:
-            SET_MOUNT_LIGHT(64, 16, 0);
+            SET_MODEL_LIGHT(64, 16, 0);
             break;
         case RACE_STYLE_SPURT:
-            SET_MOUNT_LIGHT(0, 16, 64);
+            SET_MODEL_LIGHT(0, 16, 64);
             break;
         }
         g_KawaiBufferIndex[0] = 0;
@@ -861,7 +864,7 @@ void ChocoboMoveRacer(s16 id) {
             g_ChocoboFinishCameraRacer = id;
             if (!g_ChocoboPlayerRacing) {
                 g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-                g_AkaoCmd.params[0] = (u_long)g_ChocoboFinishMusic[0];
+                g_AkaoCmd.params[0] = (u_long)CHOCOBO_MUSIC_WON;
                 AkaoExec();
             }
         }
@@ -870,9 +873,9 @@ void ChocoboMoveRacer(s16 id) {
         }
         if (g_ChocoboPlayerRacing && id == 0) {
             if (g_ChocoboRacers[0].finishPlace == 1) {
-                g_AkaoCmd.params[0] = (u_long)g_ChocoboFinishMusic[0];
+                g_AkaoCmd.params[0] = (u_long)CHOCOBO_MUSIC_WON;
             } else {
-                g_AkaoCmd.params[0] = (u_long)g_ChocoboFinishMusic[1];
+                g_AkaoCmd.params[0] = (u_long)CHOCOBO_MUSIC_LOST;
             }
             g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
             AkaoExec();

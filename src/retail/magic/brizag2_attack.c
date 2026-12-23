@@ -14,10 +14,6 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define ATTACK_FRAMES 70
 #define STAGE_FADE_FRAMES 10
 
-// All words of a pillar but the first one.
-#define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->height)[i] = ((s32*)&(from)->height)[i]
-
-
 void MagicDrawFlare(void);
 void MagicDrawCrystal(void);
 void MagicDrawRock(void);

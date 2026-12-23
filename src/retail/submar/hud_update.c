@@ -88,6 +88,7 @@ void SubUpdateHud(void) {
         g_SubSpeedReadout.digits[1].y0 = value;
         g_SubSpeedReadout.digits[2].y0 = value;
         g_SubSpeedReadout.digits[3].y0 = value;
+        // The sign: ahead, astern or stopped.
         if (n > 0) {
             g_SubSpeedReadout.digits[0].u0 = 0xF0;
         } else if (n < 0) {

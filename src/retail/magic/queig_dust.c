@@ -8,7 +8,7 @@ extern MATRIX g_MagicDustMatrix;
 // The wave around the rock; it spreads and sinks.
 void MagicDrawWave(void) {
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
     MATRIX matrix;
     VECTOR scale;
     MagicBreakEffect* effect = CURRENT_EFFECT;
@@ -68,10 +68,11 @@ void MagicDrawDust(void) {
 }
 
 void MagicSetRockShape(SVECTOR* shape) {
+    SVECTOR* vertices = (SVECTOR*)(g_MagicRockModel + 1);
     s32 i;
 
     for (i = 0; i < ROCK_VERTICES; i++) {
-        ((SVECTOR*)(g_MagicRockModel + 1))[i] = shape[i];
+        vertices[i] = shape[i];
     }
 }
 

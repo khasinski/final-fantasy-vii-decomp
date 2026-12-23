@@ -5,8 +5,6 @@
 // The messages over the picture, a sprite for every letter of the texture. SubInitHud adds the palettes and the
 // links; the digits are set while the game runs.
 
-#define SPRITE_TAG 0x04FFFFFF
-
 #define GREEN 0x00, 0x80, 0x00, SUB_SPRITE_CODE
 #define YELLOW 0x60, 0x60, 0x00, SUB_SPRITE_CODE
 #define DARK_YELLOW 0x40, 0x40, 0x00, SUB_SPRITE_CODE | SUB_SEMI_TRANS
@@ -46,7 +44,7 @@
 #define GLYPH_ACUTE_SMALL 0x06, 0x4A, 0, 8, 6
 #define GLYPH_ACUTE 0x1E, 0x4A, 0, 8, 6
 
-#define LETTER(color, x, y, glyph) {SPRITE_TAG, color, x, y, GLYPH_##glyph}
+#define LETTER(color, x, y, glyph) {SUB_LAST_TAG(SPRT), color, x, y, GLYPH_##glyph}
 
 // MISSION COMPLETE
 SPRT g_SubTextComplete[SUB_COMPLETE_LAST + 1] = {
@@ -138,14 +136,14 @@ SPRT g_SubTextTimeLimit[SUB_TIME_LIMIT_LAST + 1] = {
 #endif
 };
 
-// The time that is left: the frame with the colon, then the digits of minutes and seconds.
+// The time that is left: the frame, the colon, then the digits of minutes and seconds.
 SPRT g_SubClock[6] = {
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE | SUB_SEMI_TRANS, 104, 63, 0x78, 0xC8, 0, 47, 16},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 124, 67, 0xC8, 0xC0, 0, 8, 8},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 108, 67, 0x78, 0xC0, 0, 8, 8},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 117, 67, 0x78, 0xC0, 0, 8, 8},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 130, 67, 0x78, 0xC0, 0, 8, 8},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 139, 67, 0x78, 0xC0, 0, 8, 8},
+    {SUB_LAST_TAG(SPRT), 0x80, 0x80, 0x80, SUB_SPRITE_CODE | SUB_SEMI_TRANS, 104, 63, 0x78, 0xC8, 0, 47, 16},
+    {SUB_LAST_TAG(SPRT), WHITE, 124, 67, 0xC8, 0xC0, 0, 8, 8},
+    {SUB_LAST_TAG(SPRT), WHITE, 108, 67, 0x78, 0xC0, 0, 8, 8},
+    {SUB_LAST_TAG(SPRT), WHITE, 117, 67, 0x78, 0xC0, 0, 8, 8},
+    {SUB_LAST_TAG(SPRT), WHITE, 130, 67, 0x78, 0xC0, 0, 8, 8},
+    {SUB_LAST_TAG(SPRT), WHITE, 139, 67, 0x78, 0xC0, 0, 8, 8},
 };
 
 // PAUSE

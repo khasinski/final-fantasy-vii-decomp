@@ -69,7 +69,7 @@ void MINI_Chocobo(void) {
         }
     }
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = (u_long)&g_ChocoboMusic[0][0x2000];
+    g_AkaoCmd.params[0] = (u_long)CHOCOBO_MUSIC_RACE;
     AkaoExec();
     maxDrawEnd = 0;
     maxDrawStart = 0;

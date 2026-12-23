@@ -34,7 +34,7 @@ s32 g_SubSeaMaxLevel = 3; // how often SubSeaSplit divides a triangle
 #endif
 u32 g_SubSeaLineColor = 0x001008;
 // The colours of the sea floor from the surface down to the ground, as BGR.
-u32 g_SubSeaColors[17] = {
+u32 g_SubSeaColors[SUB_DEPTH_STEPS + 1] = {
     0xFFFFFF, 0xF0F0F0, 0xE0E0E0, 0xD0D0D0, 0xC0C080, 0xC0B060, 0xC0A040, 0xC09020, 0xC08000,
 #ifdef RETAIL_JP
     0xA07000, 0x806000, 0x603000, 0x501000, 0x401000, 0x301010, 0x201010, 0x101010,

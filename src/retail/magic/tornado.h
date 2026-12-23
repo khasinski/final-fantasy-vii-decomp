@@ -1,3 +1,6 @@
+#ifndef RETAIL_MAGIC_TORNADO_H
+#define RETAIL_MAGIC_TORNADO_H
+
 #include "effect.h"
 
 #define TRAIL_POINTS 8
@@ -31,8 +34,8 @@ extern s32 g_MagicLevel; // 4096 is full brightness
 extern BattleSpriteDesc g_MagicSparkSprite;
 extern s32 g_MagicRibbonFrame;
 extern ModelRenderDesc g_MagicFunnel;
-extern s32 g_MagicFunnelModel[];
-extern s32 g_MagicFunnelGlowModel[];
+extern s32 g_MagicFunnelTopModel[];
+extern s32 g_MagicFunnelBottomModel[];
 extern SVECTOR g_MagicFunnelRotation;
 extern MagicTornadoEffect* g_MagicSparkTask;
 extern MagicTornadoEffect* g_MagicRibbonTask;
@@ -40,3 +43,5 @@ extern MagicTornadoEffect* g_MagicFunnelTask;
 
 MagicTrail* MagicNewSpark(void);
 MagicTrail* MagicNewRibbon(void);
+
+#endif

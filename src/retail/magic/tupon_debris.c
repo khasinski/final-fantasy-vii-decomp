@@ -12,6 +12,7 @@ void MagicDrawDebrisModel(MATRIX* mat, s32 index, u16 uvOffset) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisModel, g_cDb->ot, 12, g_BattlePrim);
 }
 
+// A piece of the ground that is torn up and turns as it rises.
 void MagicUpdateDebrisRock(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 scale;
@@ -74,6 +75,7 @@ void MagicSpawnDebrisRocks(void) {
     }
 }
 
+// The turning globe behind the scene while the world is upside down
 void MagicDrawSpinGlobe(void) {
     TuponEffect* effect = CURRENT_EFFECT;
 
