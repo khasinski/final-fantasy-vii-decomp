@@ -29,7 +29,7 @@ enum {
     SCRIPT_ENTER_FIELD = 0x318,
     SCRIPT_SET_MAP_VIEW = 0x319,
     SCRIPT_REMOVE_ACTOR = 0x31A,
-    SCRIPT_SET_CAMERA_MODE = 0x31C,
+    SCRIPT_SET_CONTROL_MODE = 0x31C,
     SCRIPT_PLAY_SOUND = 0x31D,
     SCRIPT_TURN_CAMERA = 0x31E,
     SCRIPT_SET_CAMERA_TURN_SPEED = 0x31F,
@@ -54,7 +54,7 @@ enum {
     SCRIPT_WAIT_CALLED = 0x334,
     SCRIPT_LEAVE_VEHICLE = 0x335,
     SCRIPT_SET_FAST_SPEED = 0x336,
-    SCRIPT_SET_CONTROL_MODE = 0x337,
+    SCRIPT_SET_BRONCO_FLIES = 0x337,
     SCRIPT_SHOW_ACTOR = 0x338,
     SCRIPT_HIDE_ACTOR = 0x339,
     SCRIPT_SET_FALL_SPEED = 0x33A,
@@ -95,7 +95,6 @@ extern VECTOR g_WorldSavedPosition;
 void WmScriptPushToStoreStack(u8 value);
 void WmUnlinkEntityFromAll(WorldActor* actor);
 void WmUnlinkActiveEntityFromAll(void);
-void WorldSetPlayerDirection(s16 direction);
 s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
 s32 WmIsActiveEntitySeparateFromPcEntity(void);
 void WmSetFadeIn(s32 speed, s32 kind);
@@ -106,7 +105,6 @@ void WorldLightSetNear(s32 distance);
 void WorldLightSetFar(s32 distance);
 void WmSetActivePointSkyColour(s32 r, s32 g, s32 b);
 void WorldLightSetSkyBottom(s32 r, s32 g, s32 b);
-void WorldSetCameraMode(s32 mode);
 void WmSetDesiredCamRot(s32 angle);
 void WorldSetCameraTurnSpeed(s32 speed);
 void WorldSetCameraZoomSpeed(s32 speed);
@@ -121,7 +119,7 @@ void WmRequestFieldLoad(s32 field);
 void WmSetCamViewAndMode(s32 view);
 void WorldPlayerLeaveVehicle(void);
 void WorldBridgeSetState(s32 state);
-void WorldSetControlMode(s32 mode);
+void WorldSetBroncoFlies(s32 mode);
 void WorldSetChocoboKind(s32 kind);
 void WmApplyModelLightingById(s16 model, s16 light);
 void WmSetWorldProgress(s32 progress);
@@ -344,8 +342,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         second = WmScriptPopStack();
         WorldLightSetSkyBottom(WmScriptPopStack(), second, third);
         break;
-    case SCRIPT_SET_CAMERA_MODE:
-        WorldSetCameraMode(WmScriptPopStack());
+    case SCRIPT_SET_CONTROL_MODE:
+        WorldSetControlMode(WmScriptPopStack());
         break;
     case SCRIPT_TURN_CAMERA:
         WmSetDesiredCamRot(WmScriptPopStack() << 4);
@@ -417,8 +415,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldActiveActor->flags |= ACTOR_IGNORED;
         WorldBridgeSetState(3);
         break;
-    case SCRIPT_SET_CONTROL_MODE:
-        WorldSetControlMode(WmScriptPopStack());
+    case SCRIPT_SET_BRONCO_FLIES:
+        WorldSetBroncoFlies(WmScriptPopStack());
         break;
     case SCRIPT_SET_CHOCOBO_KIND:
         value = WmScriptPopStack();

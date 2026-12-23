@@ -147,7 +147,8 @@ src/retail/world/world_script.c
 src/retail/world/world_buttons.c
 src/retail/world/world_main.c
 src/retail/world/world_data.c
-src/retail/world/world_save.c
+src/retail/world/world_savemap.c
+src/retail/world/world_stream.c
 src/retail/world/world_script_values.c
 src/retail/world/world_enter.c
 src/retail/world/world_dialog.c
