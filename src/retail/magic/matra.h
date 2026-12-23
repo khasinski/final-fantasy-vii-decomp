@@ -96,7 +96,6 @@ typedef struct {
     VECTOR axis;
 } MagicTubeWork;
 
-#define MATRA_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicMatraEffect g_BattleEffectSlots[];
 extern s32 g_MagicMissileModel[];

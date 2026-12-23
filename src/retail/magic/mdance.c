@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#include <magic/magic_private.h>
 #define SCRATCH_SPRITE ((BattleSpriteDesc*)0x1F800000)
-
-enum { EFFECT_MODEL = 3 };
 
 typedef struct {
     s16 startFrame;
@@ -122,7 +119,7 @@ void MagicUpdateDancer(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x263);
     }
     if (effect->frame == 36) {
-        g_BattleModels[EFFECT_MODEL].rootRot.vy += 0x800;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy += 0x800;
     }
     if (effect->frame == 50) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

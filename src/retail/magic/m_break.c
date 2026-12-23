@@ -28,7 +28,6 @@ extern VECTOR g_MagicHaloScale;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicBurst;
 
-void BattleComputeRelativeMatrix(MATRIX* camera, MATRIX* local, MATRIX* out);
 void MagicUpdatePair(void);
 
 // The ball that grows at the tip of the weapon, and its halo.

@@ -312,13 +312,13 @@ void MagicDrawMissile(MagicTubeWork* work) {
     CompMatrix(&g_BattleWorldView, &work->matrix, &work->view);
     gte_SetRotMatrix(&work->view);
     gte_SetTransMatrix(&work->view);
-    MATRA_MODEL->model = g_MagicMissileModel;
-    MATRA_MODEL->flags = MODEL_DEPTH_CUE;
-    MATRA_MODEL->uvOffset = 0;
-    MATRA_MODEL->color = 0;
-    MATRA_MODEL->tpage = 0;
-    MATRA_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(MATRA_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicMissileModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
 }
 
 void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 color) {

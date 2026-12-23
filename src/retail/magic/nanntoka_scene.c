@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-// In the scratchpad.
-#define DESC ((ModelRenderDesc*)0x1F800000)
 
 extern s32 g_MagicPlanetModel[];
 extern s32* g_MagicRockModels[];
@@ -29,13 +27,13 @@ void MagicDrawPlanet(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DESC->model = g_MagicPlanetModel;
-    DESC->flags = MODEL_DEPTH_CUE;
-    DESC->uvOffset = 0;
-    DESC->color = 0;
-    DESC->tpage = 0;
-    DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicPlanetModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 135) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -69,13 +67,13 @@ void MagicDrawRock(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DESC->model = g_MagicRockModels[effect->model];
-    DESC->flags = 0;
-    DESC->uvOffset = 0;
-    DESC->color = 0x80;
-    DESC->tpage = 0;
-    DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicRockModels[effect->model];
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 65) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -106,13 +104,13 @@ void MagicDrawCloud(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DESC->model = g_MagicCloudModel;
-    DESC->flags = MODEL_SEMI_TRANS;
-    DESC->uvOffset = 0;
-    DESC->color = 0x30;
-    DESC->tpage = 0x20;
-    DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicCloudModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x30;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 201) {
         effect->startFrame = EFFECT_DONE;
         if (g_MagicCloudsLeft != 0) {
@@ -146,13 +144,13 @@ void MagicDrawStar(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DESC->model = g_MagicStarModel;
-    DESC->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    DESC->uvOffset = 0;
-    DESC->color = 0;
-    DESC->tpage = 0;
-    DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicStarModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 50) {
         effect->startFrame = EFFECT_DONE;
     }

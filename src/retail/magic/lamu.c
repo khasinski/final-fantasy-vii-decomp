@@ -501,7 +501,7 @@ void MagicFollowStaff(void) {
     MATRIX matrix;
     s32 flag;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView, &g_BattleModels[SUMMON_ACTOR].boneTransforms[STAFF_PART].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[STAFF_PART].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);

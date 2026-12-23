@@ -20,7 +20,6 @@ typedef struct {
     s16 size;
 } MagicSparkle;
 
-#define RING_MODEL ((ModelRenderDesc*)0x1F800000)
 #define SPARKLE_COUNT 100
 #define SPARKLE_FRAMES 15
 
@@ -142,19 +141,19 @@ void MagicDrawInnerRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = RING_MODEL;
+    model = SCRATCH_MODEL;
     picture = effect->frame;
     model->model = g_MagicInnerRing;
-    RING_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    RING_MODEL->color = 0x80;
-    RING_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->clut = 0;
     picture &= 3;
-    RING_MODEL->uvOffset = (picture & 1) << 7;
-    RING_MODEL->tpage = (picture >> 1) | 0x20;
+    SCRATCH_MODEL->uvOffset = (picture & 1) << 7;
+    SCRATCH_MODEL->tpage = (picture >> 1) | 0x20;
     if (effect->frame < 8) {
-        RING_MODEL->color = effect->frame * 16;
+        SCRATCH_MODEL->color = effect->frame * 16;
     } else if (effect->frame >= 22) {
-        RING_MODEL->color = 0x80 - (effect->frame - 22) * 16;
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - 22) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 30) {
@@ -185,19 +184,19 @@ void MagicDrawOuterRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = RING_MODEL;
+    model = SCRATCH_MODEL;
     picture = effect->frame;
     model->model = g_MagicOuterRing;
-    RING_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    RING_MODEL->color = 0x80;
-    RING_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->clut = 0;
     picture += 2;
-    RING_MODEL->uvOffset = (picture & 1) << 7;
-    RING_MODEL->tpage = ((picture & 2) >> 1) | 0x20;
+    SCRATCH_MODEL->uvOffset = (picture & 1) << 7;
+    SCRATCH_MODEL->tpage = ((picture & 2) >> 1) | 0x20;
     if (effect->frame < 8) {
-        RING_MODEL->color = effect->frame * 16;
+        SCRATCH_MODEL->color = effect->frame * 16;
     } else if (effect->frame >= 22) {
-        RING_MODEL->color = 0x80 - (effect->frame - 22) * 16;
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - 22) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 30) {

@@ -36,7 +36,7 @@ extern void* g_BattlePrim;
 
 #define PLAY_SOUND(op, sound)                                                                                          \
     g_AkaoCmd.opcode = op;                                                                                             \
-    g_AkaoCmd.params[0] = 0x40;                                                                                        \
+    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;                                                                                        \
     g_AkaoCmd.params[1] = sound;                                                                                       \
     AkaoExec();
 #define SET_POSITION(effect, x, y, z)                                                                                  \

@@ -82,7 +82,7 @@ void MagicDrawSoul(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    desc = NIGHT_MODEL;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicSoulModel;
     desc->flags = MODEL_SEMI_TRANS | MODEL_DEPTH_CUE;
     desc->uvOffset = 0;
@@ -222,16 +222,16 @@ void MagicDrawPillar(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    NIGHT_MODEL->model = g_MagicPillarModel;
-    NIGHT_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    NIGHT_MODEL->uvOffset = 0;
-    NIGHT_MODEL->color = 128;
-    NIGHT_MODEL->tpage = 0x20;
-    NIGHT_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicPillarModel;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 128;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 24) {
-        NIGHT_MODEL->color -= (effect->frame - 24) * 10;
+        SCRATCH_MODEL->color -= (effect->frame - 24) * 10;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(NIGHT_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 36) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -380,6 +380,6 @@ void MagicBeginAnimation(void) {
         radius = 0x76C;
     }
     effect->size = radius;
-    NIGHT_MODEL->model = g_MagicPillarModel;
-    MagicWrapPillar(NIGHT_MODEL);
+    SCRATCH_MODEL->model = g_MagicPillarModel;
+    MagicWrapPillar(SCRATCH_MODEL);
 }

@@ -75,7 +75,7 @@ void MagicUpdatePath(void) {
                 MagicRandomOffset(-250, 100, &child->velocity);
                 child->type = rand() % 7;
             }
-            BattlePlaySoundAtActor(0x176, effect->target, 0x40);
+            BattlePlaySoundAtActor(0x176, effect->target, AKAO_PAN_CENTER);
         }
         effect->frame++;
         if (effect->frame == UPDATE_FRAMES) {
@@ -90,5 +90,5 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
     effect->target = target;
-    BattlePlaySoundAtActor(0x82, caster, 0x40);
+    BattlePlaySoundAtActor(0x82, caster, AKAO_PAN_CENTER);
 }

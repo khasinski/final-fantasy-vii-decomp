@@ -13,7 +13,6 @@ typedef struct {
     s16 size;
 } MagicBlast;
 
-#define MODEL ((ModelRenderDesc*)0x1F800000)
 #define WRAP ((WrapWork*)0x1F800000)
 
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
@@ -99,16 +98,16 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    MODEL->model = g_MagicRingModel;
-    MODEL->flags = MODEL_SEMI_TRANS;
-    MODEL->color = 128;
-    MODEL->uvOffset = 0;
-    MODEL->tpage = 0x20;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 128;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 8) {
-        MODEL->color = 128 - (effect->frame - 8) * 16;
+        SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -139,16 +138,16 @@ void MagicDrawBackRing(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    MODEL->model = g_MagicBackRingModel;
-    MODEL->flags = MODEL_SEMI_TRANS;
-    MODEL->color = 128;
-    MODEL->uvOffset = 0;
-    MODEL->tpage = 0x20;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicBackRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 128;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 8) {
-        MODEL->color = 128 - (effect->frame - 8) * 16;
+        SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -179,17 +178,17 @@ void MagicDrawShock(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    MODEL->model = g_MagicShockModel;
-    MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    MODEL->uvOffset = 0;
-    MODEL->color = 0;
-    MODEL->tpage = 0;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicShockModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 4) {
-        MODEL->color = (effect->frame - 4) * 512;
+        SCRATCH_MODEL->color = (effect->frame - 4) * 512;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -203,21 +202,21 @@ void MagicDrawShock(void) {
 void MagicDrawGather(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     SVECTOR unused[7]; // the original reserves this space
-    ModelRenderDesc* model = MODEL;
+    ModelRenderDesc* model = SCRATCH_MODEL;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -576);
     model->model = g_MagicGatherModel;
-    MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    MODEL->uvOffset = 0;
-    MODEL->color = 0;
-    MODEL->tpage = 0;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame < 6) {
-        MODEL->color = 0x1000 - effect->frame * 682;
+        SCRATCH_MODEL->color = 0x1000 - effect->frame * 682;
     } else if (effect->frame >= 17) {
-        MODEL->color = (effect->frame - 17) * 409;
+        SCRATCH_MODEL->color = (effect->frame - 17) * 409;
     } else {
-        MODEL->color = 0;
+        SCRATCH_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -252,17 +251,17 @@ void MagicDrawPillar(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    MODEL->model = g_MagicPillarModel;
-    MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    MODEL->uvOffset = 0;
+    SCRATCH_MODEL->model = g_MagicPillarModel;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
     level = 128;
-    MODEL->color = level;
-    MODEL->tpage = 0x20;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->color = level;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
-        MODEL->color = level - (effect->frame - 12) * 16;
+        SCRATCH_MODEL->color = level - (effect->frame - 12) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }

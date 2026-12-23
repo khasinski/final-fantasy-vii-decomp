@@ -203,7 +203,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTimData, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnLaserTarget);
-    BattlePlaySoundAtActor(0x6C, caster, 0x40);
+    BattlePlaySoundAtActor(0x6C, caster, AKAO_PAN_CENTER);
     for (i = 0; i < TRAIL_COUNT; i++) {
         g_MagicTrails[i].active = 0;
     }

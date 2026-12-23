@@ -5,7 +5,6 @@
 
 // Ramuh (Lamu): lightning opens the ground, the summon rises from it and discharges his staff
 // over the targets.
-#define SUMMON_ACTOR 3 // the slot of the summon's own model
 #define STAFF_PART 45
 #define GROUND_STEP_COUNT 8 // rests and moves in turn
 

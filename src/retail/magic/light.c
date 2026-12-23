@@ -76,7 +76,7 @@ void MagicUpdateLight(void) {
         }
         if (effect->frame == 30) {
             BattleQueueTargetImpact(effect->target);
-            BattlePlaySoundAtActor(0x95, effect->target, 0x40);
+            BattlePlaySoundAtActor(0x95, effect->target, AKAO_PAN_CENTER);
         }
         if (effect->frame > 30 && effect->frame < 35) {
             for (i = 0; i < 2; i++) {

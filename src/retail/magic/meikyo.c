@@ -216,7 +216,7 @@ void MagicUpdateMirrors(void) {
                 }
             }
         }
-        BattlePlaySoundAtActor(0x130, -1, 0x40);
+        BattlePlaySoundAtActor(0x130, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 100) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -224,7 +224,7 @@ void MagicUpdateMirrors(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattlePlaySoundAtActor(0x6C, -1, 0x40);
+        BattlePlaySoundAtActor(0x6C, -1, AKAO_PAN_CENTER);
     }
     if (++effect->frame == 110) {
         effect->startFrame = EFFECT_DONE;

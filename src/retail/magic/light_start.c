@@ -11,5 +11,5 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleSetLoadTimToVram(g_MagicFlashTexture, 0, 0, 0);
     MagicAnimationRegister(targetMask, caster, 4, MagicAttachLight);
-    BattlePlaySoundAtActor(0x6B, caster, 0x40);
+    BattlePlaySoundAtActor(0x6B, caster, AKAO_PAN_CENTER);
 }

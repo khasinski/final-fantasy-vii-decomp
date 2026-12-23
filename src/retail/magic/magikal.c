@@ -25,7 +25,6 @@ typedef struct {
 } MagicBreathEffect;
 
 extern MagicStarEffect g_BattleEffectSlots[];
-extern s16 g_BattleStageFade;
 extern SpriteRenderDesc g_MagicStar;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
