@@ -17,7 +17,7 @@ void MagicUpdateEnergy(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
