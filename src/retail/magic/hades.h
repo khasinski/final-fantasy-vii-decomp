@@ -42,13 +42,14 @@ typedef struct {
     HadesUv uv[4];
 } HadesDrawCtx;
 
+// The latest points of something that moves, oldest at the tail.
 typedef struct {
     s32 head;
     s32 tail;
     s32 count;
     s32 capacity;
     s32 lastHead;
-    s32 entries[64];
+    SVECTOR* entries[64];
 } HadesRingBuf;
 
 typedef struct {
@@ -58,6 +59,7 @@ typedef struct {
 
 extern SVECTOR g_MagicCircleVerts[];
 extern s32 g_MagicCircleSxy[];
+extern s32 g_MagicLastCircleSxy[];
 extern HadesRingBuf g_MagicRingBufs[32];
 extern MATRIX g_MagicFogMat;
 extern MATRIX g_MagicStageMat;
@@ -71,6 +73,12 @@ extern s32 g_MagicWaveFrames[2];
 extern HadesMistParticle* g_MagicMistParticles;
 extern void* g_BattlePrim;
 
+void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count);
+void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides);
+void MagicAddCrestSegment(HadesDrawCtx* ctx, s32 step, s32 count);
+void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count);
+void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
+void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point);
 void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 fade);
 void* MagicDrawCauldronModel(HadesDrawCtx* ctx, s32 fade);
 void MagicUpdateBolt(void);
