@@ -3,6 +3,30 @@
 // comes after it. The row is set at the head of the body and shifted later: a variable with two values is no counter
 // for the loop pass, so clut and tpage are not turned into counters of their own. With the four words stored in the
 // order 0, 1, 2, 3 the order of the instructions is right, but clut and tpage change their registers.
+// Why (dumps of cc1): local-alloc gives v0 to the group of variables with the higher uses/lifetime. row, tpage and
+// tpage + 0x100 are one group (they die into each other), clut and clut + 0x100 the other. In the original clut has v0.
+// With the stores 0, 2, 1, 3 clut wins, but tpage is added too late; with 0, 1, 2, 3 the additions are right, but the
+// row group wins (64/8 against 30/5). It loses if u3 is stored after the length is set: then all these registers and
+// additions are right, but u3 is stored too late. Something in the original weakens the row group or strengthens clut.
+// Without "row = i" clut and tpage become counters: gcc weighs 28 * lifetime * 2 against 98 instructions, so only a
+// value used once stays. Storing clutBase + (i << 8) and tpageBase + (i << 8) directly and reading them back for u2 and
+// u3 gives all registers and the order without "row = i", but two loads too many.
+// Same result as this draft (2): the base first and the row added in a second statement, a struct or an array of words
+// for the primitive, an inline function that stores one word and the word + 0x100. Three: the stores of u0 and u2 each
+// in a do while (0) of its own, order 0, 1, 2, 3. An inline function for all four words, the length through a variable,
+// other do while (0) blocks, an inner loop over the two rows and row += 0x100 are worse.
+// Worse: clut += 0x100, all other orders of the six stores, all loop forms, coordinates in another
+// order.
+// Second look, from the dumps of sched, lreg and sched2:
+// - sched1 puts a variable that is set once directly before its first use, wherever its statement stands. So row, clut
+//   and tpage can not be moved by the order of the statements, also not between the two "vy += 8".
+// - A variable that is set twice (clut += 0x100, row += tpageBase, row used for another value too) is not treated like
+//   that: its insns go up to the loads after RotAverage4 (25 differences). If row lives in another block too, it gets a3.
+//   The original therefore sets row, clut and tpage once each, at least after the first loop and cse passes.
+// - The stores 0, 1, 2, length, 3 only get the right registers because the length then takes v0 while the row group lives;
+//   sched2 can not move it behind u3 again.
+// - No difference: the type of the stores (cast or struct member), four variables for the four words. CC1=2.7.2 is worse.
+// Still open: a form with the order 0, 1, 2, 3 in which the row group has fewer uses, or clut more.
 #include "../../../src/retail/magic/hmoon.h"
 
 // The picture goes on screen line by line, every line a little to the side of the last.
