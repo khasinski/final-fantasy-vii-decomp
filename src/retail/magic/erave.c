@@ -1,6 +1,41 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "erave.h"
 
+#define RUN_FRAME 15 // the caster runs to the first target
+#define ARRIVE_FRAME 21
+#define ARRIVED_FRAME 24
+#define RETURN_FRAME 114
+#define RETURNED_FRAME 122
+#define ATTACK_FRAMES 135
+#define RED_LEVEL 48
+#define RED_FADE_FRAMES 16
+#define RED_END 119
+
+// BattleTargetEffectSettings, with a signed damage
+typedef struct {
+    s16 damage;
+    s16 pad2[5];
+} MagicTargetResult;
+
+extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
+extern MagicTargetResult g_BattleTargetEffects[];
+extern MagicEraveEffect* g_MagicPageTask;
+extern u_long g_MagicTexture[];
+extern s32 g_MagicTargets;
+extern s32 g_MagicSource;
+extern s32 g_MagicMoveFrames[HIT_COUNT];
+extern s32 g_MagicHitFrames[HIT_COUNT];
+extern s32 g_MagicFlickerFrames[];
+extern s32 g_MagicSoundFrames[];
+extern s32 g_MagicSounds[];
+extern SVECTOR g_MagicSourcePos;
+extern SVECTOR g_MagicNextPos; // pad: the yaw there
+extern SVECTOR g_MagicStep;
+extern SVECTOR g_MagicSavedPos;
+extern SVECTOR g_MagicSavedRotation;
+
+void MagicSelectPage(void);
+
 // The place in front of a target.
 s32 MagicFaceTarget(s32 index) {
     s32 target = g_BattleTargetSlots[index];
@@ -40,17 +75,17 @@ void MagicUpdateAttack(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
     MagicEraveEffect* child;
     VECTOR direction;
-    s16* event;
+    TargetSequenceEvent* event;
     u8 level;
 
     if (effect->frame <= 0) {
         level = 0;
-    } else if (effect->frame < 17) {
-        level = effect->frame * 3;
-    } else if (effect->frame >= 119) {
-        level = 48 - (effect->frame - 119) * 3;
+    } else if (effect->frame < RED_FADE_FRAMES + 1) {
+        level = effect->frame * (RED_LEVEL / RED_FADE_FRAMES);
+    } else if (effect->frame >= RED_END) {
+        level = RED_LEVEL - (effect->frame - RED_END) * (RED_LEVEL / RED_FADE_FRAMES);
     } else {
-        level = 48;
+        level = RED_LEVEL;
     }
     g_BattlePrim = BattleAddScreenFlash(level, 0, 0);
     if (g_BattlePaused) {
@@ -62,8 +97,8 @@ void MagicUpdateAttack(void) {
         g_MagicSavedRotation = g_BattleModels[g_MagicSource].rootRot;
         effect->u.attack.target = MagicApproachTarget(effect->u.attack.hit);
         g_BattleModels[g_MagicSource].rootRot.vy = g_MagicNextPos.pad;
-    } else if (effect->frame >= 15 && effect->frame < 21) {
-        if (effect->frame == 15) {
+    } else if (effect->frame >= RUN_FRAME && effect->frame < ARRIVE_FRAME) {
+        if (effect->frame == RUN_FRAME) {
             direction.vx = g_MagicNextPos.vx - g_MagicSourcePos.vx;
             direction.vy = 0;
             direction.vz = g_MagicNextPos.vz - g_MagicSourcePos.vz;
@@ -73,21 +108,21 @@ void MagicUpdateAttack(void) {
         }
         g_MagicSourcePos.vx += g_MagicStep.vx;
         g_MagicSourcePos.vz += g_MagicStep.vz;
-    } else if (effect->frame >= 21 && effect->frame < 24) {
-        if (effect->frame == 21) {
-            g_MagicStep.vx = (g_MagicNextPos.vx - g_MagicSourcePos.vx) / 3;
-            g_MagicStep.vz = (g_MagicNextPos.vz - g_MagicSourcePos.vz) / 3;
+    } else if (effect->frame >= ARRIVE_FRAME && effect->frame < ARRIVED_FRAME) {
+        if (effect->frame == ARRIVE_FRAME) {
+            g_MagicStep.vx = (g_MagicNextPos.vx - g_MagicSourcePos.vx) / (ARRIVED_FRAME - ARRIVE_FRAME);
+            g_MagicStep.vz = (g_MagicNextPos.vz - g_MagicSourcePos.vz) / (ARRIVED_FRAME - ARRIVE_FRAME);
         }
         g_MagicSourcePos.vx += g_MagicStep.vx;
         g_MagicSourcePos.vz += g_MagicStep.vz;
-    } else if (effect->frame >= 114 && effect->frame < 122) {
-        if (effect->frame == 114) {
-            g_MagicStep.vx = (g_MagicSavedPos.vx - g_MagicSourcePos.vx) / 8;
-            g_MagicStep.vz = (g_MagicSavedPos.vz - g_MagicSourcePos.vz) / 8;
+    } else if (effect->frame >= RETURN_FRAME && effect->frame < RETURNED_FRAME) {
+        if (effect->frame == RETURN_FRAME) {
+            g_MagicStep.vx = (g_MagicSavedPos.vx - g_MagicSourcePos.vx) / (RETURNED_FRAME - RETURN_FRAME);
+            g_MagicStep.vz = (g_MagicSavedPos.vz - g_MagicSourcePos.vz) / (RETURNED_FRAME - RETURN_FRAME);
         }
         g_MagicSourcePos.vx += g_MagicStep.vx;
         g_MagicSourcePos.vz += g_MagicStep.vz;
-    } else if (effect->frame >= 122 && effect->frame < 126) {
+    } else if (effect->frame >= RETURNED_FRAME && effect->frame < RETURNED_FRAME + 4) {
         g_MagicSourcePos = g_MagicSavedPos;
     }
     if (effect->frame == g_MagicMoveFrames[effect->u.attack.hit] && effect->u.attack.hit < HIT_COUNT) {
@@ -97,9 +132,9 @@ void MagicUpdateAttack(void) {
         g_BattleModels[g_MagicSource].rootRot.vy = g_MagicNextPos.pad;
     }
     if (effect->frame == g_MagicHitFrames[effect->u.attack.hit] && effect->u.attack.hit < HIT_COUNT) {
-        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
-        event[0] = effect->u.attack.target;
-        event[8] = effect->u.attack.hit;
+        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event->target = effect->u.attack.target;
+        event->hit = effect->u.attack.hit;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHit)];
         BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[10], &child->pos);
         child->u.attack.target = effect->u.attack.hit;
@@ -117,7 +152,7 @@ void MagicUpdateAttack(void) {
         effect->u.attack.sound++;
     }
     g_BattleModels[g_MagicSource].rootTrans = g_MagicSourcePos;
-    if (effect->frame >= 135) {
+    if (effect->frame >= ATTACK_FRAMES) {
         g_BattleModels[g_MagicSource].rootTrans = g_MagicSavedPos;
         effect->startFrame = EFFECT_DONE;
     }
