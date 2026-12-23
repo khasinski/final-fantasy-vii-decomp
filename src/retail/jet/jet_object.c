@@ -230,12 +230,12 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
         minZ = g_JetModelInfo[modelId].boundsMin.vz;
         maxZ = g_JetModelInfo[modelId].boundsMax.vz;
         box = &g_JetObjects[index];
-        setVector(&box->boxFaceCentres[0], (maxX + minX) >> 1, (maxY + minY) >> 1, maxZ);
-        setVector(&box->boxFaceCentres[1], (maxX + minX) >> 1, (maxY + minY) >> 1, minZ);
-        setVector(&box->boxFaceCentres[2], (maxX + minX) >> 1, maxY, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[3], (maxX + minX) >> 1, minY, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[4], maxX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[5], minX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[0], (maxX + minX) >> 1, (maxY + minY) >> 1, maxZ);
+        setVector(&box->boxPoints[1], (maxX + minX) >> 1, (maxY + minY) >> 1, minZ);
+        setVector(&box->boxPoints[2], (maxX + minX) >> 1, maxY, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[3], (maxX + minX) >> 1, minY, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[4], maxX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[5], minX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
     }
     return index;
 }

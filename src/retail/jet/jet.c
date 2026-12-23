@@ -235,8 +235,8 @@ u16 MINI_Jet(void) {
 // Draw one object's model, project its bounding box and flag a cursor hit.
 void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object) {
     JetModelDrawArgs args;
-    s16 xs[6];
-    s16 ys[6];
+    s16 xs[JET_BOX_FACES];
+    s16 ys[JET_BOX_FACES];
     MATRIX* m;
     s16 minX;
     s16 maxX;
@@ -260,16 +260,16 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
     args.ot = &db->ot[otIndex];
     args.model = node->model;
     db->prims.g3Cursor = JetDrawModelTris(&args);
-    JetProjectBox(object->boxFaceCentres, object->boxFaceScreenXY);
-    ys[0] = object->boxFaceScreenXY[0] >> 16;
+    JetProjectBox(object->boxPoints, object->boxScreenXY);
+    ys[0] = object->boxScreenXY[0] >> 16;
     minY = ys[0];
     maxY = minY;
-    xs[0] = object->boxFaceScreenXY[0];
+    xs[0] = object->boxScreenXY[0];
     minX = xs[0];
     maxX = minX;
-    for (i = 1; i < LEN(object->boxFaceScreenXY); i++) {
-        ys[i] = (object->boxFaceScreenXY[i] & 0xFFFF0000) >> 16;
-        xs[i] = object->boxFaceScreenXY[i];
+    for (i = 1; i < JET_BOX_FACES; i++) {
+        ys[i] = (object->boxScreenXY[i] & 0xFFFF0000) >> 16;
+        xs[i] = object->boxScreenXY[i];
         if (minX > xs[i]) {
             minX = xs[i];
         }
@@ -295,8 +295,8 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
 void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object) {
     JetModelDrawArgs args;
     // Not used, but the frame has the room of these two locals of JetDrawObjectAndCheckHit.
-    s16 xs[6];
-    s16 ys[6];
+    s16 xs[JET_BOX_FACES];
+    s16 ys[JET_BOX_FACES];
     u_long screen[12];
     MATRIX* m;
 
@@ -1191,7 +1191,7 @@ static void JetTriangleListAppend(u16 triangleId) {
     u16 prev;
     u16 next;
 
-    // Neither value is used; the original reserves their registers.
+    // Not used: JetTriangleListRemove begins with the same two lines.
     prev = g_JetTriangleLinks[triangleId].prev;
     next = g_JetTriangleLinks[triangleId].next;
     if (g_JetTriangleListCount == 0) {

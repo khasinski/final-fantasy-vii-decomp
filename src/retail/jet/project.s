@@ -30,8 +30,8 @@
 .equ TRACK_GREY, 0x808080
 
 # void JetProjectBox(SVECTOR* points, u_long* screen)
-# Screen positions of the six face centres of a hit box. Three RTPTs project nine points and store eight of them, so
-# the last two overwrite what follows the six words of the caller (padding in JetObject).
+# Screen positions of the eight points of a hit box. Three RTPTs project nine points; the position of the last one is
+# not stored. JetObject only sets the first six points.
 #
 # In:       $a0 = points, $a1 = screen
 # Clobbers: $a0, $a1, $t0, $t1, GTE data registers
