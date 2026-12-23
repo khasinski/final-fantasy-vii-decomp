@@ -14,6 +14,7 @@
 #define SUB_CELL_SIZE 64
 #define SUB_ENEMIES 12
 #define SUB_TUBES 4
+#define SUB_WAYPOINTS 128
 #define SUB_MINES 500
 #define SUB_TORPEDOES 32 // the first half belongs to the player
 #define SUB_PLAYER_TORPEDOES 16
@@ -175,6 +176,7 @@ typedef struct {
 
 #define SUB_ENEMY_ALIVE 0x01
 #define SUB_ENEMY_STOPPED 0x02 // it left the sea
+#define SUB_ENEMY_PRESENT (SUB_ENEMY_ALIVE | SUB_ENEMY_STOPPED)
 #define SUB_ENEMY_AHEAD 0x04   // before the player
 #define SUB_ENEMY_AIMS 0x08    // the player is before it
 #define SUB_ENEMY_SEEN 0x10
@@ -207,6 +209,7 @@ typedef struct {
 #define SUB_TORPEDO_FREE 0x01
 #define SUB_TORPEDO_RUNS 0x02
 #define SUB_TORPEDO_STRAIGHT 0x04 // it lost its target
+#define SUB_TORPEDO_MOVES (SUB_TORPEDO_RUNS | SUB_TORPEDO_STRAIGHT)
 #define SUB_TORPEDO_GROUNDED 0x08 // it met the sea floor or a mine
 #define SUB_TORPEDO_SPENT 0x10
 #define SUB_TORPEDO_HIT 0x20
@@ -447,8 +450,8 @@ typedef struct {
 
 // Files.
 extern SubFile g_SubSoundFiles[2];
-extern SubFile g_SubMapTim;
-extern SubFile g_SubHudTim;
+extern SubFile g_SubTextTim;
+extern SubFile g_SubGaugeTim;
 extern s32 g_SubLevelFiles[6 * 2]; // see SUB_FILE_LBA
 
 // The buttons of the pads. In the last one the direction buttons of the first pad repeat.
@@ -509,8 +512,8 @@ extern s32 g_SubEnemySinking;
 extern s32 g_SubTotalEnemyHp;
 extern s32 g_SubEnemiesFire;
 extern s32 g_SubSeaBlend; // the sea is drawn half transparent
-extern SubTimInfo g_SubHudTimInfo;
-extern SubTimInfo g_SubMapTimInfo;
+extern SubTimInfo g_SubTextTimInfo;
+extern SubTimInfo g_SubGaugeTimInfo;
 extern s32 g_SubTubeTime;
 extern s32 g_SubAlertVolume;
 
@@ -554,7 +557,7 @@ extern SubTorpedoSpec g_SubPlayerSpec;
 extern SubTorpedoSpec g_SubEnemySpec;
 extern SubPlayerStart g_SubPlayerStart;
 extern SubEnemyStart g_SubEnemyStarts[SUB_ENEMIES];
-extern SubWaypoint g_SubWaypoints[128];
+extern SubWaypoint g_SubWaypoints[SUB_WAYPOINTS];
 
 extern u8 g_SubSoundBuffer0[];
 extern u8 g_SubSoundBuffer1[];
@@ -593,10 +596,15 @@ extern SPRT g_SubLeftLamp[2]; // the second of each blinks
 extern SPRT g_SubRightSignal[2];
 extern SPRT g_SubLeftSignal[2];
 extern SPRT g_SubTubeLamps[8];
-extern s32 g_SubTopSpeed;
+
+// The picture of the beam of the right dial.
+typedef struct {
+    /* 0x0 */ s32 frame;
+    /* 0x4 */ s32 row;
+} SubRadar;
+
 extern u16 g_SubRadarTexture[6]; // the places of the beam of the right dial
-extern s32 g_SubRadarFrame;
-extern s32 g_SubRadarRow;
+extern SubRadar g_SubRadar;
 extern s32 g_SubWaveFrame; // of the beam of the left dial; the sonar starts it anew
 extern s32 g_SubLampFrame;
 extern s32 g_SubRightSignalFrame;

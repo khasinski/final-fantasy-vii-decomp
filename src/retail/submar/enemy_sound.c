@@ -2,6 +2,7 @@
 
 #include "submar.h"
 
+// Warns of enemies, and sets the volume and the side of their engines: the nearer they are, the more they count.
 void SubUpdateEnemySound(void) {
     s32 count;
     s32 panSum;
@@ -18,8 +19,8 @@ void SubUpdateEnemySound(void) {
     player = &g_SubPlayer;
     enemy = g_SubEnemies;
     do {
-        if (enemy->flags & 3) {
-            if (enemy->lockState & 0xF00) {
+        if (enemy->flags & SUB_ENEMY_PRESENT) {
+            if (enemy->lockState & SUB_LOCK_MASK) {
                 player->alerts |= SUB_ALERT_ENEMY;
             }
             weight = enemy->dist;
@@ -27,7 +28,7 @@ void SubUpdateEnemySound(void) {
             if (weight >= 0) {
                 dot = enemy->fwdDot;
                 count++;
-                if (dot < -2048 && (enemy->flags & 8)) {
+                if (dot < -2048 && (enemy->flags & SUB_ENEMY_AIMS)) {
                     player->alerts |= SUB_ALERT_ENEMY_NEAR;
                 }
                 if (dot < 0) {
@@ -44,7 +45,7 @@ void SubUpdateEnemySound(void) {
             }
         }
         enemy++;
-    } while (enemy < &g_SubEnemies[12]);
+    } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 
     if (count != 0) {
         panSum /= 256;

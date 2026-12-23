@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 // SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but some loads and registers differ. The original loads the
-// places in v with lh and all other halfwords of the scratchpad with lhu and two shifts.
+// places in v with lh and all other signed halfwords of the scratchpad with lhu and two shifts. sea_draw.c says when
+// cc1 does which. Without volatile this version has 3860 bytes; volatile fields gave 3876, a volatile structure with
+// a plain v 3936. FORCE_ADDR, FORCE_MEM, CC1=2.6.3 and the address as a macro in place of w are not better.
 
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
@@ -56,19 +58,19 @@ typedef struct {
     /* 0x098 */ u8 unk98[0x14];
     /* 0x0AC */ s16 x;
     /* 0x0AE */ s16 z;
-    /* 0x0B0 */ volatile SVECTOR lightPos;
-    /* 0x0B8 */ volatile SVECTOR lightDir;
-    /* 0x0C0 */ volatile CVECTOR lightColor;
-    /* 0x0C4 */ volatile s32 lightFar;
+    /* 0x0B0 */ SVECTOR lightPos;
+    /* 0x0B8 */ SVECTOR lightDir;
+    /* 0x0C0 */ CVECTOR lightColor;
+    /* 0x0C4 */ s32 lightFar;
     /* 0x0C8 */ s32 lightMinCos;
-    /* 0x0CC */ volatile u16 height;
-    /* 0x0CE */ volatile u16 hDown;
-    /* 0x0D0 */ volatile u16 hLeft;
-    /* 0x0D2 */ volatile u16 hRight;
-    /* 0x0D4 */ volatile u16 hUp;
-    /* 0x0D6 */ volatile u16 wallEnd;
+    /* 0x0CC */ u16 height;
+    /* 0x0CE */ u16 hDown;
+    /* 0x0D0 */ u16 hLeft;
+    /* 0x0D2 */ u16 hRight;
+    /* 0x0D4 */ u16 hUp;
+    /* 0x0D6 */ u16 wallEnd;
     /* 0x0D8 */ s32 unkD8;
-    /* 0x0DC */ u_long* volatile ot;
+    /* 0x0DC */ u_long* ot;
     /* 0x0E0 */ s32 unkE0;
     /* 0x0E4 */ s16 xMax;
     /* 0x0E6 */ s16 xMin;
@@ -83,7 +85,6 @@ typedef struct {
 } FloorWork;
 
 #define WORD(value) (*(s32*)&(value))
-#define VWORD(value) (*(volatile s32*)&(value))
 
 // Draws the sea floor around the player: the squares, and the walls down to lower neighbours. The
 // searchlight of the player gives every polygon its colour.
@@ -103,13 +104,13 @@ POLY_F4* SubDrawFloor(void) {
     w->code = 0x2A000000;
     poly = (POLY_F4*)g_SubFloorPrims[g_SubBuffer];
     w->ot = g_SubOt[g_SubBuffer];
-    VWORD(w->lightPos.vz) = WORD(g_SubLightPos.vz);
-    VWORD(w->lightDir.vx) = WORD(g_SubLightDir.vx);
-    VWORD(w->lightDir.vz) = WORD(g_SubLightDir.vz);
-    VWORD(w->lightColor) = WORD(g_SubLightColor);
+    WORD(w->lightPos.vz) = WORD(g_SubLightPos.vz);
+    WORD(w->lightDir.vx) = WORD(g_SubLightDir.vx);
+    WORD(w->lightDir.vz) = WORD(g_SubLightDir.vz);
+    WORD(w->lightColor) = WORD(g_SubLightColor);
     w->lightFar = g_SubLightFar;
     w->lightMinCos = g_SubLightMinCos;
-    VWORD(w->lightPos.vx) = WORD(g_SubLightPos.vx);
+    WORD(w->lightPos.vx) = WORD(g_SubLightPos.vx);
     for (x = 0; x < 17; x++) {
         w->colors[x] = g_SubDepthColors[x];
     }
@@ -312,9 +313,9 @@ POLY_F4* SubDrawFloor(void) {
             s16 z1;
 
             cell = &g_SubMapCells[z * 64 + x];
-            VWORD(w->height) = WORD(cell->height);
-            VWORD(w->hLeft) = WORD(cell->hLeft);
-            VWORD(w->hUp) = WORD(cell->hUp);
+            WORD(w->height) = WORD(cell->height);
+            WORD(w->hLeft) = WORD(cell->hLeft);
+            WORD(w->hUp) = WORD(cell->hUp);
             height = cell->height;
             w->height = height;
             if (height == cell->floorY) {

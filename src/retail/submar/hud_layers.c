@@ -51,9 +51,9 @@ void SubUpdateAlertPrims(void) {
 
     if (flags & SUB_ALERT_FLOOR_MASK) {
         SubModeSprite* prim = &g_SubAlertSprites[0];
-        g_SubAlertSprites[0].sprite.clut = g_SubMapTimInfo.clut + 3;
+        g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + 3;
         if (flags & SUB_ALERT_FLOOR_HIT) {
-            g_SubAlertSprites[0].sprite.clut = g_SubMapTimInfo.clut + 1;
+            g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + 1;
         }
         addPrim(&g_SubAlertOt[0], prim);
         level = 1;

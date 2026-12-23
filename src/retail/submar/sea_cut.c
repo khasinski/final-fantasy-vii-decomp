@@ -2,6 +2,7 @@
 
 #include "sea.h"
 
+#ifndef RETAIL_JP // JP splits the triangles: nonmatching/retail/submar/sea_split.c
 // Draws a triangle of the floor. What is nearer than the picture is cut off.
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     SeaWork* work;
@@ -352,3 +353,4 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
     *entry = SUB_ADDR(poly);
     SEA_WORK->poly = poly + 1;
 }
+#endif

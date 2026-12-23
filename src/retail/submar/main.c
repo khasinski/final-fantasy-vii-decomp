@@ -17,8 +17,8 @@
 
 // Lays the mines of the level and gets everything ready that explodes.
 static inline void SubInitMines(void) {
-    if (g_SubMineCount > 500) {
-        g_SubMineCount = 500;
+    if (g_SubMineCount > SUB_MINES) {
+        g_SubMineCount = SUB_MINES;
     }
     SubPlaceMines(g_SubMineCount);
     SubInitTorpedoes();
@@ -59,29 +59,32 @@ u16 SubMain(u8 mission) {
         AkaoExec();
     }
 
-    SubInitDraw();
-    SubLoadLevel(g_SubMission);
-    SubStartPlayer(&g_SubPlayerStart);
-    SubInitHud();
-    g_SubBuffer = 0;
-    SubInitMapCells();
-    SubInitMines();
-    PutDispEnv(&g_SubDispEnvs[g_SubBuffer]);
-    PutDrawEnv(&g_SubDrawEnvs[g_SubBuffer]);
-    ClearOTagR(g_SubOt[g_SubBuffer], SUB_OT_LENGTH);
-    SubMovePlayer();
+    // One block: loads the level, puts everything in its place and starts the clock, before the first picture.
+    do {
+        SubInitDraw();
+        SubLoadLevel(g_SubMission);
+        SubStartPlayer(&g_SubPlayerStart);
+        SubInitHud();
+        g_SubBuffer = 0;
+        SubInitMapCells();
+        SubInitMines();
+        PutDispEnv(&g_SubDispEnvs[g_SubBuffer]);
+        PutDrawEnv(&g_SubDrawEnvs[g_SubBuffer]);
+        ClearOTagR(g_SubOt[g_SubBuffer], SUB_OT_LENGTH);
+        SubMovePlayer();
 #ifndef RETAIL_JP
-    SubProbePlayer();
+        SubProbePlayer();
 #endif
-    SubUpdateView();
-    SubAimEnemies();
-    SubUpdateEnemies();
-    g_SubMarkerPrims[g_SubBuffer][0].tag = 0xFFFFFF;
-    SubUpdateHud();
-    g_SubEnemiesFire = 0;
-    g_SubTimer.last = g_SubTimer.start = VSync(-1);
-    g_SubTimer.limit = g_SubTimeLimit;
-    g_SubTimer.endLeft = g_SubMission != 0 ? 1200 : 900;
+        SubUpdateView();
+        SubAimEnemies();
+        SubUpdateEnemies();
+        g_SubMarkerPrims[g_SubBuffer][0].tag = 0xFFFFFF;
+        SubUpdateHud();
+        g_SubEnemiesFire = 0;
+        g_SubTimer.last = g_SubTimer.start = VSync(-1);
+        g_SubTimer.limit = g_SubTimeLimit;
+        g_SubTimer.endLeft = g_SubMission != 0 ? 1200 : 900;
+    } while (0);
 
     while (SUB_RUNNING) {
         DrawOTag(&g_SubOt[g_SubBuffer][g_SubOtFar]);
@@ -313,7 +316,7 @@ u16 SubMain(u8 mission) {
                 if (g_SubTimer.limit < g_SubTimer.elapsed) {
                     end = SUB_END_TIME;
                 }
-                if (!(g_SubEnemies[0].flags & 3)) {
+                if (!(g_SubEnemies[0].flags & SUB_ENEMY_PRESENT)) {
                     end = SUB_END_WON;
                 }
                 if (g_SubEnemySunk + g_SubEnemySinking >= g_SubEnemyTotal) {

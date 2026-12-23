@@ -2,6 +2,7 @@
 
 #include "submar.h"
 
+// Puts the enemies at their places in the file of the level.
 void SubInitEnemies(SubEnemyStart* start) {
     SubEnemy* enemy;
 
