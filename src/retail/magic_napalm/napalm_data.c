@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect napalm, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has napalm_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -93,4 +92,3 @@ SVECTOR g_MagicBlastRotation = {0, 0, 0};
 ModelRenderDesc g_MagicBlast = {g_NapalmBlastModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicWaveLevel = 8;
 ModelRenderDesc g_MagicWave = {g_MagicWaveModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
-#endif

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect energy, after its pictures and models. hado has the same.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has energy_data_jp.c
 #include "../magic/effect_data.h"
 
 #ifndef MODEL // hado has models of its own
@@ -64,4 +63,3 @@ VECTOR g_MagicHeadScale = {0x2000, 0x2000, 0x2000};
 ModelRenderDesc g_MagicHead = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicHeadGlow = {(SpriteAnim*)&s_FlashAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicHeadRotation = {-0x400, 0, 0};
-#endif

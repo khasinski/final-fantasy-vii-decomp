@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect hyper.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has hyper_anims_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/hyper.h"
 
@@ -47,4 +46,3 @@ SPRITE_ANIM(2) g_HyperUnusedAnim = {
         SPRITE_CELL(64, SPRITE_TRANS, 1, 2, PAGE(1, 768, 0), PALETTE(3)),
     },
 };
-#endif

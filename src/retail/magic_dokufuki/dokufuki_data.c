@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect dokufuki, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has dokufuki_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -34,4 +33,3 @@ s16 g_MagicMouthBone = 6;
 SpriteRenderDesc g_MagicCloud = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicCloudAnimations[] = {(SpriteAnim*)&s_CloudAnim0, (SpriteAnim*)&s_CloudAnim1};
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&g_MagicPuffAnimation, {32, 32, 32, SPRITE_POLY}};
-#endif

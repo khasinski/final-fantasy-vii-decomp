@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect mizufuki, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has mizufuki_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -106,4 +105,3 @@ ModelRenderDesc g_MagicFountain = {
 };
 s16 g_MagicFountainLevel = 0;
 SpriteRenderDesc g_MagicJet = {(SpriteAnim*)&s_JetAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-#endif

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect garyu.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has garyu_anims_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 832, 0)
@@ -17,4 +16,3 @@ SPRITE_ANIM(16) g_GaryuSmokeAnim = {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
     },
 };
-#endif

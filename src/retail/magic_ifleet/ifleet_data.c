@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect ifleet, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has ifleet_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/ifleet.h"
@@ -165,4 +164,3 @@ SVECTOR* g_MagicSmokeWork = (SVECTOR*)getScratchAddr(0);
 SVECTOR g_MagicSmokeVelocities[2] = {{-10, 0, -10}, {20, 0, -30}};
 SVECTOR g_MagicMouthOffset = {0, 150, 0};
 IfleetMouthWork* g_MagicMouthWork = (IfleetMouthWork*)getScratchAddr(0);
-#endif

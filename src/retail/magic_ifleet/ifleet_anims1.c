@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect ifleet.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has ifleet_anims1_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -59,4 +58,3 @@ SPRITE_ANIM(1) g_IfleetFlameAnim8 = {
         SPRITE_FRAME(SPRITE_TRANS, -8, -56, 0, 192, PAGE(1, 832, 0), PALETTE(8), 255, 255, 64, 63),
     },
 };
-#endif

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect nonoshi, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has nonoshi_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/nonoshi.h"
 
@@ -45,4 +44,3 @@ ModelRenderDesc g_MagicLetter = {g_NonoshiShardsModel, MODEL_DEPTH_CUE, 0, 0, TP
 s32* g_MagicLetterModels[LETTER_COUNT] = {
     g_NonoshiShardsModel, g_NonoshiLetterModel1, g_NonoshiLetterModel2, g_NonoshiLetterModel3, g_NonoshiLetterModel4,
 };
-#endif

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Tables of the effect gaisei between its code, pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has gaisei_tables_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/effect_prims.h"
 
@@ -12,4 +11,3 @@ POLY_FT4 g_MagicStageCover = {
     PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 63, 255, 0, 196, 0, 63, 255, TPAGE(2, 1, 768, 0),
     0, 256, 63, 255, 0, 196, 256, 63, 255, 0,
 };
-#endif

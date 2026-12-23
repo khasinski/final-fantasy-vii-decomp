@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect rmissile.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has rmissile_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 768, 0)
@@ -50,4 +49,3 @@ VECTOR g_MagicMissileScale = {0x800, 0x800, 0x800};
 ModelRenderDesc g_MagicMissile = {g_RmissileMissileModel, MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicFlame = {(SpriteAnim*)&g_MagicFlameFrames, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY}};
-#endif

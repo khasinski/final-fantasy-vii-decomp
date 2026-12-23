@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect jammer2, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has jammer2_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/jammer_anims.h"
 
@@ -106,4 +105,3 @@ SpriteAnim* g_MagicChipFrames[7] = {
     (SpriteAnim*)&s_ChipAnim5,
     (SpriteAnim*)&s_ChipAnim6,
 };
-#endif
