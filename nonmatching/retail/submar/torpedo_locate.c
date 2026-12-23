@@ -4,6 +4,7 @@
 #include "gte.h"
 
 // 12 lines differ: the original loads the Z of the player before its Y, and the Z of the torpedo last.
+// With the Z computed before the Y, in one expression, all loads stand right and only registers differ.
 // Finds how far a torpedo is from the player, and where along the axes of the player.
 void SubLocateTorpedo(SubTorpedo* torpedo) {
     s32 x, y, z;
@@ -13,15 +14,22 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     s32 factor;
     s32 nx, ny, nz;
     s32 row;
-    s32 dot; s32 py, origin;
+    s32 dot;
+    s32 py;
+    s32 origin;
 
-
- shift = torpedo->pos.vx; origin = g_SubPlayer.pos.vx; x = shift - origin; x >>= 12;
-
- y = torpedo->pos.vy; py = g_SubPlayer.pos.vy; y -= py; y >>= 12;
-
- origin = g_SubPlayer.pos.vz; z = torpedo->pos.vz; z -= origin; z >>= 12;
-
+    shift = torpedo->pos.vx;
+    origin = g_SubPlayer.pos.vx;
+    x = shift - origin;
+    x >>= 12;
+    y = torpedo->pos.vy;
+    py = g_SubPlayer.pos.vy;
+    y -= py;
+    y >>= 12;
+    origin = g_SubPlayer.pos.vz;
+    z = torpedo->pos.vz;
+    z -= origin;
+    z >>= 12;
     gte_ldir(x, y, z);
     gte_sqr0();
     torpedo->relPos.vx = x;
