@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "alex_beam.h"
+#include "alex.h"
 
 extern s16 g_MagicCameraNear[];
 extern s16 g_MagicCameraFar[];
 
-void MagicSubReset200(void);
-void MagicUpdateSubEffects200(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicStart(s32 targets, s32 caster) {

@@ -26,7 +26,7 @@ void MagicShakeCamera(void) {
             if (frame < 10) {
                 g_MagicShakeY = ((0x1000 - (frame << 12) / 10) * 50) >> 12;
             } else {
-                effect->startFrame = EFFECT_DONE;
+                effect->state = EFFECT_DONE;
                 return;
             }
         }

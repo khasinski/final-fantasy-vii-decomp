@@ -42,7 +42,7 @@ extern MagicSwirlModel g_MagicSwirlModel;
 extern SVECTOR g_MagicSwirlDeltas[SWIRL_VERTICES];
 
 void MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depth);
-void MagicCopyPicture(MATRIX* matrix, RECT* screen);
+void MagicRenderStageToRect(MATRIX* matrix, RECT* screen);
 void MagicStartShape(MagicSwirlModel* model, SVECTOR* shape, SVECTOR* deltas);
 void MagicBlendShape(MagicSwirlModel* model, SVECTOR* shape, SVECTOR* deltas, s32 amount);
 void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
@@ -69,7 +69,7 @@ void MagicDrawPicture(void) {
     MATRIX matrix;
 
     CompMatrix(&g_MagicPictureView, &g_MagicPicturePlace, &matrix);
-    MagicCopyPicture(&matrix, &g_MagicPictureRect);
+    MagicRenderStageToRect(&matrix, &g_MagicPictureRect);
 }
 
 // Where the swirl still moves up it takes dust along, on both sides in turn.

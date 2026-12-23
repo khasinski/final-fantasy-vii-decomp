@@ -30,7 +30,7 @@ void MagicDrawPit(void) {
         } else {
             frame -= 40;
             if (frame >= 60) {
-                effect->startFrame = EFFECT_DONE;
+                effect->state = EFFECT_DONE;
                 return;
             }
         }

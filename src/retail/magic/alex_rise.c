@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "alex_beam.h"
+#include "alex.h"
 
 #define FADE_FRAMES 30
 #define SHAKE_FRAMES 10
@@ -50,7 +50,7 @@ void MagicRaiseAlexander(void) {
             if (frame < SETTLE_FRAMES) {
                 g_BattleModels[ALEX_MODEL].rootTrans.vy += 200;
             } else {
-                effect->startFrame = EFFECT_DONE;
+                effect->state = EFFECT_DONE;
                 return;
             }
         }

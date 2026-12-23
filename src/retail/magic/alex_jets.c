@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "alex_beam.h"
+#include "alex.h"
 
 #define JET_COUNT 3
 
@@ -31,7 +31,7 @@ void MagicJoltCamera(void) {
         }
         effect->frame++;
         if (effect->frame >= 10) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
     }
 }
@@ -41,21 +41,21 @@ void MagicUpdateDampedSmoke(void) {
 
     MagicDrawAlexSmoke(&effect->pos, effect->frame, effect->scale);
     if (!g_BattlePaused) {
-        if (++effect->frame >= SMOKE_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
+        if (++effect->frame >= (u8)g_MagicSmokeAnim.frameCount) {
+            effect->state = EFFECT_DONE;
         } else {
-            effect->pos.vx += effect->velocity.vx;
-            effect->pos.vy += effect->velocity.vy;
-            effect->pos.vz += effect->velocity.vz;
-            effect->velocity.vx = (effect->velocity.vx * 15) >> 4;
-            effect->velocity.vz = (effect->velocity.vz * 15) >> 4;
+            effect->pos.vx += effect->vel.vx;
+            effect->pos.vy += effect->vel.vy;
+            effect->pos.vz += effect->vel.vz;
+            effect->vel.vx = (effect->vel.vx * 15) >> 4;
+            effect->vel.vz = (effect->vel.vz * 15) >> 4;
         }
     }
 }
 
 void MagicUpdateSubSmokeDamped(AlexSubSlot* slot) {
     MagicSetSpriteMatrix(&slot->pos, slot->scale, 0);
-    g_MagicSmokeDesc2.frameIndex = ((slot->frame * SMOKE_FRAMES) / 10) | 0x8000;
+    g_MagicSmokeDesc2.frameIndex = ((slot->frame * (u8)g_MagicSmokeAnim.frameCount) / 10) | 0x8000;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc2, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
@@ -110,7 +110,7 @@ s32 MagicSpawnMouthSmoke(void) {
             smoke->scale = rand() % 0x800 + 0x1000;
         }
         if (++effect->frame >= 5) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
     }
 }

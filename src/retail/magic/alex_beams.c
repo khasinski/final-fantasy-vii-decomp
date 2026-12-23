@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "alex_beam.h"
+#include "alex.h"
 #include <psxsdk/inline_o.h>
 
 // Missing from inline_o.h: the depth cueing value of the last point
@@ -14,6 +14,7 @@
 #define COLOR_STEP (0x1000 / 3)
 #define FIRE_NEAR_DEPTH 100
 #define FIRE_FAR_DEPTH 1000
+#define CLIPPED GTE_CLIP_FLAGS
 #define PRIM_G3_BLEND 0x32000000
 #define PRIM_G4_BLEND 0x3A000000
 
@@ -81,14 +82,14 @@ void MagicDrawBeam(void) {
     g_MagicBeamPoly = g_BattlePrim;
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
-    gte_ldv3(&g_MagicEyePos[effect->startFrame], &effect->pos, &effect->velocity);
+    gte_ldv3(&g_MagicEyePos[effect->state], &effect->pos, &effect->vel);
     gte_rtpt();
     gte_stsxy3(&g_MagicBeamPoly->x0, &g_MagicBeamPoly->x1, &g_MagicBeamPoly->x2);
     gte_stdp(&g_MagicBeamWork->p);
     gte_stflg(&g_MagicBeamWork->flag);
     gte_avsz3();
     gte_stotz(&g_MagicBeamWork->otz);
-    if (!(g_MagicBeamWork->flag & GTE_CLIP_FLAGS)) {
+    if (!(g_MagicBeamWork->flag & CLIPPED)) {
         t = (effect->frame << 12) / BEAM_FRAMES;
         from = effect->colorTo + (((0x1000 - effect->colorTo) * t) >> 12);
         t = ((effect->frame + 1) << 12) / BEAM_FRAMES;
@@ -106,7 +107,7 @@ void MagicDrawBeam(void) {
     if (!g_BattlePaused) {
         effect->frame += 2;
         if (effect->frame >= BEAM_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
     }
 }
@@ -122,7 +123,7 @@ void MagicDrawGroundFire(void) {
     g_MagicFirePoly = g_BattlePrim;
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
-    t = effect->frame + effect->startFrame;
+    t = effect->frame + effect->state;
     if (t < 15) {
         depth = FIRE_NEAR_DEPTH;
         color = 0x808080;
@@ -140,15 +141,15 @@ void MagicDrawGroundFire(void) {
     g_MagicFireWork->verts[0].vz = effect->pos.vz - depth;
     g_MagicFireWork->verts[2].vz = effect->pos.vz;
     g_MagicFireWork->verts[0].vy = g_MagicFireWork->verts[2].vy = 0;
-    g_MagicFireWork->verts[1].vx = g_MagicFireWork->verts[3].vx = effect->velocity.vx;
-    g_MagicFireWork->verts[1].vz = effect->velocity.vz - depth;
-    g_MagicFireWork->verts[3].vz = effect->velocity.vz;
+    g_MagicFireWork->verts[1].vx = g_MagicFireWork->verts[3].vx = effect->vel.vx;
+    g_MagicFireWork->verts[1].vz = effect->vel.vz - depth;
+    g_MagicFireWork->verts[3].vz = effect->vel.vz;
     g_MagicFireWork->verts[1].vy = g_MagicFireWork->verts[3].vy = 0;
     RotTransPers4(&g_MagicFireWork->verts[0], &g_MagicFireWork->verts[1], &g_MagicFireWork->verts[2],
                   &g_MagicFireWork->verts[3], (long*)&g_MagicFirePoly->x0, (long*)&g_MagicFirePoly->x1,
                   (long*)&g_MagicFirePoly->x2, (long*)&g_MagicFirePoly->x3, &g_MagicFireWork->p,
                   &g_MagicFireWork->flag);
-    if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
+    if (!(g_MagicFireWork->flag & CLIPPED)) {
         poly = g_MagicFirePoly;
         *(s32*)&poly->r0 = *(s32*)&poly->r1 = PRIM_G4_BLEND;
         *(s32*)&poly->r2 = *(s32*)&poly->r3 = color;
@@ -164,7 +165,7 @@ void MagicDrawGroundFire(void) {
                   &g_MagicFireWork->verts[3], (long*)&g_MagicFirePoly->x0, (long*)&g_MagicFirePoly->x1,
                   (long*)&g_MagicFirePoly->x2, (long*)&g_MagicFirePoly->x3, &g_MagicFireWork->p,
                   &g_MagicFireWork->flag);
-    if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
+    if (!(g_MagicFireWork->flag & CLIPPED)) {
         poly = g_MagicFirePoly;
         *(s32*)&poly->r0 = *(s32*)&poly->r1 = color | PRIM_G4_BLEND;
         *(s32*)&poly->r2 = *(s32*)&poly->r3 = PRIM_G4_BLEND;
@@ -175,14 +176,14 @@ void MagicDrawGroundFire(void) {
     g_BattlePrim = g_MagicFirePoly;
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame + effect->startFrame >= 35) {
-            effect->startFrame = EFFECT_DONE;
+        if (effect->frame + effect->state >= 35) {
+            effect->state = EFFECT_DONE;
         }
     }
 }
 
 // Moves the end of a beam along a waving line on the ground, two steps each frame. Here pos holds the angle on
-// the line, the phase of the wave and the direction, velocity the speed of the first two.
+// the line, the phase of the wave and the direction, vel the speed of the first two.
 void MagicSweepBeam(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* child;
@@ -201,8 +202,8 @@ void MagicSweepBeam(void) {
                 ((rsin(effect->pos.vx) * 1000) >> 12) + ((effect->scale * rsin(effect->pos.vy)) >> 12);
             ApplyMatrixSV(&g_MagicSweepWork->rot, &g_MagicSweepWork->from, &g_MagicSweepWork->from);
             g_MagicSweepWork->from.vz += ALEX_TARGET_Z;
-            effect->pos.vx += effect->velocity.vx;
-            effect->pos.vy += effect->velocity.vy;
+            effect->pos.vx += effect->vel.vx;
+            effect->pos.vy += effect->vel.vy;
             g_MagicSweepWork->to.vx = (rcos(effect->pos.vx) * 3000) >> 12;
             g_MagicSweepWork->to.vy = 0;
             g_MagicSweepWork->to.vz =
@@ -211,7 +212,7 @@ void MagicSweepBeam(void) {
             g_MagicSweepWork->to.vz += ALEX_TARGET_Z;
 
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
-            child->startFrame = effect->startFrame;
+            child->state = effect->state;
             child->frame = 1 - i;
             if (effect->frame < 10) {
                 child->colorTo = 0;
@@ -222,16 +223,16 @@ void MagicSweepBeam(void) {
                 child->colorTo = ((step + 1) << 12) / 10;
             }
             child->pos = g_MagicSweepWork->to;
-            child->velocity = g_MagicSweepWork->from;
+            child->vel = g_MagicSweepWork->from;
 
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGroundFire)];
-            child->startFrame = effect->frame;
+            child->state = effect->frame;
             child->pos = g_MagicSweepWork->to;
-            child->velocity = g_MagicSweepWork->from;
+            child->vel = g_MagicSweepWork->from;
         }
         effect->frame++;
         if (effect->frame >= SWEEP_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
     }
 }

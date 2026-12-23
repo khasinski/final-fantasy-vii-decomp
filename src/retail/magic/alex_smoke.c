@@ -16,7 +16,7 @@ void MagicUpdateSwirlSmoke(AlexSubSlot* slot) {
     if (g_BattlePaused) {
         return;
     }
-    if (++slot->frame > SMOKE_FRAMES) {
+    if (++slot->frame > (u8)g_MagicSmokeAnim.frameCount) {
         slot->state = -1;
         return;
     }
@@ -76,13 +76,13 @@ void MagicSpawnSwirlSmoke(void) {
         smoke->scale = rand() % 0x3800 + 0x1800;
     }
     if (++effect->frame >= 140) {
-        effect->startFrame = EFFECT_DONE;
+        effect->state = EFFECT_DONE;
     }
 }
 
 // A piece of the ground: tumbles, and fades out before it is gone.
 void MagicUpdateDebris(void) {
-    AlexDebrisEffect* effect = (AlexDebrisEffect*)CURRENT_EFFECT;
+    AlexEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 10) {
@@ -94,13 +94,13 @@ void MagicUpdateDebris(void) {
             g_MagicDebrisModelDesc.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
             g_MagicDebrisModelDesc.color = (frame << 12) / 5;
         } else {
-            effect->model = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
-    g_MagicDebrisWork->rotation.vx = effect->turnX * 16;
-    g_MagicDebrisWork->rotation.vy = effect->turnY * 16;
-    g_MagicDebrisWork->rotation.vz = effect->turnZ * 16;
+    g_MagicDebrisWork->rotation.vx = effect->spin.axis[0] * 16;
+    g_MagicDebrisWork->rotation.vy = effect->spin.axis[1] * 16;
+    g_MagicDebrisWork->rotation.vz = effect->spin.axis[2] * 16;
     RotMatrix(&g_MagicDebrisWork->rotation, &g_MagicDebrisWork->matrix);
     g_MagicDebrisWork->matrix.t[0] = effect->pos.vx;
     g_MagicDebrisWork->matrix.t[1] = effect->pos.vy;
@@ -110,31 +110,31 @@ void MagicUpdateDebris(void) {
     CompMatrix(&g_MagicView, &g_MagicDebrisWork->matrix, &g_MagicDebrisWork->matrix);
     SetRotMatrix(&g_MagicDebrisWork->matrix);
     SetTransMatrix(&g_MagicDebrisWork->matrix);
-    g_MagicDebrisModelDesc.model = g_MagicDebrisModels[effect->model];
+    g_MagicDebrisModelDesc.model = g_MagicDebrisModels[effect->state];
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisModelDesc, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused) {
         return;
     }
     effect->frame++;
-    effect->pos.vx += effect->velocity.vx;
-    effect->pos.vy += effect->velocity.vy;
+    effect->pos.vx += effect->vel.vx;
+    effect->pos.vy += effect->vel.vy;
     if (effect->pos.vy > 0) {
-        effect->model = EFFECT_DONE;
+        effect->state = EFFECT_DONE;
         return;
     }
-    effect->pos.vz += effect->velocity.vz;
-    effect->velocity.vx = effect->velocity.vx * 15 >> 4;
-    effect->velocity.vy = (effect->velocity.vy * 15 >> 4) + 50;
-    effect->velocity.vz = effect->velocity.vz * 15 >> 4;
-    effect->turnX += 8;
-    effect->turnY += 16;
-    effect->turnZ += 32;
+    effect->pos.vz += effect->vel.vz;
+    effect->vel.vx = effect->vel.vx * 15 >> 4;
+    effect->vel.vy = (effect->vel.vy * 15 >> 4) + 50;
+    effect->vel.vz = effect->vel.vz * 15 >> 4;
+    effect->spin.axis[0] += 8;
+    effect->spin.axis[1] += 16;
+    effect->spin.axis[2] += 32;
 }
 
 void MagicSpawnDebris(void) {
     AlexEffect* effect = CURRENT_EFFECT;
-    AlexDebrisEffect* debris;
+    AlexEffect* debris;
     s32 i;
     s32 angle;
     s32 speed;
@@ -143,20 +143,20 @@ void MagicSpawnDebris(void) {
         return;
     }
     for (i = 0; i < 3; i++) {
-        debris = (AlexDebrisEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDebris)];
-        debris->model = rand() % 3;
+        debris = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDebris)];
+        debris->state = rand() % 3;
         angle = rand() % 0xE00 - 0x300;
         debris->pos.vx = rcos(angle) * 3000 >> 12;
         debris->pos.vy = rand() % 4000 + (s16)(g_BattleModels[3].rootTrans.vy - 7000);
         debris->pos.vz = (rsin(angle) * 1500 >> 12) - 500;
         speed = rand() % 70 + 80;
-        debris->velocity.vx = speed * rcos(angle) >> 12;
-        debris->velocity.vy = 0;
-        debris->velocity.vz = speed * rsin(angle) >> 12;
+        debris->vel.vx = speed * rcos(angle) >> 12;
+        debris->vel.vy = 0;
+        debris->vel.vz = speed * rsin(angle) >> 12;
         debris->scale = rand() % 256 + 80;
     }
     if (++effect->frame >= 50) {
-        effect->startFrame = EFFECT_DONE;
+        effect->state = EFFECT_DONE;
     }
 }
 
@@ -164,7 +164,7 @@ void MagicSpawnDebris(void) {
 void MagicUpdateFallingSmoke(AlexSubSlot* slot) {
     MagicDrawAlexSmoke(&slot->pos, slot->frame, slot->scale);
     if (!g_BattlePaused) {
-        if (++slot->frame >= SMOKE_FRAMES) {
+        if (++slot->frame >= (u8)g_MagicSmokeAnim.frameCount) {
             slot->state = -1;
         } else {
             slot->pos.vy += 130;
@@ -190,6 +190,6 @@ s32 MagicSpawnFallingSmoke(void) {
         smoke->scale = rand() % 0x3000 + 0x1000;
     }
     if (++effect->frame >= 45) {
-        effect->startFrame = EFFECT_DONE;
+        effect->state = EFFECT_DONE;
     }
 }

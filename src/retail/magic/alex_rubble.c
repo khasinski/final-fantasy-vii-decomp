@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "alex_beam.h"
+#include "alex.h"
 
 #define RUBBLE_FRAMES 8
 #define RUBBLE_FADE_FRAMES 6
@@ -11,7 +11,7 @@ typedef struct {
 
 extern ModelRenderDesc g_MagicRubbleModel;
 extern s32* g_MagicRubbleModels[3];
-extern AlexDebrisWork* g_MagicRubbleWork;
+extern AlexModelWork* g_MagicRubbleWork;
 extern AlexCrackWork* g_MagicCrackWork;
 
 // A piece of the ground that is thrown up, turns and fades.
@@ -28,7 +28,7 @@ void MagicUpdateRubble(void) {
             g_MagicRubbleModel.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
             g_MagicRubbleModel.color = (frame << 12) / RUBBLE_FADE_FRAMES;
         } else {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
@@ -44,7 +44,7 @@ void MagicUpdateRubble(void) {
     CompMatrix(&g_MagicView, &g_MagicRubbleWork->matrix, &g_MagicRubbleWork->matrix);
     SetRotMatrix(&g_MagicRubbleWork->matrix);
     SetTransMatrix(&g_MagicRubbleWork->matrix);
-    g_MagicRubbleModel.model = g_MagicRubbleModels[effect->startFrame];
+    g_MagicRubbleModel.model = g_MagicRubbleModels[effect->state];
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicRubbleModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -79,7 +79,7 @@ void MagicDrawCracks(void) {
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 41) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
     }
 }

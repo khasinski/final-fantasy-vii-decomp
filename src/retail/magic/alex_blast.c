@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "alex_beam.h"
+#include "alex.h"
 
 #define BALL_GROW_FRAMES 5
 #define BALL_FADE_FRAMES 0 // no fading: the ball is gone when it has its size
@@ -40,12 +40,12 @@ void MagicDrawBlastBall(void) {
             t = (frame << 12) / BALL_FADE_FRAMES;
             g_MagicBallModel.color = t;
         } else {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
     t = (effect->frame << 12) / BALL_GROW_FRAMES;
-    MagicSetSpriteMatrix(&effect->pos, (s16)(((t * 0x5B00) >> 12) + 0x500), 0);
+    MagicSetSpriteMatrix(&effect->pos, ((t * 0x5B00) >> 12) + 0x500, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicBallModel, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -69,11 +69,11 @@ void MagicDrawSpike(void) {
             g_MagicSpikeWork->scale.vx = effect->scale;
             g_MagicSpikeModel.color = (frame << 12) / SPIKE_FADE_FRAMES;
         } else {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
-    RotMatrixYXZ(&effect->velocity, &g_MagicSpikeWork->matrix);
+    RotMatrixYXZ(&effect->vel, &g_MagicSpikeWork->matrix);
     g_MagicSpikeWork->matrix.t[0] = effect->pos.vx;
     g_MagicSpikeWork->matrix.t[1] = effect->pos.vy;
     g_MagicSpikeWork->matrix.t[2] = effect->pos.vz;
@@ -88,7 +88,7 @@ void MagicDrawSpike(void) {
     }
 }
 
-// Puts spikes around the targets. Their velocity holds the angles.
+// Puts spikes around the targets. Their vel holds the angles.
 void MagicSpawnSpikes(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* spike;
@@ -103,14 +103,14 @@ void MagicSpawnSpikes(void) {
             spike->pos.vx = (rsin(angle) * 1000) >> 12;
             spike->pos.vy = 0;
             spike->pos.vz = ((rcos(angle) * 1000) >> 12) + ALEX_TARGET_Z;
-            spike->velocity.vx = -(rand() % 0x100 + 0x200);
-            spike->velocity.vy = angle;
-            spike->velocity.vz = 0;
+            spike->vel.vx = -(rand() % 0x100 + 0x200);
+            spike->vel.vy = angle;
+            spike->vel.vz = 0;
             spike->scale = rand() % 0x1000 + 0x1000;
         }
         effect->frame++;
         if (effect->frame >= 3) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
     }
 }
@@ -130,7 +130,7 @@ void MagicDrawPillar(void) {
         if (frame < PILLAR_FADE_FRAMES) {
             g_MagicPillarModel.color = (frame << 12) / PILLAR_FADE_FRAMES;
         } else {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
@@ -158,7 +158,7 @@ void MagicDrawWhiteout(void) {
     s32 frame = effect->frame;
 
     if (frame >= WHITEOUT_FRAMES) {
-        effect->startFrame = EFFECT_DONE;
+        effect->state = EFFECT_DONE;
         return;
     }
     SetRotMatrix(&g_MagicWhiteoutMatrix);
