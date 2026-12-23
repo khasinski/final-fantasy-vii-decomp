@@ -19,7 +19,7 @@ bio flip_large pair_position bio bio_start
 bioga1 dispatch flip_texture bioga1 bioga1_start
 bioga2 dispatch flip_texture bioga2 bioga2_start
 biora dispatch flip_large launch_4 biora
-blaster burst dispatch flip_8000 blaster blaster_beam blaster_blast blaster_start
+blaster blaster blaster_beam blaster_blast blaster_head blaster_start burst dispatch flip_8000
 blaver braver dispatch_data flip_large launch_0 pair
 boost dispatch_data impact_battle_exact boost
 brand dispatch_data flip_large brand brand_start
@@ -231,7 +231,7 @@ spade1 card card_begin card_motion dispatch geometry select
 spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle spade2_heal
 spark select dispatch_null geometry spark_flash spark
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape
-stop clock_face clock_hand clock_rim clock_start dispatch select
+stop clock_face clock_hand clock_rim clock_start dispatch select stop_start
 sumi flip sumi sumi_start
 suna flip sequence_suna suna_cone suna_pollen
 tail debris_short dispatch flip sequence_geki tail tail_beam

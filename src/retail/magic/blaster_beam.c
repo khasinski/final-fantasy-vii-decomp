@@ -1,28 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "blaster.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicBlastEffect;
-
-extern MagicBlastEffect g_BattleEffectSlots[];
 extern s16 g_MagicBeamLevel;
 extern SVECTOR g_MagicBeamRotation;
 extern ModelRenderDesc g_MagicBeam;
-extern MATRIX g_MagicBurstBasis;
-
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 // Reaches the target after six frames.
 void MagicDrawBeam(void) {
