@@ -87,7 +87,7 @@ void MagicUpdateQuake(void) {
                 }
             }
         }
-        BattlePlaySoundAtActor(0xFA, effect->target, 0x40);
+        BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 26 && effect->frame < 33) {
         for (i = 0; i < TARGET_COUNT; i++) {

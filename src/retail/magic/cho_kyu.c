@@ -166,7 +166,7 @@ void MagicUpdateHado(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        BattlePlaySoundAtActor(0x18B, effect->caster, 0x40);
+        BattlePlaySoundAtActor(0x18B, effect->caster, AKAO_PAN_CENTER);
     }
     if (effect->frame < 16) {
         for (i = 0; i < 4; i++) {
@@ -192,10 +192,10 @@ void MagicUpdateHado(void) {
         child->velocity.vx = effect->velocity.vx;
         child->velocity.vy = effect->velocity.vy;
         child->velocity.vz = effect->velocity.vz;
-        BattlePlaySoundAtActor(0x176, effect->caster, 0x40);
-        if (effect->frame == 20) {
-            BattleEffectRegister(MagicDrawFlare);
-        }
+        BattlePlaySoundAtActor(0x176, effect->caster, AKAO_PAN_CENTER);
+    }
+    if (effect->frame == 20) {
+        BattleEffectRegister(MagicDrawFlare);
     }
     if (effect->frame == 54) {
         BattleFixedPointRampUpdateInit(0, 16);
@@ -224,7 +224,7 @@ void MagicUpdateHado(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattlePlaySoundAtActor(0xFA, -1, 0x40);
+        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 21) {
         g_BattleCameraTarget.vy += 16 - effect->frame % 2 * 32;

@@ -26,7 +26,8 @@ void MagicUpdateTrail(void) {
     if (g_BattlePaused) {
         return;
     }
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicTrailWork->matrix);
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m,
+                                &g_MagicTrailWork->matrix);
     SetRotMatrix(&g_MagicTrailWork->matrix);
     SetTransMatrix(&g_MagicTrailWork->matrix);
     RotTrans(&g_MagicBladeEnds[0], &g_MagicTrailWork->hilt, &g_MagicTrailWork->flag);

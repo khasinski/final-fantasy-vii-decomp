@@ -8,10 +8,15 @@ typedef struct {
     s16 startFrame; // of what is only updated: the target
     s16 frame;
     SVECTOR pos;
-    s16 velocityX;
-    s16 angle; // of what flies: the velocity along y
-    s16 roll;  // of what flies: the velocity along z
-    s16 pad12;
+    union {
+        SVECTOR velocity; // of the dust
+        struct {
+            s16 pad0;
+            s16 angle; // around the target
+            s16 roll;
+            s16 pad6;
+        } turn;
+    } u;
     s16 size;
     s16 depth;
     s16 pad18[4];

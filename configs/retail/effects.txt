@@ -3,11 +3,11 @@ aeroga dispatch flip aeroga aeroga_start aeroga_wind
 alex alex alex_beams alex_blast alex_jets alex_model alex_morph alex_pit alex_rise alex_rubble alex_shake alex_smoke alex_start alex_sub_pool camera dispatch_data duration kujata_ground_wave model_prims render_target_fade script_alex sprite
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
-angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset angermax_spark
+angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_update
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_sink render_target_35 antlion_pit antlion_sand antlion_start antlion_vortex
 aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start atomic_light atomic_path
-awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start awa_reset awa_stream pink_sparks
+awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start pink_sparks awa_path
 ayasii dispatch select kusai
 bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start bacume_path bacume_spark
 beam select beam_start geometry_272 beam
@@ -24,16 +24,16 @@ blaver braver dispatch_data flip_large launch_0 pair
 boost dispatch_data impact_battle_exact boost
 brand dispatch_data flip_large brand brand_start
 break flip_large break break_start
-brizag dispatch select brizag_falling brizag_falling_faces brizag_rotate brizag_draw_falling brizag_burst brizag_burst_faces brizag_ice brizag_spike brizag_spikes brizag_attack brizag_draw_burst brizag_pillar brizag_spike_fade
-brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_line brizag2_glint brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake brizag2_flare brizag2_pillar
-bushin2 dispatch_data flip_table scene_matrix bushin2_drops bushin2_impact bushin2_rings bushin2_slashes bushin2_impacts bushin2_sparks bushin2_pillars bushin2_pool bushin2_scene bushin2_start bushin2_update bushin2_vortex
+brizag dispatch select brizag_falling brizag_burst brizag_ice brizag_spike brizag_spikes brizag_attack brizag_pillar
+brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake brizag2_flare brizag2_pillar
+bushin2 dispatch_data flip_table scene_matrix bushin2_rings bushin2_slashes bushin2_impacts bushin2_sparks bushin2_pillars bushin2_pool bushin2_scene bushin2_start bushin2_update bushin2_vortex
 carel dispatch flip_large carel carel_start
-catastro camera dispatch_data duration ease_signed model_prims script catastro_splash catastro_flash catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_flare catastro_caster catastro_start catastro_shake catastro_render_target catastro_line catastro_move catastro_wave
+catastro camera dispatch_data duration ease_signed model_prims script catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_caster catastro_start catastro_render_target catastro_line catastro_move catastro_wave
 cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact chi chi_start
 chikasui dispatch eruption eruption_path eruption_start flip path
 cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view cho_kyu_ring cho_kyu_halo cho_kyu_ball cho_kyu
-climb dispatch_data flip_large climb climb_trail climb_start climb_reset climb_draw_trail
+climb dispatch_data flip_large climb climb_trail climb_start climb_update
 club1 card card_begin card_motion card_trigger dispatch geometry select queik club1_resolve
 club2 card card_begin card_motion club2 club2_ring dispatch geometry select club2_club
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
@@ -46,8 +46,8 @@ daisenp select daisenp daisenp_start daisenp_wind
 deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_rays deadsef_sequence deadsef_split deadsef_prims
 death dispatch_data geometry select death_ribbon death_blade death death_fan death_trail
 debaria select debaria_model dispatch debaria
-debucho camera dispatch_data duration script_alex sprite debucho debucho_start debucho_ring
-dejon dispatch flip_large dejon dejon_start dejon_reset dejon_dying
+debucho camera dispatch_data duration script_alex sprite debucho debucho_start
+dejon dispatch flip_large dejon dejon_start dejon_dying dejon_update
 dethfo dispatch select dethfo
 dethper dispatch geometry select dethper_model dethper
 dia dispatch flip targets view dia
@@ -70,22 +70,22 @@ faiga dispatch select faiga
 faiga2 dispatch select model_cue firaga2
 flame flip_large flame flame_start
 flea dispatch select flare_rays flare_sparks flare_spell
-freeze dispatch flip_8000 launch_0 freeze freeze_ring freeze_start freeze_flare
+freeze dispatch flip_8000 launch_0 freeze freeze_ring freeze_start
 frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start frog_smoke
 fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare fullcare_start
-gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground gaisei_copy gaisei_find_vertices
+gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground gaisei_find_vertices
 gaishu dispatch_data flip gaishu gaishu_start gaishu_glow
 garyu dispatch_pair_data garyu_tornado garyu garyu_start garyu263 garyu_start263 garyu_tornado263 select_garyu
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
 geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_start sequence_geki
-geki2 dispatch flip impact_exact_2800 targets view geki2 geki2_wave geki2_start geki2_reset geki2_spark geki2_jp debris_short_detached shockwave_15 geki2_start_jp
+geki2 dispatch flip impact_exact_2800 targets view geki2 geki2_wave geki2_start geki2_spark geki2_jp debris_short_detached shockwave_15 geki2_update geki2_update_jp
 gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
-goblinp dispatch select goblinp goblinp_hit goblinp_start goblinp_sparks goblinp_update
-gospel camera dispatch_data duration follow script_gospel sprite gospel_chunk gospel_column gospel_dome gospel_flame gospel_ground gospel_hit gospel_light gospel_particles gospel_rain gospel_rings gospel_sequence gospel_splash gospel_start gospel_burst gospel_drop
+goblinp dispatch select goblinp
+gospel camera dispatch_data duration follow script_gospel sprite gospel_chunk gospel_column gospel_dome gospel_flame gospel_ground gospel_hit gospel_light gospel_particles gospel_rain gospel_rings gospel_sequence gospel_start
 gravide flip_f000 launch_8 gravide
-graviga1 pair_position graviga1 graviga1_streaks graviga1_start graviga1_streak
+graviga1 pair_position graviga1 graviga1_start
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
 gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000 grenade grenade_start

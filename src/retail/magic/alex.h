@@ -53,7 +53,7 @@ typedef struct {
 #define ALEX_MODEL 3
 #define ALEX_TARGET_Z 5000 // the middle of the targets in the scene
 #define CRACK_COUNT 100
-#define GTE_CLIP_FLAGS 0x60000 // SZ3/OTZ saturated or divide overflow
+#define SUB_EFFECT_COUNT 200
 
 extern AlexEffect g_BattleEffectSlots[];
 extern SVECTOR g_BattleCameraPos;
@@ -64,7 +64,6 @@ extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
-extern u8 g_BattleStageHideFlags;
 
 // The pit: the ground sinks from pose to pose. It has its own ordering table and lies behind everything.
 extern AlexVertBuf g_MagicPitModel;
@@ -77,8 +76,8 @@ extern s32 g_MagicPitPage;
 extern POLY_F4 g_MagicPitCover[2][4];
 extern AlexPitWork* g_MagicPitWork;
 
-extern AlexSubSlot g_MagicSubSlots[200];
-extern void (*g_MagicSubFuncs[200])();
+extern AlexSubSlot g_MagicSubSlots[SUB_EFFECT_COUNT];
+extern void (*g_MagicSubFuncs[SUB_EFFECT_COUNT])();
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern SpriteRenderDesc g_MagicSmokeDesc2;
 extern SpriteAnim g_MagicSmokeAnim;

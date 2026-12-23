@@ -27,7 +27,6 @@ typedef struct {
 } MagicRainEffect;
 
 extern MagicRainEffect g_BattleEffectSlots[];
-extern s16 g_BattleStageFade;
 extern SpriteRenderDesc g_MagicSplash;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextDrop;
@@ -155,5 +154,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginRain);
     g_MagicTargets = targets;
     g_MagicNextDrop = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x9D);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9D);
 }

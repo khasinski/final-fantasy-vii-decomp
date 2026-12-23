@@ -18,7 +18,7 @@ extern Bushin2HitSpriteEffect g_BattleEffectSlots[];
 extern void MagicDrawHitSprite(void);
 
 void MagicSpawnHitSprites(void) {
-    Bushin2HitSpriteEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2HitSpriteEffect* effect = CURRENT_EFFECT;
     Bushin2HitSpriteEffect* child;
     s16 radius;
 

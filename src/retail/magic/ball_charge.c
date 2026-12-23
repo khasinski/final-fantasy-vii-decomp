@@ -7,7 +7,7 @@ extern u_long g_MagicTexture[];
 
 // The light in the hand of the caster.
 void MagicDrawCharge(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 5) {
@@ -36,7 +36,7 @@ void MagicDrawCharge(void) {
 
 // Gather light for fifteen frames, then start a ball for every target.
 void MagicUpdateCharge(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     MagicBallEffect* child;
 
     if (g_BattlePaused) {
@@ -46,7 +46,7 @@ void MagicUpdateCharge(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCharge)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[8], &child->pos);
         child->depthBias = -g_BattleModels[effect->caster].collisionRadius;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&child->pos), 0x13F);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x13F);
     }
     if (effect->frame == 15) {
         MagicAnimationRegister(effect->target, effect->caster, 0, MagicAttachTarget);

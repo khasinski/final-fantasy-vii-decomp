@@ -20,7 +20,7 @@ typedef struct {
     s16 height;
     s16 scale;
     s16 pad16;
-    s16 target; // of a page of puffs: its first;
+    s16 firstPuff; // of the puffs of a frame: the first in the pool
     s16 pad1A[3];
 } MagicSmokeEffect;
 
@@ -40,7 +40,7 @@ void MagicDrawPuffs(void) {
     s32 i;
 
     g_MagicPuff.frameIndex = effect->frame;
-    puff = effect->target;
+    puff = effect->firstPuff;
     for (i = 0; i < 4; i++) {
         BattleSetBillboardMatrix(&g_MagicPuffs[puff].pos, g_MagicPuffs[puff].scale, -(g_MagicPuffs[puff].scale >> 2));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -70,7 +70,7 @@ void MagicUpdateSmoke(void) {
     if (effect->frame >= 2 && effect->frame < 33) {
         puff = g_MagicNextPuff;
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffs)];
-        puffs->target = puff;
+        puffs->firstPuff = puff;
         for (i = 0; i < 4; i++) {
             scale = rand() % 4096 + 2048;
             g_MagicPuffs[puff].pos.vx = effect->pos.vx + rand() % effect->width - effect->radius;

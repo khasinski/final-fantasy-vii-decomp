@@ -25,7 +25,7 @@ extern s32 g_MagicCraterBlastModel[];
 
 // The blast spreads over the ground: out of white in ten frames, then into black.
 void MagicDrawCrater(void) {
-    MagicCraterEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCraterEffect* effect = CURRENT_EFFECT;
     MATRIX* view = CRATER_VIEW;
     s32 fade = effect->frame;
 

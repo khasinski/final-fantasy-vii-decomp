@@ -13,7 +13,7 @@ typedef struct {
 extern Bushin2PillarEffect g_BattleEffectSlots[];
 
 void MagicDrawBushinPillar(void) {
-    Bushin2PillarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2PillarEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 
@@ -58,7 +58,7 @@ void MagicDrawBushinPillar(void) {
 }
 
 void MagicDrawBushinWaveA(void) {
-    Bushin2PillarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2PillarEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 
@@ -83,7 +83,7 @@ void MagicDrawBushinWaveA(void) {
 }
 
 void MagicDrawBushinWaveB(void) {
-    Bushin2PillarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2PillarEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 

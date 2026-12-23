@@ -17,7 +17,7 @@ void MagicDrawBurst(void);
 
 // One comet of the shower, from the sky behind the caster down to its own spot.
 void MagicUpdateComet(void) {
-    MagicCometEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* child;
     VECTOR back;
     s32 i;
@@ -74,7 +74,7 @@ void MagicUpdateComet(void) {
 
 // Darken the stage, drop a comet every ten frames and walk down the hit list.
 void MagicUpdateShower(void) {
-    MagicCometEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* child;
     MagicSequenceEvent* event;
     s32 frame;

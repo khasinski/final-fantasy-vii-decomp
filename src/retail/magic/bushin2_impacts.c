@@ -14,8 +14,11 @@ typedef struct {
 
 extern Bushin2ImpactEffect g_BattleEffectSlots[];
 
+extern SpriteRenderDesc g_MagicImpact;
+extern s32 g_MagicImpactFrameCount; // of its animation
+
 void MagicDrawBushinHit(void) {
-    Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
     MATRIX unused[2];
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
@@ -36,7 +39,7 @@ void MagicDrawBushinHit(void) {
 }
 
 void MagicDrawBushinSpark(void) {
-    Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSparkDesc.frameIndex = effect->frame;
@@ -69,5 +72,19 @@ void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
         child->vel.vz = (rcos(angle) * speed) >> 12;
         child->scale = rand() % 0x1800 + 0x1000;
         child->vel.vy = velY;
+    }
+}
+
+void MagicDrawImpact(void) {
+    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
+
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_MagicImpact.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicImpact, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->frame++;
+        if (effect->frame == g_MagicImpactFrameCount) {
+            effect->startFrame = EFFECT_DONE;
+        }
     }
 }

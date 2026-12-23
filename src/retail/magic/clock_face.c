@@ -4,8 +4,6 @@
 
 extern s32 g_MagicClockFaceModel[];
 
-void BattleQueueTargetImpact(u32 target);
-
 void MagicDrawClockFace(void) {
     MagicClockEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     SVECTOR rotation;

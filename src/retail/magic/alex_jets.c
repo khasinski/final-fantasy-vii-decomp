@@ -55,7 +55,7 @@ void MagicUpdateDampedSmoke(void) {
 
 void MagicUpdateDampedSubSmoke(AlexSubSlot* slot) {
     MagicSetSpriteMatrix(&slot->pos, slot->scale, 0);
-    g_MagicSmokeDesc2.frameIndex = ((slot->frame * (u8)g_MagicSmokeAnim.frameCount) / 10) | 0x8000;
+    g_MagicSmokeDesc2.frameIndex = ((slot->frame * (u8)g_MagicSmokeAnim.frameCount) / 10) | SPRITE_CLUT_BIAS;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc2, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;

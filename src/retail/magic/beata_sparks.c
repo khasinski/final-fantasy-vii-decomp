@@ -51,7 +51,7 @@ void MagicAddSpark(MagicSparkWork* work, SVECTOR* pos, SVECTOR* from) {
     gte_ldv0(pos);
     gte_rtps();
     gte_stflg(&work->flag);
-    if (work->flag & 0x60000) {
+    if (work->flag & GTE_CLIP_FLAGS) {
         return;
     }
     gte_stsxy(&work->head);

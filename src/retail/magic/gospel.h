@@ -29,7 +29,6 @@ extern MagicGospelEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicScene;
 extern s32 g_MagicHitTargets;
-extern u8 g_BattleStageHideFlags;
 
 MagicParticle* MagicAddParticle(MagicParticleTask task);
 

@@ -21,20 +21,20 @@ void MagicMoveCaster(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame + 1;
-        if (frame < 54) {
-        } else if ((frame -= 54) < 10) {
+        if (frame < PHASE_DRAW) {
+        } else if ((frame -= PHASE_DRAW) < PHASE_JUMP) {
             if (frame == 0) {
                 BattleEffectRegister(MagicAddSparkles);
             }
             g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - frame * 2000;
-        } else if ((frame -= 10) < 19) {
-        } else if ((frame -= 19) < 115) {
+        } else if ((frame -= PHASE_JUMP) < PHASE_WAIT) {
+        } else if ((frame -= PHASE_WAIT) < PHASE_BEAM) {
             if (frame == 49) {
                 g_BattleActorStates[g_MagicCaster].flags |= ACTOR_HIDDEN;
-            } else if (frame == 114) {
+            } else if (frame == PHASE_BEAM - 1) {
                 g_BattleActorStates[g_MagicCaster].flags &= ~ACTOR_HIDDEN;
             }
-        } else if ((frame -= 115) < 10) {
+        } else if ((frame -= PHASE_BEAM) < PHASE_LAND) {
             g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - JUMP_HEIGHT;
         } else {
             BattleEffectRegister(MagicAddSparkles);

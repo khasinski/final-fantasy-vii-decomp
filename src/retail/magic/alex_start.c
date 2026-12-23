@@ -27,5 +27,5 @@ void MagicStart(s32 targets, s32 caster) {
         MagicSpawnCamera(g_MagicCameraFar, &g_MagicPlace, caster);
     }
     BattleEffectRegister(MagicUpdateAlexander);
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

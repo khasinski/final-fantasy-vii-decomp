@@ -15,7 +15,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     direction.vy = effect->velocity.vy - effect->pos.vy;
     direction.vz = effect->velocity.vz - effect->pos.vz;
     BattleMatrixFromDirection(&direction, &g_MagicHeading);
-    BattlePlaySoundAtActor(0x62, caster, 0x40);
+    BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
 }
 
 void MagicStart(s32 targets, s32 caster) {

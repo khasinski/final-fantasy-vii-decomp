@@ -7,7 +7,7 @@ extern BattleSpriteDesc g_MagicBallGlow;
 
 // One afterimage of the ball.
 void MagicDrawBall(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     s32 depth = BattleSetBillboardMatrix(&effect->pos, 0xD00, 0)->t[2];
 
     if (depth > 0) {
@@ -26,7 +26,7 @@ void MagicDrawBall(void) {
 
 // Fly for eight frames and leave an afterimage in each of them.
 void MagicUpdateBall(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     MagicBallEffect* child;
 
     if (!g_BattlePaused) {
@@ -43,7 +43,7 @@ void MagicUpdateBall(void) {
 
 // The glow brightens for twenty frames while it shrinks, then keeps its brightness.
 void MagicDrawBallGlow(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     s32 time = effect->frame;
     s16 scale = -(time * 0x3000) / 40 + 0x3000;
     s32 frame = time;

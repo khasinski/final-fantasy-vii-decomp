@@ -24,7 +24,8 @@ void MagicDrawOrb(void) {
     g_MagicOrb.frameIndex = effect->frame;
     depth = BattleSetBillboardMatrix(&effect->pos, 0x800, 0)->t[2];
     if (depth > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        // Takes the content of the bucket for its address, a mistake of the original.
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
@@ -40,7 +41,7 @@ void MagicDrawDome(void) {
     s32 depth = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 4))->t[2];
 
     if (depth > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
@@ -98,7 +99,7 @@ void MagicUpdateShot(void) {
         orb->scale = 0x200;
         orb->growth = 720;
         BattleQueueTargetImpact(effect->target);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1E);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -112,5 +113,5 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 24;
     effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 24;
     effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 24;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[caster].rootTrans), 0x50);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[caster].rootTrans), 0x50);
 }

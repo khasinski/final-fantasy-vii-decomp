@@ -38,7 +38,7 @@ void MagicDrawFallingIce(void) {
         }
         ICE_MODEL->color = level;
         ICE_MODEL->model = g_MagicIce;
-        ICE_MODEL->flags = MODEL_SEMI_TRANS | 0x80;
+        ICE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         ICE_MODEL->uvOffset = 0;
         ICE_MODEL->tpage = 0x20;
         ICE_MODEL->clut = 0;
@@ -102,7 +102,7 @@ void MagicDrawBurstingIce(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        if (effect->frame < 2) {
+        if (effect->frame < 2) { // always true here; without the test the registers differ
             level = 0x1000 - effect->frame * 2048;
             if (level < 0) {
                 level = 0;
@@ -112,7 +112,7 @@ void MagicDrawBurstingIce(void) {
         }
         ICE_MODEL->color = level;
         ICE_MODEL->model = g_MagicIce;
-        ICE_MODEL->flags = MODEL_SEMI_TRANS | 0x80;
+        ICE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         ICE_MODEL->uvOffset = 0;
         ICE_MODEL->tpage = 0x20;
         ICE_MODEL->clut = 0;

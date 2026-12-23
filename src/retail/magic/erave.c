@@ -97,7 +97,7 @@ void MagicUpdateAttack(void) {
         g_BattleModels[g_MagicSource].rootRot.vy = g_MagicNextPos.pad;
     }
     if (effect->frame == g_MagicHitFrames[effect->u.attack.hit] && effect->u.attack.hit < HIT_COUNT) {
-        event = BattleEventQueuePush(10);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event[0] = effect->u.attack.target;
         event[8] = effect->u.attack.hit;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHit)];
@@ -112,7 +112,8 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == g_MagicSoundFrames[effect->u.attack.sound]) {
         BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[10], &effect->pos);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), g_MagicSounds[effect->u.attack.sound]);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos),
+                          g_MagicSounds[effect->u.attack.sound]);
         effect->u.attack.sound++;
     }
     g_BattleModels[g_MagicSource].rootTrans = g_MagicSourcePos;

@@ -7,7 +7,6 @@
 #define WAVE_STEP 768
 #define PUSH_RANGE 2000
 #define PUSH_HEIGHT 500
-#define CLIP_FLAGS 0x60000
 #define GREY_GT4 ((0x3C << 24) | 0x808080)
 
 typedef struct {
@@ -29,7 +28,7 @@ extern s32 g_MagicWaveZ;
 extern SVECTOR g_MagicWavePoints[WAVE_COLUMNS + 1][WAVE_ROWS + 1];
 extern MagicWaveTile g_MagicWaveTiles[WAVE_COLUMNS][WAVE_ROWS];
 
-void MagicRenderCatastroStage(SVECTOR* pos, RECT* rect);
+void MagicRenderStage(SVECTOR* pos, RECT* rect);
 
 // Takes the picture of the stage and lays it on a flat grid.
 void MagicInitWave(SVECTOR* pos, RECT* screen) {
@@ -40,7 +39,7 @@ void MagicInitWave(SVECTOR* pos, RECT* screen) {
     s32 k;
 
     pos->vy = ReadGeomScreen() * 24;
-    MagicRenderCatastroStage(pos, screen);
+    MagicRenderStage(pos, screen);
     for (i = 0; i < WAVE_COLUMNS; i++) {
         for (j = 0; j < WAVE_ROWS; j++) {
             tile = &g_MagicWaveTiles[i][j];
@@ -85,7 +84,7 @@ void MagicDrawWave(SVECTOR* pos) {
                      g_MagicWaveTiles[i][j].corners[2]);
             gte_rtpt();
             gte_stflg(&g_MagicWaveWork->flag);
-            if (!(g_MagicWaveWork->flag & CLIP_FLAGS)) {
+            if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                 gte_stsxy3(&g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x0,
                            &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x1,
                            &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x2);

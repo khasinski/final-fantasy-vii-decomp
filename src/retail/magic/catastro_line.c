@@ -23,7 +23,7 @@ extern CatastroLineWork* g_MagicLineWork;
 extern MATRIX g_MagicLineMatrix;
 
 void MagicDrawLine(void) {
-    CatastroLineSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    CatastroLineSlot* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
     LINE_F2* line;
@@ -62,7 +62,7 @@ void MagicDrawLine(void) {
         (long*)&g_MagicLineWork->p, (long*)&g_MagicLineWork->flag
     );
 
-    if ((g_MagicLineWork->flag & 0x60000) == 0) {
+    if ((g_MagicLineWork->flag & GTE_CLIP_FLAGS) == 0) {
         line->tag = 0x03000000;
         *(u32*)&line->r0 = 0x40FFFFFF;
         AddPrim(&g_cDb->ot[g_MagicLineWork->otz >> 2], line);

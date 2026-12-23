@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flame.h"
 
-extern s16 g_BattleCurrentTargetMask;
 extern s32 g_MagicStyle;
 extern MagicFlame g_MagicFlames[FLAME_COUNT];
 extern SpriteRenderDesc g_MagicFire;
@@ -12,30 +11,28 @@ extern SVECTOR g_MagicRightMuzzle;
 extern SVECTOR g_MagicLeftMuzzle;
 extern MagicHandWork* g_MagicHandWork;
 
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
-
 void MagicStart(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_RED;
     MagicStartRight(targets, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1DE);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1DE);
 }
 
 void MagicStartRightBlue(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_BLUE;
     MagicStartRight(g_BattleCurrentTargetMask, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), 0x1FA);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), 0x1FA);
 }
 
 void MagicStartLeftBlue(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_BLUE;
     MagicStartLeft(g_BattleCurrentTargetMask, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), 0x1FA);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), 0x1FA);
 }
 
 void MagicStartBothRed(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_RED;
     MagicStartBoth(targets, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1DE);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1DE);
 }
 
 void MagicStartBothBlue(s32 targets, s32 caster) {
@@ -46,13 +43,13 @@ void MagicStartBothBlue(s32 targets, s32 caster) {
 void MagicStartBothMixed(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_MIXED;
     MagicStartBoth(targets, caster);
-    BattleAkaoCommand(0x21, BattleEntityGetStereoPan(targets), 0x1DE, 0x1FA);
+    BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattleEntityGetStereoPan(targets), 0x1DE, 0x1FA);
 }
 
 void MagicStartMuzzlesRed(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_RED;
     MagicStartMuzzles(targets, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1DE);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1DE);
 }
 
 void MagicDrawFlame(MagicFlame* flame) {
@@ -61,7 +58,7 @@ void MagicDrawFlame(MagicFlame* flame) {
     g_MagicFirePos->vx = flame->pos.vx + ((flame->reach.vx * sway) >> 12);
     g_MagicFirePos->vy = flame->pos.vy + ((flame->reach.vy * sway) >> 12) + flame->height;
     g_MagicFirePos->vz = flame->pos.vz + ((flame->reach.vz * sway) >> 12);
-    g_MagicFire.frameIndex = flame->frame * 10 / flame->lifetime | 0x8000;
+    g_MagicFire.frameIndex = flame->frame * 10 / flame->lifetime | SPRITE_CLUT_BIAS;
     g_MagicFire.clutBias = flame->clut;
     BattleSetBillboardMatrix(g_MagicFirePos, 0x1800, -0x180);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFire, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -163,9 +160,9 @@ void MagicUpdateStream(void) {
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->startFrame);
-        if (effect->frame == HIT_FRAME) {
-            effect->startFrame = EFFECT_DONE;
-        }
+    }
+    if (effect->frame == HIT_FRAME) {
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
@@ -207,9 +204,9 @@ void MagicUpdateBoth(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        if (effect->frame == HIT_FRAME) {
-            effect->startFrame = EFFECT_DONE;
-        }
+    }
+    if (effect->frame == HIT_FRAME) {
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
@@ -259,9 +256,9 @@ void MagicUpdateMuzzles(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        if (effect->frame == HIT_FRAME) {
-            effect->startFrame = EFFECT_DONE;
-        }
+    }
+    if (effect->frame == HIT_FRAME) {
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }

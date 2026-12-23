@@ -8,7 +8,7 @@ extern u8 g_MagicPage[];
 // The second page reuses the texture, which is in VRAM by then. Brightens the stage
 // when the spell is over.
 void MagicFlipPage(void) {
-    MagicPageEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicPageEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = effect->page == 0 ? g_MagicPage : (u8*)g_MagicTexture;
     effect->page ^= 1;

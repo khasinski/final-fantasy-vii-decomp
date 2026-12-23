@@ -7,5 +7,5 @@ void MagicSpawnRocks(s32 target, s32 caster);
 
 void MagicCardResolve(s32 target, s32 caster) {
     MagicSpawnRocks(target, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), 0x47);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0x47);
 }

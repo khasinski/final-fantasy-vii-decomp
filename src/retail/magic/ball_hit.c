@@ -12,7 +12,7 @@ extern SpriteRenderDesc g_MagicBallSparks;
 
 // A turning ring of sixteen lights: 5 frames in, 15 frames bright, 5 frames out.
 void MagicDrawBallRing(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
     SVECTOR unused;
     MATRIX rotation;
@@ -58,7 +58,7 @@ void MagicDrawBallRing(void) {
 }
 
 void MagicDrawBallSparks(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 5) {
@@ -87,7 +87,7 @@ void MagicDrawBallSparks(void) {
 
 // Throw the ball, and surround the target with light when it arrives.
 void MagicUpdateHit(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     MagicBallEffect* child;
     SVECTOR pos;
     SVECTOR unused;
@@ -102,13 +102,13 @@ void MagicUpdateHit(void) {
         child->velocity.vx = (pos.vx - child->pos.vx) / 8;
         child->velocity.vy = (pos.vy - child->pos.vy) / 8;
         child->velocity.vz = (pos.vz - child->pos.vz) / 8;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&child->pos), 0x50);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x50);
     }
     if (effect->frame == 8) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallGlow)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         child->depthBias = -g_BattleModels[effect->target].collisionRadius;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&child->pos), 0x4B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x4B);
     }
     if (effect->frame == 8) {
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &pos);

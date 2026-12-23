@@ -5,6 +5,9 @@ extern SpriteRenderDesc g_MagicFlake;
 extern ModelRenderDesc g_MagicIce;
 extern MATRIX g_MagicIceMatrix;
 
+extern ModelRenderDesc g_MagicFlare;
+extern MATRIX g_MagicFlareMatrix;
+
 // Sinks for 25 frames of the attack, then rushes to its centre.
 void MagicDrawFlake(void) {
     MagicFreezeEffect* effect = CURRENT_EFFECT;
@@ -96,17 +99,17 @@ void MagicDrawIce(void) {
     s32 frame = effect->frame;
 
     if (frame < 5) {
-        g_MagicIce.flags = 0x88;
+        g_MagicIce.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         g_MagicIce.color = -(frame << 12) / 5 + 0x1000;
     } else {
         frame -= 5;
         if (frame < 40) {
-            g_MagicIce.flags = 0x80;
+            g_MagicIce.flags = MODEL_DEPTH_CUE;
             g_MagicIce.color = 0;
         } else {
             frame -= 40;
             if (frame < 15) {
-                g_MagicIce.flags = 0x88;
+                g_MagicIce.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
                 g_MagicIce.color = (frame << 12) / 15;
             } else {
                 effect->startFrame = EFFECT_DONE;
@@ -122,6 +125,47 @@ void MagicDrawIce(void) {
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIce, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+// A flash in front of the scene where the ice appears. It always faces the screen.
+void MagicDrawFlare(void) {
+    MagicFreezeEffect* effect = CURRENT_EFFECT;
+    DVECTOR screen;
+    s32 depth;
+    s32 flag;
+    s32 x;
+    s32 y;
+    s32 frame = effect->frame;
+    s32 scale;
+
+    if (frame < 4) {
+        g_MagicFlare.color = 0;
+        scale = frame * 0x440 + 0x400;
+    } else {
+        frame -= 4;
+        if (frame < 4) {
+            g_MagicFlare.color = frame << 10;
+            scale = 0x1500;
+        } else {
+            effect->startFrame = EFFECT_DONE;
+            return;
+        }
+    }
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
+    RotTransPers(&effect->pos, (s32*)&screen, &depth, &flag);
+    ReadGeomOffset(&x, &y);
+    g_MagicFlareMatrix.t[0] = (screen.vx - x) << 5;
+    g_MagicFlareMatrix.t[1] = (screen.vy - y) << 5;
+    g_MagicFlareMatrix.t[2] = ReadGeomScreen() << 5;
+    g_MagicFlareMatrix.m[0][0] = g_MagicFlareMatrix.m[1][1] = g_MagicFlareMatrix.m[2][2] = scale;
+    SetRotMatrix(&g_MagicFlareMatrix);
+    SetTransMatrix(&g_MagicFlareMatrix);
+    SetFarColor(0, 0, 0);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlare, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

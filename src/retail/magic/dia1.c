@@ -93,7 +93,7 @@ void MagicDrawGem(void) {
     GEM_MODEL->tpage = 0x20;
     GEM_MODEL->clut = 0;
     if (effect->frame >= 24) {
-        GEM_MODEL->flags = 8;
+        GEM_MODEL->flags = MODEL_SEMI_TRANS;
         GEM_MODEL->color = 0x80 - (effect->frame - 24) * 21;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(GEM_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -221,5 +221,5 @@ void MagicCardResolve(s32 target, s32 caster) {
     }
     effect->size = radius;
     g_MagicNextSparkle = 0;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1DB);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1DB);
 }

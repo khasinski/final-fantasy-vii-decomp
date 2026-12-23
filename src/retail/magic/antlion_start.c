@@ -11,9 +11,9 @@ void MagicRegisterTarget(s32 index) {
 
     if ((flags & BATTLE_MODEL_LOADED) && !(flags & BATTLE_MODEL_HIDDEN) && !(flags & BATTLE_MODEL_INACTIVE)) {
         if ((g_MagicTargetMask >> index) & 1) {
-            effect = &g_BattleEffectSlots[BattleEffectRegister(MagicSinkTargetAlt)];
+            effect = &g_BattleEffectSlots[BattleEffectRegister(MagicSwallowTarget)];
         } else {
-            effect = &g_BattleEffectSlots[BattleEffectRegister(MagicSinkTarget)];
+            effect = &g_BattleEffectSlots[BattleEffectRegister(MagicSinkBystander)];
         }
         effect->startFrame = index;
     }
@@ -21,7 +21,7 @@ void MagicRegisterTarget(s32 index) {
 
 // Starts everything at once, after the camera had five frames.
 void MagicUpdateAntlion(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
@@ -37,7 +37,7 @@ void MagicUpdateAntlion(void) {
                     BattleEffectRegister(MagicDrawPitEffect);
                     MagicAnimationRegister(7, 0, 0, MagicRegisterTarget);
                     BattleEffectRegister(MagicSpawnSandParticles);
-                    BattleAkaoCommand(0x22, 0x40, 0x105, 0x17F, 0x27E);
+                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x105, 0x17F, 0x27E);
                 }
             } else {
                 frame -= 30;
@@ -48,7 +48,7 @@ void MagicUpdateAntlion(void) {
                     } else {
                         g_BattleMenuLocked = 0;
                         effect->startFrame = EFFECT_DONE;
-                        BattleAkaoCommand(0x22, 0x40, 0, 0, 0);
+                        BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0, 0, 0);
                     }
                 }
             }

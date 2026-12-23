@@ -53,7 +53,7 @@ void MagicUpdateSonic(void) {
         g_BattleStageFarColor.g = 0;
         g_BattleStageFarColor.b = 0x20;
 #endif
-        BattlePlaySoundAtActor(0xF6, -1, 0x40);
+        BattlePlaySoundAtActor(0xF6, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 54) {
         for (i = 0; i < 10; i++) {
@@ -62,7 +62,7 @@ void MagicUpdateSonic(void) {
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
             }
         }
-        BattlePlaySoundAtActor(0x189, -1, 0x40);
+        BattlePlaySoundAtActor(0x189, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 57 && effect->frame < 64) {
         for (i = 0; i < 10; i++) {

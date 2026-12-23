@@ -4,7 +4,7 @@
 
 // A cloud around the target.
 void MagicDrawCloud(void) {
-    MagicBreathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBreathEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicCloud.frameIndex = effect->frame;
@@ -20,7 +20,7 @@ void MagicDrawCloud(void) {
 
 // A puff that leaves the mouth of the caster.
 void MagicDrawPuff(void) {
-    MagicBreathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBreathEffect* effect = CURRENT_EFFECT;
     VECTOR scale; // prepared but never used
 
     scale.vx = effect->speed;

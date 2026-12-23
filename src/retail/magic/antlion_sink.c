@@ -32,14 +32,14 @@ void MagicUpdateSinkingModel(BattleModel* model, AntlionEffect* effect) {
     CompMatrix(&model->stageMatrix, &g_MagicShadowWork->mat, &g_MagicShadowWork->mat);
     SetRotMatrix(&g_MagicShadowWork->mat);
     SetTransMatrix(&g_MagicShadowWork->mat);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFF], 0x20);
+    BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_ADD);
     g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFF], 0x40);
+    BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
 }
 
 // Those who are not hit sink and come up again.
-void MagicSinkTarget(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicSinkBystander(void) {
+    AntlionEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[effect->startFrame];
     s32 frame;
 
@@ -66,8 +66,8 @@ void MagicSinkTarget(void) {
 }
 
 // A target turns faster and faster on its way to the middle, fades to black and is gone.
-void MagicSinkTargetAlt(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicSwallowTarget(void) {
+    AntlionEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[effect->startFrame];
     BattleWeaponModel* weapon = &g_BattleWeaponModels[effect->startFrame];
     s32 frame;

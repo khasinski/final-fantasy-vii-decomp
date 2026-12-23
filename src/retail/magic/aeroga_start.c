@@ -6,7 +6,7 @@ void MagicSpawnWind(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->target);
     effect->targetIndex = target;
-    BattlePlaySoundAtActor(0xA3, target, 0x40);
+    BattlePlaySoundAtActor(0xA3, target, AKAO_PAN_CENTER);
 }
 
 void MagicStart(s32 targets, s32 caster) {

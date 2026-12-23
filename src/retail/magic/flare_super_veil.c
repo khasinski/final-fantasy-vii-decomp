@@ -13,7 +13,6 @@ typedef struct {
 } MagicSavedColor;
 
 extern MagicSavedColor g_MagicSavedColors[NUM_BATTLE_ACTOR];
-extern u8 g_BattleStageHideFlags;
 
 // Turns the stage and the fighters black for the time of the effect.
 void MagicUpdateVeil(void) {
@@ -30,9 +29,9 @@ void MagicUpdateVeil(void) {
         DpqColor(&color, g_MagicVeilLevel, &color);
         g_MagicVeilColor.cd = 1;
         MagicDrawVeil(color.r, color.g, color.b);
-        g_BattleStageHideFlags |= 7;
+        g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     } else {
-        g_BattleStageHideFlags &= ~7;
+        g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
     }
     if (g_BattlePaused) {
         return;

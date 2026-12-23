@@ -60,7 +60,7 @@ void MagicDrawSplinter(MagicSplinter* splinter) {
     gte_ldv3(&g_MagicSplinterShape[0], &g_MagicSplinterShape[1], &g_MagicSplinterShape[2]);
     gte_rtpt();
     gte_stflg(flag);
-    if (!(*flag & 0x60000)) {
+    if (!(*flag & GTE_CLIP_FLAGS)) {
         color = (splinter->life << 7) / SPLINTER_FRAMES;
         color = 0x22000000 | (color << 16) | (color << 8) | color;
         gte_avsz3();
@@ -115,9 +115,9 @@ void MagicDrawFlash(void) {
     MagicVolleyEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale << 5) >> 12);
-    g_MagicFlash.frameIndex = (effect->frame + 4) | 0x8000;
+    g_MagicFlash.frameIndex = (effect->frame + 4) | SPRITE_CLUT_BIAS;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
-    effect->pos.vy += 0;
+    effect->pos.vy += 0; // stays in place, but is written back
     if (++effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -147,14 +147,14 @@ void MagicDrawBurst(SVECTOR* pos) {
     SetTransMatrix(&matrix);
     for (i = 0; i < BURST_POINTS; i++) {
         radius = rand() % 500 + 1000;
-        points[i].vx = (rsin(i << 9) * radius) >> 12;
-        points[i].vy = (rcos(i << 9) * radius) >> 11;
+        points[i].vx = (rsin(i * (0x1000 / BURST_POINTS)) * radius) >> 12;
+        points[i].vy = (rcos(i * (0x1000 / BURST_POINTS)) * radius) >> 11;
         points[i].vz = 0;
     }
     poly = g_MagicPrimBuffer;
     for (i = 0; i < BURST_POINTS; i++) {
         *(s32*)poly = 0x06000000;
-        gte_ldv3(&points[i], &points[(i + 1) & 7], &g_MagicOrigin);
+        gte_ldv3(&points[i], &points[(i + 1) & (BURST_POINTS - 1)], &g_MagicOrigin);
         gte_rtpt();
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_stdp(&depth);
@@ -239,7 +239,7 @@ void MagicUpdateVolley(void) {
                 MagicDrawBurst(&g_MagicExit);
             }
             if (g_MagicGlassBroken == 0) {
-                BattleAkaoCommand(0x29, BattlePositionToStereoPan(&g_MagicEntry), 0x227);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_MagicEntry), 0x227);
                 g_MagicGlassBroken = 1;
             }
         } else {
@@ -253,7 +253,7 @@ void MagicUpdateVolley(void) {
                 flash->scale = 0x4000;
             }
             if (g_MagicGlassBroken == 0) {
-                BattleAkaoCommand(0x28, BattlePositionToStereoPan(&g_MagicEntry), 0x1E7);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicEntry), 0x1E7);
             }
         }
     }

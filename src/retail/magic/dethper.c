@@ -281,7 +281,7 @@ void MagicStartEmblem(s32 target, s32 caster) {
     SHATTER_WORK->model = g_MagicEmblemModel;
     SHATTER_WORK->emblem = emblem->emblem;
     MagicBreakModel(SHATTER_WORK);
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&emblem->pos), 0x86);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&emblem->pos), 0x86);
 }
 
 void MagicStart(s32 targets, s32 caster) {

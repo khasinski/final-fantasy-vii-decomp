@@ -219,7 +219,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == 40) {
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0x95, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x95, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 37 && effect->frame < 44) {
         for (i = 0; i < 2; i++) {

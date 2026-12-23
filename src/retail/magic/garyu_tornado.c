@@ -165,7 +165,7 @@ void MagicDrawTornado(s32 angle, s32 level) {
                 &g_MagicTornadoWork->rings[ring ^ 1][i], &g_MagicTornadoWork->rings[ring ^ 1][(i + 1) % SEGMENTS],
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicTornadoWork->p,
                 &g_MagicTornadoWork->flag);
-            if (!(g_MagicTornadoWork->flag & 0x60000)) {
+            if (!(g_MagicTornadoWork->flag & GTE_CLIP_FLAGS)) {
                 *(u32*)&prim->r0 = color;
                 AddPrim(&g_cDb->ot[g_MagicTornadoWork->otz >> 2], prim);
             }
@@ -294,7 +294,7 @@ void MagicUpdateTornado(void) {
     SetTransMatrix(&matrix);
     MagicDrawTornado(effect->frame << 7, level);
     g_MagicTornadoPos = effect->pos;
-    g_MagicTornadoPos.pad = width;
+    g_MagicTornadoPos.pad = width; // not set while paused, a mistake of the original
     if (!g_BattlePaused) {
         if (effect->frame >= 32 && effect->frame < 55) {
             for (i = 0; i < 3; i++) {

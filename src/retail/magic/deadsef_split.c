@@ -27,9 +27,12 @@ s32 MagicSplitModel(s32* model, s32 index) {
         for (j = 0; j < 3; j++) {
             RotTrans(MODEL_VERTEX(pool, vertices[j]), &g_MagicSplitWork->world[j], (long*)&g_MagicSplitWork->flag);
         }
-        g_MagicShardPos[index].vx = (g_MagicSplitWork->world[0].vx + g_MagicSplitWork->world[1].vx + g_MagicSplitWork->world[2].vx) / 3;
-        g_MagicShardPos[index].vy = (g_MagicSplitWork->world[0].vy + g_MagicSplitWork->world[1].vy + g_MagicSplitWork->world[2].vy) / 3;
-        g_MagicShardPos[index].vz = (g_MagicSplitWork->world[0].vz + g_MagicSplitWork->world[1].vz + g_MagicSplitWork->world[2].vz) / 3;
+        g_MagicShardPos[index].vx =
+            (g_MagicSplitWork->world[0].vx + g_MagicSplitWork->world[1].vx + g_MagicSplitWork->world[2].vx) / 3;
+        g_MagicShardPos[index].vy =
+            (g_MagicSplitWork->world[0].vy + g_MagicSplitWork->world[1].vy + g_MagicSplitWork->world[2].vy) / 3;
+        g_MagicShardPos[index].vz =
+            (g_MagicSplitWork->world[0].vz + g_MagicSplitWork->world[1].vz + g_MagicSplitWork->world[2].vz) / 3;
         for (j = 0; j < 3; j++) {
             g_MagicShards[index].corners[j].vx = g_MagicSplitWork->world[j].vx - g_MagicShardPos[index].vx;
             g_MagicShards[index].corners[j].vy = g_MagicSplitWork->world[j].vy - g_MagicShardPos[index].vy;
@@ -45,9 +48,15 @@ s32 MagicSplitModel(s32* model, s32 index) {
         for (j = 0; j < 4; j++) {
             RotTrans(MODEL_VERTEX(pool, vertices[j]), &g_MagicSplitWork->world[j], (long*)&g_MagicSplitWork->flag);
         }
-        g_MagicShardPos[index].vx = (g_MagicSplitWork->world[0].vx + g_MagicSplitWork->world[1].vx + g_MagicSplitWork->world[2].vx + g_MagicSplitWork->world[3].vx) / 4;
-        g_MagicShardPos[index].vy = (g_MagicSplitWork->world[0].vy + g_MagicSplitWork->world[1].vy + g_MagicSplitWork->world[2].vy + g_MagicSplitWork->world[3].vy) / 4;
-        g_MagicShardPos[index].vz = (g_MagicSplitWork->world[0].vz + g_MagicSplitWork->world[1].vz + g_MagicSplitWork->world[2].vz + g_MagicSplitWork->world[3].vz) / 4;
+        g_MagicShardPos[index].vx =
+            (g_MagicSplitWork->world[0].vx + g_MagicSplitWork->world[1].vx +
+             g_MagicSplitWork->world[2].vx + g_MagicSplitWork->world[3].vx) / 4;
+        g_MagicShardPos[index].vy =
+            (g_MagicSplitWork->world[0].vy + g_MagicSplitWork->world[1].vy +
+             g_MagicSplitWork->world[2].vy + g_MagicSplitWork->world[3].vy) / 4;
+        g_MagicShardPos[index].vz =
+            (g_MagicSplitWork->world[0].vz + g_MagicSplitWork->world[1].vz +
+             g_MagicSplitWork->world[2].vz + g_MagicSplitWork->world[3].vz) / 4;
         for (j = 0; j < 4; j++) {
             g_MagicShards[index].corners[j].vx = g_MagicSplitWork->world[j].vx - g_MagicShardPos[index].vx;
             g_MagicShards[index].corners[j].vy = g_MagicSplitWork->world[j].vy - g_MagicShardPos[index].vy;
@@ -63,9 +72,12 @@ s32 MagicSplitModel(s32* model, s32 index) {
         for (j = 0; j < 3; j++) {
             RotTrans(MODEL_VERTEX(pool, vertices[j]), &g_MagicSplitWork->world[j], (long*)&g_MagicSplitWork->flag);
         }
-        g_MagicShardPos[index].vx = (g_MagicSplitWork->world[0].vx + g_MagicSplitWork->world[1].vx + g_MagicSplitWork->world[2].vx) / 3;
-        g_MagicShardPos[index].vy = (g_MagicSplitWork->world[0].vy + g_MagicSplitWork->world[1].vy + g_MagicSplitWork->world[2].vy) / 3;
-        g_MagicShardPos[index].vz = (g_MagicSplitWork->world[0].vz + g_MagicSplitWork->world[1].vz + g_MagicSplitWork->world[2].vz) / 3;
+        g_MagicShardPos[index].vx =
+            (g_MagicSplitWork->world[0].vx + g_MagicSplitWork->world[1].vx + g_MagicSplitWork->world[2].vx) / 3;
+        g_MagicShardPos[index].vy =
+            (g_MagicSplitWork->world[0].vy + g_MagicSplitWork->world[1].vy + g_MagicSplitWork->world[2].vy) / 3;
+        g_MagicShardPos[index].vz =
+            (g_MagicSplitWork->world[0].vz + g_MagicSplitWork->world[1].vz + g_MagicSplitWork->world[2].vz) / 3;
         for (j = 0; j < 3; j++) {
             g_MagicShards[index].corners[j].vx = g_MagicSplitWork->world[j].vx - g_MagicShardPos[index].vx;
             g_MagicShards[index].corners[j].vy = g_MagicSplitWork->world[j].vy - g_MagicShardPos[index].vy;
@@ -81,9 +93,15 @@ s32 MagicSplitModel(s32* model, s32 index) {
         for (j = 0; j < 4; j++) {
             RotTrans(MODEL_VERTEX(pool, vertices[j]), &g_MagicSplitWork->world[j], (long*)&g_MagicSplitWork->flag);
         }
-        g_MagicShardPos[index].vx = (g_MagicSplitWork->world[0].vx + g_MagicSplitWork->world[1].vx + g_MagicSplitWork->world[2].vx + g_MagicSplitWork->world[3].vx) / 4;
-        g_MagicShardPos[index].vy = (g_MagicSplitWork->world[0].vy + g_MagicSplitWork->world[1].vy + g_MagicSplitWork->world[2].vy + g_MagicSplitWork->world[3].vy) / 4;
-        g_MagicShardPos[index].vz = (g_MagicSplitWork->world[0].vz + g_MagicSplitWork->world[1].vz + g_MagicSplitWork->world[2].vz + g_MagicSplitWork->world[3].vz) / 4;
+        g_MagicShardPos[index].vx =
+            (g_MagicSplitWork->world[0].vx + g_MagicSplitWork->world[1].vx +
+             g_MagicSplitWork->world[2].vx + g_MagicSplitWork->world[3].vx) / 4;
+        g_MagicShardPos[index].vy =
+            (g_MagicSplitWork->world[0].vy + g_MagicSplitWork->world[1].vy +
+             g_MagicSplitWork->world[2].vy + g_MagicSplitWork->world[3].vy) / 4;
+        g_MagicShardPos[index].vz =
+            (g_MagicSplitWork->world[0].vz + g_MagicSplitWork->world[1].vz +
+             g_MagicSplitWork->world[2].vz + g_MagicSplitWork->world[3].vz) / 4;
         for (j = 0; j < 4; j++) {
             g_MagicShards[index].corners[j].vx = g_MagicSplitWork->world[j].vx - g_MagicShardPos[index].vx;
             g_MagicShards[index].corners[j].vy = g_MagicSplitWork->world[j].vy - g_MagicShardPos[index].vy;

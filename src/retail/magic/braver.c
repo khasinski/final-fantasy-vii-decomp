@@ -37,7 +37,7 @@ extern s32 g_MagicHitFrames;
 // A flash on the raised blade.
 void MagicDrawFlash(void) {
     s32 flag;
-    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame >> 8;
 
     g_MagicFlash.frameIndex = frame;
@@ -62,7 +62,7 @@ void MagicDrawTrail(void) {
     VECTOR tip;
     s32 flag;
     s32 p;
-    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* effect = CURRENT_EFFECT;
     POLY_FT4* prim;
     s32 cur;
     s32 prev;
@@ -88,7 +88,7 @@ void MagicDrawTrail(void) {
             otz = RotAverage4(&g_MagicTrail[cur].hilt, &g_MagicTrail[cur].tip, &g_MagicTrail[prev].hilt,
                               &g_MagicTrail[prev].tip, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                               (long*)&prim->x3, (long*)&p, (long*)&flag);
-            if (!(flag & 0x60000)) {
+            if (!(flag & GTE_CLIP_FLAGS)) {
                 prim->tag = 0x09000000;
                 *(u16*)&prim->u0 = 0x5080; // (128, 80)
                 *(u16*)&prim->u1 = 0x50C0;
@@ -111,7 +111,7 @@ void MagicDrawTrail(void) {
 }
 
 void MagicDrawHit(void) {
-    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame >> 8;
 
     if (frame < g_MagicHitFrames) {
@@ -128,7 +128,7 @@ void MagicDrawHit(void) {
 }
 
 void MagicUpdatePair(void) {
-    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* effect = CURRENT_EFFECT;
     MagicBraverEffect* child;
 
     if (!g_BattlePaused) {
@@ -144,7 +144,7 @@ void MagicUpdatePair(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
             child->depthBias = -g_BattleModels[effect->target].collisionRadius;
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&child->pos), 0x1B);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x1B);
             BattleQueueTargetImpact(effect->target);
             BattleFixedPointRampInit(1);
         }

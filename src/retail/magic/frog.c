@@ -146,7 +146,7 @@ void MagicUpdatePath(void) {
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
     }
     if (effect->frame == 45) {
-        BattlePlaySoundAtActor(0x134, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x134, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 45 && effect->frame < 65) {
         for (i = 0; i < 5; i++) {
