@@ -182,8 +182,8 @@ void MagicDrawShortClaw(void) {
     count = trail->count - 1;
     radius = effect->radius;
     reach = effect->reach;
-    if (count > 15) {
-        count = 15;
+    if (count > SHORT_TRAIL_LENGTH - 1) {
+        count = SHORT_TRAIL_LENGTH - 1;
     }
     index = trail->write - 1;
     if (index < 0) {
