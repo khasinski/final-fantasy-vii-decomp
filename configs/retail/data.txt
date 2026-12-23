@@ -309,3 +309,4 @@ src/retail/condor/unit_ai.c
 src/retail/condor/unit_move.c
 src/retail/condor/collision.c
 src/retail/condor/files.c
+src/retail/condor/place.c
