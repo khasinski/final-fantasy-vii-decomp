@@ -65,7 +65,7 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
     matrix.t[2] += offset.vz;                                                                                          \
     SetTransMatrix(&matrix)
 
-#define INIT_SHURIKEN(desc)                                                                                              \
+#define INIT_SHURIKEN(desc)                                                                                            \
     (desc)->model = g_MagicWeaponResource;                                                                             \
     SHURIKEN->flags = MODEL_DEPTH_CUE;                                                                                 \
     SHURIKEN->uvOffset = 0;                                                                                            \
@@ -73,7 +73,7 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
     SHURIKEN->tpage = 0;                                                                                               \
     SHURIKEN->clut = 0
 
-#define DRAW_SHURIKEN(desc)                                                                                              \
+#define DRAW_SHURIKEN(desc)                                                                                            \
     SetFarColor(0, 0, 0);                                                                                              \
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer)
 

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "thunder2.h"
+#include "tail.h"
 
 extern SpriteRenderDesc g_MagicSpike;
 

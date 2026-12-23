@@ -1,22 +1,29 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
+#ifndef RAY_DRAW
+#define RAY_DRAW MagicDrawMainBeam
+#define RAY_MODEL g_MagicBeamModel
+#define RAY_WIDTH 0x800
+#define RAY_FRAMES 10 // before it gets thinner
+#endif
+
 extern SBeamRayEffect g_BattleEffectSlots[];
 
-void MagicDrawMainBeam(void) {
+void RAY_DRAW(void) {
     SBeamRayEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX* mat = (MATRIX*)0x1F800000;
     VECTOR* scale = (VECTOR*)0x1F800020;
     s32 frame = slot->frame;
 
-    if (frame < 10) {
-        scale->vx = scale->vz = 0x800;
+    if (frame < RAY_FRAMES) {
+        scale->vx = scale->vz = RAY_WIDTH;
         scale->vy = 0x800;
     } else {
-        frame -= 10;
+        frame -= RAY_FRAMES;
         if (frame < 5) {
             scale->vy = 0x800;
-            scale->vx = scale->vz = (-(frame << 11)) / 5 + 0x800;
+            scale->vx = scale->vz = -(frame * RAY_WIDTH) / 5 + RAY_WIDTH;
         } else {
             slot->state = -1;
             return;
@@ -36,7 +43,7 @@ void MagicDrawMainBeam(void) {
     mat->t[2] -= (slot->depthBias * scale->vz) >> 12;
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeamModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&RAY_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         slot->frame++;
     }
