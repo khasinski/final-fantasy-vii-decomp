@@ -6,6 +6,8 @@
 // Left: the original reads the camera a second time and masks it with -16. The compiler does both when the
 // variable of the camera is set more than once and a label with two jumps to it stands before the line of top,
 // so a condition was probably there whose result is never used. What it was is not known.
+// Tried without effect: other types of the locals, / 16 * 16 and % 16, the column variable for the camera as well,
+// small helpers, no variables for the camera at all, a volatile camera.
 // The picture of the map is 0x140 by 0x200 and has a texture page for each 0x100 of it. The page
 // has 256 lines, of which the last ones are used for other things.
 s32 CondorDrawMap(u_long* ot) {
