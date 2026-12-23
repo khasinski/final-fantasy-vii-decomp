@@ -1,14 +1,11 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "run.h"
 #include "run_time.h"
-#include "snow.h"
 
 #define SNOW_GOAL_SECTION 278
 
 extern s16 g_SnowTechScore;
 extern s16 g_SnowTimeScore;
-extern s16 g_SnowTotalScore;
-
-void SnowCalcRunScore(void);
 
 // Scores the run once, when the rider passes the goal.
 void SnowCheckGoal(void) {

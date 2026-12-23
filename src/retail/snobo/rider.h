@@ -8,7 +8,6 @@
 #define SNOW_PAD_JUMP SNOW_PAD_CROSS
 #define SNOW_PAD_BRAKE (SNOW_PAD_DOWN | SNOW_PAD_SQUARE)
 
-extern u8 g_SnowSurfaceType;
 extern u8 g_SnowBranch;     // which way the script of the rider goes on
 extern u8 g_SnowScriptFlag; // set by the script, for the code of the state
 

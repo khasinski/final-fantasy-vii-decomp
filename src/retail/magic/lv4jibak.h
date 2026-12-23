@@ -3,12 +3,13 @@
 
 #include "effect.h"
 
-// An arc of lightning grows from the caster to each target and discharges there.
+// An arc of lightning fades in between the caster and each target, then shrinks from the caster's end and discharges at
+// the target.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 radius;
+    s16 radius; // of the target; of a spark: its size
     s16 size;
     s16 arc;
     s16 timer; // the frame at which the state ends

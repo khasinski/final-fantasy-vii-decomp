@@ -62,7 +62,7 @@ dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
-energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy_burst hado_flash beam_head
+energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy hado_flash beam_head
 erave dispatch_data geometry select erave erave_hit
 escape dispatch escape
 esna dispatch flip_large esna esna_start
@@ -129,7 +129,7 @@ kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short 
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start
 kafun flip impact_1800 kafun kafun_start kafun_pollen
-kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
+kakusan dispatch flip impact_exact_2800 targets view kakusan impact_exact
 kama dispatch endpoints flip kama kama_puff kama_sickle kama_start sequence_kama
 kama2 endpoints_6 flip kama2 kama2_sickle kama_puff kama_start sequence_kama
 kien flip sequence_kama kien_slash kien

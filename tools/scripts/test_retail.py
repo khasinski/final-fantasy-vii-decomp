@@ -26,7 +26,7 @@ from extract_assets import (
     unit_size,
     write_assets,
 )
-from magic_assets import Asset, Overlay, check, describe, find_assets
+from magic_assets import LISTING, Asset, Overlay, check, describe, find_assets, stale_rows
 from retail_data import (
     Ranges,
     agrees,
@@ -72,7 +72,7 @@ from retail_match import (
 )
 from spain_revision import descriptions
 
-from retail import BOOT, header, identify, layout, read_directory, unpack
+from retail import BOOT, effect_units, header, identify, layout, read_directory, unpack
 
 
 def fixture(name):
@@ -1046,6 +1046,17 @@ class RetailAssetTest(unittest.TestCase):
             check("magic_test", version, overlay, versions[version], rows)
         with self.assertRaisesRegex(ValueError, "lead elsewhere"):
             check("magic_test", "USA", overlays["USA"], versions["USA"], rows[:1])
+
+    def test_places_have_a_name_of_the_code(self):
+        """A variable that gets another name must get it in the list too, or its content has no place."""
+        self.assertEqual(stale_rows(LISTING.read_text().splitlines(), effect_units()), [])
+        row = "magic_fire2 * {} s32 model g_Gone"
+        with TemporaryDirectory() as tmp:
+            (Path(tmp) / "fire.c").write_text('#include "fire.h"\nextern s32 g_There[];\n')
+            (Path(tmp) / "fire.h").write_text("extern s32* g_Table[4];\n")
+            rows = [row.format(p) for p in ("@", "*g_There+0x4", "*g_Table+0x0", "*g_Lost+0x0", "+")]
+            stale = stale_rows(rows, {"magic_fire2": ["fire"]}, Path(tmp))
+            self.assertEqual(stale, [rows[0], rows[3]])
 
     def test_struct_members(self):
         with TemporaryDirectory() as tmp:

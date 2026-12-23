@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reazer.h"
+#include "effect_prims.h"
 
 // Adds the four sides between the last two rings of corners.
 void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
@@ -30,7 +31,7 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
         *(u32*)&poly->r2 = far;
         *(u32*)&poly->r3 = far;
         setlen(poly, 8);
-        poly->code = 0x3A;
+        poly->code = PRIM_POLY_G4 | PRIM_TRANS;
         addPrim(&g_cDb->ot[otz], poly);
         poly++;
     }
@@ -90,7 +91,7 @@ void MagicDrawTubeEnd(MagicTubeWork* work, s16 radius) {
     *(s32*)&poly->r2 = 0x686868;
     *(s32*)&poly->r3 = 0x686868;
     setlen(poly, 8);
-    poly->code = 0x3A;
+    poly->code = PRIM_POLY_G4 | PRIM_TRANS;
     addPrim(&g_cDb->ot[work->otz >> 2], poly);
     poly++;
     g_MagicPrimBuffer = poly;

@@ -11,8 +11,8 @@ s32 g_LamuStoneModel[] = {
 #include "magic_lamu/g_LamuStoneModel.inc"
 };
 
-s32 g_LamuUnusedModel1[] = {
-#include "magic_lamu/g_LamuUnusedModel1.inc"
+s32 g_LamuUnusedStoneModel[] = {
+#include "magic_lamu/g_LamuUnusedStoneModel.inc"
 };
 
 s32 g_LamuGroundModel[] = {

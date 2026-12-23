@@ -43,7 +43,7 @@ void SnowStoreRecords(void) {
 
 // Ends a scored run.
 void SnowRecordRun(void) {
-    s32 course = g_SnowCourseIdx - 1;
+    s32 course = g_SnowCourseChoice - 1;
 
     if (g_SnowBestTimes[course].value == 0 || g_SnowRunTime.value < g_SnowBestTimes[course].value) {
         g_SnowBestTimes[course].value = g_SnowRunTime.value;
@@ -58,7 +58,7 @@ s32 SnowRecordTrial(void) {
     s32 rank;
     s32 i;
     u32 time = g_SnowRunTime.value;
-    SnowTime* times = g_SnowRecords[g_SnowCourseIdx - 1];
+    SnowTime* times = g_SnowRecords[g_SnowCourseChoice - 1];
 
     for (rank = 0; rank < SNOW_RANKS; rank++) {
         if (times[rank].value == 0 || time < times[rank].value) {
@@ -71,7 +71,7 @@ s32 SnowRecordTrial(void) {
         }
         times[rank].value = time;
         if (rank == 0) {
-            g_SnowBestTimes[g_SnowCourseIdx - 1].value = time;
+            g_SnowBestTimes[g_SnowCourseChoice - 1].value = time;
         }
     }
     return rank;

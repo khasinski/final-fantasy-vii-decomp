@@ -17,7 +17,10 @@ typedef struct {
     s16 pad1E;
 } MagicHeistEffect;
 
+#define MAX_TARGET_RADIUS 1900
 #define CIRCLE_FRAMES 20
+#define THIEF_FRAMES 41
+#define WINGS_DISTANCE 60 // from the thief, reached at 3 a frame
 
 // Where a thief leaves its circle, seen from the camera. From there it flies past the camera.
 enum MagicHeistRoute {
@@ -27,8 +30,6 @@ enum MagicHeistRoute {
     ROUTE_LEFT,
     ROUTE_NEAR,
 };
-
-#define HEIST_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicHeistEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
@@ -75,7 +76,7 @@ void MagicDrawThief(void) {
     offset.vz = 0;
     ApplyMatrix(&view, &offset, (VECTOR*)matrix.t);
     value = effect->frame * 3;
-    offset.vx += value >= 61 ? 60 : value;
+    offset.vx += value > WINGS_DISTANCE ? WINGS_DISTANCE : value;
     ApplyMatrix(&view, &offset, (VECTOR*)wings.t);
     matrix.t[0] += effect->pos.vx;
     matrix.t[1] += effect->pos.vy;
@@ -158,21 +159,21 @@ void MagicDrawThief(void) {
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    HEIST_MODEL->model = g_MagicThiefModel;
-    HEIST_MODEL->flags = MODEL_DEPTH_CUE;
-    HEIST_MODEL->uvOffset = 0;
-    HEIST_MODEL->color = 0;
-    HEIST_MODEL->tpage = 0;
-    HEIST_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(HEIST_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicThiefModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     CompMatrix(&g_BattleWorldView.m, &wings, &view);
     view.t[2] -= effect->frame * 2;
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    HEIST_MODEL->model = g_MagicWingsModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(HEIST_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 41) {
+    SCRATCH_MODEL->model = g_MagicWingsModel;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= THIEF_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -252,6 +253,17 @@ void MagicUpdateShape(void) {
     effect->frame++;
 }
 
+// Another thief like the first one, which starts at a different angle.
+#define SPAWN_THIEF(effect, first, startAngle)                                                                         \
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawThief)];                                               \
+    effect->pos = first->pos;                                                                                          \
+    effect->tilt = effect->angle = effect->spin = effect->roll = 0;                                                    \
+    effect->start = startAngle;                                                                                        \
+    effect->radius = first->radius;                                                                                    \
+    effect->size = first->size;                                                                                        \
+    effect->growth = first->growth;                                                                                    \
+    effect->route = ROUTE_NONE
+
 // Four thieves, a quarter turn apart.
 void MagicBeginAnimation(void) {
     MagicHeistEffect* first;
@@ -275,8 +287,8 @@ void MagicBeginAnimation(void) {
     if (count == 1) {
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &first->pos);
         first->radius = g_BattleModels[target].collisionRadius + 0xE0;
-        if (first->radius > 1900) {
-            first->radius = 1900;
+        if (first->radius > MAX_TARGET_RADIUS) {
+            first->radius = MAX_TARGET_RADIUS;
         }
     } else {
         BattleEntityGetCenter(g_MagicTargets, &first->pos);
@@ -288,30 +300,9 @@ void MagicBeginAnimation(void) {
     first->size = 0x400;
     first->growth = 0x100;
     first->route = ROUTE_NONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawThief)];
-    effect->pos = first->pos;
-    effect->tilt = effect->angle = effect->spin = effect->roll = 0;
-    effect->start = 0x400;
-    effect->radius = first->radius;
-    effect->size = first->size;
-    effect->growth = first->growth;
-    effect->route = ROUTE_NONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawThief)];
-    effect->pos = first->pos;
-    effect->tilt = effect->angle = effect->spin = effect->roll = 0;
-    effect->start = 0x800;
-    effect->radius = first->radius;
-    effect->size = first->size;
-    effect->growth = first->growth;
-    effect->route = ROUTE_NONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawThief)];
-    effect->pos = first->pos;
-    effect->tilt = effect->angle = effect->spin = effect->roll = 0;
-    effect->start = 0xC00;
-    effect->radius = first->radius;
-    effect->size = first->size;
-    effect->growth = first->growth;
-    effect->route = ROUTE_NONE;
+    SPAWN_THIEF(effect, first, 0x400);
+    SPAWN_THIEF(effect, first, 0x800);
+    SPAWN_THIEF(effect, first, 0xC00);
     MagicSetShape(g_MagicFlyShape);
 }
 

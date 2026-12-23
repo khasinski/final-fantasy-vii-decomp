@@ -11,7 +11,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR velocity; // of a feather and a ray: the rotation; of the bird: where its head is
     s16 scale;
     s16 spin;
     s16 pad18[4];

@@ -14,6 +14,26 @@ extern ModelRenderDesc g_MagicCocoon;
 extern ModelRenderDesc g_MagicCocoonGlow;
 extern MATRIX g_MagicCocoonMat;
 
+// Scratchpad work areas
+#define SCRATCH_MAT ((MATRIX*)0x1F800000)
+
+typedef struct {
+    MATRIX matrix;
+    VECTOR inner;
+    VECTOR outer;
+} IfleetShellWork;
+
+#define SHELL_WORK ((IfleetShellWork*)0x1F800000)
+
+typedef struct {
+    MATRIX place;
+    MATRIX view;
+    SVECTOR direction;
+    VECTOR pos;
+} IfleetChargeWork;
+
+#define CHARGE_WORK ((IfleetChargeWork*)0x1F800000)
+
 #define INNER_SCALE 0x1A00
 #define OUTER_SCALE 0x1C00
 
@@ -23,13 +43,10 @@ extern SVECTOR g_MagicShellAngles;
 void ScaleMatrixL(MATRIX* matrix, VECTOR* scale);
 
 #define CHARGE_VERTICES 137
-#define VIEW_MATRIX ((MATRIX*)0x1F800020)
 
 extern ModelRenderDesc g_MagicCharge;
 extern MATRIX g_MagicChargeMat;
 extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
-
-#define SCRATCH_MAT ((MATRIX*)0x1F800000)
 
 #define VIEW_WIDTH 320
 #define VIEW_HEIGHT 166
@@ -97,6 +114,13 @@ extern MATRIX* g_MagicFireballView;
 #define BURN_LENGTH 15
 #define IMPACT_LENGTH 15
 
+// Of single parts.
+#define PILLAR_GROW_LENGTH 10
+#define PILLAR_FADE_LENGTH 5
+#define SHOCK_LENGTH 5 // twice: as it is, then fading
+#define RING_LENGTH 10 // twice: fading in, then out
+#define SPARK_LENGTH 15
+
 typedef struct {
     MATRIX matrix;
     VECTOR pos;
@@ -127,7 +151,7 @@ void MagicDrawSpark(void) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     otz = RotTransPers(&effect->pos, (long*)&prim->x0, &p, &flag);
-    if ((u16)prim->x0 < 320 && (u16)prim->y0 < 166) {
+    if ((u16)prim->x0 < VIEW_WIDTH && (u16)prim->y0 < VIEW_HEIGHT) {
         if (!(flag & GTE_CLIP_FLAGS)) {
             SetTile(prim);
             prim->r0 = 255;
@@ -157,7 +181,7 @@ void MagicDrawSpark(void) {
 // The ball of fire that Ifrit comes out of. It grows and changes its shape.
 void MagicDrawCocoon(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
-    MATRIX* scratch = (MATRIX*)0x1F800000;
+    MATRIX* scratch = SCRATCH_MAT;
     s32 frame = effect->frame;
     SVECTOR* shape;
     SVECTOR* vertex;
@@ -209,19 +233,19 @@ void MagicDrawCocoon(void) {
 
 void MagicDrawPillar(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
-    MATRIX* scratch = (MATRIX*)0x1F800000;
+    MATRIX* scratch = SCRATCH_MAT;
     s32 frame = effect->frame;
 
-    if (frame < 10) {
+    if (frame < PILLAR_GROW_LENGTH) {
         g_MagicPillarModel.color = 0;
-        g_MagicPillarMat.m[0][0] = g_MagicPillarMat.m[2][2] = (frame * 0x800) / 10 + 0x2000;
-        g_MagicPillarMat.m[1][1] = (frame * 0x3000) / 10;
+        g_MagicPillarMat.m[0][0] = g_MagicPillarMat.m[2][2] = (frame * 0x800) / PILLAR_GROW_LENGTH + 0x2000;
+        g_MagicPillarMat.m[1][1] = (frame * 0x3000) / PILLAR_GROW_LENGTH;
     } else {
-        frame -= 10;
-        if (frame < 5) {
+        frame -= PILLAR_GROW_LENGTH;
+        if (frame < PILLAR_FADE_LENGTH) {
             g_MagicPillarMat.m[0][0] = g_MagicPillarMat.m[2][2] = 0x2800;
             g_MagicPillarMat.m[1][1] = 0x3000;
-            g_MagicPillarModel.color = (frame << 12) / 5;
+            g_MagicPillarModel.color = (frame << 12) / PILLAR_FADE_LENGTH;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -242,9 +266,9 @@ void MagicDrawPillar(void) {
 // Two shells of fire around Ifrit, which rise, then grow and fade out.
 void MagicDrawShells(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
-    MATRIX* scratch = (MATRIX*)0x1F800000;
-    VECTOR* inner = (VECTOR*)0x1F800020;
-    VECTOR* outer = (VECTOR*)0x1F800030;
+    MATRIX* scratch = &SHELL_WORK->matrix;
+    VECTOR* inner = &SHELL_WORK->inner;
+    VECTOR* outer = &SHELL_WORK->outer;
     s32 frame = effect->frame;
     s32 height;
     s32 growth;
@@ -301,23 +325,24 @@ void MagicDrawShells(void) {
 
 void MagicDrawShockwave(void) {
     IfleetScaledEffect* effect = (IfleetScaledEffect*)CURRENT_EFFECT;
-    MATRIX* scratch = (MATRIX*)0x1F800000;
+    MATRIX* scratch = SCRATCH_MAT;
     s32 frame = effect->frame;
 
-    if (frame < 5) {
+    if (frame < SHOCK_LENGTH) {
         g_MagicShockModel.color = 0;
     } else {
-        frame -= 5;
-        if (frame < 5) {
-            g_MagicShockModel.color = (frame << 12) / 5;
+        frame -= SHOCK_LENGTH;
+        if (frame < SHOCK_LENGTH) {
+            g_MagicShockModel.color = (frame << 12) / SHOCK_LENGTH;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    g_MagicShockMat.m[0][0] = g_MagicShockMat.m[1][1] = ((effect->width - 0x300) * effect->frame) / 10 + 0x300;
-    g_MagicShockMat.m[2][2] = ((effect->height - 0x300) * effect->frame) / 10 + 0x300;
+    g_MagicShockMat.m[0][0] = g_MagicShockMat.m[1][1] =
+        ((effect->width - 0x300) * effect->frame) / (SHOCK_LENGTH * 2) + 0x300;
+    g_MagicShockMat.m[2][2] = ((effect->height - 0x300) * effect->frame) / (SHOCK_LENGTH * 2) + 0x300;
     g_MagicShockMat.t[0] = effect->pos.vx;
     g_MagicShockMat.t[1] = effect->pos.vy;
     g_MagicShockMat.t[2] = effect->pos.vz;
@@ -334,9 +359,9 @@ void MagicDrawShockwave(void) {
 // The wall of fire that Ifrit pushes over the targets. Sparks and shock waves come off it.
 void MagicDrawCharge(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
-    MATRIX* placeMatrix = (MATRIX*)0x1F800000;
-    SVECTOR* direction = (SVECTOR*)0x1F800040;
-    VECTOR* place = (VECTOR*)0x1F800048;
+    MATRIX* placeMatrix = &CHARGE_WORK->place;
+    SVECTOR* direction = &CHARGE_WORK->direction;
+    VECTOR* place = &CHARGE_WORK->pos;
     s32 frame = effect->frame;
     IfleetEffect* child;
     SVECTOR* vertex;
@@ -351,9 +376,9 @@ void MagicDrawCharge(void) {
         return;
     }
     CompMatrix(&g_MagicPlace, &g_MagicChargeMat, placeMatrix);
-    CompMatrix(&g_BattleWorldView.m, placeMatrix, VIEW_MATRIX);
-    SetRotMatrix(VIEW_MATRIX);
-    SetTransMatrix(VIEW_MATRIX);
+    CompMatrix(&g_BattleWorldView.m, placeMatrix, &CHARGE_WORK->view);
+    SetRotMatrix(&CHARGE_WORK->view);
+    SetTransMatrix(&CHARGE_WORK->view);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (effect->frame % 2 == 0) {
@@ -361,8 +386,8 @@ void MagicDrawCharge(void) {
             child->pos.vx = g_MagicChargeMat.t[0];
             child->pos.vy = g_MagicChargeMat.t[1];
             child->pos.vz = g_MagicChargeMat.t[2] - 1000;
-            child->velocity.vx = rand() % 256 + 0x300;
-            child->velocity.vy = rand() % 512 + 0x400;
+            ((IfleetScaledEffect*)child)->width = rand() % 256 + 0x300;
+            ((IfleetScaledEffect*)child)->height = rand() % 512 + 0x400;
         }
         SetRotMatrix(placeMatrix);
         SetTransMatrix(placeMatrix);
@@ -381,7 +406,7 @@ void MagicDrawCharge(void) {
             child->velocity.vx = place->vx;
             child->velocity.vy = place->vy;
             child->velocity.vz = place->vz;
-            child->frame = 15;
+            child->frame = SPARK_LENGTH;
         }
         effect->frame++;
     }
@@ -428,7 +453,7 @@ void MagicSpawnFlames(void) {
     }
 }
 
-// The heat of the fire: for ten frames a red copy of the picture lies over the scene, cut into strips that
+// The heat of the fire: for a moment a red copy of the picture lies over the scene, cut into strips that
 // swing sideways.
 void MagicDrawHeat(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
@@ -515,7 +540,7 @@ void MagicDrawHeat(void) {
     if (frame < FADE_LENGTH) {
         level = frame * 127 / FADE_LENGTH + 128;
     } else if ((frame -= FADE_LENGTH) < FADE_LENGTH) {
-        level = frame * -127 / FADE_LENGTH + LEFT_WIDTH;
+        level = frame * -127 / FADE_LENGTH + 255;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -666,19 +691,19 @@ void MagicDrawRing(void) {
     s32 angle;
     s32 s;
 
-    if (frame < 10) {
-        g_MagicRingModel.color = (-(frame << 12)) / 10 + 0x1000;
+    if (frame < RING_LENGTH) {
+        g_MagicRingModel.color = (-(frame << 12)) / RING_LENGTH + 0x1000;
     } else {
-        frame -= 10;
-        if (frame < 10) {
-            g_MagicRingModel.color = (frame << 12) / 10;
+        frame -= RING_LENGTH;
+        if (frame < RING_LENGTH) {
+            g_MagicRingModel.color = (frame << 12) / RING_LENGTH;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    angle = (effect->frame << 12) / 20;
+    angle = (effect->frame << 12) / (RING_LENGTH * 2);
     s = (effect->scale * (((rsin(angle / 4) * 0x3000) >> 12) + 0x1000)) >> 12;
     g_MagicRingWork->scale.vx = g_MagicRingWork->scale.vz = s;
     g_MagicRingWork->scale.vy = effect->scale;

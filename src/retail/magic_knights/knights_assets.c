@@ -11,12 +11,12 @@ s32 g_KnightsTunnelAModel[] = {
 #include "magic_knights/g_KnightsTunnelAModel.inc"
 };
 
-s32 g_KnightsUnusedModel1[] = {
-#include "magic_knights/g_KnightsUnusedModel1.inc"
+s32 g_KnightsUnusedSquareAModel[] = {
+#include "magic_knights/g_KnightsUnusedSquareAModel.inc"
 };
 
-s32 g_KnightsUnusedModel2[] = {
-#include "magic_knights/g_KnightsUnusedModel2.inc"
+s32 g_KnightsUnusedSquareBModel[] = {
+#include "magic_knights/g_KnightsUnusedSquareBModel.inc"
 };
 
 s32 g_KnightsOutRayModel[] = {

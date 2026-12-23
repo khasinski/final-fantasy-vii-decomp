@@ -3,8 +3,6 @@
 #include "snow.h"
 #include "run_time.h"
 
-// On the first course every kind of prop has its own copy of the routine that blinks and removes it after a hit. On the
-// second one all of them use SnowPropFallen.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_SNOWMAN_VEL_X -0x1260
 #define SNOW_SNOWMAN_VEL_Z -0x1A40
@@ -48,16 +46,16 @@ void SnowPropSnowman(SnowProp* prop) {
                     piece->init.model = prop->init.model + 2;
 #ifdef SNOW_SECOND_COURSE
                     switch (prop->init.param[0]) {
-                    case SNOWMAN_AMBUSHER:
+                    case SNOW_SNOWMAN_AMBUSHER:
                         SnowSpawnAmbusher(prop);
                         break;
-                    case SNOWMAN_THROWN_RACER:
+                    case SNOW_SNOWMAN_THROWN_RACER:
                         SnowSpawnThrownRacer(prop);
                         break;
-                    case SNOWMAN_RUNNER_LEFT:
+                    case SNOW_SNOWMAN_RUNNER_LEFT:
                         SnowSpawnHiddenRacer(prop, 0);
                         break;
-                    case SNOWMAN_RUNNER_RIGHT:
+                    case SNOW_SNOWMAN_RUNNER_RIGHT:
                         SnowSpawnHiddenRacer(prop, 1);
                         break;
                     }
@@ -90,8 +88,6 @@ void SnowPropBounce(SnowProp* prop) {
 
 #ifndef SNOW_SECOND_COURSE
 void SnowPropSnowmanFade(SnowProp* prop) {
-    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
-        prop->active = 0;
-    }
+    SnowFadeAfterHit(prop);
 }
 #endif

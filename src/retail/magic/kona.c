@@ -4,11 +4,14 @@
 #define FLASH_FRAMES 100
 #define THREAD_FRAMES 32
 #define RING_FRAMES 30
+#define RING_SPAWN_FRAMES 20 // with new puffs
+#define RING_START 48
+#define HIT_FRAME 70
+#define ATTACK_FRAMES 80
 
 extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[];
-extern void* g_BattlePrim;
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 extern s32 g_MagicOrbFrameCount; // of its animation
@@ -79,7 +82,7 @@ void MagicDrawRing(void) {
     g_MagicRing.color = effect->frame * 128;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 20) {
+        if (effect->frame < RING_SPAWN_FRAMES) {
             for (i = 0; i < 2; i++) {
                 angle = rand() % 4096;
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
@@ -183,17 +186,17 @@ void MagicUpdatePath(void) {
         distance.vz = effect->velocity.vz - child->pos.vz;
         child->speed = SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) / 24;
     }
-    if (effect->frame == 70) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame == 48) {
+    if (effect->frame == RING_START) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
         BattlePlaySoundAtActor(0x19B, effect->target, 0);
     }
-    if (++effect->frame == 80) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

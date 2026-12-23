@@ -1,10 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "phoenix.h"
+#include "effect_prims.h"
 #include "phoenix_work.h"
 
 extern SpriteRenderDesc g_MagicBurstSprite;
 
-// All the sparks of the last explosion.
+// All the sparks of the explosion.
 void MagicDrawBurst(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -13,10 +14,10 @@ void MagicDrawBurst(void) {
 
     frame = effect->frame;
     if (frame < 5) {
-        *(u32*)&g_MagicBurstSprite.color = 0x2E808080;
+        *(u32*)&g_MagicBurstSprite.color = FT4_GREY_TRANS;
         scale = frame * 0x1000 / 5;
     } else if ((frame -= 5) < 20) {
-        *(u32*)&g_MagicBurstSprite.color = 0x2E808080;
+        *(u32*)&g_MagicBurstSprite.color = FT4_GREY_TRANS;
         scale = 0x1000;
     } else {
         frame -= 20;

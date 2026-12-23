@@ -13,7 +13,7 @@ extern SpriteRenderDesc g_MagicSmoke;
 void MagicRandomOffset(s32 low, s32 range, SVECTOR* out);
 void MagicDrawDebris(void);
 
-// Leaves the tube in a small arc, then lights its engine and flies on with a trail of smoke.
+// Leaves the tube in a small arc, then flies on four times as fast with a trail of smoke.
 void MagicDrawMissile(void) {
     MATRIX matrix;
     MATRIX view;

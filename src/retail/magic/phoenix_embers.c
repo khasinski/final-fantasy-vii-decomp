@@ -1,16 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "phoenix.h"
+#include "effect_prims.h"
 
 extern SpriteRenderDesc g_MagicEmber;
 
-// Drifts slower and slower and then fades.
+// Rises slower and slower and then fades.
 void MagicDrawEmber(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
     if (frame < 10) {
-        *(u32*)&g_MagicEmber.color = 0x2E808080;
+        *(u32*)&g_MagicEmber.color = FT4_GREY_TRANS;
     } else if ((frame -= 10) < 5) {
         g_MagicEmber.color.r = g_MagicEmber.color.g = g_MagicEmber.color.b = -(frame * 128) / 5 + 128;
     } else {
@@ -26,7 +27,7 @@ void MagicDrawEmber(void) {
     }
 }
 
-// Three embers a frame, somewhere under the bird.
+// Three embers a frame, in a ring under the bird.
 void MagicAddEmbers(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicPhoenixEffect* ember;

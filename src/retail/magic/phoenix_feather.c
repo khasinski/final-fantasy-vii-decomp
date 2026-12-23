@@ -1,12 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "phoenix.h"
+#include "effect_prims.h"
 
 #define SEGMENTS 8
 #define SEGMENT_HEIGHT 1000
 
 extern SVECTOR g_MagicFeatherCorners[4];
 
-// A tall strip that opens, sways and closes.
+// A tall strip that opens, then leans over and closes.
 void MagicDrawFeather(void) {
     MATRIX* matrix = (MATRIX*)0x1F800000;
     s32* otz = (s32*)0x1F800040;
@@ -55,7 +56,7 @@ void MagicDrawFeather(void) {
             (long*)p, (long*)flag);
         if (!(*flag & GTE_CLIP_FLAGS)) {
             prim->tag = 5 << 24;
-            *(u32*)&prim->r0 = 0x2A408080;
+            *(u32*)&prim->r0 = (PRIM_POLY_F4 | PRIM_TRANS) << 24 | 0x408080;
             AddPrim(&g_cDb->ot[*otz >> 2], prim);
             prim++;
         }

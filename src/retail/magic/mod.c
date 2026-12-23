@@ -186,7 +186,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// Clouds of dust around the target, higher and higher.
+// Clouds of dust around the caster, lower and lower.
 void MagicUpdatePuffs(void) {
     MagicSerpentEffect* effect = CURRENT_EFFECT;
     MagicSerpentEffect* puff;

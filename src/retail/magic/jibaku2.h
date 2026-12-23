@@ -15,13 +15,16 @@ typedef struct {
     s16 caster;
 } MagicBlastEffect;
 
-#define BURST_FLYING 5 // the kind of burst that flies away
+// Kinds of bursts. The first ones come from the caster while it crumbles.
+#define BURST_SMALL_KINDS 4
+#define BURST_FLYING 5 // flies away
+#define BURST_KINDS 7
 
 extern MagicBlastEffect g_BattleEffectSlots[];
 extern MagicBlastEffect g_BattleDetachedSlots[];
 
 void MagicDrawBurst(void);
-void MagicDrawDarkness(void);
+void MagicUpdateDarkness(void);
 void MagicDrawRay(void);
 void MagicDrawSmoke(void);
 

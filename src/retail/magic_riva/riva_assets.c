@@ -27,8 +27,8 @@ s32 g_RivaTidalWaveModel[] = {
 #include "magic_riva/g_RivaTidalWaveModel.inc"
 };
 
-SVECTOR g_RivaUnusedShape1[] = {
-#include "magic_riva/g_RivaUnusedShape1.inc"
+SVECTOR g_RivaUnusedTidalRestShape[] = {
+#include "magic_riva/g_RivaUnusedTidalRestShape.inc"
 };
 
 SVECTOR g_RivaTidalShape[] = {

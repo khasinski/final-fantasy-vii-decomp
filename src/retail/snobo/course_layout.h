@@ -8,6 +8,6 @@ extern u8 g_SnowSectionTiles[];
 extern s32 g_SnowSectionModels[];
 extern s16 g_SnowSectionHeadings[];
 extern u8 g_SnowSectionFlags[];
-extern u8 g_SnowSectionZones[];
+extern u8 g_SnowSectionTilesAhead[];
 
 #endif

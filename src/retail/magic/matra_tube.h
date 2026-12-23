@@ -1,6 +1,6 @@
 // The body of a function that matra.c and reazer_tube.c share. TUBE_SET_MATRIX is how each hands the matrix to the GTE.
 
-// Projects the corners of the tube at its end, or one more length ahead.
+// Projects the corners of the tube at its end, or a quarter of its length further on.
 void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance) {
     if (advance) {
         advance = SquareRoot0(work->length) >> 2;

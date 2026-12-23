@@ -8,7 +8,7 @@
 #define CONDOR_GLYPH_WORD 0x80
 #define CONDOR_GLYPH_EMPTY 0xFF
 
-// The numbers that float up from a unit after a hit.
+// The numbers that float up from a unit that was hurt or healed.
 void CondorUpdatePopups(void) {
     s32 i;
     s16 timer;
@@ -16,7 +16,7 @@ void CondorUpdatePopups(void) {
     for (i = 0; i < CONDOR_POPUPS; i++) {
         if (g_CondorPopups[i].timer != 0) {
             g_CondorPopups[i].timer++;
-            timer = g_CondorPopups[i].timer & 0x7FFF;
+            timer = g_CondorPopups[i].timer & 0xFFFF & ~CONDOR_POPUP_HEAL;
             if (timer == 2) {
                 if (!(g_CondorPopups[i].timer & CONDOR_POPUP_HEAL)) {
                     CondorSetPanelClut(i + CONDOR_PANEL_POPUPS, 0);

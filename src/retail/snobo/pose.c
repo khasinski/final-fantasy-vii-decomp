@@ -52,3 +52,17 @@ void SnowBeginPose(s32 step, s32 frames, s32 curve) {
     g_SnowPoseFramesLeft = frames;
     g_SnowPoseCurve = g_SnowCurves[curve];
 }
+
+// Only the later SNOBO2 builds read the pose length from the script data.
+void SnowCopyPose(s32* dst, const s32* src) {
+    s32 i;
+#ifdef SNOW_VARIABLE_POSE
+    s32 words = g_SnowScriptData->poseWords;
+#else
+    s32 words = SNOW_POSE_WORDS;
+#endif
+
+    for (i = words; --i != -1;) {
+        *dst++ = *src++;
+    }
+}

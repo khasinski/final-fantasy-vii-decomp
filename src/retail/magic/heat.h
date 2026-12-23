@@ -1,3 +1,6 @@
+#ifndef MAGIC_HEAT_H
+#define MAGIC_HEAT_H
+
 #include "effect.h"
 
 // The orb over the caster, what rises from the ground, or the controller.
@@ -21,3 +24,5 @@ void MagicDrawSwirl(void);
 void MagicDrawSpark(void);
 void MagicDrawWave(void);
 void MagicUpdateHeat(void);
+
+#endif

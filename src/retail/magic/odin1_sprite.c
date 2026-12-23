@@ -58,7 +58,7 @@ void* MagicAddSprite(SVECTOR* pos, s32 scale, SpriteRenderDesc* desc, u_long** o
     count = FRAME(quad)->quadCount;
     quad = FRAME(quad)->quads;
     for (i = 0; i < count; i++, quad++) {
-        *(s32*)poly = 0x9000000;
+        poly->tag = 9 << 24;
         *(s32*)&poly->r0 = *(s32*)&desc->color;
         poly->clut = quad->clut;
         poly->tpage = quad->tpage;
@@ -115,7 +115,7 @@ void* MagicAddBand(SVECTOR* from, SVECTOR* to, s32 scale, SpriteRenderDesc* desc
     count = FRAME(quad)->quadCount;
     quad = FRAME(quad)->quads;
     for (i = 0; i < count; i++, quad++) {
-        *(s32*)poly = 0x9000000;
+        poly->tag = 9 << 24;
         *(s32*)&poly->r0 = *(s32*)&desc->color;
         poly->clut = quad->clut;
         poly->tpage = quad->tpage;

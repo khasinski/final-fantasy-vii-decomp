@@ -3,25 +3,12 @@
 
 #define HIT_FRAMES 8
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR vel;
-    s16 pad14[2];
-    s16 scale;
-    s16 fade;
-    s16 pad1C[2];
-} Bushin2ImpactEffect;
-
-extern Bushin2ImpactEffect g_BattleEffectSlots[];
-
 extern SpriteRenderDesc g_MagicImpact;
 extern s32 g_MagicImpactFrameCount; // of its animation
 
 // The flash of the later hits: grows for two frames, then fades.
 void MagicDrawBushinHit(void) {
-    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
+    Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX local; // unused, like `view`: left over, MagicDrawBushinBeam in bushin2_rings.c has them for its model
     MATRIX view;
 
@@ -43,7 +30,7 @@ void MagicDrawBushinHit(void) {
 }
 
 void MagicDrawBushinSpark(void) {
-    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
+    Bushin2Effect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSparkDesc.frameIndex = effect->frame;
@@ -63,7 +50,7 @@ void MagicDrawBushinSpark(void) {
 
 // Sparks along the ground in every direction, all with the same speed upwards.
 void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
-    Bushin2ImpactEffect* child;
+    Bushin2Effect* child;
     s16 i;
     s16 angle;
 
@@ -81,7 +68,7 @@ void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
 }
 
 void MagicDrawImpact(void) {
-    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
+    Bushin2Effect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicImpact.frameIndex = effect->frame;
