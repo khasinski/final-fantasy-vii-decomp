@@ -1,0 +1,124 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "effect.h"
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define COIN_FRAMES 30
+#ifdef RETAIL_JP
+#define COIN_SPIN 0x200
+#else
+#define COIN_SPIN 0x100
+#endif
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 angle;
+    s16 picture;
+    s16 target;
+    s16 pad1A[3];
+} MagicCoinEffect;
+
+extern MagicCoinEffect g_BattleEffectSlots[];
+extern SpriteRenderDesc g_MagicCoin;
+extern s16 g_MagicFlashLevel;
+extern SVECTOR g_MagicPathStart;
+extern void* g_BattlePrim;
+
+// Turns about itself and bounces off the ground.
+void MagicDrawCoin(void) {
+    MagicCoinEffect* effect = CURRENT_EFFECT;
+    MATRIX turn;
+    MATRIX matrix;
+    SVECTOR rotation;
+    s32 flag;
+    s16 level;
+    s16 i;
+
+    for (i = 0; i < 3; i++) {
+        matrix.m[2][i] = 0;
+        matrix.m[1][i] = 0;
+        matrix.m[0][i] = 0;
+    }
+    if (effect->frame < 22) {
+        level = 8;
+    } else {
+        level = COIN_FRAMES - effect->frame;
+    }
+#ifdef RETAIL_JP
+    rotation.vx = rotation.vy = 0;
+    rotation.vz = effect->angle;
+#else
+    rotation.vx = effect->angle;
+    rotation.vy = effect->angle >> 1;
+#endif
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
+    RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);
+    matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = 0x1000;
+    RotMatrixYXZ(&rotation, &turn);
+    MulMatrix(&matrix, &turn);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    g_MagicCoin.frameIndex = effect->picture;
+    g_MagicCoin.color.r = g_MagicCoin.color.g = g_MagicCoin.color.b = level << 4;
+    g_MagicCoin.color.cd = level == 8 ? 0x2C : 0x2E;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCoin, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        if (effect->pos.vy > 0) {
+            effect->pos.vy = 0;
+            effect->velocity.vy *= -1;
+        }
+        effect->velocity.vy += 20;
+        effect->angle += COIN_SPIN;
+        if (++effect->frame == COIN_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicUpdatePath(void) {
+    MagicCoinEffect* effect = CURRENT_EFFECT;
+    MagicCoinEffect* coin;
+    s16 level;
+    s16 angle;
+    s16 speed;
+    s16 i;
+
+    level = (g_MagicFlashLevel * (effect->frame % 2 + 3)) >> 2;
+    g_BattlePrim = BattleAddScreenFlash(level, level, level >> 1);
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame < 16) {
+        g_MagicFlashLevel += 4;
+    }
+    if (effect->frame >= 55) {
+        g_MagicFlashLevel -= 4;
+    }
+    if (effect->frame < 38) {
+        for (i = 0; i < 3; i++) {
+            coin = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCoin)];
+            coin->pos.vx = g_MagicPathStart.vx;
+            coin->pos.vy = g_MagicPathStart.vy;
+            coin->pos.vz = g_MagicPathStart.vz;
+            angle = rand() % 4096;
+            speed = rand() % 200;
+            coin->velocity.vx = (rsin(angle) * speed) >> 12;
+            coin->velocity.vz = (rcos(angle) * speed) >> 12;
+            coin->velocity.vy = -200 - rand() % 200;
+            coin->picture = rand() % 4;
+            coin->angle = rand() % 4096;
+        }
+    }
+    if (effect->frame == 60) {
+        BattleQueueTargetImpact(effect->target);
+    }
+    if (++effect->frame == 70) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}
