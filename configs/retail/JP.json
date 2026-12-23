@@ -12920,6 +12920,35 @@
           "g_MagicPages": "0x801b70e4",
           "g_MagicPrimBuffer": "0x801cf0e4"
         }
+      },
+      "dethper_model": {
+        "size": 3440,
+        "addresses": {
+          ".text": "0x801b048c",
+          "g_MagicShards": "0x801cf0f0"
+        }
+      },
+      "dethper": {
+        "size": 3048,
+        "addresses": {
+          ".text": "0x801b11fc",
+          "MagicAddBrokenModel": "0x801b115c",
+          "MagicBreakModel": "0x801b0854",
+          "MagicGetRotationAxis": "0x801b0074",
+          "MagicRotateAboutAxis": "0x801b0150",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCornerFrames": "0x801b70dc",
+          "g_MagicCornerFront": "0x801b70cc",
+          "g_MagicCornerModel": "0x801b6004",
+          "g_MagicEmblemCount": "0x801cf0ec",
+          "g_MagicEmblemFront": "0x801b70ac",
+          "g_MagicEmblemModel": "0x801b60c8",
+          "g_MagicLightFront": "0x801b70bc",
+          "g_MagicLightModel": "0x801b62cc",
+          "g_MagicPageTask": "0x801cf0e8",
+          "g_MagicPrimBuffer": "0x801cf0e4",
+          "g_MagicTexture": "0x801b1de4"
+        }
       }
     },
     "magic_dia1": {

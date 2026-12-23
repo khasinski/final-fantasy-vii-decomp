@@ -49,7 +49,7 @@ debaria select debaria_model dispatch debaria
 debucho camera dispatch_data duration script_alex sprite
 dejon dispatch flip_large
 dethfo dispatch select
-dethper dispatch geometry select
+dethper dispatch geometry select dethper_model dethper
 dia dispatch flip targets view dia
 dia1 card card_begin card_motion card_trigger dispatch geometry select
 dia2 card card_begin card_motion card_trigger dispatch geometry select
