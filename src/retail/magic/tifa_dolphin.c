@@ -19,8 +19,8 @@ typedef struct {
 extern TifaDolphinEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicDolphinOrigin;
 extern VECTOR g_MagicDolphinRefDir;
-extern s16 g_MagicDolphinH1;
-extern s16 g_MagicDolphinH2;
+extern SVECTOR g_MagicDolphinTop;
+extern SVECTOR g_MagicDolphinBottom;
 extern s32 g_MagicDolphinModel[];
 
 s32 MagicVectorAngle(VECTOR* a, VECTOR* b, VECTOR* axis);
@@ -50,7 +50,7 @@ void MagicDrawDolphinJet(void) {
     rot.vz = 0;
     RotMatrix(&rot, &mat);
     mat.t[0] = pos.vx + ((half * dir.vx) >> 12);
-    mat.t[1] = pos.vy + ((half * dir.vy) >> 12) - g_MagicDolphinH1 + g_MagicDolphinH2;
+    mat.t[1] = pos.vy + ((half * dir.vy) >> 12) - g_MagicDolphinTop.vy + g_MagicDolphinBottom.vy;
     mat.t[2] = pos.vz + ((half * dir.vz) >> 12);
     MulMatrix2(&alignMat, &mat);
     scale.vx = scale.vy = scale.vz = (effect->length << 12) / 840;
