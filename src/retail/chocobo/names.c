@@ -1,7 +1,8 @@
 #include "chocobo_retail.h"
 
+// The prizes in the order of enum ChocoboPrizeId, filled up to CHOCOBO_PRIZE_NAME_LEN letters.
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
-u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
+u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE] = {
     _S("エルメスのくつ　　"),
     _S("カウンター　　　　"),
     _S("まほうカウンター　"),
@@ -29,7 +30,7 @@ u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
 };
 
 #elif defined(RETAIL_PAL_FR)
-u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
+u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE] = {
     _S("Baskets          "),
     _S("Contre-attaque   "),
     _S("Opposition Magie "),
@@ -57,7 +58,7 @@ u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
 };
 
 #elif defined(RETAIL_PAL_DE)
-u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
+u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE] = {
     _S("Sprintschuhe    "),
     _S("Gegenangriff    "),
     _S("Zauberangriff   "),
@@ -85,7 +86,7 @@ u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
 };
 
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
+u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE] = {
     _S("Zapatillas      "),
     _S("Contraataque    "),
     _S("Oposición mágica"),
@@ -113,7 +114,7 @@ u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
 };
 
 #else
-u8 g_ChocoboPrizeNames[24][CHOCOBO_PRIZE_STRIDE] = {
+u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE] = {
     _SF(16, "Sprint Shoes"),
     _SF(16, "Counter"),
     _SF(16, "Magic Counter"),

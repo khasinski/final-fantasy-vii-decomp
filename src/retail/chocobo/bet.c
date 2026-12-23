@@ -16,46 +16,46 @@
 // A bet is the column and the row of its ticket in two decimal digits, or -1.
 #define CURSOR_TICKET (g_ChocoboBetColumn * 10 + g_ChocoboBetRow)
 
-// The labels and icons of the bet menu; the last one is the number of the shown racer.
+// The labels and icons of the bet menu. The comments tell which numbers and texts of the code they stand next to.
 const SPRT g_ChocoboBetSprites[] = {
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 14, 14, 0, 0, getClut(576, 486), 168, 24},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 191, 10, 0, 32, getClut(576, 486), 80, 24},
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 14, 14, 0, 0, getClut(576, 486), 168, 24), // Heading
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 191, 10, 0, 32, getClut(576, 486), 80, 24), // Heading of the right side
 #ifdef CHOCOBO_TRANSLATED
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 40, 136, 31, getClut(576, 486), 64, 10},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 63, 136, 47, getClut(576, 486), 64, 10},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 86, 152, 63, getClut(576, 486), 32, 10},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 11, 155, 216, 63, getClut(576, 486), 32, 13},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 295, 48, 216, 47, getClut(576, 486), 24, 13},
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 194, 40, 136, 31, getClut(576, 486), 64, 10), // Before the speed
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 194, 63, 136, 47, getClut(576, 486), 64, 10), // Before the stamina
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 194, 86, 152, 63, getClut(576, 486), 32, 10), // Before the name
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 11, 155, 216, 63, getClut(576, 486), 32, 13), // Above the prizes
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 295, 48, 216, 47, getClut(576, 486), 24, 13), // Behind the speed
 #else
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 40, 136, 32, getClut(576, 486), 64, 9},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 63, 136, 48, getClut(576, 486), 64, 9},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 86, 152, 64, getClut(576, 486), 32, 9},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 11, 155, 216, 64, getClut(576, 486), 32, 12},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 295, 48, 216, 48, getClut(576, 486), 24, 12},
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 194, 40, 136, 32, getClut(576, 486), 64, 9), // Before the speed
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 194, 63, 136, 48, getClut(576, 486), 64, 9), // Before the stamina
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 194, 86, 152, 64, getClut(576, 486), 32, 9), // Before the name
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 11, 155, 216, 64, getClut(576, 486), 32, 12), // Above the prizes
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 295, 48, 216, 48, getClut(576, 486), 24, 12), // Behind the speed
 #endif
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 290, 218, 216, 32, getClut(576, 486), 32, 12},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 256, 192, 184, 240, getClut(576, 487), 26, 16},
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 290, 218, 216, 32, getClut(576, 486), 32, 12), // Behind the money
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 256, 192, 184, 240, getClut(576, 487), 26, 16), // Above the money
 #ifdef CHOCOBO_TRANSLATED
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 276, 10, 80, 32, getClut(576, 491), 30, 32},
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 276, 10, 80, 32, getClut(576, 491), 30, 32), // Upper right corner
 #else
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 276, 10, 80, 32, getClut(576, 491), 28, 32},
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 276, 10, 80, 32, getClut(576, 491), 28, 32), // Upper right corner
 #endif
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 286, 181, 0, 208, getClut(576, 487), 20, 24},
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 286, 181, 0, 208, getClut(576, 487), 20, 24), // Number of the shown racer
 };
 
 // The labels of the result screen.
 const SPRT g_ChocoboResultSprites[] = {
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 11, 155, 216, 64, getClut(576, 486), 32, 12},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 187, 36, 176, 112, getClut(576, 490), 32, 26},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 187, 68, 176, 143, getClut(576, 490), 32, 24},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 195, 108, 208, 112, getClut(576, 487), 28, 16},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 195, 139, 208, 128, getClut(576, 487), 28, 16},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 195, 168, 176, 176, getClut(576, 487), 28, 16},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 195, 198, 176, 192, getClut(576, 487), 28, 16},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 20, 10, 0, 64, getClut(576, 486), 144, 24},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 220, 37, 0, 88, getClut(576, 488), 24, 16},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 220, 70, 32, 88, getClut(576, 488), 16, 16},
-    {4 << 24, 0x80, 0x80, 0x80, 0x66, 232, 15, 192, 216, getClut(576, 500), 12, 10},
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 11, 155, 216, 64, getClut(576, 486), 32, 12), // Above the prizes
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 187, 36, 176, 112, getClut(576, 490), 32, 26), // First place
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 187, 68, 176, 143, getClut(576, 490), 32, 24), // Second place
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 195, 108, 208, 112, getClut(576, 487), 28, 16), // Third place
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 195, 139, 208, 128, getClut(576, 487), 28, 16), // Fourth place
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 195, 168, 176, 176, getClut(576, 487), 28, 16), // Fifth place
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 195, 198, 176, 192, getClut(576, 487), 28, 16), // Sixth place
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 20, 10, 0, 64, getClut(576, 486), 144, 24), // Heading
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 220, 37, 0, 88, getClut(576, 488), 24, 16), // Above the name of the first
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 220, 70, 32, 88, getClut(576, 488), 16, 16), // Above the name of the second
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 232, 15, 192, 216, getClut(576, 500), 12, 10), // Between both numbers
 };
 
 // Parts of both bet screens. Inline functions would load the buffer address at every use.
@@ -275,7 +275,7 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
         digits[0].v0 = 240;
         digits[0].clut = getClut(576, 487);
         setlen(&digits[0], 3);
-        *(u32*)&digits[0].r0 = GREY_PRIM(0x7C);
+        *(u32*)&digits[0].r0 = GREY_PRIM(PRIM_SPRT_16);
         PRIM.sprt16 = digits[0];
         ADD_PRIM(60);
     } else {
@@ -291,7 +291,7 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
             digits[i].v0 = 240;
             digits[i].clut = getClut(576, 487);
             setlen(&digits[i], 3);
-            *(u32*)&digits[i].r0 = GREY_PRIM(0x7C);
+            *(u32*)&digits[i].r0 = GREY_PRIM(PRIM_SPRT_16);
             number /= 10;
             PRIM.sprt16 = digits[i];
             ADD_PRIM(60);
@@ -633,7 +633,7 @@ void ChocoboDrawBetTickets(s32 betting) {
             TICKET(ticketCards).x0 = TICKET(ticketCards).x2 = i * 34 + 23 - g_ChocoboBetSlots[i][j].width;
             TICKET(ticketCards).x1 = TICKET(ticketCards).x3 = i * 34 + 23 + g_ChocoboBetSlots[i][j].width;
             if (g_ChocoboPlayerRacing && betting) {
-                *(u32*)&TICKET(ticketCards).r0 = GREY_PRIM(0x2E);
+                *(u32*)&TICKET(ticketCards).r0 = GREY_PRIM(PRIM_FT4_SEMI);
                 // A racing player holds all the tickets of his own bird.
                 if (g_ChocoboBetPairs[j * CHOCOBO_BET_COLUMNS + i].first == 0 ||
                     g_ChocoboBetPairs[j * CHOCOBO_BET_COLUMNS + i].second == 0) {
@@ -642,9 +642,9 @@ void ChocoboDrawBetTickets(s32 betting) {
             } else if (i == g_ChocoboBetColumn && j == g_ChocoboBetRow && g_ChocoboBetCursorVisible) {
                 TICKET(ticketCards).r0 = TICKET(ticketCards).b0 = TICKET(ticketCards).g0 =
                     (g_ChocoboBetBlink & 8) ? 0xB0 : 0x50;
-                TICKET(ticketCards).code = 0x2E;
+                TICKET(ticketCards).code = PRIM_FT4_SEMI;
             } else {
-                *(u32*)&TICKET(ticketCards).r0 = GREY_PRIM(0x2E);
+                *(u32*)&TICKET(ticketCards).r0 = GREY_PRIM(PRIM_FT4_SEMI);
             }
             TICKET(ticketCards).u0 = TICKET(ticketCards).u2 = 64;
             TICKET(ticketCards).u1 = TICKET(ticketCards).u3 = 64 + 34;
@@ -684,7 +684,7 @@ void ChocoboDrawBetTickets(s32 betting) {
                 TICKET(ticketPrizes).u1 = TICKET(ticketPrizes).u3 = 208 + 34;
                 TICKET(ticketPrizes).v0 = TICKET(ticketPrizes).v1 = g_ChocoboBetSlots[i][j].prizeGroup * 34 + 144;
                 TICKET(ticketPrizes).v2 = TICKET(ticketPrizes).v3 = g_ChocoboBetSlots[i][j].prizeGroup * 34 + 144 + 34;
-                *(u32*)&TICKET(ticketPrizes).r0 = GREY_PRIM(0x2E);
+                *(u32*)&TICKET(ticketPrizes).r0 = GREY_PRIM(PRIM_FT4_SEMI);
                 addPrim(&g_ChocoboCurBuf->ot[1002], &TICKET(ticketPrizes));
             }
             addPrim(&g_ChocoboCurBuf->ot[1003], &TICKET(ticketPairs));
@@ -730,7 +730,7 @@ static inline void ChocoboShowTicketPrizes(void) {
 // The number of a winning racer at the top of the result screen.
 #define ADD_RACER_NUMBER(racer, left)                                                                                  \
     {                                                                                                                  \
-        *(u32*)&PRIM.sprt.r0 = GREY_PRIM(0x64);                                                                        \
+        *(u32*)&PRIM.sprt.r0 = GREY_PRIM(PRIM_SPRT);                                                                   \
         setlen(&PRIM.sprt, 4);                                                                                         \
         PRIM.sprt.x0 = (left);                                                                                         \
         PRIM.sprt.y0 = 10;                                                                                             \
@@ -795,7 +795,7 @@ void ChocoboBetResult(void) {
             for (j = 0; j < NUM_CHOCOBO; j++) {
                 if (g_ChocoboRacers[j].finishPlace == i + 1) {
                     ChocoboDrawText(g_ChocoboRacers[j].name, 7, 220, g_ChocoboResultRows[i]);
-                    *(u32*)&PRIM.ft4.r0 = GREY_PRIM(0x2E);
+                    *(u32*)&PRIM.ft4.r0 = GREY_PRIM(PRIM_FT4_SEMI);
                     PRIM.ft4.x0 = PRIM.ft4.x2 = 298;
                     PRIM.ft4.x1 = PRIM.ft4.x3 = 298 + 16;
                     PRIM.ft4.y0 = PRIM.ft4.y1 = g_ChocoboResultRows[i];
@@ -859,7 +859,7 @@ void ChocoboBetResult(void) {
             ADD_PRIM(4000);
         }
         g_ChocoboDigitPage.tpage = GetTPage(0, 0, 640, 256);
-        g_ChocoboDigitPage.code = 0x24;
+        g_ChocoboDigitPage.code = PRIM_FT3;
         PRIM.ft3 = g_ChocoboDigitPage;
         ADD_PRIM(31);
         for (i = 0; i < LEN(g_ChocoboResultSprites); i++) {
@@ -893,7 +893,7 @@ void ChocoboDrawPrizes(void) {
         PRIM.ft4.u1 = PRIM.ft4.u3 = 216 + 16;
         PRIM.ft4.v0 = PRIM.ft4.v1 = i * 34 + 152;
         PRIM.ft4.v2 = PRIM.ft4.v3 = i * 34 + 152 + 16;
-        *(u32*)&PRIM.ft4.r0 = GREY_PRIM(0x2E);
+        *(u32*)&PRIM.ft4.r0 = GREY_PRIM(PRIM_FT4_SEMI);
         setlen(&PRIM.ft4, 9);
         ADD_PRIM(2);
     }

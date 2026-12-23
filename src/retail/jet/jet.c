@@ -144,10 +144,12 @@ static Yamada g_JetAssetFiles[4] = {
     JET_DISC_FILE(XBINADR_BIN),
     JET_DISC_FILE(XBIN2_BIN),
 };
+// The first two are set again at the start of the game, but no code reads them.
 static s32 g_JetInitialVolume0 = 0x7F;
 static s32 g_JetInitialVolume1 = 0x7F;
 static s32 g_JetTrackVolume = 0; // of the wheels on the track, silent below JET_START_SPEED
 static s32 g_JetLaserVolume = 0;
+// No code reads the first two.
 static MATRIX g_JetUnusedIdentity0 = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 static MATRIX g_JetUnusedIdentity1 = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 static MATRIX g_JetCameraRollMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
@@ -156,7 +158,7 @@ static VECTOR g_JetCameraPos = {0, 0, 0, 0};
 VECTOR g_JetCameraPosCopy = {0, 0, 0, 0};
 static VECTOR g_JetInitialOffset = {0, 0, 0, 0};
 static VECTOR g_JetDebugOffset = {0, 0, 0, 0};
-static s32 g_JetUnusedPair[2] = {0, 0};
+static s32 g_JetUnusedPair[2] = {0, 0}; // No code reads these eight bytes; the type is a guess.
 
 u16 MINI_Jet(void) {
     s32 unused[2]; // Only the size of the stack frame shows these 8 bytes.
