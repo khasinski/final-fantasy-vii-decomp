@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
+#include "effect.h"
+#include <psxsdk/inline_c.h>
 
 // The quads between two neighbouring points of a trail. All of them fade towards the far colour with
 // the distance from the oldest point.
@@ -18,6 +20,8 @@
     *(s32*)&prim->r3 = lastColorB;                                                                                     \
     setPolyG4(prim);                                                                                                   \
     setSemiTrans(prim, 1)
+
+extern void* g_BattlePrim;
 
 // One quad with an own colour for each of its edges.
 void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
@@ -126,4 +130,107 @@ void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
         prim++;
     }
     g_BattlePrim = prim;
+}
+
+void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
+    LINE_G2* prim = g_BattlePrim;
+    long depthCue;
+    long flag;
+    s32 depth;
+
+    depth = RotTransPers(from, (long*)&prim->x0, &depthCue, &flag);
+    RotTransPers(to, (long*)&prim->x1, &depthCue, &flag);
+    *(s32*)&prim->r0 = color;
+    *(s32*)&prim->r1 = color;
+    setLineG2(prim);
+    setSemiTrans(prim, 1);
+    addPrim(&g_cDb->ot[depth >> 2], prim);
+    prim++;
+    g_BattlePrim = prim;
+}
+
+void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
+    gte_ldv3(v0, v1, v2);
+    gte_rtpt();
+    gte_stsxy3(&ctx->sxy[0], &ctx->sxy[1], &ctx->sxy[2]);
+    gte_stszotz(&ctx->otz);
+}
+
+void MagicProjectRingVerts(HadesDrawCtx* ctx, s32 count) {
+    s32 i;
+
+    gte_ldv0(&g_MagicCircleVerts[0]);
+    gte_rtps();
+    gte_stsxy(&g_MagicCircleSxy[0]);
+    gte_stszotz(&ctx->otz);
+    for (i = 1; i < count; i++) {
+        gte_ldv0(&g_MagicCircleVerts[i]);
+        gte_rtps();
+        g_MagicCircleVerts[i - 1].pad = ctx->otz;
+        gte_stsxy(&g_MagicCircleSxy[i]);
+        gte_stszotz(&ctx->otz);
+    }
+    g_MagicCircleVerts[i - 1].pad = ctx->otz;
+}
+
+void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 radius) {
+    s32 i;
+    s32 step = 0x1000 / count;
+
+    ctx->edge[0].vx = ctx->edge[0].vy = 0;
+    ctx->edge[0].vz = radius;
+    ctx->rot.vx = ctx->rot.vy = ctx->rot.vz = 0;
+    for (i = 0; i < count; i++) {
+        ctx->rot.vy += step;
+        RotMatrix(&ctx->rot, &ctx->mat);
+        ApplyMatrixSV(&ctx->mat, &ctx->edge[0], &ctx->edge[1]);
+        g_MagicCircleVerts[i].vx = center->vx + ctx->edge[1].vx;
+        g_MagicCircleVerts[i].vy = center->vy + ctx->edge[1].vy;
+        g_MagicCircleVerts[i].vz = center->vz + ctx->edge[1].vz;
+    }
+}
+
+void MagicInitRingBufs(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 32; i++) {
+        g_MagicRingBufs[i].head = g_MagicRingBufs[i].tail = g_MagicRingBufs[i].count = g_MagicRingBufs[i].capacity = 0;
+        g_MagicRingBufs[i].lastHead = -1;
+        for (j = 63; j >= 0; j--) {
+            g_MagicRingBufs[i].entries[j] = 0;
+        }
+    }
+}
+
+// Adds the newest point of a trail. When the buffer is full, the oldest one makes room.
+void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point) {
+    s32 tail = trail->tail;
+    s32 last = trail->head;
+    s32 count = trail->count;
+    s32 head;
+    s32 capacity;
+
+    trail->lastHead = last;
+    head = last;
+    capacity = trail->capacity;
+    trail->entries[head++] = point;
+    count++;
+    if (head >= capacity) {
+        head = 0;
+    }
+    if (count >= capacity) {
+        count = capacity;
+    }
+    if (head == tail) {
+        tail++;
+        count--;
+        if (tail >= capacity) {
+            tail = 0;
+        }
+    }
+    trail->head = head;
+    trail->tail = tail;
+    trail->count = count;
+    trail->capacity = capacity;
 }

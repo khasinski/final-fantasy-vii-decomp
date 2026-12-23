@@ -8,5 +8,5 @@ void MagicAttachTarget(s32 target, s32 caster);
 // The clock of the death sentence.
 void MagicCardResolve(s32 target, s32 caster) {
     MagicAttachTarget(target, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), 0x57);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0x57);
 }

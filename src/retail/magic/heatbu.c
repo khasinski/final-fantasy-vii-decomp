@@ -24,6 +24,8 @@ typedef struct {
     s16 pad16[5];
 } MagicBreathEffect;
 
+#define FLAMES_PER_FRAME 1
+
 extern MagicFlameEffect g_BattleEffectSlots[];
 extern s16 g_BattleStageFade;
 extern SpriteRenderDesc g_MagicFlame;
@@ -35,12 +37,13 @@ extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
 
+// Flies to its place in the box, then rises, slows down and fades.
 void MagicDrawFlame(void) {
     MagicFlameEffect* effect = CURRENT_EFFECT;
     u8 level;
 
     if (effect->frame >= 10) {
-        level = -0x80 - (effect->frame - 10) * 16;
+        level = 0x80 - (effect->frame - 10) * 16;
     } else {
         level = 0x80;
     }
@@ -68,6 +71,7 @@ void MagicDrawFlame(void) {
     }
 }
 
+// Breathes flames into the box while the stage glows red.
 void MagicUpdateBreath(void) {
     MagicBreathEffect* effect;
     MagicFlameEffect* flame;
@@ -83,7 +87,7 @@ void MagicUpdateBreath(void) {
     }
     effect = (MagicBreathEffect*)CURRENT_EFFECT;
     if (effect->frame >= 2 && effect->frame < 33) {
-        for (i = 0; i < 1; i++) {
+        for (i = 0; i < FLAMES_PER_FRAME; i++) {
             flame = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
             flame->pos = g_MagicMouth;
             x = effect->pos.vx + rand() % effect->width - effect->radius;
@@ -113,7 +117,7 @@ void MagicUpdateBreath(void) {
         level = 0xA00;
     }
     if (effect->frame == 45) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -121,7 +125,7 @@ void MagicUpdateBreath(void) {
     }
     if (effect->frame >= 55) {
         level = 0;
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0);
         g_BattleStageFarColor.r = 0;
         effect->startFrame = EFFECT_DONE;
     }
@@ -153,5 +157,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginBreath);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x165);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x165);
 }

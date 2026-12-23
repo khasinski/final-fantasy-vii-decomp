@@ -38,7 +38,7 @@ void MagicDrawBand(void) {
         *(u32*)&prim->u3 = right + row + 0x10000;
         *(u32*)&prim->r0 = 0x606060;
         setlen(prim, 9);
-        setcode(prim, 0x2E);
+        setcode(prim, 0x2E); // POLY_FT4, semi-transparent
         start += 1 << 16;
         end += 1 << 16;
         addPrim(&g_cDb->ot[4], prim);

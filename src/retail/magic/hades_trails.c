@@ -5,21 +5,6 @@
 #define CREST_HEIGHT 180
 #define RIBBON_WIDTH 300
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR turn; // vy: the angle about the middle, pad: its change in one frame
-    s16 radius;
-    s16 pad16;
-    s16 rise;
-    s16 pad1A;
-    s16 index;
-    s16 pad1E;
-} HadesTrailEffect;
-
-extern HadesTrailEffect g_BattleEffectSlots[];
-
 // Goes round at the end of the buffer.
 #define TRAIL_STEP(trail, read, next)                                                                                  \
     if (read >= trail->capacity) {                                                                                     \
@@ -32,7 +17,7 @@ extern HadesTrailEffect g_BattleEffectSlots[];
 
 // A tube along the way of something that flies up.
 void MagicUpdateTubeTrail(void) {
-    HadesTrailEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesTrailEffect* slot = &CURRENT_EFFECT->trail;
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];
@@ -73,7 +58,7 @@ void MagicUpdateTubeTrail(void) {
         read++;
     }
     if (slot->frame >= 40) {
-        slot->state = -1;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->pos.vy += slot->rise;
@@ -83,7 +68,7 @@ void MagicUpdateTubeTrail(void) {
 
 // A ribbon with a crest on its outer side, around the middle.
 void MagicUpdateCrestTrail(void) {
-    HadesTrailEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesTrailEffect* slot = &CURRENT_EFFECT->trail;
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     HadesRingBuf* crest = &g_MagicRingBufs[slot->index + 1];
@@ -157,7 +142,7 @@ void MagicUpdateCrestTrail(void) {
         read++;
     }
     if (slot->frame >= 40) {
-        slot->state = -1;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->turn.vy += slot->turn.pad;
@@ -167,7 +152,7 @@ void MagicUpdateCrestTrail(void) {
 
 // A flat ribbon that rises from the ground.
 void MagicUpdateRibbonTrail(void) {
-    HadesTrailEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesTrailEffect* slot = &CURRENT_EFFECT->trail;
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];
@@ -234,7 +219,7 @@ void MagicUpdateRibbonTrail(void) {
         read++;
     }
     if (slot->frame >= 40) {
-        slot->state = -1;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->pos.vy += slot->rise;

@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// meikyo
 #include "effect.h"
 
 #define PARTICLE_COUNT 300
@@ -207,7 +206,7 @@ void MagicUpdateMirrors(void) {
         return;
     }
     if (effect->frame == 60) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 mirror = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMirror)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &mirror->pos);
@@ -220,7 +219,7 @@ void MagicUpdateMirrors(void) {
         BattlePlaySoundAtActor(0x130, -1, 0x40);
     }
     if (effect->frame == 100) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

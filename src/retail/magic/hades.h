@@ -125,13 +125,12 @@ typedef struct {
     s16 vz;
     s16 pad12[2];
     s16 scale;
-} HadesMistParticle;
+} HadesPuffParticle;
 
 // All particles; the memory held the texture until it was uploaded.
 typedef struct {
     union {
-        HadesMistParticle mist[1500];
-        HadesMistParticle puffs[HADES_PUFF_POOLS][HADES_PUFF_COUNT]; // one pool for each source of dust
+        HadesPuffParticle puffs[HADES_PUFF_POOLS][HADES_PUFF_COUNT]; // one pool for each source of dust
         HadesFlowParticle flow[1500];
     } u;
     HadesSmokeParticle smoke[200];
@@ -144,6 +143,181 @@ typedef struct {
     SVECTOR velocity;
 } HadesFlowPoint;
 
+// Of the parts that only count frames
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[14];
+} HadesBaseEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR center;
+    s16 pad0C[10];
+} HadesSequenceEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[4];
+    s16 radius;
+    s16 angle;
+    s16 spin;
+    s16 radiusStep;
+    s16 reach;
+    s16 reachStep;
+    s16 height;
+    s16 heightStep;
+    s16 pad1C[2];
+} HadesFogEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 angle;
+    s16 pad10;
+    s16 spin;
+    s16 scale; // or the radius of the target
+    s16 scaleStep;
+    s16 color;
+    s16 colorFrames; // from one colour to the next
+    s16 unused1C; // set, but nothing reads it
+    s16 pad1E;
+} HadesHitEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad0A[7];
+    s16 fade;
+    s16 speed;
+    s16 pad1C[2];
+} HadesModelEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 rise;
+    s16 pad10[4];
+    s16 floor; // what is lower than this is still hidden
+    s16 floorStep;
+    s16 index;
+    s16 frames;
+} HadesPillarEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[4];
+    s16 tilt;
+    s16 pad0E[2];
+    s16 phase;
+    s16 pad14[6];
+} HadesPotEffect;
+
+// Clouds of dust that start around a point
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 speed;
+    s16 pad10;
+    s16 speedStep;
+    s16 pad14[2];
+    s16 spawnCount; // clouds that start in this frame
+    s16 pad1A;
+    s16 pool;
+    s16 pad1E;
+} HadesPuffsEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 angle;
+    s16 pad10[2];
+    s16 width;
+    s16 widthStep;
+    s16 distance;
+    s16 rise;
+    s16 index;
+    s16 lifetime; // the spawner counts the ribbons per frame here
+} HadesRibbonEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[5];
+    s16 angle;
+    s16 pad10[2];
+    s16 height;
+    s16 heightStep;
+    s16 pad18[4];
+} HadesSmokeEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[8];
+    s16 sideA;
+    s16 sideB;
+    s16 variant;
+    s16 pulse;
+    s16 index;
+    s16 pad1E;
+} HadesFireEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[5];
+    s16 angle;
+    s16 pad10[6];
+    s16 index;
+    s16 pad1E;
+} HadesWaveEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR turn; // vy: the angle about the middle, pad: its change in one frame
+    s16 radius;
+    s16 pad16;
+    s16 rise;
+    s16 pad1A;
+    s16 index;
+    s16 pad1E;
+} HadesTrailEffect;
+
+// The slot of an effect, by what it does
+typedef union {
+    HadesBaseEffect base;
+    HadesSequenceEffect sequence;
+    HadesFogEffect fog;
+    HadesHitEffect hit;
+    HadesModelEffect model;
+    HadesPillarEffect pillar;
+    HadesPotEffect pot;
+    HadesPuffsEffect puffs;
+    HadesRibbonEffect ribbon;
+    HadesSmokeEffect smoke;
+    HadesFireEffect fire;
+    HadesWaveEffect wave;
+    HadesTrailEffect trail;
+} HadesEffect;
+
+extern HadesEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicCircleVerts[]; // pad: the depth on the screen
 extern s32 g_MagicCircleSxy[];
 extern s32 g_MagicPrevCircleSxy[];

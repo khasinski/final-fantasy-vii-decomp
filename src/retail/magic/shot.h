@@ -1,6 +1,12 @@
 #include "effect.h"
 
 // A glowing ball with a tail, and the ring where it hits (koudan1, koudan2).
+
+// Frames from the caster to the target
+#ifndef SHOT_FLIGHT_TIME
+#define SHOT_FLIGHT_TIME 20
+#endif
+
 typedef struct {
     s16 startFrame;
     s16 frame;

@@ -13,9 +13,7 @@ void MagicDrawRay(void) {
     MagicBlastEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 
     for (i = 0; i < 3; i++) {
-        matrix.m[2][i] = 0;
-        matrix.m[1][i] = 0;
-        matrix.m[0][i] = 0;
+        matrix.m[0][i] = matrix.m[1][i] = matrix.m[2][i] = 0;
     }
     rotation.vz = effect->elevation + 0x400;
     rotation.vx = 0;

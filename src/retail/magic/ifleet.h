@@ -3,6 +3,8 @@
 
 #include "effect.h"
 
+#define FLAME_FRAMES 9
+
 typedef struct {
     MATRIX mat;
     VECTOR scale;
@@ -10,7 +12,7 @@ typedef struct {
 
 // A thing that moves on its own: a spark, a flame of the breath, a ring.
 typedef struct {
-    s16 state; // EFFECT_DONE at the end
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of a ring: its rotation
@@ -20,7 +22,7 @@ typedef struct {
 
 // A shock wave or a flame of the ground.
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 width;
@@ -29,7 +31,6 @@ typedef struct {
 } IfleetScaledEffect;
 
 extern IfleetEffect g_BattleEffectSlots[];
-
 extern MATRIX g_MagicPlace;
 extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicPillarModel;
@@ -38,7 +39,7 @@ extern ModelRenderDesc g_MagicShockModel;
 extern MATRIX g_MagicShockMat;
 extern MATRIX g_MagicFlameMat;
 extern SpriteRenderDesc g_MagicFlameDesc;
-extern SpriteAnim* g_MagicFlameAnims[9];
+extern SpriteAnim* g_MagicFlameAnims[FLAME_FRAMES];
 extern ModelRenderDesc g_MagicRingModel;
 extern IfleetRingWork* g_MagicRingWork;
 extern void* g_BattlePrim;

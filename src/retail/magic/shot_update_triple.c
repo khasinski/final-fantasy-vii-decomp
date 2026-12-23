@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+#define SHOT_FLIGHT_TIME 15
 #include "shot.h"
 
 void MagicDrawPuff(void);
@@ -30,9 +31,9 @@ void MagicUpdatePath(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 15;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / SHOT_FLIGHT_TIME;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / SHOT_FLIGHT_TIME;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / SHOT_FLIGHT_TIME;
     }
     if (effect->frame == 20) {
         BattleQueueTargetImpact(effect->target);

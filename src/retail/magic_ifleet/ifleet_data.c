@@ -5,7 +5,7 @@
 #include "../magic/camera_script.h"
 #include "../magic/ifleet.h"
 
-typedef struct IfleetFlightWork IfleetFlightWork; // of ifleet_flight.c
+typedef struct IfleetFlightWork IfleetFlightWork; // of ifleet.c
 typedef struct IfleetMouthWork IfleetMouthWork; // of ifleet.c
 
 extern u_long g_IfleetTexture[];

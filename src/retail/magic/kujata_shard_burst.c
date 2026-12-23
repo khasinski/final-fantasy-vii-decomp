@@ -8,7 +8,7 @@
 
 // Works out where the shards of the crystal fly when it bursts: along the normal of each face.
 void MagicCalcShardBurst(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     u8* vertices = g_MagicCrystalData.vertices;
     MagicShardFace* face;
     SVECTOR* normal;
@@ -47,5 +47,5 @@ void MagicCalcShardBurst(void) {
         face++;
         normal++;
     }
-    slot->state = -1;
+    slot->state = EFFECT_DONE;
 }

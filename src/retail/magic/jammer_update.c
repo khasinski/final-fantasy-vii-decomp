@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// jammer
 #include "jammer.h"
 
 // Chips fly to the target in a spread stream, then puffs burst out of it.
@@ -38,7 +37,7 @@ void MagicUpdateAttack(void) {
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
         RotTransSV(&spread, &child->velocity, &flag);
-        child->kind = rand() % 7;
+        child->kind = rand() % CHIP_KINDS;
     }
     if (effect->frame == 24) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
@@ -51,10 +50,10 @@ void MagicUpdateAttack(void) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
-            child->pos.vx += -600 + rand() % 1200;
-            child->pos.vy += -600 + rand() % 1200;
-            child->pos.vz += -600 + rand() % 1200;
-            child->kind = rand() % 3;
+            child->pos.vx += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
+            child->pos.vy += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
+            child->pos.vz += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
+            child->kind = rand() % PUFF_KINDS;
             child->scale = rand() % 3 * 2048 + 4096;
             angle = rand() % 4096;
             spread.vx = (rcos(angle) * 60) >> 12;
@@ -75,4 +74,14 @@ void MagicUpdateAttack(void) {
     if (++effect->frame == 50) {
         effect->startFrame = EFFECT_DONE;
     }
+}
+
+void MagicAttachTarget(s32 target, s32 caster) {
+    MagicJammerEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->target = target;
+    effect->caster = caster;
+    BattlePlaySoundAtActor(0x11E, caster, 0);
 }
