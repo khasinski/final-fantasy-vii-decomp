@@ -49,6 +49,33 @@
 #define SNOW_MENU_TOP 6
 #endif
 
+// How wide the menus are.
+#if defined(RETAIL_PAL_DE)
+#define SNOW_FINISH_WIDTH 48
+#define SNOW_PAUSE_WIDTH 48
+#define SNOW_GHOST_WIDTH 60
+#define SNOW_SURFACE_WIDTH 40
+#define SNOW_OPTIONS_WIDTH 64
+#elif defined(RETAIL_PAL_FR)
+#define SNOW_FINISH_WIDTH 60
+#define SNOW_PAUSE_WIDTH 60
+#define SNOW_GHOST_WIDTH 56
+#define SNOW_SURFACE_WIDTH 38
+#define SNOW_OPTIONS_WIDTH 48
+#elif defined(SNOW_SPANISH)
+#define SNOW_FINISH_WIDTH 58
+#define SNOW_PAUSE_WIDTH 62
+#define SNOW_GHOST_WIDTH 40
+#define SNOW_SURFACE_WIDTH 40
+#define SNOW_OPTIONS_WIDTH 60
+#else
+#define SNOW_FINISH_WIDTH 60
+#define SNOW_PAUSE_WIDTH 54
+#define SNOW_GHOST_WIDTH 40
+#define SNOW_SURFACE_WIDTH 48
+#define SNOW_OPTIONS_WIDTH 48
+#endif
+
 // The times: the second label and how far the times are from the labels.
 #if defined(RETAIL_PAL_DE)
 #define SNOW_BEST_LABEL_X 0

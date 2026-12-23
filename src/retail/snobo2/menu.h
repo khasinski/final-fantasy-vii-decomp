@@ -45,6 +45,17 @@ typedef struct {
     /* 0x0C */ u8** items;
 } SnowMenu;
 
+enum {
+    SNOW_MENU_FINISH,
+    SNOW_MENU_RUN,
+    SNOW_MENU_TRIAL,
+    SNOW_MENU_TWO_GHOSTS,
+    SNOW_MENU_THREE_GHOSTS,
+    SNOW_MENU_SURFACE,
+    SNOW_MENU_OPTIONS,
+    SNOW_MENU_COUNT
+};
+
 // The first release has its texts as pictures.
 typedef struct {
     /* 0x00 */ u32 xy;

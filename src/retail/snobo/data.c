@@ -46,6 +46,13 @@ SnowFile g_SnowModelFile = SNOW_DISC_FILE(TMD);
 DRAWENV g_SnowDrawEnv[2] = {SNOW_DRAW_ENV(0), SNOW_DRAW_ENV(240)};
 DISPENV g_SnowDispEnv[2] = {SNOW_DISP_ENV(240), SNOW_DISP_ENV(0)};
 
+// How the camera moves in a run, see SnowUpdateCamera. The second course asks for its own mode and leaves this unused.
+#if defined(SNOW_PAL) && !defined(SNOW_SECOND_COURSE)
+u16 g_SnowSpeedDigits = 0;
+#endif
+s16 g_SnowUnusedMode = 0; // no code uses this halfword
+s16 g_SnowCameraMode = 0;
+
 // The first segment of every course and the one with the goal, counted through all the courses.
 #ifdef SNOW_SECOND_COURSE
 s16 g_SnowCourseFirstSec[6] = {0, 8, 206, 215, 421, 0};

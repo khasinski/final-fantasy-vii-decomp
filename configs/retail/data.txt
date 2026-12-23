@@ -691,6 +691,7 @@ src/retail/snobo2/track.c
 src/retail/snobo2/debug.c
 src/retail/snobo2/collision.c
 src/retail/snobo2/rider.c
+src/retail/snobo2/rider_model.c
 src/retail/snobo2/timer.c
 src/retail/snobo2/spray.c
 src/retail/snobo2/tmd.c
