@@ -1,17 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "pink.h"
+#include "spark_beam.h"
 
 #ifndef BEAM_GROWTH
 #define BEAM_GROWTH 10
 #define BEAM_RANDOM_ANGLE() (rand() & 0xFFF)
 #endif
-
-extern u16 g_MagicBeamLevel;
-extern VECTOR g_MagicBeamScale;
-extern ModelRenderDesc g_MagicBeam;
-
-MagicSpark* MagicNewSpark(void);
-void MagicDrawSparks(MagicBeamEffect* effect);
 
 void MagicUpdateSparks(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
@@ -44,38 +37,5 @@ void MagicUpdateSparks(void) {
     }
     if (++effect->frame > 25 && count == 0) {
         effect->startFrame = EFFECT_DONE;
-    }
-}
-
-// Turns about its axis and gets thicker.
-void MagicDrawBeam(void) {
-    MATRIX matrix;
-    MATRIX view;
-    MagicBeamEffect* effect = CURRENT_EFFECT;
-
-    effect->rotation.vx = -effect->frame << 7;
-    RotMatrixYXZ(&effect->rotation, &matrix);
-    g_MagicBeamScale.vy = effect->length;
-    g_MagicBeamScale.vx = g_MagicBeamScale.vz = (effect->growth + 0x100) * 26;
-    ScaleMatrix(&matrix, &g_MagicBeamScale);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
-    g_MagicBeam.color = g_MagicBeamLevel * 16;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->growth += BEAM_GROWTH;
-        if (effect->frame < 8) {
-            g_MagicBeamLevel++;
-        }
-        if (effect->frame >= 38) {
-            g_MagicBeamLevel--;
-        }
-        if (++effect->frame == 45) {
-            effect->startFrame = EFFECT_DONE;
-        }
     }
 }

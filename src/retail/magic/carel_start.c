@@ -2,11 +2,11 @@
 #include "carel.h"
 
 void MagicAttach0(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
     effect->clut = SPARK_CLUT(0);
     effect->target = target;
-    effect->v = effect->bone = 0;
+    effect->row = effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -17,12 +17,12 @@ void MagicStart0(s32 targets, s32 caster) {
 }
 
 void MagicAttach1(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
-    effect->v = 0x40;
+    effect->row = 0x40;
     effect->clut = SPARK_CLUT(5);
     effect->target = target;
-    effect->bone = 0;
+    effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -33,10 +33,10 @@ void MagicStart1(s32 targets, s32 caster) {
 }
 
 void MagicAttach2(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMixedSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMixedSparkles)];
 
     effect->target = target;
-    effect->bone = 0;
+    effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -47,10 +47,10 @@ void MagicStart2(s32 targets, s32 caster) {
 }
 
 void MagicAttach3(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTwoSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTwoSparkles)];
 
     effect->target = target;
-    effect->bone = 0;
+    effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -61,12 +61,12 @@ void MagicStart3(s32 targets, s32 caster) {
 }
 
 void MagicAttach4(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
-    effect->v = 0x60;
+    effect->row = 0x60;
     effect->clut = SPARK_CLUT(2);
     effect->target = target;
-    effect->bone = 0;
+    effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -77,11 +77,11 @@ void MagicStart4(s32 targets, s32 caster) {
 }
 
 void MagicAttach5(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
     effect->clut = SPARK_CLUT(9);
     effect->target = target;
-    effect->v = effect->bone = 0;
+    effect->row = effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -92,12 +92,12 @@ void MagicStart5(s32 targets, s32 caster) {
 }
 
 void MagicAttach6(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
-    effect->v = 0x20;
+    effect->row = 0x20;
     effect->clut = SPARK_CLUT(4);
     effect->target = target;
-    effect->bone = 0;
+    effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -108,12 +108,12 @@ void MagicStart6(s32 targets, s32 caster) {
 }
 
 void MagicAttach7(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
-    effect->v = 0x20;
+    effect->row = 0x20;
     effect->clut = SPARK_CLUT(3);
     effect->target = target;
-    effect->bone = 0;
+    effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -124,11 +124,11 @@ void MagicStart7(s32 targets, s32 caster) {
 }
 
 void MagicAttach8(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
     effect->clut = SPARK_CLUT(8);
     effect->target = target;
-    effect->v = effect->bone = 0;
+    effect->row = effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 
@@ -139,12 +139,12 @@ void MagicStart8(s32 targets, s32 caster) {
 }
 
 void MagicAttach9(s32 target) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
+    MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
-    effect->v = 0x20;
+    effect->row = 0x20;
     effect->clut = SPARK_CLUT(1);
     effect->target = target;
-    effect->bone = 0;
+    effect->part = 0;
     effect->tpage = SPARK_TPAGE;
 }
 

@@ -7,7 +7,7 @@ angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_sink render_target_35 antlion_pit antlion_sand antlion_start antlion_vortex
 aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start atomic_light atomic_path
-awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start awa_reset awa_stream pink_sparks
+awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam spark_beam awa_start awa_reset awa_stream pink_sparks
 ayasii dispatch select kusai
 bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start bacume_path bacume_spark
 beam select beam_start geometry_272 spark_rising beam
@@ -27,7 +27,7 @@ break flip_large break break_start
 brizag dispatch select brizag_falling brizag_falling_faces brizag_rotate brizag_draw_falling brizag_burst brizag_burst_faces brizag_ice brizag_spike brizag_spikes brizag_attack brizag_draw_burst brizag_pillar brizag_spike_fade
 brizag2 dispatch geometry select_brizag2 brizag2_shards world_line brizag2_glint brizag_spike brizag_spike_fade brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake brizag2_flare brizag2_pillar
 bushin2 dispatch_data flip_table scene_matrix bushin2_drops bushin2_impact bushin2_rings bushin2_slashes bushin2_impacts bushin2_sparks bushin2_pillars bushin2_pool bushin2_scene bushin2_start bushin2_update bushin2_vortex
-carel dispatch flip_large carel carel_start
+carel dispatch flip_large card_sparkle_draw card_sparkle card_sparkle_mixed carel carel_start
 catastro camera dispatch_data duration ease_signed model_prims script catastro_splash catastro_flash catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_flare catastro_caster catastro_start catastro_shake catastro_render_target catastro_line catastro_move catastro_wave
 cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact chi chi_start
@@ -101,9 +101,9 @@ hanmmer dispatch select hanmmer
 hari1000 flip targets view hari1000
 harrier dispatch flip mgbeam_muzzle harrier mgbeam_attach harrier_start harrier_shots
 hatena dispatch select model_flat hatena
-heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
+heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle_draw card_sparkle heart1_heal
 heart2 card card_begin card_motion dispatch geometry heart2 dejon_dying heart2_start select
-heatbu dispatch select heatbu
+heatbu dispatch select puff_breath
 heist dispatch geometry select heist_thief heist_shape heist_start heist_update
 hikari flip impact impact_exact_1800 light light_start light_target
 hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade light_start light_target
@@ -128,7 +128,7 @@ joker2 card card_begin card_motion card_trigger clock_face clock_hand clock_rim 
 kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short fireball_start flip targets view
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start kaeru_begin
-kafun flip impact_1800 kafun kafun_start kafun_pollen
+kafun flip impact_1800 kafun beam_spark spark_beam kafun_start kafun_pollen
 kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
 kama dispatch endpoints flip kama kama_puff kama_sickle kama_start sequence_kama
 kama2 endpoints_6 flip kama2 kama2_sickle kama_puff kama_start sequence_kama
@@ -157,7 +157,7 @@ magikal dispatch select magikal
 magma dispatch eruption_lava eruption_path_lava eruption_start_lava flip path
 magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
 matra dispatch geometry select_matra matra_blast matra_tube tube_line matra matra_missile
-mdance dispatch_data select mdance
+mdance dispatch_data select card_sparkle_draw card_sparkle_mixed mdance
 meikyo dispatch_data flip meikyo
 mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff mgbeam_start mgbeam_ring mgbeam
 minimam dispatch select minimam
@@ -182,7 +182,7 @@ onsen dispatch eruption eruption_path_steam eruption_start flip path
 osen dispatch flip impact_battle_exact_1000 scene_matrix osen_start osen_impact osen
 otsunami dispatch flip sequence_water wave wave_start wave_surface
 phoenix camera dispatch_data duration ease script sprite phoenix_sparkle model_prims_lit phoenix_blaze phoenix_burst phoenix_ember phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_rise phoenix_start phoenix_wave phoenix_render_target phoenix_sky
-pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start pink_sparks
+pink dispatch flip impact_1000 beam_spark pink_beam spark_beam_pink pink_drop pink_start pink_sparks
 punch fist fist_launch fist_start flip fist_update
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
@@ -228,12 +228,12 @@ smkball dispatch flip_large smkball smkball_start
 smog2 dispatch flip smog2
 southern cross_south dispatch flip sequence_south
 spade1 card card_begin card_motion dispatch geometry select spade1_trigger
-spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle spade2_heal
+spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle_draw card_sparkle spade2_heal
 spark select dispatch_null geometry spark_flash spark spark_thread
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape render_target_35 model_prims_mirror
 stop clock_face clock_hand clock_rim clock_start dispatch select stop_start
 sumi flip sumi sumi_start
-suna flip sequence_suna suna_cone suna_pollen beam_spark suna_start
+suna flip sequence_suna spark_beam_long spark_beam_grains beam_spark suna_start
 tail debris_short dispatch flip sequence_geki tail tail_beam
 tan flip impact_exact_1c00 tan
 tbreath dispatch flip_table impact_exact_3000 targets view tbreath shard_fast tbreath_blast

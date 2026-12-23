@@ -28,4 +28,4 @@ static SPRITE_ANIM_OF(1, 16) s_FlameAnim = {
     },
 };
 
-SpriteRenderDesc g_MagicFlame = {(SpriteAnim*)&s_FlameAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_FlameAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

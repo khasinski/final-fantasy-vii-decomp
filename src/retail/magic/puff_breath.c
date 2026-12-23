@@ -1,6 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+#ifndef BREATH_SOUND
+#define BREATH_SOUND 0x165
+#define BREATH_FADE 320 // of the stage, in each of 8 frames
+#define BREATH_IS_FIRE  // turns the stage red and stops its sound
+#endif
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -9,9 +15,9 @@ typedef struct {
     s16 scale;
     s16 growth;
     s16 pad18[4];
-} MagicFlameEffect;
+} MagicPuffEffect;
 
-// Where the flames go: a box around the targets.
+// Where the puffs go: a box around the targets.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -24,16 +30,17 @@ typedef struct {
     s16 pad16[5];
 } MagicBreathEffect;
 
-extern MagicFlameEffect g_BattleEffectSlots[];
+extern MagicPuffEffect g_BattleEffectSlots[];
 extern s16 g_BattleStageFade;
-extern SpriteRenderDesc g_MagicFlame;
+extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
-extern MagicFlameEffect* g_MagicPageTask;
+extern MagicPuffEffect* g_MagicPageTask;
 
-void MagicDrawFlame(void) {
-    MagicFlameEffect* effect = CURRENT_EFFECT;
+// Flies from the mouth to its place in the box, grows and then rises.
+void MagicDrawPuff(void) {
+    MagicPuffEffect* effect = CURRENT_EFFECT;
     u8 level;
 
     if (effect->frame >= 10) {
@@ -41,9 +48,9 @@ void MagicDrawFlame(void) {
     } else {
         level = 0x80;
     }
-    g_MagicFlame.color.r = g_MagicFlame.color.g = g_MagicFlame.color.b = level;
+    g_MagicPuff.color.r = g_MagicPuff.color.g = g_MagicPuff.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 18) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -67,7 +74,7 @@ void MagicDrawFlame(void) {
 
 void MagicUpdateBreath(void) {
     MagicBreathEffect* effect;
-    MagicFlameEffect* flame;
+    MagicPuffEffect* puff;
     s32 x;
     s32 y;
     s32 z;
@@ -81,33 +88,37 @@ void MagicUpdateBreath(void) {
     effect = (MagicBreathEffect*)CURRENT_EFFECT;
     if (effect->frame >= 2 && effect->frame < 33) {
         for (i = 0; i < 1; i++) {
-            flame = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
-            flame->pos = g_MagicMouth;
+            puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+            puff->pos = g_MagicMouth;
             x = effect->pos.vx + rand() % effect->width - effect->radius;
             y = effect->pos.vy - rand() % effect->height + effect->rise;
             z = effect->pos.vz + rand() % effect->width - effect->radius;
-            flame->velocity.vx = (x - g_MagicMouth.vx) / 17;
-            flame->velocity.vy = (y - g_MagicMouth.vy) / 9;
-            flame->velocity.vz = (z - g_MagicMouth.vz) / 17;
-            if (flame->velocity.vy > 0) {
-                flame->velocity.vy = -flame->velocity.vy;
+            puff->velocity.vx = (x - g_MagicMouth.vx) / 17;
+            puff->velocity.vy = (y - g_MagicMouth.vy) / 9;
+            puff->velocity.vz = (z - g_MagicMouth.vz) / 17;
+            if (puff->velocity.vy > 0) {
+                puff->velocity.vy = -puff->velocity.vy;
             }
-            flame->scale = 0;
+            puff->scale = 0;
             random = rand() % 4096 + 2048;
-            flame->growth = ((effect->scale * random) >> 12) / 11;
+            puff->growth = ((effect->scale * random) >> 12) / 11;
         }
     }
     if (effect->frame < 8) {
+#ifdef BREATH_IS_FIRE
         g_BattleStageFarColor.r = 32;
         g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        level = effect->frame * 320;
+#else
+        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+#endif
+        level = effect->frame * BREATH_FADE;
     } else if (effect->frame >= 47) {
-        level = 0xA00 - (effect->frame - 47) * 320;
+        level = 8 * BREATH_FADE - (effect->frame - 47) * BREATH_FADE;
         if (level < 0) {
             level = 0;
         }
     } else {
-        level = 0xA00;
+        level = 8 * BREATH_FADE;
     }
     if (effect->frame == 45) {
         for (i = 0; i < 10; i++) {
@@ -118,8 +129,10 @@ void MagicUpdateBreath(void) {
     }
     if (effect->frame >= 55) {
         level = 0;
+#ifdef BREATH_IS_FIRE
         BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0);
         g_BattleStageFarColor.r = 0;
+#endif
         effect->startFrame = EFFECT_DONE;
     }
     SET_STAGE_FADE(level);
@@ -150,5 +163,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginBreath);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x165);
+    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), BREATH_SOUND);
 }

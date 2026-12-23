@@ -23,24 +23,24 @@ void MagicUpdateAttack(void) {
         g_MagicFlashLevel -= 4;
     }
     if (effect->frame == 0) {
-        angle = ratan2(effect->rotation.vx - effect->pos.vx, effect->rotation.vz - effect->pos.vz);
+        angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->rotation.vx = (effect->rotation.vx - effect->pos.vx) / 20;
-        child->rotation.vy = 0;
-        child->rotation.vz = (effect->rotation.vz - effect->pos.vz) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
+        child->velocity.vy = 0;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
         child->angle = angle;
         child->growth = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->rotation.vz = 0x400;
-        child->rotation.vy = angle - 0x400;
-        distance.vx = effect->rotation.vx - effect->pos.vx;
-        distance.vz = effect->rotation.vz - effect->pos.vz;
+        child->velocity.vz = 0x400;
+        child->velocity.vy = angle - 0x400;
+        distance.vx = effect->velocity.vx - effect->pos.vx;
+        distance.vz = effect->velocity.vz - effect->pos.vz;
         child->length =
             (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
         child->growth = 0;
@@ -121,7 +121,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleEntityGetCenter(targets, &effect->rotation);
+    BattleEntityGetCenter(targets, &effect->velocity);
     for (i = 0; i < SPARK_COUNT; i++) {
         g_MagicSparks[i].active = 0;
     }
