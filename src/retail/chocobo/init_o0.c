@@ -32,7 +32,7 @@ void ChocoboRaceInit(void) {
     g_ChocoboTrackHolder.raceClass = Savemap.memory_bank_3[23];
     g_ChocoboPadState.frame = 0;
     g_ChocoboBetState = 0;
-    g_ChocoboPadState.focusRacer = 0;
+    g_ChocoboFocus.racer = 0;
     g_ChocoboEventState.eventIndex = -1;
     g_ChocoboTrackHolder.eventRacer = -1;
     if (Savemap.memory_bank_3[9]) {
@@ -48,7 +48,7 @@ void ChocoboRaceInit(void) {
     g_ChocoboEventState.eventFrame = 0;
     g_ChocoboFinishCameraRacer = -1;
     g_ChocoboRacers[0].countdown = 30;
-    g_ChocoboPadState.focusRacer = 0;
+    g_ChocoboFocus.racer = 0;
 }
 
 void ChocoboInitMusic(void) {

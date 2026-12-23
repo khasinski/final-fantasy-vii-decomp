@@ -135,7 +135,7 @@ void ChocoboSetPrizeTable(void) {
         }
     }
     g_ChocoboGilPtr = (u8*)&Savemap.gil;
-    g_ChocoboPadState.focusRacer = 0;
+    g_ChocoboFocus.racer = 0;
 }
 
 void ChocoboDrawText(const u8* str, s32 len, s32 x, s32 y) { SysMenuDrawString(x, y, (const char*)str, 7); }

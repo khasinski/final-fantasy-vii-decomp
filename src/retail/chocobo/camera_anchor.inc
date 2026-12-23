@@ -112,7 +112,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     (((g_ChocoboSegments[n].p0.vx - c->pos.vx) * normal.vx + (g_ChocoboSegments[n].p0.vz - c->pos.vz) * normal.vz + \
       normal.vy * g_ChocoboSegments[n].p0.vy) / \
      normal.vy)
-        i = PLANE_HEIGHT(g_ChocoboRacers[g_ChocoboPadState.focusRacer].segment);
+        i = PLANE_HEIGHT(g_ChocoboRacers[g_ChocoboFocus.racer].segment);
         SmoothGround(i);
         i = PLANE_HEIGHT(c->segment);
     } else {
@@ -121,7 +121,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     c->pos.vy = (c->smoothPos.vy + i) / 2;
     c->smoothPos.vy = c->pos.vy;
     if (mode && g_ChocoboModeFlags.raceStarted) {
-        focus = &g_ChocoboRacers[g_ChocoboPadState.focusRacer];
+        focus = &g_ChocoboRacers[g_ChocoboFocus.racer];
         id = focus->segment - c->segment;
         c->speed = focus->speed;
         if (!focus->finished) {

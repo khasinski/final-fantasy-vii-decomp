@@ -131,8 +131,12 @@ typedef struct {
     /* 0x0 */ s32 reserved0;
     /* 0x4 */ u32 pressed;
     /* 0x8 */ s32 frame;
-    /* 0xC */ s32 focusRacer;
 } ChocoboPadState;
+
+// The racer that the camera follows.
+typedef struct {
+    s32 racer;
+} ChocoboFocus;
 
 typedef struct {
     /* 0x00 */ s8 type;
@@ -301,6 +305,7 @@ extern s32 g_ChocoboRacerVisible[6];
 extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1];
 extern ChocoboGpuBufferPtr g_ChocoboGpuPtr;
 extern ChocoboPadState g_ChocoboPadState;
+extern ChocoboFocus g_ChocoboFocus;
 extern ChocoboEventState g_ChocoboEventState;
 extern ChocoboGpuBuffer* g_ChocoboCurBuf;
 extern ChocoboGpuBuffer g_ChocoboBuffers[2];
