@@ -117,7 +117,8 @@ void MagicDrawTunnel(void) {
 
 // Shrinks onto the raised sword and sends out rays.
 void MagicDrawOrb(void) {
-    MATRIX unused[2]; // the original reserves this space
+    MATRIX local; // unused, like `view`: left over, MagicDrawBushinBeam in bushin2_rings.c has them for its model
+    MATRIX view;
     SVECTOR pos;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* ray;

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
+// Frees all parts of the pool.
 void MagicClearSubEffects(void) {
     s32 i;
 
@@ -9,6 +10,7 @@ void MagicClearSubEffects(void) {
     }
 }
 
+// Gives a free part of the pool to "fn", or NULL.
 Vahamut0Effect* MagicSubEffectAlloc(void (*fn)(void*)) {
     s32 i;
 
@@ -23,6 +25,7 @@ Vahamut0Effect* MagicSubEffectAlloc(void (*fn)(void*)) {
     return NULL;
 }
 
+// Runs all parts of the pool. Ends when none is left and no other part of the effect runs.
 void MagicUpdateSubEffects(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 active = 0;

@@ -35,7 +35,7 @@ void MagicDrawBarrier(void) {
     SVECTOR rotation;
     SVECTOR offset;
     MATRIX matrix;
-    VECTOR unused; // the original reserves this space
+    VECTOR scale; // unused: left over, MagicDrawDisc in mytyg.c scales its model by it
 
     SetFarColor(0, 0, 0);
     SHARD_WORK->model = g_MagicBarrierModel;
@@ -72,10 +72,10 @@ void MagicDrawBarrier(void) {
 void MagicDrawFlash(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR facing; // unused, like `turn`: left over, MagicDrawGem in sailess.c moves its model by them
     SVECTOR pos;
     MATRIX matrix;
-    MATRIX unusedToo; // the original reserves this space
+    MATRIX turn;
     s16 size;
 
     rotation.vx = 0;

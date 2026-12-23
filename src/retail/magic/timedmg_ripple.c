@@ -9,6 +9,9 @@ typedef struct {
 
 extern TimeDmgRippleEffect g_BattleEffectSlots[];
 
+#define DEPTH 1500
+#define AMPLITUDE 0x200
+
 // The screen around the target sinks in, holds, comes back rippling and calms down.
 void MagicUpdateRipple(void) {
     TimeDmgRippleEffect* effect = CURRENT_EFFECT;
@@ -19,25 +22,25 @@ void MagicUpdateRipple(void) {
     s32 amp;
 
     if (step < 10) {
-        depth = step * 150;
+        depth = step * (DEPTH / 10);
         phase = 0;
         amp = 0;
     } else if ((step -= 10) < 5) {
-        depth = 1500;
+        depth = DEPTH;
         phase = 0;
         amp = 0;
     } else if ((step -= 5) < 5) {
-        depth = -(step * 1500) / 5 + 1500;
+        depth = -(step * DEPTH) / 5 + DEPTH;
         phase = -frame * 0x200;
-        amp = step * 0x200 / 5;
+        amp = step * AMPLITUDE / 5;
     } else if ((step -= 5) < 15) {
         depth = 0;
         phase = -frame * 0x200;
-        amp = 0x200;
+        amp = AMPLITUDE;
     } else if ((step -= 15) < 10) {
         depth = 0;
         phase = -frame * 0x200;
-        amp = -(step * 0x200) / 10 + 0x200;
+        amp = -(step * AMPLITUDE) / 10 + AMPLITUDE;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;

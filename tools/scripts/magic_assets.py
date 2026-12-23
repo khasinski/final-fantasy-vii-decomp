@@ -280,6 +280,7 @@ def describe(module, versions):
     source = [
         "//! PSYQ=3.3 CC1=2.6.3",
         f"// The pictures, models and animations of the effect {module.removeprefix('magic_')}, extracted from the disc.",
+        "#include <libgte.h>",
         '#include "common.h"',
         "",
     ]

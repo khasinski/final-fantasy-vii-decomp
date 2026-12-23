@@ -2,7 +2,8 @@
 #include "tifa_target.h"
 #include "weapon_model.h"
 
-void MagicGetModelExtent(); // called without a prototype
+// Without the prototype of model_extent.h: the original passes the whole word of g_MagicLinkedModels.
+void MagicGetModelExtent();
 
 // Meteor Strike: Tifa grabs the target, jumps with it out of the picture and throws it down head first.
 void MagicTifaCarryTarget(void) {
