@@ -49,7 +49,7 @@ void MagicSpawnHadesMist(void) {
             child->scaleZ = 0;
 
             for (i = 299; i >= 0; i--) {
-                g_MagicMistParticles[i].active = 0;
+                g_MagicParticles->u.mist[i].active = 0;
             }
             slot->state = -1;
         }
