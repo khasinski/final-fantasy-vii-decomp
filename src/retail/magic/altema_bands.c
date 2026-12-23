@@ -1,0 +1,95 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "altema.h"
+
+#define SCREEN_POINT(x, y) (((y) << 16) | (x))
+#define WHITE 0xFFFFFF
+
+// The whole screen in one color.
+POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
+    s32 height = work->height << 16;
+    s32 count = work->count;
+    POLY_G4* prim = work->prim;
+    s32 color = work->color;
+    s32 left = SCREEN_POINT(0, 0);
+    s32 right = SCREEN_POINT(319, 0);
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        *(s32*)&prim->x2 = left;
+        left += height;
+        *(s32*)&prim->x3 = right;
+        right += height;
+        *(s32*)&prim->x0 = left;
+        *(s32*)&prim->x1 = right;
+        *(s32*)&prim->r0 = *(s32*)&prim->r1 = *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
+        setlen(prim, 8);
+        setcode(prim, 0x3A);
+        addPrim(&work->ot[4], prim);
+        prim++;
+    }
+    return prim;
+}
+
+// Light grows up and down from the horizon.
+POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
+    s32 left = SCREEN_POINT(0, 90);
+    s32 right = SCREEN_POINT(319, 90);
+    s32 color = 0;
+    POLY_G4* prim = work->prim;
+    s32 step = work->color;
+    s32 height = work->height << 16;
+    s32 count = work->count;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        if (i < hidden) {
+            left -= height;
+            right -= height;
+        } else {
+            *(s32*)&prim->x2 = left;
+            left -= height;
+            *(s32*)&prim->x3 = right;
+            right -= height;
+            *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
+            color += step;
+            *(s32*)&prim->x0 = left;
+            *(s32*)&prim->x1 = right;
+            if (color > WHITE) {
+                color = WHITE;
+            }
+            *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
+            setlen(prim, 8);
+            setcode(prim, 0x3A);
+            addPrim(&work->ot[4], prim);
+            prim++;
+        }
+    }
+    left = SCREEN_POINT(0, 90);
+    right = SCREEN_POINT(319, 90);
+    color = 0;
+    step = work->color;
+    for (i = 0; i < count; i++) {
+        if (i < hidden) {
+            left += height;
+            right += height;
+        } else {
+            *(s32*)&prim->x0 = left;
+            left += height;
+            *(s32*)&prim->x1 = right;
+            right += height;
+            *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
+            color += step;
+            *(s32*)&prim->x2 = left;
+            *(s32*)&prim->x3 = right;
+            if (color > WHITE) {
+                color = WHITE;
+            }
+            *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
+            setlen(prim, 8);
+            setcode(prim, 0x3A);
+            addPrim(&work->ot[4], prim);
+            prim++;
+        }
+    }
+    return prim;
+}

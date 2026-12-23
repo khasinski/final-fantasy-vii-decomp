@@ -2,7 +2,7 @@
 aeroga dispatch flip
 alex camera dispatch_data duration model_prims script_alex sprite
 almighty dispatch flip_large
-altema dispatch select
+altema dispatch select altema_stars altema_bands altema
 angermax dispatch_data flip_large
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion
 aqua dispatch select
@@ -262,7 +262,7 @@ vahamut2 camera dispatch_data duration ease model_prims script shake_depth sprit
 veget flip_large launch_0
 w_wind flip_large
 wall dispatch flip_large
-wep3 dispatch select geometry_272 wep3 wep3_start
+wep3 dispatch select geometry_272 wep3 wep3_update wep3_start
 wep4 dispatch select wep4 wep4_spray wep4_update
 whirl dispatch launch_90 tornado_funnel
 wlaser dispatch flip sequence_geki

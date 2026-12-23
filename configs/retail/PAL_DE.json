@@ -14640,6 +14640,43 @@
           "g_MagicPages": "0x801c1eb0",
           "g_MagicPrimBuffer": "0x801d9eb0"
         }
+      },
+      "altema_stars": {
+        "size": 1292,
+        "addresses": {
+          ".text": "0x801b0074",
+          "g_MagicGlowModel": "0x801c1810",
+          "g_MagicPrimBuffer": "0x801d9eb0",
+          "g_MagicRingModel": "0x801c1074",
+          "g_MagicStarMatrix": "0x801c1dfc",
+          "g_MagicStarSprite": "0x801c1dec"
+        }
+      },
+      "altema_bands": {
+        "size": 720,
+        "addresses": {
+          ".text": "0x801b0580"
+        }
+      },
+      "altema": {
+        "size": 1796,
+        "addresses": {
+          ".text": "0x801b0850",
+          "MagicAddFlashBands": "0x801b0580",
+          "MagicAddHorizonBands": "0x801b0650",
+          "MagicDrawGlow": "0x801b0420",
+          "MagicDrawRing": "0x801b01e0",
+          "MagicDrawStar": "0x801b0074",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicPageTask": "0x801d9eb4",
+          "g_MagicPatternX": "0x801c1e20",
+          "g_MagicPatternY": "0x801c1e50",
+          "g_MagicPatternZ": "0x801c1e80",
+          "g_MagicPrimBuffer": "0x801d9eb0",
+          "g_MagicStageFade": "0x801c1e1c",
+          "g_MagicTargets": "0x801d9eb8",
+          "g_MagicTexture": "0x801b0f54"
+        }
       }
     },
     "magic_angermax": {
@@ -24708,6 +24745,23 @@
           "g_MagicTrails": "0x801eb6e8",
           "g_MagicUp": "0x801d3670",
           "g_MagicWaveModel": "0x801d2c28"
+        }
+      },
+      "wep3_update": {
+        "size": 2828,
+        "addresses": {
+          ".text": "0x801b16ec",
+          "MagicDrawGlow": "0x801b0510",
+          "MagicDrawRing": "0x801b0d34",
+          "MagicDrawSpark": "0x801b0f78",
+          "MagicUpdateOrb": "0x801b10ec",
+          "MagicUpdateRays": "0x801b1514",
+          "g_MagicBurstPos": "0x801eb6d0",
+          "g_MagicDirection": "0x801eb6d8",
+          "g_MagicSourcePos": "0x801eb6c0",
+          "g_MagicTarget": "0x801eb6bc",
+          "g_MagicTargetPos": "0x801eb6c8",
+          "g_MagicTargets": "0x801eb6b8"
         }
       },
       "wep3_start": {

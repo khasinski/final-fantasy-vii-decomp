@@ -53,6 +53,11 @@ void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicTrailPush(MagicOrbTrail* trail, SVECTOR* point);
+void MagicDrawGlow(void);
+void MagicDrawRing(void);
+void MagicDrawSpark(void);
+void MagicUpdateOrb(void);
+void MagicUpdateRays(void);
 void MagicUpdate(void);
 
 #endif
