@@ -22,7 +22,8 @@ extern s32 g_MagicImpactFrameCount; // of its animation
 // The flash of the later hits: grows for two frames, then fades.
 void MagicDrawBushinHit(void) {
     Bushin2ImpactEffect* effect = CURRENT_EFFECT;
-    MATRIX unused[2];
+    MATRIX local; // unused, like `view`: left over, MagicDrawBushinBeam in bushin2_rings.c has them for its model
+    MATRIX view;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     SetFarColor(0, 0, 0);

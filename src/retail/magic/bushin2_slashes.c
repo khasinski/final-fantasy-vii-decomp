@@ -20,7 +20,7 @@ extern Bushin2SlashEffect g_BattleEffectSlots[];
 void MagicDrawBushinSlashA(void) {
     Bushin2SlashEffect* effect = CURRENT_EFFECT;
     MATRIX mat;
-    MATRIX unused; // the original reserves this space
+    MATRIX turn; // unused: left over, MagicDrawRing in cho_kyu_ring.c turns its model by it
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -45,7 +45,7 @@ void MagicDrawBushinSlashA(void) {
 void MagicDrawBushinSlashB(void) {
     Bushin2SlashEffect* effect = CURRENT_EFFECT;
     MATRIX mat;
-    MATRIX unused; // the original reserves this space
+    MATRIX turn; // unused: left over, MagicDrawRing in cho_kyu_ring.c turns its model by it
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);
