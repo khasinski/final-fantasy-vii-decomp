@@ -101,8 +101,7 @@ static void* BreakFacesFT4(GroundWork* work, u8* pool, u16* list) {
 
 void MagicBreakGround(GroundWork* work) {
     u8* pool = (u8*)work->ot; // not the table here, but the vertices to break it at
-    s32 offset = *work->model + 4;
-    void* list = (u8*)work->model + offset;
+    void* list = MODEL_POOL(work->model) + *work->model;
 
     work->faces = 0;
     SetSpadStack(SPAD_STACK);

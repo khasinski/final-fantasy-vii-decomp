@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "wrap_cylinder.h"
+#include "model_prims.h"
 
 #define WRAP_MIDDLE -555
 
@@ -27,19 +28,19 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     count = list->count;
     face = list->faces;
     for (i = 0, lower = 0, upper = 0; i < count; i++, face++) {
-        SVECTOR* v = (SVECTOR*)(vertices + face->v[0]);
+        SVECTOR* v = MODEL_VERTEX(vertices, face->v[0]);
         x = v->vx;
         y = v->vy;
         z = v->vz;
-        v = (SVECTOR*)(vertices + face->v[1]);
+        v = MODEL_VERTEX(vertices, face->v[1]);
         x += v->vx;
         y += v->vy;
         z += v->vz;
-        v = (SVECTOR*)(vertices + face->v[2]);
+        v = MODEL_VERTEX(vertices, face->v[2]);
         x += v->vx;
         y += v->vy;
         z += v->vz;
-        v = (SVECTOR*)(vertices + face->v[3]);
+        v = MODEL_VERTEX(vertices, face->v[3]);
         x += v->vx;
         y += v->vy;
         z += v->vz;

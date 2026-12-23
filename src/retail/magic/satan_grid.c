@@ -81,7 +81,7 @@ void MagicSortGround(GroundWork* work) {
     for (i = 0; i < GRID_FACES; i++) {
         g_MagicGridFaces[i].next = GRID_END;
     }
-    pool = (u8*)(work->model + 1);
+    pool = MODEL_POOL(work->model);
     list = pool + *work->model;
     list = SortFacesFT3(work, pool, list);
     SortFacesFT4(work, pool, list);

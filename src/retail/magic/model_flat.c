@@ -156,7 +156,7 @@ static void* AddFacesG4(ModelFlatWork* work, u8* pool, u16* list) {
 
 void* MagicAddFlatModel(ModelFlatWork* work) {
     s32* model = work->model;
-    u8* pool = (u8*)(model + 1);
+    u8* pool = MODEL_POOL(model);
     void* list = pool + *model;
 
     work->tpage = *(u32*)list & 0xFFFF0000;

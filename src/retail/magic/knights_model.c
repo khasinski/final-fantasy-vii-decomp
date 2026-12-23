@@ -115,6 +115,7 @@ void MagicInitKnightSkeleton(KnightSkeletonInit* init, KnightModel* knight) {
         knight->boneLens[i] = bone->length;
         model = bone->model & 0x7FFFFFFF;
         if (model != 0) {
+            // the file gives the place of a model in bytes from the skeleton
             knight->boneModels[i] = (s32*)((u8*)init + model);
         } else {
             knight->boneModels[i] = NULL;

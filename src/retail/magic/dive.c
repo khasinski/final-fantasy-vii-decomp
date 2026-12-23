@@ -208,6 +208,7 @@ void MagicUpdateDives(void) {
         // Runs once: the original stores the target of the dive before it computes the offset of the model, and without
         // the block the compiler puts that store after it.
         do {
+            // The plain form, &g_BattleModels[target].rootTrans, gives other registers here.
             root = (SVECTOR*)((u8*)root + target * sizeof(BattleModel));
             pos.vx = root->vx;
             pos.vy = root->vy;

@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "siva.h"
+#include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
 // The faces of the engine's models. They address vertices by byte offset into the pool.
@@ -28,7 +29,7 @@ typedef union {
     IceQuad* quad;
 } IceFacePtr;
 
-#define VERTEX(offset) ((SVECTOR*)(pool + (offset)))
+#define VERTEX(offset) MODEL_VERTEX(pool, offset)
 
 // The corners of a shard around its middle.
 typedef struct {
@@ -45,7 +46,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
     s32 opz;
     s32 otz;
     s32* model = desc->model;
-    u8* pool = (u8*)(model + 1);
+    u8* pool = MODEL_POOL(model);
     IceFacePtr face;
     POLY_FT3* ft3 = prim;
     POLY_FT4* ft4;
@@ -129,7 +130,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, 
     s32 flag;
     s32 otz;
     s32* model = desc->model;
-    u8* pool = (u8*)(model + 1);
+    u8* pool = MODEL_POOL(model);
     IceFacePtr face;
     POLY_FT3* poly = prim;
     SVECTOR *v0, *v1, *v2;

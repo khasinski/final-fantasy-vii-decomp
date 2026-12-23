@@ -61,7 +61,7 @@ static ModelFaceG3* BreakFaces(ShardWork* work, u8* pool, s32* list) {
 }
 
 void MagicBreakBarrier(ShardWork* work) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     s32* list = (s32*)(pool + *work->model);
 
     work->faces = 0;
@@ -210,7 +210,7 @@ void MagicRotMatrix(SVECTOR* angle, MATRIX* matrix, VECTOR* scale) {
 }
 
 void* MagicAddBarrier(ShardWork* work, s32 frame) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     s32* list = (s32*)(pool + *work->model);
 
     work->tpage = *list & 0xFFFF0000;
