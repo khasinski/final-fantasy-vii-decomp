@@ -619,8 +619,8 @@ void ChocoboQueueEvent(s16 id, s16 racer);
 void ChocoboUpdateCameraAndEvents(void);
 void ChocoboUpdateCamera(void);
 void ChocoboStartProp(s16 prop);
-s32 ChocoboCalcAngle(s16 x, s16 y);
-s32 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to);
+s16 ChocoboCalcAngle(s16 x, s16 y);
+s16 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to);
 
 // field_vars.c
 void ChocoboEditFieldVariables(void);
@@ -691,7 +691,20 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end);
         (point).vz = LANE(segment, vz, otherLane);                                                                     \
     }
 
-// These steps are the same for the racers and for the anchor of the camera. The original has no calls for them.
+// The steps from here to GET_SEGMENT_NORMAL are the same for the racers and for the anchor of the camera. The original
+// has no calls for them.
+
+// The point where the racer enters the next segment and the point one segment further, both on its lane.
+static inline void FindWayPoints(Chocobo* c, VECTOR* ahead) {
+    s32 n;
+    s32 otherLane;
+
+    otherLane = 256 - c->laneWeight;
+    n = c->nextSegment;
+    SET_LANE_POINT(c->next, n, otherLane);
+    n = (c->nextSegment + 1) % g_ChocoboSegCount;
+    SET_LANE_POINT(*ahead, n, otherLane);
+}
 
 // The unit vector on the ground from racer c to a point.
 #define SET_DIRECTION(dir, point, c)                                                                                   \
