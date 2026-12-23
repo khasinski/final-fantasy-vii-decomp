@@ -79,7 +79,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
 
 // The ground under the targets: sinks, bends, throws out the spirits, and rises until it breaks.
 void MagicUpdateGround(void) {
-    SVECTOR unusedRotation;
+    SVECTOR unusedRotation; // only in the stack frame
     MATRIX m;
     VECTOR scale;
     SatanEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
@@ -318,7 +318,7 @@ void MagicInitSatanScene(void) {
     effect->center.vy = 0;
     effect->phase = 0;
     effect->timer = 362;
-    i = g_BattleModels[g_MagicCasterIndex].rootRot.vy;
+    i = g_BattleModels[g_MagicCasterIndex].rootRot.vy; // not a counter here; gives the register of the original
     if (i >= 0x400 && i < 0xC00) {
         g_MagicSceneFlipped = 0;
     } else {

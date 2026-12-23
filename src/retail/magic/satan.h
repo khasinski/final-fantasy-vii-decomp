@@ -81,6 +81,7 @@ extern u8 g_MagicTmdHeader[];
 
 extern s32 g_MagicSceneFlipped; // the caster stands on the side of the enemies
 
+extern void MagicMoveSpirit(SatanSpirit* spirit);
 extern void MagicPushQueue(SatanQueue* queue, SVECTOR* item);
 extern void MagicThrowSpirits(void);
 extern void MagicDrawGlows(void);
