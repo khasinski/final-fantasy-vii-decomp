@@ -9,13 +9,14 @@ void MagicTrailPush(MagicTrail* trail, SVECTOR* point) {
     s32 read = trail->read;
     s32 last = trail->write;
     s32 count = trail->count;
-    s32 write = last;
+    s32 write;
     s32 length;
 
     trail->previous = trail->last;
+    trail->last = last;
+    write = last;
     length = trail->length;
     trail->points[write++] = point;
-    trail->last = last;
     count++;
     if (write >= length) {
         write = 0;
