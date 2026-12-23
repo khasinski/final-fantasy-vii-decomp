@@ -1,11 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "blaster.h"
 
+#define BLAST_FRAMES 40
+
 extern ModelRenderDesc g_MagicBlast;
 extern u_long g_MagicBlastModel[];
 extern u_long* g_MagicBlastGlowModels[8];
 extern SpriteRenderDesc g_MagicBlastLight;
 
+// The ball of fire at the target swells and shrinks.
 void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
@@ -32,7 +35,7 @@ void MagicDrawBlast(void) {
     g_MagicBlastLight.frameIndex = effect->frame % 2;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastLight, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 40) {
+        if (++effect->frame == BLAST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
