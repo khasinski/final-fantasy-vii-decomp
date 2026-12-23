@@ -2,6 +2,10 @@
 #include "altema.h"
 
 #define PATTERN_STARS 24
+#define BANDS 30
+#define SHOW_STAGE_FRAME 74
+#define HIT_FRAME 78
+#define ATTACK_FRAMES 84
 
 extern MagicAltemaEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
@@ -14,27 +18,28 @@ extern s16 g_MagicPatternZ[];
 POLY_G4* MagicAddFlashBands();   // called without a prototype
 POLY_G4* MagicAddHorizonBands(); // called without a prototype
 
+// The light that covers the screen. Behind it the stage is replaced by rings, and comes back at the end.
 void MagicUpdateBands(void) {
     MagicAltemaEffect* effect = CURRENT_EFFECT;
     MagicAltemaEffect* ring;
     s32 i;
 
-    if (effect->frame < 32) {
+    if (effect->frame < FLASH_FRAMES) {
         BAND_WORK->height = 6;
-        BAND_WORK->count = 30;
+        BAND_WORK->count = BANDS;
         BAND_WORK->ot = g_cDb->ot;
         BAND_WORK->prim = g_MagicPrimBuffer;
         BAND_WORK->color = effect->u.bands.color;
         g_MagicPrimBuffer = MagicAddFlashBands(BAND_WORK, effect->frame);
     } else {
         BAND_WORK->height = 3;
-        BAND_WORK->count = 30;
+        BAND_WORK->count = BANDS;
         BAND_WORK->ot = g_cDb->ot;
         BAND_WORK->prim = g_MagicPrimBuffer;
         BAND_WORK->color = effect->u.bands.colorStep;
-        g_MagicPrimBuffer = MagicAddHorizonBands(BAND_WORK, effect->frame - 32);
+        g_MagicPrimBuffer = MagicAddHorizonBands(BAND_WORK, effect->frame - FLASH_FRAMES);
     }
-    if (effect->frame == 32) {
+    if (effect->frame == FLASH_FRAMES) {
         ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         ring->u.ring.size = 182;
         ring->u.ring.depth = 0x200;
@@ -53,16 +58,16 @@ void MagicUpdateBands(void) {
         g_MagicStageFade = 0x1000;
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     }
-    if (effect->frame >= 74) {
-        if (effect->frame == 75) {
+    if (effect->frame >= SHOW_STAGE_FRAME) {
+        if (effect->frame == SHOW_STAGE_FRAME + 1) {
             g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
         }
-        g_MagicStageFade = 0x1000 - (effect->frame - 74) * 409;
+        g_MagicStageFade = 0x1000 - (effect->frame - SHOW_STAGE_FRAME) * 409;
         if (g_MagicStageFade < 0) {
             g_MagicStageFade = 0;
         }
     }
-    if (effect->frame >= 84) {
+    if (effect->frame >= ATTACK_FRAMES) {
         g_MagicStageFade = 0;
         effect->startFrame = EFFECT_DONE;
     }
@@ -70,14 +75,14 @@ void MagicUpdateBands(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 78) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame < 32) {
+    if (effect->frame < FLASH_FRAMES) {
         effect->u.bands.color += 0x080808;
         if (effect->u.bands.color > 0xFFFFFF) {
             effect->u.bands.color = 0xFFFFFF;
@@ -91,6 +96,7 @@ void MagicUpdateBands(void) {
     effect->frame++;
 }
 
+// Stars fly out of the horizon: a fixed pattern on the first frame, then two frames of random ones.
 void MagicUpdateAttack(void) {
     MagicAltemaEffect* effect;
     MagicAltemaEffect* child;
@@ -106,7 +112,7 @@ void MagicUpdateAttack(void) {
         index = effect->u.main.next;
         for (i = 0; i < PATTERN_STARS; i++, index++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
-            child->u.star.pos.vy = -30;
+            child->u.star.pos.vy = HORIZON_Y;
             child->u.star.pos.vx = 0;
             child->u.star.pos.vz = 0x1000;
             child->u.star.velocity.vx = g_MagicPatternX[index] << 1;
@@ -119,7 +125,7 @@ void MagicUpdateAttack(void) {
     } else if (effect->frame < 3) {
         for (i = 0; i < PATTERN_STARS; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
-            child->u.star.pos.vy = -30;
+            child->u.star.pos.vy = HORIZON_Y;
             child->u.star.pos.vx = 0;
             child->u.star.pos.vz = 0x1000;
             child->u.star.velocity.vx = (rand() % 0x80 - 0x40) * 2;
