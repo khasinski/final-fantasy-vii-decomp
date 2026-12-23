@@ -112,13 +112,13 @@
 
 // Shifts a square to the range of the tables of roots by the even number of its leading zeros.
 #define SUB_ROOT_PLACE(square, zeros)                                                              \
-if ((zeros) == 32) {                                                                           \
-(square) = 0;                                                                              \
-}                                                                                              \
-if ((zeros) < 24) {                                                                            \
-(square) >>= 24 - (zeros);                                                                 \
-} else {                                                                                       \
-(square) <<= (zeros) - 24;                                                                 \
-}
+    if ((zeros) == 32) {                                                                           \
+        (square) = 0;                                                                              \
+    }                                                                                              \
+    if ((zeros) < 24) {                                                                            \
+        (square) >>= 24 - (zeros);                                                                 \
+    } else {                                                                                       \
+        (square) <<= (zeros) - 24;                                                                 \
+    }
 
 #endif
