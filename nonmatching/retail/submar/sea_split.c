@@ -2,9 +2,8 @@
 
 // WIP, only for JP: SubSeaSplit at 0xc434 (1612 bytes), which the later versions replaced by the three functions of
 // sea_cut.c. It splits a triangle of the sea floor in four, again and again, until it is small enough to be drawn.
-// Everything up to the second of the four parts agrees; the order of the instructions in the last part does not.
-
-#include "sea.h"
+// NONMATCHING: it matches only with variables pinned to registers.
+#include "../../../src/retail/submar/sea.h"
 
 typedef struct {
     s16 x;
@@ -208,20 +207,30 @@ void SubSeaSplit(void) {
         END();
 
         do {
+        s32 k;
+        s32 l;
         q[0].x = (p[2].x + p[0].x) / 2;
+        l = p[0].y;
+        q[0].y = (p[2].y + l) / 2;
         } while (0);
-        q[0].y = (p[2].y + p[0].y) / 2;
         do {
         q[0].z = (p[2].z + p[0].z) / 2;
+        a = WORD(&q[2], 0);
         } while (0);
+        do {
         q[0].r = (p[2].r + p[0].r) >> 1;
+        b = WORD(&q[2], 1);
+        } while (0);
         do {
         q[0].g = (p[2].g + p[0].g) >> 1;
+        c = WORD(&q[2], 2);
         } while (0);
+        do {
         q[0].b = (p[2].b + p[0].b) >> 1;
         q[0].code = 0;
-        do {
-        COPY_PLAIN(&q[1], &q[2]);
+        WORD(&q[1], 0) = a;
+        WORD(&q[1], 1) = b;
+        WORD(&q[1], 2) = c;
         } while (0);
         COPY_PLAIN(&q[2], &p[2]);
         BEGIN();
