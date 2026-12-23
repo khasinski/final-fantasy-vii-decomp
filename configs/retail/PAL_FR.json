@@ -26959,6 +26959,26 @@
           "g_MagicPages": "0x801c87ac",
           "g_MagicPrimBuffer": "0x801e07ac"
         }
+      },
+      "satan_break": {
+        "size": 1536,
+        "addresses": {
+          ".text": "0x801b0bf8",
+          "g_MagicShards": "0x801e1a6c"
+        }
+      },
+      "satan_ground": {
+        "size": 1720,
+        "addresses": {
+          ".text": "0x801b0540"
+        }
+      },
+      "satan_shards": {
+        "size": 3176,
+        "addresses": {
+          ".text": "0x801b11f8",
+          "g_MagicShards": "0x801e1a6c"
+        }
       }
     },
     "magic_scope": {
