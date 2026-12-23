@@ -56,7 +56,8 @@ void MagicUpdateDash(void) {
         MODEL_ROTATION(effect->caster)->vy = angle;
         MODEL_ROTATION(effect->caster)->vz = 0;
         g_MagicHitDelay = g_MagicHitFrames[g_MagicRound] - g_MagicRoundFrames[g_MagicRound];
-        BattleSpawnBlinkEffect(&g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[6]], 200, 0x208020, 4,
+        BattleSpawnBlinkEffect(&g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[6]],
+                               200, 0x208020, 4,
                                g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {

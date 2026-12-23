@@ -31,7 +31,8 @@ void MagicDrawFloor(void) {
     POLY_FT4* prim;
     s32 otz;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicFloorWork->matrix);
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m,
+                                &g_MagicFloorWork->matrix);
     ApplyMatrixSV(&g_MagicFloorWork->matrix, &g_MagicTipOffset, &g_MagicFloorWork->pos);
     g_MagicFloorRotation.vy = rand() & 0x3FF;
     RotMatrixYXZ(&g_MagicFloorRotation, &g_MagicFloorMatrix);

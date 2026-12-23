@@ -37,7 +37,8 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == 37) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicFlashWork->matrix);
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m,
+                                    &g_MagicFlashWork->matrix);
         g_MagicFlashWork->pos.vx = 0;
         g_MagicFlashWork->pos.vy = 0;
         g_MagicFlashWork->pos.vz = -500;
