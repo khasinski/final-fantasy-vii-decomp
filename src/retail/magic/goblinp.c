@@ -100,7 +100,7 @@ void MagicDrawStar(void) {
 void MagicDrawSparks(void) {
     MagicPunchEffect* effect = CURRENT_EFFECT;
     MagicSparkWork* work;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     LINE_G2* prim;
     s32 fade;
     s32 index;

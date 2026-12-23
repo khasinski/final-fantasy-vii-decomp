@@ -41,7 +41,7 @@ void* MagicAddSprite(SVECTOR* pos, s32 scale, SpriteRenderDesc* desc, u_long** o
     s32 count;
     s32 i;
     u8 u, v;
-    VECTOR unused; // the frame has room for it
+    VECTOR unused; // the original reserves this space
     s32 x, y;
     s16 w, h;
 
@@ -94,7 +94,7 @@ void* MagicAddBand(SVECTOR* from, SVECTOR* to, s32 scale, SpriteRenderDesc* desc
     s32 count;
     s32 i;
     u8 u, v;
-    VECTOR unused; // the frame has room for it
+    VECTOR unused; // the original reserves this space
     s16 y;
     s16 w, h;
 

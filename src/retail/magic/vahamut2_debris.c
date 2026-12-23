@@ -3,7 +3,7 @@
 
 typedef struct {
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // nothing reads or writes it
     s16 scale;
 } Vahamut2Tumble;
 

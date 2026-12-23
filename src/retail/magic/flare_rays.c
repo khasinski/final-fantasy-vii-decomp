@@ -61,9 +61,9 @@ DRAW_FLARE_LIGHT(MagicDrawFlareOuterShell, g_MagicShellModel, effect->angle, FLA
 
 void MagicDrawFlareLens(void) {
     MagicFlareEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
-    MATRIX unusedMatrix;
-    VECTOR unusedScale;
+    SVECTOR unused; // the original reserves this space
+    MATRIX unusedMatrix; // the original reserves this space
+    VECTOR unusedScale; // the original reserves this space
     u8 level;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -effect->spin);
