@@ -1,0 +1,61 @@
+//! PSYQ=3.3 CC1=2.6.3
+
+#include "clock.h"
+
+extern s32 g_MagicClockFaceModel[];
+
+void BattleQueueTargetImpact(u32 target);
+
+void MagicDrawClockFace(void) {
+    MagicClockEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SVECTOR rotation;
+    SVECTOR heading;
+    SVECTOR offset;
+    MATRIX m;
+    MATRIX facing;
+    VECTOR scale;
+
+    rotation.vx = 0;
+    rotation.vy = effect->heading;
+    rotation.vz = effect->angle;
+    RotMatrix(&rotation, &m);
+    heading.vx = 0;
+    heading.vy = effect->heading;
+    heading.vz = 0;
+    RotMatrix(&heading, &facing);
+    offset.vx = 0;
+    offset.vy = 0;
+    offset.vz = -effect->distance;
+    ApplyMatrix(&facing, &offset, (VECTOR*)m.t);
+    m.t[0] += effect->pos.vx;
+    m.t[1] += effect->pos.vy;
+    m.t[2] += effect->pos.vz;
+    scale.vx = scale.vy = scale.vz = effect->scale;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&g_BattleWorldView.m, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+    CLOCK_DESC->model = g_MagicClockFaceModel;
+    CLOCK_DESC->flags = MODEL_DEPTH_CUE;
+    CLOCK_DESC->uvOffset = 0;
+    CLOCK_DESC->color = 0;
+    CLOCK_DESC->tpage = 0;
+    CLOCK_DESC->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(CLOCK_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= 35) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        if (effect->frame == 25) {
+            BattleQueueTargetImpact(effect->target);
+        }
+        if (effect->frame < 4) {
+            effect->scale += effect->growth;
+        }
+        if (effect->frame >= 25) {
+            effect->angle += 128;
+            effect->scale -= effect->shrink;
+        }
+        effect->frame++;
+    }
+}

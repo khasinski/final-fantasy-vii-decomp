@@ -26,3 +26,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   GTE was modelled as a hash of its registers, not as real arithmetic. `FieldModelAnimCalcMtrxs` (PREVIEWS) gives
   the original bytes, but only with every variable tied to a register, so it is not what anybody wrote. In SAMPLER the
   same function is ordinary C.
+- `retail/magic/`: `light.c` (hikari, hikari2, hikari3), `hado_update.c` (hadoho) and `hado_update_short.c` (shaku)
+  give the original bytes when relocations are left out, but call `RotTransSV`. No unit outside
+  MAGIC calls it, so nothing independent confirms its address and discovery rejects them. They can move to
+  `src/retail/magic/` and `effects.txt` unchanged once a verified unit names that address.
