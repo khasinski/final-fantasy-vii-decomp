@@ -13,6 +13,8 @@ extern SVECTOR* g_MagicCorners;
     (out).vz = (corner).vz + (pos)->vz
 
 // Not matching: the original does not keep the code of the first list in a register.
+// Not matching: here "shift" has a register and "14 - shift" is on the stack, in the original it is the other way
+// round. The s16 of the first grey level keeps the colour code inside of the loop.
 // Draws the faces of a model like BattleModelAddPrims, but every face has its own corners,
 // place and brightness. The three lists run on from model to model.
 void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MagicShard** shards,
@@ -23,15 +25,16 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
     s32 i;
     s32 count;
     ModelFacePtr face;
-    ModelPrimPtr prim;
     MagicShard* shard;
     SVECTOR* pos;
     s16* fade;
     SVECTOR* corners;
     u8* pool;
     u16 tpage;
+    ModelPrimPtr prim;
 
     prim.next = buffer;
+
     shard = *shards;
     pos = *places;
     fade = *fades;
@@ -61,7 +64,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
             PRIM_HALF(prim.ft3->u2) = face.ft3->uv2;
             prim.ft3->tpage = tpage;
             if (desc->flags & MODEL_DEPTH_CUE) {
-                rgb = face.ft3->grey;
+                rgb = (s16)face.ft3->grey;
                 rgb = MODEL_GREY(MODEL_FT3_CODE, rgb);
                 if (*fade != 0) {
                     gte_ldrgb(&rgb);
@@ -99,7 +102,8 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
             gte_stsxy3(&prim.ft4->x0, &prim.ft4->x1, &prim.ft4->x2);
             corners = g_MagicCorners;
             ADD_CORNER(corners[2], shard->corners[3], pos);
-            gte_ldv0(&corners[2]);
+            corners += 2;
+            gte_ldv0(corners);
             gte_rtps();
             gte_stsxy(&prim.ft4->x3);
             gte_avsz4();
@@ -190,7 +194,8 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
             gte_stsxy3(&prim.g4->x0, &prim.g4->x1, &prim.g4->x2);
             corners = g_MagicCorners;
             ADD_CORNER(corners[2], shard->corners[3], pos);
-            gte_ldv0(&corners[2]);
+            corners += 2;
+            gte_ldv0(corners);
             gte_rtps();
             gte_stsxy(&prim.g4->x3);
             gte_avsz4();
@@ -228,3 +233,4 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
     *fades = fade;
     return prim.next;
 }
+

@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// hyper 0x1ac0: 65 registers differ
 #include "hyper.h"
 
 extern VECTOR g_MagicShellScale;
@@ -13,22 +12,6 @@ extern SVECTOR g_MagicInnerTo[VERTEX_COUNT];
 extern SVECTOR g_MagicOuterFrom[VERTEX_COUNT];
 extern SVECTOR g_MagicOuterTo[VERTEX_COUNT];
 
-static inline void MorphVertices(SVECTOR* vertices, SVECTOR* from, SVECTOR* to, s16 frame) {
-    SVECTOR* a;
-    SVECTOR* b;
-    SVECTOR* vertex;
-    s16 i;
-
-    for (i = 0; i < VERTEX_COUNT; i++) {
-        a = &from[i];
-        b = &to[i];
-        vertex = &vertices[i];
-        vertex->vx = (b->vx - a->vx) * frame / SHELL_FRAMES + a->vx;
-        vertex->vy = (b->vy - a->vy) * frame / SHELL_FRAMES + a->vy;
-        vertex->vz = (b->vz - a->vz) * frame / SHELL_FRAMES + a->vz;
-    }
-}
-
 // The shell swells out of shape and breaks.
 void MagicDrawShell(void) {
     MATRIX world;
@@ -36,6 +19,13 @@ void MagicDrawShell(void) {
     MATRIX view;
     MagicBottleEffect* effect = CURRENT_EFFECT;
     MagicBottleEffect* shards;
+    SVECTOR* vertices;
+    SVECTOR* from;
+    SVECTOR* to;
+    SVECTOR* a;
+    SVECTOR* b;
+    SVECTOR* vertex;
+    s16 i;
     s16 frame;
 
     RotMatrixYXZ(&g_MagicShellAngles, &world);
@@ -56,8 +46,28 @@ void MagicDrawShell(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         frame = effect->frame;
-        MorphVertices((SVECTOR*)(g_MagicShellInner + 1), g_MagicInnerFrom, g_MagicInnerTo, frame);
-        MorphVertices((SVECTOR*)(g_MagicShellOuter + 1), g_MagicOuterFrom, g_MagicOuterTo, frame);
+        from = g_MagicInnerFrom;
+        to = g_MagicInnerTo;
+        vertices = (SVECTOR*)(g_MagicShellInner + 1);
+        for (i = 0; i < VERTEX_COUNT; i++) {
+            a = &from[i];
+            b = &to[i];
+            vertex = &vertices[i];
+            vertex->vx = a->vx + (b->vx - a->vx) * frame / SHELL_FRAMES;
+            vertex->vy = a->vy + (b->vy - a->vy) * frame / SHELL_FRAMES;
+            vertex->vz = a->vz + (b->vz - a->vz) * frame / SHELL_FRAMES;
+        }
+        from = g_MagicOuterFrom;
+        to = g_MagicOuterTo;
+        vertices = (SVECTOR*)(g_MagicShellOuter + 1);
+        for (i = 0; i < VERTEX_COUNT; i++) {
+            a = &from[i];
+            b = &to[i];
+            vertex = &vertices[i];
+            vertex->vx = a->vx + (b->vx - a->vx) * frame / SHELL_FRAMES;
+            vertex->vy = a->vy + (b->vy - a->vy) * frame / SHELL_FRAMES;
+            vertex->vz = a->vz + (b->vz - a->vz) * frame / SHELL_FRAMES;
+        }
         effect->frame++;
         if (effect->frame == SHELL_FRAMES) {
             shards = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShards)];

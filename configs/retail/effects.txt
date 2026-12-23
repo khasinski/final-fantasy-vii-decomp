@@ -112,7 +112,7 @@ hiwind dispatch_data flip impact_3000 hiwind hiwind_start
 hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
-hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail
+hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail hyper_shell
 ifleet camera dispatch_data duration ease script_ifleet sprite ifleet_pillar ifleet_shockwave ifleet_flames ifleet_ring ifleet ifleet_charge ifleet_cocoon ifleet_flight ifleet_heat ifleet_shells
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
@@ -120,7 +120,7 @@ jaki dispatch_data follow jaki jaki_start
 jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach jammer_update
 jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff
 jibaku1 flip impact jibaku1
-jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray
+jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray jibaku2_start
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
 jinrai dispatch_data impact_battle_exact_3000 jinrai
 joker1 card card_begin card_motion card_trigger dispatch_data geometry select joker1
@@ -186,7 +186,7 @@ pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start pink_sp
 punch fist fist_launch fist_start flip fist_update
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
-quasar dispatch flip impact_exact quasar quasar_start
+quasar dispatch flip impact_exact quasar quasar_start quasar_storm
 queig dispatch select queig_rock queig_dust queig
 queik dispatch select queik queik_start
 queir dispatch select queir_ground queir
@@ -196,7 +196,7 @@ ranto dispatch_data flip_8000 ranto
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow
 reazer dispatch geometry select reazer_line reazer_blast reazer_beam_poly reazer_start
 reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
-reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice reito_start
+reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice reito_start reito_path
 renbaku dispatch select renbaku
 resist flip_large resist resist_start
 riva camera dispatch_data duration ease riva riva_burst riva_sphere script sprite
@@ -221,7 +221,7 @@ shield fist_launch_shield fist_shield fist_start flip fist_update_shield
 shinra dispatch_data flip_8000 shinra
 shower dispatch flip launch sequence_shower shower shower_start
 siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva siva33 siva_forces33 siva_particles33 siva_line siva_release
-sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail
+sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail sldfang_segment
 slipl dispatch select slipl slipl_start
 slow dispatch flip_large slow slow_start
 smkball dispatch flip_large smkball smkball_start
@@ -271,7 +271,7 @@ wpbi geometry select weapon weapon_start wpbi
 wpcu geometry select weapon_cu weapon_start wpcu
 wpea geometry select weapon_ea weapon_start wpea
 wpke geometry select weapon weapon_start wpke
-wpsi geometry select weapon_si weapon_start wpsi_trail wpsi
+wpsi geometry select weapon_si weapon_start wpsi_trail wpsi wpsi_segment
 wpyu geometry select shuriken weapon_start weapon_yu
 yami dispatch endpoints_9 flip impact_exact yami_puff yami yami_start
 yu_waku dispatch endpoints yu_waku yu_waku_start
