@@ -216,9 +216,9 @@ typedef struct {
     /* 0x6C */ s32 maxSpeed;
     /* 0x70 */ s32 speed;
     /* 0x74 */ s32 life;
-    /* 0x78 */ s32 unk78;
+    /* 0x78 */ s32 left; // frames until it is spent
     /* 0x7C */ u32 flags;
-    /* 0x80 */ s32 timer;
+    /* 0x80 */ s32 cell;
     /* 0x84 */ void* target; // a SubEnemy or the SubPlayer, which start alike
     /* 0x88 */ s32 trailTimer;
     /* 0x8C */ SVECTOR* trail[SUB_TRAIL_POINTS]; // the newest first
@@ -294,6 +294,22 @@ typedef struct {
     /* 0x38 */ s32 active;
 } SubCamInterp;
 
+// Shakes the picture. The sizes have 8 bits of fraction, the angles are 4096 to a turn.
+typedef struct {
+    /* 0x00 */ s32 request;
+    /* 0x04 */ s16 startX; // the angles at the start
+    /* 0x06 */ s16 startY;
+    /* 0x08 */ s32 startSize;
+    /* 0x0C */ s32 growth;
+    /* 0x10 */ s16 speedX;
+    /* 0x12 */ s16 angleX;
+    /* 0x14 */ s16 speedY;
+    /* 0x16 */ s16 angleY;
+    /* 0x18 */ s32 size;
+    /* 0x1C */ s16 x;
+    /* 0x1E */ s16 y;
+} SubShake;
+
 // Times in frames of the screen.
 typedef struct {
     /* 0x00 */ s32 start;
@@ -322,6 +338,7 @@ typedef struct {
 #define SUB_QUIT_YES 8
 
 extern u32 g_SubSinCos[4096]; // the sine is in the low half
+#define SUB_SINCOS(angle) g_SubSinCos[((angle) + 0x1000) & 0xFFF]
 extern s16 g_SubAtan[1025];
 
 // Files.
@@ -379,6 +396,7 @@ extern s32 g_SubRadarTime;
 
 extern SubCamPreset g_SubCamPresets[];
 extern SubCamInterp g_SubCamInterp;
+extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
 
 extern SubPlayer g_SubPlayer;
@@ -423,6 +441,7 @@ extern u_long g_SubHudOt[20];
 extern u_long g_SubAlertOt[8];
 extern s16 g_SubMarkerSizes[8];
 extern u8 g_SubDepthPrims[2][5184];
+extern u8 g_SubPlayerDepthPrims[2][768];
 extern LINE_F3 g_SubMarkerPrims[2][SUB_ENEMIES * 2];
 extern SubPrimSpan g_SubHudPrims[];
 extern SubPrimSpan g_SubOverlayPrims[];
@@ -451,7 +470,10 @@ void SubLoadLevel(u8 mission);
 void SubInitDraw(void);
 void SubReadPads(void);
 void SubUpdateView(void);
+void SubUpdateShake(void);
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
+void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
+void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
 void SubTrimOt(void);
 void SubDrawFloor(void);
@@ -460,6 +482,10 @@ void SubAimEnemies(void);
 void SubUpdateEnemies(void);
 void SubUpdateLock(void);
 void SubDrawDepthLines(void);
+void SubDrawPlayerDepth(void);
+void SubAimTorpedoes(void);
+void SubSteerTorpedo(SubTorpedo* torpedo);
+void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);
 void SubInitEnemies(SubEnemyStart* start);
 void SubInitHud(void);
