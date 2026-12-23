@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from check_data_names import is_model, shared_addresses, wrong_models
+from check_retail_names import reference_names
 from effect_progress import function_bytes
 from extract_assets import (
     in_version,
@@ -1494,6 +1495,13 @@ class DirectCacheTest(unittest.TestCase):
             del rm.headers_by_name("USA")["a.h"]
             header.write_text("other")
             self.assertIsNone(direct.find(), "a changed header was missed")
+
+
+
+class ReferenceNamesTest(unittest.TestCase):
+    def test_placeholder_is_no_name(self):
+        names = reference_names("D_80034CF0 = 0x80034CF0;\nfunc_80034D18 = 0x80034D18;\nCdInit = 0x80034D20;\n")
+        self.assertEqual(dict(names), {0x80034D20: {"CdInit"}})
 
 
 if __name__ == "__main__":
