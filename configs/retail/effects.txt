@@ -44,7 +44,7 @@ daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse jammer_chip jammer_puff
 daisenp select daisenp daisenp_start
 deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_rays deadsef_sequence deadsef_split
-death dispatch_data geometry select death_ribbon death_blade death
+death death death_blade death_fan death_ribbon death_trail dispatch_data geometry select
 debaria select debaria_model dispatch debaria
 debucho camera debucho debucho_ring debucho_start dispatch_data duration script_alex sprite
 dejon dispatch flip_large dejon dejon_start dejon_reset

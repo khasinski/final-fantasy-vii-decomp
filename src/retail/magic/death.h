@@ -23,13 +23,24 @@ typedef struct {
     s32 depthCue;
     s32 depth;
     s32 flag;
-    SVECTOR pad10[4];
+    SVECTOR grip; // these two relative to the middle of the swing
+    SVECTOR tip;
+    SVECTOR lastGrip;
+    SVECTOR lastTip;
     s32 points[10];
     s32 depths[10];
     s32 lastPoints[10];
     s32 lastDepths[10];
     s32 lastDepth;
     s32 colors[3]; // full, now and before
+    s32 gripRadius;
+    s32 tipRadius;
+    s32 gripStep;
+    s32 tipStep;
+    MATRIX rotation;
+    VECTOR direction;
+    VECTOR nextDirection;
+    VECTOR axis;
 } MagicDeathTrail;
 
 #define DEATH_TRAIL ((MagicDeathTrail*)0x1F800000)
