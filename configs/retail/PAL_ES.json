@@ -23365,6 +23365,58 @@
         "addresses": {
           ".text": "0x801b3218"
         }
+      },
+      "hades_circle_proj": {
+        "size": 548,
+        "addresses": {
+          ".text": "0x801b3354",
+          "g_MagicCircleSxy": "0x801f76d0",
+          "g_MagicCircleVerts": "0x801f74d0"
+        }
+      },
+      "hades_ring_init": {
+        "size": 120,
+        "addresses": {
+          ".text": "0x801b3578",
+          "g_MagicRingBufs": "0x801f1250"
+        }
+      },
+      "hades_models": {
+        "size": 632,
+        "addresses": {
+          ".text": "0x801b3664",
+          "MagicDrawCauldronModel": "0x801b0b90",
+          "MagicDrawFogModel": "0x801b140c",
+          "g_MagicCauldronModel": "0x801dcd98",
+          "g_MagicFogMat": "0x801f0c80",
+          "g_MagicFogModel": "0x801dc62c"
+        }
+      },
+      "hades_spawn_bolts": {
+        "size": 336,
+        "addresses": {
+          ".text": "0x801b4cac",
+          "MagicUpdateBolt": "0x801b4798",
+          "g_MagicBoltFrames": "0x801f1004"
+        }
+      },
+      "hades_spawn_waves": {
+        "size": 288,
+        "addresses": {
+          ".text": "0x801b51f0",
+          "MagicUpdateWave": "0x801b4dfc",
+          "g_MagicRingBufs": "0x801f1250",
+          "g_MagicWaveFrames": "0x801f102c"
+        }
+      },
+      "hades_spawn_mist": {
+        "size": 284,
+        "addresses": {
+          ".text": "0x801b5b00",
+          "MagicUpdateMistA": "0x801b5790",
+          "MagicUpdateMistB": "0x801b5310",
+          "g_MagicMistParticles": "0x801f1240"
+        }
       }
     },
     "magic_hado": {
@@ -26102,6 +26154,65 @@
           "MagicSetSpriteMatrix": "0x801b0070",
           "g_MagicEmber": "0x801ec934",
           "g_MagicEmberFrames": "0x801c8f70"
+        }
+      },
+      "knights_bone_pos": {
+        "size": 216,
+        "addresses": {
+          ".text": "0x801b018c",
+          "g_MagicPlace": "0x801ee9ac"
+        }
+      },
+      "knights_orb": {
+        "size": 244,
+        "addresses": {
+          ".text": "0x801b4b04",
+          "MagicUpdateKnightOrb": "0x801b4694",
+          "g_MagicKnightOrbs": "0x801fa748"
+        }
+      },
+      "knights_spawn_model": {
+        "size": 100,
+        "addresses": {
+          ".text": "0x801b5670",
+          "MagicDrawKnightModel": "0x801b4e78"
+        }
+      },
+      "knights_step_skeleton": {
+        "size": 88,
+        "addresses": {
+          ".text": "0x801b5b24"
+        }
+      },
+      "knights_impact_sparks": {
+        "size": 524,
+        "addresses": {
+          ".text": "0x801b603c",
+          "MagicGetBoneLocalPos": "0x801b018c",
+          "MagicUpdateImpactSpark": "0x801b5f0c",
+          "g_MagicTargets": "0x801ee9cc"
+        }
+      },
+      "knights_ramp": {
+        "size": 212,
+        "addresses": {
+          ".text": "0x801b6248",
+          "MagicGetBoneWorldPos": "0x801b0264",
+          "MagicSpawnImpactSparks": "0x801b603c"
+        }
+      },
+      "knights_slash_ring": {
+        "size": 992,
+        "addresses": {
+          ".text": "0x801b63e4",
+          "MagicEaseZero": "0x801b1e7c",
+          "MagicGetBoneLocalPos": "0x801b018c",
+          "g_MagicRingDescA": "0x801ec954",
+          "g_MagicRingRender": "0x801ec940",
+          "g_MagicRingWork": "0x801ec950",
+          "g_MagicTargetPos": "0x801ee9d8",
+          "g_MagicTargets": "0x801ee9cc",
+          "g_MagicView": "0x801ee9ac"
         }
       }
     },
@@ -32734,6 +32845,96 @@
           "g_MagicHitBurstA": "0x801f3b74",
           "g_MagicHitBurstB": "0x801f3b80",
           "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_shockwave": {
+        "size": 1016,
+        "addresses": {
+          ".text": "0x801b2b10",
+          "g_MagicPrimBuffer": "0x801f3d50",
+          "g_MagicShockwaveModel": "0x801ca730"
+        }
+      },
+      "tifa_rings": {
+        "size": 1008,
+        "addresses": {
+          ".text": "0x801b6ea4",
+          "g_MagicPrimBuffer": "0x801f3d50",
+          "g_MagicRingModelA": "0x801cb46c",
+          "g_MagicRingModelB": "0x801cb0d8"
+        }
+      },
+      "tifa_meteor_rock": {
+        "size": 736,
+        "addresses": {
+          ".text": "0x801b7294",
+          "MagicDrawG3Model": "0x801b0750",
+          "g_MagicCaster": "0x801f3d5c",
+          "g_MagicPrimBuffer": "0x801f3d50",
+          "g_MagicRockFrames": "0x801f3b00",
+          "g_MagicRockModel": "0x801bd138"
+        }
+      },
+      "tifa_waterkick": {
+        "size": 1112,
+        "addresses": {
+          ".text": "0x801b7f28",
+          "g_MagicPrimBuffer": "0x801f3d50",
+          "g_MagicWaterModelA": "0x801cad44",
+          "g_MagicWaterModelB": "0x801c76ec"
+        }
+      },
+      "tifa_dolphin": {
+        "size": 940,
+        "addresses": {
+          ".text": "0x801b8380",
+          "MagicAxisRotation": "0x801b026c",
+          "MagicVectorAngle": "0x801b0190",
+          "g_MagicDolphinH1": "0x801f534a",
+          "g_MagicDolphinH2": "0x801f5352",
+          "g_MagicDolphinModel": "0x801c8c94",
+          "g_MagicDolphinOrigin": "0x801f5334",
+          "g_MagicDolphinRefDir": "0x801f3bf4",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_debris": {
+        "size": 908,
+        "addresses": {
+          ".text": "0x801badb8",
+          "g_MagicDebrisModels": "0x801f3c04",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_finalheaven": {
+        "size": 1060,
+        "addresses": {
+          ".text": "0x801bb144",
+          "g_MagicHeavenModelA": "0x801cc2b4",
+          "g_MagicHeavenModelB": "0x801cbb20",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_queue_vram": {
+        "size": 128,
+        "addresses": {
+          ".text": "0x801bccd4",
+          "g_MagicTexture": "0x801d3900"
+        }
+      },
+      "tifa_init": {
+        "size": 148,
+        "addresses": {
+          ".text": "0x801bcd98",
+          "MagicBuildCircle": "0x801b1bec",
+          "MagicBuildCircleTo": "0x801b1cd8",
+          "g_MagicClutData": "0x801f3c90",
+          "g_MagicClutRect": "0x801f3c94",
+          "g_MagicInnerRing": "0x801f5234",
+          "g_MagicOuterRing": "0x801f5134",
+          "g_MagicTexBase": "0x801f3d4c",
+          "g_MagicTexEnd": "0x801f3d48",
+          "g_MagicTexture": "0x801d3900"
         }
       }
     },
