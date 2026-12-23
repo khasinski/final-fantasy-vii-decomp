@@ -29,6 +29,19 @@ typedef struct {
     u8 r, g, b;
 } LimitGaugeColor;
 
+#ifdef LIMIT_TEXT_SIZE
+extern s32 g_LimitFlag;
+extern AttackData g_LimitAttackData[128];
+extern u8 g_LimitText[14][LIMIT_TEXT_SIZE];
+extern s32 g_LimitMenuState;
+extern MenuRect g_LimitWindows[4];
+extern LimitGaugeColor g_LimitGaugeColors[8];
+extern u8 g_LimitLevelLabel[];
+#else
+#define LIMIT_COMMAND_WIDTH 48
+#define LIMIT_LEVEL_X 250
+#define LIMIT_CONFIRM_X 18
+#define LIMIT_CONFIRM_NEXT_X 14
 s32 g_LimitFlag = 0;
 // by limit command id
 AttackData g_LimitAttackData[128] = {
@@ -195,6 +208,7 @@ LimitGaugeColor g_LimitGaugeColors[8] = {
     {0, 128, 0},
     {0, 128, 128},
 };
+#endif
 MenuTable g_LimitMenuTables[10]; // by LimitMenuState
 s32 g_LimitPartySlot;
 
@@ -223,6 +237,9 @@ static void LimitDrawHeader(s32 frame) {
 
     SysMenuDrawPartyStatus(62, 14, g_LimitPartySlot);
     SysMenuDrawAvatar(10, 9, 48, 48, 0, g_LimitPartySlot * 48 + 56, 48, 48, g_LimitPartySlot + 13, 0);
+#ifdef LIMIT_TEXT_SIZE
+    SysMenuDrawString(186, 14, g_LimitLevelLabel, TEXT_WHITE);
+#endif
     charId = *(u8*)&g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]];
     if (Savemap.party[charId].limit_charge == LIMIT_GAUGE_FULL) {
         r = g_LimitGaugeColors[(frame >> 1) & 7].r;
@@ -241,15 +258,21 @@ static void LimitDrawHeader(s32 frame) {
         g = 32;
         b = 80;
     }
+#ifndef LIMIT_TEXT_SIZE
     SysMenuDraw8widthFont(202, 43, g_LimitText[LIMIT_TEXT_SET], TEXT_WHITE);
     SysMenuDraw8widthFont(250, 43, g_LimitText[LIMIT_TEXT_CHECK], TEXT_WHITE);
     SysMenuDraw8widthFont(186, 16, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
+#endif
     SysMenuDrawProgressBar(203, 26, Savemap.party[charId].limit_charge * 61 / 256, 6, r, g, b);
     SysMenuDrawTexturedRect(202, 25, 136, 8, 64, 8, 7, 0);
     SysMenuDrawDigitsWithoutLeadingZeroes(
-        250, 16, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_level, 1, TEXT_WHITE);
+        LIMIT_LEVEL_X, 16, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_level, 1, TEXT_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+#ifdef LIMIT_TEXT_SIZE
+    SysMenuDrawString(202, 43, g_LimitText[LIMIT_TEXT_SET], TEXT_WHITE);
+    SysMenuDrawString(202 + LIMIT_COMMAND_WIDTH, 43, g_LimitText[LIMIT_TEXT_CHECK], TEXT_WHITE);
+#endif
 }
 
 static inline s32 LimitCheckRowY(s32 row) { return row * 16 + 45; }
@@ -284,18 +307,18 @@ s32 LIMTMENU_Update(s32 frame) {
         switch (g_LimitMenuState) {
         case LIMIT_STATE_SET_LEVEL:
             if (frame & 2) {
-                SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_COMMAND].column * 48 + 176, 44);
+                SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_COMMAND].column * LIMIT_COMMAND_WIDTH + 176, 44);
             }
             SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_SET_LEVEL].column * 166,
                               g_LimitWindows[1].y + LimitLevelRowY(g_LimitMenuTables[LIMIT_STATE_SET_LEVEL].row) + 32);
             SysMenuDrawString(24, g_LimitWindows[1].y + 6, g_LimitText[LIMIT_TEXT_SET_HELP], TEXT_WHITE);
             break;
         case LIMIT_STATE_COMMAND:
-            SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_COMMAND].column * 48 + 176, 44);
+            SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_COMMAND].column * LIMIT_COMMAND_WIDTH + 176, 44);
             break;
         case LIMIT_STATE_CHECK_LEVEL:
             if (frame & 2) {
-                SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_COMMAND].column * 48 + 176, 44);
+                SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_COMMAND].column * LIMIT_COMMAND_WIDTH + 176, 44);
             }
             SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL].column * 166,
                               g_LimitWindows[1].y + LimitLevelRowY(g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL].row) +
@@ -304,7 +327,7 @@ s32 LIMTMENU_Update(s32 frame) {
             break;
         case LIMIT_STATE_CHECK_LIMIT:
             if (frame & 2) {
-                SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_COMMAND].column * 48 + 176, 44);
+                SysMenuDrawCursor(g_LimitMenuTables[LIMIT_STATE_COMMAND].column * LIMIT_COMMAND_WIDTH + 176, 44);
             }
             {
                 s32 x = g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL].column * 166 + 16;
@@ -326,9 +349,9 @@ s32 LIMTMENU_Update(s32 frame) {
         case LIMIT_STATE_CONFIRM:
             SysMenuDrawCursor(g_LimitWindows[3].x + 50,
                               g_LimitMenuTables[LIMIT_STATE_CONFIRM].row * 12 + g_LimitWindows[3].y + 56);
-            SysMenuDrawString(g_LimitWindows[3].x + 18, g_LimitWindows[3].y + 6, g_LimitText[LIMIT_TEXT_CONFIRM],
+            SysMenuDrawString(g_LimitWindows[3].x + LIMIT_CONFIRM_X, g_LimitWindows[3].y + 6, g_LimitText[LIMIT_TEXT_CONFIRM],
                               TEXT_WHITE);
-            SysMenuDrawString(g_LimitWindows[3].x + 14, g_LimitWindows[3].y + 22, g_LimitText[LIMIT_TEXT_CONFIRM + 1],
+            SysMenuDrawString(g_LimitWindows[3].x + LIMIT_CONFIRM_NEXT_X, g_LimitWindows[3].y + 22, g_LimitText[LIMIT_TEXT_CONFIRM + 1],
                               TEXT_WHITE);
             SysMenuDrawString(g_LimitWindows[3].x + 8, g_LimitWindows[3].y + 38, g_LimitText[LIMIT_TEXT_CONFIRM + 2],
                               TEXT_WHITE);

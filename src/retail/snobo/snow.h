@@ -11,11 +11,17 @@ typedef union {
     u8 bytes[2];
 } SnowScriptState;
 
+#define SNOW_RIDER_STOPPED 1
+#define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
+
 typedef struct {
-    /* 0x00 */ u8 pad00[12];
+    /* 0x00 */ s32 flags; // SNOW_RIDER_*
+    /* 0x04 */ s16 drift;
+    /* 0x06 */ s16 pad06[2];
+    /* 0x0A */ s16 carve; // how long a sharp turn lasts
     /* 0x0C */ SnowScriptState state;
     /* 0x0E */ s16 stateTicks;
-    /* 0x10 */ s16 unk10;
+    /* 0x10 */ s16 lean;
     /* 0x12 */ s16 airborneTicks;
     /* 0x14 */ s16 speed;
     /* 0x16 */ s16 pad16;
@@ -27,8 +33,18 @@ typedef struct {
     /* 0x38 */ s32 velocity;
     /* 0x3C */ s32 velocityZ;
     /* 0x40 */ s32 gravity;
-    /* 0x44 */ u8 pad44[0x32];
+    /* 0x44 */ VECTOR direction;
+    /* 0x54 */ u8 pad54[8];
+    /* 0x5C */ SVECTOR targetTilt;
+    /* 0x64 */ SVECTOR tilt;
+    /* 0x6C */ SVECTOR normal; // of the ground, and the shift that makes slopes gentler
+    /* 0x74 */ s16 pad74;
     /* 0x76 */ s16 heading;
+    /* 0x78 */ s16 pad78;
+    /* 0x7A */ s16 pad7A[9];
+    /* 0x8C */ s16 fall[3];
+    /* 0x92 */ s16 pad92[3];
+    /* 0x98 */ MATRIX matrix;
 } SnowRider;
 
 typedef struct {
@@ -37,7 +53,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 segmentCount;
-    /* 0x02 */ u8 pad02;
+    /* 0x02 */ u8 closed;
     /* 0x03 */ u8 previous; // courses joined to this one, 0xFF for none
     /* 0x04 */ u8 next;
     /* 0x05 */ u8 nextBranch;
@@ -56,11 +72,21 @@ typedef u8 SnowCommand[4];
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
 #define SNOW_VARIABLE_POSE
 typedef struct {
+    s32* pose;
+    s16* offset;
+} SnowNamedPose;
+
+typedef struct {
     s16 poseComponents;
     s16 poseWords;
     s32* poses;
     s16 (*offsets)[3];
     SnowCommand* commands;
+    SnowNamedPose upright;
+    SnowNamedPose rise;
+    SnowNamedPose leanLeft;
+    SnowNamedPose leanRight;
+    SnowNamedPose crouch;
 } SnowScriptData;
 
 extern SnowScriptData* g_SnowScriptData;

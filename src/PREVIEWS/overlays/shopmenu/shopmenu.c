@@ -1,6 +1,16 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "menu/menu.h"
 
+#ifndef MENU_LOCALIZED
+#define SHOP_SELL_STEP 48
+#define SHOP_ITEM_NAME_X 48
+#define SHOP_ITEM_COUNT_X 142
+#define SHOP_ITEM_TIMES_X 141
+#define SHOP_ITEM_ICON_X 30
+#define SHOP_OWNED_X 35
+#define SHOP_OWNED_DIGITS 8
+#endif
+
 #define SHOP_MASTER_PRICE_RATE 70 // a mastered materia sells for this many times its price
 
 typedef enum {
@@ -78,6 +88,9 @@ typedef struct {
     u32 materia[129];
 } ShopPrices;
 
+#ifdef SHOP_TITLE_SIZE
+extern u8 g_ShopTitles[][SHOP_TITLE_SIZE];
+#else
 u8 g_ShopTitles[8][20] = {
     _S("アイテムショップ"),
     _S("武器屋"),
@@ -88,6 +101,11 @@ u8 g_ShopTitles[8][20] = {
     _S("アクセサリー屋"),
     _S("どうぐ屋"),
 };
+#endif
+#ifdef MENU_LOCALIZED
+extern u8 g_ShopMessages[2][SHOP_MESSAGE_COUNT][46];
+extern Shop g_Shops[80];
+#else
 u8 g_ShopMessages[5][10][20] = {
     {
         _S("いらっしゃいませ！"),
@@ -1209,7 +1227,11 @@ u8 g_ShopMateriaDiscardText[3][16] = {
     _S("いいえ"),
 };
 u8 g_ShopMateriaLockedText[16] = _S("セフィロス「・・・・・・」");
+#endif
 // MateriaText
+#ifdef MENU_LOCALIZED
+extern u8 g_ShopMateriaText[42][MATERIA_LABEL_SIZE];
+#else
 u8 g_ShopMateriaText[42][16] = {
     _S("ぶ　き："),
     _S("ぼうぐ："),
@@ -1254,6 +1276,17 @@ u8 g_ShopMateriaText[42][16] = {
     _S("れんぞくこうげき"),
     _S("ＨＰＭＰチェンジ"),
 };
+#endif
+#ifdef MENU_LOCALIZED
+extern s32 g_ShopFadeLevel;
+extern u8 g_ShopEquipText[24][SHOP_EQUIP_SIZE];
+extern u8 g_ShopText[10][SHOP_LABEL_SIZE];
+extern ShopPrices g_ShopPriceTable;
+#ifdef SHOP_VERTICAL
+// Buy, sell and exit followed by the two sale categories.
+extern u8 g_ShopOptions[5][30];
+#endif
+#else
 s32 g_ShopFadeLevel = 255;
 u8 g_ShopEquipText[24][14] = {
     _S("ぶ　き："),
@@ -1331,12 +1364,17 @@ ShopPrices g_ShopPriceTable = {
         0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 255,
     },
 };
+#endif
 s32 g_ShopState = -1;
 // attack, defense
+#ifdef MENU_LOCALIZED
+extern u8 g_ShopStatLabels[2][2];
+#else
 u8 g_ShopStatLabels[2][8] = {
     _S("こうげきりょく"),
     _S("ぼうぎょりょく"),
 };
+#endif
 MenuRect g_ShopWindows[16] = {
     {0, 5, 250, 24},
     {0, 29, 364, 24},
@@ -1345,10 +1383,18 @@ MenuRect g_ShopWindows[16] = {
     {0, 0, 0, 0},
     {0, 53, 364, 24},
     {244, 49, 120, 92},
+#ifdef SHOP_VERTICAL
+    {146, 27, 76, 56},
+#else
     {146, 11, 96, 24},
+#endif
     {0, 29, 364, 192},
     {143, 180, 118, 39},
+#ifdef SHOP_VERTICAL
+    {200, 61, 96, 40},
+#else
     {140, 37, 109, 24},
+#endif
     {0, 29, 364, 44},
     {0, 73, 364, 24},
     {0, 93, 222, 128},
@@ -1438,205 +1484,21 @@ static s32 ShopAbs(s32 x) {
 }
 
 // Lists the stat changes of the parsed materia.
-static void ShopDrawMateriaStats(void) {
-    s32 i;
-    s32 line;
-    s32 color;
-
-    for (i = 0, line = 0; i < 8; i++) {
-        if (g_ShopMateriaInfo->statBonus[i] != 0) {
-            if (ShopIsNegative(g_ShopMateriaInfo->statBonus[i])) {
-                SysMenuDrawSingleFontLetter(180, line * 11 + 152, FONT_MINUS, TEXT_WHITE);
-                color = TEXT_RED;
-            } else {
-                SysMenuDrawSingleFontLetter(180, line * 11 + 152, FONT_PLUS, TEXT_WHITE);
-                color = TEXT_YELLOW;
-            }
-            SysMenuDrawDigitsWithLeadingZeroes(188, line * 11 + 152, ShopAbs(g_ShopMateriaInfo->statBonus[i]), 2,
-                                               color);
-            SysMenuDraw8widthFont(120, line * 11 + 152, g_ShopMateriaText[MATERIA_TEXT_STATS + i], TEXT_WHITE);
-            if (i >= 6) {
-                SysMenuDrawSingleFontLetter(202, line * 11 + 152, FONT_PERCENT, TEXT_WHITE);
-            }
-            line++;
-        }
-    }
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-}
-
-// Describes a materia: its element, stars, AP, abilities and stat changes. The
-// Enemy Skill materia shows its known skills in a list that scrolls with frame.
-static void ShopDrawMateriaInfo(s32 materia, s32 frame, DRAWENV* env) {
-    RECT rect;
-    s32 id;
-    u8* elements;
-    s32 color;
-    s32 i;
-    s32 j;
-    s32 line;
-    s32 skill;
-    s32 skills;
-    s32 row;
-    s32 scroll;
-    u32 ap;
-
-    id = MATERIA_ID(materia);
-    if (materia == MATERIA_EMPTY) {
-        return;
-    }
-    elements = SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ELEMENTS, KERNEL_NAME);
-    j = g_MateriaData[id].elementIndex;
-    if (j < 9) {
-        SysMenuDrawSingleLetter(38, 118, TEXT_YELLOW, (elements[j * 2 + 1] << 8) | elements[j * 2]);
-    }
-    SysMenuDrawString(30, 100, SysGetMateriaName(id), TEXT_WHITE);
-    color = SysMenuGetMateriaColorByType(id);
-    SysMenuDrawTexturedRect(16, 100, 128, 32, 16, 16, color, 0);
-    if (id != MATERIA_MASTER_COMMAND && id != MATERIA_MASTER_MAGIC && id != MATERIA_MASTER_SUMMON &&
-        id != MATERIA_ENEMY_SKILL) {
-        for (i = 0; i < g_ShopMateriaInfo->maxStars; i++) {
-            if (i < g_ShopMateriaInfo->stars) {
-                SysMenuDrawTexturedRect(i * 15 + 124, 99, 144, 32, 16, 16, color, 0);
-            } else {
-                SysMenuDrawTexturedRect(i * 15 + 124, 99, 144, 48, 16, 16, color, 0);
-            }
-        }
-        SysMenuDrawDigitsWithoutLeadingZeroes(150, 126, g_ShopMateriaInfo->apToNextStar, 7, TEXT_WHITE);
-        SysMenuDraw8widthFont(60, 126, g_ShopMateriaText[MATERIA_TEXT_NEXT_LEVEL], TEXT_CYAN);
-        ap = MATERIA_AP(materia);
-        if (ap != MATERIA_AP_MASTER) {
-            SysMenuDrawDigitsWithoutLeadingZeroes(143, 114, ap, 8, TEXT_WHITE);
-        } else {
-            SysMenuDraw8widthFont(150, 114, g_ShopMateriaText[MATERIA_TEXT_MASTER], TEXT_WHITE);
-        }
-        SysMenuDraw8widthFont(124, 114, g_ShopMateriaText[MATERIA_TEXT_AP], TEXT_CYAN);
-        SysMenuDraw8widthFont(8, 140, g_ShopMateriaText[MATERIA_TEXT_ABILITIES], TEXT_CYAN);
-        SysMenuDraw8widthFont(112, 140, g_ShopMateriaText[MATERIA_TEXT_EQUIP_EFFECTS], TEXT_CYAN);
-        SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-        switch (g_MateriaInfoType) {
-        case MATERIA_ABILITY_MAGIC:
-            for (i = 0, line = 0; i < 5; i++) {
-                if (g_ShopMateriaInfo->attributes[i].value != 0xFF) {
-                    color = g_ShopMateriaInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
-                    SysMenuDrawString(
-                        24, line * 12 + 152,
-                        SysKernGetString(KERNEL_TEXT_MAGIC, g_ShopMateriaInfo->attributes[i].value, KERNEL_NAME),
-                        color);
-                    line++;
-                }
-            }
-            break;
-        case MATERIA_ABILITY_SUMMON:
-            SysMenuDrawString(20, 152,
-                              SysKernGetString(KERNEL_TEXT_SUMMON, g_ShopMateriaInfo->attributes[0].value, KERNEL_NAME),
-                              TEXT_WHITE);
-            break;
-        case MATERIA_ABILITY_COMMAND:
-        case MATERIA_ABILITY_COMMAND2:
-            for (i = 0, line = 0; i < 5; i++) {
-                if (g_ShopMateriaInfo->attributes[i].value != 0xFF) {
-                    color = g_ShopMateriaInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
-                    SysMenuDrawString(
-                        24, line * 12 + 152,
-                        SysKernGetString(KERNEL_TEXT_COMMAND, g_ShopMateriaInfo->attributes[i].value, KERNEL_NAME),
-                        color);
-                    line++;
-                }
-            }
-            break;
-        default:
-            switch (id) {
-            case MATERIA_MP_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_MAX_MP_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(60, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_HP_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_MAX_HP_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(60, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_SPEED_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_SPEED_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(52, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_MAGIC_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_MAGIC_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(52, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_LUCK_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_LUCK_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(36, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_COVER:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_COVER_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(44, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_EFFECTS + id], TEXT_WHITE);
-                break;
-            default:
-                SysMenuDraw8widthFont(18, 152, SysGetMateriaName(id), TEXT_WHITE);
-                break;
-            }
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-            break;
-        }
-        ShopDrawMateriaStats();
-    } else {
-        switch (id) {
-        case MATERIA_MASTER_MAGIC:
-            break;
-        case MATERIA_MASTER_SUMMON:
-            break;
-        case MATERIA_ENEMY_SKILL:
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-            setRECT(&rect, 0, 5, 364, 219);
-            SysMenuSetDrawenv(env, &rect);
-            skills = materia >> 8;
-            for (i = 0; i < 7; i++) {
-                for (j = 0; j < 2; j++) {
-                    skill = i * 2 + j + (frame / 12) * 2;
-                    row = i * 12;
-                    scroll = frame % 12 - 144;
-                    if ((skills >> (skill % NUM_ENEMY_SKILLS)) & 1) {
-                        SysMenuDrawString(
-                            j != 0 ? 122 : 29, row - scroll,
-                            SysKernGetString(KERNEL_TEXT_ENEMY_SKILL, skill % NUM_ENEMY_SKILLS, KERNEL_NAME),
-                            TEXT_WHITE);
-                    }
-                }
-            }
-            setRECT(&rect, 24, 143, 180, 73);
-            SysMenuSetDrawenv(env, &rect);
-            setRECT(&rect, 24, 142, 180, 75);
-            SysMenuDrawScrollbarTrack(&rect);
-            for (i = 0; i < NUM_ENEMY_SKILLS; i++) {
-                if ((skills >> i) & 1) {
-                    SysMenuDrawTexturedRect((i % 12) * 15 + 24, (i / 12) * 13 + 115, 144, 32, 16, 16, color, 0);
-                } else {
-                    SysMenuDrawTexturedRect((i % 12) * 15 + 24, (i / 12) * 13 + 115, 144, 48, 16, 16, color, 0);
-                }
-            }
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-            break;
-        }
-    }
-}
+#define MateriaDrawInfo ShopDrawMateriaInfo
+#define MateriaDrawStats ShopDrawMateriaStats
+#define MateriaIsNegative ShopIsNegative
+#define MateriaAbs ShopAbs
+#define g_MateriaMenuInfo g_ShopMateriaInfo
+#define g_MateriaText g_ShopMateriaText
+#define g_MateriaElements g_ShopMateriaElements
+#include "../materia_info.inc"
+#undef g_MateriaElements
+#undef g_MateriaText
+#undef g_MateriaMenuInfo
+#undef MateriaAbs
+#undef MateriaIsNegative
+#undef MateriaDrawStats
+#undef MateriaDrawInfo
 
 // Darkens the screen by the fade level and moves the level by step. Returns the
 // new level, 0 (clear) to 255 (black).
@@ -1706,7 +1568,11 @@ static s32 ShopCountOwnedMateria(s32 id) {
 }
 
 static void ShopOpen(s32 shopId) {
+#ifdef MENU_LOCALIZED
+    g_MenuDrawModePerString = 1;
+#else
     g_MenuDrawModePerString = 0;
+#endif
     g_ShopId = shopId;
     g_ShopMessageSet = g_Shops[shopId].messageSet;
     g_ShopTitleId = g_Shops[shopId].title;
@@ -1834,7 +1700,12 @@ static void ShopDrawPartyComparison(s32 frame) {
             } else {
                 color = TEXT_WHITE;
             }
+#ifdef MENU_LOCALIZED
+            SysMenuDrawString(x + 29, y + 14, g_ShopStatLabels[1], TEXT_CYAN);
+            SysMenuDrawString(x + 29, y + 2, g_ShopStatLabels[0], TEXT_CYAN);
+#else
             SysMenuDraw8widthFont(x + 29, y + 4, g_ShopStatLabels[0], TEXT_CYAN);
+#endif
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 48, y + 4, oldAttack, 3, TEXT_WHITE);
             SysMenuDrawSingleFontLetter(x + 69, y + 4, FONT_ARROW, TEXT_CYAN);
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 77, y + 4, newAttack, 3, color);
@@ -1845,7 +1716,9 @@ static void ShopDrawPartyComparison(s32 frame) {
             } else {
                 color = TEXT_WHITE;
             }
+#ifndef MENU_LOCALIZED
             SysMenuDraw8widthFont(x + 29, y + 16, g_ShopStatLabels[1], TEXT_CYAN);
+#endif
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 48, y + 16, oldDefense, 3, TEXT_WHITE);
             SysMenuDrawSingleFontLetter(x + 69, y + 16, FONT_ARROW, TEXT_CYAN);
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 77, y + 16, newDefense, 3, color);
@@ -1984,7 +1857,12 @@ static s32 ShopCountEquippedItem(s32 itemId) {
                         count++;
                     }
                 } else if (itemId < INV_TYPE_ACCESSORY_END) {
+#if defined(SHOP_VERTICAL) || defined(RETAIL_PAL)
+                    if (Savemap.party[i].accessory + INV_TYPE_ACCESSORY_START == itemId) {
+#else
+                    // The early releases compare the armor ID even for accessories.
                     if (Savemap.party[i].armor + INV_TYPE_ACCESSORY_START == itemId) {
+#endif
                         count++;
                     }
                 }
@@ -1998,7 +1876,11 @@ static void ShopInit(void) {
     s32 unused[2];
 
     g_ShopPrices = &g_ShopPriceTable;
+#ifdef SHOP_VERTICAL
+    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
+#else
     SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, 3, 1, 0, 0, 3, 1, 0, 0, 1, 0, 0);
+#endif
     SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_ITEM], 0, 0, 2, 10, 0, 0, 2, MAX_INVENTORY_COUNT / 2, 0,
                              0, 2, 0, 0);
     SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, 10, 0, 0, 1, MAX_MATERIA_COUNT, 0, 0,
@@ -2034,7 +1916,19 @@ static s32 ShopHasFreeMateriaSlot(void) {
 
 static inline s32 ShopAdd(s32 a, s32 b) { return a + b; }
 
+// In the vertical layout the option and list loops share their index.
+#ifdef SHOP_VERTICAL
+#define SHOP_CHOICE(state) g_ShopMenuTables[state].row
+#define SHOP_LIST_INDEX j
+#else
+#define SHOP_CHOICE(state) g_ShopMenuTables[state].column
+#define SHOP_LIST_INDEX i
+#endif
+
 static s32 ShopUpdate(s32 frame) {
+#ifdef SHOP_VERTICAL
+    s32 optionX;
+#endif
     MenuRect gearWindow;
     RECT rect;
     u8 unused[256];
@@ -2055,16 +1949,37 @@ static s32 ShopUpdate(s32 frame) {
     switch (g_ShopState) {
     case SHOP_STATE_SELL:
         SysMenuDebugMark(0x80);
-        SysMenuDrawCursor(g_ShopWindows[10].x + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].column * 48, 6) - 19,
+#ifdef SHOP_VERTICAL
+        optionX = g_ShopWindows[10].x - 13;
+        SysMenuDrawCursor(optionX, g_ShopWindows[10].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].row * 16, 8));
+        for (j = 0; j < 2; j++) {
+            optionX = g_ShopWindows[10].x + 12;
+            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[10].y, j * 16 + 6), g_ShopOptions[3 + j], TEXT_WHITE);
+        }
+#else
+        SysMenuDrawCursor(g_ShopWindows[10].x + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].column * SHOP_SELL_STEP, 6) -
+                              19,
                           g_ShopWindows[10].y + 8);
         SysMenuDrawString(g_ShopWindows[10].x + 12, g_ShopWindows[10].y + 6, g_ShopText[SHOP_TEXT_SELL_KIND],
                           TEXT_WHITE);
+#endif
         SysMenuDrawWindow(&g_ShopWindows[10]);
+#ifdef SHOP_VERTICAL
+        if (frame & 2) {
+            optionX = g_ShopWindows[7].x - 19;
+            SysMenuDrawCursor(optionX, g_ShopWindows[7].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_COMMAND].row * 16, 8));
+        }
+        for (j = 0; j < 3; j++) {
+            optionX = g_ShopWindows[7].x + 8;
+            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[7].y, j * 16 + 6), g_ShopOptions[j], TEXT_WHITE);
+        }
+#else
         if (frame & 2) {
             SysMenuDrawCursor(g_ShopWindows[7].x + g_ShopMenuTables[SHOP_STATE_COMMAND].column * 30 - 19,
                               g_ShopWindows[7].y + 8);
         }
         SysMenuDrawString(g_ShopWindows[7].x + 8, g_ShopWindows[7].y + 6, g_ShopText[SHOP_TEXT_COMMANDS], TEXT_WHITE);
+#endif
         SysMenuDrawWindow(&g_ShopWindows[7]);
         SysMenuDrawWindow(&g_ShopWindows[8]);
         SysMenuDrawString(12, 11, g_ShopMessages[g_ShopMessageSet][SHOP_MESSAGE_SELL], TEXT_WHITE);
@@ -2072,9 +1987,18 @@ static s32 ShopUpdate(s32 frame) {
     case SHOP_STATE_COMMAND:
         SysMenuDebugMark(0x80);
         SysMenuDrawString(12, 11, g_ShopMessages[g_ShopMessageSet][SHOP_MESSAGE_WELCOME], TEXT_WHITE);
+#ifdef SHOP_VERTICAL
+        optionX = g_ShopWindows[7].x - 19;
+        SysMenuDrawCursor(optionX, g_ShopWindows[7].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_COMMAND].row * 16, 8));
+        for (j = 0; j < 3; j++) {
+            optionX = g_ShopWindows[7].x + 8;
+            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[7].y, j * 16 + 6), g_ShopOptions[j], TEXT_WHITE);
+        }
+#else
         SysMenuDrawCursor(g_ShopWindows[7].x + g_ShopMenuTables[SHOP_STATE_COMMAND].column * 30 - 19,
                           g_ShopWindows[7].y + 8);
         SysMenuDrawString(g_ShopWindows[7].x + 8, g_ShopWindows[7].y + 6, g_ShopText[SHOP_TEXT_COMMANDS], TEXT_WHITE);
+#endif
         SysMenuDrawWindow(&g_ShopWindows[7]);
         break;
     case SHOP_STATE_SELL_MATERIA:
@@ -2103,12 +2027,14 @@ static s32 ShopUpdate(s32 frame) {
         if (g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrolling != 0) {
             rows = 11;
         }
-        for (i = 0; i < rows; i++) {
-            if (Savemap.materia[i + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset] != MATERIA_EMPTY) {
+        for (SHOP_LIST_INDEX = 0; SHOP_LIST_INDEX < rows; SHOP_LIST_INDEX++) {
+            if (Savemap.materia[SHOP_LIST_INDEX + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset] !=
+                MATERIA_EMPTY) {
                 name = SysGetMateriaName(
-                    MATERIA_ID(Savemap.materia[i + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset]));
-                SysMenuDrawString(246, i * 12 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrollAnimY * 3, 98),
-                                  name, TEXT_WHITE);
+                    MATERIA_ID(Savemap.materia[SHOP_LIST_INDEX + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset]));
+                SysMenuDrawString(
+                    246, SHOP_LIST_INDEX * 12 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrollAnimY * 3, 98),
+                    name, TEXT_WHITE);
             }
         }
         g_ShopScrollbar.visibleRows = 10;
@@ -2119,43 +2045,66 @@ static s32 ShopUpdate(s32 frame) {
         g_ShopScrollbar.track.w = 10;
         g_ShopScrollbar.track.h = 121;
         SysMenuDrawScrollbar(&g_ShopScrollbar);
-        for (i = 0; i < rows; i++) {
+        for (SHOP_LIST_INDEX = 0; SHOP_LIST_INDEX < rows; SHOP_LIST_INDEX++) {
             color = SysMenuGetMateriaColorByType(
-                MATERIA_ID(Savemap.materia[i + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset]));
-            if (Savemap.materia[i + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset] != MATERIA_EMPTY) {
-                SysMenuDrawTexturedRect(232,
-                                        i * 12 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrollAnimY * 3, 98),
-                                        128, 32, 16, 16, color, 0);
+                MATERIA_ID(Savemap.materia[SHOP_LIST_INDEX + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset]));
+            if (Savemap.materia[SHOP_LIST_INDEX + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset] !=
+                MATERIA_EMPTY) {
+                SysMenuDrawTexturedRect(
+                    232, SHOP_LIST_INDEX * 12 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrollAnimY * 3, 98),
+                    128, 32, 16, 16, color, 0);
             }
         }
         setRECT(&rect, 0, 97, 364, 121);
         SysMenuSetDrawenv(&g_ShopDrawEnv[g_ShopBuffer], &rect);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(g_ShopWindows[6].x - 38, g_ShopWindows[6].y - 4, g_ShopText[SHOP_TEXT_GIL_AFTER],
                               TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(
             g_ShopWindows[6].x + 35, g_ShopWindows[6].y - 4,
             ShopGetMateriaSellPrice(Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])]) +
                 Savemap.gil,
             10, TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(18, g_ShopWindows[6].y - 1, g_ShopText[SHOP_TEXT_MASTER_PRICE], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(
             124, g_ShopWindows[6].y - 1,
             ShopGetMateriaMasterPrice(Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])]), 10,
             TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(18, g_ShopWindows[6].y - 13, g_ShopText[SHOP_TEXT_PRICE], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(
             124, g_ShopWindows[6].y - 13,
             ShopGetMateriaSellPrice(Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])]), 10,
             TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(g_ShopWindows[6].x + 18, g_ShopWindows[6].y + 11, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[6].x + 35, g_ShopWindows[6].y + 11, Savemap.gil, 10,
                                               TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(18, g_ShopWindows[6].y + 11, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
-        SysMenuDrawDigitsWithoutLeadingZeroes(35, g_ShopWindows[6].y + 11, owned, 8, TEXT_WHITE);
+#endif
+        SysMenuDrawDigitsWithoutLeadingZeroes(SHOP_OWNED_X, g_ShopWindows[6].y + 11, owned, SHOP_OWNED_DIGITS,
+                                              TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(113, g_ShopWindows[6].y + 11, g_ShopText[SHOP_TEXT_EQUIPPED], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(138, g_ShopWindows[6].y + 11, equipped, 8, TEXT_WHITE);
         setRECT(&rect, 0, 0, 255, 255);
         SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+#ifdef MENU_LOCALIZED
+        SysMenuDrawString(g_ShopWindows[6].x + 18, g_ShopWindows[6].y + 9, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+        SysMenuDrawString(18, g_ShopWindows[6].y + 9, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
+        SysMenuDrawString(SHOP_EQUIPPED_X, g_ShopWindows[6].y + 9, g_ShopText[SHOP_TEXT_EQUIPPED], TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[6].x - SHOP_BALANCE_OFFSET, g_ShopWindows[6].y - 6,
+                          g_ShopText[SHOP_TEXT_GIL_AFTER], TEXT_CYAN);
+        SysMenuDrawString(18, g_ShopWindows[6].y - 3, g_ShopText[SHOP_TEXT_MASTER_PRICE], TEXT_CYAN);
+        SysMenuDrawString(18, g_ShopWindows[6].y - 15, g_ShopText[SHOP_TEXT_PRICE], TEXT_CYAN);
+#endif
         SysMenuDrawWindow(&g_ShopWindows[11]);
         SysMenuDrawWindow(&g_ShopWindows[12]);
         SysMenuDrawWindow(&g_ShopWindows[13]);
@@ -2171,10 +2120,17 @@ static s32 ShopUpdate(s32 frame) {
                                               TEXT_WHITE);
         SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[9].x + 40, g_ShopWindows[9].y + 23,
                                               g_ShopPrices->item[INV_ID(id)] * g_ShopQuantity, 10, TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(g_ShopWindows[9].x + 6, g_ShopWindows[9].y + 10, g_ShopText[SHOP_TEXT_QUANTITY],
                               TEXT_CYAN);
         SysMenuDraw8widthFont(g_ShopWindows[9].x + 6, g_ShopWindows[9].y + 23, g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
+#endif
         SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+#ifdef MENU_LOCALIZED
+        SysMenuDrawString(g_ShopWindows[9].x + 6, g_ShopWindows[9].y + 8, g_ShopText[SHOP_TEXT_QUANTITY],
+                              TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[9].x + 6, g_ShopWindows[9].y + 21, g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
+#endif
         SysMenuDrawWindow(&g_ShopWindows[9]);
         if (id >= INV_TYPE_WEAPON_START && id < INV_TYPE_WEAPON_END) {
             type = SHOP_GEAR_WEAPON;
@@ -2223,17 +2179,29 @@ static s32 ShopUpdate(s32 frame) {
             SysMenuDrawString(12, 11, g_ShopMessages[g_ShopMessageSet][SHOP_MESSAGE_BUY_QUANTITY], TEXT_WHITE);
             break;
         }
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(g_ShopWindows[6].x + 18, g_ShopWindows[6].y + 10, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[6].x + 35, g_ShopWindows[6].y + 22, Savemap.gil, 10,
                                               TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(g_ShopWindows[6].x + 18, g_ShopWindows[6].y + 44, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[6].x + 35, g_ShopWindows[6].y + 56, owned, 10, TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(g_ShopWindows[6].x + 18, g_ShopWindows[6].y + 68, g_ShopText[SHOP_TEXT_EQUIPPED],
                               TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[6].x + 35, g_ShopWindows[6].y + 80, equipped, 10,
                                               TEXT_WHITE);
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+#ifdef MENU_LOCALIZED
+        SysMenuDrawString(g_ShopWindows[6].x + 18, g_ShopWindows[6].y + 10, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[6].x + 18, g_ShopWindows[6].y + 44, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[6].x + 18, g_ShopWindows[6].y + 68, g_ShopText[SHOP_TEXT_EQUIPPED],
+                              TEXT_CYAN);
+#endif
         id = g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].id;
         switch (g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].type) {
         case SHOP_ENTRY_ITEM:
@@ -2317,19 +2285,35 @@ static s32 ShopUpdate(s32 frame) {
                                       g_ShopMenuTables[SHOP_STATE_SELL_ITEM].row * 2 +
                                       g_ShopMenuTables[SHOP_STATE_SELL_ITEM].rowOffset * 2]);
         SysMenuDrawString(12, 11, g_ShopMessages[g_ShopMessageSet][SHOP_MESSAGE_SELL_QUANTITY], TEXT_WHITE);
+#ifdef MENU_LOCALIZED
+        SysMenuDrawString(x + 18, 58, g_ShopText[SHOP_TEXT_QUANTITY], TEXT_CYAN);
+        SysMenuDrawString(x + 18, 70, g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
+        SysMenuDrawString(x + 18, 82, g_ShopText[SHOP_TEXT_GIL_AFTER], TEXT_CYAN);
+        SysMenuDrawString(x + 66, 133, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+        SysMenuDrawString(x + 66, 167, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
+        SysMenuDrawString(x + 66, 191, g_ShopText[SHOP_TEXT_EQUIPPED], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(x + 83, 60, g_ShopQuantity, 10, TEXT_WHITE);
         SysMenuDrawDigitsWithoutLeadingZeroes(x + 83, 72, (g_ShopPrices->item[id] >> 1) * g_ShopQuantity, 10,
                                               TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(x + 18, 60, g_ShopText[SHOP_TEXT_QUANTITY], TEXT_CYAN);
         SysMenuDraw8widthFont(x + 18, 72, g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
         SysMenuDraw8widthFont(x + 18, 84, g_ShopText[SHOP_TEXT_GIL_AFTER], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(x + 83, 96, Savemap.gil + (g_ShopPrices->item[id] >> 1) * g_ShopQuantity,
                                               10, TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(x + 66, 135, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(x + 83, 147, Savemap.gil, 10, TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(x + 66, 169, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(x + 83, 181, owned, 10, TEXT_WHITE);
+#ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(x + 66, 193, g_ShopText[SHOP_TEXT_EQUIPPED], TEXT_CYAN);
+#endif
         SysMenuDrawDigitsWithoutLeadingZeroes(x + 83, 205, equipped, 10, TEXT_WHITE);
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, 0x3F, &rect);
@@ -2379,7 +2363,7 @@ static s32 ShopUpdate(s32 frame) {
                     id = INV_ID(Savemap.inventory[x + i]);
                     color = (SysMenuGetInventoryRestrictionMask(id) & ITEM_RESTRICT_SELL) == 0 ? TEXT_WHITE : TEXT_GREY;
                     name = SysKernGetString(KERNEL_TEXT_ITEM, id, KERNEL_NAME);
-                    SysMenuDrawString(i * 166 + 48,
+                    SysMenuDrawString(i * 166 + SHOP_ITEM_NAME_X,
                                       row + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 58), name,
                                       color);
                 }
@@ -2393,15 +2377,16 @@ static s32 ShopUpdate(s32 frame) {
                     id = INV_ID(Savemap.inventory[x + i]);
                     count = INV_COUNT(Savemap.inventory[x + i]);
                     color = (SysMenuGetInventoryRestrictionMask(id) & ITEM_RESTRICT_SELL) == 0 ? TEXT_WHITE : TEXT_GREY;
-                    ShopDrawItemIcon(i * 166 + 30,
+                    ShopDrawItemIcon(i * 166 + SHOP_ITEM_ICON_X,
                                      j * 16 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 56), id,
                                      0);
-                    SysMenuDrawSingleFontLetter(
-                        i * 166 + 141, j * 16 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 60),
-                        FONT_TIMES, color);
+                    SysMenuDrawSingleFontLetter(i * 166 + SHOP_ITEM_TIMES_X,
+                                                j * 16 +
+                                                    ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 60),
+                                                FONT_TIMES, color);
                     SysMenuDrawDigitsWithoutLeadingZeroes(
-                        i * 166 + 142, j * 16 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 59),
-                        count, 3, color);
+                        i * 166 + SHOP_ITEM_COUNT_X,
+                        j * 16 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 59), count, 3, color);
                 }
             }
         }
@@ -2421,19 +2406,23 @@ static s32 ShopUpdate(s32 frame) {
     switch (g_ShopState) {
     case SHOP_STATE_COMMAND:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            switch (g_ShopMenuTables[SHOP_STATE_COMMAND].column) {
+            switch (SHOP_CHOICE(SHOP_STATE_COMMAND)) {
             case SHOP_COMMAND_BUY:
                 ShopPlaySfx(SFX_MENU_CURSOR_MOVE);
-                i = 5;
+                SHOP_LIST_INDEX = 5;
                 if (g_Shops[g_ShopId].count < 6) {
-                    i = g_Shops[g_ShopId].count;
+                    SHOP_LIST_INDEX = g_Shops[g_ShopId].count;
                 }
-                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_BUY], 0, 0, 1, i, 0, 0, 1,
+                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_BUY], 0, 0, 1, SHOP_LIST_INDEX, 0, 0, 1,
                                          g_Shops[g_ShopId].count, 0, 0, 0, 0, 0);
                 g_ShopState = SHOP_STATE_BUY;
                 break;
             case SHOP_COMMAND_SELL:
+#ifdef SHOP_VERTICAL
+                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0);
+#else
                 SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL], 0, 0, 2, 1, 0, 0, 2, 1, 0, 0, 1, 0, 0);
+#endif
                 g_ShopState = SHOP_STATE_SELL;
                 break;
             case SHOP_COMMAND_EXIT:
@@ -2578,7 +2567,7 @@ static s32 ShopUpdate(s32 frame) {
     case SHOP_STATE_SELL:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             ShopPlaySfx(SFX_MENU_CURSOR_MOVE);
-            if (g_ShopMenuTables[SHOP_STATE_SELL].column != 0) {
+            if (SHOP_CHOICE(SHOP_STATE_SELL) != 0) {
                 SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, 10, 0, 0, 1, 200, 0, 0, 0,
                                          0, 0);
                 g_ShopState = SHOP_STATE_SELL_MATERIA;

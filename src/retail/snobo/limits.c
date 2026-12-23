@@ -8,5 +8,5 @@ s32 SnowAboveThreshold(SnowRider* rider) {
         return 0;
     }
 #endif
-    return rider->unk10 > 140 - ((rider->speed * rider->speed) >> 16);
+    return rider->lean > 140 - ((rider->speed * rider->speed) >> 16);
 }

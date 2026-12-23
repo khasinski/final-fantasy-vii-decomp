@@ -691,7 +691,7 @@ void SnowSection421(s32 section, s32 enter) {
 void SnowSection425(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnModel(section, g_SnowModels425);
-        if (g_Snow2FinishFlag && g_SnowBestTime3 != 0 && g_SnowBestTime3 < 0x1350000) {
+        if (g_Snow2FinishFlag && g_SnowBestTime3 != 0 && g_SnowBestTime3 < SNOW_TRIAL_TIME3) {
             SnowSpawnBalloon(section, g_SnowBalloons425);
         }
     }

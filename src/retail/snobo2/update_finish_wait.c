@@ -1,6 +1,14 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
 #include <common.h>
+#include "../snobo/region.h"
+
+// Four seconds.
+#ifdef SNOW_PAL
+#define SNOW_FINISH_FRAMES 200
+#else
+#define SNOW_FINISH_FRAMES 240
+#endif
 
 extern s32 g_Snow2FinishMode;
 extern s32 g_Snow2BannerTimer;
@@ -27,7 +35,7 @@ void Snow2UpdateFinishWait(void) {
     g_Snow2Unk53A0 = 0;
     Snow2RunFrameReplay();
 
-    if (g_Snow2FinishTimer++ >= 0xF1) {
+    if (g_Snow2FinishTimer++ > SNOW_FINISH_FRAMES) {
         g_Snow2FinishTimer = 0;
         if (g_Snow2FinishFlag != 0) {
             g_Snow2FinishArg = Snow2PrepareFinishA();

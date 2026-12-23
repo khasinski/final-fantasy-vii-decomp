@@ -70,6 +70,31 @@ typedef struct {
     u16 prevHeld;
 } ConfigPad;
 
+#ifdef CONFIG_LABEL_SIZE
+extern s32 g_ConfigState;
+extern ButtonIcon g_ButtonIcons[NUM_BUTTONS];
+extern u8 g_ConfigButtons[NUM_CONFIG_BUTTONS];
+extern u8 g_ConfigLabels[][CONFIG_LABEL_SIZE];
+extern u8 g_ConfigControllerLabels[2][CONFIG_LABEL_SIZE];
+extern u8 g_ConfigCursorLabels[2][CONFIG_LABEL_SIZE];
+extern u8 g_ConfigValueLabels[17][CONFIG_LABEL_SIZE];
+extern u8 g_ButtonFunctionLabels[NUM_BUTTONS][CONFIG_LABEL_SIZE];
+extern u8 g_ConfigColorLabels[3][6];
+extern u8 g_MagicOrders[6][3];
+extern MenuRect g_ConfigWindows[3];
+extern ConfigPad g_ConfigPad;
+extern u16 g_ConfigPadPressed;
+extern s32 g_RequiredButtonFunctions[3];
+extern MenuTable g_ConfigMenuTables[5];
+extern s32 g_ConfigButtonRow;
+extern u8 g_ConfigColors[NUM_MENU_COLOR];
+#ifdef CONFIG_OWN_POLYS
+extern u8 g_ConfigPolys[2][0x3500];
+#endif
+#else
+#define BUTTON_WINDOW_WIDTH 120
+#define CONFIG_FAST_X 157
+#define DrawConfigLabel SysMenuDraw8widthFont
 s32 g_ConfigState = -1;
 // by pad bit
 ButtonIcon g_ButtonIcons[NUM_BUTTONS] = {
@@ -180,6 +205,7 @@ s32 g_RequiredButtonFunctions[3] = {4, 5, 6}; // menu, OK and cancel need a butt
 MenuTable g_ConfigMenuTables[5];
 s32 g_ConfigButtonRow; // controller page row, 0 before START
 u8 g_ConfigColors[NUM_MENU_COLOR];
+#endif
 
 static void PlaySfx(u16 id) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
@@ -234,39 +260,66 @@ static void DrawSettings(void) {
     s32 y;
     s32 i;
 
+#ifdef CONFIG_LABEL_SIZE
+    s32 atbY;
+    s32 firstWidth;
+#endif
+#ifdef CONFIG_OWN_POLYS
+    SysMenuSavePoly();
+    SysMenuSetPoly(g_ConfigPolys[g_MenuRenderBufferIndex]);
+#endif
     y = g_ConfigWindows[1].y + 33;
-    SysMenuDraw8widthFont(40, g_ConfigWindows[1].y + 14, g_ConfigLabels[0], 5);
+    DrawConfigLabel(40, g_ConfigWindows[1].y + 14, g_ConfigLabels[0], 5);
     for (i = 1; i < 9; i++) {
-        SysMenuDraw8widthFont(40, y + (i - 1) * 18, g_ConfigLabels[i], 5);
+        DrawConfigLabel(40, y + (i - 1) * 18, g_ConfigLabels[i], 5);
     }
-    SysMenuDraw8widthFont(40, y + (i - 1) * 18, g_ConfigLabels[LABEL_MAGIC_ORDER], 5);
+    DrawConfigLabel(40, y + (i - 1) * 18, g_ConfigLabels[LABEL_MAGIC_ORDER], 5);
     for (i = 0; i < 2; i++) {
-        SysMenuDraw8widthFont(165 + i * 65, y, g_ConfigLabels[LABEL_SOUND_MODES + i],
+        DrawConfigLabel(165 + i * 65, y, g_ConfigLabels[LABEL_SOUND_MODES + i],
                               -(CONFIG_SOUND(Savemap.config) == i) & 7);
     }
     for (i = 0; i < 2; i++) {
-        SysMenuDraw8widthFont(165 + i * 65, y + 18, g_ConfigControllerLabels[i],
+        DrawConfigLabel(165 + i * 65, y + 18, g_ConfigControllerLabels[i],
                               -(CONFIG_CONTROLLER(Savemap.config) == i) & 7);
     }
     for (i = 0; i < 2; i++) {
-        SysMenuDraw8widthFont(165 + i * 65, y + 36, g_ConfigCursorLabels[i], -(CONFIG_CURSOR(Savemap.config) == i) & 7);
+        DrawConfigLabel(165 + i * 65, y + 36, g_ConfigCursorLabels[i], -(CONFIG_CURSOR(Savemap.config) == i) & 7);
     }
+#ifdef CONFIG_LABEL_SIZE
+    // Keep ten pixels between the variable-width ATB options.
+    atbY = y + 54;
+    SysMenuDrawString(165, atbY, g_ConfigValueLabels[LABEL_ATB_MODES], -(CONFIG_ATB(Savemap.config) == 0) & 7);
+    firstWidth = SysGetSingleStringWidth(g_ConfigValueLabels[LABEL_ATB_MODES]);
+    SysMenuDrawString(firstWidth + 175, atbY, g_ConfigValueLabels[LABEL_ATB_MODES + 1],
+                      -(CONFIG_ATB(Savemap.config) == 1) & 7);
+    SysMenuDrawString(firstWidth + SysGetSingleStringWidth(g_ConfigValueLabels[LABEL_ATB_MODES + 1]) + 185, atbY,
+                      g_ConfigValueLabels[LABEL_ATB_MODES + 2], -(CONFIG_ATB(Savemap.config) == 2) & 7);
+#else
     for (i = 0; i < 3; i++) {
-        SysMenuDraw8widthFont(165 + i * 65, y + 54, g_ConfigValueLabels[LABEL_ATB_MODES + i],
+        DrawConfigLabel(165 + i * 65, y + 54, g_ConfigValueLabels[LABEL_ATB_MODES + i],
                               -(CONFIG_ATB(Savemap.config) == i) & 7);
     }
+#endif
     for (i = 0; i < 2; i++) {
-        SysMenuDraw8widthFont(165 + i * 65, y + 126, g_ConfigValueLabels[LABEL_CAMERA_MODES + i],
+        DrawConfigLabel(165 + i * 65, y + 126, g_ConfigValueLabels[LABEL_CAMERA_MODES + i],
                               -(CONFIG_CAMERA(Savemap.config) == i) & 7);
     }
     for (i = 0; i < 3; i++) {
-        SysMenuDraw8widthFont(
+        DrawConfigLabel(
+#ifdef CONFIG_LABEL_SIZE
+            189 + i * 52, y + 144,
+#else
             213 + i * 40, y + 144,
+#endif
             g_ConfigValueLabels[LABEL_MAGIC_KINDS + g_MagicOrders[CONFIG_MAGIC_ORDER(Savemap.config)][i]], 7);
     }
-    SysMenuDraw8widthFont(165, y + 144, g_ConfigValueLabels[LABEL_NUMBER], 7);
+#ifdef CONFIG_LABEL_SIZE
+    SysMenuDrawString(CONFIG_NUMBER_X, y + 144, g_ConfigValueLabels[LABEL_NUMBER], 7);
+#else
+    DrawConfigLabel(165, y + 144, g_ConfigValueLabels[LABEL_NUMBER], 7);
     SysMenuDrawDigitsWithLeadingZeroes(189, y + 144, CONFIG_MAGIC_ORDER(Savemap.config) + 1, 1, 7);
 
+#endif
     rect.y = y + 72;
     rect.w = 8;
     rect.h = 11;
@@ -286,14 +339,29 @@ static void DrawSettings(void) {
     SysMenuDrawScrollbarSlider(&rect);
 
     for (i = 0; i < 3; i++) {
-        SysMenuDraw8widthFont(157, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_FAST], 7);
-        SysMenuDraw8widthFont(324, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_SLOW], 7);
+        DrawConfigLabel(CONFIG_FAST_X, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_FAST], 7);
+        DrawConfigLabel(324, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_SLOW], 7);
+#ifndef CONFIG_LABEL_SIZE
+        setRECT(&rect, 184, y + 72 + i * 18, 136, 11);
+        SysMenuDrawScrollbarTrack(&rect);
+#endif
+    }
+#ifdef CONFIG_LABEL_SIZE
+    // The localized renderer submits all labels before their tracks.
+    for (i = 0; i < 3; i++) {
         setRECT(&rect, 184, y + 72 + i * 18, 136, 11);
         SysMenuDrawScrollbarTrack(&rect);
     }
+#endif
 
+#ifdef CONFIG_LABEL_SIZE
+    SysMenuDrawDigitsWithLeadingZeroes(173, y + 146, CONFIG_MAGIC_ORDER(Savemap.config) + 1, 1, 7);
+#endif
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+#ifdef CONFIG_OWN_POLYS
+    SysMenuRestorePoly();
+#endif
 }
 
 void CNFGMENU_Init(void) {
@@ -348,9 +416,15 @@ s32 CNFGMENU_Main(s32 frame) {
         SysMenuDrawCursor(147, g_ConfigWindows[1].y + 36 + g_ConfigMenuTables[CONFIG_STATE_COLOR].row * 12);
         x = g_ConfigWindows[1].x + 173;
         y = g_ConfigWindows[1].y + 35;
+#ifdef CONFIG_LABEL_SIZE
+        SysMenuDrawSingleFontLetter(x, y, g_ConfigColorLabels[0][0], 2);
+        SysMenuDrawSingleFontLetter(x, y + 12, g_ConfigColorLabels[1][0], 4);
+        SysMenuDrawSingleFontLetter(x, y + 24, g_ConfigColorLabels[2][0], 1);
+#else
         SysMenuDrawSingleFontLetter(x, y, g_ConfigValueLabels[LABEL_RED][0], 2);
         SysMenuDrawSingleFontLetter(x, y + 12, g_ConfigValueLabels[LABEL_GREEN][0], 4);
         SysMenuDrawSingleFontLetter(x, y + 24, g_ConfigValueLabels[LABEL_BLUE][0], 1);
+#endif
         for (i = 0; i < 3; i++) {
             SysMenuDrawDigitsWithLeadingZeroes(x + 16, y + i * 12,
                                                g_ConfigColors[g_ConfigMenuTables[CONFIG_STATE_CORNER].column * 3 +
@@ -399,17 +473,25 @@ s32 CNFGMENU_Main(s32 frame) {
         for (i = 0; i < NUM_CONFIG_BUTTONS; i++) {
             SysMenuDrawSingleFontLetter(x + 34, y + 10 + i * 18, 0xDA, 5);
         }
-        SysMenuSetWindowRect(&win, x, y, 120, 187);
+        SysMenuSetWindowRect(&win, x, y, BUTTON_WINDOW_WIDTH, 187);
         y += 6;
         x += 10;
         for (i = 0; i < NUM_CONFIG_BUTTONS; i++) {
             DrawButtonIcon(x, y + i * 18, g_ConfigButtons[i]);
             DrawButtonIcon(x + 44, y + i * 18, Savemap.button_config[g_ConfigButtons[i]]);
+#ifdef CONFIG_LABEL_SIZE
+            setRECT(&rect, 0, 0, 256, 256);
+            SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+            SysMenuDrawString(x + 62, y + 4 + i * 18 - 2,
+                              g_ButtonFunctionLabels[Savemap.button_config[g_ConfigButtons[i]]], 6);
+        }
+#else
             SysMenuDraw8widthFont(x + 62, y + 4 + i * 18,
                                   g_ButtonFunctionLabels[Savemap.button_config[g_ConfigButtons[i]]], 6);
         }
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+#endif
         SysMenuDrawWindow(&win);
         break;
     }

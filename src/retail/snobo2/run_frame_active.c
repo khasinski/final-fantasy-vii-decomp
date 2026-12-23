@@ -19,7 +19,13 @@ extern s16 g_Snow2FinishFlag;
 
 void Snow2UpdateInput(void);
 void Snow2UpdateCamera(void);
+#ifdef RETAIL_JP
+void Snow2LoadSectionData(s32 trial, s32 mode, s32 idx);
+#define SnowLoadSection(idx) Snow2LoadSectionData(g_Snow2FinishFlag, 1, idx)
+#else
 void Snow2LoadSectionData(s32 mode, s32 idx);
+#define SnowLoadSection(idx) Snow2LoadSectionData(1, idx)
+#endif
 void Snow2UpdateCourse(void);
 u32 SetSp(u32 sp);
 void Snow2RenderScene(SVECTOR* relPos, void* scratch, s32 mode, s32 flag);
@@ -38,7 +44,7 @@ void Snow2RunFrameActive(void) {
     g_Snow2CamRelPos.vy = (g_Snow2PlayerPos.vy >> 12) - g_Snow2CamPos.vy;
     g_Snow2CamRelPos.vz = (g_Snow2PlayerPos.vz >> 12) - g_Snow2CamPos.vz;
 
-    Snow2LoadSectionData(1, g_Snow2Course->sectionIds[g_Snow2CurSection] + 1);
+    SnowLoadSection(g_Snow2Course->sectionIds[g_Snow2CurSection] + 1);
     if (g_Snow2FrameMode != 0) {
         Snow2UpdateCourse();
     }
