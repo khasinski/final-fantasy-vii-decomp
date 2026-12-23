@@ -244,7 +244,7 @@ thundg1 bolt dispatch
 thundg2 bolt_shower dispatch
 tifa dispatch_data geometry tifa_blast tifa_charge_orb tifa_circle tifa_debris tifa_dolphin tifa_extent tifa_fan tifa_finalheaven tifa_first_target tifa_flash tifa_flash_orb tifa_flip tifa_glint tifa_hit_fx tifa_init tifa_meteor_rock tifa_poly_ft tifa_poly_g3 tifa_project_tri tifa_queue_vram tifa_rings tifa_shockwave tifa_transform tifa_waterkick trail variants_combo world_line
 timedmg dispatch timedmg_project timedmg_grid timedmg_clock timedmg_start
-titan camera dispatch_data duration ease script titan_spark model_prims_plain_o titan_shards titan_pieces titan_dust titan_rock titan_burst titan_sparks titan_shake titan_attack titan_start titan_aim_pieces titan_page titan_sequence
+titan camera dispatch_data duration ease model_prims_plain_o script titan_aim_pieces titan_aim_stones titan_attack titan_burst titan_dust titan_flash titan_lift titan_page titan_pieces titan_ring titan_rock titan_sequence titan_shake titan_shards titan_spark titan_sparks titan_start
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
 toboe dispatch flip pulse onpa_ring toboe_waves
 todo dispatch select todo
