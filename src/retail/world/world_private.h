@@ -24,7 +24,7 @@ typedef struct WorldActor {
     /* 0x1C */ VECTOR previous; // vy is the height of the ground
     /* 0x2C */ s32 scripts[3];
     /* 0x38 */ s32 unk38;
-    /* 0x3C */ s16 unk3C;
+    /* 0x3C */ s16 angle;
     /* 0x3E */ u16 unk3E;
     /* 0x40 */ s16 direction;
     /* 0x42 */ s16 unk42;

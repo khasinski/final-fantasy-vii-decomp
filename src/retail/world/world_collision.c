@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// WorldActorsCollide is complete; the first actor and the distance use each other's registers (636 bytes).
-#include "../../../src/retail/world/world_private.h"
+#include "world_private.h"
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define NUM_COLLIDING_MODELS 26
@@ -22,6 +21,7 @@ s32 WorldActorsCollide(WorldActor* actor, WorldActor* other) {
     s32 dz;
     s32 distance;
     s32 distanceZ;
+    s32 total;
 
     result = 0;
     if (actor && other && actor != other && !(actor->flags & ACTOR_DISABLED) && !(other->flags & ACTOR_DISABLED) &&
@@ -35,7 +35,7 @@ s32 WorldActorsCollide(WorldActor* actor, WorldActor* other) {
         if (distance < 0x400) {
             distanceZ = ABS(dz);
             if (distanceZ < 0x400) {
-                distance += distanceZ;
+                total = distance + distanceZ;
                 dx = (dx + 0x400) >> 8;
                 dz = (dz + 0x400) >> 8;
                 if (dx < 8U && dz < 8U) {
@@ -46,7 +46,7 @@ s32 WorldActorsCollide(WorldActor* actor, WorldActor* other) {
                         WRAP_DISTANCE(dx, WORLD_WIDTH);
                         dz = other->pos.vz - actor->previous.vz;
                         WRAP_DISTANCE(dz, WORLD_DEPTH);
-                        if (distance >= ABS(dx) + ABS(dz)) {
+                        if (total >= ABS(dx) + ABS(dz)) {
                             result = 2;
                         }
                     }
