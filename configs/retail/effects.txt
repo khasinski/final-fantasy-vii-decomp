@@ -145,7 +145,7 @@ kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
 lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
 lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_burst lasboss_wave lasboss_start lasboss_reset
-lasboss2 dispatch flip lasboss2 lasboss2_star
+lasboss2 dispatch flip lasboss2 lasboss2_sequence lasboss2_star
 laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact laser2_alloc laser2_beam laser2_start
 lgirl select lgirl_entry lgirl lgirl_start
