@@ -23,6 +23,7 @@ typedef struct {
 
 extern Vahamut0SubSlot* g_MagicSubSlots;
 extern void (*g_MagicSubFuncs[500])(void*);
+extern SVECTOR* g_MagicMorphWork; // the four blended vertices of a face
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicSkyMat;
 extern MATRIX* g_MagicSkyWork;
@@ -43,6 +44,7 @@ extern s32 g_MagicBgFlip;
 extern s16 g_BattleEffectCount;
 extern void* g_BattlePrim;
 
+void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight);
 MATRIX* MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
 s32 MagicEaseZero(s32 t, s32 weight);
 void MagicDrawPlanetA(void);
