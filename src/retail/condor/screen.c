@@ -314,7 +314,7 @@ void CondorDrawHud(void) {
             if ((g_CondorWarningTimer & 7) == 0) {
                 g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL1;
                 g_CondorSoundParam1 = 0x40;
-                g_CondorSoundParam2 = 0xDE;
+                g_CondorSoundId = 0xDE;
                 AkaoExec();
             }
             CondorPutPanel(30, 12, 83);

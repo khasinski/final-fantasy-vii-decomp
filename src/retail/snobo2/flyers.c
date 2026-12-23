@@ -58,7 +58,7 @@ inline s32 SnowFlyerHit(SnowProp* prop) {
             prop->velX = prop->hitVx;
             prop->velZ = prop->hitVz;
             prop->init.update = SnowFlyerLeave;
-            SnowPlaySfx(2, SNOW_SFX_10C, 0);
+            SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
             return 1;
         }
         prop->timer = 1;

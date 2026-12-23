@@ -7,7 +7,7 @@ const MATRIX g_HighwayIdentityMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 
 void HighwayScratchpadInit(void) {
     g_HighwayCameraMatrices = &g_HighwayCameraStorage;
     g_HighwayScratchpad = HIGHWAY_SCRATCHPAD;
-    g_HighwayScratchA8 = HIGHWAY_SCRATCHPAD->padA8;
+    g_HighwayUnusedScratch = HIGHWAY_SCRATCHPAD->unusedA8;
     g_HighwayWorldMatrix = &HIGHWAY_SCRATCHPAD->worldMatrix;
     g_HighwayScratchBase = HIGHWAY_SCRATCHPAD;
     g_HighwaySubdivVerts[0] = &HIGHWAY_SCRATCHPAD->vertices[0];
@@ -99,7 +99,7 @@ void HighwayRaceInit(void) {
     g_HighwayGauges[3].maxHp = 0xFFFF;
     for (i = 0; i < LEN(g_HighwayGauges); i++) {
         g_HighwayGauges[i].damage = 0;
-        g_HighwayGauges[i].reserved = 0;
+        g_HighwayGauges[i].unused6 = 0;
         g_HighwayGauges[i].flash = 0;
         g_HighwayGauges[i].iconState = 1;
         g_HighwayGauges[i].hp = g_HighwayGauges[i].maxHp;
@@ -294,8 +294,8 @@ void HighwayTrackAdvance(void) {
         HighwaySetSlotVolume(AKAO_VOL_MAX, HIGHWAY_SFX_PLAYER_ENGINE);                                                 \
         HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);                                                              \
         HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);                                                             \
-        HighwayPlaySfx(SFX_241, HIGHWAY_SFX_ENEMY_ENGINE, 0);                                                          \
-        HighwayPlaySfx(SFX_241, HIGHWAY_SFX_PLAYER_ENGINE, 0);                                                         \
+        HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_ENEMY_ENGINE, 0);                                                 \
+        HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_PLAYER_ENGINE, 0);                                                \
     }
 
 #define SILENCE_ENGINES()                                                                                              \
@@ -370,7 +370,7 @@ void HighwayEventsUpdate(void) {
             break;
         case HIGHWAY_EVENT_BOSS_APPEARS:
             HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            HighwayPlaySfx(SFX_126, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_HIGHWAY_BOSS_ENGINE, HIGHWAY_SFX_ENEMY_ENGINE, 0);
             g_HighwayRiders[5].state.common.status = HIGHWAY_RIDER_RIDING;
             break;
         case HIGHWAY_EVENT_STORY_ENDING:

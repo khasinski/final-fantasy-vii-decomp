@@ -76,7 +76,7 @@ void MagicUpdateBlasts(void) {
     s32 index;
     s32 scale;
     s32 i;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -128,7 +128,7 @@ void MagicUpdateBlasts(void) {
 void MagicBeginAnimation(void) {
     MagicBlastEffect* effect;
     SVECTOR start;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
     s32 distance = 0xEA0;
     s32 speed;
 

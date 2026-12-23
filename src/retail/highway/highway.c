@@ -125,7 +125,7 @@ void MINI_Highway(void) {
     HighwayInit();
     HighwayAudioInit();
     HighwayPlaySfx(SFX_AMB_HIGHWAY_ENGINE, HIGHWAY_SFX_PLAYER_ENGINE, 0);
-    HighwayPlaySfx(SFX_12B, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+    HighwayPlaySfx(SFX_HIGHWAY_ENEMY_ENGINE, HIGHWAY_SFX_ENEMY_ENGINE, 0);
     while (!g_HighwayExit) {
         g_KawaiOt = &g_HighwayBufferPtr->ot[g_HighwayOtOffset + 75];
         HighwayInputUpdate();
@@ -592,6 +592,7 @@ void HighwayDrawShadedBackdrop(HighwayBuffer* db, JetNode* node, s16 height) {
     db->prims.g3Cursor = HighwayDrawBackdropTris(&args);
 }
 
+// The original passes `db`, but the function does not use it.
 MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, JetNode* node, MATRIX* m) {
     COPY_MATRIX(m, &node->m);
     if (node->parent != &g_HighwayRootNode) {

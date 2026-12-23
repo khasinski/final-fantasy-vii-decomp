@@ -60,7 +60,7 @@ void MagicDrawBurst(void) {
 
 void MagicDrawShot(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicShotEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicShotRotation, &matrix);

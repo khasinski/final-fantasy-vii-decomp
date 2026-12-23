@@ -33,8 +33,8 @@ void MagicComputeLaserPoint(Laser2BeamEffect* slot, SVECTOR* out) {
 void MagicUpdateLaserBeam(void) {
     Laser2BeamEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     Laser2Trail* trail;
-    SVECTOR unused0;
-    SVECTOR unused1;
+    SVECTOR unused0; // the original reserves this space
+    SVECTOR unused1; // the original reserves this space
 
     if (!g_BattlePaused) {
         trail = MagicAllocLaserTrail();

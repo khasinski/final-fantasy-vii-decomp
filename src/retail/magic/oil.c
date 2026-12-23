@@ -92,7 +92,7 @@ void MagicDrawPuddle(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MATRIX view;
     VECTOR scale;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR rotation;
     MATRIX matrix;
 
@@ -126,9 +126,9 @@ void MagicDrawPuddle(void) {
 void MagicUpdatePath(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MagicJetEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR path;
-    MATRIX unusedMatrix;
+    MATRIX unusedMatrix; // the original reserves this space
     s16 length;
     s16 i;
 

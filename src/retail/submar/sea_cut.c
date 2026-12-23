@@ -73,8 +73,9 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
             work->depth[2] = z2;
             break;
         case 0:
-        case 7:
             break;
+        case 7:
+            return;
     }
     gte_readside(side);
     if (side <= 0) {

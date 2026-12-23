@@ -11,7 +11,7 @@ void MagicUpdateReazer(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
     VECTOR direction;
     VECTOR side;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     s16 launchFrames[MISSILE_COUNT] = {1, 1, 1, 2, 3, 3, 5, 6, 8, 9, 10, 11};
     MATRIX matrix;
     MagicMissile* missile;

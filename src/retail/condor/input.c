@@ -157,7 +157,7 @@ inline void CondorClearSelection(void) {
 static inline void CondorSetChannel(s32 cmd, s32 param) {
     g_AkaoCmd.opcode = cmd;
     g_CondorSoundParam1 = 0x40;
-    g_CondorSoundParam2 = param;
+    g_CondorSoundId = param;
     AkaoExec();
 }
 

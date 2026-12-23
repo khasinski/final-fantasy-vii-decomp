@@ -197,8 +197,7 @@ void MagicUpdateArrival(void) {
                 MagicAnimationRegister(JUMPERS, 0, 0, MagicStartLanding);
                 BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x152);
             }
-        } else if ((frame -= 15) < 30) {
-        } else {
+        } else if ((frame -= 15) >= 30) {
             effect->startFrame = EFFECT_DONE;
             g_BattleMenuLocked = 0;
             g_BattleCameraPlacement = 1;

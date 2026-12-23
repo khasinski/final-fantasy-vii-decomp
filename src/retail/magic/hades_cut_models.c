@@ -209,6 +209,7 @@ static void* AddSectors(HadesDrawCtx* ctx, u8* pool, u16* list, s32 reach) {
     return face;
 }
 
+// The original passes `reach`, but the function does not use it.
 static void* AddQuads(HadesDrawCtx* ctx, u8* pool, s32* list, s32 reach) {
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 1);
     s32 i;

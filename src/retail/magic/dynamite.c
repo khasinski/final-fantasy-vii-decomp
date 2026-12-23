@@ -82,7 +82,7 @@ void MagicDrawFuse(SVECTOR* pos, SVECTOR* rotation, s16 heading) {
 
 // Tumbles in an arc to the target.
 void MagicDrawStick(void) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MATRIX matrix;
     MATRIX view;
     MagicBombEffect* effect = CURRENT_EFFECT;
@@ -113,7 +113,7 @@ void MagicDrawStick(void) {
 
 // The stick in the hand of the caster. Its fuse burns from frame 25.
 void MagicDrawHeldStick(void) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
@@ -153,7 +153,7 @@ void MagicDrawHeldStick(void) {
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeldStick, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 25) {
-        SVECTOR unused2[2];
+        SVECTOR unused2[2]; // the original reserves this space
 
         MagicDrawFuse(&pos, &rotation, heading);
     }

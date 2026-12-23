@@ -30,6 +30,7 @@ void MagicDrawArc(ArcWork* work, MagicArc* arc, s32 color) {
     }
 }
 
+// The original passes `node`, but the function does not use it.
 void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
     DR_MODE* mode;
     POLY_F4* prim;

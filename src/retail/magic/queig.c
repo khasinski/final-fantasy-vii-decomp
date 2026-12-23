@@ -20,7 +20,7 @@ void MagicSelectPage(void);
 void MagicDrawFlash(void) {
     SVECTOR rotation;
     MATRIX matrix;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     SVECTOR corners[4];
     s32 p;
     s32 flag;
@@ -69,7 +69,7 @@ void MagicDrawFlash(void) {
 // A ring on the ground; it opens, turns and closes again.
 void MagicDrawRing(void) {
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     VECTOR scale;
     MagicBreakEffect* effect = CURRENT_EFFECT;

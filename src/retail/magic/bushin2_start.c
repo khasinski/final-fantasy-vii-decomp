@@ -9,7 +9,7 @@ extern SVECTOR g_MagicCenter;
 // The caster will walk up to the first target in three steps.
 void MagicStart(s32 targets, s32 caster) {
     Bushin2Effect* effect;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s16 distance;
     s32 z;
 

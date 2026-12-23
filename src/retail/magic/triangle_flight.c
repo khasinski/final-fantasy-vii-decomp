@@ -33,7 +33,7 @@ void MagicDrawTriangle(void) {
     MATRIX rotation;
     MATRIX view;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     VECTOR scale;
     SVECTOR angles;
     SVECTOR cornerAngles;
@@ -213,8 +213,8 @@ void MagicDrawFlash(void) {
 
 void MagicUpdatePath(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
-    SVECTOR angles;
-    SVECTOR velocity;
+    SVECTOR angles; // the original reserves this space
+    SVECTOR velocity; // the original reserves this space
     MagicTriangleEffect* effect = CURRENT_EFFECT;
     MagicTriangleEffect* child;
     s16 i;

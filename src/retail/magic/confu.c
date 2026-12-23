@@ -181,8 +181,8 @@ void MagicUpdateDoll(void) {
     MagicOrbitEffect* child;
     EffectModelStartEvent* event;
     VECTOR delta;
-    VECTOR unused[2];
-    SVECTOR unused2;
+    VECTOR unused[2]; // the original reserves this space
+    SVECTOR unused2; // the original reserves this space
     s32 distance;
     s32 speed;
     s32 time;
@@ -384,7 +384,7 @@ void MagicDrawOrbitStar(void) {
 void MagicDrawFallingStar(void) {
     MagicStarEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX view;
     VECTOR scale;
     u8 level;

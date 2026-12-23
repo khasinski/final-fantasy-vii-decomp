@@ -106,10 +106,9 @@ void MagicDrawHit(void) {
 }
 
 void MagicUpdateLaser(void) {
-    SVECTOR offset;
-    MATRIX matrix;
+    SVECTOR offset; // the original reserves this space
+    MATRIX matrix; // the original reserves this space
     VECTOR muzzle; // no longer set: the flash appears at a random place
-    s32 flag;
     MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicLaserEffect* child;
 

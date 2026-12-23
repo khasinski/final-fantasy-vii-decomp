@@ -158,7 +158,7 @@ void MagicPushWave(SVECTOR* pos) {
 void MagicUpdateRipple(void) {
     RECT screen = {0x380, 0, 0x80, 0x100};
     MagicSpriteEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     if (effect->frame == 0) {
         g_MagicWavePos.vz = g_MagicWaveZ;

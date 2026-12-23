@@ -5,7 +5,7 @@ extern MagicWeaponEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 void MagicBegin(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].delay = 0;

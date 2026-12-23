@@ -32,7 +32,7 @@ void MagicDrawThrow(void) {
 void MagicUpdateThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {

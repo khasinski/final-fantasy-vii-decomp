@@ -37,7 +37,7 @@ void MagicDrawBlastBall(void) {
     } else {
         frame -= BALL_GROW_FRAMES;
         if (frame < BALL_FADE_FRAMES) {
-            t = (frame << 12) / BALL_FADE_FRAMES;
+            t = (frame << 12) / BALL_FADE_FRAMES; // never reached, but the original has the division by zero
             g_MagicBallModel.color = t;
         } else {
             effect->state = EFFECT_DONE;
@@ -93,13 +93,12 @@ void MagicSpawnSpikes(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* spike;
     s32 angle;
-    s32 turn; // only keeps the order of the sum
     s32 i;
 
     if (!g_BattlePaused) {
         for (i = 0; i < SPIKES_PER_FRAME; i++) {
             spike = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpike)];
-            angle = (i * 0xE00) / SPIKES_PER_FRAME + (turn = rand() % 1194 - 0x100);
+            angle = (i * 0xE00) / SPIKES_PER_FRAME - 0x100 + rand() % 1194;
             spike->pos.vx = (rsin(angle) * 1000) >> 12;
             spike->pos.vy = 0;
             spike->pos.vz = ((rcos(angle) * 1000) >> 12) + ALEX_TARGET_Z;

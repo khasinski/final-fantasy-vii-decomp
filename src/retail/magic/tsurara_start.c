@@ -31,7 +31,7 @@ void MagicDrawBurst(void) {
 void MagicUpdateTsurara(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
     MagicTsuraraEffect* child;
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
     s16 angle;
     s16 i;
 

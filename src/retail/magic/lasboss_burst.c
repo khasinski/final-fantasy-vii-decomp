@@ -9,7 +9,7 @@ extern SVECTOR g_MagicSparkVelocity;
 void MagicDrawBurst(void) {
     MATRIX turn;
     MATRIX matrix;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 flag;
     MagicRiseEffect* effect = CURRENT_EFFECT;
     s16 i;

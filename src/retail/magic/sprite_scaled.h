@@ -5,6 +5,7 @@
 #include "scaled_quad.h"
 
 // BattleSpriteAnimAdd with another number of world units per pixel (1 << SPRITE_SHIFT).
+// The original passes `ot`, but the function does not use it.
 void* SPRITE_FUNCTION(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
     SVECTOR* corners = (SVECTOR*)0x1F800300;
     POLY_FT4* poly = prim;

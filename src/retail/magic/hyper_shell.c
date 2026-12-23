@@ -15,7 +15,7 @@ extern SVECTOR g_MagicOuterTo[VERTEX_COUNT];
 // The shell swells out of shape and breaks.
 void MagicDrawShell(void) {
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MATRIX view;
     MagicBottleEffect* effect = CURRENT_EFFECT;
     MagicBottleEffect* shards;

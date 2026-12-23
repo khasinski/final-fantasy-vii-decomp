@@ -124,6 +124,8 @@ src/retail/submar/battle_data.c
 src/retail/submar/player_data.c
 src/retail/submar/sea_data.c
 src/retail/submar/level_data.c
+src/retail/submar/torpedo_step.c
+src/retail/submar/sea_cut.c
 src/retail/field/field_dialog.c
 src/retail/field/field_event.c
 src/retail/field/field_loop.c

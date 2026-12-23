@@ -8,7 +8,6 @@ extern SVECTOR g_MagicShapeChange[SHAPE_VERTICES];
 // Bends the thief from one shape to the next, then hits the targets.
 void MagicUpdateShape(void) {
     MagicHeistEffect* effect;
-    SVECTOR* shape;
     s32 i;
 
     if (g_BattlePaused) {

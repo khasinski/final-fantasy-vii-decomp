@@ -180,7 +180,7 @@ HighwayObject* HighwayObjectSpawn(s16 x, s16 y, s16 z, s16 type, s16 modelId) {
     g_HighwayObjectTemplate.position.vz = z;
     g_HighwayObjectTemplate.type = type;
     g_HighwayObjectTemplate.initialized = 1;
-    g_HighwayObjectTemplate.reservedA8 = 0;
+    g_HighwayObjectTemplate.unusedA8 = 0;
     g_HighwayObjectTemplate.modelId = modelId;
     return &g_HighwayObjects[HighwayObjectAlloc(&g_HighwayObjectTemplate, 0)];
 }

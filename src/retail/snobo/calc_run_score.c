@@ -31,8 +31,7 @@ void SnowCalcRunScore(void) {
     g_SnowTechScore = score;
 
     t = g_SnowRunTime.value;
-    secs = ((t >> 16) & 0xF) + ((t >> 20) & 0xF) * 10 + ((t >> 24) & 0xF) * 60 +
-           (t >> 28) * 3600;
+    secs = SNOW_SECONDS(t);
     score = 30 - ((secs - 120) >> 1);
     if (score > 30) {
         score = 30;

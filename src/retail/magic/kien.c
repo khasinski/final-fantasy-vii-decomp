@@ -10,7 +10,7 @@ void MagicUpdateBlade(void) {
     MagicBladeEffect* child;
     MATRIX matrix;
     SVECTOR offset;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 flag;
     s16 i;
 

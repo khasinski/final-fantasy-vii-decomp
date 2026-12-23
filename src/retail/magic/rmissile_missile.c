@@ -113,7 +113,7 @@ void MagicDrawMissile(void) {
 void MagicUpdateAttack(void) {
     MagicMissileEffect* effect = CURRENT_EFFECT;
     MagicMissileEffect* child;
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

@@ -432,7 +432,7 @@ void MagicUpdateDia(void) {
     if (effect->frame >= 35 && effect->frame < 50) {
         for (i = 0; i < 3; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawFlake)];
-            angle = rand() % 4096;
+            rand();
             offset.vx = 0;
             offset.vy = -rand() % 1200;
             offset.vz = 0;
@@ -453,7 +453,7 @@ void MagicUpdateDia(void) {
     if (effect->frame >= 40 && effect->frame < 55) {
         for (i = 0; i < 3; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMist)];
-            angle = rand() % 4096;
+            rand();
             offset.vx = 0;
             offset.vy = -rand() % 1500;
             offset.vz = 0;

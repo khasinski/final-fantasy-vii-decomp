@@ -490,8 +490,8 @@ typedef struct {
 
 // The parts of g_AkaoCmd, which this program sets as separate variables.
 extern s16 g_CondorSoundCmd;
-extern s32 g_CondorSoundParam1;
-extern s32 g_CondorSoundParam2;
+extern s32 g_CondorSoundParam1; // where the sound comes from, 0x40 in the middle; for music its address
+extern s32 g_CondorSoundId;
 extern s32 g_CondorFiles[][2]; // sector and size
 extern CondorSavedUnit g_CondorSavedUnits[];
 extern CondorSpawn* g_CondorSpawnBuf;
@@ -857,7 +857,7 @@ enum CondorMenuSound { CONDOR_SOUND_OK = 1, CONDOR_SOUND_REFUSED = 3, CONDOR_SOU
 static inline void CondorPlayMenuSound(s32 sound) {
     g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
     g_CondorSoundParam1 = 0x40;
-    g_CondorSoundParam2 = sound;
+    g_CondorSoundId = sound;
     AkaoExec();
 }
 

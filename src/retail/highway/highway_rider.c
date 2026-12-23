@@ -88,9 +88,9 @@ inline void HighwayRiderReset(s32 index) {
     s32 i;
 
     state = &g_HighwayRiders[index].state;
-    g_HighwayRiders[index].reserved0 = 0;
-    g_HighwayRiders[index].reserved4 = 0;
-    g_HighwayRiders[index].reserved8 = 0;
+    g_HighwayRiders[index].unused0[0] = 0;
+    g_HighwayRiders[index].unused0[1] = 0;
+    g_HighwayRiders[index].unused0[2] = 0;
     g_HighwayRiders[index].rotation.vx = 0;
     g_HighwayRiders[index].rotation.vy = 0;
     g_HighwayRiders[index].rotation.vz = 0;
@@ -651,7 +651,6 @@ void HighwayRiderAction(s32 index) {
     s16 turn;
     s32 frame;
     s32 i;
-    s32 j;
     s32 angle;
     u8 hit;
     u8 found;
@@ -1265,6 +1264,7 @@ void HighwayRiderDamage(s32 index, s32 damage) {
     }
 }
 
+// The original passes `index`, but the function does not use it.
 void HighwayTruckHit(s32 index, s32 angle) {
     if (g_HighwayScore) {
         g_HighwayScore -= 50;
@@ -1528,7 +1528,7 @@ void HighwayCameraInit(void) {
 void HighwayCameraUpdate(s32 trackPos) {
     // Unused locals account for the original stack frame. Their types do not survive in the code.
     MATRIX unused0;
-    SVECTOR unused1;
+    SVECTOR unused1; // the original reserves this space
     VECTOR d;
     VECTOR n;
     VECTOR pos; // Not used: JetCameraUpdate has the same three locals and samples the track into this one.

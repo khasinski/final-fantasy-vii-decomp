@@ -18,11 +18,13 @@ extern IceWork* g_MagicSnowflakeWork;
 
 s32 MagicEaseCamera(s32 progress, s32 strength);
 
+// The drawing functions of the particles share their parameters; `lastPos` and `life` are not needed here.
 void MagicDrawSnow(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     MagicSetSpriteMatrix(pos, 0x1000, 0);
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSnow, g_cDb->ot, 12, g_BattlePrim);
 }
 
+// `lastPos` is not needed here.
 void MagicDrawFrost(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     s32 p;
     s32 flag;

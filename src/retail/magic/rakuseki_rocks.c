@@ -102,7 +102,7 @@ void MagicShakeCamera(void) {
 void MagicUpdateFall(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MagicRockEffect* child;
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

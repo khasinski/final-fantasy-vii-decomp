@@ -41,6 +41,7 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
         z += v->vz;
         face->u0 = face->u1 = face->u2 = face->u3 = 0;
         x /= 4;
+        // The height of the middle is not used, but the original computes it.
         y /= 4;
         z /= 4;
         work->direction.vx = x;

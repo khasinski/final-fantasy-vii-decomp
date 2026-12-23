@@ -77,7 +77,7 @@ void MagicDrawCharge(void) {
 // Three tilted circles of sparks around the orb.
 void MagicDrawSparks(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     VECTOR scale;
     SVECTOR pos;
     SVECTOR rotation;
@@ -128,7 +128,7 @@ void MagicDrawRings(void) {
     MATRIX view;
     VECTOR scale;
     SVECTOR pos;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR rotation;
     long flag;
     MagicCosmoEffect* effect = CURRENT_EFFECT;

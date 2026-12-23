@@ -137,10 +137,10 @@ JetModel* HighwayModelBuild(s32 infoIndex) {
     model->boundsMaxX = g_HighwayModelInfo[infoIndex].boundsMax.vx;
     model->boundsMinZ = g_HighwayModelInfo[infoIndex].boundsMin.vz;
     model->boundsMaxZ = g_HighwayModelInfo[infoIndex].boundsMax.vz;
-    model->reserved2 = 0;
+    model->unused2 = 0;
     model->triCount = numTri;
     model->texturedTriCount = numTexturedTris;
-    model->reserved8 = 0;
+    model->unused8 = 0;
     model->polyCount = numTri + numTexturedTris;
     model->tris = HighwayTrianglesAlloc(numTri);
     model->texturedTris = HighwayTexturedTrisAlloc(numTexturedTris);
