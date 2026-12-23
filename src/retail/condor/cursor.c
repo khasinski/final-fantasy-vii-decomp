@@ -18,8 +18,8 @@ void CondorMoveCursor(s32 pad) {
     CondorMovePoint(pad, point);
 }
 
-// Moves a point by a pixel. The place of the camera has no sign, so more than 0x8000 is less than 0. In the middle of the screen the camera moves instead, until it is at
-// the edge of the map.
+// Moves a point by a pixel. In the middle of the screen the camera moves instead, until it is at the edge of the map.
+// The place of the camera has no sign, so more than 0x8000 is less than 0.
 void CondorMovePoint(u32 pad, CondorPoint* point) {
     DVECTOR screen;
     s32 stands; // the camera

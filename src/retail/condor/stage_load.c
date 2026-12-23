@@ -234,7 +234,8 @@ void CondorInitStageUnits(void) {
     }
     CondorLoadFile(CONDOR_FILE_DATA, 0x10000, (u_long*)CONDOR_DATA);
     CondorLoadFileLzs(CONDOR_FILE_STAGE, 0x40000, (u_long*)CONDOR_FILE);
-    CondorLoadNav((CondorNavFile*)CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_GROUND]), (CondorNav*)g_CondorNavTris);
+    CondorLoadNav((CondorNavFile*)CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_GROUND]),
+                  (CondorNav*)g_CondorNavTris);
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_SHAPES]), (u8*)CONDOR_FILE, 0x40000);
 #ifdef CONDOR_WIDE_TEXT
     CondorUploadNoName();

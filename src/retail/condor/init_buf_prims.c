@@ -1,11 +1,11 @@
 //! PSYQ=3.3
-
 #include "condor.h"
 
 static inline void CondorInitChoiceBox(CondorBuffer* buf, s16 bufIdx) {
     u16 tp;
     CondorChoiceBox* box = &buf->choiceBox;
     POLY_F4* boxPoly = &box->poly[bufIdx];
+
     SetPolyF4(boxPoly);
     SetShadeTex(boxPoly, 0);
     SetSemiTrans(boxPoly, 1);
@@ -52,11 +52,11 @@ static inline void CondorInitMapModes(CondorBuffer* buf) {
     SetDrawMode(&buf->drModes[7], 0, 0, tp, 0);
 }
 
+// Sets up everything in a buffer that keeps its form from frame to frame, and the camera.
 void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     SPRT_16* sp;
     s32 i;
     s32 j;
-    u16 tp;
 
     g_CondorCamX = 0x60;
     g_CondorCamY = 0;

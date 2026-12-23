@@ -38,7 +38,8 @@ void CondorDrawChoiceBox(u_long* ot, s32 bufIdx) {
     box = &buf->choiceBox;
     poly = &box->poly[bufIdx];
     RotAverageNclip4(&buf->choiceBox.verts[0], &buf->choiceBox.verts[1], &buf->choiceBox.verts[2],
-                     &buf->choiceBox.verts[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &p, &otz, &flag);
+                     &buf->choiceBox.verts[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
+                     (long*)&poly->x3, &p, &otz, &flag);
     AddPrim(&ot[otz], poly);
     AddPrim(&ot[otz], &box->drMode);
     PopMatrix();

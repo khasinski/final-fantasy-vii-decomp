@@ -66,7 +66,7 @@ s16 CondorFindUnitsAt(CondorPoint* point) {
     return best;
 }
 
-// Lists the units that touch this one and returns the closest one.
+// Lists the units that touch this one and returns the closest one, -1 for none.
 s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end) {
     CondorUnit* other;
     s16 i;
