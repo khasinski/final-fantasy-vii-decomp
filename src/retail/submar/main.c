@@ -61,7 +61,7 @@ u16 SubMain(u8 mission) {
 
     SubInitDraw();
     SubLoadLevel(g_SubMission);
-    SubInitPlayer(&g_SubPlayerStart);
+    SubStartPlayer(&g_SubPlayerStart);
     SubInitHud();
     g_SubBuffer = 0;
     SubInitMapCells();
@@ -71,7 +71,7 @@ u16 SubMain(u8 mission) {
     ClearOTagR(g_SubOt[g_SubBuffer], SUB_OT_LENGTH);
     SubMovePlayer();
 #ifndef RETAIL_JP
-    SubLocatePlayer();
+    SubProbePlayer();
 #endif
     SubUpdateView();
     SubAimEnemies();
@@ -198,7 +198,7 @@ u16 SubMain(u8 mission) {
         if (!(g_SubPause & (SUB_PAUSED | SUB_FINISHED))) {
             SubMovePlayer();
 #ifndef RETAIL_JP
-            SubLocatePlayer();
+            SubProbePlayer();
 #endif
         }
         gte_SetRotMatrix(&g_SubViewMatrix);
@@ -224,7 +224,7 @@ u16 SubMain(u8 mission) {
         if (!(g_SubPause & (SUB_PAUSED | SUB_FINISHED))) {
             SubUpdateTorpedoes();
         }
-        SubDrawTorpedoes();
+        SubDrawTrails();
         SubDrawSea();
         SubTrimOt();
         if (!(g_SubPause & SUB_PAUSED)) {

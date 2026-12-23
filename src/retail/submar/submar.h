@@ -337,6 +337,80 @@ typedef struct {
     /* 0x4 */ void* tail;
 } SubPrimSpan;
 
+// The last letter or digit of every text of the display.
+#if defined(RETAIL_PAL_FR)
+#define SUB_COMPLETE_LAST 15
+#define SUB_INCOMPLETE_LAST 17
+#define SUB_TIME_LIMIT_LAST 10
+#define SUB_PAUSE_LAST 4
+#define SUB_QUIT_LAST 9
+#define SUB_TARGET_LAST 9
+#define SUB_SCORE_LAST 10
+#elif defined(RETAIL_PAL_DE)
+#define SUB_COMPLETE_LAST 13
+#define SUB_INCOMPLETE_LAST 18
+#define SUB_TIME_LIMIT_LAST 13
+#define SUB_PAUSE_LAST 4
+#define SUB_QUIT_LAST 10
+#define SUB_TARGET_LAST 8
+#define SUB_SCORE_LAST 10
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define SUB_COMPLETE_LAST 14
+#define SUB_INCOMPLETE_LAST 16
+#define SUB_TIME_LIMIT_LAST 14
+#define SUB_PAUSE_LAST 4
+#define SUB_QUIT_LAST 9
+#define SUB_TARGET_LAST 12
+#define SUB_SCORE_LAST 10
+#else
+#define SUB_COMPLETE_LAST 14
+#define SUB_INCOMPLETE_LAST 16
+#define SUB_TIME_LIMIT_LAST 8
+#define SUB_PAUSE_LAST 4
+#define SUB_QUIT_LAST 7
+#define SUB_TARGET_LAST 10
+#define SUB_SCORE_LAST 9
+#endif
+
+// The parts of the display over the picture. A DR_MODE says where the texture of the next sprites is.
+typedef struct {
+    /* 0x00 */ DR_MODE mode;
+    /* 0x0C */ SPRT sprite;
+} SubModeSprite;
+
+// A scale at the border with its title.
+typedef struct {
+    /* 0x00 */ DR_MODE titleMode;
+    /* 0x0C */ SPRT title;
+    /* 0x20 */ DR_MODE mode;
+    /* 0x2C */ SPRT parts[7];
+} SubGauge;
+
+// A pointer on a scale with the number.
+typedef struct {
+    /* 0x00 */ SPRT pointer;
+    /* 0x14 */ SPRT digits[4];
+} SubReadout;
+
+typedef struct {
+    /* 0x00 */ DR_MODE barMode;
+    /* 0x0C */ POLY_G4 bar;
+    /* 0x30 */ DR_MODE mode;
+    /* 0x3C */ SPRT frame;
+} SubHullBar;
+
+// A round instrument with a beam that runs over it.
+typedef struct {
+    /* 0x00 */ SPRT parts[2];
+    /* 0x28 */ POLY_GT4 beam;
+    /* 0x5C */ SPRT label;
+} SubDial;
+
+typedef struct {
+    /* 0x0 */ DR_MODE mode;
+    /* 0xC */ TILE tile;
+} SubFade;
+
 // The part of an address that fits in the tag of a primitive.
 #define SUB_ADDR(p) (((u_long)(p) << 8) >> 8)
 
@@ -393,6 +467,19 @@ extern VECTOR g_SubAxisY;
 extern VECTOR g_SubAxisZ;
 extern VECTOR g_SubUp;
 extern s32 g_SubFov;
+
+// The squares around the player that are drawn: the first and the last one.
+extern s16 g_SubWindowX[2];
+extern s16 g_SubWindowZ[2];
+
+// The searchlight of the player: beyond the cone and the distance only the colour of the depth is left.
+extern SVECTOR g_SubLightPos;
+extern SVECTOR g_SubLightDir;
+extern CVECTOR g_SubLightColor;
+extern s32 g_SubLightFar;
+extern s32 g_SubLightMinCos;
+extern s16 g_SubLightFalloff[129]; // from the edge of the cone to its middle
+extern u32 g_SubDepthColors[17];
 
 // Square roots of 1 to 4, and what a vector of such a length is multiplied with.
 extern u16 g_SubSqrt[192];
@@ -455,6 +542,7 @@ extern MATRIX g_SubViewMatrix;
 extern SVECTOR g_SubDrawPos;
 extern SVECTOR g_SubDrawRot;
 extern u8 g_SubModelPrims[2][67200];
+extern u8 g_SubFloorPrims[2][0x30000];
 extern u_long g_SubOt[2][SUB_OT_LENGTH];
 extern u_long g_SubHudOt[20];
 extern u_long g_SubAlertOt[8];
@@ -466,6 +554,31 @@ extern u8 g_SubPlayerPrims[2][5600];
 extern u8 g_SubFadeRed;
 extern s16 g_SubFadeX;
 extern s16 g_SubFadeY;
+extern SubModeSprite g_SubAlertSprites[4];
+extern SubGauge g_SubDepthGauge;
+extern SubGauge g_SubSpeedGauge;
+extern SPRT g_SubPitchGauge[4];
+extern SubReadout g_SubDepthReadout;
+extern SubReadout g_SubSpeedReadout;
+extern SPRT g_SubCompass[3];
+extern SubHullBar g_SubHullBar;
+extern SubDial g_SubRightDial;
+extern SubDial g_SubLeftDial;
+extern SPRT g_SubLeftLamp[2]; // the second of each blinks
+extern SPRT g_SubRightSignal[2];
+extern SPRT g_SubLeftSignal[2];
+extern SPRT g_SubTubeLamps[8];
+extern SPRT g_SubClock[6];
+extern SPRT g_SubHelp;
+extern DR_MODE g_SubTextMode;
+extern SubFade g_SubFade;
+extern SPRT g_SubTextComplete[SUB_COMPLETE_LAST + 1];
+extern SPRT g_SubTextIncomplete[SUB_INCOMPLETE_LAST + 1];
+extern SPRT g_SubTextTimeLimit[SUB_TIME_LIMIT_LAST + 1];
+extern SPRT g_SubTextPause[SUB_PAUSE_LAST + 1];
+extern SPRT g_SubTextQuit[SUB_QUIT_LAST + 1];
+extern SPRT g_SubTextTarget[SUB_TARGET_LAST + 1]; // with the sunk and all enemies
+extern SPRT g_SubTextScore[SUB_SCORE_LAST + 1];
 extern SubPrimSpan g_SubHudPrims[];
 extern SubPrimSpan g_SubOverlayPrims[];
 
@@ -489,15 +602,15 @@ static inline s32 SubCellAt(s32 x, s32 z) {
 }
 
 u16 SubMain(u8 mission);
-void SubInitPlayer(SubPlayerStart* start);
+void SubStartPlayer(SubPlayerStart* start);
 void SubInitMinePrims(s32 count);
 void SubControlPlayer(void);
 void SubMovePlayer(void);
-void SubLocatePlayer(void);
+void SubProbePlayer(void);
 void SubDrawPlayerDepth(void);
 void SubDrawMines(void);
 void SubUpdateTorpedoes(void);
-void SubDrawTorpedoes(void);
+void SubDrawTrails(void);
 void SubDrawSea(void);
 void SubUpdateHud(void);
 void SubUpdateShake(void);
@@ -509,7 +622,7 @@ void SubUpdateView(void);
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
 void SubStartEndCamera(void);
 void SubTrimOt(void);
-void SubDrawFloor(void);
+POLY_F4* SubDrawFloor(void);
 void SubUpdateFloor(void);
 void SubAimEnemies(void);
 void SubUpdateEnemies(void);
