@@ -131,8 +131,16 @@ without its extension and the source stems to test in that overlay. Discovery
 accepts complete object sections only. Each profile compiles a source once and
 links a separate ELF per overlay under `build/<VERSION>/effects/`. The map stores
 private buffer addresses, callbacks and section locations in `effects`.
-Engine and SDK addresses must agree with unambiguous symbols in the other verified
-units. The camera script check also links and compares the two jump tables.
+Engine and SDK addresses come from unambiguous symbols in verified units or from
+`configs/retail/externals.json`. Conflicting addresses are excluded. After
+`make verify-retail`, run `.venv/bin/python tools/scripts/test_retail_externals.py`
+to check the separate address list against all eight local discs. The test starts
+from the US symbols in the reference checkout, checks SDK operations, locates each
+body uniquely and checks the relocated calls to the draw command helpers. It
+also relinks the hand-written BATTLE effect renderer and checks the linked
+BATTLE symbols used by MAGIC. Neither SDK bodies nor assembly add to the C total.
+
+The camera script check also links and compares the two jump tables.
 Their data bytes are excluded from the code total.
 
 With all profiles available, the report compares complete function bodies as byte

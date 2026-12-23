@@ -362,9 +362,13 @@ def check_group(obj, code, group, module, target, info, occupied):
     return rows
 
 
-def effect_externals(plan, linked=(), battle_origin=None):
+def effect_externals(plan, linked=(), battle_origin=None, *, version=None):
     """Reuse only unambiguous addresses from independently linked game code."""
     values = {}
+    if version is not None:
+        # Independent EXE and assembly proofs in test_retail_externals.py.
+        approved = json.loads((CONFIG / "externals.json").read_text())[version]
+        values = {name: {addr} for name, addr in approved.items()}
     for unit in plan["units"].values():
         for group in unit.get("groups", [unit]):
             for name, value in group["addresses"].items():
@@ -377,6 +381,8 @@ def effect_externals(plan, linked=(), battle_origin=None):
             if row["module"] != "battle":
                 continue
             start = battle_origin + int(row["offset"], 16)
+            if "function" in row:
+                values.setdefault(row["function"], set()).add(hex(start))
             for name, (offset, _) in row.get("symbols", {}).items():
                 values.setdefault(name, set()).add(hex(start + offset))
     return {name: next(iter(v)) for name, v in values.items() if len(v) == 1}
@@ -443,7 +449,10 @@ def check_sprite_animation(local, target, origin):
 def match_effects(version, manifest, plan, discover, folder, occupied, totals, results):
     """Compile each shared source once, then link it separately for each file."""
     common = effect_externals(
-        plan, results, manifest["modules"].get("battle", {}).get("origin")
+        plan,
+        results,
+        manifest["modules"].get("battle", {}).get("origin"),
+        version=version,
     )
     objects = {}
     catalog = effect_units()

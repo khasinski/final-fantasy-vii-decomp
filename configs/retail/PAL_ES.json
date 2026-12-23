@@ -13986,7 +13986,7 @@
       "addresses": {
         ".text": "0x800a1b94",
         "AddPrim": "0x80046644",
-        "RotAverage3": "0x8003bcac",
+        "RotAverageNclip3": "0x8003bcac",
         "RotAverageNclip4": "0x8003bd3c",
         "g_CondorCurBufPtr": "0x80129f90",
         "g_CondorDebugTriIdx": "0x8012c458",

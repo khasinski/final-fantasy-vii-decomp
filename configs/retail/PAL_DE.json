@@ -14003,7 +14003,7 @@
       "addresses": {
         ".text": "0x800a1b94",
         "AddPrim": "0x8004667c",
-        "RotAverage3": "0x8003bce4",
+        "RotAverageNclip3": "0x8003bce4",
         "RotAverageNclip4": "0x8003bd74",
         "g_CondorCurBufPtr": "0x80129f90",
         "g_CondorDebugTriIdx": "0x8012c458",

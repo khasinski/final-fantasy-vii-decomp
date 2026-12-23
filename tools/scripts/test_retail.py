@@ -97,6 +97,22 @@ class RetailTests(unittest.TestCase):
         plan["units"]["caller"] = {"addresses": {symbol: "0x800a0420"}}
         self.assertNotIn(symbol, effect_externals(plan, rows, 0x800A0000))
 
+    def test_partial_battle_unit(self):
+        row = {"module": "battle", "offset": "0x18e48", "function": "BattleModelDeactivate"}
+        rows = [row, dict(row, module="world", offset="0x20")]
+        self.assertEqual(
+            effect_externals({"units": {}}, rows, 0x800A0000),
+            {"BattleModelDeactivate": "0x800b8e48"},
+        )
+
+    def test_external_conflict(self):
+        plan = {"units": {"caller": {"addresses": {"RotAverage3": "0x8003bdfc"}}}}
+        with patch("retail_match.CONFIG") as cfg:
+            (cfg / "externals.json").read_text.return_value = (
+                '{"USA": {"RotAverage3": "0x8003bd1c", "RotTransSV": "0x8003badc"}}'
+            )
+            self.assertEqual(effect_externals(plan, version="USA"), {"RotTransSV": "0x8003badc"})
+
     def test_sprite_frame_limit(self):
         origin = 0x801B0000
         data = (origin + 12).to_bytes(4, "little") + bytes(16)

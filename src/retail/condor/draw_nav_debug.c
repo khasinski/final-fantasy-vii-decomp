@@ -52,35 +52,35 @@ void CondorDrawNavDebug(u_long* ot, s32 bufIdx) {
         tri = &g_CondorNavTris[g_CondorDebugTriIdx];
         buf = g_CondorCurBufPtr;
         poly = &buf->selPoly[0];
-        RotAverage3(&tri->v0, &tri->v1, &tri->v2,
-                    (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
-                    &p, &otz, &flg);
+        RotAverageNclip3(&tri->v0, &tri->v1, &tri->v2,
+                         (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
+                         &p, &otz, &flg);
         AddPrim(ot, poly);
 
         poly = &buf->selPoly[1];
         if (g_CondorNavTris[g_CondorDebugTriIdx].adj0 != -1) {
             tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].adj0];
-            RotAverage3(&tri->v0, &tri->v1, &tri->v2,
-                        (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
-                        &p, &otz, &flg);
+            RotAverageNclip3(&tri->v0, &tri->v1, &tri->v2,
+                             (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
+                             &p, &otz, &flg);
             AddPrim(ot, poly);
         }
 
         poly = &buf->selPoly[2];
         if (g_CondorNavTris[g_CondorDebugTriIdx].adj1 != -1) {
             tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].adj1];
-            RotAverage3(&tri->v0, &tri->v1, &tri->v2,
-                        (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
-                        &p, &otz, &flg);
+            RotAverageNclip3(&tri->v0, &tri->v1, &tri->v2,
+                             (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
+                             &p, &otz, &flg);
             AddPrim(ot, poly);
         }
 
         poly = &buf->selPoly[3];
         if (g_CondorNavTris[g_CondorDebugTriIdx].adj2 != -1) {
             tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].adj2];
-            RotAverage3(&tri->v0, &tri->v1, &tri->v2,
-                        (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
-                        &p, &otz, &flg);
+            RotAverageNclip3(&tri->v0, &tri->v1, &tri->v2,
+                             (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
+                             &p, &otz, &flg);
             AddPrim(ot, poly);
         }
     }
