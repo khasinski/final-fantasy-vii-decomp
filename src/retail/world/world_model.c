@@ -13,7 +13,6 @@ void WmSetCalculateAllPartsLighting(FieldModel* model);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
 void WmApplyModelWater(FieldModel* model, u8* packet);
 void WmCalculateModelLighting(FieldModel* model, u8* packet);
-void WmSetGteColourSettings(void);
 void WmUpdateModelPacket2(FieldModel* model);
 
 // The higher above the ground, the smaller and lighter the shadow

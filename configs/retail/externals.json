@@ -15,7 +15,8 @@
     "AddPrims": "0x800467d0",
     "CatPrim": "0x8004680c",
     "SetDrawMove": "0x80046a80",
-    "BattleModelAddPrims2": "0x800d7d3c"
+    "BattleModelAddPrims2": "0x800d7d3c",
+    "g_BattleCameraUp": "0x800e7d10"
   },
   "JP": {
     "gteMIMefunc": "0x8003a03c",
@@ -33,7 +34,8 @@
     "AddPrims": "0x80046570",
     "CatPrim": "0x800465ac",
     "SetDrawMove": "0x80046820",
-    "BattleModelAddPrims2": "0x800d8118"
+    "BattleModelAddPrims2": "0x800d8118",
+    "g_BattleCameraUp": "0x800e833c"
   },
   "JP_INT": {
     "gteMIMefunc": "0x8003a0c4",
@@ -51,7 +53,8 @@
     "AddPrims": "0x80046608",
     "CatPrim": "0x80046644",
     "SetDrawMove": "0x800468b8",
-    "BattleModelAddPrims2": "0x800d7d3c"
+    "BattleModelAddPrims2": "0x800d7d3c",
+    "g_BattleCameraUp": "0x800e8298"
   },
   "PAL": {
     "gteMIMefunc": "0x8003a158",
@@ -69,7 +72,8 @@
     "AddPrims": "0x8004669c",
     "CatPrim": "0x800466d8",
     "SetDrawMove": "0x8004694c",
-    "BattleModelAddPrims2": "0x800d7d3c"
+    "BattleModelAddPrims2": "0x800d7d3c",
+    "g_BattleCameraUp": "0x800e7d24"
   },
   "PAL_FR": {
     "gteMIMefunc": "0x8003a188",
@@ -87,7 +91,8 @@
     "AddPrims": "0x800466cc",
     "CatPrim": "0x80046708",
     "SetDrawMove": "0x8004697c",
-    "BattleModelAddPrims2": "0x800d7d3c"
+    "BattleModelAddPrims2": "0x800d7d3c",
+    "g_BattleCameraUp": "0x800e7d24"
   },
   "PAL_DE": {
     "gteMIMefunc": "0x8003a174",
@@ -105,7 +110,8 @@
     "AddPrims": "0x800466b8",
     "CatPrim": "0x800466f4",
     "SetDrawMove": "0x80046968",
-    "BattleModelAddPrims2": "0x800d7d3c"
+    "BattleModelAddPrims2": "0x800d7d3c",
+    "g_BattleCameraUp": "0x800e7d28"
   },
   "PAL_ES": {
     "gteMIMefunc": "0x8003a13c",
@@ -123,7 +129,8 @@
     "AddPrims": "0x80046680",
     "CatPrim": "0x800466bc",
     "SetDrawMove": "0x80046930",
-    "BattleModelAddPrims2": "0x800d7d3c"
+    "BattleModelAddPrims2": "0x800d7d3c",
+    "g_BattleCameraUp": "0x800e7d38"
   },
   "PAL_ES_REV1": {
     "gteMIMefunc": "0x8003a13c",
@@ -141,6 +148,7 @@
     "AddPrims": "0x80046680",
     "CatPrim": "0x800466bc",
     "SetDrawMove": "0x80046930",
-    "BattleModelAddPrims2": "0x800d7d3c"
+    "BattleModelAddPrims2": "0x800d7d3c",
+    "g_BattleCameraUp": "0x800e7d38"
   }
 }
