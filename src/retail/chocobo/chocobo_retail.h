@@ -304,14 +304,19 @@ typedef struct {
     /* 0xF */ u8 model;
 } ChocoboTrackProp;
 
-// The fourth halfword of each course vertex carries part of the colour data.
+// The place of the pad of a SVECTOR carries part of the colours.
 typedef struct {
-    SVECTOR vertex[3];
+    s16 vx, vy, vz;
+    u16 color;
+} ChocoboCourseVertex;
+
+typedef struct {
+    ChocoboCourseVertex vertex[3];
     u32 color;
 } ChocoboCourseTri;
 
 typedef struct {
-    SVECTOR vertex[4];
+    ChocoboCourseVertex vertex[4];
     u32 color3;
     u32 color0;
 } ChocoboCourseQuad;
@@ -368,10 +373,6 @@ typedef struct {
     /* 0x40 */ ChocoboTrackProp* props;
     /* 0x44 */ ChocoboTrackSound* sounds;
 } ChocoboTrack;
-
-typedef struct {
-    ChocoboPrize* entries;
-} ChocoboPrizePtr;
 
 // A ticket of the bet board turns around its vertical axis: one side closes, then the other one opens.
 enum ChocoboTicketPhase {
@@ -547,7 +548,7 @@ extern ChocoboPrizePoolS g_ChocoboPrizeTableS;
 extern ChocoboPrizePoolA g_ChocoboPrizeTableA;
 extern ChocoboPrizePoolB g_ChocoboPrizeTableB;
 extern ChocoboPrizePoolC g_ChocoboPrizeTableC;
-extern ChocoboPrizePtr g_ChocoboPrizePtr[1];
+extern ChocoboPrize* g_ChocoboPrizePtr; // The pool of the class
 extern ChocoboBetSlot g_ChocoboBetSlots[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
 extern ChocoboBetPair g_ChocoboBetPairs[CHOCOBO_BET_COLUMNS * CHOCOBO_BET_ROWS];
 extern s32 g_ChocoboBetBlink;

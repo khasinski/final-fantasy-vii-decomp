@@ -249,7 +249,7 @@ void ChocoboBetMenu(void) {
         PRIM.sprt.u0 = g_ChocoboFocusRacer * 32;
         ADD_PRIM(130);
         ChocoboDrawBetNumber(*g_ChocoboGilPtr - g_ChocoboBetCost[g_ChocoboRaceClass][count], 276, 214);
-        ChocoboDrawBetNumber((s16)(g_ChocoboRacers[g_ChocoboFocusRacer].topSpeed / 34), 284, 43);
+        ChocoboDrawBetNumber(g_ChocoboRacers[g_ChocoboFocusRacer].topSpeed / 34, 284, 43);
         ChocoboDrawBetNumber(g_ChocoboRacers[g_ChocoboFocusRacer].stamina / 10, 284, 66);
         ChocoboDrawPrizes();
         ChocoboDrawText(g_ChocoboRacers[g_ChocoboFocusRacer].name, CHOCOBO_BET_NAME_LEN, 240, 88);
@@ -411,68 +411,65 @@ void ChocoboDrawBetPreview(s32 racerId) {
 // Draws three different prizes from the pool of the class and deals them to the 15 tickets: seven of the first, five
 // of the second and three of the third one. An exclusive prize is always the third.
 void ChocoboDealPrizes(void) {
-    s32 ids[16];
-    s32 groups[16];
-    ChocoboPrizePtr* table;
+    s32 ids[CHOCOBO_BET_ROWS * CHOCOBO_BET_COLUMNS];
+    s32 groups[CHOCOBO_BET_ROWS * CHOCOBO_BET_COLUMNS];
     s32 i;
     s32 j;
     s32 poolSize;
     s32 prizeIndex;
     s32 x;
-    s32 k;
+    s32 k; // The registers show an own variable for the rows.
     s32 locked;
     s32 exclusiveId;
     s32 id;
     s32 swap;
-    ChocoboPrize* e;
 
     switch (g_ChocoboRaceClass) {
     case CHOCOBO_CLASS_C:
-        g_ChocoboPrizePtr->entries = (ChocoboPrize*)&g_ChocoboPrizeTableC;
+        g_ChocoboPrizePtr = (ChocoboPrize*)&g_ChocoboPrizeTableC;
         break;
     case CHOCOBO_CLASS_B:
-        g_ChocoboPrizePtr->entries = (ChocoboPrize*)&g_ChocoboPrizeTableB;
+        g_ChocoboPrizePtr = (ChocoboPrize*)&g_ChocoboPrizeTableB;
         break;
     case CHOCOBO_CLASS_A:
-        g_ChocoboPrizePtr->entries = (ChocoboPrize*)&g_ChocoboPrizeTableA;
+        g_ChocoboPrizePtr = (ChocoboPrize*)&g_ChocoboPrizeTableA;
         break;
     case CHOCOBO_CLASS_S:
-        g_ChocoboPrizePtr->entries = (ChocoboPrize*)&g_ChocoboPrizeTableS;
+        g_ChocoboPrizePtr = (ChocoboPrize*)&g_ChocoboPrizeTableS;
         break;
     }
     i = 0;
     locked = 0;
     // The first word of the pool is its size.
-    poolSize = *(s32*)g_ChocoboPrizePtr->entries;
-    g_ChocoboPrizePtr->entries++;
+    poolSize = *(s32*)g_ChocoboPrizePtr;
+    g_ChocoboPrizePtr++;
     g_ChocoboPrizeIndices[0] = g_ChocoboPrizeIndices[1] = g_ChocoboPrizeIndices[2] = -1;
     exclusiveId = -1;
-    table = g_ChocoboPrizePtr;
+    // Both tests for the third prize are in the code, at the top and at the end of the loop.
     while (i != 3) {
         prizeIndex = rand() % poolSize;
-        id = table->entries[prizeIndex].id;
+        id = g_ChocoboPrizePtr[prizeIndex].id;
         if (id == g_ChocoboPrizeIndices[0] || id == g_ChocoboPrizeIndices[1] || id == g_ChocoboPrizeIndices[2]) {
             continue;
         }
-        if (table->entries[prizeIndex].bonusOnly) {
-            if (locked && table->entries[prizeIndex].exclusive) {
+        if (g_ChocoboPrizePtr[prizeIndex].bonusOnly) {
+            if (locked && g_ChocoboPrizePtr[prizeIndex].exclusive) {
                 continue;
             }
             if (g_ChocoboBonusFlag) {
                 g_ChocoboPrizeIndices[i++] = id;
             }
-            if (table->entries[prizeIndex].exclusive) {
-                exclusiveId = table->entries[prizeIndex].id;
+            if (g_ChocoboPrizePtr[prizeIndex].exclusive) {
+                exclusiveId = g_ChocoboPrizePtr[prizeIndex].id;
                 locked = -1;
             }
         } else {
-            e = &table->entries[prizeIndex];
-            if (locked && e->exclusive) {
+            if (locked && g_ChocoboPrizePtr[prizeIndex].exclusive) {
                 continue;
             }
             g_ChocoboPrizeIndices[i++] = id;
-            if (e->exclusive) {
-                exclusiveId = e->id;
+            if (g_ChocoboPrizePtr[prizeIndex].exclusive) {
+                exclusiveId = g_ChocoboPrizePtr[prizeIndex].id;
                 locked = -1;
             }
         }
@@ -779,7 +776,7 @@ void ChocoboBetResult(void) {
         first = second;
         second = i;
     }
-    // The original looks at one pair more than there are.
+    // An error of the game: it looks at one pair more than there are.
     for (i = 0; i < LEN(g_ChocoboBetPairs) + 1; i++) {
         if (first == g_ChocoboBetPairs[i].first && second == g_ChocoboBetPairs[i].second) {
             break;

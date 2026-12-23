@@ -20,9 +20,10 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     VECTOR next;
     Chocobo* c = &g_ChocoboRacers[NUM_CHOCOBO];
     ChocoboTrackSegment* seg;
-    s32 i; // Also the height of the course.
+    // The registers show one variable each for the index and the height, and for the segment and the distance.
+    s32 i;
     s32 last;
-    s32 id; // Also the distance to the racer.
+    s32 id;
     s32 trigger;
     s16 nextId;
 
@@ -325,7 +326,7 @@ void ChocoboStartProp(s16 prop) {
 
 // The direction of a unit vector; x and y are in 4096ths.
 inline s16 ChocoboCalcAngle(s16 x, s16 y) {
-    s32 i;
+    u16 i;
 
     if (x >= 0x1000) {
         return 0x400;
@@ -333,7 +334,7 @@ inline s16 ChocoboCalcAngle(s16 x, s16 y) {
     if (x <= -0x1000) {
         return 0xC00;
     }
-    i = (u16)(x + 0x1000) & 0x1FFF;
+    i = (x + 0x1000) & 0x1FFF;
     if (y > 0) {
         return (g_ChocoboRacerData.acos[i] + 0x400) & 0xFFF;
     }

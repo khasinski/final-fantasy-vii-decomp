@@ -100,7 +100,7 @@ void ChocoboSetupRacers(void) {
 #endif
     SVECTOR pos;
     SVECTOR next;
-    SVECTOR unused; // Only the size of the stack frame shows it.
+    SVECTOR unused; // The frame has 8 bytes behind next in every version, and no instruction uses them.
     Chocobo* c;
     FieldModel* model;
     u8* stats;
@@ -266,7 +266,8 @@ void ChocoboSetupRacers(void) {
             }
         } else {
 #ifdef TWO_PART_NAMES
-            // A name is the first part of one entry and the second part of another entry of the same kind.
+            // A name is the first part of one entry and the second part of another entry of the same kind. start and
+            // end are byte offsets: the registers hold them already multiplied by the size of an entry.
             u8* names;
             u8* name;
             s32 headLen;
@@ -326,6 +327,7 @@ void ChocoboSetupRacers(void) {
     }
     if (g_ChocoboPlayerRacing) {
         g_ChocoboRacers[0].name[6] = TEXT_END;
+        // The six letters are copied as a word and a halfword.
         *(s32*)&g_ChocoboRacers[0].name[0] = *(s32*)&Savemap.memory_bank_3[CHOCOBO_VAR_NAME];
         *(s16*)&g_ChocoboRacers[0].name[4] = *(s16*)&Savemap.memory_bank_3[CHOCOBO_VAR_NAME + 4];
     }
@@ -413,7 +415,8 @@ void ChocoboUpdateRacer(s16 id) {
     Chocobo* other;
     FieldModel* model;
     FieldModelAnimation* animations;
-    s32 i, dz, dist, push, pushOther, angle;
+    s32 i, dz, push, pushOther, angle;
+    s32 dist; // First the difference in x: the registers show one variable.
 
     c = &g_ChocoboRacers[id];
     if (!g_ChocoboRaceStarted) {
@@ -538,7 +541,7 @@ void ChocoboUpdateRacer(s16 id) {
 
 #undef MODEL
 
-// The original expands this as an inline function; the usual macro gives other code.
+// The instructions copy the value first, as an inline function does with its parameter; a macro gives longer code.
 static inline s32 Abs(s32 x) {
     if (x < 0) {
         return -x;
