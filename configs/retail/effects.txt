@@ -4,12 +4,12 @@ alex alex alex_beams alex_blast alex_jets alex_model alex_morph alex_pit alex_ri
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
 angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset
-antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_pit_draw antlion_sink antlion_tick render_target_35
+antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_sink render_target_35 antlion_pit antlion_sand antlion_start antlion_vortex
 aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start atomic_light atomic_path
 awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start awa_reset awa_stream pink_sparks
 ayasii dispatch select kusai
-bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start
+bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start bacume_path bacume_spark
 beam select beam_start geometry_272 beam
 beast select dispatch_null beast
 beat dispatch_data flip_large beat beat_start
@@ -19,13 +19,13 @@ bio flip_large pair_position bio bio_start
 bioga1 dispatch flip_texture bioga1 bioga1_start
 bioga2 dispatch flip_texture bioga2 bioga2_start
 biora dispatch flip_large launch_4 biora
-blaster burst dispatch flip_8000 blaster blaster_beam blaster_blast blaster_start
+blaster burst dispatch flip_8000 blaster blaster_beam blaster_blast blaster_start blaster_head
 blaver braver dispatch_data flip_large launch_0 pair
 boost dispatch_data impact_battle_exact boost
 brand dispatch_data flip_large brand brand_start
 break flip_large break break_start
 brizag dispatch select brizag_falling brizag_falling_faces brizag_rotate brizag_draw_falling brizag_burst brizag_burst_faces brizag_ice brizag_spike brizag_spikes brizag_attack brizag_draw_burst
-brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_line brizag2_glint brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake
+brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_line brizag2_glint brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake brizag2_flare brizag2_pillar
 bushin2 dispatch_data flip_table scene_matrix bushin2_drops bushin2_impact bushin2_rings bushin2_slashes bushin2_impacts bushin2_sparks bushin2_pillars bushin2_pool
 carel dispatch flip_large carel carel_start
 catastro camera dispatch_data duration ease_signed model_prims script catastro_splash catastro_flash catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_flare catastro_caster catastro_start catastro_shake catastro_render_target catastro_line
@@ -117,7 +117,7 @@ ifleet camera dispatch_data duration ease script_ifleet sprite ifleet_pillar ifl
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
 jaki dispatch_data follow jaki jaki_start
-jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach
+jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach jammer_update
 jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff
 jibaku1 flip impact jibaku1
 jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray
@@ -158,7 +158,7 @@ magma dispatch eruption_lava eruption_path_lava eruption_start_lava flip path
 magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
 matra dispatch geometry select_matra matra_blast matra
 mdance dispatch_data select mdance
-meikyo dispatch_data flip
+meikyo dispatch_data flip meikyo
 mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff
 minimam dispatch select minimam
 missile dispatch endpoints_9 flip impact
@@ -200,7 +200,7 @@ reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reit
 renbaku dispatch select renbaku
 resist flip_large resist resist_start
 riva camera dispatch_data duration ease riva riva_burst riva_sphere script sprite
-rmissile debris_missile dispatch flip impact impact_battle_2800 launch targets view rmissile_whirl rmissile_blast rmissile_attach
+rmissile debris_missile dispatch flip impact impact_battle_2800 launch targets view rmissile_whirl rmissile_blast rmissile_attach rmissile_missile
 rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_burst rocket_start rocket_wave
 rollfire dispatch flip_large rollfire rollfire_start
 s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_debris s_beam_sub_ray s_beam_tick
@@ -231,7 +231,7 @@ spade1 card card_begin card_motion dispatch geometry select spade1_trigger
 spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle spade2_heal
 spark select dispatch_null geometry spark_flash spark
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape render_target_35
-stop clock_face clock_hand clock_rim clock_start dispatch select
+stop clock_face clock_hand clock_rim clock_start dispatch select stop_start
 sumi flip sumi sumi_start
 suna flip sequence_suna suna_cone suna_pollen
 tail debris_short dispatch flip sequence_geki tail tail_beam

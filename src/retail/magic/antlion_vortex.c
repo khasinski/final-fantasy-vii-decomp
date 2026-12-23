@@ -1,0 +1,108 @@
+//! PSYQ=3.5
+// antlion
+#include "antlion.h"
+
+extern AntlionEffect g_BattleEffectSlots[];
+extern s32 g_MagicVortexBuffer;
+extern AntlionPitWork* g_MagicVortexWork;
+
+// One layer of whirling sand over the pit. The four sets of polygons serve two layers of two frames.
+void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
+    AntlionPitQuad* quad;
+    POLY_GT4* prim;
+    s32 ring;
+    s32 segment;
+
+    g_MagicVortexWork->scale.vx = g_MagicVortexWork->scale.vy = g_MagicVortexWork->scale.vz = g_MagicPitScale;
+    g_MagicVortexWork->mat = *view;
+    ScaleMatrix(&g_MagicVortexWork->mat, &g_MagicVortexWork->scale);
+    SetRotMatrix(&g_MagicVortexWork->mat);
+    SetTransMatrix(&g_MagicVortexWork->mat);
+    BattleAddDrawModePrim(&g_cDb->otShadow, 0x40);
+    for (ring = 0; ring < 16; ring++) {
+        for (segment = 0; segment < 16; segment++) {
+            quad = &g_MagicPitMesh->quads[ring][segment];
+            prim = &quad->drawPrims[g_MagicVortexBuffer];
+            g_MagicVortexWork->otz =
+                RotAverage4(quad->v[0], quad->v[1], quad->v[2], quad->v[3], (s32*)&prim->x0, (s32*)&prim->x1,
+                            (s32*)&prim->x2, (s32*)&prim->x3, &g_MagicVortexWork->p, &g_MagicVortexWork->flag);
+            if (g_MagicVortexWork->flag & 0x60000) {
+                continue;
+            }
+            SetFarColor(0, 0, 0);
+            DpqColor(&g_MagicPitMesh->colors[ring], fade, &g_MagicVortexWork->color);
+            g_MagicVortexWork->color.cd = 0x3E;
+            *(u32*)&quad->drawPrims[g_MagicVortexBuffer].r0 = *(u32*)&quad->drawPrims[g_MagicVortexBuffer].r1 =
+                *(u32*)&g_MagicVortexWork->color;
+            DpqColor(&g_MagicPitMesh->colors[ring + 1], fade, &g_MagicVortexWork->color);
+            *(u32*)&quad->drawPrims[g_MagicVortexBuffer].r2 = *(u32*)&quad->drawPrims[g_MagicVortexBuffer].r3 =
+                *(u32*)&g_MagicVortexWork->color;
+            AddPrim(&g_cDb->otShadow, &quad->drawPrims[g_MagicVortexBuffer]);
+        }
+    }
+    g_MagicVortexBuffer = (g_MagicVortexBuffer + 1) & 3;
+}
+
+// Two layers turn at different speeds.
+void MagicUpdateVortex(void) {
+    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SVECTOR unused;
+    MATRIX mat;
+    s32 frame = effect->frame;
+    s32 fade;
+    s32 level;
+
+    if (frame < 30) {
+        fade = 0x1000 - (frame << 12) / 30;
+    } else {
+        frame -= 30;
+        if (frame < 60) {
+            fade = 0;
+        } else {
+            frame -= 60;
+            if (frame < 30) {
+                fade = (frame << 12) / 30;
+            } else {
+                effect->startFrame = EFFECT_DONE;
+                return;
+            }
+        }
+    }
+    RotMatrix(&g_MagicVortexRot0, &mat);
+    mat.t[0] = mat.t[1] = mat.t[2] = 0;
+    CompMatrix(&g_MagicView, &mat, &mat);
+    level = (((fade - 0x1000) * 0x800) >> 12) + 0x1000;
+    MagicDrawVortexLayer(&mat, level);
+    g_MagicVortexRot0.vy += 256;
+    RotMatrix(&g_MagicVortexRot1, &mat);
+    mat.t[0] = mat.t[1] = mat.t[2] = 0;
+    CompMatrix(&g_MagicView, &mat, &mat);
+    MagicDrawVortexLayer(&mat, level);
+    g_MagicVortexRot1.vy += 128;
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+static inline s32 Lerp(s32 from, s32 to, s32 part) {
+    return from + (((to - from) * part) >> 12);
+}
+
+// How deep the ground is at a place.
+s32 MagicGetPitHeight(SVECTOR* pos) {
+    s32 z;
+    s32 radius;
+    s32 ring;
+
+    if (g_MagicPitScale != 0) {
+        z = pos->vz - g_MagicPlace.t[2];
+        radius = SquareRoot0(pos->vx * pos->vx + z * z) / 64;
+        radius = (radius << 12) / g_MagicPitScale;
+        ring = radius / 4;
+        if (ring < 16) {
+            return Lerp(g_MagicPitMesh->verts[ring][0].vy, g_MagicPitMesh->verts[ring + 1][0].vy,
+                        ((radius - ring * 4) << 12) / 4);
+        }
+    }
+    return 0;
+}

@@ -1,0 +1,26 @@
+#ifndef RETAIL_MAGIC_RMISSILE_H
+#define RETAIL_MAGIC_RMISSILE_H
+
+#include "effect.h"
+
+// The attack or one of its missiles.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity; // of the attack: where the target is
+    s16 yaw;
+    s16 pad16;
+    s16 shape; // of the debris
+    s16 lift;  // of a missile that leaves the tube
+    s16 target;
+    s16 caster;
+} MagicMissileEffect;
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+
+extern MagicMissileEffect g_BattleEffectSlots[];
+
+void MagicUpdateAttack(void);
+
+#endif
