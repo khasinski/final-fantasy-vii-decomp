@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// dive
 #include "dive.h"
 
 #define HIT_COUNT 6
@@ -8,6 +7,8 @@ extern s16 g_MagicHits;
 extern s16 g_MagicHitFrames[HIT_COUNT];
 extern u8 g_BattleTargetSlots[];
 
+// Sends the caster down on one target after another, each time from 3500 outside of its radius, and puts it back at
+// the end.
 void MagicUpdateDives(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;
     MagicDiveEffect* dive;
@@ -30,21 +31,24 @@ void MagicUpdateDives(void) {
         dive->caster = effect->caster;
         hit = g_MagicHits;
         target = g_BattleTargetSlots[hit];
-        root = &g_BattleModels->rootTrans;
+        root = &g_BattleModels->rootTrans; // replaced below, but the original computes the address here
         dive->hit = hit;
         dive->target = target;
-        root = (SVECTOR*)((u8*)root + target * sizeof(BattleModel));
-        pos.vx = root->vx;
-        pos.vy = root->vy;
-        pos.vz = root->vz;
-        dive->yaw = angle = ratan2(pos.vx - effect->pos.vx, pos.vz - effect->pos.vz) + 0x800;
-        distance = g_BattleModels[target].collisionRadius + 3500;
-        pos.vx += (rsin(angle) * distance) >> 12;
-        dive->pos.vx = pos.vx;
-        dive->pos.vy = 0;
-        pos.vz += (rcos(angle) * distance) >> 12;
-        dive->pos.vz = pos.vz;
-        g_MagicHits++;
+        // The block only keeps the order of the original, which writes the target before it looks up its place.
+        do {
+            root = &g_BattleModels[target].rootTrans;
+            pos.vx = root->vx;
+            pos.vy = root->vy;
+            pos.vz = root->vz;
+            dive->yaw = angle = ratan2(pos.vx - effect->pos.vx, pos.vz - effect->pos.vz) + 0x800;
+            distance = g_BattleModels[target].collisionRadius + 3500;
+            pos.vx += (rsin(angle) * distance) >> 12;
+            dive->pos.vx = pos.vx;
+            dive->pos.vy = 0;
+            pos.vz += (rcos(angle) * distance) >> 12;
+            dive->pos.vz = pos.vz;
+            g_MagicHits++;
+        } while (0);
     }
     if (++effect->frame == 240) {
         g_BattleModels[effect->caster].rootTrans.vx = effect->pos.vx;
@@ -54,5 +58,3 @@ void MagicUpdateDives(void) {
         effect->startFrame = EFFECT_DONE;
     }
 }
-
-extern u_long g_MagicTexture[];
