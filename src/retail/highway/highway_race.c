@@ -6,62 +6,62 @@ const MATRIX g_HighwayIdentityMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 
 
 void HighwayScratchpadInit(void) {
     g_HighwayCameraMatrices = &g_HighwayCameraStorage;
-    g_HighwayScratchpad = (void*)0x1F800000;
-    g_HighwayScratchA8 = (void*)0x1F8000A8;
-    g_HighwayWorldMatrix = (MATRIX*)0x1F8000C8;
-    g_HighwayScratchBase = (void*)0x1F800000;
-    g_HighwaySubdivVerts[0] = (SVECTOR*)0x1F800108;
-    g_HighwaySubdivVerts[1] = (SVECTOR*)0x1F800110;
-    g_HighwaySubdivVerts[2] = (SVECTOR*)0x1F800118;
-    g_HighwaySubdivVerts[3] = (SVECTOR*)0x1F800120;
-    g_HighwaySubdivVerts[4] = (SVECTOR*)0x1F800128;
-    g_HighwaySubdivVerts[5] = (SVECTOR*)0x1F800130;
-    g_HighwaySubdivVerts[6] = (SVECTOR*)0x1F800138;
-    g_HighwaySubdivVerts[7] = (SVECTOR*)0x1F800140;
-    g_HighwaySubdivVerts[8] = (SVECTOR*)0x1F800148;
-    g_HighwaySubdivVerts[9] = (SVECTOR*)0x1F800150;
-    g_HighwaySubdivVerts[10] = (SVECTOR*)0x1F800158;
-    g_HighwaySubdivSxy[0] = (s32*)0x1F800160;
-    g_HighwaySubdivSxy[1] = (s32*)0x1F800164;
-    g_HighwaySubdivSxy[2] = (s32*)0x1F800168;
-    g_HighwaySubdivSxy[3] = (s32*)0x1F80016C;
-    g_HighwaySubdivSxy[4] = (s32*)0x1F800170;
-    g_HighwaySubdivSxy[5] = (s32*)0x1F800174;
-    g_HighwaySubdivSxy[6] = (s32*)0x1F800178;
-    g_HighwaySubdivSxy[7] = (s32*)0x1F80017C;
-    g_HighwaySubdivSxy[8] = (s32*)0x1F800180;
-    g_HighwaySubdivSxy[9] = (s32*)0x1F800184;
-    g_HighwaySubdivSxy[10] = (s32*)0x1F800188;
-    RotMatrix(&g_HighwayCameraBaseRotation, &g_HighwayCameraMatrices->m[0]);
-    RotMatrix(&g_HighwayCameraBaseRotation, &g_HighwayCameraMatrices->m[1]);
-    RotMatrix(&g_HighwayCameraBaseRotation, &g_HighwayCameraMatrices->m[2]);
-    TransMatrix(&g_HighwayCameraMatrices->m[0], &g_HighwayCameraBaseOffset);
-    TransMatrix(&g_HighwayCameraMatrices->m[1], &g_HighwayCameraBaseOffset);
-    TransMatrix(&g_HighwayCameraMatrices->m[2], &g_HighwayCameraBaseOffset);
-    TransMatrix(&g_HighwayCameraMatrices->m[3], &g_HighwayCameraBaseOffset);
-    RotMatrix(&g_HighwayCameraBaseRotation, &g_HighwayOverlayMatrix);
-    TransMatrix(&g_HighwayOverlayMatrix, &g_HighwayCameraBaseOffset);
+    g_HighwayScratchpad = HIGHWAY_SCRATCHPAD;
+    g_HighwayScratchA8 = HIGHWAY_SCRATCHPAD->padA8;
+    g_HighwayWorldMatrix = &HIGHWAY_SCRATCHPAD->worldMatrix;
+    g_HighwayScratchBase = HIGHWAY_SCRATCHPAD;
+    g_HighwaySubdivVerts[0] = &HIGHWAY_SCRATCHPAD->vertices[0];
+    g_HighwaySubdivVerts[1] = &HIGHWAY_SCRATCHPAD->vertices[1];
+    g_HighwaySubdivVerts[2] = &HIGHWAY_SCRATCHPAD->vertices[2];
+    g_HighwaySubdivVerts[3] = &HIGHWAY_SCRATCHPAD->vertices[3];
+    g_HighwaySubdivVerts[4] = &HIGHWAY_SCRATCHPAD->vertices[4];
+    g_HighwaySubdivVerts[5] = &HIGHWAY_SCRATCHPAD->vertices[5];
+    g_HighwaySubdivVerts[6] = &HIGHWAY_SCRATCHPAD->vertices[6];
+    g_HighwaySubdivVerts[7] = &HIGHWAY_SCRATCHPAD->vertices[7];
+    g_HighwaySubdivVerts[8] = &HIGHWAY_SCRATCHPAD->vertices[8];
+    g_HighwaySubdivVerts[9] = &HIGHWAY_SCRATCHPAD->vertices[9];
+    g_HighwaySubdivVerts[10] = &HIGHWAY_SCRATCHPAD->vertices[10];
+    g_HighwaySubdivSxy[0] = &HIGHWAY_SCRATCHPAD->screenXY[0];
+    g_HighwaySubdivSxy[1] = &HIGHWAY_SCRATCHPAD->screenXY[1];
+    g_HighwaySubdivSxy[2] = &HIGHWAY_SCRATCHPAD->screenXY[2];
+    g_HighwaySubdivSxy[3] = &HIGHWAY_SCRATCHPAD->screenXY[3];
+    g_HighwaySubdivSxy[4] = &HIGHWAY_SCRATCHPAD->screenXY[4];
+    g_HighwaySubdivSxy[5] = &HIGHWAY_SCRATCHPAD->screenXY[5];
+    g_HighwaySubdivSxy[6] = &HIGHWAY_SCRATCHPAD->screenXY[6];
+    g_HighwaySubdivSxy[7] = &HIGHWAY_SCRATCHPAD->screenXY[7];
+    g_HighwaySubdivSxy[8] = &HIGHWAY_SCRATCHPAD->screenXY[8];
+    g_HighwaySubdivSxy[9] = &HIGHWAY_SCRATCHPAD->screenXY[9];
+    g_HighwaySubdivSxy[10] = &HIGHWAY_SCRATCHPAD->screenXY[10];
+    RotMatrix(&g_HighwayCameraBaseRotation, &g_HighwayCameraMatrices->view);
+    RotMatrix(&g_HighwayCameraBaseRotation, &g_HighwayCameraMatrices->translation);
+    RotMatrix(&g_HighwayCameraBaseRotation, &g_HighwayCameraMatrices->rotation);
+    TransMatrix(&g_HighwayCameraMatrices->view, &g_HighwayCameraBaseOffset);
+    TransMatrix(&g_HighwayCameraMatrices->translation, &g_HighwayCameraBaseOffset);
+    TransMatrix(&g_HighwayCameraMatrices->rotation, &g_HighwayCameraBaseOffset);
+    TransMatrix(&g_HighwayCameraMatrices->roll, &g_HighwayCameraBaseOffset);
+    RotMatrix(&g_HighwayCameraBaseRotation, &g_HighwayCameraSpaceMatrix);
+    TransMatrix(&g_HighwayCameraSpaceMatrix, &g_HighwayCameraBaseOffset);
 }
 
-void HighwayOverlaysInit(void) {
-    g_HighwayOverlayNode0 = HighwayNodeAlloc(0xAE, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayOverlayNode1 = HighwayNodeAlloc(0xA5, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayOverlayNode2 = HighwayNodeAlloc(0xA3, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayOverlayNode3 = HighwayNodeAlloc(0xA7, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
+void HighwayBackdropsInit(void) {
+    g_HighwayBackdropNode0 = HighwayNodeAlloc(0xAE, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode1 = HighwayNodeAlloc(0xA5, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode2 = HighwayNodeAlloc(0xA3, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode3 = HighwayNodeAlloc(0xA7, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
 }
 
-void HighwayOverlaysDraw(HighwayBuffer* db) {
-    if (g_HighwayOverlayOn0 == 1) {
-        HighwayDrawOverlays(db, g_HighwayOverlayNode0, -500);
+void HighwayBackdropsDraw(HighwayBuffer* db) {
+    if (g_HighwayBackdropOn0 == 1) {
+        HighwayDrawTexturedBackdrop(db, g_HighwayBackdropNode0, -500);
     }
-    if (g_HighwayOverlayOn1 == 1) {
-        HighwayDrawOverlays(db, g_HighwayOverlayNode1, -300);
+    if (g_HighwayBackdropOn1 == 1) {
+        HighwayDrawTexturedBackdrop(db, g_HighwayBackdropNode1, -300);
     }
-    if (g_HighwayOverlayOn2 == 1) {
-        HighwayDrawOverlays(db, g_HighwayOverlayNode2, 0);
+    if (g_HighwayBackdropOn2 == 1) {
+        HighwayDrawTexturedBackdrop(db, g_HighwayBackdropNode2, 0);
     }
-    if (g_HighwayOverlayOn3 == 1) {
-        HighwayDrawOverlayTris(db, g_HighwayOverlayNode3, -500);
+    if (g_HighwayBackdropOn3 == 1) {
+        HighwayDrawShadedBackdrop(db, g_HighwayBackdropNode3, -500);
     }
 }
 
@@ -90,8 +90,8 @@ void HighwayRaceInit(void) {
     g_HighwayEngineReset = 0;
     g_HighwayEnemyEngineVolume = 0;
     g_HighwayEngineVolumeCopy = 0;
-    g_HighwaySfxCooldown1 = 0;
-    g_HighwaySfxCooldown2 = 0;
+    g_HighwayCrashSfxCooldown = 0;
+    g_HighwayActionSfxCooldown = 0;
     g_HighwayGauges[0].maxHp = 0xFFFF;
     g_HighwayGauges[2].maxHp = 0xFFFF;
     g_HighwayGauges[4].maxHp = 0xFFFF;
@@ -106,13 +106,13 @@ void HighwayRaceInit(void) {
     }
     g_HighwayStoryEnding = 0;
     g_HighwayArcadeFinish = 0;
-    g_HighwayOverlayOn0 = 0;
-    g_HighwayOverlayOn1 = 0;
-    g_HighwayOverlayOn2 = 0;
-    g_HighwayOverlayOn3 = 0;
+    g_HighwayBackdropOn0 = 0;
+    g_HighwayBackdropOn1 = 0;
+    g_HighwayBackdropOn2 = 0;
+    g_HighwayBackdropOn3 = 0;
     g_HighwayCameraRolled = 0;
     g_HighwayFadeLevel = 0;
-    g_HighwayFadeMode = 1;
+    g_HighwayFadeMode = HIGHWAY_FADE_START_IN;
     g_HighwayOtOffset = 0;
     if (!g_HighwayArcadeMode) {
         g_HighwayEvents = g_HighwayCourses[0].events;
@@ -138,7 +138,7 @@ void HighwayLoadAssets(void) {
 }
 
 // Same as JetAudioFadeOut.
-void HighwayAudioFadeOut(void) {
+inline void HighwayAudioFadeOut(void) {
     g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
     g_AkaoCmd.params[0] = 0xF0;
     g_AkaoCmd.params[1] = 0;
@@ -162,24 +162,26 @@ void HighwayAudioInit(void) {
     AkaoExec();
 }
 
-void HighwayPlaySfx(s32 soundId, s32 slot, s32 timer) {
+// The crash and action slots stay busy for the frames of the cooldown. A negative cooldown plays the sound even if the
+// slot is busy.
+inline void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown) {
     s32 busy;
 
     busy = 0;
-    if (slot == 1 && g_HighwaySfxCooldown1 > 0) {
+    if (slot == HIGHWAY_SFX_CRASH && g_HighwayCrashSfxCooldown > 0) {
         busy = 1;
     }
-    if (slot == 2 && g_HighwaySfxCooldown2 > 0) {
+    if (slot == HIGHWAY_SFX_ACTION && g_HighwayActionSfxCooldown > 0) {
         busy = 1;
     }
-    if (slot == 1 && timer < 0) {
+    if (slot == HIGHWAY_SFX_CRASH && cooldown < 0) {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
         g_AkaoCmd.params[0] = 0;
         g_AkaoCmd.params[1] = soundId;
         AkaoExec();
         busy = 0;
     }
-    if (slot == 2 && timer < 0) {
+    if (slot == HIGHWAY_SFX_ACTION && cooldown < 0) {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
         g_AkaoCmd.params[0] = 0;
         g_AkaoCmd.params[1] = soundId;
@@ -187,16 +189,16 @@ void HighwayPlaySfx(s32 soundId, s32 slot, s32 timer) {
         busy = 0;
     }
     if (busy != 1) {
-        if (slot == 1) {
+        if (slot == HIGHWAY_SFX_CRASH) {
             g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
         }
-        if (slot == 2) {
+        if (slot == HIGHWAY_SFX_ACTION) {
             g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
         }
-        if (slot == 3) {
+        if (slot == HIGHWAY_SFX_ENEMY_ENGINE) {
             g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
         }
-        if (slot == 4) {
+        if (slot == HIGHWAY_SFX_PLAYER_ENGINE) {
             g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
         }
         g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
@@ -204,49 +206,49 @@ void HighwayPlaySfx(s32 soundId, s32 slot, s32 timer) {
         AkaoExec();
     }
     if (!busy) {
-        if (slot == 1) {
-            g_HighwaySfxCooldown1 = timer;
+        if (slot == HIGHWAY_SFX_CRASH) {
+            g_HighwayCrashSfxCooldown = cooldown;
         }
-        if (slot == 2) {
-            g_HighwaySfxCooldown2 = timer;
+        if (slot == HIGHWAY_SFX_ACTION) {
+            g_HighwayActionSfxCooldown = cooldown;
         }
     }
-    if (slot == 1 && timer < 0) {
-        g_HighwaySfxCooldown1 = -timer;
+    if (slot == HIGHWAY_SFX_CRASH && cooldown < 0) {
+        g_HighwayCrashSfxCooldown = -cooldown;
     }
-    if (slot == 2 && timer < 0) {
-        g_HighwaySfxCooldown2 = -timer;
+    if (slot == HIGHWAY_SFX_ACTION && cooldown < 0) {
+        g_HighwayActionSfxCooldown = -cooldown;
     }
 }
 
-void HighwaySetSlotPitch(s32 pitch, s32 slot) {
-    if (slot == 1) {
+inline void HighwaySetSlotPitch(s32 pitch, s32 slot) {
+    if (slot == HIGHWAY_SFX_CRASH) {
         g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT2;
     }
-    if (slot == 2) {
+    if (slot == HIGHWAY_SFX_ACTION) {
         g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT1;
     }
-    if (slot == 3) {
+    if (slot == HIGHWAY_SFX_ENEMY_ENGINE) {
         g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT0;
     }
-    if (slot == 4) {
+    if (slot == HIGHWAY_SFX_PLAYER_ENGINE) {
         g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT3;
     }
     g_AkaoCmd.params[0] = pitch;
     AkaoExec();
 }
 
-void HighwaySetSlotVolume(s32 volume, u8 slot) {
-    if (slot == 1) {
+inline void HighwaySetSlotVolume(s32 volume, u8 slot) {
+    if (slot == HIGHWAY_SFX_CRASH) {
         g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT2;
     }
-    if (slot == 2) {
+    if (slot == HIGHWAY_SFX_ACTION) {
         g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT1;
     }
-    if (slot == 3) {
+    if (slot == HIGHWAY_SFX_ENEMY_ENGINE) {
         g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
     }
-    if (slot == 4) {
+    if (slot == HIGHWAY_SFX_PLAYER_ENGINE) {
         g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
     }
     g_AkaoCmd.params[0] = volume;
@@ -254,16 +256,16 @@ void HighwaySetSlotVolume(s32 volume, u8 slot) {
 }
 
 void HighwaySetSlotPan(s32 pan, u8 slot) {
-    if (slot == 1) {
+    if (slot == HIGHWAY_SFX_CRASH) {
         g_AkaoCmd.opcode = AKAO_SET_PAN_SLOT2;
     }
-    if (slot == 2) {
+    if (slot == HIGHWAY_SFX_ACTION) {
         g_AkaoCmd.opcode = AKAO_SET_PAN_SLOT1;
     }
-    if (slot == 3) {
+    if (slot == HIGHWAY_SFX_ENEMY_ENGINE) {
         g_AkaoCmd.opcode = AKAO_SET_PAN_SLOT0;
     }
-    if (slot == 4) {
+    if (slot == HIGHWAY_SFX_PLAYER_ENGINE) {
         g_AkaoCmd.opcode = AKAO_SET_PAN_SLOT3;
     }
     g_AkaoCmd.params[0] = (s16)pan;
@@ -290,118 +292,112 @@ void HighwayEventsUpdate(void) {
     HighwayEvent* event;
     HighwayRiderState* state;
 
-    if (g_HighwaySfxCooldown1 > 0) {
-        g_HighwaySfxCooldown1--;
+    if (g_HighwayCrashSfxCooldown > 0) {
+        g_HighwayCrashSfxCooldown--;
     }
-    if (g_HighwaySfxCooldown2 > 0) {
-        g_HighwaySfxCooldown2--;
+    if (g_HighwayActionSfxCooldown > 0) {
+        g_HighwayActionSfxCooldown--;
     }
     event = &g_HighwayEvents[g_HighwayEventIndex];
     if (event->segment < g_HighwayTrackSegment - 45) {
         switch (event->code) {
-        case 18:
-            HighwayCameraSetPath(5, 4, 0x27100);
+        case HIGHWAY_EVENT_CAMERA_FLIGHT:
+            HighwayCameraSetPath(5, HIGHWAY_CAMERA_PATH, 0x27100);
             break;
-        case 5:
+        case HIGHWAY_EVENT_CAMERA_WAIT_FAR:
             g_HighwayCameraFixedOffset.vx = 90;
             g_HighwayCameraFixedOffset.vy = 180;
-            g_HighwayCameraMode = 5;
+            g_HighwayCameraMode = HIGHWAY_CAMERA_FIXED;
             g_HighwayCameraFixedPos = g_HighwayTrackPos + 0x29E0;
             break;
-        case 19:
+        case HIGHWAY_EVENT_CAMERA_WAIT_NEAR:
             g_HighwayCameraFixedOffset.vx = 90;
             g_HighwayCameraFixedOffset.vy = 180;
-            g_HighwayCameraMode = 5;
+            g_HighwayCameraMode = HIGHWAY_CAMERA_FIXED;
             g_HighwayCameraFixedPos = g_HighwayTrackPos + 0x14F0;
             break;
-        case 6:
-            g_HighwayCameraMode = 1;
+        case HIGHWAY_EVENT_CAMERA_FOLLOW:
+            g_HighwayCameraMode = HIGHWAY_CAMERA_FOLLOW;
             break;
-        case 11:
-            g_HighwayOverlayOn0 = 0;
+        case HIGHWAY_EVENT_BACKDROP0_OFF:
+            g_HighwayBackdropOn0 = 0;
             break;
-        case 10:
-            g_HighwayOverlayOn0 = 1;
+        case HIGHWAY_EVENT_BACKDROP0_ON:
+            g_HighwayBackdropOn0 = 1;
             break;
-        case 13:
-            g_HighwayOverlayOn1 = 0;
+        case HIGHWAY_EVENT_BACKDROP1_OFF:
+            g_HighwayBackdropOn1 = 0;
             break;
-        case 12:
-            g_HighwayOverlayOn1 = 1;
+        case HIGHWAY_EVENT_BACKDROP1_ON:
+            g_HighwayBackdropOn1 = 1;
             break;
-        case 17:
-            g_HighwayOverlayOn2 = 0;
+        case HIGHWAY_EVENT_BACKDROP2_OFF:
+            g_HighwayBackdropOn2 = 0;
             break;
-        case 16:
-            g_HighwayOverlayOn2 = 1;
+        case HIGHWAY_EVENT_BACKDROP2_ON:
+            g_HighwayBackdropOn2 = 1;
             break;
-        case 26:
-            g_HighwayOverlayOn3 = 0;
+        case HIGHWAY_EVENT_BACKDROP3_OFF:
+            g_HighwayBackdropOn3 = 0;
             break;
-        case 25:
-            g_HighwayOverlayOn3 = 1;
+        case HIGHWAY_EVENT_BACKDROP3_ON:
+            g_HighwayBackdropOn3 = 1;
             break;
-        case 8:
-            g_HighwayRiders[2].state.common.attackEnabled = 1;
-            g_HighwayRiders[3].state.common.attackEnabled = 1;
-            g_HighwayRiders[4].state.common.attackEnabled = 1;
+        case HIGHWAY_EVENT_ENEMIES_RETREAT:
+            g_HighwayRiders[2].state.enemy.retreating = 1;
+            g_HighwayRiders[3].state.enemy.retreating = 1;
+            g_HighwayRiders[4].state.enemy.retreating = 1;
             g_HighwayEnemiesDisabled = 1;
             break;
-        case 14:
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0x126;
-            AkaoExec();
-            g_HighwayRiders[5].state.common.status = 0;
+        case HIGHWAY_EVENT_BOSS_APPEARS:
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_126, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            g_HighwayRiders[5].state.common.status = HIGHWAY_RIDER_RIDING;
             break;
-        case 20:
+        case HIGHWAY_EVENT_STORY_ENDING:
             state = &g_HighwayRiders[0].state;
-            state->common.crashTimer = 0;
+            state->player.crashTimer = 0;
             state->common.pathOriginX = -0xC800;
             state->common.pathOriginZ = 0x38400;
             HighwayRiderSetPath(0, 7);
             state = &g_HighwayRiders[5].state;
             state->common.pathOriginX = 0xAA00;
             state->common.pathOriginZ = 0x1F400;
-            state->common.status = 6;
+            state->common.status = HIGHWAY_RIDER_SCRIPTED;
             HighwayRiderSetPath(5, 6);
             state = &g_HighwayRiders[1].state;
             state->common.pathOriginX = -0xB400;
             state->common.pathOriginZ = 0x5DC00;
-            state->common.status = 6;
+            state->common.status = HIGHWAY_RIDER_SCRIPTED;
             HighwayRiderSetPath(1, 8);
-            HighwayCameraSetPath(2, 4, 0x10000);
+            HighwayCameraSetPath(2, HIGHWAY_CAMERA_PATH, 0x10000);
             g_HighwayInputDisabled = 1;
             g_HighwayStoryEnding = 1;
             g_HighwayEndingTimer = 0;
             break;
-        case 21:
+        case HIGHWAY_EVENT_ARCADE_FINISH:
             if (!g_HighwayArcadeFinish) {
                 g_HighwayRiders[0].state.common.nodeCount--;
-                g_HighwayRiders[0].state.common.crashTimer = 0x4A;
-                g_HighwayRiders[1].state.common.direction = 0x31;
-                HighwayCameraSetPath(9, 4, 0x10000);
+                g_HighwayRiders[0].state.player.crashTimer = 0x4A;
+                g_HighwayRiders[1].state.truck.finishTimer = 0x31;
+                HighwayCameraSetPath(9, HIGHWAY_CAMERA_PATH, 0x10000);
                 g_HighwayInputDisabled = 1;
                 g_HighwayArcadeFinish = 1;
                 g_HighwayEndingTimer = 0;
-                g_HighwayBanner = 2;
+                g_HighwayBanner = HIGHWAY_BANNER_FINISH;
             }
             break;
-        case 22:
-            g_HighwayBanner = 1;
+        case HIGHWAY_EVENT_BANNER1_ON:
+            g_HighwayBanner = HIGHWAY_BANNER_1;
             break;
-        case 23:
-            g_HighwayBanner = 3;
+        case HIGHWAY_EVENT_BANNER3_ON:
+            g_HighwayBanner = HIGHWAY_BANNER_3;
             break;
-        case 24:
-            g_HighwayBanner = 0;
+        case HIGHWAY_EVENT_BANNER_OFF:
+            g_HighwayBanner = HIGHWAY_BANNER_NONE;
             break;
-        case 28:
-            g_HighwayRiders[0].state.common.status = 6;
+        case HIGHWAY_EVENT_CENTER_PLAYER:
+            g_HighwayRiders[0].state.common.status = HIGHWAY_RIDER_SCRIPTED;
             break;
         }
         g_HighwayEventIndex++;
@@ -416,57 +412,26 @@ void HighwayEventsUpdate(void) {
             }
         }
         if (g_HighwayEndingTimer == 265) {
-            g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-            g_AkaoCmd.params[0] = 0xF0;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
-            g_AkaoCmd.params[0] = 0xF0;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
+            HighwayAudioFadeOut();
         }
         if (g_HighwayEndingTimer == 5) {
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-            g_AkaoCmd.params[0] = 0x7F;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-            g_AkaoCmd.params[0] = 0x7F;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT0;
-            g_AkaoCmd.params[0] = 1;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT3;
-            g_AkaoCmd.params[0] = 1;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0x241;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0x241;
-            AkaoExec();
+            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_PLAYER_ENGINE);
+            HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);
+            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_PLAYER_ENGINE, 0);
             g_HighwayRiders[0].state.common.z -= 0x2800;
             g_HighwayRiders[1].state.common.z += 0x6400;
         }
         if (g_HighwayEndingTimer == 25) {
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-            g_AkaoCmd.params[0] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-            g_AkaoCmd.params[0] = 0;
-            AkaoExec();
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_PLAYER_ENGINE, 0);
+            HighwaySetSlotVolume(0, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotVolume(0, HIGHWAY_SFX_PLAYER_ENGINE);
         }
         if (g_HighwayEndingTimer == 330) {
-            g_HighwayFadeMode = 2;
+            g_HighwayFadeMode = HIGHWAY_FADE_START_OUT;
         }
         if (g_HighwayEndingTimer == 400) {
             g_HighwayExit = 1;
@@ -475,7 +440,7 @@ void HighwayEventsUpdate(void) {
     }
     if (g_HighwayStoryEnding) {
         if (g_HighwayEndingTimer >= 221) {
-            g_HighwayRiders[5].state.common.animationTick++;
+            g_HighwayRiders[5].state.boss.animationTick++;
         }
         if (g_HighwayEndingTimer >= 181) {
             if (g_HighwaySpeed > 0) {
@@ -486,55 +451,24 @@ void HighwayEventsUpdate(void) {
             }
         }
         if (g_HighwayEndingTimer == 315) {
-            g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-            g_AkaoCmd.params[0] = 0xF0;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
-            g_AkaoCmd.params[0] = 0xF0;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
+            HighwayAudioFadeOut();
         }
         if (g_HighwayEndingTimer == 184) {
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-            g_AkaoCmd.params[0] = 0x7F;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-            g_AkaoCmd.params[0] = 0x7F;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT0;
-            g_AkaoCmd.params[0] = 1;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT3;
-            g_AkaoCmd.params[0] = 1;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0x241;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0x241;
-            AkaoExec();
+            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_PLAYER_ENGINE);
+            HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);
+            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_PLAYER_ENGINE, 0);
         }
         if (g_HighwayEndingTimer == 203) {
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-            g_AkaoCmd.params[0] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-            g_AkaoCmd.params[0] = 0;
-            AkaoExec();
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_PLAYER_ENGINE, 0);
+            HighwaySetSlotVolume(0, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotVolume(0, HIGHWAY_SFX_PLAYER_ENGINE);
         }
         if (g_HighwayEndingTimer == 380) {
-            g_HighwayFadeMode = 2;
+            g_HighwayFadeMode = HIGHWAY_FADE_START_OUT;
         }
         if (g_HighwayEndingTimer == 450) {
             g_HighwayExit = 1;

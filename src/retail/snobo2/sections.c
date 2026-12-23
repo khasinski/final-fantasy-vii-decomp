@@ -1,9 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "records.h"
 #include "sections_data.h"
-
-extern u8 g_SnowBestScore;
-extern u32 g_SnowBestTime1;
-extern u32 g_SnowBestTime2;
+#include "../snobo/tile.h"
 
 // What was hit lies there for a while and fades away.
 void SnowPropFallen(SnowProp* prop) {
@@ -13,7 +11,7 @@ void SnowPropFallen(SnowProp* prop) {
 }
 
 void SnowSection3(s32 section, s32 enter) {
-    if (enter && g_SnowBestScore >= 70) {
+    if (enter && g_SnowBestScores[2] >= 70) {
         SnowSpawnBalloon(section, g_SnowBalloons3);
     }
 }
@@ -21,13 +19,13 @@ void SnowSection3(s32 section, s32 enter) {
 void SnowSection12(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnModel(section, g_SnowModels12);
-        if (g_SnowTimeTrial && g_SnowBestTime1 != 0 && g_SnowBestTime1 < SNOW_TRIAL_TIME1) {
+        if (g_SnowTimeTrial && g_SnowRecords[0][0].value != 0 && g_SnowRecords[0][0].value < SNOW_TRIAL_TIME1) {
             SnowSpawnBalloon(section, g_SnowBalloons12);
         }
     }
-    if (!g_SnowBranchSet && g_SnowCurSec == section) {
+    if (!g_SnowTimerRunning && g_SnowCurSec == section) {
         g_SnowCourseIdx = 1;
-        g_SnowBranchSet = 1;
+        g_SnowTimerRunning = 1;
     }
 }
 
@@ -344,7 +342,7 @@ void SnowSection205(s32 section, s32 enter) {
 }
 
 void SnowSection206(s32 section, s32 enter) {
-    if (enter && g_SnowShortcutOpen206) {
+    if (enter && g_SnowCourses[2].closed) {
         SnowSpawnModel(section, g_SnowModels206);
     }
 }
@@ -354,12 +352,12 @@ void SnowSection219(s32 section, s32 enter) {
         SnowSpawnModel(section, g_SnowModels219);
         SnowSpawnBalloon(section, g_SnowBalloons219);
         SnowSpawnPillar(section, g_SnowPillars219);
-        if (g_SnowTimeTrial && g_SnowBestTime2 != 0 && g_SnowBestTime2 < SNOW_TRIAL_TIME2) {
+        if (g_SnowTimeTrial && g_SnowRecords[1][0].value != 0 && g_SnowRecords[1][0].value < SNOW_TRIAL_TIME2) {
             SnowSpawnBalloon(section, g_SnowTrialBalloons219);
         }
     }
-    if (!g_SnowBranchSet && g_SnowCurSec == section) {
+    if (!g_SnowTimerRunning && g_SnowCurSec == section) {
         g_SnowCourseIdx = 2;
-        g_SnowBranchSet = 1;
+        g_SnowTimerRunning = 1;
     }
 }

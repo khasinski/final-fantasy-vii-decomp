@@ -14,10 +14,8 @@
 
 #ifdef SNOW_SECOND_COURSE
 extern u16 g_SnowBalloonScore;
-u16 g_SnowBalloonPoints[6] = {1, 3, 5};
-#else
-u16 g_SnowBalloonPts[6] = {1, 3, 5};
 #endif
+u16 g_SnowBalloonPoints[6] = {1, 3, 5};
 
 void SnowSpawnBonusRing(void);
 void SnowSpawnBonusStars(void);
@@ -26,11 +24,11 @@ void SnowPropFloat(SnowProp* prop);
 void SnowPropSink(SnowProp* prop);
 void SnowPropIdle(SnowProp* prop);
 
-void SnowPropHitSfx(SnowProp* prop) {
+void SnowPropObstacle(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(2, 0x10C, 0);
+            SnowPlaySfx(2, SNOW_SFX_10C, 0);
         }
         prop->init.update = SNOW_PROP_AFTER_HIT;
     }
@@ -48,8 +46,8 @@ void SnowPropHitState(SnowProp* prop) {
 void SnowPropBalloonBob(SnowProp* prop) {
     if (prop->hitFlags) {
         prop->active = 0;
-        SnowPlaySfx(3, 0xF9, 0);
-        g_SnowBalloonCount += g_SnowBalloonPts[prop->init.param[0]];
+        SnowPlaySfx(3, SNOW_SFX_BALLOON, 0);
+        g_SnowBalloonCount += g_SnowBalloonPoints[prop->init.param[0]];
     } else {
         s16 t = prop->timer++;
         prop->init.model = ((t >> 3) & 3) + SNOW_BALLOON_MODEL;
@@ -66,7 +64,7 @@ void SnowPropBalloonCollect(SnowProp* prop) {
 
     if (prop->hitFlags) {
         prop->active = 0;
-        SnowPlaySfx(3, 0xF9, 0);
+        SnowPlaySfx(3, SNOW_SFX_BALLOON, 0);
         switch (prop->init.param[0]) {
             case 3:
                 SnowSpawnBonusRing();
@@ -74,7 +72,7 @@ void SnowPropBalloonCollect(SnowProp* prop) {
                 break;
             case 4:
                 SnowSpawnBonusStars();
-                g_SnowSpecialFlag = 1;
+                g_SnowDoublePush = 1;
                 break;
             default:
                 g_SnowBalloonScore += g_SnowBalloonPoints[prop->init.param[0]];
@@ -113,10 +111,10 @@ void SnowPropFloat(SnowProp* prop) {
 #ifndef SNOW_SECOND_COURSE
 void SnowPropHitToSink(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropSink;
-            SnowPlaySfx(1, 0x10C, 0x7F);
+            SnowPlaySfx(1, SNOW_SFX_10C, 0x7F);
         } else {
             prop->init.update = SnowPropIdle;
         }

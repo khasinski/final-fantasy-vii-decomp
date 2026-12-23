@@ -103,7 +103,7 @@ void SnowAmbusherAim(SnowProp* prop) {
 
 void SnowAmbusherStand(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->velX = prop->hitVx;
             prop->velY = -0x20000;
             prop->velZ = prop->hitVz;
@@ -113,7 +113,7 @@ void SnowAmbusherStand(SnowProp* prop) {
             prop->init.hitRadius = 0;
             SNOW_PART(prop, AMBUSHER_MARK)->active = 0;
             prop->init.update = SnowBoarderTumble;
-            SnowPlaySfx(3, 0x135, 0);
+            SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         } else {
             prop->timer = 0;
             prop->init.update = SnowAmbusherLeave;
@@ -162,7 +162,7 @@ void SnowAmbusherSnowball(SnowProp* prop) {
     if (prop->hitFlags) {
         prop->init.hitRadius = 0;
         prop->hitFlags = 0;
-        SnowPlaySfx(3, 0xF0, 0);
+        SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
     }
 }
 
@@ -246,7 +246,7 @@ void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work) {
     s32 z;
 
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->velX = prop->hitVx;
             prop->velY = -0x20000;
             prop->velZ = prop->hitVz;
@@ -255,7 +255,7 @@ void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work) {
             prop->hitFlags = 0;
             prop->init.hitRadius = 0;
             prop->init.update = SnowBoarderTumble;
-            SnowPlaySfx(3, 0x135, 0);
+            SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         } else {
             prop->timer = 0;
             prop->init.update = SnowPropFallen;

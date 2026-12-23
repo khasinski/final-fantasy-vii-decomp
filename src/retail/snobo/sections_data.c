@@ -10,7 +10,7 @@ void SnowPropSignHit(SnowProp* prop);
 void SnowPropSnowman(SnowProp* prop);
 void SnowPropTree(SnowProp* prop);
 void SnowPropTreeSway(SnowProp* prop);
-void SnowPropHitSfx(SnowProp* prop);
+void SnowPropObstacle(SnowProp* prop);
 void SnowPropBalloonBob(SnowProp* prop);
 void SnowPropHitToSink(SnowProp* prop);
 void SnowPropWalkBounce(SnowProp* prop);
@@ -29,9 +29,9 @@ SnowPropInit g_SnowTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x40, 0x140, 0x10
 SnowPropInit g_SnowSmallTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x28, 0x140, 0x100,
                                          SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowPropTreeSway);
 SnowPropInit g_SnowRock = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xD0, 0x80, 0x40,
-                                    SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropHitSfx);
+                                    SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 SnowPropInit g_SnowPillar = SNOW_PROP(0x103, 0, 0, SNOW_DRAW_G3, 0xC0, 0x1C0, 0x1A0,
-                                      SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropHitSfx);
+                                      SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 SnowPropInit g_SnowBalloon =
     SNOW_PROP(0xF0, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0,
               SNOW_HITS(SNOW_HIT_PASS, SNOW_HIT_PASS, SNOW_HIT_PASS, SNOW_HIT_PASS), SnowPropBalloonBob);

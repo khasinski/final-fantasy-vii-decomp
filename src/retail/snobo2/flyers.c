@@ -52,13 +52,13 @@ inline s32 SnowFlyerHit(SnowProp* prop) {
             }
         }
     } else if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->timer = 0;
             prop->init.hitRadius = 0;
             prop->velX = prop->hitVx;
             prop->velZ = prop->hitVz;
             prop->init.update = SnowFlyerLeave;
-            SnowPlaySfx(2, 0x10C, 0);
+            SnowPlaySfx(2, SNOW_SFX_10C, 0);
             return 1;
         }
         prop->timer = 1;

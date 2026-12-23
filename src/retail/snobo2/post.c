@@ -22,9 +22,9 @@ void SnowSpawnPost(s16 section, SnowSpot* spot) {
 
 void SnowPost(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(2, 0x10C, 0);
+            SnowPlaySfx(2, SNOW_SFX_10C, 0);
             prop->init.update = g_SnowTrackYaw & 0x800 ? SnowPostFallLeft : SnowPostFallRight;
         } else {
             prop->init.update = SnowPropFallen;
@@ -92,11 +92,11 @@ void SnowIcicleDrop(SnowProp* prop) {
         prop->timer = 60;
     }
     if (!prop->phase && prop->init.pos.y > prop->init.ground - 0x20000) {
-        SnowPlaySfx(3, 0x1AB, 0);
+        SnowPlaySfx(3, SNOW_SFX_THUD, 0);
         prop->phase = 1;
     }
-    if (prop->hitFlags & 2) {
-        SnowPlaySfx(2, 0xF0, 0);
+    if (prop->hitFlags & SNOW_HIT_FAST) {
+        SnowPlaySfx(2, SNOW_SFX_PROP_HIT, 0);
         prop->hitFlags = 0;
         prop->init.hitRadius = 0;
     }

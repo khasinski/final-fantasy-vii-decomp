@@ -2,6 +2,7 @@
 #include "draw.h"
 #include "tmd.h"
 #include "yaw.h"
+#include <gtemac.h>
 #include <inline_o.h>
 
 #define SNOW_NEAR 0x1000
@@ -137,7 +138,7 @@ drawBranch:
     SnowAddVisibleProp(work);
     work->branching = 0;
     while (work->tilesLeft-- > 0) {
-        if (work->tile->kind == 3) {
+        if (work->tile->kind == SNOW_TILE_FORK) {
             work->courseId = work->course->next;
             work->branch = work->course->nextBranch;
             work->course = &g_SnowCourses[work->courseId];
@@ -226,23 +227,8 @@ void SnowSetupSegMatrix(SnowDrawWork* work) {
 
     camera = &work->camera;
     local = &work->local;
-
-    gte_SetRotMatrix(camera);
-    gte_ldclmv(&local->m[0][0]);
-    gte_rtir();
+    gte_CompMatrix(camera, local, &work->mat);
     world = &work->mat;
-    gte_stclmv(&world->m[0][0]);
-    gte_ldclmv(&work->local.m[0][1]);
-    gte_rtir();
-    gte_stclmv(&work->mat.m[0][1]);
-    gte_ldclmv(&work->local.m[0][2]);
-    gte_rtir();
-    gte_stclmv(&work->mat.m[0][2]);
-    gte_SetTransMatrix(camera);
-    gte_ldlv0(&work->local.t[0]);
-    gte_rt();
-    gte_stlvl(&work->mat.t[0]);
-
     gte_SetRotMatrix(world);
     gte_SetTransMatrix(world);
 
@@ -285,7 +271,7 @@ s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u
         *colorDst++ = *colorSrc++;
     }
 
-    if (work->tile->kind == 3) {
+    if (work->tile->kind == SNOW_TILE_FORK) {
         SnowSubdivideRow(work);
     }
     return 0;
@@ -493,7 +479,7 @@ void SnowTransformSegVerts(SnowDrawWork* work) {
         *colorDst++ = *colorSrc++;
     }
 
-    if (work->tile->kind == 3) {
+    if (work->tile->kind == SNOW_TILE_FORK) {
         SnowSubdivideRow(work);
     }
 }
@@ -546,7 +532,7 @@ static inline void SnowQueueModel(MATRIX* mat, s32 model, u32 drawMode) {
     SnowTmdQueueItem* item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
 
     item->mat = *mat;
-    item->xformMode = 0;
+    item->xformMode = SNOW_XFORM_FULL;
     item->objIdx = model;
     item->drawMode = drawMode;
     item->flags = 0;
@@ -556,9 +542,9 @@ static inline void SnowQueueModel(MATRIX* mat, s32 model, u32 drawMode) {
 static inline void SnowQueueSubModel(s32 model) {
     SnowTmdQueueItem* item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
 
-    item->xformMode = 2;
+    item->xformMode = SNOW_XFORM_KEEP;
     item->objIdx = model;
-    item->drawMode = 0;
+    item->drawMode = SNOW_DRAW_G3;
     item->flags = 0;
 }
 
@@ -578,7 +564,7 @@ void SnowQueueTileModels(SnowDrawWork* work) {
         work->mat = drawn->mat;
         models = g_SnowCourses[drawn->courseId].models[drawn->segment];
         if (models) {
-            SnowQueueModel(&work->mat, models & 0xFF, 0);
+            SnowQueueModel(&work->mat, models & 0xFF, SNOW_DRAW_G3);
             for (models >>= 8; models; models >>= 8) {
                 SnowQueueSubModel(models & 0xFF);
             }
@@ -600,9 +586,9 @@ void SnowQueueTileModels(SnowDrawWork* work) {
                 work->mat.t[2] += work->local.t[2];
                 item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
                 item->mat = work->mat;
-                item->xformMode = 0;
+                item->xformMode = SNOW_XFORM_FULL;
                 item->objIdx = SNOW_POST_MODEL;
-                item->drawMode = 2;
+                item->drawMode = SNOW_DRAW_FT3;
                 item->flags = 0;
             }
         }

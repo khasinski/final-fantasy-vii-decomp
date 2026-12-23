@@ -54,12 +54,19 @@ enum {
     SNOW_DRAW_G3_SEMI_TRANS
 };
 
+// Which part of the matrix of a waiting model the GTE gets.
+enum {
+    SNOW_XFORM_FULL,
+    SNOW_XFORM_MOVE, // only the translation
+    SNOW_XFORM_KEEP  // nothing, the model is where the last one was
+};
+
 // A model waiting to be drawn.
 typedef struct {
     /* 0x00 */ MATRIX mat;
-    /* 0x20 */ s16 xformMode; // 0 sets the rotation as well, 1 only the translation
+    /* 0x20 */ s16 xformMode; // SNOW_XFORM_*
     /* 0x22 */ s16 objIdx;
-    /* 0x24 */ u32 drawMode;
+    /* 0x24 */ u32 drawMode; // SNOW_DRAW_*
     /* 0x28 */ u32 flags;
 } SnowTmdQueueItem;
 

@@ -8,9 +8,9 @@ void SnowPropMoogleFade(SnowProp* prop);
 #ifndef SNOW_SECOND_COURSE
 void SnowPropMoogleIdle(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0xF0, 0);
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.update = SnowPropWobble;
         } else {
             prop->init.update = SnowPropMoogleFade;
@@ -59,9 +59,9 @@ void SnowPropSignHit(SnowProp* prop) {
             }
         }
     } else if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(2, 0x10C, 0);
+            SnowPlaySfx(2, SNOW_SFX_10C, 0);
         }
         prop->timer = 1;
     }

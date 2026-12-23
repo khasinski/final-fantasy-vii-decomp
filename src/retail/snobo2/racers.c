@@ -121,7 +121,7 @@ void SnowSkierCrash(SnowProp* prop) {
     prop->velY = -0x20000;
     prop->velZ = prop->hitVz * 3 / 4;
     prop->init.update = SnowSkierTumble;
-    SnowPlaySfx(3, 0x135, 0);
+    SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
 }
 
 // Flies through the air and gets stuck in the snow head first.
@@ -158,7 +158,7 @@ void SnowSkierTumble(SnowProp* prop) {
         SnowSpawnPropAs(SNOW_SECTION_AT(prop->init.pos.z), &g_SnowStuckSkierInit, SNOW_PROP_ACTIVE);
         ahead = prop->init.pos.z - g_SnowRider.position.vz;
         if ((u32)((ahead >> 12) - 1) < 0xFFF) {
-            SnowPlaySfx(4, 0x1AB, 127 - (ahead >> 17));
+            SnowPlaySfx(4, SNOW_SFX_THUD, 127 - (ahead >> 17));
         }
     }
     prop->init.pos.y = y;
@@ -184,9 +184,9 @@ void SnowSkisFall(SnowProp* prop) {
 // Only the legs show, kicking.
 void SnowStuckSkier(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0x135, 0);
+            SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         }
         prop->timer = 0;
         prop->init.update = SnowPropFallen;
@@ -261,7 +261,7 @@ void SnowSkierRace(SnowProp* prop) {
         prop->velY = -0x20000;
         prop->velZ = prop->hitVz * 3 / 4;
         prop->init.update = SnowSkierTumble;
-        SnowPlaySfx(3, 0x135, 0);
+        SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         return;
     }
     riderZ = g_SnowRider.position.vz;
@@ -307,7 +307,7 @@ void SnowSkierSlip(SnowProp* prop) {
         prop->velY = -0x20000;
         prop->velZ = prop->hitVz * 3 / 4;
         prop->init.update = SnowSkierTumble;
-        SnowPlaySfx(3, 0x135, 0);
+        SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         return;
     }
     prop->timer += 0x10;
@@ -415,7 +415,7 @@ void SnowBoarderCrash(SnowProp* prop) {
     prop->init.subModel = 0xD0;
     prop->init.hitRadius = 0;
     prop->init.update = SnowBoarderTumble;
-    SnowPlaySfx(3, 0x135, 0);
+    SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
 }
 
 void SnowBoarderTumble(SnowProp* prop) {
@@ -446,11 +446,11 @@ void SnowBoarderTumble(SnowProp* prop) {
         prop->init.rot.pad = 0;
         prop->init.hitAbove = prop->init.hitBelow = 0x40;
         prop->init.update = SnowStuckSkier;
-        prop->init.hitState[2] = prop->init.hitState[3] = 10;
+        prop->init.hitState[2] = prop->init.hitState[3] = SNOW_STATE_CRASH;
         prop->section = SNOW_SECTION_AT(prop->init.pos.z);
         ahead = prop->init.pos.z - g_SnowRider.position.vz;
         if ((u32)((ahead >> 12) - 1) < 0xFFF) {
-            SnowPlaySfx(4, 0x1AB, 127 - (ahead >> 17));
+            SnowPlaySfx(4, SNOW_SFX_THUD, 127 - (ahead >> 17));
         }
     } else {
         prop->init.pos.y = y;
@@ -552,7 +552,7 @@ void SnowBoarderSlip(SnowProp* prop) {
         prop->velY = -0x20000;
         prop->velZ = prop->hitVz * 3 / 4;
         prop->init.update = SnowSkierTumble;
-        SnowPlaySfx(3, 0x135, 0);
+        SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         return;
     }
     prop->timer += 0x10;

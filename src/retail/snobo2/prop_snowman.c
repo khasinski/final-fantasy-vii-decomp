@@ -24,9 +24,9 @@ void SnowPropSnowman(SnowProp* prop) {
     SnowProp* piece;
 
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0xF0, 0);
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->velX = -0x1260;
             prop->velZ = -0x1A40;
             prop->velY = -0x24000;

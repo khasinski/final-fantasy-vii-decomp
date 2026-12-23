@@ -87,14 +87,14 @@ static inline void SnowQueueGhost(MATRIX* mat, s32 kind) {
     SnowTmdQueueItem* board;
 
     rider->mat = *mat;
-    rider->xformMode = 0;
+    rider->xformMode = SNOW_XFORM_FULL;
     rider->objIdx = g_SnowGhostModels[kind][0];
-    rider->drawMode = 3;
+    rider->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
     rider->flags = 0;
     board = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
-    board->xformMode = 2; // where the last one was
+    board->xformMode = SNOW_XFORM_KEEP;
     board->objIdx = g_SnowGhostModels[kind][1];
-    board->drawMode = 3;
+    board->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
     board->flags = 0;
 }
 
@@ -147,14 +147,14 @@ void SnowUpdateGhost(void) {
         SnowTmdQueueItem* board;
 
         rider->mat = work->mat;
-        rider->xformMode = 0;
+        rider->xformMode = SNOW_XFORM_FULL;
         rider->objIdx = 280;
-        rider->drawMode = 3;
+        rider->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
         rider->flags = 0;
         board = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
-        board->xformMode = 2; // where the last one was
+        board->xformMode = SNOW_XFORM_KEEP;
         board->objIdx = g_SnowGhostBlinkModels[(g_SnowFrameCounter / 2) & 3];
-        board->drawMode = 3;
+        board->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
         board->flags = 0;
     }
 #endif

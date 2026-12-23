@@ -1,7 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "records.h"
 #include "sections_data.h"
-
-extern u32 g_SnowBestTime3;
+#include "../snobo/tile.h"
 
 void SnowSection221(s32 section, s32 enter) {
     if (enter) {
@@ -636,7 +636,7 @@ void SnowSection420(s32 section, s32 enter) {
 }
 
 void SnowSection421(s32 section, s32 enter) {
-    if (enter && g_SnowShortcutOpen421) {
+    if (enter && g_SnowCourses[4].closed) {
         SnowSpawnModel(section, g_SnowModels421);
     }
 }
@@ -644,13 +644,13 @@ void SnowSection421(s32 section, s32 enter) {
 void SnowSection425(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnModel(section, g_SnowModels425);
-        if (g_SnowTimeTrial && g_SnowBestTime3 != 0 && g_SnowBestTime3 < SNOW_TRIAL_TIME3) {
+        if (g_SnowTimeTrial && g_SnowRecords[2][0].value != 0 && g_SnowRecords[2][0].value < SNOW_TRIAL_TIME3) {
             SnowSpawnBalloon(section, g_SnowBalloons425);
         }
     }
-    if (!g_SnowBranchSet && g_SnowCurSec == section) {
+    if (!g_SnowTimerRunning && g_SnowCurSec == section) {
         g_SnowCourseIdx = 3;
-        g_SnowBranchSet = 1;
+        g_SnowTimerRunning = 1;
     }
 }
 

@@ -18,9 +18,9 @@ void SnowSpawnMoogle(s16 section, SnowKindSpot* spot) {
 
 void SnowMoogleIdle(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0xF0, 0);
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.update = SnowPropWobble;
         } else {
             prop->init.update = SnowPropFallen;

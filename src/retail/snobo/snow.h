@@ -35,12 +35,30 @@ enum {
     SNOW_STATE_CROUCH = 22,
     SNOW_STATE_SPIN_LEFT,
     SNOW_STATE_SPIN_RIGHT,
-    SNOW_STATE_COUNT = 32
+    // After the goal of the second course.
+    SNOW_STATE_CHEER = 27,
+    SNOW_STATE_TURN_TO_STOP,
+    SNOW_STATE_SAD,
+    SNOW_STATE_GLAD,
+    SNOW_STATE_ANGRY,
+    SNOW_STATE_COUNT
 };
 
 enum { SNOW_RIDER_CLOUD, SNOW_RIDER_TIFA, SNOW_RIDER_CID, SNOW_RIDER_COUNT };
 
 #define SNOW_RIDER_STOPPED 1
+
+// Sounds with a use that is clear.
+enum {
+    SNOW_SFX_CRASH = 0xEF,
+    SNOW_SFX_PROP_HIT = 0xF0,
+    SNOW_SFX_BALLOON = 0xF9,
+    SNOW_SFX_10C = 0x10C, // the rider falls over the edge or hits something solid
+    SNOW_SFX_BUMP = 0x135,
+    SNOW_SFX_TREE = 0x189,
+    SNOW_SFX_THUD = 0x1AB,
+};
+
 #define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
 
 typedef struct {
@@ -68,9 +86,9 @@ typedef struct {
     /* 0x5C */ SVECTOR targetTilt;
     /* 0x64 */ SVECTOR tilt;
     /* 0x6C */ SVECTOR normal; // of the ground, and the shift that makes slopes gentler
-    /* 0x74 */ s16 pad74;
+    /* 0x74 */ s16 pitch; // only cleared
     /* 0x76 */ s16 heading;
-    /* 0x78 */ s16 pad78;
+    /* 0x78 */ s16 roll; // only cleared
     /* 0x7A */ s16 pad7A[9];
     /* 0x8C */ s16 fall[3];
     /* 0x92 */ s16 pad92[3];
@@ -83,7 +101,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 segmentCount;
-    /* 0x02 */ u8 closed;
+    /* 0x02 */ u8 closed; // the rider cannot enter it
     /* 0x03 */ u8 previous; // courses joined to this one, 0xFF for none
     /* 0x04 */ u8 next;
     /* 0x05 */ u8 nextBranch;
@@ -182,7 +200,7 @@ extern s16 g_SnowCourseFirstSec[];
 extern s16 g_SnowPolyIdx; // of the tile below the rider
 extern s16 g_SnowTimeTrial; // a trial against the time
 extern u8 g_SnowTimerRunning;
-extern SnowFade g_SnowFade;
+extern SnowFade g_SnowFade; // only in the first game, see SnowFinish
 extern VECTOR g_SnowSavedPosition; // before the last step
 extern s16 g_SnowRunActive;        // the clock and the props move
 extern s16 g_SnowPaused;
@@ -202,37 +220,37 @@ extern u8* g_SnowPrim; // the next free place for primitives
 extern s32 g_SnowFrameIdx;
 extern u16 g_SnowFrameCounter;
 extern u32 g_SnowSavedSp;
-extern void (*g_SnowMainFunc)(void);
+extern void (*g_SnowMainState)(void); // called once a frame
 u32 SetSp(u32 sp);
 void SnowInitHud(void);
 void SnowLoadModels(void);
 void SnowReadPad(void);
 void SnowStartRun(s32 courseId, s32 segment, s32 state);
-void SnowStateTitle(void);
+void SnowMainTitle(void);
 
 // The run.
 extern s16 g_SnowBalloonCount;
 extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
 extern s16 g_SnowGhostStyle; // the ghost to race, or whether to show one at all
 extern s16 g_SnowRunScored;
-extern s16 g_SnowScoreFlagB;
+extern s16 g_SnowRunScoredCopy; // never read
 extern u8 g_SnowGoalReady;
 extern u8 g_SnowRunning; // cleared to leave the minigame
 u16 SnowToBcd(u16 value); // to a decimal digit in every four bits
 void SnowRecordGhostFrame(void);
 void SnowRunFrameActive(void);
-void SnowUpdateClock(void);
-void SnowUpdateEndTransition(void);
+void SnowUpdateHud(void);
+void SnowMainFadeToRestart(void);
 void SnowUpdateGhost(void);
-void SnowUpdateLeave(void);
+void SnowMainLeave(void);
 
 // The rider.
 extern SVECTOR g_SnowLocal; // the rider on the current tile
-extern SVECTOR g_SnowRiderView;
+extern SVECTOR g_SnowRiderView; // the rider from the camera, while a run ends
 extern s16 g_SnowLoopDepth;
 extern s16 g_SnowRiderKind; // SNOW_RIDER_*
 extern s16 g_SnowScriptIndex;
-extern s16 g_SnowSpecialFlag;
+extern s16 g_SnowDoublePush; // the bonus of the stars: the slope pushes twice as much
 extern u8 g_SnowSurfaceType;
 extern u8 g_SnowTriggerEnabled[4];
 s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
@@ -248,9 +266,6 @@ extern MATRIX g_SnowSegmentMatrix;
 extern s16 g_SnowCourseGoalSec[];
 extern s16 g_SnowCourseIdx; // from 1, 0 before the choice
 extern s16 g_SnowCurveAngle;
-extern u8 g_SnowBranchSet;
-extern u8 g_SnowShortcutOpen206;
-extern u8 g_SnowShortcutOpen421;
 void SnowFollowTrack(VECTOR* position, VECTOR* previous);
 void SnowLoadSegmentOrigin(void);
 void SnowUpdateCamera(s32 mode);
@@ -270,11 +285,11 @@ extern s16 g_SnowSlideSound;
 extern s16 g_SnowSlideVolume;
 extern s32 g_SnowAmbienceOffset;
 extern s32 g_SnowBgmOffset;
-extern u8 g_SnowReverbFlag;
+extern u8 g_SnowMusicQuiet; // SNOW_SEGMENT_QUIET of the last frame
 void SnowInitSound(void);
 void SnowLoadSounds(void);
 void SnowPlaySfx(s32 channel, s32 id, s32 volume);
 void SnowStartAmbience(void);
-void SnowUpdateReverbMode(void);
+void SnowUpdateMusicVolume(void);
 
 #endif

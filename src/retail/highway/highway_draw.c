@@ -40,11 +40,14 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
     poly->clut = g_HighwayGaugeClut;
     addPrim(&db->hudOt[3], poly);
     poly++;
-    setXY4(poly, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX, g_HighwayGaugeLayout[index].y + 1,
-           g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX + g_HighwayGaugeLayout[index].iconSize,
+    setXY4(poly, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX,
+           g_HighwayGaugeLayout[index].y + 1,
+           g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX +
+               g_HighwayGaugeLayout[index].iconSize,
            g_HighwayGaugeLayout[index].y + 1, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX,
            g_HighwayGaugeLayout[index].y + (g_HighwayGaugeLayout[index].iconSize + 1),
-           g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX + g_HighwayGaugeLayout[index].iconSize,
+           g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX +
+               g_HighwayGaugeLayout[index].iconSize,
            g_HighwayGaugeLayout[index].y + (g_HighwayGaugeLayout[index].iconSize + 1));
     setRGB0(poly, r, g, b);
     setUV4(poly, g_HighwayGaugeLayout[index].iconU[state], g_HighwayGaugeLayout[index].iconV[state],
