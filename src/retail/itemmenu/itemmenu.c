@@ -22,6 +22,6 @@
 #define TAB_WIDTH 56
 #define LIMIT_TEXT_SIZE 34
 #endif
+#endif // MENU_LOCALIZED
 
 #include "../../PREVIEWS/overlays/itemmenu/itemmenu.c"
-#endif

@@ -44721,38 +44721,6 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/overlays/itemmenu/itemmenu.c": [
-      {
-        "section": ".data",
-        "address": "0x801d3450",
-        "objects": [
-          [
-            1640,
-            92
-          ],
-          [
-            1732,
-            1092
-          ]
-        ],
-        "symbols": {}
-      },
-      {
-        "section": ".data",
-        "address": "0x801d34a0",
-        "objects": [
-          [
-            2928,
-            4
-          ],
-          [
-            2964,
-            8
-          ]
-        ],
-        "symbols": {}
-      }
-    ],
     "src/PREVIEWS/overlays/patymenu/patymenu.c": [
       {
         "section": ".rodata",
@@ -44809,12 +44777,28 @@
             640
           ],
           [
+            2140,
+            92
+          ],
+          [
+            2232,
+            1092
+          ],
+          [
             3324,
             184
           ],
           [
+            3508,
+            4
+          ],
+          [
             3512,
             32
+          ],
+          [
+            3544,
+            8
           ]
         ],
         "symbols": {}

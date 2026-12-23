@@ -190,7 +190,6 @@ src/retail/world/world_script_run.c
 src/retail/world/world_math.c
 src/PREVIEWS/overlays/bginmenu/bginmenu.c
 src/PREVIEWS/overlays/chngmenu/chngmenu.c
-src/PREVIEWS/overlays/itemmenu/itemmenu.c
 src/PREVIEWS/overlays/namemenu/namemenu.c
 src/PREVIEWS/overlays/patymenu/patymenu.c
 src/PREVIEWS/overlays/savemenu/savework.c

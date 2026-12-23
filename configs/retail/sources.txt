@@ -54,7 +54,6 @@ src/PREVIEWS/overlays/field/field_model.c
 src/PREVIEWS/overlays/field/field_model_scale.c
 src/PREVIEWS/overlays/field/field_opcodes.c
 src/PREVIEWS/overlays/formmenu/formmenu.c
-src/PREVIEWS/overlays/itemmenu/itemmenu.c
 src/PREVIEWS/overlays/magic_barrier/barrier.c
 src/PREVIEWS/overlays/magic_brizad/brizad.c
 src/PREVIEWS/overlays/magic_brizara/brizara.c
