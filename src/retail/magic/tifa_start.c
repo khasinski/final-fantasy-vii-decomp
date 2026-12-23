@@ -22,8 +22,8 @@ void MagicUpdateBeatRush(void);
 void MagicUpdateSomersault(void);
 void MagicTifaWaterkick(void);
 void MagicTifaMeteodrive(void);
-void MagicTifaMeteorStrike(void);
 void MagicTifaDolphinBlow(void);
+void MagicTifaMeteorStrike(void);
 void MagicTifaFinalHeaven(void);
 
 // Starts one of the seven limit breaks.
@@ -47,10 +47,10 @@ void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaMeteodrive)];
         break;
     case 5:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaMeteorStrike)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaDolphinBlow)];
         break;
     case 6:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaDolphinBlow)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaMeteorStrike)];
         break;
     case 7:
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaFinalHeaven)];

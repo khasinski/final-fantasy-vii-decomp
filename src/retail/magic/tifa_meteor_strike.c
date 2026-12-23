@@ -7,7 +7,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 scale; // of the whole sequence: the length of the dolphin's way
+    s16 scale; // of the whole sequence: the size of the impact
     s16 scaleVel;
     s16 rotY;
     s16 rotYVel; // of a shockwave: how slowly it stops
@@ -16,24 +16,24 @@ typedef struct {
     s16 duration;
     s16 fadeStart;
     s16 pad1C[2];
-} TifaDolphinBlowEffect;
+} TifaMeteorStrikeEffect;
 
-extern TifaDolphinBlowEffect g_BattleEffectSlots[];
+extern TifaMeteorStrikeEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTifaChargePos;
 extern SVECTOR g_MagicDolphinOrigin;
 
 void BattleSpawnPartFlickerEffect(s32 actor);
 void MagicSpawnHandSparkles(s32 rightHand);
-void MagicTifaDolphinTarget(void);
+void MagicTifaCarryTarget(void);
 void MagicDrawDolphinJet(void);
 void MagicDrawWaterSpiral(void);
 void MagicDrawWaterSplash(void);
 void MagicDrawShockwaveDamped(void);
 
-// Dolphin Blow: water rises around the target and a dolphin throws it up.
-void MagicTifaDolphinBlow(void) {
-    TifaDolphinBlowEffect* effect;
-    TifaDolphinBlowEffect* spawned;
+// Meteor Strike: Tifa carries the target up and throws it down; a jet and waves rise where it hits the ground.
+void MagicTifaMeteorStrike(void) {
+    TifaMeteorStrikeEffect* effect;
+    TifaMeteorStrikeEffect* spawned;
     s32 size;
 
     if (g_BattlePaused) {
@@ -41,7 +41,7 @@ void MagicTifaDolphinBlow(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 0) {
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaDolphinTarget)];
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaCarryTarget)];
         spawned->target = effect->target;
     }
     if (effect->frame == 9) {

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
-#define ACTOR_STAGE_FADE 2 // the stage fades, but not the models
+#define ACTOR_FROZEN 2 // the animation stands still
 #define ROCK_MODELS 3
 
 typedef struct {
@@ -94,7 +94,7 @@ void MagicTifaFinalHeaven(void) {
     }
     if (effect->frame == 68) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            g_BattleActorStates[i].flags |= ACTOR_STAGE_FADE;
+            g_BattleActorStates[i].flags |= ACTOR_FROZEN;
         }
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &effect->pos);
         i = g_BattleModels[effect->target].collisionRadius + 300;
@@ -151,7 +151,7 @@ void MagicTifaFinalHeaven(void) {
     }
     if (effect->frame == 82) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            g_BattleActorStates[i].flags &= ~ACTOR_STAGE_FADE;
+            g_BattleActorStates[i].flags &= ~ACTOR_FROZEN;
         }
     }
     if (effect->frame == 85) {
