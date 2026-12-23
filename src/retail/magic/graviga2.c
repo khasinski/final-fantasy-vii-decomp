@@ -12,7 +12,6 @@ typedef struct {
     u8 pad[12];
 } MagicGravityEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define RING_SPARKS 12
 #define RING_RADIUS 1000
 

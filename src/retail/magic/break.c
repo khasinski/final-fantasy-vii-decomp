@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "break.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 #define SCRATCH_SCALE ((VECTOR*)0x1F800020)
 

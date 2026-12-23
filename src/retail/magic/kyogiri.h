@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define CUT_FRAMES 37
 
 typedef struct {

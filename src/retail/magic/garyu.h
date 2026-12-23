@@ -94,7 +94,6 @@ typedef struct {
     s32 slots[TARGET_COUNT];
 } MagicLiftGroup;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define TORNADO_MODEL ((ModelRenderDesc*)0x1F800000)
 

@@ -21,7 +21,6 @@ typedef struct {
     s16 pad4[2];
 } MagicFlake;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define FLAKE_COUNT 400
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 160

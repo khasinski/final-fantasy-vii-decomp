@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // The meteors fall for 45 frames, then their trails break up and gather to the crystal.
 void MagicGatherCrystal(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
@@ -23,7 +21,7 @@ void MagicGatherCrystal(void) {
                 MagicStartGatheringShards();
             }
             t = (frame << 12) / 15;
-            eased = MagicEaseZero(t, 0x3C0);
+            eased = MagicEaseCamera(t, 0x3C0);
             fade = t < 0x800 ? 0 : t - 0x800;
             CompMatrix(&g_MagicView, &g_MagicIceRingBase, &g_MagicGatherWork->view);
             g_MagicGatherWork->rot.vx = 0;

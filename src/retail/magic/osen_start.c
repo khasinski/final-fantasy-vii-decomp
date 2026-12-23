@@ -1,25 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "osen.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[6];
-} MagicSpriteEffect;
-
-extern MagicSpriteEffect g_BattleEffectSlots[];
-extern s32 g_MagicTargets;
 extern u8 g_MagicTexture[];
 
-void MagicFlipPage(void);
 void MagicUpdateAttack(void);
 
 void MagicStart(s32 targets, s32 caster) {
-    MagicSpriteEffect* effect;
+    MagicShotEffect* effect;
 
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;

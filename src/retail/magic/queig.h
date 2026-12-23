@@ -23,7 +23,6 @@ typedef struct {
     s16 pad1E;
 } MagicBreakEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define EFFECT_DESC ((ModelRenderDesc*)0x1F800000)
 #define ACTOR_COUNT 10
 #define ROCK_VERTICES 97

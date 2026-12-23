@@ -43,7 +43,6 @@ typedef struct {
     CVECTOR farColor;
 } RingWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define RING_WORK ((RingWork*)0x1F800000)
 #define SPARK_MODEL ((ModelRenderDesc*)0x1F800000)
 #define FLAG_OVERFLOW 0x60000 // a coordinate or the depth did not fit

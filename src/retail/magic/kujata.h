@@ -73,6 +73,17 @@ typedef struct {
     s16 pad18[4];
 } KujataEffect;
 
+// The change of the far colour of the stage keeps this in its slot.
+typedef struct {
+    s16 state;
+    s16 frame;
+    CVECTOR startColor;
+    CVECTOR endColor;
+    s16 t;
+    s16 step;
+    s16 pad10[8];
+} KujataColorLerpEffect;
+
 typedef struct {
     s16 active;
     s16 frame;
@@ -151,6 +162,7 @@ typedef struct {
     s32 flag;
 } KujataQuadWork;
 
+extern KujataEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSparkDesc;
 extern SpriteAnim g_MagicSparkFrames;
 extern ModelRenderDesc g_MagicFlashModel;
@@ -219,23 +231,20 @@ extern MATRIX g_MagicSphereCoreMat;
 extern KujataShardWork* g_MagicSphereWork;
 extern u8 g_MagicTimData[];
 extern s32 g_MagicTargetMask;
-extern SVECTOR g_MagicStartRot;
 extern MATRIX g_MagicPlace;
-extern s32 g_MagicCamScriptA;
-extern s32 g_MagicCamScriptB;
-extern u8 g_BattleStageHideFlags;
-extern void* g_BattlePrim;
+extern s16 g_MagicCamScriptA[];
+extern s16 g_MagicCamScriptB[];
 
-void MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
-s32 MagicEaseZero(s32 t, s32 weight);
+MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
+s32 MagicEaseCamera(s32 progress, s32 strength);
 void BattleWaitCdrom(void);
 void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 void MagicUpdateColorLerp(void);
 void MagicStartColorLerp(CVECTOR* target, s32 frames);
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
-void MagicStepKujataRamp(void);
-void MagicDrawKujataBody(void);
-void MagicSpawnKujataMeteors(void);
+void MagicUpdateRamp(void);
+void MagicDrawBody(void);
+void MagicSpawnMeteors(void);
 void MagicGatherCrystal(void);
 void MagicDrawFlashStar(void);
 void MagicSpawnFlashStars(void);
@@ -244,17 +253,17 @@ void MagicDrawCrystal(void);
 void MagicSpawnIceShards(void);
 void MagicDrawIceBurst(void);
 void MagicDrawIceRing(void);
-void MagicDrawKujataWhirl(void);
-void MagicSpawnKujataPillars(void);
-void MagicSpawnKujataBoltFlashes(void);
+void MagicDrawWhirl(void);
+void MagicSpawnPillars(void);
+void MagicSpawnBoltFlashes(void);
 void MagicResetSmoke(void);
 void MagicDrawSmoke(void);
-void MagicSpawnKujataFlames(void);
-void MagicDrawKujataSphere(void);
-void MagicDrawKujataBolt(void);
-void MagicSpawnKujataBolts(void);
+void MagicSpawnFlames(void);
+void MagicDrawSphere(void);
+void MagicDrawBolt(void);
+void MagicSpawnBolts(void);
 void MagicDrawGroundWave(void);
-void MagicKujataWave(void);
+void MagicUpdateWave(void);
 void MagicStartFloatOnWave(s16 actor);
 void MagicUpdateIceShard(void);
 void MagicMoveMeteorNodes(void);
@@ -265,8 +274,8 @@ void MagicUpdatePillar(void);
 void MagicUpdateFlame(void);
 KujataSmoke* MagicSpawnSmoke(SVECTOR* pos);
 void MagicDrawBoltFlash(void);
-void MagicStartCamScript(s32* script, MATRIX* mat, s32 caster);
-void MagicUpdateKujataMain(void);
+void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
+void MagicUpdateAttack(void);
 void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* from, SVECTOR* to,
                               KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local);
 void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* velocity,

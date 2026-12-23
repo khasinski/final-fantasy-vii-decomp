@@ -43,7 +43,7 @@ void MagicDrawTrail(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     SVECTOR unused;
     SVECTOR pos;
     SVECTOR unused2;
@@ -138,6 +138,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &g_MagicCenter);
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].target = caster;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].target = caster;
     MagicInitShards();
 }

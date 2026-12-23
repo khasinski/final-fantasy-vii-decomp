@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kaeru.h"
 
-extern s32 g_MagicTarget;
-extern s32 g_MagicNextPuff;
 extern MagicFrogEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 

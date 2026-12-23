@@ -7,7 +7,6 @@
 #define STRIP_COLORS 7
 #define STRIP_LIFETIME 16
 #define SPIRAL_COUNT 8
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;

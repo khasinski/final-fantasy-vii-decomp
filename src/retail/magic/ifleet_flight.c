@@ -11,7 +11,6 @@ typedef struct {
     (pos).vy += y;                                                                                                     \
     (pos).vz += z
 
-extern IfleetEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicIfritPos;
 extern IfleetFlightWork* g_MagicFlightWork;
 extern ModelRenderDesc g_MagicFireball;
@@ -65,7 +64,7 @@ void MagicMoveIfrit(void) {
 }
 
 // The fire around him while he draws back and dives. It flickers, and spins faster and faster.
-void MagicDrawIfleetFireball(void) {
+void MagicDrawFireball(void) {
     IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 fade = ((slot->frame & 1) == 0) << 11;
     s32 frame = slot->frame;

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // The texture is the picture of the ground that MagicDrawGroundWave took.
 void MagicInitWaveGrid(void) {
     s32 i;
@@ -73,7 +71,7 @@ void MagicShiftWaveGrid(s32 height) {
 }
 
 // A wave runs through the ground for 30 frames and leaves it in 32 more.
-void MagicKujataWave(void) {
+void MagicUpdateWave(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
     s32 i;

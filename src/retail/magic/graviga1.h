@@ -27,7 +27,6 @@ typedef struct {
     SVECTOR endSide;
 } MagicStreak;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define STREAK_COUNT 20
 
 extern MagicGravityEffect g_BattleEffectSlots[];

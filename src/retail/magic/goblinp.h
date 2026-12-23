@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SPARK_COUNT 222
 #define SPARKS_PER_BURST 18
 

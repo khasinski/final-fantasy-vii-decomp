@@ -3,8 +3,6 @@
 
 #include "weapon_model.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 // The two ends of the blade at one moment.
 typedef struct {
     SVECTOR hilt;

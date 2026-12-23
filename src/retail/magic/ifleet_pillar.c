@@ -1,16 +1,8 @@
 //! PSYQ=3.5
 #include "ifleet.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} IfleetPillarEffect;
-
-extern IfleetPillarEffect g_BattleEffectSlots[];
-
-void MagicDrawIfleetPillar(void) {
-    IfleetPillarEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicDrawPillar(void) {
+    IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX* scratch = (MATRIX*)0x1F800000;
     s32 frame = slot->frame;
 

@@ -33,7 +33,6 @@ typedef struct {
     VECTOR direction;
 } MagicDie;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define DIE_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicDiceEffect g_BattleEffectSlots[];

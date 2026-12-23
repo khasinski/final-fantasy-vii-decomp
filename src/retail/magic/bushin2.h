@@ -36,7 +36,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicDrop;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 
 extern ModelRenderDesc g_MagicRingModelA;

@@ -18,7 +18,6 @@ typedef struct {
     s16 pad14[6];
 } MagicBombEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define FLASH_FRAMES 16
 #define BOMB_FRAMES 10
 #define BLAST_FRAMES 20
@@ -30,6 +29,9 @@ typedef struct {
     AkaoExec();
 
 extern MagicBombEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicTargetPos;
+extern s16 g_MagicTargets;
+extern s8 g_BattleMenuLocked;
 
 void MagicDrawFlash(void);
 void MagicSpawnFlames(void);

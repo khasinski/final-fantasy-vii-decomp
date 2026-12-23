@@ -2,7 +2,6 @@
 #include "lasboss.h"
 
 extern SpriteRenderDesc g_MagicSpark;
-extern void* g_BattlePrim;
 
 // Red light that dies away, white at first.
 void MagicDrawFlash(void) {

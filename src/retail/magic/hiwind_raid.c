@@ -3,9 +3,6 @@
 
 extern u8 g_BattleTargetSlots[];
 extern s16 g_MagicHits;
-extern s16 g_MagicTargets;
-extern SVECTOR g_MagicTargetPos;
-extern s8 g_BattleMenuLocked;
 
 // Two passes of the airship: bombs for each, the hits while they land, then the last charge.
 void MagicUpdateRaid(void) {
@@ -16,7 +13,7 @@ void MagicUpdateRaid(void) {
     s16 hit;
     SVECTOR unused;
     SVECTOR goal;
-    SVECTOR unused2[4];
+    MATRIX unusedMatrix;
     s16 angle;
     s16 i;
 

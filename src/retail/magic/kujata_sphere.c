@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
-void MagicDrawKujataSphere(void) {
+void MagicDrawSphere(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
     s32 t;
@@ -29,7 +27,7 @@ void MagicDrawKujataSphere(void) {
 
     frame = slot->frame;
     if (frame < 30) {
-        scale = (MagicEaseZero((frame << 12) / 30, 0x2FF) * 0x1400) >> 12;
+        scale = (MagicEaseCamera((frame << 12) / 30, 0x2FF) * 0x1400) >> 12;
     } else {
         frame -= 30;
         if (frame < 0) {

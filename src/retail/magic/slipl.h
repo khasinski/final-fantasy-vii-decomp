@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 

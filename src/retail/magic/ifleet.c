@@ -5,7 +5,7 @@
 #define MOUTH_BONE 5
 #define SMOKE_COUNT 2 // puffs in a frame, one to each side
 
-// Phases of the summon, in frames. MagicUpdateIfleet walks through them.
+// Phases of the summon, in frames. MagicUpdateAttack walks through them.
 #define DARKEN_LENGTH 4
 #define COCOON_LENGTH 10
 #define APPEAR_LENGTH 10
@@ -24,7 +24,6 @@ typedef struct {
     long flag;
 } IfleetMouthWork;
 
-extern IfleetEffect g_BattleEffectSlots[];
 extern u8 g_BattleStageHideFlags;
 extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript1[];
@@ -37,19 +36,19 @@ extern SVECTOR g_MagicSmokeVelocities[SMOKE_COUNT];
 extern SVECTOR g_MagicMouthOffset;
 extern IfleetMouthWork* g_MagicMouthWork;
 
-void MagicDrawIfleetCocoon(void);
-void MagicDrawIfleetPillar(void);
-void MagicDrawIfleetShells(void);
+void MagicDrawCocoon(void);
+void MagicDrawPillar(void);
+void MagicDrawShells(void);
 void MagicMoveIfrit(void);
-void MagicDrawIfleetRing(void);
-void MagicDrawIfleetFireball(void);
-void MagicDrawIfleetCharge(void);
-void MagicSpawnIfleetFlames(void);
-void MagicDrawIfleetHeat(void);
+void MagicDrawRing(void);
+void MagicDrawFireball(void);
+void MagicDrawCharge(void);
+void MagicSpawnFlames(void);
+void MagicDrawHeat(void);
 void MagicSpawnCamera(s16* script, MATRIX* place, s32 actor);
 
 // A puff of smoke that slows down and falls.
-void MagicDrawIfleetSmoke(void) {
+void MagicDrawSmoke(void) {
     IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     BattleSetBillboardMatrix(&slot->pos, slot->scale, 0);
@@ -72,7 +71,7 @@ void MagicDrawIfleetSmoke(void) {
 }
 
 // Plays the summon: starts each part of the scene at its frame.
-void MagicUpdateIfleet(void) {
+void MagicUpdateAttack(void) {
     IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     IfleetEffect* child;
     EffectModelStartEvent* event;
@@ -93,7 +92,7 @@ void MagicUpdateIfleet(void) {
         }
     } else if ((frame -= DARKEN_LENGTH) < COCOON_LENGTH) {
         if (frame == 0) {
-            BattleEffectRegister(MagicDrawIfleetCocoon);
+            BattleEffectRegister(MagicDrawCocoon);
             BattleAkaoCommand(0x22, 0x40, 0x1AC, 0x1AD, 0x1AE);
         }
     } else if ((frame -= COCOON_LENGTH) < APPEAR_LENGTH) {
@@ -103,8 +102,8 @@ void MagicUpdateIfleet(void) {
             event->Pos.vy = g_MagicPlace.t[1];
             event->Pos.vz = g_MagicPlace.t[2];
             event->RotY = g_MagicPlaceAngles.vy ^ 0x800;
-            BattleEffectRegister(MagicDrawIfleetPillar);
-            BattleEffectRegister(MagicDrawIfleetShells);
+            BattleEffectRegister(MagicDrawPillar);
+            BattleEffectRegister(MagicDrawShells);
             BattleEffectRegister(MagicMoveIfrit);
         }
     } else if ((frame -= APPEAR_LENGTH) < RISE_LENGTH) {
@@ -113,7 +112,7 @@ void MagicUpdateIfleet(void) {
             BattleAkaoCommand(0x22, 0x40, 0x1AF, 0x1B0, 0x1B1);
         }
         if (frame < 5) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIfleetRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
             child->pos.vx = 0;
             child->pos.vy = rand() % 1000 - 3500;
             child->pos.vz = 0;
@@ -134,7 +133,7 @@ void MagicUpdateIfleet(void) {
         SetTransMatrix(&g_MagicMouthWork->matrix);
         RotTrans(&g_MagicMouthOffset, &g_MagicMouthWork->pos, &g_MagicMouthWork->flag);
         for (i = 0; i < SMOKE_COUNT; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIfleetSmoke)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
             child->pos.vx = g_MagicMouthWork->pos.vx;
             child->pos.vy = g_MagicMouthWork->pos.vy;
             child->pos.vz = g_MagicMouthWork->pos.vz;
@@ -145,16 +144,16 @@ void MagicUpdateIfleet(void) {
         }
     } else if ((frame -= BREATHE_LENGTH) < DIVE_LENGTH) {
         if (frame == 0) {
-            BattleEffectRegister(MagicDrawIfleetFireball);
+            BattleEffectRegister(MagicDrawFireball);
         }
     } else if ((frame -= DIVE_LENGTH) < CHARGE_LENGTH) {
         if (frame == 0) {
-            BattleEffectRegister(MagicDrawIfleetCharge);
+            BattleEffectRegister(MagicDrawCharge);
             BattleAkaoCommand(0x22, 0x40, 0x1B5, 0x1B6, 0x1B7);
         }
     } else if ((frame -= CHARGE_LENGTH) < BURN_LENGTH) {
         if (frame == 0) {
-            BattleEffectRegister(MagicSpawnIfleetFlames);
+            BattleEffectRegister(MagicSpawnFlames);
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
         }
     } else if ((frame -= BURN_LENGTH) < IMPACT_LENGTH) {
@@ -164,7 +163,7 @@ void MagicUpdateIfleet(void) {
                     BattleQueueTargetImpact(i);
                 }
             }
-            BattleEffectRegister(MagicDrawIfleetHeat);
+            BattleEffectRegister(MagicDrawHeat);
         }
     } else {
         BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
@@ -188,7 +187,7 @@ void MagicStart(s32 targets, s32 caster) {
         g_MagicPlace.t[2] = center->vz - 5000;
     }
     RotMatrixYXZ(&g_MagicPlaceAngles, &g_MagicPlace);
-    BattleEffectRegister(MagicUpdateIfleet);
+    BattleEffectRegister(MagicUpdateAttack);
     if (rand() & 0x100) {
         MagicSpawnCamera(g_MagicCameraScript1, &g_MagicPlace, caster);
     } else {

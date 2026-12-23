@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "esna.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;

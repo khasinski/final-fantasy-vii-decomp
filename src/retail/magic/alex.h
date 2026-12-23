@@ -54,7 +54,6 @@ typedef struct {
 #define ALEX_TARGET_Z 5000 // the middle of the targets in the scene
 #define CRACK_COUNT 100
 #define GTE_CLIP_FLAGS 0x60000 // SZ3/OTZ saturated or divide overflow
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 extern AlexEffect g_BattleEffectSlots[];
 extern SVECTOR g_BattleCameraPos;

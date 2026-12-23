@@ -5,7 +5,6 @@
 #define PUFF_COUNT 311
 #define PUFFS_PER_FRAME 4
 #define FLIGHT_SPEED 249
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;

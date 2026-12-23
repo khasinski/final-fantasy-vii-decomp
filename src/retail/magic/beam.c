@@ -11,7 +11,6 @@ typedef struct {
     s16 pad16[5];
 } MagicBeamEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define BEAM_MODEL ((ModelRenderDesc*)0x1F800000)
 #define BEAM_LENGTH 1525
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]

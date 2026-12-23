@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hyper.h"
 
-extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 extern SVECTOR g_MagicShardVelocities[SHARD_COUNT];
 
 void MagicInitShards(void) {

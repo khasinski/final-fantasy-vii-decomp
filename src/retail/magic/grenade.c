@@ -20,7 +20,6 @@ typedef struct {
 } MagicActorState;
 
 #define ANIM_SPEED_STOPPED 3
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define DOME_WORK ((MagicDomeWork*)0x1F800000)
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define DOME_FRAMES 20

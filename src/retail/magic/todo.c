@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define PUFF_COUNT 444
-
 
 // The pad of a puff is its scale.
 // Of the attack: the box the puffs rise in. Each frame draws 4 puffs of the pool.

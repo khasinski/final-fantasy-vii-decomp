@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brand.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define BRAND_MATRIX ((MATRIX*)0x1F800000)
 
 extern SpriteAnim g_MagicSmokeA;

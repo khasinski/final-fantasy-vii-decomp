@@ -21,7 +21,6 @@ typedef struct {
     long flag;
 } MagicSplinterWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define SPLINTER_FRAMES 15
 #define BURST_POINTS 8

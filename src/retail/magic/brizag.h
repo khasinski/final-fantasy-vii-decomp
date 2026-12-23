@@ -34,8 +34,6 @@ typedef struct {
 
 #define ICE_WORK ((MagicIceWork*)0x1F800000)
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 // A face that comes loose, turns and falls.
 typedef struct {
     SVECTOR center; // pad: the frame it comes loose in

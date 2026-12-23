@@ -1,19 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "heart2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 scale;
-    s16 target;
-    s16 pad18[4];
-} MagicHeartEffect;
-
-extern MagicHeartEffect g_BattleEffectSlots[];
 #ifndef GROUND_SCALE
 #define GROUND_SCALE g_MagicGroundScale
 #define PILLAR_SCALE g_MagicPillarScale
@@ -21,13 +8,10 @@ extern MagicHeartEffect g_BattleEffectSlots[];
 #define SPARKLE_ANGLE(frame) ((frame) << 6)
 #endif
 
-extern s32 g_MagicGroundScale;
-extern s32 g_MagicPillarScale;
 extern MATRIX g_MagicGroundMatrix;
 extern SpriteRenderDesc g_MagicGround;
 extern SpriteRenderDesc g_MagicGroundGlow;
 extern RECT g_MagicPaletteRect;
-extern u16 g_MagicPalettes[15][16];
 extern BattleSpriteDesc g_MagicSparkle;
 extern SVECTOR g_MagicPillarRotation;
 extern VECTOR g_MagicPillarSize;

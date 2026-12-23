@@ -13,7 +13,6 @@
 
 #define COLOR_WORD(prim) (*(u_long*)&(prim)->r0)
 
-extern IfleetEffect g_BattleEffectSlots[];
 extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
 extern RECT g_MagicHeatTextureRect;
 extern u_long g_MagicHeatTexture[];
@@ -25,7 +24,7 @@ void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
 
 // The heat of the fire: for ten frames a red copy of the picture lies over the scene, cut into strips that
 // swing sideways.
-void MagicDrawIfleetHeat(void) {
+void MagicDrawHeat(void) {
     IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
     s32 i;
@@ -33,7 +32,6 @@ void MagicDrawIfleetHeat(void) {
     s32 top;
     s32 bottom;
     s16 x;
-    s32 unused[1]; // only for the size of the stack frame
     u8 level;
 
     if (slot->frame == 0) {

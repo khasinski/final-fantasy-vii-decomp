@@ -42,7 +42,6 @@ typedef struct {
 
 #define ICE_WORK ((MagicIceWork*)0x1F800000)
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define FLAKE_COUNT 222
 
 typedef struct {

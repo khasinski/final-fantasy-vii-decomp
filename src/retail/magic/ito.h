@@ -24,7 +24,6 @@ typedef struct {
     SVECTOR to;
 } MagicThreadLine;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define LINE_COUNT 200
 #define LINE_FRAMES 10
 #define THREAD_COUNT 20

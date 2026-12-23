@@ -14,7 +14,6 @@ typedef struct {
     s16 caster;
 } MagicMeteorEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SHARD_COUNT 112
 #define ACTOR_COUNT 10
 #define FLIGHT_FRAMES 10

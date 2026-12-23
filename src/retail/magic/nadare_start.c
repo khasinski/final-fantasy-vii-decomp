@@ -4,7 +4,7 @@
 extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MATRIX unused[2];
     MagicAvalancheEffect* effect = CURRENT_EFFECT;
     MagicAvalancheEffect* child;
@@ -62,7 +62,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster;
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);

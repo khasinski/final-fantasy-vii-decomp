@@ -3,7 +3,6 @@
 
 #define TARGET_COUNT 10
 #define SCREEN_LINES 166
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 
 typedef struct {

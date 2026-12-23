@@ -16,7 +16,6 @@ typedef struct {
     s16 pad1E;
 } MagicBreathEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define MOTE_FRAMES 25
 
 extern MagicBreathEffect g_BattleEffectSlots[];

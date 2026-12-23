@@ -3,7 +3,6 @@
 
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
-extern SVECTOR g_BattleCameraTarget;
 
 // The wave of snow that runs over the targets.
 void MagicDrawWave(void) {

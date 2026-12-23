@@ -16,7 +16,6 @@ typedef struct {
     s16 pad14[6];
 } MagicPoisonEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define DOME_VERTEX_COUNT 326
 #define SHADE_COUNT 15
 

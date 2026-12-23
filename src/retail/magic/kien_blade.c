@@ -1,21 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "kien.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14;
-    s16 caster;
-    s16 pad18;
-    s16 heading;
-    s16 pad1C[2];
-} MagicBladeEffect;
-
-extern MagicBladeEffect g_BattleEffectSlots[];
 extern s16 g_MagicBladeLevel;
 extern ModelRenderDesc g_MagicBlade;
 

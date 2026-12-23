@@ -37,7 +37,6 @@ extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSource; // pad: size of the caster
 extern MagicBlast g_MagicBlasts[][BLAST_COUNT];
 
-void* MagicWrapPillar(WrapWork* work);
 void MagicSelectPage(void);
 
 // Smaller explosions all over the place a meteor fell on.

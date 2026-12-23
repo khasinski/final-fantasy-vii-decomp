@@ -3,7 +3,6 @@
 
 extern SpriteRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstFrameCount; // of its animation
-extern void* g_BattlePrim;
 extern ModelRenderDesc g_MagicCharge;
 extern SVECTOR g_MagicSparkVelocity;
 

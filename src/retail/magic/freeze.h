@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 // Scratchpad work area
 #define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 

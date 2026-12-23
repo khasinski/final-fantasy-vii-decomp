@@ -18,7 +18,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicWindEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define DUST_COUNT 311
 #define DUST_PER_FRAME 4
 #define PUFF_FRAMES 11
