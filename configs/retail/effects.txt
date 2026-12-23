@@ -273,6 +273,6 @@ wpea geometry select weapon_ea weapon_start wpea
 wpke geometry select weapon weapon_start wpke
 wpsi geometry select weapon_si weapon_start wpsi_trail wpsi
 wpyu geometry select shuriken weapon_start weapon_yu
-yami dispatch endpoints_9 flip impact_exact yami_puff
+yami dispatch endpoints_9 flip impact_exact yami_puff yami_start
 yu_waku dispatch endpoints yu_waku yu_waku_start
 zenbaku dispatch select zenbaku

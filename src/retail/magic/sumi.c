@@ -44,8 +44,8 @@ void MagicDrawSplash(void) {
         }
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlot)];
         angle = rand() & 0xFFF;
-        offset.vx = rcos(angle) * effect->size * 5u >> 11;
-        offset.vy = rsin(angle) * effect->size * 5u >> 11;
+        offset.vx = rcos(angle) * effect->size * 10 >> 12;
+        offset.vy = rsin(angle) * effect->size * 10 >> 12;
         offset.vz = 0;
         rotation.vx = rotation.vz = 0;
         rotation.vy = rand() & 0xFFF;
