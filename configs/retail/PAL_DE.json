@@ -29013,6 +29013,137 @@
         "addresses": {
           ".text": "0x801b0068"
         }
+      },
+      "titan_shards": {
+        "size": 1588,
+        "addresses": {
+          ".text": "0x801b0830",
+          "g_MagicShardScale": "0x801d35bc"
+        }
+      },
+      "titan_pieces": {
+        "size": 3008,
+        "addresses": {
+          ".text": "0x801b0e64"
+        }
+      },
+      "titan_dust": {
+        "size": 1148,
+        "addresses": {
+          ".text": "0x801b37b0",
+          "g_MagicAngles": "0x801d35b4",
+          "g_MagicCrack": "0x801c06a8",
+          "g_MagicDust": "0x801d38e0",
+          "g_MagicDustFrames": "0x801c0af0",
+          "g_MagicDustRotation": "0x801d38ec",
+          "g_MagicDustScale": "0x801d38fc",
+          "g_MagicDustTilt": "0x801d38f4",
+          "g_MagicView": "0x801d3d8c"
+        }
+      },
+      "titan_rock": {
+        "size": 596,
+        "addresses": {
+          ".text": "0x801b3c2c",
+          "g_MagicRock": "0x801d390c"
+        }
+      },
+      "titan_burst": {
+        "size": 420,
+        "addresses": {
+          ".text": "0x801b40a0",
+          "MagicDrawSpark": "0x801b30f8",
+          "g_MagicRim": "0x801c06a8",
+          "g_MagicRimMatrix": "0x801d391c",
+          "g_MagicView": "0x801d3d8c"
+        }
+      },
+      "titan_sparks": {
+        "size": 416,
+        "addresses": {
+          ".text": "0x801b31b8",
+          "MagicDrawSpark": "0x801b30f8",
+          "g_MagicView": "0x801d3d8c"
+        }
+      },
+      "titan_shake": {
+        "size": 416,
+        "addresses": {
+          ".text": "0x801b2be8",
+          "g_MagicShakeEffect": "0x801d3800"
+        }
+      },
+      "titan_attack": {
+        "size": 1740,
+        "addresses": {
+          ".text": "0x801b4244",
+          "MagicAddShards": "0x801b0e64",
+          "MagicBurst": "0x801b40a0",
+          "MagicDrawRock": "0x801b3c2c",
+          "MagicLiftTargets": "0x801b3e80",
+          "MagicRaiseDust": "0x801b391c",
+          "g_MagicHole": "0x801d394c",
+          "g_MagicHoleMatrix": "0x801d3964",
+          "g_MagicPieces": "0x801d5624",
+          "g_MagicPlate": "0x801d393c",
+          "g_MagicPlateAngles": "0x801d395c",
+          "g_MagicPlateRim": "0x801bf658",
+          "g_MagicView": "0x801d3d8c"
+        }
+      },
+      "titan_start": {
+        "size": 728,
+        "addresses": {
+          ".text": "0x801b5190",
+          "MagicAimPieces": "0x801b4f68",
+          "MagicAimStones": "0x801b4cc4",
+          "MagicSpawnCamera": "0x801b2b84",
+          "MagicUpdateSequence": "0x801b4910",
+          "g_MagicAngles": "0x801d35b4",
+          "g_MagicCameraScriptA": "0x801d35cc",
+          "g_MagicCameraScriptB": "0x801d36d8",
+          "g_MagicHitTargets": "0x801d3dac",
+          "g_MagicImage": "0x801d399c",
+          "g_MagicImageRect": "0x801d39a0",
+          "g_MagicPos": "0x801d3da0",
+          "g_MagicTargetPos": "0x801d3db4",
+          "g_MagicTargets": "0x801d3db0",
+          "g_MagicTextures": "0x801b5468",
+          "g_MagicView": "0x801d3d8c"
+        }
+      },
+      "titan_aim_pieces": {
+        "size": 552,
+        "addresses": {
+          ".text": "0x801b4f68",
+          "g_MagicPieces": "0x801d5624",
+          "g_MagicPlateSize": "0x801bf654",
+          "g_MagicPlateVertices": "0x801bf658"
+        }
+      },
+      "titan_page": {
+        "size": 228,
+        "addresses": {
+          ".text": "0x801b3014"
+        }
+      },
+      "titan_sequence": {
+        "size": 948,
+        "addresses": {
+          ".text": "0x801b4910",
+          "MagicDrawFlash": "0x801b2d88",
+          "MagicDrawRing": "0x801b3358",
+          "MagicSetShake": "0x801b2ce0",
+          "MagicTurnGround": "0x801b4244",
+          "g_MagicAngles": "0x801d35b4",
+          "g_MagicFlashEnd": "0x801d3994",
+          "g_MagicFlashStart": "0x801d398c",
+          "g_MagicHitTargets": "0x801d3dac",
+          "g_MagicPos": "0x801d3da0",
+          "g_MagicScreen": "0x801d3984",
+          "g_MagicTargetPos": "0x801d3db4",
+          "g_MagicTargets": "0x801d3db0"
+        }
       }
     },
     "magic_to_seki": {
