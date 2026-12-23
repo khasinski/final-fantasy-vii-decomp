@@ -102,3 +102,6 @@ src/retail/savemenu/title.c
 src/PREVIEWS/overlays/savemenu/savemenu.c
 src/retail/statmenu/statmenu.c
 src/PREVIEWS/overlays/statmenu/statmenu.c
+
+# The snowboard games.
+src/retail/snobo/sections_data.c

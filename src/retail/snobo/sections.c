@@ -1,25 +1,10 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "sections.h"
-
-extern SnowPos g_SnowPos8[], g_SnowPos16[], g_SnowPos20[], g_SnowPos26[], g_SnowPos31[], g_SnowPos32[];
-extern SnowPos g_SnowPos40[], g_SnowPos48[], g_SnowPos56[], g_SnowPos58[], g_SnowPos66[], g_SnowPos73[];
-extern SnowPos g_SnowPos74[], g_SnowPos75[], g_SnowPos76[], g_SnowPos79[], g_SnowPos85[], g_SnowPos132[];
-extern SnowPos g_SnowPos133[], g_SnowPos138[], g_SnowPos146[], g_SnowPos148[], g_SnowPos156[], g_SnowPos161[];
-extern SnowPos g_SnowPos163[], g_SnowPos236[], g_SnowPos239[], g_SnowPos243[], g_SnowPos248[], g_SnowPos252[];
-extern SnowPos g_SnowPos256[], g_SnowPos265[], g_SnowPos269[], g_SnowPos270[], g_SnowPos301[], g_SnowPos316[];
-extern SnowPos g_SnowPos326[], g_SnowPos327[], g_SnowPos329[], g_SnowPos331[], g_SnowPos338[], g_SnowPos340[];
-extern SnowPos g_SnowPos342[], g_SnowPos344[], g_SnowPos346[], g_SnowPos383[], g_SnowPos393[], g_SnowPos401[];
-extern s32 g_SnowPos358[][8], g_SnowPos359[][8], g_SnowPos360[][8], g_SnowPos361[][8], g_SnowPos362[][8];
-extern s32 g_SnowPos363[][8], g_SnowPos374[][7], g_SnowPos376[][7], g_SnowPos380[][7], g_SnowPos384[][7];
-extern s32 g_SnowPos394[][7];
+#include "sections_data.h"
 
 extern SnowPos g_SnowArchPosA, g_SnowArchPosB;
 extern SnowPos g_SnowBalloonPosA, g_SnowBalloonPosB, g_SnowBalloonPosC, g_SnowBalloonPosD;
 extern SnowPos g_SnowMooglePosA, g_SnowMooglePosB;
 extern SnowPos g_SnowFlagPos;
-extern SnowOffset g_SnowFlagOffsets[4][4];
-extern s16 g_SnowFlagShift[5];
-extern s16 g_SnowFlagShiftIndex;
 
 static inline void SnowSpawnRowFlag(s16 section, s32 angle, SnowPos* pos) {
     g_SnowRowFlag.model = 0xE7;
