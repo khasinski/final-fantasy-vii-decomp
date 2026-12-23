@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
 #include "prims.h"
+#include "prims.h"
 #include "yaw.h"
 #include <gtemac.h>
 #include <inline_o.h>
@@ -67,7 +68,7 @@ void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
     s16 cosVal;
     SnowPoint* point;
     MATRIX* mat;
-    POLY_G3* prim;
+    SnowShadedTriangle* prim;
 
     work->segment = g_SnowSegment;
     course = g_SnowCourse;
@@ -97,15 +98,15 @@ void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
     gte_SetRotMatrix(mat);
     gte_SetTransMatrix(mat);
 
-    prim = (POLY_G3*)g_SnowPrim;
+    prim = (SnowShadedTriangle*)g_SnowPrim;
     SNOW_SET_TAG(prim, 6);
-    *(u32*)&prim->r0 = 0x30F08080;
-    *(u32*)&prim->r1 = 0x0080F080;
-    *(u32*)&prim->r2 = 0x008080F0;
+    prim->points[0].colorCode = 0x30F08080;
+    prim->points[1].colorCode = 0x0080F080;
+    prim->points[2].colorCode = 0x008080F0;
 
     gte_ldv3(&verts[0], &verts[1], &verts[2]);
     gte_rtpt();
-    gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+    gte_stsxy3(&prim->points[0].xy, &prim->points[1].xy, &prim->points[2].xy);
 
     AddPrim(&g_SnowOt[1], prim);
     g_SnowPrim = (u8*)(prim + 1);
