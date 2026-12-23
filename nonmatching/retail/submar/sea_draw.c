@@ -2,20 +2,24 @@
 
 #include "../../../src/retail/submar/sea.h"
 
-// Offset 0xc2fc, 1860 bytes in USA. This version has 1856; 5 lines differ, all in the drawing of a line without a
-// filled square: the colour of the line is in v0 and the third place on the screen in v1, here it is the reverse.
-// - The halfword loads with lh in the loops cannot come from C here: cc1 knows that the pointer is 0x1F800000 and makes
-//   lhu with two shifts of the loads at an offset. In 29000 random programs the only lh at an offset was at 2, from the
-//   upper half of the word at 0, which cannot explain 4 and 6. They stand in pairs before
-//   the comparisons, and nothing is scheduled across them. So they are taken for assembly macros of the original, as
-//   are the pairs of lhu before the colours. This is a conclusion from the code around them, not a proof.
-// - The end of a loop note keeps the scheduler from mixing "near" with the lines after it.
+// Offset 0xc2fc in USA: all 1860 bytes agree, but only with gte_lh and gte_lhu below, plain loads in inline assembly.
+// It stays here until somebody decides whether that is acceptable. With C loads 1884 bytes and 12 lines differ for the
+// three lh alone.
+// - cc1 knows that the pointer is 0x1F800000 and makes lhu with two shifts of C loads at an offset. In 29000 random
+//   programs the only lh at an offset was at 2, from the upper half of the word at 0, which cannot explain 4 and 6.
+// - The loads stand in pairs before the comparisons and the colours, and nothing is scheduled across them. That fits
+//   assembly macros in the original; it is a conclusion from the code around them, not a proof.
+// - "do {} while (0)": the notes of the loop end keep the scheduler from mixing "near" and the places of the line with
+//   what follows, and raise the weight of "value", which gives it its register.
 
 // Halfwords at an offset of the scratchpad.
 #define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
 #define gte_lhu(value, base, offset) __asm__ volatile("lhu %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
-// The empty statement at the end counts as an instruction, so that this never fills a delay slot.
-#define gte_readopz_b(value) __asm__ volatile("mfc2 %0,$24;" : "=r"(value))
+#define gte_readopz_b(value) __asm__ volatile("mfc2 %0,$24" : "=r"(value))
+#define gte_readsz_s(z0, z1, z2)                                                                   \
+    gte_mfc2(z0, 17);                                                                              \
+    gte_mfc2(z1, 18);                                                                              \
+    gte_mfc2(z2, 19)
 #define gte_ldsquare(work)                                                                         \
     __asm__ volatile("lwc2 $0,0xB4(%0); lwc2 $1,0xB8(%0); lwc2 $2,0xC0(%0); lwc2 $3,0xC4(%0);"     \
                      "lwc2 $4,0xCC(%0); lwc2 $5,0xD0(%0)" : : "r"(work))
@@ -23,7 +27,7 @@
 // Loads x0 and x1, then gives the column.
 #define READ_COLUMNS(from, to, column)                                                             \
     ({                                                                                             \
-        gte_lh(from, work, 0);                                                                     \
+        from = work->x0;                                                                           \
         gte_lh(to, work, 2);                                                                       \
         column;                                                                                    \
     })
@@ -170,7 +174,7 @@ void SubDrawSea(void) {
                 SET_COLORS(work->points[0], work->points[1], 0xB6, 0xC2);
                 SET_COLORS(work->points[2], work->points[3], 0xCE, 0xDA);
                 gte_readflag_b(flag);
-                gte_readsz_b(i, z1, z2);
+                gte_readsz_s(i, z1, z2);
                 gte_readsxy_b(xy0, xy1, xy2);
                 gte_nclip_b();
                 line = work->line;
@@ -253,18 +257,20 @@ void SubDrawSea(void) {
                     s32 xy2;
 
                     gte_readsxy_b(xy0, xy1, xy2);
-                    gte_readsz_b(far, value, z2);
+                    gte_readsz_s(far, value, z2);
                     gte_nclip_b();
-                    *(u_long*)&line->r0 = work->lineColor;
-                    *(u_long*)&line->x0 = xy2;
-                    *(u_long*)&line->x1 = xy0;
-                    *(u_long*)&line->x2 = xy1;
+                    do {
+                        u32 color = work->lineColor;
+
+                        *(u_long*)&line->x0 = xy2;
+                        *(u_long*)&line->x1 = xy0;
+                        *(u_long*)&line->x2 = xy1;
+                        *(u_long*)&line->r0 = color;
+                    } while (0);
                     MAX_DEPTH(far, value, z2);
                     far >>= 2;
                     if (far < SUB_OT_LENGTH) {
-                        do {
-                            gte_readopz_b(value);
-                        } while (0);
+                        gte_readopz_b(value);
                         line->pad = 0x55555555;
                         if (value > 0) {
                             u_long* entry = &work->ot[far];
