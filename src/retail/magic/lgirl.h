@@ -30,8 +30,8 @@ typedef struct {
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
-    SVECTOR center;
+    SVECTOR pos;    // pad of a kiss: how far it swings up and down, more in every frame
+    SVECTOR center; // pad of a kiss: its speed, which grows too
     s16 size;
     s16 growth; // of a ring: how large it gets
     s16 angle;
