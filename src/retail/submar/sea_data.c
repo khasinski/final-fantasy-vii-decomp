@@ -6,8 +6,7 @@
 SVECTOR g_SubDrawPos = {0, 0, 0};
 SVECTOR g_SubDrawRot = {0, 0, 0};
 
-// Two submarines: the small one in three colours, and the large one. The points, the faces and the colours lie
-// behind the counters of the sea in the module; they are models and stay there.
+// Two submarines: the small one in three colours, and the large one.
 extern SVECTOR g_SubSmallPoints[52];
 extern u32 g_SubSmallFaces[104];
 extern SubFaceColors g_SubSmallColors0[104];
@@ -41,3 +40,29 @@ u32 g_SubSeaColors[17] = {
 s32 g_SubSeaPolyCount = 0;
 s32 g_SubSeaLineBytes = 0;
 s32 g_SubSeaBlend = 0;
+
+// The models of the submarines, extracted from the disc.
+SVECTOR g_SubLargePoints[79] = {
+#include "submar/g_SubLargePoints.inc"
+};
+u32 g_SubLargeFaces[150] = {
+#include "submar/g_SubLargeFaces.inc"
+};
+SubFaceColors g_SubLargeColors[150] = {
+#include "submar/g_SubLargeColors.inc"
+};
+SVECTOR g_SubSmallPoints[52] = {
+#include "submar/g_SubSmallPoints.inc"
+};
+u32 g_SubSmallFaces[104] = {
+#include "submar/g_SubSmallFaces.inc"
+};
+SubFaceColors g_SubSmallColors3[104] = {
+#include "submar/g_SubSmallColors3.inc"
+};
+SubFaceColors g_SubSmallColors1[104] = {
+#include "submar/g_SubSmallColors1.inc"
+};
+SubFaceColors g_SubSmallColors0[104] = {
+#include "submar/g_SubSmallColors0.inc"
+};

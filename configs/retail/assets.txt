@@ -36,3 +36,13 @@ snobo2 !JP *g_SnowRiderScripts+0x78 s16*3 99 g_SnowCidOffsets
 snobo2 !JP **g_SnowSkeletons+0x0 s16*30 19 g_SnowCloudJoints
 snobo2 !JP **g_SnowSkeletons+0x4 s16*30 21 g_SnowTifaJoints
 snobo2 !JP **g_SnowSkeletons+0x8 s16*30 19 g_SnowCidJoints
+
+# The submarines: points, three numbers of points for each face, and a colour for each of them
+submar * *g_SubModels+0x20 s16*4 79 g_SubLargePoints
+submar * + u32 150 g_SubLargeFaces
+submar * + u32*3 150 g_SubLargeColors
+submar * + s16*4 52 g_SubSmallPoints
+submar * + u32 104 g_SubSmallFaces
+submar * + u32*3 104 g_SubSmallColors3
+submar * + u32*3 104 g_SubSmallColors1
+submar * + u32*3 104 g_SubSmallColors0
