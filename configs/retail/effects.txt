@@ -124,7 +124,7 @@ jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
 jinrai dispatch_data impact_battle_exact_3000 jinrai
 joker1 card card_begin card_motion card_trigger dispatch_data geometry select joker1
-joker2 card card_begin card_motion card_trigger clock_face clock_hand clock_rim clock_start dispatch geometry select
+joker2 card card_begin card_motion card_trigger clock_face clock_hand clock_rim clock_start dispatch geometry joker2_resolve select
 kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short fireball_start flip targets view
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start kaeru_begin
