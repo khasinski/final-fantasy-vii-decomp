@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "climb.h"
 
-extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern u_long g_MagicTexture[];
 
 void MagicUpdateAttack(void);

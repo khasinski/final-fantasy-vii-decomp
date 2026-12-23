@@ -14,11 +14,6 @@ typedef struct {
 
 extern SBeamImpactEffect g_BattleEffectSlots[];
 
-void MagicDrawMainBeam(void);
-void MagicDrawBeamCore(void);
-void MagicSpawnBeamRings(void);
-void MagicDrawBeamDebris(void);
-
 void MagicDrawBeamFlash(void) {
     SBeamImpactEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 t = (slot->frame << 12) / 10;
@@ -34,7 +29,7 @@ void MagicDrawBeamFlash(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicFlashMat, g_MagicFlashWork);
     SetRotMatrix(g_MagicFlashWork);
     SetTransMatrix(g_MagicFlashWork);
-    g_MagicPrim = BattleModelAddPrims(&g_MagicFlashModel, &g_cDb->ot[0xFFF], 0, g_MagicPrim);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlashModel, &g_cDb->ot[0xFFF], 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++slot->frame >= 10) {
             slot->state = -1;

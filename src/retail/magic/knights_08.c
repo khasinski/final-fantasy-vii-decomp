@@ -13,24 +13,10 @@ void MagicSpawnSlashRing8(s32 actor) {
 
 void MagicTriggerSlashRing8(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    s32 i;
 
-    if (!g_BattlePaused) {
-        if (effect->frame == 0) {
-            for (i = 0; i < 10; i++) {
-                if ((g_MagicTargets >> i) & 1) {
-                    MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &g_MagicTargetPos[i]);
-                }
-            }
-        }
-        MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnSlashRing8);
-        if (++effect->frame > 0) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
+    TRIGGER_SLASH_RINGS(effect, MagicSpawnSlashRing8);
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight8(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
@@ -58,13 +44,13 @@ s32 MagicUpdateKnight8(void) {
         frame = effect->frame;
         if (frame < 37) {
             t = (frame << 12) / 37;
-            ease = MagicEaseZero(t, -0x3D0);
+            ease = MagicEaseCamera(t, -0x3D0);
             dist = LERP(10000, -5000, ease);
             if (frame < 12) {
                 if (frame == 0) {
                     knight->rot.vx = 0x200;
                 }
-                ease = MagicEaseZero((frame << 12) / 12, -0x1FF);
+                ease = MagicEaseCamera((frame << 12) / 12, -0x1FF);
                 knight->scale = ease;
                 knight->fade = 0x1000 - ease;
             } else if ((frame -= 12) < 25) {
@@ -75,10 +61,10 @@ s32 MagicUpdateKnight8(void) {
             }
         } else if ((frame -= 37) < 14) {
             t = (frame << 12) / 14;
-            ease = MagicEaseZero(t, -0x1FF);
+            ease = MagicEaseCamera(t, -0x1FF);
             knight->scale = LERP(0x1000, 0, ease);
             knight->fade = ease;
-            ease = MagicEaseZero(t, 0x3FF);
+            ease = MagicEaseCamera(t, 0x3FF);
             dist = LERP(-5000, -15000, ease);
         } else {
             effect->startFrame = EFFECT_DONE;

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 bounces;
@@ -16,7 +14,6 @@ typedef struct {
 } MagicRockEffect;
 
 extern MagicRockEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
 extern ModelRenderDesc g_MagicRock;
 extern MATRIX g_MagicRockShadowMatrix;
 extern ModelRenderDesc g_MagicRockShadow;

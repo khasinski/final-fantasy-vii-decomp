@@ -26,7 +26,7 @@ void MagicDrawBeamRing(void) {
     SetRotMatrix(SCRATCH_MAT);
     SetTransMatrix(SCRATCH_MAT);
     SetFarColor(0, 0, 0);
-    g_MagicPrim = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_MagicPrim);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++slot->frame >= 3) {
             slot->state = -1;

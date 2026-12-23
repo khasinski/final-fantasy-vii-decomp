@@ -1,14 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
-
 extern Bushin2Effect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
-extern u8 g_BattleMenuLocked;
 
 // The caster will walk up to the first target in three steps.
 void MagicStart(s32 targets, s32 caster) {

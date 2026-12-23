@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tbreath.h"
 
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicBolt;
 extern SpriteAnim* g_MagicBoltAnims[2];
 extern s16 g_MagicFlashLevel;
@@ -26,7 +25,7 @@ extern VECTOR g_MagicBallScale;
 void MagicDrawBolt(void) {
     MATRIX rotation;
     MATRIX transform;
-    SVECTOR unused;
+    SVECTOR angles; // unused: the angles come from the effect
     s32 flag;
     s16 i;
     MagicBreathEffect* effect = CURRENT_DETACHED;

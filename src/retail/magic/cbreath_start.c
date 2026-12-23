@@ -1,16 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "cbreath.h"
 
-typedef struct {
-    s16 used;
-    s16 radius;
-    s16 angle;
-    s16 frame;
-} MagicMote;
-
-#define MOTE_COUNT 200
-
-extern MagicMote g_MagicMotes[MOTE_COUNT];
 extern u_long g_MagicTexture[];
 
 void MagicSpawnPath(s32 target, s32 caster);

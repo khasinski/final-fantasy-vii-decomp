@@ -77,9 +77,9 @@ typedef struct {
 } FaceWork;
 
 extern MagicSivaEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView; // of the scene, not the battlefield
 extern MagicForce* g_MagicForces;
+extern SVECTOR g_MagicHandPos;
 
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicApplyForces(MagicParticle* particle);
@@ -92,5 +92,10 @@ void MagicUpdatePuffs(void);
 void MagicSetForces(MagicForce* forces);
 void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, MATRIX* matrix);
+void MagicDrawVeil(void);
+void MagicUpdateSnow(void);
+void MagicUpdateGather(void);
+void MagicUpdateRelease(void);
+void MagicDrawSnowflake(void);
 
 #endif

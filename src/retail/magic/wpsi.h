@@ -1,22 +1,12 @@
 #ifndef MAGIC_WPSI_H
 #define MAGIC_WPSI_H
 
-#include "effect.h"
+#include "weapon_throw.h"
 
 #ifndef TRAIL_COUNT
 #define TRAIL_COUNT 2
 #endif
 #define TRAIL_LENGTH 24
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;      // pad: how far along the arc
-    SVECTOR velocity; // pad: the same for one frame
-    s32 pad14[2];
-    s16 trail;
-    s16 pad1E;
-} MagicThrowEffect;
 
 // The latest points of something that moves.
 typedef struct {
@@ -71,21 +61,14 @@ typedef struct {
     VECTOR axis;
 } MagicTrailWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define TRAIL_WORK ((MagicTrailWork*)0x1F800000)
-#define THROW_MODEL ((ModelRenderDesc*)0x1F800000)
 
-extern MagicThrowEffect g_BattleEffectSlots[];
-extern VECTOR g_MagicForward;
-extern VECTOR g_MagicThrowDirection;
 extern SVECTOR g_MagicThrowPos;
 extern SVECTOR g_MagicThrowLastPos;
 extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_LENGTH];
 extern MagicTrailStyle g_MagicTrailStyles[TRAIL_COUNT];
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicProjectEdge(MagicTrailWork* work, SVECTOR* left, SVECTOR* right);
 void MagicClearTrails(void);
 void MagicTrailPush(MagicTrail* trail, SVECTOR* point);

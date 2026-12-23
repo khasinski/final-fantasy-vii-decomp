@@ -11,7 +11,7 @@ extern SpriteAnim g_MagicDustAnim;
 #define RIM_OFFSET 0x188 // of the first corner of the rim in the vertex pool of the ground
 
 void MagicDrawSmoke(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 depth = MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000)->t[2];
 
     if (depth > 0) {
@@ -22,7 +22,7 @@ void MagicDrawSmoke(void) {
     }
     if (!g_BattlePaused) {
         if (++effect->frame >= (u8)g_MagicSmokeAnim.frameCount || effect->frame + effect->state >= 45) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }
@@ -47,7 +47,7 @@ void MagicSetRimPoint(SVECTOR* pos) {
 
 // More and more smoke rises from the rim of the ground.
 void MagicSpawnSmoke(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     s32 frame;
     s32 rate;
@@ -61,7 +61,7 @@ void MagicSpawnSmoke(void) {
             if (frame < 25) {
                 rate = 0x100;
             } else {
-                effect->state = -1;
+                effect->state = EFFECT_DONE;
                 return;
             }
         }
@@ -78,19 +78,19 @@ void MagicSpawnSmoke(void) {
 }
 
 void MagicDrawDust(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&effect->pos, effect->scale, 0);
     g_MagicDustSprite.frameIndex = effect->frame | 0x8000;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDustSprite, g_cDb->ot, 12, g_BattlePrim);
     if (++effect->frame >= (u8)g_MagicDustAnim.frameCount) {
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
     }
 }
 
 // Four frames with four clouds of dust each, when the ground breaks.
 void MagicSpawnDust(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     s32 rate;
 
@@ -104,7 +104,7 @@ void MagicSpawnDust(void) {
             child->scale = rand() % 0x3000 + 0x5000;
         }
         if (++effect->frame >= 4) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }

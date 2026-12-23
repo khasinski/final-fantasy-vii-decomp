@@ -6,7 +6,6 @@
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern MagicPuff g_MagicPuffs[PUFF_COUNT];
 extern void (*g_MagicPuffDraws[PUFF_COUNT])(MagicPuff* puff); // NULL: the puff is free
-extern s16 g_BattleEffectCount;
 
 // Moves and draws the particles; returns how many there are.
 s32 MagicUpdateParticles(void) {

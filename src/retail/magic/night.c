@@ -11,7 +11,7 @@
     work->farColor.g = g1;                                                                                       \
     work->farColor.b = b1
 
-void MagicDrawNightRing(void) {
+void MagicDrawRing(void) {
     MagicNightEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     SVECTOR rotation;
     MATRIX matrix;
@@ -69,7 +69,7 @@ void MagicDrawNightRing(void) {
     }
 }
 
-void MagicDrawNightSmoke(void) {
+void MagicDrawSmoke(void) {
     MagicNightEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     g_MagicSmoke.frameIndex = effect->frame | 0x8000;
@@ -130,7 +130,7 @@ void MagicDrawPillar(void) {
     }
 }
 
-void MagicUpdateNight(void) {
+void MagicUpdateAttack(void) {
     MagicNightEffect* effect;
     MagicNightEffect* child;
     MagicTrail* trail;
@@ -171,7 +171,7 @@ void MagicUpdateNight(void) {
         }
         size <<= 4;
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawNightSmoke)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
             child->pos = effect->pos;
             child->pos.vx += rand() % (spread * 2) - spread;
             child->pos.vy += rand() % (spread * 2) - spread;
@@ -181,7 +181,7 @@ void MagicUpdateNight(void) {
         }
     }
     if (effect->frame >= 50 && effect->frame < 65 && (effect->frame & 1)) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawNightRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos = effect->pos;
         child->angle = rand() % 0x1000;
         child->spin = rand() % 170 + 0x80;

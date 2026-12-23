@@ -1,25 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+extern TifaHitEffect g_BattleEffectSlots[];
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} TifaQueueEffect;
-
-extern TifaQueueEffect g_BattleEffectSlots[];
-extern u_long g_MagicTexture[];
-
+// Reads the textures of the effect again, some frames after the start.
 void MagicQueueVramReload(void) {
-    TifaQueueEffect* effect = CURRENT_EFFECT;
-    TifaVramEvent* event;
+    TifaHitEffect* effect = CURRENT_EFFECT;
+    LoadFileEvent* event;
 
     if (effect->frame >= 5) {
-        event = (TifaVramEvent*)BattleEventQueuePush(7);
-        event->mode = 0x1A;
-        event->data = g_MagicTexture;
+        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->file = 0x1A;
+        event->buffer = g_MagicTexture;
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

@@ -6,7 +6,7 @@ extern Vahamut2ModelWork* g_MagicRockWork;
 extern SVECTOR* g_MagicRockSpot;
 
 void MagicDrawRock(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 light;
 
@@ -20,7 +20,7 @@ void MagicDrawRock(void) {
             light = (frame << 12) / 5; // the darkness here
             g_MagicRockDesc.color = light;
         } else {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
@@ -41,7 +41,7 @@ void MagicDrawRock(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         if (effect->pos.vy > 0) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
         effect->pos.vz += effect->velocity.vz;
@@ -54,7 +54,7 @@ void MagicDrawRock(void) {
 
 // Rocks fall from the rising ground.
 void MagicSpawnRocks(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     s32 frame;
     s32 height;
@@ -82,7 +82,7 @@ void MagicSpawnRocks(void) {
                 count = 1;
                 fade = 0x200;
             } else {
-                effect->state = -1;
+                effect->state = EFFECT_DONE;
                 return;
             }
         }

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep3.h"
 
-extern s32 g_MagicTargets;
-extern s32 g_MagicTarget;
 extern MagicWeaponEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 

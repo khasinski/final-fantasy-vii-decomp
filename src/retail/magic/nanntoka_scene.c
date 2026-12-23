@@ -1,89 +1,21 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#include "nanntoka.h"
 
 #define ACTORS 10
 #define ACTOR_HIDDEN 2
 #define STAGE_HIDDEN 7
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 padC[8];
-    s16 step;
-    s16 pad1E;
-} MagicSceneEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 padC[4];
-    s16 angle;
-    s16 turn;
-    s16 pad18[2];
-    s16 scale;
-    s16 pad1E;
-} MagicPlanetEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pitch;
-    s16 pitchTurn;
-    s16 yaw;
-    s16 yawTurn;
-    s16 scale;
-    s16 model;
-} MagicRockEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 roll;
-    s16 rollTurn;
-    s16 yaw;
-    s16 yawTurn;
-    s16 scale;
-    s16 pad16[5];
-} MagicCloudEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[8];
-    s16 scale;
-    s16 growth;
-    s16 pad18[4];
-} MagicStarEffect;
-
-typedef union {
-    MagicSceneEffect scene;
-    MagicPlanetEffect planet;
-    MagicRockEffect rock;
-    MagicCloudEffect cloud;
-    MagicStarEffect star;
-} MagicPart;
-
 // In the scratchpad.
 #define DESC ((ModelRenderDesc*)0x1F800000)
 
-extern MagicPart g_BattleEffectSlots[];
 extern s32 g_MagicPlanetModel[];
 extern s32* g_MagicRockModels[];
 extern s32 g_MagicCloudModel[];
 extern s32 g_MagicStarModel[];
-extern s32 g_MagicCloudsLeft;
-extern s32 g_MagicHitTargets;
 extern u8 g_BattleStageHideFlags;
 
 void MagicDrawFlash(void);
-void MagicSelectScene(s32 scene);
+void MagicCopyScreen(s32 otz);
 
 void MagicDrawPlanet(void) {
     SVECTOR angles;
@@ -191,7 +123,7 @@ void MagicDrawCloud(void) {
         if (g_MagicCloudsLeft != 0) {
             BattleEffectRegister(MagicDrawFlash);
             g_MagicCloudsLeft = 0;
-            MagicSelectScene(6);
+            MagicCopyScreen(6);
         }
     }
     if (!g_BattlePaused) {

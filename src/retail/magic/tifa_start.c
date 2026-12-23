@@ -12,9 +12,6 @@ typedef struct {
 } TifaStartEffect;
 
 extern TifaStartEffect g_BattleEffectSlots[];
-extern u8 g_BattleMenuLocked;
-extern s32* g_MagicFlipSlot;
-extern s32 g_MagicTargetMask;
 
 s32 MagicTifaFirstTarget(s32 mask);
 void MagicTifaFlipPage(void);

@@ -1,17 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0ShockEffect;
-
-extern Vahamut0ShockEffect g_BattleEffectSlots[];
-
 // The shell of the explosion: grows for a second and fades from the sixth frame.
 void MagicDrawShock(void) {
-    Vahamut0ShockEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 scale;
 
@@ -23,7 +15,7 @@ void MagicDrawShock(void) {
             frame = (frame << 12) / 25;
             g_MagicShockModel.color = frame;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -48,7 +40,7 @@ void MagicDrawShock(void) {
 
 // The larger shell behind it, added to the picture instead of drawn over it.
 void MagicDrawShockGlow(void) {
-    Vahamut0ShockEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 scale = (((slot->frame << 12) / 40) * 0x2000) >> 12;
 
     g_MagicShockGlowWork->scale.vx = g_MagicShockGlowWork->scale.vy = g_MagicShockGlowWork->scale.vz = scale;
@@ -67,7 +59,7 @@ void MagicDrawShockGlow(void) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 40) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

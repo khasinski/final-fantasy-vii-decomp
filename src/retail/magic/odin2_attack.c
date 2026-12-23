@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -59,10 +57,7 @@ void MagicUpdateAttack(void) {
         if (frame == 9) {
             g_BattleStageHideFlags |= 0xF;
         }
-        goto next;
-    }
-    frame -= 10;
-    if (frame < 50) {
+    } else if ((frame -= 10) < 50) {
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClouds)];
             child->pos.vx = 0;
@@ -74,14 +69,8 @@ void MagicUpdateAttack(void) {
             child->pos.vz = -5000;
             BattleAkaoCommand(0x22, 0x40, 0x239, 0x23A, 0x23B);
         }
-        goto next;
-    }
-    frame -= 50;
-    if (frame < 25) {
-        goto next;
-    }
-    frame -= 25;
-    if (frame < 40) {
+    } else if ((frame -= 50) < 25) {
+    } else if ((frame -= 25) < 40) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawHorizon);
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFog)];
@@ -89,21 +78,12 @@ void MagicUpdateAttack(void) {
             child->pos.vy = -70;
             child->pos.vz = -904;
         }
-        goto next;
-    }
-    frame -= 40;
-    if (frame < 20) {
-        goto next;
-    }
-    frame -= 20;
-    if (frame < 25) {
+    } else if ((frame -= 40) < 20) {
+    } else if ((frame -= 20) < 25) {
         if (frame == 0) {
             BattleAkaoCommand(0x22, 0x40, 0x23C, 0x23D, 0x23E);
         }
-        goto next;
-    }
-    frame -= 25;
-    if (frame < 35) {
+    } else if ((frame -= 25) < 35) {
         if (frame == 0) {
             g_BattleStageHideFlags &= 0xF0;
             BattleFixedPointRampUpdateInit(0, 35);
@@ -114,10 +94,7 @@ void MagicUpdateAttack(void) {
             g_MagicPictureTo.y += g_MagicPictureTo.h;
             BattleEnqueueLoadImage(&g_MagicPictureTo, g_MagicPicture);
         }
-        goto next;
-    }
-    frame -= 35;
-    if (frame < 25) {
+    } else if ((frame -= 35) < 25) {
         if (frame == 18) {
             BattleEffectRegister(MagicDrawFlash);
             MagicToggleTargets();
@@ -128,10 +105,7 @@ void MagicUpdateAttack(void) {
         if (frame == 10) {
             BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
         }
-        goto next;
-    }
-    frame -= 25;
-    if (frame < 15) {
+    } else if ((frame -= 25) < 15) {
         if (frame == 8) {
             BattleEffectRegister(MagicDrawFlash);
             MagicToggleTargets();
@@ -142,10 +116,7 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
         }
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 15) {
+    } else if ((frame -= 15) < 15) {
         if (frame == 8) {
             BattleEffectRegister(MagicDrawFlash);
             MagicToggleTargets();
@@ -162,27 +133,19 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
         }
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 0) {
-        goto next;
-    }
-    if (frame < g_MagicCutLength) {
+    } else if ((frame -= 15) < 0) {
+        // never: every shorter time belongs to an act above
+    } else if (frame < g_MagicCutLength) {
         if (frame == g_MagicCutLength - 1) {
             g_BattleStageFade = 0;
         }
-        goto next;
-    }
-    frame -= g_MagicCutLength;
-    if (frame < 15) {
+    } else if ((frame -= g_MagicCutLength) < 15) {
         if (frame == 0) {
             BattleAkaoCommand(0x22, 0x40, 0x24A, 0x24B, 0x24C);
         }
-        goto next;
+    } else {
+        effect->startFrame = EFFECT_DONE;
     }
-    effect->startFrame = EFFECT_DONE;
-next:
     effect->frame++;
 }
 

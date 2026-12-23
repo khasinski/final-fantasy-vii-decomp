@@ -32,11 +32,11 @@ void MagicDrawArthurBeams(void) {
     if (frame < 5) {
         t = (frame << 12) / 5;
         g_MagicArthurBeamScale.m[0][0] = g_MagicArthurBeamScale.m[1][1] = g_MagicArthurBeamScale.m[2][2] =
-            (MagicEaseZero(t, 0x1F0) * 0x400) >> 12;
+            (MagicEaseCamera(t, 0x1F0) * 0x400) >> 12;
     } else if ((frame -= 5) < 20) {
         t = (frame << 12) / 20;
-        g_MagicArthurBeamScale.m[0][0] = 0x400 + ((0x7C00 * MagicEaseZero(t, -0x1F0)) >> 12);
-        g_MagicArthurBeamScale.m[1][1] = 0x400 + ((-0x400 * MagicEaseZero(t, 0x4FF)) >> 12);
+        g_MagicArthurBeamScale.m[0][0] = 0x400 + ((0x7C00 * MagicEaseCamera(t, -0x1F0)) >> 12);
+        g_MagicArthurBeamScale.m[1][1] = 0x400 + ((-0x400 * MagicEaseCamera(t, 0x4FF)) >> 12);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -56,7 +56,6 @@ void MagicDrawArthurBeams(void) {
 }
 
 // King Arthur, the last knight: descends and strikes all targets.
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateArthur(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
@@ -84,7 +83,7 @@ s32 MagicUpdateArthur(void) {
                 knight->pos.vx = 0;
                 knight->rot.vy = 0x800;
             }
-            t = MagicEaseZero((frame << 12) / 48, 0x180);
+            t = MagicEaseCamera((frame << 12) / 48, 0x180);
             knight->pos.vy = 10000 + ((-12000 * t) >> 12);
             knight->fade = 0x1000 - t;
             knight->scale = t;

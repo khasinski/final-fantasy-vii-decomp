@@ -2,7 +2,6 @@
 #include "garyu.h"
 #include "weapon_model.h"
 
-#define SMOKE_COUNT 140
 #define BURST_COUNT 48
 #define FLASH_FRAMES 4
 #define FLAG_HIDDEN 1
@@ -12,7 +11,6 @@
 #else
 #define LANDS(effect) 1
 #endif
-#define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)
 
 extern MagicTornadoParticle g_MagicSmoke[SMOKE_COUNT];
 extern MagicTornadoParticle g_MagicBurst[TARGET_COUNT][BURST_COUNT];

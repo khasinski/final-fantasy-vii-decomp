@@ -46,7 +46,6 @@ typedef struct {
 
 enum { MAGIC_FLAME_RED, MAGIC_FLAME_BLUE, MAGIC_FLAME_MIXED };
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define FLAME_COUNT 200
 #define STREAM_FRAMES 18
 #define HIT_FRAME 30

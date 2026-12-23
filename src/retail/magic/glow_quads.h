@@ -6,10 +6,10 @@
 #include <psxsdk/inline_c.h>
 
 // The work area holds other data between the fields used here, by overlay.
-#ifndef GLOW_UNK20_SIZE
-#define GLOW_UNK20_SIZE 8
-#define GLOW_UNK2_SIZE 104
-#define GLOW_UNK3_SIZE 132
+#ifndef GLOW_PAD20_SIZE
+#define GLOW_PAD20_SIZE 8
+#define GLOW_PAD_VERTICES_SIZE 104
+#define GLOW_PAD_SHADED_SIZE 132
 #endif
 
 typedef struct {
@@ -32,13 +32,13 @@ typedef struct {
     POLY_G4* prim;
     s32 header; // upper half of the word before the faces
     s32 area;
-    s32 unk18;
+    s32 pad18;
     s32 otz;
-    u8 unk20[GLOW_UNK20_SIZE];
+    u8 pad20[GLOW_PAD20_SIZE];
     SVECTOR v[4];
-    u8 unk2[GLOW_UNK2_SIZE];
+    u8 padVertices[GLOW_PAD_VERTICES_SIZE];
     CVECTOR shaded;
-    u8 unk3[GLOW_UNK3_SIZE];
+    u8 padShaded[GLOW_PAD_SHADED_SIZE];
     CVECTOR color;
     CVECTOR farColor;
 } GlowWork;

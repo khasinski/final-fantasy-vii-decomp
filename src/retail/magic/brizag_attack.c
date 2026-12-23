@@ -1,30 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 angles[2];
-    s16 scale;
-    s16 pad12;
-    s16 length;
-    s16 speed;
-    s16 burst; // or a duration
-    s16 step;
-    s16 pad1C[2];
-} MagicIceEffect;
-
 extern MagicIceEffect g_BattleEffectSlots[];
 // All words of a slot but the first one.
 #define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->pos)[i] = ((s32*)&(from)->pos)[i]
 
 extern MagicIceEffect g_MagicPillars[18]; // startFrame: when to add it
-extern s32 g_MagicIce[];
-extern s32 g_MagicTargets;
-extern SVECTOR g_MagicCenter;
 extern u8 g_MagicTim[];
 extern MagicIceEffect* g_MagicPageTask;
 

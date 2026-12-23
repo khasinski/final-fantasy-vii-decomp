@@ -14,7 +14,7 @@ typedef struct NanntokaCopyPrim {
     s16 h;
 } NanntokaCopyPrim;
 
-void MagicNanntokaCopyScreen(s32 otz) {
+void MagicCopyScreen(s32 otz) {
     NanntokaCopyPrim* prim = (NanntokaCopyPrim*)g_MagicPrimBuffer;
     s16 dispX;
     s16 dispY;

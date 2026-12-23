@@ -2,8 +2,6 @@
 // aeroga
 #include "aeroga.h"
 
-extern s16 g_MagicBrightness;
-extern s16 g_MagicFinished;
 extern s16 g_MagicSpiralHeights[SPIRAL_COUNT];
 
 void MagicUpdateWind(void) {

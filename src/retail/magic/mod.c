@@ -4,7 +4,6 @@
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffAnims[3];
 extern s16 g_MagicTrailCursor;
-extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
 extern ModelRenderDesc g_MagicSegment;
 extern s32* g_MagicSegmentModels[SEGMENT_COUNT];
 extern s32* g_MagicHeadModels[4];

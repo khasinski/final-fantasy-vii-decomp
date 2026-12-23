@@ -1,17 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0GleamEffect;
-
-extern Vahamut0GleamEffect g_BattleEffectSlots[];
-
 // A turning gleam behind the face that flashes up after ten frames.
 void MagicDrawGleam(void) {
-    Vahamut0GleamEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame;
 
     if (slot->frame == 0) {
@@ -37,7 +29,7 @@ void MagicDrawGleam(void) {
             g_MagicGleamWork->scale.vx = g_MagicGleamWork->scale.vy = g_MagicGleamWork->scale.vz =
                 ((0x1000 - frame) * 0x400) >> 12;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

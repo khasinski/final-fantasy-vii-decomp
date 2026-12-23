@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 enum {
     KNIGHT_FILE_FIRST = 0xB, // of the 13 knights
     KNIGHT_FILE_TEXTURES = 0x19,
@@ -15,66 +13,25 @@ typedef struct {
     s16 pad0A[11];
 } KnightSequenceEffect;
 
-typedef struct {
-    s16 pad00[6];
-    u_long* dest;
-    s16 file;
-} KnightLoadEvent;
-
 extern KnightSequenceEffect g_BattleEffectSlots[];
-extern u8 g_BattleStageHideFlags;
-extern SVECTOR g_MagicKnightPlaceRot;
-extern MATRIX g_MagicCasterPlace;
+extern SVECTOR g_MagicPlaceAngle;
 extern u_long g_MagicKnightFileA[];
 extern u_long* g_MagicKnightFiles[2]; // one is shown while the other is loaded
 extern s32 g_MagicKnightSlot;
-extern KnightModel g_MagicKnightModels[2];
 extern u8 g_MagicTunnelPrims[2][0x5A00];
 extern s32 g_MagicTunnelPage;
-extern s32 g_MagicTunnelDrawn;
-extern void* g_MagicTunnelPrim;
-extern s16 g_MagicHiddenUnits;
-extern s16 g_MagicFollowers;
-extern u8 g_MagicSavedFlags[];
-extern u8 g_MagicLeaders[];
 extern s16 g_MagicKnightsCamera[];
 
-void BattleWaitCdrom(void);
 void BattleFadeInAfterSummon(void);
 void BattleEnqueueLoadImage(RECT* rect, u_long* data);
 void MagicSpawnShake(s32 amplitude, s32 end, s32 frames, s32 fade);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void MagicSpawnFallingTarget(s32 index);
-void MagicUpdatePortal(void);
-void MagicSpawnDebris(void);
-void MagicUpdatePillar(void);
-void MagicUpdateFirstKnight(void);
-void MagicUpdateKnight2(void);
-s32 MagicUpdateKnight3(void);
-s32 MagicUpdateKnight4(void);
-s32 MagicUpdateKnight5(void);
-s32 MagicUpdateKnight6(void);
-s32 MagicUpdateKnight7(void);
-s32 MagicUpdateKnight8(void);
-s32 MagicUpdateKnight9(void);
-s32 MagicUpdateKnight10(void);
-s32 MagicUpdateKnight11(void);
-s32 MagicUpdateKnight12(void);
-s32 MagicUpdateArthur(void);
-void MagicStartTunnelA(void);
-void MagicStartTunnelB(void);
-void MagicStartTunnelRays(void);
-void MagicStartTunnelMist(void);
-void MagicStartTunnelPulse(void);
-void MagicStartTunnelCore(void);
-void MagicStartInRays(void);
-void MagicDrawShatter(void);
 
 void MagicLoadKnightFile(s32 file, u_long* dest) {
-    KnightLoadEvent* event = (KnightLoadEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+    LoadFileEvent* event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
 
     event->file = file;
-    event->dest = dest;
+    event->buffer = dest;
 }
 
 void MagicPlayDelayedSounds(void) {
@@ -122,7 +79,7 @@ void MagicUpdateKnights(void) {
     g_MagicTunnelPrim = g_MagicTunnelPrims[g_MagicTunnelPage];
     g_MagicTunnelPage ^= 1;
     effect = CURRENT_EFFECT;
-    CompMatrix(&g_BattleWorldView.m, &g_MagicCasterPlace, &g_MagicView);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < 5) {
@@ -373,10 +330,10 @@ void MagicStart(s16 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &center);
     if (center.vz < g_BattleModels[caster].rootTrans.vz) {
-        g_MagicKnightPlaceRot.vy = 0x800;
+        g_MagicPlaceAngle.vy = 0x800;
     }
-    RotMatrixYXZ(&g_MagicKnightPlaceRot, &g_MagicCasterPlace);
-    g_MagicCasterPlace.t[2] = center.vz;
+    RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
+    g_MagicPlace.t[2] = center.vz;
     g_MagicHiddenUnits = g_MagicTargets;
     g_MagicFollowers = 0;
     for (i = 4; i < 10; i++) {
@@ -393,7 +350,7 @@ void MagicStart(s16 targets, s32 caster) {
         }
     }
     BattleEffectRegister(MagicUpdateKnights);
-    MagicSpawnCamera(g_MagicKnightsCamera, &g_MagicCasterPlace, caster);
+    MagicSpawnCamera(g_MagicKnightsCamera, &g_MagicPlace, caster);
     g_BattleStageHideFlags |= 8;
     // Left from a debugging print.
     ((void (*)())SysNop)(&g_BattleModels[4].rootTrans, &g_BattleModels[5].rootTrans);

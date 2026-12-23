@@ -6,7 +6,6 @@
 #else
 #define STAR_END 25
 #endif
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;

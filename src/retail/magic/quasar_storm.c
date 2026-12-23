@@ -1,33 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "quasar.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicQuasarEffect;
-
-extern MagicQuasarEffect g_BattleEffectSlots[];
 extern s16 g_MagicStormLevel;
 extern VECTOR g_MagicStormScale;
 extern ModelRenderDesc g_MagicStorm;
 extern s32* g_MagicStormModels[10];
 extern s32 g_MagicStormGlowModel[];
 extern s32 g_MagicStormVeilModel[];
-extern MATRIX g_MagicDirection;
-extern s16 g_MagicDistance;
-
-void MagicDrawDust(void);
-void MagicDrawRock(void);
 
 // Puts the storm at the effect, turned by "rotation".
 #define SET_STORM_VIEW()                                                                                              \

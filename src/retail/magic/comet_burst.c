@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "comet.h"
 
 #ifndef BURST_SCALE
 #define BURST_SCALE 0x2800
@@ -16,7 +14,6 @@ typedef struct {
 } MagicBurstEffect;
 
 extern MagicBurstEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
 extern SpriteRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstFrameCount;
 

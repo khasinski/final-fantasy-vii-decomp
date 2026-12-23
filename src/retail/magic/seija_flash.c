@@ -1,23 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "seija.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[3];
-    s16 kind;
-    s16 pad1C;
-    s16 caster;
-} MagicSwordEffect;
-
-extern MagicSwordEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim* g_MagicFlashFrames[];
-extern void* g_BattlePrim;
 
 void MagicDrawFlash(void) {
     MagicSwordEffect* effect = CURRENT_EFFECT;

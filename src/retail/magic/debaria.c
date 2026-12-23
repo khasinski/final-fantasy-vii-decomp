@@ -15,7 +15,6 @@ typedef struct {
     s16 pad16[5];
 } MagicBarrierEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define FLASH_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicBarrierEffect g_BattleEffectSlots[];

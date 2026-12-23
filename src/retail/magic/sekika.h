@@ -16,7 +16,6 @@ typedef struct {
     s16 pad1E;
 } MagicStoneEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SHARD_COUNT 128
 #define BREAK_FRAME 30
 
@@ -27,5 +26,8 @@ void MagicDrawDust(void);
 void MagicInitShards(void);
 void MagicMoveShards(void);
 void MagicUpdatePath(void);
+void MagicDrawPuff(void);
+void MagicDrawStatue(void);
+void MagicUpdateSparks(void);
 
 #endif

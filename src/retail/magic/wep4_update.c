@@ -10,16 +10,6 @@ extern s32 g_MagicImpactTargets;
 extern MagicEruptionEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
-void MagicThrowTarget(void);
-void MagicDrawRock(void);
-void MagicDrawRing(void);
-void MagicDrawGreenPillar(void);
-void MagicDrawBluePillar(void);
-void MagicDrawWhitePillar(void);
-void MagicSprayLeft(void);
-void MagicSprayRight(void);
-void MagicSprayGround(void);
-
 void MagicUpdate(void) {
     MagicEruptionEffect* effect;
     MagicEruptionEffect* child;

@@ -1,11 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "biora.h"
-
-extern SVECTOR g_MagicCenter;
-extern s32 g_MagicTargets;
-extern u8 g_BattleEffectOnlyAction;
-extern u_long g_MagicTexture[];
-extern u_long g_MagicSplashTexture[];
+#include "bioga2.h"
 
 void MagicUpdateBioga(void);
 

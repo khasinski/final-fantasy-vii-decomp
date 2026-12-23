@@ -1,22 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 pad14[5];
-    s16 caster;
-} MagicGlowEffect;
-
-extern MagicGlowEffect g_BattleEffectSlots[];
-extern s16 g_MagicTargets;
-extern SVECTOR g_MagicCenter;
-extern u_long g_MagicTexture[];
+#include "gaishu.h"
 
 void MagicDrawDome(void);
 void MagicDrawRing(void);

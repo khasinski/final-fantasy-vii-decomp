@@ -1,25 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR turn;
-    s16 pad14;
-    s16 phase;
-    s16 phaseStep;
-    s16 radius;
-    s16 pad1C[2];
-} MagicSickleEffect;
+#include "kama.h"
 
 #ifndef SICKLE_FLAGS
 #define SICKLE_FLAGS 0
 #endif
 
-extern MagicSickleEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicSickle; // before the code: only this descriptor refers to the model
 extern VECTOR g_MagicSickleScale;
 

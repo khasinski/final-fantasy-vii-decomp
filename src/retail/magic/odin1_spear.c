@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -60,10 +58,7 @@ void MagicDrawSpear(void) {
 
     if (frame < 162) {
         matrix = hand;
-        goto draw;
-    }
-    frame -= 162;
-    if (frame < 18) {
+    } else if ((frame -= 162) < 18) {
         if (frame == 0) {
             BattleComputeRelativeMatrix(&g_MagicView, hand, &g_MagicSpearMatrix);
             effect->pos.vx = g_MagicSpearMatrix.t[0];
@@ -89,10 +84,7 @@ void MagicDrawSpear(void) {
         ScaleMatrix(&g_MagicSpearWork->matrix, &g_MagicSpearWork->scale);
         g_MagicSpearHasTrail = 0;
         matrix = &g_MagicSpearWork->matrix;
-        goto draw;
-    }
-    frame -= 18;
-    if (frame < 35) {
+    } else if ((frame -= 18) < 35) {
         if (frame == 0) {
             g_MagicSpearWork->vector.vx = 0x540;
             g_MagicSpearWork->vector.vy = 0;
@@ -123,17 +115,12 @@ void MagicDrawSpear(void) {
         g_MagicSpearOffset.t[1] = 0xA79 - ((g_MagicSpearWork->scale.vy * 0xA79) >> 12);
         CompMatrix(&g_MagicSpearWork->matrix, &g_MagicSpearOffset, &g_MagicSpearWork->matrix);
         matrix = &g_MagicSpearWork->matrix;
-        goto draw;
-    }
-    frame -= 35;
-    if (frame < 45) {
+    } else if ((frame -= 35) < 45) {
         if (!g_BattlePaused) {
             effect->frame++;
         }
         return;
-    }
-    frame -= 45;
-    if (frame < 35) {
+    } else if ((frame -= 45) < 35) {
         if (frame == 0) {
             g_MagicSpearMatrix.t[0] = 0;
             g_MagicSpearMatrix.t[1] = -17700;
@@ -149,12 +136,10 @@ void MagicDrawSpear(void) {
         }
         CompMatrix(&g_MagicView, &g_MagicSpearMatrix, &g_MagicSpearWork->matrix);
         matrix = &g_MagicSpearWork->matrix;
-        goto draw;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
     }
-    effect->startFrame = EFFECT_DONE;
-    return;
-
-draw:
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicSpear, g_cDb->ot, 12, g_BattlePrim);

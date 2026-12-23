@@ -4,6 +4,10 @@
 extern s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 extern void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
+// satan 0x4454: two instructions. The original ends a basic block after it stores the distance. The bytes are right if
+// a test follows whose result is overwritten by the speed, such as "if (length < 0) length = -length;" or any other
+// limit of `length` by a constant, so the original probably held one. Which one cannot be seen in the code.
+// Volatile fields of SatanSpirit (up to three of eight at a time) do not give it.
 // Turns the spirit towards its target by no more than it can, and moves it on.
 void MagicMoveSpirit(SatanSpirit* spirit) {
     VECTOR axis;

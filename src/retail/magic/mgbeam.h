@@ -16,7 +16,6 @@ typedef struct {
     s16 pad1E;
 } MagicBeamEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define FLIGHT_FRAMES 8
 
 extern MagicBeamEffect g_BattleEffectSlots[];

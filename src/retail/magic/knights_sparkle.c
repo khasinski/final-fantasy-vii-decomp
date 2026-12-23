@@ -1,25 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[6];
-} MagicSpriteEffect;
-
-extern MagicSpriteEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
+extern KnightSpriteEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteAnim g_MagicSparkleFrames;
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-
+// A sparkle that flies on at the same speed.
 void MagicDrawSparkle(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    KnightSpriteEffect* effect = CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&effect->pos, 0x1000, 0);
     g_MagicSparkle.frameIndex = effect->frame;

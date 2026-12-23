@@ -5,7 +5,6 @@
 
 #define SPARK_COUNT 200
 #define TARGET_COUNT 10
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;
@@ -29,5 +28,8 @@ typedef struct {
 
 extern MagicPollenEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
+
+void MagicUpdatePollen(void);
+void MagicDrawCone(void);
 
 #endif

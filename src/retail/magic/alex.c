@@ -34,7 +34,7 @@ void MagicUpdateAlexander(void) {
     s32 angle;
     s32 distance;
 
-    CompMatrix(&g_BattleWorldView.m, &g_MagicScene, &g_MagicView);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (g_BattlePaused) {
         return;
     }
@@ -58,8 +58,8 @@ void MagicUpdateAlexander(void) {
             event = (AlexEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->start.Pos.vx = 0;
             event->start.Pos.vy = 20000;
-            event->start.Pos.vz = g_MagicScene.t[2];
-            event->start.RotY = g_MagicSceneRotation.vy + 0x800;
+            event->start.Pos.vz = g_MagicPlace.t[2];
+            event->start.RotY = g_MagicPlaceAngle.vy + 0x800;
         }
         if (frame == 29) {
             g_BattleModels[ALEX_MODEL].colorR = g_BattleModels[ALEX_MODEL].colorG =

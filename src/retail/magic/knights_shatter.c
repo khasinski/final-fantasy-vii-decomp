@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SHARD_COUNT 273
 #define SHARD_ROWS 25
 #define OUT_OF_RANGE(x) ((u32)((x) + 0x4000) > 0x8000)
@@ -60,8 +59,6 @@ extern ModelRenderDesc g_MagicShardRender;
 extern s32 g_MagicShardPage;
 extern TILE g_MagicShardTiles[2];
 extern KnightShatterWork* g_MagicShatterWork;
-extern s16 g_MagicHiddenUnits;
-extern u8 g_MagicSavedFlags[];
 
 void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim);
 void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, MATRIX* mats, u32* colors);

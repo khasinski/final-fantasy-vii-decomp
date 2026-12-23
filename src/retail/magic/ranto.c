@@ -4,7 +4,6 @@
 #define ROUND_COUNT 8
 #define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 #define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;
@@ -30,7 +29,6 @@ extern s16 g_MagicRoundFrames[ROUND_COUNT];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
-extern void* g_BattlePrim;
 extern u_long g_MagicTexture[];
 
 void MagicDrawDust(void) {

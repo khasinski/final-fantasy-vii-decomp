@@ -24,7 +24,7 @@ extern VECTOR* g_MagicDebrisWay;
 #define OUT_OF_RANGE(x) ((x) < -0x4000 || (x) > 0x4000)
 
 void MagicDrawDebris(void) {
-    Vahamut2Debris* debris = (Vahamut2Debris*)SELF;
+    Vahamut2Debris* debris = (Vahamut2Debris*)CURRENT_EFFECT;
     s32 frame = debris->frame;
     s32 t;
 
@@ -62,7 +62,7 @@ void MagicDrawDebris(void) {
 
 // The beam draws rocks from the ground towards the ball and then blows them away.
 void MagicSpawnDebris(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Debris* debris;
     s32 force;
     s32 i;
@@ -97,7 +97,7 @@ void MagicSpawnDebris(void) {
             debris->tumble = g_MagicTumble;
         }
         if (++effect->frame >= 40) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }

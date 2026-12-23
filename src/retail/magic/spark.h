@@ -24,7 +24,6 @@ typedef struct {
     s16 count;
 } MagicShake;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SPARK_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicSparkEffect g_BattleEffectSlots[];

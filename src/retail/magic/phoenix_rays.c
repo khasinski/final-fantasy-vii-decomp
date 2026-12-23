@@ -1,12 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "gte_stdp.h"
 #include "phoenix.h"
 #include <psxsdk/inline_o.h>
-
-#define gte_stdp(r1)                                                                                                   \
-    {                                                                                                                  \
-        __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
-        __asm__ volatile("swc2  $8,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                                \
-    }
 
 #define CLIP_FLAGS 0x60000
 

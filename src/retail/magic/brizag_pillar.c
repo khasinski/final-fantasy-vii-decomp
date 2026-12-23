@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "brizag.h"
 #include "gte_far_color.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;
@@ -50,7 +48,6 @@ typedef struct {
 #define COLOR_WORD(color) (*(s32*)&(color))
 
 extern MagicPillarEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicCenter;
 extern s32 g_MagicPillarColors[];
 
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : (value) > (high) ? (high) : (value))

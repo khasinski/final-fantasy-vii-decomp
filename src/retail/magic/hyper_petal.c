@@ -2,7 +2,6 @@
 #include "hyper.h"
 
 extern void* g_BattlePrim;
-extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 extern SpriteRenderDesc g_MagicSpark;
 extern s32 g_MagicSparkFrames;
 extern SVECTOR g_MagicRingAngles;

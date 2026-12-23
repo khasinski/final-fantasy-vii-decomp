@@ -1,14 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern u_long g_MagicTexture[];
-extern u8* g_MagicPrimBase; // the pages of primitives lie behind the textures
 extern RECT g_MagicClutRect;
-extern u32 g_MagicClutData[];
+extern u_long g_MagicClutData[];
 
-void BattleEnqueueLoadImage(RECT* rect, u32* data);
-void MagicBuildCircle(s32 count, s32 radius);
-void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);
+void BattleEnqueueLoadImage(RECT* rect, u_long* data);
 
 void MagicStart(void) {
     u_long* tex = g_MagicTexture;

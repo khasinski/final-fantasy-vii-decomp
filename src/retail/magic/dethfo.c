@@ -3,7 +3,6 @@
 
 #define TARGET_COUNT 10
 #define SCREEN_LINES 166
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 
 typedef struct {
@@ -24,7 +23,7 @@ typedef struct {
 extern MagicDeathEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicSpark;
 extern s32 g_MagicSphere[];
-extern s16 g_MagicSine[1025]; // the first quarter
+extern s16 g_MagicSines[1025]; // the first quarter
 extern s32 g_MagicTarget;
 extern MagicDeathEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
@@ -113,14 +112,14 @@ s32 MagicSine(s32 angle) {
     angle &= 0xFFF;
     if (angle < 0x800) {
         if (angle < 0x400) {
-            return g_MagicSine[angle];
+            return g_MagicSines[angle];
         }
-        return g_MagicSine[0x800 - angle];
+        return g_MagicSines[0x800 - angle];
     }
     if (angle >= 0xC00) {
-        return -g_MagicSine[0x1000 - angle];
+        return -g_MagicSines[0x1000 - angle];
     }
-    return -g_MagicSine[angle - 0x800];
+    return -g_MagicSines[angle - 0x800];
 }
 
 // The texture page, line after line, each moved along a wave.

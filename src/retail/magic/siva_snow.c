@@ -15,7 +15,6 @@ extern SpriteRenderDesc g_MagicSparkle;
 extern u8 g_MagicSparkleFrames[]; // the sprite's data, with the count at the head
 extern ModelRenderDesc g_MagicSnowflake;
 extern IceWork* g_MagicSnowflakeWork;
-extern SVECTOR g_MagicHandPos;
 
 s32 MagicEaseCamera(s32 progress, s32 strength);
 

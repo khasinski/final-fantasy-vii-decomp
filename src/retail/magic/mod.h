@@ -16,7 +16,6 @@ typedef struct {
     s16 caster;
 } MagicSerpentEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define TRAIL_LENGTH 16
 #define SEGMENT_COUNT 14
 #define FULL_LEVEL 16
@@ -25,9 +24,10 @@ typedef struct {
 #define RING_COUNT 32
 
 extern MagicSerpentEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
 
 void MagicDrawPuff(void);
-void MagicUpdate(void);
+void MagicUpdateAttack(void);
 void MagicDrawSerpent(void);
 void MagicDrawShadow(void);
 void MagicDrawRing(void);

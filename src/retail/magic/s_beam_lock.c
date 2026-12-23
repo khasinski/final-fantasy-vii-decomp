@@ -65,7 +65,7 @@ void MagicDrawCrosshair(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     RotTransPers(pos, (long*)screen, depth, flag);
     if (!(*flag & CLIPPED)) {
-        line = g_MagicPrim;
+        line = g_MagicPrimBuffer;
         *(s32*)line = 0x3000000;
         *(s32*)&line->r0 = 0x40FFFFFF;
         line->x0 = line->x1 = screen->vx;
@@ -95,7 +95,7 @@ void MagicDrawCrosshair(void) {
         }
         line->x1 = high;
         AddPrim(&g_cDb->otFront[1], line);
-        g_MagicPrim = line + 1;
+        g_MagicPrimBuffer = line + 1;
     }
     if (!g_BattlePaused) {
         slot->frame++;
@@ -156,21 +156,21 @@ void MagicDrawCorners(void) {
         g_MagicCornerModel.flags = 0xA0;
         SetRotMatrix(&g_MagicCornerMat);
         SetTransMatrix(&g_MagicCornerMat);
-        g_MagicPrim = BattleModelAddPrims(&g_MagicCornerModel, &g_cDb->otFront[1], 0, g_MagicPrim);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCornerModel, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
         g_MagicCornerMat.t[0] = (screen->vx - x) * 8;
         g_MagicCornerModel.flags |= MODEL_MIRROR_X;
         SetTransMatrix(&g_MagicCornerMat);
-        g_MagicPrim = BattleModelAddPrims(&g_MagicCornerModel, &g_cDb->otFront[1], 0, g_MagicPrim);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCornerModel, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
         g_MagicCornerMat.t[1] = (screen->vy + y) * 8;
         g_MagicCornerModel.flags |= MODEL_MIRROR_Y;
         SetRotMatrix(&g_MagicCornerMat);
         SetTransMatrix(&g_MagicCornerMat);
-        g_MagicPrim = BattleModelAddPrims(&g_MagicCornerModel, &g_cDb->otFront[1], 0, g_MagicPrim);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCornerModel, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
         g_MagicCornerMat.t[0] = (screen->vx + x) * 8;
         g_MagicCornerModel.flags &= ~MODEL_MIRROR_X;
         SetRotMatrix(&g_MagicCornerMat);
         SetTransMatrix(&g_MagicCornerMat);
-        g_MagicPrim = BattleModelAddPrims(&g_MagicCornerModel, &g_cDb->otFront[1], 0, g_MagicPrim);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCornerModel, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         slot->frame++;
@@ -215,12 +215,12 @@ void MagicDrawNumbers(void) {
         SetRotMatrix(&g_MagicNumberMat);
         SetTransMatrix(&g_MagicNumberMat);
         g_MagicNumberDesc.frameIndex = 0;
-        g_MagicPrim = BattleSpriteAnimAdd(&g_MagicNumberDesc, &g_cDb->otFront[1], 0, g_MagicPrim);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNumberDesc, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
         g_MagicNumberMat.t[0] = (screen->vx - x) * 8;
         g_MagicNumberMat.t[1] = (screen->vy - y) * 8;
         SetTransMatrix(&g_MagicNumberMat);
         g_MagicNumberDesc.frameIndex = 1;
-        g_MagicPrim = BattleSpriteAnimAdd(&g_MagicNumberDesc, &g_cDb->otFront[1], 0, g_MagicPrim);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNumberDesc, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         slot->frame++;

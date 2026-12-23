@@ -2,7 +2,6 @@
 #include "weapon_model.h"
 
 #define CHARGE_FRAMES 22
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame; // of a spark: its picture

@@ -37,8 +37,6 @@ typedef struct {
     s32 color;
 } MagicRibbonWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicRibbonEffect g_BattleEffectSlots[];
 extern MagicSparkleAnim g_MagicSparkles;
 extern s32 g_MagicRibbonCount;

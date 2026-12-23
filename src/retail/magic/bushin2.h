@@ -10,7 +10,7 @@ typedef struct {
 
 // One layout for the tasks of the attack. The drawing units name the fields after their own use.
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR vel; // or a rotation
@@ -26,7 +26,7 @@ typedef struct {
 
 // The drops have slots of their own.
 typedef struct {
-    s16 state; // 1 while in use, EFFECT_DONE at its end
+    s16 startFrame; // 1 while in use, EFFECT_DONE at its end
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -35,6 +35,8 @@ typedef struct {
     s16 length;
     s16 pad1A[3];
 } MagicDrop;
+
+#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 
 extern ModelRenderDesc g_MagicRingModelA;
 extern ModelRenderDesc g_MagicRingModelB;
@@ -64,7 +66,8 @@ extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern s16 g_MagicDropIndex;
 extern s16 g_MagicDone;
 extern s16 g_MagicCaster;
-extern void* g_BattlePrim;
+extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
+extern u8 g_BattleMenuLocked;
 
 void MagicDrawVortex(s16 alpha);
 void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count);

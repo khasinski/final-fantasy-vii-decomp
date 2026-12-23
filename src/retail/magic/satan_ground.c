@@ -1,16 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan_ground.h"
 #include "spad_stack.h"
-#include <psxsdk/inline_c.h>
-
-// Of the SDK's inline macros.
-#define gte_SetFarColor(r, g, b)                                                                                       \
-    __asm__ volatile("sll $12,%0,4;"                                                                                   \
-                     "sll $13,%1,4;"                                                                                   \
-                     "sll $14,%2,4;"                                                                                   \
-                     "ctc2 $12,$21;"                                                                                   \
-                     "ctc2 $13,$22;"                                                                                   \
-                     "ctc2 $14,$23" : : "r"(r), "r"(g), "r"(b) : "$12", "$13", "$14")
+#include "gte_far_color.h"
 
 static void* AddFacesFT3(GroundWork* work, u8* pool, u16* list, s32 depth) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
