@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
-#include "dethper.h"
+#include "seald.h"
 
 // The pieces of a seal fly together around the target, then the finished seal flashes, turns
 // and fades out.
@@ -19,8 +19,6 @@ typedef struct {
     s16 pad1C[2];
 } MagicSealEffect;
 
-#define FLIGHT_FRAMES 12
-
 extern MagicSealEffect g_BattleEffectSlots[];
 extern s32 g_MagicGlowModel[];
 extern s32 g_MagicSealModel[];
@@ -29,8 +27,6 @@ extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
-void MagicScatterModel(ShatterWork* work);
-void* MagicAddScatteredModel(ShatterWork* work, s32 frame);
 
 void MagicDrawGlow(void) {
     MagicSealEffect* effect = CURRENT_EFFECT;

@@ -181,7 +181,7 @@ onpa dispatch flip_8000 onpa
 onsen dispatch eruption eruption_path_steam eruption_start flip path
 osen dispatch flip impact_battle_exact_1000 scene_matrix osen_start osen_impact osen
 otsunami dispatch flip sequence_water wave wave_start wave_surface
-phoenix camera dispatch_data duration ease script sprite phoenix_sparkle model_prims_lit phoenix_blaze phoenix_burst phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_rise phoenix_start phoenix_wave phoenix_render_target phoenix_sky phoenix_sequence
+phoenix camera dispatch_data duration ease script sprite phoenix_sparkle model_prims_lit phoenix_blaze phoenix_burst phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_rise phoenix_start phoenix_wave phoenix_render_target phoenix_ground phoenix_sequence
 pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start pink_sparks
 punch fist fist_launch fist_start flip fist_update
 q_ketsu drain_blood drain_drop flip impact impact_exact
@@ -242,7 +242,7 @@ threat dispatch flip_large threat_start threat
 thunder2 debris_short dispatch path_9 sequence_geki shockwave tail thunder2_spike flip_fade thunder2_bolt thunder2_start thunder2
 thundg1 dispatch bolt
 thundg2 bolt_shower dispatch
-tifa dispatch_data geometry variants_combo world_line tifa_extent tifa_flash tifa_poly_g3 tifa_poly_ft tifa_project_tri tifa_transform tifa_fan tifa_circle tifa_hit_fx tifa_shockwave tifa_rings tifa_meteor_rock tifa_waterkick tifa_dolphin tifa_debris tifa_finalheaven tifa_init tifa_flip tifa_flash_orb tifa_charge_orb trail tifa_arc_trail tifa_hit_burst tifa_render_target tifa_somersault tifa_sweep tifa_trail_draw tifa_waterkick_trail tifa_carry_target tifa_meteodrive tifa_rise_spark tifa_throw_target tifa_waterkick_main tifa_charge_line tifa_final_heaven tifa_heaven_target tifa_meteor_strike tifa_start tifa_sweep2 tifa_dolphin_blow
+tifa dispatch_data geometry variants_combo world_line model_extent tifa_flash tifa_poly_g3 tifa_poly_ft tifa_project_tri tifa_transform tifa_fan tifa_circle tifa_hit_fx tifa_shockwave tifa_rings tifa_meteor_rock tifa_waterkick tifa_dolphin tifa_debris tifa_heaven_pillar tifa_init tifa_flip tifa_flash_orb tifa_charge_orb trail tifa_arc_trail tifa_hit_burst tifa_render_target tifa_somersault tifa_sweep tifa_trail_draw tifa_waterkick_trail tifa_carry_target tifa_meteodrive tifa_rise_spark tifa_throw_target tifa_waterkick_main tifa_charge_line tifa_final_heaven tifa_heaven_target tifa_meteor_strike tifa_start tifa_sweep2 tifa_dolphin_blow
 timedmg dispatch timedmg_project timedmg_grid timedmg_clock timedmg_start timedmg_mesh timedmg_mesh_init timedmg_ring timedmg_ripple
 titan camera dispatch_data duration ease script titan_spark model_prims_plain_o titan_shards titan_pieces titan_dust titan_rock titan_burst titan_shake titan_attack titan_start titan_page titan_sequence titan_aim_stones titan_flash titan_lift titan_ring
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
@@ -263,7 +263,7 @@ veget flip_large launch_0 veget
 w_wind flip_large w_wind w_wind_start
 wall dispatch flip_large wall wall_start
 wep3 dispatch select geometry_272 wep3 wep3_update wep3_start trail_272
-wep4 dispatch select wep4 wep4_spray wep4_update
+wep4 dispatch select wep4_extent wep4 wep4_spray wep4_update
 whirl dispatch launch_90 whirl
 wlaser dispatch flip sequence_geki wlaser
 wpba geometry select weapon_ba weapon_start wpba
