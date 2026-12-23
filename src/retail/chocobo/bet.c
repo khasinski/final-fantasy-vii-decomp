@@ -63,7 +63,7 @@ const SPRT g_ChocoboResultSprites[] = {
     {                                                                                                                  \
         ChocoboGpuBuffer* gfx;                                                                                         \
                                                                                                                        \
-        g_ChocoboGpuPtr.index ^= 1;                                                                                    \
+        g_ChocoboDrawState.index ^= 1;                                                                                    \
         gfx = &g_ChocoboBuffers[0];                                                                                    \
         if (g_ChocoboCurBuf == &g_ChocoboBuffers[0]) {                                                                 \
             gfx++;                                                                                                     \
@@ -72,13 +72,13 @@ const SPRT g_ChocoboResultSprites[] = {
         ClearOTagR(gfx->ot, LEN(gfx->ot));                                                                             \
         ClearOTagR(g_ChocoboCurBuf->menuOt, 1);                                                                        \
         SysMenuSetOtag(g_ChocoboCurBuf->menuOt);                                                                       \
-        if (g_ChocoboGpuPtr.index) {                                                                                   \
+        if (g_ChocoboDrawState.index) {                                                                                   \
             SysMenuSetPoly(&g_MenuPolyBuffers[0][0x1000]);                                                             \
         } else {                                                                                                       \
             SysMenuSetPoly(g_MenuPolyBuffers[0]);                                                                      \
         }                                                                                                              \
         g_ChocoboPrimCount = 0;                                                                                        \
-        g_ChocoboGpuPtr.cur = g_ChocoboCurBuf;                                                                         \
+        g_ChocoboDrawState.cur = g_ChocoboCurBuf;                                                                         \
     }
 
 #define BET_DRAW_BACKGROUND()                                                                                          \
@@ -113,7 +113,7 @@ void ChocoboBetMenu(void) {
     g_ChocoboPreviewY = 240;
     g_ChocoboPreviewX = 320;
     slot = 0;
-    ChocoboSetPrizeTable();
+    ChocoboDealPrizes();
     g_ChocoboBetColumn = g_ChocoboBetRow = 0;
     g_ChocoboBetBlink = 0;
     g_ChocoboBetCursorVisible = bets[0] = bets[1] = bets[2] = -1;
@@ -326,7 +326,7 @@ void ChocoboDrawBetPreview(s32 racerId) {
     SetTransMatrix(&matrix);
     PushMatrix();
 
-    animation = racer->effectMode == 2;
+    animation = racer->personality == 2;
     mount = &g_ChocoboModelData->models[racer->mountModel];
     animations = (FieldModelAnimation*)(mount->modelData + mount->animationOffset);
     // Holding R2 on the first pad hands manual preview controls to the second.
@@ -411,7 +411,7 @@ void ChocoboDrawBetPreview(s32 racerId) {
     PopMatrix();
 }
 
-void ChocoboSetPrizeTable(void) {
+void ChocoboDealPrizes(void) {
     s32 ids[16];
     s32 groups[16];
     ChocoboPrizePtr* table;
@@ -452,7 +452,7 @@ void ChocoboSetPrizeTable(void) {
     out = g_ChocoboPrizeIndices;
     while (i != 3) {
         prizeIndex = rand() % nPrize;
-        id = table->entries[prizeIndex].strIndex;
+        id = table->entries[prizeIndex].id;
         if (id == g_ChocoboPrizeIndices[0] || id == g_ChocoboPrizeIndices[1] || id == g_ChocoboPrizeIndices[2]) {
             continue;
         }
@@ -465,7 +465,7 @@ void ChocoboSetPrizeTable(void) {
                 i++;
             }
             if (table->entries[prizeIndex].exclusive) {
-                strIndex = table->entries[prizeIndex].strIndex;
+                strIndex = table->entries[prizeIndex].id;
                 locked = -1;
             }
         } else {
@@ -476,7 +476,7 @@ void ChocoboSetPrizeTable(void) {
             *out++ = id;
             i++;
             if (e->exclusive) {
-                strIndex = e->strIndex;
+                strIndex = e->id;
                 locked = -1;
             }
         }

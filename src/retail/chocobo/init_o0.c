@@ -28,7 +28,7 @@ void ChocoboRaceInit(void) {
     if (Savemap.memory_bank_3[8]) {
         Savemap.memory_bank_3[9] = 0xFF;
     }
-    g_ChocoboClassDelay = (g_ChocoboRaceClass + 3) * 2;
+    g_ChocoboAnimationDivisor = (g_ChocoboRaceClass + 3) * 2;
     g_ChocoboRaceClass = Savemap.memory_bank_3[23];
     g_ChocoboFrame = 0;
     g_ChocoboBetState = 0;
@@ -44,7 +44,7 @@ void ChocoboRaceInit(void) {
     g_ChocoboFinishTime = 0;
     g_ChocoboRaceStarted = 0;
     g_ChocoboChaseCamera = 1;
-    g_ChocoboSelectedRacer = -1;
+    g_ChocoboAnchorRacer = -1;
     g_ChocoboFinalSpurt = 0;
     g_ChocoboFinishCameraRacer = -1;
     g_ChocoboRacers[0].cryDelay = 30;
@@ -101,8 +101,8 @@ void ChocoboInit(void) {
     g_ChocoboBuffers[0].draw.dfe = g_ChocoboBuffers[1].draw.dfe = 1;
     ClearOTagR(g_ChocoboBuffers[0].ot, LEN(g_ChocoboBuffers[0].ot));
     ClearOTagR(g_ChocoboBuffers[1].ot, LEN(g_ChocoboBuffers[1].ot));
-    ClearOTag(g_ChocoboBuffers[0].ot2, LEN(g_ChocoboBuffers[0].ot2));
-    ClearOTag(g_ChocoboBuffers[1].ot2, LEN(g_ChocoboBuffers[1].ot2));
+    ClearOTag(g_ChocoboBuffers[0].backdropOt, LEN(g_ChocoboBuffers[0].backdropOt));
+    ClearOTag(g_ChocoboBuffers[1].backdropOt, LEN(g_ChocoboBuffers[1].backdropOt));
     ClearImage(&rect, 0, 0, 0);
     SetBackColor(64, 64, 64);
     SetDispMask(1);
@@ -130,12 +130,12 @@ void ChocoboInit(void) {
         (g_ChocoboBuffers[1].racerMarkers + i)->g0 = (i & 4) ? 255 : 0;
         (g_ChocoboBuffers[1].racerMarkers + i)->b0 = (i & 1) ? 255 : 0;
     }
-    g_ChocoboBuffers[0].bg.x0 = g_ChocoboBuffers[0].bg.x2 = g_ChocoboBuffers[0].bg.y0 = g_ChocoboBuffers[0].bg.y1 = 0;
-    g_ChocoboBuffers[0].bg.x1 = g_ChocoboBuffers[0].bg.x3 = 320;
-    g_ChocoboBuffers[0].bg.y2 = g_ChocoboBuffers[0].bg.y3 = 232;
-    SetPolyF4(&g_ChocoboBuffers[0].bg);
-    SetSemiTrans(&g_ChocoboBuffers[0].bg, 1);
-    g_ChocoboBuffers[1].bg = g_ChocoboBuffers[0].bg;
+    g_ChocoboBuffers[0].tint.x0 = g_ChocoboBuffers[0].tint.x2 = g_ChocoboBuffers[0].tint.y0 = g_ChocoboBuffers[0].tint.y1 = 0;
+    g_ChocoboBuffers[0].tint.x1 = g_ChocoboBuffers[0].tint.x3 = 320;
+    g_ChocoboBuffers[0].tint.y2 = g_ChocoboBuffers[0].tint.y3 = 232;
+    SetPolyF4(&g_ChocoboBuffers[0].tint);
+    SetSemiTrans(&g_ChocoboBuffers[0].tint, 1);
+    g_ChocoboBuffers[1].tint = g_ChocoboBuffers[0].tint;
 
     g_ChocoboBuffers[0].courseMap = g_ChocoboCourseMapTemplate;
     SetPolyFT4(&g_ChocoboBuffers[0].courseMap);
@@ -157,6 +157,6 @@ void ChocoboInit(void) {
     g_ChocoboBuffers[0].gaugeFill.y2 = g_ChocoboBuffers[0].gaugeFill.y3 = 209;
     g_ChocoboBuffers[1].gaugeFill = g_ChocoboBuffers[0].gaugeFill;
     ChocoboInitModels(g_ChocoboModelData, Savemap.memory_bank_3[7]);
-    ChocoboInitTrackProps();
+    ChocoboLoadRacerPalettes();
 }
 #endif
