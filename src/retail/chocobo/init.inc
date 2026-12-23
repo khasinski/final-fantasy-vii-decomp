@@ -6,7 +6,7 @@ void ChocoboRaceInit(void) {
     u32 pad;
 
     track = (ChocoboTrack*)0x80110000;
-    g_ChocoboTrackHolder.track = track;
+    g_ChocoboTrack = track;
     g_ChocoboFadeAlpha = 0xFF;
     // The full-word store keeps the two track reads together in GCC 2.7.2.
     *(u32*)&g_ChocoboEventState.fadeSpeed = -0x10;
@@ -35,7 +35,7 @@ void ChocoboRaceInit(void) {
     g_ChocoboPadState.focusRacer = 0;
     g_ChocoboEventState.eventIndex = -1;
     g_ChocoboTrackHolder.eventRacer = -1;
-    g_ChocoboEventState.classDelay = (g_ChocoboTrackHolder.raceClass + 3) * 2;
+    g_ChocoboClassDelay = (g_ChocoboTrackHolder.raceClass + 3) * 2;
     g_ChocoboTrackHolder.raceClass = Savemap.memory_bank_3[23];
     if (Savemap.memory_bank_3[9]) {
         g_ChocoboModeFlags.playerRacing = -1;
@@ -123,7 +123,7 @@ void ChocoboInit(void) {
     g_ChocoboState2 = 0;
     ChocoboLoadMusic();
     ChocoboLoadTrackData(Savemap.memory_bank_3[7], Savemap.memory_bank_3[0x17]);
-    g_ChocoboEventState.event = *g_ChocoboTrackHolder.track->events;
+    g_ChocoboEventState.event = *g_ChocoboTrack->events;
     if (g_ChocoboModeFlags.playerRacing) {
         g_ChocoboEventState.event.type = -1;
     }

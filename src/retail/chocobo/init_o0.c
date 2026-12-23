@@ -7,9 +7,9 @@
 void ChocoboRaceInit(void) {
     u32 pad;
 
-    g_ChocoboTrackHolder.track = (ChocoboTrack*)0x80110000;
-    g_ChocoboSegCount = g_ChocoboTrackHolder.track->count;
-    g_ChocoboSegments = g_ChocoboTrackHolder.track->segments;
+    g_ChocoboTrack = (ChocoboTrack*)0x80110000;
+    g_ChocoboSegCount = g_ChocoboTrack->count;
+    g_ChocoboSegments = g_ChocoboTrack->segments;
     g_ChocoboCanSkip = 0;
     g_ChocoboFadeAlpha = 0xFF;
     g_ChocoboEventState.fadeSpeed = -0x10;
@@ -28,7 +28,7 @@ void ChocoboRaceInit(void) {
     if (Savemap.memory_bank_3[8]) {
         Savemap.memory_bank_3[9] = 0xFF;
     }
-    g_ChocoboEventState.classDelay = (g_ChocoboTrackHolder.raceClass + 3) * 2;
+    g_ChocoboClassDelay = (g_ChocoboTrackHolder.raceClass + 3) * 2;
     g_ChocoboTrackHolder.raceClass = Savemap.memory_bank_3[23];
     g_ChocoboPadState.frame = 0;
     g_ChocoboBetState = 0;
@@ -115,7 +115,7 @@ void ChocoboInit(void) {
     g_ChocoboState2 = 0;
     ChocoboLoadMusic();
     ChocoboLoadTrackData(Savemap.memory_bank_3[7], Savemap.memory_bank_3[0x17]);
-    g_ChocoboEventState.event = *g_ChocoboTrackHolder.track->events;
+    g_ChocoboEventState.event = *g_ChocoboTrack->events;
     if (g_ChocoboModeFlags.playerRacing) {
         g_ChocoboEventState.event.type = -1;
     }

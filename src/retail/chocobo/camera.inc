@@ -14,7 +14,7 @@ void ChocoboQueueEvent(s16 id, s16 racer) {
     if (id != -1) {
         g_ChocoboPadState.focusRacer = racer;
         g_ChocoboTrackHolder.eventRacer = racer;
-        g_ChocoboEventState.event = g_ChocoboTrackHolder.track->events[id - 1];
+        g_ChocoboEventState.event = g_ChocoboTrack->events[id - 1];
     }
 }
 
@@ -124,8 +124,8 @@ void ChocoboUpdateCamera(void) {
 
 void ChocoboSetNodeStep(s16 node) {
     if (node > 0x80) {
-        g_ChocoboTrackHolder.track->nodes[node - 0x80].step = -1;
+        g_ChocoboTrack->nodes[node - 0x80].step = -1;
     } else {
-        g_ChocoboTrackHolder.track->nodes[node].step = 1;
+        g_ChocoboTrack->nodes[node].step = 1;
     }
 }

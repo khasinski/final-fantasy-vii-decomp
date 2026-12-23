@@ -95,13 +95,13 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         model->translationY = 0;
         model->rotationZ = 0x80;
     }
-    for (i = 0; i < g_ChocoboTrackHolder.track->nodeCount; i++) {
+    for (i = 0; i < g_ChocoboTrack->nodeCount; i++) {
         FieldModelPart* parts;
 
-        if (!(g_ChocoboTrackHolder.track->nodes[i].flags & 1)) {
+        if (!(g_ChocoboTrack->nodes[i].flags & 1)) {
             continue;
         }
-        model = &data->models[g_ChocoboTrackHolder.track->nodes[i].model];
+        model = &data->models[g_ChocoboTrack->nodes[i].model];
         parts = (FieldModelPart*)(model->modelData + model->partsOffset); // never used
         *(u8*)getScratchAddr(0x80) = 0xFF;
         ChocoboSetPacketMode(model, (u8*)getScratchAddr(0x80));

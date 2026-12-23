@@ -260,7 +260,7 @@ void ChocoboDrawTrackProps(void) {
     s32 end;
     s32 start;
 
-    count = g_ChocoboTrackHolder.track->count;
+    count = g_ChocoboTrack->count;
     start = (g_ChocoboFirstVisibleSegment + count) % count;
     end = (g_ChocoboTrackHolder.endSegment + count) % count;
     PushMatrix();
@@ -290,7 +290,7 @@ void ChocoboDrawTrackPropRange(s32 start, s32 end) {
         if (n == 0) {
             continue;
         }
-        prop = &g_ChocoboTrackHolder.track->nodes[n - 1];
+        prop = &g_ChocoboTrack->nodes[n - 1];
         id = prop->model;
         gte_ldv0(prop);
         gte_rtps();

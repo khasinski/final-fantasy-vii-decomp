@@ -147,7 +147,7 @@ typedef struct {
     /* 0x04 */ s32 eventFrame;
     /* 0x08 */ s32 finishFrames;
     /* 0x0C */ s32 eventIndex;
-    /* 0x10 */ s32 classDelay;
+    /* 0x10 */ u8 reserved10[0x4]; // g_ChocoboClassDelay
     /* 0x14 */ ChocoboTrackEvent event;
     /* 0x28 */ s16 vblank;
     /* 0x2A */ s16 reserved2A;
@@ -222,7 +222,7 @@ typedef struct {
     /* 0x00 */ s32 count;
     /* 0x04 */ s32 endSegment;
     /* 0x08 */ u32 previousButtons;
-    /* 0x0C */ ChocoboTrack* track;
+    /* 0x0C */ u8 reservedC[0x4]; // g_ChocoboTrack
     /* 0x10 */ s32 selectedRacer;
     /* 0x14 */ s32 eventRacer;
     /* 0x18 */ s16 drawStart;
@@ -296,6 +296,8 @@ extern ChocoboEventState g_ChocoboEventState;
 extern ChocoboGpuBuffer* g_ChocoboCurBuf;
 extern ChocoboGpuBuffer g_ChocoboBuffers[2];
 extern ChocoboTrackHolder g_ChocoboTrackHolder;
+extern ChocoboTrack* g_ChocoboTrack;
+extern s32 g_ChocoboClassDelay;
 extern FieldModel* g_ChocoboDrawQueue[];
 extern s32 g_ChocoboSegCount;
 extern s32 g_ChocoboBonusFlag;

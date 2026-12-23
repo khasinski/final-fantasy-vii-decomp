@@ -50,7 +50,7 @@ static inline s32 Max4(s32 a, s32 b, s32 c, s32 d) {
 static inline s32 ChocoboDrawCourseTri(s32 id, s32 index, s32 cull) {
     s32 depth[4];
     s32 area;
-    ChocoboCourseTri* tri = &g_ChocoboTrackHolder.track->triangles[id];
+    ChocoboCourseTri* tri = &g_ChocoboTrack->triangles[id];
     POLY_G3* p;
     ChocoboCourseColor color;
     s32 flag, z;
@@ -88,7 +88,7 @@ static inline s32 ChocoboDrawCourseTri(s32 id, s32 index, s32 cull) {
 static inline s32 ChocoboDrawCourseQuad(s32 id, s32 index, s32 cull) {
     s32 depth[4];
     s32 area;
-    ChocoboCourseQuad* quad = &g_ChocoboTrackHolder.track->quads[id];
+    ChocoboCourseQuad* quad = &g_ChocoboTrack->quads[id];
     POLY_G4* p;
     ChocoboCourseColor color;
     s32 flag, z;
@@ -183,7 +183,7 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
 void ChocoboDrawTrackSegmentRange(s32 start, s32 end) {
     s32 count, cull;
     s32 index = g_ChocoboPrimCount;
-    u32* cursor = &g_ChocoboTrackHolder.track->commands[g_ChocoboTrackHolder.track->commandOffsets[start]];
+    u32* cursor = &g_ChocoboTrack->commands[g_ChocoboTrack->commandOffsets[start]];
     u32 command;
 
     count = end - start;
@@ -202,7 +202,7 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end) {
             index += ChocoboDrawCourseQuad((s16)command, index, cull);
             break;
         case 33:
-            index += ChocoboDrawCourseSprite(&g_ChocoboTrackHolder.track->sprites[(s16)command], index);
+            index += ChocoboDrawCourseSprite(&g_ChocoboTrack->sprites[(s16)command], index);
             break;
         }
         cursor++;

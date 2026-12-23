@@ -9,14 +9,14 @@ void ChocoboApplyItemEffect(s32 id, s32 effect) {
 
     switch (effect) {
     case 1:
-        c->speedTarget = g_ChocoboTrackHolder.track->baseSpeed + 20;
+        c->speedTarget = g_ChocoboTrack->baseSpeed + 20;
         break;
     case 2:
         c->maxStamina += c->maxStamina * 4 / 3;
         c->stamina = c->maxStamina;
         break;
     case 3:
-        c->speedTarget = g_ChocoboTrackHolder.track->baseSpeed - 20;
+        c->speedTarget = g_ChocoboTrack->baseSpeed - 20;
         break;
     case 4:
         c->effectMode = 2;
