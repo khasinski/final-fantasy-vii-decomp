@@ -111,7 +111,7 @@ void SubUpdateTorpedoes(void) {
                             torpedo->life = 32;
                         }
                         if (torpedo < &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
-                            g_SubShots++;
+                            g_SubMisses++;
                         }
                     } else {
                         torpedo->targetPos.vx = ((SubEnemy*)torpedo->target)->pos.vx;
@@ -124,7 +124,7 @@ void SubUpdateTorpedoes(void) {
                     torpedo->target = NULL;
                     torpedo->life = SUB_BURST_TIME;
                     if (torpedo < &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
-                        g_SubShots++;
+                        g_SubMisses++;
                     }
                 }
                 break;

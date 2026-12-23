@@ -46,7 +46,7 @@
     }
 
 // Draws the sea floor as a net of lines, and fills the squares around the submarine by their depth.
-void SubDrawSea(void) {
+void SubDrawSeaFloor(void) {
     SeaWork* work = SEA_WORK;
     SubMapCell* cell;
     s16* depth;
@@ -96,7 +96,7 @@ void SubDrawSea(void) {
         work->x1 = 0;
     }
     for (i = 0; i < 17; i++) {
-        work->colors[i] = g_SubDepthColors[i];
+        work->colors[i] = g_SubColumnColors[i];
     }
     for (i = 0; i < SUB_MAP_SIDE; i++) {
         work->depths[i] = g_SubMapCells[i].floorY;

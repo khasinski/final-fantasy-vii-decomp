@@ -80,15 +80,15 @@ void SubMovePlayer(void) {
 
         py = g_SubPlayer.pos.vy;
         px = g_SubPlayer.pos.vx;
-        g_SubSight.pos.vx = px >> 12;
-        g_SubSight.pos.vy = py >> 12;
+        g_SubLight.pos.vx = px >> 12;
+        g_SubLight.pos.vy = py >> 12;
         sy = g_SubPlayer.moveDir.vy;
         sz = g_SubPlayer.moveDir.vz;
-        g_SubSight.pos.vz = g_SubPlayer.pos.vz >> 12;
+        g_SubLight.pos.vz = g_SubPlayer.pos.vz >> 12;
         sx = g_SubPlayer.moveDir.vx;
-        g_SubSight.dir.vy = sy;
-        g_SubSight.dir.vx = sx;
-        g_SubSight.dir.vz = sz;
+        g_SubLight.dir.vy = sy;
+        g_SubLight.dir.vx = sx;
+        g_SubLight.dir.vz = sz;
         // The loop keeps the stores before the loads of the GTE, as in the original.
         do {
             x = (s16)sx;

@@ -3,7 +3,7 @@
 #include "submar.h"
 
 // Lists the places of the mines of the map for SubDrawMines.
-void SubInitMinePrims(s32 count) {
+void SubListMines(s32 count) {
     s32 i;
     s32 found;
 

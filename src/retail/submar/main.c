@@ -22,7 +22,7 @@ static inline void SubInitMines(void) {
     }
     SubPlaceMines(g_SubMineCount);
     SubInitTorpedoes();
-    SubInitMinePrims(g_SubMineCount);
+    SubListMines(g_SubMineCount);
 }
 
 // The battle of the submarines from the loading to the result: 1 when it was won.
@@ -43,7 +43,7 @@ u16 SubMain(u8 mission) {
     g_SubRunning = 1;
 #endif
     SubLoadTextures();
-    SubLoadSoundBank(g_SubMission);
+    SubLoadMusic(g_SubMission);
     if (g_SubMission == 0) {
         g_AkaoCmd.opcode = 0xC2;
         g_AkaoCmd.params[0] = 0x3FC;
@@ -51,11 +51,11 @@ u16 SubMain(u8 mission) {
         g_AkaoCmd.params[2] = 1;
         AkaoExec();
         g_AkaoCmd.opcode = 0x10;
-        g_AkaoCmd.params[0] = (s32)g_SubSoundBuffer0;
+        g_AkaoCmd.params[0] = (s32)g_SubStoryMusic;
         AkaoExec();
     } else {
         g_AkaoCmd.opcode = 0x10;
-        g_AkaoCmd.params[0] = (s32)g_SubSoundBuffer1;
+        g_AkaoCmd.params[0] = (s32)g_SubAlertMusic;
         AkaoExec();
     }
 
@@ -207,9 +207,9 @@ u16 SubMain(u8 mission) {
         gte_SetRotMatrix(&g_SubViewMatrix);
         gte_SetTransMatrix(&g_SubViewMatrix);
         if (!(g_SubPause & SUB_PAUSED)) {
-            SubUpdateFloor();
+            SubUpdateColumns();
         }
-        SubDrawFloor();
+        SubDrawColumns();
         SubDrawMines();
         SubAimEnemies();
         gte_SetRotMatrix(&g_SubViewMatrix);
@@ -228,7 +228,7 @@ u16 SubMain(u8 mission) {
             SubUpdateTorpedoes();
         }
         SubDrawTrails();
-        SubDrawSea();
+        SubDrawSeaFloor();
         SubTrimOt();
         if (!(g_SubPause & SUB_PAUSED)) {
             SubUpdateShake();
@@ -259,7 +259,7 @@ u16 SubMain(u8 mission) {
             }
             if (g_SubTimer.seconds == 17) {
                 g_AkaoCmd.opcode = 0x10;
-                g_AkaoCmd.params[0] = (s32)g_SubSoundBuffer1;
+                g_AkaoCmd.params[0] = (s32)g_SubAlertMusic;
                 AkaoExec();
             }
         }

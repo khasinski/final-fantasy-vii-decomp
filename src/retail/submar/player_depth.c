@@ -25,7 +25,7 @@ void SubDrawPlayerDepth(void) {
     gte_mtc2(z, 3);
     gte_mtc2(z, 5);
     y = g_SubPlayer.pos.vy >> 12;
-    depth = g_SubMapCells[g_SubPlayer.cell].height;
+    depth = g_SubMapCells[g_SubPlayer.cell].topY;
     step = depth % 64;
     if (depth - step < y) {
         step = depth - y;

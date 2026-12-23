@@ -69,11 +69,11 @@ void SubUpdateEnemySound(void) {
     }
 
     g_AkaoCmd.opcode = 0xA5;
-    g_AkaoCmd.params[0] = SUB_SND_PARAM1;
+    g_AkaoCmd.params[0] = SUB_SND_STEPS;
     g_AkaoCmd.params[1] = volSum;
     AkaoExec();
     g_AkaoCmd.opcode = 0xAD;
-    g_AkaoCmd.params[0] = SUB_SND_PARAM1;
+    g_AkaoCmd.params[0] = SUB_SND_STEPS;
     g_AkaoCmd.params[1] = panSum;
     AkaoExec();
 }

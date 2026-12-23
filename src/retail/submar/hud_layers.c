@@ -22,7 +22,7 @@ void SubSetHudLayer(u32 idx, s32 enable) {
 void SubShowMessage(s32 idx) {
     setaddr(&g_SubHudOt[16], &g_SubHudOt[17]);
     if (idx != 0) {
-        SubPrimSpan* span = &g_SubOverlayPrims[idx];
+        SubPrimSpan* span = &g_SubMessagePrims[idx];
         void* head = span->head;
         void* tail = span->tail;
         if (head != NULL && tail != NULL) {
@@ -35,7 +35,7 @@ void SubShowMessage(s32 idx) {
 void SubShowSecondMessage(s32 idx) {
     setaddr(&g_SubHudOt[17], &g_SubHudOt[18]);
     if (idx != 0) {
-        SubPrimSpan* span = &g_SubOverlayPrims[idx];
+        SubPrimSpan* span = &g_SubMessagePrims[idx];
         void* head = span->head;
         void* tail = span->tail;
         if (head != NULL && tail != NULL) {

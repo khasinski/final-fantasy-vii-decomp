@@ -29,10 +29,10 @@ void SubLoadTim(u8* buf, SubTimInfo* info) {
             rect.h = 1;
             LoadImage(&rect, ((SubTimBlock*)buf)->data);
             info->clut = getClut(((SubTimBlock*)buf)->rect.x, ((SubTimBlock*)buf)->rect.y);
-            info->prect.x = rect.x;
-            info->prect.y = rect.y;
-            info->prect.w = rect.w;
-            info->prect.h = rect.h;
+            info->clutRect.x = rect.x;
+            info->clutRect.y = rect.y;
+            info->clutRect.w = rect.w;
+            info->clutRect.h = rect.h;
         }
         buf += ((SubTimBlock*)buf)->bnum;
     } else {
@@ -43,9 +43,9 @@ void SubLoadTim(u8* buf, SubTimInfo* info) {
         u16* tpage = &info->tpage;
         LoadImage(&((SubTimBlock*)buf)->rect, ((SubTimBlock*)buf)->data);
         *tpage = getTPage(mode & 3, 1, ((SubTimBlock*)buf)->rect.x, ((SubTimBlock*)buf)->rect.y);
-        info->crect.x = ((SubTimBlock*)buf)->rect.x;
-        info->crect.y = ((SubTimBlock*)buf)->rect.y;
-        info->crect.w = ((SubTimBlock*)buf)->rect.w;
-        info->crect.h = ((SubTimBlock*)buf)->rect.h;
+        info->pixelRect.x = ((SubTimBlock*)buf)->rect.x;
+        info->pixelRect.y = ((SubTimBlock*)buf)->rect.y;
+        info->pixelRect.w = ((SubTimBlock*)buf)->rect.w;
+        info->pixelRect.h = ((SubTimBlock*)buf)->rect.h;
     }
 }

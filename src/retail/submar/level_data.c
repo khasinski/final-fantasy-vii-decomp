@@ -37,7 +37,7 @@ SubEnemy g_SubEnemies[SUB_ENEMIES] = {
 #define RIM_ROW RIM, TIMES_62(RIM), RIM
 #define GROUND_ROW RIM, TIMES_62(GROUND), RIM
 
-u8 g_SubHeightData[SUB_MAP_CELLS] = {RIM_ROW, TIMES_62(GROUND_ROW), RIM_ROW};
+u8 g_SubFloorDepths[SUB_MAP_CELLS] = {RIM_ROW, TIMES_62(GROUND_ROW), RIM_ROW};
 
 s32 g_SubTimeLimit = 10 * 60 * 60; // frames
 s32 g_SubSeaLevel = 8;

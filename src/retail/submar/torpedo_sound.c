@@ -68,12 +68,12 @@ void SubUpdateTorpedoSound(void) {
             volSum = 1;
         }
         g_AkaoCmd.opcode = 0xA6;
-        g_AkaoCmd.params[0] = SUB_SND_PARAM1;
+        g_AkaoCmd.params[0] = SUB_SND_STEPS;
         g_AkaoCmd.params[1] = volSum;
         AkaoExec();
         panSum += 64;
         g_AkaoCmd.opcode = 0xAE;
-        g_AkaoCmd.params[0] = SUB_SND_PARAM1;
+        g_AkaoCmd.params[0] = SUB_SND_STEPS;
         g_AkaoCmd.params[1] = panSum;
     } else {
         g_AkaoCmd.opcode = 0xA6;

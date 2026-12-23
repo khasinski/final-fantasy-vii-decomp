@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but some loads and registers differ. The original loads the
+// SubDrawColumns (USA 0x1f9c, 3808 bytes) is complete, but some loads and registers differ. The original loads the
 // places in v with lh and all other signed halfwords of the scratchpad with lhu and two shifts. sea_draw.c says when
 // cc1 does which. Without volatile this version has 3860 bytes; volatile fields gave 3876, a volatile structure with
 // a plain v 3936. FORCE_ADDR, FORCE_MEM, CC1=2.6.3 and the address as a macro in place of w are not better.
@@ -63,11 +63,11 @@ typedef struct {
     /* 0x0C0 */ CVECTOR lightColor;
     /* 0x0C4 */ s32 lightFar;
     /* 0x0C8 */ s32 lightMinCos;
-    /* 0x0CC */ u16 height;
-    /* 0x0CE */ u16 hDown;
-    /* 0x0D0 */ u16 hLeft;
-    /* 0x0D2 */ u16 hRight;
-    /* 0x0D4 */ u16 hUp;
+    /* 0x0CC */ u16 topY;
+    /* 0x0CE */ u16 downY;
+    /* 0x0D0 */ u16 leftY;
+    /* 0x0D2 */ u16 rightY;
+    /* 0x0D4 */ u16 upY;
     /* 0x0D6 */ u16 wallEnd;
     /* 0x0D8 */ s32 unkD8;
     /* 0x0DC */ u_long* ot;
@@ -88,7 +88,7 @@ typedef struct {
 
 // Draws the sea floor around the player: the squares, and the walls down to lower neighbours. The
 // searchlight of the player gives every polygon its colour.
-POLY_F4* SubDrawFloor(void) {
+POLY_F4* SubDrawColumns(void) {
     FloorWork* w;
     s32 x;
     s32 z;
@@ -102,17 +102,17 @@ POLY_F4* SubDrawFloor(void) {
 
     w = (FloorWork*)0x1F800000;
     w->code = 0x2A000000;
-    poly = (POLY_F4*)g_SubFloorPrims[g_SubBuffer];
+    poly = (POLY_F4*)g_SubColumnPrims[g_SubBuffer];
     w->ot = g_SubOt[g_SubBuffer];
-    WORD(w->lightPos.vz) = WORD(g_SubLightPos.vz);
-    WORD(w->lightDir.vx) = WORD(g_SubLightDir.vx);
-    WORD(w->lightDir.vz) = WORD(g_SubLightDir.vz);
+    WORD(w->lightPos.vz) = WORD(g_SubLight.pos.vz);
+    WORD(w->lightDir.vx) = WORD(g_SubLight.dir.vx);
+    WORD(w->lightDir.vz) = WORD(g_SubLight.dir.vz);
     WORD(w->lightColor) = WORD(g_SubLightColor);
     w->lightFar = g_SubLightFar;
     w->lightMinCos = g_SubLightMinCos;
-    WORD(w->lightPos.vx) = WORD(g_SubLightPos.vx);
+    WORD(w->lightPos.vx) = WORD(g_SubLight.pos.vx);
     for (x = 0; x < 17; x++) {
-        w->colors[x] = g_SubDepthColors[x];
+        w->colors[x] = g_SubColumnColors[x];
     }
     w->normal[0] = 0x10000000;
     w->normal[1] = 0;
@@ -154,8 +154,8 @@ POLY_F4* SubDrawFloor(void) {
         w->v[3].vz = z1;
         for (x = w->xMax; x >= w->xMin; x--) {
             cell = &g_SubMapCells[z * 64 + x];
-            height = cell->height;
-            w->height = height;
+            height = cell->topY;
+            w->topY = height;
             if (height != cell->floorY) {
                 s32 dx;
                 s32 dy;
@@ -186,7 +186,7 @@ POLY_F4* SubDrawFloor(void) {
                 color = w->code | w->colors[depth / 64];
                 gte_mtc2(color, 6);
                 x0 = x * 64 - 2048;
-                y0 = w->height;
+                y0 = w->topY;
                 x1 = x * 64 - 1984;
                 w->v[0].vx = x0;
                 w->v[2].vx = x0;
@@ -313,11 +313,11 @@ POLY_F4* SubDrawFloor(void) {
             s16 z1;
 
             cell = &g_SubMapCells[z * 64 + x];
-            WORD(w->height) = WORD(cell->height);
-            WORD(w->hLeft) = WORD(cell->hLeft);
-            WORD(w->hUp) = WORD(cell->hUp);
-            height = cell->height;
-            w->height = height;
+            WORD(w->topY) = WORD(cell->topY);
+            WORD(w->leftY) = WORD(cell->leftY);
+            WORD(w->upY) = WORD(cell->upY);
+            height = cell->topY;
+            w->topY = height;
             if (height == cell->floorY) {
                 continue;
             }
@@ -337,8 +337,8 @@ POLY_F4* SubDrawFloor(void) {
                 w->found = 0;
                 switch (w->side++) {
                     case 0:
-                        edge = w->hDown;
-                        if (w->height < edge) {
+                        edge = w->downY;
+                        if (w->topY < edge) {
                             w->wallEnd = edge;
                             w->normal[0] = 0;
                             w->normal[1] = 0x1000;
@@ -357,8 +357,8 @@ POLY_F4* SubDrawFloor(void) {
                         }
                         break;
                     case 1:
-                        edge = w->hUp;
-                        if (w->height < edge) {
+                        edge = w->upY;
+                        if (w->topY < edge) {
                             w->wallEnd = edge;
                             w->normal[0] = 0;
                             w->normal[1] = 0xF000;
@@ -377,8 +377,8 @@ POLY_F4* SubDrawFloor(void) {
                         }
                         break;
                     case 2:
-                        edge = w->hLeft;
-                        if (w->height < edge) {
+                        edge = w->leftY;
+                        if (w->topY < edge) {
                             w->wallEnd = edge;
                             w->normal[0] = 0x1000;
                             w->normal[1] = 0;
@@ -397,8 +397,8 @@ POLY_F4* SubDrawFloor(void) {
                         }
                         break;
                     case 3:
-                        edge = w->hRight;
-                        if (w->height < edge) {
+                        edge = w->rightY;
+                        if (w->topY < edge) {
                             w->wallEnd = edge;
                             w->normal[0] = 0xF000;
                             w->normal[1] = 0;
@@ -422,7 +422,7 @@ POLY_F4* SubDrawFloor(void) {
                 }
 
                 // The wall is drawn in pieces that end where the height is a multiple of 64.
-                y = w->height;
+                y = w->topY;
                 w->v[0].vy = y;
                 w->v[1].vy = y;
                 gte_ldv01_m(w);

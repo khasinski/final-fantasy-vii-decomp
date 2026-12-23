@@ -31,7 +31,7 @@ void SubUpdateScoreHud(void) {
     score = g_SubTotalEnemyHp - score;
     score += g_SubPlayer.hp;
     score += g_SubTimeBonus;
-    score -= g_SubShots * 100;
+    score -= g_SubMisses * 100;
     if (score < 0) {
         score = 0;
     }

@@ -2,7 +2,7 @@
 
 #include "submar.h"
 
-#define SUB_TPAGE(info, abr) getTPage((info).mode, abr, (info).crect.x, (info).crect.y)
+#define SUB_TPAGE(info, abr) getTPage((info).mode, abr, (info).pixelRect.x, (info).pixelRect.y)
 
 // Gives the palette to all sprites of a text and joins them to one list.
 #define SUB_INIT_TEXT(text, last, color)                                                           \

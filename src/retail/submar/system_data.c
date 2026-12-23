@@ -19,7 +19,7 @@
 #define SUB_LEVEL(number) LBA_MINI_INITDAT##number##_BIN, SIZE_MINI_INITDAT##number##_BIN
 #endif
 
-SubFile g_SubSoundFiles[2] = {SUB_FILE(ASERI2, SND), SUB_FILE(SENSUI, SND)};
+SubFile g_SubMusicFiles[2] = {SUB_FILE(ASERI2, SND), SUB_FILE(SENSUI, SND)};
 #if defined(RETAIL_JP)
 SubFile g_SubTextTim = SUB_FILE(SEN011, TIZ);
 SubFile g_SubGaugeTim = SUB_FILE(SEN003, TIZ);
@@ -76,8 +76,7 @@ u16 g_SubPad2Repeated = 0;
 s16 g_SubWindowX[2] = {-8, 8};
 s16 g_SubWindowZ[2] = {-8, 8};
 
-SVECTOR g_SubLightPos = {0, 0, 0};
-SVECTOR g_SubLightDir = {0, 0, 0};
+SubLight g_SubLight = {{0, 0, 0}, {0, 0, 0}};
 CVECTOR g_SubLightColor = {255, 255, 255};
 s32 g_SubLightFar = 896;
 s32 g_SubLightMinCos = 1156;

@@ -272,7 +272,7 @@ SubPrimSpan g_SubHudPrims[20] = {
 };
 
 // The messages, by the number of SubSetHudOverlayA: first those of the ways to end, see SUB_END_WON.
-SubPrimSpan g_SubOverlayPrims[8] = {
+SubPrimSpan g_SubMessagePrims[8] = {
     {NULL, NULL},
     {&g_SubTextComplete[0], &g_SubTextComplete[SUB_COMPLETE_LAST]},
     {&g_SubTextIncomplete[0], &g_SubTextIncomplete[SUB_INCOMPLETE_LAST]},

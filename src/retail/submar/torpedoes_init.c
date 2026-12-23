@@ -30,5 +30,5 @@ void SubInitTorpedoes(void) {
     for (i = SUB_PLAYER_TORPEDOES; i < SUB_TORPEDOES; i++) {
         g_SubTorpedoes[i].maxSpeed = g_SubEnemySpec.speed;
     }
-    g_SubShots = 0;
+    g_SubMisses = 0;
 }

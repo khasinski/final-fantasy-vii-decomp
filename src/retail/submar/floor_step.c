@@ -3,7 +3,7 @@
 #include "submar.h"
 
 // Moves every square of the sea floor a step to its height, and counts the explosions of the mines.
-void SubUpdateFloor(void) {
+void SubUpdateColumns(void) {
     u32 i;
     s32 height;
     s32 flags;
@@ -24,7 +24,7 @@ void SubUpdateFloor(void) {
     up = cell - 64;
     down = cell + 64;
     for (i = 0; i < SUB_MAP_CELLS; cell++, left++, right++, down++, up++, i++) {
-        height = cell->height;
+        height = cell->topY;
         flags = cell->flags;
         goal = cell->floorY;
         if (flags & SUB_CELL_SONAR) {
@@ -45,18 +45,18 @@ void SubUpdateFloor(void) {
                     height--;
                 }
             }
-            cell->height = height;
+            cell->topY = height;
             if (i % 64 != 0) {
-                left->hRight = height;
+                left->rightY = height;
             }
             if (i % 64 != 63) {
-                right->hLeft = height;
+                right->leftY = height;
             }
             if (i / 64 != 63) {
-                down->hUp = height;
+                down->upY = height;
             }
             if (i / 64 != 0) {
-                up->hDown = height;
+                up->downY = height;
             }
         } else {
             cell->flags = flags & ~SUB_CELL_SONAR;

@@ -80,8 +80,8 @@ void SubControlPlayer(void) {
     } else if (pad & PADLleft) {
         g_SubPlayer.lastTurn = SUB_TURN_LEFT;
     } else if (g_SubPlayer.alerts & SUB_ALERT_AHEAD) {
-        if (g_SubPlayer.turnsBack == 0) {
-            g_SubPlayer.turnsBack = 1;
+        if (g_SubPlayer.turnsAway == 0) {
+            g_SubPlayer.turnsAway = 1;
             if ((g_SubPlayer.alerts & (SUB_ALERT_LEFT | SUB_ALERT_RIGHT)) == SUB_ALERT_LEFT) {
                 pad |= PADLright;
                 g_SubPlayer.lastTurn = SUB_TURN_RIGHT;
@@ -101,7 +101,7 @@ void SubControlPlayer(void) {
             }
         }
     } else {
-        g_SubPlayer.turnsBack = 0;
+        g_SubPlayer.turnsAway = 0;
     }
 #endif
 

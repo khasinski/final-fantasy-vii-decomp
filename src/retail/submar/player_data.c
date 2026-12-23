@@ -56,7 +56,7 @@ SubPlayer g_SubPlayer = {
     0,                        // camFixed
     0,                        // alerts
 #ifndef RETAIL_JP
-    0,                        // turnsBack
+    0,                        // turnsAway
     SUB_TURN_RIGHT,           // lastTurn
 #endif
     9,                        // speedLevel
@@ -73,7 +73,7 @@ u32 g_SubTrailHeads[20] = {
 };
 u32 g_SubTrailShades[6] = {0xC0C0C0, 0x006060, 0x004040, 0x002020, 0x001010, 0x000000};
 
-s32 g_SubShots = 0;
+s32 g_SubMisses = 0;
 s32 g_SubTubeSide = 16;
 s32 g_SubTubeUp = 4;
 s32 g_SubTrailTime = 16;
