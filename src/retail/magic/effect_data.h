@@ -13,6 +13,7 @@
 // Colour codes of a SpriteRenderDesc, POLY_FT4
 #define SPRITE_POLY 0x2C
 #define SPRITE_POLY_TRANS 0x2E
+#define SPRITE_CLUT_BIAS 0x8000 // of its frameIndex: clutBias counts, else it is ignored
 
 enum SpriteQuadFlags {
     SPRITE_FLIP_U = 0x1,
@@ -30,6 +31,27 @@ enum SpriteQuadFlags {
     {0, 1, {SPRITE_QUAD(flags, x, y, u, v, page, palette, w, uw, h, vh)}}
 #define SPRITE_PLAIN_FRAME(flags, x, y, u, v, page, palette, w, h)                                                     \
     {0, 1, {SPRITE_PLAIN_QUAD(flags, x, y, u, v, page, palette, w, h)}}
+
+// Most animations are square cells of a page with 256 x 256 texels, whose last column and row are a texel smaller.
+#define SPRITE_CELL_TEXELS(size, n) (((n) + 1) * (size) == 256 ? (size)-1 : (size))
+#define SPRITE_CELL(size, flags, column, row, page, palette)                                                           \
+    SPRITE_FRAME(flags, -(size) / 2, -(size) / 2, (column) * (size), (row) * (size), page, palette, size,              \
+                 SPRITE_CELL_TEXELS(size, column), size, SPRITE_CELL_TEXELS(size, row))
+#define SPRITE_PLAIN_CELL(size, flags, column, row, page, palette)                                                     \
+    SPRITE_PLAIN_FRAME(flags, -(size) / 2, -(size) / 2, (column) * (size), (row) * (size), page, palette,              \
+                       SPRITE_CELL_TEXELS(size, column), SPRITE_CELL_TEXELS(size, row))
+// The four cells of 64 or eight cells of 32 texels in a row
+#define SPRITE_ROW_64(flags, row, page, palette)                                                                       \
+    SPRITE_CELL(64, flags, 0, row, page, palette), SPRITE_CELL(64, flags, 1, row, page, palette),                      \
+        SPRITE_CELL(64, flags, 2, row, page, palette), SPRITE_CELL(64, flags, 3, row, page, palette)
+#define SPRITE_PLAIN_ROW_64(flags, row, page, palette)                                                                 \
+    SPRITE_PLAIN_CELL(64, flags, 0, row, page, palette), SPRITE_PLAIN_CELL(64, flags, 1, row, page, palette),          \
+        SPRITE_PLAIN_CELL(64, flags, 2, row, page, palette), SPRITE_PLAIN_CELL(64, flags, 3, row, page, palette)
+#define SPRITE_ROW_32(flags, row, page, palette)                                                                       \
+    SPRITE_CELL(32, flags, 0, row, page, palette), SPRITE_CELL(32, flags, 1, row, page, palette),                      \
+        SPRITE_CELL(32, flags, 2, row, page, palette), SPRITE_CELL(32, flags, 3, row, page, palette),                  \
+        SPRITE_CELL(32, flags, 4, row, page, palette), SPRITE_CELL(32, flags, 5, row, page, palette),                  \
+        SPRITE_CELL(32, flags, 6, row, page, palette), SPRITE_CELL(32, flags, 7, row, page, palette)
 
 #define SPRITE_FRAME_OF(quadTotal)                                                                                     \
     struct {                                                                                                           \
