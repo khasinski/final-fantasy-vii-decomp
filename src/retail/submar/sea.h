@@ -31,12 +31,14 @@ typedef struct {
     /* 0x044 */ POLY_G3* poly;
     /* 0x048 */ LINE_F3* line;
     /* 0x04C */ s32 otz;
-    /* 0x050 */ s32 pad50[6];
+    /* 0x050 */ s32 pad50[4];
+    /* 0x060 */ s32 maxLevel; // this one, level, corner and corners are for SubSeaSplit of JP
+    /* 0x064 */ s32 level;
     /* 0x068 */ s32 near;
-    /* 0x06C */ s32 pad6C;
+    /* 0x06C */ SeaPoint* corner; // the first of the triangle that is split next
     /* 0x070 */ u32 colors[17]; // by the depth
     /* 0x0B4 */ SeaPoint points[4];
-    /* 0x0E4 */ s32 padE4[36];
+    /* 0x0E4 */ SeaPoint corners[12];
     /* 0x174 */ s16 depths[64]; // of the row before
     /* 0x1F4 */ u32 cut;        // a bit for each point that is too near
     /* 0x1F8 */ s32 depth[3];   // of the points in the order of the cutting
@@ -49,15 +51,27 @@ typedef struct {
 #define SEA_WORK ((SeaWork*)0x1F800000)
 
 extern u32 g_SubSeaLineColor;
-extern POLY_G3 g_SubSeaPolys[2][1740];
+#ifdef RETAIL_JP
+#define SUB_SEA_POLYS 3756
+#else
+#define SUB_SEA_POLYS 1740
+#endif
+extern POLY_G3 g_SubSeaPolys[2][SUB_SEA_POLYS];
 extern u8 g_SubSeaLines[2][0x18000];
 extern s32 g_SubSeaPolyCount;
 extern u32 g_SubSeaColors[17]; // by the depth
 extern s32 g_SubSeaLineBytes;
+#ifdef RETAIL_JP
+extern s32 g_SubSeaMaxLevel;
+#endif
 
+#ifdef RETAIL_JP
+void SubSeaSplit(void);
+#else
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2);
 void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1);
 void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1);
+#endif
 
 // Adds a triangle to the entry of its depth. As the loops of these two macros raise the weight of
 // their variables, they decide about the registers.
