@@ -280,10 +280,12 @@ s32 g_MenuOvlDst = 0x801D0000;
 s32 g_MenuListHeight = 132;
 s32 g_MenuGridSelected = -1;
 MenuListState g_PartyMenuListState = MENU_LIST_OPEN;
+#ifndef RETAIL_MAIN_MENU // the retail game has these in menuwin.c
 RECT g_MenuGridRect = {0, 20, 160, 120};
 DVECTOR g_MenuGridSize = {2, 1};
 DVECTOR g_MenuGridMargin = {6, 6};
 DVECTOR g_MenuGridStep = {1, 1};
+#endif
 
 static s32 g_RewardMenuHasItems;
 static OT_TYPE* g_MenuOT;
