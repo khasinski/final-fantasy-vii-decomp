@@ -51,7 +51,7 @@ void MagicDrawOuterShell(void) {
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
     model->model = g_MagicShell;
-    SCRATCH_MODEL->flags = 8;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->tpage = 0x20;
@@ -120,7 +120,7 @@ void MagicDrawInnerShell(void) {
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
     model->model = g_MagicShell;
-    SCRATCH_MODEL->flags = 8;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->tpage = 0x20;

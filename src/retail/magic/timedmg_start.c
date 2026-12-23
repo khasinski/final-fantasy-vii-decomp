@@ -11,7 +11,7 @@ typedef struct {
 
 extern TimeDmgMainEffect g_BattleEffectSlots[];
 
-void MagicTickTimeDmg(void) {
+void MagicUpdateTimeDmg(void) {
     TimeDmgMainEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     TimeDmgMainEffect* child;
     s32 i;
@@ -22,7 +22,7 @@ void MagicTickTimeDmg(void) {
             g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         }
         if (slot->frame == 4) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicTickRipple)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRipple)];
             child->pos = slot->pos;
             for (i = 0; i < 4; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClockRing)];
@@ -54,7 +54,7 @@ void MagicFlipTimeDmgPage(void) {
     }
 }
 
-void MagicStartTimeDmg(s32 targetMask, s32 caster) {
+void MagicStart(s32 targetMask, s32 caster) {
     SVECTOR pos;
     s32 i;
     TimeDmgMainEffect* child;
@@ -70,7 +70,7 @@ void MagicStartTimeDmg(s32 targetMask, s32 caster) {
     MagicInitRippleMesh();
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicFlipTimeDmgPage)];
     child->pos = pos;
-    child = &g_BattleEffectSlots[BattleEffectRegister(MagicTickTimeDmg)];
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTimeDmg)];
     child->state = i;
     child->pos = pos;
 }

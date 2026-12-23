@@ -504,7 +504,7 @@ void MagicUpdateVolley(void) {
     effect->frame++;
 }
 
-void MagicCardSequence(void) {
+void MagicBeginAnimation(void) {
     MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     SVECTOR rotation;
     MATRIX matrix;

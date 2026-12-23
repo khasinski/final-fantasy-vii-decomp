@@ -10,6 +10,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEntityGetCenter(targets, &g_MagicTargetCenter);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);
-    BattleEffectRegister(MagicTickSBeam);
+    BattleEffectRegister(MagicUpdateSBeam);
     g_MagicBeamPitch = g_BattleModels[caster].rootRot.vy + 0x400 < 0x800 ? -0x100 : 0x100;
 }

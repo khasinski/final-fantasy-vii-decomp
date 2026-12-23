@@ -53,10 +53,10 @@ void MagicProjectClamped(SVECTOR* pos, DVECTOR* out);
 void MagicDrawRippleMesh(s32 x, s32 y);
 void MagicUpdateRippleGrid(s32 depthScale, s32 phase, s32 amp);
 void MagicInitRippleMesh(void);
-void MagicTickRipple(void);
+void MagicUpdateRipple(void);
 void MagicDrawClockRing(void);
 void MagicDrawClockHands(void);
-void MagicTickTimeDmg(void);
+void MagicUpdateTimeDmg(void);
 void MagicFlipTimeDmgPage(void);
 
 #endif

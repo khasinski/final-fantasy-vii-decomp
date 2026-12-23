@@ -78,7 +78,7 @@ void MagicClearParticles(void) {
     }
 }
 
-MagicParticle* MagicGetParticle(void) {
+MagicParticle* MagicAddParticle(void) {
     s32 i;
 
     for (i = 0; i < PARTICLE_COUNT; i++) {
@@ -103,7 +103,7 @@ void MagicUpdateTrail(void) {
         if (effect->startFrame == 0) {
             angle = -angle;
         }
-        particle = MagicGetParticle();
+        particle = MagicAddParticle();
         particle->life = i + 7;
         particle->pos.vx = effect->pos.vx + ((effect->radius * rsin(angle)) >> 12);
         particle->pos.vy = effect->pos.vy;

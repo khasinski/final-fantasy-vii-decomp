@@ -36,7 +36,7 @@ void MagicDrawSubBeam(void) {
     mat->t[2] -= (slot->depthBias * scale->vz) >> 12;
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_MagicPrim = BattleModelAddPrims(&g_MagicSubBeamModel, g_cDb->ot, 12, g_MagicPrim);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSubBeamModel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         slot->frame++;
     }

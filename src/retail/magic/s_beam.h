@@ -20,7 +20,6 @@ typedef struct {
     u8 pad08[4];
 } SBeamSpriteDesc;
 
-extern void* g_MagicPrim;
 extern ModelRenderDesc g_MagicBeamModel;
 extern ModelRenderDesc g_MagicCoreModel;
 extern SVECTOR g_MagicCoreRot;
@@ -49,6 +48,6 @@ void MagicDrawMainBeam(void);
 void MagicDrawBeamCore(void);
 void MagicSpawnBeamRings(void);
 void MagicDrawBeamDebris(void);
-void MagicTickSBeam(void);
+void MagicUpdateSBeam(void);
 
 #endif
