@@ -113,6 +113,13 @@ void SnowFollowTrack(VECTOR* position, VECTOR* previous) {
     }
 }
 
+// Whether the rider has to be put on the edge of the next tile. The first release has the test the wrong way round.
+#if defined(RETAIL_JP) && !defined(SNOW_SECOND_COURSE)
+#define SNOW_BEFORE_EDGE(z) ((z) < 8)
+#else
+#define SNOW_BEFORE_EDGE(z) ((z) > 0)
+#endif
+
 static inline void SnowEnterSegment(SnowTrackWork* work, s16 segment) {
     u8 type;
     s32 angle;
@@ -226,7 +233,7 @@ s32 SnowEnterNextTile(SnowTrackWork* work) {
 #endif
     }
     SnowEnterSegment(work, work->segment);
-    if (work->local.vz > 0) {
+    if (SNOW_BEFORE_EDGE(work->local.vz)) {
         work->local.vz = 0;
     }
     work->poly = SnowFindSurfacePoly(&work->local, work->tile, work);
