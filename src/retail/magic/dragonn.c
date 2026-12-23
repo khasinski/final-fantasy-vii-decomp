@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "dragonn.h"
 
 // A disc spins at the target while four rings close in on it. Then four others open up from there, and it is hit.
 #define TARGET_COUNT 10
-#define RING_COUNT 8
-#define CLOSING_RINGS 4 // the others open
 #define RING_FRAMES 12
 #define DISC_FRAMES 52
 #define DISC_GROW_FRAMES 12
@@ -29,11 +27,7 @@ typedef struct {
 extern MagicDragonEffect g_BattleEffectSlots[];
 extern s32 g_MagicTarget;
 
-extern SpriteRenderDesc g_MagicCircle;
 extern s32 g_MagicDisc[];
-extern s32* g_MagicClosingRings[CLOSING_RINGS];
-extern s32* g_MagicOpeningRings[RING_COUNT - CLOSING_RINGS];
-extern s16 g_MagicRingFrames[RING_COUNT];
 extern MagicDragonEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 

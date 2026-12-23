@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "escape.h"
 
 // The party flees: the picture on the screen swells in rings, then breaks into tiles that tumble away and fall. The
 // tiles take their texture from a copy of the screen, made when the effect starts.
@@ -54,9 +54,6 @@ typedef struct {
     MATRIX matrix;
 } EscapeWork;
 
-extern s32 g_MagicEscapeBuffer;
-extern s32 g_MagicEscapeWave;
-extern VECTOR g_MagicEscapeScale;
 extern EscapeGridPt g_MagicEscapeGrid[TILES_Y + 1][TILES_X + 1];
 extern EscapeTile g_MagicEscapeTiles[TILE_COUNT];
 extern POLY_F4 g_MagicEscapeFadePoly[2];
