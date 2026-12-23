@@ -115,7 +115,6 @@ void MagicUpdateSplashes(void) {
 void MagicUpdateBioga(void) {
     MagicBioraEffect* effect = CURRENT_EFFECT;
     MagicBioraEffect* child;
-    s32 start = 0; // compared by its own, or the two tests of the first frame become one
     s32 frame;
     s32 i;
 
@@ -128,8 +127,7 @@ void MagicUpdateBioga(void) {
         g_BattleStageFarColor.g = 0x50;
         g_BattleStageFarColor.b = 0;
     }
-    frame = effect->frame - 5;
-    if (frame == start) {
+    if ((frame = effect->frame - 5) == 0) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x52);
     }
     if (frame == 0) {
