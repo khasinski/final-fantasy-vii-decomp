@@ -1,6 +1,63 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
+#define ORB_START 12
+#define ORB_GROWN 18
+#define ORB_SHRINK 68
+#define ORB_FADE 84
+#define ORB_END 88
+
+// The ball of light around the charging fist: it swells, pulses and shrinks.
+void MagicTifaChargeOrb(void) {
+    TifaChargeOrbEffect* effect = &CURRENT_EFFECT->orb;
+    s32 p;
+    u32 base0;
+    u32 out0;
+    u32 base1;
+    u32 out1;
+
+    if (effect->frame < ORB_START) {
+        if (!g_BattlePaused) {
+            effect->frame++;
+        }
+        return;
+    }
+
+    if (effect->frame < ORB_FADE) {
+        p = 0;
+    } else {
+        p = (effect->frame - ORB_FADE) << 10;
+    }
+
+    base0 = 0x00108888;
+    base1 = 0x00000404;
+    SetFarColor(0, 0, 0);
+    DpqColor((CVECTOR*)&base0, p, (CVECTOR*)&out0);
+    DpqColor((CVECTOR*)&base1, p, (CVECTOR*)&out1);
+
+    BattleSetBillboardMatrix(&g_MagicTifaChargePos, effect->scale, -(effect->scale >> 4));
+    MagicDrawDiscFan(TIFA_CTX, CIRCLE_POINTS, out0, out1);
+
+    if (effect->frame >= ORB_END) {
+        effect->startFrame = EFFECT_DONE;
+    }
+
+    if (!g_BattlePaused) {
+        if (effect->frame < ORB_GROWN) {
+            effect->scale += effect->step;
+        } else if (effect->frame < ORB_SHRINK) {
+            effect->scale += (rsin(effect->angle) * 240) >> 12;
+            effect->angle += 380;
+        } else {
+            effect->scale -= effect->scale >> 3;
+            if (effect->scale < 0) {
+                effect->scale = 0;
+            }
+        }
+        effect->frame++;
+    }
+}
+
 // A streak that flies into the charging fist and shrinks on the way.
 void MagicDrawChargeLine(void) {
     VECTOR dir;
