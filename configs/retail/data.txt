@@ -143,3 +143,4 @@ src/retail/snobo2/roller.c
 src/retail/snobo/script_data.c
 src/retail/snobo2/script_data.c
 src/retail/snobo2/rider_scripts.c
+src/retail/snobo2/main.c
