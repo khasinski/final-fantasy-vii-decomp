@@ -3,6 +3,11 @@
 
 #include "effect.h"
 
+// A light at the caster's weapon lets a tornado loose. It runs to the targets, lifts them and drops them again.
+//
+// The first Japanese release was built with an older compiler than the later ones. The files garyu*.c take the setting
+// of the later ones, and garyu*263.c compile the same sources with that of the first.
+
 #define TARGET_COUNT 10
 
 typedef struct {
@@ -11,7 +16,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 pad14[4];
-    s16 index;
+    s16 index; // of dust: its size
     s16 pad1E;
 } MagicTornadoEffect;
 
@@ -95,10 +100,10 @@ typedef struct {
 } MagicLiftGroup;
 
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
-#define TORNADO_MODEL ((ModelRenderDesc*)0x1F800000)
 
 #define TORNADO_ALTERNATE 0x20000000
 #define TORNADO_IMPACT 0x40000000
+#define TORNADO_DONE 0x80000000
 
 #define SMOKE_COUNT 140
 #define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)

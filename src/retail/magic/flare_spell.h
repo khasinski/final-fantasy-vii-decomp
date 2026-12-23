@@ -1,3 +1,6 @@
+#ifndef RETAIL_MAGIC_FLARE_SPELL_H
+#define RETAIL_MAGIC_FLARE_SPELL_H
+
 #include "effect.h"
 
 // Flare (flea) and Super Flare (sflea).
@@ -41,3 +44,5 @@ void MagicDrawFlareDisc(void);
 void MagicDrawFlareGlint(void);
 void MagicDrawFlareSpark(void);
 void MagicSelectPage(void);
+
+#endif

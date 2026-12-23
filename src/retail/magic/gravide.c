@@ -1,6 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+// A shot of dark orbs flies to the target and opens to a dome there.
+#define SHOT_FRAMES 8
+#define ORBS_PER_FRAME 3
+#define DOME_FRAMES 36
+#define DOME_BRAKE 40
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -41,13 +47,14 @@ void MagicDrawDome(void) {
     s32 depth = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 4))->t[2];
 
     if (depth > 0) {
+        // The same mistake as in MagicDrawOrb.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->scale += effect->growth;
-        effect->growth -= 40;
-        if (++effect->frame >= 36) {
+        effect->growth -= DOME_BRAKE;
+        if (++effect->frame >= DOME_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -60,13 +67,13 @@ void MagicDrawFlash(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 36) {
+        if (++effect->frame >= DOME_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Leaves three orbs on its way every frame.
+// Leaves ORBS_PER_FRAME orbs on its way every frame.
 void MagicUpdateShot(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MagicGravityEffect* orb;
@@ -91,7 +98,7 @@ void MagicUpdateShot(void) {
     effect->pos.vx += effect->velocity.vx;
     effect->pos.vy += effect->velocity.vy;
     effect->pos.vz += effect->velocity.vz;
-    if (++effect->frame >= 8) {
+    if (++effect->frame >= SHOT_FRAMES) {
         orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
         orb->pos = effect->pos;
         orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
@@ -110,8 +117,8 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
     effect->target = target;
-    effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 24;
-    effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 24;
-    effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 24;
+    effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / (SHOT_FRAMES * ORBS_PER_FRAME);
+    effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / (SHOT_FRAMES * ORBS_PER_FRAME);
+    effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / (SHOT_FRAMES * ORBS_PER_FRAME);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[caster].rootTrans), 0x50);
 }

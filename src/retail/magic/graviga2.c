@@ -15,6 +15,61 @@ typedef struct {
 #define RING_SPARKS 12
 #define RING_RADIUS 1000
 
+// Work areas in the scratchpad
+typedef struct {
+    SVECTOR point;
+    MATRIX matrix;
+    MATRIX spin;
+    VECTOR step;
+} MagicTunnelWork;
+
+typedef struct {
+    SVECTOR point;
+    MATRIX matrix;
+} MagicRingWork;
+
+typedef struct {
+    SVECTOR point;
+    SVECTOR rotation;
+    MATRIX matrix;
+} MagicSparkWork;
+
+typedef struct {
+    MATRIX matrix;
+    VECTOR scale;
+} MagicShellWork;
+
+#define TUNNEL_WORK ((MagicTunnelWork*)0x1F800000)
+#define RING_WORK ((MagicRingWork*)0x1F800000)
+#define SPARK_WORK ((MagicSparkWork*)0x1F800000)
+#define SHELL_WORK ((MagicShellWork*)0x1F800000)
+#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
+
+// Frames of the attack
+#define SPHERE_FRAME 4
+#define TUNNEL_FRAME 10
+#define SHELLS_FRAME 54
+#define HIT_FRAME 69
+#define DARK_FRAMES 4
+
+// The tunnel and the sphere come, stay and go.
+#define TUNNEL_IN_FRAMES 15
+#define TUNNEL_FRAMES 30
+#define TUNNEL_OUT_FRAMES 10
+#define SPHERE_FADE_FRAMES 15
+#define SPHERE_FRAMES 35
+#define SPHERE_SCALE 0x3000
+
+#define SUCK_FADE_FRAMES 5
+#define SUCK_FRAMES 5
+#define THROW_FRAMES 10
+#define THROW_FADE_FRAMES 5
+#define RING_GROW_FRAMES 5
+#define RING_FRAMES 20
+#define RING_COUNT 3
+#define SHELL_FRAMES 15
+#define SHELLS_FRAMES 16
+
 extern MagicGravityEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicTunnel;
 extern SVECTOR g_MagicTunnelRotation;
@@ -32,20 +87,20 @@ void* MagicAddDarkModel(ModelRenderDesc* desc, u_long* ot, s32 otLen, void* prim
 
 void MagicDrawTunnel(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
-    SVECTOR* point = (SVECTOR*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800008;
-    MATRIX* spin = (MATRIX*)0x1F800028;
-    VECTOR* step = (VECTOR*)0x1F800048;
+    SVECTOR* point = &TUNNEL_WORK->point;
+    MATRIX* matrix = &TUNNEL_WORK->matrix;
+    MATRIX* spin = &TUNNEL_WORK->spin;
+    VECTOR* step = &TUNNEL_WORK->step;
     s32 frame;
     s32 i;
 
     frame = effect->frame;
-    if (frame < 15) {
-        g_MagicTunnel.color = -(frame << 12) / 15 + 0x1000;
-    } else if ((frame -= 15) < 30) {
+    if (frame < TUNNEL_IN_FRAMES) {
+        g_MagicTunnel.color = -(frame << 12) / TUNNEL_IN_FRAMES + 0x1000;
+    } else if ((frame -= TUNNEL_IN_FRAMES) < TUNNEL_FRAMES) {
         g_MagicTunnel.color = 0;
-    } else if ((frame -= 30) < 10) {
-        g_MagicTunnel.color = (frame << 12) / 10;
+    } else if ((frame -= TUNNEL_FRAMES) < TUNNEL_OUT_FRAMES) {
+        g_MagicTunnel.color = (frame << 12) / TUNNEL_OUT_FRAMES;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -94,9 +149,9 @@ void MagicDrawSuckedSpark(void) {
     s32 frame;
 
     frame = effect->frame;
-    if (frame < 5) {
-        color.r = color.g = color.b = (frame << 7) / 5;
-    } else if ((frame -= 5) < 5) {
+    if (frame < SUCK_FADE_FRAMES) {
+        color.r = color.g = color.b = (frame << 7) / SUCK_FADE_FRAMES;
+    } else if ((frame -= SUCK_FADE_FRAMES) < SUCK_FRAMES) {
         color.r = color.g = color.b = 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
@@ -117,10 +172,10 @@ void MagicDrawThrownSpark(void) {
     s32 frame;
 
     frame = effect->frame;
-    if (frame < 10) {
+    if (frame < THROW_FRAMES) {
         color.r = color.g = color.b = 0x80;
-    } else if ((frame -= 10) < 5) {
-        color.r = color.g = color.b = -(frame << 7) / 5 + 0x80;
+    } else if ((frame -= THROW_FRAMES) < THROW_FADE_FRAMES) {
+        color.r = color.g = color.b = -(frame << 7) / THROW_FADE_FRAMES + 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -138,17 +193,17 @@ void MagicDrawThrownSpark(void) {
 void MagicDrawSparkRing(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MagicGravityEffect* spark;
-    SVECTOR* point = (SVECTOR*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800008;
+    SVECTOR* point = &RING_WORK->point;
+    MATRIX* matrix = &RING_WORK->matrix;
     s32 frame;
     s32 radius;
     s32 speed;
     s32 i;
 
     frame = effect->frame;
-    if (frame < 5) {
-        radius = frame * (RING_RADIUS / 5);
-    } else if ((frame -= 5) < 20) {
+    if (frame < RING_GROW_FRAMES) {
+        radius = frame * (RING_RADIUS / RING_GROW_FRAMES);
+    } else if ((frame -= RING_GROW_FRAMES) < RING_FRAMES) {
         radius = RING_RADIUS;
     } else {
         RotMatrixYXZ(&effect->velocity, matrix);
@@ -196,9 +251,9 @@ void MagicDrawSparkRing(void) {
 void MagicUpdateSparks(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MagicGravityEffect* spark;
-    SVECTOR* point = (SVECTOR*)0x1F800000;
-    SVECTOR* rotation = (SVECTOR*)0x1F800008;
-    MATRIX* matrix = (MATRIX*)0x1F800010;
+    SVECTOR* point = &SPARK_WORK->point;
+    SVECTOR* rotation = &SPARK_WORK->rotation;
+    MATRIX* matrix = &SPARK_WORK->matrix;
     s32 frame;
     s32 i;
 
@@ -220,17 +275,17 @@ void MagicUpdateSparks(void) {
             spark->pos.vx = g_MagicCenter.vx + point->vx;
             spark->pos.vy = g_MagicCenter.vy + point->vy;
             spark->pos.vz = g_MagicCenter.vz + point->vz;
-            spark->velocity.vx = -point->vx / 10;
-            spark->velocity.vy = -point->vy / 10;
-            spark->velocity.vz = -point->vz / 10;
+            spark->velocity.vx = -point->vx / (SUCK_FADE_FRAMES + SUCK_FRAMES);
+            spark->velocity.vy = -point->vy / (SUCK_FADE_FRAMES + SUCK_FRAMES);
+            spark->velocity.vz = -point->vz / (SUCK_FADE_FRAMES + SUCK_FRAMES);
         }
     } else if ((frame -= 15) >= 10) {
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < RING_COUNT; i++) {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkRing)];
             spark->pos = g_MagicCenter;
-            spark->velocity.vx = (i << 9) / 3;
+            spark->velocity.vx = (i << 9) / RING_COUNT;
             spark->velocity.vy = 0;
-            spark->velocity.vz = (i << 11) / 3;
+            spark->velocity.vz = (i << 11) / RING_COUNT;
         }
         effect->startFrame = EFFECT_DONE;
     }
@@ -239,18 +294,18 @@ void MagicUpdateSparks(void) {
 
 void MagicDrawSphere(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
-    MATRIX* scaled = (MATRIX*)0x1F800000;
+    MATRIX* scaled = SCRATCH_MATRIX;
     MATRIX* matrix;
     s32 frame;
     s32 size;
 
     frame = effect->frame;
-    if (frame < 15) {
-        size = frame * 0x3000 / 15;
-    } else if ((frame -= 15) < 35) {
-        size = 0x3000;
-    } else if ((frame -= 35) < 15) {
-        size = -(frame * 0x3000) / 15 + 0x3000;
+    if (frame < SPHERE_FADE_FRAMES) {
+        size = frame * SPHERE_SCALE / SPHERE_FADE_FRAMES;
+    } else if ((frame -= SPHERE_FADE_FRAMES) < SPHERE_FRAMES) {
+        size = SPHERE_SCALE;
+    } else if ((frame -= SPHERE_FRAMES) < SPHERE_FADE_FRAMES) {
+        size = -(frame * SPHERE_SCALE) / SPHERE_FADE_FRAMES + SPHERE_SCALE;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -276,15 +331,15 @@ void MagicDrawSphere(void) {
 
 void MagicDrawShell(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = (MATRIX*)0x1F800000;
-    VECTOR* scale = (VECTOR*)0x1F800020;
+    MATRIX* matrix = &SHELL_WORK->matrix;
+    VECTOR* scale = &SHELL_WORK->scale;
     s32 frame;
 
     frame = effect->frame;
     if (frame < 1) {
         g_MagicShell.color = 0;
-    } else if ((frame -= 1) < 15) {
-        g_MagicShell.color = (frame << 12) / 15;
+    } else if ((frame -= 1) < SHELL_FRAMES) {
+        g_MagicShell.color = (frame << 12) / SHELL_FRAMES;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -319,7 +374,7 @@ void MagicUpdateShells(void) {
         shell->velocity.vy = 0;
         shell->velocity.vz = (rand() & 0x3FF) - 0x200;
     }
-    if (++effect->frame >= 16) {
+    if (++effect->frame >= SHELLS_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -333,31 +388,31 @@ void MagicUpdateAttack(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampUpdateInit(0x800, 4);
+        BattleFixedPointRampUpdateInit(0x800, DARK_FRAMES);
         g_BattleStageFarColor.b = g_BattleStageFarColor.g = g_BattleStageFarColor.r = 0x80;
     }
-    if (effect->frame == 4) {
+    if (effect->frame == SPHERE_FRAME) {
         BattleEffectRegister(MagicUpdateSparks);
     }
-    if (effect->frame == 4) {
+    if (effect->frame == SPHERE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
         child->pos = g_MagicCenter;
     }
-    if (effect->frame == 10) {
+    if (effect->frame == TUNNEL_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnel)];
         child->pos = g_MagicCenter;
     }
-    if (effect->frame == 54) {
+    if (effect->frame == SHELLS_FRAME) {
         BattleEffectRegister(MagicUpdateShells);
     }
-    if (effect->frame == 69) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < 10; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame == 69) {
+    if (effect->frame == HIT_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

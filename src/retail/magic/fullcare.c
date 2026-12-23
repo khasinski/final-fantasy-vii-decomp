@@ -18,6 +18,33 @@ typedef struct {
 } MagicSparkWork;
 
 #define SPARK_COUNT 200
+#define SPARKS_PER_FRAME 3
+#define SPARKS_FRAMES 20
+
+#define RINGS_FRAMES 30
+#define RING_FRAMES 15
+#define RING_INTERVAL 5
+
+#define RISE_FRAMES 10
+#define RISE_FADE_FRAMES 5
+
+#define CIRCLE_FRAMES 25
+#define CIRCLE_FADE_FRAMES 5 // to come and to go
+#define CIRCLE_HEIGHT 3000
+
+// The pillar comes, then narrows to nothing. It fades in the second half of that time.
+#define PILLAR_APPEAR_FRAMES 10
+#define PILLAR_FRAMES 40
+#define PILLAR_FADE_FRAME 20
+
+// Frames of the effect on one target
+#define RINGS_FRAME 5
+#define RISE_FRAME 10
+#define CIRCLE_FRAME 15
+#define PILLAR_FRAME 25
+#define HIT_FRAME 35
+#define END_FRAME 75
+#define DARK_FRAMES 5
 
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
 extern void (*g_MagicSparkUpdates[SPARK_COUNT])(MagicSpark* spark); // NULL: the slot is free
@@ -79,8 +106,8 @@ void MagicDrawRing(void) {
     MagicCureEffect* effect = CURRENT_EFFECT;
     s32 level;
 
-    if (effect->frame < 15) {
-        level = (effect->frame << 12) / 15;
+    if (effect->frame < RING_FRAMES) {
+        level = (effect->frame << 12) / RING_FRAMES;
         g_MagicRingMatrix.m[0][0] = g_MagicRingMatrix.m[1][2] = g_MagicRingMatrix.m[2][1] =
             ((level * 0x780) >> 12) + 0x80;
         g_MagicRing.color = level;
@@ -108,11 +135,11 @@ void MagicOpenRings(void) {
     if (g_BattlePaused) {
         return;
     }
-    if ((s16)(effect->frame % 5) == 0) {
+    if ((s16)(effect->frame % RING_INTERVAL) == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos = effect->pos;
     }
-    if (++effect->frame >= 30) {
+    if (++effect->frame >= RINGS_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -121,10 +148,10 @@ void MagicUpdateRisingSpark(MagicSpark* spark) {
     s32 frame = spark->frame;
     s32 level;
 
-    if (frame < 10) {
+    if (frame < RISE_FRAMES) {
         g_MagicRisingSpark.r = g_MagicRisingSpark.g = g_MagicRisingSpark.b = 0x80;
-    } else if ((frame -= 10) < 5) {
-        level = (frame << 12) / 5;
+    } else if ((frame -= RISE_FRAMES) < RISE_FADE_FRAMES) {
+        level = (frame << 12) / RISE_FADE_FRAMES;
         g_MagicRisingSpark.r = g_MagicRisingSpark.g = g_MagicRisingSpark.b = (-(level << 7) >> 12) + 0x80;
     } else {
         spark->done = EFFECT_DONE;
@@ -149,7 +176,7 @@ void MagicRaiseSparks(void) {
     if (g_BattlePaused) {
         return;
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < SPARKS_PER_FRAME; i++) {
         spark = MagicAddSpark(MagicUpdateRisingSpark);
         radius = rand() % 1000;
         angle = rand() & 0xFFF;
@@ -159,7 +186,7 @@ void MagicRaiseSparks(void) {
         spark->angles.vy = -(rand() % 200 + 200);
         spark->size = rand() % 0x400 + 0x400;
     }
-    if (++effect->frame >= 20) {
+    if (++effect->frame >= SPARKS_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -168,13 +195,13 @@ void MagicUpdateCirclingSpark(MagicSpark* spark) {
     s32 frame = spark->frame;
     s32 level;
 
-    if (frame < 5) {
-        level = (frame << 12) / 5;
+    if (frame < CIRCLE_FADE_FRAMES) {
+        level = (frame << 12) / CIRCLE_FADE_FRAMES;
         g_MagicCirclingSpark.r = g_MagicCirclingSpark.g = g_MagicCirclingSpark.b = level >> 5;
-    } else if ((frame -= 5) < 25) {
+    } else if ((frame -= CIRCLE_FADE_FRAMES) < CIRCLE_FRAMES) {
         g_MagicCirclingSpark.r = g_MagicCirclingSpark.g = g_MagicCirclingSpark.b = 0x80;
-    } else if ((frame -= 25) < 5) {
-        level = (frame << 12) / 5;
+    } else if ((frame -= CIRCLE_FRAMES) < CIRCLE_FADE_FRAMES) {
+        level = (frame << 12) / CIRCLE_FADE_FRAMES;
         g_MagicCirclingSpark.r = g_MagicCirclingSpark.g = g_MagicCirclingSpark.b = (-(level << 7) >> 12) + 0x80;
     } else {
         spark->done = EFFECT_DONE;
@@ -208,12 +235,12 @@ void MagicDropSparks(void) {
     if (g_BattlePaused) {
         return;
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < SPARKS_PER_FRAME; i++) {
         spark = MagicAddSpark(MagicUpdateCirclingSpark);
         radius = rand() % 2500 + 500;
         angle = rand() & 0xFFF;
         spark->pos.vx = effect->pos.vx + ((radius * rsin(angle)) >> 12);
-        spark->pos.vy = -3000;
+        spark->pos.vy = -CIRCLE_HEIGHT;
         spark->pos.vz = effect->pos.vz + ((radius * rcos(angle)) >> 12);
         spark->angles.vx = rand() & 0xFFF;
         spark->angles.vy = rand() & 0xFFF;
@@ -222,7 +249,7 @@ void MagicDropSparks(void) {
         spark->radius = rand() % 190 + 10;
         spark->speed = rand() % 50 + 35;
     }
-    if (++effect->frame >= 20) {
+    if (++effect->frame >= SPARKS_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -232,17 +259,17 @@ void MagicDrawPillar(void) {
     s32 frame = effect->frame;
     s32 level;
 
-    if (frame < 10) {
-        level = (frame << 12) / 10;
+    if (frame < PILLAR_APPEAR_FRAMES) {
+        level = (frame << 12) / PILLAR_APPEAR_FRAMES;
         g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[2][2] = 0x1000;
         g_MagicPillar.color = 0x1000 - level;
-    } else if ((frame -= 10) < 40) {
-        level = (frame << 12) / 40;
+    } else if ((frame -= PILLAR_APPEAR_FRAMES) < PILLAR_FRAMES) {
+        level = (frame << 12) / PILLAR_FRAMES;
         g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[2][2] = (-(level << 12) >> 12) + 0x1000;
-        if (frame < 20) {
+        if (frame < PILLAR_FADE_FRAME) {
             g_MagicPillar.color = 0;
         } else {
-            level = ((frame - 20) << 12) / 20;
+            level = ((frame - PILLAR_FADE_FRAME) << 12) / (PILLAR_FRAMES - PILLAR_FADE_FRAME);
             g_MagicPillar.color = level;
         }
     } else {
@@ -277,31 +304,31 @@ void MagicUpdateTarget(void) {
         g_BattleStageFarColor.r = 0;
         g_BattleStageFarColor.g = 0;
         g_BattleStageFarColor.b = 0;
-        BattleFixedPointRampUpdateInit(0x800, 5);
+        BattleFixedPointRampUpdateInit(0x800, DARK_FRAMES);
     }
-    if (effect->frame == 5) {
+    if (effect->frame == RINGS_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicOpenRings)];
         child->pos = effect->pos;
     }
-    if (effect->frame == 10) {
+    if (effect->frame == RISE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicRaiseSparks)];
         child->pos = effect->pos;
     }
-    if (effect->frame == 15) {
+    if (effect->frame == CIRCLE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDropSparks)];
         child->pos = effect->pos;
     }
-    if (effect->frame == 25) {
+    if (effect->frame == PILLAR_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
         child->pos = effect->pos;
     }
-    if (effect->frame == 35) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->startFrame);
     }
-    if (effect->frame == 75) {
-        BattleFixedPointRampUpdateInit(0, 5);
+    if (effect->frame == END_FRAME) {
+        BattleFixedPointRampUpdateInit(0, DARK_FRAMES);
     }
-    if (effect->frame == 75) {
+    if (effect->frame == END_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

@@ -223,7 +223,8 @@ void MagicUpdateMuzzles(void) {
         BattleEffectRegister(MagicDrawFlames);
     }
     if (effect->frame >= 0 && effect->frame < STREAM_FRAMES) {
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[effect->startFrame].boneTransforms[MUZZLE_BONE].m,
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m,
+                                    &g_BattleModels[effect->startFrame].boneTransforms[MUZZLE_BONE].m,
                                     &g_MagicHandWork->matrix);
         SetRotMatrix(&g_MagicHandWork->matrix);
         SetTransMatrix(&g_MagicHandWork->matrix);

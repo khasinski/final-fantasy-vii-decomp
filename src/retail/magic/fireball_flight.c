@@ -8,14 +8,14 @@ extern ModelRenderDesc g_MagicFireball;
 extern s32* g_MagicFireballModels[];
 extern SpriteRenderDesc g_MagicFireballGlow;
 
-// Eight frames of flight, then the first explosion somewhere near the end.
+// At the end of its flight the first explosion comes, somewhere near.
 void MagicDrawFireball(void) {
     MATRIX direction;
     MATRIX world;
     MATRIX view;
     SVECTOR unused; // the original reserves this space
     VECTOR scale = g_MagicFireballScale;
-    MagicFireballEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFireballEffect* effect = CURRENT_EFFECT;
     MagicFireballEffect* child;
 
     BattleMatrixFromDirection(&effect->velocity, &direction);
@@ -36,7 +36,7 @@ void MagicDrawFireball(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 8) {
+        if (++effect->frame == FLIGHT_FRAMES) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawExplosion)];
             child->pos.vx = effect->pos.vx + rand() % 800 - 400;
             child->pos.vy = effect->pos.vy + rand() % 800 - 400;
