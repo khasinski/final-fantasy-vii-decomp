@@ -45,6 +45,13 @@ typedef struct {
     /* 0x0C */ u8** items;
 } SnowMenu;
 
+// The first release has its texts as pictures.
+typedef struct {
+    /* 0x00 */ u32 xy;
+    /* 0x04 */ u32 uvClut;
+    /* 0x08 */ u32 wh;
+} SnowMenuItem;
+
 // Work area in the scratchpad.
 typedef struct {
     /* 0x00 */ s32 value; // the color of the frame, or the number of lines

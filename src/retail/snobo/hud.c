@@ -32,7 +32,8 @@
 #define SNOW_SPEED_X 0x5C
 #endif
 
-// Where the words are in the texture: the one before the time, the unit of the speed, the word before it and the sign of a paused run.
+// Where the words are in the texture: the one before the time, the unit of the speed, the word before it and the sign of
+// a paused run.
 // The German word for speed is long and has a line of its own.
 #if defined(RETAIL_PAL_DE)
 #define SNOW_TIME_UV 0xB00

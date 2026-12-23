@@ -23,7 +23,8 @@ SnowPropInit g_SnowBall = SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
 s16 g_SnowBallSpeed[4] = {-16, 16, -20, 20};
 SnowPropInit g_SnowBoulder =
     SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
-              SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowPropBoulderWait);
+              SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_HIT_FALL, SNOW_STATE_CRASH),
+              SnowPropBoulderWait);
 // The four paths of the boulders.
 SnowPos g_SnowBoulderSpeed[4] = {
     {-70848, 8096, 20672},

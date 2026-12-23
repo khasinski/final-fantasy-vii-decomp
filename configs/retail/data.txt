@@ -290,6 +290,10 @@ src/retail/snobo2/ghost.c
 src/retail/snobo/sky.c
 src/retail/snobo2/sky.c
 src/retail/snobo2/result.c
+src/retail/snobo/course_data.c
+src/retail/snobo2/course_data.c
+src/retail/snobo2/menu_data.c
+src/retail/snobo2/rider_data.c
 
 # Fort Condor.
 src/retail/condor/commands.c
