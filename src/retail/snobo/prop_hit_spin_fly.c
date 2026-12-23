@@ -1,55 +1,39 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "common.h"
-
-typedef struct SnowProp {
-    u8 active;
-    u8 hitFlags;
-    s16 id;
-    s16 frameA;
-    s16 frameB;
-    u8 pad08[0x18];
-    s16 rotY;
-    s16 pad22;
-    s16 rotZ;
-    s16 pad26;
-    s32 posX;
-    s32 posY;
-    s32 posZ;
-    s32 groundY;
-    u8 pad38[0x34];
-    s32 velX;
-    s32 velY;
-    s32 velZ;
-    s32 pad78;
-    s32 hitVelX;
-    s32 hitVelZ;
-} SnowProp;
+#include "props.h"
 
 extern s16 g_SnowTriggerId;
 extern s16 g_SnowCurSec;
 
-extern void SnowPlaySfx(s32, s32, s32);
+void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
 
-void SnowPropHitSpinFly(SnowProp* p) {
-    if (p->hitFlags & 2) {
-        p->hitFlags = 0;
-        p->velY = -0x20000;
-        p->velX = p->hitVelX;
-        p->velZ = p->hitVelZ;
+void SnowPropHitSpinFly(SnowProp* prop) {
+    if (prop->hitFlags & 2) {
+        prop->hitFlags = 0;
+        prop->velY = -0x20000;
+        prop->velX = prop->hitVx;
+        prop->velZ = prop->hitVz;
         SnowPlaySfx(3, 0x135, 0);
-        p->frameA = 0x105;
-        p->frameB = 0x10B;
-        g_SnowTriggerId = p->id;
+        prop->init.model = 0x105;
+        prop->init.subModel = 0x10B;
+        g_SnowTriggerId = prop->section;
     }
-    p->posY += p->velY;
-    if (p->posY > p->groundY) {
-        p->active = 0;
+    prop->init.pos.y += prop->velY;
+    if (prop->init.pos.y > prop->init.ground) {
+        prop->active = 0;
     } else {
-        p->velY += 0x1000;
-        p->posX += p->velX;
-        p->posZ += p->velZ;
-        p->rotZ = 0;
-        p->rotY += 0x100;
-        p->id = g_SnowCurSec;
+        prop->velY += 0x1000;
+        prop->init.pos.x += prop->velX;
+        prop->init.pos.z += prop->velZ;
+        prop->init.rot.pad = 0;
+        prop->init.rot.vy += 0x100;
+        prop->section = g_SnowCurSec;
+    }
+}
+
+// Every kind of prop has its own copy of the routine that blinks and
+// removes it after a hit.
+void SnowPropHitAlt(SnowProp* prop) {
+    if (prop->timer++ > 60 && prop->fade++ > 30) {
+        prop->active = 0;
     }
 }
