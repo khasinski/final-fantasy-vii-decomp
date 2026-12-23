@@ -1,6 +1,6 @@
-//! PSYQ=3.3 CC1=2.7.2 COMM=true
-// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3776 bytes,
-// 188 lines, 53 without the registers. The original loads the places in v with lh and all other signed halfwords of the
+//! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
+// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3796 bytes,
+// 142 lines, 25 without the registers. The original loads the places in v with lh and all other signed halfwords of the
 // scratchpad with lhu and two shifts; sea_draw.c says why the lh are taken for assembly macros of the original.
 // What is known:
 // - In the second loop the loads of v are between the calculations in an order that gives no wait for a load, but no
@@ -52,6 +52,11 @@
     gte_ctc2(g, 17);                                                                               \
     gte_ctc2(b, 19)
 
+#define gte_strgb_last(poly) __asm__ volatile("swc2 $22,-20(%0)" : : "r"(poly) : "memory")
+#define gte_ldv_at(reg0, reg1, base, offset)                                                       \
+    __asm__ volatile("lwc2 $" #reg0 ",%1(%0); lwc2 $" #reg1 ",%2(%0)" : : "r"(base), "i"(offset), "i"((offset) + 4))
+#define gte_ldv01_at(base)                                                                         \
+    __asm__ volatile("lwc2 $0,0(%0); lwc2 $1,4(%0); lwc2 $2,8(%0); lwc2 $3,12(%0)" : : "r"(base))
 #define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
 
 // The scratchpad while the sea floor is drawn.
@@ -99,6 +104,7 @@ typedef struct {
 
 #define WORD(value) (*(s32*)&(value))
 
+#define gte_ldv1_2(v) __asm__ volatile("lwc2 $2,0(%0)" : : "r"(v)); __asm__ volatile("lwc2 $3,4(%0)" : : "r"(v))
 // Draws the sea floor around the player: the squares, and the walls down to lower neighbours. The
 // searchlight of the player gives every polygon its colour.
 POLY_F4* SubDrawFloor(void) {
@@ -200,22 +206,18 @@ POLY_F4* SubDrawFloor(void) {
                 s16 x1;
                 s32 bits;
                 s32 far;
-                SVECTOR* dir = &w->lightDir;
+                
 
                 depth = cell->mineY;
                 color = w->code | w->colors[depth / 64];
                 gte_mtc2(color, 6);
                 x0 = x * 64 - 2048;
-                y0 = w->height;
                 x1 = x * 64 - 1984;
                 w->v[0].vx = x0;
                 w->v[2].vx = x0;
                 w->v[1].vx = x1;
                 w->v[3].vx = x1;
-                w->v[0].vy = y0;
-                w->v[1].vy = y0;
-                w->v[2].vy = y0;
-                w->v[3].vy = y0;
+                w->v[3].vy = w->v[2].vy = w->v[1].vy = w->v[0].vy = w->height;
 
                 gte_lh(dx, w->v, 0);
                 gte_lh(dy, w->v, 2);
@@ -261,8 +263,8 @@ POLY_F4* SubDrawFloor(void) {
                 if (flag < 0) {
                     continue;
                 }
-                gte_ldv0_m(&w->v[3]);
-                gte_ldv1(dir);
+                gte_ldv_at(0, 1, w, 0x18);
+                gte_ldv1_2(&w->lightDir);
                 gte_readopz(flag);
                 gte_rtps_b();
                 if (flag <= 0) {
@@ -275,7 +277,7 @@ POLY_F4* SubDrawFloor(void) {
                     continue;
                 }
                 gte_avsz4_b();
-                gte_ldv0_m(w->normal);
+                gte_ldv_at(0, 1, w, 0x90);
                 gte_mfc2(otz, 7);
                 gte_stotz_m(&w->otz);
                 if (otz >= SUB_OT_LENGTH) {
@@ -317,7 +319,7 @@ POLY_F4* SubDrawFloor(void) {
                     *entry = SUB_ADDR(poly);
                     poly++;
                 }
-                gte_strgb_m(&poly[-1].r0);
+                gte_strgb_last(poly);
             }
         }
     }
@@ -343,7 +345,8 @@ POLY_F4* SubDrawFloor(void) {
             {
                 u32 color;
 
-                color = w->code | w->colors[cell->mineY >> 6];
+                color = w->colors[cell->mineY >> 6];
+ color |= w->code;
                 gte_mtc2(color, 6);
             }
             gte_ldbkdir(zero, zero, zero);
@@ -352,6 +355,7 @@ POLY_F4* SubDrawFloor(void) {
             do {
                 u32 y;
                 u32 step;
+ s16 y0;
 
                 w->found = 0;
                 switch (w->side++) {
@@ -442,15 +446,16 @@ POLY_F4* SubDrawFloor(void) {
 
                 // The wall is drawn in pieces that end where the height is a multiple of 64.
                 y = w->height;
-                w->v[0].vy = y;
-                w->v[1].vy = y;
-                gte_ldv01_m(w);
+                y0 = y;
+                w->v[0].vy = y0;
+                w->v[1].vy = y0;
+                gte_ldv01_at(w);
                 gte_rtpt();
                 step = 64 - (y & 63);
                 if (w->wallEnd < y + step) {
                     step = w->wallEnd - y;
                 }
-                w->v[2].vy = y;
+                w->v[2].vy = y0;
                 w->v[0].vy = y + step;
                 w->v[1].vy = y + step;
                 gte_stsxy01_m(w->top);
@@ -473,33 +478,33 @@ POLY_F4* SubDrawFloor(void) {
                     s32 r;
                     s32 g;
                     s32 b;
-                    SVECTOR* dir = &w->lightDir;
+                    
 
                     {
-                        s32 end;
+                        
 
                         // The middle of the piece
                         gte_lh(dx, w->v, 0);
-                        gte_lh(end, w->v, 0x08);
+                        gte_lh(square, w->v, 0x08);
                         gte_lh(dy, w->v, 2);
-                        dx += end;
-                        gte_lh(end, w->v, 0x12);
+                        dx += square;
+                        gte_lh(square, w->v, 0x12);
                         dx /= 2;
                         gte_lh(dz, w->v, 4);
-                        dy += end;
-                        gte_lh(end, w->v, 0x0C);
+                        dy += square;
+                        gte_lh(square, w->v, 0x0C);
                         dy /= 2;
-                        dz += end;
+                        dz += square;
                         dz /= 2;
                     }
                     dx -= w->lightPos.vx;
                     dy -= w->lightPos.vy;
                     dz -= w->lightPos.vz;
                     gte_ldir(dx, dy, dz);
-                    gte_ldv0_m(&w->v[0]);
+                    gte_ldv_at(0, 1, w, 0);
                     gte_sqr0_b();
-                    gte_ldv1_m(&w->v[1]);
-                    gte_ldv2_m(&w->v[1]);
+                    gte_ldv_at(2, 3, w, 8);
+                    gte_ldv_at(4, 5, w, 8);
                     gte_nop();
                     gte_readmac(square, t0, t1);
                     square += t0;
@@ -552,12 +557,13 @@ POLY_F4* SubDrawFloor(void) {
                     if (flag < 0) {
                         continue;
                     }
-                    gte_mtc2(t0, 14);
-                    gte_readotz(otz);
-                    if (otz >= SUB_OT_LENGTH) {
+                    gte_nop();
+gte_mtc2(t0, 14);
+                    gte_readotz(square);
+                    if (square >= SUB_OT_LENGTH) {
                         continue;
                     }
-                    w->otz = otz;
+                    w->otz = square;
                     gte_nclip_b();
                     WORD(poly->x0) = t0;
                     WORD(poly->x1) = t1;
@@ -567,7 +573,7 @@ POLY_F4* SubDrawFloor(void) {
                     gte_mtc2(t1, 15);
                     gte_nclip();
                     gte_nop();
-                    gte_ldv1(dir);
+                    gte_ldv1_2(&w->lightDir);
                     gte_readopz(flag);
                     if (w->clip >= 0 && flag <= 0) {
                         continue;
@@ -577,7 +583,7 @@ POLY_F4* SubDrawFloor(void) {
                     r = w->lightColor.r;
                     g = w->lightColor.g;
                     b = w->lightColor.b;
-                    gte_ldv0_m(w->normal);
+                    gte_ldv_at(0, 1, w, 0x90);
                     gte_ldlight1(0, 0, 0);
                     gte_mfc2(cos, 25);
                     minCos = w->lightMinCos;
@@ -608,7 +614,7 @@ POLY_F4* SubDrawFloor(void) {
                         *entry = SUB_ADDR(poly);
                         poly++;
                     }
-                    gte_strgb_m(&poly[-1].r0);
+                    gte_strgb_last(poly);
                 } while (y < w->wallEnd);
             } while (w->side < 4);
         }
