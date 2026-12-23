@@ -57,19 +57,7 @@ typedef struct {
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 extern AlexEffect g_BattleEffectSlots[];
-extern s32 g_dbIndex;
-extern DB g_db[2];
-extern s32* g_BattleStageFirstPart;
 extern SVECTOR g_BattleCameraPos;
-
-// The ground of the stage, drawn into VRAM as a texture.
-extern DR_ENV g_MagicDrawEnv;
-extern POLY_FT4 g_MagicBgPoly;
-extern ModelRenderDesc g_MagicStageModel;
-extern TILE g_MagicClearTile;
-extern DR_AREA g_MagicDrawArea;
-extern DR_OFFSET g_MagicDrawOffset;
-extern u16 g_MagicDrawOffsetPos[2];
 
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicScene; // turned to the targets, behind or before them
@@ -95,7 +83,6 @@ extern void (*g_MagicSubFuncs200[200])();
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern SpriteRenderDesc g_MagicSmokeDesc2;
 extern SpriteAnim g_MagicSmokeAnim;
-extern ModelRenderDesc g_MagicFlashModel;
 extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
 extern AlexModelWork* g_MagicDebrisWork;
@@ -106,12 +93,10 @@ void MagicCalcMorphDeltas(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas);
 void MagicApplyMorph(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas, s32 progress);
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicDrawGroundWave(void);
-void* MagicAddModelPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
 void MagicSubReset200(void);
 AlexSubSlot* MagicSubAlloc200(void (*update)());
 void MagicUpdateSubEffects200(void);
-void MagicRenderStageToRect(MATRIX* mat, RECT* rect);
 void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale);
 
 // The effects in the order of the overlay.

@@ -40,7 +40,7 @@ extern MATRIX g_MagicWaveMat;
 extern s16 g_MagicWaveScale;
 extern s16 g_MagicWaveFlip;
 extern s32 g_MagicWaveZ;
-extern RECT g_MagicStageRect;
+extern RECT g_MagicWaveRect;
 extern KujataWaveGrid* g_MagicWaveGrid;
 extern ModelRenderDesc g_MagicBodyModel;
 extern MATRIX g_MagicBodyMat;
