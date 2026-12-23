@@ -4,7 +4,7 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <psxsdk/inline_c.h>
-#include "chocobo_retail.h"
+#include "track_range.h"
 
 #define SetSpadStack(addr)                                                                                             \
     {                                                                                                                  \
@@ -258,6 +258,21 @@ void MINI_Chocobo(void) {
         ChocoboBetResult();
     }
     Savemap.memory_bank_3[25] = g_ChocoboRacers[0].unk70 - 1;
+}
+
+void ChocoboDrawTrackProps(void) {
+    s32 count = g_ChocoboTrackHolder.track->count;
+    s32 start = (g_ChocoboFirstSegment + count) % count;
+    s32 end = (g_ChocoboTrackHolder.unk4 + count) % count;
+
+    PushMatrix();
+    if (end < start) {
+        ChocoboDrawTrackPropRange(0, end);
+        ChocoboDrawTrackPropRange(start, count);
+    } else {
+        ChocoboDrawTrackPropRange(start, end);
+    }
+    PopMatrix();
 }
 
 void ChocoboDrawTrackPropRange(s32 start, s32 end) {

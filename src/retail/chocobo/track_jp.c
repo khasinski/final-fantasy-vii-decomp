@@ -3,7 +3,7 @@
 #include <game.h>
 #include <libgte.h>
 #include <psxsdk/inline_c.h>
-#include "chocobo_retail.h"
+#include "track_range.h"
 
 void ChocoboDrawTrackTris(void) {
     ChocoboTri* tri;
@@ -43,5 +43,20 @@ void ChocoboDrawTrackTris(void) {
         ot = &(*gfx)->ot2[1];
         addPrim(ot, p);
         n++;
+    }
+}
+
+// The track is a ring, so the visible part can wrap round its end.
+void ChocoboDrawTrackSegments(void) {
+    s32 count = g_ChocoboTrackHolder.track->count;
+    s32 start = (g_ChocoboFirstSegment + count) % count;
+    s32 end = (g_ChocoboTrackHolder.unk4 + count) % count;
+
+    g_ChocoboSegmentPrims = 0;
+    if (end < start) {
+        ChocoboDrawTrackSegmentRange(0, end);
+        ChocoboDrawTrackSegmentRange(start, count);
+    } else {
+        ChocoboDrawTrackSegmentRange(start, end);
     }
 }
