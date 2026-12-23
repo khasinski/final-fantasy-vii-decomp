@@ -132,6 +132,7 @@ src/retail/main/menu.c
 src/retail/main/menu_labels.c
 src/retail/main/menuwin.c
 src/retail/main/movie_late.c
+src/retail/main/swirl.c
 src/retail/main/swirl_jp.c
 src/retail/main/unzip.c
 src/retail/main/yamada.c
