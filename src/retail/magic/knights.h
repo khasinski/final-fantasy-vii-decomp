@@ -10,7 +10,11 @@ typedef struct {
 } KnightPortalMesh;
 
 typedef struct {
-    u8 pad00[0x40];
+    s32 flags;
+    u8 pad04[0x20];
+    SVECTOR rot;
+    SVECTOR pos;
+    u8 pad34[0xC];
     struct {
         u8 pad00[0x28];
         s16 rotX;
@@ -25,7 +29,10 @@ typedef struct {
     s32 animData;
     s32 animCursor;
     s16 boneCount;
-    s16 padBA6[5];
+    s16 scale;
+    s16 facing;
+    s16 depthCue;
+    s16 padBAC[2];
     s16 impactBone;
 } KnightSkeleton;
 
