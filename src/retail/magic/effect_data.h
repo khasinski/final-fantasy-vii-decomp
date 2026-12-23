@@ -8,6 +8,9 @@
 // getTPage() asks for the graphics chip at run time, so it cannot stand in data.
 #define TPAGE(depth, blend, x, y) ((depth) << 7 | (blend) << 5 | (y) >> 4 | (x) >> 6)
 
+// The round shadow of the battle module, which many effects draw too
+extern s32 g_BattleShadowModel[];
+
 #define SPRITE_ANIM_MARK 0x2023 // in front of every animation, not read
 
 // Colour codes of a SpriteRenderDesc, POLY_FT4
@@ -52,6 +55,19 @@ enum SpriteQuadFlags {
         SPRITE_CELL(32, flags, 2, row, page, palette), SPRITE_CELL(32, flags, 3, row, page, palette),                  \
         SPRITE_CELL(32, flags, 4, row, page, palette), SPRITE_CELL(32, flags, 5, row, page, palette),                  \
         SPRITE_CELL(32, flags, 6, row, page, palette), SPRITE_CELL(32, flags, 7, row, page, palette)
+// Eight cells of 32 texels in a row that shows a texel less at the bottom, although it is not the last of the page
+#define SPRITE_LOW_CELL_32(flags, column, y, page, palette)                                                            \
+    SPRITE_FRAME(flags, -16, -16, (column) * 32, y, page, palette, 32, SPRITE_CELL_TEXELS(32, column), 32, 31)
+#define SPRITE_LOW_ROW_32(flags, y, page, palette)                                                                     \
+    SPRITE_LOW_CELL_32(flags, 0, y, page, palette), SPRITE_LOW_CELL_32(flags, 1, y, page, palette),                    \
+        SPRITE_LOW_CELL_32(flags, 2, y, page, palette), SPRITE_LOW_CELL_32(flags, 3, y, page, palette),                \
+        SPRITE_LOW_CELL_32(flags, 4, y, page, palette), SPRITE_LOW_CELL_32(flags, 5, y, page, palette),                \
+        SPRITE_LOW_CELL_32(flags, 6, y, page, palette), SPRITE_LOW_CELL_32(flags, 7, y, page, palette)
+// Four cells of 32 texels in a row, from a column on
+#define SPRITE_HALF_ROW_32(flags, column, row, page, palette)                                                          \
+    SPRITE_CELL(32, flags, column, row, page, palette), SPRITE_CELL(32, flags, (column) + 1, row, page, palette),      \
+        SPRITE_CELL(32, flags, (column) + 2, row, page, palette),                                                      \
+        SPRITE_CELL(32, flags, (column) + 3, row, page, palette)
 
 #define SPRITE_FRAME_OF(quadTotal)                                                                                     \
     struct {                                                                                                           \

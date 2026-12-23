@@ -28,7 +28,6 @@ typedef struct KnightTrailWork KnightTrailWork; // of knights_trail.c
 extern u_long g_MagicKnightFileA[];
 extern u_long g_KnightsKnightFileB[];
 extern s32 g_KnightsPillarModel[];
-extern s32 g_BattleShadowModel[];
 extern SpriteAnim g_MagicEmberFrames;
 extern s32 g_KnightsRingDescAModel[];
 extern SpriteAnim g_MagicSparkleFrames;

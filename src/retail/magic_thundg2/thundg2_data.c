@@ -3,7 +3,6 @@
 #include "../magic/effect_data.h"
 
 extern s32 g_Thundg2RockModel[];
-extern s32 g_BattleShadowModel[];
 extern SpriteAnim g_Thundg2ScreenBoltFrames;
 extern SpriteAnim g_Thundg2BoltSparkAnim;
 extern s32 g_Thundg2BoltGroundModel[];

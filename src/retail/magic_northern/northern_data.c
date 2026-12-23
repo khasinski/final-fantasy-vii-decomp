@@ -14,14 +14,7 @@ static SPRITE_ANIM(1) s_FallingLightAnim = {
 
 static SPRITE_ANIM(8) s_SequenceAnim0 = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 64, PAGE(1, 768, 256), getClut(112, 502), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 32, 64, PAGE(1, 768, 256), getClut(112, 502), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 64, 64, PAGE(1, 768, 256), getClut(112, 502), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 96, 64, PAGE(1, 768, 256), getClut(112, 502), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 128, 64, PAGE(1, 768, 256), getClut(112, 502), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 160, 64, PAGE(1, 768, 256), getClut(112, 502), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 192, 64, PAGE(1, 768, 256), getClut(112, 502), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 224, 64, PAGE(1, 768, 256), getClut(112, 502), 32, 31, 32, 31),
+        SPRITE_LOW_ROW_32(SPRITE_TRANS, 64, PAGE(1, 768, 256), getClut(112, 502)),
     },
 };
 
