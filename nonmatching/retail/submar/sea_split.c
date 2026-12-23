@@ -16,7 +16,7 @@
 // - part has the most uses for its life (109 in 133 instructions; whole 47 in 199) and is always placed first. Where
 //   it lives only v0, v1 and a0 are taken, so it gets a1. t2 needs a1 to a3, t0 and t1 taken by others at that place.
 //   "part = whole + 3" before the first use of the corners saves the 4 bytes too many without its pin, but not a1. The
-//   scheduler moves it behind the sums, so that it does not meet them, wherever it stands in the block; before the
+//   scheduler moves it behind the sums, so that it does not meet them, even from the start of the block; before the
 //   block it stays there as an instruction too early.
 // - No variable is placed in t3, and .greg lists no reload in the forms without pins that could have moved one away
 //   from it.
