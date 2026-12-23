@@ -4,16 +4,17 @@
 #include <common.h>
 #include <libgte.h>
 
-typedef struct {
-    u16 sin;
-    u16 cos;
-} SnowSinCos;
+// The sine and the cosine of every angle.
+enum {
+    SNOW_SIN,
+    SNOW_COS
+};
 
-extern SnowSinCos g_SnowSinCos[4096];
+extern u16 g_SnowSinCos[4096][2];
 
-static inline void SnowYawMatrixAt(SnowSinCos* entry, MATRIX* mat) {
-    s32 sinVal = entry->sin;
-    s32 cosVal = entry->cos;
+static inline void SnowYawMatrixAt(u16* entry, MATRIX* mat) {
+    s32 sinVal = entry[SNOW_SIN];
+    s32 cosVal = entry[SNOW_COS];
     s16* m = (s16*)mat;
 
     m[1] = 0;
@@ -29,7 +30,7 @@ static inline void SnowYawMatrixAt(SnowSinCos* entry, MATRIX* mat) {
 
 // Builds a rotation around the Y axis from the table of the executable.
 static inline void SnowYawMatrix(s16 angle, MATRIX* mat) {
-    SnowYawMatrixAt(&g_SnowSinCos[angle & 0xFFF], mat);
+    SnowYawMatrixAt(g_SnowSinCos[angle & 0xFFF], mat);
 }
 
 #endif

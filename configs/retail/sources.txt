@@ -219,6 +219,7 @@ src/retail/statmenu/statmenu.c
 src/retail/mgicmenu/mgicmenu.c
 src/retail/namemenu/namemenu.c
 src/retail/savemenu/savemenu.c
+src/retail/snobo/main.c
 src/retail/snobo/timer.c
 src/retail/snobo/camera.c
 src/retail/snobo/physics.c
@@ -249,6 +250,7 @@ src/retail/snobo/sections_cliff.c
 src/retail/snobo/sections_end.c
 src/retail/snobo/spray.c
 src/retail/snobo/surface.c
+src/retail/snobo2/main.c
 src/retail/snobo2/timer.c
 src/retail/snobo2/camera.c
 src/retail/snobo2/physics.c
@@ -268,6 +270,7 @@ src/retail/snobo2/record.c
 src/retail/snobo2/interpolate.c
 src/retail/snobo2/tmd.c
 src/retail/snobo2/moogle.c
+src/retail/snobo2/panel.c
 src/retail/snobo2/sound.c
 src/retail/snobo2/rider.c
 src/retail/snobo2/post.c

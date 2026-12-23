@@ -106,7 +106,7 @@ extern SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT];
 #endif
 
 static inline void SnowTurnZ(SnowModelWork* work, s16 angle) {
-    s16* p = (s16*)&g_SnowSinCos[angle & 0xFFF];
+    s16* p = (s16*)g_SnowSinCos[angle & 0xFFF];
     s16 sinVal = p[0];
     s16 cosVal = p[1];
 
@@ -123,7 +123,7 @@ static inline void SnowTurnZ(SnowModelWork* work, s16 angle) {
 }
 
 static inline void SnowTurnX(SnowModelWork* work, s16 angle) {
-    s16* p = (s16*)&g_SnowSinCos[angle & 0xFFF];
+    s16* p = (s16*)g_SnowSinCos[angle & 0xFFF];
     s16 sinVal = p[0];
     s16 cosVal = p[1];
 
@@ -140,9 +140,9 @@ static inline void SnowTurnX(SnowModelWork* work, s16 angle) {
 }
 
 static inline void SnowTurnY(s16 angle, SnowJoint* joint) {
-    SnowSinCos* entry = &g_SnowSinCos[angle & 0xFFF];
-    s32 sinVal = entry->sin;
-    s32 cosVal = entry->cos;
+    u16* entry = g_SnowSinCos[angle & 0xFFF];
+    s32 sinVal = entry[SNOW_SIN];
+    s32 cosVal = entry[SNOW_COS];
 
     joint->m[0][1] = 0;
     joint->m[1][0] = 0;

@@ -48,15 +48,15 @@ inline s16 SnowRunFrame(s32 step) {
 // Turns the vector of the work area around Y. The result goes to the
 // translation of the matrix.
 static inline void SnowTurnVector(s16 angle, SnowPropWork* work) {
-    SnowSinCos* entry;
+    u16* entry;
     MATRIX* mat;
     s16 sin;
     s16 cos;
 
     mat = &work->mat;
-    entry = &g_SnowSinCos[angle & 0xFFF];
-    sin = entry->sin;
-    cos = entry->cos;
+    entry = g_SnowSinCos[angle & 0xFFF];
+    sin = entry[SNOW_SIN];
+    cos = entry[SNOW_COS];
     mat->m[0][1] = 0;
     mat->m[0][2] = sin;
     mat->m[1][0] = 0;

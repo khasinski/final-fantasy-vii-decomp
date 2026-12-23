@@ -5,6 +5,8 @@
 #include "../snobo/region.h"
 #include "../snobo/run_time.h"
 #include "../snobo/snow.h"
+#include "finish.h"
+#include "ghost.h"
 #include <libgpu.h>
 
 // Four seconds.
@@ -30,17 +32,6 @@ enum {
 };
 
 typedef struct {
-    /* 0x00 */ s32 timer;
-    /* 0x04 */ s32 newRecord;
-    /* 0x08 */ s32 choice;
-    /* 0x0C */ s32 bannerFrame;
-    /* 0x10 */ s32 newRank;
-    /* 0x14 */ s32 rank;
-    /* 0x18 */ u32 held;
-    /* 0x1C */ u32 pressed;
-} SnowFinish;
-
-typedef struct {
     u32 best;
     u32 others[3];
 } SnowRecord;
@@ -51,14 +42,8 @@ typedef struct {
 } SnowPads;
 
 #ifdef RETAIL_JP
-typedef struct {
-    /* 0x00 */ s16 valid;
-    /* 0x02 */ s16 frame;
-    /* 0x04 */ s16 pad04[4];
-} SnowGhost;
-
 #define SNOW_GHOST_FRAMES 0x2220
-#define SNOW_KEEPS_GHOST() (!g_SnowRaceGhost || !g_SnowGhosts[g_SnowCourseIdx].valid)
+#define SNOW_KEEPS_GHOST() (!g_SnowFinish.newRank || !g_SnowGhosts[g_SnowCourseIdx].valid)
 #else
 #define SNOW_GHOST_FRAMES 0x1BB0
 #define SNOW_KEEPS_GHOST() (g_SnowRunTime.value < g_SnowRecords[g_SnowCourseIdx].best)
@@ -69,18 +54,8 @@ void SnowStateTitle(void);
 void SnowStartRun(s32 courseId, s32 segment, s32 state);
 void SnowStartAmbience(void);
 void SnowInitSound(void);
-extern SnowFinish g_SnowFinish;
-extern s16 g_SnowCourseIdx;
-extern s16 g_SnowTimeTrial; // a trial against the time
-extern u8 g_SnowGhostEnabled;
 extern s16 g_SnowGhostCount;
 extern SnowRecord g_SnowRecords[];
-extern u8 g_SnowRunning; // cleared to leave the minigame
-#ifdef RETAIL_JP
-extern s32 g_SnowRaceGhost;
-extern SnowGhost g_SnowGhosts[];
-#endif
-extern void (*g_SnowMainState)(void);
 
 void SnowDrawBannerB(s32 frame);
 void SnowDrawScore(void* panel, s32 frame, u_long* ot);
