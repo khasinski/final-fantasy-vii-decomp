@@ -46,6 +46,22 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 // - About 2000 products of 50 other forms of the statements (map index, flags, root, light, corners, types).
 // - Corners packed through a structure of two halves: this does leave a register free, because the first half is
 //   written into a variable without a value, but the packed corner then stays in that register (y first: 12 lines).
+// - What takes $12 is therefore no variable, as far as could be tested. It must be given out after prim and before the
+//   place of the mine (.greg), so it would need 22 to 28 weighted uses if it lived over the whole loop, and no
+//   instruction of the function has $12. Halves in a union (alone, in a block, in an inline function, as its result or
+//   as an argument that is never set) and the tag as bit fields all show their register or make the code longer.
+//   A variable fixed to $12 shows it too, or frees nothing when it is unused or its value is dead.
+// - A register that reload takes and skips, as in SubFireTorpedo: here only LO is taken, for the two divisions.
+// - $12 kept free in the whole file: this function matches, but SubDrawTrails and SubDrawModel, its neighbours, do not.
+// An asm in the loop that names $12 as changed gives all bytes, but that is a guess and not used here. No macro of include/psxsdk explains it: those of
+// inline_c.h that change $12 also have it in their instructions (alone only in gte_stflg and gte_stszotz), and those of
+// inline_o.h change $13 to $15 too. "$12" added to one macro of gte.h, with all matched users compiled again (USA):
+// - impossible, a matched function breaks: gte_mtc2, gte_mfc2, gte_readflag_b, gte_nclip_b, gte_avsz3_b (SubDrawModel),
+//   gte_rtpt (SubDrawTrails, SubDrawDepthLines);
+// - possible, but no other function needs it: gte_sqr0, gte_readmac, gte_waitzeros, gte_ldir;
+// - possible, and used only here: gte_ldlight, gte_stsxy3_f3, gte_dpcl_b.
+// So seven macros are left, or a second form of one of the others, and the code of the module cannot tell which one it
+// was. With gte_sqr0 or gte_dpcl_b, JP and PAL match too.
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;
