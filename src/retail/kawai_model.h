@@ -5,7 +5,7 @@
 // CHOCOBO. Based on the US model routines in Xeeynamo/ff7-decomp.
 #include <game.h>
 
-extern u8 g_KawaiBufferIndex[1];
+extern u8 g_KawaiBufferIndex;
 extern OT_TYPE* g_KawaiOt;
 
 u8* KawaiInitModel(FieldModel* model, u8* nextFree, s32 modelId);
