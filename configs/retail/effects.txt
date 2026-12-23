@@ -64,7 +64,7 @@ elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
 energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy_burst hado_flash beam_head
 erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
-escape dispatch escape_copy escape_start
+escape dispatch escape_copy escape_start escape_tick
 esna dispatch flip_large esna esna_start
 faiga dispatch select faiga
 faiga2 dispatch select model_cue firaga2
@@ -117,8 +117,8 @@ ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet_pil
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
 jaki dispatch_data follow jaki jaki_start
-jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach jammer_update
-jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff jammer2_start
+jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach jammer_update jammer
+jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff jammer2_start jammer2
 jibaku1 flip impact jibaku1
 jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray jibaku2_start
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
@@ -159,7 +159,7 @@ magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
 matra dispatch geometry select_matra matra_blast matra matra_missile
 mdance dispatch_data select mdance
 meikyo dispatch_data flip meikyo
-mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff mgbeam_start
+mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff mgbeam_start mgbeam
 minimam dispatch select minimam
 missile dispatch endpoints_9 flip impact missile_start missile
 mizu dispatch endpoints_8 flip mizu mizu_start
