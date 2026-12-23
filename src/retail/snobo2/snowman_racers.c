@@ -1,14 +1,9 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
-
-#include <libgte.h>
+#include "../snobo/tmd.h"
 
 // The racers who hide in snowmen.
 enum { AMBUSHER_MARK, AMBUSHER_SNOWBALL, AMBUSHER_HAT };
-
-extern SnowPropInit g_SnowAmbusherInit;
-extern SnowPropInit g_SnowThrownRacerInit;
-extern SnowPropInit g_SnowHiddenRacerInit;
 
 s32 rand(void);
 s16 SnowRunFrame(s32 step);
@@ -21,6 +16,16 @@ void SnowAmbusherLeave(SnowProp* prop);
 void SnowAmbusherSnowball(SnowProp* prop);
 void SnowAmbusherHat(SnowProp* prop);
 void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work);
+void SnowThrownRacerFly(SnowProp* prop);
+
+SnowPropInit g_SnowAmbusherInit = SNOW_PROP_TILTED(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
+                                                   SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_HIT_FALL), -170, NULL);
+SnowPropInit g_SnowThrownRacerInit =
+    SNOW_PROP_TILTED(0xD1, 0xD0, 0, SNOW_DRAW_G3, 0x40, 0x80, 0x60,
+                     SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), -170, SnowBoarderTumble);
+SnowPropInit g_SnowHiddenRacerInit =
+    SNOW_PROP_TILTED(0xD1, 0xD0, 0, SNOW_DRAW_G3, 0x40, 0x80, 0x60,
+                     SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowThrownRacerFly);
 
 void SnowSpawnAmbusher(SnowProp* prop) {
     SnowProp* racer;

@@ -1,7 +1,11 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
+#include "../snobo/tmd.h"
 
-extern SnowPropInit g_SnowLooseInit;
+void SnowPropHitCheck(SnowProp* prop);
+
+SnowPropInit g_SnowLooseInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0x60, 0x100, 0xC0,
+                                         SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_HIT_FALL), SnowPropHitCheck);
 
 void SnowSpawnLoose(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
