@@ -226,7 +226,23 @@ static inline void CondorUploadNoName(void) {
 
 // Loads the units, the ground and the models of the units.
 void CondorInitStageUnits(void) {
-    u8 tops[24] = {0, 40, 40, 44, 40, 20, 28, 44, 44, 0, 0, 0, 40, 40, 20, 20, 48, 38, 30, 40, 20, 20, 20, 20};
+    // The height of the arrow over each kind of unit
+    u8 tops[24] = {
+        [CONDOR_FIGHTER] = 40,
+        [CONDOR_ATTACKER] = 40,
+        [CONDOR_DEFENDER] = 44,
+        [CONDOR_SHOOTER] = 40,
+        [CONDOR_STONER] = 20,
+        [CONDOR_TRISTONER] = 28,
+        [CONDOR_CATAPULT] = 44,
+        [CONDOR_FIRE_CATAPULT] = 44,
+        [CONDOR_REPAIRER] = 40,
+        [CONDOR_WORKER] = 40, 20, 20,
+        [CONDOR_COMMANDER] = 48,
+        [CONDOR_WYVERN] = 38,
+        [CONDOR_BEAST] = 30,
+        [CONDOR_BARBARIAN] = 40, 20, 20, 20, 20,
+    };
     u32 i;
 
     for (i = 0; i < 24; i++) {

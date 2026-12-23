@@ -1,9 +1,11 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-// The tables of the frames have three numbers for each one: how it is drawn (0 solid, 1 adds to the
-// background, 4 adds a quarter), its time and its image.
+// The tables of the frames have three numbers for each one: how it is drawn, its time and its image.
 #define CONDOR_FRAME_NUMBERS 3
+#define CONDOR_SOLID 0
+#define CONDOR_ADDED 1      // to the background
+#define CONDOR_ADDED_THIN 4 // a quarter of it
 
 // The images stand in two rows of four, 64 by 32.
 #define CONDOR_PUT_BLAST(poly, explosion, top)                                                     \
@@ -40,14 +42,14 @@
             explosion->timer--;                                                                    \
         }                                                                                          \
         blend = frames[explosion->step * CONDOR_FRAME_NUMBERS];                                    \
-        if (blend == 0) {                                                                          \
+        if (blend == CONDOR_SOLID) {                                                               \
             SetSemiTrans(poly, 0);                                                                 \
         }                                                                                          \
-        if (blend == 1) {                                                                          \
+        if (blend == CONDOR_ADDED) {                                                               \
             SetSemiTrans(poly, 1);                                                                 \
             poly->tpage = GetTPage(0, 1, 0x340, 0);                                                \
         }                                                                                          \
-        if (blend == 4) {                                                                          \
+        if (blend == CONDOR_ADDED_THIN) {                                                          \
             SetSemiTrans(poly, 1);                                                                 \
             poly->tpage = GetTPage(0, 3, 0x340, 0);                                                \
         }                                                                                          \
@@ -74,8 +76,18 @@
 void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
     s16 frames[] = {
-        4, 1, 0, 1, 1, 0, 0, 1, 0, 0, 2, 1, 0, 2, 2, 0, 2, 3,
-        0, 4, 4, 0, 6, 5, 0, 6, 6, 1, 6, 7, 4, 6, 7, 4, 1, 7,
+        CONDOR_ADDED_THIN, 1, 0,
+        CONDOR_ADDED, 1, 0,
+        CONDOR_SOLID, 1, 0,
+        CONDOR_SOLID, 2, 1,
+        CONDOR_SOLID, 2, 2,
+        CONDOR_SOLID, 2, 3,
+        CONDOR_SOLID, 4, 4,
+        CONDOR_SOLID, 6, 5,
+        CONDOR_SOLID, 6, 6,
+        CONDOR_ADDED, 6, 7,
+        CONDOR_ADDED_THIN, 6, 7,
+        CONDOR_ADDED_THIN, 1, 7,
     };
     s16 blend;
     u32 step;
@@ -91,8 +103,18 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
 void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
     s16 frames[] = {
-        4, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2, 1, 4, 2, 2, 4, 2, 3,
-        4, 4, 4, 4, 6, 5, 4, 6, 6, 4, 3, 7, 4, 2, 7, 4, 1, 7,
+        CONDOR_ADDED_THIN, 1, 0,
+        CONDOR_SOLID, 1, 0,
+        CONDOR_SOLID, 1, 0,
+        CONDOR_SOLID, 2, 1,
+        CONDOR_ADDED_THIN, 2, 2,
+        CONDOR_ADDED_THIN, 2, 3,
+        CONDOR_ADDED_THIN, 4, 4,
+        CONDOR_ADDED_THIN, 6, 5,
+        CONDOR_ADDED_THIN, 6, 6,
+        CONDOR_ADDED_THIN, 3, 7,
+        CONDOR_ADDED_THIN, 2, 7,
+        CONDOR_ADDED_THIN, 1, 7,
     };
     s16 blend;
     u32 step;
