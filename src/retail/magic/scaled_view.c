@@ -6,7 +6,7 @@
 void MagicSetScaledMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     MATRIX turn;
     MATRIX matrix = {0};
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: left over, MagicSetTurnedMatrix in hari1000.c gets it from `pos`
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);

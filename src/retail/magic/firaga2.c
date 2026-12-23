@@ -29,9 +29,9 @@ void MagicSelectPage(void);
 
 void MagicDrawDome(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused; // the original reserves this space
-    MATRIX unused2; // the original reserves this space
-    VECTOR unused3; // the original reserves this space
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    MATRIX matrix;
+    VECTOR scale;
     s32 depth;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
@@ -150,9 +150,9 @@ void MagicUpdateFire(void) {
 
 void MagicDrawBall(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused; // the original reserves this space
-    MATRIX unused2; // the original reserves this space
-    VECTOR unused3; // the original reserves this space
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    MATRIX matrix;
+    VECTOR scale;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     FIRE_MODEL->model = g_MagicBallModel;
@@ -199,9 +199,9 @@ void MagicDrawBall(void) {
 
 void MagicDrawSpark(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused; // the original reserves this space
-    MATRIX unused2; // the original reserves this space
-    VECTOR unused3; // the original reserves this space
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    MATRIX matrix;
+    VECTOR scale;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     FIRE_MODEL->model = g_MagicBallModel;
