@@ -34,6 +34,16 @@
 #define ARENA_PROMPT_SIZE 34
 #endif
 
+#if defined(RETAIL_PAL_DE)
+#define HANDICAP_TEXT_SIZE 26
+#elif defined(RETAIL_PAL_FR)
+#define HANDICAP_TEXT_SIZE 36
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define HANDICAP_TEXT_SIZE 27
+#else
+#define HANDICAP_TEXT_SIZE 22
+#endif
+
 #ifdef RETAIL_PAL_DE
 #define COIN_VALUE_X 92
 #define COIN_BACKGROUND_WIDTH 178
@@ -54,6 +64,8 @@
 #endif
 
 extern u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE];
+// The points, "Slot start!" and two titles
+extern u8 g_HandicapTexts[][HANDICAP_TEXT_SIZE];
 extern u8 g_HandicapLongNames[][HANDICAP_NAME_SIZE];
 
 // The question of the prompt, "yes" and "no"
@@ -69,6 +81,8 @@ s32 BattleArenaPromptAnswerWidth(void);
 
 void BattleMenuDrawItemIcon(/* s16 x, s16 y, s32 itemId, s32 semiTrans */);
 void BattleMenuDrawPartyHpMpBars(s16 slot);
+
+void BattleMenuDrawStatusName(s32 y, s32 status) { SysMenuDraw8widthFont(176, y, g_BattleLongStatusNames[status], 3); }
 
 // The bottom strip: names, Barrier gauges, HP and MP, Limit and time gauges. A list that covers it hides
 // it, and Square brings it out again.
@@ -1044,7 +1058,7 @@ void BattleMenuDrawHandicap(void) {
         points = Savemap.memory_bank_1[BANK1_BATTLE_POINTS] + (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 1] << 8) +
                  (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 2] << 16) +
                  (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 3] << 24);
-        SysMenuDraw8widthFont(176, 12, g_HandicapPointsText, 5);
+        SysMenuDrawString(176, 12, g_HandicapTexts[0], 5);
         SysMenuDrawDigitsWithoutLeadingZeroes(240, 28, points, 10, 7);
         break;
     case HANDICAP_STATE_SPIN:
@@ -1094,7 +1108,7 @@ void BattleMenuDrawHandicap(void) {
         }
         break;
     case HANDICAP_STATE_START:
-        text = g_HandicapStartText;
+        text = g_HandicapTexts[1];
         halfWidth = SysGetSingleStringWidth(text) / 2;
         SysMenuDrawString(160 - halfWidth, 22, text, g_BattleMenuFrameCount & 7);
         break;
@@ -1104,7 +1118,7 @@ void BattleMenuDrawHandicap(void) {
                           g_BattleMenuFrameCount & 7);
         break;
     case HANDICAP_STATE_INTRO:
-        text = g_HandicapIntroText[0];
+        text = g_HandicapTexts[2];
         halfWidth = SysGetSingleStringWidth(text) / 2;
         SysMenuDrawString(160 - halfWidth, 12, text, g_BattleMenuFrameCount & 7);
         break;
