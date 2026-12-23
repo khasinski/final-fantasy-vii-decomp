@@ -290,6 +290,62 @@
         __asm__ volatile("nop   " : : : "$12", "$13", "$14", "$15", "memory");                                         \
         __asm__ volatile(".word 0x4B78000C" : : : "$12", "$13", "$14", "$15", "memory");                               \
     }
+
+#define gte_avsz3()                                                                                                    \
+    {                                                                                                                  \
+        __asm__ volatile("nop   " : : : "$12", "$13", "$14", "$15", "memory");                                         \
+        __asm__ volatile("nop   " : : : "$12", "$13", "$14", "$15", "memory");                                         \
+        __asm__ volatile(".word 0x4B58002D" : : : "$12", "$13", "$14", "$15", "memory");                               \
+    }
+
+#define gte_avsz4()                                                                                                    \
+    {                                                                                                                  \
+        __asm__ volatile("nop   " : : : "$12", "$13", "$14", "$15", "memory");                                         \
+        __asm__ volatile("nop   " : : : "$12", "$13", "$14", "$15", "memory");                                         \
+        __asm__ volatile(".word 0x4B68002E" : : : "$12", "$13", "$14", "$15", "memory");                               \
+    }
+
+#define gte_dpct()                                                                                                     \
+    {                                                                                                                  \
+        __asm__ volatile("nop   " : : : "$12", "$13", "$14", "$15", "memory");                                         \
+        __asm__ volatile("nop   " : : : "$12", "$13", "$14", "$15", "memory");                                         \
+        __asm__ volatile(".word 0x4AF8002A" : : : "$12", "$13", "$14", "$15", "memory");                               \
+    }
+
+#define gte_ldrgb3(r1, r2, r3)                                                                                         \
+    {                                                                                                                  \
+        __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("move  $13,%0" : : "r"(r2) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("move  $14,%0" : : "r"(r3) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("lwc2  $20,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                               \
+        __asm__ volatile("lwc2  $21,0($13)" : : : "$12", "$13", "$14", "$15", "memory");                               \
+        __asm__ volatile("lwc2  $22,0($14)" : : : "$12", "$13", "$14", "$15", "memory");                               \
+        __asm__ volatile("lwc2  $6,0($14)" : : : "$12", "$13", "$14", "$15", "memory");                                \
+    }
+
+#define gte_strgb3(r1, r2, r3)                                                                                         \
+    {                                                                                                                  \
+        __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("move  $13,%0" : : "r"(r2) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("move  $14,%0" : : "r"(r3) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("swc2  $20,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                               \
+        __asm__ volatile("swc2  $21,0($13)" : : : "$12", "$13", "$14", "$15", "memory");                               \
+        __asm__ volatile("swc2  $22,0($14)" : : : "$12", "$13", "$14", "$15", "memory");                               \
+    }
+
+#define gte_stotz(r1)                                                                                                  \
+    {                                                                                                                  \
+        __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("swc2  $7,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                                \
+    }
+
+#define gte_stflg(r1)                                                                                                  \
+    {                                                                                                                  \
+        __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("cfc2  $13,$31" : : : "$12", "$13", "$14", "$15", "memory");                                  \
+        __asm__ volatile("nop   " : : : "$12", "$13", "$14", "$15", "memory");                                         \
+        __asm__ volatile("sw    $13,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                               \
+    }
 #endif
 
 #endif

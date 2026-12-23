@@ -419,6 +419,39 @@
 	:							\
 	: "r"( r0 )						\
 	: "$12", "$13", "$14", "memory" )
+
+#define gte_avsz4() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4B68002E" )
+
+#define gte_dpct() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4AF8002A" )
+
+#define gte_ldrgb3( r0, r1, r2 ) __asm__ volatile (		\
+	"lwc2	$20, 0( %0 );"					\
+	"lwc2	$21, 0( %1 );"					\
+	"lwc2	$22, 0( %2 );"					\
+	"lwc2	$6, 0( %2 )"					\
+	:							\
+	: "r"( r0 ), "r"( r1 ), "r"( r2 ) )
+
+#define gte_strgb3( r0, r1, r2 ) __asm__ volatile (		\
+	"swc2	$20, 0( %0 );"					\
+	"swc2	$21, 0( %1 );"					\
+	"swc2	$22, 0( %2 )"					\
+	:							\
+	: "r"( r0 ), "r"( r1 ), "r"( r2 )			\
+	: "memory" )
+
+#define gte_stotz( r0 ) __asm__ volatile (			\
+	"swc2	$7, 0( %0 )"					\
+	:							\
+	: "r"( r0 )						\
+	: "memory" )
+
 #endif
 
 #endif

@@ -57,21 +57,30 @@
     "magic_beast": "4f55a36895133e5db1d13d573c3b4d7c44ca6282",
     "magic_beat": "7e91579b7c7ad6edf8f79469182048c3db74f48f",
     "magic_beata": "8c9c56b3ddccd649b03bd189c230e9eb372f395f",
+    "magic_berserk": "31f863e25f8245b720ed3470d01cf39dd28632c9",
     "magic_bio": "dd85dde908e5d8395fadc70b122d8bced484b109",
+    "magic_bioga1": "1e807abafdcceb6906830375bb71b22ad4ce0eeb",
+    "magic_bioga2": "d5843585310a81a24db173c17ab9f8d2c2acadc8",
     "magic_biora": "3111ff45f8e372901e74a68f3fdc744e0ee45dc8",
+    "magic_blaster": "639fc26e80f5a06821827a6a88a510f11e39ae04",
     "magic_blaver": "f66b889c470406b599629ab07d09f865a611f59e",
+    "magic_boost": "119e4dccbf935a2636540d309e6592f3f73dc596",
     "magic_brand": "88229c0fc1c75b10782ad1fcddf47b92e3127215",
     "magic_break": "ad256c6a7b55169104d43192f6bc01f705e5f0a2",
     "magic_brizag": "ee981122806384cc6e2820264b1681c8264c59ec",
     "magic_brizag2": "784455fa2f0696fbf6909bb88a6ef5506f2b422b",
+    "magic_bushin2": "fea51e88bc2b419f2a75cd8e34324d8a7b887729",
     "magic_carel": "f9dde6fbe86c0b49f2065ee4077e67b4b1467490",
     "magic_catastro": "d40ad033c3f8fb9050327f37031a1ac4d5cbd8ce",
     "magic_cbreath": "f083751f9bb87ec931af7197cd04042e003a677f",
+    "magic_chi": "b5de9815d1ad037a9e8f1738bdb9e476b264028b",
     "magic_chikasui": "c5b4245168b6da7cb0d21ace51988a5888a2a994",
     "magic_cho_kyu": "935c051e9442de2b297672f64b86b54fe8f3492b",
     "magic_climb": "914e8132efde0037edd70ec91b9c8442325b6688",
     "magic_club1": "954e605f803585a034bd84f699ecbe71523d84b1",
     "magic_club2": "1fa258efafe392c6563c90586101b2ff99644c09",
+    "magic_comet": "66f577e61c4ae0c8687b5cb1ef7018596f92b166",
+    "magic_cometeo": "b3ac68c3f3fccec56b4c05a44080dcd95944aed8",
     "magic_conf": "65af739055c1756dfaa738ab039219d5d39cabb7",
     "magic_cosmo": "a4c4d5509492c071c5e8eda463b6fc54d934c051",
     "magic_daichi": "7763c442980aa30de6b4304c04719e89288bf326",
@@ -88,34 +97,47 @@
     "magic_dia1": "2c105f2b51d4457987ee38949d004560cf86540f",
     "magic_dia2": "7e28f05627ae73d7cdf45a51e2d8465514217193",
     "magic_dise": "3da61d4d3cfdd5331c24664900be12ce7d2e72b9",
+    "magic_dive": "5a4b2de66ac52410db8352487e2e776a8684d7e9",
     "magic_dokueki": "280e6ca6bb4f9622de66a04f4b3fb247c2191073",
     "magic_dokufuki": "1f68cf7a822c553589833bb6bad34ee2a66df6a9",
     "magic_dragonn": "a173672ec5e715d8ccee3864d16cb818c75cdd0f",
     "magic_dynamite": "238526f6aa4dafe195a20b0c2d0f1afa81809c2e",
     "magic_echoes": "cf7b802d0a7807fb8cc32bba1e51fb5c994b064c",
+    "magic_elecball": "4ea9ff2da2be1caa261df52ee019ae989371ba9b",
     "magic_elevator": "f9f21d01047b6b42249c8b0e6a68694bd3cf2c79",
     "magic_energy": "592b800497ca0558b794949a4f475a7522d33222",
     "magic_erave": "22dc4c5b23628ce015d9cadc752b5f36ef93b010",
+    "magic_escape": "816a4482bc577d60526a848dae84d1c820464d4c",
     "magic_esna": "5d3e7ac74c7be149ed8e1915cace298e395e7d1e",
     "magic_faiga": "62bef1a4bb2c3e2a1bf727e5bd66788c425b07db",
     "magic_faiga2": "3933e17378960c7c31b427e3132c9947a2c0666c",
     "magic_flame": "ad59147c13219da0bb7157adf0b12a43d73c733c",
     "magic_flea": "45be87a0a124856d0b980afe580da04a1fa85f73",
+    "magic_freeze": "739e7567482a160672a64116dab5bc7f399b9bdd",
     "magic_frog": "1a9ccf95f093e50a8b3d87fa62679e3493163147",
     "magic_fubuki": "a2e4e6f1f46d755f4d61c2a08224ee4502519b08",
+    "magic_fullcare": "2f5496142b4f97e634c192671cab78752512e9bf",
     "magic_gaisei": "4d8f76cb5905f8819c6b8e60d9a3dbbce050323c",
     "magic_gaishu": "564aad771d91ada567bba9bc6ecc32e06ac44f47",
+    "magic_garyu": "324df43ebe8c430b31b2263164e9582fab6baec8",
     "magic_gas": "5fe66342aeed0b053440d8c66bc144a49445a016",
+    "magic_gattai": "1e3c0b5dd198f0a2c8d93bc575adeaed66a3d057",
     "magic_geki1": "e4000be1927a18a5d473f3d10a4f3b39e93ef738",
     "magic_geki2": "a27356fde74bf4695983ee88ec133a2a8c4fa07a",
     "magic_gesui": "3f92fcc69223eed7b2a60babaccc0dc5bdcd6c5b",
     "magic_goblinp": "d790cf12a108238a3c11d7e3f470489861f3d45b",
     "magic_gospel": "252325f7563ff0282f3298bb799cde6940f5312e",
+    "magic_gravide": "f69f606e8c8dd3442a826cec6a8aa0e34ff56169",
+    "magic_graviga1": "0d4a2541e2c811f93111ad701eccf8fa7b96769a",
+    "magic_graviga2": "9da8339d3ac0a6e0cbcd2a27d70525c56568b6d7",
+    "magic_gravira": "4f4165fddcdbf48e39fb013ac73d2ff61c5e0718",
+    "magic_grenade": "d7d3c45034b15ccf61cf78769589bb4574aac7f5",
     "magic_h_blow": "39a2bcdfcc5e964193d3a9b65136adf08ce67ef6",
     "magic_hades": "be63d1ebaa015694ac497387b57b12e230ed60b6",
     "magic_hado": "52cf81ae7d6e293046ea16fe60c41385eeb55e66",
     "magic_hadoho": "850cc7b46911dd9c300f4c0a7928a55cd097d84c",
     "magic_hakai": "90098828bf03bd13ae535a566c10ff522158963b",
+    "magic_hakou": "f299e0009f93bcaefc2acd553a5cff561d07d711",
     "magic_hakugek1": "5cf866b06953286fa308f84b04fc327c50c56669",
     "magic_hakugek2": "a7385d17eb1439af1cb9b1282abd9e163e563b5f",
     "magic_hanmmer": "9c92abf3092573ab8bece366ad0a4decd026fd25",
@@ -136,11 +158,14 @@
     "magic_hyper": "7fce061b2e962d0e1043585c8a7b6a8636be7b25",
     "magic_ifleet": "21eb45f3857af9ea63932f949916dcf8c773be17",
     "magic_ito": "6b18288383c2b736c8daf86261c2b77623733477",
+    "magic_iyashi": "312384ae6860c56ac2253266994d2811df73f669",
+    "magic_jaki": "51f7aa20049eeb1316b24059b9149919c11de2a4",
     "magic_jammer": "cc65acc7832a3d3b242def924b4544dbfc4dbdc9",
     "magic_jammer2": "d3e6a70357f6f10f3906fedee8959d2f99832a3b",
     "magic_jibaku1": "eb1b5e288df837a3e8a656bc8de5138bc94a02bd",
     "magic_jibaku2": "60b62514b596f50be516a8225ff9005e36e05aaa",
     "magic_jibasiri": "4a6482e560807eef8dd990f8137489b947d28a1f",
+    "magic_jinrai": "d28d5e991126ca8500f410377a2ef73d93324f67",
     "magic_joker1": "60ec4f9bbde6f7a72640279fb2d47e9856c38d35",
     "magic_joker2": "1cdbf03b1929e721de66314d5630cd5832de96c0",
     "magic_kaen": "2dc7702de646e5288feeae5f349b58ce88135b5e",
@@ -170,6 +195,7 @@
     "magic_lunatic": "568aeddc872bd0a853a78618f8b3d4e54f6ab6d8",
     "magic_lv4jibak": "eb527a7b4abd3550dcaaba946c39ed09f390497d",
     "magic_m_break": "eaebfb97e1d267941526f2ff12a24dc47d174058",
+    "magic_magend": "2af3b214c94b309918fb2a8664f7512a9c60d5ca",
     "magic_magikal": "fa9287a699ef7bc16868916be771331b20a0e441",
     "magic_magma": "c92a2b7fe2e06d46d19930e4cea50db4259045d4",
     "magic_magma2": "caa9000ba7e7696838665352a8b38e3d90121a35",
@@ -194,6 +220,7 @@
     "magic_odin1": "4c689217379ba4b1043f47ce3213359652d0f38e",
     "magic_odin2": "ed2f317d6efd45cac02888bbc2cad5f9d7db07a6",
     "magic_oil": "21cd7c9a2195fda05df1d385cb290578d7bb861e",
+    "magic_onpa": "7f69f854720aca3f91503da33f119f9eae1a61bd",
     "magic_onsen": "561db1c442548e8a1c957a2b9d7a4d1bf77f11f8",
     "magic_osen": "ddfa5f661c83e8e0ae09de6e2aa358914b542af4",
     "magic_otsunami": "ac522b10b7bc63f7dafa4171d6a979aa33052c15",
@@ -208,6 +235,7 @@
     "magic_queir": "6d3f84af6ffea3062bd325283aacd81921f32865",
     "magic_raise": "08160c9cef7e446aa4f176631cee70e35f950d73",
     "magic_rakuseki": "3fa3c0c34358c86011e070ed265cb9ef99c76bd8",
+    "magic_ranto": "d3dc6902b94951829b1b45c414589ea9f39beb0c",
     "magic_re_do": "f27b56b6b0666873bb632a35d345ecbf6b15b52f",
     "magic_reazer": "3800398ef3f42a242842b14afe42b22308bd89d4",
     "magic_reiki": "5c2f147f9e1ec80947bf75a8a70c38425004ebf3",
@@ -228,10 +256,12 @@
     "magic_seald": "ab57f3d549e8adb76acb990c528b565cb652592e",
     "magic_search": "11aa1c52cdcc152cc1ffe50890b999d9c5810391",
     "magic_seed": "bf4347048c70a08c10379f58a873902af21526ca",
+    "magic_seija": "2d2f472d6b6f030b2c6308d41c9c3e789cc5e158",
     "magic_sekika": "eab15bc3c576bbf931c30a0c635266525e8bad5d",
     "magic_sflea": "79930330fdfb9145e89a5b8e69b6abfda882315b",
     "magic_shaku": "fe2958f8b1b2ac815ba968c1e9979e88daa943c2",
     "magic_shield": "740e7ad0596b810869ca9a0ca129141496ce1a8e",
+    "magic_shinra": "d0383636030a8569028ab86fcdc1ac498a2c1c8f",
     "magic_shower": "293e449590ff6c933f2121372c309d6da2b08f5e",
     "magic_siva": "1bac67363ea6e5f75242bdf9a63c990c24fea557",
     "magic_sldfang": "a65cec197495439843b1ce3bc08daae205ff1808",
@@ -252,14 +282,21 @@
     "magic_tbreath": "b5d1c4c5b7f296a6deb4b10982f36b36b381427a",
     "magic_tears": "decdeb398bcfb4e8c09d0600bfba9edb4766fe4b",
     "magic_threat": "1ceaba779b289a572ad08fe67d36ba90996f1566",
+    "magic_thunder2": "605155eef7a592279f70d82ca4548ec467303d57",
+    "magic_thundg1": "0b494847afc4c092c7f248a101e31cadf6af12dd",
+    "magic_thundg2": "723e60caad8a8c0c3d532b886c652243334c7150",
     "magic_tifa": "ec12856024610e63ee78bbe020e7d650ffa07fed",
+    "magic_timedmg": "a2702fefed4d4d088ad1711dc6d1f4de3726bb23",
     "magic_titan": "5b14d04685807e1c35519c6fb323de7c6dec4b3e",
+    "magic_to_seki": "764d9483644945adb7d42fb54e7b605a525b8696",
     "magic_toboe": "64f40da90313ba7aec87b9e95eeebeceb7212dbb",
     "magic_todo": "f37720820925fbfdc69a76d7c2f278316e61c1a2",
+    "magic_tornado": "c9ca61f5c400f2f5be76ca310f449f32cdee8db9",
     "magic_toybox": "e40042a118564faf4351bee7b53125c0ad3f4366",
     "magic_trainn": "884ebfc3171e6593600f47821929ba131d2c7981",
     "magic_triangle": "2bc7eb2d05fe8ce771f5c7fa8b8d43bf790c111b",
     "magic_tsol": "84ab058b30c546aec806fca54b23235656c04982",
+    "magic_tsurara": "090d483a00bbecadfa1dcb1ab31953314c457b24",
     "magic_tupon": "8e6f991f342e4a6294705dd2f4298d64c117feca",
     "magic_utagoe": "4638f3816267068144278305fa423b49bd29c00b",
     "magic_vahamut": "3b6d88501df64dd4376c85c833167d9391e7661b",
@@ -270,6 +307,7 @@
     "magic_wall": "b04f4f83ab86b035495ce054de69a5fc0dcb68d2",
     "magic_wep3": "77d346040775d49e5d1c6b9facc5a4b92ed668e7",
     "magic_wep4": "3912de4cbf3f16dbc5c7dabd44841a1a6e0e5599",
+    "magic_whirl": "9b34335281ec8a5bead8d231ad0654ba9b0c3b61",
     "magic_wlaser": "2c28acc51dc63c65c2a0a9f4046fe2bc4a8ed4eb",
     "magic_wpba": "abf1225d14c9312d18a84c673c5b91d0c4e76a12",
     "magic_wpbi": "cfcbcbf02a6fd6b0911ab36e0953ab415d3a5fe6",
@@ -280,45 +318,7 @@
     "magic_wpyu": "911e29534f3c648c60803b0b0301dc909b849eff",
     "magic_yami": "71e01b81f8d59a5565e6c0d0e60fdb923de45426",
     "magic_yu_waku": "87dab606920573e8f432702feb6bc6ed41055c25",
-    "magic_zenbaku": "f636b9df34919718454aa531000d1a4db3c2034f",
-    "magic_berserk": "31f863e25f8245b720ed3470d01cf39dd28632c9",
-    "magic_bioga1": "1e807abafdcceb6906830375bb71b22ad4ce0eeb",
-    "magic_bioga2": "d5843585310a81a24db173c17ab9f8d2c2acadc8",
-    "magic_blaster": "639fc26e80f5a06821827a6a88a510f11e39ae04",
-    "magic_boost": "119e4dccbf935a2636540d309e6592f3f73dc596",
-    "magic_bushin2": "fea51e88bc2b419f2a75cd8e34324d8a7b887729",
-    "magic_chi": "b5de9815d1ad037a9e8f1738bdb9e476b264028b",
-    "magic_comet": "66f577e61c4ae0c8687b5cb1ef7018596f92b166",
-    "magic_cometeo": "b3ac68c3f3fccec56b4c05a44080dcd95944aed8",
-    "magic_dive": "5a4b2de66ac52410db8352487e2e776a8684d7e9",
-    "magic_elecball": "4ea9ff2da2be1caa261df52ee019ae989371ba9b",
-    "magic_escape": "816a4482bc577d60526a848dae84d1c820464d4c",
-    "magic_freeze": "739e7567482a160672a64116dab5bc7f399b9bdd",
-    "magic_fullcare": "2f5496142b4f97e634c192671cab78752512e9bf",
-    "magic_garyu": "324df43ebe8c430b31b2263164e9582fab6baec8",
-    "magic_gattai": "1e3c0b5dd198f0a2c8d93bc575adeaed66a3d057",
-    "magic_gravide": "f69f606e8c8dd3442a826cec6a8aa0e34ff56169",
-    "magic_graviga1": "0d4a2541e2c811f93111ad701eccf8fa7b96769a",
-    "magic_graviga2": "9da8339d3ac0a6e0cbcd2a27d70525c56568b6d7",
-    "magic_gravira": "4f4165fddcdbf48e39fb013ac73d2ff61c5e0718",
-    "magic_grenade": "d7d3c45034b15ccf61cf78769589bb4574aac7f5",
-    "magic_hakou": "f299e0009f93bcaefc2acd553a5cff561d07d711",
-    "magic_iyashi": "312384ae6860c56ac2253266994d2811df73f669",
-    "magic_jaki": "51f7aa20049eeb1316b24059b9149919c11de2a4",
-    "magic_jinrai": "d28d5e991126ca8500f410377a2ef73d93324f67",
-    "magic_magend": "2af3b214c94b309918fb2a8664f7512a9c60d5ca",
-    "magic_onpa": "7f69f854720aca3f91503da33f119f9eae1a61bd",
-    "magic_ranto": "d3dc6902b94951829b1b45c414589ea9f39beb0c",
-    "magic_seija": "2d2f472d6b6f030b2c6308d41c9c3e789cc5e158",
-    "magic_shinra": "d0383636030a8569028ab86fcdc1ac498a2c1c8f",
-    "magic_thunder2": "605155eef7a592279f70d82ca4548ec467303d57",
-    "magic_thundg1": "0b494847afc4c092c7f248a101e31cadf6af12dd",
-    "magic_thundg2": "723e60caad8a8c0c3d532b886c652243334c7150",
-    "magic_timedmg": "a2702fefed4d4d088ad1711dc6d1f4de3726bb23",
-    "magic_to_seki": "764d9483644945adb7d42fb54e7b605a525b8696",
-    "magic_tornado": "c9ca61f5c400f2f5be76ca310f449f32cdee8db9",
-    "magic_tsurara": "090d483a00bbecadfa1dcb1ab31953314c457b24",
-    "magic_whirl": "9b34335281ec8a5bead8d231ad0654ba9b0c3b61"
+    "magic_zenbaku": "f636b9df34919718454aa531000d1a4db3c2034f"
   },
   "units": {
     "src/PREVIEWS/main/akao.c": {
@@ -14319,6 +14319,12 @@
           "g_MagicCameraVars": "0x801f0634"
         }
       },
+      "model_prims": {
+        "size": 2752,
+        "addresses": {
+          ".text": "0x801b1124"
+        }
+      },
       "script_alex": {
         "size": 4124,
         "addresses": {
@@ -14425,6 +14431,12 @@
         "size": 248,
         "addresses": {
           ".text": "0x801b0d60"
+        }
+      },
+      "model_prims": {
+        "size": 2752,
+        "addresses": {
+          ".text": "0x801b0060"
         }
       },
       "script_antlion": {
@@ -14885,6 +14897,12 @@
           ".text": "0x801b0b7c"
         }
       },
+      "model_prims": {
+        "size": 2752,
+        "addresses": {
+          ".text": "0x801b0080"
+        }
+      },
       "script": {
         "size": 4148,
         "addresses": {
@@ -15036,6 +15054,16 @@
           "g_MagicPlumeOuter": "0x801d2430",
           "g_MagicPlumeRotation": "0x801d73f8",
           "g_MagicPrimBuffer": "0x801ef498"
+        }
+      },
+      "shard": {
+        "size": 352,
+        "addresses": {
+          ".text": "0x801b09f8",
+          "g_MagicPrimBuffer": "0x801ef498",
+          "g_MagicShardModel": "0x801d7364",
+          "g_MagicShardModels": "0x801d7374",
+          "g_MagicShardScale": "0x801d7354"
         }
       },
       "targets": {
@@ -16141,6 +16169,18 @@
           "g_MagicImpactExactFrameCount": "0x801ca93c",
           "g_MagicPrimBuffer": "0x801e2ae8"
         }
+      },
+      "model_prims_plain": {
+        "size": 1808,
+        "addresses": {
+          ".text": "0x801b0a50"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2600,
+        "addresses": {
+          ".text": "0x801b0028"
+        }
       }
     },
     "magic_fubuki": {
@@ -16206,6 +16246,18 @@
           ".text": "0x801b159c",
           "g_MagicPages": "0x801beec0",
           "g_MagicPrimBuffer": "0x801d6ec0"
+        }
+      },
+      "model_prims_plain": {
+        "size": 1808,
+        "addresses": {
+          ".text": "0x801b0a50"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2600,
+        "addresses": {
+          ".text": "0x801b0028"
         }
       },
       "targets": {
@@ -16729,6 +16781,13 @@
           "g_MagicDriftFrames": "0x801d53a8"
         }
       },
+      "flare": {
+        "size": 232,
+        "addresses": {
+          ".text": "0x801b04c8",
+          "g_MagicFlareLevel": "0x801d5530"
+        }
+      },
       "flip": {
         "size": 108,
         "addresses": {
@@ -16758,6 +16817,26 @@
           "g_MagicPrimBuffer": "0x801ed648"
         }
       },
+      "ring": {
+        "size": 388,
+        "addresses": {
+          ".text": "0x801b0b44",
+          "g_MagicBurstBasis": "0x801d561c",
+          "g_MagicPrimBuffer": "0x801ed648",
+          "g_MagicRingModel": "0x801d559c",
+          "g_MagicRingRotation": "0x801d5594"
+        }
+      },
+      "shard": {
+        "size": 352,
+        "addresses": {
+          ".text": "0x801b0888",
+          "g_MagicPrimBuffer": "0x801ed648",
+          "g_MagicShardModel": "0x801d555c",
+          "g_MagicShardModels": "0x801d556c",
+          "g_MagicShardScale": "0x801d554c"
+        }
+      },
       "targets": {
         "size": 732,
         "addresses": {
@@ -16768,6 +16847,26 @@
         "size": 352,
         "addresses": {
           ".text": "0x801b02fc"
+        }
+      },
+      "volley": {
+        "size": 1264,
+        "addresses": {
+          ".text": "0x801b10a8",
+          "MagicDrawDebris": "0x801b066c",
+          "MagicDrawRing": "0x801b0b44",
+          "MagicDrawShard": "0x801b0888",
+          "g_MagicBurstBasis": "0x801d561c",
+          "g_MagicPrimBuffer": "0x801ed648",
+          "g_MagicVolleyAngle": "0x801d5618",
+          "g_MagicVolleyCore": "0x801d4790",
+          "g_MagicVolleyFade": "0x801d55e0",
+          "g_MagicVolleyFlame": "0x801d37ec",
+          "g_MagicVolleyGlow": "0x801d5604",
+          "g_MagicVolleyModel": "0x801d55f4",
+          "g_MagicVolleyRotation": "0x801d5610",
+          "g_MagicVolleyScale": "0x801d55e4",
+          "g_MagicVolleyShell": "0x801d2848"
         }
       }
     },
@@ -17378,6 +17477,18 @@
           ".text": "0x801b1490",
           "g_MagicBattleImpact": "0x801d469c",
           "g_MagicBattleImpactFrameCount": "0x801d2374"
+        }
+      },
+      "model_prims_plain": {
+        "size": 1808,
+        "addresses": {
+          ".text": "0x801b0a50"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2600,
+        "addresses": {
+          ".text": "0x801b0028"
         }
       }
     },
@@ -18130,6 +18241,12 @@
           "g_MagicKnightScene": "0x801ee9ac"
         }
       },
+      "model_prims": {
+        "size": 2752,
+        "addresses": {
+          ".text": "0x801b02e8"
+        }
+      },
       "script_knights": {
         "size": 4364,
         "addresses": {
@@ -18301,6 +18418,12 @@
         "size": 240,
         "addresses": {
           ".text": "0x801b01c0"
+        }
+      },
+      "model_prims": {
+        "size": 2752,
+        "addresses": {
+          ".text": "0x801b2db8"
         }
       },
       "script": {
@@ -18975,6 +19098,18 @@
           "g_MagicImpactFrameCount": "0x801d511c",
           "g_MagicPrimBuffer": "0x801ed378"
         }
+      },
+      "model_prims_plain": {
+        "size": 1808,
+        "addresses": {
+          ".text": "0x801b0a48"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2600,
+        "addresses": {
+          ".text": "0x801b0020"
+        }
       }
     },
     "magic_nanntoka": {
@@ -19132,6 +19267,18 @@
           ".text": "0x801b1600",
           "g_MagicBattleImpact": "0x801c5b9c",
           "g_MagicBattleImpactFrameCount": "0x801c5938"
+        }
+      },
+      "model_prims_plain": {
+        "size": 1808,
+        "addresses": {
+          ".text": "0x801b0a48"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2600,
+        "addresses": {
+          ".text": "0x801b0020"
         }
       },
       "targets": {
@@ -19701,6 +19848,13 @@
           "g_MagicDriftFrames": "0x801d5498"
         }
       },
+      "flare_blue": {
+        "size": 224,
+        "addresses": {
+          ".text": "0x801b04c8",
+          "g_MagicFlareLevel": "0x801d5620"
+        }
+      },
       "flip": {
         "size": 108,
         "addresses": {
@@ -19730,6 +19884,26 @@
           "g_MagicPrimBuffer": "0x801ed738"
         }
       },
+      "ring": {
+        "size": 388,
+        "addresses": {
+          ".text": "0x801b0b3c",
+          "g_MagicBurstBasis": "0x801d570c",
+          "g_MagicPrimBuffer": "0x801ed738",
+          "g_MagicRingModel": "0x801d568c",
+          "g_MagicRingRotation": "0x801d5684"
+        }
+      },
+      "shard": {
+        "size": 352,
+        "addresses": {
+          ".text": "0x801b0880",
+          "g_MagicPrimBuffer": "0x801ed738",
+          "g_MagicShardModel": "0x801d564c",
+          "g_MagicShardModels": "0x801d565c",
+          "g_MagicShardScale": "0x801d563c"
+        }
+      },
       "targets": {
         "size": 732,
         "addresses": {
@@ -19740,6 +19914,26 @@
         "size": 352,
         "addresses": {
           ".text": "0x801b02fc"
+        }
+      },
+      "volley": {
+        "size": 1264,
+        "addresses": {
+          ".text": "0x801b10a0",
+          "MagicDrawDebris": "0x801b0664",
+          "MagicDrawRing": "0x801b0b3c",
+          "MagicDrawShard": "0x801b0880",
+          "g_MagicBurstBasis": "0x801d570c",
+          "g_MagicPrimBuffer": "0x801ed738",
+          "g_MagicVolleyAngle": "0x801d5708",
+          "g_MagicVolleyCore": "0x801d4758",
+          "g_MagicVolleyFade": "0x801d56d0",
+          "g_MagicVolleyFlame": "0x801d37b4",
+          "g_MagicVolleyGlow": "0x801d56f4",
+          "g_MagicVolleyModel": "0x801d56e4",
+          "g_MagicVolleyRotation": "0x801d5700",
+          "g_MagicVolleyScale": "0x801d56d4",
+          "g_MagicVolleyShell": "0x801d2810"
         }
       }
     },
@@ -19816,6 +20010,18 @@
           "g_MagicImpactExact": "0x801d4b00",
           "g_MagicImpactExactFrameCount": "0x801d481c",
           "g_MagicPrimBuffer": "0x801ecb98"
+        }
+      },
+      "model_prims_plain": {
+        "size": 1808,
+        "addresses": {
+          ".text": "0x801b0a48"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2600,
+        "addresses": {
+          ".text": "0x801b0020"
         }
       }
     },
@@ -20288,6 +20494,18 @@
           "g_MagicPrimBuffer": "0x801e586c"
         }
       },
+      "model_prims_plain": {
+        "size": 1808,
+        "addresses": {
+          ".text": "0x801b0a50"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2600,
+        "addresses": {
+          ".text": "0x801b0028"
+        }
+      },
       "pulse": {
         "size": 376,
         "addresses": {
@@ -20349,6 +20567,13 @@
           "g_MagicDriftFrames": "0x801d54c8"
         }
       },
+      "flare_red": {
+        "size": 224,
+        "addresses": {
+          ".text": "0x801b04c8",
+          "g_MagicFlareLevel": "0x801d5650"
+        }
+      },
       "flip": {
         "size": 108,
         "addresses": {
@@ -20378,6 +20603,26 @@
           "g_MagicPrimBuffer": "0x801ed768"
         }
       },
+      "ring": {
+        "size": 388,
+        "addresses": {
+          ".text": "0x801b0b3c",
+          "g_MagicBurstBasis": "0x801d573c",
+          "g_MagicPrimBuffer": "0x801ed768",
+          "g_MagicRingModel": "0x801d56bc",
+          "g_MagicRingRotation": "0x801d56b4"
+        }
+      },
+      "shard": {
+        "size": 352,
+        "addresses": {
+          ".text": "0x801b0880",
+          "g_MagicPrimBuffer": "0x801ed768",
+          "g_MagicShardModel": "0x801d567c",
+          "g_MagicShardModels": "0x801d568c",
+          "g_MagicShardScale": "0x801d566c"
+        }
+      },
       "targets": {
         "size": 732,
         "addresses": {
@@ -20388,6 +20633,26 @@
         "size": 352,
         "addresses": {
           ".text": "0x801b02fc"
+        }
+      },
+      "volley": {
+        "size": 1264,
+        "addresses": {
+          ".text": "0x801b10a0",
+          "MagicDrawDebris": "0x801b0664",
+          "MagicDrawRing": "0x801b0b3c",
+          "MagicDrawShard": "0x801b0880",
+          "g_MagicBurstBasis": "0x801d573c",
+          "g_MagicPrimBuffer": "0x801ed768",
+          "g_MagicVolleyAngle": "0x801d5738",
+          "g_MagicVolleyCore": "0x801d4788",
+          "g_MagicVolleyFade": "0x801d5700",
+          "g_MagicVolleyFlame": "0x801d37e4",
+          "g_MagicVolleyGlow": "0x801d5724",
+          "g_MagicVolleyModel": "0x801d5714",
+          "g_MagicVolleyRotation": "0x801d5730",
+          "g_MagicVolleyScale": "0x801d5704",
+          "g_MagicVolleyShell": "0x801d2840"
         }
       }
     },
@@ -20813,6 +21078,12 @@
           ".text": "0x801b2040"
         }
       },
+      "model_prims": {
+        "size": 2752,
+        "addresses": {
+          ".text": "0x801b0080"
+        }
+      },
       "script_antlion": {
         "size": 3940,
         "addresses": {
@@ -21158,6 +21429,18 @@
           "g_MagicPages": "0x801b9f34",
           "g_MagicPrimBuffer": "0x801c1f34"
         }
+      },
+      "model_prims_plain": {
+        "size": 1808,
+        "addresses": {
+          ".text": "0x801b0a48"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2600,
+        "addresses": {
+          ".text": "0x801b0020"
+        }
       }
     },
     "magic_toboe": {
@@ -21357,6 +21640,12 @@
           "g_MagicCameraVars": "0x801ede30"
         }
       },
+      "model_prims": {
+        "size": 2752,
+        "addresses": {
+          ".text": "0x801b114c"
+        }
+      },
       "script_gospel": {
         "size": 4164,
         "addresses": {
@@ -21538,6 +21827,12 @@
         "size": 240,
         "addresses": {
           ".text": "0x801b16e4"
+        }
+      },
+      "model_prims": {
+        "size": 2752,
+        "addresses": {
+          ".text": "0x801b0184"
         }
       },
       "script": {
