@@ -38,7 +38,7 @@ void MagicDrawSpark(void) {
 void MagicUpdateStreak(void) {
     MagicSuctionEffect* effect = CURRENT_EFFECT;
     MagicTrail* trail;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR from;
     SVECTOR to;
     MATRIX matrix;

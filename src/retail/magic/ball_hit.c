@@ -14,7 +14,7 @@ extern SpriteRenderDesc g_MagicBallSparks;
 void MagicDrawBallRing(void) {
     MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     SVECTOR pos;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX rotation;
     s32 frame = effect->frame;
     s32 angle;
@@ -90,7 +90,7 @@ void MagicUpdateHit(void) {
     MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicBallEffect* child;
     SVECTOR pos;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

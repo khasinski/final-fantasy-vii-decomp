@@ -9,8 +9,8 @@ void MagicDrawDebris(void);
 void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
 
 void MagicUpdatePath(void) {
-    MATRIX unused;
-    SVECTOR unusedAngles[3];
+    MATRIX unused; // the original reserves this space
+    SVECTOR unusedAngles[3]; // the original reserves this space
     MagicNapalmEffect* effect = CURRENT_EFFECT;
     MagicNapalmEffect* child;
     s16 heading;

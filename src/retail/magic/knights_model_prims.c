@@ -213,7 +213,7 @@ static inline void ShiftCorner(SVECTOR* out, SVECTOR* in, s16 offset) {
 
 // Adds the textured quads of a model that is moved along z. Quads next to the picture are left out.
 static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
-    SVECTOR unused[4];
+    SVECTOR unused[4]; // the original reserves this space
     s32 flag;
     s32 opz;
     s32 otz;

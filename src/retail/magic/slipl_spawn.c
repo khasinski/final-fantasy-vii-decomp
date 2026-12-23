@@ -4,9 +4,8 @@
 void MagicSpawnMoon(s32 target, s32 caster) {
     MagicSleepEffect* effect;
     MagicSleepEffect* sparks;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 value;
-    s32 limited;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMoon)];
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);

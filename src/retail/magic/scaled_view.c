@@ -5,7 +5,7 @@
 void MagicSetScaledMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     MATRIX turn;
     MATRIX matrix = {0};
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);

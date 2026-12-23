@@ -12,7 +12,7 @@ void MagicUpdatePath(void) {
     MagicAtomicEffect* other;
     SVECTOR distance;
     SVECTOR offset;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
     s32 flag;
     s16 i;
 

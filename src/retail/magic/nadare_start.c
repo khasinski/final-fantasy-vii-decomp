@@ -5,7 +5,7 @@ extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
 void MagicUpdateAttack(void) {
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
     MagicAvalancheEffect* effect = CURRENT_EFFECT;
     MagicAvalancheEffect* child;
     s16 i;

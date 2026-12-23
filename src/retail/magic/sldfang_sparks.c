@@ -11,7 +11,7 @@ void MagicDrawDust(void) {
     MATRIX turn;
     VECTOR scale;
     s32 size;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicFangEffect* effect = CURRENT_EFFECT;
 
     g_MagicDust.frameIndex = effect->frame;
@@ -52,9 +52,9 @@ void MagicDrawSparks(void) {
     MagicFangEffect* effect = CURRENT_EFFECT;
     s32 index;
     s32 i;
-    SVECTOR unused1;
-    MATRIX unused2;
-    VECTOR unused3;
+    SVECTOR unused1; // the original reserves this space
+    MATRIX unused2; // the original reserves this space
+    VECTOR unused3; // the original reserves this space
 
     g_MagicSparkSprite.frameIndex = effect->frame / 4;
     index = effect->size;

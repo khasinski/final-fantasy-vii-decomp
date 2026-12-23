@@ -171,7 +171,7 @@ void MagicDrawBurst(SVECTOR* pos) {
 }
 
 void MagicBreakGlass(SVECTOR* pos, SVECTOR* direction) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     MagicSplinter* splinter;
     MagicVolleyEffect* effect;

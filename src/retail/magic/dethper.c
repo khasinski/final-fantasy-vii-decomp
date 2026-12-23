@@ -114,10 +114,10 @@ void MagicDrawEmblem(void) {
 void MagicDrawLight(void) {
     MagicEmblemEffect* effect = CURRENT_EFFECT;
     ModelRenderDesc* desc;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR pos;
     MATRIX facing;
-    VECTOR unusedToo;
+    VECTOR unusedToo; // the original reserves this space
     VECTOR direction;
     VECTOR normal;
     VECTOR axis;

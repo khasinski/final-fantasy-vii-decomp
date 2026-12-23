@@ -53,7 +53,7 @@ void HighwayNodeSetTransform(JetNode* node, SVECTOR* rot, VECTOR* pos) {
 
 // Like HighwayNodeAlloc, but with a VECTOR position and YXZ rotation.
 JetNode* HighwayNodeAllocYXZ(s16 modelId, JetNode* parent, VECTOR* pos, SVECTOR* rot) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     JetNode* node;
     s16 index;
 

@@ -13,7 +13,7 @@ void MagicDrawFlame(void) {
     MagicBerserkEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
     VECTOR scale;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
     s32 picture;
 
     picture = effect->frame & 3;

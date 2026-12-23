@@ -9,7 +9,7 @@ void MagicUpdateFang(void) {
     MagicFangEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicFangEffect* child;
     SVECTOR pos;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
     s32 angle;
     s16 side;
     s16 i;

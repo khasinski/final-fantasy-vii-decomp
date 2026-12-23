@@ -17,7 +17,7 @@ extern Bushin2SlashEffect g_BattleEffectSlots[];
 void MagicDrawBushinSlashA(void) {
     Bushin2SlashEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX mat;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -41,7 +41,7 @@ void MagicDrawBushinSlashA(void) {
 void MagicDrawBushinSlashB(void) {
     Bushin2SlashEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX mat;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);

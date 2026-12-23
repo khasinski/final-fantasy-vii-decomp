@@ -18,7 +18,6 @@ extern MagicSkyTile g_MagicSkyTiles[SKY_RINGS][SKY_SIDES];
 // The picture of the stage on a disc of rings, so that waves can run over it.
 void MagicBuildSky(void) {
     MagicSkyTile* tile;
-    POLY_FT4* poly;
     s32 i;
     s32 j;
     s32 k;

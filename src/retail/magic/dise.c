@@ -328,7 +328,7 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicBeginAnimation(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 i;
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;

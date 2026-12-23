@@ -160,7 +160,7 @@ s32 KawaiLightModel(FieldModel* model, u8* light) {
     s16 r;
     s16 g;
     s16 b;
-    u8 unused[8];
+    u8 unused[8]; // the original reserves this space
 
     count = model->partCount;
     parts = (FieldModelPart*)(model->partsOffset + (u_long)model->modelData);

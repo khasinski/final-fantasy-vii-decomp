@@ -9,7 +9,6 @@ void MagicDrawRock(void);
 void MagicUpdateHit(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
     MagicEraveEffect* spray;
-    MagicEraveEffect* ray;
     MagicEraveEffect* ring;
     MagicEraveEffect* rock;
     s32 size;

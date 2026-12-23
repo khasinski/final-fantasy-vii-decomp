@@ -29,7 +29,7 @@ void MagicDrawFist(void) {
     MATRIX direction;
     MATRIX world;
     MATRIX view;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     VECTOR scale = {0x1000, 0x1000, 0x1000};
     MagicFistEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 

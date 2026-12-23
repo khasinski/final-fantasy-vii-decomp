@@ -9,7 +9,7 @@ void MagicUpdateAttack(void) {
     MagicBlastEffect* child;
     SVECTOR distance;
     SVECTOR offset;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s16 length;
     s16 i;
 

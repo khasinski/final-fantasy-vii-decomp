@@ -4,10 +4,10 @@
 // Fades for its last six frames.
 void MagicDrawFadingSpike(void) {
     SVECTOR angles;
-    SVECTOR unused1;
+    SVECTOR unused1; // the original reserves this space
     SVECTOR back;
     MATRIX matrix;
-    MATRIX unused2;
+    MATRIX unused2; // the original reserves this space
     VECTOR scale;
     MagicIceEffect* effect = CURRENT_EFFECT;
     s16 level;

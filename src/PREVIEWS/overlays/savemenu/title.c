@@ -187,7 +187,6 @@ static void TitleApplySoundMode(s32 mode) {
 #endif
 
 void SaveHandleScrollCursor(MenuTable* menu) {
-    s16 total;
 
     if (menu->scrolling == 0) {
         if (g_Pad0KeysRepeat & PAD_UP) {

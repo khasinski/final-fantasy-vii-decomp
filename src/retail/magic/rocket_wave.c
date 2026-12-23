@@ -14,7 +14,7 @@ void MagicDrawWave(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR angles;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     VECTOR scale;
     MagicNapalmEffect* effect = CURRENT_EFFECT;
     MagicNapalmEffect* dust;

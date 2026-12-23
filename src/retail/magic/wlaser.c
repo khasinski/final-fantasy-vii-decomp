@@ -63,8 +63,8 @@ void MagicUpdateLaser(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
     s16 i;
-    MATRIX unused;
-    VECTOR unused2;
+    MATRIX unused; // the original reserves this space
+    VECTOR unused2; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

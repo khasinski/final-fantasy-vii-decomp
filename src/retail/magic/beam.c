@@ -183,8 +183,8 @@ void MagicDrawBeam(void) {
 
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
-    MATRIX unused[2];
-    SVECTOR unusedToo;
+    MATRIX unused[2]; // the original reserves this space
+    SVECTOR unusedToo; // the original reserves this space
     ModelRenderDesc* desc = BEAM_MODEL;
     s32* model;
 
@@ -292,7 +292,7 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicBeginAttack(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].size = 0;

@@ -16,7 +16,7 @@ extern ModelRenderDesc g_MagicChunk;
 
 // The shape changes every frame while the chunk flies around the middle.
 void MagicDrawChunk(void) {
-    SVECTOR unused = {0, 0, 0, 0};
+    SVECTOR unused = {0, 0, 0, 0}; // the original reserves this space
     SVECTOR* vertex = g_MagicChunkVertices;
     MagicGospelEffect* effect = CURRENT_EFFECT;
     SVECTOR* source;

@@ -373,7 +373,7 @@ static void FormConfirmSelection(void) {
 // Recomputes the stats of every character (they are calculated in the leader's
 // place), loads the portraits and lists the characters outside of the party.
 void FORMMENU_Init(s32 standalone) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
     u8 leader = Savemap.partyID[0];
     s32 i;
     s32 n;
@@ -447,7 +447,7 @@ static inline s32 FormPartyInfoY(s32 y) { return y + 12; }
 static inline s32 FormPartyPortraitY(s32 y) { return y + 8; }
 
 void FORMMENU_Update(s32 frame) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
     RECT rect;
     s32 k;
     s32 y;

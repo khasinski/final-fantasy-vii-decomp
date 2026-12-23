@@ -8,7 +8,7 @@ extern MATRIX g_MagicDustMatrix;
 // The wave around the rock; it spreads and sinks.
 void MagicDrawWave(void) {
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     VECTOR scale;
     MagicBreakEffect* effect = CURRENT_EFFECT;

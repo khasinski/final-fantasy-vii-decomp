@@ -50,7 +50,7 @@ void MagicDrawShock(void) {
 void MagicUpdateQuake(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
     s16 radius;
     s16 angle;
     s16 i;

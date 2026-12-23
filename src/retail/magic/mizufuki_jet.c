@@ -138,7 +138,7 @@ void MagicUpdateJet(void) {
 #ifdef RETAIL_JP
     VECTOR unused[3];
 #else
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 #endif
 
     if (g_BattlePaused) {

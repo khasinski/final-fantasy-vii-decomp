@@ -1846,7 +1846,7 @@ static s32 ShopCountEquippedItem(s32 itemId) {
 }
 
 static void ShopInit(void) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
 
     g_ShopPrices = &g_ShopPriceTable;
 #ifdef SHOP_VERTICAL
@@ -1904,7 +1904,7 @@ static s32 ShopUpdate(s32 frame) {
 #endif
     MenuRect gearWindow;
     RECT rect;
-    u8 unused[256];
+    u8 unused[256]; // the original reserves this space
     s32 i, j, k, off, top, row, id, owned, equipped, rows, x, y, color, type, growth, count;
     const char* name;
 

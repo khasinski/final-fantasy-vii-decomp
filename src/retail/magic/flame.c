@@ -268,7 +268,7 @@ void MagicUpdateMuzzles(void) {
 
 void MagicAttachRight(s32 target, s32 caster) {
     SVECTOR pos;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
 
     effect->startFrame = target;
@@ -281,7 +281,7 @@ void MagicAttachRight(s32 target, s32 caster) {
 
 void MagicAttachLeft(s32 target, s32 caster) {
     SVECTOR pos;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
 
     effect->startFrame = target;

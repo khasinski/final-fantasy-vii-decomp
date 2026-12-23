@@ -402,7 +402,7 @@ extern u8 g_EquipPolys[2][0x3500];
 #endif
 
 s32 EQIPMENU_Update(s32 frame) {
-    RECT unused;
+    RECT unused; // the original reserves this space
     RECT rect;
     SavePartyMember* chars;
     s32 i;
@@ -1556,7 +1556,7 @@ static inline s32 ExchangePosition(s32 row, s32 y) { return row + y; }
 // Draws what is below the equipment: the details of a materia with the
 // inventory, or the commands with a list of spells.
 static s32 MateriaDrawPanels(void) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
 
     switch (g_MateriaState) {
     case MATERIA_STATE_SLOT:
@@ -2091,7 +2091,7 @@ static void MateriaModelControl(void) {
 // for each frame buffer.
 static void MateriaModelLoad(u_long* tmd, MateriaModel* model) {
     TMD_PRIM prim;
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
     s32 n;
     s32 i;
     MateriaModelFace* face;

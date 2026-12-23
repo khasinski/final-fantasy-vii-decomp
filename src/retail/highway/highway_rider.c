@@ -592,7 +592,7 @@ void HighwayRiderMove(s32 index) {
 void HighwayEnemyMove(s32 index) {
     // Unused locals account for the original stack frame. Their types do not survive in the code.
     MATRIX unused[2];
-    SVECTOR unused2;
+    SVECTOR unused2; // the original reserves this space
     HighwayRiderState* state;
 
     state = &g_HighwayRiders[index].state;
@@ -640,7 +640,6 @@ void HighwayRiderAction(s32 index) {
     s16 turn;
     s32 frame;
     s32 i;
-    s32 j;
     s32 angle;
     u8 hit;
     u8 found;
@@ -1501,7 +1500,7 @@ void HighwayCameraInit(void) {
 void HighwayCameraUpdate(s32 trackPos) {
     // Unused locals account for the original stack frame. Their types do not survive in the code.
     MATRIX unused0;
-    SVECTOR unused1;
+    SVECTOR unused1; // the original reserves this space
     VECTOR d;
     VECTOR n;
     // Unused locals account for the original stack frame. Their types do not survive in the code.

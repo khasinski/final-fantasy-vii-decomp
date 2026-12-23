@@ -19,7 +19,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

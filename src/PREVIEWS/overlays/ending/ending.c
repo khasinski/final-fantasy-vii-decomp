@@ -430,7 +430,7 @@ s32 g_endingInProgress;
 #endif
 
 void ENDING_Loop(s32 isEndCredits) {
-    u8 unused[0x100];
+    u8 unused[0x100]; // the original reserves this space
     RECT rect;
     s16 col;
     TILE* tile;
@@ -535,7 +535,7 @@ fade_out:
 }
 
 static void EndingTaskFixedSprites(void) {
-    u8 unused[0x100];
+    u8 unused[0x100]; // the original reserves this space
     s32 i;
 
     for (i = 0; i < LEN(g_endingSprites); i++) {
@@ -851,7 +851,7 @@ s32 EndingOpPlayMovie(void) {
 s32 EndingOpWaitCdIdle2(void) { return SysCdromGetOp() == 0; }
 
 s32 EndingOpSetResolution(void) {
-    u8 unused[8];
+    u8 unused[8]; // the original reserves this space
     s32 w = *g_endingScriptPc++;
     s32 h = *g_endingScriptPc++;
     s32 dist = *g_endingScriptPc++;

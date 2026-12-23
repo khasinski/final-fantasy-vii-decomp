@@ -329,7 +329,7 @@ void MagicUpdateClub(void) {
 
 void MagicStartClub(s32 target, s32 caster) {
     MagicClubEffect* effect = &CLUB_EFFECTS[BattleEffectRegister(MagicUpdateClub)];
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 radius;
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);

@@ -119,7 +119,7 @@ void MagicDrawMouth(void) {
 void MagicUpdatePath(void) {
     MagicDarkEffect* effect = CURRENT_EFFECT;
     MagicDarkEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR velocity;
     SVECTOR rotation;
     MATRIX matrix;

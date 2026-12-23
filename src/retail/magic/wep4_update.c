@@ -195,7 +195,7 @@ void MagicUpdate(void) {
 }
 
 void MagicBegin(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].index = 0;

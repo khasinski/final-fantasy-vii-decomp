@@ -103,7 +103,7 @@ void MagicUpdateArcThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
     s32 speed;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -123,7 +123,7 @@ void MagicUpdateThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
     s32 speed;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -155,7 +155,7 @@ void MagicUpdatePiercingThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
     s32 value;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

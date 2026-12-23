@@ -30,7 +30,7 @@ void MagicDrawBarrier(void) {
     SVECTOR rotation;
     SVECTOR offset;
     MATRIX matrix;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 
     SetFarColor(0, 0, 0);
     SHARD_WORK->model = g_MagicBarrierModel;
@@ -67,10 +67,10 @@ void MagicDrawBarrier(void) {
 void MagicDrawFlash(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR pos;
     MATRIX matrix;
-    MATRIX unusedToo;
+    MATRIX unusedToo; // the original reserves this space
     s16 size;
 
     rotation.vx = 0;

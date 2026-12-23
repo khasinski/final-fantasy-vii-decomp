@@ -216,7 +216,7 @@ s32 FieldMainLoop(void) {
 
 void FieldLoadMimToVram(s32 unused1, void* mimData) {
     RECT rect;
-    u8 unused[40];
+    u8 unused[40]; // the original reserves this space
     u_long* data = mimData;
 
     g_MimPaletteBlockSize = *data++;

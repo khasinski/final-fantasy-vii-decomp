@@ -12,7 +12,7 @@ void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     VECTOR scale;
     MagicBombEffect* effect = CURRENT_EFFECT;
 

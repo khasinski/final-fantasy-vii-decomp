@@ -11,7 +11,7 @@ void MagicUpdateEnergy(void) {
     MagicEnergyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicEnergyEffect* child;
     SVECTOR distance;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     s16 length;
     s16 i;
 

@@ -33,7 +33,7 @@ void MagicUpdateEnergy(void) {
     MagicEnergyEffect* effect = CURRENT_EFFECT;
     MagicEnergyEffect* child;
     SVECTOR distance;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     s16 length;
     s16 i;
 

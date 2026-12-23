@@ -16,7 +16,7 @@ extern Bushin2ImpactEffect g_BattleEffectSlots[];
 
 void MagicDrawBushinHit(void) {
     Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     SetFarColor(0, 0, 0);

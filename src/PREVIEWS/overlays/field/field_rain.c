@@ -19,7 +19,6 @@ u8 g_RainForce;
 void FieldRainInit(FieldRenderData* renderData) {
     LINE_F2* line;
     s32 i;
-    s32 adjustedIndex;
 
     for (i = 0; i < LEN(g_FieldRain); i++) {
         g_FieldRain[i].render = 0;

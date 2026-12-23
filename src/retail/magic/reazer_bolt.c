@@ -9,11 +9,11 @@ void MagicUpdateBolt(void) {
     s16 frame = effect->frame;
     MagicMatraEffect* child;
     SVECTOR step;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR head;
-    SVECTOR unused2;
+    SVECTOR unused2; // the original reserves this space
     VECTOR axis;
-    VECTOR unused3;
+    VECTOR unused3; // the original reserves this space
     MATRIX matrix;
     s16 state;
     s32 moved;

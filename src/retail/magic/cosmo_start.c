@@ -9,7 +9,7 @@ extern u_long g_MagicTexture[];
 void MagicUpdateAttack(void) {
     MagicCosmoEffect* effect = CURRENT_EFFECT;
     MagicCosmoEffect* child;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

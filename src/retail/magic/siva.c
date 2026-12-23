@@ -247,7 +247,7 @@ void MagicUpdateHandForces(void) {
 }
 
 void MagicUpdateSiva(void) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicSivaEffect* child;
     s32 frame;
@@ -357,7 +357,7 @@ void MagicUpdateSummon(void) {
 
 void MagicStart(s32 targetMask, s32 caster) {
     SVECTOR center;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targetMask;

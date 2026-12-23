@@ -295,7 +295,7 @@ void MagicDrawCone(void) {
 void MagicDrawWave(void) {
     MATRIX world;
     MATRIX view;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicDiaEffect* child;
 

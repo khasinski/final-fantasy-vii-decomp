@@ -65,7 +65,7 @@ void MagicDrawDrop(void) {
 
 // Two pictures turn against each other behind everything, with more and more drops in front.
 void MagicDrawTunnel(void) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     SVECTOR rotation = {0, 0, 0, 0};
     Bushin2Effect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicDrop* drop;
@@ -112,7 +112,7 @@ void MagicDrawTunnel(void) {
 
 // Shrinks onto the raised sword and sends out rays.
 void MagicDrawOrb(void) {
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
     SVECTOR pos;
     Bushin2Effect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     Bushin2Effect* ray;

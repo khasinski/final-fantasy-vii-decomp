@@ -51,7 +51,7 @@ void MagicDrawRay(void) {
 void MagicUpdateGlow(void) {
     MagicGlowEffect* effect = CURRENT_EFFECT;
     MagicGlowEffect* child;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

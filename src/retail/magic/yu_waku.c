@@ -168,7 +168,7 @@ void MagicUpdatePath(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;
     MagicCharmEffect* child;
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR offset;
     MATRIX matrix;
     s16 i;

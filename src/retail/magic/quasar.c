@@ -18,9 +18,9 @@ void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 // Repeats its last three frames until it has faded out.
 void MagicDrawBolt(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;
-    VECTOR unused0;
+    VECTOR unused0; // the original reserves this space
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MATRIX view;
     s16 level = effect->frame >= 47 ? 55 - effect->frame : 8;
     s16 picture;

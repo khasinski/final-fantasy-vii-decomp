@@ -18,7 +18,7 @@ static void EndingObjInit(EndingObj* parent, EndingObj* child) {
 }
 
 static void EndingSetViewMatrix(MATRIX* m, SVECTOR* pos, SVECTOR* rot) {
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 
     RotMatrix(rot, m);
     gte_SetRotMatrix(m);

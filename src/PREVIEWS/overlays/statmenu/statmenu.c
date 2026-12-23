@@ -97,7 +97,7 @@ static void PlaySfx(u16 id) {
 }
 
 void STATMENU_Init(void) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
 
     SysMenuSetCursorMovement(&g_StatMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
     SysMenuSetCursorMovement(&g_StatMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, 0, 0, 0);
@@ -122,7 +122,7 @@ static void DrawStatusRow(s32 x, s32 y, s32 row) {
     u8* letters; // two bytes each, elements first, then statuses
     s32 letterX;
     s32 letterY;
-    s32 unused[4];
+    s32 unused[4]; // the original reserves this space
 
     for (i = 0; i < NUM_STATUSES; i++) {
         if (i == 19) {
@@ -160,7 +160,7 @@ static void DrawElementRow(s32 x, s32 y, s32 row) {
     s32 i;
     s32 active;
     u8* letters;
-    s32 unused[4];
+    s32 unused[4]; // the original reserves this space
 
     for (i = 0; i < NUM_ELEMENTS; i++) {
         letters = SysKernGetString(8, 11, 8);
@@ -408,7 +408,7 @@ static void DrawCommands(s32 x, s32 y) {
 
 // Circle turns the page, L1 and R1 go to the previous or next party member, Cross leaves.
 void STATMENU_Main(s32 frame) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
     RECT rect;
     s32 i;
 

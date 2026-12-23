@@ -4,7 +4,7 @@
 void MagicUpdateAttack(void) {
     MagicRiseEffect* effect = CURRENT_EFFECT;
     MagicRiseEffect* child;
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

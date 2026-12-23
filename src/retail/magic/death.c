@@ -37,7 +37,7 @@ void MagicSelectPage(void);
 void MagicUpdateDeathOne(void) {
     MagicDeathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     EffectModelStartEvent* event;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
     s32 hits;
     s32 i;
 
@@ -88,7 +88,7 @@ void MagicUpdateDeathOne(void) {
 void MagicUpdateDeathGroup(void) {
     MagicDeathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     EffectModelStartEvent* event;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
     s32 i;
 
     if (effect->frame == 1) {

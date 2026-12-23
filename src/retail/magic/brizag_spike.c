@@ -4,10 +4,10 @@
 // Pushed in from outside, and gone at once.
 void MagicDrawSpike(void) {
     SVECTOR angles;
-    SVECTOR unused1;
+    SVECTOR unused1; // the original reserves this space
     SVECTOR back;
     MATRIX matrix;
-    MATRIX unused2;
+    MATRIX unused2; // the original reserves this space
     VECTOR scale;
     MagicIceEffect* effect = CURRENT_EFFECT;
 

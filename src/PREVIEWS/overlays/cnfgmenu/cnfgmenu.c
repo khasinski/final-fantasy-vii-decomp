@@ -249,7 +249,7 @@ static u8 GetPressedButton(u16 pad) {
 }
 
 static void DrawButtonIcon(s32 x, s32 y, s32 button) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
     u8 cell = g_ButtonIcons[button].cell;
     u8 clut = g_ButtonIcons[button].clut;
 
@@ -366,7 +366,7 @@ static void DrawSettings(void) {
 }
 
 void CNFGMENU_Init(void) {
-    volatile s32 unused;
+    volatile s32 unused; // the original reserves this space
     s32 i;
 
     SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_LIST], 0, 0, 1, 10, 0, 0, 1, 10, 0, 0, 0, 1, 0);

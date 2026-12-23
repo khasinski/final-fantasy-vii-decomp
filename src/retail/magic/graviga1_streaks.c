@@ -74,7 +74,7 @@ void MagicUpdateStreaks(void) {
 
 void MagicUpdateAttack(void) {
     SVECTOR center;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MagicGravityEffect* child;
     s32 frame;

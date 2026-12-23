@@ -46,7 +46,7 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
 // Two layers turn at different speeds.
 void MagicUpdateVortex(void) {
     AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX mat;
     s32 frame = effect->frame;
     s32 fade;

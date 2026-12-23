@@ -136,9 +136,9 @@ void MagicDrawFlareOuterShell(void) {
 
 void MagicDrawFlareLens(void) {
     MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    SVECTOR unused;
-    MATRIX unusedMatrix;
-    VECTOR unusedScale;
+    SVECTOR unused; // the original reserves this space
+    MATRIX unusedMatrix; // the original reserves this space
+    VECTOR unusedScale; // the original reserves this space
     u8 level;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -effect->spin);

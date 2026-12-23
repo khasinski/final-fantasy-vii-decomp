@@ -19,7 +19,7 @@ extern s32 g_MagicOffsetY;
 // of moving the centre of the projection.
 void MagicDrawScreenWave(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     SVECTOR rotation;
     MagicSonicEffect* effect = CURRENT_EFFECT;
 

@@ -13,7 +13,7 @@ void MagicUpdateDives(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;
     MagicDiveEffect* dive;
     SVECTOR pos;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     SVECTOR* root;
     s32 hit;
     s32 target;

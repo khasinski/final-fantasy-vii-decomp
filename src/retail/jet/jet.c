@@ -166,7 +166,7 @@ static VECTOR g_JetDebugOffset = {0, 0, 0, 0};
 static s32 g_JetUnusedPair[2] = {0, 0};
 
 u16 MINI_Jet(void) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
     JetBuffer* next;
     JetBuffer* current;
 
@@ -311,7 +311,7 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
 
 void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object) {
     JetModelDrawArgs args;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     u_long screen[12];
     MATRIX* m;
 
