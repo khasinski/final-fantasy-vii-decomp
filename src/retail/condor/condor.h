@@ -200,8 +200,11 @@ enum CondorText {
     CONDOR_TEXT_ARRIVED = 3,
     CONDOR_TEXT_DEFEAT = 7,
     CONDOR_TEXT_BEATEN = 10,
-    CONDOR_TEXT_PLACING = 12
+    CONDOR_TEXT_PLACING = 12,
+    CONDOR_TEXT_CONFIRM = 13
 };
+
+#define CONDOR_PAD_REPEATS (PADLup | PADLright | PADLdown | PADLleft | PADL1 | PADL2 | PADR1 | PADR2)
 
 // The light of the map, in g_CondorPhase and g_CondorNextPhase.
 enum CondorLight {

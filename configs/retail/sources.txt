@@ -177,7 +177,6 @@ src/retail/condor/main_loop.c
 src/retail/condor/markers.c
 src/retail/condor/nav.c
 src/retail/condor/panel.c
-src/retail/condor/picture.c
 src/retail/condor/place.c
 src/retail/condor/projectile.c
 src/retail/condor/ring.c
