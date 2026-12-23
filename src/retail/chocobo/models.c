@@ -5,14 +5,6 @@
 
 #define MODEL_SCALE 640
 
-// The model file holds the six birds, the riders, and the props of the course.
-enum ChocoboModel {
-    MODEL_PLAYER = 6, // Cloud, Tifa and Cid
-    MODEL_JOE = 9,
-    MODEL_JOCKEY = 10, // Six of them
-    MODEL_PROPS = 16
-};
-
 // Prepares the models and tints the birds. The registers are visible in the builds without optimization.
 void ChocoboInitModels(FieldModelData* data, s32 course) {
     register u32 i;

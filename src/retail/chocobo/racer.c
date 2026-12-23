@@ -7,8 +7,8 @@
 
 #define MIDDLE_LANE 0x7F
 
-// Changes the abilities of a racer. In the first Japanese version the effect comes with the name of a rival; the
-// later ones always pass 0, which does nothing.
+// Changes the abilities of a racer. In the Japanese versions the effect comes with the name of a rival; the
+// other ones always pass 0, which does nothing.
 void ChocoboApplyNameEffect(s32 id, s32 effect) {
     Chocobo* c = &g_ChocoboRacers[id];
 
@@ -242,7 +242,7 @@ void ChocoboSetupRacers(void) {
         g_ChocoboRacers[1].riderModel = 2;
         g_ChocoboRacers[1].raceStyle = RACE_STYLE_SPURT;
         g_ChocoboRacers[1].slowSurfaces = 0;
-        g_ChocoboRacers[1].riderModel = 9;
+        g_ChocoboRacers[1].riderModel = MODEL_JOE;
         g_ChocoboRacers[1].mountModel = 1;
     }
 

@@ -51,6 +51,14 @@ enum ChocoboPersonality {
     PERSONALITY_WILD  // Dashes when it is pushed by a disobedient turn, and after the finish.
 };
 
+// The model file holds the six birds, the riders, and the props of the course.
+enum ChocoboModel {
+    MODEL_PLAYER = 6, // Cloud, Tifa and Cid
+    MODEL_JOE = 9,
+    MODEL_JOCKEY = 10, // Six of them
+    MODEL_PROPS = 16
+};
+
 // The animations of the birds and the riders.
 enum ChocoboAnimation {
     CHOCOBO_ANIM_RUN,

@@ -62,6 +62,7 @@ enum ChocoboLba {
 #endif
 };
 
+// Loads the textures and models of the course and the background of the bet screens, then the course itself.
 void ChocoboLoadTrackData(s32 course, s32 raceClass) {
     s32 unused; // The builds without optimization keep its place in the stack frame.
     RECT textureRect;
@@ -124,15 +125,15 @@ void ChocoboLoadTrackData(s32 course, s32 raceClass) {
 
 void ChocoboLoadMusic(void) {
     LoadRaceFile(LBA_MUSIC_1, 0x1000, (u_long*)&g_ChocoboMusic[0][0x2000], NULL);
-    do {
-    } while (SystemCdromReadChain());
+    while (SystemCdromReadChain()) {
+    }
     LoadRaceFile(LBA_MUSIC_2, 0x1000, (u_long*)&g_ChocoboMusic[0][0x3000], NULL);
-    do {
-    } while (SystemCdromReadChain());
+    while (SystemCdromReadChain()) {
+    }
     LoadRaceFile(LBA_MUSIC_3, 0x800, (u_long*)&g_ChocoboMusic[1][0], NULL);
-    do {
-    } while (SystemCdromReadChain());
+    while (SystemCdromReadChain()) {
+    }
     LoadRaceFile(LBA_MUSIC_4, 0x800, (u_long*)&g_ChocoboMusic[1][0x800], NULL);
-    do {
-    } while (SystemCdromReadChain());
+    while (SystemCdromReadChain()) {
+    }
 }
