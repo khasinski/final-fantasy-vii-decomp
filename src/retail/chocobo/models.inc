@@ -39,7 +39,7 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
             g_KawaiBufferIndex[0] = 1;
             KawaiLightModel(model, g_ChocoboLight);
             g_ChocoboLightColors[i].r = g_ChocoboLightColors[i].g = g_ChocoboLightColors[i].b = 64;
-        } else if (g_ChocoboModeFlags.playerRacing && i == 0) {
+        } else if (g_ChocoboPlayerRacing && i == 0) {
             s32 color = Savemap.memory_bank_3[CHOCOBO_PLAYER_COLOR];
             g_ChocoboLightColors[i] = g_ChocoboPlayerLight[color];
             SET_MOUNT_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g, g_ChocoboPlayerLight[color].b);
@@ -60,7 +60,7 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
     }
 
     id = NUM_CHOCOBO;
-    if (g_ChocoboModeFlags.playerRacing) {
+    if (g_ChocoboPlayerRacing) {
         g_ChocoboRacers[0].riderModel = Savemap.memory_bank_3[6] + 6;
         model = &data->models[Savemap.memory_bank_3[6] + 6];
     } else {
@@ -95,13 +95,13 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         model->translationY = 0;
         model->rotationZ = 0x80;
     }
-    for (i = 0; i < g_ChocoboTrackHolder.track->nodeCount; i++) {
+    for (i = 0; i < g_ChocoboTrack->nodeCount; i++) {
         FieldModelPart* parts;
 
-        if (!(g_ChocoboTrackHolder.track->nodes[i].flags & 1)) {
+        if (!(g_ChocoboTrack->nodes[i].flags & 1)) {
             continue;
         }
-        model = &data->models[g_ChocoboTrackHolder.track->nodes[i].model];
+        model = &data->models[g_ChocoboTrack->nodes[i].model];
         parts = (FieldModelPart*)(model->modelData + model->partsOffset); // never used
         *(u8*)getScratchAddr(0x80) = 0xFF;
         ChocoboSetPacketMode(model, (u8*)getScratchAddr(0x80));

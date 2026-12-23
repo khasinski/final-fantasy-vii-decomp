@@ -23,9 +23,6 @@ extern SVECTOR g_MagicTargetFeet;
 extern VECTOR g_MagicDolphinRefDir;
 extern s32 g_MagicDolphinModel[];
 
-s32 MagicVectorAngle(VECTOR* a, VECTOR* b, VECTOR* axis);
-void MagicAxisRotation(s32 angle, MATRIX* m, VECTOR* axis);
-
 void MagicDrawDolphinJet(void) {
     SVECTOR rot;
     MATRIX mat;
@@ -42,7 +39,7 @@ void MagicDrawDolphinJet(void) {
     dir.vy = g_MagicTargetHome.vy - g_BattleModels[effect->target].rootTrans.vy;
     dir.vz = g_MagicTargetHome.vz - g_BattleModels[effect->target].rootTrans.vz;
     VectorNormal(&dir, &dir);
-    MagicAxisRotation(MagicVectorAngle(&g_MagicDolphinRefDir, &dir, &axis), &alignMat, &axis);
+    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicDolphinRefDir, &dir, &axis), &alignMat, &axis);
 
     half = (s16)(effect->length / 3) * 2;
     rot.vx = 0;

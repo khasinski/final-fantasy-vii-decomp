@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "tifa.h"
 
 typedef struct TifaFlashOrbSlot {
     s16 state;
@@ -15,7 +15,6 @@ typedef struct TifaFlashOrbSlot {
 
 extern TifaFlashOrbSlot g_BattleEffectSlots[];
 extern MATRIX* BattleSetBillboardMatrix(SVECTOR* pos, s32 scale, s32 zOff);
-extern void MagicTifaDrawOrb(void* scratch, s32 sides, u32 c0, u32 c1);
 
 void MagicTifaFlashOrb(void) {
     TifaFlashOrbSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
@@ -41,7 +40,7 @@ void MagicTifaFlashOrb(void) {
     DpqColor((CVECTOR*)&base1, p, (CVECTOR*)&out1);
 
     if (m->t[2] > 0) {
-        MagicTifaDrawOrb((void*)0x1F800000, 0x20, out0, out1);
+        MagicDrawRingQuad(TIFA_CTX, 0x20, out0, out1);
     }
 
     if (slot->frame >= slot->duration) {

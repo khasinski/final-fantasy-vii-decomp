@@ -28,7 +28,7 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
 void BattleWaitCdrom(void);
 
 // Sets the next knight up. The file starts with the offsets of its parts, in words.
-void MagicStartKnight(s32* file, KnightModel* knight, void (*update)(void)) {
+void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
     SVECTOR target;
     SVECTOR eye;
     MATRIX look;

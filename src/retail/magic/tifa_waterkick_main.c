@@ -61,17 +61,17 @@ void MagicTifaWaterkick(void) {
     }
     if (effect->frame == 6) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaFlashOrb)];
-        spawned->orb.pos = effect->pos;
-        spawned->orb.scale = spawned->orb.scaleVel = 0xB75;
-        spawned->orb.duration = 9;
-        spawned->orb.fadeStart = 5;
+        spawned->blast.pos = effect->pos;
+        spawned->blast.scale = spawned->blast.scaleVel = 0xB75;
+        spawned->blast.duration = 9;
+        spawned->blast.fadeStart = 5;
     }
     if (effect->frame == 8) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaFlashOrb)];
-        spawned->orb.pos = effect->pos;
-        spawned->orb.scale = spawned->orb.scaleVel = 0x898;
-        spawned->orb.duration = 7;
-        spawned->orb.fadeStart = 3;
+        spawned->blast.pos = effect->pos;
+        spawned->blast.scale = spawned->blast.scaleVel = 0x898;
+        spawned->blast.duration = 7;
+        spawned->blast.fadeStart = 3;
     }
     if (effect->frame == 0) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWaterkickTrail)];

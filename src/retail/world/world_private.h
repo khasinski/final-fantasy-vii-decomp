@@ -24,7 +24,10 @@ enum {
     ACTOR_DISABLED = 0x80
 };
 
-enum { MODEL_HIGHWIND = 3, MODEL_TINY_BRONCO = 5, MODEL_BUGGY = 6, MODEL_ULTIMATE_WEAPON = 11 };
+enum { MODEL_HIGHWIND = 3, MODEL_TINY_BRONCO = 5, MODEL_BUGGY = 6, MODEL_ULTIMATE_WEAPON = 11, MODEL_SUBMARINE = 13 };
+enum { WORLD_EXIT_FIELD, WORLD_EXIT_BATTLE, WORLD_EXIT_MENU }; // what comes before or after the map
+// what the player does when getting on or off
+enum { ENTER_NONE, ENTER_FADES, ENTER_LEAVES };
 
 typedef struct WorldActor {
     /* 0x00 */ struct WorldActor* next;
@@ -68,6 +71,8 @@ typedef struct WorldActor {
 #define FULL_TURN 0x1000
 #define HALF_TURN 0x800
 
+#define NUM_WORLD_POINTS 3 // positions which the scripts store
+
 #define CHUNK_SHIFT 13
 #define CHUNK_SIZE (1 << CHUNK_SHIFT)
 #define WORLD_WIDTH (36 * CHUNK_SIZE)
@@ -83,7 +88,9 @@ enum { WORLD_STATE_RUNNING = 1 };
 typedef struct {
     /* 0x0000 */ DRAWENV draw;
     /* 0x005C */ DISPENV display;
-} WorldBuffer;
+    /* 0x0070 */ OT_TYPE ot[0x1000];
+    /* 0x4070 */ POLY_GT3* triangles;
+} WorldBuffer; // size: 0x4074
 
 extern WorldBuffer* g_WorldBuffer;
 extern OT_TYPE* g_WorldOt; // the nearest entry of this frame
@@ -121,7 +128,81 @@ void WmSubmarineFloatToPlanet(void);
 s32 WorldGetCameraDistance(void);
 s32 WorldGetCameraRoll(void);
 void WorldGetCameraTarget(VECTOR* position);
-s32 WorldGetControlMode(void);
+s32 WorldGetEnterState(void);
 s32 WorldIsPlayerOnChocobo(void);
+
+typedef struct {
+    s32 sector;
+    s32 size;
+} WorldFile;
+
+extern WorldFile g_WorldDataFiles[];
+extern WorldFile g_WorldRestFiles[];   // what is missing in the preloaded module
+extern WorldFile g_WorldMapQuarters[]; // groups of four blocks, one for each position
+extern s32 g_WorldCharacterFiles[];    // pairs of sector and size
+extern WorldFile g_WorldMapFiles[];
+extern WorldFile g_WorldScriptFiles[];
+extern WorldFile g_WorldFieldTableFile;
+
+extern VECTOR g_WorldScriptPoints[NUM_WORLD_POINTS];
+extern WorldActor* g_WorldActiveActor;
+extern s32 g_WorldCameraAngle;
+extern s32 g_WorldCameraLocked;
+extern s32 g_WorldCameraRoll;
+extern s32 g_WorldCameraRotation;
+extern s32 g_WorldCameraTargetAngle;
+extern s32 g_WorldCameraTilt;
+extern s32 g_WorldCameraView;
+extern s32 g_WorldCanRise;
+extern s32 g_WorldControlMode;
+extern s32 g_WorldFlightCeiling;
+extern s32 g_WorldGroundHeight;
+extern s32 g_WorldInputDelay;
+extern s32 g_WorldInputOn;
+extern s32 g_WorldPlayerDirection;
+extern s32 g_WorldPreloadedModule;
+extern s32 g_WorldScreenShift;
+extern s32 g_WorldScreenTargetShift;
+extern s32 g_WorldSkyVisible;
+extern s32 g_WorldTiltInput;
+
+WorldActor* WmInsertInEntityStructList(void);
+s32 WmGetDistanceBetweenPoints(VECTOR* a, VECTOR* b);
+s32 WmGetPcCharModelIdFromParty(void);
+s32 WmScriptPopStack(void);
+s32 WorldPlayerIsReady(void);
+void PlayMusicTrack(s32 track);
+void ToggleAmbientSound(s32 sound);
+void WmInitActiveEntityStruct(s32 model);
+void WmSetActiveEntityAsPcEntity(void);
+void WmSetActiveEntityDirectionAndRot(s16 direction);
+void WmSetActiveEntityPos(VECTOR* position);
+void WmSetCamRot(s32 angle);
+void WmSetCamView(s32 view);
+void WmSetMusicVolume(u32 volume);
+void WmSetPcEntityPosAndAltPos(VECTOR* position);
+void WorldActorStartScript(s32 model, s32 script);
+void WorldActorStepBack(void);
+void WorldLightSelect(u32 index, s32 kind);
+void WorldPlayerEnter(s32 active);
+void WorldPlayerGetOff(void);
+void WorldPlayerSetHidden(s32 hidden);
+void WorldReloadChunks(void);
+void WorldStartEvent(s32 event);
+
+FieldModel* WmGetModelDataByModelId(s16 model);
+s16 WorldGetDirectionToLight(VECTOR* position);
+void WmSetCamMode(s16 mode);
+void WorldSetEncounters(s32 on);
+void WorldSetMusicForced(s32 on);
+
+s16 WmGetCamMode(void);
+s32 WorldBridgeIsBlocked(void);
+s32 WorldModelIsChocobo(u8 model);
+void WorldSetPlayerDirection(s16 direction);
+
+void WorldPlayerBoard(void);
+
+void WorldSetControlMode(s32 mode);
 
 #endif

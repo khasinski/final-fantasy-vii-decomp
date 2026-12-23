@@ -15,9 +15,9 @@ void ChocoboDrawTrackTris(void) {
     s32 n;
 
     n = 0;
-    for (i = 0; i < (*&g_ChocoboTrackHolder.track)->nTris; i++) {
+    for (i = 0; i < g_ChocoboTrack->nTris; i++) {
         gfx = &g_ChocoboCurBuf;
-        tri = &(*&g_ChocoboTrackHolder.track)->tris[i];
+        tri = &g_ChocoboTrack->tris[i];
         gte_ldv3c(tri->v);
         gte_rtpt();
         p = &(*gfx)->polys[n];
@@ -49,9 +49,9 @@ void ChocoboDrawTrackSegments(void) {
     s32 start;
     s32 end;
 
-    count = g_ChocoboTrackHolder.track->count;
+    count = g_ChocoboTrack->count;
     start = (g_ChocoboFirstVisibleSegment + count) % count;
-    end = (g_ChocoboTrackHolder.endSegment + count) % count;
+    end = (g_ChocoboLastVisibleSegment + count) % count;
     g_ChocoboPrimCount = 0;
     if (end < start) {
         ChocoboDrawTrackSegmentRange(0, end);

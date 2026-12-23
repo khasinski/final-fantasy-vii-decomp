@@ -3,15 +3,15 @@
 #include "chocobo_retail.h"
 
 static inline void SmoothGround(s32 y) {
-    g_ChocoboCameraHeight.ground = (g_ChocoboCameraHeight.ground * 7 + y) / 8;
+    g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8;
 }
 
-static inline void AdvanceLane(Chocobo* c, s32 id, VECTOR* next) {
+static inline void AdvanceLane(Chocobo* c, s32 id, s32 count, VECTOR* next) {
     s32 nextId;
     s32 w;
     s32 segment;
 
-    nextId = (s16)(id + g_ChocoboSegCount) % g_ChocoboSegCount;
+    nextId = (s16)(id + count) % count;
     c->segment = c->nextSegment;
     c->nextSegment = nextId;
     segment = c->nextSegment;
@@ -38,7 +38,6 @@ void ChocoboUpdateRacerAi(s32 mode) {
     s32 last;
     s32 id;
     s32 trigger;
-    Chocobo* focus;
 
     seg = &g_ChocoboSegments[c->nextSegment];
     side.vx = seg->p1.vx - seg->p0.vx;
@@ -49,7 +48,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     toRacer.vz = c->pos.vz - seg->p0.vz;
     OuterProduct12(&side, &toRacer, &side);
     if (side.vy >= 0) {
-        c->reserved84 = 0;
+        c->stuckTime = 0;
         last = c->segment + 60;
         for (i = c->segment; i < last; i++) {
             id = (i + g_ChocoboSegCount) % g_ChocoboSegCount;
@@ -65,7 +64,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
                 break;
             }
         }
-        AdvanceLane(c, id, &next);
+        AdvanceLane(c, id, g_ChocoboSegCount, &next);
         dir.vx = next.vx - c->pos.vx;
         dir.vy = 0;
         dir.vz = next.vz - c->pos.vz;
@@ -75,15 +74,15 @@ void ChocoboUpdateRacerAi(s32 mode) {
         if (trigger) {
             ChocoboSetNodeStep(trigger);
         }
-        if (g_ChocoboModeFlags.playerRacing && (trigger = g_ChocoboSegments[c->segment].p0.pad)) {
+        if (g_ChocoboPlayerRacing && (trigger = g_ChocoboSegments[c->segment].p0.pad)) {
             trigger--;
-            g_AkaoCmd.opcode = g_ChocoboTrackHolder.track->sounds[trigger].opcode;
-            g_AkaoCmd.params[0] = g_ChocoboTrackHolder.track->sounds[trigger].params[0];
-            g_AkaoCmd.params[1] = g_ChocoboTrackHolder.track->sounds[trigger].params[1];
-            g_AkaoCmd.params[2] = g_ChocoboTrackHolder.track->sounds[trigger].params[2];
-            g_AkaoCmd.params[3] = g_ChocoboTrackHolder.track->sounds[trigger].params[3];
-            g_AkaoCmd.params[4] = g_ChocoboTrackHolder.track->sounds[trigger].params[4];
-            g_AkaoCmd.params[5] = g_ChocoboTrackHolder.track->sounds[trigger].params[5];
+            g_AkaoCmd.opcode = g_ChocoboTrack->sounds[trigger].opcode;
+            g_AkaoCmd.params[0] = g_ChocoboTrack->sounds[trigger].params[0];
+            g_AkaoCmd.params[1] = g_ChocoboTrack->sounds[trigger].params[1];
+            g_AkaoCmd.params[2] = g_ChocoboTrack->sounds[trigger].params[2];
+            g_AkaoCmd.params[3] = g_ChocoboTrack->sounds[trigger].params[3];
+            g_AkaoCmd.params[4] = g_ChocoboTrack->sounds[trigger].params[4];
+            g_AkaoCmd.params[5] = g_ChocoboTrack->sounds[trigger].params[5];
             AkaoExec();
         }
     }
@@ -112,7 +111,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     (((g_ChocoboSegments[n].p0.vx - c->pos.vx) * normal.vx + (g_ChocoboSegments[n].p0.vz - c->pos.vz) * normal.vz + \
       normal.vy * g_ChocoboSegments[n].p0.vy) / \
      normal.vy)
-        i = PLANE_HEIGHT(g_ChocoboRacers[g_ChocoboFocus.racer].segment);
+        i = PLANE_HEIGHT(g_ChocoboRacers[g_ChocoboFocusRacer].segment);
         SmoothGround(i);
         i = PLANE_HEIGHT(c->segment);
     } else {
@@ -120,11 +119,10 @@ void ChocoboUpdateRacerAi(s32 mode) {
     }
     c->pos.vy = (c->smoothPos.vy + i) / 2;
     c->smoothPos.vy = c->pos.vy;
-    if (mode && g_ChocoboModeFlags.raceStarted) {
-        focus = &g_ChocoboRacers[g_ChocoboFocus.racer];
-        id = focus->segment - c->segment;
-        c->speed = focus->speed;
-        if (!focus->finished) {
+    if (mode && g_ChocoboRaceStarted) {
+        id = g_ChocoboRacers[g_ChocoboFocusRacer].segment - c->segment;
+        c->speed = g_ChocoboRacers[g_ChocoboFocusRacer].speed;
+        if (!g_ChocoboRacers[g_ChocoboFocusRacer].finished) {
             if (id <= 0) {
                 c->speed = 0;
             } else if (id > 2) {
