@@ -1608,6 +1608,38 @@
         "srand": "0x80042cdc"
       }
     },
+    "src/retail/condor/color_queue.c": {
+      "size": 1044,
+      "addresses": {
+        ".text": "0x800a4da8",
+        "CondorUpdateFadeEffect": "0x800a4b5c",
+        "g_CondorBufIdx": "0x8012c44c",
+        "g_CondorColorQueue": "0x8012c078",
+        "g_CondorColorQueueCount": "0x8012c3c0",
+        "g_CondorFadeDoneMode": "0x8012c4e4",
+        "g_CondorFadeMode": "0x8012c4d8",
+        "g_CondorFadePending0": "0x8012c4dc",
+        "g_CondorFadePending1": "0x8012c4e0",
+        "g_CondorTerrainFade": "0x80121f48"
+      }
+    },
+    "src/retail/condor/fire_proj.c": {
+      "size": 768,
+      "addresses": {
+        ".text": "0x800b5f48",
+        "CondorDirToAngle": "0x800a7530",
+        "CondorSpawnProjectile": "0x800b05ac",
+        "g_CondorLineDx": "0x8012c5b0",
+        "g_CondorLineDy": "0x8012c5b4",
+        "g_CondorLineErrX": "0x8012c5b8",
+        "g_CondorLineErrY": "0x8012c5bc",
+        "g_CondorLineSignX": "0x8012c5c0",
+        "g_CondorLineSignY": "0x8012c5c4",
+        "g_CondorLineStepX": "0x8012c5a0",
+        "g_CondorLineStepY": "0x8012c5a4",
+        "g_CondorUnits": "0x800be91c"
+      }
+    },
     "src/retail/condor/line_step.c": {
       "size": 940,
       "addresses": {
@@ -1633,6 +1665,43 @@
         ".text": "0x800a2068",
         "g_CondorHitList": "0x8012b7b8",
         "g_CondorOverlapCount": "0x8012b8b8",
+        "g_CondorUnits": "0x800be91c"
+      }
+    },
+    "src/retail/condor/resume_move.c": {
+      "size": 656,
+      "addresses": {
+        ".text": "0x800b380c",
+        "CondorAdvanceUnitPath": "0x800ac150",
+        "CondorDirToAngle": "0x800a7530",
+        "g_CondorLineDx": "0x8012c5b0",
+        "g_CondorLineDy": "0x8012c5b4",
+        "g_CondorLineErrX": "0x8012c5b8",
+        "g_CondorLineErrY": "0x8012c5bc",
+        "g_CondorLineSignX": "0x8012c5c0",
+        "g_CondorLineSignY": "0x8012c5c4",
+        "g_CondorLineStepX": "0x8012c5a0",
+        "g_CondorLineStepY": "0x8012c5a4"
+      }
+    },
+    "src/retail/condor/spawn_units.c": {
+      "size": 1416,
+      "addresses": {
+        ".text": "0x800aca4c",
+        "CondorInitUnit": "0x800ac6d4",
+        "CondorUpdateUnitCounts": "0x800a2d68",
+        "g_CondorAllyCount": "0x8012c564",
+        "g_CondorCurTimeSec": "0x8012c640",
+        "g_CondorEnemyCount": "0x8012c568",
+        "g_CondorEnemyWaveIdx": "0x8012c56c",
+        "g_CondorGameMode": "0x8012c460",
+        "g_CondorGameSpeed": "0x8012c630",
+        "g_CondorNextSpawnSec": "0x8012c63c",
+        "g_CondorSavedAllies": "0x800be870",
+        "g_CondorSpawnBuf": "0x800be918",
+        "g_CondorSpawnTimer": "0x8012c60c",
+        "g_CondorStageIdx": "0x8012c468",
+        "g_CondorUnitSerial": "0x8012bac4",
         "g_CondorUnits": "0x800be91c"
       }
     },
@@ -1667,6 +1736,21 @@
         "g_CondorCmdCount": "0x8012c5c8",
         "g_CondorCurUnit": "0x8012c478",
         "g_CondorUnits": "0x800be8dc"
+      }
+    },
+    "src/retail/condor/unit_path.c": {
+      "size": 752,
+      "addresses": {
+        ".text": "0x800ac150",
+        "CondorDirToAngle": "0x800a7530",
+        "g_CondorLineDx": "0x8012c5b0",
+        "g_CondorLineDy": "0x8012c5b4",
+        "g_CondorLineErrX": "0x8012c5b8",
+        "g_CondorLineErrY": "0x8012c5bc",
+        "g_CondorLineSignX": "0x8012c5c0",
+        "g_CondorLineSignY": "0x8012c5c4",
+        "g_CondorLineStepX": "0x8012c5a0",
+        "g_CondorLineStepY": "0x8012c5a4"
       }
     },
     "src/retail/condor/unit_target.c": {
@@ -2555,6 +2639,18 @@
         "g_SubHeightData": "0x800b0ee8",
         "g_SubMapCells": "0x800b5fd8",
         "g_SubSeaLevel": "0x800b1eec"
+      }
+    },
+    "src/retail/submar/score_hud.c": {
+      "size": 556,
+      "addresses": {
+        ".text": "0x800a616c",
+        "g_SubBonusScore": "0x800ad3c8",
+        "g_SubElapsedSec": "0x800aea88",
+        "g_SubEnemies": "0x800b0978",
+        "g_SubPlayerHp": "0x800ae96c",
+        "g_SubScoreDigits": "0x800ae5cc",
+        "g_SubTotalEnemyHp": "0x800ad8fc"
       }
     },
     "src/retail/submar/torpedoes_init.c": {

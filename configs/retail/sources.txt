@@ -97,11 +97,16 @@ src/retail/chocobo/load_o0.c
 src/retail/chocobo/main_jp.c
 src/retail/chocobo/racer_jp.c
 src/retail/chocobo/track_jp.c
+src/retail/condor/color_queue.c
+src/retail/condor/fire_proj.c
 src/retail/condor/line_step.c
 src/retail/condor/nearest_overlap.c
+src/retail/condor/resume_move.c
+src/retail/condor/spawn_units.c
 src/retail/condor/stage_phase.c
 src/retail/condor/tint_red.c
 src/retail/condor/unit_menu.c
+src/retail/condor/unit_path.c
 src/retail/condor/unit_target.c
 src/retail/condor/window_clut.c
 src/retail/highway/buffer_pal.c
@@ -178,6 +183,7 @@ src/retail/submar/cam_preset.c
 src/retail/submar/hud.c
 src/retail/submar/hud_layers.c
 src/retail/submar/map_init.c
+src/retail/submar/score_hud.c
 src/retail/submar/torpedoes_init.c
 src/retail/submar/trail.c
 src/retail/submar/waypoints.c
