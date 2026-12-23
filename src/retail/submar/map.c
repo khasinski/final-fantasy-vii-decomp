@@ -4,8 +4,7 @@
 
 // Taken for the neighbours beyond the border.
 #define SUB_BORDER_Y 0x3C0
-#define SUB_DEPTH_BASE 48 // the depths of the file are higher by this number
-#define SUB_DEPTH_STEPS 16 // from the surface to the ground
+#define SUB_DEPTH_BASE 48   // the depths of the file are higher by this number
 
 // Makes the squares of the sea floor from the depths of the file. No column stands yet.
 void SubInitMapCells(void) {

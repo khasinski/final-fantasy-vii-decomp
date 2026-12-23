@@ -2,7 +2,7 @@
 
 #include "aim.h"
 
-// Turns the enemies to the next point of their way.
+// Finds the angles that lead every enemy to the next point of its way. SubUpdateEnemies turns it.
 void SubAimEnemies(void) {
     SubEnemy* enemy;
     AimWork* work;
@@ -98,8 +98,8 @@ void SubUpdateEnemies(void) {
             s32 side;
             s16 cosine;
 
-            to = (enemy->targetRot.vx + 0x1000) & 0xFFF;
-            from = (enemy->rot.vx + 0x1000) & 0xFFF;
+            to = SUB_FULL_ANGLE(enemy->targetRot.vx);
+            from = SUB_FULL_ANGLE(enemy->rot.vx);
             turn = to - from;
             SUB_WRAP_ANGLE(turn);
             if (turn > 0) {
@@ -110,8 +110,8 @@ void SubUpdateEnemies(void) {
             from += turn;
             SUB_WRAP_ANGLE(from);
             enemy->rot.vx = from;
-            to = (enemy->targetRot.vy + 0x1000) & 0xFFF;
-            from = (enemy->rot.vy + 0x1000) & 0xFFF;
+            to = SUB_FULL_ANGLE(enemy->targetRot.vy);
+            from = SUB_FULL_ANGLE(enemy->rot.vy);
             turn = to - from;
             SUB_WRAP_ANGLE(turn);
             if (turn > 0) {
@@ -211,7 +211,7 @@ void SubUpdateEnemies(void) {
             gte_ldlzc(value);
             gte_waitzeros(zeros);
             zeros = (zeros >> 1) << 1;
-            shift = (31 - (zeros)) / 2;
+            shift = (31 - zeros) / 2;
             SUB_ROOT_PLACE(value, zeros);
             value = (g_SubSqrt[value - 64] << shift) >> 12;
             enemy->waypointDist = value;

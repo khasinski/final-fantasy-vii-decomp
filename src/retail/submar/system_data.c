@@ -53,8 +53,10 @@ VECTOR g_SubAxisX = {-4096, 0, 0};
 VECTOR g_SubAxisY = {0, -4096, 0};
 VECTOR g_SubAxisZ = {0, 0, -4096};
 
-u16 g_SubRepeatTimers[6] = {10, 10, 10, 10, 10};
-u16 g_SubRepeatButtons[6] = {PADRup, PADRdown, PADRleft, PADR1, PADR2}; // five are used
+u16 g_SubRepeatTimers[SUB_REPEAT_BUTTONS + 1] = {
+    SUB_REPEAT_DELAY, SUB_REPEAT_DELAY, SUB_REPEAT_DELAY, SUB_REPEAT_DELAY, SUB_REPEAT_DELAY,
+};
+u16 g_SubRepeatButtons[SUB_REPEAT_BUTTONS + 1] = {PADRup, PADRdown, PADRleft, PADR1, PADR2};
 u16 g_SubPadHeld = 0;
 u16 g_SubPadLast = 0;
 u16 g_SubPadPressed = 0;

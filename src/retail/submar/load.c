@@ -50,7 +50,7 @@ void SubLoadMusic(u8 mission) {
 
 // The palette or the picture of a TIM file.
 typedef struct {
-    /* 0x00 */ u32 bnum; // the bytes of the block
+    /* 0x00 */ u32 bnum; // the bytes of the block; with 4 or less it is empty
     /* 0x04 */ RECT rect;
     /* 0x0C */ u32 data[1];
 } SubTimBlock;
