@@ -1,19 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "h_blow.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame; // of the trail of rings: how many there are
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 pad14[4];
-    s16 scale;
-    s16 pad1E;
-} MagicBlowEffect;
-
-extern MagicBlowEffect g_BattleEffectSlots[];
 // Scratchpad work area
 typedef struct {
     VECTOR scale;
@@ -26,7 +13,6 @@ typedef struct {
     MATRIX matrix;
 } MagicSmokeWork;
 
-extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicBurst;
 extern MagicWork* g_MagicBurstWork;
 extern ModelRenderDesc g_MagicRing;
