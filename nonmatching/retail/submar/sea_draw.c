@@ -10,13 +10,14 @@
 // - cc1 (combine) makes lh of a load at an offset only when it does not know the bits of the base. It knows them for a
 //   pointer whose only value is 0x1F800000, also through copies and parameters of inline functions.
 // - A pointer with a second value that it does not know (tried: "work++; work--;" behind the loops, and in a small
-//   program an inline function that returns the pointer) gives all lh of the loop, and the order of the colours nearly by itself. But the last test
-//   of x1 before the loops has lhu with a shift in both versions, so there the bits are known. The base is s0 in both
-//   places. Two pointers do not explain that: before the loops there is no call, so the first one gets a0 and is copied.
-// - Other forms of the loads that give no lh at 4 and 6 (each tried in the whole function of JP): inline functions for
-//   the range with u32, s16 or a pointer, bit fields, words, a 64 bit word, volatile, SEA_WORK in place of the pointer,
-//   a pointer of the block, the pointer fixed to s0. In 29000 random programs the only lh at an offset was at 2, from
-//   the upper half of the word at 0.
+//   program an inline function that returns the pointer) gives all lh of the loop, and the order of the colours nearly
+//   by itself. But the last test of x1 before the loops has lhu with a shift in both versions, so there the bits are
+//   known. The base is s0 in both places. Two pointers do not explain that: before the loops there is no call, so the
+//   first one gets a0 and is copied.
+// - Other forms of the loads, each tried in the whole function of JP, give no lh at 4 and 6: inline functions for the
+//   range with u32, s16 or a pointer, bit fields, words, a 64 bit word, volatile, a pointer of the block, the pointer
+//   fixed to s0. SEA_WORK in place of the pointer gives lh, but each with its own lui in place of s0. In 29000 random
+//   programs the only lh at an offset was at 2, from the upper half of the word at 0.
 // - SubDrawColumns (floor.c) has both kinds of loads from one base too, t3.
 // - The loads stand in pairs before the comparisons and the colours, and nothing is scheduled across them. That fits
 //   assembly macros in the original; it is a conclusion from the code around them, not a proof.
