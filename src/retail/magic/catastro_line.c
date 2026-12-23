@@ -1,6 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+#define GROW_FRAMES 3
+#define SHRINK_FRAMES 3
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -22,14 +25,15 @@ extern CatastroLineSlot g_BattleEffectSlots[];
 extern CatastroLineWork* g_MagicLineWork;
 extern MATRIX g_MagicBeamView;
 
+// A white line shoots from its start to its end: the head arrives first, then the tail follows.
 void MagicDrawLine(void) {
     CatastroLineSlot* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
     LINE_F2* line;
 
-    if (frame < 3) {
-        t = (frame << 12) / 3;
+    if (frame < GROW_FRAMES) {
+        t = (frame << 12) / GROW_FRAMES;
         g_MagicLineWork->p0.vx = slot->start.vx;
         g_MagicLineWork->p0.vy = slot->start.vy;
         g_MagicLineWork->p0.vz = slot->start.vz;
@@ -37,9 +41,9 @@ void MagicDrawLine(void) {
         g_MagicLineWork->p1.vy = slot->start.vy + (((slot->end.vy - slot->start.vy) * t) >> 12);
         g_MagicLineWork->p1.vz = slot->start.vz + (((slot->end.vz - slot->start.vz) * t) >> 12);
     } else {
-        frame -= 3;
-        if (frame < 3) {
-            t = 0x1000 - ((frame << 12) / 3);
+        frame -= GROW_FRAMES;
+        if (frame < SHRINK_FRAMES) {
+            t = 0x1000 - ((frame << 12) / SHRINK_FRAMES);
             g_MagicLineWork->p0.vx = slot->start.vx + (((slot->end.vx - slot->start.vx) * t) >> 12);
             g_MagicLineWork->p0.vy = slot->start.vy + (((slot->end.vy - slot->start.vy) * t) >> 12);
             g_MagicLineWork->p0.vz = slot->start.vz + (((slot->end.vz - slot->start.vz) * t) >> 12);

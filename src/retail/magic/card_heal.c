@@ -33,5 +33,5 @@ void MagicSpawnSparkles(s32 target, s32 caster) {
 
 void MagicCardResolve(s32 target, s32 caster) {
     MagicSpawnSparkles(target, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), CARD_SOUND);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), CARD_SOUND);
 }

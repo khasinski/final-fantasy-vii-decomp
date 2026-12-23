@@ -1,6 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "blaster.h"
 
+#define SHELL_FRAMES 20
+#define CORE_FRAMES 30
+#define CORE_SHRINK_FRAME 23
+#define SMOKE_FRAMES 10
+
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[2];
 extern SVECTOR g_MagicShellRotation;
@@ -37,6 +42,7 @@ void MagicDrawPuff(void) {
     }
 }
 
+// Closes in on the caster while the energy gathers.
 void MagicDrawShell(void) {
     MATRIX view;
     MATRIX matrix;
@@ -54,7 +60,7 @@ void MagicDrawShell(void) {
     g_MagicShell.color = effect->frame * 6;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 20) {
+        if (++effect->frame == SHELL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -105,19 +111,19 @@ void MagicDrawCore(void) {
         if (effect->frame < 9) {
             g_MagicCoreLevel++;
         }
-        if (effect->frame >= 23) {
+        if (effect->frame >= CORE_SHRINK_FRAME) {
             g_MagicCoreLevel--;
             effect->scale -= 1300;
         } else {
             effect->scale += 500;
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == CORE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// A single frame of light when the blast goes off.
+// Two frames of light when the blast goes off: the hit, then the whole screen.
 void MagicDrawHit(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
@@ -129,6 +135,7 @@ void MagicDrawHit(void) {
         SetFarColor(0, 0, 0);
         g_MagicHit.model = g_MagicHitModel;
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
+        // the original draws the same model again
         g_MagicHit.model = g_MagicHitModel;
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
@@ -139,6 +146,7 @@ void MagicDrawHit(void) {
     effect->frame++;
 }
 
+// Left behind by the head of the beam. Shrinks and fades.
 void MagicDrawSmoke(void) {
     MATRIX matrix;
     MATRIX view;
@@ -161,7 +169,7 @@ void MagicDrawSmoke(void) {
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
-        if (++effect->frame == 10) {
+        if (++effect->frame == SMOKE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

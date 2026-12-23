@@ -3,6 +3,7 @@
 
 #include "effect.h"
 
+// Angermax: the weapon glows at each of the hits on the targets, and sparks fly off.
 typedef struct {
     s16 startFrame; // of the sequence of hits: the index of the next one
     s16 frame;

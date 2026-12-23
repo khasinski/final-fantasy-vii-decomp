@@ -2,6 +2,10 @@
 #include "alex.h"
 
 #define JET_COUNT 3
+#define JET_FRAMES 5
+#define JET_SMOKE_FRAMES 10
+#define JOLT_FRAMES 10
+#define JOLT_HEIGHT 40
 
 typedef struct {
     SVECTOR vec;
@@ -20,8 +24,8 @@ void MagicJoltCamera(void) {
     s32 offset;
 
     if (!g_BattlePaused) {
-        offset = (effect->frame << 12) / 10;
-        offset = ((0x1000 - offset) * 40) >> 12;
+        offset = (effect->frame << 12) / JOLT_FRAMES;
+        offset = ((0x1000 - offset) * JOLT_HEIGHT) >> 12;
         if (effect->frame & 1) {
             g_BattleCameraPos.vy += offset;
             g_BattleCameraTarget.vy += offset;
@@ -30,12 +34,13 @@ void MagicJoltCamera(void) {
             g_BattleCameraTarget.vy -= offset;
         }
         effect->frame++;
-        if (effect->frame >= 10) {
+        if (effect->frame >= JOLT_FRAMES) {
             effect->state = EFFECT_DONE;
         }
     }
 }
 
+// Dust that is thrown up by the feet. It slows down on the ground.
 void MagicUpdateDampedSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
 
@@ -53,13 +58,15 @@ void MagicUpdateDampedSmoke(void) {
     }
 }
 
+// Smoke from the mouth.
 void MagicUpdateDampedSubSmoke(AlexSubSlot* slot) {
     MagicSetSpriteMatrix(&slot->pos, slot->scale, 0);
-    g_MagicSmokeDesc2.frameIndex = ((slot->frame * (u8)g_MagicSmokeAnim.frameCount) / 10) | SPRITE_CLUT_BIAS;
+    g_MagicSmokeDesc2.frameIndex =
+        ((slot->frame * (u8)g_MagicSmokeAnim.frameCount) / JET_SMOKE_FRAMES) | SPRITE_CLUT_BIAS;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc2, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
-        if (slot->frame >= 10) {
+        if (slot->frame >= JET_SMOKE_FRAMES) {
             slot->state = EFFECT_DONE;
         } else {
             slot->pos.vx += slot->vel.vx;
@@ -109,7 +116,7 @@ s32 MagicSpawnMouthSmoke(void) {
             ApplyMatrixSV(&g_MagicJetWork->rot, &g_MagicJetWork->vec, &smoke->vel);
             smoke->scale = rand() % 0x800 + 0x1000;
         }
-        if (++effect->frame >= 5) {
+        if (++effect->frame >= JET_FRAMES) {
             effect->state = EFFECT_DONE;
         }
     }

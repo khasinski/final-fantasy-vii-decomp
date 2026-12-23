@@ -10,6 +10,41 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define FALL_FRAME 11
 #define BURST_FADE_FRAMES 2
 #define BURST_FRAME 2
+#define FALL_HIT_FRAME 15
+#define FALL_FRAMES 33
+#define BURST_HIT_FRAME 8
+#define BURST_FRAMES 34
+#define BRIGHTEN_FRAME 23 // of the stage
+
+#define PLACE_ICE()                                                                                                    \
+    angles.vx = 0;                                                                                                     \
+    angles.vy = 0;                                                                                                     \
+    angles.vz = 0;                                                                                                     \
+    RotMatrix(&angles, &matrix);                                                                                       \
+    matrix.t[0] = effect->pos.vx;                                                                                      \
+    matrix.t[1] = effect->pos.vy;                                                                                      \
+    matrix.t[2] = effect->pos.vz;                                                                                      \
+    scale.vx = scale.vy = scale.vz = effect->scale;                                                                    \
+    ScaleMatrix(&matrix, &scale);                                                                                      \
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
+    SetRotMatrix(&matrix);                                                                                             \
+    SetTransMatrix(&matrix)
+
+#define DRAW_WHOLE_ICE(level)                                                                                          \
+    ICE_MODEL->color = (level);                                                                                        \
+    ICE_MODEL->model = g_MagicIce;                                                                                     \
+    ICE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;                                                             \
+    ICE_MODEL->uvOffset = 0;                                                                                           \
+    ICE_MODEL->tpage = 0x20;                                                                                           \
+    ICE_MODEL->clut = 0;                                                                                               \
+    g_MagicPrimBuffer = BattleModelAddPrims(ICE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer)
+
+#define HIT_TARGETS()                                                                                                  \
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
+        if ((1 << i) & g_MagicTargets) {                                                                               \
+            BattleQueueTargetImpact(i);                                                                                \
+        }                                                                                                              \
+    }
 
 // Falls apart from the bottom up.
 void MagicDrawFallingIce(void) {
@@ -22,18 +57,7 @@ void MagicDrawFallingIce(void) {
 
     SetFarColor(0, 0, 0);
     if (effect->frame < FALL_FRAME) {
-        angles.vx = 0;
-        angles.vy = 0;
-        angles.vz = 0;
-        RotMatrix(&angles, &matrix);
-        matrix.t[0] = effect->pos.vx;
-        matrix.t[1] = effect->pos.vy;
-        matrix.t[2] = effect->pos.vz;
-        scale.vx = scale.vy = scale.vz = effect->scale;
-        ScaleMatrix(&matrix, &scale);
-        CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-        SetRotMatrix(&matrix);
-        SetTransMatrix(&matrix);
+        PLACE_ICE();
         if (effect->frame < FALL_FADE_FRAMES) {
             level = 0x1000 - effect->frame * (0x1000 / FALL_FADE_FRAMES);
             if (level < 0) {
@@ -42,13 +66,7 @@ void MagicDrawFallingIce(void) {
         } else {
             level = 0;
         }
-        ICE_MODEL->color = level;
-        ICE_MODEL->model = g_MagicIce;
-        ICE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        ICE_MODEL->uvOffset = 0;
-        ICE_MODEL->tpage = 0x20;
-        ICE_MODEL->clut = 0;
-        g_MagicPrimBuffer = BattleModelAddPrims(ICE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+        DRAW_WHOLE_ICE(level);
     } else {
         ICE_WORK->model = g_MagicIce;
         ICE_WORK->otLen = 12;
@@ -60,26 +78,22 @@ void MagicDrawFallingIce(void) {
         ICE_WORK->pos = effect->pos;
         g_MagicPrimBuffer = MagicAddFalling(ICE_WORK, effect->frame - 5);
     }
-    if (effect->frame < 23) {
+    if (effect->frame < BRIGHTEN_FRAME) {
         level = 0x800;
     } else {
-        level = 0x800 - (effect->frame - 23) * 204;
+        level = 0x800 - (effect->frame - BRIGHTEN_FRAME) * 204;
         if (level < 0) {
             level = 0;
         }
     }
-    if (effect->frame >= 33) {
+    if (effect->frame >= FALL_FRAMES) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
     g_BattleStageFade = level;
     if (!g_BattlePaused) {
-        if (effect->frame == 15) {
-            for (i = 0; i < 10; i++) {
-                if ((1 << i) & g_MagicTargets) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+        if (effect->frame == FALL_HIT_FRAME) {
+            HIT_TARGETS();
         }
         effect->frame++;
     }
@@ -96,18 +110,7 @@ void MagicDrawBurstingIce(void) {
 
     SetFarColor(0, 0, 0);
     if (effect->frame < BURST_FRAME) {
-        angles.vx = 0;
-        angles.vy = 0;
-        angles.vz = 0;
-        RotMatrix(&angles, &matrix);
-        matrix.t[0] = effect->pos.vx;
-        matrix.t[1] = effect->pos.vy;
-        matrix.t[2] = effect->pos.vz;
-        scale.vx = scale.vy = scale.vz = effect->scale;
-        ScaleMatrix(&matrix, &scale);
-        CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-        SetRotMatrix(&matrix);
-        SetTransMatrix(&matrix);
+        PLACE_ICE();
         if (effect->frame < BURST_FADE_FRAMES) {
             level = 0x1000 - effect->frame * (0x1000 / BURST_FADE_FRAMES);
             if (level < 0) {
@@ -116,13 +119,7 @@ void MagicDrawBurstingIce(void) {
         } else {
             level = 0;
         }
-        ICE_MODEL->color = level;
-        ICE_MODEL->model = g_MagicIce;
-        ICE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        ICE_MODEL->uvOffset = 0;
-        ICE_MODEL->tpage = 0x20;
-        ICE_MODEL->clut = 0;
-        g_MagicPrimBuffer = BattleModelAddPrims(ICE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+        DRAW_WHOLE_ICE(level);
     } else {
         ICE_WORK->model = g_MagicIce;
         ICE_WORK->otLen = 12;
@@ -133,26 +130,22 @@ void MagicDrawBurstingIce(void) {
         ICE_WORK->pos = effect->pos;
         g_MagicPrimBuffer = MagicAddBurst(ICE_WORK, effect->frame - BURST_FRAME);
     }
-    if (effect->frame < 23) {
+    if (effect->frame < BRIGHTEN_FRAME) {
         level = 0x800;
     } else {
-        level = 0x800 - (effect->frame - 23) * 204;
+        level = 0x800 - (effect->frame - BRIGHTEN_FRAME) * 204;
         if (level < 0) {
             level = 0;
         }
     }
-    if (effect->frame >= 34) {
+    if (effect->frame >= BURST_FRAMES) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
     g_BattleStageFade = level;
     if (!g_BattlePaused) {
-        if (effect->frame == 8) {
-            for (i = 0; i < 10; i++) {
-                if ((1 << i) & g_MagicTargets) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+        if (effect->frame == BURST_HIT_FRAME) {
+            HIT_TARGETS();
         }
         effect->frame++;
     }

@@ -1,6 +1,7 @@
 //! PSYQ=3.5
-// antlion
 #include "antlion.h"
+
+#define START_DELAY 5 // for the camera
 
 extern AntlionEffect g_BattleEffectSlots[];
 
@@ -19,7 +20,7 @@ void MagicRegisterTarget(s32 index) {
     }
 }
 
-// Starts everything at once, after the camera had five frames.
+// Starts everything at once, and lets go of the menu when the pit is closed.
 void MagicUpdateAntlion(void) {
     AntlionEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -27,10 +28,10 @@ void MagicUpdateAntlion(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < 5) {
+        if (frame < START_DELAY) {
         } else {
-            frame -= 5;
-            if (frame < 30) {
+            frame -= START_DELAY;
+            if (frame < PIT_OPEN_FRAMES) {
                 if (frame == 0) {
                     BattleEffectRegister(MagicUpdatePit);
                     BattleEffectRegister(MagicUpdateVortex);
@@ -40,11 +41,11 @@ void MagicUpdateAntlion(void) {
                     BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x105, 0x17F, 0x27E);
                 }
             } else {
-                frame -= 30;
-                if (frame < 60) {
+                frame -= PIT_OPEN_FRAMES;
+                if (frame < PIT_STAY_FRAMES) {
                 } else {
-                    frame -= 60;
-                    if (frame < 30) {
+                    frame -= PIT_STAY_FRAMES;
+                    if (frame < PIT_CLOSE_FRAMES) {
                     } else {
                         g_BattleMenuLocked = 0;
                         effect->startFrame = EFFECT_DONE;

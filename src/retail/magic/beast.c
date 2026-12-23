@@ -44,8 +44,22 @@ typedef struct {
 } RingWork;
 
 #define RING_WORK ((RingWork*)0x1F800000)
-#define SPARK_MODEL ((ModelRenderDesc*)0x1F800000)
 #define CASTER_BONE 10
+
+// Of a ring: it flies to its place, sways there, then turns red, grows and gets dark.
+#define RING_FLIGHT_FRAMES 6
+#define RING_GROW_FRAME 20
+#define RING_DARK_FRAME 26
+#define RING_FRAMES 42
+
+// Of the attack
+#define STAGE_DARKEN_FRAME 8
+#define RINGS_FRAME 25
+#define RINGS 4
+#define HIT_FRAME 62
+#define STAGE_BRIGHTEN_FRAME 66
+#define STAGE_FADE_FRAMES 8
+#define STAGE_LEVEL_STEP 0x180
 
 extern MagicRingEffect g_BattleEffectSlots[];
 extern s32 g_MagicSparkModel[];
@@ -136,13 +150,13 @@ void MagicDrawSpark(void) {
     }
     size = effect->size * g_MagicSparkSizes[effect->frame];
     BattleSetBillboardMatrix(&effect->pos, (s16)(size >> 12), -(size >> 14));
-    SPARK_MODEL->model = g_MagicSparkModel;
-    SPARK_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SPARK_MODEL->uvOffset = 0;
-    SPARK_MODEL->color = 0;
-    SPARK_MODEL->tpage = 0;
-    SPARK_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(SPARK_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicSparkModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -200,13 +214,13 @@ void MagicDrawRing(void) {
     RING_WORK->otLen = 12;
     RING_WORK->ot = g_cDb->ot;
     RING_WORK->prim = g_MagicPrimBuffer;
-    if (effect->frame >= 20) {
+    if (effect->frame >= RING_GROW_FRAME) {
         RING_WORK->color.r = RING_WORK->color.g = RING_WORK->color.b = 0x80;
         RING_WORK->farColor.r = 0xC0;
         RING_WORK->farColor.g = RING_WORK->farColor.b = 0x40;
-        RING_WORK->tint = (effect->frame - 20) * 186;
-        if (effect->frame >= 26) {
-            RING_WORK->dark = (effect->frame - 26) << 8;
+        RING_WORK->tint = (effect->frame - RING_GROW_FRAME) * 186;
+        if (effect->frame >= RING_DARK_FRAME) {
+            RING_WORK->dark = (effect->frame - RING_DARK_FRAME) << 8;
         } else {
             RING_WORK->dark = 0;
         }
@@ -218,24 +232,24 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &inner, &inner);
     SetRotMatrix(&inner);
     SetTransMatrix(&inner);
-    if (effect->frame >= 20) {
+    if (effect->frame >= RING_GROW_FRAME) {
         work->color.r = work->color.g = work->color.b = 0x60;
         work->farColor.r = 0x50;
         work->farColor.g = work->farColor.b = 0x28;
     }
     g_MagicPrimBuffer = AddRingModel(work);
-    if (effect->frame >= 42) {
+    if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         effect->angle += effect->spin;
-        if (effect->frame < 6) {
+        if (effect->frame < RING_FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocityX;
             effect->pos.vy += effect->velocityY;
             effect->pos.vz += effect->velocityZ;
             effect->velocityX -= effect->velocityX >> 2;
             effect->velocityZ -= effect->velocityZ >> 2;
-        } else if (effect->frame < 20) {
+        } else if (effect->frame < RING_GROW_FRAME) {
             sway = rsin(effect->pos.pad);
             effect->pos.pad += rand() % 44 + 150;
             effect->pos.vy += (sway * 80) >> 12;
@@ -247,7 +261,7 @@ void MagicDrawRing(void) {
                 effect->growth = 0;
             }
         }
-        if (effect->frame == 20 && !g_MagicSoundPlayed) {
+        if (effect->frame == RING_GROW_FRAME && !g_MagicSoundPlayed) {
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x175);
             g_MagicSoundPlayed = true;
         }
@@ -309,12 +323,12 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 25) {
+    if (effect->frame == RINGS_FRAME) {
         BattleGetPartPosition(
             g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[CASTER_BONE], &g_MagicCasterPos);
         angle = rand() % 0x1000;
         rotation.vx = rotation.vz = 0;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < RINGS; i++) {
             angle += rand() % 0x200 + 0x200;
             rotation.vy = angle;
             RotMatrix(&rotation, &matrix);
@@ -326,9 +340,9 @@ void MagicUpdateAttack(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
             child->pos = g_MagicCasterPos;
             child->pos.pad = (rand() % 2) << 11;
-            child->velocityX = (goal.vx - g_MagicCasterPos.vx) / 6 * 2;
-            child->velocityY = (goal.vy - g_MagicCasterPos.vy) / 6;
-            child->velocityZ = (goal.vz - g_MagicCasterPos.vz) / 6 * 2;
+            child->velocityX = (goal.vx - g_MagicCasterPos.vx) / RING_FLIGHT_FRAMES * 2;
+            child->velocityY = (goal.vy - g_MagicCasterPos.vy) / RING_FLIGHT_FRAMES;
+            child->velocityZ = (goal.vz - g_MagicCasterPos.vz) / RING_FLIGHT_FRAMES * 2;
             child->delay = rand() % 7 + i;
             child->angle = rand() % 0x1000;
             child->spin = rand() % 320 + 0x100;
@@ -345,23 +359,23 @@ void MagicUpdateAttack(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x14D);
     }
     level = 0;
-    if (effect->frame < 8) {
+    if (effect->frame < STAGE_DARKEN_FRAME) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-    } else if (effect->frame < 16) {
-        level = (effect->frame - 8) * 0x180;
-    } else if (effect->frame < 66) {
-        level = 0xC00;
+    } else if (effect->frame < STAGE_DARKEN_FRAME + STAGE_FADE_FRAMES) {
+        level = (effect->frame - STAGE_DARKEN_FRAME) * STAGE_LEVEL_STEP;
+    } else if (effect->frame < STAGE_BRIGHTEN_FRAME) {
+        level = STAGE_LEVEL_STEP * STAGE_FADE_FRAMES;
     } else {
-        level = 0xC00 - (effect->frame - 66) * 0x180;
+        level = STAGE_LEVEL_STEP * STAGE_FADE_FRAMES - (effect->frame - STAGE_BRIGHTEN_FRAME) * STAGE_LEVEL_STEP;
     }
-    if (effect->frame == 62) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 74) {
+    if (effect->frame >= STAGE_BRIGHTEN_FRAME + STAGE_FADE_FRAMES) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }

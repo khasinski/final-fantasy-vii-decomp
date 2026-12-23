@@ -1,6 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
+#define DROP_FRAMES 12
+#define TUNNEL_FRAMES 85
+#define TUNNEL_DEPTH 14000 // where the drops start
+#define ORB_FRAMES 40
+
 extern Bushin2Effect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicDropModel;
 extern VECTOR g_MagicDropScale;
@@ -57,7 +62,7 @@ void MagicDrawDrop(void) {
         drop->pos.vy += drop->velocity.vy;
 #endif
         drop->pos.vz += drop->velocity.vz;
-        if (++drop->frame == 12) {
+        if (++drop->frame == DROP_FRAMES) {
             drop->startFrame = EFFECT_DONE;
         }
     }
@@ -90,7 +95,7 @@ void MagicDrawTunnel(void) {
         drop = &g_MagicDrops[MagicAllocDrop()];
         drop->pos.vx = 0;
         drop->pos.vy = DROP_Y;
-        drop->pos.vz = 14000;
+        drop->pos.vz = TUNNEL_DEPTH;
         drop->velocity.vz = -1200;
 #ifdef RETAIL_JP
         drop->velocity.vy = 80;
@@ -105,7 +110,7 @@ void MagicDrawTunnel(void) {
     if (effect->frame < 16) {
         g_MagicTunnelLevel++;
     }
-    if (++effect->frame == 85) {
+    if (++effect->frame == TUNNEL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -138,7 +143,7 @@ void MagicDrawOrb(void) {
     if (effect->frame >= 32) {
         effect->scale = effect->scale * 224 / 256;
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == ORB_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

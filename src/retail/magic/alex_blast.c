@@ -6,6 +6,7 @@
 #define SPIKE_GROW_FRAMES 5
 #define SPIKE_FADE_FRAMES 5
 #define SPIKES_PER_FRAME 3
+#define SPIKE_SPAWN_FRAMES 3
 #define PILLAR_FRAMES 25
 #define PILLAR_FADE_FRAMES 10
 
@@ -106,7 +107,7 @@ void MagicSpawnSpikes(void) {
             spike->scale = rand() % 0x1000 + 0x1000;
         }
         effect->frame++;
-        if (effect->frame >= 3) {
+        if (effect->frame >= SPIKE_SPAWN_FRAMES) {
             effect->state = EFFECT_DONE;
         }
     }

@@ -2,6 +2,7 @@
 #define MAGIC_BRIZAG_SPIKE_H
 
 #include "effect.h"
+#include "ice_spike.h"
 
 typedef struct {
     s16 startFrame;
@@ -18,10 +19,6 @@ typedef struct {
 } MagicIceEffect;
 
 extern MagicIceEffect g_BattleEffectSlots[];
-
-#define SPIKE_MODEL ((ModelRenderDesc*)0x1F800000)
-
-extern s32 g_MagicSpikeModel[];
 
 void MagicDrawSpike(void);
 void MagicDrawFadingSpike(void);
