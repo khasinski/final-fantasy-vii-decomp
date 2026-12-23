@@ -1,23 +1,47 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 x;
-    s16 y;
-    s16 pad08[6];
-    s16 size;
-    s16 pad16[5];
-} KujataFlashEffect;
+extern KujataEffect g_BattleEffectSlots[];
 
-extern KujataFlashEffect g_BattleEffectSlots[];
+// A star that grows in one frame and fades in two.
+void MagicDrawFlashStar(void) {
+    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    s32 frame = slot->frame;
+    s32 scale;
+    s32 t;
+    
 
-void MagicDrawFlashStar(void);
+    if (frame < 1) {
+        t = (frame << 12) / 1;
+        scale = (slot->scale * t) >> 12;
+        g_MagicFlashModel.color = 0;
+    } else {
+        frame -= 1;
+        if (frame < 2) {
+            t = (frame << 12) / 2;
+            scale = slot->scale;
+            g_MagicFlashModel.color = t;
+        } else {
+            slot->state = -1;
+            return;
+        }
+    }
+
+    g_MagicFlashMat.m[0][0] = g_MagicFlashMat.m[1][1] = g_MagicFlashMat.m[2][2] = scale;
+    g_MagicFlashMat.t[0] = slot->pos.vx;
+    g_MagicFlashMat.t[1] = slot->pos.vy;
+    SetRotMatrix(&g_MagicFlashMat);
+    SetTransMatrix(&g_MagicFlashMat);
+    SetFarColor(0, 0, 0);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFlashModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    if (!g_BattlePaused) {
+        slot->frame++;
+    }
+}
 
 void MagicSpawnFlashStars(void) {
-    KujataFlashEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    KujataFlashEffect* child;
+    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* child;
     s32 frame;
 
     if (!g_BattlePaused) {
@@ -27,9 +51,9 @@ void MagicSpawnFlashStars(void) {
             if (frame < 62) {
                 if ((frame & 1) == 0) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlashStar)];
-                    child->x = rand() % 400 - 200;
-                    child->y = rand() % 400 - 200;
-                    child->size = rand() % 96 + 32;
+                    child->pos.vx = rand() % 400 - 200;
+                    child->pos.vy = rand() % 400 - 200;
+                    child->scale = rand() % 96 + 32;
                 }
             } else {
                 slot->state = -1;

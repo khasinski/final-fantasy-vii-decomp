@@ -23,6 +23,35 @@ typedef struct {
     MATRIX mat;
 } KujataShardWork;
 
+typedef struct {
+    s16 state;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR rot; // the flames keep their direction here
+    s16 scale;
+    s16 speed;
+    s16 pad18[4];
+} KujataEffect;
+
+typedef struct {
+    s16 active;
+    s16 frame;
+    SVECTOR pos;
+} KujataSmoke;
+
+typedef struct {
+    MATRIX mat;
+    long flag;
+    SpriteRenderDesc sprite;
+} KujataSmokeWork;
+
+typedef struct {
+    SVECTOR dir;
+    VECTOR toCenter;
+} KujataFlameWork;
+
+#define KUJATA_SMOKE_COUNT 160
+
 extern KujataSpriteDesc g_MagicSparkDesc;
 extern u8 g_MagicSparkMaxFrame;
 extern ModelRenderDesc g_MagicFlashModel;
@@ -51,6 +80,22 @@ extern ModelRenderDesc g_MagicIceShardModel;
 extern KujataShardWork* g_MagicBoltWork;
 extern ModelRenderDesc g_MagicBoltModel;
 extern s32 g_MagicBoltSpread;
+extern ModelRenderDesc g_MagicWhirlModel;
+extern KujataShardWork* g_MagicWhirlWork;
+extern ModelRenderDesc g_MagicPillarModel;
+extern KujataShardWork* g_MagicPillarWork;
+extern s32 g_MagicSmokeNext;
+extern KujataSmoke g_MagicSmoke[KUJATA_SMOKE_COUNT];
+extern KujataSmokeWork* g_MagicSmokeWork;
+extern SpriteAnim* g_MagicSmokeFrames[16];
+extern SpriteRenderDesc g_MagicFlame;
+extern KujataFlameWork* g_MagicFlameWork;
+extern ModelRenderDesc g_MagicSphereModel;
+extern ModelRenderDesc g_MagicSphereCoreModel;
+extern MATRIX g_MagicSphereMatA;
+extern MATRIX g_MagicSphereMatB;
+extern MATRIX g_MagicSphereCoreMat;
+extern KujataShardWork* g_MagicSphereWork;
 extern u8 g_MagicTimData[];
 extern s32 g_MagicTargetMask;
 extern SVECTOR g_MagicStartRot;
@@ -69,6 +114,7 @@ void MagicUpdateIceShard(void);
 void MagicUpdateMeteor(void);
 void MagicUpdatePillar(void);
 void MagicUpdateFlame(void);
+KujataSmoke* MagicSpawnSmoke(SVECTOR* pos);
 void MagicDrawBoltFlash(void);
 void MagicStartCamScript(s32* script, MATRIX* mat, s32 caster);
 void MagicUpdateKujataMain(void);
