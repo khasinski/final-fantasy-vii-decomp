@@ -43,8 +43,8 @@ void* MagicInitFallingFaces(MagicIceWork* work, u8* vertices, s32* list) {
         y += 2200;
         y = (y * y) / rate;
         g_MagicShards[shard].falling.center.pad = y;
-        g_MagicShards[shard].falling.angles[0] = g_MagicShards[shard].falling.angles[1] = g_MagicShards[shard].falling.angles[2] =
-            g_MagicShards[shard].falling.age = 0;
+        g_MagicShards[shard].falling.angles[0] = g_MagicShards[shard].falling.angles[1] =
+            g_MagicShards[shard].falling.angles[2] = g_MagicShards[shard].falling.age = 0;
         random = rand();
         if (random & 0x800) {
             g_MagicShards[shard].falling.spinX = (random & 7) * 12;

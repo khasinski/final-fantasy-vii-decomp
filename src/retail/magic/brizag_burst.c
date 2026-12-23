@@ -26,7 +26,8 @@ void* MagicInitBurstFaces(MagicIceWork* work, u8* vertices, s32* list) {
         work->edges[1].vz = a->vz - b->vz;
         OuterProduct12(&work->edges[0], &work->edges[1], &work->normal);
         VectorNormal(&work->normal, &work->normal);
-        g_MagicShards[shard].burst.offset[0] = g_MagicShards[shard].burst.offset[1] = g_MagicShards[shard].burst.offset[2] = 0;
+        g_MagicShards[shard].burst.offset[0] = g_MagicShards[shard].burst.offset[1] =
+            g_MagicShards[shard].burst.offset[2] = 0;
         if (i < 128) {
             work->normal.vx = -work->normal.vx;
             work->normal.vy = -work->normal.vy;
