@@ -3,7 +3,6 @@
 
 static inline s16 CondorIsTooDear(s32 type) {
     CondorUnitKind* kind;
-    s16 result;
 
     kind = (CondorUnitKind*)(CONDOR_DATA + *(u16*)CONDOR_DATA);
     kind += type;
@@ -29,6 +28,20 @@ static inline void CondorPlaceInRing(CondorUnit* unit, s16 angle) {
     unit->view.vy = 0;
     unit->view.vz = -g_CondorLineStepY;
 }
+
+// One of the three marks that show what the kind in front is strong against.
+#define CONDOR_RING_MARK(index, kind, x)                                                           \
+    slot = index;                                                                                  \
+    g_CondorSpawnBuf->type = kind;                                                                 \
+    CondorInitUnit(&g_CondorUnits[slot], g_CondorSpawnBuf, slot, &point);                          \
+    g_CondorUnits[slot].view.vx = x;                                                               \
+    g_CondorUnits[slot].view.vy = 24;                                                              \
+    g_CondorUnits[slot].view.vz = -64;                                                             \
+    g_CondorUnits[slot].vel.vx = g_CondorUnits[slot].vel.vy = 0;                                   \
+    g_CondorUnits[slot].angle.vx = g_CondorUnits[slot].angle.vz = 0;                               \
+    g_CondorUnits[slot].frame = 0;                                                                 \
+    g_CondorUnits[slot].scale.vx = g_CondorUnits[slot].scale.vy = g_CondorUnits[slot].scale.vz =   \
+        g_CondorCurZ / (u16)g_CondorMaxWait / 2
 
 // Puts the soldiers that can be hired in a ring. The result is 1 if there is no room for one
 // where the cursor is.
@@ -109,17 +122,11 @@ s16 CondorOpenRing(void) {
     point.z = -40;
     i = CondorInitUnit(unit, g_CondorSpawnBuf, 0x80 | CONDOR_RING, &point);
     if (i == 1) {
-        g_AkaoCmd.opcode = 0x2B;
-        g_CondorSoundParam1 = 0x40;
-        g_CondorSoundParam2 = 3;
-        AkaoExec();
+        CondorPlayMenuSound(3);
         unit->flags = 0;
         return 1;
     }
-    g_AkaoCmd.opcode = 0x2B;
-    g_CondorSoundParam1 = 0x40;
-    g_CondorSoundParam2 = 1;
-    AkaoExec();
+    CondorPlayMenuSound(1);
     CondorShowRingUnit(unit);
     g_CondorRingCenter.vx = unit->view.vx;
     g_CondorRingCenter.vy = unit->view.vy;
@@ -144,39 +151,9 @@ s16 CondorOpenRing(void) {
         slot++;
         count++;
     }
-    slot = 66;
-    g_CondorSpawnBuf->type = 17;
-    CondorInitUnit(&g_CondorUnits[slot], g_CondorSpawnBuf, slot, &point);
-    g_CondorUnits[slot].view.vx = 12;
-    g_CondorUnits[slot].view.vy = 24;
-    g_CondorUnits[slot].view.vz = -64;
-    g_CondorUnits[slot].vel.vx = g_CondorUnits[slot].vel.vy = 0;
-    g_CondorUnits[slot].angle.vx = g_CondorUnits[slot].angle.vz = 0;
-    g_CondorUnits[slot].frame = 0;
-    g_CondorUnits[slot].scale.vx = g_CondorUnits[slot].scale.vy = g_CondorUnits[slot].scale.vz =
-        g_CondorCurZ / (u16)g_CondorMaxWait / 2;
-    slot = 65;
-    g_CondorSpawnBuf->type = 18;
-    CondorInitUnit(&g_CondorUnits[slot], g_CondorSpawnBuf, slot, &point);
-    g_CondorUnits[slot].view.vx = 34;
-    g_CondorUnits[slot].view.vy = 24;
-    g_CondorUnits[slot].view.vz = -64;
-    g_CondorUnits[slot].vel.vx = g_CondorUnits[slot].vel.vy = 0;
-    g_CondorUnits[slot].angle.vx = g_CondorUnits[slot].angle.vz = 0;
-    g_CondorUnits[slot].frame = 0;
-    g_CondorUnits[slot].scale.vx = g_CondorUnits[slot].scale.vy = g_CondorUnits[slot].scale.vz =
-        g_CondorCurZ / (u16)g_CondorMaxWait / 2;
-    slot = 64;
-    g_CondorSpawnBuf->type = 19;
-    CondorInitUnit(&g_CondorUnits[slot], g_CondorSpawnBuf, slot, &point);
-    g_CondorUnits[slot].view.vx = 56;
-    g_CondorUnits[slot].view.vy = 24;
-    g_CondorUnits[slot].view.vz = -64;
-    g_CondorUnits[slot].vel.vx = g_CondorUnits[slot].vel.vy = 0;
-    g_CondorUnits[slot].angle.vx = g_CondorUnits[slot].angle.vz = 0;
-    g_CondorUnits[slot].frame = 0;
-    g_CondorUnits[slot].scale.vx = g_CondorUnits[slot].scale.vy = g_CondorUnits[slot].scale.vz =
-        g_CondorCurZ / (u16)g_CondorMaxWait / 2;
+    CONDOR_RING_MARK(66, 17, 12);
+    CONDOR_RING_MARK(65, 18, 34);
+    CONDOR_RING_MARK(64, 19, 56);
     g_CondorSubMode = 7;
     return 0;
 }
