@@ -55,7 +55,7 @@ void MagicDrawBall(void) {
         CompMatrix(&g_BattleWeaponModels[effect->caster].bones[0].m, &g_MagicBallMatrix, &view);
         ScaleMatrix(&view, &g_MagicHaloScale);
         SetRotMatrix(&view);
-        g_MagicBall.flags = 8;
+        g_MagicBall.flags = MODEL_SEMI_TRANS;
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot - 4, 12, g_MagicPrimBuffer);
         if (frame == CHARGE_FRAMES - 1) {
             BattleFixedPointRampInit(1);

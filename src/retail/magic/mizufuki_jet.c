@@ -215,7 +215,7 @@ void MagicDrawJet(void) {
                 child->pos.vz += rand() % 800 - 400;
                 child->type = 0;
 #ifndef RETAIL_JP
-                for (i = 0; i < 10; i++) {
+                for (i = 0; i < SPRAY_COUNT; i++) {
                     child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpray)];
                     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
                     velocity.vx = 0;
@@ -232,7 +232,7 @@ void MagicDrawJet(void) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
-        if (effect->frame == DROP_FRAMES) {
+        if (effect->frame == JET_SPRITE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -259,14 +259,14 @@ void MagicUpdateJet(void) {
         child->pos.vz = effect->pos.vz;
     }
     if (effect->frame < 5) {
-        for (i = 0; i < JET_DROPS; i++) {
+        for (i = 0; i < JET_SPRITES; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawJet)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
-            child->pos.vx += effect->velocity.vx * (7 - i) / JET_DROPS;
-            child->pos.vy += effect->velocity.vy * (7 - i) / JET_DROPS;
-            child->pos.vz += effect->velocity.vz * (7 - i) / JET_DROPS;
+            child->pos.vx += effect->velocity.vx * (JET_SPRITES - 1 - i) / JET_SPRITES;
+            child->pos.vy += effect->velocity.vy * (JET_SPRITES - 1 - i) / JET_SPRITES;
+            child->pos.vz += effect->velocity.vz * (JET_SPRITES - 1 - i) / JET_SPRITES;
             child->velocity.vx = effect->velocity.vx;
             child->velocity.vy = effect->velocity.vy;
             child->velocity.vz = effect->velocity.vz;

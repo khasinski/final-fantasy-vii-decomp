@@ -19,7 +19,7 @@
 // Gather the energy, launch the volley on frame 20, scatter sparks off the targets
 // as it reaches them and shake the camera until the end.
 void MagicUpdateHado(void) {
-    MagicHadoEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHadoEffect* effect = CURRENT_EFFECT;
     MagicHadoEffect* child;
     SVECTOR offset;
     SVECTOR rotation;

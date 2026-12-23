@@ -40,7 +40,6 @@ extern MATRIX* g_MagicGhostView; // in the scratchpad
 extern MATRIX g_MagicGhostMatrices[9];
 
 SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicUpdateHalves(void);
 
 // One target after another: looks at it from the side, and cuts it or not.
@@ -95,7 +94,7 @@ void MagicDrawGlint(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicGlint.frameIndex = effect->frame | 0x8000;
+    g_MagicGlint.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= (u8)g_MagicGlintFrames.frameCount) {

@@ -25,7 +25,7 @@ void MagicUpdateFog(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesFogEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesFogEffect* slot = CURRENT_EFFECT;
     HadesDrawCtx* ctx = SCRATCHPAD;
     s32 frame;
     s16 radius;

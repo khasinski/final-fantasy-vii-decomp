@@ -42,7 +42,7 @@ extern MATRIX PUFF_MATRIX;
 
 void PUFF_UPDATE(void) {
     MATRIX mat;
-    HadesPuffEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesPuffEffect* slot = CURRENT_EFFECT;
     HadesMistParticle* pool = g_MagicParticles->u.puffs[slot->pool];
     HadesMistParticle* puff;
     s32 i;
@@ -55,7 +55,7 @@ void PUFF_UPDATE(void) {
     for (i = 0; i < HADES_PUFF_COUNT; i++) {
         puff = &pool[i];
         if (puff->active) {
-            PUFF_SPRITE.frameIndex = puff->frame | 0x8000;
+            PUFF_SPRITE.frameIndex = puff->frame | SPRITE_CLUT_BIAS;
             PUFF_SPRITE.clutBias = 0x40;
             PUFF_MATRIX.m[0][0] = PUFF_MATRIX.m[1][1] = PUFF_MATRIX.m[2][2] = puff->scale;
             PUFF_MATRIX.t[0] = puff->x;

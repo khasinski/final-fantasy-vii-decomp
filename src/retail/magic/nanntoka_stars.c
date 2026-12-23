@@ -48,7 +48,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         work->vertices[1].vz = work->vertices[0].vz + ((length * work->distance.vz) >> 12);
         gte_stsxy(&line->x0);
         gte_stflg(&work->flag);
-        if ((u16)(line->x0 + 40) > 400 || (u16)(line->y0 + 40) > 240 || (work->flag & 0x60000)) {
+        if ((u16)(line->x0 + 40) > 400 || (u16)(line->y0 + 40) > 240 || (work->flag & GTE_CLIP_FLAGS)) {
             g_MagicStars[i].frame = 0;
             continue;
         }

@@ -27,7 +27,7 @@ void MagicFadeStageOut(void) {
     s32 fade;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 0) {
             g_BattleStageFarColor = g_MagicStageFarColor;
         }
@@ -48,7 +48,7 @@ void MagicFadeStageIn(void) {
     CompMatrix(&g_BattleWorldView, &g_MagicStageMat, &g_MagicWorldMat);
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         STAGE_FADE = (FADE_FRAMES + 1) * FADE_STEP - slot->frame * FADE_STEP;
         if (slot->frame >= FADE_FRAMES) {
             g_BattleStageFarColor.b = 0;

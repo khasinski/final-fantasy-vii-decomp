@@ -2,7 +2,7 @@
 #include "effect.h"
 
 #define LEAF_COUNT 60
-#define TARGET_COUNT 10
+#define NUM_BATTLE_ACTOR 10
 
 // Leaves whirl over to the targets, gather there and scatter.
 typedef struct {
@@ -115,7 +115,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == 40) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
                 BattleSpawnFloatingIconAtPart(i, 0x27, 0x1800);

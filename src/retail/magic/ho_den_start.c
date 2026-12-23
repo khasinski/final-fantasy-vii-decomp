@@ -5,7 +5,6 @@ extern ModelRenderDesc g_MagicSpark;
 extern VECTOR g_MagicSparkScale;
 extern u_long* g_MagicSparkModels[4];
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MagicDrawBeamHead(void);
 
 void MagicDrawSpark(void) {

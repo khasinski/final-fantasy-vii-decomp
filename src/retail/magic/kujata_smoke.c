@@ -22,7 +22,7 @@ KujataSmoke* MagicSpawnSmoke(SVECTOR* pos) {
 
 // Draws all puffs of smoke and ends when none is left.
 void MagicDrawSmoke(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataSmoke* smoke;
     s32 i;
     s32 count;

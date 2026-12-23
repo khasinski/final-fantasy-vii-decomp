@@ -11,7 +11,6 @@ typedef struct {
 
 extern MagicOdinEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
-extern u8 g_BattleStageHideFlags;
 extern MATRIX g_MagicStageMatrix;
 extern SVECTOR g_MagicStageRotation;
 extern RECT g_MagicPictureFrom;
@@ -55,7 +54,7 @@ void MagicUpdateAttack(void) {
             BattleEnqueueStoreImage(&g_MagicPictureFrom, g_MagicPicture);
         }
         if (frame == 9) {
-            g_BattleStageHideFlags |= 0xF;
+            g_BattleStageHideFlags |= STAGE_HIDE_SCENE | STAGE_HIDE_RAIN;
         }
     } else if ((frame -= 10) < 50) {
         if (frame == 0) {

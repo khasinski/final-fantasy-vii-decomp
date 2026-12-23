@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicDrawIceRing(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s16 alpha;
 

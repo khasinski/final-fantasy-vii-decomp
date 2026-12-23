@@ -12,7 +12,7 @@
 
 // A soul that circles up around the pillar and leaves smaller pictures behind.
 void MagicDrawSoul(void) {
-    MagicNightEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicNightEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR offset;
     MATRIX matrix;
@@ -131,7 +131,7 @@ void MagicDrawSoul(void) {
 }
 
 void MagicDrawRing(void) {
-    MagicNightEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicNightEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX tilt;
@@ -189,9 +189,9 @@ void MagicDrawRing(void) {
 }
 
 void MagicDrawSmoke(void) {
-    MagicNightEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicNightEffect* effect = CURRENT_EFFECT;
 
-    g_MagicSmoke.frameIndex = effect->frame | 0x8000;
+    g_MagicSmoke.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicSmoke.clutBias = effect->growth;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -204,7 +204,7 @@ void MagicDrawSmoke(void) {
 }
 
 void MagicDrawPillar(void) {
-    MagicNightEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicNightEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -261,7 +261,7 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame >= 13 && effect->frame < 21) {
         if (effect->frame == 13) {
             BattleFixedPointRampInit(1);

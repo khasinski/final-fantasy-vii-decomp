@@ -61,7 +61,6 @@ extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
 
 SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicGetStretch(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out);
 void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicDrawEdge(void);
@@ -97,7 +96,7 @@ void MagicDrawEdge(void) {
     prim = g_BattlePrim;
     otz = RotAverage4(&effect->edge[-2], &effect->edge[-1], &effect->edge[0], &effect->edge[1], (long*)&prim->x0,
                       (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &p, &flag);
-    if (!(flag & 0x60000)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         prim->tag = 0x08000000;
         DpqColor(&g_MagicEdgeColor, fadeFrom, (CVECTOR*)&color);
         *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | 0x3A000000;
@@ -275,14 +274,14 @@ void MagicUpdateRide(void) {
         }
     } else if ((frame -= 15) < g_MagicCutLength) {
         if (frame == 0) {
-            g_MagicRider->specialFlags |= 2;
+            g_MagicRider->specialFlags |= BATTLE_MODEL_INACTIVE;
             g_MagicSwordGlows = 0;
         }
         effect->frame++;
         return;
     } else if ((frame -= g_MagicCutLength) < 15) {
         if (frame == 0) {
-            g_MagicRider->specialFlags &= ~3;
+            g_MagicRider->specialFlags &= ~(BATTLE_MODEL_INACTIVE | BATTLE_MODEL_NO_CURSOR);
             g_MagicSwordGlows = 1;
             g_MagicRiderPos.vy = -1600;
             g_MagicRiderPos.vz = 0;

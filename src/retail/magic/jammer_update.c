@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jammer.h"
 
-
-
 // Chips fly to the target in a spread stream, then puffs burst out of it.
 void MagicUpdateAttack(void) {
     MagicJammerEffect* effect = CURRENT_EFFECT;

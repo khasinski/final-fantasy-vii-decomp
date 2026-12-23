@@ -150,8 +150,8 @@ void MagicDrawOutRay(void) {
     t = 0x1000 - MagicEaseCamera((effect->frame << 12) / 10, 0x4E0);
     distance = (effect->distance * t) >> 12;
     g_MagicOutRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
-    g_MagicOutRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) - 37;
-    g_MagicOutRayWork->mat.t[2] = MODEL_FLIP_V;
+    g_MagicOutRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
+    g_MagicOutRayWork->mat.t[2] = TUNNEL_CENTER_Z;
     g_MagicOutRayWork->scale.vx = 0x20;
     g_MagicOutRayWork->scale.vy = (t << 8) >> 12;
     g_MagicOutRayWork->scale.vz = 0;
@@ -210,8 +210,8 @@ void MagicDrawInRay(void) {
     t = MagicEaseCamera(t, -0x4E0);
     distance = (effect->distance * t) >> 12;
     g_MagicInRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
-    g_MagicInRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) - 37;
-    g_MagicInRayWork->mat.t[2] = MODEL_FLIP_V;
+    g_MagicInRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
+    g_MagicInRayWork->mat.t[2] = TUNNEL_CENTER_Z;
     g_MagicInRayWork->scale.vx = 0x20;
     g_MagicInRayWork->scale.vy = (t << 8) >> 12;
     g_MagicInRayWork->scale.vz = 0;

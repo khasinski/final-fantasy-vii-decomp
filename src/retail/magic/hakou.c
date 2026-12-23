@@ -175,7 +175,7 @@ void MagicDrawStreak(MagicPiece* piece, CVECTOR* color) {
     gte_stflg(&flag);
     gte_avsz3();
     gte_stotz(&otz);
-    if (!(flag & 0x60000)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         SetLineG2(prim);
         prim->code |= 2; // semi-transparent
         prim->r0 = color->r;

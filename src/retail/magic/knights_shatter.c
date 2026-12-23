@@ -208,7 +208,8 @@ void MagicDrawShatter(void) {
     ClearOTagR(g_MagicShardOt[g_MagicShardPage], 0x1000);
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicHiddenUnits >> i) & 1) {
-            if ((g_BattleModels[i].specialFlags & 0x80) && !(g_MagicSavedFlags[i] & 0x46)) {
+            if ((g_BattleModels[i].specialFlags & BATTLE_MODEL_LOADED) &&
+                !(g_MagicSavedFlags[i] & (BATTLE_MODEL_INACTIVE | BATTLE_MODEL_HIDDEN | BATTLE_MODEL_REMOVED))) {
                 g_BattlePrim = MagicAddUnitPrims(i, g_MagicShardOt[g_MagicShardPage], 12, g_BattlePrim);
             }
         }
@@ -240,10 +241,10 @@ void MagicDrawShatter(void) {
             effect->startFrame = EFFECT_DONE;
         }
     }
-    BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], 0x20);
+    BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], BLEND_ADD);
     g_BattlePrim = MagicAddShards(&g_MagicShardRender, &g_MagicShardOt[g_MagicShardPage][0xFFE], 0, g_BattlePrim,
                                       g_MagicShardMats, g_MagicShardColors);
-    BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], 0x40);
+    BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], BLEND_SUBTRACT);
     AddPrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], &g_MagicShardTiles[g_MagicShardPage]);
     AddPrims(&g_cDb->ot[1], &g_MagicShardOt[g_MagicShardPage][0xFFF], g_MagicShardOt[g_MagicShardPage]);
     g_MagicShardPage ^= 1;

@@ -3,8 +3,6 @@
 
 #include "effect.h"
 
-#define TARGET_COUNT 10
-
 typedef struct {
     s16 startFrame;
     s16 frame;

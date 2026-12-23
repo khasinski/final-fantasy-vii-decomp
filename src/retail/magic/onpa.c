@@ -24,7 +24,6 @@ extern SpriteRenderDesc g_MagicStar;
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 void MagicDrawStar(void) {

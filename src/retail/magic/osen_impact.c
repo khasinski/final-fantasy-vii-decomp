@@ -9,7 +9,7 @@ void MagicDrawImpact(void) {
     MATRIX* view = BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
 
     if (view->t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_MagicImpact.frameIndex = effect->frame;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicImpact, g_cDb->ot, 12, g_MagicPrimBuffer);
     }

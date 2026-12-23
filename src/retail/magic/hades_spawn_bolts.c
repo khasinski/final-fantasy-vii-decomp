@@ -20,7 +20,7 @@ void MagicSpawnFires(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         for (i = 0; i < 4; i++) {
             if (slot->frame == g_MagicFireStarts[i]) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFire)];

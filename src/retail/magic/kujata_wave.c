@@ -72,7 +72,7 @@ void MagicShiftWaveGrid(s32 height) {
 
 // A wave runs through the ground for 30 frames and leaves it in 32 more.
 void MagicUpdateWave(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 i;
     s32 j;
@@ -120,7 +120,7 @@ void MagicUpdateWave(void) {
                     RotAverage4(quad->corners[0], quad->corners[1], quad->corners[2], quad->corners[3],
                                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
                                 &g_MagicWaveWork->p, &g_MagicWaveWork->flag);
-                if (!(g_MagicWaveWork->flag & 0x60000)) {
+                if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                     *(u32*)&quad->prims[g_MagicWaveQuadPage].r0 = *(u32*)&color;
                     AddPrim(&g_cDb->ot[g_MagicWaveWork->otz >> 2], &quad->prims[g_MagicWaveQuadPage]);
                 }
@@ -135,7 +135,7 @@ void MagicUpdateWave(void) {
 
 // Lifts a unit with the ground below it. state holds the unit, pos.vy its height and pos.vx its flags.
 void MagicFloatOnWave(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[slot->state];
     s32 distance;
     s32 ring;

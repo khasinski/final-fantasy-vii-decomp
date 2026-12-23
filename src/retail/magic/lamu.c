@@ -58,13 +58,11 @@ extern SVECTOR g_MagicStaffTip;
 extern MagicLamuEffect* g_MagicTargetShake;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos[10];
-extern u8 g_BattleStageHideFlags;
 
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 
 void MagicShakeCamera(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
 
     if (effect->frame & 1) {
         g_BattleCameraPos.vx += effect->startFrame;
@@ -90,7 +88,7 @@ void MagicSetShake(s32 distance) {
 }
 
 void MagicDrawGlint(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
 
     effect->pos.vy = g_MagicSource->vy;
     g_MagicGlint.u = effect->frame * 32;
@@ -104,7 +102,7 @@ void MagicDrawGlint(void) {
 }
 
 void MagicDrawArc(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&effect->velocity, MATRIX_WORK);
     MATRIX_WORK->t[0] = g_MagicSource->vx;
@@ -127,7 +125,7 @@ void MagicDrawArc(void) {
 
 // Arcs in every direction, and a glint near by every fourth frame.
 void MagicSpawnArcs(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
     SVECTOR* pos = ORIGIN;
     VECTOR* placed = PLACED;
@@ -160,7 +158,7 @@ void MagicSpawnArcs(void) {
 }
 
 void MagicDrawStone(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = MATRIX_WORK;
     SVECTOR* rotation = (SVECTOR*)0x1F800020;
     VECTOR* scale = (VECTOR*)0x1F800028;
@@ -202,7 +200,7 @@ void MagicDrawStone(void) {
 }
 
 void MagicDrawSpark(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -1000);
     g_MagicSpark.frameIndex = effect->frame;
@@ -237,7 +235,7 @@ void MagicAddSteps(SVECTOR* vertices, SVECTOR* steps) {
 
 // The ground bulges and throws up stones. startFrame counts the steps.
 void MagicUpdateGround(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
     SVECTOR* pos = (SVECTOR*)0x1F800020;
     VECTOR* placed = (VECTOR*)0x1F800028;
@@ -338,7 +336,7 @@ void MagicAddDisc(s32 color) {
 }
 
 void MagicDrawOrb(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 size;
 
@@ -358,7 +356,7 @@ void MagicDrawOrb(void) {
 
 // The discharge of the staff fills the screen.
 void MagicDrawDischarge(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 size;
     s32 color;
@@ -386,7 +384,7 @@ void MagicDrawDischarge(void) {
 }
 
 void MagicDrawCorona(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = MATRIX_WORK;
     VECTOR* scale = (VECTOR*)0x1F800020;
     SVECTOR* pos = (SVECTOR*)0x1F800030;
@@ -437,7 +435,7 @@ void MagicDrawCorona(void) {
 }
 
 void MagicSpawnCoronas(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
     s32 i;
 
@@ -455,7 +453,7 @@ void MagicSpawnCoronas(void) {
 }
 
 void MagicDrawHit(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 0) {
@@ -475,7 +473,7 @@ void MagicDrawHit(void) {
 }
 
 void MagicDrawFlash(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
 
     g_MagicFlashMatrix.m[0][0] = g_MagicFlashMatrix.m[1][1] = effect->size;
     g_MagicFlashMatrix.t[0] = effect->pos.vx;
@@ -495,7 +493,7 @@ void MagicDrawFlash(void) {
 
 // Lightning right in front of the camera.
 void MagicSpawnFlashes(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
     s32 i;
 
@@ -536,7 +534,7 @@ void MagicFollowStaff(void) {
 }
 
 void MagicShakeTargets(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     s32 i;
 
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -566,7 +564,7 @@ void MagicSetTargetShake(s32 distance) {
 }
 
 void MagicUpdateAttack(void) {
-    MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
     MagicModelEvent* event;
     SVECTOR* pos;
@@ -726,5 +724,5 @@ void MagicStart(s32 targets, s32 caster) {
     } else {
         MagicSpawnCamera(g_MagicCameraScript2, &g_MagicScene, caster);
     }
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

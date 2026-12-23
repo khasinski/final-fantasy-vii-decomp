@@ -55,7 +55,6 @@ typedef struct {
 } MagicLoadEvent;
 
 extern MATRIX g_MagicStarView;
-extern u8 g_BattleStageHideFlags;
 extern s8 g_BattleMenuLocked;
 extern s16 g_MagicBurstIndex;
 extern s16 g_MagicBurstX[];
@@ -63,7 +62,6 @@ extern s16 g_MagicSavedFlags[10];
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
-void BattleWaitCdrom(void);
 
 // The scene is drawn straight in front of the camera: the view plays no part.
 MATRIX* MagicSetSceneMatrix(SVECTOR* pos, SVECTOR* rotation, s16 size) {
@@ -353,10 +351,10 @@ void MagicUpdateScene(void) {
         return;
     }
     if (effect->frame == 10) {
-        g_BattleStageHideFlags |= 7;
-        for (i = 0; i < 10; i++) {
+        g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
-            g_BattleModels[i].specialFlags |= 2;
+            g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
         }
         event = (MagicLoadEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
         event->file = 27;
@@ -428,10 +426,10 @@ void MagicUpdateScene(void) {
         PLAY_SOUND(AKAO_PLAY_SLOT2, 0x145);
     }
     if (effect->frame == 320) {
-        g_BattleStageHideFlags &= ~7;
-        for (i = 0; i < 10; i++) {
+        g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
-            g_BattleModels[i].animControlFlags |= 4;
+            g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_IN;
         }
         BattleFixedPointRampUpdateInit(0, 16);
     }
@@ -460,8 +458,8 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEntityGetCenter(targets, &effect->targetPos);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);
-    for (i = 0; i < 10; i++) {
-        g_BattleModels[i].animControlFlags |= 2;
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+        g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_OUT;
     }
     for (i = 0; i < STAR_COUNT; i++) {
         g_MagicStars[i].active = 0;

@@ -64,7 +64,7 @@ void MagicDrawBlade(void) {
         &g_MagicBladeCorners[0], &g_MagicBladeCorners[1], &g_MagicBladeCorners[2], &g_MagicBladeCorners[3],
         (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicBladeWork->p,
         &g_MagicBladeWork->flag);
-    if (!(g_MagicBladeWork->flag & 0x60000)) {
+    if (!(g_MagicBladeWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = 0x08000000;
         *(u32*)&poly->r0 = *(u32*)&poly->r1 = 0x3A000000;
         AddPrim(&g_cDb->otFront[1], poly);

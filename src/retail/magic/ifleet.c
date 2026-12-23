@@ -159,7 +159,7 @@ void MagicSpawnCamera(s16* script, MATRIX* place, s32 actor);
 // A yellow spark that slows down.
 void MagicDrawSpark(void) {
     TILE* prim = g_BattlePrim;
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     long p;
     long flag;
     s32 otz;
@@ -168,7 +168,7 @@ void MagicDrawSpark(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     otz = RotTransPers(&effect->pos, (long*)&prim->x0, &p, &flag);
     if ((u16)prim->x0 < 320 && (u16)prim->y0 < 166) {
-        if (!(flag & 0x60000)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             SetTile(prim);
             prim->r0 = 255;
             prim->g0 = rand();
@@ -196,7 +196,7 @@ void MagicDrawSpark(void) {
 
 // The ball of fire that Ifrit comes out of. It grows and changes its shape.
 void MagicDrawCocoon(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     MATRIX* scratch = (MATRIX*)0x1F800000;
     s32 frame = effect->frame;
     SVECTOR* shape;
@@ -220,7 +220,7 @@ void MagicDrawCocoon(void) {
     SetTransMatrix(scratch);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCocoon, g_cDb->ot, 12, g_BattlePrim);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCocoonGlow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
-    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFF], 0x40);
+    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < COCOON_SHAPES * FRAMES_PER_SHAPE) {
@@ -248,7 +248,7 @@ void MagicDrawCocoon(void) {
 }
 
 void MagicDrawPillar(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     MATRIX* scratch = (MATRIX*)0x1F800000;
     s32 frame = effect->frame;
 
@@ -281,7 +281,7 @@ void MagicDrawPillar(void) {
 
 // Two shells of fire around Ifrit, which rise, then grow and fade out.
 void MagicDrawShells(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     MATRIX* scratch = (MATRIX*)0x1F800000;
     VECTOR* inner = (VECTOR*)0x1F800020;
     VECTOR* outer = (VECTOR*)0x1F800030;
@@ -340,7 +340,7 @@ void MagicDrawShells(void) {
 }
 
 void MagicDrawShockwave(void) {
-    IfleetScaledEffect* effect = (IfleetScaledEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetScaledEffect* effect = (IfleetScaledEffect*)CURRENT_EFFECT;
     MATRIX* scratch = (MATRIX*)0x1F800000;
     s32 frame = effect->frame;
 
@@ -373,7 +373,7 @@ void MagicDrawShockwave(void) {
 
 // The wall of fire that Ifrit pushes over the targets. Sparks and shock waves come off it.
 void MagicDrawCharge(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     MATRIX* placeMatrix = (MATRIX*)0x1F800000;
     SVECTOR* direction = (SVECTOR*)0x1F800040;
     VECTOR* place = (VECTOR*)0x1F800048;
@@ -428,7 +428,7 @@ void MagicDrawCharge(void) {
 }
 
 void MagicDrawFlame(void) {
-    IfleetScaledEffect* effect = (IfleetScaledEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetScaledEffect* effect = (IfleetScaledEffect*)CURRENT_EFFECT;
 
     g_MagicFlameMat.t[0] = effect->pos.vx;
     g_MagicFlameMat.t[1] = 0;
@@ -449,7 +449,7 @@ void MagicDrawFlame(void) {
 }
 
 void MagicSpawnFlames(void) {
-    IfleetScaledEffect* effect = (IfleetScaledEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetScaledEffect* effect = (IfleetScaledEffect*)CURRENT_EFFECT;
     IfleetScaledEffect* child;
     s32 i;
 
@@ -471,7 +471,7 @@ void MagicSpawnFlames(void) {
 // The heat of the fire: for ten frames a red copy of the picture lies over the scene, cut into strips that
 // swing sideways.
 void MagicDrawHeat(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 i;
     s32 j;
@@ -620,7 +620,7 @@ void MagicDrawHeat(void) {
 
 // Moves Ifrit: up, hover, back, and forward over the targets.
 void MagicMoveIfrit(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     if (g_BattlePaused) {
@@ -664,7 +664,7 @@ void MagicMoveIfrit(void) {
 
 // The fire around him while he draws back and dives. It flickers, and spins faster and faster.
 void MagicDrawFireball(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     s32 fade = ((effect->frame & 1) == 0) << 11;
     s32 frame = effect->frame;
 
@@ -701,7 +701,7 @@ void MagicDrawFireball(void) {
 }
 
 void MagicDrawRing(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 angle;
     s32 s;
@@ -740,7 +740,7 @@ void MagicDrawRing(void) {
 
 // A puff of smoke that slows down and falls.
 void MagicDrawSmoke(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSmoke.frameIndex = effect->frame;
@@ -763,7 +763,7 @@ void MagicDrawSmoke(void) {
 
 // Plays the summon: starts each part of the scene at its frame.
 void MagicUpdateAttack(void) {
-    IfleetEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetEffect* effect = CURRENT_EFFECT;
     IfleetEffect* child;
     EffectModelStartEvent* event;
     s32 frame;
@@ -885,5 +885,5 @@ void MagicStart(s32 targets, s32 caster) {
     } else {
         MagicSpawnCamera(g_MagicCameraScript2, &g_MagicPlace, caster);
     }
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

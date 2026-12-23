@@ -18,7 +18,7 @@ void MagicDrawFog(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesModelEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesModelEffect* slot = CURRENT_EFFECT;
     HadesDrawCtx* ctx = SCRATCHPAD;
 
     rot.vx = 0;
@@ -46,7 +46,7 @@ void MagicDrawPillar(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesModelEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesModelEffect* slot = CURRENT_EFFECT;
     HadesDrawCtx* ctx = SCRATCHPAD;
 
     rot.vx = 0;

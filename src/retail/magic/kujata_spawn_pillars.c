@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicUpdatePillar(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
     s32 width;
@@ -58,7 +58,7 @@ void MagicUpdatePillar(void) {
 }
 
 void MagicSpawnPillars(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 angle;
     s32 radius;

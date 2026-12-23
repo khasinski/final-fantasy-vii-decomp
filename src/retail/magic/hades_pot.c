@@ -30,7 +30,7 @@ void MagicDrawPot(void) {
     HadesPotEffect* slot;
     ModelRenderDesc* desc;
 
-    slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    slot = CURRENT_EFFECT;
     rot.vx = 0;
     rot.vy = 612;
     rot.vz = 0;
@@ -83,7 +83,7 @@ void MagicSpawnPot(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 2) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPot)];
             child->tilt = 200;

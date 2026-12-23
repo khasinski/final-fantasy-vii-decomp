@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicDrawBolt(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame;
     s32 t;
 
@@ -40,7 +40,7 @@ void MagicDrawBolt(void) {
 }
 
 void MagicSpawnBolts(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 i;
     s32 angle;

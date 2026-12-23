@@ -2,10 +2,8 @@
 #include "matra.h"
 #include "gte_far_color.h"
 
-
-
 void MagicDrawBlast(void) {
-    MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMatraEffect* effect = CURRENT_EFFECT;
 
     g_MagicBlast.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
@@ -20,7 +18,7 @@ void MagicDrawBlast(void) {
 
 // One missile: it rises, aims at its target and homes in with a swing, and drags a tube behind it.
 void MagicUpdateMissile(void) {
-    MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMatraEffect* effect = CURRENT_EFFECT;
     MagicTubeWork* work = (MagicTubeWork*)0x1F800000;
     MagicMissile* missile = &g_MagicMissiles[effect->pos.vx];
     MagicMatraEffect* child;
@@ -52,6 +50,7 @@ void MagicUpdateMissile(void) {
         state = g_MagicOriginSize / 10;
         missile->swing = g_MagicOriginSize + (g_MagicOriginSize >> 1);
         missile->speed = state;
+        // fall through
     case MISSILE_RISE:
         step.vx = (missile->speed * missile->side.vx) >> 12;
         step.vy = (missile->speed * missile->side.vy) >> 12;
@@ -85,6 +84,7 @@ void MagicUpdateMissile(void) {
         missile->side.pad = 0x1000 / (rand() % 8 + 10);
         missile->direction.pad = missile->side.pad;
         missile->aim.pad = rand() % 8 + 6;
+        // fall through
     case MISSILE_HOME:
         step.vx = (missile->speed * missile->aim.vx) >> 12;
         step.vy = (missile->speed * missile->aim.vy) >> 12;
@@ -120,6 +120,7 @@ void MagicUpdateMissile(void) {
         }
         child->pos = missile->hit;
         child->size = (missile->goal.pad << 12) / 300;
+        // fall through
     case MISSILE_FADE:
         read = missile->read;
         missile->trail[read++].pad = 0;
@@ -338,7 +339,7 @@ void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 colo
 }
 
 void MagicUpdateMatra(void) {
-    MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMatraEffect* effect = CURRENT_EFFECT;
     MagicMatraEffect* child;
     VECTOR direction;
     VECTOR side;
@@ -354,7 +355,7 @@ void MagicUpdateMatra(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (g_MagicPhase == 1) {
+    if (g_MagicPhase == MATRA_NEW_ORDER) {
         // Visit the targets in a new order.
         switch (g_MagicTargetCount) {
         case 0:
@@ -383,10 +384,10 @@ void MagicUpdateMatra(void) {
             }
             break;
         }
-        g_MagicPhase = 0;
+        g_MagicPhase = MATRA_LAUNCH;
         g_MagicOrderIndex = 0;
     }
-    if (g_MagicPhase == 0) {
+    if (g_MagicPhase == MATRA_LAUNCH) {
         if (g_MagicMissiles[effect->next].state == MISSILE_FREE) {
             slot = effect->next++;
             if (effect->next >= MISSILE_COUNT) {
@@ -442,14 +443,14 @@ void MagicUpdateMatra(void) {
                     }
                 }
                 if (n < g_MagicTargetCount) {
-                    g_MagicPhase = 1;
+                    g_MagicPhase = MATRA_NEW_ORDER;
                 } else {
-                    g_MagicPhase = 2;
+                    g_MagicPhase = MATRA_END;
                 }
             }
         }
     }
-    if (g_MagicPhase == 2) {
+    if (g_MagicPhase == MATRA_END) {
         if (g_MagicEndFrame == 15) {
             for (i = 0; i < g_MagicTargetCount; i++) {
                 BattleQueueTargetImpact(g_MagicMatraTargets[i].target);
@@ -511,7 +512,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicMissileSize = 0x400;
     g_MagicUnusedB4 = 0;
     g_MagicUnusedB8 = 0;
-    g_MagicPhase = 1;
+    g_MagicPhase = MATRA_NEW_ORDER;
     rotation.vx = 0;
     rotation.vy = g_BattleModels[caster].rootRot.vy;
     rotation.vz = 0;

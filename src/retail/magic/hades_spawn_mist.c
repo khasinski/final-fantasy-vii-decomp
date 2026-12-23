@@ -27,7 +27,7 @@ void MagicSpawnMist(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 6) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFog)];
             child->rotX = 250;

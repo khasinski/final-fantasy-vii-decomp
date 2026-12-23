@@ -14,10 +14,10 @@ typedef struct {
 
 // A spark that stays where a flame passed.
 void MagicDrawSpark(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&slot->pos, slot->scale, -1000);
-    g_MagicSparkDesc.frameIndex = slot->frame | 0x8000;
+    g_MagicSparkDesc.frameIndex = slot->frame | SPRITE_CLUT_BIAS;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
@@ -60,7 +60,7 @@ void MagicDrawMeteorNodes(void) {
                 RotAverage4(&g_MagicMeteorQuad->v[0], &g_MagicMeteorQuad->v[1], &g_MagicMeteorQuad->v[2],
                             &g_MagicMeteorQuad->v[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
                             (long*)&poly->x3, &g_MagicMeteorQuad->p, &g_MagicMeteorQuad->flag);
-            if (!(g_MagicMeteorQuad->flag & 0x60000)) {
+            if (!(g_MagicMeteorQuad->flag & GTE_CLIP_FLAGS)) {
                 frame = node->frame;
                 poly->tag = 9 << 24;
                 *(u32*)&poly->r0 = (0x2E << 24) | 0x808080;
@@ -122,7 +122,7 @@ void MagicMoveMeteorNodes(void) {
 
 // A falling meteor: adds two nodes to its trail per frame, and branches now and then.
 void MagicUpdateMeteor(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
     KujataMeteorNode* node;
     KujataMeteorSway* sway;
     s32 root;
@@ -203,7 +203,7 @@ void MagicUpdateMeteor(void) {
 }
 
 void MagicSpawnMeteors(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
     KujataMeteorEffect* child;
     s32 i;
     s32 radius;

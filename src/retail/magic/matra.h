@@ -34,6 +34,13 @@ typedef enum {
     MISSILE_PAUSED = 99
 } MagicMissileState;
 
+// Of the attack
+enum {
+    MATRA_LAUNCH,    // one missile a frame
+    MATRA_NEW_ORDER, // draws lots for the order of the targets in the next round
+    MATRA_END
+};
+
 typedef struct {
     s32 state;
     s32 speed;

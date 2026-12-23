@@ -3,7 +3,7 @@
 
 // The flash of light in the middle of the ice.
 void MagicDrawIceBurst(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s16 scale;
     s16 fade;

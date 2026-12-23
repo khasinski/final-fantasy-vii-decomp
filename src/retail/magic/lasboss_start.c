@@ -294,7 +294,7 @@ void MagicUpdateAttack(void) {
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
         child->scale = 0;
-        g_AkaoCmd.opcode = 0x28;
+        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
         g_AkaoCmd.params[0] = 0x40;
         g_AkaoCmd.params[1] = 0x13D;
         AkaoExec();
@@ -328,11 +328,11 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        g_AkaoCmd.opcode = 0x28;
+        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
         g_AkaoCmd.params[0] = 0x40;
         g_AkaoCmd.params[1] = 0x182;
         AkaoExec();
-        g_AkaoCmd.opcode = 0x29;
+        g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
         g_AkaoCmd.params[0] = 0x40;
         g_AkaoCmd.params[1] = 0x241;
         AkaoExec();
@@ -344,7 +344,7 @@ void MagicUpdateAttack(void) {
         child->pos.vz = effect->pos.vz;
     }
     if (effect->frame == 130) {
-        g_AkaoCmd.opcode = 0x2A;
+        g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
         g_AkaoCmd.params[0] = 0x40;
         g_AkaoCmd.params[1] = 0x13E;
         AkaoExec();
@@ -390,7 +390,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (++effect->frame == 200) {
-        g_AkaoCmd.opcode = 0x28;
+        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
         g_AkaoCmd.params[0] = 0x40;
         g_AkaoCmd.params[1] = 0x0;
         AkaoExec();

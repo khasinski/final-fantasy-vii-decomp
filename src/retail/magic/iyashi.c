@@ -67,7 +67,7 @@ void MagicDrawGlow(void) {
     VECTOR hand1;
     VECTOR hand2;
     s32 flag;
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 scale;
 
@@ -109,7 +109,7 @@ void MagicDrawGlow(void) {
 }
 
 void MagicDrawSparkle(void) {
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
 
     g_MagicSparkle.frames = effect->frames;
     g_MagicSparkle.frameIndex = effect->frame;
@@ -127,7 +127,7 @@ void MagicDrawSparkle(void) {
 void MagicSpawnSparkles(void) {
     MATRIX matrix;
     SVECTOR pos;
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
     MagicHealEffect* child;
 
     if (g_BattlePaused) {
@@ -157,7 +157,7 @@ void MagicSpawnSparkles(void) {
 
 // Not used by the effect.
 void MagicDrawShine(void) {
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
 
     g_MagicShine.u = effect->frame * 32 + 128;
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -128);
@@ -251,7 +251,7 @@ void MagicUpdateRibbon(MagicRibbon* ribbon) {
 void MagicUpdateRibbons(void) {
     s32 count = 0;
     s32 i;
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
 
     for (i = 0; i < RIBBON_COUNT; i++) {
         if (g_MagicRibbons[i].used) {
@@ -278,7 +278,7 @@ MagicRibbon* MagicNewRibbon(void) {
 
 void MagicUpdateHeal(void) {
     MATRIX unused[2];
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
     MagicHealEffect* child;
     MagicRibbon* ribbon;
     s32 frame;
@@ -334,7 +334,7 @@ void MagicUpdateHeal(void) {
 }
 
 void MagicFlipPage(void) {
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->frame];
     if (g_BattleEffectCount < 2) {

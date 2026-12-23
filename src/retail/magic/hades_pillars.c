@@ -35,7 +35,7 @@ void MagicUpdatePillar(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesPillarEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesPillarEffect* slot = CURRENT_EFFECT;
     HadesDrawCtx* ctx = SCRATCHPAD;
     s32 index = slot->index;
 
@@ -87,7 +87,7 @@ void MagicSpawnPillars(void) {
     s32 j;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         for (i = 0; i < PILLAR_COUNT; i++) {
             if (slot->frame == g_MagicPillarStarts[i]) {
                 pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePillar)];

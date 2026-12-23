@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicUpdateRamp(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (slot->frame == 0) {
@@ -17,7 +17,7 @@ void MagicUpdateRamp(void) {
 }
 
 void MagicDrawBody(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
 
     CompMatrix(&g_MagicView, &g_MagicBodyMat, g_MagicBodyWork);
     SetRotMatrix(g_MagicBodyWork);

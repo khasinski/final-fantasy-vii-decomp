@@ -64,7 +64,7 @@ void MagicDrawRay(void) {
     g_MagicRayWork->depth = RotTransPers3(
         &g_MagicRayCorners[0], &g_MagicRayCorners[1], &g_MagicRayCorners[2], (long*)&poly->x0, (long*)&poly->x1,
         (long*)&poly->x2, &g_MagicRayWork->p, &g_MagicRayWork->flag);
-    if (!(g_MagicRayWork->flag & 0x60000)) {
+    if (!(g_MagicRayWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = 0x06000000;
         poly->code = 0x32;
         *(u32*)&poly->r2 = *(u32*)&poly->r1 = 0x32000000;

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-
-
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out) {
     MATRIX inv;
 

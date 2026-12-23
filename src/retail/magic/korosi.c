@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define TARGET_COUNT 10
+#define NUM_BATTLE_ACTOR 10
 #define STAB_COUNT 3
 
 typedef struct {
@@ -162,7 +162,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < TARGET_COUNT; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             count++;
             if (count == 1) {

@@ -10,7 +10,7 @@ typedef union {
 
 // The whole summon, one act after another.
 void MagicUpdateAttack(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     KujataEvent* event;
     s32* parts;

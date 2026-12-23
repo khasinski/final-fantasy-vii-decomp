@@ -20,6 +20,8 @@ typedef struct {
 #define PATH_FRAMES 20
 #endif
 
+#define DROPS_PER_FRAME 10
+
 extern MagicJetEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim* g_MagicSplashFrames[2];
@@ -28,7 +30,6 @@ extern VECTOR g_MagicJetScale;
 extern SVECTOR g_MagicJetRotation;
 extern s16 g_MagicJetFrame;
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 void MagicDrawSplash(void) {
@@ -158,7 +159,7 @@ void MagicUpdatePath(void) {
         child->pos.vz += rand() % 600 - 300;
         child->picture = 1;
 #ifndef RETAIL_JP
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < DROPS_PER_FRAME; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
             speed.vx = 0;

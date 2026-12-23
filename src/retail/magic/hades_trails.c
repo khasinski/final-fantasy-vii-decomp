@@ -32,7 +32,7 @@ extern HadesTrailEffect g_BattleEffectSlots[];
 
 // A tube along the way of something that flies up.
 void MagicUpdateTubeTrail(void) {
-    HadesTrailEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesTrailEffect* slot = CURRENT_EFFECT;
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];
@@ -83,7 +83,7 @@ void MagicUpdateTubeTrail(void) {
 
 // A ribbon with a crest on its outer side, around the middle.
 void MagicUpdateCrestTrail(void) {
-    HadesTrailEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesTrailEffect* slot = CURRENT_EFFECT;
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     HadesRingBuf* crest = &g_MagicRingBufs[slot->index + 1];
@@ -167,7 +167,7 @@ void MagicUpdateCrestTrail(void) {
 
 // A flat ribbon that rises from the ground.
 void MagicUpdateRibbonTrail(void) {
-    HadesTrailEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesTrailEffect* slot = CURRENT_EFFECT;
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];

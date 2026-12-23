@@ -22,7 +22,7 @@ extern s32 g_MagicBurstModel[];
 // The smoke that boils out of the cauldron until Hades leaves.
 void MagicUpdateSmoke(void) {
     MATRIX screen;
-    HadesSmokeEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesSmokeEffect* slot = CURRENT_EFFECT;
     HadesSmokeParticle* particles = g_MagicParticles->smoke;
     HadesSmokeParticle* p;
     s32 i;
@@ -118,7 +118,7 @@ void MagicSpawnModel(void) {
     s32 z;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 26) {
             event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->Pos.vx = 0;
@@ -139,7 +139,7 @@ void MagicDrawBurst(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesSmokeEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesSmokeEffect* slot = CURRENT_EFFECT;
     ModelRenderDesc* desc;
 
     if (g_MagicFinished < 0) {
@@ -187,7 +187,7 @@ void MagicSpawnBursts(void) {
     HadesSmokeEffect* child;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame >= 2 && (s16)(slot->frame % 6) == 2) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             child->angle = 0;

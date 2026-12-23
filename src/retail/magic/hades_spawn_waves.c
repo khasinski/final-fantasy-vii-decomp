@@ -19,7 +19,7 @@ void MagicSpawnWaves(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         for (i = 0; i < 2; i++) {
             if (slot->frame == g_MagicWaveFrames[i]) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWave)];

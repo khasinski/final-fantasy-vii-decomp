@@ -49,13 +49,13 @@ void MagicUpdateRider(void) {
             frame -= 150;
             if (frame < 35) {
                 if (frame == 0) {
-                    g_BattleModels[3].specialFlags |= 2;
+                    g_BattleModels[3].specialFlags |= BATTLE_MODEL_INACTIVE;
                 }
             } else {
                 frame -= 35;
                 if (frame < 40) {
                     if (frame == 0) {
-                        g_BattleModels[3].specialFlags &= ~2;
+                        g_BattleModels[3].specialFlags &= ~BATTLE_MODEL_INACTIVE;
                     }
                     if (frame == 24) {
                         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

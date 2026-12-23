@@ -66,7 +66,7 @@ void MagicDrawSwirl(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicSwirlMatrix.t, &flag);
     if (g_MagicSwirlMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicSwirlMatrix.t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicSwirlMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicSwirlMatrix);
     SetTransMatrix(&g_MagicSwirlMatrix);
@@ -149,7 +149,7 @@ void MagicDrawMist(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicMistMatrix.t, &flag);
     if (g_MagicMistMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicMistMatrix.t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicMistMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicMistMatrix);
     SetTransMatrix(&g_MagicMistMatrix);
@@ -202,7 +202,7 @@ void MagicDrawDust(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicDustMatrix.t, &flag);
     if (g_MagicDustMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicDustMatrix.t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicDustMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);

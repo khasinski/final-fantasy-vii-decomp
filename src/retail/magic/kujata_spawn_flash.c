@@ -3,7 +3,7 @@
 
 // A star that grows in one frame and fades in two.
 void MagicDrawFlashStar(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 scale;
     s32 t;
@@ -37,7 +37,7 @@ void MagicDrawFlashStar(void) {
 }
 
 void MagicSpawnFlashStars(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 frame;
 

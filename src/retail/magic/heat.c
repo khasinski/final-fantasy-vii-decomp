@@ -4,7 +4,7 @@
 
 // Raise the orb and the wave, flash the screen and hit every target.
 void MagicUpdateHeat(void) {
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
     MagicHeatEffect* child;
     s16 i;
     SVECTOR unused[6];

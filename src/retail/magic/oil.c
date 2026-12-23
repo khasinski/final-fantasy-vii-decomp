@@ -27,7 +27,6 @@ extern ModelRenderDesc g_MagicPuddle;
 extern s32* g_MagicPuddleModels[8];
 extern void* g_BattlePrim;
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 void MagicDrawSplash(void) {
@@ -44,7 +43,7 @@ void MagicDrawSplash(void) {
     g_MagicSplash.color.r = g_MagicSplash.color.g = g_MagicSplash.color.b = level;
     g_MagicSplash.frames = g_MagicSplashFrames[effect->picture];
     if (view->t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_BattlePrim);
     }
     if (!g_BattlePaused) {

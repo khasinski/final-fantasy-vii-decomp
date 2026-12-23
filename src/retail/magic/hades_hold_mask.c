@@ -15,7 +15,7 @@ void MagicHoldTargetMask(void) {
 
     g_BattleSennkokuTargetMask = 0x140;
     if (g_BattlePaused == 0) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         slot->frame++;
     }
 }

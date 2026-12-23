@@ -50,7 +50,7 @@ void FIRE_UPDATE(void) {
     MATRIX view;
     VECTOR scale;
     VECTOR direction;
-    HadesFireEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesFireEffect* slot = CURRENT_EFFECT;
     s32 index = slot->index;
     u8 level;
     s32 frames;

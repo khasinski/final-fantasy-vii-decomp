@@ -40,7 +40,7 @@ void MagicUpdateSequence(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicStageMat, &g_MagicWorldMat);
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         frame = slot->frame;
         if (frame < 5) {
             if (frame == 0) {
@@ -113,7 +113,7 @@ void MagicInitScene(void) {
     u16* clut;
     u16 color;
 
-    slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    slot = CURRENT_EFFECT;
     slot->state = EFFECT_DONE;
     slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)];
     BattleEntityGetCenter(g_MagicTargets, &slot->center);

@@ -124,7 +124,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
 
 // Sparks that start in a wide ring around the cauldron.
 void MagicUpdateRingSparks(void) {
-    HadesFlowEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesFlowEffect* slot = CURRENT_EFFECT;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
     HadesFlowParticle* particles = g_MagicParticles->u.flow;
     s32 i;
@@ -183,7 +183,7 @@ void MagicUpdateRingSparks(void) {
 // The blast of steam as Hades attacks.
 void MagicUpdateBlast(void) {
     MATRIX screen;
-    HadesFlowEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesFlowEffect* slot = CURRENT_EFFECT;
     HadesBlastParticle* particles = g_MagicParticles->blast;
     HadesBlastParticle* p;
     s32 i;
@@ -285,7 +285,7 @@ void MagicUpdateBlast(void) {
 
 // Sparks that start anywhere over the stage.
 void MagicUpdateStageSparks(void) {
-    HadesFlowEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesFlowEffect* slot = CURRENT_EFFECT;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
     HadesFlowParticle* particles = g_MagicParticles->u.flow;
     s32 i;
@@ -340,7 +340,7 @@ void MagicStartRingSparks(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 2) {
             BattleEffectRegister(MagicUpdateRingSparks);
             for (i = FLOW_PARTICLE_COUNT - 1; i >= 0; i--) {
@@ -357,7 +357,7 @@ void MagicStartBlast(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 2) {
             BattleEffectRegister(MagicUpdateBlast);
             for (i = 299; i >= 0; i--) {
@@ -375,7 +375,7 @@ void MagicStartStageSparks(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 2) {
             BattleEffectRegister(MagicUpdateStageSparks);
             for (i = 299; i >= 0; i--) {

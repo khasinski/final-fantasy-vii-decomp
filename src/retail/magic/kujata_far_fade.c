@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-
-
 // Moves the far colour of the stage to another one: see MagicStartColorLerp.
 void MagicUpdateColorLerp(void) {
-    KujataColorLerpEffect* slot = (KujataColorLerpEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataColorLerpEffect* slot = (KujataColorLerpEffect*)CURRENT_EFFECT;
     CVECTOR color;
 
     if (g_BattlePaused) {

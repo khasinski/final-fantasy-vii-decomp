@@ -16,7 +16,7 @@ extern VECTOR g_MagicOrbScale;
 
 // Tint the screen for 32 frames.
 void MagicUpdateFlash(void) {
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     g_BattlePrim = BattleAddScreenFlash(HEAT_FLASH(g_MagicFlashLevel));
     if (!g_BattlePaused) {
@@ -37,7 +37,7 @@ void MagicDrawOrb(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vz = 0;
     rotation.vy = 0;

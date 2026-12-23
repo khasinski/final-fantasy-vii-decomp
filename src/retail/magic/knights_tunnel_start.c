@@ -77,8 +77,8 @@ void MagicDrawTunnelGlow(void) {
     g_MagicTunnelGlowWork->scale.vx = g_MagicTunnelGlowWork->scale.vy = g_MagicTunnelGlowWork->scale.vz = 0x300;
     ScaleMatrix(&g_MagicTunnelGlowWork->mat, &g_MagicTunnelGlowWork->scale);
     g_MagicTunnelGlowWork->mat.t[0] = 0;
-    g_MagicTunnelGlowWork->mat.t[1] = -37;
-    g_MagicTunnelGlowWork->mat.t[2] = 0x200;
+    g_MagicTunnelGlowWork->mat.t[1] = TUNNEL_CENTER_Y;
+    g_MagicTunnelGlowWork->mat.t[2] = TUNNEL_CENTER_Z;
     SetRotMatrix(&g_MagicTunnelGlowWork->mat);
     SetTransMatrix(&g_MagicTunnelGlowWork->mat);
     SetFarColor(0, 0, 0);
@@ -162,8 +162,8 @@ void MagicDrawTunnelPulse(void) {
     g_MagicPulseWork->rot.vz = effect->frame * 0x20;
     RotMatrixYXZ(&g_MagicPulseWork->rot, &g_MagicPulseWork->mat);
     g_MagicPulseWork->mat.t[0] = 0;
-    g_MagicPulseWork->mat.t[1] = -37;
-    g_MagicPulseWork->mat.t[2] = 0x200;
+    g_MagicPulseWork->mat.t[1] = TUNNEL_CENTER_Y;
+    g_MagicPulseWork->mat.t[2] = TUNNEL_CENTER_Z;
     g_MagicPulseWork->scale.vx = g_MagicPulseWork->scale.vy = g_MagicPulseWork->scale.vz = size;
     ScaleMatrix(&g_MagicPulseWork->mat, &g_MagicPulseWork->scale);
     SetRotMatrix(&g_MagicPulseWork->mat);
@@ -233,8 +233,8 @@ void MagicStartTunnelPulse(void) {
     core = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnelCore)];
     core->core = &g_MagicCorePulse;
     core->u.pos.vx = 0;
-    core->u.pos.vy = -37;
-    core->u.pos.vz = 0x200;
+    core->u.pos.vy = TUNNEL_CENTER_Y;
+    core->u.pos.vz = TUNNEL_CENTER_Z;
     effect->startFrame = EFFECT_DONE;
 }
 
@@ -245,8 +245,8 @@ void MagicStartTunnelCore(void) {
     core = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnelCore)];
     core->core = &g_MagicCoreLast;
     core->u.pos.vx = 0;
-    core->u.pos.vy = -37;
-    core->u.pos.vz = 0x200;
+    core->u.pos.vy = TUNNEL_CENTER_Y;
+    core->u.pos.vz = TUNNEL_CENTER_Z;
     effect->startFrame = EFFECT_DONE;
 }
 

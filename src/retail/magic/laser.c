@@ -34,7 +34,7 @@ void MagicDrawBeam(void) {
     s32 screen;
     s32 v;
 
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     otz = RotTransPers(&effect->pos, (s32*)&start, &p, &flag);
@@ -80,7 +80,7 @@ void MagicDrawBeam(void) {
 }
 
 void MagicDrawMuzzle(void) {
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLaserEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicMuzzle.frameIndex = effect->frame % MUZZLE_FRAME_COUNT;
@@ -93,7 +93,7 @@ void MagicDrawMuzzle(void) {
 }
 
 void MagicDrawHit(void) {
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLaserEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicHit.frameIndex = effect->frame;
@@ -110,7 +110,7 @@ void MagicUpdateLaser(void) {
     MATRIX matrix;
     VECTOR muzzle; // no longer set: the flash appears at a random place
     s32 flag;
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
 
     if (!g_BattlePaused) {

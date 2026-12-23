@@ -21,7 +21,7 @@ extern MATRIX g_MagicShadowMatrix;
 extern ModelRenderDesc g_MagicMeteorShadow;
 
 void MagicDrawMeteorSpark(void) {
-    MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
     TILE_1* tile = g_MagicPrimBuffer;
     s32 otz;
     s32 p;
@@ -30,7 +30,7 @@ void MagicDrawMeteorSpark(void) {
     SetRotMatrix(&g_BattleWorldView);
     SetTransMatrix(&g_BattleWorldView);
     otz = RotTransPers(&effect->pos, (s32*)&tile->x0, &p, &flag);
-    if (!(flag & 0x60000)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         SetTile1(tile);
         tile->r0 = 255;
         tile->g0 = rand();
@@ -52,7 +52,7 @@ void MagicDrawMeteorSpark(void) {
 
 // The falling rock in its burning halo, and its shadow on the ground.
 void MagicDrawMeteor(void) {
-    MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* spark;
     SVECTOR direction;
     SVECTOR* offset = &WORK->offset;

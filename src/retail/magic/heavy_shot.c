@@ -51,7 +51,7 @@ void MagicDrawCharge(void) {
     VECTOR scale;
     MATRIX matrix;
     s32 unused[6];
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < CHARGE_FRAMES) {
@@ -88,7 +88,7 @@ void MagicDrawCharge(void) {
 
 // A spark drawn into the charge.
 void MagicDrawSpark(void) {
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
@@ -121,7 +121,7 @@ void MagicDrawDebris(void) {
     MATRIX matrix;
     VECTOR scale;
     s32 flag;
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     if (effect->frame < PARTICLE_HOLD_FRAMES) {
@@ -163,7 +163,7 @@ void MagicDrawDebris(void) {
 }
 
 void MagicDrawDust(void) {
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
@@ -199,7 +199,7 @@ void MagicUpdatePair(void) {
     MATRIX gun;
     VECTOR start;
     s32 flag;
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     MagicHeavyShotEffect* child;
     s32 frame;
     s32 i;

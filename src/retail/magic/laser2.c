@@ -7,7 +7,7 @@ extern u8 g_BattleHitActor;
 Laser2Trail* MagicAllocLaserTrail(void) {
     s16 i;
 
-    for (i = 0; i < 500; i++) {
+    for (i = 0; i < TRAIL_COUNT; i++) {
         if (g_MagicTrails[i].active == 0) {
             g_MagicTrails[i].active = 1;
             g_MagicTrails[i].frame = 0;
@@ -17,7 +17,7 @@ Laser2Trail* MagicAllocLaserTrail(void) {
     return NULL;
 }
 
-// Every piece of a trail is an upright band that fades out within 8 frames.
+// Every piece of a trail is an upright band that fades out.
 void MagicDrawLaserTrails(void) {
     s16 i;
     SVECTOR v0;
@@ -33,7 +33,7 @@ void MagicDrawLaserTrails(void) {
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
-    for (i = 0; i < 500; i++) {
+    for (i = 0; i < TRAIL_COUNT; i++) {
         if (g_MagicTrails[i].active != 0) {
             trail = &g_MagicTrails[i];
             v0.vx = trail->p0.vx;
@@ -53,7 +53,7 @@ void MagicDrawLaserTrails(void) {
             otz = RotAverage4(&v0, &v1, &v2, &v3, (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
                               (long*)&poly->x3, &p, &flag);
             if (otz > 0) {
-                poly->code = 0x3A;
+                poly->code = 0x3A; // POLY_G4, semi-transparent
                 poly->tag = 8 << 24;
                 level = 0x80 - g_MagicTrails[i].frame * 16;
                 poly->r0 = poly->r1 = poly->r2 = poly->r3 = 0;
@@ -67,32 +67,32 @@ void MagicDrawLaserTrails(void) {
 }
 
 void MagicUpdateLaserTrails(void) {
-    Laser2BeamEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Laser2BeamEffect* effect = CURRENT_EFFECT;
     s16 i;
 
     MagicDrawLaserTrails();
     if (!g_BattlePaused) {
-        for (i = 0; i < 500; i++) {
+        for (i = 0; i < TRAIL_COUNT; i++) {
             if (g_MagicTrails[i].active != 0) {
-                if (++g_MagicTrails[i].frame == 8) {
+                if (++g_MagicTrails[i].frame == TRAIL_FRAMES) {
                     g_MagicTrails[i].active = 0;
                 }
             }
         }
-        if (++slot->frame == 30) {
-            slot->state = EFFECT_DONE;
+        if (++effect->frame == 30) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicComputeLaserPoint(Laser2BeamEffect* slot, SVECTOR* out) {
-    out->vx = slot->pos.vx + ((rcos(slot->angle) * slot->radius) >> 12);
-    out->vy = slot->pos.vy;
-    out->vz = slot->pos.vz + ((rsin(slot->angle) * slot->radius) >> 12);
+void MagicComputeLaserPoint(Laser2BeamEffect* effect, SVECTOR* out) {
+    out->vx = effect->pos.vx + ((rcos(effect->angle) * effect->radius) >> 12);
+    out->vy = effect->pos.vy;
+    out->vz = effect->pos.vz + ((rsin(effect->angle) * effect->radius) >> 12);
 }
 
 void MagicUpdateLaserBeam(void) {
-    Laser2BeamEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Laser2BeamEffect* effect = CURRENT_EFFECT;
     Laser2Trail* trail;
     SVECTOR unused0;
     SVECTOR unused1;
@@ -100,22 +100,22 @@ void MagicUpdateLaserBeam(void) {
     if (!g_BattlePaused) {
         trail = MagicAllocLaserTrail();
         if (trail != NULL) {
-            MagicComputeLaserPoint(slot, &trail->p0);
+            MagicComputeLaserPoint(effect, &trail->p0);
         }
-        if (slot->frame < 10) {
-            slot->pos.vx += slot->vel.vx;
-            slot->pos.vy += slot->vel.vy;
-            slot->pos.vz += slot->vel.vz;
-            slot->radius = (rsin(slot->frame * 200) * slot->maxRadius) >> 12;
+        if (effect->frame < FLIGHT_FRAMES) {
+            effect->pos.vx += effect->velocity.vx;
+            effect->pos.vy += effect->velocity.vy;
+            effect->pos.vz += effect->velocity.vz;
+            effect->radius = (rsin(effect->frame * 200) * effect->maxRadius) >> 12;
         } else {
-            slot->angle += slot->angleSpeed;
-            slot->radius -= slot->radius / 16;
+            effect->angle += effect->angleSpeed;
+            effect->radius -= effect->radius / 16;
         }
         if (trail != NULL) {
-            MagicComputeLaserPoint(slot, &trail->p1);
+            MagicComputeLaserPoint(effect, &trail->p1);
         }
-        if (++slot->frame == 16) {
-            slot->state = EFFECT_DONE;
+        if (++effect->frame == 16) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -126,7 +126,7 @@ void MagicUpdateLaserMain(void) {
     SVECTOR targetPos;
     MATRIX matrix;
     s32 flag;
-    Laser2BeamEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Laser2BeamEffect* effect = CURRENT_EFFECT;
     Laser2BeamEffect* child;
     s16 height;
     s16 i;
@@ -136,11 +136,11 @@ void MagicUpdateLaserMain(void) {
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
-        child->vel.vx = child->vel.vz = 0;
-        child->vel.vy = ratan2(effect->vel.vx - effect->pos.vx, effect->vel.vz - effect->pos.vz);
+        child->velocity.vx = child->velocity.vz = 0;
+        child->velocity.vy = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         offset.vx = offset.vy = 0;
         offset.vz = 400;
-        RotMatrixYXZ(&child->vel, &matrix);
+        RotMatrixYXZ(&child->velocity, &matrix);
         matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
@@ -148,17 +148,17 @@ void MagicUpdateLaserMain(void) {
         child->pos.vx = effect->pos.vx + offset.vx;
         child->pos.vy = effect->pos.vy + offset.vy;
         child->pos.vz = effect->pos.vz + offset.vz;
-        child->vel.vy -= 0x400;
+        child->velocity.vy -= 0x400;
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[10], &targetPos);
         height = targetPos.vy - 200;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < BEAM_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLaserBeam)];
             child->pos.vx = effect->pos.vx + offset.vx;
             child->pos.vy = effect->pos.vy + offset.vy;
             child->pos.vz = effect->pos.vz + offset.vz;
-            child->vel.vx = (effect->vel.vx - child->pos.vx) / 10;
-            child->vel.vy = ((s16)(height / 10) * i - child->pos.vy) / 10;
-            child->vel.vz = (effect->vel.vz - child->pos.vz) / 10;
+            child->velocity.vx = (effect->velocity.vx - child->pos.vx) / FLIGHT_FRAMES;
+            child->velocity.vy = ((s16)(height / BEAM_COUNT) * i - child->pos.vy) / FLIGHT_FRAMES;
+            child->velocity.vz = (effect->velocity.vz - child->pos.vz) / FLIGHT_FRAMES;
             if (!(i & 1)) {
                 child->angle = rand() % 512 - 0x100;
                 child->angleSpeed = g_MagicLaserDir * 0x180;
@@ -170,10 +170,10 @@ void MagicUpdateLaserMain(void) {
             child->maxRadius = (rsin(i * 204) * 900 >> 12) + 300;
         }
     }
-    if (effect->frame == 10) {
+    if (effect->frame == FLIGHT_FRAMES) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 11 && effect->frame < 15) {
+    if (effect->frame > FLIGHT_FRAMES && effect->frame < 15) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
         BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
         child->pos.vx += rand() % 1000 - 500;
@@ -181,7 +181,7 @@ void MagicUpdateLaserMain(void) {
         child->pos.vz += rand() % 1000 - 500;
     }
     if (++effect->frame == 30) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -189,22 +189,22 @@ void MagicSpawnLaserTarget(s32 target, s32 caster) {
     Laser2BeamEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLaserMain)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &child->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->vel);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->velocity);
     child->target = target;
-    if (child->pos.vz > child->vel.vz) {
+    if (child->pos.vz > child->velocity.vz) {
         g_MagicLaserDir = -1;
     }
     BattleEffectRegister(MagicUpdateLaserTrails);
 }
 
-void MagicStartLaser2(s32 targetMask, s32 caster) {
+void MagicStart(s32 targets, s32 caster) {
     s16 i;
 
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTimData, 0, 0, 0);
-    MagicAnimationRegister(targetMask, caster, 4, MagicSpawnLaserTarget);
+    MagicAnimationRegister(targets, caster, 4, MagicSpawnLaserTarget);
     BattlePlaySoundAtActor(0x6C, caster, 0x40);
-    for (i = 0; i < 500; i++) {
+    for (i = 0; i < TRAIL_COUNT; i++) {
         g_MagicTrails[i].active = 0;
     }
 }

@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicDrawWhirl(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
     s32 scale;

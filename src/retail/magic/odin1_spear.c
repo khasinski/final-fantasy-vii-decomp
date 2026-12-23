@@ -35,7 +35,6 @@ extern s32 g_MagicSpearTrailStep;
 extern s32 g_MagicSpearHasTrail;
 extern MagicSpearWork* g_MagicSpearWork; // in the scratchpad
 
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 s32 MagicEaseCamera(s32 progress, s32 strength);
 void MagicUpdateZoom(void);
 
@@ -165,7 +164,7 @@ void MagicDrawSpear(void) {
             &g_MagicSpearTrail[g_MagicSpearTrailStep ^ 1][0], &g_MagicSpearTrail[g_MagicSpearTrailStep ^ 1][1],
             (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicSpearWork->p,
             &g_MagicSpearWork->flag);
-        if (!(g_MagicSpearWork->flag & 0x60000)) {
+        if (!(g_MagicSpearWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = 0x08000000;
             *(u32*)&poly->r0 = *(u32*)&poly->r1 = 0x3A000000;
             *(u32*)&poly->r2 = *(u32*)&poly->r3 = 0x3A400080;

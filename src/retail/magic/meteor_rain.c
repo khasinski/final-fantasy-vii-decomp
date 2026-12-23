@@ -41,7 +41,7 @@ void MagicSelectPage(void);
 
 // Smaller explosions all over the place a meteor fell on.
 void MagicUpdateBlasts(void) {
-    MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicBlast* blasts = g_MagicBlasts[effect->index];
     s32 size;
     s32 n;
@@ -88,7 +88,7 @@ void MagicUpdateBlasts(void) {
 }
 
 void MagicDrawRing(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -128,7 +128,7 @@ void MagicDrawRing(void) {
 }
 
 void MagicDrawBackRing(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -168,7 +168,7 @@ void MagicDrawBackRing(void) {
 }
 
 void MagicDrawShock(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -207,7 +207,7 @@ void MagicDrawShock(void) {
 
 // Light drawn into the caster.
 void MagicDrawGather(void) {
-    MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
     SVECTOR unused[7];
     ModelRenderDesc* model = MODEL;
 
@@ -239,7 +239,7 @@ void MagicDrawGather(void) {
 }
 
 void MagicDrawPillar(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -284,7 +284,7 @@ void MagicDrawPillar(void) {
 }
 
 void MagicDrawGlint(void) {
-    MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
 
     g_MagicGlint.u = effect->frame * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
@@ -309,7 +309,7 @@ void MagicUpdateMeteor(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->index < effect->pos.pad) {
         effect->index++;
         return;
@@ -366,7 +366,7 @@ void MagicUpdateMeteorRain(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame == 1) {
         i = g_MagicSource.pad + 288;
         child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];

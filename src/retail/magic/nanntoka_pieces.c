@@ -177,7 +177,7 @@ void MagicAddPieces(MagicSceneWork* work) {
                 g_MagicPieces[i][j].speed.vz = n;
             }
             gte_stflg(&work->flag);
-            if (!(work->flag & 0x60000)) {
+            if (!(work->flag & GTE_CLIP_FLAGS)) {
                 gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                 gte_ldv0(&work->vertices[3]);
                 gte_rtps();

@@ -46,7 +46,7 @@ void MagicDrawHitGlow(void) {
     s32 next;
     s32 fade;
 
-    slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    slot = CURRENT_EFFECT;
     rot.vx = 0;
     rot.vy = slot->angle;
     rot.vz = 0;
@@ -143,7 +143,7 @@ void MagicUpdateHitGlows(void) {
     HadesHitEffect* child;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if ((s16)(slot->frame % 11) == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitGlow)];
             child->pos = slot->pos;
@@ -179,7 +179,7 @@ void MagicStartHits(void) {
     HadesHitEffect* slot;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 1) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             g_MagicFinished |= 0x80000000;
@@ -197,7 +197,7 @@ void MagicQueueImpacts(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (slot->frame == 42) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {

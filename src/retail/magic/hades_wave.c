@@ -28,7 +28,7 @@ extern HadesWaveColors g_MagicWaveColors;
 
 // A curtain of light that runs round the scene. Its end catches up when it stops.
 void MagicUpdateWave(void) {
-    HadesWaveEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesWaveEffect* slot = CURRENT_EFFECT;
     HadesDrawCtx* ctx = SCRATCHPAD;
 s32 index = slot->index;    HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];

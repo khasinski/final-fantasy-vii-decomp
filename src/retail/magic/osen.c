@@ -94,7 +94,7 @@ void MagicDrawShot(void) {
     MATRIX* view = BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
 
     if (view->t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         MagicDrawBand(8, effect->phase, 800, level * 4);
     }
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
@@ -200,7 +200,7 @@ void MagicUpdateAttack(void) {
         child->phase = 50;
     }
     if (effect->frame >= 31 && effect->frame < 40) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -226,7 +226,7 @@ void MagicUpdateAttack(void) {
         BattleEffectRegister(MagicDrawWave);
     }
     if (effect->frame == 80) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

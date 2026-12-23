@@ -3,7 +3,7 @@
 
 // The meteors fall for 45 frames, then their trails break up and gather to the crystal.
 void MagicGatherCrystal(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
     s32 fade;

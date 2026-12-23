@@ -10,7 +10,7 @@ void MagicDrawChip(void) {
     MATRIX turn;
     SVECTOR rotation;
     s32 flag;
-    MagicJammerEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicJammerEffect* effect = CURRENT_EFFECT;
     s16 level;
     s16 i;
 
