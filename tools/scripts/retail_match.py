@@ -253,6 +253,12 @@ def input_state(paths, version):
     return [[p, file_digest(p), names.get(os.path.basename(p), [])] for p in paths]
 
 
+def object_inputs(obj):
+    """The files an object was compiled from, as the preprocessor listed them."""
+    words = Path(f"{obj}.d").read_text().replace("\\\n", " ").split("\n", 1)[0]
+    return [os.path.relpath(p) for p in words.split(":", 1)[1].split()]
+
+
 class DirectCache:
     """Finds the object of an unchanged source without starting a preprocessor.
 
@@ -266,6 +272,7 @@ class DirectCache:
         self.version = version
         key = hashlib.sha256(text.encode()).hexdigest()
         self.folder = Path(store) / "direct" / key[:2] / key
+        self.inputs = []  # of the object that find returned
 
     def find(self):
         for entry in self.folder.glob("*.json"):
@@ -274,14 +281,14 @@ class DirectCache:
                 if saved["inputs"] == input_state(
                     [p for p, *_ in saved["inputs"]], self.version
                 ):
+                    self.inputs = [p for p, *_ in saved["inputs"]]
                     return (entry.with_suffix(".o")).read_bytes()
             except (OSError, ValueError):
                 continue
         return None
 
     def add(self, obj, started):
-        words = Path(f"{obj}.d").read_text().replace("\\\n", " ").split("\n", 1)[0]
-        paths = [os.path.relpath(p) for p in words.split(":", 1)[1].split()]
+        paths = object_inputs(obj)
         # An input that changed during the compilation says nothing about the object.
         if any(os.stat(p).st_mtime_ns >= started for p in paths):
             return
@@ -396,6 +403,7 @@ def compile_unit(src, version, folder, info, target, plan=None):
         direct = DirectCache(env["FF7D_OBJ_CACHE"], src, version, env)
         if (data := direct.find()) is not None:
             obj.write_bytes(data)
+            Path(f"{obj}.d").write_text(f"{obj}: {' '.join(direct.inputs)}\n")
             return obj
     started = time.time_ns()
     with obj.with_suffix(".log").open("wb") as log:

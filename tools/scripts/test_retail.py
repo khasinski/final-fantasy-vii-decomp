@@ -19,6 +19,7 @@ from retail_data import (
     agrees,
     alignment,
     asset_spans,
+    check_asset_names,
     empty_tail,
     find_data,
     infer_object,
@@ -790,6 +791,13 @@ g_Model: .word 6
                 {".data": [(8, 20, "Picture")], ".rodata": [(0, 4, "Model")]},
             )
 
+    def test_included_assets_need_their_variable(self):
+        spans = {".data": [(8, 20, "Picture")], ".rodata": []}
+        inputs = ["src/a.c", "src/labels.inc", "assets/USA/retail_files.h", "assets/USA/game/s_Picture.inc"]
+        check_asset_names("a.c", inputs, spans)
+        with self.assertRaisesRegex(ValueError, "g_Model.inc"):
+            check_asset_names("a.c", [*inputs, "assets/USA/game/g_Model.inc"], spans)
+
 
 class DirectCacheTest(unittest.TestCase):
     def test_hit_and_changed_or_shadowing_header(self):
@@ -810,6 +818,7 @@ class DirectCacheTest(unittest.TestCase):
             self.assertIsNone(direct.find(), "an input newer than the compilation was stored")
             direct.add(obj, header.stat().st_mtime_ns + 1)
             self.assertEqual(direct.find(), b"object")
+            self.assertEqual(direct.inputs, [str(header)])
             rm.headers_by_name("USA")["a.h"] = ["include/a.h"]
             self.assertIsNone(direct.find(), "a shadowing header was missed")
             del rm.headers_by_name("USA")["a.h"]
