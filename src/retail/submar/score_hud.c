@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 
-#include <common.h>
-#include <libgpu.h>
+#include "submar.h"
 
 #if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
 #define SUB_SCORE_BLANK_DIGIT 15
@@ -9,26 +8,6 @@
 #define SUB_SCORE_BLANK_DIGIT 12
 #endif
 
-typedef struct {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ s32 z;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 hp;
-    /* 0x14 */ u8 pad14[0x20];
-    /* 0x34 */ s32 flags;
-#if defined(RETAIL_JP)
-    /* 0x38 */ u8 pad38[0x38];
-#else
-    /* 0x38 */ u8 pad38[0x3C];
-#endif
-} SubEnemy;
-
-extern SubEnemy g_SubEnemies[12];
-extern s32 g_SubTotalEnemyHp;
-extern s32 g_SubPlayerHp;
-extern s32 g_SubBonusScore;
-extern s32 g_SubElapsedSec;
 extern SPRT g_SubScoreDigits[5];
 
 void SubUpdateScoreHud(void) {
@@ -48,9 +27,9 @@ void SubUpdateScoreHud(void) {
     } while (enemy < &g_SubEnemies[12]);
 
     score = g_SubTotalEnemyHp - score;
-    score += g_SubPlayerHp;
-    score += g_SubBonusScore;
-    score -= g_SubElapsedSec * 100;
+    score += g_SubPlayer.hp;
+    score += g_SubTimeBonus;
+    score -= g_SubShots * 100;
     if (score < 0) {
         score = 0;
     }

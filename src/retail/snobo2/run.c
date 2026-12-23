@@ -5,14 +5,11 @@
 #define SNOW_SCRATCH ((void*)0x1F800000)
 
 extern s16 g_SnowPolyIdx;
-extern SVECTOR g_SnowLocal; // the rider on the current tile
 extern SVECTOR g_SnowGroundVerts[3];
 extern SVECTOR* g_SnowTileEdge;
 
-extern SVECTOR g_SnowRiderView;
 extern SVECTOR g_SnowReplayRiderView;
 extern s16 g_SnowTimeTrial;
-extern u32 g_SnowSavedSp;
 
 #ifdef RETAIL_JP
 #define SNOW_DRAW_COURSE(behind, count) SnowDrawCourse(g_SnowTimeTrial, behind, count)
@@ -21,24 +18,10 @@ void SnowDrawCourse(s32 flat, s32 behind, s32 count);
 #define SNOW_DRAW_COURSE SnowDrawCourse
 void SnowDrawCourse(s32 behind, s32 count);
 #endif
-void SnowMoveRider(void);
 void SnowCalcReplayCamera(void* work);
-void SnowSavePosition(void);
-void SnowUpdateCameraAngles(void);
-u32 SetSp(u32 sp);
 void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
-void SnowDrawHud(void);
-void SnowUpdateClock(void);
-void SnowRecordGhostFrame(void);
-void SnowUpdateGhost(void);
 void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
 void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
-void SnowFollowTrack(VECTOR* position, VECTOR* previous);
-void SnowLoadSegmentOrigin(void);
-void SnowUpdateCamera(s32 mode);
-s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
-void SnowUpdateJump(SnowRider* rider);
-void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles);
 
 void SnowRunFrameActive(void) {
     SnowSavePosition();
@@ -59,7 +42,7 @@ void SnowRunFrameActive(void) {
     SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 
-    SnowDrawHud();
+    SnowDrawSky();
     SnowUpdateClock();
     if (g_SnowTimeTrial) {
         SnowRecordGhostFrame();
@@ -86,7 +69,7 @@ void SnowRunFrameReplay(void) {
     SnowDrawRider(&g_SnowReplayRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 
-    SnowDrawHud();
+    SnowDrawSky();
     SnowUpdateClock();
     if (g_SnowTimeTrial) {
         SnowUpdateGhost();

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sekika.h"
 
-extern MATRIX g_MagicHeading;
+extern MATRIX g_MagicBeamBasis;
 extern u_long g_MagicTexture[];
 
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
@@ -16,7 +16,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     direction.vx = effect->velocity.vx - effect->pos.vx;
     direction.vy = effect->velocity.vy - effect->pos.vy;
     direction.vz = effect->velocity.vz - effect->pos.vz;
-    BattleMatrixFromDirection(&direction, &g_MagicHeading);
+    BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
     BattlePlaySoundAtActor(0x62, caster, 0);
 }
 

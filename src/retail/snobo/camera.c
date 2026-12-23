@@ -6,16 +6,20 @@ extern s16 g_SnowCameraTargetPitch;
 extern s16 g_SnowCameraPitch;
 extern s16 g_SnowCameraTargetYaw;
 extern s16 g_SnowCameraYaw;
-extern s16 g_SnowCurveAngle;
 extern SVECTOR g_SnowCamRelPos;
+extern MATRIX g_SnowTrackMatrix;
 extern s16 g_SnowSegYaw;
 #ifndef SNOW_SECOND_COURSE
 extern s16 g_SnowPolyIdx;
-extern s16 g_SnowCourseGoalSec[];
 extern u8 g_SnowSectionTiles[];
 extern s16 g_SnowGoalVerts[];
 extern SnowPoint g_SnowSectionOrigins[];
 #endif
+
+s32 SnowCalcCourseHeading(SVECTOR* position, SnowTile* tile);
+void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowCamWork* work);
+void SnowSnapCamera(SnowCamWork* work);
+void SnowFollowCamera(SnowCamWork* work, s32 mode);
 
 // Moves the angles of the camera a part of the way to those they should have.
 void SnowUpdateCameraAngles(void) {
@@ -44,6 +48,22 @@ void SnowUpdateCameraAngles(void) {
             step = -step;
         }
         g_SnowCameraYaw += step;
+    }
+}
+
+// Finds out where the course leads and moves the camera. Without a mode the camera stays behind the rider.
+void SnowUpdateCamera(s32 mode) {
+    SnowTile* tile = &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]];
+
+    g_SnowTrackYaw = SnowCalcCourseHeading(&g_SnowLocal, tile) & 0xFFF;
+    SnowYawMatrix(g_SnowTrackYaw, &g_SnowTrackMatrix);
+    g_SnowSegYaw = g_SnowCourse->headings[g_SnowSegment];
+    SnowYawMatrix(g_SnowSegYaw, &g_SnowSegmentMatrix);
+    SnowCalcCameraTarget(&g_SnowLocal, tile, SNOW_CAM_WORK);
+    if (mode) {
+        SnowFollowCamera(SNOW_CAM_WORK, mode);
+    } else {
+        SnowSnapCamera(SNOW_CAM_WORK);
     }
 }
 
@@ -124,7 +144,8 @@ void SnowFollowCamera(SnowCamWork* work, s32 mode) {
     rot = &g_SnowCamRig.rot;
     preset = &g_SnowCamPreset;
     if (mode == 1) {
-        g_SnowCamRig.rot.vy = SnowStepAngle((-g_SnowTrackYaw + g_SnowCamPreset.rot.vy) & 0xFFF, g_SnowCamRig.rot.vy, 0x40);
+        g_SnowCamRig.rot.vy = SnowStepAngle((-g_SnowTrackYaw + g_SnowCamPreset.rot.vy) & 0xFFF,
+                                            g_SnowCamRig.rot.vy, 0x40);
     } else {
         switch (g_SnowCameraTurns[g_SnowRider.state.bytes[0]]) {
         case SNOW_CAMERA_BEHIND_RIDER:
@@ -215,7 +236,7 @@ void SnowPlaceGoalCamera(SnowCamWork* work) {
     s32 yaw = g_SnowSegYaw;
     SnowPoint* origin;
 
-    SnowYawMatrixAt(&g_SnowSinCos[yaw & 0xFFF], &work->mat);
+    SnowYawMatrixAt(g_SnowSinCos[yaw & 0xFFF], &work->mat);
     column = g_SnowPolyIdx >> 1;
     column %= 6;
     column = g_SnowGoalVerts[column];

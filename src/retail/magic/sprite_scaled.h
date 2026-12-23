@@ -2,29 +2,9 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <battle/battle.h>
+#include "scaled_quad.h"
 
 // BattleSpriteAnimAdd with another number of world units per pixel (1 << SPRITE_SHIFT).
-typedef struct {
-    s16 flags;
-    s16 pad;
-    s16 x, y;
-    u16 u, v;
-    u16 tpage;
-    u16 clut;
-    u16 w; // of the picture; of the texture in the high byte
-    u16 h;
-} ScaledQuad;
-
-typedef struct {
-    s16 pad;
-    s16 quadCount;
-    ScaledQuad quads[1];
-} ScaledFrame;
-
-#define FRAME(head) ((ScaledFrame*)(head))
-
-enum { QUAD_FLIP_X = 1, QUAD_FLIP_Y = 2, QUAD_TEXTURE_SIZE = 0x200 };
-
 void* SPRITE_FUNCTION(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
     SVECTOR* corners = (SVECTOR*)0x1F800300;
     POLY_FT4* poly = prim;

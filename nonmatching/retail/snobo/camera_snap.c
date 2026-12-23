@@ -1,6 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
-#include "camera.h"
+#include "../../../src/retail/snobo/camera.h"
 
 void SnowSnapCamera(SnowCamWork* work) {
     s32 value;

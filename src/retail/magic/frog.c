@@ -3,6 +3,16 @@
 
 extern ModelRenderDesc g_MagicCloud;
 extern SVECTOR g_MagicCloudAngles;
+extern ModelRenderDesc g_MagicBeam;
+extern u_long g_MagicBeamInner[];
+extern u_long g_MagicBeamOuter[];
+extern s16 g_MagicBeamLevel;
+extern MATRIX g_MagicHeading;
+extern SVECTOR g_MagicDirection;
+extern s16 g_BattleHitTargetMask;
+extern s16 g_BattleReflectTargetMask;
+
+void MagicDrawSmoke(void);
 
 // A cloud that grows and fades to black.
 void MagicDrawCloud(void) {
@@ -31,5 +41,145 @@ void MagicDrawCloud(void) {
         if (effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;
         }
+    }
+}
+
+// Two of the four beams leave smoke at their far end while they swing.
+// Declared to return a value, but never does.
+s32 MagicDrawBeam(void) {
+    MATRIX matrix;
+    MATRIX unused;
+    SVECTOR rotation;
+    SVECTOR swing;
+    SVECTOR offset;
+    VECTOR scale;
+    s32 flag;
+    MagicFrogEffect* effect = CURRENT_EFFECT;
+    MagicFrogEffect* smoke;
+    s16 side = (effect->kind >> 1) * 2 - 1;
+
+    swing.vx = rotation.vx = rsin(effect->frame << 8) / 40 * side;
+    swing.vy = rotation.vy = (rsin(effect->frame << 7) >> 5) * side;
+    swing.vz = rotation.vz = 0;
+    rotation.vx -= 0x400;
+    RotMatrixYXZ(&rotation, &matrix);
+    MulMatrix0(&g_MagicHeading, &matrix, &matrix);
+    scale.vy = effect->height;
+    scale.vx = scale.vz = 0x3000;
+    ScaleMatrix(&matrix, &scale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    SetFarColor(0, 0, 0);
+    g_MagicBeam.model = !(effect->kind & 1) ? g_MagicBeamOuter : g_MagicBeamInner;
+    g_MagicBeam.color = !(effect->kind & 1) ? 0x1000 - g_MagicBeamLevel * 96 : 0x1000 - g_MagicBeamLevel * 32;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (!(effect->kind & 1)) {
+            smoke = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+            smoke->pos.vx = effect->pos.vx;
+            smoke->pos.vy = effect->pos.vy;
+            smoke->pos.vz = effect->pos.vz;
+            offset.vy = offset.vx = 0;
+            offset.vz = effect->distance;
+            RotMatrixYXZ(&swing, &matrix);
+            MulMatrix0(&g_MagicHeading, &matrix, &matrix);
+            matrix.t[0] = smoke->pos.vx;
+            matrix.t[1] = smoke->pos.vy;
+            matrix.t[2] = smoke->pos.vz;
+            SetRotMatrix(&matrix);
+            SetTransMatrix(&matrix);
+            RotTransSV(&offset, &smoke->pos, &flag);
+            smoke->velocity.vx = 0;
+            smoke->velocity.vy = effect->velocity.vy;
+            smoke->velocity.vz = 0;
+            smoke->kind = 0;
+        }
+        if (effect->frame < 8) {
+            g_MagicBeamLevel++;
+        }
+        if (effect->frame >= 25) {
+            g_MagicBeamLevel--;
+        }
+        if (++effect->frame == 32) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// Beams reach the target, then a cloud and hits cover its change.
+void MagicUpdatePath(void) {
+    SVECTOR offset;
+    SVECTOR rotation;
+    MATRIX matrix;
+    s32 flag;
+    MagicFrogEffect* effect = CURRENT_EFFECT;
+    MagicFrogEffect* child;
+    s16 distance;
+    s16 i;
+    s16* event;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        g_MagicDirection.vx = effect->velocity.vx - effect->pos.vx;
+        g_MagicDirection.vy = effect->velocity.vy - effect->pos.vy;
+        g_MagicDirection.vz = effect->velocity.vz - effect->pos.vz;
+        distance = SquareRoot0(g_MagicDirection.vx * g_MagicDirection.vx + g_MagicDirection.vy * g_MagicDirection.vy +
+                               g_MagicDirection.vz * g_MagicDirection.vz);
+        for (i = 0; i < 4; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
+            child->pos.vx = effect->pos.vx;
+            child->pos.vy = effect->pos.vy;
+            child->pos.vz = effect->pos.vz;
+            child->velocity.vy = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
+            child->kind = i;
+            child->distance = distance;
+            child->height = distance * 0x1500 / 2800;
+        }
+    }
+    if (effect->frame == 35) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
+        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+    }
+    if (effect->frame == 45) {
+        BattlePlaySoundAtActor(0x134, effect->target, 0x40);
+    }
+    if (effect->frame >= 45 && effect->frame < 65) {
+        for (i = 0; i < 5; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            offset.vy = rand() % effect->height;
+            offset.vx = offset.vz = 0;
+            rotation.vx = rand() % 4096;
+            rotation.vz = rand() % 4096;
+            rotation.vy = 0;
+            RotMatrixYXZ(&rotation, &matrix);
+            matrix.t[0] = child->pos.vx;
+            matrix.t[1] = child->pos.vy;
+            matrix.t[2] = child->pos.vz;
+            SetRotMatrix(&matrix);
+            SetTransMatrix(&matrix);
+            RotTransSV(&offset, &child->pos, &flag);
+        }
+    }
+    if (effect->frame == 50) {
+        if ((g_BattleReflectTargetMask >> effect->target) & 1) {
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_REFLECT);
+        } else if ((g_BattleHitTargetMask >> effect->target) & 1) {
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
+            event[8] = 0;
+        } else {
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
+        }
+        event[0] = effect->target;
+    }
+    if (++effect->frame == 80) {
+        BattleFixedPointRampUpdateInit(0, 10);
+        effect->startFrame = EFFECT_DONE;
     }
 }

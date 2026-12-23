@@ -44,6 +44,7 @@ typedef struct {
 
 extern MagicGirlEffect g_BattleEffectSlots[];
 extern MagicPicture g_MagicPicture;
+extern MagicTrail g_MagicTrails[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSourcePos;

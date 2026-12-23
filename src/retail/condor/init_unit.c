@@ -1,14 +1,54 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-#define CONDOR_STAGE_FILE 0x80180000
+// Puts a unit of a kind at a point, without a slot.
+#define CONDOR_TRY_AT(unit, type, point)                                                           \
+    (unit)->pos.vx = (point)->x;                                                                   \
+    z = g_CondorCurZ;                                                                              \
+    (unit)->pos.vy = 0x400 - (point)->y;                                                           \
+    (unit)->pos.vz = z;                                                                            \
+    kind = (CondorUnitKind*)(CONDOR_DATA + *(u16*)CONDOR_DATA);                                    \
+    kind += type;                                                                                  \
+    (unit)->view.vx = (point)->x - 0x100;                                                          \
+    (unit)->view.vy = 0x200 - (point)->y;                                                          \
+    (unit)->view.vz = z;                                                                           \
+    (unit)->width = kind->width;                                                                   \
+    (unit)->height = kind->height
+
+// The result is 1 if a unit of this kind cannot stand at a point.
+s16 CondorCheckPlace(s16 type, CondorPoint* point) {
+    CondorUnit unit;
+    CondorUnit* self = &unit;
+    CondorUnitKind* kind;
+    u16 z;
+    s32 result;
+
+    CONDOR_TRY_AT(self, type, point);
+    CondorCountOverlaps(self, 0, CONDOR_FIGHTERS - 1);
+    result = 1;
+    if (g_CondorHitCount == 0) {
+        result = CondorFindNav(self);
+        return result == -1;
+    }
+    return result;
+}
+
+// The same without a look at the other units.
+s32 CondorCheckNoGround(s16 type, CondorPoint* point) {
+    CondorUnit unit;
+    CondorUnitKind* kind;
+    u16 z;
+
+    CONDOR_TRY_AT(&unit, type, point);
+    return CondorFindNav(&unit) == -1;
+}
 
 static inline void CondorStandOn(CondorUnit* unit) {
     CondorNavTri* tri;
 
     tri = &g_CondorNavTris[unit->navTri];
-    unit->lift = tri->centerX;
-    unit->pad64 = tri->centerY;
+    unit->angle.vx = tri->angleX;
+    unit->angle.vz = tri->angleZ;
     unit->view.vz = g_CondorCurZ;
 }
 
@@ -20,7 +60,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     u16 index;
     s32 step;
 
-    kind = (CondorUnitKind*)(CONDOR_STAGE_FILE + *(u16*)CONDOR_STAGE_FILE);
+    kind = (CondorUnitKind*)(CONDOR_DATA + *(u16*)CONDOR_DATA);
     kind += spawn->type;
     
     unit->pos.vx = point->x;
@@ -31,9 +71,9 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->view.vz = g_CondorCurZ;
     unit->width = kind->width;
     unit->height = kind->height;
-    unit->lift = 0;
-    unit->pad62 = 0;
-    unit->pad64 = 0;
+    unit->angle.vx = 0;
+    unit->angle.vy = 0;
+    unit->angle.vz = 0;
     index = slot & 0x7F;
     if ((slot & 0x7F) < CONDOR_FIGHTERS || (slot & 0x80)) {
         CondorCountOverlaps(unit, 0, CONDOR_FIGHTERS - 1);
@@ -68,7 +108,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->deployBonus = kind->deployBonus;
     unit->pad17 = kind->unk0B;
     unit->stepTimer = kind->stepReload + index + 1;
-    unit->pad20 = spawn->pad6;
+    unit->targeting = spawn->pad6;
     unit->searchTimer = 0;
     unit->serial = g_CondorUnitSerials[unit->type];
     unit->hitTimer = 0;

@@ -1,6 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "region.h"
-#include "camera.h"
+#include "../../../src/retail/snobo/region.h"
+#include "../../../src/retail/snobo/camera.h"
 #include <libgpu.h>
 
 // Primitives written a word at a time.

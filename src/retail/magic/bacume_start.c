@@ -1,20 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "bacume.h"
 
-#define TRAIL_COUNT 200
-
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR from;
-    SVECTOR to;
-} MagicTrail;
-
-extern CVECTOR g_BattleStageFarColor;
-extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 extern u_long g_MagicTexture[];
 
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void MagicSpawnPath(s32 target, s32 caster);
 
 void MagicStart(s32 targets, s32 caster) {

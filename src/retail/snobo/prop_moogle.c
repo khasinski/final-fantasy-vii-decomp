@@ -3,7 +3,6 @@
 
 #define SNOW_SWAYING_MOOGLE 0xEC
 
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
 void SnowPropWobble(SnowProp* prop);
 void SnowPropMoogleFade(SnowProp* prop);
 void SnowPropSway(SnowProp* prop);

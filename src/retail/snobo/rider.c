@@ -14,13 +14,9 @@ typedef void (*SnowRiderState)(SnowRider* rider, s32 init, SnowRiderWork* work);
 
 extern SnowRiderState g_SnowRiderStates[];
 extern MATRIX g_SnowModelMatrix;
-extern s16 g_SnowScriptIndex;
-extern s16 g_SnowLoopDepth;
 extern u8 g_SnowShadowVisible;
 extern s16 g_SnowShadowHeights[]; // how high the rider jumps before the shadow shows, by state
-extern u8 g_SnowTriggerEnabled[4];
 #ifdef SNOW_VARIABLE_POSE
-extern s16 g_SnowRiderKind;
 extern SnowScriptData g_SnowRiderScripts[];
 #endif
 
@@ -82,7 +78,7 @@ void SnowDrawRider(SVECTOR* position, SnowRiderWork* work, s32 update, s32 shado
 void SnowDrawPlayerShadow(SnowRiderWork* work) {
     s16 h;
     s16 minH;
-    SnowSinCos* sc;
+    u16* sc;
     s16 sinVal;
     s16 cosVal;
     SnowTmdQueueItem* item;
@@ -106,9 +102,9 @@ void SnowDrawPlayerShadow(SnowRiderWork* work) {
 
     mat = &work->matrix;
     RotMatrixYXZ(&g_SnowRider.targetTilt, mat);
-    sc = &g_SnowSinCos[g_SnowRider.heading & 0xFFF];
-    sinVal = sc->sin;
-    cosVal = sc->cos;
+    sc = g_SnowSinCos[g_SnowRider.heading & 0xFFF];
+    sinVal = sc[SNOW_SIN];
+    cosVal = sc[SNOW_COS];
     work->matrix.m[0][1] = 0;
     work->matrix.m[1][0] = 0;
     work->matrix.m[1][1] = 0x1000;

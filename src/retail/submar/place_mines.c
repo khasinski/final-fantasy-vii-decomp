@@ -1,21 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 
-#include <common.h>
+#include "submar.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad00[0x0A];
-    /* 0x0A */ u16 flags;
-    /* 0x0C */ u16 mineY;
-    /* 0x0E */ u16 floorY;
-} SubmarGridCell;
-
-extern s32 g_SubmarMaxDepth;
-extern s32 g_SubmarPlayerGrid;
-extern SubmarGridCell g_SubmarGrid[4096];
-
-s32 rand(void);
-
-void SubmarPlaceMines(s16 count) {
+void SubPlaceMines(s16 count) {
     s32 minDepth;
     s32 pz;
     s32 px;
@@ -24,11 +11,11 @@ void SubmarPlaceMines(s16 count) {
     s32 cz;
     s32 cx;
     s32 y;
-    SubmarGridCell* cell;
+    SubMapCell* cell;
 
-    minDepth = g_SubmarMaxDepth / 4096;
-    pz = g_SubmarPlayerGrid / 64;
-    px = g_SubmarPlayerGrid % 64;
+    minDepth = g_SubMinDepth / 4096;
+    pz = g_SubPlayer.cell / 64;
+    px = g_SubPlayer.cell % 64;
 
     if (count > 500) {
         count = 500;
@@ -37,7 +24,7 @@ void SubmarPlaceMines(s16 count) {
     while (count > 0) {
         placed = 0;
         for (i = 0; i < 4096; i++) {
-            cell = &g_SubmarGrid[i];
+            cell = &g_SubMapCells[i];
             if (cell->flags & 0x2000) {
                 continue;
             }

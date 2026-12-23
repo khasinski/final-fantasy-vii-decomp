@@ -24,7 +24,7 @@ extern u_long g_MagicTexture[];
 
 void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MagicDrawSight(void);
+s32 MagicDrawSight(void);
 
 // Two pairs of beams swing about the line to the target.
 void MagicUpdateSight(void) {
@@ -44,7 +44,7 @@ void MagicUpdateSight(void) {
         length = SquareRoot0(g_MagicDirection.vx * g_MagicDirection.vx + g_MagicDirection.vy * g_MagicDirection.vy +
                              g_MagicDirection.vz * g_MagicDirection.vz);
         for (i = 0; i < 4; i++) {
-            beam = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSight)];
+            beam = &g_BattleEffectSlots[BattleEffectRegister((void (*)(void))MagicDrawSight)];
             beam->pos.vx = effect->pos.vx;
             beam->pos.vy = effect->pos.vy;
             beam->pos.vz = effect->pos.vz;

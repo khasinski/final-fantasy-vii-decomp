@@ -15,6 +15,29 @@ typedef struct {
     CVECTOR colors[17];
 } AntlionPitMesh;
 
+// Variables in the scratchpad.
+typedef struct {
+    s32 pad00[6];
+    s32 otz;
+    s32 p;
+    s32 flag;
+    MATRIX mat;
+    VECTOR scale;
+    CVECTOR color;
+} AntlionPitWork;
+
+typedef struct {
+    SVECTOR rot;
+    VECTOR scale;
+    MATRIX mat;
+} AntlionShadowWork;
+
+typedef struct {
+    SVECTOR pos;
+    SVECTOR turned;
+    MATRIX mat;
+} AntlionSinkWork;
+
 typedef struct {
     SVECTOR rot;
     MATRIX mat;
@@ -22,6 +45,15 @@ typedef struct {
     s32 p;
     s32 flag;
 } AntlionSandWork;
+
+typedef struct {
+    s16 startFrame; // a target that sinks: its number
+    s16 frame;
+    SVECTOR pos;      // of a target: where it stood
+    SVECTOR rot;      // of a target: how it stood
+    s16 specialFlags; // of a target before the attack
+    s16 pad16[5];
+} AntlionEffect;
 
 extern s32 g_dbIndex;
 extern DB g_db[2];
@@ -48,27 +80,19 @@ extern u16 g_MagicDrawOffsetPos[2];
 extern MATRIX g_MagicView;
 extern s16 g_MagicTargetMask;
 extern s32 g_MagicPitScale;
-extern u8 g_MagicAnchorData[];
+extern s16 g_MagicCameraScript[];
 extern u8 g_MagicTimData[];
 
 extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
-extern s32 MagicEaseZero(s32 t, s32 mode);
-extern void MagicInitPitAlloc(void);
-extern void MagicInitPitMesh(void);
-extern void MagicDeformPitMesh(s32 depth, s32 c0, s32 c1);
-extern void MagicDrawPit(MATRIX* m);
-extern void MagicDrawVortexLayer(MATRIX* m, s32 depth);
+extern s32 MagicEaseCamera(s32 t, s32 mode);
+extern void MagicDrawGroundWave(void);
 extern s32 MagicGetPitHeight(SVECTOR* pos);
-extern void MagicUpdateSinkingModel(BattleModel* model, void* slot);
 extern void MagicUpdatePit(void);
 extern void MagicDrawPitEffect(void);
 extern void MagicUpdateVortex(void);
 extern void MagicSinkTarget(void);
 extern void MagicSinkTargetAlt(void);
-extern void MagicDrawSandParticle(void);
 extern void MagicSpawnSandParticles(void);
-extern void MagicRegisterTarget(s32 index);
-extern void MagicTickAntlion(void);
-extern void MagicInitAnchor(u8* data, MATRIX* mat, s32 arg);
+extern void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 #endif

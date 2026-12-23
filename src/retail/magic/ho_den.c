@@ -25,7 +25,7 @@ extern VECTOR g_MagicBoltScale;
 extern SVECTOR g_MagicBoltRotation;
 extern u16 g_MagicBoltLevel;
 extern u_long* g_MagicBoltModels[7];
-extern MATRIX g_MagicPathMatrix;
+extern MATRIX g_MagicBeamBasis;
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
@@ -97,7 +97,7 @@ void MagicDrawBolt(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicBoltRotation, &matrix);
-    MulMatrix0(&g_MagicPathMatrix, &matrix, &matrix);
+    MulMatrix0(&g_MagicBeamBasis, &matrix, &matrix);
     g_MagicBoltScale.vy = effect->length * effect->frame / 10;
     ScaleMatrix(&matrix, &g_MagicBoltScale);
     matrix.t[0] = effect->pos.vx;

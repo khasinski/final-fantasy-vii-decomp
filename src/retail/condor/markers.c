@@ -27,50 +27,19 @@ void CondorInitMarkers(void) {
 
     g_CondorUnits[69].view.vx = 0x400;
     g_CondorUnits[69].pos.vx = 0x400;
-    g_CondorUnits[69].lift = 0;
-    g_CondorUnits[69].pad62 = 0;
-    g_CondorUnits[69].pad64 = 0;
+    g_CondorUnits[69].angle.vx = 0;
+    g_CondorUnits[69].angle.vy = 0;
+    g_CondorUnits[69].angle.vz = 0;
 
     g_CondorUnits[68].view.vx = 0x400;
     g_CondorUnits[68].pos.vx = 0x400;
-    g_CondorUnits[68].lift = 0;
-    g_CondorUnits[68].pad62 = 0;
-    g_CondorUnits[68].pad64 = 0;
+    g_CondorUnits[68].angle.vx = 0;
+    g_CondorUnits[68].angle.vy = 0;
+    g_CondorUnits[68].angle.vz = 0;
 
     g_CondorUnits[67].view.vx = 0x400;
     g_CondorUnits[67].pos.vx = 0x400;
-    g_CondorUnits[67].lift = 0;
-    g_CondorUnits[67].pad62 = 0;
-    g_CondorUnits[67].pad64 = 0;
-}
-
-#define CONDOR_SOUND_FILE 0x80188000
-
-void CondorStartDefeat(void) {
-    u32 offset;
-    u32 offset2;
-    u8* file;
-
-    CondorStopBattleSfx();
-    g_CondorUploadIconId = 7;
-    if (g_CondorStageId == 6) {
-        file = (u8*)CONDOR_SOUND_FILE;
-        offset = *(u32*)(CONDOR_SOUND_FILE + 8);
-        if (offset & 3) {
-            offset &= ~3;
-            offset += 4;
-        }
-        g_CondorSoundCmd = 0x10;
-        g_CondorSoundParam1 = (s32)(file + offset);
-    } else {
-        offset2 = *(u32*)(CONDOR_SOUND_FILE + 16);
-        if (offset2 & 3) {
-            offset2 &= ~3;
-            offset2 += 4;
-        }
-        g_CondorSoundCmd = 0x10;
-        g_CondorSoundParam1 = CONDOR_SOUND_FILE + offset2;
-    }
-    AkaoExec();
-    g_CondorSubMode = 11;
+    g_CondorUnits[67].angle.vx = 0;
+    g_CondorUnits[67].angle.vy = 0;
+    g_CondorUnits[67].angle.vz = 0;
 }
