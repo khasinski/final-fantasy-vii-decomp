@@ -39,6 +39,9 @@
 //    (SubDrawSeaFloor 1856 bytes, 55 lines; SubDrawColumns 3632 bytes, 319 lines).
 // 3. Macros of include/psxsdk that load halfwords (inline_c.h, inline_o.h): all with lhu, into $12 to $15, never into a
 //    variable of C.
+//    A fuller list of the SDK macros (inline_n.h of nugget, in reference/) also has some with lh: gte_ldopv1SV,
+//    gte_ldopv2SV, gte_ld_intpol_sv0 and gte_ld_intpol_sv1. They load 0, 2 and 4 into $12 to $14 and move them to the
+//    GTE. Here lh goes to v0, v1 and a0 to a3 or t0, never to $12 to $14, in all 8 versions, so they are not it either.
 //
 // What this says about the original:
 // - SubDrawSeaFloor: with "work++; work--;" the loops have every lh, and with SET_COLORS in a do while (0) the
