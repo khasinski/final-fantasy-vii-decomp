@@ -6,6 +6,10 @@
 
 #include "main/cd.h"
 
+#ifndef DISK_NUMBER_FILE
+#define DISK_NUMBER_FILE "\\MINT\\DISKINFO.CNF;1"
+#endif
+
 extern u8* g_LzsSrc; // next compressed byte of the chunk being extracted
 
 #define CD_MAX_RETRIES 16

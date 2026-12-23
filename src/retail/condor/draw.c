@@ -133,7 +133,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     MATRIX turn;
     SVECTOR angle;
     SVECTOR offset;
-    SVECTOR unused;
+    SVECTOR unused; // the frame of the original has room for a third one
     s32 flag;
     MATRIX* bodyMatrix;
     MATRIX* turnMatrix;

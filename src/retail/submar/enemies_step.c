@@ -42,7 +42,7 @@ void SubUpdateEnemies(void) {
 
     enemy = g_SubEnemies;
     do {
-        if (enemy->flags & 3) {
+        if (enemy->flags & SUB_ENEMY_PRESENT) {
             SubSinCos* angleX;
             SubSinCos* angleY;
             s32 to;
@@ -170,7 +170,7 @@ void SubUpdateEnemies(void) {
             enemy->waypointDist = value;
         }
 
-        if (enemy->flags & 3) {
+        if (enemy->flags & SUB_ENEMY_PRESENT) {
             s32 x;
             s32 y;
             s32 z;
@@ -245,7 +245,7 @@ void SubUpdateEnemies(void) {
             }
         }
 
-        present = enemy->flags & 3;
+        present = enemy->flags & SUB_ENEMY_PRESENT;
         if (present) {
             if (enemy->hp <= 0) {
                 enemy->flags = SUB_ENEMY_SINKING;

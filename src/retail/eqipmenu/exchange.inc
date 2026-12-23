@@ -1,3 +1,15 @@
+// Exchange screen: a list of the characters with their slots, and the materia inventory.
+#define EXCHANGE_VISIBLE 4 // characters in the window
+#define EXCHANGE_HEIGHT 42 // of one character
+
+// g_ExchangeScrolling. The list moves by one character in EXCHANGE_SCROLL_FRAMES.
+enum { EXCHANGE_SCROLL_NONE, EXCHANGE_SCROLL_DOWN, EXCHANGE_SCROLL_UP };
+#define EXCHANGE_SCROLL_FRAMES 8
+#define EXCHANGE_SCROLL_STEP 5 // pixels in one frame
+
+// Rows of EX_ROW: what of a character is exchanged.
+enum { EXCHANGE_ROW_BOTH, EXCHANGE_ROW_WEAPON, EXCHANGE_ROW_ARMOR };
+
 extern u8 g_ExchangeCount;
 extern u8 g_ExchangeMembers[NUM_CHARACTERS];
 
@@ -73,24 +85,24 @@ static void MateriaExchangeDraw(s32 frame) {
     s32 x;
     s32 rows;
     s32 index;
-    s32 last = g_ExchangeCount - 4;
+    s32 last = g_ExchangeCount - EXCHANGE_VISIBLE;
     SavePartyMember* member = &Savemap.party[g_ExchangeMembers[g_ExchangeTop + g_ExchangeRow]];
 
     if (g_ExchangePicked) {
         switch (g_ExchangePick.focus) {
         case EXCHANGE_SLOTS:
             if ((frame & 2) && g_ExchangePick.member - g_ExchangeTop >= 0) {
-                SysMenuDrawCursor(
-                    g_ExchangePick.column * 16 + 41,
-                    ExchangePosition(g_ExchangePick.row * 12, (g_ExchangePick.member - g_ExchangeTop) * 42 + 68) +
-                        g_ExchangeScroll * 5);
+                SysMenuDrawCursor(g_ExchangePick.column * 16 + 41,
+                                  ExchangePosition(g_ExchangePick.row * 12,
+                                                   (g_ExchangePick.member - g_ExchangeTop) * EXCHANGE_HEIGHT + 68) +
+                                      g_ExchangeScroll * EXCHANGE_SCROLL_STEP);
             }
             break;
         case EXCHANGE_ROW:
             if ((frame & 2) && g_ExchangePick.member - g_ExchangeTop >= 0) {
-                SysMenuDrawCursor(
-                    7, ExchangePosition(g_ExchangePick.row * 12, (g_ExchangePick.member - g_ExchangeTop) * 42 + 56) +
-                           g_ExchangeScroll * 5);
+                SysMenuDrawCursor(7, ExchangePosition(g_ExchangePick.row * 12,
+                                                      (g_ExchangePick.member - g_ExchangeTop) * EXCHANGE_HEIGHT + 56) +
+                                         g_ExchangeScroll * EXCHANGE_SCROLL_STEP);
             }
             break;
         }
@@ -99,7 +111,7 @@ static void MateriaExchangeDraw(s32 frame) {
     switch (g_ExchangeFocus) {
     case EXCHANGE_SLOTS:
         x = EX_SLOTS.column * 16 + 43;
-        SysMenuDrawCursor(x, ExchangePosition(EX_SLOTS.row * 12, g_ExchangeRow * 42 + 70));
+        SysMenuDrawCursor(x, ExchangePosition(EX_SLOTS.row * 12, g_ExchangeRow * EXCHANGE_HEIGHT + 70));
         SysMenuDebugMark(0x80);
         switch (EX_SLOTS.row) {
         case MATERIA_SLOTS_WEAPON:
@@ -127,16 +139,16 @@ static void MateriaExchangeDraw(s32 frame) {
         }
         break;
     case EXCHANGE_ROW:
-        SysMenuDrawCursor(9, ExchangePosition(EX_ROW.row * 12, g_ExchangeRow * 42 + 58));
+        SysMenuDrawCursor(9, ExchangePosition(EX_ROW.row * 12, g_ExchangeRow * EXCHANGE_HEIGHT + 58));
         break;
     }
-    rows = 5;
+    rows = EXCHANGE_VISIBLE + 1; // one more is partly visible while the list moves
     MateriaExchangeDrawInventory();
     SysMenuDrawWindow(&g_ExchangeWindows[0]);
     SysMenuDrawWindow(&g_ExchangeWindows[1]);
     SysMenuDrawWindow(&g_ExchangeWindows[2]);
-    if (g_ExchangeScrolling == 0) {
-        rows = 4;
+    if (g_ExchangeScrolling == EXCHANGE_SCROLL_NONE) {
+        rows = EXCHANGE_VISIBLE;
     }
     setRECT(&rect, 0, 5, 364, 219);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
@@ -145,8 +157,8 @@ static void MateriaExchangeDraw(s32 frame) {
         s32 top;
 
         index = g_ExchangeTop + i;
-        top = g_ExchangeScroll * 5 + 53;
-        y = i * 42 + top;
+        top = g_ExchangeScroll * EXCHANGE_SCROLL_STEP + 53;
+        y = i * EXCHANGE_HEIGHT + top;
         if (g_ExchangeMembers[index] != CHAR_EMPTY) {
             MateriaDrawSlots(67, y + 15, g_WeaponTable[g_MateriaParty[g_ExchangeMembers[index]].weapon].materiaSlot,
                              (Materia*)g_MateriaParty[g_ExchangeMembers[index]].materia_weapon);
@@ -164,13 +176,13 @@ static void MateriaExchangeDraw(s32 frame) {
             SysMenuDrawString(33, y + 28, g_MateriaText[MATERIA_TEXT_ARMOR], TEXT_CYAN);
 #endif
         }
-        SysMenuSetWindowRect(&window, 0, y, 205, 42);
+        SysMenuSetWindowRect(&window, 0, y, 205, EXCHANGE_HEIGHT);
         SysMenuDrawWindow(&window);
     }
     setRECT(&rect, 0, 53, 364, 168);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
     if (last > 0) {
-        g_MateriaScrollbar.visibleRows = 4;
+        g_MateriaScrollbar.visibleRows = EXCHANGE_VISIBLE;
         g_MateriaScrollbar.totalRows = g_ExchangeCount;
         g_MateriaScrollbar.topRow = g_ExchangeTop;
         g_MateriaScrollbar.track.x = g_ExchangeWindows[3].x + 6;
@@ -194,7 +206,7 @@ static inline u8* ExchangeSlotLayout(void) {
 
 // PSY-Q keeps v0 live at the switch exits. As in MATERIA_Update the caller ignores it.
 static s32 MateriaExchangeUpdate(void) {
-    s32 lastRow = 3;
+    s32 lastRow = EXCHANGE_VISIBLE - 1;
     s32 lastPage;
     s32 i;
     s32 previousRow, previousColumn;
@@ -205,11 +217,11 @@ static s32 MateriaExchangeUpdate(void) {
     u8* destSlots;
     u8* slots;
 
-    if (g_ExchangeCount <= 4) {
+    if (g_ExchangeCount <= EXCHANGE_VISIBLE) {
         lastRow = g_ExchangeCount - 1;
     }
-    lastPage = g_ExchangeCount - 4;
-    if (g_ExchangeScrolling == 0) {
+    lastPage = g_ExchangeCount - EXCHANGE_VISIBLE;
+    if (g_ExchangeScrolling == EXCHANGE_SCROLL_NONE) {
         if (g_Pad0KeysPressed & PAD_CROSS) {
             if (g_ExchangePicked == 0) {
                 MateriaPlaySfx(SFX_MENU_BACK);
@@ -318,8 +330,8 @@ static s32 MateriaExchangeUpdate(void) {
                 case EXCHANGE_ROW:
                     // The name selects both rows. Weapon and armor can also be swapped individually.
                     switch (g_ExchangePick.row) {
-                    case 0:
-                        if (EX_ROW.row != 0) {
+                    case EXCHANGE_ROW_BOTH:
+                        if (EX_ROW.row != EXCHANGE_ROW_BOTH) {
                             MateriaPlaySfx(SFX_MENU_BAD);
                             return;
                         }
@@ -331,20 +343,20 @@ static s32 MateriaExchangeUpdate(void) {
                                                EX_CURRENT.materia_armor);
                         g_ExchangePicked = 0;
                         break;
-                    case 1:
-                    case 2:
-                        if (EX_ROW.row == 0) {
+                    case EXCHANGE_ROW_WEAPON:
+                    case EXCHANGE_ROW_ARMOR:
+                        if (EX_ROW.row == EXCHANGE_ROW_BOTH) {
                             MateriaPlaySfx(SFX_MENU_BAD);
                             return;
                         }
-                        if (g_ExchangePick.row == 1) {
+                        if (g_ExchangePick.row == EXCHANGE_ROW_WEAPON) {
                             source = EX_SOURCE.materia_weapon;
                             slots = g_WeaponTable[EX_SOURCE.weapon].materiaSlot;
                         } else {
                             source = EX_SOURCE.materia_armor;
                             slots = g_ArmorTable[EX_SOURCE.armor].materiaSlot;
                         }
-                        if (EX_ROW.row == 1) {
+                        if (EX_ROW.row == EXCHANGE_ROW_WEAPON) {
                             target = EX_CURRENT.materia_weapon;
                             destSlots = g_WeaponTable[EX_CURRENT.weapon].materiaSlot;
                         } else {
@@ -372,24 +384,24 @@ static s32 MateriaExchangeUpdate(void) {
                 } else if ((g_Pad0KeysRepeat & PAD_DOWN) && previousRow == EX_SLOTS.row) {
                     if (g_ExchangeRow < lastRow) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                        EX_SLOTS.row = 0;
+                        EX_SLOTS.row = MATERIA_SLOTS_WEAPON;
                         g_ExchangeRow++;
-                    } else if (g_ExchangeRow == 3 && g_ExchangeTop < lastPage) {
+                    } else if (g_ExchangeRow == EXCHANGE_VISIBLE - 1 && g_ExchangeTop < lastPage) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                        g_ExchangeScrolling = 1;
+                        g_ExchangeScrolling = EXCHANGE_SCROLL_DOWN;
                         g_ExchangeScroll = -1;
-                        EX_SLOTS.row = 0;
+                        EX_SLOTS.row = MATERIA_SLOTS_WEAPON;
                     }
                 } else if ((g_Pad0KeysRepeat & PAD_UP) && previousRow == EX_SLOTS.row) {
                     if (g_ExchangeRow != 0) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                        EX_SLOTS.row = 1;
+                        EX_SLOTS.row = MATERIA_SLOTS_ARMOR;
                         g_ExchangeRow--;
                     } else if (g_ExchangeTop > 0) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                        g_ExchangeScrolling = 2;
-                        g_ExchangeScroll = -7;
-                        EX_SLOTS.row = 1;
+                        g_ExchangeScrolling = EXCHANGE_SCROLL_UP;
+                        g_ExchangeScroll = 1 - EXCHANGE_SCROLL_FRAMES;
+                        EX_SLOTS.row = MATERIA_SLOTS_ARMOR;
                         g_ExchangeTop--;
                     }
                 } else if ((g_Pad0KeysRepeat & PAD_LEFT) && previousColumn == EX_SLOTS.column && !g_ExchangePicked) {
@@ -409,31 +421,31 @@ static s32 MateriaExchangeUpdate(void) {
                 rowCursor = &EX_ROW;
                 previousRow = rowCursor->row;
                 SysMenuHandleButtons(rowCursor);
-                if ((g_Pad0KeysPressed & PAD_RIGHT) && EX_ROW.row != 0 && !g_ExchangePicked) {
+                if ((g_Pad0KeysPressed & PAD_RIGHT) && EX_ROW.row != EXCHANGE_ROW_BOTH && !g_ExchangePicked) {
                     MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
                     g_ExchangeFocus = EXCHANGE_SLOTS;
                     EX_SLOTS.row = EX_ROW.row - 1;
                 } else if ((g_Pad0KeysRepeat & PAD_DOWN) && previousRow == EX_ROW.row) {
                     if (g_ExchangeRow < lastRow) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                        EX_ROW.row = 0;
+                        EX_ROW.row = EXCHANGE_ROW_BOTH;
                         g_ExchangeRow++;
-                    } else if (g_ExchangeRow == 3 && g_ExchangeTop < lastPage) {
+                    } else if (g_ExchangeRow == EXCHANGE_VISIBLE - 1 && g_ExchangeTop < lastPage) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                        g_ExchangeScrolling = 1;
+                        g_ExchangeScrolling = EXCHANGE_SCROLL_DOWN;
                         g_ExchangeScroll = -1;
-                        EX_ROW.row = 0;
+                        EX_ROW.row = EXCHANGE_ROW_BOTH;
                     }
                 } else if ((g_Pad0KeysRepeat & PAD_UP) && previousRow == EX_ROW.row) {
                     if (g_ExchangeRow != 0) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                        EX_ROW.row = 2;
+                        EX_ROW.row = EXCHANGE_ROW_ARMOR;
                         g_ExchangeRow--;
                     } else if (g_ExchangeTop > 0) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                        g_ExchangeScrolling = 2;
-                        g_ExchangeScroll = -7;
-                        EX_ROW.row = 2;
+                        g_ExchangeScrolling = EXCHANGE_SCROLL_UP;
+                        g_ExchangeScroll = 1 - EXCHANGE_SCROLL_FRAMES;
+                        EX_ROW.row = EXCHANGE_ROW_ARMOR;
                         g_ExchangeTop--;
                     }
                 }
@@ -442,16 +454,16 @@ static s32 MateriaExchangeUpdate(void) {
         }
     } else {
         switch (g_ExchangeScrolling) {
-        case 2:
+        case EXCHANGE_SCROLL_UP:
             if (++g_ExchangeScroll == 0) {
                 g_ExchangeScroll = 0;
-                g_ExchangeScrolling = 0;
+                g_ExchangeScrolling = EXCHANGE_SCROLL_NONE;
             }
             break;
-        case 1:
-            if (--g_ExchangeScroll == -8) {
+        case EXCHANGE_SCROLL_DOWN:
+            if (--g_ExchangeScroll == -EXCHANGE_SCROLL_FRAMES) {
                 g_ExchangeScroll = 0;
-                g_ExchangeScrolling = 0;
+                g_ExchangeScrolling = EXCHANGE_SCROLL_NONE;
                 g_ExchangeTop++;
             }
             break;

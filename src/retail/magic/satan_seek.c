@@ -1,13 +1,24 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "../../../src/retail/magic/satan.h"
+#include "satan.h"
 
 extern s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 extern void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
-// satan 0x4454: two instructions. The original ends a basic block after it stores the distance. The bytes are right if
-// a test follows whose result is overwritten by the speed, such as "if (length < 0) length = -length;" or any other
-// limit of `length` by a constant, so the original probably held one. Which one cannot be seen in the code.
-// Volatile fields of SatanSpirit (up to three of eight at a time) do not give it.
+// Keeps the distance to the target, and the flags that depend on it. The compiler merges the two
+// stores of the distance, but not without a trace: with a single one the next load comes too early.
+static inline void SetDistance(SatanSpirit* spirit, s32 distance) {
+    if (spirit->nearDistance >= distance) {
+        if (!(spirit->flags & SPIRIT_NEAR)) {
+            spirit->flags |= SPIRIT_ARRIVED;
+            spirit->distance = distance;
+            return;
+        }
+    } else {
+        spirit->flags &= ~(SPIRIT_ARRIVED | SPIRIT_NEAR);
+    }
+    spirit->distance = distance;
+}
+
 // Turns the spirit towards its target by no more than it can, and moves it on.
 void MagicMoveSpirit(SatanSpirit* spirit) {
     VECTOR axis;
@@ -15,20 +26,13 @@ void MagicMoveSpirit(SatanSpirit* spirit) {
     MATRIX turn;
     MATRIX tilt;
     s32 angle;
-    s32 length;
+    s32 length; // the distance to the target, then the way of this frame
 
     spirit->toTarget.vx = spirit->target.vx - spirit->pos.vx;
     spirit->toTarget.vy = spirit->target.vy - spirit->pos.vy;
     spirit->toTarget.vz = spirit->target.vz - spirit->pos.vz;
     length = SquareRoot0(VectorNormal(&spirit->toTarget, &spirit->toTarget));
-    if (spirit->nearDistance >= length) {
-        if (!(spirit->flags & SPIRIT_NEAR)) {
-            spirit->flags |= SPIRIT_ARRIVED;
-        }
-    } else {
-        spirit->flags &= ~(SPIRIT_ARRIVED | SPIRIT_NEAR);
-    }
-    spirit->distance = length;
+    SetDistance(spirit, length);
     length = spirit->speed;
     spirit->lastSpeed = length;
     angle = MagicGetRotationAxis(&spirit->direction, &spirit->toTarget, &axis);

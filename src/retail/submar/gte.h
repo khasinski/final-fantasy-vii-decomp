@@ -11,6 +11,7 @@
 #define gte_mtc2(value, reg) __asm__ volatile("mtc2 %z0,$" #reg : : "rJ"(value))
 #define gte_ctc2(value, reg) __asm__ volatile("ctc2 %z0,$" #reg : : "rJ"(value))
 #define gte_mfc2(value, reg) __asm__ volatile("mfc2 %0,$" #reg : "=r"(value))
+#define gte_mfc2_n(value, reg) __asm__ volatile("mfc2 %0,$" #reg "; nop" : "=r"(value))
 
 #define gte_readsxy2(value) __asm__ volatile("mfc2 %0,$14; nop" : "=r"(value))
 
@@ -143,6 +144,9 @@
 
 // MAC1 alone, as the result of a scalar product.
 #define gte_readmac1(value) __asm__ volatile("nop; mfc2 %0,$25; nop" : "=r"(value))
+
+// MAC1 and MAC3, as the squares of X and Z.
+#define gte_readmac13(x, z) __asm__ volatile("mfc2 %0,$25; mfc2 %1,$27; nop" : "=r"(x), "=r"(z))
 
 // A quotient without the checks for 0 and overflow that the compiler puts around a division.
 #define SUB_DIV(quotient, a, b) __asm__ volatile("div $0,%1,%2; nop; mflo %0" : "=r"(quotient) : "r"(a), "r"(b))

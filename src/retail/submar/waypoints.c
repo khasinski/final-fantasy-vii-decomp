@@ -2,6 +2,7 @@
 
 #include "submar.h"
 
+// Turns the way points of the file into places of the game and their numbers into addresses.
 void SubInitWaypoints(SubWaypoint* wp) {
     do {
         u32 next;
@@ -10,10 +11,10 @@ void SubInitWaypoints(SubWaypoint* wp) {
         next = wp->next.idx;
         wp->y <<= 18;
         wp->z <<= 18;
-        if (next > 128) {
+        if (next > SUB_WAYPOINTS) {
             next = 0;
         }
         wp->next.ptr = &g_SubWaypoints[next];
         wp++;
-    } while (wp < &g_SubWaypoints[128]);
+    } while (wp < &g_SubWaypoints[SUB_WAYPOINTS]);
 }

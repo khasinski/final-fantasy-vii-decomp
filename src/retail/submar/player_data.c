@@ -1,0 +1,98 @@
+//! PSYQ=3.3 CC1=2.7.2 COMM=true
+
+#include "submar.h"
+
+// The speeds by the level, in units of the level's own speed; 9 is the stop.
+s32 g_SubSpeeds[19] = {-32, -16, -12, -9, -6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6, 9, 12, 16, 32};
+
+// How far the picture leans while the submarine turns, by the turn from -16 to 16.
+s16 g_SubTiltX[33] = {
+    -64, -60, -56, -52, -48, -44, -40, -36, -32, -28, -24, -20, -16, -12, -8, -4, 0,
+    4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64,
+};
+s16 g_SubTiltY[33] = {
+    -128, -120, -112, -104, -96, -88, -80, -72, -64, -56, -48, -40, -32, -24, -16, -8, 0,
+    8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128,
+};
+s16 g_SubTiltZ[33] = {
+    -32, -30, -28, -26, -24, -22, -20, -18, -16, -14, -12, -10, -8, -6, -4, -2, 0,
+    2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32,
+};
+s16 g_SubRoll[33] = {
+    -128, -120, -112, -104, -96, -88, -80, -72, -64, -56, -48, -40, -32, -24, -16, -8, 0,
+    8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128,
+};
+
+// The rotation, the distance and the field of view of every camera, then how the tubes and the sonar work with it.
+SubCamPreset g_SubCamPresets[5] = {
+    {-341, 0, 0, 0, 256, 128, 1, 0, 16, 4, 512, 512, 16, 0},
+    {-170, 0, 0, 0, 128, 144, 1, 0, 16, 4, 512, 512, 16, 0},
+    {-910, 0, 0, 0, 128, 80, 0, 1, 16, 4, 512, 512, 16, 0},
+    {-113, 0, 0, 0, 32, 144, 0, 0, 64, 48, 512, 512, 16, 0},
+    {-967, 0, 0, 0, 2048, 128, 0, 1, 16, 4, 4096, 512, 16, 0}, // from afar
+};
+
+SubPlayer g_SubPlayer = {
+    {0, 11, -28},             // pos, in squares
+    0x4000,                   // hp
+    {0, 0, 0},                // rot
+    {4096, 0, 0},             // right
+    {0, 4096, 0},             // up
+    {0, 0, 4096},             // dir
+    {0, 0, 0},                // turn
+    {0, 0, 0},                // camTilt
+    {-341, 0, 0},             // camRot
+    {0, 0, 0},                // heading
+    {0, 0, 0},                // pad54
+    {-682, 0, 0},             // moveRot
+    {0, 0, 0},                // moveDir
+    0,                        // camera
+    0,                        // farCamera
+    256,                      // camDist
+    {0, 0, 0, 0},             // pad78
+    {0, 0, 0},                // viewPos
+    0,                        // cell
+    1,                        // camMode
+    0,                        // camFixed
+    0,                        // alerts
+#ifndef RETAIL_JP
+    0,                        // turnsBack
+    SUB_TURN_RIGHT,           // lastTurn
+#endif
+    9,                        // speedLevel
+    0,                        // speed
+    (SubModel*)1,             // the number of the model; SubStartPlayer puts the address here
+    {0, 0, 0, 0},             // tubes
+};
+
+// The colours of the four corners of a torpedo by its state, as BGR: from bright at the front to dark.
+#define HEAD(front, middle, back) front, middle, middle, back
+u32 g_SubTrailHeads[20] = {
+    HEAD(0xC0C0C0, 0x606060, 0x202020), HEAD(0x008080, 0x004040, 0x002020), HEAD(0xFF0000, 0x800000, 0x200000),
+    HEAD(0x0000FF, 0x000080, 0x000020), HEAD(0x00A000, 0x005000, 0x002800),
+};
+u32 g_SubTrailShades[6] = {0xC0C0C0, 0x006060, 0x004040, 0x002020, 0x001010, 0x000000};
+
+s32 g_SubShots = 0;
+s32 g_SubTubeSide = 16;
+s32 g_SubTubeUp = 4;
+s32 g_SubTrailTime = 16;
+s32 g_SubSonarOn = 0;
+s32 g_SubSonarRange = 512;
+s32 g_SubSonarWidth = 512;
+s32 g_SubSonarSpeed = 16;
+s32 g_SubSonarDist = 0;
+
+// A mine is an octahedron. The three low bytes of a face are the numbers of its corners.
+#define FACE(a, b, c) ((a) | (b) << 8 | (c) << 16)
+SVECTOR g_SubMineCorners[6] = {
+    {-16, 0, 16}, {16, 0, 16}, {-16, 0, -16}, {16, 0, -16}, {0, 32, 0}, {0, -32, 0},
+};
+u32 g_SubMineFaces[8] = {
+    FACE(5, 0, 1), FACE(4, 1, 0), FACE(5, 1, 3), FACE(4, 3, 1),
+    FACE(5, 3, 2), FACE(4, 2, 3), FACE(5, 2, 0), FACE(4, 0, 2),
+};
+// Red and yellow as BGR.
+u32 g_SubMineColors[8] = {
+    0x0000FF, 0x008080, 0x008080, 0x0000FF, 0x0000FF, 0x008080, 0x008080, 0x0000FF,
+};

@@ -609,7 +609,7 @@ extern s16 g_CondorCursorMoved; // looks again for a unit under the cursor
 extern s16 g_CondorPauseFlag;
 extern u16 g_CondorCamX;
 extern u16 g_CondorCamY;
-extern s16 g_CondorScaleDivisor; // of the distance, for the scale of a unit
+extern u16 g_CondorScaleDivisor; // of the distance, for the scale of a unit
 extern u16 g_CondorSavedCamX;
 extern u16 g_CondorSavedCamY;
 extern u16 g_CondorOldAim; // before the player turned the unit

@@ -6,7 +6,7 @@
 
 // Puts the player at the start of the level and moves the camera from afar to its place.
 void SubStartPlayer(SubPlayerStart* start) {
-    s32 unused;
+    s32 unused; // only takes its place on the stack, as in the original
     SubCamPreset* preset;
     s32 src;
     s32 dst;

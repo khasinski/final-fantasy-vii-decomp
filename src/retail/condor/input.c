@@ -26,7 +26,7 @@ void CondorChooseUnit(void) {
     if (g_CondorHitCount > 7) {
         half = 0x60;
         g_CondorBoxW = 0x100;
-        g_CondorBoxH = (s16)(g_CondorHitCount / 7) * 32 + 0x30;
+        g_CondorBoxH = g_CondorHitCount / 7 * 32 + 0x30;
     } else {
         half = g_CondorHitCount / 2 * 32;
         g_CondorBoxW = g_CondorHitCount * 32 + 0x20;

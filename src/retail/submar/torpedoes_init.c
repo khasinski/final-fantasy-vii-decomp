@@ -4,10 +4,11 @@
 
 #define setVec(v, x, y, z) ((v)->vx = (x), (v)->vy = (y), (v)->vz = (z))
 
+// Frees all torpedoes and gives them the speed of their side.
 void SubInitTorpedoes(void) {
     u32 i;
 
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < SUB_TORPEDOES; i++) {
         setVec(&g_SubTorpedoes[i].pos, 0, 0, 0);
         setVec(&g_SubTorpedoes[i].targetPos, 0, 0, 0);
         setVec(&g_SubTorpedoes[i].rot, 0, 0, 0);
@@ -19,14 +20,14 @@ void SubInitTorpedoes(void) {
         g_SubTorpedoes[i].speed = 0;
         g_SubTorpedoes[i].life = 0;
         g_SubTorpedoes[i].hitDist = 0x20;
-        g_SubTorpedoes[i].flags = 1;
+        g_SubTorpedoes[i].flags = SUB_TORPEDO_FREE;
         g_SubTorpedoes[i].cell = 0;
         g_SubTorpedoes[i].target = NULL;
     }
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < SUB_PLAYER_TORPEDOES; i++) {
         g_SubTorpedoes[i].maxSpeed = g_SubPlayerSpec.speed;
     }
-    for (i = 16; i < 32; i++) {
+    for (i = SUB_PLAYER_TORPEDOES; i < SUB_TORPEDOES; i++) {
         g_SubTorpedoes[i].maxSpeed = g_SubEnemySpec.speed;
     }
     g_SubShots = 0;

@@ -7,6 +7,8 @@
 #endif
 
 // The settings of the snowboard games: files, screens, courses and sound.
+// No known code uses the zero word between g_SnowDispEnv and g_SnowCourseFirstSec, which is not defined here
+// (0x800BFE6C in SNOBO and 0x800B8358 in SNOBO2 of the American version).
 
 // The files are in the field folder of the first release. The European ones have a texture file for every language.
 #define SNOW_DISC_FILE_IN(folder, name) {LBA_##folder##_##name##_LZS, SIZE_##folder##_##name##_LZS}

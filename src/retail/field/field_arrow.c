@@ -9,6 +9,13 @@
 
 #define ARROW_SECOND_COLOR 2 // FieldArrow.type
 
+// The four pictures of the arrow stand side by side in the texture; each stays for four frames.
+#define ARROW_SIZE 16
+#define ARROW_U(frame) ((((frame) * 4) & (3 * ARROW_SIZE)) + 48)
+#define ARROW_V 208
+#define ARROW_CLUT GetClut(256, 489)
+#define ARROW_SECOND_CLUT GetClut(256, 488)
+
 u16 g_FieldArrowFrame;
 
 void FieldArrowsInit(SPRT_16* sprite, DR_MODE* drawMode) {
@@ -21,7 +28,7 @@ void FieldArrowsInit(SPRT_16* sprite, DR_MODE* drawMode) {
         sprite->r0 = 128;
         sprite->g0 = 128;
         sprite->b0 = 128;
-        sprite->clut = GetClut(256, 489);
+        sprite->clut = ARROW_CLUT;
     }
     SetDrawMode(drawMode, 0, 1, GetTPage(0, 0, 960, 256) & 0xFFFF, NULL);
 }
@@ -45,7 +52,7 @@ void FieldArrowsAddToRender(FieldRenderData* renderData, MATRIX* matrix, FieldGa
                 pos.vz = (gateways[i].pos.z1 + gateways[i].pos.z2) / 2;
                 if (pos.vx != 0 || pos.vy != 0) {
                     RotTransPers(&pos, (int*)&pos, &p, &flag);
-                    setUV0(&renderData->arrows.sprites[i], ((g_FieldArrowFrame * 4) & 0x30) + 48, 208);
+                    setUV0(&renderData->arrows.sprites[i], ARROW_U(g_FieldArrowFrame), ARROW_V);
                     renderData->arrows.sprites[i].x0 = pos.vx - 7;
                     renderData->arrows.sprites[i].y0 = pos.vy - 8;
                     addPrim(renderData->ot, &renderData->arrows.sprites[i]);
@@ -59,11 +66,11 @@ void FieldArrowsAddToRender(FieldRenderData* renderData, MATRIX* matrix, FieldGa
                 pos.vy = g_FieldTriggers->arrows[i].z;
                 pos.vz = g_FieldTriggers->arrows[i].y;
                 RotTransPers(&pos, (int*)&pos, &p, &flag);
-                setUV0(&renderData->arrows.sprites[i + NUM_EXIT_ARROWS], ((g_FieldArrowFrame * 4) & 0x30) + 48, 208);
+                setUV0(&renderData->arrows.sprites[i + NUM_EXIT_ARROWS], ARROW_U(g_FieldArrowFrame), ARROW_V);
                 renderData->arrows.sprites[i + NUM_EXIT_ARROWS].x0 = pos.vx - 7;
                 renderData->arrows.sprites[i + NUM_EXIT_ARROWS].y0 = pos.vy - 8;
                 if (g_FieldTriggers->arrows[i].type == ARROW_SECOND_COLOR) {
-                    renderData->arrows.sprites[i + NUM_EXIT_ARROWS].clut = GetClut(256, 488);
+                    renderData->arrows.sprites[i + NUM_EXIT_ARROWS].clut = ARROW_SECOND_CLUT;
                 }
                 addPrim(renderData->ot, &renderData->arrows.sprites[i + NUM_EXIT_ARROWS]);
             }

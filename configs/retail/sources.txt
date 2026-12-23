@@ -18,7 +18,6 @@ src/PREVIEWS/main/movie.c
 src/PREVIEWS/main/padwork.c
 src/PREVIEWS/main/swirl.c
 src/PREVIEWS/main/unzip.c
-src/PREVIEWS/main/yamada.c
 src/PREVIEWS/overlays/batini/batini.c
 src/PREVIEWS/overlays/batres/batres.c
 src/PREVIEWS/overlays/battle/battle.c
@@ -312,6 +311,7 @@ src/retail/submar/enemy_sound.c
 src/retail/submar/hud.c
 src/retail/submar/hud_init.c
 src/retail/submar/hud_layers.c
+src/retail/submar/hud_update.c
 src/retail/submar/load_sound.c
 src/retail/submar/load_tim.c
 src/retail/submar/main.c
@@ -327,6 +327,7 @@ src/retail/submar/depth_lines.c
 src/retail/submar/end_camera.c
 src/retail/submar/enemies_init.c
 src/retail/submar/enemies_step.c
+src/retail/submar/enemy_aim.c
 src/retail/submar/floor_step.c
 src/retail/submar/init_draw.c
 src/retail/submar/level.c
@@ -347,8 +348,10 @@ src/retail/submar/camera_step.c
 src/retail/submar/torpedo_fire.c
 src/retail/submar/torpedo_step.c
 src/retail/submar/torpedo_steer.c
-src/retail/submar/vector.c
+src/retail/submar/torpedo_aim.c
+src/retail/submar/torpedo_locate.c
 src/retail/submar/shake.c
+src/retail/submar/player_rot.c
 # Retail reference checkout 33ce78c94021b2e1705785347da58a2ca30ba705 (SKIP_ASM)
 reference/ff7-decomp/src/battle/battle.c
 reference/ff7-decomp/src/battle/battle1.c
@@ -374,6 +377,7 @@ src/retail/world/world_probe.c
 src/retail/world/world_light.c
 src/retail/world/world_panorama.c
 src/retail/world/world_model.c
+src/retail/world/world_move.c
 src/retail/world/world_actor_draw.c
 src/retail/world/world_script.c
 src/retail/world/world_buttons.c
@@ -392,6 +396,7 @@ src/retail/cnfgmenu/cnfgmenu.c
 src/retail/condor/init_buf_prims.c
 src/retail/submar/draw_enemies.c
 src/retail/submar/draw_model.c
+src/retail/submar/player_move.c
 src/retail/snobo2/run.c
 src/retail/snobo/calc_run_score.c
 src/retail/snobo/hud.c
