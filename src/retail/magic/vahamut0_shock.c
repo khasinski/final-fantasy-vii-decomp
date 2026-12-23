@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-// The shell of the explosion: grows for a second and fades from the sixth frame.
+// The shell of the explosion: grows for 30 frames and fades from the sixth on.
 void MagicDrawShock(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

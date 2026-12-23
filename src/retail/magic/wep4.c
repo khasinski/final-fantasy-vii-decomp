@@ -2,6 +2,7 @@
 // The ground sprays dust and light, breaks open and throws rocks and the targets up.
 #include "wep4.h"
 #include "model_extent.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
@@ -103,7 +104,7 @@ void MagicDrawRock(void) {
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= effect->fadeFrame) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
@@ -157,7 +158,7 @@ void MagicDrawGeyser(void) {
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
         SCRATCH_MODEL->color = 0x80 - (effect->frame - 12) * 16;
@@ -204,10 +205,10 @@ void MagicDrawGeyser(void) {
         *(u32*)&upper->x2 = *(u32*)&lower->x0;                                                                         \
         *(u32*)&upper->x3 = *(u32*)&lower->x1;                                                                         \
         setlen(lower, 8);                                                                                              \
-        setcode(lower, 0x3A);                                                                                          \
+        setcode(lower, PRIM_POLY_G4 | PRIM_TRANS);                                                                     \
         addPrim(&g_cDb->ot[otz], lower);                                                                               \
         setlen(upper, 8);                                                                                              \
-        setcode(upper, 0x3A);                                                                                          \
+        setcode(upper, PRIM_POLY_G4 | PRIM_TRANS);                                                                     \
         addPrim(&g_cDb->ot[otz], upper);                                                                               \
         upper++;                                                                                                       \
     }                                                                                                                  \

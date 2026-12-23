@@ -10,7 +10,7 @@ typedef struct {
     s16 pad1C[2];
 } Vahamut0Beam;
 
-// A streak that flies out of the burst, slows down and gets shorter.
+// A streak that flies into the middle of the burst and gets shorter.
 void MagicUpdateBeam(void) {
     Vahamut0Beam* effect = (Vahamut0Beam*)CURRENT_EFFECT;
     s32 t = (effect->frame << 12) / 10;

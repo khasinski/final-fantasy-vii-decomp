@@ -1,11 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "w_wind.h"
+#include "effect_prims.h"
 
 extern SVECTOR g_MagicDirection;
 
 // A sparkle that flies outwards; it turns upwards as it slows down.
 void MagicDrawSparkle(void) {
-    BattleSpriteDesc sprite = {-64, -64, 0, 0, 0x7F, 0x7F, 0x80, 0x80, 0x80, 0x2E, 0xAC, 0x3FF0};
+    BattleSpriteDesc sprite = {-64, -64, 0, 0, 0x7F, 0x7F, 0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS, 0xAC, 0x3FF0};
     SVECTOR* step = (SVECTOR*)0x1F800000;
     MATRIX* matrix = (MATRIX*)0x1F800008;
     MagicSparkleEffect* effect = CURRENT_EFFECT;

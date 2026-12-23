@@ -29,7 +29,7 @@ extern s16 g_MagicCameraPath[];
 void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
-// Turns the space scene around the camera while Bahamut flies up.
+// Turns the space scene once around the camera before Bahamut appears.
 void MagicTurnSpace(s32 frame) {
     s32 t;
 
@@ -353,7 +353,7 @@ void MagicMoveSummon(void) {
     }
 }
 
-// Looks from the side of the caster at the middle of the targets.
+// Places the scene in the middle of the targets.
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 
