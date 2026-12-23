@@ -66,7 +66,6 @@
 
 #define gte_ldv1(v) __asm__ volatile("lwc2 $2,0(%0); lwc2 $3,4(%0)" : : "r"(v))
 #define gte_ldv2(v) __asm__ volatile("lwc2 $4,0(%0); lwc2 $5,4(%0)" : : "r"(v))
-#define gte_llv0() __asm__ volatile("nop; nop; .word 0x4A4A6012")
 #define gte_llv1_n() __asm__ volatile("nop; .word 0x4A4AE012")
 #define gte_llv2_n() __asm__ volatile("nop; .word 0x4A4B6012")
 
@@ -112,13 +111,13 @@
 
 // Shifts a square to the range of the tables of roots by the even number of its leading zeros.
 #define SUB_ROOT_PLACE(square, zeros)                                                              \
-if ((zeros) == 32) {                                                                           \
-(square) = 0;                                                                              \
-}                                                                                              \
-if ((zeros) < 24) {                                                                            \
-(square) >>= 24 - (zeros);                                                                 \
-} else {                                                                                       \
-(square) <<= (zeros) - 24;                                                                 \
-}
+    if ((zeros) == 32) {                                                                           \
+        (square) = 0;                                                                              \
+    }                                                                                              \
+    if ((zeros) < 24) {                                                                            \
+        (square) >>= 24 - (zeros);                                                                 \
+    } else {                                                                                       \
+        (square) <<= (zeros) - 24;                                                                 \
+    }
 
 #endif

@@ -583,6 +583,14 @@ extern SPRT g_SubLeftLamp[2]; // the second of each blinks
 extern SPRT g_SubRightSignal[2];
 extern SPRT g_SubLeftSignal[2];
 extern SPRT g_SubTubeLamps[8];
+extern s32 g_SubTopSpeed;
+extern u16 g_SubRadarTexture[6]; // the places of the beam of the right dial
+extern s32 g_SubRadarFrame;
+extern s32 g_SubRadarRow;
+extern s32 g_SubWaveFrame;
+extern s32 g_SubLampFrame;
+extern s32 g_SubRightSignalFrame;
+extern s32 g_SubLeftSignalFrame;
 extern SPRT g_SubClock[6];
 extern SPRT g_SubHelp;
 extern DR_MODE g_SubTextMode;
