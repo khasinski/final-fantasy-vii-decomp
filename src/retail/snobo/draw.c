@@ -183,7 +183,7 @@ void SnowAddVisibleProp(SnowDrawWork* work) {
 
 // Places the current tile and gives the GTE its matrix.
 void SnowSetupSegMatrix(SnowDrawWork* work) {
-    SnowSinCos* sc;
+    u16* sc;
     s32 yaw;
     s16 sinVal;
     s16 cosVal;
@@ -192,9 +192,9 @@ void SnowSetupSegMatrix(SnowDrawWork* work) {
     MATRIX* camera;
 
     yaw = work->course->headings[work->segment];
-    sc = &g_SnowSinCos[yaw & 0xFFF];
-    sinVal = sc->sin;
-    cosVal = sc->cos;
+    sc = g_SnowSinCos[yaw & 0xFFF];
+    sinVal = sc[SNOW_SIN];
+    cosVal = sc[SNOW_COS];
     work->local.m[1][1] = 0x1000;
     work->local.m[0][1] = 0;
     work->local.m[1][0] = 0;

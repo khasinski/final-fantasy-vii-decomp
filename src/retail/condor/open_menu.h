@@ -10,7 +10,7 @@ static inline void CondorOpenUnitMenu(s32 kind, s16 title, s16 index) {
     g_CondorNextCurUnit = index;
     g_CondorUploadIconId = title;
     CondorUploadName(g_CondorUnits[index].type, index);
-#ifndef RETAIL_JP
+#ifndef RETAIL_JP // the first version keeps the cursor where it was
     g_CondorMenuCursor = 0;
     g_CondorMenuOffsetX = -8;
     g_CondorConfirmX = -8;

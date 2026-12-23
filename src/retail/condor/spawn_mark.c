@@ -1,18 +1,5 @@
 //! PSYQ=3.3
-#include "condor.h"
-
-static inline u16 CondorFindFreeProjectile(void) {
-    s32 i;
-    CondorUnit* unit;
-
-    unit = &g_CondorUnits[CONDOR_FIGHTERS];
-    for (i = CONDOR_FIGHTERS; i < CONDOR_UNITS - 1; i++, unit++) {
-        if (unit->flags == 0) {
-            return i;
-        }
-    }
-    return 0xFFFF;
-}
+#include "spawn.h"
 
 // Shows something, such as the mark of a blow, where a unit is. The result is the number of its
 // unit, -1 when there is no place for one.

@@ -161,7 +161,7 @@ void MINI_Chocobo(void) {
                 }
             }
         }
-        g_ChocoboTrackHolder.unk8 = g_ChocoboPadState.pressed;
+        g_ChocoboTrackHolder.previousButtons = g_ChocoboPadState.pressed;
         if ((g_ChocoboPadState.pressed & 0x800) && g_ChocoboUnk7478) {
             g_ChocoboEventState.fadeSpeed = 0x10;
             g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
@@ -170,7 +170,7 @@ void MINI_Chocobo(void) {
             AkaoExec();
         }
         g_ChocoboPadState.pressed = InputReadPadsRaw();
-        if (g_ChocoboTrackHolder.unk8 != g_ChocoboPadState.pressed && g_ChocoboModeFlags.playerRacing &&
+        if (g_ChocoboTrackHolder.previousButtons != g_ChocoboPadState.pressed && g_ChocoboModeFlags.playerRacing &&
             (g_ChocoboPadState.pressed & PAD_SELECT)) {
             chocobos->unk60 = !chocobos->unk60;
         }

@@ -1,37 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "blaster.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicBlastEffect;
-
-extern MagicBlastEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicBurstBasis;
 extern s16 g_MagicPuffAngle;
-extern CVECTOR g_BattleStageFarColor;
 extern u_long g_MagicTexture[];
 extern void* g_BattlePrim;
-
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MagicDrawPuff(void);
-void MagicDrawShell(void);
-void MagicDrawCore(void);
-void MagicDrawHit(void);
-void MagicDrawBeam(void);
-void MagicDrawBeamHead(void);
-void MagicDrawBlast(void);
-void MagicDrawBurst(void);
 
 void MagicUpdateAttack(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;

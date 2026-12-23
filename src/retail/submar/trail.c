@@ -1,30 +1,23 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-typedef struct {
-    short x, y, z;
-} TrailPoint;
 
-typedef struct {
-    int x, y, z;
-    int pad[32];
-    TrailPoint* points[5];
-} SubTrail;
+#include "submar.h"
 
-// Rotate the last point to the front, converting 12-bit fixed-point coordinates.
-void SubPushTrail(SubTrail* trail) {
-    TrailPoint* last;
-    int x, y, z;
+// Makes the oldest point of the trail the newest one, at the place of the torpedo.
+void SubPushTrail(SubTorpedo* torpedo) {
+    SVECTOR* last;
+    s32 x, y, z;
 
-    x = trail->x;
-    last = trail->points[4];
-    y = trail->y;
-    last->x = x >> 12;
-    z = trail->z;
-    last->y = y >> 12;
-    last->z = z >> 12;
+    x = torpedo->pos.vx;
+    last = torpedo->trail[4];
+    y = torpedo->pos.vy;
+    last->vx = x >> 12;
+    z = torpedo->pos.vz;
+    last->vy = y >> 12;
+    last->vz = z >> 12;
 
-    trail->points[4] = trail->points[3];
-    trail->points[3] = trail->points[2];
-    trail->points[2] = trail->points[1];
-    trail->points[1] = trail->points[0];
-    trail->points[0] = last;
+    torpedo->trail[4] = torpedo->trail[3];
+    torpedo->trail[3] = torpedo->trail[2];
+    torpedo->trail[2] = torpedo->trail[1];
+    torpedo->trail[1] = torpedo->trail[0];
+    torpedo->trail[0] = last;
 }

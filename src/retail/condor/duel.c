@@ -24,6 +24,13 @@ void CondorPlayAttackSound(CondorUnit* unit) {
     }
 }
 
+// The first version does not notice when the other one has died in the meantime.
+#ifdef RETAIL_JP
+#define CONDOR_IS_GONE(unit) 0
+#else
+#define CONDOR_IS_GONE(unit) ((unit)->flags == 0 || (unit)->deadTimer != 0)
+#endif
+
 static inline void CondorShowDuelDamage(CondorUnit* unit, CondorUnit* target) {
     s16 slot;
     s32 damage;
@@ -77,11 +84,9 @@ s16 CondorDuel(s32 index, s32 other) {
             unit->anim = 0;
             CondorResetUnitAnim(unit);
             unit->duelStep = 3;
-#ifndef RETAIL_JP
-            if (target->flags == 0 || target->deadTimer != 0) {
+            if (CONDOR_IS_GONE(target)) {
                 unit->duelStep = 5;
             }
-#endif
             if (g_CondorSubMode == 5 && unit->weapon != 0xFF) {
                 g_CondorUnits[unit->weapon].flags = 0;
             }
@@ -126,11 +131,7 @@ s16 CondorDuel(s32 index, s32 other) {
         if (g_CondorCurUnit != -1) {
             CondorDrawUnitHpText();
         }
-#ifdef RETAIL_JP
-        {
-#else
-        if (target->flags != 0 && target->deadTimer == 0) {
-#endif
+        if (!CONDOR_IS_GONE(target)) {
             if (value == 0) {
                 if (target->type >= 16) {
                     if (g_CondorCurUnit == -1) {
@@ -154,7 +155,7 @@ s16 CondorDuel(s32 index, s32 other) {
             if (target->anim != 2 && target->anim != 3) {
                 target->anim = 0;
 #ifdef RETAIL_JP
-                CondorResetUnitAnim(unit); // the wrong one of the two
+                CondorResetUnitAnim(unit); // the wrong one
 #else
                 CondorResetUnitAnim(target);
 #endif

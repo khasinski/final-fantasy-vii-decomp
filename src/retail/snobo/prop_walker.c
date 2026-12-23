@@ -4,7 +4,6 @@
 
 extern u16 g_SnowWalkFrames[];
 
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
 void SnowPropHitSpinFly(SnowProp* prop);
 void SnowPropHitAlt(SnowProp* prop);
 void SnowPropWalkTurnDir(SnowProp* prop);

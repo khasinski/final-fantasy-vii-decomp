@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "kona.h"
 
-
-// Slots of their own, laid out like those of the effects.
-typedef struct {
-    s16 state; // 1 while in use, EFFECT_DONE at its end
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 radius;
-    s16 scale;
-    s16 picture;
-    s16 pad1C[2];
-} MagicOrb;
-
-extern MagicOrb g_MagicOrbs[];
-extern s16 g_MagicOrbIndex;
 extern s32 g_MagicOrbFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicMoon;

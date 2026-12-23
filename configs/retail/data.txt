@@ -65,6 +65,12 @@ src/PREVIEWS/overlays/battle/battle_turn.c
 src/PREVIEWS/overlays/battle/battle_view.c
 src/PREVIEWS/overlays/battle/battle_vram.c
 src/PREVIEWS/overlays/battle/battle_window.c
+src/retail/highway/highway.c
+src/retail/highway/highway_collide.c
+src/retail/highway/highway_track.c
+src/retail/highway/highway_race.c
+src/retail/highway/kawai_tables.c
+src/retail/chocobo/kawai_tables.c
 src/retail/jet/jet.c
 src/retail/jet/jet_object.c
 src/retail/jet/jet_collide.c

@@ -1,0 +1,110 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "vahamut2.h"
+#include "model_prims.h"
+
+extern SpriteRenderDesc g_MagicSmokeSprite;
+extern SpriteAnim g_MagicSmokeAnim;
+extern SpriteRenderDesc g_MagicDustSprite;
+extern SpriteAnim g_MagicDustAnim;
+
+#define RIM_CORNERS 24
+#define RIM_OFFSET 0x188 // of the first corner of the rim in the vertex pool of the ground
+
+void MagicDrawSmoke(void) {
+    Vahamut2Effect* effect = SELF;
+    s32 depth = MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000)->t[2];
+
+    if (depth > 0) {
+        // The draw mode goes to the entry's content instead of its address, so it is lost.
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        g_MagicSmokeSprite.frameIndex = effect->frame;
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeSprite, g_cDb->ot, 12, g_BattlePrim);
+    }
+    if (!g_BattlePaused) {
+        if (++effect->frame >= (u8)g_MagicSmokeAnim.frameCount || effect->frame + effect->state >= 45) {
+            effect->state = -1;
+        }
+    }
+}
+
+// Sets a random point on the rim of the ground.
+void MagicSetRimPoint(SVECTOR* pos) {
+    u8* pool = (u8*)(g_MagicGroundModel + 1);
+    SVECTOR* from;
+    SVECTOR* to;
+    s32 t;
+    s32 rest;
+
+    t = rand() % RIM_CORNERS;
+    from = MODEL_VERTEX(pool, t * sizeof(SVECTOR) + RIM_OFFSET);
+    to = MODEL_VERTEX(pool, (t + 1) % RIM_CORNERS * sizeof(SVECTOR) + RIM_OFFSET);
+    t = rand() & 0xFFF;
+    rest = 0x1000 - t;
+    pos->vx = (from->vx * t + to->vx * rest) >> 12;
+    pos->vy = (from->vy * t + to->vy * rest) >> 12;
+    pos->vz = (from->vz * t + to->vz * rest) >> 12;
+}
+
+// More and more smoke rises from the rim of the ground.
+void MagicSpawnSmoke(void) {
+    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* child;
+    s32 frame;
+    s32 rate;
+
+    if (!g_BattlePaused) {
+        frame = effect->frame;
+        if (frame < 20) {
+            rate = ((((frame << 12) / 20) * 0x80) >> 12) + 0x80;
+        } else {
+            frame -= 20;
+            if (frame < 25) {
+                rate = 0x100;
+            } else {
+                effect->state = -1;
+                return;
+            }
+        }
+        rate += (rate * effect->frame) & 0xFF;
+        while (rate >= 0x100) {
+            child = NEW_PART(MagicDrawSmoke);
+            child->state = effect->frame;
+            MagicSetRimPoint(&child->pos);
+            child->scale = rand() % 0x1000 + 0x3000;
+            rate -= 0x100;
+        }
+        effect->frame++;
+    }
+}
+
+void MagicDrawDust(void) {
+    Vahamut2Effect* effect = SELF;
+
+    MagicSetSpriteMatrix(&effect->pos, effect->scale, 0);
+    g_MagicDustSprite.frameIndex = effect->frame | 0x8000;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDustSprite, g_cDb->ot, 12, g_BattlePrim);
+    if (++effect->frame >= (u8)g_MagicDustAnim.frameCount) {
+        effect->state = -1;
+    }
+}
+
+// Four frames with four clouds of dust each, when the ground breaks.
+void MagicSpawnDust(void) {
+    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* child;
+    s32 rate;
+
+    if (!g_BattlePaused) {
+        rate = 0x400;
+        rate += (rate * effect->frame) & 0xFF;
+        while (rate >= 0x100) {
+            rate -= 0x100;
+            child = NEW_PART(MagicDrawDust);
+            MagicSetRimPoint(&child->pos);
+            child->scale = rand() % 0x3000 + 0x5000;
+        }
+        if (++effect->frame >= 4) {
+            effect->state = -1;
+        }
+    }
+}

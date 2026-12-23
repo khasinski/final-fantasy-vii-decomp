@@ -1,33 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "pink.h"
 
 #ifndef BEAM_GROWTH
 #define BEAM_GROWTH 10
 #define BEAM_RANDOM_ANGLE() (rand() & 0xFFF)
 #endif
-#define SPARK_COUNT 200
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
-typedef struct {
-    s16 active;
-    s16 radius;
-    s16 angle;
-    s16 frame;
-} MagicSpark;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 angle;
-    s16 pad16;
-    s16 length;
-    s16 growth;
-    s16 pad1C[2];
-} MagicBeamEffect;
-
-extern MagicBeamEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
 extern u16 g_MagicBeamLevel;
 extern VECTOR g_MagicBeamScale;

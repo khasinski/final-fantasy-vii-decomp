@@ -166,12 +166,23 @@ void CondorDrawHud(void) {
         } else {
             CondorSetPanelClut(55, 2);
         }
+#ifndef CONDOR_WIDE_TEXT
         CondorDrawScreenPanel(56, 280, 136);
+#endif
         CondorDrawScreenPanel(52, 288, 176);
         CondorDrawScreenPanel(53, 288, 168);
         CondorDrawScreenPanel(54, 288, 160);
         CondorDrawScreenPanel(55, 288, 152);
+#ifdef CONDOR_WIDE_TEXT
+        CondorDrawScreenPanel(56, 272, 136);
+#ifdef RETAIL_PAL_DE
+        CondorDrawScreenPanel(57, 272, 184);
+#else
+        CondorDrawScreenPanel(57, 288, 184);
+#endif
+#else
         CondorDrawScreenPanel(57, 280, 184);
+#endif
     }
 
     if (g_CondorEndFlag != 0) {
@@ -278,7 +289,11 @@ void CondorInitPanels(void) {
     CondorInitPanel(5, 2, 2, 0x40, 0x30, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorCursor.x);
     CondorInitPanel(6, 1, 1, 0xD0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, &g_CondorMenuPlace.x);
     CondorInitPanel(7, 1, 1, 0, 0x30, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorGoal.x);
+#ifdef CONDOR_WIDE_TEXT
+    CondorInitPanel(9, 3, 1, 0xA0, 8, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, &g_CondorGoal.x);
+#else
     CondorInitPanel(9, 2, 1, 0xA0, 8, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, &g_CondorGoal.x);
+#endif
     CondorInitPanel(10, 1, 2, 0x20, 0x50, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorGoal.x);
     CondorInitPanel(11, 3, 1, 0, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF7, &g_CondorMenuPlace.x);
     CondorInitPanel(12, 3, 1, 0, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF7, &g_CondorMenuPlace.x);
@@ -299,7 +314,11 @@ void CondorInitPanels(void) {
     CondorInitPanel(27, 1, 7, 0, 0x10, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
     CondorInitPanel(28, 2, 1, 0x20, 0x10, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
     CondorInitPanel(29, 2, 1, 0x20, 0x20, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+#ifdef CONDOR_WIDE_TEXT
+    CondorInitPanel(30, 4, 1, 0x20, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+#else
     CondorInitPanel(30, 3, 1, 0x20, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+#endif
     CondorInitPanel(31, 1, 1, 0x10, 0x20, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
     CondorInitPanel(32, 1, 1, 0x10, 0x18, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
     CondorInitPanel(33, 1, 1, 0x10, 0x18, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
@@ -311,8 +330,13 @@ void CondorInitPanels(void) {
     CondorInitPanel(39, 2, 1, 0x60, 0xC0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
     CondorInitPanel(40, 2, 1, 0x60, 0xD0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
     CondorInitPanel(41, 2, 1, 0x60, 0xE0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+#ifdef CONDOR_WIDE_TEXT
+    CondorInitPanel(42, 3, 1, 0xA0, 0x10, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
+    CondorInitPanel(43, 3, 1, 0xD0, 0x10, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
+#else
     CondorInitPanel(42, 3, 1, 0xA0, 0, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
     CondorInitPanel(43, 3, 1, 0xD0, 0, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
+#endif
     CondorInitPanel(44, 3, 1, 0, 0x80, 0, 0, 0x3C0, 0, 0x3C0, 0xF7, NULL);
     CondorInitPanel(45, 4, 2, 0, 0x90, 0, 1, 0x3C0, 0, 0x3C0, 0x1F2, NULL);
     CondorInitPanel(46, 2, 2, 0x20, 0x50, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorGoal.x);
@@ -325,8 +349,16 @@ void CondorInitPanels(void) {
     CondorInitPanel(53, 1, 1, 0xF0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
     CondorInitPanel(54, 1, 1, 0xF0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
     CondorInitPanel(55, 1, 1, 0xF0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+#ifdef CONDOR_WIDE_TEXT
+    CondorInitPanel(56, 3, 1, 0xD0, 0x50, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+#else
     CondorInitPanel(56, 2, 1, 0xE0, 0x50, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+#endif
+#ifdef RETAIL_PAL_DE
+    CondorInitPanel(57, 3, 1, 0xD0, 0x60, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+#else
     CondorInitPanel(57, 2, 1, 0xE0, 0x60, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+#endif
     CondorInitPanel(58, 2, 2, 0x60, 0x10, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, NULL);
     for (i = 0; i < 16; i++) {
         CondorInitPanel(i + 59, 1, 1, i * 16, 0xB0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);

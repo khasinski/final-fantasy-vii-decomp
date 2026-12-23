@@ -8,8 +8,10 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: the target's place
-    s16 height;
-    s16 pad16[3];
+    s16 height; // of a tongue: its length in the scale of the model
+    s16 pad16;
+    s16 distance;
+    s16 kind;
     s16 target;
     s16 pad1E;
 } MagicFrogEffect;
@@ -17,6 +19,7 @@ typedef struct {
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 extern MagicFrogEffect g_BattleEffectSlots[];
+extern MATRIX g_MagicHeading;
 
 void MagicUpdatePath(void);
 

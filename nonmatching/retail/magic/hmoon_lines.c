@@ -7,12 +7,14 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     POLY_FT4* poly = g_MagicPrimBuffer;
     s32 angle = work->swayAngle;
     s32 grey = work->grey;
-    s32 color;
     s32 left;
     s32 right;
+    s32 color;
     s32 sway;
     s32 clut;
     s32 tpage;
+    s32 clutBase;
+    s32 tpageBase;
     s32 i;
 
     work->vertices[0].vx = -0x400;
@@ -37,6 +39,8 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     }
     work->vertices[0].vx += sway;
     work->vertices[1].vx += sway;
+    clutBase = 0x78080000;
+    tpageBase = 0x2C00FF;
     for (i = 0; i < MOON_LINES; i++, poly++) {
         sway = 0;
         if (work->swayWidth != 0) {
@@ -54,15 +58,22 @@ void MagicAddMoonLines(MagicMoonWork* work) {
         work->vertices[1].vy = work->vertices[3].vy;
         work->vertices[2].vy += 8;
         work->vertices[3].vy += 8;
-        clut = (i << 8) + 0x78080000;
-        tpage = (i << 8) + 0x2C00FF;
+        do {
+        } while (0);
+        clut = i << 8;
+        tpage = tpageBase + clut;
+        clut = clut + clutBase;
         *(s32*)&poly->u0 = clut;
         *(s32*)&poly->u1 = tpage;
         *(s32*)&poly->u2 = clut + 0x100;
         *(s32*)&poly->u3 = tpage + 0x100;
-        setlen(poly, 9);
         *(s32*)&poly->r0 = color;
-        setcode(poly, work->semiTrans == 0 ? 0x2C : 0x2E);
+        setlen(poly, 9);
+        if (work->semiTrans) {
+            setcode(poly, 0x2E);
+        } else {
+            setcode(poly, 0x2C);
+        }
         addPrim(&g_cDb->ot[work->otz >> 2], poly);
     }
     g_MagicPrimBuffer = poly;

@@ -1,51 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 
-#include <common.h>
+#include "submar.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad00[0x58];
-    /* 0x58 */ s32 dist;
-    /* 0x5C */ s32 sideDot;
-    /* 0x60 */ s32 fwdDot;
-    /* 0x64 */ u8 pad64[0x18];
-    /* 0x7C */ u32 flags;
-    /* 0x80 */ u8 pad80[0x48];
-} SubmarTorpedoSnd;
-
-typedef struct {
-    /* 0x00 */ u8 pad00[0x9C];
-    /* 0x9C */ u32 soundFlags;
-} SubmarPlayerSnd;
-
-typedef struct {
-    /* 0x00 */ s16 cmd;
-    /* 0x02 */ u16 pad02;
-    /* 0x04 */ s32 param1;
-    /* 0x08 */ s32 param2;
-} SubmarSoundCmd;
-
-extern SubmarTorpedoSnd g_SubmarTorpedoes[32];
-extern SubmarPlayerSnd g_SubmarPlayer;
-extern s32 g_SubmarSinCos[4096];
-extern SubmarSoundCmd g_SubmarSoundCmd;
-
-void SubmarSubmitSound(void);
-
-#ifdef RETAIL_JP
-#define SUB_SND_RANGE 320
-#define SUB_SND_FLAG_ENEMY_TORP 0x800
-#define SUB_SND_FLAG_NEAR_TORP 0x200
-#define SUB_SND_VOL_DIV 4
-#define SUB_SND_PARAM1 2
-#else
-#define SUB_SND_RANGE 256
-#define SUB_SND_FLAG_ENEMY_TORP 0x8000
-#define SUB_SND_FLAG_NEAR_TORP 0x2000
-#define SUB_SND_VOL_DIV 2
-#define SUB_SND_PARAM1 4
-#endif
-
-void SubmarUpdateTorpedoSound(void) {
+void SubUpdateTorpedoSound(void) {
     s32 i;
     s32 count;
     s32 panSum;
@@ -53,19 +10,19 @@ void SubmarUpdateTorpedoSound(void) {
     s32 weight;
     s32 dot;
     s32 pan;
-    SubmarTorpedoSnd* torp;
-    SubmarPlayerSnd* player;
+    SubTorpedo* torp;
+    SubPlayer* player;
 
     count = 0;
     volSum = 0;
     panSum = 0;
     i = 0;
-    player = &g_SubmarPlayer;
-    torp = g_SubmarTorpedoes;
+    player = &g_SubPlayer;
+    torp = g_SubTorpedoes;
     for (; i < 32; i++, torp++) {
         if (torp->flags & 6) {
-            if (torp >= &g_SubmarTorpedoes[16]) {
-                player->soundFlags |= SUB_SND_FLAG_ENEMY_TORP;
+            if (torp >= &g_SubTorpedoes[16]) {
+                player->alerts |= SUB_ALERT_TORPEDO;
             }
             weight = torp->dist;
             weight = SUB_SND_RANGE - weight;
@@ -73,13 +30,13 @@ void SubmarUpdateTorpedoSound(void) {
                 dot = torp->fwdDot;
                 count++;
                 if (dot < -2048 && (torp->flags & 2)) {
-                    player->soundFlags |= SUB_SND_FLAG_NEAR_TORP;
+                    player->alerts |= SUB_ALERT_TORPEDO_NEAR;
                 }
                 if (dot < 0) {
                     dot = -dot;
                 }
                 dot /= 4;
-                pan = g_SubmarSinCos[dot & 0xFFF];
+                pan = g_SubSinCos[dot & 0xFFF];
                 pan >>= 17;
                 if (torp->sideDot < 0) {
                     pan = -pan;
@@ -109,22 +66,22 @@ void SubmarUpdateTorpedoSound(void) {
         if (volSum == 0) {
             volSum = 1;
         }
-        g_SubmarSoundCmd.cmd = 0xA6;
-        g_SubmarSoundCmd.param1 = SUB_SND_PARAM1;
-        g_SubmarSoundCmd.param2 = volSum;
-        SubmarSubmitSound();
+        g_AkaoCmd.opcode = 0xA6;
+        g_AkaoCmd.params[0] = SUB_SND_PARAM1;
+        g_AkaoCmd.params[1] = volSum;
+        AkaoExec();
         panSum += 64;
-        g_SubmarSoundCmd.cmd = 0xAE;
-        g_SubmarSoundCmd.param1 = SUB_SND_PARAM1;
-        g_SubmarSoundCmd.param2 = panSum;
+        g_AkaoCmd.opcode = 0xAE;
+        g_AkaoCmd.params[0] = SUB_SND_PARAM1;
+        g_AkaoCmd.params[1] = panSum;
     } else {
-        g_SubmarSoundCmd.cmd = 0xA6;
-        g_SubmarSoundCmd.param1 = 8;
-        g_SubmarSoundCmd.param2 = 1;
-        SubmarSubmitSound();
-        g_SubmarSoundCmd.cmd = 0xAE;
-        g_SubmarSoundCmd.param1 = 2;
-        g_SubmarSoundCmd.param2 = 64;
+        g_AkaoCmd.opcode = 0xA6;
+        g_AkaoCmd.params[0] = 8;
+        g_AkaoCmd.params[1] = 1;
+        AkaoExec();
+        g_AkaoCmd.opcode = 0xAE;
+        g_AkaoCmd.params[0] = 2;
+        g_AkaoCmd.params[1] = 64;
     }
-    SubmarSubmitSound();
+    AkaoExec();
 }

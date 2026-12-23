@@ -13,6 +13,16 @@ typedef struct {
     VECTOR scale;
 } IfleetRingWork;
 
+// A thing that moves on its own: a spark, a flame of the breath.
+typedef struct {
+    s16 state; // EFFECT_DONE at the end
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 scale;
+    s16 pad16[5];
+} IfleetEffect;
+
 extern MATRIX g_MagicPlace;
 extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicPillarModel;

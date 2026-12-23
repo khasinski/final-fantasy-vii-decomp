@@ -3,6 +3,10 @@
 
 // A frame of the battle, and how it ends.
 
+// Runs when a file has been read; there is nothing to do.
+void CondorFileLoaded(void) {
+}
+
 void CondorStopBattleSfx(void) {
     CONDOR_STOP_CHANNEL(0x28);
     CONDOR_STOP_CHANNEL(0x29);

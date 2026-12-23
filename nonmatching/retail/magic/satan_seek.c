@@ -1,8 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "satan_seek.h"
+#include "../../../src/retail/magic/satan.h"
+
+extern s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
+extern void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 // Turns the spirit towards its target by no more than it can, and moves it on.
-void MagicMoveSpirit(MagicSpirit* spirit) {
+void MagicMoveSpirit(SatanSpirit* spirit) {
     VECTOR axis;
     VECTOR flatAxis;
     MATRIX turn;
@@ -22,7 +25,8 @@ void MagicMoveSpirit(MagicSpirit* spirit) {
         spirit->flags &= ~(SPIRIT_ARRIVED | SPIRIT_NEAR);
     }
     spirit->distance = length;
-    spirit->lastSpeed = length = spirit->speed;
+    length = spirit->speed;
+    spirit->lastSpeed = length;
     angle = MagicGetRotationAxis(&spirit->direction, &spirit->toTarget, &axis);
     spirit->wantedTurn = angle;
     if (spirit->flags & SPIRIT_LIMIT_TURN) {

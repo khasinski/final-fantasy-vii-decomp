@@ -6,6 +6,17 @@ static inline void CondorAddOffset(u_long* ot, CondorOffset* offset) {
     AddPrim(ot, &offset->prim);
 }
 
+// What is drawn from here on moves with the map.
+static inline void CondorAddMapOffset(s32 depth, s32 slot, u16 x, u16 y) {
+    x = -(g_CondorDrawnCamX + x);
+    g_CondorDrawBuf->offsets[slot].pos[0] = x;
+    g_CondorDrawBuf->offsets[slot].pos[1] = y - g_CondorDrawnCamY + g_CondorScreenY;
+    CondorAddOffset(&g_CondorDrawBuf->ot[depth], &g_CondorDrawBuf->offsets[slot]);
+}
+
+// Only the place of the shared AddPrim call at 0x19B20 differs: the original keeps the copy of the
+// first panel (44). Any dead store after panels 1 and 46 gives that too, so it proves nothing.
+
 // Draws one frame. The things on the map are drawn around the middle of the view.
 void CondorDrawScene(void) {
     CondorExplosion* explosion;
@@ -159,21 +170,15 @@ void CondorDrawScene(void) {
         CondorDrawNavDebug(&g_CondorDrawBuf->ot[0xFFE], g_CondorBufIdx);
         break;
     }
-    g_CondorDrawBuf->offsets[4].pos[0] = -(g_CondorDrawnCamX + 0xFFA0);
-    g_CondorDrawBuf->offsets[4].pos[1] = (u16)(0x188 - g_CondorDrawnCamY) + g_CondorScreenY;
-    CondorAddOffset(&g_CondorDrawBuf->ot[2], &g_CondorDrawBuf->offsets[4]);
+    CondorAddMapOffset(2, 4, -0x60, 0x188);
     CondorDrawUnits(g_CondorDrawBuf->ot, g_CondorBufIdx);
     g_CondorEffectDepth = 0;
     CondorDrawEffects(g_CondorDrawBuf->ot, g_CondorBufIdx);
     g_CondorDrawBuf->offsets[0].pos[0] = 0;
     g_CondorDrawBuf->offsets[0].pos[1] = g_CondorScreenY;
     CondorAddOffset(&g_CondorDrawBuf->ot[0xFFF], &g_CondorDrawBuf->offsets[0]);
-    g_CondorDrawBuf->offsets[1].pos[0] = -(g_CondorDrawnCamX + 0xFFA0);
-    g_CondorDrawBuf->offsets[1].pos[1] = (u16)(0x188 - g_CondorDrawnCamY) + g_CondorScreenY;
-    CondorAddOffset(&g_CondorDrawBuf->ot[0xFFE], &g_CondorDrawBuf->offsets[1]);
-    g_CondorDrawBuf->offsets[2].pos[0] = -(g_CondorDrawnCamX + 0xFFA0);
-    g_CondorDrawBuf->offsets[2].pos[1] = (u16)(0x188 - g_CondorDrawnCamY) + g_CondorScreenY;
-    CondorAddOffset(&g_CondorDrawBuf->ot[2], &g_CondorDrawBuf->offsets[2]);
+    CondorAddMapOffset(0xFFE, 1, -0x60, 0x188);
+    CondorAddMapOffset(2, 2, -0x60, 0x188);
     g_CondorDrawBuf->offsets[3].pos[0] = 0;
     g_CondorDrawBuf->offsets[3].pos[1] = g_CondorScreenY;
     CondorAddOffset(&g_CondorDrawBuf->ot[0], &g_CondorDrawBuf->offsets[3]);
@@ -182,7 +187,7 @@ void CondorDrawScene(void) {
     CondorAddOffset(&g_CondorDrawBuf->ot[g_CondorEffectDepth + 32], &g_CondorDrawBuf->offsets[5]);
     explosion = g_CondorExplosions;
     poly = g_CondorDrawBuf->expPolys;
-    for (i = 0; i < 8; i++, explosion++, poly++) {
+    for (i = 0; i < 8; explosion++, i++, poly++) {
         if (explosion->step != 0xFF) {
             if (explosion->unitClass == 7) {
                 CondorDrawSmoke(poly, explosion);

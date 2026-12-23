@@ -11,6 +11,11 @@
 #define CONDOR_RING 52 // the first of the soldiers to choose from
 #define CONDOR_UNITS 70    // and then what they throw and the range that is shown
 
+// These translations have longer words in the pictures of the panels.
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define CONDOR_WIDE_TEXT
+#endif
+
 // Places of the files in memory.
 #define CONDOR_DATA 0x80180000 // starts with the offsets of its parts
 #define CONDOR_SOUNDS 0x80188000
@@ -694,6 +699,7 @@ static inline u16 CondorFindFreeUnit(s32 start, s32 end) {
 // The pictures of the texts, in rows of 32 words.
 typedef u32 CondorPicture[32];
 #define CONDOR_TEXTS ((CondorPicture*)0x80190040)
+#define CONDOR_NO_NAME 14 // the text for no unit
 #define CONDOR_NAMES ((CondorPicture*)0x80199040)
 #define CONDOR_DIGITS ((CondorPicture*)0x80198880)
 #define CONDOR_PORTRAITS 0x801A8040

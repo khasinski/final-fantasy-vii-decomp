@@ -1,23 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "kona.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 radius;
-    s16 scale;
-    s16 kind;
-    s16 target;
-    s16 caster;
-} MagicPowderEffect;
-
-extern MagicPowderEffect g_BattleEffectSlots[];
-extern s16 g_MagicFlashDone;
 extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[];

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>64 zmienne przed wyścigiem · Archiwum FFVII PSX</title>
+<style>
+:root{--ink:#152b34;--paper:#f6f5ee;--fg:#31464a;--sub:#556667;--line:#c8cec5;--teal:#006e63;--mint:#6be0c3;--orange:#b1411a;--mono:"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.58 system-ui,sans-serif}
+main{width:min(1060px,91vw);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:23px 0;font:700 13px var(--mono);letter-spacing:.04em}
+header{border-bottom:2px solid}a{color:var(--teal);text-underline-offset:4px}h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(38px,6.6vw,78px)/1.07 Georgia,serif;letter-spacing:-.043em;max-width:16ch}
+h2{font-size:clamp(32px,4.7vw,53px);max-width:26ch}h3{font-size:20px;line-height:1.3}
+p{color:var(--fg);max-width:70ch;margin:14px 0}section{border-bottom:1px solid var(--line);padding:48px 0}
+.tag,code,small,button,output,summary{font:14px/1.5 var(--mono)}.tag{display:block;color:var(--teal);font-weight:bold;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.lead{font-size:clamp(18px,2.1vw,22px);max-width:60ch;margin-bottom:28px}.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+.demo{background:var(--ink);padding:clamp(16px,3vw,30px);color:var(--paper);display:grid;gap:22px;grid-template-columns:1fr 1fr;align-items:center}
+.demo p,.demo small{color:#c6d9d4}.demo .tag,output{color:var(--mint)}output{font-size:16px}
+#screen{background:#071418;padding:22px 10%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(16,1fr);grid-auto-flow:column;position:relative}
+#screen span{font:600 clamp(14px,1.55vw,19px)/1.34 var(--mono);color:#e0e9e9;text-align:right;padding:0 12%}
+#screen .selected{color:#091d24;background:var(--mint)}#screen.closed::after{content:"Koniec edycji";position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,20,24,.94);font:18px var(--mono)}
+button{cursor:pointer;border:1px solid #6b9094;background:transparent;color:inherit;padding:9px 12px}
+button:enabled:hover,button:focus-visible{background:var(--mint);color:var(--ink)}button:focus-visible{outline:2px solid white;outline-offset:3px}button:disabled{opacity:.42;cursor:default}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}small{display:block;color:var(--sub)}
+details{margin-top:22px}summary{cursor:pointer;color:var(--teal);font-weight:700}table{width:100%;border-collapse:collapse;font:14px/1.6 var(--mono);margin:14px 0}
+td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}.quote,.stat{padding:24px;background:#fffefa;border-top:4px solid var(--teal)}
+.quote:last-child{border-color:var(--orange)}.quote:last-child .tag{color:var(--orange)}blockquote{font:26px/1.3 Georgia,serif;margin:16px 0;min-height:2.6em}
+.bar{margin:14px 0 7px;background:#d9e3da;height:12px}.bar i{display:block;height:100%;background:var(--teal)}strong{font-weight:700}
+@media(max-width:720px){.demo,.two{grid-template-columns:1fr}.demo{gap:20px}#screen{padding:16px 12%}section{padding:34px 0}td,th{font-size:12px}blockquote{min-height:0}}
+.pool{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:14px 0}
+.pool i{display:block;aspect-ratio:2;background:#d9e3da}
+.pool .valid{background:var(--teal)}.pool .extra{background:var(--orange)}
+select{width:100%;font:inherit;line-height:1.6;border:1px solid var(--sub);padding:10px;background:#fffefa;color:inherit}
+#prizePicker{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:16px 0}
+#verdict{display:block;color:var(--ink);font-weight:bold}
+.mask{font:clamp(15px,3.8vw,25px)/2.4 var(--mono);white-space:nowrap;margin:6px 0 16px}.mask b{background:var(--teal);color:white;padding:5px 2px}.quote:last-child .mask b{background:var(--orange)}
+.hist{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:12px 0 0;align-items:end;border-bottom:1px solid var(--sub);height:140px}
+.hist span{text-align:center;font:14px/1.6 var(--mono)}.hist i{display:block;background:var(--teal)}
+.course:last-child .hist i{background:var(--orange)}.axis{display:flex;justify-content:space-between;font:12px/2 var(--mono);color:var(--sub)}
+</style>
+<main>
+<header><a href="index.html">← Reaktor nr 1</a><span>FFVII / PSX · 8 wydań</span></header>
+<section>
+<span class="tag">01 · CHOCOBO · narzędzia deweloperskie</span>
+<h1>64 zmienne przed wyścigiem</h1>
+<p class="lead">W każdej z ośmiu wersji wyścigów chocobo znajduje się prosty edytor. Wyświetla początek trzeciego banku zmiennych gry i pozwala zmieniać każdy bajt osobno.</p>
+<div class="demo">
+<div id="screen" aria-hidden="true"></div>
+<div>
+<span class="tag">Rekonstrukcja z kodu</span>
+<h3>Przesuń kursor i zmień wartość</h3>
+<p>Gra odczytuje kolumny od góry do dołu. Po ostatnim polu wraca do pierwszego. Zmniejsz zero, aby zobaczyć, jak licznik przechodzi na 255.</p>
+<output id="readout" aria-live="polite"></output>
+<div class="keys">
+<button data-key="left">← Wstecz</button><button data-key="right">Dalej →</button>
+<button data-key="dec">× Odejmij</button><button data-key="inc">○ Dodaj</button>
+<button data-key="exit">Select</button><button data-key="reset">Od nowa</button>
+</div>
+<small>Użyj przycisków lub klawiszy ← → X O i Esc. Przykład startuje od zer. Kolory i wielkość cyfr są umowne. Strona działa wyłącznie na lokalnej kopii przykładowych danych.</small>
+</div>
+</div>
+<p>W grze te pola mają konkretne zastosowania. Bajt 17 wybiera kolory chocobo gracza, a bajt 22 może podmienić paletę drugiego zawodnika. Edytor modyfikuje pamięć gry. Sama funkcja nie zapisuje zmian na kartę pamięci.</p>
+<details><summary>Adresy funkcji i sposób weryfikacji</summary>
+<table><thead><tr><th>Wydanie</th><th>Adres w RAM</th><th>Rozmiar</th></tr></thead><tbody>
+<tr><td>USA</td><td>0x800A9A94</td><td>768 B</td></tr>
+<tr><td>JP</td><td>0x800A9AA8</td><td>768 B</td></tr>
+<tr><td>JP International</td><td>0x800AA44C</td><td>768 B</td></tr>
+<tr><td>PAL EN</td><td>0x800A9AA8</td><td>768 B</td></tr>
+<tr><td>PAL FR</td><td>0x800AA35C</td><td>768 B</td></tr>
+<tr><td>PAL DE</td><td>0x800AA344</td><td>768 B</td></tr>
+<tr><td>PAL ES</td><td>0x800AA344</td><td>768 B</td></tr>
+<tr><td>PAL ES rev. 1</td><td>0x800AA344</td><td>768 B</td></tr>
+</tbody></table>
+<p>Po ponownym skompilowaniu i podlinkowaniu kodu C uzyskano wszystkie 768 bajtów w każdym wydaniu. W MAIN i CHOCOBO sprawdzono skoki <code>j</code> i <code>jal</code>, wyrównane wskaźniki i pary instrukcji składające adres. W samej nakładce sprawdzono też skoki względne do początku funkcji. Brak takich odwołań sugeruje pozostałość po testach. Nadal możliwe jest wywołanie przez adres wyliczony podczas działania programu.</p>
+</details>
+</section>
+<section>
+<span class="tag">02 · SAVEMENU · lokalizacja</span>
+<h2>Instrukcja dla redaktora trafiła na płytę</h2>
+<p>Po błędzie zapisu obie wersje pobierają czwarty wpis z tej samej tabeli. Angielska wersja PAL zawiera prośbę o zmianę tekstu. Zachowano nawet cudzysłów wokół proponowanego komunikatu.</p>
+<div class="two">
+<div class="quote"><span class="tag">USA</span><blockquote lang="en">No enough memory left on Memory card.</blockquote><small>Wywołanie okna → 0x8001F6C0</small></div>
+<div class="quote"><span class="tag">PAL EN</span><blockquote lang="en">Please change this to “Memory card full”</blockquote><small>Wywołanie okna → 0x8001F6DC</small></div>
+</div>
+<p>W obu przypadkach instrukcja pod adresem <code>0x801D158C</code> przekazuje do okna wskaźnik <code>0x801E3440</code> i numer palety 7. Tekst pochodzi z SAVEMENU. Nie sprawdzono, czy na ekranie mieści się cały napis.</p>
+</section>
+<section>
+<span class="tag">03 · NAMEMENU · dane postaci</span>
+<h2>Sephiroth zyskał 13 punktów zręczności</h2>
+<p>Różnica dotyczy rekordu 10 w tabeli początkowych parametrów postaci. Procedura przywracania postaci z tego menu korzysta z innych rekordów, dla Cait Sitha i Vincenta. Sam wpis nie dowodzi zmiany statystyk Sephirotha podczas walki.</p>
+<div class="two">
+<div class="stat"><strong>Previews i pierwsze JP</strong><div class="bar"><i style="width:80%"></i></div><small>52 punkty · 0x34</small></div>
+<div class="stat"><strong>International, USA i PAL</strong><div class="bar"><i style="width:100%"></i></div><small>65 punktów · 0x41</small></div>
+</div>
+</section>
+<section>
+<span class="tag">04 · JET · punktacja</span>
+<h2>Co się dzieje po zdobyciu 10 000 punktów?</h2>
+<p>W pierwszym japońskim wydaniu funkcja przyznająca punkty pozostawia wynik bez ograniczenia do czterech cyfr. W późniejszych wydaniach sprawdza jeszcze, czy wynik przekroczył 9999, i w takim przypadku obniża go do tego progu.</p>
+<table><thead><tr><th>Wydanie</th><th>Przed trafieniem</th><th>Po dodaniu 50</th></tr></thead><tbody>
+<tr><td>JP</td><td>9980</td><td>10 030</td></tr>
+<tr><td>JP International, USA i PAL</td><td>9980</td><td>9999</td></tr>
+</tbody></table>
+<small>Przykład obliczony z kodu JetObjectAwardPoints. Dotyczy wyniku w pamięci, bez założeń o tym, jak gra rysuje piątą cyfrę.</small>
+</section>
+<section>
+<span class="tag">05 · CHOCOBO · nagrody klasy C</span>
+<h2>Dwie zmiany dają 22 nowe zestawy nagród</h2>
+<p>W japońskich wydaniach oba wpisy Phoenix Down zajmują jedyne miejsce dla nagrody specjalnej. W USA i PAL jeden z nich stał się zwykłą nagrodą. W tej samej tabeli pojawiła się Potion. Dzięki temu Phoenix Down może wystąpić obok Ether, a nawet obok nowej Potion.</p>
+<div class="two">
+<div class="stat"><strong>JP i JP International</strong><div class="pool" id="poolJP" aria-hidden="true"></div><small>28 zestawów · 9 wpisów w tabeli</small></div>
+<div class="stat"><strong>USA i PAL</strong><div class="pool" id="poolUSA" aria-hidden="true"></div><small>50 zestawów · 10 wpisów w tabeli</small></div>
+</div>
+<p>Każdy kolorowy prostokąt oznacza jedną dozwoloną trójkę przedmiotów. Pomarańczowe pola pokazują dodatkowe kombinacje. Szare zostawiono dla porównania skali.</p>
+<h3>Sprawdź własny zestaw</h3>
+<div id="prizePicker"></div>
+<output id="verdict" aria-live="polite"></output>
+<details><summary>Jak policzyliśmy kombinacje</summary>
+<p>Funkcja <code>ChocoboSetPrizeTable</code> odrzuca powtórzone nazwy i kolejną nagrodę z ustawioną flagą w czwartym bajcie wpisu. W klasie C żaden wpis nie wymaga premii. Przejrzeliśmy wszystkie trójki, łącząc identyczne zestawy niezależnie od kolejności i sposobu wylosowania Phoenix Down.</p>
+<p>Liczymy zestawy dopuszczane przez te reguły. Szanse ich wylosowania mogą być różne. Wśród 50 zestawów jest 10 z Potion i 22 z Phoenix Down. W wydaniach japońskich Phoenix Down pojawia się w 6 z 28 zestawów.</p>
+<table><thead><tr><th>Wydanie</th><th>Tabela w RAM</th><th>Wpisy</th></tr></thead><tbody>
+<tr><td>JP</td><td>0x800B2410</td><td>9</td></tr>
+<tr><td>JP International</td><td>0x800B2D78</td><td>9</td></tr>
+<tr><td>USA</td><td>0x800B23C0</td><td>10</td></tr>
+<tr><td>PAL EN</td><td>0x800B23D4</td><td>10</td></tr>
+<tr><td>PAL FR</td><td>0x800B2CA0</td><td>10</td></tr>
+<tr><td>PAL DE i obie ES</td><td>0x800B2C7C</td><td>10</td></tr>
+</tbody></table>
+</details>
+</section>
+<section>
+<span class="tag">06 · CHOCOBO · drugi kontroler</span>
+<h2>Drugi pad może zmienić jeźdźca</h2>
+<p>Gra podczas inicjalizacji sprawdza jednoczesne wciśnięcie △ ○ × □ na drugim kontrolerze. Dodatkowy przycisk zmienia bajt 6 w tym samym banku zmiennych, który pokazuje edytor. W trybie, w którym gracz sam startuje w wyścigu, gra dodaje do tego bajtu 6 i wybiera model pierwszego jeźdźca.</p>
+<div class="two">
+<div class="stat"><strong>△ ○ × □ + R1</strong><h3>Bajt 6 = 1 → model 7</h3><small>Pierwszy warunek · maska 0x08</small></div>
+<div class="stat"><strong>△ ○ × □ + R2</strong><h3>Bajt 6 = 2 → model 8</h3><small>Drugi warunek · maska 0x02</small></div>
+</div>
+<p>Gdy oba przyciski są wciśnięte, drugi zapis nadpisuje pierwszy. W trybie obserwatora gra wybiera model 10 bez względu na ten bajt. Kod skrótu nie uruchamia edytora.</p>
+<details><summary>Jak odtworzyć ścieżkę w kodzie</summary>
+<p><code>InputReadPadsRaw</code> umieszcza dane drugiego kontrolera w górnych 16 bitach. <code>ChocoboRaceInit</code> przesuwa wynik o 16 bitów i sprawdza maskę 0xF0. W każdym wydaniu wskazany bajt leży pod adresem <code>Savemap + 0xDAA</code>. W tabeli podano miejsce wywołania funkcji odczytu i instrukcję pobierającą bajt podczas wyboru modelu.</p>
+<table><thead><tr><th>Wydanie</th><th>Odczyt pada</th><th>Wybór modelu</th></tr></thead><tbody>
+<tr><td>JP</td><td>0x800A16B4</td><td>0x800A240C</td></tr>
+<tr><td>JP International</td><td>0x800A16EC</td><td>0x800A2A50</td></tr>
+<tr><td>USA</td><td>0x800A16B8</td><td>0x800A2498</td></tr>
+<tr><td>PAL EN</td><td>0x800A16B8</td><td>0x800A24AC</td></tr>
+<tr><td>PAL FR, DE i obie ES</td><td>0x800A16EC</td><td>0x800A2A68</td></tr>
+</tbody></table>
+<p>To wynik analizy kodu. Nie testowaliśmy czasu wciśnięcia przycisków na konsoli ani wyglądu poszczególnych modeli.</p>
+</details>
+</section>
+<section>
+<span class="tag">07 · CHOCOBO · kamera</span>
+<h2>Te same trasy, inna praca kamery</h2>
+<p>Porównaliśmy po rozpakowaniu obie tabele segmentów w CHOCOBO.DAT. Na każdej z ośmiu płyt dłuższa tabela zawiera 1181 rekordów, a krótsza 945. Każdy rekord ma 24 bajty i obejmuje oba brzegi toru. Zawartość każdej tabeli jest identyczna między wydaniami.</p>
+<p>W funkcji ustawiającej widok japoński oryginał przekazuje położenie kamery i punkt, na który patrzy, bezpośrednio do obliczeń. W pozostałych wydaniach oba punkty zbliżają się do celu przy każdym wywołaniu. Dla X i Z pokonują jedną czwartą pozostałej odległości, dla Y jedną ósmą. Flaga natychmiastowej zmiany ujęcia omija to opóźnienie.</p>
+<div class="stat">
+<h3>Skok celu z 0 do 256 jednostek</h3>
+<svg viewBox="0 0 640 300" role="img" aria-label="Po 8 aktualizacjach JP osiąga 256, późniejsze wersje 229 w poziomie i 165 w pionie" style="width:100%;display:block;margin-top:12px">
+<g stroke="#d1d9d5"><path d="M56 30H610M56 130H610M56 230H610"/></g>
+<g fill="#31464a" font-family="monospace" font-size="18"><text x="12" y="36">256</text><text x="12" y="136">128</text><text x="34" y="236">0</text>
+<text x="50" y="256">0</text><text x="187" y="256">4</text><text x="326" y="256">8</text><text x="459" y="256">12</text><text x="596" y="256">16</text><text x="332" y="288" text-anchor="middle">Kolejne wywołania funkcji</text></g>
+<polyline points="56,230.0 90.625,30.0 125.25,30.0 159.875,30.0 194.5,30.0 229.125,30.0 263.75,30.0 298.375,30.0 333,30.0 367.625,30.0 402.25,30.0 436.875,30.0 471.5,30.0 506.125,30.0 540.75,30.0 575.375,30.0 610,30.0" fill="none" stroke="#152b34" stroke-width="4" />
+<polyline points="56,230.0 90.625,180.0 125.25,142.5 159.875,114.4 194.5,93.3 229.125,77.7 263.75,65.9 298.375,57.3 333,51.1 367.625,46.4 402.25,42.5 436.875,39.4 471.5,37.0 506.125,35.5 540.75,34.7 575.375,33.9 610,33.1" fill="none" stroke="#006e63" stroke-width="4" />
+<polyline points="56,230.0 90.625,205.0 125.25,183.1 159.875,164.4 194.5,148.0 229.125,133.9 263.75,121.4 298.375,110.5 333,101.1 367.625,92.5 402.25,84.7 436.875,78.4 471.5,73.0 506.125,68.3 540.75,63.6 575.375,59.7 610,56.6" fill="none" stroke="#b1411a" stroke-width="4" stroke-dasharray="7 4"/>
+</svg>
+<div class="row"><strong>JP · wszystkie osie</strong><strong style="color:var(--teal)">Późniejsze · X i Z</strong><strong style="color:var(--orange)">Późniejsze · Y</strong></div>
+</div>
+<p>Po ośmiu wywołaniach na wykresie widać odpowiednio 256, 229 i 165 jednostek. Przykład używa dzielenia całkowitego z gry. Pokazuje pojedynczy etap ustawiania widoku przy stałym celu, bez przełączenia ujęcia.</p>
+<details><summary>Adresy procedury ustawiania kamery</summary>
+<table><thead><tr><th>Wydanie</th><th>Adres</th><th>Rozmiar</th></tr></thead><tbody>
+<tr><td>JP</td><td>0x800A8804</td><td>256 B</td></tr>
+<tr><td>USA</td><td>0x800A869C</td><td>676 B</td></tr>
+<tr><td>JP International</td><td>0x800A9054</td><td>676 B</td></tr>
+<tr><td>PAL EN</td><td>0x800A86B0</td><td>676 B</td></tr>
+<tr><td>PAL FR</td><td>0x800A8F64</td><td>676 B</td></tr>
+<tr><td>PAL DE i obie ES</td><td>0x800A8F4C</td><td>676 B</td></tr>
+</tbody></table>
+<p>W pierwszym JP plik CHOCOBO.DAT jest w katalogu FIELD i zawiera surowe zasoby. Pozostałe wydania korzystają z katalogu MINI i kompresji LZS. Porównanie dotyczy samych tabel segmentów. Tekstury w lokalizacjach PAL różnią się między sobą.</p>
+</details>
+</section>
+<section id="earth-harp">
+<span class="tag">08 · ITEMMENU · Earth Harp</span>
+<h2>Co zrobiłaby harfa, gdyby menu pozwoliło jej użyć?</h2>
+<p class="lead">W USA i wszystkich pięciu wydaniach PAL po wybraniu Earth Harp gra mogłaby ustawić Cait Sithowi i Vincentowi poziom 1 oraz 16 777 215 punktów doświadczenia. Wcześniejszy test blokuje tę ścieżkę. W obu japońskich wydaniach samego fragmentu kodu brak.</p>
+<div class="two">
+<div class="quote">
+<span class="tag">Potion · 0x00</span>
+<div class="mask">1111 1111 1111 1<b>0</b>00</div>
+<h3>0xFFF8 &amp; 4 = 0</h3>
+<p>Menu przepuszcza przedmiot do dalszych testów. Nadal trzeba wskazać odpowiedni cel.</p>
+</div>
+<div class="quote">
+<span class="tag">Earth Harp · 0x67</span>
+<div class="mask">1111 1111 1111 1<b>1</b>11</div>
+<h3>0xFFFF &amp; 4 = 4</h3>
+<p>Gra odrzuca wybór, zanim porówna numer przedmiotu z 0x67. W JP maska ma wartość 0xFFFE, ale zaznaczony bit jest taki sam.</p>
+</div>
+</div>
+<p>Wyróżniony bit zakazuje użycia z menu poza walką. Obie maski pochodzą z danych na płycie USA.</p>
+<details>
+<summary>Jak odtworzyć wynik i sprawdzić zapisy do pamięci</summary>
+<p>W piątym rozpakowanym bloku KERNEL.BIN każdy rekord zajmuje 28 bajtów. Maska leży 10 bajtów od początku rekordu, więc dla Earth Harp jej adres w bloku to <code>103 × 28 + 10 = 0xB4E</code>. Funkcja pod <code>0x801D0DCC</code> dodaje ograniczenia tylko dla identyfikatorów 0x46 i 0x62.</p>
+<table>
+<thead><tr><th>ITEMMENU</th><th>Test bitu</th><th>Stała 0x67</th></tr></thead>
+<tbody>
+<tr><td>USA, PAL EN/DE/FR</td><td>801D1B0C</td><td>801D1B1C</td></tr>
+<tr><td>PAL ES, obie rewizje</td><td>801D1ADC</td><td>801D1AEC</td></tr>
+<tr><td>JP, JP International</td><td colspan="2">Brak obsługi harfy</td></tr>
+</tbody>
+</table>
+<p>Za porównaniem jest wywołanie dźwięku 0x107 oraz dziesięć zapisów do dwóch rekordów postaci. Offsety liczymy od początku każdego rekordu w pamięci gry.</p>
+<table>
+<thead><tr><th>Pole</th><th>Cait Sith</th><th>Vincent</th></tr></thead>
+<tbody>
+<tr><td>+0 · ID</td><td>6</td><td>7</td></tr>
+<tr><td>+1 · poziom</td><td>1</td><td>1</td></tr>
+<tr><td>+14 · poziom Limit</td><td>1</td><td>1</td></tr>
+<tr><td>+15 · pasek Limit</td><td>255</td><td>255</td></tr>
+<tr><td>+60 · EXP</td><td>0xFFFFFF</td><td>0xFFFFFF</td></tr>
+</tbody>
+</table>
+<p>To wynik analizy kodu i domyślnych tabel z ośmiu płyt. Nie ustaliliśmy, do czego twórcy używali tej ścieżki ani jak gra zareagowałaby na taką kombinację poziomu i doświadczenia.</p>
+</details>
+</section>
+<section id="track-lists">
+<span class="tag">09 · CHOCOBO · geometria</span>
+<h2>70 rekordów poza listami rysowania</h2>
+<p class="lead">Na obu trasach są elementy, do których nie odsyła ani jedno polecenie rysowania. W ośmiu wydaniach te same rekordy pozostają poza listami. Najwięcej skupia się przy końcu numeracji segmentów.</p>
+<div class="two">
+<div class="stat course">
+<h3>Trasa A · 38 pominiętych rekordów</h3>
+<div class="hist" role="img" aria-label="Liczby rekordów w kolejnych dziesiątych częściach tabeli segmentów wynoszą 0, 5, 0, 0, 0, 7, 2, 1, 1, 22">
+<span>0<i style="height:0px"></i></span>
+<span>5<i style="height:25px"></i></span>
+<span>0<i style="height:0px"></i></span>
+<span>0<i style="height:0px"></i></span>
+<span>0<i style="height:0px"></i></span>
+<span>7<i style="height:35px"></i></span>
+<span>2<i style="height:10px"></i></span>
+<span>1<i style="height:5px"></i></span>
+<span>1<i style="height:5px"></i></span>
+<span>22<i style="height:110px"></i></span>
+</div>
+<div class="axis"><span>Segment 0</span><span>1180</span></div>
+</div>
+<div class="stat course">
+<h3>Trasa B · 32 pominiętych rekordów</h3>
+<div class="hist" role="img" aria-label="Liczby rekordów w kolejnych dziesiątych częściach tabeli segmentów wynoszą 0, 0, 0, 0, 1, 1, 3, 1, 8, 18">
+<span>0<i style="height:0px"></i></span>
+<span>0<i style="height:0px"></i></span>
+<span>0<i style="height:0px"></i></span>
+<span>0<i style="height:0px"></i></span>
+<span>1<i style="height:5px"></i></span>
+<span>1<i style="height:5px"></i></span>
+<span>3<i style="height:15px"></i></span>
+<span>1<i style="height:5px"></i></span>
+<span>8<i style="height:40px"></i></span>
+<span>18<i style="height:90px"></i></span>
+</div>
+<div class="axis"><span>Segment 0</span><span>944</span></div>
+</div>
+</div>
+<p>Każdy słupek obejmuje jedną dziesiątą tabeli segmentów. Przypisaliśmy środek każdego elementu do najbliższego punktu pierwszej krawędzi toru w 3D. To przybliżenie położenia. Odległości między segmentami mogą być różne.</p>
+<table>
+<thead><tr><th>Pominięte / wszystkie</th><th>Trasa A</th><th>Trasa B</th></tr></thead>
+<tbody>
+<tr><td>Trójkąty</td><td>33 / 7136</td><td>31 / 5989</td></tr>
+<tr><td>Czworokąty</td><td>3 / 4713</td><td>0 / 4157</td></tr>
+<tr><td>Sprite’y</td><td>2 / 255</td><td>1 / 90</td></tr>
+</tbody>
+</table>
+<p>Na trasie B 31 trójkątów ma 20 różnych zestawów wierzchołków. Po złączeniu powtórzeń zostaje łącznie 59 układów współrzędnych na obu trasach. Wszystkie pominięte wielokąty mają niezerowe pole. Żaden nie ma też takiego samego zestawu wierzchołków jak wielokąt z listy.</p>
+<details>
+<summary>Jak odróżniliśmy pominięcie od duplikatu</summary>
+<p>W USA funkcja pod <code>0x800A2BD4</code> odczytuje indeks polecenia z tablicy wskazanej przez pole +0x1C nagłówka trasy. Pole +0x20 prowadzi do strumienia poleceń. Do znacznika <code>0xFFFFFFFF</code> jest ich 15 415 na trasie A i 12 169 na B. Bity 16–23 wybierają rodzaj elementu (0, 1 lub 33), a dolne 16 bitów wskazuje rekord w jego tabeli.</p>
+<p>Policzyliśmy odwołania w całym strumieniu, również poza aktualnym polem widzenia kamery. Współrzędne porównaliśmy bez względu na kolejność wierzchołków i kolor. Wynik dotyczy tej ścieżki rysowania. Nie wyklucza wykorzystania danych w innych funkcjach gry.</p>
+<p>Po przygotowaniu ośmiu płyt poleceniem <code>make verify-retail</code> uruchom <code style="overflow-wrap:anywhere">.venv/bin/python tools/scripts/test_retail_findings.py</code>. Test sprawdza też maski i kod Earth Harp.</p>
+</details>
+</section>
+<footer><span>Analiza kodu i danych płyt PSX</span><a href="regions.html">Mapa zgodności wersji →</a></footer>
+</main>
+<script>
+const bytes = new Uint8Array(64);
+const screenBox = document.querySelector('#screen');
+const readout = document.querySelector('#readout');
+const buttons = document.querySelectorAll('button[data-key]');
+const cells = Array.from(bytes, () => screenBox.appendChild(document.createElement('span')));
+let cursor = 0;
+let closed = false;
+function display() {
+  cells.forEach((cell, i) => {
+    cell.textContent = bytes[i];
+    cell.classList.toggle('selected', i === cursor);
+  });
+  screenBox.classList.toggle('closed', closed);
+  readout.textContent = closed ? 'Select · edytor zamknięty' : 'Bajt ' + cursor + ' / 63 · wartość ' + bytes[cursor];
+  buttons.forEach(b => b.disabled = closed && b.dataset.key !== 'reset');
+}
+function press(key) {
+  if (closed && key !== 'reset') return;
+  if (key === 'left') cursor = (cursor + 63) % 64;
+  if (key === 'right') cursor = (cursor + 1) % 64;
+  if (key === 'inc') bytes[cursor]++;
+  if (key === 'dec') bytes[cursor]--;
+  if (key === 'exit') closed = true;
+  if (key === 'reset') {
+    closed = false;
+    cursor = 0;
+    bytes.fill(0);
+  }
+  display();
+}
+buttons.forEach(b => b.addEventListener('click', () => press(b.dataset.key)));
+document.addEventListener('keydown', event => {
+  if (event.target.tagName === 'SELECT' || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  const command = {arrowleft:'left', arrowright:'right', o:'inc', x:'dec', escape:'exit'}[event.key.toLowerCase()];
+  if (command) {
+    event.preventDefault();
+    press(command);
+  }
+});
+display();
+</script>
+
+<script>
+(() => {
+  const names = ['Hi-Potion','Ether','Hyper','Tranquilizer','Phoenix Down','Bolt Plume','Fire Fang','Antarctic Wind','Potion'];
+  // Each number is the index of a label. A star consumes the one exclusive slot.
+  function combinations(west) {
+    const rows = ['0*','1*','2','3',west ? '4' : '4*','5*','6','7','4*'];
+    if (west) rows.push('8*');
+    const sets = new Set();
+    function draw(ids, locked) {
+      if (ids.length === 3) {
+        sets.add(ids.slice().sort().join());
+        return;
+      }
+      for (const [id, star] of rows) {
+        if (ids.includes(id) || (locked && star)) continue;
+        draw([...ids,id], locked || star);
+      }
+    }
+    draw([], false);
+    return sets;
+  }
+  const jp = combinations(false), usa = combinations(true);
+  for (const id of ['poolJP','poolUSA']) {
+    const box = document.getElementById(id);
+    for (let i=0; i<usa.size; i++) {
+      const tile = document.createElement('i');
+      tile.className = i<jp.size ? 'valid' : id==='poolUSA' ? 'extra' : '';
+      box.append(tile);
+    }
+  }
+  const input = [4,1,2].map((item,i) => {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label','Nagroda '+(i+1));
+    names.forEach((name,index) => select.add(new Option(name,index)));
+    select.selectedIndex = item;
+    select.addEventListener('change', update);
+    document.getElementById('prizePicker').append(select);
+    return select;
+  });
+  function update() {
+    const key = input.map(el => el.value).sort().join();
+    document.getElementById('verdict').textContent = jp.has(key)
+      ? 'Możliwe we wszystkich ośmiu wydaniach.'
+      : usa.has(key) ? 'Możliwe tylko w USA i PAL.'
+      : 'Żadne wydanie nie dopuszcza tego zestawu.';
+  }
+  update();
+})();
+</script>
+</html>

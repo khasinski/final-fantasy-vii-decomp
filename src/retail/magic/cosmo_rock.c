@@ -1,24 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "cosmo.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicCosmoEffect;
-
-extern MagicCosmoEffect g_BattleEffectSlots[];
-extern MagicCosmoEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 extern SpriteRenderDesc g_MagicGlint;
 extern ModelRenderDesc g_MagicRock;
 extern u_long* g_MagicRockModels[4];

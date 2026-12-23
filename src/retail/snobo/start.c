@@ -4,6 +4,9 @@
 #include "run_time.h"
 #include "tile.h"
 #include "yaw.h"
+#ifdef SNOW_SECOND_COURSE
+#include "../snobo2/ghost.h"
+#endif
 
 typedef struct {
     s16 values[8];
@@ -15,44 +18,19 @@ extern SnowCamPreset g_SnowDefaultCamPreset;
 extern SVECTOR g_SnowCamRig;
 
 #ifdef SNOW_SECOND_COURSE
-typedef struct {
-    /* 0x00 */ s16 valid;
-    /* 0x02 */ s16 frame;
-    /* 0x04 */ s16 pad04[2];
-    /* 0x08 */ void* frames;
-#ifndef RETAIL_JP
-    /* 0x0C */ SnowTime time;
-#endif
-} SnowGhost;
-
-extern SnowGhost g_SnowGhosts[4];
 extern SnowTime g_SnowPreviousRunTime;
 extern s16 g_SnowTimeTrial;
-extern u8 g_SnowBranchSet;
 extern s16 g_SnowSpeedDigits;
-extern s16 g_SnowUnusedCount;
 extern s16 g_SnowBalloonScore;
-extern s16 g_SnowSpecialFlag;
-extern s16 g_SnowCourseIdx;
 extern s16 g_SnowSegYaw;
 extern u8 g_SnowGhostEnabled;
 extern s32 g_SnowFade;
 extern u8 g_SnowBestScores[3];
-extern u8 g_SnowShortcutOpen206;
-extern u8 g_SnowShortcutOpen421;
 #else
 #define SNOW_BGM_BASE 0x801FC000
 
 extern u8 g_SnowTimerRunning;
 extern s16 g_SnowSpeedDisplay;
-extern s16 g_SnowCloudTimer;
-extern s16 g_SnowBalloonCount;
-extern s16 g_SnowScoreFlagA;
-extern s16 g_SnowScoreFlagB;
-extern u8 g_SnowReverbFlag;
-extern u8 g_SnowGoalReady;
-extern s32 g_SnowBgmOffset;
-extern s32 g_SnowAmbienceOffset;
 #endif
 
 s32 SnowFindSurfacePoly();
@@ -60,7 +38,6 @@ void SnowClearSlots(void);
 void SnowResetEvents(void);
 void SnowClearEffects(void);
 #ifdef SNOW_SECOND_COURSE
-void SnowResetScript(void);
 void SnowInitHud(void);
 #else
 #endif
@@ -81,7 +58,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowBranchSet = 0;
     g_SnowSpeedDigits = 0;
     g_SnowPaused = 0;
-    g_SnowUnusedCount = 0;
+    g_SnowCloudTimer = 0;
     g_SnowCrashCount = 0;
     g_SnowBalloonScore = 0;
     g_SnowSpecialFlag = 0;
@@ -149,7 +126,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowGhosts[2].frame = -1;
     g_SnowGhosts[3].frame = -1;
     g_SnowGhosts[0].frame = 0;
-    g_SnowGhosts[0].pad04[0] = 0;
+    g_SnowGhosts[0].frameCount = 0;
     g_SnowTrackYaw = 0;
     g_SnowSegYaw = 0;
     g_SnowGhostEnabled = 0;

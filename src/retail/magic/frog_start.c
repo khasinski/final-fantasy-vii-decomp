@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "frog.h"
 
-extern MATRIX g_MagicHeading;
 extern u_long g_MagicTexture[];
 
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);

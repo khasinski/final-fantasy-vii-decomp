@@ -7,6 +7,13 @@
 
 #define SNOW_TMD_VERTICES 84
 
+// The models of the module.
+#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
+#define SNOW_MODEL_BUFFER 0x80178000
+#else
+#define SNOW_MODEL_BUFFER 0x80180000
+#endif
+
 typedef struct {
     /* 0x00 */ SVECTOR* verts;
     /* 0x04 */ s32 nVerts;

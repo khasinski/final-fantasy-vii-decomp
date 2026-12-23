@@ -94,7 +94,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
     for (i = 0; i < count; i++, face++) {
         gte_ldv3(vertices + face->v0, vertices + face->v1, vertices + face->v2);
         gte_rtpt();
-        ctx->v3 = *(SVECTOR*)(vertices + face->v3);
+        ctx->origin = *(SVECTOR*)(vertices + face->v3);
         setlen(prim, 9);
         *(u32*)&prim->u1 = face->uv1 | ctx->tpageFlags;
         *(u32*)&prim->u0 = face->uvClut;
@@ -106,7 +106,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
             gte_stopz(&ctx->opz);
             if (ctx->opz > 0 || (flags & 1)) {
                 gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
-                gte_ldv0(&ctx->v3);
+                gte_ldv0(&ctx->origin);
                 gte_rtps();
                 gte_stsxy(&prim->x3);
                 gte_avsz4();

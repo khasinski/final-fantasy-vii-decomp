@@ -1,26 +1,24 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
-extern void MagicUpdateBushinPool(void);
-
-void MagicInitBushinPool(void) {
-    Bushin2PoolSlot* p = g_MagicPool;
+void MagicInitDrops(void) {
+    MagicDrop* drop = g_MagicDrops;
     s16 i;
 
-    for (i = 0; i < 200; i++) {
-        p->state = p->frame = 0;
-        p++;
+    for (i = 0; i < DROP_COUNT; i++) {
+        drop->state = drop->frame = 0;
+        drop++;
     }
-    BattleEffectRegister(MagicUpdateBushinPool);
+    BattleEffectRegister(MagicUpdateDrops);
 }
 
-s16 MagicAllocBushinPart(void) {
-    Bushin2PoolSlot* p = g_MagicPool;
+s16 MagicAllocDrop(void) {
+    MagicDrop* drop = g_MagicDrops;
     s16 i;
 
-    for (i = 0; i < 200; i++, p++) {
-        if (p->state == 0) {
-            p->state = 1;
+    for (i = 0; i < DROP_COUNT; i++, drop++) {
+        if (drop->state == 0) {
+            drop->state = 1;
             return i;
         }
     }

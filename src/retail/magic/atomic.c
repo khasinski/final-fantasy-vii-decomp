@@ -1,25 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "atomic.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicAtomicEffect;
-
-extern MagicAtomicEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[5];
-extern MATRIX g_MagicDirection;
 extern SpriteRenderDesc g_MagicBolt;
 extern s16 g_MagicBoltOrder[48];
 extern void* g_BattlePrim;

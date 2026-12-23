@@ -1,32 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "sumi.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicInkEffect;
-
-extern MagicInkEffect g_BattleEffectSlots[];
 extern s16 g_MagicVariant;
 extern SpriteRenderDesc g_MagicInk;
 extern s16 g_MagicInkSizes[];
 extern u_long g_MagicTexture[];
 
-void MagicDrawSplash(void);
-
 void MagicDrawInk(void) {
     MagicInkEffect* effect = CURRENT_EFFECT;
-    s32 depth = BattleSetBillboardMatrix(&effect->pos, (s16)(g_MagicInkSizes[effect->angle] * 0x180 >> 8), 0)->t[2];
+    s32 depth = BattleSetBillboardMatrix(&effect->pos, (s16)(g_MagicInkSizes[effect->size] * 0x180 >> 8), 0)->t[2];
 
     if (depth > 0) {
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
@@ -62,16 +44,16 @@ void MagicUpdateAttack(void) {
                 child->velocity.vx = effect->velocity.vx;
                 child->velocity.vy = effect->velocity.vy;
                 child->velocity.vz = effect->velocity.vz;
-                child->angle = effect->frame % 4 * 2 + i;
+                child->size = effect->frame % 4 * 2 + i;
             }
         }
         if (effect->frame == 12) {
-            BattleQueueTargetImpact(effect->scale);
+            BattleQueueTargetImpact(effect->target);
         }
         if (effect->frame == 12) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-            BattleGetPartPosition(effect->scale, g_BattleModels[effect->scale].boneIndices[0], &child->pos);
-            child->angle = 0;
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            child->size = 0;
         }
         if (++effect->frame == 40) {
             effect->startFrame = EFFECT_DONE;
@@ -87,15 +69,15 @@ void MagicUpdateAttack(void) {
                 child->velocity.vx = effect->velocity.vx;
                 child->velocity.vy = effect->velocity.vy;
                 child->velocity.vz = effect->velocity.vz;
-                child->angle = effect->frame % 3 * 2 + i;
+                child->size = effect->frame % 3 * 2 + i;
             }
         }
         if (effect->frame == 10) {
-            BattleQueueTargetImpact(effect->scale);
+            BattleQueueTargetImpact(effect->target);
         }
         if (effect->frame == 8) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-            BattleGetPartPosition(effect->scale, g_BattleModels[effect->scale].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         }
         if (++effect->frame == 40) {
             effect->startFrame = EFFECT_DONE;
@@ -122,7 +104,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
         effect->velocity.vz = (center.vz - effect->pos.vz) / 10;
         break;
     }
-    effect->scale = target;
+    effect->target = target;
 }
 
 void MagicStart(s32 targets, s32 caster) {

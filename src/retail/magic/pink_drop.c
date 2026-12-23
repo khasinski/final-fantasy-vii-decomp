@@ -1,22 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "pink.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-// Slots of their own, laid out like those of the effects.
-typedef struct {
-    s16 state; // 1 while in use, EFFECT_DONE at its end
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14;
-    s16 kind;
-    s16 pad18[2];
-    s16 pad1C[2];
-} MagicDrop;
-
-extern MagicDrop g_BattleEffectSlots[];
-extern MagicDrop g_MagicDrops[];
+extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern s16 g_MagicDropIndex;
 extern SpriteRenderDesc g_MagicDropSprite;
 extern SpriteAnim* g_MagicDropFrames[2];
@@ -50,7 +35,7 @@ void MagicDrawRing(void) {
     MATRIX turn;
     s32 flag;
     s16 i;
-    MagicDrop* effect = CURRENT_EFFECT;
+    MagicDrop* effect = (MagicDrop*)CURRENT_EFFECT;
     MagicDrop* child;
     s16 angle;
 

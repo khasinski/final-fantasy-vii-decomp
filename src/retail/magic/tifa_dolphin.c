@@ -17,10 +17,10 @@ typedef struct {
 } TifaDolphinEffect;
 
 extern TifaDolphinEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicDolphinOrigin;
+extern SVECTOR g_MagicTargetHome;
+extern SVECTOR g_MagicTargetHead;
+extern SVECTOR g_MagicTargetFeet;
 extern VECTOR g_MagicDolphinRefDir;
-extern s16 g_MagicDolphinH1;
-extern s16 g_MagicDolphinH2;
 extern s32 g_MagicDolphinModel[];
 
 s32 MagicVectorAngle(VECTOR* a, VECTOR* b, VECTOR* axis);
@@ -38,9 +38,9 @@ void MagicDrawDolphinJet(void) {
     s32 half;
 
     pos = g_BattleModels[effect->target].rootTrans;
-    dir.vx = g_MagicDolphinOrigin.vx - g_BattleModels[effect->target].rootTrans.vx;
-    dir.vy = g_MagicDolphinOrigin.vy - g_BattleModels[effect->target].rootTrans.vy;
-    dir.vz = g_MagicDolphinOrigin.vz - g_BattleModels[effect->target].rootTrans.vz;
+    dir.vx = g_MagicTargetHome.vx - g_BattleModels[effect->target].rootTrans.vx;
+    dir.vy = g_MagicTargetHome.vy - g_BattleModels[effect->target].rootTrans.vy;
+    dir.vz = g_MagicTargetHome.vz - g_BattleModels[effect->target].rootTrans.vz;
     VectorNormal(&dir, &dir);
     MagicAxisRotation(MagicVectorAngle(&g_MagicDolphinRefDir, &dir, &axis), &alignMat, &axis);
 
@@ -50,7 +50,7 @@ void MagicDrawDolphinJet(void) {
     rot.vz = 0;
     RotMatrix(&rot, &mat);
     mat.t[0] = pos.vx + ((half * dir.vx) >> 12);
-    mat.t[1] = pos.vy + ((half * dir.vy) >> 12) - g_MagicDolphinH1 + g_MagicDolphinH2;
+    mat.t[1] = pos.vy + ((half * dir.vy) >> 12) - g_MagicTargetHead.vy + g_MagicTargetFeet.vy;
     mat.t[2] = pos.vz + ((half * dir.vz) >> 12);
     MulMatrix2(&alignMat, &mat);
     scale.vx = scale.vy = scale.vz = (effect->length << 12) / 840;

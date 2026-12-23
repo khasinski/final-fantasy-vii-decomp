@@ -26,34 +26,22 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   GTE was modelled as a hash of its registers, not as real arithmetic. `FieldModelAnimCalcMtrxs` (PREVIEWS) gives
   the original bytes, but only with every variable tied to a register, so it is not what anybody wrote. In SAMPLER the
   same function is ordinary C.
-- `retail/magic/`: `light.c` (hikari, hikari2, hikari3), `hado_update.c` (hadoho) and `hado_update_short.c` (shaku)
-  give the original bytes when relocations are left out, but call `RotTransSV`. No unit outside
-  MAGIC calls it, so nothing independent confirms its address and discovery rejects them. They can move to
-  `src/retail/magic/` and `effects.txt` unchanged once a verified unit names that address.
-  The same holds for `riva_sphere.c` (riva), which needs `BattleModelAddPrimsMoved`, `fist_update.c` (punch,
-  shield), which needs `BattleSpawnFloatingIconAt`, and `lv4jibak_spikes.c`
-  (lv4jibak), which needs `RotTransPers3`. `bolt.c` (thundg1) gives the original bytes too, but the sprite frames
-  in its initialised descriptor have no reference from code to confirm them. `spark_thread.c` (spark) needs
-  `RotAverage3`, which has the same problem, and still differs in the order of a few stores.
-  These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c`, `tornado.c`,
-  `trail.c` (night, tifa, wep3, lgirl), `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
-  `night_soul.c` (night), `matra_missile.c` (matra), `lamu_discharge.c` (lamu) and
-  `club2_club.c` (club2; one load comes too late).
-- `retail/magic/`, functions that are written but do not give the original bytes yet. None of them is in `effects.txt`.
-  Most differ in the registers or the order of a few instructions:
-  `aeroga_wind`, `atomic_light`, `awa_stream`, `berserk_sprites`, `bioga1_dome`, `brizag2_flare`,
-  `brizag2_spike_fade`, `daisenp_wind`, `debucho_ring`, `dive_attack`, `gaisei_find_vertices`,
-  `gaishu_glow`, `graviga1_streak`, `h_blow_smoke`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
-  `ito_lines`, `kona_ring`, `kyogiri_cut`, `mizufuki_drop`, `mod_puffs`, `model_prims_height`, `model_prims_mirror`,
-  `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
-  `siva_release`, `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
-  `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
-  `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).
-  `satan_grid` and `titan_aim_stones` have the operands of an addition the other way round; in `satan_grid` the last
-  function matches. `satan_seek` has 3 different instructions. `phoenix_sequence` keeps an address in a register that the
-  original loads again. `deadsef_prims` moves a constant out of a loop. `titan_lift` is further away. `vahamut_blasts` tests its budget once more in the original.
-- Symbols of MAGIC that no unit outside of it names, so functions that use them cannot be listed: 0x8003BADC
-  (`RotTransSV`), 0x8003BD1C (`RotAverage3`), 0x8003A28C (`gteMIMefunc`), 0x8003A3AC, 0x8003AD14, 0x8003B64C,
-  0x8003B710, 0x8003B91C, 0x80044978, 0x800449FC, 0x800467D0, 0x8004680C, 0x80046A80, 0x800B8E48
-  (`BattleModelDeactivate`), 0x800C610C, 0x800D3544, 0x800D4D6C and 0x800D7D3C (addresses of USA). `RotTransPers3` is
-  named everywhere except in JP.
+- `retail/magic/`: functions of the battle effects that are written but do not give the original bytes yet, or whose
+  symbols no verified unit confirms. None of them is in `effects.txt`. The comment at the head of a file says what
+  still differs: `alex_beam_color`, `alex_damped_smoke`, `alex_morph`, `alex_rising_smoke`, `alex_smoke_spin`,
+  `antlion_pit_mesh`, `antlion_pit_update`, `antlion_sand`, `antlion_start`, `antlion_vortex`, `catastro_bg_tick`,
+  `catastro_wave_init`, `deadsef_prims`, `dive_attack`, `escape_init`, `hades_fade_out`, `hades_fog_start`,
+  `hades_particle_starts`, `hades_queue_push`, `hades_rtpt`, `hades_shockwave`, `hades_stage_fade`, `hakou_hit`,
+  `hmoon_lines`, `ito_lines`, `knights_damage`, `knights_debris`, `knights_flash_ring`, `knights_hit_fx`,
+  `knights_init_bones`, `knights_portal_height`, `knights_portal_y`, `knights_shield`, `knights_skeleton`,
+  `knights_target_hits`, `knights_wave_grid`, `knights_wave_set`, `kujata_bolt_flash`, `kujata_bolts`, `kujata_burst`,
+  `kujata_flare`, `kujata_flash_quad`, `kujata_ice_shard`, `kujata_pillar`, `kujata_shift_grid`, `kujata_slash`,
+  `kujata_smoke_pool`, `kujata_sprite`, `kujata_wave_shift`, `kyogiri_cut`, `laser2_trails`, `matra_missile`,
+  `model_prims_mirror`, `nanntoka_wave`, `odin1_morph`, `odin1_projection`, `odin1_zoom`, `odin2_halves_update`,
+  `phoenix_sequence`, `phoenix_wave_tick`, `reazer_bolt`, `reazer_setup`, `s_beam_flash`, `s_beam_spawners`,
+  `satan_deform_models`, `satan_init`, `satan_queue_push`, `satan_queues`, `satan_ribbon_step`, `satan_seek`,
+  `sldfang_claw`, `sldfang_draw_poly`, `tifa_arc_trail`, `tifa_charge_line`, `tifa_rise_spark`, `tifa_smoke_rise`,
+  `timedmg_ripple`, `tupon_debris`, `tupon_spawn_rocks`, `tupon_sub_smoke`, `tupon_twin_flare`, `utagoe_note`,
+  `vahamut0_flash`, `vahamut0_spawn_beams`, `vahamut0_spawn_rings`, `vahamut0_spawn_sparks`, `vahamut0_sphere`,
+  `vahamut2_charge_ball`, `vahamut2_rim_fx`, `vahamut2_rim_point`, `vahamut2_spawn_debris`, `vahamut_blasts`,
+  `wpsi_ribbon`.

@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "saikyo.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicWaveEffect;
-
-extern MagicWaveEffect g_BattleEffectSlots[];
 extern VECTOR g_MagicRockScale;
 extern ModelRenderDesc g_MagicRock;
 extern u_long* g_MagicRockModels[4];
@@ -26,8 +10,6 @@ extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
 extern u_long g_MagicWaveModel[];
 extern u_long g_MagicWaveGroundModel[];
-
-void MagicDrawImpactExact(void);
 
 void MagicDrawRock(void) {
     MATRIX matrix;
