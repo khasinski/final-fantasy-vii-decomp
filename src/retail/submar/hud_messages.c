@@ -111,6 +111,18 @@ void SubMarkQuitChoice(int yes) {
     *(u32*)&g_SubTextQuit[SUB_QUIT_LAST].r0 = noColor;
 }
 
+// Puts the primitives of a part or a message into a layer that is empty. No function: as an inline it gives other code.
+#define FILL_LAYER(layer, part)                                                                    \
+    {                                                                                              \
+        SubPrimSpan* span = part;                                                                  \
+        void* head = span->head;                                                                   \
+        void* tail = span->tail;                                                                   \
+                                                                                                   \
+        if (head != NULL && tail != NULL) {                                                        \
+            addPrims(&g_SubHudOt[layer], head, tail);                                              \
+        }                                                                                          \
+    }
+
 // Shows or hides one part of the display.
 void SubSetHudLayer(u32 idx, s32 enable) {
     if (idx >= SUB_LAYERS) {
@@ -118,12 +130,7 @@ void SubSetHudLayer(u32 idx, s32 enable) {
     }
     setaddr(&g_SubHudOt[idx], &g_SubHudOt[idx + 1]);
     if (enable == 1) {
-        SubPrimSpan* span = &g_SubHudPrims[idx];
-        void* head = span->head;
-        void* tail = span->tail;
-        if (head != NULL && tail != NULL) {
-            addPrims(&g_SubHudOt[idx], head, tail);
-        }
+        FILL_LAYER(idx, &g_SubHudPrims[idx]);
     }
 }
 
@@ -131,12 +138,7 @@ void SubSetHudLayer(u32 idx, s32 enable) {
 void SubShowMessage(s32 idx) {
     setaddr(&g_SubHudOt[SUB_LAYER_MESSAGE], &g_SubHudOt[SUB_LAYER_MESSAGE + 1]);
     if (idx != SUB_MESSAGE_NONE) {
-        SubPrimSpan* span = &g_SubMessagePrims[idx];
-        void* head = span->head;
-        void* tail = span->tail;
-        if (head != NULL && tail != NULL) {
-            addPrims(&g_SubHudOt[SUB_LAYER_MESSAGE], head, tail);
-        }
+        FILL_LAYER(SUB_LAYER_MESSAGE, &g_SubMessagePrims[idx]);
     }
 }
 
@@ -144,12 +146,7 @@ void SubShowMessage(s32 idx) {
 void SubShowSecondMessage(s32 idx) {
     setaddr(&g_SubHudOt[SUB_LAYER_SECOND_MESSAGE], &g_SubHudOt[SUB_LAYER_SECOND_MESSAGE + 1]);
     if (idx != SUB_MESSAGE_NONE) {
-        SubPrimSpan* span = &g_SubMessagePrims[idx];
-        void* head = span->head;
-        void* tail = span->tail;
-        if (head != NULL && tail != NULL) {
-            addPrims(&g_SubHudOt[SUB_LAYER_SECOND_MESSAGE], head, tail);
-        }
+        FILL_LAYER(SUB_LAYER_SECOND_MESSAGE, &g_SubMessagePrims[idx]);
     }
 }
 

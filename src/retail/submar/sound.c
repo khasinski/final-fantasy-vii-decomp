@@ -4,6 +4,34 @@
 
 #define SUB_BEHIND_COS -2048 // more than 120 degrees from the direction of the player
 
+// How far a sound is at the side, from -2048 to 2048: half the cosine, so one from ahead or behind is in the middle.
+// No function: as an inline it gives other code.
+#define GET_PAN(pan, dot, sideDot)                                                                 \
+    if (dot < 0) {                                                                                 \
+        dot = -dot;                                                                                \
+    }                                                                                              \
+    dot /= 4;                                                                                      \
+    pan = g_SubSinCos[dot & 0xFFF];                                                                \
+    pan >>= 17;                                                                                    \
+    if (sideDot < 0) {                                                                             \
+        pan = -pan;                                                                                \
+    }
+
+// The mean of what the sounds have added, as a side and a volume.
+#define GET_MEANS(panSum, volSum, count)                                                           \
+    panSum /= 256;                                                                                 \
+    volSum /= 256;                                                                                 \
+    panSum /= count;                                                                               \
+    volSum /= count;                                                                               \
+    panSum /= 32;                                                                                  \
+    volSum /= SUB_SND_VOL_DIV;                                                                     \
+    if (panSum < -64) {                                                                            \
+        panSum = -64;                                                                              \
+    }                                                                                              \
+    if (panSum >= 64) {                                                                            \
+        panSum = 63;                                                                               \
+    }
+
 // Like SubUpdateEnemySound for the torpedoes that move. Only those of the enemies are warned of.
 void SubUpdateTorpedoSound(void) {
     s32 i;
@@ -35,16 +63,7 @@ void SubUpdateTorpedoSound(void) {
                 if (dot < SUB_BEHIND_COS && (torp->flags & SUB_TORPEDO_RUNS)) {
                     player->alerts |= SUB_ALERT_TORPEDO_BEHIND;
                 }
-                if (dot < 0) {
-                    dot = -dot;
-                }
-                dot /= 4;
-                // Half the cosine: a sound from ahead or behind is in the middle.
-                pan = g_SubSinCos[dot & 0xFFF];
-                pan >>= 17;
-                if (torp->sideDot < 0) {
-                    pan = -pan;
-                }
+                GET_PAN(pan, dot, torp->sideDot);
                 panSum += pan * weight;
                 volSum += weight * weight;
             }
@@ -52,18 +71,7 @@ void SubUpdateTorpedoSound(void) {
     }
 
     if (count != 0) {
-        panSum /= 256;
-        volSum /= 256;
-        panSum /= count;
-        volSum /= count;
-        panSum /= 32;
-        volSum /= SUB_SND_VOL_DIV;
-        if (panSum < -64) {
-            panSum = -64;
-        }
-        if (panSum >= 64) {
-            panSum = 63;
-        }
+        GET_MEANS(panSum, volSum, count);
         if (volSum >= 128) {
             volSum = 127;
         }
@@ -119,16 +127,7 @@ void SubUpdateEnemySound(void) {
                 if (dot < SUB_BEHIND_COS && (enemy->flags & SUB_ENEMY_AIMS)) {
                     player->alerts |= SUB_ALERT_ENEMY_BEHIND;
                 }
-                if (dot < 0) {
-                    dot = -dot;
-                }
-                dot /= 4;
-                // Half the cosine: a sound from ahead or behind is in the middle.
-                pan = g_SubSinCos[dot & 0xFFF];
-                pan >>= 17;
-                if (enemy->sideDot < 0) {
-                    pan = -pan;
-                }
+                GET_PAN(pan, dot, enemy->sideDot);
                 panSum += pan * weight;
                 volSum += weight * weight;
             }
@@ -137,18 +136,7 @@ void SubUpdateEnemySound(void) {
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 
     if (count != 0) {
-        panSum /= 256;
-        volSum /= 256;
-        panSum /= count;
-        volSum /= count;
-        panSum /= 32;
-        volSum /= SUB_SND_VOL_DIV;
-        if (panSum < -64) {
-            panSum = -64;
-        }
-        if (panSum >= 64) {
-            panSum = 63;
-        }
+        GET_MEANS(panSum, volSum, count);
     }
 
     volSum += 24;
