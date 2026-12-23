@@ -184,6 +184,7 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    | C of a battle effect | `src/retail/magic/<name>.c` | `effects.txt`: `<name>` in the row of every overlay that has it |
    | Initialized data | the C file that defines it | `data.txt`: the path, also if it is in `sources.txt` already |
    | Handwritten assembly | `src/retail/<module>/<name>.s` | `assembly.txt`: the path |
+   | Textures, models and the like | an `#include` in the C file that defines the variable | `assets.txt`: a row with its place, see [below](#extracted-content) |
 
    `<module>` is the name of the overlay in small letters, `main` for the executable. The first line of a C file has
    the `//!` options of its [compiler](#compiler). `RETAIL_<VERSION>` is defined, for code that differs in a release.
@@ -200,7 +201,8 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    `make VERSION=USA verify` for a fresh build with the saved addresses. Repeat for each affected release. Use
    `report` to update the site from verified outputs.
 
-`verify` only checks what the map has. It lists the files that are in no map yet.
+`verify` only checks what the map has. It lists the files that are in no map yet. After a listed file was removed, or
+its functions or variables changed their sizes, it stops with the name of the file and asks for `discover`.
 If a git merge stops at the maps, `python3 tools/scripts/merge_retail_maps.py` merges them key by key.
 
 Verification checks module hashes and links with GNU ld. For partial objects it
@@ -229,9 +231,11 @@ does not have, is compared as zero and not counted.
 - `configs/retail/data.txt` lists C files whose `.data`, `.rodata` and `.sdata` are compared, in order of
   preference. A variable is looked for where the matched code uses it, or next to its neighbours in the file. Names of
   other listed files help too, so a table that differs in retail can go to a file of its own. Pointers must agree with
-  the addresses of the code. A pointer to a name that no matched code uses takes its address from the disc, which
-  proves nothing about the name. If no name leads to a section, its address can follow the file name. `JP=0x801C5724`
-  behind it is the address in the first Japanese release, where the code in front of the data has another size.
+  the addresses of the code, and lead to matched variables if they stay in the file. A pointer to a name that no
+  matched code uses takes its address from the disc, which proves nothing about the name. Zeros only count where the
+  code uses them or next to other matched contents. If no name leads to a section, its address can follow the file
+  name. `JP=0x801C5724` behind it is the address in the first Japanese release, where the code in front of the data has
+  another size. Several releases are separated by commas, `JP,PAL_ES=0x...`.
 - Files compiled with `-G` keep small variables in `.sdata`. The code reaches them through `$gp`, whose value comes
   from the start code of the executable. A variable with several possible places is left out, and the address after a
   file name does not apply to `.sdata`.
@@ -239,17 +243,18 @@ does not have, is compared as zero and not counted.
 `extract` writes `assets/<VERSION>/retail_files.h` with the sector and size of every file on that disc, for the file
 tables. Sony's assembler left garbage in the padding after short tables. It is different in every release and
 is not counted as data. `alignment` in `matched.json` lists it, with the zero words between files, and the build
-prints how many bytes of a module are neither matched nor alignment. Variables without a value (`.sbss` and `.bss`)
-are not compared: the executable has only zeros for them, which fit any source. The build prints on its own how many
-of the unmatched bytes are zeros at the end of a file.
+prints how many bytes of a module are neither matched nor alignment. It also prints where the garbage is: a variable
+that is too short in the source, or ends with a zero that is wrong, looks the same. Variables without a value (`.sbss`
+and `.bss`) are not compared: the executable has only zeros for them, which fit any source. The build prints on its own
+how many of the unmatched bytes are zeros at the end of a file.
 
 #### Extracted content
 
 Textures, models, poses and courses of the retail games are extracted like those of the demos, just before a module is
 compiled. `configs/retail/assets.txt` lists them for all releases. Instead of one address per release, most rows name
 the variable or pointer of the matched code that leads to the content; `extract_assets.py` describes the columns. The C
-owns the variable with its real type and includes `<module>/<name>.inc`. Such bytes come from the disc, so they always
-match and prove nothing about the source. They are therefore counted on their own, as `assets` in `matched.json` and in
+owns the variable with its real type and includes `<module>/<name>.inc`, in the variable of that name and only there.
+Such bytes come from the disc, so they always match and prove nothing about the source. They are therefore counted on their own, as `assets` in `matched.json` and in
 the output, also for the files shared with the demos, and are in no figure of code or data. Small tables that code
 reads as structs, like the links between the bones in `snobo/skeletons.c`, are written in C and count as data.
 

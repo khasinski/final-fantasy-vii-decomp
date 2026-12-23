@@ -39,6 +39,19 @@ def address_map(version):
     return ROOT / "configs" / "retail" / (key + ".json")
 
 
+def cross():
+    """Prefix of the names of the binutils."""
+    return os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
+
+
+def named_addresses(unit):
+    """Yield the names that a unit of a map refers to, with their addresses. Its own sections have none."""
+    for group in unit.get("groups", [unit]):
+        for name, value in group["addresses"].items():
+            if name[0] != ".":
+                yield name, value
+
+
 def identify(f, boot, entries):
     if boot == BOOT["PAL_ES"]:
         if "INIT/KERNEL.BIN" not in entries:
@@ -246,7 +259,7 @@ def split(version, manifest):
         target = ROOT / "asm" / version / (key + ".dis")
         target.parent.mkdir(parents=True, exist_ok=True)
         args = [
-            os.getenv("FF7D_CROSS", "mipsel-linux-gnu-") + "objdump",
+            cross() + "objdump",
             "-D",
             "-EL",
             "-b",
