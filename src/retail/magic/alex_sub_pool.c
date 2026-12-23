@@ -31,7 +31,7 @@ void MagicUpdateSubEffects(void) {
     for (i = 0; i < 200; i++) {
         if (g_MagicSubFuncs[i] != NULL) {
             g_MagicSubFuncs[i](&g_MagicSubSlots[i]);
-            if (g_MagicSubSlots[i].state == -1) {
+            if (g_MagicSubSlots[i].state == EFFECT_DONE) {
                 g_MagicSubFuncs[i] = NULL;
             } else {
                 active++;

@@ -60,7 +60,7 @@ void MagicUpdateDampedSubSmoke(AlexSubSlot* slot) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 10) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         } else {
             slot->pos.vx += slot->vel.vx;
             slot->pos.vy += slot->vel.vy;

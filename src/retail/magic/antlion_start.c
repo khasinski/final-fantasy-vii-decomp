@@ -64,7 +64,7 @@ void MagicStartAntlion(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTimData, 0, 0, 0);
     g_MagicTargetMask = targetMask;
     g_MagicPlace.t[2] = -2000;
-    RotMatrixYXZ(&g_MagicPitRot, &g_MagicPlace);
+    RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
     angle = rand() % 0x1000;
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicPlace, caster);
     BattleEffectRegister(MagicUpdateAntlion);

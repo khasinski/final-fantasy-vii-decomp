@@ -17,7 +17,7 @@ void MagicUpdateSwirlSmoke(AlexSubSlot* slot) {
         return;
     }
     if (++slot->frame > (u8)g_MagicSmokeAnim.frameCount) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
         return;
     }
     slot->pos.vy += slot->vel.vy;
@@ -165,7 +165,7 @@ void MagicUpdateFallingSmoke(AlexSubSlot* slot) {
     MagicDrawAlexSmoke(&slot->pos, slot->frame, slot->scale);
     if (!g_BattlePaused) {
         if (++slot->frame >= (u8)g_MagicSmokeAnim.frameCount) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         } else {
             slot->pos.vy += 130;
         }

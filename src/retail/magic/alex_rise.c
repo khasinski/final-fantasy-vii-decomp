@@ -19,12 +19,12 @@ void MagicRaiseAlexander(void) {
             frame = effect->frame - FADE_FRAMES;
             t = (frame << 12) / SHAKE_FRAMES;
             if (effect->frame & 1) {
-                g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicScene.t[2] + ((t * 1000) >> 12);
+                g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicPlace.t[2] + ((t * 1000) >> 12);
             } else {
-                g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicScene.t[2] - ((t * 1000) >> 12);
+                g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicPlace.t[2] - ((t * 1000) >> 12);
             }
         } else {
-            g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicScene.t[2];
+            g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicPlace.t[2];
         }
         if (effect->frame < FADE_FRAMES) {
             t = ((effect->frame + 1) << 12) / FADE_FRAMES;

@@ -3,6 +3,7 @@
 
 #include "effect.h"
 
+#define COLORS 16
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 // Full Cure: rings of light open under the target, sparks rise from the ground, others circle
@@ -15,5 +16,6 @@ typedef struct {
 } MagicCureEffect;
 
 extern MagicCureEffect g_BattleEffectSlots[];
+extern u16 g_MagicPalettes[COLORS][COLORS]; // the colours, moved on by one more in each
 
 #endif

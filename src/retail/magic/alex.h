@@ -60,8 +60,8 @@ extern AlexEffect g_BattleEffectSlots[];
 extern SVECTOR g_BattleCameraPos;
 
 extern MATRIX g_MagicView;
-extern MATRIX g_MagicScene; // turned to the targets, behind or before them
-extern SVECTOR g_MagicSceneRotation;
+extern MATRIX g_MagicPlace; // turned to the targets, behind or before them
+extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];

@@ -10,7 +10,7 @@ typedef struct {
 
 // One layout for the tasks of the attack. The drawing units name the fields after their own use.
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR vel; // or a rotation
@@ -26,7 +26,7 @@ typedef struct {
 
 // The drops have slots of their own.
 typedef struct {
-    s16 state; // 1 while in use, EFFECT_DONE at its end
+    s16 startFrame; // 1 while in use, EFFECT_DONE at its end
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;

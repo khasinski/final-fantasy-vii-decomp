@@ -102,7 +102,7 @@ void MagicDrawBurst(void) {
         g_MagicBurstFade += 0x200;
     }
     if (++effect->frame == 40) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -116,7 +116,7 @@ void MagicDrawFlash(void) {
     g_MagicFlashLevel = (rsin(effect->frame * 102) * 384) >> 12;
     g_MagicFlashLevel = g_MagicFlashLevel >= 256 ? 255 : g_MagicFlashLevel;
     if (++effect->frame == 20) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -340,6 +340,6 @@ void MagicUpdateBushin(void) {
     if (++effect->frame == 280) {
         g_MagicDone = 1;
         g_BattleMenuLocked = 0;
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }

@@ -1,11 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "fullcare.h"
 
-#define COLORS 16
-
 extern u8 g_MagicPages[2][0x10000];
 extern u16 g_MagicColors[COLORS];
-extern u16 g_MagicPalettes[COLORS][COLORS];
 extern u_long g_MagicTexture[];
 
 void MagicClearSparks(void);

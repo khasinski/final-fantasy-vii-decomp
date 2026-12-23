@@ -32,7 +32,6 @@ extern MATRIX g_MagicPillarMatrix;
 extern RECT g_MagicPalette;
 extern s32 g_MagicPausedFrames;
 extern MATRIX* g_MagicPillarWork;
-extern u16 g_MagicPalettes[16][16];
 
 void MagicClearSparks(void) {
     s32 i;
