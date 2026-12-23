@@ -86,6 +86,8 @@ extern s32 g_MagicCaster;
 extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_CAPACITY];
 extern s32 g_MagicNextTrail;
+extern u_long* g_MagicTexEnd; // free memory behind the textures
+extern SVECTOR g_MagicBurstPos; // where the rays of a hit start
 extern SVECTOR g_MagicCircleVerts[];
 extern SVECTOR g_MagicOuterRing[];
 extern SVECTOR g_MagicInnerRing[];
