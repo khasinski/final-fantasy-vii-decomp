@@ -504,4 +504,14 @@ void ChocoboMoveRacer(s16 id);
 void ChocoboUpdateRacerAi(s32 mode);
 void ChocoboSetNodeStep(s16 node);
 
+// Display of the race.
+extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
+extern SPRT g_ChocoboMountSprites[NUM_CHOCOBO];
+extern s32 g_ChocoboMoodFrames[5];
+extern s32 g_ChocoboFinishFrames[7];
+extern SPRT g_ChocoboSkipSprites[2];
+extern POLY_FT4 g_ChocoboManualSign;
+extern POLY_FT4 g_ChocoboAutoSign;
+extern s32 g_ChocoboPlaceY[NUM_CHOCOBO];
+
 #endif
