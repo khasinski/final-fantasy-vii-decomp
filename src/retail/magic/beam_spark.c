@@ -12,6 +12,7 @@ typedef struct {
 
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
 
+// A free spark, or NULL when all are in use.
 MagicSpark* MagicNewSpark(void) {
     s16 i;
 

@@ -5,6 +5,7 @@ extern MagicFlashEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 
+// Spreads from the ball when the energy starts to gather, always facing the camera.
 void MagicDrawRing(void) {
     MATRIX matrix;
     MATRIX turn;

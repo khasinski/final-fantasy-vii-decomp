@@ -152,7 +152,7 @@ void MagicUpdateBolt(void) {
     }
     if (effect->frame >= 24 && effect->frame < 28) {
         for (i = 0; i < 1; i++) {
-            for (target = 0; target < 10; target++) {
+            for (target = 0; target < NUM_BATTLE_ACTOR; target++) {
                 if ((g_MagicTargets >> target) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBoltSpark)];
                     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);

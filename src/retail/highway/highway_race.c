@@ -44,10 +44,10 @@ void HighwayScratchpadInit(void) {
 }
 
 void HighwayBackdropsInit(void) {
-    g_HighwayBackdropNode0 = HighwayNodeAlloc(0xAE, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayBackdropNode1 = HighwayNodeAlloc(0xA5, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayBackdropNode2 = HighwayNodeAlloc(0xA3, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayBackdropNode3 = HighwayNodeAlloc(0xA7, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode0 = RideNodeAlloc(HIGHWAY_MODEL_BACKDROP0, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode1 = RideNodeAlloc(HIGHWAY_MODEL_BACKDROP1, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode2 = RideNodeAlloc(HIGHWAY_MODEL_BACKDROP2, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode3 = RideNodeAlloc(HIGHWAY_MODEL_BACKDROP3, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
 }
 
 void HighwayBackdropsDraw(HighwayBuffer* db) {
@@ -71,9 +71,10 @@ void HighwayRaceInit(void) {
 
     light = g_HighwayIdentityMatrix;
     SetLightMatrix(&light);
-    SetFogNearFar(g_HighwayFogNear, g_HighwayFogFar, 300);
-    g_HighwayFogNear = 6500;
-    g_HighwayFogFar = 11500;
+    // The original uses these variables before they get their values below.
+    SetFogNearFar(g_HighwayFogNear, g_HighwayFogFar, RIDE_PROJECTION);
+    g_HighwayFogNear = HIGHWAY_FOG_NEAR;
+    g_HighwayFogFar = HIGHWAY_FOG_FAR;
     g_HighwayFarLimit0 = 16800;
     g_HighwayFarLimit1 = 20300;
     g_HighwaySpeed = 0x7A;
@@ -92,11 +93,11 @@ void HighwayRaceInit(void) {
     g_HighwayEngineVolumeCopy = 0;
     g_HighwayCrashSfxCooldown = 0;
     g_HighwayActionSfxCooldown = 0;
-    g_HighwayGauges[0].maxHp = 0xFFFF;
-    g_HighwayGauges[2].maxHp = 0xFFFF;
-    g_HighwayGauges[4].maxHp = 0xFFFF;
-    g_HighwayGauges[1].maxHp = 0xFFFF;
-    g_HighwayGauges[3].maxHp = 0xFFFF;
+    g_HighwayGauges[HIGHWAY_GAUGE_PLAYER].maxHp = 0xFFFF;
+    g_HighwayGauges[HIGHWAY_GAUGE_UPPER_RIGHT].maxHp = 0xFFFF;
+    g_HighwayGauges[HIGHWAY_GAUGE_LOWER_RIGHT].maxHp = 0xFFFF;
+    g_HighwayGauges[HIGHWAY_GAUGE_LOWER_LEFT].maxHp = 0xFFFF;
+    g_HighwayGauges[HIGHWAY_GAUGE_UPPER_LEFT].maxHp = 0xFFFF;
     for (i = 0; i < LEN(g_HighwayGauges); i++) {
         g_HighwayGauges[i].damage = 0;
         g_HighwayGauges[i].unused6 = 0;
@@ -124,15 +125,15 @@ void HighwayRaceInit(void) {
 
 // Load the overlay's files from disc and wait for each read.
 void HighwayLoadAssets(void) {
-    SystemLoadFileBySector(g_HighwayAssetFiles[0].loc, g_HighwayAssetFiles[0].len, (u_long*)0x80120000, NULL);
+    SystemLoadFileBySector(g_HighwayAssetFiles[0].loc, g_HighwayAssetFiles[0].len, (u_long*)HIGHWAY_FILE_ADDR, NULL);
     while (SystemCdromReadChain())
         ;
     HighwayTexturesInit();
     HighwayRoadUvInit();
-    SystemLoadFileBySector(g_HighwayAssetFiles[1].loc, g_HighwayAssetFiles[1].len, (u_long*)0x801A0000, NULL);
+    SystemLoadFileBySector(g_HighwayAssetFiles[1].loc, g_HighwayAssetFiles[1].len, (u_long*)HIGHWAY_KAWAI_ADDR, NULL);
     while (SystemCdromReadChain())
         ;
-    SystemLoadFileBySector(g_HighwayAssetFiles[2].loc, g_HighwayAssetFiles[2].len, (u_long*)0x80120000, NULL);
+    SystemLoadFileBySector(g_HighwayAssetFiles[2].loc, g_HighwayAssetFiles[2].len, (u_long*)HIGHWAY_FILE_ADDR, NULL);
     while (SystemCdromReadChain())
         ;
 }
@@ -280,12 +281,31 @@ void HighwayTrackAdvance(void) {
     g_HighwaySegmentsCrossed = g_HighwaySegmentFrac >> 8;
     g_HighwaySegmentFrac &= 0xFF;
     g_HighwayTrackSegment += g_HighwaySegmentsCrossed;
-    g_HighwayTrackPos = g_HighwayDistance + 0x2300;
+    g_HighwayTrackPos = g_HighwayDistance + (HIGHWAY_SCENE_SEGMENT << 8);
     for (i = 0; i < g_HighwaySegmentsCrossed; i++) {
         HighwayTrackFreeSegment();
         HighwayTrackGenerateSegment();
     }
 }
+
+// While the race slows down, both engine slots play one more sound and then nothing.
+#define PLAY_FINISH_SOUND()                                                                                            \
+    {                                                                                                                  \
+        HighwaySetSlotVolume(AKAO_VOL_MAX, HIGHWAY_SFX_ENEMY_ENGINE);                                                  \
+        HighwaySetSlotVolume(AKAO_VOL_MAX, HIGHWAY_SFX_PLAYER_ENGINE);                                                 \
+        HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);                                                              \
+        HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);                                                             \
+        HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_ENEMY_ENGINE, 0);                                                 \
+        HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_PLAYER_ENGINE, 0);                                                \
+    }
+
+#define SILENCE_ENGINES()                                                                                              \
+    {                                                                                                                  \
+        HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);                                                         \
+        HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_PLAYER_ENGINE, 0);                                                        \
+        HighwaySetSlotVolume(0, HIGHWAY_SFX_ENEMY_ENGINE);                                                             \
+        HighwaySetSlotVolume(0, HIGHWAY_SFX_PLAYER_ENGINE);                                                            \
+    }
 
 // Run the next scripted race event once the track has passed its segment; the list ends with segment 0xFFFF.
 void HighwayEventsUpdate(void) {
@@ -299,10 +319,10 @@ void HighwayEventsUpdate(void) {
         g_HighwayActionSfxCooldown--;
     }
     event = &g_HighwayEvents[g_HighwayEventIndex];
-    if (event->segment < g_HighwayTrackSegment - 45) {
+    if (event->segment < g_HighwayTrackSegment - (HIGHWAY_ROAD_SEGMENTS - HIGHWAY_SCENE_SEGMENT)) {
         switch (event->code) {
         case HIGHWAY_EVENT_CAMERA_FLIGHT:
-            HighwayCameraSetPath(5, HIGHWAY_CAMERA_PATH, 0x27100);
+            HighwayCameraSetPath(HIGHWAY_PATH_CAMERA_FLIGHT, HIGHWAY_CAMERA_PATH, 0x27100);
             break;
         case HIGHWAY_EVENT_CAMERA_WAIT_FAR:
             g_HighwayCameraFixedOffset.vx = 90;
@@ -344,43 +364,43 @@ void HighwayEventsUpdate(void) {
             g_HighwayBackdropOn3 = 1;
             break;
         case HIGHWAY_EVENT_ENEMIES_RETREAT:
-            g_HighwayRiders[2].state.enemy.retreating = 1;
-            g_HighwayRiders[3].state.enemy.retreating = 1;
-            g_HighwayRiders[4].state.enemy.retreating = 1;
+            g_HighwayRiders[HIGHWAY_ENEMY0].state.enemy.retreating = 1;
+            g_HighwayRiders[HIGHWAY_ENEMY1].state.enemy.retreating = 1;
+            g_HighwayRiders[HIGHWAY_ENEMY2].state.enemy.retreating = 1;
             g_HighwayEnemiesDisabled = 1;
             break;
         case HIGHWAY_EVENT_BOSS_APPEARS:
             HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
             HighwayPlaySfx(SFX_HIGHWAY_BOSS_ENGINE, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            g_HighwayRiders[5].state.common.status = HIGHWAY_RIDER_RIDING;
+            g_HighwayRiders[HIGHWAY_BOSS].state.common.status = HIGHWAY_RIDER_RIDING;
             break;
         case HIGHWAY_EVENT_STORY_ENDING:
-            state = &g_HighwayRiders[0].state;
-            state->player.crashTimer = 0;
+            state = &g_HighwayRiders[HIGHWAY_PLAYER].state;
+            state->player.finishTimer = 0;
             state->common.pathOriginX = -0xC800;
             state->common.pathOriginZ = 0x38400;
-            HighwayRiderSetPath(0, 7);
-            state = &g_HighwayRiders[5].state;
+            HighwayRiderSetPath(HIGHWAY_PLAYER, HIGHWAY_PATH_PLAYER_ENDING);
+            state = &g_HighwayRiders[HIGHWAY_BOSS].state;
             state->common.pathOriginX = 0xAA00;
             state->common.pathOriginZ = 0x1F400;
             state->common.status = HIGHWAY_RIDER_SCRIPTED;
-            HighwayRiderSetPath(5, 6);
-            state = &g_HighwayRiders[1].state;
+            HighwayRiderSetPath(HIGHWAY_BOSS, HIGHWAY_PATH_BOSS_ENDING);
+            state = &g_HighwayRiders[HIGHWAY_TRUCK].state;
             state->common.pathOriginX = -0xB400;
             state->common.pathOriginZ = 0x5DC00;
             state->common.status = HIGHWAY_RIDER_SCRIPTED;
-            HighwayRiderSetPath(1, 8);
-            HighwayCameraSetPath(2, HIGHWAY_CAMERA_PATH, 0x10000);
+            HighwayRiderSetPath(HIGHWAY_TRUCK, HIGHWAY_PATH_TRUCK_ENDING);
+            HighwayCameraSetPath(HIGHWAY_PATH_CAMERA_ENDING, HIGHWAY_CAMERA_PATH, 0x10000);
             g_HighwayInputDisabled = 1;
             g_HighwayStoryEnding = 1;
             g_HighwayEndingTimer = 0;
             break;
         case HIGHWAY_EVENT_ARCADE_FINISH:
             if (!g_HighwayArcadeFinish) {
-                g_HighwayRiders[0].state.common.nodeCount--;
-                g_HighwayRiders[0].state.player.crashTimer = 0x4A;
-                g_HighwayRiders[1].state.truck.finishTimer = 0x31;
-                HighwayCameraSetPath(9, HIGHWAY_CAMERA_PATH, 0x10000);
+                g_HighwayRiders[HIGHWAY_PLAYER].state.common.nodeCount--;
+                g_HighwayRiders[HIGHWAY_PLAYER].state.player.finishTimer = HIGHWAY_PLAYER_FINISH_FRAMES + 1;
+                g_HighwayRiders[HIGHWAY_TRUCK].state.truck.finishTimer = HIGHWAY_TRUCK_FINISH_FRAMES;
+                HighwayCameraSetPath(HIGHWAY_PATH_CAMERA_FINISH, HIGHWAY_CAMERA_PATH, 0x10000);
                 g_HighwayInputDisabled = 1;
                 g_HighwayArcadeFinish = 1;
                 g_HighwayEndingTimer = 0;
@@ -397,7 +417,7 @@ void HighwayEventsUpdate(void) {
             g_HighwayBanner = HIGHWAY_BANNER_NONE;
             break;
         case HIGHWAY_EVENT_CENTER_PLAYER:
-            g_HighwayRiders[0].state.common.status = HIGHWAY_RIDER_SCRIPTED;
+            g_HighwayRiders[HIGHWAY_PLAYER].state.common.status = HIGHWAY_RIDER_SCRIPTED;
             break;
         }
         g_HighwayEventIndex++;
@@ -415,20 +435,12 @@ void HighwayEventsUpdate(void) {
             HighwayAudioFadeOut();
         }
         if (g_HighwayEndingTimer == 5) {
-            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_ENEMY_ENGINE);
-            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_PLAYER_ENGINE);
-            HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);
-            HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);
-            HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_PLAYER_ENGINE, 0);
-            g_HighwayRiders[0].state.common.z -= 0x2800;
-            g_HighwayRiders[1].state.common.z += 0x6400;
+            PLAY_FINISH_SOUND();
+            g_HighwayRiders[HIGHWAY_PLAYER].state.common.z -= 0x2800;
+            g_HighwayRiders[HIGHWAY_TRUCK].state.common.z += 0x6400;
         }
         if (g_HighwayEndingTimer == 25) {
-            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_PLAYER_ENGINE, 0);
-            HighwaySetSlotVolume(0, HIGHWAY_SFX_ENEMY_ENGINE);
-            HighwaySetSlotVolume(0, HIGHWAY_SFX_PLAYER_ENGINE);
+            SILENCE_ENGINES();
         }
         if (g_HighwayEndingTimer == 330) {
             g_HighwayFadeMode = HIGHWAY_FADE_START_OUT;
@@ -440,7 +452,7 @@ void HighwayEventsUpdate(void) {
     }
     if (g_HighwayStoryEnding) {
         if (g_HighwayEndingTimer >= 221) {
-            g_HighwayRiders[5].state.boss.animationTick++;
+            g_HighwayRiders[HIGHWAY_BOSS].state.boss.animationTick++;
         }
         if (g_HighwayEndingTimer >= 181) {
             if (g_HighwaySpeed > 0) {
@@ -454,18 +466,10 @@ void HighwayEventsUpdate(void) {
             HighwayAudioFadeOut();
         }
         if (g_HighwayEndingTimer == 184) {
-            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_ENEMY_ENGINE);
-            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_PLAYER_ENGINE);
-            HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);
-            HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);
-            HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_PLAYER_ENGINE, 0);
+            PLAY_FINISH_SOUND();
         }
         if (g_HighwayEndingTimer == 203) {
-            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_PLAYER_ENGINE, 0);
-            HighwaySetSlotVolume(0, HIGHWAY_SFX_ENEMY_ENGINE);
-            HighwaySetSlotVolume(0, HIGHWAY_SFX_PLAYER_ENGINE);
+            SILENCE_ENGINES();
         }
         if (g_HighwayEndingTimer == 380) {
             g_HighwayFadeMode = HIGHWAY_FADE_START_OUT;

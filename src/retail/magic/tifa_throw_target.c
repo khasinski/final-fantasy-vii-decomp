@@ -8,7 +8,7 @@ extern VECTOR g_MagicTargetBody;
 extern VECTOR g_MagicTargetBodyDir;
 extern VECTOR g_MagicThrowAxis;
 
-// The point between Tifa's arms where she holds the target.
+// Where Tifa holds the target: a quarter of the way from her hand to part 28.
 #define UPDATE_HOLD_POS(point)                                                                                         \
     (point).vx = 0;                                                                                                    \
     (point).vy = 0;                                                                                                    \
@@ -25,7 +25,7 @@ void MagicTifaThrowTarget(void) {
     SVECTOR rotated;
     SVECTOR pos;
     MATRIX mat;
-    MATRIX unused; // The original stack frame reserves a further 32 bytes.
+    MATRIX unused; // the original reserves this space
     TifaTargetEffect* effect;
     s32 i;  // also the angle: the original has both in one variable
     s32 id; // also the side Tifa stands on

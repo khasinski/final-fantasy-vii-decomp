@@ -1,3 +1,6 @@
+#ifndef RETAIL_MAGIC_BREATH_H
+#define RETAIL_MAGIC_BREATH_H
+
 #include "effect.h"
 
 // A cloud, a puff of the breath, its source or the controller.
@@ -24,3 +27,5 @@ void MagicDrawCloud(void);
 void MagicDrawPuff(void);
 void MagicUpdateBreath(void);
 void MagicUpdatePath(void);
+
+#endif

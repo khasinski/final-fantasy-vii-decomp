@@ -6,6 +6,11 @@ extern MATRIX* g_MagicSplashMatrix;
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim g_MagicSplashFrames;
 
+#define GROW_FRAMES 22
+#define RAIN_FRAMES 18
+#define STOP_FRAMES 20
+#define G2_CODE (0x52 << 24)
+
 typedef struct {
     SVECTOR next;
     s32 otz;
@@ -54,8 +59,8 @@ void MagicDrawDrop(MagicParticle* drop) {
         RotTransPers3(&drop->pos, &g_MagicDropWork->next, &g_MagicDropWork->next, (s32*)&prim->x0, (s32*)&prim->x1,
                       (s32*)&prim->x1, &g_MagicDropWork->p, &g_MagicDropWork->flag);
     if (!(g_MagicDropWork->flag & GTE_CLIP_FLAGS)) {
-        prim->tag = 0x04000000;
-        *(s32*)&prim->r0 = 0x52202020;
+        prim->tag = 4 << 24;
+        *(s32*)&prim->r0 = G2_CODE | 0x202020;
         *(s32*)&prim->r1 = 0x606060;
         AddPrim(&g_cDb->ot[g_MagicDropWork->otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
@@ -77,21 +82,21 @@ void MagicAddRain(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < 22) {
+        if (frame < GROW_FRAMES) {
             shift = 0;
-            frame = frame * 0x1000 / 22;
+            frame = frame * 0x1000 / GROW_FRAMES;
             count = frame * 0x1000 >> 12;
-        } else if ((frame -= 22) < 18) {
+        } else if ((frame -= GROW_FRAMES) < RAIN_FRAMES) {
             count = 0x1000;
             shift = 0;
         } else {
-            frame -= 18;
-            if (frame >= 20) {
+            frame -= RAIN_FRAMES;
+            if (frame >= STOP_FRAMES) {
                 effect->startFrame = EFFECT_DONE;
                 return;
             }
             shift = 1;
-            frame = frame * 0x1000 / 20;
+            frame = frame * 0x1000 / STOP_FRAMES;
             count = (0x1000 - frame) * 0x1000 >> 12;
         }
         for (count += (count * effect->frame) & 0xFF; count >= 256;) {

@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
+#define WALK_STEPS 4 // only three of them are made
+
 extern Bushin2Effect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
 extern s16 g_MagicTargets;
@@ -25,15 +27,15 @@ void MagicStart(s32 targets, s32 caster) {
     effect->vel.vx = MODEL_POS(g_BattleTargetSlots[0])->vx;
     effect->vel.vy = MODEL_POS(g_BattleTargetSlots[0])->vy;
     effect->vel.vz = MODEL_POS(g_BattleTargetSlots[0])->vz;
-    distance = g_BattleModels[g_BattleTargetSlots[0]].collisionRadius + 1500;
+    distance = g_BattleModels[g_BattleTargetSlots[0]].collisionRadius + TARGET_DISTANCE;
     if (effect->vel.vz < effect->pos.vz) {
         z = effect->vel.vz + distance;
     } else {
         z = effect->vel.vz - distance;
     }
     effect->vel.vz = z;
-    effect->vel.vx = (effect->vel.vx - effect->pos.vx) / 4;
-    effect->vel.vz = (effect->vel.vz - effect->pos.vz) / 4;
+    effect->vel.vx = (effect->vel.vx - effect->pos.vx) / WALK_STEPS;
+    effect->vel.vz = (effect->vel.vz - effect->pos.vz) / WALK_STEPS;
     g_BattleStageFarColor.g = 0;
     g_BattleStageFarColor.b = 0;
     g_BattleStageFarColor.r = 0x60;

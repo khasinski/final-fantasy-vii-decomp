@@ -5,10 +5,10 @@
 
 typedef struct MagicFlashWork MagicFlashWork; // of climb_start.c
 
-extern SpriteAnim g_ClimbFlashAnim;
+extern SpriteAnim g_MagicFlashFrames;
 
 CVECTOR g_MagicTrailColor = {255, 0, 128, 0};
 SVECTOR g_MagicBladeEnds[2] = {{0, 0, 0}, {0, 0, -1000}};
 MagicTrailWork* g_MagicTrailWork = (MagicTrailWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicFlash = {&g_ClimbFlashAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 MagicFlashWork* g_MagicFlashWork = (MagicFlashWork*)getScratchAddr(0);

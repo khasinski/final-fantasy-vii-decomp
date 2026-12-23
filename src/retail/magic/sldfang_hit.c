@@ -7,12 +7,47 @@
 
 extern VECTOR g_MagicForward;
 
+// Fills the next places of the ring of sparks: they start near the effect and fly back at the attacker.
+#define THROW_SPARKS(number)                                                                                           \
+    index = g_MagicNextSpark;                                                                                          \
+        sparks = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparks)];                                          \
+        scale = SPARK_SCALE;                                                                                           \
+        sparks->velocity.vx = number;                                                                                  \
+        sparks->size = index;                                                                                          \
+        angles.vx = 0;                                                                                                 \
+        angles.vy = g_BattleModels[g_MagicCaster].rootRot.vy;                                                          \
+        angles.vz = 0;                                                                                                 \
+        RotMatrix(&angles, &matrix);                                                                                   \
+        for (i = 0; i < number; i++) {                                                                                 \
+            direction.vx = rand() % 4096 - 2048;                                                                       \
+            direction.vy = rand() % 4096 - 2048;                                                                       \
+            direction.vz = -(rand() % 2048 + 2048);                                                                    \
+            VectorNormal(&direction, &direction);                                                                      \
+            ApplyMatrixLV(&matrix, &direction, &direction);                                                            \
+            g_MagicSparks[index].hidden = 0;                                                                           \
+            speed = rand() % 260;                                                                                      \
+            g_MagicSparks[index].pos.vx = effect->pos.vx + (speed * direction.vx >> 12);                               \
+            g_MagicSparks[index].pos.vy = effect->pos.vy + (speed * direction.vy >> 12);                               \
+            g_MagicSparks[index].pos.vz = effect->pos.vz + (speed * direction.vz >> 12);                               \
+            speed = rand() % 120 + 290;                                                                                \
+            g_MagicSparks[index].velocity.vx = speed * direction.vx >> 12;                                             \
+            g_MagicSparks[index].velocity.vy = speed * direction.vy >> 12;                                             \
+            g_MagicSparks[index].velocity.vz = speed * direction.vz >> 12;                                             \
+            speed = rand() % 3072 + 3072;                                                                              \
+            g_MagicSparks[index].size = scale * speed >> 12;                                                           \
+            index++;                                                                                                   \
+            if (index >= SPARKS) {                                                                                     \
+                index = 0;                                                                                             \
+            }                                                                                                          \
+        }                                                                                                              \
+        g_MagicNextSpark = index
+
 // Throws a group of sparks back at the attacker for three frames.
 void MagicAddHitSparks(void) {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR direction;
-    VECTOR unused; // the original reserves this space
+    VECTOR side; // unused: left over, MagicAddBigHitSparks spreads its dust by it
     MagicFangEffect* effect;
     MagicFangEffect* sparks;
     s32 index;
@@ -23,38 +58,7 @@ void MagicAddHitSparks(void) {
     if (!g_BattlePaused) {
         effect = CURRENT_EFFECT;
         if (effect->frame >= 0 && effect->frame < 3) {
-            index = g_MagicNextSpark;
-            sparks = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparks)];
-            scale = SPARK_SCALE;
-            sparks->velocity.vx = HIT_SPARKS;
-            sparks->size = index;
-            angles.vx = 0;
-            angles.vy = g_BattleModels[g_MagicCaster].rootRot.vy;
-            angles.vz = 0;
-            RotMatrix(&angles, &matrix);
-            for (i = 0; i < HIT_SPARKS; i++) {
-                direction.vx = rand() % 4096 - 2048;
-                direction.vy = rand() % 4096 - 2048;
-                direction.vz = -(rand() % 2048 + 2048);
-                VectorNormal(&direction, &direction);
-                ApplyMatrixLV(&matrix, &direction, &direction);
-                g_MagicSparks[index].hidden = 0;
-                speed = rand() % 260;
-                g_MagicSparks[index].pos.vx = effect->pos.vx + (speed * direction.vx >> 12);
-                g_MagicSparks[index].pos.vy = effect->pos.vy + (speed * direction.vy >> 12);
-                g_MagicSparks[index].pos.vz = effect->pos.vz + (speed * direction.vz >> 12);
-                speed = rand() % 120 + 290;
-                g_MagicSparks[index].velocity.vx = speed * direction.vx >> 12;
-                g_MagicSparks[index].velocity.vy = speed * direction.vy >> 12;
-                g_MagicSparks[index].velocity.vz = speed * direction.vz >> 12;
-                speed = rand() % 3072 + 3072;
-                g_MagicSparks[index].size = scale * speed >> 12;
-                index++;
-                if (index >= SPARKS) {
-                    index = 0;
-                }
-            }
-            g_MagicNextSpark = index;
+            THROW_SPARKS(HIT_SPARKS);
         }
         if (effect->frame >= 6) {
             effect->startFrame = EFFECT_DONE;
@@ -108,38 +112,7 @@ void MagicAddBigHitSparks(void) {
             }
         }
         if (effect->frame >= 0 && effect->frame < 3) {
-            index = g_MagicNextSpark;
-            sparks = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparks)];
-            scale = SPARK_SCALE;
-            sparks->velocity.vx = BIG_HIT_SPARKS;
-            sparks->size = index;
-            angles.vx = 0;
-            angles.vy = g_BattleModels[g_MagicCaster].rootRot.vy;
-            angles.vz = 0;
-            RotMatrix(&angles, &matrix);
-            for (i = 0; i < BIG_HIT_SPARKS; i++) {
-                direction.vx = rand() % 4096 - 2048;
-                direction.vy = rand() % 4096 - 2048;
-                direction.vz = -(rand() % 2048 + 2048);
-                VectorNormal(&direction, &direction);
-                ApplyMatrixLV(&matrix, &direction, &direction);
-                g_MagicSparks[index].hidden = 0;
-                speed = rand() % 260;
-                g_MagicSparks[index].pos.vx = effect->pos.vx + (speed * direction.vx >> 12);
-                g_MagicSparks[index].pos.vy = effect->pos.vy + (speed * direction.vy >> 12);
-                g_MagicSparks[index].pos.vz = effect->pos.vz + (speed * direction.vz >> 12);
-                speed = rand() % 120 + 290;
-                g_MagicSparks[index].velocity.vx = speed * direction.vx >> 12;
-                g_MagicSparks[index].velocity.vy = speed * direction.vy >> 12;
-                g_MagicSparks[index].velocity.vz = speed * direction.vz >> 12;
-                speed = rand() % 3072 + 3072;
-                g_MagicSparks[index].size = scale * speed >> 12;
-                index++;
-                if (index >= SPARKS) {
-                    index = 0;
-                }
-            }
-            g_MagicNextSpark = index;
+            THROW_SPARKS(BIG_HIT_SPARKS);
         }
         if (effect->frame >= 14) {
             effect->startFrame = EFFECT_DONE;

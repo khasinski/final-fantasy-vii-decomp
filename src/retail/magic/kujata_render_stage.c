@@ -65,9 +65,9 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
         poly++;
     }
     g_BattlePrim = poly;
-    BattleAddDrawModePrim(&g_cDb->otFront[1], 0x20);
+    BattleAddDrawModePrim(&g_cDb->otFront[1], BLEND_ADD);
     g_BattlePrim = MagicAddModelPrims(&g_MagicPitModel, &g_cDb->otFront[1], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->otFront[1], 0x40);
+    BattleAddDrawModePrim(&g_cDb->otFront[1], BLEND_SUBTRACT);
 
     SetRotMatrix(mat);
     SetTransMatrix(mat);

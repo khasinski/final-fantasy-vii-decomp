@@ -36,8 +36,9 @@ extern u32 g_SubMineFaces[MINE_FACES];
 extern u32 g_SubMineColors[MINE_FACES];
 extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 
-// NONMATCHING: only registers differ (19 lines, same size, the same in JP at 0xad44): the original leaves $12 free in
-// the loop over the mines, and the place of a mine and the map go one register higher.
+// NONMATCHING: SubDrawMines, 1396 bytes, open in all 8 versions: 0xb518 in USA and JP_INT, 0xb52c in the five PAL
+// versions, 0xad44 in JP. In each of them 19 instructions differ, only in their registers: the original leaves $12 free
+// in the loop over the mines, and the place of a mine and the map go one register higher.
 // Ruled out:
 // - The macros of inline_o.h: they change $12 to $15, and the original keeps the place of the mine in $13 to $15
 //   over gte_rtpt. SubDrawModel keeps a value in $12 over the asm for mtc2, mfc2, the flags, nclip and avsz3, so
@@ -46,6 +47,26 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 // - About 2000 products of 50 other forms of the statements (map index, flags, root, light, corners, types).
 // - Corners packed through a structure of two halves: this does leave a register free, because the first half is
 //   written into a variable without a value, but the packed corner then stays in that register (y first: 12 lines).
+// - What takes $12 is therefore no variable, as far as could be tested. It must be given out after prim and before the
+//   place of the mine (.greg), so it would need 22 to 28 weighted uses if it lived over the whole loop, and no
+//   instruction of the function has $12. Halves in a union (alone, in a block, in an inline function, as its result or
+//   as an argument that is never set) and the tag as bit fields all show their register or make the code longer.
+//   A variable fixed to $12 shows it too, or frees nothing when it is unused or its value is dead.
+// - A register that reload takes and skips, as in SubFireTorpedo: here only LO is taken, for the two divisions.
+// - Types: the place of the mine as s16, as a local SVECTOR or VECTOR, or read through a pointer to the mine; a pointer
+//   to the map or to the corner; the variables of a face declared further outside; the faces as an inline function.
+//   The registers stay the same, or the code gets another length.
+// - $12 kept free in the whole file: this function matches, but SubDrawTrails and SubDrawModel, its neighbours, do not.
+// An asm in the loop that names $12 as changed gives all bytes, but that is a guess and not used here. No macro of
+// include/psxsdk explains it: those of inline_c.h that change $12 also have it in their instructions (alone only in
+// gte_stflg and gte_stszotz), and those of inline_o.h change $13 to $15 too.
+// "$12" added to one macro of gte.h, with all matched users compiled again (USA):
+// - impossible, a matched function breaks: gte_mtc2, gte_mfc2, gte_readflag_b, gte_nclip_b, gte_avsz3_b (SubDrawModel),
+//   gte_rtpt (SubDrawTrails, SubDrawDepthLines);
+// - possible, but no other function needs it: gte_sqr0, gte_readmac, gte_waitzeros, gte_ldir;
+// - possible, and used only here: gte_ldlight, gte_stsxy3_f3, gte_dpcl_b.
+// So seven macros are left, or a second form of one of the others, and the code of the module cannot tell which one it
+// was. With gte_sqr0, gte_dpcl_b or gte_ldlight, JP and PAL match too.
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;
@@ -73,7 +94,7 @@ void SubDrawMines(void) {
         g_SubSonarDist = dist;
         work->waveDist = dist;
     }
-    work->code = 0x22000000;
+    work->code = 0x22000000; // POLY_F3, half transparent
     {
         u32* from = (u32*)g_SubMineCorners;
         u32* to = (u32*)work->corners;
@@ -146,7 +167,8 @@ void SubDrawMines(void) {
             g_SubMapCells[work->mine->pad].flags |= SUB_CELL_SONAR;
             dist = work->dist;
             range = work->range;
-            work->light = ((range - dist) << 12) / range * (work->waveWidth - (work->waveDist - dist)) / work->waveWidth;
+            work->light = ((range - dist) << 12) / range *
+                          (work->waveWidth - (work->waveDist - dist)) / work->waveWidth;
         }
 
         for (work->face = 0; work->face < MINE_FACES; work->face++) {
@@ -198,7 +220,7 @@ void SubDrawMines(void) {
                 if (depth < SUB_OT_LENGTH) {
                     u_long* entry = &work->ot[depth];
 
-                    prim[0] = SUB_ADDR(*entry) | 0x04000000;
+                    prim[0] = SUB_ADDR(*entry) | SUB_LENGTH(POLY_F3);
                     *entry = SUB_ADDR(prim);
                     prim += 5;
                     __asm__ volatile("swc2 $22,%0" : "=m"(prim[-4]));

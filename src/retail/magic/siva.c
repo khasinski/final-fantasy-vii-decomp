@@ -1,7 +1,18 @@
 //! PSYQ=3.6 CC1=2.6.3
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
 
 #define HAND_PART 47 // of the summon; the next part is the tip of the hand
+
+// A block of ice, in frames.
+#define ICE_GROW_LENGTH 5
+#define ICE_STAND_LENGTH 25 // with the growing
+#define ICE_BREAK_LENGTH 30
+
+// What MagicUpdateSummon does with the summon, in frames.
+#define SUMMON_WAIT_LENGTH 34
+#define SUMMON_SINK_LENGTH 75
+#define SUMMON_STAY_LENGTH 90
 
 // Phases of the summon, in frames. MagicUpdateSiva walks through them.
 #define DARKEN_LENGTH 5
@@ -17,7 +28,6 @@
 #define SHATTER_LENGTH 20
 
 extern u_long g_MagicTexture[];
-extern s32* g_MagicIceModels[ICE_COUNT];
 extern SVECTOR g_MagicSceneRotation;
 extern MATRIX g_MagicScene; // where the scene plays: five steps before the targets
 extern s16 g_MagicCameraScript1[];
@@ -25,7 +35,6 @@ extern s16 g_MagicCameraScript2[];
 extern MagicForce g_MagicSnowForces[];
 extern MagicForce g_MagicHandForces[];
 extern MagicForce g_MagicReleaseForces[];
-extern SVECTOR g_MagicIcePositions[ICE_COUNT];
 extern FaceWork* g_MagicFaceWork;
 extern ModelRenderDesc g_MagicIce;
 extern IceWork* g_MagicIceWork;
@@ -113,9 +122,9 @@ void MagicDrawIce(void) {
 
     g_MagicIce.model = g_MagicIceModels[effect->startFrame];
     frame = effect->frame;
-    if (frame < 25) {
-        if (frame < 5) {
-            progress = (frame << 12) / 5;
+    if (frame < ICE_STAND_LENGTH) {
+        if (frame < ICE_GROW_LENGTH) {
+            progress = (frame << 12) / ICE_GROW_LENGTH;
             g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz =
                 (progress * 0x1200) >> 12;
         } else {
@@ -126,8 +135,8 @@ void MagicDrawIce(void) {
         SetRotMatrix(&g_MagicIceWork->matrix);
         SetTransMatrix(&g_MagicIceWork->matrix);
         g_BattlePrim = MagicAddIce(&g_MagicIce, (u_long**)g_cDb->ot, 12, g_BattlePrim);
-    } else if ((frame -= 25) < 30) {
-        progress = (frame << 12) / 30;
+    } else if ((frame -= ICE_STAND_LENGTH) < ICE_BREAK_LENGTH) {
+        progress = (frame << 12) / ICE_BREAK_LENGTH;
         if (frame == 0) {
             g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz = 0x1200;
             ScaleMatrix(effect->matrix, &g_MagicIceWork->scale);
@@ -245,7 +254,7 @@ void MagicUpdateHandForces(void) {
 }
 
 void MagicUpdateSiva(void) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicSivaEffect* child;
     s32 frame;
@@ -327,8 +336,8 @@ void MagicUpdateSummon(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < 34) {
-        } else if ((frame -= 34) < 75) {
+        if (frame < SUMMON_WAIT_LENGTH) {
+        } else if ((frame -= SUMMON_WAIT_LENGTH) < SUMMON_SINK_LENGTH) {
             if (frame == 0) {
                 event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 ApplyMatrixSV(&g_MagicScene, &g_MagicSummonOffset, g_MagicSummonWork);
@@ -338,9 +347,9 @@ void MagicUpdateSummon(void) {
                 event->RotY = g_MagicSceneRotation.vy + 0x800;
                 g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1800;
             }
-            g_MagicSummonOffset.vy = (((frame << 12) / 75 * 2000) >> 12) - 3000;
-        } else if ((frame -= 75) < 90) {
-            if (frame == 89) {
+            g_MagicSummonOffset.vy = (((frame << 12) / SUMMON_SINK_LENGTH * 2000) >> 12) - 3000;
+        } else if ((frame -= SUMMON_SINK_LENGTH) < SUMMON_STAY_LENGTH) {
+            if (frame == SUMMON_STAY_LENGTH - 1) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
                 effect->startFrame = EFFECT_DONE;
             }

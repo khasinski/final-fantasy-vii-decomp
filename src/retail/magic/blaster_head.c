@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// blaster
 #include "blaster.h"
 
 extern s16 g_MagicHeadLevel;
@@ -12,18 +11,18 @@ extern s32 g_MagicHeadModel1[];
 extern s32 g_MagicHeadModel2[];
 extern s32 g_MagicHeadModel3[];
 
-// The tip of the beam. It reaches the target after six frames and leaves smoke on the way.
+// The tip of the beam. It leaves smoke on its way to the target.
 void MagicDrawBeamHead(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
     MagicBlastEffect* smoke;
     MATRIX matrix;
     MATRIX view;
     s32 flag;
-    s32 frame = effect->frame > 6 ? 6 : effect->frame;
+    s32 frame = effect->frame > BEAM_FLIGHT_FRAMES ? BEAM_FLIGHT_FRAMES : effect->frame;
 
     g_MagicHeadPos.vx = 0;
     g_MagicHeadPos.vy = 0;
-    g_MagicHeadPos.vz = effect->scale * frame / 6;
+    g_MagicHeadPos.vz = effect->scale * frame / BEAM_FLIGHT_FRAMES;
     g_MagicBurstBasis.t[0] = effect->pos.vx;
     g_MagicBurstBasis.t[1] = effect->pos.vy;
     g_MagicBurstBasis.t[2] = effect->pos.vz;
@@ -52,16 +51,16 @@ void MagicDrawBeamHead(void) {
     g_MagicHeadGlow.frameIndex = effect->frame % 2;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHeadGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 5) {
+        if (effect->frame < BEAM_FLIGHT_FRAMES - 1) {
             smoke = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
             smoke->pos.vx = g_MagicHeadPos.vx;
             smoke->pos.vy = g_MagicHeadPos.vy;
             smoke->pos.vz = g_MagicHeadPos.vz;
         }
-        if (effect->frame >= 7) {
+        if (effect->frame >= BEAM_FADE_FRAME) {
             g_MagicHeadLevel -= 2;
         }
-        if (++effect->frame == 10) {
+        if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

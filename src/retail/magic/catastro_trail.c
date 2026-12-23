@@ -3,6 +3,8 @@
 
 extern SpriteRenderDesc g_MagicSplash;
 
+#define TRAIL_FRAMES 35
+#define SPARKLE_FRAMES 4
 #define PUFFS 4
 #define SPARKLES 2
 
@@ -70,12 +72,13 @@ void MagicAddTrail(void) {
         g_MagicTrailEnd.vy = puff->pos.vy;
         g_MagicTrailEnd.vz = puff->pos.vz;
         effect->frame++;
-        if (effect->frame >= 35) {
+        if (effect->frame >= TRAIL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Sparkles at the feet of the caster, at the jump and at the landing.
 void MagicAddSparkles(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     s16 scale;
@@ -90,7 +93,7 @@ void MagicAddSparkles(void) {
             BattleSpawnSparkleEffect(g_MagicSparklePos, scale, scale);
         }
         effect->frame++;
-        if (effect->frame >= 4) {
+        if (effect->frame >= SPARKLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

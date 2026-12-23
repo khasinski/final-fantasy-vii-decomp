@@ -2,7 +2,13 @@
 #include "effect.h"
 #include "debaria.h"
 
-// The barrier in front of a target flashes and shatters.
+// A barrier flashes up in front of the target and shatters.
+#define BARRIER_FRAMES 30
+#define HIT_FRAME 22
+#define FLASH_FRAMES 3
+#define FLASH_DISTANCE 250 // in front of the barrier
+#define MAX_DISTANCE 1900
+#define MAX_RADIUS 1266
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -15,7 +21,6 @@ typedef struct {
     s16 pad16[5];
 } MagicBarrierEffect;
 
-#define FLASH_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicBarrierEffect g_BattleEffectSlots[];
 extern s32 g_MagicBarrierModel[];
@@ -30,7 +35,7 @@ void MagicDrawBarrier(void) {
     SVECTOR rotation;
     SVECTOR offset;
     MATRIX matrix;
-    VECTOR unused; // the original reserves this space
+    VECTOR scale; // unused: left over, MagicDrawDisc in mytyg.c scales its model by it
 
     SetFarColor(0, 0, 0);
     SHARD_WORK->model = g_MagicBarrierModel;
@@ -53,11 +58,11 @@ void MagicDrawBarrier(void) {
     SHARD_WORK->scale.vx = SHARD_WORK->scale.vy = SHARD_WORK->scale.vz = effect->size;
     ScaleMatrix(&SHARD_WORK->view, &SHARD_WORK->scale);
     g_MagicPrimBuffer = MagicAddBarrier(SHARD_WORK, effect->frame);
-    if (effect->frame >= 30) {
+    if (effect->frame >= BARRIER_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 22) {
+        if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(effect->target);
         }
         effect->frame++;
@@ -67,10 +72,10 @@ void MagicDrawBarrier(void) {
 void MagicDrawFlash(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR facing; // unused, like `turn`: left over, MagicDrawGem in sailess.c moves its model by them
     SVECTOR pos;
     MATRIX matrix;
-    MATRIX unusedToo; // the original reserves this space
+    MATRIX turn;
     s16 size;
 
     rotation.vx = 0;
@@ -98,14 +103,14 @@ void MagicDrawFlash(void) {
         break;
     }
     BattleSetBillboardMatrix(&pos, size, 0);
-    FLASH_MODEL->model = g_MagicFlashModel;
-    FLASH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    FLASH_MODEL->uvOffset = 0;
-    FLASH_MODEL->color = 0;
-    FLASH_MODEL->tpage = 0;
-    FLASH_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(FLASH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 3) {
+    SCRATCH_MODEL->model = g_MagicFlashModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= FLASH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -129,14 +134,14 @@ void MagicStartBarrier(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &flash->pos);
     barrier->pos = flash->pos;
     flash->yaw = barrier->yaw = g_BattleModels[target].rootRot.vy;
-    radius = g_BattleModels[target].collisionRadius + 0xE0;
-    if (radius > 0x76C) {
-        radius = 0x76C;
+    radius = g_BattleModels[target].collisionRadius + 224;
+    if (radius > MAX_DISTANCE) {
+        radius = MAX_DISTANCE;
     }
     barrier->distance = radius;
-    flash->distance = radius + 250;
-    if (radius > 0x4F2) {
-        radius = 0x4F2;
+    flash->distance = radius + FLASH_DISTANCE;
+    if (radius > MAX_RADIUS) {
+        radius = MAX_RADIUS;
     }
     flash->size = (radius << 12) / 375;
     barrier->size = (radius << 12) / 500;

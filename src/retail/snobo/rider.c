@@ -32,7 +32,7 @@ void SnowStateDown();
 void SnowStateReady();
 void SnowStateTurnLeft();
 void SnowStateTurnRight();
-void SnowStateHold();
+void SnowStateRise();
 void SnowStateCrouch();
 void SnowStateSpinLeft();
 void SnowStateSpinRight();
@@ -67,13 +67,13 @@ SnowRiderState g_SnowRiderStates[SNOW_STATE_COUNT] = {
     SnowStateReady,
     SnowStateTurnLeft,
     SnowStateTurnRight,
-    SnowStateHold,
-    SnowStateHold,
-    SnowStateHold,
+    SnowStateRise,
+    SnowStateRise,
+    SnowStateRise,
     SnowStateCrouch,
     SnowStateSpinLeft,
     SnowStateSpinRight,
-    SnowStateHold,
+    SnowStateRise,
     SnowStateScript,
 #ifdef SNOW_SECOND_COURSE
     SnowStateStopped,

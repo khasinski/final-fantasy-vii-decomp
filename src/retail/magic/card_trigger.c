@@ -4,11 +4,12 @@
 
 void MagicCardResolve(s32 target, s32 caster);
 
+// Waits for the end of the flight, then starts what the card does.
 void MagicCardTrigger(void) {
-    MagicCardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCardEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
-        if (effect->frame == 90) {
+        if (effect->frame == CARD_RESOLVE_FRAME) {
             MagicCardResolve(g_MagicFirstTarget, g_MagicCaster);
             effect->startFrame = EFFECT_DONE;
         }

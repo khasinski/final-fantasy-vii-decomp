@@ -1,4 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
 
 #include <game.h>
 #include <libetc.h>
@@ -6,6 +7,16 @@
 #include <psxsdk/inline_c.h>
 #include "../magic/spad_stack.h"
 #include "chocobo_retail.h"
+
+// Darkens the screen and the music. The race ends with the fade.
+#define FADE_OUT_RACE()                                                                                                \
+    {                                                                                                                  \
+        g_ChocoboFadeSpeed = CHOCOBO_FADE_STEP;                                                                        \
+        g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;                                                                   \
+        g_AkaoCmd.params[0] = 60;                                                                                      \
+        g_AkaoCmd.params[1] = 0;                                                                                       \
+        AkaoExec();                                                                                                    \
+    }
 
 // Runs a whole race: the bet menu, the race itself and the result.
 void MINI_Chocobo(void) {
@@ -58,7 +69,7 @@ void MINI_Chocobo(void) {
         }
     }
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = (u_long)&g_ChocoboMusic[0][0x2000];
+    g_AkaoCmd.params[0] = (u_long)CHOCOBO_MUSIC_RACE;
     AkaoExec();
     maxDrawEnd = 0;
     maxDrawStart = 0;
@@ -66,11 +77,7 @@ void MINI_Chocobo(void) {
     VSync(2);
     while (1) {
         if (g_ChocoboFinishTime > 3000) {
-            g_ChocoboFadeSpeed = CHOCOBO_FADE_STEP;
-            g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-            g_AkaoCmd.params[0] = 60;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
+            FADE_OUT_RACE();
         }
         g_ChocoboDrawCount = 0;
         g_ChocoboDrawState.index ^= 1;
@@ -139,11 +146,7 @@ void MINI_Chocobo(void) {
         }
         g_ChocoboPreviousButtons = g_ChocoboButtons;
         if ((g_ChocoboButtons & PAD_START) && g_ChocoboCanSkip) {
-            g_ChocoboFadeSpeed = CHOCOBO_FADE_STEP;
-            g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-            g_AkaoCmd.params[0] = 60;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
+            FADE_OUT_RACE();
         }
         g_ChocoboButtons = InputReadPadsRaw();
         if (g_ChocoboPreviousButtons != g_ChocoboButtons && g_ChocoboPlayerRacing &&

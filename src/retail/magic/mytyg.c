@@ -54,7 +54,7 @@ void MagicDrawDisc(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicDisc;
-    SCRATCH_MODEL->flags = 8;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->tpage = 0x20;
@@ -94,7 +94,7 @@ void MagicDrawSphere(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicSphere;
-    SCRATCH_MODEL->flags = 0x88;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
@@ -207,5 +207,5 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 3, MagicSpawnShell);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x170);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x170);
 }

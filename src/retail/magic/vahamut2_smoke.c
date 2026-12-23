@@ -10,6 +10,7 @@ extern SpriteAnim g_MagicDustAnim;
 #define RIM_CORNERS 24
 #define RIM_OFFSET 0x188 // of the first corner of the rim in the vertex pool of the ground
 
+// A cloud of smoke; all end together with the rise of the ground.
 void MagicDrawSmoke(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 depth = MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000)->t[2];
@@ -77,6 +78,7 @@ void MagicSpawnSmoke(void) {
     }
 }
 
+// A cloud of dust; ends with its animation, also during a pause.
 void MagicDrawDust(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
 

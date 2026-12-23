@@ -278,7 +278,7 @@ typedef enum {
     SFX_111 = 0x111,
     SFX_SHOTGUN_HIT = 0x112,
     SFX_113 = 0x113,
-    SFC_CHOCOBO_KWEH = 0x114,
+    SFX_CHOCOBO_KWEH = 0x114,
     SFX_115 = 0x115,
     SFX_116 = 0x116,
     SFX_117 = 0x117,

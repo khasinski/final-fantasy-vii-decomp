@@ -251,7 +251,7 @@ void MagicBeginAnimation(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 0) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMoonlight)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -260,7 +260,7 @@ void MagicBeginAnimation(void) {
                 child->target = i;
             }
         }
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), 0x182);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0x182);
     }
     if (effect->frame < 8) {
         g_BattleStageFarColor.r = 0x48;
@@ -273,7 +273,7 @@ void MagicBeginAnimation(void) {
         fade = 0x800 - ((effect->frame - 32) << 8);
     }
     if (effect->frame == 35) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 BattleQueueTargetImpact(i);
             }
@@ -283,7 +283,7 @@ void MagicBeginAnimation(void) {
         fade = 0;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0);
     }
     SET_STAGE_FADE(fade);
     effect->frame++;

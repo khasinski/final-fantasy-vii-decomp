@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect hades, after its pictures and models.
+// The descriptors and settings of the effect hades, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
+#include "../magic/hades.h"
 
 extern SpriteAnim g_HadesFireAnim;
 extern SpriteAnim g_MagicFlowFrames;
@@ -27,18 +28,27 @@ CVECTOR g_MagicSmokeColors[16] = {
     {102, 64, 134, SPRITE_POLY_TRANS},
     {58, 48, 112, SPRITE_POLY_TRANS},
 };
-// The points that carry the sparks along: position and velocity
-SVECTOR g_MagicFlowPoints[20][2] = {
-    {{-2000, 1000, -2400}, {-8000, -1000, -9000}}, {{2000, 1000, -2400}, {8000, -1000, -9000}},
-    {{-1600, -1000, -2600}, {-6000, 500, -8000}}, {{1600, -900, -2500}, {-6700, 700, -7600}},
-    {{-800, 0, -2700}, {-3000, -900, -9000}}, {{700, 100, -2800}, {2000, -300, -8800}},
-    {{400, 1000, -3200}, {-1000, 1300, -9000}}, {{-200, -300, -3000}, {1000, -400, -8000}},
-    {{-1300, -500, -3400}, {-3400, 880, -6800}}, {{1300, -600, -3400}, {3400, 900, -5400}},
-    {{-1800, 800, -3800}, {-2000, -500, -6600}}, {{1900, 600, -4000}, {2200, -800, -6300}},
-    {{-900, -300, -3000}, {-800, 1000, -9000}}, {{800, 300, -2900}, {400, -800, -8800}},
-    {{-2400, -1000, -3900}, {-3000, 1000, -4000}}, {{2400, -1000, -3900}, {3000, 1000, -4000}},
-    {{-1400, -2000, -2200}, {-4000, -2300, -7000}}, {{1500, -2200, -2100}, {4300, -2200, -6000}},
-    {{-400, -2400, -1900}, {2000, -4000, -8000}}, {{500, -1900, -3000}, {-3000, -2000, -9000}},
+HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT] = {
+    {{-2000, 1000, -2400}, {-8000, -1000, -9000}},
+    {{2000, 1000, -2400}, {8000, -1000, -9000}},
+    {{-1600, -1000, -2600}, {-6000, 500, -8000}},
+    {{1600, -900, -2500}, {-6700, 700, -7600}},
+    {{-800, 0, -2700}, {-3000, -900, -9000}},
+    {{700, 100, -2800}, {2000, -300, -8800}},
+    {{400, 1000, -3200}, {-1000, 1300, -9000}},
+    {{-200, -300, -3000}, {1000, -400, -8000}},
+    {{-1300, -500, -3400}, {-3400, 880, -6800}},
+    {{1300, -600, -3400}, {3400, 900, -5400}},
+    {{-1800, 800, -3800}, {-2000, -500, -6600}},
+    {{1900, 600, -4000}, {2200, -800, -6300}},
+    {{-900, -300, -3000}, {-800, 1000, -9000}},
+    {{800, 300, -2900}, {400, -800, -8800}},
+    {{-2400, -1000, -3900}, {-3000, 1000, -4000}},
+    {{2400, -1000, -3900}, {3000, 1000, -4000}},
+    {{-1400, -2000, -2200}, {-4000, -2300, -7000}},
+    {{1500, -2200, -2100}, {4300, -2200, -6000}},
+    {{-400, -2400, -1900}, {2000, -4000, -8000}},
+    {{500, -1900, -3000}, {-3000, -2000, -9000}},
 };
 CVECTOR g_MagicHitColors[4] = {
     {64, 16, 16, SPRITE_POLY_TRANS},
@@ -94,12 +104,12 @@ s16 g_MagicCameraScript[] = {
     CAM_END,
 };
 CVECTOR g_MagicStageFarColor = {0, 0, 0, 0};
-s32 g_MagicFirePulses[4] = {0x400, 0x400, 0x400, 0x400};
-s32 g_MagicFireAngles[4] = {0x400, 0x800, 0xC00, 0};
-s32 g_MagicFireFrames[4] = {199, 199, 199, 199};
+s32 g_MagicFirePulses[FIRE_COUNT] = {0x400, 0x400, 0x400, 0x400};
+s32 g_MagicFireAngles[FIRE_COUNT] = {0x400, 0x800, 0xC00, 0};
+s32 g_MagicFireFrames[FIRE_COUNT] = {199, 199, 199, 199};
 SpriteRenderDesc g_MagicFireSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicFireMat = {0};
-s32 g_MagicFireStarts[4] = {2, 8, 13, 17};
+s32 g_MagicFireStarts[FIRE_COUNT] = {2, 8, 13, 17};
 s32 g_MagicWaveAngles[2] = {0x400, 0xC00};
 // Of the lower and of the upper edge: colour and far colour
 CVECTOR g_MagicWaveColors[4] = {{0, 0, 0, 0}, {104, 104, 168, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};
@@ -108,17 +118,17 @@ SpriteRenderDesc g_MagicMistSprite = {&g_MagicFlowFrames, {128, 128, 128, SPRITE
 MATRIX g_MagicMistMat = {0};
 SpriteRenderDesc g_MagicPillarPuffSprite = {&g_MagicFlowFrames, {104, 104, 104, SPRITE_POLY_TRANS}};
 MATRIX g_MagicPillarPuffMat = {0};
-s32 g_MagicPillarWidths[4] = {520, 520, 520, 520};
-s32 g_MagicPillarHeights[4] = {4000, 3700, 3700, 3800};
-s32 g_MagicPillarAngles[4] = {2600, 0x200, 3600, 1600};
-s32 g_MagicPillarRiseFrames[4] = {16, 16, 16, 16};
-s32 g_MagicPillarX[4] = {2800, -2800, 2800, -2800};
-s32 g_MagicPillarZ[4] = {2800, -2800, -2800, 2800};
-s32 g_MagicPillarStarts[4] = {2, 10, 16, 20};
-s32 g_MagicPillarDepths[4] = {4000, 3700, 3700, 3800};
-s32 g_MagicIngredientX[4] = {0, 0, 880, -880};
-s32 g_MagicIngredientZ[4] = {-880, 880, 0, 0};
-s32 g_MagicIngredientPulses[4] = {0x400, 0x400, 0x400, 0x400};
+s32 g_MagicPillarWidths[PILLAR_COUNT] = {520, 520, 520, 520};
+s32 g_MagicPillarHeights[PILLAR_COUNT] = {4000, 3700, 3700, 3800};
+s32 g_MagicPillarAngles[PILLAR_COUNT] = {2600, 0x200, 3600, 1600};
+s32 g_MagicPillarRiseFrames[PILLAR_COUNT] = {16, 16, 16, 16};
+s32 g_MagicPillarX[PILLAR_COUNT] = {2800, -2800, 2800, -2800};
+s32 g_MagicPillarZ[PILLAR_COUNT] = {2800, -2800, -2800, 2800};
+s32 g_MagicPillarStarts[PILLAR_COUNT] = {2, 10, 16, 20};
+s32 g_MagicPillarDepths[PILLAR_COUNT] = {4000, 3700, 3700, 3800};
+s32 g_MagicIngredientX[FIRE_COUNT] = {0, 0, 880, -880};
+s32 g_MagicIngredientZ[FIRE_COUNT] = {-880, 880, 0, 0};
+s32 g_MagicIngredientPulses[FIRE_COUNT] = {0x400, 0x400, 0x400, 0x400};
 SpriteRenderDesc g_MagicIngredientSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicIngredientMat = {0};
 CVECTOR g_MagicRibbonColor = {104, 104, 104, 0};

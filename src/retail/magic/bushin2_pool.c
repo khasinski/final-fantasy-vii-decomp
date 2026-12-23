@@ -22,6 +22,7 @@ void MagicUpdateDrops(void) {
     }
 }
 
+// Marks all drops as free and starts their task.
 void MagicInitDrops(void) {
     MagicDrop* drop = g_MagicDrops;
     s16 i;
@@ -33,6 +34,7 @@ void MagicInitDrops(void) {
     BattleEffectRegister(MagicUpdateDrops);
 }
 
+// The index of a free drop. When there is none, a sound plays and the result is not set.
 s16 MagicAllocDrop(void) {
     MagicDrop* drop = g_MagicDrops;
     s16 i;

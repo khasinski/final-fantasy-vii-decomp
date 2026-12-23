@@ -2,14 +2,14 @@
 #include "kujata.h"
 
 void MagicDrawIceRing(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s16 alpha;
 
     if (frame < 25) {
         alpha = 0x1000 - MagicEaseCamera((frame << 12) / 25, -0x180);
     } else {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
         return;
     }
 

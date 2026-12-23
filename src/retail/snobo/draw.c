@@ -1,16 +1,23 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "draw.h"
+#include "prims.h"
 #include "tmd.h"
 #include "yaw.h"
 #include <gtemac.h>
 #include <inline_o.h>
 
+// A tile whose last row is nearer than this is drawn in triangles, a farther one in quads.
 #define SNOW_NEAR 0x1000
+#define SNOW_LAST_ROW_MIDDLE (SNOW_TILE_VERTS - SNOW_ROW + SNOW_ROW / 2)
+// The first course tests only one bit, although it always passes 0.
 #ifdef SNOW_SECOND_COURSE
-#define SNOW_IS_FLAT(work) ((work)->flat)
+#define SNOW_IS_CHECKERED(work) ((work)->checkered)
 #else
-#define SNOW_IS_FLAT(work) ((work)->flat & 1)
+#define SNOW_IS_CHECKERED(work) ((work)->checkered & 1)
 #endif
+// The colors of the tiles carry the code of a shaded triangle. This bit makes it the code of a quad.
+#define SNOW_QUAD_CODE 0x08000000
+#define SNOW_FENCE_POSTS 6
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_POST_MODEL 0xAF
 #else
@@ -21,7 +28,7 @@ typedef struct {
     u32 tag;
     u32 color;
     u32 xy[3];
-} SnowFlatPrim;
+} SnowCheckerPrim;
 
 typedef struct {
     u32 tag;
@@ -48,11 +55,11 @@ typedef union {
 } SnowPacked;
 
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-extern u8 g_SnowFlatCourse;
+extern s16 g_SnowCheckered;
 #endif
 
-// The two colors of every course on the map.
-u32 g_SnowMapColors[7][2] = {
+// The two colors of the squares on every course. The upper byte is the code of a flat triangle.
+u32 g_SnowCheckerColors[7][2] = {
 #ifdef SNOW_SECOND_COURSE
     {0x20F8E8E0, 0x20F0C8B0}, {0x20F8E8E0, 0x20F0C8B0}, {0x20E0F8E0, 0x20B0F0B0}, {0x20E0F8E0, 0x20B0F0B0},
     {0x20F8E0E0, 0x20F0C0C0}, {0x20D8F8F8, 0x20A8E8E8}, {0x20F8E0F8, 0x20F0C0F0},
@@ -64,15 +71,15 @@ u32 g_SnowMapColors[7][2] = {
 
 // Vertices of a tile with a post, at both sides of the course.
 #ifdef SNOW_SECOND_COURSE
-s16 g_SnowFencePosts[6] = {7, 13, 21, 27, 35, 41};
+s16 g_SnowFencePosts[SNOW_FENCE_POSTS] = {7, 13, 21, 27, 35, 41};
 #else
-s16 g_SnowFencePosts[6] = {0, 14, 28, 13, 27, 41};
+s16 g_SnowFencePosts[SNOW_FENCE_POSTS] = {0, 14, 28, 13, 27, 41};
 #endif
 
-void SnowDispatchEvent(s32 id);
+void SnowDispatchEvent(); // takes a halfword, but the original passes the whole word
 void SnowUpdateProps(SnowDrawWork* work);
 
-void SnowAddVisibleProp(SnowDrawWork* work);
+void SnowNoteDrawnTile(SnowDrawWork* work);
 void SnowSetupSegMatrix(SnowDrawWork* work);
 s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors);
 void SnowDrawTile(SnowDrawWork* work);
@@ -86,7 +93,7 @@ void SnowTriggerSegmentEvents(SnowDrawWork* work);
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
 void SnowDrawCourse(s32 behind, s16 count) {
 #else
-void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
+void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
 #endif
     SnowDrawWork* work = SNOW_DRAW_WORK;
     s16 segment;
@@ -98,9 +105,9 @@ void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
 
     work->branch = 0;
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-    work->flat = g_SnowTimeTrial & g_SnowFlatCourse;
+    work->checkered = g_SnowTimeTrial & g_SnowCheckered;
 #else
-    work->flat = flat;
+    work->checkered = checkered;
 #endif
     work->camera = g_SnowCamMat;
     work->tilesLeft = count;
@@ -116,7 +123,7 @@ void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
     courseId = g_SnowCourseId;
     if (segment < 0) {
         previous = g_SnowCourse->previous;
-        if (previous == 0xFF) {
+        if (previous == SNOW_NO_COURSE) {
             segment = 0;
         } else {
             segment += g_SnowCourses[previous].segmentCount;
@@ -136,7 +143,7 @@ void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
     // two, which the original does not do.
 drawBranch:
     SnowDrawTile(work);
-    SnowAddVisibleProp(work);
+    SnowNoteDrawnTile(work);
     work->branching = 0;
     while (work->tilesLeft-- > 0) {
         if (work->tile->kind == SNOW_TILE_FORK) {
@@ -158,10 +165,12 @@ drawBranch:
         if (work->newCourse) {
             SnowTransformSegVertsStitch(work, work->stitchSxy, work->stitchSz, work->stitchColors);
         } else {
-            SnowTransformSegVertsStitch(work, &work->sxy[42], &work->sz[42], &work->colors[42]);
+            SnowTransformSegVertsStitch(work, &work->sxy[SNOW_TILE_VERTS - SNOW_ROW],
+                                        &work->sz[SNOW_TILE_VERTS - SNOW_ROW],
+                                        &work->colors[SNOW_TILE_VERTS - SNOW_ROW]);
         }
         SnowDrawTile(work);
-        SnowAddVisibleProp(work);
+        SnowNoteDrawnTile(work);
     }
     if (work->branch) {
         work->courseId = work->branch;
@@ -188,7 +197,8 @@ drawBranch:
     SnowUpdateProps(work);
 }
 
-void SnowAddVisibleProp(SnowDrawWork* work) {
+// Remembers the tile for its models, posts and events.
+void SnowNoteDrawnTile(SnowDrawWork* work) {
     SnowDrawnTile* drawn = &g_SnowDrawnTiles[work->tileCount];
 
     drawn->courseId = work->courseId;
@@ -278,14 +288,15 @@ s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u
     return 0;
 }
 
+// Draws the 72 triangles of the tile, or its 36 squares. The farthest corner decides the place in the ordering table.
 void SnowDrawTile(SnowDrawWork* work) {
     s32 i;
     s32 column;
     u32 poly;
     u32* polys;
 
-    if (!SNOW_IS_FLAT(work)) {
-        if (work->sz[45] < SNOW_NEAR) {
+    if (!SNOW_IS_CHECKERED(work)) {
+        if (work->sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR) {
             SnowTriPrim* prim = (SnowTriPrim*)work->prim;
 
             s32 a, b, c;
@@ -311,8 +322,8 @@ void SnowDrawTile(SnowDrawWork* work) {
                         depth = work->sz[c];
                     }
                     depth = (s32)depth >> 2;
-                    if (depth - 1 < 0xFFF) {
-                        prim->tag = 0x06000000;
+                    if (depth - 1 < SNOW_OT_SIZE - 1) {
+                        SNOW_SET_TAG(prim, 6);
                         prim->v[0].color = work->colors[a];
                         prim->v[0].xy = work->sxy[a];
                         prim->v[1].color = work->colors[b];
@@ -351,9 +362,9 @@ void SnowDrawTile(SnowDrawWork* work) {
                         depth = work->sz[d];
                     }
                     depth = (s32)depth >> 2;
-                    if (depth - 1 < 0xFFF) {
-                        prim->tag = 0x08000000;
-                        prim->v[0].color = work->colors[a] | 0x08000000;
+                    if (depth - 1 < SNOW_OT_SIZE - 1) {
+                        SNOW_SET_TAG(prim, 8);
+                        prim->v[0].color = work->colors[a] | SNOW_QUAD_CODE;
                         prim->v[0].xy = work->sxy[a];
                         prim->v[1].color = work->colors[b];
                         prim->v[1].xy = work->sxy[b];
@@ -375,13 +386,13 @@ void SnowDrawTile(SnowDrawWork* work) {
             work->prim = (u_long*)prim;
         }
     } else {
-        SnowFlatPrim* prim = (SnowFlatPrim*)work->prim;
+        SnowCheckerPrim* prim = (SnowCheckerPrim*)work->prim;
         s32 a, b, c, d;
         u32 depth;
 
         work->column = 0;
-        work->flatColors[0] = g_SnowMapColors[work->courseId][0];
-        work->flatColors[1] = g_SnowMapColors[work->courseId][1];
+        work->checkerColors[0] = g_SnowCheckerColors[work->courseId][0];
+        work->checkerColors[1] = g_SnowCheckerColors[work->courseId][1];
         for (a = 0; a < SNOW_TILE_VERTS - SNOW_ROW; a++) {
             if (++work->column >= SNOW_ROW) {
                 work->column = 0;
@@ -401,13 +412,13 @@ void SnowDrawTile(SnowDrawWork* work) {
                 depth = work->sz[d];
             }
             depth = (s32)depth >> 2;
-            if (depth - 1 < 0xFFF) {
+            if (depth - 1 < SNOW_OT_SIZE - 1) {
                 gte_ldsxy3(work->sxy[a], work->sxy[b], work->sxy[c]);
                 gte_nclip();
                 gte_stopz(&work->facing);
                 if (work->facing > 0) {
-                    prim->tag = 0x04000000;
-                    prim->color = work->flatColors[a & 1];
+                    SNOW_SET_TAG(prim, 4);
+                    prim->color = work->checkerColors[a & 1];
                     prim->xy[0] = work->sxy[a];
                     prim->xy[1] = work->sxy[b];
                     prim->xy[2] = work->sxy[c];
@@ -418,8 +429,8 @@ void SnowDrawTile(SnowDrawWork* work) {
                 gte_nclip();
                 gte_stopz(&work->facing);
                 if (work->facing > 0) {
-                    prim->tag = 0x04000000;
-                    prim->color = work->flatColors[a & 1];
+                    SNOW_SET_TAG(prim, 4);
+                    prim->color = work->checkerColors[a & 1];
                     prim->xy[0] = work->sxy[b];
                     prim->xy[1] = work->sxy[d];
                     prim->xy[2] = work->sxy[c];
@@ -461,7 +472,7 @@ void SnowTransformSegVerts(SnowDrawWork* work) {
     prevSeg = work->segment - 1;
     if (prevSeg < 0) {
         u8 prevCourse = work->course->previous;
-        if (prevCourse == 0xFF) {
+        if (prevCourse == SNOW_NO_COURSE) {
             colorSrc = work->tile->colors;
         } else {
             SnowCourse* c = &g_SnowCourses[prevCourse];
@@ -573,7 +584,7 @@ void SnowQueueTileModels(SnowDrawWork* work) {
             work->local.t[0] = work->mat.t[0];
             work->local.t[1] = work->mat.t[1];
             work->local.t[2] = work->mat.t[2];
-            for (i = 0; i < 6; i++) {
+            for (i = 0; i < SNOW_FENCE_POSTS; i++) {
                 vert = &drawn->tile->verts[g_SnowFencePosts[i]];
                 work->vector.vx = vert->vx;
                 work->vector.vy = vert->vy;
@@ -597,6 +608,7 @@ void SnowQueueTileModels(SnowDrawWork* work) {
     }
 }
 
+// Lets every drawn segment place its props and do its work.
 void SnowTriggerSegmentEvents(SnowDrawWork* work) {
     SnowDrawnTile* drawn;
     s16 count;

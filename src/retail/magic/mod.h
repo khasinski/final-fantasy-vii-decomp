@@ -25,6 +25,8 @@ typedef struct {
 
 extern MagicSerpentEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
+extern s32* g_MagicSegmentModels[SEGMENT_COUNT];
+extern s16 g_MagicSegmentScales[SEGMENT_COUNT];
 
 void MagicDrawPuff(void);
 void MagicUpdateAttack(void);

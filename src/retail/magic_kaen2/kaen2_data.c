@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect kaen2, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has kaen2_data_jp.c
 #include "../magic/effect_data.h"
+#include "../magic/debris_anim.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 481 + (row))
@@ -43,30 +43,7 @@ static SPRITE_ANIM(16) s_BlastAnim1 = {
     },
 };
 
-static SPRITE_ANIM(20) s_DebrisAnim = {
-    SPRITE_ANIM_MARK, 20, {
-        SPRITE_CELL(32, SPRITE_TRANS, 0, 0, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 1, 0, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 2, 0, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 3, 0, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 0, 2, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 1, 2, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 2, 2, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 3, 2, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 4, 2, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 5, 2, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 6, 2, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 7, 2, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 0, 3, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 1, 3, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 2, 3, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 3, 3, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 4, 3, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 5, 3, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 6, 3, PAGE(1, 896, 0), PALETTE(0)),
-        SPRITE_CELL(16, SPRITE_TRANS, 7, 3, PAGE(1, 896, 0), PALETTE(0)),
-    },
-};
+static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(SPRITE_TRANS, 0, 0, PAGE(1, 896, 0), PALETTE(0));
 
 SpriteRenderDesc g_MagicBlast = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicBlastFrames[3] = {
@@ -83,4 +60,3 @@ s32* g_MagicBallModels[8] = {
     g_Kaen2BallModel1, g_Kaen2BallModel2, g_Kaen2BallModel3, g_Kaen2BallModel4, g_Kaen2BallModel5, g_Kaen2BallModel6,
     g_Kaen2BallModel7, g_Kaen2BallModel8,
 };
-#endif

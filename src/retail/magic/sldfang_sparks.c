@@ -11,7 +11,8 @@ void MagicDrawDust(void) {
     MATRIX turn;
     VECTOR scale;
     s32 size;
-    MATRIX unused; // the original reserves this space
+    VECTOR offset; // unused, like `axis`: left over, MagicDrawVolley in shuriken.c turns its model with them
+    VECTOR axis;
     MagicFangEffect* effect = CURRENT_EFFECT;
 
     g_MagicDust.frameIndex = effect->frame;

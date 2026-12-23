@@ -31,7 +31,7 @@ void DRAW_ROCK(void) {
     s32 picture;
 
     size = (effect->radius << 12) / ROCK_RADIUS;
-    if (effect->frame < 12) {
+    if (effect->frame < GROW_FRAMES) {
         height = 0x10;
     } else if (effect->frame < 16) {
         height = size - size / 4 * (16 - effect->frame);

@@ -2,12 +2,13 @@
 #include "tifa_target.h"
 #include "weapon_model.h"
 
-void MagicGetModelExtent(); // called without a prototype
+// Without the prototype of model_extent.h: the original passes the whole word of g_MagicLinkedModels.
+void MagicGetModelExtent();
 
 // Meteor Strike: Tifa grabs the target, jumps with it out of the picture and throws it down head first.
 void MagicTifaCarryTarget(void) {
     SVECTOR point; // while the models are saved: vx the highest and vz the lowest bone
-    SVECTOR unused; // The original stack frame reserves a further 8 bytes.
+    SVECTOR unused; // the original reserves this space
     TifaTargetEffect* effect;
     s32 i;
     s32 id;

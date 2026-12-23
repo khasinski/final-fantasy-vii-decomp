@@ -1,11 +1,22 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
+#include "brizag_pillar.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-// All words of a slot but the first one.
-#define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->pos)[i] = ((s32*)&(from)->pos)[i]
+#define PILLAR_SPAWN_FRAMES 4
+#define CRYSTAL_FRAME 18
+#define SPIKES_FRAME 20
+#define FLARE_FRAME 28
+#define ROCK_FRAME 52
+#define NEEDLES_FRAME 53
+#define WAVE_FRAME 54
+#define HIT_FRAME 62
+#define ATTACK_FRAMES 70
+#define STAGE_FADE_FRAMES 10
 
-extern MagicIceEffect g_MagicPillars[18]; // startFrame: when to add it
+// All words of a pillar but the first one.
+#define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->height)[i] = ((s32*)&(from)->height)[i]
+
 
 void MagicDrawFlare(void);
 void MagicDrawCrystal(void);
@@ -15,9 +26,10 @@ void MagicSpawnSpikes(void);
 void MagicSpawnNeedles(void);
 void MagicDrawPillar(void);
 
+// Pillars and spikes, a crystal that grows, then a rock falls on it and both break.
 void MagicUpdateAttack(void) {
     MagicIceEffect* effect;
-    MagicIceEffect* pillar;
+    MagicPillarEffect* pillar;
     MagicIceEffect* child;
     s32 level;
     s32 i;
@@ -26,10 +38,10 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame < 4) {
-        for (i = 0; i < 18; i++) {
+    if (effect->frame < PILLAR_SPAWN_FRAMES) {
+        for (i = 0; i < PILLAR_COUNT; i++) {
             if (effect->frame == g_MagicPillars[i].startFrame) {
-                pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
+                pillar = (MagicPillarEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
                 COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 0);
                 COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 1);
                 COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 2);
@@ -40,13 +52,13 @@ void MagicUpdateAttack(void) {
             }
         }
     }
-    if (effect->frame == 20) {
+    if (effect->frame == SPIKES_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnSpikes)];
         child->pos = effect->pos;
         child->scale = effect->scale;
         child->step = 0;
     }
-    if (effect->frame == 18) {
+    if (effect->frame == CRYSTAL_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrystal)];
         child->pos = effect->pos;
         child->pos.vy = 0;
@@ -54,7 +66,7 @@ void MagicUpdateAttack(void) {
         child->growth = (effect->scale << 12) / 9900;
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(g_MagicTargets), 0x1DF);
     }
-    if (effect->frame == 28) {
+    if (effect->frame == FLARE_FRAME) {
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)].pos = effect->pos;
         ICE_WORK->model = g_MagicRock;
         ICE_WORK->shards = g_MagicRockShards;
@@ -69,7 +81,7 @@ void MagicUpdateAttack(void) {
         ICE_WORK->center.vz = 0;
         MagicInitShards(ICE_WORK);
     }
-    if (effect->frame == 52) {
+    if (effect->frame == ROCK_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
         child->pos = effect->pos;
         child->pos.vy -= 350;
@@ -77,34 +89,34 @@ void MagicUpdateAttack(void) {
         child->height = -6000;
         child->fall = 3000;
     }
-    if (effect->frame == 54) {
+    if (effect->frame == WAVE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
         child->pos = effect->pos;
         child->pos.vy = 0;
         child->scale = 0;
         child->growth = (effect->scale << 12) / 3600;
     }
-    if (effect->frame == 53) {
+    if (effect->frame == NEEDLES_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnNeedles)];
         child->pos = effect->pos;
         child->scale = effect->scale;
     }
-    if (effect->frame < 10) {
+    if (effect->frame < STAGE_FADE_FRAMES) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         level = effect->frame * 204;
-    } else if (effect->frame >= 60) {
-        level = 0x800 - (effect->frame - 60) * 204;
+    } else if (effect->frame >= ATTACK_FRAMES - STAGE_FADE_FRAMES) {
+        level = 0x800 - (effect->frame - (ATTACK_FRAMES - STAGE_FADE_FRAMES)) * 204;
     } else {
         level = 0x800;
     }
-    if (effect->frame == 62) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 70) {
+    if (effect->frame >= ATTACK_FRAMES) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }

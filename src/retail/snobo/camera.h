@@ -14,7 +14,7 @@ typedef struct {
     /* 0x40 */ MATRIX mat;
 } SnowCamWork;
 
-#define SNOW_CAM_WORK ((SnowCamWork*)0x1F800000)
+#define SNOW_CAM_WORK ((SnowCamWork*)SNOW_SCRATCH)
 
 typedef struct {
     SVECTOR rot;
@@ -48,6 +48,5 @@ void SnowCalcReplayCamera(SnowCamWork* work);
 void SnowPlaceGoalCamera(SnowCamWork* work);
 void SnowUpdateCamLookAt(SnowCamWork* work);
 #endif
-s16 SnowStepAngle(s16 target, s32 current, s32 step);
 
 #endif

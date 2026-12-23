@@ -1,6 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+// Puffs of smoke appear all over the target.
+#define PUFF_FRAMES 15
+#define PUFFS_PER_FRAME 7
+
 typedef struct {
     s16 startFrame; // of the attack: the target
     s16 frame;
@@ -33,7 +37,7 @@ void MagicDrawPuff(void) {
     }
 }
 
-// Puffs over the target, more of them towards the middle.
+// More of them towards the middle.
 void MagicUpdatePuffs(void) {
     MagicEchoEffect* effect = CURRENT_EFFECT;
     MagicEchoEffect* puff;
@@ -44,8 +48,8 @@ void MagicUpdatePuffs(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 15) {
-        for (i = 0; i < 7; i++) {
+    if (effect->frame < PUFF_FRAMES) {
+        for (i = 0; i < PUFFS_PER_FRAME; i++) {
             puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
             puff->pos = effect->pos;
             random = rand() & 0x7FF;

@@ -1,7 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+// Drops of water splash everywhere in a box around the targets, on a stage in dark blue.
 #define DROP_COUNT 222
+#define DROPS_PER_FRAME 2
+#define DROP_GROW_FRAMES 6
+#define DROP_FRAMES 13
+#define MAX_DROP_SCALE 0x7000
+
+#define RAIN_START 2
+#define RAIN_END 33
+#define HIT_FRAME 40 // the stage brightens from here on
+#define RAIN_FRAMES 48
+#define STAGE_LEVEL 0xC00 // how dark the stage gets
+#define STAGE_LEVEL_STEP 384 // for each of eight frames
 
 typedef struct {
     SVECTOR pos;
@@ -36,21 +48,22 @@ extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
 
+// The drops of one frame. Each grows to its size and shrinks away.
 void MagicDrawDrops(void) {
     MagicRainEffect* effect = CURRENT_EFFECT;
     s32 drop = effect->firstDrop;
     s32 i;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < DROPS_PER_FRAME; i++) {
         BattleSetBillboardMatrix(&g_MagicDrops[drop].pos, g_MagicDrops[drop].scale, -(g_MagicDrops[drop].scale >> 2));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
-            if (effect->frame < 6) {
+            if (effect->frame < DROP_GROW_FRAMES) {
                 g_MagicDrops[drop].scale += g_MagicDrops[drop].growth;
-                if (g_MagicDrops[drop].scale > 0x7000) {
-                    g_MagicDrops[drop].scale = 0x7000;
+                if (g_MagicDrops[drop].scale > MAX_DROP_SCALE) {
+                    g_MagicDrops[drop].scale = MAX_DROP_SCALE;
                 }
-            } else if (effect->frame >= 7) {
+            } else if (effect->frame >= DROP_GROW_FRAMES + 1) {
                 g_MagicDrops[drop].scale -= g_MagicDrops[drop].shrink;
                 if (g_MagicDrops[drop].scale < 0) {
                     g_MagicDrops[drop].scale = 0;
@@ -63,7 +76,7 @@ void MagicDrawDrops(void) {
             drop = 0;
         }
     }
-    if (effect->frame >= 13) {
+    if (effect->frame >= DROP_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -71,6 +84,7 @@ void MagicDrawDrops(void) {
     }
 }
 
+// Adds drops, darkens the stage, and hits all targets at the end.
 void MagicUpdateRain(void) {
     MagicRainEffect* effect;
     MagicRainEffect* drops;
@@ -84,11 +98,11 @@ void MagicUpdateRain(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame >= 2 && effect->frame < 33) {
+    if (effect->frame >= RAIN_START && effect->frame < RAIN_END) {
         drop = g_MagicNextDrop;
         drops = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrops)];
         drops->firstDrop = drop;
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < DROPS_PER_FRAME; i++) {
             scale = rand() % 4096 + 2048;
             g_MagicDrops[drop].pos.vx = effect->pos.vx + rand() % effect->width - effect->radius;
             g_MagicDrops[drop].pos.vy = effect->pos.vy - rand() % effect->height + effect->rise;
@@ -96,7 +110,7 @@ void MagicUpdateRain(void) {
             size = (effect->scale * scale) >> 12;
             g_MagicDrops[drop].size = size;
             g_MagicDrops[drop].scale = 0;
-            g_MagicDrops[drop].shrink = g_MagicDrops[drop].growth = size / 6;
+            g_MagicDrops[drop].shrink = g_MagicDrops[drop].growth = size / DROP_GROW_FRAMES;
             if (++drop >= DROP_COUNT) {
                 drop = 0;
             }
@@ -106,23 +120,23 @@ void MagicUpdateRain(void) {
     if (effect->frame < 8) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
         g_BattleStageFarColor.b = 48;
-        level = effect->frame * 384;
-    } else if (effect->frame >= 40) {
-        level = 0xC00 - (effect->frame - 40) * 384;
+        level = effect->frame * STAGE_LEVEL_STEP;
+    } else if (effect->frame >= HIT_FRAME) {
+        level = STAGE_LEVEL - (effect->frame - HIT_FRAME) * STAGE_LEVEL_STEP;
         if (level < 0) {
             level = 0;
         }
     } else {
-        level = 0xC00;
+        level = STAGE_LEVEL;
     }
-    if (effect->frame == 40) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 48) {
+    if (effect->frame >= RAIN_FRAMES) {
         level = 0;
         g_BattleStageFarColor.b = 0;
         effect->startFrame = EFFECT_DONE;

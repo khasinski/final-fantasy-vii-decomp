@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect hadoho, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has hadoho_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -23,22 +22,10 @@ static SPRITE_ANIM(2) s_GlowAnim = {
 // g_MagicBattleImpactFrameCount is its number of frames.
 static SPRITE_ANIM(16) s_BattleImpactAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 6, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 7, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 6, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 7, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 6, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 7, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 3, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 3, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 6, 3, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 7, 3, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 0, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 1, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 2, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 3, PAGE(1, 960, 0), PALETTE(4)),
     },
 };
 
@@ -89,4 +76,3 @@ VECTOR g_MagicVolleyScale = {0x3000, 0x3000, 0x3000};
 ModelRenderDesc g_MagicVolleyModel = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicVolleyGlow = {(SpriteAnim*)&s_GlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicVolleyRotation = {-0x400, 0, 0};
-#endif

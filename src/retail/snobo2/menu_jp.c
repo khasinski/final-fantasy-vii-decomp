@@ -24,7 +24,6 @@ extern SnowPicture g_SnowCoursePictures[];
 extern u32 g_SnowScoreLabels[SNOW_LINES][6]; // two pictures each
 extern u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS];
 
-u16 SnowToDecimal(u16 value);
 void SnowDrawSprite(SnowSprite* sprite, u32 uv, u32 wh, u32 xy);
 void SnowDrawPicture(u32 color, u32 xy, u32 uvClut, u32 wh);
 void SnowDrawPictureAlone(u32 color, u32 xy, u32 uvClut, u32 wh);
@@ -32,9 +31,9 @@ void SnowDrawScoreLine(u_long* ot, u32* pictures, s32 points, u32 color);
 
 // Takes the text mode after the pictures.
 #define SNOW_END_TEXT(prim, ot)                                                                                        \
-    *(SnowTextMode*)(prim) = g_SnowTextMode;                                                                           \
+    *(DR_MODE*)(prim) = g_SnowHudMode;                                                                           \
     addPrim(ot, prim);                                                                                                 \
-    g_SnowPrim = (u8*)((SnowTextMode*)(prim) + 1)
+    g_SnowPrim = (u8*)((DR_MODE*)(prim) + 1)
 
 void SnowDrawTimes(u32 time, s16 x, s16 y) {
     SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
@@ -81,7 +80,6 @@ void SnowDrawSprite(SnowSprite* sprite, u32 uv, u32 wh, u32 xy) {
     addPrim(&g_SnowOt[1], sprite);
 }
 
-// Three packed digits without the leading zeros, between the two parts of the label.
 static inline void SnowPutDigit(SnowSprite* prim, u32 xy, u32 wh, u16 uv) {
     SNOW_SET_TAG(prim, 4);
     prim->colorCode = 0x65000000;
@@ -91,6 +89,7 @@ static inline void SnowPutDigit(SnowSprite* prim, u32 xy, u32 wh, u16 uv) {
     addPrim(&g_SnowOt[1], prim);
 }
 
+// Three packed digits without the leading zeros, between the two parts of the label.
 void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
     s32 xy;
@@ -270,9 +269,9 @@ void SnowDrawShade(u_long* ot) {
     rect->wh = SNOW_PAIR(320, 240);
     addPrim(ot, rect);
     rect++;
-    *(SnowTextMode*)rect = g_SnowTextMode;
+    *(DR_MODE*)rect = g_SnowHudMode;
     addPrim(ot, rect);
-    rect = (SnowRect*)((SnowTextMode*)rect + 1);
+    rect = (SnowRect*)((DR_MODE*)rect + 1);
     g_SnowPrim = (u8*)rect;
 }
 
@@ -304,7 +303,7 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
         SnowDrawPanel(panel, scale, ot);
     }
     {
-        SnowTextMode* mode = (SnowTextMode*)g_SnowPrim;
+        DR_MODE* mode = (DR_MODE*)g_SnowPrim;
 
         SNOW_END_TEXT(mode, ot);
     }
@@ -333,7 +332,7 @@ void SnowDrawScoreLine(u_long* ot, u32* pictures, s32 points, u32 color) {
         addPrim(ot, sprite);
         sprite++;
     }
-    points = SnowToDecimal(points);
+    points = SnowToBcd(points);
     leading = 1;
     xy.word = pictures[0];
     xy.point.vx += 70;
@@ -371,9 +370,9 @@ void SnowDrawPicture(u32 color, u32 xy, u32 uvClut, u32 wh) {
     sprite->wh = wh;
     addPrim(&g_SnowOt[1], sprite);
     sprite++;
-    *(SnowTextMode*)sprite = g_SnowTextMode;
+    *(DR_MODE*)sprite = g_SnowHudMode;
     addPrim(&g_SnowOt[1], sprite);
-    sprite = (SnowSprite*)((SnowTextMode*)sprite + 1);
+    sprite = (SnowSprite*)((DR_MODE*)sprite + 1);
     g_SnowPrim = (u8*)sprite;
 }
 
@@ -439,7 +438,7 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
         SnowDrawPanel(SNOW_PANEL, i, &g_SnowOt[1]);
     }
     {
-        SnowTextMode* mode = (SnowTextMode*)g_SnowPrim;
+        DR_MODE* mode = (DR_MODE*)g_SnowPrim;
 
         SNOW_END_TEXT(mode, &g_SnowOt[1]);
     }

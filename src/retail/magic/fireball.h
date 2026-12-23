@@ -1,4 +1,9 @@
+#ifndef MAGIC_FIREBALL_H
+#define MAGIC_FIREBALL_H
+
 #include "effect.h"
+
+#define FLIGHT_FRAMES 8
 
 // The fireball, its explosions and debris, or the controller.
 typedef struct {
@@ -21,3 +26,5 @@ void MagicDrawFireball(void);
 void MagicDrawDebris(void);
 void MagicUpdatePath(void);
 void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
+
+#endif

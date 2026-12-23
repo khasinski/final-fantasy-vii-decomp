@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect bushin2.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has bushin2_anims_jp.c
 #include "../magic/effect_data.h"
 
 // g_MagicImpactFrameCount is its number of frames.
@@ -50,4 +49,3 @@ SPRITE_ANIM_OF(1, 16) g_Bushin2TunnelAnim = {
         }},
     },
 };
-#endif

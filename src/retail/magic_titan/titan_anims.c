@@ -4,22 +4,13 @@
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
-// g_MagicSparkFrames of the code
-SPRITE_ANIM(8) g_TitanSparkAnim = {
+SPRITE_ANIM(8) g_MagicSparkFrames = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 32, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 64, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 96, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 128, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 160, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 192, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 224, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 31, 32, 32),
+        SPRITE_ROW_32(SPRITE_TRANS, 5, PAGE(1, 640, 256), getClut(112, 488)),
     },
 };
 
-// g_MagicDustFrames of the code
-SPRITE_ANIM(16) g_TitanDustAnim = {
+SPRITE_ANIM(16) g_MagicDustFrames = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_FRAME(SPRITE_TRANS, -22, -58, 0, 64, PAGE(1, 960, 0), getClut(128, 480), 32, 32, 64, 64),
         SPRITE_FRAME(SPRITE_TRANS, -22, -92, 0, 160, PAGE(1, 960, 0), getClut(128, 480), 32, 32, 96, 95),

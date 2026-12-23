@@ -4,12 +4,13 @@
 extern TifaBlastEffect g_BattleEffectSlots[];
 
 void MagicTifaCarryTarget(void);
-void MagicDrawDolphinJet(void);
-void MagicDrawWaterSpiral(void);
-void MagicDrawWaterSplash(void);
+void MagicDrawFallShell(void);
+void MagicDrawImpactDome(void);
+void MagicDrawImpactCrown(void);
 void MagicDrawShockwaveDamped(void);
 
-// Meteor Strike: Tifa carries the target up and throws it down; a jet and waves rise where it hits the ground.
+// Meteor Strike: Tifa carries the target up and throws it down;
+// a crown, two domes and waves rise where it hits the ground.
 void MagicTifaMeteorStrike(void) {
     TifaBlastEffect* effect;
     TifaBlastEffect* spawned;
@@ -29,7 +30,7 @@ void MagicTifaMeteorStrike(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x21);
     }
     if (effect->frame == 45) {
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDolphinJet)];
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallShell)];
         size = g_BattleModels[effect->target].collisionRadius + 680;
         if (size > 1900) {
             size = 1900;
@@ -39,7 +40,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->duration = 5;
     }
     if (effect->frame == 50) {
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWaterSpiral)];
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactDome)];
         spawned->pos = g_MagicTargetHome;
         spawned->pos.vy = 0;
         spawned->scale = spawned->scaleVel = (effect->scale << 12) / 2700;
@@ -48,7 +49,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->clut = 0;
         spawned->duration = 18;
         spawned->fadeStart = 12;
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWaterSpiral)];
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactDome)];
         spawned->pos = g_MagicTargetHome;
         spawned->pos.vy = 0;
         spawned->scale = spawned->scaleVel = (effect->scale << 12) / 3300;
@@ -57,7 +58,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->clut = 64;
         spawned->duration = 18;
         spawned->fadeStart = 12;
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWaterSplash)];
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactCrown)];
         spawned->pos = g_MagicTargetHome;
         spawned->pos.vy = 0;
         spawned->scale = spawned->scaleVel = (effect->scale << 12) / 3390;

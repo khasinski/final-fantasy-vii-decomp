@@ -122,7 +122,7 @@ s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir) {
     return way | side;
 }
 
-// Finds a way past the units that touch this one. The result is 0 when there is none, 1 when it
+// Nothing calls this. Finds a way past the units that touch this one. The result is 0 when there is none, 1 when it
 // has moved a pixel aside, and 0x80 when nothing is in the way.
 s16 CondorResolveUnitCollision(CondorUnit* unit) {
     s16 blocked;

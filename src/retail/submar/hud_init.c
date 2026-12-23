@@ -25,15 +25,15 @@ void SubInitHud(void) {
 
     clut = g_SubGaugeTimInfo.clut;
     ClearOTag(g_SubHudOt, SUB_LAYERS);
-    ClearOTag(g_SubAlertOt, 8);
+    ClearOTag(g_SubAlertOt, SUB_ALERT_LAYERS);
 
     for (i = 0; i < 4; i++) {
         SetDrawMode(&g_SubAlertSprites[i].mode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 1), 0);
-        g_SubAlertSprites[i].sprite.clut = clut + 3;
+        g_SubAlertSprites[i].sprite.clut = clut + SUB_CLUT_LAMP;
         MargePrim(&g_SubAlertSprites[i].mode, &g_SubAlertSprites[i].sprite);
     }
-    g_SubAlertSprites[0].sprite.clut = clut + 1;
-    g_SubAlertSprites[1].sprite.clut = clut + 1;
+    g_SubAlertSprites[0].sprite.clut = clut + SUB_CLUT_ALARM;
+    g_SubAlertSprites[1].sprite.clut = clut + SUB_CLUT_ALARM;
 
     SetDrawMode(&g_SubDepthGauge.titleMode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 1), 0);
     g_SubDepthGauge.title.clut = clut;
@@ -102,17 +102,17 @@ void SubInitHud(void) {
     termPrim(&g_SubHullBar.mode);
 
     g_SubRightDial.beam.tpage = SUB_TPAGE(g_SubGaugeTimInfo, 0);
-    g_SubRightDial.parts[0].clut = clut + 2;
+    g_SubRightDial.parts[0].clut = clut + SUB_CLUT_DIAL;
     g_SubRightDial.parts[1].clut = clut;
-    g_SubRightDial.beam.clut = clut + 1;
+    g_SubRightDial.beam.clut = clut + SUB_CLUT_ALARM;
     MargePrim(&g_SubRightDial.parts[0], &g_SubRightDial.parts[1]);
     catPrim(&g_SubRightDial.parts[0], &g_SubRightDial.beam);
     termPrim(&g_SubRightDial.beam);
 
     g_SubLeftDial.beam.tpage = SUB_TPAGE(g_SubGaugeTimInfo, 0);
-    g_SubLeftDial.parts[0].clut = clut + 2;
+    g_SubLeftDial.parts[0].clut = clut + SUB_CLUT_DIAL;
     g_SubLeftDial.parts[1].clut = clut;
-    g_SubLeftDial.beam.clut = clut + 1;
+    g_SubLeftDial.beam.clut = clut + SUB_CLUT_ALARM;
     g_SubLeftDial.label.clut = clut;
     MargePrim(&g_SubLeftDial.parts[0], &g_SubLeftDial.parts[1]);
     catPrim(&g_SubLeftDial.parts[0], &g_SubLeftDial.beam);
@@ -136,14 +136,14 @@ void SubInitHud(void) {
         g_SubTubeLamps[i].clut = clut;
     }
     for (i = 4; i < 8; i++) {
-        g_SubTubeLamps[i].clut = clut + 3;
+        g_SubTubeLamps[i].clut = clut + SUB_CLUT_LAMP;
     }
     for (i = 0; i < 7; i++) {
         catPrim(&g_SubTubeLamps[i], &g_SubTubeLamps[i + 1]);
     }
     termPrim(&g_SubTubeLamps[7]);
 
-    g_SubHelp.clut = clut + 4;
+    g_SubHelp.clut = clut + SUB_CLUT_HELP;
 #ifdef RETAIL_JP
     // The story has no line about giving up.
     if (g_SubMission == 0) {
@@ -161,21 +161,21 @@ void SubInitHud(void) {
 #endif
     termPrim(&g_SubHelp);
 
-    SUB_INIT_TEXT(g_SubClock, 5, 7);
+    SUB_INIT_TEXT(g_SubClock, 5, SUB_CLUT_CLOCK);
 
     SetDrawMode(&g_SubTextMode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
     addPrim(&g_SubHudOt[SUB_LAYER_TEXT_MODE], &g_SubTextMode);
-    SetDrawMode(&g_SubFade.mode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
-    MargePrim(&g_SubFade.mode, &g_SubFade.tile);
-    termPrim(&g_SubFade.mode);
+    SetDrawMode(&g_SubRedTint.mode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
+    MargePrim(&g_SubRedTint.mode, &g_SubRedTint.tile);
+    termPrim(&g_SubRedTint.mode);
 
-    SUB_INIT_TEXT(g_SubTextComplete, SUB_COMPLETE_LAST, 5);
-    SUB_INIT_TEXT(g_SubTextIncomplete, SUB_INCOMPLETE_LAST, 5);
-    SUB_INIT_TEXT(g_SubTextTimeLimit, SUB_TIME_LIMIT_LAST, 5);
-    SUB_INIT_TEXT(g_SubTextPause, SUB_PAUSE_LAST, 5);
-    SUB_INIT_TEXT(g_SubTextQuit, SUB_QUIT_LAST, 5);
-    SUB_INIT_TEXT(g_SubTextScore, SUB_SCORE_LAST, 5);
-    SUB_INIT_TEXT(g_SubTextTarget, SUB_TARGET_LAST, 5);
+    SUB_INIT_TEXT(g_SubTextComplete, SUB_COMPLETE_LAST, SUB_CLUT_TEXT);
+    SUB_INIT_TEXT(g_SubTextIncomplete, SUB_INCOMPLETE_LAST, SUB_CLUT_TEXT);
+    SUB_INIT_TEXT(g_SubTextTimeLimit, SUB_TIME_LIMIT_LAST, SUB_CLUT_TEXT);
+    SUB_INIT_TEXT(g_SubTextPause, SUB_PAUSE_LAST, SUB_CLUT_TEXT);
+    SUB_INIT_TEXT(g_SubTextQuit, SUB_QUIT_LAST, SUB_CLUT_TEXT);
+    SUB_INIT_TEXT(g_SubTextScore, SUB_SCORE_LAST, SUB_CLUT_TEXT);
+    SUB_INIT_TEXT(g_SubTextTarget, SUB_TARGET_LAST, SUB_CLUT_TEXT);
     digit = g_SubEnemyTotal / 10;
     g_SubTextTarget[SUB_TARGET_LAST - 1].u0 = digit * 16;
     digit = g_SubEnemyTotal % 10;

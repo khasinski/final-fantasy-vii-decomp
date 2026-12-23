@@ -1,6 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "atomic.h"
 
+#define BLAST_FRAMES 28
+#define SPARK_FRAMES 28
+#define PILLAR_FRAMES 20
+#define BALL_FRAMES 80
+#define SKY_FRAMES 100
+#define FADE_STEPS 8
+
 extern ModelRenderDesc g_MagicBlast;
 extern s32 g_MagicBlastLevel;
 extern VECTOR g_MagicBlastScale;
@@ -10,7 +17,7 @@ extern u_long g_MagicBlastCoreModel[];
 extern SpriteRenderDesc g_MagicBlastLight;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteAnim* g_MagicSparkFrames[2];
-extern s16 g_MagicSparkOrder[28];
+extern s16 g_MagicSparkOrder[SPARK_FRAMES];
 extern VECTOR g_MagicPillarScale;
 extern ModelRenderDesc g_MagicPillar;
 extern s16 g_MagicBallLevel;
@@ -29,13 +36,14 @@ extern VECTOR g_MagicSkyScale;
 extern ModelRenderDesc g_MagicSky;
 extern MATRIX g_MagicIdentity;
 
+// A blast on the ground below the ball.
 void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
     MagicAtomicEffect* effect = CURRENT_EFFECT;
 
-    g_MagicBlastLevel = effect->frame >= 20 ? 28 - effect->frame : 8;
+    g_MagicBlastLevel = effect->frame >= BLAST_FRAMES - FADE_STEPS ? BLAST_FRAMES - effect->frame : FADE_STEPS;
     rotation.vx = rotation.vz = 0;
     rotation.vy = effect->frame << 6;
     RotMatrixYXZ(&rotation, &matrix);
@@ -60,7 +68,7 @@ void MagicDrawBlast(void) {
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame % 2 * 1024 + 0x1000), 0);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastLight, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 28) {
+        if (++effect->frame == BLAST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -74,12 +82,13 @@ void MagicDrawSpark(void) {
     g_MagicSpark.frames = g_MagicSparkFrames[effect->kind];
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 28) {
+        if (++effect->frame == SPARK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Light that gets wider and lower where the ball comes from.
 void MagicDrawPillar(void) {
     MATRIX view;
     MATRIX matrix;
@@ -101,7 +110,7 @@ void MagicDrawPillar(void) {
     g_MagicPillar.color = 128 - effect->frame * 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 20) {
+        if (++effect->frame == PILLAR_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -123,7 +132,7 @@ void MagicDrawBall(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicBallRing.color = (8 - g_MagicBallLevel) << 4;
+    g_MagicBallRing.color = (FADE_STEPS - g_MagicBallLevel) << 4;
     g_MagicBallRing.model = g_MagicBallRingModels[g_MagicBallRingOrder[g_MagicBallStep]];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBallRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     SetFarColor(0, 0, 0);
@@ -152,16 +161,17 @@ void MagicDrawBall(void) {
         if (effect->velocity.vy == 0) {
             g_MagicBallStep = g_MagicBallStep != 32 ? g_MagicBallStep + 1 : 1;
         }
-        if (effect->frame >= 73) {
+        if (effect->frame >= BALL_FRAMES - FADE_STEPS + 1) {
             g_MagicBallLevel++;
         }
         effect->kind = g_MagicBallLevel;
-        if (++effect->frame == 80) {
+        if (++effect->frame == BALL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Encloses the whole scene.
 void MagicDrawSky(void) {
     MATRIX view;
     MATRIX matrix = g_MagicIdentity;
@@ -179,10 +189,10 @@ void MagicDrawSky(void) {
     g_MagicSky.color = g_MagicSkyLevel * 512;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 93) {
+        if (effect->frame >= SKY_FRAMES - FADE_STEPS + 1) {
             g_MagicSkyLevel++;
         }
-        if (++effect->frame == 100) {
+        if (++effect->frame == SKY_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

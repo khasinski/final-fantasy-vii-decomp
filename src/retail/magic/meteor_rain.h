@@ -7,7 +7,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos; // pad: frames to wait before the meteor falls
-    SVECTOR velocity;
+    SVECTOR velocity; // of the spot of a meteor: vx is its number, vy its target
     s16 pad14[2];
     s16 size;
     s16 growth;
@@ -35,6 +35,7 @@ typedef struct {
 extern MagicMeteorEffect g_BattleEffectSlots[];
 
 #define METEOR_SIZE 2560
+#define FLIGHT_FRAMES 6
 
 void MagicDrawMeteor(void);
 

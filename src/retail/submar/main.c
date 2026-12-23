@@ -4,14 +4,25 @@
 #include "gte.h"
 
 #ifdef RETAIL_JP
-#define SUB_RUNNING g_SubRunning // USA leaves the loop with break
+#define SUB_RUNNING g_SubRunning // the later versions leave the loop with break
 #else
 #define SUB_RUNNING 1
 #endif
 
 // Frames of the screen from the end of the battle until the module is left.
-#define SUB_END_TIME_STORY (15 * 60)
-#define SUB_END_TIME_ARCADE (20 * 60)
+#define SUB_FINALE_STORY (15 * 60)
+#define SUB_FINALE_ARCADE (20 * 60)
+// What is left of them when the next messages come.
+#define SUB_FINALE_TARGET 600 // how many enemies were sunk
+#define SUB_FINALE_LAST 450   // the score; in the story that the mission failed
+
+// Seconds from the start: the enemies are quiet until the alert music plays.
+#define SUB_STORY_MUSIC_END 16
+#define SUB_ALERT_START 17
+
+#define SUB_TINT_MAX 80 // the red that is added to the picture at the end
+
+#define SUB_LAYER_DELAY 16 // frames between two instruments that appear
 
 // Lays the mines of the level and gets everything ready that explodes.
 static inline void SubInitMines(void) {
@@ -58,7 +69,8 @@ u16 SubMain(u8 mission) {
     }
 
     // Loads the level, puts everything in its place and starts the clock, before the first picture. The Japanese
-    // version matches only with the block as a loop that runs once.
+    // version matches only with the block as a loop that runs once: the end of a loop keeps the first test of
+    // g_SubRunning behind the last store.
     do {
         SubInitDraw();
         SubLoadLevel(g_SubMission);
@@ -77,12 +89,12 @@ u16 SubMain(u8 mission) {
         SubUpdateView();
         SubAimEnemies();
         SubUpdateEnemies();
-        g_SubMarkerPrims[g_SubBuffer][0].tag = 0xFFFFFF;
+        g_SubMarkerPrims[g_SubBuffer][0].tag = SUB_LIST_END;
         SubUpdateHud();
         g_SubEnemiesFire = 0;
         g_SubTimer.last = g_SubTimer.start = VSync(-1);
         g_SubTimer.limit = g_SubTimeLimit;
-        g_SubTimer.endLeft = g_SubMission != 0 ? SUB_END_TIME_ARCADE : SUB_END_TIME_STORY;
+        g_SubTimer.endLeft = g_SubMission != 0 ? SUB_FINALE_ARCADE : SUB_FINALE_STORY;
     } while (0);
 
     while (SUB_RUNNING) {
@@ -219,7 +231,7 @@ u16 SubMain(u8 mission) {
         SubUpdateLock();
         SubDrawDepthLines();
         SubDrawEnemies();
-        g_SubMarkerPrims[g_SubBuffer][0].tag = 0xFFFFFF;
+        g_SubMarkerPrims[g_SubBuffer][0].tag = SUB_LIST_END;
         if (!(g_SubPause & SUB_FINISHED)) {
             SubDrawMarkers();
         }
@@ -243,7 +255,7 @@ u16 SubMain(u8 mission) {
             }
             SubUpdateHud();
         }
-        ClearOTag(g_SubAlertOt, 8);
+        ClearOTag(g_SubAlertOt, SUB_ALERT_LAYERS);
         if (!(g_SubPause & SUB_FINISHED)) {
             SubUpdateAlertPrims();
         }
@@ -251,30 +263,30 @@ u16 SubMain(u8 mission) {
         // The music of the story fades out after 16 seconds. From then on the alert music plays all the time, and its
         // volume follows the warnings.
         if (g_SubMission == 0) {
-            if (g_SubTimer.seconds == 16) {
+            if (g_SubTimer.seconds == SUB_STORY_MUSIC_END) {
                 g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
                 g_AkaoCmd.params[0] = 30;
                 g_AkaoCmd.params[1] = 1;
                 AkaoExec();
             }
-            if (g_SubTimer.seconds == 17) {
+            if (g_SubTimer.seconds == SUB_ALERT_START) {
                 g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
                 g_AkaoCmd.params[0] = (s32)g_SubAlertMusic;
                 AkaoExec();
             }
         }
-        if (!(g_SubPause & SUB_FINISHED) && g_SubTimer.seconds >= 18) {
+        if (!(g_SubPause & SUB_FINISHED) && g_SubTimer.seconds > SUB_ALERT_START) {
             g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
             g_AkaoCmd.params[0] = 8;
             g_AkaoCmd.params[1] = g_SubAlertVolume;
             AkaoExec();
         }
-        if (g_SubTimer.seconds == 17) {
+        if (g_SubTimer.seconds == SUB_ALERT_START) {
             g_SubEnemiesFire = 1;
         }
         // The instruments appear one after another.
-        if ((u32)g_SubTimer.elapsed < 240) {
-            u32 layer = g_SubTimer.elapsed / 16;
+        if ((u32)g_SubTimer.elapsed < (SUB_LAYER_INSTRUMENTS + 1) * SUB_LAYER_DELAY) {
+            u32 layer = g_SubTimer.elapsed / SUB_LAYER_DELAY;
 
             if (layer < SUB_LAYER_INSTRUMENTS) {
                 SubSetHudLayer(layer, 1);
@@ -348,8 +360,8 @@ u16 SubMain(u8 mission) {
                     g_SubShake.growth = -16;
                     g_SubShake.size += g_SubShake.startSize * 2;
                 case SUB_END_TIME:
-                    g_SubFadeRed = 0;
-                    SubSetHudLayer(SUB_LAYER_FADE, 1);
+                    g_SubRedTint.tile.r0 = 0;
+                    SubSetHudLayer(SUB_LAYER_TINT, 1);
                 case SUB_END_WON:
                     SubShowMessage(end);
                     SubStartEndCamera();
@@ -375,31 +387,40 @@ u16 SubMain(u8 mission) {
                 g_SubRunning = 0;
             }
 #endif
-            // The messages change while the picture gets dark: first the sunk enemies, then the score.
+            // The messages change while the picture gets red: first the sunk enemies, then the score.
+            // The story has only the message that the mission failed, after the one about the time.
             if (g_SubMission == 0) {
-                if (g_SubEnd == SUB_END_TIME && g_SubTimer.endLeft <= 450) {
+                if (g_SubEnd == SUB_END_TIME && g_SubTimer.endLeft <= SUB_FINALE_LAST) {
                     SubShowMessage(SUB_MESSAGE_INCOMPLETE);
                 }
             } else {
-                if (g_SubTimer.endLeft <= 600) {
+                if (g_SubTimer.endLeft <= SUB_FINALE_TARGET) {
                     SubSetSunkCount();
                     SubShowMessage(SUB_MESSAGE_TARGET);
                 }
-                if (g_SubTimer.endLeft <= 450) {
+                if (g_SubTimer.endLeft <= SUB_FINALE_LAST) {
                     SubUpdateScoreHud();
                     SubShowSecondMessage(SUB_MESSAGE_SCORE);
                 }
             }
             if (g_SubMission != 0) {
-                shade = SUB_END_TIME_ARCADE - g_SubTimer.endLeft;
-                shade /= 15;
+                shade = SUB_FINALE_ARCADE - g_SubTimer.endLeft;
+                shade /= SUB_FINALE_ARCADE / SUB_TINT_MAX;
+#ifdef RETAIL_JP
+                g_SubRedTint.tile.r0 = shade;
+#endif
             } else {
-                shade = SUB_END_TIME_STORY - g_SubTimer.endLeft;
-                shade = shade * 80 / SUB_END_TIME_STORY;
+                shade = SUB_FINALE_STORY - g_SubTimer.endLeft;
+                shade = shade * SUB_TINT_MAX / SUB_FINALE_STORY;
+#ifdef RETAIL_JP // both branches set the red, the later versions do it once behind them
+                g_SubRedTint.tile.r0 = shade;
+#endif
             }
-            g_SubFadeRed = shade;
-            g_SubFadeX = -160 - g_SubScreen.shakenX;
-            g_SubFadeY = -150 - g_SubScreen.shakenY;
+#ifndef RETAIL_JP
+            g_SubRedTint.tile.r0 = shade;
+#endif
+            g_SubRedTint.tile.x0 = -SUB_CENTER_X - g_SubScreen.shakenX;
+            g_SubRedTint.tile.y0 = -SUB_CENTER_Y - g_SubScreen.shakenY;
 #ifndef RETAIL_JP
             if (g_SubTimer.endLeft <= 0) {
                 break;
@@ -435,6 +456,7 @@ u16 SubMain(u8 mission) {
     g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
     VSync(15);
+    // The story and the levels have the same result, but with one test for both the code differs.
     if (g_SubMission == 0) {
         if (g_SubEnd == SUB_END_WON) {
             g_SubResult = 1;
@@ -451,7 +473,7 @@ u16 SubMain(u8 mission) {
     return g_SubResult;
 }
 
-// Moves the camera far behind the submarine when the battle is over.
+// Moves the camera far away and once around the submarine when the battle is over.
 void SubStartEndCamera(void) {
     s32 src;
     s32 dst;
@@ -463,7 +485,7 @@ void SubStartEndCamera(void) {
     src = g_SubPlayer.camRot.vy;
     g_SubCamInterp.srcRot.vy = src;
     g_SubCamInterp.dstRot.vy = src;
-    g_SubCamInterp.diffRot.vy = 0x1000;
+    g_SubCamInterp.diffRot.vy = SUB_CIRCLE;
     src = g_SubPlayer.camRot.vz;
     g_SubCamInterp.srcRot.vz = src;
     g_SubCamInterp.dstRot.vz = src;
@@ -479,7 +501,7 @@ void SubStartEndCamera(void) {
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x10;
+    g_SubCamInterp.interpStep = 0x1000 / 256; // frames
     g_SubCamInterp.active = 1;
 }
 

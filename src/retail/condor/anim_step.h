@@ -13,7 +13,7 @@ static inline u16 CondorReadAnimStep(CondorUnit* unit, u8* data) {
     place = (u16)(unit->animScript + unit->animPos);
     step = *(u16*)(data + place);
     if (step == 0xFFFF) {
-        unit->frameTimer = 0xFF;
+        unit->frameTimer = CONDOR_ANIM_OVER;
         CondorShowUnitFrame(unit);
         return 0;
     }

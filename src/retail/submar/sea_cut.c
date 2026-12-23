@@ -3,6 +3,10 @@
 #include "sea.h"
 
 #ifndef RETAIL_JP // JP splits the triangles: nonmatching/retail/submar/sea_split.c
+// The errors of a projection that rule a triangle out: all but those of the depth and of the division, which come from
+// points that are too near and are left to the cut.
+#define SEA_FLAG_ERRORS 0x7FF9EFFF
+
 // Draws a triangle of the floor. What is nearer than the picture is cut off.
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     SeaWork* work;
@@ -32,7 +36,7 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     gte_readflag_b(flag);
     gte_readsz_b(z0, z1, z2);
     gte_nclip_b();
-    if (flag < 0 && (flag & 0x7FF9EFFF)) {
+    if (flag < 0 && (flag & SEA_FLAG_ERRORS)) {
         return;
     }
     cut = z0 < work->near;
@@ -145,9 +149,7 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     x = ((color) & 0xFF) << 4;                                                                     \
     y = ((color) >> 4) & 0xFF0;                                                                    \
     z = ((color) >> 12) & 0xFF0;                                                                   \
-    gte_ctc2(x, 21);                                                                               \
-    gte_ctc2(y, 22);                                                                               \
-    gte_ctc2(z, 23)
+    gte_ldfcdir(x, y, z)
 
 // The same with one variable for the parts.
 #define SET_FAR_COLOR_ONE(color, value)                                                            \
@@ -289,7 +291,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         gte_mtc2(value, 6);
         *(u_long*)&poly->r1 = value;
         value = SEA_WORK->part;
-        gte_mtc2(value, 8);
+        gte_lddp(value);
         gte_dpcs();
         value = in1->color;
         *(u_long*)&poly->r2 = value;
@@ -340,7 +342,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         gte_mtc2(color, 6);
         *(u_long*)&poly->r1 = color;
         value = SEA_WORK->part;
-        gte_mtc2(value, 8);
+        gte_lddp(value);
         gte_dpcs();
         color = SEA_WORK->edgeColor;
         color <<= 8;

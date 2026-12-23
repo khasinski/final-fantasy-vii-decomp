@@ -36,9 +36,10 @@ void MagicDrawImpact(void) {
 
 // Everything falls along the same slope.
 s32 MagicFallOffsetX(s32 height) {
-    return (height * -5000) / -20000;
+    return (height * -FALL_WAY) / -FALL_HEIGHT;
 }
 
+// A rock that falls back to the ground together with the targets
 void MagicDrawFallingRock(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
 
@@ -64,6 +65,7 @@ void MagicDrawFallingRock(void) {
     }
 }
 
+// Six rocks a frame, high above the battlefield
 void MagicSpawnFallingRocks(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
@@ -74,7 +76,7 @@ void MagicSpawnFallingRocks(void) {
             child = NEW_PART(MagicDrawFallingRock);
             child->startFrame = rand() % 3;
             child->pos.vx = rand() % 4000 - 2000;
-            child->pos.vy = -20000;
+            child->pos.vy = -FALL_HEIGHT;
             child->pos.vz = rand() % 4000 - 2000;
             child->velocity.vy = rand() % 100;
             child->scale = rand() % 496 + 80;
@@ -100,22 +102,22 @@ void MagicMoveFighter(void) {
             effect->pos.vz = model->rootTrans.vz;
         }
         frame = effect->frame;
-        if (frame < 45) {
-            t = (frame << 12) / 45;
+        if (frame < RISE_FRAMES) {
+            t = (frame << 12) / RISE_FRAMES;
             model->rootTrans.vy = -(t * 5000) >> 12;
-        } else if ((frame -= 45) < 100) {
-            t = (frame << 12) / 100;
+        } else if ((frame -= RISE_FRAMES) < CLIMB_FRAMES) {
+            t = (frame << 12) / CLIMB_FRAMES;
             model->rootTrans.vy = -(t * 20000) >> 12;
-        } else if ((frame -= 100) < 320) {
+        } else if ((frame -= CLIMB_FRAMES) < SPACE_FRAMES) {
             if (frame == 0) {
                 model->rootTrans.vy = 0;
             }
-        } else if ((frame -= 320) < 30) {
+        } else if ((frame -= SPACE_FRAMES) < BREAK_FRAMES) {
             // out of sight
-        } else if ((frame -= 30) < 40) {
+        } else if ((frame -= BREAK_FRAMES) < FALL_FRAMES) {
             if (frame == 0) {
                 effect->velocity.vy = 0;
-                model->rootTrans.vy -= 20000;
+                model->rootTrans.vy -= FALL_HEIGHT;
             }
             if (model->rootTrans.vy < 0) {
                 model->rootTrans.vy += effect->velocity.vy;
@@ -174,6 +176,7 @@ void MagicDrawFallRay(void) {
     }
 }
 
+// One ray a frame where the fall begins
 void MagicSpawnFallRays(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Ray* ray;
@@ -185,8 +188,8 @@ void MagicSpawnFallRays(void) {
         while (rate >= 0x100) {
             ray = (Vahamut2Ray*)NEW_PART(MagicDrawFallRay);
             ray->startFrame = effect->frame;
-            ray->pos.vx = -5000;
-            ray->pos.vy = -20000;
+            ray->pos.vx = -FALL_WAY;
+            ray->pos.vy = -FALL_HEIGHT;
             ray->pos.vz = 0;
             ray->rotation.vx = ray->rotation.vy = 0;
             ray->rotation.vz = rand() % 0x800 - 0x200;

@@ -1,21 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "phoenix.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 scale;
-    s16 pad16[5];
-} MagicSpriteEffect;
-
-extern MagicSpriteEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteAnim g_MagicSparkleFrames;
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-
+// One of the sparks that the falling flame leaves behind.
 void MagicDrawSparkle(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
 

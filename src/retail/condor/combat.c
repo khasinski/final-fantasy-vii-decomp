@@ -5,7 +5,7 @@ static inline void CondorAddPopup(CondorUnit* unit, u8 value) {
     s16 slot;
 
     slot = CondorFreePopup();
-    if (slot != 0xFF) {
+    if (slot != CONDOR_NO_POPUP) {
         g_CondorPopups[slot].timer = 1;
         g_CondorPopups[slot].value = value;
         g_CondorPopups[slot].x = unit->pos.vx;
@@ -35,7 +35,7 @@ void CondorApplyDamage(CondorUnit* target) {
     if (hp == 0) {
         CondorKillUnit(target);
     } else {
-        CondorPlayUnitSound(0xE1, target->pos.vx);
+        CondorPlayUnitSound(CONDOR_SOUND_HIT, target->pos.vx);
     }
 }
 

@@ -31,6 +31,10 @@ typedef struct {
 #define PUFF_COUNT 120
 #define SPECK_COUNT 30
 
+// Grains, stones and puffs: how long each one lives, and how long new ones come.
+#define PARTICLE_FRAMES 31
+#define SPAWN_FRAMES 25
+
 // Work area in the scratchpad.
 typedef struct {
     u8 pad00[8];
@@ -344,7 +348,7 @@ void MagicUpdateGrains(void) {
                 } else {
                     g_MagicGrains[i].velocity.pad -= 1;
                 }
-                if (g_MagicGrains[i].pos.vy > 0 || g_MagicGrains[i].frame >= 31) {
+                if (g_MagicGrains[i].pos.vy > 0 || g_MagicGrains[i].frame >= PARTICLE_FRAMES) {
                     g_MagicGrains[i].active = 0;
                 }
                 g_MagicGrains[i].frame++;
@@ -354,10 +358,10 @@ void MagicUpdateGrains(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame < 25) {
+    if (effect->frame < SPAWN_FRAMES) {
         count = 8 - (effect->frame >> 1);
         if (count < 4) {
             count = 4;
@@ -428,7 +432,7 @@ void MagicUpdateStones(void) {
                 g_MagicStones[i].pos.vy += g_MagicStones[i].velocity.vy;
                 g_MagicStones[i].pos.vz += g_MagicStones[i].velocity.vz;
                 g_MagicStones[i].velocity.pad += g_MagicStones[i].spin;
-                if (g_MagicStones[i].pos.vy > 0 || g_MagicStones[i].frame >= 31) {
+                if (g_MagicStones[i].pos.vy > 0 || g_MagicStones[i].frame >= PARTICLE_FRAMES) {
                     g_MagicStones[i].active = 0;
                 }
                 g_MagicStones[i].frame++;
@@ -438,10 +442,10 @@ void MagicUpdateStones(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame < 25) {
+    if (effect->frame < SPAWN_FRAMES) {
         count = 6 - (effect->frame >> 1);
         if (count < 3) {
             count = 3;
@@ -521,7 +525,7 @@ void MagicUpdatePebbles(void) {
                 } else {
                     g_MagicStones[i].velocity.pad -= 1;
                 }
-                if (g_MagicStones[i].pos.vy > 0 || g_MagicStones[i].frame >= 31) {
+                if (g_MagicStones[i].pos.vy > 0 || g_MagicStones[i].frame >= PARTICLE_FRAMES) {
                     g_MagicStones[i].active = 0;
                 }
                 g_MagicStones[i].frame++;
@@ -531,10 +535,10 @@ void MagicUpdatePebbles(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame < 25) {
+    if (effect->frame < SPAWN_FRAMES) {
         count = 6 - (effect->frame >> 1);
         if (count < 3) {
             count = 3;
@@ -594,7 +598,7 @@ void MagicUpdatePuffs(void) {
                 g_MagicPuffs[i].pos.vx += g_MagicPuffs[i].velocity.vx;
                 g_MagicPuffs[i].pos.vy += g_MagicPuffs[i].velocity.vy;
                 g_MagicPuffs[i].pos.vz += g_MagicPuffs[i].velocity.vz;
-                if (g_MagicPuffs[i].pos.vy > 0 || g_MagicPuffs[i].frame >= 31) {
+                if (g_MagicPuffs[i].pos.vy > 0 || g_MagicPuffs[i].frame >= PARTICLE_FRAMES) {
                     g_MagicPuffs[i].active = 0;
                 }
                 g_MagicPuffs[i].frame++;
@@ -604,10 +608,10 @@ void MagicUpdatePuffs(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame < 25) {
+    if (effect->frame < SPAWN_FRAMES) {
         count = 6 - (effect->frame >> 1);
         if (count < 3) {
             count = 3;
@@ -667,7 +671,7 @@ void MagicUpdateHeavyPuffs(void) {
                 } else {
                     g_MagicPuffs[i].velocity.pad -= 1;
                 }
-                if (g_MagicPuffs[i].pos.vy > 0 || g_MagicPuffs[i].frame >= 31) {
+                if (g_MagicPuffs[i].pos.vy > 0 || g_MagicPuffs[i].frame >= PARTICLE_FRAMES) {
                     g_MagicPuffs[i].active = 0;
                 }
                 g_MagicPuffs[i].frame++;
@@ -677,10 +681,10 @@ void MagicUpdateHeavyPuffs(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame < 25) {
+    if (effect->frame < SPAWN_FRAMES) {
         count = 6 - (effect->frame >> 1);
         if (count < 3) {
             count = 3;
@@ -781,8 +785,9 @@ void MagicUpdateSandstorm(void) {
     MagicSandEffect* effect = CURRENT_EFFECT;
     MagicSandEffect* child;
     TargetSequenceEvent* event;
-    s32 value; // the radius of the cloud, then the size of a ring, then the fade of the stage
-    s32 target; // also the speed of a ring
+    s32 fade;
+    s32 size; // of the cloud, then of a ring
+    s32 target; // also the speed of a ring: the registers show that the original has both in one variable
 
     if (g_BattlePaused) {
         return;
@@ -812,25 +817,25 @@ void MagicUpdateSandstorm(void) {
         child->speed = 16;
     }
     if (effect->frame >= 40 && effect->frame < 61 && (effect->frame & 1)) {
-        value = effect->size;
+        size = effect->size;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->pos.vx = effect->pos.vx + rand() % (value * 2) - value;
+        child->pos.vx = effect->pos.vx + rand() % (size * 2) - size;
         child->pos.vy = 0;
-        child->pos.vz = effect->pos.vz + rand() % (value * 2) - value;
-        value = 0x1174;
+        child->pos.vz = effect->pos.vz + rand() % (size * 2) - size;
+        size = 0x1174;
         target = rand() % 0xA00 + 0x800;
         child->size = 0;
-        child->speed = ((target * value) >> 12) / 6;
+        child->speed = ((target * size) >> 12) / 6;
     }
     if (effect->frame < 8) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        value = effect->frame << 9;
+        fade = effect->frame << 9;
     } else if (effect->frame >= 72) {
         g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
-        value = 0x1000 - ((effect->frame - 72) << 9);
+        fade = 0x1000 - ((effect->frame - 72) << 9);
     } else {
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
-        value = 0x1000;
+        fade = 0x1000;
     }
     if (effect->frame >= 38 && effect->frame % 4 == 0) {
         target = g_BattleTargetSlots[effect->target];
@@ -845,12 +850,12 @@ void MagicUpdateSandstorm(void) {
         }
     }
     if (effect->frame >= 80) {
-        value = 0;
+        fade = 0;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         effect->startFrame = EFFECT_DONE;
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
     }
-    SET_STAGE_FADE(value);
+    SET_STAGE_FADE(fade);
     effect->frame++;
 }
 

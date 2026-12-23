@@ -29,8 +29,9 @@ void SubDrawEnemies(void) {
     gte_SetTransMatrix(&g_SubViewMatrix);
 }
 
-// Draws a dotted line from the sea floor up to every enemy that the sonar has found. The Japanese version starts
-// at the greatest depth, whatever the floor is, and has one colour for all states of the lock.
+// Draws a line from the sea floor up to every enemy that the sonar has found, with a tick of two pixels every 64 units
+// of depth. Its colour shows the state of the lock, or blue for an enemy behind the player. The Japanese version starts
+// at the greatest depth, whatever the floor is, and has blue lines only.
 void SubDrawDepthLines(void) {
     SubEnemy* enemy;
     u_long* ot;
@@ -48,7 +49,7 @@ void SubDrawDepthLines(void) {
 
     enemy = g_SubEnemies;
     ot = g_SubOt[g_SubBuffer];
-    prim = g_SubDepthPrims[g_SubBuffer];
+    prim = (u8*)g_SubDepthPrims[g_SubBuffer];
     do {
         if ((enemy->flags & SUB_ENEMY_PRESENT) && (enemy->flags & SUB_ENEMY_SEEN) &&
             (enemy->lockState & SUB_LOCK_MASK)) {
@@ -164,7 +165,8 @@ void SubDrawDepthLines(void) {
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 }
 
-// Draws a frame around every enemy that the sonar has found. Its colour shows the state of the lock.
+// Draws a frame around every enemy that the sonar has found. Its colour shows the state of the lock; in the later
+// versions it is blue for an enemy behind the player, and smaller for a far one.
 void SubDrawMarkers(void) {
     SubEnemy* enemy;
     LINE_F3* prim;
@@ -189,7 +191,8 @@ void SubDrawMarkers(void) {
             gte_mtc2(xy, 0);
             color = (enemy->pos.vz >> 12) & 0xFFFF;
             gte_mtc2(color, 1);
-            gte_rtps_nop();
+            gte_rtps();
+            gte_nop();
 #ifdef RETAIL_JP
             color = SUB_CODE_LINE_F3;
             switch (state) {
@@ -247,8 +250,8 @@ void SubDrawMarkers(void) {
 #else
                 dist = enemy->dist;
                 size = dist / 64;
-                if (size > 7) {
-                    size = 7;
+                if (size > SUB_MARKER_SIZES - 1) {
+                    size = SUB_MARKER_SIZES - 1;
                 }
                 if (size < 0) {
                     size = 0;
@@ -284,5 +287,5 @@ void SubDrawMarkers(void) {
         }
         enemy++;
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
-    *(u_long*)last |= 0xFFFFFF;
+    *(u_long*)last |= SUB_LIST_END;
 }

@@ -4,7 +4,6 @@
 #ifndef GROUND_SCALE
 #define GROUND_SCALE g_MagicGroundScale
 #define PILLAR_SCALE g_MagicPillarScale
-#define SPARKLE_FRAMES 32
 #define SPARKLE_ANGLE(frame) ((frame) << 6)
 #endif
 
@@ -26,16 +25,16 @@ void MagicDrawGround(void) {
     s32 frame = effect->frame;
     s32 scale;
 
-    if (frame < 20) {
-        scale = frame * GROUND_SCALE / 20;
+    if (frame < GROUND_GROW_FRAMES) {
+        scale = frame * GROUND_SCALE / GROUND_GROW_FRAMES;
     } else {
-        frame -= 20;
-        if (frame < 40) {
+        frame -= GROUND_GROW_FRAMES;
+        if (frame < GROUND_HOLD_FRAMES) {
             scale = GROUND_SCALE;
         } else {
-            frame -= 40;
-            if (frame < 10) {
-                scale = -GROUND_SCALE * frame / 10 + GROUND_SCALE;
+            frame -= GROUND_HOLD_FRAMES;
+            if (frame < GROUND_SHRINK_FRAMES) {
+                scale = -GROUND_SCALE * frame / GROUND_SHRINK_FRAMES + GROUND_SCALE;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -94,19 +93,19 @@ void MagicDrawPillar(void) {
     MATRIX view;
     s32 frame = effect->frame;
 
-    if (frame < 20) {
+    if (frame < PILLAR_GROW_FRAMES) {
         g_MagicPillar.color = 128;
-        g_MagicPillarSize.vx = g_MagicPillarSize.vz = frame * PILLAR_SCALE / 20;
+        g_MagicPillarSize.vx = g_MagicPillarSize.vz = frame * PILLAR_SCALE / PILLAR_GROW_FRAMES;
     } else {
-        frame -= 20;
-        if (frame < 30) {
+        frame -= PILLAR_GROW_FRAMES;
+        if (frame < PILLAR_HOLD_FRAMES) {
             g_MagicPillarSize.vx = g_MagicPillarSize.vz = PILLAR_SCALE;
             g_MagicPillar.color = 128;
         } else {
-            frame -= 30;
-            if (frame < 10) {
+            frame -= PILLAR_HOLD_FRAMES;
+            if (frame < PILLAR_FADE_FRAMES) {
                 g_MagicPillarSize.vx = g_MagicPillarSize.vz = PILLAR_SCALE;
-                g_MagicPillar.color = -(frame << 7) / 10 + 128;
+                g_MagicPillar.color = -(frame << 7) / PILLAR_FADE_FRAMES + 128;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;

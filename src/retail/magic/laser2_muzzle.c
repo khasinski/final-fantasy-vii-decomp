@@ -9,9 +9,9 @@ extern SpriteAnim g_MagicMuzzleFrames;
 void MagicDrawMuzzle(void) {
     MATRIX matrix;
     VECTOR scale = {0x1800, 0x1800, 0x1800};
-    Laser2BeamEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Laser2BeamEffect* effect = CURRENT_EFFECT;
 
-    RotMatrixYXZ(&effect->vel, &matrix);
+    RotMatrixYXZ(&effect->velocity, &matrix);
     ScaleMatrix(&matrix, &scale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -23,7 +23,7 @@ void MagicDrawMuzzle(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 8) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

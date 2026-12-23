@@ -65,7 +65,7 @@ void MagicDrawDebris(void) {
     SetTransMatrix(&g_MagicView);
     g_MagicDebrisWork->otz =
         RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicDebrisWork->depth, &g_MagicDebrisWork->flag);
-    if (!(g_MagicDebrisWork->flag & CLIP_FLAGS)) {
+    if (!(g_MagicDebrisWork->flag & GTE_CLIP_FLAGS)) {
         size = effect->size;
         poly->tag = 0x09000000;
         poly->x2 = x = poly->x0;

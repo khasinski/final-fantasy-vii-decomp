@@ -2,6 +2,21 @@
 
 #include "card.h"
 
+#define DRAW_FRAMES 18
+#define RISE_FRAME 8 // the card has turned upright and shoots up
+#define TURN_FRAMES 48
+#define STRIKE_FRAMES 20
+#define STRIKE_HIT_FRAME 10
+#define STRIKE_FADE_FRAME 12
+
+#define DESCRIBE_CARD(desc)                                                                                            \
+    (desc)->model = g_MagicCardModel;                                                                                  \
+    (desc)->flags = 0;                                                                                                 \
+    (desc)->uvOffset = 0;                                                                                              \
+    (desc)->color = 128;                                                                                               \
+    (desc)->tpage = 32;                                                                                                \
+    (desc)->clut = 0
+
 // Swing the card away from the caster, then accelerate it upwards.
 void MagicCardDraw(void) {
     SVECTOR angles;
@@ -12,9 +27,9 @@ void MagicCardDraw(void) {
     VECTOR scale;
     s32 turn;
     ModelRenderDesc* desc;
-    MagicCardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCardEffect* effect = CURRENT_EFFECT;
 
-    turn = effect->frame < 9 ? effect->frame << 7 : 1024;
+    turn = effect->frame < RISE_FRAME + 1 ? effect->frame << 7 : 1024;
     facing.vx = 0;
     facing.vy = g_MagicCardOrigin.pad;
     facing.vz = 0;
@@ -38,19 +53,14 @@ void MagicCardDraw(void) {
     CompMatrix(&g_BattleWorldView.m, &transform, &transform);
     SetRotMatrix(&transform);
     SetTransMatrix(&transform);
-    desc = (ModelRenderDesc*)getScratchAddr(0);
-    desc->model = g_MagicCardModel;
-    desc->flags = 0;
-    desc->uvOffset = 0;
-    desc->color = 128;
-    desc->tpage = 32;
-    desc->clut = 0;
+    desc = SCRATCH_MODEL;
+    DESCRIBE_CARD(desc);
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 18) {
+    if (effect->frame >= DRAW_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame >= 8) {
+        if (effect->frame >= RISE_FRAME) {
             effect->pos.vy += effect->velocity.vy;
             effect->velocity.vy += effect->velocity.vy / 6;
         }
@@ -62,12 +72,12 @@ void MagicCardDraw(void) {
 void MagicCardTurn(void) {
     SVECTOR tilt;
     SVECTOR facing;
-    SVECTOR unused; // Same reserved stack slots as the other card passes.
+    SVECTOR offset; // unused, like `scale`: left over, MagicCardDraw moves and scales the card by them
     MATRIX transform;
     MATRIX rotation;
-    VECTOR unusedScale; // the original reserves this space
+    VECTOR scale;
     ModelRenderDesc* desc;
-    MagicCardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCardEffect* effect = CURRENT_EFFECT;
 
     tilt.vx = 1024;
     tilt.vy = 0;
@@ -83,15 +93,10 @@ void MagicCardTurn(void) {
     MulMatrix2(&rotation, &transform);
     SetRotMatrix(&transform);
     SetTransMatrix(&transform);
-    desc = (ModelRenderDesc*)getScratchAddr(0);
-    desc->model = g_MagicCardModel;
-    desc->flags = 0;
-    desc->uvOffset = 0;
-    desc->color = 128;
-    desc->tpage = 32;
-    desc->clut = 0;
+    desc = SCRATCH_MODEL;
+    DESCRIBE_CARD(desc);
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 48) {
+    if (effect->frame >= TURN_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -114,16 +119,17 @@ void MagicCardTurn(void) {
     }
 }
 
+// Fly from the camera through the target, and fade out behind it.
 void MagicCardStrike(void) {
     SVECTOR angles;
-    SVECTOR unusedFacing; // the original reserves this space
-    SVECTOR unusedOffset; // the original reserves this space
+    SVECTOR facing; // unused, like `offset` and `rotation`: left over, MagicCardDraw swings the card with them
+    SVECTOR offset;
     MATRIX transform;
-    MATRIX unusedRotation; // the original reserves this space
+    MATRIX rotation;
     VECTOR scale;
     s32 pan;
     ModelRenderDesc* desc;
-    MagicCardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCardEffect* effect = CURRENT_EFFECT;
 
     angles.vx = 0;
     angles.vy = effect->yaw;
@@ -137,25 +143,20 @@ void MagicCardStrike(void) {
     CompMatrix(&g_BattleWorldView.m, &transform, &transform);
     SetRotMatrix(&transform);
     SetTransMatrix(&transform);
-    desc = (ModelRenderDesc*)getScratchAddr(0);
-    desc->model = g_MagicCardModel;
-    desc->flags = 0;
-    desc->uvOffset = 0;
-    desc->color = 128;
-    desc->tpage = 32;
-    desc->clut = 0;
-    if (effect->frame >= 12) {
+    desc = SCRATCH_MODEL;
+    DESCRIBE_CARD(desc);
+    if (effect->frame >= STRIKE_FADE_FRAME) {
         desc->flags = MODEL_SEMI_TRANS;
-        desc->color = 128 - (effect->frame - 12) * 16;
+        desc->color = 128 - (effect->frame - STRIKE_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 20) {
+    if (effect->frame >= STRIKE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 10) {
+        if (effect->frame == STRIKE_HIT_FRAME) {
             pan = BattlePositionToStereoPan(&effect->pos);
-            if (pan > 64) {
+            if (pan > AKAO_PAN_CENTER) {
                 BattleSpawnFloatingIcon(g_MagicFirstTarget, 0x118);
             } else {
                 BattleSpawnFloatingIcon(g_MagicFirstTarget, 0x18);
@@ -178,11 +179,11 @@ void MagicCardSequence(void) {
     s32 distance;
     s32 angle;
     MagicCardEffect* child;
-    MagicCardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCardEffect* effect = CURRENT_EFFECT;
 
     // The three tasks start on separate frames of the same unpaused timeline.
     if (!g_BattlePaused) {
-        if (effect->frame == 2) {
+        if (effect->frame == CARD_DRAW_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicCardDraw)];
             child->pos = g_MagicCardOrigin;
             distance = g_BattleModels[g_MagicCaster].rootTrans.vy - g_MagicCardOrigin.vy;
@@ -194,14 +195,14 @@ void MagicCardSequence(void) {
             child->scale = 0x2000;
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCardOrigin), 0x1D5);
         }
-        if (effect->frame == 24) {
+        if (effect->frame == CARD_TURN_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicCardTurn)];
             child->pos.vy = -266;
             child->velocity.vy = 33;
             child->yaw = 0;
-            BattleAkaoCommand(AKAO_PLAY_SOUND, 64, 0x1D6);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x1D6);
         }
-        if (effect->frame == 72) {
+        if (effect->frame == CARD_STRIKE_FRAME) {
             BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &effect->pos);
             direction.vx = effect->pos.vx - g_BattleCameraPos.vx;
             direction.vy = 0;
@@ -224,13 +225,14 @@ void MagicCardSequence(void) {
             child->scale = 0x2666;
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1D7);
         }
-        if (effect->frame >= 90) {
+        if (effect->frame >= CARD_RESOLVE_FRAME) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }
 }
 
+// The card appears above the hand of the caster and faces the same way.
 void MagicCardSetOrigin(void) {
     SVECTOR angles;
     MATRIX rotation;

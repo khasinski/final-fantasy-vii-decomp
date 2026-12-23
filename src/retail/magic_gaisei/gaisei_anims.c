@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect gaisei.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has gaisei_anims_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 768, 0)
@@ -43,4 +42,3 @@ SPRITE_ANIM(3) g_GaiseiDebrisAnim = {
         SPRITE_FRAME(0, -8, -8, 168, 0, PAGE, PALETTE(3), 16, 16, 16, 16),
     },
 };
-#endif

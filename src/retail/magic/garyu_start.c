@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
 #include "weapon_model.h"
 
@@ -10,6 +11,20 @@
 #define IS_TARGET(i, mask) (mask = 1 << (i), g_MagicTargets & mask)
 #endif
 #define FLAG_LOADED_ALTERNATE 0x80
+#define LIFT ((MagicLiftEffect*)child)
+#define FLASH ((MagicFlashEffect*)child)
+#define WEAPON_LENGTH 555
+
+// Frames of the attack
+#define CHARGE_FRAME 24
+#define FLASH_FRAME 30
+#define TORNADO_FRAME 37
+#define WIND_FRAME 53
+#define LIFT_FRAME 60
+#define HIT_FRAME 95
+#define CALM_FRAME 105
+#define SECOND_HIT_FRAME 110
+#define ATTACK_FRAMES 120
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
 extern u16 g_BattleKilledTargetMask;
@@ -36,24 +51,24 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_DETACHED;
-    if (effect->frame == 24) {
+    if (effect->frame == CHARGE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCharge)];
         child->pos = g_MagicCasterPos;
-        ((MagicFlashEffect*)child)->spin = 300;
-        ((MagicFlashEffect*)child)->size = ((MagicFlashEffect*)child)->growth = 0x3D7;
-        ((MagicFlashEffect*)child)->angle = 0;
-        ((MagicFlashEffect*)child)->shrink = 0x333;
+        FLASH->spin = 300;
+        FLASH->size = FLASH->growth = 0x3D7;
+        FLASH->angle = 0;
+        FLASH->shrink = 0x333;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x130);
     }
-    if (effect->frame == 30) {
+    if (effect->frame == FLASH_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
         point.vx = 0;
         point.vy = 0;
-        point.vz = -555;
+        point.vz = -WEAPON_LENGTH;
         MagicGetBonePoint(WEAPON_MATRIX(g_MagicCaster), &point, &child->pos);
-        ((MagicFlashEffect*)child)->size = 0x1CCC;
+        FLASH->size = 0x1CCC;
     }
-    if (effect->frame == 37) {
+    if (effect->frame == TORNADO_FRAME) {
         tornado = &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateTornado)];
         point.vx = 0;
         point.vy = 0;
@@ -63,17 +78,17 @@ void MagicUpdateAttack(void) {
         tornado->velocity.vx = (effect->pos.vx - g_MagicCasterPos.vx) / 10 * 2;
         tornado->velocity.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 10 * 2;
     }
-    if (effect->frame == 53) {
+    if (effect->frame == WIND_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x182);
-    } else if (effect->frame == 105 || (g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
+    } else if (effect->frame == CALM_FRAME || (g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0);
     }
-    if (effect->frame == 37) {
+    if (effect->frame == TORNADO_FRAME) {
         BattleDetachedRegister(MagicDrawSmoke);
         g_MagicTornadoPos = g_MagicCasterPos;
         g_MagicTornadoPos.pad = 600;
     }
-    if (effect->frame == 60) {
+    if (effect->frame == LIFT_FRAME) {
         for (i = 0; i < TARGET_COUNT; i++) {
             mask = g_MagicTargets & (1 << i);
             if (mask) {
@@ -85,28 +100,28 @@ void MagicUpdateAttack(void) {
                     }
                 }
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicLiftTarget)];
-                ((MagicLiftEffect*)child)->slot = i;
-                ((MagicLiftEffect*)child)->killed = g_BattleKilledTargetMask & (1 << i);
+                LIFT->slot = i;
+                LIFT->killed = g_BattleKilledTargetMask & (1 << i);
                 for (j = 0; j < count; j++) {
                     k = same[j];
                     if (g_MagicLiftGroups[k].delay >= 0) {
-                        ((MagicLiftEffect*)child)->delay = g_MagicLiftGroups[k].delay;
+                        LIFT->delay = g_MagicLiftGroups[k].delay;
                         break;
                     }
                 }
                 if (j >= count) {
-                    ((MagicLiftEffect*)child)->speed = -(rand() % 30 + 40);
-                    ((MagicLiftEffect*)child)->spin = 0;
+                    LIFT->speed = -(rand() % 30 + 40);
+                    LIFT->spin = 0;
                     value = rand() % 34 + 28;
-                    ((MagicLiftEffect*)child)->spinChange = value;
-                    if (((MagicLiftEffect*)child)->speed & 1) {
-                        ((MagicLiftEffect*)child)->spinChange = -value;
+                    LIFT->spinChange = value;
+                    if (LIFT->speed & 1) {
+                        LIFT->spinChange = -value;
                     }
-                    ((MagicLiftEffect*)child)->delay = rand() % 7 + 1;
-                    ((MagicLiftEffect*)child)->wait = 0;
+                    LIFT->delay = rand() % 7 + 1;
+                    LIFT->wait = 0;
                     BattleGetPartPosition(i, g_BattleModels[i].boneIndices[10], &point);
-                    ((MagicLiftEffect*)child)->ground = point.vy;
-                    g_MagicLiftGroups[i].delay = ((MagicLiftEffect*)child)->delay;
+                    LIFT->ground = point.vy;
+                    g_MagicLiftGroups[i].delay = LIFT->delay;
                     g_MagicLiftGroups[i].count = count;
                     for (k = 0; k < count; k++) {
                         g_MagicLiftGroups[i].slots[k] = same[k];
@@ -115,7 +130,7 @@ void MagicUpdateAttack(void) {
             }
         }
     }
-    if (effect->frame == 95) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < TARGET_COUNT; i++) {
             if (IS_TARGET(i, mask)) {
                 BattleQueueTargetImpact(i);
@@ -123,16 +138,16 @@ void MagicUpdateAttack(void) {
         }
         g_MagicTornadoFlags = TORNADO_IMPACT | FLAG_LOADED;
     }
-    if (effect->frame == 110 && !(g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
+    if (effect->frame == SECOND_HIT_FRAME && !(g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
         for (i = 0; i < TARGET_COUNT; i++) {
             if (IS_TARGET(i, mask)) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 120 || (g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
+    if (effect->frame >= ATTACK_FRAMES || (g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
         effect->startFrame = EFFECT_DONE;
-        g_MagicTornadoFlags |= 0x80000000 | FLAG_LOADED_ALTERNATE | FLAG_LOADED;
+        g_MagicTornadoFlags |= TORNADO_DONE | FLAG_LOADED_ALTERNATE | FLAG_LOADED;
     }
     effect->frame++;
 }

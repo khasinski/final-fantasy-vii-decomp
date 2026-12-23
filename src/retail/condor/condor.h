@@ -7,12 +7,39 @@
 #include <libetc.h>
 #include <akao.h>
 
+// Places are in pixels of the map, which is 512 wide and 1024 high. The fort is at the top and the enemies come from
+// the bottom. The pos of a unit is from the upper left corner and its view from the middle of the map; the files, and
+// the point for CondorInitUnit, count y from the bottom instead.
+// Steps are in 1/256 of a pixel. An angle has 0x1000 for the whole circle: 0 is down, 0x400 left and 0x800 up.
+// Times are in frames, 60 in a second; the ones that count down in stepTimer pass faster with g_CondorSpeedStep.
+#define CONDOR_MAP_HEIGHT 0x400
+#define CONDOR_MIDDLE_X 0x100
+#define CONDOR_MIDDLE_Y 0x200
+#define CONDOR_SCREEN_MIDDLE_X 160 // the cursor stays here while the map moves
+#define CONDOR_SCREEN_MIDDLE_Y 104
+#define CONDOR_OUTSIDE_X 0x400 // beside the map, for a mark that is not shown
+#define CONDOR_FORT_Y 448      // an enemy that is up here is at the fort
+#define CONDOR_PLACING_LINE_Y 672 // before the battle, soldiers can be placed above this line
+#define CONDOR_LAST_DEPLOY_LINE_Y 928 // and in the battle at most down to here
+
+// The triangles of the ground where the way into the fort is.
+#define CONDOR_FORT_TRI 204
+#define CONDOR_FORT_TRI_END 208
+
+#define CONDOR_GAUGE_HEIGHT 96  // of g_CondorEnemyAdvance
+#define CONDOR_GAUGE_WARNING 88 // from here on the warning flashes and sounds
+#define CONDOR_LOWEST_COST 400 // with less money the player cannot hire anybody
+
+#define CONDOR_STAGES 7
+#define CONDOR_LAST_STAGE 6
+
 #define CONDOR_ALLIES 20
 #define CONDOR_FIGHTERS 40 // the allies and then the enemies
 // Behind them is what they throw, up to CONDOR_UNITS; in its places the ring takes from here on:
 #define CONDOR_RING 52 // the first of the soldiers to choose from
 #define CONDOR_RING_END 63 // the place after the last one that a ring can have
-#define CONDOR_RING_MARKS 64 // three enemies that the soldier in front is good against
+// Three enemies: with the soldier in front of the ring stand the one that it beats and the one that beats it.
+#define CONDOR_RING_MARKS 64
 #define CONDOR_LANDING_MARK 67 // where a shell comes down
 #define CONDOR_PATH_MARK 68    // the way of a stone
 #define CONDOR_ARROW 69        // over the current unit
@@ -24,29 +51,42 @@
 #define CONDOR_POPUPS 16
 #define CONDOR_EXPLOSIONS 8
 #define CONDOR_MESH_TRIS 52
+
 #define CONDOR_NO_TEXT -1 // for g_CondorUploadTextId
+#define CONDOR_NO_UNIT 0xFF // in the target, the owner and the weapon of a unit
+#define CONDOR_NO_SLOT 0xFFFF // no place in g_CondorUnits is free
+#define CONDOR_NO_POPUP 0xFF
+#define CONDOR_NO_EXPLOSION 0xFF // in the step of a free place
+#define CONDOR_ANIM_OVER 0xFF // in the frameTimer
+#define CONDOR_DEAD 0xFF // in the deadTimer, until it is the turn of the unit to go away
+#define CONDOR_POPUP_HEAL 0x8000 // in the timer of a popup, for a number that was added
 
 // These translations have longer words in the pictures of the panels.
 #if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
 #define CONDOR_WIDE_TEXT
 #endif
 
-// What the numbers of units, modes and orders mean.
+// The kinds of units. Attacker, beast, shooter, wyvern, defender and barbarian each beat the next one, and the
+// barbarian beats the attacker. This circle, the order in the ring and the rules of the game give the names of 2, 3
+// and 17 to 19.
 enum CondorKind {
     CONDOR_FIGHTER = 1,
-    CONDOR_ATTACKER = 2, // the names of this one and the next are from their order in the ring
+    CONDOR_ATTACKER = 2,
     CONDOR_DEFENDER = 3,
     CONDOR_SHOOTER = 4,
     CONDOR_STONER = 5,
     CONDOR_TRISTONER = 6,
     CONDOR_CATAPULT = 7,
     CONDOR_FIRE_CATAPULT = 8,
+    CONDOR_NOT_FOR_HIRE = 9, // the ring refuses it, but never has it
     CONDOR_BOMB = 11,
     CONDOR_REPAIRER = 12,
     CONDOR_WORKER = 13, // sets bombs
     CONDOR_ENEMY = 16,  // from here on they are enemies
     CONDOR_COMMANDER = CONDOR_ENEMY,
-    // 17 looks for defenders first, 18 for shooters and 19, which shoots too, for attackers
+    CONDOR_WYVERN = 17,
+    CONDOR_BEAST = 18,
+    CONDOR_BARBARIAN = 19, // throws too
     CONDOR_MISSILE = 24,
     CONDOR_POINTER = 26,
     CONDOR_AIM_MARK = 27
@@ -157,7 +197,7 @@ enum CondorSubMode {
     CONDOR_MODE_CONFIRM = 10,
     CONDOR_MODE_DEFEAT = 11,
     CONDOR_MODE_VICTORY = 12,
-    CONDOR_MODE_CURSOR = 13,
+    CONDOR_MODE_CURSOR = 13, // nothing sets it
     CONDOR_MODE_PICTURE = 14,
     CONDOR_MODE_CHOICE = 15,
     CONDOR_MODE_TURN = 16,
@@ -184,7 +224,7 @@ enum CondorOutcome { CONDOR_WON = 1, CONDOR_LOST = 2 };
 // g_CondorResult, which ends what runs now
 enum CondorResult {
     CONDOR_RESTART = 1,
-    CONDOR_OTHER_HALF = 2,
+    CONDOR_OTHER_HALF = 2, // nothing sets it: from placing to the battle or back
     CONDOR_START_BATTLE = 3,
     CONDOR_END_LOST = 4,
     CONDOR_END_WON = 5
@@ -210,12 +250,22 @@ enum CondorText {
 // How an order or a choice between units went, in g_CondorOrderStatus.
 enum CondorOrderStatus { CONDOR_ORDER_OPEN = 0, CONDOR_ORDER_CHOSEN = 1, CONDOR_ORDER_CANCELLED = 2 };
 
-// The light of the map, in g_CondorPhase and g_CondorNextPhase.
+// The light of the map, in g_CondorLight and g_CondorNextLight.
 enum CondorLight {
     CONDOR_LIGHT_FULL = 1,
     CONDOR_LIGHT_MENU = 2, // the darkness behind a menu
     CONDOR_LIGHT_PAUSE = 3 // darker still
 };
+
+// The colors of the tiles for each of them. The light changes by one step in a frame.
+#define CONDOR_FULL_LIGHT 128
+#define CONDOR_MENU_LIGHT 80
+#define CONDOR_PAUSE_LIGHT 48
+#define CONDOR_LIGHT_STEP 16
+
+// The lines of the video memory with the colors of the map. The copy is used while the first one changes.
+#define CONDOR_MAP_CLUT_Y 0x1F0
+#define CONDOR_MAP_CLUT_COPY_Y 0x1F8
 
 // The commands to the sound driver. Each of the four channels plays one sound, and 0 stops it.
 enum CondorSoundCommand {
@@ -225,6 +275,91 @@ enum CondorSoundCommand {
     CONDOR_SOUND_CHANNEL3 = 0x2A,
     CONDOR_SOUND_CHANNEL4 = 0x2B,
     CONDOR_SOUND_STOP_ALL = 0xF0
+};
+
+// The sounds of the battle.
+enum CondorSound {
+    CONDOR_SOUND_EXPLOSION = 0xF,
+    CONDOR_SOUND_DEATH = 0x16,
+    CONDOR_SOUND_WARNING = 0xDE,
+    CONDOR_SOUND_HIT = 0xE1,
+    CONDOR_SOUND_BLOW = 0xE2,
+    CONDOR_SOUND_BARBARIAN = 0xE3,
+    CONDOR_SOUND_ARROW = 0xE4,
+    CONDOR_SOUND_THREE_STONES = 0xE6,
+    CONDOR_SOUND_CATAPULT = 0xE7,
+    CONDOR_SOUND_WYVERN = 0xE8,
+    CONDOR_SOUND_STONE = 0xF3
+};
+
+// Where a sound comes from, 0 for the left and 0x7F for the right; the second one is for a place on the map.
+#define CONDOR_PAN_MIDDLE 0x40
+#define CONDOR_PAN(x) (((x) & 0x1FF) >> 2)
+
+// The pictures on the screen, which are places in g_CondorPanels. Nothing draws 7, 25, 26, 45, 47 and 50; 8 is free.
+enum CondorPanelId {
+    CONDOR_PANEL_CURSOR = 1,
+    CONDOR_PANEL_UNIT_NAME = 2,
+    CONDOR_PANEL_UNIT_HP = 3,
+    CONDOR_PANEL_UNIT_FRAME = 4,
+    CONDOR_PANEL_FORBIDDEN = 5, // over the cursor where nobody can stand
+    CONDOR_PANEL_FINGER = 6,
+    CONDOR_PANEL_ORDER = 9, // what the unit will do at the goal
+    CONDOR_PANEL_ORDER_SENT = 10,
+    CONDOR_PANEL_COMMAND0 = 11,
+    CONDOR_PANEL_COMMAND1 = 12,
+    CONDOR_PANEL_COMMAND2 = 13,
+    CONDOR_PANEL_COMMAND0_FRAME = 14,
+    CONDOR_PANEL_COMMAND1_FRAME = 15,
+    CONDOR_PANEL_COMMAND2_FRAME = 16,
+    CONDOR_PANEL_BANNER_FRAME = 17, // these two show the funds while the ring is open
+    CONDOR_PANEL_BANNER_TEXT = 18,
+    CONDOR_PANEL_NOTICE_FRAME = 19,
+    CONDOR_PANEL_NAME = 20, // of the unit in a notice, or of the kind in front of the ring
+    CONDOR_PANEL_POINTER_LEFT = 21,
+    CONDOR_PANEL_LIGHT_MOVES = 22,
+    CONDOR_PANEL_LIGHT_FIGHTS = 23,
+    CONDOR_PANEL_LIGHT_HEALS = 24,
+    CONDOR_PANEL_GAUGE = 27, // how far the enemy has got; 31 to 36 fill it
+    CONDOR_PANEL_ALLY_COUNT = 28,
+    CONDOR_PANEL_ENEMY_COUNT = 29,
+    CONDOR_PANEL_WARNING = 30,
+    CONDOR_PANEL_GAUGE_FOOT = 31,
+    CONDOR_PANEL_GAUGE_PART0 = 32,
+    CONDOR_PANEL_GAUGE_PART1 = 33,
+    CONDOR_PANEL_GAUGE_PART2 = 34,
+    CONDOR_PANEL_GAUGE_PART3 = 35,
+    CONDOR_PANEL_GAUGE_TOP = 36,
+    CONDOR_PANEL_INFO_FRAME0 = 37, // the upper and the lower half of the frame around the kind in front
+    CONDOR_PANEL_INFO_FRAME1 = 38,
+    CONDOR_PANEL_INFO_HP = 39,
+    CONDOR_PANEL_INFO_ATTACK = 40,
+    CONDOR_PANEL_INFO_RANGE = 41,
+    CONDOR_PANEL_CONFIRM_YES = 42,
+    CONDOR_PANEL_CONFIRM_NO = 43,
+    CONDOR_PANEL_PAUSE = 44,
+    CONDOR_PANEL_GOAL = 46, // the cursor that picks the goal
+    CONDOR_PANEL_PORTRAIT = 48,
+    CONDOR_PANEL_CONFIRM_FRAME = 49,
+    CONDOR_PANEL_POINTER_RIGHT = 51,
+    CONDOR_PANEL_SPEED1 = 52, // four marks above each other for the speed of the battle
+    CONDOR_PANEL_SPEED2 = 53,
+    CONDOR_PANEL_SPEED3 = 54,
+    CONDOR_PANEL_SPEED4 = 55,
+    CONDOR_PANEL_SPEED_WORD_UP = 56, // the words above and below them
+    CONDOR_PANEL_SPEED_WORD_DOWN = 57,
+    CONDOR_PANEL_RING_HINT = 58, // moves in three pictures
+    CONDOR_PANEL_POPUPS = 59     // one for each of the CONDOR_POPUPS
+};
+
+// The numbers of the files, which are places in g_CondorFiles.
+enum CondorFileId {
+    CONDOR_FILE_STAGE = 0, // the camera, the ground and the shapes of the units
+    CONDOR_FILE_MAP_LEFT = 1,
+    CONDOR_FILE_MAP_RIGHT = 2,
+    CONDOR_FILE_SCREEN = 3, // the sounds, and the pictures for the panels
+    CONDOR_FILE_DATA = 4,
+    CONDOR_FILE_HELP = 5
 };
 
 // Places of the files in memory.
@@ -240,9 +375,9 @@ enum CondorSoundCommand {
 typedef struct {
     /* 0x00 */ u16 flags; // 0 for a free place
     /* 0x02 */ u8 state;
-    /* 0x03 */ u8 order;
+    /* 0x03 */ u8 order; // never read
     /* 0x04 */ u8 animFlags;
-    /* 0x05 */ u8 deadTimer;
+    /* 0x05 */ u8 deadTimer; // 0 while it lives
     /* 0x06 */ u16 type; // from 16 up it is an enemy
     /* 0x08 */ u16 slot; // its place in g_CondorUnits
     /* 0x0A */ u16 navTri;
@@ -252,7 +387,7 @@ typedef struct {
     /* 0x11 */ u8 maxHp;
     /* 0x12 */ u8 attack;
     /* 0x13 */ u8 aiType;
-    /* 0x14 */ u8 range;
+    /* 0x14 */ u8 range; // how far it throws, in pixels
     /* 0x15 */ u8 pad15;
     /* 0x16 */ u8 sight; // in 16 pixels; soldiers can be placed that far in front of it
     /* 0x17 */ u8 unused17; // from its kind, never read
@@ -277,7 +412,7 @@ typedef struct {
     /* 0x32 */ u16 animPos;
     /* 0x34 */ u16 dir;
     /* 0x36 */ u16 aimDir;
-    /* 0x38 */ u16 flash; // up and down again
+    /* 0x38 */ u16 flash; // counts up and down again, but nothing shows it
     /* 0x3A */ u8 fracX;
     /* 0x3B */ u8 fracY;
     /* 0x3C */ u8 recoverTime;
@@ -285,7 +420,7 @@ typedef struct {
     /* 0x3E */ u16 waitTimer;
     /* 0x40 */ u8 target;
     /* 0x41 */ u8 owner;
-    /* 0x42 */ u8 lastHitDir;
+    /* 0x42 */ u8 lastHitDir; // for CondorResolveUnitCollision
     /* 0x43 */ u8 unitClass;
     /* 0x44 */ s32 weapon; // the place of the mark of its blow in a duel, 0xFF for none
     /* 0x48 */ SVECTOR pos;  // on the map
@@ -387,18 +522,20 @@ typedef struct {
     /* 0x00 */ DR_MODE drMode;
     /* 0x0C */ POLY_F4 poly[2];
     /* 0x3C */ SVECTOR verts[4];
-} CondorShadow;
+} CondorChoiceBox;
 
 typedef struct {
     /* 0x0 */ DR_OFFSET prim;
     /* 0xC */ u16 pos[2];
 } CondorOffset;
 
+#define CONDOR_OT_SIZE 0x1000 // from 0 in front to what is behind everything
+
 // What is drawn in one frame.
 typedef struct {
     /* 0x0000 */ DRAWENV draw;
     /* 0x005C */ DISPENV disp;
-    /* 0x0070 */ u_long ot[0x1000];
+    /* 0x0070 */ u_long ot[CONDOR_OT_SIZE];
     /* 0x4070 */ SPRT_16 sprites[300]; // panels
     /* 0x5330 */ SPRT_16 tiles[CONDOR_TILES]; // the map
     /* 0x6590 */ DR_MODE drModes[8];
@@ -406,11 +543,11 @@ typedef struct {
     /* 0x65FC */ u8 pad65FC[0x0C];
     /* 0x6608 */ CondorOffset offsets[6];
     /* 0x6668 */ u8 pad6668[0x120];
-    /* 0x6788 */ CondorShadow shadow;
+    /* 0x6788 */ CondorChoiceBox choiceBox;
     /* 0x67E4 */ POLY_F3 debugPolys[4];
-    /* 0x6834 */ POLY_FT4 expPolys[CONDOR_EXPLOSIONS];
-    /* 0x6974 */ POLY_FT4 cursorPoly;
-    /* 0x699C */ LINE_F2 line;
+    /* 0x6834 */ POLY_FT4 explosionPolys[CONDOR_EXPLOSIONS];
+    /* 0x6974 */ POLY_FT4 ringPoly;
+    /* 0x699C */ LINE_F2 deployLine; // how far the player can place soldiers
     /* 0x69AC */ u8 pad69AC[0x10];
 } CondorBuffer;
 
@@ -490,11 +627,10 @@ typedef struct {
 
 // The parts of g_AkaoCmd, which this program sets as separate variables.
 extern s16 g_CondorSoundCmd;
-extern s32 g_CondorSoundParam1; // where the sound comes from, 0x40 in the middle; for music its address
+extern s32 g_CondorSoundParam1; // where the sound comes from, CONDOR_PAN_MIDDLE in the middle; for music its address
 extern s32 g_CondorSoundId;
-extern s32 g_CondorFiles[][2]; // sector and size
-extern CondorSavedUnit g_CondorSavedUnits[];
-extern CondorSpawn* g_CondorSpawnBuf;
+extern s32 g_CondorFiles[][2]; // sector and size, by CondorFileId
+
 // What a kind of unit starts with.
 typedef struct {
     /* 0x00 */ u16 cost;
@@ -528,21 +664,172 @@ enum CondorDataPart {
 #define CONDOR_PART(part) (CONDOR_DATA + *(u16*)(CONDOR_DATA + (part)))
 #define CONDOR_KINDS ((CondorUnitKind*)CONDOR_PART(CONDOR_DATA_KINDS))
 
-extern CondorUnit g_CondorUnits[CONDOR_UNITS];
-extern CondorUnitMesh g_CondorUnitMeshes[CONDOR_UNITS];
-extern CondorFxMesh g_CondorFxMeshes[3]; // a dying unit, the path mark and the landing mark
+#define CONDOR_PATH_PLACE(path, point) ((path) << 8 | (point)) // the pathPos of an enemy
 #define CONDOR_BOMB_IS_SET 0x80 // in the pathPos of a worker
 #define CONDOR_STAY 0xFFFF // for a panel that is drawn where it was before
 
-extern CondorPanel g_CondorPanels[];
-extern CondorNavTri g_CondorNavTris[];
-extern s16 g_CondorPanelTiles; // tiles of the panels so far
-extern LINE_F4 g_CondorNavLines[2][512];
-extern CondorExplosion g_CondorExplosions[CONDOR_EXPLOSIONS];
+// The units.
+extern CondorUnit g_CondorUnits[CONDOR_UNITS];
+extern CondorUnitMesh g_CondorUnitMeshes[CONDOR_UNITS];
+extern CondorFxMesh g_CondorFxMeshes[3]; // a dying unit, the path mark and the landing mark
+extern CondorFxShape g_CondorFxShapes[3]; // what is in the meshes with the same numbers
+extern u8 g_CondorUnitTops[24]; // by the kind of unit, where the arrow over it stands
+extern u8 g_CondorUnitSerials[];
+extern s32 g_CondorAllyCount;
+extern s32 g_CondorEnemyCount;
+extern u16 g_CondorScaleDivisor; // of the distance, for the scale of a unit
+extern s32 g_CondorScreenDist; // from the eye to the screen, where the units stand too
+extern CondorSpawn* g_CondorSpawnBuf;
+extern CondorSavedUnit g_CondorSavedUnits[];
+extern s32 g_CondorEnemiesSent; // so far, and the place of the next one in the list
+extern s32 g_CondorSpawnTimer;
+extern u8 g_CondorPrevFracX; // where the unit was before a step
+extern u8 g_CondorPrevFracY;
+extern SVECTOR g_CondorPrevPos;
+extern SVECTOR g_CondorPrevView;
+extern s16 g_CondorDyingActive;
+extern s16 g_CondorDyingIdx; // only one unit goes away at a time
+extern s16 g_CondorBlueTint;
+extern s32 g_CondorColorQueueCount;
+extern CondorColorJob g_CondorColorQueue[];
+
+// What a search found: the units that are close, those of them that have lost points, and those that an enemy beats.
+extern CondorHit g_CondorHits[];
+extern s16 g_CondorHitCount;
+extern CondorHit g_CondorWounded[32]; // filled, but nothing reads it
+extern s16 g_CondorWoundedCount;
+extern CondorHit g_CondorPrey[32]; // that the unit is strong against
+extern s16 g_CondorPreyCount;
+
+// The battle.
+extern s32 g_CondorBattleState;
+extern s32 g_CondorSubMode;
+extern s32 g_CondorUiState;
+extern s32 g_CondorResult; // ends what runs now, 0 for nothing
+extern s16 g_CondorOutcome;
+extern s16 g_CondorStageId;
+extern s16 g_CondorKindSet; // which machines the player can hire
+extern s32 g_CondorFunds;
+extern s32 g_CondorUnitCost; // of the kind in front of the ring
+extern s32 g_CondorEnemyAdvance; // the height of the gauge, 96 when an enemy is at the fort
+extern s32 g_CondorDeployLineY;
+extern s32 g_CondorWarningTimer; // counts from 0 to 16 all the time and makes the warning flash
+extern s16 g_CondorSpeedStep; // how fast the battle goes, from 1 to 4
+extern s16 g_CondorPauseFlag;
+extern s16 g_CondorNotice;
+extern s16 g_CondorIntroStep; // and how long a banner has been there
+extern u16 g_CondorMessageTimer;
+extern s32 g_CondorFrameCount;
+extern u16 g_CondorFrameTimer;
+extern s16 g_CondorAnimTick;
+extern s16 g_CondorFocusUnit; // the soldier in the last duel that began
+extern s16 g_CondorLeaveAfterDuel; // 1 when the player goes back to the map after the duel, 0 for the menu of the unit
+
+// The pad and the cursor.
+extern u32 g_CondorPadHeld;
+extern u32 g_CondorPadPressed;
+extern u32 g_CondorPadPrev;
+extern u32 g_CondorPadRepeat; // the directions, again and again while they are held
+extern s16 g_CondorRepeatTimer;  // until a direction that is held counts again
+extern s32 g_CondorAutoPad;
+extern CondorPoint g_CondorCursor;
+extern s16 g_CondorCursorMoved; // looks again for a unit under the cursor
+extern u16 g_CondorCursorHeld;   // how long the cursor has been moving
+extern s16 g_CondorCursorSpeed; // steps in a frame when it moves by itself
+extern s16 g_CondorCursorMaxSpeed;
+extern CondorPoint g_CondorSnapFrom; // where the cursor was before it went to a unit
+extern s16 g_CondorCurUnit; // under the cursor or with an open menu, -1 for none
+extern s16 g_CondorNextCurUnit;
+extern u16 g_CondorCanPlace;     // a soldier where the cursor is
+
+// The menu of a unit and its orders.
+extern CondorPoint g_CondorMenuPlace;
+extern s16 g_CondorMenuCursor;
+extern s16 g_CondorMenuTop; // where the finger is at the first line
+extern s16 g_CondorFingerX;
+extern s16 g_CondorFingerY;
+extern u8 g_CondorCmdCount;
+extern u8 g_CondorCmd0;
+extern u8 g_CondorCmd1;
+extern u8 g_CondorCmd2;
+extern CondorPoint g_CondorGoal;
+extern u8 g_CondorOrderType;
+extern s16 g_CondorOrderStatus; // 1 after a choice, 2 after none
+extern s16 g_CondorSelectedTarget;
+
+// The choice between units that stand together, and the box behind them.
+extern CondorChoice g_CondorChoices[];
+extern s16 g_CondorChoiceCount;
+extern s16 g_CondorChoice;
+extern s16 g_CondorChoiceDone;
+extern s16 g_CondorChoiceOldUnit; // chosen before
+extern s16 g_CondorBoxX;
+extern s16 g_CondorBoxY;
+extern s16 g_CondorBoxW;
+extern s16 g_CondorBoxH;
+
+// The ring of soldiers to choose from, and the aim of a machine.
+extern u8 g_CondorRingKinds[];
+extern s16 g_CondorRingCount; // soldiers in the ring
+extern s16 g_CondorRingSlice; // the angle between two of them
+extern s16 g_CondorRingTurn;  // how far it turns in a frame
+extern s16 g_CondorRingFront; // the place of the soldier in front
+extern s16 g_CondorListTop; // the place in g_CondorRingKinds of the one that starts in front, always 0
+extern s16 g_CondorRingInfo; // which row of enemies CondorDrawRing shows, 0 for none
+extern SVECTOR g_CondorRingAngle;
+extern VECTOR g_CondorRingScale;
+extern SVECTOR g_CondorRingCenter;
+extern MATRIX* g_CondorRingMatrix; // never set
+extern s16 g_CondorSoldierSpin;
+extern s16 g_CondorMarkSpin;
+extern s16 g_CondorSpawnPending; // the ring opens in the next frame
+extern s16 g_CondorPlacedSlot;
+extern s16 g_CondorAimAngle; // of a machine from its left end, and of the ring
+extern u16 g_CondorOldAim; // before the player turned the unit
+extern s16 g_CondorRangeRadius;
+
+// What was there before a pause or the help picture.
+extern s16 g_CondorPauseStage;
+extern u16 g_CondorPauseLight;
+extern u16 g_CondorPauseX;
+extern u16 g_CondorPauseY;
+extern u16 g_CondorSavedCamX;
+extern u16 g_CondorSavedCamY;
+
+// The screen, the camera and the light.
 extern CondorBuffer g_CondorBuffers[2];
 extern CondorBuffer* g_CondorDrawBuf;
-extern u32 g_CondorImage[]; // where texts are put together
+extern s32 g_CondorBufIdx;
+extern u16 g_CondorCamX;
+extern u16 g_CondorCamY;
+extern u16 g_CondorDrawnCamX;
+extern u16 g_CondorDrawnCamY;
+extern u16 g_CondorScreenY; // of the half that is drawn
+extern VECTOR g_CondorBgTrans;
+extern SVECTOR g_CondorViewAngle;
+extern MATRIX g_CondorViewMatrix;
+extern MATRIX g_CondorMapMatrix;
+extern u32 g_CondorEffectDepth; // of the unit of the ring that is the furthest away
+extern CondorExplosion g_CondorExplosions[CONDOR_EXPLOSIONS];
+extern s16 g_CondorLight;
+extern s16 g_CondorNextLight;
+extern s16 g_CondorBufDirty0; // the light of this buffer still changes
+extern s16 g_CondorBufDirty1;
+extern u16 g_CondorMapLight; // while the battle starts
+extern s16 g_CondorDeployLineLight; // fades from red to nothing
+
+// The panels, the banner and the texts.
+extern CondorPanel g_CondorPanels[];
+extern s16 g_CondorPanelTiles; // tiles of the panels so far
+extern s32 g_CondorPanelColor;
+extern s16 g_CondorBannerY;
+extern s16 g_CondorBannerEnd;
+extern CondorPopup g_CondorPopups[CONDOR_POPUPS];
+extern u8 g_CondorPopupImage[]; // the numbers that float up
+extern s16 g_CondorUploadPopups; // not 0 when the numbers have changed
+extern s16 g_CondorUploadTextId; // for the banner
 extern RECT g_CondorUploadRect;
+extern u32 g_CondorImage[]; // where texts are put together
 extern u32 g_CondorFundsImage[];
 extern RECT g_CondorPortraitRect;
 #ifdef RETAIL_JP // the first version uploads the names with the common rectangle
@@ -552,171 +839,47 @@ extern RECT g_CondorNameRect;
 #endif
 extern s16 g_CondorHpTextX; // moves short numbers to the middle
 extern s16 g_CondorAttackTextX;
-extern s16 g_CondorUploadPopups; // not 0 when the numbers have changed
-extern s16 g_CondorUploadTextId; // for the banner
-extern u8 g_CondorPopupImage[]; // the numbers that float up
-extern u8 g_CondorPrevFracX; // where the unit was before a step
-extern u8 g_CondorPrevFracY;
-extern SVECTOR g_CondorPrevPos;
-extern SVECTOR g_CondorPrevView;
-extern MATRIX g_CondorViewMatrix;
-extern MATRIX g_CondorMapMatrix;
-extern VECTOR g_CondorBgTrans;
-extern u8 g_CondorUnitTops[24]; // by the kind of unit, where the arrow over it stands
-extern CondorHit g_CondorHits[];
-extern s16 g_CondorHitCount;
-extern CondorHit g_CondorWounded[32];
-extern s16 g_CondorWoundedCount;
-extern CondorHit g_CondorPrey[32]; // that the unit is strong against
-extern s16 g_CondorPreyCount;
-extern u8 g_CondorUnitSerials[];
-extern s16 g_CondorOrderStatus; // 1 after a choice, 2 after none
-extern CondorChoice g_CondorChoices[];
-extern s16 g_CondorChoiceCount;
-extern s16 g_CondorChoice;
-extern s16 g_CondorChoiceDone;
-extern s16 g_CondorChoiceOldUnit; // chosen before
-extern CondorFxShape g_CondorFxShapes[3]; // what is in the meshes with the same numbers
-extern s32 g_CondorColorQueueCount;
-extern CondorColorJob g_CondorColorQueue[];
-extern s16 g_CondorBlueTint;
-extern s32 g_CondorScreenDist; // from the eye to the screen, where the units stand too
-extern u32 g_CondorPadHeld;
-extern u32 g_CondorPadPressed;
-extern u32 g_CondorPadRepeat; // the directions, again and again while they are held
-extern s32 g_CondorAutoPad;
-extern CondorPoint g_CondorCursor;
-extern CondorPoint g_CondorGoal;
-extern CondorPoint g_CondorSnapFrom; // where the cursor was before it went to a unit
-extern CondorPoint g_CondorMenuPlace;
-extern s32 g_CondorFrameCount;
-extern s32 g_CondorVSync1;
-extern s32 g_CondorVSync0;
-extern s32 g_CondorUiState;
-extern s32 g_CondorSubMode;
-extern s32 g_CondorBufIdx;
+extern s16 g_CondorDigitCount; // digits written before this one
+extern u32 g_CondorNumber;     // what is left of the number
+
+// The ground.
+extern CondorNavTri g_CondorNavTris[];
+extern s32 g_CondorNavTriCount;
+extern s16 g_CondorPointAngle; // from a corner of a triangle to a point
+extern s16 g_CondorSideAngle0; // and from there to the other two corners
+extern s16 g_CondorSideAngle1;
+extern LINE_F4 g_CondorNavLines[2][512];
 extern s32 g_CondorDebugTriIdx;
 extern s32 g_CondorDebugMode; // always 0; 2 draws the triangles of the ground and 3 the map too
-extern s32 g_CondorBattleState;
-extern s32 g_CondorResult;
-extern s16 g_CondorStageId;
-extern s16 g_CondorOutcome;
-extern s16 g_CondorKindSet; // which kinds the player can hire
-extern s16 g_CondorCurUnit; // -1 for none
-extern s16 g_CondorSelectedTarget;
-extern s16 g_CondorFocusUnit;
-extern s16 g_CondorCursorMoved; // looks again for a unit under the cursor
-extern s16 g_CondorPauseFlag;
-extern u16 g_CondorCamX;
-extern u16 g_CondorCamY;
-extern u16 g_CondorScaleDivisor; // of the distance, for the scale of a unit
-extern u16 g_CondorSavedCamX;
-extern u16 g_CondorSavedCamY;
-extern u16 g_CondorOldAim; // before the player turned the unit
-extern s16 g_CondorSpawnPending; // the ring opens in the next frame
-extern s16 g_CondorAimAngle; // of a machine from its left end, and of the ring
-extern s16 g_CondorRingFront; // the place of the soldier in front
-extern s16 g_CondorPlacedSlot;
-extern s16 g_CondorNextPhase;
-extern s16 g_CondorBufDirty0;
-extern s16 g_CondorBufDirty1;
-extern s16 g_CondorPhase;
-extern s16 g_CondorDyingActive;
-extern s16 g_CondorDyingIdx;
-extern s16 g_CondorFlashTimer;
-extern s16 g_CondorBannerY;
-extern s16 g_CondorDuelAbort; // 1 leaves the unit when the duel is over
-extern s16 g_CondorBoxX;
-extern s16 g_CondorBoxY;
-extern s16 g_CondorBoxW;
-extern s16 g_CondorBoxH;
-extern s16 g_CondorMenuCursor;
-extern s16 g_CondorFingerX;
-extern s16 g_CondorFingerY;
-extern s16 g_CondorMenuLeft;
-extern s16 g_CondorMenuTop; // where the finger is at the first line
-extern s16 g_CondorRingCount; // soldiers in the ring
-extern s32 g_CondorAllyCount;
-extern s32 g_CondorEnemyCount;
-extern s32 g_CondorEnemiesSent; // so far, and the place of the next one in the list
-extern s32 g_CondorNavTriCount;
-extern s32 g_CondorEnemyAdvance; // the height of the gauge, 96 when an enemy is at the fort
-extern s32 g_CondorDeployLineY;
-extern s32 g_CondorUnitCost;
-extern s32 g_CondorFunds;
-extern s32 g_CondorLineStepX;
+
+// A line and the steps along it, which CondorStartLine finds.
+extern s32 g_CondorLineStepX; // in 1/256 of a pixel
 extern s32 g_CondorLineStepY;
 extern s32 g_CondorLineStepAbsX;
 extern s32 g_CondorLineStepAbsY;
-extern s32 g_CondorLineDx;
+extern s32 g_CondorLineDx; // what is left of the way
 extern s32 g_CondorLineDy;
-extern s32 g_CondorLineErrX;
+extern s32 g_CondorLineErrX; // the part of a pixel so far
 extern s32 g_CondorLineErrY;
-extern s32 g_CondorLineSignX;
-extern s32 g_CondorLineSignY;
-extern u8 g_CondorCmdCount;
-extern u8 g_CondorCmd0;
-extern u8 g_CondorCmd1;
-extern u8 g_CondorCmd2;
-extern u8 g_CondorOrderType;
-extern s32 g_CondorSpawnTimer;
+extern s32 g_CondorLineSignX; // 1 to the left
+extern s32 g_CondorLineSignY; // 1 up
+
+// These are set, but nothing reads them.
 extern u16 g_CondorMinuteTimer;
-extern u16 g_CondorFrameTimer;
-extern s16 g_CondorAnimTick;
-extern s16 g_CondorNotice;
-extern s16 g_CondorIntroStep; // and how long a banner has been there
-extern u16 g_CondorMapLight; // of the map while the battle starts
-extern s16 g_CondorCursorSpeed; // steps in a frame when it moves by itself
-extern s16 g_CondorCursorMaxSpeed;
-extern s16 g_CondorNextCurUnit;
-extern s16 g_CondorBannerEnd;
-extern s16 g_CondorPauseStage;
-extern u16 g_CondorPausePhase;
-extern u16 g_CondorPauseX;
-extern u16 g_CondorPauseY;
-extern s16 g_CondorSpeedStep; // how fast the battle goes, from 1 to 4
-extern s16 g_CondorRangeRadius;
+extern s16 g_CondorMenuLeft;
 extern s16 g_CondorNextSpawnSec;
 extern s16 g_CondorCurTimeSec;
-extern CondorPopup g_CondorPopups[CONDOR_POPUPS];
-// From a corner of a triangle, to a point and to the other corners.
-extern s16 g_CondorPointAngle;
-extern s16 g_CondorSideAngle0;
-extern s16 g_CondorSideAngle1;
 extern s16 g_CondorPreviewAngle;
 extern s16 g_CondorPreviewTilt;
-// The ring of soldiers to choose from.
-extern u8 g_CondorRingKinds[];
-extern SVECTOR g_CondorRingAngle;
 extern SVECTOR g_CondorRingSpin;
 extern VECTOR g_CondorRingTrans;
-extern VECTOR g_CondorRingScale;
-extern SVECTOR g_CondorRingCenter;
-extern MATRIX* g_CondorRingMatrix; // never set
-extern s16 g_CondorRingSlice; // the angle between two of them
-extern s16 g_CondorRingTurn;  // how far it turns in a frame
-extern s16 g_CondorRingInfo;  // the explanation of the kind in front, 0 for none
-extern s16 g_CondorSoldierSpin;
-extern s16 g_CondorMarkSpin;
-extern SVECTOR g_CondorViewAngle;
 extern SVECTOR g_CondorModelAngle;
 extern VECTOR g_CondorModelTrans;
 extern VECTOR g_CondorViewScale;
-extern u32 g_CondorPadPrev;
-extern s16 g_CondorRepeatTimer;  // until a direction that is held counts again
-extern u16 g_CondorCursorHeld;   // how long the cursor has been moving
-extern u16 g_CondorCanPlace;     // a soldier where the cursor is
-extern s16 g_CondorListTop;      // the first line of a list that is shown
-extern s32 g_CondorPanelColor;
-extern u16 g_CondorScreenY; // of the half that is drawn
-extern u16 g_CondorDrawnCamX;
-extern u16 g_CondorDrawnCamY;
-extern u32 g_CondorEffectDepth;
-extern s32 g_CondorWarningTimer; // when the enemy is close to the fort
-extern u16 g_CondorMessageTimer;
 extern s32 g_CondorSelectionScale;
 extern s32 g_CondorSelectionAngle;
-// Set at the start of a battle and never read.
+extern s32 g_CondorVSync1;
+extern s32 g_CondorVSync0;
 extern s32 g_CondorUnusedTimer;
 extern s32 g_CondorUnusedCount;
 extern s16 g_CondorUnusedUnit;
@@ -724,172 +887,271 @@ extern s32 g_CondorUnusedFrame;
 extern s32 g_CondorUnusedStep;
 extern s16 g_CondorUnusedLight;
 
-void CondorInitPanel(u16 id, u16 w, u16 h, u16 u, u16 v, u16 mode, u16 blend, u16 pageX, u16 pageY, u16 clutX,
-                     u16 clutY, s16* offset);
-void CondorDrawUnitPanel(s16 x, s16 y);
-s32 CondorDrawCommands(void);
-void CondorDrawBanner(s16 y);
-void CondorDrawPointer(s32 y);
-void CondorPlaceArrows(void);
-void CondorDrawHud(void);
-void CondorUpdatePopups(void);
-void CondorDrawFlash(void);
-s32 CondorDrawMap(u_long* ot);
-void CondorDrawNavDebug(u_long* ot, s32 bufIdx);
-void CondorLoadStageAssets(s32 x, s32 y, s32 one); // the last one is not used
-void CondorInitStageUnits(void);
-void CondorInitBattle(void);
-void CondorRunFrame(s16 input);
-void CondorUpdateFrame(void);
-void CondorDrawShadowBox(u_long* ot, s32 bufIdx);
+// Of the main program
+u32 InputReadPadsRaw(void);
+
+// draw.c
+void CondorDrawChoiceBox(u_long* ot, s32 bufIdx);
 void CondorDrawUnits(u_long* ot, s32 bufIdx);
 void CondorDrawRing(u_long* ot, s32 bufIdx);
-void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion);
-void CondorDrawSmoke(POLY_FT4* poly, CondorExplosion* explosion);
+void CondorDrawDeployLine(void);
+void CondorDrawNavDebug(u_long* ot, s32 bufIdx);
+
+// target_search.c
 s16 CondorFindUnitsAt(CondorPoint* point);
 s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end);
-s16 CondorFindNearestHit(CondorUnit* self, s16 start, s16 end);
+s16 CondorFindInReach(CondorUnit* self, s16 start, s16 end);
 void CondorCountOverlaps(CondorUnit* self, s16 start, s16 end);
 s16 CondorOverlapAt(CondorUnit* self, s16 index);
+
+// text.c
+void CondorUpdatePopups(void);
+void CondorInitPopupDigits(s32 slot, s32 value);
+void CondorUpdateUnitCounts(void);
+void CondorUploadName(s16 type, s16 index);
+u8 CondorNextDigit(u32 unit);
+void CondorDrawUnitHpText(void);
+void CondorDrawFunds(CondorUnitKind* kind);
+void CondorDrawKindInfo(s16 type);
+
+// panel.c
+void CondorInitPanel(u16 id, u16 w, u16 h, u16 u, u16 v, u16 mode, u16 blend, u16 pageX, u16 pageY, u16 clutX,
+                     u16 clutY, s16* offset);
 void CondorDrawPanel(u16 id, u16 x, u16 y);
 void CondorSetPanelClut(u16 id, u16 color);
-void CondorInitPopupDigits(s32 slot, s32 value);
-void CondorDrawUnitHpText(void);
+
+// fade.c
+s32 CondorDrawMap(u_long* ot);
+void CondorStartDarkFade(void);
+void CondorStepDarkFade(void);
+void CondorUpdateColorQueue(void);
 void CondorPlaySound(s16 sound, s16 channel);
+
+// choose_unit.c
+s16 CondorUpdateChoice(void);
+
+// sub_modes.c
+s32 CondorUpdatePicture(void);
+s16 CondorUpdatePause(void);
+void CondorUpdateConfirmMenu(void);
+s16 CondorMoveCursorToUnit(void);
+s16 CondorMoveCursorFromGoal(void);
+s16 CondorUpdateStageIntro(void);
+void CondorUpdateSubMode(void);
+
+// duel.c
+void CondorPlayAttackSound(CondorUnit* unit);
+s16 CondorDuel(s32 index, s32 other);
+void CondorEndMeleeDuel(s32 index, s32 other);
+
+// direction.c
+void CondorStepAutoCursor(void);
+void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1);
 s16 CondorDirToAngle(SVECTOR* vel);
-void CondorAngleToVectorScaled(s32 angle, s16 length);
 void CondorAngleToVector(s32 angle);
-void CondorShowUnitFrame(CondorUnit* unit);
+s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to);
+
+// nav.c
+s16 CondorPointInTri(CondorNavTri* tri, s16 x, s16 y);
+s16 CondorFindNav(CondorUnit* unit);
+s16 CondorFindNeighborNav(CondorUnit* unit);
+s16 CondorSlideAlongEdge(CondorUnit* unit);
+
+// collision.c
+s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir);
+s16 CondorResolveUnitCollision(CondorUnit* unit);
+
+// input.c
+void CondorChooseUnit(void);
+s32 CondorOpenCommands(void);
+s32 CondorCheckCursorPlace(void);
+void CondorClearSelection(void);
+void CondorShowPicture(void);
+s32 CondorPollInput(MATRIX* view, MATRIX* map);
+
+// commands.c
+void CondorSetupCommands(void);
+void CondorExecMenuSelection(void);
+void CondorConfirmGoal(void);
+void CondorStartPath(CondorUnit* unit);
+void CondorGiveOrder(s32 index);
+
+// cursor.c
+void CondorMoveCursor(s32 pad);
+void CondorMovePoint(u32 pad, CondorPoint* point);
+void CondorScroll(u32 pad);
+
+// unit_mesh.c
 void CondorBuildUnitMesh(CondorUnit* unit, s16 slot);
+void CondorShowUnitFrame(CondorUnit* unit);
+
+// init_unit.c
 void CondorAdvancePath(CondorUnit* unit);
+s32 CondorResetUnitAnim(CondorUnit* unit);
+s16 CondorCheckPlace(s16 type, CondorPoint* point);
+s16 CondorCheckNoGround(s16 type, CondorPoint* point);
 s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* point);
+
+// spawn_units.c
+void CondorSpawnInitialAllies(void);
+void CondorSpawnNextEnemy(void);
+
+// place.c
+s16 CondorOpenRing(void);
+s32 CondorSpawnAllyUnit(u8 type);
+void CondorUpdatePlaceAim(void);
+void CondorUpdateRotateAim(void);
+void CondorRemoveSelectedUnit(void);
+
+// ring.c
+void CondorUpdateRing(void);
+
+// combat.c
 void CondorApplyDamage(CondorUnit* target);
 s16 CondorHitEnemies(CondorUnit* weapon);
 s16 CondorHitAllies(CondorUnit* weapon);
+
+// explosion.c
+void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion);
+void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion);
 s32 CondorAddExplosion(CondorUnit* unit);
-s16 CondorSpawnProjectile(CondorUnit* unit, s16 type);
-s16 CondorSpawnMark(CondorUnit* owner, s16 type);
-s32 CondorOpenCommands(void);
-void CondorSwapFrame(void);
-s32 CondorPollInput(MATRIX* view, MATRIX* map);
-u32 InputReadPadsRaw(void);
-void CondorUpdateSubMode(void);
-void CondorMoveCursor(s32 pad);
-void CondorSetupCommands(void);
-void CondorExecMenuSelection(void);
-void CondorDispatchUnitCmd(void);
-s32 CondorTrySpawn(void);
-s16 CondorCheckNoGround(s16 type, CondorPoint* point);
-void CondorChooseUnit(void);
-void CondorShowPicture(void);
-s32 CondorUpdateAllUnits(void);
-void CondorUpdateUnitAnims(void);
-void CondorDrawScene(void);
-s16 CondorUpdateChoice(void);
-void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1);
-void CondorDrawKindInfo(s16 type);
-s32 CondorSpawnAllyUnit(u8 type);
-void CondorUploadName(s16 type, s16 index);
-void CondorLoadFile(s32 index, s32 size, u_long* dst);
-void CondorLoadFileLzs(s32 index, s32 size, u_long* dst);
-void CondorStepUnitAnim(CondorUnit* unit);
-void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx);
-void CondorSpawnInitialAllies(void);
+
+// projectile.c
+s16 CondorMoveProjectile(CondorUnit* unit);
+s16 CondorUpdateProjectiles(void);
+void CondorAngleToVectorScaled(s32 angle, s16 length);
 void CondorStartProjectile(CondorUnit* owner, CondorUnit* unit);
+s16 CondorSpawnProjectile(CondorUnit* unit, s16 type);
+
+// markers.c
+void CondorPlaceArrows(void);
+void CondorInitMarkers(void);
+s16 CondorSpawnMark(CondorUnit* owner, s16 type);
+
+// init_buf_prims.c
+void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx);
+
+// stage_load.c
+void CondorSetNavBounds(CondorNavTri* tri);
+void CondorLoadNav(CondorNavFile* file, CondorNav* nav);
+void CondorLoadStageAssets(s32 x, s32 y, s32 one); // the last one is not used
+void CondorInitStageUnits(void);
 s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY);
 s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY);
-void CondorFileLoaded(void);
-s16 CondorFindNeighborNav(CondorUnit* unit);
-void CondorStepAutoCursor(void);
-void CondorEndMeleeDuel(s32 index, s32 other);
-void CondorUpdateRing(void);
-void CondorUpdatePlaceAim(void);
-void CondorUpdateRotateAim(void);
-void CondorUpdateShooterUnit(CondorUnit* unit);
-s32 CondorUpdateEnemyUnit(CondorUnit* unit);
-s16 CondorSlideAlongEdge(CondorUnit* unit);
-void CondorChooseUnitAction(CondorUnit* unit, s32 index);
-void CondorApplyVelocity(CondorUnit* unit);
-s16 CondorDuel(s32 index, s32 other);
+void CondorLoadFile(s32 index, s32 size, u_long* dst);
+void CondorLoadFileLzs(s32 index, s32 size, u_long* dst);
+
+// unit_update.c
+s16 CondorCanFight(CondorUnit* unit);
+void CondorUpdateDeathDissolve(CondorUnit* unit);
+void CondorUpdateUnitAnims(void);
+s32 CondorUpdateAllUnits(void);
+void CondorUpdateHurtTimer(CondorUnit* unit);
 void CondorHealUnit(CondorUnit* unit);
+void CondorUpdateUnitAction(CondorUnit* unit, s32 index);
+void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index);
+void CondorStepUnitAnim(CondorUnit* unit);
+
+// unit_move.c
+void CondorResumeMove(CondorUnit* unit);
+void CondorChooseUnitAction(CondorUnit* unit, s32 index);
+s16 CondorTurnAside(CondorUnit* unit);
 void CondorGoAround(CondorUnit* unit);
 void CondorStepUnitMove(CondorUnit* unit);
 void CondorUpdateUnitMove(CondorUnit* unit);
-void CondorStopBattleSfx(void);
-s16 CondorPointInTri(CondorNavTri* tri, s16 x, s16 y);
-s16 CondorFindNav(CondorUnit* unit);
-s32 CondorResetUnitAnim(CondorUnit* unit);
-void CondorUpdateUnitCounts(void);
-s16 CondorCheckPlace(s16 type, CondorPoint* point);
-s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to);
-s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir);
-s16 CondorCanFight(CondorUnit* unit);
-s16 CondorUpdateGuard(CondorUnit* unit);
-s16 CondorAcquireGuardTarget(CondorUnit* unit);
-s16 CondorCheckGuardTarget(CondorUnit* unit);
-s16 CondorTryAttack(CondorUnit* unit, s32 target);
+void CondorApplyVelocity(CondorUnit* unit);
+
+// unit_ai.c
+void CondorCheckMeleeStart(CondorUnit* unit, s32 index);
 s16 CondorFindTarget(CondorUnit* unit);
-s16 CondorOpenRing(void);
-void CondorScroll(u32 pad);
-void CondorMovePoint(u32 pad, CondorPoint* point);
-void CondorClearSelection(void);
-void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index);
-void CondorUpdateUnitAction(CondorUnit* unit, s32 index);
-void CondorUpdateDeathDissolve(CondorUnit* unit);
-void CondorUpdateHitFlash(CondorUnit* unit);
+s32 CondorUpdateEnemyUnit(CondorUnit* unit);
+void CondorUpdateMachineUnit(CondorUnit* unit);
+void CondorUpdateUnitState(CondorUnit* unit);
+void CondorUpdateFighterUnit(CondorUnit* unit);
+s16 CondorShootAt(CondorUnit* unit, s32 target);
+s16 CondorShootAgain(CondorUnit* unit);
+s16 CondorShootNearby(CondorUnit* unit);
+s16 CondorUpdateShooting(CondorUnit* unit);
+void CondorUpdateShooterUnit(CondorUnit* unit);
+void CondorHealTarget(CondorUnit* unit);
+void CondorUpdateRepairerUnit(CondorUnit* unit);
+void CondorUpdateWorkerUnit(CondorUnit* unit);
+
+// main_loop.c
+void CondorMainLoop(void);
+void CondorRunFrame(s16 input);
+void CondorInitBattle(void);
+
+// frame.c
+void CondorFileLoaded(void);
+void CondorStopBattleSfx(void);
 void CondorStartDefeat(void);
-s16 CondorUpdateProjectiles(void);
-void CondorSpawnNextEnemy(void);
-void CondorInitUnitMove(CondorUnit* unit);
-void CondorStartPath(CondorUnit* unit);
-void CondorExecUnitCmd(s32 index);
-void CondorRemoveSelectedUnit(void);
-void CondorUpdateDebugTri(void);
+void CondorSwapFrame(void);
+void CondorUpdateFrame(void);
+
+// screen.c
+void CondorDrawUnitPanel(s16 x, s16 y);
+s32 CondorDrawCommands(void);
 void CondorDrawScene(void);
-void CondorUpdateColorQueue(void);
-void CondorStepDarkFade(void);
-void CondorStartDarkFade(void);
+void CondorDrawBanner(s16 y);
+void CondorDrawScreenPanelY(s16 id, s16 y);
+void CondorDrawScreenPanel(s16 id, s16 x, s16 y);
+void CondorDrawPointer(s32 y);
+void CondorDrawHud(void);
+void CondorInitPanels(void);
+void CondorUpdateDebugTri(void);
 
 // The sounds of the menus.
 enum CondorMenuSound { CONDOR_SOUND_OK = 1, CONDOR_SOUND_REFUSED = 3, CONDOR_SOUND_BACK = 4 };
 
-// 1 for moving in a menu, 3 for something that cannot be done, 4 for going back.
 static inline void CondorPlayMenuSound(s32 sound) {
     g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
-    g_CondorSoundParam1 = 0x40;
+    g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
     g_CondorSoundId = sound;
     AkaoExec();
 }
 
 #define CONDOR_STOP_CHANNEL(command)                                                               \
     g_AkaoCmd.opcode = command;                                                                    \
-    g_AkaoCmd.params[0] = 0x40;                                                                    \
+    g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;                                                                    \
     g_AkaoCmd.params[1] = 0;                                                                       \
     AkaoExec()
 
 // Changes the light of the map in both buffers.
-static inline void CondorStartPhase(s16 phase) {
-    g_CondorNextPhase = phase;
+static inline void CondorChangeLight(s16 phase) {
+    g_CondorNextLight = phase;
     g_CondorBufDirty1 = 1;
     g_CondorBufDirty0 = 1;
 }
 
 // Makes the map dark behind a menu.
 static inline void CondorDarkenMap(void) {
-    if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
-        g_CondorPhase = CONDOR_LIGHT_FULL;
+    if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > CONDOR_MENU_LIGHT) {
+        g_CondorLight = CONDOR_LIGHT_FULL;
     } else {
-        g_CondorPhase = CONDOR_LIGHT_PAUSE;
+        g_CondorLight = CONDOR_LIGHT_PAUSE;
     }
-    CondorStartPhase(CONDOR_LIGHT_MENU);
+    CondorChangeLight(CONDOR_LIGHT_MENU);
 }
 
 // Closes the menu of a unit.
 static inline void CondorLeaveUnit(void) {
     g_CondorUiState = CONDOR_UI_MAP;
-    CondorStartPhase(CONDOR_LIGHT_FULL);
+    CondorChangeLight(CONDOR_LIGHT_FULL);
     g_CondorCurUnit = -1;
     g_CondorCursorMoved = 1;
+}
+
+static inline void CondorCopyColors(POLY_G3* poly, CondorShapeTri* shape) {
+    poly->r0 = shape->r0;
+    poly->g0 = shape->g0;
+    poly->b0 = shape->b0;
+    poly->r1 = shape->r1;
+    poly->g1 = shape->g1;
+    poly->b1 = shape->b1;
+    poly->r2 = shape->r2;
+    poly->g2 = shape->g2;
+    poly->b2 = shape->b2;
 }
 
 // Shades of blue instead of the colors of the shape, with a u8 and an s32 of these names.
@@ -906,6 +1168,15 @@ static inline void CondorLeaveUnit(void) {
     b = shade;                                                                                     \
     r = g = shade >> 1
 
+static inline void CondorCopyBlueColors(POLY_G3* poly, CondorShapeTri* shape) {
+    u8 shade;
+    s32 old;
+
+    CONDOR_BLUE_SHADE(poly->r0, poly->g0, poly->b0, shape->r0, shape->g0, shape->b0);
+    CONDOR_BLUE_SHADE(poly->r1, poly->g1, poly->b1, shape->r1, shape->g1, shape->b1);
+    CONDOR_BLUE_SHADE(poly->r2, poly->g2, poly->b2, shape->r2, shape->g2, shape->b2);
+}
+
 // The unit gets the next number of its kind, from 1 to 99.
 static inline void CondorNumberUnit(CondorUnit* unit) {
     u8 serial;
@@ -919,6 +1190,23 @@ static inline void CondorNumberUnit(CondorUnit* unit) {
     g_CondorUnitSerials[unit->type] = serial;
 }
 
+// Moves the arrow or one of the two marks off the map.
+static inline void CondorHideMark(s32 index) {
+    g_CondorUnits[index].pos.vx = g_CondorUnits[index].view.vx = CONDOR_OUTSIDE_X;
+    g_CondorUnits[index].angle.vx = 0;
+    g_CondorUnits[index].angle.vy = 0;
+    g_CondorUnits[index].angle.vz = 0;
+}
+
+// The panels of an enemy have another color.
+static inline void CondorPickPanelColor(void) {
+    if (g_CondorCurUnit >= CONDOR_ALLIES) {
+        g_CondorPanelColor = 1;
+    } else {
+        g_CondorPanelColor = 0;
+    }
+}
+
 static inline u16 CondorFindFreeUnit(s32 start, s32 end) {
     s32 i;
     CondorUnit* unit;
@@ -929,7 +1217,7 @@ static inline u16 CondorFindFreeUnit(s32 start, s32 end) {
             return i;
         }
     }
-    return 0xFFFF;
+    return CONDOR_NO_SLOT;
 }
 
 // The pictures of the texts, in rows of 32 words.
@@ -945,10 +1233,5 @@ typedef u32 CondorPicture[32];
 #define CONDOR_PORTRAITS (CONDOR_PORTRAIT_FILE + 0x40)
 #define CONDOR_MORE_TEXTS (CONDOR_MORE_TEXT_FILE + 0x40) // from number 16 on
 #define CONDOR_BIG_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x80))
-
-extern s16 g_CondorDigitCount; // digits written before this one
-extern u32 g_CondorNumber;     // what is left of the number
-
-u8 CondorNextDigit(u32 unit);
 
 #endif

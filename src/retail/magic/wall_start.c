@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "wall.h"
 
+// The three strengths of the spell: the stronger, the larger and brighter the barrier.
 void MagicStartSmall(s32 targets, s32 caster) {
     g_MagicBarrierScale = 0x1000;
     g_MagicBarrierFade = 0xD00;

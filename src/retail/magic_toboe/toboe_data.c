@@ -10,7 +10,7 @@ extern s32 g_ToboePulseModel[];
 
 static SPRITE_ANIM(1) s_StarAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 0, PAGE, PALETTE(0), 64, 64, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE, PALETTE(0)),
     },
 };
 

@@ -11,13 +11,24 @@
 #endif
 #define SUB_COMPASS_WIDTH 125
 
+// The beam of the right dial runs through six rows of the texture, and that of the left one repeats its last frames
+// until the sonar starts it anew.
+#define SUB_RADAR_FRAMES 40
+#define SUB_RADAR_ROWS 6
+#define SUB_WAVE_WIDTH 41
+#define SUB_WAVE_LOOP 86
+#define SUB_WAVE_END 124
+
 // Sets the number of a digit in the row of digits of a scale.
 #define SET_DIGIT(sprite, digit)                                                                   \
     digit = digit * 4 + 0xC8;                                                                      \
     (sprite).u0 = digit
 
-// The colour of a sprite with its command: 0x64, or 0x66 for a half transparent one.
-#define SPRITE_CODE(sprite) (*(u32*)&(sprite).r0)
+// The place of a digit of the clock in the texture.
+#define CLOCK_DIGIT_U(digit) ((digit) * 8 + 0x78)
+
+// The word of a sprite with its colour and its command.
+#define SPRITE_COLOR(sprite) (*(u32*)&(sprite).r0)
 
 // Counts a frame counter up, from the end back to the first frame.
 #define NEXT_FRAME(value, counter, first, end)                                                     \
@@ -77,6 +88,7 @@ void SubUpdateHud(void) {
         g_SubSpeedReadout.digits[1].y0 = value;
         g_SubSpeedReadout.digits[2].y0 = value;
         g_SubSpeedReadout.digits[3].y0 = value;
+        // The sign: ahead, astern or stopped.
         if (n > 0) {
             g_SubSpeedReadout.digits[0].u0 = 0xF0;
         } else if (n < 0) {
@@ -121,17 +133,17 @@ void SubUpdateHud(void) {
         s32 angle;
 
         angle = g_SubPlayer.rot.vx;
-        u = 0x66808080;
+        u = SUB_SPRITE_BLEND(0x808080);
         if (angle == 0) {
-            u = 0x66C0C0A0;
+            u = SUB_SPRITE_BLEND(0xC0C0A0);
         }
-        n = 0x66808080;
+        n = SUB_SPRITE_BLEND(0x808080);
         if (angle == 0) {
-            n = 0x64606060;
+            n = SUB_SPRITE_COLOR(0x606060);
         }
         angle /= SUB_PITCH_SCALE;
-        SPRITE_CODE(g_SubPitchGauge[0]) = n;
-        SPRITE_CODE(g_SubPitchGauge[3]) = u;
+        SPRITE_COLOR(g_SubPitchGauge[0]) = n;
+        SPRITE_COLOR(g_SubPitchGauge[3]) = u;
         g_SubPitchGauge[3].y0 = -48 - angle;
     }
     {
@@ -159,10 +171,10 @@ void SubUpdateHud(void) {
 
         value = g_SubRadar.frame + 1;
         uv = g_SubRadar.row;
-        if (value >= 40) {
+        if (value >= SUB_RADAR_FRAMES) {
             value = 0;
             uv++;
-            if (uv >= 6) {
+            if (uv >= SUB_RADAR_ROWS) {
                 uv = 0;
             }
         }
@@ -194,14 +206,14 @@ void SubUpdateHud(void) {
         s16 x0, x1;
         u8 u0, u1;
 
-        NEXT_FRAME(frame, g_SubWaveFrame, 86, 124);
+        NEXT_FRAME(frame, g_SubWaveFrame, SUB_WAVE_LOOP, SUB_WAVE_END);
         value = frame;
-        if (value >= 41) {
-            value -= 41;
-            if (value >= 41) {
-                value -= 41;
-                if (value >= 41) {
-                    value -= 41;
+        if (value >= SUB_WAVE_WIDTH) {
+            value -= SUB_WAVE_WIDTH;
+            if (value >= SUB_WAVE_WIDTH) {
+                value -= SUB_WAVE_WIDTH;
+                if (value >= SUB_WAVE_WIDTH) {
+                    value -= SUB_WAVE_WIDTH;
                 }
             }
         }
@@ -239,17 +251,17 @@ void SubUpdateHud(void) {
             n = 0x20;
             tube = g_SubPlayer.tubes[i];
             value = tube & 0xFFFF;
-            color = 0x66000000;
+            color = SUB_SPRITE_BLEND(0);
             if (tube & SUB_TUBE_LOADING) {
                 value = value * 255 / g_SubTubeTime;
                 n = 0x18;
                 value = (255 - value) & 0xFF;
                 color = value | (value << 8) | (value << 16) | color;
             } else if (tube & SUB_TUBE_READY) {
-                color = 0x66FFFFFF;
+                color = SUB_SPRITE_BLEND(0xFFFFFF);
                 n = 0x10;
             }
-            SPRITE_CODE(g_SubTubeLamps[i + 4]) = color;
+            SPRITE_COLOR(g_SubTubeLamps[i + 4]) = color;
             g_SubTubeLamps[i + 4].v0 = n;
         }
     }
@@ -262,18 +274,18 @@ void SubUpdateHud(void) {
         }
         u /= 60;
         value = u / 600;
-        x = value * 8 + 0x78;
+        x = CLOCK_DIGIT_U(value);
         u -= value * 600;
         g_SubClock[2].u0 = x;
         value = u / 60;
-        x = value * 8 + 0x78;
+        x = CLOCK_DIGIT_U(value);
         u -= value * 60;
         g_SubClock[3].u0 = x;
         value = u / 10;
-        x = value * 8 + 0x78;
+        x = CLOCK_DIGIT_U(value);
         u -= value * 10;
         g_SubClock[4].u0 = x;
-        x = u * 8 + 0x78;
+        x = CLOCK_DIGIT_U(u);
         g_SubClock[5].u0 = x;
     }
 }

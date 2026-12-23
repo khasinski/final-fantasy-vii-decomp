@@ -1,10 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-typedef struct {
-    s32 size; // of the vertices, in bytes
-    SVECTOR vertices[1];
-} MagicVertexList;
+#include "odin1.h"
 
 // How far every vertex of a model is from that of another one.
 void MagicGetVertexDeltas(MagicVertexList* from, SVECTOR* to, SVECTOR* deltas) {

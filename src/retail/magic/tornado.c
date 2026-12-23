@@ -24,7 +24,35 @@ MagicTrail* MagicNewSpark(void) {
     return NULL;
 }
 
-// Three steps along the spiral, then a sprite on each of the last positions.
+#define TRAIL_FRAMES 50
+
+// Three steps along the spiral, inwards and up; high above the ground it gets wider again.
+#define MOVE_ALONG_SPIRAL(trail, point, angles, rotation, height, radius, old, i)                                      \
+    if (!g_BattlePaused) {                                                                                             \
+        for (i = 0; i < 3; i++) {                                                                                      \
+            trail->angle += 0x25000 / trail->radius;                                                                   \
+            height = trail->height -= 15000 / (trail->radius - 300);                                                   \
+            old = trail->radius;                                                                                       \
+            trail->radius = radius = height >> 3 >= -109 ? old - 100 - (height >> 4) : old + 10;                       \
+            if (radius < 400) {                                                                                        \
+                trail->radius = 400;                                                                                   \
+            }                                                                                                          \
+            point->vx = trail->radius;                                                                                 \
+            point->vy = trail->height;                                                                                 \
+            point->vz = 0;                                                                                             \
+            angles->vx = 0;                                                                                            \
+            angles->vz = 0;                                                                                            \
+            angles->vy = trail->angle;                                                                                 \
+            RotMatrixYXZ(angles, rotation);                                                                            \
+            ApplyMatrixSV(rotation, point, point);                                                                     \
+            trail->points[trail->head].vx = point->vx + g_MagicCenter.vx;                                              \
+            trail->points[trail->head].vy = point->vy;                                                                 \
+            trail->points[trail->head].vz = point->vz + g_MagicCenter.vz;                                              \
+            trail->head = (trail->head + 1) & (TRAIL_POINTS - 1);                                                      \
+        }                                                                                                              \
+    }
+
+// Moves the spark on, then draws a sprite on each of the last positions.
 void MagicDrawSpark(MagicTrail* trail) {
     SVECTOR* point = TRAIL_POINT;
     SVECTOR* angles = TRAIL_ANGLES;
@@ -37,29 +65,7 @@ void MagicDrawSpark(MagicTrail* trail) {
     s32 index;
     s32 depth;
 
-    if (!g_BattlePaused) {
-        for (i = 0; i < 3; i++) {
-            trail->angle += 0x25000 / trail->radius;
-            height = trail->height -= 15000 / (trail->radius - 300);
-            old = trail->radius;
-            trail->radius = radius = height >> 3 >= -109 ? old - 100 - (height >> 4) : old + 10;
-            if (radius < 400) {
-                trail->radius = 400;
-            }
-            point->vx = trail->radius;
-            point->vy = trail->height;
-            point->vz = 0;
-            angles->vx = 0;
-            angles->vz = 0;
-            angles->vy = trail->angle;
-            RotMatrixYXZ(angles, rotation);
-            ApplyMatrixSV(rotation, point, point);
-            trail->points[trail->head].vx = point->vx + g_MagicCenter.vx;
-            trail->points[trail->head].vy = point->vy;
-            trail->points[trail->head].vz = point->vz + g_MagicCenter.vz;
-            trail->head = (trail->head + 1) & (TRAIL_POINTS - 1);
-        }
-    }
+    MOVE_ALONG_SPIRAL(trail, point, angles, rotation, height, radius, old, i);
     count = trail->frame;
     if (count > 5) {
         count = 5;
@@ -80,7 +86,7 @@ void MagicDrawSpark(MagicTrail* trail) {
         index = (index + 1) & (TRAIL_POINTS - 1);
     }
     if (!g_BattlePaused) {
-        if (++trail->frame > 50) {
+        if (++trail->frame > TRAIL_FRAMES) {
             trail->startFrame = EFFECT_DONE;
         }
     }
@@ -114,29 +120,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
     s32 count;
     s32 index;
 
-    if (!g_BattlePaused) {
-        for (i = 0; i < 3; i++) {
-            trail->angle += 0x25000 / trail->radius;
-            height = trail->height -= 15000 / (trail->radius - 300);
-            old = trail->radius;
-            trail->radius = radius = height >> 3 >= -109 ? old - 100 - (height >> 4) : old + 10;
-            if (radius < 400) {
-                trail->radius = 400;
-            }
-            point->vx = trail->radius;
-            point->vy = trail->height;
-            point->vz = 0;
-            angles->vx = 0;
-            angles->vz = 0;
-            angles->vy = trail->angle;
-            RotMatrixYXZ(angles, rotation);
-            ApplyMatrixSV(rotation, point, point);
-            trail->points[trail->head].vx = point->vx + g_MagicCenter.vx;
-            trail->points[trail->head].vy = point->vy;
-            trail->points[trail->head].vz = point->vz + g_MagicCenter.vz;
-            trail->head = (trail->head + 1) & (TRAIL_POINTS - 1);
-        }
-    }
+    MOVE_ALONG_SPIRAL(trail, point, angles, rotation, height, radius, old, i);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     count = trail->frame;
@@ -173,7 +157,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
         index = next;
     }
     if (!g_BattlePaused) {
-        if (++trail->frame > 50) {
+        if (++trail->frame > TRAIL_FRAMES) {
             trail->startFrame = EFFECT_DONE;
         }
     }
@@ -228,7 +212,7 @@ void MagicDrawRibbons(void) {
     }
 }
 
-// The funnel widens for 15 frames, then keeps growing while it fades.
+// The funnel, a lower and an upper half: it widens for 15 frames, then keeps growing while it fades.
 void MagicDrawFunnel(void) {
     MATRIX* matrix = (MATRIX*)0x1F800000;
     VECTOR* scale = (VECTOR*)0x1F800020;
@@ -260,9 +244,9 @@ void MagicDrawFunnel(void) {
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicFunnel.model = g_MagicFunnelModel;
+    g_MagicFunnel.model = g_MagicFunnelTopModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicFunnel.model = g_MagicFunnelGlowModel;
+    g_MagicFunnel.model = g_MagicFunnelBottomModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_MagicFunnelRotation.vy += 0x80;

@@ -2,10 +2,6 @@
 
 #include "comet.h"
 
-#ifndef COMET_FRAMES
-#define COMET_FRAMES 15
-#endif
-
 typedef struct {
     s16 startFrame;
     s16 frame;

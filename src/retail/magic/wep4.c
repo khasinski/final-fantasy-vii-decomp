@@ -1,34 +1,13 @@
 //! PSYQ=3.3 CC1=2.7.2
+// The ground sprays dust and light, breaks open and throws rocks and the targets up.
 #include "wep4.h"
+#include "model_extent.h"
 #include <psxsdk/inline_c.h>
 
-
-// The ground sprays dust and light, breaks open and throws rocks and the targets up.
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
 extern SVECTOR g_MagicSavedRot[NUM_BATTLE_ACTOR];
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
-extern s32* g_MagicRockModels[ROCK_KINDS];
-extern s32 g_MagicRingModel[];
-
-// The highest and lowest bones of a model.
-void MagicGetModelExtent(s16 id, s16* top, s16* bottom) {
-    SVECTOR pos;
-    s32 highest = 0x7FFF;
-    s32 lowest = -0x8000;
-    s32 i;
-
-    for (i = 0; i < g_BattleModels[id].numBones; i++) {
-        BattleGetPartPosition(id, i, &pos);
-        if (pos.vy < highest) {
-            highest = pos.vy;
-        }
-        if (pos.vy > lowest) {
-            lowest = pos.vy;
-        }
-    }
-    *top = highest;
-    *bottom = lowest;
-}
+extern s32 g_MagicGeyserModel[];
 
 // Throws a target up, turning about its centre, until it lands on its back.
 void MagicThrowTarget(void) {
@@ -99,6 +78,7 @@ void MagicThrowTarget(void) {
     effect->frame++;
 }
 
+// A rock that is thrown up, tumbles and fades.
 void MagicDrawRock(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -146,7 +126,8 @@ void MagicDrawRock(void) {
     }
 }
 
-void MagicDrawRing(void) {
+// A high funnel that shoots up out of the ground, turns and fades.
+void MagicDrawGeyser(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -171,7 +152,7 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->model = g_MagicGeyserModel;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;
@@ -231,6 +212,7 @@ void MagicDrawRing(void) {
     }                                                                                                                  \
     g_MagicPrimBuffer = upper
 
+// The pillars get thinner at the end; the green ones also move inwards.
 void MagicDrawGreenPillar(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     SVECTOR pos[6];

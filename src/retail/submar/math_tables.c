@@ -58,7 +58,7 @@ s16 g_SubLightFalloff[129] = {
 };
 
 // The colours of the columns under the mines from the surface down to the ground, as BGR.
-u32 g_SubColumnColors[17] = {
+u32 g_SubColumnColors[SUB_DEPTH_STEPS + 1] = {
     0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF,
     0xFFFFFF, 0x7070C0, 0x6868C0, 0x6060C0, 0x5858C0, 0x5050C0,
     0x4040C0, 0x3030B0, 0x2020A0, 0x101080, 0x000070,

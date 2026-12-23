@@ -32,13 +32,13 @@ void CondorCheckMeleeStart(CondorUnit* unit, s32 index) {
         known = (unit->flags | other->flags) & CONDOR_UNIT_DUEL;
         if (CondorIsFighter(unit)) {
             CondorTurnTo(unit, other);
-            if (unit->owner == 0xFF) {
+            if (unit->owner == CONDOR_NO_UNIT) {
                 unit->owner = hit;
             }
         }
         if (CondorIsFighter(other)) {
             CondorTurnTo(other, unit);
-            if (other->owner == 0xFF) {
+            if (other->owner == CONDOR_NO_UNIT) {
                 other->owner = index;
             }
         }
@@ -67,12 +67,10 @@ static inline s16 CondorLookAround(CondorUnit* unit) {
 
     if (unit->waitTimer == 0) {
         unit->waitTimer = (unit - g_CondorUnits + 20) & 7;
-        if (unit->owner == 0xFF) {
-            reach.pos.vx = unit->pos.vx;
-            reach.pos.vy = unit->pos.vy - unit->sight * 4;
-            reach.pos.vz = unit->pos.vz;
+        if (unit->owner == CONDOR_NO_UNIT) {
+            setVector(&reach.pos, unit->pos.vx, unit->pos.vy - unit->sight * 4, unit->pos.vz);
             reach.width = reach.height = unit->sight * 16;
-            hit = CondorFindNearestHit(&reach, 0, CONDOR_ALLIES);
+            hit = CondorFindInReach(&reach, 0, CONDOR_ALLIES);
             if (hit != -1) {
                 return hit;
             }
@@ -130,13 +128,13 @@ static inline s16 CondorFindPrey(CondorUnit* unit, CondorHit* list, s16 count) {
     g_CondorPreyCount = 0;
     result = -1;
     switch (unit->type) {
-    case 17:
+    case CONDOR_WYVERN:
         type = CONDOR_DEFENDER;
         break;
-    case 18:
+    case CONDOR_BEAST:
         type = CONDOR_SHOOTER;
         break;
-    case 19:
+    case CONDOR_BARBARIAN:
         type = CONDOR_ATTACKER;
         break;
     default:
@@ -197,13 +195,13 @@ s16 CondorFindTarget(CondorUnit* unit) {
         if (g_CondorEnemyCount == 1) {
             unit->animFlags = CONDOR_MOVES;
             unit->state = CONDOR_WALKS;
-            unit->target = 0xFF;
-            unit->owner = 0xFF;
+            unit->target = CONDOR_NO_UNIT;
+            unit->owner = CONDOR_NO_UNIT;
             unit->targeting = 0;
-            path = 0xA02;
+            path = CONDOR_PATH_PLACE(10, 2);
             pos = unit->pathPos >> 8;
             if ((pos & 0xF) == 6) {
-                path = 0x202;
+                path = CONDOR_PATH_PLACE(2, 2);
             }
             unit->pathPos = path;
             CondorAdvancePath(unit);
@@ -230,8 +228,14 @@ static inline void CondorResetUnit(CondorUnit* unit) {
     unit->duelStep = 0;
     unit->damage = 0;
     unit->waitTimer = 0;
-    unit->owner = 0xFF;
-    unit->target = 0xFF;
+    unit->owner = CONDOR_NO_UNIT;
+    unit->target = CONDOR_NO_UNIT;
+}
+
+static inline void CondorChase(CondorUnit* unit, s32 target) {
+    g_CondorGoal.x = g_CondorUnits[target].pos.vx;
+    g_CondorGoal.y = g_CondorUnits[target].pos.vy;
+    CondorStartPath(unit);
 }
 
 // Goes after the target. The result is its number, -1 when there is none and -2 when it is gone.
@@ -241,9 +245,7 @@ static inline s16 CondorFollowTarget(CondorUnit* unit) {
     target = unit->target;
     if (target != -1) { // always: no target is 0xFF
         if (g_CondorUnits[target].flags != 0) {
-            g_CondorGoal.x = g_CondorUnits[target].pos.vx;
-            g_CondorGoal.y = g_CondorUnits[target].pos.vy;
-            CondorStartPath(unit);
+            CondorChase(unit, target);
             return target;
         }
         CondorResetUnit(unit);
@@ -268,8 +270,8 @@ s32 CondorUpdateEnemyUnit(CondorUnit* unit) {
     s16 target;
     s32 index;
 
-    if (unit->type == 19) {
-        if (CondorUpdateGuard(unit) == 1) {
+    if (unit->type == CONDOR_BARBARIAN) {
+        if (CondorUpdateShooting(unit) == 1) {
             return 0;
         }
     }
@@ -301,9 +303,7 @@ s32 CondorUpdateEnemyUnit(CondorUnit* unit) {
             unit->target = target;
             unit->state = CONDOR_CHASES;
             unit->animFlags |= CONDOR_FIGHTS;
-            g_CondorGoal.x = g_CondorUnits[target].pos.vx;
-            g_CondorGoal.y = g_CondorUnits[target].pos.vy;
-            CondorStartPath(unit);
+            CondorChase(unit, target);
         }
         break;
     case CONDOR_SHOOTS:
@@ -311,8 +311,8 @@ s32 CondorUpdateEnemyUnit(CondorUnit* unit) {
         break;
     case CONDOR_CHASES:
         if (unit->flags & CONDOR_UNIT_OFF_GROUND) {
-            if (unit->target != 0xFF) {
-                unit->target = 0xFF;
+            if (unit->target != CONDOR_NO_UNIT) {
+                unit->target = CONDOR_NO_UNIT;
                 unit->state = CONDOR_WALKS;
                 unit->searchTimer = unit->stepReload;
                 CondorFindPathAgain(unit);
@@ -334,13 +334,13 @@ s32 CondorUpdateEnemyUnit(CondorUnit* unit) {
     if (CondorIsFighter(unit)) {
         CondorCheckMeleeStart(unit, index);
     }
-    if (unit->navTri >= 204 && unit->navTri < 208 && g_CondorOutcome == 0) {
+    if (unit->navTri >= CONDOR_FORT_TRI && unit->navTri < CONDOR_FORT_TRI_END && g_CondorOutcome == 0) {
         g_CondorOutcome = CONDOR_LOST;
     }
     return 0;
 }
 
-void CondorUpdateShooterUnit(CondorUnit* unit) {
+void CondorUpdateMachineUnit(CondorUnit* unit) {
     u16 changed;
     s16 idx;
 
@@ -357,7 +357,7 @@ void CondorUpdateShooterUnit(CondorUnit* unit) {
         }
         break;
     case CONDOR_SHOOTS:
-        if (unit->frameTimer == 0xFF) {
+        if (unit->frameTimer == CONDOR_ANIM_OVER) {
             if (unit->damage == 0) {
                 idx = CondorSpawnProjectile(unit, CONDOR_MISSILE);
                 if (idx != -1) {
@@ -369,7 +369,7 @@ void CondorUpdateShooterUnit(CondorUnit* unit) {
                 unit->anim = CONDOR_ANIM_LOAD;
                 unit->damage = 0;
                 unit->waitTimer = unit->recoverTime;
-                unit->animFlags &= 0xFF & ~CONDOR_FIGHTS;
+                unit->animFlags &= ~CONDOR_FIGHTS;
             }
         }
         break;
@@ -399,14 +399,17 @@ static inline void CondorFollowOrder(CondorUnit* unit) {
     if (target != -1) { // always: no target is 0xFF
         if (unit->state == CONDOR_CHASES || unit->state == CONDOR_GOES_TO_HEAL) {
             if (g_CondorUnits[target].flags != 0) {
-                g_CondorGoal.x = g_CondorUnits[target].pos.vx;
-                g_CondorGoal.y = g_CondorUnits[target].pos.vy;
-                CondorStartPath(unit);
+                CondorChase(unit, target);
             } else {
                 CondorResetUnit(unit);
             }
         }
     }
+}
+
+static inline void CondorShowWalk(CondorUnit* unit) {
+    unit->anim = CONDOR_ANIM_WALK;
+    unit->animFlags |= CONDOR_MOVES;
 }
 
 void CondorUpdateUnitState(CondorUnit* unit) {
@@ -419,7 +422,7 @@ void CondorUpdateUnitState(CondorUnit* unit) {
             changed++;
             unit->anim = CONDOR_ANIM_STAND;
             unit->animFlags = 0;
-            unit->owner = 0xFF;
+            unit->owner = CONDOR_NO_UNIT;
             unit->vel.vx = unit->vel.vy = 0;
             unit->targetX = unit->targetY = 0;
         }
@@ -427,8 +430,7 @@ void CondorUpdateUnitState(CondorUnit* unit) {
     case CONDOR_WALKS:
         if (unit->anim != CONDOR_ANIM_WALK) {
             changed++;
-            unit->anim = CONDOR_ANIM_WALK;
-            unit->animFlags |= CONDOR_MOVES;
+            CondorShowWalk(unit);
         }
         break;
     case CONDOR_SHOOTS:
@@ -436,8 +438,7 @@ void CondorUpdateUnitState(CondorUnit* unit) {
     case CONDOR_CHASES:
         if (unit->anim != CONDOR_ANIM_WALK) {
             changed++;
-            unit->anim = CONDOR_ANIM_WALK;
-            unit->animFlags |= CONDOR_MOVES;
+            CondorShowWalk(unit);
         }
         CondorFollowOrder(unit);
         break;
@@ -451,8 +452,7 @@ void CondorUpdateUnitState(CondorUnit* unit) {
     case CONDOR_GOES_TO_HEAL:
         if (unit->anim != CONDOR_ANIM_WALK) {
             changed++;
-            unit->anim = CONDOR_ANIM_WALK;
-            unit->animFlags |= CONDOR_MOVES;
+            CondorShowWalk(unit);
         }
         CondorFollowOrder(unit);
         break;
@@ -481,7 +481,7 @@ void CondorUpdateFighterUnit(CondorUnit* unit) {
 }
 
 // Throws something at a target. The result is 1 if it did.
-s16 CondorTryAttack(CondorUnit* unit, s32 index) {
+s16 CondorShootAt(CondorUnit* unit, s32 index) {
     s16 thrown;
     CondorUnit* target;
 
@@ -504,28 +504,36 @@ s16 CondorTryAttack(CondorUnit* unit, s32 index) {
     return 0;
 }
 
-// Hits the target again if it can still be reached. The result is 1 if it did.
-s16 CondorCheckGuardTarget(CondorUnit* unit) {
+// Lists the units of the other side that this one can throw at.
+static inline void CondorFindInRange(CondorUnit* unit) {
     CondorUnit reach;
-    s16 i;
 
-    reach.pos.vx = unit->pos.vx;
-    reach.pos.vy = unit->pos.vy;
-    reach.pos.vz = unit->pos.vz;
+    setVector(&reach.pos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
     reach.width = reach.height = unit->range;
     if (unit - g_CondorUnits < CONDOR_ALLIES) {
-        CondorFindNearestHit(&reach, CONDOR_ALLIES, CONDOR_FIGHTERS);
+        CondorFindInReach(&reach, CONDOR_ALLIES, CONDOR_FIGHTERS);
     } else {
-        CondorFindNearestHit(&reach, 0, CONDOR_ALLIES);
+        CondorFindInReach(&reach, 0, CONDOR_ALLIES);
     }
+}
+
+static inline void CondorShowThrow(CondorUnit* unit) {
+    unit->anim = CONDOR_ANIM_ATTACK;
+    unit->animFlags |= CONDOR_HAS_THROWN;
+    unit->waitTimer = unit->recoverTime;
+    CondorResetUnitAnim(unit);
+}
+
+// Hits the target again if it can still be reached. The result is 1 if it did.
+s16 CondorShootAgain(CondorUnit* unit) {
+    s16 i;
+
+    CondorFindInRange(unit);
     if (g_CondorHitCount != 0) {
         for (i = 0; i < g_CondorHitCount; i++) {
             if (g_CondorHits[i].unit == &g_CondorUnits[unit->target]) {
-                if (CondorTryAttack(unit, unit->target) == 1) {
-                    unit->anim = CONDOR_ANIM_ATTACK;
-                    unit->animFlags |= CONDOR_HAS_THROWN;
-                    unit->waitTimer = unit->recoverTime;
-                    CondorResetUnitAnim(unit);
+                if (CondorShootAt(unit, unit->target) == 1) {
+                    CondorShowThrow(unit);
                     return 1;
                 }
             }
@@ -536,28 +544,16 @@ s16 CondorCheckGuardTarget(CondorUnit* unit) {
 }
 
 // Looks for somebody to hit from where the unit stands. The result is 1 if it hits.
-s16 CondorAcquireGuardTarget(CondorUnit* unit) {
-    CondorUnit reach;
+s16 CondorShootNearby(CondorUnit* unit) {
     CondorUnit* target;
     s16 i;
 
-    reach.pos.vx = unit->pos.vx;
-    reach.pos.vy = unit->pos.vy;
-    reach.pos.vz = unit->pos.vz;
-    reach.width = reach.height = unit->range;
-    if (unit - g_CondorUnits < CONDOR_ALLIES) {
-        CondorFindNearestHit(&reach, CONDOR_ALLIES, CONDOR_FIGHTERS);
-    } else {
-        CondorFindNearestHit(&reach, 0, CONDOR_ALLIES);
-    }
+    CondorFindInRange(unit);
     if (g_CondorHitCount != 0) {
         for (i = 0; i < g_CondorHitCount; i++) {
             target = g_CondorHits[i].unit;
-            if (CondorTryAttack(unit, target - g_CondorUnits) == 1) {
-                unit->anim = CONDOR_ANIM_ATTACK;
-                unit->animFlags |= CONDOR_HAS_THROWN;
-                unit->waitTimer = unit->recoverTime;
-                CondorResetUnitAnim(unit);
+            if (CondorShootAt(unit, target - g_CondorUnits) == 1) {
+                CondorShowThrow(unit);
                 return 1;
             }
         }
@@ -567,7 +563,7 @@ s16 CondorAcquireGuardTarget(CondorUnit* unit) {
 }
 
 // Waits after a hit, then looks for the next target. The result is not 0 while the unit is busy.
-s16 CondorUpdateGuard(CondorUnit* unit) {
+s16 CondorUpdateShooting(CondorUnit* unit) {
     s16 busy;
 
     busy = 0;
@@ -575,32 +571,32 @@ s16 CondorUpdateGuard(CondorUnit* unit) {
         if (unit->waitTimer != 0) {
             unit->waitTimer--;
         } else {
-            unit->animFlags &= 0xFF & ~CONDOR_HAS_THROWN;
-            CondorInitUnitMove(unit);
+            unit->animFlags &= ~CONDOR_HAS_THROWN;
+            CondorResumeMove(unit);
         }
         busy++;
-    } else if (unit->target != 0xFF) {
+    } else if (unit->target != CONDOR_NO_UNIT) {
         if (unit->waitTimer != 0) {
             unit->waitTimer--;
-        } else if (CondorCheckGuardTarget(unit) != 0) {
+        } else if (CondorShootAgain(unit) != 0) {
             busy = 1;
         } else {
             unit->targetX = g_CondorUnits[unit->target].pos.vx;
             unit->targetY = g_CondorUnits[unit->target].pos.vy;
-            CondorInitUnitMove(unit);
+            CondorResumeMove(unit);
         }
     } else if (unit->waitTimer != 0) {
         unit->waitTimer--;
     } else if (unit - g_CondorUnits >= CONDOR_ALLIES || unit->state == CONDOR_STANDS) {
-        if (CondorAcquireGuardTarget(unit) == 1) {
+        if (CondorShootNearby(unit) == 1) {
             busy = 1;
         }
     }
     return busy;
 }
 
-void CondorUpdateGuardUnit(CondorUnit* unit) {
-    if (CondorUpdateGuard(unit)) {
+void CondorUpdateShooterUnit(CondorUnit* unit) {
+    if (CondorUpdateShooting(unit)) {
         return;
     }
     CondorMoveSoldier(unit);
@@ -630,7 +626,7 @@ void CondorHealTarget(CondorUnit* unit) {
                 unit->state = CONDOR_WORKS;
                 unit->vel.vx = unit->vel.vy = 0;
                 unit->targetX = unit->targetY = 0;
-                unit->animFlags &= 0xFF & ~CONDOR_MOVES;
+                unit->animFlags &= ~CONDOR_MOVES;
                 if (other->hp < other->maxHp) {
                     other->flags |= CONDOR_UNIT_HEALED;
                     unit->stepTimer = unit->recoverTime * unit->stepReload;
@@ -648,13 +644,13 @@ void CondorHealTarget(CondorUnit* unit) {
     }
 }
 
-void CondorUpdateRepairUnit(CondorUnit* unit) {
+void CondorUpdateRepairerUnit(CondorUnit* unit) {
     CondorHealTarget(unit);
     CondorMoveSoldier(unit);
 }
 
 // Sets a bomb when it was told to.
-void CondorUpdateBomberUnit(CondorUnit* unit) {
+void CondorUpdateWorkerUnit(CondorUnit* unit) {
     s16 bomb;
 
     if (unit->state == CONDOR_SETS_BOMB) {
@@ -663,7 +659,7 @@ void CondorUpdateBomberUnit(CondorUnit* unit) {
             CondorResetUnitAnim(unit);
             return;
         }
-        if (unit->frameTimer == 0xFF) {
+        if (unit->frameTimer == CONDOR_ANIM_OVER) {
             unit->anim = CONDOR_ANIM_STAND;
             CondorResetUnitAnim(unit);
             unit->state = CONDOR_STANDS;

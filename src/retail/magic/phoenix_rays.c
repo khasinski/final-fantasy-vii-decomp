@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "gte_stdp.h"
 #include "phoenix.h"
 #include <psxsdk/inline_o.h>
-
 
 extern s32 g_MagicRayAngle;
 extern SVECTOR g_MagicRayPoints[3];

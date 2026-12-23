@@ -4,6 +4,7 @@
 
 // Taken for the neighbours beyond the border.
 #define SUB_BORDER_Y 0x3C0
+#define SUB_DEPTH_BASE 48   // the depths of the file are higher by this number
 
 // Makes the squares of the sea floor from the depths of the file. No column stands yet.
 void SubInitMapCells(void) {
@@ -15,18 +16,18 @@ void SubInitMapCells(void) {
 
     src = g_SubFloorDepths;
     cell = g_SubMapCells;
-    base = g_SubSeaLevel - 48;
+    base = g_SubSeaLevel - SUB_DEPTH_BASE;
     do {
         h = *src++ + base;
         if (h < 0) {
             h = 0;
         }
-        if (h > 16) {
-            h = 16;
+        if (h > SUB_DEPTH_STEPS) {
+            h = SUB_DEPTH_STEPS;
         }
-        cell->floorY = h << 6;
-        cell->topY = h << 6;
-        cell->mineY = h << 6;
+        cell->floorY = h * SUB_CELL_SIZE;
+        cell->topY = h * SUB_CELL_SIZE;
+        cell->mineY = h * SUB_CELL_SIZE;
         cell->flags = 0;
         cell++;
     } while (cell < &g_SubMapCells[SUB_MAP_CELLS]);
@@ -62,7 +63,7 @@ void SubPlaceMines(s16 count) {
     s32 pz;
     s32 px;
     s32 i;
-    s32 placed;
+    s32 roomLeft; // a square without a mine was found
     s32 cz;
     s32 cx;
     s32 y;
@@ -77,13 +78,13 @@ void SubPlaceMines(s16 count) {
     }
 
     while (count > 0) {
-        placed = 0;
+        roomLeft = 0;
         for (i = 0; i < SUB_MAP_CELLS; i++) {
             cell = &g_SubMapCells[i];
             if (cell->flags & SUB_CELL_MINE) {
                 continue;
             }
-            placed = 1;
+            roomLeft = 1;
             cz = i / SUB_MAP_SIDE - pz;
             cx = i % SUB_MAP_SIDE - px;
             if ((u32)(cz + 2) < 5 && (u32)(cx + 2) < 5) {
@@ -92,12 +93,12 @@ void SubPlaceMines(s16 count) {
             if (minDepth >= cell->floorY) {
                 continue;
             }
-            // One square of 256 gets a mine in each round.
+            // About one square of 256 gets a mine in each round.
             if ((s16)rand() >= 127) {
                 continue;
             }
             cell->flags = SUB_CELL_MINE;
-            y = SUB_SEA_DEPTH - (((rand() * 8) / 32767) << 6);
+            y = SUB_SEA_DEPTH - rand() * 8 / 32767 * SUB_CELL_SIZE;
             if (y < 0) {
                 y = 0;
             }
@@ -109,7 +110,7 @@ void SubPlaceMines(s16 count) {
                 break;
             }
         }
-        if (placed == 0) {
+        if (roomLeft == 0) {
             break;
         }
     }

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect daionpa, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has daionpa_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -129,4 +128,3 @@ SpriteAnim* g_MagicChipFrames[7] = {
     (SpriteAnim*)&s_ChipAnim5,
     (SpriteAnim*)&s_ChipAnim6,
 };
-#endif

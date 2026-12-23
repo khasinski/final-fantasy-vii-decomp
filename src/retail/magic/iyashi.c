@@ -1,7 +1,56 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "effect.h"
 
-#include "iyashi.h"
+// Healing Wind (Iyashi): ribbons swirl around the glowing hands of the caster, then sparkles
+// circle every target.
 
+#define GLOW_FADE_FRAMES 10
+#define GLOW_HOLD_FRAMES 30
+#define GLOW_SCALE 0x800
+
+#define SPARKLE_SPAWN_FRAMES 30
+#define SHINE_LIFETIME 4
+
+#define TRAIL_LENGTH 8
+#define RIBBON_COUNT 100
+#define RIBBON_FRAMES 20
+#define RIBBON_WIDTH_STEP 20
+
+// The two bones the glow stays between.
+#define HAND_BONE1 12
+#define HAND_BONE2 17
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 target;
+    s16 pad0;
+    SVECTOR pos;
+    u16 angle;
+    u16 angleStep;
+    SpriteAnim* frames;
+    s16 scale;
+    s16 pad1A[3];
+} MagicHealEffect;
+
+typedef struct {
+    s16 used;
+    s16 head; // next entry of trail to write
+    u16 angle;
+    u16 angleStep;
+    s16 frame;
+    s16 pad0;
+    SVECTOR offset; // from the caster, before turning
+    s16 pad14[4];
+    SVECTOR trail[TRAIL_LENGTH];
+} MagicRibbon;
+
+extern MagicHealEffect g_BattleEffectSlots[];
+extern s32 g_MagicCaster;
+extern BattleModel* g_MagicCasterModel;
+extern SVECTOR* g_MagicCasterPos;
+extern s32 g_MagicTargets;
+extern MagicRibbon g_MagicRibbons[RIBBON_COUNT];
 extern SVECTOR g_MagicHandOffset;
 extern ModelRenderDesc g_MagicGlow;
 extern SpriteAnim g_MagicSparkleFrames1;
@@ -10,13 +59,15 @@ extern SpriteRenderDesc g_MagicSparkle;
 extern SVECTOR g_MagicSparkleRotation;
 extern BattleSpriteDesc g_MagicShine;
 extern SVECTOR g_MagicRibbonRotation;
+extern u8 g_MagicPages[2][0x10000];
+extern u_long g_MagicTexture[];
 
 void MagicDrawGlow(void) {
     MATRIX matrix;
     VECTOR hand1;
     VECTOR hand2;
     s32 flag;
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 scale;
 
@@ -58,7 +109,7 @@ void MagicDrawGlow(void) {
 }
 
 void MagicDrawSparkle(void) {
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
 
     g_MagicSparkle.frames = effect->frames;
     g_MagicSparkle.frameIndex = effect->frame;
@@ -76,7 +127,7 @@ void MagicDrawSparkle(void) {
 void MagicSpawnSparkles(void) {
     MATRIX matrix;
     SVECTOR pos;
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
     MagicHealEffect* child;
 
     if (g_BattlePaused) {
@@ -106,7 +157,7 @@ void MagicSpawnSparkles(void) {
 
 // Not used by the effect.
 void MagicDrawShine(void) {
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
 
     g_MagicShine.u = effect->frame * 32 + 128;
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -128);
@@ -176,7 +227,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
 
 void MagicUpdateRibbon(MagicRibbon* ribbon) {
     MATRIX matrix;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR pos; // unused: left over, MagicSpawnSparkles puts its sparkle there
 
     if (!g_BattlePaused) {
         g_MagicRibbonRotation.vy = ribbon->angle;
@@ -200,7 +251,7 @@ void MagicUpdateRibbon(MagicRibbon* ribbon) {
 void MagicUpdateRibbons(void) {
     s32 count = 0;
     s32 i;
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
 
     for (i = 0; i < RIBBON_COUNT; i++) {
         if (g_MagicRibbons[i].used) {
@@ -227,7 +278,7 @@ MagicRibbon* MagicNewRibbon(void) {
 
 void MagicUpdateHeal(void) {
     MATRIX unused[2]; // the original reserves this space
-    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = CURRENT_EFFECT;
     MagicHealEffect* child;
     MagicRibbon* ribbon;
     s32 frame;
@@ -238,7 +289,8 @@ void MagicUpdateHeal(void) {
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame == 0) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x22);
+            BattleAkaoCommand(
+                AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x22);
         }
         if (frame == 11) {
             BattleEffectRegister(MagicDrawGlow);
@@ -278,5 +330,31 @@ void MagicUpdateHeal(void) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
+    }
+}
+
+void MagicFlipPage(void) {
+    MagicHealEffect* effect = CURRENT_EFFECT;
+
+    g_MagicPrimBuffer = g_MagicPages[effect->frame];
+    if (g_BattleEffectCount < 2) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    effect->frame ^= 1;
+}
+
+void MagicStart(s32 targetMask, s32 caster) {
+    s32 i;
+
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleEffectRegister(MagicFlipPage);
+    BattleEffectRegister(MagicUpdateHeal);
+    g_MagicTargets = targetMask;
+    g_MagicCaster = caster;
+    g_MagicCasterModel = &g_BattleModels[caster];
+    // stageMatrix, rootRot and rootTrans have the layout of a BattleModelSub
+    g_MagicCasterPos = &((BattleModelSub*)&g_BattleModels[caster].stageMatrix)->trans;
+    for (i = 0; i < RIBBON_COUNT; i++) {
+        g_MagicRibbons[i].used = 0;
     }
 }

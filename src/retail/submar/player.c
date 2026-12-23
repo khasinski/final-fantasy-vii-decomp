@@ -129,14 +129,28 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
 }
 #endif
 
+#ifdef RETAIL_JP
+void SubDirection(SVECTOR* rot, SVECTOR* dir);
+s32 SubProbe(s32 x, s32 y, s32 z);
+#endif
+
+#ifndef RETAIL_JP
+#define SUB_LEVEL_STEP 16 // angles for each frame while the floor or the surface brings the nose back to level
+#endif
+
 // Moves the submarine and its searchlight, keeps it between the surface and the floor, finds the place of the floor it
 // looks at, lets it touch mines and loads the tubes.
 void SubMovePlayer(void) {
     s32 x, y, z;
     s32 floor;
     s32 minDepth;
+    SVECTOR* rot = &g_SubPlayer.rot;
+    SubPlayer* player = &g_SubPlayer;
 
-    SubRotPlayer(&g_SubPlayer.rot, (MATRIX*)&g_SubPlayer.right);
+    SubRotPlayer(rot, (MATRIX*)&player->right);
+#ifdef RETAIL_JP
+    SubDirection(&player->moveRot, &player->moveDir);
+#else
     {
         u32 entry;
         s32 sine;
@@ -150,9 +164,10 @@ void SubMovePlayer(void) {
         g_SubPlayer.moveDir.vx = cosine * (s16)entry >> 12;
         g_SubPlayer.moveDir.vz = cosine * ((s32)entry >> 16) >> 12;
     }
-    x = g_SubPlayer.dir.vx;
-    y = g_SubPlayer.dir.vy;
-    z = g_SubPlayer.dir.vz;
+#endif
+    x = player->dir.vx;
+    y = player->dir.vy;
+    z = player->dir.vz;
     x = (x * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vx;
     y = (y * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vy;
     z = (z * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vz;
@@ -162,24 +177,31 @@ void SubMovePlayer(void) {
                 .floorY
             << 12;
     minDepth = g_SubMinDepth;
+#ifdef RETAIL_JP
+    // It stops at the border, at the floor and at the surface.
+    if (SUB_IS_BEYOND(x) || SUB_IS_BEYOND(z) || y > SUB_SEA_DEPTH << 12 || y >= floor || y < minDepth) {
+        g_SubPlayer.speedLevel = SUB_SPEED_STOP;
+        g_SubPlayer.speed = g_SubSpeeds[SUB_SPEED_STOP];
+        g_SubPlayer.alerts |= SUB_ALERT_FLOOR_HIT;
+#else
     if (SUB_IS_BEYOND(x) || SUB_IS_BEYOND(z)) {
-        g_SubPlayer.alerts = g_SubPlayer.alerts | SUB_ALERT_FLOOR_HIT;
+        g_SubPlayer.alerts |= SUB_ALERT_FLOOR_HIT;
     } else if (y >= floor) {
         if (g_SubPlayer.rot.vx < 0) {
-            if (g_SubPlayer.rot.vx < -15) {
-                g_SubPlayer.rot.vx = g_SubPlayer.rot.vx + 16;
-                g_SubPlayer.heading.vx = g_SubPlayer.heading.vx + 16;
+            if (g_SubPlayer.rot.vx <= -SUB_LEVEL_STEP) {
+                g_SubPlayer.rot.vx += SUB_LEVEL_STEP;
+                g_SubPlayer.heading.vx += SUB_LEVEL_STEP;
             } else {
                 g_SubPlayer.rot.vx = 0;
                 g_SubPlayer.heading.vx = 0;
             }
         }
-        g_SubPlayer.alerts = g_SubPlayer.alerts | SUB_ALERT_FLOOR_HIT;
+        g_SubPlayer.alerts |= SUB_ALERT_FLOOR_HIT;
     } else if (y < minDepth) {
         if (g_SubPlayer.rot.vx > 0) {
-            if (g_SubPlayer.rot.vx > 15) {
-                g_SubPlayer.rot.vx = g_SubPlayer.rot.vx - 16;
-                g_SubPlayer.heading.vx = g_SubPlayer.heading.vx - 16;
+            if (g_SubPlayer.rot.vx >= SUB_LEVEL_STEP) {
+                g_SubPlayer.rot.vx -= SUB_LEVEL_STEP;
+                g_SubPlayer.heading.vx -= SUB_LEVEL_STEP;
             } else {
                 g_SubPlayer.rot.vx = 0;
                 g_SubPlayer.heading.vx = 0;
@@ -188,6 +210,7 @@ void SubMovePlayer(void) {
         g_SubPlayer.pos.vx = x;
         g_SubPlayer.pos.vy = minDepth;
         g_SubPlayer.pos.vz = z;
+#endif
     } else {
         g_SubPlayer.pos.vx = x;
         g_SubPlayer.pos.vy = y;
@@ -199,7 +222,8 @@ void SubMovePlayer(void) {
         s32 height;
         s32 angle;
 
-        // The loop keeps the stores before the loads of the GTE, as in the original.
+        // The loop keeps the stores before the loads of the GTE, as in the original. Inline functions for the light,
+        // structure pointers and s16 variables do not do that, and neither does a loop around fewer of the statements.
         do {
             s16 dirX = g_SubPlayer.moveDir.vx;
 
@@ -224,9 +248,10 @@ void SubMovePlayer(void) {
             if (angle != 0) {
                 angle = height / angle;
                 if (angle < 0x7FFF) {
-                    gte_mtc2(angle, 8);
+                    gte_lddp(angle);
                     gte_gpf12();
-                    gte_readflag_n(angle);
+                    gte_nop();
+                    gte_readflg(angle);
                     // Always true, but the original has the check.
                     if (((angle & 0xFFF) >> 12) == 0) {
                         gte_readmac(x, dy, dz);
@@ -251,8 +276,8 @@ void SubMovePlayer(void) {
             if (!(cell->flags & SUB_CELL_EXPLODING)) {
                 if (SUB_AT_MINE(g_SubPlayer.pos.vy >> 12, cell)) {
                     cell->flags |= SUB_CELL_EXPLODING | SUB_CELL_BURST_TIME;
-                    g_SubPlayer.hp = g_SubPlayer.hp - SUB_MINE_DAMAGE;
-                    g_SubShake.size = g_SubShake.size + g_SubShake.startSize * 6;
+                    g_SubPlayer.hp -= SUB_MINE_DAMAGE;
+                    g_SubShake.size += g_SubShake.startSize * 6;
                     g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
                     g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
                     g_AkaoCmd.params[1] = SUB_SOUND_MINE;
@@ -261,6 +286,36 @@ void SubMovePlayer(void) {
             }
         }
     }
+#ifdef RETAIL_JP
+    // Looks for mines and the floor around the submarine.
+    {
+        s32 dx = g_SubPlayer.dir.vx;
+        s32 dy = g_SubPlayer.dir.vy;
+        s32 dz = g_SubPlayer.dir.vz;
+        s32 ux = g_SubPlayer.up.vx;
+        s32 uy = g_SubPlayer.up.vy;
+        s32 uz = g_SubPlayer.up.vz;
+        s32 rx, ry, rz;
+        s32 alerts;
+
+        alerts = SubProbe(dx + ux, dy + uy, dz + uz) | SubProbe(dx - ux, dy - uy, dz - uz);
+        alerts |= SubProbe(-dx + ux, -dy + uy, -dz + uz);
+        alerts |= SubProbe(-dx - ux, -dy - uy, -dz - uz);
+        alerts &= ~SUB_ALERT_FLOOR_NEAR;
+        alerts |= SubProbe(dx, dy, dz);
+        alerts |= SubProbe(dx * 2, dy * 2, dz * 2);
+        alerts |= SubProbe(-dx, -dy, -dz);
+        alerts |= SubProbe(-dx * 2, -dy * 2, -dz * 2);
+        rx = g_SubPlayer.right.vx;
+        ry = g_SubPlayer.right.vy;
+        rz = g_SubPlayer.right.vz;
+        alerts |= SubProbe((dx + rx) / 2, (dy + ry) / 2, (dz + rz) / 2);
+        alerts |= SubProbe((dx - rx) / 2, (dy - ry) / 2, (dz - rz) / 2);
+        alerts |= SubProbe((-dx + rx) / 2, (-dy + ry) / 2, (-dz + rz) / 2);
+        alerts |= SubProbe((-dx - rx) / 2, (-dy - ry) / 2, (-dz - rz) / 2);
+        g_SubPlayer.alerts |= alerts;
+    }
+#endif
     {
         s32 i;
         u32 state;
@@ -288,7 +343,71 @@ void SubMovePlayer(void) {
     }
 }
 
-#ifndef RETAIL_JP // the Japanese version does not look ahead
+#ifdef RETAIL_JP
+// The direction of a movement with two angles.
+void SubDirection(SVECTOR* rot, SVECTOR* dir) {
+    SubSinCos* pitch = &SUB_SINCOS_PAIR(rot->vx);
+    SubSinCos* yaw = &SUB_SINCOS_PAIR(rot->vy);
+    s32 pitchCos = pitch->cosine;
+    s32 x = pitchCos * yaw->sine;
+    s16 yawCos = yaw->cosine;
+
+    dir->vy = -pitch->sine;
+    dir->vx = x >> 12;
+    dir->vz = pitchCos * yawCos >> 12;
+}
+
+// Looks for a mine and the sea floor at one place near the submarine: x, y and z are the direction. With SubCellAt in
+// place of its steps the code differs.
+s32 SubProbe(s32 x, s32 y, s32 z) {
+    s32 pos;
+    s32 index;
+    SubMapCell* cell;
+    s32 alerts;
+
+    x *= 64;
+    y *= 64;
+    z *= 64;
+    pos = g_SubPlayer.pos.vx;
+    x += pos;
+    y += g_SubPlayer.pos.vy;
+    pos = g_SubPlayer.pos.vz;
+    z += pos;
+    x >>= 12;
+    y >>= 12;
+    z >>= 12;
+    x = (x + SUB_SEA_HALF) / SUB_CELL_SIZE;
+    if (x < 0) {
+        x = 0;
+    }
+    if (x > SUB_MAP_SIDE - 1) {
+        x = SUB_MAP_SIDE - 1;
+    }
+    z = (SUB_SEA_HALF - z) / SUB_CELL_SIZE;
+    if (z < 0) {
+        z = 0;
+    }
+    if (z > SUB_MAP_SIDE - 1) {
+        z = SUB_MAP_SIDE - 1;
+    }
+    index = z * SUB_MAP_SIDE + x;
+    // Written as a sum, because the original has the number before the address of the table.
+    cell = (SubMapCell*)(index * sizeof(SubMapCell) + (u32)g_SubMapCells);
+    alerts = 0;
+    if (cell->flags & SUB_CELL_MINE) {
+        if (cell->flags & SUB_CELL_SONAR) {
+            if (!(cell->flags & SUB_CELL_EXPLODING) && SUB_AT_MINE(y, cell)) {
+                alerts = SUB_ALERT_MINE;
+            }
+        }
+    }
+    if (g_SubMapCells[index].floorY < y) {
+        alerts |= SUB_ALERT_FLOOR_NEAR;
+    }
+    return alerts;
+}
+
+#else // it looks at all places at once, and also ahead
 
 // A place around the submarine, and what the player is warned of when something is there.
 typedef struct {
@@ -296,7 +415,7 @@ typedef struct {
     /* 0x10 */ s32 y;
     /* 0x14 */ s32 cell;
     /* 0x18 */ s32 alert;
-    /* 0x1C */ s32 pad;
+    /* 0x1C */ s32 pad; // no code reads or writes it
 } Probe;
 
 typedef struct {
@@ -474,7 +593,7 @@ void SubProbePlayer(void) {
 
 #endif
 
-// Draws a dotted line from the sea floor up to the submarine of the player.
+// Draws a line from the sea floor up to the submarine of the player, a scale with a tick for every 64 units.
 void SubDrawPlayerDepth(void) {
     u_long* ot;
     u8* prim;
@@ -489,7 +608,7 @@ void SubDrawPlayerDepth(void) {
     s32 otz;
     s32 far;
 
-    prim = g_SubPlayerDepthPrims[g_SubBuffer];
+    prim = (u8*)g_SubPlayerDepthPrims[g_SubBuffer];
     ot = g_SubOt[g_SubBuffer];
     z = g_SubPlayer.pos.vz >> 12;
     gte_mtc2(z, 1);
@@ -568,7 +687,7 @@ void SubDrawPlayerDepth(void) {
     }
 }
 
-// Puts the player at the start of the level and moves the camera from afar to its place.
+// Puts the player at the start of the level and moves the camera from afar and once around to its place.
 void SubStartPlayer(SubPlayerStart* start) {
     SubCamPreset* preset;
     s32 src;
@@ -578,21 +697,21 @@ void SubStartPlayer(SubPlayerStart* start) {
     s32 i;
     s32 speed;
 
-    g_SubPlayer.pos.vx = SUB_CELLS_TO_POS(start->x);
-    g_SubPlayer.pos.vy = SUB_CELLS_TO_POS(start->y);
-    g_SubPlayer.pos.vz = SUB_CELLS_TO_POS(start->z);
+    g_SubPlayer.pos.vx = SUB_CELLS_TO_POS(start->pos.vx);
+    g_SubPlayer.pos.vy = SUB_CELLS_TO_POS(start->pos.vy);
+    g_SubPlayer.pos.vz = SUB_CELLS_TO_POS(start->pos.vz);
     g_SubPlayer.hp = start->hp;
-    g_SubPlayer.heading.vx = g_SubPlayer.rot.vx = start->rx;
-    g_SubPlayer.heading.vy = g_SubPlayer.rot.vy = start->ry;
-    g_SubPlayer.heading.vz = g_SubPlayer.rot.vz = start->rz;
-    g_SubPlayer.moveRot.vy = start->ry;
+    g_SubPlayer.heading.vx = g_SubPlayer.rot.vx = start->rot.vx;
+    g_SubPlayer.heading.vy = g_SubPlayer.rot.vy = start->rot.vy;
+    g_SubPlayer.heading.vz = g_SubPlayer.rot.vz = start->rot.vz;
+    g_SubPlayer.moveRot.vy = start->rot.vy;
     g_SubPlayer.camera = start->camera;
     g_SubPlayer.farCamera = 0;
 
     preset = &g_SubCamPresets[start->camera];
-    g_SubPlayer.camRot.vx = preset->rx;
-    g_SubPlayer.camRot.vy = preset->ry;
-    g_SubPlayer.camRot.vz = preset->rz;
+    g_SubPlayer.camRot.vx = preset->rot.vx;
+    g_SubPlayer.camRot.vy = preset->rot.vy;
+    g_SubPlayer.camRot.vz = preset->rot.vz;
     g_SubPlayer.camDist = preset->dist;
     g_SubPlayer.camMode = preset->mode;
     g_SubFov = preset->fov;
@@ -618,7 +737,7 @@ void SubStartPlayer(SubPlayerStart* start) {
     src = g_SubPlayer.camRot.vy;
     g_SubCamInterp.srcRot.vy = src;
     g_SubCamInterp.dstRot.vy = src;
-    g_SubCamInterp.diffRot.vy = 0x1000;
+    g_SubCamInterp.diffRot.vy = SUB_CIRCLE;
     src = g_SubPlayer.camRot.vz;
     g_SubCamInterp.srcRot.vz = src;
     g_SubCamInterp.dstRot.vz = src;
@@ -634,7 +753,7 @@ void SubStartPlayer(SubPlayerStart* start) {
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x20;
+    g_SubCamInterp.interpStep = 0x1000 / 128; // frames
     g_SubCamInterp.active = 1;
 
     speed = start->speed;

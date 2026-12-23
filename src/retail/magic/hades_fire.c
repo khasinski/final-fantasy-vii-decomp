@@ -15,32 +15,14 @@
 #define FIRE_ON_FOG
 #endif
 
-#define FIRE_COUNT 4
 #define FIRE_CYCLE 8
 #define FIRE_FADE 8 // frames
 
 #define GLOW ((ModelRenderDesc*)HADES_SCRATCHPAD)
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[8];
-    s16 sideA;
-    s16 sideB;
-    s16 variant;
-    s16 pulse;
-    s16 index;
-    s16 pad1E;
-} HadesFireEffect;
-
-extern HadesFireEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc FIRE_SPRITE;
 extern MATRIX FIRE_MATRIX;
 extern s32 FIRE_PULSES[FIRE_COUNT];
-extern s32 g_MagicFireAngles[FIRE_COUNT];
-extern s32 g_MagicFireFrames[FIRE_COUNT];
-extern s32 g_MagicIngredientX[FIRE_COUNT];
-extern s32 g_MagicIngredientZ[FIRE_COUNT];
 extern s32 g_MagicGlowModel[];
 
 void FIRE_UPDATE(void) {
@@ -50,7 +32,7 @@ void FIRE_UPDATE(void) {
     MATRIX view;
     VECTOR scale;
     VECTOR direction;
-    HadesFireEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesFireEffect* slot = &CURRENT_EFFECT->fire;
     s32 index = slot->index;
     u8 level;
     s32 frames;
@@ -149,7 +131,7 @@ void FIRE_UPDATE(void) {
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(GLOW, g_cDb->ot, 12, g_BattlePrim);
     if (g_MagicFinished < 0) {
-        slot->state = -1;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (FIRE_SPRITE.frameIndex == 0) {

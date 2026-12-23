@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicDrawWhirl(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
     s32 scale;
@@ -20,7 +20,7 @@ void MagicDrawWhirl(void) {
                 t = (frame << 12) / 10;
                 g_MagicWhirlModel.color = t;
             } else {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
         }
@@ -36,8 +36,8 @@ void MagicDrawWhirl(void) {
             scale = 0x1200;
         } else {
             frame -= 30;
+            // The third phase, in which it would shrink, has a length of 0 frames.
             if (frame < 0) {
-                // A phase of no frames: the original has the division by zero.
                 t = (frame << 12) / 0;
                 scale = 0x1200 + ((t * -0x1200) >> 12);
             }

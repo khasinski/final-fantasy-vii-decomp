@@ -92,7 +92,7 @@ void SnowPropBallBounce(SnowProp* prop) {
     prop->init.pos.x += prop->velX;
     prop->init.pos.z += prop->velZ;
     prop->init.pos.y += prop->velY;
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     prop->init.rot.vz += -prop->velX >> 11;
     if (prop->init.pos.y > prop->init.ground) {
         prop->init.pos.y = prop->init.ground;

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect jibaku2, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has jibaku2_data_jp.c
 #include "../magic/effect_data.h"
+#include "../magic/debris_anim.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
@@ -61,30 +61,7 @@ static SPRITE_ANIM(8) s_BurstAnim6 = {
     },
 };
 
-static SPRITE_ANIM(20) s_DebrisAnim = {
-    SPRITE_ANIM_MARK, 20, {
-        SPRITE_CELL(32, 0, 0, 4, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(32, 0, 1, 4, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(32, 0, 2, 4, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(32, 0, 3, 4, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 0, 10, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 1, 10, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 2, 10, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 3, 10, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 4, 10, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 5, 10, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 6, 10, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 7, 10, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 0, 11, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 1, 11, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 2, 11, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 3, 11, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 4, 11, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 5, 11, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 6, 11, PAGE(1, 960, 0), getClut(128, 481)),
-        SPRITE_CELL(16, 0, 7, 11, PAGE(1, 960, 0), getClut(128, 481)),
-    },
-};
+static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 0, 4, PAGE(1, 960, 0), getClut(128, 481));
 
 static SPRITE_ANIM(8) s_RayAnim = {
     SPRITE_ANIM_MARK, 8, {
@@ -123,4 +100,3 @@ SpriteRenderDesc g_MagicRay = {(SpriteAnim*)&s_RayAnim, {128, 128, 128, SPRITE_P
 ModelRenderDesc g_MagicShockwave = {
     g_Jibaku2ShockwaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
-#endif

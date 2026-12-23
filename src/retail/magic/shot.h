@@ -1,6 +1,10 @@
+#ifndef RETAIL_MAGIC_SHOT_H
+#define RETAIL_MAGIC_SHOT_H
+
 #include "effect.h"
 
 // A glowing ball with a tail, and the ring where it hits (koudan1, koudan2).
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -13,7 +17,13 @@ typedef struct {
     s16 caster;
 } MagicShotEffect;
 
+// Frames that the ball takes to the target.
+#define SHOT_FLIGHT 20
+#define SHOT_FLIGHT_TRIPLE 15
+
 extern MagicShotEffect g_BattleEffectSlots[];
 
 void MagicDrawShot(void);
 void MagicDrawHitRing(void);
+
+#endif

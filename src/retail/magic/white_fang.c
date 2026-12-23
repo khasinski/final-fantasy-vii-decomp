@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-
 #include "white_fang.h"
 
 extern SpriteRenderDesc g_MagicGlint;
@@ -18,7 +17,7 @@ void MagicDrawGlint(void) {
     MATRIX view;
     MATRIX rotation;
     s32 flag;
-    MagicFangEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFangEffect* effect = CURRENT_EFFECT;
     s16 i;
 
     for (i = 0; i < 3; i++) {
@@ -48,7 +47,7 @@ void MagicDrawShard(void) {
     MATRIX view;
     SVECTOR angles;
     s32 flag;
-    MagicFangEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFangEffect* effect = CURRENT_EFFECT;
     s16 level;
     s16 i;
 
@@ -91,7 +90,7 @@ void MagicDrawRing(void) {
     MATRIX world;
     MATRIX view;
     VECTOR scale;
-    MagicFangEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFangEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vz = 0;
     rotation.vy = effect->angle;
@@ -126,7 +125,7 @@ void MagicDrawBurst(void) {
     MATRIX world;
     MATRIX view;
     VECTOR scale;
-    MagicFangEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFangEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vz = 0;
     rotation.vy = effect->frame * 64;
