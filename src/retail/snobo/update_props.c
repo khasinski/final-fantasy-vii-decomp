@@ -1,23 +1,12 @@
 //! PSYQ=3.5 CC1=2.6.3 COMM=true
+#include "tmd.h"
 #include "props.h"
 #include "snow.h"
 #include <libgpu.h>
 #include <inline_o.h>
 #include <gtemac.h>
 
-typedef struct {
-    /* 0x00 */ MATRIX mat;
-    /* 0x20 */ s16 xformMode;
-    /* 0x22 */ s16 objIdx;
-    /* 0x24 */ u32 drawMode;
-    /* 0x28 */ u32 flags;
-} SnoboTmdQueueItem;
-
-extern SnoboTmdQueueItem g_SnoboTmdQueue[];
-extern s16 g_SnoboTmdQueueCount;
-extern s16 g_SnowCurSec;
-extern u8 g_SnowHudActive;
-extern s16 g_SnowGoalTimer;
+extern s16 g_SnowPolyIdx;
 
 void SnowRestorePosition(void);
 
@@ -35,8 +24,8 @@ void SnowRestorePosition(void);
 
 void SnowUpdateProps(SnowPropWork* work) {
     SnowProp* prop;
-    SnoboTmdQueueItem* item;
-    SnoboTmdQueueItem* sub;
+    SnowTmdQueueItem* item;
+    SnowTmdQueueItem* sub;
     SnowPos* rider;
     s16* cell;
     s32 radius;
@@ -46,7 +35,7 @@ void SnowUpdateProps(SnowPropWork* work) {
     s32 i;
 
     work->section = g_SnowCurSec;
-    work->running = g_SnowHudActive;
+    work->running = g_SnowRunActive;
     rider = &work->rider;
     rider->x = g_SnowRider.position.vx >> 12;
     rider->y = g_SnowRider.position.vy >> 12;
@@ -93,14 +82,14 @@ void SnowUpdateProps(SnowPropWork* work) {
         if (prop->init.model)
 #endif
         {
-            item = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+            item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
             item->mat = work->mat;
             item->xformMode = 0;
             item->objIdx = prop->init.model;
             item->drawMode = prop->init.drawMode;
             item->flags = prop->init.drawFlags;
             if (prop->init.subModel) {
-                sub = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+                sub = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
                 sub->xformMode = 2;
                 sub->objIdx = prop->init.subModel;
                 sub->drawMode = prop->init.drawMode;
@@ -175,7 +164,7 @@ void SnowUpdateProps(SnowPropWork* work) {
             }
 #endif
             if (value == 8) {
-                if ((s16)(g_SnowGoalTimer % 12) >= 6) {
+                if ((s16)(g_SnowPolyIdx % 12) >= 6) {
                     value = 9;
                 }
                 g_SnowRider.velocityX -= g_SnowRider.velocityX >> 1;

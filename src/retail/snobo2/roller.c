@@ -9,7 +9,6 @@ enum { ROLLER_RUNNER, ROLLER_TURN_SHIFT, ROLLER_SPEED_SHIFT };
 extern SnowPropInit g_SnowRollerInit;
 extern SnowPropInit g_SnowRunnerInit;
 extern s16 g_SnowRunFrames[6];
-extern s16 g_Snow2TriggerId;
 
 void SnowRollerThrown(SnowProp* prop);
 
@@ -17,7 +16,7 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
     SnowProp* ball;
     SnowProp* runner;
 
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         if (spot->large) {
             g_SnowRollerInit.model = 0xE8;
             g_SnowRollerInit.hitRadius = 0xA0;
@@ -55,7 +54,7 @@ static inline void SnowTurnVector(s16 angle, SnowPropWork* work) {
     s16 cos;
 
     mat = &work->mat;
-    entry = &g_SnoboSinCosTable[angle & 0xFFF];
+    entry = &g_SnowSinCos[angle & 0xFFF];
     sin = entry->sin;
     cos = entry->cos;
     mat->m[0][1] = 0;
@@ -86,7 +85,7 @@ void SnowRoller(SnowProp* prop, SnowPropWork* work) {
             }
         }
     } else if (prop->hitFlags) {
-        g_Snow2TriggerId = prop->section;
+        g_SnowHitSection = prop->section;
         if (prop->hitFlags & 2) {
             // The ball goes to one side and the runner to the other.
             prop->init.hitRadius = 0;
@@ -104,7 +103,7 @@ void SnowRoller(SnowProp* prop, SnowPropWork* work) {
             runner->init.model = 0xCA;
             runner->init.update = SnowRollerThrown;
             runner->init.subModel = 0xD0;
-            SnoboPlayChannelSfx(3, 0x135, 0);
+            SnowPlaySfx(3, 0x135, 0);
         } else {
             prop->timer = 1;
         }
@@ -131,7 +130,7 @@ void SnowRollerThrown(SnowProp* prop) {
             return;
         }
     }
-    prop->section = g_Snow2CurSection;
+    prop->section = g_SnowCurSec;
     prop->init.pos.x += prop->velX;
     prop->velY += 0x1000;
     prop->init.pos.y = prop->velY + prop->init.pos.y;

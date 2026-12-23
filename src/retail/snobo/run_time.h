@@ -22,4 +22,15 @@ typedef union {
 
 extern SnowTime g_SnowRunTime;
 
+#ifdef SNOW_SECOND_COURSE
+typedef struct {
+    s16 technique;
+    s16 time;
+    s16 balloons;
+    s16 total;
+} SnowScore;
+
+extern SnowScore g_SnowScore;
+#endif
+
 #endif

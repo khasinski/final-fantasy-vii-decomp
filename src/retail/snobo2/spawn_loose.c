@@ -4,7 +4,7 @@
 extern SnowPropInit g_SnowLooseInit;
 
 void SnowSpawnLoose(s16 section, SnowKindSpot* spot) {
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowLooseInit, section, (SnowSpot*)spot);
         g_SnowLooseInit.ground = g_SnowLooseInit.pos.y;
         g_SnowLooseInit.model = spot->kind + 0xB2;

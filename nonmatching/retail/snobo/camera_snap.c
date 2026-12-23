@@ -19,17 +19,17 @@ void SnowSnapCamera(SnowCamWork* work) {
             value = ratan2(-g_SnowRider.velocityX, -g_SnowRider.velocityZ) & 0xFFF;
         } else {
         case SNOW_CAMERA_ALONG_COURSE:
-            value = g_SnoboTrackYaw;
+            value = g_SnowTrackYaw;
         }
-        offset = (value - g_SnoboTrackYaw) & 0xFFF;
+        offset = (value - g_SnowTrackYaw) & 0xFFF;
         if (offset > 0x400 && offset < 0xC00) {
             value = (value + 0x800) & 0xFFF;
         }
-        offset = (value - g_SnoboTrackYaw) & 0xFFF;
+        offset = (value - g_SnowTrackYaw) & 0xFFF;
         if (offset > 0x200 && offset < 0x800) {
-            value = g_SnoboTrackYaw + 0x200;
+            value = g_SnowTrackYaw + 0x200;
         } else if (offset > 0x800 && offset < 0xE00) {
-            value = g_SnoboTrackYaw - 0x200;
+            value = g_SnowTrackYaw - 0x200;
         }
         offset = (s16)(g_SnowRider.speed >> 4);
         step = (0x800 - value) & 0xFFF;
@@ -43,7 +43,7 @@ void SnowSnapCamera(SnowCamWork* work) {
     } else if (g_SnowRider.airborneTicks > 8) {
         value = 0x80;
     } else {
-        value = g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]].pad002[0] * 3;
+        value = g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]].slope * 3;
     }
     value += 0x40;
     current = rot->vx;

@@ -31,8 +31,7 @@ typedef enum {
 
 s32 g_FormFadeLevel = 255;
 #ifdef FORM_TEXT_SIZE
-extern u8 g_FormStatLabels[35][FORM_STAT_SIZE];
-extern u8 g_FormText[6][FORM_TEXT_SIZE];
+#include "../../../retail/formmenu/labels.inc"
 #else
 #define FORM_TITLE_X 294
 u8 g_FormText[6][20] = {

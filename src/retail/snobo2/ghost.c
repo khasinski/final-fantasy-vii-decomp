@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #define SNOW_SECOND_COURSE
+#include "../snobo/tmd.h"
 #include "../snobo/run_time.h"
 #include "../snobo/snow.h"
 #include "../snobo/yaw.h"
@@ -40,14 +41,6 @@ typedef struct {
 } SnowGhost;
 
 typedef struct {
-    /* 0x00 */ MATRIX mat;
-    /* 0x20 */ s16 xformMode;
-    /* 0x22 */ s16 objIdx;
-    /* 0x24 */ u32 drawMode;
-    /* 0x28 */ u32 flags;
-} SnowTmdQueueItem;
-
-typedef struct {
     /* 0x00 */ u8 pad00[0x10];
     /* 0x10 */ SVECTOR tilt;
     /* 0x18 */ u8 pad18[0x28];
@@ -61,13 +54,8 @@ extern SnowGhost g_SnowGhosts[];
 extern s16 g_SnowGhostStyle; // or whether to show the ghost at all
 extern s16 g_SnowGhostModels[2][2];
 extern s16 g_SnowGhostBlinkModels[];
-extern s16 g_Snow2CourseIdx;
-extern s16 g_Snow2FrameMode;
+extern s16 g_SnowCourseIdx;
 extern u16 g_SnowFrameCounter;
-extern MATRIX g_SnowCamMat;
-extern SnowPoint g_SnowCamPos;
-extern SnowTmdQueueItem g_SnoboTmdQueue[];
-extern s16 g_SnoboTmdQueueCount;
 
 static inline void SnowCopyWords(s32* dst, s32* src, s32 count) {
     while (--count != -1) {
@@ -76,8 +64,8 @@ static inline void SnowCopyWords(s32* dst, s32* src, s32 count) {
 }
 
 // Keeps the run that has just ended as the best one.
-void Snow2SaveGhost(void) {
-    SnowGhost* ghost = &g_SnowGhosts[g_Snow2CourseIdx];
+void SnowSaveGhost(void) {
+    SnowGhost* ghost = &g_SnowGhosts[g_SnowCourseIdx];
 
     ghost->valid = 1;
     ghost->frameCount = g_SnowGhosts[0].frame;
@@ -87,11 +75,11 @@ void Snow2SaveGhost(void) {
     SnowCopyWords((s32*)ghost->frames, (s32*)g_SnowGhosts[0].frames, SNOW_GHOST_BYTES / 4);
 }
 
-void Snow2RecordGhostFrame(void) {
+void SnowRecordGhostFrame(void) {
     SnowGhostFrame* frame;
     s32 value;
 
-    if (g_Snow2CourseIdx && g_Snow2FrameMode && (value = g_SnowGhosts[0].frame) < SNOW_GHOST_FRAMES) {
+    if (g_SnowCourseIdx && g_SnowRunActive && (value = g_SnowGhosts[0].frame) < SNOW_GHOST_FRAMES) {
         frame = &g_SnowGhosts[0].frames[value];
         g_SnowGhosts[0].frame = value + 1;
         value = g_SnowRider.position.vx;
@@ -119,7 +107,7 @@ void Snow2RecordGhostFrame(void) {
 }
 
 static inline void SnowQueueGhost(MATRIX* mat, s32 kind) {
-    SnowTmdQueueItem* rider = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+    SnowTmdQueueItem* rider = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
     SnowTmdQueueItem* board;
 
     rider->mat = *mat;
@@ -127,7 +115,7 @@ static inline void SnowQueueGhost(MATRIX* mat, s32 kind) {
     rider->objIdx = g_SnowGhostModels[kind][0];
     rider->drawMode = 3;
     rider->flags = 0;
-    board = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+    board = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
     board->xformMode = 2; // where the last one was
     board->objIdx = g_SnowGhostModels[kind][1];
     board->drawMode = 3;
@@ -135,7 +123,7 @@ static inline void SnowQueueGhost(MATRIX* mat, s32 kind) {
 }
 
 // Draws the rider of the best run where he was at this moment.
-void Snow2UpdateGhost(void) {
+void SnowUpdateGhost(void) {
     SnowGhostWork* work;
     SVECTOR unused; // only takes room on the stack
     SnowGhost* ghost;
@@ -143,16 +131,16 @@ void Snow2UpdateGhost(void) {
     s32 style;
     s32 value; // the frame, then a coordinate
 
-    if (!g_Snow2CourseIdx) {
+    if (!g_SnowCourseIdx) {
         return;
     }
-    ghost = &g_SnowGhosts[g_Snow2CourseIdx];
+    ghost = &g_SnowGhosts[g_SnowCourseIdx];
     if (!ghost->valid) {
         return;
     }
     work = SNOW_GHOST_WORK;
     value = ghost->frame;
-    if (g_Snow2FrameMode && value + 1 < ghost->frameCount) {
+    if (g_SnowRunActive && value + 1 < ghost->frameCount) {
         ghost->frame = ++value;
     }
     if (value < 0 || !SNOW_GHOST_SHOWN()) {
@@ -179,7 +167,7 @@ void Snow2UpdateGhost(void) {
     if (style < 3) {
         SnowQueueGhost(&work->mat, style - 1);
     } else {
-        SnowTmdQueueItem* rider = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+        SnowTmdQueueItem* rider = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
         SnowTmdQueueItem* board;
 
         rider->mat = work->mat;
@@ -187,7 +175,7 @@ void Snow2UpdateGhost(void) {
         rider->objIdx = 280;
         rider->drawMode = 3;
         rider->flags = 0;
-        board = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+        board = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
         board->xformMode = 2; // where the last one was
         board->objIdx = g_SnowGhostBlinkModels[(g_SnowFrameCounter / 2) & 3];
         board->drawMode = 3;

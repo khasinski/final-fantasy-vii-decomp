@@ -4,9 +4,7 @@
 
 extern SnowCurve g_SnowCurves[];
 
-#ifdef SNOW_VARIABLE_POSE
-void SnowBeginPose(s32 frames, s32 curve) {
-#else
+#ifndef SNOW_VARIABLE_POSE
 #ifdef RETAIL_JP
 #define SNOW_POSE_COUNT 209
 #else
@@ -14,7 +12,11 @@ void SnowBeginPose(s32 frames, s32 curve) {
 #endif
 extern s32 g_SnowPoses[SNOW_POSE_COUNT][29];
 extern s16 g_SnowOffsets[SNOW_POSE_COUNT][3];
+#endif
 
+#ifdef SNOW_VARIABLE_POSE
+void SnowBeginPose(s32 frames, s32 curve) {
+#else
 void SnowBeginPose(s32 step, s32 frames, s32 curve) {
 #endif
     s32* dst;

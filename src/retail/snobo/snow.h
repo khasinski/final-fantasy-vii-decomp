@@ -18,7 +18,7 @@ typedef struct {
     /* 0x00 */ s32 flags; // SNOW_RIDER_*
     /* 0x04 */ s16 drift;
     /* 0x06 */ s16 spin;
-    /* 0x08 */ s16 pad08;
+    /* 0x08 */ s16 spinTicks;
     /* 0x0A */ s16 carve; // how long a sharp turn lasts
     /* 0x0C */ SnowScriptState state;
     /* 0x0E */ s16 stateTicks;
@@ -111,5 +111,22 @@ extern SnowRider g_SnowRider;
 extern SnowCourse* g_SnowCourse;
 extern s16 g_SnowSegment;
 extern u8 g_SnowTriggerPending[4];
+
+// The run.
+extern s16 g_SnowCourseId; // the piece of course the rider is on
+extern s16 g_SnowCurSec;   // the segment, counted through all the courses
+extern s16 g_SnowCourseFirstSec[];
+extern VECTOR g_SnowSavedPosition; // before the last step
+extern s16 g_SnowRunActive;        // the clock and the props move
+extern s16 g_SnowPaused;
+extern s16 g_SnowCrashCount;
+extern s16 g_SnowHitSection; // where a prop was hit last
+extern s16 g_SnowTrackYaw;
+extern SnowPoint g_SnowCamPos; // the origin of the current segment
+extern MATRIX g_SnowCamMat;
+extern u32 g_SnowButtons;
+extern u32 g_SnowPressedButtons;
+extern u_long* g_SnowOt;
+extern u8* g_SnowPrim; // the next free place for primitives
 
 #endif

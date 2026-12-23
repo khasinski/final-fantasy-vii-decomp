@@ -2,32 +2,29 @@
 
 #include "snow.h"
 
-extern s16 g_SnowSegmentFraction;
-extern s16 g_SnowHeading;
-extern VECTOR g_SnowSavedPosition;
+extern s16 g_SnowPolyIdx;
 extern s16 g_SnowSavedSegment;
-extern s16 g_SnowSavedFraction;
-extern s16 g_SnowSavedHeading;
-extern SnowPoint g_SnowSegmentOrigin;
+extern s16 g_SnowSavedSection;
+extern s16 g_SnowSavedPoly;
 
 void SnowSavePosition(void) {
     g_SnowSavedPosition = g_SnowRider.position;
     g_SnowSavedSegment = g_SnowSegment;
-    g_SnowSavedFraction = g_SnowSegmentFraction;
-    g_SnowSavedHeading = g_SnowHeading;
+    g_SnowSavedSection = g_SnowCurSec;
+    g_SnowSavedPoly = g_SnowPolyIdx;
 }
 
 void SnowRestorePosition(void) {
     g_SnowRider.position = g_SnowSavedPosition;
     g_SnowSegment = g_SnowSavedSegment;
-    g_SnowSegmentFraction = g_SnowSavedFraction;
-    g_SnowHeading = g_SnowSavedHeading;
+    g_SnowCurSec = g_SnowSavedSection;
+    g_SnowPolyIdx = g_SnowSavedPoly;
 }
 
 void SnowLoadSegmentOrigin(void) {
     SnowPoint* point = &g_SnowCourse->points[g_SnowSegment];
 
-    g_SnowSegmentOrigin.x = point->x;
-    g_SnowSegmentOrigin.y = point->y;
-    g_SnowSegmentOrigin.z = point->z;
+    g_SnowCamPos.x = point->x;
+    g_SnowCamPos.y = point->y;
+    g_SnowCamPos.z = point->z;
 }

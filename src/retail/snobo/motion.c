@@ -1,9 +1,6 @@
-//! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
+//! PSYQ=3.6 CC1=2.6.3 COMM=true
 
 #include "snow.h"
-
-// Keep the macro boundary for the original store and branch scheduling.
-#define SNOW_LAND() do { g_SnowTriggerPending[0] = 1; } while (0)
 
 void SnowUpdateJump(SnowRider* rider) {
     rider->velocity += rider->gravity;
@@ -18,7 +15,7 @@ void SnowUpdateJump(SnowRider* rider) {
         rider->gravity = rider->velocity;
         rider->velocity = 0;
         rider->airborneTicks = 0;
-        SNOW_LAND();
+        g_SnowTriggerPending[0] = 1;
         if (rider->gravity > 4096) {
             rider->gravity -= 4096;
         } else {

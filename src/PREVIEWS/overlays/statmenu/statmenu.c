@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "menu/menu.h"
 
+#define NUM_BASE_STATS 6
 #define NUM_ELEMENTS 9 // shown by the menu
 #define NUM_STATUSES 27
 
@@ -11,24 +12,11 @@ typedef struct {
 } GaugeColor;
 
 #ifdef STAT_SEPARATE_PAGES
-extern s32 g_StatPage;
-extern u8 g_StatElementNames[];
-extern u8 g_StatStatusNames[];
-extern u8 g_StatElementLabels[][STAT_LABEL_SIZE];
-extern u8 g_StatLabels[6][STAT_LABEL_SIZE];
-extern u8 g_StatDerivedLabels[10][STAT_LABEL_SIZE];
-extern u8 g_StatLimitLevelLabels[][STAT_LABEL_SIZE];
-extern MenuRect g_StatWindow[1];
-extern s16 g_CommandWindowWidths[4];
-extern MenuRect g_CommandWindow[8];
-extern GaugeColor g_LimitGaugeColors[8];
 #ifdef STAT_POLYS_FOR_IMMUNITIES
 extern u8 g_StatStatusPolys[2][0x2000];
 #else
 extern u8 g_StatStatusPolys[2][0x4000];
 #endif
-extern s32 g_StatPartySlot;
-extern MenuTable g_StatMenuTables[3];
 #else
 #ifndef STAT_DIGITS
 #define STAT_VALUE_X 88
@@ -37,8 +25,11 @@ extern MenuTable g_StatMenuTables[3];
 #define STAT_LABEL_Y 0
 #define LIMIT_LEVEL_X 212
 #define DrawStatLabel SysMenuDraw8widthFont
-
+#endif
 s32 g_StatPage = -1; // 0: stats and equipment, 1: elements and statuses
+#ifdef STAT_SEPARATE_PAGES
+#include "../../../retail/statmenu/labels.inc"
+#else
 u8 g_StatElementLabels[10][10] = {
     _S("ぞくせい"),
     _S("ついか"),
@@ -51,7 +42,7 @@ u8 g_StatElementLabels[10][10] = {
     _S(""),
     _S(""),
 };
-u8 g_StatLabels[6][10] = {
+u8 g_StatLabels[NUM_BASE_STATS][10] = {
     _S("ちから"),
     _S("すばやさ"),
     _S("たいりょく"),
@@ -75,6 +66,7 @@ u8 g_StatDerivedLabels[10][10] = {
 u8 g_StatLimitLevelLabels[9][10] = {
     _S("リミットレベル"), {255}, {255}, {255}, {255}, {255}, {255}, {255}, {255},
 };
+#endif
 MenuRect g_StatWindow[1] = {
     {0, 5, 364, 219},
 };
@@ -96,8 +88,6 @@ GaugeColor g_LimitGaugeColors[8] = {
 };
 MenuTable g_StatMenuTables[3];
 s32 g_StatPartySlot; // party slot on display
-
-#endif
 
 static void PlaySfx(u16 id) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
@@ -285,7 +275,7 @@ static void DrawStats(s32 x, s32 y) {
     s32 attack, attackPercent, defense, defensePercent, magicAttack, magicDefense, magicDefensePercent;
 
     chr = Savemap.partyID[g_StatPartySlot];
-    for (i = 0; i < LEN(g_StatLabels); i++) {
+    for (i = 0; i < NUM_BASE_STATS; i++) {
         DrawStatLabel(x, y + i * 12 + STAT_LABEL_Y, g_StatLabels[i], 5);
     }
     SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y, g_ActiveCharacters[g_StatPartySlot].strength, STAT_DIGITS, 7);

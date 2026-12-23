@@ -5,6 +5,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <game.h>
+#include "race_mode.h"
 
 #define NUM_CHOCOBO 6
 
@@ -50,12 +51,6 @@ typedef struct {
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s32 unk20;
 } ChocoboTrackHolder;
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ u8 unk4[0x18];
-    /* 0x1C */ s32 unk1C;
-} ChocoboModeFlags;
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -109,7 +104,6 @@ extern s16 g_ChocoboState1;
 extern s16 g_ChocoboState2;
 extern ChocoboEventState g_ChocoboEventState;
 extern ChocoboTrackHolder g_ChocoboTrackHolder;
-extern ChocoboModeFlags g_ChocoboModeFlags;
 extern ChocoboPadState g_ChocoboPadState;
 extern ChocoboRacerState g_ChocoboRacers[NUM_CHOCOBO + 1];
 extern s32 g_ChocoboFadeAlpha;
@@ -164,13 +158,13 @@ void ChocoboRaceInit(void) {
     g_ChocoboEventState.unkC = -1;
     g_ChocoboTrackHolder.unk14 = -1;
     if (Savemap.memory_bank_3[9]) {
-        g_ChocoboModeFlags.unk0 = -1;
+        g_ChocoboModeFlags.playerRacing = -1;
     } else {
-        g_ChocoboModeFlags.unk0 = 0;
+        g_ChocoboModeFlags.playerRacing = 0;
     }
     g_ChocoboEventState.unk0 = 0;
     g_ChocoboEventState.unk8 = 0;
-    g_ChocoboModeFlags.unk1C = 0;
+    g_ChocoboModeFlags.raceStarted = 0;
     g_ChocoboUnkF5124 = 1;
     g_ChocoboTrackHolder.unk10 = -1;
     g_ChocoboEventState.unk4 = 0;
@@ -244,7 +238,7 @@ void ChocoboInitO0(void) {
     ChocoboLoadTextures();
     ChocoboLoadTrackData(Savemap.memory_bank_3[7], Savemap.memory_bank_3[0x17]);
     g_ChocoboEventState.event = *g_ChocoboTrackHolder.track->events;
-    if (g_ChocoboModeFlags.unk0) {
+    if (g_ChocoboModeFlags.playerRacing) {
         g_ChocoboEventState.event.type = -1;
     }
     g_ChocoboEventState.event.type = -1;

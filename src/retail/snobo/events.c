@@ -1,6 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-
-#include <common.h>
+#include "snow.h"
 
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_EVENT_WORDS 160
@@ -18,7 +17,6 @@ typedef union {
 typedef void (*SnowEventHandler)(s16 id, s32 first);
 extern SnowEventFlags g_SnowEventFlags;
 extern SnowEventHandler g_SnowHandlers[];
-extern s16 g_SnowEventCount;
 
 void SnowResetEvents(void) {
     u32* word = g_SnowEventFlags.words;
@@ -27,7 +25,7 @@ void SnowResetEvents(void) {
     for (i = LEN(g_SnowEventFlags.words) - 1; i != -1; --i) {
         *word++ = 0;
     }
-    g_SnowEventCount = 0;
+    g_SnowHitSection = 0;
 }
 
 void SnowDispatchEvent(s16 id) {

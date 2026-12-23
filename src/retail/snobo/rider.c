@@ -1,23 +1,23 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
-#include "snow.h"
-#include "yaw.h"
+#include "rider.h"
+#include "tmd.h"
+#include <inline_o.h>
 
-typedef struct {
-    /* 0x00 */ u8 pad00[0x40];
-    /* 0x40 */ MATRIX tilt;
-    /* 0x60 */ MATRIX yaw;
-} SnowRiderWork;
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_SHADOW_MODEL 0xAD
+#else
+#define SNOW_SHADOW_MODEL 0x110
+#endif
 
 typedef void (*SnowRiderState)(SnowRider* rider, s32 init, SnowRiderWork* work);
 
 extern SnowRiderState g_SnowRiderStates[];
 extern MATRIX g_SnowModelMatrix;
-extern MATRIX g_SnowCamMat;
 extern s16 g_SnowScriptIndex;
 extern s16 g_SnowLoopDepth;
-extern u8 g_SnowBranch;
-extern u8 g_SnowScriptFlag;
+extern u8 g_SnowShadowVisible;
+extern s16 g_SnowShadowHeights[]; // how high the rider jumps before the shadow shows, by state
 extern u8 g_SnowTriggerEnabled[4];
 #ifdef SNOW_VARIABLE_POSE
 extern s16 g_SnowRiderKind;
@@ -65,10 +65,10 @@ void SnowDrawRider(SVECTOR* position, SnowRiderWork* work, s32 update, s32 shado
         g_SnowRider.stateTicks++;
         SnowUpdateSlideSfx(&g_SnowRider);
     }
-    RotMatrixYXZ(&g_SnowRider.tilt, &work->tilt);
+    RotMatrixYXZ(&g_SnowRider.tilt, &work->matrix);
     SnowYawMatrix(g_SnowRider.heading, &work->yaw);
-    MulMatrix0(&work->tilt, &work->yaw, &work->tilt);
-    MulMatrix0(&work->tilt, &g_SnowModelMatrix, &g_SnowRider.matrix);
+    MulMatrix0(&work->matrix, &work->yaw, &work->matrix);
+    MulMatrix0(&work->matrix, &g_SnowModelMatrix, &g_SnowRider.matrix);
     g_SnowRider.matrix.t[0] = position->vx;
     g_SnowRider.matrix.t[1] = position->vy;
     g_SnowRider.matrix.t[2] = position->vz;
@@ -76,4 +76,71 @@ void SnowDrawRider(SVECTOR* position, SnowRiderWork* work, s32 update, s32 shado
     if (shadow) {
         SnowDrawPlayerShadow(work);
     }
+}
+
+// Shows a shadow on the ground while the rider is high above it.
+void SnowDrawPlayerShadow(SnowRiderWork* work) {
+    s16 h;
+    s16 minH;
+    SnowSinCos* sc;
+    s16 sinVal;
+    s16 cosVal;
+    SnowTmdQueueItem* item;
+    MATRIX* mat;
+
+    h = (g_SnowRider.ground - g_SnowRider.position.vy) >> 12;
+    if (g_SnowShadowVisible != 0) {
+        if (h <= 0) {
+            g_SnowShadowVisible = 0;
+        }
+    } else {
+        minH = g_SnowShadowHeights[g_SnowRider.state.bytes[0]];
+        if (minH != 0 && minH < h) {
+            g_SnowShadowVisible = 1;
+        }
+    }
+
+    if (g_SnowShadowVisible == 0) {
+        return;
+    }
+
+    mat = &work->matrix;
+    RotMatrixYXZ(&g_SnowRider.targetTilt, mat);
+    sc = &g_SnowSinCos[g_SnowRider.heading & 0xFFF];
+    sinVal = sc->sin;
+    cosVal = sc->cos;
+    work->matrix.m[0][1] = 0;
+    work->matrix.m[1][0] = 0;
+    work->matrix.m[1][1] = 0x1000;
+    work->matrix.m[1][2] = 0;
+    work->matrix.m[2][1] = 0;
+    work->matrix.m[0][2] = sinVal;
+    work->matrix.m[0][0] = cosVal;
+    work->matrix.m[2][0] = -sinVal;
+    work->matrix.m[2][2] = cosVal;
+    work->matrix.t[0] = g_SnowRider.matrix.t[0];
+    work->matrix.t[1] = (g_SnowRider.ground >> 12) - g_SnowCamPos.y;
+    work->matrix.t[2] = g_SnowRider.matrix.t[2];
+
+    gte_SetRotMatrix(&g_SnowCamMat);
+    gte_ldclmv(&mat->m[0][0]);
+    gte_rtir();
+    gte_stclmv(&mat->m[0][0]);
+    gte_ldclmv(&work->matrix.m[0][1]);
+    gte_rtir();
+    gte_stclmv(&work->matrix.m[0][1]);
+    gte_ldclmv(&work->matrix.m[0][2]);
+    gte_rtir();
+    gte_stclmv(&work->matrix.m[0][2]);
+    gte_SetTransMatrix(&g_SnowCamMat);
+    gte_ldlv0(&work->matrix.t[0]);
+    gte_rt();
+    gte_stlvl(&work->matrix.t[0]);
+
+    item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
+    item->mat = work->matrix;
+    item->objIdx = SNOW_SHADOW_MODEL;
+    item->drawMode = 3;
+    item->xformMode = 0;
+    item->flags = 2;
 }

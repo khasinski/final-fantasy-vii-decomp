@@ -36,10 +36,7 @@ typedef enum {
 
 s32 g_MagicMenuState = -1;
 #ifdef MENU_LOCALIZED
-extern u8 g_MagicTypeLabels[3][MAGIC_LABEL_SIZE];
-extern u8 g_MagicSupportLabels[10][MAGIC_LABEL_SIZE];
-extern u8 g_MagicNotEnoughMp[];
-extern MenuRect g_MagicWindows[NUM_MAGIC_WINDOWS];
+#include "../../../retail/mgicmenu/labels.inc"
 #ifdef MAGIC_OWN_POLYS
 extern u8 g_MagicPolys[2][0x2000];
 #endif
@@ -69,6 +66,7 @@ u8 g_MagicSupportLabels[10][20] = {
     _S("なし"),
 };
 u8 g_MagicNotEnoughMp[20] = _S("ＭＰがたりません。");
+#endif
 MenuRect g_MagicWindows[NUM_MAGIC_WINDOWS] = {
     {0, 5, 364, 76},
     {0, 81, 364, 24},
@@ -77,7 +75,6 @@ MenuRect g_MagicWindows[NUM_MAGIC_WINDOWS] = {
     {295, 25, 69, 56},
     {278, 5, 86, 24},
 };
-#endif
 MenuTable g_MagicMenuTables[6];
 s32 g_MagicPartySlot; // who casts
 s32 g_MagicTargetAll; // the spell goes to the whole party

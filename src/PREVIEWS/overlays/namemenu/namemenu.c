@@ -73,19 +73,6 @@ typedef struct {
 
 void JoinParty(SavePartyMember* member);
 
-#ifdef NAME_MENU_LATIN
-extern s32 g_NameFadeLevel;
-extern u8* g_NamePortraits[10];
-extern u8 g_CheatNames[6][16];
-extern u8 g_DefaultNames[10][12];
-extern u8 g_NameCommandLabels[NUM_NAME_COMMANDS][COMMAND_LABEL_SIZE];
-extern u8 g_KeyboardHiragana[];
-extern u8 g_KeyboardKatakana[];
-extern u8 g_KeyboardLatin[KEYBOARD_COLUMNS * LATIN_LINES];
-extern s32 g_NameMenuTable;
-extern s32 g_KeyboardPage;
-extern s32 g_NameCharacter;
-#else
 s32 g_NameFadeLevel = 255;
 u8 s_CloudTim[] = {
 #include "namemenu/CloudTim.inc"
@@ -130,6 +117,31 @@ u8 g_CheatNames[6][16] = {
     _S("ゼロますクレ"),
     _S("なカざＷＡ\xE6"),
 };
+#ifdef NAME_MENU_LATIN
+u8 g_DefaultNames[10][12] = {
+#ifdef RETAIL_PAL_FR
+    _S("Clad"), _S("Barret"), _S("Tifa"), _S("Aeris"), _S("Rouge 13"),
+    _S("Youfie"), _S("Cait Sith"), _S("Vincent"), _S("Cid"), _S("Choco"),
+#else
+    _S("Cloud"), _S("Barret"), _S("Tifa"), _S("Aeris"), _S("Red XIII"),
+    _S("Yuffie"), _S("Cait Sith"), _S("Vincent"), _S("Cid"), _S("Choco"),
+#endif
+};
+// The three keyboard commands are blank, and Cancel follows the four selectable commands.
+u8 g_NameCommands[8][COMMAND_LABEL_SIZE] = {
+    _S(""), _S(""), _S(""),
+#ifdef RETAIL_PAL_FR
+    _S("Espace"), _S("Effacer"), _S("Choisir"), _S("Défaut"), _S("Annuler"),
+#elif defined(RETAIL_PAL_DE)
+    _S("Leer"), _S("Löschen"), _S("Auswählen"), _S("Standard"), _S("Abbrechen"),
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+    _S("Espacio"), _S("Eliminar"), _S("Seleccionar"), _S("Predeter"), _S("Cancelar"),
+#else
+    _S("Space"), _S("Delete"), _S("Select"), _S("Default"), _S("Cancel"),
+#endif
+};
+#define g_NameCommandLabels (g_NameCommands + 3)
+#else
 u8 g_DefaultNames[10][12] = {
     _S("クラウド"),
     _S("バレット"),
@@ -152,6 +164,9 @@ u8 g_NameCommandLabels[8][8] = {
     _S("デフォルト"),
     _S("やりなおし"),
 };
+#endif
+
+#if !defined(NAME_MENU_LATIN) || (!defined(RETAIL_PAL_ES) && !defined(RETAIL_PAL_ES_REV1))
 u8 g_KeyboardHiragana[92] = {
     107, 109, 105, 111, 113, 165, 167, 169, 171, 173, 75, 77, 79, 81, 83, 11, 13, 15, 17, 19, 85, 87, 89, 91, 93, 21,
     23, 25, 27, 29, 95, 97, 99, 101, 103, 31, 33, 35, 37, 39, 115, 117, 119, 121, 123, 63, 63, 63, 63, 209, 65, 67,
@@ -164,505 +179,300 @@ u8 g_KeyboardKatakana[92] = {
     66, 68, 70, 72, 0, 2, 4, 6, 8, 124, 126, 128, 130, 132, 41, 43, 45, 47, 49, 144, 146, 148, 158, 160, 162, 156,
     40, 206, 210, 134, 136, 138, 140, 142, 150, 154, 152, 213, 212, 0, 0,
 };
+#endif
+#ifdef NAME_MENU_LATIN
+// The letters are glyph indices, without terminators, in the order of the cursor grid.
+u8 g_KeyboardLatin[KEYBOARD_COLUMNS * LATIN_LINES] = {
+#if defined(RETAIL_PAL_DE)
+    33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 106, // ABCDEFGHIJä
+    43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 96, // KLMNOPQRSTÄ
+    53, 54, 55, 56, 57, 58, 12, 14, 11, 13, 122, // UVWXYZ,.+-ö
+    65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 101, // abcdefghijÖ
+    75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 102, // klmnopqrstÜ
+    85, 86, 87, 88, 89, 90, 26, 27, 0, 0, 127, // uvwxyz:;  ü
+    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 135, // 0123456789ß
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+    33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 199, 103, // ABCDEFGHIJÁá
+    43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 99, 110, // KLMNOPQRSTÉé
+    53, 54, 55, 56, 57, 58, 12, 14, 11, 13, 202, 114, // UVWXYZ,.+-Íí
+    65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 206, 119, // abcdefghijÓó
+    75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 210, 124, // klmnopqrstÚú
+    85, 86, 87, 88, 89, 90, 26, 27, 0, 0, 102, 127, // uvwxyz:;  Üü
+    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 100, 118, // 0123456789Ññ
+#elif defined(RETAIL_PAL_FR)
+    33, 34, 35, 36, 37, 38, 39, 40, 41, 42, // ABCDEFGHIJ
+    43, 44, 45, 46, 47, 48, 49, 50, 51, 52, // KLMNOPQRST
+    53, 54, 55, 56, 57, 58, 12, 14, 11, 13, // UVWXYZ,.+-
+    65, 66, 67, 68, 69, 70, 71, 72, 73, 74, // abcdefghij
+    75, 76, 77, 78, 79, 80, 81, 82, 83, 84, // klmnopqrst
+    85, 86, 87, 88, 89, 90, 26, 0, 110, 111, // uvwxyz: éè
+    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, // 0123456789
+#else
+    33, 34, 35, 36, 37, 38, 39, 40, 41, 42, // ABCDEFGHIJ
+    43, 44, 45, 46, 47, 48, 49, 50, 51, 52, // KLMNOPQRST
+    53, 54, 55, 56, 57, 58, 12, 14, 11, 13, // UVWXYZ,.+-
+    65, 66, 67, 68, 69, 70, 71, 72, 73, 74, // abcdefghij
+    75, 76, 77, 78, 79, 80, 81, 82, 83, 84, // klmnopqrst
+    85, 86, 87, 88, 89, 90, 26, 27, 0, 0, // uvwxyz:;
+    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, // 0123456789
+#endif
+};
+#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+// The Spanish linker puts both empty kana tables at the start of the Latin
+// keyboard. Their symbols must stay distinct until link time.
+extern u8 g_KeyboardHiragana[];
+extern u8 g_KeyboardKatakana[];
+#endif
+#else
 u8 g_KeyboardLatin[52] = {
     180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201,
     202, 203, 204, 205, 63, 178, 219, 220, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 207, 211, 63, 63, 214, 63, 63,
     217, 218, 230, 0, 0,
 };
+#endif
 s32 g_NameMenuTable = -1; // the one the cursor is in
 s32 g_KeyboardPage = 0;
-s32 g_NameCommandLines[NUM_NAME_COMMANDS] = {0, 1, 2, 4, 5, 7, 8};
+s32 g_NameCommandLines[7] = {0, 1, 2, 4, 5, 7, 8};
 s32 g_NameCharacter = 0;
-#endif
+// Only the records for Cait Sith and Vincent are restored by NameMenuInit.
+// These are separate from the names offered by the Default command.
 SavePartyMember g_InitialCharacters[12] = {
     {
-        0,
-        6,
-        30,
-        20,
-        30,
-        23,
-        6,
-        14,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        110,
-        {35, 76, 79, 85, 68, 255, 255, 255, 255, 255, 255, 255},
-        0,
-        2,
-        255,
-        0,
-        255,
-        56,
-        1,
-        0,
-        0,
-        0,
-        0,
-        740,
-        740,
-        170,
-        170,
-        0,
-        65535,
-        65535,
-        610,
+#ifdef NAME_MENU_RETAIL
+        0, 6, 20, 16, 19, 17, 6, 14,
+#else
+        0, 6, 30, 20, 30, 23, 6, 14,
+#endif
+        0, 0, 0, 0, 0, 0, 1, 110,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "元ソルジャー"),
+#elif defined(NAME_MENU_RETAIL)
+        _SF(12, "Ex-SOLDIER"),
+#else
+        _SF(12, "Cloud"),
+#endif
+#ifdef NAME_MENU_RETAIL
+        0, 0, 255, 0, 255, 56,
+#else
+        0, 2, 255, 0, 255, 56,
+#endif
+        1, 0, 0, 0, 0,
+#ifdef NAME_MENU_RETAIL
+        314, 314, 54, 54, 0, 65535, 65535, 610,
+#else
+        740, 740, 170, 170, 0, 65535, 65535, 610,
+#endif
+#ifdef NAME_MENU_RETAIL
+        {0x00000034, 0x00000032, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#else
         {0xFFFFFF34, 0xFFFFFF17, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#endif
+#ifdef NAME_MENU_RETAIL
+        {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#else
         {0xFFFFFF32, 0xFFFFFF37, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#endif
         35,
     },
     {
-        1,
-        1,
-        24,
-        18,
-        16,
-        12,
-        5,
-        13,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        122,
-        {34, 65, 82, 82, 69, 84, 255, 255, 255, 255, 255, 255},
-        32,
-        2,
-        255,
-        0,
-        255,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        600,
-        600,
-        150,
-        150,
-        0,
-        65535,
-        65535,
-        10,
+#ifdef NAME_MENU_RETAIL
+        1, 1, 15, 13, 11, 9, 5, 13,
+#else
+        1, 1, 24, 18, 16, 12, 5, 13,
+#endif
+        0, 0, 0, 0, 0, 0, 1, 122,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "バレット"),
+#else
+        _SF(12, "Barret"),
+#endif
+#ifdef NAME_MENU_RETAIL
+        32, 0, 255, 0, 255, 0,
+#else
+        32, 2, 255, 0, 255, 0,
+#endif
+        1, 0, 0, 0, 0,
+#ifdef NAME_MENU_RETAIL
+        222, 222, 15, 15, 0, 65535, 65535, 10,
+#else
+        600, 600, 150, 150, 0, 65535, 65535, 10,
+#endif
+#ifdef NAME_MENU_RETAIL
+        {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#else
         {0xFFFFFF4E, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#endif
+#ifdef NAME_MENU_RETAIL
+        {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#else
         {0xFFFFFF4C, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#endif
         0,
     },
     {
-        2,
-        1,
-        17,
-        15,
-        15,
-        14,
-        7,
-        14,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        25,
-        {52, 73, 70, 65, 255, 255, 255, 255, 255, 255, 255, 255},
-        16,
-        3,
-        255,
-        0,
-        255,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        500,
-        500,
-        200,
-        200,
-        0,
-        65535,
-        65535,
-        8,
+#ifdef NAME_MENU_RETAIL
+        2, 1, 11, 11, 11, 10, 7, 14,
+#else
+        2, 1, 17, 15, 15, 14, 7, 14,
+#endif
+        0, 0, 0, 0, 0, 0, 1, 25,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "ティファ"),
+#else
+        _SF(12, "Tifa"),
+#endif
+#ifdef NAME_MENU_RETAIL
+        16, 0, 255, 0, 255, 0,
+#else
+        16, 3, 255, 0, 255, 0,
+#endif
+        1, 0, 0, 0, 0,
+#ifdef NAME_MENU_RETAIL
+        219, 219, 16, 16, 0, 65535, 65535, 8,
+#else
+        500, 500, 200, 200, 0, 65535, 65535, 8,
+#endif
+#ifdef NAME_MENU_RETAIL
+        {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#else
         {0xFFFFFF55, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#endif
+#ifdef NAME_MENU_RETAIL
+        {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#else
         {0xFFFFFF35, 0xFFFFFF17, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+#endif
         0,
     },
     {
-        3,
-        1,
-        10,
-        11,
-        13,
-        14,
-        5,
-        14,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        20,
-        {33, 69, 82, 73, 84, 72, 255, 255, 255, 255, 255, 255},
-        62,
-        0,
-        255,
-        0,
-        254,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        177,
-        177,
-        23,
-        23,
-        0,
-        65535,
-        65535,
-        0,
+        3, 1, 10, 11, 13, 14, 5, 14,
+        0, 0, 0, 0, 0, 0, 1, 20,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "エアリス"),
+#else
+        _SF(12, "Aerith"),
+#endif
+        62, 0, 255, 0, 254, 0,
+        1, 0, 0, 0, 0,
+        177, 177, 23, 23, 0, 65535, 65535, 0,
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         0,
     },
     {
-        4,
-        1,
-        10,
-        12,
-        11,
-        10,
-        10,
-        14,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        106,
-        {50, 69, 68, 230, 255, 255, 255, 255, 255, 255, 255, 255},
-        48,
-        3,
-        255,
-        0,
-        255,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        221,
-        221,
-        17,
-        17,
-        0,
-        65535,
-        65535,
-        12,
-        {0x3E831, 0x3E817, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
-        {37, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+        4, 1, 10, 12, 11, 10, 10, 14,
+        0, 0, 0, 0, 0, 0, 1, 106,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "レッド\xE6"),
+#elif defined(NAME_MENU_RETAIL)
+        _SF(12, "Red"),
+#else
+        _SF(12, "Red\xE6"),
+#endif
+        48, 3, 255, 0, 255, 0,
+        1, 0, 0, 0, 0,
+        221, 221, 17, 17, 0, 65535, 65535, 12,
+        {0x0003E831, 0x0003E817, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+        {0x00000025, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         0,
     },
     {
-        5,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        43,
-        {57, 85, 70, 70, 73, 69, 255, 255, 255, 255, 255, 255},
-        87,
-        4,
-        255,
-        0,
-        255,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        100,
-        100,
-        5,
-        5,
-        0,
-        65535,
-        65535,
-        0,
-        {0x12C27, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+        5, 1, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 1, 43,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "ユフィ"),
+#else
+        _SF(12, "Yuffie"),
+#endif
+        87, 4, 255, 0, 255, 0,
+        1, 0, 0, 0, 0,
+        100, 100, 5, 5, 0, 65535, 65535, 0,
+        {0x00012C27, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         0,
     },
     {
-        6,
-        1,
-        10,
-        11,
-        13,
-        11,
-        5,
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-        {35, 65, 73, 84, 0, 51, 69, 73, 84, 72, 255, 255},
-        101,
-        5,
-        255,
-        0,
-        255,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        224,
-        224,
-        18,
-        18,
-        0,
-        65535,
-        65535,
-        14,
-        {42, 0x1B583A, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+        6, 1, 10, 11, 13, 11, 5, 15,
+        0, 0, 0, 0, 0, 0, 1, 0,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "ケット・シー"),
+#else
+        _SF(12, "Cait Seith"),
+#endif
+        101, 5, 255, 0, 255, 0,
+        1, 0, 0, 0, 0,
+        224, 224, 18, 18, 0, 65535, 65535, 14,
+        {0x0000002A, 0x001B583A, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         0,
     },
     {
-        7,
-        1,
-        9,
-        10,
-        11,
-        11,
-        5,
-        14,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        55,
-        {54, 73, 78, 67, 69, 78, 84, 255, 255, 255, 255, 255},
-        114,
-        5,
-        255,
-        0,
-        255,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        178,
-        178,
-        18,
-        18,
-        0,
-        65535,
-        65535,
-        16,
+        7, 1, 9, 10, 11, 11, 5, 14,
+        0, 0, 0, 0, 0, 0, 1, 55,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "ヴィンセント"),
+#else
+        _SF(12, "Vincent"),
+#endif
+        114, 5, 255, 0, 255, 0,
+        1, 0, 0, 0, 0,
+        178, 178, 18, 18, 0, 65535, 65535, 16,
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         0,
     },
     {
-        8,
-        1,
-        12,
-        12,
-        11,
-        10,
-        6,
-        14,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        63,
-        {35, 73, 68, 255, 255, 255, 255, 255, 255, 255, 255, 255},
-        73,
-        6,
-        255,
-        0,
-        255,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        223,
-        223,
-        15,
-        15,
-        0,
-        65535,
-        65535,
-        18,
+        8, 1, 12, 12, 11, 10, 6, 14,
+        0, 0, 0, 0, 0, 0, 1, 63,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "シド"),
+#else
+        _SF(12, "Cid"),
+#endif
+        73, 6, 255, 0, 255, 0,
+        1, 0, 0, 0, 0,
+        223, 223, 15, 15, 0, 65535, 65535, 18,
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         0,
     },
     {
-        9,
-        1,
-        12,
-        12,
-        11,
-        10,
-        6,
-        5,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-        {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255},
-        0,
-        1,
-        0,
-        0,
-        254,
-        7,
-        1,
-        0,
-        0,
-        0,
-        0,
-        140,
-        140,
-        4,
-        4,
-        0,
-        65535,
-        65535,
-        12,
-        {10, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
+        9, 1, 12, 12, 11, 10, 6, 5,
+        0, 0, 0, 0, 0, 0, 1, 0,
+        _SF(12, ""),
+        0, 1, 0, 0, 254, 7,
+        1, 0, 0, 0, 0,
+        140, 140, 4, 4, 0, 65535, 65535, 12,
+        {0x0000000A, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         116,
     },
     {
-        10,
-        50,
-        85,
-        72,
-        68,
-        70,
-        52,
-        46,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-        {51, 69, 80, 72, 73, 82, 79, 84, 72, 255, 255, 255},
-        127,
-        6,
-        8,
-        0,
-        255,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        3840,
-        3840,
-        460,
-        460,
-        0,
-        65535,
-        65535,
-        0x4E3B6,
+#if !defined(NAME_MENU_RETAIL) || defined(RETAIL_JP)
+        10, 50, 85, 72, 68, 70, 52, 46,
+#else
+        10, 50, 85, 72, 68, 70, 65, 46,
+#endif
+        0, 0, 0, 0, 0, 0, 1, 0,
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+        _SF(12, "セフィロス"),
+#else
+        _SF(12, "Sephiroth"),
+#endif
+        127, 6, 8, 0, 255, 0,
+        1, 0, 0, 0, 0,
+        3840, 3840, 460, 460, 0, 65535, 65535, 320438,
         {0xFFFFFF37, 0xFFFFFF35, 0xFFFFFF33, 0xFFFFFF17, 0xFFFFFF31, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         {0xFFFFFF32, 0xFFFFFF17, 0xFFFFFF34, 0xFFFFFF17, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         59562,
     },
     {
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255},
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        65535,
-        65535,
-        65535,
-        65535,
-        65535,
-        65535,
-        65535,
-        65535,
-        65535,
-        0xFFFFFFFF,
-        65535,
-        65535,
-        0xFFFFFFFF,
+        255, 255, 255, 255, 255, 255, 255, 255,
+        255, 255, 255, 255, 255, 255, 255, 255,
+        _SF(12, ""),
+        255, 255, 255, 255, 255, 255,
+        65535, 65535, 65535, 65535, 65535,
+        65535, 65535, 65535, 65535, 0xFFFFFFFF, 65535, 65535, 0xFFFFFFFF,
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF},
         0xFFFFFFFF,

@@ -37,7 +37,7 @@ static void DrawElementPage(s32 x, s32 y) {
                         break;
                     }
                 }
-                label = g_StatElementNames + index;
+                label = (u8*)g_StatElementNames + index;
                 if (SysGetSingleStringWidth(label) + labelX > 350) {
                     labelY += 14;
                     labelX = x + ELEMENT_MARGIN;
@@ -77,7 +77,7 @@ static void DrawElementPage(s32 x, s32 y) {
                     active = g_ActiveCharacters[g_StatPartySlot].immuneStatuses & mask;
                     break;
                 }
-                label = g_StatStatusNames + index;
+                label = (u8*)&g_StatStatusNames + index;
                 if (SysGetSingleStringWidth(label) + labelX > STATUS_RIGHT) {
                     labelY += 14;
                     labelX = x + STATUS_MARGIN;

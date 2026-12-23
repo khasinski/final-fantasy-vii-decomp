@@ -691,13 +691,13 @@ void SnowSection421(s32 section, s32 enter) {
 void SnowSection425(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnModel(section, g_SnowModels425);
-        if (g_Snow2FinishFlag && g_SnowBestTime3 != 0 && g_SnowBestTime3 < SNOW_TRIAL_TIME3) {
+        if (g_SnowTimeTrial && g_SnowBestTime3 != 0 && g_SnowBestTime3 < SNOW_TRIAL_TIME3) {
             SnowSpawnBalloon(section, g_SnowBalloons425);
         }
     }
-    if (!g_Snow2BranchSet && g_Snow2CurSection == section) {
-        g_Snow2CourseIdx = 3;
-        g_Snow2BranchSet = 1;
+    if (!g_SnowBranchSet && g_SnowCurSec == section) {
+        g_SnowCourseIdx = 3;
+        g_SnowBranchSet = 1;
     }
 }
 

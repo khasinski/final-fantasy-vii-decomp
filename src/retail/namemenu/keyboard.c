@@ -26,5 +26,6 @@
 #define COMMAND_LABEL_SIZE 8
 #endif
 #endif
-#include "../../PREVIEWS/overlays/namemenu/namemenu.c"
 #endif
+#define NAME_MENU_RETAIL
+#include "../../PREVIEWS/overlays/namemenu/namemenu.c"

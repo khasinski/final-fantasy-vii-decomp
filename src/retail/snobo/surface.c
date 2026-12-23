@@ -1,37 +1,14 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
-#include "snow.h"
-
-typedef struct {
-    /* 0x00 */ u8 pad00[0x04];
-    /* 0x04 */ s16 curve;
-    /* 0x06 */ u8 pad06[0x32];
-    /* 0x38 */ s16 width;
-} SnowCurveSegment;
-
-typedef struct {
-    /* 0x00 */ u8 pad00[0x08];
-    /* 0x08 */ u8* tileTypes;
-    /* 0x0C */ u8* flags;
-    /* 0x10 */ u8 pad10[0x08];
-    /* 0x18 */ s16* headings;
-} SnowSurfaceCourse;
-
-typedef struct {
-    /* 0x000 */ SVECTOR verts[73];
-    /* 0x248 */ s32 pad248;
-    /* 0x24C */ u8 polys[74][4];
-} SnowTileTemplate;
+#include "tile.h"
 
 typedef struct {
     /* 0x00 */ u8 pad00[0x10];
     /* 0x10 */ SVECTOR localNormal;
 } SnowNormalWork;
 
-extern SnowSurfaceCourse* g_SnowSurfaceCourse;
 extern s16 g_SnowCurveAngle;
 extern MATRIX g_SnowSegmentMatrix;
-extern SnowTileTemplate g_SnowTileTemplates[];
 
 s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
     s32 dy1;
@@ -61,17 +38,17 @@ s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
     return ny + v0->vy;
 }
 
-s32 SnowCalcCourseHeading(SVECTOR* pos, SnowCurveSegment* seg) {
-    s32 curve = seg->curve;
+s32 SnowCalcCourseHeading(SVECTOR* pos, SnowTile* tile) {
+    s32 curve = tile->curve;
 
     if (curve > 0) {
         g_SnowCurveAngle = -ratan2(pos->vz, curve + pos->vx);
     } else if (curve < 0) {
-        g_SnowCurveAngle = ratan2(pos->vz, seg->width - pos->vx - curve);
+        g_SnowCurveAngle = ratan2(pos->vz, tile->verts[6].vx - pos->vx - curve);
     } else {
         g_SnowCurveAngle = 0;
     }
-    return (s16)(g_SnowSurfaceCourse->headings[g_SnowSegment] + g_SnowCurveAngle);
+    return (s16)(g_SnowCourse->headings[g_SnowSegment] + g_SnowCurveAngle);
 }
 
 void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles) {
@@ -98,9 +75,9 @@ void SnowCalcSurfaceNormal(s32 segment, s32 polyIdx, SVECTOR* outNormal, SnowNor
         return;
     }
 
-    type = g_SnowSurfaceCourse->tileTypes[segment];
-    poly = g_SnowTileTemplates[type].polys[polyIdx];
-    verts = g_SnowTileTemplates[type].verts;
+    type = g_SnowCourse->tiles[segment];
+    poly = g_SnowTiles[type].polys[polyIdx];
+    verts = g_SnowTiles[type].verts;
 
     v0 = &verts[poly[0]];
     v1 = &verts[poly[1]];
