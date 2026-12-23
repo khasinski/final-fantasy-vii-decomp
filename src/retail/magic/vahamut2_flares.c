@@ -49,7 +49,7 @@ void MagicDrawFlares(void) {
         g_MagicFlareTiles[0].x0 = g_MagicFlareTiles[1].x0 = 0;
         g_MagicFlareTiles[0].w = g_MagicFlareTiles[1].w = 320;
     }
-    effect->pos.vx = ((MagicEase((effect->frame << 12) / 85, 0x1C0) * 20400) >> 12) + 9600;
+    effect->pos.vx = ((MagicEaseCamera((effect->frame << 12) / 85, 0x1C0) * 20400) >> 12) + 9600;
     ClearOTagR(g_MagicFlareOt[g_MagicFlarePage], FLARE_OT_LEN);
     SetFarColor(0, 0, 0);
 
