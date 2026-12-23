@@ -24906,6 +24906,37 @@
           "g_MagicPageTask": "0x801d2bf4",
           "g_MagicTargetMask": "0x801d2bf8"
         }
+      },
+      "wpsi_trail": {
+        "size": 588,
+        "addresses": {
+          ".text": "0x801b08b4",
+          "g_MagicPrimBuffer": "0x801d2bf0",
+          "g_MagicTrails": "0x801d2c4c"
+        }
+      },
+      "wpsi": {
+        "size": 4668,
+        "addresses": {
+          ".text": "0x801b1274",
+          "MagicClearTrails": "0x801b0a2c",
+          "MagicDrawTrail": "0x801b0b00",
+          "MagicGetRotationAxis": "0x801b0374",
+          "MagicRotateAboutAxis": "0x801b0450",
+          "g_MagicCaster": "0x801d2c00",
+          "g_MagicCasterFront": "0x801d2c14",
+          "g_MagicCasterPos": "0x801d2c0c",
+          "g_MagicFirstTarget": "0x801d2bfc",
+          "g_MagicForward": "0x801babe0",
+          "g_MagicPrimBuffer": "0x801d2bf0",
+          "g_MagicTargetPos": "0x801d2c04",
+          "g_MagicThrowDirection": "0x801d2c24",
+          "g_MagicThrowLastPos": "0x801d2c44",
+          "g_MagicThrowPos": "0x801d2c3c",
+          "g_MagicTrailStyles": "0x801d2ea4",
+          "g_MagicWeaponResource": "0x801d2c34",
+          "g_MagicWeaponVariant": "0x801d2c38"
+        }
       }
     },
     "magic_wpyu": {

@@ -271,7 +271,7 @@ wpbi geometry select weapon weapon_start
 wpcu geometry select weapon_cu weapon_start
 wpea geometry select weapon_ea weapon_start
 wpke geometry select weapon weapon_start
-wpsi geometry select weapon_si weapon_start
+wpsi geometry select weapon_si weapon_start wpsi_trail wpsi
 wpyu geometry select shuriken weapon_start weapon_yu
 yami dispatch endpoints_9 flip impact_exact
 yu_waku dispatch endpoints
