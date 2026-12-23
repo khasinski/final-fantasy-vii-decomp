@@ -37,7 +37,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowCrashCount = 0;
     g_SnowBalloonScore = 0;
     g_SnowDoublePush = 0;
-    g_SnowCourseIdx = 0;
+    g_SnowCourseChoice = 0;
 #else
     g_SnowTimerRunning = 0;
     g_SnowSpeedDigits = 0;
@@ -64,12 +64,12 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     local.vy = (tile->verts[SNOW_ROW / 2].vy + tile->verts[SNOW_TILE_VERTS - SNOW_ROW + SNOW_ROW / 2].vy) >> 1;
     local.vz = (tile->verts[3].pad + tile->verts[5].pad) >> 1;
     ApplyMatrixSV(&mat, &local, &local);
-    g_SnowCamPos.x = g_SnowCourse->points[segment].x;
-    g_SnowCamPos.y = g_SnowCourse->points[segment].y;
-    g_SnowCamPos.z = g_SnowCourse->points[segment].z;
-    g_SnowRider.position.vx = (local.vx + g_SnowCamPos.x) << 12;
-    g_SnowRider.position.vy = (local.vy + g_SnowCamPos.y) << 12;
-    g_SnowRider.position.vz = (local.vz + g_SnowCamPos.z) << 12;
+    g_SnowViewOrigin.x = g_SnowCourse->points[segment].x;
+    g_SnowViewOrigin.y = g_SnowCourse->points[segment].y;
+    g_SnowViewOrigin.z = g_SnowCourse->points[segment].z;
+    g_SnowRider.position.vx = (local.vx + g_SnowViewOrigin.x) << 12;
+    g_SnowRider.position.vy = (local.vy + g_SnowViewOrigin.y) << 12;
+    g_SnowRider.position.vz = (local.vz + g_SnowViewOrigin.z) << 12;
     g_SnowRider.velocity.vx = 0;
     g_SnowRider.velocity.vy = 0;
     g_SnowRider.velocity.vz = 0;

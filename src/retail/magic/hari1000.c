@@ -19,8 +19,11 @@ extern MagicNeedleEffect g_BattleEffectSlots[];
 #define NEEDLE_COUNT 30
 #define FLIGHT_FRAMES 8
 #define NEEDLE_FRAMES 26
+#define PUFF_START 9
+#define PUFF_END 12
+#define ATTACK_FRAMES 40
 #define NEEDLE_FADE 18 // the frame in which a needle begins to fade
-// The model lies right before the picture of the needles.
+// The model lies right before the picture of the needles. It has no name of its own, because only data points at it.
 #define NEEDLE_MODEL (&g_MagicNeedleTexture[-0x4B])
 
 extern s32 g_MagicPuffFrameCount; // of its animation
@@ -182,7 +185,7 @@ void MagicUpdatePath(void) {
     if (effect->frame == FLIGHT_FRAMES) {
         BattleQueueTargetImpact(effect->picture);
     }
-    if (effect->frame >= 9 && effect->frame < 12) {
+    if (effect->frame >= PUFF_START && effect->frame < PUFF_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
         BattleGetPartPosition(effect->picture, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
         child->pos.vx += rand() % 1000 - 500;
@@ -191,7 +194,7 @@ void MagicUpdatePath(void) {
         child->scale = 0x3000;
         child->depth = -g_BattleModels[g_BattleHitActor].collisionRadius;
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

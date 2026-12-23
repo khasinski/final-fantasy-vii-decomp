@@ -5,7 +5,11 @@
 #define CONDOR_CAM_MAX_X 192
 #define CONDOR_CAM_MAX_Y 804
 
-// Moves the goal while the player gives an order, otherwise the cursor.
+// The last place of a point on the screen.
+#define CONDOR_SCREEN_MAX_X 320
+#define CONDOR_SCREEN_MAX_Y 204
+
+// Moves the goal while the player picks it and on the way back from it, otherwise the cursor.
 void CondorMoveCursor(s32 pad) {
     CondorPoint* point = &g_CondorCursor;
 
@@ -61,8 +65,8 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
         }
         if (stands) {
             screen.vy++;
-            if (screen.vy >= 204) {
-                screen.vy = 204;
+            if (screen.vy >= CONDOR_SCREEN_MAX_Y) {
+                screen.vy = CONDOR_SCREEN_MAX_Y;
             }
         }
     }
@@ -103,8 +107,8 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
         }
         if (stands) {
             screen.vx++;
-            if (screen.vx >= 320) {
-                screen.vx = 320;
+            if (screen.vx >= CONDOR_SCREEN_MAX_X) {
+                screen.vx = CONDOR_SCREEN_MAX_X;
             }
         }
     }

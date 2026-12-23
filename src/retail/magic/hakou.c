@@ -2,7 +2,26 @@
 #include "hakou.h"
 #include <psxsdk/inline_o.h>
 
-extern void* g_BattlePrim;
+#define WAKE_FRAMES 10
+#define SPARK_FRAMES 5
+#define WAVE_FADE_FRAMES 4
+#define BURST_FRAMES 8
+#define BURST_SPAWN_FRAMES 6
+#define SMOKE_SPAWN_FRAMES 25
+#define STREAK_LENGTH 3 // frames of its flight
+
+// Scratchpad work area
+typedef struct {
+    MATRIX world;
+    MATRIX matrix;
+    u8 pad40[0x30];
+    VECTOR scale;
+    SVECTOR side;
+} MagicWakeWork;
+
+#define WAKE_WORK ((MagicWakeWork*)0x1F800000)
+#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
+
 extern SpriteRenderDesc g_MagicWake;
 extern SpriteRenderDesc g_MagicSpark;
 extern SVECTOR g_MagicSparkRotation;
@@ -21,10 +40,10 @@ void MagicDrawWake(void) {
     SVECTOR left = {0, 0, 0x200};
     SVECTOR right = {0, 0, -0x200};
     MagicWaveEffect* effect = CURRENT_EFFECT;
-    MATRIX* world = (MATRIX*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800020;
-    VECTOR* scale = (VECTOR*)0x1F800070;
-    SVECTOR* side = (SVECTOR*)0x1F800080;
+    MATRIX* world = &WAKE_WORK->world;
+    MATRIX* matrix = &WAKE_WORK->matrix;
+    VECTOR* scale = &WAKE_WORK->scale;
+    SVECTOR* side = &WAKE_WORK->side;
 
     scale->vx = scale->vy = scale->vz = effect->size;
     BattleMatrixFromDirection(&effect->velocity, world);
@@ -55,7 +74,7 @@ void MagicDrawWake(void) {
     SetTransMatrix(matrix);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicWake, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if ((effect->frame += 2) >= 10) {
+        if ((effect->frame += 2) >= WAKE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -63,7 +82,7 @@ void MagicDrawWake(void) {
 
 void MagicDrawSpark(void) {
     MagicWaveEffect* effect = CURRENT_DETACHED;
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
 
     RotMatrixYXZ(&g_MagicSparkRotation, matrix);
     MulMatrix2(effect->matrix, matrix);
@@ -76,7 +95,7 @@ void MagicDrawSpark(void) {
     g_MagicSpark.frameIndex = effect->startFrame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 5) {
+        if (++effect->frame >= SPARK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -86,7 +105,7 @@ void MagicDrawWave(void) {
     VECTOR unused; // the original reserves this space
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* child;
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame;
     s32 fade;
     s32 back;
@@ -96,7 +115,7 @@ void MagicDrawWave(void) {
     frame = effect->frame;
     if (frame < FLIGHT_FRAMES) {
         fade = 0;
-    } else if ((frame -= FLIGHT_FRAMES) < 4 && g_MagicFirst <= 0) {
+    } else if ((frame -= FLIGHT_FRAMES) < WAVE_FADE_FRAMES && g_MagicFirst <= 0) {
         fade = frame;
         fade <<= 10;
     } else {
@@ -144,7 +163,7 @@ void MagicDrawWave(void) {
     }
 }
 
-// A line from where the piece is to where it was three frames ago.
+// A line from where the piece is to where it was a few frames ago.
 void MagicDrawStreak(MagicPiece* piece, CVECTOR* color) {
     SVECTOR* tail = (SVECTOR*)0x1F800000;
     LINE_G2* prim;
@@ -159,8 +178,8 @@ void MagicDrawStreak(MagicPiece* piece, CVECTOR* color) {
     tail->vz = piece->pos.vz;
     length = piece->size;
     prim = g_MagicPrimBuffer;
-    if (length >= 4) {
-        length = 3;
+    if (length > STREAK_LENGTH) {
+        length = STREAK_LENGTH;
     }
     for (i = 0; i < length; i++) {
         tail->vx -= piece->velocity.vx;
@@ -222,8 +241,8 @@ void MagicDrawBurst(void) {
     size = frame << 11;
     if (frame < 0) {
         g_MagicBurst.color.r = g_MagicBurst.color.g = g_MagicBurst.color.b = 0x80;
-    } else if (frame < 8) {
-        g_MagicBurst.color.r = g_MagicBurst.color.g = g_MagicBurst.color.b = -(frame << 7) / 8 + 0x80;
+    } else if (frame < BURST_FRAMES) {
+        g_MagicBurst.color.r = g_MagicBurst.color.g = g_MagicBurst.color.b = -(frame << 7) / BURST_FRAMES + 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -246,7 +265,7 @@ void MagicUpdateBursts(void) {
         burst = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBurst)];
         burst->pos = effect->pos;
     }
-    if (++effect->frame >= 6) {
+    if (++effect->frame >= BURST_SPAWN_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -324,7 +343,7 @@ void MagicUpdateSmoke(void) {
             smoke->velocity.vy = angle;
             smoke->velocity.vz = 0x200;
         }
-        if (++effect->frame >= 25) {
+        if (++effect->frame >= SMOKE_SPAWN_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }

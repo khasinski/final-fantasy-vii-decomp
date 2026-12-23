@@ -116,9 +116,9 @@ void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowWork* work, s32 moving)
     work->matrix2.m[2][0] = 0;
     work->matrix2.m[2][1] = 0;
     work->matrix2.m[2][2] = 0x1000;
-    work->matrix2.t[0] = (rider->position.vx >> 12) - g_SnowCamPos.x;
-    work->matrix2.t[1] = (rider->position.vy >> 12) - g_SnowCamPos.y;
-    work->matrix2.t[2] = (rider->position.vz >> 12) - g_SnowCamPos.z;
+    work->matrix2.t[0] = (rider->position.vx >> 12) - g_SnowViewOrigin.x;
+    work->matrix2.t[1] = (rider->position.vy >> 12) - g_SnowViewOrigin.y;
+    work->matrix2.t[2] = (rider->position.vz >> 12) - g_SnowViewOrigin.z;
     CompMatrix(&work->matrix, &work->matrix2, &work->matrix2);
     SetRotMatrix(&work->matrix2);
     SetTransMatrix(&work->matrix2);
@@ -217,9 +217,9 @@ void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWork* work, s32 moving) 
         level = 240;
     }
     quad->colorCode = 0x2E000000 | (level << 16) | (level << 8) | level;
-    work->local.vx = (rider->position.vx >> 12) - g_SnowCamPos.x;
-    work->local.vy = (rider->position.vy >> 12) - g_SnowCamPos.y;
-    work->local.vz = (rider->position.vz >> 12) - g_SnowCamPos.z;
+    work->local.vx = (rider->position.vx >> 12) - g_SnowViewOrigin.x;
+    work->local.vy = (rider->position.vy >> 12) - g_SnowViewOrigin.y;
+    work->local.vz = (rider->position.vz >> 12) - g_SnowViewOrigin.z;
     ApplyMatrix(camera, &work->local, (VECTOR*)work->matrix.t);
     work->matrix.t[0] += camera->t[0];
     work->matrix.t[1] += camera->t[1];

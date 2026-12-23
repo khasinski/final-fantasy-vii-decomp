@@ -20,10 +20,13 @@ typedef struct {
     s16 caster;
 } MagicBurstEffect;
 
+#define BURST_SPAWN_FRAMES 22
+#define IMPACT_FRAME 30
+#define MAX_TARGET_RADIUS 2730
+
 extern MagicBurstEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[2];
-extern void* g_BattlePrim;
 extern u_long g_MagicTexture[];
 
 void MagicDrawBurst(void) {
@@ -52,7 +55,7 @@ void MagicUpdateBursts(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 22) {
+    if (effect->frame < BURST_SPAWN_FRAMES) {
         burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
         BattleGetPartPosition(effect->target, rand() % g_BattleModels[effect->target].numBones, &burst->pos);
 #ifdef RETAIL_JP
@@ -63,14 +66,14 @@ void MagicUpdateBursts(void) {
 #else
         burst->depth = -g_BattleModels[effect->target].collisionRadius;
         radius = g_BattleModels[effect->target].collisionRadius;
-        if (radius > 2730) {
-            radius = 2730;
+        if (radius > MAX_TARGET_RADIUS) {
+            radius = MAX_TARGET_RADIUS;
         }
         burst->scale = radius * 6 + rand() % (radius * 6);
 #endif
         burst->kind = rand() % 2;
     }
-    if (++effect->frame == 30) {
+    if (++effect->frame == IMPACT_FRAME) {
         BattleQueueTargetImpact(effect->target);
         effect->startFrame = EFFECT_DONE;
     }

@@ -87,7 +87,7 @@ void MagicUpdateSuperFlare(void) {
     s32 n;      // or its yaw
     s32 i;
     s16 level;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
@@ -152,9 +152,9 @@ void MagicUpdateSuperFlare(void) {
     }
     if (effect->frame == HIT_FRAME) {
         if ((g_BattleReflectTargetMask >> g_MagicTarget) & 1) {
-            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_REFLECT);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_REFLECT);
         } else {
-            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_DAMAGE);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_DAMAGE);
         }
         event->target = g_MagicTarget;
     }

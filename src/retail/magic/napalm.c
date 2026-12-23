@@ -21,7 +21,7 @@ void MagicDrawPuff(void) {
     g_MagicPuff.frames = g_MagicPuffAnims[effect->type];
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->type == 0) {
+        if (effect->type == PUFF_LAUNCH) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
@@ -48,7 +48,7 @@ void MagicDrawDust(void) {
     }
 }
 
-// A falling spark that leaves puffs behind.
+// A spark that is thrown up and leaves puffs behind.
 void MagicUpdateSpark(void) {
     MagicNapalmEffect* effect = CURRENT_EFFECT;
     MagicNapalmEffect* puff;
@@ -62,7 +62,7 @@ void MagicUpdateSpark(void) {
         puff->pos.vx = effect->pos.vx;
         puff->pos.vy = effect->pos.vy;
         puff->pos.vz = effect->pos.vz;
-        puff->type = 1;
+        puff->type = PUFF_SPARK;
         effect->frame++;
         if (effect->frame == 10) {
             effect->startFrame = EFFECT_DONE;

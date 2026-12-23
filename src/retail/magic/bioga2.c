@@ -3,16 +3,16 @@
 
 #define SMOKE_VERTICES 746
 #define TARGET_COUNT 10
+#define BUBBLE_FADE_FRAMES 15
+#define BUBBLE_LEVEL (-0x80)
 
 extern SVECTOR g_MagicSmokeVertices[SMOKE_VERTICES];
 extern ModelRenderDesc g_MagicSmoke;
 extern MATRIX g_MagicSmokeMatrix;
-extern SpriteRenderDesc g_MagicBubble;
-extern SpriteRenderDesc g_MagicSplash;
 
 // A cloud that spreads over all targets, stepping through its shapes.
 void MagicDrawSmoke(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix;
     SVECTOR* vertex;
     SVECTOR* shape;
@@ -49,45 +49,13 @@ void MagicDrawSmoke(void) {
     }
 }
 
-void MagicDrawBubble(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    s32 frame;
+#include "bio_bubble.c"
 
-    frame = effect->frame;
-    if (frame < 10) {
-        *(s32*)&g_MagicBubble.color = 0x2C808080;
-    } else if ((frame -= 10) < 15) {
-        g_MagicBubble.color.cd = 0x2E;
-        g_MagicBubble.color.r = g_MagicBubble.color.g = g_MagicBubble.color.b = -(frame * 0x80) / 15 - 0x80;
-    } else {
-        effect->startFrame = EFFECT_DONE;
-        return;
-    }
-    g_MagicBubble.frameIndex = effect->frame % 7;
-    BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->frame++;
-        effect->pos.vy -= effect->speed;
-    }
-}
-
-void MagicDrawSplash(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-
-    g_MagicSplash.frameIndex = effect->frame;
-    BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (++effect->frame >= 6) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+#include "bio_splash.c"
 
 void MagicUpdateSplashes(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* splash;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* splash;
     s32 frame;
 
     if (g_BattlePaused) {
@@ -111,8 +79,8 @@ void MagicUpdateSplashes(void) {
 }
 
 void MagicUpdateBioga(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* child;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* child;
     s32 frame;
     s32 i;
 

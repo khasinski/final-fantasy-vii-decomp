@@ -76,7 +76,7 @@ SnowMenuItem g_SnowGhostItems[3] = {
 };
 
 // The name of every line and the word after its points.
-u32 g_SnowScoreLabels[SNOW_LINES][6] = {
+u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6] = {
     {PLACE(-73, -56, 0, 24, 56, 12), PLACE(22, -56, 104, 12, 24, 11)},
     {PLACE(-73, -42, 56, 24, 34, 11), PLACE(22, -42, 104, 12, 24, 11)},
     {PLACE(-73, -28, 0, 36, 46, 11), PLACE(22, -28, 104, 24, 24, 11)},
@@ -97,7 +97,7 @@ u8 g_SnowRecordTitle[] = TEXT_RECORD;
 u8 g_SnowRecordText[] = "00'00\"000";
 u8 g_SnowNoRecordText[] = "--'--\"---";
 
-s16 g_SnowScoreLines[SNOW_LINES] = {-48, -36, -24, -8, 8};
+s16 g_SnowScoreLines[SNOW_SCORE_LINES] = {-48, -36, -24, -8, 8};
 
 #ifndef SNOW_PAL
 // Left from the first release, which draws the records with it.

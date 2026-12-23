@@ -2,12 +2,9 @@
 #include "knights.h"
 
 #define PILLAR_PERIOD 8000
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} KnightPillarEffect;
+#define GROW_FRAMES 30
+#define FLOW_FRAMES 28
+#define FADE_FRAMES 10 // the last of the flow
 
 typedef struct {
     SVECTOR rot;
@@ -15,7 +12,7 @@ typedef struct {
     MATRIX turned;
 } KnightPillarWork;
 
-extern KnightPillarEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicPillar;
 extern MATRIX g_MagicPillarScale;
 extern KnightPillarWork* g_MagicPillarWork;
@@ -24,7 +21,7 @@ void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
 
 // A turning pillar grows out of the portal; then its texture runs upwards while it fades.
 void MagicUpdatePillar(void) {
-    KnightPillarEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 frame;
     s32 offset;
     s32 flip;
@@ -33,26 +30,26 @@ void MagicUpdatePillar(void) {
 
     SetFarColor(0, 0, 0);
     frame = effect->frame;
-    if (frame < 30) {
+    if (frame < GROW_FRAMES) {
         g_MagicPillarWork->rot.vx = g_MagicPillarWork->rot.vz = 0;
         g_MagicPillarWork->rot.vy = effect->frame * 32;
         RotMatrixYXZ(&g_MagicPillarWork->rot, &g_MagicPillarWork->turned);
         g_MagicPillarWork->turned.t[0] = g_MagicPillarWork->turned.t[1] = g_MagicPillarWork->turned.t[2] = 0;
         CompMatrix(&g_MagicView, &g_MagicPillarWork->turned, &g_MagicPillarWork->turned);
-        g_MagicPillarScale.m[1][1] = ((frame << 12) / 30 * 0x2000) >> 12;
+        g_MagicPillarScale.m[1][1] = ((frame << 12) / GROW_FRAMES * 0x2000) >> 12;
         CompMatrix(&g_MagicPillarWork->turned, &g_MagicPillarScale, &g_MagicPillarWork->mat);
         SetRotMatrix(&g_MagicPillarWork->mat);
         SetTransMatrix(&g_MagicPillarWork->mat);
         g_BattlePrim = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_BattlePrim);
-    } else if ((frame -= 30) < 28) {
+    } else if ((frame -= GROW_FRAMES) < FLOW_FRAMES) {
         g_MagicPillarWork->rot.vx = g_MagicPillarWork->rot.vz = 0;
         g_MagicPillarWork->rot.vy = effect->frame * 32;
         RotMatrixYXZ(&g_MagicPillarWork->rot, &g_MagicPillarWork->turned);
         g_MagicPillarWork->turned.t[0] = g_MagicPillarWork->turned.t[1] = g_MagicPillarWork->turned.t[2] = 0;
         CompMatrix(&g_MagicView, &g_MagicPillarWork->turned, &g_MagicPillarWork->turned);
-        if (frame >= 18) {
-            frame -= 18;
-            g_MagicPillar.color = (frame << 12) / 10;
+        if (frame >= FLOW_FRAMES - FADE_FRAMES) {
+            frame -= FLOW_FRAMES - FADE_FRAMES;
+            g_MagicPillar.color = (frame << 12) / FADE_FRAMES;
             SetFarColor(0, 0, 0);
         }
         offset = PILLAR_PERIOD * 2 - (effect->frame * 500) % (PILLAR_PERIOD * 2);

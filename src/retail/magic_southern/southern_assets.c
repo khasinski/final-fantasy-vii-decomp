@@ -19,6 +19,6 @@ s32 g_MagicBurstModel[] = {
 #include "magic_southern/g_MagicBurstModel.inc"
 };
 
-s32 g_SouthernUnusedModel1[] = {
-#include "magic_southern/g_SouthernUnusedModel1.inc"
+s32 g_SouthernUnusedGlowDiscModel[] = {
+#include "magic_southern/g_SouthernUnusedGlowDiscModel.inc"
 };

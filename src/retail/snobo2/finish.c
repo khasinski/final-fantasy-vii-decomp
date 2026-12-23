@@ -8,6 +8,7 @@
 #include "finish.h"
 #include "ghost.h"
 #include "menu_ids.h"
+#include "records.h"
 #include <libgpu.h>
 
 // Four seconds.
@@ -21,13 +22,12 @@
 #define SNOW_SFX_FINISH 0x1B9
 
 #ifdef RETAIL_JP
-#define SNOW_KEEPS_GHOST() (!g_SnowFinish.newRank || !g_SnowGhosts[g_SnowCourseIdx].valid)
+#define SNOW_KEEPS_GHOST() (!g_SnowFinish.newRank || !g_SnowGhosts[g_SnowCourseChoice].valid)
 #else
-#define SNOW_KEEPS_GHOST() (g_SnowRunTime.value < g_SnowGhosts[g_SnowCourseIdx].time.value)
+#define SNOW_KEEPS_GHOST() (g_SnowRunTime.value < g_SnowGhosts[g_SnowCourseChoice].time.value)
 #define SnowDrawFinishMenu(choice) SnowDrawMenu(SNOW_MENU_FINISH, choice)
 #endif
 
-void SnowDrawFinishBanner(s32 frame);
 void SnowDrawScore(void* panel, s32 frame, u_long* ot);
 void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
 #ifdef RETAIL_JP
@@ -90,7 +90,7 @@ void SnowMainScore(void) {
 
 // Shows the records of a trial.
 void SnowMainRecords(void) {
-    SnowDrawRecords(g_SnowCourseIdx - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
+    SnowDrawRecords(g_SnowCourseChoice - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     if (g_SnowFinish.newRecord && g_SnowFinish.timer == 0) {
         SnowPlaySfx(4, SNOW_SFX_FINISH, 0x7F);
     }
@@ -138,7 +138,7 @@ void SnowMainMenu(void) {
     SnowDrawFinishMenu(g_SnowFinish.choice);
     SnowDrawCoursePicture(g_SnowFinish.rank);
     if (g_SnowTimeTrial) {
-        SnowDrawRecords(g_SnowCourseIdx - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
+        SnowDrawRecords(g_SnowCourseChoice - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     } else {
         SnowDrawScore(SNOW_SCRATCH, g_SnowFinish.timer, &g_SnowOt[1]);
     }

@@ -15,10 +15,7 @@
 #define FIRE_ON_FOG
 #endif
 
-#define FIRE_CYCLE 8
 #define FIRE_FADE 8 // frames
-
-#define GLOW ((ModelRenderDesc*)HADES_SCRATCHPAD)
 
 extern SpriteRenderDesc FIRE_SPRITE;
 extern MATRIX FIRE_MATRIX;
@@ -95,15 +92,15 @@ void FIRE_UPDATE(void) {
     SetRotMatrix(&mat);
     g_BattlePrim = BattleSpriteAnimAdd(&FIRE_SPRITE, g_cDb->ot, 12, g_BattlePrim);
 
-    GLOW->model = g_MagicGlowModel;
-    GLOW->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    GLOW->uvOffset = 0;
-    GLOW->color = 0x1000 - (level << FIRE_GLOW_SHIFT);
-    GLOW->tpage = 0;
-    GLOW->clut = 0;
+    SCRATCH_MODEL->model = g_MagicGlowModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x1000 - (level << FIRE_GLOW_SHIFT);
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
 #ifndef FIRE_ON_FOG
-    if (GLOW->color < 0) {
-        GLOW->color = 0;
+    if (SCRATCH_MODEL->color < 0) {
+        SCRATCH_MODEL->color = 0;
     }
 #endif
     value = rsin(slot->pulse);
@@ -114,22 +111,22 @@ void FIRE_UPDATE(void) {
     if (value > 0x1000) {
         value = 0x1000;
     }
-    GLOW->color = 0x1000 - (value * (0x1000 - GLOW->color) >> 12);
-    if (GLOW->color < 0) {
-        GLOW->color = 0;
+    SCRATCH_MODEL->color = 0x1000 - (value * (0x1000 - SCRATCH_MODEL->color) >> 12);
+    if (SCRATCH_MODEL->color < 0) {
+        SCRATCH_MODEL->color = 0;
     }
 #ifdef FIRE_ON_FOG
-    if (GLOW->color > 0x1000) {
-        GLOW->color = 0x1000;
+    if (SCRATCH_MODEL->color > 0x1000) {
+        SCRATCH_MODEL->color = 0x1000;
     }
 #endif
     FIRE_MATRIX.m[0][0] = FIRE_MATRIX.m[1][1] = FIRE_MATRIX.m[2][2] = FIRE_GLOW_SCALE;
     SetRotMatrix(&FIRE_MATRIX);
-    view.t[0] += 0;
+    view.t[0] += 0; // the original has this addition: only the height changes
     view.t[1] -= 50;
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(GLOW, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_BattlePrim);
     if (g_MagicFinished < 0) {
         slot->startFrame = EFFECT_DONE;
     }

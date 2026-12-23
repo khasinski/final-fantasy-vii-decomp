@@ -31,8 +31,8 @@ s32 g_MagicWaveOuterModel[] = {
 #include "magic_napalm/g_MagicWaveOuterModel.inc"
 };
 
-s32 g_NapalmUnusedModel3[] = {
-#include "magic_napalm/g_NapalmUnusedModel3.inc"
+s32 g_NapalmUnusedBurstModel[] = {
+#include "magic_napalm/g_NapalmUnusedBurstModel.inc"
 };
 
 s32 g_NapalmBlastModel[] = {

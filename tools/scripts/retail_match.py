@@ -20,8 +20,8 @@ from tempfile import TemporaryDirectory
 from elftools.elf.elffile import ELFFile
 from extract_assets import place_assets, write_assets
 
-from retail import BOOT, address_map, effect_units, layout
-from retail_data import contradictions, cross, listed, match_extra
+from retail import BOOT, address_map, cross, effect_units, layout, named_addresses
+from retail_data import contradictions, listed, match_extra
 
 CONFIG = Path("configs/retail")
 REFERENCE = Path("reference/ff7-decomp")
@@ -49,6 +49,10 @@ def load_module(info):
 def disc_size(info, start, size):
     """The part of a range which is really on the disc."""
     return min(start + size, info["size"]) - start
+
+
+def in_ram(address):
+    return 0x80000000 <= address < 0x80200000
 
 
 def s16(value):
@@ -191,6 +195,10 @@ def infer(text, relocs, target, origin, gp, offset_in_object=0):
         value -= offset
         if names.setdefault(name, value) != value:
             raise ValueError(f"inconsistent addresses for {name}")
+    # An instruction with a constant fits one with an address too
+    for name, value in names.items():
+        if not in_ram(value):
+            raise ValueError(f"{name} would be at {value:#x}, outside RAM")
     return {
         "size": len(text),
         "addresses": {n: hex(v) for n, v in sorted(names.items())},
@@ -233,8 +241,8 @@ def link(obj, entry, output_path=None, *, check_rodata=False):
     )
     with output.open("rb") as f:
         text = ELFFile(f).get_section_by_name(".text")
-        if text["sh_addr"] != int(entry["addresses"][".text"], 16):
-            raise ValueError(f"unexpected linked address for {obj}")
+        if text is None or text["sh_addr"] != int(entry["addresses"][".text"], 16):
+            raise ValueError(f"{obj}: no code at the address of the map")
         return text.data()
 
 
@@ -356,10 +364,8 @@ def map_symbols(plan, module):
     units = [u for source, u in plan["units"].items() if module_for(Path(source)) == module]
     units += plan.get("effects", {}).get(module, {}).values()
     for unit in units:
-        for group in unit.get("groups", [unit]):
-            for name, value in group["addresses"].items():
-                if name[0] != ".":
-                    values.setdefault(name, set()).add(int(value, 16))
+        for name, value in named_addresses(unit):
+            values.setdefault(name, set()).add(int(value, 16))
     return {name: next(iter(v)) for name, v in values.items() if len(v) == 1}
 
 
@@ -430,6 +436,8 @@ def compile_unit(src, version, folder, info, target, plan=None):
     elif src.parts[1] == "retail":
         folder = folder / "retail"
         cpp += f" -DRETAIL_{version}"
+    if not src.is_file():
+        raise RuntimeError(f"{src} does not exist. If the map of {version} still names it, run discover.")
     module = module_for(src)
     obj = folder / module / (src.name + ".o")
     if module.startswith("magic_"):
@@ -504,8 +512,6 @@ def find_groups(code, target, info, gp, module, occupied, tables=()):
                 tables, [(off, off + size)], addrs, target, info["origin"]
             )
         except ValueError:
-            continue
-        if not all(0x80000000 <= int(v, 16) < 0x80200000 for v in addrs.values()):
             continue
         for group in groups:
             if all(group["addresses"].get(k, v) == v for k, v in addrs.items()):
@@ -656,10 +662,8 @@ def effect_externals(plan, linked=(), battle_origin=None, *, version=None):
         approved = json.loads((CONFIG / "externals.json").read_text())[version]
         values = {name: {addr} for name, addr in approved.items()}
     for unit in plan["units"].values():
-        for group in unit.get("groups", [unit]):
-            for name, value in group["addresses"].items():
-                if not name.startswith("."):
-                    values.setdefault(name, set()).add(value)
+        for name, value in named_addresses(unit):
+            values.setdefault(name, set()).add(value)
     # A fully linked BATTLE unit can resolve internal calls without a named
     # relocation. JP's battle_popup.c exposes BattleModelScaleTick this way.
     if battle_origin is not None:
@@ -732,6 +736,35 @@ def check_sprite_animation(local, target, origin):
             raise ValueError(f"{desc}: frame limit disagrees with animation pointer")
 
 
+def link_effect(module, compiled, entry, common, info, target, ranges, output):
+    """Link one unit of an effect at the addresses of its entry and compare it, with its jump tables."""
+    obj, (text, relocs, _) = compiled
+    addresses = effect_addresses(relocs, common, entry["addresses"])
+    check_sprite_animation(entry["addresses"], target, info["origin"])
+    for symbol, value in entry["addresses"].items():
+        if symbol.startswith("Magic"):
+            check_range(module, int(value, 16) - info["origin"], 4, len(target), [])
+        if not in_ram(int(value, 16)):
+            raise ValueError(f"{symbol} outside RAM")
+    start = int(addresses[".text"], 16) - info["origin"]
+    size = entry["size"]
+    check_range(module, start, size, len(target), ranges)
+    linked = link(obj, {"addresses": addresses}, output, check_rodata=True)
+    if size != len(text) or linked != target[start : start + size]:
+        raise ValueError(f"linked effect differs at {start:#x}")
+    # The camera dispatcher uses two adjacent jump tables. Check the
+    # linked destinations too, without counting the tables as code.
+    if ".rodata" in addresses:
+        with output.with_suffix(".elf").open("rb") as f:
+            section = ELFFile(f).get_section_by_name(".rodata")
+            offset = section["sh_addr"] - info["origin"]
+            table = section.data()
+        check_range(module, offset, len(table), len(target), ranges + [(start, start + size)])
+        if table != target[offset : offset + len(table)]:
+            raise ValueError("jump tables differ")
+    return start
+
+
 def match_effects(version, manifest, plan, discover, folder, occupied, totals, results):
     """Compile each shared source once, then link it separately for each file."""
     common = effect_externals(
@@ -780,40 +813,13 @@ def match_effects(version, manifest, plan, discover, folder, occupied, totals, r
                 }
             else:
                 entry = units[name]
-            addresses = effect_addresses(relocs, common, entry["addresses"])
-            check_sprite_animation(entry["addresses"], target, info["origin"])
-            for symbol, value in entry["addresses"].items():
-                addr = int(value, 16)
-                if symbol.startswith("Magic"):
-                    check_range(module, addr - info["origin"], 4, len(target), [])
-                if not 0x80000000 <= addr < 0x80200000:
-                    raise ValueError(f"{module}: {symbol} outside RAM")
-            start = int(addresses[".text"], 16) - info["origin"]
-            size = entry["size"]
-            check_range(module, start, size, len(target), ranges)
             output = folder / "effects" / module / obj.name
-            linked = link(obj, {"addresses": addresses}, output, check_rodata=True)
-            if size != len(text) or linked != target[start : start + size]:
-                raise ValueError(
-                    f"{module}/{name}: linked effect differs at {start:#x}"
-                )
-            # The camera dispatcher uses two adjacent jump tables. Check the
-            # linked destinations too, without counting the tables as code.
-            if ".rodata" in addresses:
-                with output.with_suffix(".elf").open("rb") as f:
-                    section = ELFFile(f).get_section_by_name(".rodata")
-                    offset = section["sh_addr"] - info["origin"]
-                    table = section.data()
-                check_range(
-                    module,
-                    offset,
-                    len(table),
-                    len(target),
-                    ranges + [(start, start + size)],
-                )
-                if table != target[offset : offset + len(table)]:
-                    raise ValueError(f"{module}/{name}: jump tables differ")
-            check_effect_symbols(definitions, entry["addresses"], functions)
+            try:
+                start = link_effect(module, objects[name], entry, common, info, target, ranges, output)
+                check_effect_symbols(definitions, entry["addresses"], functions)
+            except ValueError as exc:
+                raise ValueError(f"{module}/{name}: {exc}") from exc
+            size = entry["size"]
             ranges.append((start, start + size))
             if discover:
                 saved.setdefault(module, {})[name] = entry
@@ -988,7 +994,7 @@ def run(version, manifest, action):
                 rows = check_group(obj, code, group, module, target, info, ranges)
             except ValueError as exc:
                 if not discover_mode:
-                    raise
+                    raise ValueError(f"{source}: {exc}. If the source has changed, run discover.") from exc
                 print(f"Skipped group in {source}: {exc}")
                 continue
             accepted.append(group)

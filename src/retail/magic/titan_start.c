@@ -27,7 +27,7 @@ void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 void MagicUpdateSequence(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     MagicSpriteEffect* added;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -48,11 +48,11 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 15) < 25) {
             if (frame == 0) {
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                event->Pos.vx = g_MagicPos.vx;
-                event->Pos.vy = 0;
-                event->Pos.vz = g_MagicPos.vz;
-                event->RotY = g_MagicAngles.vy ^ 0x800;
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event->pos.vx = g_MagicPos.vx;
+                event->pos.vy = 0;
+                event->pos.vz = g_MagicPos.vz;
+                event->u.rotY = g_MagicAngles.vy ^ 0x800;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14C, 0x14D, 0x14E);
             }
         } else if ((frame -= 25) < 20) {

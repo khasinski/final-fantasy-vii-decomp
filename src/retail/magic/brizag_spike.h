@@ -2,7 +2,6 @@
 #define MAGIC_BRIZAG_SPIKE_H
 
 #include "effect.h"
-#include "ice_spike.h"
 
 typedef struct {
     s16 startFrame;

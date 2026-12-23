@@ -3,7 +3,6 @@
 #include "weapon_model.h"
 
 #define ROUNDS_START 42
-#define TABLE_SIZE 16
 #define WEAPON_HAND 11 // of boneIndices
 
 // The rest of the time line, in frames
@@ -30,7 +29,6 @@ typedef struct {
     u8 padE[0x66];
 } MagicActorState;
 
-extern Bushin2Effect g_BattleEffectSlots[];
 extern MagicActorState g_BattleActorStates[];
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
@@ -121,7 +119,7 @@ void MagicUpdateBushin(void) {
     s32 flag;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* child;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s16 distance; // or an angle, or a size
     s16 count;
     s16 i;
@@ -215,9 +213,9 @@ void MagicUpdateBushin(void) {
         MagicSpawnBushinSparks(&offset, 200, -100, 4);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
-        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = g_MagicTarget;
-        event->hit = g_MagicRound;
+        event->u.hit = g_MagicRound;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnHitSprites)];
         child->target = g_MagicTarget;
         child->scale = g_MagicHitScales[g_MagicRound];

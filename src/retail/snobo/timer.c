@@ -94,17 +94,17 @@ SnowTime SnowTickTimer(SnowTime time) {
 }
 
 // Converts a number to decimal digits of four bits each.
-u16 SnowToBcd(u16 mask) {
+u16 SnowToBcd(u16 value) {
     u16 res;
     u16* tbl;
 
     res = 0;
     tbl = g_SnowBitTable;
-    while (mask != 0) {
-        if (mask & 1) {
+    while (value != 0) {
+        if (value & 1) {
             res = SnowAddBcd(res, *tbl);
         }
-        mask >>= 1;
+        value >>= 1;
         tbl++;
     }
     return res;

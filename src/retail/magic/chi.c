@@ -20,7 +20,7 @@ void MagicDrawBattleImpact(void);
 // The caster is put beside a target, anywhere around it, before every hit.
 void MagicUpdateDash(void) {
     MagicDashEffect* effect = CURRENT_EFFECT;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     SVECTOR* targetPos;
     s16 angle;
     s16 distance;
@@ -53,9 +53,9 @@ void MagicUpdateDash(void) {
             g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
-        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = g_MagicTarget;
-        event->hit = g_MagicRound;
+        event->u.hit = g_MagicRound;
         BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0],
                               &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBattleImpact)].pos);
         g_AkaoCmd.opcode = AKAO_PLAY_TWO_SOUNDS;

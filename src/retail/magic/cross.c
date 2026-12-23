@@ -131,7 +131,7 @@ void MagicDrawCrystal(void) {
     }
 }
 
-// Lights and crystals rain down between the targets, then flashes surround each of them.
+// Lights and crystals rain down around the middle of the targets, then flashes surround each of them.
 void MagicUpdateCross(void) {
     MagicCrossEffect* effect = CURRENT_EFFECT;
     MagicCrossEffect* child;

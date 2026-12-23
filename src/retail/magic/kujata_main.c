@@ -1,18 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-#define KUJATA_ACTOR 3 // the model of the summon
+#define ALL_ENEMIES 0x3F0 // the bits of the actors 4 to 9
 
-typedef union {
-    EffectModelStartEvent start;
-    LoadFileEvent load;
-} KujataEvent;
+#define KUJATA_ACTOR 3 // the model of the summon
 
 // The whole summon, one act after another.
 void MagicUpdateAttack(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
-    KujataEvent* event;
+    BattleEvent* event;
     s32* parts;
     s32 frame;
     s32 i;
@@ -82,9 +79,9 @@ void MagicUpdateAttack(void) {
                 BattleEffectRegister(MagicDrawSmoke);
             }
             if (frame == 0) {
-                event = (KujataEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->load.file = 4;
-                event->load.buffer = g_MagicTimData;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = 4;
+                event->buffer = g_MagicTimData;
             }
             if (frame == 15) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x275, 0x276, 0x277);
@@ -104,14 +101,14 @@ void MagicUpdateAttack(void) {
                 BattleEffectRegister(MagicSpawnBolts);
             }
             if (frame == 14) {
-                event = (KujataEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 SetRotMatrix(&g_MagicPlace);
                 SetTransMatrix(&g_MagicPlace);
                 RotTrans(&g_MagicBodyStart, &g_MagicBodyStartWork->pos, &g_MagicBodyStartWork->flag);
-                event->start.Pos.vx = g_MagicBodyStartWork->pos.vx;
-                event->start.Pos.vy = g_MagicBodyStartWork->pos.vy;
-                event->start.Pos.vz = g_MagicBodyStartWork->pos.vz;
-                event->start.RotY = g_MagicPlaceAngle.vy + 0x800;
+                event->pos.vx = g_MagicBodyStartWork->pos.vx;
+                event->pos.vy = g_MagicBodyStartWork->pos.vy;
+                event->pos.vz = g_MagicBodyStartWork->pos.vz;
+                event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
                 g_BattleModels[KUJATA_ACTOR].scale = 0xD00;
             }
         } else if ((frame -= 15) < 30) {
@@ -122,7 +119,7 @@ void MagicUpdateAttack(void) {
         } else if ((frame -= 30) < 45) {
             if (frame == 0) {
                 BattleEffectRegister(MagicUpdateWave);
-                MagicAnimationRegister(0x3F0, 0, 0, MagicStartFloatOnWave);
+                MagicAnimationRegister(ALL_ENEMIES, 0, 0, MagicStartFloatOnWave);
             }
             if (frame == 8) {
                 MagicSpawnShake(120, 0, 20, 10);

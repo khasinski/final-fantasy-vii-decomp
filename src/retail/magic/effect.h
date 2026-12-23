@@ -16,16 +16,24 @@ extern u8 g_BattleStageHideFlags;
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
-// Place and turn of a model. The original adds the offset of the model to the address of the field in the first one.
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
-#define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
+// Place and turn of a model
+#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
+#define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
 
-// What BattleEventQueuePush returns for BATTLE_EVENT_LOAD_FILE: a file of the effect is read while the effect runs.
+// An entry of g_BattleEffectSlots for an effect that keeps only the two fields every effect has.
 typedef struct {
-    s16 pad00[6];
-    u_long* buffer;
-    s16 file;
-} LoadFileEvent;
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[14];
+} EffectSlot;
+
+// ... or these two and a place.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C[10];
+} EffectPosSlot;
 
 // Flags of RotTransPers and its like: a depth is out of range, the point is behind or too close to the camera.
 #define GTE_CLIP_FLAGS 0x60000
@@ -42,13 +50,6 @@ typedef struct {
 // the one that is added before them restores what the next ones expect.
 #define BLEND_ADD 0x20
 #define BLEND_SUBTRACT 0x40
-
-// What BattleEventQueuePush returns for BATTLE_EVENT_TARGET_SEQUENCE: one of several hits on a target.
-typedef struct {
-    s16 target;
-    s16 pad02[7];
-    s16 hit;
-} TargetSequenceEvent;
 
 // A model that is drawn at once is described in the scratchpad.
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)

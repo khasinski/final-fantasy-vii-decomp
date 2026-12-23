@@ -1,20 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} TuponFarColorEffect;
-
-extern TuponFarColorEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 
 #define FAR_COLOR_COUNT 6
 #define FAR_COLOR_FRAMES 16
 
 // Blends the stage's far colour through a cycle of six colours, 16 frames each.
 void MagicCycleFarColor(void) {
-    TuponFarColorEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s16 frame;
     s32 t;
     s16 from;

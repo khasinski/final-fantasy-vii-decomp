@@ -2,6 +2,8 @@
 #include "jaki.h"
 
 #define PARTICLE_COUNT 150
+#define SPAWN_FRAMES 15 // also the frame of the hit
+#define PARTICLE_FLIGHT 5 // frames
 
 typedef struct {
     s16 startFrame; // of a particle: its picture
@@ -12,6 +14,21 @@ typedef struct {
     s16 size;
     s16 pad1A;
 } MagicParticle;
+
+// Scratchpad work areas
+typedef struct {
+    MATRIX matrix;
+    VECTOR scale;
+} MagicStreakWork;
+
+#define STREAK_WORK ((MagicStreakWork*)0x1F800000)
+
+typedef struct {
+    SVECTOR vector; // rotation, then velocity
+    MATRIX matrix;
+} MagicSpawnWork;
+
+#define SPAWN_WORK ((MagicSpawnWork*)0x1F800000)
 
 extern void (*g_MagicParticleTasks[PARTICLE_COUNT])(MagicParticle*);
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
@@ -28,7 +45,7 @@ void MagicClearParticles(void) {
     s32 i;
 
     for (i = PARTICLE_COUNT - 1; i >= 0; i--) {
-        g_MagicParticleTasks[i] = 0;
+        g_MagicParticleTasks[i] = NULL;
     }
 }
 
@@ -36,14 +53,14 @@ MagicParticle* MagicAddParticle(void (*task)(MagicParticle*)) {
     s32 i;
 
     for (i = 0; i < PARTICLE_COUNT; i++) {
-        if (g_MagicParticleTasks[i] == 0) {
+        if (g_MagicParticleTasks[i] == NULL) {
             g_MagicParticleTasks[i] = task;
             g_MagicParticles[i].startFrame = 0;
             g_MagicParticles[i].frame = 0;
             return &g_MagicParticles[i];
         }
     }
-    return 0;
+    return NULL;
 }
 
 void MagicUpdateParticles(void) {
@@ -53,10 +70,10 @@ void MagicUpdateParticles(void) {
 
     count = 0;
     for (i = 0; i < PARTICLE_COUNT; i++) {
-        if (g_MagicParticleTasks[i] != 0) {
+        if (g_MagicParticleTasks[i] != NULL) {
             g_MagicParticleTasks[i](&g_MagicParticles[i]);
             if (g_MagicParticles[i].startFrame == EFFECT_DONE) {
-                g_MagicParticleTasks[i] = 0;
+                g_MagicParticleTasks[i] = NULL;
             } else {
                 count++;
             }
@@ -89,8 +106,8 @@ void MagicDrawSpark(MagicParticle* spark) {
 }
 
 void MagicDrawStreak(MagicParticle* streak) {
-    MATRIX* matrix = (MATRIX*)0x1F800000;
-    VECTOR* scale = (VECTOR*)0x1F800020;
+    MATRIX* matrix = &STREAK_WORK->matrix;
+    VECTOR* scale = &STREAK_WORK->scale;
     s32 frame;
 
     frame = streak->frame;
@@ -118,57 +135,46 @@ void MagicDrawStreak(MagicParticle* streak) {
     streak->pos.vz += streak->velocity.vz;
 }
 
+// Puts a particle at a random place around the target and lets it fly inwards.
+#define PLACE_PARTICLE(particle)                                                                                       \
+    vector->vx = 0;                                                                                                    \
+    vector->vy = rand() & 0xFFF;                                                                                       \
+    vector->vz = -(rand() & 0x7FF);                                                                                    \
+    RotMatrixYXZ(vector, matrix);                                                                                      \
+    vector->vx = rand() % 500 + 500;                                                                                   \
+    vector->vy = 0;                                                                                                    \
+    vector->vz = 0;                                                                                                    \
+    ApplyMatrixSV(matrix, vector, vector);                                                                             \
+    particle->pos.vx = effect->pos.vx + vector->vx * PARTICLE_FLIGHT;                                                  \
+    particle->pos.vy = effect->pos.vy + vector->vy * PARTICLE_FLIGHT;                                                  \
+    particle->pos.vz = effect->pos.vz + vector->vz * PARTICLE_FLIGHT;                                                  \
+    particle->velocity.vx = -vector->vx;                                                                               \
+    particle->velocity.vy = -vector->vy;                                                                               \
+    particle->velocity.vz = -vector->vz;                                                                               \
+    particle->size = rand() % 4096 + 0x1000;                                                                           \
+    particle->startFrame = rand() % 3
+
 // Sparks and streaks fly in towards the target from all sides.
 void MagicSpawnParticles(void) {
     MagicJakiEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
-    SVECTOR* vector = (SVECTOR*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800008;
+    SVECTOR* vector = &SPAWN_WORK->vector;
+    MATRIX* matrix = &SPAWN_WORK->matrix;
     s32 i;
 
     for (i = 0; i < g_MagicSparkCount; i++) {
         particle = MagicAddParticle(MagicDrawSpark);
-        vector->vx = 0;
-        vector->vy = rand() & 0xFFF;
-        vector->vz = -(rand() & 0x7FF);
-        RotMatrixYXZ(vector, matrix);
-        vector->vx = rand() % 500 + 500;
-        vector->vy = 0;
-        vector->vz = 0;
-        ApplyMatrixSV(matrix, vector, vector);
-        particle->pos.vx = effect->pos.vx + vector->vx * 5;
-        particle->pos.vy = effect->pos.vy + vector->vy * 5;
-        particle->pos.vz = effect->pos.vz + vector->vz * 5;
-        particle->velocity.vx = -vector->vx;
-        particle->velocity.vy = -vector->vy;
-        particle->velocity.vz = -vector->vz;
-        particle->size = rand() % 4096 + 0x1000;
-        particle->startFrame = rand() % 3;
+        PLACE_PARTICLE(particle);
     }
     for (i = 0; i < g_MagicStreakCount; i++) {
         particle = MagicAddParticle(MagicDrawStreak);
-        vector->vx = 0;
-        vector->vy = rand() & 0xFFF;
-        vector->vz = -(rand() & 0x7FF);
-        RotMatrixYXZ(vector, matrix);
-        vector->vx = rand() % 500 + 500;
-        vector->vy = 0;
-        vector->vz = 0;
-        ApplyMatrixSV(matrix, vector, vector);
-        particle->pos.vx = effect->pos.vx + vector->vx * 5;
-        particle->pos.vy = effect->pos.vy + vector->vy * 5;
-        particle->pos.vz = effect->pos.vz + vector->vz * 5;
-        particle->velocity.vx = -vector->vx;
-        particle->velocity.vy = -vector->vy;
-        particle->velocity.vz = -vector->vz;
-        particle->size = rand() % 4096 + 0x1000;
-        particle->startFrame = rand() % 3;
+        PLACE_PARTICLE(particle);
         BattleMatrixFromDirection(vector, matrix);
         MulMatrix0(matrix, &g_MagicStreakTurn, &g_MagicMatrices[g_MagicNextMatrix]);
         particle->matrix = &g_MagicMatrices[g_MagicNextMatrix];
         g_MagicNextMatrix = (g_MagicNextMatrix + 1) % PARTICLE_COUNT;
     }
-    if (++effect->frame >= 15) {
+    if (++effect->frame >= SPAWN_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -181,10 +187,10 @@ void MagicUpdateTarget(void) {
         spawner = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnParticles)];
         spawner->pos = effect->pos;
     }
-    if (effect->frame == 15) {
+    if (effect->frame == SPAWN_FRAMES) {
         BattleQueueTargetImpact(effect->startFrame);
     }
-    if (effect->frame == 35) {
+    if (effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

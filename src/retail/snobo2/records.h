@@ -3,6 +3,19 @@
 
 #include "../snobo/run_time.h"
 
+// The lines of the score. The best one so far comes after them on the screen.
+enum {
+    SNOW_SCORE_TECHNIQUE,
+    SNOW_SCORE_TIME,
+    SNOW_SCORE_BALLOONS,
+    SNOW_SCORE_TOTAL,
+    SNOW_SCORE_COUNT,
+    SNOW_SCORE_BEST = SNOW_SCORE_COUNT,
+    SNOW_SCORE_LINES
+};
+
+extern s16 g_SnowScore[SNOW_SCORE_COUNT];
+
 #define SNOW_COURSES 3
 #define SNOW_RANKS 5
 

@@ -186,7 +186,7 @@ void MagicDrawFountain(void) {
     }
 }
 
-// One sprite of the jet; the last one breaks on the target.
+// One sprite of the jet; the first of every frame breaks on the target.
 void MagicDrawJet(void) {
 #ifdef RETAIL_JP
     SVECTOR unused; // the original reserves this space

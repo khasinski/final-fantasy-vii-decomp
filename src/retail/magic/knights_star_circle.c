@@ -1,20 +1,23 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_attack.h"
 
+#define STAR_COUNT 16
+#define CIRCLE_FRAMES 16
+
 extern SpriteRenderDesc g_MagicStar;
 extern KnightOrbitWork* g_MagicStarWork;
 
-// Sixteen sprites on a growing circle; the distance from the scene is stretched four times.
+// Sprites on a growing circle; the distance from the scene is stretched four times.
 void MagicDrawStarCircle(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     MATRIX* m;
     s32 radius;
     s32 i;
 
-    radius = LERP(0, 5000, MagicEaseCamera((effect->frame << 12) / 15, 0x3FF));
+    radius = LERP(0, 5000, MagicEaseCamera((effect->frame << 12) / (CIRCLE_FRAMES - 1), 0x3FF));
     g_MagicStar.frameIndex = effect->frame;
     RotMatrixYXZ(&effect->rot, &g_MagicStarWork->mat);
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < STAR_COUNT; i++) {
         g_MagicStarWork->v.vx = (radius * rsin(i << 8)) >> 12;
         g_MagicStarWork->v.vy = 0;
         g_MagicStarWork->v.vz = (radius * rcos(i << 8)) >> 12;
@@ -34,7 +37,7 @@ void MagicDrawStarCircle(void) {
         }
     }
     if (!g_BattlePaused) {
-        if (++effect->frame >= 16) {
+        if (++effect->frame >= CIRCLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

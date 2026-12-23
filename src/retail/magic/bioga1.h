@@ -1,25 +1,17 @@
 #ifndef MAGIC_BIOGA1_H
 #define MAGIC_BIOGA1_H
 
-#include "effect.h"
+#include "bio.h"
 
 // Poison boils up in a dome over the target, while gas in four swaying layers and bubbles rise
 // from it.
-typedef struct {
-    s16 startFrame; // of a layer: which one
-    s16 frame;
-    s16 target;
-    s16 pad6;
-    SVECTOR pos;
-    s16 size;
-    s16 speed;
-    s16 pad14[6];
-} MagicPoisonEffect;
 
 #define DOME_VERTEX_COUNT 326
 #define SHADE_COUNT 15
+#define LAYER_COUNT 4
 
-extern MagicPoisonEffect g_BattleEffectSlots[];
+extern MagicBlobModel* g_MagicLayerModels[LAYER_COUNT];
+extern MagicBlobModel* g_MagicLayerShapes[LAYER_COUNT];
 
 void MagicDrawLayer(void);
 void MagicDrawDome(void);

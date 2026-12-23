@@ -83,6 +83,6 @@ s32 g_QuasarRingModel[] = {
 #include "magic_quasar/g_QuasarRingModel.inc"
 };
 
-s32 g_QuasarUnusedModel1[] = {
-#include "magic_quasar/g_QuasarUnusedModel1.inc"
+s32 g_QuasarUnusedGlowDiscModel[] = {
+#include "magic_quasar/g_QuasarUnusedGlowDiscModel.inc"
 };

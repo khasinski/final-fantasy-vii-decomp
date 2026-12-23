@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_hado/g_MagicTexture.inc"
 };
 
-s32 g_HadoUnusedModel1[] = {
-#include "magic_hado/g_HadoUnusedModel1.inc"
+s32 g_HadoUnusedBallModel[] = {
+#include "magic_hado/g_HadoUnusedBallModel.inc"
 };
 
 s32 g_MagicBeamModel[] = {

@@ -47,7 +47,7 @@ typedef struct {
     s32 swing;
     s32 acceleration;
     s32 swingGrowth;
-    s32 distance;
+    s32 distance; // to the goal, squared
     s32 held; // of Reazer: frames since the bolt was made to linger
     s32 pad1C[2];
     SVECTOR pos;
@@ -56,7 +56,7 @@ typedef struct {
     VECTOR direction; // pad holds the phase of the swing
     VECTOR side;      // pad holds the speed of the phase
     VECTOR aim;       // pad holds how fast that slows down
-    s32 reach;
+    s32 reach; // how near the goal it counts as a hit, squared
     s32 write;
     s32 read;
     SVECTOR trail[MISSILE_TRAIL]; // pad marks the points in use
@@ -92,7 +92,7 @@ typedef struct {
     MATRIX view;
     VECTOR direction;
     s32 padD0[3];
-    s32 length;
+    s32 length; // of the last piece, squared
     VECTOR axis;
 } MagicTubeWork;
 

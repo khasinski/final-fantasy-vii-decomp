@@ -1,9 +1,10 @@
-#ifndef RETAIL_CONDOR_COMBAT_H
-#define RETAIL_CONDOR_COMBAT_H
+#ifndef CONDOR_COMBAT_H
+#define CONDOR_COMBAT_H
 
 #include "condor.h"
 
 // How much of its strength a kind of weapon has against each class of unit, in percent.
+#define CONDOR_CLASSES 20
 #define CONDOR_STRENGTH ((u8*)CONDOR_PART(CONDOR_DATA_STRENGTHS))
 
 static inline s16 CondorFreePopup(void) {
@@ -39,7 +40,7 @@ static inline u8 CondorCalcDamage(CondorUnit* weapon, CondorUnit* target) {
     u8 percent;
 
     table = CONDOR_STRENGTH;
-    percent = table[weapon->unitClass * 20 + target->unitClass];
+    percent = table[weapon->unitClass * CONDOR_CLASSES + target->unitClass];
     if (percent != 0) {
         return weapon->attack * percent / 100;
     }

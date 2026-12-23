@@ -223,7 +223,7 @@ void MagicDrawFlash(void) {
 
 void MagicUpdateDebucho(void) {
     MagicDebuchoEffect* effect = CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -241,11 +241,11 @@ void MagicUpdateDebucho(void) {
             }
         } else if ((frame -= SHADOW_FRAMES) < LOAD_FRAMES) {
             if (frame == LOAD_FRAMES - 1) {
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                event->Pos.vx = 0;
-                event->Pos.vy = -FALL_HEIGHT;
-                event->Pos.vz = g_MagicScene.t[2];
-                event->RotY = g_MagicSceneRotation.vy;
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event->pos.vx = 0;
+                event->pos.vy = -FALL_HEIGHT;
+                event->pos.vz = g_MagicScene.t[2];
+                event->u.rotY = g_MagicSceneRotation.vy;
             }
         } else if ((frame -= LOAD_FRAMES) < DROP_FRAMES) {
             if (frame == 0) {

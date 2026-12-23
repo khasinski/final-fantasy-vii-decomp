@@ -28,11 +28,11 @@ void MagicTifaFinalHeaven(void);
 // Reads the textures of the effect again, some frames after the start. Nothing starts it.
 void MagicQueueVramReload(void) {
     TifaStartEffect* effect = CURRENT_EFFECT;
-    LoadFileEvent* event;
+    BattleEvent* event;
 
     if (effect->frame >= 5) {
-        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->file = TIFA_FILE;
+        event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->u.file = TIFA_FILE;
         event->buffer = g_MagicTexture;
         effect->startFrame = EFFECT_DONE;
     }

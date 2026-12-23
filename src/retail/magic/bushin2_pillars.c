@@ -5,17 +5,6 @@
 #define PILLAR_FADE_FRAME 52
 #define WAVE_FRAMES 16
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[6];
-    s16 scale;
-    s16 pad1A[3];
-} Bushin2PillarEffect;
-
-extern Bushin2PillarEffect g_BattleEffectSlots[];
-
 // One of the two cylinders of the pillar.
 #define DRAW_VORTEX(turn, size)                                                                                        \
     g_MagicPillarRot.vy = effect->frame * (turn);                                                                      \
@@ -32,7 +21,7 @@ extern Bushin2PillarEffect g_BattleEffectSlots[];
 
 // Two cylinders turn around the caster, one inside the other, and throw out sparks.
 void MagicDrawBushinPillar(void) {
-    Bushin2PillarEffect* effect = CURRENT_EFFECT;
+    Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 
@@ -57,7 +46,7 @@ void MagicDrawBushinPillar(void) {
 
 // Spreads on the ground around the caster.
 void MagicDrawBushinWaveA(void) {
-    Bushin2PillarEffect* effect = CURRENT_EFFECT;
+    Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 
@@ -83,7 +72,7 @@ void MagicDrawBushinWaveA(void) {
 
 // Spreads on the ground around a target and fades.
 void MagicDrawBushinWaveB(void) {
-    Bushin2PillarEffect* effect = CURRENT_EFFECT;
+    Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 

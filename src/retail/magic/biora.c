@@ -1,16 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "biora.h"
 
+#define BUBBLE_LEVEL (-0x80)
+
 extern ModelRenderDesc g_MagicBlob;
 extern MATRIX g_MagicBlobMatrix;
-extern SpriteRenderDesc g_MagicSplash;
-extern SpriteRenderDesc g_MagicBubble;
 
 void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
 
 // A blob that swells, wobbles and shrinks. Its vertices sway around their resting places.
 void MagicDrawBlob(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* effect = CURRENT_EFFECT;
     SVECTOR* vertices;
     SVECTOR* shape;
     s32 frame;
@@ -48,45 +48,13 @@ void MagicDrawBlob(void) {
     }
 }
 
-void MagicDrawSplash(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
+#include "bio_splash.c"
 
-    g_MagicSplash.frameIndex = effect->frame;
-    BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (++effect->frame >= 6) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-void MagicDrawBubble(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    s32 frame;
-
-    frame = effect->frame;
-    if (frame < 10) {
-        *(s32*)&g_MagicBubble.color = 0x2C808080;
-    } else if ((frame -= 10) < 10) {
-        g_MagicBubble.color.cd = 0x2E;
-        g_MagicBubble.color.r = g_MagicBubble.color.g = g_MagicBubble.color.b = -(frame * 0x80) / 10 - 0x80;
-    } else {
-        effect->startFrame = EFFECT_DONE;
-        return;
-    }
-    g_MagicBubble.frameIndex = effect->frame % 7;
-    BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->frame++;
-        effect->pos.vy -= effect->speed;
-    }
-}
+#include "bio_bubble.c"
 
 void MagicUpdateBubbles(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* bubble;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* bubble;
 
     if (g_BattlePaused) {
         return;
@@ -105,8 +73,8 @@ void MagicUpdateBubbles(void) {
 }
 
 void MagicUpdateBiora(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* child;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* child;
     s32 unused[2]; // the original reserves this space
 
     if (g_BattlePaused) {
@@ -140,7 +108,7 @@ void MagicUpdateBiora(void) {
 }
 
 void MagicSpawnBiora(s32 target, s32 caster) {
-    MagicBioraEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBiora)];
+    MagicBioEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBiora)];
 
     effect->target = target;
     effect->caster = caster;

@@ -1,18 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[6];
-    s16 shape;
-    s16 pad1A[3];
-} MagicEnergyEffect;
-
-extern MagicEnergyEffect g_BattleEffectSlots[];
-extern MagicEnergyEffect g_BattleDetachedSlots[];
+#include "rmissile.h"
 
 void MagicDrawBattleImpact(void);
 
@@ -28,8 +16,8 @@ void MagicDrawWhirl(void) {
     SVECTOR rotation;
     SVECTOR unused[3]; // the original reserves this space
     VECTOR scale;
-    MagicEnergyEffect* effect = CURRENT_EFFECT;
-    MagicEnergyEffect* dust;
+    MagicMissileEffect* effect = CURRENT_EFFECT;
+    MagicMissileEffect* dust;
     s16 radius;
     s16 angle;
     s16 i;

@@ -1,9 +1,9 @@
 //! PSYQ=3.3
-#include "condor.h"
-
-#define CONDOR_MAP_DEPTH (CONDOR_OT_SIZE - 1) // behind everything
+#include "colors.h"
 
 // The picture of the map, its light and the colors of the units.
+
+#define CONDOR_MAP_DEPTH (CONDOR_OT_SIZE - 1) // behind everything
 
 // The picture of the map is 0x140 by 0x200 and has a texture page for each 0x100 of it. The page
 // has 256 lines, of which the last ones are used for other things.
@@ -11,6 +11,7 @@ s32 CondorDrawMap(u_long* ot) {
     SPRT_16* tile;
     s32 mode;
     s32 bottom;
+    s32 rest;
     s32 top;
     s32 fineX;
     s32 fineY;
@@ -30,10 +31,13 @@ s32 CondorDrawMap(u_long* ot) {
     bottom = 0x100 - (camY & 0xF0);
     fineX = camX & 0xF;
     top = camY & ~0xF;
-    // No effect, but the bytes need it. Certain: the original keeps ~0xF in a register and reads the camera again.
-    // A guess: that an unused comparison like this one is the reason, and what it compares and sets.
-    if ((g_CondorCamY & ~0xF) != top) {
-        camY = g_CondorCamY;
+    // The first value of rest is not used: the second page computes it again. Certain: the original keeps ~0xF in a
+    // register and reads the camera again below, which a condition with a lost result explains. A guess: that it was
+    // the height of the second page, with the first one rounded up to tiles; other conditions give the same bytes.
+    if (((bottom + 0xF) & ~0xF) < 0xE0) {
+        rest = 0xE0 - bottom;
+    } else {
+        rest = 0;
     }
     fineY = g_CondorDrawnCamY & 0xF;
     if (bottom >= 0xE0) {
@@ -75,12 +79,12 @@ s32 CondorDrawMap(u_long* ot) {
         }
     }
     AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode++]);
-    bottom = (top & 0xF0) - 0x20;
-    if (bottom > 0) {
-        if (bottom >= 0xE0) {
-            bottom = 0xE0;
+    rest = (top & 0xF0) - 0x20;
+    if (rest > 0) {
+        if (rest >= 0xE0) {
+            rest = 0xE0;
         }
-        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < bottom; row += 16, y += 16) {
+        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < rest; row += 16, y += 16) {
             v = row;
             if (row == 0x1F0) {
                 v = 0x1EF;
@@ -97,7 +101,7 @@ s32 CondorDrawMap(u_long* ot) {
             }
         }
         AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode++]);
-        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < bottom; row += 16, y += 16) {
+        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < rest; row += 16, y += 16) {
             v = row;
             if (row == 0x1F0) {
                 v = 0x1EF;
@@ -119,7 +123,7 @@ s32 CondorDrawMap(u_long* ot) {
     return 1;
 }
 
-// The current buffer is done. When both are, the next phase becomes the current one.
+// The current buffer is done. When both are, the next light becomes the current one.
 static inline void CondorEndFade(void) {
     if (g_CondorBufIdx == 0) {
         g_CondorBufDirty0 = 0;
@@ -188,8 +192,8 @@ void CondorUpdateColorQueue(void) {
             tri = g_CondorColorQueue[i].tris;
             count = g_CondorColorQueue[i].count;
             shape = g_CondorColorQueue[i].shape;
-            isBlue = count & 0x8000;
-            count &= 0x7FFF;
+            isBlue = count & CONDOR_IS_BLUE;
+            count &= 0xFFFF & ~CONDOR_IS_BLUE;
             if (!isBlue) {
                 for (j = 0; j < count; j++, tri++, shape++) {
                     poly = &tri->polys[g_CondorBufIdx];
@@ -239,8 +243,9 @@ void CondorUpdateColorQueue(void) {
     }
 }
 
+// Plays a sound of the battle in the middle, on a channel from 1 to 4; 0 stops the channel.
 void CondorPlaySound(s16 sound, s16 channel) {
-    g_AkaoCmd.opcode = channel + 0x27;
+    g_AkaoCmd.opcode = channel + CONDOR_SOUND_CHANNEL1 - 1;
     g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;
     g_AkaoCmd.params[1] = sound;
     AkaoExec();

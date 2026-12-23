@@ -2,20 +2,13 @@
 
 #include "effect.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicBlastEffect;
-
-extern MagicBlastEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicBlastRotation;
 extern ModelRenderDesc g_MagicBlast;
 
 // A dome that grows and fades to black in fifteen frames.
 void MagicDrawBlast(void) {
-    MagicBlastEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX world;
     MATRIX view;
     VECTOR scale;

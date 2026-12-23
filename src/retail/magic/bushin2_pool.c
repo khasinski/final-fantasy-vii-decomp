@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
-extern Bushin2Effect g_BattleEffectSlots[];
-
 // Draws the drops until the flash is over.
 void MagicUpdateDrops(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;

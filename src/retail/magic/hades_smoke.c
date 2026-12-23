@@ -7,6 +7,10 @@ extern s32 g_MagicSmokeColors[16];
 extern RECT g_MagicPaletteRect;
 extern s32 g_MagicBurstModel[];
 
+#define SMOKE_FRAMES 16 // of one particle
+#define BURST_FRAMES 14
+#define BURST_FADE 8 // the frame in which a burst begins to go dark
+
 // The smoke that boils out of the cauldron until Hades leaves.
 void MagicUpdateSmoke(void) {
     MATRIX screen;
@@ -19,7 +23,7 @@ void MagicUpdateSmoke(void) {
     s32 angle;
     s32 speed;
 
-    for (i = 0; i < 200; i++) {
+    for (i = 0; i < HADES_SMOKE_COUNT; i++) {
         p = &particles[i];
         if (p->active) {
             g_MagicSmokeDesc.frameIndex = p->frame;
@@ -43,7 +47,7 @@ void MagicUpdateSmoke(void) {
                 if (p->frame < 5) {
                     p->gravity++;
                 }
-                if (p->frame >= 15 || p->scale < 0) {
+                if (p->frame >= SMOKE_FRAMES - 1 || p->scale < 0) {
                     p->active = 0;
                 }
                 p->frame++;
@@ -54,18 +58,18 @@ void MagicUpdateSmoke(void) {
     if (!g_BattlePaused) {
         s32 scale = 3640;
 
-        BattleEnqueueLoadImage(&g_MagicPaletteRect, (u_long*)g_MagicPalettes[slot->frame % 15]);
+        BattleEnqueueLoadImage(&g_MagicPaletteRect, (u_long*)g_MagicPalettes[slot->frame % HADES_SMOKE_PALETTES]);
         if (g_MagicFinished < 0) {
             slot->startFrame = EFFECT_DONE;
         }
         count = rand() % 6 + 6;
         for (i = 0; i < count; i++) {
-            for (j = 0; j < 200; j++) {
+            for (j = 0; j < HADES_SMOKE_COUNT; j++) {
                 if (!particles[j].active) {
                     break;
                 }
             }
-            if (j >= 200) {
+            if (j >= HADES_SMOKE_COUNT) {
                 break;
             }
             particles[j].active = 1;
@@ -92,9 +96,9 @@ void MagicUpdateSmoke(void) {
 void MagicStartSmoke(void) {
     s32 i;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].base.startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->base.startFrame = EFFECT_DONE;
     BattleEffectRegister(MagicUpdateSmoke);
-    for (i = 199; i >= 0; i--) {
+    for (i = HADES_SMOKE_COUNT - 1; i >= 0; i--) {
         g_MagicParticles->smoke[i].active = 0;
     }
 }
@@ -102,18 +106,18 @@ void MagicStartSmoke(void) {
 // Puts the model of Hades on the stage, facing the targets.
 void MagicSpawnModel(void) {
     HadesSmokeEffect* slot;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 z;
 
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->smoke;
         if (slot->frame == 26) {
-            event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->Pos.vx = 0;
-            event->Pos.vy = -440;
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = 0;
+            event->pos.vy = -440;
             z = g_MagicStageMat.t[2];
-            event->Pos.vz = g_MagicStageRot.vy != 0 ? z - 875 : z + 875;
-            event->RotY = g_MagicStageRot.vy;
+            event->pos.vz = g_MagicStageRot.vy != 0 ? z - 875 : z + 875;
+            event->u.rotY = g_MagicStageRot.vy;
             g_BattleModels[EFFECT_MODEL_SLOT].scale = 0xE00;
             BattleEffectRegister(MagicStartSmoke);
             slot->startFrame = EFFECT_DONE;
@@ -148,22 +152,22 @@ void MagicDrawBurst(void) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
 
-    desc = (ModelRenderDesc*)HADES_SCRATCHPAD;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicBurstModel;
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = 0x80;
     desc->tpage = 0x20;
     desc->clut = 0;
-    if (slot->frame >= 8) {
-        desc->color -= (slot->frame - 8) * 21;
+    if (slot->frame >= BURST_FADE) {
+        desc->color -= (slot->frame - BURST_FADE) * 21;
     }
     g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
-    if (slot->frame >= 14) {
+    if (slot->frame >= BURST_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        slot->angle += 0;
+        slot->angle += 0; // the original has this addition: a burst does not turn
         slot->height += slot->heightStep;
         slot->heightStep -= slot->heightStep >> 3;
         slot->frame++;

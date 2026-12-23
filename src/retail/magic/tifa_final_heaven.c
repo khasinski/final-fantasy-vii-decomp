@@ -33,7 +33,7 @@ void MagicTifaFinalHeaven(void) {
     TifaBlastEffect* effect;
     TifaEffect* added;
     TifaEffect* burst;
-    LoadFileEvent* event;
+    BattleEvent* event;
     s32 i;
     s32 value;
     s32 spread;
@@ -103,8 +103,8 @@ void MagicTifaFinalHeaven(void) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
         g_MagicDashStep.vx = (effect->pos.vx - g_MagicCasterPos.vx) / 3;
         g_MagicDashStep.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 3;
-        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->file = TIFA_FILE;
+        event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->u.file = TIFA_FILE;
         event->buffer = g_MagicTexture;
     }
     if (effect->frame >= 68 && effect->frame < 71) {

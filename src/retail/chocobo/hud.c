@@ -33,9 +33,8 @@ void ChocoboDrawHud(void) {
     Chocobo* racer;
     u32 i;
     u32 j;
-    s32 k;
+    s32 k; // Also the top of the gauge: the registers show one variable.
     s16 pos;
-    s32 blink;
 
     // The order is only renewed on every 16th frame. Those who have finished come first.
     if (!(g_ChocoboFrame & 15)) {
@@ -106,7 +105,8 @@ void ChocoboDrawHud(void) {
     for (k = 0; k < NUM_CHOCOBO; k++) {
         // The original draws the sign of the button that ends the race once for every racer.
         if (g_ChocoboCanSkip) {
-            blink = g_ChocoboFrame & 8;
+            s32 blink = g_ChocoboFrame & 8;
+
             ADD_SKIP_SPRITE(0, 8);
             ADD_SKIP_SPRITE(1, 18);
         }
@@ -126,10 +126,10 @@ void ChocoboDrawHud(void) {
             g_ChocoboCurBuf->racerMarkers[k].y2 = g_ChocoboCurBuf->racerMarkers[k].y3 = pos + 43;
             // The marker of the focus racer blinks.
             if (k == g_ChocoboFocusRacer && g_ChocoboFrame & 8) {
-                setRGB0(g_ChocoboCurBuf->racerMarkers + k, g_ChocoboIndicatorColors[k].r, g_ChocoboIndicatorColors[k].g,
+                setRGB0(&g_ChocoboCurBuf->racerMarkers[k], g_ChocoboIndicatorColors[k].r, g_ChocoboIndicatorColors[k].g,
                         g_ChocoboIndicatorColors[k].b);
             } else {
-                setRGB0(g_ChocoboCurBuf->racerMarkers + k, g_ChocoboIndicatorColors[k].r / 2,
+                setRGB0(&g_ChocoboCurBuf->racerMarkers[k], g_ChocoboIndicatorColors[k].r / 2,
                         g_ChocoboIndicatorColors[k].g / 2, g_ChocoboIndicatorColors[k].b / 2);
             }
             if (k == g_ChocoboFocusRacer) {

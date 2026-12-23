@@ -14,19 +14,23 @@ extern VECTOR g_MagicOrbScale;
 #define HEAT_FLASH(level) level, 0, 0
 #endif
 
-// Tint the screen for 32 frames.
+#define FLASH_FRAMES 32
+#define ORB_FRAMES 30
+#define ORB_FADE 15
+
+// Tint the screen for a moment.
 void MagicUpdateFlash(void) {
     MagicHeatEffect* effect = CURRENT_EFFECT;
 
     g_BattlePrim = BattleAddScreenFlash(HEAT_FLASH(g_MagicFlashLevel));
     if (!g_BattlePaused) {
-        if (effect->frame < 16) {
+        if (effect->frame < FLASH_FRAMES / 2) {
             g_MagicFlashLevel += 15;
         }
-        if (effect->frame >= 17) {
+        if (effect->frame >= FLASH_FRAMES / 2 + 1) {
             g_MagicFlashLevel -= 15;
         }
-        if (++effect->frame == 32) {
+        if (++effect->frame == FLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -63,10 +67,10 @@ void MagicDrawOrb(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
-        if (effect->frame >= 15) {
+        if (effect->frame >= ORB_FADE) {
             g_MagicOrbLevel--;
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == ORB_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

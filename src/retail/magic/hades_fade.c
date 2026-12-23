@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
 #include "hades.h"
 
 extern s16 g_BattleSennkokuTargetMask;
@@ -17,10 +16,10 @@ typedef struct {
 #define FADE_STEP 0x180
 
 void MagicHoldTargetMask(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
 
     g_BattleSennkokuTargetMask = 0x140;
-    if (g_BattlePaused == 0) {
+    if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->base;
         slot->frame++;
     }
@@ -28,7 +27,7 @@ void MagicHoldTargetMask(void) {
 
 // Darkens the stage towards the colour of the effect.
 void MagicFadeStageOut(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
     s32 fade;
 
     if (!g_BattlePaused) {
@@ -48,7 +47,7 @@ void MagicFadeStageOut(void) {
 
 // Brings the stage back. The world matrices of the effect are updated here, too.
 void MagicFadeStageIn(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
 
     CompMatrix(&g_BattleWorldView, &g_MagicStageMat, &g_MagicWorldMat);
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);

@@ -10,29 +10,29 @@ BattleScreenRampSlot* g_BattleScreenRamp = 0;
 BattleStageRampSlot* g_BattleStageRamp = 0;
 s32 g_BattleTrailHistoryIndex = 0;
 s32 g_BattleEventTypes[16];
-s16 g_BattleEventArgs[16][10];
+BattleEvent g_BattleEventArgs[16];
 BattleTrailEdge g_BattleTrailHistory[2];
 
 // Adds an event and returns its arguments to fill in.
-s16* BattleEventQueuePush(s32 type) {
+BattleEvent* BattleEventQueuePush(s32 type) {
     s32 index = g_BattleEventWriteIndex;
     s32 next = (index + 1) & 0xF;
 
     g_BattleEventTypes[index] = type;
     g_BattleEventWriteIndex = next;
-    return g_BattleEventArgs[index];
+    return &g_BattleEventArgs[index];
 }
 
 // Returns the type of the next event, 0 when there is none.
-s32 BattleEventQueuePop(s16** args) {
+s32 BattleEventQueuePop(BattleEvent** args) {
     s32 type;
 
     if (g_BattleEventWriteIndex == g_BattleEventReadIndex) {
-        *args = g_BattleEventArgs[(g_BattleEventWriteIndex - 1) & 0xF];
+        *args = &g_BattleEventArgs[(g_BattleEventWriteIndex - 1) & 0xF];
         return 0;
     }
     type = g_BattleEventTypes[g_BattleEventReadIndex];
-    *args = g_BattleEventArgs[g_BattleEventReadIndex];
+    *args = &g_BattleEventArgs[g_BattleEventReadIndex];
     g_BattleEventReadIndex = (g_BattleEventReadIndex + 1) & 0xF;
     return type;
 }
@@ -257,7 +257,7 @@ s32 BattleEntityGetStereoPan(s32 targetMask) {
 
 void BattleQueueTargetImpact(u32 target) {
     s32 isReflected;
-    s16* event;
+    BattleEvent* event;
 
     isReflected = (g_BattleReflectTargetMask >> target) & 1;
     if (isReflected) {
@@ -265,7 +265,7 @@ void BattleQueueTargetImpact(u32 target) {
     } else {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
     }
-    *event = target;
+    event->target = target;
 }
 
 void BattleTargetImpactTick(void) {
@@ -276,7 +276,7 @@ void BattleTargetImpactTick(void) {
             while (!((slot->targetMask >> slot->cursor) & 1)) {
                 slot->cursor++;
             }
-            *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = slot->cursor;
+            BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT)->target = slot->cursor;
             slot->targetMask &= ~(1 << slot->cursor);
             if (slot->targetMask == 0) {
                 slot->cursor = -1;
@@ -299,7 +299,7 @@ s16 interval;
 }
 
 void BattleTargetSequenceTick(void) {
-    s16* event;
+    BattleEvent* event;
     s32 target;
     BattleTargetEventSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor].targetEvent;
 
@@ -310,8 +310,8 @@ void BattleTargetSequenceTick(void) {
                 slot->cursor = -1;
             } else {
                 event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
-                event[0] = target;
-                event[8] = slot->cursor;
+                event->target = target;
+                event->u.hit = slot->cursor;
                 slot->cursor++;
                 if (g_BattleTargetSlots[slot->cursor] == 0xFF) {
                     slot->cursor = -1;

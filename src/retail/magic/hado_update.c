@@ -16,7 +16,13 @@
 #define HADO_FIRST_FRAME 0
 #endif
 
-// Gather the energy, launch the volley on frame 20, scatter sparks off the targets
+#define LAUNCH_FRAME 20
+#define SPARKS_START 37
+#define SPARKS_END 44
+#define IMPACT_FRAME 40
+#define BRIGHTEN_FRAME 54
+
+// Gather the energy, launch the volley, scatter sparks off the targets
 // as it reaches them and shake the camera until the end.
 void MagicUpdateHado(void) {
     MagicHadoEffect* effect = CURRENT_EFFECT;
@@ -30,15 +36,15 @@ void MagicUpdateHado(void) {
     if (!g_BattlePaused) {
         if (effect->frame == HADO_FIRST_FRAME) {
 #ifdef HADO_LATE_AIM
-            BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[8], &effect->pos);
+            BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[HADO_BONE], &effect->pos);
             offset.vx = g_MagicCenter.vx - effect->pos.vx;
             offset.vy = g_MagicCenter.vy - effect->pos.vy;
             offset.vz = g_MagicCenter.vz - effect->pos.vz;
             BattleMatrixFromDirection(&offset, &g_MagicBurstBasis);
             VectorNormalSS(&offset, &offset);
-            effect->velocity.vx = (offset.vx * 600) >> 12;
-            effect->velocity.vy = (offset.vy * 600) >> 12;
-            effect->velocity.vz = (offset.vz * 600) >> 12;
+            effect->velocity.vx = (offset.vx * VOLLEY_SPEED) >> 12;
+            effect->velocity.vy = (offset.vy * VOLLEY_SPEED) >> 12;
+            effect->velocity.vz = (offset.vz * VOLLEY_SPEED) >> 12;
 #endif
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             child->pos.vx = effect->pos.vx;
@@ -50,7 +56,7 @@ void MagicUpdateHado(void) {
             child->pos.vz = effect->pos.vz;
             BattlePlaySoundAtActor(0x174, effect->caster, 0x40);
         }
-        if (effect->frame == 20) {
+        if (effect->frame == LAUNCH_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPlume)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
@@ -64,13 +70,13 @@ void MagicUpdateHado(void) {
             child->velocity.vz = effect->velocity.vz;
             BattlePlaySoundAtActor(HADO_LAUNCH_SOUND, effect->caster, 0x40);
         }
-        if (effect->frame == 20) {
+        if (effect->frame == LAUNCH_FRAME) {
             BattleEffectRegister(MagicDrawFlare);
         }
-        if (effect->frame == 54) {
+        if (effect->frame == BRIGHTEN_FRAME) {
             BattleFixedPointRampUpdateInit(0, 16);
         }
-        if (effect->frame >= 37 && effect->frame < 44) {
+        if (effect->frame >= SPARKS_START && effect->frame < SPARKS_END) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawDrift)];
@@ -88,7 +94,7 @@ void MagicUpdateHado(void) {
                 }
             }
         }
-        if (effect->frame == 40) {
+        if (effect->frame == IMPACT_FRAME) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     BattleQueueTargetImpact(i);
@@ -98,7 +104,7 @@ void MagicUpdateHado(void) {
             BattlePlaySoundAtActor(0xFA, -1, 0x40);
 #endif
         }
-        if (effect->frame >= 21) {
+        if (effect->frame > LAUNCH_FRAME) {
             g_BattleCameraTarget.vy += 16 - effect->frame % 2 * 32;
         }
         if (++effect->frame == HADO_FRAMES) {

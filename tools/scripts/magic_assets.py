@@ -12,14 +12,15 @@ import re
 import struct
 import sys
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
 from extract_assets import SIZES, layout_of, place_assets, unit_parts
 from retail_match import map_symbols
 
 VERSIONS = ("USA", "PAL", "PAL_FR", "PAL_DE", "PAL_ES", "JP_INT", "JP")
-LISTING = Path("configs/retail/assets.txt")
-SOURCES = Path("configs/retail/data.txt")
+ASSET_LIST = Path("configs/retail/assets.txt")
+DATA_LIST = Path("configs/retail/data.txt")
 BEGIN = "# Battle effects, written by tools/scripts/magic_assets.py"
 # Type of the C variable and the start of its definition. A shape is a list of vertices.
 TYPES = {
@@ -29,6 +30,29 @@ TYPES = {
     "unit": ("s32", "s32"),
     "shape": ("s16*4", "SVECTOR"),
     "animation": ("u8", "u8"),
+}
+# Models that matched code does not name, called after what they show, by the name they would get without this.
+# "Unused" stays where no matched code reads them. The comments say how the content is known.
+RECOGNIZED = {
+    "g_BlasterUnusedModel1": "g_BlasterUnusedGlowDiscModel",  # flat, bright in the middle, black at the edge
+    "g_Bushin2UnusedModel1": "g_Bushin2UnusedRingModel",  # flat with a hole, white inside, black outside
+    "g_EnergyUnusedModel1": "g_EnergyUnusedBallModel",  # the vertices of g_HoDenBallModel
+    "g_EraveUnusedModel1": "g_EraveUnusedRimModel",  # a ring of ground, raised between its two edges
+    "g_Geki2UnusedModel1": "g_Geki2UnusedCylinderModel",  # open, as wide as the domes
+    "g_HadoUnusedModel1": "g_HadoUnusedBallModel",  # the same bytes as in energy
+    "g_Hari1000UnusedModel1": "g_Hari1000NeedleModel",  # NEEDLE_MODEL of hari1000.c, in front of the picture
+    "g_KnightsUnusedModel1": "g_KnightsUnusedSquareAModel",  # flat, four by four faces with a picture
+    "g_KnightsUnusedModel2": "g_KnightsUnusedSquareBModel",  # the same with another picture
+    "g_LamuUnusedModel1": "g_LamuUnusedStoneModel",  # the picture and palette of g_LamuStoneModel
+    "g_NapalmUnusedModel3": "g_NapalmUnusedBurstModel",  # the vertices of g_BlasterBurstModel
+    "g_NorthernUnusedModel1": "g_NorthernUnusedGlowDiscModel",
+    "g_QuasarUnusedModel1": "g_QuasarUnusedGlowDiscModel",
+    "g_RivaUnusedShape1": "g_RivaUnusedTidalRestShape",  # the vertices of g_RivaTidalWaveModel itself
+    "g_SivaUnusedModel1": "g_SivaUnusedSnowflakeModel",  # the faces, picture and palette of the used one
+    "g_SlowUnusedShape1": "g_SlowUnusedClosedShape",  # the vertices of g_MagicClosedClock
+    "g_SouthernUnusedModel1": "g_SouthernUnusedGlowDiscModel",  # the same bytes as in northern
+    "g_TifaUnusedModel1": "g_TifaUnusedGlareModel",  # the same bytes as g_Odin1GlareModel
+    "g_TitanUnusedModel1": "g_TitanUnusedRockModel",  # the picture of g_TitanRockModel, the faces of other rocks
 }
 SHAPE = re.compile(r"Vert|Shape|Ground(From|To)|Terrain|Beam(Thin|Wide)|Wave(From|To)$")
 ANIMATION = re.compile(r"Anim$")
@@ -197,7 +221,8 @@ class Asset:
         elif inside and kind == "model":  # the code only uses its vertices
             self.name = min(inside) + "Model"
         else:
-            self.name = f"g_{prefix}Unused{kind.capitalize()}{number}"
+            name = f"g_{prefix}Unused{kind.capitalize()}{number}"
+            self.name = RECOGNIZED.get(name, name)
         self.places = self.find_places(overlay)
 
     def find_places(self, overlay):
@@ -277,9 +302,10 @@ def describe(module, versions):
         groups.setdefault(tuple((a.name, a.kind) for a in assets), {})[version] = assets
     everyone = list(versions)
     rows = [row for group in groups.values() for row in rows_of(module, group, everyone)]
+    effect = module.removeprefix("magic_")
     source = [
         "//! PSYQ=3.3 CC1=2.6.3",
-        f"// The pictures, models and animations of the effect {module.removeprefix('magic_')}, extracted from the disc.",
+        f"// The pictures, models and animations of the effect {effect}, extracted from the disc.",
         "#include <libgte.h>",
         '#include "common.h"',
         "",
@@ -316,6 +342,32 @@ def check(module, version, overlay, assets, rows):
             raise ValueError(f"{module} {version}: overlapping ranges at {start:#x}")
 
 
+@cache
+def source_words(path):
+    """Words of a source and of the headers next to it. A name that a macro puts together counts as its prefix."""
+    if not path.is_file():
+        return frozenset()
+    text = path.read_text()
+    words = set(re.findall(r"\w+", text))
+    for name in re.findall(r'#include "([^"]+\.[ch])"', text):
+        words |= source_words((path.parent / name).resolve())
+    return frozenset(words)
+
+
+def stale_rows(lines, units, folder=Path("src/retail/magic")):
+    """Rows of effects whose place is a name that no unit of the effect has, for example after a rename."""
+    stale = []
+    for line in lines:
+        row = line.split("#")[0].split()
+        if not row or row[0] not in units or row[2][0] not in "@*":
+            continue
+        name = row[5] if row[2] == "@" else re.match(r"\*+(\w+)", row[2])[1]
+        words = set().union(*(source_words(folder / f"{unit}.c") for unit in units[row[0]]))
+        if name not in words and name.rstrip("0123456789") not in words:
+            stale.append(line)
+    return stale
+
+
 def main():
     folder = Path(sys.argv[1])
     write = "--write" in sys.argv
@@ -348,16 +400,16 @@ def main():
     print(f"{len(listing) - 1} rows, {len(sources)} sources")
     if not write:
         return
-    text = LISTING.read_text().split(BEGIN)[0].rstrip("\n")
-    LISTING.write_text(text + "\n\n" + "\n".join(listing) + "\n")
-    known = SOURCES.read_text().splitlines()
+    text = ASSET_LIST.read_text().split(BEGIN)[0].rstrip("\n")
+    ASSET_LIST.write_text(text + "\n\n" + "\n".join(listing) + "\n")
+    known = DATA_LIST.read_text().splitlines()
     for path, source in sources.items():
         Path(path).parent.mkdir(exist_ok=True)
         Path(path).write_text(source)
         if path not in known:
             near = [i for i, line in enumerate(known) if line.startswith(str(Path(path).parent) + "/")]
             known.insert(near[0] if near else len(known), path)
-    SOURCES.write_text("\n".join(known) + "\n")
+    DATA_LIST.write_text("\n".join(known) + "\n")
 
 
 if __name__ == "__main__":
