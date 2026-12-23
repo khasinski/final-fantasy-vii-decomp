@@ -8,14 +8,14 @@ extern u32 g_SnowPressedButtons;
 extern u32 g_SnowRepeatButtons;
 extern s32 g_SnowRepeatTimer;
 
-u32 PadRead(s32 id);
+u32 InputReadPadsRaw(s32 id);
 
 void SnowReadPad(void) {
     u32 buttons;
     u32 prev;
 
     g_SnowPrevButtons = g_SnowButtons;
-    buttons = PadRead(0);
+    buttons = InputReadPadsRaw(0);
     prev = g_SnowPrevButtons;
     g_SnowButtons = buttons;
     g_SnowPressedButtons = (prev ^ buttons) & buttons;

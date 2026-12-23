@@ -1,0 +1,102 @@
+//! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "sections.h"
+
+#include <libgte.h>
+
+extern SnowPropInit g_SnowCirclerInit;
+extern SnowPropInit g_SnowHovererInit;
+
+s32 SnowFlyerHit(SnowProp* prop);
+void SnowFlyerLeave(SnowProp* prop);
+
+void SnowSpawnCircler(s16 section, SnowKindSpot* spot) {
+    SnowProp* prop;
+
+    if (!g_Snow2FinishFlag) {
+        SnowPlaceInit(&g_SnowCirclerInit, section, (SnowSpot*)spot);
+        prop = SnowSpawnPropAs(section, &g_SnowCirclerInit, SNOW_PROP_ACTIVE);
+        prop->bounces = spot->kind;
+        prop->init.param[0] = prop->init.pos.x;
+        prop->init.param[1] = prop->init.pos.z;
+        prop->init.param[2] = prop->init.pos.y - 0x60000;
+    }
+}
+
+void SnowCircler(SnowProp* prop) {
+    s32 angle;
+
+    if (!SnowFlyerHit(prop)) {
+        angle = (prop->phase << 5) + prop->bounces;
+        prop->init.pos.x = rsin(angle) * 0x1C0 + prop->init.param[0];
+        prop->init.pos.z = rcos(angle) * 0x1C0 + prop->init.param[1];
+        prop->init.pos.y = 0;
+        prop->init.rot.vy += 0x20;
+        prop->init.rot.pad = 0;
+        prop->init.pos.y = (rsin((prop->phase << 6) + prop->bounces) << 6) + prop->init.param[2];
+        prop->phase++;
+    }
+}
+
+// Tells whether the prop has stopped flying its usual way.
+inline s32 SnowFlyerHit(SnowProp* prop) {
+    if (prop->timer) {
+        if (prop->timer++ > 60) {
+            if (prop->fade++ > 30) {
+                prop->active = 0;
+                return 1;
+            }
+        }
+    } else if (prop->hitFlags) {
+        if (prop->hitFlags & 2) {
+            prop->timer = 0;
+            prop->init.hitRadius = 0;
+            prop->velX = prop->hitVx;
+            prop->velZ = prop->hitVz;
+            prop->init.update = SnowFlyerLeave;
+            SnoboPlayChannelSfx(2, 0x10C, 0);
+            return 1;
+        }
+        prop->timer = 1;
+    }
+    return 0;
+}
+
+// Spins faster and faster while it rises.
+void SnowFlyerLeave(SnowProp* prop) {
+    if (prop->timer++ > 60) {
+        if (prop->fade++ > 30) {
+            prop->active = 0;
+        }
+    }
+    prop->init.pos.x += prop->velX;
+    prop->init.pos.z += prop->velZ;
+    prop->velY -= 0xC00;
+    prop->init.pos.y = prop->velY + prop->init.pos.y;
+    prop->init.rot.pad = 0;
+    prop->init.rot.vy += prop->init.param[3];
+    if (prop->init.param[3] < 0) {
+        prop->init.param[3] -= 4;
+    } else {
+        prop->init.param[3] += 4;
+    }
+}
+
+void SnowSpawnHoverer(s16 section, SnowHovererSpot* spot) {
+    SnowProp* prop;
+
+    if (!g_Snow2FinishFlag) {
+        SnowPlaceInit(&g_SnowHovererInit, section, (SnowSpot*)spot);
+        prop = SnowSpawnPropAs(section, &g_SnowHovererInit, SNOW_PROP_ACTIVE);
+        prop->bounces = spot->phase;
+        prop->init.param[3] = spot->spin;
+        prop->init.param[2] = prop->init.pos.y - (spot->height << 12);
+    }
+}
+
+void SnowHoverer(SnowProp* prop) {
+    if (!SnowFlyerHit(prop)) {
+        prop->init.pos.y = (rsin((prop->phase++ << 5) + prop->bounces) << 5) + prop->init.param[2];
+        prop->init.rot.pad = 0;
+        prop->init.rot.vy += prop->init.param[3];
+    }
+}

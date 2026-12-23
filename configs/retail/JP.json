@@ -644,6 +644,48 @@
         "_gp": "0x80062b0c"
       }
     },
+    "src/PREVIEWS/overlays/batres/batres.c": {
+      "size": 6688,
+      "addresses": {
+        ".text": "0x801b0000",
+        "BattleActionQueueAdd": "0x800a32bc",
+        "BattleBannerSetMessage": "0x800dd37c",
+        "BattleGetRndItemIdForSteal": "0x800b1668",
+        "BattleGiveApToEquippedMateria": "0x800a4cc4",
+        "BattleQueueEvent": "0x800a7688",
+        "BattleQueueMessage": "0x800b17c4",
+        "BattleReleaseUnitReservedItems": "0x800a5998",
+        "BattleRunFrame": "0x800a3474",
+        "BattleRunUnitScript": "0x800a6320",
+        "BattleStopAllSounds": "0x800bc0e4",
+        "Savemap": "0x8009ae7c",
+        "SysCountActiveBits": "0x80014978",
+        "SysGetLimitCmdId": "0x80015a54",
+        "SysGetRandomByteFromTable": "0x80014a90",
+        "SysLoadNextModule": "0x80014474",
+        "SysMenuInitBattleResult": "0x80022c5c",
+        "SysResetObtainedMateria": "0x80025334",
+        "SysResultsExpInit": "0x80015540",
+        "g_ActiveCharacters": "0x8009bfe4",
+        "g_BatresShared": "0x80074cbc",
+        "g_BattleData": "0x80163688",
+        "g_BattleGameOverMusicPending": "0x80163bfc",
+        "g_BattleItemList": "0x80167234",
+        "g_BattleParams": "0x8006f774",
+        "g_BattlePartyIDs": "0x8016380c",
+        "g_BattleRewards": "0x8009bf70",
+        "g_BattleSquareSavedMember": "0x801679b4",
+        "g_BattleState": "0x800f843c",
+        "g_BattleVictoryMusicPending": "0x800fa750",
+        "g_BattleWork": "0x800f5e84",
+        "g_CharacterTable": "0x80080a00",
+        "g_GilRate": "0x80062ce0",
+        "g_MateriaData": "0x80072088",
+        "g_StatGrowthCurves": "0x80080c1c",
+        "g_StatGrowthRolls": "0x80080bf8",
+        "g_VSyncRenderMode": "0x8009456c"
+      }
+    },
     "src/PREVIEWS/overlays/battle/battle.c": {
       "size": 7044,
       "addresses": {
@@ -3887,7 +3929,7 @@
       "addresses": {
         ".text": "0x800a1b94",
         "AddPrim": "0x80046534",
-        "RotAverage3": "0x8003bbac",
+        "RotAverageNclip3": "0x8003bbac",
         "RotAverageNclip4": "0x8003bc3c",
         "g_CondorCurBufPtr": "0x80129e80",
         "g_CondorDebugTriIdx": "0x8012c340",
@@ -3902,11 +3944,11 @@
         ".text": "0x800b6c44",
         "CondorCheckOverlayBusy": "0x8001c694",
         "CondorInitHudSprites": "0x800b7014",
-        "CondorStepOverlay": "0x8003cc8c",
         "CondorSubmitSound": "0x8002d8d8",
         "CondorUpdateFrame": "0x800b7a38",
         "DrawSync": "0x80043b78",
         "SetDispMask": "0x80043adc",
+        "VSync": "0x8003cc8c",
         "g_CondorMode": "0x8012c348",
         "g_CondorSavedUnits": "0x800be760",
         "g_CondorSoundCmd": "0x80098798",
@@ -4126,6 +4168,7 @@
       "addresses": {
         ".text": "0x800a61f0",
         "AddPrim": "0x80046534",
+        "GetGraphType": "0x80043a60",
         "SetDrawMode": "0x80044808",
         "SnoboGetFadeBlendMode": "0x80043a60",
         "g_SnoboPrimPtr": "0x80105364"
@@ -4217,7 +4260,7 @@
       "size": 164,
       "addresses": {
         ".text": "0x800a1470",
-        "PadRead": "0x8001c694",
+        "InputReadPadsRaw": "0x8001c694",
         "g_SnowButtons": "0x80105378",
         "g_SnowPressedButtons": "0x80105384",
         "g_SnowPrevButtons": "0x8010537c",
@@ -4641,6 +4684,7 @@
       "addresses": {
         ".text": "0x800a6dc8",
         "AddPrim": "0x80046534",
+        "GetGraphType": "0x80043a60",
         "SetDrawMode": "0x80044808",
         "SnoboGetFadeBlendMode": "0x80043a60",
         "g_SnoboPrimPtr": "0x800f94a8"
@@ -4734,7 +4778,7 @@
       "size": 164,
       "addresses": {
         ".text": "0x800a1cfc",
-        "PadRead": "0x8001c694",
+        "InputReadPadsRaw": "0x8001c694",
         "g_SnowButtons": "0x800f94bc",
         "g_SnowPressedButtons": "0x800f94cc",
         "g_SnowPrevButtons": "0x800f94c4",
@@ -5100,9 +5144,9 @@
       "size": 344,
       "addresses": {
         ".text": "0x800a12c4",
-        "SubmarCdBusy": "0x8003494c",
         "SubmarCdRead": "0x80033c3c",
         "SubmarSubmitSound": "0x8002d8d8",
+        "SystemCdromReadChain": "0x8003494c",
         "g_SubmarSndBuf0": "0x800b2d6c",
         "g_SubmarSndBuf1": "0x800b4d6c",
         "g_SubmarSndFiles": "0x800aca80",
@@ -6543,24 +6587,6 @@
         "g_Snow2Unk53B0": "0x800f94cc"
       }
     },
-    "src/retail/snobo2/course_sec_a.c": {
-      "size": 236,
-      "addresses": {
-        ".text": "0x800b5b00",
-        "Snow2SpawnPropsA": "0x800b31c0",
-        "Snow2SpawnPropsB": "0x800b26c4",
-        "Snow2SpawnPropsC": "0x800b333c",
-        "g_Snow2BranchSet": "0x800f94b4",
-        "g_Snow2CourseIdx": "0x800fab34",
-        "g_Snow2CurSection": "0x800fab3c",
-        "g_Snow2ElapsedTime": "0x800fac1c",
-        "g_Snow2FinishFlag": "0x800f94c0",
-        "g_Snow2SpawnGroupA": "0x800d464c",
-        "g_Snow2SpawnGroupB": "0x800d4658",
-        "g_Snow2SpawnGroupC": "0x800d4664",
-        "g_Snow2SpawnGroupD": "0x800d466c"
-      }
-    },
     "src/retail/snobo/prop_walk_bounce.c": {
       "size": 288,
       "addresses": {
@@ -6869,6 +6895,10 @@
             "SysGetLimitCmdId": [
               3772,
               72
+            ],
+            "SysResultsExpInit": [
+              2472,
+              20
             ]
           }
         }
@@ -6967,7 +6997,9 @@
             "g_GameState": "0x8009acf8",
             "g_PlayerModelId": "0x80094d78",
             "g_FieldState": "0x8009938c",
-            "g_WorldMapExitAction": "0x80070de0"
+            "g_WorldMapExitAction": "0x80070de0",
+            "g_FieldPreloadedMapId": "0x80070a14",
+            "g_IsFieldLoading": "0x80094d80"
           },
           "functions": {
             "SysInitDispenvDrawenv": [
@@ -6989,6 +7021,10 @@
             "InitFieldFromSavemap": [
               2044,
               200
+            ],
+            "ResetFieldPreload": [
+              1584,
+              24
             ]
           }
         }
@@ -7130,6 +7166,18 @@
             "SysMenuUpdateRewards": [
               7192,
               2308
+            ],
+            "SysMenuSound": [
+              892,
+              64
+            ],
+            "SysMenuNop2": [
+              1092,
+              8
+            ],
+            "SysMenuSetOvlDst": [
+              6952,
+              12
             ]
           }
         },
@@ -7363,6 +7411,22 @@
             "SysUpdateCatsBell": [
               27684,
               304
+            ],
+            "SysMenuGetMenuListState": [
+              14772,
+              12
+            ],
+            "SysResetObtainedMateria": [
+              24100,
+              12
+            ],
+            "SysMenuNop3": [
+              24848,
+              8
+            ],
+            "SysMenuNop4": [
+              27008,
+              8
             ]
           }
         },
@@ -7596,6 +7660,10 @@
             "SysUnpackWindow": [
               828,
               156
+            ],
+            "SysYamadaNop": [
+              320,
+              8
             ]
           }
         },
@@ -7806,143 +7874,6 @@
             "BattleBoostVal25Percent": [
               10300,
               68
-            ]
-          }
-        }
-      ]
-    },
-    "src/PREVIEWS/overlays/batres/batres.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x801b0000",
-            "BattleActionQueueAdd": "0x800a32bc",
-            "BattleBannerSetMessage": "0x800dd37c",
-            "BattleGetRndItemIdForSteal": "0x800b1668",
-            "BattleGiveApToEquippedMateria": "0x800a4cc4",
-            "BattleQueueEvent": "0x800a7688",
-            "BattleQueueMessage": "0x800b17c4",
-            "BattleReleaseUnitReservedItems": "0x800a5998",
-            "BattleRunFrame": "0x800a3474",
-            "BattleRunUnitScript": "0x800a6320",
-            "BattleStopAllSounds": "0x800bc0e4",
-            "CommitBattleResults": "0x801b0a30",
-            "GivePartyMemberExp": "0x801b0fa4",
-            "GiveSharedExp": "0x801b0db0",
-            "LearnEnemySkills": "0x801b0d08",
-            "LearnLimitBreaks": "0x801b18ac",
-            "ResetBattleResults": "0x801b0eb8",
-            "Savemap": "0x8009ae7c",
-            "SysCountActiveBits": "0x80014978",
-            "SysLoadNextModule": "0x80014474",
-            "SysMenuInitBattleResult": "0x80022c5c",
-            "SysResetObtainedMateria": "0x80025334",
-            "g_ActiveCharacters": "0x8009bfe4",
-            "g_BatresShared": "0x80074cbc",
-            "g_BattleData": "0x80163688",
-            "g_BattleGameOverMusicPending": "0x80163bfc",
-            "g_BattleItemList": "0x80167234",
-            "g_BattleParams": "0x8006f774",
-            "g_BattleRewards": "0x8009bf70",
-            "g_BattleState": "0x800f843c",
-            "g_BattleVictoryMusicPending": "0x800fa750",
-            "g_BattleWork": "0x800f5e84",
-            "g_GilRate": "0x80062ce0",
-            "g_VSyncRenderMode": "0x8009456c",
-            "SysGetLimitCmdId": "0x80015a54",
-            "g_BattlePartyIDs": "0x8016380c",
-            "g_BattleSquareSavedMember": "0x801679b4",
-            "g_MateriaData": "0x80072088",
-            "SysResultsExpInit": "0x80015540",
-            "GiveExp": "0x801b12c4",
-            "InitResultsRow": "0x801b124c",
-            "LoadResultsRow": "0x801b10c8",
-            "StoreResultsRow": "0x801b114c",
-            "g_CharacterTable": "0x80080a00",
-            "CalcTotalExp": "0x801b13e0",
-            "GrowMaxHp": "0x801b16bc",
-            "GrowMaxMp": "0x801b17b4",
-            "GrowStat": "0x801b1638",
-            "g_StatGrowthCurves": "0x80080c1c",
-            "SysGetRandomByteFromTable": "0x80014a90",
-            "CalcStatGrowth": "0x801b1504",
-            "RollGrowthRank": "0x801b14b0",
-            "g_StatGrowthRolls": "0x80080bf8",
-            "CalcHpGrowth": "0x801b1570",
-            "CalcMpGrowth": "0x801b15cc"
-          },
-          "functions": {
-            "BattleResultsMain": [
-              0,
-              2608
-            ],
-            "CommitBattleResults": [
-              2608,
-              728
-            ],
-            "LearnEnemySkills": [
-              3336,
-              168
-            ],
-            "GiveSharedExp": [
-              3504,
-              264
-            ],
-            "ResetBattleResults": [
-              3768,
-              236
-            ],
-            "GivePartyMemberExp": [
-              4004,
-              292
-            ],
-            "LoadResultsRow": [
-              4296,
-              132
-            ],
-            "StoreResultsRow": [
-              4428,
-              256
-            ],
-            "InitResultsRow": [
-              4684,
-              120
-            ],
-            "GiveExp": [
-              4804,
-              284
-            ],
-            "CalcTotalExp": [
-              5088,
-              208
-            ],
-            "RollGrowthRank": [
-              5296,
-              84
-            ],
-            "CalcStatGrowth": [
-              5380,
-              108
-            ],
-            "CalcHpGrowth": [
-              5488,
-              92
-            ],
-            "CalcMpGrowth": [
-              5580,
-              108
-            ],
-            "GrowStat": [
-              5688,
-              132
-            ],
-            "GrowMaxHp": [
-              5820,
-              248
-            ],
-            "GrowMaxMp": [
-              6068,
-              248
             ]
           }
         }
@@ -8566,6 +8497,10 @@
             "BattleCheckPrimOverflow": [
               36040,
               180
+            ],
+            "BattleBoneSetParentMatrix": [
+              34124,
+              8
             ]
           }
         },
@@ -10064,7 +9999,7 @@
       "groups": [
         {
           "addresses": {
-            ".text": "0x800e31e4",
+            ".text": "0x800e3228",
             "BattleMenuWidgetGetState": "0x800da1e4",
             "SysKernGetString": "0x80015114",
             "SysMenuDraw8widthFont": "0x800271b0",
@@ -10076,14 +10011,14 @@
           },
           "functions": {
             "BattleMenuDrawCommands": [
-              68,
+              0,
               900
             ]
           }
         },
         {
           "addresses": {
-            ".text": "0x800e3890",
+            ".text": "0x800e38d4",
             "SysKernGetString": "0x80015114",
             "SysMenuDraw8widthFont": "0x800271b0",
             "SysMenuDrawDigitsWithoutLeadingZeroes": "0x80028c5c",
@@ -10094,7 +10029,7 @@
           },
           "functions": {
             "BattleMenuDrawMpCost": [
-              968,
+              900,
               1328
             ]
           }
@@ -11051,6 +10986,10 @@
             "WmPrepareForRender": [
               2096,
               172
+            ],
+            "WmGetCurrRenderBufferId": [
+              148,
+              16
             ]
           }
         },
@@ -11124,6 +11063,10 @@
             "func_800A2108": [
               3360,
               156
+            ],
+            "func_800A2078": [
+              3216,
+              16
             ]
           }
         },
@@ -11196,7 +11139,8 @@
             "WmWriteSavemap": "0x800b730c",
             "func_800A12AC": "0x800a12a8",
             "func_800A38C8": "0x800a38c4",
-            "func_800A3908": "0x800a3904"
+            "func_800A3908": "0x800a3904",
+            "D_800E5628": "0x800e5468"
           },
           "functions": {
             "func_800A31C0": [
@@ -11226,6 +11170,14 @@
             "WmUpdateWorldState": [
               5488,
               784
+            ],
+            "func_800A31E8": [
+              3572,
+              16
+            ],
+            "func_800A32F4": [
+              3840,
+              16
             ]
           }
         },
@@ -11574,7 +11526,8 @@
             "func_800A71E8": "0x800a71dc",
             "func_800A7E9C": "0x800a7e90",
             "func_800BC1AC": "0x800bbfec",
-            "D_80109D3C": "0x80109b7c"
+            "D_80109D3C": "0x80109b7c",
+            "WmAbortMapLoading": "0x800a7f2c"
           },
           "functions": {
             "InitWorldState": [
@@ -11592,6 +11545,10 @@
             "IsChunkLoaded": [
               19160,
               92
+            ],
+            "WmAbortMapLoadingWrapper": [
+              18160,
+              32
             ]
           }
         },
@@ -11837,7 +11794,10 @@
             "WmSetTranslationVectorInScreenSpace": "0x800a1fa8",
             "func_800A32F4": "0x800a32f0",
             "D_80109D70": "0x80109bb0",
-            "WmGetPcEntityTerrainId": "0x800a9a38"
+            "WmGetPcEntityTerrainId": "0x800a9a38",
+            "D_8010AD44": "0x8010ab84",
+            "D_8010AD48": "0x8010ab88",
+            "D_8010AD4C": "0x8010ab8c"
           },
           "functions": {
             "FindCollidingActor": [
@@ -11871,6 +11831,10 @@
             "WmGetBuggyMoveAnimationId": [
               27100,
               280
+            ],
+            "func_800AA8D8": [
+              26804,
+              32
             ]
           }
         },
@@ -12161,6 +12125,14 @@
             "WmInitOverlayTexturePrims": [
               37112,
               412
+            ],
+            "func_800ADC70": [
+              33980,
+              16
+            ],
+            "func_800AE628": [
+              36468,
+              16
             ]
           }
         },
@@ -12381,7 +12353,8 @@
             "RegisterChunk": "0x800b1078",
             "WmGetPosFromPcEntity": "0x800aa0d4",
             "WmGetRealCamRot": "0x800a1d10",
-            "WmGetRotFromEntityToEntity": "0x800ae448"
+            "WmGetRotFromEntityToEntity": "0x800ae448",
+            "func_800B190C": "0x800b18d8"
           },
           "functions": {
             "SetCurrentTriangle": [
@@ -12395,6 +12368,10 @@
             "GetTriangleCenter": [
               42080,
               228
+            ],
+            "func_800B22E4": [
+              41228,
+              32
             ]
           }
         },
@@ -12495,6 +12472,14 @@
             "func_800B338C": [
               43840,
               140
+            ],
+            "func_800B2F94": [
+              42824,
+              16
+            ],
+            "func_800B32F0": [
+              43684,
+              16
             ]
           }
         },
@@ -12608,6 +12593,10 @@
             "WmDrawGroundQuad": [
               45608,
               648
+            ],
+            "func_800B57C0": [
+              45044,
+              28
             ]
           }
         },
@@ -12696,6 +12685,10 @@
             "WmCalculateBonesAndLighting": [
               47576,
               640
+            ],
+            "func_800B63E0": [
+              46740,
+              16
             ]
           }
         },
@@ -12738,7 +12731,10 @@
             "WmLoadPcCharModelFile": "0x800b6868",
             "func_800A0B40": "0x800a0b3c",
             "WmLoadModelPacketsForSet": "0x800b69ec",
-            "SystemCdromAbortLoading": "0x80033e94"
+            "SystemCdromAbortLoading": "0x80033e94",
+            "WmLoadPcCharModelIntoMemory": "0x800b6910",
+            "WmRemoveMutexPriority": "0x800add18",
+            "WmLoadPackModelsIntoMemory": "0x800b6bd4"
           },
           "functions": {
             "WmLoadPcCharModelIntoMemory": [
@@ -12776,6 +12772,14 @@
             "WmAbortModelLoading": [
               49984,
               40
+            ],
+            "WmPcCharModelLoadFileCallback": [
+              48376,
+              60
+            ],
+            "WmPackModelLoadFileCallback": [
+              49112,
+              60
             ]
           }
         },
@@ -13159,6 +13163,14 @@
             "func_800BBC4C": [
               69208,
               192
+            ],
+            "func_800B7C14": [
+              52768,
+              8
+            ],
+            "WmDialogIsWindowWithId0Showing": [
+              55176,
+              16
             ]
           }
         },
@@ -13177,6 +13189,10 @@
             "func_800BCA48": [
               70712,
               48
+            ],
+            "WmGetCamMode": [
+              70696,
+              16
             ]
           }
         }
@@ -13277,6 +13293,925 @@
             "WmGetModelTotalRenderPacketSize": [
               21752,
               84
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/snobo/prop_fall_wait.c": {
+      "size": 412,
+      "addresses": {
+        ".text": "0x800bcd24",
+        "SnowPropBallBounce": "0x800ad700",
+        "SnowPropDropBounce": "0x800ad3ec",
+        "SquareRoot0": "0x80039d0c",
+        "g_SnowCurSec": "0x801053e8",
+        "g_SnowRider": "0x800ddda0",
+        "rand": "0x80042b48"
+      }
+    },
+    "src/retail/snobo/prop_snowman.c": {
+      "size": 676,
+      "addresses": {
+        ".text": "0x800abf68",
+        "SnoboPlayChannelSfx": "0x800a1300",
+        "SnowPropBounce": "0x800ac20c",
+        "SnowPropSnowmanFade": "0x800ac29c",
+        "SnowSpawnThrown": "0x800ad2b4",
+        "g_SnowEffectCount": "0x80103afc",
+        "g_SnowEffects": "0x8010297c",
+        "g_SnowRider": "0x800ddda0",
+        "g_SnowRunTime": "0x801054a4"
+      }
+    },
+    "src/retail/snobo/prop_tree.c": {
+      "size": 356,
+      "addresses": {
+        ".text": "0x800ac2e8",
+        "SnoboPlayChannelSfx": "0x800a1300",
+        "SnowPropTreeFade": "0x800ac50c",
+        "SnowPropTreeFly": "0x800ac44c",
+        "SnowSplitTree": "0x800ac58c"
+      }
+    },
+    "src/retail/snobo/prop_walk_block.c": {
+      "size": 72,
+      "addresses": {
+        ".text": "0x800ad168",
+        "SnowPropHitAlt": "0x800acdd8",
+        "SnowPropHitBounce": "0x800accf0"
+      }
+    },
+    "src/retail/snobo/prop_walk_wait.c": {
+      "size": 88,
+      "addresses": {
+        ".text": "0x800ace24",
+        "SnowPropWalkBlock": "0x800ad168",
+        "SnowPropWalkPatrol": "0x800ace7c",
+        "g_SnowRider": "0x800ddda0"
+      }
+    },
+    "src/retail/snobo/sections.c": {
+      "size": 33776,
+      "addresses": {
+        ".text": "0x800addcc",
+        "SnoboPlayChannelSfx": "0x800a1300",
+        "SnowPropHitCheck": "0x800aba58",
+        "SnowPropJumpBob": "0x800abbd4",
+        "SnowSpawnBoulder": "0x800ada80",
+        "g_SnowArch": "0x800deb50",
+        "g_SnowArchModel": "0x800deb98",
+        "g_SnowArchPosA": "0x80102910",
+        "g_SnowArchPosB": "0x8010291c",
+        "g_SnowBalloon": "0x800de8a4",
+        "g_SnowBalloonPosA": "0x80102928",
+        "g_SnowBalloonPosB": "0x80102934",
+        "g_SnowBalloonPosC": "0x80102940",
+        "g_SnowBalloonPosD": "0x8010294c",
+        "g_SnowCurSec": "0x801053e8",
+        "g_SnowEffectCount": "0x80103afc",
+        "g_SnowEffects": "0x8010297c",
+        "g_SnowFlagOffsets": "0x800ded70",
+        "g_SnowFlagPos": "0x80102970",
+        "g_SnowFlagShift": "0x800dedd0",
+        "g_SnowFlagShiftIndex": "0x800dedda",
+        "g_SnowGoalTimer": "0x80105394",
+        "g_SnowJumper": "0x800de664",
+        "g_SnowMoogle": "0x800de6ac",
+        "g_SnowMooglePosA": "0x80102958",
+        "g_SnowMooglePosB": "0x80102964",
+        "g_SnowPatrol": "0x800de994",
+        "g_SnowPillar": "0x800de85c",
+        "g_SnowPos132": "0x800decf8",
+        "g_SnowPos133": "0x800ded10",
+        "g_SnowPos138": "0x800ded1c",
+        "g_SnowPos146": "0x800ded28",
+        "g_SnowPos148": "0x800ded34",
+        "g_SnowPos156": "0x800ded40",
+        "g_SnowPos16": "0x800debb4",
+        "g_SnowPos161": "0x800ded4c",
+        "g_SnowPos163": "0x800ded64",
+        "g_SnowPos20": "0x800debc0",
+        "g_SnowPos236": "0x800deddc",
+        "g_SnowPos239": "0x800dede8",
+        "g_SnowPos243": "0x800dedf4",
+        "g_SnowPos248": "0x800dee00",
+        "g_SnowPos252": "0x800dee0c",
+        "g_SnowPos256": "0x800dee18",
+        "g_SnowPos26": "0x800debcc",
+        "g_SnowPos265": "0x800dee24",
+        "g_SnowPos269": "0x800dee48",
+        "g_SnowPos270": "0x800dee54",
+        "g_SnowPos301": "0x800dee84",
+        "g_SnowPos31": "0x800debd8",
+        "g_SnowPos316": "0x800dee90",
+        "g_SnowPos32": "0x800debf0",
+        "g_SnowPos326": "0x800def5c",
+        "g_SnowPos327": "0x800def74",
+        "g_SnowPos329": "0x800def8c",
+        "g_SnowPos331": "0x800defb0",
+        "g_SnowPos338": "0x800df04c",
+        "g_SnowPos340": "0x800df064",
+        "g_SnowPos342": "0x800df07c",
+        "g_SnowPos344": "0x800df0a0",
+        "g_SnowPos346": "0x800df0b8",
+        "g_SnowPos358": "0x800df0d0",
+        "g_SnowPos359": "0x800df0f0",
+        "g_SnowPos360": "0x800df110",
+        "g_SnowPos361": "0x800df130",
+        "g_SnowPos362": "0x800df150",
+        "g_SnowPos363": "0x800df170",
+        "g_SnowPos374": "0x800df1c8",
+        "g_SnowPos376": "0x800df1f0",
+        "g_SnowPos380": "0x800df224",
+        "g_SnowPos383": "0x800df268",
+        "g_SnowPos384": "0x800df280",
+        "g_SnowPos393": "0x800df2e8",
+        "g_SnowPos394": "0x800df300",
+        "g_SnowPos40": "0x800dec14",
+        "g_SnowPos401": "0x800df338",
+        "g_SnowPos48": "0x800dec38",
+        "g_SnowPos56": "0x800dec68",
+        "g_SnowPos58": "0x800dec74",
+        "g_SnowPos66": "0x800dec98",
+        "g_SnowPos73": "0x800deca4",
+        "g_SnowPos74": "0x800decb0",
+        "g_SnowPos75": "0x800decbc",
+        "g_SnowPos76": "0x800decc8",
+        "g_SnowPos79": "0x800decd4",
+        "g_SnowPos8": "0x800deb9c",
+        "g_SnowPos85": "0x800dece0",
+        "g_SnowRider": "0x800ddda0",
+        "g_SnowRowFlag": "0x800de8f8",
+        "g_SnowSectionOrigins": "0x800d1230",
+        "g_SnowSnowman": "0x800de73c",
+        "g_SnowTotalScore": "0x8010536e",
+        "g_SnowWalker": "0x800de940"
+      }
+    },
+    "src/retail/snobo/sections_cliff.c": {
+      "size": 25284,
+      "addresses": {
+        ".text": "0x800b621c",
+        "SnowPropJumpBob": "0x800abbd4",
+        "SnowSpawnSnowball": "0x800ad8e4",
+        "SnowStartJumpSfx": "0x800b61bc",
+        "g_SnowBalloon": "0x800de8a4",
+        "g_SnowCurSec": "0x801053e8",
+        "g_SnowEffectCount": "0x80103afc",
+        "g_SnowEffects": "0x8010297c",
+        "g_SnowJumper": "0x800de664",
+        "g_SnowMoogle": "0x800de6ac",
+        "g_SnowPos415": "0x800df344",
+        "g_SnowPos416": "0x800df350",
+        "g_SnowPos417": "0x800df368",
+        "g_SnowPos424": "0x800df38c",
+        "g_SnowPos425": "0x800df3a4",
+        "g_SnowPos426": "0x800df3b0",
+        "g_SnowPos427": "0x800df3c8",
+        "g_SnowPos428": "0x800df3ec",
+        "g_SnowPos429": "0x800df404",
+        "g_SnowPos430": "0x800df428",
+        "g_SnowPos431": "0x800df440",
+        "g_SnowPos432": "0x800df464",
+        "g_SnowPos439": "0x800df494",
+        "g_SnowPos440": "0x800df4a0",
+        "g_SnowPos441": "0x800df4b8",
+        "g_SnowPos442": "0x800df4f4",
+        "g_SnowPos465": "0x800df50c",
+        "g_SnowPos467": "0x800df524",
+        "g_SnowPos469": "0x800df554",
+        "g_SnowPos473": "0x800df584",
+        "g_SnowPos474": "0x800df59c",
+        "g_SnowPos475": "0x800df5b4",
+        "g_SnowPos479": "0x800df5e4",
+        "g_SnowPos480": "0x800df5fc",
+        "g_SnowPos485": "0x800df638",
+        "g_SnowPos489": "0x800df680",
+        "g_SnowPos490": "0x800df6b0",
+        "g_SnowPos501": "0x800df6c8",
+        "g_SnowPos557": "0x800df904",
+        "g_SnowPos558": "0x800df928",
+        "g_SnowPos559": "0x800df940",
+        "g_SnowPos560": "0x800df964",
+        "g_SnowPos561": "0x800df97c",
+        "g_SnowRider": "0x800ddda0",
+        "g_SnowRock": "0x800de814",
+        "g_SnowSmallTree": "0x800de7cc",
+        "g_SnowTotalScore": "0x8010536e",
+        "g_SnowTree": "0x800de784"
+      }
+    },
+    "src/retail/snobo/sections_end.c": {
+      "size": 11944,
+      "addresses": {
+        ".text": "0x800bcec0",
+        "SnoboPlayChannelSfx": "0x800a1300",
+        "SnowSpawnBoulder": "0x800ada80",
+        "SnowSpawnFlagRow": "0x800b18a4",
+        "SnowSpawnIcicle": "0x800ad578",
+        "SnowSpawnSnowball": "0x800ad8e4",
+        "g_SnowCurSec": "0x801053e8",
+        "g_SnowEffectCount": "0x80103afc",
+        "g_SnowEffects": "0x8010297c",
+        "g_SnowGoalTimer": "0x80105394",
+        "g_SnowMoogle": "0x800de6ac",
+        "g_SnowPillar": "0x800de85c",
+        "g_SnowPos115": "0x800decec",
+        "g_SnowPos15": "0x800deba8",
+        "g_SnowPos277": "0x800dee78",
+        "g_SnowPos317": "0x800deea8",
+        "g_SnowPos318": "0x800deeb4",
+        "g_SnowPos319": "0x800deecc",
+        "g_SnowPos320": "0x800deee4",
+        "g_SnowPos321": "0x800deefc",
+        "g_SnowPos322": "0x800def14",
+        "g_SnowPos323": "0x800def2c",
+        "g_SnowPos324": "0x800def44",
+        "g_SnowPos325": "0x800def50",
+        "g_SnowPos330": "0x800defa4",
+        "g_SnowPos332": "0x800defd4",
+        "g_SnowPos333": "0x800defec",
+        "g_SnowPos334": "0x800deff8",
+        "g_SnowPos335": "0x800df010",
+        "g_SnowPos336": "0x800df028",
+        "g_SnowPos337": "0x800df040",
+        "g_SnowPos371": "0x800df1b0",
+        "g_SnowPos373": "0x800df1bc",
+        "g_SnowPos375": "0x800df1e4",
+        "g_SnowPos377": "0x800df20c",
+        "g_SnowPos379": "0x800df218",
+        "g_SnowPos381": "0x800df25c",
+        "g_SnowPos385": "0x800df2b8",
+        "g_SnowPos387": "0x800df2c4",
+        "g_SnowPos389": "0x800df2d0",
+        "g_SnowPos391": "0x800df2dc",
+        "g_SnowPos468": "0x800df53c",
+        "g_SnowPos470": "0x800df56c",
+        "g_SnowPos477": "0x800df5cc",
+        "g_SnowPos478": "0x800df5d8",
+        "g_SnowPos483": "0x800df614",
+        "g_SnowPos484": "0x800df62c",
+        "g_SnowPos486": "0x800df65c",
+        "g_SnowPos487": "0x800df668",
+        "g_SnowPos488": "0x800df674",
+        "g_SnowPos50": "0x800dec5c",
+        "g_SnowPos519": "0x800df6d4",
+        "g_SnowPos520": "0x800df704",
+        "g_SnowPos525": "0x800df724",
+        "g_SnowPos526": "0x800df754",
+        "g_SnowPos527": "0x800df774",
+        "g_SnowPos528": "0x800df794",
+        "g_SnowPos529": "0x800df7d4",
+        "g_SnowPos530": "0x800df804",
+        "g_SnowPos531": "0x800df824",
+        "g_SnowPos532": "0x800df844",
+        "g_SnowPos533": "0x800df864",
+        "g_SnowPos534": "0x800df884",
+        "g_SnowPos535": "0x800df8a4",
+        "g_SnowPos536": "0x800df8e4",
+        "g_SnowPos61": "0x800dec80",
+        "g_SnowPos63": "0x800dec8c",
+        "g_SnowRider": "0x800ddda0",
+        "g_SnowSign": "0x800de6f4",
+        "g_SnowSnowman": "0x800de73c",
+        "g_SnowSpeed": "0x800dddd8",
+        "g_SnowWallHeight": "0x800df698"
+      }
+    },
+    "src/retail/snobo/split_tree.c": {
+      "size": 364,
+      "addresses": {
+        ".text": "0x800ac58c",
+        "ApplyMatrixLV": "0x8003a934",
+        "g_SnoboSinCosTable": "0x8004ba60",
+        "g_SnowEffectCount": "0x80103afc",
+        "g_SnowEffects": "0x8010297c"
+      }
+    },
+    "src/retail/snobo2/flyers.c": {
+      "size": 1724,
+      "addresses": {
+        ".text": "0x800b3d48",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowCirclerInit": "0x800d426c",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowHovererInit": "0x800d42b4",
+        "g_SnowSectionOrigins": "0x800c63c0",
+        "rcos": "0x800398f0",
+        "rsin": "0x80039824"
+      }
+    },
+    "src/retail/snobo2/hopper.c": {
+      "size": 1376,
+      "addresses": {
+        ".text": "0x800b2324",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "SnowPropFallen": "0x800b4d10",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowBalloonInit": "0x800d4020",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowHopperInit": "0x800d3fd8",
+        "g_SnowSectionOrigins": "0x800c63c0"
+      }
+    },
+    "src/retail/snobo2/moogle.c": {
+      "size": 540,
+      "addresses": {
+        ".text": "0x800ae7e4",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "SnowPropFallen": "0x800b4d10",
+        "SnowPropSway": "0x800aea88",
+        "SnowPropWobble": "0x800aea00",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowMoogleInit": "0x800d3c1c",
+        "g_SnowSectionOrigins": "0x800c63c0"
+      }
+    },
+    "src/retail/snobo2/post.c": {
+      "size": 1536,
+      "addresses": {
+        ".text": "0x800b36c0",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "SnowPropFadeOut": "0x800b3cc0",
+        "SnowPropFallen": "0x800b4d10",
+        "SquareRoot0": "0x80039d0c",
+        "g_SnoboTrackYaw": "0x800f94d0",
+        "g_Snow2CurSection": "0x800fab3c",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowIcicleInit": "0x800d4224",
+        "g_SnowPostInit": "0x800d41dc",
+        "g_SnowRider": "0x800d30d0",
+        "g_SnowSectionOrigins": "0x800c63c0"
+      }
+    },
+    "src/retail/snobo2/prop_fallen.c": {
+      "size": 76,
+      "addresses": {
+        ".text": "0x800b4d10"
+      }
+    },
+    "src/retail/snobo2/roller.c": {
+      "size": 1932,
+      "addresses": {
+        ".text": "0x800b1b98",
+        "ApplyMatrix": "0x8003b02c",
+        "ApplyMatrixSV": "0x8003b07c",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "g_SnoboSinCosTable": "0x8004ba60",
+        "g_Snow2CurSection": "0x800fab3c",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_Snow2TriggerId": "0x800f9490",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowRollerInit": "0x800d3f3c",
+        "g_SnowRunFrames": "0x800d3fcc",
+        "g_SnowRunnerInit": "0x800d3f84",
+        "g_SnowSectionOrigins": "0x800c63c0",
+        "rcos": "0x800398f0",
+        "rsin": "0x80039824"
+      }
+    },
+    "src/retail/snobo2/sections.c": {
+      "size": 3728,
+      "addresses": {
+        ".text": "0x800b4d5c",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "SnowSpawnBalloon": "0x800b26c4",
+        "SnowSpawnBoarder": "0x800b01b8",
+        "SnowSpawnBoarderAcross": "0x800af990",
+        "SnowSpawnHopper": "0x800b2324",
+        "SnowSpawnLeftSign": "0x800b2d00",
+        "SnowSpawnLoose": "0x800ae528",
+        "SnowSpawnModel": "0x800b31c0",
+        "SnowSpawnPillar": "0x800b333c",
+        "SnowSpawnSkier": "0x800af420",
+        "SnowSpawnSkierAcross": "0x800aeadc",
+        "SnowSpawnSnowman": "0x800b06cc",
+        "g_Snow2BranchSet": "0x800f94b4",
+        "g_Snow2CourseIdx": "0x800fab34",
+        "g_Snow2CurSection": "0x800fab3c",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowBalloons106": "0x800d43d4",
+        "g_SnowBalloons113": "0x800d440c",
+        "g_SnowBalloons119": "0x800d4418",
+        "g_SnowBalloons12": "0x800d4314",
+        "g_SnowBalloons125": "0x800d4424",
+        "g_SnowBalloons137": "0x800d4430",
+        "g_SnowBalloons140": "0x800d443c",
+        "g_SnowBalloons148": "0x800d4470",
+        "g_SnowBalloons154": "0x800d44ac",
+        "g_SnowBalloons159": "0x800d44b8",
+        "g_SnowBalloons167": "0x800d44c4",
+        "g_SnowBalloons174": "0x800d4568",
+        "g_SnowBalloons178": "0x800d4574",
+        "g_SnowBalloons18": "0x800d4320",
+        "g_SnowBalloons184": "0x800d45c8",
+        "g_SnowBalloons200": "0x800d461c",
+        "g_SnowBalloons204": "0x800d4628",
+        "g_SnowBalloons219": "0x800d4658",
+        "g_SnowBalloons22": "0x800d432c",
+        "g_SnowBalloons29": "0x800d4338",
+        "g_SnowBalloons3": "0x800d42fc",
+        "g_SnowBalloons35": "0x800d4344",
+        "g_SnowBalloons40": "0x800d4350",
+        "g_SnowBalloons48": "0x800d435c",
+        "g_SnowBalloons53": "0x800d4368",
+        "g_SnowBalloons56": "0x800d4374",
+        "g_SnowBalloons59": "0x800d4380",
+        "g_SnowBalloons66": "0x800d438c",
+        "g_SnowBalloons70": "0x800d4398",
+        "g_SnowBalloons76": "0x800d43a4",
+        "g_SnowBalloons82": "0x800d43b0",
+        "g_SnowBalloons90": "0x800d43bc",
+        "g_SnowBalloons99": "0x800d43c8",
+        "g_SnowBestScore": "0x800fabf6",
+        "g_SnowBestTime1": "0x800fac08",
+        "g_SnowBestTime2": "0x800fac1c",
+        "g_SnowBoarderAcrosss172": "0x800d4540",
+        "g_SnowBoarderAcrosss173": "0x800d4554",
+        "g_SnowBoarders179": "0x800d458c",
+        "g_SnowBoarders180": "0x800d45a4",
+        "g_SnowBoarders181": "0x800d45bc",
+        "g_SnowGoalTimer": "0x800faae8",
+        "g_SnowHoppers108": "0x800d43e0",
+        "g_SnowLeftSigns142": "0x800d4450",
+        "g_SnowLeftSigns143": "0x800d4464",
+        "g_SnowLeftSigns168": "0x800d44d0",
+        "g_SnowLeftSigns169": "0x800d4504",
+        "g_SnowLeftSigns172": "0x800d4548",
+        "g_SnowLeftSigns173": "0x800d455c",
+        "g_SnowLooses112": "0x800d43ec",
+        "g_SnowLooses113": "0x800d43f8",
+        "g_SnowModels12": "0x800d4308",
+        "g_SnowModels205": "0x800d4634",
+        "g_SnowModels206": "0x800d4640",
+        "g_SnowModels219": "0x800d464c",
+        "g_SnowPillars219": "0x800d4664",
+        "g_SnowRider": "0x800d30d0",
+        "g_SnowShortcutOpen206": "0x800c8bc2",
+        "g_SnowSkierAcrosss142": "0x800d4448",
+        "g_SnowSkierAcrosss143": "0x800d445c",
+        "g_SnowSkiers149": "0x800d4488",
+        "g_SnowSkiers150": "0x800d44a0",
+        "g_SnowSnowmans149": "0x800d447c",
+        "g_SnowSnowmans150": "0x800d4494",
+        "g_SnowSnowmans179": "0x800d4580",
+        "g_SnowSnowmans180": "0x800d4598",
+        "g_SnowSnowmans181": "0x800d45b0",
+        "g_SnowSnowmans194": "0x800d45d4",
+        "g_SnowSnowmans195": "0x800d45e0",
+        "g_SnowSnowmans196": "0x800d45f4",
+        "g_SnowSnowmans197": "0x800d4608",
+        "g_SnowTrialBalloons219": "0x800d466c"
+      }
+    },
+    "src/retail/snobo2/sections_end.c": {
+      "size": 12220,
+      "addresses": {
+        ".text": "0x800b5bec",
+        "SnowSpawnBalloon": "0x800b26c4",
+        "SnowSpawnCircler": "0x800b3d48",
+        "SnowSpawnHopper": "0x800b2324",
+        "SnowSpawnHoverer": "0x800b4138",
+        "SnowSpawnIcicle": "0x800b3944",
+        "SnowSpawnLoose": "0x800ae528",
+        "SnowSpawnModel": "0x800b31c0",
+        "SnowSpawnMoogle": "0x800ae7e4",
+        "SnowSpawnPillar": "0x800b333c",
+        "SnowSpawnPost": "0x800b36c0",
+        "SnowSpawnRightSign": "0x800b2f60",
+        "SnowSpawnRock": "0x800b34b0",
+        "SnowSpawnRoller": "0x800b1b98",
+        "SnowStartJumpSfx": "0x800b4404",
+        "g_Snow2BranchSet": "0x800f94b4",
+        "g_Snow2CourseIdx": "0x800fab34",
+        "g_Snow2CurSection": "0x800fab3c",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowBalloons221": "0x800d4680",
+        "g_SnowBalloons226": "0x800d46ac",
+        "g_SnowBalloons233": "0x800d46d8",
+        "g_SnowBalloons242": "0x800d470c",
+        "g_SnowBalloons248": "0x800d4738",
+        "g_SnowBalloons254": "0x800d475c",
+        "g_SnowBalloons260": "0x800d47b8",
+        "g_SnowBalloons265": "0x800d47d4",
+        "g_SnowBalloons271": "0x800d47f8",
+        "g_SnowBalloons274": "0x800d481c",
+        "g_SnowBalloons281": "0x800d4840",
+        "g_SnowBalloons286": "0x800d484c",
+        "g_SnowBalloons295": "0x800d4858",
+        "g_SnowBalloons301": "0x800d4864",
+        "g_SnowBalloons309": "0x800d492c",
+        "g_SnowBalloons318": "0x800d4964",
+        "g_SnowBalloons323": "0x800d497c",
+        "g_SnowBalloons328": "0x800d49a0",
+        "g_SnowBalloons340": "0x800d4a3c",
+        "g_SnowBalloons350": "0x800d4abc",
+        "g_SnowBalloons355": "0x800d4ad4",
+        "g_SnowBalloons360": "0x800d4aec",
+        "g_SnowBalloons371": "0x800d4b1c",
+        "g_SnowBalloons384": "0x800d4b4c",
+        "g_SnowBalloons390": "0x800d4b64",
+        "g_SnowBalloons393": "0x800d4b70",
+        "g_SnowBalloons396": "0x800d4b7c",
+        "g_SnowBalloons402": "0x800d4b88",
+        "g_SnowBalloons418": "0x800d4bc0",
+        "g_SnowBalloons425": "0x800d4bf0",
+        "g_SnowBalloons431": "0x800d4bfc",
+        "g_SnowBalloons432": "0x800d4c10",
+        "g_SnowBalloons433": "0x800d4c24",
+        "g_SnowBalloons434": "0x800d4c38",
+        "g_SnowBalloons437": "0x800d4c4c",
+        "g_SnowBalloons454": "0x800d4c58",
+        "g_SnowBalloons459": "0x800d4c64",
+        "g_SnowBalloons463": "0x800d4c70",
+        "g_SnowBalloons467": "0x800d4c7c",
+        "g_SnowBalloons488": "0x800d4c94",
+        "g_SnowBalloons513": "0x800d4dd0",
+        "g_SnowBalloons519": "0x800d4e1c",
+        "g_SnowBalloons532": "0x800d4e28",
+        "g_SnowBalloons540": "0x800d4e4c",
+        "g_SnowBalloons546": "0x800d4e7c",
+        "g_SnowBalloons553": "0x800d4eac",
+        "g_SnowBalloons561": "0x800d4ed0",
+        "g_SnowBalloons575": "0x800d4efc",
+        "g_SnowBalloons578": "0x800d4f20",
+        "g_SnowBalloons581": "0x800d4f44",
+        "g_SnowBalloons589": "0x800d4f5c",
+        "g_SnowBalloons603": "0x800d4f78",
+        "g_SnowBalloons611": "0x800d4fb4",
+        "g_SnowBalloons620": "0x800d4ff0",
+        "g_SnowBalloons627": "0x800d500c",
+        "g_SnowBalloons634": "0x800d5028",
+        "g_SnowBestTime3": "0x800fac30",
+        "g_SnowCirclers301": "0x800d4870",
+        "g_SnowHoppers309": "0x800d4920",
+        "g_SnowHoppers356": "0x800d4ae0",
+        "g_SnowHoppers361": "0x800d4af8",
+        "g_SnowHoppers366": "0x800d4b10",
+        "g_SnowHoppers373": "0x800d4b28",
+        "g_SnowHoppers380": "0x800d4b40",
+        "g_SnowHoppers385": "0x800d4b58",
+        "g_SnowHoppers407": "0x800d4b94",
+        "g_SnowHoverers302": "0x800d4884",
+        "g_SnowHoverers303": "0x800d48a0",
+        "g_SnowHoverers304": "0x800d48bc",
+        "g_SnowHoverers305": "0x800d48d8",
+        "g_SnowHoverers306": "0x800d48f4",
+        "g_SnowHoverers307": "0x800d4904",
+        "g_SnowIcicles493": "0x800d4ca0",
+        "g_SnowIcicles494": "0x800d4cb0",
+        "g_SnowIcicles495": "0x800d4cc0",
+        "g_SnowIcicles496": "0x800d4cd0",
+        "g_SnowIcicles497": "0x800d4ce0",
+        "g_SnowIcicles498": "0x800d4cf0",
+        "g_SnowIcicles499": "0x800d4d00",
+        "g_SnowIcicles500": "0x800d4d10",
+        "g_SnowIcicles501": "0x800d4d20",
+        "g_SnowIcicles502": "0x800d4d30",
+        "g_SnowIcicles503": "0x800d4d40",
+        "g_SnowIcicles504": "0x800d4d50",
+        "g_SnowIcicles505": "0x800d4d60",
+        "g_SnowIcicles506": "0x800d4d70",
+        "g_SnowIcicles507": "0x800d4d80",
+        "g_SnowIcicles508": "0x800d4d90",
+        "g_SnowIcicles509": "0x800d4da0",
+        "g_SnowIcicles510": "0x800d4db0",
+        "g_SnowIcicles513": "0x800d4dc0",
+        "g_SnowIcicles514": "0x800d4ddc",
+        "g_SnowIcicles515": "0x800d4dec",
+        "g_SnowIcicles516": "0x800d4dfc",
+        "g_SnowIcicles519": "0x800d4e0c",
+        "g_SnowLooses309": "0x800d4938",
+        "g_SnowLooses317": "0x800d4958",
+        "g_SnowLooses319": "0x800d4970",
+        "g_SnowLooses323": "0x800d4988",
+        "g_SnowLooses326": "0x800d4994",
+        "g_SnowLooses328": "0x800d49ac",
+        "g_SnowLooses410": "0x800d4ba0",
+        "g_SnowLooses473": "0x800d4c88",
+        "g_SnowLooses574": "0x800d4ef0",
+        "g_SnowLooses576": "0x800d4f08",
+        "g_SnowLooses577": "0x800d4f14",
+        "g_SnowLooses579": "0x800d4f2c",
+        "g_SnowLooses580": "0x800d4f38",
+        "g_SnowLooses582": "0x800d4f50",
+        "g_SnowModels420": "0x800d4bcc",
+        "g_SnowModels421": "0x800d4bd8",
+        "g_SnowModels425": "0x800d4be4",
+        "g_SnowModels635": "0x800d5034",
+        "g_SnowMoogles314": "0x800d494c",
+        "g_SnowMoogles350": "0x800d4ac8",
+        "g_SnowMoogles364": "0x800d4b04",
+        "g_SnowMoogles378": "0x800d4b34",
+        "g_SnowMoogles416": "0x800d4bac",
+        "g_SnowPillars221": "0x800d4678",
+        "g_SnowPillars222": "0x800d468c",
+        "g_SnowPillars224": "0x800d4694",
+        "g_SnowPillars225": "0x800d469c",
+        "g_SnowPillars226": "0x800d46a4",
+        "g_SnowPillars227": "0x800d46b8",
+        "g_SnowPillars228": "0x800d46c0",
+        "g_SnowPillars229": "0x800d46c8",
+        "g_SnowPosts237": "0x800d46e4",
+        "g_SnowPosts238": "0x800d46ec",
+        "g_SnowPosts239": "0x800d46f4",
+        "g_SnowPosts240": "0x800d46fc",
+        "g_SnowPosts241": "0x800d4704",
+        "g_SnowPosts242": "0x800d4718",
+        "g_SnowPosts243": "0x800d4720",
+        "g_SnowPosts244": "0x800d4728",
+        "g_SnowPosts245": "0x800d4730",
+        "g_SnowPosts252": "0x800d4744",
+        "g_SnowPosts253": "0x800d474c",
+        "g_SnowPosts255": "0x800d4768",
+        "g_SnowPosts256": "0x800d4778",
+        "g_SnowPosts257": "0x800d4780",
+        "g_SnowPosts258": "0x800d4790",
+        "g_SnowPosts259": "0x800d47a0",
+        "g_SnowPosts260": "0x800d47a8",
+        "g_SnowPosts261": "0x800d47c4",
+        "g_SnowPosts262": "0x800d47cc",
+        "g_SnowPosts269": "0x800d47e0",
+        "g_SnowPosts272": "0x800d4804",
+        "g_SnowPosts275": "0x800d4828",
+        "g_SnowRider": "0x800d30d0",
+        "g_SnowRightSigns332": "0x800d49c0",
+        "g_SnowRightSigns333": "0x800d49cc",
+        "g_SnowRightSigns334": "0x800d49d8",
+        "g_SnowRightSigns335": "0x800d49e4",
+        "g_SnowRightSigns336": "0x800d49f0",
+        "g_SnowRightSigns337": "0x800d49fc",
+        "g_SnowRightSigns338": "0x800d4a08",
+        "g_SnowRightSigns339": "0x800d4a14",
+        "g_SnowRightSigns340": "0x800d4a28",
+        "g_SnowRightSigns341": "0x800d4a48",
+        "g_SnowRightSigns342": "0x800d4a54",
+        "g_SnowRightSigns343": "0x800d4a60",
+        "g_SnowRightSigns344": "0x800d4a6c",
+        "g_SnowRightSigns345": "0x800d4a78",
+        "g_SnowRightSigns346": "0x800d4a84",
+        "g_SnowRightSigns347": "0x800d4a98",
+        "g_SnowRightSigns348": "0x800d4aa4",
+        "g_SnowRightSigns349": "0x800d4ab0",
+        "g_SnowRocks537": "0x800d4e34",
+        "g_SnowRocks540": "0x800d4e40",
+        "g_SnowRocks543": "0x800d4e58",
+        "g_SnowRocks544": "0x800d4e64",
+        "g_SnowRocks545": "0x800d4e70",
+        "g_SnowRocks549": "0x800d4e88",
+        "g_SnowRocks552": "0x800d4e94",
+        "g_SnowRocks553": "0x800d4ea0",
+        "g_SnowRocks560": "0x800d4eb8",
+        "g_SnowRocks561": "0x800d4ec4",
+        "g_SnowRocks563": "0x800d4edc",
+        "g_SnowRollers603": "0x800d4f68",
+        "g_SnowRollers607": "0x800d4f84",
+        "g_SnowRollers611": "0x800d4f94",
+        "g_SnowRollers616": "0x800d4fc0",
+        "g_SnowRollers620": "0x800d4fd0",
+        "g_SnowRollers627": "0x800d4ffc",
+        "g_SnowRollers631": "0x800d5018",
+        "g_SnowShortcutOpen421": "0x800c8c02"
+      }
+    },
+    "src/retail/snobo2/signs.c": {
+      "size": 3068,
+      "addresses": {
+        ".text": "0x800b2a60",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "SnowDrawBonusRing": "0x800abde0",
+        "SnowDrawBonusStars": "0x800abfec",
+        "SnowPropFallen": "0x800b4d10",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowLeftSignInit": "0x800d4074",
+        "g_SnowModelInit": "0x800d4104",
+        "g_SnowPillarInit": "0x800d414c",
+        "g_SnowRightSignInit": "0x800d40bc",
+        "g_SnowRockInit": "0x800d4194",
+        "g_SnowSectionOrigins": "0x800c63c0",
+        "g_SnowSparkleInit": "0x800d3b8c",
+        "rsin": "0x80039824"
+      }
+    },
+    "src/retail/snobo2/snowman.c": {
+      "size": 1136,
+      "addresses": {
+        ".text": "0x800b06cc",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "SnowPropBounce": "0x800b0b3c",
+        "SnowPropFallen": "0x800b4d10",
+        "SnowSpawnAmbusher": "0x800b0bcc",
+        "SnowSpawnHiddenRacer": "0x800b1640",
+        "SnowSpawnThrownRacer": "0x800b14f8",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowSectionOrigins": "0x800c63c0",
+        "g_SnowSnowmanInit": "0x800d3e1c"
+      }
+    },
+    "src/retail/snobo2/snowman_racers.c": {
+      "size": 4044,
+      "addresses": {
+        ".text": "0x800b0bcc",
+        "ApplyMatrix": "0x8003b02c",
+        "SnoboPlayChannelSfx": "0x800a1a94",
+        "SnowBoarderTumble": "0x800aff3c",
+        "SnowPropFallen": "0x800b4d10",
+        "SnowRunFrame": "0x800b1ed8",
+        "g_SnoboSinCosTable": "0x8004ba60",
+        "g_Snow2CurSection": "0x800fab3c",
+        "g_SnowAmbusherInit": "0x800d3e64",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowHiddenRacerInit": "0x800d3ef4",
+        "g_SnowRider": "0x800d30d0",
+        "g_SnowThrownRacerInit": "0x800d3eac",
+        "rand": "0x80042b48"
+      }
+    },
+    "src/retail/snobo2/spawn_loose.c": {
+      "size": 396,
+      "addresses": {
+        ".text": "0x800ae528",
+        "g_Snow2FinishFlag": "0x800f94c0",
+        "g_SnowEffectCount": "0x800f920c",
+        "g_SnowEffects": "0x800f808c",
+        "g_SnowLooseInit": "0x800d3bd4",
+        "g_SnowSectionOrigins": "0x800c63c0"
+      }
+    },
+    "src/retail/snobo/update_props.c": {
+      "size": 1908,
+      "addresses": {
+        ".text": "0x800bc5b0",
+        "RotMatrixYXZ": "0x8003bfcc",
+        "SnowRestorePosition": "0x800a180c",
+        "SquareRoot0": "0x80039d0c",
+        "g_SnoboTmdQueue": "0x80103d60",
+        "g_SnoboTmdQueueCount": "0x80105520",
+        "g_SnowCurSec": "0x801053e8",
+        "g_SnowEffectCount": "0x80103afc",
+        "g_SnowEffects": "0x8010297c",
+        "g_SnowGoalTimer": "0x80105394",
+        "g_SnowHudActive": "0x801054c0",
+        "g_SnowRider": "0x800ddda0"
+      }
+    },
+    "src/retail/snobo/prop_blink_out.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800ac9c8"
+          },
+          "functions": {
+            "SnowPropIdle": [
+              228,
+              76
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/snobo/prop_falling.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800ad2b4",
+            "g_SnowEffectCount": "0x80103afc",
+            "g_SnowEffects": "0x8010297c",
+            "g_SnowThrown": "0x800de9dc"
+          },
+          "functions": {
+            "SnowSpawnThrown": [
+              0,
+              312
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800ad440",
+            "SnowPropIcicleWait": "0x800bcd24",
+            "g_SnowEffectCount": "0x80103afc",
+            "g_SnowEffects": "0x8010297c",
+            "g_SnowIcicle": "0x800dea24",
+            "SnoboPlayChannelSfx": "0x800a1300",
+            "SnowPropBallWait": "0x800bce00",
+            "g_SnowBallSfxFrame": "0x800dea6c",
+            "g_SnowBallSfxVolume": "0x800dea6e",
+            "g_SnowCurSec": "0x801053e8",
+            "g_SnowFrameCount": "0x80105524",
+            "rand": "0x80042b48",
+            "g_SnowBall": "0x800dea74",
+            "g_SnowBallSpeed": "0x800deabc",
+            "g_SnowBoulder": "0x800deac4",
+            "g_SnowBoulderAngle": "0x800deb3c",
+            "g_SnowBoulderSpeed": "0x800deb0c"
+          },
+          "functions": {
+            "SnowSpawnIcicle": [
+              312,
+              392
+            ],
+            "SnowPropBallBounce": [
+              704,
+              484
+            ],
+            "SnowSpawnSnowball": [
+              1188,
+              412
+            ],
+            "SnowSpawnBoulder": [
+              1600,
+              404
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/snobo2/racers.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800aeacc",
+            "SnoboPlayChannelSfx": "0x800a1a94",
+            "SnowSkierTumble": "0x800aeef0",
+            "SnowSkisFall": "0x800af1e8",
+            "g_SnowEffectCount": "0x800f920c",
+            "g_SnowEffects": "0x800f808c",
+            "g_SnowRider": "0x800d30d0",
+            "g_SnowStuckSkierInit": "0x800d3cac",
+            "SnowPropFallen": "0x800b4d10",
+            "g_SnowStuckSkierModels": "0x800d3cf4"
+          },
+          "functions": {
+            "SnowSkierCrash": [
+              936,
+              124
+            ],
+            "SnowSkierTumble": [
+              1060,
+              760
+            ],
+            "SnowSkisFall": [
+              1820,
+              156
+            ],
+            "SnowStuckSkier": [
+              1976,
+              148
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800aeadc",
+            "SnoboPlayChannelSfx": "0x800a1a94",
+            "SnowSkierSlip": "0x800af7fc",
+            "SnowSkierTumble": "0x800aeef0",
+            "g_SnowRider": "0x800d30d0",
+            "rcos": "0x800398f0",
+            "SnowBoarderTumble": "0x800aff3c",
+            "g_Snow2CurSection": "0x800fab3c",
+            "g_SnowEffectCount": "0x800f920c",
+            "g_SnowEffects": "0x800f808c",
+            "g_SnowLostBoardInit": "0x800d3d8c",
+            "SnowStuckSkier": "0x800af284",
+            "SnowBoarderCrash": "0x800afd28",
+            "SnowBoarderSlip": "0x800b0538"
+          },
+          "functions": {
+            "SnowSkierRace": [
+              2864,
+              496
+            ],
+            "SnowBoarderCrash": [
+              4684,
+              532
+            ],
+            "SnowBoarderTumble": [
+              5216,
+              488
+            ],
+            "SnowBoardFall": [
+              5704,
+              148
+            ],
+            "SnowBoarderRace": [
+              6344,
+              404
             ]
           }
         }
@@ -29469,5 +30404,3303 @@
         }
       }
     }
+  },
+  "assembly": {
+    "src/PREVIEWS/overlays/battle/battle_draw.s": {
+      "size": 2932,
+      "addresses": {
+        ".text": "0x800d2db0"
+      }
+    },
+    "src/PREVIEWS/overlays/battle/battle_icache.s": {
+      "size": 4104,
+      "addresses": {
+        ".text": "0x800d190c"
+      }
+    },
+    "src/PREVIEWS/overlays/battle/battle_sprite.s": {
+      "size": 308,
+      "addresses": {
+        ".text": "0x800d7010"
+      }
+    },
+    "src/PREVIEWS/overlays/battle/battle_sprite_anim.s": {
+      "size": 536,
+      "addresses": {
+        ".text": "0x800d5b40"
+      }
+    },
+    "src/retail/battle/battle_draw2.s": {
+      "size": 1836,
+      "addresses": {
+        ".text": "0x800d8118"
+      }
+    }
+  },
+  "data": {
+    "src/retail/batini/batini_tables.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801b003c",
+        "objects": [
+          [
+            0,
+            6
+          ],
+          [
+            8,
+            9
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/battle/battle_action_type_jp.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0290",
+        "objects": [
+          [
+            0,
+            12
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/battle/battle_camera.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0674",
+        "objects": [
+          [
+            0,
+            176
+          ],
+          [
+            176,
+            160
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800bcecc"
+        }
+      }
+    ],
+    "src/retail/battle/battle_damage.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a04b0",
+        "objects": [
+          [
+            0,
+            9
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/battle/battle_files.c": [
+      {
+        "section": ".data",
+        "address": "0x800e837c",
+        "objects": [
+          [
+            0,
+            72
+          ],
+          [
+            72,
+            696
+          ],
+          [
+            768,
+            24
+          ],
+          [
+            792,
+            3112
+          ],
+          [
+            3904,
+            232
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800edfcc",
+        "objects": [
+          [
+            4136,
+            56
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800ee104",
+        "objects": [
+          [
+            4192,
+            2496
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/battle/battle_menu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0dcc",
+        "objects": [
+          [
+            0,
+            116
+          ],
+          [
+            116,
+            12
+          ],
+          [
+            128,
+            136
+          ],
+          [
+            264,
+            104
+          ],
+          [
+            368,
+            120
+          ],
+          [
+            488,
+            32
+          ],
+          [
+            520,
+            48
+          ],
+          [
+            568,
+            24
+          ],
+          [
+            592,
+            20
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800d97b8"
+        }
+      }
+    ],
+    "src/retail/battle/battle_menu_frames.c": [
+      {
+        "section": ".data",
+        "address": "0x800f2394",
+        "objects": [
+          [
+            0,
+            4408
+          ]
+        ],
+        "symbols": {
+          "g_BattleBannerFrame120": "0x800f20b4",
+          "g_BattleBannerFrame280": "0x800f1ee8",
+          "g_BattleBannerFrame312": "0x800f2190",
+          "g_BattleBannerFrameNone": "0x800f238c"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800f2564",
+        "objects": [
+          [
+            4408,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/battle/battle_queue.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0154",
+        "objects": [
+          [
+            84,
+            5
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/battle/battle_queue_jp.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a05fc",
+        "objects": [
+          [
+            0,
+            24
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800b750c"
+        }
+      }
+    ],
+    "src/retail/battle/battle_tables.c": [
+      {
+        "section": ".data",
+        "address": "0x800f1ee4",
+        "objects": [
+          [
+            0,
+            1
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800e81cc",
+        "objects": [
+          [
+            4,
+            24
+          ],
+          [
+            28,
+            16
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800f1e94",
+        "objects": [
+          [
+            44,
+            10
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800ea70c",
+        "objects": [
+          [
+            56,
+            1
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/batini/batini.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801b0000",
+        "objects": [
+          [
+            0,
+            28
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            44,
+            16
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801b0050"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0000",
+        "objects": [
+          [
+            0,
+            152
+          ],
+          [
+            152,
+            112
+          ],
+          [
+            264,
+            24
+          ],
+          [
+            288,
+            52
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a1150"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800e8064",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            12
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            32,
+            12
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_anim.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0888",
+        "objects": [
+          [
+            0,
+            56
+          ],
+          [
+            56,
+            448
+          ],
+          [
+            504,
+            24
+          ],
+          [
+            528,
+            40
+          ],
+          [
+            568,
+            32
+          ],
+          [
+            600,
+            80
+          ],
+          [
+            680,
+            80
+          ],
+          [
+            760,
+            128
+          ],
+          [
+            888,
+            64
+          ],
+          [
+            952,
+            144
+          ],
+          [
+            1096,
+            128
+          ],
+          [
+            1224,
+            64
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800c7ce4"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800eeff4",
+        "objects": [
+          [
+            56,
+            32
+          ],
+          [
+            88,
+            16
+          ],
+          [
+            104,
+            8
+          ],
+          [
+            112,
+            16
+          ],
+          [
+            128,
+            4
+          ],
+          [
+            132,
+            4
+          ],
+          [
+            136,
+            8
+          ],
+          [
+            144,
+            8
+          ],
+          [
+            152,
+            12
+          ],
+          [
+            164,
+            12
+          ],
+          [
+            176,
+            12
+          ],
+          [
+            188,
+            12
+          ],
+          [
+            200,
+            12
+          ],
+          [
+            212,
+            8
+          ],
+          [
+            220,
+            4
+          ],
+          [
+            224,
+            144
+          ],
+          [
+            2864,
+            140
+          ],
+          [
+            3004,
+            108
+          ],
+          [
+            3112,
+            48
+          ],
+          [
+            3160,
+            36
+          ],
+          [
+            3196,
+            300
+          ],
+          [
+            3496,
+            160
+          ],
+          [
+            3656,
+            256
+          ],
+          [
+            3912,
+            280
+          ],
+          [
+            4192,
+            216
+          ],
+          [
+            4408,
+            96
+          ],
+          [
+            4504,
+            596
+          ],
+          [
+            5100,
+            320
+          ],
+          [
+            5420,
+            508
+          ]
+        ],
+        "symbols": {
+          "BattleInitMagicCastEffect": "0x800d0e28",
+          "BattleQueueImpactEffect": "0x800ce348",
+          "BattleStartEffectWithModel": "0x800c72e4",
+          "MAGIC_Aeroga": "0x801b0000",
+          "MAGIC_Almighty": "0x801b0000",
+          "MAGIC_Altema": "0x801b0054",
+          "MAGIC_Angermax": "0x801b0000",
+          "MAGIC_Aqua": "0x801b0054",
+          "MAGIC_Atomic": "0x801b1978",
+          "MAGIC_Awa": "0x801b0000",
+          "MAGIC_Ayasii": "0x801b0054",
+          "MAGIC_Bacume": "0x801b0000",
+          "MAGIC_Barrier": "0x801b0000",
+          "MAGIC_Beast": "0x801b0054",
+          "MAGIC_Beat": "0x801b0000",
+          "MAGIC_Beata": "0x801b0054",
+          "MAGIC_Berserk": "0x801b07d0",
+          "MAGIC_Bio": "0x801b0640",
+          "MAGIC_Bioga1": "0x801b0000",
+          "MAGIC_Bioga2": "0x801b0000",
+          "MAGIC_Biora": "0x801b0000",
+          "MAGIC_Blaster": "0x801b0000",
+          "MAGIC_Blaver": "0x801b0000",
+          "MAGIC_Boost": "0x801b0000",
+          "MAGIC_Brand": "0x801b0020",
+          "MAGIC_Break": "0x801b0854",
+          "MAGIC_Brizad": "0x801b037c",
+          "MAGIC_Brizag": "0x801b0054",
+          "MAGIC_Brizag2": "0x801b0054",
+          "MAGIC_Brizara": "0x801b0714",
+          "MAGIC_Bushin2": "0x801b0008",
+          "MAGIC_Carel": "0x801b0054",
+          "MAGIC_Carel_10": "0x801b0eec",
+          "MAGIC_Carel_11": "0x801b0fcc",
+          "MAGIC_Carel_12": "0x801b109c",
+          "MAGIC_Carel_2": "0x801b0364",
+          "MAGIC_Carel_3": "0x801b08d4",
+          "MAGIC_Carel_4": "0x801b09b8",
+          "MAGIC_Carel_5": "0x801b0a8c",
+          "MAGIC_Carel_6": "0x801b0b60",
+          "MAGIC_Carel_7": "0x801b0c44",
+          "MAGIC_Carel_8": "0x801b0d24",
+          "MAGIC_Carel_9": "0x801b0e08",
+          "MAGIC_Catastro": "0x801b0058",
+          "MAGIC_Cbreath": "0x801b0f14",
+          "MAGIC_Chi": "0x801b0000",
+          "MAGIC_Chikasui": "0x801b0000",
+          "MAGIC_ChoKyu": "0x801b0000",
+          "MAGIC_Climb": "0x801b0000",
+          "MAGIC_Club1": "0x801b0054",
+          "MAGIC_Club2": "0x801b0054",
+          "MAGIC_Comet": "0x801b0000",
+          "MAGIC_Cometeo": "0x801b0000",
+          "MAGIC_Cosmo": "0x801b0000",
+          "MAGIC_Daichi": "0x801b0000",
+          "MAGIC_Daionpa": "0x801b0000",
+          "MAGIC_Daisenp": "0x801b0054",
+          "MAGIC_Daisenp_2": "0x801b007c",
+          "MAGIC_Debaria": "0x801b0d4c",
+          "MAGIC_Dejon": "0x801b0000",
+          "MAGIC_Dethfo": "0x801b0054",
+          "MAGIC_Dethper": "0x801b0054",
+          "MAGIC_Dia1": "0x801b0054",
+          "MAGIC_Dia2": "0x801b0054",
+          "MAGIC_Dise": "0x801b0054",
+          "MAGIC_Dive": "0x801b0000",
+          "MAGIC_Dokueki": "0x801b083c",
+          "MAGIC_Dokufuki": "0x801b08e0",
+          "MAGIC_Dokufuki_2": "0x801b0988",
+          "MAGIC_Dragonn": "0x801b0054",
+          "MAGIC_Dynamite": "0x801b0000",
+          "MAGIC_Echoes": "0x801b0000",
+          "MAGIC_Elecball": "0x801b0e98",
+          "MAGIC_Elevator": "0x801b0000",
+          "MAGIC_Energy": "0x801b0000",
+          "MAGIC_Erave": "0x801b0054",
+          "MAGIC_Escape": "0x801b0000",
+          "MAGIC_Esna": "0x801b0000",
+          "MAGIC_Faiga": "0x801b0084",
+          "MAGIC_Faiga2": "0x801b0084",
+          "MAGIC_Faira": "0x801b0000",
+          "MAGIC_Fire": "0x801b02ec",
+          "MAGIC_Fire_2": "0x801b0000",
+          "MAGIC_Flame": "0x801b0000",
+          "MAGIC_Flame_2": "0x801b0048",
+          "MAGIC_Flame_3": "0x801b009c",
+          "MAGIC_Flame_4": "0x801b00f0",
+          "MAGIC_Flame_5": "0x801b0164",
+          "MAGIC_Flame_6": "0x801b01b4",
+          "MAGIC_Flea": "0x801b0054",
+          "MAGIC_Freeze": "0x801b0000",
+          "MAGIC_Frog": "0x801b0008",
+          "MAGIC_Fubuki": "0x801b0020",
+          "MAGIC_Fullcare": "0x801b0000",
+          "MAGIC_Gaisei": "0x801b0008",
+          "MAGIC_Gaishu": "0x801b0000",
+          "MAGIC_Garyu": "0x801b0068",
+          "MAGIC_Garyu_2": "0x801b0090",
+          "MAGIC_Gas": "0x801b0010",
+          "MAGIC_Gattai": "0x801b007c",
+          "MAGIC_Geki1": "0x801b0000",
+          "MAGIC_Geki2": "0x801b0000",
+          "MAGIC_Gesui": "0x801b0000",
+          "MAGIC_Gesui_2": "0x801b0020",
+          "MAGIC_Goblinp": "0x801b0054",
+          "MAGIC_Gospel": "0x801b0048",
+          "MAGIC_Gravide": "0x801b0730",
+          "MAGIC_Graviga1": "0x801b1464",
+          "MAGIC_Gravira": "0x801b0c10",
+          "MAGIC_Grenade": "0x801b0000",
+          "MAGIC_HBlow": "0x801b0000",
+          "MAGIC_Hado": "0x801b0000",
+          "MAGIC_Hadoho": "0x801b0000",
+          "MAGIC_Hakai": "0x801b0000",
+          "MAGIC_Hakou": "0x801b0010",
+          "MAGIC_Hakou_2": "0x801b0038",
+          "MAGIC_Hakugek1": "0x801b0000",
+          "MAGIC_Hakugek2": "0x801b0000",
+          "MAGIC_Hanmmer": "0x801b0054",
+          "MAGIC_Hari1000": "0x801b0e64",
+          "MAGIC_Harrier": "0x801b0000",
+          "MAGIC_Hatena": "0x801b0054",
+          "MAGIC_Heart1": "0x801b0054",
+          "MAGIC_Heart2": "0x801b0054",
+          "MAGIC_Heatbu": "0x801b0054",
+          "MAGIC_Heist": "0x801b0054",
+          "MAGIC_Hikari": "0x801b0698",
+          "MAGIC_Hikari2": "0x801b0000",
+          "MAGIC_Hikari3": "0x801b0000",
+          "MAGIC_Hiwind": "0x801b0000",
+          "MAGIC_Hmoon": "0x801b0054",
+          "MAGIC_HoDen": "0x801b0000",
+          "MAGIC_Hvshot": "0x801b0000",
+          "MAGIC_Hyper": "0x801b0000",
+          "MAGIC_Ito": "0x801b0000",
+          "MAGIC_Iyashi": "0x801b0000",
+          "MAGIC_Jaki": "0x801b0000",
+          "MAGIC_Jammer": "0x801b0000",
+          "MAGIC_Jammer2": "0x801b0000",
+          "MAGIC_Jibaku1": "0x801b0338",
+          "MAGIC_Jibaku2": "0x801b0000",
+          "MAGIC_Jibasiri": "0x801b0000",
+          "MAGIC_Jinrai": "0x801b0000",
+          "MAGIC_Joker2": "0x801b0054",
+          "MAGIC_Kaen": "0x801b0010",
+          "MAGIC_Kaen2": "0x801b0000",
+          "MAGIC_Kaeru": "0x801b0054",
+          "MAGIC_Kafun": "0x801b0f18",
+          "MAGIC_Kafun_2": "0x801b0f94",
+          "MAGIC_Kakusan": "0x801b0000",
+          "MAGIC_Kama": "0x801b0010",
+          "MAGIC_Kama2": "0x801b09d4",
+          "MAGIC_Kien": "0x801b0948",
+          "MAGIC_Kinzan": "0x801b0000",
+          "MAGIC_Kona": "0x801b0000",
+          "MAGIC_Konoha": "0x801b0000",
+          "MAGIC_Korosi": "0x801b0054",
+          "MAGIC_Koudan1": "0x801b0030",
+          "MAGIC_Koudan2": "0x801b0030",
+          "MAGIC_Kusai": "0x801b0054",
+          "MAGIC_Kyogiri": "0x801b069c",
+          "MAGIC_Lasboss": "0x801b0040",
+          "MAGIC_Lasboss2": "0x801b0000",
+          "MAGIC_Laser": "0x801b06f4",
+          "MAGIC_Laser2": "0x801b0010",
+          "MAGIC_Lgirl": "0x801b0054",
+          "MAGIC_Lunatic": "0x801b0054",
+          "MAGIC_Lv4Jibak": "0x801b0070",
+          "MAGIC_Lv5Death": "0x801b0054",
+          "MAGIC_MBarrier": "0x801b0000",
+          "MAGIC_MBreak": "0x801b0000",
+          "MAGIC_Magend": "0x801b0000",
+          "MAGIC_Magikal": "0x801b0054",
+          "MAGIC_Magma": "0x801b0000",
+          "MAGIC_Magma2": "0x801b0000",
+          "MAGIC_Matra": "0x801b0070",
+          "MAGIC_Meikyo": "0x801b0000",
+          "MAGIC_Mgbeam": "0x801b0000",
+          "MAGIC_Minimam": "0x801b0054",
+          "MAGIC_Missile": "0x801b0000",
+          "MAGIC_Mizu": "0x801b0000",
+          "MAGIC_Mizufuki": "0x801b0000",
+          "MAGIC_Mod": "0x801b0000",
+          "MAGIC_Mrain": "0x801b0054",
+          "MAGIC_Mytyg": "0x801b0054",
+          "MAGIC_Nadare": "0x801b0000",
+          "MAGIC_Nanntoka": "0x801b006c",
+          "MAGIC_Napalm": "0x801b0000",
+          "MAGIC_Netsu": "0x801b0000",
+          "MAGIC_Night": "0x801b0054",
+          "MAGIC_Nonoshi": "0x801b0000",
+          "MAGIC_Northern": "0x801b0000",
+          "MAGIC_Oil": "0x801b0000",
+          "MAGIC_Onpa": "0x801b0000",
+          "MAGIC_Onsen": "0x801b0000",
+          "MAGIC_Osen": "0x801b0000",
+          "MAGIC_Otsunami": "0x801b0000",
+          "MAGIC_Pink": "0x801b0000",
+          "MAGIC_Punch": "0x801b0010",
+          "MAGIC_Punch_2": "0x801b0048",
+          "MAGIC_QKetsu": "0x801b1028",
+          "MAGIC_QShu": "0x801b1028",
+          "MAGIC_Quasar": "0x801b0000",
+          "MAGIC_Queig": "0x801b0054",
+          "MAGIC_Queik": "0x801b0054",
+          "MAGIC_Queir": "0x801b0074",
+          "MAGIC_Rakuseki": "0x801b0020",
+          "MAGIC_Ranto": "0x801b0000",
+          "MAGIC_ReDo": "0x801b0000",
+          "MAGIC_Reazer": "0x801b0088",
+          "MAGIC_Refrec": "0x801b0000",
+          "MAGIC_Reiki": "0x801b0000",
+          "MAGIC_Reito": "0x801b0000",
+          "MAGIC_Renbaku": "0x801b0054",
+          "MAGIC_Resist": "0x801b0564",
+          "MAGIC_Rmissile": "0x801b0000",
+          "MAGIC_Rocket": "0x801b0000",
+          "MAGIC_Rollfire": "0x801b0000",
+          "MAGIC_SBeam": "0x801b0000",
+          "MAGIC_SGuard": "0x801b0000",
+          "MAGIC_Saikyo": "0x801b0000",
+          "MAGIC_Sailess": "0x801b0054",
+          "MAGIC_Satan": "0x801b00e0",
+          "MAGIC_Satan_2": "0x801b0104",
+          "MAGIC_Scope": "0x801b0b34",
+          "MAGIC_Sdust": "0x801b0054",
+          "MAGIC_Seald": "0x801b0054",
+          "MAGIC_Search": "0x801b08b4",
+          "MAGIC_Seed": "0x801b08d0",
+          "MAGIC_Seija": "0x801b0000",
+          "MAGIC_Sekika": "0x801b0008",
+          "MAGIC_Sflea": "0x801b0054",
+          "MAGIC_Shaku": "0x801b0000",
+          "MAGIC_Shield": "0x801b0010",
+          "MAGIC_Shield_2": "0x801b0048",
+          "MAGIC_Shinra": "0x801b0000",
+          "MAGIC_Shower": "0x801b0000",
+          "MAGIC_Sldfang": "0x801b0054",
+          "MAGIC_Sldfang_2": "0x801b007c",
+          "MAGIC_Slipl": "0x801b0054",
+          "MAGIC_Slow": "0x801b0000",
+          "MAGIC_Smkball": "0x801b0000",
+          "MAGIC_Smog2": "0x801b0000",
+          "MAGIC_Southern": "0x801b0000",
+          "MAGIC_Spade1": "0x801b0054",
+          "MAGIC_Spade2": "0x801b0054",
+          "MAGIC_Spark": "0x801b0054",
+          "MAGIC_Stop": "0x801b0054",
+          "MAGIC_Sumi": "0x801b0b38",
+          "MAGIC_Suna": "0x801b0cdc",
+          "MAGIC_Tail": "0x801b0000",
+          "MAGIC_Tan": "0x801b0634",
+          "MAGIC_Tbreath": "0x801b0000",
+          "MAGIC_Tears": "0x801b0000",
+          "MAGIC_Threat": "0x801b0364",
+          "MAGIC_Thunder": "0x801b0000",
+          "MAGIC_Thunder2": "0x801b0000",
+          "MAGIC_Thundera": "0x801b0000",
+          "MAGIC_Thundg1": "0x801b000c",
+          "MAGIC_Thundg2": "0x801b000c",
+          "MAGIC_Tifa": "0x801b0000",
+          "MAGIC_Tifa_2": "0x801b0088",
+          "MAGIC_Timedmg": "0x801b0000",
+          "MAGIC_ToSeki": "0x801b0000",
+          "MAGIC_Toboe": "0x801b0000",
+          "MAGIC_Todo": "0x801b0054",
+          "MAGIC_Tornado": "0x801b0000",
+          "MAGIC_Toybox": "0x801b0054",
+          "MAGIC_Toybox_2": "0x801b0074",
+          "MAGIC_Toybox_3": "0x801b0094",
+          "MAGIC_Toybox_4": "0x801b00b4",
+          "MAGIC_Trainn": "0x801b0054",
+          "MAGIC_Triangle": "0x801b0000",
+          "MAGIC_Tsurara": "0x801b0000",
+          "MAGIC_Utagoe": "0x801b0054",
+          "MAGIC_Veget": "0x801b0000",
+          "MAGIC_Veget_2": "0x801b0030",
+          "MAGIC_Veget_3": "0x801b0060",
+          "MAGIC_Veget_4": "0x801b0090",
+          "MAGIC_Veget_5": "0x801b00c0",
+          "MAGIC_Veget_6": "0x801b00f0",
+          "MAGIC_Veget_7": "0x801b0120",
+          "MAGIC_Veget_8": "0x801b0150",
+          "MAGIC_WWind": "0x801b04c0",
+          "MAGIC_Wall": "0x801b0000",
+          "MAGIC_Whirl": "0x801b0000",
+          "MAGIC_Wlaser": "0x801b0000",
+          "MAGIC_Wpba": "0x801b0054",
+          "MAGIC_Wpba_10": "0x801b0260",
+          "MAGIC_Wpba_11": "0x801b029c",
+          "MAGIC_Wpba_12": "0x801b02d4",
+          "MAGIC_Wpba_13": "0x801b0310",
+          "MAGIC_Wpba_14": "0x801b0348",
+          "MAGIC_Wpba_15": "0x801b0384",
+          "MAGIC_Wpba_2": "0x801b008c",
+          "MAGIC_Wpba_3": "0x801b00c8",
+          "MAGIC_Wpba_4": "0x801b0100",
+          "MAGIC_Wpba_5": "0x801b013c",
+          "MAGIC_Wpba_6": "0x801b0174",
+          "MAGIC_Wpba_7": "0x801b01b0",
+          "MAGIC_Wpba_8": "0x801b01ec",
+          "MAGIC_Wpba_9": "0x801b0228",
+          "MAGIC_Wpbi": "0x801b0054",
+          "MAGIC_Wpbi_10": "0x801b024c",
+          "MAGIC_Wpbi_11": "0x801b0284",
+          "MAGIC_Wpbi_12": "0x801b02bc",
+          "MAGIC_Wpbi_13": "0x801b02f4",
+          "MAGIC_Wpbi_2": "0x801b008c",
+          "MAGIC_Wpbi_3": "0x801b00c4",
+          "MAGIC_Wpbi_4": "0x801b00fc",
+          "MAGIC_Wpbi_5": "0x801b0134",
+          "MAGIC_Wpbi_6": "0x801b016c",
+          "MAGIC_Wpbi_7": "0x801b01a4",
+          "MAGIC_Wpbi_8": "0x801b01dc",
+          "MAGIC_Wpbi_9": "0x801b0214",
+          "MAGIC_Wpcu": "0x801b0054",
+          "MAGIC_Wpcu_10": "0x801b024c",
+          "MAGIC_Wpcu_11": "0x801b0284",
+          "MAGIC_Wpcu_12": "0x801b02bc",
+          "MAGIC_Wpcu_13": "0x801b02f4",
+          "MAGIC_Wpcu_14": "0x801b032c",
+          "MAGIC_Wpcu_15": "0x801b0364",
+          "MAGIC_Wpcu_2": "0x801b008c",
+          "MAGIC_Wpcu_3": "0x801b00c4",
+          "MAGIC_Wpcu_4": "0x801b00fc",
+          "MAGIC_Wpcu_5": "0x801b0134",
+          "MAGIC_Wpcu_6": "0x801b016c",
+          "MAGIC_Wpcu_7": "0x801b01a4",
+          "MAGIC_Wpcu_8": "0x801b01dc",
+          "MAGIC_Wpcu_9": "0x801b0214",
+          "MAGIC_Wpea": "0x801b0054",
+          "MAGIC_Wpea_10": "0x801b0420",
+          "MAGIC_Wpea_11": "0x801b048c",
+          "MAGIC_Wpea_2": "0x801b00c0",
+          "MAGIC_Wpea_3": "0x801b012c",
+          "MAGIC_Wpea_4": "0x801b0198",
+          "MAGIC_Wpea_5": "0x801b0204",
+          "MAGIC_Wpea_6": "0x801b0270",
+          "MAGIC_Wpea_7": "0x801b02dc",
+          "MAGIC_Wpea_8": "0x801b0348",
+          "MAGIC_Wpea_9": "0x801b03b4",
+          "MAGIC_Wpke": "0x801b0054",
+          "MAGIC_Wpke_10": "0x801b024c",
+          "MAGIC_Wpke_11": "0x801b0284",
+          "MAGIC_Wpke_12": "0x801b02bc",
+          "MAGIC_Wpke_13": "0x801b02f4",
+          "MAGIC_Wpke_2": "0x801b008c",
+          "MAGIC_Wpke_3": "0x801b00c4",
+          "MAGIC_Wpke_4": "0x801b00fc",
+          "MAGIC_Wpke_5": "0x801b0134",
+          "MAGIC_Wpke_6": "0x801b016c",
+          "MAGIC_Wpke_7": "0x801b01a4",
+          "MAGIC_Wpke_8": "0x801b01dc",
+          "MAGIC_Wpke_9": "0x801b0214",
+          "MAGIC_Wpsi": "0x801b0054",
+          "MAGIC_Wpsi_10": "0x801b0254",
+          "MAGIC_Wpsi_11": "0x801b028c",
+          "MAGIC_Wpsi_12": "0x801b02c8",
+          "MAGIC_Wpsi_13": "0x801b0300",
+          "MAGIC_Wpsi_14": "0x801b033c",
+          "MAGIC_Wpsi_2": "0x801b008c",
+          "MAGIC_Wpsi_3": "0x801b00c4",
+          "MAGIC_Wpsi_4": "0x801b00fc",
+          "MAGIC_Wpsi_5": "0x801b0138",
+          "MAGIC_Wpsi_6": "0x801b0170",
+          "MAGIC_Wpsi_7": "0x801b01ac",
+          "MAGIC_Wpsi_8": "0x801b01e4",
+          "MAGIC_Wpsi_9": "0x801b021c",
+          "MAGIC_Wpyu": "0x801b0054",
+          "MAGIC_Wpyu_10": "0x801b0258",
+          "MAGIC_Wpyu_11": "0x801b0294",
+          "MAGIC_Wpyu_12": "0x801b02d0",
+          "MAGIC_Wpyu_13": "0x801b030c",
+          "MAGIC_Wpyu_14": "0x801b0344",
+          "MAGIC_Wpyu_2": "0x801b008c",
+          "MAGIC_Wpyu_3": "0x801b00c8",
+          "MAGIC_Wpyu_4": "0x801b0100",
+          "MAGIC_Wpyu_5": "0x801b013c",
+          "MAGIC_Wpyu_6": "0x801b0174",
+          "MAGIC_Wpyu_7": "0x801b01ac",
+          "MAGIC_Wpyu_8": "0x801b01e4",
+          "MAGIC_Wpyu_9": "0x801b021c",
+          "MAGIC_Yami": "0x801b0000",
+          "MAGIC_YuWaku": "0x801b0000",
+          "MAGIC_Zenbaku": "0x801b0054"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_camera.c": [
+      {
+        "section": ".data",
+        "address": "0x800e959c",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            16
+          ],
+          [
+            24,
+            16
+          ],
+          [
+            40,
+            16
+          ],
+          [
+            56,
+            16
+          ],
+          [
+            72,
+            16
+          ],
+          [
+            88,
+            16
+          ],
+          [
+            104,
+            16
+          ],
+          [
+            120,
+            16
+          ],
+          [
+            136,
+            16
+          ],
+          [
+            152,
+            16
+          ],
+          [
+            168,
+            16
+          ],
+          [
+            184,
+            16
+          ],
+          [
+            200,
+            16
+          ],
+          [
+            216,
+            16
+          ],
+          [
+            232,
+            16
+          ],
+          [
+            248,
+            16
+          ],
+          [
+            264,
+            16
+          ],
+          [
+            280,
+            16
+          ],
+          [
+            296,
+            16
+          ],
+          [
+            312,
+            16
+          ],
+          [
+            328,
+            16
+          ],
+          [
+            344,
+            16
+          ],
+          [
+            360,
+            16
+          ],
+          [
+            376,
+            16
+          ],
+          [
+            392,
+            16
+          ],
+          [
+            408,
+            16
+          ],
+          [
+            424,
+            16
+          ],
+          [
+            440,
+            16
+          ],
+          [
+            456,
+            16
+          ],
+          [
+            472,
+            16
+          ],
+          [
+            488,
+            16
+          ],
+          [
+            504,
+            16
+          ],
+          [
+            520,
+            16
+          ],
+          [
+            536,
+            16
+          ],
+          [
+            552,
+            16
+          ],
+          [
+            568,
+            16
+          ],
+          [
+            584,
+            16
+          ],
+          [
+            600,
+            16
+          ],
+          [
+            616,
+            16
+          ],
+          [
+            632,
+            16
+          ],
+          [
+            648,
+            16
+          ],
+          [
+            664,
+            16
+          ],
+          [
+            680,
+            16
+          ],
+          [
+            696,
+            16
+          ],
+          [
+            712,
+            16
+          ],
+          [
+            728,
+            16
+          ],
+          [
+            744,
+            16
+          ],
+          [
+            760,
+            16
+          ],
+          [
+            776,
+            16
+          ],
+          [
+            792,
+            16
+          ],
+          [
+            808,
+            16
+          ],
+          [
+            824,
+            16
+          ],
+          [
+            840,
+            16
+          ],
+          [
+            856,
+            16
+          ],
+          [
+            872,
+            16
+          ],
+          [
+            888,
+            16
+          ],
+          [
+            904,
+            16
+          ],
+          [
+            920,
+            16
+          ],
+          [
+            936,
+            16
+          ],
+          [
+            952,
+            16
+          ],
+          [
+            968,
+            16
+          ],
+          [
+            984,
+            16
+          ],
+          [
+            1000,
+            16
+          ],
+          [
+            1016,
+            16
+          ],
+          [
+            1032,
+            16
+          ],
+          [
+            1048,
+            16
+          ],
+          [
+            1064,
+            16
+          ],
+          [
+            1080,
+            16
+          ],
+          [
+            1096,
+            16
+          ],
+          [
+            1112,
+            16
+          ],
+          [
+            1128,
+            16
+          ],
+          [
+            1144,
+            16
+          ],
+          [
+            1160,
+            16
+          ],
+          [
+            1176,
+            16
+          ],
+          [
+            1192,
+            16
+          ],
+          [
+            1208,
+            16
+          ],
+          [
+            1224,
+            16
+          ],
+          [
+            1240,
+            16
+          ],
+          [
+            1256,
+            16
+          ],
+          [
+            1272,
+            16
+          ],
+          [
+            1288,
+            16
+          ],
+          [
+            1304,
+            16
+          ],
+          [
+            1320,
+            16
+          ],
+          [
+            1336,
+            16
+          ],
+          [
+            1352,
+            16
+          ],
+          [
+            1368,
+            16
+          ],
+          [
+            1384,
+            16
+          ],
+          [
+            1400,
+            16
+          ],
+          [
+            1416,
+            16
+          ],
+          [
+            1432,
+            16
+          ],
+          [
+            1448,
+            16
+          ],
+          [
+            1464,
+            16
+          ],
+          [
+            1480,
+            16
+          ],
+          [
+            1496,
+            16
+          ],
+          [
+            1512,
+            16
+          ],
+          [
+            1528,
+            16
+          ],
+          [
+            1544,
+            16
+          ],
+          [
+            1560,
+            16
+          ],
+          [
+            1576,
+            20
+          ],
+          [
+            1596,
+            20
+          ],
+          [
+            1616,
+            20
+          ],
+          [
+            1636,
+            20
+          ],
+          [
+            1656,
+            16
+          ],
+          [
+            1672,
+            16
+          ],
+          [
+            1688,
+            16
+          ],
+          [
+            1704,
+            16
+          ],
+          [
+            1720,
+            16
+          ],
+          [
+            1736,
+            16
+          ],
+          [
+            1752,
+            16
+          ],
+          [
+            1768,
+            16
+          ],
+          [
+            1784,
+            16
+          ],
+          [
+            1800,
+            16
+          ],
+          [
+            1816,
+            16
+          ],
+          [
+            1832,
+            16
+          ],
+          [
+            1848,
+            28
+          ],
+          [
+            1876,
+            28
+          ],
+          [
+            1904,
+            12
+          ],
+          [
+            1916,
+            12
+          ],
+          [
+            1928,
+            16
+          ],
+          [
+            1944,
+            16
+          ],
+          [
+            1960,
+            12
+          ],
+          [
+            1972,
+            12
+          ],
+          [
+            1984,
+            12
+          ],
+          [
+            1996,
+            12
+          ],
+          [
+            2008,
+            12
+          ],
+          [
+            2020,
+            12
+          ],
+          [
+            2032,
+            12
+          ],
+          [
+            2044,
+            12
+          ],
+          [
+            2056,
+            16
+          ],
+          [
+            2072,
+            16
+          ],
+          [
+            2088,
+            16
+          ],
+          [
+            2104,
+            16
+          ],
+          [
+            2120,
+            16
+          ],
+          [
+            2136,
+            16
+          ],
+          [
+            2152,
+            16
+          ],
+          [
+            2168,
+            16
+          ],
+          [
+            2184,
+            44
+          ],
+          [
+            2228,
+            48
+          ],
+          [
+            2276,
+            36
+          ],
+          [
+            2312,
+            36
+          ],
+          [
+            2348,
+            12
+          ],
+          [
+            2360,
+            12
+          ],
+          [
+            2372,
+            12
+          ],
+          [
+            2384,
+            12
+          ],
+          [
+            2396,
+            12
+          ],
+          [
+            2408,
+            12
+          ],
+          [
+            2420,
+            12
+          ],
+          [
+            2432,
+            12
+          ],
+          [
+            2444,
+            16
+          ],
+          [
+            2460,
+            16
+          ],
+          [
+            2476,
+            12
+          ],
+          [
+            2488,
+            12
+          ],
+          [
+            2500,
+            16
+          ],
+          [
+            2516,
+            16
+          ],
+          [
+            2532,
+            20
+          ],
+          [
+            2552,
+            20
+          ],
+          [
+            2572,
+            16
+          ],
+          [
+            2588,
+            16
+          ],
+          [
+            2604,
+            16
+          ],
+          [
+            2620,
+            16
+          ],
+          [
+            2636,
+            12
+          ],
+          [
+            2648,
+            12
+          ],
+          [
+            2660,
+            12
+          ],
+          [
+            2672,
+            12
+          ],
+          [
+            2684,
+            12
+          ],
+          [
+            2696,
+            12
+          ],
+          [
+            2708,
+            12
+          ],
+          [
+            2720,
+            12
+          ],
+          [
+            2732,
+            12
+          ],
+          [
+            2744,
+            12
+          ],
+          [
+            2756,
+            16
+          ],
+          [
+            2772,
+            16
+          ],
+          [
+            2788,
+            16
+          ],
+          [
+            2804,
+            16
+          ],
+          [
+            2820,
+            16
+          ],
+          [
+            2836,
+            16
+          ],
+          [
+            2852,
+            220
+          ],
+          [
+            3072,
+            204
+          ],
+          [
+            3276,
+            16
+          ],
+          [
+            3292,
+            16
+          ],
+          [
+            3308,
+            12
+          ],
+          [
+            3320,
+            12
+          ],
+          [
+            3332,
+            12
+          ],
+          [
+            3344,
+            12
+          ],
+          [
+            3356,
+            12
+          ],
+          [
+            3368,
+            12
+          ],
+          [
+            3380,
+            12
+          ],
+          [
+            3392,
+            12
+          ],
+          [
+            3404,
+            16
+          ],
+          [
+            3420,
+            16
+          ],
+          [
+            3436,
+            16
+          ],
+          [
+            3452,
+            16
+          ],
+          [
+            3468,
+            16
+          ],
+          [
+            3484,
+            16
+          ],
+          [
+            3500,
+            16
+          ],
+          [
+            3516,
+            16
+          ],
+          [
+            3532,
+            16
+          ],
+          [
+            3548,
+            16
+          ],
+          [
+            3564,
+            16
+          ],
+          [
+            3580,
+            16
+          ],
+          [
+            3596,
+            16
+          ],
+          [
+            3612,
+            16
+          ],
+          [
+            3628,
+            16
+          ],
+          [
+            3644,
+            16
+          ],
+          [
+            3660,
+            16
+          ],
+          [
+            3676,
+            16
+          ],
+          [
+            3692,
+            412
+          ],
+          [
+            4104,
+            412
+          ],
+          [
+            4516,
+            4
+          ]
+        ],
+        "symbols": {
+          "g_BattleOpeningCameraScripts": "0x800ea408",
+          "g_BattleOpeningTargetScripts": "0x800ea5a4"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_event.c": [
+      {
+        "section": ".data",
+        "address": "0x800f1878",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_flash.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0dc0",
+        "objects": [
+          [
+            0,
+            12
+          ]
+        ],
+        "symbols": {
+          "g_BattleBarrierModel": "0x800f188c",
+          "g_BattleMBarrierModel": "0x800f1988",
+          "g_BattleReflectModel": "0x800f1aa4"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800f188c",
+        "objects": [
+          [
+            0,
+            252
+          ],
+          [
+            252,
+            284
+          ],
+          [
+            536,
+            460
+          ],
+          [
+            996,
+            16
+          ],
+          [
+            1012,
+            204
+          ],
+          [
+            1216,
+            236
+          ],
+          [
+            1452,
+            16
+          ],
+          [
+            1468,
+            32
+          ],
+          [
+            1500,
+            4
+          ],
+          [
+            1504,
+            32
+          ],
+          [
+            1536,
+            4
+          ],
+          [
+            1540,
+            32
+          ],
+          [
+            1572,
+            4
+          ],
+          [
+            1576,
+            12
+          ]
+        ],
+        "symbols": {
+          "g_BattlePillarModel": "0x800f1d4c"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_hit.c": [
+      {
+        "section": ".data",
+        "address": "0x800f0788",
+        "objects": [
+          [
+            0,
+            132
+          ],
+          [
+            132,
+            340
+          ],
+          [
+            472,
+            16
+          ],
+          [
+            488,
+            8
+          ],
+          [
+            496,
+            8
+          ],
+          [
+            504,
+            8
+          ],
+          [
+            512,
+            8
+          ],
+          [
+            520,
+            32
+          ],
+          [
+            552,
+            8
+          ],
+          [
+            560,
+            32
+          ],
+          [
+            592,
+            16
+          ],
+          [
+            608,
+            200
+          ],
+          [
+            808,
+            200
+          ],
+          [
+            1008,
+            200
+          ],
+          [
+            1208,
+            612
+          ],
+          [
+            1820,
+            200
+          ],
+          [
+            2020,
+            208
+          ],
+          [
+            2228,
+            412
+          ],
+          [
+            2640,
+            220
+          ],
+          [
+            2860,
+            32
+          ],
+          [
+            2892,
+            8
+          ],
+          [
+            2900,
+            16
+          ],
+          [
+            2916,
+            20
+          ],
+          [
+            2936,
+            8
+          ],
+          [
+            2944,
+            8
+          ],
+          [
+            2952,
+            28
+          ],
+          [
+            2980,
+            20
+          ],
+          [
+            3000,
+            20
+          ],
+          [
+            3020,
+            8
+          ],
+          [
+            3028,
+            16
+          ],
+          [
+            3044,
+            20
+          ],
+          [
+            3064,
+            16
+          ],
+          [
+            3080,
+            20
+          ],
+          [
+            3100,
+            8
+          ],
+          [
+            3108,
+            16
+          ],
+          [
+            3124,
+            20
+          ],
+          [
+            3144,
+            20
+          ],
+          [
+            3164,
+            68
+          ],
+          [
+            3232,
+            4
+          ],
+          [
+            3236,
+            8
+          ],
+          [
+            3244,
+            8
+          ],
+          [
+            3252,
+            4
+          ],
+          [
+            3256,
+            8
+          ],
+          [
+            3264,
+            8
+          ],
+          [
+            3272,
+            4
+          ],
+          [
+            3276,
+            8
+          ],
+          [
+            3284,
+            8
+          ],
+          [
+            3292,
+            4
+          ],
+          [
+            3296,
+            8
+          ],
+          [
+            3304,
+            8
+          ],
+          [
+            3312,
+            4
+          ],
+          [
+            3316,
+            8
+          ],
+          [
+            3324,
+            8
+          ],
+          [
+            3332,
+            4
+          ],
+          [
+            3336,
+            8
+          ],
+          [
+            3344,
+            8
+          ],
+          [
+            3352,
+            4
+          ],
+          [
+            3356,
+            8
+          ],
+          [
+            3364,
+            8
+          ],
+          [
+            3372,
+            4
+          ],
+          [
+            3376,
+            8
+          ],
+          [
+            3384,
+            8
+          ],
+          [
+            3392,
+            4
+          ],
+          [
+            3396,
+            8
+          ],
+          [
+            3404,
+            8
+          ],
+          [
+            3412,
+            4
+          ],
+          [
+            3416,
+            8
+          ],
+          [
+            3424,
+            8
+          ],
+          [
+            3432,
+            4
+          ],
+          [
+            3436,
+            8
+          ],
+          [
+            3444,
+            8
+          ],
+          [
+            3452,
+            4
+          ],
+          [
+            3456,
+            8
+          ],
+          [
+            3464,
+            8
+          ],
+          [
+            3472,
+            8
+          ],
+          [
+            3480,
+            8
+          ],
+          [
+            3488,
+            8
+          ],
+          [
+            3496,
+            28
+          ],
+          [
+            3524,
+            20
+          ],
+          [
+            3544,
+            20
+          ],
+          [
+            3564,
+            8
+          ],
+          [
+            3572,
+            4
+          ],
+          [
+            3576,
+            4
+          ],
+          [
+            3580,
+            28
+          ],
+          [
+            3608,
+            20
+          ],
+          [
+            3628,
+            20
+          ],
+          [
+            3648,
+            8
+          ],
+          [
+            3656,
+            8
+          ],
+          [
+            3664,
+            8
+          ],
+          [
+            3672,
+            28
+          ],
+          [
+            3700,
+            20
+          ],
+          [
+            3720,
+            20
+          ],
+          [
+            3740,
+            8
+          ],
+          [
+            3748,
+            8
+          ],
+          [
+            3756,
+            8
+          ],
+          [
+            3764,
+            28
+          ],
+          [
+            3792,
+            20
+          ],
+          [
+            3812,
+            20
+          ],
+          [
+            3832,
+            8
+          ],
+          [
+            3840,
+            8
+          ],
+          [
+            3848,
+            8
+          ],
+          [
+            3856,
+            28
+          ],
+          [
+            3884,
+            20
+          ],
+          [
+            3904,
+            20
+          ],
+          [
+            3924,
+            8
+          ],
+          [
+            3932,
+            8
+          ],
+          [
+            3940,
+            8
+          ],
+          [
+            3948,
+            28
+          ],
+          [
+            3976,
+            20
+          ],
+          [
+            3996,
+            20
+          ],
+          [
+            4016,
+            288
+          ],
+          [
+            4304,
+            32
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_matrix.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0d90",
+        "objects": [
+          [
+            0,
+            32
+          ],
+          [
+            32,
+            16
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800f0728",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            32
+          ],
+          [
+            48,
+            16
+          ],
+          [
+            64,
+            32
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_menu.c": [
+      {
+        "section": ".data",
+        "address": "0x800f1ee8",
+        "objects": [
+          [
+            0,
+            460
+          ],
+          [
+            460,
+            220
+          ],
+          [
+            680,
+            508
+          ],
+          [
+            1188,
+            3
+          ],
+          [
+            1191,
+            1
+          ],
+          [
+            1192,
+            4
+          ],
+          [
+            5604,
+            128
+          ],
+          [
+            5732,
+            128
+          ],
+          [
+            5860,
+            128
+          ],
+          [
+            5988,
+            2
+          ],
+          [
+            5990,
+            2
+          ],
+          [
+            5992,
+            4
+          ],
+          [
+            5996,
+            8
+          ],
+          [
+            6004,
+            4
+          ],
+          [
+            6008,
+            2
+          ],
+          [
+            6010,
+            2
+          ],
+          [
+            6012,
+            12
+          ],
+          [
+            6024,
+            8
+          ],
+          [
+            6032,
+            4
+          ],
+          [
+            6036,
+            4
+          ],
+          [
+            6040,
+            4
+          ],
+          [
+            6044,
+            2
+          ],
+          [
+            6046,
+            2
+          ],
+          [
+            6048,
+            4
+          ],
+          [
+            6052,
+            16
+          ],
+          [
+            6072,
+            4
+          ]
+        ],
+        "symbols": {
+          "BattleMenuArenaPromptInit": "0x800e0d90",
+          "BattleMenuArenaPromptUpdate": "0x800e0e48",
+          "BattleMenuCaitSithSlotsClose": "0x800e0b24",
+          "BattleMenuCaitSithSlotsInit": "0x800e09cc",
+          "BattleMenuCaitSithSlotsUpdate": "0x800e09ec",
+          "BattleMenuChangeClose": "0x800dfee8",
+          "BattleMenuChangeInit": "0x800dfdbc",
+          "BattleMenuChangeUpdate": "0x800dfdc4",
+          "BattleMenuCoinClose": "0x800df114",
+          "BattleMenuCoinInit": "0x800def1c",
+          "BattleMenuCoinUpdate": "0x800def50",
+          "BattleMenuCommandClose": "0x800df844",
+          "BattleMenuCommandInit": "0x800df11c",
+          "BattleMenuCommandUpdate": "0x800df214",
+          "BattleMenuDefendClose": "0x800dffe8",
+          "BattleMenuDefendInit": "0x800dfef0",
+          "BattleMenuDefendUpdate": "0x800dfef8",
+          "BattleMenuEnemySkillClose": "0x800e05d8",
+          "BattleMenuEnemySkillInit": "0x800e023c",
+          "BattleMenuEnemySkillUpdate": "0x800e0430",
+          "BattleMenuHandicapClose": "0x800e0d88",
+          "BattleMenuHandicapInit": "0x800e0b2c",
+          "BattleMenuHandicapUpdate": "0x800e0be0",
+          "BattleMenuItemClose": "0x800dfb20",
+          "BattleMenuItemInit": "0x800df84c",
+          "BattleMenuItemUpdate": "0x800df8c4",
+          "BattleMenuLimitClose": "0x800e0868",
+          "BattleMenuLimitInit": "0x800e05e0",
+          "BattleMenuLimitUpdate": "0x800e0708",
+          "BattleMenuMagicClose": "0x800dfdb4",
+          "BattleMenuMagicInit": "0x800dfb28",
+          "BattleMenuMagicUpdate": "0x800dfbc0",
+          "BattleMenuManipulateClose": "0x800dec28",
+          "BattleMenuManipulateInit": "0x800dea24",
+          "BattleMenuManipulateUpdate": "0x800deabc",
+          "BattleMenuNullClose": "0x800dec38",
+          "BattleMenuNullInit": "0x800dec30",
+          "BattleMenuNullUpdate": "0x800dec40",
+          "BattleMenuStatusClose": "0x800def14",
+          "BattleMenuStatusInit": "0x800dec60",
+          "BattleMenuStatusUpdate": "0x800dec68",
+          "BattleMenuSummonClose": "0x800e0234",
+          "BattleMenuSummonInit": "0x800dfff0",
+          "BattleMenuSummonUpdate": "0x800e0088",
+          "BattleMenuTargetStatusClose": "0x800dec58",
+          "BattleMenuTargetStatusInit": "0x800dec48",
+          "BattleMenuTargetStatusUpdate": "0x800dec50",
+          "BattleMenuTifaSlotsClose": "0x800e09c4",
+          "BattleMenuTifaSlotsInit": "0x800e0870",
+          "BattleMenuTifaSlotsUpdate": "0x800e0890",
+          "g_BattleBannerFrame280": "0x800f1ee8"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_model.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a07c4",
+        "objects": [
+          [
+            0,
+            72
+          ],
+          [
+            72,
+            124
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800c6800"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800ea840",
+        "objects": [
+          [
+            0,
+            476
+          ],
+          [
+            476,
+            132
+          ],
+          [
+            608,
+            24
+          ],
+          [
+            632,
+            17724
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_popup.c": [
+      {
+        "section": ".data",
+        "address": "0x800ea748",
+        "objects": [
+          [
+            0,
+            44
+          ],
+          [
+            44,
+            32
+          ],
+          [
+            76,
+            4
+          ],
+          [
+            80,
+            4
+          ],
+          [
+            84,
+            64
+          ],
+          [
+            148,
+            12
+          ],
+          [
+            160,
+            28
+          ],
+          [
+            188,
+            4
+          ],
+          [
+            192,
+            4
+          ],
+          [
+            196,
+            4
+          ],
+          [
+            200,
+            32
+          ],
+          [
+            232,
+            16
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_queue.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0154",
+        "objects": [
+          [
+            0,
+            84
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a2cd4"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_scene.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a05bc",
+        "objects": [
+          [
+            0,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            88,
+            32
+          ],
+          [
+            120,
+            40
+          ],
+          [
+            160,
+            24
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800b38d0"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800e8334",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            16
+          ],
+          [
+            24,
+            16
+          ],
+          [
+            40,
+            32
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800e8dd4",
+        "objects": [
+          [
+            1488,
+            136
+          ],
+          [
+            1624,
+            2
+          ],
+          [
+            1626,
+            2
+          ],
+          [
+            1628,
+            164
+          ],
+          [
+            1792,
+            108
+          ],
+          [
+            1900,
+            56
+          ],
+          [
+            1956,
+            36
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_sys.c": [
+      {
+        "section": ".data",
+        "address": "0x800f1ecc",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ],
+          [
+            20,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_turn.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a01b0",
+        "objects": [
+          [
+            0,
+            112
+          ],
+          [
+            112,
+            88
+          ],
+          [
+            200,
+            8
+          ],
+          [
+            208,
+            12
+          ],
+          [
+            220,
+            3
+          ],
+          [
+            240,
+            32
+          ],
+          [
+            272,
+            72
+          ],
+          [
+            344,
+            144
+          ],
+          [
+            488,
+            8
+          ],
+          [
+            496,
+            16
+          ],
+          [
+            780,
+            20
+          ],
+          [
+            800,
+            16
+          ],
+          [
+            816,
+            32
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a33e0",
+          "BattleGetRndMasterCommand": "0x800a5d68",
+          "BattleGetRndMasterMagic": "0x800a5d98",
+          "BattleGetRndMasterSummon": "0x800a5db8",
+          "BattleRollCriticalHit": "0x800b0eb4",
+          "BattleRollLevelHit": "0x800b0fc0",
+          "BattleRollMagicalHit": "0x800b0d3c",
+          "BattleRollManipulateHit": "0x800b1034",
+          "BattleRollPhysicalHit": "0x800b0a80",
+          "BattleUpperFunc03": "0x800b12c8"
+        }
+      },
+      {
+        "section": ".rodata",
+        "address": "0x800a01b0",
+        "objects": [
+          [
+            512,
+            128
+          ],
+          [
+            640,
+            128
+          ],
+          [
+            848,
+            32
+          ],
+          [
+            880,
+            24
+          ],
+          [
+            904,
+            48
+          ],
+          [
+            952,
+            24
+          ],
+          [
+            976,
+            32
+          ],
+          [
+            1008,
+            28
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a33cc"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800e8090",
+        "objects": [
+          [
+            0,
+            68
+          ],
+          [
+            68,
+            12
+          ],
+          [
+            80,
+            104
+          ],
+          [
+            184,
+            12
+          ],
+          [
+            196,
+            124
+          ],
+          [
+            360,
+            32
+          ],
+          [
+            392,
+            16
+          ],
+          [
+            408,
+            128
+          ],
+          [
+            536,
+            64
+          ],
+          [
+            600,
+            32
+          ],
+          [
+            632,
+            32
+          ],
+          [
+            664,
+            12
+          ]
+        ],
+        "symbols": {
+          "BattleAction2xCut": "0x800a8a2c",
+          "BattleAction4xCut": "0x800a89b4",
+          "BattleActionChangeRow": "0x800a7b18",
+          "BattleActionDeathblow": "0x800a9164",
+          "BattleActionEnemyDeath": "0x800a8a88",
+          "BattleActionExecute": "0x800ab134",
+          "BattleActionFlash": "0x800a9130",
+          "BattleActionLoadAttack": "0x800a7e34",
+          "BattleActionLoadItem": "0x800a8558",
+          "BattleActionLoadWeapon": "0x800a8634",
+          "BattleActionManipulate": "0x800a7da8",
+          "BattleActionMime": "0x800a8f14",
+          "BattleActionMorph": "0x800a91a0",
+          "BattleActionPoisonTick": "0x800a8a40",
+          "BattleActionResolveEnemyAttack": "0x800a7cb0",
+          "BattleActionRunScript": "0x800a89c8",
+          "BattleActionSelectTargets": "0x800a7df0",
+          "BattleActionSense": "0x800a8af8",
+          "BattleActionSetWeaponTargets": "0x800a91b4",
+          "BattleActionShowMessage": "0x800a7dc4",
+          "BattleActionTargetSelf": "0x800a7e10",
+          "BattleActionType05": "0x800a7bdc",
+          "BattleActionUseItem": "0x800a7834",
+          "BattleActionWaitMessages": "0x800a4cec",
+          "BattleApplyKillCountBonus": "0x800ae97c",
+          "BattleChangeSlownumbToPetrify": "0x800a7108",
+          "BattleClearStatusBit": "0x800a7080",
+          "BattleEnableLimitToPlayerResettingBar": "0x800a6938",
+          "BattleExpireDeathSentence": "0x800a70dc",
+          "BattleFrameEventNop": "0x800a6fb4",
+          "BattleHudResetLimit": "0x800a71e8",
+          "BattleLowerFunc12": "0x800ae698",
+          "BattleLowerFunc13": "0x800ae6a0",
+          "BattleLowerFunc14": "0x800ae6a8",
+          "BattleLowerFunc15": "0x800ae6b0",
+          "BattleLowerFunc16": "0x800ae6b8",
+          "BattleLowerFunc17": "0x800ae6c0",
+          "BattleMainEventLastNop": "0x800a7610",
+          "BattleMainEventNop": "0x800a71e0",
+          "BattlePostAddConfuseBerserk": "0x800af818",
+          "BattlePostAddDeath": "0x800af1f0",
+          "BattlePostAddIncapacity": "0x800af8d8",
+          "BattlePostAddReflect": "0x800afafc",
+          "BattlePostChangeImprisoned": "0x800afb24",
+          "BattlePostChangeManipulate": "0x800afc2c",
+          "BattlePostChangeSpeed": "0x800af1d0",
+          "BattlePostRefreshMenus": "0x800afa00",
+          "BattlePostRemoveConfuseBerserk": "0x800af844",
+          "BattlePostRemoveDeath": "0x800af594",
+          "BattlePostRemoveIncapacity": "0x800af9a0",
+          "BattlePostResetPose": "0x800afcd4",
+          "BattleQueueCurrentActionEffect": "0x800a88b0",
+          "BattleReceiveItem": "0x800a6ab0",
+          "BattleRemovePlayersFromBattle": "0x800a7280",
+          "BattleResolveEnemySkillActionIndex": "0x800a7af8",
+          "BattleResolveLimitActionIndex": "0x800a7be4",
+          "BattleResolveMagicActionIndex": "0x800a77fc",
+          "BattleResolveSummonActionIndex": "0x800a7814",
+          "BattleRestoreBattleActionIfCan": "0x800af724",
+          "BattleSearchAndRemoveItemFromSlot": "0x800a6f38",
+          "BattleSetItemWasStolenStringToDisplay": "0x800a7434",
+          "BattleSetLimitBreakStringToDisplay": "0x800a6fbc",
+          "BattleSetTmpDmgAsCoin": "0x800ae574",
+          "BattleSetTmpDmgAsCure": "0x800ae424",
+          "BattleSetTmpDmgAsCurrentHp": "0x800ae5fc",
+          "BattleSetTmpDmgAsDice": "0x800ae6c8",
+          "BattleSetTmpDmgAsFixed": "0x800ae498",
+          "BattleSetTmpDmgAsFullCure": "0x800ae514",
+          "BattleSetTmpDmgAsItem": "0x800ae4c0",
+          "BattleSetTmpDmgAsMagical": "0x800ae1e8",
+          "BattleSetTmpDmgAsMaxHpMinusCurrentHp": "0x800ae634",
+          "BattleSetTmpDmgAsNumOfEscapes": "0x800ae888",
+          "BattleSetTmpDmgAsPhysical": "0x800adf60",
+          "BattleSetTmpDmgAsPlayTime": "0x800ae904",
+          "BattleSetTmpDmgAsTargHpMinusOne": "0x800ae8bc",
+          "BattleSetTmpDmgAsThrow": "0x800ae540",
+          "BattleSetTmpDmgFromCurrent": "0x800ae29c",
+          "BattleSetTmpDmgFromMax": "0x800ae360",
+          "BattleSetTmpDmgNone": "0x800adf40",
+          "BattleSetupCoinThrowAction": "0x800a79a8",
+          "BattleSetupThrowAction": "0x800a7894",
+          "BattleStatusTimerNop": "0x800a71d8",
+          "BattleTickPoison": "0x800a715c",
+          "BattleTurnSchedUpdateParty": "0x800a6ecc",
+          "BattleUnitAddEnemySkill": "0x800a6e18",
+          "BattleUnitAddMenuListFlags": "0x800a6ddc",
+          "BattleUnitChkClearActiveTurn": "0x800a69a8",
+          "BattleUnitClearStatusTimer": "0x800af160",
+          "BattleUnitCloseCommandMenu": "0x800a6918",
+          "BattleUnitClrDisabledTurn": "0x800a6bc4",
+          "BattleUnitEnableBerserkToad": "0x800a6b48",
+          "BattleUnitFlushEnemyTurnMasks": "0x800a6e74",
+          "BattleUnitInitStatusTimer": "0x800af0fc",
+          "BattleUnitMarkSensed": "0x800a7490",
+          "BattleUnitPlayAttackEffect": "0x800a74cc",
+          "BattleUnitQueueEnemySkill": "0x800a7250",
+          "BattleUnitQueueMenuListFlags": "0x800a7460",
+          "BattleUnitResetAtbGauge": "0x800a68c0",
+          "BattleUnitResetTurn": "0x800a6ad8",
+          "BattleUnitSetBacklogState": "0x800a6b28",
+          "BattleUnitSetCtrlState": "0x800a6a34",
+          "BattleUnitSetHpChangeRate": "0x800afa2c",
+          "BattleUnitSetManipulated": "0x800a6be8",
+          "BattleUnitSetMenuMaxHpMp": "0x800a7540",
+          "BattleUnitSetStolenItem": "0x800a7018",
+          "BattleUnitStealRndPartyItem": "0x800a6c8c",
+          "g_BattleFrameEventHandlers": "0x800e80d4",
+          "g_BattleMainEventHandlers": "0x800e80e0",
+          "g_BattleUnitEventHandlers": "0x800e8090"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_vram.c": [
+      {
+        "section": ".data",
+        "address": "0x800f071c",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ]
+        ],
+        "symbols": {
+          "g_BattleImageQueue": "0x800f4e78"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/battle/battle_window.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a1030",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            48,
+            24
+          ],
+          [
+            72,
+            96
+          ],
+          [
+            168,
+            32
+          ],
+          [
+            200,
+            40
+          ],
+          [
+            240,
+            48
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800e1c9c"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800f36a4",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            8
+          ],
+          [
+            24,
+            160
+          ],
+          [
+            184,
+            2
+          ],
+          [
+            186,
+            2
+          ],
+          [
+            188,
+            4
+          ],
+          [
+            192,
+            24
+          ],
+          [
+            216,
+            12
+          ],
+          [
+            228,
+            4
+          ],
+          [
+            232,
+            4
+          ],
+          [
+            236,
+            16
+          ],
+          [
+            252,
+            4
+          ],
+          [
+            256,
+            8
+          ],
+          [
+            264,
+            8
+          ],
+          [
+            272,
+            48
+          ],
+          [
+            320,
+            48
+          ],
+          [
+            368,
+            20
+          ],
+          [
+            388,
+            10
+          ],
+          [
+            398,
+            2
+          ],
+          [
+            400,
+            4
+          ],
+          [
+            404,
+            160
+          ],
+          [
+            564,
+            24
+          ],
+          [
+            588,
+            4
+          ],
+          [
+            592,
+            16
+          ],
+          [
+            608,
+            16
+          ],
+          [
+            624,
+            16
+          ],
+          [
+            640,
+            16
+          ],
+          [
+            656,
+            32
+          ],
+          [
+            688,
+            428
+          ],
+          [
+            1116,
+            20
+          ],
+          [
+            1136,
+            12
+          ],
+          [
+            1148,
+            60
+          ],
+          [
+            1208,
+            4
+          ],
+          [
+            1212,
+            2
+          ],
+          [
+            1214,
+            2
+          ]
+        ],
+        "symbols": {}
+      }
+    ]
   }
 }

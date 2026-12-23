@@ -1,0 +1,138 @@
+#ifndef RETAIL_SNOW_PROPS_H
+#define RETAIL_SNOW_PROPS_H
+
+#include <common.h>
+#include <libgte.h>
+
+#define SNOW_MAX_PROPS 32
+
+typedef struct {
+    s32 x, y, z; // world units in 20.12
+} SnowPos;
+
+struct SnowProp;
+// Takes the prop, and on the second course the work area as well.
+typedef void (*SnowPropUpdate)();
+
+// The part of a prop that is copied from its template.
+typedef struct {
+    /* 0x00 */ s16 model;
+    /* 0x02 */ s16 subModel; // drawn in the same place, 0 for none
+    /* 0x04 */ s16 scaleShift;
+    /* 0x06 */ s16 pad06;
+    /* 0x08 */ u32 drawMode;
+    /* 0x0C */ u32 drawFlags;
+    /* 0x10 */ s16 hitRadius; // 0 for props that cannot be hit
+    /* 0x12 */ s16 hitAbove;
+    /* 0x14 */ s16 hitBelow;
+    /* 0x16 */ u8 hitState[4]; // new rider state by speed and height, 0 for none
+    /* 0x1A */ SVECTOR rot;    // pad is set while the matrix is up to date
+    /* 0x22 */ s16 pad22;
+    /* 0x24 */ SnowPos pos;
+    /* 0x30 */ s32 ground;
+    /* 0x34 */ SnowPropUpdate update;
+    /* 0x38 */ s32 param[4];
+} SnowPropInit;
+
+typedef struct SnowProp {
+    /* 0x00 */ u8 active;
+    /* 0x01 */ u8 hitFlags;
+    /* 0x02 */ s16 section;
+    /* 0x04 */ SnowPropInit init;
+    /* 0x4C */ MATRIX matrix;
+    /* 0x6C */ s32 velX;
+    /* 0x70 */ s32 velY;
+    /* 0x74 */ s32 velZ;
+    /* 0x78 */ s32 accel;
+    /* 0x7C */ s32 hitVx;
+    /* 0x80 */ s32 hitVz;
+    /* 0x84 */ s16 timer;
+    /* 0x86 */ s16 phase;
+    /* 0x88 */ s16 bounces;
+    /* 0x8A */ s16 fade; // hidden while odd
+} SnowProp;
+
+typedef struct {
+    /* 0x000 */ u8 pad000[2];
+    /* 0x002 */ u8 running;
+    /* 0x003 */ u8 pad003[0x15];
+    /* 0x018 */ SnowPos origin;
+    /* 0x024 */ s16 section;
+    /* 0x026 */ u8 pad026[0x1E];
+    /* 0x044 */ MATRIX mat;
+    /* 0x064 */ u8 pad064[0x20];
+    /* 0x084 */ MATRIX camera;
+    /* 0x0A4 */ u8 pad0A4[0x1F8];
+    /* 0x29C */ SnowPos rider; // whole world units
+    /* 0x2A8 */ u8 pad2A8[0xFC];
+    /* 0x3A4 */ SVECTOR vector;
+} SnowPropWork;
+
+// Another prop that belongs to this one, kept in a parameter.
+#define SNOW_PART(prop, i) ((SnowProp*)(prop)->init.param[i])
+
+extern SnowProp g_SnowEffects[SNOW_MAX_PROPS];
+extern s16 g_SnowEffectCount; // slot to try first
+
+static inline SnowProp* SnowAllocProp(void) {
+    SnowProp* prop;
+    s32 slot;
+    s32 i;
+
+    slot = g_SnowEffectCount;
+    for (i = SNOW_MAX_PROPS - 1; i != -1; i--) {
+        prop = &g_SnowEffects[slot];
+        if (!prop->active) {
+            g_SnowEffectCount = (slot + 1) & (SNOW_MAX_PROPS - 1);
+            return prop;
+        }
+        slot = (slot + 1) & (SNOW_MAX_PROPS - 1);
+    }
+    return NULL;
+}
+
+static inline SnowProp* SnowSpawnProp(s16 section, SnowPropInit* init) {
+    SnowProp* prop = SnowAllocProp();
+
+    if (prop) {
+        prop->active = 1;
+        prop->hitFlags = 0;
+        prop->section = section;
+        prop->init = *init;
+        prop->velX = 0;
+        prop->velY = 0;
+        prop->velZ = 0;
+        prop->accel = 0;
+        prop->timer = 0;
+        prop->phase = 0;
+        prop->bounces = 0;
+        prop->fade = 0;
+    }
+    return prop;
+}
+
+// A kept prop stays when the rider passes its section.
+#define SNOW_PROP_ACTIVE 1
+#define SNOW_PROP_KEPT 2
+
+static inline SnowProp* SnowSpawnPropAs(s16 section, SnowPropInit* init, s32 active) {
+    SnowProp* prop = SnowAllocProp();
+
+    if (prop) {
+        prop->active = active;
+        prop->hitFlags = 0;
+        prop->section = section;
+        prop->init = *init;
+        prop->velX = 0;
+        prop->velY = 0;
+        prop->velZ = 0;
+        prop->accel = 0;
+        prop->timer = 0;
+        prop->phase = 0;
+        prop->bounces = 0;
+        prop->fade = 0;
+    }
+    return prop;
+}
+
+#endif
