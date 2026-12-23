@@ -151,8 +151,8 @@ static void EndingLoadTim(void* addr, s16* tpage, s16* clut);
 static s32 EndingSpriteStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s32 speed);
 static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(EndingNode*));
 static void EndingTaskFixedSprites(void);
-static void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b);
-static s32 StartFrame(s32 sync);
+void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b);
+s32 StartFrame(s32 sync);
 static void EndingInitNodes(void);
 static void EndingInitScriptPc(s16* script);
 static void EndingExecuteScript(void);
@@ -923,7 +923,7 @@ static void EndingStopDrawing(void) {
     }
 }
 
-static void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b) {
+void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b) {
     RECT rect;
     s32 y;
     s32 res;
@@ -981,7 +981,7 @@ static void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b) {
     StartFrame(0);
 }
 
-static s32 StartFrame(s32 sync) {
+s32 StartFrame(s32 sync) {
     u32 pad0;
     u32 pad1;
     u32 old1;

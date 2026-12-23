@@ -669,6 +669,7 @@ s32 len;
 }
 
 // Draws the open field windows: text first, then the frame behind it, each in its own draw environment.
+// Declared s32 (not void) to match original codegen.
 s32 SystemMenuDrawDialog(windows, count, ot, buffer)
 WindowData* windows;
 s16 count;

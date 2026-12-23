@@ -44,6 +44,21 @@ typedef enum {
 #define MENU_FILE_MAIN 0
 #define MENU_FILE_MATERIA 3
 #define MENU_FILE_EQUIP 4
+#define MENU_TPAGE(abr) (0x1F | ((abr) << 5))
+#define MENU_LOCK_SAVE 0x200
+
+typedef enum {
+    MENU_FADE_DONE = -1,
+    MENU_FADE_IN = 0,
+    MENU_FADE_ACTIVE = 1,
+    MENU_FADE_OUT = 2,
+} MenuFadeState;
+
+#define PARTY_PORTRAIT_V(slot) ((slot) * 48 + 56)
+#define PARTY_PORTRAIT_CLUT(slot) ((slot) + 13)
+#define AVATAR_BACKUP_WORDS 2880
+#define FONT_BACKUP_WORDS 2560
+#define CLUT_BACKUP_WORDS 384
 
 #define INV_ID(item) ((item) & 0x1FF)
 #define INV_COUNT(item) ((item) >> 9)
@@ -55,6 +70,7 @@ typedef enum {
 #define MATERIA_AP_MASTER 0xFFFFFF
 #define ACCESSORY_NONE 0xFF
 #define MATERIA_NONE 0xFF
+#define MAGIC_NONE 0xFF
 
 // First weapon that is not the character's any more.
 typedef enum {
@@ -165,6 +181,7 @@ extern s32 g_PartyLimitsPending;
 extern s16 g_MateriaMenuUnlocked;
 extern u8 g_MateriaInfoMode;
 extern u8 g_MateriaMenuVisible;
+extern u16 g_MenuLocationFlags;
 
 // The drawing functions keep only the low 16 bits of a coordinate and the low 8 of a
 // texture offset or colour; the menus hand them plain ints.

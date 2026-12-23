@@ -160,7 +160,7 @@ static s32 SaveMenuDoFade(s32 fadeDirection) {
     return g_SaveFadeBrightness;
 }
 
-static void SAVEMENU_Init(u8 standalone) {
+void SAVEMENU_Init(u8 standalone) {
     g_SaveCardWait = 240;
     g_SaveStandalone = standalone;
     g_SaveState = SAVE_STATE_SLOT;

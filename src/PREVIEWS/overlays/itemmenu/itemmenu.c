@@ -33,7 +33,6 @@ typedef enum {
 
 #define LIMIT_FINAL 0x200 // the limit learned from a manual
 #define KEY_ITEM_NONE 0xFF
-#define MENU_LOCK_SAVE 0x200
 #define SAVE_CRYSTAL_USED_FLAG 0x1
 #define SAVE_CRYSTAL_USABLE_FLAG 0x2
 
@@ -64,7 +63,6 @@ typedef struct {
     s32 materia[NUM_BACKUP_MATERIA];
 } CharacterBackup;
 
-extern u16 g_MenuLocationFlags;
 
 #ifdef ITEM_ONE_COLUMN
 #define ITEM_COLUMNS 1
@@ -80,7 +78,7 @@ extern u16 g_MenuLocationFlags;
 #define ARRANGE_WIDTH 55
 #define TAB_LABEL_SIZE 8
 #define TAB_WIDTH 56
-#define LIMIT_TEXT_SIZE 40
+#define LIMIT_MANUAL_TEXT_SIZE 40
 #endif
 #define ITEM_ROWS (MAX_INVENTORY_COUNT / ITEM_COLUMNS)
 
@@ -91,7 +89,7 @@ typedef void (*SortSwap)(s32 a, s32 b, u16** items);
 #include "../../../retail/itemmenu/messages.inc"
 #else
 // LimitManualText of each manual, then Cait Sith's answer
-u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
+u8 g_LimitManualText[25][LIMIT_MANUAL_TEXT_SIZE] = {
     _S("そうか！　わかったぞ。"),
     _S("良くわからないな……"),
     _S("興味ないな。"),
