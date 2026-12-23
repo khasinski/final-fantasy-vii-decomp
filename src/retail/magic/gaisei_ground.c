@@ -5,11 +5,13 @@
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 extern SVECTOR g_MagicShardVelocities[SHARD_COUNT];
 extern s16 g_MagicNearestVertices[ACTOR_COUNT];
+#ifndef RETAIL_JP
 extern VECTOR g_MagicSplashScale;
 extern SVECTOR g_MagicSplashAngles;
 extern ModelRenderDesc g_MagicSplash;
 extern SVECTOR g_MagicPuffAngles;
 extern SVECTOR g_MagicPuffOffset;
+#endif
 extern VECTOR g_MagicGroundScale;
 extern SVECTOR g_MagicGroundAngles;
 extern ModelRenderDesc g_MagicGround;
@@ -27,6 +29,14 @@ extern s32 g_MagicPictureArea[];
 extern VECTOR g_MagicPagePos;
 extern u_long g_MagicTexture[];
 
+#ifdef RETAIL_JP
+#define SHARD_SPEED -200
+#define PUFF_SPEED -100
+#else
+#define SHARD_SPEED -300
+#define PUFF_SPEED -200
+#endif
+
 MATRIX* RotMatrixX(long r, MATRIX* m);
 MATRIX* RotMatrixZ(long r, MATRIX* m);
 void MagicCopyGround(void* source, void* area);
@@ -36,7 +46,7 @@ void MagicInitShards(void) {
 
     for (i = 0; i < SHARD_COUNT; i++) {
         g_MagicShardOffsets[i].vx = g_MagicShardOffsets[i].vy = g_MagicShardOffsets[i].vz = 0;
-        MagicRandomOffset(-300, 100, &g_MagicShardVelocities[i]);
+        MagicRandomOffset(SHARD_SPEED, 100, &g_MagicShardVelocities[i]);
     }
 }
 
@@ -56,6 +66,7 @@ void MagicMoveShards(void) {
     }
 }
 
+#ifndef RETAIL_JP
 void MagicDrawSplash(void) {
     MATRIX world;
     MATRIX unused;
@@ -107,6 +118,7 @@ void MagicDrawSplash(void) {
         }
     }
 }
+#endif
 
 // The ground swells and lifts the actors, then breaks.
 void MagicDrawGround(void) {
@@ -164,7 +176,7 @@ void MagicDrawGround(void) {
                 child->pos.vy = vertex->vy + g_MagicCenter.vy - 400;
                 child->pos.vz = vertex->vz + g_MagicCenter.vz;
                 child->type = 1;
-                child->velocity.vy = -200;
+                child->velocity.vy = PUFF_SPEED;
             }
             for (i = 0; i < ACTOR_COUNT; i++) {
                 vertex = &vertices[g_MagicNearestVertices[i]];
@@ -180,10 +192,12 @@ void MagicDrawGround(void) {
                 child->velocity.vy = -40;
             }
             BattlePlaySoundAtActor(0x152, -1, 0x40);
+#ifndef RETAIL_JP
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
+#endif
         }
         effect->frame++;
         if (effect->frame == GROUND_FRAMES) {

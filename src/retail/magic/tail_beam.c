@@ -1,6 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tail.h"
 
+#ifdef RETAIL_JP
+#define RING_RADIUS 600
+#else
+#define RING_RADIUS radius
+#endif
+
 extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicSpike;
 extern ModelRenderDesc g_MagicBeam;
@@ -8,7 +14,9 @@ extern VECTOR g_MagicBeamScale;
 extern SVECTOR g_MagicBeamAngles;
 extern ModelRenderDesc g_MagicRing;
 extern VECTOR g_MagicRingScale;
+#ifndef RETAIL_JP
 extern SVECTOR g_MagicRingAngles;
+#endif
 extern SpriteRenderDesc g_MagicMuzzle;
 extern s32 g_MagicMuzzleFrames;
 extern ModelRenderDesc g_MagicMuzzleGlow;
@@ -88,12 +96,24 @@ void MagicDrawBeam(void) {
 }
 
 void MagicDrawRing(void) {
+#ifdef RETAIL_JP
+    SVECTOR angles;
+#endif
     MATRIX view;
     MATRIX world;
     MagicTailEffect* effect = CURRENT_EFFECT;
 
+#ifdef RETAIL_JP
+    angles.vx = 0;
+    angles.vy = effect->frame << 6;
+    angles.vz = 0;
+    RotMatrixYXZ(&angles, &world);
+    g_MagicRingScale.vx = g_MagicRingScale.vz = (effect->frame << 8) + 0x3000;
+    g_MagicRingScale.vy = (effect->frame << 8) + 0x2000;
+#else
     RotMatrixYXZ(&g_MagicRingAngles, &world);
     g_MagicRingScale.vx = g_MagicRingScale.vz = ((rsin(effect->frame * 34) * 0x2000) >> 12) + 0x2000;
+#endif
     ScaleMatrix(&world, &g_MagicRingScale);
     world.t[0] = effect->pos.vx;
     world.t[1] = effect->pos.vy;
@@ -101,7 +121,11 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
+#ifdef RETAIL_JP
+    g_MagicRing.color = 0x80 - effect->frame * 4;
+#else
     g_MagicRing.color = (rcos(effect->frame * 34) * 0x80) >> 12;
+#endif
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -115,9 +139,14 @@ void MagicUpdateHit(void) {
     MATRIX rotation;
     SVECTOR angles;
     SVECTOR velocity;
+#ifdef RETAIL_JP
+    s32 flag;
+#endif
     MagicTailEffect* child;
     s16 angle;
+#ifndef RETAIL_JP
     s16 radius;
+#endif
     s16 i;
     MagicTailEffect* effect = CURRENT_EFFECT;
 
@@ -137,16 +166,25 @@ void MagicUpdateHit(void) {
             angles.vx = angles.vz = 0;
             child->type = angles.vy = i * 0x1000 / 16;
             RotMatrixYXZ(&angles, &rotation);
+#ifdef RETAIL_JP
+            rotation.t[0] = rotation.t[1] = rotation.t[2] = 0;
+            SetRotMatrix(&rotation);
+            SetTransMatrix(&rotation);
+            RotTransSV(&velocity, &child->velocity, &flag);
+#else
             ApplyMatrixSV(&rotation, &velocity, &child->velocity);
+#endif
         }
     }
     if (effect->frame < 12 && !(effect->frame % 4)) {
         i = effect->frame >> 2;
+#ifndef RETAIL_JP
         radius = g_BattleModels[effect->target].collisionRadius;
+#endif
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->pos.vx = effect->velocity.vx + ((rsin(i * 0x555) * radius) >> 12);
+        child->pos.vx = effect->velocity.vx + ((rsin(i * 0x555) * RING_RADIUS) >> 12);
         child->pos.vy = 0;
-        child->pos.vz = effect->velocity.vz + ((rcos(i * 0x555) * radius) >> 12);
+        child->pos.vz = effect->velocity.vz + ((rcos(i * 0x555) * RING_RADIUS) >> 12);
     }
     if (effect->frame < 6) {
         for (i = 0; i < 2; i++) {

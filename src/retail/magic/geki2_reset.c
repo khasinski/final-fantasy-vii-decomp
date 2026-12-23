@@ -1,21 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "geki2.h"
 
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicQuakeEffect;
-
-extern MagicQuakeEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
 extern CVECTOR g_BattleStageFarColor;
