@@ -91,8 +91,8 @@ void ChocoboUpdateRacer(s16 id) {
             VectorNormal(&dir, &dir);
             pushOther = 0x80000 / c->speed;
             angle = (s16)ChocoboCalcAngle(dir.vx, dir.vz);
-            if (c->mountModel == 0 && c->countdown < 0) {
-                c->countdown = 30;
+            if (c->mountModel == 0 && c->cryDelay < 0) {
+                c->cryDelay = 30;
                 g_AkaoCmd.params[0] = 127 - (g_ChocoboRacerDepth[id] >> 5);
                 g_AkaoCmd.opcode = 0xA3;
                 AkaoExec();
