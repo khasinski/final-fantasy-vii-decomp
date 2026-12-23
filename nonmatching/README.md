@@ -37,7 +37,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `RotAverage3`, which has the same problem, and still differs in the order of a few stores.
   These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c`, `tornado.c`,
   `trail.c` (night, tifa, wep3, lgirl), `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
-  `night_soul.c` (night), `matra_missile.c` (matra), `lamu_discharge.c` (lamu) and
+  `night_soul.c` (night), `matra_missile.c` (matra; the place of one constant), `lamu_discharge.c` (lamu) and
   `club2_club.c` (club2; one load comes too late).
 - `retail/magic/`, functions that are written but do not give the original bytes yet. None of them is in `effects.txt`.
   Most differ in the registers or the order of a few instructions:
