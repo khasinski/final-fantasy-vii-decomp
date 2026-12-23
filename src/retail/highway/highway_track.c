@@ -697,7 +697,7 @@ void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
 void HighwayTrackSpawnProps(void) {
     VECTOR pos;
     SVECTOR rot;
-    SVECTOR unused;
+    SVECTOR zeroRot; // Set and never read.
     u8 modelId;
     s16 offset;
     s16 height;
@@ -707,7 +707,7 @@ void HighwayTrackSpawnProps(void) {
     s32 i;
 
     count = 0;
-    unused = g_HighwayZeroRot;
+    zeroRot = g_HighwayZeroRot;
     for (i = 0; i < LEN(g_HighwayPropAnchors); i++) {
         HighwayPropScriptStep(i, &modelId, &offset, &height, &flags, &yaw);
         if (!modelId) {

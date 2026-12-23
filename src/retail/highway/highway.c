@@ -628,6 +628,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
     db->prims.ft4Cursor = poly;
 }
 
+// The callers pass 0 for the unused parameter.
 void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) {
     JetModelDrawArgs args;
     POLY_FT3* prim;

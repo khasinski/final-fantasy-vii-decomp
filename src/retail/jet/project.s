@@ -152,7 +152,7 @@ glabel JetDrawModelTrisUI
      nop
 endlabel JetDrawModelTrisUI
 
-# POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* unused)
+# POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* sameTriangle)
 # One triangle of the background, visible up to a depth of 4000.
 glabel JetDrawTriangle
     ProjectModelTriangle

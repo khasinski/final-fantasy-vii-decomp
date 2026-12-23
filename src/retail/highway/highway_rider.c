@@ -263,8 +263,9 @@ void HighwayRidersClamp(void) {
 }
 
 void HighwayRiderClamp(s32 index) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused[2];
+    // Not used, but the frame has the room of these two locals of HighwayRiderMove.
+    VECTOR pos;
+    VECTOR ahead;
     HighwayRiderState* state;
     s32 limit;
     s32 i;
@@ -590,9 +591,13 @@ void HighwayRiderMove(s32 index) {
 }
 
 void HighwayEnemyMove(s32 index) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    MATRIX unused[2];
-    SVECTOR unused2;
+    // Not used, but the frame has the room of the same locals as in HighwayRiderAction.
+    VECTOR pos;
+    VECTOR ahead;
+    SVECTOR rot;
+    SVECTOR aheadRot;
+    u8 hits[6];
+    VECTOR unused;
     HighwayRiderState* state;
 
     state = &g_HighwayRiders[index].state;
@@ -1504,14 +1509,13 @@ void HighwayCameraUpdate(s32 trackPos) {
     SVECTOR unused1;
     VECTOR d;
     VECTOR n;
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused2;
+    VECTOR pos; // Not used: JetCameraUpdate has the same three locals and samples the track into this one.
     SVECTOR rot;
     SVECTOR outRot;
     SVECTOR near;
     SVECTOR far;
     // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused3;
+    VECTOR unused2;
     VECTOR delta[6];
     VECTOR norm[6];
     s32 dist[6];

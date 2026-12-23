@@ -97,7 +97,7 @@ void ChocoboSetupRacers(void) {
 #endif
     SVECTOR pos;
     SVECTOR next;
-    SVECTOR unused; // Only its place in the stack frame is left.
+    SVECTOR unused; // Only the size of the stack frame shows it.
     Chocobo* c;
     FieldModel* model;
     u8* stats;
