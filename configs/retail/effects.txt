@@ -113,7 +113,7 @@ hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
 hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail
-ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet_pillar ifleet_shockwave ifleet_flames ifleet_ring
+ifleet camera dispatch_data duration ease script_ifleet sprite ifleet ifleet_charge ifleet_cocoon ifleet_flames ifleet_flight ifleet_heat ifleet_pillar ifleet_ring ifleet_shells ifleet_shockwave
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
 jaki dispatch_data follow jaki jaki_start
@@ -212,7 +212,7 @@ scope flip targets view scaled_view scope
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald
 search flip impact_1800 scaled_view search
-seed endpoints_8 flip seed_puff seed_start
+seed seed seed_puff seed_start endpoints_8 flip
 seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start
 sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start

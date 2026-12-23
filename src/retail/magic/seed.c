@@ -29,10 +29,10 @@ void MagicDrawSeed(void) {
     SetTransMatrix(&view);
     g_MagicSeed.clut = 0;
     g_MagicSeed.color = 0x80;
-    if (effect->shape == 0) {
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSeedHalf, g_cDb->ot, 12, g_MagicPrimBuffer);
-    } else {
+    if (effect->shape != 0) {
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSeed, g_cDb->ot, 12, g_MagicPrimBuffer);
+    } else {
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSeedHalf, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (effect->frame == HIT_FRAME) {

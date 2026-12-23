@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "move_prim.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
@@ -8,18 +9,6 @@ typedef struct {
     s16 frame;
     s16 pad4[14];
 } MagicOdinEffect;
-
-// A DR_MOVE: copies a part of the video memory.
-typedef struct {
-    O_TAG;
-    u_long code[2];
-    s16 fromX;
-    s16 fromY;
-    RECT to;
-} MagicMovePrim;
-
-// The library function sets the length and the commands only, and takes nothing else.
-#define SET_MOVE_PRIM(prim) ((void (*)(MagicMovePrim*))SetDrawMove)(prim)
 
 extern MagicOdinEffect g_BattleEffectSlots[];
 extern MagicMovePrim g_MagicPaletteMove;
