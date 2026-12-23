@@ -1215,6 +1215,7 @@ static void EndingSpriteAnimate(EndingSprite* spr) {
     spr->delay--;
 }
 
+// The original passes `unused`, but the function does not use it.
 static POLY_FT4* EndingSpriteDraw(void* ot, s32 unused, POLY_FT4* prim, EndingSprite* spr) {
     u32 count;
     u32 i;

@@ -109,6 +109,7 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
     return prim.next;
 }
 
+// The original passes `unused` and `shift`, but the function does not use them.
 void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* unused, s32 shift, ModelPrimPtr prim, s32 offset, s32 flip) {
     return AddScrolledModel(desc, prim, offset, flip);
 }

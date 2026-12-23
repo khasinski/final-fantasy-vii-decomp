@@ -239,6 +239,7 @@ u16 MINI_Jet(void) {
 }
 
 // Draw one object's model, project its bounding box and flag a cursor hit.
+// The original passes `unusedArg`, but the function does not use it.
 void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object) {
     JetModelDrawArgs args;
     s16 xs[6];
@@ -309,6 +310,7 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
     }
 }
 
+// The original passes `unusedArg` and `object`, but the function does not use them.
 void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object) {
     JetModelDrawArgs args;
     MATRIX unused; // the original reserves this space
@@ -355,6 +357,7 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
 }
 
 // Load a node's matrix into the GTE and draw its model's triangles.
+// The original passes `unused1` and `unused2`, but the function does not use them.
 static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused1, s32 unused2) {
     JetModelDrawArgs args;
     MATRIX* m;
@@ -554,7 +557,7 @@ static void JetDrawEnergyGauge(void) {
 
 // Spin and draw the score model, alternating it with the title every so often.
 static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ) {
-    s32 unused;
+    s32 unused; // never set: the original passes the last argument of JetDrawNodeUI without a value
 
     if (modelId == 0 || modelId == JET_MODEL_UFO) {
         return;
@@ -731,6 +734,7 @@ static void JetInitialize(void) {
 static void JetLoadAssets(void) {
     RECT unused;
 
+    // Nothing reads the copy, but the original makes it.
     unused = g_JetUnusedViewport;
 
     SystemLoadFileBySector(g_JetAssetFiles[0].loc, g_JetAssetFiles[0].len, (u_long*)g_JetTexAdr, NULL);
@@ -941,6 +945,7 @@ static void JetCameraUpdate(void) {
     CompMatrix(&g_JetCameraRollMatrix, &g_JetCameraRot, &g_JetCameraRot);
 }
 
+// The original passes `unused`, but the function does not use it.
 static void JetTrackPathLoad(s32 pathIndex, s32 unused) {
     s32 offset;
     u8* base;
@@ -1199,6 +1204,7 @@ static void JetTrackListsAdvance(s32 speed) {
     }
 }
 
+// The original passes `unusedArg`, but the function does not use it.
 static void JetTrackListsClean(s32 unusedArg) {
     u32 i;
     u32 id;

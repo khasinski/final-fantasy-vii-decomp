@@ -116,6 +116,7 @@ void MagicUpdateBlasts(void) {
     g_MagicPathPos.vx += g_MagicPathStep.vx;
     g_MagicPathPos.vy = 0;
     g_MagicPathPos.vz += g_MagicPathStep.vz;
+    // `index` is not read again, but the original keeps the product in its register.
     scale = ((index = effect->firstPuff << 3) * rsin(effect->angle)) >> 12;
     effect->angle += effect->spin;
     effect->pos.vx = ((scale * g_MagicSideways.vx) >> 12) + g_MagicPathPos.vx;

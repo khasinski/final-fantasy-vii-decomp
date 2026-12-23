@@ -42,13 +42,12 @@ void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* ra
     int p;
     int flag;
     s32 i;
-    s32 j;
 
     PushMatrix();
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
 
-    for (i = 0, j = 0; i < LEN(g_FieldRain); i++) {
+    for (i = 0; i < LEN(g_FieldRain); i++) {
         if (g_FieldRain[i].render == 1) {
             RotTransPers(&g_FieldRain[i].p1, (int*)&rain->x0, &p, &flag);
             RotTransPers(&g_FieldRain[i].p2, (int*)&rain->x1, &p, &flag);

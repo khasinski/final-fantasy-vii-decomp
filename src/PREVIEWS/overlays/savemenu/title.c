@@ -477,6 +477,7 @@ s32 SaveFetchHeader(s32 cardId, s32 slotId) {
     return ret;
 }
 
+// The original passes `x`, but the function does not use it.
 void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     MenuRect slotRect;
     RECT clipRect;

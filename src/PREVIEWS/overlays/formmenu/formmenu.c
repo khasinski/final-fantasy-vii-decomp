@@ -235,6 +235,7 @@ static void FormDrawEquipment(s32 x, s32 y) {
     FormDrawMateriaSlots(x + 48, y + 48, g_ArmorTable[chr->armor].materiaSlot, (Materia*)chr->materia_armor);
 }
 
+// The original passes `frame`, but the function does not use it.
 static void FormDrawExperience(s32 frame) {
     RECT rect;
     s32 charId = g_FormViewedChar;

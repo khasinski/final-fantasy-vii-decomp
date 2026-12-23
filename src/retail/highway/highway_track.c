@@ -707,6 +707,7 @@ void HighwayTrackSpawnProps(void) {
     s32 i;
 
     count = 0;
+    // Nothing reads the copy, but the original makes it.
     unused = g_HighwayZeroRot;
     for (i = 0; i < LEN(g_HighwayPropAnchors); i++) {
         HighwayPropScriptStep(i, &modelId, &offset, &height, &flags, &yaw);

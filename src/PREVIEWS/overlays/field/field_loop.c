@@ -214,6 +214,7 @@ s32 FieldMainLoop(void) {
     }
 }
 
+// The original passes `unused1`, but the function does not use it.
 void FieldLoadMimToVram(s32 unused1, void* mimData) {
     RECT rect;
     u8 unused[40]; // the original reserves this space
@@ -256,6 +257,7 @@ void FieldLoadMimToVram(s32 unused1, void* mimData) {
     DrawSync(0);
 }
 
+// The original passes `scrollX` and `scrollY`, but the function does not use them.
 static u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY) {
     FieldState* state = &g_FieldState;
 

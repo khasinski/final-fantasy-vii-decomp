@@ -628,6 +628,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
     db->prims.ft4Cursor = poly;
 }
 
+// The original passes `unused`, but the function does not use it.
 void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) {
     JetModelDrawArgs args;
     POLY_FT3* prim;
@@ -722,6 +723,7 @@ void HighwayDrawShadedBackdrop(HighwayBuffer* db, JetNode* node, s16 height) {
     db->prims.g3Cursor = HighwayDrawBackdropTris(&args);
 }
 
+// The original passes `db`, but the function does not use it.
 MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, JetNode* node, MATRIX* m) {
     m->m[0][0] = node->m.m[0][0];
     m->m[0][1] = node->m.m[0][1];

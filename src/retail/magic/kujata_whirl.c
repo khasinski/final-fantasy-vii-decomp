@@ -37,6 +37,7 @@ void MagicDrawWhirl(void) {
         } else {
             frame -= 30;
             if (frame < 0) {
+                // A phase of no frames: the original has the division by zero.
                 t = (frame << 12) / 0;
                 scale = 0x1200 + ((t * -0x1200) >> 12);
             }

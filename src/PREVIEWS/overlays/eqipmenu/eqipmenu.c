@@ -1056,6 +1056,7 @@ static inline s32 MateriaHasAll(MagicRecord* spell) {
 #define SPELL_ALL_SHIFT 0
 #endif
 
+// The original passes `attacks` to the three lists, but none uses it.
 static void MateriaDrawMagicList(AttackData* attacks) {
     RECT rect;
     MenuRect costWindow;

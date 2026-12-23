@@ -1251,6 +1251,7 @@ void HighwayRiderDamage(s32 index, s32 damage) {
     }
 }
 
+// The original passes `index`, but the function does not use it.
 void HighwayTruckHit(s32 index, s32 angle) {
     if (g_HighwayScore) {
         g_HighwayScore -= 50;
