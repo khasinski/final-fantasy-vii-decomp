@@ -1,18 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect bioga1, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/bioga1.h"
 
 #define PAGE TPAGE(0, 1, 896, 0)
 #define PALETTE(row) getClut(128, 485 + (row))
 
-extern s32 g_Bioga1LayerModel1[];
-extern s32 g_Bioga1LayerModel2[];
-extern s32 g_Bioga1LayerModel3[];
-extern s32 g_Bioga1LayerModel4[];
-extern s32 g_Bioga1LayerModel5[];
-extern s32 g_Bioga1LayerModel6[];
-extern s32 g_Bioga1LayerModel7[];
-extern s32 g_Bioga1LayerModel8[];
+extern MagicBlobModel g_Bioga1LayerModel1[];
+extern MagicBlobModel g_Bioga1LayerModel2[];
+extern MagicBlobModel g_Bioga1LayerModel3[];
+extern MagicBlobModel g_Bioga1LayerModel4[];
+extern MagicBlobModel g_Bioga1LayerModel5[];
+extern MagicBlobModel g_Bioga1LayerModel6[];
+extern MagicBlobModel g_Bioga1LayerModel7[];
+extern MagicBlobModel g_Bioga1LayerModel8[];
 extern s32 g_Bioga1DomeModel[];
 
 static SPRITE_ANIM(7) s_BubbleAnim = {
@@ -28,8 +29,12 @@ static SPRITE_ANIM(7) s_BubbleAnim = {
 };
 
 ModelRenderDesc g_MagicLayer = {0, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
-s32* g_MagicLayerModels[4] = {g_Bioga1LayerModel1, g_Bioga1LayerModel2, g_Bioga1LayerModel3, g_Bioga1LayerModel4};
-s32* g_MagicLayerShapes[4] = {g_Bioga1LayerModel5, g_Bioga1LayerModel6, g_Bioga1LayerModel7, g_Bioga1LayerModel8};
+MagicBlobModel* g_MagicLayerModels[LAYER_COUNT] = {
+    g_Bioga1LayerModel1, g_Bioga1LayerModel2, g_Bioga1LayerModel3, g_Bioga1LayerModel4,
+};
+MagicBlobModel* g_MagicLayerShapes[LAYER_COUNT] = {
+    g_Bioga1LayerModel5, g_Bioga1LayerModel6, g_Bioga1LayerModel7, g_Bioga1LayerModel8,
+};
 MATRIX g_MagicLayerMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 ModelRenderDesc g_MagicDome = {g_Bioga1DomeModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicDomeMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
