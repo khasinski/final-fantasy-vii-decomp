@@ -42,7 +42,7 @@ conf geometry select variants_data confu confu_start confu_stars
 cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray cosmo_start cosmo_charge
 daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse jammer_chip jammer_puff daionpa daionpa_wave
-daisenp select daisenp daisenp_start daisenp_wind
+daisenp select daisenp
 deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_rays deadsef_sequence deadsef_split deadsef_prims
 death dispatch_data geometry select death_ribbon death_blade death death_fan death_trail
 debaria select debaria_model dispatch debaria
