@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sldfang_claw.h"
 
-// The trail follows the hand of the target, and the claw winds around the trail.
+// The trail follows the hand of the caster, and the claw winds around the trail.
 void MagicDrawClaw(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
     MagicClawWork* work = CLAW_WORK;

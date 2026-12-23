@@ -4,7 +4,6 @@
 #define SWIRL_SHAPES 8
 #define SHAPE_FRAMES 4
 #define SWIRL_DISTANCE 1000
-#define MIRRORED 1
 
 extern SpriteRenderDesc g_MagicDust;
 extern SpriteAnim g_MagicDustFrames;
@@ -130,7 +129,7 @@ void MagicDrawSwirl(void) {
     CompMatrix(&g_MagicView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicSwirl.flags |= MIRRORED;
+    g_MagicSwirl.flags |= MODEL_MIRROR_X;
     g_BattlePrim = BattleModelAddPrims(&g_MagicSwirl, g_cDb->ot, 12, g_BattlePrim);
     g_MagicSwirlAngles.vy = -0x80;
     RotMatrixYXZ(&g_MagicSwirlAngles, &matrix);
@@ -141,6 +140,6 @@ void MagicDrawSwirl(void) {
     CompMatrix(&g_MagicView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicSwirl.flags &= ~MIRRORED;
+    g_MagicSwirl.flags &= ~MODEL_MIRROR_X;
     g_BattlePrim = MagicAddMirroredPrims(&g_MagicSwirl, g_cDb->ot, 12, g_BattlePrim);
 }
