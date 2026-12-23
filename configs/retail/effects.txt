@@ -9,7 +9,7 @@ aqua dispatch select aqua
 atomic endpoints flip
 awa dispatch endpoints_8 flip impact_1000
 ayasii dispatch select kusai
-bacume dispatch endpoints_8 flip
+bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start
 beam select beam_start geometry_272 beam
 beast select dispatch_null beast
 beat dispatch_data flip_large beat beat_start
@@ -32,7 +32,7 @@ catastro camera dispatch_data duration ease_signed model_prims script
 cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact chi chi_start
 chikasui dispatch eruption eruption_path eruption_start flip path
-cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view
+cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view cho_kyu_ring cho_kyu_halo cho_kyu_ball
 climb dispatch_data flip_large
 club1 card card_begin card_motion card_trigger dispatch geometry select queik club1_resolve
 club2 card card_begin card_motion club2 club2_ring dispatch geometry select
@@ -58,11 +58,11 @@ dive dispatch_data flip_8000 dive dive_start
 dokueki breath breath_cloud breath_start dispatch endpoints_8 flip
 dokufuki breath breath_puff_dark breath_start_mouth flip
 dragonn dispatch select dragonn dragonn_spawn dragonn_start
-dynamite debris_small dispatch_data flip targets view
+dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
-energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view
+energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy_burst
 erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
 escape dispatch
 esna dispatch flip_large esna esna_start
@@ -75,7 +75,7 @@ frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog 
 fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare fullcare_start
 gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground
-gaishu dispatch_data flip
+gaishu dispatch_data flip gaishu gaishu_start
 garyu dispatch_pair_data garyu_tornado garyu garyu_start garyu263 garyu_start263 garyu_tornado263
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
@@ -98,8 +98,8 @@ hakou dispatch_pair_data hakou hakou_bounce
 hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fang_update
 hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single white_fang_update_single
 hanmmer dispatch select hanmmer
-hari1000 endpoints flip targets view
-harrier dispatch flip
+hari1000 endpoints flip targets view hari1000 hari1000_start
+harrier dispatch flip harrier harrier_start
 hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
 heart2 card card_begin card_motion dispatch geometry select
@@ -120,7 +120,7 @@ jaki dispatch_data follow jaki jaki_start
 jammer dispatch flip launch pulse
 jammer2 dispatch flip pulse
 jibaku1 flip impact jibaku1
-jibaku2 debris_large dispatch flip shockwave targets view
+jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
 jinrai dispatch_data impact_battle_exact_3000 jinrai
 joker1 card card_begin card_motion card_trigger dispatch_data geometry select joker1
@@ -130,9 +130,9 @@ kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start kaeru_begin
 kafun flip impact_1800
 kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
-kama dispatch endpoints flip sequence_kama
-kama2 endpoints_6 flip sequence_kama
-kien flip sequence_kama
+kama dispatch endpoints flip sequence_kama kama_puff kama kama_start
+kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start
+kien flip sequence_kama kien_slash kien_blade kien_start
 kinzan dispatch flip path kinzan kinzan_start
 knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite
 kona dispatch endpoints_9 flip
@@ -208,12 +208,12 @@ s_guard dispatch_data flip_large follow s_guard s_guard_start
 saikyo dispatch flip impact_exact_3000
 sailess dispatch select sailess sailess_start
 satan camera_satan ease_zero geometry script_satan select
-scope flip targets view
+scope flip targets view scaled_view scope
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald
-search flip impact_1800
+search flip impact_1800 scaled_view search
 seed endpoints_8 flip
-seija dispatch_data flip_8000 sequence_seija
+seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start
 sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
