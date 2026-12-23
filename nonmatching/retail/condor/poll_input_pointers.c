@@ -254,26 +254,17 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
                                 g_CondorPanelColor = 0;
                             }
                             { s16* point; s16* from; s16* x0; s16* x1;
-x0 = &g_CondorSnapFrom.x; from = x0;
-dir = (g_CondorUnits[g_CondorCurUnit].pos.vx < *from) << 15;
-    if (g_CondorUnits[g_CondorCurUnit].pos.vx > *from) {
-        dir |= 0x2000;
-    }
-    from++;
-    if (g_CondorUnits[g_CondorCurUnit].pos.vy < *from) {
-        dir |= 0x1000;
-    }
-    if (g_CondorUnits[g_CondorCurUnit].pos.vy > *from) {
-        dir |= 0x4000;
-    }
-    from--;
+x0 = &g_CondorSnapFrom.x; dir = 0; from = x0;
+if (g_CondorUnits[g_CondorCurUnit].pos.vx < *from) dir |= 0x8000;
+if (g_CondorUnits[g_CondorCurUnit].pos.vx > *from) dir |= 0x2000;
+from++;
+if (g_CondorUnits[g_CondorCurUnit].pos.vy < *from) dir |= 0x1000;
+if (g_CondorUnits[g_CondorCurUnit].pos.vy > *from) dir |= 0x4000;
+from--;
 x1 = &g_CondorCursor.x; point = x1;
-    x0[0] = x1[0]; x0[1] = x1[1];
-    if (dir != 0) {
-        CondorMoveCursor(dir);
-    }
-    *point++ = g_CondorUnits[g_CondorCurUnit].pos.vx;
-    *point = g_CondorUnits[g_CondorCurUnit].pos.vy;
+*from++ = *point++; *from-- = *point--;
+if (dir != 0) { CondorMoveCursor(dir); }
+*point++ = g_CondorUnits[g_CondorCurUnit].pos.vx; *point = g_CondorUnits[g_CondorCurUnit].pos.vy;
 }
                         }
                     }
@@ -281,26 +272,18 @@ x1 = &g_CondorCursor.x; point = x1;
                 CondorTrySpawn();
                 if (g_CondorCurUnit != -1) {
                     { s16* point; s16* from; s16* x0; s16* x1;
-x1 = &g_CondorCursor.x; point = x1; x0 = &g_CondorSnapFrom.x; from = x0;
+x1 = &g_CondorCursor.x; x0 = &g_CondorSnapFrom.x; point = x1; from = x0;
 *from++ = *point++; *from-- = *point--;
-dir = (g_CondorUnits[g_CondorCurUnit].pos.vx < *from) << 15;
-    if (g_CondorUnits[g_CondorCurUnit].pos.vx > *from) {
-        dir |= 0x2000;
-    }
-    from++;
-    if (g_CondorUnits[g_CondorCurUnit].pos.vy < *from) {
-        dir |= 0x1000;
-    }
-    if (g_CondorUnits[g_CondorCurUnit].pos.vy > *from) {
-        dir |= 0x4000;
-    }
-    from--;
-    x0[0] = x1[0]; x0[1] = x1[1];
-    if (dir != 0) {
-        CondorMoveCursor(dir);
-    }
-    *point++ = g_CondorUnits[g_CondorCurUnit].pos.vx;
-    *point = g_CondorUnits[g_CondorCurUnit].pos.vy;
+dir = 0;
+if (g_CondorUnits[g_CondorCurUnit].pos.vx < *from) dir |= 0x8000;
+if (g_CondorUnits[g_CondorCurUnit].pos.vx > *from) dir |= 0x2000;
+from++;
+if (g_CondorUnits[g_CondorCurUnit].pos.vy < *from) dir |= 0x1000;
+if (g_CondorUnits[g_CondorCurUnit].pos.vy > *from) dir |= 0x4000;
+from--;
+*from++ = *point++; *from-- = *point--;
+if (dir != 0) { CondorMoveCursor(dir); }
+*point++ = g_CondorUnits[g_CondorCurUnit].pos.vx; *point-- = g_CondorUnits[g_CondorCurUnit].pos.vy;
 }
                 }
             }
