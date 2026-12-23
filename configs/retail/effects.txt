@@ -194,7 +194,7 @@ raise select raise
 rakuseki dispatch flip impact_1800 rakuseki_view rakuseki rakuseki_rocks
 ranto dispatch_data flip_8000 ranto
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow
-reazer dispatch geometry select reazer_line reazer_blast reazer_beam_poly reazer_start
+reazer dispatch geometry select reazer_line reazer_blast reazer_tube reazer_start
 reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
 reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice reito_start
 renbaku dispatch select renbaku
