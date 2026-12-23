@@ -1,5 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true
-// Best version so far: 2552 of 2552 bytes, two pairs of registers are swapped.
+// Best version so far: 2552 of 2552 bytes, one pair of registers is swapped.
 #include <game.h>
 #include <libgte.h>
 #include "../../../src/retail/chocobo/chocobo_retail.h"
@@ -16,6 +16,7 @@ typedef struct { s32 v; } ActS;
 void ChocoboUpdateEventSpeed(void);
 void ChocoboUpdateCamera(void);
 
+#define CP(to, from) { SVECTOR* d = &(to); SVECTOR* s = (from); d->vx = s->vx; d->vy = s->vy; d->vz = s->vz; }
 #define COPY_POSITION(to, from) \
     {                           \
         SVECTOR* d = &(to);     \
@@ -29,6 +30,7 @@ void ChocoboUpdateCamera(void);
 void ChocoboUpdateCameraAndEvents(void) {
     MATRIX unusedMatrix;
     s32 angle;
+    SVECTOR* base;
     s32 active;
     s32 height;
     SVECTOR* s;
@@ -73,7 +75,7 @@ void ChocoboUpdateCameraAndEvents(void) {
             s32 first = (FOCUS.segment + n) % g_ChocoboSegCount;
             s32 last = (first + 120) % g_ChocoboSegCount;
 
-            COPY_POSITION(g_ChocoboTargetGoal, FOCUS.pos);
+            CP(g_ChocoboTargetGoal, &FOCUS.pos);
             FIRST_SEGMENT = first;
             g_ChocoboTrackHolder.endSegment = last;
         } else {
@@ -116,7 +118,7 @@ void ChocoboUpdateCameraAndEvents(void) {
         s32 first = (FOCUS.segment + n) % g_ChocoboSegCount;
         s32 last = (first + 120) % g_ChocoboSegCount;
 
-        { SVECTOR* s = &FOCUS.pos; g_ChocoboEyeGoal.vx = s->vx; g_ChocoboEyeGoal.vy = s->vy; g_ChocoboEyeGoal.vz = s->vz; }
+        { SVECTOR* s = (&FOCUS.pos); g_ChocoboEyeGoal.vx = s->vx; g_ChocoboEyeGoal.vy = s->vy; g_ChocoboEyeGoal.vz = s->vz; }
         FIRST_SEGMENT = first;
         g_ChocoboTrackHolder.endSegment = last;
         angle = FRAME * 16;
@@ -125,7 +127,7 @@ void ChocoboUpdateCameraAndEvents(void) {
         eye->vx -= rcos(angle) / g_ChocoboEventState.event.eye.vz;
         angle = FRAME * 16;
         eye->vz -= rsin(angle) / g_ChocoboEventState.event.eye.pad;
-        COPY_POSITION(g_ChocoboTargetGoal, FOCUS.pos);
+        CP(g_ChocoboTargetGoal, (SVECTOR*)((u8*)(base = &g_ChocoboRacers[0].pos) + FOCUS_RACER * sizeof(Chocobo)));
         break;
     }
     case 11: {
@@ -133,14 +135,14 @@ void ChocoboUpdateCameraAndEvents(void) {
         s32 value;
 
         g_ChocoboTrackHolder.endSegment = 70;
-        COPY_POSITION(g_ChocoboEyeGoal, FOCUS.pos);
+        CP(g_ChocoboEyeGoal, (SVECTOR*)((u8*)(base = &g_ChocoboRacers[0].pos) + FOCUS_RACER * sizeof(Chocobo)));
         g_ChocoboFirstVisibleSegment = g_ChocoboSegCount - 20;
         eye->vy += 800;
         angle = FRAME;
         eye->vx = eye->vx - rcos(angle * 16) / 6;
         angle = FRAME;
         eye->vz = eye->vz - rsin(angle * 16) / 6;
-        COPY_POSITION(g_ChocoboTargetGoal, FOCUS.pos);
+        CP(g_ChocoboTargetGoal, &FOCUS.pos);
         g_ChocoboTargetGoal.vy += 200;
         break;
     }
