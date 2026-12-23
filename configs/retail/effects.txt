@@ -213,7 +213,7 @@ sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald
 search flip impact_1800 scaled_view search search_sight
 seed endpoints_8 flip seed_puff
-seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start
+seija dispatch_data flip_8000 seija seija_flash seija_start seija_sword sequence_seija
 sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_update_short impact_battle_2800 plume ring shard targets view volley
