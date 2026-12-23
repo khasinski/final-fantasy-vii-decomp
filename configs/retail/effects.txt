@@ -120,7 +120,7 @@ jaki dispatch_data follow jaki jaki_start
 jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach
 jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff
 jibaku1 flip impact jibaku1
-jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray
+jibaku2 debris_large dispatch flip jibaku2 jibaku2_ray jibaku2_start shockwave targets view
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
 jinrai dispatch_data impact_battle_exact_3000 jinrai
 joker1 card card_begin card_motion card_trigger dispatch_data geometry select joker1
@@ -271,7 +271,7 @@ wpbi geometry select weapon weapon_start wpbi
 wpcu geometry select weapon_cu weapon_start wpcu
 wpea geometry select weapon_ea weapon_start wpea
 wpke geometry select weapon weapon_start wpke
-wpsi geometry select weapon_si weapon_start wpsi_trail wpsi
+wpsi geometry select weapon_si weapon_start wpsi wpsi_segment wpsi_trail
 wpyu geometry select shuriken weapon_start weapon_yu
 yami dispatch endpoints_9 flip impact_exact yami_puff
 yu_waku dispatch endpoints yu_waku yu_waku_start
