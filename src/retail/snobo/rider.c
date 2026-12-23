@@ -10,15 +10,106 @@
 #define SNOW_SHADOW_MODEL 0x110
 #endif
 
-typedef void (*SnowRiderState)(SnowRider* rider, s32 init, SnowRiderWork* work);
+// Takes the rider, a flag for the first frame and the work area. Few states need all of them.
+typedef void (*SnowRiderState)();
 
-extern SnowRiderState g_SnowRiderStates[];
 extern MATRIX g_SnowModelMatrix;
 extern u8 g_SnowShadowVisible;
-extern s16 g_SnowShadowHeights[]; // how high the rider jumps before the shadow shows, by state
 #ifdef SNOW_VARIABLE_POSE
 extern SnowScriptData g_SnowRiderScripts[];
 #endif
+
+void SnowStateScript();
+void SnowStateIdle();
+void SnowStatePush();
+void SnowStateLand();
+void SnowStateRecover();
+void SnowStateTumble();
+void SnowStateCrash();
+void SnowStateSlide();
+void SnowStateWait();
+void SnowStateReady();
+void SnowStateTurnLeft();
+void SnowStateTurnRight();
+void SnowStateHold();
+void SnowStateCrouch();
+void SnowStateSpinLeft();
+void SnowStateSpinRight();
+#ifdef SNOW_SECOND_COURSE
+void SnowStateStopped();
+void SnowStateTurnToStop();
+#else
+void SnowStateNone();
+#endif
+
+SnowRiderState g_SnowRiderStates[SNOW_STATE_COUNT] = {
+#ifdef SNOW_SECOND_COURSE
+    SnowStateStopped,
+#else
+    SnowStateScript,
+#endif
+    SnowStateIdle,
+    SnowStatePush,
+    SnowStateLand,
+    SnowStateLand,
+    SnowStateLand,
+    SnowStateRecover,
+    SnowStateIdle,
+    SnowStateTumble,
+    SnowStateTumble,
+    SnowStateCrash,
+    SnowStateSlide,
+    SnowStateCrash,
+    SnowStateWait,
+    SnowStateCrash,
+    SnowStateWait,
+    SnowStateReady,
+    SnowStateTurnLeft,
+    SnowStateTurnRight,
+    SnowStateHold,
+    SnowStateHold,
+    SnowStateHold,
+    SnowStateCrouch,
+    SnowStateSpinLeft,
+    SnowStateSpinRight,
+    SnowStateHold,
+    SnowStateScript,
+#ifdef SNOW_SECOND_COURSE
+    SnowStateStopped,
+    SnowStateTurnToStop,
+    SnowStateStopped,
+    SnowStateStopped,
+    SnowStateStopped,
+#else
+    SnowStateScript,
+    SnowStateNone,
+    SnowStateScript,
+    SnowStateScript,
+    SnowStateScript,
+#endif
+};
+
+// How high the rider jumps before the shadow shows, or 0 for a state without a shadow.
+s16 g_SnowShadowHeights[SNOW_STATE_COUNT] = {
+    [SNOW_STATE_IDLE] = 32,
+    [SNOW_STATE_PUSH] = 32,
+    [SNOW_STATE_JUMP] = 4,
+    [SNOW_STATE_JUMP_RIGHT] = 4,
+    [SNOW_STATE_JUMP_LEFT] = 4,
+    [SNOW_STATE_TRICK] = 4,
+    [SNOW_STATE_LANDED] = 64,
+    [SNOW_STATE_TUMBLE_LEFT] = 64,
+    [SNOW_STATE_TUMBLE_RIGHT] = 64,
+    [SNOW_STATE_CRASH] = 4,
+    [SNOW_STATE_FALL] = 64,
+    [SNOW_STATE_CRASH_BACK] = 4,
+    [SNOW_STATE_CRASH_FAST] = 4,
+    [SNOW_STATE_TURN_LEFT] = 64,
+    [SNOW_STATE_TURN_RIGHT] = 64,
+    [SNOW_STATE_CROUCH] = 64,
+    [SNOW_STATE_SPIN_LEFT] = 64,
+    [SNOW_STATE_SPIN_RIGHT] = 64,
+};
 
 void SnowUpdateSlideSfx(SnowRider* rider);
 void SnowDrawRiderModel(MATRIX* matrix, MATRIX* camera);

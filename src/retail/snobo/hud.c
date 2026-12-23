@@ -48,9 +48,12 @@ typedef struct {
 #define SNOW_SPEED_X 0x5C
 #endif
 
-// Where the words are in the texture: the unit of the speed, the word before it and the sign of a paused run.
+// Where the words are in the texture: the one before the time, the unit of the speed, the word before it and the sign of a paused run.
 // The German word for speed is long and has a line of its own.
 #if defined(RETAIL_PAL_DE)
+#define SNOW_TIME_UV 0xB00
+#define SNOW_TIME_WIDTH 31
+#define SNOW_TIME_SHIFT 2
 #define SNOW_UNIT_UV 0xB20
 #define SNOW_SPEED_UV 0x1600
 #define SNOW_SPEED_WIDTH 99
@@ -62,6 +65,9 @@ typedef struct {
 #define SNOW_PAUSE_WIDTH 44
 #define SNOW_PAUSE_HEIGHT 11
 #elif defined(RETAIL_PAL_FR)
+#define SNOW_TIME_UV 0xB00
+#define SNOW_TIME_WIDTH 41
+#define SNOW_TIME_SHIFT 11
 #define SNOW_UNIT_UV 0x1600
 #define SNOW_SPEED_UV 0xB2A
 #define SNOW_SPEED_WIDTH 53
@@ -70,6 +76,9 @@ typedef struct {
 #define SNOW_PAUSE_WIDTH 44
 #define SNOW_PAUSE_HEIGHT 11
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define SNOW_TIME_UV 0x1600
+#define SNOW_TIME_WIDTH 45
+#define SNOW_TIME_SHIFT 16
 #define SNOW_UNIT_UV 0xB00
 #define SNOW_SPEED_UV 0xB1E
 #define SNOW_SPEED_WIDTH 69
@@ -78,6 +87,9 @@ typedef struct {
 #define SNOW_PAUSE_WIDTH 46
 #define SNOW_PAUSE_HEIGHT 11
 #else
+#define SNOW_TIME_UV 0x60
+#define SNOW_TIME_WIDTH 30
+#define SNOW_TIME_SHIFT 0
 #define SNOW_UNIT_UV 0xC00
 #define SNOW_SPEED_UV 0xC20
 #define SNOW_SPEED_WIDTH 36
@@ -96,10 +108,26 @@ extern DR_MODE g_SnowHudMode;
 extern u16 g_SnowFrameCounter;
 extern u8 g_SnowTimerRunning;
 extern u16 g_SnowSpeedDisplay;
-extern s16 g_SnowDigitX[];
-extern u16 g_SnowSeparatorU[];
-extern s32 g_SnowSeparatorWidth[];
-extern u16 g_SnowSeparatorX[];
+
+// The digits of the time from the right, and before, between and after them the word and the two marks.
+#define SNOW_TIME_DIGITS \
+    s16 g_SnowDigitX[6] = { \
+        SNOW_TIME_SHIFT + 86, SNOW_TIME_SHIFT + 78, SNOW_TIME_SHIFT + 64, \
+        SNOW_TIME_SHIFT + 56, SNOW_TIME_SHIFT + 42, SNOW_TIME_SHIFT + 34, \
+    }
+#ifndef SNOW_PAL
+SNOW_TIME_DIGITS;
+#endif
+u16 g_SnowSeparatorU[3] = {SNOW_TIME_UV, 0x50, 0x54};
+s32 g_SnowSeparatorWidth[3] = {
+    SNOW_PAIR(SNOW_TIME_WIDTH, SNOW_DIGIT_HEIGHT),
+    SNOW_PAIR(4, SNOW_DIGIT_HEIGHT),
+    SNOW_PAIR(6, SNOW_DIGIT_HEIGHT),
+};
+u16 g_SnowSeparatorX[3] = {0, SNOW_TIME_SHIFT + 51, SNOW_TIME_SHIFT + 72};
+#ifdef SNOW_PAL
+SNOW_TIME_DIGITS;
+#endif
 
 #ifdef SNOW_PAL
 SnowTime SnowTickTimer(SnowTime time, s32 step); // the length of a frame

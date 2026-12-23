@@ -105,3 +105,17 @@ src/PREVIEWS/overlays/statmenu/statmenu.c
 
 # The snowboard games.
 src/retail/snobo/sections_data.c
+src/retail/snobo/track.c
+src/retail/snobo/debug.c
+src/retail/snobo/collision.c
+src/retail/snobo/rider.c
+src/retail/snobo/rider_model.c
+src/retail/snobo/hud.c
+src/retail/snobo/timer.c
+src/retail/snobo/spray.c
+src/retail/snobo/tmd.c
+src/retail/snobo/prop_balloon.c
+src/retail/snobo/prop_walker.c
+src/retail/snobo/prop_falling.c
+src/retail/snobo/draw.c
+src/retail/snobo/camera.c

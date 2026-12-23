@@ -70,7 +70,7 @@ extern s16 g_SnowSegment;
 extern s16 g_SnowTimeTrial; // a trial against the time
 #else
 #endif
-extern u16 g_SnowWakeFrame;
+u16 g_SnowWakeFrame = 0;
 
 void SnowClearSlots(void) {
     SnowSpraySlot* slot;

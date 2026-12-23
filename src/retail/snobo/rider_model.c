@@ -96,7 +96,25 @@ extern SnowBodyPart* g_SnowBodies[];
 #define SNOW_FOR_PARTS(part, i) while ((part)->model >= 0)
 #else
 extern SnowBone g_SnowBones[SNOW_BONE_COUNT];
-extern SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT];
+
+// The models of the rider and the board, from the first one that is drawn.
+SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT] = {
+    {14, SNOW_DRAW_FT3, 2, 1},
+    {13, SNOW_DRAW_G3, 14, 13},
+    {12, SNOW_DRAW_G3, 0, -1},
+    {11, SNOW_DRAW_G3, 1, 0},
+    {0, SNOW_DRAW_G3, 2, 1},
+    {4, SNOW_DRAW_G3, 5, 4},
+    {2, SNOW_DRAW_G3, 9, 8},
+    {3, SNOW_DRAW_G3, 6, 5},
+    {1, SNOW_DRAW_G3, 10, 9},
+    {10, SNOW_DRAW_G3, 12, 11},
+    {7, SNOW_DRAW_G3, 16, 15},
+    {9, SNOW_DRAW_G3, 13, 12},
+    {6, SNOW_DRAW_G3, 17, 16},
+    {8, SNOW_DRAW_G3, 14, 13},
+    {5, SNOW_DRAW_G3, 18, 17},
+};
 
 #define SNOW_SKELETON(work) g_SnowBones
 #define SNOW_BODY(work) g_SnowBodyParts

@@ -19,7 +19,42 @@ enum {
 extern s16 g_SnowPolyIdx;
 extern s16 g_SnowLocalX;
 extern s16 g_SnowLocalZ;
-extern u8 g_SnowTileZones[];
+
+// What the rider does in the zones of a tile: four rows of four, two of them outside the course.
+enum {
+    STAY,
+    NEXT,
+    BACK, // to the previous tile
+    STAY_OR_NEXT,
+    LEFT, // the course that branches off
+    RIGHT,
+    STAY_OR_LEFT,
+    STAY_OR_RIGHT,
+    LEAVE
+};
+
+// By the kind of the tile: straight, bends to both sides and the fork at the end of a course.
+u8 g_SnowTileZones[4 * 16] = {
+    BACK, BACK, BACK, BACK,
+    LEAVE, STAY, STAY, LEAVE,
+    LEAVE, STAY, STAY, LEAVE,
+    NEXT, NEXT, NEXT, NEXT,
+
+    LEAVE, BACK, BACK, BACK,
+    LEAVE, STAY, STAY, LEAVE,
+    NEXT, STAY_OR_NEXT, STAY, LEAVE,
+    NEXT, NEXT, LEAVE, LEAVE,
+
+    BACK, BACK, BACK, LEAVE,
+    LEAVE, STAY, STAY, LEAVE,
+    LEAVE, STAY, STAY_OR_NEXT, NEXT,
+    LEAVE, LEAVE, NEXT, NEXT,
+
+    LEAVE, BACK, BACK, LEAVE,
+    LEAVE, STAY, STAY, LEAVE,
+    LEFT, STAY_OR_LEFT, STAY_OR_RIGHT, RIGHT,
+    LEFT, LEFT, RIGHT, RIGHT,
+};
 extern s32 (*g_SnowZoneHandlers[])(SnowTrackWork* work);
 
 void SnowHandleCollision(SnowRider* rider, s32 impact);
@@ -372,3 +407,15 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     ApplyMatrixLV(&work->mat, (VECTOR*)&g_SnowRider.velocityX, (VECTOR*)&g_SnowRider.velocityX);
     return turn;
 }
+
+s32 (*g_SnowZoneHandlers[9])(SnowTrackWork* work) = {
+    SnowStayOnTile,
+    SnowEnterNextTile,
+    SnowEnterPreviousTile,
+    SnowStayOrEnterNextTile,
+    SnowEnterLeftCourse,
+    SnowEnterRightCourse,
+    SnowStayOrEnterLeftCourse,
+    SnowStayOrEnterRightCourse,
+    SnowLeaveTrack,
+};
