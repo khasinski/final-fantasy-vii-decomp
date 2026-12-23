@@ -30,18 +30,14 @@ typedef struct {
 } LimitGaugeColor;
 
 #ifdef LIMIT_TEXT_SIZE
-extern s32 g_LimitFlag;
-extern AttackData g_LimitAttackData[128];
-extern u8 g_LimitText[14][LIMIT_TEXT_SIZE];
-extern s32 g_LimitMenuState;
-extern MenuRect g_LimitWindows[4];
-extern LimitGaugeColor g_LimitGaugeColors[8];
 extern u8 g_LimitLevelLabel[];
 #else
 #define LIMIT_COMMAND_WIDTH 48
 #define LIMIT_LEVEL_X 250
 #define LIMIT_CONFIRM_X 18
 #define LIMIT_CONFIRM_NEXT_X 14
+#endif
+
 s32 g_LimitFlag = 0;
 // by limit command id
 AttackData g_LimitAttackData[128] = {
@@ -175,6 +171,9 @@ AttackData g_LimitAttackData[128] = {
     {255, 255, 255, 255, 65535, -1, {65535, 65535}, 255, 255, 255, 255, 255, 255, 255, 255, 0xFFFFFFFF, 65535, 65535},
 };
 u8 g_LimitEmptyText[4] = {255, 0, 0, 0};
+#ifdef LIMIT_TEXT_SIZE
+#include "../../../retail/limtmenu/labels.inc"
+#else
 u8 g_LimitText[14][25] = {
     _S("ＬＥＶＥＬ　１"),
     _S("ＬＥＶＥＬ　２"),
@@ -191,12 +190,19 @@ u8 g_LimitText[14][25] = {
     _S("リミットセット！"),
     _S("ＬＥＶＥＬをえらんでください。"),
 };
+#endif
 s32 g_LimitMenuState = -1;
 MenuRect g_LimitWindows[4] = {
     {0, 5, 364, 56},
     {0, 61, 364, 24},
     {0, 81, 364, 143},
+#if defined(RETAIL_PAL_FR)
+    {78, 37, 209, 83},
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+    {76, 37, 213, 83},
+#else
     {88, 37, 189, 83},
+#endif
 };
 LimitGaugeColor g_LimitGaugeColors[8] = {
     {0, 0, 128},
@@ -208,7 +214,6 @@ LimitGaugeColor g_LimitGaugeColors[8] = {
     {0, 128, 0},
     {0, 128, 128},
 };
-#endif
 MenuTable g_LimitMenuTables[10]; // by LimitMenuState
 s32 g_LimitPartySlot;
 

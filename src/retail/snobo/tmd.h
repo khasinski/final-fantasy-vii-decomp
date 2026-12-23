@@ -15,18 +15,18 @@ typedef struct {
     /* 0x10 */ void* prims;
     /* 0x14 */ s32 nPrims;
     /* 0x18 */ s32 scale;
-} SnoboTmdObj;
+} SnowTmdObj;
 
 typedef struct {
     /* 0x00 */ u32 id;
     /* 0x04 */ u32 flags;
     /* 0x08 */ s32 count;
-    /* 0x0C */ SnoboTmdObj objs[1];
-} SnoboTmdHeader;
+    /* 0x0C */ SnowTmdObj objs[1];
+} SnowTmdHeader;
 
 // Work area in the scratchpad while the models are drawn.
 typedef struct {
-    /* 0x000 */ SnoboTmdHeader* tmdData;
+    /* 0x000 */ SnowTmdHeader* tmdData;
     /* 0x004 */ s32 objIdx;
     /* 0x008 */ u_long* ot;
     /* 0x00C */ u32 drawMode;
@@ -37,7 +37,7 @@ typedef struct {
     /* 0x2BC */ s32 otz;
     /* 0x2C0 */ u8 pad2C0[0xC];
     /* 0x2CC */ void* prim;
-} SnoboTmdCtx;
+} SnowTmdCtx;
 
 // A model waiting to be drawn.
 typedef struct {
@@ -46,9 +46,9 @@ typedef struct {
     /* 0x22 */ s16 objIdx;
     /* 0x24 */ u32 drawMode;
     /* 0x28 */ u32 flags;
-} SnoboTmdQueueItem;
+} SnowTmdQueueItem;
 
-extern SnoboTmdQueueItem g_SnoboTmdQueue[];
-extern s16 g_SnoboTmdQueueCount;
+extern SnowTmdQueueItem g_SnowTmdQueue[];
+extern s16 g_SnowTmdQueueCount;
 
 #endif

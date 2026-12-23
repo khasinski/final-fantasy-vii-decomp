@@ -11,7 +11,7 @@ typedef struct {
     /* 0x12 */ u16 v1;
     /* 0x14 */ u16 v2;
     /* 0x16 */ u16 pad16;
-} SnoboTmdG3;
+} SnowTmdG3;
 
 typedef struct {
     /* 0x00 */ u32 pad00;
@@ -24,16 +24,16 @@ typedef struct {
     /* 0x16 */ u16 v1;
     /* 0x18 */ u16 v2;
     /* 0x1A */ u16 pad1A;
-} SnoboTmdFt3;
+} SnowTmdFt3;
 
-extern void (*g_SnoboTmdDrawFuncs[])(SnoboTmdCtx*, void*, s32);
+extern void (*g_SnowTmdDrawFuncs[])(SnowTmdCtx*, void*, s32);
 
-void SnoboDrawTmdObject(SnoboTmdCtx* ctx);
+void SnowDrawTmdObject(SnowTmdCtx* ctx);
 
 // Offsets in this TMD variant are relative to the object table.
 // Bit 31 marks a table whose pointers have already been fixed up.
-void SnowRelocateTmd(SnoboTmdHeader* model) {
-    SnoboTmdObj* obj;
+void SnowRelocateTmd(SnowTmdHeader* model) {
+    SnowTmdObj* obj;
     s32 count;
     u32 baseWord;
 
@@ -49,15 +49,15 @@ void SnowRelocateTmd(SnoboTmdHeader* model) {
     }
 }
 
-void* SnoboDrawTmdQueue(SnoboTmdHeader* tmdData, u_long* ot, void* primBuf) {
-    SnoboTmdCtx* ctx;
-    SnoboTmdQueueItem* item;
+void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf) {
+    SnowTmdCtx* ctx;
+    SnowTmdQueueItem* item;
     s32 count;
 
-    ctx = (SnoboTmdCtx*)0x1F800000;
+    ctx = (SnowTmdCtx*)0x1F800000;
     gte_SetFarColor(0xFF, 0xFF, 0xFF);
-    item = g_SnoboTmdQueue;
-    count = g_SnoboTmdQueueCount;
+    item = g_SnowTmdQueue;
+    count = g_SnowTmdQueueCount;
     ctx->tmdData = tmdData;
     ctx->ot = ot;
     ctx->prim = primBuf;
@@ -73,17 +73,17 @@ void* SnoboDrawTmdQueue(SnoboTmdHeader* tmdData, u_long* ot, void* primBuf) {
             gte_SetTransMatrix(&item->mat);
             break;
         }
-        SnoboDrawTmdObject(ctx);
+        SnowDrawTmdObject(ctx);
         item++;
     }
 
-    g_SnoboTmdQueueCount = 0;
+    g_SnowTmdQueueCount = 0;
     return ctx->prim;
 }
 
-void SnoboDrawTmdObject(SnoboTmdCtx* ctx) {
-    SnoboTmdHeader* hdr;
-    SnoboTmdObj* obj;
+void SnowDrawTmdObject(SnowTmdCtx* ctx) {
+    SnowTmdHeader* hdr;
+    SnowTmdObj* obj;
     SVECTOR* v;
     s32 nVerts;
     u32* xyDst;
@@ -91,7 +91,7 @@ void SnoboDrawTmdObject(SnoboTmdCtx* ctx) {
 
     xyDst = ctx->xy;
     zDst = ctx->z;
-    hdr = (SnoboTmdHeader*)((u8*)ctx->tmdData + ctx->objIdx * sizeof(SnoboTmdObj));
+    hdr = (SnowTmdHeader*)((u8*)ctx->tmdData + ctx->objIdx * sizeof(SnowTmdObj));
     obj = &hdr->objs[0];
     nVerts = hdr->objs[0].nVerts;
     v = hdr->objs[0].verts;
@@ -112,10 +112,10 @@ void SnoboDrawTmdObject(SnoboTmdCtx* ctx) {
         xyDst += 3;
         gte_stsz3c(zDst);
     }
-    g_SnoboTmdDrawFuncs[(u16)ctx->drawMode](ctx, obj->prims, obj->nPrims);
+    g_SnowTmdDrawFuncs[(u16)ctx->drawMode](ctx, obj->prims, obj->nPrims);
 }
 
-void SnoboDrawTmdG3(SnoboTmdCtx* ctx, SnoboTmdG3* tmd, s32 count) {
+void SnowDrawTmdG3(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     u32* xyBuf;
     u32* zBuf;
     POLY_G3* prim;
@@ -153,7 +153,7 @@ void SnoboDrawTmdG3(SnoboTmdCtx* ctx, SnoboTmdG3* tmd, s32 count) {
     ctx->prim = prim;
 }
 
-void SnoboDrawTmdG3Fog(SnoboTmdCtx* ctx, SnoboTmdG3* tmd, s32 count) {
+void SnowDrawTmdG3Fog(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     u32* xyBuf;
     u32* zBuf;
     POLY_G3* prim;
@@ -194,7 +194,7 @@ void SnoboDrawTmdG3Fog(SnoboTmdCtx* ctx, SnoboTmdG3* tmd, s32 count) {
     ctx->prim = prim;
 }
 
-void SnoboDrawTmdFt3(SnoboTmdCtx* ctx, SnoboTmdFt3* tmd, s32 count) {
+void SnowDrawTmdFt3(SnowTmdCtx* ctx, SnowTmdFt3* tmd, s32 count) {
     u32* xyBuf;
     u32* zBuf;
     u32 clut;
@@ -242,7 +242,7 @@ void SnoboDrawTmdFt3(SnoboTmdCtx* ctx, SnoboTmdFt3* tmd, s32 count) {
     ctx->prim = prim;
 }
 
-void SnoboDrawTmdG3SemiTrans(SnoboTmdCtx* ctx, SnoboTmdG3* tmd, s32 count) {
+void SnowDrawTmdG3SemiTrans(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     u32* xyBuf;
     u32* zBuf;
     u32 tpageCode;

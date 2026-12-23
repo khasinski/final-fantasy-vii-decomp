@@ -5,6 +5,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <game.h>
+#include "race_mode.h"
 
 #define NUM_CHOCOBO 6
 
@@ -30,10 +31,6 @@ typedef struct {
     /* 0x00 */ u8 pad00[0x0C];
     /* 0x0C */ ChocoboTrack* track;
 } ChocoboTrackHolder;
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-} ChocoboModeFlags;
 
 typedef struct {
     /* 0x00 */ void* modelData;
@@ -68,7 +65,6 @@ extern s16 g_ChocoboState1;
 extern s16 g_ChocoboState2;
 extern ChocoboEventState g_ChocoboEventState;
 extern ChocoboTrackHolder g_ChocoboTrackHolder;
-extern ChocoboModeFlags g_ChocoboModeFlags;
 extern POLY_FT4 g_ChocoboGaugeTemplateA;
 extern POLY_FT4 g_ChocoboGaugeTemplateB;
 extern ChocoboModelHolder g_ChocoboModelHolder;
@@ -125,7 +121,7 @@ void ChocoboInitPal(void) {
     ChocoboLoadTextures();
     ChocoboLoadTrackData(Savemap.memory_bank_3[7], Savemap.memory_bank_3[0x17]);
     g_ChocoboEventState.event = *g_ChocoboTrackHolder.track->events;
-    if (g_ChocoboModeFlags.unk0) {
+    if (g_ChocoboModeFlags.playerRacing) {
         g_ChocoboEventState.event.type = -1;
     }
     g_ChocoboEventState.event.type = -1;

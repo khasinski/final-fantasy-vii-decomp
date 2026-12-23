@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 #define NUM_COLLIDING_MODELS 26
-#define WORLD_WIDTH 0x48000
 #define WORLD_DEPTH 0x38000
 #define WRAP_DISTANCE(distance, size)                                                                                  \
     if ((distance) > (size) / 2) {                                                                                     \

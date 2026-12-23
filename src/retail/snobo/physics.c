@@ -1,22 +1,15 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
-#include "snow.h"
+#include <game.h>
+#include "rider.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad00[0x20];
-    /* 0x20 */ VECTOR velocity;
-} SnowRideWork;
-
-#define SNOW_SURFACE_SLIPPERY 8
-
-extern u8 g_SnowCourseState;
 #ifdef SNOW_SECOND_COURSE
 extern s16 g_SnowSpecialFlag;
 #endif
 
 // The slope speeds the rider up along the ground, less the faster it goes. In
 // the air only the drag is left.
-void SnowUpdateRiderPhysics(SnowRider* rider, SnowRideWork* work) {
+void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {
     s32 push;
     s32 x;
     s32 z;
@@ -68,7 +61,7 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowRideWork* work) {
             }
             rider->velocityZ = velocityZ;
 #endif
-            if (!(rider->state.bytes[0] >= 3 && rider->state.bytes[0] <= 6) && (g_SnowCourseState & SNOW_SURFACE_SLIPPERY)) {
+            if (!(rider->state.bytes[0] >= 3 && rider->state.bytes[0] <= 6) && (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY)) {
                 rider->gravity = 0;
                 rider->velocity = rider->speed;
             }
@@ -80,10 +73,10 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowRideWork* work) {
             rider->velocityX -= rider->velocityX >> push;
             rider->velocityZ -= rider->velocityZ >> push;
         }
-        work->velocity.vx = rider->velocityX;
-        work->velocity.vy = 0;
-        work->velocity.vz = rider->velocityZ;
-        VectorNormal(&work->velocity, &rider->direction);
+        work->vector.vx = rider->velocityX;
+        work->vector.vy = 0;
+        work->vector.vz = rider->velocityZ;
+        VectorNormal(&work->vector, &rider->direction);
         rider->position.vx += rider->velocityX;
         rider->position.vz += rider->velocityZ;
     }

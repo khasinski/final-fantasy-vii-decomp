@@ -1,10 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "common.h"
+#include "snow.h"
 
 #define SNOW_GOAL_SECTION 278
 
-extern s16 g_SnowCurSec;
-extern s16 g_SnowCrashCount;
 extern u32 g_SnowRunTime;
 extern s16 g_SnowTechScore;
 extern s16 g_SnowTimeScore;

@@ -52,7 +52,7 @@ typedef struct {
     /* 0x0C */ MATRIX mat;
 } SnowDrawnTile;
 
-extern SnowDrawnTile g_SnoboVisibleProps[];
+extern SnowDrawnTile g_SnowDrawnTiles[];
 
 #define SNOW_DRAW_WORK ((SnowDrawWork*)0x1F800000)
 

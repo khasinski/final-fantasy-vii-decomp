@@ -2,8 +2,8 @@
 
 #include "snow.h"
 
-extern s16 g_SnowScriptParam;
-extern s16 g_SnowScriptParam2;
+extern s16 g_SnowSlideSound;
+extern s16 g_SnowSlideVolume;
 
 // The blend factor is fixed point, with 4096 representing the target pose.
 static inline void SnowBlend(s16* from, s16* to, s16* dst, s32 count, s32 weight) {
@@ -45,8 +45,8 @@ s32 SnowEaseOut(s32 t) { return -rsin((t >> 2) + 2048); }
 
 void SnowResetScript(void) {
     g_SnowPoseFramesLeft = 0;
-    g_SnowScriptParam = 0;
-    g_SnowScriptParam2 = 127;
+    g_SnowSlideSound = 0;
+    g_SnowSlideVolume = 127;
 }
 
 #ifdef SNOW_VARIABLE_POSE

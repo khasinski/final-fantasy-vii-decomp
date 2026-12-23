@@ -33,13 +33,13 @@ void SnowSection3(s32 section, s32 enter) {
 void SnowSection12(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnModel(section, g_SnowModels12);
-        if (g_Snow2FinishFlag && g_SnowBestTime1 != 0 && g_SnowBestTime1 < SNOW_TRIAL_TIME1) {
+        if (g_SnowTimeTrial && g_SnowBestTime1 != 0 && g_SnowBestTime1 < SNOW_TRIAL_TIME1) {
             SnowSpawnBalloon(section, g_SnowBalloons12);
         }
     }
-    if (!g_Snow2BranchSet && g_Snow2CurSection == section) {
-        g_Snow2CourseIdx = 1;
-        g_Snow2BranchSet = 1;
+    if (!g_SnowBranchSet && g_SnowCurSec == section) {
+        g_SnowCourseIdx = 1;
+        g_SnowBranchSet = 1;
     }
 }
 
@@ -366,12 +366,12 @@ void SnowSection219(s32 section, s32 enter) {
         SnowSpawnModel(section, g_SnowModels219);
         SnowSpawnBalloon(section, g_SnowBalloons219);
         SnowSpawnPillar(section, g_SnowPillars219);
-        if (g_Snow2FinishFlag && g_SnowBestTime2 != 0 && g_SnowBestTime2 < SNOW_TRIAL_TIME2) {
+        if (g_SnowTimeTrial && g_SnowBestTime2 != 0 && g_SnowBestTime2 < SNOW_TRIAL_TIME2) {
             SnowSpawnBalloon(section, g_SnowTrialBalloons219);
         }
     }
-    if (!g_Snow2BranchSet && g_Snow2CurSection == section) {
-        g_Snow2CourseIdx = 2;
-        g_Snow2BranchSet = 1;
+    if (!g_SnowBranchSet && g_SnowCurSec == section) {
+        g_SnowCourseIdx = 2;
+        g_SnowBranchSet = 1;
     }
 }

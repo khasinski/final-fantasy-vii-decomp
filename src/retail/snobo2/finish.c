@@ -1,6 +1,9 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #define SNOW_SECOND_COURSE
+#include <game.h>
+#include <akao.h>
 #include "../snobo/region.h"
+#include "../snobo/run_time.h"
 #include "../snobo/snow.h"
 #include <libgpu.h>
 
@@ -38,13 +41,6 @@ typedef struct {
 } SnowFinish;
 
 typedef struct {
-    s16 technique;
-    s16 time;
-    s16 balloons;
-    s16 total;
-} SnowScore;
-
-typedef struct {
     u32 best;
     u32 others[3];
 } SnowRecord;
@@ -54,11 +50,6 @@ typedef struct {
     u32 pressed;
 } SnowPads;
 
-typedef struct {
-    /* 0x00 */ s16 id;
-    /* 0x04 */ s32 args[5];
-} SnowAkaoCommand;
-
 #ifdef RETAIL_JP
 typedef struct {
     /* 0x00 */ s16 valid;
@@ -67,34 +58,31 @@ typedef struct {
 } SnowGhost;
 
 #define SNOW_GHOST_FRAMES 0x2220
-#define SNOW_KEEPS_GHOST() (!g_Snow2RaceGhost || !g_SnowGhosts[g_Snow2CourseIdx].valid)
+#define SNOW_KEEPS_GHOST() (!g_SnowRaceGhost || !g_SnowGhosts[g_SnowCourseIdx].valid)
 #else
 #define SNOW_GHOST_FRAMES 0x1BB0
-#define SNOW_KEEPS_GHOST() (g_SnowRunTime < g_SnowRecords[g_Snow2CourseIdx].best)
+#define SNOW_KEEPS_GHOST() (g_SnowRunTime.value < g_SnowRecords[g_SnowCourseIdx].best)
 #define SnowDrawFinishMenu(choice) SnowDrawMenu(0, choice)
 #endif
 
+void SnowStateTitle(void);
+void SnowStartRun(s32 courseId, s32 segment, s32 state);
+void SnowStartAmbience(void);
+void SnowInitSound(void);
 extern SnowFinish g_SnowFinish;
-extern u_long* g_SnoboOt;
-extern u32 g_SnowButtons;
-extern u32 g_SnowPressedButtons;
-extern s16 g_SnowHudActive;
-extern s16 g_Snow2CourseIdx;
-extern s16 g_Snow2FinishFlag; // a trial against the time
-extern SnowScore g_SnowScore;
-extern SnowAkaoCommand g_AkaoCmd;
-extern u8 g_Snow2GhostEnabled;
-extern s16 g_Snow2GhostCount;
-extern u32 g_SnowRunTime;
+extern s16 g_SnowCourseIdx;
+extern s16 g_SnowTimeTrial; // a trial against the time
+extern u8 g_SnowGhostEnabled;
+extern s16 g_SnowGhostCount;
 extern SnowRecord g_SnowRecords[];
 extern u8 g_SnowRunning; // cleared to leave the minigame
 #ifdef RETAIL_JP
-extern s32 g_Snow2RaceGhost;
+extern s32 g_SnowRaceGhost;
 extern SnowGhost g_SnowGhosts[];
 #endif
-extern void (*g_Snow2MainState)(void);
+extern void (*g_SnowMainState)(void);
 
-void Snow2DrawBannerB(s32 frame);
+void SnowDrawBannerB(s32 frame);
 void SnowDrawScore(void* panel, s32 frame, u_long* ot);
 void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
 #ifdef RETAIL_JP
@@ -103,52 +91,51 @@ void SnowDrawFinishMenu(s16 choice);
 void SnowDrawMenu(s32 id, s32 choice);
 #endif
 void SnowDrawCoursePicture(s32 rank);
-void Snow2DrawFade(s32 level, u_long* ot); // to black
-void SnoboDrawFadeOverlay(s32 level, u_long* ot); // to white
-void SnoboDrawSolidOverlay(u32 color, u_long* ot);
-void Snow2RunFrameReplay(void);
-void Snow2RunFrameActive(void);
-void Snow2StartFadeOut(void);
-void Snow2SaveGhost(void);
-void Snow2StateEnd(void);
-void SnoboPlayChannelSfx(s32 channel, s32 id, s32 volume);
-void AkaoExec(void);
-s32 Snow2PrepareFinishA(void);
-void Snow2PrepareFinishB(void);
-s32 Snow2GetRank(void);
+void SnowDrawFadeToBlack(s32 level, u_long* ot); // to black
+void SnowDrawFade(s32 level, u_long* ot); // to white
+void SnowDrawColorFade(u32 color, u_long* ot);
+void SnowRunFrameReplay(void);
+void SnowRunFrameActive(void);
+void SnowStartFadeOut(void);
+void SnowSaveGhost(void);
+void SnowStateEnd(void);
+void SnowPlaySfx(s32 channel, s32 id, s32 volume);
+s32 SnowPrepareFinishA(void);
+void SnowPrepareFinishB(void);
+s32 SnowGetRank(void);
 
-void Snow2UpdateResultCount(void);
-void Snow2UpdateFinishFade(void);
+void SnowUpdateResultCount(void);
+void SnowUpdateFinishFade(void);
 void SnowUpdateFinishMenu(void);
-void Snow2UpdateEndTransition(void);
+void SnowUpdateEndTransition(void);
 void SnowUpdateLeave(void);
 
-void Snow2UpdateFinishWait(void) {
+void SnowUpdateFinishWait(void) {
     if (g_SnowFinish.newRecord != 0) {
-        Snow2DrawBannerB(g_SnowFinish.bannerFrame++);
+        SnowDrawBannerB(g_SnowFinish.bannerFrame++);
     }
 
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
-    Snow2RunFrameReplay();
+    SnowRunFrameReplay();
 
     if (g_SnowFinish.timer++ > SNOW_FINISH_FRAMES) {
         g_SnowFinish.timer = 0;
-        if (g_Snow2FinishFlag != 0) {
-            g_SnowFinish.newRank = Snow2PrepareFinishA();
+        if (g_SnowTimeTrial != 0) {
+            g_SnowFinish.newRank = SnowPrepareFinishA();
         } else {
-            Snow2PrepareFinishB();
+            SnowPrepareFinishB();
         }
-        g_Snow2MainState = (g_Snow2FinishFlag != 0) ? Snow2UpdateFinishFade : Snow2UpdateResultCount;
+        g_SnowMainState = (g_SnowTimeTrial != 0) ? SnowUpdateFinishFade : SnowUpdateResultCount;
     }
 }
 
 // Shows the points of the run. The rider is pleased with them or not.
-void Snow2UpdateResultCount(void) {
-    SnowDrawScore(SNOW_PANEL_WORK, g_SnowFinish.timer, &g_SnoboOt[1]);
+void SnowUpdateResultCount(void) {
+    SnowDrawScore(SNOW_PANEL_WORK, g_SnowFinish.timer, &g_SnowOt[1]);
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
-    Snow2RunFrameReplay();
+    SnowRunFrameReplay();
     if (g_SnowFinish.timer++ >= 80) {
         g_SnowRider.state.value = g_SnowScore.total < 100
                                       ? (g_SnowScore.total < 70
@@ -158,20 +145,20 @@ void Snow2UpdateResultCount(void) {
                                              : SNOW_STATE_GLAD)
                                       : SNOW_STATE_CHEER;
         g_SnowFinish.choice = 0;
-        g_SnowFinish.rank = Snow2GetRank();
-        g_Snow2MainState = SnowUpdateFinishMenu;
+        g_SnowFinish.rank = SnowGetRank();
+        g_SnowMainState = SnowUpdateFinishMenu;
     }
 }
 
 // Shows the records of a trial.
-void Snow2UpdateFinishFade(void) {
-    SnowDrawRecords(g_Snow2CourseIdx - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
+void SnowUpdateFinishFade(void) {
+    SnowDrawRecords(g_SnowCourseIdx - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     if (g_SnowFinish.newRecord && g_SnowFinish.timer == 0) {
-        SnoboPlayChannelSfx(4, SNOW_SFX_FINISH, 0x7F);
+        SnowPlaySfx(4, SNOW_SFX_FINISH, 0x7F);
     }
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
-    Snow2RunFrameReplay();
+    SnowRunFrameReplay();
     if (++g_SnowFinish.timer > 36) {
         s32 state;
 
@@ -190,14 +177,14 @@ void Snow2UpdateFinishFade(void) {
         } else {
             state = SNOW_STATE_GLAD;
         }
-        g_AkaoCmd.id = 0xA7;
+        g_AkaoCmd.opcode = AKAO_SLIDE_VOL_BALANCE_SLOT3;
         g_SnowRider.state.value = state;
-        g_AkaoCmd.args[0] = 300;
-        g_AkaoCmd.args[1] = 0;
+        g_AkaoCmd.params[0] = 300;
+        g_AkaoCmd.params[1] = 0;
         AkaoExec();
         g_SnowFinish.choice = 0;
-        g_SnowFinish.rank = Snow2GetRank();
-        g_Snow2MainState = SnowUpdateFinishMenu;
+        g_SnowFinish.rank = SnowGetRank();
+        g_SnowMainState = SnowUpdateFinishMenu;
     }
 }
 
@@ -212,59 +199,67 @@ void SnowUpdateFinishMenu(void) {
     }
     SnowDrawFinishMenu(g_SnowFinish.choice);
     SnowDrawCoursePicture(g_SnowFinish.rank);
-    if (g_Snow2FinishFlag) {
-        SnowDrawRecords(g_Snow2CourseIdx - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
+    if (g_SnowTimeTrial) {
+        SnowDrawRecords(g_SnowCourseIdx - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     } else {
-        SnowDrawScore(SNOW_PANEL_WORK, g_SnowFinish.timer, &g_SnoboOt[1]);
+        SnowDrawScore(SNOW_PANEL_WORK, g_SnowFinish.timer, &g_SnowOt[1]);
     }
     // The rider doesn't see the buttons.
     g_SnowFinish.held = g_SnowButtons;
     g_SnowFinish.pressed = g_SnowPressedButtons;
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
-    Snow2RunFrameReplay();
+    SnowRunFrameReplay();
     g_SnowPressedButtons = g_SnowFinish.pressed;
     g_SnowButtons = g_SnowFinish.held;
     if (g_SnowPressedButtons & SNOW_PAD_CONFIRM) {
         g_SnowFinish.timer = 0;
-        g_Snow2MainState = g_SnowFinish.choice ? SnowUpdateLeave : Snow2UpdateEndTransition;
+        g_SnowMainState = g_SnowFinish.choice ? SnowUpdateLeave : SnowUpdateEndTransition;
     }
 }
 
-void Snow2UpdateEndTransition(void) {
+void SnowUpdateEndTransition(void) {
     if (g_SnowFinish.timer == 0) {
-        Snow2StartFadeOut();
+        SnowStartFadeOut();
     }
     g_SnowFinish.timer += 8;
     if (g_SnowFinish.timer < 0x100) {
-        SnoboDrawFadeOverlay(g_SnowFinish.timer, g_SnoboOt);
+        SnowDrawFade(g_SnowFinish.timer, g_SnowOt);
         g_SnowPressedButtons = 0;
         g_SnowButtons = 0;
-        g_SnowHudActive = 0;
-        Snow2RunFrameActive();
+        g_SnowRunActive = 0;
+        SnowRunFrameActive();
     } else {
-        if (g_Snow2GhostEnabled != 0 && g_Snow2FinishFlag != 0 && g_Snow2GhostCount < SNOW_GHOST_FRAMES &&
+        if (g_SnowGhostEnabled != 0 && g_SnowTimeTrial != 0 && g_SnowGhostCount < SNOW_GHOST_FRAMES &&
             SNOW_KEEPS_GHOST()) {
-            Snow2SaveGhost();
+            SnowSaveGhost();
         }
-        SnoboDrawSolidOverlay(0xFFFFFF, g_SnoboOt);
-        g_Snow2MainState = Snow2StateEnd;
+        SnowDrawColorFade(0xFFFFFF, g_SnowOt);
+        g_SnowMainState = SnowStateEnd;
     }
 }
 
 void SnowUpdateLeave(void) {
     if (g_SnowFinish.timer == 0) {
-        Snow2StartFadeOut();
+        SnowStartFadeOut();
     }
     g_SnowFinish.timer += 8;
     if (g_SnowFinish.timer < 0x100) {
-        Snow2DrawFade(g_SnowFinish.timer, g_SnoboOt);
+        SnowDrawFadeToBlack(g_SnowFinish.timer, g_SnowOt);
         g_SnowPressedButtons = 0;
         g_SnowButtons = 0;
-        g_SnowHudActive = 0;
-        Snow2RunFrameActive();
+        g_SnowRunActive = 0;
+        SnowRunFrameActive();
     } else {
-        SnoboDrawSolidOverlay(0, g_SnoboOt);
+        SnowDrawColorFade(0, g_SnowOt);
         g_SnowRunning = 0;
     }
+}
+
+void SnowStateEnd(void) {
+    SnowInitSound();
+    SnowStartAmbience();
+    SnowStartRun(0, 0, 0x10);
+    SnowDrawColorFade(0xFFFFFF, g_SnowOt);
+    g_SnowMainState = SnowStateTitle;
 }

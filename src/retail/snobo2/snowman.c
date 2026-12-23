@@ -11,7 +11,7 @@ void SnowSpawnHiddenRacer(SnowProp* prop, s32 right);
 
 void SnowSpawnSnowman(s16 section, SnowKindSpot* spot) {
     g_SnowSnowmanInit.param[0] = spot->kind;
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowSnowmanInit, section, (SnowSpot*)spot);
         SnowSpawnPropAs(section, &g_SnowSnowmanInit, SNOW_PROP_ACTIVE);
     }
@@ -24,7 +24,7 @@ void SnowPropSnowman(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & 2) {
             prop->init.hitRadius = 0;
-            SnoboPlayChannelSfx(3, 0xF0, 0);
+            SnowPlaySfx(3, 0xF0, 0);
             prop->velX = -0x1260;
             prop->velZ = -0x1A40;
             prop->velY = -0x24000;

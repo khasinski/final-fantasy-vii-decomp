@@ -19,11 +19,8 @@
 enum { TERRAIN_ROPE_BRIDGE = 13, TERRAIN_BRIDGE = 14 };
 
 extern s32 g_WorldChocoboTerrains[5]; // for each kind
-extern s32 g_WorldBoarding;           // below 0: somebody gets off
 
 s32 WmGetChocoboKind(void);
-s32 WorldGetControlMode(void);
-s32 WmIsPcEntityPosNeedRecalculation(void);
 
 // Can a model stand on this kind of ground?
 s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {

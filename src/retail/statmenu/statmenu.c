@@ -13,7 +13,6 @@
 
 #if defined(RETAIL_PAL_DE)
 #define STAT_LABEL_SIZE 20
-#define ELEMENT_NAME_SIZE 12
 #define ELEMENT_MARGIN 77
 #define STATUS_MARGIN 59
 #define STATUS_INDENT 0
@@ -21,7 +20,6 @@
 #define LIMIT_LEVEL_X 222
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
 #define STAT_LABEL_SIZE 30
-#define ELEMENT_NAME_SIZE 10
 #define ELEMENT_MARGIN 67
 #define STATUS_MARGIN 35
 #define STATUS_INDENT 4
@@ -29,7 +27,6 @@
 #define LIMIT_LEVEL_X 235
 #elif defined(RETAIL_PAL_FR)
 #define STAT_LABEL_SIZE 26
-#define ELEMENT_NAME_SIZE 10
 #define ELEMENT_MARGIN 69
 #define STATUS_MARGIN 35
 #define STATUS_INDENT 10
@@ -37,7 +34,6 @@
 #define LIMIT_LEVEL_X 212
 #else
 #define STAT_LABEL_SIZE 15
-#define ELEMENT_NAME_SIZE 10
 #define ELEMENT_MARGIN 45
 #define STATUS_MARGIN 35
 #define STATUS_INDENT 0

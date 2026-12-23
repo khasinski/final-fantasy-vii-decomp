@@ -1,4 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "tmd.h"
 #include "snow.h"
 #include "yaw.h"
 #include <inline_o.h>
@@ -84,14 +85,6 @@ typedef struct {
 #endif
 } SnowModelWork;
 
-typedef struct {
-    /* 0x00 */ MATRIX mat;
-    /* 0x20 */ s16 xformMode;
-    /* 0x22 */ s16 objIdx;
-    /* 0x24 */ u32 drawMode;
-    /* 0x28 */ u32 flags;
-} SnoboTmdQueueItem;
-
 #ifdef SNOW_VARIABLE_POSE
 extern s16 g_SnowRiderKind;
 extern s16 g_SnowBoneCounts[];
@@ -111,8 +104,6 @@ extern SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT];
 #define SNOW_FOR_BONES(work, i) for (i = SNOW_BONE_COUNT; --i != -1;)
 #define SNOW_FOR_PARTS(part, i) for (i = SNOW_PART_COUNT; --i != -1;)
 #endif
-extern SnoboTmdQueueItem g_SnoboTmdQueue[];
-extern s16 g_SnoboTmdQueueCount;
 
 static inline void SnowTurnZ(SnowModelWork* work, s16 angle) {
     s16* p = (s16*)&g_SnowSinCos[angle & 0xFFF];
@@ -303,7 +294,7 @@ static inline void SnowQueueParts(SnowModelWork* work, MATRIX* rider, MATRIX* ca
 #endif
     SNOW_FOR_PARTS (part, i) {
         SnowJoint* joint;
-        SnoboTmdQueueItem* item;
+        SnowTmdQueueItem* item;
 
         gte_SetRotMatrix(&work->mat);
         gte_SetTransMatrix(&work->mat);
@@ -322,7 +313,7 @@ static inline void SnowQueueParts(SnowModelWork* work, MATRIX* rider, MATRIX* ca
         work->model.m[2][2] = joint->m[2][2];
         gte_MulMatrix0(&work->view, &work->model, &work->model);
         pos++;
-        item = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+        item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
         item->mat = work->model;
         item->xformMode = 0;
         item->objIdx = part->model;

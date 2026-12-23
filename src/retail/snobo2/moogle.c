@@ -8,7 +8,7 @@ void SnowPropWobble(SnowProp* prop);
 void SnowPropSway(SnowProp* prop);
 
 void SnowSpawnMoogle(s16 section, SnowKindSpot* spot) {
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         g_SnowMoogleInit.param[0] = spot->kind;
         g_SnowMoogleInit.model = spot->kind + 0xB2;
         SnowPlaceInit(&g_SnowMoogleInit, section, (SnowSpot*)spot);
@@ -20,7 +20,7 @@ void SnowMoogleIdle(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & 2) {
             prop->init.hitRadius = 0;
-            SnoboPlayChannelSfx(3, 0xF0, 0);
+            SnowPlaySfx(3, 0xF0, 0);
             prop->init.update = SnowPropWobble;
         } else {
             prop->init.update = SnowPropFallen;

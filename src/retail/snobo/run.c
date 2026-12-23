@@ -4,21 +4,15 @@
 #define SNOW_SCRATCH ((void*)0x1F800000)
 
 extern u8 g_SnowGoalReady;
-extern s16 g_SnowHudActive;
 extern s16 g_SnowPolyIdx;
-extern s16 g_SnowCurSec;
-extern s16 g_SnowCourseId;
-extern s16 g_SnowCourseFirstSec[];
 extern s16 g_SnowCourseGoalSec[];
-extern VECTOR g_SnowSavedPosition;
 extern SVECTOR g_SnowLocal; // the rider on the current tile
 extern SVECTOR g_SnowRiderView;
-extern SnowPoint g_SnowCamPos;
 extern u32 g_SnowSavedSp;
 
 void SnowSavePosition(void);
 void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
-void SnowMoveRider(SnowRider* rider, void* work);
+void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
 void SnowFollowTrack(VECTOR* position, VECTOR* previous);
 void SnowUpdateCamLookAt(void* work);
 s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
@@ -40,10 +34,10 @@ void SnowStepRun(s32 move, s32 draw) {
     s32 index;
 
     SnowSavePosition();
-    g_SnowHudActive = 1;
+    g_SnowRunActive = 1;
     if (move) {
         SnowCalcSurfaceNormal(g_SnowSegment, g_SnowPolyIdx, &g_SnowRider.normal, SNOW_SCRATCH);
-        SnowMoveRider(&g_SnowRider, SNOW_SCRATCH);
+        SnowUpdateRiderPhysics(&g_SnowRider, SNOW_SCRATCH);
     }
     if (!g_SnowGoalReady) {
         SnowFollowTrack(&g_SnowRider.position, &g_SnowSavedPosition);
@@ -88,7 +82,7 @@ void SnowStepRun(s32 move, s32 draw) {
     }
     SnowUpdateCameraAngles();
     g_SnowSavedSp = SetSp(0x1F8003FC);
-    SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowHudActive, 0);
+    SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 0);
     SetSp(g_SnowSavedSp);
     SnowUpdateHud();
     SnowUpdateReverbMode();
