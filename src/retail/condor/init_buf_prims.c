@@ -30,8 +30,8 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     SetDrawMode(&buf->drModes[7], 0, 0, tp, 0);
 
     sp = buf->tiles;
-    for (i = 0; i < 14; i++) {
-        for (j = 0; j < 21; j++) {
+    for (i = 0; i < CONDOR_TILE_ROWS; i++) {
+        for (j = 0; j < CONDOR_TILES_IN_ROW; j++) {
             SetSprt16(sp);
             SetSemiTrans(sp, 0);
             sp->clut = GetClut(0, 0x1F0);
@@ -46,9 +46,9 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
 
     {
         CondorUnit* unit = g_CondorUnits;
-        for (i = 0; i < 70; i++) {
+        for (i = 0; i < CONDOR_UNITS; i++) {
             CondorUnitTri* tri = g_CondorUnitMeshes[i].tris;
-            for (j = 0; j < 52; j++, tri++) {
+            for (j = 0; j < CONDOR_MESH_TRIS; j++, tri++) {
                 POLY_G3* p = &tri->polys[bufIdx];
                 SetPolyG3(p);
                 SetSemiTrans(p, 0);
@@ -60,7 +60,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
 
     for (i = 0; i < 3; i++) {
         CondorFxTri* tri = g_CondorFxMeshes[i].tris;
-        for (j = 0; j < 52; j++, tri++) {
+        for (j = 0; j < CONDOR_MESH_TRIS; j++, tri++) {
             POLY_GT3* p = &tri->polys[bufIdx];
             SetPolyGT3(p);
             SetSemiTrans(p, 1);
@@ -88,7 +88,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     {
         POLY_FT4* p = buf->expPolys;
         CondorExplosion* exp = g_CondorExplosions;
-        for (j = 0; j < 8; j++, exp++) {
+        for (j = 0; j < CONDOR_EXPLOSIONS; j++, exp++) {
             exp->step = 0xFF;
             exp->timer = 0;
             SetPolyFT4(p);
@@ -156,7 +156,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
         SetDrawMode(&sh->drMode, 0, 0, tp, 0);
     }
 
-    for (i = 15; i >= 0; i--) {
+    for (i = CONDOR_POPUPS - 1; i >= 0; i--) {
         g_CondorPopups[i].timer = 0;
     }
 

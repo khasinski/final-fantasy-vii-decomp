@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-// Lists the soldiers around a point of the map and returns the closest one.
+// Lists the units of both sides around a point of the map and returns the closest one, -1 for none.
 s16 CondorFindUnitsAt(CondorPoint* point) {
     CondorUnit* unit;
     s16 i;
@@ -27,7 +27,7 @@ s16 CondorFindUnitsAt(CondorPoint* point) {
                 unitY = unit->pos.vy;
                 if (unitY > y - 10 && unitY < y + 14) {
                     dx = unitX - x;
-                    g_CondorHits[g_CondorHitCount].index = 1;
+                    g_CondorHits[g_CondorHitCount].index = 1; // not its number
                     g_CondorHits[g_CondorHitCount].unit = unit;
                     g_CondorHitCount++;
                     if (dx < 0) {

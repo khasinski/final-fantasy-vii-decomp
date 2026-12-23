@@ -15,8 +15,8 @@ static inline void CondorHideMapTiles(void) {
     buf = g_CondorDrawBuf;
     clut = GetClut(0, 0x1F8);
     tile = buf->tiles;
-    for (y = 0; y < 14; y++) {
-        for (x = 0; x < 21; x++) {
+    for (y = 0; y < CONDOR_TILE_ROWS; y++) {
+        for (x = 0; x < CONDOR_TILES_IN_ROW; x++) {
             tile->clut = clut;
             tile->b0 = 0x80;
             tile->g0 = 0x80;
@@ -37,8 +37,8 @@ static inline void CondorShowPictureTiles(void) {
     buf = g_CondorDrawBuf;
     clut = GetClut(0, 0x1F0);
     tile = buf->tiles;
-    for (y = 0; y < 14; y++) {
-        for (x = 0; x < 21; x++) {
+    for (y = 0; y < CONDOR_TILE_ROWS; y++) {
+        for (x = 0; x < CONDOR_TILES_IN_ROW; x++) {
             tile->clut = clut;
             tile->b0 = 0xA0;
             tile->g0 = 0xA0;

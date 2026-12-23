@@ -46,8 +46,7 @@ static inline void CondorShowDuelDamage(CondorUnit* unit, CondorUnit* target) {
     }
 }
 
-// One step of the blow that a unit gives another. The result is 0 while it goes on,
-// 1 when the other one still stands and 2 when it does not.
+// One step of the blow that a unit gives another.
 s16 CondorDuel(s32 index, s32 other) {
     CondorUnit* unit;
     CondorUnit* target;
@@ -59,11 +58,11 @@ s16 CondorDuel(s32 index, s32 other) {
     target = &g_CondorUnits[other];
     value = unit->duelStep;
     switch (value) {
-    case 1:
+    case CONDOR_DUEL_START:
         unit->anim = CONDOR_ANIM_ATTACK;
         unit->animFlags |= CONDOR_FIGHTS;
         CondorResetUnitAnim(unit);
-        unit->duelStep = 2;
+        unit->duelStep = CONDOR_DUEL_BLOW;
         CondorPlayAttackSound(unit);
         unit->weapon = 0xFF;
         slot = CondorSpawnMark(unit, unit->type);
@@ -79,13 +78,13 @@ s16 CondorDuel(s32 index, s32 other) {
             }
         }
         break;
-    case 2:
+    case CONDOR_DUEL_BLOW:
         if (unit->frameTimer == 0xFF) {
             unit->anim = CONDOR_ANIM_STAND;
             CondorResetUnitAnim(unit);
-            unit->duelStep = 3;
+            unit->duelStep = CONDOR_DUEL_HIT;
             if (CONDOR_IS_GONE(target)) {
-                unit->duelStep = 5;
+                unit->duelStep = CONDOR_DUEL_COUNT;
             }
             if (g_CondorSubMode == CONDOR_MODE_DUEL && unit->weapon != 0xFF) {
                 g_CondorUnits[unit->weapon].flags = 0;
@@ -97,28 +96,28 @@ s16 CondorDuel(s32 index, s32 other) {
             }
         }
         break;
-    case 3:
+    case CONDOR_DUEL_HIT:
         CondorShowDuelDamage(unit, target);
         target->animFlags |= CONDOR_FIGHTS;
         if (target->anim != CONDOR_ANIM_ATTACK && target->anim != CONDOR_ANIM_HURT) {
             target->anim = CONDOR_ANIM_HURT;
             CondorResetUnitAnim(target);
-            unit->duelStep = 4;
+            unit->duelStep = CONDOR_DUEL_HURT;
         } else {
-            unit->duelStep = 5;
+            unit->duelStep = CONDOR_DUEL_COUNT;
         }
         break;
-    case 4:
+    case CONDOR_DUEL_HURT:
         if (target->frameTimer == 0xFF || target->anim != CONDOR_ANIM_HURT) {
             if (target->anim != CONDOR_ANIM_ATTACK && target->anim != CONDOR_ANIM_HURT) {
                 target->anim = CONDOR_ANIM_STAND;
                 CondorResetUnitAnim(target);
             }
-            unit->duelStep = 5;
+            unit->duelStep = CONDOR_DUEL_COUNT;
         }
         break;
-    case 5:
-        unit->duelStep = 0;
+    case CONDOR_DUEL_COUNT:
+        unit->duelStep = CONDOR_DUEL_NONE;
         unit->damage = 120;
         unit->anim = CONDOR_ANIM_STAND;
         CondorResetUnitAnim(unit);
@@ -139,7 +138,7 @@ s16 CondorDuel(s32 index, s32 other) {
                         CondorDrawUnitHpText();
                         g_CondorCurUnit = -1;
                     }
-                    CondorShowNotice(11, 10, unit - g_CondorUnits);
+                    CondorShowNotice(CONDOR_NOTICE_BEATEN, 10, unit - g_CondorUnits);
                 }
                 if (target == &g_CondorUnits[unit->owner]) {
                     unit->owner = 0xFF;
@@ -150,7 +149,7 @@ s16 CondorDuel(s32 index, s32 other) {
                     unit->animFlags &= 0xFF & ~(CONDOR_MOVES | CONDOR_FIGHTS);
                 }
                 CondorKillUnit(target);
-                return 2;
+                return CONDOR_DUEL_WON;
             }
             if (target->anim != CONDOR_ANIM_ATTACK && target->anim != CONDOR_ANIM_HURT) {
                 target->anim = CONDOR_ANIM_STAND;
@@ -160,19 +159,19 @@ s16 CondorDuel(s32 index, s32 other) {
                 CondorResetUnitAnim(target);
 #endif
             }
-            return 1;
+            return CONDOR_DUEL_SURVIVED;
         }
-        return 2;
+        return CONDOR_DUEL_WON;
     }
-    return 0;
+    return CONDOR_DUEL_GOES_ON;
 }
 
 // Goes on with the battle, and with the menu of the unit that had one.
 void CondorEndMeleeDuel(s32 index, s32 other) {
     g_CondorSubMode = CONDOR_MODE_BATTLE;
     g_CondorPauseFlag = 0;
-    g_CondorUnits[index].duelStep = 0;
-    g_CondorUnits[other].duelStep = 0;
+    g_CondorUnits[index].duelStep = CONDOR_DUEL_NONE;
+    g_CondorUnits[other].duelStep = CONDOR_DUEL_NONE;
 
     if (g_CondorDuelAbort == 0) {
         g_CondorCurUnit = g_CondorFocusUnit;

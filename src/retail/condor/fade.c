@@ -33,7 +33,7 @@ void CondorStepDarkFade(void) {
     tile = g_CondorBuffers[g_CondorBufIdx].tiles;
     if (g_CondorPhase == CONDOR_LIGHT_FULL) {
         if (tile->r0 >= 81) {
-            for (i = 0; i < 294; i++) {
+            for (i = 0; i < CONDOR_TILES; i++) {
                 tile->r0 -= 16;
                 tile->g0 -= 16;
                 tile->b0 -= 16;
@@ -45,7 +45,7 @@ void CondorStepDarkFade(void) {
     }
     if (g_CondorPhase == CONDOR_LIGHT_PAUSE) {
         if (tile->r0 < 80) {
-            for (i = 0; i < 294; i++, tile++) {
+            for (i = 0; i < CONDOR_TILES; i++, tile++) {
                 tile->r0 += 16;
                 tile->g0 += 16;
                 tile->b0 += 16;
@@ -112,7 +112,7 @@ void CondorUpdateColorQueue(void) {
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;
         old = tile->r0;
         if (old < 128) {
-            for (k = 0; k < 294; k++, tile++) {
+            for (k = 0; k < CONDOR_TILES; k++, tile++) {
                 tile->r0 += 16;
                 tile->g0 += 16;
                 tile->b0 += 16;
@@ -127,7 +127,7 @@ void CondorUpdateColorQueue(void) {
     case CONDOR_LIGHT_PAUSE:
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;
         if (tile->r0 > 48) {
-            for (k = 0; k < 294; k++, tile++) {
+            for (k = 0; k < CONDOR_TILES; k++, tile++) {
                 tile->r0 -= 16;
                 tile->g0 -= 16;
                 tile->b0 -= 16;

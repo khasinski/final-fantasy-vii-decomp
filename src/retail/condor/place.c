@@ -151,9 +151,9 @@ s16 CondorOpenRing(void) {
         slot++;
         count++;
     }
-    CONDOR_RING_MARK(66, 17, 12);
-    CONDOR_RING_MARK(65, 18, 34);
-    CONDOR_RING_MARK(64, 19, 56);
+    CONDOR_RING_MARK(CONDOR_RING_MARKS + 2, 17, 12);
+    CONDOR_RING_MARK(CONDOR_RING_MARKS + 1, 18, 34);
+    CONDOR_RING_MARK(CONDOR_RING_MARKS, 19, 56);
     g_CondorSubMode = CONDOR_MODE_RING;
     return 0;
 }

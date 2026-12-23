@@ -9,7 +9,7 @@ void CondorUpdatePopups(void) {
     s32 i;
     s16 timer;
 
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < CONDOR_POPUPS; i++) {
         if (g_CondorPopups[i].timer != 0) {
             g_CondorPopups[i].timer++;
             timer = g_CondorPopups[i].timer & 0x7FFF;

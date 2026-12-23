@@ -65,7 +65,7 @@ void CondorMainLoop(void) {
     running = 1;
     while (running != 0) {
         CondorRunFrame(CondorPollInput(&g_CondorViewMatrix, &g_CondorMapMatrix));
-        if (g_CondorResult >= 4) {
+        if (g_CondorResult >= CONDOR_END_LOST) {
             running = 0;
         }
     }
@@ -128,7 +128,7 @@ void CondorRunFrame(s16 input) {
         CondorStopScreen();
         unit = g_CondorUnits;
         saved = g_CondorSavedUnits;
-        for (i = 0; i < 20; i++, unit++) {
+        for (i = 0; i < CONDOR_ALLIES; i++, unit++) {
             if (unit->flags != 0) {
                 saved->x = unit->pos.vx;
                 saved->y = 0x400 - unit->pos.vy;

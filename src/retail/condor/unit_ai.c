@@ -54,7 +54,7 @@ void CondorCheckMeleeStart(CondorUnit* unit, s32 index) {
             hit = other - g_CondorUnits;
         }
         if (known == 0) {
-            CondorShowNotice(1, 0, hit);
+            CondorShowNotice(CONDOR_NOTICE_FIGHT, 0, hit);
         }
     }
 }
@@ -131,13 +131,13 @@ static inline s16 CondorFindPrey(CondorUnit* unit, CondorHit* list, s16 count) {
     result = -1;
     switch (unit->type) {
     case 17:
-        type = 3;
+        type = CONDOR_DEFENDER;
         break;
     case 18:
-        type = 4;
+        type = CONDOR_SHOOTER;
         break;
     case 19:
-        type = 2;
+        type = CONDOR_ATTACKER;
         break;
     default:
         type = 0;
@@ -164,10 +164,10 @@ s16 CondorFindTarget(CondorUnit* unit) {
     s32 pos;
 
     switch (unit->targeting) {
-    case 1:
+    case CONDOR_TARGET_CLOSEST:
         hit = CondorLookAround(unit);
         break;
-    case 2:
+    case CONDOR_TARGET_WEAKEST:
         hit = CondorLookAround(unit);
         if (hit != -1) {
             best = CondorFindMostHurt(g_CondorHits, g_CondorHitCount);
@@ -176,7 +176,7 @@ s16 CondorFindTarget(CondorUnit* unit) {
             }
         }
         break;
-    case 3:
+    case CONDOR_TARGET_PREY:
         hit = CondorLookAround(unit);
         if (hit != -1) {
             best = CondorFindPrey(unit, g_CondorHits, g_CondorHitCount);
@@ -193,7 +193,7 @@ s16 CondorFindTarget(CondorUnit* unit) {
             }
         }
         break;
-    case 4:
+    case CONDOR_TARGET_LAST_ONE:
         if (g_CondorEnemyCount == 1) {
             unit->animFlags = CONDOR_MOVES;
             unit->state = CONDOR_WALKS;
@@ -239,7 +239,7 @@ static inline s16 CondorFollowTarget(CondorUnit* unit) {
     s32 target;
 
     target = unit->target;
-    if (target != -1) {
+    if (target != -1) { // always: no target is 0xFF
         if (g_CondorUnits[target].flags != 0) {
             g_CondorGoal.x = g_CondorUnits[target].pos.vx;
             g_CondorGoal.y = g_CondorUnits[target].pos.vy;
@@ -359,7 +359,7 @@ void CondorUpdateShooterUnit(CondorUnit* unit) {
     case CONDOR_SHOOTS:
         if (unit->frameTimer == 0xFF) {
             if (unit->damage == 0) {
-                idx = CondorSpawnProjectile(unit, 24);
+                idx = CondorSpawnProjectile(unit, CONDOR_MISSILE);
                 if (idx != -1) {
                     unit->damage = idx;
                 }
@@ -391,12 +391,12 @@ void CondorUpdateShooterUnit(CondorUnit* unit) {
     }
 }
 
-// Orders 3 and 5 follow another unit.
+// Follows the unit that it was sent to, an enemy or a soldier to heal.
 static inline void CondorFollowOrder(CondorUnit* unit) {
     s32 target;
 
     target = unit->target;
-    if (target != -1) {
+    if (target != -1) { // always: no target is 0xFF
         if (unit->state == CONDOR_CHASES || unit->state == CONDOR_GOES_TO_HEAL) {
             if (g_CondorUnits[target].flags != 0) {
                 g_CondorGoal.x = g_CondorUnits[target].pos.vx;
@@ -485,7 +485,7 @@ s16 CondorTryAttack(CondorUnit* unit, s32 index) {
     s16 thrown;
     CondorUnit* target;
 
-    thrown = CondorSpawnProjectile(unit, 24);
+    thrown = CondorSpawnProjectile(unit, CONDOR_MISSILE);
     if (thrown != -1) {
         target = &g_CondorUnits[index];
         unit->damage = thrown;
@@ -653,7 +653,7 @@ void CondorUpdateRepairUnit(CondorUnit* unit) {
     CondorMoveSoldier(unit);
 }
 
-// State 10 sets a bomb.
+// Sets a bomb when it was told to.
 void CondorUpdateBomberUnit(CondorUnit* unit) {
     s16 bomb;
 
@@ -667,9 +667,9 @@ void CondorUpdateBomberUnit(CondorUnit* unit) {
             unit->anim = CONDOR_ANIM_STAND;
             CondorResetUnitAnim(unit);
             unit->state = CONDOR_STANDS;
-            bomb = CondorSpawnProjectile(unit, 11);
+            bomb = CondorSpawnProjectile(unit, CONDOR_BOMB);
             if (bomb != -1) {
-                unit->pathPos = 0x80;
+                unit->pathPos = CONDOR_BOMB_IS_SET;
                 g_CondorUnits[bomb].angle.vx = 0x180;
                 g_CondorUnits[bomb].owner = unit - g_CondorUnits;
             }

@@ -161,7 +161,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     TransMatrix(view, &g_CondorBgTrans);
     SetRotMatrix(view);
     SetTransMatrix(view);
-    for (i = 0, unit = g_CondorUnits; i < 40; i++, unit++) {
+    for (i = 0, unit = g_CondorUnits; i < CONDOR_FIGHTERS; i++, unit++) {
         if (unit->flags != 0 && g_CondorDrawnCamY + 240 >= unit->pos.vy && unit->pos.vy >= g_CondorDrawnCamY && g_CondorDrawnCamX + 320 >= unit->pos.vx && unit->pos.vx >= g_CondorCamX) {
             PushMatrix();
             CondorPoseUnit(unit, bodyMatrix, turnMatrix, &angle, &flag);
@@ -174,7 +174,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             PopMatrix();
         }
     }
-    for (i = 40; i < 52; i++) {
+    for (i = CONDOR_FIGHTERS; i < CONDOR_RING; i++) {
         unit = &g_CondorUnits[i];
         if (unit->flags != 0) {
             PushMatrix();
@@ -184,17 +184,17 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             PopMatrix();
         }
     }
-    for (i = 67; i < 70; i++) {
+    for (i = CONDOR_LANDING_MARK; i < CONDOR_UNITS; i++) {
         unit = &g_CondorUnits[i];
         if (unit->flags != 0) {
             PushMatrix();
             CondorPoseUnit(unit, bodyMatrix, turnMatrix, &angle, &flag);
             CondorUseMatrix(turnMatrix, &offset, &flag);
             switch (i) {
-            case 68:
+            case CONDOR_PATH_MARK:
                 CondorDrawFxMesh(&g_CondorFxMeshes[1], ot, bufIdx);
                 break;
-            case 67:
+            case CONDOR_LANDING_MARK:
                 CondorDrawFxMesh(&g_CondorFxMeshes[2], ot, bufIdx);
                 break;
             default:
@@ -269,7 +269,7 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
         gte_stflg(&flag);
         gte_SetRotMatrix(g_CondorRingMatrix);
         gte_SetTransMatrix(g_CondorRingMatrix);
-        for (i = 52; i < 63; i++) {
+        for (i = CONDOR_RING; i < CONDOR_RING_END; i++) {
             unit = &g_CondorUnits[i];
             if (unit->flags != 0) {
                 PushMatrix();
@@ -285,7 +285,7 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
         PopMatrix();
         set = 0;
         if (g_CondorRingInfo != 0) {
-            for (i = 64; i < 67; i++) {
+            for (i = CONDOR_RING_MARKS; i < CONDOR_RING_MARKS + 3; i++) {
                 unit = &g_CondorUnits[i];
                 spot = (g_CondorRingInfo - 1) * 9 + set * 3;
                 set++;

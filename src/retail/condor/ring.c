@@ -45,7 +45,8 @@ void CondorUpdateRing(void) {
     for (angle = 0; angle < g_CondorRingCount; angle++, unit++) {
         unit->angle.vy = spin;
     }
-    g_CondorUnits[64].angle.vy = g_CondorUnits[65].angle.vy = g_CondorUnits[66].angle.vy = -g_CondorMarkSpin;
+    g_CondorUnits[CONDOR_RING_MARKS].angle.vy = g_CondorUnits[CONDOR_RING_MARKS + 1].angle.vy =
+        g_CondorUnits[CONDOR_RING_MARKS + 2].angle.vy = -g_CondorMarkSpin;
 
     if (g_CondorPadHeld & PADLleft) {
         g_CondorRingTurn = -48;

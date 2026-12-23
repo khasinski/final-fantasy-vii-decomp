@@ -94,7 +94,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
                 CondorDrawUnitHpText();
                 g_CondorCurUnit = -1;
             }
-            CondorShowNotice(4, 3, unit - g_CondorUnits);
+            CondorShowNotice(CONDOR_NOTICE_ARRIVED, 3, unit - g_CondorUnits);
         }
     }
 }

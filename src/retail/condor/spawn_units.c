@@ -86,7 +86,7 @@ void CondorSpawnNextEnemy(void) {
     if (spawn->type == 0xFF) {
         return;
     }
-    if (g_CondorEnemyCount >= 20) {
+    if (g_CondorEnemyCount >= CONDOR_FIGHTERS - CONDOR_ALLIES) {
         return;
     }
     g_CondorSpawnTimer = g_CondorSpeedStep + g_CondorSpawnTimer;

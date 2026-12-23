@@ -50,7 +50,7 @@ void CondorStartDefeat(void) {
 }
 
 void CondorSwapFrame(void) {
-    s16 iconId;
+    s16 textId;
 
     if (g_CondorUploadPopups != 0) {
         g_CondorUploadRect.x = 0x3C0;
@@ -61,18 +61,18 @@ void CondorSwapFrame(void) {
         LoadImage(&g_CondorUploadRect, g_CondorPopupImage);
     }
 
-    iconId = g_CondorUploadTextId;
-    if (iconId != -1) {
+    textId = g_CondorUploadTextId;
+    if (textId != CONDOR_NO_TEXT) {
         g_CondorUploadRect.x = 0x3C0;
         g_CondorUploadRect.y = 0xE0;
         g_CondorUploadRect.w = 0x40;
         g_CondorUploadRect.h = 0x10;
-        if (iconId < 16) {
-            LoadImage(&g_CondorUploadRect, (u32*)(0x80190040 + (iconId << 11)));
+        if (textId < 16) {
+            LoadImage(&g_CondorUploadRect, (u32*)(0x80190040 + (textId << 11)));
         } else {
-            LoadImage(&g_CondorUploadRect, (u32*)(0x801A0040 | ((iconId & 0xF) << 11)));
+            LoadImage(&g_CondorUploadRect, (u32*)(0x801A0040 | ((textId & 0xF) << 11)));
         }
-        g_CondorUploadTextId = -1;
+        g_CondorUploadTextId = CONDOR_NO_TEXT;
     }
 
     g_CondorVSync1 = VSync(1);
@@ -128,7 +128,7 @@ void CondorUpdateFrame(void) {
             if (g_CondorSpawnPending != 0) {
                 g_CondorSpawnPending = 0;
                 if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
-                    if (g_CondorAllyCount < 21) {
+                    if (g_CondorAllyCount <= CONDOR_ALLIES) {
                         g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
                         g_CondorSoundParam1 = 0x40;
                         g_CondorSoundParam2 = 0;
@@ -149,7 +149,7 @@ void CondorUpdateFrame(void) {
                 CondorUpdateProjectiles();
             } else {
                 unit = g_CondorUnits;
-                for (i = 0; i < 40; i++, unit++) {
+                for (i = 0; i < CONDOR_FIGHTERS; i++, unit++) {
                     if (unit->flags != 0) {
                         CondorStepUnitAnim(unit);
                     }

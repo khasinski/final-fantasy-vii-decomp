@@ -9,7 +9,7 @@
 static inline s16 CondorFreePopup(void) {
     s32 i;
 
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < CONDOR_POPUPS; i++) {
         if (g_CondorPopups[i].timer == 0) {
             return i;
         }

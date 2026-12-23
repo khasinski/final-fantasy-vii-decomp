@@ -2,8 +2,6 @@
 #include "condor.h"
 #include "line.h"
 
-#define CONDOR_CHOICES_IN_ROW 7
-
 // Moves a unit of the choice along one axis.
 static inline void CondorMoveChoice(s16* pos, s16 goal, u16* speed, u8* frac) {
     u16 step;
@@ -99,7 +97,7 @@ s16 CondorUpdateChoice(void) {
             }
             g_CondorPauseFlag = 3;
         } else {
-            for (i = 0; i < g_CondorChoiceCount; i++) {
+            for (i = 0; i < g_CondorChoiceCount; i++) { // empty in the original too
             }
         }
         break;

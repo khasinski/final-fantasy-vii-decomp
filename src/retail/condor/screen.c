@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "panel.h"
 
-// The commands of the chosen unit, whose three lights are the lowest bits of its flags.
+// The panel of the chosen unit, whose three lights are the lowest bits of its flags.
 void CondorDrawUnitPanel(s16 x, s16 y) {
     u16 lights;
 

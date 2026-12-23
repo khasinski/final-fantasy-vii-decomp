@@ -62,7 +62,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
 
     kind = (CondorUnitKind*)(CONDOR_DATA + *(u16*)CONDOR_DATA);
     kind += spawn->type;
-    
+
     unit->pos.vx = point->x;
     unit->pos.vy = 0x400 - point->y;
     unit->pos.vz = g_CondorScreenDist;

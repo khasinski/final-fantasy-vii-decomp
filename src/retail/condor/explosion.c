@@ -153,7 +153,7 @@ s32 CondorAddExplosion(CondorUnit* unit) {
     CondorExplosion* explosion;
 
     explosion = g_CondorExplosions;
-    for (i = 0; i < 8; i++, explosion++) {
+    for (i = 0; i < CONDOR_EXPLOSIONS; i++, explosion++) {
         if (explosion->step == 0xFF) {
             x = unit->pos.vx;
             g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;

@@ -39,7 +39,7 @@ void CondorApplyDamage(CondorUnit* target) {
     }
 }
 
-// The timers start again even for a unit that is still hurt from the last time.
+// The unit is hurt even if it still is from the last time, but the timer does not start again.
 static inline void CondorHurt(CondorUnit* weapon, CondorUnit* target) {
     target->flags |= CONDOR_UNIT_HURT;
     if (target->hitTimer == 0) {
@@ -50,20 +50,21 @@ static inline void CondorHurt(CondorUnit* weapon, CondorUnit* target) {
     CondorApplyDamage(target);
 }
 
-// Stones that roll hurt all the time, everything else only once in a while.
+// An arrow hurts the first enemy that it meets, and the result is 1. Everything else hurts all that
+// are not hurt already, and the result is 0.
 s16 CondorHitEnemies(CondorUnit* weapon) {
     CondorUnit* target;
     s16 i;
 
-    CondorFindOverlaps(weapon, 20, 40);
+    CondorFindOverlaps(weapon, CONDOR_ALLIES, CONDOR_FIGHTERS);
     if (g_CondorHitCount == 0) {
         return 0;
     }
     for (i = 0; i < g_CondorHitCount; i++) {
         target = g_CondorHits[i].unit;
         switch (weapon->frame) {
-        case 4:
-        case 5:
+        case CONDOR_FRAME_ARROW:
+        case CONDOR_FRAME_ARROW + 1:
             CondorHurt(weapon, target);
             return 1;
         default:

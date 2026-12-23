@@ -13,8 +13,8 @@ static inline void CondorResetMapTiles(void) {
     db = g_CondorDrawBuf;
     clut = GetClut(0, 0x1F0);
     sprt = db->tiles;
-    for (y = 0; y < 14; y++) {
-        for (x = 0; x < 21; x++) {
+    for (y = 0; y < CONDOR_TILE_ROWS; y++) {
+        for (x = 0; x < CONDOR_TILES_IN_ROW; x++) {
             sprt->clut = clut;
             sprt->b0 = 0x80;
             sprt->g0 = 0x80;
@@ -181,7 +181,7 @@ s16 CondorMoveCursorToUnit(void) {
                 CondorOpenCommands();
             } else if (g_CondorNotice == 1) {
                 g_CondorSubMode = CONDOR_MODE_DUEL;
-                g_CondorUnits[g_CondorFocusUnit].duelStep = 1;
+                g_CondorUnits[g_CondorFocusUnit].duelStep = CONDOR_DUEL_START;
                 g_CondorUiState = CONDOR_UI_MAP;
             } else {
                 g_CondorSubMode = CONDOR_MODE_BATTLE;
@@ -204,7 +204,7 @@ s16 CondorMoveCursorToOrder(void) {
     } else {
         CondorSpeedUpCursor();
         for (i = 0; i < g_CondorCursorSpeed; i++) {
-            if (g_CondorOrderType == 4) {
+            if (g_CondorOrderType == CONDOR_ORDER_STAY) {
                 g_CondorSubMode = CONDOR_MODE_BATTLE;
             } else {
                 CondorStepAutoCursor();
@@ -231,7 +231,7 @@ s16 CondorUpdateStageIntro(void) {
     g_CondorPauseFlag = 1;
     if (g_CondorIntroStep == 0) {
         if (g_CondorMapLight < 0x80) {
-            for (i = 0; i < 294; i++) {
+            for (i = 0; i < CONDOR_TILES; i++) {
                 setRGB0(&g_CondorBuffers[g_CondorBufIdx].tiles[i], g_CondorMapLight, g_CondorMapLight, g_CondorMapLight);
             }
             g_CondorMapLight += 2;
@@ -261,7 +261,7 @@ static inline s16 CondorTryDuel(s32 index, s32 other) {
     if (CondorCanFight(&g_CondorUnits[index])) {
         return CondorDuel(index, other);
     }
-    return 1;
+    return CONDOR_DUEL_SURVIVED;
 }
 
 void CondorUpdateSubMode(void) {
@@ -287,16 +287,16 @@ void CondorUpdateSubMode(void) {
         focus = g_CondorFocusUnit;
         other = g_CondorUnits[focus].owner;
         result = CondorTryDuel(focus, other);
-        if (result == 2) {
+        if (result == CONDOR_DUEL_WON) {
             CondorEndMeleeDuel(focus, other);
         }
-        if (result == 1) {
+        if (result == CONDOR_DUEL_SURVIVED) {
             g_CondorSubMode = CONDOR_MODE_DUEL_BACK;
-            g_CondorUnits[g_CondorUnits[g_CondorFocusUnit].owner].duelStep = 1;
+            g_CondorUnits[g_CondorUnits[g_CondorFocusUnit].owner].duelStep = CONDOR_DUEL_START;
         }
         break;
     }
-    case 6: {
+    case CONDOR_MODE_DUEL_BACK: {
         s32 focus;
         s32 other;
         s32 result;
@@ -305,10 +305,10 @@ void CondorUpdateSubMode(void) {
         other = g_CondorUnits[focus].owner;
         if (CondorCanFight(&g_CondorUnits[focus])) {
             result = CondorDuel(other, focus);
-            if (result == 2) {
+            if (result == CONDOR_DUEL_WON) {
                 CondorEndMeleeDuel(other, focus);
             }
-            if (result == 1) {
+            if (result == CONDOR_DUEL_SURVIVED) {
                 CondorEndMeleeDuel(other, focus);
             }
         } else {
@@ -316,19 +316,19 @@ void CondorUpdateSubMode(void) {
         }
         break;
     }
-    case 7:
+    case CONDOR_MODE_RING:
         CondorUpdateRing();
         break;
-    case 8:
+    case CONDOR_MODE_PLACE:
         CondorUpdatePlaceAim();
         break;
-    case 9:
+    case CONDOR_MODE_PAUSE:
         CondorUpdatePause();
         break;
-    case 10:
+    case CONDOR_MODE_CONFIRM:
         CondorUpdateConfirmMenu();
         break;
-    case 11:
+    case CONDOR_MODE_DEFEAT:
         done = 0;
         if (++g_CondorIntroStep > 600) {
             done = 1;
@@ -344,7 +344,7 @@ void CondorUpdateSubMode(void) {
             g_CondorResult = CONDOR_END_LOST;
         }
         break;
-    case 12:
+    case CONDOR_MODE_VICTORY:
         if (g_CondorIntroStep < 360) {
             g_CondorIntroStep++;
             g_CondorBannerY++;
@@ -355,19 +355,19 @@ void CondorUpdateSubMode(void) {
             g_CondorResult = CONDOR_END_WON;
         }
         break;
-    case 13:
+    case CONDOR_MODE_CURSOR:
         CondorSpeedUpCursor();
         for (i = 0; i < g_CondorCursorSpeed; i++) {
             CondorStepAutoCursor();
         }
         break;
-    case 14:
+    case CONDOR_MODE_PICTURE:
         CondorUpdatePicture();
         break;
-    case 16:
+    case CONDOR_MODE_TURN:
         CondorUpdateRotateAim();
         break;
-    case 17:
+    case CONDOR_MODE_NOTICE:
         g_CondorBannerY += 4;
         if (g_CondorBannerY >= g_CondorBannerEnd) {
             g_CondorBannerY = g_CondorBannerEnd;
