@@ -10,7 +10,7 @@ extern MATRIX g_MagicHoleMatrix;
 extern ModelRenderDesc g_MagicPlate;
 extern ModelRenderDesc g_MagicHole;
 extern MagicShard g_MagicPieces[PLATE_PIECES];
-extern SVECTOR g_MagicPlateRim[];
+extern SVECTOR g_MagicPlateVertices[]; // the first ones are its rim
 
 void MagicBurst(void);
 void MagicRaiseDust(void);
@@ -80,7 +80,7 @@ void MagicTurnGround(void) {
         if (frame < 64) {
             SetRotMatrix(local);
             SetTransMatrix(local);
-            points = g_MagicPlateRim;
+            points = g_MagicPlateVertices;
             for (i = 0; i < 2; i++) {
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
                 RotTrans(&points[rand() % 108], world, flag);
