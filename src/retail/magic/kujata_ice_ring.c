@@ -27,8 +27,8 @@ void MagicDrawIceRing(void) {
     g_MagicRingWork->rot.vz = 0;
     RotMatrixYXZ(&g_MagicRingWork->rot, &g_MagicRingWork->rotMat);
     g_BattlePrim =
-        MagicDrawRingModel(&g_MagicIceRingModel, g_cDb->ot, 12, g_BattlePrim, g_MagicIceRingFade, alpha,
-                           &g_MagicRingWork->view, &g_MagicRingWork->rotMat, &g_MagicIceRingParam);
+        MagicDrawRingModel(&g_MagicIceRingModel, g_cDb->ot, 12, g_BattlePrim, g_MagicIceRingPlaces, alpha,
+                           &g_MagicRingWork->view, &g_MagicRingWork->rotMat, &g_MagicIceRingSprite);
     if (!g_BattlePaused) {
         slot->frame++;
     }

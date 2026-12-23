@@ -4,11 +4,6 @@
 #include "effect.h"
 
 typedef struct {
-    u8 pad00[0x8];
-    s16 frame;
-} KujataSpriteDesc;
-
-typedef struct {
     SVECTOR rot;
     MATRIX view;
     MATRIX rotMat;
@@ -23,17 +18,77 @@ typedef struct {
     MATRIX mat;
 } KujataShardWork;
 
-extern KujataSpriteDesc g_MagicSparkDesc;
-extern u8 g_MagicSparkMaxFrame;
+// The texture of the ice on a shard: three corners.
+typedef struct {
+    u16 uv0;
+    u16 uv1;
+    u16 uv2;
+} KujataShardUv;
+
+// The corners of a sprite in the texture.
+typedef struct {
+    u16 uv0;
+    u16 uv1;
+    u16 uv2;
+    u16 uv3;
+} KujataQuadUv;
+
+#define KUJATA_NODES 150  // in the trails of the meteors
+#define KUJATA_SHARDS 280 // faces of the crystal
+
+// The trails of the meteors are trees: a node swings around x, z.
+typedef struct {
+    u8 parent;  // 0: this is a root
+    u8 frame;   // of the texture; 0x10: nothing follows this node
+    u8 sway;    // of a root: its place in g_MagicMeteorSways
+    u8 sparkle; // the node leaves sparks; counts the frames
+    s16 radius;
+    s16 width;
+    s16 angle;
+    s16 angle2;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
+} KujataMeteorNode;
+
+// The random swing of a root.
+typedef struct {
+    s16 angleSpeed;
+    s16 angleSpeed2;
+    s16 radius;
+    s16 radiusSpeed;
+    s16 width;
+    s16 widthSpeed;
+} KujataMeteorSway;
+
+// In the scratchpad.
+typedef struct {
+    SVECTOR dir;
+    SVECTOR rot;
+    MATRIX mat;
+} KujataTurnWork;
+
+typedef struct {
+    SVECTOR v[4];
+    KujataTurnWork turn;
+    s32 otz;
+    s32 p;
+    s32 flag;
+} KujataQuadWork;
+
+extern SpriteRenderDesc g_MagicSparkDesc;
+extern SpriteAnim g_MagicSparkFrames;
 extern ModelRenderDesc g_MagicFlashModel;
 extern MATRIX g_MagicFlashMat;
 extern ModelRenderDesc g_MagicIceBurstModel;
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicIceRingBase;
 extern KujataRingWork* g_MagicRingWork;
-extern s32 g_MagicIceRingModel;
-extern s32 g_MagicIceRingFade;
-extern s32 g_MagicIceRingParam;
+extern ModelRenderDesc g_MagicIceRingModel;
+extern SVECTOR* g_MagicIceRingPlaces;
+extern SpriteRenderDesc g_MagicIceRingSprite;
+extern SpriteRenderDesc g_MagicShardGlint;
 extern ModelRenderDesc g_MagicBoltFlashModel;
 extern MATRIX g_MagicWaveBaseMat;
 extern MATRIX g_MagicWaveMat;
@@ -46,6 +101,19 @@ extern ModelRenderDesc g_MagicBodyModel;
 extern MATRIX g_MagicBodyMat;
 extern MATRIX* g_MagicBodyWork;
 extern s32 g_MagicMeteorAngle;
+extern KujataMeteorNode g_MagicMeteorNodes[KUJATA_NODES];
+extern s32 g_MagicMeteorNodeCount;
+extern KujataMeteorSway g_MagicMeteorSways[];
+extern s32 g_MagicMeteorSwayCount;
+extern KujataQuadUv g_MagicMeteorUv[];
+extern KujataQuadWork* g_MagicMeteorQuad;
+extern KujataTurnWork* g_MagicMeteorTurn;
+extern SVECTOR* g_MagicShardBurst;   // where the pieces fly when the crystal bursts
+extern SVECTOR* g_MagicShardPlaces;  // from where they come to the crystal
+extern SVECTOR* g_MagicShardOrigins; // where they are in the trails
+extern u16* g_MagicShardUvs;         // of the ice, three (KujataShardUv) for each
+extern u16 g_MagicShardUvBase[][3];
+extern DVECTOR g_MagicShardSpans[4]; // written, never read
 extern KujataShardWork* g_MagicIceShardWork;
 extern ModelRenderDesc g_MagicIceShardModel;
 extern KujataShardWork* g_MagicBoltWork;
@@ -55,8 +123,6 @@ extern u8 g_MagicTimData[];
 extern s32 g_MagicTargetMask;
 extern SVECTOR g_MagicStartRot;
 extern MATRIX g_MagicStartMat;
-extern u8* g_MagicTimPtr;
-extern u8* g_MagicTimPtr2;
 extern s32 g_MagicCamScriptA;
 extern s32 g_MagicCamScriptB;
 extern u8 g_BattleStageHideFlags;
@@ -66,14 +132,23 @@ void MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
 s32 MagicEaseZero(s32 t, s32 weight);
 void MagicUpdateColorLerp(void);
 void MagicUpdateIceShard(void);
+void MagicMoveMeteorNodes(void);
+void MagicDrawMeteorNodes(void);
 void MagicUpdateMeteor(void);
+void MagicStartGatheringShards(void);
 void MagicUpdatePillar(void);
 void MagicUpdateFlame(void);
 void MagicDrawBoltFlash(void);
 void MagicStartCamScript(s32* script, MATRIX* mat, s32 caster);
 void MagicUpdateKujataMain(void);
-void* MagicDrawRingModel(s32* model, u_long* ot, s32 otShift, void* prim, s32 fade, s32 alpha, MATRIX* view,
-                         MATRIX* rotMat, s32* param);
+void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* from, SVECTOR* to,
+                              KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local);
+void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* velocity,
+                             KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local);
+void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* velocity, s16 t,
+                             s16 fade, MATRIX* view, MATRIX* local);
+void* MagicDrawRingModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t, MATRIX* view,
+                         MATRIX* local, SpriteRenderDesc* sprite);
 void MagicRenderStageToRect(MATRIX* mat, RECT* rect);
 
 #endif
