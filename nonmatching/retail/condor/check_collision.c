@@ -56,8 +56,15 @@ static inline s16 CondorBlockRight(s16 x, s16 y, s16 otherX, s16 otherY, s32 wid
 // permuter) has that shape, but it is wrong: the original takes the height of the unit there.
 // The dump of jump2 shows that the compiler shares both halves here too, but in the other order: it merges the half
 // a - sizeA < b first and then turns the branch round. In the original the other half was merged first.
-// Tried without effect: eight forms of each of the four helpers, six forms of CondorSpansMeet, b > a - sizeA for
-// a - sizeA < b in one case; worse: the checks written into way and side, one helper with a switch over dir.
+// The dump of sched2 has both halves alike in up and left and in down and left: "a - sizeA < b; jump E" and then
+// "b - sizeB < a; E:". What follows is a guess from the known order of jump2, not read from a dump. The end of up and
+// left, from E on, is merged first. In the next pass the jump of the first half goes to the E of down and left, finds
+// the same half there and is merged before the second half is looked at. In the original the first half was not merged
+// at that moment, perhaps because the common E was a new label or down and left did not jump to it yet.
+// Tried without effect: 14 forms of the left helper times 8 forms of CondorSpansMeet with the others as here (112);
+// the same 14 x 8 forms for up, down and left together times 14 forms of the right helper (1568). None is below 4.
+// Also b > a - sizeA for a - sizeA < b in one case; worse: the checks written into way and side, one helper with a
+// switch over dir.
 // The ways that stay open to a unit that goes in a direction and has another one beside it.
 s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir) {
     s16 way;
