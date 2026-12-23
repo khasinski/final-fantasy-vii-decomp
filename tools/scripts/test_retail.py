@@ -579,8 +579,8 @@ table: .word first, second, select
 
     def test_zeros_have_no_unique_position(self):
         target = b"\1" * 32 + bytes(32) + b"\1" * 32
-        self.assertIsNone(unique_position(bytes(32), [], 0, 32, target))
-        self.assertEqual(unique_position(b"\1" * 4 + bytes(28), [], 0, 32, target), 28)
+        self.assertIsNone(unique_position(bytes(32), [], 0, 32, target, {}))
+        self.assertEqual(unique_position(b"\1" * 4 + bytes(28), [], 0, 32, target, {}), 28)
 
     def test_short_file_needs_fixed_bytes(self):
         """A whole file is found like a single function: 24 bytes besides the addresses."""
@@ -659,6 +659,39 @@ table: .word first, second, select
         # A matched variable may be zero, and zeros in front of other contents are not the end
         self.assertEqual(empty_tail(Ranges([(0, 6), (8, 10)], 16), target), 8)
         self.assertEqual(empty_tail(Ranges([], 17), target + b"x"), 0)
+
+    def test_unreferenced_pointers(self):
+        """A table that no code uses is placed by its pointers into the strings of the file."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".section .rodata
+.ascii "a string that occurs once, forty bytes.."
+.data
+.word .rodata + 8, .rodata, .rodata + 16, .rodata + 4
+.word .rodata + 12, .rodata + 20, .rodata + 24, .rodata + 28
+""",
+            )
+            origin = 0x800A0000
+            strings = b"a string that occurs once, forty bytes.."
+            offsets = (8, 0, 16, 4, 12, 20, 24, 28)
+            table = struct.pack("<8I", *(origin + n for n in offsets))
+
+            def find(target):
+                free = Ranges([], len(target))
+                return find_data(
+                    obj, target, origin, None, {}, free, known_places(obj, None, {}), 0
+                )
+
+            places = [
+                (g["section"], g["address"]) for g in find(strings + bytes(4) + table)
+            ]
+            self.assertEqual(
+                places, [(".rodata", hex(origin)), (".data", hex(origin + 44))]
+            )
+            # Two copies of the table, or pointers to other strings, do not decide
+            self.assertEqual(len(find(strings + table + table)), 1)
+            self.assertEqual(len(find(strings + struct.pack("<8I", *offsets))), 1)
 
     def test_data_ranges(self):
         ranges = Ranges([(0, 16)], 32)

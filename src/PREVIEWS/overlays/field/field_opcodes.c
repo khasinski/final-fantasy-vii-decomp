@@ -6680,7 +6680,7 @@ s32 OpcodeFuncCmtra(void) {
 }
 
 s32 OpcodeFuncMenu(void) {
-    s32 result;
+    s32 wait;
 
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("menu", 3);
@@ -6689,7 +6689,7 @@ s32 OpcodeFuncMenu(void) {
         FieldDebugAddParseValueToPage2("evt cmd=", g_pFieldState->eventCmd, 2);
     }
 
-    result = 1; // the script waits and calls the opcode again
+    wait = 1; // the script stays here until the menu is closed
     if (g_pFieldState->eventCmd == EVTCMD_NONE) {
         g_pFieldState->eventCmd = GET_PARAM_U8(2);
         g_pFieldState->eventCmdParam = FieldEventReadMemoryU8(2, 3);
@@ -6698,7 +6698,10 @@ s32 OpcodeFuncMenu(void) {
         if (g_pFieldState->eventCmd == EVTCMD_PARTY_MENU && g_pFieldState->eventCmdParam == 0) {
             PC_INC(4);
         }
-    } else if (g_pFieldState->eventCmd == GET_PARAM_U8(2)) {
+        return wait;
+    }
+
+    if (g_pFieldState->eventCmd == GET_PARAM_U8(2)) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("evt result=", g_pFieldState->movieCommandState, 1);
         }
@@ -6713,7 +6716,7 @@ s32 OpcodeFuncMenu(void) {
         g_pFieldState->eventCmd = GET_PARAM_U8(2);
         g_pFieldState->movieCommandState = MOVCMD_IDLE;
     }
-    return result;
+    return wait;
 }
 
 s32 OpcodeFuncMenu2(void) {
@@ -7292,3 +7295,7 @@ s32 OpcodeFuncKawiw(void) {
     PC_INC(1);
     return 0;
 }
+
+#ifndef RETAIL_FIELD // the demo has a stray byte of the assembler here
+__asm__(".section .rodata # maspsx-keep\n\t.byte 9 # maspsx-keep\n\t.text # maspsx-keep\n");
+#endif

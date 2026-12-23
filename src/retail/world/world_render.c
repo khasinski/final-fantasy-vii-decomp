@@ -15,6 +15,7 @@ typedef struct {
 
 #define SCREEN_CENTER_X 160
 #define OT_SKY 2500
+#define MAX_TRIANGLES 0xD00
 
 extern u8 g_WorldKawaiParam0;
 extern OT_TYPE* g_WorldKawaiOt;
@@ -26,6 +27,25 @@ extern DR_MODE g_WorldDrawModes[2];
 
 void* WmGetSkyboxOverlayCurrRenderBuffer(void);
 void* WmGetSkyboxOverlayCurrTextureSettingBuffer(void);
+
+extern WorldBuffer g_WorldBuffers[2];
+
+void WmCreateSkyboxOverlayRenderBuffers(void);
+
+void WorldPrimitivesInit(void) {
+    POLY_GT3* triangle;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < MAX_TRIANGLES; j++) {
+            triangle = &g_WorldBuffers[i].triangles[j];
+            setPolyGT3(triangle);
+        }
+        SetDrawMode(&g_WorldDrawModes[i], 0, 1, 0, NULL);
+    }
+    WmCreateSkyboxOverlayRenderBuffers();
+}
 
 void WmPrepareForRender(void) {
     s32 x;

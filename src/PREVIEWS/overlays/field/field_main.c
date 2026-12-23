@@ -6,12 +6,12 @@
 
 // The first field maps are the exits to the world map
 #define NUM_WORLD_EXITS 64
-
-#ifdef RETAIL_GAME
-extern Yamada g_WorldModuleFile; // field_files.c
-#else
 #include "disc_files.h"
 
+#ifdef RETAIL // see field_files.c
+extern Yamada g_WorldModuleFile;
+extern u32 g_FieldFileInfo[];
+#else
 Yamada g_WorldModuleFile = {733, 0x4469E}; // the world map, which is not on this disc
 u32 g_FieldFileInfo[13 * 6] = {
     DISC_FILE(FIELD_STARTMAP_DAT), DISC_FILE(FIELD_STARTMAP_MIM), DISC_FILE(FIELD_STARTMAP_BSX),
@@ -102,7 +102,7 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
 
     StopFieldMapPreload();
     g_FieldPreloadedMapId = g_FieldPreloadMapId;
-#ifdef RETAIL_GAME
+#if defined(RETAIL) || defined(RETAIL_JP)
     if (g_FieldPreloadedMapId > NUM_WORLD_EXITS) {
         SystemLoadFileBySector(FIELD_FILE_SECTOR(g_FieldPreloadedMapId, FILE_MIM),
                                FIELD_FILE_SIZE(g_FieldPreloadedMapId, FILE_MIM), FIELD_LOAD_BUFFER, NULL);
@@ -244,9 +244,9 @@ void FIELD_Main(void) {
         FieldEnablePartyModels();
         FieldEntityLineClear(g_FieldLines);
         g_BattleModeFlags = 0;
-#ifdef FIELD_EXIT_ARROWS
-        FieldArrowsInit(g_FieldRenderData[0].arrows.sprites, &g_FieldRenderData[0].arrows.drawMode);
-        FieldArrowsInit(g_FieldRenderData[1].arrows.sprites, &g_FieldRenderData[1].arrows.drawMode);
+#ifdef RETAIL
+        FieldArrowsInit(g_FieldRenderData[0].arrows, &g_FieldRenderData[0].arrowsDm);
+        FieldArrowsInit(g_FieldRenderData[1].arrows, &g_FieldRenderData[1].arrowsDm);
 #endif
         if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
             FieldLoadMimToVram(0, FIELD_TEXTURE_BUFFER);
@@ -278,7 +278,7 @@ void FIELD_Main(void) {
             if (g_FieldCurrentMap != g_FieldPreloadedMapId) {
                 StopFieldMapPreload();
             }
-#ifdef RETAIL_GAME
+#if defined(RETAIL) || defined(RETAIL_JP)
             if ((u16)g_FieldCurrentMap - 1U < NUM_WORLD_EXITS) {
                 g_GameState = GAMESTATE_WORLD;
                 SysFadeCopyScreen();

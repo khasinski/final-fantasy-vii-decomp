@@ -158,12 +158,12 @@ static u8 s_OpeningTarget55[] = {250, 0, 0, 16, 249, 12, 242, 226, 60, 245, 60, 
 static u8 s_OpeningCamera56[] = {249, 222, 199, 198, 234, 42, 72, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningTarget56[] = {250, 238, 227, 182, 243, 43, 30, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningCamera57[] = {
-    245, 25, 244, 230, 0, 0, 225, 246, 248, 254, 60, 245, 60, 244, 245, 15, 244, 221, 1, 226, 80, 245, 80, 244, 255,
-    0, 0, 0,
+    245, 25, 244, 230, 0, 0,   225, 246, 248, 254, 60,  245, 60, 244,
+    245, 15, 244, 221, 1, 226, 80,  245, 80,  244, 255, 0,   0,  0,
 };
 static u8 s_OpeningTarget57[] = {
-    245, 25, 244, 230, 0, 0, 1, 246, 248, 248, 60, 245, 60, 244, 245, 15, 244, 221, 1, 226, 80, 245, 80, 244, 255, 0,
-    0, 0,
+    245, 25, 244, 230, 0, 0,   1,  246, 248, 248, 60,  245, 60, 244,
+    245, 15, 244, 221, 1, 226, 80, 245, 80,  244, 255, 0,   0,  0,
 };
 static u8 s_OpeningCamera58[] = {217, 245, 30, 244, 221, 1, 226, 100, 245, 100, 244, 255};
 static u8 s_OpeningTarget58[] = {217, 245, 30, 244, 221, 1, 226, 100, 245, 100, 244, 255};
@@ -186,20 +186,20 @@ static u8 s_OpeningTarget66[] = {250, 0, 0, 48, 248, 244, 1, 226, 60, 245, 60, 2
 static u8 s_OpeningCamera67[] = {249, 0, 0, 88, 158, 96, 109, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningTarget67[] = {250, 0, 0, 56, 205, 96, 240, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningCamera68[] = {
-    230, 0, 0, 56, 255, 160, 15, 28, 245, 28, 244, 230, 0, 0, 224, 252, 104, 197, 50, 245, 50, 244, 230, 0, 0, 124,
-    252, 120, 236, 40, 245, 40, 244, 221, 2, 226, 30, 245, 30, 244, 255, 0, 0, 0,
+    230, 0, 0, 56,  255, 160, 15,  28, 245, 28, 244, 230, 0, 0,   224, 252, 104, 197, 50,  245, 50, 244,
+    230, 0, 0, 124, 252, 120, 236, 40, 245, 40, 244, 221, 2, 226, 30,  245, 30,  244, 255, 0,   0,  0,
 };
 static u8 s_OpeningTarget68[] = {
-    230, 0, 0, 112, 254, 64, 31, 23, 245, 23, 244, 230, 0, 0, 68, 253, 192, 224, 55, 245, 55, 244, 230, 0, 0, 24,
-    252, 232, 3, 40, 245, 40, 244, 245, 20, 244, 220, 221, 2, 226, 10, 245, 10, 244, 219, 255, 0, 0,
+    230, 0,  0,   112, 254, 64, 31,  23, 245, 23,  244, 230, 0,   0,   68, 253, 192, 224, 55, 245, 55,  244, 230, 0,
+    0,   24, 252, 232, 3,   40, 245, 40, 244, 245, 20,  244, 220, 221, 2,  226, 10,  245, 10, 244, 219, 255, 0,   0,
 };
 static u8 s_OpeningCamera69[] = {
-    230, 108, 8, 141, 248, 122, 224, 37, 245, 37, 244, 230, 0, 0, 249, 249, 164, 237, 1, 245, 1, 244, 245, 20, 244,
-    221, 1, 226, 40, 245, 40, 244, 215, 0, 0, 255,
+    230, 108, 8, 141, 248, 122, 224, 37,  245, 37,  244, 230, 0,  0,   249, 249, 164, 237,
+    1,   245, 1, 244, 245, 20,  244, 221, 1,   226, 40,  245, 40, 244, 215, 0,   0,   255,
 };
 static u8 s_OpeningTarget69[] = {
-    230, 0, 0, 137, 252, 5, 248, 37, 245, 37, 244, 230, 0, 0, 8, 255, 164, 6, 1, 245, 1, 244, 245, 20, 244, 221, 1,
-    226, 40, 245, 40, 244, 255, 0, 0, 0,
+    230, 0,   0, 137, 252, 5,  248, 37,  245, 37,  244, 230, 0,  0,   8,   255, 164, 6,
+    1,   245, 1, 244, 245, 20, 244, 221, 1,   226, 40,  245, 40, 244, 255, 0,   0,   0,
 };
 static u8 s_OpeningCamera70[] = {217, 221, 0, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningTarget70[] = {217, 221, 0, 226, 60, 245, 60, 244, 255, 0, 0, 0};
@@ -242,25 +242,27 @@ static u8 s_OpeningTarget86[] = {250, 0, 0, 208, 7, 0, 0, 226, 60, 245, 60, 244,
 static u8 s_OpeningCamera87[] = {249, 0, 0, 168, 228, 168, 97, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningTarget87[] = {250, 0, 0, 24, 252, 232, 3, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningCamera88[] = {
-    215, 0, 88, 219, 249, 255, 127, 184, 34, 192, 2, 230, 46, 98, 184, 25, 213, 2, 59, 245, 59, 244, 230, 21, 3, 56,
-    0, 126, 1, 1, 245, 1, 244, 214, 245, 6, 244, 230, 46, 98, 184, 25, 213, 2, 1, 245, 1, 244, 230, 93, 68, 184, 16,
-    234, 2, 40, 245, 40, 244, 230, 104, 4, 56, 254, 11, 254, 1, 245, 1, 244, 214, 245, 5, 244, 230, 93, 68, 184, 16,
-    234, 2, 1, 245, 1, 244, 230, 139, 38, 184, 7, 254, 2, 30, 245, 30, 244, 230, 123, 1, 248, 253, 106, 5, 1, 245, 1,
-    244, 214, 245, 4, 244, 230, 247, 2, 120, 252, 255, 250, 1, 245, 1, 244, 214, 245, 4, 244, 230, 206, 255, 56, 253,
-    6, 4, 1, 245, 1, 244, 214, 245, 4, 244, 230, 139, 38, 184, 7, 254, 2, 1, 245, 1, 244, 230, 186, 8, 184, 254, 19,
-    3, 20, 245, 20, 244, 230, 82, 0, 120, 252, 13, 253, 1, 245, 1, 244, 214, 245, 3, 244, 230, 0, 0, 120, 253, 36, 5,
-    1, 245, 1, 244, 214, 245, 3, 244, 230, 57, 0, 120, 252, 175, 252, 1, 245, 1, 244, 214, 245, 3, 244, 218, 226, 30,
-    245, 30, 244, 215, 0, 0, 255, 0, 0,
+    215, 0,   88,  219, 249, 255, 127, 184, 34,  192, 2,   230, 46,  98,  184, 25,  213, 2,   59,  245, 59,  244,
+    230, 21,  3,   56,  0,   126, 1,   1,   245, 1,   244, 214, 245, 6,   244, 230, 46,  98,  184, 25,  213, 2,
+    1,   245, 1,   244, 230, 93,  68,  184, 16,  234, 2,   40,  245, 40,  244, 230, 104, 4,   56,  254, 11,  254,
+    1,   245, 1,   244, 214, 245, 5,   244, 230, 93,  68,  184, 16,  234, 2,   1,   245, 1,   244, 230, 139, 38,
+    184, 7,   254, 2,   30,  245, 30,  244, 230, 123, 1,   248, 253, 106, 5,   1,   245, 1,   244, 214, 245, 4,
+    244, 230, 247, 2,   120, 252, 255, 250, 1,   245, 1,   244, 214, 245, 4,   244, 230, 206, 255, 56,  253, 6,
+    4,   1,   245, 1,   244, 214, 245, 4,   244, 230, 139, 38,  184, 7,   254, 2,   1,   245, 1,   244, 230, 186,
+    8,   184, 254, 19,  3,   20,  245, 20,  244, 230, 82,  0,   120, 252, 13,  253, 1,   245, 1,   244, 214, 245,
+    3,   244, 230, 0,   0,   120, 253, 36,  5,   1,   245, 1,   244, 214, 245, 3,   244, 230, 57,  0,   120, 252,
+    175, 252, 1,   245, 1,   244, 214, 245, 3,   244, 218, 226, 30,  245, 30,  244, 215, 0,   0,   255, 0,   0,
 };
 static u8 s_OpeningTarget88[] = {
-    220, 250, 0, 0, 48, 254, 224, 0, 230, 0, 0, 48, 254, 224, 0, 59, 245, 59, 244, 230, 0, 0, 224, 253, 164, 6, 1,
-    245, 1, 244, 245, 6, 244, 230, 0, 0, 48, 254, 224, 0, 1, 245, 1, 244, 230, 0, 0, 48, 254, 224, 0, 40, 245, 40,
-    244, 230, 0, 0, 238, 252, 176, 251, 1, 245, 1, 244, 245, 5, 244, 230, 0, 0, 48, 254, 224, 0, 1, 245, 1, 244, 230,
-    0, 0, 48, 254, 224, 0, 30, 245, 30, 244, 230, 0, 0, 104, 253, 144, 6, 1, 245, 1, 244, 245, 4, 244, 230, 0, 0,
-    152, 252, 112, 251, 1, 245, 1, 244, 245, 4, 244, 230, 0, 0, 110, 253, 4, 6, 1, 245, 1, 244, 245, 4, 244, 230, 0,
-    0, 48, 254, 224, 0, 1, 245, 1, 244, 230, 0, 0, 48, 254, 224, 0, 20, 245, 20, 244, 230, 32, 0, 93, 252, 16, 251,
-    1, 245, 1, 244, 245, 3, 244, 230, 0, 0, 12, 253, 36, 8, 1, 245, 1, 244, 245, 3, 244, 230, 32, 0, 78, 252, 176,
-    250, 1, 245, 1, 244, 245, 3, 244, 219, 226, 30, 245, 30, 244, 255,
+    220, 250, 0,   0,   48,  254, 224, 0,   230, 0,   0,   48,  254, 224, 0,   59,  245, 59,  244, 230, 0,   0,   224,
+    253, 164, 6,   1,   245, 1,   244, 245, 6,   244, 230, 0,   0,   48,  254, 224, 0,   1,   245, 1,   244, 230, 0,
+    0,   48,  254, 224, 0,   40,  245, 40,  244, 230, 0,   0,   238, 252, 176, 251, 1,   245, 1,   244, 245, 5,   244,
+    230, 0,   0,   48,  254, 224, 0,   1,   245, 1,   244, 230, 0,   0,   48,  254, 224, 0,   30,  245, 30,  244, 230,
+    0,   0,   104, 253, 144, 6,   1,   245, 1,   244, 245, 4,   244, 230, 0,   0,   152, 252, 112, 251, 1,   245, 1,
+    244, 245, 4,   244, 230, 0,   0,   110, 253, 4,   6,   1,   245, 1,   244, 245, 4,   244, 230, 0,   0,   48,  254,
+    224, 0,   1,   245, 1,   244, 230, 0,   0,   48,  254, 224, 0,   20,  245, 20,  244, 230, 32,  0,   93,  252, 16,
+    251, 1,   245, 1,   244, 245, 3,   244, 230, 0,   0,   12,  253, 36,  8,   1,   245, 1,   244, 245, 3,   244, 230,
+    32,  0,   78,  252, 176, 250, 1,   245, 1,   244, 245, 3,   244, 219, 226, 30,  245, 30,  244, 255,
 };
 static u8 s_OpeningCamera89[] = {249, 0, 0, 213, 245, 168, 97, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningTarget89[] = {250, 0, 0, 38, 248, 2, 251, 226, 60, 245, 60, 244, 255, 0, 0, 0};
@@ -291,44 +293,44 @@ static u8 s_OpeningTarget101[] = {250, 0, 0, 80, 251, 140, 0, 226, 60, 245, 60, 
 static u8 s_OpeningCamera102[] = {249, 60, 33, 185, 239, 115, 30, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningTarget102[] = {250, 0, 0, 191, 251, 45, 3, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 u8* g_BattleOpeningCameraScripts[103] = {
-    s_OpeningCamera0, s_OpeningCamera1, s_OpeningCamera2, s_OpeningCamera3, s_OpeningCamera4, s_OpeningCamera5,
-    s_OpeningCamera6, s_OpeningCamera7, s_OpeningCamera8, s_OpeningCamera9, s_OpeningCamera10, s_OpeningCamera11,
-    s_OpeningCamera12, s_OpeningCamera13, s_OpeningCamera14, s_OpeningCamera15, s_OpeningCamera16, s_OpeningCamera17,
-    s_OpeningCamera18, s_OpeningCamera19, s_OpeningCamera20, s_OpeningCamera21, s_OpeningCamera22, s_OpeningCamera23,
-    s_OpeningCamera24, s_OpeningCamera25, s_OpeningCamera26, s_OpeningCamera27, s_OpeningCamera28, s_OpeningCamera29,
-    s_OpeningCamera30, s_OpeningCamera31, s_OpeningCamera32, s_OpeningCamera33, s_OpeningCamera34, s_OpeningCamera35,
-    s_OpeningCamera36, s_OpeningCamera37, s_OpeningCamera38, s_OpeningCamera39, s_OpeningCamera40, s_OpeningCamera41,
-    s_OpeningCamera42, s_OpeningCamera43, s_OpeningCamera44, s_OpeningCamera45, s_OpeningCamera46, s_OpeningCamera47,
-    s_OpeningCamera48, s_OpeningCamera49, s_OpeningCamera50, s_OpeningCamera51, s_OpeningCamera52, s_OpeningCamera53,
-    s_OpeningCamera54, s_OpeningCamera55, s_OpeningCamera56, s_OpeningCamera57, s_OpeningCamera58, s_OpeningCamera59,
-    s_OpeningCamera60, s_OpeningCamera61, s_OpeningCamera62, s_OpeningCamera63, s_OpeningCamera64, s_OpeningCamera65,
-    s_OpeningCamera66, s_OpeningCamera67, s_OpeningCamera68, s_OpeningCamera69, s_OpeningCamera70, s_OpeningCamera71,
-    s_OpeningCamera72, s_OpeningCamera73, s_OpeningCamera74, s_OpeningCamera75, s_OpeningCamera76, s_OpeningCamera77,
-    s_OpeningCamera78, s_OpeningCamera79, s_OpeningCamera80, s_OpeningCamera81, s_OpeningCamera82, s_OpeningCamera83,
-    s_OpeningCamera84, s_OpeningCamera85, s_OpeningCamera86, s_OpeningCamera87, s_OpeningCamera88, s_OpeningCamera89,
-    s_OpeningCamera90, s_OpeningCamera91, s_OpeningCamera92, s_OpeningCamera93, s_OpeningCamera94, s_OpeningCamera95,
-    s_OpeningCamera96, s_OpeningCamera97, s_OpeningCamera98, s_OpeningCamera99, s_OpeningCamera100,
-    s_OpeningCamera101, s_OpeningCamera102,
+    s_OpeningCamera0,   s_OpeningCamera1,  s_OpeningCamera2,  s_OpeningCamera3,  s_OpeningCamera4,   s_OpeningCamera5,
+    s_OpeningCamera6,   s_OpeningCamera7,  s_OpeningCamera8,  s_OpeningCamera9,  s_OpeningCamera10,  s_OpeningCamera11,
+    s_OpeningCamera12,  s_OpeningCamera13, s_OpeningCamera14, s_OpeningCamera15, s_OpeningCamera16,  s_OpeningCamera17,
+    s_OpeningCamera18,  s_OpeningCamera19, s_OpeningCamera20, s_OpeningCamera21, s_OpeningCamera22,  s_OpeningCamera23,
+    s_OpeningCamera24,  s_OpeningCamera25, s_OpeningCamera26, s_OpeningCamera27, s_OpeningCamera28,  s_OpeningCamera29,
+    s_OpeningCamera30,  s_OpeningCamera31, s_OpeningCamera32, s_OpeningCamera33, s_OpeningCamera34,  s_OpeningCamera35,
+    s_OpeningCamera36,  s_OpeningCamera37, s_OpeningCamera38, s_OpeningCamera39, s_OpeningCamera40,  s_OpeningCamera41,
+    s_OpeningCamera42,  s_OpeningCamera43, s_OpeningCamera44, s_OpeningCamera45, s_OpeningCamera46,  s_OpeningCamera47,
+    s_OpeningCamera48,  s_OpeningCamera49, s_OpeningCamera50, s_OpeningCamera51, s_OpeningCamera52,  s_OpeningCamera53,
+    s_OpeningCamera54,  s_OpeningCamera55, s_OpeningCamera56, s_OpeningCamera57, s_OpeningCamera58,  s_OpeningCamera59,
+    s_OpeningCamera60,  s_OpeningCamera61, s_OpeningCamera62, s_OpeningCamera63, s_OpeningCamera64,  s_OpeningCamera65,
+    s_OpeningCamera66,  s_OpeningCamera67, s_OpeningCamera68, s_OpeningCamera69, s_OpeningCamera70,  s_OpeningCamera71,
+    s_OpeningCamera72,  s_OpeningCamera73, s_OpeningCamera74, s_OpeningCamera75, s_OpeningCamera76,  s_OpeningCamera77,
+    s_OpeningCamera78,  s_OpeningCamera79, s_OpeningCamera80, s_OpeningCamera81, s_OpeningCamera82,  s_OpeningCamera83,
+    s_OpeningCamera84,  s_OpeningCamera85, s_OpeningCamera86, s_OpeningCamera87, s_OpeningCamera88,  s_OpeningCamera89,
+    s_OpeningCamera90,  s_OpeningCamera91, s_OpeningCamera92, s_OpeningCamera93, s_OpeningCamera94,  s_OpeningCamera95,
+    s_OpeningCamera96,  s_OpeningCamera97, s_OpeningCamera98, s_OpeningCamera99, s_OpeningCamera100, s_OpeningCamera101,
+    s_OpeningCamera102,
 };
 u8* g_BattleOpeningTargetScripts[103] = {
-    s_OpeningTarget0, s_OpeningTarget1, s_OpeningTarget2, s_OpeningTarget3, s_OpeningTarget4, s_OpeningTarget5,
-    s_OpeningTarget6, s_OpeningTarget7, s_OpeningTarget8, s_OpeningTarget9, s_OpeningTarget10, s_OpeningTarget11,
-    s_OpeningTarget12, s_OpeningTarget13, s_OpeningTarget14, s_OpeningTarget15, s_OpeningTarget16, s_OpeningTarget17,
-    s_OpeningTarget18, s_OpeningTarget19, s_OpeningTarget20, s_OpeningTarget21, s_OpeningTarget22, s_OpeningTarget23,
-    s_OpeningTarget24, s_OpeningTarget25, s_OpeningTarget26, s_OpeningTarget27, s_OpeningTarget28, s_OpeningTarget29,
-    s_OpeningTarget30, s_OpeningTarget31, s_OpeningTarget32, s_OpeningTarget33, s_OpeningTarget34, s_OpeningTarget35,
-    s_OpeningTarget36, s_OpeningTarget37, s_OpeningTarget38, s_OpeningTarget39, s_OpeningTarget40, s_OpeningTarget41,
-    s_OpeningTarget42, s_OpeningTarget43, s_OpeningTarget44, s_OpeningTarget45, s_OpeningTarget46, s_OpeningTarget47,
-    s_OpeningTarget48, s_OpeningTarget49, s_OpeningTarget50, s_OpeningTarget51, s_OpeningTarget52, s_OpeningTarget53,
-    s_OpeningTarget54, s_OpeningTarget55, s_OpeningTarget56, s_OpeningTarget57, s_OpeningTarget58, s_OpeningTarget59,
-    s_OpeningTarget60, s_OpeningTarget61, s_OpeningTarget62, s_OpeningTarget63, s_OpeningTarget64, s_OpeningTarget65,
-    s_OpeningTarget66, s_OpeningTarget67, s_OpeningTarget68, s_OpeningTarget69, s_OpeningTarget70, s_OpeningTarget71,
-    s_OpeningTarget72, s_OpeningTarget73, s_OpeningTarget74, s_OpeningTarget75, s_OpeningTarget76, s_OpeningTarget77,
-    s_OpeningTarget78, s_OpeningTarget79, s_OpeningTarget80, s_OpeningTarget81, s_OpeningTarget82, s_OpeningTarget83,
-    s_OpeningTarget84, s_OpeningTarget85, s_OpeningTarget86, s_OpeningTarget87, s_OpeningTarget88, s_OpeningTarget89,
-    s_OpeningTarget90, s_OpeningTarget91, s_OpeningTarget92, s_OpeningTarget93, s_OpeningTarget94, s_OpeningTarget95,
-    s_OpeningTarget96, s_OpeningTarget97, s_OpeningTarget98, s_OpeningTarget99, s_OpeningTarget100,
-    s_OpeningTarget101, s_OpeningTarget102,
+    s_OpeningTarget0,   s_OpeningTarget1,  s_OpeningTarget2,  s_OpeningTarget3,  s_OpeningTarget4,   s_OpeningTarget5,
+    s_OpeningTarget6,   s_OpeningTarget7,  s_OpeningTarget8,  s_OpeningTarget9,  s_OpeningTarget10,  s_OpeningTarget11,
+    s_OpeningTarget12,  s_OpeningTarget13, s_OpeningTarget14, s_OpeningTarget15, s_OpeningTarget16,  s_OpeningTarget17,
+    s_OpeningTarget18,  s_OpeningTarget19, s_OpeningTarget20, s_OpeningTarget21, s_OpeningTarget22,  s_OpeningTarget23,
+    s_OpeningTarget24,  s_OpeningTarget25, s_OpeningTarget26, s_OpeningTarget27, s_OpeningTarget28,  s_OpeningTarget29,
+    s_OpeningTarget30,  s_OpeningTarget31, s_OpeningTarget32, s_OpeningTarget33, s_OpeningTarget34,  s_OpeningTarget35,
+    s_OpeningTarget36,  s_OpeningTarget37, s_OpeningTarget38, s_OpeningTarget39, s_OpeningTarget40,  s_OpeningTarget41,
+    s_OpeningTarget42,  s_OpeningTarget43, s_OpeningTarget44, s_OpeningTarget45, s_OpeningTarget46,  s_OpeningTarget47,
+    s_OpeningTarget48,  s_OpeningTarget49, s_OpeningTarget50, s_OpeningTarget51, s_OpeningTarget52,  s_OpeningTarget53,
+    s_OpeningTarget54,  s_OpeningTarget55, s_OpeningTarget56, s_OpeningTarget57, s_OpeningTarget58,  s_OpeningTarget59,
+    s_OpeningTarget60,  s_OpeningTarget61, s_OpeningTarget62, s_OpeningTarget63, s_OpeningTarget64,  s_OpeningTarget65,
+    s_OpeningTarget66,  s_OpeningTarget67, s_OpeningTarget68, s_OpeningTarget69, s_OpeningTarget70,  s_OpeningTarget71,
+    s_OpeningTarget72,  s_OpeningTarget73, s_OpeningTarget74, s_OpeningTarget75, s_OpeningTarget76,  s_OpeningTarget77,
+    s_OpeningTarget78,  s_OpeningTarget79, s_OpeningTarget80, s_OpeningTarget81, s_OpeningTarget82,  s_OpeningTarget83,
+    s_OpeningTarget84,  s_OpeningTarget85, s_OpeningTarget86, s_OpeningTarget87, s_OpeningTarget88,  s_OpeningTarget89,
+    s_OpeningTarget90,  s_OpeningTarget91, s_OpeningTarget92, s_OpeningTarget93, s_OpeningTarget94,  s_OpeningTarget95,
+    s_OpeningTarget96,  s_OpeningTarget97, s_OpeningTarget98, s_OpeningTarget99, s_OpeningTarget100, s_OpeningTarget101,
+    s_OpeningTarget102,
 };
 u8 g_BattleIdleCameraScript[4] = {255, 0, 0, 0};
 u8 g_BattleIdleTargetScript[4] = {255, 68, 68, 68};
@@ -396,8 +398,13 @@ void BattleSelectCamera(s16 scriptId) {
                 BattleUpdateReturnCamera();
             }
         } else if ((Savemap.config & CONFIG_CAMERA_MASK) == CONFIG_CAMERA_FIXED) {
+#ifdef RETAIL
+            if (scriptId == 59 || scriptId == 60 || scriptId == 69 || scriptId == 89 || scriptId == 109 ||
+                scriptId == 119 || scriptId == 203) {
+#else
             if (scriptId == 59 || scriptId == 60 || scriptId == 69 || scriptId == 89 || scriptId == 109 ||
                 scriptId == 119) {
+#endif
                 if (g_BattleActorsReady == 1) {
                     BattleUpdateReturnCamera();
                 } else {
@@ -688,12 +695,14 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 unused, s16 script
             BattleCameraMoveToBone(CAMERA_SCRATCH_S16(listedUnit), variant, scratch->sequence, 1);
             break;
         case CAM_POS_MOVE_TO_FOCUS:
+#if !defined(RETAIL) && !defined(RETAIL_JP)
             if (g_BattleCameraFocusSlot == CAM_FOCUS_ALL_TARGETS) {
                 g_BattleCameraPosStates[variant].cursor++;
                 CAMERA_SCRATCH(bone) = 0;
                 BattleCameraMoveToBone(g_BattleCameraFocusSlot, variant, scratch->sequence, 1);
                 break;
             }
+#endif
             CAMERA_SCRATCH(bone) = g_BattleModels[g_BattleCameraFocusSlot].boneIndices[NEXT_POS_BYTE];
             BattleCameraMoveToBone(g_BattleCameraFocusSlot, variant, scratch->sequence, 1);
             break;
@@ -972,12 +981,14 @@ static void BattleExecuteCameraTargetScript(u8 variant, s16 unused, s16 scriptId
             BattleCameraTargetMoveToBone(CAMERA_SCRATCH_S16(listedUnit), variant, scratch->sequence);
             break;
         case CAM_TARGET_MOVE_TO_FOCUS:
+#if !defined(RETAIL) && !defined(RETAIL_JP)
             if (g_BattleCameraFocusSlot == CAM_FOCUS_ALL_TARGETS) {
                 g_BattleCameraTargetStates[variant].cursor++;
                 CAMERA_SCRATCH(bone) = 0;
                 BattleCameraTargetMoveToBone(0, variant, scratch->sequence);
                 break;
             }
+#endif
             CAMERA_SCRATCH(bone) = g_BattleModels[g_BattleCameraFocusSlot].boneIndices[NEXT_TARGET_BYTE];
             BattleCameraTargetMoveToBone(g_BattleCameraFocusSlot, variant, scratch->sequence);
             break;
