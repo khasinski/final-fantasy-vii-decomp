@@ -104,6 +104,8 @@ u_long* g_HighwayTimAddr[52] = {
         Savemap.memory_bank_1[i++] = g_HighwayGauges[gauge].hp >> 8;                                                   \
     }
 
+#define KAWAI_OT_BIAS 75 // of the models with bones
+
 // Main loop: runs one frame per iteration and swaps the two buffers until the race ends.
 void MINI_Highway(void) {
     s32 unused[6]; // Only the size of the stack frame shows these 24 bytes.
@@ -124,7 +126,7 @@ void MINI_Highway(void) {
     HighwayPlaySfx(SFX_AMB_HIGHWAY_ENGINE, HIGHWAY_SFX_PLAYER_ENGINE, 0);
     HighwayPlaySfx(SFX_HIGHWAY_ENEMY_ENGINE, HIGHWAY_SFX_ENEMY_ENGINE, 0);
     while (!g_HighwayExit) {
-        g_KawaiOt = &g_HighwayBufferPtr->ot[g_HighwayOtOffset + 75];
+        g_KawaiOt = &g_HighwayBufferPtr->ot[g_HighwayOtOffset + KAWAI_OT_BIAS];
         HighwayInputUpdate();
         HighwayEventsUpdate();
         HighwayTrackAdvance();
@@ -170,15 +172,16 @@ void MINI_Highway(void) {
         Savemap.memory_bank_3[BANK3_HIGHWAY_HIGH_SCORE] = g_HighwayHighScore;
         Savemap.memory_bank_3[BANK3_HIGHWAY_SCORE] = g_HighwayScore;
     } else {
-        SAVE_GAUGE(i, 0);
-        SAVE_GAUGE(i, 1);
-        SAVE_GAUGE(i, 3);
-        SAVE_GAUGE(i, 2);
-        Savemap.memory_bank_1[i++] = g_HighwayGauges[4].hp;
-        Savemap.memory_bank_1[i] = g_HighwayGauges[4].hp >> 8;
+        SAVE_GAUGE(i, HIGHWAY_GAUGE_PLAYER);
+        SAVE_GAUGE(i, HIGHWAY_GAUGE_LOWER_LEFT);
+        SAVE_GAUGE(i, HIGHWAY_GAUGE_UPPER_LEFT);
+        SAVE_GAUGE(i, HIGHWAY_GAUGE_UPPER_RIGHT);
+        Savemap.memory_bank_1[i++] = g_HighwayGauges[HIGHWAY_GAUGE_LOWER_RIGHT].hp;
+        Savemap.memory_bank_1[i] = g_HighwayGauges[HIGHWAY_GAUGE_LOWER_RIGHT].hp >> 8;
     }
 }
 
+// Nothing calls it.
 void HighwayRecordVSync(void) { g_HighwayLastVSync = VSync(1); }
 
 // Texture coordinates with their CLUT and page, word by word.
@@ -196,6 +199,7 @@ void HighwayRecordVSync(void) { g_HighwayLastVSync = VSync(1); }
 
 #define ROAD_POLY_CODE (0x2C << 24) // of a POLY_FT4, above the colour
 #define ROAD_OT_BIAS 85             // sorts the road behind what stands on it; pieces that are split get it twice
+#define PROP_OT_BIAS 200
 #define ROAD_HALVES_DEPTH 1000
 #define ROAD_EIGHTHS_DEPTH 300
 #define ROAD_NEAR_DEPTH 40 // nearer pieces are not drawn
@@ -339,7 +343,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
         code = 0x80 - (cur->sz[0] >> 5);
         code = code + (code << 8) + (code << 16) + ROAD_POLY_CODE;
         for (k = 0; k < rec->nodeCount; k++) {
-            HighwayDrawNode(db, rec->nodes[k], 200, 0);
+            HighwayDrawNode(db, rec->nodes[k], PROP_OT_BIAS, 0);
         }
         visLeft = RideSVectorInsidePlanes(&rec->vertices[2]);
         visRight = RideSVectorInsidePlanes(&rec->vertices[3]);
@@ -674,7 +678,7 @@ void HighwayBuffersInit(void) {
     SetDispMask(1);
     SetBackColor(0x80, 0x80, 0x80);
     SetFarColor(0, 0, 0);
-    SetFogNearFar(6500, 11500, RIDE_PROJECTION);
+    SetFogNearFar(HIGHWAY_FOG_NEAR, HIGHWAY_FOG_FAR, RIDE_PROJECTION);
     RidePrimsInit(&g_HighwayBuffers[0].prims);
     RidePrimsInit(&g_HighwayBuffers[1].prims);
     RidePrimCursorsReset(&g_HighwayBuffers[0].prims);
@@ -688,6 +692,7 @@ void HighwayBuffersInit(void) {
     g_HighwayBufferPtr = &g_HighwayBuffers[0];
 }
 
+// Unused: MINI_Highway does the same itself.
 void HighwayBufferReset(void) {
     ClearOTagR(g_HighwayBufferPtr->ot, LEN(g_HighwayBufferPtr->ot));
     ClearOTagR(g_HighwayBufferPtr->bgOt, LEN(g_HighwayBufferPtr->bgOt));
