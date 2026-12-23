@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // dive 0x8e8: the original writes the target before it computes the address of its model, and has other registers. The
 // bytes come out with a dead "root = &g_BattleModels->rootTrans;" before the two stores into `dive` and a
-// "do {} while (0)" around the lines from the lookup of `root` to the counter. What really stood there is not known.
+// "do {} while (0)" around the lines from the lookup of `root` to the counter. What really stood there is not known;
+// volatile models, targets, counter or fields of the effect do not give it.
 #include "dive.h"
 
 #define HIT_COUNT 6
