@@ -6,7 +6,7 @@ altema dispatch select altema_stars altema_bands altema
 angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion
 aqua dispatch select aqua
-atomic endpoints flip
+atomic endpoints flip atomic atomic_ball atomic_start
 awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start awa_reset
 ayasii dispatch select kusai
 bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start
@@ -19,7 +19,7 @@ bio flip_large pair_position bio bio_start
 bioga1 dispatch flip_texture bioga1 bioga1_start
 bioga2 dispatch flip_texture bioga2 bioga2_start
 biora dispatch flip_large launch_4 biora
-blaster burst dispatch flip_8000
+blaster burst dispatch flip_8000 blaster blaster_beam blaster_blast blaster_start
 blaver braver dispatch_data flip_large launch_0 pair
 boost dispatch_data impact_battle_exact boost
 brand dispatch_data flip_large brand brand_start
@@ -39,7 +39,7 @@ club2 card card_begin card_motion club2 club2_ring dispatch geometry select
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
 cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_rock comet_shower comet_shower_start comet_spark dispatch
 conf geometry select variants_data confu confu_start
-cosmo burst_30 dispatch_data flip impact_battle_4000
+cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray cosmo_start
 daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse
 daisenp select daisenp daisenp_start
@@ -70,7 +70,7 @@ faiga dispatch select faiga
 faiga2 dispatch select model_cue firaga2
 flame flip_large flame flame_start
 flea dispatch select flare_rays flare_sparks flare_spell
-freeze dispatch flip_8000 launch_0
+freeze dispatch flip_8000 launch_0 freeze freeze_ring freeze_start
 frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start
 fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare fullcare_start
@@ -80,9 +80,9 @@ garyu dispatch_pair_data garyu_tornado garyu garyu_start garyu263 garyu_start263
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
 geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_start sequence_geki
-geki2 dispatch flip impact_exact_2800 targets view
+geki2 dispatch flip impact_exact_2800 targets view geki2 geki2_wave geki2_start geki2_reset
 gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
-goblinp dispatch select
+goblinp dispatch select goblinp goblinp_hit goblinp_start
 gospel camera dispatch_data duration follow script_gospel sprite
 gravide flip_f000 launch_8 gravide
 graviga1 pair_position graviga1 graviga1_streaks graviga1_start
@@ -128,7 +128,7 @@ joker2 card card_begin card_motion card_trigger clock_face clock_hand clock_rim 
 kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short fireball_start flip targets view
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start kaeru_begin
-kafun flip impact_1800
+kafun flip impact_1800 kafun kafun_start
 kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
 kama dispatch endpoints flip sequence_kama kama_puff kama kama_start
 kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start
@@ -144,7 +144,7 @@ kujata camera dispatch_data duration ease model_prims script shake sprite
 kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
 lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
-lasboss camera dispatch duration ease flip_table impact_exact script
+lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_burst lasboss_wave lasboss_start lasboss_reset
 lasboss2 dispatch flip lasboss2 lasboss2_star
 laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact
@@ -186,7 +186,7 @@ pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start
 punch fist fist_launch fist_start flip
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
-quasar dispatch flip impact_exact
+quasar dispatch flip impact_exact quasar quasar_start
 queig dispatch select queig_rock queig_dust queig
 queik dispatch select queik queik_start
 queir dispatch select queir_ground queir
@@ -205,7 +205,7 @@ rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_
 rollfire dispatch flip_large rollfire rollfire_start
 s_beam dispatch_data flip_large
 s_guard dispatch_data flip_large follow s_guard s_guard_start
-saikyo dispatch flip impact_exact_3000
+saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start
 sailess dispatch select sailess sailess_start
 satan camera_satan ease_zero geometry script_satan select
 scope flip targets view scaled_view scope
@@ -232,7 +232,7 @@ spade2 card card_begin card_motion card_trigger dispatch geometry select card_sp
 spark select dispatch_null geometry spark_flash spark
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite
 stop clock_face clock_hand clock_rim clock_start dispatch select
-sumi flip
+sumi flip sumi sumi_start
 suna flip sequence_suna
 tail debris_short dispatch flip sequence_geki tail tail_beam
 tan flip impact_exact_1c00 tan
