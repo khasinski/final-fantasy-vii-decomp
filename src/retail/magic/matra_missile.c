@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "matra.h"
 
 // One missile: it rises, aims at its target and homes in with a swing, and drags a tube behind it.
