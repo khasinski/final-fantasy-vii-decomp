@@ -432,6 +432,24 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
     return rows
 
 
+def alignment(ranges, variables, target):
+    """Yield the gaps between matched ranges that only align what follows.
+
+    They are at most three bytes from the end of a variable to the next word, with zeros or
+    garbage of Sony's assembler, or one zero word in front of the next file. Any other gap is
+    unknown content.
+    """
+    taken = sorted(ranges.taken)
+    end = taken[0][1] if taken else 0
+    for start, stop in [*taken[1:], (ranges.size, ranges.size)]:
+        size = start - end
+        tail = 0 < size < 4 and start % 4 == 0 and end in variables
+        word = size == 4 and end % 4 == 0 and start < ranges.size
+        if tail or (word and not any(target[end:start])):
+            yield end, size
+        end = max(end, stop)
+
+
 def match_extra(version, manifest, plan, discover, folder, occupied, results):
     from retail_match import module_for
 
@@ -457,4 +475,20 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
         report[name] = rows
         size = sum(row["bytes"] for row in rows)
         print(f"{version}: {size} bytes of {name}, not in the total of C code.")
+    report["alignment"] = []
+    for module, free in sorted(ranges.items()):
+        rows = [row for row in report["data"] if row["module"] == module]
+        variables = {int(row["offset"], 16) + row["bytes"] for row in rows}
+        target = Path(manifest["modules"][module]["path"]).read_bytes()
+        gaps = list(alignment(free, variables, target))
+        report["alignment"] += [
+            {"module": module, "offset": hex(at), "bytes": size} for at, size in gaps
+        ]
+        for at, size in gaps:
+            free.claim(at, at + size, "alignment")
+        covered = sum(min(b, free.size) - a for a, b in free.taken)
+        print(
+            f"{version}: {module} has {sum(size for _, size in gaps)} bytes of alignment"
+            f" and {free.size - covered} unmatched bytes."
+        )
     return report

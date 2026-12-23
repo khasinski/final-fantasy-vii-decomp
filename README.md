@@ -205,7 +205,8 @@ does not have, is compared as zero and not counted.
 
 `extract` writes `assets/<VERSION>/retail_files.h` with the sector and size of every file on that disc, for the file
 tables. Sony's assembler left garbage in the padding after short tables. It is different in every release and
-is not counted.
+is not counted as data. `alignment` in `matched.json` lists it, with the zero words between files, and the build
+prints how many bytes of a module are neither matched nor alignment.
 The number of matched bytes is unsuitable as a percentage of the executable code.
 
 ### Permuting on darwine
