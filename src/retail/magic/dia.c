@@ -1,9 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "dia.h"
 
 // Shiva's Diamond Dust in its short form: ice gathers around the summon, shoots over the targets
 // and is blown apart.
-#define SHARD_PARTS 3
 
 typedef struct {
     s16 startFrame;
@@ -40,7 +39,6 @@ extern SpriteRenderDesc g_MagicMist;
 extern SpriteAnim* g_MagicMistFrames[2];
 extern VECTOR g_MagicShardScale;
 extern ModelRenderDesc g_MagicShard;
-extern s32* g_MagicShardModels[2 * SHARD_PARTS];
 extern SpriteRenderDesc g_MagicFlake;
 extern SVECTOR g_MagicRingAngles;
 extern ModelRenderDesc g_MagicRing;

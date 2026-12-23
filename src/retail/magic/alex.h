@@ -86,6 +86,9 @@ extern s32* g_MagicDebrisModels[3];
 extern AlexModelWork* g_MagicDebrisWork;
 extern s16 g_BattleEffectCount;
 
+#define WHITEOUT_FRAMES 12
+extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
+
 void MagicCalcMorphDeltas(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas);
 void MagicApplyMorph(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas, s32 progress);
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);

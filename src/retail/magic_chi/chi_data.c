@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect chi, after its pictures and models.
 #include "../magic/effect_data.h"
-
-#define ROUND_COUNT 10
+#include "../magic/chi.h"
 
 extern SpriteAnim g_ChiBattleImpactAnim;
 

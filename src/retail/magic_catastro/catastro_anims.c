@@ -5,8 +5,7 @@
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 480 + (row))
 
-// g_MagicSplashFrames of the code
-SPRITE_ANIM(12) g_CatastroSplashAnim = {
+SPRITE_ANIM(12) g_MagicSplashFrames = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(0, 0, PAGE(2, 832, 0), PALETTE(1)),
         SPRITE_ROW_64(0, 1, PAGE(2, 832, 0), PALETTE(1)),
@@ -17,8 +16,7 @@ SPRITE_ANIM(12) g_CatastroSplashAnim = {
     },
 };
 
-// g_MagicFlashFrames of the code
-SPRITE_ANIM(8) g_CatastroFlashAnim = {
+SPRITE_ANIM(8) g_MagicFlashFrames = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(0, 0, PAGE(1, 768, 0), PALETTE(0)),
         SPRITE_FRAME(0, -32, -32, 0, 64, PAGE(1, 768, 0), PALETTE(0), 64, 64, 64, 63),

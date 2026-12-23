@@ -4,10 +4,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/bushin2.h"
 
-#define ROUND_COUNT 15
-#define TABLE_SIZE 16
-#define LAST_ROUND (ROUND_COUNT - 1)
-
 extern u8 g_Bushin2Page[];
 extern u8 g_Bushin2Texture[];
 extern s32 g_Bushin2RingAModel[];

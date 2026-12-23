@@ -3,8 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/beata.h"
 
-#define FLOW_COUNT 16
-
 MagicFlow g_MagicFlows[FLOW_COUNT] = {
     {{4100, -100, 2600}, {-10000, -1000, 10000}},
     {{-2600, -100, 4100}, {-10000, -1000, -10000}},

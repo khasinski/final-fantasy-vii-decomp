@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect dia, after its pictures and models.
 #include "../magic/effect_data.h"
-
-#define SHARD_PARTS 3
+#include "../magic/dia.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 480 + (row))
@@ -37,8 +36,7 @@ static SPRITE_ANIM(16) s_MistAnim1 = {
     },
 };
 
-// g_MagicSnow of the code
-static SPRITE_ANIM(16) s_SnowAnim = {
+SPRITE_ANIM(16) g_MagicSnow = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(0)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(0)),
@@ -98,7 +96,7 @@ s32* g_MagicShardModels[2 * SHARD_PARTS] = {
     g_DiaShardModel5,
     g_DiaShardModel6,
 };
-SpriteRenderDesc g_MagicFlake = {(SpriteAnim*)&s_SnowAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicFlake = {(SpriteAnim*)&g_MagicSnow, {128, 128, 128, SPRITE_POLY}};
 SVECTOR g_MagicRingAngles = {-0x400, 0, 0};
 ModelRenderDesc g_MagicRing = {
     g_DiaRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

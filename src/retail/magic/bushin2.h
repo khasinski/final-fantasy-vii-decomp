@@ -70,6 +70,19 @@ extern s16 g_MagicCaster;
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern u8 g_BattleMenuLocked;
 
+#define ROUND_COUNT 15
+#define LAST_ROUND (ROUND_COUNT - 1)
+#define TABLE_SIZE 16
+extern s16 g_MagicRoundFrames[TABLE_SIZE];
+extern s16 g_MagicHitFrames[TABLE_SIZE];
+extern s16 g_MagicRingScales[TABLE_SIZE];
+extern s16 g_MagicRingRolls[TABLE_SIZE];
+extern s16 g_MagicHitScales[TABLE_SIZE];
+extern s16 g_MagicHitDurations[TABLE_SIZE];
+extern s16 g_MagicBeamCounts[TABLE_SIZE];
+extern s16 g_MagicWaveScales[TABLE_SIZE];
+extern MagicStageColor g_MagicStageColors[LAST_ROUND];
+
 void MagicDrawVortex(s16 alpha);
 void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count);
 void MagicDrawBushinRingA(void);

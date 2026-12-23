@@ -1,8 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect ifleet, after its pictures and models.
+// The descriptors and settings of the effect ifleet, after its pictures and models.
 #if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has ifleet_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
+#include "../magic/ifleet.h"
+
+typedef struct IfleetFlightWork IfleetFlightWork; // of ifleet_flight.c
+typedef struct IfleetMouthWork IfleetMouthWork; // of ifleet.c
 
 extern u_long g_IfleetTexture[];
 extern s32 g_IfleetCocoonModel[];
@@ -141,12 +145,12 @@ SpriteAnim* g_MagicFlameAnims[9] = {
     &g_IfleetFlameAnim8,
 };
 MATRIX g_MagicFlameMat = {{{0, 0, 0x1000}, {0, 0x1000, 0}, {-0x1000, 0, 0}}, {0, 0, 0}};
-void* g_MagicStripBuffer = g_IfleetTexture;
+POLY_FT4* g_MagicStripBuffer = (POLY_FT4*)g_IfleetTexture;
 RECT g_MagicHeatTextureRect = {1022, 255, 2, 1};
 // Two black texels with the transparency bit
 u16 g_MagicHeatTexture[2] = {0x8000, 0x8000};
 SVECTOR g_MagicIfritPos = {0, 0, 0};
-void* g_MagicFlightWork = (void*)getScratchAddr(0);
+IfleetFlightWork* g_MagicFlightWork = (IfleetFlightWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicFireball = {g_IfleetChargeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicFireballAngles = {0x100, 0x800, 0};
 VECTOR g_MagicFireballScale = {0x400, 0x400, 0x100};
@@ -155,10 +159,10 @@ MATRIX* g_MagicFireballView = (MATRIX*)getScratchAddr(0);
 ModelRenderDesc g_MagicRingModel = {g_IfleetRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 // not used
 MATRIX g_MagicUnusedRingMatrix = {0};
-void* g_MagicRingWork = (void*)getScratchAddr(0);
+IfleetRingWork* g_MagicRingWork = (IfleetRingWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSmoke = {&g_IfleetSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR* g_MagicSmokeWork = (SVECTOR*)getScratchAddr(0);
 SVECTOR g_MagicSmokeVelocities[2] = {{-10, 0, -10}, {20, 0, -30}};
 SVECTOR g_MagicMouthOffset = {0, 150, 0};
-void* g_MagicMouthWork = (void*)getScratchAddr(0);
+IfleetMouthWork* g_MagicMouthWork = (IfleetMouthWork*)getScratchAddr(0);
 #endif

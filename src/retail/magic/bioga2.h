@@ -9,4 +9,7 @@ extern u8 g_BattleEffectOnlyAction;
 extern u_long g_MagicTexture[];
 extern u_long g_MagicSplashTexture[];
 
+#define SMOKE_SHAPES 15
+extern SVECTOR* g_MagicSmokeShapes[SMOKE_SHAPES];
+
 #endif
