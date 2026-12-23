@@ -194,9 +194,12 @@ typedef struct {
 #endif
 } SubEnemy;
 
-#define SUB_TORPEDO_FREE 1
-#define SUB_TORPEDO_RUNS 2
-#define SUB_TORPEDO_BURSTS 4
+#define SUB_TORPEDO_FREE 0x01
+#define SUB_TORPEDO_RUNS 0x02
+#define SUB_TORPEDO_STRAIGHT 0x04 // it lost its target
+#define SUB_TORPEDO_GROUNDED 0x08 // it met the sea floor or a mine
+#define SUB_TORPEDO_SPENT 0x10
+#define SUB_TORPEDO_HIT 0x20
 
 typedef struct {
     /* 0x00 */ VECTOR pos;
@@ -216,9 +219,9 @@ typedef struct {
     /* 0x6C */ s32 maxSpeed;
     /* 0x70 */ s32 speed;
     /* 0x74 */ s32 life;
-    /* 0x78 */ s32 unk78;
+    /* 0x78 */ s32 hitDist; // nearer than this it hits the target
     /* 0x7C */ u32 flags;
-    /* 0x80 */ s32 timer;
+    /* 0x80 */ s32 cell;
     /* 0x84 */ void* target; // a SubEnemy or the SubPlayer, which start alike
     /* 0x88 */ s32 trailTimer;
     /* 0x8C */ SVECTOR* trail[SUB_TRAIL_POINTS]; // the newest first
@@ -271,7 +274,7 @@ typedef struct {
     /* 0x10 */ s32 mode;
     /* 0x14 */ s32 fixed;
     /* 0x18 */ s32 tubeSide;
-    /* 0x1C */ s32 tubeAhead;
+    /* 0x1C */ s32 tubeUp;
     /* 0x20 */ s32 sonarRange;
     /* 0x24 */ s32 sonarWidth;
     /* 0x28 */ s32 sonarSpeed;
@@ -293,6 +296,22 @@ typedef struct {
     /* 0x34 */ s32 interpStep;
     /* 0x38 */ s32 active;
 } SubCamInterp;
+
+// Shakes the picture. The sizes have 8 bits of fraction, the angles are 4096 to a turn.
+typedef struct {
+    /* 0x00 */ s32 request;
+    /* 0x04 */ s16 startX; // the angles at the start
+    /* 0x06 */ s16 startY;
+    /* 0x08 */ s32 startSize;
+    /* 0x0C */ s32 growth;
+    /* 0x10 */ s16 speedX;
+    /* 0x12 */ s16 angleX;
+    /* 0x14 */ s16 speedY;
+    /* 0x16 */ s16 angleY;
+    /* 0x18 */ s32 size;
+    /* 0x1C */ s16 x;
+    /* 0x1E */ s16 y;
+} SubShake;
 
 // Times in frames of the screen.
 typedef struct {
@@ -322,7 +341,16 @@ typedef struct {
 #define SUB_QUIT_YES 8
 
 extern u32 g_SubSinCos[4096]; // the sine is in the low half
+#define SUB_SINCOS(angle) g_SubSinCos[((angle) + 0x1000) & 0xFFF]
 extern s16 g_SubAtan[1025];
+
+// The table by its halves.
+typedef struct {
+    s16 sine;
+    s16 cosine;
+} SubSinCos;
+
+#define SUB_ANGLE(angle) (((SubSinCos*)g_SubSinCos)[((angle) + 0x1000) & 0xFFF])
 
 // Files.
 extern SubFile g_SubSoundFiles[2];
@@ -366,6 +394,9 @@ extern s32 g_SubFov;
 extern u16 g_SubSqrt[192];
 extern u16 g_SubInvSqrt[192];
 
+// What the cosine of an angle must reach for "ahead of the player" and "aims at the player".
+extern s32 g_SubAheadCos;
+extern s32 g_SubAimCos;
 extern s32 g_SubEnemyTotal;
 extern s32 g_SubEnemySunk;
 extern s32 g_SubEnemySinking;
@@ -379,12 +410,13 @@ extern s32 g_SubRadarTime;
 
 extern SubCamPreset g_SubCamPresets[];
 extern SubCamInterp g_SubCamInterp;
+extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
 
 extern SubPlayer g_SubPlayer;
 extern s32 g_SubShots; // all torpedoes that the player fired
 extern s32 g_SubTubeSide;
-extern s32 g_SubTubeAhead;
+extern s32 g_SubTubeUp;
 extern s32 g_SubTrailTime;
 extern s32 g_SubSonarOn;
 extern s32 g_SubSonarRange;
@@ -423,6 +455,7 @@ extern u_long g_SubHudOt[20];
 extern u_long g_SubAlertOt[8];
 extern s16 g_SubMarkerSizes[8];
 extern u8 g_SubDepthPrims[2][5184];
+extern u8 g_SubPlayerDepthPrims[2][768];
 extern LINE_F3 g_SubMarkerPrims[2][SUB_ENEMIES * 2];
 extern SubPrimSpan g_SubHudPrims[];
 extern SubPrimSpan g_SubOverlayPrims[];
@@ -451,8 +484,12 @@ void SubLoadLevel(u8 mission);
 void SubInitDraw(void);
 void SubReadPads(void);
 void SubUpdateView(void);
+void SubUpdateShake(void);
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
+void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
+void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
+void SubStepCamera(void);
 void SubTrimOt(void);
 void SubDrawFloor(void);
 void SubUpdateFloor(void);
@@ -460,6 +497,12 @@ void SubAimEnemies(void);
 void SubUpdateEnemies(void);
 void SubUpdateLock(void);
 void SubDrawDepthLines(void);
+void SubDrawPlayerDepth(void);
+void SubAimTorpedoes(void);
+void SubUpdateTorpedoes(void);
+void SubFireTorpedo(void);
+void SubSteerTorpedo(SubTorpedo* torpedo);
+void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);
 void SubInitEnemies(SubEnemyStart* start);
 void SubInitHud(void);

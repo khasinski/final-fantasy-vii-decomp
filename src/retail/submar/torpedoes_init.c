@@ -18,9 +18,9 @@ void SubInitTorpedoes(void) {
         g_SubTorpedoes[i].aim = 0x1000;
         g_SubTorpedoes[i].speed = 0;
         g_SubTorpedoes[i].life = 0;
-        g_SubTorpedoes[i].unk78 = 0x20;
+        g_SubTorpedoes[i].hitDist = 0x20;
         g_SubTorpedoes[i].flags = 1;
-        g_SubTorpedoes[i].timer = 0;
+        g_SubTorpedoes[i].cell = 0;
         g_SubTorpedoes[i].target = NULL;
     }
     for (i = 0; i < 16; i++) {

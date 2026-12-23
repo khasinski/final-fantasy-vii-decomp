@@ -2,7 +2,6 @@
 #include "snow.h"
 #include "props.h"
 
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
 s32 rand(void);
 void SnowPropFlyOut(SnowProp* prop);
 void SnowPropFallen(SnowProp* prop);

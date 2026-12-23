@@ -20,7 +20,7 @@ typedef struct {
 
 extern TifaMeteorStrikeEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTifaChargePos;
-extern SVECTOR g_MagicDolphinOrigin;
+extern SVECTOR g_MagicTargetHome;
 
 void BattleSpawnPartFlickerEffect(s32 actor);
 void MagicSpawnHandSparkles(s32 rightHand);
@@ -61,7 +61,7 @@ void MagicTifaMeteorStrike(void) {
     }
     if (effect->frame == 50) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWaterSpiral)];
-        spawned->pos = g_MagicDolphinOrigin;
+        spawned->pos = g_MagicTargetHome;
         spawned->pos.vy = 0;
         spawned->scale = spawned->scaleVel = (effect->scale << 12) / 2700;
         spawned->rotY = rand() % 4096;
@@ -70,7 +70,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->duration = 18;
         spawned->fadeStart = 12;
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWaterSpiral)];
-        spawned->pos = g_MagicDolphinOrigin;
+        spawned->pos = g_MagicTargetHome;
         spawned->pos.vy = 0;
         spawned->scale = spawned->scaleVel = (effect->scale << 12) / 3300;
         spawned->rotY = rand() % 4096;
@@ -79,17 +79,17 @@ void MagicTifaMeteorStrike(void) {
         spawned->duration = 18;
         spawned->fadeStart = 12;
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWaterSplash)];
-        spawned->pos = g_MagicDolphinOrigin;
+        spawned->pos = g_MagicTargetHome;
         spawned->pos.vy = 0;
         spawned->scale = spawned->scaleVel = (effect->scale << 12) / 3390;
         spawned->duration = 18;
         spawned->fadeStart = 12;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicDolphinOrigin), 0xFA);
+        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetHome), 0xFA);
     }
     if (effect->frame >= 50 && effect->frame < 61 && (effect->frame & 1)) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwaveDamped)];
-        spawned->pos.vx = g_MagicDolphinOrigin.vx;
-        spawned->pos.vz = g_MagicDolphinOrigin.vz;
+        spawned->pos.vx = g_MagicTargetHome.vx;
+        spawned->pos.vz = g_MagicTargetHome.vz;
         size = (effect->frame - 50) * (rand() % 55 + 190) + 290;
         spawned->pos.vy = -((effect->scale * size) / 800);
         size = rand() % 300 + 220 + (effect->frame - 50) * (rand() % 25);

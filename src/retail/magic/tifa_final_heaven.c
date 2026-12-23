@@ -13,7 +13,7 @@ typedef struct {
 extern MagicActorState g_BattleActorStates[];
 extern u8 g_BattleMenuLocked;
 extern SVECTOR g_MagicTifaChargePos;
-extern SVECTOR g_MagicCasterCenter;
+extern SVECTOR g_MagicCasterPos;
 extern SVECTOR g_MagicDashStep;
 extern RECT g_MagicGroundArea;
 extern s32 g_MagicRockSizes[ROCK_MODELS];
@@ -109,9 +109,9 @@ void MagicTifaFinalHeaven(void) {
         ground.y = effect->pos.vz;
         ground.w = ground.h = i * 2;
         MagicRenderGround(&ground, &g_MagicGroundArea);
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterCenter);
-        g_MagicDashStep.vx = (effect->pos.vx - g_MagicCasterCenter.vx) / 3;
-        g_MagicDashStep.vz = (effect->pos.vz - g_MagicCasterCenter.vz) / 3;
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
+        g_MagicDashStep.vx = (effect->pos.vx - g_MagicCasterPos.vx) / 3;
+        g_MagicDashStep.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 3;
         event = (TifaVramEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
         event->mode = 0x1A;
         event->data = g_MagicTexture;

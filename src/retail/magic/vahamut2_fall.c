@@ -1,0 +1,200 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "vahamut2.h"
+
+extern ModelRenderDesc g_MagicImpactDesc;
+extern SVECTOR g_MagicImpactPos;
+extern ModelRenderDesc g_MagicFallingRockDesc;
+extern Vahamut2ModelWork* g_MagicFallingRockWork;
+extern SVECTOR* g_MagicFallWork;
+extern Vahamut2RayWork* g_MagicFallRayWork;
+
+// The flash where the targets come from
+void MagicDrawImpact(void) {
+    Vahamut2Effect* effect = SELF;
+    s32 frame = effect->frame;
+    s32 scale;
+
+    if (frame < 15) {
+        g_MagicImpactDesc.color = 0;
+    } else {
+        frame -= 15;
+        if (frame < 15) {
+            g_MagicImpactDesc.color = (frame << 12) / 15;
+        } else {
+            effect->state = -1;
+            return;
+        }
+    }
+    scale = ((MagicEaseCamera((effect->frame << 12) / 30, -0x210) * 0x4B00) >> 12) + 0x500;
+    MagicSetSpriteMatrix(&g_MagicImpactPos, (s16)scale, 0);
+    SetFarColor(0, 0, 0);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicImpactDesc, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+// Everything falls along the same slope.
+s32 MagicFallOffsetX(s32 height) {
+    return (height * -5000) / -20000;
+}
+
+void MagicDrawFallingRock(void) {
+    Vahamut2Effect* effect = SELF;
+
+    g_MagicFallingRockWork->rotation.vx = effect->spin.x << 4;
+    g_MagicFallingRockWork->rotation.vy = effect->spin.y << 4;
+    g_MagicFallingRockWork->rotation.vz = effect->spin.z << 4;
+    RotMatrixYXZ(&g_MagicFallingRockWork->rotation, &g_MagicFallingRockWork->matrix);
+    PLACE_MODEL(g_MagicFallingRockWork, effect->pos.vx + MagicFallOffsetX(effect->pos.vy), effect->pos.vy,
+                effect->pos.vz, effect->scale);
+    g_MagicFallingRockDesc.model = g_MagicRockModels[effect->state];
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFallingRockDesc, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->pos.vy += effect->velocity.vy;
+        if (effect->pos.vy >= 0) {
+            effect->state = -1;
+            return;
+        }
+        effect->velocity.vy = ((effect->velocity.vy * 63) >> 6) + 60;
+        effect->frame++;
+        effect->spin.x += 1;
+        effect->spin.y += 8;
+        effect->spin.z += 16;
+    }
+}
+
+void MagicSpawnFallingRocks(void) {
+    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* child;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        for (i = 0; i < 6; i++) {
+            child = NEW_PART(MagicDrawFallingRock);
+            child->state = rand() % 3;
+            child->pos.vx = rand() % 4000 - 2000;
+            child->pos.vy = -20000;
+            child->pos.vz = rand() % 4000 - 2000;
+            child->velocity.vy = rand() % 100;
+            child->scale = rand() % 496 + 80;
+            *(u32*)&child->spin = rand() & 0xFFFFFF;
+        }
+        if (++effect->frame >= 10) {
+            effect->state = -1;
+        }
+    }
+}
+
+// Carries a fighter up with the ground and lets it fall back at the end.
+void MagicMoveFighter(void) {
+    Vahamut2Effect* effect = SELF;
+    BattleModel* model = &g_BattleModels[effect->state];
+    s32 frame;
+    s32 t;
+
+    if (!g_BattlePaused) {
+        if (effect->frame == 0) {
+            effect->pos.vx = model->rootTrans.vx;
+            effect->pos.vy = model->rootTrans.vy;
+            effect->pos.vz = model->rootTrans.vz;
+        }
+        frame = effect->frame;
+        if (frame < 45) {
+            t = (frame << 12) / 45;
+            model->rootTrans.vy = -(t * 5000) >> 12;
+        } else if ((frame -= 45) < 100) {
+            t = (frame << 12) / 100;
+            model->rootTrans.vy = -(t * 20000) >> 12;
+        } else if ((frame -= 100) < 320) {
+            if (frame == 0) {
+                model->rootTrans.vy = 0;
+            }
+        } else if ((frame -= 320) < 30) {
+            // out of sight
+        } else if ((frame -= 30) < 40) {
+            if (frame == 0) {
+                effect->velocity.vy = 0;
+                model->rootTrans.vy -= 20000;
+            }
+            if (model->rootTrans.vy < 0) {
+                model->rootTrans.vy += effect->velocity.vy;
+                effect->velocity.vy = ((effect->velocity.vy * 63) >> 6) + 60;
+                g_MagicFallWork->vx = MagicFallOffsetX(model->rootTrans.vy);
+                g_MagicFallWork->vy = 0;
+                g_MagicFallWork->vz = 0;
+                ApplyMatrixSV(&g_MagicPlace, g_MagicFallWork, g_MagicFallWork);
+                model->rootTrans.vx = effect->pos.vx + g_MagicFallWork->vx;
+                model->rootTrans.vz = effect->pos.vz + g_MagicFallWork->vz;
+            } else {
+                model->rootTrans.vy = 0;
+            }
+        } else {
+            model->rootTrans = effect->pos;
+            effect->state = -1;
+            return;
+        }
+        effect->frame++;
+    }
+}
+
+void MagicStartFighter(s32 actor) {
+    NEW_PART(MagicMoveFighter)->state = actor;
+}
+
+// A ray of the flash above the falling rocks
+void MagicDrawFallRay(void) {
+    Vahamut2Ray* ray = (Vahamut2Ray*)SELF;
+    s32 frame = ray->frame;
+    s32 t;
+    POLY_G3* prim;
+
+    if (frame < 5) {
+        t = (frame << 12) / 5;
+        g_MagicFallRayWork->scale.vx = (ray->length * t) >> 12;
+    } else {
+        frame -= 5;
+        if (frame < 0) { // never: the part of full length has no frames
+            g_MagicFallRayWork->scale.vx = ray->length;
+        } else if (frame < 5) {
+            t = (frame << 12) / 5;
+            g_MagicFallRayWork->scale.vx = (ray->length * (0x1000 - t)) >> 12;
+        } else {
+            ray->state = -1;
+            return;
+        }
+    }
+    ADD_RAY(g_MagicFallRayWork, ray, prim, 0x32808080, 0x32208080);
+    AddPrim(&g_cDb->ot[0xFFD], prim);
+    if (!g_BattlePaused) {
+        ray->frame++;
+        if (ray->frame + ray->state >= 40) {
+            ray->state = -1;
+        }
+    }
+}
+
+void MagicSpawnFallRays(void) {
+    Vahamut2Effect* effect = SELF;
+    Vahamut2Ray* ray;
+    s32 rate;
+
+    if (!g_BattlePaused) {
+        rate = 0x100;
+        rate += (rate * effect->frame) & 0xFF;
+        while (rate >= 0x100) {
+            ray = (Vahamut2Ray*)NEW_PART(MagicDrawFallRay);
+            ray->state = effect->frame;
+            ray->pos.vx = -5000;
+            ray->pos.vy = -20000;
+            ray->pos.vz = 0;
+            ray->rotation.vx = ray->rotation.vy = 0;
+            ray->rotation.vz = rand() % 0x800 - 0x200;
+            ray->length = rand() % 0x1000 + 0x800;
+            rate -= 0x100;
+        }
+        if (++effect->frame >= 40) {
+            effect->state = -1;
+        }
+    }
+}

@@ -129,4 +129,82 @@ extern u32 g_SnowPressedButtons;
 extern u_long* g_SnowOt;
 extern u8* g_SnowPrim; // the next free place for primitives
 
+// What several files of the two games share.
+
+// Setup and frames.
+extern s32 g_SnowFrameIdx;
+extern u32 g_SnowSavedSp;
+u32 SetSp(u32 sp);
+void SnowLoadModels(void);
+void SnowReadPad(void);
+void SnowStartRun(s32 courseId, s32 segment, s32 state);
+void SnowStateTitle(void);
+
+// The run.
+extern s16 g_SnowBalloonCount;
+extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
+extern s16 g_SnowGhostStyle; // the ghost to race, or whether to show one at all
+extern s16 g_SnowScoreFlagA;
+extern s16 g_SnowScoreFlagB;
+extern u8 g_SnowGoalReady;
+extern u8 g_SnowRunning; // cleared to leave the minigame
+u16 SnowToBcd(u16 value); // to a decimal digit in every four bits
+void SnowRecordGhostFrame(void);
+void SnowRunFrameActive(void);
+void SnowUpdateClock(void);
+void SnowUpdateEndTransition(void);
+void SnowUpdateGhost(void);
+void SnowUpdateLeave(void);
+
+// The rider.
+extern SVECTOR g_SnowLocal; // the rider on the current tile
+extern SVECTOR g_SnowRiderView;
+extern s16 g_SnowLoopDepth;
+extern s16 g_SnowRiderKind;
+extern s16 g_SnowScriptIndex;
+extern s16 g_SnowSpecialFlag;
+extern u8 g_SnowSurfaceType;
+extern u8 g_SnowTriggerEnabled[4];
+s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
+void SnowMoveRider(void);
+void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles);
+void SnowResetScript(void);
+void SnowSavePosition(void);
+void SnowSpawnSpray(SnowRider* rider);
+void SnowUpdateJump(SnowRider* rider);
+
+// The camera and the course.
+extern MATRIX g_SnowSegmentMatrix;
+extern s16 g_SnowCourseGoalSec[];
+extern s16 g_SnowCourseIdx; // from 1
+extern s16 g_SnowCurveAngle;
+extern u8 g_SnowBranchSet;
+extern u8 g_SnowShortcutOpen206;
+extern u8 g_SnowShortcutOpen421;
+void SnowFollowTrack(VECTOR* position, VECTOR* previous);
+void SnowLoadSegmentOrigin(void);
+void SnowUpdateCamera(s32 mode);
+void SnowUpdateCameraAngles(void);
+
+// The screen.
+void SnowDrawColorFade(u32 color, u_long* ot);
+void SnowDrawMenu(s32 id, s32 choice);
+void SnowDrawSky(void);
+void SnowLoadTextures(void);
+void SnowSwapBuffers(void);
+void SnowSwapDrawBuffers(void);
+void SnowUpdateHud(void);
+
+// The sound.
+extern s16 g_SnowSlideSound;
+extern s16 g_SnowSlideVolume;
+extern s32 g_SnowAmbienceOffset;
+extern s32 g_SnowBgmOffset;
+extern u8 g_SnowReverbFlag;
+void SnowInitSound(void);
+void SnowLoadSounds(void);
+void SnowPlaySfx(s32 channel, s32 id, s32 volume);
+void SnowStartAmbience(void);
+void SnowUpdateReverbMode(void);
+
 #endif

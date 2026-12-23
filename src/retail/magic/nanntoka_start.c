@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "nanntoka.h"
 
 typedef struct {
     s16 startFrame;
@@ -18,9 +18,6 @@ extern s32 g_MagicActive;
 
 void MagicSelectPage(void);
 void MagicUpdateScene(void);
-void MagicUpdateStars(void);
-void MagicInitScene(void);
-void MagicClearStars(void);
 
 void MagicBegin(void) {
     s32 unused[2];
@@ -28,7 +25,7 @@ void MagicBegin(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)].step = 0;
     BattleEffectRegister(MagicUpdateStars);
-    MagicInitScene();
+    MagicInitPieces();
     MagicClearStars();
 }
 

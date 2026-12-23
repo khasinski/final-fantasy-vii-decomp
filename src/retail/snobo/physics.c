@@ -4,7 +4,6 @@
 #include "rider.h"
 
 #ifdef SNOW_SECOND_COURSE
-extern s16 g_SnowSpecialFlag;
 #endif
 
 // The slope speeds the rider up along the ground, less the faster it goes. In
@@ -61,7 +60,8 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {
             }
             rider->velocityZ = velocityZ;
 #endif
-            if (!(rider->state.bytes[0] >= 3 && rider->state.bytes[0] <= 6) && (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY)) {
+            if (!(rider->state.bytes[0] >= 3 && rider->state.bytes[0] <= 6) &&
+                (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY)) {
                 rider->gravity = 0;
                 rider->velocity = rider->speed;
             }

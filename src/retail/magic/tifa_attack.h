@@ -87,6 +87,7 @@ typedef struct {
     s16 fadeStart;
     s16 pad1C[2];
 } TifaBlastEffect;
+
 // A streak that flies into the charging fist.
 typedef struct {
     s16 startFrame;
@@ -101,6 +102,7 @@ typedef struct {
     s16 lastDist;
     s16 pad1C[2];
 } TifaChargeLineEffect;
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -116,6 +118,7 @@ typedef struct {
     s16 duration;
     s16 fadeStart;
 } TifaRockEffect;
+
 typedef union {
     TifaHitEffect hit;
     TifaSparkEffect sparks;
@@ -128,14 +131,11 @@ typedef union {
 
 extern TifaEffect g_BattleEffectSlots[];
 
-void MagicDrawHitBurstA(void);
-void MagicDrawFlash(void);
 void MagicDrawHitSparks(void);
 void MagicDrawHitRay(void);
 void MagicDrawSweepTrail(void);
 void MagicDrawSomersaultTrail(void);
 void MagicDrawWaterkickTrail(void);
-void BattleSpawnPartFlickerEffect(s32 actor);
 
 // Takes the next trail and empties it.
 static inline void MagicNewTrail(s32 length) {

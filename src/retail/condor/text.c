@@ -123,6 +123,10 @@ void CondorUploadName(s16 type, s16 index) {
     s32 src;
 
     out = 0;
+#ifdef CONDOR_WIDE_TEXT
+    // The word for no unit is there all the time.
+    if (type != -1) {
+#else
     if (type == -1) {
         src = 14;
         for (i = 0; i < 16; i++) {
@@ -133,6 +137,7 @@ void CondorUploadName(s16 type, s16 index) {
         CondorUploadImage(&g_CondorNameRect, g_CondorImage, 0x3AA, 3, 22, 16);
         DrawSync(0);
     } else {
+#endif
         if (index == -1) {
             digits[0] = 11;
             digits[1] = 11;

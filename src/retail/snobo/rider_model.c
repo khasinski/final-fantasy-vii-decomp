@@ -86,7 +86,6 @@ typedef struct {
 } SnowModelWork;
 
 #ifdef SNOW_VARIABLE_POSE
-extern s16 g_SnowRiderKind;
 extern s16 g_SnowBoneCounts[];
 extern SnowBone* g_SnowSkeletons[];
 extern SnowBodyPart* g_SnowBodies[];
