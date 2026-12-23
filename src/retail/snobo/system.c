@@ -1,32 +1,13 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "snow.h"
-#include <libgte.h>
-#include <libgpu.h>
+#include "system.h"
 #include <libetc.h>
 #include "tmd.h"
-
-typedef struct {
-    s32 sector;
-    s32 size;
-} SnowFile;
 
 #define SNOW_TEXTURE_BUFFER 0x80120000
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_SOUND_BUFFER 0x801F8000
-#ifdef RETAIL_JP
-#define SNOW_TEXTURE_COUNT 16
-#else
-#if defined(RETAIL_JP_INT)
-#define SNOW_TEXTURE_COUNT 17
-#elif defined(RETAIL_PAL_DE)
-#define SNOW_TEXTURE_COUNT 19
-#else
-#define SNOW_TEXTURE_COUNT 18
-#endif
-#endif
 #else
 #define SNOW_SOUND_BUFFER 0x801FC000
-#define SNOW_TEXTURE_COUNT 7
 #endif
 
 #define SNOW_OT_SIZE 0x1000
@@ -34,15 +15,9 @@ typedef struct {
 extern u32 g_SnowPrevButtons;
 extern u32 g_SnowRepeatButtons;
 extern s32 g_SnowRepeatTimer;
-extern DRAWENV g_SnowDrawEnv[2];
-extern DISPENV g_SnowDispEnv[2];
 extern u_long g_SnowOtBuffers[2][SNOW_OT_SIZE];
 extern u8 g_SnowPrimBuffers[2][0xD000];
 extern s16 g_SnowPrimCount;
-extern SnowFile g_SnowSoundFile;
-extern SnowFile g_SnowTextureFile;
-extern SnowFile g_SnowModelFile;
-extern s32 g_SnowTextureOffsets[SNOW_TEXTURE_COUNT];
 
 u32 InputReadPadsRaw(s32 id);
 void SysCdromStartLoadLzs(s32 sector, s32 size, u32 dst, void (*callback)(void));

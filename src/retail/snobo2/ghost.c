@@ -28,8 +28,10 @@ typedef struct {
 
 #define SNOW_GHOST_WORK ((SnowGhostWork*)0x1F800000)
 
-extern s16 g_SnowGhostModels[2][2];
-extern s16 g_SnowGhostBlinkModels[];
+s16 g_SnowGhostModels[2][2] = {{0xD2, 0xD1}, {0xE0, 0xDF}}; // rider and board
+#ifndef RETAIL_JP
+s16 g_SnowGhostBlinkModels[4] = {0x119, 0x11B, 0x11A, 0x11B};
+#endif
 extern u16 g_SnowFrameCounter;
 
 static inline void SnowCopyWords(s32* dst, s32* src, s32 count) {
