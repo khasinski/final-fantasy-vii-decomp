@@ -10,11 +10,11 @@ extern ModelRenderDesc g_MagicCharge;
 extern MATRIX g_MagicChargeMat;
 extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 
-void MagicDrawIfleetSpark(void);
-void MagicDrawIfleetShockwave(void);
+void MagicDrawSpark(void);
+void MagicDrawShockwave(void);
 
 // The wall of fire that Ifrit pushes over the targets. Sparks and shock waves come off it.
-void MagicDrawIfleetCharge(void) {
+void MagicDrawCharge(void) {
     IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX* placeMatrix = PLACE_MATRIX;
     SVECTOR* direction = (SVECTOR*)0x1F800040;
@@ -39,7 +39,7 @@ void MagicDrawIfleetCharge(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (slot->frame % 2 == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIfleetShockwave)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
             child->pos.vx = g_MagicChargeMat.t[0];
             child->pos.vy = g_MagicChargeMat.t[1];
             child->pos.vz = g_MagicChargeMat.t[2] - 1000;
@@ -49,7 +49,7 @@ void MagicDrawIfleetCharge(void) {
         SetRotMatrix(placeMatrix);
         SetTransMatrix(placeMatrix);
         for (i = 0; i < 15; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIfleetSpark)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
             vertex = g_MagicChargeVertices;
             vertex += rand() % CHARGE_VERTICES;
             RotTrans(vertex, place, &flag);

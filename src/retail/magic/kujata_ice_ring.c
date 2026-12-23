@@ -15,7 +15,7 @@ void MagicDrawIceRing(void) {
     s16 alpha;
 
     if (frame < 25) {
-        alpha = 0x1000 - MagicEaseZero((frame << 12) / 25, -0x180);
+        alpha = 0x1000 - MagicEaseCamera((frame << 12) / 25, -0x180);
     } else {
         slot->state = -1;
         return;

@@ -25,7 +25,7 @@ void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
 
 // The heat of the fire: for ten frames a red copy of the picture lies over the scene, cut into strips that
 // swing sideways.
-void MagicDrawIfleetHeat(void) {
+void MagicDrawHeat(void) {
     IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
     s32 i;

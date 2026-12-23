@@ -241,7 +241,7 @@ void MagicUpdateMoonlight(void) {
     effect->frame++;
 }
 
-void MagicCardSequence(void) {
+void MagicBeginAnimation(void) {
     MagicMoonEffect* effect;
     MagicMoonEffect* child;
     s32 fade;

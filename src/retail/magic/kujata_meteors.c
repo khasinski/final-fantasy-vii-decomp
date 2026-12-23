@@ -15,10 +15,10 @@ typedef struct {
 extern KujataMeteorEffect g_BattleEffectSlots[];
 
 // A spark that stays where a flame passed.
-void MagicDrawKujataSpark(void) {
+void MagicDrawSpark(void) {
     KujataMeteorEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    MagicSetBillboardAt(&slot->pos, slot->scale, -1000);
+    MagicSetSpriteMatrix(&slot->pos, slot->scale, -1000);
     g_MagicSparkDesc.frameIndex = slot->frame | 0x8000;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -76,7 +76,7 @@ void MagicDrawMeteorNodes(void) {
         }
         if (node->sparkle && !g_BattlePaused) {
             if ((node->sparkle & 0x7F) % 3 == 0) {
-                spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawKujataSpark)];
+                spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
                 spark->pos.vx = (g_MagicMeteorQuad->v[2].vx + g_MagicMeteorQuad->v[3].vx) / 2;
                 spark->pos.vy = g_MagicMeteorQuad->v[2].vy;
                 spark->pos.vz = g_MagicMeteorQuad->v[2].vz;
@@ -204,7 +204,7 @@ void MagicUpdateMeteor(void) {
     }
 }
 
-void MagicSpawnKujataMeteors(void) {
+void MagicSpawnMeteors(void) {
     KujataMeteorEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataMeteorEffect* child;
     s32 i;

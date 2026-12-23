@@ -14,7 +14,7 @@ typedef struct {
 
 extern IfleetFlameEffect g_BattleEffectSlots[];
 
-void MagicDrawIfleetFlame(void) {
+void MagicDrawFlame(void) {
     IfleetFlameEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     g_MagicFlameMat.t[0] = slot->pos.vx;
@@ -35,14 +35,14 @@ void MagicDrawIfleetFlame(void) {
     }
 }
 
-void MagicSpawnIfleetFlames(void) {
+void MagicSpawnFlames(void) {
     IfleetFlameEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     IfleetFlameEffect* child;
     s32 i;
 
     if (!g_BattlePaused) {
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIfleetFlame)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
             child->pos.vx = rand() % 6000 - 3000;
             child->pos.vz = rand() % 10000;
             child->scaleX = rand() % 0x1000 + 0x1800;

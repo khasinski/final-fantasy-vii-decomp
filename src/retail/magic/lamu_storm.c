@@ -227,7 +227,7 @@ void MagicSetTargetShake(s32 distance) {
     }
 }
 
-void MagicUpdateLamu(void) {
+void MagicUpdateAttack(void) {
     MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicLamuEffect* child;
     MagicModelEvent* event;
@@ -382,7 +382,7 @@ void MagicStart(s32 targets, s32 caster) {
             g_MagicTargetPos[i] = g_BattleModels[i].rootTrans;
         }
     }
-    BattleEffectRegister(MagicUpdateLamu);
+    BattleEffectRegister(MagicUpdateAttack);
     if (rand() & 0x100) {
         MagicSpawnCamera(g_MagicCameraScript1, &g_MagicScene, caster);
     } else {

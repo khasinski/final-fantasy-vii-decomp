@@ -3,7 +3,7 @@
 
 extern KujataEffect g_BattleEffectSlots[];
 
-void MagicDrawKujataWhirl(void) {
+void MagicDrawWhirl(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
     s32 t;

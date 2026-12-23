@@ -59,7 +59,7 @@ void MagicUpdatePillar(void) {
     }
 }
 
-void MagicSpawnKujataPillars(void) {
+void MagicSpawnPillars(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataEffect* child;
     s32 angle;

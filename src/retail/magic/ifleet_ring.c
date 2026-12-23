@@ -12,7 +12,7 @@ typedef struct {
 
 extern IfleetRingEffect g_BattleEffectSlots[];
 
-void MagicDrawIfleetRing(void) {
+void MagicDrawRing(void) {
     IfleetRingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
     s32 angle;

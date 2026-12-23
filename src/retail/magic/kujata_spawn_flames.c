@@ -42,14 +42,14 @@ void MagicUpdateFlame(void) {
         }
         MagicSpawnSmoke(&slot->pos);
     }
-    MagicSetBillboardAt(&slot->pos, 0x2800, 0);
+    MagicSetSpriteMatrix(&slot->pos, 0x2800, 0);
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
     }
 }
 
-void MagicSpawnKujataFlames(void) {
+void MagicSpawnFlames(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataEffect* child;
     s32 angle;

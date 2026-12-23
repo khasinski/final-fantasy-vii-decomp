@@ -18,13 +18,13 @@ extern s16 g_MagicCameraScript[];
 void MagicFadeStageOut(void);
 void MagicFadeStageIn(void);
 void MagicSpawnFires(void);
-void MagicSpawnHadesWaves(void);
-void MagicSpawnHadesMist(void);
+void MagicSpawnWaves(void);
+void MagicSpawnMist(void);
 void MagicSpawnPillars(void);
-void MagicSpawnHadesPot(void);
+void MagicSpawnPot(void);
 void MagicSpawnRibbons(void);
 void MagicSpawnLightRing(void);
-void MagicSpawnHadesModel(void);
+void MagicSpawnModel(void);
 void MagicSpawnBursts(void);
 void MagicStartBlast(void);
 void MagicStartStageSparks(void);
@@ -49,13 +49,13 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 5) < 40) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnFires);
-                BattleEffectRegister(MagicSpawnHadesWaves);
+                BattleEffectRegister(MagicSpawnWaves);
                 BattleAkaoCommand(0x22, 0x40, 0x294, 0x295, 0x296);
             }
         } else if ((frame -= 40) < 10) {
         } else if ((frame -= 10) < 60) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnHadesMist);
+                BattleEffectRegister(MagicSpawnMist);
             }
         } else if ((frame -= 60) < 60) {
             if (frame == 0) {
@@ -63,7 +63,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 60) < 30) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnHadesPot);
+                BattleEffectRegister(MagicSpawnPot);
             }
             if (frame == 3) {
                 BattleAkaoCommand(0x22, 0x40, 0x297, 0x298, 0x299);
@@ -73,7 +73,7 @@ void MagicUpdateSequence(void) {
                 g_MagicRibbonCount = 0;
                 BattleEffectRegister(MagicSpawnRibbons);
                 BattleEffectRegister(MagicSpawnLightRing);
-                BattleEffectRegister(MagicSpawnHadesModel);
+                BattleEffectRegister(MagicSpawnModel);
             }
         } else if ((frame -= 30) < 48) {
             if (frame == 41) {

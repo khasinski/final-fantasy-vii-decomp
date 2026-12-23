@@ -15,7 +15,7 @@ void MagicDrawCrystal(void) {
     frame = slot->frame;
     if (frame < 15) {
         t = (frame << 12) / 15;
-        eased = 0x1000 - MagicEaseZero(t, -0x2FF);
+        eased = 0x1000 - MagicEaseCamera(t, -0x2FF);
         if (t < 0x800) {
             fade = 0x800 - t;
         } else {
@@ -44,7 +44,7 @@ void MagicDrawCrystal(void) {
             frame -= 20;
             if (frame < 20) {
                 t = (frame << 12) / 20;
-                eased = MagicEaseZero(t, 0x2FF);
+                eased = MagicEaseCamera(t, 0x2FF);
                 if (t < 0x800) {
                     fade = 0;
                 } else {

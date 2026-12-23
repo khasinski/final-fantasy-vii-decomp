@@ -29,7 +29,7 @@ void MagicDrawIceBurst(void) {
 
     SetFarColor(0, 0, 0);
     g_MagicIceBurstModel.color = fade;
-    MagicSetBillboardAt(&slot->pos, scale, 0);
+    MagicSetSpriteMatrix(&slot->pos, scale, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicIceBurstModel, &g_cDb->otFront[1], 0, g_BattlePrim);
 
     if (!g_BattlePaused) {

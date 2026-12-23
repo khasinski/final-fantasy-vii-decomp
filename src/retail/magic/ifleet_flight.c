@@ -65,7 +65,7 @@ void MagicMoveIfrit(void) {
 }
 
 // The fire around him while he draws back and dives. It flickers, and spins faster and faster.
-void MagicDrawIfleetFireball(void) {
+void MagicDrawFireball(void) {
     IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 fade = ((slot->frame & 1) == 0) << 11;
     s32 frame = slot->frame;

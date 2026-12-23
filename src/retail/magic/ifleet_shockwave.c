@@ -12,7 +12,7 @@ typedef struct {
 
 extern IfleetShockEffect g_BattleEffectSlots[];
 
-void MagicDrawIfleetShockwave(void) {
+void MagicDrawShockwave(void) {
     IfleetShockEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX* scratch = (MATRIX*)0x1F800000;
     s32 frame = slot->frame;

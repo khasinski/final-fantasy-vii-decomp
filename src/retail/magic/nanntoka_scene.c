@@ -83,7 +83,7 @@ extern s32 g_MagicHitTargets;
 extern u8 g_BattleStageHideFlags;
 
 void MagicDrawFlash(void);
-void MagicSelectScene(s32 scene);
+void MagicCopyScreen(s32 otz);
 
 void MagicDrawPlanet(void) {
     SVECTOR angles;
@@ -191,7 +191,7 @@ void MagicDrawCloud(void) {
         if (g_MagicCloudsLeft != 0) {
             BattleEffectRegister(MagicDrawFlash);
             g_MagicCloudsLeft = 0;
-            MagicSelectScene(6);
+            MagicCopyScreen(6);
         }
     }
     if (!g_BattlePaused) {

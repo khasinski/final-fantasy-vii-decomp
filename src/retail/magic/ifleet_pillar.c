@@ -9,7 +9,7 @@ typedef struct {
 
 extern IfleetPillarEffect g_BattleEffectSlots[];
 
-void MagicDrawIfleetPillar(void) {
+void MagicDrawPillar(void) {
     IfleetPillarEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX* scratch = (MATRIX*)0x1F800000;
     s32 frame = slot->frame;

@@ -9,7 +9,7 @@ typedef struct {
 
 extern KujataBodyEffect g_BattleEffectSlots[];
 
-void MagicStepKujataRamp(void) {
+void MagicUpdateRamp(void) {
     KujataBodyEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     if (!g_BattlePaused) {
@@ -24,7 +24,7 @@ void MagicStepKujataRamp(void) {
     }
 }
 
-void MagicDrawKujataBody(void) {
+void MagicDrawBody(void) {
     KujataBodyEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     CompMatrix(&g_MagicView, &g_MagicBodyMat, g_MagicBodyWork);

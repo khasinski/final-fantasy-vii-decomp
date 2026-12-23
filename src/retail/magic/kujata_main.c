@@ -17,7 +17,7 @@ typedef union {
 extern KujataEffect g_BattleEffectSlots[];
 
 // The whole summon, one act after another.
-void MagicUpdateKujataMain(void) {
+void MagicUpdateAttack(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataEffect* child;
     KujataEvent* event;
@@ -25,7 +25,7 @@ void MagicUpdateKujataMain(void) {
     s32 frame;
     s32 i;
 
-    CompMatrix(&g_BattleWorldView.m, &g_MagicStartMat, &g_MagicView);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = slot->frame;
         if (frame < 5) {
@@ -34,11 +34,11 @@ void MagicUpdateKujataMain(void) {
                 g_BattleStageFarColor.g = 0x40;
                 g_BattleStageFarColor.b = 0;
                 BattleFixedPointRampUpdateInit(0xA00, 5);
-                BattleEffectRegister(MagicStepKujataRamp);
+                BattleEffectRegister(MagicUpdateRamp);
             }
         } else if ((frame -= 5) < 10) {
             if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnKujataMeteors)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnMeteors)];
                 child->state = 10; // how many
                 BattleEffectRegister(MagicGatherCrystal);
                 BattleEffectRegister(MagicSpawnFlashStars);
@@ -74,17 +74,17 @@ void MagicUpdateKujataMain(void) {
             }
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawKujataWhirl)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWhirl)];
                 child->pos.vx = child->pos.vy = child->pos.vz = 0;
                 child->rot.vx = child->rot.vy = child->rot.vz = 0;
-                BattleEffectRegister(MagicSpawnKujataPillars);
-                BattleEffectRegister(MagicSpawnKujataBoltFlashes);
+                BattleEffectRegister(MagicSpawnPillars);
+                BattleEffectRegister(MagicSpawnBoltFlashes);
             }
         } else if ((frame -= 30) < 25) {
             if (frame == 0) {
                 MagicStartColorLerp(&g_MagicStageColors[2], 5);
                 MagicResetSmoke();
-                BattleEffectRegister(MagicSpawnKujataFlames);
+                BattleEffectRegister(MagicSpawnFlames);
             }
             if (frame == 1) {
                 BattleEffectRegister(MagicDrawSmoke);
@@ -108,28 +108,28 @@ void MagicUpdateKujataMain(void) {
             }
         } else if ((frame -= 25) < 15) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawKujataSphere);
-                BattleEffectRegister(MagicSpawnKujataBolts);
+                BattleEffectRegister(MagicDrawSphere);
+                BattleEffectRegister(MagicSpawnBolts);
             }
             if (frame == 14) {
                 event = (KujataEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                SetRotMatrix(&g_MagicStartMat);
-                SetTransMatrix(&g_MagicStartMat);
+                SetRotMatrix(&g_MagicPlace);
+                SetTransMatrix(&g_MagicPlace);
                 RotTrans(&g_MagicBodyStart, &g_MagicBodyStartWork->pos, &g_MagicBodyStartWork->flag);
                 event->start.Pos.vx = g_MagicBodyStartWork->pos.vx;
                 event->start.Pos.vy = g_MagicBodyStartWork->pos.vy;
                 event->start.Pos.vz = g_MagicBodyStartWork->pos.vz;
-                event->start.RotY = g_MagicStartRot.vy + 0x800;
+                event->start.RotY = g_MagicPlaceAngle.vy + 0x800;
                 g_BattleModels[KUJATA_ACTOR].scale = 0xD00;
             }
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawKujataBody);
+                BattleEffectRegister(MagicDrawBody);
                 BattleFixedPointRampUpdateInit(0, 10);
             }
         } else if ((frame -= 30) < 45) {
             if (frame == 0) {
-                BattleEffectRegister(MagicKujataWave);
+                BattleEffectRegister(MagicUpdateWave);
                 MagicAnimationRegister(0x3F0, 0, 0, MagicStartFloatOnWave);
             }
             if (frame == 8) {

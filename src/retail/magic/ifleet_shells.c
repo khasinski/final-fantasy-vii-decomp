@@ -8,7 +8,7 @@ extern SVECTOR g_MagicShellAngles;
 void ScaleMatrixL(MATRIX* matrix, VECTOR* scale);
 
 // Two shells of fire around Ifrit, which rise, then grow and fade out.
-void MagicDrawIfleetShells(void) {
+void MagicDrawShells(void) {
     IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX* scratch = (MATRIX*)0x1F800000;
     VECTOR* inner = (VECTOR*)0x1F800020;

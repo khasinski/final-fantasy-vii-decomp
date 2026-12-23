@@ -25,7 +25,7 @@ void MagicDrawBoltFlash(void) {
         }
     }
 
-    MagicSetBillboardAt(&slot->pos, (s16)scale, 0);
+    MagicSetSpriteMatrix(&slot->pos, (s16)scale, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicBoltFlashModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -33,7 +33,7 @@ void MagicDrawBoltFlash(void) {
     }
 }
 
-void MagicSpawnKujataBoltFlashes(void) {
+void MagicSpawnBoltFlashes(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataEffect* child;
     s32 angle;

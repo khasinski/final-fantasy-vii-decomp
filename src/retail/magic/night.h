@@ -47,6 +47,6 @@ void MagicWrapPillar(void* work);
 
 
 void MagicDrawSoul(void);
-void MagicUpdateNight(void);
+void MagicUpdateAttack(void);
 
 #endif

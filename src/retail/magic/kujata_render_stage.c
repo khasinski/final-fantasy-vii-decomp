@@ -40,10 +40,10 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(rect->w / 2, rect->h / 2);
 
-    if (g_MagicWaveFlip == 0) {
-        g_MagicPitMat.t[2] = g_MagicWaveZ - 5000;
+    if (g_MagicPlaceAngle.vy == 0) {
+        g_MagicPitMat.t[2] = g_MagicPlace.t[2] - 5000;
     } else {
-        g_MagicPitMat.t[2] = g_MagicWaveZ + 5000;
+        g_MagicPitMat.t[2] = g_MagicPlace.t[2] + 5000;
     }
     CompMatrix(mat, &g_MagicPitMat, &pit);
     SetRotMatrix(&pit);
