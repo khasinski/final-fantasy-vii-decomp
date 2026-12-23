@@ -23281,6 +23281,12 @@
           "MagicUpdateMistB": "0x801b5310",
           "g_MagicMistParticles": "0x801f1240"
         }
+      },
+      "hades_hold_mask": {
+        "size": 76,
+        "addresses": {
+          ".text": "0x801b45b4"
+        }
       }
     },
     "magic_hado": {
@@ -28059,6 +28065,20 @@
           "g_MagicPageTask": "0x801dbef4",
           "g_MagicTexture": "0x801b2234"
         }
+      },
+      "nanntoka_clear": {
+        "size": 40,
+        "addresses": {
+          ".text": "0x801b20ec",
+          "g_MagicParticles": "0x801e0ea0"
+        }
+      },
+      "nanntoka_copy_screen": {
+        "size": 436,
+        "addresses": {
+          ".text": "0x801b008c",
+          "g_MagicPrimBuffer": "0x801dbef0"
+        }
       }
     },
     "magic_napalm": {
@@ -29292,6 +29312,29 @@
           "g_MagicWave": "0x801ec79c",
           "g_MagicWaveAngles": "0x801ec7a8",
           "g_MagicWaveWork": "0x801ec7b0"
+        }
+      },
+      "phoenix_wave_height": {
+        "size": 112,
+        "addresses": {
+          ".text": "0x801b3960",
+          "g_MagicPhoenixGrid": "0x801ec98c"
+        }
+      },
+      "phoenix_render_target": {
+        "size": 628,
+        "addresses": {
+          ".text": "0x801b3384",
+          "MagicDrawModelPrims": "0x801b122c",
+          "g_MagicClearTile": "0x801ec804",
+          "g_MagicDrawArea": "0x801ec934",
+          "g_MagicDrawEnv": "0x801ec8f4",
+          "g_MagicDrawOffset": "0x801ec940",
+          "g_MagicDrawOffsetPos": "0x801ec94c",
+          "g_MagicStageDir": "0x801ec54a",
+          "g_MagicStageMat": "0x801ec7c4",
+          "g_MagicStageModel": "0x801ec7b4",
+          "g_MagicStageOrigin": "0x801ec53c"
         }
       }
     },
@@ -30977,6 +31020,31 @@
           "g_MagicPrimBuf1": "0x801d47ac",
           "g_MagicTargetMask": "0x801e07b4",
           "g_MagicTimData": "0x801b67c8"
+        }
+      },
+      "satan_read_val": {
+        "size": 60,
+        "addresses": {
+          ".text": "0x801b2898",
+          "g_MagicSatanLookup": "0x801e7e16"
+        }
+      },
+      "satan_wait_flag": {
+        "size": 92,
+        "addresses": {
+          ".text": "0x801b3a78",
+          "g_MagicSatanFlags": "0x801e1a10"
+        }
+      },
+      "satan_render_mesh": {
+        "size": 188,
+        "addresses": {
+          ".text": "0x801b226c",
+          "MagicSatanMeshPass1": "0x801b1e60",
+          "MagicSatanMeshPass2": "0x801b2048",
+          "g_MagicSatanCount": "0x801e4d3c",
+          "g_MagicSatanFlags2": "0x801e4b44",
+          "g_MagicSatanNodes": "0x801e4d40"
         }
       }
     },
@@ -33209,6 +33277,36 @@
           "g_MagicTexEnd": "0x801f3d48",
           "g_MagicTexture": "0x801d3900"
         }
+      },
+      "tifa_flip": {
+        "size": 104,
+        "addresses": {
+          ".text": "0x801b0020",
+          "g_MagicFlipSlot": "0x801f3d54",
+          "g_MagicPrimBase": "0x801f3d4c",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_first_target": {
+        "size": 68,
+        "addresses": {
+          ".text": "0x801bcd54"
+        }
+      },
+      "tifa_flash_orb": {
+        "size": 400,
+        "addresses": {
+          ".text": "0x801b2980",
+          "MagicTifaDrawOrb": "0x801b1a38"
+        }
+      },
+      "tifa_charge_orb": {
+        "size": 460,
+        "addresses": {
+          ".text": "0x801bb568",
+          "MagicTifaDrawOrb2": "0x801b18c4",
+          "g_MagicTifaChargePos": "0x801f5360"
+        }
       }
     },
     "magic_timedmg": {
@@ -34123,6 +34221,31 @@
           "g_MagicSummonWork": "0x801ef2f8",
           "g_MagicTargets": "0x801efc88",
           "g_MagicTexture": "0x801b3bf8"
+        }
+      },
+      "vahamut_spark_line": {
+        "size": 556,
+        "addresses": {
+          ".text": "0x801b25e4",
+          "MagicEase": "0x801b01c0",
+          "g_MagicVahamutCameraMat": "0x801efc68",
+          "g_MagicVahamutLineWork": "0x801ef1cc",
+          "g_MagicVahamutOrigin": "0x801db950"
+        }
+      },
+      "vahamut_spawn_sparks": {
+        "size": 352,
+        "addresses": {
+          ".text": "0x801b2810",
+          "MagicVahamutSparkLine": "0x801b25e4"
+        }
+      },
+      "vahamut_spawn_streaks": {
+        "size": 556,
+        "addresses": {
+          ".text": "0x801b2238",
+          "MagicVahamutStreak": "0x801b2170",
+          "g_MagicVahamutStreakMat": "0x801eee80"
         }
       }
     },
