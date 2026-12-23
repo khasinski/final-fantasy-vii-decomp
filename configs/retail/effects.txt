@@ -246,14 +246,14 @@ tifa dispatch_data geometry variants_combo world_line tifa_poly_g3 tifa_poly_ft 
 timedmg dispatch timedmg_clock timedmg_start timedmg_mesh timedmg_ring timedmg_ripple
 titan camera dispatch_data duration ease script model_prims_plain_o titan_shards titan_plate titan_shake titan_start titan_render_ground titan_pit
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
-toboe dispatch flip pulse onpa_ring toboe_star
+toboe dispatch flip pulse onpa_ring toboe_star toboe
 todo dispatch select todo
 tornado dispatch launch_90 tornado
 toybox geometry select variants toybox
 trainn dispatch select trainn
 triangle dispatch endpoints flip pulse_16 triangle triangle_flight triangle_start
 tsol dispatch_data select tsol
-tsurara dispatch drift_small tsurara_attack
+tsurara dispatch drift_small tsurara_attack tsurara
 tupon camera dispatch_data duration model_prims script_gospel sprite tupon_particles tupon_fade kujata_ground_wave render_target tupon_dust tupon_far_color tupon_spawn_rocks tupon_tube tupon_twin_flare tupon_whirl tupon_debris tupon_fall tupon_flip tupon_sequence tupon_summon
 utagoe dispatch select utagoe_song
 vahamut camera dispatch_data duration ease script shake sprite vahamut_beam vahamut_charge vahamut_sky vahamut_start
@@ -262,7 +262,7 @@ vahamut2 camera dispatch_data duration ease model_prims script shake_depth sprit
 veget flip_large launch_0 veget
 w_wind flip_large w_wind w_wind_start
 wall dispatch flip_large wall wall_start
-wep3 dispatch select geometry_272 wep3_update trail_272
+wep3 dispatch select geometry_272 wep3_update wep3 trail_272
 wep4 dispatch select wep4 wep4_spray wep4_update wep4_extent
 whirl dispatch launch_90 whirl
 wlaser dispatch flip sequence_geki wlaser
