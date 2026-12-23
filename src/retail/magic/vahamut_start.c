@@ -19,7 +19,7 @@ void MagicUpdateScene(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     VahamutEffect* wave;
     VahamutEffect* child;
-    LoadFileEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -52,8 +52,8 @@ void MagicUpdateScene(void) {
             }
         } else if ((frame -= 60) < 55) {
             if (frame == 0) {
-                event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->file = 0;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = 0;
                 event->buffer = g_MagicTexture;
             }
             if (frame == 54) {
@@ -134,7 +134,7 @@ void MagicUpdateScene(void) {
 void MagicMoveSummon(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 t;
 
@@ -144,12 +144,12 @@ void MagicMoveSummon(void) {
             // not there yet
         } else if ((frame -= 84) < 60) {
             if (frame == 0) {
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, g_MagicSummonWork);
-                event->Pos.vx = g_MagicSummonWork->vx + g_MagicPlace.t[0];
-                event->Pos.vy = g_MagicSummonWork->vy + g_MagicPlace.t[1];
-                event->Pos.vz = g_MagicSummonWork->vz + g_MagicPlace.t[2];
-                event->RotY = g_MagicPlaceAngle.vy + 0x800;
+                event->pos.vx = g_MagicSummonWork->vx + g_MagicPlace.t[0];
+                event->pos.vy = g_MagicSummonWork->vy + g_MagicPlace.t[1];
+                event->pos.vz = g_MagicSummonWork->vz + g_MagicPlace.t[2];
+                event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
                 g_BattleModels[EFFECT_MODEL_SLOT].scale = 0xC00;
             }
             t = MagicEaseCamera((frame << 12) / 60, 0x280);

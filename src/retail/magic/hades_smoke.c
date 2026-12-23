@@ -102,18 +102,18 @@ void MagicStartSmoke(void) {
 // Puts the model of Hades on the stage, facing the targets.
 void MagicSpawnModel(void) {
     HadesSmokeEffect* slot;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 z;
 
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->smoke;
         if (slot->frame == 26) {
-            event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->Pos.vx = 0;
-            event->Pos.vy = -440;
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = 0;
+            event->pos.vy = -440;
             z = g_MagicStageMat.t[2];
-            event->Pos.vz = g_MagicStageRot.vy != 0 ? z - 875 : z + 875;
-            event->RotY = g_MagicStageRot.vy;
+            event->pos.vz = g_MagicStageRot.vy != 0 ? z - 875 : z + 875;
+            event->u.rotY = g_MagicStageRot.vy;
             g_BattleModels[EFFECT_MODEL_SLOT].scale = 0xE00;
             BattleEffectRegister(MagicStartSmoke);
             slot->startFrame = EFFECT_DONE;

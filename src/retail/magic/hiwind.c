@@ -193,7 +193,7 @@ void MagicDrawBlast(void) {
 void MagicUpdateRaid(void) {
     MagicBombEffect* effect = CURRENT_EFFECT;
     MagicBombEffect* child;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s32 slot;
     s16 hit;
     SVECTOR unused; // the original reserves this space
@@ -237,10 +237,10 @@ void MagicUpdateRaid(void) {
     }
     if (((effect->frame >= 69 && effect->frame < 96) || (effect->frame >= 111 && effect->frame < 138)) &&
         effect->frame % 3 == 0) {
-        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         hit = g_MagicHits;
         slot = g_BattleTargetSlots[hit];
-        event->hit = hit;
+        event->u.hit = hit;
         g_MagicHits++;
         event->target = slot;
     }

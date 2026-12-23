@@ -725,7 +725,7 @@ void MagicDrawSmoke(void) {
 void MagicUpdateAttack(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
     IfleetEffect* child;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -748,11 +748,11 @@ void MagicUpdateAttack(void) {
         }
     } else if ((frame -= COCOON_LENGTH) < APPEAR_LENGTH) {
         if (frame == 0) {
-            event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->Pos.vx = g_MagicPlace.t[0];
-            event->Pos.vy = g_MagicPlace.t[1];
-            event->Pos.vz = g_MagicPlace.t[2];
-            event->RotY = g_MagicPlaceAngles.vy ^ 0x800;
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = g_MagicPlace.t[0];
+            event->pos.vy = g_MagicPlace.t[1];
+            event->pos.vz = g_MagicPlace.t[2];
+            event->u.rotY = g_MagicPlaceAngles.vy ^ 0x800;
             BattleEffectRegister(MagicDrawPillar);
             BattleEffectRegister(MagicDrawShells);
             BattleEffectRegister(MagicMoveIfrit);

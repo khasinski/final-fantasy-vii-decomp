@@ -272,7 +272,7 @@ void MagicUpdateRiva(void) {
     SVECTOR offset;
     MagicRivaEffect* effect = CURRENT_EFFECT;
     MagicRivaEffect* child;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
     s32 angle;
@@ -325,11 +325,11 @@ void MagicUpdateRiva(void) {
                 }
                 BattleEffectRegister(MagicUpdateSplashes);
                 g_MagicPulseEffect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                event->Pos.vx = 0;
-                event->Pos.vy = 0;
-                event->Pos.vz = g_MagicScene.t[2];
-                event->RotY = g_MagicSceneRotation.vy + 0x800;
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event->pos.vx = 0;
+                event->pos.vy = 0;
+                event->pos.vz = g_MagicScene.t[2];
+                event->u.rotY = g_MagicSceneRotation.vy + 0x800;
             }
         } else if ((frame -= BURST_LENGTH) < APPEAR_LENGTH) {
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cho_kyu.h"
 
-extern MagicFlashEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 
@@ -11,7 +11,7 @@ void MagicDrawRing(void) {
     MATRIX turn;
     s32 flag;
     s16 i;
-    MagicFlashEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     for (i = 0; i < 3; i++) {
         matrix.m[2][i] = 0;

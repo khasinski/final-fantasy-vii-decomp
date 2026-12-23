@@ -4,12 +4,6 @@
 #define TUBE_NODES 16
 #define TUBE_SIDES 16
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} TuponTubeEffect;
-
 // One node of the line through the middle of the whirlwind.
 typedef struct {
     SVECTOR pos;
@@ -32,7 +26,7 @@ typedef struct {
     s32 flag;
 } TuponTubeDrawWork;
 
-extern TuponTubeEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern s32 g_MagicTubeFlip;
 extern TuponTubeDrawWork* g_MagicTubeDrawWork;
 extern SVECTOR g_MagicTubeSway;
@@ -209,7 +203,7 @@ void MagicMoveTuponTube(s32 height, s32 radius, s32 sway, s32 phase) {
 
 // The whirlwind under the targets grows, stays and fades out.
 void MagicUpdateTuponTube(void) {
-    TuponTubeEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 height;
     s32 radius;
     s32 sway;

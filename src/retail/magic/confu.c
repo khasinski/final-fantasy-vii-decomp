@@ -144,13 +144,13 @@ void MagicSpawnStars(void) {
 // The version for a group: the doll only shows itself above it.
 void MagicUpdateGroup(void) {
     MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 i;
 
     if (effect->frame == 1) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19F);
     } else if (effect->frame == GROUP_LEAVE_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
@@ -196,7 +196,7 @@ s32 MagicGetFallTime(s32 height, s32 velocity, s32 gravity, s32 floor) {
 void MagicUpdateDoll(void) {
     MagicHopEffect* effect = (MagicHopEffect*)CURRENT_EFFECT;
     MagicOrbitEffect* child;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     VECTOR delta;
     VECTOR unused[2]; // the original reserves this space
     SVECTOR unused2; // the original reserves this space
@@ -206,9 +206,9 @@ void MagicUpdateDoll(void) {
 
     switch (effect->state) {
     case HOP_APPEAR:
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle;
         effect->state = HOP_RISE;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A1);
         break;

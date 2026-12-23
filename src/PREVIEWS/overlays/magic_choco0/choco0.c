@@ -636,7 +636,7 @@ static void Choco0RenderSwirlEyes(void) {
 static void Choco0AnimationUpdate(void) {
     Choco0Data* effect;
     Choco0Data* child;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -648,11 +648,11 @@ static void Choco0AnimationUpdate(void) {
     frame = effect->AnimationFrame;
     if (frame < 5) {
         if (frame == 4) {
-            event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->Pos.vx = 0;
-            event->Pos.vy = 0;
-            event->Pos.vz = choco0_scene_matrix.t[2] - 15000;
-            event->RotY = choco0_scene_rot.vy + 0x800;
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = 0;
+            event->pos.vy = 0;
+            event->pos.vz = choco0_scene_matrix.t[2] - 15000;
+            event->u.rotY = choco0_scene_rot.vy + 0x800;
         }
     } else if ((frame -= 5) < 20) {
         if (frame == 0) {

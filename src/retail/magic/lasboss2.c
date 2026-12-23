@@ -335,7 +335,7 @@ void MagicDrawStars(void) {
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
     MagicSceneEffect* child;
-    LoadFileEvent* event;
+    BattleEvent* event;
     s16 i;
     SVECTOR unused[6]; // the original reserves this space
 
@@ -349,8 +349,8 @@ void MagicUpdateScene(void) {
             g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
         }
         // The pictures of the flight are loaded while the sky gathers.
-        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->file = 27;
+        event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->u.file = 27;
         event->buffer = g_MagicTexture;
     }
     if (effect->frame == 10) {

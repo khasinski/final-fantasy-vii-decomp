@@ -32,7 +32,7 @@ typedef struct {
     s16 pad1A[3];
 } MagicDrop;
 
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
+#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
 
 typedef struct {
     s16 r;

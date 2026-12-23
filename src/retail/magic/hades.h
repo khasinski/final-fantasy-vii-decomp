@@ -148,12 +148,6 @@ typedef struct {
 typedef struct {
     s16 startFrame;
     s16 frame;
-    s16 pad04[14];
-} HadesBaseEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
     SVECTOR center;
     s16 pad0C[10];
 } HadesSequenceEffect;
@@ -303,7 +297,7 @@ typedef struct {
 
 // The slot of an effect, by what it does
 typedef union {
-    HadesBaseEffect base;
+    EffectSlot base;
     HadesSequenceEffect sequence;
     HadesFogEffect fog;
     HadesHitEffect hit;
