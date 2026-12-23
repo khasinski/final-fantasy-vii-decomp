@@ -23542,12 +23542,6 @@
       }
     },
     "magic_spark": {
-      "geometry": {
-        "size": 1048,
-        "addresses": {
-          ".text": "0x801b0078"
-        }
-      },
       "select": {
         "size": 84,
         "addresses": {
@@ -23555,6 +23549,55 @@
           "g_MagicPageTask": "0x801e39b8",
           "g_MagicPages": "0x801cb9b4",
           "g_MagicPrimBuffer": "0x801e39b4"
+        }
+      },
+      "dispatch_null": {
+        "size": 36,
+        "addresses": {
+          ".text": "0x801b0054",
+          "MagicStart": "0x801b2200"
+        }
+      },
+      "geometry": {
+        "size": 1048,
+        "addresses": {
+          ".text": "0x801b0078"
+        }
+      },
+      "spark_flash": {
+        "size": 624,
+        "addresses": {
+          ".text": "0x801b0490",
+          "g_MagicFlashModel": "0x801cb384",
+          "g_MagicFlashScales": "0x801cb970",
+          "g_MagicGlowModel": "0x801cadc8",
+          "g_MagicPrimBuffer": "0x801e39b4"
+        }
+      },
+      "spark": {
+        "size": 6228,
+        "addresses": {
+          ".text": "0x801b0a38",
+          "MagicDrawFlash": "0x801b0490",
+          "MagicDrawGlow": "0x801b05ac",
+          "MagicDrawThread": "0x801b0700",
+          "MagicGetRotationAxis": "0x801b0078",
+          "MagicRotateAboutAxis": "0x801b0154",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicBeamEnd": "0x801cb990",
+          "g_MagicBeamFace": "0x801cb950",
+          "g_MagicBeamFront": "0x801cb940",
+          "g_MagicBeamStart": "0x801cb984",
+          "g_MagicMistSprite": "0x801cb9a8",
+          "g_MagicPageTask": "0x801e39b8",
+          "g_MagicPrimBuffer": "0x801e39b4",
+          "g_MagicSavedTrans": "0x801e39cc",
+          "g_MagicShakes": "0x801e3a1c",
+          "g_MagicSmokeSprite": "0x801cb99c",
+          "g_MagicSource": "0x801e39c0",
+          "g_MagicSourcePos": "0x801e39c4",
+          "g_MagicTargets": "0x801e39bc",
+          "g_MagicTexture": "0x801b228c"
         }
       }
     },

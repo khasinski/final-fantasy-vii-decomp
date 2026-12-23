@@ -229,7 +229,7 @@ smog2 dispatch flip
 southern cross_south dispatch flip sequence_south
 spade1 card card_begin card_motion dispatch geometry select
 spade2 card card_begin card_motion card_trigger dispatch geometry select
-spark geometry select
+spark select dispatch_null geometry spark_flash spark
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite
 stop clock_face clock_hand clock_rim clock_start dispatch select
 sumi flip
