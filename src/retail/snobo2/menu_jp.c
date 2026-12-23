@@ -195,21 +195,23 @@ void SnowDrawGhostMenu(s16 choice) {
 // A sign and the mode that takes it from its texture page. The signs get lighter and darker again every 16 frames.
 #define SNOW_DRAW_SIGN(level, position, texture, size)                                                                 \
     level = SNOW_GREY(level);                                                                                          \
-    sprite = (SnowSprite*)g_SnowPrim;                                                                              \
+    sprite = (SnowSprite*)g_SnowPrim;                                                                                  \
     SNOW_SET_TAG(sprite, 4);                                                                                           \
     sprite->colorCode = level | 0x66000000;                                                                            \
     sprite->xy = position;                                                                                             \
     sprite->uvClut = texture;                                                                                          \
     sprite->wh = size;                                                                                                 \
-    addPrim(&g_SnowOt[1], sprite);                                                                                    \
+    addPrim(&g_SnowOt[1], sprite);                                                                                     \
     sprite++;                                                                                                          \
-    SNOW_SET_TAG(sprite, 1);                                                                                           \
-    ((SnowDrawMode*)sprite)->mode = 0xE1000498;                                                                        \
-    addPrim(&g_SnowOt[1], sprite);                                                                                    \
-    g_SnowPrim = (u8*)((SnowDrawMode*)sprite + 1)
+    mode = (SnowDrawMode*)sprite;                                                                                      \
+    SNOW_SET_TAG(mode, 1);                                                                                             \
+    mode->mode = 0xE1000498;                                                                                           \
+    addPrim(&g_SnowOt[1], mode);                                                                                       \
+    g_SnowPrim = (u8*)(mode + 1)
 
 void SnowDrawBonusRing(u32 frame) {
     SnowSprite* sprite;
+    SnowDrawMode* mode;
     u32 level = frame & 0xF;
 
     if (level > 8) {
@@ -221,6 +223,7 @@ void SnowDrawBonusRing(u32 frame) {
 
 void SnowDrawFinishBanner(u32 frame) {
     SnowSprite* sprite;
+    SnowDrawMode* mode;
     u32 level = frame & 0xF;
 
     if (level > 8) {
@@ -232,6 +235,7 @@ void SnowDrawFinishBanner(u32 frame) {
 
 void SnowDrawBonusStars(u32 frame) {
     SnowSprite* sprite;
+    SnowDrawMode* mode;
     u32 level = frame & 0xF;
 
     if (level > 8) {
@@ -244,6 +248,7 @@ void SnowDrawBonusStars(u32 frame) {
 void SnowDrawCoursePicture(s32 course) {
     SnowPicture* picture;
     SnowSprite* sprite;
+    SnowDrawMode* mode;
 
     sprite = (SnowSprite*)g_SnowPrim;
     picture = &g_SnowCoursePictures[course];
@@ -254,10 +259,11 @@ void SnowDrawCoursePicture(s32 course) {
     sprite->wh = picture->wh;
     addPrim(&g_SnowOt[1], sprite);
     sprite++;
-    SNOW_SET_TAG(sprite, 1);
-    ((SnowDrawMode*)sprite)->mode = picture->mode;
-    addPrim(&g_SnowOt[1], sprite);
-    g_SnowPrim = (u8*)((SnowDrawMode*)sprite + 1);
+    mode = (SnowDrawMode*)sprite;
+    SNOW_SET_TAG(mode, 1);
+    mode->mode = picture->mode;
+    addPrim(&g_SnowOt[1], mode);
+    g_SnowPrim = (u8*)(mode + 1);
 }
 
 // Darkens the whole screen.
