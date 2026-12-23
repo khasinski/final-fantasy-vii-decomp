@@ -113,6 +113,7 @@ src/retail/savemenu/title.c
 src/PREVIEWS/overlays/savemenu/savemenu.c
 src/retail/statmenu/statmenu.c
 src/PREVIEWS/overlays/statmenu/statmenu.c
+src/retail/field/field_bg.c
 src/retail/field/field_dialog.c
 src/retail/field/field_event.c
 src/retail/field/field_loop.c
@@ -203,20 +204,6 @@ src/PREVIEWS/overlays/field/field_model.c
 src/PREVIEWS/overlays/field/field_model_scale.c
 src/PREVIEWS/overlays/field/field_opcodes.c
 src/PREVIEWS/overlays/field/field_rain.c
-reference/ff7-decomp/src/field/field_arrow.c
-reference/ff7-decomp/src/field/field_battle.c
-reference/ff7-decomp/src/field/field_bg.c
-reference/ff7-decomp/src/field/field_camera.c
-reference/ff7-decomp/src/field/field_debug.c
-reference/ff7-decomp/src/field/field_dialog.c
-reference/ff7-decomp/src/field/field_entity.c
-reference/ff7-decomp/src/field/field_event.c
-reference/ff7-decomp/src/field/field_kawai_char_model.c
-reference/ff7-decomp/src/field/field_loop.c
-reference/ff7-decomp/src/field/field_main.c
-reference/ff7-decomp/src/field/field_model.c
-reference/ff7-decomp/src/field/field_opcodes.c
-reference/ff7-decomp/src/field/field_rain.c
 reference/ff7-decomp/src/main/110B8.c
 reference/ff7-decomp/src/main/144D8.c
 reference/ff7-decomp/src/main/14C70.c
@@ -240,4 +227,5 @@ reference/ff7-decomp/src/world/world2.c
 reference/ff7-decomp/src/brom/brom.c
 reference/ff7-decomp/src/ending/ending.c
 src/retail/field/field_files.c
+src/retail/field/field_model_files.c
 src/retail/world/world_files.c
