@@ -7,6 +7,11 @@
 #define FLASH_FRAMES 4
 #define FLAG_HIDDEN 1
 #define FLAG_LIFTED 0x10
+#ifdef RETAIL_JP
+#define LANDS(effect) (!(effect)->killed)
+#else
+#define LANDS(effect) 1
+#endif
 #define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)
 
 extern MagicTornadoParticle g_MagicSmoke[SMOKE_COUNT];
@@ -221,7 +226,7 @@ void MagicLiftTarget(void) {
         }
     }
     if (effect->frame >= 45) {
-        if (g_MagicLiftGroups[slot].delay > 0) {
+        if (LANDS(effect) && g_MagicLiftGroups[slot].delay > 0) {
             if (!effect->killed) {
                 burst = (MagicBurstEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
                 burst->pos = g_MagicSavedTrans[slot];
@@ -241,7 +246,9 @@ void MagicLiftTarget(void) {
                 for (i = 0; i < BURST_COUNT; i++) {
                     g_MagicBurst[slot][i].active = 0;
                 }
+#ifndef RETAIL_JP
                 BattleAkaoCommand(0x20, BattlePositionToStereoPan(&burst->pos), 0xA6);
+#endif
             }
             g_BattleModels[slot].rootTrans.vy = g_MagicSavedTrans[slot].vy;
             g_BattleModels[slot].rootRot = g_MagicSavedRot[slot];
@@ -262,6 +269,9 @@ void MagicLiftTarget(void) {
                     g_BattleModels[other].specialFlags &= ~FLAG_HIDDEN;
                 }
             }
+#ifdef RETAIL_JP
+            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&burst->pos), 0xA6);
+#endif
         }
         effect->startFrame = EFFECT_DONE;
     }

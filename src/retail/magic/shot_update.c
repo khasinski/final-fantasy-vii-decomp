@@ -42,9 +42,11 @@ void MagicUpdateShot(void) {
         }
     }
     if (++effect->frame == 40) {
+#ifndef RETAIL_JP
         if (--g_MagicShotCount == 0) {
             BattleFixedPointRampUpdateInit(0, 10);
         }
+#endif
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -55,7 +57,9 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
     effect->target = target;
+#ifndef RETAIL_JP
     g_MagicShotCount++;
+#endif
 }
 
 void MagicStart(s32 targetMask, s32 caster) {
@@ -63,7 +67,9 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targetMask, caster, 4, MagicAttachTarget);
     BattlePlaySoundAtActor(0x188, caster, 0x40);
+#ifndef RETAIL_JP
     g_MagicShotCount = 0;
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0xC00, 10);
+#endif
 }

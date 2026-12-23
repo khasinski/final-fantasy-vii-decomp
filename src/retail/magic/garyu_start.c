@@ -4,6 +4,11 @@
 
 #define PAGE_SIZE 0xE000
 #define FLAG_LOADED 0x40
+#ifdef RETAIL_JP
+#define IS_TARGET(i, mask) ((1 << (i)) & g_MagicTargets)
+#else
+#define IS_TARGET(i, mask) (mask = 1 << (i), g_MagicTargets & mask)
+#endif
 #define FLAG_LOADED_ALTERNATE 0x80
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 #define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)
@@ -115,8 +120,7 @@ void MagicUpdate(void) {
     }
     if (effect->frame == 95) {
         for (i = 0; i < TARGET_COUNT; i++) {
-            mask = 1 << i;
-            if (g_MagicTargets & mask) {
+            if (IS_TARGET(i, mask)) {
                 BattleQueueTargetImpact(i);
             }
         }
@@ -124,8 +128,7 @@ void MagicUpdate(void) {
     }
     if (effect->frame == 110 && !(g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
         for (i = 0; i < TARGET_COUNT; i++) {
-            mask = 1 << i;
-            if (g_MagicTargets & mask) {
+            if (IS_TARGET(i, mask)) {
                 BattleQueueTargetImpact(i);
             }
         }
@@ -165,7 +168,7 @@ void MagicWaitForFlag(void) {
 }
 
 void MagicFlipPage(void) {
-    g_MagicPrimBuffer = g_dbIndex ? g_MagicPages + PAGE_SIZE : g_MagicPages;
+    g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + PAGE_SIZE;
     if (g_MagicTornadoFlags < 0) {
         *g_MagicPageTask = EFFECT_DONE;
     }

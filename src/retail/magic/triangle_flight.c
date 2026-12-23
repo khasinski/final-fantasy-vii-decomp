@@ -1,6 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "triangle.h"
 
+#ifdef RETAIL_JP
+#define INNER_RING_SCALE 0x3000
+#define OUTER_RING_SCALE 0x5000
+#define RING_COLOR_STEP 4
+#else
+#define INNER_RING_SCALE 0x1800
+#define OUTER_RING_SCALE 0x2800
+#define RING_COLOR_STEP 6
+#endif
+
 extern void* g_BattlePrim;
 extern s16 g_MagicTriangleLevel;
 extern ModelRenderDesc g_MagicTriangle;
@@ -138,7 +148,7 @@ void MagicDrawRings(void) {
     angles.vy = effect->frame << 6;
     angles.vx = angles.vz = 0;
     RotMatrix(&angles, &matrix);
-    g_MagicRingScale.vx = g_MagicRingScale.vz = 0x1800;
+    g_MagicRingScale.vx = g_MagicRingScale.vz = INNER_RING_SCALE;
     ScaleMatrix(&matrix, &g_MagicRingScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = 0;
@@ -146,13 +156,13 @@ void MagicDrawRings(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicRing.color = g_MagicRingLevel * 6;
+    g_MagicRing.color = g_MagicRingLevel * RING_COLOR_STEP;
     g_MagicRing.model = g_MagicRingModels[effect->frame % 4];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     angles.vy = -effect->frame << 6;
     angles.vx = angles.vz = 0;
     RotMatrix(&angles, &matrix);
-    g_MagicRingScale.vx = g_MagicRingScale.vz = 0x2800;
+    g_MagicRingScale.vx = g_MagicRingScale.vz = OUTER_RING_SCALE;
     ScaleMatrix(&matrix, &g_MagicRingScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = 0;
@@ -160,7 +170,9 @@ void MagicDrawRings(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
+#ifndef RETAIL_JP
     g_MagicRing.model = g_MagicRingModels[(effect->frame + 2) % 4];
+#endif
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
@@ -220,9 +232,11 @@ void MagicUpdatePath(void) {
         child->velocity.vz = (effect->velocity.vz - child->pos.vz) / FLIGHT_FRAMES;
         child->angle = 0;
         child->scale = 0x6000;
+#ifndef RETAIL_JP
         g_BattleStageFarColor.r = 0x20;
         g_BattleStageFarColor.g = g_BattleStageFarColor.b = 8;
         BattleFixedPointRampUpdateInit(0x1000, 20);
+#endif
     }
     if (effect->frame == 38) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRings)];
@@ -233,6 +247,10 @@ void MagicUpdatePath(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
+#ifdef RETAIL_JP
+        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0x20;
+        BattleFixedPointRampUpdateInit(0x1000, 10);
+#endif
     }
     if (effect->frame == 60) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];

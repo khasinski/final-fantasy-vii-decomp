@@ -50,7 +50,9 @@ void MagicUpdate(void) {
     }
     effect->frame++;
     if (effect->frame == UPDATE_FRAMES) {
+#ifndef RETAIL_JP
         BattleFixedPointRampUpdateInit(0, 10);
+#endif
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -70,7 +72,9 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     MagicSortShards();
     BattlePlaySoundAtActor(0x18B, caster, 0x40);
+#ifndef RETAIL_JP
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
     g_BattleStageFarColor.b = 0x40;
     BattleFixedPointRampUpdateInit(0xE00, 30);
+#endif
 }

@@ -208,7 +208,7 @@ void MagicShapeTornado(s32 height, s32 width, s32 sway, s32 foot) {
         g_MagicSwayWork->point.vz = 0;
         ApplyMatrixSV(&g_MagicSwayWork->matrix, &g_MagicSwayWork->point, &g_MagicSwayWork->point);
         g_MagicTornadoLayers[layer].center.vx = g_MagicSwayWork->point.vx;
-        g_MagicTornadoLayers[layer].center.vy = (g_MagicSwayWork->point.vy >> 4) - ((height * up) >> 12);
+        g_MagicTornadoLayers[layer].center.vy = -((height * up) >> 12) + (g_MagicSwayWork->point.vy >> 4);
         g_MagicTornadoLayers[layer].center.vz = g_MagicSwayWork->point.vz;
         curve = rsin((up * 0x800) >> 12);
         for (i = 0; i < 1; i++) {
@@ -224,6 +224,7 @@ void MagicUpdateTornado(void) {
     MagicRockEffect* rock;
     MATRIX matrix;
     s32 frame;
+    s32 step;
     s32 level;
     s32 height;
     s32 width;
@@ -245,10 +246,10 @@ void MagicUpdateTornado(void) {
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < 17) {
-            frame = (frame << 12) / 17;
-            height = ((frame * 790) >> 12) + 10;
-            width = ((frame * 500) >> 12) + 600;
-            sway = ((frame * 200) >> 12) + 50;
+            step = (frame << 12) / 17;
+            height = ((step * 790) >> 12) + 10;
+            width = ((step * 500) >> 12) + 600;
+            sway = ((step * 200) >> 12) + 50;
             foot = 0xE00;
         } else {
             frame -= 17;
@@ -257,27 +258,27 @@ void MagicUpdateTornado(void) {
                 effect->pos.vz += effect->velocity.vz;
                 effect->velocity.vx -= effect->velocity.vx >> 3;
                 effect->velocity.vz -= effect->velocity.vz >> 3;
-                frame = (frame << 12) / 10;
-                height = ((frame * 1800) >> 12) + 800;
-                width = ((frame * 1000) >> 12) + 1100;
-                sway = ((frame * 250) >> 12) + 250;
-                foot = (-(frame * 0x500) >> 12) + 0xE00;
+                step = (frame << 12) / 10;
+                height = ((step * 1800) >> 12) + 800;
+                width = ((step * 1000) >> 12) + 1100;
+                sway = ((step * 250) >> 12) + 250;
+                foot = (-(step * 0x500) >> 12) + 0xE00;
             } else {
                 frame -= 10;
                 if (frame < 22) {
-                    frame = (frame << 12) / 22;
-                    height = ((frame * 6400) >> 12) + 2600;
-                    width = ((frame * 2000) >> 12) + 2100;
-                    sway = ((frame * 1200) >> 12) + 500;
-                    foot = (-(frame * 0x3E0) >> 12) + 0x900;
+                    step = (frame << 12) / 22;
+                    height = ((step * 6400) >> 12) + 2600;
+                    width = ((step * 2000) >> 12) + 2100;
+                    sway = ((step * 1200) >> 12) + 500;
+                    foot = (-(step * 0x3E0) >> 12) + 0x900;
                 } else {
                     frame -= 22;
                     if (frame < 17) {
-                        frame = (frame << 12) / 17;
-                        height = (-(frame * 4000) >> 12) + 9000;
-                        width = (-(frame * 2300) >> 12) + 4100;
-                        sway = (-(frame * 800) >> 12) + 1700;
-                        foot = ((frame * 0x400) >> 12) + 0x520;
+                        step = (frame << 12) / 17;
+                        height = (-(step * 4000) >> 12) + 9000;
+                        width = (-(step * 2300) >> 12) + 4100;
+                        sway = (-(step * 800) >> 12) + 1700;
+                        foot = ((step * 0x400) >> 12) + 0x520;
                     } else {
                         effect->startFrame = EFFECT_DONE;
                         return;

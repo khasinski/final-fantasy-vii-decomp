@@ -13,7 +13,7 @@ bacume dispatch endpoints_8 flip
 beam select beam_start geometry_272 beam
 beast select dispatch_null beast
 beat dispatch_data flip_large
-beata dispatch select
+beata dispatch select beata beata_sparks beata_start
 berserk dispatch flip_f000
 bio flip_large pair_position
 bioga1 dispatch flip_texture
@@ -66,17 +66,17 @@ energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_ba
 erave dispatch_data geometry select erave erave_debris
 escape dispatch
 esna dispatch flip_large
-faiga dispatch select
+faiga dispatch select faiga
 faiga2 dispatch select model_cue firaga2
 flame flip_large flame flame_start
 flea dispatch select flare_rays flare_sparks flare_spell
 freeze dispatch flip_8000 launch_0
 frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start
 fubuki dispatch flip impact_battle_1000
-fullcare dispatch follow
+fullcare dispatch follow fullcare fullcare_start
 gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground
 gaishu dispatch_data flip
-garyu dispatch_pair_data garyu_tornado garyu garyu_start
+garyu dispatch_pair_data garyu_tornado garyu garyu_start garyu263 garyu_start263 garyu_tornado263
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
 geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_start sequence_geki
@@ -88,7 +88,7 @@ gravide flip_f000 launch_8
 graviga1 pair_position graviga1 graviga1_streaks graviga1_start
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
 gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
-grenade dispatch_data flip_8000
+grenade dispatch_data flip_8000 grenade grenade_start
 h_blow dispatch_data flip_large launch_0
 hades camera dispatch_data duration ease_zero geometry glow_quads script_hades glow_model
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view
@@ -129,7 +129,7 @@ kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short 
 kaen2 debris_mixed dispatch flip launch targets view
 kaeru dispatch geometry select
 kafun flip impact_1800
-kakusan dispatch flip impact_exact_2800 targets view
+kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000
 kama dispatch endpoints flip sequence_kama
 kama2 endpoints_6 flip sequence_kama
 kien flip sequence_kama
@@ -220,7 +220,7 @@ shaku burst debris dispatch drift flare_red flip hado_glow hado_start impact_bat
 shield fist_launch_shield fist_shield fist_start flip
 shinra dispatch_data flip_8000
 shower dispatch flip launch sequence_shower
-siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva
+siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva siva33 siva_forces33 siva_particles33
 sldfang geometry select variants_data
 slipl dispatch select
 slow dispatch flip_large
