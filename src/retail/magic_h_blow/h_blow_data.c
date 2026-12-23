@@ -4,7 +4,7 @@
 
 extern s32 g_HBlowBurstModel[];
 extern s32 g_HBlowRingModel[];
-extern SpriteAnim g_HBlowSmokeFrames;
+extern SpriteAnim g_HBlowSmokeFrames; // g_MagicSmokeFrames of the code
 extern s32 g_BattleShadowModel[];
 
 ModelRenderDesc g_MagicBurst = {

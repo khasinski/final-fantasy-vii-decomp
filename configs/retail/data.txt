@@ -106,6 +106,8 @@ src/PREVIEWS/overlays/statmenu/statmenu.c
 # Data of the MAGIC effects. The first Japanese release has some at other addresses.
 src/retail/magic_h_blow/h_blow_anims.c 0x801C288C
 src/retail/magic_h_blow/h_blow_data.c 0x801C3448
+src/retail/magic_hades/hades_anims.c 0x801DAB1C
+src/retail/magic_hades/hades_data.c 0x801F0C60
 src/retail/magic_hado/hado_data_jp.c 0x801D6CC0
 src/retail/magic_hado/hado_data.c 0x801D6E20
 src/retail/magic_hadoho/hadoho_data_jp.c 0x801D4FD8
@@ -145,6 +147,12 @@ src/retail/magic_hyper/hyper_anims_jp.c 0x801D1480
 src/retail/magic_hyper/hyper_data_jp.c 0x801D46B4
 src/retail/magic_hyper/hyper_anims.c 0x801D1468
 src/retail/magic_hyper/hyper_data.c 0x801D469C
+src/retail/magic_ifleet/ifleet_anims1_jp.c 0x801DC0EC
+src/retail/magic_ifleet/ifleet_anims2_jp.c 0x801DD0A0
+src/retail/magic_ifleet/ifleet_data_jp.c 0x801EFF64
+src/retail/magic_ifleet/ifleet_anims1.c 0x801DC04C
+src/retail/magic_ifleet/ifleet_anims2.c 0x801DD000
+src/retail/magic_ifleet/ifleet_data.c 0x801EFEC4
 src/retail/magic_ito/ito_anims.c 0x801B4EB0
 src/retail/magic_ito/ito_data.c 0x801B5518
 src/retail/magic_iyashi/iyashi_data.c 0x801B81A8
@@ -184,8 +192,14 @@ src/retail/magic_korosi/korosi_data.c 0x801D0CFC
 src/retail/magic_koudan1/koudan1_data_jp.c 0x801CAF0C
 src/retail/magic_koudan1/koudan1_data.c 0x801CAF80
 src/retail/magic_koudan2/koudan2_data.c 0x801CB560
+src/retail/magic_kujata/kujata_anims.c 0x801DDA54
+src/retail/magic_kujata/kujata_data.c 0x801EFC48
 src/retail/magic_kusai/kusai_data.c 0x801B65C4
 src/retail/magic_kyogiri/kyogiri_data.c 0x801B350C
+src/retail/magic_lamu/lamu_anims1.c 0x801D3B9C
+src/retail/magic_lamu/lamu_anims2.c 0x801D3E7C
+src/retail/magic_lamu/lamu_data.c 0x801E7AD8
+src/retail/magic_lasboss/lasboss_data.c 0x801D5C50
 src/retail/magic_lasboss2/lasboss2_data_jp.c 0x801CC94C
 src/retail/magic_lasboss2/lasboss2_data.c 0x801CC8EC
 src/retail/magic_laser/laser_data.c 0x801C87C4
@@ -229,6 +243,11 @@ src/retail/magic_night/night_data.c 0x801C3EB8
 src/retail/magic_nonoshi/nonoshi_data_jp.c 0x801C5724
 src/retail/magic_nonoshi/nonoshi_data.c 0x801C586C
 src/retail/magic_northern/northern_data.c 0x801CBB00
+src/retail/magic_odin1/odin1_anims1.c 0x801DBC14
+src/retail/magic_odin1/odin1_anims2.c 0x801DD0EC
+src/retail/magic_odin1/odin1_data.c 0x801F254C
+src/retail/magic_odin2/odin2_anims.c 0x801DC78C
+src/retail/magic_odin2/odin2_data.c 0x801F1A4C
 src/retail/magic_oil/oil_data.c 0x801D43A8
 src/retail/magic_onpa/onpa_data.c 0x801B0894
 src/retail/magic_onsen/onsen_data.c 0x801B0D0C
