@@ -168,7 +168,7 @@ mod dispatch_data flip launch mod mod_update
 mrain comet_burst_small dispatch_data geometry select wrap_ring wrap_pillar meteor meteor_rain
 mytyg dispatch select mytyg
 nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_start
-nanntoka dispatch select
+nanntoka dispatch select nanntoka_flash nanntoka_scene nanntoka_start
 napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
 netsu dispatch flip heat heat_orb heat_wave impact
 night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start

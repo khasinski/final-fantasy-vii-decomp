@@ -24560,6 +24560,45 @@
           "g_MagicPages": "0x801c3ef0",
           "g_MagicPrimBuffer": "0x801dbef0"
         }
+      },
+      "nanntoka_flash": {
+        "size": 124,
+        "addresses": {
+          ".text": "0x801b0bf8",
+          "MagicAddRays": "0x801b079c"
+        }
+      },
+      "nanntoka_scene": {
+        "size": 2844,
+        "addresses": {
+          ".rodata": "0x801b0000",
+          ".text": "0x801b0e10",
+          "MagicDrawFlash": "0x801b0bf8",
+          "MagicSelectScene": "0x801b008c",
+          "g_MagicCloudModel": "0x801c3470",
+          "g_MagicCloudsLeft": "0x801e2dec",
+          "g_MagicHitTargets": "0x801e2df0",
+          "g_MagicPlanetModel": "0x801c2294",
+          "g_MagicPrimBuffer": "0x801dbef0",
+          "g_MagicRockModels": "0x801c3ee4",
+          "g_MagicStarModel": "0x801c3244"
+        }
+      },
+      "nanntoka_start": {
+        "size": 288,
+        "addresses": {
+          ".text": "0x801b2114",
+          "MagicClearStars": "0x801b20ec",
+          "MagicInitScene": "0x801b0240",
+          "MagicSelectPage": "0x801b0018",
+          "MagicUpdateScene": "0x801b14b8",
+          "MagicUpdateStars": "0x801b1d48",
+          "g_MagicActive": "0x801e2de8",
+          "g_MagicCloudsLeft": "0x801e2dec",
+          "g_MagicHitTargets": "0x801e2df0",
+          "g_MagicPageTask": "0x801dbef4",
+          "g_MagicTexture": "0x801b2234"
+        }
       }
     },
     "magic_napalm": {
