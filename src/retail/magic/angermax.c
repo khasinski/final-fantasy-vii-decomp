@@ -1,6 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "angermax.h"
 #include "weapon_model.h"
+#include "effect_prims.h"
+
+#define SPARK_FRAMES 5
 
 extern ModelRenderDesc g_MagicHit;
 extern SpriteRenderDesc g_MagicFlash;
@@ -15,6 +18,7 @@ typedef struct {
 
 extern MagicProjectWork* g_MagicProjectWork;
 
+// A single frame of light on the target.
 void MagicDrawHit(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
 
@@ -48,15 +52,15 @@ void MagicDrawSpark(void) {
     g_MagicProjectWork->otz =
         RotTransPers(&effect->pos, (u_long*)&tile->x0, &g_MagicProjectWork->p, &g_MagicProjectWork->flag);
     if (!(g_MagicProjectWork->flag & GTE_CLIP_FLAGS)) {
-        tile->tag = 3 << 24;
+        tile->tag = PRIM_LENGTH(3);
         SetFarColor(0, 0, 0);
-        DpqColor(&effect->color, (effect->frame << 12) / 5, (CVECTOR*)&tile->r0);
-        *(u32*)&tile->w = 0x20002;
+        DpqColor(&effect->color, (effect->frame << 12) / SPARK_FRAMES, (CVECTOR*)&tile->r0);
+        *(u32*)&tile->w = 0x20002; // two by two pixels
         AddPrim(&g_cDb->ot[g_MagicProjectWork->otz >> 2], tile);
         g_MagicPrimBuffer = tile + 1;
     }
     if (!g_BattlePaused) {
-        if (++effect->frame >= 5) {
+        if (++effect->frame >= SPARK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }

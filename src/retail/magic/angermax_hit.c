@@ -1,6 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "angermax.h"
 #include "weapon_model.h"
+#include "effect_prims.h"
+
+#define SPARKS 15
 
 void MagicDrawHit(void);
 void MagicDrawFlash(void);
@@ -26,13 +29,13 @@ void MagicSpawnHit(s32 target) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
     effect->pos = g_MagicHitWork->pos;
     effect->depthBias = -radius;
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < SPARKS; i++) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
         effect->pos = g_MagicHitWork->pos;
         effect->color.r = 255;
         effect->color.g = rand();
         effect->color.b = 0;
-        effect->color.cd = 0x62; // semi-transparent TILE
+        effect->color.cd = PRIM_TILE | PRIM_TRANS;
         g_MagicHitWork->vector.vx = rand() & 0xFFF;
         g_MagicHitWork->vector.vy = g_BattleModels[g_MagicCaster].rootRot.vy - 0x400;
         g_MagicHitWork->vector.vz = rand() % 256 + 0x300;

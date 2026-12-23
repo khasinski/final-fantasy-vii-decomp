@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "angermax.h"
 #include "weapon_model.h"
+#include "effect_prims.h"
 
 // Scratchpad work area
 typedef struct {
@@ -46,12 +47,11 @@ void MagicDrawGroundLight(void) {
     otz = RotAverage4(&g_MagicFloorCorner0, &g_MagicFloorCorner1, &g_MagicFloorCorner2,
         &g_MagicFloorCorner3, (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
     if (otz > 0) {
-        prim->tag = 0x09000000;
-        // POLY_FT4, semi-transparent
+        prim->tag = PRIM_LENGTH(9);
         if (effect->startFrame == 0) {
-            *(u32*)&prim->r0 = 0x2E808080;
+            *(u32*)&prim->r0 = FT4_GREY_TRANS;
         } else {
-            *(u32*)&prim->r0 = 0x2E202020;
+            *(u32*)&prim->r0 = FT4_CODE_TRANS | 0x202020;
         }
         prim->clut = 0x78C7;
         prim->tpage = 0x3A;
@@ -65,6 +65,7 @@ void MagicDrawGroundLight(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
+// The glow of the weapon and of its tip, for the frame of a hit.
 void MagicDrawBlade(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
 
