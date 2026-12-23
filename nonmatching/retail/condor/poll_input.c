@@ -98,6 +98,33 @@ static inline void CondorSnapPoint(s16* from, s16* point) {
     *point-- = g_CondorUnits[g_CondorCurUnit].pos.vy;
 }
 
+// The same with the copy before it.
+static inline void CondorSnapPointAgain(s16* from, s16* point) {
+    s32 pad;
+
+    *from++ = *point++;
+    *from-- = *point--;
+    pad = (g_CondorUnits[g_CondorCurUnit].pos.vx < *from) << 15;
+    if (g_CondorUnits[g_CondorCurUnit].pos.vx > *from) {
+        pad |= 0x2000;
+    }
+    from++;
+    if (g_CondorUnits[g_CondorCurUnit].pos.vy < *from) {
+        pad |= 0x1000;
+    }
+    if (g_CondorUnits[g_CondorCurUnit].pos.vy > *from) {
+        pad |= 0x4000;
+    }
+    from--;
+    *from++ = *point++;
+    *from-- = *point--;
+    if (pad != 0) {
+        CondorMoveCursor(pad);
+    }
+    *point++ = g_CondorUnits[g_CondorCurUnit].pos.vx;
+    *point-- = g_CondorUnits[g_CondorCurUnit].pos.vy;
+}
+
 static inline void CondorSlowDown(void) {
     CondorPlayMenuSound(1);
     if (g_CondorSpeedStep >= 2) {
@@ -112,7 +139,7 @@ static inline void CondorSpeedUp(void) {
     }
 }
 
-// Left: the addresses in the second CondorSnapPoint, and one sign extension.
+// Left: the address of the cursor is loaded too early in CondorSnapPoint; registers in CondorSnapPointAgain.
 // Reads the pad and does what it says in the battle. The result is the end of the battle or 0.
 s32 CondorPollInput(MATRIX* view, MATRIX* map) {
     CondorPoint point;
@@ -280,9 +307,7 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
                 }
                 CondorTrySpawn();
                 if (g_CondorCurUnit != -1) {
-                    g_CondorSnapFrom.x = g_CondorCursor.x;
-                    g_CondorSnapFrom.y = g_CondorCursor.y;
-                    CondorSnapPoint(&g_CondorSnapFrom.x, &g_CondorCursor.x);
+                    CondorSnapPointAgain(&g_CondorSnapFrom.x, &g_CondorCursor.x);
                 }
             }
         } else if (g_CondorUiState == 2) {
