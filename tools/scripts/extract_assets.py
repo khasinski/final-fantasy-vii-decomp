@@ -46,18 +46,91 @@ def layout_of(type_):
 
 
 def tim_size(data, offset):
-    """A texture: a header, a palette if there is one, and the pixels."""
+    """A texture: a header, a palette if there is one, and the pixels, each with its place in the VRAM."""
     magic, flags = struct.unpack_from("<2I", data, offset)
-    if magic != 0x10 or flags & ~0xF:
+    if magic != 0x10 or flags & ~0xF or flags & 7 > 4:
         raise ValueError(f"no TIM at {offset:#x}")
     size = 8
     for _ in range(2 if flags & 8 else 1):
-        size += struct.unpack_from("<I", data, offset + size)[0]
+        length, x, y, width, height = struct.unpack_from("<I4H", data, offset + size)
+        if x >= 1024 or y >= 512 or not 0 <= length - 12 - 2 * width * height < 4 or length < 14:
+            raise ValueError(f"no TIM at {offset:#x}")
+        size += length
     return size
 
 
+def pages_size(data, offset):
+    """Several pictures: their number and the word where each begins, a TIM, then a RECT with pixels each."""
+    (count,) = struct.unpack_from("<I", data, offset)
+    if not 2 <= count <= 16:
+        raise ValueError(f"no pictures at {offset:#x}")
+    first, *others = (4 * word for word in struct.unpack_from(f"<{count}I", data, offset + 4))
+    size = 4 + 4 * count
+    if first != size:
+        raise ValueError(f"no pictures at {offset:#x}")
+    size += tim_size(data, offset + first)
+    for start in others:
+        if start != size:
+            raise ValueError(f"no pictures at {offset:#x}")
+        width, height = struct.unpack_from("<2H", data, offset + start + 4)
+        size += 8 + 2 * width * height
+    return size
+
+
+# The faces of a model as (bytes, corners): textured triangles and quads, shaded triangles and quads.
+# With a colour in every textured face these are longer, and the lists of shaded ones are empty.
+FACES = ((16, 3), (20, 4), (20, 3), (24, 4))
+COLOURED_FACES = ((20, 3), (24, 4))
+
+
+def model_size(data, offset):
+    """A model as BattleModelAddPrims draws it: the size of the vertices, the vertices, four lists of faces."""
+    (vertices,) = struct.unpack_from("<I", data, offset)
+    start = offset + 4 + vertices
+    if vertices % 8 or not 24 <= vertices <= 0x8000:
+        raise ValueError(f"no model at {offset:#x}")
+    for lists in (FACES, COLOURED_FACES):
+        end = start
+        for number, (size, corners) in enumerate(lists):
+            # The other half of the word is the texture page of the whole model
+            paged = number == 0 or lists is COLOURED_FACES
+            (count,) = struct.unpack_from("<H" if paged else "<I", data, end)
+            end += 4
+            if count > 4000 or end + count * size > len(data):
+                break
+            faces = range(end, end + count * size, size)
+            used = [v for f in faces for v in struct.unpack_from(f"<{corners}H", data, f)]
+            if any(v >= vertices or v % 8 for v in used):
+                break
+            end += count * size
+        else:
+            if lists is FACES and end > start + 16:
+                return end - offset
+            code = data[start + 15 : start + 16]  # GP0 code in the colour of the first face
+            if lists is COLOURED_FACES and code and code[0] & 0xFC == 0x24 and data[end : end + 8] == bytes(8):
+                return end + 8 - offset
+    raise ValueError(f"no model at {offset:#x}")
+
+
+def unit_parts(data, offset):
+    """Where the parts of a unit file begin: a summoned unit, or the animations of a caster."""
+    count, first = struct.unpack_from("<2I", data, offset)
+    if not 2 <= count <= 64 or first != 4 + 4 * count:
+        raise ValueError(f"no unit file at {offset:#x}")
+    parts = struct.unpack_from(f"<{count}I", data, offset + 4)
+    if list(parts) != sorted(parts) or offset + parts[-1] + 4 > len(data):
+        raise ValueError(f"no unit file at {offset:#x}")
+    return parts
+
+
+def unit_size(data, offset):
+    """Only a unit file with a picture as its last part tells how long it is."""
+    last = unit_parts(data, offset)[-1]
+    return last + tim_size(data, offset + last)
+
+
 # Content that says itself how long it is: (data, offset) -> bytes
-SIZES = {"tim": tim_size}
+SIZES = {"tim": tim_size, "pages": pages_size, "model": model_size, "unit": unit_size}
 
 
 def in_version(versions, version):

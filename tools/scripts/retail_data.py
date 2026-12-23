@@ -442,7 +442,7 @@ def asset_spans(obj, sizes):
 
 def module_assets(version, module, info, target, plan):
     """Bytes of the assets of a module, and the addresses of those in the retail list."""
-    from retail_match import retail_assets
+    from retail_match import map_symbols, retail_assets
 
     sizes = {}
     places = {}
@@ -450,7 +450,11 @@ def module_assets(version, module, info, target, plan):
         if line.startswith(module + " "):
             _, _, type_, count, name = line.split()
             sizes[plain(name)] = int(count) * struct.calcsize(layout_of(type_))
+    symbols = map_symbols(plan, module)
     for _, address, type_, count, name in retail_assets(version, module, info, target, plan)[0]:
+        # Extracted bytes match wherever they come from, so only the code can show a wrong row
+        if symbols.get(name, int(address, 16)) != int(address, 16):
+            raise ValueError(f"{module}: the code uses {name} at another place than {address}")
         sizes[plain(name)] = int(count) * struct.calcsize(layout_of(type_))
         places[plain(name)] = int(address, 16)
     return sizes, places
@@ -475,6 +479,11 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
             if not discover or not missing_assets(version, module_for(src)):
                 raise
             print(f"Skipped: {exc}")
+    assets = {}
+    for module in {module_for(src) for src in objects}:
+        info = modules[module]
+        target = Path(info["path"]).read_bytes()
+        assets[module] = module_assets(version, module, info, target, plan)
     if discover:
         # A table that differs still tells its place to the source which has the right one
         known = {
@@ -494,18 +503,18 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
                 for name, offset in symbols_in.items():
                     if name in known[own]:
                         continue
+                    if plain(name) in assets[own][1]:  # the list tells where it was extracted
+                        names[own].setdefault(name, set()).add(assets[own][1][plain(name)])
+                        continue
                     found = {b + offset for b in candidates(places[section], offset)}
                     for m in near:
                         names[m].setdefault(name, set()).update(found)
-    assets = {}
     for src, obj in objects.items():
         module = module_for(src)
         info = manifest["modules"][module]
         origin = info["origin"]
         target = Path(info["path"]).read_bytes()
         free = ranges[module]
-        if module not in assets:
-            assets[module] = module_assets(version, module, info, target, plan)
         sizes, places = assets[module]
         spans = asset_spans(obj, sizes)
         if discover:
@@ -530,6 +539,8 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
                 if name[0] == ".":
                     continue
                 address = int(value, 16)
+                if places.get(plain(name), address) != address:
+                    raise ValueError(f"{src}: {name} was extracted from another place")
                 if int(common[module].get(name, value), 16) != address or not agrees(
                     symbols.setdefault(name, {}), module, address, modules
                 ):

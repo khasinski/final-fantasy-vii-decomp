@@ -13,7 +13,16 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from effect_progress import function_bytes
-from extract_assets import in_version, place_assets, tim_size, write_assets
+from extract_assets import (
+    in_version,
+    model_size,
+    pages_size,
+    place_assets,
+    tim_size,
+    unit_size,
+    write_assets,
+)
+from magic_assets import Asset, Overlay, check, describe, find_assets
 from retail_data import (
     Ranges,
     agrees,
@@ -24,6 +33,7 @@ from retail_data import (
     infer_object,
     known_places,
     link_data,
+    module_assets,
     names_for,
     split_assets,
 )
@@ -721,6 +731,128 @@ class RetailAssetTest(unittest.TestCase):
             self.assertEqual(found, {"g_Tim": (4, (8 + len(tim)) // 4)})
         with self.assertRaisesRegex(ValueError, "no TIM"):
             tim_size(bytes(8), 0)
+
+    @staticmethod
+    def tim(width=2, height=2):
+        return struct.pack("<3I4H", 0x10, 2, 12 + 2 * width * height, 0, 0, width, height) + bytes(2 * width * height)
+
+    @staticmethod
+    def model(vertices=3, last=16):
+        """One textured triangle over the first vertices, and a corner that can be wrong."""
+        face = struct.pack("<3H", 0, 8, last) + bytes(10)
+        return struct.pack("<I", 8 * vertices) + bytes(8 * vertices) + struct.pack("<2H", 1, 0) + face + bytes(12)
+
+    def test_wrong_texture(self):
+        good = self.tim()
+        for at, value in ((8, 24), (12, 1024), (14, 512), (18, 3)):
+            bad = bytearray(good)
+            struct.pack_into("<H", bad, at, value)
+            with self.assertRaisesRegex(ValueError, "no TIM"):
+                tim_size(bad, 0)
+
+    def test_model_size(self):
+        data = bytes(4) + self.model() + bytes(4)
+        self.assertEqual(model_size(data, 4), len(data) - 8)
+        for bad in (self.model(last=24), self.model(last=9), struct.pack("<I", 24) + bytes(40)):
+            with self.assertRaisesRegex(ValueError, "no model"):
+                model_size(bad + bytes(8), 0)
+
+    def test_coloured_model_size(self):
+        face = struct.pack("<4H", 0, 8, 16, 0) + bytes([128, 128, 128, 0x24]) + b"\x7f" * 8
+        data = struct.pack("<I", 24) + bytes(24) + struct.pack("<I", 1) + face + bytes(12)
+        self.assertEqual(model_size(data + b"\x05", 0), len(data))
+
+    def test_pages_size(self):
+        tim = self.tim()
+        image = struct.pack("<4H", 0, 0, 4, 1) + bytes(8)
+        words = [2, 3, (12 + len(tim)) // 4]
+        data = struct.pack("<3I", *words) + tim + image
+        self.assertEqual(pages_size(data, 0), len(data))
+        words[2] += 1
+        with self.assertRaisesRegex(ValueError, "no pictures"):
+            pages_size(struct.pack("<3I", *words) + tim + image, 0)
+
+    def test_unit_size(self):
+        """Only the picture at the end tells the size. An animation there does not."""
+        head = struct.pack("<3I", 2, 12, 16)
+        data = head + bytes(4) + self.tim() + bytes(4)
+        self.assertEqual(unit_size(data, 0), len(data) - 4)
+        with self.assertRaisesRegex(ValueError, "no TIM"):
+            unit_size(head + bytes(40), 0)
+
+    def test_listed_place_must_agree_with_the_code(self):
+        info = {"origin": self.BASE}
+        listing = ("game USA 0x800A0004 u8 4 g_A",)
+        for address, fails in ((self.BASE + 4, False), (self.BASE, True)):
+            plan = {"units": {"src/retail/game/a.c": {"addresses": {"g_A": hex(address)}}}}
+            with patch("retail_match.asset_list", lambda: listing):
+                if fails:
+                    with self.assertRaisesRegex(ValueError, "g_A"):
+                        module_assets("USA", "game", info, bytes(8), plan)
+                else:
+                    sizes, places = module_assets("USA", "game", info, bytes(8), plan)
+                    self.assertEqual((sizes, places), ({"A": 4}, {"A": address}))
+
+    def effect(self, move=0):
+        """An overlay with a function, a descriptor that names a model, a picture, two models and zeros."""
+        tim, model = self.tim(), self.model()
+        start = 48 + move
+        at = {
+            "Texture": start,
+            "First": start + len(tim),
+            "Second": start + len(tim) + len(model),
+        }
+        table = struct.pack("<2I", self.BASE + at["First"], 1)
+        data = b"\x01" * (40 + move) + table + tim + model + model + bytes(64)
+        plan = {
+            "units": {},
+            "effects": {
+                "magic_test": {
+                    "test": {
+                        "size": 40 + move,
+                        "addresses": {
+                            ".text": hex(self.BASE),
+                            "g_MagicTexture": hex(self.BASE + at["Texture"]),
+                            "g_MagicDesc": hex(self.BASE + 40 + move),
+                        },
+                    }
+                }
+            },
+            "data": {
+                "src/retail/magic_test/test_data.c": [
+                    {
+                        "address": hex(self.BASE + 40 + move),
+                        "objects": [[0, 8]],
+                        "symbols": {"g_TestFirst": hex(self.BASE + at["First"])},
+                    }
+                ]
+            },
+        }
+        overlay = Overlay("magic_test", plan, data, self.BASE)
+        overlay.symbols = map_symbols(plan, "magic_test")
+        found = find_assets(overlay)
+        self.assertEqual([(a, kind) for a, _, kind, _ in found], list(zip(at.values(), ("tim", "model", "model"))))
+        return overlay, [Asset(overlay, "Test", i, *row) for i, row in enumerate(found)]
+
+    def test_effect_assets_are_found_and_named(self):
+        overlays = {}
+        versions = {}
+        for version, move in (("USA", 0), ("JP", 32)):
+            overlays[version], versions[version] = self.effect(move)
+        rows, source = describe("magic_test", versions)
+        self.assertEqual(
+            rows,
+            [
+                "magic_test * @ u_long tim g_MagicTexture",
+                "magic_test * *g_MagicDesc+0x0 s32 model g_TestFirst",
+                "magic_test * + s32 model g_TestUnusedModel2",
+            ],
+        )
+        self.assertIn('u_long g_MagicTexture[] = {\n#include "magic_test/g_MagicTexture.inc"\n};', source)
+        for version, overlay in overlays.items():
+            check("magic_test", version, overlay, versions[version], rows)
+        with self.assertRaisesRegex(ValueError, "lead elsewhere"):
+            check("magic_test", "USA", overlays["USA"], versions["USA"], rows[:1])
 
     def test_struct_members(self):
         with TemporaryDirectory() as tmp:
