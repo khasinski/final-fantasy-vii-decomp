@@ -1,0 +1,22 @@
+//! PSYQ=3.3 CC1=2.6.3
+
+#define HADO_FRAMES 70
+#define HADO_LAUNCH_SOUND 0x164
+#define HADO_LATE_AIM
+#include "hado_update.c"
+
+// Unlike hado_start.c this aims at the middle of the targets only when the caster is ready.
+void MagicStart(s32 targetMask, s32 caster) {
+    MagicHadoEffect* effect;
+    VECTOR unused;
+    SVECTOR unused2;
+
+    BattleEffectRegister(MagicFlipPage);
+    g_MagicTargets = targetMask;
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHado)];
+    effect->caster = caster;
+    MagicGetTargetCenter(targetMask, &g_MagicCenter);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    BattleFixedPointRampUpdateInit(4096, 16);
+}

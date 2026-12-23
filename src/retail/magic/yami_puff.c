@@ -1,22 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "yami.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[6];
-} MagicSpriteEffect;
-
-extern MagicSpriteEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicPuffFrameCount; // of its animation
 
 void MagicDrawPuff(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicDarkEffect* effect = CURRENT_EFFECT;
     MATRIX* view = BattleSetBillboardMatrix(&effect->pos, 0x4000, 0);
 
     g_MagicPuff.frameIndex = effect->frame;

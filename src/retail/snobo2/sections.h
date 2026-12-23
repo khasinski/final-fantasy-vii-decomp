@@ -5,6 +5,7 @@
 #include "../snobo/props.h"
 #include "../snobo/region.h"
 #include "../snobo/snow.h"
+#include "../snobo/yaw.h"
 
 // Faster runs than these get the extra balloons of a course.
 #ifdef SNOW_PAL
@@ -138,31 +139,6 @@ static inline void SnowCheckArch(s32 section) {
             SnowPlaySfx(2, 0xF0, 0);
         }
     }
-}
-
-typedef struct {
-    s16 sin, cos;
-} SnowSinCos;
-
-extern SnowSinCos g_SnowSinCos[];
-
-static inline void SnowYawMatrix(s16 angle, MATRIX* mat) {
-    SnowSinCos* entry;
-    s16 sin;
-    s16 cos;
-
-    entry = &g_SnowSinCos[angle & 0xFFF];
-    sin = entry->sin;
-    cos = entry->cos;
-    mat->m[0][0] = cos;
-    mat->m[0][1] = 0;
-    mat->m[0][2] = sin;
-    mat->m[1][0] = 0;
-    mat->m[1][1] = 0x1000;
-    mat->m[1][2] = 0;
-    mat->m[2][0] = -sin;
-    mat->m[2][1] = 0;
-    mat->m[2][2] = cos;
 }
 
 #endif

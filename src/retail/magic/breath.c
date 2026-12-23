@@ -9,6 +9,9 @@ void MagicUpdateBreath(void) {
     SVECTOR rotation;
     SVECTOR forward;
     MATRIX direction;
+#ifdef RETAIL_JP
+    s32 flag;
+#endif
 
     if (!g_BattlePaused) {
         puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
@@ -24,7 +27,14 @@ void MagicUpdateBreath(void) {
         rotation.vz = 0x200;
         RotMatrixZYX(&rotation, &direction);
         RotMatrixY(effect->heading, &direction);
+#ifdef RETAIL_JP
+        direction.t[0] = direction.t[1] = direction.t[2] = 0;
+        SetRotMatrix(&direction);
+        SetTransMatrix(&direction);
+        RotTransSV(&forward, &puff->velocity, &flag);
+#else
         ApplyMatrixSV(&direction, &forward, &puff->velocity);
+#endif
         if (++effect->frame == 32) {
             effect->startFrame = EFFECT_DONE;
         }

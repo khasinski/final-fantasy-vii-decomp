@@ -1,8 +1,60 @@
 //! PSYQ=3.3
 #include "condor.h"
+#include "line.h"
+
+// The cursor goes along its line by itself, until it is at the end.
+void CondorStepAutoCursor(void) {
+    g_CondorAutoPad = 0;
+    g_CondorLineErrX += g_CondorLineStepAbsX;
+    g_CondorLineErrY += g_CondorLineStepAbsY;
+
+    if (g_CondorLineStepAbsX == 0) {
+        g_CondorLineDx = 0;
+    } else if ((g_CondorLineErrX & 0xFF00) != 0) {
+        if (g_CondorLineSignX != 0) {
+            g_CondorAutoPad = 0x8000;
+        } else {
+            g_CondorAutoPad = 0x2000;
+        }
+        if (g_CondorLineDx != 0) {
+            g_CondorLineDx--;
+        } else {
+            g_CondorLineErrX = 0;
+            g_CondorLineStepAbsX = 0;
+        }
+    }
+
+    if (g_CondorLineStepAbsY == 0) {
+        g_CondorLineDy = 0;
+    } else if ((g_CondorLineErrY & 0xFF00) != 0) {
+        if (g_CondorLineSignY != 0) {
+            g_CondorAutoPad |= 0x1000;
+        } else {
+            g_CondorAutoPad |= 0x4000;
+        }
+        if (g_CondorLineDy != 0) {
+            g_CondorLineDy--;
+        } else {
+            g_CondorLineErrY = 0;
+            g_CondorLineStepAbsY = 0;
+        }
+    }
+
+    g_CondorLineErrX &= 0xFF;
+    g_CondorLineErrY &= 0xFF;
+    CondorMoveCursor(g_CondorAutoPad);
+
+    if (((g_CondorLineDx | g_CondorLineDy) & 0xFFFF) == 0) {
+        g_CondorSubMode = 0;
+    }
+}
+
+void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1) {
+    CondorStartLine(x0, y0, x1, y1);
+}
 
 // Turns a step on the map into an angle, 0x1000 for the whole circle.
-s16 CondorDirToAngle(s16* vel) {
+s16 CondorDirToAngle(SVECTOR* vel) {
     s16 x;
     s16 y;
     s16 angle; // first whether it goes to the left
@@ -11,12 +63,12 @@ s16 CondorDirToAngle(s16* vel) {
 
     up = 0;
     angle = 0;
-    x = vel[0];
+    x = vel->vx;
     if (x < 0) {
         x = -x;
         angle = 1;
     }
-    y = vel[1];
+    y = vel->vy;
     if (y < 0) {
         y = -y;
         up = 2;
@@ -56,4 +108,57 @@ s16 CondorDirToAngle(s16* vel) {
         break;
     }
     return angle;
+}
+
+// Sets the step to a vector with this angle, whose longer side is a pixel.
+void CondorAngleToVector(s32 angle) {
+    u16 part;
+
+    part = angle & 0x1FF;
+    part >>= 1;
+    switch (angle & 0xE00) {
+    case 0x200:
+        g_CondorLineStepX = -0x100;
+        g_CondorLineStepY = 0xFF - part;
+        break;
+    case 0x400:
+        g_CondorLineStepX = -0x100;
+        g_CondorLineStepY = -part;
+        break;
+    case 0x600:
+        g_CondorLineStepX = part - 0xFF;
+        g_CondorLineStepY = -0x100;
+        break;
+    case 0x800:
+        g_CondorLineStepX = part;
+        g_CondorLineStepY = -0x100;
+        break;
+    case 0xA00:
+        g_CondorLineStepX = 0x100;
+        g_CondorLineStepY = part - 0xFF;
+        break;
+    case 0xC00:
+        g_CondorLineStepX = 0x100;
+        g_CondorLineStepY = part;
+        break;
+    case 0xE00:
+        g_CondorLineStepX = 0xFF - part;
+        g_CondorLineStepY = 0x100;
+        break;
+    case 0:
+        g_CondorLineStepX = -part;
+        g_CondorLineStepY = 0x100;
+        break;
+    }
+}
+
+// The angle of the way between two points.
+s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to) {
+    SVECTOR step;
+
+    CondorStartLine(from->vx, from->vy + 0x4000, to->vx, to->vy + 0x4000);
+    step.vx = g_CondorLineStepX;
+    step.vy = g_CondorLineStepY;
+    step.vz = 0;
+    return CondorDirToAngle(&step);
 }

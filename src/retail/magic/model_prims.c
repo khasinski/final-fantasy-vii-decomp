@@ -3,6 +3,18 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
+// The depth cue of the flat faces: that of the descriptor, or by the height of each face.
+#ifdef CUE_BY_HEIGHT
+#define FLAT_CUE top
+#define FLAT_CUE_LEVEL (top >> 2)
+#else
+#define FLAT_CUE desc->color
+#define FLAT_CUE_LEVEL desc->color
+#endif
+#ifndef ADD_MODEL_PRIMS
+#define ADD_MODEL_PRIMS MagicAddModelPrims
+#endif
+
 // Without a depth cue the triangles never load desc->color into grey: they use
 // the value left by the last depth-cued face, or whatever was on the stack.
 static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
@@ -18,6 +30,9 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     SVECTOR* v1;
     SVECTOR* v2;
     u16 tpage;
+#ifdef CUE_BY_HEIGHT
+    s16 top; // the smallest y of the first three corners
+#endif
 
     pool = (u8*)(desc->model + 1);
     face.list = (s16*)(pool + desc->model[0]);
@@ -31,6 +46,15 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     for (i = 0; i < count; i++) {
         gte_ldv3(v0, v1, v2);
         gte_rtpt();
+#ifdef CUE_BY_HEIGHT
+        if (v0->vy < v1->vy && v0->vy < v2->vy) {
+            top = v0->vy;
+        } else if (v2->vy > v1->vy) {
+            top = v1->vy;
+        } else {
+            top = v2->vy;
+        }
+#endif
         v0 = MODEL_VERTEX(pool, face.ft3[1].v0);
         v1 = MODEL_VERTEX(pool, face.ft3[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
@@ -55,9 +79,9 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft3->grey;
                     grey = MODEL_GREY(MODEL_FT3_CODE, grey);
-                    if (desc->color) {
+                    if (FLAT_CUE) {
                         gte_ldrgb(&grey);
-                        gte_lddp(desc->color);
+                        gte_lddp(FLAT_CUE_LEVEL);
                         gte_dpcs();
                         gte_strgb(&prim.ft3->r0);
                         prim.ft3->code = MODEL_FT3_CODE;
@@ -84,6 +108,15 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     for (i = 0; i < count; i++) {
         gte_ldv3(v0, v1, v2);
         gte_rtpt();
+#ifdef CUE_BY_HEIGHT
+        if (v0->vy < v1->vy && v0->vy < v2->vy) {
+            top = v0->vy;
+        } else if (v2->vy > v1->vy) {
+            top = v1->vy;
+        } else {
+            top = v2->vy;
+        }
+#endif
         v0 = MODEL_VERTEX(pool, face.ft4[1].v0);
         v1 = MODEL_VERTEX(pool, face.ft4[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
@@ -112,9 +145,9 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft4->grey;
                     grey = MODEL_GREY(MODEL_FT4_CODE, grey);
-                    if (desc->color) {
+                    if (FLAT_CUE) {
                         gte_ldrgb(&grey);
-                        gte_lddp(desc->color);
+                        gte_lddp(FLAT_CUE_LEVEL);
                         gte_dpcs();
                         gte_strgb(&prim.ft4->r0);
                         prim.ft4->code = MODEL_FT4_CODE;
@@ -232,7 +265,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     return prim.next;
 }
 
-void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
+void* ADD_MODEL_PRIMS(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
     ModelPrimPtr prim;
 
     prim.next = buffer;

@@ -58,6 +58,7 @@ typedef union {
 #define MODEL_FT3_CODE 0x24
 #define MODEL_FT4_CODE 0x2C
 #define MODEL_G3_CODE 0x30
+#define MODEL_G4_CODE 0x38
 #define MODEL_TPAGE_MASK 0x19F
 #define MODEL_CLIP_FLAGS 0x60000 // GTE: SZ3/OTZ saturated or divide overflow
 

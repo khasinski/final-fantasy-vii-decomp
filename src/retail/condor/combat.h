@@ -17,6 +17,23 @@ static inline s16 CondorFreePopup(void) {
     return 0xFF;
 }
 
+// Whether a unit can meet others in a duel.
+static inline s16 CondorIsFighter(CondorUnit* unit) {
+    s16 is;
+
+    is = 0;
+    switch (unit->aiType) {
+    case 1:
+    case 2:
+    case 5:
+    case 6:
+    case 7:
+        is = 1;
+        break;
+    }
+    return is;
+}
+
 static inline u8 CondorCalcDamage(CondorUnit* weapon, CondorUnit* target) {
     u8* table;
     u8 percent;

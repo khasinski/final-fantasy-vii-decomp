@@ -1,5 +1,6 @@
 //! PSYQ=3.3
 #include "combat.h"
+#include "angle.h"
 
 // Things that are thrown or let go: stones, arrows, bombs and the marks of blows.
 
@@ -31,12 +32,12 @@ s16 CondorUpdateBomb(CondorUnit* unit) {
     switch (unit->frame) {
     case 0:
     case 1:
-        unit->lift += 0x80;
+        unit->angle.vx += 0x80;
         CondorHitEnemies(unit);
         break;
     case 2:
     case 3:
-        unit->lift += 0x200;
+        unit->angle.vx += 0x200;
         unit->view.vy = ((s16)unit->fallSpeed >> 8) + unit->view.vy;
         unit->fallSpeed += 20;
         break;
@@ -44,7 +45,7 @@ s16 CondorUpdateBomb(CondorUnit* unit) {
     case 5:
         CondorApplyVelocity(unit);
         CondorApplyVelocity(unit);
-        unit->lift = 0x200;
+        unit->angle.vx = 0x200;
         if (unit->hp >= 4) {
             if (unit->unitClass == 4) {
                 hit = CondorHitEnemies(unit);
@@ -128,6 +129,11 @@ s16 CondorUpdateProjectiles(void) {
             }
         }
     }
+}
+
+// Sets the step to a vector with this angle and length.
+void CondorAngleToVectorScaled(s32 angle, s16 length) {
+    CondorTurnStep(angle, length);
 }
 
 static inline void CondorPlayAt(s32 bank, s32 sound, u16 x) {

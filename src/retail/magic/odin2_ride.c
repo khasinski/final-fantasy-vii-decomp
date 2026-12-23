@@ -42,6 +42,9 @@ typedef struct {
 #define ODIN_SWORD_BONE 18
 #define EDGES_PER_FRAME 4
 
+#define EDGE_FRAMES 36
+
+extern CVECTOR g_MagicEdgeColor;
 extern SVECTOR g_MagicSwordEnds[2];
 extern MagicSwordWork* g_MagicSwordWork;
 extern SVECTOR g_MagicEdges[][2];
@@ -66,6 +69,49 @@ void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* pri
 void MagicDrawEdge(void);
 void MagicSpawnGlints(s32 count);
 void MagicSpawnGhosts(void);
+
+// A strip of the sword's trail, between one edge and the one before. The trail fades towards its end, which catches up
+// after the sword has stopped.
+void MagicDrawEdge(void) {
+    MagicOdinEffect* effect = CURRENT_EFFECT;
+    POLY_G4* prim;
+    s32 frame = effect->frame;
+    s32 total = frame + effect->startFrame;
+    s32 fadeFrom;
+    s32 fadeTo;
+    s32 otz;
+    long p;
+    long flag;
+    u32 color;
+
+    if (total < EDGE_FRAMES && frame < EDGE_FRAMES) {
+        fadeFrom = ((frame + 1) << 12) / EDGE_FRAMES;
+        fadeTo = (frame << 12) / EDGE_FRAMES;
+    } else if (total >= EDGE_FRAMES && (total -= EDGE_FRAMES) < 24) {
+        fadeFrom = ((frame - total + 1) << 12) / EDGE_FRAMES;
+        fadeTo = ((frame - total) << 12) / EDGE_FRAMES;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    SetRotMatrix(&g_MagicView);
+    SetTransMatrix(&g_MagicView);
+    prim = g_BattlePrim;
+    otz = RotAverage4(&effect->edge[-2], &effect->edge[-1], &effect->edge[0], &effect->edge[1], (long*)&prim->x0,
+                      (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &p, &flag);
+    if (!(flag & 0x60000)) {
+        prim->tag = 0x08000000;
+        DpqColor(&g_MagicEdgeColor, fadeFrom, (CVECTOR*)&color);
+        *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | 0x3A000000;
+        DpqColor(&g_MagicEdgeColor, fadeTo, (CVECTOR*)&color);
+        *(u32*)&prim->r2 = *(u32*)&prim->r3 = color;
+        AddPrim(&g_cDb->ot[otz >> 2], prim);
+        g_BattlePrim = prim + 1;
+    }
+    if (!g_BattlePaused) {
+        effect->frame += EDGES_PER_FRAME;
+    }
+}
 
 // Where the sword is, and three steps between that and where it was.
 void MagicUpdateSword(void) {
@@ -100,7 +146,8 @@ void MagicUpdateSword(void) {
                 (part * g_MagicSwordWork->now[1].vy + g_MagicSwordWork->last[1].vy * (0x1000 - part)) >> 12;
             g_MagicSwordWork->middle[1].vz =
                 (part * g_MagicSwordWork->now[1].vz + g_MagicSwordWork->last[1].vz * (0x1000 - part)) >> 12;
-            MagicGetStretch(&g_MagicSwordWork->middle[0], &g_MagicSwordWork->middle[1], 1400, &g_MagicSwordWork->stretch);
+            MagicGetStretch(&g_MagicSwordWork->middle[0], &g_MagicSwordWork->middle[1], 1400,
+                            &g_MagicSwordWork->stretch);
             g_MagicEdges[effect->startFrame][0].vx = g_MagicSwordWork->middle[0].vx + g_MagicSwordWork->stretch.vx;
             g_MagicEdges[effect->startFrame][0].vy = g_MagicSwordWork->middle[0].vy + g_MagicSwordWork->stretch.vy;
             g_MagicEdges[effect->startFrame][0].vz = g_MagicSwordWork->middle[0].vz + g_MagicSwordWork->stretch.vz;

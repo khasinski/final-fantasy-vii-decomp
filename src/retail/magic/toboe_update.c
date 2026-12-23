@@ -1,0 +1,58 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "toboe.h"
+
+// Rings travel to the target; when they arrive, a pulse and stars burst from it.
+void MagicUpdateWaves(void) {
+    MagicWaveEffect* effect = CURRENT_EFFECT;
+    MagicWaveEffect* child;
+    MATRIX matrix;
+    SVECTOR unused;
+    SVECTOR rotation;
+    SVECTOR offset;
+    s32 flag;
+    s16 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame < 10) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = effect->pos.vy;
+        child->pos.vz = effect->pos.vz;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 20;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
+        child->scale = 0x800;
+    }
+    if (effect->frame == 20) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
+        child->pos.vx = effect->velocity.vx;
+        child->pos.vy = effect->velocity.vy;
+        child->pos.vz = effect->velocity.vz;
+    }
+    if (effect->frame >= 20 && effect->frame < 28) {
+        for (i = 0; i < 2; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
+            child->pos.vx = effect->velocity.vx;
+            child->pos.vy = effect->velocity.vy;
+            child->pos.vz = effect->velocity.vz;
+            offset.vx = 0;
+            offset.vy = 0;
+            offset.vz = 160;
+            rotation.vx = rand() % 4096;
+            rotation.vy = rand() % 4096;
+            rotation.vz = 0;
+            RotMatrixYXZ(&rotation, &matrix);
+            matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+            SetRotMatrix(&matrix);
+            SetTransMatrix(&matrix);
+            RotTransSV(&offset, &child->velocity, &flag);
+            child->scale = rand() % 4 * 0x400 + 0x1000;
+        }
+    }
+    if (++effect->frame == 40) {
+        *(s16*)BattleEventQueuePush(4) = effect->target;
+        effect->startFrame = EFFECT_DONE;
+    }
+}

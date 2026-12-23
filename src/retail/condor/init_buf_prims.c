@@ -1,85 +1,16 @@
 //! PSYQ=3.3
 
-#include <common.h>
-#include <libgpu.h>
-#include <libgte.h>
+#include "condor.h"
 
-typedef struct {
-    /* 0x00 */ DR_MODE drMode;
-    /* 0x0C */ POLY_F4 poly[2];
-    /* 0x3C */ SVECTOR verts[4];
-} CondorShadow;
-
-typedef struct {
-    /* 0x0000 */ u8 pad0000[0x4070];
-    /* 0x4070 */ SPRT_16 sprites[300];
-    /* 0x5330 */ SPRT_16 tiles[294];
-    /* 0x6590 */ DR_MODE drModes[8];
-    /* 0x65F0 */ u8 pad65F0[0x198];
-    /* 0x6788 */ CondorShadow shadow;
-    /* 0x67E4 */ POLY_F3 debugPolys[4];
-    /* 0x6834 */ POLY_FT4 expPolys[8];
-    /* 0x6974 */ POLY_FT4 cursorPoly;
-    /* 0x699C */ LINE_F2 lineF2;
-    /* 0x69AC */ u8 pad69AC[0x10];
-} CondorFrameBuf;
-
-typedef struct {
-    /* 0x00 */ POLY_G3 poly[2];
-    /* 0x38 */ u8 pad38[0x18];
-} CondorUnitTri;
-
-typedef struct {
-    /* 0x0000 */ CondorUnitTri tris[52];
-    /* 0x1040 */ u32 pad1040;
-} CondorUnitMesh;
-
-typedef struct {
-    /* 0x00 */ POLY_GT3 poly[2];
-    /* 0x50 */ u8 pad50[0x18];
-} CondorFxTri;
-
-typedef struct {
-    /* 0x0000 */ CondorFxTri tris[52];
-    /* 0x1520 */ u32 pad1520;
-} CondorFxMesh;
-
-typedef struct {
-    /* 0x00 */ u16 flags;
-    /* 0x02 */ u8 pad02[0x76];
-} CondorUnit;
-
-typedef struct {
-    /* 0x00 */ u8 pad00[0x08];
-    /* 0x08 */ u8 step;
-    /* 0x09 */ u8 timer;
-    /* 0x0A */ u8 pad0A[0x06];
-} CondorExplosion;
-
-typedef struct {
-    /* 0x00 */ s16 active;
-    /* 0x02 */ u8 pad02[0x06];
-} CondorProjSlot;
-
-extern s16 g_CondorUnk15308;
-extern s16 g_CondorUnk15304;
-extern s16 g_CondorUnk15300;
-extern CondorUnitMesh g_CondorUnitMeshes[70];
-extern CondorUnit g_CondorUnits[70];
-extern CondorFxMesh g_CondorFxMeshes[3];
-extern CondorExplosion g_CondorExplosions[8];
-extern s32 g_CondorCurZ;
-extern CondorProjSlot g_CondorProjSlots[16];
-
-void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
+void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     SPRT_16* sp;
     s32 i;
     s32 j;
     u16 tp;
 
-    g_CondorUnk15308 = 0x60;
-    g_CondorUnk15304 = 0;
-    g_CondorUnk15300 = 0;
+    g_CondorCamX = 0x60;
+    g_CondorCamY = 0;
+    g_CondorMapLight = 0;
 
     tp = GetTPage(1, 0, 0x140, 0);
     SetDrawMode(&buf->drModes[0], 0, 0, tp, 0);
@@ -118,7 +49,7 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
         for (i = 0; i < 70; i++) {
             CondorUnitTri* tri = g_CondorUnitMeshes[i].tris;
             for (j = 0; j < 52; j++, tri++) {
-                POLY_G3* p = &tri->poly[bufIdx];
+                POLY_G3* p = &tri->polys[bufIdx];
                 SetPolyG3(p);
                 SetSemiTrans(p, 0);
             }
@@ -130,7 +61,7 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
     for (i = 0; i < 3; i++) {
         CondorFxTri* tri = g_CondorFxMeshes[i].tris;
         for (j = 0; j < 52; j++, tri++) {
-            POLY_GT3* p = &tri->poly[bufIdx];
+            POLY_GT3* p = &tri->polys[bufIdx];
             SetPolyGT3(p);
             SetSemiTrans(p, 1);
             p->u2 = 0x20;
@@ -226,19 +157,19 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
     }
 
     for (i = 15; i >= 0; i--) {
-        g_CondorProjSlots[i].active = 0;
+        g_CondorPopups[i].timer = 0;
     }
 
-    SetLineF2(&buf->lineF2);
-    SetShadeTex(&buf->lineF2, 0);
-    SetSemiTrans(&buf->lineF2, 1);
-    buf->lineF2.r0 = 0;
-    buf->lineF2.g0 = 0;
-    buf->lineF2.b0 = 0;
-    buf->lineF2.x0 = 0;
-    buf->lineF2.x1 = 0x200;
-    buf->lineF2.y1 = 0x200;
-    buf->lineF2.y0 = 0x200;
+    SetLineF2(&buf->line);
+    SetShadeTex(&buf->line, 0);
+    SetSemiTrans(&buf->line, 1);
+    buf->line.r0 = 0;
+    buf->line.g0 = 0;
+    buf->line.b0 = 0;
+    buf->line.x0 = 0;
+    buf->line.x1 = 0x200;
+    buf->line.y1 = 0x200;
+    buf->line.y0 = 0x200;
 
     for (j = 0; j < 4; j++) {
         SetPolyF3(&buf->debugPolys[j]);

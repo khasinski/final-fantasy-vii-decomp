@@ -14,10 +14,8 @@ typedef struct {
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_SOUND_BUFFER 0x801F8000
 #ifdef RETAIL_JP
-#define SNOW_MODEL_BUFFER 0x80180000
 #define SNOW_TEXTURE_COUNT 16
 #else
-#define SNOW_MODEL_BUFFER 0x80178000
 #if defined(RETAIL_JP_INT)
 #define SNOW_TEXTURE_COUNT 17
 #elif defined(RETAIL_PAL_DE)
@@ -28,7 +26,6 @@ typedef struct {
 #endif
 #else
 #define SNOW_SOUND_BUFFER 0x801FC000
-#define SNOW_MODEL_BUFFER 0x80180000
 #define SNOW_TEXTURE_COUNT 7
 #endif
 
@@ -37,7 +34,6 @@ typedef struct {
 extern u32 g_SnowPrevButtons;
 extern u32 g_SnowRepeatButtons;
 extern s32 g_SnowRepeatTimer;
-extern s32 g_SnowFrameIdx;
 extern DRAWENV g_SnowDrawEnv[2];
 extern DISPENV g_SnowDispEnv[2];
 extern u_long g_SnowOtBuffers[2][SNOW_OT_SIZE];

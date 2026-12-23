@@ -1,32 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "h_blow.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame; // of the trail of rings: how many there are
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    SVECTOR offset; // from its root to its middle
-    s16 scale;
-    s16 pad1E;
-} MagicBlowEffect;
-
-extern MagicBlowEffect g_BattleEffectSlots[];
-extern s32 g_MagicTarget;
 extern s32 g_MagicCaster;
-extern SVECTOR g_MagicTargetRoot;
 extern MATRIX g_MagicMatrix;
-extern MATRIX g_MagicView;
-extern u8 g_MagicTargetFlags;
 extern SVECTOR* g_MagicCasterPos;
 extern s16 g_BattleKilledTargetMask;
-
-void MagicDrawBurst(void);
-void MagicUpdateRings(void);
-void MagicSpawnSmoke(void);
-void MagicUpdateThrown(void);
 
 // Throws the target away if it is dead.
 void MagicUpdateBlow(void) {

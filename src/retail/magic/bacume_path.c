@@ -1,0 +1,72 @@
+//! PSYQ=3.3 CC1=2.6.3
+// bacume
+#include "bacume.h"
+
+extern SVECTOR g_MagicPathRotation;
+extern SVECTOR g_MagicMouthOffset;
+extern MATRIX g_MagicPathMatrix;
+extern s16 g_MagicPathAngle;
+
+// Opens the mouth between the caster and the target and draws light in from all around.
+void MagicUpdatePath(void) {
+    MagicSuctionEffect* effect = CURRENT_EFFECT;
+    MagicSuctionEffect* child;
+    s16 trails = MagicDrawTrails();
+    s32 flag;
+    s16 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        g_MagicPathRotation.vy =
+            ratan2(effect->offset.vx - effect->pos.vx, effect->offset.vz - effect->pos.vz);
+        g_MagicPathRotation.vx = g_MagicPathRotation.vz = 0;
+        RotMatrixYXZ(&g_MagicPathRotation, &g_MagicPathMatrix);
+        g_MagicPathMatrix.t[0] = g_MagicPathMatrix.t[1] = g_MagicPathMatrix.t[2] = 0;
+        SetRotMatrix(&g_MagicPathMatrix);
+        SetTransMatrix(&g_MagicPathMatrix);
+        g_MagicMouthOffset.vx = 0;
+        g_MagicMouthOffset.vy = 0;
+        g_MagicMouthOffset.vz = 2400;
+        RotTransSV(&g_MagicMouthOffset, &g_MagicMouthOffset, &flag);
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMouth)];
+        child->pos.vx = effect->pos.vx + g_MagicMouthOffset.vx;
+        child->pos.vy = effect->pos.vy + g_MagicMouthOffset.vy;
+        child->pos.vz = effect->pos.vz + g_MagicMouthOffset.vz;
+        child->rotation.vy = g_MagicPathRotation.vy + 2048;
+        child->rotation.vx = child->rotation.vz = 0;
+    }
+    if (effect->frame > 0 && effect->frame < 24) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStreak)];
+        g_MagicPathAngle = rand() % 4096;
+        child->offset.vx = (rcos(g_MagicPathAngle) * 3000) >> 12;
+        child->offset.vy = (rsin(g_MagicPathAngle) * 3000) >> 12;
+        child->offset.vz = 5000;
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = effect->pos.vy;
+        child->pos.vz = effect->pos.vz;
+        child->rotation.vy = g_MagicPathRotation.vy;
+        child->rotation.vx = child->rotation.vz = 0;
+        for (i = 0; i < 2; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            g_MagicPathAngle = rand() % 4096;
+            child->offset.vx = (rcos(g_MagicPathAngle) * 3000) >> 12;
+            child->offset.vy = (rsin(g_MagicPathAngle) * 3000) >> 12;
+            child->offset.vz = 5000;
+            child->pos.vx = effect->pos.vx;
+            child->pos.vy = effect->pos.vy;
+            child->pos.vz = effect->pos.vz;
+            child->rotation.vy = g_MagicPathRotation.vy;
+            child->rotation.vx = child->rotation.vz = 0;
+        }
+    }
+    if (effect->frame == 20) {
+        BattleSpawnFloatingIconAtPart(effect->target, 0x31, 0x4000);
+        BattleQueueTargetImpact(effect->target);
+    }
+    if (++effect->frame >= 30 && trails == 0) {
+        BattleFixedPointRampUpdateInit(0, 10);
+        effect->startFrame = EFFECT_DONE;
+    }
+}

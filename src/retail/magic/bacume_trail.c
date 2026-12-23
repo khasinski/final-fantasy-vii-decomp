@@ -1,18 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "bacume.h"
 
-#define TRAIL_COUNT 200
 #define TRAIL_FRAMES 8
-
-// Two points of a path one frame apart.
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR from;
-    SVECTOR to;
-} MagicTrail;
-
-extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 
 // A vertical quad that gets taller and darker, its older side more so.
 void MagicDrawTrail(MagicTrail* trail) {

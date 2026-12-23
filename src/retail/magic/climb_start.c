@@ -1,25 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "weapon_model.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-// The two ends of the blade at one moment.
-typedef struct {
-    SVECTOR hilt;
-    SVECTOR tip;
-} MagicBladeEdge;
-
-typedef struct {
-    s16 startFrame; // of the update of the trail: the number of edges
-    s16 frame;
-    SVECTOR pos;
-    MagicBladeEdge* edges;
-    s16 pad10;
-    s16 depthBias;
-    s16 pad14[6];
-} MagicClimbEffect;
-
-extern MagicClimbEffect g_BattleEffectSlots[];
+#include "climb.h"
 
 // Scratchpad work area
 typedef struct {
@@ -31,9 +11,6 @@ extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim g_MagicFlashFrames;
 extern MagicFlashWork* g_MagicFlashWork;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
-
-void MagicUpdateTrail(void);
 
 void MagicDrawFlash(void) {
     MagicClimbEffect* effect = CURRENT_EFFECT;

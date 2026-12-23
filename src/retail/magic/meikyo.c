@@ -1,0 +1,246 @@
+//! PSYQ=3.3 CC1=2.6.3
+// meikyo
+#include "effect.h"
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define PARTICLE_COUNT 300
+
+enum { PARTICLE_FREE, PARTICLE_RAY, PARTICLE_GLINT };
+
+typedef struct {
+    s16 type;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR motion; // the velocity of a glint, the rotation of a ray
+} MagicParticle;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C[6];
+    s16 growth;
+    s16 pad1A[3];
+} MagicMirrorEffect;
+
+extern MagicMirrorEffect g_BattleEffectSlots[];
+extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
+extern s16 g_MagicTargets;
+extern SpriteRenderDesc g_MagicGlint;
+extern ModelRenderDesc g_MagicMirror;
+extern s32 g_MagicMirrorModel[];
+extern s32 g_MagicMirrorGlowModel[];
+extern SVECTOR g_MagicMirrorRotation;
+extern u_long g_MagicTexture[];
+
+void MagicDrawGlint(MagicParticle* glint) {
+    BattleSetBillboardMatrix(&glint->pos, 0x800, 0);
+    g_MagicGlint.color.r = g_MagicGlint.color.g = g_MagicGlint.color.b = 128 - glint->frame * 8;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        glint->pos.vx += glint->motion.vx;
+        glint->pos.vy += glint->motion.vy;
+        glint->pos.vz += glint->motion.vz;
+        if (++glint->frame == 16) {
+            glint->type = PARTICLE_FREE;
+        }
+    }
+}
+
+// A line that runs in to its centre, dark at the far end.
+void MagicDrawRay(MagicParticle* ray) {
+    MATRIX matrix;
+    SVECTOR from;
+    SVECTOR to;
+    s32 flag;
+    s32 p;
+    LINE_G2* line;
+    s32 z;
+
+    RotMatrixYXZ(&ray->motion, &matrix);
+    matrix.t[0] = ray->pos.vx;
+    matrix.t[1] = ray->pos.vy;
+    matrix.t[2] = ray->pos.vz;
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    from.vz = (10 - ray->frame) * 600;
+    from.vx = from.vy = 0;
+    RotTransSV(&from, &from, &flag);
+    to.vz = (10 - ray->frame) * 200;
+    to.vx = to.vy = 0;
+    RotTransSV(&to, &to, &flag);
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
+    line = g_MagicPrimBuffer;
+    SetLineG2(line);
+    SetSemiTrans(line, 1);
+    z = RotTransPers(&from, (s32*)&line->x0, &p, &flag);
+    if (z > 0) {
+        line->r0 = line->g0 = line->b0 = 0;
+        line->r1 = 0;
+        line->g1 = line->b1 = 128;
+        RotTransPers(&to, (s32*)&line->x1, &p, &flag);
+        AddPrim(&g_cDb->ot[z >> 2], line);
+        g_MagicPrimBuffer = line + 1;
+    }
+    if (!g_BattlePaused) {
+        if (++ray->frame == 10) {
+            ray->type = PARTICLE_FREE;
+        }
+    }
+}
+
+void MagicDrawParticles(void) {
+    MagicParticle* particle;
+    s16 i;
+
+    for (i = 0, particle = g_MagicParticles; i < PARTICLE_COUNT; i++, particle++) {
+        switch (particle->type) {
+        case PARTICLE_RAY:
+            MagicDrawRay(particle);
+            break;
+        case PARTICLE_GLINT:
+            MagicDrawGlint(particle);
+            break;
+        }
+    }
+}
+
+MagicParticle* MagicAddParticle(s16 type) {
+    s16 i;
+
+    for (i = 0; i < PARTICLE_COUNT; i++) {
+        if (g_MagicParticles[i].type == PARTICLE_FREE) {
+            g_MagicParticles[i].type = type;
+            g_MagicParticles[i].frame = 0;
+            return &g_MagicParticles[i];
+        }
+    }
+    return NULL;
+}
+
+// The mirror grows around the target and fades. Rays run into it, then two rings of glints fly off.
+void MagicDrawMirror(void) {
+    MATRIX matrix;
+    MATRIX view;
+    VECTOR scale;
+    SVECTOR spread;
+    SVECTOR rotation;
+    s32 flag;
+    MagicMirrorEffect* effect = CURRENT_EFFECT;
+    MagicParticle* particle;
+    s16 i;
+    s16 j;
+
+    RotMatrix(&g_MagicMirrorRotation, &matrix);
+    scale.vx = scale.vy = scale.vz = effect->growth * effect->frame;
+    ScaleMatrix(&matrix, &scale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = 0;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    SetFarColor(0, 0, 0);
+    g_MagicMirror.color = effect->frame * 100;
+    g_MagicMirror.model = g_MagicMirrorModel;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMirror, g_cDb->ot, 12, g_MagicPrimBuffer);
+
+    RotMatrix(&g_MagicMirrorRotation, &matrix);
+    scale.vx = scale.vy = scale.vz = effect->growth * effect->frame;
+    ScaleMatrix(&matrix, &scale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = 0;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    g_MagicMirror.model = g_MagicMirrorGlowModel;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMirror, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (effect->frame < 20) {
+            for (i = 0; i < (20 - effect->frame) / 4 + 1; i++) {
+                particle = MagicAddParticle(PARTICLE_RAY);
+                particle->pos.vx = effect->pos.vx;
+                particle->pos.vy = effect->pos.vy;
+                particle->pos.vz = effect->pos.vz;
+                particle->motion.vx = rand() % 4096;
+                particle->motion.vy = rand() % 4096;
+                particle->motion.vz = 0;
+            }
+        }
+        if (effect->frame == 35) {
+            for (i = 0; i < 2; i++) {
+                for (j = 0; j < 16; j++) {
+                    particle = MagicAddParticle(PARTICLE_GLINT);
+                    if (particle != NULL) {
+                        particle->pos.vx = effect->pos.vx;
+                        particle->pos.vy = effect->pos.vy;
+                        particle->pos.vz = effect->pos.vz;
+                        spread.vx = (rsin(j * 256) * 200) >> 12;
+                        spread.vy = 0;
+                        spread.vz = (rcos(j * 256) * 200) >> 12;
+                        rotation.vx = rotation.vy = 0;
+                        rotation.vz = i * 1024 - 512;
+                        RotMatrixZYX(&rotation, &matrix);
+                        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+                        SetRotMatrix(&matrix);
+                        SetTransMatrix(&matrix);
+                        RotTransSV(&spread, &particle->motion, &flag);
+                    }
+                }
+            }
+        }
+        if (++effect->frame == 40) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicUpdateMirrors(void) {
+    MagicMirrorEffect* effect = CURRENT_EFFECT;
+    MagicMirrorEffect* mirror;
+    SVECTOR unused[6];
+    s16 i;
+
+    MagicDrawParticles();
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 60) {
+        for (i = 0; i < 10; i++) {
+            if ((g_MagicTargets >> i) & 1) {
+                mirror = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMirror)];
+                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &mirror->pos);
+                mirror->growth = (s16)g_BattleModels[i].collisionRadius / 2;
+                if (mirror->growth > 800) {
+                    mirror->growth = 800;
+                }
+            }
+        }
+        BattlePlaySoundAtActor(0x130, -1, 0x40);
+    }
+    if (effect->frame == 100) {
+        for (i = 0; i < 10; i++) {
+            if ((g_MagicTargets >> i) & 1) {
+                BattleQueueTargetImpact(i);
+            }
+        }
+        BattlePlaySoundAtActor(0x6C, -1, 0x40);
+    }
+    if (++effect->frame == 110) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    s16 i;
+
+    BattleEffectRegister(MagicFlipPage);
+    g_MagicTargets = targets;
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleEffectRegister(MagicUpdateMirrors);
+    for (i = 0; i < PARTICLE_COUNT; i++) {
+        g_MagicParticles[i].type = PARTICLE_FREE;
+    }
+}

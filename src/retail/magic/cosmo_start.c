@@ -1,38 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "cosmo.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 caster;
-} MagicCosmoEffect;
-
-extern MagicCosmoEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern MATRIX g_MagicBurstBasis;
 extern CVECTOR g_BattleStageFarColor;
 extern u8 g_BattleMenuLocked;
 extern u_long g_MagicTexture[];
-
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MagicDrawFlash(void);
-void MagicDrawSphere(void);
-void MagicDrawBeam(void);
-void MagicDrawPillar(void);
-void MagicDrawCharge(void);
-void MagicDrawSparks(void);
-void MagicDrawRings(void);
-void MagicDrawBurst(void);
 
 void MagicUpdateAttack(void) {
     MagicCosmoEffect* effect = CURRENT_EFFECT;

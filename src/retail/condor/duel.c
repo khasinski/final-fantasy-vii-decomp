@@ -24,6 +24,13 @@ void CondorPlayAttackSound(CondorUnit* unit) {
     }
 }
 
+// The first version does not notice when the other one has died in the meantime.
+#ifdef RETAIL_JP
+#define CONDOR_IS_GONE(unit) 0
+#else
+#define CONDOR_IS_GONE(unit) ((unit)->flags == 0 || (unit)->deadTimer != 0)
+#endif
+
 static inline void CondorShowDuelDamage(CondorUnit* unit, CondorUnit* target) {
     s16 slot;
     s32 damage;
@@ -77,7 +84,7 @@ s16 CondorDuel(s32 index, s32 other) {
             unit->anim = 0;
             CondorResetUnitAnim(unit);
             unit->duelStep = 3;
-            if (target->flags == 0 || target->deadTimer != 0) {
+            if (CONDOR_IS_GONE(target)) {
                 unit->duelStep = 5;
             }
             if (g_CondorSubMode == 5 && unit->weapon != 0xFF) {
@@ -124,7 +131,7 @@ s16 CondorDuel(s32 index, s32 other) {
         if (g_CondorCurUnit != -1) {
             CondorDrawUnitHpText();
         }
-        if (target->flags != 0 && target->deadTimer == 0) {
+        if (!CONDOR_IS_GONE(target)) {
             if (value == 0) {
                 if (target->type >= 16) {
                     if (g_CondorCurUnit == -1) {
@@ -147,11 +154,44 @@ s16 CondorDuel(s32 index, s32 other) {
             }
             if (target->anim != 2 && target->anim != 3) {
                 target->anim = 0;
+#ifdef RETAIL_JP
+                CondorResetUnitAnim(unit); // the wrong one
+#else
                 CondorResetUnitAnim(target);
+#endif
             }
             return 1;
         }
         return 2;
     }
     return 0;
+}
+
+// Goes on with the battle, and with the menu of the unit that had one.
+void CondorEndMeleeDuel(s32 index, s32 other) {
+    g_CondorSubMode = 0;
+    g_CondorPauseFlag = 0;
+    g_CondorUnits[index].duelStep = 0;
+    g_CondorUnits[other].duelStep = 0;
+
+    if (g_CondorDuelAbort == 0) {
+        g_CondorCurUnit = g_CondorFocusUnit;
+        if (g_CondorUnits[g_CondorFocusUnit].flags != 0 &&
+            g_CondorUnits[g_CondorFocusUnit].deadTimer == 0) {
+            g_CondorFlagC = 0;
+            if (CondorCanFight(&g_CondorUnits[g_CondorFocusUnit]) != 0) {
+                CondorRefreshUnitUi();
+            } else {
+                CondorStartPhase(1);
+            }
+        } else {
+            CondorStartPhase(1);
+        }
+    } else {
+        g_CondorUiState = 1;
+        g_CondorCurUnit = -1;
+        CondorStartPhase(1);
+    }
+
+    g_CondorDuelAbort = 0;
 }

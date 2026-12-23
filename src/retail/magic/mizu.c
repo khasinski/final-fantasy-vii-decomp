@@ -14,6 +14,11 @@ typedef struct {
     s16 pad1E;
 } MagicJetEffect;
 
+#ifdef RETAIL_JP
+#define PATH_FRAMES 15
+#else
+#define PATH_FRAMES 20
+#endif
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 extern MagicJetEffect g_BattleEffectSlots[];
@@ -42,6 +47,7 @@ void MagicDrawSplash(void) {
     }
 }
 
+#ifndef RETAIL_JP
 void MagicDrawDrop(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     TILE_1* drop;
@@ -72,6 +78,7 @@ void MagicDrawDrop(void) {
         }
     }
 }
+#endif
 
 // The jet shoots out towards the target, then thins away.
 void MagicDrawJet(void) {
@@ -110,7 +117,9 @@ void MagicUpdatePath(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MagicJetEffect* child;
     SVECTOR rotation;
+#ifndef RETAIL_JP
     SVECTOR speed;
+#endif
     SVECTOR path;
     MATRIX matrix;
     s16 length;
@@ -149,6 +158,7 @@ void MagicUpdatePath(void) {
         child->pos.vy += rand() % 600 - 300;
         child->pos.vz += rand() % 600 - 300;
         child->picture = 1;
+#ifndef RETAIL_JP
         for (i = 0; i < 10; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
@@ -161,8 +171,9 @@ void MagicUpdatePath(void) {
             RotMatrix(&rotation, &matrix);
             ApplyMatrixSV(&matrix, &speed, &child->velocity);
         }
+#endif
     }
-    if (++effect->frame == 20) {
+    if (++effect->frame == PATH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "reito.h"
+#include "mgbeam.h"
 
 extern SpriteRenderDesc g_MagicMuzzle;
 extern s32 g_MagicMuzzleFrames;
@@ -8,7 +8,7 @@ extern VECTOR g_MagicMuzzleScale;
 
 void MagicDrawMuzzle(void) {
     MATRIX matrix;
-    MagicFreezeEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicMuzzleAngles, &matrix);
     MulMatrix0(&g_MagicHeading, &matrix, &matrix);

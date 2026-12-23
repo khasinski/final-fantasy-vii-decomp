@@ -1,0 +1,100 @@
+//! PSYQ=3.3
+#include "condor.h"
+#include "angle.h"
+#include "line.h"
+
+static inline void CondorMoveArrow(CondorUnit* arrow, CondorUnit* unit) {
+    arrow->pos.vx = unit->pos.vx;
+    arrow->pos.vy = unit->pos.vy;
+    arrow->pos.vz = unit->pos.vz;
+    arrow->view.vx = unit->view.vx;
+    arrow->view.vy = unit->view.vy;
+    arrow->view.vz = unit->view.vz;
+}
+
+// Puts the arrow over the current unit, and the arrow for its aim or its range beside it.
+void CondorPlaceArrows(void) {
+    CondorUnit* arrow;
+    CondorUnit* unit;
+    s32 dir;
+
+    if (g_CondorCurUnit != -1) {
+        arrow = &g_CondorUnits[69];
+        unit = &g_CondorUnits[g_CondorCurUnit];
+        CondorMoveArrow(arrow, unit);
+        dir = unit->dir;
+        arrow->pos.vz -= 10;
+        arrow->view.vz -= 10;
+        arrow->dir = dir;
+        arrow->view.vy -= g_CondorUnitTops[unit->type];
+        arrow->angle.vx = 0;
+        arrow->angle.vy = 0;
+        arrow->angle.vz = dir;
+        arrow->aimDir = 0;
+        if (g_CondorSubMode == 0) {
+            CondorTurnStep(dir, 100);
+            arrow->targetX = arrow->pos.vx + g_CondorLineStepX;
+            arrow->targetY = arrow->pos.vy + g_CondorLineStepY;
+            CondorStartLine(arrow->pos.vx, arrow->pos.vy, arrow->targetX, arrow->targetY);
+            arrow->vel.vx = g_CondorLineStepX;
+            arrow->vel.vy = g_CondorLineStepY;
+        }
+    } else {
+        g_CondorUnits[69].pos.vx = g_CondorUnits[69].view.vx = 0x400;
+        g_CondorUnits[69].angle.vx = 0;
+        g_CondorUnits[69].angle.vy = 0;
+        g_CondorUnits[69].angle.vz = 0;
+        g_CondorUnits[68].pos.vx = g_CondorUnits[68].view.vx = 0x400;
+        g_CondorUnits[68].angle.vx = 0;
+        g_CondorUnits[68].angle.vy = 0;
+        g_CondorUnits[68].angle.vz = 0;
+        g_CondorUnits[67].pos.vx = g_CondorUnits[67].view.vx = 0x400;
+        g_CondorUnits[67].angle.vx = 0;
+        g_CondorUnits[67].angle.vy = 0;
+        g_CondorUnits[67].angle.vz = 0;
+    }
+
+    if (g_CondorSubMode == 8 || g_CondorSubMode == 16) {
+        unit = &g_CondorUnits[g_CondorCurUnit];
+        switch (unit->type) {
+        case 5:
+            arrow = &g_CondorUnits[68];
+            arrow->frame = 0;
+            CondorBuildUnitMesh(arrow, 1);
+            g_CondorUnits[68].scale.vz = g_CondorCurZ / (u16)g_CondorMaxWait;
+            break;
+        case 6:
+            arrow = &g_CondorUnits[68];
+            arrow->frame = 0;
+            CondorBuildUnitMesh(arrow, 1);
+            g_CondorUnits[68].scale.vz = g_CondorCurZ / (u16)g_CondorMaxWait * 100 / 75;
+            break;
+        case 8:
+        default:
+            arrow = &g_CondorUnits[67];
+            arrow->frame = 1;
+            CondorBuildUnitMesh(arrow, 2);
+            break;
+        }
+        CondorMoveArrow(arrow, unit);
+        arrow->dir = unit->dir;
+        arrow->pos.vz -= 10;
+        arrow->view.vz -= 10;
+        arrow->angle.vy = 0;
+        arrow->angle.vz = 0;
+        arrow->aimDir = 0;
+        arrow->angle.vx = 0x400;
+        if (arrow - g_CondorUnits == 68) {
+            arrow->angle.vy = unit->dir;
+        } else {
+            CondorTurnStep(unit->aimDir, g_CondorRangeRadius);
+            arrow->view.vx = unit->view.vx + g_CondorLineStepX;
+            arrow->view.vy = unit->view.vy + g_CondorLineStepY - 40;
+            if (unit->type == 8) {
+                arrow->scale.vx = g_CondorCurZ / (u16)g_CondorMaxWait * 2;
+            } else {
+                arrow->scale.vx = g_CondorCurZ / (u16)g_CondorMaxWait;
+            }
+        }
+    }
+}

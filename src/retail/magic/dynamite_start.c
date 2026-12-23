@@ -1,28 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "dynamite.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 heading;
-    s16 pad16[2];
-    s16 picture;
-    s16 pad1C;
-    s16 caster;
-} MagicBombEffect;
-
-extern MagicBombEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicBlast;
 extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
 void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
-void MagicDrawStick(void);
-void MagicDrawHeldStick(void);
 void MagicDrawDebris(void);
 
 void MagicDrawBlast(void) {

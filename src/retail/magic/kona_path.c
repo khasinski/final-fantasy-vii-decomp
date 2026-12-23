@@ -1,25 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 angle;
-    s16 radius;
-    s16 speed;
-    s16 kind;
-    s16 target;
-    s16 caster;
-} MagicPowderEffect;
-
-extern MagicPowderEffect g_BattleEffectSlots[];
-
-void MagicDrawRing(void);
-void MagicUpdateThread(void);
+#include "kona.h"
 
 void MagicUpdatePath(void) {
     MagicPowderEffect* effect = CURRENT_EFFECT;

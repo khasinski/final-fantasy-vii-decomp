@@ -3,27 +3,13 @@
 
 #define SNOW_SCRATCH ((void*)0x1F800000)
 
-extern u8 g_SnowGoalReady;
 extern s16 g_SnowPolyIdx;
-extern s16 g_SnowCourseGoalSec[];
-extern SVECTOR g_SnowLocal; // the rider on the current tile
-extern SVECTOR g_SnowRiderView;
-extern u32 g_SnowSavedSp;
 
-void SnowSavePosition(void);
 void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
 void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
-void SnowFollowTrack(VECTOR* position, VECTOR* previous);
 void SnowUpdateCamLookAt(void* work);
-s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
-void SnowUpdateJump(SnowRider* rider);
-void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles);
 void SnowDrawCourse(u8 flat, s32 behind, s16 count);
-void SnowUpdateCameraAngles(void);
-u32 SetSp(u32 sp);
 void SnowDrawRider(SVECTOR* position, void* work, s32 shadow, s32 ghost);
-void SnowUpdateHud(void);
-void SnowUpdateReverbMode(void);
 
 // One frame of a run. The first argument moves the rider, the second one draws the course.
 void SnowStepRun(s32 move, s32 draw) {
