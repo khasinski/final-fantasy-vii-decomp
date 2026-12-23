@@ -6,7 +6,7 @@
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
-void MagicDrawWave(void);
+void MagicDrawScreenWave(void);
 
 void MagicUpdateAttack(void) {
     SVECTOR offset;
@@ -49,7 +49,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == 30) {
-        BattleEffectRegister(MagicDrawWave);
+        BattleEffectRegister(MagicDrawScreenWave);
 #ifdef RETAIL_JP
         BattleFixedPointRampUpdateInit(0x1000, 10);
         g_BattleStageFarColor.r = 0;

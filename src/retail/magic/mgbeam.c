@@ -1,38 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mgbeam.h"
 
-extern VECTOR g_MagicRingScale;
-extern ModelRenderDesc g_MagicRing;
-extern SVECTOR g_MagicRingAngles;
 extern u8 g_BattleHitActor;
 extern u_long g_MagicRingTexture[];
 extern u_long g_MagicTexture[];
-
-void MagicDrawRing(void) {
-    MATRIX matrix;
-    MATRIX unused; // the original reserves this space
-    MagicBeamEffect* effect = CURRENT_EFFECT;
-
-    RotMatrix(&g_MagicRingAngles, &matrix);
-    MulMatrix0(&g_MagicHeading, &matrix, &matrix);
-    ScaleMatrix(&matrix, &g_MagicRingScale);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->pos.vx += effect->velocity.vx;
-        effect->pos.vy += effect->velocity.vy;
-        effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 7) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
 
 // Three rings leave the muzzle every frame and turn about each other. Puffs rise where they hit.
 void MagicUpdatePath(void) {
@@ -74,7 +45,7 @@ void MagicUpdatePath(void) {
         velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
         velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
             offset.vx = rcos((effect->frame << 9) + i * 0x555) >> 5;
             offset.vy = rsin((effect->frame << 9) + i * 0x555) >> 5;
             offset.vz = rand() % 100 - 50;

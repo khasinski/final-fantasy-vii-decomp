@@ -4,8 +4,14 @@
 extern s16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
-extern s32 g_MagicOffsetX;
-extern s32 g_MagicOffsetY;
+
+#ifndef WAVE_FADE
+#define WAVE_FADE 256 // how much darker it is for each step of the level
+#define WAVE_OFFSET s32
+#endif
+
+extern WAVE_OFFSET g_MagicOffsetX; // the centre of the projection, to put it back
+extern WAVE_OFFSET g_MagicOffsetY;
 
 #ifdef RETAIL_JP
 #define WAVE_TILT 0x420
@@ -39,7 +45,7 @@ void MagicDrawScreenWave(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicWave.color = 0x1000 - g_MagicWaveLevel * 256;
+    g_MagicWave.color = 0x1000 - g_MagicWaveLevel * WAVE_FADE;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
 #ifndef RETAIL_JP
     SetGeomOffset(g_MagicOffsetX, g_MagicOffsetY);

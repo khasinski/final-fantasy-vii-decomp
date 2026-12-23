@@ -798,7 +798,7 @@ magic_meikyo * @ u_long tim g_MagicTexture
 magic_meikyo * @ s32 model g_MagicMirrorModel
 magic_meikyo * @ s32 model g_MagicMirrorGlowModel
 magic_meikyo * @ s32 1729 g_MagicEntryData
-magic_mgbeam * *g_MagicRing+0x0 s32 model g_MgbeamRingModel
+magic_mgbeam * *g_MagicBeam+0x0 s32 model g_MgbeamRingModel
 magic_mgbeam * @ u_long tim g_MagicRingTexture
 magic_mgbeam * @ u_long tim g_MagicTexture
 magic_minimam * @ u_long tim g_MagicTexture

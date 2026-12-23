@@ -264,19 +264,23 @@ void MagicUpdateMuzzles(void) {
 }
 
 // A stream from one hand of the caster to a target.
-#define ATTACH_STREAM(function, hand)                                                                                  \
-    void function(s32 target, s32 caster) {                                                                            \
-        SVECTOR pos;                                                                                                   \
-        SVECTOR unused; /* the original reserves this space */                                                         \
-        MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];                     \
-                                                                                                                       \
-        effect->startFrame = target;                                                                                   \
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);                                    \
-        BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[hand], &effect->pos);                         \
-        effect->direction.vx = pos.vx - effect->pos.vx;                                                                \
-        effect->direction.vy = pos.vy - effect->pos.vy;                                                                \
-        effect->direction.vz = pos.vz - effect->pos.vz;                                                                \
-    }
+static inline void AttachStream(s32 target, s32 caster, s32 hand) {
+    SVECTOR pos;
+    SVECTOR unused; // the original reserves this space
+    MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
 
-ATTACH_STREAM(MagicAttachRight, RIGHT_HAND)
-ATTACH_STREAM(MagicAttachLeft, LEFT_HAND)
+    effect->startFrame = target;
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[hand], &effect->pos);
+    effect->direction.vx = pos.vx - effect->pos.vx;
+    effect->direction.vy = pos.vy - effect->pos.vy;
+    effect->direction.vz = pos.vz - effect->pos.vz;
+}
+
+void MagicAttachRight(s32 target, s32 caster) {
+    AttachStream(target, caster, RIGHT_HAND);
+}
+
+void MagicAttachLeft(s32 target, s32 caster) {
+    AttachStream(target, caster, LEFT_HAND);
+}
