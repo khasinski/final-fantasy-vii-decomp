@@ -6,8 +6,8 @@
 SVECTOR g_SubDrawPos = {0, 0, 0};
 SVECTOR g_SubDrawRot = {0, 0, 0};
 
-// Two submarines: the small one in three colours, and the large one. The enemies have the small ones, and the leader
-// of the first mission and some others the large one. Their points, faces and colours are at the end of this file.
+// Two submarines: the small one in three colours, and the large one. See SUB_MODEL_YELLOW for
+// who has which. Their points, faces and colours are at the end of this file.
 #define SMALL_POINTS 52
 #define SMALL_FACES 104
 #define LARGE_POINTS 79

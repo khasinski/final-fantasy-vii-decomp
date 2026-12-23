@@ -218,6 +218,14 @@ typedef struct {
     /* 0xC */ s32 count; // one more than there are faces
 } SubModel;
 
+// The models of g_SubModels.
+enum SubModelNumber {
+    SUB_MODEL_YELLOW = 0, // most enemies
+    SUB_MODEL_BLUE = 1,   // the player
+    SUB_MODEL_LARGE = 2,  // red
+    SUB_MODEL_RED = 3
+};
+
 // States of the lock on an enemy.
 #define SUB_LOCK_MASK 0xF00
 #define SUB_LOCK_FOUND 0x100
