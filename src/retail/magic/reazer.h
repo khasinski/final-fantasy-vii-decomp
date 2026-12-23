@@ -1,33 +1,17 @@
 #ifndef RETAIL_MAGIC_REAZER_H
 #define RETAIL_MAGIC_REAZER_H
 
-#include "effect.h"
+// Twelve bolts of light that fly like the missiles of Matra Magic, but all at one target.
+#define MISSILE_COUNT 12
+#define MISSILE_TRAIL 24
+#define MISSILE_UNUSED 8
+#define TUBE_SHORT
+#include "matra.h"
 
-typedef struct {
-    s32 pad00[2];
-    s32 otz0;
-    s32 pad0C[13];
-    u_long xy0[4];
-    u_long xy1[4];
-    s32 otz1;
-    CVECTOR baseColor;
-    CVECTOR color0;
-    CVECTOR color1;
-} ReazerBeamState;
+extern s32 g_MagicTarget;
+extern s16 g_MagicHitCount;
+extern s16 g_MagicHeldCount;
 
-extern void* g_MagicPrim;
-extern void* g_MagicFlipSlot;
-extern s32 g_MagicTargetIndex;
-extern s32 g_MagicCasterIndex;
-extern s32 g_MagicPhase;
-extern SVECTOR g_MagicCasterPos;
-extern s16 g_MagicCasterRadius;
-extern s16 g_MagicBeamTimer0;
-extern s16 g_MagicBeamTimer1;
-extern u8 g_MagicTimData[];
-
-extern void MagicDrawBeamCore(void);
-extern void MagicSetupBeam(void);
-extern void MagicFlipReazerPage(void);
+void MagicUpdateBolt(void);
 
 #endif
