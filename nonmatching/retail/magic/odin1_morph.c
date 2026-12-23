@@ -1,4 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
+// odin1 0x3dc0: BYTE-EXACT in all versions, but only with a dead store: "progress" is never read. The original computes
+// the sign of the dividend before "if (frame < 5)" and the rest of the division by 5 after it, so a second division of
+// frame << 12 stood before the test and was dropped, all but the sign that both share. What read its value is not known.
+// The local pointer to the scratchpad is needed too: it puts the load of the pause flag after the effect.
 #include "effect.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])

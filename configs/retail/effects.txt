@@ -54,7 +54,7 @@ dia dispatch flip targets view dia
 dia1 card card_begin card_motion card_trigger dispatch geometry select dia1
 dia2 card card_begin card_motion card_trigger dispatch geometry select sailess dia2_resolve
 dise card dispatch_data geometry select dise
-dive dispatch_data dive dive_attack dive_start flip_8000
+dive dispatch_data dive dive_start flip_8000
 dokueki breath breath_cloud breath_start dispatch endpoints_8 flip
 dokufuki breath breath_puff_dark breath_start_mouth flip breath_cloud_dark
 dragonn dispatch select dragonn dragonn_spawn dragonn_start
@@ -174,7 +174,7 @@ netsu dispatch flip heat heat_orb heat_wave impact
 night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start trail wrap_cylinder night_soul
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
-odin1 camera dispatch_data duration ease_signed odin1 odin1_attack odin1_beam odin1_fade odin1_flash odin1_morph odin1_particle odin1_rain odin1_rain_drop odin1_ray odin1_rider odin1_sky odin1_smoke odin1_spear odin1_sprite odin1_start odin1_zoom script_odin shake_depth sprite
+odin1 camera dispatch_data duration ease_signed odin1 odin1_attack odin1_beam odin1_fade odin1_flash odin1_particle odin1_rain odin1_rain_drop odin1_ray odin1_rider odin1_sky odin1_smoke odin1_spear odin1_sprite odin1_start odin1_zoom script_odin shake_depth sprite
 odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body odin2_halves odin2_cut odin2_ride odin2_attack model_prims_uv model_prims_glow odin2_picture odin2_halves_update
 oil dispatch endpoints flip oil oil_start
 onpa dispatch flip_8000 onpa

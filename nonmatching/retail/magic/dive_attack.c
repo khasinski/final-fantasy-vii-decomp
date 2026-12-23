@@ -1,4 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
+// dive 0x8e8: BYTE-EXACT in all versions, but only with a "do {} while (0)" that serves the place of one store.
+// The address of the first model and the offset of the target are two steps on one variable; that is settled.
+// Without the block "dive->target = target" comes after the offset (2 differences): the second scheduling pass prefers
+// the store, unless a loop note stands between it and the computation of the offset.
 #include "dive.h"
 
 #define HIT_COUNT 6
