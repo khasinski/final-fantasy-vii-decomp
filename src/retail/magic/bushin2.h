@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// One layout for the tasks of the attack. The drawing units name the fields after their own use.
+// One layout for the tasks of the attack.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -16,6 +16,8 @@ typedef struct {
     s16 target;
     s16 pad1E;
 } Bushin2Effect;
+
+extern Bushin2Effect g_BattleEffectSlots[];
 
 #define TARGET_DISTANCE 1500 // of the caster, from the edge of the target
 #define DROP_COUNT 200

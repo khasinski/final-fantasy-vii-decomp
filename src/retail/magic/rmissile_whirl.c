@@ -2,8 +2,6 @@
 
 #include "rmissile.h"
 
-extern MagicMissileEffect g_BattleDetachedSlots[];
-
 void MagicDrawBattleImpact(void);
 
 extern s16 g_MagicWhirlLevel;

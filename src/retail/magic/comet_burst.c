@@ -6,12 +6,11 @@
 #define BURST_SCALE 0x2800
 #endif
 
-extern EffectPosSlot g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstFrameCount;
 
 void MagicDrawBurst(void) {
-    EffectPosSlot* effect = CURRENT_EFFECT;
+    MagicCometEffect* effect = CURRENT_EFFECT;
 
     g_MagicBurst.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, BURST_SCALE, 0);

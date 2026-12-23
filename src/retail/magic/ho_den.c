@@ -17,7 +17,7 @@ extern u16 g_MagicBoltLevel;
 extern u_long* g_MagicBoltModels[BOLT_MODELS];
 
 void MagicDrawFlash(void) {
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
     s16 level;
 
     if (effect->frame < FLASH_FRAMES - 8) {
@@ -41,7 +41,7 @@ void MagicDrawBall(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = effect->frame << 6;
     rotation.vy = effect->frame << 7;
@@ -81,7 +81,7 @@ void MagicDrawBall(void) {
 void MagicDrawBolt(void) {
     MATRIX matrix;
     MATRIX view;
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicBoltRotation, &matrix);
     MulMatrix0(&g_MagicBeamBasis, &matrix, &matrix);
