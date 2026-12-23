@@ -2,10 +2,12 @@
 // SubDrawFloor (USA 0x1f9c, 3808 bytes) agrees except for one delay slot, but only with gte_lh below, a plain load in
 // inline assembly that is not accepted in src. 2 lines differ and 4 bytes are too many (3812): at the start of the
 // second loop (0x26b0) the target has "sll a0,t8,6" (z * 64) in the slot, and we have the "move v0,t7" of the return.
-// - With an instruction after the loop that cannot go into a slot (tried: a store to a global) the rest agrees, that
-//   slot too. What keeps the move of the return out of the slot in the original is not known. Without effect: other
-//   types of the result, no result, early returns, do/while/goto forms of the loop, the loop or its end in an inline,
-//   FORCE_MEM. With z * 64 in the condition of the loop the slot is right, but the load of zMin comes too late.
+// - Reason (reorg.c of GCC 2.7.2): the slot is first filled from the place the branch goes to, and only the first
+//   instruction there counts. The target needs one that reorg does not take, an asm or a store, but none is in the code.
+//   Tried: a store to a global after the loop, which gives the slot of the target (and the store). The guess of reorg
+//   about the branch does not matter: with the label outside of a loop the move is still taken. No effect: other types
+//   of the result, early returns, do/while/goto forms, an inline, FORCE_MEM. With z * 64 in the condition of the loop
+//   the slot is right, but the load of zMin comes too late.
 // - lh: cc1 makes it in "combine" from a load and two shifts. That fails when the bits of the base are known and have
 //   none in common with the offset: with 0x1F800000 for every offset but 0. The target has lh at 0, 2, 4, 8, 0xC, 0x12
 //   and lhu with shifts at 0xB0, 0xB2, 0xB4 of the same register in the same block; no C is known that gives both.
