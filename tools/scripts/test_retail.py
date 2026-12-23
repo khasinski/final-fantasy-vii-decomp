@@ -381,6 +381,39 @@ table: .word 5, other, first
             (group,) = find(bytes(20) + data[4:], {})
             self.assertEqual(group["objects"], [[8, 12]])
 
+    def test_unreferenced_pointers(self):
+        """A table that no code uses is placed by its pointers into the strings of the file."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".section .rodata
+.ascii "a string that occurs once, forty bytes.."
+.data
+.word .rodata + 8, .rodata, .rodata + 16, .rodata + 4
+.word .rodata + 12, .rodata + 20, .rodata + 24, .rodata + 28
+""",
+            )
+            origin = 0x800A0000
+            strings = b"a string that occurs once, forty bytes.."
+            offsets = (8, 0, 16, 4, 12, 20, 24, 28)
+            table = struct.pack("<8I", *(origin + n for n in offsets))
+
+            def find(target):
+                free = Ranges([], len(target))
+                return find_data(
+                    obj, target, origin, None, {}, free, known_places(obj, None, {}), 0
+                )
+
+            places = [
+                (g["section"], g["address"]) for g in find(strings + bytes(4) + table)
+            ]
+            self.assertEqual(
+                places, [(".rodata", hex(origin)), (".data", hex(origin + 44))]
+            )
+            # Two copies of the table, or pointers to other strings, do not decide
+            self.assertEqual(len(find(strings + table + table)), 1)
+            self.assertEqual(len(find(strings + struct.pack("<8I", *offsets))), 1)
+
     def test_data_ranges(self):
         ranges = Ranges([(0, 16)], 32)
         ranges.claim(16, 24, "table")
