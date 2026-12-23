@@ -1,13 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "effect.h"
 #include "hades.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} HadesFadeEffect;
-
-extern HadesFadeEffect g_BattleEffectSlots[];
+extern s16 g_BattleSennkokuTargetMask;
 extern CVECTOR g_MagicStageFarColor;
 extern s16 g_BattleSennkokuCandidateMask;
 
@@ -21,13 +16,23 @@ typedef struct {
 #define FADE_FRAMES 7
 #define FADE_STEP 0x180
 
+void MagicHoldTargetMask(void) {
+    HadesBaseEffect* slot;
+
+    g_BattleSennkokuTargetMask = 0x140;
+    if (g_BattlePaused == 0) {
+        slot = &CURRENT_EFFECT->base;
+        slot->frame++;
+    }
+}
+
 // Darkens the stage towards the colour of the effect.
 void MagicFadeStageOut(void) {
-    HadesFadeEffect* slot;
+    HadesBaseEffect* slot;
     s32 fade;
 
     if (!g_BattlePaused) {
-        slot = CURRENT_EFFECT;
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == 0) {
             g_BattleStageFarColor = g_MagicStageFarColor;
         }
@@ -35,7 +40,7 @@ void MagicFadeStageOut(void) {
         STAGE_FADE = fade;
         g_BattleSennkokuCandidateMask = fade;
         if (slot->frame >= FADE_FRAMES) {
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }
@@ -43,18 +48,18 @@ void MagicFadeStageOut(void) {
 
 // Brings the stage back. The world matrices of the effect are updated here, too.
 void MagicFadeStageIn(void) {
-    HadesFadeEffect* slot;
+    HadesBaseEffect* slot;
 
     CompMatrix(&g_BattleWorldView, &g_MagicStageMat, &g_MagicWorldMat);
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);
     if (!g_BattlePaused) {
-        slot = CURRENT_EFFECT;
+        slot = &CURRENT_EFFECT->base;
         STAGE_FADE = (FADE_FRAMES + 1) * FADE_STEP - slot->frame * FADE_STEP;
         if (slot->frame >= FADE_FRAMES) {
             g_BattleStageFarColor.b = 0;
             g_BattleStageFarColor.g = 0;
             g_BattleStageFarColor.r = 0;
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }

@@ -14,6 +14,8 @@ typedef struct {
     s16 pad1E;
 } MagicJetEffect;
 
+#define PUDDLE_FRAMES 20
+
 extern MagicJetEffect g_BattleEffectSlots[];
 extern MagicJetEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicSplash;
@@ -43,6 +45,7 @@ void MagicDrawSplash(void) {
     g_MagicSplash.color.r = g_MagicSplash.color.g = g_MagicSplash.color.b = level;
     g_MagicSplash.frames = g_MagicSplashFrames[effect->picture];
     if (view->t[2] > 0) {
+        // The author passes what the entry holds, not its address: the mode follows the last prim of the entry.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_BattlePrim);
     }
@@ -113,10 +116,10 @@ void MagicDrawPuddle(void) {
         if (effect->frame < 8) {
             g_MagicPuddleShade++;
         }
-        if (effect->frame >= 13) {
+        if (effect->frame >= PUDDLE_FRAMES - 7) {
             g_MagicPuddleShade--;
         }
-        if (++effect->frame == 20) {
+        if (++effect->frame == PUDDLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

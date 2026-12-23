@@ -2,7 +2,8 @@
 #include "effect.h"
 #include "nanntoka.h"
 
-typedef struct NanntokaCopyPrim {
+// Copies one part of the video memory to another (GP0 command 0x80).
+typedef struct {
     u_long tag;
     u8 pad0[3];
     u8 code;
@@ -13,10 +14,12 @@ typedef struct NanntokaCopyPrim {
     s16 dy;
     s16 w;
     s16 h;
-} NanntokaCopyPrim;
+} CopyPrim;
 
+// Keeps the picture of the battle beside the texture pages. Its right quarter does not fit there and goes below the
+// rest, in three parts.
 void MagicCopyScreen(s32 otz) {
-    NanntokaCopyPrim* prim = (NanntokaCopyPrim*)g_MagicPrimBuffer;
+    CopyPrim* prim = (CopyPrim*)g_MagicPrimBuffer;
     s16 dispX;
     s16 dispY;
 
@@ -189,7 +192,7 @@ void MagicAddPieces(MagicSceneWork* work) {
                 *(u32*)&poly->u3 = n + 0x808;
                 gte_stsxy(&poly->x3);
                 setlen(poly, 9);
-                setcode(poly, 0x2C);
+                setcode(poly, 0x2C); // POLY_FT4
                 addPrim(&g_cDb->ot[4], poly);
                 poly++;
             }
@@ -198,7 +201,8 @@ void MagicAddPieces(MagicSceneWork* work) {
     g_MagicPrimBuffer = poly;
 }
 
-void MagicDrawFlash(void) {
+// The picture of space breaks when the battle comes back.
+void MagicDrawBreak(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
 
     MagicAddPieces((MagicSceneWork*)0x1F800000);

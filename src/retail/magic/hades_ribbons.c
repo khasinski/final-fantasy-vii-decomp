@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C;
-    s16 angle;
-    s16 pad10[2];
-    s16 width;
-    s16 widthStep;
-    s16 distance;
-    s16 rise;
-    s16 index;
-    s16 lifetime; // the spawner counts the ribbons per frame here
-} HadesRibbonEffect;
-
-extern HadesRibbonEffect g_BattleEffectSlots[];
 extern s32 g_MagicRibbonColor;
 extern s32 g_MagicRibbonFarColor;
 extern CVECTOR g_MagicRingBaseColor;
@@ -37,7 +21,7 @@ extern CVECTOR g_MagicRingFarColor;
 
 // A ribbon of light that rises out of the fog, wide in the middle of its life.
 void MagicUpdateRibbon(void) {
-    HadesRibbonEffect* slot = CURRENT_EFFECT;
+    HadesRibbonEffect* slot = &CURRENT_EFFECT->ribbon;
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* ring = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];
@@ -100,7 +84,7 @@ void MagicUpdateRibbon(void) {
     }
 
     if (slot->frame >= slot->lifetime - 1) {
-        slot->state = EFFECT_DONE;
+        slot->startFrame = EFFECT_DONE;
         g_MagicRibbonCount--;
     }
     if (!g_BattlePaused) {
@@ -121,7 +105,7 @@ void MagicSpawnRibbons(void) {
     s32 value;
 
     if (!g_BattlePaused) {
-        slot = CURRENT_EFFECT;
+        slot = &CURRENT_EFFECT->ribbon;
         if (slot->frame == 0) {
             slot->lifetime = 1;
         }
@@ -137,7 +121,7 @@ void MagicSpawnRibbons(void) {
                 if (g_MagicRibbonCount >= HADES_RIBBON_COUNT - 1) {
                     break;
                 }
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRibbon)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRibbon)].ribbon;
                 child->pos.vx = child->pos.vz = 0;
                 child->pos.vy = 0;
                 child->angle = rand() % 2048 + g_MagicRibbonCount * 300;
@@ -155,7 +139,7 @@ void MagicSpawnRibbons(void) {
             }
         }
         if (slot->frame >= 18) {
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }
@@ -163,7 +147,7 @@ void MagicSpawnRibbons(void) {
 
 // The ring of light that goes up around Hades. It turns white and then fades.
 void MagicUpdateLightRing(void) {
-    HadesRibbonEffect* slot = CURRENT_EFFECT;
+    HadesRibbonEffect* slot = &CURRENT_EFFECT->ribbon;
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* ring = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];
@@ -240,7 +224,7 @@ void MagicUpdateLightRing(void) {
                             DpqColor(&g_MagicRingBaseColor, fade, &g_MagicRingColor);
                             DpqColor(&g_MagicRingFadeColor, fade, &g_MagicRingFarColor);
                         } else {
-                            slot->state = EFFECT_DONE;
+                            slot->startFrame = EFFECT_DONE;
                         }
                     }
                 }
@@ -255,16 +239,16 @@ void MagicSpawnLightRing(void) {
     HadesRibbonEffect* child;
 
     if (!g_BattlePaused) {
-        slot = CURRENT_EFFECT;
+        slot = &CURRENT_EFFECT->ribbon;
         if (slot->frame == 8) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLightRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLightRing)].ribbon;
             child->rise = -3400;
             child->pos.vx = child->pos.vz = 0;
             child->pos.vy = 0;
             child->index = 31;
             g_MagicRingBufs[31].head = g_MagicRingBufs[31].tail = g_MagicRingBufs[31].count = 0;
             g_MagicRingBufs[31].capacity = 5;
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }

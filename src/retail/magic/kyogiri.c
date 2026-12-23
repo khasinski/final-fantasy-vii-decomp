@@ -16,9 +16,9 @@ void MagicDrawFlash(void) {
 
     sprite.frames = effect->frames;
     sprite.frameIndex = 0;
-    sprite.color.r = sprite.color.g = sprite.color.b = -(effect->frame << 7) / 8 + 0x80;
+    sprite.color.r = sprite.color.g = sprite.color.b = -(effect->frame << 7) / FLASH_FRAMES + 0x80;
     sprite.color.cd = 0x2E;
-    scale.vx = scale.vy = scale.vz = effect->startFrame * 0x6FFF / 8 + 0x1000;
+    scale.vx = scale.vy = scale.vz = effect->startFrame * 0x6FFF / FLASH_COUNT + 0x1000;
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->startFrame * 256;
     RotMatrixYXZ(&rotation, &matrix);
@@ -28,7 +28,7 @@ void MagicDrawFlash(void) {
     SetTransMatrix(&matrix);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 8) {
+        if (++effect->frame >= FLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -60,7 +60,7 @@ void MagicDrawCut(void) {
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
         } else {
             frame -= CUT_FRAMES;
-            if (frame < 8) {
+            if (frame < FLASH_COUNT) {
                 if (!g_BattlePaused) {
                     flash = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
                     flash->frame = frame * 3 / 4;

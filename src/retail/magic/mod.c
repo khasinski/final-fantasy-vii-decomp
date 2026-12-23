@@ -73,11 +73,11 @@ void MagicDrawSerpent(void) {
 
     if (effect->frame >= 15) {
         for (segment = 0; segment < SEGMENT_COUNT; segment++) {
-            point = &g_MagicTrail[(g_MagicTrailCursor + segment + 1) & 15];
+            point = &g_MagicTrail[(g_MagicTrailCursor + segment + 1) & (TRAIL_LENGTH - 1)];
             pos.vx = point->vx;
             pos.vy = point->vy;
             pos.vz = point->vz;
-            ahead = &g_MagicTrail[(g_MagicTrailCursor + segment + 2) & 15];
+            ahead = &g_MagicTrail[(g_MagicTrailCursor + segment + 2) & (TRAIL_LENGTH - 1)];
             next.vx = ahead->vx;
             next.vy = ahead->vy;
             next.vz = ahead->vz;
@@ -124,7 +124,7 @@ void MagicDrawSerpent(void) {
         if (effect->step + 5 < effect->frame) {
             segment = rand() % SEGMENT_COUNT + 1;
             puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-            near = &g_MagicTrail[(g_MagicTrailCursor + segment) & 15];
+            near = &g_MagicTrail[(g_MagicTrailCursor + segment) & (TRAIL_LENGTH - 1)];
             puff->pos.vx = near->vx;
             puff->pos.vy = near->vy;
             puff->pos.vz = near->vz;
@@ -136,7 +136,7 @@ void MagicDrawSerpent(void) {
         g_MagicTrail[g_MagicTrailCursor].vx = effect->pos.vx + ((rsin(effect->frame << 8) * effect->radius) >> 12);
         g_MagicTrail[g_MagicTrailCursor].vz = effect->pos.vz + ((rcos(effect->frame << 8) * effect->radius) >> 12);
         g_MagicTrail[g_MagicTrailCursor].vy = effect->pos.vy;
-        g_MagicTrailCursor = (g_MagicTrailCursor - 1) & 15;
+        g_MagicTrailCursor = (g_MagicTrailCursor - 1) & (TRAIL_LENGTH - 1);
         if (effect->frame >= 24 && effect->frame < 40) {
             g_MagicSegmentLevel++;
         }

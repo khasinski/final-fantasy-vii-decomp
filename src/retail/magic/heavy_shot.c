@@ -215,7 +215,8 @@ void MagicUpdatePair(void) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCharge)];
                     child->target = effect->target;
                     child->caster = effect->caster;
-                    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
+                    BattleAkaoCommand(
+                        AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
                 }
                 if (frame < CHARGE_FRAMES - SPARK_FLIGHT_FRAMES) {
                     BattleComputeRelativeMatrix(&g_BattleWorldView.m,

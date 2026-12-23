@@ -4,16 +4,6 @@
 #define WAVE_HEIGHT 1000
 #define WAVE_RADIUS 3000
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[5];
-    s16 angle;
-    s16 pad10[6];
-    s16 index;
-    s16 pad1E;
-} HadesWaveEffect;
-
 // Of the lower and of the upper edge.
 typedef struct {
     s32 color;
@@ -22,15 +12,15 @@ typedef struct {
     s32 farColor2;
 } HadesWaveColors;
 
-extern HadesWaveEffect g_BattleEffectSlots[];
 extern s32 g_MagicWaveAngles[2];
 extern HadesWaveColors g_MagicWaveColors;
 
 // A curtain of light that runs round the scene. Its end catches up when it stops.
 void MagicUpdateWave(void) {
-    HadesWaveEffect* slot = CURRENT_EFFECT;
+    HadesWaveEffect* slot = &CURRENT_EFFECT->wave;
     HadesDrawCtx* ctx = SCRATCHPAD;
-s32 index = slot->index;    HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
+    s32 index = slot->index;
+    HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];
     s32 count;
     s32 read;
@@ -87,7 +77,7 @@ s32 index = slot->index;    HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
         read++;
     }
     if (slot->frame >= 60) {
-        slot->state = EFFECT_DONE;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (slot->frame >= 40) {
@@ -98,12 +88,35 @@ s32 index = slot->index;    HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
                 }
                 trail->count--;
                 if (trail->count < 3) {
-                    slot->state = EFFECT_DONE;
+                    slot->startFrame = EFFECT_DONE;
                     break;
                 }
             }
         }
         slot->angle += 80;
+        slot->frame++;
+    }
+}
+
+void MagicSpawnWaves(void) {
+    HadesWaveEffect* slot;
+    HadesWaveEffect* child;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        slot = &CURRENT_EFFECT->wave;
+        for (i = 0; i < 2; i++) {
+            if (slot->frame == g_MagicWaveFrames[i]) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWave)].wave;
+                child->angle = 0;
+                child->index = i;
+                g_MagicRingBufs[i].head = g_MagicRingBufs[i].tail = g_MagicRingBufs[i].count = 0;
+                g_MagicRingBufs[i].capacity = 44;
+            }
+        }
+        if (slot->frame >= g_MagicWaveFrames[1]) {
+            slot->startFrame = EFFECT_DONE;
+        }
         slot->frame++;
     }
 }

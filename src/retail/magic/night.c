@@ -3,11 +3,11 @@
 
 // The color of a glowing ring runs from one pair to the next during its life.
 #define SET_RING_COLORS(r0, g0, b0, r1, g1, b1)                                                                        \
-    work->color.r = r0;                                                                                          \
-    work->color.g = g0;                                                                                          \
-    work->color.b = b0;                                                                                          \
-    work->farColor.r = r1;                                                                                       \
-    work->farColor.g = g1;                                                                                       \
+    work->color.r = r0;                                                                                                \
+    work->color.g = g0;                                                                                                \
+    work->color.b = b0;                                                                                                \
+    work->farColor.r = r1;                                                                                             \
+    work->farColor.g = g1;                                                                                             \
     work->farColor.b = b1
 
 // A soul that circles up around the pillar and leaves smaller pictures behind.

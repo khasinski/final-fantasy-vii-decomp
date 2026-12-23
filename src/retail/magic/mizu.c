@@ -59,7 +59,7 @@ void MagicDrawDrop(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     drop = g_MagicPrimBuffer;
     SetTile1(drop);
-    drop->code = 0x6A;
+    drop->code = 0x6A; // TILE_1, semi-transparent
     depth = RotTransPers(&effect->pos, (long*)&drop->x0, &p, &flag);
     if (depth > 0) {
         drop->r0 = drop->g0 = drop->b0 = 0x80;

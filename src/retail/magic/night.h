@@ -45,7 +45,6 @@ s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicWrapPillar(void* work);
 
-
 void MagicDrawSoul(void);
 void MagicUpdateAttack(void);
 

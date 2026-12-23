@@ -9,7 +9,7 @@ extern s32* g_MagicRockModels[];
 extern s32 g_MagicCloudModel[];
 extern s32 g_MagicStarModel[];
 
-void MagicDrawFlash(void);
+void MagicDrawBreak(void);
 void MagicCopyScreen(s32 otz);
 
 void MagicDrawPlanet(void) {
@@ -116,7 +116,7 @@ void MagicDrawCloud(void) {
     if (effect->frame >= 201) {
         effect->startFrame = EFFECT_DONE;
         if (g_MagicCloudsLeft != 0) {
-            BattleEffectRegister(MagicDrawFlash);
+            BattleEffectRegister(MagicDrawBreak);
             g_MagicCloudsLeft = 0;
             MagicCopyScreen(6);
         }
@@ -170,6 +170,7 @@ void MagicDrawStar(void) {
     }
 }
 
+// The course of the attack: the light, then space with its clouds, rocks and the planet, and back to the battle.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     MagicPart* part;

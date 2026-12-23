@@ -1,14 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR center;
-    s16 pad0C[10];
-} HadesSequenceEffect;
-
-extern HadesSequenceEffect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript[];
 
@@ -40,7 +32,7 @@ void MagicUpdateSequence(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicStageMat, &g_MagicWorldMat);
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);
     if (!g_BattlePaused) {
-        slot = CURRENT_EFFECT;
+        slot = &CURRENT_EFFECT->sequence;
         frame = slot->frame;
         if (frame < 5) {
             if (frame == 0) {
@@ -96,7 +88,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 68) {
                 BattleEffectRegister(MagicFadeStageIn);
-                slot->state = EFFECT_DONE;
+                slot->startFrame = EFFECT_DONE;
             }
         }
         slot->frame++;
@@ -113,9 +105,9 @@ void MagicInitScene(void) {
     u16* clut;
     u16 color;
 
-    slot = CURRENT_EFFECT;
-    slot->state = EFFECT_DONE;
-    slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)];
+    slot = &CURRENT_EFFECT->sequence;
+    slot->startFrame = EFFECT_DONE;
+    slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)].sequence;
     BattleEntityGetCenter(g_MagicTargets, &slot->center);
     RotMatrixYXZ(&g_MagicStageRot, &g_MagicCauldronMat);
     scale.vx = scale.vy = scale.vz = 0xE00;

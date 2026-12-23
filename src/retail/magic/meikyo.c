@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// meikyo
 #include "effect.h"
 
 #define PARTICLE_COUNT 300

@@ -317,12 +317,12 @@ void MagicUpdateMeteor(void) {
     if (effect->frame == 0) {
         meteor = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMeteor)];
         meteor->pos = g_MagicSource;
-        meteor->velocity.vx = (effect->pos.vx - meteor->pos.vx) / 6;
-        meteor->velocity.vy = (effect->pos.vy - meteor->pos.vy) / 6;
-        meteor->velocity.vz = (effect->pos.vz - meteor->pos.vz) / 6;
+        meteor->velocity.vx = (effect->pos.vx - meteor->pos.vx) / FLIGHT_FRAMES;
+        meteor->velocity.vy = (effect->pos.vy - meteor->pos.vy) / FLIGHT_FRAMES;
+        meteor->velocity.vz = (effect->pos.vz - meteor->pos.vz) / FLIGHT_FRAMES;
         meteor->index = effect->size;
     }
-    if (effect->frame == 5) {
+    if (effect->frame == FLIGHT_FRAMES - 1) {
         radius = effect->size * 700 / METEOR_SIZE;
         radius += radius >> 1;
         ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];

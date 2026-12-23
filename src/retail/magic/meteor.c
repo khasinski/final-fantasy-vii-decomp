@@ -109,7 +109,7 @@ void MagicDrawMeteor(void) {
         g_MagicHaloRotation.vx += 128;
         g_MagicHaloRotation.vy += 256;
         g_MagicHaloRotation.vz += 384;
-        if (++effect->frame >= 6) {
+        if (++effect->frame >= FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->pos.vx += effect->velocity.vx;

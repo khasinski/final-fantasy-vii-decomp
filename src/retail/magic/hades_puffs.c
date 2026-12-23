@@ -19,32 +19,14 @@
 
 #define PUFF_LIFETIME 15
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad0A[2];
-    s16 speed;
-    s16 pad10;
-    s16 speedStep;
-    s16 pad14[2];
-    s16 spawnCount;
-    s16 pad1A;
-    s16 pool;
-    s16 pad1E;
-} HadesPuffEffect;
-
-extern HadesPuffEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc PUFF_SPRITE;
 extern MATRIX PUFF_MATRIX;
 
 void PUFF_UPDATE(void) {
     MATRIX mat;
-    HadesPuffEffect* slot = CURRENT_EFFECT;
-    HadesMistParticle* pool = g_MagicParticles->u.puffs[slot->pool];
-    HadesMistParticle* puff;
+    HadesPuffsEffect* slot = &CURRENT_EFFECT->puffs;
+    HadesPuffParticle* pool = g_MagicParticles->u.puffs[slot->pool];
+    HadesPuffParticle* puff;
     s32 i;
     s32 n;
     s32 angle;
@@ -80,7 +62,7 @@ void PUFF_UPDATE(void) {
     }
     if (!g_BattlePaused) {
         if (slot->frame >= PUFF_END) {
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         if (slot->frame < PUFF_SPAWN_END) {
             size = 0x1900;
@@ -101,9 +83,9 @@ void PUFF_UPDATE(void) {
                 pool[n].frame = 0;
                 angle = rand() % 0x1000;
                 radius = PUFF_RADIUS;
-                pool[n].x = slot->x + (rcos(angle) * radius >> 12);
-                pool[n].y = slot->y - rand() % PUFF_HEIGHT;
-                pool[n].z = slot->z - (rsin(angle) * radius >> 12);
+                pool[n].x = slot->pos.vx + (rcos(angle) * radius >> 12);
+                pool[n].y = slot->pos.vy - rand() % PUFF_HEIGHT;
+                pool[n].z = slot->pos.vz - (rsin(angle) * radius >> 12);
                 speed = PUFF_SPEED;
                 radius = slot->speed + speed;
                 pool[n].vx = rcos(angle) * radius >> 12;

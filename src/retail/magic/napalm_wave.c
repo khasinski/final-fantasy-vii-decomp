@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "napalm.h"
 
+#define WAVE_FRAMES 30
+
 extern s16 g_MagicWaveLevel;
 extern ModelRenderDesc g_MagicWave;
 extern s32 g_MagicWaveOuterModel[];
@@ -61,9 +63,9 @@ void MagicDrawWave(void) {
             a = &from[i];
             b = &to[i];
             vertex = &vertices[i];
-            vertex->vx = a->vx + (b->vx - a->vx) * effect->frame / 30;
-            vertex->vy = a->vy + (b->vy - a->vy) * effect->frame / 30;
-            vertex->vz = a->vz + (b->vz - a->vz) * effect->frame / 30;
+            vertex->vx = a->vx + (b->vx - a->vx) * effect->frame / WAVE_FRAMES;
+            vertex->vy = a->vy + (b->vy - a->vy) * effect->frame / WAVE_FRAMES;
+            vertex->vz = a->vz + (b->vz - a->vz) * effect->frame / WAVE_FRAMES;
         }
         if (effect->frame < 22) {
             radius = effect->frame * 80;
@@ -77,11 +79,11 @@ void MagicDrawWave(void) {
             }
         }
         g_BattleCameraTarget.vy += (s16)(effect->frame % 2) * 16 - 8;
-        if (effect->frame >= 23) {
+        if (effect->frame >= WAVE_FRAMES - 7) {
             g_MagicWaveLevel--;
         }
         effect->frame++;
-        if (effect->frame == 30) {
+        if (effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -3,6 +3,7 @@
 
 #define LETTER_COUNT 5
 #define FLIGHT_FRAMES 20
+#define CLOSE_FRAME 40 // the letters have closed up
 #define PATH_FRAMES 80
 
 extern void* g_BattlePrim;
@@ -146,7 +147,7 @@ void MagicDrawLetter(void) {
     SetTransMatrix(&view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLetter, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 20) {
+        if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
@@ -154,10 +155,10 @@ void MagicDrawLetter(void) {
             effect->radius = rsin(effect->frame * 60) * 1000 >> 12;
             effect->pitch += 190;
         }
-        if (effect->frame >= 20 && effect->frame < 41) {
+        if (effect->frame >= FLIGHT_FRAMES && effect->frame <= CLOSE_FRAME) {
             effect->radius -= 30;
         }
-        if (effect->frame == 40 && effect->letter == LETTER_COUNT - 1) {
+        if (effect->frame == CLOSE_FRAME && effect->letter == LETTER_COUNT - 1) {
             shards = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShards)];
             shards->pos.vx = effect->pos.vx;
             shards->pos.vy = effect->pos.vy;
@@ -205,9 +206,9 @@ void MagicUpdatePath(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
-        if (effect->frame == 50) {
-            BattleQueueTargetImpact(effect->pitch);
-        }
+    }
+    if (effect->frame == 50) {
+        BattleQueueTargetImpact(effect->pitch);
     }
     if (effect->frame >= 41 && effect->frame < 48) {
         for (i = 0; i < 2; i++) {

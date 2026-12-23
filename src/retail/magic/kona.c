@@ -1,6 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kona.h"
 
+#define FLASH_FRAMES 100
+#define THREAD_FRAMES 32
+#define RING_FRAMES 30
+
 extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[];
@@ -20,10 +24,10 @@ void MagicDrawFlash(void) {
         if (effect->frame < 16) {
             g_MagicFlashLevel += 3;
         }
-        if (effect->frame >= 85) {
+        if (effect->frame >= FLASH_FRAMES - 15) {
             g_MagicFlashLevel -= 3;
         }
-        if (++effect->frame == 100) {
+        if (++effect->frame == FLASH_FRAMES) {
             g_MagicFlashDone = 1;
             effect->startFrame = EFFECT_DONE;
         }
@@ -61,9 +65,7 @@ void MagicDrawRing(void) {
     s32 height;
 
     for (i = 0; i < 3; i++) {
-        matrix.m[2][i] = 0;
-        matrix.m[1][i] = 0;
-        matrix.m[0][i] = 0;
+        matrix.m[0][i] = matrix.m[1][i] = matrix.m[2][i] = 0;
     }
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
@@ -89,7 +91,7 @@ void MagicDrawRing(void) {
                 child->kind = 0;
             }
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -156,7 +158,7 @@ void MagicUpdateThread(void) {
         SetTransMatrix(&matrix);
         RotTransSV(&offset, &orb->velocity, &flag);
     }
-    if (++effect->frame == 32) {
+    if (++effect->frame == THREAD_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

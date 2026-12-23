@@ -17,6 +17,13 @@ typedef struct {
     s16 pad1C[2];
 } MagicLeafEffect;
 
+// The life of a leaf: it whirls around the caster, moves to the targets, is drawn together above them and flies away.
+#define LEAVE_FRAME 10
+#define ARRIVE_FRAME 25
+#define SCATTER_FRAME 35
+#define LEAF_FRAMES 45
+#define FULL_LEVEL 8
+
 extern MagicLeafEffect g_BattleEffectSlots[];
 extern s16 g_MagicLeafLevel;
 extern VECTOR g_MagicLeafScale;
@@ -46,20 +53,20 @@ void MagicDrawLeaf(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicLeaf.flags = g_MagicLeafLevel != 8 ? MODEL_SEMI_TRANS : 0;
+    g_MagicLeaf.flags = g_MagicLeafLevel != FULL_LEVEL ? MODEL_SEMI_TRANS : 0;
     g_MagicLeaf.color = g_MagicLeafLevel << 4;
     g_MagicLeaf.model = g_MagicLeafModels[effect->kind];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLeaf, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 10 && effect->frame < 25) {
+        if (effect->frame >= LEAVE_FRAME && effect->frame < ARRIVE_FRAME) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vz += effect->velocity.vz;
         }
-        if (effect->frame >= 25 && effect->frame < 35) {
+        if (effect->frame >= ARRIVE_FRAME && effect->frame < SCATTER_FRAME) {
             effect->pos.vy += (-1600 - effect->pos.vy) / 8;
             effect->radius -= effect->radius / 6;
         }
-        if (effect->frame == 35) {
+        if (effect->frame == SCATTER_FRAME) {
             offset.vx = 0;
             offset.vy = 0;
             offset.vz = 400;
@@ -72,7 +79,7 @@ void MagicDrawLeaf(void) {
             SetTransMatrix(&matrix);
             RotTransSV(&offset, &effect->velocity, &flag);
         }
-        if (effect->frame >= 35) {
+        if (effect->frame >= SCATTER_FRAME) {
             effect->radius += 200;
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vz += effect->velocity.vz;
@@ -80,7 +87,7 @@ void MagicDrawLeaf(void) {
         }
         effect->angle += 0x100;
         effect->turn += 0x80;
-        if (++effect->frame == 45) {
+        if (++effect->frame == LEAF_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -98,8 +105,8 @@ void MagicUpdateAttack(void) {
         return;
     }
     if (effect->frame == 0) {
-        velocity.vx = (effect->velocity.vx - effect->pos.vx) / 15;
-        velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
+        velocity.vx = (effect->velocity.vx - effect->pos.vx) / (ARRIVE_FRAME - LEAVE_FRAME);
+        velocity.vz = (effect->velocity.vz - effect->pos.vz) / (ARRIVE_FRAME - LEAVE_FRAME);
         for (i = 0; i < LEAF_COUNT; i++) {
             leaf = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLeaf)];
             leaf->angle = rand() % 4096;
@@ -122,7 +129,7 @@ void MagicUpdateAttack(void) {
             }
         }
     }
-    if (effect->frame < 8) {
+    if (effect->frame < FULL_LEVEL) {
         g_MagicLeafLevel++;
     }
     if (effect->frame >= 43) {

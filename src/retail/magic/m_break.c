@@ -151,10 +151,12 @@ void MagicUpdatePair(void) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
                 child->target = effect->target;
                 child->caster = effect->caster;
-                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
+                BattleAkaoCommand(
+                    AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
             }
             if (frame < 14) {
-                BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[effect->caster].bones[0].m, &weapon);
+                BattleComputeRelativeMatrix(
+                    &g_BattleWorldView.m, &g_BattleWeaponModels[effect->caster].bones[0].m, &weapon);
                 for (i = 0; i < 2; i++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
                     offset.vx = offset.vy = 0;

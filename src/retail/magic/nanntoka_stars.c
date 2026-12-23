@@ -68,7 +68,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         g_MagicStars[i].length = length;
         gte_stsxy(&line->x1);
         setlen(line, 4);
-        setcode(line, 0x52);
+        setcode(line, 0x52); // LINE_G2, semi-transparent
         addPrim(&g_cDb->ot[4092], line);
         g_BattleSennkokuCandidateMask++;
         line++;
@@ -144,6 +144,7 @@ void MagicUpdateStars(void) {
     effect->frame++;
 }
 
+// All entries are free.
 void MagicClearStars(void) {
     s32 i;
 
