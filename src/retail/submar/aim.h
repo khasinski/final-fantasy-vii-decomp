@@ -11,6 +11,10 @@ typedef struct {
 
 #define AIM_WORK ((AimWork*)0x1F800000)
 
+// In vector.inc.
+static s32 SubAtan2(s32 y, s32 x);
+static s32 SubNormalize(VECTOR* v);
+
 // The root of the squares that the GTE has for X and Z. In all versions the original has its three values in t4 to t6
 // from the first instruction to the last, as if the author had fixed the registers by hand.
 static inline s32 SubLengthXZ(void) {

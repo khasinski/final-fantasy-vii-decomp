@@ -1,10 +1,7 @@
-//! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
-
-#include "submar.h"
-#include "gte.h"
+// The end of enemy_aim.c and of torpedo_aim.c: the module has a copy of both functions behind each of them.
 
 // The angle of a direction, from -2048 to 2048.
-s32 SubAtan2(s32 y, s32 x) {
+static s32 SubAtan2(s32 y, s32 x) {
     s32 a = y;
     s32 b;
     s32 swapped;
@@ -52,7 +49,7 @@ s32 SubAtan2(s32 y, s32 x) {
 }
 
 // Gives a vector the length 0x1000 and returns the length it had.
-s32 SubNormalize(VECTOR* v) {
+static s32 SubNormalize(VECTOR* v) {
     s32 xx, yy, zz;
     s32 zeros;
     s32 shift;

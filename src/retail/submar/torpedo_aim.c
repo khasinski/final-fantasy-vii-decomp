@@ -51,3 +51,5 @@ void SubAimTorpedoes(void) {
         torpedo++;
     } while (torpedo < &g_SubTorpedoes[SUB_TORPEDOES]);
 }
+
+#include "vector.inc"
