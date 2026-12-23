@@ -36,7 +36,8 @@ void MagicAddRays(void);
 void MagicDrawBird(void);
 void MagicAddWaves(void);
 
-// Not matching: the original keeps the address of g_MagicLocal in a register for the event.
+// Not matching: the original reads the place of the event through the register that holds &g_MagicLocal.
+// Here the compiler puts the constant address back. It does not if a label stands before that block.
 void MagicUpdateSequence(void) {
     MATRIX* local = &g_MagicLocal;
     MagicSpriteEffect* effect = CURRENT_EFFECT;
