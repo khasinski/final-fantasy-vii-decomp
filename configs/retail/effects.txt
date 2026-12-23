@@ -109,7 +109,7 @@ hikari flip impact impact_exact_1800 light light_start light_target
 hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade light_start light_target
 hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade light_start light_target
 hiwind dispatch_data flip impact_3000 hiwind
-hmoon dispatch_data geometry select hmoon hmoon_start
+hmoon dispatch_data geometry select hmoon
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
 hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail hyper_shell
