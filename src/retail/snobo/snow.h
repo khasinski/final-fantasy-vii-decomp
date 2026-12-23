@@ -211,9 +211,26 @@ typedef struct {
 
 typedef s32 (*SnowCurve)(s32 progress);
 
-extern s32 g_SnowPose[];
-extern s32 g_SnowPoseFrom[];
-extern s32 g_SnowPoseTo[];
+#ifdef SNOW_VARIABLE_POSE
+#define SNOW_POSE_WORDS 32 // room for the largest skeleton
+#else
+#define SNOW_POSE_WORDS 29
+#endif
+
+typedef struct {
+    s16 x, y, z;
+} SnowAngles;
+
+// The angles of the bones. A pose is copied by words and mixed by half-words.
+typedef union {
+    s32 words[SNOW_POSE_WORDS];
+    s16 values[SNOW_POSE_WORDS * 2];
+    SnowAngles bones[SNOW_POSE_WORDS * 2 / 3];
+} SnowPose;
+
+extern SnowPose g_SnowPose;
+extern SnowPose g_SnowPoseFrom;
+extern SnowPose g_SnowPoseTo;
 extern SVECTOR g_SnowOffset;
 extern SVECTOR g_SnowOffsetFrom;
 extern SVECTOR g_SnowOffsetTo;

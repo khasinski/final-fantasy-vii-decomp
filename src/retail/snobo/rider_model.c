@@ -5,10 +5,6 @@
 #include <inline_o.h>
 #include <gtemac.h>
 
-typedef struct {
-    s16 x, y, z;
-} SnowAngles;
-
 // Work area in the scratchpad. The offsets are the ones of SNOBO up to the length.
 typedef struct {
     /* 0x000 */ SnowJoint bones[SNOW_BONE_COUNT];
@@ -119,7 +115,7 @@ static inline void SnowPoseBones(SnowModelWork* work) {
     s32 i;
 
     joint = work->bones;
-    angles = (SnowAngles*)g_SnowPose;
+    angles = g_SnowPose.bones;
     bone = SNOW_SKELETON(work);
     SNOW_FOR_BONES (work, i) {
         SnowTurnZ(work, angles->z);

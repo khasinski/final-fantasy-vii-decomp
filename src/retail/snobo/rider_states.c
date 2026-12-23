@@ -111,7 +111,7 @@ void SnowStateIdle(SnowRider* rider) {
 }
 
 static inline void SnowCopyUprightPose(void) {
-    s32* dst = g_SnowPoseFrom;
+    s32* dst = g_SnowPoseFrom.words;
     s32* src = SNOW_POSE_UPRIGHT;
     s32 i;
 
@@ -170,9 +170,9 @@ static inline void SnowTurn(SnowRider* rider, s32 init, SnowWork* work, s32 righ
         rider->tilt.vy = 0;
     }
     if (right) {
-        SnowBlendPose(g_SnowPoseFrom, SNOW_POSE_LEAN_RIGHT, &g_SnowOffsetFrom, SNOW_OFFSET_LEAN_RIGHT, lean << 7);
+        SnowBlendPose(&g_SnowPoseFrom, SNOW_POSE_LEAN_RIGHT, &g_SnowOffsetFrom, SNOW_OFFSET_LEAN_RIGHT, lean << 7);
     } else {
-        SnowBlendPose(g_SnowPoseFrom, SNOW_POSE_LEAN_LEFT, &g_SnowOffsetFrom, SNOW_OFFSET_LEAN_LEFT, lean << 7);
+        SnowBlendPose(&g_SnowPoseFrom, SNOW_POSE_LEAN_LEFT, &g_SnowOffsetFrom, SNOW_OFFSET_LEAN_LEFT, lean << 7);
     }
     if (rider->lean > SNOW_MAX_LEAN) {
         rider->carve += rider->lean >> 5;
@@ -244,7 +244,7 @@ static inline void SnowSteer(SnowRider* rider, s32 steer, SnowWork* work) {
 
     SnowYawMatrix(steer >> 2, &work->matrix);
 
-    ApplyMatrixLV(&work->matrix, (VECTOR*)&rider->velocity.vx, &work->vector);
+    ApplyMatrixLV(&work->matrix, &rider->velocity, &work->vector);
 
     absSteer = steer < 0 ? -steer : steer;
     speedSq = (0x4000 - ((speedSq * absSteer) >> 4)) >> 2;
@@ -297,7 +297,7 @@ void SnowStateTumble(SnowRider* rider, s32 init, SnowWork* work) {
         turn = 0;
     }
     SnowYawMatrix(turn + rider->drift, &work->matrix);
-    ApplyMatrixLV(&work->matrix, (VECTOR*)&rider->velocity.vx, (VECTOR*)&rider->velocity.vx);
+    ApplyMatrixLV(&work->matrix, &rider->velocity, &rider->velocity);
     drift = rider->drift;
     if (drift != 0) {
         if (drift > 0) {
@@ -340,7 +340,7 @@ void SnowStatePush(SnowRider* rider, s32 init, SnowWork* work) {
     if (turn != 0) {
         rider->heading += turn;
         SnowYawMatrix(turn, &work->matrix);
-        ApplyMatrixLV(&work->matrix, (VECTOR*)&rider->velocity.vx, (VECTOR*)&rider->velocity.vx);
+        ApplyMatrixLV(&work->matrix, &rider->velocity, &rider->velocity);
     }
     g_SnowBranch = rider->speed >= SNOW_PUSH_SPEED || !(g_SnowButtons & SNOW_PAD_UP);
     SnowRunScript();
@@ -557,7 +557,7 @@ void SnowBlendPose(void* poseFrom, void* poseTo, void* offsetFrom, void* offsetT
     s16* dst;
     s32 i;
 
-    dst = (s16*)g_SnowPose;
+    dst = g_SnowPose.values;
     for (i = SNOW_POSE_COMPONENTS; --i != -1;) {
         *dst = *from + (((*to - *from) * weight) >> 12);
         from++;

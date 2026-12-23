@@ -24,9 +24,9 @@ void SnowUpdatePose(void) {
             weight = 4096;
         }
 #ifdef SNOW_VARIABLE_POSE
-        SnowBlend((s16*)g_SnowPoseFrom, (s16*)g_SnowPoseTo, (s16*)g_SnowPose, g_SnowScriptData->poseComponents, weight);
+        SnowBlend(g_SnowPoseFrom.values, g_SnowPoseTo.values, g_SnowPose.values, g_SnowScriptData->poseComponents, weight);
 #else
-        SnowBlend((s16*)g_SnowPoseFrom, (s16*)g_SnowPoseTo, (s16*)g_SnowPose, 57, weight);
+        SnowBlend(g_SnowPoseFrom.values, g_SnowPoseTo.values, g_SnowPose.values, 57, weight);
 #endif
         SnowBlend(&g_SnowOffsetFrom.vx, &g_SnowOffsetTo.vx, &g_SnowOffset.vx, 3, weight);
     }
