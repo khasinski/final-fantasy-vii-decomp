@@ -78,6 +78,8 @@ compile() {
 
 if [ -n "${FF7D_OBJ_CACHE:-}" ]; then
     # The key is everything that decides the object: the preprocessed text, the flags and the tools.
+    # Line markers name the headers by full path. Without it all worktrees share their objects.
+    LC_ALL=C sed "/^# [0-9]/s|\"$ROOT/|\"|" "$OUT.i" >"$OUT.i2" && mv "$OUT.i2" "$OUT.i"
     key=$({ echo "${FF7D_TOOLS_KEY:?} ${FF7D_FUNCTION_SYMBOLS:-} $cc1 $cc_opt $cc_gp $g_opt $gcoff_opt $unroll $as_flags"
             cat "$OUT.i"; } | shasum -a 256 | cut -c1-64)
     cached="$FF7D_OBJ_CACHE/${key:0:2}/$key.o"
