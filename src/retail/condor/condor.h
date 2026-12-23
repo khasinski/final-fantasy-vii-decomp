@@ -618,6 +618,13 @@ typedef struct {
     /* 0x9 */ u8 v0, v1, v2;
 } CondorShapeTri;
 
+// The file of the shapes. A half-word for each kind gives the place of its frames, which are offsets of shapes.
+typedef union {
+    u16 kinds[1];
+    s32 frames[1];
+    u16 halves[1];
+} CondorShapeFile;
+
 typedef struct {
     /* 0x0 */ CondorUnitTri* tris;
     /* 0x4 */ CondorShapeTri* shape;
@@ -652,16 +659,17 @@ typedef struct {
 
 // The file at CONDOR_DATA starts with half-words. All but the last are the offsets of its parts.
 enum CondorDataPart {
-    CONDOR_DATA_KINDS = 0,        // a CondorUnitKind for each kind of unit
-    CONDOR_DATA_PATHS = 4,        // the offsets of the paths of the enemies
-    CONDOR_DATA_ANIMS = 6,        // the offsets of 8 scripts for each kind of unit
-    CONDOR_DATA_ALLIES = 8,       // a list of CondorSpawn
-    CONDOR_DATA_ENEMIES = 10,     // one for each of the 7 stages
-    CONDOR_DATA_STRENGTHS = 0x18, // in percent
-    CONDOR_DATA_HEAL_AMOUNT = 0x1C
+    CONDOR_DATA_KINDS = 0,      // a CondorUnitKind for each kind of unit
+    CONDOR_DATA_PATHS = 2,      // the offsets of the paths of the enemies
+    CONDOR_DATA_ANIMS = 3,      // the offsets of 8 scripts for each kind of unit
+    CONDOR_DATA_ALLIES = 4,     // a list of CondorSpawn
+    CONDOR_DATA_ENEMIES = 5,    // one for each of the 7 stages
+    CONDOR_DATA_STRENGTHS = 12, // in percent
+    CONDOR_DATA_HEAL_AMOUNT = 14
 };
 
-#define CONDOR_PART(part) (CONDOR_DATA + *(u16*)(CONDOR_DATA + (part)))
+#define CONDOR_DATA_HEADER ((u16*)CONDOR_DATA)
+#define CONDOR_PART(part) (CONDOR_DATA + CONDOR_DATA_HEADER[part])
 #define CONDOR_KINDS ((CondorUnitKind*)CONDOR_PART(CONDOR_DATA_KINDS))
 
 #define CONDOR_PATH_PLACE(path, point) ((path) << 8 | (point)) // the pathPos of an enemy

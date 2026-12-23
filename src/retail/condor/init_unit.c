@@ -23,7 +23,7 @@ void CondorAdvancePath(CondorUnit* unit) {
         unit->dir = CondorDirToAngle(&unit->vel);
     } else {
         data = (u8*)CONDOR_DATA;
-        place = (u16*)(data + *(u16*)(CONDOR_DATA + CONDOR_DATA_PATHS));
+        place = (u16*)(data + CONDOR_DATA_HEADER[CONDOR_DATA_PATHS]);
         place += unit->pathPos >> 8;
         place = (u16*)(data + *place);
         place += unit->pathPos & 0xFF;
@@ -59,7 +59,8 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
     unit->unused2F = 0;
     unit->animPos = 0;
     data = (u8*)CONDOR_DATA;
-    place = *(u16*)(data + CONDOR_DATA_ANIMS) + unit->type * 16;
+    // As ((u16*)data)[CONDOR_DATA_ANIMS] this gives other code.
+    place = *(u16*)(data + CONDOR_DATA_ANIMS * 2) + unit->type * 16;
     place += unit->anim * 2;
     script = *(u16*)(data + place);
     unit->animScript = script;

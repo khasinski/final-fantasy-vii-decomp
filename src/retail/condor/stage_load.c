@@ -304,7 +304,8 @@ s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
     return 0;
 }
 
-// Reads a file and waits for it. The size is not used.
+// Reads a file and waits for it. The size is not used. The original adds 1 to the address of the row for its second
+// number: two indexes, a struct or a pointer to the row give other code.
 void CondorLoadFile(s32 index, s32 size, u_long* dst) {
     SystemLoadFileBySector(*g_CondorFiles[index], *(g_CondorFiles[index] + 1), dst, CondorFileLoaded);
     while (SystemCdromReadChain() != 0) {
