@@ -16132,20 +16132,6 @@
         "TransMatrix": "0x8003b214"
       }
     },
-    "src/retail/world/world_particle.c": {
-      "size": 652,
-      "addresses": {
-        ".text": "0x800b3978",
-        "RotMatrix": "0x8003be74",
-        "SetPolyFT4": "0x800467e4",
-        "SetRotMatrix": "0x8003b374",
-        "SetTransMatrix": "0x8003b404",
-        "g_WorldFreeSprites": "0x8010d968",
-        "g_WorldSpriteFrames": "0x800c69d4",
-        "g_WorldSpriteKinds": "0x800c68e8",
-        "g_WorldSprites": "0x8010d96c"
-      }
-    },
     "src/retail/snobo2/clock.c": {
       "size": 336,
       "addresses": {
