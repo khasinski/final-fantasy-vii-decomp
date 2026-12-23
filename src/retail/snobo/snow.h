@@ -38,6 +38,8 @@ enum {
     SNOW_STATE_COUNT = 32
 };
 
+enum { SNOW_RIDER_CLOUD, SNOW_RIDER_TIFA, SNOW_RIDER_CID, SNOW_RIDER_COUNT };
+
 #define SNOW_RIDER_STOPPED 1
 #define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
 
@@ -187,7 +189,7 @@ void SnowUpdateLeave(void);
 extern SVECTOR g_SnowLocal; // the rider on the current tile
 extern SVECTOR g_SnowRiderView;
 extern s16 g_SnowLoopDepth;
-extern s16 g_SnowRiderKind;
+extern s16 g_SnowRiderKind; // SNOW_RIDER_*
 extern s16 g_SnowScriptIndex;
 extern s16 g_SnowSpecialFlag;
 extern u8 g_SnowSurfaceType;

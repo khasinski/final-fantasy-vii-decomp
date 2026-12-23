@@ -39,12 +39,6 @@
 #define SNOW_SAVED_TIFA 2
 #define SNOW_SAVED_CID 8
 
-enum {
-    SNOW_RIDER_CLOUD,
-    SNOW_RIDER_TIFA,
-    SNOW_RIDER_CID
-};
-
 // What the pause shows.
 enum {
     SNOW_PAUSE_RUN,

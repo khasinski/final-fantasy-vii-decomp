@@ -2,23 +2,14 @@
 
 #include <game.h>
 #include <akao.h>
-#include "snow.h"
+#include "script.h"
 
 extern u8 g_SnowLoopStart[4];
 extern u8 g_SnowLoopCount[4];
 extern u8 g_SnowTriggerTarget[4];
 extern u8 g_SnowBranch;
 extern u8 g_SnowScriptFlag;
-extern u16 g_SnowButtonMasks[];
-extern u16 g_SnowSounds[];
 
-// Handlers return zero to keep interpreting commands and one to yield.
-typedef s32 (*SnowHandler)(const u8* cmd);
-
-#ifndef SNOW_VARIABLE_POSE
-extern SnowCommand g_SnowScripts[][64];
-#endif
-extern SnowHandler g_SnowScriptHandlers[14];
 void SnowUpdatePose(void);
 #ifdef SNOW_VARIABLE_POSE
 void SnowBeginPose(s32 frames, s32 curve);
@@ -50,7 +41,7 @@ interpret:
     if (!g_SnowPoseFramesLeft) {
         while (1) {
 #ifdef SNOW_VARIABLE_POSE
-            cmd = g_SnowScriptData->commands[g_SnowRider.state.bytes[0] * 64 + g_SnowScriptIndex];
+            cmd = g_SnowScriptData->commands[g_SnowRider.state.bytes[0] * SNOW_SCRIPT_LENGTH + g_SnowScriptIndex];
 #else
             cmd = g_SnowScripts[g_SnowRider.state.bytes[0]][g_SnowScriptIndex];
 #endif

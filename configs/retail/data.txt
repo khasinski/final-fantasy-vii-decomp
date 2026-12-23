@@ -140,3 +140,6 @@ src/retail/snobo2/snowman.c
 src/retail/snobo2/moogle.c
 src/retail/snobo2/spawn_loose.c
 src/retail/snobo2/roller.c
+src/retail/snobo/script_data.c
+src/retail/snobo2/script_data.c
+src/retail/snobo2/rider_scripts.c
