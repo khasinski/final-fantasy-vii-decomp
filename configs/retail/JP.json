@@ -2,7 +2,6 @@
   "exe": "d0bf70e7a207fa81b6ba475397c9e0e9b6f7b936",
   "modules": {
     "main": "d0bf70e7a207fa81b6ba475397c9e0e9b6f7b936",
-    "batres": "48f84b83cc543abc4ff8ab26cd2dccc8122daf2e",
     "battle": "197af13b621b356652280901b2239428c8f9a9ae",
     "bginmenu": "a43d42f0bedbdda45b74f92b7f0dfe49f405ea74",
     "brom": "ff691c499f7f4f9761140cc1b13e7c3af8fe631c",
@@ -41,6 +40,7 @@
     "snobo2": "85a2df18f3e823bc24170b4c656be3874e04f349",
     "submar": "23c6e2e0e269865918d08169682a34252eb1b25b",
     "highway": "37fcd4f13a8b560869c51abd052dd37d250dd0ae",
+    "batres": "48f84b83cc543abc4ff8ab26cd2dccc8122daf2e",
     "world": "7d156b39e9bf4ee2a4a560c5f3bd5953080bd3f8",
     "magic_aeroga": "1e5da44641438ac47f94a5dd9a2757e1a8f3099a",
     "magic_alex": "393a780fc0168b3b0db6d4ae971fb9ae73aeaa8b",
@@ -28591,6 +28591,57 @@
           ".text": "0x801b286c",
           "g_MagicGlintModel": "0x801c83d8",
           "g_MagicGlintScales": "0x801f3bac",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_poly_g3": {
+        "size": 544,
+        "addresses": {
+          ".text": "0x801b05a8"
+        }
+      },
+      "tifa_poly_ft": {
+        "size": 1400,
+        "addresses": {
+          ".text": "0x801b07c8"
+        }
+      },
+      "tifa_project_tri": {
+        "size": 88,
+        "addresses": {
+          ".text": "0x801b1180"
+        }
+      },
+      "tifa_transform": {
+        "size": 260,
+        "addresses": {
+          ".text": "0x801b1258"
+        }
+      },
+      "tifa_fan": {
+        "size": 808,
+        "addresses": {
+          ".text": "0x801b18c4",
+          "g_MagicCircleVerts": "0x801f5034",
+          "g_MagicInnerRing": "0x801f5234",
+          "g_MagicOuterRing": "0x801f5134",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_circle": {
+        "size": 452,
+        "addresses": {
+          ".text": "0x801b1bec",
+          "g_MagicCircleVerts": "0x801f5034"
+        }
+      },
+      "tifa_hit_fx": {
+        "size": 760,
+        "addresses": {
+          ".text": "0x801b2378",
+          "g_MagicCaster": "0x801f3d5c",
+          "g_MagicHitBurstA": "0x801f3b74",
+          "g_MagicHitBurstB": "0x801f3b80",
           "g_MagicPrimBuffer": "0x801f3d50"
         }
       }

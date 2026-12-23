@@ -32150,6 +32150,57 @@
           "g_MagicGlintScales": "0x801f3bac",
           "g_MagicPrimBuffer": "0x801f3d50"
         }
+      },
+      "tifa_poly_g3": {
+        "size": 544,
+        "addresses": {
+          ".text": "0x801b05a8"
+        }
+      },
+      "tifa_poly_ft": {
+        "size": 1400,
+        "addresses": {
+          ".text": "0x801b07c8"
+        }
+      },
+      "tifa_project_tri": {
+        "size": 88,
+        "addresses": {
+          ".text": "0x801b1180"
+        }
+      },
+      "tifa_transform": {
+        "size": 260,
+        "addresses": {
+          ".text": "0x801b1258"
+        }
+      },
+      "tifa_fan": {
+        "size": 808,
+        "addresses": {
+          ".text": "0x801b18c4",
+          "g_MagicCircleVerts": "0x801f5034",
+          "g_MagicInnerRing": "0x801f5234",
+          "g_MagicOuterRing": "0x801f5134",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_circle": {
+        "size": 452,
+        "addresses": {
+          ".text": "0x801b1bec",
+          "g_MagicCircleVerts": "0x801f5034"
+        }
+      },
+      "tifa_hit_fx": {
+        "size": 760,
+        "addresses": {
+          ".text": "0x801b2378",
+          "g_MagicCaster": "0x801f3d5c",
+          "g_MagicHitBurstA": "0x801f3b74",
+          "g_MagicHitBurstB": "0x801f3b80",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
       }
     },
     "magic_timedmg": {
