@@ -5056,269 +5056,6 @@
         "ratan2": "0x8003ca54"
       }
     },
-    "reference/ff7-decomp/src/mini/jet/jet.c": {
-      "size": 13916,
-      "addresses": {
-        ".data": "0x800a8310",
-        ".rodata": "0x800a0000",
-        ".text": "0x800a0450",
-        "AkaoExec": "0x8002da28",
-        "ClearImage": "0x80043da4",
-        "ClearOTagR": "0x8004407c",
-        "CompMatrix": "0x8003a474",
-        "D_800A891C": "0x800a891c",
-        "D_800A8920": "0x800a8920",
-        "D_800A8A7C": "0x800a8a7c",
-        "D_800A8A84": "0x800a8a84",
-        "D_800D16D4": "0x800d16d4",
-        "D_800D1A38": "0x800d1a38",
-        "D_800D1A3C": "0x800d1a3c",
-        "D_800E25FC": "0x800e25fc",
-        "D_80110BB8": "0x80110bb8",
-        "DrawOTag": "0x80044174",
-        "DrawSync": "0x80043c10",
-        "GetClut": "0x8004646c",
-        "GetTPage": "0x800463a4",
-        "InputReadPadsRaw": "0x8001c7e4",
-        "JetBuffersInit": "0x800a7c88",
-        "JetDrawModelTris": "0x800a84dc",
-        "JetDrawModelTrisUI": "0x800a8604",
-        "JetDrawTrackQuad": "0x800a882c",
-        "JetDrawTriangle": "0x800a8734",
-        "JetFrustumInit": "0x800a70d4",
-        "JetModelBuild": "0x800a7b48",
-        "JetModelsReset": "0x800a7af8",
-        "JetNodeAlloc": "0x800a80f8",
-        "JetNodesInit": "0x800a8010",
-        "JetObjectsInit": "0x800a3aac",
-        "JetObjectsUpdate": "0x800a46e8",
-        "JetPrimCursorsReset": "0x800a7fac",
-        "JetProject3Points": "0x800a84a4",
-        "JetProject6Points": "0x800a83f0",
-        "JetVectorInsidePlanes": "0x800a7414",
-        "LoadImage": "0x80043e38",
-        "OpenTIM": "0x80046b34",
-        "OuterProduct0": "0x8003b8a0",
-        "PutDispEnv": "0x800442e4",
-        "PutDrawEnv": "0x800441e8",
-        "ReadTIM": "0x80046b44",
-        "ResetGraph": "0x80043770",
-        "RotMatrix": "0x8003bdc4",
-        "SetDrawMode": "0x800448a0",
-        "SetFogNearFar": "0x80039a18",
-        "SetSemiTrans": "0x80046680",
-        "SysCdromStartLoadLzs": "0x80033de8",
-        "SystemCdromReadChain": "0x80034a8c",
-        "SystemLoadFileBySector": "0x80033da8",
-        "VSync": "0x8003cd14",
-        "VectorNormal": "0x80039ec4",
-        "g_AkaoCmd": "0x80099654",
-        "g_JetAimMode": "0x800d1960",
-        "g_JetBeam0OriginX": "0x800a895c",
-        "g_JetBeam0OriginY": "0x800a8964",
-        "g_JetBeam0Vertex2X": "0x800a8960",
-        "g_JetBeam0Vertex2Y": "0x800a896c",
-        "g_JetBeam1OriginX": "0x800a8970",
-        "g_JetBeam1OriginY": "0x800a8978",
-        "g_JetBeam1Vertex2X": "0x800a8974",
-        "g_JetBeam1Vertex2Y": "0x800a8980",
-        "g_JetBeamScroll": "0x800d1720",
-        "g_JetBufferPtr": "0x800d1964",
-        "g_JetBuffers": "0x800ab898",
-        "g_JetCameraPathPos": "0x800d1c54",
-        "g_JetCameraRot": "0x800ee404",
-        "g_JetCursorX": "0x800e25ec",
-        "g_JetCursorY": "0x800e25f0",
-        "g_JetDrawEnabled": "0x800e25f4",
-        "g_JetDrawMode": "0x800d9934",
-        "g_JetExit": "0x800e2600",
-        "g_JetFadeClut": "0x800a8a68",
-        "g_JetFadeTPage": "0x800ab894",
-        "g_JetFiring": "0x800d1c4c",
-        "g_JetFogFar": "0x800a89d4",
-        "g_JetFogNear": "0x800a89d0",
-        "g_JetInitialTrackSegmentPending": "0x800e25f8",
-        "g_JetLaserPitch": "0x800a8958",
-        "g_JetModelTable": "0x800d1730",
-        "g_JetPadDir": "0x800a8a6c",
-        "g_JetPaused": "0x800d16dc",
-        "g_JetPopupModelId": "0x800a8a88",
-        "g_JetPopupNode": "0x800a8a74",
-        "g_JetPopupPoints": "0x800a8cc4",
-        "g_JetPopupRot": "0x800ee18c",
-        "g_JetPopupTimer": "0x800a89cc",
-        "g_JetRootNode": "0x800d16e4",
-        "g_JetScore": "0x800d16d8",
-        "g_JetScorePopupAlternate": "0x800e25e8",
-        "g_JetSfxChannel": "0x800a8928",
-        "g_JetShotPower": "0x800d1c5c",
-        "g_JetShotRepeatCounter": "0x800d1c7c",
-        "g_JetSpeed": "0x800a897c",
-        "g_JetSpriteClut": "0x800ee198",
-        "g_JetSpriteTPage": "0x800a8990",
-        "g_JetStartHeldFrames": "0x800a8a80",
-        "g_JetTexAdr": "0x800a89e4",
-        "g_JetTrackAddCursor": "0x800d196c",
-        "g_JetTrackLeft": "0x800d1c58",
-        "g_JetTrackLinks": "0x800d9948",
-        "g_JetTrackListCount": "0x800d1c50",
-        "g_JetTrackListHead": "0x800a89dc",
-        "g_JetTrackListTail": "0x800d1c80",
-        "g_JetTrackListsPos": "0x800d172c",
-        "g_JetTrackListsPrevPos": "0x800a8cc8",
-        "g_JetTrackPath": "0x800a8988",
-        "g_JetTrackPathLength": "0x800d1724",
-        "g_JetTrackPathLengths": "0x800e2604",
-        "g_JetTrackPathOffsets": "0x800a8cc0",
-        "g_JetTrackRemoveCursor": "0x800ee188",
-        "g_JetTrackRight": "0x800ee194",
-        "g_JetTrackRot": "0x800ee424",
-        "g_JetTrackSegment": "0x800d16e0",
-        "g_JetTrackSegmentsCrossed": "0x800a894c",
-        "g_JetTriangleAddCursor": "0x800d1c60",
-        "g_JetTriangleLinks": "0x800e2608",
-        "g_JetTriangleListCount": "0x800d1c78",
-        "g_JetTriangleListHead": "0x800a8a60",
-        "g_JetTriangleListTail": "0x800d9930",
-        "g_JetTriangleRemoveCursor": "0x800ee428",
-        "g_JetViewMatrix": "0x800d1728",
-        "g_JetWorldMatrix": "0x800d1bd0",
-        "g_JetXbinAdr": "0x800d1bd4",
-        "rsin": "0x800398ac"
-      }
-    },
-    "reference/ff7-decomp/src/mini/jet/jet_buffer.c": {
-      "size": 904,
-      "addresses": {
-        ".text": "0x800a7c88",
-        "ClearOTagR": "0x8004407c",
-        "SetBackColor": "0x8003b4b4",
-        "SetDefDispEnv": "0x8004370c",
-        "SetDefDrawEnv": "0x8004364c",
-        "SetDispMask": "0x80043b74",
-        "SetFarColor": "0x8003b4d4",
-        "SetGeomOffset": "0x8003b4f4",
-        "SetGeomScreen": "0x8003b514",
-        "SetLineF2": "0x800467fc",
-        "SetPolyF3": "0x800466d0",
-        "SetPolyF4": "0x80046720",
-        "SetPolyFT3": "0x800466e4",
-        "SetPolyFT4": "0x80046734",
-        "SetPolyG3": "0x800466f8",
-        "SetPolyG4": "0x80046748",
-        "SetPolyGT3": "0x8004670c",
-        "SetPolyGT4": "0x8004675c",
-        "g_JetBufferPtr": "0x800d1964",
-        "g_JetBuffers": "0x800ab898"
-      }
-    },
-    "reference/ff7-decomp/src/mini/jet/jet_collide.c": {
-      "size": 2596,
-      "addresses": {
-        ".rodata": "0x800a0410",
-        ".text": "0x800a70d4",
-        "OuterProduct0": "0x8003b8a0",
-        "SquareRoot0": "0x80039d94",
-        "g_JetLeftNormalLength": "0x800ab890",
-        "g_JetLeftPlaneDistance": "0x800a8a5c",
-        "g_JetLeftPlaneInsideRef": "0x800a8950",
-        "g_JetLeftPlaneNormal": "0x800a892c",
-        "g_JetRightNormalLength": "0x800d0550",
-        "g_JetRightPlaneDistance": "0x800a8a64",
-        "g_JetRightPlaneInsideRef": "0x800a8968",
-        "g_JetRightPlaneNormal": "0x800a893c"
-      }
-    },
-    "reference/ff7-decomp/src/mini/jet/jet_model.c": {
-      "size": 400,
-      "addresses": {
-        ".text": "0x800a7af8",
-        "g_JetModelCount": "0x800a8a8c",
-        "g_JetModelInfo": "0x800a89d8",
-        "g_JetModelPool": "0x800d0554",
-        "g_JetQuadCursor": "0x800d171c",
-        "g_JetQuads": "0x800d1968",
-        "g_JetTriangleCursor": "0x800a8a70",
-        "g_JetTriangles": "0x800a8ccc",
-        "g_JetXbinAdr": "0x800d1bd4"
-      }
-    },
-    "reference/ff7-decomp/src/mini/jet/jet_node.c": {
-      "size": 768,
-      "addresses": {
-        ".text": "0x800a8010",
-        "RotMatrix": "0x8003bdc4",
-        "g_JetModelTable": "0x800d1730",
-        "g_JetNextFreeNode": "0x800d9944",
-        "g_JetNodeFreeList": "0x800d1a40",
-        "g_JetNodeListHeads": "0x800a8a90",
-        "g_JetNodeListTails": "0x800ee1d4",
-        "g_JetNodePool": "0x800a8cd0",
-        "g_JetRootNode": "0x800d16e4"
-      }
-    },
-    "reference/ff7-decomp/src/mini/jet/jet_object.c": {
-      "size": 13864,
-      "addresses": {
-        ".rodata": "0x800a0008",
-        ".text": "0x800a3aac",
-        "JetAudioFadeOut": "0x800a2938",
-        "JetDrawCartAndProjectBeams": "0x800a0d78",
-        "JetDrawObjectAndCheckHit": "0x800a0874",
-        "JetNodeAlloc": "0x800a80f8",
-        "JetNodeFree": "0x800a8204",
-        "JetPlaySfx": "0x800a29ac",
-        "JetTrackSample": "0x800a16a4",
-        "RotMatrix": "0x8003bdc4",
-        "RotMatrixYXZ": "0x8003c054",
-        "RotMatrixZYX": "0x8003c2e4",
-        "SetSemiTrans": "0x80046680",
-        "SquareRoot0": "0x80039d94",
-        "VSync": "0x8003cd14",
-        "g_JetBeam0OriginX": "0x800a895c",
-        "g_JetBeam0OriginY": "0x800a8964",
-        "g_JetBeam1OriginX": "0x800a8970",
-        "g_JetBeam1OriginY": "0x800a8978",
-        "g_JetBeamScroll": "0x800d1720",
-        "g_JetBufferPtr": "0x800d1964",
-        "g_JetCameraPathPos": "0x800d1c54",
-        "g_JetCameraPosCopy": "0x800a83b8",
-        "g_JetCursorX": "0x800e25ec",
-        "g_JetCursorY": "0x800e25f0",
-        "g_JetDrawEnabled": "0x800e25f4",
-        "g_JetExit": "0x800e2600",
-        "g_JetFadeClut": "0x800a8a68",
-        "g_JetFadeTPage": "0x800ab894",
-        "g_JetFiring": "0x800d1c4c",
-        "g_JetLastPath": "0x800a8954",
-        "g_JetLastPathLen": "0x800a8984",
-        "g_JetModelInfo": "0x800a89d8",
-        "g_JetModelTable": "0x800d1730",
-        "g_JetNextFreeObject": "0x800d9940",
-        "g_JetNextSpawnSegment": "0x800a898c",
-        "g_JetObjectCount": "0x800ee42c",
-        "g_JetObjectFreeList": "0x800d1970",
-        "g_JetObjects": "0x800d1dc0",
-        "g_JetPopupModelId": "0x800a8a88",
-        "g_JetPopupPoints": "0x800a8cc4",
-        "g_JetPopupRot": "0x800ee18c",
-        "g_JetPopupTimer": "0x800a89cc",
-        "g_JetRootNode": "0x800d16e4",
-        "g_JetScore": "0x800d16d8",
-        "g_JetScorePopupAlternate": "0x800e25e8",
-        "g_JetShotPower": "0x800d1c5c",
-        "g_JetShotRepeatCounter": "0x800d1c7c",
-        "g_JetSpawnIndex": "0x800a89e0",
-        "g_JetSpawnTemplate": "0x800d1c84",
-        "g_JetSpeed": "0x800a897c",
-        "g_JetSpriteClut": "0x800ee198",
-        "g_JetSpriteTPage": "0x800a8990",
-        "g_JetTrackSegment": "0x800d16e0",
-        "g_JetXbinAdr": "0x800d1bd4",
-        "rand": "0x80042be0",
-        "ratan2": "0x8003ca54"
-      }
-    },
     "src/retail/world/world_camera.c": {
       "size": 392,
       "addresses": {
@@ -16695,6 +16432,283 @@
           }
         }
       ]
+    },
+    "src/retail/chocobo/palettes.c": {
+      "size": 620,
+      "addresses": {
+        ".rodata": "0x800a00c0",
+        ".text": "0x800aa1e0",
+        "LoadImage": "0x80043e38",
+        "Savemap": "0x8009bd34",
+        "g_ChocoboDefaultCluts": "0x800b2b40",
+        "g_ChocoboIndicatorColors": "0x800b1d28",
+        "g_ChocoboModeFlags": "0x800b83a4",
+        "g_ChocoboPlayerColors": "0x800b1d40",
+        "g_ChocoboSpecialCluts": "0x800b2c00"
+      }
+    },
+    "src/retail/jet/jet.c": {
+      "size": 13916,
+      "addresses": {
+        ".data": "0x800a8310",
+        ".rodata": "0x800a0000",
+        ".text": "0x800a0450",
+        "AkaoExec": "0x8002da28",
+        "ClearImage": "0x80043da4",
+        "ClearOTagR": "0x8004407c",
+        "CompMatrix": "0x8003a474",
+        "D_80110BB8": "0x80110bb8",
+        "DrawOTag": "0x80044174",
+        "DrawSync": "0x80043c10",
+        "GetClut": "0x8004646c",
+        "GetTPage": "0x800463a4",
+        "InputReadPadsRaw": "0x8001c7e4",
+        "JetBuffersInit": "0x800a7c88",
+        "JetDrawModelTris": "0x800a84dc",
+        "JetDrawModelTrisUI": "0x800a8604",
+        "JetDrawTrackQuad": "0x800a882c",
+        "JetDrawTriangle": "0x800a8734",
+        "JetFrustumInit": "0x800a70d4",
+        "JetModelBuild": "0x800a7b48",
+        "JetModelsReset": "0x800a7af8",
+        "JetNodeAlloc": "0x800a80f8",
+        "JetNodesInit": "0x800a8010",
+        "JetObjectsInit": "0x800a3aac",
+        "JetObjectsUpdate": "0x800a46e8",
+        "JetPrimCursorsReset": "0x800a7fac",
+        "JetProject3Points": "0x800a84a4",
+        "JetProjectBox": "0x800a83f0",
+        "JetVectorInsidePlanes": "0x800a7414",
+        "LoadImage": "0x80043e38",
+        "OpenTIM": "0x80046b34",
+        "OuterProduct0": "0x8003b8a0",
+        "PutDispEnv": "0x800442e4",
+        "PutDrawEnv": "0x800441e8",
+        "ReadTIM": "0x80046b44",
+        "ResetGraph": "0x80043770",
+        "RotMatrix": "0x8003bdc4",
+        "SetDrawMode": "0x800448a0",
+        "SetFogNearFar": "0x80039a18",
+        "SetSemiTrans": "0x80046680",
+        "SysCdromStartLoadLzs": "0x80033de8",
+        "SystemCdromReadChain": "0x80034a8c",
+        "SystemLoadFileBySector": "0x80033da8",
+        "VSync": "0x8003cd14",
+        "VectorNormal": "0x80039ec4",
+        "g_AkaoCmd": "0x80099654",
+        "g_JetAimMode": "0x800d1960",
+        "g_JetBeam0OriginX": "0x800a895c",
+        "g_JetBeam0OriginY": "0x800a8964",
+        "g_JetBeam0Vertex2X": "0x800a8960",
+        "g_JetBeam0Vertex2Y": "0x800a896c",
+        "g_JetBeam1OriginX": "0x800a8970",
+        "g_JetBeam1OriginY": "0x800a8978",
+        "g_JetBeam1Vertex2X": "0x800a8974",
+        "g_JetBeam1Vertex2Y": "0x800a8980",
+        "g_JetBeamScroll": "0x800d1720",
+        "g_JetBufferPtr": "0x800d1964",
+        "g_JetBuffers": "0x800ab898",
+        "g_JetCameraPathPos": "0x800d1c54",
+        "g_JetCameraRot": "0x800ee404",
+        "g_JetCursorX": "0x800e25ec",
+        "g_JetCursorY": "0x800e25f0",
+        "g_JetDrawEnabled": "0x800e25f4",
+        "g_JetDrawMode": "0x800d9934",
+        "g_JetExit": "0x800e2600",
+        "g_JetFadeClut": "0x800a8a68",
+        "g_JetFadeTPage": "0x800ab894",
+        "g_JetFiring": "0x800d1c4c",
+        "g_JetFogFar": "0x800a89d4",
+        "g_JetFogNear": "0x800a89d0",
+        "g_JetFrameReset": "0x800e25fc",
+        "g_JetInitMarker": "0x800a8a84",
+        "g_JetInitialTrackSegmentPending": "0x800e25f8",
+        "g_JetInputReset": "0x800a8a7c",
+        "g_JetLaserPitch": "0x800a8958",
+        "g_JetModelTable": "0x800d1730",
+        "g_JetPadDir": "0x800a8a6c",
+        "g_JetPaused": "0x800d16dc",
+        "g_JetPopupModelId": "0x800a8a88",
+        "g_JetPopupNode": "0x800a8a74",
+        "g_JetPopupPoints": "0x800a8cc4",
+        "g_JetPopupRot": "0x800ee18c",
+        "g_JetPopupTimer": "0x800a89cc",
+        "g_JetRootNode": "0x800d16e4",
+        "g_JetScore": "0x800d16d8",
+        "g_JetScorePopupAlternate": "0x800e25e8",
+        "g_JetScratch50": "0x800d1a38",
+        "g_JetScratch58": "0x800d1a3c",
+        "g_JetScratch60": "0x800a891c",
+        "g_JetScratch64": "0x800a8920",
+        "g_JetScratchBase": "0x800d16d4",
+        "g_JetSfxChannel": "0x800a8928",
+        "g_JetShotPower": "0x800d1c5c",
+        "g_JetShotRepeatCounter": "0x800d1c7c",
+        "g_JetSpeed": "0x800a897c",
+        "g_JetSpriteClut": "0x800ee198",
+        "g_JetSpriteTPage": "0x800a8990",
+        "g_JetStartHeldFrames": "0x800a8a80",
+        "g_JetTexAdr": "0x800a89e4",
+        "g_JetTrackAddCursor": "0x800d196c",
+        "g_JetTrackLeft": "0x800d1c58",
+        "g_JetTrackLinks": "0x800d9948",
+        "g_JetTrackListCount": "0x800d1c50",
+        "g_JetTrackListHead": "0x800a89dc",
+        "g_JetTrackListTail": "0x800d1c80",
+        "g_JetTrackListsPos": "0x800d172c",
+        "g_JetTrackListsPrevPos": "0x800a8cc8",
+        "g_JetTrackPath": "0x800a8988",
+        "g_JetTrackPathLength": "0x800d1724",
+        "g_JetTrackPathLengths": "0x800e2604",
+        "g_JetTrackPathOffsets": "0x800a8cc0",
+        "g_JetTrackRemoveCursor": "0x800ee188",
+        "g_JetTrackRight": "0x800ee194",
+        "g_JetTrackRot": "0x800ee424",
+        "g_JetTrackSegment": "0x800d16e0",
+        "g_JetTrackSegmentsCrossed": "0x800a894c",
+        "g_JetTriangleAddCursor": "0x800d1c60",
+        "g_JetTriangleLinks": "0x800e2608",
+        "g_JetTriangleListCount": "0x800d1c78",
+        "g_JetTriangleListHead": "0x800a8a60",
+        "g_JetTriangleListTail": "0x800d9930",
+        "g_JetTriangleRemoveCursor": "0x800ee428",
+        "g_JetViewMatrix": "0x800d1728",
+        "g_JetWorldMatrix": "0x800d1bd0",
+        "g_JetXbinAdr": "0x800d1bd4",
+        "rsin": "0x800398ac"
+      }
+    },
+    "src/retail/jet/jet_buffer.c": {
+      "size": 904,
+      "addresses": {
+        ".text": "0x800a7c88",
+        "ClearOTagR": "0x8004407c",
+        "SetBackColor": "0x8003b4b4",
+        "SetDefDispEnv": "0x8004370c",
+        "SetDefDrawEnv": "0x8004364c",
+        "SetDispMask": "0x80043b74",
+        "SetFarColor": "0x8003b4d4",
+        "SetGeomOffset": "0x8003b4f4",
+        "SetGeomScreen": "0x8003b514",
+        "SetLineF2": "0x800467fc",
+        "SetPolyF3": "0x800466d0",
+        "SetPolyF4": "0x80046720",
+        "SetPolyFT3": "0x800466e4",
+        "SetPolyFT4": "0x80046734",
+        "SetPolyG3": "0x800466f8",
+        "SetPolyG4": "0x80046748",
+        "SetPolyGT3": "0x8004670c",
+        "SetPolyGT4": "0x8004675c",
+        "g_JetBufferPtr": "0x800d1964",
+        "g_JetBuffers": "0x800ab898"
+      }
+    },
+    "src/retail/jet/jet_collide.c": {
+      "size": 2596,
+      "addresses": {
+        ".rodata": "0x800a0410",
+        ".text": "0x800a70d4",
+        "OuterProduct0": "0x8003b8a0",
+        "SquareRoot0": "0x80039d94",
+        "g_JetLeftNormalLength": "0x800ab890",
+        "g_JetLeftPlaneDistance": "0x800a8a5c",
+        "g_JetLeftPlaneInsideRef": "0x800a8950",
+        "g_JetLeftPlaneNormal": "0x800a892c",
+        "g_JetRightNormalLength": "0x800d0550",
+        "g_JetRightPlaneDistance": "0x800a8a64",
+        "g_JetRightPlaneInsideRef": "0x800a8968",
+        "g_JetRightPlaneNormal": "0x800a893c"
+      }
+    },
+    "src/retail/jet/jet_model.c": {
+      "size": 400,
+      "addresses": {
+        ".text": "0x800a7af8",
+        "g_JetModelCount": "0x800a8a8c",
+        "g_JetModelInfo": "0x800a89d8",
+        "g_JetModelPool": "0x800d0554",
+        "g_JetQuadCursor": "0x800d171c",
+        "g_JetQuads": "0x800d1968",
+        "g_JetTriangleCursor": "0x800a8a70",
+        "g_JetTriangles": "0x800a8ccc",
+        "g_JetXbinAdr": "0x800d1bd4"
+      }
+    },
+    "src/retail/jet/jet_node.c": {
+      "size": 768,
+      "addresses": {
+        ".text": "0x800a8010",
+        "RotMatrix": "0x8003bdc4",
+        "g_JetModelTable": "0x800d1730",
+        "g_JetNextFreeNode": "0x800d9944",
+        "g_JetNodeFreeList": "0x800d1a40",
+        "g_JetNodeListHeads": "0x800a8a90",
+        "g_JetNodeListTails": "0x800ee1d4",
+        "g_JetNodePool": "0x800a8cd0",
+        "g_JetRootNode": "0x800d16e4"
+      }
+    },
+    "src/retail/jet/jet_object.c": {
+      "size": 13864,
+      "addresses": {
+        ".rodata": "0x800a0008",
+        ".text": "0x800a3aac",
+        "JetAudioFadeOut": "0x800a2938",
+        "JetDrawCartAndProjectBeams": "0x800a0d78",
+        "JetDrawObjectAndCheckHit": "0x800a0874",
+        "JetNodeAlloc": "0x800a80f8",
+        "JetNodeFree": "0x800a8204",
+        "JetPlaySfx": "0x800a29ac",
+        "JetTrackSample": "0x800a16a4",
+        "RotMatrix": "0x8003bdc4",
+        "RotMatrixYXZ": "0x8003c054",
+        "RotMatrixZYX": "0x8003c2e4",
+        "SetSemiTrans": "0x80046680",
+        "SquareRoot0": "0x80039d94",
+        "VSync": "0x8003cd14",
+        "g_JetBeam0OriginX": "0x800a895c",
+        "g_JetBeam0OriginY": "0x800a8964",
+        "g_JetBeam1OriginX": "0x800a8970",
+        "g_JetBeam1OriginY": "0x800a8978",
+        "g_JetBeamScroll": "0x800d1720",
+        "g_JetBufferPtr": "0x800d1964",
+        "g_JetCameraPathPos": "0x800d1c54",
+        "g_JetCameraPosCopy": "0x800a83b8",
+        "g_JetCursorX": "0x800e25ec",
+        "g_JetCursorY": "0x800e25f0",
+        "g_JetDrawEnabled": "0x800e25f4",
+        "g_JetExit": "0x800e2600",
+        "g_JetFadeClut": "0x800a8a68",
+        "g_JetFadeTPage": "0x800ab894",
+        "g_JetFiring": "0x800d1c4c",
+        "g_JetLastPath": "0x800a8954",
+        "g_JetLastPathLen": "0x800a8984",
+        "g_JetModelInfo": "0x800a89d8",
+        "g_JetModelTable": "0x800d1730",
+        "g_JetNextFreeObject": "0x800d9940",
+        "g_JetNextSpawnSegment": "0x800a898c",
+        "g_JetObjectCount": "0x800ee42c",
+        "g_JetObjectFreeList": "0x800d1970",
+        "g_JetObjects": "0x800d1dc0",
+        "g_JetPopupModelId": "0x800a8a88",
+        "g_JetPopupPoints": "0x800a8cc4",
+        "g_JetPopupRot": "0x800ee18c",
+        "g_JetPopupTimer": "0x800a89cc",
+        "g_JetRootNode": "0x800d16e4",
+        "g_JetScore": "0x800d16d8",
+        "g_JetScorePopupAlternate": "0x800e25e8",
+        "g_JetShotPower": "0x800d1c5c",
+        "g_JetShotRepeatCounter": "0x800d1c7c",
+        "g_JetSpawnIndex": "0x800a89e0",
+        "g_JetSpawnTemplate": "0x800d1c84",
+        "g_JetSpeed": "0x800a897c",
+        "g_JetSpriteClut": "0x800ee198",
+        "g_JetSpriteTPage": "0x800a8990",
+        "g_JetTrackSegment": "0x800d16e0",
+        "g_JetXbinAdr": "0x800d1bd4",
+        "rand": "0x80042be0",
+        "ratan2": "0x8003ca54"
+      }
     }
   },
   "effects": {
@@ -34178,6 +34192,36 @@
       "addresses": {
         ".text": "0x80036074"
       }
+    },
+    "src/retail/chocobo/kawai.s": {
+      "size": 5296,
+      "addresses": {
+        ".text": "0x800aeeec",
+        "g_KawaiBufferIndex": "0x800b7028",
+        "g_KawaiOt": "0x800b702c",
+        "g_KawaiSinCos": "0x800b7114"
+      }
+    },
+    "src/retail/highway/kawai.s": {
+      "size": 5296,
+      "addresses": {
+        ".text": "0x800b12b0",
+        "g_KawaiBufferIndex": "0x800b43bc",
+        "g_KawaiOt": "0x800b43c0",
+        "g_KawaiSinCos": "0x800b43c8"
+      }
+    },
+    "src/retail/highway/project.s": {
+      "size": 1484,
+      "addresses": {
+        ".text": "0x800b3bfc"
+      }
+    },
+    "src/retail/jet/project.s": {
+      "size": 1320,
+      "addresses": {
+        ".text": "0x800a83f0"
+      }
     }
   },
   "data": {
@@ -37160,6 +37204,233 @@
           "MAGIC_Refrec": "0x801b0000",
           "MAGIC_Thunder": "0x801b0000",
           "MAGIC_Thundera": "0x801b0000"
+        }
+      }
+    ],
+    "src/retail/chocobo/palettes.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a00c0",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            20
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800aa1e0"
+        }
+      }
+    ],
+    "src/retail/chocobo/racer_colors.c": [
+      {
+        "section": ".data",
+        "address": "0x800b1d28",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            20
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800b2b14",
+        "objects": [
+          [
+            44,
+            192
+          ],
+          [
+            236,
+            128
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/jet/jet.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0000",
+        "objects": [
+          [
+            0,
+            8
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800a8310",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            4
+          ],
+          [
+            40,
+            4
+          ],
+          [
+            44,
+            4
+          ],
+          [
+            48,
+            32
+          ],
+          [
+            80,
+            32
+          ],
+          [
+            112,
+            32
+          ],
+          [
+            144,
+            4
+          ],
+          [
+            148,
+            4
+          ],
+          [
+            152,
+            4
+          ],
+          [
+            156,
+            4
+          ],
+          [
+            160,
+            8
+          ],
+          [
+            168,
+            16
+          ],
+          [
+            184,
+            4
+          ],
+          [
+            188,
+            4
+          ],
+          [
+            192,
+            8
+          ],
+          [
+            200,
+            4
+          ],
+          [
+            204,
+            4
+          ],
+          [
+            208,
+            8
+          ],
+          [
+            216,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/jet/jet_collide.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0410",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            48,
+            16
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/jet/jet_object.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0008",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            1024
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a3aac"
         }
       }
     ]

@@ -2,6 +2,7 @@
 #define CHOCOBO_RETAIL_H
 
 #include <game.h>
+#include "race_mode.h"
 
 #define NUM_CHOCOBO 6
 
@@ -180,12 +181,6 @@ typedef struct {
 } ChocoboTrackHolder;
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ u8 unk4[0x18];
-    /* 0x1C */ s32 unk1C;
-} ChocoboModeFlags;
-
-typedef struct {
     ChocoboPrize* entries;
 } ChocoboPrizePtr;
 
@@ -207,7 +202,6 @@ extern s32 g_ChocoboFadeAlpha;
 extern MATRIX g_ChocoboWorldMatrix;
 extern s32 g_ChocoboRacerVisible[6];
 extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1];
-extern ChocoboModeFlags g_ChocoboModeFlags;
 extern ChocoboGpuBufferPtr g_ChocoboGpuPtr;
 extern ChocoboPadState g_ChocoboPadState;
 extern ChocoboEventState g_ChocoboEventState;
@@ -222,6 +216,17 @@ extern POLY_F4 g_ChocoboFadePoly;
 extern u8 g_ChocoboTexBuf[2][0x4000];
 
 s32 ChocoboCalcAngle(s16 x, s16 y);
+// Sixteen BGR555 entries per rider, transferred as 32-bit words.
+#define CHOCOBO_CLUT_WORDS 8
+#define CHOCOBO_PLAYER_COLOR 17
+#define CHOCOBO_SPECIAL_RIVAL 22
+
+extern u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS];
+extern u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS];
+extern CVECTOR g_ChocoboIndicatorColors[NUM_CHOCOBO];
+extern CVECTOR g_ChocoboPlayerColors[5];
+
+void ChocoboLoadRacerPalettes(void);
 void ChocoboInit(void);
 void ChocoboRaceInit(void);
 void ChocoboInitMusic(void);
