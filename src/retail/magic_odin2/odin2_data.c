@@ -13,7 +13,7 @@ extern SpriteAnim g_Odin2CloudsAnim;
 extern SpriteAnim g_Odin2MoonAnim;
 extern s32 g_Odin2HorizonModel[];
 extern SpriteAnim g_Odin2FogAnim;
-extern SpriteAnim g_Odin2GlintFrames; // g_MagicGlintFrames of the code
+extern SpriteAnim g_MagicGlintFrames;
 extern s32 g_Odin2GhostModel[];
 extern BattleModel g_BattleModels[];
 extern s32 g_BattleShadowModel[];
@@ -121,7 +121,7 @@ s32 g_MagicHalvesFrame = 0;
 // not used
 void* g_MagicUnusedHalvesWork = (void*)getScratchAddr(0);
 MagicCutWork* g_MagicCutWork = (MagicCutWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicGlint = {&g_Odin2GlintFrames, {128, 128, 128, SPRITE_POLY_TRANS}, 0, 512};
+SpriteRenderDesc g_MagicGlint = {&g_MagicGlintFrames, {128, 128, 128, SPRITE_POLY_TRANS}, 0, 512};
 s16 g_MagicGlintBones[6] = {22, 26, 30, 34, 42, 47};
 ModelRenderDesc g_MagicGhost = {g_Odin2GhostModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX* g_MagicGhostView = (MATRIX*)getScratchAddr(0);

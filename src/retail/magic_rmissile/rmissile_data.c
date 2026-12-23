@@ -7,7 +7,7 @@
 #define PALETTE(row) getClut(128, 481 + (row))
 
 extern s32 g_RmissileBlastModel[];
-extern s32 g_RmissileWhirlModel[]; // g_MagicWhirlModel of the code
+extern s32 g_MagicWhirlModel[];
 extern s32 g_RmissileMissileModel[];
 
 SPRITE_ANIM(3) g_MagicFlameFrames = {
@@ -45,7 +45,7 @@ SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SP
 SVECTOR g_MagicBlastRotation = {0, 0, 0};
 ModelRenderDesc g_MagicBlast = {g_RmissileBlastModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicWhirlLevel = 16;
-ModelRenderDesc g_MagicWhirl = {g_RmissileWhirlModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicWhirl = {g_MagicWhirlModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 VECTOR g_MagicMissileScale = {0x800, 0x800, 0x800};
 ModelRenderDesc g_MagicMissile = {g_RmissileMissileModel, MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicFlame = {(SpriteAnim*)&g_MagicFlameFrames, {128, 128, 128, SPRITE_POLY}};

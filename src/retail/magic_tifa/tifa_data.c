@@ -39,8 +39,13 @@ u8* g_MagicRockFrames[] = {
     g_TifaRockVertices12,
     g_TifaRockVertices13,
 };
-POLY_FT4 g_MagicStageBlend = {PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 255, 255, 0, 128, 0, 255,
-    255, TPAGE(2, 1, 768, 0), 0, 128, 255, 255, 0, 128, 128, 255, 255, 0};
+POLY_FT4 g_MagicStageBlend = {
+    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
+    0, 0, 255, 255, 0,
+    128, 0, 255, 255, TPAGE(2, 1, 768, 0),
+    0, 128, 255, 255, 0,
+    128, 128, 255, 255, 0,
+};
 POLY_F4 g_MagicStageClear = {PRIM_LENGTH(5), 0, 0, 0, PRIM_POLY_F4, 0, 0, 128, 0, 0, 128, 128, 128};
 SpriteRenderDesc g_MagicHitBurstA = {&g_TifaHitBurstAAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicHitBurstB = {&g_TifaHitBurstBAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

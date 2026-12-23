@@ -23,18 +23,18 @@ static SPRITE_ANIM(1) s_MoonAnim = {
     },
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim0 = {
+static SPRITE_ANIM(8) s_SequenceAnim0 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_32(SPRITE_TRANS, 0, PAGE(1, 768, 256), getClut(112, 504)),
     },
 };
 
-static SPRITE_ANIM(12) s_SpriteAnim1 = {
+static SPRITE_ANIM(12) s_SequenceAnim1 = {
 #include "../magic/anim_sprite_12.h"
 };
 
 SpriteRenderDesc g_MagicSequence = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicAnimations[2] = {(SpriteAnim*)&s_SpriteAnim0, (SpriteAnim*)&s_SpriteAnim1};
+SpriteAnim* g_MagicAnimations[2] = {(SpriteAnim*)&s_SequenceAnim0, (SpriteAnim*)&s_SequenceAnim1};
 SpriteRenderDesc g_MagicDrop = {(SpriteAnim*)&s_DropAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicRing = {
     g_ShowerRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,

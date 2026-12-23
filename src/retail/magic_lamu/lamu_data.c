@@ -9,14 +9,14 @@
 extern SVECTOR g_LamuStaffVertex[];
 extern SpriteAnim g_LamuArcAnim;
 extern s32 g_LamuStoneModel[];
-extern SpriteAnim g_LamuSparkFrames; // g_MagicSparkFrames of the code
+extern SpriteAnim g_MagicSparkFrames;
 extern s32 g_LamuGroundModel[];
 extern SVECTOR g_LamuGroundShape1[];
 extern SVECTOR g_LamuGroundShape2[];
 extern SVECTOR g_LamuGroundShape3[];
 extern SVECTOR g_LamuGroundShape4[];
 extern SpriteAnim g_MagicOrbFrames;
-extern SpriteAnim g_LamuFlashFrames; // g_MagicFlashFrames of the code
+extern SpriteAnim g_MagicFlashFrames;
 
 SVECTOR g_MagicSceneRotation = {0, 0, 0};
 // A corner of the ground
@@ -97,10 +97,15 @@ BattleSpriteDesc g_MagicGlint = {
 SpriteRenderDesc g_MagicArc = {&g_LamuArcAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 VECTOR g_MagicArcScale = {0x4000, 0x4000, 0x4000};
 ModelRenderDesc g_MagicStone = {g_LamuStoneModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-SpriteRenderDesc g_MagicSpark = {&g_LamuSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSpark = {&g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicGround = {g_LamuGroundModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicGroundMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
-SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2] = {g_LamuGroundShape1, g_LamuGroundShape2, g_LamuGroundShape3, g_LamuGroundShape4};
+SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2] = {
+    g_LamuGroundShape1,
+    g_LamuGroundShape2,
+    g_LamuGroundShape3,
+    g_LamuGroundShape4,
+};
 s16 g_MagicGroundTimes[GROUND_STEP_COUNT] = {15, 5, 0, 0, 15, 5, 15, 119};
 SpriteRenderDesc g_MagicOrb = {&g_MagicOrbFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicCorona = {&g_LamuArcAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
@@ -109,6 +114,6 @@ BattleSpriteDesc g_MagicHalo = {
 };
 MATRIX g_MagicHaloMatrix = {{{0x6000, 0, 0}, {0, 0x6000, 0}, {0, 0, 0x6000}}, {0, 0, 0}};
 SpriteRenderDesc g_MagicHit = {&g_MagicOrbFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicFlash = {&g_LamuFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicFlashMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 SVECTOR g_MagicStaffTip = {0, 0, -500};

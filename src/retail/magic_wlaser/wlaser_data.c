@@ -18,7 +18,7 @@ static SPRITE_ANIM(8) s_BeamAnim = {
     },
 };
 
-static SPRITE_ANIM(3) s_SpriteAnim0 = {
+static SPRITE_ANIM(3) s_SequenceAnim0 = {
     SPRITE_ANIM_MARK, 3, {
         SPRITE_CELL(32, SPRITE_TRANS, 0, 0, PAGE(1, 832, 0), getClut(128, 481)),
         SPRITE_CELL(32, SPRITE_TRANS, 1, 0, PAGE(1, 832, 0), getClut(128, 481)),
@@ -33,7 +33,7 @@ static struct {
     SPRITE_FRAME_OF(4) frame1to3[3];
     SPRITE_FRAME_OF(6) frame4;
     SPRITE_FRAME_OF(10) frame5;
-} s_SpriteAnim1 = {
+} s_SequenceAnim1 = {
     SPRITE_ANIM_MARK, 6,
     SPRITE_FRAME(SPRITE_TRANS, -8, -8, 184, 136, PAGE(1, 768, 256), getClut(112, 500), 16, 16, 16, 16),
     {
@@ -92,7 +92,7 @@ static struct {
     }},
 };
 
-static SPRITE_ANIM(16) s_SpriteAnim2 = {
+static SPRITE_ANIM(16) s_SequenceAnim2 = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), getClut(128, 482)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 768, 0), getClut(128, 482)),
@@ -103,9 +103,9 @@ static SPRITE_ANIM(16) s_SpriteAnim2 = {
 
 SpriteRenderDesc g_MagicSequence = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicAnimations[3] = {
-    (SpriteAnim*)&s_SpriteAnim0,
-    (SpriteAnim*)&s_SpriteAnim1,
-    (SpriteAnim*)&s_SpriteAnim2,
+    (SpriteAnim*)&s_SequenceAnim0,
+    (SpriteAnim*)&s_SequenceAnim1,
+    (SpriteAnim*)&s_SequenceAnim2,
 };
 SpriteRenderDesc g_MagicBeam = {(SpriteAnim*)&s_BeamAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicBeamRotation = {0, -0x400, 0};

@@ -16,14 +16,14 @@ typedef struct MagicSwirlWork MagicSwirlWork;
 
 extern u8 g_Odin1Texture[];
 extern SpriteAnim g_Odin1UnusedCloudAnim;
-extern SpriteAnim g_Odin1SmokeFrames; // g_MagicSmokeFrames of the code
-extern s32 g_Odin1ShellModel[]; // g_MagicShellModel of the code
-extern s32 g_Odin1CoreModel[]; // g_MagicCoreModel of the code
+extern SpriteAnim g_MagicSmokeFrames;
+extern s32 g_MagicShellModel[];
+extern s32 g_MagicCoreModel[];
 extern s32 g_Odin1SparkModel[];
 extern s32 g_Odin1PillarModel[];
 extern s32 g_Odin1GlareModel[];
 extern s32 g_Odin1SkyModel[];
-extern SpriteAnim g_Odin1SplashFrames; // g_MagicSplashFrames of the code
+extern SpriteAnim g_MagicSplashFrames;
 extern s32 g_Odin1SpearModel[];
 extern s32 g_Odin1SpearShineModel[];
 
@@ -135,18 +135,18 @@ SpriteRenderDesc g_MagicUnusedCloud = {&g_Odin1UnusedCloudAnim, {128, 128, 128, 
 MATRIX g_MagicUnusedCloudMatrix = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
 MagicRainWork* g_MagicRainWork = (MagicRainWork*)getScratchAddr(0);
 s32 g_MagicRainNext = 0;
-SpriteRenderDesc g_MagicSwirl = {&g_Odin1SmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSwirl = {&g_MagicSmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicSwirlMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
 MagicSwirlWork* g_MagicSwirlWork = (MagicSwirlWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicMist = {&g_Odin1SmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicMist = {&g_MagicSmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicMistMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
 MagicSmokeWork* g_MagicMistWork = (MagicSmokeWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicDust = {&g_Odin1SmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDust = {&g_MagicSmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicDustMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
 MagicSmokeWork* g_MagicDustWork = (MagicSmokeWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicShell = {g_Odin1ShellModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicShell = {g_MagicShellModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicCore = {
-    g_Odin1CoreModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_MagicCoreModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicShellMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, -20000, 0}};
 MATRIX g_MagicCoreMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {-100, -19850, 0}};
@@ -173,7 +173,7 @@ SVECTOR g_MagicBladeCorners[4] = {{2000, 0, -100}, {2000, 0, 100}, {4000, 0, -30
 MagicBeamWork* g_MagicBladeWork = (MagicBeamWork*)getScratchAddr(0);
 SVECTOR g_MagicRayCorners[3] = {{0, 0, 0}, {3000, 0, -300}, {3000, 0, 300}};
 MagicBeamWork* g_MagicRayWork = (MagicBeamWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSplash = {&g_Odin1SplashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSplash = {&g_MagicSplashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicFlashFrames[8] = {20, 43, 80, 83, 105, 150, 196, -1};
 TILE g_MagicFlashTiles[2] = {
     {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},

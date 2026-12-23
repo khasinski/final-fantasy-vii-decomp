@@ -9,8 +9,8 @@ typedef struct MagicHaloWork MagicHaloWork;
 typedef struct MagicLightWork MagicLightWork;
 typedef struct MagicWork MagicWork;
 
-extern u_long g_PhoenixTextures[]; // g_MagicTextures of the code
-extern SpriteAnim g_PhoenixSparkleAnim;
+extern u_long g_MagicTextures[];
+extern SpriteAnim g_MagicSparkleFrames;
 extern SpriteAnim g_PhoenixFlameAnim;
 extern s32 g_MagicPillarInside[];
 extern s32 g_PhoenixGlowModel[];
@@ -22,7 +22,7 @@ extern s32 g_PhoenixHaloModel[];
 MATRIX g_MagicLocal = {0};
 SVECTOR g_MagicAngles = {0, 0, 0};
 SVECTOR g_MagicEggPos = {0, -1000, 0};
-MagicBurstSpark* g_MagicBurst = (MagicBurstSpark*)g_PhoenixTextures;
+MagicBurstSpark* g_MagicBurst = (MagicBurstSpark*)g_MagicTextures;
 s16 g_MagicCameraScriptA[] = {
     CAM_SET_POS(CAM_TARGET, 0, -2500, 0),
     CAM_SET_POS(CAM_EYE, -1500, -2000, 1500),
@@ -78,7 +78,7 @@ s16 g_MagicCameraScriptB[] = {
     CAM_END,
 };
 MATRIX g_MagicSpriteMatrix = {0};
-SpriteRenderDesc g_MagicSparkle = {&g_PhoenixSparkleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSparkle = {&g_MagicSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicFlame = {&g_PhoenixFlameAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicPillar = {g_MagicPillarInside, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicEmber = {&g_PhoenixFlameAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

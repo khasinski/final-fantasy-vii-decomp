@@ -17,7 +17,7 @@ extern u_long g_SaikyoRockModel[];
 extern u_long g_SaikyoRockModel2[];
 extern u_long g_SaikyoRockModel3[];
 extern u_long g_SaikyoRockModel4[];
-extern s32 g_SaikyoWaveModel[]; // g_MagicWaveModel of the code
+extern s32 g_MagicWaveModel[];
 
 static SPRITE_ANIM(1) s_BlastGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
@@ -99,5 +99,5 @@ ModelRenderDesc g_MagicRock = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 u_long* g_MagicRockModels[4] = {g_SaikyoRockModel, g_SaikyoRockModel2, g_SaikyoRockModel3, g_SaikyoRockModel4};
 SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicWave = {
-    g_SaikyoWaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
+    g_MagicWaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

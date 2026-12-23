@@ -35,8 +35,11 @@ s16 g_MagicCameraScript[] = {
 };
 SpriteRenderDesc g_MagicTrailSprite = {&g_SatanTrailAnim, {128, 128, 128, SPRITE_POLY}};
 POLY_FT4 g_MagicGroundShade = {
-    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 255, 255, 0, 192, 0, 255, 255, TPAGE(2, 1, 768, 0), 0, 256,
-    255, 255, 0, 192, 256, 255, 255,
+    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
+    0, 0, 255, 255, 0,
+    192, 0, 255, 255, TPAGE(2, 1, 768, 0),
+    0, 256, 255, 255, 0,
+    192, 256, 255, 255,
 };
 POLY_F4 g_MagicGroundClear = {PRIM_LENGTH(5), 0, 0, 0, PRIM_POLY_F4, 0, 0, 192, 0, 0, 256, 192, 256};
 RECT g_MagicGroundRect = {768, 0, 192, 256};

@@ -5,7 +5,7 @@
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 481 + (row))
 
-SPRITE_ANIM(8) g_SeijaSpriteAnim0 = {
+SPRITE_ANIM(8) g_SeijaSequenceAnim0 = {
 #include "../magic/anim_sprite_8_2.h"
 };
 
@@ -17,14 +17,14 @@ SPRITE_ANIM(3) g_SeijaSparkAnim = {
     },
 };
 
-SPRITE_ANIM(8) g_SeijaSpriteAnim1 = {
+SPRITE_ANIM(8) g_SeijaSequenceAnim1 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 768, 0), PALETTE(1)),
         SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 768, 0), PALETTE(1)),
     },
 };
 
-SPRITE_ANIM(8) g_SeijaSpriteAnim2 = {
+SPRITE_ANIM(8) g_SeijaSequenceAnim2 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(2)),
         SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 832, 0), PALETTE(2)),

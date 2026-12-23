@@ -7,7 +7,7 @@
 
 extern s32 g_SunaConeModel[];
 
-static SPRITE_ANIM(8) s_SpriteAnim0 = {
+static SPRITE_ANIM(8) s_SequenceAnim0 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_PLAIN_CELL(32, SPRITE_TRANS, 0, 0, PAGE, PALETTE(0)),
         SPRITE_PLAIN_CELL(32, SPRITE_TRANS, 1, 0, PAGE, PALETTE(0)),
@@ -20,7 +20,7 @@ static SPRITE_ANIM(8) s_SpriteAnim0 = {
     },
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim1 = {
+static SPRITE_ANIM(8) s_SequenceAnim1 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_PLAIN_CELL(32, SPRITE_FLIP_U | SPRITE_TRANS, 0, 0, PAGE, PALETTE(0)),
         SPRITE_PLAIN_CELL(32, SPRITE_FLIP_U | SPRITE_TRANS, 1, 0, PAGE, PALETTE(0)),
@@ -33,7 +33,7 @@ static SPRITE_ANIM(8) s_SpriteAnim1 = {
     },
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim2 = {
+static SPRITE_ANIM(8) s_SequenceAnim2 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_PLAIN_CELL(32, SPRITE_FLIP_V | SPRITE_TRANS, 0, 0, PAGE, PALETTE(0)),
         SPRITE_PLAIN_CELL(32, SPRITE_FLIP_V | SPRITE_TRANS, 1, 0, PAGE, PALETTE(0)),
@@ -46,7 +46,7 @@ static SPRITE_ANIM(8) s_SpriteAnim2 = {
     },
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim3 = {
+static SPRITE_ANIM(8) s_SequenceAnim3 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_PLAIN_CELL(32, SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 0, 0, PAGE, PALETTE(0)),
         SPRITE_PLAIN_CELL(32, SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 1, 0, PAGE, PALETTE(0)),
@@ -61,10 +61,10 @@ static SPRITE_ANIM(8) s_SpriteAnim3 = {
 
 SpriteRenderDesc g_MagicSequence = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicAnimations[4] = {
-    (SpriteAnim*)&s_SpriteAnim0,
-    (SpriteAnim*)&s_SpriteAnim1,
-    (SpriteAnim*)&s_SpriteAnim2,
-    (SpriteAnim*)&s_SpriteAnim3,
+    (SpriteAnim*)&s_SequenceAnim0,
+    (SpriteAnim*)&s_SequenceAnim1,
+    (SpriteAnim*)&s_SequenceAnim2,
+    (SpriteAnim*)&s_SequenceAnim3,
 };
 s16 g_MagicConeLevel = 0;
 VECTOR g_MagicConeScale = {0x1A00, 0x1000, 0x1A00};

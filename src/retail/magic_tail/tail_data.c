@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect tail.
 #include "../magic/effect_data.h"
+#include "../magic/debris_anim.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 483 + (row))
@@ -17,11 +18,9 @@ static SPRITE_ANIM(2) s_MuzzleAnim = {
     },
 };
 
-static SPRITE_ANIM(20) s_DebrisAnim = {
-#include "../magic/anim_debris_20.h"
-};
+static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 0, 2, TPAGE(0, 1, 896, 0), getClut(128, 481));
 
-static SPRITE_ANIM(8) s_SpriteAnim0 = {
+static SPRITE_ANIM(8) s_SequenceAnim0 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_CELL(32, SPRITE_TRANS, 4, 2, PAGE(1, 896, 0), PALETTE(0)),
         SPRITE_CELL(32, SPRITE_TRANS, 5, 2, PAGE(1, 896, 0), PALETTE(0)),
@@ -34,7 +33,7 @@ static SPRITE_ANIM(8) s_SpriteAnim0 = {
     },
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim1 = {
+static SPRITE_ANIM(8) s_SequenceAnim1 = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_CELL(32, SPRITE_FLIP_U | SPRITE_TRANS, 4, 2, PAGE(1, 896, 0), PALETTE(0)),
         SPRITE_CELL(32, SPRITE_FLIP_U | SPRITE_TRANS, 5, 2, PAGE(1, 896, 0), PALETTE(0)),
@@ -47,15 +46,15 @@ static SPRITE_ANIM(8) s_SpriteAnim1 = {
     },
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim2 = {
+static SPRITE_ANIM(8) s_SequenceAnim2 = {
 #include "../magic/anim_sprite_8_3.h"
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim3 = {
+static SPRITE_ANIM(8) s_SequenceAnim3 = {
 #include "../magic/anim_sprite_8_4.h"
 };
 
-static SPRITE_ANIM(16) s_SpriteAnim4 = {
+static SPRITE_ANIM(16) s_SequenceAnim4 = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(8)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(8)),
@@ -64,7 +63,7 @@ static SPRITE_ANIM(16) s_SpriteAnim4 = {
     },
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim5 = {
+static SPRITE_ANIM(8) s_SequenceAnim5 = {
 #include "../magic/anim_impact_8.h"
 };
 
@@ -78,12 +77,12 @@ static SPRITE_ANIM(8) s_DustAnim = {
 
 SpriteRenderDesc g_MagicSequence = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicAnimations[6] = {
-    (SpriteAnim*)&s_SpriteAnim0,
-    (SpriteAnim*)&s_SpriteAnim1,
-    (SpriteAnim*)&s_SpriteAnim2,
-    (SpriteAnim*)&s_SpriteAnim3,
-    (SpriteAnim*)&s_SpriteAnim4,
-    (SpriteAnim*)&s_SpriteAnim5,
+    (SpriteAnim*)&s_SequenceAnim0,
+    (SpriteAnim*)&s_SequenceAnim1,
+    (SpriteAnim*)&s_SequenceAnim2,
+    (SpriteAnim*)&s_SequenceAnim3,
+    (SpriteAnim*)&s_SequenceAnim4,
+    (SpriteAnim*)&s_SequenceAnim5,
 };
 SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};

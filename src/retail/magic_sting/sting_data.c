@@ -18,8 +18,7 @@ extern SVECTOR g_StingSwirlShape5[];
 extern SVECTOR g_StingSwirlShape6[];
 extern SVECTOR g_StingSwirlShape7[];
 
-// g_MagicDustFrames of the code
-static SPRITE_ANIM(16) s_DustAnim = {
+SPRITE_ANIM(16) g_MagicDustFrames = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(0, 0, PAGE, PALETTE(0)),
         SPRITE_ROW_64(0, 1, PAGE, PALETTE(0)),
@@ -36,8 +35,11 @@ SVECTOR g_MagicSceneAngles = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 POLY_FT4 g_MagicBgPoly = {
-    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(0, 0, 0, 256), 0, 0, 127,
-    224, 0, 0, 0, 127, 224,
+    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
+    0, 0, 127, 224, 0,
+    0, 0, 127, 224, TPAGE(0, 0, 0, 256),
+    0, 0, 127, 224, 0,
+    0, 0, 127, 224,
 };
 s16 g_MagicCameraScript[] = {
     CAM_RELEASE(CAM_TARGET, 0),
@@ -55,7 +57,7 @@ s16 g_MagicCameraScript[] = {
     CAM_END,
 };
 MATRIX g_MagicSpriteMatrix = {0};
-SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&g_MagicDustFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicPictureView = {{{334, 0, 0}, {0, 0, 0x400}, {0, 0x400, 0}}, {0, 0, 3200}};
 MATRIX g_MagicPicturePlace = {{{0, 0, -0x1000}, {0, 0x1000, 0}, {0x1000, 0, 0}}, {0, 0, 0}};
 RECT g_MagicPictureRect = {896, 0, 128, 255};

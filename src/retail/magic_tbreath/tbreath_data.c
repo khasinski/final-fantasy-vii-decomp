@@ -8,7 +8,7 @@
 #define PALETTE(row) getClut(128, 481 + (row))
 
 extern u8 g_TbreathPage[];
-extern u_long g_TbreathTexture[]; // g_MagicTexture of the code
+extern u_long g_MagicTexture[];
 extern s32 g_TbreathBallModel[];
 extern s32 g_TbreathBallModel2[];
 extern s32 g_TbreathBallModel3[];
@@ -145,7 +145,7 @@ static SPRITE_ANIM(14) s_BoltAnim1 = {
 };
 
 // The second page takes the place of the pictures, which are in the video memory by then.
-void* g_MagicPageTable[2] = {g_TbreathPage, g_TbreathTexture};
+void* g_MagicPageTable[2] = {g_TbreathPage, g_MagicTexture};
 SpriteRenderDesc g_MagicBolt = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteAnim* g_MagicBoltAnims[2] = {(SpriteAnim*)&s_BoltAnim0, (SpriteAnim*)&s_BoltAnim1};
 s16 g_MagicFlashLevel = 0;

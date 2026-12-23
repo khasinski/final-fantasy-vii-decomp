@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect reiki.
 #include "../magic/effect_data.h"
+#include "../magic/debris_anim.h"
 
 #define PAGE(blend) TPAGE(0, blend, 960, 0)
 #define PALETTE(row) getClut(128, 483 + (row))
@@ -21,30 +22,7 @@ extern s32 g_ReikiSwirlModel3[];
 extern s32 g_ReikiSwirlModel4[];
 extern s32 g_ReikiWaveModel[];
 
-static SPRITE_ANIM(20) s_SparkAnim = {
-    SPRITE_ANIM_MARK, 20, {
-        SPRITE_CELL(32, 0, 4, 0, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(32, 0, 5, 0, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(32, 0, 6, 0, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(32, 0, 7, 0, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 8, 2, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 9, 2, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 10, 2, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 11, 2, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 12, 2, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 13, 2, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 14, 2, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 15, 2, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 8, 3, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 9, 3, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 10, 3, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 11, 3, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 12, 3, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 13, 3, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 14, 3, PAGE(1), PALETTE(1)),
-        SPRITE_CELL(16, 0, 15, 3, PAGE(1), PALETTE(1)),
-    },
-};
+static SPRITE_ANIM(20) s_SparkAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1), PALETTE(1));
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_ImpactAnim = {

@@ -12,7 +12,7 @@ extern s32 g_ReitoIceModel4[];
 extern s32 g_ReitoIceModel5[];
 extern s32 g_ReitoIceModel6[];
 extern s32 g_ReitoIceModel7[];
-extern s32 g_ReitoIceSize; // g_MagicIceSize of the code
+extern s32 g_MagicIceSize;
 extern s32 g_ReitoWindModel[];
 extern s32 g_ReitoBeamModel[];
 
@@ -52,7 +52,7 @@ s32* g_MagicIceModels[9] = {
     g_ReitoIceModel5,
     g_ReitoIceModel6,
     g_ReitoIceModel7,
-    &g_ReitoIceSize,
+    &g_MagicIceSize,
     0,
 };
 ModelRenderDesc g_MagicWind = {g_ReitoWindModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 32, TPAGE(0, 1, 0, 0), 0};
