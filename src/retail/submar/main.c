@@ -450,3 +450,76 @@ u16 SubMain(u8 mission) {
     }
     return g_SubResult;
 }
+
+// Moves the camera far behind the submarine when the battle is over.
+void SubStartEndCamera(void) {
+    s32 src;
+    s32 dst;
+
+    src = g_SubPlayer.camRot.vx;
+    g_SubCamInterp.srcRot.vx = src;
+    g_SubCamInterp.dstRot.vx = dst = -0x200;
+    g_SubCamInterp.diffRot.vx = dst - src;
+    src = g_SubPlayer.camRot.vy;
+    g_SubCamInterp.srcRot.vy = src;
+    g_SubCamInterp.dstRot.vy = src;
+    g_SubCamInterp.diffRot.vy = 0x1000;
+    src = g_SubPlayer.camRot.vz;
+    g_SubCamInterp.srcRot.vz = src;
+    g_SubCamInterp.dstRot.vz = src;
+    g_SubCamInterp.diffRot.vz = 0;
+    src = g_SubPlayer.camDist;
+    g_SubCamInterp.srcDist = src;
+    dst = 0x2800;
+    g_SubCamInterp.dstDist = dst;
+    g_SubCamInterp.diffDist = dst - src;
+    src = g_SubFov;
+    g_SubCamInterp.srcFov = src;
+    dst = 0x200;
+    g_SubCamInterp.dstFov = dst;
+    g_SubCamInterp.diffFov = dst - src;
+    g_SubCamInterp.interpT = 0;
+    g_SubCamInterp.interpStep = 0x10;
+    g_SubCamInterp.active = 1;
+}
+
+// Looks for the used part of the ordering table, so that the empty ends need not be drawn.
+void SubTrimOt(void) {
+    s16 i;
+    s16 far;
+    s16 near;
+    u_long* entry;
+    u_long* last;
+
+    far = 0;
+    i = SUB_OT_LENGTH - 1;
+    entry = &g_SubOt[g_SubBuffer][SUB_OT_LENGTH - 1];
+    last = &g_SubOt[g_SubBuffer][0];
+    while (entry > last) {
+        if (*entry != SUB_ADDR(entry) - 4) {
+            far = i;
+            break;
+        }
+        entry--;
+        i--;
+    }
+
+    near = 0;
+    entry = &g_SubOt[g_SubBuffer][1];
+    if (*entry == SUB_ADDR(last)) {
+        i = 2;
+        last = &g_SubOt[g_SubBuffer][SUB_OT_LENGTH - 1];
+        entry++;
+        while (entry < last) {
+            if (*entry != SUB_ADDR(entry) - 4) {
+                near = i;
+                entry[-1] = SUB_ADDR(&g_SubOt[g_SubBuffer][0]);
+                break;
+            }
+            entry++;
+            i++;
+        }
+    }
+    g_SubOtNear = near;
+    g_SubOtFar = far;
+}
