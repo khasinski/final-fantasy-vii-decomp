@@ -1,6 +1,45 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+// One thunderbolt on every target.
 #include "bolt.h"
+
+extern u_long g_MagicTexture[]; // the sprites follow the picture
+extern u8 g_MagicPages[2][0xE000];
+extern MATRIX g_MagicBoltMatrix;
+
+// The bolt stands at its full width for a frame, then fades in eight.
+void MagicDrawBolt(void) {
+    SpriteRenderDesc bolt = {(SpriteAnim*)&g_MagicTexture[0x8038], {0x80, 0x80, 0x80, 0x2E}};
+    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    s32 frame = effect->frame;
+
+    if (frame < 0) {
+        g_MagicBoltMatrix.m[0][0] = 0x100;
+    } else if (frame < 1) {
+        g_MagicBoltMatrix.m[0][0] = 0x2500;
+    } else {
+        frame--;
+        if (frame < 8) {
+            g_MagicBoltMatrix.m[0][0] = 0x2500;
+            bolt.color.r = bolt.color.g = bolt.color.b = 128 - frame * 16;
+        } else {
+            effect->startFrame = EFFECT_DONE;
+            return;
+        }
+    }
+    BattleSetMatrixPosition(&effect->pos, effect->depthBias, &g_MagicBoltMatrix);
+    SetRotMatrix(&g_MagicBoltMatrix);
+    SetTransMatrix(&g_MagicBoltMatrix);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&bolt, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+#include "bolt_rock.c"
+#include "bolt_spark.c"
+#include "bolt_ring.c"
+#include "bolt_ground.c"
 
 // Darken the stage, strike the target and throw rocks, sparkles and sparks around it.
 void MagicUpdateBolt(void) {
@@ -77,4 +116,29 @@ void MagicUpdateBolt(void) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
+}
+
+void MagicAttachTarget(s32 target, s32 caster) {
+    MagicBoltEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBolt)];
+
+    effect->target = target;
+    effect->caster = caster;
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+}
+
+void MagicFlipPage(void) {
+    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+
+    g_MagicPrimBuffer = g_MagicPages[effect->frame];
+    if (g_BattleEffectCount < 2) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    effect->frame ^= 1;
+}
+
+void MagicStart(s32 targetMask, s32 caster) {
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleEffectRegister(MagicFlipPage);
+    MagicAnimationRegister(targetMask, caster, 0, MagicAttachTarget);
+    BattleAkaoCommand(0x20, 0x40, 0x46);
 }
