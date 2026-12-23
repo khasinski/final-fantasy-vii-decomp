@@ -55,43 +55,20 @@ enum {
 };
 
 extern RECT g_SnowScreens; // both frame buffers
-extern u32 g_SnowSavedSp;
 extern u16 g_SnowFrameCounter;
-extern s32 g_SnowFrameIdx;
-extern s16 g_SnowRiderKind;
 extern SVECTOR g_SnowTitleView;
 extern SVECTOR g_SnowRunView;
-extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
-extern u8 g_SnowBranchSet;
-extern s32 g_SnowBgmOffset;
 extern s16 g_SnowPauseMenu;
 extern s16 g_SnowPauseChoice;
 extern s16 g_SnowFlatCourse; // a trial shows the course without shading
-extern s16 g_SnowGhostStyle;
 extern u32 g_SnowBestTimes[];
 
-void SnowLoadSounds(void);
-void SnowLoadTextures(void);
-void SnowLoadModels(void);
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
-void SnowInitSound(void);
-void SnowStartAmbience(void);
-void SnowReadPad(void);
-void SnowSwapDrawBuffers(void);
-void SnowSwapBuffers(void);
-void SnowStartRun(s32 courseId, s32 segment, s32 state);
 void SnowPullTrigger(s32 trigger);
-u32 SetSp(u32 sp);
 void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf);
-void SnowDrawColorFade(u32 color, u_long* ot);
 void SnowDrawFade(s32 level, u_long* ot);
-void SnowSavePosition(void);
-void SnowMoveRider(void);
-void SnowFollowTrack(VECTOR* position, VECTOR* previous);
-void SnowLoadSegmentOrigin(void);
 void SnowCalcCameraFixed(SnowCamWork* work);
-void SnowUpdateCameraAngles(void);
 #ifdef RETAIL_JP
 #define SNOW_DRAW_COURSE(behind, count) SnowDrawCourse(g_SnowTimeTrial, behind, count)
 void SnowDrawCourse(s32 flat, s32 behind, s32 count);
@@ -100,31 +77,21 @@ void SnowDrawCourse(s32 flat, s32 behind, s32 count);
 void SnowDrawCourse(s32 behind, s32 count);
 #endif
 void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
-void SnowSpawnSpray(SnowRider* rider);
 void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
-void SnowDrawSky(void);
-void SnowUpdateClock(void);
 void SnowUpdateWindPitch(void);
-void SnowRecordGhostFrame(void);
-void SnowUpdateGhost(void);
 #ifdef RETAIL_JP
 void SnowDrawRunMenu(s16 choice);
 void SnowDrawTrialMenu(s16 choice);
 void SnowDrawGhostMenu(s16 choice);
 #else
-void SnowDrawMenu(s32 id, s32 choice);
 #endif
 void SnowDrawBannerB(s32 frame);
 void SnowCalcScore(void);
 void SnowFinishRunTime(void);
-void SnowRunFrameActive(void);
 void SnowUpdateFinishWait(void);
-void SnowUpdateEndTransition(void);
-void SnowUpdateLeave(void);
 
 void SnowStateInit(void);
 void SnowStateFadeIn(void);
-void SnowStateTitle(void);
 void SnowStateRun(void);
 void SnowUpdatePause(void);
 void SnowStateGoal(void);

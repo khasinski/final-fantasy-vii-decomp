@@ -8,19 +8,12 @@
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define LERP(from, to, t) ((from) + ((((to) - (from)) * (t)) >> 12))
 
-// The trail behind a blade: a strip between two points of the impact bone.
-typedef struct {
-    SVECTOR tip;
-    SVECTOR hilt;
-    CVECTOR color;
-} KnightTrail;
-
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;
-    KnightSkeleton* skel;
+    KnightModel* knight;
     s16 pad18[4];
 } KnightEffect;
 
@@ -38,12 +31,8 @@ typedef struct {
 extern KnightEffect g_BattleEffectSlots[];
 
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-void MagicSpawnKnightModel(KnightSkeleton* skel, s32 frames, KnightTrail* trail);
-void MagicDrawKnight(KnightSkeleton* skel);
-void MagicStepKnightSkeleton(KnightSkeleton* skel);
-void MagicQueueKnightDamage(void);
 void MagicStepRamp(void);
-void MagicSpawnImpactFromBone(KnightSkeleton* skel);
+void MagicSpawnImpactFromBone(KnightModel* knight);
 void MagicSpawnSlashRing(KnightRingDesc* desc, SVECTOR* pos);
 
 #endif

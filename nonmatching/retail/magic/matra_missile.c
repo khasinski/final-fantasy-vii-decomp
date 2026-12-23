@@ -1,11 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-// matra 0x574: only the place of the load of the scratchpad address differs
+// matra 0x574: three instructions in other places. The original loads the scratchpad address at the top, in the
+// delay of a load. Set there in C, it moves to the delay slot of the test for a pause.
 #include "matra.h"
 
 void MagicUpdateMissile(void) {
     MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    MagicTubeWork* work = (MagicTubeWork*)0x1F800000;
+    MagicTubeWork* work;
     MagicMissile* missile = &g_MagicMissiles[effect->pos.vx];
     MagicMatraEffect* child;
     s16 frame = effect->frame;
@@ -24,12 +25,12 @@ void MagicUpdateMissile(void) {
     s32 color;
     s32 i;
 
-
     if (g_BattlePaused) {
         state = MISSILE_PAUSED;
     } else {
         state = missile->state;
     }
+    work = (MagicTubeWork*)0x1F800000;
     moved = 0;
     switch (state) {
     case MISSILE_LAUNCH:
@@ -58,7 +59,7 @@ void MagicUpdateMissile(void) {
         missile->speed = 603;
         missile->acceleration = rand() % 14 + 16;
         missile->swingGrowth = rand() % 12 + 12;
-        missile->unk18 = 0;
+        missile->held = 0;
         missile->aim.vx = missile->goal.vx - missile->pos.vx;
         missile->aim.vy = missile->goal.vy - missile->pos.vy;
         missile->aim.vz = missile->goal.vz - missile->pos.vz;

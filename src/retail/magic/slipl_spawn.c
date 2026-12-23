@@ -1,15 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-// slipl
 #include "slipl.h"
 
 void MagicSpawnMoon(s32 target, s32 caster) {
     MagicSleepEffect* effect;
     MagicSleepEffect* sparks;
     SVECTOR unused;
-    s16 a;
-    s32 b;
-    s32 c;
-    s32 growth;
+    s32 value;
+    s32 limited;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMoon)];
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
@@ -19,19 +16,13 @@ void MagicSpawnMoon(s32 target, s32 caster) {
     if (effect->radius > 1900) {
         effect->radius = 1900;
     }
-    a = effect->radius / 38;
-    b = a;
-    if (a < 1) {
-        b = 1;
-    }
-    effect->radiusStep = b;
-    b = c = -(effect->pos.vy * 3 / 55);
-    /*B*/if (b < 22) {
-        b = 22;
-    }
-    effect->rise = b;
-    effect->growth = 188;
+    value = (s16)(effect->radius / 38);
+    effect->radiusStep = value > 0 ? value : 1;
+    value = -(effect->pos.vy * 3 / 55);
+    effect->rise = value < 22 ? 22 : value;
+    value = 188;
     effect->size = 0x400;
+    effect->growth = value;
     effect->target = target;
     sparks = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
     sparks->pos = effect->pos;

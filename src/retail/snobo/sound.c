@@ -10,11 +10,8 @@
 #endif
 #define SNOW_SEGMENT_QUIET 4 // the music fades away
 
-extern s32 g_SnowBgmOffset;
 #ifdef SNOW_SECOND_COURSE
-extern s32 g_SnowAmbienceOffset;
 #else
-extern u8 g_SnowReverbFlag;
 #endif
 
 void SnowPlaySfx(s32 channel, s32 sound, s32 volume) {

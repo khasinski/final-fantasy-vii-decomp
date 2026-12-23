@@ -26,44 +26,23 @@ extern SnowFade g_SnowFade;
 #ifdef SNOW_PAL
 extern u8 g_SnowFinishDone;
 #endif
-extern u8 g_SnowRunning; // cleared to leave the minigame
 extern u8 g_SnowTimerRunning;
-extern u8 g_SnowGoalReady;
 extern s16 g_SnowPolyIdx;
-extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
 extern s16 g_SnowCameraMode;
-extern s16 g_SnowCourseGoalSec[];
-extern SVECTOR g_SnowLocal; // the rider on the current tile
 extern SVECTOR g_SnowIntroView;
-extern SVECTOR g_SnowRiderView;
 extern SnowCamPreset g_SnowCamPreset;
 extern SnowCamPreset g_SnowDefaultCamPreset;
-extern u32 g_SnowSavedSp;
 extern void (*g_SnowMainFunc)(void);
 
-void SnowDrawColorFade(u32 color, u_long* ot);
 void SnowDrawFade(s32 level, u_long* ot);
-void SnowSavePosition(void);
 void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
 void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
-void SnowFollowTrack(VECTOR* position, VECTOR* previous);
-void SnowLoadSegmentOrigin(void);
 void SnowCalcCameraFixed(void* work);
-void SnowUpdateCamera(s32 mode);
 void SnowPlaceGoalCamera(void* work);
-s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
-void SnowUpdateJump(SnowRider* rider);
-void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles);
 void SnowDrawCourse(u8 flat, s32 behind, s16 count);
-void SnowUpdateCameraAngles(void);
-u32 SetSp(u32 sp);
 void SnowDrawRider(SVECTOR* position, void* work, s32 shadow, s32 ghost);
-void SnowSpawnSpray(SnowRider* rider);
 void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
-void SnowDrawSky(void);
-void SnowUpdateHud(void);
 void SnowCheckGoal(void);
-void SnowUpdateReverbMode(void);
 void SnowStepRun(s32 move, s32 draw);
 
 void SnowMainNext(void);

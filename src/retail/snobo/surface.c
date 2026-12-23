@@ -7,9 +7,6 @@ typedef struct {
     /* 0x10 */ SVECTOR localNormal;
 } SnowNormalWork;
 
-extern s16 g_SnowCurveAngle;
-extern MATRIX g_SnowSegmentMatrix;
-
 s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
     s32 dy1;
     s32 dz2;

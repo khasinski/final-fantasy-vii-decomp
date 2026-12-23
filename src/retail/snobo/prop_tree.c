@@ -9,7 +9,6 @@ typedef struct {
     /* 0x40 */ MATRIX turn;
 } SnowSplitWork;
 
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
 void SnowPropTreeFly(SnowProp* prop);
 void SnowPropTreeFade(SnowProp* prop);
 void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowSplitWork* work);

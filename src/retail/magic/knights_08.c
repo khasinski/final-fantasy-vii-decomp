@@ -2,8 +2,8 @@
 #include "knights_attack.h"
 
 extern KnightRingDesc g_MagicRingDesc8;
-extern KnightTrail g_MagicTrail8A;
-extern KnightTrail g_MagicTrail8B;
+extern KnightTrailDesc g_MagicTrail8A;
+extern KnightTrailDesc g_MagicTrail8B;
 extern SVECTOR g_MagicKnight8Path;
 extern KnightOrbitWork* g_MagicKnight8Work;
 
@@ -33,24 +33,24 @@ void MagicTriggerSlashRing8(void) {
 // The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight8(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    KnightSkeleton* skel = effect->skel;
+    KnightModel* knight = effect->knight;
     s32 frame;
     s32 t;
     s32 ease;
     s32 dist;
 
     if (effect->frame != 0) {
-        MagicDrawKnight(skel);
+        MagicDrawKnight(knight);
     } else {
-        skel->flags |= 1;
+        knight->flags |= KNIGHT_IN_VIEW;
     }
     if (effect->frame == 5) {
-        MagicSpawnKnightModel(skel, 46, &g_MagicTrail8A);
-        MagicSpawnKnightModel(skel, 46, &g_MagicTrail8B);
+        MagicSpawnSwordTrail(knight, 46, &g_MagicTrail8A);
+        MagicSpawnSwordTrail(knight, 46, &g_MagicTrail8B);
     }
     if (!g_BattlePaused) {
         if (effect->frame == 26) {
-            MagicSpawnImpactFromBone(skel);
+            MagicSpawnImpactFromBone(knight);
             BattleEffectRegister(MagicTriggerSlashRing8);
             BattleEffectRegister(MagicStepRamp);
             MagicQueueKnightDamage();
@@ -62,22 +62,22 @@ s32 MagicUpdateKnight8(void) {
             dist = LERP(10000, -5000, ease);
             if (frame < 12) {
                 if (frame == 0) {
-                    skel->rot.vx = 0x200;
+                    knight->rot.vx = 0x200;
                 }
                 ease = MagicEaseZero((frame << 12) / 12, -0x1FF);
-                skel->scale = ease;
-                skel->depthCue = 0x1000 - ease;
+                knight->scale = ease;
+                knight->fade = 0x1000 - ease;
             } else if ((frame -= 12) < 25) {
                 if (frame == 0) {
-                    skel->scale = 0x1000;
-                    skel->depthCue = 0;
+                    knight->scale = 0x1000;
+                    knight->fade = 0;
                 }
             }
         } else if ((frame -= 37) < 14) {
             t = (frame << 12) / 14;
             ease = MagicEaseZero(t, -0x1FF);
-            skel->scale = LERP(0x1000, 0, ease);
-            skel->depthCue = ease;
+            knight->scale = LERP(0x1000, 0, ease);
+            knight->fade = ease;
             ease = MagicEaseZero(t, 0x3FF);
             dist = LERP(-5000, -15000, ease);
         } else {
@@ -89,10 +89,10 @@ s32 MagicUpdateKnight8(void) {
         g_MagicKnight8Work->v.vy = 0;
         g_MagicKnight8Work->v.vz = dist;
         ApplyMatrixSV(&g_MagicKnight8Work->mat, &g_MagicKnight8Work->v, &g_MagicKnight8Work->v);
-        skel->pos.vx = g_MagicKnight8Work->v.vx;
-        skel->pos.vy = g_MagicKnight8Work->v.vy - 500;
-        skel->pos.vz = g_MagicKnight8Work->v.vz + 10000;
-        MagicStepKnightSkeleton(skel);
+        knight->pos.vx = g_MagicKnight8Work->v.vx;
+        knight->pos.vy = g_MagicKnight8Work->v.vy - 500;
+        knight->pos.vz = g_MagicKnight8Work->v.vz + 10000;
+        MagicStepKnightModel(knight);
         effect->frame++;
     }
 }

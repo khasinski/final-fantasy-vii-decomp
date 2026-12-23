@@ -28,9 +28,9 @@ void MagicStepRamp(void) {
     }
 }
 
-void MagicSpawnImpactFromBone(KnightSkeleton* skel) {
+void MagicSpawnImpactFromBone(KnightModel* knight) {
     SVECTOR pos;
 
-    MagicGetBoneWorldPos(&skel->bones[skel->impactBone], &pos);
+    MagicGetBoneWorldPos(&knight->bones[knight->swordBone], &pos);
     MagicSpawnImpactSparks(&pos);
 }

@@ -22,7 +22,6 @@ extern SnowRacerSpot g_SnowBoarders181[];
 extern u8 g_SnowBestScore;
 extern u32 g_SnowBestTime1;
 extern u32 g_SnowBestTime2;
-extern u8 g_SnowShortcutOpen206;
 
 void SnowSection3(s32 section, s32 enter) {
     if (enter && g_SnowBestScore >= 70) {

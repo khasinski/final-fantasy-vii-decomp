@@ -22,8 +22,8 @@ extern SVECTOR g_MagicShardTo;
 extern SVECTOR* g_MagicShardVec;
 extern ModelRenderDesc g_MagicBurst;
 extern SVECTOR g_MagicKnight9Orbit;
-extern KnightTrail g_MagicTrail9A;
-extern KnightTrail g_MagicTrail9B;
+extern KnightTrailDesc g_MagicTrail9A;
+extern KnightTrailDesc g_MagicTrail9B;
 extern KnightOrbitWork* g_MagicKnight9Work;
 
 void MagicGetKnightPart(MATRIX* part, SVECTOR* pos);
@@ -153,7 +153,7 @@ void MagicCastKnight9(void) {
 // The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight9(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    KnightSkeleton* skel = effect->skel;
+    KnightModel* knight = effect->knight;
     s32 frame;
     s32 t;
     s32 ease;
@@ -161,36 +161,36 @@ s32 MagicUpdateKnight9(void) {
     s32 radius;
 
     if (effect->frame != 0) {
-        MagicDrawKnight(skel);
+        MagicDrawKnight(knight);
     } else {
-        MagicSpawnKnightModel(skel, 95, &g_MagicTrail9A);
-        MagicSpawnKnightModel(skel, 95, &g_MagicTrail9B);
+        MagicSpawnSwordTrail(knight, 95, &g_MagicTrail9A);
+        MagicSpawnSwordTrail(knight, 95, &g_MagicTrail9B);
     }
     if (!g_BattlePaused) {
         if (effect->frame == 71) {
             MagicGetKnightPart(
-                &skel->bones[HAND_BONE].mat, &g_BattleEffectSlots[BattleEffectRegister(MagicCastKnight9)].pos
+                &knight->bones[HAND_BONE].m, &g_BattleEffectSlots[BattleEffectRegister(MagicCastKnight9)].pos
             );
         }
         frame = effect->frame;
         if (frame < 40) {
             if (frame == 0) {
-                skel->facing = 1;
-                skel->rot.vx = 0;
-                skel->rot.vy = 0;
-                skel->rot.vz = 20000;
+                knight->aim = KNIGHT_AIM_POINT;
+                knight->rot.vx = 0;
+                knight->rot.vy = 0;
+                knight->rot.vz = 20000;
             }
             t = (frame << 12) / 40;
             ease = MagicEaseZero(t, -0x3D0);
             angle = LERP(0x300, 0x680, ease);
             radius = LERP(5000, 12000, ease);
             ease = MagicEaseZero(t, -0x1FF);
-            skel->scale = LERP(8, 0x1000, ease);
-            skel->depthCue = 0x1000 - ease;
+            knight->scale = LERP(8, 0x1000, ease);
+            knight->fade = 0x1000 - ease;
         } else if ((frame -= 40) < 40) {
             if (frame == 0) {
-                skel->scale = 0x1000;
-                skel->depthCue = 0;
+                knight->scale = 0x1000;
+                knight->fade = 0;
             }
             angle = 0x680;
             radius = 12000;
@@ -211,15 +211,15 @@ s32 MagicUpdateKnight9(void) {
         g_MagicKnight9Work->scale.vy = 0x800;
         ScaleMatrix(&g_MagicKnight9Work->mat, &g_MagicKnight9Work->scale);
         ApplyMatrixSV(&g_MagicKnight9Work->mat, &g_MagicKnight9Work->v, &g_MagicKnight9Work->v);
-        skel->pos.vx = g_MagicKnight9Work->v.vx;
-        skel->pos.vy = g_MagicKnight9Work->v.vy;
-        skel->pos.vz = g_MagicKnight9Work->v.vz + 20000;
-        if (skel->pos.vz > 20000) {
-            skel->tilt.vz = 0x800;
+        knight->pos.vx = g_MagicKnight9Work->v.vx;
+        knight->pos.vy = g_MagicKnight9Work->v.vy;
+        knight->pos.vz = g_MagicKnight9Work->v.vz + 20000;
+        if (knight->pos.vz > 20000) {
+            knight->tilt.vz = 0x800;
         } else {
-            skel->tilt.vz = 0;
+            knight->tilt.vz = 0;
         }
-        MagicStepKnightSkeleton(skel);
+        MagicStepKnightModel(knight);
         effect->frame++;
     }
 }

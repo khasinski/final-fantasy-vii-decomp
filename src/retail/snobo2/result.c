@@ -16,7 +16,6 @@
 #define SNOW_FRAME_TIME 0x167
 #endif
 
-extern u8 g_SnowBranchSet;
 extern u16 g_SnowFrameCounter;
 extern SnowTime g_SnowPreviousRunTime;
 extern u16 g_SnowSpeedDigits;
@@ -25,7 +24,6 @@ extern u8 g_SnowRunEnded;
 #endif
 
 SnowTime SnowTickTimer(SnowTime time, u16 step);
-u16 SnowToBcd(u16 value); // to a decimal digit in every four bits
 void SnowDrawTimes(SnowTime time, s16 x, s16 y);
 void SnowDrawSpeed(u16 speed, s16 x, s16 y);
 
@@ -67,7 +65,6 @@ void SnowUpdateWindPitch(void) {
 }
 
 extern s16 g_SnowBalloonScore;
-extern s16 g_SnowCourseIdx;
 extern s16 g_SnowParTimes[];
 
 void SnowCalcScore(void) {

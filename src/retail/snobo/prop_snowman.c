@@ -2,8 +2,6 @@
 #include "props.h"
 #include "snow.h"
 
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
-
 #ifndef SNOW_SECOND_COURSE
 extern s32 g_SnowRunTime;
 
@@ -41,7 +39,8 @@ void SnowPropSnowman(SnowProp* prop) {
                     piece->velZ = -prop->velX;
                     piece->init.model = prop->init.model + 2;
                     if ((g_SnowRunTime & 0xF0000) == 0x70000) {
-                        SnowSpawnThrown(prop->section, g_SnowRider.heading + 0x800, &prop->init.pos, (SnowPos*)&prop->velX);
+                        SnowSpawnThrown(prop->section, g_SnowRider.heading + 0x800, &prop->init.pos,
+                                        (SnowPos*)&prop->velX);
                     }
                 }
             }

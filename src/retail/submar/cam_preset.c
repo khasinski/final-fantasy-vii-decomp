@@ -75,7 +75,7 @@ void SubStartCameraPreset(s32 idx) {
     g_SubPlayer.camMode = preset->mode;
     g_SubPlayer.camFixed = preset->fixed;
     g_SubTubeSide = preset->tubeSide;
-    g_SubTubeAhead = preset->tubeAhead;
+    g_SubTubeUp = preset->tubeUp;
     g_SubSonarRange = preset->sonarRange;
     g_SubSonarWidth = preset->sonarWidth;
     g_SubSonarSpeed = preset->sonarSpeed;

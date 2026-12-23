@@ -2,6 +2,8 @@
 // kyogiri
 #include "kyogiri.h"
 
+// Not matching: one jump. When the battle is paused, the original jumps to the second test of g_BattlePaused, this
+// one past it.
 // The three cuts stay on the target until the last is made and burst together.
 void MagicDrawCut(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;

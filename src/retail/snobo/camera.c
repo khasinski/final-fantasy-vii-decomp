@@ -6,15 +6,11 @@ extern s16 g_SnowCameraTargetPitch;
 extern s16 g_SnowCameraPitch;
 extern s16 g_SnowCameraTargetYaw;
 extern s16 g_SnowCameraYaw;
-extern s16 g_SnowCurveAngle;
 extern SVECTOR g_SnowCamRelPos;
-extern SVECTOR g_SnowLocal; // the rider on the current tile
 extern MATRIX g_SnowTrackMatrix;
-extern MATRIX g_SnowSegmentMatrix;
 extern s16 g_SnowSegYaw;
 #ifndef SNOW_SECOND_COURSE
 extern s16 g_SnowPolyIdx;
-extern s16 g_SnowCourseGoalSec[];
 extern u8 g_SnowSectionTiles[];
 extern s16 g_SnowGoalVerts[];
 extern SnowPoint g_SnowSectionOrigins[];
@@ -148,7 +144,8 @@ void SnowFollowCamera(SnowCamWork* work, s32 mode) {
     rot = &g_SnowCamRig.rot;
     preset = &g_SnowCamPreset;
     if (mode == 1) {
-        g_SnowCamRig.rot.vy = SnowStepAngle((-g_SnowTrackYaw + g_SnowCamPreset.rot.vy) & 0xFFF, g_SnowCamRig.rot.vy, 0x40);
+        g_SnowCamRig.rot.vy = SnowStepAngle((-g_SnowTrackYaw + g_SnowCamPreset.rot.vy) & 0xFFF,
+                                            g_SnowCamRig.rot.vy, 0x40);
     } else {
         switch (g_SnowCameraTurns[g_SnowRider.state.bytes[0]]) {
         case SNOW_CAMERA_BEHIND_RIDER:

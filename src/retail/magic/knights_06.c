@@ -3,7 +3,7 @@
 
 extern KnightRingDesc g_MagicRingDesc6A;
 extern KnightRingDesc g_MagicRingDesc6B;
-extern KnightTrail g_MagicTrail6;
+extern KnightTrailDesc g_MagicTrail6;
 extern KnightTurnWork* g_MagicKnight6Work;
 
 void MagicSpawnSlashRing6(s32 actor) {
@@ -17,18 +17,18 @@ void MagicSpawnSlashRing6(s32 actor) {
 // The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight6(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    KnightSkeleton* skel = effect->skel;
+    KnightModel* knight = effect->knight;
     s32 frame;
     s32 ease;
 
     if (effect->frame != 0) {
-        MagicDrawKnight(skel);
+        MagicDrawKnight(knight);
     } else {
-        MagicSpawnKnightModel(skel, 48, &g_MagicTrail6);
+        MagicSpawnSwordTrail(knight, 48, &g_MagicTrail6);
     }
     if (!g_BattlePaused) {
         if (effect->frame == 14) {
-            MagicSpawnImpactFromBone(skel);
+            MagicSpawnImpactFromBone(knight);
             MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnSlashRing6);
             BattleEffectRegister(MagicStepRamp);
             MagicQueueKnightDamage();
@@ -36,17 +36,17 @@ s32 MagicUpdateKnight6(void) {
         frame = effect->frame;
         if (frame < 7) {
             if (frame == 0) {
-                skel->rot.vy = 0x900;
+                knight->rot.vy = 0x900;
             }
         } else if ((frame -= 7) < 27) {
             if (frame == 0) {
-                skel->scale = 0x1000;
-                skel->depthCue = 0;
+                knight->scale = 0x1000;
+                knight->fade = 0;
             }
         } else if ((frame -= 27) < 14) {
             ease = MagicEaseZero((frame << 12) / 14, -0x1FF);
-            skel->scale = LERP(0x1000, 0x10, ease);
-            skel->depthCue = ease;
+            knight->scale = LERP(0x1000, 0x10, ease);
+            knight->fade = ease;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -59,10 +59,10 @@ s32 MagicUpdateKnight6(void) {
         g_MagicKnight6Work->v.vx = g_MagicKnight6Work->v.vy = 0;
         g_MagicKnight6Work->v.vz = LERP(-2000, 12000, ease);
         ApplyMatrixSV(&g_MagicKnight6Work->mat, &g_MagicKnight6Work->v, &g_MagicKnight6Work->v);
-        skel->pos.vx = g_MagicKnight6Work->v.vx - 1500;
-        skel->pos.vy = g_MagicKnight6Work->v.vy;
-        skel->pos.vz = g_MagicKnight6Work->v.vz + 10000;
-        MagicStepKnightSkeleton(skel);
+        knight->pos.vx = g_MagicKnight6Work->v.vx - 1500;
+        knight->pos.vy = g_MagicKnight6Work->v.vy;
+        knight->pos.vz = g_MagicKnight6Work->v.vz + 10000;
+        MagicStepKnightModel(knight);
         effect->frame++;
     }
 }
