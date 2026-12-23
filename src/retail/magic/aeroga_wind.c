@@ -1,9 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
-// aeroga
 #include "aeroga.h"
+
+#define SPAWN_FRAMES 16 // a spiral on every second one
+#define FADE_FRAME 45
+#define HIT_FRAME 50
+#define WIND_FRAMES 60
 
 extern s16 g_MagicSpiralHeights[SPIRAL_COUNT];
 
+// The wind around one target: starts the spirals at different heights and lets all of them fade together.
 void MagicUpdateWind(void) {
     MagicWindEffect* effect = CURRENT_EFFECT;
     MagicWindEffect* spiral;
@@ -15,7 +20,7 @@ void MagicUpdateWind(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 0 && effect->frame < 16 && effect->frame % 2 == 0) {
+    if (effect->frame >= 0 && effect->frame < SPAWN_FRAMES && effect->frame % 2 == 0) {
         spiral = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpiral)];
         row = g_MagicSpiralHeights[effect->frame >> 1];
         height = row << 7;
@@ -28,13 +33,13 @@ void MagicUpdateWind(void) {
         spiral->growth = ((rsin(height * 2) * 5) >> 12) + 5;
         spiral->angle = rand() % 4096;
     }
-    if (effect->frame == 50) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->targetIndex);
     }
-    if (effect->frame >= 45) {
+    if (effect->frame >= FADE_FRAME) {
         g_MagicBrightness--;
     }
-    if (++effect->frame == 60) {
+    if (++effect->frame == WIND_FRAMES) {
         g_MagicFinished = 1;
         effect->startFrame = EFFECT_DONE;
     }

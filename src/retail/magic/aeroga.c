@@ -1,5 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "aeroga.h"
+#include "effect_prims.h"
+
+// Aeroga: spirals of wind close around each target. They are made of short strips that change their colour with age.
+#define STRIP_HALF_HEIGHT 50
 
 extern MagicStripColor g_MagicStripColors[STRIP_COLORS];
 
@@ -11,21 +15,21 @@ void MagicDrawStrip(MagicStrip* strip) {
     long flag;
     POLY_G4* poly;
     s32 depth;
-    u32 code = 0x3A000000;
+    u32 code = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     corners[0].vx = strip->from.vx;
-    corners[0].vy = strip->from.vy - 50;
+    corners[0].vy = strip->from.vy - STRIP_HALF_HEIGHT;
     corners[0].vz = strip->from.vz;
     corners[1].vx = strip->to.vx;
-    corners[1].vy = strip->to.vy - 50;
+    corners[1].vy = strip->to.vy - STRIP_HALF_HEIGHT;
     corners[1].vz = strip->to.vz;
     corners[2].vx = strip->from.vx;
-    corners[2].vy = strip->from.vy + 50;
+    corners[2].vy = strip->from.vy + STRIP_HALF_HEIGHT;
     corners[2].vz = strip->from.vz;
     corners[3].vx = strip->to.vx;
-    corners[3].vy = strip->to.vy + 50;
+    corners[3].vy = strip->to.vy + STRIP_HALF_HEIGHT;
     corners[3].vz = strip->to.vz;
     poly = g_MagicPrimBuffer;
     depth = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (long*)&poly->x0,
