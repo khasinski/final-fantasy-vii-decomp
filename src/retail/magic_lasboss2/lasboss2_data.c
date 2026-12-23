@@ -261,4 +261,5 @@ SpriteRenderDesc g_MagicPlanet = {(SpriteAnim*)&s_PlanetAnim, {128, 128, 128, SP
 SVECTOR g_MagicPlanetRotation = {0, 0, 0};
 MATRIX g_MagicStarView = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 s16 g_MagicBurstIndex = 0;
+s16 g_MagicBurstX[4] = {400, 1200, 0, 800};
 #endif

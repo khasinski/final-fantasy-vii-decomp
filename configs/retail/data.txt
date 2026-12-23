@@ -156,7 +156,8 @@ src/retail/magic_ifleet/ifleet_data.c 0x801EFEC4
 src/retail/magic_ito/ito_anims.c 0x801B4EB0
 src/retail/magic_ito/ito_data.c 0x801B5518
 src/retail/magic_iyashi/iyashi_data.c 0x801B81A8
-src/retail/magic_jaki/jaki_anims.c 0x801B1770
+src/retail/magic_jaki/jaki_anims1.c 0x801B0C2C
+src/retail/magic_jaki/jaki_anims2.c 0x801B1770
 src/retail/magic_jaki/jaki_data.c 0x801B2424
 src/retail/magic_jammer/jammer_data.c 0x801D0FC4
 src/retail/magic_jammer2/jammer2_data_jp.c 0x801D42E4
@@ -234,7 +235,7 @@ src/retail/magic_mrain/mrain_data.c 0x801D5790
 src/retail/magic_mytyg/mytyg_data.c 0x801C195C
 src/retail/magic_nadare/nadare_data_jp.c 0x801D4F74
 src/retail/magic_nadare/nadare_data.c 0x801D4F90
-src/retail/magic_nanntoka/nanntoka_data.c 0x801C3EE4
+src/retail/magic_nanntoka/nanntoka_data.c 0x801C3E94
 src/retail/magic_napalm/napalm_data_jp.c 0x801D8120
 src/retail/magic_napalm/napalm_data.c 0x801D8280
 src/retail/magic_netsu/netsu_data.c 0x801D5E30
@@ -245,8 +246,10 @@ src/retail/magic_nonoshi/nonoshi_data.c 0x801C586C
 src/retail/magic_northern/northern_data.c 0x801CBB00
 src/retail/magic_odin1/odin1_anims1.c 0x801DBC14
 src/retail/magic_odin1/odin1_anims2.c 0x801DD0EC
+src/retail/magic_odin1/odin1_anims3.c 0x801DD618
 src/retail/magic_odin1/odin1_data.c 0x801F254C
-src/retail/magic_odin2/odin2_anims.c 0x801DC78C
+src/retail/magic_odin2/odin2_anims1.c 0x801DC78C
+src/retail/magic_odin2/odin2_anims2.c 0x801DCCA8
 src/retail/magic_odin2/odin2_data.c 0x801F1A4C
 src/retail/magic_oil/oil_data.c 0x801D43A8
 src/retail/magic_onpa/onpa_data.c 0x801B0894
