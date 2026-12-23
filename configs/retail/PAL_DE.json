@@ -1974,6 +1974,13 @@
         "_gp": "0x80062cb8"
       }
     },
+    "src/retail/snobo/add_vis_prop.c": {
+      "size": 152,
+      "addresses": {
+        ".text": "0x800a24c8",
+        "g_SnoboVisibleProps": "0x800ff850"
+      }
+    },
     "src/retail/snobo/bcd.c": {
       "size": 136,
       "addresses": {
@@ -2078,6 +2085,16 @@
         "g_SnowHandlers": "0x800d4df0"
       }
     },
+    "src/retail/snobo/fade_rect.c": {
+      "size": 216,
+      "addresses": {
+        ".text": "0x800a6268",
+        "AddPrim": "0x8004667c",
+        "SetDrawMode": "0x80044950",
+        "SnoboGetFadeBlendMode": "0x80043ba8",
+        "g_SnoboPrimPtr": "0x80102864"
+      }
+    },
     "src/retail/snobo/frame.c": {
       "size": 180,
       "addresses": {
@@ -2172,6 +2189,14 @@
         "g_SnowRepeatTimer": "0x80102874"
       }
     },
+    "src/retail/snobo/play_sfx_ch.c": {
+      "size": 120,
+      "addresses": {
+        ".text": "0x800a1308",
+        "SnoboSubmitSound": "0x8002dac0",
+        "g_SnoboSoundCmd": "0x8009a0d8"
+      }
+    },
     "src/retail/snobo/player_shadow.c": {
       "size": 856,
       "addresses": {
@@ -2218,6 +2243,12 @@
       "addresses": {
         ".text": "0x800a8bdc",
         "SnowPlaySfx": "0x800a1308"
+      }
+    },
+    "src/retail/snobo/prop_float.c": {
+      "size": 140,
+      "addresses": {
+        ".text": "0x800a8030"
       }
     },
     "src/retail/snobo/prop_fly.c": {
@@ -2305,6 +2336,13 @@
         "g_SnoboSegTemplates": "0x800c00cc"
       }
     },
+    "src/retail/snobo/seg_verts_stitch.c": {
+      "size": 312,
+      "addresses": {
+        ".text": "0x800a2800",
+        "SnoboSubdivideRow": "0x800a3190"
+      }
+    },
     "src/retail/snobo/slide_sfx.c": {
       "size": 364,
       "addresses": {
@@ -2323,6 +2361,14 @@
         ".text": "0x800bf68c",
         "g_SnowNextSlot": "0x8010125c",
         "g_SnowSlots": "0x8010115c"
+      }
+    },
+    "src/retail/snobo/solid_rect.c": {
+      "size": 120,
+      "addresses": {
+        ".text": "0x800a6340",
+        "AddPrim": "0x8004667c",
+        "g_SnoboPrimPtr": "0x80102864"
       }
     },
     "src/retail/snobo/sound.c": {
@@ -2365,6 +2411,18 @@
         "g_SnowSinCos": "0x8004bc0c"
       }
     },
+    "src/retail/snobo/stop_state.c": {
+      "size": 128,
+      "addresses": {
+        ".text": "0x800bcf50",
+        "SnoboStepAngle": "0x800bdaf4",
+        "SnoboUpdateStopAnim": "0x800bb454",
+        "g_SnoboStopAlignFlag": "0x80101148",
+        "g_SnoboStopCur": "0x80101144",
+        "g_SnoboStopTarget": "0x8010114c",
+        "g_SnoboTrackYaw": "0x80102888"
+      }
+    },
     "src/retail/snobo/surface.c": {
       "size": 868,
       "addresses": {
@@ -2376,6 +2434,18 @@
         "g_SnowSurfaceCourse": "0x801029a0",
         "g_SnowTileTemplates": "0x800c00e0",
         "ratan2": "0x8003cb04"
+      }
+    },
+    "src/retail/snobo/swap_ot.c": {
+      "size": 128,
+      "addresses": {
+        ".text": "0x800a1678",
+        "ClearOTagR": "0x8004412c",
+        "g_SnoboBufIdx": "0x800dd818",
+        "g_SnoboOt": "0x80102860",
+        "g_SnoboOtBuf": "0x800f781c",
+        "g_SnoboPrimBuf": "0x800dd81c",
+        "g_SnoboPrimPtr": "0x80102864"
       }
     },
     "src/retail/snobo/tmd_ft3.c": {
@@ -2416,6 +2486,13 @@
         "SnoboDrawTmdObject": "0x800a66c8",
         "g_SnoboTmdQueue": "0x80101260",
         "g_SnoboTmdQueueCount": "0x80102a1c"
+      }
+    },
+    "src/retail/snobo2/add_vis_prop.c": {
+      "size": 152,
+      "addresses": {
+        ".text": "0x800a3684",
+        "g_SnoboVisibleProps": "0x80103a04"
       }
     },
     "src/retail/snobo2/bcd.c": {
@@ -2529,6 +2606,16 @@
         "g_SnowHandlers": "0x800e0f74"
       }
     },
+    "src/retail/snobo2/fade_rect.c": {
+      "size": 216,
+      "addresses": {
+        ".text": "0x800a7118",
+        "AddPrim": "0x8004667c",
+        "SetDrawMode": "0x80044950",
+        "SnoboGetFadeBlendMode": "0x80043ba8",
+        "g_SnoboPrimPtr": "0x801053fc"
+      }
+    },
     "src/retail/snobo2/frame.c": {
       "size": 180,
       "addresses": {
@@ -2627,6 +2714,14 @@
         "g_SnowRepeatTimer": "0x8010540c"
       }
     },
+    "src/retail/snobo2/play_sfx_ch.c": {
+      "size": 120,
+      "addresses": {
+        ".text": "0x800a1c3c",
+        "SnoboSubmitSound": "0x8002dac0",
+        "g_SnoboSoundCmd": "0x8009a0d8"
+      }
+    },
     "src/retail/snobo2/player_shadow.c": {
       "size": 856,
       "addresses": {
@@ -2672,6 +2767,12 @@
       "addresses": {
         ".text": "0x800b33e4",
         "SnowPlaySfx": "0x800a1c3c"
+      }
+    },
+    "src/retail/snobo2/prop_float.c": {
+      "size": 140,
+      "addresses": {
+        ".text": "0x800b20f8"
       }
     },
     "src/retail/snobo2/prop_fly.c": {
@@ -2760,6 +2861,13 @@
         "g_SnoboSegTemplates": "0x800b8644"
       }
     },
+    "src/retail/snobo2/seg_verts_stitch.c": {
+      "size": 312,
+      "addresses": {
+        ".text": "0x800a39bc",
+        "SnoboSubdivideRow": "0x800a4348"
+      }
+    },
     "src/retail/snobo2/slide_sfx.c": {
       "size": 364,
       "addresses": {
@@ -2778,6 +2886,14 @@
         ".text": "0x800ad7e8",
         "g_SnowNextSlot": "0x80103fdc",
         "g_SnowSlots": "0x80103edc"
+      }
+    },
+    "src/retail/snobo2/solid_rect.c": {
+      "size": 120,
+      "addresses": {
+        ".text": "0x800a71f0",
+        "AddPrim": "0x8004667c",
+        "g_SnoboPrimPtr": "0x801053fc"
       }
     },
     "src/retail/snobo2/sound.c": {
@@ -2820,6 +2936,18 @@
         "g_SnowSinCos": "0x8004bc0c"
       }
     },
+    "src/retail/snobo2/stop_state.c": {
+      "size": 128,
+      "addresses": {
+        ".text": "0x800a93f8",
+        "SnoboStepAngle": "0x800aa14c",
+        "SnoboUpdateStopAnim": "0x800a786c",
+        "g_SnoboStopAlignFlag": "0x80103ec4",
+        "g_SnoboStopCur": "0x80103ec0",
+        "g_SnoboStopTarget": "0x80103ec8",
+        "g_SnoboTrackYaw": "0x80105424"
+      }
+    },
     "src/retail/snobo2/surface.c": {
       "size": 868,
       "addresses": {
@@ -2831,6 +2959,18 @@
         "g_SnowSurfaceCourse": "0x80106b68",
         "g_SnowTileTemplates": "0x800b8658",
         "ratan2": "0x8003cb04"
+      }
+    },
+    "src/retail/snobo2/swap_ot.c": {
+      "size": 128,
+      "addresses": {
+        ".text": "0x800a234c",
+        "ClearOTagR": "0x8004412c",
+        "g_SnoboBufIdx": "0x800e19c0",
+        "g_SnoboOt": "0x801053f0",
+        "g_SnoboOtBuf": "0x800fb9c4",
+        "g_SnoboPrimBuf": "0x800e19c4",
+        "g_SnoboPrimPtr": "0x801053fc"
       }
     },
     "src/retail/snobo2/tmd_ft3.c": {
@@ -2888,6 +3028,17 @@
         "g_SubCamPresets": "0x800ae894"
       }
     },
+    "src/retail/submar/enemy_sound.c": {
+      "size": 608,
+      "addresses": {
+        ".text": "0x800a747c",
+        "SubmarSubmitSound": "0x8002dac0",
+        "g_SubmarEnemies": "0x800b09a0",
+        "g_SubmarPlayer": "0x800ae984",
+        "g_SubmarSinCos": "0x8004bc0c",
+        "g_SubmarSoundCmd": "0x8009a0d8"
+      }
+    },
     "src/retail/submar/hud.c": {
       "size": 156,
       "addresses": {
@@ -2917,6 +3068,27 @@
         "g_SubOverlayPrims": "0x800ae6f8"
       }
     },
+    "src/retail/submar/load_sound.c": {
+      "size": 344,
+      "addresses": {
+        ".text": "0x800a12ec",
+        "SubmarCdBusy": "0x80034b3c",
+        "SubmarCdRead": "0x80033e58",
+        "SubmarSubmitSound": "0x8002dac0",
+        "g_SubmarSndBuf0": "0x800b3710",
+        "g_SubmarSndBuf1": "0x800b5710",
+        "g_SubmarSndFiles": "0x800ad344",
+        "g_SubmarSoundCmd": "0x8009a0d8"
+      }
+    },
+    "src/retail/submar/load_tim.c": {
+      "size": 488,
+      "addresses": {
+        ".text": "0x800a1444",
+        "GetGraphType": "0x80043ba8",
+        "LoadImage": "0x80043ee8"
+      }
+    },
     "src/retail/submar/map_init.c": {
       "size": 316,
       "addresses": {
@@ -2924,6 +3096,16 @@
         "g_SubHeightData": "0x800b0f10",
         "g_SubMapCells": "0x800b6000",
         "g_SubSeaLevel": "0x800b1f14"
+      }
+    },
+    "src/retail/submar/place_mines.c": {
+      "size": 464,
+      "addresses": {
+        ".text": "0x800a2fcc",
+        "g_SubmarGrid": "0x800b6000",
+        "g_SubmarMaxDepth": "0x800b1f18",
+        "g_SubmarPlayerGrid": "0x800aea14",
+        "rand": "0x80042cb8"
       }
     },
     "src/retail/submar/score_hud.c": {
@@ -2936,6 +3118,17 @@
         "g_SubPlayerHp": "0x800ae994",
         "g_SubScoreDigits": "0x800ae5f4",
         "g_SubTotalEnemyHp": "0x800ad8fc"
+      }
+    },
+    "src/retail/submar/torpedo_sound.c": {
+      "size": 692,
+      "addresses": {
+        ".text": "0x800a71c8",
+        "SubmarSubmitSound": "0x8002dac0",
+        "g_SubmarPlayer": "0x800ae984",
+        "g_SubmarSinCos": "0x8004bc0c",
+        "g_SubmarSoundCmd": "0x8009a0d8",
+        "g_SubmarTorpedoes": "0x800f6020"
       }
     },
     "src/retail/submar/torpedoes_init.c": {
