@@ -11,6 +11,11 @@ typedef struct {
     s16 caster;
 } MagicAttackEffect;
 
+#define FIRST_IMPACT 22
+#define SECOND_IMPACT 55 // also the hit
+#define SOUND_FRAME 30
+#define ATTACK_FRAMES 70
+
 extern MagicAttackEffect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
 
@@ -23,20 +28,20 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 22 || effect->frame == 55) {
+    if (effect->frame == FIRST_IMPACT || effect->frame == SECOND_IMPACT) {
         impact = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBattleImpact)];
         impact->pos.vx = effect->targetPos.vx;
         impact->pos.vy = effect->targetPos.vy;
         impact->pos.vz = effect->targetPos.vz;
         BattlePlaySoundAtActor(0x155, effect->caster, 0);
     }
-    if (effect->frame == 30) {
+    if (effect->frame == SOUND_FRAME) {
         BattlePlaySoundAtActor(0x30, effect->caster, 0);
     }
-    if (effect->frame == 55) {
+    if (effect->frame == SECOND_IMPACT) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (++effect->frame == 70) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

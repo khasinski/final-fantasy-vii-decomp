@@ -3,6 +3,10 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
+#define VIEW_WIDTH 320
+#define VIEW_HEIGHT 166
+#define TUNNEL_TPAGE 0x2C
+
 #define FLIP_V(poly, field) (poly)->field = ~((poly)->field + 2)
 
 // Corners of the current face, in the scratchpad.
@@ -262,8 +266,8 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
                 gte_ldv0(&g_MagicShiftWork->corners[3]);
                 gte_rtps();
                 gte_stsxy(&g_MagicShiftWork->screen[3]);
-                if (ALL_CORNERS(vx, < 0) || ALL_CORNERS(vx, > 320) || ALL_CORNERS(vy, < 0) ||
-                    ALL_CORNERS(vy, > 166)) {
+                if (ALL_CORNERS(vx, < 0) || ALL_CORNERS(vx, > VIEW_WIDTH) || ALL_CORNERS(vy, < 0) ||
+                    ALL_CORNERS(vy, > VIEW_HEIGHT)) {
                     face.ft4++;
                     continue;
                 }
@@ -289,7 +293,7 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
                     FLIP_V(prim.ft4, v2);
                     FLIP_V(prim.ft4, v3);
                 }
-                prim.ft4->tpage = 0x2C;
+                prim.ft4->tpage = TUNNEL_TPAGE;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft4->grey;
                     grey = MODEL_GREY(MODEL_FT4_CODE, grey);

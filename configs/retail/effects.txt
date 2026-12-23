@@ -129,7 +129,7 @@ kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short 
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start
 kafun flip impact_1800 kafun kafun_start kafun_pollen
-kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
+kakusan dispatch flip impact_exact_2800 targets view impact_exact kakusan
 kama dispatch endpoints flip kama kama_puff kama_sickle kama_start sequence_kama
 kama2 endpoints_6 flip kama2 kama2_sickle kama_puff kama_start sequence_kama
 kien flip sequence_kama kien_slash kien

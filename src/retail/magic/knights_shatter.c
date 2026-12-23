@@ -132,7 +132,6 @@ void MagicShakeShards(MATRIX* view, s32 frame) {
     s32 i;
 
     for (i = 0; i < SHARD_COUNT; shard++, mat++, i++) {
-
         if (!g_BattlePaused) {
             if (shard->row >= frame && shard->row < frame + 5) {
                 shard->rot.vx += shard->spin.vx;
