@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 
-#include "../../../src/retail/submar/submar.h"
-#include "../../../src/retail/submar/gte.h"
+#include "submar.h"
+#include "gte.h"
 
-// NONMATCHING: only registers differ (17 lines, same size): X, the Z of the player and the second square are in
-// a2, a0 and a0 in the original, in a0, a1 and a2 here.
 // Finds how far a torpedo is from the player, and where along the axes of the player.
 void SubLocateTorpedo(SubTorpedo* torpedo) {
     s32 x, y, z;
@@ -24,9 +22,10 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     torpedo->relPos.vx = x;
     torpedo->relPos.vy = y;
     torpedo->relPos.vz = z;
-    gte_readmac(xx, yy, zz);
-    row = yy;
-    xx += row;
+    gte_mfc2(xx, 25);
+    gte_mfc2(yy, 26);
+    gte_mfc2(zz, 27);
+    xx += yy;
     xx += zz;
     gte_mtc2(xx, 30);
     gte_ldir(x, y, z);
@@ -40,11 +39,14 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     gte_gpf0_b();
     xx = (xx << shift) >> 12;
     torpedo->dist = xx;
-    gte_readmac(nx, ny, nz);
+    gte_mfc2(nx, 25);
+    gte_mfc2(ny, 26);
+    gte_mfc2(nz, 27);
     nx >>= shift;
     ny >>= shift;
     nz >>= shift;
 
+    // The way from the player as a matrix, whose first line is multiplied with the axes.
     row = (nx & 0xFFFF) | (ny << 16);
     gte_ctc2(row, 8);
     row = (nz & 0xFFFF) | (-nx << 16);
@@ -57,6 +59,6 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     gte_mfc2(dot, 25);
     gte_llv1_b();
     torpedo->fwdDot = dot;
-    __asm__ volatile("mfc2 %0,$25; nop" : "=r"(dot));
+    gte_mfc2_n(dot, 25);
     torpedo->sideDot = dot;
 }
