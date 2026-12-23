@@ -168,7 +168,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 count;
     /* 0x04 */ s32 unk4;
-    /* 0x08 */ u32 unk8;
+    /* 0x08 */ u32 previousButtons;
     /* 0x0C */ ChocoboTrack* track;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
@@ -227,6 +227,8 @@ extern CVECTOR g_ChocoboIndicatorColors[NUM_CHOCOBO];
 extern CVECTOR g_ChocoboPlayerColors[5];
 
 void ChocoboLoadRacerPalettes(void);
+void ChocoboEditFieldVariables(void);
+s32 ChocoboSetPacketMode(FieldModel* model, u8* params);
 void ChocoboInit(void);
 void ChocoboRaceInit(void);
 void ChocoboInitMusic(void);

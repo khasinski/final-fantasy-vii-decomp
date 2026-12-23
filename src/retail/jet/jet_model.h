@@ -29,11 +29,11 @@ typedef struct {
     /* 0x16 */ s16 boundsMinX;
     /* 0x18 */ s16 boundsMaxZ;
     /* 0x1A */ s16 boundsMinZ;
-    /* 0x1C */ s16 reserved1C;
+    /* 0x1C */ s16 radius;
     /* 0x1E */ s16 : 16;
 } JetModel; // size: 0x20
 
-// Argument block for the GTE renderers in jet_gte.s.
+// Argument block for the GTE renderers in project.s.
 typedef struct {
     /* 0x0 */ JetTriangle* tris;
     /* 0x4 */ POLY_G3* prim;

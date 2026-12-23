@@ -3092,25 +3092,6 @@
         "g_CondorUploadIconId": "0x8012afb4"
       }
     },
-    "src/retail/highway/buffer_pal.c": {
-      "size": 460,
-      "addresses": {
-        ".text": "0x800a37c4",
-        "ClearOTagR": "0x80044140",
-        "HighwayPrimCursorsReset": "0x800a3ab4",
-        "HighwayPrimsInit": "0x800a39f4",
-        "SetBackColor": "0x8003b578",
-        "SetDefDispEnv": "0x800437f8",
-        "SetDefDrawEnv": "0x80043738",
-        "SetDispMask": "0x80043c38",
-        "SetFarColor": "0x8003b598",
-        "SetFogNearFar": "0x80039adc",
-        "SetGeomOffset": "0x8003b5b8",
-        "SetGeomScreen": "0x8003b5d8",
-        "g_HighwayBufferPtr": "0x80110aa4",
-        "g_HighwayBuffers": "0x800c4c60"
-      }
-    },
     "src/retail/magic_choco0/choco0.c": {
       "size": 8252,
       "addresses": {
@@ -4257,388 +4238,6 @@
         "func_800AE534": "0x800aee14",
         "func_800AF11C": "0x800af9fc",
         "g_AkaoCmd": "0x8009a118"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_collide.c": {
-      "size": 2596,
-      "addresses": {
-        ".rodata": "0x800a0010",
-        ".text": "0x800ac694",
-        "OuterProduct0": "0x8003b964",
-        "SquareRoot0": "0x80039e58",
-        "g_HighwayLeftNormalLength": "0x800c4c54",
-        "g_HighwayLeftPlaneDistance": "0x800bdfb8",
-        "g_HighwayLeftPlaneInsideRef": "0x800bc688",
-        "g_HighwayLeftPlaneNormal": "0x80110aac",
-        "g_HighwayRightNormalLength": "0x800c4c5c",
-        "g_HighwayRightPlaneDistance": "0x800bdfbc",
-        "g_HighwayRightPlaneInsideRef": "0x800bc6c0",
-        "g_HighwayRightPlaneNormal": "0x80110ac0"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_draw.c": {
-      "size": 4532,
-      "addresses": {
-        ".text": "0x800aecf8",
-        "D_800B6D4C": "0x800b6d60",
-        "D_800BE53C": "0x800be550",
-        "D_80110A94": "0x80110aa8",
-        "SetSemiTrans": "0x80046744",
-        "func_800B0698": "0x800b06ac",
-        "func_800B12B0": "0x800b12c4",
-        "func_800B1E98": "0x800b1eac",
-        "func_800B2E58": "0x800b2e6c",
-        "g_HighwayGaugeClut": "0x80110ba0",
-        "g_HighwayGaugeLayout": "0x80110cec",
-        "g_HighwayGaugeTPage": "0x8011637c",
-        "g_HighwayGauges": "0x80110058",
-        "g_HighwayKawai": "0x8011669c",
-        "g_HighwayKawaiAnim": "0x800bdf14",
-        "g_HighwayKawaiLight": "0x800bd4e4",
-        "g_HighwayKawaiModels": "0x800bd66c",
-        "g_HighwayKawaiPktCursor": "0x8010fdd4",
-        "g_HighwayKawaiStates": "0x800bc6c4",
-        "g_HighwaySpriteClut": "0x801166a4",
-        "g_HighwaySpriteTPage": "0x800bd804"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_hud.c": {
-      "size": 1584,
-      "addresses": {
-        ".text": "0x800ae6c8",
-        "GetClut": "0x80046530",
-        "GetTPage": "0x80046468",
-        "HighwayDrawGauge": "0x800aecf8",
-        "SetSemiTrans": "0x80046744",
-        "g_HighwayFadeLevel": "0x800bc684",
-        "g_HighwayGauges": "0x80110058",
-        "rand": "0x80042ccc"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_model.c": {
-      "size": 3096,
-      "addresses": {
-        ".text": "0x800b06ac",
-        "GetGraphType": "0x80043bbc",
-        "HighwayModelScaleModel": "0x800b2774"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_model2.c": {
-      "size": 5272,
-      "addresses": {
-        ".text": "0x800b2774",
-        "g_HighwayKawaiBufferIndex": "0x800b43d0"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_node.c": {
-      "size": 1404,
-      "addresses": {
-        ".text": "0x800a3bdc",
-        "RotMatrix": "0x8003be88",
-        "RotMatrixYXZ": "0x8003c118",
-        "g_HighwayModelCount": "0x800be318",
-        "g_HighwayModelInfo": "0x800bd800",
-        "g_HighwayModelInfoAddr": "0x800b4268",
-        "g_HighwayModelPool": "0x8010d320",
-        "g_HighwayModelTable": "0x800bd830",
-        "g_HighwayNextFreeNode": "0x8010ea4c",
-        "g_HighwayNodeFreeList": "0x800bdfe0",
-        "g_HighwayNodeListTails": "0x80116458",
-        "g_HighwayNodePool": "0x800b6d64",
-        "g_HighwayQuadCursor": "0x8010ebe4",
-        "g_HighwayQuads": "0x80110abc",
-        "g_HighwayQuadsAddr": "0x800b4270",
-        "g_HighwayRootNode": "0x8010eba4",
-        "g_HighwayTriangleCursor": "0x800bdfd0",
-        "g_HighwayTriangles": "0x800c4c50",
-        "g_HighwayTrianglesAddr": "0x800b426c"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_object.c": {
-      "size": 2048,
-      "addresses": {
-        ".text": "0x800afeac",
-        "HighwayDrawNode": "0x800a2adc",
-        "HighwayNodeAlloc": "0x800a3c2c",
-        "HighwayNodeFree": "0x800a3e78",
-        "HighwayTrackSample": "0x800a67cc",
-        "RotMatrix": "0x8003be88",
-        "RotMatrixYXZ": "0x8003c118",
-        "RotMatrixZYX": "0x8003c3a8",
-        "g_HighwayModelTable": "0x800bd830",
-        "g_HighwayNextFreeObject": "0x80116378",
-        "g_HighwayObjectCount": "0x80116698",
-        "g_HighwayObjectFreeList": "0x80110ad4",
-        "g_HighwayObjectTemplate": "0x80110c00",
-        "g_HighwayObjects": "0x80110d50",
-        "g_HighwayRiders": "0x800b4f60",
-        "g_HighwayRootNode": "0x8010eba4",
-        "g_HighwayTrackPos": "0x801166a0",
-        "rand": "0x80042ccc"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_race.c": {
-      "size": 5648,
-      "addresses": {
-        ".rodata": "0x800a0050",
-        ".text": "0x800ad0b8",
-        "AkaoExec": "0x8002dad4",
-        "D_800B4220": "0x800b4234",
-        "D_800B4228": "0x800b423c",
-        "D_800BD638": "0x800bd64c",
-        "D_800BD640": "0x800bd654",
-        "D_8010EA30": "0x8010ea44",
-        "D_8010EBCC": "0x8010ebe0",
-        "D_8010EBDC": "0x8010ebf0",
-        "D_80110BC8": "0x80110bdc",
-        "D_80110BD8": "0x80110bec",
-        "D_801163A4": "0x801163b8",
-        "D_80116428": "0x8011643c",
-        "D_80116678": "0x8011668c",
-        "HighwayCameraSetPath": "0x800ac318",
-        "HighwayDrawOverlayQuads": "0x800a2f4c",
-        "HighwayDrawOverlayTris": "0x800a30a0",
-        "HighwayNodeAlloc": "0x800a3c2c",
-        "HighwayRiderSetPath": "0x800aaae0",
-        "HighwayRoadUvInit": "0x800a4998",
-        "HighwayTexturesInit": "0x800a4158",
-        "HighwayTrackFreeSegment": "0x800a64c4",
-        "HighwayTrackGenerateSegment": "0x800a5d80",
-        "RotMatrix": "0x8003be88",
-        "SetFogNearFar": "0x80039adc",
-        "SetLightMatrix": "0x8003b3b8",
-        "SystemCdromReadChain": "0x80034b50",
-        "SystemLoadFileBySector": "0x80033e6c",
-        "TransMatrix": "0x8003b228",
-        "g_AkaoCmd": "0x8009a118",
-        "g_HighwayArcadeFinish": "0x800bc68c",
-        "g_HighwayArcadeMode": "0x800bc4e8",
-        "g_HighwayAssetFiles": "0x800b424c",
-        "g_HighwayBanner": "0x801163b0",
-        "g_HighwayCameraFixedOffset": "0x800be30c",
-        "g_HighwayCameraFixedPos": "0x801163bc",
-        "g_HighwayCameraMatrices": "0x801163fc",
-        "g_HighwayCameraMode": "0x80110aa0",
-        "g_HighwayCameraRolled": "0x8010eaf4",
-        "g_HighwayCourses": "0x800b4274",
-        "g_HighwayDistance": "0x80110ce8",
-        "g_HighwayEndingTimer": "0x800c4ab0",
-        "g_HighwayEnemiesDisabled": "0x800bd5a8",
-        "g_HighwayEnemyEngineVolume": "0x80110be4",
-        "g_HighwayEngineVolume": "0x80110bd8",
-        "g_HighwayEventIndex": "0x800be314",
-        "g_HighwayEvents": "0x8010eb98",
-        "g_HighwayExit": "0x80110b9c",
-        "g_HighwayFadeLevel": "0x800bc684",
-        "g_HighwayFadeMode": "0x800bc4f0",
-        "g_HighwayFogFar": "0x80116438",
-        "g_HighwayFogNear": "0x800bd650",
-        "g_HighwayGauges": "0x80110058",
-        "g_HighwayInputDisabled": "0x800bc4ec",
-        "g_HighwayMusicAddr": "0x800b4264",
-        "g_HighwayOtOffset": "0x800bd56c",
-        "g_HighwayOverlayMatrix": "0x800bd570",
-        "g_HighwayOverlayNode0": "0x800bd4d4",
-        "g_HighwayOverlayNode1": "0x800bd4d8",
-        "g_HighwayOverlayNode2": "0x800bd4dc",
-        "g_HighwayOverlayNode3": "0x800bd4e0",
-        "g_HighwayOverlayOn0": "0x801163c0",
-        "g_HighwayOverlayOn1": "0x801163c4",
-        "g_HighwayOverlayOn2": "0x801163c8",
-        "g_HighwayOverlayOn3": "0x801163cc",
-        "g_HighwayRiders": "0x800b4f60",
-        "g_HighwayRootNode": "0x8010eba4",
-        "g_HighwayScratchpad": "0x80110bcc",
-        "g_HighwaySegmentFrac": "0x8010fdcc",
-        "g_HighwaySegmentsCrossed": "0x800bc694",
-        "g_HighwaySfxCooldown1": "0x800c4c44",
-        "g_HighwaySfxCooldown2": "0x800c4c48",
-        "g_HighwaySpeed": "0x800bd548",
-        "g_HighwayStoryEnding": "0x80116694",
-        "g_HighwaySubdivSxy": "0x80116380",
-        "g_HighwaySubdivVerts": "0x80116340",
-        "g_HighwayTrackPos": "0x801166a0",
-        "g_HighwayTrackSegment": "0x8010eb9c",
-        "g_HighwayWorldMatrix": "0x8010ea48"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_rider.c": {
-      "size": 22064,
-      "addresses": {
-        ".text": "0x800a7064",
-        "ApplyMatrixSV": "0x8003b1c8",
-        "CompMatrix": "0x8003a538",
-        "D_800BE550": "0x800be564",
-        "D_80110ABC": "0x80110ad0",
-        "D_80110BD8": "0x80110bec",
-        "D_801163F8": "0x8011640c",
-        "HighwayDrawNode": "0x800a2adc",
-        "HighwayGaugeDamage": "0x800ae9a0",
-        "HighwayKawaiModelsUpdate": "0x800afc3c",
-        "HighwayNodeAlloc": "0x800a3c2c",
-        "HighwayNodeFree": "0x800a3e78",
-        "HighwayNodeViewMatrix": "0x800a31c8",
-        "HighwayObjectSpawn": "0x800b05f4",
-        "HighwayPlaySfx": "0x800ad960",
-        "HighwaySetSlotPan": "0x800adc38",
-        "HighwaySetSlotPitch": "0x800adb34",
-        "HighwaySetSlotVolume": "0x800adbb4",
-        "HighwaySphereInsidePlanes": "0x800accf0",
-        "HighwayTrackSample": "0x800a67cc",
-        "HighwayTrackSamplePos": "0x800a65c8",
-        "InputReadPadsRaw": "0x8001c824",
-        "RotMatrix": "0x8003be88",
-        "RotMatrixYXZ": "0x8003c118",
-        "SquareRoot0": "0x80039e58",
-        "VectorNormal": "0x80039f88",
-        "g_HighwayArcadeMode": "0x800bc4e8",
-        "g_HighwayBanner": "0x801163b0",
-        "g_HighwayBufferPtr": "0x80110aa4",
-        "g_HighwayCameraEye": "0x800b41ec",
-        "g_HighwayCameraEyeOffset": "0x800b421c",
-        "g_HighwayCameraFixedOffset": "0x800be30c",
-        "g_HighwayCameraFixedPos": "0x801163bc",
-        "g_HighwayCameraLift": "0x8010ea40",
-        "g_HighwayCameraMatrices": "0x801163fc",
-        "g_HighwayCameraMode": "0x80110aa0",
-        "g_HighwayCameraOffset": "0x800be554",
-        "g_HighwayCameraPath": "0x800bdfc0",
-        "g_HighwayCameraPathEnd": "0x800bdfd4",
-        "g_HighwayCameraPathPos": "0x800be54c",
-        "g_HighwayCameraPathStep": "0x800bdfdc",
-        "g_HighwayCameraPos": "0x800b41dc",
-        "g_HighwayCameraRolled": "0x8010eaf4",
-        "g_HighwayCameraTarget": "0x800b41fc",
-        "g_HighwayCameraTargetOffset": "0x800b420c",
-        "g_HighwayCameraYaw": "0x8010fd8c",
-        "g_HighwayCourses": "0x800b4274",
-        "g_HighwayEffectModels": "0x800bc4f4",
-        "g_HighwayEnemiesDisabled": "0x800bd5a8",
-        "g_HighwayEnemyCount": "0x800bdfcc",
-        "g_HighwayEnemyEngineVolume": "0x80110be4",
-        "g_HighwayEnemySpawnDelay": "0x800be300",
-        "g_HighwayEngineVolume": "0x80110bd8",
-        "g_HighwayInputDisabled": "0x800bc4ec",
-        "g_HighwayKawaiModels": "0x800bd66c",
-        "g_HighwayKawaiStates": "0x800bc6c4",
-        "g_HighwayLeftWallOtBias": "0x800b422c",
-        "g_HighwayModelTable": "0x800bd830",
-        "g_HighwayNearestEnemy": "0x800bd59c",
-        "g_HighwayNearestEnemyDist": "0x800bd5a0",
-        "g_HighwayNearestRiderDist": "0x8010fd54",
-        "g_HighwayOtOffset": "0x800bd56c",
-        "g_HighwayPadAction": "0x800bdfd8",
-        "g_HighwayPadDir": "0x800bdfc4",
-        "g_HighwayPadKeys": "0x800bd594",
-        "g_HighwayPath": "0x800bc690",
-        "g_HighwayPathData": "0x800b42ec",
-        "g_HighwayPathLen": "0x800bd564",
-        "g_HighwayPathLengths": "0x800b42e4",
-        "g_HighwayPathOffsets": "0x800b42e8",
-        "g_HighwayPropCurrent": "0x800c4c4c",
-        "g_HighwayPropData": "0x800bd590",
-        "g_HighwayPropFlags": "0x80110bb0",
-        "g_HighwayPropHeight": "0x80116440",
-        "g_HighwayPropNeedNext": "0x8010fd58",
-        "g_HighwayPropOffset": "0x8010fda8",
-        "g_HighwayPropPattern": "0x80116424",
-        "g_HighwayPropPatternCount": "0x800bd568",
-        "g_HighwayPropPatternLen": "0x8010fd44",
-        "g_HighwayPropPatternPos": "0x80110bf0",
-        "g_HighwayPropPatterns": "0x800bdb14",
-        "g_HighwayPropRecord": "0x8010fd94",
-        "g_HighwayPropRepeat": "0x800bd658",
-        "g_HighwayPropScripts": "0x8010fd64",
-        "g_HighwayPropYaw": "0x8010fbf0",
-        "g_HighwayRiders": "0x800b4f60",
-        "g_HighwayRidersBuffer": "0x800be308",
-        "g_HighwayRidersTrackPos": "0x800bd82c",
-        "g_HighwayRightWallOtBias": "0x800b4230",
-        "g_HighwayRoad": "0x800be56c",
-        "g_HighwayRootNode": "0x8010eba4",
-        "g_HighwayScore": "0x800bdfc8",
-        "g_HighwayTrackPos": "0x801166a0",
-        "rand": "0x80042ccc",
-        "ratan2": "0x8003cb18",
-        "rcos": "0x80039a3c",
-        "rsin": "0x80039970"
-      }
-    },
-    "reference/ff7-decomp/src/mini/highway/highway_track.c": {
-      "size": 12044,
-      "addresses": {
-        ".rodata": "0x800a0000",
-        ".text": "0x800a4158",
-        "ApplyMatrixLV": "0x8003aa80",
-        "ApplyMatrixSV": "0x8003b1c8",
-        "D_800BD590": "0x800bd5a4",
-        "D_800C4A98": "0x800c4aac",
-        "D_8010EBC8": "0x8010ebdc",
-        "D_8010FD7C": "0x8010fd90",
-        "D_80110BC0": "0x80110bd4",
-        "D_80110CC8": "0x80110cdc",
-        "D_80110CCC": "0x80110ce0",
-        "D_801163EC": "0x80116400",
-        "D_80116674": "0x80116688",
-        "GetClut": "0x80046530",
-        "GetTPage": "0x80046468",
-        "HighwayNodeAllocYXZ": "0x800a3d98",
-        "HighwayNodeFree": "0x800a3e78",
-        "HighwayPropScriptStep": "0x800ab35c",
-        "HighwayPropsInit": "0x800ab140",
-        "LoadImage": "0x80043efc",
-        "OpenTIM": "0x80046bf8",
-        "ReadTIM": "0x80046c08",
-        "RotMatrix": "0x8003be88",
-        "RotMatrixYXZ": "0x8003c118",
-        "csqrt": "0x80039d3c",
-        "g_HighwayArcadeMode": "0x800bc4e8",
-        "g_HighwayCourses": "0x800b4274",
-        "g_HighwayGaugeClut": "0x80110ba0",
-        "g_HighwayGaugeLayout": "0x80110cec",
-        "g_HighwayGaugeTPage": "0x8011637c",
-        "g_HighwayNearUvLeft": "0x8010ea50",
-        "g_HighwayNearUvRight": "0x8010eaf8",
-        "g_HighwayPropAnchors": "0x800bd5ac",
-        "g_HighwayRoad": "0x800be56c",
-        "g_HighwayRoadClut": "0x801163d0",
-        "g_HighwayRoadHead": "0x801163b4",
-        "g_HighwayRoadPatternLen": "0x80110be8",
-        "g_HighwayRoadPatternPos": "0x80110be0",
-        "g_HighwayRoadPatternPtr": "0x80110bc8",
-        "g_HighwayRoadPatterns": "0x801163f8",
-        "g_HighwayRoadTPage": "0x800bc698",
-        "g_HighwayRoadUv": "0x8010fc04",
-        "g_HighwayRoadUvEighths": "0x8011008c",
-        "g_HighwayRoadUvHalves": "0x8010fdd8",
-        "g_HighwayRootNode": "0x8010eba4",
-        "g_HighwayScratchpad": "0x80110bcc",
-        "g_HighwaySpriteClut": "0x801166a4",
-        "g_HighwaySpriteTPage": "0x800bd804",
-        "g_HighwayTimAddr": "0x800b4300",
-        "g_HighwayTrackCmdLeft": "0x8010ebec",
-        "g_HighwayTrackCommand": "0x800c4c58",
-        "g_HighwayTrackCommandIndex": "0x800be568",
-        "g_HighwayTrackGenPos": "0x8010fdbc",
-        "g_HighwayTrackGenYaw": "0x80110bac",
-        "g_HighwayTrackNextCommand": "0x8010fd50",
-        "g_HighwayTrackPattern": "0x8010fdd0",
-        "g_HighwayTrackPitchAcc": "0x80110bc4",
-        "g_HighwayTrackPitchFrom": "0x80110bfc",
-        "g_HighwayTrackPitchStep": "0x80110bd0",
-        "g_HighwayTrackPitchTo": "0x80116454",
-        "g_HighwayTrackRadius": "0x800bd598",
-        "g_HighwayTrackRollAcc": "0x8010eaf0",
-        "g_HighwayTrackRollFrom": "0x8010ebe8",
-        "g_HighwayTrackRollStep": "0x8010eba0",
-        "g_HighwayTrackRollTo": "0x80110ba8",
-        "g_HighwayTrackTurn": "0x80110ce4",
-        "g_HighwayTrackTurnStep": "0x80116408",
-        "g_HighwayTrackWidth": "0x80116690",
-        "g_HighwayWallClut": "0x80116410",
-        "g_HighwayWallTPage": "0x800bd54c",
-        "g_HighwayWallUv": "0x800bdf18",
-        "ratan2": "0x8003cb18"
       }
     },
     "src/retail/world/world_camera.c": {
@@ -8751,63 +8350,6 @@
         }
       ]
     },
-    "reference/ff7-decomp/src/mini/chocobo/chocobo_model.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x800ae1fc",
-            "func_800AD9D8": "0x800ae2b8",
-            "func_800AF9E4": "0x800b02c4",
-            "GetGraphType": "0x80043bbc"
-          },
-          "functions": {
-            "ChocoboModelSetupParts": [
-              0,
-              188
-            ],
-            "func_800AD9D8": [
-              188,
-              2908
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800af6ac",
-            "ChocoboScalePartVerts": "0x800b0544",
-            "func_800AFDBC": "0x800b069c",
-            "func_800B01B0": "0x800b0a90",
-            "D_800B66CC": "0x800b7004"
-          },
-          "functions": {
-            "func_800AF9E4": [
-              3096,
-              640
-            ],
-            "ChocoboScalePartVerts": [
-              3736,
-              344
-            ],
-            "func_800AFDBC": [
-              4080,
-              800
-            ],
-            "ChocoboModelApplyPartRotation": [
-              4880,
-              212
-            ],
-            "func_800B01B0": [
-              5092,
-              3276
-            ],
-            "func_800B0E7C": [
-              8368,
-              980
-            ]
-          }
-        }
-      ]
-    },
     "reference/ff7-decomp/src/mini/condor/condor.c": {
       "groups": [
         {
@@ -9115,179 +8657,6 @@
             "func_800BE77C": [
               8284,
               92
-            ]
-          }
-        }
-      ]
-    },
-    "reference/ff7-decomp/src/mini/highway/highway.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x800a00d0",
-            "ClearImage": "0x80043e68",
-            "ClearOTagR": "0x80044140",
-            "D_800BE2F0": "0x800be304",
-            "DrawOTag": "0x80044238",
-            "DrawSync": "0x80043cd4",
-            "HighwayAudioInit": "0x800ad8dc",
-            "HighwayBuffersInit": "0x800a37c4",
-            "HighwayCameraUpdate": "0x800ab74c",
-            "HighwayDrawFade": "0x800ae6c8",
-            "HighwayDrawGauges": "0x800aeb9c",
-            "HighwayDrawRoad": "0x800a057c",
-            "HighwayDrawScore": "0x800a34a4",
-            "HighwayEventsUpdate": "0x800add80",
-            "HighwayInit": "0x800a3668",
-            "HighwayInputUpdate": "0x800ac554",
-            "HighwayLoadAssets": "0x800ad7c0",
-            "HighwayObjectsUpdate": "0x800b01c0",
-            "HighwayOverlaysDraw": "0x800ad490",
-            "HighwayPlaySfx": "0x800ad960",
-            "HighwayPrimCursorsReset": "0x800a3ab4",
-            "HighwayRidersUpdate": "0x800a70f8",
-            "HighwayTrackAdvance": "0x800adcc8",
-            "PutDispEnv": "0x800443a8",
-            "PutDrawEnv": "0x800442ac",
-            "ResetGraph": "0x80043834",
-            "Savemap": "0x8009c7f8",
-            "VSync": "0x8003cdd8",
-            "g_HighwayArcadeMode": "0x800bc4e8",
-            "g_HighwayBufferPtr": "0x80110aa4",
-            "g_HighwayBuffers": "0x800c4c60",
-            "g_HighwayExit": "0x80110b9c",
-            "g_HighwayFadeMode": "0x800bc4f0",
-            "g_HighwayGauges": "0x80110058",
-            "g_HighwayHighScore": "0x80110ba4",
-            "g_HighwayKawaiBufferIndex": "0x800b43d0",
-            "g_HighwayKawaiOt": "0x800b43d4",
-            "g_HighwayOtOffset": "0x800bd56c",
-            "g_HighwayScore": "0x800bdfc8",
-            "g_HighwayTrackPos": "0x801166a0",
-            "D_800B3BF8": "0x800b3c0c",
-            ".data": "0x800b41dc",
-            "HighwayDrawNode": "0x800a2adc",
-            "HighwaySVectorInsidePlanes": "0x800acb04",
-            "SquareRoot0": "0x80039e58",
-            "g_HighwayCameraMatrices": "0x801163fc",
-            "g_HighwayNearUvLeft": "0x8010ea50",
-            "g_HighwayNearUvRight": "0x8010eaf8",
-            "g_HighwayOverlayMatrix": "0x800bd570",
-            "g_HighwayRoad": "0x800be56c",
-            "g_HighwayRoadUv": "0x8010fc04",
-            "g_HighwayRoadUvEighths": "0x8011008c",
-            "g_HighwayRoadUvHalves": "0x8010fdd8",
-            "g_HighwayScratchpad": "0x80110bcc",
-            "g_HighwaySubdivSxy": "0x80116380",
-            "g_HighwaySubdivVerts": "0x80116340",
-            "g_HighwayTrackSegment": "0x8010eb9c",
-            "g_HighwayWallUv": "0x800bdf18",
-            "g_HighwayWorldMatrix": "0x8010ea48",
-            "CompMatrix": "0x8003a538",
-            "HighwaySphereInsidePlanes": "0x800accf0",
-            "func_800B3BFC": "0x800b3c10",
-            "func_800B404C": "0x800b4060",
-            "g_HighwayFogFar": "0x80116438",
-            "g_HighwayRootNode": "0x8010eba4",
-            "func_800B3EC0": "0x800b3ed4",
-            "g_HighwayCameraRolled": "0x8010eaf4",
-            "func_800B3D28": "0x800b3d3c",
-            "HighwayVectorInsidePlanes": "0x800ac9d4",
-            "HighwayDrawNumber": "0x800af430",
-            "HighwayDrawNumberSmall": "0x800af654",
-            "HighwayDrawSprite": "0x800af86c",
-            "g_HighwayBanner": "0x801163b0",
-            "D_80116358": "0x8011636c",
-            "GetTPage": "0x80046468",
-            "HighwayCameraInit": "0x800ab688",
-            "HighwayFrustumInit": "0x800ac694",
-            "HighwayInputReset": "0x800ac52c",
-            "HighwayKawaiModelsInit": "0x800af9a4",
-            "HighwayModelBuild": "0x800a3ffc",
-            "HighwayModelsReset": "0x800a3fac",
-            "HighwayNodesInit": "0x800a3b0c",
-            "HighwayObjectsInit": "0x800afeac",
-            "HighwayOverlaysInit": "0x800ad388",
-            "HighwayRaceInit": "0x800ad548",
-            "HighwayRidersInit": "0x800a7064",
-            "HighwayScratchpadInit": "0x800ad0b8",
-            "HighwayTrackGenerateSegment": "0x800a5d80",
-            "HighwayTrackReset": "0x800a5bbc",
-            "SetDrawMode": "0x80044964",
-            "g_HighwayModelTable": "0x800bd830"
-          },
-          "functions": {
-            "func_800A00D0": [
-              0,
-              1156
-            ],
-            "func_800A0554": [
-              1156,
-              40
-            ],
-            "HighwayDrawRoad": [
-              1196,
-              9568
-            ],
-            "HighwayDrawNode": [
-              10764,
-              1136
-            ],
-            "HighwayDrawOverlayQuads": [
-              11900,
-              340
-            ],
-            "HighwayDrawOverlayTris": [
-              12240,
-              296
-            ],
-            "HighwayNodeViewMatrix": [
-              12536,
-              732
-            ],
-            "HighwayDrawScore": [
-              13268,
-              452
-            ],
-            "HighwayInit": [
-              13720,
-              348
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a00e4",
-            "ClearOTagR": "0x80044140",
-            "HighwayPrimCursorsReset": "0x800a3ab4",
-            "g_HighwayBufferPtr": "0x80110aa4",
-            "SetPolyFT3": "0x800467a8",
-            "SetPolyFT4": "0x800467f8",
-            "SetPolyG3": "0x800467bc",
-            "SetPolyG4": "0x8004680c",
-            "HighwayNodeInit": "0x800a3bdc",
-            "g_HighwayNextFreeNode": "0x8010ea4c",
-            "g_HighwayNodeFreeList": "0x800bdfe0",
-            "g_HighwayNodeListHeads": "0x800be31c",
-            "g_HighwayNodeListTails": "0x80116458",
-            "g_HighwayRootNode": "0x8010eba4"
-          },
-          "functions": {
-            "HighwayBufferReset": [
-              14508,
-              100
-            ],
-            "HighwayPrimsInit": [
-              14608,
-              192
-            ],
-            "HighwayPrimCursorsReset": [
-              14800,
-              88
-            ],
-            "HighwayNodesInit": [
-              14888,
-              208
             ]
           }
         }
@@ -16551,6 +15920,537 @@
           }
         }
       ]
+    },
+    "src/retail/chocobo/field_vars.c": {
+      "size": 768,
+      "addresses": {
+        ".text": "0x800aa35c",
+        "ClearImage": "0x80043e68",
+        "ClearOTagR": "0x80044140",
+        "DrawOTag": "0x80044238",
+        "GetTPage": "0x80046468",
+        "InputReadPadsRaw": "0x8001c824",
+        "Savemap": "0x8009c7f8",
+        "SysMenuDrawDigitsWithoutLeadingZeroes": "0x80028e58",
+        "SysMenuSetDrawMode": "0x80026a8c",
+        "SysMenuSetOtag": "0x80026a58",
+        "SysMenuSetPoly": "0x80026a18",
+        "VSync": "0x8003cdd8",
+        "g_ChocoboBuffers": "0x800b83a0",
+        "g_ChocoboCurBuf": "0x800f59ac",
+        "g_ChocoboPadState": "0x800b7e68",
+        "g_ChocoboTrackHolder": "0x800f59b0",
+        "g_MenuPolyBuffers": "0x8007808c"
+      }
+    },
+    "src/retail/chocobo/kawai_lighting.c": {
+      "size": 5272,
+      "addresses": {
+        ".text": "0x800b02c4",
+        "g_KawaiBufferIndex": "0x800b7004"
+      }
+    },
+    "src/retail/chocobo/kawai_packets.c": {
+      "size": 3096,
+      "addresses": {
+        ".text": "0x800ae1fc",
+        "GetGraphType": "0x80043bbc",
+        "KawaiScaleModel": "0x800b02c4"
+      }
+    },
+    "src/retail/chocobo/packet_mode.c": {
+      "size": 980,
+      "addresses": {
+        ".text": "0x800b175c"
+      }
+    },
+    "src/retail/highway/highway.c": {
+      "size": 15116,
+      "addresses": {
+        ".data": "0x800b41dc",
+        ".text": "0x800a00d0",
+        "ClearImage": "0x80043e68",
+        "ClearOTagR": "0x80044140",
+        "CompMatrix": "0x8003a538",
+        "DrawOTag": "0x80044238",
+        "DrawSync": "0x80043cd4",
+        "GetTPage": "0x80046468",
+        "HighwayAudioInit": "0x800ad8dc",
+        "HighwayCameraInit": "0x800ab688",
+        "HighwayCameraUpdate": "0x800ab74c",
+        "HighwayDrawBackdropFT3": "0x800b3ed4",
+        "HighwayDrawBackdropTris": "0x800b3d3c",
+        "HighwayDrawDepthFT3": "0x800b4060",
+        "HighwayDrawFade": "0x800ae6c8",
+        "HighwayDrawGauges": "0x800aeb9c",
+        "HighwayDrawModelTris": "0x800b3c10",
+        "HighwayDrawNumber": "0x800af430",
+        "HighwayDrawNumberSmall": "0x800af654",
+        "HighwayDrawSprite": "0x800af86c",
+        "HighwayEventsUpdate": "0x800add80",
+        "HighwayFrustumInit": "0x800ac694",
+        "HighwayInputReset": "0x800ac52c",
+        "HighwayInputUpdate": "0x800ac554",
+        "HighwayKawaiModelsInit": "0x800af9a4",
+        "HighwayLoadAssets": "0x800ad7c0",
+        "HighwayModelBuild": "0x800a3ffc",
+        "HighwayModelsReset": "0x800a3fac",
+        "HighwayNodeInit": "0x800a3bdc",
+        "HighwayObjectsInit": "0x800afeac",
+        "HighwayObjectsUpdate": "0x800b01c0",
+        "HighwayOverlaysDraw": "0x800ad490",
+        "HighwayOverlaysInit": "0x800ad388",
+        "HighwayPlaySfx": "0x800ad960",
+        "HighwayRaceInit": "0x800ad548",
+        "HighwayRidersInit": "0x800a7064",
+        "HighwayRidersUpdate": "0x800a70f8",
+        "HighwaySVectorInsidePlanes": "0x800acb04",
+        "HighwayScratchpadInit": "0x800ad0b8",
+        "HighwaySphereInsidePlanes": "0x800accf0",
+        "HighwayTrackAdvance": "0x800adcc8",
+        "HighwayTrackGenerateSegment": "0x800a5d80",
+        "HighwayTrackReset": "0x800a5bbc",
+        "HighwayVectorInsidePlanes": "0x800ac9d4",
+        "PutDispEnv": "0x800443a8",
+        "PutDrawEnv": "0x800442ac",
+        "ResetGraph": "0x80043834",
+        "Savemap": "0x8009c7f8",
+        "SetBackColor": "0x8003b578",
+        "SetDefDispEnv": "0x800437f8",
+        "SetDefDrawEnv": "0x80043738",
+        "SetDispMask": "0x80043c38",
+        "SetDrawMode": "0x80044964",
+        "SetFarColor": "0x8003b598",
+        "SetFogNearFar": "0x80039adc",
+        "SetGeomOffset": "0x8003b5b8",
+        "SetGeomScreen": "0x8003b5d8",
+        "SetPolyFT3": "0x800467a8",
+        "SetPolyFT4": "0x800467f8",
+        "SetPolyG3": "0x800467bc",
+        "SetPolyG4": "0x8004680c",
+        "SquareRoot0": "0x80039e58",
+        "VSync": "0x8003cdd8",
+        "g_HighwayActive": "0x800be304",
+        "g_HighwayArcadeMode": "0x800bc4e8",
+        "g_HighwayBanner": "0x801163b0",
+        "g_HighwayBufferPtr": "0x80110aa4",
+        "g_HighwayBuffers": "0x800c4c60",
+        "g_HighwayCameraMatrices": "0x801163fc",
+        "g_HighwayCameraRolled": "0x8010eaf4",
+        "g_HighwayExit": "0x80110b9c",
+        "g_HighwayFadeMode": "0x800bc4f0",
+        "g_HighwayFogFar": "0x80116438",
+        "g_HighwayGauges": "0x80110058",
+        "g_HighwayHighScore": "0x80110ba4",
+        "g_HighwayLastVSync": "0x800b3c0c",
+        "g_HighwayModelTable": "0x800bd830",
+        "g_HighwayNearUvLeft": "0x8010ea50",
+        "g_HighwayNearUvRight": "0x8010eaf8",
+        "g_HighwayNextFreeNode": "0x8010ea4c",
+        "g_HighwayNodeFreeList": "0x800bdfe0",
+        "g_HighwayNodeListHeads": "0x800be31c",
+        "g_HighwayNodeListTails": "0x80116458",
+        "g_HighwayOtOffset": "0x800bd56c",
+        "g_HighwayOverlayMatrix": "0x800bd570",
+        "g_HighwayRoad": "0x800be56c",
+        "g_HighwayRoadUv": "0x8010fc04",
+        "g_HighwayRoadUvEighths": "0x8011008c",
+        "g_HighwayRoadUvHalves": "0x8010fdd8",
+        "g_HighwayRootNode": "0x8010eba4",
+        "g_HighwayScore": "0x800bdfc8",
+        "g_HighwayScratchpad": "0x80110bcc",
+        "g_HighwaySubdivSxy": "0x80116380",
+        "g_HighwaySubdivVerts": "0x80116340",
+        "g_HighwayTextureMode300": "0x8011636c",
+        "g_HighwayTrackPos": "0x801166a0",
+        "g_HighwayTrackSegment": "0x8010eb9c",
+        "g_HighwayWallUv": "0x800bdf18",
+        "g_HighwayWorldMatrix": "0x8010ea48",
+        "g_KawaiBufferIndex": "0x800b43d0",
+        "g_KawaiOt": "0x800b43d4"
+      }
+    },
+    "src/retail/highway/highway_collide.c": {
+      "size": 2596,
+      "addresses": {
+        ".rodata": "0x800a0010",
+        ".text": "0x800ac694",
+        "OuterProduct0": "0x8003b964",
+        "SquareRoot0": "0x80039e58",
+        "g_HighwayLeftNormalLength": "0x800c4c54",
+        "g_HighwayLeftPlaneDistance": "0x800bdfb8",
+        "g_HighwayLeftPlaneInsideRef": "0x800bc688",
+        "g_HighwayLeftPlaneNormal": "0x80110aac",
+        "g_HighwayRightNormalLength": "0x800c4c5c",
+        "g_HighwayRightPlaneDistance": "0x800bdfbc",
+        "g_HighwayRightPlaneInsideRef": "0x800bc6c0",
+        "g_HighwayRightPlaneNormal": "0x80110ac0"
+      }
+    },
+    "src/retail/highway/highway_draw.c": {
+      "size": 4532,
+      "addresses": {
+        ".text": "0x800aecf8",
+        "KawaiBuildBoneMatrices": "0x800b1eac",
+        "KawaiDrawModel": "0x800b12c4",
+        "KawaiInitModel": "0x800b06ac",
+        "KawaiLightModel": "0x800b2e6c",
+        "SetSemiTrans": "0x80046744",
+        "g_HighwayGaugeClut": "0x80110ba0",
+        "g_HighwayGaugeLayout": "0x80110cec",
+        "g_HighwayGaugeTPage": "0x8011637c",
+        "g_HighwayGauges": "0x80110058",
+        "g_HighwayKawai": "0x8011669c",
+        "g_HighwayKawaiAnim": "0x800bdf14",
+        "g_HighwayKawaiLight": "0x800bd4e4",
+        "g_HighwayKawaiModels": "0x800bd66c",
+        "g_HighwayKawaiPktCursor": "0x8010fdd4",
+        "g_HighwayKawaiStates": "0x800bc6c4",
+        "g_HighwayModelInitCounter0": "0x800b6d60",
+        "g_HighwayModelInitCounter1": "0x800be550",
+        "g_HighwayModelInitCounter2": "0x80110aa8",
+        "g_HighwaySpriteClut": "0x801166a4",
+        "g_HighwaySpriteTPage": "0x800bd804"
+      }
+    },
+    "src/retail/highway/highway_hud.c": {
+      "size": 1584,
+      "addresses": {
+        ".text": "0x800ae6c8",
+        "GetClut": "0x80046530",
+        "GetTPage": "0x80046468",
+        "HighwayDrawGauge": "0x800aecf8",
+        "SetSemiTrans": "0x80046744",
+        "g_HighwayFadeLevel": "0x800bc684",
+        "g_HighwayGauges": "0x80110058",
+        "rand": "0x80042ccc"
+      }
+    },
+    "src/retail/highway/highway_node.c": {
+      "size": 1404,
+      "addresses": {
+        ".text": "0x800a3bdc",
+        "RotMatrix": "0x8003be88",
+        "RotMatrixYXZ": "0x8003c118",
+        "g_HighwayModelCount": "0x800be318",
+        "g_HighwayModelInfo": "0x800bd800",
+        "g_HighwayModelInfoAddr": "0x800b4268",
+        "g_HighwayModelPool": "0x8010d320",
+        "g_HighwayModelTable": "0x800bd830",
+        "g_HighwayNextFreeNode": "0x8010ea4c",
+        "g_HighwayNodeFreeList": "0x800bdfe0",
+        "g_HighwayNodeListTails": "0x80116458",
+        "g_HighwayNodePool": "0x800b6d64",
+        "g_HighwayQuadCursor": "0x8010ebe4",
+        "g_HighwayQuads": "0x80110abc",
+        "g_HighwayQuadsAddr": "0x800b4270",
+        "g_HighwayRootNode": "0x8010eba4",
+        "g_HighwayTriangleCursor": "0x800bdfd0",
+        "g_HighwayTriangles": "0x800c4c50",
+        "g_HighwayTrianglesAddr": "0x800b426c"
+      }
+    },
+    "src/retail/highway/highway_object.c": {
+      "size": 2048,
+      "addresses": {
+        ".text": "0x800afeac",
+        "HighwayDrawNode": "0x800a2adc",
+        "HighwayNodeAlloc": "0x800a3c2c",
+        "HighwayNodeFree": "0x800a3e78",
+        "HighwayTrackSample": "0x800a67cc",
+        "RotMatrix": "0x8003be88",
+        "RotMatrixYXZ": "0x8003c118",
+        "RotMatrixZYX": "0x8003c3a8",
+        "g_HighwayModelTable": "0x800bd830",
+        "g_HighwayNextFreeObject": "0x80116378",
+        "g_HighwayObjectCount": "0x80116698",
+        "g_HighwayObjectFreeList": "0x80110ad4",
+        "g_HighwayObjectTemplate": "0x80110c00",
+        "g_HighwayObjects": "0x80110d50",
+        "g_HighwayRiders": "0x800b4f60",
+        "g_HighwayRootNode": "0x8010eba4",
+        "g_HighwayTrackPos": "0x801166a0",
+        "rand": "0x80042ccc"
+      }
+    },
+    "src/retail/highway/highway_race.c": {
+      "size": 5648,
+      "addresses": {
+        ".rodata": "0x800a0050",
+        ".text": "0x800ad0b8",
+        "AkaoExec": "0x8002dad4",
+        "HighwayCameraSetPath": "0x800ac318",
+        "HighwayDrawOverlayQuads": "0x800a2f4c",
+        "HighwayDrawOverlayTris": "0x800a30a0",
+        "HighwayNodeAlloc": "0x800a3c2c",
+        "HighwayRiderSetPath": "0x800aaae0",
+        "HighwayRoadUvInit": "0x800a4998",
+        "HighwayTexturesInit": "0x800a4158",
+        "HighwayTrackFreeSegment": "0x800a64c4",
+        "HighwayTrackGenerateSegment": "0x800a5d80",
+        "RotMatrix": "0x8003be88",
+        "SetFogNearFar": "0x80039adc",
+        "SetLightMatrix": "0x8003b3b8",
+        "SystemCdromReadChain": "0x80034b50",
+        "SystemLoadFileBySector": "0x80033e6c",
+        "TransMatrix": "0x8003b228",
+        "g_AkaoCmd": "0x8009a118",
+        "g_HighwayArcadeFinish": "0x800bc68c",
+        "g_HighwayArcadeMode": "0x800bc4e8",
+        "g_HighwayAssetFiles": "0x800b424c",
+        "g_HighwayBanner": "0x801163b0",
+        "g_HighwayCameraBaseOffset": "0x800b423c",
+        "g_HighwayCameraBaseRotation": "0x800b4234",
+        "g_HighwayCameraFixedOffset": "0x800be30c",
+        "g_HighwayCameraFixedPos": "0x801163bc",
+        "g_HighwayCameraMatrices": "0x801163fc",
+        "g_HighwayCameraMode": "0x80110aa0",
+        "g_HighwayCameraRolled": "0x8010eaf4",
+        "g_HighwayCameraStorage": "0x8010ebf0",
+        "g_HighwayCourses": "0x800b4274",
+        "g_HighwayDistance": "0x80110ce8",
+        "g_HighwayEndingTimer": "0x800c4ab0",
+        "g_HighwayEnemiesDisabled": "0x800bd5a8",
+        "g_HighwayEnemyEngineVolume": "0x80110be4",
+        "g_HighwayEngineReset": "0x80110bdc",
+        "g_HighwayEngineVolume": "0x80110bd8",
+        "g_HighwayEngineVolumeCopy": "0x80110bec",
+        "g_HighwayEventIndex": "0x800be314",
+        "g_HighwayEvents": "0x8010eb98",
+        "g_HighwayExit": "0x80110b9c",
+        "g_HighwayFadeLevel": "0x800bc684",
+        "g_HighwayFadeMode": "0x800bc4f0",
+        "g_HighwayFarLimit0": "0x800bd654",
+        "g_HighwayFarLimit1": "0x8011643c",
+        "g_HighwayFogFar": "0x80116438",
+        "g_HighwayFogNear": "0x800bd650",
+        "g_HighwayGauges": "0x80110058",
+        "g_HighwayInitialSpeed": "0x800bd64c",
+        "g_HighwayInputDisabled": "0x800bc4ec",
+        "g_HighwayMusicAddr": "0x800b4264",
+        "g_HighwayOtOffset": "0x800bd56c",
+        "g_HighwayOverlayMatrix": "0x800bd570",
+        "g_HighwayOverlayNode0": "0x800bd4d4",
+        "g_HighwayOverlayNode1": "0x800bd4d8",
+        "g_HighwayOverlayNode2": "0x800bd4dc",
+        "g_HighwayOverlayNode3": "0x800bd4e0",
+        "g_HighwayOverlayOn0": "0x801163c0",
+        "g_HighwayOverlayOn1": "0x801163c4",
+        "g_HighwayOverlayOn2": "0x801163c8",
+        "g_HighwayOverlayOn3": "0x801163cc",
+        "g_HighwayRaceResetFlag": "0x8010ebe0",
+        "g_HighwayRiders": "0x800b4f60",
+        "g_HighwayRootNode": "0x8010eba4",
+        "g_HighwayScratchA8": "0x8011668c",
+        "g_HighwayScratchBase": "0x8010ea44",
+        "g_HighwayScratchpad": "0x80110bcc",
+        "g_HighwaySegmentFrac": "0x8010fdcc",
+        "g_HighwaySegmentReset": "0x801163b8",
+        "g_HighwaySegmentsCrossed": "0x800bc694",
+        "g_HighwaySfxCooldown1": "0x800c4c44",
+        "g_HighwaySfxCooldown2": "0x800c4c48",
+        "g_HighwaySpeed": "0x800bd548",
+        "g_HighwayStoryEnding": "0x80116694",
+        "g_HighwaySubdivSxy": "0x80116380",
+        "g_HighwaySubdivVerts": "0x80116340",
+        "g_HighwayTrackPos": "0x801166a0",
+        "g_HighwayTrackSegment": "0x8010eb9c",
+        "g_HighwayWorldMatrix": "0x8010ea48"
+      }
+    },
+    "src/retail/highway/highway_rider.c": {
+      "size": 22064,
+      "addresses": {
+        ".text": "0x800a7064",
+        "ApplyMatrixSV": "0x8003b1c8",
+        "CompMatrix": "0x8003a538",
+        "HighwayDrawNode": "0x800a2adc",
+        "HighwayGaugeDamage": "0x800ae9a0",
+        "HighwayKawaiModelsUpdate": "0x800afc3c",
+        "HighwayNodeAlloc": "0x800a3c2c",
+        "HighwayNodeFree": "0x800a3e78",
+        "HighwayNodeViewMatrix": "0x800a31c8",
+        "HighwayObjectSpawn": "0x800b05f4",
+        "HighwayPlaySfx": "0x800ad960",
+        "HighwaySetSlotPan": "0x800adc38",
+        "HighwaySetSlotPitch": "0x800adb34",
+        "HighwaySetSlotVolume": "0x800adbb4",
+        "HighwaySphereInsidePlanes": "0x800accf0",
+        "HighwayTrackSample": "0x800a67cc",
+        "HighwayTrackSamplePos": "0x800a65c8",
+        "InputReadPadsRaw": "0x8001c824",
+        "RotMatrix": "0x8003be88",
+        "RotMatrixYXZ": "0x8003c118",
+        "SquareRoot0": "0x80039e58",
+        "VectorNormal": "0x80039f88",
+        "g_HighwayArcadeMode": "0x800bc4e8",
+        "g_HighwayBanner": "0x801163b0",
+        "g_HighwayBufferPtr": "0x80110aa4",
+        "g_HighwayCameraEye": "0x800b41ec",
+        "g_HighwayCameraEyeOffset": "0x800b421c",
+        "g_HighwayCameraFixedOffset": "0x800be30c",
+        "g_HighwayCameraFixedPos": "0x801163bc",
+        "g_HighwayCameraLift": "0x8010ea40",
+        "g_HighwayCameraMatrices": "0x801163fc",
+        "g_HighwayCameraMode": "0x80110aa0",
+        "g_HighwayCameraOffset": "0x800be554",
+        "g_HighwayCameraPath": "0x800bdfc0",
+        "g_HighwayCameraPathEnd": "0x800bdfd4",
+        "g_HighwayCameraPathPos": "0x800be54c",
+        "g_HighwayCameraPathStep": "0x800bdfdc",
+        "g_HighwayCameraPos": "0x800b41dc",
+        "g_HighwayCameraRolled": "0x8010eaf4",
+        "g_HighwayCameraTarget": "0x800b41fc",
+        "g_HighwayCameraTargetOffset": "0x800b420c",
+        "g_HighwayCameraYaw": "0x8010fd8c",
+        "g_HighwayCourses": "0x800b4274",
+        "g_HighwayEffectModels": "0x800bc4f4",
+        "g_HighwayEnemiesDisabled": "0x800bd5a8",
+        "g_HighwayEnemyCount": "0x800bdfcc",
+        "g_HighwayEnemyEngineVolume": "0x80110be4",
+        "g_HighwayEnemySpawnDelay": "0x800be300",
+        "g_HighwayEngineVolume": "0x80110bd8",
+        "g_HighwayEngineVolumeCopy": "0x80110bec",
+        "g_HighwayInputDisabled": "0x800bc4ec",
+        "g_HighwayKawaiModels": "0x800bd66c",
+        "g_HighwayKawaiStates": "0x800bc6c4",
+        "g_HighwayLeftWallOtBias": "0x800b422c",
+        "g_HighwayModelTable": "0x800bd830",
+        "g_HighwayNearestEnemy": "0x800bd59c",
+        "g_HighwayNearestEnemyDist": "0x800bd5a0",
+        "g_HighwayNearestRiderDist": "0x8010fd54",
+        "g_HighwayOtOffset": "0x800bd56c",
+        "g_HighwayPadAction": "0x800bdfd8",
+        "g_HighwayPadDir": "0x800bdfc4",
+        "g_HighwayPadKeys": "0x800bd594",
+        "g_HighwayPadReset": "0x80110ad0",
+        "g_HighwayPath": "0x800bc690",
+        "g_HighwayPathData": "0x800b42ec",
+        "g_HighwayPathLen": "0x800bd564",
+        "g_HighwayPathLengths": "0x800b42e4",
+        "g_HighwayPathLengthsCopy": "0x8011640c",
+        "g_HighwayPathOffsets": "0x800b42e8",
+        "g_HighwayPathOffsetsCopy": "0x800be564",
+        "g_HighwayPropCurrent": "0x800c4c4c",
+        "g_HighwayPropData": "0x800bd590",
+        "g_HighwayPropFlags": "0x80110bb0",
+        "g_HighwayPropHeight": "0x80116440",
+        "g_HighwayPropNeedNext": "0x8010fd58",
+        "g_HighwayPropOffset": "0x8010fda8",
+        "g_HighwayPropPattern": "0x80116424",
+        "g_HighwayPropPatternCount": "0x800bd568",
+        "g_HighwayPropPatternLen": "0x8010fd44",
+        "g_HighwayPropPatternPos": "0x80110bf0",
+        "g_HighwayPropPatterns": "0x800bdb14",
+        "g_HighwayPropRecord": "0x8010fd94",
+        "g_HighwayPropRepeat": "0x800bd658",
+        "g_HighwayPropScripts": "0x8010fd64",
+        "g_HighwayPropYaw": "0x8010fbf0",
+        "g_HighwayRiders": "0x800b4f60",
+        "g_HighwayRidersBuffer": "0x800be308",
+        "g_HighwayRidersTrackPos": "0x800bd82c",
+        "g_HighwayRightWallOtBias": "0x800b4230",
+        "g_HighwayRoad": "0x800be56c",
+        "g_HighwayRootNode": "0x8010eba4",
+        "g_HighwayScore": "0x800bdfc8",
+        "g_HighwayTrackPos": "0x801166a0",
+        "rand": "0x80042ccc",
+        "ratan2": "0x8003cb18",
+        "rcos": "0x80039a3c",
+        "rsin": "0x80039970"
+      }
+    },
+    "src/retail/highway/highway_track.c": {
+      "size": 12044,
+      "addresses": {
+        ".rodata": "0x800a0000",
+        ".text": "0x800a4158",
+        "ApplyMatrixLV": "0x8003aa80",
+        "ApplyMatrixSV": "0x8003b1c8",
+        "GetClut": "0x80046530",
+        "GetTPage": "0x80046468",
+        "HighwayNodeAllocYXZ": "0x800a3d98",
+        "HighwayNodeFree": "0x800a3e78",
+        "HighwayPropScriptStep": "0x800ab35c",
+        "HighwayPropsInit": "0x800ab140",
+        "LoadImage": "0x80043efc",
+        "OpenTIM": "0x80046bf8",
+        "ReadTIM": "0x80046c08",
+        "RotMatrix": "0x8003be88",
+        "RotMatrixYXZ": "0x8003c118",
+        "csqrt": "0x80039d3c",
+        "g_HighwayArcadeMode": "0x800bc4e8",
+        "g_HighwayClut1E2": "0x80116688",
+        "g_HighwayClut1E5": "0x800c4aac",
+        "g_HighwayCourses": "0x800b4274",
+        "g_HighwayGaugeClut": "0x80110ba0",
+        "g_HighwayGaugeLayout": "0x80110cec",
+        "g_HighwayGaugeTPage": "0x8011637c",
+        "g_HighwayNearUvLeft": "0x8010ea50",
+        "g_HighwayNearUvRight": "0x8010eaf8",
+        "g_HighwayPastPatternFour": "0x8010ebdc",
+        "g_HighwayPropAnchors": "0x800bd5ac",
+        "g_HighwayRoad": "0x800be56c",
+        "g_HighwayRoadClut": "0x801163d0",
+        "g_HighwayRoadHead": "0x801163b4",
+        "g_HighwayRoadPatternCopy": "0x80110bd4",
+        "g_HighwayRoadPatternLen": "0x80110be8",
+        "g_HighwayRoadPatternLenCopy": "0x80110ce0",
+        "g_HighwayRoadPatternPos": "0x80110be0",
+        "g_HighwayRoadPatternPosCopy": "0x80110cdc",
+        "g_HighwayRoadPatternPtr": "0x80110bc8",
+        "g_HighwayRoadPatterns": "0x801163f8",
+        "g_HighwayRoadTPage": "0x800bc698",
+        "g_HighwayRoadUv": "0x8010fc04",
+        "g_HighwayRoadUvEighths": "0x8011008c",
+        "g_HighwayRoadUvHalves": "0x8010fdd8",
+        "g_HighwayRootNode": "0x8010eba4",
+        "g_HighwayScratchpad": "0x80110bcc",
+        "g_HighwaySegmentYaw": "0x80116400",
+        "g_HighwaySpriteClut": "0x801166a4",
+        "g_HighwaySpriteTPage": "0x800bd804",
+        "g_HighwayTexturePage208": "0x800bd5a4",
+        "g_HighwayTexturePage240": "0x8010fd90",
+        "g_HighwayTimAddr": "0x800b4300",
+        "g_HighwayTrackCmdLeft": "0x8010ebec",
+        "g_HighwayTrackCommand": "0x800c4c58",
+        "g_HighwayTrackCommandIndex": "0x800be568",
+        "g_HighwayTrackGenPos": "0x8010fdbc",
+        "g_HighwayTrackGenYaw": "0x80110bac",
+        "g_HighwayTrackNextCommand": "0x8010fd50",
+        "g_HighwayTrackPattern": "0x8010fdd0",
+        "g_HighwayTrackPitchAcc": "0x80110bc4",
+        "g_HighwayTrackPitchFrom": "0x80110bfc",
+        "g_HighwayTrackPitchStep": "0x80110bd0",
+        "g_HighwayTrackPitchTo": "0x80116454",
+        "g_HighwayTrackRadius": "0x800bd598",
+        "g_HighwayTrackRollAcc": "0x8010eaf0",
+        "g_HighwayTrackRollFrom": "0x8010ebe8",
+        "g_HighwayTrackRollStep": "0x8010eba0",
+        "g_HighwayTrackRollTo": "0x80110ba8",
+        "g_HighwayTrackTurn": "0x80110ce4",
+        "g_HighwayTrackTurnStep": "0x80116408",
+        "g_HighwayTrackWidth": "0x80116690",
+        "g_HighwayWallClut": "0x80116410",
+        "g_HighwayWallTPage": "0x800bd54c",
+        "g_HighwayWallUv": "0x800bdf18",
+        "ratan2": "0x8003cb18"
+      }
+    },
+    "src/retail/highway/kawai_lighting.c": {
+      "size": 5272,
+      "addresses": {
+        ".text": "0x800b2774",
+        "g_KawaiBufferIndex": "0x800b43d0"
+      }
+    },
+    "src/retail/highway/kawai_packets.c": {
+      "size": 3096,
+      "addresses": {
+        ".text": "0x800b06ac",
+        "GetGraphType": "0x80043bbc",
+        "KawaiScaleModel": "0x800b2774"
+      }
     }
   },
   "effects": {
@@ -38753,6 +38653,213 @@
         "symbols": {
           ".text": "0x800a3aac"
         }
+      }
+    ],
+    "src/retail/chocobo/kawai_tables.c": [
+      {
+        "section": ".data",
+        "address": "0x800b70f0",
+        "objects": [
+          [
+            0,
+            2948
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/highway/highway.c": [
+      {
+        "section": ".data",
+        "address": "0x800b41dc",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            48,
+            16
+          ],
+          [
+            64,
+            16
+          ],
+          [
+            80,
+            4
+          ],
+          [
+            84,
+            4
+          ],
+          [
+            88,
+            8
+          ],
+          [
+            96,
+            16
+          ],
+          [
+            112,
+            24
+          ],
+          [
+            136,
+            4
+          ],
+          [
+            140,
+            4
+          ],
+          [
+            144,
+            4
+          ],
+          [
+            148,
+            4
+          ],
+          [
+            152,
+            112
+          ],
+          [
+            264,
+            4
+          ],
+          [
+            268,
+            4
+          ],
+          [
+            272,
+            4
+          ],
+          [
+            276,
+            16
+          ],
+          [
+            292,
+            208
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/highway/highway_collide.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0010",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            48,
+            16
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/highway/highway_race.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0050",
+        "objects": [
+          [
+            0,
+            32
+          ],
+          [
+            32,
+            96
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800ad0b8"
+        }
+      }
+    ],
+    "src/retail/highway/highway_track.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0000",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/highway/kawai_tables.c": [
+      {
+        "section": ".data",
+        "address": "0x800b3c0c",
+        "objects": [
+          [
+            0,
+            4
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800b43cc",
+        "objects": [
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            2948
+          ]
+        ],
+        "symbols": {}
       }
     ]
   }
