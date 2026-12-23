@@ -30,18 +30,8 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   symbols no verified unit confirms. None of them is in `effects.txt`. The comment at the head of a file says what
   still differs: `alex_beam_color`, `alex_damped_smoke`, `alex_morph`, `alex_rising_smoke`, `alex_smoke_spin`,
   `antlion_pit_mesh`, `antlion_pit_update`, `antlion_sand`, `antlion_start`, `antlion_vortex`, `catastro_bg_tick`,
-  `catastro_wave_init`, `deadsef_prims`, `dive_attack`, `escape_init`, `hades_fade_out`, `hades_fog_start`,
-  `hades_particle_starts`, `hades_queue_push`, `hades_rtpt`, `hades_shockwave`, `hades_stage_fade`, `hakou_hit`,
-  `hmoon_lines`, `ito_lines`, `knights_damage`, `knights_debris`, `knights_flash_ring`, `knights_hit_fx`,
-  `knights_init_bones`, `knights_portal_height`, `knights_portal_y`, `knights_shield`, `knights_skeleton`,
-  `knights_target_hits`, `knights_wave_grid`, `knights_wave_set`, `kujata_bolt_flash`, `kujata_bolts`, `kujata_burst`,
-  `kujata_flare`, `kujata_flash_quad`, `kujata_ice_shard`, `kujata_pillar`, `kujata_shift_grid`, `kujata_slash`,
-  `kujata_smoke_pool`, `kujata_sprite`, `kujata_wave_shift`, `kyogiri_cut`, `laser2_trails`, `matra_missile`,
-  `model_prims_mirror`, `nanntoka_wave`, `odin1_morph`, `odin1_projection`, `odin1_zoom`, `odin2_halves_update`,
-  `phoenix_sequence`, `phoenix_wave_tick`, `reazer_bolt`, `reazer_setup`, `s_beam_flash`, `s_beam_spawners`,
+  `escape_init`, `hmoon_lines`, `ito_lines`, `knights_star_circle`, `knights_start`, `laser2_trails`, `nanntoka_wave`,
+  `odin1_morph`, `phoenix_sequence`, `phoenix_wave_tick`, `reazer_setup`, `s_beam_flash`, `s_beam_spawners`,
   `satan_deform_models`, `satan_init`, `satan_queue_push`, `satan_queues`, `satan_ribbon_step`, `satan_seek`,
-  `sldfang_claw`, `sldfang_draw_poly`, `tifa_arc_trail`, `tifa_charge_line`, `tifa_rise_spark`, `tifa_smoke_rise`,
-  `timedmg_ripple`, `tupon_debris`, `tupon_spawn_rocks`, `tupon_sub_smoke`, `tupon_twin_flare`, `utagoe_note`,
-  `vahamut0_flash`, `vahamut0_spawn_beams`, `vahamut0_spawn_rings`, `vahamut0_spawn_sparks`, `vahamut0_sphere`,
-  `vahamut2_charge_ball`, `vahamut2_rim_fx`, `vahamut2_rim_point`, `vahamut2_spawn_debris`, `vahamut_blasts`,
-  `wpsi_ribbon`.
+  `sldfang_draw_poly`, `tifa_dolphin_blow`, `timedmg_ripple`, `tupon_debris`, `tupon_spawn_rocks`, `tupon_sub_smoke`,
+  `tupon_twin_flare`, `utagoe_note`, `vahamut_draw_beam`.
