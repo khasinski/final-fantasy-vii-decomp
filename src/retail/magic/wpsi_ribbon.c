@@ -9,7 +9,8 @@
         }                                                                                                              \
     } while (0)
 
-// The ribbon that follows the thrown weapon. It winds around the path of the weapon, and its size changes from point to point.
+// The ribbon that follows the thrown weapon. It winds around the path of the weapon,
+// and its size changes from point to point.
 void MagicDrawTrail(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicTrailWork* work = TRAIL_WORK;

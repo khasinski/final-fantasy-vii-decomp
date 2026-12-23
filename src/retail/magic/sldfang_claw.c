@@ -58,7 +58,7 @@ void MagicDrawClaw(void) {
     work->angles.vy = yaw;
     work->angles.vz = 0;
     RotMatrixYXZ(&work->angles, &work->turn);
-    ApplyMatrixLV(&work->turn, &g_MagicForward, &work->direction);
+    ApplyMatrixLV(&work->turn, &g_MagicClawForward, &work->direction);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     SetFarColor(g_MagicSlashLooks[0].far.r, g_MagicSlashLooks[0].far.g, g_MagicSlashLooks[0].far.b);
@@ -175,7 +175,7 @@ void MagicDrawShortClaw(void) {
     work->angles.vy = yaw;
     work->angles.vz = 0;
     RotMatrixYXZ(&work->angles, &work->turn);
-    ApplyMatrixLV(&work->turn, &g_MagicForward, &work->direction);
+    ApplyMatrixLV(&work->turn, &g_MagicClawForward, &work->direction);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     SetFarColor(g_MagicSlashLooks[1].far.r, g_MagicSlashLooks[1].far.g, g_MagicSlashLooks[1].far.b);
