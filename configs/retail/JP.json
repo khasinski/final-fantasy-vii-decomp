@@ -13232,6 +13232,12 @@
         "addresses": {
           ".text": "0x801b0a68"
         }
+      },
+      "model_prims_scatter": {
+        "size": 2624,
+        "addresses": {
+          ".text": "0x801b0028"
+        }
       }
     },
     "magic_fubuki": {
@@ -13303,6 +13309,12 @@
         "size": 1808,
         "addresses": {
           ".text": "0x801b0a70"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2624,
+        "addresses": {
+          ".text": "0x801b0030"
         }
       },
       "targets": {
@@ -14606,6 +14618,12 @@
         "size": 1808,
         "addresses": {
           ".text": "0x801b0a68"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2624,
+        "addresses": {
+          ".text": "0x801b0028"
         }
       }
     },
@@ -16232,6 +16250,12 @@
         "addresses": {
           ".text": "0x801b0a60"
         }
+      },
+      "model_prims_scatter": {
+        "size": 2624,
+        "addresses": {
+          ".text": "0x801b0020"
+        }
       }
     },
     "magic_nanntoka": {
@@ -16395,6 +16419,12 @@
         "size": 1808,
         "addresses": {
           ".text": "0x801b0a60"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2624,
+        "addresses": {
+          ".text": "0x801b0020"
         }
       },
       "targets": {
@@ -17153,6 +17183,12 @@
         "addresses": {
           ".text": "0x801b0a60"
         }
+      },
+      "model_prims_scatter": {
+        "size": 2624,
+        "addresses": {
+          ".text": "0x801b0020"
+        }
       }
     },
     "magic_renbaku": {
@@ -17610,6 +17646,12 @@
         "size": 1808,
         "addresses": {
           ".text": "0x801b0a68"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2624,
+        "addresses": {
+          ".text": "0x801b0028"
         }
       },
       "pulse": {
@@ -18514,6 +18556,12 @@
         "size": 1808,
         "addresses": {
           ".text": "0x801b0a60"
+        }
+      },
+      "model_prims_scatter": {
+        "size": 2624,
+        "addresses": {
+          ".text": "0x801b0020"
         }
       }
     },

@@ -76,6 +76,8 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
         v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
         gte_stflg(&flag);
         if (!(flag & MODEL_CLIP_FLAGS)) {
+            s16 code;
+
             gte_avsz3();
             prim.ft3->tag = 7 << 24;
             gte_stotz(&otz);
@@ -86,13 +88,14 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
             PRIM_HALF(prim.ft3->u2) = face.ft3->uv2;
             prim.ft3->tpage = tpage;
             if (desc->flags & MODEL_DEPTH_CUE) {
-                u32 grey = face.ft3->grey;
+                s16 grey = face.ft3->grey;
                 PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
             } else {
-                u32 grey = desc->color;
+                s16 grey = desc->color;
                 PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
             }
-            prim.ft3->code |= desc->flags & MODEL_SEMI_TRANS ? 2 : 0;
+            code = prim.ft3->code;
+            prim.ft3->code = desc->flags & MODEL_SEMI_TRANS ? code | 2 : code;
             prim.ft3++;
         }
         face.ft3++;
