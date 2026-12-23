@@ -116,7 +116,8 @@ static inline s16 CondorFindEdge(CondorNavTri* tri) {
 
 // Turns a unit that meets the edge of the ground so that it walks along it.
 s16 CondorSlideAlongEdge(CondorUnit* unit) {
-    SVECTOR now; // the original sets these two and never reads them
+    // The original stores these two on the stack and never loads them.
+    SVECTOR now;
     SVECTOR before;
     CondorNavTri* tri;
     s16 edge;

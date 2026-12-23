@@ -55,7 +55,8 @@ static inline s32 CondorMax3(s16 a, s16 b, s16 c) {
     return r;
 }
 
-// The box around a triangle on the map. The unused variables are in the original too.
+// The box around a triangle on the map. The original stores the zeros of the two short vectors and
+// never loads them; the other unused variables fill the room that its frame has around them.
 void CondorSetNavBounds(CondorNavTri* tri) {
     MATRIX unusedMatrix[2];
     VECTOR unusedVector;
