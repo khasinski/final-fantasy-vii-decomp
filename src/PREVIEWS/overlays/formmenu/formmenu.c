@@ -174,7 +174,7 @@ static s32 FormDoFade(s32 step) {
     g_PolyPtr.tile->b0 = g_FormFadeLevel;
     AddPrim(g_CurrentOT, g_PolyPtr.tile++);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
     g_FormFadeLevel += step;
     if (g_FormFadeLevel < 0) {
         g_FormFadeLevel = 0;
@@ -208,10 +208,10 @@ static void FormDrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
             }
         }
     }
-    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     setRECT(&rect, x - 2, y, 128, 11);
     SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
 }
 
 static void FormDrawEquipment(s32 x, s32 y) {
@@ -257,7 +257,7 @@ static void FormDrawExperience(s32 frame) {
     SysMenuDraw8widthFont(180, 119, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
 #endif
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
     SysMenuDrawString(
         FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME))),
@@ -441,7 +441,7 @@ static s32 FormIsPartyComplete(void) {
 #define DRAW_PORTRAIT(x, y, size, charId)                                                                              \
     SysMenuDrawAvatar2(x, y, size, size, (charId) >= 5 ? 48 : 0, ((charId) % 5) * 48, 48, 48, charId, 0);              \
     setRECT(&rect, 0, 0, 255, 255);                                                                                    \
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect)
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect)
 
 static inline s32 FormReserveX(s32 column) { return column * 48 + 28; }
 static inline s32 FormReserveY(s32 row) { return row * 46 + 6; }
@@ -472,7 +472,7 @@ void FORMMENU_Update(s32 frame) {
         }
     }
     if ((g_FormStandalone != 0 && g_FormFadeState == FORM_FADE_ACTIVE) ||
-        (SysMenuGetMenuListState() == 0 && g_FormStandalone == 0)) {
+        (SysMenuGetMenuListState() == MENU_LIST_CLOSED && g_FormStandalone == 0)) {
         prevColumn = g_FormMenuTables[g_FormList].column;
         SysMenuHandleButtons(&g_FormMenuTables[g_FormList]);
         switch (g_FormList) {

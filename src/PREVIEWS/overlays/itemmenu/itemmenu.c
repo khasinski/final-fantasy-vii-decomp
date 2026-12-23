@@ -603,7 +603,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 SysMenuDrawPartyStatus(x + 80, i * 56 + 59, i);
                 SysMenuDrawAvatar(x + 22, i * 56 + 54, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
                 setRECT(&rect, 0, 0, 256, 256);
-                SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+                SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }
         }
         SysMenuSetWindowRect(&panel, x, 50, 170, 171);
@@ -668,7 +668,7 @@ s32 ITEMMENU_Update(s32 frame) {
                           TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         SysMenuDrawWindow(&g_ItemMenuWindows[3]);
         break;
     case ITEMMENU_SCREEN_ARRANGE_CUSTOM:
@@ -685,14 +685,14 @@ s32 ITEMMENU_Update(s32 frame) {
     SysMenuDebugMark(8);
 #ifdef ITEM_ONE_COLUMN
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     if (g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column != KEY_ITEMS_MENU_SELECTED) {
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(80, i * 56 + 59, i);
                 SysMenuDrawAvatar(22, i * 56 + 54, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
                 setRECT(&rect, 0, 0, 256, 256);
-                SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+                SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }
         }
         SysMenuSetWindowRect(&panel, 0, 50, 170, 171);
@@ -704,7 +704,7 @@ s32 ITEMMENU_Update(s32 frame) {
     }
 #ifndef ITEM_ONE_COLUMN
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 #endif
     setRECT(&rect, 0, 0, 364, 224);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
@@ -824,7 +824,7 @@ s32 ITEMMENU_Update(s32 frame) {
     for (i = 0; i < 3; i++) {
         SysMenuDrawWindow(&g_ItemMenuWindows[i]);
     }
-    if (SysMenuGetMenuListState() != 0) {
+    if (SysMenuGetMenuListState() != MENU_LIST_CLOSED) {
         return;
     }
     SysMenuHandleButtons(&g_ItemMenuWidgets[g_ItemMenuCurrentScreen]);

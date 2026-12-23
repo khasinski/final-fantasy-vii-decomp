@@ -45,7 +45,7 @@ void SysSortMagicInUnitStructure(s32 partyId) {
         }
     }
 #ifdef RETAIL_JP
-    for (i = 0; i < 56; i++) {
+    for (i = 0; i < NUM_MAGICS; i++) {
 #else
     for (i = 0; i < 54; i++) {
 #endif

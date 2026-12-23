@@ -149,7 +149,7 @@ static s32 SaveMenuDoFade(s32 fadeDirection) {
     g_PolyPtr.tile->b0 = g_SaveFadeBrightness;
     AddPrim(g_CurrentOT, g_PolyPtr.tile++);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
     g_SaveFadeBrightness += fadeDirection;
     if (g_SaveFadeBrightness < 0) {
         g_SaveFadeBrightness = 0;
@@ -233,7 +233,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         SysMenuDraw8widthFont(g_SaveSlotWindow.x + 8, g_SaveSlotWindow.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
                               -(g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] != 0) & 7);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         SysMenuDrawWindow(&g_SaveSlotWindow);
 #endif
         break;
@@ -252,7 +252,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         SysMenuDrawCursor(g_SaveConfirmWindow.x + 22,
                           21 + g_SaveConfirmWindow.y + g_SaveMenuTables[SAVE_STATE_CONFIRM].row * 12);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         SysMenuDrawString(g_SaveConfirmWindow.x + 10, g_SaveConfirmWindow.y + 6, g_SaveLabels[SAVE_STR_CONFIRM_SAVE],
                           7);
         SysMenuDrawString(g_SaveConfirmWindow.x + 48, g_SaveConfirmWindow.y + 19, g_SaveLabels[SAVE_STR_YES], 7);
@@ -336,7 +336,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         if (g_SaveScanInitial == 0) {
             SysMenuDrawProgressBar(122, 117, (g_SaveScanFileIndex + 1) * 8, 8, red, green, i);
             setRECT(&rect, 0, 0, 255, 255);
-            SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         }
         SysMenuSetWindowRect(&win, 112, 109, 140, 24);
         SysMenuDrawWindow(&win);
@@ -424,8 +424,8 @@ int SAVEMENU_HandleSave(s32 counter) {
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
                 SaveMenuClose();
-                SysMenuSetMenuListAnimation(5, 0);
-                SysMenuLoadMenuFileById(0);
+                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+                SysMenuLoadMenuFileById(MENU_FILE_MAIN);
             }
         }
         break;

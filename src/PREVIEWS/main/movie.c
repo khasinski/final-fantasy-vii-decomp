@@ -224,7 +224,7 @@ void CdOpMovieBuffer(void) {
     if (g_CdRequest.op != CDOP_MOVIE_BUFFER) {
         return;
     }
-    if (!g_Movie.mode) {
+    if (g_Movie.mode == MOVIE_STREAM) {
         StRingStatus(&free, &filled);
         if (filled < 8) {
             return;
@@ -246,7 +246,7 @@ s32 SysMovieStartPlay(void) {
     u32* camera;
 
     if (g_CdRequest.op == CDOP_MOVIE_READY) {
-        if (!g_Movie.mode) {
+        if (g_Movie.mode == MOVIE_STREAM) {
             i = MOVIE_TIMEOUT;
             while (!(data = MovieGetNextFrame())) {
                 if (!--i) {
@@ -288,7 +288,7 @@ inline void SysMovieAbortPlay(void) {
         return;
     }
     CdControl(CdlPause, NULL, NULL);
-    if (!g_Movie.mode) {
+    if (g_Movie.mode == MOVIE_STREAM) {
         StUnSetRing();
     }
     DecDCToutCallback(NULL);

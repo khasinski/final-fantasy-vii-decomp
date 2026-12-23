@@ -66,7 +66,7 @@ void PATYMENU_Main(void) {
                                Savemap.partyID[i], 0);
         }
         setRECT(&tw, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &tw);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &tw);
         SysMenuSetWindowRect(&win, 0, i * 56 + 32, 364, 56);
         SysMenuDrawWindow(&win);
     }
@@ -95,8 +95,8 @@ void PATYMENU_Main(void) {
         Savemap.party[Savemap.partyID[g_PatyCursor]].order ^= 1;
     }
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(5, 0);
-        SysMenuLoadMenuFileById(0);
+        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+        SysMenuLoadMenuFileById(MENU_FILE_MAIN);
         SysMenuLoadParty();
         g_PartyLimitsPending = 1;
         RestoreVram();

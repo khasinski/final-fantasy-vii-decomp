@@ -245,7 +245,7 @@ static void EquipDrawMateriaSlots(s32 x, s32 y, u8* slots) {
     }
     setRECT(&rect, x - 2, y, 128, 11);
     SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
 }
 
 // Lists what the character can wear of one kind.
@@ -526,11 +526,11 @@ s32 EQIPMENU_Update(s32 frame) {
     }
     EquipDrawStats(32, g_EquipWindows[3].y + 12);
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     SysMenuDrawPartyStatus(66, 13, g_EquipPartySlot);
     SysMenuDrawAvatar(10, 9, 48, 48, 0, g_EquipPartySlot * 48 + 56, 48, 48, g_EquipPartySlot + 13, 0);
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     SysMenuDebugMark(10);
     SysMenuDrawString(182, 11, SysGetItemName(chars[id].weapon + INV_TYPE_WEAPON_START), TEXT_WHITE);
     SysMenuDrawString(182, 27, SysGetItemName(chars[id].armor + INV_TYPE_ARMOR_START), TEXT_WHITE);
@@ -607,7 +607,7 @@ s32 EQIPMENU_Update(s32 frame) {
     for (n = 0; n < 5; n++) {
         SysMenuDrawWindow(&g_EquipWindows[n]);
     }
-    if (SysMenuGetMenuListState() == 0) {
+    if (SysMenuGetMenuListState() == MENU_LIST_CLOSED) {
         SysMenuHandleButtons(&g_EquipMenuTables[g_EquipState]);
         switch (g_EquipState) {
         case EQUIP_STATE_SLOT:
@@ -761,7 +761,7 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
         list = &g_ActiveCharacters[partySlot].enabledMagic[MAGIC_START];
         if (list[slot].id != MAGIC_NONE && list[slot].allAttacksLeft != 0) {
 #ifdef MENU_LOCALIZED
-            SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
             SysMenuDrawString(x - 5, y + 39, SysKernGetString(KERNEL_TEXT_COMMAND, COMMAND_TEXT_ALL, KERNEL_NAME),
                               TEXT_WHITE);
 #else
@@ -786,7 +786,7 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
         if (type != SPELL_ENEMY_SKILL) {
             if (list[slot].quadraAttacksLeft != 0) {
 #ifdef MENU_LOCALIZED
-                SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+                SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
                 SysMenuDrawString(x - 5, y + 28, SysKernGetString(KERNEL_TEXT_COMMAND, COMMAND_TEXT_QUADRA, KERNEL_NAME),
                                   TEXT_WHITE);
 #endif
@@ -1033,7 +1033,7 @@ static void MateriaDrawCommands(void) {
     }
 #ifndef MENU_LOCALIZED
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 #endif
     SysMenuSetWindowRect(&window, g_MateriaCommandWindows[0].x, g_MateriaCommandWindows[0].y,
                          g_MateriaCommandWidths[columns - 1], g_MateriaCommandWindows[0].h);
@@ -1121,7 +1121,7 @@ static void MateriaDrawMagicList(AttackData* attacks) {
                              g_MateriaMenuTables[MATERIA_STATE_MAGIC].rowOffset * 3,
                          g_MateriaPartySlot, SPELL_MAGIC);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     SysMenuDrawWindow(&g_MateriaCommandWindows[1]);
     SysMenuSetWindowRect(&costWindow, j, i, g_MateriaCommandWindows[2].w, g_MateriaCommandWindows[2].h);
     SysMenuDrawWindow(&costWindow);
@@ -1194,7 +1194,7 @@ static void MateriaDrawSummonList(AttackData* attacks) {
                              g_MateriaMenuTables[MATERIA_STATE_SUMMON].rowOffset * SUMMON_COLUMNS,
                          g_MateriaPartySlot, SPELL_SUMMON);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     SysMenuDrawWindow(&g_MateriaCommandWindows[1]);
     SysMenuSetWindowRect(&costWindow, j, i, g_MateriaCommandWindows[2].w, g_MateriaCommandWindows[2].h);
     SysMenuDrawWindow(&costWindow);
@@ -1252,7 +1252,7 @@ static void MateriaDrawEnemySkillList(AttackData* attacks) {
                              g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset * 2,
                          g_MateriaPartySlot, SPELL_ENEMY_SKILL);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     SysMenuDrawWindow(&g_MateriaCommandWindows[1]);
     SysMenuSetWindowRect(&costWindow, j, i, g_MateriaCommandWindows[2].w, g_MateriaCommandWindows[2].h);
     SysMenuDrawWindow(&costWindow);
@@ -1298,10 +1298,10 @@ static void MateriaDrawSlots(s32 x, s32 y, u8* slots, Materia* materia) {
             }
         }
     }
-    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     setRECT(&rect, x - 2, y, 128, 11);
     SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
 }
 
 void MATERIA_Init(void) {
@@ -1457,7 +1457,7 @@ static s32 MateriaDrawCursor(s32 frame) {
         }
 #endif
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         SysMenuDrawWindow(&g_MateriaWindows[5]);
         break;
     case MATERIA_STATE_DISCARD_CONFIRM:
@@ -1578,7 +1578,7 @@ static s32 MateriaDrawPanels(void) {
                 g_MateriaFrame, &g_MenuDrawEnvs[g_MenuRenderBufferIndex]);
             break;
         }
-        SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
         break;
     case MATERIA_STATE_INVENTORY:
         MateriaDrawListInfo(MATERIA_STATE_INVENTORY);
@@ -1628,7 +1628,7 @@ static void MateriaDrawCharacter(void) {
     SysMenuDrawPartyStatus(62, 19, g_MateriaPartySlot);
     SysMenuDrawAvatar(10, 14, 48, 48, 0, g_MateriaPartySlot * 48 + 56, 48, 48, g_MateriaPartySlot + 13, 0);
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 }
 
 #ifdef MENU_EXCHANGE
@@ -1674,7 +1674,7 @@ s32 MATERIA_Update(s32 frame) {
         MateriaDrawDescription();
         MateriaDrawPanels();
         setRECT(&rect, 0, 0, 255, 255);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         MateriaDrawCharacter();
         SysMenuDebugMark(10);
         SysMenuDrawString(186, 20, SysGetItemName(g_MateriaParty[g_MateriaCharId].weapon + INV_TYPE_WEAPON_START),
@@ -1698,7 +1698,7 @@ s32 MATERIA_Update(s32 frame) {
         MateriaDrawSlots(214, 56, g_ArmorTable[g_MateriaParty[g_MateriaCharId].armor].materiaSlot,
                          (Materia*)g_MateriaParty[g_MateriaCharId].materia_armor);
         setRECT(&rect, 0, 0, 255, 255);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         for (i = 0; i < 2; i++) {
             SysMenuDrawWindow(&g_MateriaWindows[i]);
         }
@@ -1724,7 +1724,7 @@ s32 MATERIA_Update(s32 frame) {
         MateriaExchangeDraw(frame);
     }
 #endif
-    if (SysMenuGetMenuListState() != 0) {
+    if (SysMenuGetMenuListState() != MENU_LIST_CLOSED) {
         return;
     }
     if (SysMenuIsWindowActive()) {

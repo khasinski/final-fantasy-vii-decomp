@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include <game.h>
+#include "main/cd.h"
 #include <libgpu.h>
 #include <libcd.h>
 #include <psxsdk/inline_o.h>
@@ -140,7 +141,7 @@ s32 EndingOpSetSprite(void);
 s32 EndingOpHideSprite(void);
 s32 EndingOpMoveSprite(void);
 s32 EndingOpPlayMusic(void);
-s32 EndingOpWaitCdState8(void);
+s32 EndingOpWaitMoviePlaying(void);
 s32 EndingOpAkaoCommand(void);
 s32 EndingOpWaitMovieFrame(void);
 #ifdef RETAIL_ENDING
@@ -366,7 +367,7 @@ s32 (*g_endingOpcodeHandlers[])(void) = {
     EndingOpHideSprite,
     EndingOpMoveSprite,
     EndingOpPlayMusic,
-    EndingOpWaitCdState8,
+    EndingOpWaitMoviePlaying,
     EndingOpAkaoCommand,
     EndingOpWaitMovieFrame,
 #ifdef RETAIL_ENDING
@@ -452,7 +453,7 @@ void ENDING_Loop(s32 isEndCredits) {
             ClearImage(&rect, 0, 0, 0);
             DrawSync(0);
             VSync(1);
-            if (SystemCdromReadChain() == 10) {
+            if (SystemCdromReadChain() == CDOP_MOVIE_READY) {
                 SysMovieStartPlay();
             }
             ClearOTagR(&g_endingOT[g_endingDbIndex], 1);
@@ -483,7 +484,7 @@ fade_out:
         rect.h = g_CurrentDrawEnv->clip.h;
         ClearImage(&rect, 0, 0, 0);
         DrawSync(0);
-        if (SystemCdromReadChain() == 10) {
+        if (SystemCdromReadChain() == CDOP_MOVIE_READY) {
             SysMovieStartPlay();
         }
         ClearOTagR(&g_endingOT[g_endingDbIndex], 1);
@@ -893,7 +894,7 @@ s32 EndingOpAkaoCommand(void) {
     return 1;
 }
 
-s32 EndingOpWaitCdState8(void) { return SysCdromGetOp() == 8; }
+s32 EndingOpWaitMoviePlaying(void) { return SysCdromGetOp() == 8; }
 
 s32 EndingOpWaitMovieFrame(void) {
     if (g_MovieFrameHeader->frameCount >= *g_endingScriptPc++) {

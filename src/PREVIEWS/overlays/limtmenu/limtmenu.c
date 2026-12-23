@@ -3,7 +3,6 @@
 
 #define NUM_LIMIT_LEVELS 4
 #define LIMITS_PER_LEVEL 3
-#define LIMIT_GAUGE_FULL 0xFF
 
 typedef enum {
     LIMIT_STATE_SET_LEVEL,   // choosing the level to use
@@ -273,7 +272,7 @@ static void LimitDrawHeader(s32 frame) {
     SysMenuDrawDigitsWithoutLeadingZeroes(
         LIMIT_LEVEL_X, 16, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_level, 1, TEXT_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef LIMIT_TEXT_SIZE
     SysMenuDrawString(202, 43, g_LimitText[LIMIT_TEXT_SET], TEXT_WHITE);
     SysMenuDrawString(202 + LIMIT_COMMAND_WIDTH, 43, g_LimitText[LIMIT_TEXT_CHECK], TEXT_WHITE);
@@ -308,7 +307,7 @@ s32 LIMTMENU_Update(s32 frame) {
         }
     }
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
-    if (SysMenuGetMenuListState() == 0) {
+    if (SysMenuGetMenuListState() == MENU_LIST_CLOSED) {
         switch (g_LimitMenuState) {
         case LIMIT_STATE_SET_LEVEL:
             if (frame & 2) {
@@ -365,7 +364,7 @@ s32 LIMTMENU_Update(s32 frame) {
             SysMenuDrawString(g_LimitWindows[3].x + 76, g_LimitWindows[3].y + 66, g_LimitText[LIMIT_TEXT_NO],
                               TEXT_WHITE);
             setRECT(&rect, 0, 0, 256, 256);
-            SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
             SysMenuDrawWindow(&g_LimitWindows[3]);
             break;
         }
@@ -393,7 +392,7 @@ s32 LIMTMENU_Update(s32 frame) {
     for (k = 0; k < 3; k++) {
         SysMenuDrawWindow(&g_LimitWindows[k]);
     }
-    if (SysMenuGetMenuListState() == 0 && !SysMenuIsWindowActive()) {
+    if (SysMenuGetMenuListState() == MENU_LIST_CLOSED && !SysMenuIsWindowActive()) {
         SysMenuHandleButtons(&g_LimitMenuTables[g_LimitMenuState]);
         switch (g_LimitMenuState) {
         case LIMIT_STATE_SET_LEVEL:

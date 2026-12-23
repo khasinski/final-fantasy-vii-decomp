@@ -39,8 +39,10 @@ typedef enum {
 #define MENU_TEXT_ALL 0x2D
 
 // SysMenuSetMenuListAnimation states and menu files.
+#define MENU_LIST_CLOSED 0
 #define MENU_LIST_SWITCH 4
 #define MENU_LIST_CLOSE 5
+#define LIMIT_GAUGE_FULL 0xFF
 #define MENU_FILE_MAIN 0
 #define MENU_FILE_MATERIA 3
 #define MENU_FILE_EQUIP 4

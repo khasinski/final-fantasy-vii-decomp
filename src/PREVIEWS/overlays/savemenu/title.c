@@ -152,7 +152,7 @@ static s32 TitleDoFade(s32 fadeDirection) {
     g_PolyPtr.tile->b0 = g_TitleFadeBrightness;
     AddPrim(g_CurrentOT, g_PolyPtr.tile++);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
     g_TitleFadeBrightness += fadeDirection;
     if (g_TitleFadeBrightness < 0) {
         g_TitleFadeBrightness = 0;
@@ -495,7 +495,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     }
 
     setRECT(&clipRect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
 #ifdef MENU_LOCALIZED
     SysMenuDrawDigitsWithoutLeadingZeroes(SysGetSingleStringWidth(g_SaveLevelLabel) + 194, y + 28,
                                           save->leader_level, 2, 7);
@@ -508,7 +508,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     SysMenuDrawDigitsWithoutLeadingZeroes(309, y + 25, save->gil, 7, 7);
 #endif
     setRECT(&clipRect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
     SysMenuDrawString(189, y + 26, g_SaveLevelLabel, 5);
     SysMenuDrawString(184, y + 8, save->leader_name, 7);
     SysMenuDrawString(284, y + 9, g_MenuLabels[LABEL_TIME], 7);
@@ -538,7 +538,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     SysMenuDraw8widthFont(284, y + 26, g_MenuLabels[LABEL_GIL], 7);
 
     setRECT(&clipRect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
 #endif
     MENU_SetWindowColors(save->menu_color);
 
@@ -619,7 +619,7 @@ static s32 TitleUpdate(s32 counter) {
         SysMenuDraw8widthFont(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
                               -(g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] != 0) & 7);
         setRECT(&clipRect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
         SysMenuDrawWindow(&wnd_select_slot_rect);
 #endif
         break;
@@ -685,7 +685,7 @@ static s32 TitleUpdate(s32 counter) {
         if (g_TitleScanInitial == 0) {
             SysMenuDrawProgressBar(122, 117, (g_TitleScanFileIndex + 1) * 8, 8, red, status, blue);
             setRECT(&clipRect, 0, 0, 255, 255);
-            SysMenuSetDrawMode(0, 1, 0x3F, &clipRect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &clipRect);
         }
         SysMenuSetWindowRect(&windowRect, 112, 109, 140, 24);
         SysMenuDrawWindow(&windowRect);
@@ -736,7 +736,7 @@ static s32 TitleUpdate(s32 counter) {
                                   ? 7
                                   : 0);
         setRECT(&clipRect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
         SetPolyFT4(g_PolyPtr.ft4);
         g_PolyPtr.ft4->r0 = 96;
         g_PolyPtr.ft4->g0 = 96;
