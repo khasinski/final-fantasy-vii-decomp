@@ -23,6 +23,15 @@ typedef struct {
     MATRIX mat;
 } Vahamut2DomeWork;
 
+// Where the faces of the broken ground are projected
+typedef struct {
+    SVECTOR corners[4];
+    SVECTOR middle;
+    s32 otz;
+    s32 opz;
+    s32 flag;
+} Vahamut2FaceWork;
+
 extern Vahamut2SpriteDesc g_MagicSmokeDesc;
 extern u8 g_MagicSmokeMaxFrame;
 extern Vahamut2RimModel g_MagicRimModel;
