@@ -131,11 +131,30 @@ void WorldGetCameraTarget(VECTOR* position);
 s32 WorldGetEnterState(void);
 s32 WorldIsPlayerOnChocobo(void);
 
+#define NUM_BRIDGE_VERTICES 12
+
+typedef struct {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 z;
+    /* 0x4 */ s16 angle;
+    /* 0x6 */ s16 swing;
+    /* 0x8 */ s8 vertices[NUM_BRIDGE_VERTICES]; // -1 ends the list
+} WorldBridge; // size: 0x14
+
+typedef struct {
+    s16 x;
+    s16 y;
+    u16 triangle;
+    u16 field;
+    u8 directions[4]; // always the same
+} WorldEntrance; // size: 0xC
+
 typedef struct {
     s32 sector;
     s32 size;
 } WorldFile;
 
+extern WorldEntrance g_WorldEntrances[]; // two for each field that has an entrance on the map
 extern WorldFile g_WorldDataFiles[];
 extern WorldFile g_WorldRestFiles[];   // what is missing in the preloaded module
 extern WorldFile g_WorldMapQuarters[]; // groups of four blocks, one for each position

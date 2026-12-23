@@ -31,15 +31,6 @@ enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 158
 #define SAVED_CHECKSUM Savemap.memory_bank_4[0xFF]
 
 typedef struct {
-    s16 x;
-    s16 y;
-    u16 triangle;
-    u16 field;
-    u8 direction;
-    u8 unused[3];
-} WorldEntrance; // size: 0xC
-
-typedef struct {
     u16 x;
     u16 z;
 } WorldFlag; // planted on the snow map to find the way
@@ -49,7 +40,6 @@ extern s32 g_WorldExit;
 extern s32 g_WorldExitField;
 extern s32 g_WorldExitBattle;
 extern s32 g_WorldCountdownOn;
-extern WorldEntrance g_WorldEntrances[]; // two for each field that has an entrance on the map
 
 void WmInitAllEntityStructs(u8* saved);
 s16 WmGetRealCamRot(void);
@@ -273,7 +263,7 @@ void WmSetFieldToLoad(s32 field) {
     g_FieldState.pcPosI = entrance->triangle;
     g_WorldExit = WORLD_EXIT_FIELD;
     g_WorldExitField = field;
-    g_FieldState.pcDirection = entrance->direction;
+    g_FieldState.pcDirection = entrance->directions[0];
 }
 
 void WorldSetBattleToLoad(s32 battle) {
