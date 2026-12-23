@@ -80,6 +80,15 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 // - possible, and used only here: gte_ldlight, gte_stsxy3_f3, gte_dpcl_b.
 // So seven macros are left, or a second form of one of the others, and the code of the module cannot tell which one it
 // was. With gte_sqr0, gte_dpcl_b or gte_ldlight, JP and PAL match too.
+// Correction to "no variable" and "no macro" above: code that cc1 removes only after it has given out the registers
+// leaves no instruction, but still keeps $12 free. All bytes match in all 8 versions with an unchanged macro of the SDK
+// in a branch that combine finds to be never taken:
+//     if ((flags & 0xFF) >> 8) { gte_stszotz(&work->pad3C); }    behind the light of a mine that explodes
+// and in USA with gte_stflg, or with plain C there that changes a variable without a value (four steps; two or eight
+// do not match). if (0) does nothing, because it goes away earlier. The original may have had such a dead check, but
+// nothing shows which or where. The branch would be made up only for the register, so it is not used in src.
+// In code that stays, gte_stflg, gte_stszotz and the gte_ReadGeomScreen and gte_FlipTRX of other SDK headers show their
+// own instructions (16 to 24 bytes too many).
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;
