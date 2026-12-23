@@ -4898,6 +4898,96 @@
         "g_CondorUiPanels": "0x8010bbf0"
       }
     },
+    "src/retail/condor/update_popups.c": {
+      "size": 344,
+      "addresses": {
+        ".text": "0x800a2640",
+        "CondorDrawUiPanel": "0x800a2b40",
+        "CondorSetUiPanelClut": "0x800a2cb4",
+        "g_CondorPopups": "0x8012c658",
+        "g_CondorUiPanels": "0x8010bbf0"
+      }
+    },
+    "src/retail/condor/heal_unit.c": {
+      "size": 360,
+      "addresses": {
+        ".text": "0x800b3380",
+        "CondorDrawUnitHpText": "0x800a4228",
+        "CondorInitPopupDigits": "0x800a2798",
+        "CondorPlaySfx": "0x8002da88",
+        "g_CondorHealAmount": "0x8018001c",
+        "g_CondorPopups": "0x8012c658",
+        "g_CondorSelectedUnit": "0x8012c478",
+        "g_CondorSfxCmd": "0x8009a0cc"
+      }
+    },
+    "src/retail/condor/check_target_in_range.c": {
+      "size": 376,
+      "addresses": {
+        ".text": "0x800b6248",
+        "CondorFindNearestHit": "0x800a224c",
+        "CondorInitAnim": "0x800ac440",
+        "CondorTryAttack": "0x800b5f48",
+        "g_CondorHitCount": "0x8012b8b8",
+        "g_CondorHitList": "0x8012b7b8",
+        "g_CondorUnits": "0x800be91c"
+      }
+    },
+    "src/retail/condor/spawn_projectile.c": {
+      "size": 320,
+      "addresses": {
+        ".text": "0x800b1748",
+        "CondorSpawnEnemyUnit": "0x800ac6d4",
+        "g_CondorSpawnDesc": "0x800be918",
+        "g_CondorUnits": "0x800be91c"
+      }
+    },
+    "src/retail/condor/draw_flash_overlay.c": {
+      "size": 276,
+      "addresses": {
+        ".text": "0x800a1a80",
+        "AddPrim": "0x80046644",
+        "GetTPage": "0x8004641c",
+        "SetDrawMode": "0x80044918",
+        "g_CondorDb": "0x80129f90",
+        "g_CondorFlashTimer": "0x8012c4f4",
+        "g_CondorFlashY": "0x8012c58c",
+        "g_CondorMode": "0x8012c460"
+      }
+    },
+    "src/retail/condor/refresh_unit_ui.c": {
+      "size": 272,
+      "addresses": {
+        ".text": "0x800a934c",
+        "CondorDrawUnitHpText": "0x800a4228",
+        "CondorSetupUnitUi": "0x800ab564",
+        "g_CondorCurStage": "0x8012c44c",
+        "g_CondorMode": "0x8012c460",
+        "g_CondorSelectedUnit": "0x8012c478",
+        "g_CondorStages": "0x80121f4c",
+        "g_CondorUiState": "0x8012c444",
+        "g_CondorUnkB04": "0x8012c558",
+        "g_CondorUnkB08": "0x8012c554",
+        "g_CondorUnkB0C": "0x8012c550",
+        "g_CondorUnkB10": "0x8012c54c",
+        "g_CondorUnkB1C": "0x8012c540",
+        "g_CondorUnkB78": "0x8012c4e4",
+        "g_CondorUnkB7C": "0x8012c4e0",
+        "g_CondorUnkB80": "0x8012c4dc",
+        "g_CondorUnkB84": "0x8012c4d8"
+      }
+    },
+    "src/retail/condor/load_tim_image.c": {
+      "size": 304,
+      "addresses": {
+        ".text": "0x800b2994",
+        "DrawSync": "0x80043c88",
+        "LoadImage": "0x80043eb0",
+        "OpenTIM": "0x80046bac",
+        "ReadTIM": "0x80046bbc",
+        "g_CondorLoadRect": "0x8012af98"
+      }
+    },
     "src/PREVIEWS/main/cd.c": {
       "groups": [
         {

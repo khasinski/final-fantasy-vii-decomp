@@ -340,3 +340,10 @@ src/retail/condor/find_neighbor_nav.c
 src/retail/condor/handle_pause_redraw.c
 src/retail/condor/draw_ui_panel_xy.c
 src/retail/condor/draw_ui_panel_y.c
+src/retail/condor/update_popups.c
+src/retail/condor/heal_unit.c
+src/retail/condor/check_target_in_range.c
+src/retail/condor/spawn_projectile.c
+src/retail/condor/draw_flash_overlay.c
+src/retail/condor/refresh_unit_ui.c
+src/retail/condor/load_tim_image.c
