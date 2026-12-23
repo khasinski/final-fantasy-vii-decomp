@@ -13,9 +13,9 @@ typedef struct {
     /* 0x02 */ s16 nextSegment;
     /* 0x04 */ s16 speed;
     /* 0x06 */ s16 movementMode;
-    /* 0x08 */ u8 reserved8[0x8];
+    /* 0x08 */ SVECTOR smoothPos;
     /* 0x10 */ SVECTOR pos;
-    /* 0x18 */ u8 reserved18[0x10];
+    /* 0x18 */ VECTOR fraction;
     /* 0x28 */ SVECTOR next;
     /* 0x30 */ SVECTOR targetRot;
     /* 0x38 */ SVECTOR rot;
@@ -40,9 +40,10 @@ typedef struct {
     /* 0x6C */ s32 maxStamina;
     /* 0x70 */ s16 finishPlace;
     /* 0x72 */ s16 animationTime;
-    /* 0x74 */ u8 reserved74[0x2];
-    /* 0x76 */ s16 reserved76;
-    /* 0x78 */ u8 reserved78[0x4];
+    /* 0x74 */ s16 riderTime;
+    /* 0x76 */ s16 animationStep;
+    /* 0x78 */ s16 lastAnimation;
+    /* 0x7A */ u8 reserved7A[0x2];
     /* 0x7C */ s16 laneWeight;
     /* 0x7E */ s16 finished;
     /* 0x80 */ s16 animation;
@@ -131,16 +132,27 @@ typedef struct {
     /* 0x0 */ s32 reserved0;
     /* 0x4 */ u32 pressed;
     /* 0x8 */ s32 frame;
-    /* 0xC */ s32 focusRacer;
 } ChocoboPadState;
+
+// The racer that the camera follows.
+typedef struct {
+    s32 racer;
+} ChocoboFocus;
 
 typedef struct {
     /* 0x00 */ s8 type;
     /* 0x01 */ s8 speedMode;
-    /* 0x02 */ u8 reserved2[0x8];
-    /* 0x0A */ s16 segment;
-    /* 0x0C */ u8 reservedC[0x8];
+    /* 0x02 */ s16 height;
+    /* 0x04 */ SVECTOR eye;    // pad: first visible segment
+    /* 0x0C */ SVECTOR target; // pad: last visible segment
 } ChocoboTrackEvent;
+
+// The camera that follows the racers: one for a player, one for a race that is watched, one for the demo.
+typedef struct {
+    /* 0x0 */ s16 eyeHeight;
+    /* 0x2 */ s16 targetHeight;
+    /* 0x4 */ s16 distanceShift;
+} ChocoboChaseCamera;
 
 typedef struct {
     /* 0x00 */ s32 startFrame;
@@ -197,6 +209,13 @@ typedef struct ChocoboTri {
     /* 0x18 */ u32 rgb[3];
 } ChocoboTri;
 
+// Sound command that starts when the camera passes a segment.
+typedef struct {
+    /* 0x0 */ u16 opcode;
+    /* 0x2 */ u16 params[6];
+    /* 0xE */ u8 reservedE[2];
+} ChocoboTrackSound;
+
 typedef struct {
     /* 0x00 */ s32 count;
     /* 0x04 */ s32 baseSpeed;
@@ -216,6 +235,7 @@ typedef struct {
     /* 0x38 */ ChocoboTrackEvent* events;
     /* 0x3C */ u32 nodeCount;
     /* 0x40 */ ChocoboTrackNode* nodes;
+    /* 0x44 */ ChocoboTrackSound* sounds;
 } ChocoboTrack;
 
 typedef struct {
@@ -267,6 +287,18 @@ typedef struct {
     s16 column;
     s16 row;
 } ChocoboBetPair;
+// Members of structures: the code reads them again after it writes to a racer.
+typedef struct {
+    s32 value;
+} ChocoboSegmentCount;
+
+typedef struct {
+    ChocoboTrackSegment* entries;
+} ChocoboSegmentTable;
+
+typedef struct {
+    s32 ground; // Height of the course under the focused racer, smoothed.
+} ChocoboCameraHeight;
 
 extern s32 g_ChocoboPreviewPitch;
 extern s32 g_ChocoboPreviewYaw;
@@ -285,13 +317,17 @@ extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
 extern ChocoboModelTable g_ChocoboModelTable;
 extern s32 g_ChocoboCanSkip;
 extern s32 g_ChocoboLastRacerId;
-extern ChocoboTrackSegment* g_ChocoboSegments;
+extern ChocoboSegmentTable g_ChocoboSegmentTable;
+// The original loads the table through its address, so writes to a racer do not reload it.
+#define g_ChocoboSegments (*&g_ChocoboSegmentTable.entries)
 extern s32 g_ChocoboFadeAlpha;
 extern MATRIX g_ChocoboWorldMatrix;
 extern s32 g_ChocoboRacerVisible[6];
+extern s32 g_ChocoboRacerDepth[NUM_CHOCOBO];
 extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1];
 extern ChocoboGpuBufferPtr g_ChocoboGpuPtr;
 extern ChocoboPadState g_ChocoboPadState;
+extern ChocoboFocus g_ChocoboFocus;
 extern ChocoboEventState g_ChocoboEventState;
 extern ChocoboGpuBuffer* g_ChocoboCurBuf;
 extern ChocoboGpuBuffer g_ChocoboBuffers[2];
@@ -299,7 +335,8 @@ extern ChocoboTrackHolder g_ChocoboTrackHolder;
 extern ChocoboTrack* g_ChocoboTrack;
 extern s32 g_ChocoboClassDelay;
 extern FieldModel* g_ChocoboDrawQueue[];
-extern s32 g_ChocoboSegCount;
+extern ChocoboSegmentCount g_ChocoboSegmentCount;
+#define g_ChocoboSegCount g_ChocoboSegmentCount.value
 extern s32 g_ChocoboBonusFlag;
 extern s32 g_ChocoboPrizeIndices[3];
 extern POLY_F4 g_ChocoboFadePoly;
@@ -311,6 +348,7 @@ extern s32 g_ChocoboPrimCount;
 extern s16 g_ChocoboQueuedRacer;
 extern s32 g_ChocoboEventPending;
 extern s32 g_ChocoboSnapCamera;
+extern ChocoboCameraHeight g_ChocoboCameraHeight;
 extern s32 g_ChocoboFinishCameraRacer;
 extern SVECTOR g_ChocoboEye;
 extern SVECTOR g_ChocoboTarget;
@@ -318,6 +356,7 @@ extern SVECTOR g_ChocoboEyeGoal;
 extern SVECTOR g_ChocoboTargetGoal;
 extern s32 g_ChocoboBetState;
 extern s32 g_ChocoboRaceActive;
+extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
 
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
 // The six kana are stored without a terminator. The final two bytes vary with the name.
@@ -460,7 +499,9 @@ void ChocoboDrawTrackProps(void);
 void ChocoboDrawTrackPropRange(s32 start, s32 end);
 void ChocoboDrawHud(void);
 void ChocoboDrawFade(void);
-void ChocoboUpdateRacer(s32 id);
+void ChocoboUpdateRacer(s16 id);
+void ChocoboMoveRacer(s16 id);
 void ChocoboUpdateRacerAi(s32 mode);
+void ChocoboSetNodeStep(s16 node);
 
 #endif

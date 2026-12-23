@@ -32,7 +32,7 @@ void ChocoboRaceInit(void) {
     }
     g_ChocoboPadState.frame = 0;
     g_ChocoboBetState = 0;
-    g_ChocoboPadState.focusRacer = 0;
+    g_ChocoboFocus.racer = 0;
     g_ChocoboEventState.eventIndex = -1;
     g_ChocoboTrackHolder.eventRacer = -1;
     g_ChocoboClassDelay = (g_ChocoboTrackHolder.raceClass + 3) * 2;
@@ -50,7 +50,7 @@ void ChocoboRaceInit(void) {
     g_ChocoboModeFlags.raceStarted = 0;
     g_ChocoboEventState.eventFrame = 0;
     g_ChocoboRacers[0].countdown = 30;
-    g_ChocoboPadState.focusRacer = 0;
+    g_ChocoboFocus.racer = 0;
 }
 
 void ChocoboInitMusic(void) {
