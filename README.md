@@ -251,6 +251,11 @@ match and prove nothing about the source. They are therefore counted on their ow
 the output, also for the files shared with the demos, and are in no figure of code or data. Small tables that code
 reads as structs, like the links between the bones in `snobo/skeletons.c`, are written in C and count as data.
 
+The rows of the battle effects, below the last heading of the list, and `src/retail/magic_<effect>/<effect>_assets.c`
+are generated: `tools/scripts/magic_assets.py build/maps --write` reads one map per release (`build/maps/USA.json` and so
+on, copies of the `candidate.json` that `discover` writes). It recognizes the content by its own header where no matched
+code or data lies, and names it after the variable of the code. Run it again after such a variable got another name.
+
 The number of matched bytes is unsuitable as a percentage of the executable code.
 
 ### Permuting on darwine
