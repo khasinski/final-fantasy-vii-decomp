@@ -1,12 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-
-// matra 0x574: three instructions in other places. The original loads the scratchpad address at the top, in the
-// delay of a load. Set there in C, it moves to the delay slot of the test for a pause.
+#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "matra.h"
 
+// One missile: it rises, aims at its target and homes in with a swing, and drags a tube behind it.
 void MagicUpdateMissile(void) {
     MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    MagicTubeWork* work;
+    MagicTubeWork* work = (MagicTubeWork*)0x1F800000;
     MagicMissile* missile = &g_MagicMissiles[effect->pos.vx];
     MagicMatraEffect* child;
     s16 frame = effect->frame;
@@ -30,13 +29,12 @@ void MagicUpdateMissile(void) {
     } else {
         state = missile->state;
     }
-    work = (MagicTubeWork*)0x1F800000;
     moved = 0;
     switch (state) {
     case MISSILE_LAUNCH:
         missile->state = MISSILE_RISE;
-        state = g_MagicMissileSize / 10;
-        missile->swing = g_MagicMissileSize + (g_MagicMissileSize >> 1);
+        state = g_MagicOriginSize / 10;
+        missile->swing = g_MagicOriginSize + (g_MagicOriginSize >> 1);
         missile->speed = state;
     case MISSILE_RISE:
         step.vx = (missile->speed * missile->side.vx) >> 12;

@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-// kyogiri
+#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "kyogiri.h"
 
-// Not matching: one jump. When the battle is paused, the original jumps to the second test of g_BattlePaused, this
-// one past it.
 // The three cuts stay on the target until the last is made and burst together.
 void MagicDrawCut(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
