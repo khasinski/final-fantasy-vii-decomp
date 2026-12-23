@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "climb.h"
 
-#define DARKEN_FRAME 36 // the stage goes dark for one frame
+#define SCREEN_FLASH_FRAME 36 // the whole screen turns white
 #define FLASH_FRAME 37
 #define TRAIL_FRAME 56
 #define SWING_SOUND_FRAME 59
@@ -40,7 +40,7 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == DARKEN_FRAME) {
+    if (effect->frame == SCREEN_FLASH_FRAME) {
         BattleFixedPointRampInit(1);
     }
     if (effect->frame == FLASH_FRAME) {
