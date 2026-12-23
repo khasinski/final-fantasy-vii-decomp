@@ -20,6 +20,7 @@
     "patymenu": "bc27de18d41f80769f10287c7a652fa9e8caf5ca",
     "dschange": "c7c37fcc0d0c536faf9bdc10084e15be9b2ba1a4",
     "chocobo": "d4601e3f2e76dc31f66286bb327e88835a4ac659",
+    "condor": "6575d901715bd3dd3f5009591e6986ebd209d6f0",
     "highway": "8744eec40ab9b4aaafc9008cd4dc8ff7ecfd6647",
     "jet": "5d06534ed5ef881b046b15094b3d4d3a7944c628",
     "magic_choco0": "9027f174423533e6f385f3b74d6cec65d8cf7546",
@@ -40,7 +41,6 @@
     "savemenu": "1f6ad6889966b6de37f7785329553d62b072d345",
     "shopmenu": "c70f685ebfd58e1b0a30b21b11bc4fdf79f49892",
     "statmenu": "0ef22556e391cc5c66c35a413985b3b897a31b67",
-    "condor": "6575d901715bd3dd3f5009591e6986ebd209d6f0",
     "world": "57fa9b445594d236e3bc57c21974d9e32bef2244",
     "magic_aeroga": "e0c0d302502abe8c01b8e29239afce89ba349081",
     "magic_alex": "3f976b133b15de76ca3e28eb56bfd4dfa1a70d74",
@@ -1606,6 +1606,104 @@
         "g_ChocoboUnkF5124": "0x800f59e0",
         "memcpy": "0x80042ca8",
         "srand": "0x80042cc8"
+      }
+    },
+    "src/retail/condor/line_step.c": {
+      "size": 940,
+      "addresses": {
+        ".text": "0x800a7184",
+        "CondorProcessCursorPad": "0x800ab658",
+        "g_CondorAutoMoveActive": "0x8012c448",
+        "g_CondorAutoPad": "0x8012c3fc",
+        "g_CondorLineDx": "0x8012c5b0",
+        "g_CondorLineDy": "0x8012c5b4",
+        "g_CondorLineErrX": "0x8012c5b8",
+        "g_CondorLineErrY": "0x8012c5bc",
+        "g_CondorLineSignX": "0x8012c5c0",
+        "g_CondorLineSignY": "0x8012c5c4",
+        "g_CondorLineStepAbsX": "0x8012c5a8",
+        "g_CondorLineStepAbsY": "0x8012c5ac",
+        "g_CondorLineStepX": "0x8012c5a0",
+        "g_CondorLineStepY": "0x8012c5a4"
+      }
+    },
+    "src/retail/condor/nearest_overlap.c": {
+      "size": 484,
+      "addresses": {
+        ".text": "0x800a2068",
+        "g_CondorHitList": "0x8012b7b8",
+        "g_CondorOverlapCount": "0x8012b8b8",
+        "g_CondorUnits": "0x800be91c"
+      }
+    },
+    "src/retail/condor/stage_phase.c": {
+      "size": 720,
+      "addresses": {
+        ".text": "0x800a4ad8",
+        "g_CondorBufDirty0": "0x8012c4dc",
+        "g_CondorBufDirty1": "0x8012c4e0",
+        "g_CondorBufIdx": "0x8012c44c",
+        "g_CondorNextPhase": "0x8012c4d8",
+        "g_CondorPhase": "0x8012c4e4",
+        "g_CondorStageBufs": "0x80121f48"
+      }
+    },
+    "src/retail/condor/tint_red.c": {
+      "size": 352,
+      "addresses": {
+        ".text": "0x800b2d6c",
+        "g_CondorBufIdx": "0x8012c44c",
+        "g_CondorTerrainTriCount": "0x8012c3c8",
+        "g_CondorTerrainTris": "0x8012c3c4"
+      }
+    },
+    "src/retail/condor/unit_menu.c": {
+      "size": 244,
+      "addresses": {
+        ".rodata": "0x800a0148",
+        ".text": "0x800ab564",
+        "g_CondorCmd0": "0x8012c5cc",
+        "g_CondorCmd1": "0x8012c5d0",
+        "g_CondorCmdCount": "0x8012c5c8",
+        "g_CondorCurUnit": "0x8012c478",
+        "g_CondorUnits": "0x800be8dc"
+      }
+    },
+    "src/retail/condor/unit_target.c": {
+      "size": 752,
+      "addresses": {
+        ".rodata": "0x800a0180",
+        ".text": "0x800ad230",
+        "CondorDirToAngle": "0x800a7530",
+        "CondorExecUnitCmd": "0x800ad520",
+        "g_CondorCmd0": "0x8012c5cc",
+        "g_CondorCmd1": "0x8012c5d0",
+        "g_CondorCmd2": "0x8012c5d4",
+        "g_CondorCmdCount": "0x8012c5c8",
+        "g_CondorCurUnit": "0x8012c478",
+        "g_CondorCursor": "0x8012c408",
+        "g_CondorLineDx": "0x8012c5b0",
+        "g_CondorLineDy": "0x8012c5b4",
+        "g_CondorLineErrX": "0x8012c5b8",
+        "g_CondorLineErrY": "0x8012c5bc",
+        "g_CondorLineSignX": "0x8012c5c0",
+        "g_CondorLineSignY": "0x8012c5c4",
+        "g_CondorLineStepX": "0x8012c5a0",
+        "g_CondorLineStepY": "0x8012c5a4",
+        "g_CondorMenuCursor": "0x8012c540"
+      }
+    },
+    "src/retail/condor/window_clut.c": {
+      "size": 552,
+      "addresses": {
+        ".text": "0x800a2b40",
+        "AddPrim": "0x8004667c",
+        "GetClut": "0x8004651c",
+        "g_CondorCurBuf": "0x80129f90",
+        "g_CondorScrollX": "0x8012c490",
+        "g_CondorScrollY": "0x8012c494",
+        "g_CondorTileBufs": "0x80120c88",
+        "g_CondorWindows": "0x8010bbf0"
       }
     },
     "src/retail/highway/buffer_pal.c": {

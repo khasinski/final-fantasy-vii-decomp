@@ -20,6 +20,7 @@
     "patymenu": "966dc77e3454216b65608f1e8d18f3ba9f5d8c2d",
     "dschange": "05dba755f456683e0c9f1677b51376f44c8fc1d9",
     "chocobo": "1a97d524d7e3e9a1bbe1d124ded1053750db881c",
+    "condor": "9d4881001fcf92cb71c347fac638e5bdc1b6fbff",
     "highway": "2691ccef2a8126926d029bff02ffdbc14b62d14b",
     "jet": "50f4350f76135c63fa057c997eca273c149ef5fe",
     "magic_choco0": "2bca2f35295e9b67197386169603c1250f0b699d",
@@ -40,7 +41,6 @@
     "namemenu": "8d4ae4b0819a2238df14d81545809b79aded2e91",
     "shopmenu": "6f906c1e48b4ab4e5b4dab8296eb70d58c571a26",
     "statmenu": "f2b14b7ce4bdaca418fc4477bf8c088475e2e5c8",
-    "condor": "9d4881001fcf92cb71c347fac638e5bdc1b6fbff",
     "world": "e6496e1fd2938c96937a183cca7af760f135c291",
     "magic_aeroga": "9f5eeeceff178261aa421fad040a4908f1f868fb",
     "magic_alex": "7bfd7d92e641f032d619c7118674487a1a567765",
@@ -1580,6 +1580,104 @@
         "g_ChocoboState2": "0x800f5050",
         "g_ChocoboTrackHolder": "0x800f508c",
         "srand": "0x80042cac"
+      }
+    },
+    "src/retail/condor/line_step.c": {
+      "size": 940,
+      "addresses": {
+        ".text": "0x800a71d8",
+        "CondorProcessCursorPad": "0x800ab6b0",
+        "g_CondorAutoMoveActive": "0x8012c3ec",
+        "g_CondorAutoPad": "0x8012c3a0",
+        "g_CondorLineDx": "0x8012c554",
+        "g_CondorLineDy": "0x8012c558",
+        "g_CondorLineErrX": "0x8012c55c",
+        "g_CondorLineErrY": "0x8012c560",
+        "g_CondorLineSignX": "0x8012c564",
+        "g_CondorLineSignY": "0x8012c568",
+        "g_CondorLineStepAbsX": "0x8012c54c",
+        "g_CondorLineStepAbsY": "0x8012c550",
+        "g_CondorLineStepX": "0x8012c544",
+        "g_CondorLineStepY": "0x8012c548"
+      }
+    },
+    "src/retail/condor/nearest_overlap.c": {
+      "size": 484,
+      "addresses": {
+        ".text": "0x800a2068",
+        "g_CondorHitList": "0x8012b75c",
+        "g_CondorOverlapCount": "0x8012b85c",
+        "g_CondorUnits": "0x800be8c0"
+      }
+    },
+    "src/retail/condor/stage_phase.c": {
+      "size": 720,
+      "addresses": {
+        ".text": "0x800a4b2c",
+        "g_CondorBufDirty0": "0x8012c480",
+        "g_CondorBufDirty1": "0x8012c484",
+        "g_CondorBufIdx": "0x8012c3f0",
+        "g_CondorNextPhase": "0x8012c47c",
+        "g_CondorPhase": "0x8012c488",
+        "g_CondorStageBufs": "0x80121eec"
+      }
+    },
+    "src/retail/condor/tint_red.c": {
+      "size": 352,
+      "addresses": {
+        ".text": "0x800b2d18",
+        "g_CondorBufIdx": "0x8012c3f0",
+        "g_CondorTerrainTriCount": "0x8012c36c",
+        "g_CondorTerrainTris": "0x8012c368"
+      }
+    },
+    "src/retail/condor/unit_menu.c": {
+      "size": 244,
+      "addresses": {
+        ".rodata": "0x800a0148",
+        ".text": "0x800ab5bc",
+        "g_CondorCmd0": "0x8012c570",
+        "g_CondorCmd1": "0x8012c574",
+        "g_CondorCmdCount": "0x8012c56c",
+        "g_CondorCurUnit": "0x8012c41c",
+        "g_CondorUnits": "0x800be880"
+      }
+    },
+    "src/retail/condor/unit_target.c": {
+      "size": 752,
+      "addresses": {
+        ".rodata": "0x800a0180",
+        ".text": "0x800ad288",
+        "CondorDirToAngle": "0x800a7584",
+        "CondorExecUnitCmd": "0x800ad578",
+        "g_CondorCmd0": "0x8012c570",
+        "g_CondorCmd1": "0x8012c574",
+        "g_CondorCmd2": "0x8012c578",
+        "g_CondorCmdCount": "0x8012c56c",
+        "g_CondorCurUnit": "0x8012c41c",
+        "g_CondorCursor": "0x8012c3ac",
+        "g_CondorLineDx": "0x8012c554",
+        "g_CondorLineDy": "0x8012c558",
+        "g_CondorLineErrX": "0x8012c55c",
+        "g_CondorLineErrY": "0x8012c560",
+        "g_CondorLineSignX": "0x8012c564",
+        "g_CondorLineSignY": "0x8012c568",
+        "g_CondorLineStepX": "0x8012c544",
+        "g_CondorLineStepY": "0x8012c548",
+        "g_CondorMenuCursor": "0x8012c4e4"
+      }
+    },
+    "src/retail/condor/window_clut.c": {
+      "size": 552,
+      "addresses": {
+        ".text": "0x800a2b40",
+        "AddPrim": "0x80046660",
+        "GetClut": "0x80046500",
+        "g_CondorCurBuf": "0x80129f34",
+        "g_CondorScrollX": "0x8012c434",
+        "g_CondorScrollY": "0x8012c438",
+        "g_CondorTileBufs": "0x80120c2c",
+        "g_CondorWindows": "0x8010bb94"
       }
     },
     "src/retail/highway/buffer_pal.c": {
