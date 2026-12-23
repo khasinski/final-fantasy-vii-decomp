@@ -221,6 +221,18 @@ src/retail/world/world_tables.c
 src/retail/world/world_ui_tables.c
 
 # Data of the MAGIC effects. The first Japanese release has some at other addresses.
+src/PREVIEWS/overlays/magic_barrier/barrier.c
+src/PREVIEWS/overlays/magic_brizad/brizad.c
+src/PREVIEWS/overlays/magic_brizara/brizara.c
+src/PREVIEWS/overlays/magic_choco0/choco0.c
+src/PREVIEWS/overlays/magic_faira/faira.c
+src/PREVIEWS/overlays/magic_fire/fire.c
+src/PREVIEWS/overlays/magic_lv5deth/lv5deth.c
+src/PREVIEWS/overlays/magic_mabaria/mabaria.c
+src/PREVIEWS/overlays/magic_refrec/refrec.c
+src/PREVIEWS/overlays/magic_sennkoku/sennkoku.c
+src/PREVIEWS/overlays/magic_thunder/thunder.c
+src/PREVIEWS/overlays/magic_thundera/thundera.c
 src/retail/magic_aeroga/aeroga_data.c 0x801B0A64
 src/retail/magic_alex/alex_anims.c 0x801DEA3C
 src/retail/magic_alex/alex_data.c 0x801EE0A0
@@ -246,10 +258,12 @@ src/retail/magic_beata/beata_data.c 0x801C2C2C
 src/retail/magic_berserk/berserk_data.c 0x801D106C
 src/retail/magic_bio/bio_data.c 0x801B7728
 src/retail/magic_bioga1/bioga1_data.c 0x801E1BB0
+src/retail/magic_bioga1/bioga1_tables.c 0x801DDD88
 src/retail/magic_bioga2/bioga2_data.c 0x801E361C
 src/retail/magic_biora/biora_data.c 0x801CCAC8
 src/retail/magic_blaster/blaster_data.c 0x801D9618
 src/retail/magic_blaver/blaver_data.c 0x801BE628
+src/retail/magic_blaver/blaver_vars.c 0x801B15A0
 src/retail/magic_boost/boost_anims.c 0x801B852C
 src/retail/magic_boost/boost_data.c 0x801BA264
 src/retail/magic_brand/brand_anims.c 0x801B4F58
@@ -321,11 +335,12 @@ src/retail/magic_energy/energy_data_jp.c 0x801D6CC0
 src/retail/magic_energy/energy_data.c 0x801D6E20
 src/retail/magic_erave/erave_anims.c 0x801CA3B8
 src/retail/magic_erave/erave_data.c 0x801D1340
+src/retail/magic_escape/escape_data.c 0x801B0EB8
 src/retail/magic_esna/esna_data.c 0x801B4814
 src/retail/magic_faiga/faiga_anims.c 0x801C9060
 src/retail/magic_faiga/faiga_data.c 0x801CAFAC
 src/retail/magic_flame/flame_anims.c 0x801BD3AC
-src/retail/magic_flame/flame_data.c 0x801BD850
+src/retail/magic_flame/flame_data.c 0x801BD84C
 src/retail/magic_flea/flea_anims.c 0x801D1758
 src/retail/magic_flea/flea_data.c 0x801D34D0
 src/retail/magic_freeze/freeze_anims.c 0x801D1900
@@ -340,6 +355,7 @@ src/retail/magic_fullcare/fullcare_data.c 0x801C48FC
 src/retail/magic_gaisei/gaisei_anims_jp.c 0x801BCCE8
 src/retail/magic_gaisei/gaisei_data_jp.c 0x801BE878
 src/retail/magic_gaisei/gaisei_tables_jp.c 0x801BE828
+src/retail/magic_gaisei/gaisei_smokes_jp.c 0x801B0000
 src/retail/magic_gaisei/gaisei_anims.c 0x801BD1D8
 src/retail/magic_gaisei/gaisei_data.c 0x801BED68
 src/retail/magic_gaisei/gaisei_tables.c 0x801BED18
@@ -592,7 +608,7 @@ src/retail/magic_siva/siva_data.c 0x801F037C
 src/retail/magic_siva/siva_vars.c 0x801F0008
 src/retail/magic_sldfang/sldfang_anims.c 0x801B9178
 src/retail/magic_sldfang/sldfang_data.c 0x801BCDAC
-src/retail/magic_sldfang/sldfang_vars.c 0x801BCC5C
+src/retail/magic_sldfang/sldfang_vars.c 0x801BCC3C
 src/retail/magic_slipl/slipl_data.c 0x801B8E34
 src/retail/magic_slow/slow_data.c 0x801BA864
 src/retail/magic_smkball/smkball_data.c 0x801B6350
