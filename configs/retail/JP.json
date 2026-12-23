@@ -32,6 +32,7 @@
     "shopmenu": "bdbce3e411d8b9981ccda716e4d09b38d6ccd0b3",
     "statmenu": "ae4037f7110491c8d5d9b0900eefacf0c2e0bab4",
     "dschange": "ed92a15f89b06ce276fb05fb2421d489facb0169",
+    "chocobo": "7936d654ddb273c78ae396a83c4ec7458a32d074",
     "jet": "b3f3e21ad4e230e8ec5685600a7aefbf753841dc",
     "snobo": "078a1981594b97b443615874b58471a163644bb7",
     "snobo2": "85a2df18f3e823bc24170b4c656be3874e04f349",
@@ -39,7 +40,6 @@
     "highway": "37fcd4f13a8b560869c51abd052dd37d250dd0ae",
     "batini": "fdddd4b1787754814553e7415ba3dba97b7d7639",
     "batres": "48f84b83cc543abc4ff8ab26cd2dccc8122daf2e",
-    "chocobo": "7936d654ddb273c78ae396a83c4ec7458a32d074",
     "condor": "9f66f70e2173b00875f2965d4cf9c5b8079cfffe",
     "world": "7d156b39e9bf4ee2a4a560c5f3bd5953080bd3f8",
     "magic_aeroga": "1e5da44641438ac47f94a5dd9a2757e1a8f3099a",
@@ -2836,6 +2836,37 @@
         "g_AkaoCmd": "0x80098798"
       }
     },
+    "src/retail/chocobo/angle_jp.c": {
+      "size": 344,
+      "addresses": {
+        ".text": "0x800a8964",
+        "VectorNormal": "0x80039e3c",
+        "g_ChocoboAtanTable": "0x800b26c0"
+      }
+    },
+    "src/retail/chocobo/camera_jp.c": {
+      "size": 96,
+      "addresses": {
+        ".text": "0x800a8904",
+        "g_ChocoboTrackHolder": "0x800f5058"
+      }
+    },
+    "src/retail/chocobo/init_jp.c": {
+      "size": 204,
+      "addresses": {
+        ".text": "0x800a17ec",
+        "AkaoExec": "0x8002d8d8",
+        "g_AkaoCmd": "0x80098798"
+      }
+    },
+    "src/retail/chocobo/track_jp.c": {
+      "size": 376,
+      "addresses": {
+        ".text": "0x800a2980",
+        "g_ChocoboCurBuf": "0x800f5054",
+        "g_ChocoboTrackHolder": "0x800f5058"
+      }
+    },
     "src/retail/jet/award_jp.c": {
       "size": 1244,
       "addresses": {
@@ -3527,6 +3558,21 @@
         "ratan2": "0x8003c9cc"
       }
     },
+    "src/retail/submar/cam_preset.c": {
+      "size": 612,
+      "addresses": {
+        ".text": "0x800a7ad0",
+        "g_SubCam": "0x800ae058",
+        "g_SubCamCurFov": "0x800acb60",
+        "g_SubCamInterp": "0x801d631c",
+        "g_SubCamParam0": "0x800ae13c",
+        "g_SubCamParam1": "0x800ae140",
+        "g_SubCamParam2": "0x800ae14c",
+        "g_SubCamParam3": "0x800ae150",
+        "g_SubCamParam4": "0x800ae154",
+        "g_SubCamPresets": "0x800adf24"
+      }
+    },
     "src/retail/submar/hud.c": {
       "size": 156,
       "addresses": {
@@ -3554,6 +3600,25 @@
         "g_SubHudOt": "0x801d8f18",
         "g_SubHudPrims": "0x800adce8",
         "g_SubOverlayPrims": "0x800add88"
+      }
+    },
+    "src/retail/submar/map_init.c": {
+      "size": 316,
+      "addresses": {
+        ".text": "0x800a2e54",
+        "g_SubHeightData": "0x800b056c",
+        "g_SubMapCells": "0x800b665c",
+        "g_SubSeaLevel": "0x800b1570"
+      }
+    },
+    "src/retail/submar/torpedoes_init.c": {
+      "size": 296,
+      "addresses": {
+        ".text": "0x800aa81c",
+        "g_SubTorpedoCount": "0x800ae138",
+        "g_SubTorpedoModelA": "0x800b1584",
+        "g_SubTorpedoModelB": "0x800b1590",
+        "g_SubTorpedoes": "0x800f667c"
       }
     },
     "src/retail/submar/trail.c": {
@@ -8698,6 +8763,199 @@
             "SAVEMENU_Title": [
               8520,
               508
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/chocobo/bet_jp.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800ab444",
+            "Savemap": "0x8009ae7c",
+            "g_ChocoboBetSlots": "0x800b7464",
+            "g_ChocoboBonusFlag": "0x800b7460",
+            "g_ChocoboBuffers": "0x800b7a48",
+            "g_ChocoboGilPtr": "0x800f500c",
+            "g_ChocoboPadState": "0x800b7514",
+            "g_ChocoboPrizeIndices": "0x800b7440",
+            "g_ChocoboPrizePtr": "0x800b743c",
+            "g_ChocoboPrizeTableA": "0x800b237c",
+            "g_ChocoboPrizeTableB": "0x800b23d0",
+            "g_ChocoboPrizeTableC": "0x800b2410",
+            "g_ChocoboPrizeTableS": "0x800b2320",
+            "g_ChocoboTrackHolder": "0x800f5058",
+            "rand": "0x80042b48"
+          },
+          "functions": {
+            "ChocoboSetPrizeTable": [
+              0,
+              1720
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800ad150",
+            "SysMenuDrawString": "0x80026da0",
+            "DrawPrim": "0x8004407c",
+            "GetTPage": "0x8004630c",
+            "SetDrawEnv": "0x80044860",
+            "g_ChocoboCurBuf": "0x800f5054",
+            "g_ChocoboEventState": "0x800f5020",
+            "g_ChocoboFadeAlpha": "0x800b74f8",
+            "g_ChocoboFadePoly": "0x800b1504"
+          },
+          "functions": {
+            "ChocoboDrawText": [
+              1720,
+              48
+            ],
+            "ChocoboDrawFade": [
+              1768,
+              308
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/chocobo/main_jp.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".rodata": "0x800a0000",
+            ".text": "0x800a02d0",
+            "AkaoExec": "0x8002d8d8",
+            "ChocoboBetMenu": "0x800a9da8",
+            "ChocoboBetResult": "0x800ac5a0",
+            "ChocoboDrawFade": "0x800ad838",
+            "ChocoboDrawHud": "0x800a8abc",
+            "ChocoboDrawTrackProps": "0x800a1264",
+            "ChocoboDrawTrackSegments": "0x800a2af8",
+            "ChocoboDrawTrackTris": "0x800a2980",
+            "ChocoboInit": "0x800a18b8",
+            "ChocoboInitMusic": "0x800a17ec",
+            "ChocoboModelQueueDraw": "0x800ae584",
+            "ChocoboModelTransform": "0x800af16c",
+            "ChocoboRaceInit": "0x800a1638",
+            "ChocoboResetRacerColors": "0x800a1584",
+            "ChocoboSelectRacerAtSegment": "0x800a6cb4",
+            "ChocoboSetupRacers": "0x800a34a8",
+            "ChocoboUpdateCameraAndEvents": "0x800a7dd8",
+            "ChocoboUpdateRanking": "0x800a45dc",
+            "ClearImage": "0x80043d0c",
+            "ClearOTag": "0x80043f2c",
+            "ClearOTagR": "0x80043fe4",
+            "DrawOTag": "0x800440dc",
+            "DrawSync": "0x80043b78",
+            "InputReadPadsRaw": "0x8001c694",
+            "PutDispEnv": "0x8004424c",
+            "PutDrawEnv": "0x80044150",
+            "Savemap": "0x8009ae7c",
+            "VSync": "0x8003cc8c",
+            "g_AkaoCmd": "0x80098798",
+            "g_ChocoboBuffers": "0x800b7a48",
+            "g_ChocoboCurBuf": "0x800f5054",
+            "g_ChocoboDrawQueue": "0x800f5080",
+            "g_ChocoboEventState": "0x800f5020",
+            "g_ChocoboFadeAlpha": "0x800b74f8",
+            "g_ChocoboGpuPtr": "0x800b66c0",
+            "g_ChocoboModeFlags": "0x800b7a28",
+            "g_ChocoboModelTable": "0x800b12a4",
+            "g_ChocoboPadState": "0x800b7514",
+            "g_ChocoboRacerVisible": "0x800b7548",
+            "g_ChocoboRacers": "0x800b75ac",
+            "g_ChocoboSegments": "0x800b74e4",
+            "g_ChocoboTexBuf": "0x80076efc",
+            "g_ChocoboTrackHolder": "0x800f5058",
+            "g_ChocoboUnk7478": "0x800b745c",
+            "g_ChocoboWorldMatrix": "0x800b7528"
+          },
+          "functions": {
+            "MINI_Chocobo": [
+              0,
+              3988
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800a03c4",
+            "ChocoboModelTransform": "0x800af16c",
+            "PopMatrix": "0x8003ac88",
+            "PushMatrix": "0x8003abe8",
+            "g_ChocoboDrawQueue": "0x800f5080",
+            "g_ChocoboModelTable": "0x800b12a4",
+            "g_ChocoboSegments": "0x800b74e4",
+            "g_ChocoboTrackHolder": "0x800f5058",
+            "g_ChocoboWorldMatrix": "0x800b7528",
+            "g_ChocoboRacers": "0x800b75ac"
+          },
+          "functions": {
+            "ChocoboDrawTrackPropRange": [
+              3988,
+              556
+            ],
+            "ChocoboResetRacerColors": [
+              4544,
+              180
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/chocobo/racer_jp.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".rodata": "0x800a0034",
+            ".text": "0x800a3304",
+            "g_ChocoboRacers": "0x800b75ac",
+            "g_ChocoboTrackHolder": "0x800f5058",
+            "rand": "0x80042b48"
+          },
+          "functions": {
+            "ChocoboApplyItemEffect": [
+              0,
+              420
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800a4438",
+            "ChocoboUpdateRacer": "0x800a499c",
+            "ChocoboUpdateRacerAi": "0x800a6f68",
+            "g_ChocoboLastRacerId": "0x800b7330",
+            "g_ChocoboModeFlags": "0x800b7a28",
+            "g_ChocoboRacers": "0x800b75ac"
+          },
+          "functions": {
+            "ChocoboUpdateRanking": [
+              420,
+              960
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800a6488",
+            "ChocoboCalcAngle": "0x800a8964",
+            "VectorNormal": "0x80039e3c",
+            "g_ChocoboRacers": "0x800b75ac",
+            "g_ChocoboSegments": "0x800b74e4",
+            "g_ChocoboTrackHolder": "0x800f5058",
+            "g_ChocoboSegCount": "0x800b74e0"
+          },
+          "functions": {
+            "ChocoboSelectRacer": [
+              1380,
+              712
+            ],
+            "ChocoboSelectRacerAtSegment": [
+              2092,
+              692
             ]
           }
         }

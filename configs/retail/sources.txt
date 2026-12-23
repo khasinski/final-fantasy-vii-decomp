@@ -86,6 +86,17 @@ src/PREVIEWS/overlays/shopmenu/shopmenu.c
 src/PREVIEWS/overlays/statmenu/statmenu.c
 src/retail/battle/battle_queue.c
 src/retail/dschange/retail.c
+src/retail/chocobo/angle_jp.c
+src/retail/chocobo/bet_jp.c
+src/retail/chocobo/camera_jp.c
+src/retail/chocobo/draw_prizes.c
+src/retail/chocobo/init_jp.c
+src/retail/chocobo/init_o0.c
+src/retail/chocobo/init_pal.c
+src/retail/chocobo/load_o0.c
+src/retail/chocobo/main_jp.c
+src/retail/chocobo/racer_jp.c
+src/retail/chocobo/track_jp.c
 src/retail/highway/buffer_pal.c
 src/retail/jet/award_jp.c
 src/retail/jet/buffer_pal.c
@@ -156,8 +167,11 @@ src/retail/snobo2/spin.c
 src/retail/snobo2/spray.c
 src/retail/snobo2/steer.c
 src/retail/snobo2/surface.c
+src/retail/submar/cam_preset.c
 src/retail/submar/hud.c
 src/retail/submar/hud_layers.c
+src/retail/submar/map_init.c
+src/retail/submar/torpedoes_init.c
 src/retail/submar/trail.c
 src/retail/submar/waypoints.c
 # Retail reference checkout 33ce78c94021b2e1705785347da58a2ca30ba705 (SKIP_ASM)

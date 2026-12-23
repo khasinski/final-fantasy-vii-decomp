@@ -2300,6 +2300,21 @@
         "ratan2": "0x8003cc1c"
       }
     },
+    "src/retail/submar/cam_preset.c": {
+      "size": 612,
+      "addresses": {
+        ".text": "0x800a7d60",
+        "g_SubCam": "0x800ae914",
+        "g_SubCamCurFov": "0x800ad40c",
+        "g_SubCamInterp": "0x801ba30c",
+        "g_SubCamParam0": "0x800aea00",
+        "g_SubCamParam1": "0x800aea04",
+        "g_SubCamParam2": "0x800aea10",
+        "g_SubCamParam3": "0x800aea14",
+        "g_SubCamParam4": "0x800aea18",
+        "g_SubCamPresets": "0x800ae7e0"
+      }
+    },
     "src/retail/submar/hud.c": {
       "size": 156,
       "addresses": {
@@ -2327,6 +2342,25 @@
         "g_SubHudOt": "0x801bcf08",
         "g_SubHudPrims": "0x800ae5a4",
         "g_SubOverlayPrims": "0x800ae644"
+      }
+    },
+    "src/retail/submar/map_init.c": {
+      "size": 316,
+      "addresses": {
+        ".text": "0x800a2e7c",
+        "g_SubHeightData": "0x800b0e5c",
+        "g_SubMapCells": "0x800b5f4c",
+        "g_SubSeaLevel": "0x800b1e60"
+      }
+    },
+    "src/retail/submar/torpedoes_init.c": {
+      "size": 296,
+      "addresses": {
+        ".text": "0x800aaff0",
+        "g_SubTorpedoCount": "0x800ae9fc",
+        "g_SubTorpedoModelA": "0x800b1e74",
+        "g_SubTorpedoModelB": "0x800b1e80",
+        "g_SubTorpedoes": "0x800f5f6c"
       }
     },
     "src/retail/submar/trail.c": {

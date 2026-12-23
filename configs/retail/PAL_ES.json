@@ -19,6 +19,7 @@
     "magic_thundera": "878d417d97ec2d6f476489c9045a4b755fecf099",
     "patymenu": "5c94ab6e8cb0d1f77a7d8ae23bf410acd4a753dc",
     "dschange": "06b7b5e7bca8311be7401f6e0d5b91a1dd83c27c",
+    "chocobo": "9fc33becea3f93cdffef6e2a5c64b6cf4b8d048e",
     "highway": "210aac084222269931854941263ad01e617fb4ad",
     "jet": "924439e2f04cbe5c01a751300c6082056b2522f5",
     "magic_choco0": "55ba67433f14c03627ff70aa24d8e693b5590b37",
@@ -27,7 +28,6 @@
     "submar": "25b43776ba12c582770c9861b3fbf543c86f202d",
     "batini": "e40514c5a788335f55514ba50483e852bd1001de",
     "batres": "c8122e1903fe51783a3182f37eeec50e3801d2e4",
-    "chocobo": "9fc33becea3f93cdffef6e2a5c64b6cf4b8d048e",
     "brom": "fe1ffe1ea87eaa1505bb0b521dcc00fa2da53ec3",
     "cnfgmenu": "d59b8b454113f59a23c1209451bc8da5fa0611b7",
     "ending": "b2eb92c3d169b9068554b4060271d9aba10a7637",
@@ -1539,6 +1539,75 @@
         "g_AkaoCmd": "0x8009a0cc"
       }
     },
+    "src/retail/chocobo/draw_prizes.c": {
+      "size": 664,
+      "addresses": {
+        ".text": "0x800adddc",
+        "ChocoboDrawText": "0x800ae074",
+        "GetTPage": "0x8004641c",
+        "g_ChocoboCurBuf": "0x800f5930",
+        "g_ChocoboPrimCount": "0x800f58f0",
+        "g_ChocoboPrizeIndices": "0x800b7d18",
+        "g_ChocoboPrizeNames": "0x800b2ca8"
+      }
+    },
+    "src/retail/chocobo/init_o0.c": {
+      "size": 2984,
+      "addresses": {
+        ".text": "0x800a1630",
+        "AkaoExec": "0x8002da88",
+        "ChocoboInitModels": "0x800a21d8",
+        "ChocoboInitTrackProps": "0x800aa0d8",
+        "ChocoboLoadTextures": "0x800a3144",
+        "ChocoboLoadTrackData": "0x800a2e38",
+        "ClearImage": "0x80043e1c",
+        "ClearOTag": "0x8004403c",
+        "ClearOTagR": "0x800440f4",
+        "GetClut": "0x800464e4",
+        "GetTPage": "0x8004641c",
+        "InputReadPadsRaw": "0x8001c824",
+        "PutDispEnv": "0x8004435c",
+        "PutDrawEnv": "0x80044260",
+        "Savemap": "0x8009c7ac",
+        "SetBackColor": "0x8003b52c",
+        "SetDefDispEnv": "0x800437ac",
+        "SetDefDrawEnv": "0x800436ec",
+        "SetDispMask": "0x80043bec",
+        "SetGeomOffset": "0x8003b56c",
+        "SetGeomScreen": "0x8003b58c",
+        "SetPolyF4": "0x80046798",
+        "SetPolyFT4": "0x800467ac",
+        "SetSemiTrans": "0x800466f8",
+        "VSync": "0x8003cd8c",
+        "g_ChocoboAkaoCmd": "0x8009a0cc",
+        "g_ChocoboBonusFlag": "0x800b7d38",
+        "g_ChocoboBssEnd": "0x800f58ec",
+        "g_ChocoboBssStart": "0x800b7dec",
+        "g_ChocoboBuffers": "0x800b8324",
+        "g_ChocoboClearRect": "0x800a0018",
+        "g_ChocoboEventState": "0x800f58fc",
+        "g_ChocoboFadeAlpha": "0x800b7dd0",
+        "g_ChocoboGaugeTemplateA": "0x800b1b54",
+        "g_ChocoboGaugeTemplateB": "0x800b1b7c",
+        "g_ChocoboModeFlags": "0x800b8304",
+        "g_ChocoboModelHolder": "0x800b1b10",
+        "g_ChocoboPadState": "0x800b7dec",
+        "g_ChocoboRacers": "0x800b7e88",
+        "g_ChocoboSegCount": "0x800b7db8",
+        "g_ChocoboSegments": "0x800b7dbc",
+        "g_ChocoboState0": "0x800f58f4",
+        "g_ChocoboState1": "0x800f58f6",
+        "g_ChocoboState2": "0x800f58f8",
+        "g_ChocoboTrackHolder": "0x800f5934",
+        "g_ChocoboUnk7478": "0x800b7d34",
+        "g_ChocoboUnk74F8": "0x800b7db4",
+        "g_ChocoboUnk7594": "0x800b7e50",
+        "g_ChocoboUnk759C": "0x800b7e58",
+        "g_ChocoboUnkF5124": "0x800f59e0",
+        "memcpy": "0x80042c70",
+        "srand": "0x80042c90"
+      }
+    },
     "src/retail/highway/buffer_pal.c": {
       "size": 460,
       "addresses": {
@@ -2337,6 +2406,21 @@
         "ratan2": "0x8003cacc"
       }
     },
+    "src/retail/submar/cam_preset.c": {
+      "size": 612,
+      "addresses": {
+        ".text": "0x800a7d74",
+        "g_SubCam": "0x800aea04",
+        "g_SubCamCurFov": "0x800ad420",
+        "g_SubCamInterp": "0x801ba3fc",
+        "g_SubCamParam0": "0x800aeaf0",
+        "g_SubCamParam1": "0x800aeaf4",
+        "g_SubCamParam2": "0x800aeb00",
+        "g_SubCamParam3": "0x800aeb04",
+        "g_SubCamParam4": "0x800aeb08",
+        "g_SubCamPresets": "0x800ae8d0"
+      }
+    },
     "src/retail/submar/hud.c": {
       "size": 156,
       "addresses": {
@@ -2364,6 +2448,25 @@
         "g_SubHudOt": "0x801bcff8",
         "g_SubHudPrims": "0x800ae694",
         "g_SubOverlayPrims": "0x800ae734"
+      }
+    },
+    "src/retail/submar/map_init.c": {
+      "size": 316,
+      "addresses": {
+        ".text": "0x800a2e90",
+        "g_SubHeightData": "0x800b0f4c",
+        "g_SubMapCells": "0x800b603c",
+        "g_SubSeaLevel": "0x800b1f50"
+      }
+    },
+    "src/retail/submar/torpedoes_init.c": {
+      "size": 296,
+      "addresses": {
+        ".text": "0x800ab004",
+        "g_SubTorpedoCount": "0x800aeaec",
+        "g_SubTorpedoModelA": "0x800b1f64",
+        "g_SubTorpedoModelB": "0x800b1f70",
+        "g_SubTorpedoes": "0x800f605c"
       }
     },
     "src/retail/submar/trail.c": {
