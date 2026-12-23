@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_trainn/g_MagicTexture.inc"
 };
 
-s32 g_MagicShell[] = {
-#include "magic_trainn/g_MagicShell.inc"
+s32 g_MagicPyramid[] = {
+#include "magic_trainn/g_MagicPyramid.inc"
 };

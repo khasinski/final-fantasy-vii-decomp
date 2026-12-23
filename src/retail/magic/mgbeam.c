@@ -45,7 +45,7 @@ void MagicUpdatePath(void) {
         velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
         velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
             offset.vx = rcos((effect->frame << 9) + i * 0x555) >> 5;
             offset.vy = rsin((effect->frame << 9) + i * 0x555) >> 5;
             offset.vz = rand() % 100 - 50;

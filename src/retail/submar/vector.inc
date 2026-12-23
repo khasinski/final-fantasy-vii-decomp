@@ -70,14 +70,7 @@ static s32 SubNormalize(VECTOR* v) {
     gte_readzeros(zeros);
     zeros = (zeros >> 1) << 1;
     shift = (31 - zeros) / 2;
-    if (zeros == 32) {
-        xx = 0;
-    }
-    if (zeros < 24) {
-        xx >>= 24 - zeros;
-    } else {
-        xx <<= zeros - 24;
-    }
+    SUB_ROOT_PLACE(xx, zeros);
     factor = g_SubInvSqrt[xx - 64];
     gte_lddp(factor);
     xx = g_SubSqrt[xx - 64];

@@ -13,12 +13,12 @@ s32 g_SubTotalEnemyHp = 0;
 s32 g_SubUnusedWord0 = 0; // no code reads it
 s32 g_SubEnemiesFire = 1;
 #ifndef RETAIL_JP
-s16 g_SubMarkerSizes[8] = {12, 8, 7, 6, 5, 4, 3, 2}; // by the distance
+s16 g_SubMarkerSizes[SUB_MARKER_SIZES] = {12, 8, 7, 6, 5, 4, 3, 2}; // by the distance
 #endif
 
 SubTimInfo g_SubGaugeTimInfo = {0};
 SubTimInfo g_SubTextTimInfo = {0};
-s32 g_SubTubeTime = 96;
+s32 g_SubTubeTime = 96; // frames to load a tube of the player
 s32 g_SubUnusedWord1 = 1; // no code reads it
 s32 g_SubAlertVolume = 1;
 s32 g_SubUnusedWord2 = 0; // no code reads it

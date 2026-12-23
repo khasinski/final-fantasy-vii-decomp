@@ -18,8 +18,6 @@ typedef struct KnightModelSparkWork KnightModelSparkWork; // of knights_spark.c
 typedef struct KnightModelWork KnightModelWork; // of knights_model.c
 typedef struct KnightPillarWork KnightPillarWork; // of knights_pillar.c
 typedef struct KnightPortalWork KnightPortalWork; // of knights_portal.c
-typedef struct KnightScaleWork KnightScaleWork; // of knights_07.c
-typedef struct KnightShadowWork KnightShadowWork; // of knights_target.c
 typedef struct KnightShardWork KnightShardWork; // of knights_model_prims.c
 typedef struct KnightShiftWork KnightShiftWork; // of knights_model_prims.c
 typedef struct KnightSparkWork KnightSparkWork; // of knights_03.c
@@ -220,7 +218,7 @@ KnightPillarWork* g_MagicPillarWork = (KnightPillarWork*)getScratchAddr(0);
 KnightDebrisWork* g_MagicDebrisWork = (KnightDebrisWork*)getScratchAddr(0);
 s32 g_MagicDebrisAmount = 0;
 ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
-KnightShadowWork* g_MagicShadowWork = (KnightShadowWork*)getScratchAddr(0);
+KnightSpinWork* g_MagicShadowWork = (KnightSpinWork*)getScratchAddr(0);
 SVECTOR g_MagicSparkLine[3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
 KnightModelSparkWork* g_MagicSparkWork = (KnightModelSparkWork*)getScratchAddr(0);
 MATRIX g_MagicIdentity = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};

@@ -3,12 +3,24 @@
 
 #include <game.h>
 
-// What the roller coaster (JET) and the motorcycle game (HIGHWAY) have in common: ride_*.inc, and project.inc for their
-// assembly. The private header of the module sets before it includes this one:
-// RIDE_HIGHWAY       only in HIGHWAY, for the few lines that JET does not have
-// RIDE_NODES, RIDE_MODELS, RIDE_MODEL_IDS  sizes of the pools and of g_RideModelTable
-// RIDE_PROJECTION    distance of the screen from the eye
-// RIDE_PATH_X(x, dx) X of a place on a path, dx behind the point x of the file
+// What the roller coaster (JET) and the motorcycle game (HIGHWAY) have in common. Both overlays carry their own copy of
+// this code, compiled with different options. One source of each module includes each part:
+//   ride_nodes.inc    jet_node.c     highway_node.c      the models in the scene
+//   ride_models.inc   jet_model.c    highway_model.c     pools of models and triangles
+//   ride_frustum.inc  jet_collide.c  highway_collide.c   what is inside the picture
+//   ride_prims.inc    jet_buffer.c   highway.c           the primitives of a frame
+//   ride_path.inc     jet_object.c   highway_camera.c    places on a path
+// project.inc is the same for their assembly.
+//
+// jet_private.h and highway_private.h set these parameters before they include this header:
+//   RIDE_HIGHWAY         only set in HIGHWAY, whose copy has a few functions and fields more
+//   RIDE_NODES           number of nodes
+//   RIDE_MODELS          number of models that fit into the pool
+//   RIDE_MODEL_IDS       number of models in the data file
+//   RIDE_TRIANGLES, RIDE_TEXTURED_TRIS, RIDE_MODEL_INFO  the places in the data file
+//   RIDE_PROJECTION      distance of the screen from the eye
+//   RIDE_PATH_X(x, dx)   X of a place on a path, dx behind the point x of the file
+// They also define struct RidePrimBuffer, because each game needs other numbers of primitives.
 
 #define COPY_MATRIX(to, from)                                                                                          \
     (to)->m[0][0] = (from)->m[0][0];                                                                                   \
@@ -95,8 +107,10 @@ typedef struct {
 } RideModelInfo; // size: 0x14, in HIGHWAY 0x18
 
 // ride_nodes.inc
-extern RideNode g_RideNodeListHeads[10];
-extern RideNode g_RideNodeListTails[10];
+#define RIDE_NODE_DEPTHS 10
+
+extern RideNode g_RideNodeListHeads[RIDE_NODE_DEPTHS];
+extern RideNode g_RideNodeListTails[RIDE_NODE_DEPTHS];
 extern RideNode g_RideNodePool[RIDE_NODES];
 extern s16 g_RideNodeFreeList[RIDE_NODES];
 extern s16 g_RideNextFreeNode;
@@ -136,7 +150,7 @@ RideTexturedTriangle* RideTexturedTrisAlloc(s32 count);
 // ride_frustum.inc
 extern VECTOR g_RideLeftPlaneNormal;
 extern VECTOR g_RideRightPlaneNormal;
-extern s32 g_RideLeftPlaneInsideRef;
+extern s32 g_RideLeftPlaneInsideRef; // Its sign is that of the points inside, like the next one.
 extern s32 g_RideRightPlaneInsideRef;
 extern s32 g_RideLeftPlaneDistance;
 extern s32 g_RideRightPlaneDistance;
@@ -146,11 +160,17 @@ extern s32 g_RideRightNormalLength;
 void RideFrustumInit(void);
 s32 RideVectorInsidePlanes(VECTOR* point);
 s32 RideSVectorInsidePlanes(SVECTOR* point);
-s32 RideLeftPlaneHalfSpace(s32 x, s32 y, s32 z);
-s32 RideRightPlaneHalfSpace(s32 x, s32 y, s32 z);
+s32 RideLeftPlaneSide(s32 x, s32 y, s32 z);
+s32 RideRightPlaneSide(s32 x, s32 y, s32 z);
 s32 RideSphereInsidePlanes(VECTOR* center, s16 radius);
 s32 RideSphereInsideLeftPlane(s32 x, s32 y, s32 z, s16 radius);
 s32 RideSphereInsideRightPlane(s32 x, s32 y, s32 z, s16 radius);
+
+// ride_prims.inc
+typedef struct RidePrimBuffer RidePrimBuffer;
+
+void RidePrimsInit(RidePrimBuffer* prims);
+void RidePrimCursorsReset(RidePrimBuffer* prims);
 
 // ride_path.inc
 void RidePathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ);

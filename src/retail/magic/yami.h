@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-#define OPEN_FRAMES 10 // of the mouth
+#define FIN_FRAMES 10 // models of the missile, from the folded to the unfolded fins
 
 typedef struct {
     s16 startFrame;
@@ -19,7 +19,7 @@ typedef struct {
 } MagicDarkEffect;
 
 extern MagicDarkEffect g_BattleEffectSlots[];
-extern s32* g_MagicMouthModels[OPEN_FRAMES];
+extern s32* g_MagicMissileModels[FIN_FRAMES];
 
 void MagicDrawPuff(void);
 

@@ -7,8 +7,6 @@
 
 #define TILE_SIZE(w, h) ((h) << 16 | (w))
 
-typedef struct KnightShardWork KnightShardWork; // of knights_model_prims.c
-typedef struct KnightShatterWork KnightShatterWork; // of knights_shatter.c
 typedef struct KnightTunnelWork KnightTunnelWork; // of knights_tunnel.c
 
 extern s32 g_KnightsTunnelAModel[];
@@ -73,14 +71,14 @@ KnightTunnel g_MagicTunnelPulse = {{0xF0, 0x80, 0x00, 0x00}, {0, 2048, 0}, {0, 0
     0, -3693, 3, 0, 0};
 KnightTunnelCore g_MagicCorePulse = {{0, 0, 0}, {32, 16, 5}, 36, 254, 75, 0};
 KnightTunnelCore g_MagicCoreLast = {{0, 0, 0}, {136, 68, 17}, 108, 198, 15, 1};
-KnightShardWork* g_MagicShardWaveWork = (KnightShardWork*)getScratchAddr(192);
-KnightShardWork* g_MagicShardFlyWork = (KnightShardWork*)getScratchAddr(192);
+KnightScaleWork* g_MagicShardWaveWork = (KnightScaleWork*)getScratchAddr(192);
+KnightScaleWork* g_MagicShardFlyWork = (KnightScaleWork*)getScratchAddr(192);
 ModelRenderDesc g_MagicShardRender = {g_KnightsShardRenderModel, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32 g_MagicShardPage = 0;
 TILE g_MagicShardTiles[2] = {
     {PRIM_LENGTH(3), 255, 255, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
     {PRIM_LENGTH(3), 255, 255, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
 };
-KnightShatterWork* g_MagicShatterWork = (KnightShatterWork*)getScratchAddr(0);
+KnightSpinWork* g_MagicShatterWork = (KnightSpinWork*)getScratchAddr(0);
 s32 g_MagicKnightSlot = 0;
 s32 g_MagicTunnelPage = 0;

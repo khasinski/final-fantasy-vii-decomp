@@ -3,7 +3,7 @@
 
 extern SVECTOR g_MagicDirection;
 
-// It turns upwards as it slows down.
+// A sparkle that flies outwards; it turns upwards as it slows down.
 void MagicDrawSparkle(void) {
     BattleSpriteDesc sprite = {-64, -64, 0, 0, 0x7F, 0x7F, 0x80, 0x80, 0x80, 0x2E, 0xAC, 0x3FF0};
     SVECTOR* step = (SVECTOR*)0x1F800000;
@@ -41,6 +41,7 @@ void MagicDrawSparkle(void) {
     }
 }
 
+// Throws rings of sparkles for ten frames, then hits the targets.
 void MagicUpdateSparkles(void) {
     MagicSparkleEffect* effect = CURRENT_EFFECT;
     MagicSparkleEffect* sparkle;

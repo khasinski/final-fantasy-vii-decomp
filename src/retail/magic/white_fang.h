@@ -1,3 +1,6 @@
+#ifndef RETAIL_MAGIC_WHITE_FANG_H
+#define RETAIL_MAGIC_WHITE_FANG_H
+
 #include "effect.h"
 
 // White Fang (hakugek1, hakugek2).
@@ -22,3 +25,5 @@ void MagicDrawRing(void);
 void MagicDrawBurst(void);
 void MagicUpdateFang(void);
 void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
+
+#endif

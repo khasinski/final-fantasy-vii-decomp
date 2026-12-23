@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
 
+// Darkens the stage, starts the clock and the ripples and hits the target when they end.
 void MagicUpdateTimeDmg(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
     TimeDmgEffect* child;
@@ -32,6 +33,7 @@ void MagicUpdateTimeDmg(void) {
     }
 }
 
+// Follows the target on the screen and gives the other buffer for the primitives; ends as the last effect.
 void MagicFlipTimeDmgPage(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
 

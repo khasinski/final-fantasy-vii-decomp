@@ -24,7 +24,7 @@ extern MATRIX g_MagicHeading; // from the caster to the target
 void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicDrawMuzzle(void);
 void MagicDrawPuff(void);
-void MagicDrawBeam(void);
+void MagicDrawRing(void);
 void MagicUpdatePath(void);
 void MagicAttachTarget(s32 target, s32 caster);
 

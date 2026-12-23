@@ -62,7 +62,7 @@ dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
-energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy_burst hado_flash beam_head
+energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy hado_flash beam_head
 erave dispatch_data geometry select erave erave_hit
 escape dispatch escape
 esna dispatch flip_large esna esna_start
@@ -159,7 +159,7 @@ magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
 matra dispatch geometry select_matra matra
 mdance dispatch_data select mdance
 meikyo dispatch_data flip meikyo
-mgbeam dispatch flip mgbeam_muzzle seed_puff beam_piece mgbeam
+mgbeam dispatch flip mgbeam_muzzle seed_puff mgbeam_ring mgbeam
 minimam dispatch select minimam
 missile dispatch endpoints_9 flip impact missile_start missile
 mizu dispatch endpoints_8 flip mizu mizu_start
@@ -196,7 +196,7 @@ ranto dispatch_data flip_8000 ranto
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow re_do
 reazer dispatch geometry select reazer_line reazer_blast reazer_start reazer_tube reazer_bolt
 reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
-reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice beam_piece reito_start reito_path
+reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice mgbeam_ring reito_start reito_path
 renbaku dispatch select renbaku
 resist flip_large resist resist_start
 riva camera dispatch_data duration ease riva riva_burst riva_sphere script sprite
@@ -242,27 +242,27 @@ threat dispatch flip_large threat_start threat
 thunder2 debris_short dispatch path_9 sequence_geki shockwave tail thunder2_spike flip_fade thunder2_bolt thunder2_start thunder2
 thundg1 dispatch bolt
 thundg2 bolt_shower dispatch
-tifa dispatch_data geometry variants_combo world_line tifa_flash tifa_poly_g3 tifa_poly_ft tifa_project_tri tifa_transform tifa_fan tifa_circle tifa_hit_fx tifa_shockwave tifa_rings tifa_meteor_rock tifa_waterkick tifa_dolphin tifa_debris tifa_init tifa_flip tifa_flash_orb tifa_charge_orb trail tifa_arc_trail tifa_hit_burst tifa_render_target tifa_somersault tifa_sweep tifa_trail_draw tifa_waterkick_trail tifa_carry_target tifa_meteodrive tifa_rise_spark tifa_throw_target tifa_waterkick_main tifa_charge_line tifa_final_heaven tifa_heaven_target tifa_meteor_strike tifa_start tifa_sweep2 tifa_dolphin_blow model_extent tifa_heaven_pillar
-timedmg dispatch timedmg_project timedmg_grid timedmg_clock timedmg_start timedmg_mesh timedmg_mesh_init timedmg_ring timedmg_ripple
-titan camera dispatch_data duration ease script titan_spark model_prims_plain_o titan_shards titan_pieces titan_dust titan_rock titan_burst titan_shake titan_attack titan_start titan_page titan_sequence titan_aim_stones titan_flash titan_lift titan_ring
+tifa dispatch_data geometry variants_combo world_line tifa_poly_g3 tifa_poly_ft tifa_project_tri tifa_transform tifa_hit_fx tifa_shockwave tifa_waterkick tifa_debris tifa_flip trail tifa_arc_trail tifa_hit_burst tifa_render_target tifa_somersault tifa_sweep tifa_trail_draw tifa_waterkick_trail tifa_carry_target tifa_meteodrive tifa_throw_target tifa_final_heaven tifa_heaven_target tifa_meteor_strike tifa_start tifa_sweep2 tifa_dolphin_blow model_extent tifa_heaven_pillar tifa_disc tifa_impact tifa_fall_shell tifa_charge
+timedmg dispatch timedmg_clock timedmg_start timedmg_mesh timedmg_ring timedmg_ripple
+titan camera dispatch_data duration ease script model_prims_plain_o titan_shards titan_shake titan_start titan_plate titan_render_ground titan_pit
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
-toboe dispatch flip pulse onpa_ring toboe_star toboe_start toboe_update
+toboe dispatch flip pulse onpa_ring toboe_star
 todo dispatch select todo
 tornado dispatch launch_90 tornado
 toybox geometry select variants toybox
 trainn dispatch select trainn
 triangle dispatch endpoints flip pulse_16 triangle triangle_flight triangle_start
 tsol dispatch_data select tsol
-tsurara dispatch drift_small tsurara tsurara_start tsurara_icicle
-tupon camera dispatch_data duration model_prims script_gospel sprite tupon_particles sub_alloc300 tupon_fade kujata_ground_wave render_target tupon_dust tupon_far_color tupon_reset tupon_spawn_rocks tupon_tube tupon_twin_flare tupon_whirl tupon_debris tupon_fall tupon_flip tupon_sequence tupon_summon
+tsurara dispatch drift_small tsurara_attack
+tupon camera dispatch_data duration model_prims script_gospel sprite tupon_particles tupon_fade kujata_ground_wave render_target tupon_dust tupon_far_color tupon_spawn_rocks tupon_tube tupon_twin_flare tupon_whirl tupon_debris tupon_fall tupon_flip tupon_sequence tupon_summon
 utagoe dispatch select utagoe_song
 vahamut camera dispatch_data duration ease script shake sprite vahamut_beam vahamut_charge vahamut_sky vahamut_start
-vahamut0 anchor camera dispatch_data duration ease_zero script_vahamut0 sprite vahamut0_sub_pool vahamut0_sky_model sprite_tile vahamut0_planets vahamut0_spawn_planets vahamut0_flare_core tri_pers3 vahamut0_flash_bg vahamut0_globe vahamut0_wave_sim vahamut0_beams vahamut0_clouds vahamut0_column vahamut0_dome vahamut0_face vahamut0_gleam vahamut0_glow vahamut0_hit_flash vahamut0_morph_prims vahamut0_rays vahamut0_rings vahamut0_shaft vahamut0_shock vahamut0_smoke vahamut0_sparks vahamut0_sprite vahamut0_stars vahamut0_start vahamut0_wave_rings
-vahamut2 camera dispatch_data duration ease model_prims script shake_depth sprite kujata_ground_wave vahamut2_dome vahamut2_overlay tri_pers3 render_target vahamut2_beam vahamut2_charge vahamut2_debris vahamut2_fall vahamut2_flares vahamut2_ground vahamut2_ground_faces vahamut2_rocks vahamut2_shafts vahamut2_sky vahamut2_smoke vahamut2_start
+vahamut0 anchor camera dispatch_data duration ease_zero script_vahamut0 sprite vahamut0_sub_pool sprite_tile vahamut0_planets tri_pers3 vahamut0_wave_sim vahamut0_face vahamut0_morph_prims vahamut0_shaft vahamut0_shock vahamut0_sparks vahamut0_sprite vahamut0_stars vahamut0_start vahamut0_sky vahamut0_burst vahamut0_blast vahamut0_mouth
+vahamut2 camera dispatch_data duration ease model_prims script shake_depth sprite kujata_ground_wave tri_pers3 render_target vahamut2_beam vahamut2_charge vahamut2_debris vahamut2_fall vahamut2_flares vahamut2_ground vahamut2_ground_faces vahamut2_rocks vahamut2_sky vahamut2_smoke vahamut2_start
 veget flip_large launch_0 veget
 w_wind flip_large w_wind w_wind_start
 wall dispatch flip_large wall wall_start
-wep3 dispatch select geometry_272 wep3 wep3_update wep3_start trail_272
+wep3 dispatch select geometry_272 wep3_update trail_272
 wep4 dispatch select wep4 wep4_spray wep4_update wep4_extent
 whirl dispatch launch_90 whirl
 wlaser dispatch flip sequence_geki wlaser

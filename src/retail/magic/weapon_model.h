@@ -1,3 +1,6 @@
+#ifndef RETAIL_MAGIC_WEAPON_MODEL_H
+#define RETAIL_MAGIC_WEAPON_MODEL_H
+
 #include "effect.h"
 
 // A weapon file has a single bone.
@@ -10,3 +13,5 @@ typedef struct {
 } BattleWeaponModel;
 
 extern BattleWeaponModel g_BattleWeaponModels[];
+
+#endif

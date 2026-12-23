@@ -7,10 +7,10 @@ u_long g_MagicTexture[] = {
 #include "magic_tornado/g_MagicTexture.inc"
 };
 
-s32 g_MagicFunnelModel[] = {
-#include "magic_tornado/g_MagicFunnelModel.inc"
+s32 g_MagicFunnelTopModel[] = {
+#include "magic_tornado/g_MagicFunnelTopModel.inc"
 };
 
-s32 g_MagicFunnelGlowModel[] = {
-#include "magic_tornado/g_MagicFunnelGlowModel.inc"
+s32 g_MagicFunnelBottomModel[] = {
+#include "magic_tornado/g_MagicFunnelBottomModel.inc"
 };

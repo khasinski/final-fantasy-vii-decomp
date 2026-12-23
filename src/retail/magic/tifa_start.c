@@ -12,8 +12,10 @@ typedef struct {
 } TifaStartEffect;
 
 extern TifaStartEffect g_BattleEffectSlots[];
+extern RECT g_MagicClutRect;
+extern u_long g_MagicClutData[];
 
-s32 MagicTifaFirstTarget(s32 mask);
+void BattleEnqueueLoadImage(RECT* rect, u_long* data);
 void MagicTifaFlipPage(void);
 void MagicUpdateBeatRush(void);
 void MagicUpdateSomersault(void);
@@ -22,6 +24,50 @@ void MagicTifaMeteodrive(void);
 void MagicTifaDolphinBlow(void);
 void MagicTifaMeteorStrike(void);
 void MagicTifaFinalHeaven(void);
+
+// Reads the textures of the effect again, some frames after the start. Nothing starts it.
+void MagicQueueVramReload(void) {
+    TifaStartEffect* effect = CURRENT_EFFECT;
+    LoadFileEvent* event;
+
+    if (effect->frame >= 5) {
+        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->file = TIFA_FILE;
+        event->buffer = g_MagicTexture;
+        effect->startFrame = EFFECT_DONE;
+    }
+    effect->frame++;
+}
+
+// These attacks hit one target only.
+s32 MagicTifaFirstTarget(s32 mask) {
+    s32 i;
+    s32 count;
+    s32 result;
+
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
+        if ((mask >> i) & 1) {
+            count++;
+            if (count == 1) {
+                result = i;
+            }
+        }
+    }
+    return result;
+}
+
+// Loads the textures and builds the circles of the discs and rings.
+void MagicStart(void) {
+    u_long* tex = g_MagicTexture;
+
+    g_MagicPrimBase = (u8*)tex;
+    g_MagicTexEnd = tex + TEXTURE_SIZE / 4;
+    BattleSetLoadTimToVram(tex, 0, 0, 0);
+    BattleEnqueueLoadImage(&g_MagicClutRect, g_MagicClutData);
+    MagicBuildCircle(SPARK_POINTS, 0x100);
+    MagicBuildCircleTo(CIRCLE_POINTS, 0x200, g_MagicOuterRing);
+    MagicBuildCircleTo(CIRCLE_POINTS, 0x180, g_MagicInnerRing);
+}
 
 // Starts one of the seven limit breaks.
 void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
