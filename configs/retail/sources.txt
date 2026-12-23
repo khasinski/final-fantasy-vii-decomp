@@ -350,8 +350,6 @@ src/retail/submar/torpedo_steer.c
 src/retail/submar/vector.c
 src/retail/submar/shake.c
 # Retail reference checkout 33ce78c94021b2e1705785347da58a2ca30ba705 (SKIP_ASM)
-reference/ff7-decomp/src/battle/batini.c
-reference/ff7-decomp/src/battle/batres.c
 reference/ff7-decomp/src/battle/battle.c
 reference/ff7-decomp/src/battle/battle1.c
 reference/ff7-decomp/src/battle/battle2.c
