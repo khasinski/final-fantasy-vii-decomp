@@ -7,6 +7,9 @@ extern s32 g_QueigRingModel2[];
 extern s32 g_QueigRingModel3[];
 extern s32 g_QueigRingModel4[];
 
+s16 g_MagicSineTable[1025] = {
+#include "../magic/sine_quarter.h"
+};
 BattleSpriteDesc g_MagicDust = {
     -16, -32, 128, 128, 31, 31, 128, 128, 128, SPRITE_POLY, TPAGE(0, 1, 832, 0), getClut(128, 491),
 };

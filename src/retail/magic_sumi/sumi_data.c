@@ -87,3 +87,4 @@ SpriteAnim* g_MagicBlotFrames[4] = {
 };
 SpriteRenderDesc g_MagicSplash = {(SpriteAnim*)&s_SplashAnim, {96, 96, 96, SPRITE_POLY}};
 SpriteRenderDesc g_MagicInk = {(SpriteAnim*)&s_InkAnim, {48, 48, 48, SPRITE_POLY}};
+s16 g_MagicInkSizes[6] = {0x1000, 0x1800, 0x1400, 0x1100, 0x980, 0x600};

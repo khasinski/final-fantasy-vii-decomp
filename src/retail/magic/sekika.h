@@ -16,6 +16,10 @@ typedef struct {
     s16 pad1E;
 } MagicStoneEffect;
 
+typedef struct {
+    SpriteAnim* anims[2]; // the opening, then the fading
+} BeamImpactAnims;
+
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SHARD_COUNT 128
 #define BREAK_FRAME 30

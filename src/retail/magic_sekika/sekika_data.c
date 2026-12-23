@@ -15,13 +15,11 @@ extern s32 g_SekikaStatueModel6[];
 extern s32 g_SekikaStatueModel7[];
 extern s32 g_SekikaStatueModel8[];
 
-// not used
-static SPRITE_ANIM(8) s_UnusedAnim = {
+SPRITE_ANIM(8) g_SekikaBeamImpactAnim0 = {
 #include "../magic/anim_sprite_8_2.h"
 };
 
-// not used
-static SPRITE_ANIM(12) s_UnusedAnim2 = {
+SPRITE_ANIM(12) g_SekikaBeamImpactAnim1 = {
 #include "../magic/anim_sprite_12.h"
 };
 
