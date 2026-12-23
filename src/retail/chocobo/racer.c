@@ -774,9 +774,8 @@ void ChocoboMoveRacer(s16 id) {
                 if (k == id) {
                     continue;
                 }
-                // An index would let the compiler keep the address of the table outside of the loop.
-                other = (Chocobo*)(k * sizeof(Chocobo) + (u32)g_ChocoboRacers);
-                j = c->segment - other->segment;
+                j = c->segment - g_ChocoboRacers[k].segment;
+                other = &g_ChocoboRacers[k];
                 if (Abs(j) < 20) {
                     j = c->laneWeight - other->laneWeight;
                     if ((Abs(j) < 16 && !(rand() & 0x1F)) || c->finished) {
