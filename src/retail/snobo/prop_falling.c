@@ -1,19 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
 #include "sections.h"
+#include "tmd.h"
 
-extern SnowPropInit g_SnowThrown;
-extern SnowPropInit g_SnowIcicle;
-extern SnowPropInit g_SnowBall;
-extern s16 g_SnowBallSfxFrame; // when the last thump was played, and how loud
-extern s16 g_SnowBallSfxVolume;
-extern SnowPropInit g_SnowBoulder;
-extern s16 g_SnowBallSpeed[];
-extern s16 g_SnowBoulderAngle[];
-extern SnowPos g_SnowBoulderSpeed[];
-
-extern u16 g_SnowBoulderDelays[];
-extern u16 g_SnowBoulderSpin[];
 
 s32 rand(void);
 void SnowPropDropBounce(SnowProp* prop);
@@ -21,6 +10,31 @@ void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
 void SnowPropIcicleWait(SnowProp* prop);
 void SnowPropBallWait(SnowProp* prop);
+void SnowPropBounce(SnowProp* prop);
+
+SnowPropInit g_SnowThrown = SNOW_PROP(0x105, 0x10B, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowPropBounce);
+SnowPropInit g_SnowIcicle =
+    SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
+              SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), SnowPropIcicleWait);
+s16 g_SnowBallSfxFrame = 0; // when the last thump was played, and how loud
+s16 g_SnowBallSfxVolume = 0;
+SnowPropInit g_SnowBall = SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
+                                    SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowPropBallWait);
+s16 g_SnowBallSpeed[4] = {-16, 16, -20, 20};
+SnowPropInit g_SnowBoulder =
+    SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
+              SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_HIT_FALL, SNOW_STATE_CRASH),
+              SnowPropBoulderWait);
+// The four paths of the boulders.
+SnowPos g_SnowBoulderSpeed[4] = {
+    {-70848, 8096, 20672},
+    {8320, 8096, -73536},
+    {-85584, 12557, -4850},
+    {-19509, 12611, -83833},
+};
+s16 g_SnowBoulderAngle[4] = {0x478, -8, 0x378, 0xF8};
+u16 g_SnowBoulderDelays[2] = {128, 152};
+u16 g_SnowBoulderSpin[4] = {0x48, 0x48, 0x60, 0x60};
 
 void SnowSpawnThrown(s16 section, s32 angle, SnowPos* pos, SnowPos* velocity) {
     SnowProp* prop;

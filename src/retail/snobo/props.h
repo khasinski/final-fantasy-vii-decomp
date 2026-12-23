@@ -10,6 +10,14 @@ typedef struct {
     s32 x, y, z; // world units in 20.12
 } SnowPos;
 
+#define SNOW_UNITS(n) ((n) * 0x1000)
+#define SNOW_POS(x, y, z) SNOW_UNITS(x), SNOW_UNITS(y), SNOW_UNITS(z)
+
+// Instead of a state of the rider in a prop.
+#define SNOW_HIT_FALL 0x80 // the rider tumbles, or crashes at a low speed
+#define SNOW_HIT_STOP 0x81 // the rider crashes and loses most of the speed
+#define SNOW_HIT_PASS 0xFF // the rider only touches the prop
+
 struct SnowProp;
 // Takes the prop, and on the second course the work area as well.
 typedef void (*SnowPropUpdate)();
@@ -67,6 +75,16 @@ typedef struct {
     /* 0x2A8 */ u8 pad2A8[0xFC];
     /* 0x3A4 */ SVECTOR vector;
 } SnowPropWork;
+
+// Everything else in a template is zero until the prop is placed.
+#define SNOW_PROP_TILTED(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, tilt, \
+                         update) \
+    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {tilt}, 0, {0}, 0, \
+     update, {0}}
+#define SNOW_PROP(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, update) \
+    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {0}, 0, {0}, 0, update, {0}}
+// The new state of a slow rider who is low and who is high, and of a fast one.
+#define SNOW_HITS(low, high, fastLow, fastHigh) {low, high, fastLow, fastHigh}
 
 // Another prop that belongs to this one, kept in a parameter.
 #define SNOW_PART(prop, i) ((SnowProp*)(prop)->init.param[i])

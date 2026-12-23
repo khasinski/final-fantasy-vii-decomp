@@ -1,15 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
-
-#include <libgte.h>
-
-extern SnowPropInit g_SnowSkierAcrossInit;
-extern SnowPropInit g_SnowStuckSkierInit;
-extern SnowPropInit g_SnowSkierInit;
-extern SnowPropInit g_SnowBoarderAcrossInit;
-extern SnowPropInit g_SnowLostBoardInit;
-extern SnowPropInit g_SnowBoarderInit;
-extern u16 g_SnowStuckSkierModels[];
+#include "../snobo/tmd.h"
 
 void SnowSkierAcross(SnowProp* prop);
 void SnowSkierCrash(SnowProp* prop);
@@ -23,6 +14,29 @@ void SnowBoarderTumble(SnowProp* prop);
 void SnowBoarderRace(SnowProp* prop);
 void SnowBoarderSlip(SnowProp* prop);
 void SnowSkisFall(SnowProp* prop);
+void SnowSkierAcrossWait(SnowProp* prop);
+void SnowStuckSkier(SnowProp* prop);
+void SnowSkierWait(SnowProp* prop);
+void SnowBoarderAcrossWait(SnowProp* prop);
+void SnowBoardFall(SnowProp* prop);
+void SnowBoarderWait(SnowProp* prop);
+
+SnowPropInit g_SnowSkierAcrossInit =
+    SNOW_PROP_TILTED(0xD1, 0xD2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
+                     SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowSkierAcrossWait);
+SnowPropInit g_SnowStuckSkierInit =
+    SNOW_PROP_TILTED(0xD5, 0, 0, SNOW_DRAW_G3, 0x40, 0x40, 0x40,
+                     SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), -170, SnowStuckSkier);
+u16 g_SnowStuckSkierModels[4] = {0xD5, 0xD6, 0xD5, 0xD7};
+SnowPropInit g_SnowSkierInit = SNOW_PROP_TILTED(0xD1, 0xD2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
+                                                SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowSkierWait);
+SnowPropInit g_SnowBoarderAcrossInit =
+    SNOW_PROP_TILTED(0xDF, 0xE0, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
+                     SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowBoarderAcrossWait);
+SnowPropInit g_SnowLostBoardInit = SNOW_PROP(0xE1, 0, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowBoardFall);
+SnowPropInit g_SnowBoarderInit =
+    SNOW_PROP_TILTED(0xDF, 0xE0, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
+                     SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowBoarderWait);
 
 void SnowSpawnSkierAcross(s16 section, SnowSpot* spot) {
     SnowProp* prop;

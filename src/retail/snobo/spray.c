@@ -62,7 +62,7 @@ typedef struct {
 
 extern SnowSpraySlot g_SnowSlots[SNOW_SPRAY_COUNT];
 extern s16 g_SnowNextSlot;
-extern u16 g_SnowWakeFrame;
+u16 g_SnowWakeFrame = 0;
 
 void SnowClearSlots(void) {
     SnowSpraySlot* slot;

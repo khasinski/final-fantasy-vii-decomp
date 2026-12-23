@@ -11,6 +11,35 @@ typedef union {
     u8 bytes[2];
 } SnowScriptState;
 
+// States of the rider. The scripts enter those which the code does not.
+enum {
+    SNOW_STATE_STAND,
+    SNOW_STATE_IDLE,
+    SNOW_STATE_PUSH,
+    SNOW_STATE_JUMP,
+    SNOW_STATE_JUMP_RIGHT,
+    SNOW_STATE_JUMP_LEFT,
+    SNOW_STATE_TRICK,
+    SNOW_STATE_LANDED,
+    SNOW_STATE_TUMBLE_LEFT,
+    SNOW_STATE_TUMBLE_RIGHT,
+    SNOW_STATE_CRASH,
+    SNOW_STATE_FALL, // over the edge of the course
+    SNOW_STATE_CRASH_BACK,
+    SNOW_STATE_DOWN, // after the crash
+    SNOW_STATE_CRASH_FAST,
+    SNOW_STATE_DOWN_FAST,
+    SNOW_STATE_READY,
+    SNOW_STATE_TURN_LEFT,
+    SNOW_STATE_TURN_RIGHT,
+    SNOW_STATE_CROUCH = 22,
+    SNOW_STATE_SPIN_LEFT,
+    SNOW_STATE_SPIN_RIGHT,
+    SNOW_STATE_COUNT = 32
+};
+
+enum { SNOW_RIDER_CLOUD, SNOW_RIDER_TIFA, SNOW_RIDER_CID, SNOW_RIDER_COUNT };
+
 #define SNOW_RIDER_STOPPED 1
 #define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
 
@@ -201,7 +230,7 @@ void SnowUpdateLeave(void);
 extern SVECTOR g_SnowLocal; // the rider on the current tile
 extern SVECTOR g_SnowRiderView;
 extern s16 g_SnowLoopDepth;
-extern s16 g_SnowRiderKind;
+extern s16 g_SnowRiderKind; // SNOW_RIDER_*
 extern s16 g_SnowScriptIndex;
 extern s16 g_SnowSpecialFlag;
 extern u8 g_SnowSurfaceType;

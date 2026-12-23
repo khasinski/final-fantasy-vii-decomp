@@ -1,12 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "sections.h"
-
-extern SnowPos g_SnowPos415[], g_SnowPos416[], g_SnowPos417[], g_SnowPos424[], g_SnowPos425[], g_SnowPos426[];
-extern SnowPos g_SnowPos427[], g_SnowPos428[], g_SnowPos429[], g_SnowPos430[], g_SnowPos431[], g_SnowPos432[];
-extern SnowPos g_SnowPos439[], g_SnowPos440[], g_SnowPos441[], g_SnowPos442[], g_SnowPos465[], g_SnowPos467[];
-extern SnowPos g_SnowPos469[], g_SnowPos473[], g_SnowPos474[], g_SnowPos475[], g_SnowPos479[], g_SnowPos480[];
-extern SnowPos g_SnowPos485[], g_SnowPos489[], g_SnowPos490[], g_SnowPos501[], g_SnowPos557[], g_SnowPos558[];
-extern SnowPos g_SnowPos559[], g_SnowPos560[], g_SnowPos561[];
+#include "sections_data.h"
 
 void SnowSection415(s32 section, s32 enter) {
     if (enter) {
