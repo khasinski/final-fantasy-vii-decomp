@@ -23,7 +23,7 @@ extern SpriteAnim g_KujataSmokeAnim14;
 extern SpriteAnim g_KujataSmokeAnim15;
 extern s32 g_MagicCrystalData[];
 extern s32 g_BattleShadowModel[];
-extern SpriteAnim g_KujataSparkFrames; // g_MagicSparkFrames of the code
+extern SpriteAnim g_MagicSparkFrames;
 extern s32 g_KujataFlashModel[];
 extern s32 g_KujataIceShardModel[];
 extern s32 g_KujataWhirlModel[];
@@ -188,11 +188,11 @@ s16 g_MagicCamScriptA[] = {
 s32 g_MagicMeteorNodeCount = 0;
 s32 g_MagicMeteorSwayCount = 0;
 SpriteRenderDesc g_MagicSparkDesc = {
-    &g_KujataSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}, SPRITE_CLUT_BIAS, 20 << 6,
+    &g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}, SPRITE_CLUT_BIAS, 20 << 6,
 };
 // not used
 SpriteRenderDesc g_MagicUnusedSpark = {
-    &g_KujataSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}, SPRITE_CLUT_BIAS, 20 << 6,
+    &g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}, SPRITE_CLUT_BIAS, 20 << 6,
 };
 // not used
 s32 g_MagicUnusedMeteor = 0;

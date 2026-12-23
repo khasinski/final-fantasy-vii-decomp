@@ -4,7 +4,7 @@
 
 extern s32 g_HBlowBurstModel[];
 extern s32 g_HBlowRingModel[];
-extern SpriteAnim g_HBlowSmokeFrames; // g_MagicSmokeFrames of the code
+extern SpriteAnim g_MagicSmokeFrames;
 extern s32 g_BattleShadowModel[];
 
 ModelRenderDesc g_MagicBurst = {
@@ -13,7 +13,7 @@ ModelRenderDesc g_MagicBurst = {
 void* g_MagicBurstWork = (void*)getScratchAddr(0);
 ModelRenderDesc g_MagicRing = {g_HBlowRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 void* g_MagicRingWork = (void*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSmoke = {&g_HBlowSmokeFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSmoke = {&g_MagicSmokeFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 void* g_MagicSmokeWork = (void*)getScratchAddr(0);
 ModelRenderDesc g_MagicShadow = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,

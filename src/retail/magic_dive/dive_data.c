@@ -3,12 +3,12 @@
 #include "../magic/effect_data.h"
 #include "../magic/effect_prims.h"
 
-extern SpriteAnim g_DiveDropsAnim;
+extern SpriteAnim g_MagicDrops;
 extern s32 g_DiveBurstModel[];
 
 s16 g_MagicFlashRed = 0;
 s16 g_MagicFlashBlue = 0;
-SpriteRenderDesc g_MagicDrop = {&g_DiveDropsAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDrop = {&g_MagicDrops, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicBurstRotation = {0, 0, 0};
 ModelRenderDesc g_MagicBurst = {g_DiveBurstModel, MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicHits = 0;

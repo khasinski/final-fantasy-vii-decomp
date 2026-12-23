@@ -5,14 +5,13 @@
 #define PAGE TPAGE(0, 1, 768, 0)
 #define PALETTE(row) getClut(128, 480 + (row))
 
-// g_MagicPuffFrames of the code
-static struct {
+struct {
     s32 mark;
     s32 frameCount;
     SPRITE_FRAME_OF(4) frame0to9[10];
     SPRITE_FRAME_OF(3) frame10;
     SPRITE_FRAME_OF(2) frame11;
-} s_PuffAnim = {
+} g_MagicPuffFrames = {
     SPRITE_ANIM_MARK, 12,
     {
         {0, 4, {
@@ -87,4 +86,4 @@ static struct {
     }},
 };
 
-SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&g_MagicPuffFrames, {128, 128, 128, SPRITE_POLY_TRANS}};

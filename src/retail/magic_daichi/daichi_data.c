@@ -4,8 +4,8 @@
 
 typedef struct MagicRibbonWork MagicRibbonWork; // of daichi.c
 
-extern SpriteAnim g_DaichiSparklesAnim;
+extern SpriteAnim g_MagicSparkles;
 
-SpriteRenderDesc g_MagicSparkle = {&g_DaichiSparklesAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSparkle = {&g_MagicSparkles, {128, 128, 128, SPRITE_POLY_TRANS}};
 MagicRibbonWork* g_MagicRibbonWork = (MagicRibbonWork*)getScratchAddr(0);
 SVECTOR* g_MagicRibbonPoint = (SVECTOR*)getScratchAddr(0);

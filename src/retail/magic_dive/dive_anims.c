@@ -53,8 +53,7 @@ SVECTOR g_MagicBurstTo[BURST_VERTICES] = {
     -1180}, {0, 0, 0},
 };
 
-// g_MagicDrops of the code
-SPRITE_ANIM(8) g_DiveDropsAnim = {
+SPRITE_ANIM(8) g_MagicDrops = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_32(SPRITE_TRANS | SPRITE_PALETTE(7), 2, PAGE, PALETTE(0)),
     },
