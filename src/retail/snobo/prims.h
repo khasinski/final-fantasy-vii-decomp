@@ -21,12 +21,28 @@ typedef struct {
 } SnowSprite;
 
 typedef struct {
+    u32 colorCode; // the code only in the first one
+    u32 xy;
+} SnowShadedPoint;
+
+typedef struct {
     /* 0x00 */ u32 tag;
-    /* 0x04 */ struct {
-        u32 colorCode;
-        u32 xy;
-    } points[4];
+    /* 0x04 */ SnowShadedPoint points[3];
+} SnowShadedTriangle;
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ SnowShadedPoint points[4];
 } SnowGradient;
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u32 colorCode;
+    /* 0x08 */ struct {
+        u32 xy;
+        u32 uv; // with the CLUT in the first one and the texture page in the second
+    } points[3];
+} SnowTexturedTriangle;
 
 typedef struct {
     /* 0x00 */ u32 tag;

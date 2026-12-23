@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
+#define FLIGHT_FRAMES 20
 #include "napalm.h"
 
-#define FLIGHT_FRAMES 20
+#define LAUNCH_FRAME 10
 #define UPDATE_FRAMES 60
 
 void MagicDrawBlast(void);
@@ -19,7 +20,7 @@ void MagicUpdatePath(void) {
     s16 i;
 
     if (!g_BattlePaused) {
-        if (effect->frame < 10) {
+        if (effect->frame < LAUNCH_FRAME) {
             for (i = 0; i < 4; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
                 child->pos.vx = effect->pos.vx;
@@ -29,7 +30,7 @@ void MagicUpdatePath(void) {
                 child->velocity.vx = rcos(angle) * 80 >> 12;
                 child->velocity.vz = rsin(angle) * 80 >> 12;
                 child->velocity.vy = -rand() % 80;
-                child->type = 0;
+                child->type = PUFF_LAUNCH;
             }
         }
         if (effect->frame == 5) {
@@ -45,7 +46,7 @@ void MagicUpdatePath(void) {
                 child->velocity.vy = -rand() % 200 - 200;
             }
         }
-        if (effect->frame == 10) {
+        if (effect->frame == LAUNCH_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMissile)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
@@ -57,7 +58,7 @@ void MagicUpdatePath(void) {
         if (effect->frame == 50) {
             BattleQueueTargetImpact(effect->target);
         }
-        if (effect->frame == 30) {
+        if (effect->frame == LAUNCH_FRAME + FLIGHT_FRAMES) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
             child->pos.vx = effect->velocity.vx;
             child->pos.vy = 0;

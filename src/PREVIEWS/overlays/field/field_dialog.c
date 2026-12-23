@@ -12,19 +12,6 @@
 #define NUMBER_LENGTH 16
 #endif
 
-#ifdef DIALOG_WESTERN
-// The character set of the western releases, and codes for groups of characters.
-#define DIALOG_SPACE 0x00
-#define DIALOG_QUOTE 0x02
-#define DIALOG_COMMA 0x0C
-#define DIALOG_PERIOD 0x0E
-#define DIALOG_ELLIPSIS 0xA9
-enum { TEXT_SPACES_10 = 0xE0, TEXT_SPACES_4, TEXT_COMMA_SPACE, TEXT_PERIOD_QUOTE, TEXT_ELLIPSIS_QUOTE };
-#else
-#define DIALOG_SPACE TEXT_SPACE
-#define DIALOG_ELLIPSIS TEXT_ELLIPSIS
-#endif
-
 static void PlayWindowPointerClickSound(void);
 static s32 FieldDialogWindowInit(s16 window, s16 stringId);
 static void FieldDialogWindowGrowth(s16 window);
@@ -38,11 +25,9 @@ static void ConvertDigitToString(u16 value, u8* dst);
 static void ConvertNumToStrWithSpace(u16 value, u8* dst);
 static void ConvertHexToString(u16 value, u8* dst);
 
-#ifdef DIALOG_WESTERN
-u8 g_DialogDigitCharacters[16] = {
-    '0' - ' ', '1' - ' ', '2' - ' ', '3' - ' ', '4' - ' ', '5' - ' ', '6' - ' ', '7' - ' ',
-    '8' - ' ', '9' - ' ', 'A' - ' ', 'B' - ' ', 'C' - ' ', 'D' - ' ', 'E' - ' ', 'F' - ' ',
-};
+// 0 to 9 and A to F in the font
+#ifdef RETAIL
+u8 g_DialogDigitCharacters[16] = {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 33, 34, 35, 36, 37, 38};
 #else
 u8 g_DialogDigitCharacters[16] = {51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 180, 181, 182, 183, 184, 185};
 #endif
@@ -571,21 +556,20 @@ static void FieldDialogCopyTextFromField(s16 window) {
             g_WindowTextBudget[window] = 0;
             goto end;
 
-#ifdef DIALOG_WESTERN
-        // Codes that stand for several characters.
-        case TEXT_SPACES_4:
+#ifdef RETAIL
+        case TEXT_INDENT:
             g_WindowStringPtr[window]++;
             for (i = 0; i < 4; i++) {
-                g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_SPACE;
+                g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_SPACE;
                 g_WindowData[window].stringByteLength++;
                 g_WindowData[window].stringLength++;
             }
             continue;
 
-        case TEXT_SPACES_10:
+        case TEXT_CHOICE_INDENT:
             g_WindowStringPtr[window]++;
             for (i = 0; i < 10; i++) {
-                g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_SPACE;
+                g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_SPACE;
                 g_WindowData[window].stringByteLength++;
                 g_WindowData[window].stringLength++;
             }
@@ -593,32 +577,32 @@ static void FieldDialogCopyTextFromField(s16 window) {
 
         case TEXT_COMMA_SPACE:
             g_WindowStringPtr[window]++;
-            g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_COMMA;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_COMMA;
             g_WindowData[window].stringByteLength++;
-            g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_SPACE;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_SPACE;
             g_WindowData[window].stringByteLength++;
             g_WindowData[window].stringLength += 2;
             continue;
 
         case TEXT_PERIOD_QUOTE:
             g_WindowStringPtr[window]++;
-            g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_PERIOD;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_PERIOD;
             g_WindowData[window].stringByteLength++;
-            g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_QUOTE;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_QUOTE;
             g_WindowData[window].stringByteLength++;
             g_WindowData[window].stringLength += 2;
             continue;
 
         case TEXT_ELLIPSIS_QUOTE:
             g_WindowStringPtr[window]++;
-            g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_ELLIPSIS;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_ELLIPSIS;
             g_WindowData[window].stringByteLength++;
-            g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_QUOTE;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_QUOTE;
             g_WindowData[window].stringByteLength++;
             g_WindowData[window].stringLength += 2;
             continue;
-#endif
 
+#endif
         // Write player-chosen character name from savemap.
         case TEXT_CLOUD:
         case TEXT_BARRET:
@@ -648,13 +632,13 @@ static void FieldDialogCopyTextFromField(s16 window) {
         case TEXT_PARTY2:
         case TEXT_PARTY3:
             value = FIELD_PARTY(*g_WindowStringPtr[window] - TEXT_PARTY1);
-            // Empty party slot. Write ellipsis characters in place of name.
+            // Empty party slot. Write 6 ellipsis characters in place of name.
             if (value == CHAR_EMPTY) {
                 if (g_WindowNameCopyCount[window] >= NAME_LENGTH) {
                     g_WindowStringPtr[window]++;
                     g_WindowNameCopyCount[window] = 0;
                 } else {
-                    g_WindowString[window][g_WindowData[window].stringByteLength] = DIALOG_ELLIPSIS;
+                    g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_ELLIPSIS;
                     g_WindowData[window].stringByteLength++;
                     g_WindowNameCopyCount[window]++;
                     g_WindowData[window].stringLength++;
@@ -1046,7 +1030,7 @@ static void ConvertNumToStrWithSpace(u16 value, u8* dst) {
             dst[i] = g_DialogDigitCharacters[digit];
             i++;
         } else {
-            dst[i] = DIALOG_SPACE;
+            dst[i] = TEXT_SPACE;
             i++;
         }
         value -= digit * divisor;
@@ -1103,32 +1087,32 @@ s32 CopyDialogToMapName(s16 stringId) {
         case TEXT_END:
             goto end;
 
-#ifdef DIALOG_WESTERN
+#ifdef RETAIL
         case TEXT_COMMA_SPACE:
             str++;
-            Savemap.memory_bank_4[MAP_NAME + i] = DIALOG_COMMA;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_COMMA;
             i++;
-            Savemap.memory_bank_4[MAP_NAME + i] = DIALOG_SPACE;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_SPACE;
             i++;
             break;
 
         case TEXT_PERIOD_QUOTE:
             str++;
-            Savemap.memory_bank_4[MAP_NAME + i] = DIALOG_PERIOD;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_PERIOD;
             i++;
-            Savemap.memory_bank_4[MAP_NAME + i] = DIALOG_QUOTE;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_QUOTE;
             i++;
             break;
 
         case TEXT_ELLIPSIS_QUOTE:
             str++;
-            Savemap.memory_bank_4[MAP_NAME + i] = DIALOG_ELLIPSIS;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_ELLIPSIS;
             i++;
-            Savemap.memory_bank_4[MAP_NAME + i] = DIALOG_QUOTE;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_QUOTE;
             i++;
             break;
-#endif
 
+#endif
         case TEXT_CLOUD:
         case TEXT_BARRET:
         case TEXT_TIFA:

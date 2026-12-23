@@ -10,7 +10,7 @@ SnowPropInit g_SnowLooseInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0x60, 0x100, 0xC
 void SnowSpawnLoose(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowLooseInit, section, (SnowSpot*)spot);
-        g_SnowLooseInit.ground = g_SnowLooseInit.pos.y;
+        g_SnowLooseInit.pos.pad = g_SnowLooseInit.pos.vy;
         g_SnowLooseInit.model = spot->kind + 0xB2;
         SnowSpawnPropAs(section, &g_SnowLooseInit, SNOW_PROP_ACTIVE);
     }

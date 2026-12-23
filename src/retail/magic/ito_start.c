@@ -1,9 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "ito.h"
 
+#define THREAD_LOOSEN 21 // the frame from which a thread goes away from the target again
+#define WEBS_START 17
+#define WEBS_END 31
+#define HIT_FRAME 36
+#define ATTACK_FRAMES 50
+
 extern u8 g_BattleHitActor;
 extern s16 g_MagicTurn;
-extern MagicThreadLine g_MagicLines[LINE_COUNT];
 extern u_long g_MagicTexture[];
 extern u_long g_MagicTexture2[];
 
@@ -37,7 +42,7 @@ void MagicUpdateThread(void) {
         effect->angle += effect->kind;
         effect->pos.vy -= 5;
     }
-    if (effect->frame >= 21) {
+    if (effect->frame >= THREAD_LOOSEN) {
         effect->radius += effect->radius / 64;
     }
     if (line != NULL) {
@@ -93,11 +98,11 @@ void MagicUpdateSpit(void) {
             child->swing = ((rsin(i * 0x66) * 600) >> 12) + 600 + ((rsin(i * 800) * 200) >> 12);
         }
     }
-    if (effect->frame == 36) {
+    if (effect->frame == HIT_FRAME) {
         BattleSpawnFloatingIcon(effect->target, 0x33);
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 17 && effect->frame < 31) {
+    if (effect->frame >= WEBS_START && effect->frame < WEBS_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWeb)];
         BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
         child->pos.vx += rand() % 1000 - 500;
@@ -105,7 +110,7 @@ void MagicUpdateSpit(void) {
         child->pos.vz += rand() % 1000 - 500;
         child->kind = rand() % 2;
     }
-    if (++effect->frame == 50) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

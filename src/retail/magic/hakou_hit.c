@@ -2,11 +2,27 @@
 #include "hakou.h"
 
 extern SVECTOR g_MagicHitPos;
-#ifndef RETAIL_JP
-// The only matched code that writes this flag in the later releases knows it by its address.
-#define g_BattleLimitSideTarget D_80163A98
-#endif
 extern u8 g_BattleLimitSideTarget; // the small waves of Blade Beam, which go on to the other enemies
+
+// Scratchpad work area
+typedef struct {
+    SVECTOR point;
+    SVECTOR rotation;
+    MATRIX matrix;
+} MagicHitWork;
+
+#define HIT_WORK ((MagicHitWork*)0x1F800000)
+
+// A piece flies up or to a side, at random.
+#define SET_PIECE_VELOCITY(piece)                                                                                      \
+    point->vx = 0;                                                                                                     \
+    point->vy = 0;                                                                                                     \
+    point->vz = rand() % 600 + 200;                                                                                    \
+    rotation->vx = rand() % 0x900 - 0x80;                                                                              \
+    rotation->vy = rand() & 0xFFF;                                                                                     \
+    rotation->vz = 0;                                                                                                  \
+    RotMatrixYXZ(rotation, matrix);                                                                                    \
+    ApplyMatrixSV(matrix, point, &(piece)->velocity)
 
 // The wave flies to the first target. There it breaks into puffs, or into streaks when small waves go on to the
 // other enemies.
@@ -15,9 +31,9 @@ void MagicUpdateHit(void) {
     SVECTOR direction;
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* child;
-    SVECTOR* point = (SVECTOR*)0x1F800000;
-    SVECTOR* rotation = (SVECTOR*)0x1F800008;
-    MATRIX* matrix = (MATRIX*)0x1F800010;
+    SVECTOR* point = &HIT_WORK->point;
+    SVECTOR* rotation = &HIT_WORK->rotation;
+    MATRIX* matrix = &HIT_WORK->matrix;
     MagicPiece* piece;
     s32 i;
 
@@ -45,14 +61,7 @@ void MagicUpdateHit(void) {
                 piece->picture = (rand() & 1) + 1;
                 piece->size = rand() % 0x1000 + 0x2000;
                 piece->pos = g_MagicHitPos;
-                point->vx = 0;
-                point->vy = 0;
-                point->vz = rand() % 600 + 200;
-                rotation->vx = rand() % 0x900 - 0x80;
-                rotation->vy = rand() & 0xFFF;
-                rotation->vz = 0;
-                RotMatrixYXZ(rotation, matrix);
-                ApplyMatrixSV(matrix, point, &piece->velocity);
+                SET_PIECE_VELOCITY(piece);
             }
             BattleDetachedRegister(MagicDrawPuffs);
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateBursts)];
@@ -63,14 +72,7 @@ void MagicUpdateHit(void) {
                 piece->pos = g_MagicHitPos;
                 piece->picture = 0;
                 piece->size = 0;
-                point->vx = 0;
-                point->vy = 0;
-                point->vz = rand() % 600 + 200;
-                rotation->vx = rand() % 0x900 - 0x80;
-                rotation->vy = rand() & 0xFFF;
-                rotation->vz = 0;
-                RotMatrixYXZ(rotation, matrix);
-                ApplyMatrixSV(matrix, point, &piece->velocity);
+                SET_PIECE_VELOCITY(piece);
             }
             BattleDetachedRegister(MagicDrawStreaks);
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), point);

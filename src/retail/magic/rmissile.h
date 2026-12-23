@@ -21,5 +21,7 @@ extern MagicMissileEffect g_BattleEffectSlots[];
 extern MagicMissileEffect g_BattleDetachedSlots[];
 
 void MagicUpdateAttack(void);
+void MagicDrawBlast(void);
+void MagicDrawWhirl(void);
 
 #endif

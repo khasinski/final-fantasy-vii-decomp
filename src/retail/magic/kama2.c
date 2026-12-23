@@ -8,6 +8,10 @@
 #define ICON_SCALE 0x1800
 #endif
 
+#define CUTS_START 14
+#define HIT_FRAME 17
+#define ATTACK_FRAMES 40
+
 // The sickles go round the target from the caster and back, every other one the other way round.
 void MagicUpdatePath(void) {
     MagicSickleEffect* effect = CURRENT_EFFECT;
@@ -42,11 +46,11 @@ void MagicUpdatePath(void) {
             child->phaseStep = SICKLE_DIRECTION;
         }
     }
-    if (effect->frame == 17) {
+    if (effect->frame == HIT_FRAME) {
         BattleSpawnFloatingIconAtPart(g_BattleHitActor, 9, ICON_SCALE);
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 14 && effect->frame < 17) {
+    if (effect->frame >= CUTS_START && effect->frame < HIT_FRAME) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
             BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
@@ -56,7 +60,7 @@ void MagicUpdatePath(void) {
             child->phaseStep = rand() % 5;
         }
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

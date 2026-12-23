@@ -1,84 +1,81 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+// The arrows over the exits and doors of a field map, which the player turns on with SELECT.
 #ifndef RETAIL_JP
-#include "field_retail.h"
+#define RETAIL
+#include <game.h>
+#include <libetc.h>
+#include "field/field_private.h"
 
-// Settings of the arrows in the saved variables of the field scripts.
-#define ARROW_MODE (Savemap.memory_bank_4[0x1E])
-#define ARROW_MODE_FREE 1   // only while the player can move
-#define ARROW_MODE_ALWAYS 2
-
-#define ARROW_SECOND_COLOR 2 // FieldArrow.type
-
-// The four pictures of the arrow stand side by side in the texture; each stays for four frames.
-#define ARROW_SIZE 16
-#define ARROW_U(frame) ((((frame) * 4) & (3 * ARROW_SIZE)) + 48)
+#define NUM_GATEWAYS LEN(g_FieldTriggers->gateways)
+#define ARROW_CLUT(row) GetClut(256, 488 + (row))
+#define ARROW_U(tick) (48 + ((tick) * 4 & 0x30)) // four animation frames, 16 pixels wide
 #define ARROW_V 208
-#define ARROW_CLUT GetClut(256, 489)
-#define ARROW_SECOND_CLUT GetClut(256, 488)
 
-u16 g_FieldArrowFrame;
+// g_FieldTriggers->arrows[].type
+enum { ARROW_NONE, ARROW_RED, ARROW_GREEN };
 
-void FieldArrowsInit(SPRT_16* sprite, DR_MODE* drawMode) {
+u16 g_FieldArrowTick;
+
+void FieldArrowsInit(SPRT_16* arrows, DR_MODE* drawMode) {
     s16 i;
 
-    for (i = 0; i < NUM_EXIT_ARROWS * 2; i++, sprite++) {
-        SetSprt16(sprite);
-        SetShadeTex(sprite, 1);
-        SetSemiTrans(sprite, 0);
-        sprite->r0 = 128;
-        sprite->g0 = 128;
-        sprite->b0 = 128;
-        sprite->clut = ARROW_CLUT;
+    for (i = 0; i < LEN(g_FieldRenderData[0].arrows); i++, arrows++) {
+        SetSprt16(arrows);
+        SetShadeTex(arrows, 1);
+        SetSemiTrans(arrows, 0);
+        setRGB0(arrows, 128, 128, 128);
+        arrows->clut = ARROW_CLUT(1);
     }
-    SetDrawMode(drawMode, 0, 1, GetTPage(0, 0, 960, 256) & 0xFFFF, NULL);
+    SetDrawMode(drawMode, 0, 1, GetTPage(0, 0, 960, 256), NULL);
 }
 
-// Draws the arrows over the exits of the map. Each has an animation of four frames.
+// The first half of the packets belongs to the exits, the other one to the arrows that the map places itself.
 void FieldArrowsAddToRender(FieldRenderData* renderData, MATRIX* matrix, FieldGateway* gateways) {
     SVECTOR pos;
     int p;
     int flag;
     s16 i;
 
-    if ((ARROW_MODE == ARROW_MODE_FREE && !g_FieldState.characterLock) || ARROW_MODE == ARROW_MODE_ALWAYS) {
+    if ((Savemap.memory_bank_4[POS_CURSOR_MODE] == 1 && !g_FieldState.characterLock) ||
+        Savemap.memory_bank_4[POS_CURSOR_MODE] == 2) {
         PushMatrix();
         SetRotMatrix(matrix);
         SetTransMatrix(matrix);
 
-        for (i = 0; i < NUM_EXIT_ARROWS; i++) {
+        for (i = 0; i < NUM_GATEWAYS; i++) {
             if (g_FieldTriggers->showArrow[i] == 1) {
                 pos.vx = (gateways[i].pos.x1 + gateways[i].pos.x2) / 2;
                 pos.vy = (gateways[i].pos.y1 + gateways[i].pos.y2) / 2;
                 pos.vz = (gateways[i].pos.z1 + gateways[i].pos.z2) / 2;
-                if (pos.vx != 0 || pos.vy != 0) {
+                if (pos.vx || pos.vy) {
                     RotTransPers(&pos, (int*)&pos, &p, &flag);
-                    setUV0(&renderData->arrows.sprites[i], ARROW_U(g_FieldArrowFrame), ARROW_V);
-                    renderData->arrows.sprites[i].x0 = pos.vx - 7;
-                    renderData->arrows.sprites[i].y0 = pos.vy - 8;
-                    addPrim(renderData->ot, &renderData->arrows.sprites[i]);
+                    setUV0(&renderData->arrows[i], ARROW_U(g_FieldArrowTick), ARROW_V);
+                    renderData->arrows[i].x0 = pos.vx - 7;
+                    renderData->arrows[i].y0 = pos.vy - 8;
+                    addPrim(renderData->ot, &renderData->arrows[i]);
                 }
             }
         }
 
-        for (i = 0; i < NUM_EXIT_ARROWS; i++) {
-            if (g_FieldTriggers->arrows[i].type != 0) {
+        for (i = 0; i < LEN(g_FieldTriggers->arrows); i++) {
+            if (g_FieldTriggers->arrows[i].type != ARROW_NONE) {
                 pos.vx = g_FieldTriggers->arrows[i].x;
                 pos.vy = g_FieldTriggers->arrows[i].z;
                 pos.vz = g_FieldTriggers->arrows[i].y;
                 RotTransPers(&pos, (int*)&pos, &p, &flag);
-                setUV0(&renderData->arrows.sprites[i + NUM_EXIT_ARROWS], ARROW_U(g_FieldArrowFrame), ARROW_V);
-                renderData->arrows.sprites[i + NUM_EXIT_ARROWS].x0 = pos.vx - 7;
-                renderData->arrows.sprites[i + NUM_EXIT_ARROWS].y0 = pos.vy - 8;
-                if (g_FieldTriggers->arrows[i].type == ARROW_SECOND_COLOR) {
-                    renderData->arrows.sprites[i + NUM_EXIT_ARROWS].clut = ARROW_SECOND_CLUT;
+                setUV0(&renderData->arrows[i + NUM_GATEWAYS], ARROW_U(g_FieldArrowTick), ARROW_V);
+                renderData->arrows[i + NUM_GATEWAYS].x0 = pos.vx - 7;
+                renderData->arrows[i + NUM_GATEWAYS].y0 = pos.vy - 8;
+                if (g_FieldTriggers->arrows[i].type == ARROW_GREEN) {
+                    renderData->arrows[i + NUM_GATEWAYS].clut = ARROW_CLUT(0);
                 }
-                addPrim(renderData->ot, &renderData->arrows.sprites[i + NUM_EXIT_ARROWS]);
+                addPrim(renderData->ot, &renderData->arrows[i + NUM_GATEWAYS]);
             }
         }
 
         PopMatrix();
-        addPrim(renderData->ot, &renderData->arrows.drawMode);
-        g_FieldArrowFrame++;
+        addPrim(renderData->ot, &renderData->arrowsDm);
+        g_FieldArrowTick++;
     }
 }
 #endif

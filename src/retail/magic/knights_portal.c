@@ -1,7 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define TEXTURE_CENTER 0x60
+#define TEXTURE_CENTER 0x60 // also the radius of the picture
+#define TEXTURE_RING 6      // the width of a ring in the picture
+#define RING_WIDTH 288
+#define MESH_COLOR 0x3C808080 // POLY_GT4
+#define EDGE_COLOR 0x3C202020
 #define SECTOR_ANGLE 0x80
 #define PORTAL_EDGE 4560
 
@@ -29,10 +33,10 @@ void MagicInitPortalMesh(void) {
     s32 nextAngle;
 
     for (i = 0; i < PORTAL_RINGS; i++) {
-        radius = i * 6;
-        outer = radius + 6;
-        if (outer >= 0x60) {
-            outer = 0x5F;
+        radius = i * TEXTURE_RING;
+        outer = radius + TEXTURE_RING;
+        if (outer >= TEXTURE_CENTER) {
+            outer = TEXTURE_CENTER - 1;
         }
         for (j = 0; j < PORTAL_SECTORS; j++) {
             next = j + 1;
@@ -55,29 +59,29 @@ void MagicInitPortalMesh(void) {
                 quad->polys[k].v3 = ((outer * rcos(nextAngle)) >> 12) + TEXTURE_CENTER;
                 quad->polys[k].tpage = 0x14D;
                 if (i < PORTAL_RINGS - 1) {
-                    *(u32*)&quad->polys[k].r0 = 0x3C808080;
-                    *(u32*)&quad->polys[k].r1 = 0x3C808080;
-                    *(u32*)&quad->polys[k].r2 = 0x3C808080;
-                    *(u32*)&quad->polys[k].r3 = 0x3C808080;
+                    *(u32*)&quad->polys[k].r0 = MESH_COLOR;
+                    *(u32*)&quad->polys[k].r1 = MESH_COLOR;
+                    *(u32*)&quad->polys[k].r2 = MESH_COLOR;
+                    *(u32*)&quad->polys[k].r3 = MESH_COLOR;
                 } else {
-                    *(u32*)&quad->polys[k].r0 = 0x3C202020;
-                    *(u32*)&quad->polys[k].r1 = 0x3C202020;
-                    *(u32*)&quad->polys[k].r2 = 0x3C202020;
-                    *(u32*)&quad->polys[k].r3 = 0x3C202020;
+                    *(u32*)&quad->polys[k].r0 = EDGE_COLOR;
+                    *(u32*)&quad->polys[k].r1 = EDGE_COLOR;
+                    *(u32*)&quad->polys[k].r2 = EDGE_COLOR;
+                    *(u32*)&quad->polys[k].r3 = EDGE_COLOR;
                 }
             }
         }
     }
 
     for (i = 0; i < PORTAL_RINGS + 1; i++) {
-        radius = i < PORTAL_RINGS ? i * 288 : PORTAL_EDGE;
+        radius = i < PORTAL_RINGS ? i * RING_WIDTH : PORTAL_EDGE;
         for (j = 0; j < PORTAL_SECTORS; j++) {
             angle = j * SECTOR_ANGLE;
             g_MagicPortalMesh->verts[i][j].vx = (radius * rsin(angle)) >> 12;
             g_MagicPortalMesh->verts[i][j].vy = 0;
             g_MagicPortalMesh->verts[i][j].vz = (-radius * rcos(angle)) >> 12;
         }
-        g_MagicPortalMesh->colors[i] = 0x3C808080;
+        g_MagicPortalMesh->colors[i] = MESH_COLOR;
     }
 }
 

@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hyper.h"
 
-extern void* g_BattlePrim;
+#define PETAL_GROW_FRAMES 20 // then it fades
+
 extern SpriteRenderDesc g_MagicSpark;
 extern s32 g_MagicSparkFrames;
 extern SVECTOR g_MagicRingAngles;
@@ -65,7 +66,7 @@ void MagicDrawPetal(void) {
     SVECTOR angles;
     MagicBottleEffect* effect = CURRENT_EFFECT;
 
-    g_MagicPetal.color = effect->frame >= 20 ? (effect->frame - 20) * 200 : 0;
+    g_MagicPetal.color = effect->frame >= PETAL_GROW_FRAMES ? (effect->frame - PETAL_GROW_FRAMES) * 200 : 0;
     angles.vx = effect->angles.vx + ((rsin(effect->frame << 9) << 6) >> 12) * effect->type;
     angles.vy = effect->angles.vy;
     angles.vz = 0;
@@ -81,7 +82,7 @@ void MagicDrawPetal(void) {
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPetal, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 20) {
+        if (effect->frame < PETAL_GROW_FRAMES) {
             effect->height += 120;
         }
         effect->angles.vy += effect->turn;

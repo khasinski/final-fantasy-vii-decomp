@@ -109,7 +109,7 @@ hikari flip impact impact_exact_1800 light light_start light_target
 hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade light_start light_target
 hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade light_start light_target
 hiwind dispatch_data flip impact_3000 hiwind
-hmoon dispatch_data geometry select hmoon hmoon_start
+hmoon dispatch_data geometry select hmoon
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
 hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail hyper_shell
@@ -129,7 +129,7 @@ kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short 
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start
 kafun flip impact_1800 kafun kafun_start kafun_pollen
-kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
+kakusan dispatch flip impact_exact_2800 targets view kakusan impact_exact
 kama dispatch endpoints flip kama kama_puff kama_sickle kama_start sequence_kama
 kama2 endpoints_6 flip kama2 kama2_sickle kama_puff kama_start sequence_kama
 kien flip sequence_kama kien_slash kien

@@ -82,7 +82,7 @@ void HighwayCameraUpdate(s32 trackPos) {
     SVECTOR outRot;
     SVECTOR near;
     SVECTOR far;
-    VECTOR unused1; // The same.
+    VECTOR unused1; // Only the place of the locals behind it shows these 16 bytes.
     VECTOR delta[NUM_HIGHWAY_RIDERS];
     VECTOR norm[NUM_HIGHWAY_RIDERS];
     s32 dist[NUM_HIGHWAY_RIDERS];

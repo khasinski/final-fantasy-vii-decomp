@@ -65,7 +65,7 @@ void ChocoboDrawTrackSegments(void) {
 enum ChocoboCourseCommand { COURSE_TRIANGLE = 0, COURSE_QUAD = 1, COURSE_SPRITE = 33 };
 #define COURSE_END 0xFFFFFFFF
 
-// Packed colour as the course stores it, in the fourth halfwords of the vertices.
+// A colour is put together from two vertices.
 typedef union {
     struct {
         u16 rg;
@@ -116,8 +116,8 @@ static inline s32 ChocoboDrawCourseTri(s32 id, s32 index, s32 cull) {
 
     gte_ldv3c(tri->vertex);
     gte_rtpt();
-    color.channels.rg = tri->vertex[0].pad;
-    color.channels.b = tri->vertex[1].pad;
+    color.channels.rg = tri->vertex[0].color;
+    color.channels.b = tri->vertex[1].color;
     p = &g_ChocoboCurBuf->prims[index].g3;
     *(u32*)&p->r1 = color.word;
     gte_readflg(flag);
@@ -135,11 +135,11 @@ static inline s32 ChocoboDrawCourseTri(s32 id, s32 index, s32 cull) {
     gte_stsxy3_g3(p);
     z = Max3(depth[0], depth[1], depth[2]);
     z /= 4;
-    // The original sets the second colour once more and overwrites it.
-    color.channels.rg = tri->vertex[0].pad;
-    color.channels.b = tri->vertex[1].pad;
-    color.channels.rg = tri->vertex[2].pad;
-    color.channels.b = (u16)tri->vertex[1].pad >> 8;
+    // The colour of r1 once more, which is overwritten at once: the instructions are there.
+    color.channels.rg = tri->vertex[0].color;
+    color.channels.b = tri->vertex[1].color;
+    color.channels.rg = tri->vertex[2].color;
+    color.channels.b = tri->vertex[1].color >> 8;
     *(u32*)&p->r2 = color.word;
     addPrim(&g_ChocoboCurBuf->ot[z], p);
     return 1;
@@ -172,8 +172,8 @@ static inline s32 ChocoboDrawCourseQuad(s32 id, s32 index, s32 cull) {
     gte_stsxy3_g3(p);
     gte_ldv0(&quad->vertex[3]);
     gte_rtps();
-    color.channels.b = (u16)quad->vertex[1].pad >> 8;
-    color.channels.rg = quad->vertex[2].pad;
+    color.channels.b = quad->vertex[1].color >> 8;
+    color.channels.rg = quad->vertex[2].color;
     *(u32*)&p->r1 = color.word;
     gte_readflg(flag);
     if (flag < 0) {
@@ -183,7 +183,7 @@ static inline s32 ChocoboDrawCourseQuad(s32 id, s32 index, s32 cull) {
     gte_stsz4c(depth);
     z = Max4(depth[0], depth[1], depth[2], depth[3]);
     z /= 4;
-    color.channels.rg = quad->vertex[3].pad;
+    color.channels.rg = quad->vertex[3].color;
     color.channels.b = quad->color3 >> 24;
     *(u32*)&p->r2 = color.word;
     addPrim(&g_ChocoboCurBuf->ot[z], p);
@@ -210,7 +210,7 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
     if (z > 4000) {
         return 0;
     }
-    gte_stsxy(&top);
+    gte_stsxy(&top.word);
     if (top.pos.vx < -20 || top.pos.vy < -20 || top.pos.vx > 350 || top.pos.vy > 270) {
         return 0;
     }
@@ -228,7 +228,7 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
     gte_rtps();
     *(u16*)&p->u0 = sprite.uv0;
     *(u16*)&p->u1 = sprite.uv1;
-    gte_stsxy(&bottom);
+    gte_stsxy(&bottom.word);
     p->y2 = p->y3 = bottom.pos.vy;
     *(u16*)&p->u2 = sprite.uv2;
     *(u16*)&p->u3 = sprite.uv3;

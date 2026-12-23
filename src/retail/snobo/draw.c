@@ -30,20 +30,6 @@ typedef struct {
     u32 xy[3];
 } SnowCheckerPrim;
 
-typedef struct {
-    u32 tag;
-    struct {
-        u32 color, xy;
-    } v[3];
-} SnowTriPrim;
-
-typedef struct {
-    u32 tag;
-    struct {
-        u32 color, xy;
-    } v[4];
-} SnowQuadPrim;
-
 typedef union {
     u32 word;
     struct {
@@ -139,8 +125,8 @@ void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
     work->point = &work->course->points[work->segment];
     SnowSetupSegMatrix(work);
     SnowTransformSegVerts(work);
-    // Inside an outer loop GCC gives the first test of the tiles left the registers of the later ones and merges the
-    // two, which the original does not do.
+    // The original has a jump here too: in a loop of any form, even one that runs once, GCC gives the first test of the
+    // tiles left the registers of the later ones and merges the two.
 drawBranch:
     SnowDrawTile(work);
     SnowNoteDrawnTile(work);
@@ -153,20 +139,20 @@ drawBranch:
             work->segment = 0;
             work->point = work->course->points;
             work->branchTilesLeft = --work->tilesLeft;
-            work->newCourse = 1;
+            work->flag.newCourse = 1;
         } else {
             if (++work->segment >= work->course->segmentCount) {
                 break;
             }
-            work->newCourse = 0;
+            work->flag.newCourse = 0;
             work->point++;
         }
         SnowSetupSegMatrix(work);
-        if (work->newCourse) {
+        if (work->flag.newCourse) {
             SnowTransformSegVertsStitch(work, work->stitchSxy, work->stitchSz, work->stitchColors);
         } else {
             SnowTransformSegVertsStitch(work, &work->sxy[SNOW_TILE_VERTS - SNOW_ROW],
-                                        &work->sz[SNOW_TILE_VERTS - SNOW_ROW],
+                                        &work->u.sz[SNOW_TILE_VERTS - SNOW_ROW],
                                         &work->colors[SNOW_TILE_VERTS - SNOW_ROW]);
         }
         SnowDrawTile(work);
@@ -256,7 +242,7 @@ s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u
     s32 n;
 
     sxyDst = work->sxy;
-    szDst = work->sz;
+    szDst = work->u.sz;
     colorDst = work->colors;
     for (n = SNOW_ROW; --n != -1;) {
         *sxyDst++ = *prevSxy++;
@@ -292,17 +278,16 @@ s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u
 void SnowDrawTile(SnowDrawWork* work) {
     s32 i;
     s32 column;
-    u32 poly;
     u32* polys;
 
     if (!SNOW_IS_CHECKERED(work)) {
-        if (work->sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR) {
-            SnowTriPrim* prim = (SnowTriPrim*)work->prim;
+        if (work->u.sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR) {
+            SnowShadedTriangle* prim = (SnowShadedTriangle*)work->prim;
 
             s32 a, b, c;
             u32 depth;
 
-            polys = (u32*)work->tile->polys;
+            polys = work->tile->polys.words;
             for (i = SNOW_TILE_POLYS - 1; i != -1; i--) {
                 a = *polys++;
                 b = (u32)a >> 8;
@@ -314,22 +299,22 @@ void SnowDrawTile(SnowDrawWork* work) {
                 gte_nclip();
                 gte_stopz(&work->facing);
                 if (work->facing >= 0) {
-                    depth = work->sz[a];
-                    if (depth < work->sz[b]) {
-                        depth = work->sz[b];
+                    depth = work->u.sz[a];
+                    if (depth < work->u.sz[b]) {
+                        depth = work->u.sz[b];
                     }
-                    if (depth < work->sz[c]) {
-                        depth = work->sz[c];
+                    if (depth < work->u.sz[c]) {
+                        depth = work->u.sz[c];
                     }
                     depth = (s32)depth >> 2;
                     if (depth - 1 < SNOW_OT_SIZE - 1) {
                         SNOW_SET_TAG(prim, 6);
-                        prim->v[0].color = work->colors[a];
-                        prim->v[0].xy = work->sxy[a];
-                        prim->v[1].color = work->colors[b];
-                        prim->v[1].xy = work->sxy[b];
-                        prim->v[2].color = work->colors[c];
-                        prim->v[2].xy = work->sxy[c];
+                        prim->points[0].colorCode = work->colors[a];
+                        prim->points[0].xy = work->sxy[a];
+                        prim->points[1].colorCode = work->colors[b];
+                        prim->points[1].xy = work->sxy[b];
+                        prim->points[2].colorCode = work->colors[c];
+                        prim->points[2].xy = work->sxy[c];
                         addPrim(&work->ot[depth], prim);
                         prim++;
                     }
@@ -337,7 +322,7 @@ void SnowDrawTile(SnowDrawWork* work) {
             }
             work->prim = (u_long*)prim;
         } else {
-            SnowQuadPrim* prim = (SnowQuadPrim*)work->prim;
+            SnowGradient* prim = (SnowGradient*)work->prim;
             s32 a, b, c, d;
             u32 depth;
 
@@ -351,27 +336,27 @@ void SnowDrawTile(SnowDrawWork* work) {
                 gte_nclip();
                 gte_stopz(&work->facing);
                 if (work->facing >= 0) {
-                    depth = work->sz[a];
-                    if (depth < work->sz[b]) {
-                        depth = work->sz[b];
+                    depth = work->u.sz[a];
+                    if (depth < work->u.sz[b]) {
+                        depth = work->u.sz[b];
                     }
-                    if (depth < work->sz[c]) {
-                        depth = work->sz[c];
+                    if (depth < work->u.sz[c]) {
+                        depth = work->u.sz[c];
                     }
-                    if (depth < work->sz[d]) {
-                        depth = work->sz[d];
+                    if (depth < work->u.sz[d]) {
+                        depth = work->u.sz[d];
                     }
                     depth = (s32)depth >> 2;
                     if (depth - 1 < SNOW_OT_SIZE - 1) {
                         SNOW_SET_TAG(prim, 8);
-                        prim->v[0].color = work->colors[a] | SNOW_QUAD_CODE;
-                        prim->v[0].xy = work->sxy[a];
-                        prim->v[1].color = work->colors[b];
-                        prim->v[1].xy = work->sxy[b];
-                        prim->v[2].color = work->colors[c];
-                        prim->v[2].xy = work->sxy[c];
-                        prim->v[3].color = work->colors[d];
-                        prim->v[3].xy = work->sxy[d];
+                        prim->points[0].colorCode = work->colors[a] | SNOW_QUAD_CODE;
+                        prim->points[0].xy = work->sxy[a];
+                        prim->points[1].colorCode = work->colors[b];
+                        prim->points[1].xy = work->sxy[b];
+                        prim->points[2].colorCode = work->colors[c];
+                        prim->points[2].xy = work->sxy[c];
+                        prim->points[3].colorCode = work->colors[d];
+                        prim->points[3].xy = work->sxy[d];
                         addPrim(&work->ot[depth], prim);
                         prim++;
                     }
@@ -401,15 +386,15 @@ void SnowDrawTile(SnowDrawWork* work) {
             b = a + 1;
             c = a + SNOW_ROW;
             d = a + SNOW_ROW + 1;
-            depth = work->sz[a];
-            if (depth < work->sz[b]) {
-                depth = work->sz[b];
+            depth = work->u.sz[a];
+            if (depth < work->u.sz[b]) {
+                depth = work->u.sz[b];
             }
-            if (depth < work->sz[c]) {
-                depth = work->sz[c];
+            if (depth < work->u.sz[c]) {
+                depth = work->u.sz[c];
             }
-            if (depth < work->sz[d]) {
-                depth = work->sz[d];
+            if (depth < work->u.sz[d]) {
+                depth = work->u.sz[d];
             }
             depth = (s32)depth >> 2;
             if (depth - 1 < SNOW_OT_SIZE - 1) {
@@ -455,7 +440,7 @@ void SnowTransformSegVerts(SnowDrawWork* work) {
     u32* colorDst;
 
     sxyDst = work->sxy;
-    szDst = work->sz;
+    szDst = work->u.sz;
     v = work->tile->verts;
     n = SNOW_TILE_VERTS;
     do {
@@ -520,8 +505,8 @@ void SnowSubdivideRow(SnowDrawWork* work) {
         middle.pos.y = (u32)(position0.pos.y + position1.pos.y) >> 1;
         work->stitchSxy[to + 1] = middle.word;
 
-        depth = work->sz[from];
-        next = work->sz[from + 1];
+        depth = work->u.sz[from];
+        next = work->u.sz[from + 1];
         work->stitchSz[to] = depth;
         work->stitchSz[to + 1] = (depth + next) >> 1;
 
@@ -536,7 +521,7 @@ void SnowSubdivideRow(SnowDrawWork* work) {
         to += 2;
     }
     work->stitchSxy[to] = work->sxy[from];
-    work->stitchSz[to] = work->sz[from];
+    work->stitchSz[to] = work->u.sz[from];
     work->stitchColors[to] = work->colors[from];
 }
 

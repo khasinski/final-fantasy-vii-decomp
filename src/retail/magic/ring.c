@@ -2,24 +2,18 @@
 
 #include "effect.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicRingEffect;
-
-extern MagicRingEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicRingRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicRingModel;
 
-// Shrinks and fades out behind the projectile, from the third frame on.
+// One of the rings that the flying shot of volley.c leaves behind, a new one every second frame. It is turned to the
+// line of fire, appears after three frames, shrinks and fades out. Used by hadoho, re_do and shaku.
 void MagicDrawRing(void) {
     MATRIX transform;
     MATRIX view;
     VECTOR scale;
-    MagicRingEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     if (effect->frame >= 3) {
         RotMatrixYXZ(&g_MagicRingRotation, &transform);

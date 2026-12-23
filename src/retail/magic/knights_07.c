@@ -46,7 +46,7 @@ void MagicDrawCastRing(void) {
         frame -= 10;
         if (frame < 10) {
             if (frame == 0) {
-                g_MagicCastRing.flags |= 8;
+                g_MagicCastRing.flags |= MODEL_SEMI_TRANS;
             }
             g_MagicCastRing.color = (frame << 12) / 10;
         } else {

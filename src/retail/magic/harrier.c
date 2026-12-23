@@ -3,6 +3,12 @@
 
 #define SHOT_FRAMES 8 // to the target
 #define STREAM_COUNT 3
+#define SHOOT_FRAMES 15 // also the frame of the impact
+#define MUZZLE_FRAMES 20
+#define BURST_START 5
+#define SMOKE_START 16
+#define SMOKE_END 19
+#define ATTACK_FRAMES 40
 
 typedef struct {
     s16 startFrame;
@@ -52,7 +58,7 @@ void MagicDrawMuzzle(void) {
     g_MagicMuzzle.frameIndex = effect->frame % g_MagicMuzzleFrameCount;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 20) {
+        if (++effect->frame == MUZZLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -137,7 +143,7 @@ void MagicUpdateShots(void) {
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
     }
-    if (effect->frame < 15) {
+    if (effect->frame < SHOOT_FRAMES) {
         g_MagicShotBasis.t[0] = effect->pos.vx;
         g_MagicShotBasis.t[1] = effect->pos.vy;
         g_MagicShotBasis.t[2] = effect->pos.vz;
@@ -157,7 +163,7 @@ void MagicUpdateShots(void) {
             child->velocity.vz = velocity.vz;
         }
     }
-    if (effect->frame >= 5 && effect->frame < 15) {
+    if (effect->frame >= BURST_START && effect->frame < SHOOT_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
         BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
         child->pos.vx += rand() % 800 - 400;
@@ -171,7 +177,7 @@ void MagicUpdateShots(void) {
         child->pos.vz += rand() % 800 - 400;
         child->kind = 2;
     }
-    if (effect->frame >= 16 && effect->frame < 19) {
+    if (effect->frame >= SMOKE_START && effect->frame < SMOKE_END) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
@@ -185,10 +191,10 @@ void MagicUpdateShots(void) {
             child->kind = 0;
         }
     }
-    if (effect->frame == 15) {
+    if (effect->frame == SHOOT_FRAMES) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

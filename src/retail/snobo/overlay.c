@@ -5,21 +5,21 @@
 #include <libgpu.h>
 
 #ifdef SNOW_SECOND_COURSE
-static inline void SnowFillRect(TILE* tile, u_long* ot, s32 color, u32 xy, u32 wh) {
+static inline void SnowFillRect(SnowRect* tile, u_long* ot, s32 color, u32 xy, u32 wh) {
     SNOW_SET_TAG(tile, 3);
-    *(u32*)&tile->r0 = color | SNOW_CODE_TILE_SEMI_TRANS;
-    *(u32*)&tile->x0 = xy;
-    *(u32*)&tile->w = wh;
+    tile->colorCode = color | SNOW_CODE_TILE_SEMI_TRANS;
+    tile->xy = xy;
+    tile->wh = wh;
     AddPrim(ot, tile);
 }
 
 // Takes the level away from every color on the screen.
 void SnowDrawFadeToBlack(s32 level, u_long* ot) {
-    TILE* tile;
+    SnowRect* tile;
     DR_MODE* mode;
 
     level = level | ((level << 16) | (level << 8));
-    tile = (TILE*)g_SnowPrim;
+    tile = (SnowRect*)g_SnowPrim;
     SnowFillRect(tile, ot, level, SNOW_SCREEN_XY, SNOW_SCREEN_WH);
     mode = (DR_MODE*)(tile + 1);
     SetDrawMode(mode, 1, 0, SNOW_OLD_GRAPHICS() ? 0x100 : 0x40, NULL);

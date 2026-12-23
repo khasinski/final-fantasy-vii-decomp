@@ -5,10 +5,9 @@
 #ifndef BREATH_SOUND
 #define BREATH_SOUND 0x165
 #define BREATH_RED 32 // the glow of the stage; without it the stage darkens
-#define BREATH_LEVEL_STEP 320
+#define FADE_LEVEL 0xA00 // of the stage
 #define BREATH_END_SOUND 0
 #endif
-#define BREATH_LEVEL (8 * BREATH_LEVEL_STEP)
 
 typedef struct {
     s16 startFrame;
@@ -34,9 +33,17 @@ typedef struct {
 } MagicBreathEffect;
 
 #define PUFFS_PER_FRAME 1
+#define FLIGHT_FRAMES 17 // to the place in the box
+#define RISE_START 7
+#define RISE_FRAMES 9 // before it slows down
+#define GROW_FRAMES 11
+#define PUFF_FADE 10 // the frame in which a puff begins to fade
+#define FADE_FRAMES 8 // of the stage
+#define IMPACT_FRAME 45
+#define BRIGHTEN_FRAME 47
+#define BREATH_FRAMES 55
 
 extern MagicPuffEffect g_BattleEffectSlots[];
-extern s16 g_BattleStageFade;
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
@@ -51,29 +58,29 @@ void MagicDrawPuff(void) {
     MagicPuffEffect* effect = CURRENT_EFFECT;
     u8 level;
 
-    if (effect->frame >= 10) {
-        level = 0x80 - (effect->frame - 10) * 16;
+    if (effect->frame >= PUFF_FADE) {
+        level = 0x80 - (effect->frame - PUFF_FADE) * 16;
     } else {
         level = 0x80;
     }
     g_MagicPuff.color.r = g_MagicPuff.color.g = g_MagicPuff.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 18) {
+    if (effect->frame > FLIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 17) {
+        if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vz += effect->velocity.vz;
         }
-        if (effect->frame >= 7) {
+        if (effect->frame >= RISE_START) {
             effect->pos.vy += effect->velocity.vy;
-            if (effect->frame >= 16) {
+            if (effect->frame >= RISE_START + RISE_FRAMES) {
                 effect->velocity.vy >>= 1;
             }
         }
-        if (effect->frame < 11) {
+        if (effect->frame < GROW_FRAMES) {
             effect->scale += effect->growth;
         }
         effect->frame++;
@@ -102,41 +109,41 @@ void MagicUpdateBreath(void) {
             x = effect->pos.vx + rand() % effect->width - effect->radius;
             y = effect->pos.vy - rand() % effect->height + effect->rise;
             z = effect->pos.vz + rand() % effect->width - effect->radius;
-            puff->velocity.vx = (x - g_MagicMouth.vx) / 17;
-            puff->velocity.vy = (y - g_MagicMouth.vy) / 9;
-            puff->velocity.vz = (z - g_MagicMouth.vz) / 17;
+            puff->velocity.vx = (x - g_MagicMouth.vx) / FLIGHT_FRAMES;
+            puff->velocity.vy = (y - g_MagicMouth.vy) / RISE_FRAMES;
+            puff->velocity.vz = (z - g_MagicMouth.vz) / FLIGHT_FRAMES;
             if (puff->velocity.vy > 0) {
                 puff->velocity.vy = -puff->velocity.vy;
             }
             puff->scale = 0;
             random = rand() % 4096 + 2048;
-            puff->growth = ((effect->scale * random) >> 12) / 11;
+            puff->growth = ((effect->scale * random) >> 12) / GROW_FRAMES;
         }
     }
-    if (effect->frame < 8) {
+    if (effect->frame < FADE_FRAMES) {
 #ifdef BREATH_RED
         g_BattleStageFarColor.r = BREATH_RED;
         g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
 #else
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
 #endif
-        level = effect->frame * BREATH_LEVEL_STEP;
-    } else if (effect->frame >= 47) {
-        level = BREATH_LEVEL - (effect->frame - 47) * BREATH_LEVEL_STEP;
+        level = effect->frame * (FADE_LEVEL / FADE_FRAMES);
+    } else if (effect->frame >= BRIGHTEN_FRAME) {
+        level = FADE_LEVEL - (effect->frame - BRIGHTEN_FRAME) * (FADE_LEVEL / FADE_FRAMES);
         if (level < 0) {
             level = 0;
         }
     } else {
-        level = BREATH_LEVEL;
+        level = FADE_LEVEL;
     }
-    if (effect->frame == 45) {
+    if (effect->frame == IMPACT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= BREATH_FRAMES) {
         level = 0;
 #ifdef BREATH_END_SOUND
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), BREATH_END_SOUND);

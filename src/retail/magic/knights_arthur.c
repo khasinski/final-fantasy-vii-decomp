@@ -65,13 +65,13 @@ s32 MagicUpdateArthur(void) {
     if (effect->frame != 0) {
         MagicDrawKnight(knight);
     } else {
-        MagicSpawnSwordTrail(knight, 0x78, &g_MagicArthurTrail);
+        MagicSpawnSwordTrail(knight, 120, &g_MagicArthurTrail);
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 0x6E) {
+        if (effect->frame == 110) {
             BattleEffectRegister(MagicDrawArthurFlash);
         }
-        if (effect->frame == 0x70) {
+        if (effect->frame == 112) {
             MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnArthurRing);
             MagicSpawnImpactFromBone(knight);
             MagicQueueKnightDamage();

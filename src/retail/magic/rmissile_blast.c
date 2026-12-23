@@ -1,14 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
+#include "rmissile.h"
 
-extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicBlastRotation;
 extern ModelRenderDesc g_MagicBlast;
 
 // A dome that grows and fades in fifteen frames.
 void MagicDrawBlast(void) {
-    EffectPosSlot* effect = CURRENT_EFFECT;
+    MagicMissileEffect* effect = CURRENT_EFFECT;
     MATRIX world;
     MATRIX view;
     VECTOR scale;

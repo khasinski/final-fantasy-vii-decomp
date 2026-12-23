@@ -3,6 +3,12 @@
 
 void BattleModelDeactivate(u8 actor);
 
+#define START_DELAY 90
+#define SPARKLE_SPAWN_FRAMES 30
+#define IMPACT_FRAME 20
+#define MAX_TARGET_RADIUS 1900
+#define SCALED_FROM(size) (g_MagicGroundScale * (size) / 9472) // the sizes belong to a ground scale of 9472
+
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCaster;
 extern s32 g_MagicFirstTarget;
@@ -46,7 +52,7 @@ void MagicUpdateHeart(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGround)];
         child->pos = g_MagicCenter;
     }
-    if (effect->frame >= 0 && effect->frame < 30) {
+    if (effect->frame >= 0 && effect->frame < SPARKLE_SPAWN_FRAMES) {
         for (i = 0; i < 3; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
             child->pos.vx = g_MagicCenter.vx + rand() % (g_MagicRadius * 2) - g_MagicRadius;
@@ -63,7 +69,7 @@ void MagicUpdateHeart(void) {
         child->pos = g_MagicCenter;
         child->pos.vy = 0;
     }
-    if (effect->frame == 20) {
+    if (effect->frame == IMPACT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 if ((g_BattleHitTargetMask >> i) & 1) {
@@ -80,7 +86,7 @@ void MagicUpdateHeart(void) {
             }
         }
     }
-    if (effect->frame == 30) {
+    if (effect->frame == SPARKLE_SPAWN_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -114,16 +120,16 @@ void MagicCardTrigger(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 90) {
+    if (effect->frame == START_DELAY) {
         radius = g_BattleModels[g_MagicFirstTarget].collisionRadius + 224;
-        if (radius > 1900) {
-            radius = 1900;
+        if (radius > MAX_TARGET_RADIUS) {
+            radius = MAX_TARGET_RADIUS;
         }
         g_MagicGroundScale = (radius << 12) / 560;
         g_MagicRadius = radius * 5000 / 1295;
-        g_MagicPillarScale = g_MagicGroundScale * 0x3000 / 9472;
-        g_MagicSparkleMinScale = g_MagicGroundScale * 0x500 / 9472;
-        g_MagicSparkleMaxScale = g_MagicGroundScale * 0x1200 / 9472;
+        g_MagicPillarScale = SCALED_FROM(0x3000);
+        g_MagicSparkleMinScale = SCALED_FROM(0x500);
+        g_MagicSparkleMaxScale = SCALED_FROM(0x1200);
         MagicCardResolve(g_MagicFirstTarget, g_MagicCaster);
         effect->startFrame = EFFECT_DONE;
     }
