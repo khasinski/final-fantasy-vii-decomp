@@ -3229,6 +3229,7 @@
     "src/retail/battle/battle_menu.c": {
       "size": 33920,
       "addresses": {
+        ".data": "0x800f1ee8",
         ".rodata": "0x800a0dcc",
         ".text": "0x800d97b8",
         "AddPrim": "0x80046534",
@@ -3290,22 +3291,14 @@
         "SysMenuSetPoly": "0x8002681c",
         "SysMenuSetWindowRect": "0x8001dc8c",
         "g_ActiveCharacters": "0x8009bfe4",
-        "g_BattleActionNameCommand": "0x800f367c",
-        "g_BattleActionNameId": "0x800f3680",
-        "g_BattleActionNamePending": "0x800f3678",
-        "g_BattleAmountDivisors": "0x800f3664",
         "g_BattleAmountText": "0x800f58a4",
-        "g_BattleBannerActive": "0x800f238f",
-        "g_BattleBannerMessageId": "0x800f2390",
         "g_BattleBannerSpriteCursor": "0x80167afc",
         "g_BattleBannerTexWindows": "0x800fa70c",
         "g_BattleBannerText": "0x800f58a0",
         "g_BattleCharIdToCharId": "0x80048f80",
         "g_BattleCoinAmount": "0x801518c0",
-        "g_BattleCommandWindowWidths": "0x800f369c",
         "g_BattleCursorMemory": "0x800f5a98",
         "g_BattleData": "0x80163688",
-        "g_BattleEmptyText": "0x800f3684",
         "g_BattleFrameSpriteCursor": "0x80163d38",
         "g_BattleHandCursorPos": "0x800f3b64",
         "g_BattleItemList": "0x80167234",
@@ -3313,16 +3306,13 @@
         "g_BattleItemMenuRowCount": "0x80166ff0",
         "g_BattleLimitCount": "0x801629ec",
         "g_BattleLimitCursorHidden": "0x80151960",
-        "g_BattleLimitWindowHeights": "0x800f36a0",
         "g_BattleManipulateAttacks": "0x80166ff4",
         "g_BattleManipulatedEnemy": "0x80158d7c",
         "g_BattleMenuActionId": "0x800f3b6a",
-        "g_BattleMenuBusy": "0x800f3662",
         "g_BattleMenuCommandId": "0x800f3b68",
         "g_BattleMenuCursorAction": "0x800f3b69",
         "g_BattleMenuDbIndex": "0x800f1ed4",
         "g_BattleMenuFrameCount": "0x800f1ed8",
-        "g_BattleMenuFrames": "0x800f2394",
         "g_BattleMenuInputLocked": "0x800f9a7c",
         "g_BattleMenuLimitReadyMask": "0x800f1ecc",
         "g_BattleMenuLimitSlot": "0x800f3b6d",
@@ -3331,21 +3321,16 @@
         "g_BattleMenuModalWidgetId": "0x800f3b62",
         "g_BattleMenuOpenSoundPlayed": "0x800f9814",
         "g_BattleMenuPartySlot": "0x800f3b6c",
-        "g_BattleMenuResetPending": "0x800f3650",
         "g_BattleMenuTables": "0x800f914c",
         "g_BattleMenuTargetFlags": "0x800f3b6e",
-        "g_BattleMenuWidgetInit": "0x800f34cc",
-        "g_BattleMenuWidgetUpdate": "0x800f354c",
         "g_BattleModels": "0x80151964",
         "g_BattlePaused": "0x80062b60",
-        "g_BattlePrevLimitReadyMask": "0x800f3688",
         "g_BattlePrim": "0x80163cf0",
         "g_BattleScreenFadeActive": "0x801629f0",
         "g_BattleScreenFadeB": "0x80166fd8",
         "g_BattleScreenFadeG": "0x80166fdc",
         "g_BattleScreenFadeR": "0x80166fec",
         "g_BattleTargetCursorUnit": "0x800f3b75",
-        "g_BattleTargetInvalid": "0x800f364e",
         "g_BattleTargetMask": "0x8015178c",
         "g_BattleTargetMaskType": "0x800f3b71",
         "g_BattleTargetMode": "0x800f3b72",
@@ -3372,8 +3357,6 @@
         "g_SavemapBusy": "0x80062b61",
         "g_TargetCursorDrEnvs": "0x800f55e8",
         "g_TargetCursorDrawEnvs": "0x800f57e8",
-        "g_TargetCursorDrawn": "0x800f365c",
-        "g_TargetCursorErase": "0x800f3660",
         "g_TargetCursorIcon": "0x800fb078",
         "g_TargetCursorRestoreDrEnvs": "0x800f5768",
         "g_TargetCursorRestoreSprts": "0x800f5500",
@@ -3384,7 +3367,6 @@
         "g_TargetCursorSavedY": "0x800fb084",
         "g_TargetCursorSprts": "0x800f5438",
         "g_TargetCursorTiles": "0x800f5528",
-        "g_WCommandFirstActionId": "0x800f3686",
         "g_WCommandFirstListIndex": "0x800f58f8",
         "g_WCommandFirstTargetMask": "0x800f5900",
         "g_WCommandFirstTargetMode": "0x800f58fc",
@@ -9790,6 +9772,17 @@
         "g_SnowSegment": "0x80105390",
         "g_SnowTiles": "0x800c0000",
         "g_SnowTimerRunning": "0x80105370"
+      }
+    },
+    "src/retail/main/sprintf.c": {
+      "size": 2140,
+      "addresses": {
+        ".rodata": "0x80010bbc",
+        ".text": "0x80042b78",
+        "LIBC2_SPRINTF_default_fmt": "0x80062970",
+        "memchr": "0x800433e4",
+        "memmove": "0x800433f4",
+        "strlen": "0x800433d4"
       }
     },
     "src/PREVIEWS/overlays/battle/battle_window.c": {
@@ -36471,35 +36464,180 @@
         "symbols": {
           ".text": "0x800d97b8"
         }
-      }
-    ],
-    "src/retail/battle/battle_menu_frames.c": [
+      },
       {
         "section": ".data",
-        "address": "0x800f2394",
+        "address": "0x800f1ee8",
         "objects": [
           [
             0,
+            460
+          ],
+          [
+            460,
+            220
+          ],
+          [
+            680,
+            508
+          ],
+          [
+            1188,
+            3
+          ],
+          [
+            1191,
+            1
+          ],
+          [
+            1192,
+            4
+          ],
+          [
+            1196,
             4408
+          ],
+          [
+            5604,
+            128
+          ],
+          [
+            5732,
+            128
+          ],
+          [
+            5860,
+            128
+          ],
+          [
+            5988,
+            2
+          ],
+          [
+            5990,
+            2
+          ],
+          [
+            5992,
+            4
+          ],
+          [
+            5996,
+            8
+          ],
+          [
+            6004,
+            4
+          ],
+          [
+            6008,
+            2
+          ],
+          [
+            6010,
+            2
+          ],
+          [
+            6012,
+            12
+          ],
+          [
+            6024,
+            8
+          ],
+          [
+            6032,
+            4
+          ],
+          [
+            6036,
+            4
+          ],
+          [
+            6040,
+            4
+          ],
+          [
+            6044,
+            2
+          ],
+          [
+            6046,
+            2
+          ],
+          [
+            6048,
+            4
+          ],
+          [
+            6052,
+            16
+          ],
+          [
+            6068,
+            4
+          ],
+          [
+            6072,
+            4
           ]
         ],
         "symbols": {
+          "BattleMenuArenaPromptInit": "0x800e0d90",
+          "BattleMenuArenaPromptUpdate": "0x800e0e48",
+          "BattleMenuCaitSithSlotsClose": "0x800e0b24",
+          "BattleMenuCaitSithSlotsInit": "0x800e09cc",
+          "BattleMenuCaitSithSlotsUpdate": "0x800e09ec",
+          "BattleMenuChangeClose": "0x800dfee8",
+          "BattleMenuChangeInit": "0x800dfdbc",
+          "BattleMenuChangeUpdate": "0x800dfdc4",
+          "BattleMenuCoinClose": "0x800df114",
+          "BattleMenuCoinInit": "0x800def1c",
+          "BattleMenuCoinUpdate": "0x800def50",
+          "BattleMenuCommandClose": "0x800df844",
+          "BattleMenuCommandInit": "0x800df11c",
+          "BattleMenuCommandUpdate": "0x800df214",
+          "BattleMenuDefendClose": "0x800dffe8",
+          "BattleMenuDefendInit": "0x800dfef0",
+          "BattleMenuDefendUpdate": "0x800dfef8",
+          "BattleMenuEnemySkillClose": "0x800e05d8",
+          "BattleMenuEnemySkillInit": "0x800e023c",
+          "BattleMenuEnemySkillUpdate": "0x800e0430",
+          "BattleMenuHandicapClose": "0x800e0d88",
+          "BattleMenuHandicapInit": "0x800e0b2c",
+          "BattleMenuHandicapUpdate": "0x800e0be0",
+          "BattleMenuItemClose": "0x800dfb20",
+          "BattleMenuItemInit": "0x800df84c",
+          "BattleMenuItemUpdate": "0x800df8c4",
+          "BattleMenuLimitClose": "0x800e0868",
+          "BattleMenuLimitInit": "0x800e05e0",
+          "BattleMenuLimitUpdate": "0x800e0708",
+          "BattleMenuMagicClose": "0x800dfdb4",
+          "BattleMenuMagicInit": "0x800dfb28",
+          "BattleMenuMagicUpdate": "0x800dfbc0",
+          "BattleMenuManipulateClose": "0x800dec28",
+          "BattleMenuManipulateInit": "0x800dea24",
+          "BattleMenuManipulateUpdate": "0x800deabc",
+          "BattleMenuNullClose": "0x800dec38",
+          "BattleMenuNullInit": "0x800dec30",
+          "BattleMenuNullUpdate": "0x800dec40",
+          "BattleMenuStatusClose": "0x800def14",
+          "BattleMenuStatusInit": "0x800dec60",
+          "BattleMenuStatusUpdate": "0x800dec68",
+          "BattleMenuSummonClose": "0x800e0234",
+          "BattleMenuSummonInit": "0x800dfff0",
+          "BattleMenuSummonUpdate": "0x800e0088",
+          "BattleMenuTargetStatusClose": "0x800dec58",
+          "BattleMenuTargetStatusInit": "0x800dec48",
+          "BattleMenuTargetStatusUpdate": "0x800dec50",
+          "BattleMenuTifaSlotsClose": "0x800e09c4",
+          "BattleMenuTifaSlotsInit": "0x800e0870",
+          "BattleMenuTifaSlotsUpdate": "0x800e0890",
           "g_BattleBannerFrame120": "0x800f20b4",
           "g_BattleBannerFrame280": "0x800f1ee8",
           "g_BattleBannerFrame312": "0x800f2190",
           "g_BattleBannerFrameNone": "0x800f238c"
         }
-      },
-      {
-        "section": ".data",
-        "address": "0x800f2564",
-        "objects": [
-          [
-            4408,
-            4
-          ]
-        ],
-        "symbols": {}
       }
     ],
     "src/retail/battle/battle_model.c": [
@@ -42830,6 +42968,174 @@
         ],
         "symbols": {
           ".text": "0x800a38c4"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/bginmenu/bginmenu.c": [
+      {
+        "section": ".data",
+        "address": "0x801d07f0",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            16
+          ],
+          [
+            20,
+            8
+          ],
+          [
+            28,
+            32
+          ],
+          [
+            60,
+            24
+          ],
+          [
+            84,
+            16
+          ],
+          [
+            100,
+            8
+          ],
+          [
+            108,
+            2
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/chngmenu/chngmenu.c": [
+      {
+        "section": ".data",
+        "address": "0x801d01c4",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            16
+          ],
+          [
+            20,
+            7
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/itemmenu/itemmenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            32
+          ],
+          [
+            32,
+            24
+          ],
+          [
+            56,
+            24
+          ],
+          [
+            80,
+            384
+          ],
+          [
+            464,
+            24
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d01e8"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801d33d0",
+        "objects": [
+          [
+            0,
+            1000
+          ],
+          [
+            1000,
+            640
+          ],
+          [
+            1640,
+            92
+          ],
+          [
+            1732,
+            1092
+          ],
+          [
+            2824,
+            104
+          ],
+          [
+            2928,
+            4
+          ],
+          [
+            2932,
+            32
+          ],
+          [
+            2964,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/patymenu/patymenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            406
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/sprintf.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010bbc",
+        "objects": [
+          [
+            0,
+            20
+          ],
+          [
+            20,
+            20
+          ],
+          [
+            40,
+            180
+          ]
+        ],
+        "symbols": {
+          ".text": "0x80042b78"
         }
       }
     ]

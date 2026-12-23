@@ -17,7 +17,6 @@ src/retail/battle/battle_anim.c
 src/retail/battle/battle_camera.c
 src/retail/battle/battle_files.c
 src/retail/battle/battle_menu.c
-src/retail/battle/battle_menu_frames.c
 src/retail/battle/battle_model.c
 src/retail/battle/battle_popup.c
 src/retail/battle/battle_scene.c
@@ -189,3 +188,13 @@ src/retail/world/world_model_custom_light.c
 src/retail/world/world_block_load.c
 src/retail/world/world_script_run.c
 src/retail/world/world_math.c
+src/PREVIEWS/overlays/bginmenu/bginmenu.c
+src/PREVIEWS/overlays/chngmenu/chngmenu.c
+src/PREVIEWS/overlays/itemmenu/itemmenu.c
+src/PREVIEWS/overlays/namemenu/namemenu.c
+src/PREVIEWS/overlays/patymenu/patymenu.c
+src/PREVIEWS/overlays/savemenu/savework.c
+src/PREVIEWS/overlays/savemenu/title.c
+src/retail/itemmenu/itemmenu.c
+src/retail/namemenu/namemenu.c
+src/retail/main/sprintf.c

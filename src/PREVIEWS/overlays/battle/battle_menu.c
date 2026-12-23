@@ -34,7 +34,6 @@
 #define ITEM_AT_CURSOR items[table->column + table->row * 2 + table->rowOffset * 2]
 #endif
 
-extern u8 g_BattlePauseText[];
 
 void BattleDrawEnemyMarker(s32 unit);
 s32 BattleArenaPromptAnswerWidth(void);
@@ -96,7 +95,6 @@ void BattleMenuArenaPromptUpdate(void);
 u8 g_BattleItemListDirty;
 u8 g_BattleMenuPartySlot;
 u8 g_BattleMenuLocked;
-#if !defined(RETAIL) && !defined(RETAIL_JP)
 u8 g_BattleBannerFrame280[] = {
 #include "battle/BattleBannerFrame280.inc"
 };
@@ -116,6 +114,9 @@ u8 g_BattleBannerFrame312[] = {
 u8 g_BattleBannerFrameNone[3] = {0, 0, 0};
 u8 g_BattleBannerActive = 0;
 u16 g_BattleBannerMessageId = 0;
+#if defined(RETAIL) || defined(RETAIL_JP)
+#include "../../../retail/battle/battle_menu_frames.inc"
+#else
 BattleMenuFrame g_BattleMenuFrames[29] = {
     {
         0,
@@ -557,6 +558,7 @@ BattleMenuFrame g_BattleMenuFrames[29] = {
         g_BattleBannerFrame280,
     },
 };
+#endif
 void (*g_BattleMenuWidgetInit[NUM_WIDGETS])(void) = {
     BattleMenuStatusInit,       BattleMenuCommandInit,      BattleMenuChangeInit,        BattleMenuDefendInit,
     BattleMenuEnemySkillInit,   BattleMenuItemInit,         BattleMenuMagicInit,         BattleMenuSummonInit,
@@ -603,6 +605,15 @@ s32 g_BattleActionNamePending = 0;
 s32 g_BattleActionNameCommand = 0;
 s32 g_BattleActionNameId = 0;
 u8 g_BattleEmptyText[2] = {255, 0};
+#ifdef RETAIL
+#if defined(RETAIL_JP_INT)
+u8 g_BattlePauseText[6] = _S("ＰＡＵＳＥ");
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+u8 g_BattlePauseText[6] = _S("Pausa");
+#else
+u8 g_BattlePauseText[6] = _S("Pause");
+#endif
+#endif
 u16 g_WCommandFirstActionId = 0;
 u8 g_BattlePrevLimitReadyMask = 0;
 u8* g_BattleBannerFrame280s[4] = {
@@ -611,9 +622,11 @@ u8* g_BattleBannerFrame280s[4] = {
     g_BattleBannerFrame280,
     g_BattleBannerFrame280,
 };
-u8 g_BattleCommandWindowWidths[4] = {60, 104, 152, 192};
-u8 g_BattleLimitWindowHeights[4] = {28, 44, 60, 0};
+#ifndef COMMAND_WINDOW_WIDTHS
+#define COMMAND_WINDOW_WIDTHS 60, 104, 152, 192
 #endif
+u8 g_BattleCommandWindowWidths[4] = {COMMAND_WINDOW_WIDTHS}; // by the number of columns
+u8 g_BattleLimitWindowHeights[4] = {28, 44, 60, 0};
 BattleManipulateAttack g_BattleManipulateAttacks[NUM_ENEMY][16];
 u8 g_BattleWidgetState[NUM_WIDGETS];
 SPRT g_TargetCursorSprts[2];

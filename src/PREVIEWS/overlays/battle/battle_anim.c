@@ -162,22 +162,6 @@ BattleEffectSlot g_BattleEffectSlots[100];
 extern u8 g_BattleEnemyMarkerHidden;
 extern u8 g_BattleEnemyMarkerHiddenOnce; // the marker is hidden only once in a battle
 extern s32 g_BattleTransformFiles[];
-extern s16 g_BattleGunMuzzleDepths[];
-extern u8 g_BattleHurtScript[];
-extern u8 g_BattleKilledScript[];
-extern u8 g_BattleHurtTurnScript[];
-extern u8 g_BattleNoAnimScript[];
-extern u8 g_BattleIdleScript[];
-extern u8 g_BattleAppearScript[];
-extern u8 g_BattleMagicScript[];
-extern u8 g_BattleStepUpScript[];
-extern u8 g_BattleStepBackScript[];
-extern u8 g_BattleCastPillarScript[];
-extern u8 g_BattleSummonPillarScript[];
-extern u8 g_BattleSkillPillarScript[];
-extern u8 g_BattleEffectWaitScript[];
-extern u8 g_BattleEscapeSoundPlayed;
-extern short g_BattleHopHeights[9][8];
 #else
 s32 g_BattleTransformFiles[14] = {
     DISC_FILE_SECTORS(ENEMY6_GALL_LZS),
@@ -188,6 +172,7 @@ s32 g_BattleTransformFiles[14] = {
     DISC_FILE_SECTORS(ENEMY6_VINSENT2_LZS),
     DISC_FILE_SECTORS(ENEMY6_VINSENT3_LZS),
 };
+#endif
 s16 g_BattleGunMuzzleDepths[16] = {
     200, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320,
 };
@@ -216,6 +201,7 @@ short g_BattleHopHeights[9][8] = {
     {-200, -200, -200, -100, 100, 200, 200, 200},
     {-1000, -2000, 2000, 1000},
 };
+#ifndef RETAIL
 Yamada g_BattleMagicFiles[312] = {
     {DISC_FILE_SECTORS(MAGIC_CAREL_BIN)},
     {DISC_FILE_SECTORS(MAGIC_FIRE_BIN)},

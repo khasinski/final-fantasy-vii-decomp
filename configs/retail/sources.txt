@@ -389,3 +389,4 @@ src/retail/snobo2/finish.c
 src/retail/snobo/draw.c
 src/retail/snobo/rider_model.c
 src/retail/snobo/states.c
+src/retail/main/sprintf.c
