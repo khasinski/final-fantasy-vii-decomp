@@ -3,7 +3,8 @@
 
 #include "effect.h"
 
-// The model of Sephiroth falls apart into its single faces.
+// The end of Sephiroth: light breaks out of him (deadsef_lights.c) until he falls apart into the single faces of his
+// model (deadsef_shards.c, deadsef_prims.c). deadsef_sequence.c starts the parts.
 #define DEAD_SHARDS 2428
 #define DEAD_ACTOR 4
 
@@ -32,12 +33,12 @@ extern SVECTOR g_MagicShardPos[DEAD_SHARDS];
 extern s16 g_MagicShardFade[DEAD_SHARDS];
 extern MagicShardStart g_MagicShardStart[DEAD_SHARDS];
 extern MATRIX g_MagicActorMatrix;
-extern SVECTOR g_MagicLight;
+extern SVECTOR g_MagicLight; // where the rays start
 extern SVECTOR g_MagicActorPos;
 
 void MagicMoveShards(s32 now);
 void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MagicShard** shards,
-    SVECTOR** places, s16** fades);
+                         SVECTOR** places, s16** fades);
 void MagicUpdateFlicker(void);
 void MagicAddRays(void);
 void MagicAddFlashes(void);

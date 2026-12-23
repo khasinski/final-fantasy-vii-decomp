@@ -2,6 +2,12 @@
 #include "deadsef.h"
 
 #define PARTY 3
+#define DARK_FRAMES 10
+#define LIGHT_FRAME 60
+#define SPLIT_FRAME 200 // from here on the shards are drawn in place of the actor
+#define SHARDS_FRAMES 510
+#define WHITE_FRAME 450 // of the shards
+#define PULSES 3        // of the actor's colour before he splits
 
 typedef struct {
     u8 pad0[0xC];
@@ -23,12 +29,12 @@ void MagicUpdateSequence(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < 200) {
+        if (frame < SPLIT_FRAME) {
             if (frame == 0) {
                 g_BattleStageFarColor.r = 0;
                 g_BattleStageFarColor.g = 0;
                 g_BattleStageFarColor.b = 0;
-                BattleFixedPointRampUpdateInit(0x400, 10);
+                BattleFixedPointRampUpdateInit(0x400, DARK_FRAMES);
                 g_BattleActorStates[DEAD_ACTOR].flags |= 2;
                 BattleEffectRegister(MagicUpdateFlicker);
                 g_BattleModels[DEAD_ACTOR].colorR = 0xFF;
@@ -36,21 +42,21 @@ void MagicUpdateSequence(void) {
                 g_BattleModels[DEAD_ACTOR].colorB = 0xFF;
                 g_BattleModels[DEAD_ACTOR].blendAlpha = 0;
             }
-            if (frame == 60) {
+            if (frame == LIGHT_FRAME) {
                 BattleEffectRegister(MagicAddRays);
                 BattleEffectRegister(MagicAddFlashes);
             }
-            if (frame == 199) {
+            if (frame == SPLIT_FRAME - 1) {
                 MagicSplitActor();
                 g_BattleModels[DEAD_ACTOR].specialFlags |= BATTLE_MODEL_INACTIVE;
                 g_BattleActorStates[DEAD_ACTOR].flags &= ~2;
             }
-            g_BattleModels[DEAD_ACTOR].blendAlpha = (u32)((rsin((frame << 12) * 3 / 200 + 0xC00) + 0x1000) / 2) >> 1;
-        } else if ((frame -= 200) < 510) {
+            g_BattleModels[DEAD_ACTOR].blendAlpha = (u32)((rsin((frame << 12) * PULSES / SPLIT_FRAME + 0xC00) + 0x1000) / 2) >> 1;
+        } else if ((frame -= SPLIT_FRAME) < SHARDS_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawShards);
             }
-            if (frame == 450) {
+            if (frame == WHITE_FRAME) {
                 BattleDetachedRegister(MagicDrawWhite);
             }
         } else {
