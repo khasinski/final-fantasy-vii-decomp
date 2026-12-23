@@ -53,7 +53,7 @@ typedef union {
     }
 
 // The texture of the model.
-#define SET_SHARD_MODEL_UV(poly, face)                                                                                       \
+#define SET_SHARD_MODEL_UV(poly, face)                                                                                 \
     {                                                                                                                  \
         PRIM_WORD((poly)->u0) = (face)->uv0;                                                                           \
         PRIM_HALF((poly)->u1) = (face)->uv1;                                                                           \
