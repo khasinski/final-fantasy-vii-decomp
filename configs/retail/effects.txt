@@ -1,6 +1,6 @@
 # MAGIC/<name>.BIN followed by shared C units in src/retail/magic/.
 aeroga dispatch flip aeroga aeroga_start
-alex alex alex_beams alex_blast alex_draw_smoke alex_jets alex_rise alex_rubble alex_start alex_sub_pool camera dispatch_data duration kujata_ground_wave model_prims script_alex sprite
+alex alex alex_beams alex_blast alex_jets alex_rise alex_rubble alex_start alex_sub_pool camera dispatch_data duration kujata_ground_wave model_prims script_alex sprite alex_model alex_morph alex_pit alex_render_target alex_shake alex_smoke
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
 angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset
@@ -102,7 +102,7 @@ hari1000 endpoints flip targets view hari1000 hari1000_start
 harrier dispatch flip harrier harrier_start
 hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
-heart2 card card_begin card_motion dispatch geometry select heart2 heart2_start
+heart2 card card_begin card_motion dispatch geometry select heart2 heart2_start heart2_dying
 heatbu dispatch select heatbu
 heist dispatch geometry select heist_thief heist_shape heist_start
 hikari flip impact impact_exact_1800 light light_start light_target
@@ -130,8 +130,8 @@ kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start kaeru_begin
 kafun flip impact_1800 kafun kafun_start
 kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
-kama dispatch endpoints flip sequence_kama kama_puff kama kama_start
-kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start
+kama dispatch endpoints flip sequence_kama kama_puff kama kama_start kama_sickle
+kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start kama2_sickle
 kien flip sequence_kama kien_slash kien_blade kien_start
 kinzan dispatch flip path kinzan kinzan_start
 knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite knights_unit knights_sparkle knights_ember knights_bone_pos knights_orb knights_spawn_model knights_step_skeleton knights_impact_sparks knights_ramp knights_slash_ring kujata_ground_wave sprite_tile
@@ -227,7 +227,7 @@ slow dispatch flip_large slow slow_start
 smkball dispatch flip_large smkball smkball_start
 smog2 dispatch flip smog2
 southern cross_south dispatch flip sequence_south
-spade1 card card_begin card_motion dispatch geometry select
+spade1 card card_begin card_motion dispatch geometry select spade1_trigger
 spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle spade2_heal
 spark select dispatch_null geometry spark_flash spark
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape

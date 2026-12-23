@@ -11,5 +11,5 @@ void MagicDrawGroundWave(void) {
         g_MagicWaveMat.t[2] = -g_MagicWaveZ;
     }
     CompMatrix(&g_MagicWaveBaseMat, &g_MagicWaveMat, &mat);
-    MagicSubmitWaveMesh(&mat, &g_MagicWaveMesh);
+    MagicRenderStageToRect(&mat, &g_MagicStageRect);
 }

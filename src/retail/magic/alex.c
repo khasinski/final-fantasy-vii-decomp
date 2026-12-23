@@ -24,7 +24,7 @@ extern u_long g_MagicBeamTexture[];
 
 void BattleWaitCdrom(void);
 void MagicShakeCamera(void);
-void MagicDrawGround(void);
+void MagicDrawPit(void);
 void MagicSpawnSwirlSmoke(void);
 void MagicSpawnDebris(void);
 s32 MagicSpawnFallingSmoke(void);
@@ -53,7 +53,7 @@ void MagicUpdateAlexander(void) {
     if (frame < 5) {
     } else if ((frame -= 5) < 10) {
         if (frame == 0) {
-            BattleEffectRegister(MagicDrawGround);
+            BattleEffectRegister(MagicDrawPit);
             BattleEffectRegister(MagicSpawnSwirlSmoke);
             BattleEffectRegister(MagicShakeCamera);
             BattleAkaoCommand(0x22, 0x40, 0x20D, 0x20E, 0x20F);
@@ -97,9 +97,9 @@ void MagicUpdateAlexander(void) {
                     child->pos.vy = 0;
                     child->pos.vz = g_MagicFootPos[j].vz + ((rcos(angle) * 800) >> 12);
                     distance = rand() % 50 + 50;
-                    child->vel.vx = (distance * rsin(angle)) >> 12;
-                    child->vel.vy = -(rand() % 20 + 30);
-                    child->vel.vz = (distance * rcos(angle)) >> 12;
+                    child->velocity.vx = (distance * rsin(angle)) >> 12;
+                    child->velocity.vy = -(rand() % 20 + 30);
+                    child->velocity.vz = (distance * rcos(angle)) >> 12;
                     child->scale = rand() % 0x2000 + 0x2000;
                 }
             }
@@ -123,19 +123,19 @@ void MagicUpdateAlexander(void) {
         }
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicSweepBeam)];
-            child->state = 0;
+            child->startFrame = 0;
             angle = child->pos.vx = rand() & 0xFFF;
-            child->vel.vx = SWEEP_SPEED;
+            child->velocity.vx = SWEEP_SPEED;
             child->pos.vy = rand() % 0x800 - 0x400;
-            child->vel.vy = -(rand() % 0x2000 + 0x1000) / SWEEP_STEPS;
+            child->velocity.vy = -(rand() % 0x2000 + 0x1000) / SWEEP_STEPS;
             child->pos.vz = rand() % 0x100 + 0x180;
             child->scale = rand() % 1000 + 1000;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicSweepBeam)];
-            child->state = 1;
+            child->startFrame = 1;
             child->pos.vx = angle + (rand() & 0x7FF) + 0x400;
-            child->vel.vx = SWEEP_SPEED;
+            child->velocity.vx = SWEEP_SPEED;
             child->pos.vy = rand() % 0x800 - 0x400;
-            child->vel.vy = (rand() % 0x2000 + 0x1000) / SWEEP_STEPS;
+            child->velocity.vy = (rand() % 0x2000 + 0x1000) / SWEEP_STEPS;
             child->pos.vz = -(rand() % 0x100 + 0x180);
             child->scale = rand() % 1000 + 1000;
             BattleAkaoCommand(0x22, 0x40, 0x216, 0x217, 0x218);
@@ -153,13 +153,13 @@ void MagicUpdateAlexander(void) {
             BattleEffectRegister(MagicDrawPillar);
             for (i = 0; i < RUBBLE_COUNT; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRubble)];
-                child->state = rand() % 3;
+                child->startFrame = rand() % 3;
                 angle = rand() & 0xFFF;
                 distance = rand() % 4500 + 500;
                 child->pos.vx = (distance * rsin(angle)) >> 12;
                 child->pos.vy = 0;
                 child->pos.vz = ((distance * rcos(angle)) >> 12) + ALEX_TARGET_Z;
-                child->vel.vy = -(rand() % 600 + 100);
+                child->velocity.vy = -(rand() % 600 + 100);
                 child->rise = -(rand() % 600 + 200);
                 child->scale = rand() % 0x200 + 80;
                 child->spin.all = rand() & 0xFFFFFF;
@@ -201,7 +201,7 @@ void MagicUpdateAlexander(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }

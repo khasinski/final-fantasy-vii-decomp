@@ -5,19 +5,13 @@
 #define RUBBLE_FADE_FRAMES 6
 
 typedef struct {
-    SVECTOR rotation;
-    VECTOR scale;
-    MATRIX matrix;
-} AlexRubbleWork;
-
-typedef struct {
     long p;
     long flag;
 } AlexCrackWork;
 
 extern ModelRenderDesc g_MagicRubbleModel;
 extern s32* g_MagicRubbleModels[3];
-extern AlexRubbleWork* g_MagicRubbleWork;
+extern AlexDebrisWork* g_MagicRubbleWork;
 extern AlexCrackWork* g_MagicCrackWork;
 
 // A piece of the ground that is thrown up, turns and fades.
@@ -34,7 +28,7 @@ void MagicUpdateRubble(void) {
             g_MagicRubbleModel.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
             g_MagicRubbleModel.color = (frame << 12) / RUBBLE_FADE_FRAMES;
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -50,7 +44,7 @@ void MagicUpdateRubble(void) {
     CompMatrix(&g_MagicView, &g_MagicRubbleWork->matrix, &g_MagicRubbleWork->matrix);
     SetRotMatrix(&g_MagicRubbleWork->matrix);
     SetTransMatrix(&g_MagicRubbleWork->matrix);
-    g_MagicRubbleModel.model = g_MagicRubbleModels[effect->state];
+    g_MagicRubbleModel.model = g_MagicRubbleModels[effect->startFrame];
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicRubbleModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -74,7 +68,7 @@ void MagicDrawCracks(void) {
     for (i = 0; i < CRACK_COUNT; i++) {
         RotTransPers3(&g_MagicCracks[i][0], &g_MagicCracks[i][1], &g_MagicCracks[i][2], (long*)&poly->x0,
                       (long*)&poly->x1, (long*)&poly->x2, &g_MagicCrackWork->p, &g_MagicCrackWork->flag);
-        if (!(g_MagicCrackWork->flag & 0x60000)) {
+        if (!(g_MagicCrackWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = 0x04000000;
             *(s32*)&poly->r0 = 0x20000000;
             AddPrim(&g_cDb->ot[0xFFF], poly);
@@ -85,7 +79,7 @@ void MagicDrawCracks(void) {
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 41) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

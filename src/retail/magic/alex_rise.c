@@ -50,7 +50,7 @@ void MagicRaiseAlexander(void) {
             if (frame < SETTLE_FRAMES) {
                 g_BattleModels[ALEX_MODEL].rootTrans.vy += 200;
             } else {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }

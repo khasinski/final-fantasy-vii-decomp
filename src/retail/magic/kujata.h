@@ -40,7 +40,7 @@ extern MATRIX g_MagicWaveMat;
 extern s16 g_MagicWaveScale;
 extern s16 g_MagicWaveFlip;
 extern s32 g_MagicWaveZ;
-extern s32 g_MagicWaveMesh;
+extern RECT g_MagicStageRect;
 extern KujataWaveGrid* g_MagicWaveGrid;
 extern ModelRenderDesc g_MagicBodyModel;
 extern MATRIX g_MagicBodyMat;
@@ -74,6 +74,6 @@ void MagicStartCamScript(s32* script, MATRIX* mat, s32 caster);
 void MagicUpdateKujataMain(void);
 void* MagicDrawRingModel(s32* model, u_long* ot, s32 otShift, void* prim, s32 fade, s32 alpha, MATRIX* view,
                          MATRIX* rotMat, s32* param);
-void MagicSubmitWaveMesh(MATRIX* mat, s32* mesh);
+void MagicRenderStageToRect(MATRIX* mat, RECT* rect);
 
 #endif
