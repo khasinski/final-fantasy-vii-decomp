@@ -65,7 +65,8 @@ void ChocoboDrawTrackSegments(void) {
 
 // Consecutive depth FIFO stores use a single base address, as in gte_stsxy3_g3.
 #define gte_stsz3c(dst) __asm__ volatile("swc2 $17,0(%0); swc2 $18,4(%0); swc2 $19,8(%0)" :: "r"(dst) : "memory")
-#define gte_stsz4c(dst) __asm__ volatile("swc2 $16,0(%0); swc2 $17,4(%0); swc2 $18,8(%0); swc2 $19,12(%0)" :: "r"(dst) : "memory")
+#define gte_stsz4c(dst) \
+    __asm__ volatile("swc2 $16,0(%0); swc2 $17,4(%0); swc2 $18,8(%0); swc2 $19,12(%0)" :: "r"(dst) : "memory")
 #define gte_nop() __asm__ volatile("nop")
 
 // Packed colour as the course stores it, in the fourth halfwords of the vertices.

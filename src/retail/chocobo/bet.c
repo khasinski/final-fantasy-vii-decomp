@@ -63,7 +63,7 @@ const SPRT g_ChocoboResultSprites[] = {
     {                                                                                                                  \
         ChocoboGpuBuffer* gfx;                                                                                         \
                                                                                                                        \
-        g_ChocoboDrawState.index ^= 1;                                                                                    \
+        g_ChocoboDrawState.index ^= 1;                                                                                 \
         gfx = &g_ChocoboBuffers[0];                                                                                    \
         if (g_ChocoboCurBuf == &g_ChocoboBuffers[0]) {                                                                 \
             gfx++;                                                                                                     \
@@ -72,13 +72,13 @@ const SPRT g_ChocoboResultSprites[] = {
         ClearOTagR(gfx->ot, LEN(gfx->ot));                                                                             \
         ClearOTagR(g_ChocoboCurBuf->menuOt, 1);                                                                        \
         SysMenuSetOtag(g_ChocoboCurBuf->menuOt);                                                                       \
-        if (g_ChocoboDrawState.index) {                                                                                   \
+        if (g_ChocoboDrawState.index) {                                                                                \
             SysMenuSetPoly(&g_MenuPolyBuffers[0][0x1000]);                                                             \
         } else {                                                                                                       \
             SysMenuSetPoly(g_MenuPolyBuffers[0]);                                                                      \
         }                                                                                                              \
         g_ChocoboPrimCount = 0;                                                                                        \
-        g_ChocoboDrawState.cur = g_ChocoboCurBuf;                                                                         \
+        g_ChocoboDrawState.cur = g_ChocoboCurBuf;                                                                      \
     }
 
 #define BET_DRAW_BACKGROUND()                                                                                          \
@@ -816,9 +816,10 @@ void ChocoboBetResult(void) {
         if (timer == 115) {
             ChocoboShowTicketPrizes();
             if (g_ChocoboBetSlots[g_ChocoboBetColumn][g_ChocoboBetRow].back) {
-                Savemap.memory_bank_3[28] = g_ChocoboBetSlots[g_ChocoboBetColumn][g_ChocoboBetRow].prizeId;
+                Savemap.memory_bank_3[CHOCOBO_VAR_PRIZE] =
+                    g_ChocoboBetSlots[g_ChocoboBetColumn][g_ChocoboBetRow].prizeId;
             }
-            Savemap.memory_bank_3[25] = g_ChocoboRacers[0].finishPlace - 1;
+            Savemap.memory_bank_3[CHOCOBO_VAR_PLACE] = g_ChocoboRacers[0].finishPlace - 1;
         }
         timer++;
         g_ChocoboFrame++;
