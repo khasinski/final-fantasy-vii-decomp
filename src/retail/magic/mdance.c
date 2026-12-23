@@ -28,6 +28,12 @@ typedef struct {
     s16 pad18[4];
 } MagicSparkleEffect;
 
+#define SPARKLES_PER_FRAME 2
+#define SPARKLE_FRAMES 30 // on one target
+#define APPEAR_FRAME 6
+#define TURN_FRAME 36
+#define LEAVE_FRAME 50
+
 extern MagicDanceEffect g_BattleEffectSlots[];
 extern u8 g_MagicSparkleColumns[];
 extern s16 g_MagicSparkleCluts[];
@@ -36,7 +42,6 @@ extern s32 g_MagicCaster;
 extern MagicDanceEffect* g_MagicPageTask;
 
 void MagicSelectPage(void);
-s32 BattleCountSetBits(s32 mask);
 
 void MagicDrawSparkle(void) {
     MagicSparkleEffect* effect = (MagicSparkleEffect*)CURRENT_EFFECT;
@@ -60,7 +65,7 @@ void MagicDrawSparkle(void) {
     }
 }
 
-// Two sparkles a frame, on random parts of the target.
+// Sparkles on random parts of the target.
 void MagicUpdateSparkles(void) {
     MagicDanceEffect* effect = CURRENT_EFFECT;
     MagicSparkleEffect* sparkle;
@@ -69,7 +74,7 @@ void MagicUpdateSparkles(void) {
     if (g_BattlePaused) {
         return;
     }
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < SPARKLES_PER_FRAME; i++) {
         sparkle = (MagicSparkleEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
         effect->part = (effect->part + (rand() & 3) + 1) % g_BattleModels[effect->target].numBones;
         BattleGetPartPosition(effect->target, effect->part, &sparkle->pos);
@@ -81,7 +86,7 @@ void MagicUpdateSparkles(void) {
         sparkle->scale = (rand() & 0xFFF) + 0x1000;
         sparkle->tpage = effect->tpage;
     }
-    if (++effect->frame >= 30) {
+    if (++effect->frame >= SPARKLE_FRAMES) {
         BattleQueueTargetImpact(effect->target);
         effect->startFrame = EFFECT_DONE;
     }
@@ -109,23 +114,24 @@ void MagicUpdateDancer(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 6) {
+    if (effect->frame == APPEAR_FRAME) {
         event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->Pos = effect->pos;
         event->RotY = effect->angle + 0x800;
     }
+    // its steps
     if (effect->frame == 21 || effect->frame == 29 || effect->frame == 37 || effect->frame == 44 ||
         effect->frame == 50) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x263);
     }
-    if (effect->frame == 36) {
+    if (effect->frame == TURN_FRAME) {
         g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy += 0x800;
     }
-    if (effect->frame == 50) {
+    if (effect->frame == LEAVE_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame == 48) {
+    if (effect->frame == LEAVE_FRAME - 2) {
         MagicStartSparkles(g_MagicTargets, g_MagicCaster);
     }
     effect->frame++;

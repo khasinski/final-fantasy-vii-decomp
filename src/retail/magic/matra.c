@@ -474,8 +474,8 @@ void MagicStartMatra(void) {
         target = g_MagicMatraTargets[i].target;
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicMatraTargets[i].pos);
         radius = g_BattleModels[target].collisionRadius + 0x8C;
-        if (radius > 0x4F2) {
-            radius = 0x4F2;
+        if (radius > TARGET_MAX_RADIUS) {
+            radius = TARGET_MAX_RADIUS;
         }
         g_MagicMatraTargets[i].pos.pad = radius;
         g_MagicMatraTargets[i].launched = 0;
@@ -484,8 +484,8 @@ void MagicStartMatra(void) {
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicOrigin);
     g_MagicOrigin.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     g_MagicOriginSize = g_MagicOrigin.pad + 0x1F4;
-    if (g_MagicOriginSize > 0x76C) {
-        g_MagicOriginSize = 0x76C;
+    if (g_MagicOriginSize > CASTER_MAX_RADIUS) {
+        g_MagicOriginSize = CASTER_MAX_RADIUS;
     }
 }
 
@@ -495,7 +495,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0; i < MISSILE_COUNT; i++) {
         g_MagicMissiles[i].state = MISSILE_FREE;

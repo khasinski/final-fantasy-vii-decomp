@@ -22,6 +22,11 @@ typedef struct {
 
 #define SPARKLE_COUNT 100
 #define SPARKLE_FRAMES 15
+#define FOUNTAIN_FRAMES 19 // new sparkles come up to here
+#define RING_FADE_FRAME 22
+#define RING_FRAMES 30
+#define HIT_FRAME 35
+#define ATTACK_FRAMES 40
 
 extern MagicMoonEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerRing[];
@@ -65,7 +70,7 @@ void MagicUpdateSparkles(void) {
     if (effect->frame >= 35) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame < 19) {
+    if (effect->frame < FOUNTAIN_FRAMES) {
         size = 0xDC0;
         for (i = 0; i < 5; i++) {
             for (j = 0; j < SPARKLE_COUNT; j++) {
@@ -76,6 +81,7 @@ void MagicUpdateSparkles(void) {
             if (j >= SPARKLE_COUNT) {
                 break;
             }
+            // An integer sum: &sparkles[j] adds the operands the other way round.
             sparkle = (MagicSparkle*)(j * sizeof(MagicSparkle) + (s32)sparkles);
             sparkle->used = 1;
             sparkle->frame = 0;
@@ -95,6 +101,7 @@ void MagicUpdateSparkles(void) {
     effect->frame++;
 }
 
+// Nothing in this effect registers it.
 void MagicDrawMote(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     u8 grey;
@@ -152,11 +159,11 @@ void MagicDrawInnerRing(void) {
     SCRATCH_MODEL->tpage = (picture >> 1) | 0x20;
     if (effect->frame < 8) {
         SCRATCH_MODEL->color = effect->frame * 16;
-    } else if (effect->frame >= 22) {
-        SCRATCH_MODEL->color = 0x80 - (effect->frame - 22) * 16;
+    } else if (effect->frame >= RING_FADE_FRAME) {
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - RING_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 30) {
+    if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -195,11 +202,11 @@ void MagicDrawOuterRing(void) {
     SCRATCH_MODEL->tpage = ((picture & 2) >> 1) | 0x20;
     if (effect->frame < 8) {
         SCRATCH_MODEL->color = effect->frame * 16;
-    } else if (effect->frame >= 22) {
-        SCRATCH_MODEL->color = 0x80 - (effect->frame - 22) * 16;
+    } else if (effect->frame >= RING_FADE_FRAME) {
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - RING_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 30) {
+    if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -233,7 +240,7 @@ void MagicUpdateMoonlight(void) {
             g_MagicSparkles[effect->target][i].used = 0;
         }
     }
-    if (effect->frame >= 40) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -271,14 +278,14 @@ void MagicBeginAnimation(void) {
     } else {
         fade = 0x800 - ((effect->frame - 32) << 8);
     }
-    if (effect->frame == 35) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 40) {
+    if (effect->frame >= ATTACK_FRAMES) {
         fade = 0;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
         effect->startFrame = EFFECT_DONE;

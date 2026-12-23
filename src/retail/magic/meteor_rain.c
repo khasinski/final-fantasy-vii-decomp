@@ -24,7 +24,7 @@ extern u8 g_MagicGatherModel[];
 extern u8 g_MagicPillarModel[];
 extern SpriteRenderDesc g_MagicBlastSprite;
 extern BattleSpriteDesc g_MagicGlint;
-extern s16* g_MagicPageTask;
+extern MagicMeteorEffect* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSource; // pad: size of the caster
@@ -457,7 +457,7 @@ void MagicStartMeteorRain(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartMeteorRain);
     g_MagicTargets = targets;

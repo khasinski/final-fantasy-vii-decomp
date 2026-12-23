@@ -130,7 +130,7 @@ void MagicUpdateAttack(void) {
         }
     } else if ((frame -= 25) < 35) {
         if (frame == 0) {
-            g_BattleStageHideFlags &= 0xF0;
+            g_BattleStageHideFlags &= (u8)~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
             BattleFixedPointRampUpdateInit(0, 35);
             BattleEnqueueLoadImage(&g_MagicPictureTo, g_MagicPicture);
         }

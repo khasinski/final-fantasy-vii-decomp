@@ -17,10 +17,21 @@ typedef struct {
     s16 pad1E;
 } MagicOdinEffect;
 
+typedef struct {
+    u8 pad0[0xC];
+    s16 flags;
+    u8 padE[0x20];
+    s16 textureOffset; // set by the texture scripts
+    u8 pad30[0x44];
+} MagicActorState;
+
+#define ACTOR_HOLD 0x2 // the unit gets no new animation frames while this is set
+
 #define ODIN_SWORD_BONE 18
 #define PICTURE_PIXELS 0x800
 
 extern MagicOdinEffect g_BattleEffectSlots[];
+extern MagicActorState g_BattleActorStates[];
 extern void* g_BattlePrim;
 extern MATRIX g_MagicView; // of the scene
 extern SVECTOR g_MagicStageRotation;

@@ -3,7 +3,11 @@
 
 #define FLIGHT_FRAMES 20
 #define CLOSE_FRAME 40 // the letters have closed up
+#define HIT_FRAME 50
 #define PATH_FRAMES 80
+#define BLAST_FRAMES 20
+#define SHARDS_FRAMES 20
+#define FRAMES_PER_LETTER 3
 
 extern void* g_BattlePrim;
 extern u8 g_BattleHitActor;
@@ -81,7 +85,7 @@ void MagicDrawBlast(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == 20) {
+        if (effect->frame == BLAST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -110,7 +114,7 @@ void MagicDrawShards(void) {
     if (!g_BattlePaused) {
         MagicMoveShards();
         effect->frame++;
-        if (effect->frame == 20) {
+        if (effect->frame == SHARDS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -181,7 +185,7 @@ void MagicUpdatePath(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 15 && (s16)(effect->frame % 3) == 0) {
+    if (effect->frame < LETTER_COUNT * FRAMES_PER_LETTER && (s16)(effect->frame % FRAMES_PER_LETTER) == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLetter)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
@@ -193,22 +197,22 @@ void MagicUpdatePath(void) {
         child->radius = 0;
         child->scale = 0x400;
         child->pitch = 0;
-        child->letter = effect->frame / 3;
+        child->letter = effect->frame / FRAMES_PER_LETTER;
         child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSmoke)];
         child->pos.vx = effect->pos.vx + rand() % 400 - 200;
         child->pos.vy = effect->pos.vy + rand() % 400 - 200;
         child->pos.vz = effect->pos.vz + rand() % 400 - 200;
     }
-    if (effect->frame == 50) {
+    if (effect->frame == HIT_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
     }
-    if (effect->frame == 50) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->pitch);
     }
-    if (effect->frame >= 41 && effect->frame < 48) {
+    if (effect->frame > CLOSE_FRAME && effect->frame < HIT_FRAME - 2) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBattleImpact)];
             BattleGetPartPosition(effect->pitch, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);

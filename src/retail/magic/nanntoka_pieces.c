@@ -1,65 +1,54 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
 #include "nanntoka.h"
+#include "move_prim.h"
 
-// Copies one part of the video memory to another (GP0 command 0x80).
-typedef struct {
-    u_long tag;
-    u8 pad0[3];
-    u8 code;
-    u_long cmd;
-    s16 sx;
-    s16 sy;
-    s16 dx;
-    s16 dy;
-    s16 w;
-    s16 h;
-} CopyPrim;
+#define GP0_CLEAR_CACHE 0x01 // in the upper byte of a command
+#define GP0_COPY 0x80000000
 
 // Keeps the picture of the battle beside the texture pages. Its right quarter does not fit there and goes below the
 // rest, in three parts.
 void MagicCopyScreen(s32 otz) {
-    CopyPrim* prim = (CopyPrim*)g_MagicPrimBuffer;
+    MagicMovePrim* prim = g_MagicPrimBuffer;
     s16 dispX;
     s16 dispY;
 
     setlen(&prim[0], 5);
-    prim[0].code = 1;
+    ((u8*)prim[0].code)[3] = GP0_CLEAR_CACHE;
     setlen(&prim[1], 5);
-    prim[1].code = 1;
+    ((u8*)prim[1].code)[3] = GP0_CLEAR_CACHE;
     setlen(&prim[2], 5);
-    prim[2].code = 1;
+    ((u8*)prim[2].code)[3] = GP0_CLEAR_CACHE;
     setlen(&prim[3], 5);
-    prim[3].code = 1;
+    ((u8*)prim[3].code)[3] = GP0_CLEAR_CACHE;
 
-    prim[0].cmd = 0x80000000;
-    prim[1].cmd = 0x80000000;
-    prim[2].cmd = 0x80000000;
-    prim[3].cmd = 0x80000000;
+    prim[0].code[1] = GP0_COPY;
+    prim[1].code[1] = GP0_COPY;
+    prim[2].code[1] = GP0_COPY;
+    prim[3].code[1] = GP0_COPY;
 
     dispX = g_cDb->disp.disp.x;
-    prim[0].sx = dispX;
-    prim[1].sx = prim[2].sx = prim[3].sx = dispX + 240;
+    prim[0].fromX = dispX;
+    prim[1].fromX = prim[2].fromX = prim[3].fromX = dispX + 240;
 
     dispY = g_cDb->disp.disp.y;
-    prim[0].w = 240;
-    prim[1].w = prim[2].w = prim[3].w = 80;
-    prim[1].sy = dispY;
-    prim[0].h = 168;
-    prim[1].h = prim[2].h = prim[3].h = 56;
-    prim[0].sy = dispY;
+    prim[0].to.w = 240;
+    prim[1].to.w = prim[2].to.w = prim[3].to.w = 80;
+    prim[1].fromY = dispY;
+    prim[0].to.h = 168;
+    prim[1].to.h = prim[2].to.h = prim[3].to.h = 56;
+    prim[0].fromY = dispY;
     {
-        s16 baseY = prim[1].sy;
-        prim[2].sy = baseY + 56;
-        prim[3].sy = baseY + 112;
+        s16 baseY = prim[1].fromY;
+        prim[2].fromY = baseY + 56;
+        prim[3].fromY = baseY + 112;
     }
 
-    prim[1].dx = 0x300;
-    prim[0].dx = 0x300;
-    prim[2].dx = 0x350;
-    prim[3].dx = 0x3A0;
-    prim[1].dy = prim[2].dy = prim[3].dy = 168;
-    prim[0].dy = 0;
+    prim[1].to.x = 0x300;
+    prim[0].to.x = 0x300;
+    prim[2].to.x = 0x350;
+    prim[3].to.x = 0x3A0;
+    prim[1].to.y = prim[2].to.y = prim[3].to.y = 168;
+    prim[0].to.y = 0;
 
     addPrim(&g_cDb->ot[otz], &prim[0]);
     addPrim(&g_cDb->ot[otz], &prim[1]);
@@ -67,6 +56,16 @@ void MagicCopyScreen(s32 otz) {
     addPrim(&g_cDb->ot[otz], &prim[3]);
     g_MagicPrimBuffer = &prim[4];
 }
+
+// Seven rows of the right quarter take their texture from below the rest, from one column of it on.
+#define MOVE_TEXTURE(first, end, column)                                                                               \
+    for (i = (first), y = 21; i < (end); i++, y++) {                                                                   \
+        for (j = 30, x = (column); j < PIECE_COLUMNS; j++, x++) {                                                      \
+            g_MagicPieces[i][j].textureLeft = (y << 11) | (x << 3);                                                    \
+            g_MagicPieces[i][j].textureRight &= 0xFFFF0000;                                                            \
+            g_MagicPieces[i][j].textureRight |= g_MagicPieces[i][j].textureLeft + 8;                                   \
+        }                                                                                                              \
+    }
 
 // Lays the pieces out as the picture they come from, and lets the outer ones fly faster.
 void MagicInitPieces(void) {
@@ -99,27 +98,9 @@ void MagicInitPieces(void) {
         }
     }
     // The right quarter of the picture lies below the rest of it.
-    for (i = 0, y = 21; i < 7; i++, y++) {
-        for (j = 30, x = 0; j < PIECE_COLUMNS; j++, x++) {
-            g_MagicPieces[i][j].textureLeft = (y << 11) | (x << 3);
-            g_MagicPieces[i][j].textureRight &= 0xFFFF0000;
-            g_MagicPieces[i][j].textureRight |= g_MagicPieces[i][j].textureLeft + 8;
-        }
-    }
-    for (i = 7, y = 21; i < 14; i++, y++) {
-        for (j = 30, x = 10; j < PIECE_COLUMNS; j++, x++) {
-            g_MagicPieces[i][j].textureLeft = (y << 11) | (x << 3);
-            g_MagicPieces[i][j].textureRight &= 0xFFFF0000;
-            g_MagicPieces[i][j].textureRight |= g_MagicPieces[i][j].textureLeft + 8;
-        }
-    }
-    for (i = 14, y = 21; i < PIECE_ROWS; i++, y++) {
-        for (j = 30, x = 20; j < PIECE_COLUMNS; j++, x++) {
-            g_MagicPieces[i][j].textureLeft = (y << 11) | (x << 3);
-            g_MagicPieces[i][j].textureRight &= 0xFFFF0000;
-            g_MagicPieces[i][j].textureRight |= g_MagicPieces[i][j].textureLeft + 8;
-        }
-    }
+    MOVE_TEXTURE(0, 7, 0)
+    MOVE_TEXTURE(7, 14, 10)
+    MOVE_TEXTURE(14, PIECE_ROWS, 20)
     for (i = 0; i < PIECE_TURNS; i++) {
         g_MagicPieceAngles[i].vx = g_MagicPieceAngles[i].vy = g_MagicPieceAngles[i].vz = 0;
         n = i * 48 + 72;
@@ -201,7 +182,7 @@ void MagicAddPieces(MagicSceneWork* work) {
 void MagicDrawBreak(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
 
-    MagicAddPieces((MagicSceneWork*)0x1F800000);
+    MagicAddPieces(SCENE_WORK);
     if (effect->frame >= 30) {
         effect->startFrame = EFFECT_DONE;
     }
