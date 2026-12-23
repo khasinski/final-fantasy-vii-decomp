@@ -61,11 +61,14 @@ extern SVECTOR g_MagicInnerRing[];
 
 extern s32 g_MagicCaster;
 
+void BattleSpawnPartFlickerEffect(s32 actor);
 void MagicTransformPoint(MATRIX* mat, SVECTOR* in, SVECTOR* out);
 void MagicSpawnHandSparkles(s32 rightHand);
 void MagicDrawHitBurstA(void);
 void MagicDrawHitBurstB(void);
 void MagicTifaFlashOrb(void);
+void MagicDrawShockwave(void);
+void MagicTifaThrowTarget(void);
 void MagicTifaKickSparks(void);
 void MagicTifaDrawKickTrail(void);
 
