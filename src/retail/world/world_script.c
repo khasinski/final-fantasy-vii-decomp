@@ -516,7 +516,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         }
         break;
     case SCRIPT_RELOAD_CHUNKS:
-        WorldReloadChunks();
+        WorldTrackRequestRestart();
         break;
     case SCRIPT_WAIT_TRACK:
         if (!g_WorldScriptSkipsWaits) {

@@ -1,105 +1,102 @@
-//! PSYQ=3.3 CC1=2.6.3 COMM=true
-// Where the sound banks, the modules, the menus and the portraits are on the retail discs. retail_files.h of a release
-// is written by retail.py.
+//! PSYQ=3.3 G=0 COMM=true
+// Where the modules and the menus are on the disc, and the places of the kernel data.
 #include "main/main_private.h"
 #include "retail_files.h"
 
-#define DISC_FILE(name) {LBA_##name, SIZE_##name}
-
-// FIELD.BIN and the two snowboard modules were packed once more after this table was made, so some sizes are a few
-// bytes off. Only whole sectors are read.
+// The table was made before the last build of these modules
 #if defined(RETAIL_JP)
-#define FIELD_PACKED_SIZE 84478
-#define SNOBO_PACKED_SIZE 74784
-#define SNOBO2_PACKED_SIZE 74126
+#undef SIZE_FIELD_FIELD_BIN
+#define SIZE_FIELD_FIELD_BIN 84478
+#undef SIZE_FIELD_SNOBO_BIN
+#define SIZE_FIELD_SNOBO_BIN 74784
+#undef SIZE_FIELD_SNOBO2_BIN
+#define SIZE_FIELD_SNOBO2_BIN 74126
 #elif defined(RETAIL_PAL)
-#define FIELD_PACKED_SIZE 85487
-#define SNOBO_PACKED_SIZE 70482
-#elif defined(RETAIL_PAL_FR)
-#define SNOBO_PACKED_SIZE 70473
-#define SNOBO2_PACKED_SIZE 81469
+#undef SIZE_FIELD_FIELD_BIN
+#define SIZE_FIELD_FIELD_BIN 85487
+#undef SIZE_MINI_SNOBO_BIN
+#define SIZE_MINI_SNOBO_BIN 70482
 #elif defined(RETAIL_PAL_DE)
-#define FIELD_PACKED_SIZE 85468
-#define SNOBO_PACKED_SIZE 70471
-#define SNOBO2_PACKED_SIZE 81464
+#undef SIZE_FIELD_FIELD_BIN
+#define SIZE_FIELD_FIELD_BIN 85468
+#undef SIZE_MINI_SNOBO_BIN
+#define SIZE_MINI_SNOBO_BIN 70471
+#undef SIZE_MINI_SNOBO2_BIN
+#define SIZE_MINI_SNOBO2_BIN 81464
+#elif defined(RETAIL_PAL_FR)
+#undef SIZE_MINI_SNOBO_BIN
+#define SIZE_MINI_SNOBO_BIN 70473
+#undef SIZE_MINI_SNOBO2_BIN
+#define SIZE_MINI_SNOBO2_BIN 81469
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-#define FIELD_PACKED_SIZE 85490
-#define SNOBO_PACKED_SIZE 70478
-#define SNOBO2_PACKED_SIZE 81446
+#undef SIZE_FIELD_FIELD_BIN
+#define SIZE_FIELD_FIELD_BIN 85490
+#undef SIZE_MINI_SNOBO_BIN
+#define SIZE_MINI_SNOBO_BIN 70478
+#undef SIZE_MINI_SNOBO2_BIN
+#define SIZE_MINI_SNOBO2_BIN 81446
 #endif
 
-// The minigames of the first release are in the FIELD directory
 #ifdef RETAIL_JP
-#define MINIGAME_LBA(name) LBA_FIELD_##name
-#define MINIGAME_SIZE(name) SIZE_FIELD_##name
+#define MINIGAME(name) {LBA_FIELD_##name##_BIN, SIZE_FIELD_##name##_BIN}
 #else
-#define MINIGAME_LBA(name) LBA_MINI_##name
-#define MINIGAME_SIZE(name) SIZE_MINI_##name
+#define MINIGAME(name) {LBA_MINI_##name##_BIN, SIZE_MINI_##name##_BIN}
 #endif
-#define MINIGAME_FILE(name) {MINIGAME_LBA(name), MINIGAME_SIZE(name)}
-
-#ifndef FIELD_PACKED_SIZE
-#define FIELD_PACKED_SIZE SIZE_FIELD_FIELD_BIN
-#endif
-#ifndef SNOBO_PACKED_SIZE
-#define SNOBO_PACKED_SIZE MINIGAME_SIZE(SNOBO_BIN)
-#endif
-#ifndef SNOBO2_PACKED_SIZE
-#define SNOBO2_PACKED_SIZE MINIGAME_SIZE(SNOBO2_BIN)
-#endif
+#define DISC_FILE(name) {LBA_##name, SIZE_##name}
+#define SECTOR_SIZE 2048
+#define WHOLE_SECTORS(name) LBA_MENU_##name, (SIZE_MENU_##name + SECTOR_SIZE - 1) / SECTOR_SIZE * SECTOR_SIZE
 
 Yamada yama_sound_instr_all = DISC_FILE(SOUND_INSTR_ALL);
 Yamada yama_sound_effect = DISC_FILE(SOUND_EFFECT_ALL);
 Yamada yama_sound_instr_dat = DISC_FILE(SOUND_INSTR_DAT);
 Yamada yama_sound_instr2_all = DISC_FILE(SOUND_INSTR2_ALL);
 Yamada yama_sound_instr2_dat = DISC_FILE(SOUND_INSTR2_DAT);
-Yamada yama_field_field = {LBA_FIELD_FIELD_BIN, FIELD_PACKED_SIZE};
+Yamada yama_field_field = DISC_FILE(FIELD_FIELD_BIN);
 Yamada yama_world_world = DISC_FILE(WORLD_WORLD_BIN);
-Yamada yama_mini_condor = MINIGAME_FILE(CONDOR_BIN);
-Yamada yama_mini_snobo = {MINIGAME_LBA(SNOBO_BIN), SNOBO_PACKED_SIZE};
-Yamada yama_mini_snobo2 = {MINIGAME_LBA(SNOBO2_BIN), SNOBO2_PACKED_SIZE};
+Yamada yama_mini_condor = MINIGAME(CONDOR);
+Yamada yama_mini_snobo = MINIGAME(SNOBO);
+Yamada yama_mini_snobo2 = MINIGAME(SNOBO2);
 Yamada yama_field_dschange = DISC_FILE(FIELD_DSCHANGE_X);
 Yamada yama_field_ending = DISC_FILE(FIELD_ENDING_X);
-Yamada yama_mini_chocobo = MINIGAME_FILE(CHOCOBO_BIN);
-Yamada yama_mini_jet = MINIGAME_FILE(JET_BIN);
-Yamada yama_mini_submar = MINIGAME_FILE(SUBMAR_BIN);
-Yamada yama_mini_highway = MINIGAME_FILE(HIGHWAY_BIN);
+Yamada yama_mini_chocobo = MINIGAME(CHOCOBO);
+Yamada yama_mini_jet = MINIGAME(JET);
+Yamada yama_mini_submar = MINIGAME(SUBMAR);
+Yamada yama_mini_highway = MINIGAME(HIGHWAY);
 
-// by YamadaOvl
+// by menu id; the two with the same file share a module
 s32 g_MenuFiles[34] = {
     0, 0,
-    DISC_FILE_SECTORS(MENU_ITEMMENU_MNU),
-    DISC_FILE_SECTORS(MENU_MGICMENU_MNU),
-    DISC_FILE_SECTORS(MENU_EQIPMENU_MNU), // Materia
-    DISC_FILE_SECTORS(MENU_EQIPMENU_MNU), // Equip
-    DISC_FILE_SECTORS(MENU_STATMENU_MNU),
-    DISC_FILE_SECTORS(MENU_CHNGMENU_MNU),
-    DISC_FILE_SECTORS(MENU_LIMTMENU_MNU),
-    DISC_FILE_SECTORS(MENU_CNFGMENU_MNU),
-    DISC_FILE_SECTORS(MENU_FORMMENU_MNU),
-    DISC_FILE_SECTORS(MENU_SAVEMENU_MNU),
-    DISC_FILE_SECTORS(MENU_PATYMENU_MNU),
-    DISC_FILE_SECTORS(MENU_BGINMENU_MNU),
-    DISC_FILE_SECTORS(MENU_NAMEMENU_MNU),
-    DISC_FILE_SECTORS(MENU_FORMMENU_MNU), // opened by an event
-    DISC_FILE_SECTORS(MENU_SHOPMENU_MNU),
-    DISC_FILE_SECTORS(MENU_SAVEMENU_MNU), // title screen
+    WHOLE_SECTORS(ITEMMENU_MNU),
+    WHOLE_SECTORS(MGICMENU_MNU),
+    WHOLE_SECTORS(EQIPMENU_MNU),
+    WHOLE_SECTORS(EQIPMENU_MNU),
+    WHOLE_SECTORS(STATMENU_MNU),
+    WHOLE_SECTORS(CHNGMENU_MNU),
+    WHOLE_SECTORS(LIMTMENU_MNU),
+    WHOLE_SECTORS(CNFGMENU_MNU),
+    WHOLE_SECTORS(FORMMENU_MNU),
+    WHOLE_SECTORS(SAVEMENU_MNU),
+    WHOLE_SECTORS(PATYMENU_MNU),
+    WHOLE_SECTORS(BGINMENU_MNU),
+    WHOLE_SECTORS(NAMEMENU_MNU),
+    WHOLE_SECTORS(FORMMENU_MNU),
+    WHOLE_SECTORS(SHOPMENU_MNU),
+    WHOLE_SECTORS(SAVEMENU_MNU),
 };
-// by character id
 s32 g_AvatarFiles[30] = {
-    DISC_FILE_SECTORS(MENU_CLOUD_TIM),
-    DISC_FILE_SECTORS(MENU_BARRE_TIM),
-    DISC_FILE_SECTORS(MENU_TIFA_TIM),
-    DISC_FILE_SECTORS(MENU_EARITH_TIM),
-    DISC_FILE_SECTORS(MENU_RED_TIM),
-    DISC_FILE_SECTORS(MENU_YUFI_TIM),
-    DISC_FILE_SECTORS(MENU_KETC_TIM),
-    DISC_FILE_SECTORS(MENU_BINS_TIM),
-    DISC_FILE_SECTORS(MENU_CIDO_TIM),
-    DISC_FILE_SECTORS(MENU_PCLOUD_TIM), // young Cloud
-    DISC_FILE_SECTORS(MENU_PCEFI_TIM),  // Sephiroth
-    DISC_FILE_SECTORS(MENU_CHOCO_TIM),
-    DISC_FILE_SECTORS(MENU_KALI_TIM),
-    DISC_FILE_SECTORS(MENU_KALI_TIM),
-    DISC_FILE_SECTORS(MENU_KALI_TIM),
+    WHOLE_SECTORS(CLOUD_TIM),
+    WHOLE_SECTORS(BARRE_TIM),
+    WHOLE_SECTORS(TIFA_TIM),
+    WHOLE_SECTORS(EARITH_TIM),
+    WHOLE_SECTORS(RED_TIM),
+    WHOLE_SECTORS(YUFI_TIM),
+    WHOLE_SECTORS(KETC_TIM),
+    WHOLE_SECTORS(BINS_TIM),
+    WHOLE_SECTORS(CIDO_TIM),
+    WHOLE_SECTORS(PCLOUD_TIM),
+    WHOLE_SECTORS(PCEFI_TIM),
+    WHOLE_SECTORS(CHOCO_TIM),
+    WHOLE_SECTORS(KALI_TIM),
+    WHOLE_SECTORS(KALI_TIM),
+    WHOLE_SECTORS(KALI_TIM),
 };

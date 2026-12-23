@@ -146,8 +146,6 @@ src/retail/main/movie_late.c
 src/retail/main/swirl.c
 src/retail/main/swirl_jp.c
 src/retail/main/unzip.c
-src/retail/main/yamada.c
-src/retail/main/yamada_jp.c
 src/retail/main/cd.c
 src/retail/main/movie.c
 src/retail/world/world_camera.c
@@ -200,10 +198,12 @@ src/PREVIEWS/main/movie.c
 src/PREVIEWS/main/padwork.c
 src/PREVIEWS/main/swirl.c
 src/PREVIEWS/main/unzip.c
-src/PREVIEWS/main/yamada.c
 src/retail/brom/brom.c
+src/retail/main/yamada.c
+src/retail/main/yamada_jp.c
 src/PREVIEWS/overlays/brom/brom.c
 src/PREVIEWS/overlays/dschange/dschange.c
+src/retail/ending/ending_handlers.c
 src/PREVIEWS/overlays/ending/ending.c
 src/PREVIEWS/overlays/field/field_battle.c
 src/PREVIEWS/overlays/field/field_bg.c

@@ -1,35 +1,37 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "../../../src/retail/world/world_probe.h"
+#include "world_probe.h"
 
 #define NUM_COLUMNS 36
 #define NUM_ROWS 28
 #define NUM_SIDES 2
+#define NUM_PROBES (NUM_DIRECTIONS * NUM_STEPS) // of one side
 #define MAX_WAITING 10
+#define BLOCK_LOADING_FRAMES 5
 #define SAME_CHUNK(a, b) ((a)->chunkX == (b)->chunkX && (a)->chunkZ == (b)->chunkZ)
 
-enum { MOVE_FREE, MOVE_ON, MOVE_REQUESTED };
-
 extern WorldChunk* g_WorldChunks;
-extern s32 g_WorldTrackRestart;
-extern s32 g_WorldPlayerProbed;
 extern WorldChunk* g_WorldPlayerChunk;
 extern WorldTriangle* g_WorldPlayerTriangle;
 extern WorldTriangle* g_WorldPlayerDrawnTriangle;
-extern s32 g_WorldPlayerMove;
-extern s32 g_WorldBridgeBlocked;
+extern s32 g_WorldBridgeBlocked; // frames left
 extern s32 g_WorldProbeSide;
 extern s32 g_WorldProbeFrames;
 extern VECTOR g_WorldPlayerPosition;
+extern WorldBlock* g_WorldWaitingBlocks;
+extern s32 g_WorldBlockTimer; // frames until its triangles are unpacked
+extern s32 g_WorldLoadingBlock;
 
-void WorldCameraFollow(VECTOR* position, s32 mode);
+void WmAbortMapLoading(void);
+void WmInitLoadMapFileStruct(void);
+void InitChunkNodePool(void);
+void InitChunkPool(void);
 void WmSetMapPosAndNeighbors(WorldProbe* probe, SVECTOR* moved, SVECTOR* turn, s32 distance);
 void WorldPlayerShow(void);
 void WorldPlayerHide(void);
-void WorldPlayerRestorePosition(void);
 void WorldPlayerSetPosition(VECTOR* position);
 void WmSetPcEntityTerrainData(s16 ground);
 void BlendActorFacing(s16 direction);
-void WorldTrackStart(WorldChunk* chunk, WorldTriangle* triangle);
+void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle);
 s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz);
 void WorldFindVisibleChunks(VECTOR* position, s32 angle, s32 (*visible)[5]);
 void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
@@ -76,7 +78,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
     first = NULL;
     last = NULL;
     moved.vy = 0;
-    g_WorldPlayerProbed = 0;
+    g_WorldPlayerReady = 0;
     distance = end->vx - start->vx;
     if (distance < -WORLD_WIDTH / 2) {
         distance += WORLD_WIDTH;
@@ -125,7 +127,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         distance = 350;
     }
     shift = 0;
-    if (g_WorldPlayerMove == MOVE_ON || g_WorldBridgeBlocked) {
+    if (g_WorldPlayerStep == STEP_FORWARD || g_WorldBridgeBlocked) {
         shift = 1;
     }
     step = (0x500 << shift) >> 3;
@@ -157,7 +159,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         }
         if (chunk == NULL) {
             WorldPlayerHide();
-            goto notLoaded; // leaves the loop and skips the choice of a place
+            goto notLoaded; // a flag instead makes the function longer
         }
         if (previous != NULL) {
             previous->next = chunk->next;
@@ -200,7 +202,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
                 }
             }
         }
-        found = WorldProbeChunk(chunk, g_WorldProbeSide ? probes[0] : probes[1], x, z);
+        found = WorldProbeChunk(chunk, probes[!g_WorldProbeSide], x, z);
         if (found != NULL) {
             for (other = next; other < lastWaiting; other++) {
                 if (SAME_CHUNK(*other, found)) {
@@ -231,13 +233,12 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
                            WorldAllocPrims(chunk->numTriangles));
     }
 
-    for (probe = probes[g_WorldProbeSide][0]; probe < probes[g_WorldProbeSide][0] + NUM_DIRECTIONS * NUM_STEPS;
-         probe += NUM_STEPS) {
+    for (probe = probes[g_WorldProbeSide][0]; probe < probes[g_WorldProbeSide][0] + NUM_PROBES; probe += NUM_STEPS) {
         if (IS_LINE_FREE(probe)) {
             break;
         }
     }
-    if (probe < probes[g_WorldProbeSide][0] + NUM_DIRECTIONS * NUM_STEPS) {
+    if (probe < probes[g_WorldProbeSide][0] + NUM_PROBES) {
         g_WorldPlayerPosition = probe->position;
         g_WorldPlayerPosition.vy = probe->height;
         WmSetPcEntityTerrainData(probe->ground);
@@ -245,7 +246,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         position = &g_WorldPlayerPosition;
         if (g_WorldTrackRestart) {
             g_WorldTrackRestart = 0;
-            WorldTrackStart(probe->chunk, probe->triangle);
+            WorldTrackFind(probe->chunk, probe->triangle);
         }
         g_WorldPlayerChunk = probe->chunk;
         g_WorldPlayerTriangle = probe->triangle;
@@ -253,17 +254,13 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         BlendActorFacing(probe->direction);
     } else if (g_WorldProbeFrames >= 8) {
         // Nothing free on this side for a while, try the other one
-        probe = probes[0][0];
-        if (!g_WorldProbeSide) {
-            probe = probes[1][0];
-        }
-        for (; probe < (!g_WorldProbeSide ? probes[1][0] : probes[0][0]) + NUM_DIRECTIONS * NUM_STEPS;
+        for (probe = *probes[!g_WorldProbeSide]; probe < probes[!g_WorldProbeSide][0] + NUM_PROBES;
              probe += NUM_STEPS) {
             if (IS_LINE_FREE(probe)) {
                 break;
             }
         }
-        if (!g_WorldProbeSide ? probe < probes[2][0] : probe < probes[1][0]) {
+        if (probe < probes[!g_WorldProbeSide][0] + NUM_PROBES) {
             g_WorldPlayerPosition = probe->position;
             g_WorldPlayerPosition.vy = probe->height;
             WmSetPcEntityTerrainData(probe->ground);
@@ -271,7 +268,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
             position = &g_WorldPlayerPosition;
             if (g_WorldTrackRestart) {
                 g_WorldTrackRestart = 0;
-                WorldTrackStart(probe->chunk, probe->triangle);
+                WorldTrackFind(probe->chunk, probe->triangle);
             }
             g_WorldPlayerChunk = probe->chunk;
             g_WorldPlayerTriangle = probe->triangle;
@@ -281,19 +278,19 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
             g_WorldProbeSide = !g_WorldProbeSide;
         }
     }
-    g_WorldPlayerProbed = 1;
+    g_WorldPlayerReady = 1;
     if (position != NULL) {
-        if (g_WorldPlayerMove) {
-            g_WorldPlayerMove = MOVE_FREE;
+        if (g_WorldPlayerStep) {
+            g_WorldPlayerStep = STEP_NONE;
         }
-    } else if (g_WorldPlayerMove == MOVE_REQUESTED) {
-        g_WorldPlayerMove = MOVE_ON;
+    } else if (g_WorldPlayerStep == STEP_REQUESTED) {
+        g_WorldPlayerStep = STEP_FORWARD;
     }
     g_WorldBridgeBlocked -= g_WorldBridgeBlocked > 0;
 
 notLoaded:
     if (position == NULL) {
-        WorldPlayerRestorePosition();
+        WorldPlayerStepBack();
         if (WmGetPcEntityTerrainId() == 14) {
             g_WorldBridgeBlocked = 5;
         }
@@ -344,5 +341,63 @@ notLoaded:
     if (first != NULL && last != NULL) {
         last->next = g_WorldChunks;
         g_WorldChunks = first;
+    }
+}
+
+s32 WorldBridgeIsBlocked(void) { return g_WorldBridgeBlocked; }
+
+void WorldBridgeSetBlocked(s32 frames) { g_WorldBridgeBlocked = frames; }
+
+void WorldPlayerMoved(void) {}
+
+void InitWorldState(void) {
+    WmInitLoadMapFileStruct();
+    InitChunkNodePool();
+    InitChunkPool();
+    g_WorldTrackRestart = 0;
+    g_WorldPlayerReady = 0;
+    g_WorldPlayerChunk = NULL;
+    g_WorldPlayerTriangle = NULL;
+    g_WorldBlocksLoaded = 1;
+    g_WorldPlayerStep = 0;
+    g_WorldPlayerStepDistance = 0;
+    g_WorldBridgeBlocked = 0;
+}
+
+void WmAbortMapLoadingWrapper(void) { WmAbortMapLoading(); }
+
+// Gives up the block which is being read, unless it has already arrived
+void WmAbortMapLoading(void) {
+    WorldBlock* block;
+    WorldBlock* previous;
+    WorldBlock* head;
+
+    g_WorldBlocksLoaded = 0;
+    if (g_WorldLoadingBlock >= 0) {
+        if (g_WorldBlockTimer >= g_WorldFrameSteps * BLOCK_LOADING_FRAMES) {
+            previous = NULL;
+            SystemCdromAbortLoading();
+            block = g_WorldWaitingBlocks;
+            while (block != NULL) {
+                if (block == &g_WorldBlocks[g_WorldLoadingBlock]) {
+                    break;
+                }
+                previous = block;
+                block = block->next;
+            }
+            if (block == NULL) {
+                WmDebugError(13);
+            }
+            if (previous != NULL) {
+                previous->next = block->next;
+            } else {
+                g_WorldWaitingBlocks = block->next;
+            }
+            head = g_WorldFreeBlocks;
+            g_WorldFreeBlocks = block;
+            g_WorldBlockTimer = 0;
+            g_WorldLoadingBlock = -1;
+            block->next = head;
+        }
     }
 }

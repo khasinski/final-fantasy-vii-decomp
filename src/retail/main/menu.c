@@ -3,17 +3,27 @@
 
 #define RETAIL_MAIN_MENU
 #if defined(RETAIL_PAL_DE)
+#define LEVEL_LABEL "ＥＢ"
+#define MENU_LABEL_SIZE 18
 #define RESULT_LEVEL_X 123
 #define RESULT_NEXT_X 184
 #define MAIN_LIMIT_X 258
 #elif defined(RETAIL_PAL_FR)
+#define LEVEL_LABEL "ＮＶ"
+#define MENU_LABEL_SIZE 20
 #define RESULT_LEVEL_X 117
 #define RESULT_NEXT_X 208
 #define MAIN_LIMIT_X 234
-#elif defined(RETAIL_PAL_ES)
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define HP_LABEL "ＰＧ"
+#define MP_LABEL "ＰＭ"
+#define LEVEL_LABEL "ＮＶ"
+#define MENU_LABEL_SIZE 20
 #define RESULT_LEVEL_X 127
 #define RESULT_NEXT_X 208
 #define MAIN_LIMIT_X 260
+#else
+#define MENU_LABEL_SIZE 12
 #endif
 
 #if defined(MENU_LOCALIZED) && !defined(RETAIL_USA)
