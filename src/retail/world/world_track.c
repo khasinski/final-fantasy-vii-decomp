@@ -45,11 +45,9 @@ extern SVECTOR g_WorldTrackNextPosition;
 extern WorldTriangle* g_WorldTrackLastTriangle;
 
 s32 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
-void WmSetActiveEntityDirectionAndRot(s16 direction);
 void WmMoveActiveEntity(s16 x, s16 z);
 void WorldTrackArrive(s32 index);
 void WmSetControls(s32 enabled);
-void WmSetActiveEntityPos(VECTOR* position);
 s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point);
 void RegisterChunk(WorldChunk* chunk);
 void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center);

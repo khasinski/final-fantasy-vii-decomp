@@ -4,6 +4,8 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
+#define SOFT_RESET_BUTTONS (PAD_START | PAD_SELECT | PAD_R1 | PAD_R2 | PAD_L1 | PAD_L2)
+
 static u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY);
 
 u_long* g_MimPaletteData;
@@ -86,6 +88,14 @@ s32 FieldMainLoop(void) {
         FieldBGShakeUpdate(&g_FieldState.shakeY);
         FieldBGUpdateDrawenv(renderData);
         PreloadNextFieldMap(&g_FieldEntity[g_PlayerModelId], g_FieldTriggers->gateways);
+#ifdef RETAIL_JP
+        if ((g_FieldState.activeKeysRaw & SOFT_RESET_BUTTONS) == SOFT_RESET_BUTTONS) {
+            g_FieldState.eventCmd = EVTCMD_TITLE_SCREEN;
+            SysMovieAbortPlay();
+            StopFieldMapPreload();
+            return;
+        }
+#endif
         if (g_FieldState.eventCmd == EVTCMD_FIELD_MAP_CHANGE) {
             break;
         }
@@ -121,6 +131,16 @@ s32 FieldMainLoop(void) {
             StopFieldMapPreload();
             return;
         }
+#ifdef RETAIL_JP
+        if ((g_FieldKeyState & PAD_TRIANGLE) && !g_FieldState.menuDisabled && !g_FieldMoviePlayed &&
+            !g_FieldMovieJustStarted) {
+            g_GameState = GAMESTATE_MENU;
+            g_FieldState.eventCmd = EVTCMD_PARTY_MENU;
+            g_FieldState.eventCmdParam = 0;
+            StopFieldMapPreload();
+            return;
+        }
+#endif
         if (g_FieldState.eventCmd == EVTCMD_PLAY_ENDING_FMV || g_FieldState.eventCmd == EVTCMD_GAME_OVER) {
             StopFieldMapPreload();
             return;
