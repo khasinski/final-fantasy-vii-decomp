@@ -3,7 +3,7 @@
 #include "shot.h"
 
 #ifndef SHOT_FLIGHT_TIME
-#define SHOT_FLIGHT_TIME 20
+#define SHOT_FLIGHT_TIME SHOT_FLIGHT
 #endif
 
 extern SpriteRenderDesc g_MagicShot;
@@ -24,7 +24,7 @@ extern SpriteAnim g_MagicShotTail9;
 
 // The parts of the ball lie on the line through its place and the origin, each a sixth further back.
 void MagicDrawShot(void) {
-    MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShotEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
     s16 i;
 
@@ -94,7 +94,7 @@ void MagicDrawShot(void) {
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
-        case 11:
+        case 11: // never reached
             g_MagicShot.frames = &g_MagicShotTail9;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);

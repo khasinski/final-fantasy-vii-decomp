@@ -34,7 +34,7 @@ void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* b
     u16 tpage;
 
     prim.next = buffer;
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
     tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);

@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "harrier.h"
+#include "mgbeam.h"
+
+#define STREAM_COUNT 3
 
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[3];
@@ -10,9 +12,11 @@ extern SVECTOR g_MagicShotRotation;
 extern s32 g_MagicShotCore[];
 extern s32 g_MagicShotGlow[];
 
-// Only the first kind moves.
+extern s16 g_MagicBurstAngle;
+
+// The bursts at the target: kinds 1 and 2 while the shots hit, then kind 0, which drifts away.
 void MagicDrawBurst(void) {
-    MagicShotEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, g_MagicBurstScales[effect->kind], 0);
     g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
@@ -32,8 +36,8 @@ void MagicDrawBurst(void) {
 
 void MagicDrawShot(void) {
     MATRIX matrix;
-    MATRIX unused;
-    MagicShotEffect* effect = CURRENT_EFFECT;
+    MATRIX unused; // the original reserves this space
+    MagicBeamEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicShotRotation, &matrix);
     MulMatrix0(&g_MagicHeading, &matrix, &matrix);
@@ -53,8 +57,103 @@ void MagicDrawShot(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 8) {
+        if (++effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
+}
+
+// Three spinning streams of shots fly to the target, which bursts into sparks and smoke.
+void MagicUpdatePath(void) {
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* child;
+    SVECTOR unused; // the original reserves this space
+    SVECTOR offset;
+    SVECTOR velocity;
+    SVECTOR muzzle;
+    MATRIX unused2; // the original reserves this space
+    s32 flag;
+    s16 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        muzzle.vx = 0;
+        muzzle.vy = 0;
+        muzzle.vz = 200;
+        g_MagicHeading.t[0] = effect->pos.vx;
+        g_MagicHeading.t[1] = effect->pos.vy;
+        g_MagicHeading.t[2] = effect->pos.vz;
+        SetRotMatrix(&g_MagicHeading);
+        SetTransMatrix(&g_MagicHeading);
+        RotTransSV(&muzzle, &effect->pos, &flag);
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = effect->pos.vy;
+        child->pos.vz = effect->pos.vz;
+    }
+    if (effect->frame < 15) {
+        g_MagicHeading.t[0] = effect->pos.vx;
+        g_MagicHeading.t[1] = effect->pos.vy;
+        g_MagicHeading.t[2] = effect->pos.vz;
+        SetRotMatrix(&g_MagicHeading);
+        SetTransMatrix(&g_MagicHeading);
+        velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+        velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+        velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+        for (i = 0; i < STREAM_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShot)];
+            offset.vx = rcos((effect->frame << 9) + i * (0x1000 / STREAM_COUNT)) >> 5;
+            offset.vy = rsin((effect->frame << 9) + i * (0x1000 / STREAM_COUNT)) >> 5;
+            offset.vz = rand() % 100 - 50;
+            RotTransSV(&offset, &child->pos, &flag);
+            child->velocity.vx = velocity.vx;
+            child->velocity.vy = velocity.vy;
+            child->velocity.vz = velocity.vz;
+        }
+    }
+    if (effect->frame >= 5 && effect->frame < 15) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+        child->pos.vx += rand() % 800 - 400;
+        child->pos.vy += rand() % 800 - 400;
+        child->pos.vz += rand() % 800 - 400;
+        child->kind = 1;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        child->pos.vx += rand() % 800 - 400;
+        child->pos.vy += rand() % 800 - 400;
+        child->pos.vz += rand() % 800 - 400;
+        child->kind = 2;
+    }
+    if (effect->frame >= 16 && effect->frame < 19) {
+        for (i = 0; i < 2; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            child->pos.vx += rand() % 800 - 400;
+            child->pos.vy += rand() % 800 - 400;
+            child->pos.vz += rand() % 800 - 400;
+            g_MagicBurstAngle = rand() % 4096;
+            child->velocity.vx = rcos(g_MagicBurstAngle) * 50 >> 12;
+            child->velocity.vz = rsin(g_MagicBurstAngle) * 50 >> 12;
+            child->velocity.vy = -rand() % 100;
+            child->kind = 0;
+        }
+    }
+    if (effect->frame == 15) {
+        BattleQueueTargetImpact(effect->target);
+    }
+    if (++effect->frame == 40) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+#include "mgbeam_attach.c"
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
+    BattlePlaySoundAtActor(0x65, caster, 0x40);
 }

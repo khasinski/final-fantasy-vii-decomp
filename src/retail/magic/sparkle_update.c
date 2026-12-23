@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sparkle.h"
 
+#define SPAWN_FRAMES 10
+
 #ifndef SPARKLE_SPEED_MIN
 #define SPARKLE_SPEED_MIN 100
 #define SPARKLE_SPEED_RANGE 400
@@ -15,7 +17,7 @@ void MagicUpdateSparkles(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 10) {
+    if (effect->frame < SPAWN_FRAMES) {
         g_MagicDirection.vy = rand() & 0xFFF;
         for (i = 0; i < g_MagicSparkleCount; i++) {
             sparkle = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
@@ -28,7 +30,7 @@ void MagicUpdateSparkles(void) {
         }
     } else {
 #ifdef SPARKLE_HITS_ALL
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

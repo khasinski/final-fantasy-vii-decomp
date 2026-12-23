@@ -1,6 +1,7 @@
 //! PSYQ=3.3
 #include "condor.h"
 
+// The last place of the camera, the upper left corner of what the screen shows of the map.
 #define CONDOR_CAM_MAX_X 192
 #define CONDOR_CAM_MAX_Y 804
 
@@ -8,26 +9,26 @@
 void CondorMoveCursor(s32 pad) {
     CondorPoint* point = &g_CondorCursor;
 
-    if (g_CondorEndFlag == 0) {
+    if (g_CondorNotice == 0) {
         point = &g_CondorGoal;
     }
-    if (g_CondorUiState != 3 && g_CondorSubMode == 0) {
+    if (g_CondorUiState != CONDOR_UI_GOAL && g_CondorSubMode == CONDOR_MODE_BATTLE) {
         point = &g_CondorCursor;
     }
     CondorMovePoint(pad, point);
 }
 
-// Moves a point by a pixel. In the middle of the screen the camera moves instead, until it is at
-// the edge of the map.
+// Moves a point by a pixel. In the middle of the screen the camera moves instead, until it is at the edge of the map.
+// The place of the camera has no sign, so more than 0x8000 is less than 0.
 void CondorMovePoint(u32 pad, CondorPoint* point) {
     DVECTOR screen;
     s32 stands; // the camera
 
     screen.vx = point->x - g_CondorCamX;
     screen.vy = point->y - g_CondorCamY;
-    if (pad & 0x1000) {
+    if (pad & PADLup) {
         stands = 0;
-        if (screen.vy >= 105) {
+        if (screen.vy > CONDOR_SCREEN_MIDDLE_Y) {
             stands = 1;
         } else {
             g_CondorCamY--;
@@ -45,9 +46,9 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
             }
         }
     }
-    if (pad & 0x4000) {
+    if (pad & PADLdown) {
         stands = 0;
-        if (screen.vy < 104) {
+        if (screen.vy < CONDOR_SCREEN_MIDDLE_Y) {
             stands = 1;
         } else {
             g_CondorCamY++;
@@ -65,9 +66,9 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
             }
         }
     }
-    if (pad & 0x8000) {
+    if (pad & PADLleft) {
         stands = 0;
-        if (screen.vx >= 161) {
+        if (screen.vx > CONDOR_SCREEN_MIDDLE_X) {
             stands = 1;
         } else {
             g_CondorCamX--;
@@ -86,9 +87,9 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
             }
         }
     }
-    if (pad & 0x2000) {
+    if (pad & PADLright) {
         stands = 0;
-        if (screen.vx < 160) {
+        if (screen.vx < CONDOR_SCREEN_MIDDLE_X) {
             stands = 1;
         } else {
             g_CondorCamX++;
@@ -113,7 +114,7 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
 
 // Moves the camera alone.
 void CondorScroll(u32 pad) {
-    if (pad & 0x1000) {
+    if (pad & PADLup) {
         g_CondorCamY--;
         if (g_CondorCamY > 0x8000) {
             g_CondorCamY = 0;
@@ -121,7 +122,7 @@ void CondorScroll(u32 pad) {
             g_CondorBgTrans.vy++;
         }
     }
-    if (pad & 0x4000) {
+    if (pad & PADLdown) {
         g_CondorCamY++;
         if (g_CondorCamY > CONDOR_CAM_MAX_Y) {
             g_CondorCamY = CONDOR_CAM_MAX_Y;
@@ -129,7 +130,7 @@ void CondorScroll(u32 pad) {
             g_CondorBgTrans.vy--;
         }
     }
-    if (pad & 0x8000) {
+    if (pad & PADLleft) {
         g_CondorCamX--;
         if (g_CondorCamX > 0x8000) {
             g_CondorCamX = 0;
@@ -138,7 +139,7 @@ void CondorScroll(u32 pad) {
             g_CondorBgTrans.vx++;
         }
     }
-    if (pad & 0x2000) {
+    if (pad & PADLright) {
         g_CondorCamX++;
         if (g_CondorCamX > CONDOR_CAM_MAX_X) {
             g_CondorCamX = CONDOR_CAM_MAX_X;

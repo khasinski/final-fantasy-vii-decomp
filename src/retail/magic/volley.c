@@ -33,7 +33,7 @@ void MagicDrawShard(void);
 void MagicDrawVolley(void) {
     MATRIX transform;
     MATRIX view;
-    MagicVolleyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicVolleyEffect* effect = CURRENT_EFFECT;
     MagicVolleyEffect* child;
 
     RotMatrixYXZ(&g_MagicVolleyRotation, &transform);

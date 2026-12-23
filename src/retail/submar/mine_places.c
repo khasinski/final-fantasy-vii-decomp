@@ -2,8 +2,8 @@
 
 #include "submar.h"
 
-// Lists the places of the mines of the map for SubDrawMines.
-void SubInitMinePrims(s32 count) {
+// Lists the middle of every mine of the map for SubDrawMines.
+void SubListMines(s32 count) {
     s32 i;
     s32 found;
 
@@ -12,9 +12,9 @@ void SubInitMinePrims(s32 count) {
         SVECTOR* place = &g_SubMinePlaces[found];
 
         if (cell->flags & SUB_CELL_MINE) {
-            place->vx = i % SUB_MAP_SIDE * SUB_CELL_SIZE - 0x7E0;
-            place->vy = cell->mineY - 32;
-            place->vz = 0x7E0 - i / SUB_MAP_SIDE * SUB_CELL_SIZE;
+            place->vx = i % SUB_MAP_SIDE * SUB_CELL_SIZE - (SUB_SEA_HALF - SUB_CELL_SIZE / 2);
+            place->vy = cell->mineY - SUB_CELL_SIZE / 2;
+            place->vz = SUB_SEA_HALF - SUB_CELL_SIZE / 2 - i / SUB_MAP_SIDE * SUB_CELL_SIZE;
             place->pad = i;
             found++;
             if (count < found) {

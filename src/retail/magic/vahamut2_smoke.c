@@ -10,26 +10,27 @@ extern SpriteAnim g_MagicDustAnim;
 #define RIM_CORNERS 24
 #define RIM_OFFSET 0x188 // of the first corner of the rim in the vertex pool of the ground
 
+// A cloud of smoke; all end together with the rise of the ground.
 void MagicDrawSmoke(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 depth = MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000)->t[2];
 
     if (depth > 0) {
         // The draw mode goes to the entry's content instead of its address, so it is lost.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicSmokeSprite.frameIndex = effect->frame;
         g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeSprite, g_cDb->ot, 12, g_BattlePrim);
     }
     if (!g_BattlePaused) {
-        if (++effect->frame >= (u8)g_MagicSmokeAnim.frameCount || effect->frame + effect->state >= 45) {
-            effect->state = EFFECT_DONE;
+        if (++effect->frame >= (u8)g_MagicSmokeAnim.frameCount || effect->frame + effect->startFrame >= 45) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Sets a random point on the rim of the ground.
 void MagicSetRimPoint(SVECTOR* pos) {
-    u8* pool = (u8*)(g_MagicGroundModel + 1);
+    u8* pool = MODEL_POOL(g_MagicGroundModel);
     SVECTOR* from;
     SVECTOR* to;
     s32 t;
@@ -61,14 +62,14 @@ void MagicSpawnSmoke(void) {
             if (frame < 25) {
                 rate = 0x100;
             } else {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
         rate += (rate * effect->frame) & 0xFF;
         while (rate >= 0x100) {
             child = NEW_PART(MagicDrawSmoke);
-            child->state = effect->frame;
+            child->startFrame = effect->frame;
             MagicSetRimPoint(&child->pos);
             child->scale = rand() % 0x1000 + 0x3000;
             rate -= 0x100;
@@ -77,14 +78,15 @@ void MagicSpawnSmoke(void) {
     }
 }
 
+// A cloud of dust; ends with its animation, also during a pause.
 void MagicDrawDust(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&effect->pos, effect->scale, 0);
-    g_MagicDustSprite.frameIndex = effect->frame | 0x8000;
+    g_MagicDustSprite.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDustSprite, g_cDb->ot, 12, g_BattlePrim);
     if (++effect->frame >= (u8)g_MagicDustAnim.frameCount) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -104,7 +106,7 @@ void MagicSpawnDust(void) {
             child->scale = rand() % 0x3000 + 0x5000;
         }
         if (++effect->frame >= 4) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

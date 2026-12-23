@@ -3,30 +3,71 @@
 import gzip
 import hashlib
 import io
+import json
 import os
 import shutil
 import struct
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from check_data_names import ENGINE_FACES, ICE_FACES, shared_addresses, wrong_models
+from check_data_names import model_size as checked_model_size
 from effect_progress import function_bytes
-from retail_data import Ranges, alignment, find_data, infer_object, known_places, link_data
+from extract_assets import (
+    in_version,
+    model_size,
+    pages_size,
+    place_assets,
+    tim_size,
+    unit_size,
+    write_assets,
+)
+from magic_assets import Asset, Overlay, check, describe, find_assets
+from retail_data import (
+    Ranges,
+    agrees,
+    alignment,
+    asset_spans,
+    check_asset_names,
+    contradictions,
+    empty_tail,
+    extra_modules,
+    find_data,
+    infer_object,
+    known_places,
+    link_data,
+    listed,
+    module_assets,
+    names_for,
+    split_assets,
+    unique_position,
+)
 from retail_match import (
     check_effect_symbols,
     check_group,
+    check_jump_tables,
     check_sprite_animation,
     disc_size,
     effect_addresses,
+    effect_assets,
     effect_externals,
     find_groups,
+    fixed_bytes,
     function_addresses,
     infer,
+    infer_whole,
+    jump_tables,
     load_module,
     locate,
+    map_symbols,
+    module_for,
+    not_in_maps,
     object_code,
+    prepare_retail_assets,
     run,
 )
 from spain_revision import descriptions
@@ -157,6 +198,23 @@ class RetailTests(unittest.TestCase):
             row["symbols"]["b"] = invalid
             with self.assertRaises(ValueError):
                 list(function_bytes(row, b"abcdabcd"))
+
+    def test_effect_assets_follow_the_version(self):
+        listing = [
+            "magic_choco0 0x801B2094 u_long 32952 choco0_texture",
+            "magic_choco0 0x801D269C u_long 19510 choco0_model",
+            "magic_fire 0x801B039C u_long 16424 fire_texture",
+        ]
+        for version, texture, model in (
+            ("JP", 0x801B2094, 0x801D269C),
+            ("JP_INT", 0x801B2074, 0x801D267C),
+            ("USA", 0x801B2074, 0x801D267C),
+            ("PAL", 0x801B2074, 0x801D267C),
+        ):
+            rows = effect_assets(listing, "magic_choco0", version)
+            self.assertEqual([int(r[1], 16) for r in rows], [texture, model])
+            rows = effect_assets(listing, "magic_fire", version)
+            self.assertEqual(rows, [listing[2].split()])
 
     def test_verify_requires_a_reviewed_map(self):
         with TemporaryDirectory() as tmp:
@@ -335,8 +393,12 @@ nop
         self.assertEqual(size(bytes([1, 2, 3, 4, 5, 0, 8, 7])), 6)
         with self.assertRaisesRegex(ValueError, "contents"):
             size(bytes([1, 2, 3, 4, 6, 0, 0, 0]))
+        self.assertEqual(size(data[:6]), 6)
+        for cut in (0, 4):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                size(data[:cut])
         with self.assertRaisesRegex(ValueError, "outside"):
-            size(data[:6])
+            infer_object(data, [(4, "pointer", 0)], 0, 8, data[:6], 0)
 
     def test_relink_data(self):
         with TemporaryDirectory() as tmp:
@@ -380,6 +442,256 @@ table: .word 5, other, first
             self.assertEqual(group["objects"], [[0, 8]])
             (group,) = find(bytes(20) + data[4:], {})
             self.assertEqual(group["objects"], [[8, 12]])
+
+    def test_relink_small_data(self):
+        """Variables of -G sources are found through $gp, also between the halves of an address."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".set noreorder
+.text
+.ent user
+user:
+lui $2,%hi(table)
+lw $3,%gp_rel(small)($gp)
+lw $2,%lo(table)($2)
+lw $4,%gp_rel(hidden)($gp)
+jr $31
+nop
+.end user
+.data
+.word 1
+table: .word 5, small
+.section .sdata
+.globl small
+small: .word 7, table
+hidden: .word 9
+""",
+            )
+            origin, gp = 0x800A0000, 0x800A8000
+            table, small = origin + 28, origin + 36
+            code = struct.pack(
+                "<6I",
+                0x3C02800A,
+                0x8F830000 | (small - gp) & 0xFFFF,
+                0x8C420000 | table & 0xFFFF,
+                0x8F840000 | (small + 8 - gp) & 0xFFFF,
+                0x03E00008,
+                0,
+            )
+            values = struct.pack("<3I", 7, table, 9)
+            target = code + struct.pack("<3I", 1, 5, small) + values
+            text, relocs, _ = object_code(obj)
+            unit = infer(text, relocs, target, origin, gp)
+            self.assertEqual(unit["addresses"][".sdata"], hex(small))
+            places = known_places(obj, unit, {})
+            self.assertEqual(places[".data"], {4: {table}})
+            self.assertEqual(places[".sdata"], {0: {small}, 8: {small + 8}})
+
+            def find(target, places, taken=(), hint=0):
+                free = Ranges([(0, 24), *taken], len(target))
+                groups = find_data(obj, target, origin, unit, {}, free, places, hint)
+                return {g["section"]: g for g in groups}
+
+            groups = find(target, places)
+            self.assertEqual(groups[".data"]["objects"], [[0, 4], [4, 8]])
+            self.assertEqual(groups[".sdata"]["objects"], [[0, 8], [8, 4]])
+            linked = link_data(obj, groups[".sdata"], Path(tmp) / "small.elf")
+            self.assertEqual(linked, values)
+            # The address in the list belongs to the other sections
+            self.assertEqual(find(target, places, hint=origin + 24), groups)
+            # Bytes of others, other contents and two possible places are not counted
+            taken = find(target, places, [(44, 48)])[".sdata"]
+            self.assertEqual(taken["objects"], [[0, 8]])
+            changed = find(target[:-4] + bytes(4), places)[".sdata"]
+            self.assertEqual(changed["objects"], [[0, 8]])
+            twice = {**places, ".sdata": {8: {small + 8, small + 20}}}
+            self.assertNotIn(".sdata", find(target + values, twice))
+
+    def test_jump_table_is_part_of_the_function(self):
+        """The code of a switch is equal whatever its table says, so the table is compared too."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".set noreorder
+.text
+.ent select
+select:
+lui $2,%hi(table)
+addu $2,$2,$4
+lw $2,%lo(table)($2)
+nop
+jr $2
+nop
+first: jr $31
+li $2,1
+second: jr $31
+li $2,2
+.end select
+.section .rodata
+.word 0
+table: .word first, second, select
+""",
+            )
+            origin = 0x800A0000
+            text, relocs, functions = code = object_code(obj)
+            tables = jump_tables(obj)
+            # A pointer to the start of a function is data, not a jump
+            self.assertEqual(tables, [(4, 24), (8, 32)])
+            body = struct.pack("<I", 0x3C02800A) + text[4:8]
+            body += struct.pack("<I", 0x8C420000 | len(text) + 4) + text[12:]
+            words = [0, origin + 24, origin + 32, origin]
+            good = body + struct.pack("<4I", *words)
+            wrong = body + struct.pack("<4I", *words[:2], origin + 24, origin)
+            info = {"origin": origin, "size": len(good)}
+            entry = infer(text, relocs, good, origin, 0)
+            spans = [(0, len(text))]
+            check_jump_tables(tables, spans, entry["addresses"], good, origin)
+            with self.assertRaisesRegex(ValueError, "jump table"):
+                check_jump_tables(tables, spans, entry["addresses"], wrong, origin)
+            with self.assertRaisesRegex(ValueError, "jump table"):
+                check_jump_tables(tables, spans, entry["addresses"], body, origin)
+            (group,) = find_groups(code, good, info, 0, "test", [], tables)
+            self.assertEqual(find_groups(code, wrong, info, 0, "test", [], tables), [])
+            check_group(obj, code, group, "test", good, info, [])
+            with self.assertRaisesRegex(ValueError, "jump table"):
+                check_group(obj, code, group, "test", wrong, info, [])
+
+    def test_pointer_without_an_address(self):
+        """ld leaves the pointer to an unknown name zero, which must not pass for a null pointer."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(tmp, b".data\n.word 7, other\n.word 8\n")
+            group = {
+                "section": ".data",
+                "address": "0x800a0000",
+                "objects": [[0, 8]],
+                "symbols": {},
+            }
+            output = Path(tmp) / "data.elf"
+            with self.assertRaisesRegex(ValueError, "no address for other"):
+                link_data(obj, group, output)
+            group["symbols"] = {"other": "0x80012340"}
+            linked = link_data(obj, group, output)
+            self.assertEqual(linked, struct.pack("<3I", 7, 0x80012340, 8))
+            # Only the variables that are counted need their pointers
+            group.update(symbols={}, objects=[[8, 4]])
+            self.assertEqual(link_data(obj, group, output)[8:], struct.pack("<I", 8))
+
+    def test_zeros_have_no_unique_position(self):
+        target = b"\1" * 32 + bytes(32) + b"\1" * 32
+        self.assertIsNone(unique_position(bytes(32), [], 0, 32, target, {}))
+        self.assertEqual(unique_position(b"\1" * 4 + bytes(28), [], 0, 32, target, {}), 28)
+
+    def test_short_file_needs_fixed_bytes(self):
+        """A whole file is found like a single function: 24 bytes besides the addresses."""
+        self.assertEqual(fixed_bytes(32, [(0, 4), (4, 5), (8, 6)]), 24)
+        calls = [(at, 4, 1, "x", 0) for at in range(0, 12, 4)]
+        with self.assertRaisesRegex(ValueError, "too few"):
+            infer_whole(bytes(32), calls, bytes(32), 0x800A0000, 0)
+
+    def test_saved_module_cannot_be_skipped(self):
+        """verify checks what the map has, also if the lists do not name the module any more."""
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "module.bin"
+            path.write_bytes(b"data")
+            info = {"path": path, "origin": 0x800A0000, "size": 4}
+            info["sha1"] = hashlib.sha1(b"data").hexdigest()
+            manifest = {"modules": {"main": info, "gone": info}}
+
+            def saved(part, module, **more):
+                return {"units": {}, "modules": {}, part: {f"src/retail/{module}/a.c": []}, **more}
+
+            def modules(plan, discover=False):
+                with patch("retail_data.listed", return_value={}):
+                    return extra_modules(plan, manifest, discover)
+
+            self.assertEqual(modules(saved("data", "gone")), {"gone"})
+            self.assertEqual(modules(saved("assembly", "gone")), {"gone"})
+            with self.assertRaisesRegex(ValueError, "absent from disc"):
+                modules(saved("data", "other"))
+            with self.assertRaisesRegex(ValueError, "SHA-1"):
+                modules(saved("data", "gone", modules={"gone": "another"}))
+            path.write_bytes(b"file")
+            with self.assertRaisesRegex(ValueError, "SHA-1"):
+                modules(saved("data", "gone"))
+
+    def test_contradicting_names(self):
+        modules = {
+            "main": {"origin": 0x80010000, "size": 0x1000},
+            "world": {"origin": 0x800A0000, "size": 0x1000},
+            "field": {"origin": 0x800A0000, "size": 0x1000},
+        }
+        body = {"source": "b.c", "module": "world", "offset": "0x100"}
+        rows = [{**body, "function": "Light"}, {**body, "module": "field", "function": "Own"}]
+
+        def found(module, **addresses):
+            plan = {"units": {f"src/retail/{module}/a.c": {"addresses": addresses}}}
+            return contradictions(plan, rows, modules, module_for)
+
+        self.assertEqual(found("world", Light="0x800a0100"), [])
+        (line,) = found("world", Light="0x800a0200")
+        for part in ("Light", "0x800a0100", "0x800a0200", "src/retail/world/a.c", "b.c"):
+            self.assertIn(part, line)
+        # Modules in the same memory may share a name, others may not
+        self.assertEqual(found("world", Own="0x800a0200"), [])
+        self.assertEqual(len(found("main", Light="0x800a0200")), 1)
+        effects = {"units": {}, "effects": {"world": {"flash": {"addresses": {"Light": "0x800a0200"}}}}}
+        self.assertEqual(len(contradictions(effects, rows, modules, module_for)), 1)
+        two = {f"src/retail/world/{n}.c": {"addresses": {"g_X": a}} for n, a in (("c", "0x1"), ("d", "0x2"))}
+        self.assertEqual(len(contradictions({"units": two}, rows, modules, module_for)), 1)
+
+    def test_files_in_no_map(self):
+        plans = [{"units": {"a.c": {}}, "effects": {"magic_x": {"beam": {}}}}, {"data": {"t.c": []}}]
+        lists = {
+            "units": ["a.c", "new.c"],
+            "data": ["t.c", "u.c"],
+            "assembly": [],
+            "effects": ["magic_x/beam", "magic_y/beam"],
+        }
+        self.assertEqual(
+            not_in_maps(lists, plans),
+            {"units": ["new.c"], "data": ["u.c"], "effects": ["magic_y/beam"]},
+        )
+
+    def test_empty_tail(self):
+        target = b"code" + bytes(12)
+        self.assertEqual(empty_tail(Ranges([(0, 4)], 16), target), 12)
+        # A matched variable may be zero, and zeros in front of other contents are not the end
+        self.assertEqual(empty_tail(Ranges([(0, 6), (8, 10)], 16), target), 8)
+        self.assertEqual(empty_tail(Ranges([], 17), target + b"x"), 0)
+
+    def test_unreferenced_pointers(self):
+        """A table that no code uses is placed by its pointers into the strings of the file."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".section .rodata
+.ascii "a string that occurs once, forty bytes.."
+.data
+.word .rodata + 8, .rodata, .rodata + 16, .rodata + 4
+.word .rodata + 12, .rodata + 20, .rodata + 24, .rodata + 28
+""",
+            )
+            origin = 0x800A0000
+            strings = b"a string that occurs once, forty bytes.."
+            offsets = (8, 0, 16, 4, 12, 20, 24, 28)
+            table = struct.pack("<8I", *(origin + n for n in offsets))
+
+            def find(target):
+                free = Ranges([], len(target))
+                return find_data(
+                    obj, target, origin, None, {}, free, known_places(obj, None, {}), 0
+                )
+
+            places = [
+                (g["section"], g["address"]) for g in find(strings + bytes(4) + table)
+            ]
+            self.assertEqual(
+                places, [(".rodata", hex(origin)), (".data", hex(origin + 44))]
+            )
+            # Two copies of the table, or pointers to other strings, do not decide
+            self.assertEqual(len(find(strings + table + table)), 1)
+            self.assertEqual(len(find(strings + struct.pack("<8I", *offsets))), 1)
 
     def test_data_ranges(self):
         ranges = Ranges([(0, 16)], 32)
@@ -514,6 +826,443 @@ nop
                 locate(obj, [(4, 7)], bad)
 
 
+class DataSymbolTest(unittest.TestCase):
+    modules = {
+        "main": {"origin": 0x1000, "size": 0x1000},
+        "snobo": {"origin": 0x4000, "size": 0x1000},
+        "snobo2": {"origin": 0x4000, "size": 0x2000},
+    }
+
+    def test_overlays_in_the_same_memory_may_share_a_name(self):
+        places = {}
+        self.assertTrue(agrees(places, "snobo", 0x4100, self.modules))
+        self.assertTrue(agrees(places, "snobo2", 0x4200, self.modules))
+        self.assertEqual(places, {"snobo": 0x4100, "snobo2": 0x4200})
+
+    def test_other_contradictions_are_found(self):
+        self.assertFalse(agrees({"snobo": 0x4100}, "snobo", 0x4200, self.modules))
+        self.assertFalse(agrees({"main": 0x1100}, "snobo", 0x4200, self.modules))
+        self.assertTrue(agrees({"main": 0x1100}, "snobo", 0x1100, self.modules))
+
+    def test_names_come_from_the_module_and_its_neighbours(self):
+        code = {
+            "main": {"rand": "0x1100", "Draw": "0x1200"},
+            "snobo": {"SnowStart": "0x4100", "Draw": "0x4200"},
+            "snobo2": {"SnowStart": "0x4300"},
+        }
+
+        def find(names):
+            return {k: v for m in sorted(names) for k, v in code[m].items()}
+
+        self.assertEqual(
+            names_for("snobo", self.modules, find),
+            {"rand": "0x1100", "SnowStart": "0x4100", "Draw": "0x4200"},
+        )
+        self.assertEqual(
+            names_for("snobo2", self.modules, find),
+            {"rand": "0x1100", "SnowStart": "0x4300", "Draw": "0x1200"},
+        )
+
+
+class RetailAssetTest(unittest.TestCase):
+    BASE = 0x800A0000
+
+    def place(self, lines, data, symbols=None, version="USA"):
+        rows, missing = place_assets(lines, version, "game", symbols or {}, data, self.BASE)
+        return {name: (int(at, 16) - self.BASE, int(count)) for _, at, _, count, name in rows}, missing
+
+    def test_versions(self):
+        self.assertTrue(in_version("*", "JP"))
+        self.assertTrue(in_version("USA,PAL_ES", "PAL_ES_REV1"))
+        self.assertFalse(in_version("USA,PAL_ES", "PAL"))
+        self.assertFalse(in_version("!JP", "JP"))
+        self.assertTrue(in_version("!JP", "JP_INT"))
+
+    def test_places(self):
+        data = struct.pack("<4I", 0, self.BASE + 12, self.BASE + 4, 0) + bytes(16)
+        lines = [
+            "# comment",
+            "other * @ u8 1 g_Other",
+            "game USA 0x800A0010 u8 5 g_Number",
+            "game JP 0x800A0000 u8 5 g_Number",
+            "game * + s16*3,u16 1 g_Behind",
+            "game * @ u32 1 g_Used",
+            "game * *g_Table+0x4 u32 1 g_Pointer",
+            "game * **g_Table+0x8 u32 1 g_Twice",
+        ]
+        symbols = {"g_Used": self.BASE + 8, "g_Table": self.BASE}
+        found, missing = self.place(lines, data, symbols)
+        self.assertEqual(missing, [])
+        self.assertEqual(
+            found,
+            {
+                "g_Number": (16, 5),
+                "g_Behind": (24, 1),
+                "g_Used": (8, 1),
+                "g_Pointer": (12, 1),
+                "g_Twice": (12, 1),
+            },
+        )
+        found, _ = self.place(lines, data, symbols, "JP")
+        self.assertEqual((found["g_Number"], found["g_Behind"]), ((0, 5), (8, 1)))
+
+    def test_unknown_place(self):
+        """What lies behind an asset without a place has none either. Nothing is guessed."""
+        lines = ["game * @ u8 4 g_First", "game * + u8 4 g_Second", "game USA 0x800A0000 u8 4 g_Third"]
+        self.assertEqual(self.place(lines, bytes(8)), ({"g_Third": (0, 4)}, ["g_First", "g_Second"]))
+        for line in ("game * 0x800A0008 u8 1 g_X", "game * *g_Table+0x8 u8 1 g_X"):
+            with self.assertRaisesRegex(ValueError, "g_X"):
+                self.place([line], bytes(8), {"g_Table": self.BASE})
+
+    def test_texture_size(self):
+        pixels = struct.pack("<I4H", 12 + 8, 0, 0, 2, 2) + bytes(8)
+        palette = struct.pack("<I4H", 12 + 32, 0, 0, 16, 1) + bytes(32)
+        for flags, tim in ((2, pixels), (8, palette + pixels)):
+            data = bytes(4) + struct.pack("<2I", 0x10, flags) + tim + bytes(8)
+            self.assertEqual(tim_size(data, 4), 8 + len(tim))
+            found, _ = self.place(["game * 0x800A0004 u_long tim g_Tim"], data)
+            self.assertEqual(found, {"g_Tim": (4, (8 + len(tim)) // 4)})
+        with self.assertRaisesRegex(ValueError, "no TIM"):
+            tim_size(bytes(8), 0)
+
+    @staticmethod
+    def tim(width=2, height=2):
+        return struct.pack("<3I4H", 0x10, 2, 12 + 2 * width * height, 0, 0, width, height) + bytes(2 * width * height)
+
+    @staticmethod
+    def model(vertices=3, last=16):
+        """One textured triangle over the first vertices, and a corner that can be wrong."""
+        face = struct.pack("<3H", 0, 8, last) + bytes(10)
+        return struct.pack("<I", 8 * vertices) + bytes(8 * vertices) + struct.pack("<2H", 1, 0) + face + bytes(12)
+
+    def test_wrong_texture(self):
+        good = self.tim()
+        for at, value in ((8, 24), (12, 1024), (14, 512), (18, 3)):
+            bad = bytearray(good)
+            struct.pack_into("<H", bad, at, value)
+            with self.assertRaisesRegex(ValueError, "no TIM"):
+                tim_size(bad, 0)
+
+    def test_model_size(self):
+        data = bytes(4) + self.model() + bytes(4)
+        self.assertEqual(model_size(data, 4), len(data) - 8)
+        for bad in (self.model(last=24), self.model(last=9), struct.pack("<I", 24) + bytes(40)):
+            with self.assertRaisesRegex(ValueError, "no model"):
+                model_size(bad + bytes(8), 0)
+
+    def test_coloured_model_size(self):
+        face = struct.pack("<4H", 0, 8, 16, 0) + bytes([128, 128, 128, 0x24]) + b"\x7f" * 8
+        data = struct.pack("<I", 24) + bytes(24) + struct.pack("<I", 1) + face + bytes(12)
+        self.assertEqual(model_size(data + b"\x05", 0), len(data))
+
+    def test_pages_size(self):
+        tim = self.tim()
+        image = struct.pack("<4H", 0, 0, 4, 1) + bytes(8)
+        words = [2, 3, (12 + len(tim)) // 4]
+        data = struct.pack("<3I", *words) + tim + image
+        self.assertEqual(pages_size(data, 0), len(data))
+        words[2] += 1
+        with self.assertRaisesRegex(ValueError, "no pictures"):
+            pages_size(struct.pack("<3I", *words) + tim + image, 0)
+
+    def test_unit_size(self):
+        """Only the picture at the end tells the size. An animation there does not."""
+        head = struct.pack("<3I", 2, 12, 16)
+        data = head + bytes(4) + self.tim() + bytes(4)
+        self.assertEqual(unit_size(data, 0), len(data) - 4)
+        with self.assertRaisesRegex(ValueError, "no TIM"):
+            unit_size(head + bytes(40), 0)
+
+    def test_listed_place_must_agree_with_the_code(self):
+        info = {"origin": self.BASE}
+        listing = ("game USA 0x800A0004 u8 4 g_A",)
+        for address, fails in ((self.BASE + 4, False), (self.BASE, True)):
+            plan = {"units": {"src/retail/game/a.c": {"addresses": {"g_A": hex(address)}}}}
+            with patch("retail_match.asset_list", lambda: listing):
+                if fails:
+                    with self.assertRaisesRegex(ValueError, "g_A"):
+                        module_assets("USA", "game", info, bytes(8), plan)
+                else:
+                    sizes, places = module_assets("USA", "game", info, bytes(8), plan)
+                    self.assertEqual((sizes, places), ({"A": 4}, {"A": address}))
+
+    def effect(self, move=0):
+        """An overlay with a function, a descriptor that names a model, a picture, two models and zeros."""
+        tim, model = self.tim(), self.model()
+        start = 48 + move
+        at = {
+            "Texture": start,
+            "First": start + len(tim),
+            "Second": start + len(tim) + len(model),
+        }
+        table = struct.pack("<2I", self.BASE + at["First"], 1)
+        data = b"\x01" * (40 + move) + table + tim + model + model + bytes(64)
+        plan = {
+            "units": {},
+            "effects": {
+                "magic_test": {
+                    "test": {
+                        "size": 40 + move,
+                        "addresses": {
+                            ".text": hex(self.BASE),
+                            "g_MagicTexture": hex(self.BASE + at["Texture"]),
+                            "g_MagicDesc": hex(self.BASE + 40 + move),
+                        },
+                    }
+                }
+            },
+            "data": {
+                "src/retail/magic_test/test_data.c": [
+                    {
+                        "address": hex(self.BASE + 40 + move),
+                        "objects": [[0, 8]],
+                        "symbols": {"g_TestFirst": hex(self.BASE + at["First"])},
+                    }
+                ]
+            },
+        }
+        overlay = Overlay("magic_test", plan, data, self.BASE)
+        overlay.symbols = map_symbols(plan, "magic_test")
+        found = find_assets(overlay)
+        self.assertEqual([(a, kind) for a, _, kind, _ in found], list(zip(at.values(), ("tim", "model", "model"))))
+        return overlay, [Asset(overlay, "Test", i, *row) for i, row in enumerate(found)]
+
+    def test_effect_assets_are_found_and_named(self):
+        overlays = {}
+        versions = {}
+        for version, move in (("USA", 0), ("JP", 32)):
+            overlays[version], versions[version] = self.effect(move)
+        rows, source = describe("magic_test", versions)
+        self.assertEqual(
+            rows,
+            [
+                "magic_test * @ u_long tim g_MagicTexture",
+                "magic_test * *g_MagicDesc+0x0 s32 model g_TestFirst",
+                "magic_test * + s32 model g_TestUnusedModel2",
+            ],
+        )
+        self.assertIn('u_long g_MagicTexture[] = {\n#include "magic_test/g_MagicTexture.inc"\n};', source)
+        for version, overlay in overlays.items():
+            check("magic_test", version, overlay, versions[version], rows)
+        with self.assertRaisesRegex(ValueError, "lead elsewhere"):
+            check("magic_test", "USA", overlays["USA"], versions["USA"], rows[:1])
+
+    def test_struct_members(self):
+        with TemporaryDirectory() as tmp:
+            data = struct.pack("<hhIhhI", -1, 2, 3, 4, 5, 6)
+            row = ("game", hex(self.BASE), "s16*2,u32", "2", "g_Pairs")
+            write_assets([row], data, self.BASE, Path(tmp))
+            text = (Path(tmp) / "g_Pairs.inc").read_text()
+            self.assertEqual(
+                text.split(),
+                ["0xFFFF,", "0x0002,", "0x00000003,", "0x0004,", "0x0005,", "0x00000006,"],
+            )
+
+    def test_symbols_of_a_module(self):
+        def unit(**names):
+            return {"addresses": {".text": "0x1", **names}}
+
+        plan = {
+            "units": {
+                "src/retail/game/a.c": unit(g_A="0x10", g_B="0x20"),
+                "src/retail/game/b.c": {"groups": [unit(g_A="0x10", g_B="0x24")]},
+                "src/retail/other/c.c": unit(g_A="0x30", g_C="0x40"),
+            },
+            "effects": {"game": {"d": unit(g_D="0x50")}, "other": {"d": unit(g_D="0x60")}},
+        }
+        self.assertEqual(map_symbols(plan, "game"), {"g_A": 0x10, "g_D": 0x50})
+
+    def test_stale_file_is_removed(self):
+        """An asset whose place is no longer known must not be compiled from an earlier run."""
+        with TemporaryDirectory() as tmp:
+            previous = os.getcwd()
+            os.chdir(tmp)
+            try:
+                info = {"origin": self.BASE}
+                file = Path("assets/USA/stale_test/g_A.inc")
+                with patch("retail_match.asset_list", lambda: ("stale_test * @ u8 4 g_A",)):
+                    for names, exists in (({"g_A": hex(self.BASE)}, True), ({}, False)):
+                        plan = {"units": {"src/retail/stale_test/a.c": {"addresses": names}}}
+                        prepare_retail_assets("USA", "stale_test", info, bytes(8), plan)
+                        self.assertEqual(file.exists(), exists)
+            finally:
+                os.chdir(previous)
+
+    def test_assets_are_counted_apart(self):
+        def split(size, *spans):
+            return list(split_assets(8, size, spans))
+
+        self.assertEqual(split(16), [(False, 8, 16)])
+        self.assertEqual(split(16, (8, 24)), [(True, 8, 16)])
+        self.assertEqual(split(16, (0, 8), (24, 30)), [(False, 8, 16)])
+        # The zeros up to the next word belong to the asset, but not what follows
+        self.assertEqual(split(8, (8, 13)), [(True, 8, 8)])
+        self.assertEqual(split(16, (12, 17)), [(False, 8, 4), (True, 12, 8), (False, 20, 4)])
+
+    def test_asset_ranges_of_an_object(self):
+        with TemporaryDirectory() as tmp:
+            source = b""".data
+.globl g_Written
+g_Written: .word 1, 2
+s_Picture: .word 3, 4, 5
+.section .rodata
+.globl g_Model
+g_Model: .word 6
+"""
+            obj = RetailTests.assemble(self, tmp, source)
+            self.assertEqual(
+                asset_spans(obj, {"Picture": 12, "Model": 4}),
+                {".data": [(8, 20, "Picture")], ".rodata": [(0, 4, "Model")]},
+            )
+
+    def test_included_assets_need_their_variable(self):
+        spans = {".data": [(8, 20, "Picture")], ".rodata": []}
+        inputs = ["src/a.c", "src/labels.inc", "assets/USA/retail_files.h", "assets/USA/game/s_Picture.inc"]
+        check_asset_names("a.c", inputs, spans)
+        with self.assertRaisesRegex(ValueError, "g_Model.inc"):
+            check_asset_names("a.c", [*inputs, "assets/USA/game/g_Model.inc"], spans)
+
+
+class DataNamesTest(unittest.TestCase):
+    ORIGIN = 0x801B0000
+
+    def model(self):
+        """Three vertices, one triangle and three empty lists."""
+        face = struct.pack("<3h10x", 0, 8, 16)
+        return struct.pack("<I24x", 24) + struct.pack("<2h", 1, 0) + face + bytes(12)
+
+    def test_model_size(self):
+        model = self.model()
+        self.assertEqual(checked_model_size(model, 0, ENGINE_FACES), len(model))
+        self.assertIsNone(checked_model_size(model, 4, ENGINE_FACES))  # its vertices
+        self.assertIsNone(checked_model_size(model, len(model), ENGINE_FACES))  # behind the module
+        self.assertIsNone(checked_model_size(model[:-4], 0, ENGINE_FACES))
+        broken = bytearray(model)
+        broken[32] = 24  # a corner behind the last vertex
+        self.assertIsNone(checked_model_size(broken, 0, ENGINE_FACES))
+        ice = struct.pack("<I24x", 24) + struct.pack("<2h", 1, 0) + struct.pack("<3h14x", 0, 8, 16) + bytes(4)
+        self.assertEqual(checked_model_size(ice, 0, ICE_FACES), len(ice))
+
+    def plan(self, symbols, code):
+        pointers = {name: hex(address) for name, address in symbols.items()}
+        addresses = {name: hex(address) for name, address in code.items()}
+        return {
+            "units": {},
+            "effects": {"magic_test": {"unit": {"addresses": addresses}}},
+            "data": {"src/retail/magic_test/test_data.c": [{"symbols": pointers}]},
+        }
+
+    def test_wrong_models(self):
+        images = {"magic_test": (self.model(), self.ORIGIN)}
+        plan = self.plan({"g_TestBallModel": self.ORIGIN, "g_BattleShadowModel": 0x800EA294}, {})
+        self.assertEqual(list(wrong_models(plan, images)), [])
+        plan = self.plan({"g_TestBallModel2": self.ORIGIN + 4, "g_TestTexture": self.ORIGIN + 4}, {})
+        self.assertEqual(
+            list(wrong_models(plan, images)), [("magic_test", "g_TestBallModel2", hex(self.ORIGIN + 4))]
+        )
+
+    def test_shared_addresses(self):
+        plan = self.plan({"g_TestTexture": self.ORIGIN}, {"g_MagicTexture": self.ORIGIN})
+        self.assertEqual(list(shared_addresses(plan)), [])
+        for names in (("g_TestBall", "g_TestRing"), ("g_MagicBall", "g_MagicRing")):
+            plan = self.plan({names[0]: self.ORIGIN}, {names[1]: self.ORIGIN})
+            self.assertEqual(list(shared_addresses(plan)), [("magic_test", hex(self.ORIGIN), list(names))])
+
+
+class MergeMapsTest(unittest.TestCase):
+    def test_conflicting_map_is_not_staged(self):
+        """A map with a contradiction stays unmerged in git, so that nobody commits one side of it."""
+        script = Path(__file__).resolve().with_name("merge_retail_maps.py")
+        with TemporaryDirectory() as folder:
+            maps = Path(folder) / "configs/retail"
+            maps.mkdir(parents=True)
+
+            def git(*args, check=True):
+                command = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args]
+                return subprocess.run(
+                    command, cwd=folder, check=check, capture_output=True, text=True
+                ).stdout
+
+            def commit(usa, jp):
+                for name, units in (("USA", usa), ("JP", jp)):
+                    text = json.dumps({"exe": "x", "units": units}, indent=2)
+                    (maps / f"{name}.json").write_text(text + "\n")
+                git("add", ".")
+                git("commit", "-qm", "maps")
+
+            git("init", "-qb", "ours")
+            commit({"a": 1}, {"a": 1})
+            git("checkout", "-qb", "theirs")
+            commit({"a": 1, "b": 2}, {"a": 2})
+            git("checkout", "-q", "ours")
+            commit({"a": 1, "c": 3}, {"a": 3})
+            git("merge", "theirs", check=False)
+            merged = subprocess.run(
+                [sys.executable, script], cwd=folder, capture_output=True, text=True
+            )
+            self.assertNotEqual(merged.returncode, 0)
+            self.assertIn("JP/units/a", merged.stderr)
+            usa = json.loads((maps / "USA.json").read_text())
+            self.assertEqual(usa["units"], {"a": 1, "b": 2, "c": 3})
+            unmerged = git("diff", "--name-only", "--diff-filter=U").split()
+            self.assertEqual(unmerged, ["configs/retail/JP.json"])
+
+
+class ReleaseTest(unittest.TestCase):
+    """Settings that differ in some releases."""
+
+    def test_places_in_a_list(self):
+        with TemporaryDirectory() as tmp:
+            Path(tmp, "data.txt").write_text(
+                "# comment\na.c\nb.c 0x801B0010\nc.c 0x801B0020 JP=0x801B0004\nd.c PAL_ES,JP=0x801B0008\n"
+            )
+            with patch("retail_data.CONFIG", Path(tmp)):
+                for version, places in (
+                    ("", (0, 0x10, 0x20, 0)),
+                    ("JP", (0, 0x10, 4, 8)),
+                    ("JP_INT", (0, 0x10, 0x20, 0)),
+                    ("PAL_ES_REV1", (0, 0x10, 0x20, 8)),
+                ):
+                    wanted = [at and 0x801B0000 + at for at in places]
+                    self.assertEqual(list(listed("data.txt", version).values()), wanted, version)
+
+    def test_compiler_options(self):
+        root = Path(__file__).resolve().parents[2]
+        if not (root / "tools/old-gcc/cc1").exists():
+            self.skipTest("no compiler")
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp, "a.c")
+
+            def code(options, release=""):
+                source.write_text(options + "int half(int a) { return a / 2; }\n")
+                flags = f"-DRETAIL_{release}" if release else ""
+                env = dict(os.environ, FF7D_VERSION="PREVIEWS", FF7D_CPP_FLAGS=flags, FF7D_OBJ_CACHE="")
+                command = [root / "tools/scripts/cc.sh", source, Path(tmp, "a.o")]
+                subprocess.run(command, env=env, check=True, capture_output=True)
+                return object_code(Path(tmp, "a.o"))[0]
+
+            plain, unoptimized = code("//! PSYQ=4.0\n"), code("//! PSYQ=4.0 O=0\n")
+            self.assertNotEqual(plain, unoptimized)
+            both = "//! PSYQ=4.0\n//! JP,PAL_ES: PSYQ=4.0 O=0\n"
+            for release in ("", "USA", "PAL", "JP_INT"):
+                self.assertEqual(code(both, release), plain, release)
+            for release in ("JP", "PAL_ES", "PAL_ES_REV1"):
+                self.assertEqual(code(both, release), unoptimized, release)
+
+    def test_names_of_releases(self):
+        """A release that does not exist would be ignored without a word."""
+        root = Path(__file__).resolve().parents[2]
+        named = set()
+        for source in (root / "src/retail").rglob("*.c"):
+            for line in source.read_text().splitlines()[:10]:
+                if line.startswith("//!") and line.split()[1].endswith(":"):
+                    named.update(line.split()[1][:-1].split(","))
+        for line in (root / "configs/retail/data.txt").read_text().splitlines():
+            for place in line.split()[1:] if line[:1] != "#" else ():
+                named.update(place.rpartition("=")[0].split(",") if "=" in place else ())
+        self.assertLessEqual(named, set(BOOT))
+
+
 class DirectCacheTest(unittest.TestCase):
     def test_hit_and_changed_or_shadowing_header(self):
         """A stored object is used only while its inputs, and the files that could hide them, stay."""
@@ -533,6 +1282,7 @@ class DirectCacheTest(unittest.TestCase):
             self.assertIsNone(direct.find(), "an input newer than the compilation was stored")
             direct.add(obj, header.stat().st_mtime_ns + 1)
             self.assertEqual(direct.find(), b"object")
+            self.assertEqual(direct.inputs, [str(header)])
             rm.headers_by_name("USA")["a.h"] = ["include/a.h"]
             self.assertIsNone(direct.find(), "a shadowing header was missed")
             del rm.headers_by_name("USA")["a.h"]

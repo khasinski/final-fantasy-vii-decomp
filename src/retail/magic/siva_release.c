@@ -7,7 +7,7 @@ extern MATRIX g_MagicSnowflakeMatrices[SNOWFLAKE_COUNT];
 
 // Lets go of four snowflakes a frame, in all directions within a cone.
 void MagicUpdateRelease(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicSivaEffect* child;
     s32 rate; // in 1/256; a rate that is not whole adds the fraction in some of the frames
 

@@ -127,7 +127,7 @@ void MagicDrawSwordTrail(void) {
                 &g_MagicTrailWork->lastEdge[0], &g_MagicTrailWork->lastEdge[1], &g_MagicTrailWork->edge[0],
                 &g_MagicTrailWork->edge[1], (s32*)&poly->x0, (s32*)&poly->x1, (s32*)&poly->x2, (s32*)&poly->x3,
                 &g_MagicTrailWork->depth, &g_MagicTrailWork->flag);
-            if (!(g_MagicTrailWork->flag & CLIP_FLAGS)) {
+            if (!(g_MagicTrailWork->flag & GTE_CLIP_FLAGS)) {
                 poly->tag = 0x08000000;
                 DpqColor(&desc->color, 0x1000 - lastT, &g_MagicTrailWork->color);
                 *(u32*)&poly->r0 = *(u32*)&poly->r1 = (*(u32*)&g_MagicTrailWork->color & 0xFFFFFF) | 0x3A000000;

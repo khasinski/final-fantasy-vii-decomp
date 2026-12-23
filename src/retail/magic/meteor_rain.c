@@ -13,12 +13,6 @@ typedef struct {
     s16 size;
 } MagicBlast;
 
-typedef struct {
-    s16 target;
-    s16 pad[7];
-    s16 index;
-} MagicSequenceEvent;
-
 #define MODEL ((ModelRenderDesc*)0x1F800000)
 #define WRAP ((WrapWork*)0x1F800000)
 
@@ -37,7 +31,7 @@ extern MagicBlast g_MagicBlasts[][BLAST_COUNT];
 
 // Smaller explosions all over the place a meteor fell on.
 void MagicUpdateBlasts(void) {
-    MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicBlast* blasts = g_MagicBlasts[effect->index];
     s32 size;
     s32 n;
@@ -84,7 +78,7 @@ void MagicUpdateBlasts(void) {
 }
 
 void MagicDrawRing(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -124,7 +118,7 @@ void MagicDrawRing(void) {
 }
 
 void MagicDrawBackRing(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -164,7 +158,7 @@ void MagicDrawBackRing(void) {
 }
 
 void MagicDrawShock(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -203,8 +197,8 @@ void MagicDrawShock(void) {
 
 // Light drawn into the caster.
 void MagicDrawGather(void) {
-    MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    SVECTOR unused[7];
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
+    SVECTOR unused[7]; // the original reserves this space
     ModelRenderDesc* model = MODEL;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -576);
@@ -235,7 +229,7 @@ void MagicDrawGather(void) {
 }
 
 void MagicDrawPillar(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -280,7 +274,7 @@ void MagicDrawPillar(void) {
 }
 
 void MagicDrawGlint(void) {
-    MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
 
     g_MagicGlint.u = effect->frame * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
@@ -305,7 +299,7 @@ void MagicUpdateMeteor(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->index < effect->pos.pad) {
         effect->index++;
         return;
@@ -313,12 +307,12 @@ void MagicUpdateMeteor(void) {
     if (effect->frame == 0) {
         meteor = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMeteor)];
         meteor->pos = g_MagicSource;
-        meteor->velocity.vx = (effect->pos.vx - meteor->pos.vx) / 6;
-        meteor->velocity.vy = (effect->pos.vy - meteor->pos.vy) / 6;
-        meteor->velocity.vz = (effect->pos.vz - meteor->pos.vz) / 6;
+        meteor->velocity.vx = (effect->pos.vx - meteor->pos.vx) / FLIGHT_FRAMES;
+        meteor->velocity.vy = (effect->pos.vy - meteor->pos.vy) / FLIGHT_FRAMES;
+        meteor->velocity.vz = (effect->pos.vz - meteor->pos.vz) / FLIGHT_FRAMES;
         meteor->index = effect->size;
     }
-    if (effect->frame == 5) {
+    if (effect->frame == FLIGHT_FRAMES - 1) {
         radius = effect->size * 700 / METEOR_SIZE;
         radius += radius >> 1;
         ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
@@ -336,7 +330,7 @@ void MagicUpdateMeteor(void) {
         ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
         ring->pos = effect->pos;
         ring->size = ring->growth = (radius << 12) / 2100;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xFA);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
     }
     if (effect->frame == 7) {
         ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlasts)];
@@ -353,7 +347,7 @@ void MagicUpdateMeteor(void) {
 void MagicUpdateMeteorRain(void) {
     MagicMeteorEffect* effect;
     MagicMeteorRing* child;
-    MagicSequenceEvent* event;
+    BattleEvent* event;
     s32 target;
     s32 radius;
     s32 i; // or the size of the caster, or the target hit now
@@ -362,7 +356,7 @@ void MagicUpdateMeteorRain(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame == 1) {
         i = g_MagicSource.pad + 288;
         child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
@@ -374,7 +368,7 @@ void MagicUpdateMeteorRain(void) {
         child->widthGrowth = (s16)((i << 12) / 750) / 9;
         child->height = 0;
         child->heightGrowth = (s16)(child->width / 9) * 2;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x21B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x21B);
     }
     if (effect->frame == 25) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
@@ -387,7 +381,7 @@ void MagicUpdateMeteorRain(void) {
             child->size = 0x2000 - (i << 9);
             child->growth = rand() % 30 + (s16)(i + 80);
         }
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x30);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x30);
     }
     if (effect->frame == 28) {
         i = g_MagicSource.pad + 576;
@@ -396,7 +390,7 @@ void MagicUpdateMeteorRain(void) {
         target = i * 8;
         child->size = (target << 12) / 1000;
         child->growth = ((target - i) << 12) / 8000;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x188);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x188);
     }
     if (effect->frame == 40) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
@@ -434,9 +428,9 @@ void MagicUpdateMeteorRain(void) {
     if (effect->frame >= 50 && (s16)(effect->frame % 3) == 0) {
         i = g_BattleTargetSlots[effect->index];
         if (i != 255) {
-            event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = i;
-            event->index = effect->index;
+            event->u.hit = effect->index;
             effect->index++;
         }
     }
@@ -449,7 +443,7 @@ void MagicUpdateMeteorRain(void) {
 }
 
 void MagicStartMeteorRain(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);

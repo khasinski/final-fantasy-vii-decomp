@@ -1,16 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin2.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 pad14[6];
-} MagicOdinEffect;
-
-extern MATRIX g_MagicView;
-extern MagicOdinEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicClouds;
 extern s32 g_MagicCloudShift;
 extern SpriteRenderDesc g_MagicMoon;
@@ -22,7 +12,6 @@ extern MATRIX g_MagicFogMatrix;
 extern s32 g_MagicFogShift;
 
 MATRIX* MagicSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
-
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 
 // Three sheets side by side that drift to the left.

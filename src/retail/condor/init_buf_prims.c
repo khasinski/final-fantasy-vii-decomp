@@ -1,16 +1,38 @@
 //! PSYQ=3.3
-
 #include "condor.h"
 
-void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
-    SPRT_16* sp;
-    s32 i;
-    s32 j;
+static inline void CondorInitChoiceBox(CondorBuffer* buf, s16 bufIdx) {
     u16 tp;
+    CondorChoiceBox* box = &buf->choiceBox;
+    POLY_F4* boxPoly = &box->poly[bufIdx];
 
-    g_CondorCamX = 0x60;
-    g_CondorCamY = 0;
-    g_CondorMapLight = 0;
+    SetPolyF4(boxPoly);
+    SetShadeTex(boxPoly, 0);
+    SetSemiTrans(boxPoly, 1);
+    boxPoly->r0 = 0x40;
+    boxPoly->g0 = 0x40;
+    boxPoly->b0 = 0x40;
+
+    buf->choiceBox.verts[0].vx = -32;
+    buf->choiceBox.verts[0].vy = -8;
+    buf->choiceBox.verts[1].vx = 32;
+    buf->choiceBox.verts[1].vy = -8;
+    buf->choiceBox.verts[2].vx = -32;
+    buf->choiceBox.verts[2].vy = 8;
+    buf->choiceBox.verts[3].vx = 32;
+    buf->choiceBox.verts[3].vy = 8;
+    buf->choiceBox.verts[0].vz = g_CondorScreenDist;
+    buf->choiceBox.verts[1].vz = g_CondorScreenDist;
+    buf->choiceBox.verts[2].vz = g_CondorScreenDist;
+    buf->choiceBox.verts[3].vz = g_CondorScreenDist;
+
+    tp = GetTPage(0, 2, 0x350, 0x10);
+    SetDrawMode(&box->drMode, 0, 0, tp, 0);
+}
+
+// The texture pages of the map, in pairs from the left.
+static inline void CondorInitMapModes(CondorBuffer* buf) {
+    u16 tp;
 
     tp = GetTPage(1, 0, 0x140, 0);
     SetDrawMode(&buf->drModes[0], 0, 0, tp, 0);
@@ -28,13 +50,26 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     SetDrawMode(&buf->drModes[6], 0, 0, tp, 0);
     tp = GetTPage(1, 0, 0x2C0, 0x100);
     SetDrawMode(&buf->drModes[7], 0, 0, tp, 0);
+}
+
+// Sets up everything in a buffer that keeps its form from frame to frame, and the camera.
+void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
+    SPRT_16* sp;
+    s32 i;
+    s32 j;
+
+    g_CondorCamX = 0x60;
+    g_CondorCamY = 0;
+    g_CondorMapLight = 0;
+
+    CondorInitMapModes(buf);
 
     sp = buf->tiles;
-    for (i = 0; i < 14; i++) {
-        for (j = 0; j < 21; j++) {
+    for (i = 0; i < CONDOR_TILE_ROWS; i++) {
+        for (j = 0; j < CONDOR_TILES_IN_ROW; j++) {
             SetSprt16(sp);
             SetSemiTrans(sp, 0);
-            sp->clut = GetClut(0, 0x1F0);
+            sp->clut = GetClut(0, CONDOR_MAP_CLUT_Y);
             sp->u0 = 0;
             sp->v0 = 0;
             sp->r0 = 0;
@@ -46,9 +81,9 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
 
     {
         CondorUnit* unit = g_CondorUnits;
-        for (i = 0; i < 70; i++) {
+        for (i = 0; i < CONDOR_UNITS; i++) {
             CondorUnitTri* tri = g_CondorUnitMeshes[i].tris;
-            for (j = 0; j < 52; j++, tri++) {
+            for (j = 0; j < CONDOR_MESH_TRIS; j++, tri++) {
                 POLY_G3* p = &tri->polys[bufIdx];
                 SetPolyG3(p);
                 SetSemiTrans(p, 0);
@@ -60,7 +95,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
 
     for (i = 0; i < 3; i++) {
         CondorFxTri* tri = g_CondorFxMeshes[i].tris;
-        for (j = 0; j < 52; j++, tri++) {
+        for (j = 0; j < CONDOR_MESH_TRIS; j++, tri++) {
             POLY_GT3* p = &tri->polys[bufIdx];
             SetPolyGT3(p);
             SetSemiTrans(p, 1);
@@ -86,10 +121,10 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     }
 
     {
-        POLY_FT4* p = buf->expPolys;
+        POLY_FT4* p = buf->explosionPolys;
         CondorExplosion* exp = g_CondorExplosions;
-        for (j = 0; j < 8; j++, exp++) {
-            exp->step = 0xFF;
+        for (j = 0; j < CONDOR_EXPLOSIONS; j++, exp++) {
+            exp->step = CONDOR_NO_EXPLOSION;
             exp->timer = 0;
             SetPolyFT4(p);
             SetShadeTex(p, 0);
@@ -110,66 +145,43 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
             p++;
         }
 
-        p = &buf->cursorPoly;
+        p = &buf->ringPoly;
         SetPolyFT4(p);
         SetShadeTex(p, 0);
         SetSemiTrans(p, 1);
-        buf->cursorPoly.r0 = 0x80;
-        buf->cursorPoly.g0 = 0x80;
-        buf->cursorPoly.b0 = 0x80;
-        buf->cursorPoly.tpage = GetTPage(0, 0, 0x380, 0);
-        buf->cursorPoly.clut = GetClut(0x380, 0xF2);
-        buf->cursorPoly.u0 = 0;
-        buf->cursorPoly.v0 = 0x30;
-        buf->cursorPoly.u1 = 0x5F;
-        buf->cursorPoly.v1 = 0x30;
-        buf->cursorPoly.u2 = 0;
-        buf->cursorPoly.v2 = 0x70;
-        buf->cursorPoly.u3 = 0x5F;
-        buf->cursorPoly.v3 = 0x70;
+        buf->ringPoly.r0 = 0x80;
+        buf->ringPoly.g0 = 0x80;
+        buf->ringPoly.b0 = 0x80;
+        buf->ringPoly.tpage = GetTPage(0, 0, 0x380, 0);
+        buf->ringPoly.clut = GetClut(0x380, 0xF2);
+        buf->ringPoly.u0 = 0;
+        buf->ringPoly.v0 = 0x30;
+        buf->ringPoly.u1 = 0x5F;
+        buf->ringPoly.v1 = 0x30;
+        buf->ringPoly.u2 = 0;
+        buf->ringPoly.v2 = 0x70;
+        buf->ringPoly.u3 = 0x5F;
+        buf->ringPoly.v3 = 0x70;
     }
 
     {
-        CondorShadow* sh = &buf->shadow;
-        POLY_F4* shPoly = &sh->poly[bufIdx];
-        SetPolyF4(shPoly);
-        SetShadeTex(shPoly, 0);
-        SetSemiTrans(shPoly, 1);
-        shPoly->r0 = 0x40;
-        shPoly->g0 = 0x40;
-        shPoly->b0 = 0x40;
-
-        buf->shadow.verts[0].vx = -32;
-        buf->shadow.verts[0].vy = -8;
-        buf->shadow.verts[1].vx = 32;
-        buf->shadow.verts[1].vy = -8;
-        buf->shadow.verts[2].vx = -32;
-        buf->shadow.verts[2].vy = 8;
-        buf->shadow.verts[3].vx = 32;
-        buf->shadow.verts[3].vy = 8;
-        buf->shadow.verts[0].vz = g_CondorCurZ;
-        buf->shadow.verts[1].vz = g_CondorCurZ;
-        buf->shadow.verts[2].vz = g_CondorCurZ;
-        buf->shadow.verts[3].vz = g_CondorCurZ;
-
-        tp = GetTPage(0, 2, 0x350, 0x10);
-        SetDrawMode(&sh->drMode, 0, 0, tp, 0);
+        CondorInitChoiceBox(buf, bufIdx);
     }
 
-    for (i = 15; i >= 0; i--) {
+    for (i = CONDOR_POPUPS - 1; i >= 0; i--) {
         g_CondorPopups[i].timer = 0;
     }
 
-    SetLineF2(&buf->line);
-    SetShadeTex(&buf->line, 0);
-    SetSemiTrans(&buf->line, 1);
-    buf->line.r0 = 0;
-    buf->line.g0 = 0;
-    buf->line.b0 = 0;
-    buf->line.x0 = 0;
-    buf->line.x1 = 0x200;
-    buf->line.y1 = 0x200;
-    buf->line.y0 = 0x200;
+    SetLineF2(&buf->deployLine);
+    SetShadeTex(&buf->deployLine, 0);
+    SetSemiTrans(&buf->deployLine, 1);
+    buf->deployLine.r0 = 0;
+    buf->deployLine.g0 = 0;
+    buf->deployLine.b0 = 0;
+    buf->deployLine.x0 = 0;
+    buf->deployLine.x1 = 0x200;
+    buf->deployLine.y1 = 0x200;
+    buf->deployLine.y0 = 0x200;
 
     for (j = 0; j < 4; j++) {
         SetPolyF3(&buf->debugPolys[j]);

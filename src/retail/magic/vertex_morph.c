@@ -3,7 +3,6 @@
 
 // How far every vertex of a model is from that of another one.
 void MagicGetVertexDeltas(MagicVertexList* from, SVECTOR* to, SVECTOR* deltas) {
-    s32 unused;
     s32 count = from->size / 8;
     s32 i;
     SVECTOR* vertex = from->vertices;
@@ -20,7 +19,6 @@ void MagicGetVertexDeltas(MagicVertexList* from, SVECTOR* to, SVECTOR* deltas) {
 
 // 0 is the model itself, 0x1000 the other one.
 void MagicMorphVertices(MagicVertexList* model, SVECTOR* to, SVECTOR* deltas, s32 progress) {
-    s32 unused;
     s32 count = model->size / 8;
     s32 i;
     SVECTOR* vertex = model->vertices;

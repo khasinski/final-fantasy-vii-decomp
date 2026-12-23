@@ -1,12 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect bushin2, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has bushin2_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/bushin2.h"
-
-#define ROUND_COUNT 15
-#define TABLE_SIZE 16
-#define LAST_ROUND (ROUND_COUNT - 1)
 
 extern u8 g_Bushin2Page[];
 extern u8 g_Bushin2Texture[];
@@ -128,4 +123,3 @@ MagicStageColor g_MagicStageColors[LAST_ROUND] = {
 MagicStageColor g_MagicUnusedStageColor = {0};
 s16 g_MagicRound = 0;
 s16 g_MagicHitDelay = 0;
-#endif

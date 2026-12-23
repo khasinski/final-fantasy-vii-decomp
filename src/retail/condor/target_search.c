@@ -1,7 +1,72 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-// Lists the units that touch this one and returns the closest one.
+// How far a unit is away, in dx: of the way across and the way down only the shorter one counts when the closest unit
+// is picked. An inline function gives other code.
+#define CONDOR_SHORTER_WAY(dx, dy, across, down)                                                   \
+    dx = across;                                                                                   \
+    if (dx < 0) {                                                                                  \
+        dx = -dx;                                                                                  \
+    }                                                                                              \
+    dy = down;                                                                                     \
+    if (dy < 0) {                                                                                  \
+        dy = -dy;                                                                                  \
+    }                                                                                              \
+    if (dx > dy) {                                                                                 \
+        dx = dy;                                                                                   \
+    }
+
+// Lists the units of both sides around a point of the map and returns the closest one, -1 for none.
+s16 CondorFindUnitsAt(CondorPoint* point) {
+    CondorUnit* unit;
+    s16 i;
+    s16 best;
+    s16 bestDist;
+    s16 x;
+    s16 y;
+    s16 unitX;
+    s16 unitY;
+    s16 dx;
+    s16 dy;
+
+    g_CondorHitCount = 0;
+    unit = g_CondorUnits;
+    best = -1;
+    bestDist = 0x4000;
+    x = point->x;
+    y = point->y;
+    for (i = 0; i < CONDOR_FIGHTERS; unit++, i++) {
+        if (unit->flags != 0 && unit->deadTimer == 0) {
+            unitX = unit->pos.vx;
+            if (unitX > x - 13 && unitX < x + 13) {
+                unitY = unit->pos.vy;
+                if (unitY > y - 10 && unitY < y + 14) {
+                    dx = unitX - x;
+                    g_CondorHits[g_CondorHitCount].index = 1; // not its number
+                    g_CondorHits[g_CondorHitCount].unit = unit;
+                    g_CondorHitCount++;
+                    if (dx < 0) {
+                        dx = -dx;
+                    }
+                    dy = unitY - y;
+                    if (dy < 0) {
+                        dy = -dy;
+                    }
+                    if (dx > dy) {
+                        dx = dy;
+                    }
+                    if (dx < bestDist) {
+                        bestDist = dx;
+                        best = i;
+                    }
+                }
+            }
+        }
+    }
+    return best;
+}
+
+// Lists the units that touch this one and returns the closest one, -1 for none.
 s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end) {
     CondorUnit* other;
     s16 i;
@@ -47,17 +112,7 @@ s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end) {
         g_CondorHits[g_CondorHitCount].unit = other;
         g_CondorHits[g_CondorHitCount].index = i;
         g_CondorHitCount++;
-        dx = other->pos.vx - self->pos.vx;
-        if (dx < 0) {
-            dx = -dx;
-        }
-        dy = other->pos.vy - self->pos.vy;
-        if (dy < 0) {
-            dy = -dy;
-        }
-        if (dx > dy) {
-            dx = dy;
-        }
+        CONDOR_SHORTER_WAY(dx, dy, other->pos.vx - self->pos.vx, other->pos.vy - self->pos.vy);
         if (dx < bestDist) {
             bestDist = dx;
             best = i;
@@ -66,8 +121,8 @@ s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end) {
     return best;
 }
 
-// The same for something that flies, whose height reaches both ways.
-s16 CondorFindNearestHit(CondorUnit* self, s16 start, s16 end) {
+// The same for all that is in the reach of something: its width and its height go both ways from its place.
+s16 CondorFindInReach(CondorUnit* self, s16 start, s16 end) {
     CondorUnit* other;
     s16 i;
     s16 bestDist;
@@ -111,17 +166,7 @@ s16 CondorFindNearestHit(CondorUnit* self, s16 start, s16 end) {
         g_CondorHits[g_CondorHitCount].unit = other;
         g_CondorHits[g_CondorHitCount].index = i;
         g_CondorHitCount++;
-        dx = other->pos.vx - self->pos.vx;
-        if (dx < 0) {
-            dx = -dx;
-        }
-        dy = other->pos.vy - self->pos.vy;
-        if (dy < 0) {
-            dy = -dy;
-        }
-        if (dx > dy) {
-            dx = dy;
-        }
+        CONDOR_SHORTER_WAY(dx, dy, other->pos.vx - self->pos.vx, other->pos.vy - self->pos.vy);
         if (dx < bestDist) {
             bestDist = dx;
             best = i;

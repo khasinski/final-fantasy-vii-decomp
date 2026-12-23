@@ -71,6 +71,7 @@ void MagicDrawRings(void) {
     }
 }
 
+// The flash in the middle of the rings; it throws a bolt in every frame.
 void MagicDrawFlash(void) {
     MagicTriangleEffect* bolt;
     MagicTriangleEffect* effect = CURRENT_EFFECT;
@@ -95,10 +96,11 @@ void MagicDrawFlash(void) {
     }
 }
 
+// The triangle, then rings and flash at the target, and at last a pulse with smoke.
 void MagicUpdatePath(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
-    SVECTOR angles;
-    SVECTOR velocity;
+    SVECTOR angles; // the original reserves this space
+    SVECTOR velocity; // the original reserves this space
     MagicTriangleEffect* effect = CURRENT_EFFECT;
     MagicTriangleEffect* child;
     s16 i;

@@ -1,45 +1,131 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "angle.h"
+#include "line.h"
+#include "spawn.h"
 
-// The last three units are the cursor and the two arrows.
+// The things that are shown beside the units.
+
+// Puts the arrow over the current unit, and the arrow for its aim or its range beside it.
+void CondorPlaceArrows(void) {
+    CondorUnit* arrow;
+    CondorUnit* unit;
+    s32 dir;
+
+    if (g_CondorCurUnit != -1) {
+        arrow = &g_CondorUnits[CONDOR_ARROW];
+        unit = &g_CondorUnits[g_CondorCurUnit];
+        CondorCopyPlace(arrow, unit);
+        dir = unit->dir;
+        arrow->pos.vz -= 10;
+        arrow->view.vz -= 10;
+        arrow->dir = dir;
+        arrow->view.vy -= g_CondorUnitTops[unit->type];
+        setVector(&arrow->angle, 0, 0, dir);
+        arrow->aimDir = 0;
+        if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
+            CondorTurnStep(dir, 100);
+            arrow->targetX = arrow->pos.vx + g_CondorLineStepX;
+            arrow->targetY = arrow->pos.vy + g_CondorLineStepY;
+            CondorStartLine(arrow->pos.vx, arrow->pos.vy, arrow->targetX, arrow->targetY);
+            arrow->vel.vx = g_CondorLineStepX;
+            arrow->vel.vy = g_CondorLineStepY;
+        }
+    } else {
+        CondorHideMark(CONDOR_ARROW);
+        CondorHideMark(CONDOR_PATH_MARK);
+        CondorHideMark(CONDOR_LANDING_MARK);
+    }
+
+    if (g_CondorSubMode == CONDOR_MODE_PLACE || g_CondorSubMode == CONDOR_MODE_TURN) {
+        unit = &g_CondorUnits[g_CondorCurUnit];
+        switch (unit->type) {
+        case CONDOR_STONER:
+            arrow = &g_CondorUnits[CONDOR_PATH_MARK];
+            arrow->frame = 0;
+            CondorBuildUnitMesh(arrow, 1);
+            g_CondorUnits[CONDOR_PATH_MARK].scale.vz = g_CondorScreenDist / g_CondorScaleDivisor;
+            break;
+        case CONDOR_TRISTONER:
+            arrow = &g_CondorUnits[CONDOR_PATH_MARK];
+            arrow->frame = 0;
+            CondorBuildUnitMesh(arrow, 1);
+            g_CondorUnits[CONDOR_PATH_MARK].scale.vz = g_CondorScreenDist / g_CondorScaleDivisor * 100 / 75;
+            break;
+        case CONDOR_FIRE_CATAPULT:
+        default:
+            arrow = &g_CondorUnits[CONDOR_LANDING_MARK];
+            arrow->frame = 1;
+            CondorBuildUnitMesh(arrow, 2);
+            break;
+        }
+        CondorCopyPlace(arrow, unit);
+        arrow->dir = unit->dir;
+        arrow->pos.vz -= 10;
+        arrow->view.vz -= 10;
+        arrow->angle.vy = 0;
+        arrow->angle.vz = 0;
+        arrow->aimDir = 0;
+        arrow->angle.vx = 0x400;
+        if (arrow - g_CondorUnits == CONDOR_PATH_MARK) {
+            arrow->angle.vy = unit->dir;
+        } else {
+            CondorTurnStep(unit->aimDir, g_CondorRangeRadius);
+            arrow->view.vx = unit->view.vx + g_CondorLineStepX;
+            arrow->view.vy = unit->view.vy + g_CondorLineStepY - 40;
+            if (unit->type == CONDOR_FIRE_CATAPULT) {
+                arrow->scale.vx = g_CondorScreenDist / g_CondorScaleDivisor * 2;
+            } else {
+                arrow->scale.vx = g_CondorScreenDist / g_CondorScaleDivisor;
+            }
+        }
+    }
+}
+
+// Sets up the arrow over the current unit and the two marks for the aim of a machine.
 void CondorInitMarkers(void) {
     CondorPoint point;
     CondorUnit* unit;
 
-    unit = &g_CondorUnits[69];
-    g_CondorSpawnBuf->time = g_CondorSpawnBuf->pad3 = 0;
+    unit = &g_CondorUnits[CONDOR_ARROW];
+    g_CondorSpawnBuf->time = g_CondorSpawnBuf->path = 0;
     g_CondorSpawnBuf->x = g_CondorSpawnBuf->y = 0;
     point.x = point.y = point.z = 0;
-    g_CondorSpawnBuf->type = 26;
-    CondorInitUnit(unit, g_CondorSpawnBuf, 69, &point);
+    g_CondorSpawnBuf->type = CONDOR_POINTER;
+    CondorInitUnit(unit, g_CondorSpawnBuf, CONDOR_ARROW, &point);
 
     unit--;
-    g_CondorSpawnBuf->type = 27;
-    CondorInitUnit(unit, g_CondorSpawnBuf, 68, &point);
+    g_CondorSpawnBuf->type = CONDOR_AIM_MARK;
+    CondorInitUnit(unit, g_CondorSpawnBuf, CONDOR_PATH_MARK, &point);
     unit->frame = 0;
     CondorBuildUnitMesh(unit, 1);
 
     unit--;
-    g_CondorSpawnBuf->type = 27;
-    CondorInitUnit(unit, g_CondorSpawnBuf, 67, &point);
-    g_CondorUnits[67].frame = 1;
+    g_CondorSpawnBuf->type = CONDOR_AIM_MARK;
+    CondorInitUnit(unit, g_CondorSpawnBuf, CONDOR_LANDING_MARK, &point);
+    g_CondorUnits[CONDOR_LANDING_MARK].frame = 1;
     CondorBuildUnitMesh(unit, 2);
 
-    g_CondorUnits[69].view.vx = 0x400;
-    g_CondorUnits[69].pos.vx = 0x400;
-    g_CondorUnits[69].angle.vx = 0;
-    g_CondorUnits[69].angle.vy = 0;
-    g_CondorUnits[69].angle.vz = 0;
+    CondorHideMark(CONDOR_ARROW);
+    CondorHideMark(CONDOR_PATH_MARK);
+    CondorHideMark(CONDOR_LANDING_MARK);
+}
 
-    g_CondorUnits[68].view.vx = 0x400;
-    g_CondorUnits[68].pos.vx = 0x400;
-    g_CondorUnits[68].angle.vx = 0;
-    g_CondorUnits[68].angle.vy = 0;
-    g_CondorUnits[68].angle.vz = 0;
+// Shows something, such as the mark of a blow, where a unit is. The result is the number of its
+// unit, -1 when there is no place for one.
+s16 CondorSpawnMark(CondorUnit* owner, s16 type) {
+    u16 slot;
+    CondorPoint point;
+    CondorUnit* unit;
 
-    g_CondorUnits[67].view.vx = 0x400;
-    g_CondorUnits[67].pos.vx = 0x400;
-    g_CondorUnits[67].angle.vx = 0;
-    g_CondorUnits[67].angle.vy = 0;
-    g_CondorUnits[67].angle.vz = 0;
+    slot = CondorFindFreeProjectile();
+    if (slot != CONDOR_NO_SLOT) {
+        g_CondorSpawnBuf->type = type;
+        CondorClearSpawn(&point);
+        unit = &g_CondorUnits[slot];
+        CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
+        CondorCopyPlace(unit, owner);
+        unit->dir = owner->dir;
+        return slot;
+    }
+    return -1;
 }

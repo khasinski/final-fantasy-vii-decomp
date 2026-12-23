@@ -12,18 +12,28 @@
 #define IS_LATE_STAGE() (stage == 3 || stage == 4 || stage == 6 || stage == 8)
 #endif
 
-#define OVERWORLD_CEILING 2000
-#define HIGHWIND_CEILING 4000
+#define DIVE_SPEED 20
+#define DANCE_STEPS 30
 #define SEA_LEVEL (-3000)
 #define SINK_LIMIT 200
 
-enum { WORLD_LEAVING = 9 };
 enum { MODEL_SUBMARINE_MASK = 0x2000 };
 enum { LAST_WORLD_WITH_RUNNING_MUSIC = 6 };
 
-extern s32 g_WorldScreenDistance;
 extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];
+extern s16 g_WorldAreaNames[]; // the number of the names and their offsets
+extern s32 g_WorldCameraTiltSpeed;
+extern s32 g_WorldCameraTransitionDistance;
+extern s32 g_WorldCameraTurnSpeed;
+extern s32 g_WorldCameraZoomSpeed;
+extern s32 g_WorldChocoboKind;
+extern s32 g_WorldDanceSteps;
+extern s32 g_WorldDiveSpeed;
+extern DR_MODE g_WorldWaitDrawModes[2];
+extern SPRT g_WorldWaitSprites[2];
+extern s32 g_WorldWaitState;
+extern s32 g_WorldWaitTime;
 
 s32 WorldGetSavedMap(void);
 s32 WorldGetDataFile(void);
@@ -31,6 +41,7 @@ void WmLoadTxzDataAndInit(s32 file);
 void WorldStopSounds(void);
 void WorldUseLateMap(s32 late);
 void WmUiMapCreate(void);
+void WmUiMapUpdate(s16 angle);
 void InitWorldState(void);
 void WmReadSavemap(s32* source, s32* entrance, s32 isNotSnow);
 void UpdateFogRanges(void);
@@ -40,7 +51,6 @@ void WorldLightInit(void);
 void WmFadeInit(void);
 void WorldTrackInit(void);
 void WorldEncounterInit(void);
-void InitSpritePrims(void);
 void WmDialogsInit(FieldScriptHeader* messages);
 void WorldZolomInit(void);
 void WmInitOverlayTexturePrims(void);
@@ -50,7 +60,7 @@ void WorldPlayerEnterInit(void);
 void WmScriptInitVariables(u32* script);
 void WmScriptRunAll(void);
 void WorldRestoreVehicle(void);
-void WorldReloadChunksAt(s32 distance);
+void WorldPlayerStepForward(s32 distance);
 void WmSetPcEntityY(s32 y);
 void WorldLoadFirstBlocks(void);
 s32 WmGetCurrentMusicTrack(void);
@@ -58,20 +68,16 @@ void WmPlayCurrentMusicTrack(void);
 void WmHandleButtons(void);
 void WmPrepareForRender(void);
 void WmPrepareEntities(void);
-void WorldCameraTurn(void);
 void WmUpdateLightingFromPoints(VECTOR* position);
 void WmCalcViewMatrix(s16 angle);
 void WmUpdateStreamingAndCamera(s16 angle, s32 load);
 void UpdateSurfaceEffect(void);
 void WorldCameraUpdateTilt(void);
-void WmUpdateWorldState(void);
 void WmDialogUpdate(void);
 void WmUpdateAmbientSoundTimers(void);
 s32 WmGetPcEntityOriginalY(void);
-void WorldPlayerStepBack(void);
 void WmUpdateSkyboxOverlayVertexes(s16 angle);
 void WorldHorizonDraw(s16 angle);
-void UpdateFadeOverlay(void);
 void WmFadeRender(void);
 void WmUiMapUpdate(s16 angle);
 void UpdateWorldMode(void);
@@ -81,12 +87,200 @@ void WmUpdateZolom(void);
 void WorldUpdateLoading(void);
 void WorldUpdateEncounter(void);
 void WmRenderAll(s16 skipped);
-void WmResetGame(void);
 s32 WmScriptIsAnyScriptRuns(void);
 void WmAbortMapLoadingWrapper(void);
 void WorldGetExit(s32* exit, s32* target, s32* flags);
-void WorldUpdateParty(void);
+
+s32 WmFadeIsStopped(void);
+void WmSetFadeIn(s32 speed, s32 kind);
+void WmSetFieldToLoad(s32 field);
+void WmUpdateWorldState(void);
 void WorldStopDrawing(void);
+void WorldUpdateParty(void);
+void WorldExitToBattle(s32 scene);
+void WorldExitToTitle(void);
+void WorldResetStepsAfterEntering(void);
+
+void WmSubmarineFloatToPlanet(void) {
+    g_WorldState = WORLD_STATE_SURFACING;
+    g_WorldDiveSpeed = DIVE_SPEED;
+    WmSetFieldToLoad(0);
+    WmFadeOut(0, 0);
+    WmSetFadeOut(16, 1);
+}
+
+void WmSubmarineSubmergeUnderwater(void) {
+    g_WorldState = WORLD_STATE_SINKING;
+    g_WorldDiveSpeed = -DIVE_SPEED;
+    WmSetFieldToLoad(0);
+    WmFadeOut(0, 0);
+    WmSetFadeOut(16, 1);
+}
+
+void WmRequestFieldLoad(s32 field) {
+    WmSetFieldToLoad(field);
+    g_WorldState = WORLD_STATE_FIELD;
+}
+
+void WorldEnterField(s32 field) {
+    if (g_WorldState <= WORLD_STATE_STARTING) {
+        g_WorldCameraTransition = 0;
+        g_WorldCameraTransitionDistance = 0;
+        g_WorldSkyVisible = 1;
+        g_WorldState = WORLD_STATE_RUNNING;
+    }
+    if (g_WorldState == WORLD_STATE_RUNNING) {
+        g_WorldState = WORLD_STATE_ENDING;
+        WmFadeOut(0, 0);
+        WmSetFieldToLoad(field);
+    }
+}
+
+void WorldStartBattle(s32 scene) {
+    if (g_WorldState <= WORLD_STATE_STARTING) {
+        g_WorldCameraTransition = 0;
+        g_WorldCameraTransitionDistance = 0;
+        g_WorldSkyVisible = 1;
+        g_WorldState = WORLD_STATE_RUNNING;
+    }
+    if (g_WorldState > WORLD_STATE_STARTING && g_WorldState < WORLD_STATE_ENDING) {
+        if (g_BattleLock == 0) {
+            g_WorldState = WORLD_STATE_ENDING;
+            WmFadeOut(0, 0);
+            WorldExitToBattle(scene);
+            return;
+        }
+        g_WorldDanceSteps = DANCE_STEPS;
+        WorldResetStepsAfterEntering();
+    }
+}
+
+void WmResetGame(void) {
+    if (g_WorldState <= WORLD_STATE_STARTING) {
+        g_WorldCameraTransition = 0;
+        g_WorldCameraTransitionDistance = 0;
+        g_WorldSkyVisible = 1;
+        g_WorldState = WORLD_STATE_RUNNING;
+    }
+    if (g_WorldState == WORLD_STATE_RUNNING) {
+        g_WorldState = WORLD_STATE_ENDING;
+        WmFadeOut(0, 0);
+        WorldExitToTitle();
+    }
+}
+
+s32 WmGetCamViewAndMode(void) { return (g_WorldCameraView & 3) | ((WmGetCamMode() << 2) & 0xC); }
+
+void WmSetCamViewAndMode(s32 view) {
+    WmSetCamView(view & 3);
+    WmSetCamMode((view >> 2) & 3);
+}
+
+u8* WorldGetAreaName(s16 area) {
+    if (area < 0) {
+        return NULL;
+    }
+    if (area >= g_WorldAreaNames[0]) {
+        return NULL;
+    }
+    return (u8*)g_WorldAreaNames + g_WorldAreaNames[area + 1];
+}
+
+// The sign which blinks while the blocks are read
+void InitSpritePrims(void) {
+    s32 i;
+
+    g_WorldWaitState = WAIT_OFF;
+    for (i = 0; i < 2; i++) {
+        setSprt(&g_WorldWaitSprites[i]);
+        SetDrawMode(&g_WorldWaitDrawModes[i], 0, 0, getTPage(0, 0, 576, 256), NULL);
+    }
+}
+
+void WorldWaitForBlocks(s32 state) {
+    switch (state) {
+    case WAIT_START:
+        WmFadeOut(0, 4);
+        WmSetFadeOut(4, 1);
+        break;
+    case WAIT_END:
+        WmFadeOut(1, 4);
+        WmSetFadeIn(16, 1);
+        state = WAIT_OFF;
+        break;
+    }
+    g_WorldWaitState = state;
+}
+
+void UpdateFadeOverlay(void) {
+    s32 slot;
+    s32 vsync;
+
+    slot = WmGetCurrRenderBufferId();
+    switch (g_WorldWaitState) {
+    case WAIT_START:
+        if (WmFadeIsStopped() != 0) {
+            g_WorldWaitState = WAIT_BLINKING;
+        }
+        break;
+    case WAIT_BLINKING:
+        vsync = VSync(-1);
+        g_WorldWaitSprites[slot].v0 = ((vsync >> 2) & 0x10) - 128;
+        addPrim(g_WorldOt, &g_WorldWaitSprites[slot]);
+        addPrim(g_WorldOt, &g_WorldWaitDrawModes[slot]);
+        if ((vsync - g_WorldWaitTime) >= 4 && (vsync - g_WorldWaitTime) <= 5) {
+            g_WorldWaitState = WAIT_STILL;
+        }
+        g_WorldWaitTime = vsync;
+        break;
+    case WAIT_STILL:
+        g_WorldWaitSprites[slot].v0 = 160;
+        addPrim(g_WorldOt, &g_WorldWaitSprites[slot]);
+        addPrim(g_WorldOt, &g_WorldWaitDrawModes[slot]);
+        break;
+    }
+}
+
+void WorldSetCameraTurnSpeed(s32 speed) { g_WorldCameraTurnSpeed = speed; }
+
+void WorldSetCameraZoomSpeed(s32 speed) { g_WorldCameraZoomSpeed = speed; }
+
+void WorldSetCameraTiltSpeed(s32 speed) { g_WorldCameraTiltSpeed = speed; }
+
+void WorldCameraTurn(void) {
+    switch (g_WorldControlMode) {
+    case 0:
+        g_WorldCameraTransition = 0;
+        g_WorldCameraTransitionDistance = 0;
+        g_WorldCameraTargetAngle += g_WorldCameraTurnSpeed;
+        return;
+    case 1:
+        g_WorldCameraTargetAngle += g_WorldCameraTurnSpeed;
+        g_WorldCameraTransitionDistance += g_WorldCameraTiltSpeed;
+        if (g_WorldCameraTransitionDistance > 15000) {
+            g_WorldCameraTransitionDistance = 15000;
+        } else if (g_WorldCameraTransitionDistance < 1000) {
+            g_WorldCameraTransitionDistance = 1000;
+        }
+
+        g_WorldCameraTransition += g_WorldCameraZoomSpeed;
+        if (g_WorldCameraTransition > 1920) {
+            g_WorldCameraTransition = 1920;
+        } else if (g_WorldCameraTransition < 1152) {
+            g_WorldCameraTransition = 1152;
+        }
+    }
+}
+
+void WorldSetCameraTransitionDistance(s32 distance) { g_WorldCameraTransitionDistance = distance; }
+
+void WorldSetCameraTransition(s32 height) { g_WorldCameraTransition = height; }
+
+void WorldSetChocoboKind(s32 kind) { g_WorldChocoboKind = kind; }
+
+s32 WmGetChocoboKind(void) { return g_WorldChocoboKind; }
+
+void WorldUnusedCallback(void) {}
 
 s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
     VECTOR position;
@@ -103,7 +297,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
     g_WorldState = 0;
     g_WorldPreloadedModule = preloadedModule;
     g_WorldState = 0;
-    while (g_WorldState < WORLD_LEAVING) {
+    while (g_WorldState < WORLD_STATE_LEAVING) {
         if (*source != WORLD_EXIT_FIELD) {
             value = WorldGetSavedMap();
         } else {
@@ -162,9 +356,9 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             WorldRestoreVehicle();
             if (g_WorldState == 6 || g_WorldState == 7) {
 #ifdef RETAIL_JP
-                WorldReloadChunksAt(2500);
+                WorldPlayerStepForward(2500);
 #else
-                WorldReloadChunksAt(3000);
+                WorldPlayerStepForward(3000);
 #endif
             }
         }
@@ -211,7 +405,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             UpdateSurfaceEffect();
             WorldCameraUpdateTilt();
             WmUpdateWorldState();
-            if (g_WorldState < WORLD_LEAVING) {
+            if (g_WorldState < WORLD_STATE_LEAVING) {
                 WmDialogUpdate();
             }
             WmUpdateAmbientSoundTimers();
@@ -235,7 +429,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             WorldHorizonDraw(g_WorldCameraAngle);
             UpdateFadeOverlay();
             WmFadeRender();
-            if (g_WorldState < WORLD_LEAVING && g_WorldMapId != WORLD_MAP_SNOW) {
+            if (g_WorldState < WORLD_STATE_LEAVING && g_WorldMapId != WORLD_MAP_SNOW) {
                 WmUiMapUpdate(g_WorldCameraAngle);
             }
             WorldPlayerEnter(0);

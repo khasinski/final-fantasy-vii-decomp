@@ -17,7 +17,7 @@ void MagicUpdateSparks(void) {
         return;
     }
     effect->growth += BEAM_GROWTH;
-    if (effect->frame > 0 && effect->frame < 25) {
+    if (effect->frame > 0 && effect->frame < SPARK_SPAWN_FRAMES) {
         for (i = 0; i < 4; i++) {
             spark = MagicNewSpark();
             if (spark != NULL) {
@@ -30,12 +30,12 @@ void MagicUpdateSparks(void) {
         if (g_MagicSparks[i].active != 0) {
             count++;
             g_MagicSparks[i].angle -= 0x80;
-            if (++g_MagicSparks[i].frame == 25) {
+            if (++g_MagicSparks[i].frame == SPARK_FRAMES) {
                 g_MagicSparks[i].active = 0;
             }
         }
     }
-    if (++effect->frame > 25 && count == 0) {
+    if (++effect->frame > SPARK_SPAWN_FRAMES && count == 0) {
         effect->startFrame = EFFECT_DONE;
     }
 }

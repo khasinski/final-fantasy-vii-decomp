@@ -11,7 +11,7 @@ extern SpriteRenderDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicSpark;
 
 void MagicDrawFlareRing(void) {
-    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     VECTOR scale;
     MATRIX matrix;
@@ -49,7 +49,7 @@ void MagicDrawFlareRing(void) {
 }
 
 void MagicDrawFlareGlint(void) {
-    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFlareEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
     g_MagicGlint.frameIndex = g_MagicGlintFrames[effect->frame];
@@ -63,12 +63,12 @@ void MagicDrawFlareGlint(void) {
 }
 
 void MagicDrawFlareSpark(void) {
-    MagicFlareSpark* effect = (MagicFlareSpark*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFlareSpark* effect = (MagicFlareSpark*)CURRENT_EFFECT;
     s32 duration = 14;
     s32 level;
     s16 size;
     s32 time;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     if (effect->outward) {
         size = effect->size;

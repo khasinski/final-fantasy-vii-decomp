@@ -9,7 +9,7 @@
 #define CONFIG_NUMBER_X 149
 #define CONFIG_FAST_X 152
 #define BUTTON_WINDOW_WIDTH 150
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define CONFIG_OWN_POLYS
 #define CONFIG_LABEL_SIZE 70
 #define CONFIG_NUMBER_X 145

@@ -2,10 +2,10 @@
 #include "brizag2.h"
 
 extern MagicNeedleEffect g_BattleEffectSlots[];
-#define NEEDLE_MATRIX ((MATRIX*)0x1F800054)
-#define NEEDLE_SCALE ((VECTOR*)0x1F800074)
-#define NEEDLE_DIRECTION ((VECTOR*)0x1F800084)
-#define NEEDLE_AXIS ((VECTOR*)0x1F800094)
+#define NEEDLE_MATRIX (&ICE_WORK->matrix)
+#define NEEDLE_SCALE (&ICE_WORK->scale)
+#define NEEDLE_DIRECTION (&ICE_WORK->direction)
+#define NEEDLE_AXIS (&ICE_WORK->axis)
 
 extern VECTOR g_MagicNeedleWay; // of the sprite
 extern SpriteRenderDesc g_MagicNeedle;

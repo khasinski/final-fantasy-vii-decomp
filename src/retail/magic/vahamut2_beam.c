@@ -32,7 +32,7 @@ void MagicDrawRay(void) {
                 t = (frame << 12) / 5;
                 g_MagicRayWork->scale.vx = (ray->length * (0x1000 - t)) >> 12;
             } else {
-                ray->state = EFFECT_DONE;
+                ray->startFrame = EFFECT_DONE;
                 return;
             }
         }
@@ -55,7 +55,7 @@ void MagicSpawnRays(void) {
         rate = ((effect->frame * 0x80) & 0xFF) + 0x80;
         while (rate >= 0x100) {
             ray = (Vahamut2Ray*)NEW_PART(MagicDrawRay);
-            ray->state = effect->frame;
+            ray->startFrame = effect->frame;
             ray->pos = g_MagicChargePos;
             ray->rotation.vx = ray->rotation.vy = 0;
             step = (rand() & 0x7FF) + 0x400;
@@ -68,7 +68,7 @@ void MagicSpawnRays(void) {
             rate -= 0x100;
         }
         if (++effect->frame >= 27) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -84,7 +84,7 @@ void MagicDrawBeamRing(void) {
         g_MagicRingWork->scale.vx = g_MagicRingWork->scale.vy = g_MagicRingWork->scale.vz = ((t * 0x400) >> 12) + 0x400;
         g_MagicRingDesc.color = t;
     } else {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
         return;
     }
     RotMatrixYXZ(&effect->velocity, &g_MagicRingWork->matrix);
@@ -161,7 +161,7 @@ void MagicDrawBeam(void) {
                     otLen = 0;
                     ot = &g_cDb->ot[2];
                 } else {
-                    effect->state = EFFECT_DONE;
+                    effect->startFrame = EFFECT_DONE;
                     return;
                 }
             }

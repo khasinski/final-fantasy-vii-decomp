@@ -1,5 +1,5 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "music.h"
 
 // A frame of the battle, and how it ends.
 
@@ -7,11 +7,12 @@
 void CondorFileLoaded(void) {
 }
 
+// Stops the sounds and the battle for its last banner.
 void CondorStopBattleSfx(void) {
-    CONDOR_STOP_CHANNEL(0x28);
-    CONDOR_STOP_CHANNEL(0x29);
-    CONDOR_STOP_CHANNEL(0x2A);
-    CONDOR_STOP_CHANNEL(0x2B);
+    CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL1);
+    CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL2);
+    CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL3);
+    CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL4);
     g_CondorCurUnit = -1;
     g_CondorPauseFlag = 1;
     g_CondorIntroStep = 0;
@@ -26,54 +27,63 @@ void CondorStartDefeat(void) {
     u8* file;
 
     CondorStopBattleSfx();
-    g_CondorUploadIconId = 7;
-    if (g_CondorStageId == 6) {
+    g_CondorUploadTextId = CONDOR_TEXT_DEFEAT;
+    if (g_CondorStageId == CONDOR_LAST_STAGE) {
         file = (u8*)CONDOR_SOUNDS;
-        offset = *(u32*)(CONDOR_SOUNDS + 8);
-        if (offset & 3) {
-            offset &= ~3;
-            offset += 4;
-        }
-        g_CondorSoundCmd = 0x10;
+        offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_LAST_DEFEAT]);
+        g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = (s32)(file + offset);
     } else {
-        offset2 = *(u32*)(CONDOR_SOUNDS + 16);
-        if (offset2 & 3) {
-            offset2 &= ~3;
-            offset2 += 4;
-        }
-        g_CondorSoundCmd = 0x10;
+        offset2 = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_DEFEAT]);
+        g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = CONDOR_SOUNDS + offset2;
     }
     AkaoExec();
-    g_CondorSubMode = 11;
+    g_CondorSubMode = CONDOR_MODE_DEFEAT;
 }
 
-void CondorSwapFrame(void) {
-    s16 iconId;
+// Uploads the numbers that float up and the text of the banner if they have changed.
+static inline void CondorUploadChanges(void) {
+    s16 textId;
 
-    if (g_CondorUploadHpFlag != 0) {
+    if (g_CondorUploadPopups != 0) {
         g_CondorUploadRect.x = 0x3C0;
         g_CondorUploadRect.y = 0xB0;
         g_CondorUploadRect.w = 0x40;
-        g_CondorUploadHpFlag = 0;
+        g_CondorUploadPopups = 0;
         g_CondorUploadRect.h = 8;
-        LoadImage(&g_CondorUploadRect, g_CondorHpBuf);
+        LoadImage(&g_CondorUploadRect, g_CondorPopupImage[0]);
     }
 
-    iconId = g_CondorUploadIconId;
-    if (iconId != -1) {
-        g_CondorUploadRect.x = 0x3C0;
-        g_CondorUploadRect.y = 0xE0;
-        g_CondorUploadRect.w = 0x40;
-        g_CondorUploadRect.h = 0x10;
-        if (iconId < 16) {
-            LoadImage(&g_CondorUploadRect, (u32*)(0x80190040 + (iconId << 11)));
+    textId = g_CondorUploadTextId;
+    if (textId != CONDOR_NO_TEXT) {
+        setRECT(&g_CondorUploadRect, 0x3C0, 0xE0, 0x40, 0x10);
+        if (textId < 16) {
+            LoadImage(&g_CondorUploadRect, CONDOR_TEXTS[textId][0]);
         } else {
-            LoadImage(&g_CondorUploadRect, (u32*)(0x801A0040 | ((iconId & 0xF) << 11)));
+            LoadImage(&g_CondorUploadRect, CONDOR_MORE_TEXTS[textId & 0xF][0]);
         }
-        g_CondorUploadIconId = -1;
+        g_CondorUploadTextId = CONDOR_NO_TEXT;
     }
+}
+
+static inline void CondorStartVictory(void) {
+    u8* file;
+    u32 offset;
+
+    CondorStopBattleSfx();
+    file = (u8*)CONDOR_SOUNDS;
+    g_CondorUploadTextId = CONDOR_TEXT_VICTORY;
+    offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_VICTORY]);
+    g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
+    g_CondorSoundParam1 = (s32)(file + offset);
+    AkaoExec();
+    g_CondorSubMode = CONDOR_MODE_VICTORY;
+}
+
+// Uploads what has changed, shows the frame that was drawn and prepares the next one.
+void CondorSwapFrame(void) {
+    CondorUploadChanges();
 
     g_CondorVSync1 = VSync(1);
     DrawSync(0);
@@ -82,14 +92,15 @@ void CondorSwapFrame(void) {
     PutDrawEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw : &g_CondorBuffers[1].draw);
     PutDispEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].disp : &g_CondorBuffers[1].disp);
 
-    if (g_CondorMode == 2 || g_CondorSubMode == 14) {
-        ClearImage((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw.clip : &g_CondorBuffers[1].draw.clip, 0, 0, 0x30);
+    if (g_CondorDebugMode == 2 || g_CondorSubMode == CONDOR_MODE_PICTURE) {
+        ClearImage((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw.clip : &g_CondorBuffers[1].draw.clip, 0, 0,
+                   0x30);
     }
 
-    DrawOTag(g_CondorDrawBuf->ot + 0xFFF);
+    DrawOTag(g_CondorDrawBuf->ot + CONDOR_OT_SIZE - 1);
     g_CondorFrameCount++;
     g_CondorAnimTick++;
-    if (g_CondorMode != 0) {
+    if (g_CondorDebugMode != 0) {
         CondorUpdateDebugTri();
     }
 
@@ -101,92 +112,93 @@ void CondorSwapFrame(void) {
         g_CondorBufIdx = 0;
     }
 
-    ClearOTagR(g_CondorDrawBuf->ot, 0x1000);
+    ClearOTagR(g_CondorDrawBuf->ot, CONDOR_OT_SIZE);
     CondorUpdateColorQueue();
 }
 
-void CondorUpdateFrame(void) {
-    s32 i;
-    CondorUnit* unit;
+// Opens the ring if there is room for another soldier.
+static inline void CondorTryRing(void) {
+    if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
+        if (g_CondorAllyCount <= CONDOR_ALLIES) {
+            g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
+            g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
+            g_CondorSoundId = 0;
+            AkaoExec();
+            if (CondorOpenRing() == 1) {
+                CondorChangeLight(CONDOR_LIGHT_FULL);
+                g_CondorPauseFlag = 0;
+            }
+        } else {
+            CondorPlayMenuSound(CONDOR_SOUND_REFUSED);
+        }
+    }
+}
 
+// While the player places soldiers they only move on the spot.
+static inline void CondorMoveOnTheSpot(void) {
+    CondorUnit* unit;
+    s32 i;
+
+    unit = g_CondorUnits;
+    for (i = 0; i < CONDOR_FIGHTERS; i++, unit++) {
+        if (unit->flags != 0) {
+            CondorStepUnitAnim(unit);
+        }
+    }
+}
+
+// One side has won when the other one has no units and, for the player, no money for a new one.
+static inline void CondorFindOutcome(void) {
+    if (g_CondorEnemyCount == 0 && g_CondorOutcome == 0) {
+        g_CondorOutcome = CONDOR_WON;
+    }
+    if (g_CondorAllyCount == 0 && g_CondorOutcome == 0 && (u32)g_CondorFunds < CONDOR_LOWEST_COST) {
+        g_CondorOutcome = CONDOR_LOST;
+    }
+}
+
+void CondorUpdateFrame(void) {
     CondorSwapFrame();
     switch (g_CondorSubMode) {
-    case 2:
-    case 3:
-    case 7:
-    case 8:
-    case 16:
+    case CONDOR_MODE_TO_UNIT:
+    case CONDOR_MODE_FROM_GOAL:
+    case CONDOR_MODE_RING:
+    case CONDOR_MODE_PLACE:
+    case CONDOR_MODE_TURN:
         break;
     default:
-        if ((g_CondorPauseFlag | g_CondorSubMode) == 0 && g_CondorUiState < 2) {
+        if ((g_CondorPauseFlag | g_CondorSubMode) == 0 && g_CondorUiState < CONDOR_UI_COMMANDS) {
             g_CondorFrameTimer++;
-            if (g_CondorFrameTimer >= 3600) {
+            if (g_CondorFrameTimer >= 60 * 60) {
                 g_CondorFrameTimer = 0;
                 g_CondorMinuteTimer++;
             }
             CondorSpawnNextEnemy();
             if (g_CondorSpawnPending != 0) {
                 g_CondorSpawnPending = 0;
-                if (g_CondorSubMode == 0 && g_CondorEndFlag == 0) {
-                    if (g_CondorAllyCount < 21) {
-                        g_CondorSoundCmd = 0x29;
-                        g_CondorSoundParam1 = 0x40;
-                        g_CondorSoundParam2 = 0;
-                        AkaoExec();
-                        if (CondorOpenRing() == 1) {
-                            CondorStartPhase(1);
-                            g_CondorPauseFlag = 0;
-                        }
-                    } else {
-                        CondorPlayMenuSound(3);
-                    }
-                }
+                CondorTryRing();
             }
         }
-        if (g_CondorSubMode != 9 && g_CondorEndFlag == 0) {
-            if (g_CondorBattleState != 1) {
+        if (g_CondorSubMode != CONDOR_MODE_PAUSE && g_CondorNotice == 0) {
+            if (g_CondorBattleState != CONDOR_BATTLE_PLACING) {
                 CondorUpdateAllUnits();
                 CondorUpdateProjectiles();
             } else {
-                unit = g_CondorUnits;
-                for (i = 0; i < 40; i++, unit++) {
-                    if (unit->flags != 0) {
-                        CondorStepEffectAnim(unit);
-                    }
-                }
+                CondorMoveOnTheSpot();
             }
         }
         break;
     }
 
-    if (g_CondorSubMode == 0) {
-        if (g_CondorEndFlag == 0 && g_CondorBattleState != 1) {
-            if (g_CondorEnemyCount == 0 && g_CondorOutcome == 0) {
-                g_CondorOutcome = 1;
-            }
-            if (g_CondorAllyCount == 0 && g_CondorOutcome == 0 && (u32)g_CondorFunds < 400) {
-                g_CondorOutcome = 2;
-            }
+    if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
+        if (g_CondorNotice == 0 && g_CondorBattleState != CONDOR_BATTLE_PLACING) {
+            CondorFindOutcome();
         }
-        if (g_CondorSubMode == 0 && g_CondorEndFlag == 0) {
-            if (g_CondorOutcome == 1) {
-                u8* base;
-                u32 size;
-
-                CondorStopBattleSfx();
-                base = (u8*)0x80188000;
-                size = *(u32*)0x80188004;
-                g_CondorUploadIconId = 2;
-                if (size & 3) {
-                    size &= ~3;
-                    size += 4;
-                }
-                g_CondorSoundCmd = 0x10;
-                g_CondorSoundParam1 = (s32)(base + size);
-                AkaoExec();
-                g_CondorSubMode = 12;
+        if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
+            if (g_CondorOutcome == CONDOR_WON) {
+                CondorStartVictory();
             }
-            if (g_CondorOutcome == 2) {
+            if (g_CondorOutcome == CONDOR_LOST) {
                 CondorStartDefeat();
             }
         }

@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nonoshi.h"
 
-#define LETTER_COUNT 5
 #define FLIGHT_FRAMES 20
+#define CLOSE_FRAME 40 // the letters have closed up
 #define PATH_FRAMES 80
 
 extern SpriteRenderDesc g_MagicSmoke;
@@ -16,7 +16,6 @@ extern VECTOR g_MagicShardsScale;
 extern SVECTOR g_MagicShardsAngles;
 extern s16 g_MagicLettersDone;
 extern ModelRenderDesc g_MagicLetter;
-extern s32* g_MagicLetterModels[LETTER_COUNT];
 
 void MagicDrawBattleImpact(void);
 
@@ -108,7 +107,7 @@ void MagicDrawLetter(void) {
     SVECTOR offset;
     SVECTOR angles;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicCurseEffect* effect = CURRENT_EFFECT;
     MagicCurseEffect* shards;
 
@@ -130,7 +129,7 @@ void MagicDrawLetter(void) {
     SetTransMatrix(&view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLetter, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 20) {
+        if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
@@ -138,10 +137,10 @@ void MagicDrawLetter(void) {
             effect->radius = rsin(effect->frame * 60) * 1000 >> 12;
             effect->pitch += 190;
         }
-        if (effect->frame >= 20 && effect->frame < 41) {
+        if (effect->frame >= FLIGHT_FRAMES && effect->frame <= CLOSE_FRAME) {
             effect->radius -= 30;
         }
-        if (effect->frame == 40 && effect->letter == LETTER_COUNT - 1) {
+        if (effect->frame == CLOSE_FRAME && effect->letter == LETTER_COUNT - 1) {
             shards = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShards)];
             shards->pos.vx = effect->pos.vx;
             shards->pos.vy = effect->pos.vy;
@@ -158,7 +157,7 @@ void MagicDrawLetter(void) {
 }
 
 void MagicUpdatePath(void) {
-    SVECTOR unused;
+    SVECTOR distance; // unused: left over, MagicUpdateAttack in kafun_start.c measures the way to the target in it
     MagicCurseEffect* effect = CURRENT_EFFECT;
     MagicCurseEffect* child;
     s16 i;
@@ -189,9 +188,9 @@ void MagicUpdatePath(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
-        if (effect->frame == 50) {
-            BattleQueueTargetImpact(effect->pitch);
-        }
+    }
+    if (effect->frame == 50) {
+        BattleQueueTargetImpact(effect->pitch);
     }
     if (effect->frame >= 41 && effect->frame < 48) {
         for (i = 0; i < 2; i++) {

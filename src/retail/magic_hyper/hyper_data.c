@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect hyper, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has hyper_data_jp.c
+// The descriptors and settings of the effect hyper, after its pictures and models.
 #include "../magic/effect_data.h"
 
 extern SpriteAnim g_HyperBattleImpactAnim;
@@ -37,4 +36,3 @@ ModelRenderDesc g_MagicTrail = {
     g_HyperTrailModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 s16 g_MagicRingHeights[3] = {-600, -400, -800};
-#endif

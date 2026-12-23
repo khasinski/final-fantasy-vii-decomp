@@ -9,7 +9,6 @@ extern s32 g_MagicPillarLevel;
 extern VECTOR g_MagicPillarScale;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteAnim* g_MagicSparkAnims[2];
-extern s16 g_MagicSparkPictures[PILLAR_FRAMES];
 extern ModelRenderDesc g_MagicBall;
 extern s32 g_MagicBallShade[];
 extern s32* g_MagicBallModels[8];

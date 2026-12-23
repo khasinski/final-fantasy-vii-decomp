@@ -14,6 +14,7 @@ void MagicDrawShard(void);
 #define STONE_EFFECT MagicBreathEffect
 #include "stone.c"
 
+// The blast, a dome over a ring on the ground, spreads. Rocks, pebbles and explosions rise from its edge.
 void MagicDrawBlast(void) {
     MATRIX view;
     MATRIX world;
@@ -53,6 +54,7 @@ void MagicDrawBlast(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 240;
+        // Only one stone: the loop places the same one twice.
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
         for (i = 0; i < 2; i++) {
             angle = rand() % 0x1000;
@@ -84,10 +86,11 @@ void MagicDrawBlast(void) {
     }
 }
 
+// Pillars rise at random places, then the ball and the blast follow.
 void MagicUpdate(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
-    SVECTOR angles;
-    SVECTOR velocity;
+    SVECTOR angles; // the original reserves this space
+    SVECTOR velocity; // the original reserves this space
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
     MagicBreathEffect* pillar;
@@ -116,7 +119,7 @@ void MagicUpdate(void) {
         child->pos.vx = 0;
         child->pos.vy = -1200;
         child->pos.vz = 0;
-        BattlePlaySoundAtActor(0x164, -1, 0x40);
+        BattlePlaySoundAtActor(0x164, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 32) {
         BattleEffectRegister(MagicDrawFlare);
@@ -125,7 +128,7 @@ void MagicUpdate(void) {
         BattleFixedPointRampUpdateInit(0, 16);
     }
     if (effect->frame == 60) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -148,5 +151,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEntityGetCenter(targets, &effect->angles);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);
-    BattlePlaySoundAtActor(0x173, -1, 0x40);
+    BattlePlaySoundAtActor(0x173, -1, AKAO_PAN_CENTER);
 }

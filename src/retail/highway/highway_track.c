@@ -6,6 +6,27 @@ const SVECTOR g_HighwaySegmentStep = {0, 0, 256, 0};
 
 const SVECTOR g_HighwayZeroRot = {0, 0, 0, 0};
 
+#define SET_GAUGE_LAYOUT(index, left, top, barLeft, barTop, u0, v0, u1, v1, u2, v2, u3, v3, width, height, size,       \
+                         offsetX)                                                                                      \
+    {                                                                                                                  \
+        g_HighwayGaugeLayout[index].x = left;                                                                          \
+        g_HighwayGaugeLayout[index].y = top;                                                                           \
+        g_HighwayGaugeLayout[index].barX = barLeft;                                                                    \
+        g_HighwayGaugeLayout[index].barY = barTop;                                                                     \
+        g_HighwayGaugeLayout[index].iconU[0] = u0;                                                                     \
+        g_HighwayGaugeLayout[index].iconV[0] = v0;                                                                     \
+        g_HighwayGaugeLayout[index].iconU[1] = u1;                                                                     \
+        g_HighwayGaugeLayout[index].iconV[1] = v1;                                                                     \
+        g_HighwayGaugeLayout[index].iconU[2] = u2;                                                                     \
+        g_HighwayGaugeLayout[index].iconV[2] = v2;                                                                     \
+        g_HighwayGaugeLayout[index].iconU[3] = u3;                                                                     \
+        g_HighwayGaugeLayout[index].iconV[3] = v3;                                                                     \
+        g_HighwayGaugeLayout[index].w = width;                                                                         \
+        g_HighwayGaugeLayout[index].h = height;                                                                        \
+        g_HighwayGaugeLayout[index].iconSize = size;                                                                   \
+        g_HighwayGaugeLayout[index].iconOffsetX = offsetX;                                                             \
+    }
+
 void HighwayTexturesInit(void) {
     TIM_IMAGE timimg;
     s32 i;
@@ -65,76 +86,20 @@ void HighwayTexturesInit(void) {
     g_HighwayClut1E2 = GetClut(0x30, 0x1E2);
     g_HighwayTexturePage208 = GetTPage(0, 1, 0x208, 0);
 
-    g_HighwayGaugeLayout[4].x = 0xD9;
-    g_HighwayGaugeLayout[4].y = 0x28;
-    g_HighwayGaugeLayout[4].barX = 0xDC;
-    g_HighwayGaugeLayout[4].barY = 0x31;
-    g_HighwayGaugeLayout[4].iconU[0] = 0;
-    g_HighwayGaugeLayout[4].iconV[0] = 0;
-    g_HighwayGaugeLayout[4].iconU[1] = 0x5C;
-    g_HighwayGaugeLayout[4].iconV[1] = 0x2A;
-    g_HighwayGaugeLayout[4].iconU[2] = 0x6A;
-    g_HighwayGaugeLayout[4].iconV[2] = 0x2A;
-    g_HighwayGaugeLayout[4].iconU[3] = 0x78;
-    g_HighwayGaugeLayout[4].iconV[3] = 0x2A;
-    g_HighwayGaugeLayout[4].w = 0x54;
-    g_HighwayGaugeLayout[4].h = 0x10;
-    g_HighwayGaugeLayout[4].iconSize = 0xE;
-    g_HighwayGaugeLayout[4].iconOffsetX = 0x45;
+    SET_GAUGE_LAYOUT(HIGHWAY_GAUGE_LOWER_RIGHT, 0xD9, 0x28, 0xDC, 0x31, 0, 0, 0x5C, 0x2A, 0x6A, 0x2A, 0x78, 0x2A, 0x54,
+                     0x10, 0xE, 0x45);
 
-    g_HighwayGaugeLayout[2].x = 0xD9;
-    g_HighwayGaugeLayout[2].y = 0x14;
-    g_HighwayGaugeLayout[2].barX = 0xDC;
-    g_HighwayGaugeLayout[2].barY = 0x1D;
-    g_HighwayGaugeLayout[2].iconU[0] = 0;
-    g_HighwayGaugeLayout[2].iconV[0] = 0;
-    g_HighwayGaugeLayout[2].iconU[1] = 0x5C;
-    g_HighwayGaugeLayout[2].iconV[1] = 0xE;
-    g_HighwayGaugeLayout[2].iconU[2] = 0x6A;
-    g_HighwayGaugeLayout[2].iconV[2] = 0xE;
-    g_HighwayGaugeLayout[2].iconU[3] = 0x78;
-    g_HighwayGaugeLayout[2].iconV[3] = 0xE;
-    g_HighwayGaugeLayout[2].w = 0x54;
-    g_HighwayGaugeLayout[2].h = 0x10;
-    g_HighwayGaugeLayout[2].iconSize = 0xE;
-    g_HighwayGaugeLayout[2].iconOffsetX = 0x45;
+    SET_GAUGE_LAYOUT(HIGHWAY_GAUGE_UPPER_RIGHT, 0xD9, 0x14, 0xDC, 0x1D, 0, 0, 0x5C, 0xE, 0x6A, 0xE, 0x78, 0xE, 0x54,
+                     0x10, 0xE, 0x45);
 
-    g_HighwayGaugeLayout[3].x = 0x14;
-    g_HighwayGaugeLayout[3].y = 0x14;
-    g_HighwayGaugeLayout[3].barX = 0x25;
-    g_HighwayGaugeLayout[3].barY = 0x1D;
-    g_HighwayGaugeLayout[3].iconU[0] = 0;
-    g_HighwayGaugeLayout[3].iconV[0] = 0x10;
-    g_HighwayGaugeLayout[3].iconU[1] = 0x5C;
-    g_HighwayGaugeLayout[3].iconV[1] = 0x1C;
-    g_HighwayGaugeLayout[3].iconU[2] = 0x6A;
-    g_HighwayGaugeLayout[3].iconV[2] = 0x1C;
-    g_HighwayGaugeLayout[3].iconU[3] = 0x78;
-    g_HighwayGaugeLayout[3].iconV[3] = 0x1C;
-    g_HighwayGaugeLayout[3].w = 0x54;
-    g_HighwayGaugeLayout[3].h = 0x10;
-    g_HighwayGaugeLayout[3].iconSize = 0xE;
-    g_HighwayGaugeLayout[3].iconOffsetX = 1;
+    SET_GAUGE_LAYOUT(HIGHWAY_GAUGE_UPPER_LEFT, 0x14, 0x14, 0x25, 0x1D, 0, 0x10, 0x5C, 0x1C, 0x6A, 0x1C, 0x78, 0x1C,
+                     0x54, 0x10, 0xE, 1);
 
-    g_HighwayGaugeLayout[1].x = 0x14;
-    g_HighwayGaugeLayout[1].y = 0x28;
-    g_HighwayGaugeLayout[1].barX = 0x25;
-    g_HighwayGaugeLayout[1].barY = 0x31;
-    g_HighwayGaugeLayout[1].iconU[0] = 0;
-    g_HighwayGaugeLayout[1].iconV[0] = 0x10;
-    g_HighwayGaugeLayout[1].iconU[1] = 0x5C;
-    g_HighwayGaugeLayout[1].iconV[1] = 0;
-    g_HighwayGaugeLayout[1].iconU[2] = 0x6A;
-    g_HighwayGaugeLayout[1].iconV[2] = 0;
-    g_HighwayGaugeLayout[1].iconU[3] = 0x78;
-    g_HighwayGaugeLayout[1].iconV[3] = 0;
-    g_HighwayGaugeLayout[1].w = 0x54;
-    g_HighwayGaugeLayout[1].h = 0x10;
-    g_HighwayGaugeLayout[1].iconSize = 0xE;
-    g_HighwayGaugeLayout[1].iconOffsetX = 1;
+    SET_GAUGE_LAYOUT(HIGHWAY_GAUGE_LOWER_LEFT, 0x14, 0x28, 0x25, 0x31, 0, 0x10, 0x5C, 0, 0x6A, 0, 0x78, 0, 0x54, 0x10,
+                     0xE, 1);
 
-    // The first three fields of record 0 must be written as g_HighwayGaugeLayout->field
-    // (not g_HighwayGaugeLayout[0].field) to reproduce the original addressing.
+    // The gauge of the player, HIGHWAY_GAUGE_PLAYER. Only g_HighwayGaugeLayout->x and not [0].x gives the addressing of
+    // the original in the first three lines.
     g_HighwayGaugeLayout->x = 0x74;
     g_HighwayGaugeLayout->y = 0xC8;
     g_HighwayGaugeLayout->barX = 0x8D;
@@ -172,90 +137,46 @@ void HighwayLoadTim(u_long* tim) {
     }
 }
 
+#define INIT_ROAD_UV(i, v)                                                                                             \
+    {                                                                                                                  \
+        setUV4(&g_HighwayRoadUv[i], 0, v, 0xFF, v, 0, v + 0x3F, 0xFF, v + 0x3F);                                       \
+        g_HighwayRoadUv[i].tpage = g_HighwayRoadTPage[i];                                                              \
+        g_HighwayRoadUv[i].clut = g_HighwayRoadClut[i];                                                                \
+        HighwayQuadUvSplit8(&g_HighwayRoadUv[i], i);                                                                   \
+        HighwayQuadUvSplitH(&g_HighwayRoadUv[i], i);                                                                   \
+    }
+
+#define INIT_WALL_UV(i, u, v)                                                                                          \
+    {                                                                                                                  \
+        setUV4(&g_HighwayWallUv[i], u, v, u + 0x3F, v, u, v + 0x1F, u + 0x3F, v + 0x1F);                               \
+        g_HighwayWallUv[i].tpage = g_HighwayWallTPage[i];                                                              \
+        g_HighwayWallUv[i].clut = g_HighwayWallClut[i];                                                                \
+    }
+
 void HighwayRoadUvInit(void) {
     s32 i;
 
-    setUV4(&g_HighwayRoadUv[0], 0, 0, 0xFF, 0, 0, 0x3F, 0xFF, 0x3F);
-    g_HighwayRoadUv[0].tpage = g_HighwayRoadTPage[0];
-    g_HighwayRoadUv[0].clut = g_HighwayRoadClut[0];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[0], 0);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[0], 0);
-    setUV4(&g_HighwayRoadUv[1], 0, 0x40, 0xFF, 0x40, 0, 0x7F, 0xFF, 0x7F);
-    g_HighwayRoadUv[1].tpage = g_HighwayRoadTPage[1];
-    g_HighwayRoadUv[1].clut = g_HighwayRoadClut[1];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[1], 1);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[1], 1);
-    setUV4(&g_HighwayRoadUv[2], 0, 0x80, 0xFF, 0x80, 0, 0xBF, 0xFF, 0xBF);
-    g_HighwayRoadUv[2].tpage = g_HighwayRoadTPage[2];
-    g_HighwayRoadUv[2].clut = g_HighwayRoadClut[2];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[2], 2);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[2], 2);
-    setUV4(&g_HighwayRoadUv[3], 0, 0xC0, 0xFF, 0xC0, 0, 0xFF, 0xFF, 0xFF);
-    g_HighwayRoadUv[3].tpage = g_HighwayRoadTPage[3];
-    g_HighwayRoadUv[3].clut = g_HighwayRoadClut[3];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[3], 3);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[3], 3);
-    setUV4(&g_HighwayRoadUv[4], 0, 0x40, 0xFF, 0x40, 0, 0x7F, 0xFF, 0x7F);
-    g_HighwayRoadUv[4].tpage = g_HighwayRoadTPage[4];
-    g_HighwayRoadUv[4].clut = g_HighwayRoadClut[4];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[4], 4);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[4], 4);
-    setUV4(&g_HighwayRoadUv[5], 0, 0xC0, 0xFF, 0xC0, 0, 0xFF, 0xFF, 0xFF);
-    g_HighwayRoadUv[5].tpage = g_HighwayRoadTPage[5];
-    g_HighwayRoadUv[5].clut = g_HighwayRoadClut[5];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[5], 5);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[5], 5);
-    setUV4(&g_HighwayRoadUv[6], 0, 0x40, 0xFF, 0x40, 0, 0x7F, 0xFF, 0x7F);
-    g_HighwayRoadUv[6].tpage = g_HighwayRoadTPage[6];
-    g_HighwayRoadUv[6].clut = g_HighwayRoadClut[6];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[6], 6);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[6], 6);
-    setUV4(&g_HighwayRoadUv[7], 0, 0x80, 0xFF, 0x80, 0, 0xBF, 0xFF, 0xBF);
-    g_HighwayRoadUv[7].tpage = g_HighwayRoadTPage[7];
-    g_HighwayRoadUv[7].clut = g_HighwayRoadClut[7];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[7], 7);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[7], 7);
-    setUV4(&g_HighwayRoadUv[8], 0, 0, 0xFF, 0, 0, 0x3F, 0xFF, 0x3F);
-    g_HighwayRoadUv[8].tpage = g_HighwayRoadTPage[8];
-    g_HighwayRoadUv[8].clut = g_HighwayRoadClut[8];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[8], 8);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[8], 8);
-    setUV4(&g_HighwayRoadUv[9], 0, 0xC0, 0xFF, 0xC0, 0, 0xFF, 0xFF, 0xFF);
-    g_HighwayRoadUv[9].tpage = g_HighwayRoadTPage[9];
-    g_HighwayRoadUv[9].clut = g_HighwayRoadClut[9];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[9], 9);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[9], 9);
-    setUV4(&g_HighwayRoadUv[10], 0, 0xC0, 0xFF, 0xC0, 0, 0xFF, 0xFF, 0xFF);
-    g_HighwayRoadUv[10].tpage = g_HighwayRoadTPage[10];
-    g_HighwayRoadUv[10].clut = g_HighwayRoadClut[10];
-    HighwayQuadUvSplit8(&g_HighwayRoadUv[10], 10);
-    HighwayQuadUvSplitH(&g_HighwayRoadUv[10], 10);
-    setUV4(&g_HighwayWallUv[0], 0, 0, 0x3F, 0, 0, 0x1F, 0x3F, 0x1F);
-    g_HighwayWallUv[0].tpage = g_HighwayWallTPage[0];
-    g_HighwayWallUv[0].clut = g_HighwayWallClut[0];
-    setUV4(&g_HighwayWallUv[1], 0x40, 0, 0x7F, 0, 0x40, 0x1F, 0x7F, 0x1F);
-    g_HighwayWallUv[1].tpage = g_HighwayWallTPage[1];
-    g_HighwayWallUv[1].clut = g_HighwayWallClut[1];
-    setUV4(&g_HighwayWallUv[2], 0x80, 0, 0xBF, 0, 0x80, 0x1F, 0xBF, 0x1F);
-    g_HighwayWallUv[2].tpage = g_HighwayWallTPage[2];
-    g_HighwayWallUv[2].clut = g_HighwayWallClut[2];
-    setUV4(&g_HighwayWallUv[3], 0xC0, 0, 0xFF, 0, 0xC0, 0x1F, 0xFF, 0x1F);
-    g_HighwayWallUv[3].tpage = g_HighwayWallTPage[3];
-    g_HighwayWallUv[3].clut = g_HighwayWallClut[3];
-    setUV4(&g_HighwayWallUv[4], 0, 0x20, 0x3F, 0x20, 0, 0x3F, 0x3F, 0x3F);
-    g_HighwayWallUv[4].tpage = g_HighwayWallTPage[4];
-    g_HighwayWallUv[4].clut = g_HighwayWallClut[4];
-    setUV4(&g_HighwayWallUv[5], 0x40, 0x20, 0x7F, 0x20, 0x40, 0x3F, 0x7F, 0x3F);
-    g_HighwayWallUv[5].tpage = g_HighwayWallTPage[5];
-    g_HighwayWallUv[5].clut = g_HighwayWallClut[5];
-    setUV4(&g_HighwayWallUv[6], 0x80, 0x20, 0xBF, 0x20, 0x80, 0x3F, 0xBF, 0x3F);
-    g_HighwayWallUv[6].tpage = g_HighwayWallTPage[6];
-    g_HighwayWallUv[6].clut = g_HighwayWallClut[6];
-    setUV4(&g_HighwayWallUv[7], 0xC0, 0x20, 0xFF, 0x20, 0xC0, 0x3F, 0xFF, 0x3F);
-    g_HighwayWallUv[7].tpage = g_HighwayWallTPage[7];
-    g_HighwayWallUv[7].clut = g_HighwayWallClut[7];
-    for (i = 0; i < LEN(g_HighwayNearUvLeft); i++) {
-        HighwayQuadUvSplitV(&g_HighwayWallUv[i], &g_HighwayNearUvLeft[i], &g_HighwayNearUvRight[i]);
+    INIT_ROAD_UV(0, 0);
+    INIT_ROAD_UV(1, 0x40);
+    INIT_ROAD_UV(2, 0x80);
+    INIT_ROAD_UV(3, 0xC0);
+    INIT_ROAD_UV(4, 0x40);
+    INIT_ROAD_UV(5, 0xC0);
+    INIT_ROAD_UV(6, 0x40);
+    INIT_ROAD_UV(7, 0x80);
+    INIT_ROAD_UV(8, 0);
+    INIT_ROAD_UV(9, 0xC0);
+    INIT_ROAD_UV(10, 0xC0);
+    INIT_WALL_UV(0, 0, 0);
+    INIT_WALL_UV(1, 0x40, 0);
+    INIT_WALL_UV(2, 0x80, 0);
+    INIT_WALL_UV(3, 0xC0, 0);
+    INIT_WALL_UV(4, 0, 0x20);
+    INIT_WALL_UV(5, 0x40, 0x20);
+    INIT_WALL_UV(6, 0x80, 0x20);
+    INIT_WALL_UV(7, 0xC0, 0x20);
+    for (i = 0; i < LEN(g_HighwayWallUvUpper); i++) {
+        HighwayQuadUvSplitV(&g_HighwayWallUv[i], &g_HighwayWallUvUpper[i], &g_HighwayWallUvLower[i]);
     }
 }
 
@@ -271,6 +192,21 @@ void HighwayQuadUvSplitV(HighwayQuadUv* src, HighwayQuadUv* top, HighwayQuadUv* 
     bottom->clut = src->clut;
 }
 
+#define SET_ROAD_EIGHTH(piece, left, right, top, bottom)                                                               \
+    {                                                                                                                  \
+        i = piece;                                                                                                     \
+        g_HighwayRoadUvEighths[i].u0 = left;                                                                           \
+        g_HighwayRoadUvEighths[i].v0 = top;                                                                            \
+        g_HighwayRoadUvEighths[i].u1 = right;                                                                          \
+        g_HighwayRoadUvEighths[i].v1 = top;                                                                            \
+        g_HighwayRoadUvEighths[i].u2 = left;                                                                           \
+        g_HighwayRoadUvEighths[i].v2 = bottom;                                                                         \
+        g_HighwayRoadUvEighths[i].u3 = right;                                                                          \
+        g_HighwayRoadUvEighths[i].v3 = bottom;                                                                         \
+        g_HighwayRoadUvEighths[i].clut = src->clut;                                                                    \
+        g_HighwayRoadUvEighths[i].tpage = src->tpage;                                                                  \
+    }
+
 void HighwayQuadUvSplit8(HighwayQuadUv* src, s32 index) {
     u8 midU;
     u8 left;
@@ -282,120 +218,36 @@ void HighwayQuadUvSplit8(HighwayQuadUv* src, s32 index) {
     left = (src->u0 + midU - 1) >> 1;
     right = (src->u1 + midU - 1) >> 1;
     midV = (src->v0 + src->v2 - 1) >> 1;
-    i = index * 8;
-    g_HighwayRoadUvEighths[i].u0 = src->u0;
-    g_HighwayRoadUvEighths[i].v0 = src->v0;
-    g_HighwayRoadUvEighths[i].u1 = left;
-    g_HighwayRoadUvEighths[i].v1 = src->v0;
-    g_HighwayRoadUvEighths[i].u2 = src->u0;
-    g_HighwayRoadUvEighths[i].v2 = midV;
-    g_HighwayRoadUvEighths[i].u3 = left;
-    g_HighwayRoadUvEighths[i].v3 = midV;
-    g_HighwayRoadUvEighths[i].clut = src->clut;
-    g_HighwayRoadUvEighths[i].tpage = src->tpage;
-    i = index * 8 + 1;
-    g_HighwayRoadUvEighths[i].u0 = left + 1;
-    g_HighwayRoadUvEighths[i].v0 = src->v0;
-    g_HighwayRoadUvEighths[i].u1 = midU;
-    g_HighwayRoadUvEighths[i].v1 = src->v0;
-    g_HighwayRoadUvEighths[i].u2 = left + 1;
-    g_HighwayRoadUvEighths[i].v2 = midV;
-    g_HighwayRoadUvEighths[i].u3 = midU;
-    g_HighwayRoadUvEighths[i].v3 = midV;
-    g_HighwayRoadUvEighths[i].clut = src->clut;
-    g_HighwayRoadUvEighths[i].tpage = src->tpage;
-    i = index * 8 + 2;
-    g_HighwayRoadUvEighths[i].u0 = midU + 1;
-    g_HighwayRoadUvEighths[i].v0 = src->v0;
-    g_HighwayRoadUvEighths[i].u1 = right;
-    g_HighwayRoadUvEighths[i].v1 = src->v0;
-    g_HighwayRoadUvEighths[i].u2 = midU + 1;
-    g_HighwayRoadUvEighths[i].v2 = midV;
-    g_HighwayRoadUvEighths[i].u3 = right;
-    g_HighwayRoadUvEighths[i].v3 = midV;
-    g_HighwayRoadUvEighths[i].clut = src->clut;
-    g_HighwayRoadUvEighths[i].tpage = src->tpage;
-    i = index * 8 + 3;
-    g_HighwayRoadUvEighths[i].u0 = right + 1;
-    g_HighwayRoadUvEighths[i].v0 = src->v0;
-    g_HighwayRoadUvEighths[i].u1 = src->u1;
-    g_HighwayRoadUvEighths[i].v1 = src->v0;
-    g_HighwayRoadUvEighths[i].u2 = right + 1;
-    g_HighwayRoadUvEighths[i].v2 = midV;
-    g_HighwayRoadUvEighths[i].u3 = src->u1;
-    g_HighwayRoadUvEighths[i].v3 = midV;
-    g_HighwayRoadUvEighths[i].clut = src->clut;
-    g_HighwayRoadUvEighths[i].tpage = src->tpage;
-    i = index * 8 + 4;
-    g_HighwayRoadUvEighths[i].u0 = src->u0;
-    g_HighwayRoadUvEighths[i].v0 = midV + 1;
-    g_HighwayRoadUvEighths[i].u1 = left;
-    g_HighwayRoadUvEighths[i].v1 = midV + 1;
-    g_HighwayRoadUvEighths[i].u2 = src->u0;
-    g_HighwayRoadUvEighths[i].v2 = src->v2;
-    g_HighwayRoadUvEighths[i].u3 = left;
-    g_HighwayRoadUvEighths[i].v3 = src->v2;
-    g_HighwayRoadUvEighths[i].clut = src->clut;
-    g_HighwayRoadUvEighths[i].tpage = src->tpage;
-    i = index * 8 + 5;
-    g_HighwayRoadUvEighths[i].u0 = left + 1;
-    g_HighwayRoadUvEighths[i].v0 = midV + 1;
-    g_HighwayRoadUvEighths[i].u1 = midU;
-    g_HighwayRoadUvEighths[i].v1 = midV + 1;
-    g_HighwayRoadUvEighths[i].u2 = left + 1;
-    g_HighwayRoadUvEighths[i].v2 = src->v2;
-    g_HighwayRoadUvEighths[i].u3 = midU;
-    g_HighwayRoadUvEighths[i].v3 = src->v2;
-    g_HighwayRoadUvEighths[i].clut = src->clut;
-    g_HighwayRoadUvEighths[i].tpage = src->tpage;
-    i = index * 8 + 6;
-    g_HighwayRoadUvEighths[i].u0 = midU + 1;
-    g_HighwayRoadUvEighths[i].v0 = midV + 1;
-    g_HighwayRoadUvEighths[i].u1 = right;
-    g_HighwayRoadUvEighths[i].v1 = midV + 1;
-    g_HighwayRoadUvEighths[i].u2 = midU + 1;
-    g_HighwayRoadUvEighths[i].v2 = src->v2;
-    g_HighwayRoadUvEighths[i].u3 = right;
-    g_HighwayRoadUvEighths[i].v3 = src->v2;
-    g_HighwayRoadUvEighths[i].clut = src->clut;
-    g_HighwayRoadUvEighths[i].tpage = src->tpage;
-    i = index * 8 + 7;
-    g_HighwayRoadUvEighths[i].u0 = right + 1;
-    g_HighwayRoadUvEighths[i].v0 = midV + 1;
-    g_HighwayRoadUvEighths[i].u1 = src->u1;
-    g_HighwayRoadUvEighths[i].v1 = midV + 1;
-    g_HighwayRoadUvEighths[i].u2 = right + 1;
-    g_HighwayRoadUvEighths[i].v2 = src->v2;
-    g_HighwayRoadUvEighths[i].u3 = src->u1;
-    g_HighwayRoadUvEighths[i].v3 = src->v2;
-    g_HighwayRoadUvEighths[i].clut = src->clut;
-    g_HighwayRoadUvEighths[i].tpage = src->tpage;
+    SET_ROAD_EIGHTH(index * 8, src->u0, left, src->v0, midV);
+    SET_ROAD_EIGHTH(index * 8 + 1, left + 1, midU, src->v0, midV);
+    SET_ROAD_EIGHTH(index * 8 + 2, midU + 1, right, src->v0, midV);
+    SET_ROAD_EIGHTH(index * 8 + 3, right + 1, src->u1, src->v0, midV);
+    SET_ROAD_EIGHTH(index * 8 + 4, src->u0, left, midV + 1, src->v2);
+    SET_ROAD_EIGHTH(index * 8 + 5, left + 1, midU, midV + 1, src->v2);
+    SET_ROAD_EIGHTH(index * 8 + 6, midU + 1, right, midV + 1, src->v2);
+    SET_ROAD_EIGHTH(index * 8 + 7, right + 1, src->u1, midV + 1, src->v2);
 }
+
+#define SET_ROAD_HALF(piece, topLeft, topRight, bottomLeft, bottomRight)                                               \
+    {                                                                                                                  \
+        g_HighwayRoadUvHalves[piece].u0 = topLeft;                                                                     \
+        g_HighwayRoadUvHalves[piece].v0 = src->v0;                                                                     \
+        g_HighwayRoadUvHalves[piece].u1 = topRight;                                                                    \
+        g_HighwayRoadUvHalves[piece].v1 = src->v1;                                                                     \
+        g_HighwayRoadUvHalves[piece].u2 = bottomLeft;                                                                  \
+        g_HighwayRoadUvHalves[piece].v2 = src->v2;                                                                     \
+        g_HighwayRoadUvHalves[piece].u3 = bottomRight;                                                                 \
+        g_HighwayRoadUvHalves[piece].v3 = src->v3;                                                                     \
+        g_HighwayRoadUvHalves[piece].clut = src->clut;                                                                 \
+        g_HighwayRoadUvHalves[piece].tpage = src->tpage;                                                               \
+    }
 
 void HighwayQuadUvSplitH(HighwayQuadUv* src, s32 index) {
     u8 mid;
 
     mid = (src->u0 + src->u1 - 1) >> 1;
-    g_HighwayRoadUvHalves[index * 2].u0 = src->u0;
-    g_HighwayRoadUvHalves[index * 2].v0 = src->v0;
-    g_HighwayRoadUvHalves[index * 2].u1 = mid;
-    g_HighwayRoadUvHalves[index * 2].v1 = src->v1;
-    g_HighwayRoadUvHalves[index * 2].u2 = src->u2;
-    g_HighwayRoadUvHalves[index * 2].v2 = src->v2;
-    g_HighwayRoadUvHalves[index * 2].u3 = mid;
-    g_HighwayRoadUvHalves[index * 2].v3 = src->v3;
-    g_HighwayRoadUvHalves[index * 2].clut = src->clut;
-    g_HighwayRoadUvHalves[index * 2].tpage = src->tpage;
-    g_HighwayRoadUvHalves[index * 2 + 1].u0 = mid;
-    g_HighwayRoadUvHalves[index * 2 + 1].v0 = src->v0;
-    g_HighwayRoadUvHalves[index * 2 + 1].u1 = src->u1;
-    g_HighwayRoadUvHalves[index * 2 + 1].v1 = src->v1;
-    g_HighwayRoadUvHalves[index * 2 + 1].u2 = mid;
-    g_HighwayRoadUvHalves[index * 2 + 1].v2 = src->v2;
-    g_HighwayRoadUvHalves[index * 2 + 1].u3 = src->u3;
-    g_HighwayRoadUvHalves[index * 2 + 1].v3 = src->v3;
-    g_HighwayRoadUvHalves[index * 2 + 1].clut = src->clut;
-    g_HighwayRoadUvHalves[index * 2 + 1].tpage = src->tpage;
+    SET_ROAD_HALF(index * 2, src->u0, mid, src->u2, mid);
+    SET_ROAD_HALF(index * 2 + 1, mid, src->u1, mid, src->u3);
 }
 
 void HighwayTrackReset(void) {
@@ -446,7 +298,7 @@ void HighwayTrackReset(void) {
         g_HighwayPropAnchors[i].vy = 0;
         g_HighwayPropAnchors[i].vz = 0;
     }
-    g_HighwayPastPatternFour = 0;
+    g_HighwayRoadEnded = 0;
 }
 
 void HighwayTrackGenerateSegment(void) {
@@ -493,18 +345,19 @@ void HighwayTrackGenerateSegment(void) {
     g_HighwayRoadPatternPosCopy++;
     g_HighwayRoadPatternPos %= g_HighwayRoadPatternLen;
     g_HighwayRoadPatternPosCopy %= g_HighwayRoadPatternLen;
-    g_HighwayRoad[g_HighwayRoadHead].attributes[0] = g_HighwayRoadPatternPtr[g_HighwayRoadPatternPos];
-    if (g_HighwayPastPatternFour == 1) {
-        g_HighwayRoad[g_HighwayRoadHead].attributes[9] = 1;
+    g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_TEXTURE] =
+        g_HighwayRoadPatternPtr[g_HighwayRoadPatternPos];
+    if (g_HighwayRoadEnded == 1) {
+        g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_HIDDEN] = 1;
     }
-    if (g_HighwayRoad[g_HighwayRoadHead].attributes[0] == 4) {
-        g_HighwayPastPatternFour = 1;
+    if (g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_TEXTURE] == HIGHWAY_ROAD_TEXTURE_LAST) {
+        g_HighwayRoadEnded = 1;
     }
-    if (g_HighwayTrackTurn == 1) {
+    if (g_HighwayTrackTurn == HIGHWAY_TURN_YAW_UP) {
         g_HighwayTrackGenYaw += g_HighwayTrackTurnStep;
         g_HighwaySegmentYaw += g_HighwayTrackTurnStep;
     }
-    if (g_HighwayTrackTurn == 2) {
+    if (g_HighwayTrackTurn == HIGHWAY_TURN_YAW_DOWN) {
         g_HighwayTrackGenYaw -= g_HighwayTrackTurnStep;
         g_HighwaySegmentYaw += g_HighwayTrackTurnStep;
     }
@@ -547,36 +400,57 @@ void HighwayTrackFreeSegment(void) {
     s32 i;
 
     for (i = 0; i < g_HighwayRoad[g_HighwayRoadHead].nodeCount; i++) {
-        HighwayNodeFree(g_HighwayRoad[g_HighwayRoadHead].nodes[i]);
+        RideNodeFree(g_HighwayRoad[g_HighwayRoadHead].nodes[i]);
     }
     g_HighwayRoad[g_HighwayRoadHead].nodeCount = 0;
 }
+
+// The point at a place of the track, between two segments. The offset to the side is shifted up for the precision of
+// ApplyMatrixLV. The macros use the variables of the functions below.
+#define SAMPLE_TRACK(pos, offset, out, shift)                                                                          \
+    {                                                                                                                  \
+        g_HighwayScratchpad->localOffset.vx = offset << shift;                                                         \
+        g_HighwayScratchpad->localOffset.vy = 0;                                                                       \
+        g_HighwayScratchpad->localOffset.vz = 0;                                                                       \
+        frac = pos & 0xFF;                                                                                             \
+        cur = &g_HighwayRoad[(pos >> 8) % LEN(g_HighwayRoad)];                                                         \
+        next = &g_HighwayRoad[((pos >> 8) + 1) % LEN(g_HighwayRoad)];                                                  \
+        ApplyMatrixLV(&cur->m, &g_HighwayScratchpad->localOffset, &g_HighwayScratchpad->currentOffset);                \
+        ApplyMatrixLV(&next->m, &g_HighwayScratchpad->localOffset, &g_HighwayScratchpad->nextOffset);                  \
+        g_HighwayScratchpad->currentPoint.vx = (g_HighwayScratchpad->currentOffset.vx >> shift) + cur->pos.vx;         \
+        g_HighwayScratchpad->currentPoint.vy = (g_HighwayScratchpad->currentOffset.vy >> shift) + cur->pos.vy;         \
+        g_HighwayScratchpad->currentPoint.vz = (g_HighwayScratchpad->currentOffset.vz >> shift) + cur->pos.vz;         \
+        g_HighwayScratchpad->nextPoint.vx = (g_HighwayScratchpad->nextOffset.vx >> shift) + next->pos.vx;              \
+        g_HighwayScratchpad->nextPoint.vy = (g_HighwayScratchpad->nextOffset.vy >> shift) + next->pos.vy;              \
+        g_HighwayScratchpad->nextPoint.vz = (g_HighwayScratchpad->nextOffset.vz >> shift) + next->pos.vz;              \
+        out->vx = (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) +         \
+                  g_HighwayScratchpad->currentPoint.vx;                                                                \
+        out->vy = (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) +         \
+                  g_HighwayScratchpad->currentPoint.vy;                                                                \
+        out->vz = (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) +         \
+                  g_HighwayScratchpad->currentPoint.vz;                                                                \
+    }
+
+// Turn towards the angle of the next segment, the short way round.
+#define ADD_ANGLE_STEP(axis)                                                                                           \
+    {                                                                                                                  \
+        a = cur->rot.axis;                                                                                             \
+        b = next->rot.axis;                                                                                            \
+        if (b - cur->rot.axis > 0x800) {                                                                               \
+            a += 0x1000;                                                                                               \
+        }                                                                                                              \
+        if (a - b > 0x800) {                                                                                           \
+            b += 0x1000;                                                                                               \
+        }                                                                                                              \
+        rot->axis += ((b - a) * frac) >> 8;                                                                            \
+    }
 
 void HighwayTrackSamplePos(s32 pos, s32 offset, VECTOR* out) {
     HighwayRoadSegment* cur;
     HighwayRoadSegment* next;
     s32 frac;
 
-    g_HighwayScratchpad->localOffset.vx = offset << 18;
-    g_HighwayScratchpad->localOffset.vy = 0;
-    g_HighwayScratchpad->localOffset.vz = 0;
-    frac = pos & 0xFF;
-    cur = &g_HighwayRoad[(pos >> 8) % LEN(g_HighwayRoad)];
-    next = &g_HighwayRoad[((pos >> 8) + 1) % LEN(g_HighwayRoad)];
-    ApplyMatrixLV(&cur->m, &g_HighwayScratchpad->localOffset, &g_HighwayScratchpad->currentOffset);
-    ApplyMatrixLV(&next->m, &g_HighwayScratchpad->localOffset, &g_HighwayScratchpad->nextOffset);
-    g_HighwayScratchpad->currentPoint.vx = (g_HighwayScratchpad->currentOffset.vx >> 18) + cur->pos.vx;
-    g_HighwayScratchpad->currentPoint.vy = (g_HighwayScratchpad->currentOffset.vy >> 18) + cur->pos.vy;
-    g_HighwayScratchpad->currentPoint.vz = (g_HighwayScratchpad->currentOffset.vz >> 18) + cur->pos.vz;
-    g_HighwayScratchpad->nextPoint.vx = (g_HighwayScratchpad->nextOffset.vx >> 18) + next->pos.vx;
-    g_HighwayScratchpad->nextPoint.vy = (g_HighwayScratchpad->nextOffset.vy >> 18) + next->pos.vy;
-    g_HighwayScratchpad->nextPoint.vz = (g_HighwayScratchpad->nextOffset.vz >> 18) + next->pos.vz;
-    out->vx =
-        (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vx;
-    out->vy =
-        (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vy;
-    out->vz =
-        (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vz;
+    SAMPLE_TRACK(pos, offset, out, 18);
 }
 
 void HighwayTrackSample(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
@@ -586,59 +460,13 @@ void HighwayTrackSample(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
     s16 a;
     s16 b;
 
-    g_HighwayScratchpad->localOffset.vx = offset << 18;
-    g_HighwayScratchpad->localOffset.vy = 0;
-    g_HighwayScratchpad->localOffset.vz = 0;
-    frac = pos & 0xFF;
-    cur = &g_HighwayRoad[(pos >> 8) % LEN(g_HighwayRoad)];
-    next = &g_HighwayRoad[((pos >> 8) + 1) % LEN(g_HighwayRoad)];
-    ApplyMatrixLV(&cur->m, &g_HighwayScratchpad->localOffset, &g_HighwayScratchpad->currentOffset);
-    ApplyMatrixLV(&next->m, &g_HighwayScratchpad->localOffset, &g_HighwayScratchpad->nextOffset);
-    g_HighwayScratchpad->currentPoint.vx = (g_HighwayScratchpad->currentOffset.vx >> 18) + cur->pos.vx;
-    g_HighwayScratchpad->currentPoint.vy = (g_HighwayScratchpad->currentOffset.vy >> 18) + cur->pos.vy;
-    g_HighwayScratchpad->currentPoint.vz = (g_HighwayScratchpad->currentOffset.vz >> 18) + cur->pos.vz;
-    g_HighwayScratchpad->nextPoint.vx = (g_HighwayScratchpad->nextOffset.vx >> 18) + next->pos.vx;
-    g_HighwayScratchpad->nextPoint.vy = (g_HighwayScratchpad->nextOffset.vy >> 18) + next->pos.vy;
-    g_HighwayScratchpad->nextPoint.vz = (g_HighwayScratchpad->nextOffset.vz >> 18) + next->pos.vz;
-    out->vx =
-        (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vx;
-    out->vy =
-        (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vy;
-    out->vz =
-        (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vz;
+    SAMPLE_TRACK(pos, offset, out, 18);
     rot->vx = cur->rot.vx;
     rot->vy = cur->rot.vy;
     rot->vz = cur->rot.vz;
-
-    a = cur->rot.vx;
-    b = next->rot.vx;
-    if (b - cur->rot.vx > 0x800) {
-        a += 0x1000;
-    }
-    if (a - b > 0x800) {
-        b += 0x1000;
-    }
-    rot->vx += ((b - a) * frac) >> 8;
-
-    a = cur->rot.vy;
-    b = next->rot.vy;
-    if (b - cur->rot.vy > 0x800) {
-        a += 0x1000;
-    }
-    if (a - b > 0x800) {
-        b += 0x1000;
-    }
-    rot->vy += ((b - a) * frac) >> 8;
-
-    a = cur->rot.vz;
-    b = next->rot.vz;
-    if (b - cur->rot.vz > 0x800) {
-        a += 0x1000;
-    }
-    if (a - b > 0x800) {
-        b += 0x1000;
-    }
-    rot->vz += ((b - a) * frac) >> 8;
+    ADD_ANGLE_STEP(vx);
+    ADD_ANGLE_STEP(vy);
+    ADD_ANGLE_STEP(vz);
 }
 
 void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
@@ -648,55 +476,18 @@ void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
     s16 a;
     s16 b;
 
-    g_HighwayScratchpad->localOffset.vx = offset << 16;
-    g_HighwayScratchpad->localOffset.vy = 0;
-    g_HighwayScratchpad->localOffset.vz = 0;
-    frac = pos & 0xFF;
-    cur = &g_HighwayRoad[(pos >> 8) % LEN(g_HighwayRoad)];
-    next = &g_HighwayRoad[((pos >> 8) + 1) % LEN(g_HighwayRoad)];
-    ApplyMatrixLV(&cur->m, &g_HighwayScratchpad->localOffset, &g_HighwayScratchpad->currentOffset);
-    ApplyMatrixLV(&next->m, &g_HighwayScratchpad->localOffset, &g_HighwayScratchpad->nextOffset);
-    g_HighwayScratchpad->currentPoint.vx = (g_HighwayScratchpad->currentOffset.vx >> 16) + cur->pos.vx;
-    g_HighwayScratchpad->currentPoint.vy = (g_HighwayScratchpad->currentOffset.vy >> 16) + cur->pos.vy;
-    g_HighwayScratchpad->currentPoint.vz = (g_HighwayScratchpad->currentOffset.vz >> 16) + cur->pos.vz;
-    g_HighwayScratchpad->nextPoint.vx = (g_HighwayScratchpad->nextOffset.vx >> 16) + next->pos.vx;
-    g_HighwayScratchpad->nextPoint.vy = (g_HighwayScratchpad->nextOffset.vy >> 16) + next->pos.vy;
-    g_HighwayScratchpad->nextPoint.vz = (g_HighwayScratchpad->nextOffset.vz >> 16) + next->pos.vz;
-    out->vx =
-        (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vx;
-    out->vy =
-        (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vy;
-    out->vz =
-        (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vz;
+    SAMPLE_TRACK(pos, offset, out, 16);
     rot->vx = cur->rot.vx;
     rot->vy = cur->rot.vy;
     rot->vz = 0;
-
-    a = cur->rot.vx;
-    b = next->rot.vx;
-    if (b - cur->rot.vx > 0x800) {
-        a += 0x1000;
-    }
-    if (a - b > 0x800) {
-        b += 0x1000;
-    }
-    rot->vx += ((b - a) * frac) >> 8;
-
-    a = cur->rot.vy;
-    b = next->rot.vy;
-    if (b - cur->rot.vy > 0x800) {
-        a += 0x1000;
-    }
-    if (a - b > 0x800) {
-        b += 0x1000;
-    }
-    rot->vy += ((b - a) * frac) >> 8;
+    ADD_ANGLE_STEP(vx);
+    ADD_ANGLE_STEP(vy);
 }
 
 void HighwayTrackSpawnProps(void) {
     VECTOR pos;
     SVECTOR rot;
-    SVECTOR unused;
+    SVECTOR zeroRot; // Never read, but the code fills it.
     u8 modelId;
     s16 offset;
     s16 height;
@@ -706,11 +497,11 @@ void HighwayTrackSpawnProps(void) {
     s32 i;
 
     count = 0;
-    unused = g_HighwayZeroRot;
+    zeroRot = g_HighwayZeroRot;
     for (i = 0; i < LEN(g_HighwayPropAnchors); i++) {
         HighwayPropScriptStep(i, &modelId, &offset, &height, &flags, &yaw);
         if (!modelId) {
-            if (flags & 2) {
+            if (flags & HIGHWAY_PROP_SET_ANCHOR) {
                 HighwayTrackSampleNoRoll(g_HighwayRoadHead << 8, offset, &pos, &rot);
                 g_HighwayPropAnchors[i].vx = pos.vx;
                 g_HighwayPropAnchors[i].vy = pos.vy;
@@ -718,6 +509,7 @@ void HighwayTrackSpawnProps(void) {
             }
         }
         if (modelId) {
+            // The first six scripts place what stands upright, the others what leans with the road.
             if (i < 6) {
                 HighwayTrackSampleNoRoll(g_HighwayRoadHead << 8, offset, &pos, &rot);
                 rot.vx = 0;
@@ -727,13 +519,13 @@ void HighwayTrackSpawnProps(void) {
                 HighwayTrackSample(g_HighwayRoadHead << 8, offset, &pos, &rot);
                 rot.vy += yaw;
             }
-            if (flags & 1) {
+            if (flags & HIGHWAY_PROP_FROM_ANCHOR) {
                 pos.vy = g_HighwayPropAnchors[i].vy - height;
             } else {
                 pos.vy -= height;
             }
             g_HighwayRoad[g_HighwayRoadHead].nodes[count++] =
-                HighwayNodeAllocYXZ(modelId, &g_HighwayRootNode, &pos, &rot);
+                RideNodeAllocYXZ(modelId, &g_RideRootNode, &pos, &rot);
             g_HighwayRoad[g_HighwayRoadHead].nodeCount++;
         }
     }

@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#define FLIGHT_FRAMES 20
 #include "napalm.h"
 
 extern VECTOR g_MagicMissileScale;
@@ -6,7 +7,7 @@ extern ModelRenderDesc g_MagicMissile;
 extern SVECTOR g_MagicMissileAngles;
 extern SpriteRenderDesc g_MagicFlame;
 
-#define PUFF_DRIFTS(type) ((type) <= 0)
+#define PUFF_DRIFTS(type) ((type) <= PUFF_LAUNCH)
 #include "napalm_puff.c"
 
 // A falling spark that leaves puffs behind.
@@ -26,7 +27,7 @@ void MagicUpdateSpark(void) {
         puff->velocity.vx = effect->velocity.vx >> 1;
         puff->velocity.vy = effect->velocity.vy >> 1;
         puff->velocity.vz = effect->velocity.vz >> 1;
-        puff->type = 1;
+        puff->type = PUFF_SPARK;
         effect->frame++;
         if (effect->frame == 10) {
             effect->startFrame = EFFECT_DONE;
@@ -34,6 +35,7 @@ void MagicUpdateSpark(void) {
     }
 }
 
+// The missile with its flame. It rises, falls on the target and leaves a trail of smoke.
 void MagicDrawMissile(void) {
     MATRIX heading;
     MATRIX world;
@@ -61,13 +63,13 @@ void MagicDrawMissile(void) {
         puff->pos.vx = effect->pos.vx;
         puff->pos.vy = effect->pos.vy;
         puff->pos.vz = effect->pos.vz;
-        puff->type = 3;
+        puff->type = PUFF_TRAIL;
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->velocity.vy += 30;
         effect->frame++;
-        if (effect->frame == 20) {
+        if (effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

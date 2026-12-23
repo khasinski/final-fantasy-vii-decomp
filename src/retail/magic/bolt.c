@@ -9,7 +9,7 @@ extern MATRIX g_MagicBoltMatrix;
 // The bolt stands at its full width for a frame, then fades in eight.
 void MagicDrawBolt(void) {
     SpriteRenderDesc bolt = {(SpriteAnim*)&g_MagicTexture[0x8038], {0x80, 0x80, 0x80, 0x2E}};
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 0) {
@@ -42,7 +42,7 @@ void MagicDrawBolt(void) {
 
 // Darken the stage, strike the target and throw rocks, sparkles and sparks around it.
 void MagicUpdateBolt(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     MagicBoltEffect* child;
     MagicRockEffect* rock;
     SVECTOR pos;
@@ -126,7 +126,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
 }
 
 void MagicFlipPage(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->frame];
     if (g_BattleEffectCount < 2) {
@@ -139,5 +139,5 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targetMask, caster, 0, MagicAttachTarget);
-    BattleAkaoCommand(0x20, 0x40, 0x46);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x46);
 }

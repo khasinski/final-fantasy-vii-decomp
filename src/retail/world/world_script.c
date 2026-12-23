@@ -87,11 +87,6 @@ enum {
     SCRIPT_START_COUNTDOWN = 0x355
 };
 
-extern WorldActor* g_WorldScriptActor;
-extern s32 g_WorldScriptMoved; // only one step in each frame
-extern s32 g_WorldScriptSkipsWaits;
-extern VECTOR g_WorldSavedPosition;
-
 void WmScriptPushToStoreStack(u8 value);
 void WmUnlinkEntityFromAll(WorldActor* actor);
 void WmUnlinkActiveEntityFromAll(void);
@@ -516,7 +511,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         }
         break;
     case SCRIPT_RELOAD_CHUNKS:
-        WorldReloadChunks();
+        WorldTrackRequestRestart();
         break;
     case SCRIPT_WAIT_TRACK:
         if (!g_WorldScriptSkipsWaits) {

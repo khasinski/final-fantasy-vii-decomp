@@ -2,23 +2,14 @@
 
 #include <game.h>
 #include <akao.h>
-#include "snow.h"
+#include "script.h"
 
 extern u8 g_SnowLoopStart[4];
 extern u8 g_SnowLoopCount[4];
 extern u8 g_SnowTriggerTarget[4];
 extern u8 g_SnowBranch;
 extern u8 g_SnowScriptFlag;
-extern u16 g_SnowButtonMasks[];
-extern u16 g_SnowSounds[];
 
-// Handlers return zero to keep interpreting commands and one to yield.
-typedef s32 (*SnowHandler)(const u8* cmd);
-
-#ifndef SNOW_VARIABLE_POSE
-extern SnowCommand g_SnowScripts[][64];
-#endif
-extern SnowHandler g_SnowScriptHandlers[14];
 void SnowUpdatePose(void);
 #ifdef SNOW_VARIABLE_POSE
 void SnowBeginPose(s32 frames, s32 curve);
@@ -32,7 +23,8 @@ void SnowRunScript(void) {
     s32 i;
     const u8* cmd;
 
-    // The trigger block precedes the scan in the original code.
+    // The original jumps over the trigger block to the scan: of all forms tried only a goto and a loop with a flag put
+    // the block there, and the flag leaves instructions that the original does not have.
     goto search;
 trigger:
     g_SnowScriptIndex = g_SnowTriggerTarget[i];
@@ -50,7 +42,7 @@ interpret:
     if (!g_SnowPoseFramesLeft) {
         while (1) {
 #ifdef SNOW_VARIABLE_POSE
-            cmd = g_SnowScriptData->commands[g_SnowRider.state.bytes[0] * 64 + g_SnowScriptIndex];
+            cmd = g_SnowScriptData->commands[g_SnowRider.state.bytes[0] * SNOW_SCRIPT_LENGTH + g_SnowScriptIndex];
 #else
             cmd = g_SnowScripts[g_SnowRider.state.bytes[0]][g_SnowScriptIndex];
 #endif
@@ -127,13 +119,13 @@ s32 SnowScriptSetState(const u8* cmd) {
 s32 SnowScriptJump(const u8* cmd) {
     s32 strength = cmd[1];
 
-    g_SnowRider.gravity = 4096;
+    SNOW_RIDER_GRAVITY(&g_SnowRider) = 4096;
     g_SnowRider.airborneTicks = 1;
     // Only the original JP release keeps the same multiplier in both overlays.
 #ifdef SNOW_VARIABLE_POSE
-    g_SnowRider.velocity = -strength * 512;
+    g_SnowRider.velocity.vy = -strength * 512;
 #else
-    g_SnowRider.velocity = -strength * 256;
+    g_SnowRider.velocity.vy = -strength * 256;
 #endif
     g_SnowScriptIndex++;
     return 0;

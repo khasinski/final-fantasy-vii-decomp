@@ -6,9 +6,9 @@
 #define SPIKE_GROW_FRAMES 5
 #define SPIKE_FADE_FRAMES 5
 #define SPIKES_PER_FRAME 3
+#define SPIKE_SPAWN_FRAMES 3
 #define PILLAR_FRAMES 25
 #define PILLAR_FADE_FRAMES 10
-#define WHITEOUT_FRAMES 12
 
 typedef struct {
     MATRIX matrix;
@@ -22,7 +22,6 @@ extern AlexSpikeWork* g_MagicSpikeWork;
 extern ModelRenderDesc g_MagicPillarModel;
 extern MATRIX g_MagicPillarMatrix;
 extern MATRIX* g_MagicPillarWork;
-extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
 extern SpriteRenderDesc g_MagicWhiteout;
 extern MATRIX g_MagicWhiteoutMatrix;
 
@@ -37,7 +36,7 @@ void MagicDrawBlastBall(void) {
     } else {
         frame -= BALL_GROW_FRAMES;
         if (frame < BALL_FADE_FRAMES) {
-            t = (frame << 12) / BALL_FADE_FRAMES;
+            t = (frame << 12) / BALL_FADE_FRAMES; // never reached, but the original has the division by zero
             g_MagicBallModel.color = t;
         } else {
             effect->state = EFFECT_DONE;
@@ -93,13 +92,12 @@ void MagicSpawnSpikes(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* spike;
     s32 angle;
-    s32 turn;
     s32 i;
 
     if (!g_BattlePaused) {
         for (i = 0; i < SPIKES_PER_FRAME; i++) {
             spike = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpike)];
-            angle = (i * 0xE00) / SPIKES_PER_FRAME + (turn = rand() % 1194 - 0x100);
+            angle = (i * 0xE00) / SPIKES_PER_FRAME - 0x100 + rand() % 1194;
             spike->pos.vx = (rsin(angle) * 1000) >> 12;
             spike->pos.vy = 0;
             spike->pos.vz = ((rcos(angle) * 1000) >> 12) + ALEX_TARGET_Z;
@@ -109,7 +107,7 @@ void MagicSpawnSpikes(void) {
             spike->scale = rand() % 0x1000 + 0x1000;
         }
         effect->frame++;
-        if (effect->frame >= 3) {
+        if (effect->frame >= SPIKE_SPAWN_FRAMES) {
             effect->state = EFFECT_DONE;
         }
     }

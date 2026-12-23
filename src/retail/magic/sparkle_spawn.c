@@ -10,6 +10,6 @@ void MagicSpawnSparkles(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     effect->pos.vy = 0;
     if (g_MagicTargetCount >= 4) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), SPARKLE_SOUND);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SPARKLE_SOUND);
     }
 }

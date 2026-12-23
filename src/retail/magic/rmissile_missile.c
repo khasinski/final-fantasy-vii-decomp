@@ -3,8 +3,6 @@
 
 void MagicRandomOffset(s32 low, s32 range, SVECTOR* out);
 void MagicDrawDebris(void);
-void MagicDrawBlast(void);
-void MagicDrawWhirl(void);
 
 #include "missile_draw.c"
 
@@ -12,7 +10,7 @@ void MagicDrawWhirl(void);
 void MagicUpdateAttack(void) {
     MagicMissileEffect* effect = CURRENT_EFFECT;
     MagicMissileEffect* child;
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {
@@ -28,7 +26,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
         child->lift = 50;
-        BattlePlaySoundAtActor(0x82, effect->caster, 0x40);
+        BattlePlaySoundAtActor(0x82, effect->caster, AKAO_PAN_CENTER);
     }
     if (effect->frame == 50) {
         BattleQueueTargetImpact(effect->target);
@@ -51,7 +49,7 @@ void MagicUpdateAttack(void) {
             MagicRandomOffset(-250, 100, &child->velocity);
             child->shape = rand() % 7;
         }
-        BattlePlaySoundAtActor(0x176, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x176, effect->target, AKAO_PAN_CENTER);
     }
     if (++effect->frame == 60) {
         effect->startFrame = EFFECT_DONE;

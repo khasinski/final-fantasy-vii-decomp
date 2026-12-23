@@ -1,37 +1,32 @@
 //! PSYQ=3.3 CC1=2.6.3
+#ifdef CHIP_DETACHED
 #include "effect.h"
+
+#define CHIP_KINDS 7
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-#ifdef CHIP_DETACHED
     s16 angle;
     s16 kind;
     s16 pad18[4];
-#else
-    s16 kind;
-    s16 pad16[5];
-#endif
-} MagicWaveEffect;
+} MagicJammerEffect;
 
-extern MagicWaveEffect g_BattleEffectSlots[];
-extern MagicWaveEffect g_BattleDetachedSlots[];
+extern MagicJammerEffect g_BattleDetachedSlots[];
 
-#ifndef CHIP_FRAMES
-#define CHIP_FRAMES 20
-#endif
-#ifdef CHIP_DETACHED
 #define CURRENT_CHIP (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define CHIP_PRIM g_BattlePrim
 #else
+#include "jammer.h"
+
 #define CURRENT_CHIP CURRENT_EFFECT
 #define CHIP_PRIM g_MagicPrimBuffer
 #endif
 
 extern SpriteRenderDesc g_MagicChip;
-extern SpriteAnim* g_MagicChipFrames[7];
+extern SpriteAnim* g_MagicChipFrames[CHIP_KINDS];
 
 // Turns while it flies away.
 void MagicDrawChip(void) {
@@ -39,16 +34,14 @@ void MagicDrawChip(void) {
     MATRIX turn;
     SVECTOR rotation;
     s32 flag;
-    MagicWaveEffect* effect = CURRENT_CHIP;
+    MagicJammerEffect* effect = CURRENT_CHIP;
     s16 level;
     s16 i;
 
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->frame << 8;
     for (i = 0; i < 3; i++) {
-        matrix.m[i][2] = 0;
-        matrix.m[i][1] = 0;
-        matrix.m[i][0] = 0;
+        matrix.m[i][0] = matrix.m[i][1] = matrix.m[i][2] = 0;
     }
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);

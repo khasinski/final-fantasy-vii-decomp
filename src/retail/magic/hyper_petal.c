@@ -112,7 +112,7 @@ void MagicDrawShards(void) {
     if (!g_BattlePaused) {
         MagicMoveShards();
         effect->frame++;
-        if (effect->frame == RING_FRAMES) {
+        if (effect->frame == SHARD_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

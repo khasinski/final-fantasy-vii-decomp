@@ -26,7 +26,7 @@ extern SpriteAnim g_MagicDriftFrames;
 
 void MagicDrawDrift(void) {
 #ifdef DRIFT_ATTACHED
-    MagicDriftEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDriftEffect* effect = CURRENT_EFFECT;
 #else
     MagicDriftEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 #endif

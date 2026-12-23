@@ -3,29 +3,13 @@
 
 #include "effect.h"
 
-#define TARGET_COUNT 10
 #define RING_COUNT 8
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
+#define CLOSING_RINGS 4 // the others open
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 angle;
-    s16 spin;
-    s16 size;
-    s16 growth;
-    s16 scale; // of the launcher: the size of the rings that open up
-    s16 fade;
-    s16 ring;
-    s16 pad1A[3];
-} MagicDragonEffect;
-
-extern MagicDragonEffect g_BattleEffectSlots[];
-extern s32 g_MagicTarget;
-
-void MagicDrawDisc(void);
-void MagicUpdateRings(void);
-void MagicSpawnRings(void);
+// In dragonn_data.c
+extern SpriteRenderDesc g_MagicCircle;
+extern s32* g_MagicClosingRings[CLOSING_RINGS];
+extern s32* g_MagicOpeningRings[RING_COUNT - CLOSING_RINGS];
+extern s16 g_MagicRingFrames[RING_COUNT];
 
 #endif

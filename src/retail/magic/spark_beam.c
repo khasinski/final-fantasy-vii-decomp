@@ -7,6 +7,8 @@
 #ifndef BEAM_FRAMES
 #define BEAM_FRAMES 45
 #endif
+#define BEAM_FADE_FRAMES 8 // at the start; from BEAM_OUT_FRAME on it goes out
+#define BEAM_OUT_FRAME (BEAM_FRAMES - 7)
 
 extern s16 g_MagicBeamLevel;
 extern VECTOR g_MagicBeamScale;
@@ -33,10 +35,10 @@ void MagicDrawBeam(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->growth += BEAM_GROWTH;
-        if (effect->frame < 8) {
+        if (effect->frame < BEAM_FADE_FRAMES) {
             g_MagicBeamLevel++;
         }
-        if (effect->frame >= BEAM_FRAMES - 7) {
+        if (effect->frame >= BEAM_OUT_FRAME) {
             g_MagicBeamLevel--;
         }
         if (++effect->frame == BEAM_FRAMES) {

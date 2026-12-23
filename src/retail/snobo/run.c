@@ -1,8 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "run.h"
 
-
-
 // One frame of a run. The first argument moves the rider, the second one draws the course.
 void SnowStepRun(s32 move, s32 draw) {
     SVECTOR verts[3];
@@ -24,13 +22,10 @@ void SnowStepRun(s32 move, s32 draw) {
     tile = &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]];
     SnowUpdateCamLookAt(SNOW_SCRATCH);
 
-    // The first row of a tile takes its heights from the last row of the tile before.
-    edge = tile->verts;
-    if (g_SnowSegment > 0) {
-        edge = &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment - 1]].verts[SNOW_TILE_VERTS - SNOW_ROW];
-    }
+    // The three corners of the triangle below the rider.
+    edge = SnowPreviousRow(tile);
     for (i = 0; i < 3; i++) {
-        index = tile->polys[g_SnowPolyIdx][i];
+        index = tile->polys.bytes[g_SnowPolyIdx][i];
         verts[i] = tile->verts[index];
         if (index < SNOW_ROW) {
             verts[i].vy = edge[index].vy - edge->vy;
@@ -46,24 +41,23 @@ void SnowStepRun(s32 move, s32 draw) {
     if (move) {
         SnowUpdateJump(&g_SnowRider);
     }
+    // Like SnowUpdateTargetTilt, which gives this function other registers.
     if (g_SnowRider.airborneTicks > 8) {
         g_SnowRider.targetTilt.vz = 0;
         g_SnowRider.targetTilt.vx = 0;
     } else {
         SnowNormalToAngles(&g_SnowRider.normal, &g_SnowRider.targetTilt);
     }
-    g_SnowRiderView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowRiderView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowRiderView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    SNOW_PLACE_RIDER(g_SnowRiderView);
     if (draw) {
-        SnowDrawCourse(0, 7 - (g_SnowCourseGoalSec[g_SnowCourseId] - g_SnowCurSec), 8);
+        SNOW_DRAW_COURSE(7 - (g_SnowCourseGoalSec[g_SnowCourseId] - g_SnowCurSec), 8);
     }
     SnowUpdateCameraAngles();
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 0);
     SetSp(g_SnowSavedSp);
     SnowUpdateHud();
-    SnowUpdateReverbMode();
+    SnowUpdateMusicVolume();
 }
 
 extern u8 g_SnowCourseLocations[];

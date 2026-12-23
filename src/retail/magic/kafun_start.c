@@ -19,9 +19,9 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
         child->velocity.vy = 0;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         child->growth = 0;
         child->angle = angle;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
@@ -42,7 +42,7 @@ void MagicUpdateAttack(void) {
         child->pos.vz = 2000;
         child->length = 0xF00;
         child->angle = 6;
-        child->kind = 0;
+        child->look = 0;
     }
     if (effect->frame == 40) {
         BattleQueueTargetImpact(effect->target);

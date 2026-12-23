@@ -6,7 +6,7 @@ extern BattleSpriteDesc g_MagicBallGlow;
 
 // The glow brightens for twenty frames while it shrinks, then keeps its brightness.
 void MagicDrawBallGlow(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     s32 time = effect->frame;
     s16 scale = -(time * 0x3000) / 40 + 0x3000;
     s32 frame = time;
@@ -26,7 +26,7 @@ void MagicDrawBallGlow(void) {
     depth = BattleSetBillboardMatrix(&effect->pos, scale, effect->depthBias)->t[2];
     if (depth > 0) {
 #ifdef BALL_DARK
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], BLEND_ADD);
 #endif
         g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBallGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     }

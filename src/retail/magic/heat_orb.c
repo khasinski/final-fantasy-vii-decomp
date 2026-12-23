@@ -14,7 +14,7 @@ void MagicDrawOrb(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vz = 0;
     rotation.vy = 0;
@@ -28,11 +28,11 @@ void MagicDrawOrb(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicOrb.model = g_MagicOrbCoreModel;
-    g_MagicOrb.flags = 0xA8;
+    g_MagicOrb.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicOrb.color = 0x1000 - g_MagicOrbLevel * 128;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicOrb.model = g_MagicOrbModels[(s16)(effect->frame % 10)];
-    g_MagicOrb.flags = 0x28;
+    g_MagicOrb.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicOrb.color = g_MagicOrbLevel * 8;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);

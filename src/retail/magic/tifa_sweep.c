@@ -88,7 +88,7 @@ void MagicUpdateBeatRush(void) {
         }
         added->hit.scale = (scale * value) >> 12;
         added->hit.palette = 2;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&added->hit.pos), 0x15B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&added->hit.pos), 0x15B);
     }
     if (effect->frame == 1) {
         added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSweepTrail)];

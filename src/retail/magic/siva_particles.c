@@ -1,4 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
 
 #define FIELD_SIZE 20000 // how far from the middle a particle may get
@@ -101,7 +102,7 @@ MagicPuff* MagicSpawnPuff(void (*draw)(MagicPuff* puff)) {
 }
 
 void MagicUpdatePuffs(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     s32 count = 0;
     s32 i;
 

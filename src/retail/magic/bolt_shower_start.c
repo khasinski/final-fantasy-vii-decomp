@@ -17,5 +17,5 @@ void MagicStart(s32 targetMask, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBolt)];
     effect->caster = caster;
     effect->target = g_BattleHitActor;
-    BattleAkaoCommand(0x20, 0x40, 0x56);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, 0x40, 0x56);
 }

@@ -19,7 +19,7 @@ extern SVECTOR g_AlexPitVertices7[];
 extern SVECTOR g_AlexPitVertices8[];
 extern SVECTOR g_AlexPitVertices9[];
 extern SVECTOR g_AlexPitVertices10[];
-extern SpriteAnim g_AlexSmokeAnim;
+extern SpriteAnim g_MagicSmokeAnim;
 extern s32 g_AlexDebrisModel1[];
 extern s32 g_AlexDebrisModel2[];
 extern s32 g_AlexDebrisModel3[];
@@ -53,7 +53,7 @@ POLY_F4 g_MagicPitCover[2][4] = {
     },
 };
 AlexPitWork* g_MagicPitWork = (AlexPitWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSmokeDesc = {&g_AlexSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSmokeDesc = {&g_MagicSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 // not used
 void* g_MagicUnusedWork1 = (void*)getScratchAddr(0);
 ModelRenderDesc g_MagicDebrisModelDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
@@ -61,7 +61,7 @@ s32* g_MagicDebrisModels[3] = {g_AlexDebrisModel1, g_AlexDebrisModel2, g_AlexDeb
 AlexModelWork* g_MagicDebrisWork = (AlexModelWork*)getScratchAddr(0);
 // not used
 void* g_MagicUnusedWork2 = (void*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSmokeDesc2 = {&g_AlexSmokeAnim, {64, 64, 128, SPRITE_POLY_TRANS}, 0, 64};
+SpriteRenderDesc g_MagicSmokeDesc2 = {&g_MagicSmokeAnim, {64, 64, 128, SPRITE_POLY_TRANS}, 0, 64};
 SVECTOR g_MagicMouthPos = {0, -4200, 2500};
 AlexJetWork* g_MagicJetWork = (AlexJetWork*)getScratchAddr(0);
 SVECTOR g_MagicEyePos[2] = {{-200, -4200, 2500}, {200, -4200, 2500}};

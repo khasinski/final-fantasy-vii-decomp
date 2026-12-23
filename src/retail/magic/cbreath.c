@@ -17,6 +17,12 @@ typedef struct {
 } MagicBreathEffect;
 
 #define MOTE_FRAMES 25
+#define FLIGHT_FRAMES 20 // to the target
+#define TUBE_FRAMES 33
+#define TUBE_FADE_FRAMES 8
+#define RING_FRAMES 20
+#define HIT_FRAME 40
+#define BREATH_FRAMES 50
 
 extern MagicBreathEffect g_BattleEffectSlots[];
 extern u16 g_MagicTubeShade;
@@ -26,6 +32,7 @@ extern s16 g_MagicRingShade;
 extern ModelRenderDesc g_MagicRing;
 extern u16 g_MagicBreathAngle;
 
+// NULL when all are in use.
 MagicMote* MagicAddMote(void) {
     s16 i;
 
@@ -39,6 +46,7 @@ MagicMote* MagicAddMote(void) {
     return NULL;
 }
 
+// Single pixels on circles that open towards the target.
 void MagicDrawMotes(MagicBreathEffect* effect) {
     SVECTOR rotation;
     SVECTOR pos;
@@ -55,8 +63,12 @@ void MagicDrawMotes(MagicBreathEffect* effect) {
     RotMatrixYXZ(&rotation, &matrix);
     for (i = 0; i < MOTE_COUNT; i++) {
         if (g_MagicMotes[i].used != 0) {
-            pos.vx = (rcos(g_MagicMotes[i].angle) * g_MagicMotes[i].radius * g_MagicMotes[i].frame / 20 << 8) >> 20;
-            pos.vy = (rsin(g_MagicMotes[i].angle) * g_MagicMotes[i].radius * g_MagicMotes[i].frame / 20 << 8) >> 20;
+            pos.vx =
+                (rcos(g_MagicMotes[i].angle) * g_MagicMotes[i].radius * g_MagicMotes[i].frame / FLIGHT_FRAMES << 8) >>
+                20;
+            pos.vy =
+                (rsin(g_MagicMotes[i].angle) * g_MagicMotes[i].radius * g_MagicMotes[i].frame / FLIGHT_FRAMES << 8) >>
+                20;
             pos.vz = 0;
             ApplyMatrixSV(&matrix, &pos, &pos);
             pos.vx += effect->pos.vx + effect->velocity.vx * g_MagicMotes[i].frame;
@@ -68,7 +80,7 @@ void MagicDrawMotes(MagicBreathEffect* effect) {
             SetTile1(tile);
             setcode(tile, 0x6A);
             depth = RotTransPers(&pos, (long*)&tile->x0, &p, &flag);
-            if (g_MagicMotes[i].frame >= 17) {
+            if (g_MagicMotes[i].frame >= MOTE_FRAMES - 8) {
                 level = MOTE_FRAMES - g_MagicMotes[i].frame;
             } else {
                 level = 8;
@@ -93,7 +105,7 @@ void MagicUpdateMotes(void) {
         if (effect->turn != 0) {
             effect->turn += 8;
         }
-        if (effect->frame >= 1 && effect->frame < 20) {
+        if (effect->frame >= 1 && effect->frame < FLIGHT_FRAMES) {
             for (i = 0; i < 8; i++) {
                 mote = MagicAddMote();
                 if (mote != NULL) {
@@ -111,12 +123,13 @@ void MagicUpdateMotes(void) {
                 }
             }
         }
-        if (++effect->frame > 20 && count == 0) {
+        if (++effect->frame > FLIGHT_FRAMES && count == 0) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// The mist along the whole way.
 void MagicDrawTube(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
@@ -136,18 +149,19 @@ void MagicDrawTube(void) {
     g_MagicTube.color = g_MagicTubeShade * 16;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTube, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 8) {
+        if (effect->frame < TUBE_FADE_FRAMES) {
             g_MagicTubeShade++;
         }
         if (effect->frame >= 26) {
             g_MagicTubeShade--;
         }
-        if (++effect->frame == 33) {
+        if (++effect->frame == TUBE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Starts behind the target and comes back through it, sinking.
 void MagicDrawRing(void) {
     MATRIX view;
     VECTOR scale;
@@ -172,12 +186,13 @@ void MagicDrawRing(void) {
         if (effect->frame >= 13) {
             g_MagicRingShade++;
         }
-        if (++effect->frame == 20) {
+        if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// The breath on one target.
 void MagicUpdatePath(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
@@ -194,9 +209,9 @@ void MagicUpdatePath(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
         child->velocity.vy = 0;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         child->angle = g_MagicBreathAngle;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTube)];
         child->pos.vx = effect->pos.vx;
@@ -209,7 +224,7 @@ void MagicUpdatePath(void) {
         distance = SquareRoot0(delta.vx * delta.vx + delta.vz * delta.vz);
         child->turn = child->length = distance * 0x1500 / 2800;
     }
-    if (effect->frame == 20) {
+    if (effect->frame == FLIGHT_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->velocity.vx = (u32)(rsin((s16)g_MagicBreathAngle + 0x800) * 15) >> 11;
         child->velocity.vz = (u32)(rcos((s16)g_MagicBreathAngle + 0x800) * 15) >> 11;
@@ -217,11 +232,11 @@ void MagicUpdatePath(void) {
         child->pos.vy = effect->velocity.vy + 400;
         child->pos.vz = effect->velocity.vz - child->velocity.vz * 10;
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0x95, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x95, effect->target, AKAO_PAN_CENTER);
     }
-    if (effect->frame >= 37 && effect->frame < 44) {
+    if (effect->frame >= HIT_FRAME - 3 && effect->frame < HIT_FRAME + 4) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
@@ -230,7 +245,7 @@ void MagicUpdatePath(void) {
             child->pos.vz += rand() % 1000 - 500;
         }
     }
-    if (++effect->frame == 50) {
+    if (++effect->frame == BREATH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

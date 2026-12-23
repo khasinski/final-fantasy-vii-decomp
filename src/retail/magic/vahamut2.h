@@ -12,7 +12,7 @@ typedef struct {
 
 // The slot of every part of the effect
 typedef struct {
-    s16 state; // EFFECT_DONE ends the part; also the shape, or the frame of the parent at the birth
+    s16 startFrame; // EFFECT_DONE ends the part; also the shape, or the frame of the parent at the birth
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // the rotation of the light shafts
@@ -24,7 +24,7 @@ typedef struct {
 
 // The slot of a thin triangle of light
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rotation;
@@ -57,7 +57,7 @@ typedef struct {
 // How one face of the broken ground flies away
 typedef struct {
     s16 delay;
-    s16 state;
+    s16 startFrame;
     SVECTOR pos;
     SVECTOR velocity;
     SVECTOR rotation;
@@ -88,6 +88,18 @@ typedef struct {
 } Vahamut2SkyWork;
 
 #define GROUND_FACES 434
+
+// The ground with the fighters rises, climbs out of sight, flies in space and breaks; then everything falls back.
+#define RISE_FRAMES 45
+#define CLIMB_FRAMES 100
+#define SPACE_FRAMES 320
+#define BREAK_FRAMES 30
+#define FALL_FRAMES 40
+#define FLIGHT_FRAMES (RISE_FRAMES + CLIMB_FRAMES + SPACE_FRAMES)
+
+// The fall is not upright: it begins this far to the side.
+#define FALL_HEIGHT 20000
+#define FALL_WAY 5000
 #define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
 
 // Loads the matrix of a turned model at a point of the world into the GTE.
@@ -129,9 +141,9 @@ extern MATRIX g_MagicBeamMatrix;
 extern MATRIX g_MagicPlace;
 extern s32 g_MagicTargets;
 
-extern Vahamut2ScaleWork* g_MagicDomeWork;
-extern MATRIX g_MagicDomeMat;
-extern ModelRenderDesc g_MagicDomeModel;
+extern Vahamut2ScaleWork* g_MagicDiscWork;
+extern MATRIX g_MagicDiscMat;
+extern ModelRenderDesc g_MagicDiscModel;
 extern MATRIX g_MagicOverlayMat;
 extern ModelRenderDesc g_MagicOverlayModel;
 
@@ -148,7 +160,7 @@ void MagicSpawnSmoke(void);
 void MagicDrawGround(void);
 void MagicSpawnDust(void);
 void MagicSpawnRocks(void);
-void MagicDrawFlareDome(void);
+void MagicDrawFlareDisc(void);
 void MagicDrawFlareOverlay(void);
 void MagicDrawFlares(void);
 void MagicSpawnShafts(void);

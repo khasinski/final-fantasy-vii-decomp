@@ -7,7 +7,7 @@ extern s32 g_MagicActive;
 void MagicUpdateScene(void);
 
 void MagicBeginAnimation(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].scene.startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)].scene.step = 0;
@@ -22,5 +22,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicHitTargets = targets;
     g_MagicActive = g_MagicCloudsLeft = 1;
-    BattleAkaoCommand(0x21, 0x40, 0x127, 0x128);
+    BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x127, 0x128);
 }

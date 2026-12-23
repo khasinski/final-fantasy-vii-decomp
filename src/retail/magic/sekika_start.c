@@ -18,13 +18,13 @@ void MagicAttachTarget(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 10);
-    BattlePlaySoundAtActor(0x62, caster, 0x40);
+    BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
     MagicInitShards();
 }

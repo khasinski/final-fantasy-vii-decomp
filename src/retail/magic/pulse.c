@@ -10,24 +10,18 @@
 #define PULSE_GROWTH 600
 #endif
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicPulseEffect;
-
-extern MagicPulseEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicPulseRotation;
 extern ModelRenderDesc g_MagicPulseModel;
 
-// A ring that grows and fades to black.
+// A model that faces the camera and widens around a target while it fades, as the attack reaches this target.
+// Used by daionpa, jammer, jammer2, sekika and toboe; pulse_16.c is for triangle.
 void MagicDrawPulse(void) {
     MATRIX transform;
     MATRIX rotation;
     s32 flag;
     s16 i;
-    MagicPulseEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     for (i = 0; i < 3; i++) {
         transform.m[0][i] = transform.m[1][i] = transform.m[2][i] = 0;

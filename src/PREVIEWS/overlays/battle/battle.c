@@ -55,6 +55,9 @@ s32 g_BattleCmdOpcodeOffs[38];
 u8 g_BattlePartyIDs[8];
 SavePartyMember g_BattleSquareSavedMember;
 s32 g_BattleStartMessage;
+#ifdef RETAIL
+s32 g_BattleMimedActionsLeft; // the turn ends after the last of them
+#endif
 
 // Entry point of the overlay
 void BATTLE_Main(void) {
@@ -76,6 +79,9 @@ void BATTLE_Main(void) {
 
     sceneId = g_BattleParams.sceneId;
     g_EngineErrorCode = -1;
+#ifdef RETAIL
+    g_BattleMimedActionsLeft = 0;
+#endif
     g_BattleData.flags = g_BattleParams.mode;
     battleCount = 0;
 
@@ -191,7 +197,7 @@ void BATTLE_Main(void) {
             if ((g_BattleData.flags & EVENT_BATTLE_COUNTDOWN) && !Savemap.countdown_timer_seconds) {
                 g_BattleState.cycleFlags |= BATTLE_END_TIME_OUT | BATTLE_END_SIDE_GONE;
                 g_BattleParams.mode |= EVENT_BATTLE_COUNTDOWN;
-                g_BattleData.activeEncounter.setup.flags &= ~SETUP_NO_VICTORY_POSE;
+                g_BattleData.activeEncounter.setup.flags &= ~SETUP_VICTORY_POSE;
             }
 
             if ((g_BattleState.setupFlags & BATTLE_MODE_KEEP_ENEMY_HP) &&
@@ -348,8 +354,16 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     SysIncSeedForRandom();
 
     if (entry->priority >= PRIORITY_AI) {
+#ifdef RETAIL
+        g_BattleWork.attackerUnitMask = 1 << entry->unitSlot;
+    }
+
+    g_BattleState.lastActionCmdIndex = entry->cmdIndex & CMD_INDEX_MASK;
+    g_BattleState.lastActionRelIndex = entry->attackIndex;
+#else
         g_BattleWork.attackerUnitMask = 0;
     }
+#endif
 
     if (entry->priority) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -440,13 +454,21 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
         BattleSetEnabledMagicIndex(unitSlot);
 
         cmdMenu = g_ActiveCharacters[unitSlot].commandMenu;
+#ifdef RETAIL
+        // A mimed command has nothing to pay
+        if (!(g_CurrentAction->actionFlags & ACTION_MIMED))
+#endif
         for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
             if (cmdMenu[i].id != g_CurrentAction->queuedCmdIndex) {
                 continue;
             }
 
+#ifdef RETAIL
+            if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT) {
+#else
             if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT &&
                 !(g_CurrentAction->actionFlags & ACTION_MIMED)) {
+#endif
                 g_CurrentAction->materiaEffects = cmdMenu[i].materiaEffectFlags;
             }
 
@@ -616,6 +638,14 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
 
     BattleCheckAllLucky7s();
 
+#ifdef RETAIL
+    // The turn ends with the last of the mimed actions
+    if (g_BattleMimedActionsLeft) {
+        g_BattleMimedActionsLeft--;
+        return;
+    }
+
+#endif
     if (entry->priority < PRIORITY_FOLLOW_UP) {
         g_BattleWork.turn[unitSlot].turnCount++;
     }

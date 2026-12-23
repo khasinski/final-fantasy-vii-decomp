@@ -13,10 +13,16 @@ u8* KawaiCreatePartPackets(FieldModelPart* part, u8* nextFree, s32 relocate, s32
 void KawaiScaleModel(FieldModel* model, s16 scale, s32 force);
 void KawaiScaleVertices(FieldModelPart* part, s16 scale, s32 force);
 void KawaiScaleAnimationTranslations(FieldModelAnimation* animation, s16 scale, s32 force);
-s32 KawaiLightModel(FieldModel* model, u8* light);
+// params: red, green and blue as s16, then KAWAI_LIGHT_ALL to light also the packets that are in no ordering table.
+#define KAWAI_LIGHT_ALL 1
+s32 KawaiLightModel(FieldModel* model, u8* params);
 void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b);
 
 void KawaiDrawModel(FieldModel* model);
+// The first word of the scratchpad tells KawaiBuildBoneMatrices what to apply besides the rotation of the bones:
+// the translations of the animation, and the place and rotation of the model.
+#define KAWAI_MOVE_BONES 1
+#define KAWAI_PLACE_MODEL 2
 void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* matrix, s32 animationId, s32 frame);
 
 #endif

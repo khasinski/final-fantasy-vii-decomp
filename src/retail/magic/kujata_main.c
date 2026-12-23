@@ -3,16 +3,11 @@
 
 #define KUJATA_ACTOR 3 // the model of the summon
 
-typedef union {
-    EffectModelStartEvent start;
-    LoadFileEvent load;
-} KujataEvent;
-
 // The whole summon, one act after another.
 void MagicUpdateAttack(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
-    KujataEvent* event;
+    BattleEvent* event;
     s32* parts;
     s32 frame;
     s32 i;
@@ -36,7 +31,7 @@ void MagicUpdateAttack(void) {
                 BattleEffectRegister(MagicSpawnFlashStars);
             }
             if (frame == 5) {
-                BattleAkaoCommand(0x22, 0x40, 0x26F, 0x270, 0x271);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x26F, 0x270, 0x271);
             }
         } else if ((frame -= 10) < 35) {
             if (frame == 0) {
@@ -50,7 +45,7 @@ void MagicUpdateAttack(void) {
         } else if ((frame -= 30) < 20) {
             if (frame == 10) {
                 BattleEffectRegister(MagicSpawnIceShards);
-                BattleAkaoCommand(0x22, 0x40, 0x272, 0x273, 0x274);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x272, 0x273, 0x274);
             }
             if (frame == 15) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIceBurst)];
@@ -82,12 +77,12 @@ void MagicUpdateAttack(void) {
                 BattleEffectRegister(MagicDrawSmoke);
             }
             if (frame == 0) {
-                event = (KujataEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->load.file = 4;
-                event->load.buffer = g_MagicTimData;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = 4;
+                event->buffer = g_MagicTimData;
             }
             if (frame == 15) {
-                BattleAkaoCommand(0x22, 0x40, 0x275, 0x276, 0x277);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x275, 0x276, 0x277);
             }
         } else if ((frame -= 25) < 25) {
             if (frame == 24) {
@@ -104,14 +99,14 @@ void MagicUpdateAttack(void) {
                 BattleEffectRegister(MagicSpawnBolts);
             }
             if (frame == 14) {
-                event = (KujataEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 SetRotMatrix(&g_MagicPlace);
                 SetTransMatrix(&g_MagicPlace);
                 RotTrans(&g_MagicBodyStart, &g_MagicBodyStartWork->pos, &g_MagicBodyStartWork->flag);
-                event->start.Pos.vx = g_MagicBodyStartWork->pos.vx;
-                event->start.Pos.vy = g_MagicBodyStartWork->pos.vy;
-                event->start.Pos.vz = g_MagicBodyStartWork->pos.vz;
-                event->start.RotY = g_MagicPlaceAngle.vy + 0x800;
+                event->pos.vx = g_MagicBodyStartWork->pos.vx;
+                event->pos.vy = g_MagicBodyStartWork->pos.vy;
+                event->pos.vz = g_MagicBodyStartWork->pos.vz;
+                event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
                 g_BattleModels[KUJATA_ACTOR].scale = 0xD00;
             }
         } else if ((frame -= 15) < 30) {
@@ -126,7 +121,7 @@ void MagicUpdateAttack(void) {
             }
             if (frame == 8) {
                 MagicSpawnShake(120, 0, 20, 10);
-                BattleAkaoCommand(0x22, 0x40, 0x278, 0x279, 0x27A);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x278, 0x279, 0x27A);
             }
         }
 
@@ -134,7 +129,7 @@ void MagicUpdateAttack(void) {
         frame -= 45;
         if (frame < 30) {
             if (frame == 0) {
-                for (i = 0; i < 10; i++) {
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                     if ((g_MagicTargetMask >> i) & 1) {
                         BattleQueueTargetImpact(i);
                     }
@@ -145,7 +140,7 @@ void MagicUpdateAttack(void) {
             }
         } else {
             g_BattleStageHideFlags = 0;
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }

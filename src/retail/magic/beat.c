@@ -1,12 +1,26 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "beat.h"
+#include "effect_prims.h"
 
 // The value on the way from one to the other, after some of the frames.
 #define LERP(from, to, frame, frames) ((from) + ((to) - (from)) * (frame) / (frames))
 
+// Of the ring
 #define FADE_IN 15
 #define SHINE 25
 #define FADE_OUT 15
+
+// Of a spark
+#define SPARK_FADE_FRAMES 5
+#define SPARK_FALL_FRAMES 25
+
+#define SPARK_SPAWN_FRAMES 10
+#define SPIRAL_FRAMES 20
+#define DUST_COUNT 20
+
+// Of the whole effect
+#define LIGHT_FRAME 56
+#define HIT_FRAME 97
 
 typedef struct {
     MATRIX matrix;
@@ -29,6 +43,7 @@ extern SpriteRenderDesc g_MagicDust;
 extern SpriteRenderDesc g_MagicSmoke;
 extern MagicDustWork* g_MagicDustWork;
 
+// A ring of light on the target, on a darker stage.
 void MagicDrawRing(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -57,27 +72,28 @@ void MagicDrawRing(void) {
     }
 }
 
+// Drops from above onto the target while it turns.
 void MagicDrawSpark(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 size;
 
-    if (frame < 5) {
-        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = LERP(0, 0x80, frame, 5);
+    if (frame < SPARK_FADE_FRAMES) {
+        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = LERP(0, 0x80, frame, SPARK_FADE_FRAMES);
         size = effect->size;
-    } else if ((frame -= 5) < 20) {
-        *(s32*)&g_MagicSpark.color = 0x2E808080;
+    } else if ((frame -= SPARK_FADE_FRAMES) < SPARK_FALL_FRAMES - SPARK_FADE_FRAMES) {
+        *(s32*)&g_MagicSpark.color = FT4_GREY_TRANS;
         size = effect->size;
-    } else if ((frame -= 20) < 5) {
-        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = LERP(0x80, 0, frame, 5);
-        size = LERP(effect->size, 0, frame, 5);
+    } else if ((frame -= SPARK_FALL_FRAMES - SPARK_FADE_FRAMES) < SPARK_FADE_FRAMES) {
+        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = LERP(0x80, 0, frame, SPARK_FADE_FRAMES);
+        size = LERP(effect->size, 0, frame, SPARK_FADE_FRAMES);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
     g_MagicSparkWork->rotation.vx = 0;
     g_MagicSparkWork->rotation.vy = 0;
-    g_MagicSparkWork->rotation.vz = effect->roll;
+    g_MagicSparkWork->rotation.vz = effect->u.turn.roll;
     RotMatrixYXZ(&g_MagicSparkWork->rotation, &g_MagicSparkWork->matrix);
     g_MagicSparkWork->scale.vx = g_MagicSparkWork->scale.vy = g_MagicSparkWork->scale.vz = size;
     ScaleMatrix(&g_MagicSparkWork->matrix, &g_MagicSparkWork->scale);
@@ -86,9 +102,9 @@ void MagicDrawSpark(void) {
     SetTransMatrix(&g_MagicSparkWork->matrix);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 25) {
+        if (effect->frame < SPARK_FALL_FRAMES) {
             effect->pos.vy += 75;
-            effect->roll += 0x80;
+            effect->u.turn.roll += 0x80;
         }
         effect->frame++;
     }
@@ -104,20 +120,21 @@ void MagicSpawnSparks(void) {
     }
     for (i = 0; i < 1; i++) {
         spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
-        spark->startFrame = 10 - effect->frame;
+        spark->startFrame = SPARK_SPAWN_FRAMES - effect->frame;
         BattleGetPartPosition(effect->startFrame, rand() % g_BattleModels[effect->startFrame].numBones, &spark->pos);
         spark->pos.vx += rand() % 200 - 100;
         spark->pos.vy += rand() % 200 - 1975;
         spark->pos.vz += rand() % 200 - 100;
-        spark->roll = rand() & 0xFFF;
+        spark->u.turn.roll = rand() & 0xFFF;
         spark->size = rand() % 1024 + 0x400;
         spark->depth = effect->depth;
     }
-    if (++effect->frame >= 10) {
+    if (++effect->frame >= SPARK_SPAWN_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
 
+// Thrown up where the target is hit.
 void MagicDrawDust(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
 
@@ -130,12 +147,12 @@ void MagicDrawDust(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        effect->pos.vx += effect->velocityX;
-        effect->pos.vy += effect->angle;
-        effect->pos.vz += effect->roll;
-        effect->velocityX = effect->velocityX * 3 >> 2;
-        effect->angle = (effect->angle * 7 >> 3) + 30;
-        effect->roll = effect->roll * 3 >> 2;
+        effect->pos.vx += effect->u.velocity.vx;
+        effect->pos.vy += effect->u.velocity.vy;
+        effect->pos.vz += effect->u.velocity.vz;
+        effect->u.velocity.vx = effect->u.velocity.vx * 3 >> 2;
+        effect->u.velocity.vy = (effect->u.velocity.vy * 7 >> 3) + 30;
+        effect->u.velocity.vz = effect->u.velocity.vz * 3 >> 2;
     }
 }
 
@@ -163,18 +180,19 @@ void MagicUpdateSpiral(void) {
     }
     smoke = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
     smoke->startFrame = effect->frame & 1;
-    smoke->pos.vx = effect->pos.vx + ((rsin(effect->angle) * effect->depth) >> 12);
+    smoke->pos.vx = effect->pos.vx + ((rsin(effect->u.turn.angle) * effect->depth) >> 12);
     smoke->pos.vy = effect->pos.vy + rand() % 100 - 50;
-    smoke->pos.vz = effect->pos.vz + ((rcos(effect->angle) * effect->depth) >> 12);
+    smoke->pos.vz = effect->pos.vz + ((rcos(effect->u.turn.angle) * effect->depth) >> 12);
     smoke->size = rand() % 4096 + 0x1000;
     smoke->depth = -(smoke->size * 16) >> 9;
     effect->pos.vy -= 40;
-    effect->angle += 0x280;
-    if (++effect->frame >= 20) {
+    effect->u.turn.angle += 0x280;
+    if (++effect->frame >= SPIRAL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
 
+// The effect on one target.
 void MagicUpdateLight(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     MagicLightEffect* child;
@@ -183,20 +201,20 @@ void MagicUpdateLight(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 56) {
+    if (effect->frame == LIGHT_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->pos.vz;
         child->depth = effect->depth;
     }
-    if (effect->frame == 56) {
+    if (effect->frame == LIGHT_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnSparks)];
         child->startFrame = effect->startFrame;
         child->depth = effect->depth;
     }
-    if (effect->frame == 97) {
-        for (i = 0; i < 20; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < DUST_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
             child->pos = effect->pos;
             g_MagicDustWork->vector.vx = 0;
@@ -206,7 +224,7 @@ void MagicUpdateLight(void) {
             g_MagicDustWork->vector.vx = rand() % 200 + 300;
             g_MagicDustWork->vector.vy = 0;
             g_MagicDustWork->vector.vz = 0;
-            ApplyMatrixSV(&g_MagicDustWork->matrix, &g_MagicDustWork->vector, (SVECTOR*)&child->velocityX);
+            ApplyMatrixSV(&g_MagicDustWork->matrix, &g_MagicDustWork->vector, &child->u.velocity);
         }
         BattleQueueTargetImpact(effect->startFrame);
         effect->startFrame = EFFECT_DONE;
@@ -229,9 +247,9 @@ void MagicUpdateSounds(void) {
         return;
     }
     if (effect->frame == 5) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x15);
-    } else if (effect->frame == 56) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x11E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x15);
+    } else if (effect->frame == LIGHT_FRAME) {
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x11E);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

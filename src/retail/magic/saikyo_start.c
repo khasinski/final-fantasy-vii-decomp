@@ -6,7 +6,7 @@ extern s16 g_MagicTargets;
 void MagicUpdateAttack(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;
     MagicWaveEffect* child;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {
@@ -21,7 +21,7 @@ void MagicUpdateAttack(void) {
         child->pos.vx = 0;
         child->pos.vy = -1200;
         child->pos.vz = 0;
-        BattlePlaySoundAtActor(0x164, -1, 0x40);
+        BattlePlaySoundAtActor(0x164, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 12) {
         BattleEffectRegister(MagicDrawFlare);
@@ -30,7 +30,7 @@ void MagicUpdateAttack(void) {
         BattleFixedPointRampUpdateInit(0, 16);
     }
     if (effect->frame == 40) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

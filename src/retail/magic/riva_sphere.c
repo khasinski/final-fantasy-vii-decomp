@@ -13,7 +13,7 @@ void* BattleModelAddPrims2(MovedModelRenderDesc* desc, u_long** ot, int otLen, v
 void MagicDrawSphere(void) {
     MATRIX matrix;
     VECTOR scale;
-    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = CURRENT_EFFECT;
     s16 color;
     s32 i;
 

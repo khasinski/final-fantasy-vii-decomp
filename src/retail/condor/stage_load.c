@@ -1,16 +1,37 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "align.h"
 
-#define CONDOR_FILE 0x801B0000 // where files are unpacked first
-#define CONDOR_CAMERA 0x8018FF80
+
+typedef struct {
+    /* 0x00 */ MATRIX view;
+    /* 0x20 */ s32 pad20;
+    /* 0x24 */ s16 screenDist;
+} CondorCamera;
+
+#define CONDOR_CAMERA ((CondorCamera*)0x8018FF80)
 
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
 
+// The parts of the stage file.
+enum CondorStagePart { CONDOR_STAGE_CAMERA = 0, CONDOR_STAGE_GROUND = 2, CONDOR_STAGE_SHAPES = 3 };
+
+// The parts of the screen file. The offsets before them belong to the sounds.
+enum CondorScreenPart {
+    CONDOR_SCREEN_FRAMES = 5,
+    CONDOR_SCREEN_PANELS = 6,
+    CONDOR_SCREEN_EXPLOSIONS = 7,
+    CONDOR_SCREEN_TEXTS = 8,
+    CONDOR_SCREEN_DIGITS = 9,
+    CONDOR_SCREEN_MORE_TEXTS = 10,
+    CONDOR_SCREEN_PORTRAITS = 11
+};
+
+// Extends the sign of a half-word by hand and moves it so that the map has no numbers below 0.
 static inline s32 CondorMapCoord(s16 v) {
     s32 w;
 
     if (v & 0x8000) {
-        w = (s16)v;
+        w = (s16)(v | 0xFFFF0000);
     } else {
         w = v;
     }
@@ -55,23 +76,20 @@ static inline s32 CondorMax3(s16 a, s16 b, s16 c) {
     return r;
 }
 
-// The box around a triangle on the map.
+// The box around a triangle on the map. The original stores the zeros of the two short vectors, as in
+// CondorDrawUnits, and never loads them. Only the size of the frame shows the unused variables.
 void CondorSetNavBounds(CondorNavTri* tri) {
     MATRIX unusedMatrix[2];
     VECTOR unusedVector;
-    SVECTOR unusedFrom;
-    SVECTOR unusedTo;
+    SVECTOR angle;
+    SVECTOR offset;
     s32 unused[10];
     s16 a;
     s16 b;
     s16 c;
 
-    unusedFrom.vx = 0;
-    unusedFrom.vy = 0;
-    unusedFrom.vz = 0;
-    unusedTo.vx = 0;
-    unusedTo.vy = 0;
-    unusedTo.vz = 0;
+    setVector(&angle, 0, 0, 0);
+    setVector(&offset, 0, 0, 0);
     a = CondorMapCoord(tri->corners[0].vx);
     b = CondorMapCoord(tri->corners[1].vx);
     c = CondorMapCoord(tri->corners[2].vx);
@@ -158,46 +176,38 @@ void CondorLoadNav(CondorNavFile* file, CondorNav* nav) {
 
 // The start of a part of the file, whose offsets are at its beginning.
 static inline u8* CondorFilePart(s32 offset) {
-    if (offset & 3) {
-        offset &= ~3;
-        offset += 4;
-    }
-    return (u8*)(offset + CONDOR_FILE);
+    return (u8*)(CondorAlign(offset) + CONDOR_FILE);
 }
 
-// Loads what is the same in every battle and sets up the camera.
-void CondorLoadStageAssets(s32 x, s32 y, s32 unused) {
+// Loads the pictures and the sounds, and sets up the camera.
+void CondorLoadStageAssets(s32 x, s32 y, s32 one) {
     g_CondorPadHeld = 0;
     InitGeom();
     SetGeomOffset(x, y);
-    CondorLoadFileLzs(0, 0x80, (u_long*)CONDOR_FILE);
-    bcopy(CondorFilePart(g_CondorFileOffsets[0]), (u8*)CONDOR_CAMERA, 0x80);
-    g_CondorViewMatrix = *(MATRIX*)CONDOR_CAMERA;
-    g_CondorCurZ = *(s16*)(CONDOR_CAMERA + 0x24);
-    SetGeomScreen(g_CondorCurZ);
+    CondorLoadFileLzs(CONDOR_FILE_STAGE, 0x80, (u_long*)CONDOR_FILE);
+    bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_CAMERA]), (u8*)CONDOR_CAMERA, 0x80);
+    g_CondorViewMatrix = CONDOR_CAMERA->view;
+    g_CondorScreenDist = CONDOR_CAMERA->screenDist;
+    SetGeomScreen(g_CondorScreenDist);
     SetRotMatrix(&g_CondorViewMatrix);
     SetTransMatrix(&g_CondorViewMatrix);
-    g_CondorMapAngle.vx = 0x46;
-    g_CondorMapAngle.vy = 0;
-    g_CondorMapAngle.vz = 0;
-    g_CondorBgTrans.vx = 0;
-    g_CondorBgTrans.vy = 0;
-    g_CondorBgTrans.vz = 0;
-    RotMatrix(&g_CondorMapAngle, &g_CondorMapMatrix);
+    setVector(&g_CondorViewAngle, 0x46, 0, 0);
+    setVector(&g_CondorBgTrans, 0, 0, 0);
+    RotMatrix(&g_CondorViewAngle, &g_CondorMapMatrix);
     TransMatrix(&g_CondorMapMatrix, &g_CondorBgTrans);
     MulMatrix2(&g_CondorMapMatrix, &g_CondorViewMatrix);
     SetRotMatrix(&g_CondorViewMatrix);
     SetTransMatrix(&g_CondorViewMatrix);
     CondorLoadMapVram(320, 0, 0, 496);
-    CondorLoadFileLzs(3, 0x40000, (u_long*)CONDOR_FILE);
+    CondorLoadFileLzs(CONDOR_FILE_SCREEN, 0x40000, (u_long*)CONDOR_FILE);
     bcopy((u8*)CONDOR_FILE, (u8*)CONDOR_SOUNDS, 0x8000);
-    CondorLoadTimImage(g_CondorFileOffsets[5], 896, 0, 896, 240);
-    CondorLoadTimImage(g_CondorFileOffsets[6], 960, 0, 960, 240);
-    CondorLoadTimImage(g_CondorFileOffsets[7], 832, 0, 832, 240);
-    bcopy(CondorFilePart(g_CondorFileOffsets[8]), (u8*)0x80190000, 0x8000);
-    bcopy(CondorFilePart(g_CondorFileOffsets[9]), (u8*)0x80198000, 0x8000);
-    bcopy(CondorFilePart(g_CondorFileOffsets[10]), (u8*)0x801A0000, 0x8000);
-    bcopy(CondorFilePart(g_CondorFileOffsets[11]), (u8*)0x801A8000, 0x8000);
+    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_FRAMES], 896, 0, 896, 240);
+    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_PANELS], 960, 0, 960, 240);
+    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_EXPLOSIONS], 832, 0, 832, 240);
+    bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_TEXTS]), (u8*)CONDOR_TEXT_FILE, 0x8000);
+    bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_DIGITS]), (u8*)CONDOR_DIGIT_FILE, 0x8000);
+    bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_MORE_TEXTS]), (u8*)CONDOR_MORE_TEXT_FILE, 0x8000);
+    bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_PORTRAITS]), (u8*)CONDOR_PORTRAIT_FILE, 0x8000);
 }
 
 #ifdef CONDOR_WIDE_TEXT
@@ -212,13 +222,10 @@ static inline void CondorUploadNoName(void) {
     text = CONDOR_NO_NAME;
     for (row = 0; row < 16; row++) {
         for (col = 0; col < 11; col++) {
-            g_CondorImage[out++] = *(u32*)(text * 2048 + row * 128 + col * 4 + (s32)CONDOR_TEXTS);
+            g_CondorImage[out++] = CONDOR_TEXTS[text][row][col];
         }
     }
-    g_CondorNameRect.x = 0x3AA;
-    g_CondorNameRect.y = 19;
-    g_CondorNameRect.w = 22;
-    g_CondorNameRect.h = 16;
+    setRECT(&g_CondorNameRect, 0x3AA, 19, 22, 16);
     LoadImage(&g_CondorNameRect, g_CondorImage);
     DrawSync(0);
 }
@@ -226,16 +233,33 @@ static inline void CondorUploadNoName(void) {
 
 // Loads the units, the ground and the models of the units.
 void CondorInitStageUnits(void) {
-    u8 tops[24] = {0, 40, 40, 44, 40, 20, 28, 44, 44, 0, 0, 0, 40, 40, 20, 20, 48, 38, 30, 40, 20, 20, 20, 20};
+    // The height of the arrow over each kind of unit
+    u8 tops[24] = {
+        [CONDOR_FIGHTER] = 40,
+        [CONDOR_ATTACKER] = 40,
+        [CONDOR_DEFENDER] = 44,
+        [CONDOR_SHOOTER] = 40,
+        [CONDOR_STONER] = 20,
+        [CONDOR_TRISTONER] = 28,
+        [CONDOR_CATAPULT] = 44,
+        [CONDOR_FIRE_CATAPULT] = 44,
+        [CONDOR_REPAIRER] = 40,
+        [CONDOR_WORKER] = 40, 20, 20,
+        [CONDOR_COMMANDER] = 48,
+        [CONDOR_WYVERN] = 38,
+        [CONDOR_BEAST] = 30,
+        [CONDOR_BARBARIAN] = 40, 20, 20, 20, 20,
+    };
     u32 i;
 
     for (i = 0; i < 24; i++) {
         g_CondorUnitTops[i] = tops[i];
     }
-    CondorLoadFile(4, 0x10000, (u_long*)CONDOR_DATA);
-    CondorLoadFileLzs(0, 0x40000, (u_long*)CONDOR_FILE);
-    CondorLoadNav((CondorNavFile*)CondorFilePart(g_CondorFileOffsets[2]), (CondorNav*)g_CondorNavTris);
-    bcopy(CondorFilePart(g_CondorFileOffsets[3]), (u8*)CONDOR_FILE, 0x40000);
+    CondorLoadFile(CONDOR_FILE_DATA, 0x10000, (u_long*)CONDOR_DATA);
+    CondorLoadFileLzs(CONDOR_FILE_STAGE, 0x40000, (u_long*)CONDOR_FILE);
+    CondorLoadNav((CondorNavFile*)CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_GROUND]),
+                  (CondorNav*)g_CondorNavTris);
+    bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_SHAPES]), (u8*)CONDOR_FILE, 0x40000);
 #ifdef CONDOR_WIDE_TEXT
     CondorUploadNoName();
 #endif
@@ -250,19 +274,13 @@ s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY) {
     size = 0;
 
     if (tim.paddr != NULL) {
-        g_CondorUploadRect.x = x;
-        g_CondorUploadRect.y = y;
-        g_CondorUploadRect.w = tim.prect->w;
-        g_CondorUploadRect.h = tim.prect->h;
+        setRECT(&g_CondorUploadRect, x, y, tim.prect->w, tim.prect->h);
         LoadImage(&g_CondorUploadRect, tim.paddr);
         size = tim.prect->w | (tim.prect->h << 16);
     }
 
     if (tim.caddr != NULL) {
-        g_CondorUploadRect.x = clutX;
-        g_CondorUploadRect.y = clutY;
-        g_CondorUploadRect.w = tim.crect->w;
-        g_CondorUploadRect.h = tim.crect->h;
+        setRECT(&g_CondorUploadRect, clutX, clutY, tim.crect->w, tim.crect->h);
         LoadImage(&g_CondorUploadRect, tim.caddr);
     }
 
@@ -271,58 +289,46 @@ s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY) {
 }
 
 s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
-    u32 unused[6];
+    TIM_IMAGE unused; // the frame of the original has room for one, as in CondorLoadTimImage
 
-    CondorLoadFileLzs(1, 0x48000, (u_long*)CONDOR_FILE);
+    CondorLoadFileLzs(CONDOR_FILE_MAP_LEFT, 0x48000, (u_long*)CONDOR_FILE);
 
-    g_CondorUploadRect.x = clutX;
-    g_CondorUploadRect.y = clutY;
-    g_CondorUploadRect.w = 0x100;
-    g_CondorUploadRect.h = 1;
-    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + 0x14));
+    setRECT(&g_CondorUploadRect, clutX, clutY, 0x100, 1);
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + CONDOR_CLUT));
     DrawSync(0);
 
-    g_CondorUploadRect.x = clutX;
-    g_CondorUploadRect.y = clutY + 8;
-    g_CondorUploadRect.w = 0x100;
-    g_CondorUploadRect.h = 1;
-    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + 0x14));
+    setRECT(&g_CondorUploadRect, clutX, clutY + 8, 0x100, 1);
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + CONDOR_CLUT));
     DrawSync(0);
 
-    g_CondorUploadRect.x = x;
-    g_CondorUploadRect.y = y;
-    g_CondorUploadRect.w = 0x100;
-    g_CondorUploadRect.h = 0x200;
-    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + 0x220));
+    setRECT(&g_CondorUploadRect, x, y, 0x100, 0x200);
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + CONDOR_PIXELS));
     DrawSync(0);
 
-    CondorLoadFileLzs(2, 0x48000, (u_long*)CONDOR_FILE);
+    CondorLoadFileLzs(CONDOR_FILE_MAP_RIGHT, 0x48000, (u_long*)CONDOR_FILE);
 
-    g_CondorUploadRect.x = x + 0x100;
-    g_CondorUploadRect.y = y;
-    g_CondorUploadRect.w = 0x100;
-    g_CondorUploadRect.h = 0x200;
+    setRECT(&g_CondorUploadRect, x + 0x100, y, 0x100, 0x200);
     LoadImage(&g_CondorUploadRect, (u_long*)CONDOR_FILE);
     DrawSync(0);
 
-    CondorLoadFileLzs(5, 0x130000, (u_long*)0x80168000);
+    CondorLoadFileLzs(CONDOR_FILE_HELP, 0x130000, (u_long*)CONDOR_HELP_PICTURE);
 
-    g_CondorUploadRect.x = 0;
-    g_CondorUploadRect.y = 0x1F1;
-    g_CondorUploadRect.w = 0x100;
-    g_CondorUploadRect.h = 1;
-    LoadImage(&g_CondorUploadRect, (u_long*)0x80168014);
+    setRECT(&g_CondorUploadRect, 0, 0x1F1, 0x100, 1);
+    LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_CLUT));
     DrawSync(0);
 
     return 0;
 }
 
+// Reads a file and waits for it. The size is not used. The original adds 1 to the address of the row for its second
+// number: two indexes, a struct or a pointer to the row give other code.
 void CondorLoadFile(s32 index, s32 size, u_long* dst) {
     SystemLoadFileBySector(*g_CondorFiles[index], *(g_CondorFiles[index] + 1), dst, CondorFileLoaded);
     while (SystemCdromReadChain() != 0) {
     }
 }
 
+// The same for a packed file.
 void CondorLoadFileLzs(s32 index, s32 size, u_long* dst) {
     SysCdromStartLoadLzs(*g_CondorFiles[index], *(g_CondorFiles[index] + 1), dst, CondorFileLoaded);
     while (SystemCdromReadChain() != 0) {

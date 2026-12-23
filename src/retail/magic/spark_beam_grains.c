@@ -24,9 +24,9 @@ void MagicDrawSparks(MagicBeamEffect* effect) {
     matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
     for (i = 0; i < SPARK_COUNT; i++) {
         if (g_MagicSparks[i].active != 0) {
-            pos.vx = rcos(g_MagicSparks[i].angle) * g_MagicSparks[i].radius * g_MagicSparks[i].frame / 20 *
+            pos.vx = rcos(g_MagicSparks[i].angle) * g_MagicSparks[i].radius * g_MagicSparks[i].frame / FLIGHT_FRAMES *
                 (effect->growth + 0x100) >> 20;
-            pos.vy = rsin(g_MagicSparks[i].angle) * g_MagicSparks[i].radius * g_MagicSparks[i].frame / 20 *
+            pos.vy = rsin(g_MagicSparks[i].angle) * g_MagicSparks[i].radius * g_MagicSparks[i].frame / FLIGHT_FRAMES *
                 (effect->growth + 0x100) >> 20;
             pos.vz = 0;
             SetRotMatrix(&matrix);
@@ -39,9 +39,9 @@ void MagicDrawSparks(MagicBeamEffect* effect) {
             SetTransMatrix(&g_BattleWorldView.m);
             tile = g_MagicPrimBuffer;
             SetTile1(tile);
-            tile->code = 0x6A;
+            tile->code = 0x6A; // TILE_1, semi-transparent
             otz = RotTransPers(&pos, (s32*)&tile->x0, &p, &flag);
-            level = g_MagicSparks[i].frame >= 17 ? 25 - g_MagicSparks[i].frame : 8;
+            level = g_MagicSparks[i].frame >= 17 ? SPARK_FRAMES - g_MagicSparks[i].frame : 8;
             setRGB0(tile, level * SPARK_BRIGHTNESS, level * SPARK_BRIGHTNESS, 0);
             AddPrim(&g_cDb->ot[otz >> 2], tile);
             g_MagicPrimBuffer = tile + 1;
@@ -76,7 +76,7 @@ void MagicUpdateSparks(void) {
         if (g_MagicSparks[i].active) {
             g_MagicSparks[i].angle -= 128;
             count++;
-            if (++g_MagicSparks[i].frame == 25) {
+            if (++g_MagicSparks[i].frame == SPARK_FRAMES) {
                 g_MagicSparks[i].active = 0;
             }
         }

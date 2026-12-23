@@ -17,8 +17,6 @@ typedef struct {
     s32 pad1C;
 } MagicQuakeEffect;
 
-#define GROUND_DESC ((ModelRenderDesc*)0x1F800000)
-#define ACTOR_COUNT 10
 #define BREAK_FRAME 32
 #define CLAMP_SCALE(value) ((value) >= 0 ? (value) > 0x1000 ? 0x1000 : (value) : 0)
 
@@ -58,13 +56,13 @@ void MagicDrawBreakingGround(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        GROUND_DESC->model = g_MagicGroundModel;
-        GROUND_DESC->flags = 0;
-        GROUND_DESC->uvOffset = 0;
-        GROUND_DESC->color = 0x80;
-        GROUND_DESC->tpage = 0;
-        GROUND_DESC->clut = 0;
-        g_MagicPrimBuffer = BattleModelAddPrims(GROUND_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+        SCRATCH_MODEL->model = g_MagicGroundModel;
+        SCRATCH_MODEL->flags = 0;
+        SCRATCH_MODEL->uvOffset = 0;
+        SCRATCH_MODEL->color = 0x80;
+        SCRATCH_MODEL->tpage = 0;
+        SCRATCH_MODEL->clut = 0;
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         GROUND_WORK->model = g_MagicGroundModel;
         GROUND_WORK->otLen = 12;
@@ -79,7 +77,7 @@ void MagicDrawBreakingGround(void) {
     }
     if (!g_BattlePaused) {
         if (effect->frame == BREAK_FRAME) {
-            for (i = 0; i < ACTOR_COUNT; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {
                     BattleQueueTargetImpact(i);
                 }
@@ -130,19 +128,19 @@ void MagicDrawGround(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    GROUND_DESC->model = g_MagicGroundModel;
-    GROUND_DESC->flags = 0;
-    GROUND_DESC->uvOffset = 0;
-    GROUND_DESC->color = 0x80;
-    GROUND_DESC->tpage = 0;
-    GROUND_DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(GROUND_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicGroundModel;
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 24) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (effect->frame == 18) {
-            for (i = 0; i < ACTOR_COUNT; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {
                     BattleQueueTargetImpact(i);
                 }
@@ -239,7 +237,7 @@ void MagicDrawRays(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    desc = GROUND_DESC;
+    desc = SCRATCH_MODEL;
     model = g_MagicRayModel1;
     if (effect->growth != 0) {
         model = g_MagicRayModel2;
@@ -391,7 +389,7 @@ void MagicStartQuake(void) {
     s32 target;
     s32 i;
 
-    for (count = i = 0; i < ACTOR_COUNT; i++) {
+    for (count = i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             count++;
             if (count == 1) {
@@ -410,7 +408,7 @@ void MagicStartQuake(void) {
         if (effect->radius > GROUND_RADIUS) {
             effect->radius = GROUND_RADIUS;
         }
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x40);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x40);
     } else {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateQuakeAll)];
         effect->step = 0;
@@ -418,7 +416,7 @@ void MagicStartQuake(void) {
         effect->radius = 0x460;
         GROUND_WORK->model = g_MagicGroundModel;
         MagicBreakGround(GROUND_WORK);
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0xD4);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0xD4);
     }
 }
 

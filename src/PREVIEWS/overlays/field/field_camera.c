@@ -3,7 +3,9 @@
 #include <game.h>
 #include <libetc.h>
 #include "field/field_private.h"
+#ifndef RETAIL_FIELD
 #include "disc_files.h"
+#endif
 const u32 g_FieldModelLoadOptions = 0x01750600;
 
 #define MAX_MODEL_DEPTH 3840 // models farther away are not drawn
@@ -19,7 +21,7 @@ Yamada global_model_files[9] = {
     {DISC_FILE(FIELD_KETCY_BCX)},
     {DISC_FILE(FIELD_VINCENT_BCX)},
 };
-Yamada face_texture_file = {53264, 13631};
+Yamada face_texture_file = {DISC_FILE(FIELD_FIELD_TDB)};
 
 FieldRenderData* g_FieldCurrentRenderData;
 volatile s16 g_FieldMoviePlayed;

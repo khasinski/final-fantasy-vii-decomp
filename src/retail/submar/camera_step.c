@@ -12,7 +12,7 @@ void SubStepCamera(void) {
         s32 y;
         s32 z;
 
-        gte_mtc2(t, 8);
+        gte_lddp(t);
         gte_ldsv(&g_SubCamInterp.diffRot);
         gte_gpf12();
         gte_readir(x, y, z);

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect hakai, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has hakai_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 768, 0)
@@ -40,4 +39,3 @@ static SPRITE_ANIM(12) s_BurstAnim1 = {
 
 SpriteRenderDesc g_MagicBurst = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicBurstFrames[2] = {(SpriteAnim*)&s_BurstAnim0, (SpriteAnim*)&s_BurstAnim1};
-#endif

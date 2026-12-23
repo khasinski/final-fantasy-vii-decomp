@@ -5,6 +5,7 @@ extern s16 g_MagicDone;
 extern s16 g_MagicFlashLevel;
 extern s16 g_MagicTargets;
 
+// The beam from the caster to the targets, under a pink flash of the whole screen.
 void MagicUpdateAttack(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
@@ -16,10 +17,10 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 16) {
+    if (effect->frame < FLASH_FADE_FRAMES) {
         g_MagicFlashLevel += 4;
     }
-    if (effect->frame >= 95) {
+    if (effect->frame >= FLASH_OUT_FRAME) {
         g_MagicFlashLevel -= 4;
     }
     if (effect->frame == 0) {
@@ -45,23 +46,23 @@ void MagicUpdateAttack(void) {
             (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
         child->growth = 0;
     }
-    if (effect->frame == 48) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == RINGS_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
             }
         }
-        BattlePlaySoundAtActor(0x19B, -1, 0x40);
+        BattlePlaySoundAtActor(0x19B, -1, AKAO_PAN_CENTER);
     }
-    if (effect->frame == 80) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (++effect->frame == 110) {
+    if (++effect->frame == ATTACK_FRAMES) {
         g_MagicDone = 1;
         effect->startFrame = EFFECT_DONE;
     }
@@ -109,7 +110,7 @@ s16 MagicAddDrop(void) {
             return i;
         }
     }
-    BattlePlaySoundAtActor(6, -1, 0x40);
+    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
 }
 
 void MagicStart(s32 targets, s32 caster) {
@@ -126,5 +127,5 @@ void MagicStart(s32 targets, s32 caster) {
         g_MagicSparks[i].active = 0;
     }
     MagicInitDrops();
-    BattlePlaySoundAtActor(0x11F, caster, 0x40);
+    BattlePlaySoundAtActor(0x11F, caster, AKAO_PAN_CENTER);
 }

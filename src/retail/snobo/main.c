@@ -7,7 +7,7 @@
 
 extern RECT g_SnowScreens; // both frame buffers
 
-void SnowUpdateIntroFade(void);
+void SnowMainFadeIn(void);
 void SnowSaveCourseLocation(void);
 
 // Entry of the module: the ride down the mountain in the story.
@@ -26,7 +26,7 @@ void MINI_Snobo(void) {
     SnowLoadModels();
     SetGeomOffset(0, 0);
     SetGeomScreen(0xA0);
-    SnowStartRun(0, 0, 0x10);
+    SnowStartRun(0, 0, SNOW_STATE_READY);
     SnowResetScript();
     SnowInitHud();
     g_SnowFrameIdx = 0;
@@ -37,12 +37,12 @@ void MINI_Snobo(void) {
     g_SnowTrackYaw = 0;
     g_SnowSegYaw = 0;
     g_SnowFade.timer = 0;
-    g_SnowMainFunc = SnowUpdateIntroFade;
+    g_SnowMainState = SnowMainFadeIn;
     while (g_SnowRunning) {
         SnowReadPad();
         SnowSwapDrawBuffers();
-        g_SnowMainFunc();
-        g_SnowSavedSp = SetSp(0x1F8003FC);
+        g_SnowMainState();
+        g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
         g_SnowPrim = SnowDrawTmdQueue((SnowTmdHeader*)SNOW_MODEL_BUFFER, g_SnowOt, g_SnowPrim);
         SetSp(g_SnowSavedSp);
         SnowSwapBuffers();

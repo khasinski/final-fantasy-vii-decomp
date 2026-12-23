@@ -14,12 +14,19 @@
 #define SNOW_MODEL_BUFFER 0x80180000
 #endif
 
+// In the file an offset from the table of objects, a pointer after SnowRelocateTmd.
+typedef union {
+    u32 offset;
+    SVECTOR* vectors;
+    void* prims;
+} SnowTmdLink;
+
 typedef struct {
-    /* 0x00 */ SVECTOR* verts;
+    /* 0x00 */ SnowTmdLink verts;
     /* 0x04 */ s32 nVerts;
-    /* 0x08 */ void* norms;
+    /* 0x08 */ SnowTmdLink norms;
     /* 0x0C */ s32 nNorms;
-    /* 0x10 */ void* prims;
+    /* 0x10 */ SnowTmdLink prims;
     /* 0x14 */ s32 nPrims;
     /* 0x18 */ s32 scale;
 } SnowTmdObj;
@@ -46,12 +53,27 @@ typedef struct {
     /* 0x2CC */ void* prim;
 } SnowTmdCtx;
 
+// How a model is drawn.
+enum {
+    SNOW_DRAW_G3,
+    SNOW_DRAW_G3_FOG,
+    SNOW_DRAW_FT3,
+    SNOW_DRAW_G3_SEMI_TRANS
+};
+
+// Which part of the matrix of a waiting model the GTE gets.
+enum {
+    SNOW_XFORM_FULL,
+    SNOW_XFORM_MOVE, // only the translation
+    SNOW_XFORM_KEEP  // nothing, the model is where the last one was
+};
+
 // A model waiting to be drawn.
 typedef struct {
     /* 0x00 */ MATRIX mat;
-    /* 0x20 */ s16 xformMode; // 0 sets the rotation as well, 1 only the translation
+    /* 0x20 */ s16 xformMode; // SNOW_XFORM_*
     /* 0x22 */ s16 objIdx;
-    /* 0x24 */ u32 drawMode;
+    /* 0x24 */ u32 drawMode; // SNOW_DRAW_*
     /* 0x28 */ u32 flags;
 } SnowTmdQueueItem;
 

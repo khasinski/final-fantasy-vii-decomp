@@ -13,53 +13,15 @@ static SPRITE_ANIM(8) s_PuffAnim = {
     },
 };
 
-static SPRITE_ANIM(6) s_SpriteAnim0 = {
-    SPRITE_ANIM_MARK, 6, {
-        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_TRANS, 0, 1, PAGE(1, 768, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_TRANS, 1, 1, PAGE(1, 768, 0), PALETTE(0)),
-    },
-};
-
-static SPRITE_ANIM(6) s_SpriteAnim1 = {
-    SPRITE_ANIM_MARK, 6, {
-        SPRITE_PLAIN_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 0, PAGE(1, 768, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_FLIP_V | SPRITE_TRANS, 0, 1, PAGE(1, 768, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_FLIP_V | SPRITE_TRANS, 1, 1, PAGE(1, 768, 0), PALETTE(0)),
-    },
-};
-
-static SPRITE_ANIM(6) s_SpriteAnim2 = {
-    SPRITE_ANIM_MARK, 6, {
-        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 2, PAGE(1, 768, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_TRANS, 0, 3, PAGE(1, 768, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_TRANS, 1, 3, PAGE(1, 768, 0), PALETTE(0)),
-    },
-};
-
-static SPRITE_ANIM(6) s_SpriteAnim3 = {
-    SPRITE_ANIM_MARK, 6, {
-        SPRITE_PLAIN_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 2, PAGE(1, 768, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_FLIP_U | SPRITE_TRANS, 0, 3, PAGE(1, 768, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_FLIP_U | SPRITE_TRANS, 1, 3, PAGE(1, 768, 0), PALETTE(0)),
-    },
-};
-
-static SPRITE_ANIM(6) s_SpriteAnim4 = {
-    SPRITE_ANIM_MARK, 6, {
-        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_TRANS, 0, 1, PAGE(1, 832, 0), PALETTE(0)),
-        SPRITE_PLAIN_CELL(64, SPRITE_TRANS, 1, 1, PAGE(1, 832, 0), PALETTE(0)),
-    },
-};
+#include "../magic/slash_anims.h"
 
 SpriteRenderDesc g_MagicSequence = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicAnimations[5] = {
-    (SpriteAnim*)&s_SpriteAnim0,
-    (SpriteAnim*)&s_SpriteAnim1,
-    (SpriteAnim*)&s_SpriteAnim2,
-    (SpriteAnim*)&s_SpriteAnim3,
-    (SpriteAnim*)&s_SpriteAnim4,
+    (SpriteAnim*)&s_SequenceAnim0,
+    (SpriteAnim*)&s_SequenceAnim1,
+    (SpriteAnim*)&s_SequenceAnim2,
+    (SpriteAnim*)&s_SequenceAnim3,
+    (SpriteAnim*)&s_SequenceAnim4,
 };
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {64, 64, 64, SPRITE_POLY}};
 VECTOR g_MagicSickleScale = {0x1000, 0x1000, 0x1000};

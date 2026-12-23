@@ -17,7 +17,7 @@ extern SVECTOR g_MagicTargetCenter;
 // One bolt of many. It fades in four frames and throws up sparkles the whole time.
 void MagicDrawBolt(void) {
     SpriteRenderDesc bolt = {(SpriteAnim*)&g_MagicTexture[0x8030], {0x80, 0x80, 0x80, 0x2E}};
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
     s32 frame = effect->frame;
     s32 i;
@@ -55,7 +55,7 @@ void MagicDrawBolt(void) {
 
 // Lightning over the whole screen. Four pictures, then the same four mirrored.
 void MagicDrawScreenBolt(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame & 7;
 
     if (frame < 4) {
@@ -102,13 +102,13 @@ void MagicDrawScreenBolt(void) {
 
 // Five bolts around the targets, sparks on each of them and lightning over the screen.
 void MagicUpdateBolt(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     MagicBoltEffect* child;
     MagicBoltEffect* ground;
     MagicRockEffect* rock;
     s32 i;
     s32 target;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -140,7 +140,7 @@ void MagicUpdateBolt(void) {
         ground->pos = child->pos;
     }
     if (effect->frame == 40) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -148,7 +148,7 @@ void MagicUpdateBolt(void) {
     }
     if (effect->frame >= 24 && effect->frame < 28) {
         for (i = 0; i < 1; i++) {
-            for (target = 0; target < 10; target++) {
+            for (target = 0; target < NUM_BATTLE_ACTOR; target++) {
                 if ((g_MagicTargets >> target) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBoltSpark)];
                     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);

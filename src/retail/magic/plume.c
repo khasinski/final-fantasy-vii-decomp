@@ -2,14 +2,7 @@
 
 #include "effect.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicBurstEffect;
-
-extern MagicBurstEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicPlumeRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicPlumeModel;
@@ -18,11 +11,13 @@ extern s32 g_MagicPlumeOuter[];
 extern s32 g_MagicPlumeInner[];
 extern s16 g_MagicPlumeFade;
 
+// The flash as an energy shot is fired: two models shoot out of the caster along the line of fire. They get longer and
+// thinner for 20 frames and fade in the last seven. Used by hadoho, re_do and shaku (hado_update.c) and by cho_kyu.
 void MagicDrawPlume(void) {
     MATRIX transform;
     MATRIX view;
     VECTOR scale;
-    MagicBurstEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicPlumeRotation, &transform);
     MulMatrix0(&g_MagicBurstBasis, &transform, &transform);

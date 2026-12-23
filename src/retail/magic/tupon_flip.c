@@ -14,17 +14,17 @@ extern SVECTOR g_MagicSummonStart; // where the summon stood before the turn
 // Turns the whole battlefield over in 10 frames, lets it shake for 10 and turns it back after 100 more. The summon
 // is turned the other way, so that it stays upright.
 void MagicFlipWorld(void) {
-    TuponEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 progress;
     s32 eased;
     s32 shake;
 
     if (!g_BattlePaused) {
-        if (slot->frame == 0) {
-            g_MagicSummonStart = g_BattleModels[SUMMON_ACTOR].rootTrans;
+        if (effect->frame == 0) {
+            g_MagicSummonStart = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans;
         }
-        frame = slot->frame;
+        frame = effect->frame;
         if (frame < 10) {
             progress = ((frame + 1) << 12) / 10;
             // blended with the linear progress like the moves of the camera scripts
@@ -43,13 +43,13 @@ void MagicFlipWorld(void) {
                     g_BattleWorldView.rot.vx = 0x800;
                 } else {
                     g_BattleWorldView.rot.vx = 0;
-                    slot->state = EFFECT_DONE;
+                    effect->startFrame = EFFECT_DONE;
                 }
             }
         }
     }
-    if (g_BattleModels[SUMMON_ACTOR].pCameraMatrix == &g_BattleWorldView.m) {
-        g_BattleModels[SUMMON_ACTOR].rootRot.vx = g_MagicFlipWork->rot.vx = -g_BattleWorldView.rot.vx;
+    if (g_BattleModels[EFFECT_MODEL_SLOT].pCameraMatrix == &g_BattleWorldView.m) {
+        g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vx = g_MagicFlipWork->rot.vx = -g_BattleWorldView.rot.vx;
         g_MagicFlipWork->rot.vy = g_MagicFlipWork->rot.vz = 0;
         RotMatrixYXZ(&g_MagicFlipWork->rot, &g_MagicFlipWork->mat);
         SetRotMatrix(&g_MagicFlipWork->mat);
@@ -58,9 +58,9 @@ void MagicFlipWorld(void) {
         g_MagicFlipWork->rot.vz = g_MagicSummonStart.vz - g_BattleCameraTarget.vz;
         // turns the position itself, not the distance from the camera target worked out above
         ApplyRotMatrix(&g_MagicSummonStart, &g_MagicFlipWork->moved);
-        g_BattleModels[SUMMON_ACTOR].rootTrans.vx = g_BattleCameraTarget.vx + g_MagicFlipWork->moved.vx;
-        g_BattleModels[SUMMON_ACTOR].rootTrans.vy = g_BattleCameraTarget.vy + g_MagicFlipWork->moved.vy;
-        g_BattleModels[SUMMON_ACTOR].rootTrans.vz = g_BattleCameraTarget.vz + g_MagicFlipWork->moved.vz;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx = g_BattleCameraTarget.vx + g_MagicFlipWork->moved.vx;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = g_BattleCameraTarget.vy + g_MagicFlipWork->moved.vy;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_BattleCameraTarget.vz + g_MagicFlipWork->moved.vz;
     }
     RotMatrixYXZ(&g_BattleWorldView.rot, &g_MagicFlipWork->mat);
     SetRotMatrix(&g_MagicFlipWork->mat);
@@ -73,6 +73,6 @@ void MagicFlipWorld(void) {
     g_BattleCameraPos.vy = g_MagicFlipWork->moved.vy;
     g_BattleCameraPos.vz = g_MagicFlipWork->moved.vz;
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

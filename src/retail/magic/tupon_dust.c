@@ -18,21 +18,21 @@ extern TuponDustEffect g_BattleEffectSlots[];
 
 // One piece of dust that rises around the column; it grows and spreads out when the column ends.
 void MagicDrawTuponDust(void) {
-    TuponDustEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    s32 frame = slot->frame;
-    s32 t = frame + slot->startFrame;
+    TuponDustEffect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
+    s32 t = frame + effect->startFrame;
     s32 scale;
 
-    if (t >= 90) {
-        t -= 90;
-        if (t < 10) {
-            t = (t << 12) / 10;
+    if (t >= COLUMN_FRAMES) {
+        t -= COLUMN_FRAMES;
+        if (t < COLUMN_FADE_FRAMES) {
+            t = (t << 12) / COLUMN_FADE_FRAMES;
             g_MagicDustModel.color = t;
-            scale = (slot->scale * (((TuponEase(t, 3) * 0x1000) >> 12) + 0x1000)) >> 12;
+            scale = (effect->scale * (((TuponEase(t, 3) * 0x1000) >> 12) + 0x1000)) >> 12;
             g_MagicDustWork->scale.vx = g_MagicDustWork->scale.vz = scale;
-            g_MagicDustWork->scale.vy = slot->scale;
+            g_MagicDustWork->scale.vy = effect->scale;
         } else {
-            slot->startFrame = -1;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     } else {
@@ -50,38 +50,38 @@ void MagicDrawTuponDust(void) {
                     t = (t << 12) / 5;
                     g_MagicDustModel.color = t;
                 } else {
-                    slot->startFrame = -1;
+                    effect->startFrame = EFFECT_DONE;
                     return;
                 }
             }
         }
-        t = (slot->frame << 12) / 15;
-        scale = (slot->scale * (((t * -0x800) >> 12) + 0x1000)) >> 12;
+        t = (effect->frame << 12) / 15;
+        scale = (effect->scale * (((t * -0x800) >> 12) + 0x1000)) >> 12;
         g_MagicDustWork->scale.vx = g_MagicDustWork->scale.vy = g_MagicDustWork->scale.vz = scale;
     }
-    g_MagicDustWork->rot.vx = slot->rotX << 4;
-    g_MagicDustWork->rot.vy = slot->rotY << 4;
-    g_MagicDustWork->rot.vz = slot->rotZ << 4;
+    g_MagicDustWork->rot.vx = effect->rotX << 4;
+    g_MagicDustWork->rot.vy = effect->rotY << 4;
+    g_MagicDustWork->rot.vz = effect->rotZ << 4;
     RotMatrixYXZ(&g_MagicDustWork->rot, &g_MagicDustWork->mat);
     ScaleMatrix(&g_MagicDustWork->mat, &g_MagicDustWork->scale);
-    g_MagicDustWork->mat.t[0] = slot->pos.vx;
-    g_MagicDustWork->mat.t[1] = slot->pos.vy;
-    g_MagicDustWork->mat.t[2] = slot->pos.vz;
+    g_MagicDustWork->mat.t[0] = effect->pos.vx;
+    g_MagicDustWork->mat.t[1] = effect->pos.vy;
+    g_MagicDustWork->mat.t[2] = effect->pos.vz;
     CompMatrix(&g_MagicView, &g_MagicDustWork->mat, &g_MagicDustWork->mat);
     SetRotMatrix(&g_MagicDustWork->mat);
     SetTransMatrix(&g_MagicDustWork->mat);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicDustModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
-        slot->pos.vy += slot->vel.vy;
-        slot->rotY += 16;
+        effect->frame++;
+        effect->pos.vy += effect->vel.vy;
+        effect->rotY += 16;
     }
 }
 
 // Spawns dust at a rate (8.8 pieces per frame) that grows for 60 frames.
 void MagicSpawnTuponDust(void) {
-    TuponDustEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponDustEffect* effect = CURRENT_EFFECT;
     TuponDustEffect* child;
     s32 frame;
     s32 t;
@@ -92,26 +92,26 @@ void MagicSpawnTuponDust(void) {
     s32 radius;
 
     if (!g_BattlePaused) {
-        frame = slot->frame;
-        if (frame < 60) {
-            t = (frame << 12) / 60;
+        frame = effect->frame;
+        if (frame < COLUMN_GROW_FRAMES) {
+            t = (frame << 12) / COLUMN_GROW_FRAMES;
             rate = ((t * 0x80) >> 12) + 0x80;
             height = t;
             size = ((height * 0xC00) >> 12) + 0x400;
         } else {
-            frame -= 60;
+            frame -= COLUMN_GROW_FRAMES;
             if (frame < 25) {
                 rate = 0x100;
                 height = 0x1000;
                 size = 0x1000;
             } else {
-                slot->startFrame = -1;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
-        for (rate += (rate * slot->frame) & 0xFF; rate >= 0x100; rate -= 0x100) {
+        for (rate += (rate * effect->frame) & 0xFF; rate >= 0x100; rate -= 0x100) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTuponDust)];
-            child->startFrame = slot->frame;
+            child->startFrame = effect->frame;
             angle = rand() & 0xFFF;
             radius = rand() % 300;
             child->pos.vx = (radius * rsin(angle)) >> 12;
@@ -123,6 +123,6 @@ void MagicSpawnTuponDust(void) {
             child->rotZ = (rand() % 64 - 32) >> 4;
             child->scale = ((rand() % 512 + 0x700) * size) >> 12;
         }
-        slot->frame++;
+        effect->frame++;
     }
 }

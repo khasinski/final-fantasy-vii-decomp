@@ -6,5 +6,5 @@ void MagicAttachTarget(s32 target, s32 caster);
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, 0, MagicAttachTarget);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x11E);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x11E);
 }

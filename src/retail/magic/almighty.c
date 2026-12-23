@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sparkle.h"
 
+#define SPARKLE_FRAMES 17
+
 extern u8 g_MagicSparkleColumns[];
 extern BattleSpriteDesc g_MagicSparkle;
 
@@ -14,7 +16,7 @@ void MagicDrawSparkle(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 17) {
+        if (++effect->frame >= SPARKLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
@@ -42,5 +44,5 @@ void MagicSpawnSparkles(s32 target, s32 caster) {
     effect->target = target;
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     effect->pos.vy = 0;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x8B);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x8B);
 }

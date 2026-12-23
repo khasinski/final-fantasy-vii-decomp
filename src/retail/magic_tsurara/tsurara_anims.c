@@ -5,8 +5,7 @@
 #define PAGE TPAGE(0, 1, 832, 0)
 #define PALETTE(row) getClut(128, 481 + (row))
 
-// g_MagicDriftFrames of the code
-static SPRITE_ANIM(16) s_DriftAnim = {
+SPRITE_ANIM(16) g_MagicDriftFrames = {
 #include "../magic/anim_impact_exact_16.h"
 };
 
@@ -24,4 +23,4 @@ static SPRITE_ANIM(1) s_ChipAnim1 = {
 
 SpriteRenderDesc g_MagicChip = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicChipFrames[2] = {(SpriteAnim*)&s_ChipAnim0, (SpriteAnim*)&s_ChipAnim1};
-SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&s_DriftAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&g_MagicDriftFrames, {128, 128, 128, SPRITE_POLY}};

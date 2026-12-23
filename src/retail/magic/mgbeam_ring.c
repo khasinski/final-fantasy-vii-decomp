@@ -7,7 +7,7 @@ extern SVECTOR g_MagicRingAngles;
 
 void MagicDrawRing(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: left over, MagicDrawRing in onpa_ring.c puts the view of its ring there
     MagicBeamEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicRingAngles, &matrix);

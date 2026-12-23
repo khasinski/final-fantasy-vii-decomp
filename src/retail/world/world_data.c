@@ -14,31 +14,19 @@
 #define SCRIPT_WORDS 0x1C00
 #endif
 #define NUM_WATER_PALETTES 16
+#define MAX_TRIANGLES 0xD00 // of one frame
+#define LOAD_TRIES 10000
 
 #if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) ||               \
     defined(RETAIL_PAL_ES_REV1)
 #define WORLD_PAL
 #endif
 
-// Every word is an offset in bytes from the header
-typedef struct {
-    /* 0x00 */ u32 rest; // only in the short file, which follows a preload
-    /* 0x04 */ u32 textures;
-    /* 0x08 */ u32 palettes; // then a list of images
-    /* 0x0C */ u32 animations;
-    /* 0x10 */ u32 scripts;
-    /* 0x14 */ u32 music[7];
-} WorldDataHeader;
-
-#define SECTION(file, offset) ((u32*)(file) + ((offset) >> 2))
-
 extern WorldBuffer g_WorldBuffers[2];
 extern u32 g_WorldPalettes[PALETTE_WORDS];
 extern u32 g_WorldTextureAnimations[ANIMATION_WORDS];
 extern u32 g_WorldScript[SCRIPT_WORDS];
 extern s32 g_WorldCameraHeight;
-extern s32 g_WorldCameraDistance;
-extern s32 g_WorldFogMode;
 extern s32 g_WorldRiseSpeed;
 extern s32 g_WorldRise;
 extern struct WorldTriangle* g_WorldTrackLastTriangle;
@@ -46,13 +34,15 @@ extern s32 g_WorldCameraTiltSpeed;
 extern s32 g_WorldCameraZoomSpeed;
 extern s32 g_WorldCameraTurnSpeed;
 extern s32 g_WorldDanceSteps;
-extern s32 g_WorldMeteorOn;
+extern s32 g_WorldChocoboKind;
 extern s32 g_WorldFogDistance;
-extern s32 g_WorldShaking;
 extern s32 g_WorldBufferIndex;
+extern u8 g_WorldSecondBuffer; // the same for the functions which draw models
+extern POLY_GT3* g_WorldTriangles;
+extern POLY_GT3* g_WorldNextTriangle;
+extern s32 g_WorldUnusedState; // only cleared
 
 void WmLzsDecompress(s32* source, u8* target);
-void WmLoadTxzFile(s32 sector, s32 size, u_long* target, s32 compressed);
 void WmInitMusicData(WorldDataHeader* file);
 void WmInitModelVariablesAndArray(void);
 void WorldModelsLoad(s16 file);
@@ -60,7 +50,70 @@ void WmLoadTexturesToVram(u32* textures);
 void WorldPaletteInit(void);
 void WorldPaletteUpdate(s32 row);
 
-// *& makes the compiler read both words of a file through their own pointers, as it did in the original.
+// The code of the error went to the screen of the developers
+void WmDebugError(s32 code) {}
+
+void WmSetRenderBuffers(void) {
+    s32 index;
+    POLY_GT3* triangles;
+
+    index = g_WorldBufferIndex == 0;
+    g_WorldBufferIndex = index;
+    g_WorldOt = g_WorldBuffers[index].ot;
+    triangles = g_WorldBuffers[index].triangles;
+    g_WorldBuffer = &g_WorldBuffers[index];
+    g_WorldTriangles = triangles;
+    g_WorldNextTriangle = triangles;
+    g_WorldSecondBuffer = g_WorldBufferIndex;
+}
+
+s32 WmGetCurrRenderBufferId(void) { return g_WorldBufferIndex; }
+
+POLY_GT3* WorldAllocPrims(s32 count) {
+    POLY_GT3* first;
+    POLY_GT3* next;
+    POLY_GT3* result;
+
+    first = g_WorldNextTriangle;
+    next = (POLY_GT3*)(count * sizeof(POLY_GT3) + (u32)first); // an index gives the sum in the other order
+    if (next < g_WorldTriangles + MAX_TRIANGLES) {
+        g_WorldNextTriangle = next;
+        result = first;
+    } else {
+        WmDebugError(1);
+    }
+    return result;
+}
+
+// Loads a file and starts over when the drive does not answer
+void WmLoadTxzFile(s32 sector, s32 size, u_long* target, s32 compressed) {
+    s32 (*load)(s32 sector, size_t size, u_long* target, void (*done)());
+    s32 i;
+
+    while (1) {
+        load = SystemLoadFileBySector;
+        if (compressed) {
+            load = SysCdromStartLoadLzs;
+        }
+        if (load(sector, size, target, NULL) != 0) {
+            i = LOAD_TRIES;
+        } else {
+            for (i = 0; i < LOAD_TRIES; i++) {
+                if (SystemCdromReadChain() == 0) {
+                    break;
+                }
+                VSync(0);
+            }
+        }
+        if (i < LOAD_TRIES) {
+            break;
+        }
+        SysCdromInit();
+    }
+}
+
+void WorldClearUnusedState(void) { g_WorldUnusedState = 0; }
+
 void WmLoadTxzDataAndInit(s32 fileIndex) {
     s16 index = fileIndex;
     RECT rect;
@@ -100,7 +153,8 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     }
     if (g_WorldPreloadedModule) {
         WmLzsDecompress((s32*)g_WorldPreloadedModule, (u8*)WORLD_TEXTURES);
-        WmLoadTxzFile(*&g_WorldRestFiles[index].sector, *&g_WorldRestFiles[index].size, (u_long*)WORLD_REST_DATA, 1);
+        WmLoadTxzFile(g_WorldRestFiles[index * 2 + FILE_SECTOR], g_WorldRestFiles[index * 2 + FILE_SIZE],
+                      (u_long*)WORLD_REST_DATA, 1);
         while (g_VSyncRenderMode) {
         }
         for (source = (u32*)WORLD_TEXTURES; *source; source += *source >> 2) {
@@ -115,7 +169,8 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
             *target++ = *source++;
         }
     } else {
-        WmLoadTxzFile(*&g_WorldDataFiles[index].sector, *&g_WorldDataFiles[index].size, (u_long*)WORLD_DATA, 1);
+        WmLoadTxzFile(g_WorldDataFiles[index * 2 + FILE_SECTOR], g_WorldDataFiles[index * 2 + FILE_SIZE],
+                      (u_long*)WORLD_DATA, 1);
         while (g_VSyncRenderMode) {
         }
         file = (WorldDataHeader*)(WORLD_DATA + 4);
@@ -159,11 +214,11 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     g_WorldScreenShift = 160;
     g_WorldCameraHeight = 1500;
     g_WorldCameraDistance = 10000;
-    g_WorldFogMode = 0;
+    g_WorldInputReason = 0;
     g_WorldSkyVisible = 0;
     g_WorldCanRise = 0;
     g_WorldInputDelay = 0;
-    g_WorldCameraLocked = 0;
+    g_WorldCameraTransition = 0;
     g_WorldBoarding = 0;
     g_WorldRiseSpeed = 0;
     g_WorldRise = 0;
@@ -179,7 +234,7 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     g_WorldCameraTurnSpeed = 0;
     g_WorldPlayerDirection = 0;
     g_WorldDanceSteps = 0;
-    g_WorldMeteorOn = 0;
+    g_WorldChocoboKind = 0;
     g_WorldFogDistance = 5000;
     g_WorldShaking = 0;
     g_WorldBufferIndex = 0;

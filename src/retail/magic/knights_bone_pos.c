@@ -10,3 +10,14 @@ void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out) {
     TransposeMatrix(&g_MagicView, &inv);
     ApplyMatrixSV(&inv, out, out);
 }
+
+// Where a bone of a knight is in the scene, without the camera.
+void MagicGetKnightPart(MATRIX* part, SVECTOR* pos) {
+    MATRIX inverse;
+
+    pos->vx = part->t[0] - g_MagicView.t[0];
+    pos->vy = part->t[1] - g_MagicView.t[1];
+    pos->vz = part->t[2] - g_MagicView.t[2];
+    TransposeMatrix(&g_MagicView, &inverse);
+    ApplyMatrixSV(&inverse, pos, pos);
+}

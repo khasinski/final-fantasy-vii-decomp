@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect cho_kyu, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has cho_kyu_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -24,22 +23,10 @@ static SPRITE_ANIM(2) s_CoreAnim = {
 // g_MagicBattleImpactFrameCount is its number of frames.
 static SPRITE_ANIM(16) s_BattleImpactAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 6, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 7, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 6, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 7, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 6, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 7, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 3, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 3, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 6, 3, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_CELL(32, SPRITE_TRANS, 7, 3, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 0, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 1, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 2, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 3, PAGE(1, 960, 0), PALETTE(4)),
     },
 };
 
@@ -55,8 +42,7 @@ static SPRITE_ANIM(7) s_DebrisAnim = {
     },
 };
 
-// g_MagicDriftFrames of the code
-static SPRITE_ANIM(16) s_DriftAnim = {
+SPRITE_ANIM(16) g_MagicDriftFrames = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(6)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(6)),
@@ -90,7 +76,7 @@ SVECTOR g_MagicHaloRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicHalo = {
     g_ChoKyuHaloModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&s_DriftAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&g_MagicDriftFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicCore = {(SpriteAnim*)&s_CoreAnim, {128, 128, 128, SPRITE_POLY_TRANS}, 128, 0};
 ModelRenderDesc g_MagicLayer = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicLayerRotation = {0, 0, 0};
@@ -105,4 +91,3 @@ ModelRenderDesc g_MagicShot = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAG
 SpriteRenderDesc g_MagicShotGlow = {(SpriteAnim*)&s_CoreAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicShotRotation = {-0x400, 0, 0};
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-#endif

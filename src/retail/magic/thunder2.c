@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "thunder2.h"
 
+#define STRIKE_FRAMES 10 // until the bolt reaches the target
+
 void MagicDrawShockwave(void);
 
 // Where the bolt strikes moves from the caster to the target and throws up debris.
@@ -30,12 +32,12 @@ void MagicUpdateStrike(void) {
         child->velocity.vy = -rand() % 200 - 100;
         child->type = rand() % 16 + 4;
     }
-    if (++effect->frame == 14) {
+    if (++effect->frame == STRIKE_FRAMES + 4) {
         effect->startFrame = EFFECT_DONE;
     }
 }
 
-// Send the strike to the target and burst there: spikes, shockwaves, dust and flashes.
+// Sends the strike to the target and bursts there: spikes, shockwaves, dust and flashes.
 void MagicUpdatePath(void) {
     SVECTOR velocity;
     SVECTOR angles;
@@ -54,11 +56,11 @@ void MagicUpdatePath(void) {
         child->pos.vx = g_MagicPathStart.vx;
         child->pos.vy = 0;
         child->pos.vz = g_MagicPathStart.vz;
-        child->velocity.vx = (effect->velocity.vx - g_MagicPathStart.vx) / 10;
-        child->velocity.vz = (effect->velocity.vz - g_MagicPathStart.vz) / 10;
+        child->velocity.vx = (effect->velocity.vx - g_MagicPathStart.vx) / STRIKE_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - g_MagicPathStart.vz) / STRIKE_FRAMES;
         child->velocity.vy = 0;
     }
-    if (effect->frame == 10) {
+    if (effect->frame == STRIKE_FRAMES) {
         for (i = 0; i < SPIKE_COUNT; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpike)];
             child->pos.vx = effect->velocity.vx;
@@ -77,12 +79,12 @@ void MagicUpdatePath(void) {
             RotTransSV(&velocity, &child->velocity, &flag);
         }
     }
-    if (effect->frame >= 10 && effect->frame < 22 && !(effect->frame % 4)) {
-        i = (effect->frame - 10) >> 2;
+    if (effect->frame >= STRIKE_FRAMES && effect->frame < STRIKE_FRAMES + 12 && !(effect->frame % 4)) {
+        i = (effect->frame - STRIKE_FRAMES) >> 2;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
-        child->pos.vx = effect->velocity.vx + ((rsin(i * 0x555) * 600) >> 12);
+        child->pos.vx = effect->velocity.vx + ((rsin(i * (0x1000 / 3)) * 600) >> 12);
         child->pos.vy = 0;
-        child->pos.vz = effect->velocity.vz + ((rcos(i * 0x555) * 600) >> 12);
+        child->pos.vz = effect->velocity.vz + ((rcos(i * (0x1000 / 3)) * 600) >> 12);
     }
     if (effect->frame >= 11 && effect->frame < 14) {
         for (i = 0; i < 2; i++) {

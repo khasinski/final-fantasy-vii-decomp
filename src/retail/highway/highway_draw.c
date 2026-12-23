@@ -7,6 +7,7 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
     s32 len;
     s32 barR;
     s32 barG;
+    u8 barB;
     u8 r;
     u8 g;
     u8 b;
@@ -15,11 +16,9 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
         (len = (g_HighwayGauges[index].hp * 64) / g_HighwayGauges[index].maxHp - 1) < 0) {
         len = 0;
     }
-    // A single-iteration loop keeps the colour setup ahead of the HP load in GCC 2.6.3.
-    do {
-        barR = flash * 2;
-        barG = 0x80 - flash;
-    } while (0);
+    barR = flash * 2;
+    barG = 0x80 - flash;
+    barB = 0;
     if (!g_HighwayGauges[index].hp) {
         r = 0x30;
         g = 0x30;
@@ -34,17 +33,20 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
            g_HighwayGaugeLayout[index].barX + len, g_HighwayGaugeLayout[index].barY, g_HighwayGaugeLayout[index].barX,
            g_HighwayGaugeLayout[index].barY + 4, g_HighwayGaugeLayout[index].barX + len,
            g_HighwayGaugeLayout[index].barY + 4);
-    setRGB0(poly, barR, barG, 0);
+    setRGB0(poly, barR, barG, barB);
     setUV4(poly, 0, 0x38, 0, 0x38, 0, 0x3D, 0, 0x3D);
     poly->tpage = g_HighwayGaugeTPage;
     poly->clut = g_HighwayGaugeClut;
     addPrim(&db->hudOt[3], poly);
     poly++;
-    setXY4(poly, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX, g_HighwayGaugeLayout[index].y + 1,
-           g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX + g_HighwayGaugeLayout[index].iconSize,
+    setXY4(poly, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX,
+           g_HighwayGaugeLayout[index].y + 1,
+           g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX +
+               g_HighwayGaugeLayout[index].iconSize,
            g_HighwayGaugeLayout[index].y + 1, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX,
            g_HighwayGaugeLayout[index].y + (g_HighwayGaugeLayout[index].iconSize + 1),
-           g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX + g_HighwayGaugeLayout[index].iconSize,
+           g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX +
+               g_HighwayGaugeLayout[index].iconSize,
            g_HighwayGaugeLayout[index].y + (g_HighwayGaugeLayout[index].iconSize + 1));
     setRGB0(poly, r, g, b);
     setUV4(poly, g_HighwayGaugeLayout[index].iconU[state], g_HighwayGaugeLayout[index].iconV[state],
@@ -181,84 +183,4 @@ void HighwayDrawSprite(HighwayBuffer* db, s16 sprite, s16 x, s16 y, s16 w, s16 h
     addPrim(&db->hudOt[3], poly);
     poly++;
     db->prims.ft4Cursor = poly;
-}
-
-void HighwayKawaiModelsInit(void) {
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 count;
-
-    g_HighwayModelInitCounter0 = 0;
-    g_HighwayModelInitCounter1 = 0;
-    g_HighwayModelInitCounter2 = 0;
-    g_HighwayKawaiPktCursor = (u8*)0x801C0000;
-    g_HighwayKawai = (HighwayKawaiHeader*)0x801A0000;
-    g_HighwayKawaiModels = g_HighwayKawai->models;
-    for (i = 0; i < g_HighwayKawai->count; i++) {
-        g_HighwayKawaiPktCursor = KawaiInitModel(&g_HighwayKawaiModels[i], g_HighwayKawaiPktCursor, i);
-        g_HighwayKawaiModels[i].flags = 0;
-        g_HighwayKawaiStates[i].lastAnimation = g_HighwayKawaiModels[i].animationCount - 1;
-        g_HighwayKawaiModels[i].rotationX = 64;
-        g_HighwayKawaiModels[i].rotationY = 0;
-        g_HighwayKawaiModels[i].rotationZ = 128;
-    }
-    for (i = 0; i < g_HighwayKawai->count; i++) {
-        for (k = LEN(g_HighwayKawaiStates[i].lastFrame) - 1; k >= 0; k--) {
-            g_HighwayKawaiStates[i].lastFrame[k] = 0;
-        }
-        count = g_HighwayKawaiModels[i].animationCount;
-        for (j = 0; j < count; j++) {
-            g_HighwayKawaiAnim =
-                (FieldModelAnimation*)(g_HighwayKawaiModels[i].modelData + g_HighwayKawaiModels[i].animationOffset) + j;
-            g_HighwayKawaiStates[i].lastFrame[j] = g_HighwayKawaiAnim->frameCount - 1;
-        }
-        g_HighwayKawaiStates[i].m.t[0] = 0;
-        g_HighwayKawaiStates[i].m.t[1] = 0;
-        g_HighwayKawaiStates[i].m.t[2] = 0;
-        g_HighwayKawaiStates[i].reserved98 = 0;
-        g_HighwayKawaiStates[i].reserved9C = 0;
-        g_HighwayKawaiStates[i].animation = 0;
-        g_HighwayKawaiStates[i].frame = 0;
-        g_HighwayKawaiStates[i].reservedA8 = 0;
-        g_HighwayKawaiStates[i].flash = 0;
-        g_HighwayKawaiStates[i].applyFlash = 0;
-    }
-}
-
-void HighwayKawaiModelsUpdate(void) {
-    HighwayKawaiState* state;
-    s32 i;
-
-    state = g_HighwayKawaiStates;
-    for (i = 0; i < g_HighwayKawai->count; i++, state++) {
-        *getScratchAddr(0) = 3;
-        KawaiBuildBoneMatrices(&g_HighwayKawaiModels[i], &state->m, state->animation, state->frame);
-    }
-    state = g_HighwayKawaiStates;
-    for (i = 0; i < g_HighwayKawai->count; i++, state++) {
-        if (state->applyFlash == 1) {
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
-            g_HighwayKawaiLight[6] = 1;
-            KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
-            state->applyFlash = 0;
-        }
-        if (state->flash > 0) {
-            state->flash -= 0x80;
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
-            g_HighwayKawaiLight[6] = 1;
-            KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
-            if (state->flash < 0) {
-                state->flash = 0;
-            }
-            state->applyFlash = 1;
-        }
-    }
-    for (i = 0; i < g_HighwayKawai->count; i++) {
-        KawaiDrawModel(&g_HighwayKawaiModels[i]);
-    }
 }

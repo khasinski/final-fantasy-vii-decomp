@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
+#include "model_prims.h"
 #include "model_prims_scatter.h"
 
 #define SHARD_BURST_LENGTH 2000
@@ -8,9 +9,9 @@
 
 // Works out where the shards of the crystal fly when it bursts: along the normal of each face.
 void MagicCalcShardBurst(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     u8* vertices = g_MagicCrystalData.vertices;
-    MagicShardFace* face;
+    MagicShardPtr faces;
     SVECTOR* normal;
     s16 count;
     s32 i;
@@ -18,13 +19,12 @@ void MagicCalcShardBurst(void) {
 
     g_MagicShardBurst = (SVECTOR*)g_MagicTimData;
     normal = g_MagicShardBurst;
-    face = (MagicShardFace*)(vertices + g_MagicCrystalData.vertexBytes);
-    count = *(s32*)face;
-    face = (MagicShardFace*)((s32*)face + 1);
+    faces.bytes = vertices + g_MagicCrystalData.vertexBytes;
+    count = *faces.count++;
     for (i = 0; i < count; i++) {
-        SVECTOR* v0 = (SVECTOR*)(vertices + face->v0);
-        SVECTOR* v1 = (SVECTOR*)(vertices + face->v1);
-        SVECTOR* v2 = (SVECTOR*)(vertices + face->v2);
+        SVECTOR* v0 = MODEL_VERTEX(vertices, faces.face->v0);
+        SVECTOR* v1 = MODEL_VERTEX(vertices, faces.face->v1);
+        SVECTOR* v2 = MODEL_VERTEX(vertices, faces.face->v2);
 
         g_MagicNormalWork->edgeA.vx = v2->vx - v1->vx;
         g_MagicNormalWork->edgeA.vy = v2->vy - v1->vy;
@@ -44,8 +44,8 @@ void MagicCalcShardBurst(void) {
         normal->vx = (g_MagicNormalWork->normal.vx * length) >> 12;
         normal->vy = (g_MagicNormalWork->normal.vy * length) >> 12;
         normal->vz = (g_MagicNormalWork->normal.vz * length) >> 12;
-        face++;
+        faces.face++;
         normal++;
     }
-    slot->state = -1;
+    slot->state = EFFECT_DONE;
 }

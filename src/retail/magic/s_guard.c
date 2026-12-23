@@ -3,6 +3,12 @@
 
 #define PARTICLE_COUNT 150
 
+// Frames of MagicUpdateTarget: trails come down around the target one after the other, then shards fly off.
+#define TRAIL_START 25
+#define TRAIL_STEP 5
+#define TRAIL_COUNT 5
+#define BURST_FRAME 70
+
 typedef struct {
     s16 life;
     s16 pad2;
@@ -177,19 +183,20 @@ void MagicUpdateTarget(void) {
         g_BattleStageFarColor.b = 0;
         BattleFixedPointRampUpdateInit(0x800, 10);
     }
-    if (effect->frame >= 25 && effect->frame < 50 && (effect->frame - 25) % 5 == 0) {
+    if (effect->frame >= TRAIL_START && effect->frame < TRAIL_START + TRAIL_COUNT * TRAIL_STEP &&
+        (effect->frame - TRAIL_START) % TRAIL_STEP == 0) {
         trail = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTrail)];
         trail->pos.vx = effect->pos.vx;
         trail->pos.vy = -(rand() % 1000 + 4500);
         trail->pos.vz = effect->pos.vz;
         trail->radius = 5000;
-        trail->angle = ((effect->frame - 25) / 5 << 12) / 5;
+        trail->angle = ((effect->frame - TRAIL_START) / TRAIL_STEP << 12) / TRAIL_COUNT;
         trail->fall = 550;
         trail->size = rand() % 4096 + 0x800;
         trail->startFrame = rand() & 1;
         trail->roll = rand() & 0xFFF;
     }
-    if (effect->frame == 70) {
+    if (effect->frame == BURST_FRAME) {
         for (i = 0; i < 20; i++) {
             shard = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];
             shard->startFrame = rand() % 5 + 5;
@@ -206,10 +213,10 @@ void MagicUpdateTarget(void) {
             shard->roll = rand() & 0xFFF;
         }
     }
-    if (effect->frame == 70) {
+    if (effect->frame == BURST_FRAME) {
         BattleQueueTargetImpact(effect->startFrame);
     }
-    if (effect->frame == 70) {
+    if (effect->frame == BURST_FRAME) {
         BattleFixedPointRampUpdateInit(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
@@ -223,7 +230,7 @@ void MagicUpdateSound(void) {
         return;
     }
     if (effect->frame == 32) {
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x7D);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x7D);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

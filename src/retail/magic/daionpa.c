@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jammer.h"
 
-#define ACTOR_COUNT 10
-
 extern s32 g_MagicTargets;
 
 void MagicDrawWave(void);

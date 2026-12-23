@@ -49,7 +49,7 @@ void MagicDrawStone(void) {
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStone, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         frame = effect->frame - FLIGHT_FRAMES;
-        g_MagicStone.flags = 8;
+        g_MagicStone.flags = MODEL_SEMI_TRANS;
         g_MagicStone.color = 0x80 - frame * 0x10;
         RotMatrixYXZ(&g_MagicStoneAngles, &world);
         ScaleMatrix(&world, &g_MagicStoneScale);

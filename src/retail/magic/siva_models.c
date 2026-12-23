@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "siva.h"
+#include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
 // The faces of the engine's models. They address vertices by byte offset into the pool.
@@ -28,8 +29,7 @@ typedef union {
     IceQuad* quad;
 } IceFacePtr;
 
-#define VERTEX(offset) ((SVECTOR*)(pool + (offset)))
-#define CLIP_FLAGS 0x60000 // GTE: SZ3/OTZ saturated or divide overflow
+#define VERTEX(offset) MODEL_VERTEX(pool, offset)
 
 // The corners of a shard around its middle.
 typedef struct {
@@ -46,7 +46,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
     s32 opz;
     s32 otz;
     s32* model = desc->model;
-    u8* pool = (u8*)(model + 1);
+    u8* pool = MODEL_POOL(model);
     IceFacePtr face;
     POLY_FT3* ft3 = prim;
     POLY_FT4* ft4;
@@ -68,7 +68,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
         v2 = VERTEX(face.triangle[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz > 0) {
                 gte_avsz3();
@@ -100,7 +100,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
         v2 = VERTEX(face.quad[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz >= 0) {
                 gte_stsxy3(&ft4->x0, &ft4->x1, &ft4->x2);
@@ -130,7 +130,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, 
     s32 flag;
     s32 otz;
     s32* model = desc->model;
-    u8* pool = (u8*)(model + 1);
+    u8* pool = MODEL_POOL(model);
     IceFacePtr face;
     POLY_FT3* poly = prim;
     SVECTOR *v0, *v1, *v2;
@@ -165,7 +165,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, 
         v1 = VERTEX(face.triangle[1].v1);
         v2 = VERTEX(face.triangle[1].v2);
         gte_stflg(&flag);
-        if (!(flag & CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             poly->tag = 0x7000000;
             gte_stotz(&otz);

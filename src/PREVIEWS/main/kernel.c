@@ -349,7 +349,7 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
                 str = SysAppendString(
                     str, g_BattleWork.enemy[g_BattleData.activeEncounter.formation[index].enemyTypeIndex].name,
 #ifdef KERNEL_RETAIL_TEXT
-                    RETAIL_NAME_SIZE);
+                    ENEMY_NAME_SIZE);
 #else
                     -1);
 #endif

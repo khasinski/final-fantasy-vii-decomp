@@ -3,7 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/alex.h"
 
-#define WHITEOUT_FRAMES 12
 typedef struct AlexCrackWork AlexCrackWork; // of alex_rubble.c
 typedef struct AlexSpikeWork AlexSpikeWork; // of alex_blast.c
 

@@ -21,7 +21,8 @@ void MagicDrawSomersaultTrail(void) {
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = 0;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_FOOT].m, &ctx->center, &ctx->outer);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_KICKING_FOOT].m, &ctx->center,
+                            &ctx->outer);
         direction.vx = ctx->outer.vx - ctx->origin.vx;
         direction.vy = ctx->outer.vy - ctx->origin.vy;
         direction.vz = ctx->outer.vz - ctx->origin.vz;
@@ -59,7 +60,7 @@ void MagicDrawSomersaultTrail(void) {
 
 // Somersault: one kick, with rays and sparks at the point of the hit.
 void MagicUpdateSomersault(void) {
-    SVECTOR unused; // The original stack frame reserves a further 8 bytes.
+    SVECTOR unused; // the original reserves this space
     VECTOR direction;
     VECTOR side;
     MATRIX matrix;
@@ -79,30 +80,32 @@ void MagicUpdateSomersault(void) {
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = 0;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_FOOT].m, &ctx->center, &ctx->point);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_KICKING_FOOT].m, &ctx->center,
+                            &ctx->point);
         if (effect->pos.vy < ctx->point.vy) {
             effect->pos.vy = ctx->point.vy;
         }
         added->hit.pos = effect->pos;
         added->hit.pos.vx += rand() % 100 - 50;
         added->hit.pos.vy += rand() % 100 - 50;
-        i = 0x1400; // the size; a variable of its own gets another register
         added->hit.pos.vz += rand() % 100 - 50;
-        added->hit.scale = ((rand() % 2048 + 0x1000) * i) >> 12;
+        i = 0x1400; // the size: the registers show that the original has it in the counter of the loops below
+        value = rand() % 2048 + 0x1000;
+        added->hit.scale = (i * value) >> 12;
         added->hit.palette = 1;
-        BattleAkaoCommand(0x21, BattlePositionToStereoPan(&effect->pos), 0x125, 0xE7);
-        if (effect->frame == 12) {
-            added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSparks)];
-            added->sparks.pos = effect->pos;
-            added->sparks.size = 50;
-            added->sparks.speed = 140;
-            added->sparks.spawnFrames = 3;
-            added->sparks.spawnCount = 20;
-            added->sparks.duration = 8;
-            added->sparks.sparkDuration = 5;
-            for (i = 0; i < SPARK_COUNT; i++) {
-                SPARKS[i].active = 0;
-            }
+        BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattlePositionToStereoPan(&effect->pos), 0x125, 0xE7);
+    }
+    if (effect->frame == 12) {
+        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSparks)];
+        added->sparks.pos = effect->pos;
+        added->sparks.size = 50;
+        added->sparks.speed = 140;
+        added->sparks.spawnFrames = 3;
+        added->sparks.spawnCount = 20;
+        added->sparks.duration = 8;
+        added->sparks.sparkDuration = 5;
+        for (i = 0; i < SPARK_COUNT; i++) {
+            SPARKS[i].active = 0;
         }
     }
     if (effect->frame == 12 || effect->frame == 13) {

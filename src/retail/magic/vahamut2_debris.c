@@ -97,7 +97,7 @@ void MagicSpawnDebris(void) {
             debris->tumble = g_MagicTumble;
         }
         if (++effect->frame >= 40) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

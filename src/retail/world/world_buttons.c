@@ -22,9 +22,7 @@
 
 #define IS_NEW(button) ((buttons & (button)) && !(g_WorldLastButtons & (button)))
 
-enum { VIEW_HIGH, VIEW_FAR, VIEW_BEHIND, VIEW_AIRSHIP };
 enum { TERRAIN_SEA = 3, TERRAIN_BRIDGE = 14, TERRAIN_NO_LANDING = 27 };
-enum { WORLD_STATE_MENU = 2 };
 enum { MODELS_WITH_MENU = 0x47, MODEL_SUBMARINE_MASK = 0x2000 };
 
 extern s32 g_WorldPitch;
@@ -45,6 +43,26 @@ void WmMoveActiveEntity(s32 x, s32 z);
 WorldActor* WorldActorCollide(void);
 
 // Moves the player, turns the camera and opens the menu as the buttons say
+enum { INPUT_OFF_CAMERA = 3, INPUT_OFF_CHOCOBO = 6 };
+
+// The reason must be the same one for which the controls were turned off
+void WmFadeOut(s32 on, s32 reason) {
+    VECTOR position;
+
+    if (on) {
+        if (reason == g_WorldInputReason || g_WorldInputReason == INPUT_OFF_CHOCOBO) {
+            g_WorldInputOn = 1;
+            WmGetPosFromPcEntity(&position);
+            WorldCameraFollow(&position, reason != INPUT_OFF_CAMERA || g_WorldInputReason == INPUT_OFF_CHOCOBO);
+        }
+    } else {
+        g_WorldInputOn = 0;
+        g_WorldInputReason = reason;
+    }
+}
+
+s32 WorldIsInputOn(void) { return g_WorldInputOn; }
+
 void WmHandleButtons(void) {
     MATRIX m;
     SVECTOR move;
@@ -105,7 +123,7 @@ void WmHandleButtons(void) {
                     break;
                 }
             }
-            if ((IS_NEW(PAD_L2) || IS_NEW(PAD_R2)) && g_WorldCameraView != VIEW_AIRSHIP && !g_WorldCameraLocked &&
+            if ((IS_NEW(PAD_L2) || IS_NEW(PAD_R2)) && g_WorldCameraView != VIEW_AIRSHIP && !g_WorldCameraTransition &&
                 g_WorldMapId != WORLD_MAP_UNDERWATER && g_WorldMapId != WORLD_MAP_SNOW) {
                 WmSetCamView(g_WorldCameraView == VIEW_HIGH ? VIEW_BEHIND : VIEW_HIGH);
                 g_WorldScreenTargetShift = g_WorldCameraView == VIEW_HIGH ? 120 : 160;

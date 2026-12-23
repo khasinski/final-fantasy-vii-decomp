@@ -10,7 +10,11 @@
 #define SNOW_TIMER_STEP
 #endif
 
-extern u16 g_SnowBitTable[]; // the powers of two, with a decimal digit in every four bits
+// The powers of two, with a decimal digit in every four bits.
+u16 g_SnowBitTable[16] = {
+    0x0001, 0x0002, 0x0004, 0x0008, 0x0016, 0x0032, 0x0064, 0x0128,
+    0x0256, 0x0512, 0x1024, 0x2048, 0x4096, 0x8192,
+};
 
 u16 SnowAddBcd(u16 lhs, u16 rhs);
 
@@ -89,7 +93,7 @@ SnowTime SnowTickTimer(SnowTime time) {
     return time;
 }
 
-// Makes a decimal digit of every four bits.
+// Converts a number to decimal digits of four bits each.
 u16 SnowToBcd(u16 mask) {
     u16 res;
     u16* tbl;

@@ -24,10 +24,17 @@ typedef struct {
 #define FLAKE_COUNT 400
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 160
+#define FADE_FRAMES 8 // of the fog and the snow, to come and to go
+#define FOG_FRAME 8
 #define FOG_FRAMES 45
 #define SNOW_FRAMES 50
 #define CONE_FRAMES 30
+#define CLOUDS_START 15
+#define CLOUDS_END 30
 #define CLOUD_FRAMES 20
+#define HITS_START 42
+#define HIT_FRAME 45
+#define HITS_END 49
 #define BLIZZARD_FRAMES 65
 
 extern MagicSnowEffect g_BattleEffectSlots[];
@@ -64,10 +71,10 @@ void MagicDrawFog(void) {
     if (!g_BattlePaused) {
         effect->pos.vx += 4;
         effect->pos.vy += 4;
-        if (effect->frame < 8) {
+        if (effect->frame < FADE_FRAMES) {
             g_MagicFogLevel++;
         }
-        if (effect->frame >= 38) {
+        if (effect->frame >= FOG_FRAMES - 7) {
             g_MagicFogLevel--;
         }
         if (++effect->frame == FOG_FRAMES) {
@@ -85,7 +92,7 @@ void MagicAddFlakes(s16 level) {
     for (i = 0; i < FLAKE_COUNT; i++) {
         tile = g_BattlePrim;
         tile->code = 0x6A;
-        *(s32*)tile = 0x02000000;
+        *(s32*)tile = 2 << 24;
         tile->x0 = g_MagicFlakes[i].x;
         tile->y0 = g_MagicFlakes[i].y;
         tile->r0 = grey * 16;
@@ -108,10 +115,10 @@ void MagicDrawSnow(void) {
             g_MagicFlakes[i].x = (g_MagicFlakes[i].x + speed) % SCREEN_WIDTH;
             g_MagicFlakes[i].y = (g_MagicFlakes[i].y + speed) % SCREEN_HEIGHT;
         }
-        if (effect->frame < 8) {
+        if (effect->frame < FADE_FRAMES) {
             g_MagicSnowLevel++;
         }
-        if (effect->frame >= 43) {
+        if (effect->frame >= SNOW_FRAMES - 7) {
             g_MagicSnowLevel--;
         }
         if (++effect->frame == SNOW_FRAMES) {
@@ -203,15 +210,15 @@ void MagicUpdateBlizzard(void) {
         length = SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy + direction.vz * direction.vz);
         child->length = length * 0x1500 / 2800;
     }
-    if (effect->frame == 8) {
+    if (effect->frame == FOG_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFog)];
         child->pos.vx = -100;
         child->pos.vy = -100;
         child->pos.vz = 2000;
-        BattlePlaySoundAtActor(0xB0, -1, 0x40);
-        g_BattleStageHideFlags |= 7;
+        BattlePlaySoundAtActor(0xB0, -1, AKAO_PAN_CENTER);
+        g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     }
-    if (effect->frame >= 15 && effect->frame < 30 && (s16)(effect->frame % 5) == 0) {
+    if (effect->frame >= CLOUDS_START && effect->frame < CLOUDS_END && (s16)(effect->frame % 5) == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
         child->velocity.vx = (u32)(rsin(g_MagicWindAngle + 0x800) * 15) >> 10;
         child->velocity.vz = (u32)(rcos(g_MagicWindAngle + 0x800) * 15) >> 10;
@@ -219,11 +226,11 @@ void MagicUpdateBlizzard(void) {
         child->pos.vy = effect->velocity.vy + 400;
         child->pos.vz = effect->velocity.vz - child->velocity.vz * 10;
     }
-    if (effect->frame == 45) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0x95, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x95, effect->target, AKAO_PAN_CENTER);
     }
-    if (effect->frame >= 42 && effect->frame < 49) {
+    if (effect->frame >= HITS_START && effect->frame < HITS_END) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBattleImpact)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
@@ -233,7 +240,7 @@ void MagicUpdateBlizzard(void) {
         }
     }
     if (++effect->frame == BLIZZARD_FRAMES) {
-        g_BattleStageHideFlags &= ~7;
+        g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
         BattleFixedPointRampUpdateInit(0, 10);
         effect->startFrame = EFFECT_DONE;
     }

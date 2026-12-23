@@ -2,6 +2,7 @@
 
 #include "submar.h"
 
+// Starts the way of the camera from where it is now to one of its presets.
 void SubStartCameraPreset(s32 idx) {
     SubCamPreset* preset;
     s32 src;
@@ -21,41 +22,26 @@ void SubStartCameraPreset(s32 idx) {
 
     preset = &g_SubCamPresets[idx];
     g_SubCamInterp.srcRot.vx = src;
-    dst = preset->rx;
+    dst = preset->rot.vx;
     g_SubCamInterp.dstRot.vx = dst;
-    diff = ((dst + 4096) & 0xFFF) - ((src + 4096) & 0xFFF);
-    if (diff > 2048) {
-        diff -= 4096;
-    }
-    if (diff < -2048) {
-        diff += 4096;
-    }
+    diff = SUB_FULL_ANGLE(dst) - SUB_FULL_ANGLE(src);
+    SUB_WRAP_ANGLE(diff);
     g_SubCamInterp.diffRot.vx = diff;
 
     src = g_SubPlayer.camRot.vy;
     g_SubCamInterp.srcRot.vy = src;
-    dst = preset->ry;
+    dst = preset->rot.vy;
     g_SubCamInterp.dstRot.vy = dst;
-    diff = ((dst + 4096) & 0xFFF) - ((src + 4096) & 0xFFF);
-    if (diff > 2048) {
-        diff -= 4096;
-    }
-    if (diff < -2048) {
-        diff += 4096;
-    }
+    diff = SUB_FULL_ANGLE(dst) - SUB_FULL_ANGLE(src);
+    SUB_WRAP_ANGLE(diff);
     g_SubCamInterp.diffRot.vy = diff;
 
     src = g_SubPlayer.camRot.vz;
     g_SubCamInterp.srcRot.vz = src;
-    dst = preset->rz;
+    dst = preset->rot.vz;
     g_SubCamInterp.dstRot.vz = dst;
-    diff = ((dst + 4096) & 0xFFF) - ((src + 4096) & 0xFFF);
-    if (diff > 2048) {
-        diff -= 4096;
-    }
-    if (diff < -2048) {
-        diff += 4096;
-    }
+    diff = SUB_FULL_ANGLE(dst) - SUB_FULL_ANGLE(src);
+    SUB_WRAP_ANGLE(diff);
     g_SubCamInterp.diffRot.vz = diff;
 
     src = g_SubPlayer.camDist;
@@ -68,7 +54,7 @@ void SubStartCameraPreset(s32 idx) {
     g_SubCamInterp.srcFov = src;
     dst = preset->fov;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x100;
+    g_SubCamInterp.interpStep = 0x1000 / 16; // frames
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
 

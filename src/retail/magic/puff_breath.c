@@ -44,7 +44,7 @@ void MagicDrawPuff(void) {
     u8 level;
 
     if (effect->frame >= 10) {
-        level = -0x80 - (effect->frame - 10) * 16;
+        level = 0x80 - (effect->frame - 10) * 16;
     } else {
         level = 0x80;
     }
@@ -121,7 +121,7 @@ void MagicUpdateBreath(void) {
         level = 8 * BREATH_FADE;
     }
     if (effect->frame == 45) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -130,7 +130,7 @@ void MagicUpdateBreath(void) {
     if (effect->frame >= 55) {
         level = 0;
 #ifdef BREATH_IS_FIRE
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0);
         g_BattleStageFarColor.r = 0;
 #endif
         effect->startFrame = EFFECT_DONE;
@@ -163,5 +163,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginBreath);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), BREATH_SOUND);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), BREATH_SOUND);
 }

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define TARGET_COUNT 10
 #define PUFF_COUNT 444
 
 typedef struct {
@@ -26,53 +25,50 @@ extern s32 g_MagicNextPuff;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: scale
 extern MagicBlastEffect* g_MagicPageTask;
 
-void MagicDrawFire(void) {
-    MagicBlastEffect* effect = CURRENT_EFFECT;
-    s32 index;
-    s32 i;
+// Draws the puffs of one blast. "last" is the last picture of the animation.
+#define DRAW_PUFFS(name, desc, last)                                                                                   \
+    void name(void) {                                                                                                  \
+        MagicBlastEffect* effect = CURRENT_EFFECT;                                                                     \
+        s32 index;                                                                                                     \
+        s32 i;                                                                                                         \
+                                                                                                                       \
+        desc.frameIndex = effect->frame;                                                                               \
+        index = effect->firstPuff;                                                                                     \
+        for (i = 0; i < 1; i++) {                                                                                      \
+            BattleSetBillboardMatrix(&g_MagicPuffs[index], g_MagicPuffs[index].pad, -(g_MagicPuffs[index].pad >> 4));  \
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);                          \
+            index++;                                                                                                   \
+            if (index >= PUFF_COUNT) {                                                                                 \
+                index = 0;                                                                                             \
+            }                                                                                                          \
+        }                                                                                                              \
+        if (effect->frame >= last) {                                                                                   \
+            effect->startFrame = EFFECT_DONE;                                                                          \
+        }                                                                                                              \
+        if (!g_BattlePaused) {                                                                                         \
+            effect->frame++;                                                                                           \
+        }                                                                                                              \
+    }
 
-    g_MagicFire.frameIndex = effect->frame;
-    index = effect->firstPuff;
-    for (i = 0; i < 1; i++) {
-        BattleSetBillboardMatrix(&g_MagicPuffs[index], g_MagicPuffs[index].pad, -(g_MagicPuffs[index].pad >> 4));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFire, g_cDb->ot, 12, g_MagicPrimBuffer);
-        index++;
-        if (index >= PUFF_COUNT) {
-            index = 0;
-        }
-    }
-    if (effect->frame >= 15) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->frame++;
-    }
-}
+DRAW_PUFFS(MagicDrawFire, g_MagicFire, 15)
+DRAW_PUFFS(MagicDrawSmoke, g_MagicSmoke, 7)
 
-void MagicDrawSmoke(void) {
-    MagicBlastEffect* effect = CURRENT_EFFECT;
-    s32 index;
-    s32 i;
+// One or two puffs anywhere in the box
+#define ADD_PUFFS(range, smallest)                                                                                     \
+    count = (rand() & 1) + 1;                                                                                          \
+    for (i = 0; i < count; i++) {                                                                                      \
+        scale = rand() % range + smallest;                                                                             \
+        g_MagicPuffs[index].vx = effect->pos.vx + rand() % effect->width - effect->radius;                             \
+        g_MagicPuffs[index].vy = effect->pos.vy - rand() % effect->depth + effect->height;                             \
+        g_MagicPuffs[index].vz = effect->pos.vz + rand() % effect->width - effect->radius;                             \
+        g_MagicPuffs[index].pad = (size * scale) >> 12;                                                                \
+        index++;                                                                                                       \
+        if (index >= PUFF_COUNT) {                                                                                     \
+            index = 0;                                                                                                 \
+        }                                                                                                              \
+    }
 
-    g_MagicSmoke.frameIndex = effect->frame;
-    index = effect->firstPuff;
-    for (i = 0; i < 1; i++) {
-        BattleSetBillboardMatrix(&g_MagicPuffs[index], g_MagicPuffs[index].pad, -(g_MagicPuffs[index].pad >> 4));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
-        index++;
-        if (index >= PUFF_COUNT) {
-            index = 0;
-        }
-    }
-    if (effect->frame >= 7) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->frame++;
-    }
-}
-
-// One or two blasts of each kind every frame, anywhere in the box.
+// One or two blasts of each kind every frame, anywhere in the box. Only the first of the two is ever drawn.
 void MagicUpdateBlasts(void) {
     MagicBlastEffect* effect;
     MagicBlastEffect* puffs;
@@ -91,40 +87,18 @@ void MagicUpdateBlasts(void) {
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFire)];
         puffs->firstPuff = index;
         size = (effect->size << 12) / 180;
-        count = (rand() & 1) + 1;
-        for (i = 0; i < count; i++) {
-            scale = rand() % 5120 + 0x800;
-            g_MagicPuffs[index].vx = effect->pos.vx + rand() % effect->width - effect->radius;
-            g_MagicPuffs[index].vy = effect->pos.vy - rand() % effect->depth + effect->height;
-            g_MagicPuffs[index].vz = effect->pos.vz + rand() % effect->width - effect->radius;
-            g_MagicPuffs[index].pad = (size * scale) >> 12;
-            index++;
-            if (index >= PUFF_COUNT) {
-                index = 0;
-            }
-        }
+        ADD_PUFFS(5120, 0x800);
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
         puffs->firstPuff = index;
         size = (effect->size << 12) / 200;
-        count = (rand() & 1) + 1;
-        for (i = 0; i < count; i++) {
-            scale = rand() % 4352 + 0x700;
-            g_MagicPuffs[index].vx = effect->pos.vx + rand() % effect->width - effect->radius;
-            g_MagicPuffs[index].vy = effect->pos.vy - rand() % effect->depth + effect->height;
-            g_MagicPuffs[index].vz = effect->pos.vz + rand() % effect->width - effect->radius;
-            g_MagicPuffs[index].pad = (size * scale) >> 12;
-            index++;
-            if (index >= PUFF_COUNT) {
-                index = 0;
-            }
-        }
+        ADD_PUFFS(4352, 0x700);
         g_MagicNextPuff = index;
         if ((effect->frame & 1) == 0) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x7C);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x7C);
         }
     }
     if (effect->frame == 44) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }

@@ -2,7 +2,14 @@
 #include "wep3.h"
 
 extern SVECTOR g_MagicBurstPos;
+extern MagicWeaponEffect* g_MagicPageTask;
 
+#define FIRE_START 64
+#define FIRE_END 95
+#define SHAKE_END 111
+#define END_FRAME 130
+
+// The weapon charges with sparks, rings and rays, then fires an orb in every second frame.
 void MagicUpdate(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* child;
@@ -18,12 +25,12 @@ void MagicUpdate(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame < 64) {
-        BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[9], &g_MagicTargetPos);
-        g_MagicTargetPos.pad = g_BattleModels[g_MagicTarget].collisionRadius + 0x100;
-        g_MagicDirection.vx = g_MagicSourcePos.vx - g_MagicTargetPos.vx;
-        g_MagicDirection.vy = g_MagicSourcePos.vy - g_MagicTargetPos.vy;
-        g_MagicDirection.vz = g_MagicSourcePos.vz - g_MagicTargetPos.vz;
+    if (effect->frame < FIRE_START) {
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[9], &g_MagicCasterPos);
+        g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].collisionRadius + 0x100;
+        g_MagicDirection.vx = g_MagicTargetPos.vx - g_MagicCasterPos.vx;
+        g_MagicDirection.vy = g_MagicTargetPos.vy - g_MagicCasterPos.vy;
+        g_MagicDirection.vz = g_MagicTargetPos.vz - g_MagicCasterPos.vz;
         VectorNormal(&g_MagicDirection, &g_MagicDirection);
     }
     if (effect->frame >= 6 && effect->frame < 41) {
@@ -38,10 +45,10 @@ void MagicUpdate(void) {
         for (i = 0; i < count; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
             angle = rand() % 0x1000;
-            radius = (s16)(g_MagicTargetPos.pad / 3) * 2 + rand() % 100;
-            child->pos.vx = g_MagicTargetPos.vx + ((rcos(angle) * radius) >> 12);
-            child->pos.vy = g_MagicTargetPos.vy + (200 - rand() % 400);
-            child->pos.vz = g_MagicTargetPos.vz + ((rsin(angle) * radius) >> 12);
+            radius = (s16)(g_MagicCasterPos.pad / 3) * 2 + rand() % 100;
+            child->pos.vx = g_MagicCasterPos.vx + ((rcos(angle) * radius) >> 12);
+            child->pos.vy = g_MagicCasterPos.vy + (200 - rand() % 400);
+            child->pos.vz = g_MagicCasterPos.vz + ((rsin(angle) * radius) >> 12);
             radius = rand() % 90 + 90;
             child->velocity.vx = (rcos(angle) * radius) >> 12;
             child->velocity.vy = -(rand() % 20 + 26);
@@ -51,9 +58,9 @@ void MagicUpdate(void) {
         }
     }
     if (effect->frame == 14) {
-        g_MagicBurstPos.vx = g_MagicTargetPos.vx + ((g_MagicDirection.vx * 240) >> 12);
-        g_MagicBurstPos.vy = g_MagicTargetPos.vy + ((g_MagicDirection.vy * 240) >> 12);
-        g_MagicBurstPos.vz = g_MagicTargetPos.vz + ((g_MagicDirection.vz * 240) >> 12);
+        g_MagicBurstPos.vx = g_MagicCasterPos.vx + ((g_MagicDirection.vx * 240) >> 12);
+        g_MagicBurstPos.vy = g_MagicCasterPos.vy + ((g_MagicDirection.vy * 240) >> 12);
+        g_MagicBurstPos.vz = g_MagicCasterPos.vz + ((g_MagicDirection.vz * 240) >> 12);
         size = 0x14CC;
         for (i = 0; i < 3; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
@@ -78,9 +85,9 @@ void MagicUpdate(void) {
     if (effect->frame == 20) {
         g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRays)].delay = 0;
     }
-    if (effect->frame >= 64 && effect->frame < 95 && !(effect->frame & 1)) {
+    if (effect->frame >= FIRE_START && effect->frame < FIRE_END && !(effect->frame & 1)) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateOrb)];
-        child->pos = g_MagicSourcePos;
+        child->pos = g_MagicTargetPos;
         child->pos.vx += 2200 - rand() % 4400;
         child->pos.vy = -(rand() % 700 + 150);
         child->pos.vz += 1100 - rand() % 2200;
@@ -91,44 +98,60 @@ void MagicUpdate(void) {
     }
     if (effect->frame == 60) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
-        child->pos = g_MagicTargetPos;
+        child->pos = g_MagicCasterPos;
         child->size = child->growth = 0xAAA;
     }
-    if (effect->frame >= 66 && effect->frame < 111) {
+    if (effect->frame >= 66 && effect->frame < SHAKE_END) {
         g_BattleWorldView.u.trans.vy = (effect->frame & 1) * 80;
     }
     if (effect->frame == 6) {
-        BattleAkaoCommand(0x28, BattlePositionToStereoPan(&g_MagicTargetPos), 0x1CF);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicCasterPos), 0x1CF);
     }
     if (effect->frame == 44) {
-        BattleAkaoCommand(0x28, BattlePositionToStereoPan(&g_MagicTargetPos), 0x78);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicCasterPos), 0x78);
     }
     if (effect->frame == 20) {
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&g_MagicTargetPos), 0x217);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_MagicCasterPos), 0x217);
     }
     if (effect->frame < 20) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         level = 0;
     } else if (effect->frame >= 20 && effect->frame < 60) {
         level = (effect->frame - 20) * 51;
-    } else if (effect->frame >= 122) {
-        level = 0x800 - (effect->frame - 122) * 0x100;
+    } else if (effect->frame >= END_FRAME - 8) {
+        level = 0x800 - (effect->frame - (END_FRAME - 8)) * 0x100;
     } else {
         level = 0x800;
     }
-    if (effect->frame == 120) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == END_FRAME - 10) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             mask = 1 << i;
             if (g_MagicTargets & mask) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 130) {
+    if (effect->frame >= END_FRAME) {
         level = 0;
         g_BattleWorldView.u.trans.vy = 0;
         effect->startFrame = EFFECT_DONE;
     }
     SET_STAGE_FADE(level);
     effect->frame++;
+}
+
+void MagicBegin(void) {
+    SVECTOR unused; // the original reserves this space
+
+    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].delay = 0;
+    BattleEntityGetCenter(g_MagicTargets, &g_MagicTargetPos);
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleEffectRegister(MagicBegin);
+    g_MagicTargets = targets;
+    g_MagicCaster = caster;
 }

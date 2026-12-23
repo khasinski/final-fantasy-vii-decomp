@@ -21,12 +21,28 @@ typedef struct {
 } SnowSprite;
 
 typedef struct {
+    u32 colorCode; // the code only in the first one
+    u32 xy;
+} SnowShadedPoint;
+
+typedef struct {
     /* 0x00 */ u32 tag;
-    /* 0x04 */ struct {
-        u32 colorCode;
-        u32 xy;
-    } points[4];
+    /* 0x04 */ SnowShadedPoint points[3];
+} SnowShadedTriangle;
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ SnowShadedPoint points[4];
 } SnowGradient;
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u32 colorCode;
+    /* 0x08 */ struct {
+        u32 xy;
+        u32 uv; // with the CLUT in the first one and the texture page in the second
+    } points[3];
+} SnowTexturedTriangle;
 
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -37,5 +53,16 @@ extern DR_MODE g_SnowHudMode;
 
 #define SNOW_SET_TAG(prim, words) (*(u32*)(prim) = (words) << 24)
 #define SNOW_PAIR(x, y) (((y) << 16) | (u16)(x))
+
+// These types of the graphics chip have the bits for mixing and dithering elsewhere in the texture page.
+#define SNOW_OLD_GRAPHICS() (GetGraphType() == 1 || GetGraphType() == 2)
+
+// The whole screen. Its middle is the origin.
+#define SNOW_SCREEN_XY SNOW_PAIR(-160, -120)
+#define SNOW_SCREEN_WH SNOW_PAIR(320, 240)
+
+// Codes in the upper byte of the color of a rectangle.
+#define SNOW_CODE_TILE_RAW 0x61000000
+#define SNOW_CODE_TILE_SEMI_TRANS 0x62000000
 
 #endif

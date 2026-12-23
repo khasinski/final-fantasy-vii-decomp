@@ -9,7 +9,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnPath);
-    BattlePlaySoundAtActor(0xB0, caster, 0x40);
+    BattlePlaySoundAtActor(0xB0, caster, AKAO_PAN_CENTER);
     for (i = 0; i < MOTE_COUNT; i++) {
         g_MagicMotes[i].used = 0;
     }

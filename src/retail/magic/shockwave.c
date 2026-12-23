@@ -6,14 +6,7 @@
 #define SHOCKWAVE_FRAMES 30
 #endif
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicShockwaveEffect;
-
-extern MagicShockwaveEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern VECTOR g_MagicShockwaveScale;
 extern ModelRenderDesc g_MagicShockwave;
 
@@ -22,7 +15,7 @@ void MagicDrawShockwave(void) {
     SVECTOR rotation;
     MATRIX view;
     MATRIX world;
-    MagicShockwaveEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     rotation.vx = 0;
     rotation.vy = effect->frame << 6;

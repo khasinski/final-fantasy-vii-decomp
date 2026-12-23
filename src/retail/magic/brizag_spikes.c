@@ -1,14 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag_spike.h"
-
-#define SPIKE_ROUNDS 6
-
-extern s16 g_MagicSpikePitches[6];
-extern s16 g_MagicSpikeYaws[6];
-extern s16 g_MagicRoundFrames[SPIKE_ROUNDS];
-extern s16 g_MagicRoundLengths[SPIKE_ROUNDS];
-extern s16 g_MagicRoundPitches[SPIKE_ROUNDS];
-extern s16 g_MagicRoundYaws[SPIKE_ROUNDS];
+#include "brizag_rounds.h"
 
 void MagicDrawFallingIce(void);
 void MagicDrawBurstingIce(void);
@@ -33,7 +25,7 @@ void MagicSpawnSpikes(void) {
             size = 1000;
         }
         scale = (size << 12) / 1250;
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < SPIKES_PER_ROUND; i++) {
             if (step < 3) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFadingSpike)];
                 child->length = rand() % 2000 + 4000;
@@ -56,7 +48,8 @@ void MagicSpawnSpikes(void) {
         BattleFixedPointRampInit(1);
     } else if (effect->frame == 26) {
         BattleFixedPointRampReconfigure(4);
-        child = &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawFallingIce)];
+        child =
+            &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawFallingIce)];
         child->pos = effect->pos;
         child->scale = (effect->scale << 12) / 1000;
         effect->startFrame = EFFECT_DONE;

@@ -15,7 +15,8 @@ extern u16 g_MagicDrawOffsetPos[2];
 
 extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
-void MagicRenderPhoenixStage(SVECTOR* pos, RECT* rect) {
+// Draws the ground of the stage around "pos" from above into the video memory, where MagicDrawGround has its texture.
+void MagicRenderGround(SVECTOR* pos, RECT* rect) {
     s32 ox;
     s32 oy;
     MATRIX* mat;

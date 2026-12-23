@@ -17,8 +17,6 @@ typedef struct {
 
 extern MagicBladeEffect g_BattleEffectSlots[];
 
-void MagicUpdateBlade(void);
 void MagicDrawSlash(void);
-s32 MagicDrawBlade(void);
 
 #endif

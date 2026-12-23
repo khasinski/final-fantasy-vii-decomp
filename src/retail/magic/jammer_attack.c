@@ -50,20 +50,20 @@ void MagicUpdateAttack(void) {
         g_BattleStageFarColor.b = ATTACK_BLUE;
 #endif
 #ifdef ATTACK_WAVE_SOUND
-        BattlePlaySoundAtActor(ATTACK_WAVE_SOUND, -1, 0x40);
+        BattlePlaySoundAtActor(ATTACK_WAVE_SOUND, -1, AKAO_PAN_CENTER);
 #endif
     }
     if (effect->frame == 54) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
             }
         }
-        BattlePlaySoundAtActor(0x189, -1, 0x40);
+        BattlePlaySoundAtActor(0x189, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 57 && effect->frame < 64) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
@@ -89,7 +89,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == 60) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

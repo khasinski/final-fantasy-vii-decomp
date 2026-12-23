@@ -5,7 +5,7 @@
 
 // The main ray and those from the sides.
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;
@@ -13,12 +13,6 @@ typedef struct {
     s16 depthBias;
     s16 pad1A[3];
 } SBeamRayEffect;
-
-typedef struct {
-    SpriteAnim* anim;
-    CVECTOR color;
-    u8 pad08[4];
-} SBeamSpriteDesc;
 
 extern ModelRenderDesc g_MagicBeamModel;
 extern ModelRenderDesc g_MagicCoreModel;
@@ -28,7 +22,7 @@ extern u8 g_MagicCoreMesh1[];
 extern u8 g_MagicCoreMesh2[];
 extern ModelRenderDesc g_MagicRingModel;
 extern MATRIX g_MagicRingMat;
-extern SBeamSpriteDesc g_MagicDebrisDesc;
+extern SpriteRenderDesc g_MagicDebrisDesc;
 extern ModelRenderDesc g_MagicFlashModel;
 extern MATRIX g_MagicFlashMat;
 extern MATRIX* g_MagicFlashWork;
@@ -38,7 +32,7 @@ extern s32 g_MagicTargetMask;
 extern s32 g_MagicBeamPitch;
 
 void BattleMatrixOrthonormalize(MATRIX* m);
-void MagicUpdateBeamHits(void);
+void MagicLockOnTargets(void);
 void MagicDrawMainImpact(void);
 void MagicDrawBeamFlash(void);
 void MagicDrawSubBeam(void);

@@ -21,17 +21,10 @@
 #endif
 #endif
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicImpactEffect;
-
 #ifdef IMPACT_DETACHED
-extern MagicImpactEffect g_BattleDetachedSlots[];
+extern EffectPosSlot g_BattleDetachedSlots[];
 #else
-extern MagicImpactEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 #endif
 extern SpriteRenderDesc g_MagicImpact;
 // The animation header stores this word four bytes after its start.
@@ -39,9 +32,9 @@ extern s32 g_MagicImpactFrameCount;
 
 void MagicDrawImpact(void) {
 #ifdef IMPACT_DETACHED
-    MagicImpactEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    EffectPosSlot* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 #else
-    MagicImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 #endif
 
     BattleSetBillboardMatrix(&effect->pos, IMPACT_SCALE, 0);

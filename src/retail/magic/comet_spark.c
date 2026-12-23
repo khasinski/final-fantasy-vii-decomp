@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <libgpu.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -14,11 +11,10 @@ typedef struct {
 } MagicSparkEffect;
 
 extern MagicSparkEffect g_BattleEffectSlots[];
-extern TILE_1* g_MagicPrimBuffer;
 
 // A single flickering pixel thrown off by the comet.
 void MagicDrawSpark(void) {
-    MagicSparkEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSparkEffect* effect = CURRENT_EFFECT;
     TILE_1* tile = g_MagicPrimBuffer;
     s32 depthCue;
     s32 flag;
@@ -27,7 +23,7 @@ void MagicDrawSpark(void) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     otz = RotTransPers(&effect->pos, (s32*)&tile->x0, &depthCue, &flag);
-    if (!(flag & 0x60000)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         SetTile1(tile);
         tile->r0 = 255;
         tile->g0 = rand();

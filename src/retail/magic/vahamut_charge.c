@@ -22,7 +22,6 @@ typedef struct {
 } VahamutLineWork;
 
 #define LINE_LENGTH 500
-#define CLIP_FLAGS 0x60000
 
 extern ModelRenderDesc g_MagicCharge;
 extern VahamutLineWork* g_MagicLineWork;
@@ -81,7 +80,7 @@ void MagicDrawChargeLine(void) {
     g_MagicLineWork->otz =
         RotTransPers3(&g_MagicLineWork->from, &g_MagicLineWork->to, &g_MagicLineWork->to, (long*)&line->x0,
                       (long*)&line->x1, (long*)&line->x1, &g_MagicLineWork->depth, &g_MagicLineWork->flag);
-    if (!(g_MagicLineWork->flag & CLIP_FLAGS)) {
+    if (!(g_MagicLineWork->flag & GTE_CLIP_FLAGS)) {
         line->tag = 0x04000000;
         *(u32*)&line->r0 = 0x5200FFFF;
         *(u32*)&line->r1 = 0x02008080;

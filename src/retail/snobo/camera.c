@@ -10,14 +10,46 @@ extern SVECTOR g_SnowCamRelPos;
 extern MATRIX g_SnowTrackMatrix;
 #ifndef SNOW_SECOND_COURSE
 extern u8 g_SnowSectionTiles[];
-extern s16 g_SnowGoalVerts[];
-extern SnowPoint g_SnowSectionOrigins[];
+#endif
+
+// By the state of the rider.
+#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
+#define SNOW_CRASH_CAMERA SNOW_CAMERA_ALONG_COURSE
+#else
+#define SNOW_CRASH_CAMERA SNOW_CAMERA_BEHIND_RIDER
+#endif
+u8 g_SnowCameraTurns[SNOW_STATE_COUNT] = {
+    [SNOW_STATE_IDLE] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_PUSH] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_JUMP] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_JUMP_RIGHT] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_JUMP_LEFT] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_TRICK] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_LANDED] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_TUMBLE_LEFT] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_TUMBLE_RIGHT] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_CRASH] = SNOW_CRASH_CAMERA,
+    [SNOW_STATE_FALL] = SNOW_CAMERA_ALONG_COURSE,
+#ifndef RETAIL_JP
+    [SNOW_STATE_CRASH_BACK] = SNOW_CAMERA_ALONG_COURSE,
+    [SNOW_STATE_CRASH_FAST] = SNOW_CAMERA_ALONG_COURSE,
+#endif
+    [SNOW_STATE_TURN_LEFT] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_TURN_RIGHT] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_CROUCH] = SNOW_CAMERA_BEHIND_RIDER,
+    [SNOW_STATE_SPIN_LEFT] = SNOW_CAMERA_ALONG_COURSE,
+    [SNOW_STATE_SPIN_RIGHT] = SNOW_CAMERA_ALONG_COURSE,
+};
+
+#ifndef SNOW_SECOND_COURSE
+// Vertices of the last row of a tile, the ones at the sides moved into the course.
+s16 g_SnowGoalVerts[6] = {43, 44, 45, 45, 46, 47};
 #endif
 
 s32 SnowCalcCourseHeading(SVECTOR* position, SnowTile* tile);
-void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowCamWork* work);
-void SnowSnapCamera(SnowCamWork* work);
-void SnowFollowCamera(SnowCamWork* work, s32 mode);
+void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work);
+void SnowSnapCamera(SnowWork* work);
+void SnowFollowCamera(SnowWork* work, s32 mode);
 
 // Moves the angles of the camera a part of the way to those they should have.
 void SnowUpdateCameraAngles(void) {
@@ -65,7 +97,7 @@ void SnowUpdateCamera(s32 mode) {
     }
 }
 
-void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowCamWork* work) {
+void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work) {
     s16 seg;
     s32 curve;
     s32 baseY;
@@ -89,30 +121,30 @@ void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowCamWork* work) 
     }
 
     if (curve != 0) {
-        MATRIX* mat = &work->mat;
+        MATRIX* mat = &work->matrix;
         s32 rotAngle = g_SnowCurveAngle;
 
-        work->target.vy = 0;
-        work->target.vz = 0;
+        work->local.vy = 0;
+        work->local.vz = 0;
 
         SnowYawMatrix(rotAngle, mat);
 
         if (curve > 0) {
-            work->target.vx = curve + tile->verts[3].vx;
-            ApplyMatrixSV(mat, &work->target, &work->target);
-            work->target.vx -= curve;
+            work->local.vx = curve + tile->verts[3].vx;
+            ApplyMatrixSV(mat, &work->local, &work->local);
+            work->local.vx -= curve;
         } else {
             curve = tile->verts[3].vx - curve;
-            work->target.vx = -curve;
-            ApplyMatrixSV(mat, &work->target, &work->target);
-            work->target.vx += curve + tile->verts[3].vx;
+            work->local.vx = -curve;
+            ApplyMatrixSV(mat, &work->local, &work->local);
+            work->local.vx += curve + tile->verts[3].vx;
         }
 
         angle = g_SnowCurveAngle < 0 ? -g_SnowCurveAngle : g_SnowCurveAngle;
         startY += ((endY - startY) * angle) / tile->curveAngle;
     } else {
-        work->target.vx = tile->verts[3].vx;
-        work->target.vz = localPos->vz;
+        work->local.vx = tile->verts[3].vx;
+        work->local.vz = localPos->vz;
         startY += ((endY - startY) * localPos->vz) / tile->verts[5].pad;
     }
 
@@ -126,7 +158,93 @@ void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowCamWork* work) 
     g_SnowCamRelPos.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
 }
 
-void SnowFollowCamera(SnowCamWork* work, s32 mode) {
+// Keeps the camera behind the rider.
+void SnowSnapCamera(SnowWork* work) {
+    s32 value;
+    s32 offset;
+    s16 step;
+    s16 speed;
+    s32 current;
+    SVECTOR* rot;
+
+    if (g_SnowSegment < 0) {
+        return;
+    }
+    rot = &g_SnowCamRig.rot;
+    switch (g_SnowCameraTurns[g_SnowRider.state.bytes[0]]) {
+    case SNOW_CAMERA_BEHIND_RIDER:
+        if (g_SnowRider.speed > 0x80) {
+            value = ratan2(-g_SnowRider.velocity.vx, -g_SnowRider.velocity.vz) & 0xFFF;
+        } else {
+        case SNOW_CAMERA_ALONG_COURSE:
+            value = g_SnowTrackYaw;
+        }
+        offset = (value - g_SnowTrackYaw) & 0xFFF;
+        if (offset > 0x400 && offset < 0xC00) {
+            value = (value + 0x800) & 0xFFF;
+        }
+        offset = (value - g_SnowTrackYaw) & 0xFFF;
+        if (offset > 0x200 && offset < 0x800) {
+            value = g_SnowTrackYaw + 0x200;
+        } else if (offset > 0x800 && offset < 0xE00) {
+            value = g_SnowTrackYaw - 0x200;
+        }
+        speed = g_SnowRider.speed >> 4;
+        step = (0x800 - value) & 0xFFF;
+        // Probably a mistake of the original: the second limit starts from the speed again, so the first is lost.
+        // The bytes only show that a branch without effect stood here: it keeps two shifts apart that the compiler
+        // joins in every other form tried. 0x40 is a guess: all values tried from 0x10 to 0x7FF match, "< 4" too.
+        offset = speed > 0x40 ? 0x40 : speed;
+        offset = speed < 4 ? 4 : speed;
+        rot->vy = SnowStepAngle(step, rot->vy, offset);
+    }
+    if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_STEEP) {
+        value = SNOW_STEEP_PITCH;
+    } else if (g_SnowRider.airborneTicks > 8) {
+        value = 0x80;
+    } else {
+        value = g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]].slope * 3;
+    }
+    value += 0x40;
+    current = rot->vx;
+    value -= current;
+    if (value != 0) {
+        if (value > 0) {
+            rot->vx = current + 4;
+        } else {
+            rot->vx = current - 4;
+        }
+    }
+    rot->vz = 0;
+    RotMatrix(&g_SnowCamRig.rot, &g_SnowCamMat);
+    ApplyMatrixSV(&g_SnowCamMat, &g_SnowCamRig.offset, &work->local);
+    g_SnowCamMat.t[0] = -work->local.vx;
+    g_SnowCamMat.t[1] = 0x80 - work->local.vy;
+    g_SnowCamMat.t[2] = 0x140 - work->local.vz;
+
+    work->local.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
+    work->local.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
+    work->local.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    SetGeomOffset(0, 0);
+    SetGeomScreen(0xA0);
+    SetRotMatrix(&g_SnowCamMat);
+    SetTransMatrix(&g_SnowCamMat);
+    gte_ldv0(&work->local);
+    gte_rtps();
+    gte_stsxy(&work->words[0].screen);
+    // Keep the rider in the lower half of the screen.
+    value = work->words[0].screen.vy;
+    if (value < 0) {
+        value = -value;
+    } else if (value > 0x40) {
+        value = (0x40 - value) * 2;
+    } else {
+        value = 0;
+    }
+    g_SnowCamMat.t[1] += value;
+}
+
+void SnowFollowCamera(SnowWork* work, s32 mode) {
     s16 yaw;
     s16 value;
     s16 pitch;
@@ -142,13 +260,13 @@ void SnowFollowCamera(SnowCamWork* work, s32 mode) {
     rot = &g_SnowCamRig.rot;
     preset = &g_SnowCamPreset;
     if (mode == 1) {
-        g_SnowCamRig.rot.vy = SnowStepAngle((-g_SnowTrackYaw + g_SnowCamPreset.rot.vy) & 0xFFF,
+        g_SnowCamRig.rot.vy = SnowStepAngle((s16)((-g_SnowTrackYaw + g_SnowCamPreset.rot.vy) & 0xFFF),
                                             g_SnowCamRig.rot.vy, 0x40);
     } else {
         switch (g_SnowCameraTurns[g_SnowRider.state.bytes[0]]) {
         case SNOW_CAMERA_BEHIND_RIDER:
             if (g_SnowRider.speed > 0x80) {
-                yaw = ratan2(-g_SnowRider.velocityX, -g_SnowRider.velocityZ) & 0xFFF;
+                yaw = ratan2(-g_SnowRider.velocity.vx, -g_SnowRider.velocity.vz) & 0xFFF;
             } else {
             case SNOW_CAMERA_ALONG_COURSE:
                 yaw = g_SnowTrackYaw;
@@ -195,24 +313,24 @@ void SnowFollowCamera(SnowCamWork* work, s32 mode) {
         }
     }
     rot->vz = preset->rot.vz;
-    RotMatrix(&g_SnowCamRig.rot, &work->mat);
-    ApplyMatrixSV(&work->mat, &g_SnowCamRig.offset, &work->target);
-    work->mat.t[0] = preset->offset.vx - work->target.vx;
-    work->mat.t[1] = preset->offset.vy - work->target.vy;
-    work->mat.t[2] = preset->offset.vz - work->target.vz;
+    RotMatrix(&g_SnowCamRig.rot, &work->matrix);
+    ApplyMatrixSV(&work->matrix, &g_SnowCamRig.offset, &work->local);
+    work->matrix.t[0] = preset->offset.vx - work->local.vx;
+    work->matrix.t[1] = preset->offset.vy - work->local.vy;
+    work->matrix.t[2] = preset->offset.vz - work->local.vz;
 
-    work->target.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    work->target.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    work->target.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    work->local.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
+    work->local.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
+    work->local.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
     SetGeomOffset(0, 0);
     SetGeomScreen(0xA0);
-    SetRotMatrix(&work->mat);
-    SetTransMatrix(&work->mat);
-    gte_ldv0(&work->target);
+    SetRotMatrix(&work->matrix);
+    SetTransMatrix(&work->matrix);
+    gte_ldv0(&work->local);
     gte_rtps();
-    gte_stsxy(&work->screen);
+    gte_stsxy(&work->words[0].screen);
     // Keep the rider in the lower half of the screen.
-    shift = work->screen.vy;
+    shift = work->words[0].screen.vy;
     if ((s16)shift < 0) {
         shift = -shift;
     } else if ((s16)shift > 0x40) {
@@ -220,13 +338,13 @@ void SnowFollowCamera(SnowCamWork* work, s32 mode) {
     } else {
         shift = 0;
     }
-    work->mat.t[1] += (s16)shift;
-    g_SnowCamMat = work->mat;
+    work->matrix.t[1] += (s16)shift;
+    g_SnowCamMat = work->matrix;
 }
 
 #ifndef SNOW_SECOND_COURSE
 // Puts the camera on the goal line, across the course from the rider.
-void SnowPlaceGoalCamera(SnowCamWork* work) {
+void SnowPlaceGoalCamera(SnowWork* work) {
     s16 section = g_SnowCourseGoalSec[g_SnowCourseId];
     s16 column;
     SnowTile* tile;
@@ -234,24 +352,24 @@ void SnowPlaceGoalCamera(SnowCamWork* work) {
     s32 yaw = g_SnowSegYaw;
     SnowPoint* origin;
 
-    SnowYawMatrixAt(g_SnowSinCos[yaw & 0xFFF], &work->mat);
+    SnowYawMatrixAt(g_SnowSinCos[yaw & 0xFFF], &work->matrix);
     column = g_SnowPolyIdx >> 1;
     column %= 6;
     column = g_SnowGoalVerts[column];
     tile = &g_SnowTiles[g_SnowSectionTiles[section]];
     vert = &tile->verts[column];
-    work->target.vx = vert->vx;
-    work->target.vy = vert->vy;
-    work->target.vz = vert->vz - 0x80;
-    ApplyMatrix(&work->mat, &work->target, &work->position);
+    work->local.vx = vert->vx;
+    work->local.vy = vert->vy;
+    work->local.vz = vert->vz - 0x80;
+    ApplyMatrix(&work->matrix, &work->local, &work->vector);
     origin = &g_SnowSectionOrigins[section];
-    g_SnowCamPos.x = work->position.vx + origin->x;
-    g_SnowCamPos.y = work->position.vy + origin->y;
-    g_SnowCamPos.z = work->position.vz + origin->z;
+    g_SnowCamPos.x = work->vector.vx + origin->x;
+    g_SnowCamPos.y = work->vector.vy + origin->y;
+    g_SnowCamPos.z = work->vector.vz + origin->z;
 }
 #endif
 
-void SnowCalcCameraFixed(SnowCamWork* work) {
+void SnowCalcCameraFixed(SnowWork* work) {
     u16 yaw = g_SnowSegYaw;
 
     g_SnowCamRig.offset.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
@@ -262,19 +380,19 @@ void SnowCalcCameraFixed(SnowCamWork* work) {
     g_SnowCamRig.rot.vy = (g_SnowCamPreset.rot.vy - yaw) & 0xFFF;
     g_SnowCamRig.rot.vz = g_SnowCamPreset.rot.vz;
 
-    RotMatrix(&g_SnowCamRig.rot, &work->mat);
-    ApplyMatrixSV(&work->mat, &g_SnowCamRig.offset, &work->target);
+    RotMatrix(&g_SnowCamRig.rot, &work->matrix);
+    ApplyMatrixSV(&work->matrix, &g_SnowCamRig.offset, &work->local);
 
-    work->mat.t[0] = g_SnowCamPreset.offset.vx - work->target.vx;
-    work->mat.t[1] = g_SnowCamPreset.offset.vy - work->target.vy;
-    work->mat.t[2] = g_SnowCamPreset.offset.vz - work->target.vz;
+    work->matrix.t[0] = g_SnowCamPreset.offset.vx - work->local.vx;
+    work->matrix.t[1] = g_SnowCamPreset.offset.vy - work->local.vy;
+    work->matrix.t[2] = g_SnowCamPreset.offset.vz - work->local.vz;
 
-    g_SnowCamMat = work->mat;
+    g_SnowCamMat = work->matrix;
 }
 
 #ifdef SNOW_SECOND_COURSE
 // Pulls the camera away from the rider who has reached the goal.
-void SnowCalcReplayCamera(SnowCamWork* work) {
+void SnowCalcReplayCamera(SnowWork* work) {
     s16 speed = g_SnowCamPreset.rot.pad; // kept in the spare half of the rotation
 
     if (g_SnowCamPreset.rot.pad < 0x40) {
@@ -292,7 +410,7 @@ void SnowCalcReplayCamera(SnowCamWork* work) {
 }
 #else
 // Turns the camera to the rider.
-void SnowUpdateCamLookAt(SnowCamWork* work) {
+void SnowUpdateCamLookAt(SnowWork* work) {
     s32 dx;
     s32 dz;
     s32 dist;
@@ -301,14 +419,14 @@ void SnowUpdateCamLookAt(SnowCamWork* work) {
     dz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
     dist = SquareRoot0(dx * dx + dz * dz);
 
-    work->target.vx = ratan2((g_SnowRider.position.vy >> 12) - g_SnowCamPos.y, dist);
-    work->target.vy = -ratan2(dx, dz);
-    work->target.vz = 0;
+    work->local.vx = ratan2((g_SnowRider.position.vy >> 12) - g_SnowCamPos.y, dist);
+    work->local.vy = -ratan2(dx, dz);
+    work->local.vz = 0;
 
-    RotMatrix(&work->target, &work->mat);
-    work->mat.t[0] = 0;
-    work->mat.t[1] = 0x60;
-    work->mat.t[2] = 0;
-    g_SnowCamMat = work->mat;
+    RotMatrix(&work->local, &work->matrix);
+    work->matrix.t[0] = 0;
+    work->matrix.t[1] = 0x60;
+    work->matrix.t[2] = 0;
+    g_SnowCamMat = work->matrix;
 }
 #endif

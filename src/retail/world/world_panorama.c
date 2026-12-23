@@ -4,18 +4,26 @@
 
 #define SCREEN_WIDTH 320
 #define TEXTURE_WIDTH 256
+#define HORIZON_DISTANCE 0x4000
 
 // Corners of the quads. The horizon needs a second one when the end of the texture is on the screen
 enum { LEFT = 0, REPEAT = 2, MIDDLE = 4, RIGHT = 6, METEOR_LEFT = 8, METEOR_RIGHT = 10, NUM_CORNERS = 12 };
 
+extern CVECTOR g_WorldSkyTop;
+extern CVECTOR g_WorldSkyBottom;
+extern POLY_G4 g_WorldSky[2];
+extern DR_MODE g_WorldSkyModes[2];
+extern s32 g_WorldHorizonY;
 extern POLY_FT4 g_WorldHorizon[2][3];
 extern POLY_FT4 g_WorldMeteor[2];
 extern s32 g_WorldMeteorVisible;
 extern s32 g_WorldHorizonScroll;
 extern s32 g_WorldHorizonAngle;
 
+extern WorldLight* g_WorldActiveLight;
+
 OT_TYPE* WorldGetSkyOt(void);
-s32 WorldGetHorizonY(void);
+void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 
 #define SET_CORNERS(poly, left, right)                                                                                 \
     (poly)->x0 = out[left].vx;                                                                                         \
@@ -26,6 +34,113 @@ s32 WorldGetHorizonY(void);
     (poly)->y2 = out[(left) + 1].vy;                                                                                   \
     (poly)->y1 = out[right].vy;                                                                                        \
     (poly)->y3 = out[(right) + 1].vy
+
+void WmCreateSkyboxOverlayRenderBuffers(void) {
+    POLY_G4* sky;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        sky = &g_WorldSky[i];
+        sky->r0 = sky->r1 = g_WorldSkyTop.r;
+        sky->g0 = sky->g1 = g_WorldSkyTop.g;
+        sky->b0 = sky->b1 = g_WorldSkyTop.b;
+        sky->r2 = sky->r3 = g_WorldSkyBottom.r;
+        sky->g2 = sky->g3 = g_WorldSkyBottom.g;
+        sky->b2 = sky->b3 = g_WorldSkyBottom.b;
+        setPolyG4(sky);
+        SetDrawMode(&g_WorldSkyModes[i], 0, 1, 0, NULL);
+    }
+    g_WorldHorizonY = 0;
+}
+
+POLY_G4* WmGetSkyboxOverlayCurrRenderBuffer(void) { return &g_WorldSky[WmGetCurrRenderBufferId()]; }
+
+DR_MODE* WmGetSkyboxOverlayCurrTextureSettingBuffer(void) { return &g_WorldSkyModes[WmGetCurrRenderBufferId()]; }
+
+s32 WorldGetHorizonY(void) { return g_WorldHorizonY; }
+
+void WmUpdateSkyboxOverlayVertexes(s16 angle) {
+    SVECTOR v;
+    SVECTOR rotation;
+    VECTOR out;
+    MATRIX m;
+    s32 y;
+    POLY_G4* sky;
+
+    sky = &g_WorldSky[WmGetCurrRenderBufferId()];
+    v.vx = 0;
+    v.vz = -HORIZON_DISTANCE;
+    v.vy = -g_WorldGroundHeight;
+    WmRotateVectorByYAngle(&v, -angle);
+    WmSetTranslationVectorInScreenSpace(&v);
+    v.vx = v.vy = v.vz = 0;
+    gte_ldv0(&v);
+    gte_rtps();
+    gte_stsxy2(&y);
+    rotation.vx = rotation.vy = 0;
+    y = (u16)(y >> 16) + 26;
+    g_WorldHorizonY = y;
+    rotation.vz = WorldGetCameraRoll();
+    RotMatrix(&rotation, &m);
+    SetRotMatrix(&m);
+    out.vx = 160;
+    out.vz = 0;
+    out.vy = y;
+    TransMatrix(&m, &out);
+    SetTransMatrix(&m);
+    v.vz = 0;
+    v.vx = -180;
+    v.vy = -y - 24;
+    gte_ldv0(&v);
+    gte_rt();
+    gte_stlvnl(&out);
+    sky->x0 = out.vx;
+    sky->y0 = out.vy;
+    v.vx = 180;
+    v.vy = -y - 24;
+    gte_ldv0(&v);
+    gte_rt();
+    gte_stlvnl(&out);
+    sky->x1 = out.vx;
+    sky->y1 = out.vy;
+    v.vx = -180;
+    v.vy = 0;
+    gte_ldv0(&v);
+    gte_rt();
+    gte_stlvnl(&out);
+    sky->x2 = out.vx;
+    sky->y2 = out.vy;
+    v.vx = 180;
+    v.vy = 0;
+    gte_ldv0(&v);
+    gte_rt();
+    gte_stlvnl(&out);
+    sky->x3 = out.vx;
+    sky->y3 = out.vy;
+}
+
+void WmInitOverlayTexturePrims(void) {
+    POLY_FT4* poly;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        for (poly = g_WorldHorizon[i]; poly < g_WorldHorizon[i + 1]; poly++) {
+            setPolyFT4(poly);
+            poly->v1 = 192;
+            poly->r0 = poly->g0 = poly->b0 = 64;
+            poly->v0 = 192;
+            poly->v3 = 255;
+            poly->v2 = 255;
+            poly->clut = getClut(240, 492);
+            setSemiTrans(poly, 1);
+            poly->tpage = getTPage(0, 1, 576, 256);
+        }
+        setPolyFT4(&g_WorldMeteor[i]);
+        setSemiTrans(&g_WorldMeteor[i], 1);
+        g_WorldMeteor[i].tpage = getTPage(0, 1, 704, 256);
+    }
+    g_WorldMeteorVisible = 0;
+}
 
 // Draws the clouds on the horizon and Meteor
 void WorldHorizonDraw(s16 angle) {
@@ -130,4 +245,17 @@ void WorldHorizonDraw(s16 angle) {
         meteor->y3 = out[METEOR_RIGHT + 1].vy;
         addPrim(ot, meteor);
     }
+}
+
+void WorldSetMeteorVisible(s32 visible) { g_WorldMeteorVisible = visible; }
+
+void WorldLightInit(void) {
+    s32 i;
+
+    for (i = 0; i < NUM_WORLD_LIGHTS; i++) {
+        g_WorldLights[i].color.cd = 0;
+        g_WorldLights[i].position.vy = 0;
+    }
+    g_WorldActiveLight = NULL;
+    WmSetGteColourSettings();
 }

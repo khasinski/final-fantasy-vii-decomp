@@ -15,9 +15,11 @@ typedef struct {
     s16 pad1E;
 } MagicGemEffect;
 
-#define GEM_MODEL ((ModelRenderDesc*)0x1F800000)
 #define SPARKLE_COUNT 200
 #define GEM_FRAMES 30
+#define GEM_FADE_FRAME 24
+#define HIT_FRAME 35
+#define MAX_RADIUS 1900
 #define TRICK_FRAMES 40
 
 extern MagicGemEffect g_BattleEffectSlots[];
@@ -86,17 +88,17 @@ void MagicDrawGem(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    GEM_MODEL->model = g_MagicGemModel;
-    GEM_MODEL->flags = 0;
-    GEM_MODEL->uvOffset = 0;
-    GEM_MODEL->color = 0x80;
-    GEM_MODEL->tpage = 0x20;
-    GEM_MODEL->clut = 0;
-    if (effect->frame >= 24) {
-        GEM_MODEL->flags = 8;
-        GEM_MODEL->color = 0x80 - (effect->frame - 24) * 21;
+    SCRATCH_MODEL->model = g_MagicGemModel;
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    if (effect->frame >= GEM_FADE_FRAME) {
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - GEM_FADE_FRAME) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(GEM_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= GEM_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -198,7 +200,7 @@ void MagicUpdateTrick(void) {
         }
         g_MagicNextSparkle = value;
     }
-    if (effect->frame == 35) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
     }
     if (effect->frame >= TRICK_FRAMES) {
@@ -216,10 +218,10 @@ void MagicCardResolve(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &head);
     effect->pos.vy = head.vy - 0x200;
     radius = g_BattleModels[target].collisionRadius + 0x300;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_RADIUS) {
+        radius = MAX_RADIUS;
     }
     effect->size = radius;
     g_MagicNextSparkle = 0;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1DB);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1DB);
 }

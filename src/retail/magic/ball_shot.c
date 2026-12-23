@@ -10,12 +10,12 @@ extern SpriteRenderDesc g_MagicBall;
 
 // One afterimage of the ball.
 void MagicDrawBall(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     s32 depth = BattleSetBillboardMatrix(&effect->pos, BALL_SCALE, 0)->t[2];
 
     if (depth > 0) {
 #ifdef BALL_DARK
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], BLEND_ADD);
 #endif
         g_MagicBall.frameIndex = effect->frame;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -29,7 +29,7 @@ void MagicDrawBall(void) {
 
 // Fly for eight frames and leave an afterimage in each of them.
 void MagicUpdateBall(void) {
-    MagicBallEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBallEffect* effect = CURRENT_EFFECT;
     MagicBallEffect* child;
 
     if (!g_BattlePaused) {

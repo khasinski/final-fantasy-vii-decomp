@@ -45,7 +45,6 @@ void MagicDrawDebris(void) {
     POLY_FT4* poly = g_BattlePrim;
     s32 frame = effect->frame;
     s32 grey;
-    s32 color;
     s32 size;
     u16 x;
     u16 y;
@@ -56,7 +55,7 @@ void MagicDrawDebris(void) {
         *(u32*)&poly->r0 = 0x2C808080;
     } else if ((frame -= 5) < 5) {
         grey = ((0x1000 - (frame << 12) / 5) * 0x80) >> 12;
-        *(u32*)&poly->r0 = grey | (color = grey << 8 | 0x2E000000) | grey << 16;
+        *(u32*)&poly->r0 = 0x2E000000 | grey | grey << 8 | grey << 16;
     } else {
         effect->size = EFFECT_DONE;
         return;
@@ -66,7 +65,7 @@ void MagicDrawDebris(void) {
     SetTransMatrix(&g_MagicView);
     g_MagicDebrisWork->otz =
         RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicDebrisWork->depth, &g_MagicDebrisWork->flag);
-    if (!(g_MagicDebrisWork->flag & CLIP_FLAGS)) {
+    if (!(g_MagicDebrisWork->flag & GTE_CLIP_FLAGS)) {
         size = effect->size;
         poly->tag = 0x09000000;
         poly->x2 = x = poly->x0;

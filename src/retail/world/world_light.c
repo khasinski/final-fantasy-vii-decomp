@@ -1,25 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define NUM_LIGHTS 16
-
-typedef struct {
-    /* 0x00 */ VECTOR position;
-    /* 0x10 */ CVECTOR color; // cd: is it on?
-    /* 0x14 */ CVECTOR skyTop;
-    /* 0x18 */ CVECTOR skyBottom;
-    /* 0x1C */ s32 range;  // where the light fades out, in units of 1024
-    /* 0x20 */ s32 radius; // where it starts to fade
-} WorldLight;              // size: 0x24
-
-extern WorldLight g_WorldLights[NUM_LIGHTS];
+extern MATRIX g_WorldLight;
+extern MATRIX g_WorldUnderwaterLight;
 extern MATRIX g_WorldLightColor;
+extern WorldLight* g_WorldActiveLight;
 extern CVECTOR g_WorldSkyTop;
 extern CVECTOR g_WorldSkyBottom;
 extern POLY_G4 g_WorldSky[2];
 extern DR_MODE g_WorldSkyModes[2];
 
 void WmCreateSkyboxOverlayRenderBuffers(void);
+s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
 
 #define MIX(from, to) ((distance * (from) + closeness * (to)) / range)
 #define MIX_LIGHT(from, to) (distance * (from) / range + closeness * (to) * 7 / range)
@@ -29,6 +21,83 @@ void WmCreateSkyboxOverlayRenderBuffers(void);
         color = 255;                                                                                                   \
     }                                                                                                                  \
     sky->first = sky->second = color
+
+void WmSetGteColourSettings(void) {
+    SetLightMatrix(WmGetWmId() == WORLD_MAP_UNDERWATER ? &g_WorldUnderwaterLight : &g_WorldLight);
+    if (WmGetWmId() == WORLD_MAP_UNDERWATER) {
+        SetBackColor(32, 32, 48);
+    } else {
+        SetBackColor(64, 64, 64);
+    }
+    SetColorMatrix(&g_WorldLightColor);
+    SetFarColor(0, 0, 0);
+}
+
+void WorldLightSelect(u32 index, s32 kind) {
+    WorldLight* light;
+
+    if (index < NUM_WORLD_LIGHTS) {
+        light = &g_WorldLights[index];
+        g_WorldActiveLight = light;
+        if (kind != -1) {
+            light->color.cd = kind;
+        }
+    }
+}
+
+void WmSetActivePointMeshCoords(u32 x, u32 z) {
+    if (g_WorldActiveLight != NULL && x < WORLD_WIDTH >> CHUNK_SHIFT && z < WORLD_HEIGHT >> CHUNK_SHIFT) {
+        g_WorldActiveLight->position.vx &= CHUNK_SIZE - 1;
+        g_WorldActiveLight->position.vz &= CHUNK_SIZE - 1;
+        g_WorldActiveLight->position.vx |= x << CHUNK_SHIFT;
+        g_WorldActiveLight->position.vz |= z << CHUNK_SHIFT;
+    }
+}
+
+void WmSetActivePointCoordsInMesh(s32 x, s32 z) {
+    if (g_WorldActiveLight != NULL) {
+        g_WorldActiveLight->position.vx &= -CHUNK_SIZE;
+        g_WorldActiveLight->position.vz &= -CHUNK_SIZE;
+        g_WorldActiveLight->position.vx |= x & (CHUNK_SIZE - 1);
+        g_WorldActiveLight->position.vz |= z & (CHUNK_SIZE - 1);
+    }
+}
+
+void WmSetActivePointColour(u8 r, u8 g, u8 b) {
+    if (g_WorldActiveLight != NULL) {
+        g_WorldActiveLight->color.r = r;
+        g_WorldActiveLight->color.g = g;
+        g_WorldActiveLight->color.b = b;
+    }
+}
+
+void WorldLightSetNear(s32 distance) {
+    if (g_WorldActiveLight) {
+        g_WorldActiveLight->range = distance;
+    }
+}
+
+void WorldLightSetFar(s32 distance) {
+    if (g_WorldActiveLight) {
+        g_WorldActiveLight->radius = distance;
+    }
+}
+
+void WmSetActivePointSkyColour(u8 r, u8 g, u8 b) {
+    if (g_WorldActiveLight != NULL) {
+        g_WorldActiveLight->skyTop.r = r;
+        g_WorldActiveLight->skyTop.g = g;
+        g_WorldActiveLight->skyTop.b = b;
+    }
+}
+
+void WorldLightSetSkyBottom(u8 r, u8 g, u8 b) {
+    if (g_WorldActiveLight != NULL) {
+        g_WorldActiveLight->skyBottom.r = r;
+        g_WorldActiveLight->skyBottom.g = g;
+        g_WorldActiveLight->skyBottom.b = b;
+    }
+}
 
 // Colours the models and the sky near a light
 void WmUpdateLightingFromPoints(VECTOR* position) {
@@ -48,7 +117,7 @@ void WmUpdateLightingFromPoints(VECTOR* position) {
     isInside = 0;
     buffer = WmGetCurrRenderBufferId();
     sky = &g_WorldSky[buffer];
-    for (i = 0; i < NUM_LIGHTS; i++) {
+    for (i = 0; i < NUM_WORLD_LIGHTS; i++) {
         light = &g_WorldLights[i];
         if (light->color.cd) {
             distance = WmGetDistanceBetweenPoints(position, &light->position) - (light->radius << 10);
@@ -78,4 +147,12 @@ void WmUpdateLightingFromPoints(VECTOR* position) {
         WmCreateSkyboxOverlayRenderBuffers();
     }
     SetDrawMode(&g_WorldSkyModes[buffer], 0, isLit ? !isInside : 0, 0, NULL);
+}
+
+s32 WmGetDistanceToActivePoint(VECTOR* position) {
+    return g_WorldActiveLight ? WmGetDistanceBetweenPoints(position, &g_WorldActiveLight->position) : 0;
+}
+
+s16 WorldGetDirectionToLight(VECTOR* position) {
+    return g_WorldActiveLight == NULL ? 0 : WmGetRotFromEntityToEntity(position, &g_WorldActiveLight->position);
 }

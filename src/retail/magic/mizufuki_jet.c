@@ -1,6 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mizufuki.h"
 
+#ifndef RETAIL_JP
+extern void* g_BattlePrim;
+#endif
+extern SpriteRenderDesc g_MagicStream;
+extern s32 g_MagicStreamFrames;
+extern SpriteRenderDesc g_MagicFoam;
+extern SpriteAnim* g_MagicFoamAnims[2];
+
+extern SpriteRenderDesc g_MagicDrop;
+
 #ifdef RETAIL_JP
 #define SPLASH_END 18
 #else
@@ -13,6 +23,104 @@ extern s16 g_MagicFountainLevel;
 extern SpriteRenderDesc g_MagicJet;
 extern s16 g_MagicFlightFrames;
 extern s16 g_MagicTarget;
+
+#ifndef RETAIL_JP
+void MagicDrawSpray(void) {
+    s32 p;
+    s32 flag;
+    s32 otz;
+    TILE_1* prim;
+    MagicWaterEffect* effect = CURRENT_DETACHED;
+
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
+    prim = g_BattlePrim;
+    SetTile1(prim);
+    otz = RotTransPers(&effect->pos, (s32*)&prim->x0, &p, &flag);
+    if (otz > 0) {
+        prim->r0 = prim->g0 = prim->b0 = 0x80;
+        AddPrim(&g_cDb->ot[otz >> 2], prim);
+        g_BattlePrim = prim + 1;
+    }
+    if (!g_BattlePaused) {
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->velocity.vx -= effect->velocity.vx / 4;
+        effect->velocity.vy -= effect->velocity.vy / 4;
+        effect->velocity.vz -= effect->velocity.vz / 4;
+        effect->frame++;
+        if (effect->frame == SPRAY_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+#endif
+
+void MagicDrawStream(void) {
+    MagicWaterEffect* effect = CURRENT_EFFECT;
+
+    BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
+    g_MagicStream.frameIndex = effect->frame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStream, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->frame++;
+        if (effect->frame == g_MagicStreamFrames) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// Foam spirals up around the fountain.
+void MagicDrawFoam(void) {
+    SVECTOR pos;
+    MagicWaterEffect* effect = CURRENT_EFFECT;
+
+    pos.vx = effect->pos.vx + ((rsin(effect->angle) * effect->radius) >> 12);
+    pos.vz = effect->pos.vz + ((rcos(effect->angle) * effect->radius) >> 12);
+    pos.vy = effect->pos.vy;
+    BattleSetBillboardMatrix(&pos, 0x1000, 0);
+    g_MagicFoam.frames = g_MagicFoamAnims[effect->type];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFoam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->pos.vy -= 200;
+        effect->angle += 0x100;
+        effect->radius += 100;
+        effect->frame++;
+        if (effect->frame == FOAM_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// Falls in an arc, at full brightness for 12 frames and then darker.
+void MagicDrawDrop(void) {
+    MagicWaterEffect* effect = CURRENT_EFFECT;
+    s16 frame = effect->frame;
+    s16 level;
+
+    if (frame < 12) {
+        level = 8;
+    } else {
+        level = DROP_FRAMES - frame;
+    }
+    BattleSetBillboardMatrix(&effect->pos, 0x800, 0);
+    g_MagicDrop.color.r = g_MagicDrop.color.g = g_MagicDrop.color.b = level << 4;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->velocity.vy += 10;
+        effect->frame++;
+        if (effect->frame == DROP_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
 
 void MagicDrawFountain(void) {
     SVECTOR angles;
@@ -80,7 +188,7 @@ void MagicDrawFountain(void) {
 // One sprite of the jet; the last one breaks on the target.
 void MagicDrawJet(void) {
 #ifdef RETAIL_JP
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 #else
     SVECTOR angles;
     SVECTOR velocity;
@@ -106,7 +214,7 @@ void MagicDrawJet(void) {
                 child->pos.vz += rand() % 800 - 400;
                 child->type = 0;
 #ifndef RETAIL_JP
-                for (i = 0; i < 10; i++) {
+                for (i = 0; i < SPRAY_COUNT; i++) {
                     child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpray)];
                     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
                     velocity.vx = 0;
@@ -123,7 +231,7 @@ void MagicDrawJet(void) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
-        if (effect->frame == DROP_FRAMES) {
+        if (effect->frame == JET_SPRITE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -135,9 +243,9 @@ void MagicUpdateJet(void) {
     s16 angle;
     s16 i;
 #ifdef RETAIL_JP
-    VECTOR unused[3];
+    VECTOR unused[3]; // the original reserves this space
 #else
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 #endif
 
     if (g_BattlePaused) {
@@ -150,14 +258,14 @@ void MagicUpdateJet(void) {
         child->pos.vz = effect->pos.vz;
     }
     if (effect->frame < 5) {
-        for (i = 0; i < JET_DROPS; i++) {
+        for (i = 0; i < JET_SPRITES; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawJet)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
-            child->pos.vx += effect->velocity.vx * (7 - i) / JET_DROPS;
-            child->pos.vy += effect->velocity.vy * (7 - i) / JET_DROPS;
-            child->pos.vz += effect->velocity.vz * (7 - i) / JET_DROPS;
+            child->pos.vx += effect->velocity.vx * (JET_SPRITES - 1 - i) / JET_SPRITES;
+            child->pos.vy += effect->velocity.vy * (JET_SPRITES - 1 - i) / JET_SPRITES;
+            child->pos.vz += effect->velocity.vz * (JET_SPRITES - 1 - i) / JET_SPRITES;
             child->velocity.vx = effect->velocity.vx;
             child->velocity.vy = effect->velocity.vy;
             child->velocity.vz = effect->velocity.vz;

@@ -5,7 +5,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR velocity; // of the attack: where the target is
     s16 scale;
     s16 depth;
     s16 yaw;     // of a needle
@@ -18,6 +18,8 @@ extern MagicNeedleEffect g_BattleEffectSlots[];
 
 #define NEEDLE_COUNT 30
 #define FLIGHT_FRAMES 8
+#define NEEDLE_FRAMES 26
+#define NEEDLE_FADE 18 // the frame in which a needle begins to fade
 // The model lies right before the picture of the needles.
 #define NEEDLE_MODEL (&g_MagicNeedleTexture[-0x4B])
 
@@ -65,6 +67,7 @@ void MagicSetTurnedMatrix(SVECTOR* pos, s16 scale, s16 angle) {
     SetTransMatrix(&matrix);
 }
 
+// A star that tumbles and falls. The attack starts none.
 void MagicDrawStar(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;
 
@@ -104,8 +107,8 @@ void MagicDrawNeedle(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    if (effect->frame >= 18) {
-        desc.color = (26 - effect->frame) << 4;
+    if (effect->frame >= NEEDLE_FADE) {
+        desc.color = (NEEDLE_FRAMES - effect->frame) << 4;
         desc.flags = MODEL_SEMI_TRANS;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -126,12 +129,13 @@ void MagicDrawNeedle(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 26) {
+        if (++effect->frame == NEEDLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Thirty needles leave the caster at once, in a cone that is narrow at its tip.
 void MagicUpdatePath(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;
     MagicNeedleEffect* child;

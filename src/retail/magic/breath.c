@@ -2,9 +2,16 @@
 
 #include "breath.h"
 
+#define BREATH_FRAMES 32
+#define FLIGHT_FRAMES 24 // of a puff to the target
+#define CLOUDS_FRAME 41
+#define CLOUDS_END 48
+#define HIT_FRAME 50
+#define ATTACK_FRAMES 60
+
 // Blow a puff every frame and swing the mouth up and down.
 void MagicUpdateBreath(void) {
-    MagicBreathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* puff;
     SVECTOR rotation;
     SVECTOR forward;
@@ -35,7 +42,7 @@ void MagicUpdateBreath(void) {
 #else
         ApplyMatrixSV(&direction, &forward, &puff->velocity);
 #endif
-        if (++effect->frame == 32) {
+        if (++effect->frame == BREATH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -43,11 +50,11 @@ void MagicUpdateBreath(void) {
 
 // Breathe at the target and circle it with clouds when the breath arrives.
 void MagicUpdatePath(void) {
-    MagicBreathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR distance;
-    SVECTOR unused2[4];
+    SVECTOR unused2[4]; // the original reserves this space
     s16 angle;
 
     if (!g_BattlePaused) {
@@ -59,17 +66,17 @@ void MagicUpdatePath(void) {
             child->pos.vz = effect->pos.vz;
             distance.vx = effect->velocity.vx - child->pos.vx;
             distance.vz = effect->velocity.vz - child->pos.vz;
-            child->speed = SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) / 24;
+            child->speed = SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) / FLIGHT_FRAMES;
         }
-        if (effect->frame == 50) {
+        if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(effect->target);
             g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
             g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
             g_AkaoCmd.params[1] = 0x95;
             AkaoExec();
         }
-        if (effect->frame >= 41 && effect->frame < 48) {
-            angle = effect->frame * 512 - 42 * 512;
+        if (effect->frame >= CLOUDS_FRAME && effect->frame < CLOUDS_END) {
+            angle = effect->frame * 512 - (CLOUDS_FRAME + 1) * 512;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
             child->pos.vx += (rcos(angle) * 800) >> 12;
@@ -82,7 +89,7 @@ void MagicUpdatePath(void) {
             child->pos.vz += rand() % 600 - 300;
             child->shape = 0;
         }
-        if (++effect->frame == 60) {
+        if (++effect->frame == ATTACK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

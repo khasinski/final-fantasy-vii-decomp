@@ -17,16 +17,16 @@ void MagicDrawDarkness(void) {
     }
 }
 
-// The last kind is larger and flies away.
+// The kind that flies away is larger.
 void MagicDrawBurst(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
-    BattleSetBillboardMatrix(&effect->pos, effect->kind == 5 ? 0x3000 : 0x2000, 0);
+    BattleSetBillboardMatrix(&effect->pos, effect->kind == BURST_FLYING ? 0x3000 : 0x2000, 0);
     g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
     g_MagicBurst.frameIndex = effect->frame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->kind == 5) {
+        if (effect->kind == BURST_FLYING) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;

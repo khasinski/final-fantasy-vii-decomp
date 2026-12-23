@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
+#include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
@@ -53,7 +54,7 @@ void* MagicAddG3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaG3List* list, s32
 }
 
 void* MagicDrawG3Model(TifaDrawCtx* ctx, s32 depthCue) {
-    s32* section = (s32*)((u8*)ctx->model + (ctx->model[0] + 4));
+    s32* section = (s32*)(MODEL_POOL(ctx->model) + ctx->model[0]);
     u8* verts;
 
     ctx->tpageFlags = section[0] & 0xFFFF0000;

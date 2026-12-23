@@ -3,7 +3,7 @@
 #include "gte_far_color.h"
 
 void MagicUpdateMatra(void) {
-    MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMatraEffect* effect = CURRENT_EFFECT;
     MagicMatraEffect* child;
     VECTOR direction;
     VECTOR side;
@@ -19,7 +19,7 @@ void MagicUpdateMatra(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (g_MagicPhase == 1) {
+    if (g_MagicPhase == MATRA_NEW_ORDER) {
         // Visit the targets in a new order.
         switch (g_MagicTargetCount) {
         case 0:
@@ -48,10 +48,10 @@ void MagicUpdateMatra(void) {
             }
             break;
         }
-        g_MagicPhase = 0;
+        g_MagicPhase = MATRA_LAUNCH;
         g_MagicOrderIndex = 0;
     }
-    if (g_MagicPhase == 0) {
+    if (g_MagicPhase == MATRA_LAUNCH) {
         if (g_MagicMissiles[effect->next].state == MISSILE_FREE) {
             slot = effect->next++;
             if (effect->next >= MISSILE_COUNT) {
@@ -107,14 +107,14 @@ void MagicUpdateMatra(void) {
                     }
                 }
                 if (n < g_MagicTargetCount) {
-                    g_MagicPhase = 1;
+                    g_MagicPhase = MATRA_NEW_ORDER;
                 } else {
-                    g_MagicPhase = 2;
+                    g_MagicPhase = MATRA_END;
                 }
             }
         }
     }
-    if (g_MagicPhase == 2) {
+    if (g_MagicPhase == MATRA_END) {
         if (g_MagicEndFrame == 15) {
             for (i = 0; i < g_MagicTargetCount; i++) {
                 BattleQueueTargetImpact(g_MagicMatraTargets[i].target);
@@ -164,7 +164,7 @@ void MagicStart(s32 targets, s32 caster) {
     for (i = 0; i < MISSILE_COUNT; i++) {
         g_MagicMissiles[i].state = MISSILE_FREE;
     }
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             g_MagicMatraTargets[count].target = i;
             count++;
@@ -174,14 +174,14 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicCaster = caster;
     g_MagicEndFrame = 0;
     g_MagicMissileSize = 0x400;
-    g_MagicUnusedB4 = 0;
-    g_MagicUnusedB8 = 0;
-    g_MagicPhase = 1;
+    g_MagicHitCount = 0;
+    g_MagicHeldCount = 0;
+    g_MagicPhase = MATRA_NEW_ORDER;
     rotation.vx = 0;
     rotation.vy = g_BattleModels[caster].rootRot.vy;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     ApplyMatrixLV(&matrix, &g_MagicCasterForward, &g_MagicCasterForward);
     BattleEffectRegister(MagicStartMatra);
-    BattleAkaoCommand(0x28, BattleEntityGetStereoPan(targets), 0x82);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), 0x82);
 }

@@ -4,6 +4,10 @@
 #include "effect.h"
 
 #define SPARK_COUNT 200
+#define SPARK_SPAWN_FRAMES 25 // four new sparks in each
+#define SPARK_FRAMES 25
+#define SPARK_FADE_FRAMES 8
+#define FLIGHT_FRAMES 20 // to the target
 
 // A beam to the target and the sparks or grains that whirl around it.
 typedef struct {
@@ -12,9 +16,9 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity; // of the attack: where the target is; of the beam: its rotation
     s16 angle;
-    s16 kind;
+    s16 look; // of a puff: its picture; of the mist: its brightness
     s16 length;
-    s16 growth;
+    s16 growth; // how much wider it has become, in 1/256
     s16 target;
     s16 pad1E;
 } MagicBeamEffect;

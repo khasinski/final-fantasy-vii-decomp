@@ -57,6 +57,9 @@ void BattleLowerFunc15(void);
 void BattleLowerFunc16(void);
 void BattleLowerFunc17(void);
 void BattleSetTmpDmgAsNumOfEscapes(void);
+#ifdef RETAIL
+void BattleSetTmpDmgAsMateriaCount(void);
+#endif
 void BattleUnitInitStatusTimer(s32 unitSlot, s32 statusBit, s32 gained);
 void BattleUnitClearStatusTimer(s32 unitSlot, s32 statusBit, s32 gained);
 void BattlePostChangeSpeed(s32 unitSlot, s32 statusBit, s32 gained);
@@ -163,7 +166,11 @@ BattleFormula g_BattleDmgFormulaJmpTbl[32] = {
     BattleSetTmpDmgAsCurrentHp, BattleSetTmpDmgAsMaxHpMinusCurrentHp, BattleLowerFunc12, BattleLowerFunc13,
     BattleLowerFunc14, BattleLowerFunc15, BattleLowerFunc16, BattleLowerFunc17, BattleSetTmpDmgAsDice,
     BattleSetTmpDmgAsNumOfEscapes, BattleSetTmpDmgAsTargHpMinusOne, BattleSetTmpDmgAsPlayTime,
+#ifdef RETAIL
+    BattleApplyKillCountBonus, BattleSetTmpDmgAsMateriaCount, 0, 0,
+#else
     BattleApplyKillCountBonus, 0, 0, 0,
+#endif
 };
 void (*g_BattleStatusChangeHandlers[16])() = {
     BattlePostAddDeath, BattlePostRemoveDeath, BattlePostChangeSpeed, BattlePostRefreshMenus,
@@ -677,7 +684,14 @@ void BattleFrameUpdate(void) {
         s32 constTicks = 0xFF;
 
         if (g_BattleData.actors[i].displayStatus & STATUS_D_SENTENCE) {
+#ifdef RETAIL
+            constTicks = turnWork->statusTimers[TIMER_D_SENTENCE];
+            if (constTicks != 0xFF) {
+                constTicks -= BattleUnitGetPendingConstTicks(i);
+            }
+#else
             constTicks = turnWork->statusTimers[TIMER_D_SENTENCE] - BattleUnitGetPendingConstTicks(i);
+#endif
             if (constTicks < 0) {
                 constTicks = 0;
             }
@@ -1520,13 +1534,51 @@ void BattleAddAutoBattleActionByChance(s32 unitSlot, s32 mode) {
 }
 
 // Copies a message with its arguments into the string buffer. Returns its slot, see BATTLE_STRING
+#ifdef RETAIL
+s32 BattleCopyMessageWithArgs(u8* dst, const u8* src, const u16* args) {
+    s32 len = 0;
+    u8 value;
+
+    while (1) {
+        value = *src++;
+        len++;
+        *dst++ = value;
+        if (value == 0xFF) {
+            break;
+        }
+        if (value == 0xF9) {
+            *dst++ = *src++;
+            len++;
+        } else if (value >= BATTLE_MSG_ARG_START && value <= BATTLE_MSG_ARG_END) {
+            u8 curr = *src++;
+            u8 next = *src++;
+
+            if (curr == 0xFF && next == 0xFF) {
+                u16 arg = *args++;
+                curr = arg >> 8;
+                next = arg;
+            }
+            *dst++ = curr;
+            *dst++ = next;
+            len += 2;
+        }
+    }
+    return len;
+}
+#endif
+
 static s32 BattleAddMessageToStringBuffer(u8* src, u16* args) {
     u8 buf[0x100];
     s32 len;
     s32 slot;
     s32 i;
+#ifndef RETAIL
     u8 value;
+#endif
 
+#ifdef RETAIL
+    len = BattleCopyMessageWithArgs(buf, src, args);
+#else
     len = 0;
     while (1) {
         value = *src++;
@@ -1549,6 +1601,7 @@ static s32 BattleAddMessageToStringBuffer(u8* src, u16* args) {
             buf[len++] = next;
         }
     }
+#endif
     if (g_BattleStringBufferPos + len > 0x800) {
         g_BattleStringBufferPos = 0;
     }
@@ -2678,7 +2731,18 @@ void BattleActionMime(void) {
             }
         }
 
+#ifdef RETAIL
+        priority = g_BattleWork.currentQueuePriority;
+        if (priority != PRIORITY_COUNTER) {
+            priority = PRIORITY_MIME;
+        }
+
+        g_BattleMimedActionsLeft++;
+
+        BattleQueueImmediateAction(unitSlot, priority, cmdIndex | CMD_FLAG_MIMED, attackIndex, targetMask);
+#else
         BattleQueueImmediateAction(unitSlot, PRIORITY_MIME, cmdIndex | CMD_FLAG_MIMED, attackIndex, targetMask);
+#endif
         count++;
         g_BattleWork.party[unitSlot].mimeContexts[i] = g_BattleWork.postExecContext[i];
     }
@@ -3129,19 +3193,38 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
         }
         break;
     case ACTION_EFFECT_POWER_FROM_HP:
+#ifdef RETAIL
+        g_CurrentAction->power =
+            g_CurrentAction->basePower * 3 * g_BattleWork.turn[actor].prevHP / g_BattleState.combatant[actor].maxHP + 1;
+#else
         g_CurrentAction->power = g_BattleWork.turn[actor].prevHP * 3 * 16 / g_BattleState.combatant[actor].maxHP + 1;
+#endif
         break;
     case ACTION_EFFECT_POWER_FROM_MP:
+#ifdef RETAIL
+        g_CurrentAction->power =
+            g_CurrentAction->basePower * 3 * g_BattleWork.turn[actor].prevMP / g_BattleState.combatant[actor].maxMP + 1;
+#else
         g_CurrentAction->power = g_BattleWork.turn[actor].prevMP * 3 * 16 / g_BattleState.combatant[actor].maxMP + 1;
+#endif
         break;
     case ACTION_EFFECT_POWER_FROM_AP:
         BattleSetPowerFromWeaponMateriaAp();
         break;
     case ACTION_EFFECT_POWER_FROM_KILLS:
+#ifdef RETAIL
+        g_CurrentAction->power = (party->partyMember->kill_count / 128) * g_CurrentAction->basePower / 16 + 10;
+#else
         g_CurrentAction->power = party->partyMember->kill_count / 128 + 10;
+#endif
         break;
     case ACTION_EFFECT_POWER_FROM_LIMIT:
+#ifdef RETAIL
+        g_CurrentAction->power =
+            (party->limitBarUI * (party->limitLevel + 1) >> 4) * g_CurrentAction->basePower / 16 + 1;
+#else
         g_CurrentAction->power = (party->limitBarUI * (party->limitLevel + 1) >> 4) + 1;
+#endif
         break;
     case ACTION_EFFECT_REMOVE_ENEMY:
         switch (effectPhase) {
@@ -3394,7 +3477,11 @@ void BattleSetPowerFromWeaponMateriaAp(void) {
         }
     }
 
+#ifdef RETAIL
+    g_CurrentAction->power = totalAp / 10000 * g_CurrentAction->basePower / 16 + 1;
+#else
     g_CurrentAction->power = totalAp / 10000 + 1;
+#endif
 }
 
 static void BattleApplyKoAllyDmgBonus(void) {
@@ -3437,7 +3524,12 @@ void BattleQueueCurrentAction(s32 targetMask) {
     entry->animId = g_CurrentAction->animId;
 
     // Enemies with Frog use substitute ids for their attack
+#ifdef RETAIL
+    if (g_CurrentAction->actorSlot >= START_ENEMY && (g_CurrentAction->attackerStatus & STATUS_FROG) &&
+        entry->animId != ANIM_SELF_EFFECT) {
+#else
     if (g_CurrentAction->actorSlot >= START_ENEMY && (g_CurrentAction->attackerStatus & STATUS_FROG)) {
+#endif
         if (g_CurrentAction->cmdIndex == CMD_ENEMY_ATTACK && g_CurrentAction->attackEffectId == 0xFF) {
             entry->animId = 0x14;
         } else if (g_CurrentAction->cmdIndex <= CMD_ENEMY_ATTACK) {
@@ -3564,6 +3656,9 @@ void BattleActionExecute(void) {
     }
 
     g_CurrentAction->sequenceTargetsMask = g_CurrentAction->allowedTargetsMask;
+#ifdef RETAIL
+    g_CurrentAction->basePower = g_CurrentAction->power;
+#endif
     g_CurrentAction->sequenceLength--;
 
     while (g_CurrentAction->sequenceLength != -1) {
@@ -3701,7 +3796,11 @@ void BattleActionExecute(void) {
                 }
 
                 if (g_CurrentAction->quadraHitsLeft) {
+#ifdef RETAIL_JP
+                    s32 allowedMask = g_CurrentAction->sequenceTargetsMask;
+#else
                     s32 allowedMask = g_CurrentAction->allowedTargetsMask;
+#endif
                     if (g_CurrentAction->cmdIndex == CMD_SUMMON) {
                         allowedMask = g_BattleData.targetableMask & ENEMY_TEAM_MASK;
                     }
@@ -4033,7 +4132,11 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
         if (g_CurrentAction->actorSlot != targetSlot) {
             g_CurrentAction->hitMask |= 1 << targetSlot;
         }
+#ifdef RETAIL_JP
+        if (g_CurrentAction->hitFlags & ACTION_STEAL) {
+#else
         if ((g_CurrentAction->hitFlags & ACTION_STEAL) && (g_CurrentAction->multiHitsLeft < 9)) {
+#endif
             BattleAttemptStealFromEnemy();
         }
         if (isReflected) {
@@ -4309,7 +4412,13 @@ void BattleClearHitResult(void) {
 }
 
 void BattleQueueFailedAction(s32 textId) {
+#ifdef RETAIL
+    u16 msgArgs[2];
     s32 animId = ANIM_STEP_FORWARD;
+    u8 formationIndex;
+#else
+    s32 animId = ANIM_STEP_FORWARD;
+#endif
 
     // The magic commands have their own animation; the others step forward and back
     switch (g_CurrentAction->cmdIndex) {
@@ -4337,7 +4446,17 @@ void BattleQueueFailedAction(s32 textId) {
             BattleQueueActorAnim(ANIM_STEP_BACK);
         }
     } else if (textId != -1) {
+#ifdef RETAIL
+        msgArgs[0] = g_CurrentAction->actorSlot;
+        msgArgs[1] = -1;
+        formationIndex = g_BattleWork.turn[g_CurrentAction->actorSlot].formationIndex;
+        if (formationIndex != 0xFF) {
+            msgArgs[1] = formationIndex;
+        }
+        BattleAddStringToDisplay(g_CurrentAction->actorSlot, textId, 1, msgArgs);
+#else
         BattleQueueMessage(textId);
+#endif
     }
 }
 
@@ -4662,9 +4781,12 @@ void BattleSetFormulaAndBaseDmg(void) {
         ACTION_EFFECT_POWER_FROM_AP,
         ACTION_EFFECT_POWER_FROM_KILLS,
         ACTION_EFFECT_POWER_FROM_LIMIT,
+#if !defined(RETAIL) && !defined(RETAIL_JP)
+        // left behind the table by the assembler, other bytes in every release
         ACTION_EFFECT_REVIVE_PARTY,
         0,
         0,
+#endif
     };
 
     s32 formulaIds = g_CurrentAction->formulaIds;
@@ -4983,7 +5105,11 @@ void BattleSetTmpDmgAsDice(void) {
 // Chocobuckle: the number of battles escaped from
 void BattleSetTmpDmgAsNumOfEscapes(void) {
     g_CurrentAction->tmpDamage =
+#ifdef RETAIL
+        Savemap.memory_bank_1[26] + Savemap.memory_bank_1[27] * 256;
+#else
         (Savemap.memory_bank_1[26] + (Savemap.memory_bank_1[27] << 8)) * g_CurrentAction->characterLevel;
+#endif
 }
 
 // Sephiroth's Heartless Angel leaves 1 HP
@@ -5006,6 +5132,34 @@ void BattleApplyKillCountBonus(void) {
     }
     g_CurrentAction->tmpDamage = killCount * 10;
 }
+
+#ifdef RETAIL
+// 1111 for every materia of the target
+void BattleSetTmpDmgAsMateriaCount(void) {
+    SavePartyMember* partyMember;
+    s32 targetSlot;
+    s32 count;
+    s32 i;
+    s32 none;
+
+    targetSlot = g_CurrentAction->targetSlot;
+    count = 0;
+    if (targetSlot < NUM_PARTY) {
+        i = 0;
+        none = -1;
+        partyMember = g_BattleWork.party[targetSlot].partyMember;
+        for (; i < NUM_MATERIA_ROW; i++) {
+            if (partyMember->materia_weapon[i] != none) {
+                count++;
+            }
+            if (partyMember->materia_armor[i] != none) {
+                count++;
+            }
+        }
+    }
+    g_CurrentAction->tmpDamage = count * 1111;
+}
+#endif
 
 #define STATUS_AFFINITIES NUM_AFFINITY_TYPES // the masks of the statuses come after those of the elements
 

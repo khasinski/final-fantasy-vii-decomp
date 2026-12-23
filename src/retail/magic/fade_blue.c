@@ -6,18 +6,13 @@
 #define FADE_STAGE // the stage goes black along with the flash
 #endif
 
-typedef struct {
-    s16 startFrame;
-    u8 pad[30];
-} MagicFadeEffect;
-
-extern MagicFadeEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern s16 g_MagicFadeLevel;
 extern s16 g_MagicFadeStep;
 
 // Runs from MagicFadeIn until MagicFadeOut has brought the level back to zero.
 void MagicDrawFade(void) {
-    MagicFadeEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectSlot* effect = CURRENT_EFFECT;
 
     g_BattlePrim = BattleAddScreenFlash(FADE_COLOR);
     if (!g_BattlePaused) {

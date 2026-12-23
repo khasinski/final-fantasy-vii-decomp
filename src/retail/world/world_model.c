@@ -1,20 +1,99 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
+#include <psxsdk/inline_o.h>
 
 #define PACKET ((u8*)0x1F800000)
 #define PACKET_BONES (*(s32*)0x1F800000)
 
-#define WATER_TERRAINS 0x060400FA
-enum { KAWAI_NONE = -1, KAWAI_WATER = 12 };
+extern SVECTOR g_WorldModelLights[];
+extern u8 g_WorldKawaiBufferIndex[1];
 
-void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY);
+void WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
+
+#define WATER_TERRAINS 0x060400FA
+
 void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
-void WmSetCalculateAllPartsLighting(FieldModel* model);
+void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
 void WmApplyModelWater(FieldModel* model, u8* packet);
 void WmCalculateModelLighting(FieldModel* model, u8* packet);
-void WmSetGteColourSettings(void);
 void WmUpdateModelPacket2(FieldModel* model);
+
+void WmCreateShadowPacket(POLY_FT4* shadow, RECT* rect) {
+    s32 i;
+
+    if (shadow != NULL && rect != NULL) {
+        for (i = 0; i < 2; i++) {
+            setPolyFT4(shadow);
+            setSemiTrans(shadow, 1);
+            shadow->r0 = shadow->g0 = shadow->b0 = 32;
+            shadow->clut = getClut(64, 499);
+            shadow->tpage = getTPage(0, 2, 576, 256);
+            shadow->u0 = shadow->u2 = rect->x;
+            shadow->v0 = shadow->v1 = rect->y;
+            shadow->u1 = shadow->u3 = rect->x + rect->w;
+            shadow->v2 = shadow->v3 = rect->y + rect->h;
+            shadow++;
+        }
+    }
+}
+
+void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY) {
+    SVECTOR v[4];
+    SVECTOR rotation;
+    SVECTOR position;
+    MATRIX turned;
+    MATRIX m;
+    s32 sz0;
+    s32 sz1;
+    s32 sz2;
+    s32 minz;
+    s32 minz2;
+    s32 otz;
+
+    position.vx = prim->pad1;
+    position.vy = -g_WorldGroundHeight;
+    position.vz = prim->pad2;
+    WmSetTranslationVectorInScreenSpace(&position);
+    v[1].vx = v[3].vx = halfX;
+    v[2].vz = v[3].vz = halfZ;
+    v[0].vx = v[2].vx = -halfX;
+    v[0].vz = v[1].vz = -halfZ;
+    v[0].vy = v[1].vy = v[2].vy = v[3].vy = y;
+    rotation.vx = rotation.vz = 0;
+    rotation.vy = angle;
+    RotMatrix(&rotation, &turned);
+    MulRotMatrix0(&turned, &m);
+    SetRotMatrix(&m);
+    gte_ldv3(&v[0], &v[1], &v[2]);
+    gte_rtpt();
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+    gte_stsz3(&sz0, &sz1, &sz2);
+    minz = sz0;
+    if (sz1 < minz) {
+        minz = sz1;
+    }
+    if (sz2 < minz) {
+        minz = sz2;
+    }
+    sz0 = minz;
+    gte_ldv0(&v[3]);
+    gte_rtps();
+    gte_stsxy2(&prim->x3);
+    prim->y0 = offsetY + prim->y0;
+    prim->y1 = offsetY + prim->y1;
+    prim->y2 = offsetY + prim->y2;
+    prim->y3 = offsetY + prim->y3;
+    gte_stsz(&sz1);
+    minz2 = sz0;
+    if (sz1 < sz0) {
+        minz2 = sz1;
+    }
+    sz0 = minz2 >> 4;
+    if (sz0 >= 0 && sz0 < 0x1000) {
+        addPrim(&g_WorldOt[sz0], prim);
+    }
+}
 
 // The higher above the ground, the smaller and lighter the shadow
 void WorldActorDrawShadow(WorldActor* actor) {
@@ -22,13 +101,13 @@ void WorldActorDrawShadow(WorldActor* actor) {
     s32 size;
     s16 width;
 
-    size = 32 - ((actor->pos.vy - actor->unk48) >> 8);
+    size = 32 - ((actor->pos.vy - actor->drawnGround) >> 8);
     if (size < 0) {
         size = 0;
     }
     shadow = &actor->shadow[WmGetCurrRenderBufferId()];
     shadow->r0 = shadow->g0 = shadow->b0 = size;
-    size = 100 - ((actor->pos.vy - actor->unk48) >> 6);
+    size = 100 - ((actor->pos.vy - actor->drawnGround) >> 6);
     switch (actor->model) {
     case 4:
     case 19:
@@ -49,8 +128,22 @@ void WorldActorDrawShadow(WorldActor* actor) {
         width = size;
         break;
     }
-    WmDrawGroundQuad(width, size, actor->unk48, actor->angle + (actor->turn + 0x800) + WorldGetCameraRoll() * 4, shadow,
-                     0);
+    WmDrawGroundQuad(width, size, actor->drawnGround, actor->angle + (actor->turn + 0x800) + WorldGetCameraRoll() * 4,
+                     shadow, 0);
+}
+
+void WmSetCalculateAllPartsLighting(FieldModel* model) {
+    FieldModelPart* part;
+    s32 i;
+
+    part = (FieldModelPart*)(model->partsOffset + model->modelData);
+    if (part == NULL) {
+        return;
+    }
+    for (i = 0; i < model->partCount; i++) {
+        part->flags = 1;
+        part++;
+    }
 }
 
 // Models 29 and 30 came after the first release
@@ -129,7 +222,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[5] = 0;
         packet[6] = 0;
         packet[7] = 0;
-        KAWAI_WRITE_S16(packet, 8, -((actor->pos.vy - actor->unk42 + actor->offsetY) >> 2));
+        KAWAI_WRITE_S16(packet, 8, -((actor->pos.vy - actor->ground + actor->offsetY) >> 2));
         WmApplyModelWater(model, packet);
         packet[0] = 1;
         packet[1] = 0;
@@ -184,4 +277,27 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         WmSetGteColourSettings();
     }
     WmUpdateModelPacket2(model);
+}
+
+void WmApplyModelLightingById(s16 id, s16 light) {
+    FieldModel* model;
+    SVECTOR* direction;
+    u8* packet;
+    u8* buffer;
+    s32 i;
+
+    model = WmGetModelDataByModelId(id);
+    if (model == NULL) {
+        return;
+    }
+    packet = PACKET;
+    model->kawaiType = KAWAI_LIGHT;
+    for (i = 0, direction = &g_WorldModelLights[light], buffer = g_WorldKawaiBufferIndex; i < 2; i++) {
+        KAWAI_WRITE_S16(packet, 0, direction->vx);
+        KAWAI_WRITE_S16(packet, 2, direction->vy);
+        KAWAI_WRITE_S16(packet, 4, direction->vz);
+        packet[6] = 1;
+        WmApplyModelLightingToPacket(model, packet);
+        *buffer = *buffer == 0;
+    }
 }

@@ -2,6 +2,8 @@
 #include "effect.h"
 
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
+#define HAMMER_FRAMES 26
+#define DUST_FRAMES 8
 
 typedef struct {
     s16 startFrame;
@@ -12,8 +14,8 @@ typedef struct {
     s16 yaw;
     s16 scale;
     s16 growth; // of the dust: speed
-    s16 distance;
-    s16 height;
+    s16 distance; // of a cloud of dust: its velocity along x
+    s16 height;   // of a cloud of dust: its velocity along z
     s16 target;
     s16 pad1C[2];
 } MagicHammerEffect;
@@ -26,7 +28,6 @@ extern MagicHammerEffect* g_MagicPageTask;
 // Grows beside the target, then swings down on it.
 void MagicDrawHammer(void) {
     MagicHammerEffect* effect = CURRENT_EFFECT;
-    ModelRenderDesc* model = SCRATCH_MODEL;
     SVECTOR swing;
     SVECTOR rotation;
     SVECTOR offset;
@@ -56,13 +57,13 @@ void MagicDrawHammer(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicHammer;
-    SCRATCH_MODEL->flags = 0x80;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 26) {
+    if (effect->frame >= HAMMER_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -79,13 +80,14 @@ void MagicDrawHammer(void) {
     }
 }
 
+// A cloud of dust that runs away from the target along the ground.
 void MagicDrawDust(void) {
     MagicHammerEffect* effect = CURRENT_EFFECT;
 
     g_MagicDust.u = effect->frame * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 7) {
+    if (effect->frame >= DUST_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -95,6 +97,7 @@ void MagicDrawDust(void) {
     }
 }
 
+// Nine clouds a frame in a ring around the target while the hammer comes down.
 void MagicUpdateDust(void) {
     MagicHammerEffect* effect = CURRENT_EFFECT;
     MagicHammerEffect* dust;
@@ -123,7 +126,7 @@ void MagicUpdateDust(void) {
             dust->height = (speed * direction.vz) >> 12;
         }
     }
-    if (effect->frame >= 26) {
+    if (effect->frame >= HAMMER_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -157,7 +160,7 @@ void MagicSpawnHammer(s32 target, s32 caster) {
     dust->spin = dust->angle / 2;
     dust->scale = (radius << 12) / 350;
     dust->growth = radius / 12;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xA4);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xA4);
 }
 
 void MagicStart(s32 targets, s32 caster) {

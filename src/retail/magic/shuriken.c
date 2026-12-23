@@ -24,8 +24,6 @@ typedef struct {
 
 enum { VOLLEY_THROW, VOLLEY_SHUFFLE, VOLLEY_DONE };
 
-#define SHURIKEN ((ModelRenderDesc*)0x1F800000)
-
 extern MagicShurikenEffect g_BattleEffectSlots[];
 extern VECTOR g_MagicForward;
 extern s32 g_MagicTargetCount;
@@ -64,18 +62,18 @@ extern s32 g_MagicVolleyHits; // for each target
 
 #define INIT_SHURIKEN(desc)                                                                                            \
     (desc)->model = g_MagicWeaponResource;                                                                             \
-    SHURIKEN->flags = MODEL_DEPTH_CUE;                                                                                 \
-    SHURIKEN->uvOffset = 0;                                                                                            \
-    SHURIKEN->color = 0;                                                                                               \
-    SHURIKEN->tpage = 0;                                                                                               \
-    SHURIKEN->clut = 0
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;                                                                            \
+    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
+    SCRATCH_MODEL->color = 0;                                                                                          \
+    SCRATCH_MODEL->tpage = 0;                                                                                          \
+    SCRATCH_MODEL->clut = 0
 
 #define DRAW_SHURIKEN(desc)                                                                                            \
     SetFarColor(0, 0, 0);                                                                                              \
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer)
 
 void MagicDrawThrow(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX turn;
@@ -87,12 +85,12 @@ void MagicDrawThrow(void) {
     rotation.vz = -0x400;
     RotMatrixYXZ(&rotation, &matrix);
     PLACE_SHURIKEN();
-    INIT_SHURIKEN(SHURIKEN);
+    INIT_SHURIKEN(SCRATCH_MODEL);
     if (effect->frame >= 22) {
-        SHURIKEN->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SHURIKEN->color = (effect->frame - 22) * 512;
+        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = (effect->frame - 22) * 512;
     }
-    DRAW_SHURIKEN(SHURIKEN);
+    DRAW_SHURIKEN(SCRATCH_MODEL);
     if (effect->frame >= 30) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -107,7 +105,7 @@ void MagicDrawThrow(void) {
 
 // Comes back half way through.
 void MagicDrawReturn(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX turn;
@@ -119,8 +117,8 @@ void MagicDrawReturn(void) {
     rotation.vz = -0x400;
     RotMatrixYXZ(&rotation, &matrix);
     PLACE_SHURIKEN();
-    INIT_SHURIKEN(SHURIKEN);
-    DRAW_SHURIKEN(SHURIKEN);
+    INIT_SHURIKEN(SCRATCH_MODEL);
+    DRAW_SHURIKEN(SCRATCH_MODEL);
     if (effect->frame >= 24) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -137,14 +135,14 @@ void MagicDrawReturn(void) {
             effect->angle += effect->spin;
         }
         if (effect->frame == 6) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
         }
         effect->frame++;
     }
 }
 
 void MagicDrawLaunch(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX turn;
@@ -156,12 +154,12 @@ void MagicDrawLaunch(void) {
     rotation.vz = 0;
     RotMatrixYXZ(&rotation, &matrix);
     PLACE_SHURIKEN();
-    INIT_SHURIKEN(SHURIKEN);
+    INIT_SHURIKEN(SCRATCH_MODEL);
     if (effect->frame >= 2) {
-        SHURIKEN->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SHURIKEN->color = (effect->frame - 2) * 512;
+        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = (effect->frame - 2) * 512;
     }
-    DRAW_SHURIKEN(SHURIKEN);
+    DRAW_SHURIKEN(SCRATCH_MODEL);
     if (effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -176,7 +174,7 @@ void MagicDrawLaunch(void) {
 
 // Flies into the target and sticks there until all of them have come down.
 void MagicDrawRain(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX turn;
@@ -189,14 +187,14 @@ void MagicDrawRain(void) {
     rotation.vz = 0;
     RotMatrixYXZ(&rotation, &matrix);
     PLACE_SHURIKEN();
-    blade = SHURIKEN;
+    blade = SCRATCH_MODEL;
     INIT_SHURIKEN(blade);
     if (effect->frame < 4) {
-        SHURIKEN->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SHURIKEN->color = 0x1000 - effect->frame * 1024;
+        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = 0x1000 - effect->frame * 1024;
     } else if (effect->frame >= effect->lifetime - 4) {
-        SHURIKEN->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SHURIKEN->color = (effect->frame - (effect->lifetime - 4)) * 1024;
+        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = (effect->frame - (effect->lifetime - 4)) * 1024;
     }
     DRAW_SHURIKEN(blade);
     if (effect->frame >= effect->lifetime) {
@@ -210,14 +208,14 @@ void MagicDrawRain(void) {
             effect->angle += effect->spin;
         }
         if (effect->frame == 4) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
         }
         effect->frame++;
     }
 }
 
 void MagicDrawVolley(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX turn;
@@ -250,12 +248,12 @@ void MagicDrawVolley(void) {
     matrix.t[1] += offset.vy;
     matrix.t[2] += offset.vz;
     SetTransMatrix(&matrix);
-    INIT_SHURIKEN(SHURIKEN);
+    INIT_SHURIKEN(SCRATCH_MODEL);
     if (effect->frame >= 6) {
-        SHURIKEN->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SHURIKEN->color = (effect->frame - 6) * 1024;
+        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = (effect->frame - 6) * 1024;
     }
-    DRAW_SHURIKEN(SHURIKEN);
+    DRAW_SHURIKEN(SCRATCH_MODEL);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -270,9 +268,9 @@ void MagicDrawVolley(void) {
 }
 
 void MagicUpdateThrow(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     MagicShurikenEffect* child;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {
@@ -293,7 +291,7 @@ void MagicUpdateThrow(void) {
     }
     if (effect->frame == 7) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
     }
     if (effect->frame >= 30) {
         effect->startFrame = EFFECT_DONE;
@@ -302,9 +300,9 @@ void MagicUpdateThrow(void) {
 }
 
 void MagicUpdateReturn(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     MagicShurikenEffect* child;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {
@@ -325,7 +323,7 @@ void MagicUpdateReturn(void) {
     }
     if (effect->frame == 20) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
     }
     if (effect->frame >= 30) {
         effect->startFrame = EFFECT_DONE;
@@ -334,9 +332,9 @@ void MagicUpdateReturn(void) {
 }
 
 void MagicUpdateRain(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     MagicShurikenEffect* child;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
     s32 radius;
 
@@ -379,7 +377,7 @@ void MagicUpdateRain(void) {
     }
     if (effect->frame == 26) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), 0x155);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x155);
     }
     if (effect->frame >= 30) {
         effect->startFrame = EFFECT_DONE;
@@ -389,7 +387,7 @@ void MagicUpdateRain(void) {
 
 // Two blades a frame, each round of them over the targets in another order.
 void MagicUpdateVolley(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     MagicShurikenEffect* child;
     SVECTOR pos;
     s32 radius;
@@ -402,7 +400,7 @@ void MagicUpdateVolley(void) {
         return;
     }
     if (effect->frame == 0) {
-        for (count = 0, i = 0; i < 10; i++) {
+        for (count = 0, i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 g_MagicVolleyTargets[count].actor = i;
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &g_MagicVolleyTargets[count].pos);
@@ -418,7 +416,7 @@ void MagicUpdateVolley(void) {
         g_MagicTargetCount = count;
         g_MagicVolleyState = VOLLEY_SHUFFLE;
         g_MagicVolleyHits = 24 / count;
-        BattleAkaoCommand(0x20, 0x40, 0x2A0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x2A0);
     }
     if (g_MagicVolleyState == VOLLEY_SHUFFLE) {
         switch (g_MagicTargetCount) {
@@ -489,7 +487,7 @@ void MagicUpdateVolley(void) {
         }
     }
     if (effect->frame == 25) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 BattleQueueTargetImpact(i);
             }
@@ -502,7 +500,7 @@ void MagicUpdateVolley(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicShurikenEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShurikenEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
 

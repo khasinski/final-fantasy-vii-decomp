@@ -2,6 +2,7 @@
 #define RETAIL_SNOW2_SECTIONS_H
 
 #define SNOW_SECOND_COURSE
+#include "../snobo/fall.h"
 #include "../snobo/props.h"
 #include "../snobo/region.h"
 #include "../snobo/snow.h"
@@ -71,10 +72,8 @@ typedef struct {
 #define SNOW_SECTION_AT(z) ((((z) >> 12) - SNOW_SLOPE_START) / 1483 + 142)
 #define SNOW_SLOPE_Y(z) (((((z) >> 12) - SNOW_SLOPE_START) * 22629 / 84531 + 68150) << 12)
 
-extern SnowPos g_SnowSectionOrigins[]; // whole world units
 
 void SnowPropFallen(SnowProp* prop);
-void SnowStartJumpSfx(void);
 
 void SnowSpawnModel(s16 section, SnowModelSpot* spot);
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot);
@@ -98,21 +97,13 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot);
 
 // Turns and moves a template to a spot of the section.
 static inline void SnowPlaceInit(SnowPropInit* init, s16 section, SnowSpot* spot) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     init->rot.vy = spot->angle;
     origin = &g_SnowSectionOrigins[section];
-    init->pos.x = (spot->x + origin->x) << 12;
-    init->pos.y = (spot->y + origin->y) << 12;
-    init->pos.z = (spot->z + origin->z) << 12;
-}
-
-// Falling behind a cliff makes the rider scream.
-static inline void SnowCheckFall(s32 section) {
-    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != 11 &&
-        (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > 0x240) {
-        SnowStartJumpSfx();
-    }
+    init->pos.vx = (spot->x + origin->x) << 12;
+    init->pos.vy = (spot->y + origin->y) << 12;
+    init->pos.vz = (spot->z + origin->z) << 12;
 }
 
 // The rider hits the arch when jumping at the wrong height.
@@ -120,19 +111,19 @@ static inline void SnowCheckArch(s32 section) {
     s32 height;
     s32 state;
 
-    if (section == g_SnowCurSec && (u32)((u16)g_SnowPolyIdx - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
-        g_SnowRider.state.bytes[0] != 12) {
+    if (section == g_SnowCurSec && (u32)((u16)g_SnowPolyIdx - 24) < 24 &&
+        g_SnowRider.state.bytes[0] != SNOW_STATE_CRASH && g_SnowRider.state.bytes[0] != SNOW_STATE_CRASH_BACK) {
         height = (g_SnowRider.ground - g_SnowRider.position.vy) >> 12;
         if (height >= 256) {
             if (height < 448) {
-                state = 12;
+                state = SNOW_STATE_CRASH_BACK;
             } else if (height < 456) {
-                state = 10;
+                state = SNOW_STATE_CRASH;
             } else {
                 return;
             }
             g_SnowRider.state.value = state;
-            SnowPlaySfx(2, 0xF0, 0);
+            SnowPlaySfx(2, SNOW_SFX_PROP_HIT, 0);
         }
     }
 }

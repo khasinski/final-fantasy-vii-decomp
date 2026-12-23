@@ -2,29 +2,30 @@
 
 #include "highway_private.h"
 
-// Declared with int parameters: the gauge loop below passes its arguments unpromoted.
+// The definition has narrower parameters, but the original calls it here without converting the arguments to them.
 void HighwayDrawGauge(HighwayBuffer* db, s32 index, s32 flash, s32 state);
 
+// Draw the fade over the picture and return the mode for the next frame.
 u8 HighwayDrawFade(HighwayBuffer* db, u8 mode) {
     POLY_G4* fade;
     POLY_FT4* poly;
 
     switch (mode) {
-    case 1:
+    case HIGHWAY_FADE_START_IN:
         g_HighwayFadeLevel = 0xFC;
-        mode = 3;
+        mode = HIGHWAY_FADE_IN;
         break;
-    case 2:
+    case HIGHWAY_FADE_START_OUT:
         g_HighwayFadeLevel = 0;
-        mode = 4;
+        mode = HIGHWAY_FADE_OUT;
         break;
-    case 3:
+    case HIGHWAY_FADE_IN:
         g_HighwayFadeLevel -= 4;
         if (!g_HighwayFadeLevel) {
-            mode = 0;
+            mode = HIGHWAY_FADE_NONE;
         }
         break;
-    case 4:
+    case HIGHWAY_FADE_OUT:
         if (g_HighwayFadeLevel < 0xF0) {
             g_HighwayFadeLevel += 4;
         } else {
@@ -54,12 +55,14 @@ u8 HighwayDrawFade(HighwayBuffer* db, u8 mode) {
     return mode;
 }
 
+// A gauge that is empty passes the damage on to another one of the truck.
+// Below 30 points the upper right one is spared.
 void HighwayGaugeDamage(u8 index, s16 damage) {
     u8 i;
     u8 next;
     u8 found;
 
-    if (g_HighwayGauges[2].hp < 30 && index == 2) {
+    if (g_HighwayGauges[HIGHWAY_GAUGE_UPPER_RIGHT].hp < 30 && index == 2) {
         damage = 0;
     }
     g_HighwayGauges[index].flash = 0x70;

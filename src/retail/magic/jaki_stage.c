@@ -11,16 +11,16 @@ void MagicUpdateStage(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x241);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x241);
     }
     if (effect->frame == 25) {
         BattleFixedPointRampInit(1);
-        BattleAkaoCommand(0x20, 0x40, 0x189);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, 0x40, 0x189);
     } else if (effect->frame == 26) {
         BattleFixedPointRampReconfigure(5);
     } else if (effect->frame == 30) {
         BattleFixedPointRampInit(1);
-        BattleAkaoCommand(0x20, 0x40, 0x189);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, 0x40, 0x189);
     } else if (effect->frame == 31) {
         BattleFixedPointRampReconfigure(10);
     }

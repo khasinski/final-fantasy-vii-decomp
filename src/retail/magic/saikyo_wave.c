@@ -53,6 +53,7 @@ void MagicDrawWave(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 240;
+        // Only one stone: the loop places the same one twice.
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
         for (i = 0; i < 2; i++) {
             angle = rand() % 4096;

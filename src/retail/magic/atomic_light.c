@@ -1,23 +1,27 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "atomic.h"
 
+#define SPARKLE_FRAMES 30
+#define SPARKLE_FADE_FRAMES 8
+#define LIGHT_FRAMES 48
+
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteRenderDesc g_MagicLight;
 extern SpriteAnim* g_MagicLightFrames[2];
 
-// Circles around the effect's place and fades out.
+// Circles around the target and fades out.
 void MagicDrawSparkle(void) {
     SVECTOR offset;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     MATRIX matrix;
     s32 flag[2];
     MagicAtomicEffect* effect = CURRENT_EFFECT;
     s16 level;
 
-    if (effect->frame < 22) {
-        level = 8;
+    if (effect->frame < SPARKLE_FRAMES - SPARKLE_FADE_FRAMES) {
+        level = SPARKLE_FADE_FRAMES;
     } else {
-        level = 30 - effect->frame;
+        level = SPARKLE_FRAMES - effect->frame;
     }
     offset.vx = rcos(effect->angle) * 800 >> 12;
     offset.vz = rsin(effect->angle) * 800 >> 12;
@@ -34,13 +38,13 @@ void MagicDrawSparkle(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->angle += 0x100;
-        if (++effect->frame == 30) {
+        if (++effect->frame == SPARKLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Flickers in size.
+// The two ends of the bolt. They flicker in size.
 void MagicDrawLight(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
     s32 flicker = effect->frame % 2;
@@ -49,7 +53,7 @@ void MagicDrawLight(void) {
     g_MagicLight.frames = g_MagicLightFrames[effect->kind];
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLight, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 48) {
+        if (++effect->frame == LIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

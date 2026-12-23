@@ -6,7 +6,6 @@
 #define PALETTE(row) getClut(128, 481 + (row))
 
 extern s32 g_MBreakBallModel[];
-extern s32 g_MBreakUnusedModel[];
 
 static SPRITE_ANIM(4) s_SparkAnim = {
     SPRITE_ANIM_MARK, 4, {
@@ -21,8 +20,8 @@ MATRIX g_MagicBallMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0
 ModelRenderDesc g_MagicBall = {g_MBreakBallModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicBallRotation = {0, 0, 0};
 SVECTOR g_MagicHaloRotation = {0, 0, 0};
-// not used
-s32* g_MagicUnusedModel = g_MBreakUnusedModel;
+// not used: the vertex pool of the ball
+s32* g_MagicUnusedModel = &g_MBreakBallModel[1];
 VECTOR g_MagicHaloScale = {0x1200, 0x1200, 0x1200};
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicBurst = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

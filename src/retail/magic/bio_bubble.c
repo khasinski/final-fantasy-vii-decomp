@@ -14,7 +14,8 @@ void MagicDrawBubble(void) {
         *(s32*)&g_MagicBubble.color = 0x2C808080;
     } else if ((frame -= 10) < BUBBLE_FADE_FRAMES) {
         g_MagicBubble.color.cd = 0x2E;
-        g_MagicBubble.color.r = g_MagicBubble.color.g = g_MagicBubble.color.b = -(frame * 0x80) / BUBBLE_FADE_FRAMES - 0x80;
+        g_MagicBubble.color.r = g_MagicBubble.color.g = g_MagicBubble.color.b =
+            -(frame * 0x80) / BUBBLE_FADE_FRAMES - 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;

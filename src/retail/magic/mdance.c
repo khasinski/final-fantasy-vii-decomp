@@ -34,26 +34,26 @@ void MagicSpawnSparkles(s16 target, s16 caster) {
 
 void MagicStartSparkles(s32 targets, s32 caster) {
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicSpawnSparkles);
-    BattleAkaoCommand(0x29, BattleEntityGetStereoPan(targets), 8);
+    BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(targets), 8);
 }
 
 // The moogle: it turns around half way through its dance.
 void MagicUpdateDancer(void) {
     MagicDanceEffect* effect;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 6) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle + 0x800;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle + 0x800;
     }
     if (effect->frame == 21 || effect->frame == 29 || effect->frame == 37 || effect->frame == 44 ||
         effect->frame == 50) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x263);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x263);
     }
     if (effect->frame == 36) {
         g_BattleModels[EFFECT_MODEL].rootRot.vy += 0x800;

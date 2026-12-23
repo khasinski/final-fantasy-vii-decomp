@@ -2,6 +2,7 @@
 #include "effect.h"
 
 #define PUFF_COUNT 222
+#define PUFFS_PER_FRAME 4
 
 typedef struct {
     SVECTOR pos;
@@ -9,7 +10,7 @@ typedef struct {
     s16 pad0A[3];
 } MagicPuff;
 
-// Of the attack: the box the puffs rise in. Each frame draws 4 puffs of the pool.
+// Of the attack: the box the puffs rise in. Each frame takes 4 puffs of the pool.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -20,7 +21,7 @@ typedef struct {
     s16 height;
     s16 scale;
     s16 pad16;
-    s16 target; // of a page of puffs: its first;
+    s16 firstPuff; // of the puffs of a frame: the first in the pool
     s16 pad1A[3];
 } MagicSmokeEffect;
 
@@ -37,8 +38,8 @@ void MagicDrawPuffs(void) {
     s32 i;
 
     g_MagicPuff.frameIndex = effect->frame;
-    puff = effect->target;
-    for (i = 0; i < 4; i++) {
+    puff = effect->firstPuff;
+    for (i = 0; i < PUFFS_PER_FRAME; i++) {
         BattleSetBillboardMatrix(&g_MagicPuffs[puff].pos, g_MagicPuffs[puff].scale, -(g_MagicPuffs[puff].scale >> 2));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (++puff >= PUFF_COUNT) {
@@ -67,8 +68,8 @@ void MagicUpdateSmoke(void) {
     if (effect->frame >= 2 && effect->frame < 33) {
         puff = g_MagicNextPuff;
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffs)];
-        puffs->target = puff;
-        for (i = 0; i < 4; i++) {
+        puffs->firstPuff = puff;
+        for (i = 0; i < PUFFS_PER_FRAME; i++) {
             scale = rand() % 4096 + 2048;
             g_MagicPuffs[puff].pos.vx = effect->pos.vx + rand() % effect->width - effect->radius;
             g_MagicPuffs[puff].pos.vy = effect->pos.vy - rand() % effect->height + effect->rise;
@@ -81,7 +82,7 @@ void MagicUpdateSmoke(void) {
         g_MagicNextPuff = puff;
     }
     if (effect->frame == 40) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -116,5 +117,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginSmoke);
     g_MagicTargets = targets;
     g_MagicNextPuff = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0xA2);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA2);
 }

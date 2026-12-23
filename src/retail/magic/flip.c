@@ -13,7 +13,7 @@
 extern u8 g_MagicPages[2][MAGIC_PAGE_STRIDE];
 
 void MagicFlipPage(void) {
-    MagicPageEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicPageEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->page];
     effect->page ^= 1;

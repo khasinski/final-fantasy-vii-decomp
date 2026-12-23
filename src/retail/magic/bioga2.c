@@ -2,11 +2,9 @@
 #include "bioga2.h"
 
 #define SMOKE_VERTICES 746
-#define SMOKE_SHAPES 15
 #define TARGET_COUNT 10
 
 extern SVECTOR g_MagicSmokeVertices[SMOKE_VERTICES];
-extern SVECTOR* g_MagicSmokeShapes[SMOKE_SHAPES];
 extern ModelRenderDesc g_MagicSmoke;
 extern MATRIX g_MagicSmokeMatrix;
 extern SpriteRenderDesc g_MagicBubble;
@@ -84,7 +82,6 @@ void MagicUpdateSplashes(void) {
 void MagicUpdateBioga(void) {
     MagicBioraEffect* effect = CURRENT_EFFECT;
     MagicBioraEffect* child;
-    s32 start = 0;
     s32 frame;
     s32 i;
 
@@ -97,9 +94,8 @@ void MagicUpdateBioga(void) {
         g_BattleStageFarColor.g = 0x50;
         g_BattleStageFarColor.b = 0;
     }
-    frame = effect->frame - 5;
-    if (frame == start) {
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x52);
+    if ((frame = effect->frame - 5) == 0) {
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x52);
     }
     if (frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];

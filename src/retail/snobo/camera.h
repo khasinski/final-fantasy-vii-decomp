@@ -4,17 +4,7 @@
 #include "tile.h"
 #include <inline_o.h>
 
-typedef struct {
-    /* 0x00 */ DVECTOR screen;
-    /* 0x04 */ u8 pad04[0x0C];
-    /* 0x10 */ SVECTOR target;
-    /* 0x18 */ u8 pad18[8];
-    /* 0x20 */ VECTOR position;
-    /* 0x30 */ u8 pad30[0x10];
-    /* 0x40 */ MATRIX mat;
-} SnowCamWork;
-
-#define SNOW_CAM_WORK ((SnowCamWork*)0x1F800000)
+#define SNOW_CAM_WORK ((SnowWork*)SNOW_SCRATCH)
 
 typedef struct {
     SVECTOR rot;
@@ -41,13 +31,12 @@ extern u8 g_SnowCameraTurns[];
 
 extern s16 g_SnowSegYaw; // of the current segment
 
-void SnowCalcCameraFixed(SnowCamWork* work);
+void SnowCalcCameraFixed(SnowWork* work);
 #ifdef SNOW_SECOND_COURSE
-void SnowCalcReplayCamera(SnowCamWork* work);
+void SnowCalcReplayCamera(SnowWork* work);
 #else
-void SnowPlaceGoalCamera(SnowCamWork* work);
-void SnowUpdateCamLookAt(SnowCamWork* work);
+void SnowPlaceGoalCamera(SnowWork* work);
+void SnowUpdateCamLookAt(SnowWork* work);
 #endif
-s16 SnowStepAngle(s16 target, s32 current, s32 step);
 
 #endif

@@ -1,9 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-// brizag2
-#include "effect.h"
+#include "brizag2.h"
+
+#define FLARE_PARTS 10 // each: sprite, place on the line, size
+#define FLARE_FRAMES 18
 
 extern BattleSpriteDesc g_MagicFlareSprites[];
-extern s32 g_MagicFlareParts[30];
+extern s32 g_MagicFlareParts[FLARE_PARTS * 3];
+extern MagicIceEffect g_BattleEffectSlots[];
 
 // A row of sprites on the line between two points, as in a lens.
 void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level) {
@@ -18,7 +21,7 @@ void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level) {
     delta.vz = to->vz - from->vz;
     length = VectorNormal(&delta, &delta);
     length = SquareRoot0(length);
-    for (i = 0; i < 30; i += 3) {
+    for (i = 0; i < FLARE_PARTS * 3; i += 3) {
         part = (length * g_MagicFlareParts[i + 1]) >> 12;
         pos.vx = from->vx + ((part * delta.vx) >> 12);
         pos.vy = from->vy + ((part * delta.vy) >> 12);
@@ -29,5 +32,47 @@ void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level) {
         BattleSetBillboardMatrix(&pos, (s16)part, -(part >> 4));
         g_MagicPrimBuffer =
             BattleEffectSpriteAdd(&g_MagicFlareSprites[g_MagicFlareParts[i]], g_cDb->ot, 12, g_MagicPrimBuffer);
+    }
+}
+
+// From the crystal towards the camera. The line turns and rises.
+void MagicDrawFlare(void) {
+    SVECTOR angles;
+    SVECTOR to;
+    MATRIX matrix;
+    VECTOR delta;
+    MagicIceEffect* effect = CURRENT_EFFECT;
+    s32 reach;
+    s32 rise;
+    s32 frame;
+    u8 level;
+
+    delta.vx = g_BattleCameraPos.vx - effect->pos.vx;
+    delta.vy = 0;
+    delta.vz = g_BattleCameraPos.vz - effect->pos.vz;
+    reach = SquareRoot0(VectorNormal(&delta, &delta)) / 3 * 2;
+    angles.vx = 0;
+    angles.vy = -(effect->frame << 2) - 20;
+    angles.vz = 0;
+    RotMatrix(&angles, &matrix);
+    ApplyMatrixLV(&matrix, &delta, &delta);
+    to.vx = effect->pos.vx + ((reach * delta.vx) >> 12);
+    rise = effect->frame * 18 - 224;
+    to.vy = effect->pos.vy - rise;
+    to.vz = effect->pos.vz + ((reach * delta.vz) >> 12);
+    frame = effect->frame;
+    if (frame < 6) {
+        level = frame * 21;
+    } else if (frame >= 10) {
+        level = 0x80 - (frame - 10) * 16;
+    } else {
+        level = 0x80;
+    }
+    MagicAddFlare(&effect->pos, &to, level);
+    if (effect->frame >= FLARE_FRAMES) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        effect->frame++;
     }
 }

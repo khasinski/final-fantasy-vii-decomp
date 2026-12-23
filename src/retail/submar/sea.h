@@ -4,12 +4,14 @@
 #include "submar.h"
 #include "gte.h"
 
-// A corner of the net that shows the sea floor.
+// The sea floor is a net of lines, and the squares around the submarine are filled.
+
+// A corner of the net. The GTE loads x to pad as an SVECTOR.
 typedef struct {
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
-    /* 0x6 */ s16 pad6;
+    /* 0x6 */ s16 pad;
     /* 0x8 */ u32 color;
 } SeaPoint;
 
@@ -22,19 +24,24 @@ typedef struct {
     /* 0x008 */ u32 lineColor;
     /* 0x00C */ u32 code;
     /* 0x010 */ s32 flag;
-    /* 0x014 */ s32 pad14[3];
+    /* 0x014 */ s32 pad14[3]; // no version uses this, pad2C and pad208
     /* 0x020 */ s32 xy[3];
     /* 0x02C */ s32 pad2C[5];
     /* 0x040 */ u_long* ot;
     /* 0x044 */ POLY_G3* poly;
     /* 0x048 */ LINE_F3* line;
     /* 0x04C */ s32 otz;
-    /* 0x050 */ s32 pad50[6];
+    /* 0x050 */ s32 maxX; // from here to corners, without near, all is for SubSeaSplit of JP
+    /* 0x054 */ s32 minX;
+    /* 0x058 */ s32 maxY;
+    /* 0x05C */ s32 minY;
+    /* 0x060 */ s32 maxLevel;
+    /* 0x064 */ s32 level;
     /* 0x068 */ s32 near;
-    /* 0x06C */ s32 pad6C;
-    /* 0x070 */ u32 colors[17]; // by the depth
+    /* 0x06C */ SeaPoint* corner; // the first of the triangle that is split next
+    /* 0x070 */ u32 colors[SUB_DEPTH_STEPS + 1]; // by the depth
     /* 0x0B4 */ SeaPoint points[4];
-    /* 0x0E4 */ s32 padE4[36];
+    /* 0x0E4 */ SeaPoint corners[12];
     /* 0x174 */ s16 depths[64]; // of the row before
     /* 0x1F4 */ u32 cut;        // a bit for each point that is too near
     /* 0x1F8 */ s32 depth[3];   // of the points in the order of the cutting
@@ -47,20 +54,33 @@ typedef struct {
 #define SEA_WORK ((SeaWork*)0x1F800000)
 
 extern u32 g_SubSeaLineColor;
-extern POLY_G3 g_SubSeaPolys[2][1740];
+#ifdef RETAIL_JP
+#define SUB_SEA_POLYS 3756
+#else
+#define SUB_SEA_POLYS 1740
+#endif
+extern POLY_G3 g_SubSeaPolys[2][SUB_SEA_POLYS];
 extern u8 g_SubSeaLines[2][0x18000];
 extern s32 g_SubSeaPolyCount;
+extern u32 g_SubSeaColors[SUB_DEPTH_STEPS + 1]; // by the depth
 extern s32 g_SubSeaLineBytes;
+#ifdef RETAIL_JP
+extern s32 g_SubSeaMaxLevel;
+#endif
 
+#ifdef RETAIL_JP
+void SubSeaSplit(void);
+#else
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2);
 void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1);
 void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1);
+#endif
 
-// Adds a triangle to the entry of its depth. As the loops of these two macros raise the weight of
-// their variables, they decide about the registers.
+// Adds a triangle to the entry of its depth. As the loops of these two macros raise the weight of their variables, they
+// decide about the registers; SubSeaTriangle differs with inline functions in their place.
 #define ADD_POLY(entry, poly)                                                                      \
     do {                                                                                           \
-        *(u_long*)(poly) = SUB_ADDR(*entry) | 0x06000000;                                          \
+        *(u_long*)(poly) = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);                                 \
         *entry = SUB_ADDR(poly);                                                                   \
         (poly)++;                                                                                  \
         work->poly = (poly);                                                                       \

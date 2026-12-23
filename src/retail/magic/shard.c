@@ -28,7 +28,7 @@ void MagicDrawShard(void) {
     MATRIX transform;
     MATRIX view;
     SVECTOR rotation;
-    MagicShardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShardEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->angle;

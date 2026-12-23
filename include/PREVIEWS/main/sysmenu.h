@@ -5,8 +5,21 @@
 
 // Control codes of the FF7 text encoding. Plain characters are glyph indices.
 enum {
+#ifdef RETAIL // the font of the releases with Latin letters
+    TEXT_SPACE = 0x00,
+    TEXT_QUOTE = 0x02,
+    TEXT_COMMA = 0x0C,
+    TEXT_PERIOD = 0x0E,
+    TEXT_ELLIPSIS = 0xA9,
+    TEXT_CHOICE_INDENT = 0xE0, // 10 spaces
+    TEXT_INDENT,               // 4 spaces
+    TEXT_COMMA_SPACE,          // and other common pairs
+    TEXT_PERIOD_QUOTE,
+    TEXT_ELLIPSIS_QUOTE,
+#else
     TEXT_SPACE = 0x3F,
     TEXT_ELLIPSIS = 0xD2,
+#endif
     TEXT_NEWLINE = 0xE7,
     TEXT_PAGE_END = 0xE8, // 0xE8 and 0xE9 both close a dialog page
     TEXT_PAGE_END2 = 0xE9,

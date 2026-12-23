@@ -3,9 +3,9 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 
-typedef struct MagicFallWork MagicFallWork; // of deadsef_fall.c
-typedef struct MagicRayWork MagicRayWork; // of deadsef_rays.c
-typedef struct MagicSplitWork MagicSplitWork; // of deadsef_split.c
+typedef struct MagicFallWork MagicFallWork; // of deadsef_shards.c
+typedef struct MagicRayWork MagicRayWork; // of deadsef_lights.c
+typedef struct MagicSplitWork MagicSplitWork; // of deadsef_shards.c
 
 extern s32 g_DeadsefRayModel[];
 extern s32 g_DeadsefFlashModel[];

@@ -80,7 +80,11 @@ static void LoadBackground(void) {
 }
 
 static void ScenePickerMain(void) {
+#ifdef RETAIL
+    u8 text[0x60];
+#else
     u8 text[0x30];
+#endif
     s32 i;
     u32 j;
     u32 prev;

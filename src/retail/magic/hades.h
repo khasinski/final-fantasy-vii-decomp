@@ -8,6 +8,10 @@
 #define HADES_RIBBON_COUNT 32
 #define HADES_PUFF_POOLS 5
 #define HADES_PUFF_COUNT 300
+#define FIRE_COUNT 4
+#define PILLAR_COUNT 4
+#define FLOW_POINT_COUNT 20
+#define BLAST_PARTICLE_COUNT 300
 
 typedef struct {
     u8 u;
@@ -122,19 +126,193 @@ typedef struct {
     s16 vz;
     s16 pad12[2];
     s16 scale;
-} HadesMistParticle;
+} HadesPuffParticle;
 
 // All particles; the memory held the texture until it was uploaded.
 typedef struct {
     union {
-        HadesMistParticle mist[1500];
-        HadesMistParticle puffs[HADES_PUFF_POOLS][HADES_PUFF_COUNT]; // one pool for each source of dust
+        HadesPuffParticle puffs[HADES_PUFF_POOLS][HADES_PUFF_COUNT]; // one pool for each source of dust
         HadesFlowParticle flow[1500];
     } u;
     HadesSmokeParticle smoke[200];
-    HadesBlastParticle blast[300];
+    HadesBlastParticle blast[BLAST_PARTICLE_COUNT];
 } HadesParticles;
 
+// A point that carries the sparks along
+typedef struct {
+    SVECTOR pos;
+    SVECTOR velocity;
+} HadesFlowPoint;
+
+// Of the parts that only count frames
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR center;
+    s16 pad0C[10];
+} HadesSequenceEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[4];
+    s16 radius;
+    s16 angle;
+    s16 spin;
+    s16 radiusStep;
+    s16 reach;
+    s16 reachStep;
+    s16 height;
+    s16 heightStep;
+    s16 pad1C[2];
+} HadesFogEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 angle;
+    s16 pad10;
+    s16 spin;
+    s16 scale; // or the radius of the target
+    s16 scaleStep;
+    s16 color;
+    s16 colorFrames; // from one colour to the next
+    s16 unused1C; // set, but nothing reads it
+    s16 pad1E;
+} HadesHitEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad0A[7];
+    s16 fade;
+    s16 speed;
+    s16 pad1C[2];
+} HadesModelEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 rise;
+    s16 pad10[4];
+    s16 floor; // what is lower than this is still hidden
+    s16 floorStep;
+    s16 index;
+    s16 frames;
+} HadesPillarEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[4];
+    s16 tilt;
+    s16 pad0E[2];
+    s16 phase;
+    s16 pad14[6];
+} HadesPotEffect;
+
+// Clouds of dust that start around a point
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 speed;
+    s16 pad10;
+    s16 speedStep;
+    s16 pad14[2];
+    s16 spawnCount; // clouds that start in this frame
+    s16 pad1A;
+    s16 pool;
+    s16 pad1E;
+} HadesPuffsEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 angle;
+    s16 pad10[2];
+    s16 width;
+    s16 widthStep;
+    s16 distance;
+    s16 rise;
+    s16 index;
+    s16 lifetime; // the spawner counts the ribbons per frame here
+} HadesRibbonEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[5];
+    s16 angle;
+    s16 pad10[2];
+    s16 height;
+    s16 heightStep;
+    s16 pad18[4];
+} HadesSmokeEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[8];
+    s16 sideA;
+    s16 sideB;
+    s16 variant;
+    s16 pulse;
+    s16 index;
+    s16 pad1E;
+} HadesFireEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[5];
+    s16 angle;
+    s16 pad10[6];
+    s16 index;
+    s16 pad1E;
+} HadesWaveEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR turn; // vy: the angle about the middle, pad: its change in one frame
+    s16 radius;
+    s16 pad16;
+    s16 rise;
+    s16 pad1A;
+    s16 index;
+    s16 pad1E;
+} HadesTrailEffect;
+
+// The slot of an effect, by what it does
+typedef union {
+    EffectSlot base;
+    HadesSequenceEffect sequence;
+    HadesFogEffect fog;
+    HadesHitEffect hit;
+    HadesModelEffect model;
+    HadesPillarEffect pillar;
+    HadesPotEffect pot;
+    HadesPuffsEffect puffs;
+    HadesRibbonEffect ribbon;
+    HadesSmokeEffect smoke;
+    HadesFireEffect fire;
+    HadesWaveEffect wave;
+    HadesTrailEffect trail;
+} HadesEffect;
+
+extern HadesEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicCircleVerts[]; // pad: the depth on the screen
 extern s32 g_MagicCircleSxy[];
 extern s32 g_MagicPrevCircleSxy[];
@@ -153,12 +331,46 @@ extern MATRIX g_MagicCauldronMat;
 extern MATRIX g_MagicCauldronWorldMat;
 extern s32 g_MagicFogModel[];
 extern s32 g_MagicPillarModel[];
-extern s32 g_MagicFireStarts[4];
+extern s32 g_MagicFireStarts[FIRE_COUNT];
+extern s32 g_MagicFireAngles[FIRE_COUNT];
+extern s32 g_MagicFireFrames[FIRE_COUNT];
+extern s32 g_MagicIngredientX[FIRE_COUNT];
+extern s32 g_MagicIngredientZ[FIRE_COUNT];
+extern s32 g_MagicPillarWidths[PILLAR_COUNT];
+extern s32 g_MagicPillarHeights[PILLAR_COUNT];
+extern s32 g_MagicPillarAngles[PILLAR_COUNT];
+extern s32 g_MagicPillarRiseFrames[PILLAR_COUNT];
+extern s32 g_MagicPillarX[PILLAR_COUNT];
+extern s32 g_MagicPillarZ[PILLAR_COUNT];
+extern s32 g_MagicPillarStarts[PILLAR_COUNT];
+extern s32 g_MagicPillarDepths[PILLAR_COUNT];
+extern HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT];
 extern s32 g_MagicWaveFrames[2];
 extern HadesParticles* g_MagicParticles;
 extern u16 g_MagicPalettes[15][16]; // of the smoke texture, the colours one place further in each
 extern s32 g_MagicFogRadius;
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
+
+// The places of a point and of the next one in a trail: they go round at the end of the buffer.
+#define TRAIL_STEP(trail, read, next)                                                                                  \
+    if (read >= trail->capacity) {                                                                                     \
+        read = 0;                                                                                                      \
+    }                                                                                                                  \
+    next = read + 1;                                                                                                   \
+    if (next >= trail->capacity) {                                                                                     \
+        next = 0;                                                                                                      \
+    }
+
+// Projects the two edges of a ribbon at one of its points.
+#define PROJECT_RIBBON_POINT(ctx, point)                                                                               \
+    (ctx)->v[2] = *(point);                                                                                            \
+    (ctx)->edge[0].vx = (ctx)->v[2].vx + (ctx)->v[0].vx;                                                               \
+    (ctx)->edge[0].vy = (ctx)->v[2].vy + (ctx)->v[0].vy;                                                               \
+    (ctx)->edge[0].vz = (ctx)->v[2].vz + (ctx)->v[0].vz;                                                               \
+    (ctx)->edge[1].vx = (ctx)->v[2].vx + (ctx)->v[1].vx;                                                               \
+    (ctx)->edge[1].vy = (ctx)->v[2].vy + (ctx)->v[1].vy;                                                               \
+    (ctx)->edge[1].vz = (ctx)->v[2].vz + (ctx)->v[1].vz;                                                               \
+    MagicProjectTri(ctx, &(ctx)->edge[0], &(ctx)->edge[1], &(ctx)->edge[0])
 
 void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count);
 void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides);
@@ -168,8 +380,8 @@ void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point);
 void MagicProjectRingVerts(HadesDrawCtx* ctx, s32 count);
 void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 radius);
-void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 fade);
-void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 fade);
+void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 reach);
+void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 floor);
 void MagicUpdateFire(void);
 void MagicUpdateWave(void);
 void MagicUpdateFog(void);

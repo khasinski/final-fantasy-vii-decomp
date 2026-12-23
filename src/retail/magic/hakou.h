@@ -18,16 +18,19 @@ typedef struct {
 } MagicWaveEffect;
 
 typedef struct {
-    s16 picture; // startFrame of a streak
-    s16 size;    // frame of a streak
+    s16 picture; // of a puff. A streak sets it to EFFECT_DONE at its end, but nothing reads that
+    s16 size;    // of a puff. Of a streak: its frame
     SVECTOR pos;
     SVECTOR velocity;
 } MagicPiece;
 
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define STREAK_COUNT 100
+#define STREAK_FRAMES 10
 #define PUFF_COUNT 50
-#define FLIGHT_FRAMES 8
+#define PUFF_FRAMES 15
+#define FLIGHT_FRAMES 8 // to the target
+#define HIT_END 20      // the last frame of a flight and its hit
 #define FIRST_BONE(actor) g_BattleModels[actor].boneIndices[0]
 
 extern MagicWaveEffect g_BattleEffectSlots[];

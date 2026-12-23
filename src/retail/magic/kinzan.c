@@ -35,11 +35,9 @@ void MagicDrawCoin(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        matrix.m[2][i] = 0;
-        matrix.m[1][i] = 0;
-        matrix.m[0][i] = 0;
+        matrix.m[0][i] = matrix.m[1][i] = matrix.m[2][i] = 0;
     }
-    if (effect->frame < 22) {
+    if (effect->frame < COIN_FRAMES - 8) {
         level = 8;
     } else {
         level = COIN_FRAMES - effect->frame;
@@ -61,7 +59,7 @@ void MagicDrawCoin(void) {
     SetTransMatrix(&matrix);
     g_MagicCoin.frameIndex = effect->picture;
     g_MagicCoin.color.r = g_MagicCoin.color.g = g_MagicCoin.color.b = level << 4;
-    g_MagicCoin.color.cd = level == 8 ? 0x2C : 0x2E;
+    g_MagicCoin.color.cd = level == 8 ? 0x2C : 0x2E; // POLY_FT4, semi-transparent while it fades
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCoin, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
@@ -79,6 +77,7 @@ void MagicDrawCoin(void) {
     }
 }
 
+// A golden light flickers while the coins pour out.
 void MagicUpdatePath(void) {
     MagicCoinEffect* effect = CURRENT_EFFECT;
     MagicCoinEffect* coin;

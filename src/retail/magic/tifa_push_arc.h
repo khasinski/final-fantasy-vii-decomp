@@ -2,7 +2,7 @@
 
 // Moves the end of a trail to a new point. A large turn about the center is filled with points on the arc between.
 void PUSH_ARC(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep) {
-    SVECTOR unused[3]; // The original stack frame reserves a further 24 bytes.
+    SVECTOR unused[3]; // the original reserves this space
     VECTOR from;
     VECTOR end;
     VECTOR axis;

@@ -2,8 +2,22 @@
 
 #include "confu.h"
 
+#define MAX_EFFECTS 96 // beyond that no more stars or dust
+#define DUSTS 22
+#define DUST_FRAMES 12
+#define STARS 24
+#define FALLING_STARS 18 // a frame
+#define ORBIT_STARS 8
+
+// Of the version for a group
+#define GROUP_LEAVE_FRAME 42
+#define GROUP_HIT_FRAME 54
+#define GROUP_FRAMES 60
+
+#define BOUNCE_FRAMES 20 // after the hit
+
 void MagicDrawDust(void) {
-    MagicStarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicStarEffect* effect = CURRENT_EFFECT;
 
     g_MagicDust.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
@@ -20,7 +34,7 @@ void MagicDrawDust(void) {
 
 // Dust in every direction along the ground.
 void MagicSpawnDust(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     MagicStarEffect* dust;
     VECTOR direction;
     s32 scale;
@@ -32,8 +46,8 @@ void MagicSpawnDust(void) {
         return;
     }
     scale = effect->scale;
-    for (i = 0; i < 22; i++) {
-        if (g_BattleEffectCount >= 96) {
+    for (i = 0; i < DUSTS; i++) {
+        if (g_BattleEffectCount >= MAX_EFFECTS) {
             break;
         }
         dust = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
@@ -44,9 +58,9 @@ void MagicSpawnDust(void) {
         direction.vz = rand() % 0x1000 - 0x800;
         VectorNormal(&direction, &direction);
         radius = effect->radius + rand() % 448;
-        dust->velocity.vx = ((radius * direction.vx) >> 12) / 12;
+        dust->velocity.vx = ((radius * direction.vx) >> 12) / DUST_FRAMES;
         dust->velocity.vy = 0;
-        dust->velocity.vz = ((radius * direction.vz) >> 12) / 12;
+        dust->velocity.vz = ((radius * direction.vz) >> 12) / DUST_FRAMES;
         radius = rand() % 0x800 + 0xA00;
         dust->size = (scale * radius) >> 12;
     }
@@ -56,7 +70,7 @@ void MagicSpawnDust(void) {
 
 // A star that bounces on the ground. Every fourth frame it is twice as bright.
 void MagicDrawStar(void) {
-    MagicStarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicStarEffect* effect = CURRENT_EFFECT;
     u8 level;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
@@ -90,8 +104,9 @@ void MagicDrawStar(void) {
     }
 }
 
+// Stars in every direction from the head that was hit.
 void MagicSpawnStars(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     MagicStarEffect* star;
     VECTOR direction;
     s32 scale;
@@ -103,8 +118,8 @@ void MagicSpawnStars(void) {
         return;
     }
     scale = effect->scale;
-    for (i = 0; i < 24; i++) {
-        if (g_BattleEffectCount >= 96) {
+    for (i = 0; i < STARS; i++) {
+        if (g_BattleEffectCount >= MAX_EFFECTS) {
             break;
         }
         star = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
@@ -128,32 +143,33 @@ void MagicSpawnStars(void) {
 
 // The version for a group: the doll only shows itself above it.
 void MagicUpdateGroup(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
-    EffectModelStartEvent* event;
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
+    BattleEvent* event;
     s32 i;
 
     if (effect->frame == 1) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x19F);
-    } else if (effect->frame == 42) {
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle;
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19F);
+    } else if (effect->frame == GROUP_LEAVE_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
-    if (effect->frame >= 1 && effect->frame < 17) {
+    if (effect->frame >= 1 && effect->frame < 1 + RISE_FRAMES) {
         g_BattleModels[EFFECT_MODEL].rootTrans.vy += effect->rise;
     }
-    if (effect->frame >= 42 && effect->frame < 58) {
+    if (effect->frame >= GROUP_LEAVE_FRAME &&
+        effect->frame < GROUP_LEAVE_FRAME + RISE_FRAMES) {
         g_BattleModels[EFFECT_MODEL].rootTrans.vy -= effect->rise;
     }
-    if (effect->frame == 54) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == GROUP_HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 60) {
+    if (effect->frame >= GROUP_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -176,35 +192,36 @@ s32 MagicGetFallTime(s32 height, s32 velocity, s32 gravity, s32 floor) {
     return time;
 }
 
+// The doll appears above the caster, hops to the target, jumps on its head, and bounces off.
 void MagicUpdateDoll(void) {
-    MagicHopEffect* effect = (MagicHopEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHopEffect* effect = (MagicHopEffect*)CURRENT_EFFECT;
     MagicOrbitEffect* child;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     VECTOR delta;
-    VECTOR unused[2];
-    SVECTOR unused2;
+    VECTOR unused[2]; // the original reserves this space
+    SVECTOR unused2; // the original reserves this space
     s32 distance;
     s32 speed;
     s32 time;
 
     switch (effect->state) {
     case HOP_APPEAR:
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle;
         effect->state = HOP_RISE;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1A1);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A1);
         break;
     case HOP_RISE:
         effect->pos.vy += effect->rise;
-        if (effect->frame >= 17) {
+        if (effect->frame >= 1 + RISE_FRAMES) {
             effect->velocity.vx = (g_MagicHopSpeed * g_MagicHopDirection.vx) >> 12;
             effect->velocity.vy = -300;
             effect->velocity.vz = (g_MagicHopSpeed * g_MagicHopDirection.vz) >> 12;
             effect->velocity.pad = 68;
             g_MagicHopSpeed += 20;
             effect->state = HOP_APPROACH;
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x19F);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19F);
         }
         break;
     case HOP_APPROACH:
@@ -219,7 +236,8 @@ void MagicUpdateDoll(void) {
             }
         } else {
             if (g_MagicTarget == g_MagicCaster) {
-                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[10], &g_MagicTargetHead);
+                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HEAD_BONE],
+                                      &g_MagicTargetHead);
             }
             time = MagicGetFallTime(0, -380, 96, 0);
             speed = g_MagicHopSpeed << 1;
@@ -238,7 +256,7 @@ void MagicUpdateDoll(void) {
                 g_MagicHopSpeed += 20;
                 effect->pos.vy += effect->velocity.vy;
                 effect->velocity.vy += effect->velocity.pad;
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x99);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x99);
             } else {
                 time = MagicGetFallTime(0, -1800, 220, g_MagicTargetHead.vy);
                 if (time == 0) {
@@ -252,7 +270,7 @@ void MagicUpdateDoll(void) {
                 effect->pos.vy += effect->velocity.vy;
                 effect->state = HOP_ATTACK;
                 effect->velocity.vy += effect->velocity.pad;
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1A9);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A9);
             }
         }
         break;
@@ -286,7 +304,7 @@ void MagicUpdateDoll(void) {
         }
         break;
     case HOP_BOUNCE:
-        if (effect->timer < 20) {
+        if (effect->timer < BOUNCE_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
@@ -318,7 +336,7 @@ void MagicUpdateDoll(void) {
         break;
     }
     g_BattleModels[EFFECT_MODEL].rootTrans = effect->pos;
-    if (effect->timer < 20) {
+    if (effect->timer < BOUNCE_FRAMES) {
         g_BattleModels[EFFECT_MODEL].rootRot.vx += g_MagicSwing.vx;
         g_BattleModels[EFFECT_MODEL].rootRot.vz += g_MagicSwing.vz;
     }
@@ -332,7 +350,7 @@ void MagicUpdateDoll(void) {
         child = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicSpawnStars)];
         child->pos = effect->pos;
         child->radius = effect->radius;
-        child->scale = 0xAAA;
+        child->scale = STAR_SCALE;
     }
     g_BattleSennkokuTargetMask = g_MagicTargetHead.vy;
     effect->frame++;
@@ -340,7 +358,7 @@ void MagicUpdateDoll(void) {
 
 // One of the eight stars around the head of a single target.
 void MagicDrawOrbitStar(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR offset;
     MATRIX view;
@@ -381,10 +399,11 @@ void MagicDrawOrbitStar(void) {
     }
 }
 
+// A star that drops in front of a group and bounces.
 void MagicDrawFallingStar(void) {
-    MagicStarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicStarEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR offset; // unused: left over, MagicDrawOrbitStar moves its star away from the middle by it
     MATRIX view;
     VECTOR scale;
     u8 level;
@@ -433,24 +452,24 @@ void MagicDrawFallingStar(void) {
 }
 
 void MagicSpawnOrbit(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     MagicOrbitEffect* star;
     s32 scale;
     s32 i;
 
-    if (effect->frame == 17) {
-        scale = 0xAAA;
-        for (i = 0; i < 8; i++) {
+    if (effect->frame == STAR_FALL_FRAME) {
+        scale = STAR_SCALE;
+        for (i = 0; i < ORBIT_STARS; i++) {
             star = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrbitStar)];
             star->pos = effect->pos;
-            star->angle = i << 9;
+            star->angle = i * 0x1000 / ORBIT_STARS;
             star->spin = 0x55;
             star->radius = scale;
             star->distance = effect->radius;
         }
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x19E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19E);
     }
-    if (effect->frame >= 60) {
+    if (effect->frame >= GROUP_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -458,7 +477,7 @@ void MagicSpawnOrbit(void) {
 
 // Stars fall in a ring around the center of a group, each facing outwards.
 void MagicSpawnFallingStars(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     MagicStarEffect* star;
     VECTOR direction;
     VECTOR forward = {0, 0, 0x1000};
@@ -467,9 +486,9 @@ void MagicSpawnFallingStars(void) {
     s32 scale;
     s32 i;
 
-    if (effect->frame >= 17 && effect->frame < 21) {
-        scale = 0xAAA;
-        for (i = 0; i < 18; i++) {
+    if (effect->frame >= STAR_FALL_FRAME && effect->frame < STAR_FALL_FRAME + 4) {
+        scale = STAR_SCALE;
+        for (i = 0; i < FALLING_STARS; i++) {
             star = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallingStar)];
             star->pos = effect->pos;
             direction.vx = rand() % 0x1000 - 0x800;
@@ -492,10 +511,10 @@ void MagicSpawnFallingStars(void) {
             star->gravity = -star->pos.vy / 24;
         }
     }
-    if (effect->frame == 17) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x19E);
+    if (effect->frame == STAR_FALL_FRAME) {
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19E);
     }
-    if (effect->frame >= 60) {
+    if (effect->frame >= GROUP_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

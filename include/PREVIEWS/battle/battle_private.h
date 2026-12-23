@@ -666,7 +666,7 @@ typedef enum {
     AI_SCRIPT_KO,
     AI_SCRIPT_PHYS_HIT,
     AI_SCRIPT_MAG_HIT,
-    AI_SCRIPT_BATTLE_END, // unused by this overlay
+    AI_SCRIPT_BATTLE_END, // run by BATRES
     AI_SCRIPT_BEFORE_ACTION,
     NUM_AI_SCRIPTS,
 } BattleAiScriptType;
@@ -844,6 +844,8 @@ typedef enum {
     BATTLE_ERROR_NO_ATTACK = 0x20,
     BATTLE_ERROR_LIMIT_DIVISOR = 0x22,
     BATTLE_ERROR_ENEMY_LIMIT = 0x25,
+    BATTLE_ERROR_LIMIT_DATA = 0x26,
+    BATTLE_ERROR_INVENTORY = 0x27,
     BATTLE_ERROR_QUEUE_FULL = 0x28,
 } BattleErrorCode;
 
@@ -871,10 +873,19 @@ typedef enum {
     ANIM_END_SEQUENCE = 0x47,
 } BattleActionAnim;
 
+// AccessoryRecord.specialEffect
+typedef enum {
+    ACCESSORY_EFFECT_HASTE,
+    ACCESSORY_EFFECT_BERSERK,
+    ACCESSORY_EFFECT_CURSE,
+    ACCESSORY_EFFECT_REFLECT,
+    ACCESSORY_EFFECT_SNEAK_GLOVE,
+    ACCESSORY_EFFECT_HYPNO_CROWN,
+    ACCESSORY_EFFECT_BARRIER,
+} BattleAccessoryEffect;
+
 #define BATTLE_UNIT_NONE NUM_BATTLE_ACTOR       // the event or message isn't about a unit
 #define FORMATION_SCRIPT_SLOT EFFECT_MODEL_SLOT // unit slot of the formation's AI script
-#define ACCESSORY_EFFECT_SNEAK_GLOVE 4
-#define ACCESSORY_EFFECT_HYPNO_CROWN 5
 #define LUCKY_7777 7777                      // HP of All Lucky 7s
 #define BATTLE_STRING(slot) ((slot) + 0x100) // string ID of a g_BattleStringBuffer slot
 #define SEQUENCE_ACTION_CRITICAL 0x80        // sequenceActions: surely a critical hit
@@ -957,6 +968,7 @@ extern u8 g_BattleCastPillarScript[];
 extern u8 g_BattleSummonPillarScript[];
 extern u8 g_BattleSkillPillarScript[];
 extern u8 g_BattleEffectWaitScript[];
+extern s32 g_BattleMimedActionsLeft; // the turn ends after the last of them
 extern u8 g_BattleEscapeSoundPlayed;
 extern short g_BattleHopHeights[9][8]; // height change of each frame of a hop
 extern Yamada g_BattleMagicFiles[];    // MAGIC/*.BIN
@@ -964,13 +976,13 @@ extern s16 g_BattleItemFileIds[70];
 extern s16 g_BattleMagicFileIds[54];
 extern s16 g_BattleEnemySkillFileIds[24];
 extern s16 g_BattleSummonFileIds[18];
-extern s16 g_BattleEnemyAttackFileIds[150];
+extern s16 g_BattleEnemyAttackFileIds[];
 extern s16 g_BattleLimitFileIds[80];
 extern s16 g_BattleThrowFileIds[128];
 extern MagicEntry g_BattleItemEntries[70];
 extern MagicEntry g_BattleMagicEntries[54];
 extern MagicEntry g_BattleEnemySkillEntries[24];
-extern MagicEntry g_BattleEnemyAttackEntries[149];
+extern MagicEntry g_BattleEnemyAttackEntries[];
 extern MagicEntryResult g_BattleLimitEntries[80];
 extern MagicEntry g_BattleThrowEntries[127];
 extern BattleImageQueueEntry* g_BattleImageQueueEnd;
@@ -1077,7 +1089,7 @@ extern RECT g_BattleClutRects[];
 extern RECT g_BattleTextureRects[];
 extern BattleImageQueueEntry g_BattleImageQueue[];
 extern s32 g_BattleEventTypes[16];
-extern s16 g_BattleEventArgs[16][10];
+extern BattleEvent g_BattleEventArgs[16];
 extern BattleTrailEdge g_BattleTrailHistory[2];
 extern EffectModel* g_BattleEffectModel;
 extern u8 g_BattleActorsReady;
@@ -1719,7 +1731,11 @@ typedef struct {
 extern BattleCameraFile g_BattleCameraFile;
 
 // Values of g_BattleCameraFocusSlot besides an actor slot
+#ifdef RETAIL_JP
+#define CAM_FOCUS_ALL_TARGETS 0xFF
+#else
 #define CAM_FOCUS_ALL_TARGETS 15
+#endif
 
 extern s32 g_BattleCursorModel[];
 extern u8 g_BattleCameraTargetOnGround;
@@ -1826,6 +1842,7 @@ typedef struct {
     s16 frames;
     s16 distance;
     u8 slot;
+    u8 color; // retail only: index into the clut of the unit
     SVECTOR pos;
 } AnimScriptWork;
 
@@ -1918,6 +1935,8 @@ void BattleUpdateBacklogState(s32 isBusy);
 void BattleQueueImmediateAction(s32 unitSlot, s32 prio, s32 type, s32 index, s32 targetMask);
 s32 BattleGetAttackCommandId(s32 unitSlot);
 void BattleRunUnitScript(s32 unitSlot, s32 scriptType, s32 priority);
+extern u16 g_BattleVictoryMusicPending;
+extern u16 g_BattleGameOverMusicPending;
 s32 BattleGetSceneAttackIndex(s32 attackId);
 void BattleProcessUnitKilled(s32 attackerSlot, s32 victimSlot, s32 byTimer);
 // BattleCmdScriptDispatch's opcode handlers
@@ -2091,7 +2110,7 @@ void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 
 void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
 
 // battle_event.c
-s32 BattleEventQueuePop(s16** args);
+s32 BattleEventQueuePop(BattleEvent** args);
 void BattleFixedPointRampReconfigure(s32 frames);
 void BattleTargetImpactTick(void);
 void BattleTargetSequenceTick(void);

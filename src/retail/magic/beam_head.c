@@ -22,7 +22,7 @@ void MagicDrawBeamHead(void) {
     MATRIX matrix;
     MATRIX view;
     s32 flag;
-    MagicEnergyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
 
     g_MagicHeadPos.vx = 0;
     g_MagicHeadPos.vy = 0;

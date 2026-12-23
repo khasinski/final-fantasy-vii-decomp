@@ -18,7 +18,7 @@
 #define STATUS_INDENT 0
 #define STATUS_RIGHT 364
 #define LIMIT_LEVEL_X 222
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define STAT_LABEL_SIZE 30
 #define ELEMENT_MARGIN 67
 #define STATUS_MARGIN 35

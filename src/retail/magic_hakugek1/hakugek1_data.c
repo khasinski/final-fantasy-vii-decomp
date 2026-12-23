@@ -1,12 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect hakugek1, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has hakugek1_data_jp.c
+// hakugek2 has the same.
 #include "../magic/effect_data.h"
+
+#ifndef MODEL // hakugek2 has models of its own
+#define MODEL(name) g_Hakugek1##name
+#endif
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 481 + (row))
 
-extern s32 g_Hakugek1RingModel[];
+extern s32 MODEL(RingModel)[];
 
 static SPRITE_ANIM(3) s_ShardAnim2 = {
     SPRITE_ANIM_MARK, 3, {
@@ -46,8 +50,7 @@ SpriteAnim* g_MagicShardAnimations[3] = {
     (SpriteAnim*)&s_ShardAnim2,
 };
 ModelRenderDesc g_MagicRing = {
-    g_Hakugek1RingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
+    MODEL(RingModel), MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
 ModelRenderDesc g_MagicBurst = {0, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicRingWidths[5] = {0x600, 0xA00, 0xD00, 0xF00, 0x1000};
-#endif

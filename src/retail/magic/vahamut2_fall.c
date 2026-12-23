@@ -21,7 +21,7 @@ void MagicDrawImpact(void) {
         if (frame < 15) {
             g_MagicImpactDesc.color = (frame << 12) / 15;
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -36,9 +36,10 @@ void MagicDrawImpact(void) {
 
 // Everything falls along the same slope.
 s32 MagicFallOffsetX(s32 height) {
-    return (height * -5000) / -20000;
+    return (height * -FALL_WAY) / -FALL_HEIGHT;
 }
 
+// A rock that falls back to the ground together with the targets
 void MagicDrawFallingRock(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
 
@@ -48,12 +49,12 @@ void MagicDrawFallingRock(void) {
     RotMatrixYXZ(&g_MagicFallingRockWork->rotation, &g_MagicFallingRockWork->matrix);
     PLACE_MODEL(g_MagicFallingRockWork, effect->pos.vx + MagicFallOffsetX(effect->pos.vy), effect->pos.vy,
                 effect->pos.vz, effect->scale);
-    g_MagicFallingRockDesc.model = g_MagicRockModels[effect->state];
+    g_MagicFallingRockDesc.model = g_MagicRockModels[effect->startFrame];
     g_BattlePrim = BattleModelAddPrims(&g_MagicFallingRockDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
         if (effect->pos.vy >= 0) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
         effect->velocity.vy = ((effect->velocity.vy * 63) >> 6) + 60;
@@ -64,6 +65,7 @@ void MagicDrawFallingRock(void) {
     }
 }
 
+// Six rocks a frame, high above the battlefield
 void MagicSpawnFallingRocks(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
@@ -72,16 +74,16 @@ void MagicSpawnFallingRocks(void) {
     if (!g_BattlePaused) {
         for (i = 0; i < 6; i++) {
             child = NEW_PART(MagicDrawFallingRock);
-            child->state = rand() % 3;
+            child->startFrame = rand() % 3;
             child->pos.vx = rand() % 4000 - 2000;
-            child->pos.vy = -20000;
+            child->pos.vy = -FALL_HEIGHT;
             child->pos.vz = rand() % 4000 - 2000;
             child->velocity.vy = rand() % 100;
             child->scale = rand() % 496 + 80;
             *(u32*)&child->spin = rand() & 0xFFFFFF;
         }
         if (++effect->frame >= 10) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -89,7 +91,7 @@ void MagicSpawnFallingRocks(void) {
 // Carries a fighter up with the ground and lets it fall back at the end.
 void MagicMoveFighter(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
-    BattleModel* model = &g_BattleModels[effect->state];
+    BattleModel* model = &g_BattleModels[effect->startFrame];
     s32 frame;
     s32 t;
 
@@ -100,22 +102,22 @@ void MagicMoveFighter(void) {
             effect->pos.vz = model->rootTrans.vz;
         }
         frame = effect->frame;
-        if (frame < 45) {
-            t = (frame << 12) / 45;
+        if (frame < RISE_FRAMES) {
+            t = (frame << 12) / RISE_FRAMES;
             model->rootTrans.vy = -(t * 5000) >> 12;
-        } else if ((frame -= 45) < 100) {
-            t = (frame << 12) / 100;
+        } else if ((frame -= RISE_FRAMES) < CLIMB_FRAMES) {
+            t = (frame << 12) / CLIMB_FRAMES;
             model->rootTrans.vy = -(t * 20000) >> 12;
-        } else if ((frame -= 100) < 320) {
+        } else if ((frame -= CLIMB_FRAMES) < SPACE_FRAMES) {
             if (frame == 0) {
                 model->rootTrans.vy = 0;
             }
-        } else if ((frame -= 320) < 30) {
+        } else if ((frame -= SPACE_FRAMES) < BREAK_FRAMES) {
             // out of sight
-        } else if ((frame -= 30) < 40) {
+        } else if ((frame -= BREAK_FRAMES) < FALL_FRAMES) {
             if (frame == 0) {
                 effect->velocity.vy = 0;
-                model->rootTrans.vy -= 20000;
+                model->rootTrans.vy -= FALL_HEIGHT;
             }
             if (model->rootTrans.vy < 0) {
                 model->rootTrans.vy += effect->velocity.vy;
@@ -131,7 +133,7 @@ void MagicMoveFighter(void) {
             }
         } else {
             model->rootTrans = effect->pos;
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
         effect->frame++;
@@ -139,7 +141,7 @@ void MagicMoveFighter(void) {
 }
 
 void MagicStartFighter(s32 actor) {
-    NEW_PART(MagicMoveFighter)->state = actor;
+    NEW_PART(MagicMoveFighter)->startFrame = actor;
 }
 
 // A ray of the flash above the falling rocks
@@ -160,7 +162,7 @@ void MagicDrawFallRay(void) {
             t = (frame << 12) / 5;
             g_MagicFallRayWork->scale.vx = (ray->length * (0x1000 - t)) >> 12;
         } else {
-            ray->state = EFFECT_DONE;
+            ray->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -168,12 +170,13 @@ void MagicDrawFallRay(void) {
     AddPrim(&g_cDb->ot[0xFFD], prim);
     if (!g_BattlePaused) {
         ray->frame++;
-        if (ray->frame + ray->state >= 40) {
-            ray->state = EFFECT_DONE;
+        if (ray->frame + ray->startFrame >= 40) {
+            ray->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// One ray a frame where the fall begins
 void MagicSpawnFallRays(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Ray* ray;
@@ -184,9 +187,9 @@ void MagicSpawnFallRays(void) {
         rate += (rate * effect->frame) & 0xFF;
         while (rate >= 0x100) {
             ray = (Vahamut2Ray*)NEW_PART(MagicDrawFallRay);
-            ray->state = effect->frame;
-            ray->pos.vx = -5000;
-            ray->pos.vy = -20000;
+            ray->startFrame = effect->frame;
+            ray->pos.vx = -FALL_WAY;
+            ray->pos.vy = -FALL_HEIGHT;
             ray->pos.vz = 0;
             ray->rotation.vx = ray->rotation.vy = 0;
             ray->rotation.vz = rand() % 0x800 - 0x200;
@@ -194,7 +197,7 @@ void MagicSpawnFallRays(void) {
             rate -= 0x100;
         }
         if (++effect->frame >= 40) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

@@ -2,33 +2,33 @@
 #include "phoenix.h"
 #include "phoenix_work.h"
 
+#define RISE_FRAMES 45
+
 typedef struct {
     VECTOR world;
     s32 flag;
-} MagicLightWork;
+} MagicModelWork;
 
-extern MATRIX g_MagicLocal;
-extern SVECTOR g_MagicEggPos;
-extern MagicLightWork* g_MagicEggWork;
+extern MagicModelWork* g_MagicModelWork;
 
-// The bird's model sinks into the ground.
-void MagicSinkModel(void) {
+// The bird's model rises from 1000 to 2500 above the ground (up is negative).
+void MagicRaiseModel(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < 45) {
-            g_MagicEggPos.vy = -(frame * 1500) / 45 - 1000;
+        if (frame < RISE_FRAMES) {
+            g_MagicModelPos.vy = -(frame * 1500) / RISE_FRAMES - 1000;
         } else {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
         SetRotMatrix(&g_MagicLocal);
         SetTransMatrix(&g_MagicLocal);
-        RotTrans(&g_MagicEggPos, &g_MagicEggWork->world, (long*)&g_MagicEggWork->flag);
-        g_BattleModels[3].rootTrans.vx = g_MagicEggWork->world.vx;
-        g_BattleModels[3].rootTrans.vy = g_MagicEggWork->world.vy;
-        g_BattleModels[3].rootTrans.vz = g_MagicEggWork->world.vz;
+        RotTrans(&g_MagicModelPos, &g_MagicModelWork->world, (long*)&g_MagicModelWork->flag);
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx = g_MagicModelWork->world.vx;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = g_MagicModelWork->world.vy;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_MagicModelWork->world.vz;
     }
 }

@@ -1,21 +1,24 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
 #include "submar.h"
-#include <libetc.h>
 
-// How the tilt of the camera and the roll follow the 33 steps of a turn.
-extern s16 g_SubTiltX[33];
-extern s16 g_SubTiltY[33];
-extern s16 g_SubTiltZ[33];
-extern s16 g_SubRoll[33];
-
+// Angles: how far the nose goes up or down, and the steps of a frame while a button is held.
+#ifdef RETAIL_JP
+#define SUB_MAX_PITCH 0x3F0
+#define SUB_PITCH_STEP 4
+#define SUB_YAW_STEP 8
+#else
 #define SUB_MAX_PITCH 0x200
-#define SUB_TURN_STEPS 16
+#define SUB_PITCH_STEP 16
+#define SUB_YAW_STEP 32
+#endif
+#define SUB_TURN_STEPS 16 // to each side, see g_SubTiltX
 
 // Steers the submarine with the pad: speed, torpedoes, depth, direction and camera.
 void SubControlPlayer(void) {
     u16 pad;
     s32 level;
+    s32 heldLevel;
     s32 y;
     s32 camera;
     s16 rx;
@@ -23,6 +26,12 @@ void SubControlPlayer(void) {
     s16 hx;
     s16 hy;
     s16 my;
+#ifdef RETAIL_JP
+    s16 rz;
+    s16 hz;
+    s16 mx;
+    s16 mz;
+#endif
     s16 tx;
     s16 ty;
     s16 tz;
@@ -35,8 +44,8 @@ void SubControlPlayer(void) {
     if (pad & PADRdown) {
         level--;
     }
-    if (level > 17) {
-        level = 17;
+    if (level > SUB_SPEEDS - 2) {
+        level = SUB_SPEEDS - 2;
     }
     if (level <= 0) {
         level = 1;
@@ -48,15 +57,15 @@ void SubControlPlayer(void) {
     }
 
     pad = g_SubPadHeld;
-    level = g_SubPlayer.speedLevel;
-    if ((pad & PADRup) && level == 17) {
-        level = 18;
+    heldLevel = g_SubPlayer.speedLevel;
+    if ((pad & PADRup) && heldLevel == SUB_SPEEDS - 2) {
+        heldLevel = SUB_SPEEDS - 1;
     }
-    if ((pad & PADRdown) && level == 1) {
-        level = 0;
+    if ((pad & PADRdown) && heldLevel == 1) {
+        heldLevel = 0;
     }
-    g_SubPlayer.speedLevel = level;
-    g_SubPlayer.speed = g_SubSpeeds[level];
+    g_SubPlayer.speedLevel = heldLevel;
+    g_SubPlayer.speed = g_SubSpeeds[heldLevel];
 
 #ifndef RETAIL_JP
     // Without a turn of the player it turns away from what is ahead.
@@ -65,8 +74,8 @@ void SubControlPlayer(void) {
     } else if (pad & PADLleft) {
         g_SubPlayer.lastTurn = SUB_TURN_LEFT;
     } else if (g_SubPlayer.alerts & SUB_ALERT_AHEAD) {
-        if (g_SubPlayer.turnsBack == 0) {
-            g_SubPlayer.turnsBack = 1;
+        if (g_SubPlayer.turnsAway == 0) {
+            g_SubPlayer.turnsAway = 1;
             if ((g_SubPlayer.alerts & (SUB_ALERT_LEFT | SUB_ALERT_RIGHT)) == SUB_ALERT_LEFT) {
                 pad |= PADLright;
                 g_SubPlayer.lastTurn = SUB_TURN_RIGHT;
@@ -86,7 +95,7 @@ void SubControlPlayer(void) {
             }
         }
     } else {
-        g_SubPlayer.turnsBack = 0;
+        g_SubPlayer.turnsAway = 0;
     }
 #endif
 
@@ -100,8 +109,8 @@ void SubControlPlayer(void) {
     if (y < g_SubMinDepth) {
         y = g_SubMinDepth;
     }
-    if (y > 0x400000) {
-        y = 0x400000;
+    if (y > SUB_SEA_DEPTH << 12) {
+        y = SUB_SEA_DEPTH << 12;
     }
     if (y < g_SubMapCells[g_SubPlayer.cell].floorY << 12) {
         g_SubPlayer.pos.vy = y;
@@ -109,17 +118,20 @@ void SubControlPlayer(void) {
 
     rx = g_SubPlayer.rot.vx;
     ry = g_SubPlayer.rot.vy;
+#ifdef RETAIL_JP
+    rz = g_SubPlayer.rot.vz;
+#endif
     if (pad & PADLup) {
-        rx -= 16;
+        rx -= SUB_PITCH_STEP;
     }
     if (pad & PADLdown) {
-        rx += 16;
+        rx += SUB_PITCH_STEP;
     }
     if (pad & PADLright) {
-        ry += 32;
+        ry += SUB_YAW_STEP;
     }
     if (pad & PADLleft) {
-        ry -= 32;
+        ry -= SUB_YAW_STEP;
     }
     if (rx > SUB_MAX_PITCH) {
         rx = SUB_MAX_PITCH;
@@ -127,28 +139,29 @@ void SubControlPlayer(void) {
     if (rx < -SUB_MAX_PITCH) {
         rx = -SUB_MAX_PITCH;
     }
-    if (ry > 0x800) {
-        ry -= 0x1000;
-    }
-    if (ry < -0x800) {
-        ry += 0x1000;
-    }
+    SUB_WRAP_ANGLE(ry);
     g_SubPlayer.rot.vx = rx;
     g_SubPlayer.rot.vy = ry;
+#ifdef RETAIL_JP
+    g_SubPlayer.rot.vz = rz;
+#endif
 
     hx = g_SubPlayer.heading.vx;
     hy = g_SubPlayer.heading.vy;
+#ifdef RETAIL_JP
+    hz = g_SubPlayer.heading.vz;
+#endif
     if (pad & PADLup) {
-        hx -= 16;
+        hx -= SUB_PITCH_STEP;
     }
     if (pad & PADLdown) {
-        hx += 16;
+        hx += SUB_PITCH_STEP;
     }
     if (pad & PADLright) {
-        hy += 32;
+        hy += SUB_YAW_STEP;
     }
     if (pad & PADLleft) {
-        hy -= 32;
+        hy -= SUB_YAW_STEP;
     }
     if (hx > SUB_MAX_PITCH) {
         hx = SUB_MAX_PITCH;
@@ -156,35 +169,40 @@ void SubControlPlayer(void) {
     if (hx < -SUB_MAX_PITCH) {
         hx = -SUB_MAX_PITCH;
     }
-    if (hy > 0x800) {
-        hy -= 0x1000;
-    }
-    if (hy < -0x800) {
-        hy += 0x1000;
-    }
+    SUB_WRAP_ANGLE(hy);
     g_SubPlayer.heading.vx = hx;
     g_SubPlayer.heading.vy = hy;
+#ifdef RETAIL_JP
+    g_SubPlayer.heading.vz = hz;
+#endif
 
+#ifdef RETAIL_JP
+    mx = g_SubPlayer.moveRot.vx;
+#endif
     my = g_SubPlayer.moveRot.vy;
+#ifdef RETAIL_JP
+    mz = g_SubPlayer.moveRot.vz;
+#endif
     if (pad & PADLright) {
-        my += 32;
+        my += SUB_YAW_STEP;
     }
     if (pad & PADLleft) {
-        my -= 32;
+        my -= SUB_YAW_STEP;
     }
-    if (my > 0x800) {
-        my -= 0x1000;
-    }
-    if (my < -0x800) {
-        my += 0x1000;
-    }
+    SUB_WRAP_ANGLE(my);
+#ifdef RETAIL_JP
+    g_SubPlayer.moveRot.vx = mx;
+#endif
     g_SubPlayer.moveRot.vy = my;
+#ifdef RETAIL_JP
+    g_SubPlayer.moveRot.vz = mz;
+#endif
 
     tx = g_SubPlayer.turn.vx;
     ty = g_SubPlayer.turn.vy;
     tz = g_SubPlayer.turn.vz;
-    if (g_SubPlayer.camMode == 0 || g_SubPlayer.speedLevel == 9) {
-        pad &= 0xFFF;
+    if (g_SubPlayer.camMode == 0 || g_SubPlayer.speedLevel == SUB_SPEED_STOP) {
+        pad &= ~(PADLup | PADLdown | PADLleft | PADLright);
     }
     if (pad & PADLup) {
         tx++;
@@ -248,7 +266,7 @@ void SubControlPlayer(void) {
     camera = g_SubPlayer.camera;
     if (pad & PADR2) {
         camera++;
-        if (camera >= 4) {
+        if (camera >= SUB_CAMERAS) {
             camera = 0;
         }
         SubStartCameraPreset(camera);
@@ -257,7 +275,7 @@ void SubControlPlayer(void) {
     } else if (pad & PADR1) {
         g_SubPlayer.farCamera ^= 1;
         if (g_SubPlayer.farCamera == 1) {
-            camera = 4;
+            camera = SUB_CAMERA_FAR;
         }
         SubStartCameraPreset(camera);
         g_SubCamInterp.active = 1;

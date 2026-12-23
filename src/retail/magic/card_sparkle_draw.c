@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "card_sparkle.h"
+#include "effect_prims.h"
 
 extern u8 g_MagicSparkleColumns[];
 
@@ -15,7 +16,7 @@ void MagicDrawSparkle(void) {
     SCRATCH_SPRITE->w = 31;
     SCRATCH_SPRITE->h = 31;
     SCRATCH_SPRITE->tpage = effect->tpage;
-    *(u32*)&SCRATCH_SPRITE->r = 0x2E808080;
+    *(u32*)&SCRATCH_SPRITE->r = FT4_GREY_TRANS;
     SCRATCH_SPRITE->clut = effect->clut;
     g_MagicPrimBuffer = BattleEffectSpriteAdd(SCRATCH_SPRITE, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

@@ -24,7 +24,7 @@ typedef struct {
     SVECTOR pos;
     s16 angle;
     s16 spin;
-    s16 radius;
+    s16 radius; // of a star: its size
     s16 scale;
     s16 distance;
     s16 rise;
@@ -45,6 +45,12 @@ typedef struct {
 } MagicHopEffect;
 
 enum { HOP_APPEAR, HOP_RISE, HOP_APPROACH, HOP_ATTACK, HOP_BOUNCE, HOP_LEAVE, HOP_GONE };
+
+#define HEAD_BONE 10 // of boneIndices
+#define STAR_SCALE 0xAAA
+#define STAR_FALL_FRAME 17 // the doll has risen by then
+#define RISE_FRAMES 16
+#define RISE_SPEED 42
 
 #define EFFECT_MODEL 3 // g_BattleModels entry of the doll
 

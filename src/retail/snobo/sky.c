@@ -26,27 +26,32 @@ typedef struct {
 #endif
 #endif
 
-#define SNOW_SKY_OT 0xFFF
 #define SNOW_LEFT -160
 #define SNOW_RIGHT 160
 #define SNOW_CLOUD_SIZE 64
 #define SNOW_CLOUD_HEIGHT 96
 
-// Extends the sign of an angle of 12 bits. The original was probably a macro as well: the register of the angle
-// agrees only when the test has a block of its own.
-#define SNOW_SIGN_ANGLE(angle)                                                                                         \
-    do {                                                                                                               \
-        if ((angle) >= 0x800) {                                                                                        \
-            (angle) |= 0xF000;                                                                                         \
-        }                                                                                                              \
-    } while (0)
+// Extends the sign of an angle of 12 bits.
+static inline u16 SnowSignAngle(s16 angle) {
+    if (angle >= 0x800) {
+        return angle | 0xF000;
+    }
+    return angle;
+}
 
-extern SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS];
+// From the horizon up.
+SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS] = {
+#ifdef SNOW_SECOND_COURSE
+    {0, 32, 0x38E0E0E0, 0x38FFFFFF},
+#endif
+    {-80, 80, 0x38FECCAD, 0x38E0E0E0},
+    {-144, 64, 0x38D75C0F, 0x38FECCAD},
+};
 
 // Fills the screen behind the course: a single color in the fog, otherwise bands that follow the pitch of the camera.
 // On the first course clouds above them turn with the camera.
 void SnowDrawSky(void) {
-    u_long* ot = &g_SnowOt[SNOW_SKY_OT];
+    u_long* ot = &g_SnowOt[SNOW_OT_SIZE - 1];
     u8* prim = g_SnowPrim;
     SnowSkyBand* band;
     s32 i;
@@ -69,15 +74,15 @@ void SnowDrawSky(void) {
 
         SNOW_SET_TAG(rect, 3);
         rect->colorCode = SNOW_FOG_COLOR;
-        rect->xy = SNOW_PAIR(-160, -120);
-        rect->wh = SNOW_PAIR(320, 240);
+        rect->xy = SNOW_SCREEN_XY;
+        rect->wh = SNOW_SCREEN_WH;
         addPrim(ot, rect);
         g_SnowPrim = (u8*)(rect + 1);
         return;
     }
 #ifdef SNOW_SKY_CLOUDS
     x = g_SnowCamRig.rot.vx;
-    SNOW_SIGN_ANGLE(x);
+    x = SnowSignAngle(x);
     horizon = -(x >> 2) - 0x40;
     scroll = (0x400 - (g_SnowCamRig.rot.vy >> 2)) & 0x3FF;
     u = scroll & 0xC0;
@@ -94,8 +99,7 @@ void SnowDrawSky(void) {
         addPrim(ot, cloud);
         prim = (u8*)(cloud + 1);
         setlen(prim, 1);
-        // The older types of the graphics chip have the bit for dithering elsewhere.
-        if (GetGraphType() == 1 || GetGraphType() == 2) {
+        if (SNOW_OLD_GRAPHICS()) {
             ((SnowDrawMode*)prim)->mode = 0xE1000800 | (page + 5);
         } else {
             ((SnowDrawMode*)prim)->mode = 0xE1000200 | (page + 5);
@@ -152,7 +156,7 @@ void SnowDrawSky(void) {
 
         SNOW_SET_TAG(rect, 3);
         rect->colorCode = 0x60D75C0F;
-        rect->xy = SNOW_PAIR(-160, -120);
+        rect->xy = SNOW_SCREEN_XY;
         rect->wh = SNOW_PAIR(320, -(top + 120));
         addPrim(ot, rect);
         prim = (u8*)(rect + 1);

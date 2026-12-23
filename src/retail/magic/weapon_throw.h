@@ -17,7 +17,6 @@ typedef struct {
     s16 pad1E;
 } MagicThrowEffect;
 
-#define THROW_MODEL ((ModelRenderDesc*)0x1F800000)
 #define THROW_FRAMES 30
 
 extern MagicThrowEffect g_BattleEffectSlots[];
@@ -43,21 +42,21 @@ extern VECTOR g_MagicThrowDirection;
     matrix.t[1] += offset.vy;                                                                                          \
     matrix.t[2] += offset.vz;                                                                                          \
     SetTransMatrix(&matrix);                                                                                           \
-    THROW_MODEL->model = g_MagicWeaponResource;                                                                        \
-    THROW_MODEL->flags = MODEL_DEPTH_CUE;                                                                              \
-    THROW_MODEL->uvOffset = 0;                                                                                         \
-    THROW_MODEL->color = 0;                                                                                            \
-    THROW_MODEL->tpage = 0;                                                                                            \
-    THROW_MODEL->clut = 0
+    SCRATCH_MODEL->model = g_MagicWeaponResource;                                                                      \
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;                                                                            \
+    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
+    SCRATCH_MODEL->color = 0;                                                                                          \
+    SCRATCH_MODEL->tpage = 0;                                                                                          \
+    SCRATCH_MODEL->clut = 0
 
 // Draws the weapon, which fades from the frame "start" on.
 #define DRAW_THROW_MODEL(effect, start, rate)                                                                          \
     if (effect->frame >= start) {                                                                                      \
-        THROW_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;                                                       \
-        THROW_MODEL->color = (effect->frame - start) * rate;                                                           \
+        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;                                                     \
+        SCRATCH_MODEL->color = (effect->frame - start) * rate;                                                         \
     }                                                                                                                  \
     SetFarColor(0, 0, 0);                                                                                              \
-    g_MagicPrimBuffer = BattleModelAddPrims(THROW_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);                            \
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);                          \
     if (effect->frame >= THROW_FRAMES) {                                                                               \
         effect->startFrame = EFFECT_DONE;                                                                              \
     }
@@ -85,7 +84,7 @@ extern VECTOR g_MagicThrowDirection;
 #define UPDATE_THROW_HIT(effect, hit, sound)                                                                           \
     if (effect->frame == hit) {                                                                                        \
         BattleQueueTargetImpact(g_MagicFirstTarget);                                                                   \
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), sound);                                  \
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), sound);                       \
     }                                                                                                                  \
     if (effect->frame >= THROW_FRAMES) {                                                                               \
         effect->startFrame = EFFECT_DONE;                                                                              \

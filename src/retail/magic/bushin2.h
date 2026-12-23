@@ -17,6 +17,7 @@ typedef struct {
     s16 pad1E;
 } Bushin2Effect;
 
+#define TARGET_DISTANCE 1500 // of the caster, from the edge of the target
 #define DROP_COUNT 200
 
 // The drops have slots of their own.
@@ -31,7 +32,7 @@ typedef struct {
     s16 pad1A[3];
 } MagicDrop;
 
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
+#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
 
 typedef struct {
     s16 r;
@@ -67,6 +68,19 @@ extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern s16 g_MagicDropIndex;
 extern s16 g_MagicDone;
 extern s16 g_MagicCaster;
+
+#define ROUND_COUNT 15
+#define LAST_ROUND (ROUND_COUNT - 1)
+#define TABLE_SIZE 16
+extern s16 g_MagicRoundFrames[TABLE_SIZE];
+extern s16 g_MagicHitFrames[TABLE_SIZE];
+extern s16 g_MagicRingScales[TABLE_SIZE];
+extern s16 g_MagicRingRolls[TABLE_SIZE];
+extern s16 g_MagicHitScales[TABLE_SIZE];
+extern s16 g_MagicHitDurations[TABLE_SIZE];
+extern s16 g_MagicBeamCounts[TABLE_SIZE];
+extern s16 g_MagicWaveScales[TABLE_SIZE];
+extern MagicStageColor g_MagicStageColors[LAST_ROUND];
 
 void MagicDrawVortex(s16 alpha);
 void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count);

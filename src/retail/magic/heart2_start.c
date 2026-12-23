@@ -11,6 +11,8 @@ extern s32 g_MagicSparkleMaxScale;
 extern SVECTOR g_MagicCenter;
 extern u16 g_MagicPalette[16];
 
+void MagicUpdateDying(void);
+
 void MagicUpdateHeart(void) {
     MagicHeartEffect* effect = CURRENT_EFFECT;
     MagicHeartEffect* child;
@@ -29,9 +31,9 @@ void MagicUpdateHeart(void) {
             child->pos.vx = g_MagicCenter.vx + rand() % (g_MagicRadius * 2) - g_MagicRadius;
             child->pos.vy = -rand() % g_MagicRadius;
             child->pos.vz = g_MagicCenter.vz + rand() % (g_MagicRadius * 2) - g_MagicRadius;
-            child->velocity.vx = (g_MagicCenter.vx - child->pos.vx) / 32;
-            child->velocity.vy = -child->pos.vy / 32;
-            child->velocity.vz = (g_MagicCenter.vz - child->pos.vz) / 32;
+            child->velocity.vx = (g_MagicCenter.vx - child->pos.vx) / SPARKLE_FRAMES;
+            child->velocity.vy = -child->pos.vy / SPARKLE_FRAMES;
+            child->velocity.vz = (g_MagicCenter.vz - child->pos.vz) / SPARKLE_FRAMES;
             child->scale = g_MagicSparkleMinScale + rand() % (g_MagicSparkleMaxScale - g_MagicSparkleMinScale);
         }
     }
@@ -41,16 +43,16 @@ void MagicUpdateHeart(void) {
         child->pos.vy = 0;
     }
     if (effect->frame == 20) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 if ((g_BattleHitTargetMask >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDying)];
                     child->pos = g_BattleModels[i].rootTrans;
                     child->scale = g_BattleModels[i].scale;
                     child->target = i;
-                    child->velocity.vx = (g_MagicCenter.vx - child->pos.vx) / 30;
-                    child->velocity.vy = (g_MagicCenter.vy - child->pos.vy) / 30;
-                    child->velocity.vz = (g_MagicCenter.vz - child->pos.vz) / 30;
+                    child->velocity.vx = (g_MagicCenter.vx - child->pos.vx) / DYING_FRAMES;
+                    child->velocity.vy = (g_MagicCenter.vy - child->pos.vy) / DYING_FRAMES;
+                    child->velocity.vz = (g_MagicCenter.vz - child->pos.vz) / DYING_FRAMES;
                 } else {
                     BattleQueueTargetImpact(i);
                 }
@@ -80,7 +82,7 @@ void MagicCardResolve(s32 target, s32 caster) {
         }
     }
     BattleEffectRegister(MagicUpdateHeart);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), 0x4F);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0x4F);
 }
 
 // Sizes everything to the first target.

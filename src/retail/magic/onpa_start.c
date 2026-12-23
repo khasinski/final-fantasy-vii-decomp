@@ -4,5 +4,5 @@
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnWaves);
-    BattlePlaySoundAtActor(0x118, caster, 0x40);
+    BattlePlaySoundAtActor(0x118, caster, AKAO_PAN_CENTER);
 }

@@ -34,7 +34,7 @@ void MagicDrawBeam(void) {
     s32 screen;
     s32 v;
 
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     otz = RotTransPers(&effect->pos, (s32*)&start, &p, &flag);
@@ -80,7 +80,7 @@ void MagicDrawBeam(void) {
 }
 
 void MagicDrawMuzzle(void) {
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLaserEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicMuzzle.frameIndex = effect->frame % MUZZLE_FRAME_COUNT;
@@ -93,7 +93,7 @@ void MagicDrawMuzzle(void) {
 }
 
 void MagicDrawHit(void) {
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLaserEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicHit.frameIndex = effect->frame;
@@ -106,11 +106,10 @@ void MagicDrawHit(void) {
 }
 
 void MagicUpdateLaser(void) {
-    SVECTOR offset;
-    MATRIX matrix;
+    SVECTOR offset; // the original reserves this space
+    MATRIX matrix; // the original reserves this space
     VECTOR muzzle; // no longer set: the flash appears at a random place
-    s32 flag;
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
 
     if (!g_BattlePaused) {
@@ -123,7 +122,7 @@ void MagicUpdateLaser(void) {
             child->pos.vx = muzzle.vx;
             child->pos.vy = muzzle.vy;
             child->pos.vz = muzzle.vz;
-            BattleAkaoCommand(0x20, (s32)&child->endPos, 0x3A); // meant to be a pan
+            BattleAkaoCommand(AKAO_PLAY_SOUND, (s32)&child->endPos, 0x3A); // meant to be a pan
         } else if (effect->frame == 7) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);

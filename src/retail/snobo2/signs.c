@@ -1,14 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
-
-#include <libgte.h>
+#include "../snobo/tmd.h"
 
 extern SnowPropInit g_SnowSparkleInit;
-extern SnowPropInit g_SnowLeftSignInit;
-extern SnowPropInit g_SnowRightSignInit;
-extern SnowPropInit g_SnowModelInit;
-extern SnowPropInit g_SnowPillarInit;
-extern SnowPropInit g_SnowRockInit;
 
 void SnowDrawBonusRing(s32 frame);
 void SnowDrawBonusStars(s32 frame);
@@ -16,6 +10,18 @@ void SnowBonusRing(SnowProp* prop);
 void SnowBonusStars(SnowProp* prop);
 void SnowLeftSignFall(SnowProp* prop);
 void SnowRightSignFall(SnowProp* prop);
+void SnowLeftSign(SnowProp* prop);
+void SnowRightSign(SnowProp* prop);
+
+SnowPropInit g_SnowLeftSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
+                                            SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowLeftSign);
+SnowPropInit g_SnowRightSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
+                                             SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowRightSign);
+SnowPropInit g_SnowModelInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
+SnowPropInit g_SnowPillarInit = SNOW_PROP(0xF0, 0, 0, SNOW_DRAW_G3, 0x80, 0x170, 0x140,
+                                          SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
+SnowPropInit g_SnowRockInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0x200, 0x1E0,
+                                        SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 
 void SnowSpawnBonusRing(s16 section) {
     g_SnowSparkleInit.update = SnowBonusRing;
@@ -24,7 +30,7 @@ void SnowSpawnBonusRing(s16 section) {
 
 void SnowBonusRing(SnowProp* prop) {
     SnowDrawBonusRing(prop->timer);
-    if (prop->timer++ > 60) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
         prop->active = 0;
     }
 }
@@ -36,7 +42,7 @@ void SnowSpawnBonusStars(s16 section) {
 
 void SnowBonusStars(SnowProp* prop) {
     SnowDrawBonusStars(prop->timer);
-    if (prop->timer++ > 60) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
         prop->active = 0;
     }
 }
@@ -51,10 +57,10 @@ void SnowSpawnLeftSign(s16 section, SnowKindSpot* spot) {
 
 void SnowLeftSign(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowLeftSignFall;
-            SnowPlaySfx(1, 0x10C, 127);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
         } else {
             prop->init.update = SnowPropFallen;
         }
@@ -79,10 +85,10 @@ void SnowSpawnRightSign(s16 section, SnowKindSpot* spot) {
 
 void SnowRightSign(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowRightSignFall;
-            SnowPlaySfx(1, 0x10C, 127);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
         } else {
             prop->init.update = SnowPropFallen;
         }

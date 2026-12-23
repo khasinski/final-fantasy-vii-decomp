@@ -3,6 +3,8 @@
 
 #include "effect.h"
 
+#define SPAWN_FRAMES 30 // of a target
+
 #define SCRATCH_SPRITE ((BattleSpriteDesc*)0x1F800000)
 
 // Sparkles over the target (carel, mdance, heart1, spade2).

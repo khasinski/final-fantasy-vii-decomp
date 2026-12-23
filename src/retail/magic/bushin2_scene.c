@@ -1,6 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
+#define DROP_FRAMES 12
+#define TUNNEL_FRAMES 85
+#define TUNNEL_DEPTH 14000 // where the drops start
+#define ORB_FRAMES 40
+
 extern Bushin2Effect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicDropModel;
 extern VECTOR g_MagicDropScale;
@@ -56,7 +61,7 @@ void MagicDrawDrop(void) {
         drop->pos.vy += drop->velocity.vy;
 #endif
         drop->pos.vz += drop->velocity.vz;
-        if (++drop->frame == 12) {
+        if (++drop->frame == DROP_FRAMES) {
             drop->startFrame = EFFECT_DONE;
         }
     }
@@ -64,9 +69,9 @@ void MagicDrawDrop(void) {
 
 // Two pictures turn against each other behind everything, with more and more drops in front.
 void MagicDrawTunnel(void) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     SVECTOR rotation = {0, 0, 0, 0};
-    Bushin2Effect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2Effect* effect = CURRENT_EFFECT;
     MagicDrop* drop;
     s16 count;
     s32 i;
@@ -89,7 +94,7 @@ void MagicDrawTunnel(void) {
         drop = &g_MagicDrops[MagicAllocDrop()];
         drop->pos.vx = 0;
         drop->pos.vy = DROP_Y;
-        drop->pos.vz = 14000;
+        drop->pos.vz = TUNNEL_DEPTH;
         drop->velocity.vz = -1200;
 #ifdef RETAIL_JP
         drop->velocity.vy = 80;
@@ -104,16 +109,17 @@ void MagicDrawTunnel(void) {
     if (effect->frame < 16) {
         g_MagicTunnelLevel++;
     }
-    if (++effect->frame == 85) {
+    if (++effect->frame == TUNNEL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
 
 // Shrinks onto the raised sword and sends out rays.
 void MagicDrawOrb(void) {
-    MATRIX unused[2];
+    MATRIX local; // unused, like `view`: left over, MagicDrawBushinBeam in bushin2_rings.c has them for its model
+    MATRIX view;
     SVECTOR pos;
-    Bushin2Effect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* ray;
 
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[6], &pos);
@@ -137,7 +143,7 @@ void MagicDrawOrb(void) {
     if (effect->frame >= 32) {
         effect->scale = effect->scale * 224 / 256;
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == ORB_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

@@ -20,7 +20,7 @@ extern MagicShakeEffect g_BattleEffectSlots[];
 
 // Alternate the view offset through rise, hold and fall.
 void MagicShakeView(void) {
-    MagicShakeEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShakeEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 t;
     s32 offset;

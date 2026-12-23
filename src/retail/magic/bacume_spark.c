@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// bacume
 #include "bacume.h"
 
 extern SpriteRenderDesc g_MagicSpark;
@@ -27,8 +26,8 @@ void MagicDrawSpark(void) {
     if (!g_BattlePaused) {
         effect->offset.vx += -effect->offset.vx / 4;
         effect->offset.vy += -effect->offset.vy / 4;
-        effect->offset.vz -= 300;
-        if (++effect->frame == 10) {
+        effect->offset.vz -= FLIGHT_SPEED;
+        if (++effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -38,7 +37,7 @@ void MagicDrawSpark(void) {
 void MagicUpdateStreak(void) {
     MagicSuctionEffect* effect = CURRENT_EFFECT;
     MagicTrail* trail;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR from;
     SVECTOR to;
     MATRIX matrix;
@@ -52,7 +51,7 @@ void MagicUpdateStreak(void) {
     from.vz = effect->offset.vz;
     to.vx = effect->offset.vx += -effect->offset.vx / 4;
     to.vy = effect->offset.vy += -effect->offset.vy / 4;
-    to.vz = effect->offset.vz -= 300;
+    to.vz = effect->offset.vz -= FLIGHT_SPEED;
     RotMatrixYXZ(&effect->rotation, &matrix);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -71,7 +70,7 @@ void MagicUpdateStreak(void) {
         trail->to.vz = to.vz;
         trail->frame = 0;
     }
-    if (++effect->frame == 10) {
+    if (++effect->frame == FLIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

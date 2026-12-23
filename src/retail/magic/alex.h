@@ -34,6 +34,21 @@ typedef struct {
     MATRIX matrix;
 } AlexModelWork;
 
+// Moves the renderer to a piece of the ground.
+#define PLACE_PIECE(work)                                                                                              \
+    (work)->rotation.vx = effect->spin.axis[0] * 16;                                                                   \
+    (work)->rotation.vy = effect->spin.axis[1] * 16;                                                                   \
+    (work)->rotation.vz = effect->spin.axis[2] * 16;                                                                   \
+    RotMatrix(&(work)->rotation, &(work)->matrix);                                                                     \
+    (work)->matrix.t[0] = effect->pos.vx;                                                                              \
+    (work)->matrix.t[1] = effect->pos.vy;                                                                              \
+    (work)->matrix.t[2] = effect->pos.vz;                                                                              \
+    (work)->scale.vx = (work)->scale.vy = (work)->scale.vz = effect->scale;                                            \
+    ScaleMatrix(&(work)->matrix, &(work)->scale);                                                                      \
+    CompMatrix(&g_MagicView, &(work)->matrix, &(work)->matrix);                                                        \
+    SetRotMatrix(&(work)->matrix);                                                                                     \
+    SetTransMatrix(&(work)->matrix)
+
 // Scratchpad of the pit: the corners of a face of its black cover.
 typedef struct {
     SVECTOR corners[4];
@@ -48,7 +63,7 @@ typedef struct {
 #define ALEX_MODEL 3
 #define ALEX_TARGET_Z 5000 // the middle of the targets in the scene
 #define CRACK_COUNT 100
-#define GTE_CLIP_FLAGS 0x60000 // SZ3/OTZ saturated or divide overflow
+#define SUB_EFFECT_COUNT 200
 
 extern AlexEffect g_BattleEffectSlots[];
 
@@ -69,8 +84,8 @@ extern s32 g_MagicPitPage;
 extern POLY_F4 g_MagicPitCover[2][4];
 extern AlexPitWork* g_MagicPitWork;
 
-extern AlexSubSlot g_MagicSubSlots[200];
-extern void (*g_MagicSubFuncs[200])();
+extern AlexSubSlot g_MagicSubSlots[SUB_EFFECT_COUNT];
+extern void (*g_MagicSubFuncs[SUB_EFFECT_COUNT])();
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern SpriteRenderDesc g_MagicSmokeDesc2;
 extern SpriteAnim g_MagicSmokeAnim;
@@ -104,6 +119,10 @@ void MagicDrawWhiteout(void);
 void MagicUpdateRubble(void);
 void MagicDrawCracks(void);
 void MagicRaiseAlexander(void);
+#define WHITEOUT_FRAMES 12
+extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
+
 void MagicUpdateAlexander(void);
+void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 #endif

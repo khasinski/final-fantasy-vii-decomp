@@ -7,28 +7,25 @@ extern SVECTOR* g_SnowTileEdge;
 
 extern SVECTOR g_SnowReplayRiderView;
 
-
 void SnowRunFrameActive(void) {
     SnowSavePosition();
     if (g_SnowRunActive) {
         SnowMoveRider();
     }
 
-    g_SnowRiderView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowRiderView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowRiderView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    SNOW_PLACE_RIDER(g_SnowRiderView);
 
-    SNOW_DRAW_COURSE(1, g_SnowCourse->sections[g_SnowSegment] + 1);
+    SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
 
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 
     SnowDrawSky();
-    SnowUpdateClock();
+    SnowUpdateHud();
     if (g_SnowTimeTrial) {
         SnowRecordGhostFrame();
         SnowUpdateGhost();
@@ -40,22 +37,20 @@ void SnowRunFrameReplay(void) {
         SnowMoveRider();
     }
 
-    g_SnowReplayRiderView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowReplayRiderView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowReplayRiderView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    SNOW_PLACE_RIDER(g_SnowReplayRiderView);
 
     SnowCalcReplayCamera(SNOW_SCRATCH);
-    SNOW_DRAW_COURSE(1, g_SnowCourse->sections[g_SnowSegment] + 1);
+    SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
 
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowReplayRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 
     SnowDrawSky();
-    SnowUpdateClock();
+    SnowUpdateHud();
     if (g_SnowTimeTrial) {
         SnowUpdateGhost();
     }
@@ -75,14 +70,10 @@ void SnowMoveRider(void) {
     SnowLoadSegmentOrigin();
     SnowUpdateCamera(0);
 
-    // The first row of a tile takes its heights from the last row of the tile before.
-    if (g_SnowSegment > 0) {
-        g_SnowTileEdge = &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment - 1]].verts[SNOW_TILE_VERTS - SNOW_ROW];
-    } else {
-        g_SnowTileEdge = tile->verts;
-    }
+    // The three corners of the triangle below the rider.
+    g_SnowTileEdge = SnowPreviousRow(tile);
     for (i = 0; i < 3; i++) {
-        index = tile->polys[g_SnowPolyIdx][i];
+        index = tile->polys.bytes[g_SnowPolyIdx][i];
         g_SnowGroundVerts[i] = tile->verts[index];
         if (index < SNOW_ROW) {
             g_SnowGroundVerts[i].vy = g_SnowTileEdge[index].vy - g_SnowTileEdge->vy;
@@ -93,10 +84,5 @@ void SnowMoveRider(void) {
          g_SnowCourse->points[g_SnowSegment].y)
         << 12;
     SnowUpdateJump(&g_SnowRider);
-    if (g_SnowRider.airborneTicks > 8) {
-        g_SnowRider.targetTilt.vz = 0;
-        g_SnowRider.targetTilt.vx = 0;
-    } else {
-        SnowNormalToAngles(&g_SnowRider.normal, &g_SnowRider.targetTilt);
-    }
+    SnowUpdateTargetTilt();
 }

@@ -5,7 +5,7 @@
 extern void* g_MagicPageTable[2];
 
 void MagicFlipPage(void) {
-    MagicPageEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicPageEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPageTable[effect->page];
     effect->page ^= 1;

@@ -1,24 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "energy.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 pad14;
-    s16 picture;
-    s16 length;
-    s16 pad1A;
-    s16 target;
-    s16 pad1E;
-} MagicBoltEffect;
-
-extern MagicBoltEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicFlash;
 
 void MagicDrawFlash(void) {
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
     s16 level;
 
     if (effect->frame < 6) {

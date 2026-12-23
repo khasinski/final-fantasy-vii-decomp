@@ -1,31 +1,37 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
 
+// The phases, one after the other
+#define START_FRAMES 5
+#define PIT_FRAMES 10
+#define GROUND_FRAMES 30 // the ground sinks; at the end Alexander starts to rise
+#define RISE_FRAMES 30
+#define DEBRIS_FRAMES 30
+#define SMOKE_FRAMES 40
+#define WAIT_FRAMES 10
+#define LANDING_FRAMES 35
+#define JET_FRAMES 25
+#define BEAM_FRAMES 30
+#define BLAST_FRAMES 5
+#define PILLAR_FRAMES 20
+#define WHITEOUT_FRAMES 21
+
+#define DARKEN_FRAME (START_FRAMES + PIT_FRAMES + GROUND_FRAMES + RISE_FRAMES + DEBRIS_FRAMES)
+
 #define RING_COUNT 20
 #define RUBBLE_COUNT 40
 #define SWEEP_STEPS 30
 #define SWEEP_SPEED (0xE00 / SWEEP_STEPS)
 
-// Has a file of the effect loaded while the effect runs.
-typedef struct {
-    s16 pad00[6];
-    u_long* buffer;
-    s16 file;
-} AlexLoadEvent;
-
-typedef union {
-    EffectModelStartEvent start;
-    AlexLoadEvent load;
-} AlexEvent;
-
 extern SVECTOR g_MagicFootPos[2];
 extern SVECTOR* g_MagicCrackCenter;
 extern u_long g_MagicBeamTexture[];
 
+// The whole summon, from the pit in the ground to the hits.
 void MagicUpdateAlexander(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* child;
-    AlexEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
     s32 j;
@@ -36,49 +42,50 @@ void MagicUpdateAlexander(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 105) {
+    if (effect->frame == DARKEN_FRAME) {
         g_BattleStageFarColor.r = 0;
         g_BattleStageFarColor.g = 0;
         g_BattleStageFarColor.b = 0;
         BattleFixedPointRampUpdateInit(0x400, 50);
     }
     frame = effect->frame;
-    if (frame < 5) {
-    } else if ((frame -= 5) < 10) {
+    if (frame < START_FRAMES) {
+    } else if ((frame -= START_FRAMES) < PIT_FRAMES) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawPit);
             BattleEffectRegister(MagicSpawnSwirlSmoke);
             BattleEffectRegister(MagicShakeCamera);
-            BattleAkaoCommand(0x22, 0x40, 0x20D, 0x20E, 0x20F);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x20D, 0x20E, 0x20F);
         }
-    } else if ((frame -= 10) < 30) {
-        if (frame == 28) {
-            event = (AlexEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->start.Pos.vx = 0;
-            event->start.Pos.vy = 20000;
-            event->start.Pos.vz = g_MagicPlace.t[2];
-            event->start.RotY = g_MagicPlaceAngle.vy + 0x800;
+    } else if ((frame -= PIT_FRAMES) < GROUND_FRAMES) {
+        if (frame == GROUND_FRAMES - 2) {
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = 0;
+            event->pos.vy = 20000;
+            event->pos.vz = g_MagicPlace.t[2];
+            event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
         }
-        if (frame == 29) {
+        if (frame == GROUND_FRAMES - 1) {
             g_BattleModels[ALEX_MODEL].colorR = g_BattleModels[ALEX_MODEL].colorG =
                 g_BattleModels[ALEX_MODEL].colorB = 0;
             g_BattleModels[ALEX_MODEL].blendAlpha = 0x1000;
             BattleEffectRegister(MagicRaiseAlexander);
         }
-    } else if ((frame -= 30) < 30) {
-    } else if ((frame -= 30) < 30) {
+    } else if ((frame -= GROUND_FRAMES) < RISE_FRAMES) {
+        // Alexander rises, see MagicRaiseAlexander.
+    } else if ((frame -= RISE_FRAMES) < DEBRIS_FRAMES) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnDebris);
         }
         if (frame == 10) {
-            BattleAkaoCommand(0x22, 0x40, 0x210, 0x211, 0x212);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x210, 0x211, 0x212);
         }
-    } else if ((frame -= 30) < 40) {
+    } else if ((frame -= DEBRIS_FRAMES) < SMOKE_FRAMES) {
         if (frame == 0) {
             BattleEffectRegister((void (*)(void))MagicSpawnFallingSmoke);
         }
-    } else if ((frame -= 40) < 10) {
-    } else if ((frame -= 10) < 35) {
+    } else if ((frame -= SMOKE_FRAMES) < WAIT_FRAMES) {
+    } else if ((frame -= WAIT_FRAMES) < LANDING_FRAMES) {
         if (frame == 24) {
             // He comes down on his feet: a ring of dust around each of them.
             BattleEffectRegister(MagicJoltCamera);
@@ -98,21 +105,21 @@ void MagicUpdateAlexander(void) {
             }
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x213, 0x214, 0x215);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x213, 0x214, 0x215);
         }
-    } else if ((frame -= 35) < 25) {
+    } else if ((frame -= LANDING_FRAMES) < JET_FRAMES) {
         if (frame == 0) {
             BattleEffectRegister((void (*)(void))MagicSpawnMouthSmoke);
         }
-    } else if ((frame -= 25) < 30) {
+    } else if ((frame -= JET_FRAMES) < BEAM_FRAMES) {
         if (frame == 0) {
             BattleSetLoadTimToVram(g_MagicBeamTexture, 0, 0, 0);
         }
         if (frame == 1) {
             // The texture of the ground is loaded over the used one.
-            event = (AlexEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-            event->load.file = 1;
-            event->load.buffer = g_MagicTexture;
+            event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+            event->u.file = 1;
+            event->buffer = g_MagicTexture;
         }
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicSweepBeam)];
@@ -131,9 +138,9 @@ void MagicUpdateAlexander(void) {
             child->vel.vy = (rand() % 0x2000 + 0x1000) / SWEEP_STEPS;
             child->pos.vz = -(rand() % 0x100 + 0x180);
             child->scale = rand() % 1000 + 1000;
-            BattleAkaoCommand(0x22, 0x40, 0x216, 0x217, 0x218);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x216, 0x217, 0x218);
         }
-    } else if ((frame -= 30) < 5) {
+    } else if ((frame -= BEAM_FRAMES) < BLAST_FRAMES) {
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlastBall)];
             child->pos.vx = 0;
@@ -141,7 +148,7 @@ void MagicUpdateAlexander(void) {
             child->pos.vz = ALEX_TARGET_Z;
             BattleEffectRegister(MagicSpawnSpikes);
         }
-    } else if ((frame -= 5) < 20) {
+    } else if ((frame -= BLAST_FRAMES) < PILLAR_FRAMES) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawPillar);
             for (i = 0; i < RUBBLE_COUNT; i++) {
@@ -171,11 +178,11 @@ void MagicUpdateAlexander(void) {
             }
             BattleEffectRegister(MagicDrawCracks);
         }
-        if (frame == 19) {
+        if (frame == PILLAR_FRAMES - 1) {
             BattleWaitCdrom();
             BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
         }
-    } else if ((frame -= 20) < 21) {
+    } else if ((frame -= PILLAR_FRAMES) < WHITEOUT_FRAMES) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawWhiteout);
         }
@@ -189,7 +196,7 @@ void MagicUpdateAlexander(void) {
     } else {
         g_BattleStageHideFlags = 0;
         BattleFixedPointRampReconfigure(8);
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

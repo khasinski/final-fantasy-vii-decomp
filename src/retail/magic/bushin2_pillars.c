@@ -1,6 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
+#define PILLAR_FRAMES 60
+#define PILLAR_FADE_FRAME 52
+#define WAVE_FRAMES 16
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -12,34 +16,28 @@ typedef struct {
 
 extern Bushin2PillarEffect g_BattleEffectSlots[];
 
+// One of the two cylinders of the pillar.
+#define DRAW_VORTEX(turn, size)                                                                                        \
+    g_MagicPillarRot.vy = effect->frame * (turn);                                                                      \
+    RotMatrix(&g_MagicPillarRot, &local);                                                                              \
+    g_MagicPillarScale.vx = g_MagicPillarScale.vz = size;                                                              \
+    ScaleMatrix(&local, &g_MagicPillarScale);                                                                          \
+    local.t[0] = effect->pos.vx;                                                                                       \
+    local.t[1] = effect->pos.vy;                                                                                       \
+    local.t[2] = effect->pos.vz;                                                                                       \
+    CompMatrix(&g_BattleWorldView.m, &local, &view);                                                                   \
+    SetRotMatrix(&view);                                                                                               \
+    SetTransMatrix(&view);                                                                                             \
+    MagicDrawVortex(g_MagicPillarAlpha)
+
+// Two cylinders turn around the caster, one inside the other, and throw out sparks.
 void MagicDrawBushinPillar(void) {
-    Bushin2PillarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2PillarEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 
-    g_MagicPillarRot.vy = effect->frame * 128;
-    RotMatrix(&g_MagicPillarRot, &local);
-    g_MagicPillarScale.vx = g_MagicPillarScale.vz = 0x6000;
-    ScaleMatrix(&local, &g_MagicPillarScale);
-    local.t[0] = effect->pos.vx;
-    local.t[1] = effect->pos.vy;
-    local.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &local, &view);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
-    MagicDrawVortex(g_MagicPillarAlpha);
-
-    g_MagicPillarRot.vy = effect->frame * 196;
-    RotMatrix(&g_MagicPillarRot, &local);
-    g_MagicPillarScale.vx = g_MagicPillarScale.vz = 0x7000;
-    ScaleMatrix(&local, &g_MagicPillarScale);
-    local.t[0] = effect->pos.vx;
-    local.t[1] = effect->pos.vy;
-    local.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &local, &view);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
-    MagicDrawVortex(g_MagicPillarAlpha);
+    DRAW_VORTEX(128, 0x6000);
+    DRAW_VORTEX(196, 0x7000);
 
     if (!g_BattlePaused) {
         if (effect->frame < 20) {
@@ -48,17 +46,18 @@ void MagicDrawBushinPillar(void) {
         if (effect->frame < 48) {
             MagicSpawnBushinSparks(&effect->pos, 600, -100, 4);
         }
-        if (effect->frame >= 52) {
+        if (effect->frame >= PILLAR_FADE_FRAME) {
             g_MagicPillarAlpha -= 16;
         }
-        if (++effect->frame == 60) {
+        if (++effect->frame == PILLAR_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Spreads on the ground around the caster.
 void MagicDrawBushinWaveA(void) {
-    Bushin2PillarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2PillarEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 
@@ -76,14 +75,15 @@ void MagicDrawBushinWaveA(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveModelA, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         MagicSpawnBushinSparks(&effect->pos, 600, -100, 1);
-        if (++effect->frame == 16) {
+        if (++effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Spreads on the ground around a target and fades.
 void MagicDrawBushinWaveB(void) {
-    Bushin2PillarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2PillarEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 
@@ -101,7 +101,7 @@ void MagicDrawBushinWaveB(void) {
     g_MagicWaveModelB.color = effect->frame * 256;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveModelB, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 16) {
+        if (++effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

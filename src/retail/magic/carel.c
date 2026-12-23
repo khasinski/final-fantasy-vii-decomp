@@ -21,7 +21,7 @@ void MagicUpdateTwoSparkles(void) {
         sparkle->scale = (rand() & 0xFFF) + 0x1000;
         sparkle->tpage = effect->tpage;
     }
-    if (effect->frame++ >= 15) {
+    if (effect->frame++ >= SPAWN_FRAMES / 2) {
         BattleQueueTargetImpact(effect->target);
         effect->startFrame = EFFECT_DONE;
     }

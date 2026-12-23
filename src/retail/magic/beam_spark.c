@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "spark_beam.h"
 
-// Returns NULL if there is none left.
+// A free spark, or NULL when all are in use.
 MagicSpark* MagicNewSpark(void) {
     s16 i;
 

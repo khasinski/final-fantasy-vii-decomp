@@ -11,7 +11,8 @@ typedef struct {
     SVECTOR velocity; // of the path: the target's place
     s16 size;
     s16 depth; // moves a puff towards the camera
-    s16 pad18[2];
+    s16 pad18;
+    s16 kind; // of a burst
     s16 target;
     s16 pad1E;
 } MagicBeamEffect;

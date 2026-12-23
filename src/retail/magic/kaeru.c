@@ -60,7 +60,7 @@ void MagicUpdatePuffs(void) {
         g_MagicNextPuff = index;
     }
     if (effect->frame == 17) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x134);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x134);
     }
     if (effect->frame == 30) {
         BattleQueueTargetImpact(g_MagicTarget);

@@ -1,6 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+// Puffs of smoke appear all over the target.
+#define PUFF_FRAMES 15
+#define PUFFS_PER_FRAME 7
+
 typedef struct {
     s16 startFrame; // of the attack: the target
     s16 frame;
@@ -33,7 +37,7 @@ void MagicDrawPuff(void) {
     }
 }
 
-// Puffs over the target, more of them towards the middle.
+// More of them towards the middle.
 void MagicUpdatePuffs(void) {
     MagicEchoEffect* effect = CURRENT_EFFECT;
     MagicEchoEffect* puff;
@@ -44,8 +48,8 @@ void MagicUpdatePuffs(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 15) {
-        for (i = 0; i < 7; i++) {
+    if (effect->frame < PUFF_FRAMES) {
+        for (i = 0; i < PUFFS_PER_FRAME; i++) {
             puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
             puff->pos = effect->pos;
             random = rand() & 0x7FF;
@@ -79,5 +83,5 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     effect->offsetX = effect->offsetY = (u32)(g_BattleModels[target].collisionRadius * 3) / 2;
     effect->depth = g_BattleModels[target].collisionRadius * -1;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x134);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x134);
 }

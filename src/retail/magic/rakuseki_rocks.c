@@ -101,7 +101,7 @@ void MagicShakeCamera(void) {
 void MagicUpdateFall(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MagicRockEffect* child;
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {
@@ -145,5 +145,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnFall);
-    BattlePlaySoundAtActor(0xD6, caster, 0x40);
+    BattlePlaySoundAtActor(0xD6, caster, AKAO_PAN_CENTER);
 }

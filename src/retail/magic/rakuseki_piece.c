@@ -26,7 +26,7 @@ void MagicDrawPiece(void) {
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->angle;
     SET_MODEL_TRANSFORM(g_MagicPieceScale);
-    g_MagicPiece.flags = level != 8 ? 8 : 0;
+    g_MagicPiece.flags = level != 8 ? MODEL_SEMI_TRANS : 0;
     g_MagicPiece.color = level << 4;
     g_MagicPiece.model = g_MagicPieceModels[effect->kind];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPiece, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -39,7 +39,7 @@ void MagicDrawPiece(void) {
         ground.vy = 0;
         depth = MagicSetView(&ground, &rotation, 0x2000)->t[2];
         if (depth > 0) {
-            BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+            BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
             g_MagicShadow.color.r = g_MagicShadow.color.g = g_MagicShadow.color.b = (u32)(height * level) >> 3;
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShadow, g_cDb->ot, 12, g_MagicPrimBuffer);
         }

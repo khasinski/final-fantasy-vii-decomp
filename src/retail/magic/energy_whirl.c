@@ -15,9 +15,9 @@ void MagicDrawWhirl(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     VECTOR scale;
-    WHIRL_EFFECT* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    WHIRL_EFFECT* effect = CURRENT_EFFECT;
     WHIRL_EFFECT* dust;
     s16 radius;
     s16 angle;

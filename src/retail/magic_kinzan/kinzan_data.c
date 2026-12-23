@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect kinzan, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has kinzan_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 768, 0)
@@ -26,4 +25,3 @@ static SPRITE_ANIM(4) s_CoinAnim = {
 
 SpriteRenderDesc g_MagicCoin = {(SpriteAnim*)&s_CoinAnim, {128, 128, 128, SPRITE_POLY}};
 s16 g_MagicFlashLevel = 0;
-#endif

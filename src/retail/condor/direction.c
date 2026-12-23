@@ -12,9 +12,9 @@ void CondorStepAutoCursor(void) {
         g_CondorLineDx = 0;
     } else if ((g_CondorLineErrX & 0xFF00) != 0) {
         if (g_CondorLineSignX != 0) {
-            g_CondorAutoPad = 0x8000;
+            g_CondorAutoPad = PADLleft;
         } else {
-            g_CondorAutoPad = 0x2000;
+            g_CondorAutoPad = PADLright;
         }
         if (g_CondorLineDx != 0) {
             g_CondorLineDx--;
@@ -28,9 +28,9 @@ void CondorStepAutoCursor(void) {
         g_CondorLineDy = 0;
     } else if ((g_CondorLineErrY & 0xFF00) != 0) {
         if (g_CondorLineSignY != 0) {
-            g_CondorAutoPad |= 0x1000;
+            g_CondorAutoPad |= PADLup;
         } else {
-            g_CondorAutoPad |= 0x4000;
+            g_CondorAutoPad |= PADLdown;
         }
         if (g_CondorLineDy != 0) {
             g_CondorLineDy--;
@@ -45,7 +45,7 @@ void CondorStepAutoCursor(void) {
     CondorMoveCursor(g_CondorAutoPad);
 
     if (((g_CondorLineDx | g_CondorLineDy) & 0xFFFF) == 0) {
-        g_CondorSubMode = 0;
+        g_CondorSubMode = CONDOR_MODE_BATTLE;
     }
 }
 

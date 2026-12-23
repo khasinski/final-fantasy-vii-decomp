@@ -3,71 +3,94 @@
 #include "snow.h"
 #include "run_time.h"
 
-#ifndef SNOW_SECOND_COURSE
-
-void SnowPropSnowmanFade(SnowProp* prop);
-void SnowSpawnThrown(s16 section, s32 angle, SnowPos* pos, SnowPos* velocity);
+// On the first course every kind of prop has its own copy of the routine that blinks and removes it after a hit. On the
+// second one all of them use SnowPropFallen.
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_SNOWMAN_VEL_X -0x1260
+#define SNOW_SNOWMAN_VEL_Z -0x1A40
+#define SNOW_SNOWMAN_AFTER_HIT SnowPropFallen
+#else
+#define SNOW_SNOWMAN_VEL_X -0x24C0
+#define SNOW_SNOWMAN_VEL_Z -0x3480
+#define SNOW_SNOWMAN_AFTER_HIT SnowPropSnowmanFade
 #endif
 
-#ifndef SNOW_SECOND_COURSE
+void SNOW_SNOWMAN_AFTER_HIT(SnowProp* prop);
+void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity);
+
+// A snowman breaks into three pieces and may have something inside.
 void SnowPropSnowman(SnowProp* prop) {
     SnowProp* piece;
 
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0xF0, 0);
-            prop->velX = -0x24C0;
-            prop->velZ = -0x3480;
-            prop->velY = -0x24000;
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
+            prop->velocity.vx = SNOW_SNOWMAN_VEL_X;
+            prop->velocity.vz = SNOW_SNOWMAN_VEL_Z;
+            prop->velocity.vy = -0x24000;
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropBounce;
             prop->init.model++;
             piece = SnowAllocProp();
             if (piece) {
                 *piece = *prop;
-                piece->velX = -prop->velZ;
-                prop->velY = -0x24800;
-                piece->velZ = prop->velX;
+                piece->velocity.vx = -prop->velocity.vz;
+                prop->velocity.vy = -0x24800;
+                piece->velocity.vz = prop->velocity.vx;
                 piece->init.model = prop->init.model + 1;
                 piece = SnowAllocProp();
                 if (piece) {
                     *piece = *prop;
-                    piece->velX = prop->velZ;
-                    prop->velY = -0x23800;
-                    piece->velZ = -prop->velX;
+                    piece->velocity.vx = prop->velocity.vz;
+                    prop->velocity.vy = -0x23800;
+                    piece->velocity.vz = -prop->velocity.vx;
                     piece->init.model = prop->init.model + 2;
+#ifdef SNOW_SECOND_COURSE
+                    switch (prop->init.param[0]) {
+                    case SNOWMAN_AMBUSHER:
+                        SnowSpawnAmbusher(prop);
+                        break;
+                    case SNOWMAN_THROWN_RACER:
+                        SnowSpawnThrownRacer(prop);
+                        break;
+                    case SNOWMAN_RUNNER_LEFT:
+                        SnowSpawnHiddenRacer(prop, 0);
+                        break;
+                    case SNOWMAN_RUNNER_RIGHT:
+                        SnowSpawnHiddenRacer(prop, 1);
+                        break;
+                    }
+#else
                     if ((g_SnowRunTime.value & 0xF0000) == 0x70000) {
                         SnowSpawnThrown(prop->section, g_SnowRider.heading + 0x800, &prop->init.pos,
-                                        (SnowPos*)&prop->velX);
+                                        &prop->velocity);
                     }
+#endif
                 }
             }
         } else {
-            prop->init.update = SnowPropSnowmanFade;
+            prop->init.update = SNOW_SNOWMAN_AFTER_HIT;
         }
     }
 }
-#endif
 
 void SnowPropBounce(SnowProp* prop) {
     if (prop->timer++ > 40) {
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
     }
-    prop->init.pos.x += prop->velX;
-    prop->init.pos.y += prop->velY;
-    prop->init.pos.z += prop->velZ;
-    prop->velY += 4096;
+    prop->init.pos.vx += prop->velocity.vx;
+    prop->init.pos.vy += prop->velocity.vy;
+    prop->init.pos.vz += prop->velocity.vz;
+    prop->velocity.vy += SNOW_GRAVITY;
 }
 
 #ifndef SNOW_SECOND_COURSE
-// Every kind of prop has its own copy of the routine that blinks and
-// removes it after a hit.
 void SnowPropSnowmanFade(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
     }
 }

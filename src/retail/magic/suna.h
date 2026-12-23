@@ -3,6 +3,5 @@
 
 #include "spark_beam.h"
 
-#define TARGET_COUNT 10
 
 #endif

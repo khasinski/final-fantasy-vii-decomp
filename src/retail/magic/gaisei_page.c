@@ -1,6 +1,50 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gaisei.h"
 
+extern ModelRenderDesc g_MagicStageModel;
+extern SVECTOR g_MagicStageAngles;
+extern VECTOR g_MagicStageScale;
+extern POLY_FT4 g_MagicStageCover;
+extern TILE g_MagicStageTile;
+extern DR_ENV g_MagicStageEnv;
+extern DR_AREA g_MagicStageArea;
+extern DR_OFFSET g_MagicStageOffset;
+extern u16 g_MagicOffset[2];
+extern s32 g_dbIndex;
+
+void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
+
+// Draws the ground of the stage into a page of its own, as the texture for the ground that breaks.
+void MagicCopyGround(RECT* source, RECT* area) {
+    MATRIX matrix;
+    s32 x;
+    s32 y;
+
+    RotMatrix(&g_MagicStageAngles, &matrix);
+    ScaleMatrix(&matrix, &g_MagicStageScale);
+    matrix.t[0] = g_MagicPagePos.vx;
+    matrix.t[1] = g_MagicPagePos.vz;
+    matrix.t[2] = source->y;
+    SetDrawEnv(&g_MagicStageEnv, &g_db[g_dbIndex ^ 1].draw);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageEnv);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageCover);
+    ReadGeomOffset(&x, &y);
+    SetGeomOffset(area->w / 2, area->h / 2);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    g_MagicStageModel.model = g_BattleStageFirstPart;
+    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    SetGeomOffset(x, y);
+    SetTile(&g_MagicStageTile);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageTile);
+    SetDrawArea(&g_MagicStageArea, area);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageArea);
+    g_MagicOffset[0] = area->x;
+    g_MagicOffset[1] = area->y;
+    SetDrawOffset(&g_MagicStageOffset, g_MagicOffset);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageOffset);
+}
+
 // Covers the left part of the screen with the picture of the ground.
 void MagicDrawPage(void) {
     POLY_FT4* poly = g_BattlePrim;

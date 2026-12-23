@@ -5,31 +5,22 @@
 #include "../snobo/snow.h"
 #include "../snobo/yaw.h"
 
-// The first release has longer recordings.
 #ifdef RETAIL_JP
-#define SNOW_GHOST_FRAMES 8736
 #define SNOW_GHOST_BYTES 0x20000
 #define SNOW_GHOST_SHOWN() (g_SnowGhostStyle < 2)
 #define SNOW_GHOST_MODEL(style) (style)
 #else
-#define SNOW_GHOST_FRAMES 7088
 #define SNOW_GHOST_BYTES 0x1A000
 #define SNOW_GHOST_SHOWN() (g_SnowGhostStyle)
 #define SNOW_GHOST_MODEL(style) ((style) - 1)
 #endif
 
-typedef struct {
-    /* 0x00 */ u8 pad00[0x10];
-    /* 0x10 */ SVECTOR tilt;
-    /* 0x18 */ u8 pad18[0x28];
-    /* 0x40 */ MATRIX mat;
-    /* 0x60 */ MATRIX yaw;
-} SnowGhostWork;
+#define SNOW_GHOST_WORK ((SnowWork*)SNOW_SCRATCH)
 
-#define SNOW_GHOST_WORK ((SnowGhostWork*)0x1F800000)
-
-extern s16 g_SnowGhostModels[2][2];
-extern s16 g_SnowGhostBlinkModels[];
+s16 g_SnowGhostModels[2][2] = {{0xD2, 0xD1}, {0xE0, 0xDF}}; // rider and board
+#ifndef RETAIL_JP
+s16 g_SnowGhostBlinkModels[4] = {0x119, 0x11B, 0x11A, 0x11B};
+#endif
 
 static inline void SnowCopyWords(s32* dst, s32* src, s32 count) {
     while (--count != -1) {
@@ -85,20 +76,20 @@ static inline void SnowQueueGhost(MATRIX* mat, s32 kind) {
     SnowTmdQueueItem* board;
 
     rider->mat = *mat;
-    rider->xformMode = 0;
+    rider->xformMode = SNOW_XFORM_FULL;
     rider->objIdx = g_SnowGhostModels[kind][0];
-    rider->drawMode = 3;
+    rider->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
     rider->flags = 0;
     board = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
-    board->xformMode = 2; // where the last one was
+    board->xformMode = SNOW_XFORM_KEEP;
     board->objIdx = g_SnowGhostModels[kind][1];
-    board->drawMode = 3;
+    board->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
     board->flags = 0;
 }
 
 // Draws the rider of the best run where he was at this moment.
 void SnowUpdateGhost(void) {
-    SnowGhostWork* work;
+    SnowWork* work;
     SVECTOR unused; // only takes room on the stack
     SnowGhost* ghost;
     SnowGhostFrame* data;
@@ -121,38 +112,38 @@ void SnowUpdateGhost(void) {
         return;
     }
     data = &ghost->frames[value];
-    work->tilt.vx = (data->pitch[0] << 8) | data->pitch[1];
-    work->tilt.vy = 0;
-    work->tilt.vz = (data->roll[0] << 8) | data->roll[1];
-    RotMatrixYXZ(&work->tilt, &work->mat);
-    SnowYawMatrixAt(g_SnowSinCos[((data->heading[0] << 8) | data->heading[1]) & 0xFFF], &work->yaw);
-    MulMatrix0(&work->mat, &work->yaw, &work->mat);
+    work->local.vx = (data->pitch[0] << 8) | data->pitch[1];
+    work->local.vy = 0;
+    work->local.vz = (data->roll[0] << 8) | data->roll[1];
+    RotMatrixYXZ(&work->local, &work->matrix);
+    SnowYawMatrixAt(g_SnowSinCos[((data->heading[0] << 8) | data->heading[1]) & 0xFFF], &work->matrix2);
+    MulMatrix0(&work->matrix, &work->matrix2, &work->matrix);
     value = (data->x[0] << 24) | (data->x[1] << 16) | (data->x[2] << 8);
-    work->mat.t[0] = (value >> 12) - g_SnowCamPos.x;
+    work->matrix.t[0] = (value >> 12) - g_SnowCamPos.x;
     value = (data->y[0] << 24) | (data->y[1] << 16) | (data->y[2] << 8);
-    work->mat.t[1] = (value >> 12) - g_SnowCamPos.y;
+    work->matrix.t[1] = (value >> 12) - g_SnowCamPos.y;
     value = (data->z[0] << 24) | (data->z[1] << 16) | (data->z[2] << 8);
-    work->mat.t[2] = (value >> 12) - g_SnowCamPos.z;
-    CompMatrix(&g_SnowCamMat, &work->mat, &work->mat);
+    work->matrix.t[2] = (value >> 12) - g_SnowCamPos.z;
+    CompMatrix(&g_SnowCamMat, &work->matrix, &work->matrix);
 #ifdef RETAIL_JP
-    SnowQueueGhost(&work->mat, g_SnowGhostStyle);
+    SnowQueueGhost(&work->matrix, g_SnowGhostStyle);
 #else
     style = g_SnowGhostStyle;
     if (style < 3) {
-        SnowQueueGhost(&work->mat, style - 1);
+        SnowQueueGhost(&work->matrix, style - 1);
     } else {
         SnowTmdQueueItem* rider = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
         SnowTmdQueueItem* board;
 
-        rider->mat = work->mat;
-        rider->xformMode = 0;
+        rider->mat = work->matrix;
+        rider->xformMode = SNOW_XFORM_FULL;
         rider->objIdx = 280;
-        rider->drawMode = 3;
+        rider->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
         rider->flags = 0;
         board = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
-        board->xformMode = 2; // where the last one was
+        board->xformMode = SNOW_XFORM_KEEP;
         board->objIdx = g_SnowGhostBlinkModels[(g_SnowFrameCounter / 2) & 3];
-        board->drawMode = 3;
+        board->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
         board->flags = 0;
     }
 #endif

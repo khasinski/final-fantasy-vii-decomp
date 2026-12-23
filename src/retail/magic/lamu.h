@@ -7,6 +7,7 @@
 // over the targets.
 #define SUMMON_ACTOR 3 // the slot of the summon's own model
 #define STAFF_PART 45
+#define GROUND_STEP_COUNT 8 // rests and moves in turn
 
 typedef struct {
     s16 startFrame;
@@ -23,6 +24,8 @@ extern MagicLamuEffect g_BattleEffectSlots[];
 extern SpriteAnim g_MagicOrbFrames;
 extern SVECTOR* g_MagicSource; // where the lightning comes from
 extern MATRIX g_MagicScene;
+extern SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2];
+extern s16 g_MagicGroundTimes[GROUND_STEP_COUNT];
 
 void* MagicAddArc(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 void* MagicAddOrb(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);

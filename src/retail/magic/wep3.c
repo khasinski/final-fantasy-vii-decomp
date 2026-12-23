@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
+// Rays and rings burst from the weapon, then orbs fly from it to the targets, leave trails and flash.
 #include "wep3.h"
 
-// Orbs fly to the weapon and leave trails, then rays and rings burst from the target.
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicRay;
@@ -13,23 +13,24 @@ extern VECTOR g_MagicUp;
 extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
 
+// The glow at the weapon when it fires
 void MagicDrawGlow(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
-    MATRIX unusedToo[2];
+    SVECTOR unused; // the original reserves this space
+    MATRIX unusedToo[2]; // the original reserves this space
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    WEAPON_MODEL->model = g_MagicGlowModel;
-    WEAPON_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    WEAPON_MODEL->uvOffset = 0;
-    WEAPON_MODEL->color = 0;
-    WEAPON_MODEL->tpage = 0;
-    WEAPON_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicGlowModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame > 0) {
-        WEAPON_MODEL->color = (effect->frame - 1) * 0x333;
+        SCRATCH_MODEL->color = (effect->frame - 1) * 0x333;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(WEAPON_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 6) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -43,6 +44,7 @@ void MagicDrawGlow(void) {
     }
 }
 
+// A flash at the target, some frames after its orb has arrived
 void MagicDrawFlash(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
 
@@ -71,7 +73,7 @@ void MagicDrawOrb(void) {
     MagicOrbTrail* trail = &g_MagicTrails[effect->trail];
     SVECTOR* points = g_MagicTrailPoints[effect->trail];
     s32 index = trail->read;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
 
     for (; i < trail->count; i++) {
         if (index >= trail->length) {
@@ -97,9 +99,10 @@ void MagicDrawOrb(void) {
     }
 }
 
+// A wave that leaves the weapon in the direction of the targets
 void MagicDrawWave(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     VECTOR scale;
     VECTOR axis;
@@ -113,17 +116,17 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    WEAPON_MODEL->model = g_MagicWaveModel;
-    WEAPON_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    WEAPON_MODEL->uvOffset = 0;
-    WEAPON_MODEL->color = 0;
-    WEAPON_MODEL->tpage = 0;
-    WEAPON_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicWaveModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 4) {
-        WEAPON_MODEL->color = (effect->frame - 4) * 0x2AA;
+        SCRATCH_MODEL->color = (effect->frame - 4) * 0x2AA;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(WEAPON_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -134,6 +137,7 @@ void MagicDrawWave(void) {
     }
 }
 
+// A ray from the weapon: gets longer, wider and thin again.
 void MagicDrawRay(void) {
     MagicRayEffect* effect = (MagicRayEffect*)CURRENT_EFFECT;
     MATRIX matrix;
@@ -143,9 +147,9 @@ void MagicDrawRay(void) {
 
     direction = effect->direction;
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicUp, &direction, &axis), &matrix, &axis);
-    matrix.t[0] = g_MagicTargetPos.vx;
-    matrix.t[1] = g_MagicTargetPos.vy;
-    matrix.t[2] = g_MagicTargetPos.vz;
+    matrix.t[0] = g_MagicCasterPos.vx;
+    matrix.t[1] = g_MagicCasterPos.vy;
+    matrix.t[2] = g_MagicCasterPos.vz;
     scale.vx = scale.vz = effect->width;
     scale.vy = effect->length;
     ScaleMatrix(&matrix, &scale);
@@ -175,6 +179,7 @@ void MagicDrawRay(void) {
     }
 }
 
+// A ring that tumbles around the weapon, grows and fades.
 void MagicDrawRing(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -199,16 +204,16 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    WEAPON_MODEL->model = g_MagicRingModel;
-    WEAPON_MODEL->flags = MODEL_SEMI_TRANS;
-    WEAPON_MODEL->color = 0x80;
-    WEAPON_MODEL->uvOffset = 0;
-    WEAPON_MODEL->tpage = 0x20;
-    WEAPON_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 36) {
-        WEAPON_MODEL->color = 0x80 - (effect->frame - 36) * 16;
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - 36) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(WEAPON_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 44) {
         effect->startFrame = EFFECT_DONE;
     }

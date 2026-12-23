@@ -80,6 +80,8 @@ extern MagicSivaEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView; // of the scene, not the battlefield
 extern MagicForce* g_MagicForces;
 extern SVECTOR g_MagicHandPos;
+extern s32* g_MagicIceModels[ICE_COUNT];
+extern SVECTOR g_MagicIcePositions[ICE_COUNT];
 
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicApplyForces(MagicParticle* particle);

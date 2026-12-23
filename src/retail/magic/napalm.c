@@ -7,7 +7,7 @@ extern SVECTOR g_MagicMissileAngles;
 extern SpriteRenderDesc g_MagicFlame;
 extern SpriteRenderDesc g_MagicTail;
 
-#define PUFF_DRIFTS(type) ((type) == 0)
+#define PUFF_DRIFTS(type) ((type) == PUFF_LAUNCH)
 #include "napalm_puff.c"
 
 // A falling spark that leaves puffs behind.
@@ -24,7 +24,7 @@ void MagicUpdateSpark(void) {
         puff->pos.vx = effect->pos.vx;
         puff->pos.vy = effect->pos.vy;
         puff->pos.vz = effect->pos.vz;
-        puff->type = 1;
+        puff->type = PUFF_SPARK;
         effect->frame++;
         if (effect->frame == 10) {
             effect->startFrame = EFFECT_DONE;
@@ -32,6 +32,7 @@ void MagicUpdateSpark(void) {
     }
 }
 
+// The missile with its flame and a trail of smoke that flickers.
 void MagicDrawMissile(void) {
     MATRIX world;
     MATRIX view;
@@ -74,7 +75,7 @@ void MagicDrawMissile(void) {
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->frame++;
-        if (effect->frame == 10) {
+        if (effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

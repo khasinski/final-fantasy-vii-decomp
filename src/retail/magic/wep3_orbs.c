@@ -5,6 +5,7 @@
 extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
 
+// One shot: a wave, an orb and three flashes where it lands
 void MagicUpdateOrb(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* orb;
@@ -20,11 +21,11 @@ void MagicUpdateOrb(void) {
     if (effect->frame == 0) {
         if (!(effect->delay & 1)) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
-            child->pos = g_MagicTargetPos;
+            child->pos = g_MagicCasterPos;
             child->size = child->growth = 0x61D;
         }
         orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
-        orb->pos = g_MagicTargetPos;
+        orb->pos = g_MagicCasterPos;
         orb->velocity.vx = (effect->pos.vx - orb->pos.vx) / 8;
         orb->velocity.vy = (effect->pos.vy - orb->pos.vy) / 8;
         orb->velocity.vz = (effect->pos.vz - orb->pos.vz) / 8;
@@ -56,6 +57,7 @@ void MagicUpdateOrb(void) {
     effect->frame++;
 }
 
+// More and more rays, then fewer again
 void MagicUpdateRays(void) {
     MagicWeaponEffect* effect;
     MagicRayEffect* ray;

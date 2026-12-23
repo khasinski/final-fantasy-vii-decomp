@@ -16,6 +16,11 @@ typedef struct {
     s16 pad1E;
 } MagicBlastEffect;
 
+// Of the beam and its head
+#define BEAM_FLIGHT_FRAMES 6 // to the target
+#define BEAM_FADE_FRAME 7
+#define BEAM_FRAMES 10
+
 extern MagicBlastEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicBurstBasis; // the third axis points at the target
 

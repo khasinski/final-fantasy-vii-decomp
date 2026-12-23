@@ -30,7 +30,7 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
     SVECTOR* v2;
     u_long* ot;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     face.list++; // no triangles
     tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
@@ -109,6 +109,7 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
     return prim.next;
 }
 
+// The original passes `unused` and `shift`, but the function does not use them.
 void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* unused, s32 shift, ModelPrimPtr prim, s32 offset, s32 flip) {
     return AddScrolledModel(desc, prim, offset, flip);
 }
@@ -141,7 +142,7 @@ static inline void* AddShards(
     SVECTOR* v1;
     SVECTOR* v2;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list;
     face.list += 2;
@@ -213,7 +214,7 @@ static inline void ShiftCorner(SVECTOR* out, SVECTOR* in, s16 offset) {
 
 // Adds the textured quads of a model that is moved along z. Quads next to the picture are left out.
 static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
-    SVECTOR unused[4];
+    SVECTOR unused[4]; // the original reserves this space
     s32 flag;
     s32 opz;
     s32 otz;
@@ -227,7 +228,7 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
     SVECTOR* v2;
     s16 offset;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     face.list += 2; // no triangles
     count = *face.list;

@@ -1,19 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mgbeam.h"
 
+extern u_long g_MagicRingTexture[];
+
 void MagicDrawRing(void);
 
 // Three rings leave the muzzle every frame and turn about each other. Puffs rise where they hit.
 void MagicUpdatePath(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR offset;
     SVECTOR velocity;
     SVECTOR muzzle;
-    VECTOR unused2[2];
+    VECTOR unused2[2]; // the original reserves this space
     s32 flag;
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
-    s16 angle;
     s16 i;
 
     if (g_BattlePaused) {
@@ -69,4 +70,14 @@ void MagicUpdatePath(void) {
     if (++effect->frame == 40) {
         effect->startFrame = EFFECT_DONE;
     }
+}
+
+#include "mgbeam_attach.c"
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_MagicRingTexture, 0, 0, 0);
+    MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
+    BattlePlaySoundAtActor(0x65, caster, 0);
 }

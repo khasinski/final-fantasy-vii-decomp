@@ -7,5 +7,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);
     BattleEffectRegister(MagicUpdateSmoke);
-    BattleAkaoCommand(0x20, 0x40, 0x261);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x261);
 }

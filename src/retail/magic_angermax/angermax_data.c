@@ -4,17 +4,17 @@
 
 typedef struct MagicFloorWork MagicFloorWork; // of angermax_blade.c
 typedef struct MagicHitWork MagicHitWork; // of angermax.c
-typedef struct MagicProjectWork MagicProjectWork; // of angermax_spark.c
+typedef struct MagicProjectWork MagicProjectWork; // of angermax.c
 
 extern s32 g_AngermaxHitModel[];
-extern SpriteAnim g_AngermaxFlashAnim;
+extern SpriteAnim g_MagicFlashFrames;
 extern s32 g_AngermaxBladeModel[];
 extern s32 g_AngermaxBladeEndModel[];
 
 ModelRenderDesc g_MagicHit = {
     g_AngermaxHitModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicFlash = {&g_AngermaxFlashAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 // not used
 CVECTOR g_MagicUnusedColor = {255, 128, 64, 98};
 MagicProjectWork* g_MagicProjectWork = (MagicProjectWork*)getScratchAddr(0);

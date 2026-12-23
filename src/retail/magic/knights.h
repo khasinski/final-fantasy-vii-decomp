@@ -5,7 +5,6 @@
 
 #define PORTAL_RINGS 16
 #define PORTAL_SECTORS 32
-#define CLIP_FLAGS 0x60000
 #define LERP(from, to, t) ((from) + ((((to) - (from)) * (t)) >> 12))
 
 // One quad of the portal, with a primitive for each of the two pages.
@@ -64,7 +63,7 @@ typedef struct {
     s16 scale;
     s16 aim;
     s16 fade;
-    s32 param;
+    s32 param; // from g_MagicKnightParams, never read
     s16 swordBone;
     s16 padBB2;
     MATRIX place;
@@ -115,7 +114,12 @@ typedef struct {
     MATRIX baseMat;
 } KnightRingWork;
 
-#define MODEL_FLIP_V 0x200
+#define MODEL_FLIP_V 0x200 // of the flags of a KnightShiftDesc, and of the texture offset of the tunnels A and B
+#define FIRST_ENEMY 4
+
+// Everything in the tunnel is drawn around this point in front of the camera.
+#define TUNNEL_CENTER_Y -37
+#define TUNNEL_CENTER_Z 0x200
 
 // A ModelRenderDesc and how far the model is moved.
 typedef struct {
@@ -191,7 +195,7 @@ void MagicDrawShatter(void);
     if (!g_BattlePaused) {                                                                                             \
         if (effect->frame == 0) {                                                                                      \
             s32 i;                                                                                                     \
-            for (i = 0; i < 10; i++) {                                                                                 \
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                   \
                 if ((g_MagicTargets >> i) & 1) {                                                                       \
                     MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &g_MagicTargetPos[i]);                   \
                 }                                                                                                      \

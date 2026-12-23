@@ -5,6 +5,18 @@
 
 #define DROP_COUNT 150
 
+// Frames of the attack: the beam reaches the targets, rings open under them, then they are hit.
+#define RINGS_FRAME 48
+#define HIT_FRAME 80
+#define ATTACK_FRAMES 110
+#define FLASH_FADE_FRAMES 16 // the screen turns pink in this time
+#define FLASH_OUT_FRAME 95
+
+#define DROP_FRAMES 30
+#define DROP_FADE_FRAMES 8
+#define RING_FRAMES 40
+#define RING_DROP_FRAMES 20 // a drop leaps out in each
+
 // Slots of their own, laid out like those of the effects.
 typedef struct {
     s16 state; // 1 while in use, EFFECT_DONE at its end

@@ -1,14 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR center;
-    s16 pad0C[10];
-} HadesSequenceEffect;
-
-extern HadesSequenceEffect g_BattleEffectSlots[];
 extern s16 g_MagicCameraScript[];
 
 #define CLUT_ROW(row) ((u16*)g_MagicTexture + 10 + (row) * 16)
@@ -39,7 +31,7 @@ void MagicUpdateSequence(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicStageMat, &g_MagicWorldMat);
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->sequence;
         frame = slot->frame;
         if (frame < 5) {
             if (frame == 0) {
@@ -49,7 +41,7 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnFires);
                 BattleEffectRegister(MagicSpawnWaves);
-                BattleAkaoCommand(0x22, 0x40, 0x294, 0x295, 0x296);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x294, 0x295, 0x296);
             }
         } else if ((frame -= 40) < 10) {
         } else if ((frame -= 10) < 60) {
@@ -65,7 +57,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnPot);
             }
             if (frame == 3) {
-                BattleAkaoCommand(0x22, 0x40, 0x297, 0x298, 0x299);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x297, 0x298, 0x299);
             }
         } else if ((frame -= 30) < 30) {
             if (frame == 0) {
@@ -76,7 +68,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 30) < 48) {
             if (frame == 41) {
-                BattleAkaoCommand(0x22, 0x40, 0x29A, 0x29B, 0x29C);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29A, 0x29B, 0x29C);
             }
         } else if ((frame -= 48) < 62) {
         } else if ((frame -= 62) < 30) {
@@ -85,7 +77,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicStartBlast);
             }
             if (frame == 3) {
-                BattleAkaoCommand(0x22, 0x40, 0x29D, 0x29E, 0x29F);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29D, 0x29E, 0x29F);
             }
         } else if ((frame -= 30) < 999) {
             if (frame == 0) {
@@ -95,7 +87,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 68) {
                 BattleEffectRegister(MagicFadeStageIn);
-                slot->state = EFFECT_DONE;
+                slot->startFrame = EFFECT_DONE;
             }
         }
         slot->frame++;
@@ -112,9 +104,9 @@ void MagicInitScene(void) {
     u16* clut;
     u16 color;
 
-    slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    slot->state = EFFECT_DONE;
-    slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)];
+    slot = &CURRENT_EFFECT->sequence;
+    slot->startFrame = EFFECT_DONE;
+    slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)].sequence;
     BattleEntityGetCenter(g_MagicTargets, &slot->center);
     RotMatrixYXZ(&g_MagicStageRot, &g_MagicCauldronMat);
     scale.vx = scale.vy = scale.vz = 0xE00;

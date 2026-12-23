@@ -7,6 +7,9 @@
 #include <gte.h>
 #include "field/field_private.h"
 
+#define KAWAI_PART_MODEL 1
+#define KAWAI_PART_LIGHT 2
+
 typedef struct {
     u8 modelCount;
     u8 unused;
@@ -138,6 +141,12 @@ static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params);
 static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params);
 static void KawaiGradientColor(FieldModelPart* part);
 static s32 KawaiAnimatedPointLight(FieldModel* model, u8* params);
+
+#ifdef KAWAI_PART // the world map takes only the parts for models and lights
+extern SVECTOR normal_table[240];
+extern FieldKawaiWorkspace kawai_work;
+extern KawaiClippedVertex* clipped_verts;
+#else
 
 static FieldKawaiHandler kawai_handlers[14] = {
     KawaiLoadEyesMouthTexToVram, KawaiSetModelTransparency, KawaiSetColorToModelPkts, KawaiSetCustomLightToModelPkts,
@@ -886,6 +895,8 @@ s32 KawaiExecute(FieldModel* model, u8* params, s32 slot, MATRIX* matrix) {
     return 1;
 }
 
+#endif
+#if !defined(KAWAI_PART) || KAWAI_PART == KAWAI_PART_LIGHT
 static s32 KawaiSetCustomLightToModelPkts(FieldModel* model, u8* params) {
     MATRIX direction;
     MATRIX* partMatrices;
@@ -1041,6 +1052,8 @@ static void KawaiSetVertexColorFromLighting(FieldModelPart* part) {
     }
 }
 
+#endif
+#ifndef KAWAI_PART
 s32 KawaiSetColorToModelPkts(FieldModel* model, u8* params) {
     FieldModelPart* parts;
     u32 i, count;
@@ -1402,6 +1415,8 @@ s32 KawaiLoadEyesMouthTexToVram(FieldModel* model, u8* params) {
     return 1;
 }
 
+#endif
+#if !defined(KAWAI_PART) || KAWAI_PART == KAWAI_PART_MODEL
 s32 KawaiLightingApplyToModel(FieldModel* model, u8* params) {
     MATRIX direction;
     MATRIX* partMatrices;
@@ -1543,6 +1558,8 @@ static void KawaiLightingApplyToPolyColor(FieldModelPart* part, s32 force) {
     *(u32*)part->data |= 0x2;
 }
 
+#endif
+#ifndef KAWAI_PART
 static s32 KawaiSetModelTransparency(FieldModel* model, u8* params) {
     FieldModelPart* parts;
     FieldModelPart* part;
@@ -2815,6 +2832,8 @@ static s32 KawaiSetPartAttribute(FieldModel* model, u8* params) {
     return 1;
 }
 
+#endif
+#if !defined(KAWAI_PART) || KAWAI_PART == KAWAI_PART_MODEL
 static s32 KawaiApplyBoneTransform(FieldModel* model, u8* params) {
     KawaiClipPlane* plane;
     MATRIX* partMatrices;
@@ -3224,6 +3243,8 @@ static void KawaiRenderClippedPart(FieldModelPart* part, SVECTOR* normal, MATRIX
     }
 }
 
+#endif
+#ifndef KAWAI_PART
 typedef struct {
     s32 w[8];
 } MatrixWords;
@@ -3363,11 +3384,6 @@ typedef struct {
     __asm__ volatile("lw $14, 8(%0)" : : "r"(v) : "$14")
 #define gte_LoadOneVertex(v)                                                                                           \
     __asm__ volatile("lw $12, 0(%0);lw $13, 4(%0);ctc2 $12, $0;ctc2 $13, $1" : : "r"(v) : "$12", "$13")
-#define gte_SetFarColor(r, g, b)                                                                                       \
-    __asm__ volatile("sll $12, %0, 4;sll $13, %1, 4;sll $14, %2, 4;ctc2 $12, $21;ctc2 $13, $22;ctc2 $14, $23"          \
-                     :                                                                                                 \
-                     : "r"(r), "r"(g), "r"(b)                                                                          \
-                     : "$12", "$13", "$14")
 
 // One asm statement each, where gte.h has one per register.
 #define gte_ldIR3x(r, g, b) __asm__ volatile("mtc2 %0, $9;mtc2 %1, $10;mtc2 %2, $11" : : "r"(r), "r"(g), "r"(b))
@@ -3893,3 +3909,4 @@ static s32 KawaiAnimatedPointLight(FieldModel* model, u8* params) {
     }
     return 0;
 }
+#endif

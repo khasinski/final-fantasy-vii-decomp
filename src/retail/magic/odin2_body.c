@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin2.h"
 
 typedef struct {
     u8 pad0[0x2E];
@@ -18,7 +18,7 @@ extern DR_AREA g_MagicPictureArea;
 extern DR_ENV g_MagicPictureEnv; // back to the screen
 extern MagicActorState g_BattleActorStates[];
 
-void* MagicAddFlatPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
+void* MagicAddModelPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 
 // Every bone of a unit, into a table of our own.
 void* MagicAddUnitPrims(s32 actor, u_long** ot, s32 shift, void* prim) {
@@ -33,12 +33,12 @@ void* MagicAddUnitPrims(s32 actor, u_long** ot, s32 shift, void* prim) {
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);
             desc.model = model->boneModels[i];
-            desc.flags = model->boneFlags[i] | 0x90;
+            desc.flags = model->boneFlags[i] | MODEL_DEPTH_CUE | MODEL_NO_DEPTH_CUE;
             desc.uvOffset = g_BattleActorStates[actor].textureOffset;
             desc.color = 0;
             desc.tpage = 0x20;
             desc.clut = model->clutOffset;
-            prim = MagicAddFlatPrims(&desc, ot, shift, prim);
+            prim = MagicAddModelPrims(&desc, ot, shift, prim);
         }
     }
     return prim;

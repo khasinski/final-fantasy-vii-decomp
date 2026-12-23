@@ -26,12 +26,8 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   GTE was modelled as a hash of its registers, not as real arithmetic. `FieldModelAnimCalcMtrxs` (PREVIEWS) gives
   the original bytes, but only with every variable tied to a register, so it is not what anybody wrote. In SAMPLER the
   same function is ordinary C.
-- `retail/magic/`: functions of the battle effects that are written but do not give the original bytes yet, or whose
-  symbols no verified unit confirms. None of them is in `effects.txt`. The comment at the head of a file says what
-  still differs: `alex_beam_color`, `alex_damped_smoke`, `alex_morph`, `alex_rising_smoke`, `alex_smoke_spin`,
-  `antlion_pit_mesh`, `antlion_pit_update`, `antlion_sand`, `antlion_start`, `antlion_vortex`, `catastro_bg_tick`,
-  `dive_attack`, `escape_init`, `hmoon_lines`, `ito_lines`, `knights_star_circle`, `knights_start`, `laser2_trails`,
-  `nanntoka_wave`, `odin1_morph`, `phoenix_sequence`, `phoenix_wave_tick`, `reazer_setup`, `s_beam_flash`,
-  `s_beam_spawners`, `satan_deform_models`, `satan_init`, `satan_queue_push`, `satan_queues`, `satan_ribbon_step`,
-  `satan_seek`, `sldfang_draw_poly`, `tifa_dolphin_blow`, `timedmg_ripple`, `tupon_debris`, `tupon_spawn_rocks`,
-  `tupon_sub_smoke`, `tupon_twin_flare`, `utagoe_note`.
+- `retail/submar/`: the four functions of the submarine game that are still open. `SubDrawColumns` (`floor.c`),
+  `SubDrawMines` (`mines_draw.c`) and `SubDrawSeaFloor` (`sea_draw.c`) are open in all versions, `SubSeaSplit`
+  (`sea_split.c`) only in the first Japanese one. Two of the drafts load through `asm` (`loads.h`): nothing shows
+  that the original did, so they do not count as matched. `sea_split.c` gives the original bytes only with five variables
+  tied to registers; its draft is without them, and its head says what speaks for them.

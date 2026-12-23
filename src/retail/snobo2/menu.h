@@ -1,15 +1,13 @@
 #ifndef RETAIL_SNOW_MENU_H
 #define RETAIL_SNOW_MENU_H
 
+#define SNOW_SECOND_COURSE
+#include "menu_ids.h"
+#include "records.h"
 #include "../snobo/snow.h"
 #include "../snobo/prims.h"
 #include <libgte.h>
 #include <libgpu.h>
-
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 modes[2];
-} SnowTextMode;
 
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -45,6 +43,13 @@ typedef struct {
     /* 0x0C */ u8** items;
 } SnowMenu;
 
+// The first release has its texts as pictures.
+typedef struct {
+    /* 0x00 */ u32 xy;
+    /* 0x04 */ u32 uvClut;
+    /* 0x08 */ u32 wh;
+} SnowMenuItem;
+
 // Work area in the scratchpad.
 typedef struct {
     /* 0x00 */ s32 value; // the color of the frame, or the number of lines
@@ -57,18 +62,13 @@ typedef struct {
     /* 0x88 */ DVECTOR points[4];
 } SnowPanel;
 
-#define SNOW_PANEL ((SnowPanel*)0x1F800000)
+#define SNOW_PANEL ((SnowPanel*)SNOW_SCRATCH)
 #define SNOW_TEXT_COLOR 0x787878
 #define SNOW_LINES 5
 #define SNOW_TOTAL_LINE 3
 #define SNOW_BEST_LINE 4
 #define SNOW_GREY(level) ((level) | (((level) << 16) | ((level) << 8)))
 
-extern u32 g_SnowBestTimes[];
-extern u8 g_SnowBestScores[];
-extern u32 g_SnowRecords[][SNOW_LINES];
-extern s16 g_SnowScore[];
-extern SnowTextMode g_SnowTextMode;
 
 void SnowDrawPanel(SnowPanel* panel, s32 scale, u_long* ot);
 

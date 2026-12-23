@@ -2,6 +2,39 @@
 
 #include "submar.h"
 
+#define SUB_HIT_DIST 32 // from the middle of the target
+
+#define setVec(v, x, y, z) ((v)->vx = (x), (v)->vy = (y), (v)->vz = (z))
+
+// Frees all torpedoes and gives them the speed of their side.
+void SubInitTorpedoes(void) {
+    u32 i;
+
+    for (i = 0; i < SUB_TORPEDOES; i++) {
+        setVec(&g_SubTorpedoes[i].pos, 0, 0, 0);
+        setVec(&g_SubTorpedoes[i].targetPos, 0, 0, 0);
+        setVec(&g_SubTorpedoes[i].rot, 0, 0, 0);
+        setVec(&g_SubTorpedoes[i].dir, 0, 0, 0x1000);
+        setVec(&g_SubTorpedoes[i].targetRot, 0, 0, 0);
+        setVec(&g_SubTorpedoes[i].targetDir, 0, 0, 0x1000);
+        g_SubTorpedoes[i].targetDist = 0;
+        g_SubTorpedoes[i].aim = 0x1000;
+        g_SubTorpedoes[i].speed = 0;
+        g_SubTorpedoes[i].life = 0;
+        g_SubTorpedoes[i].hitDist = SUB_HIT_DIST;
+        g_SubTorpedoes[i].flags = SUB_TORPEDO_FREE;
+        g_SubTorpedoes[i].cell = 0;
+        g_SubTorpedoes[i].target = NULL;
+    }
+    for (i = 0; i < SUB_PLAYER_TORPEDOES; i++) {
+        g_SubTorpedoes[i].maxSpeed = g_SubPlayerSpec.speed;
+    }
+    for (i = SUB_PLAYER_TORPEDOES; i < SUB_TORPEDOES; i++) {
+        g_SubTorpedoes[i].maxSpeed = g_SubEnemySpec.speed;
+    }
+    g_SubMisses = 0;
+}
+
 // Fires a torpedo at the enemy that the lock is on.
 void SubFireTorpedo(void) {
     s32 i;
@@ -43,7 +76,7 @@ void SubFireTorpedo(void) {
             x = g_SubPlayer.right.vx * g_SubTubeSide;
             y = g_SubPlayer.right.vy * g_SubTubeSide;
             z = g_SubPlayer.right.vz * g_SubTubeSide;
-            if (tube & 1) {
+            if (tube & 1) { // on the left side
                 x = -x;
                 y = -y;
                 z = -z;
@@ -93,9 +126,9 @@ void SubFireTorpedo(void) {
             *(s32*)&g_SubTorpedoes[i].trailPoints[3].vz = zw;
             *(s32*)&g_SubTorpedoes[i].trailPoints[4].vx = xy;
             *(s32*)&g_SubTorpedoes[i].trailPoints[4].vz = zw;
-            g_AkaoCmd.opcode = 0x2B;
-            g_AkaoCmd.params[0] = 0x40;
-            g_AkaoCmd.params[1] = 0x1D2;
+            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
+            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+            g_AkaoCmd.params[1] = SUB_SOUND_FIRE;
             AkaoExec();
             break;
         }

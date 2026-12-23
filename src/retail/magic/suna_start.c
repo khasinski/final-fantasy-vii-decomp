@@ -42,14 +42,14 @@ void MagicUpdateAttack(void) {
         child->growth = 0;
     }
     if (effect->frame == 35) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
     if (effect->frame >= 32 && effect->frame < 39) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
@@ -57,7 +57,7 @@ void MagicUpdateAttack(void) {
                     child->pos.vx += rand() % 1000 - 500;
                     child->pos.vy += rand() % 1000 - 500;
                     child->pos.vz += rand() % 1000 - 500;
-                    child->kind = rand() & 3;
+                    child->look = rand() & 3;
                 }
             }
         }
@@ -85,5 +85,5 @@ void MagicStart(s32 targets, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
-    BattlePlaySoundAtActor(0x69, caster, 0x40);
+    BattlePlaySoundAtActor(0x69, caster, AKAO_PAN_CENTER);
 }

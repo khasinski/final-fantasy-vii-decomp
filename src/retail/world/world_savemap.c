@@ -11,7 +11,7 @@
 #define BATTLE_LOADS_FIELD 0x40000000
 #define BATTLE_COUNTDOWN 0x20000000
 
-enum { MODEL_CHOCOBO = 19, MODEL_FLAG = 21, MODEL_HIGHWIND_WITH_CHOCOBO = 43 };
+enum { MODEL_HIGHWIND_WITH_CHOCOBO = 43 };
 enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 1580, PROGRESS_REFITTED = 1620 };
 
 #define PROGRESS (*(u16*)Savemap.memory_bank_1)
@@ -30,29 +30,32 @@ enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 158
 #define SAVED_MAP Savemap.memory_bank_4[0xFE]
 #define SAVED_CHECKSUM Savemap.memory_bank_4[0xFF]
 
-typedef struct {
-    s16 x;
-    s16 y;
-    u16 triangle;
-    u16 field;
-    u8 direction;
-    u8 unused[3];
-} WorldEntrance; // size: 0xC
+#define PARTY_SIZE 3
+#define NO_MEMBER 0xFF
+#define MAP_PARTY (&Savemap.memory_bank_2[9])
+#define IS_IN_PARTY(member)                                                                                            \
+    (Savemap.memory_bank_2[9] == (member) || Savemap.memory_bank_2[10] == (member) ||                                  \
+     Savemap.memory_bank_2[11] == (member))
+enum { CLOUD, TIFA = 2, CID = 8 };
 
 typedef struct {
     u16 x;
     u16 z;
 } WorldFlag; // planted on the snow map to find the way
 
+extern s32 g_WorldCharacterLoading;
 extern s32 g_WorldHighwindRefitted;
 extern s32 g_WorldExit;
 extern s32 g_WorldExitField;
 extern s32 g_WorldExitBattle;
 extern s32 g_WorldCountdownOn;
-extern WorldEntrance g_WorldEntrances[]; // two for each field that has an entrance on the map
 
-void WmInitAllEntityStructs(u8* saved);
+void WmInitAllEntityStructs(WorldSavedActor* saved);
 s16 WmGetRealCamRot(void);
+void WmBuildPartyChangeLists(u32 before, u32 after);
+s32 WmScriptIsDataInStoreStack(void);
+void WmScriptSetFirstToStoreStack(u8 model);
+void WmSetPcEntityModelId(s8 model);
 void WmSyncPartyMembers(u8* slots, u8* next, s32 notify);
 void WmRandomInit(u32 seed);
 void WorldBridgesRestore(u32 state);
@@ -64,6 +67,11 @@ u8 WmScriptGetTopFromStoreStack(void);
 void WorldActorsSave(void);
 void WorldCountdownReset(void);
 s16 WmGetActiveEntityTotalRot(void);
+
+void WmAbortModelLoading(void) {
+    SystemCdromAbortLoading();
+    g_WorldCharacterLoading = 0;
+}
 
 // After the refit the airship flies without its propellers
 void WorldSetHighwindRefitted(s32 on) { g_WorldHighwindRefitted = on; }
@@ -156,7 +164,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
 #endif
     WorldBridgesRestore(SAVED_BRIDGES);
     WorldBridgeSetBlocked(SAVED_BRIDGE_BLOCKED);
-    WmInitAllEntityStructs(&Savemap.memory_bank_4[0xB8]);
+    WmInitAllEntityStructs((WorldSavedActor*)&Savemap.memory_bank_4[0xB8]);
     if (isNotSnow) {
         WORLD_FLAGS &= ~NO_BATTLES_MASK;
     } else {
@@ -273,7 +281,7 @@ void WmSetFieldToLoad(s32 field) {
     g_FieldState.pcPosI = entrance->triangle;
     g_WorldExit = WORLD_EXIT_FIELD;
     g_WorldExitField = field;
-    g_FieldState.pcDirection = entrance->direction;
+    g_FieldState.pcDirection = entrance->directions[0];
 }
 
 void WorldSetBattleToLoad(s32 battle) {
@@ -307,3 +315,62 @@ void WorldSetMenuToLoad(void) {
 s32 WorldGetExitKind(void) { return g_WorldExit; }
 
 s32 WorldGetExitField(void) { return g_WorldExitField; }
+
+void WmSyncPartyMembers(u8* slots, u8* next, s32 notify) {
+    s32 before;
+    s32 after;
+    s32 changed;
+    s32 mask;
+    u32 i;
+    u8 id;
+
+    before = (1 << slots[0]) | (1 << slots[1]) | (1 << slots[2]);
+    after = (1 << next[0]) | (1 << next[1]) | (1 << next[2]);
+    if (notify) {
+        WmBuildPartyChangeLists(before, after);
+    }
+    changed = before & ~after;
+    for (i = 0; i < PARTY_SIZE; i++) {
+        mask = 1 << slots[i];
+        if (changed & mask) {
+            slots[i] = NO_MEMBER;
+        }
+    }
+    changed = ~before & after;
+    i = 0;
+    for (id = 0; changed != 0; changed = (u32)changed >> 1, id++) {
+        if (changed & 1) {
+            for (; i < PARTY_SIZE; i++) {
+                if (slots[i] == NO_MEMBER) {
+                    break;
+                }
+            }
+            if (i >= PARTY_SIZE) {
+                return;
+            }
+            slots[i++] = id;
+        }
+    }
+}
+
+s32 WmGetPcCharModelIdFromParty(void) {
+    if (!IS_IN_PARTY(CLOUD)) {
+        if (!IS_IN_PARTY(TIFA)) {
+            return IS_IN_PARTY(CID) ? MODEL_CID : MODEL_CLOUD;
+        }
+        return MODEL_TIFA;
+    }
+    return MODEL_CLOUD;
+}
+
+void WmSyncPartyAndPcModel(void) {
+    void (*setModel)();
+    s32 model;
+
+    WmSyncPartyMembers(MAP_PARTY, Savemap.partyID, WmGetWmId() != WORLD_MAP_UNDERWATER);
+    if (WmGetWmId() != WORLD_MAP_UNDERWATER) {
+        model = WmGetPcCharModelIdFromParty() & 0xFF;
+        setModel = WmScriptIsDataInStoreStack() ? WmScriptSetFirstToStoreStack : WmSetPcEntityModelId;
+        setModel(model);
+    }
+}

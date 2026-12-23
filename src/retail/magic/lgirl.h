@@ -3,8 +3,6 @@
 
 #include "effect.h"
 
-#define TARGET_COUNT 10
-
 // One picture of a sprite, whose parts can each be drawn translucent.
 typedef struct {
     u8 partCount;

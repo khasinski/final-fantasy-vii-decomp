@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
+#define HIT_FRAMES 8
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -14,9 +16,14 @@ typedef struct {
 
 extern Bushin2ImpactEffect g_BattleEffectSlots[];
 
+extern SpriteRenderDesc g_MagicImpact;
+extern s32 g_MagicImpactFrameCount; // of its animation
+
+// The flash of the later hits: grows for two frames, then fades.
 void MagicDrawBushinHit(void) {
-    Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    MATRIX unused[2];
+    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
+    MATRIX local; // unused, like `view`: left over, MagicDrawBushinBeam in bushin2_rings.c has them for its model
+    MATRIX view;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     SetFarColor(0, 0, 0);
@@ -29,14 +36,14 @@ void MagicDrawBushinHit(void) {
         if (effect->frame >= 2) {
             effect->fade += 0x2A8;
         }
-        if (++effect->frame == 8) {
+        if (++effect->frame == HIT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 void MagicDrawBushinSpark(void) {
-    Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSparkDesc.frameIndex = effect->frame;
@@ -54,6 +61,7 @@ void MagicDrawBushinSpark(void) {
     }
 }
 
+// Sparks along the ground in every direction, all with the same speed upwards.
 void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
     Bushin2ImpactEffect* child;
     s16 i;
@@ -69,5 +77,19 @@ void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
         child->vel.vz = (rcos(angle) * speed) >> 12;
         child->scale = rand() % 0x1800 + 0x1000;
         child->vel.vy = velY;
+    }
+}
+
+void MagicDrawImpact(void) {
+    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
+
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_MagicImpact.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicImpact, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->frame++;
+        if (effect->frame == g_MagicImpactFrameCount) {
+            effect->startFrame = EFFECT_DONE;
+        }
     }
 }

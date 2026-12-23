@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jet.h"
 
+#define PUDDLE_FRAMES 20
+
 extern MagicJetEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim* g_MagicSplashFrames[2];
@@ -22,7 +24,8 @@ void MagicDrawSplash(void) {
     g_MagicSplash.color.r = g_MagicSplash.color.g = g_MagicSplash.color.b = level;
     g_MagicSplash.frames = g_MagicSplashFrames[effect->picture];
     if (view->t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], 0x20);
+        // The author passes what the entry holds, not its address: the mode follows the last prim of the entry.
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_BattlePrim);
     }
     if (!g_BattlePaused) {
@@ -39,7 +42,7 @@ void MagicDrawPuddle(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MATRIX view;
     VECTOR scale;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR rotation;
     MATRIX matrix;
 
@@ -61,10 +64,10 @@ void MagicDrawPuddle(void) {
         if (effect->frame < 8) {
             g_MagicPuddleShade++;
         }
-        if (effect->frame >= 13) {
+        if (effect->frame >= PUDDLE_FRAMES - 7) {
             g_MagicPuddleShade--;
         }
-        if (++effect->frame == 20) {
+        if (++effect->frame == PUDDLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -73,9 +76,9 @@ void MagicDrawPuddle(void) {
 void MagicUpdatePath(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MagicJetEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR path;
-    MATRIX unusedMatrix;
+    MATRIX unusedMatrix; // the original reserves this space
     s16 length;
     s16 i;
 

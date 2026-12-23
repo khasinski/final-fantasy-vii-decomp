@@ -93,5 +93,5 @@ void MagicStart(s32 targets, s32 caster) {
     MagicAnimationRegister(targets, caster, 1, MagicStartArc);
     g_MagicCasterPos.pad = false;
     g_MagicArcCount = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x116);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x116);
 }

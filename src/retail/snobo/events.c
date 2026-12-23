@@ -1,4 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "props.h"
 #include "snow.h"
 
 #ifdef SNOW_SECOND_COURSE
@@ -40,27 +41,20 @@ void SnowDispatchEvent(s16 id) {
     }
 }
 
-typedef struct {
-    u8 active;
-    u8 pad[139];
-} SnowEffect;
-
-extern SnowEffect g_SnowEffects[32];
-extern s16 g_SnowEffectCount;
 #ifdef SNOW_SECOND_COURSE
-extern s16 g_SnowEffectIndex;
+extern s16 g_SnowPropIndex; // only cleared
 #endif
 
-void SnowClearEffects(void) {
-    SnowEffect* effect = g_SnowEffects;
+void SnowClearProps(void) {
+    SnowProp* prop = g_SnowProps;
     s32 i;
 
-    for (i = LEN(g_SnowEffects) - 1; i != -1; --i) {
-        effect->active = 0;
-        effect++;
+    for (i = LEN(g_SnowProps) - 1; i != -1; --i) {
+        prop->active = 0;
+        prop++;
     }
-    g_SnowEffectCount = 0;
+    g_SnowPropSlot = 0;
 #ifdef SNOW_SECOND_COURSE
-    g_SnowEffectIndex = 0;
+    g_SnowPropIndex = 0;
 #endif
 }

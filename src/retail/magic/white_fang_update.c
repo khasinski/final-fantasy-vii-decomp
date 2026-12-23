@@ -1,15 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
-
 #include "white_fang.h"
 
 extern s16 g_MagicRingWidths[5];
 
 // Flash on both claws, then a burst with splinters and rings on either side of the target.
 void MagicUpdateFang(void) {
-    MagicFangEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFangEffect* effect = CURRENT_EFFECT;
     MagicFangEffect* child;
     SVECTOR pos;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
     s32 angle;
     s16 side;
     s16 i;
