@@ -72,11 +72,58 @@ typedef struct {
     s16 follow;
 } TifaRayEffect;
 
+// A model or a picture that grows and fades.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 scale;
+    s16 scaleVel;
+    s16 rotY;
+    s16 rotYVel;
+    s16 target;
+    s16 pad16;
+    s16 duration;
+    s16 fadeStart;
+    s16 pad1C[2];
+} TifaBlastEffect;
+// A streak that flies into the charging fist.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 len;
+    s16 lenStep;
+    s16 speed;
+    s16 green;
+    s16 pad14[2];
+    s16 prevDist;
+    s16 lastDist;
+    s16 pad1C[2];
+} TifaChargeLineEffect;
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos; // pad: the angle of the shadow
+    s16 rotX;
+    s16 velY;
+    s16 rotZ;
+    s16 accelY;
+    s16 scale;
+    s16 rotXVel;
+    s16 model;
+    s16 rotZVel;
+    s16 duration;
+    s16 fadeStart;
+} TifaRockEffect;
 typedef union {
     TifaHitEffect hit;
     TifaSparkEffect sparks;
     TifaRayEffect ray;
     TifaTrailEffect trail;
+    TifaBlastEffect blast;
+    TifaChargeLineEffect line;
+    TifaRockEffect rock;
 } TifaEffect;
 
 extern TifaEffect g_BattleEffectSlots[];

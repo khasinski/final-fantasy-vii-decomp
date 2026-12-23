@@ -1,30 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "tifa.h"
+#include "tifa_attack.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 len;
-    s16 lenStep;
-    s16 speed;
-    s16 green;
-    s16 pad14[2];
-    s16 prevDist;
-    s16 lastDist;
-    s16 pad1C[2];
-} TifaChargeLineEffect;
-
-extern TifaChargeLineEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTifaChargePos;
 
 // A streak that flies into the charging fist and shrinks on the way.
 void MagicDrawChargeLine(void) {
     VECTOR dir;
     SVECTOR tail;
-    TifaChargeLineEffect* effect = CURRENT_EFFECT;
+    TifaChargeLineEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].line;
     s32 dist;
     LINE_G2* prim;
     long depthCue;

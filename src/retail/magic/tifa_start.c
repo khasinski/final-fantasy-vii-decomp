@@ -18,8 +18,8 @@ extern s32 g_MagicTargetMask;
 
 s32 MagicTifaFirstTarget(s32 mask);
 void MagicTifaFlipPage(void);
-void MagicTifaBeatRush(void);
-void MagicTifaSomersault(void);
+void MagicUpdateBeatRush(void);
+void MagicUpdateSomersault(void);
 void MagicTifaWaterkick(void);
 void MagicTifaMeteodrive(void);
 void MagicTifaMeteorStrike(void);
@@ -35,10 +35,10 @@ void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
     case 0:
         break;
     case 1:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaBeatRush)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeatRush)];
         break;
     case 2:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaSomersault)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSomersault)];
         break;
     case 3:
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaWaterkick)];
