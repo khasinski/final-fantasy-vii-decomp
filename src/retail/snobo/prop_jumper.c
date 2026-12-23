@@ -3,7 +3,7 @@
 #include "props.h"
 
 s32 rand(void);
-void SnowPropFlyOut(SnowProp* prop);
+void SnowPropFlyAway(SnowProp* prop);
 void SnowPropFallen(SnowProp* prop);
 
 void SnowPropHitCheck(SnowProp* prop) {
@@ -15,14 +15,14 @@ void SnowPropHitCheck(SnowProp* prop) {
             prop->velZ = prop->hitVz;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.hitRadius = 0;
-            prop->init.update = SnowPropFlyOut;
+            prop->init.update = SnowPropFlyAway;
         } else {
             prop->init.update = SnowPropFallen;
         }
     }
 }
 
-void SnowPropFlyOut(SnowProp* prop) {
+void SnowPropFlyAway(SnowProp* prop) {
     if (prop->init.pos.y > prop->init.ground) {
         prop->active = 0;
         return;
@@ -41,8 +41,6 @@ void SnowPropFlyOut(SnowProp* prop) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-// Every kind of prop has its own copy of the routine that blinks and
-// removes it after a hit.
 void SnowPropFallen(SnowProp* prop) {
     if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
@@ -58,7 +56,7 @@ void SnowPropJumpBob(SnowProp* prop) {
             prop->velZ = prop->hitVz;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.hitRadius = 0;
-            prop->init.update = SnowPropFlyOut;
+            prop->init.update = SnowPropFlyAway;
         } else {
             prop->init.update = SnowPropFallen;
         }

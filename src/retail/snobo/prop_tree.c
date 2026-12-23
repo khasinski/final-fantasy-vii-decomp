@@ -13,7 +13,7 @@ void SnowPropTreeFly(SnowProp* prop);
 void SnowPropTreeFade(SnowProp* prop);
 void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowSplitWork* work);
 
-// Moves the color of the tree to white and back, once in 32 frames.
+// Moves the color of the tree halfway to white and back in 32 frames.
 static inline void SnowPulseTree(SnowProp* prop) {
     s32 phase = prop->phase++ & 0x1F;
 

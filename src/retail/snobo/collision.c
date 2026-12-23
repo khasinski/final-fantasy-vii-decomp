@@ -128,7 +128,7 @@ void SnowUpdateSlideSfx(SnowRider* rider) {
             g_AkaoCmd.params[1] = 0;
         } else {
             g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-            g_AkaoCmd.params[0] = 0x40;
+            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
             g_AkaoCmd.params[1] = sfx;
         }
         AkaoExec();

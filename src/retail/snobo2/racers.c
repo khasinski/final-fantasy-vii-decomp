@@ -2,6 +2,11 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
+// Where those who cross the course start to turn, and where they leave it: X in whole world units.
+#define SNOW_COURSE_MIDDLE 0xF0364
+#define SNOW_COURSE_EDGE_LEFT 0xEFDE6
+#define SNOW_COURSE_EDGE_RIGHT 0xF08E5
+
 void SnowSkierAcross(SnowProp* prop);
 inline void SnowSkierCrash(SnowProp* prop);
 void SnowSkierTumble(SnowProp* prop);
@@ -58,7 +63,7 @@ static inline void SnowStartAcross(SnowProp* prop, s32 boarder) {
     }
 }
 
-// Starts beside the rider and at the same speed.
+// Starts when the rider comes near, at the same speed.
 static inline void SnowStartRace(SnowProp* prop, s32 boarder) {
     s32 speed;
 
@@ -71,7 +76,8 @@ static inline void SnowStartRace(SnowProp* prop, s32 boarder) {
     }
 }
 
-// Rides a little slower ahead of the rider and faster behind, and never falls far back while the rider is fast.
+// Slows down ahead of the rider and speeds up behind. While the rider is fast, the racer stays within 128 units behind
+// and 4096 units ahead.
 static inline s32 SnowKeepUp(SnowProp* prop) {
     s32 riderZ;
     s32 last;
@@ -161,11 +167,11 @@ void SnowSkierAcross(SnowProp* prop) {
     x = (u32)prop->init.pos.x >> 12;
     prop->init.pos.y = SNOW_SLOPE_Y(z);
     if (prop->timer) {
-        if (x < 0xF0364) {
+        if (x < SNOW_COURSE_MIDDLE) {
             prop->init.rot.pad = 0;
             prop->velY = -0x10000;
             prop->init.rot.vy += 0x80;
-            if (x < 0xEFDE6) {
+            if (x < SNOW_COURSE_EDGE_LEFT) {
                 prop->init.update = SnowRacerLeave;
 #ifndef SNOW_JAPAN
                 prop->init.model = 0xD3;
@@ -174,11 +180,11 @@ void SnowSkierAcross(SnowProp* prop) {
             }
         }
     } else {
-        if (x > 0xF0364) {
+        if (x > SNOW_COURSE_MIDDLE) {
             prop->init.rot.pad = 0;
             prop->velY = -0x10000;
             prop->init.rot.vy -= 0x80;
-            if (x > 0xF08E5) {
+            if (x > SNOW_COURSE_EDGE_RIGHT) {
                 prop->init.update = SnowRacerLeave;
 #ifndef SNOW_JAPAN
                 prop->init.model = 0xD3;
@@ -373,20 +379,20 @@ void SnowBoarderAcross(SnowProp* prop) {
     x = (u32)prop->init.pos.x >> 12;
     prop->init.pos.y = SNOW_SLOPE_Y(z);
     if (prop->timer) {
-        if (x < 0xF0364) {
+        if (x < SNOW_COURSE_MIDDLE) {
             prop->init.rot.pad = 0;
             prop->velY = -0x10000;
             prop->init.rot.vy += 0x80;
-            if (x < 0xEFDE6) {
+            if (x < SNOW_COURSE_EDGE_LEFT) {
                 prop->init.update = SnowRacerLeave;
             }
         }
     } else {
-        if (x > 0xF0364) {
+        if (x > SNOW_COURSE_MIDDLE) {
             prop->init.rot.pad = 0;
             prop->velY = -0x10000;
             prop->init.rot.vy -= 0x80;
-            if (x > 0xF08E5) {
+            if (x > SNOW_COURSE_EDGE_RIGHT) {
                 prop->init.update = SnowRacerLeave;
             }
         }

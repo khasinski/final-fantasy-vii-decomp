@@ -6,6 +6,11 @@
 #include <inline_o.h>
 #include <gtemac.h>
 
+// A faster rider knocks the prop away, and tumbles instead of crashing above the second limit.
+#define SNOW_FAST_HIT_SPEED 0x100
+#define SNOW_TUMBLE_SPEED 0x280
+#define SNOW_ROW_POLYS 12 // in a row across the course
+
 void SnowRestorePosition(void);
 
 // The second course rotates its props in the X, Y, Z order, and lets some of them
@@ -135,7 +140,7 @@ void SnowUpdateProps(SnowPropWork* work) {
             continue;
         }
         SnowRestorePosition();
-        if (g_SnowRider.speed > 0x100) {
+        if (g_SnowRider.speed > SNOW_FAST_HIT_SPEED) {
             prop->hitFlags |= SNOW_HIT_FAST;
             prop->hitVx = g_SnowRider.velocityX;
             prop->hitVz = g_SnowRider.velocityZ;
@@ -152,7 +157,7 @@ void SnowUpdateProps(SnowPropWork* work) {
 #endif
                     value = SNOW_STATE_CRASH_BACK;
                 } else {
-                    value = g_SnowRider.speed > 0x280 ? SNOW_STATE_TUMBLE_LEFT : SNOW_STATE_CRASH_BACK;
+                    value = g_SnowRider.speed > SNOW_TUMBLE_SPEED ? SNOW_STATE_TUMBLE_LEFT : SNOW_STATE_CRASH_BACK;
                 }
             }
 #ifdef SNOW_SECOND_COURSE
@@ -163,7 +168,7 @@ void SnowUpdateProps(SnowPropWork* work) {
             }
 #endif
             if (value == SNOW_STATE_TUMBLE_LEFT) {
-                if ((s16)(g_SnowPolyIdx % 12) >= 6) {
+                if ((s16)(g_SnowPolyIdx % SNOW_ROW_POLYS) >= SNOW_ROW_POLYS / 2) {
                     value = SNOW_STATE_TUMBLE_RIGHT;
                 }
                 g_SnowRider.velocityX -= g_SnowRider.velocityX >> 1;
