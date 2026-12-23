@@ -136,7 +136,7 @@ kien flip sequence_kama kien_slash kien_blade kien_start
 kinzan dispatch flip path kinzan kinzan_start
 knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite knights_unit knights_sparkle knights_ember knights_bone_pos knights_orb knights_spawn_model knights_step_skeleton knights_impact_sparks knights_ramp knights_slash_ring kujata_ground_wave sprite_tile knights_ground_height knights_draw_tinted knights_ring_tick
 kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start
-konoha dispatch flip
+konoha dispatch flip konoha
 korosi dispatch geometry select korosi
 koudan1 dispatch flip sequence_koudan shot shot_update
 koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple shot_update_triple
@@ -233,7 +233,7 @@ spark select dispatch_null geometry spark_flash spark spark_thread
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape render_target_35
 stop clock_face clock_hand clock_rim clock_start dispatch select stop_start
 sumi flip sumi sumi_start
-suna flip sequence_suna suna_cone suna_pollen
+suna flip sequence_suna suna_cone suna_pollen beam_spark suna_start
 tail debris_short dispatch flip sequence_geki tail tail_beam
 tan flip impact_exact_1c00 tan
 tbreath dispatch flip_table impact_exact_3000 targets view tbreath tbreath_blast
@@ -273,6 +273,6 @@ wpea geometry select weapon_ea weapon_start wpea
 wpke geometry select weapon weapon_start wpke
 wpsi geometry select weapon_si weapon_start wpsi_trail wpsi
 wpyu geometry select shuriken weapon_start weapon_yu
-yami dispatch endpoints_9 flip impact_exact yami_puff
+yami dispatch endpoints_9 flip impact_exact yami_puff yami yami_start
 yu_waku dispatch endpoints yu_waku yu_waku_start
 zenbaku dispatch select zenbaku
