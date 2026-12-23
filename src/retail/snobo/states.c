@@ -56,7 +56,7 @@ void SnowMainRun(void) {
         // The three corners of the triangle below the rider.
         edge = SnowPreviousRow(tile);
         for (i = 0; i < 3; i++) {
-            index = tile->polys[g_SnowPolyIdx][i];
+            index = tile->polys.bytes[g_SnowPolyIdx][i];
             verts[i] = tile->verts[index];
             if (index < SNOW_ROW) {
                 verts[i].vy = edge[index].vy - edge->vy;

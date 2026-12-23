@@ -73,7 +73,7 @@ void SnowCalcSurfaceNormal(s32 segment, s32 polyIdx, SVECTOR* outNormal, SnowNor
     }
 
     type = g_SnowCourse->tiles[segment];
-    poly = g_SnowTiles[type].polys[polyIdx];
+    poly = g_SnowTiles[type].polys.bytes[polyIdx];
     verts = g_SnowTiles[type].verts;
 
     v0 = &verts[poly[0]];

@@ -278,7 +278,6 @@ s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u
 void SnowDrawTile(SnowDrawWork* work) {
     s32 i;
     s32 column;
-    u32 poly;
     u32* polys;
 
     if (!SNOW_IS_CHECKERED(work)) {
@@ -288,7 +287,7 @@ void SnowDrawTile(SnowDrawWork* work) {
             s32 a, b, c;
             u32 depth;
 
-            polys = (u32*)work->tile->polys;
+            polys = work->tile->polys.words;
             for (i = SNOW_TILE_POLYS - 1; i != -1; i--) {
                 a = *polys++;
                 b = (u32)a >> 8;
