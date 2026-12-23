@@ -1,28 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin1.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 scale;
-    s16 width;
-    s16 pad18[4];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicStageRotation;
 extern MATRIX g_MagicStageMatrix;
 extern SVECTOR g_MagicRiderPos;
 extern SVECTOR* g_MagicRiderWork; // in the scratchpad
 
-SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
-
 // Odin himself: fades in while he comes closer, stands, and fades out after the throw.
 void MagicUpdateRider(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
-    BattleModel* model = &g_BattleModels[3];
+    BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
     EffectModelStartEvent* event;
     s32 frame;
 
@@ -37,25 +24,26 @@ void MagicUpdateRider(void) {
         event->Pos.vy = g_MagicStageMatrix.t[1] + g_MagicRiderWork->vy;
         event->Pos.vz = g_MagicStageMatrix.t[2] + g_MagicRiderWork->vz;
         event->RotY = g_MagicStageRotation.vy + 0x800;
-        g_BattleModels[3].colorR = g_BattleModels[3].colorG = g_BattleModels[3].colorB = 0;
+        g_BattleModels[EFFECT_MODEL_SLOT].colorR = g_BattleModels[EFFECT_MODEL_SLOT].colorG =
+            g_BattleModels[EFFECT_MODEL_SLOT].colorB = 0;
     }
     if (frame < 30) {
         g_MagicRiderPos.vy += 33;
         g_MagicRiderPos.vz += 100;
-        g_BattleModels[3].blendAlpha = ((((frame + 1) << 12) / 30 * -0x1000) >> 12) + 0x1000;
+        g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = ((((frame + 1) << 12) / 30 * -0x1000) >> 12) + 0x1000;
     } else {
         frame -= 30;
         if (frame >= 150) {
             frame -= 150;
             if (frame < 35) {
                 if (frame == 0) {
-                    g_BattleModels[3].specialFlags |= BATTLE_MODEL_INACTIVE;
+                    g_BattleModels[EFFECT_MODEL_SLOT].specialFlags |= BATTLE_MODEL_INACTIVE;
                 }
             } else {
                 frame -= 35;
                 if (frame < 40) {
                     if (frame == 0) {
-                        g_BattleModels[3].specialFlags &= ~BATTLE_MODEL_INACTIVE;
+                        g_BattleModels[EFFECT_MODEL_SLOT].specialFlags &= ~BATTLE_MODEL_INACTIVE;
                     }
                     if (frame == 24) {
                         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

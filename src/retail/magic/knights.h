@@ -63,7 +63,7 @@ typedef struct {
     s16 scale;
     s16 aim;
     s16 fade;
-    s32 param;
+    s32 param; // from g_MagicKnightParams, never read
     s16 swordBone;
     s16 padBB2;
     MATRIX place;

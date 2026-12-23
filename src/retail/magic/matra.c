@@ -510,8 +510,8 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicCaster = caster;
     g_MagicEndFrame = 0;
     g_MagicMissileSize = 0x400;
-    g_MagicUnusedB4 = 0;
-    g_MagicUnusedB8 = 0;
+    g_MagicHitCount = 0;
+    g_MagicHeldCount = 0;
     g_MagicPhase = MATRA_NEW_ORDER;
     rotation.vx = 0;
     rotation.vy = g_BattleModels[caster].rootRot.vy;

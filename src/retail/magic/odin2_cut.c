@@ -1,20 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin2.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    MATRIX* matrix;
-    s16 pad18[2];
-    s16 scale;
-    s16 pad1E;
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 // Scratchpad work area
 typedef struct {
     SVECTOR vector;
@@ -22,24 +8,20 @@ typedef struct {
 } MagicCutWork;
 
 #define CUT_FRAMES 15
-#define ODIN_SWORD_BONE 18
+#define GHOST_COUNT 9
 
 extern s16 g_BattleHitTargetMask;
 extern SVECTOR g_BattleCameraPos;
 extern MagicCutWork* g_MagicCutWork;
 extern SVECTOR g_MagicCutTarget;
 extern SVECTOR g_MagicCutEye;
-extern u8 g_MagicTargetFlags[]; // BattleModel.specialFlags of those cut
-extern s32 g_MagicTargets;
-extern s16 g_MagicCutLength;
 extern SpriteAnim g_MagicGlintFrames;
 extern SpriteRenderDesc g_MagicGlint;
 extern s16 g_MagicGlintBones[6];
 extern ModelRenderDesc g_MagicGhost;
 extern MATRIX* g_MagicGhostView; // in the scratchpad
-extern MATRIX g_MagicGhostMatrices[9];
+extern MATRIX g_MagicGhostMatrices[GHOST_COUNT];
 
-SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
 void MagicUpdateHalves(void);
 
 // One target after another: looks at it from the side, and cuts it or not.
@@ -110,7 +92,7 @@ void MagicSpawnGlints(s32 count) {
 
     for (i = 0; i < count; i++) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
-        BattleGetPartPosition(3, g_MagicGlintBones[rand() % 6], &child->pos);
+        BattleGetPartPosition(EFFECT_MODEL_SLOT, g_MagicGlintBones[rand() % 6], &child->pos);
         child->pos.vx += rand() % 400 - 200;
         child->pos.vy += rand() % 400 - 200;
         child->pos.vz += rand() % 400 - 200;
@@ -123,9 +105,9 @@ void MagicDrawGhost(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
-    if (frame + effect->startFrame < 15) {
-        if (frame < 9) {
-            g_MagicGhost.color = (frame << 12) / 9;
+    if (frame + effect->startFrame < CUT_FRAMES) {
+        if (frame < GHOST_COUNT) {
+            g_MagicGhost.color = (frame << 12) / GHOST_COUNT;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -151,10 +133,10 @@ void MagicSpawnGhosts(void) {
     if (!g_BattlePaused) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGhost)];
         child->startFrame = effect->frame;
-        BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[3].boneTransforms[ODIN_SWORD_BONE].m,
+        BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m,
                                     &g_MagicGhostMatrices[effect->frame]);
         child->matrix = &g_MagicGhostMatrices[effect->frame];
-        if (++effect->frame >= 9) {
+        if (++effect->frame >= GHOST_COUNT) {
             effect->startFrame = EFFECT_DONE;
         }
     }

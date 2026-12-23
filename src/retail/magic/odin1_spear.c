@@ -1,19 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin1.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 scale;
-    s16 width;
-    s16 pad18[4];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 typedef struct {
     SVECTOR vector;
     VECTOR scale;
@@ -36,21 +23,12 @@ extern s32 g_MagicSpearHasTrail;
 extern MagicSpearWork* g_MagicSpearWork; // in the scratchpad
 
 s32 MagicEaseCamera(s32 progress, s32 strength);
-void MagicUpdateZoom(void);
-
-void MagicStartZoom(s32 from, s32 to, s32 frames) {
-    MagicOdinEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateZoom)];
-
-    effect->pos.vx = from;
-    effect->pos.vy = to;
-    effect->pos.vz = frames;
-}
 
 // In the hand, thrown up out of sight, coming down large and small again, and in the target.
 void MagicDrawSpear(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
-    MATRIX* hand = &g_BattleModels[3].boneTransforms[ODIN_SPEAR_BONE].m;
+    MATRIX* hand = &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SPEAR_BONE].m;
     MATRIX* matrix;
     POLY_G4* poly;
     s32 progress;

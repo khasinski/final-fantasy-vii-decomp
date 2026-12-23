@@ -72,7 +72,7 @@ typedef struct {
 
 // Work area in the scratchpad: a four-sided tube drawn piece by piece.
 typedef struct {
-    s32 unk0;
+    s32 pad00;
     s32 p;
     s32 otz;
     s32 flag;
@@ -109,8 +109,8 @@ extern s32 g_MagicEndFrame;
 extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicOriginSize;
 extern s16 g_MagicMissileSize;
-extern s16 g_MagicUnusedB4;
-extern s16 g_MagicUnusedB8;
+extern s16 g_MagicHitCount; // these two are only cleared here, Reazer counts with them
+extern s16 g_MagicHeldCount;
 extern MagicMissile g_MagicMissiles[MISSILE_COUNT];
 extern MagicMatraTarget g_MagicMatraTargets[6];
 extern s32 g_MagicOrder[6];
