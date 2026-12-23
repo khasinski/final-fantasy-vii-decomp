@@ -1,6 +1,6 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
-// USA 0x800A34A8, 4156 bytes. Same size as the original; open: the register order of two addresses, the
-// position of the load of the course speed and the order of the stores for the special rival.
+// USA 0x800A34A8, 4156 bytes. Same size as the original, 22 instructions differ: the registers of two addresses
+// and the order of the stores for the special rival.
 #ifndef RETAIL_JP
 #include <game.h>
 #include <libgte.h>
@@ -20,7 +20,6 @@
     SET_LIGHT_CHANNEL(2, blue)                           \
     g_ChocoboLight[6] = 1
 
-extern s32 g_ChocoboClassDelay;
 void ChocoboSetupRacers(void) {
     VECTOR dir;
     s32 ids[NUM_NAMES];
@@ -109,9 +108,9 @@ void ChocoboSetupRacers(void) {
             c->reserved66 = (110 - c->intelligence) / 5;
         }
         c->reserved5C = c->intelligence / 8;
-        c->speed = c->runSpeed / 2;
-        c->speedTarget = g_ChocoboTrackHolder.track->baseSpeed;
+        c->speedTarget = g_ChocoboTrack->baseSpeed;
         c->rank = i;
+        c->speed = c->runSpeed / 2;
         c->reserved84 = 0;
         c->slowStart = 0;
         c->reserved9E = 0;
@@ -163,9 +162,9 @@ void ChocoboSetupRacers(void) {
         g_ChocoboRacers[1].maxStamina += g_ChocoboRacers[1].maxStamina / 4;
         g_ChocoboRacers[1].stamina += g_ChocoboRacers[1].stamina / 4;
         g_ChocoboRacers[1].movementMode = 3;
+        g_ChocoboRacers[1].riderModel = 2;
         g_ChocoboRacers[1].acceleration = 100;
         g_ChocoboRacers[1].intelligence = 100;
-        g_ChocoboRacers[1].riderModel = 2;
         g_ChocoboRacers[1].abilityFlags = 0;
         g_ChocoboRacers[1].riderModel = 9;
         g_ChocoboRacers[1].mountModel = 1;
