@@ -208,6 +208,14 @@ typedef struct {
     /* 0x40 */ HighwayRiderState state;
 } HighwayRider; // size: 0x180
 
+// HighwayObject.type; the race spawns only the crash flash.
+enum HighwayObjectType {
+    HIGHWAY_OBJECT_SMOKE = 1, // drops back from a rider and rises
+    HIGHWAY_OBJECT_CRASH_FLASH = 2,
+    HIGHWAY_OBJECT_FLASH = 3,
+    HIGHWAY_OBJECT_TUMBLE = 4, // thrown up, turns and falls
+};
+
 typedef struct {
     /* 0x00 */ VECTOR position;
     /* 0x10 */ char pad10[8];
@@ -221,7 +229,7 @@ typedef struct {
     /* 0x3C */ char pad3C[0x14];
     /* 0x50 */ s32 forwardOffset;
     /* 0x54 */ s32 verticalOffset;
-    /* 0x58 */ s32 variant;
+    /* 0x58 */ s32 frame;
     /* 0x5C */ s32 currentModel;
     /* 0x60 */ char pad60[0x18];
     /* 0x78 */ s32 riderIndex;
@@ -616,7 +624,7 @@ void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot);
 void HighwayTrackSpawnProps(void);
 void HighwayPropsInit(void);
 void HighwayPropScriptStep(u8 index, u8* modelId, s16* offset, s16* height, u16* flags, u16* yaw);
-void HighwayPropPatternGet(u8 table, u8 index, u8* first, u8* second, u8* unused);
+void HighwayPropPatternGet(u8 pattern, u8 index, u8* modelId, u8* second, u8* third);
 void HighwayTrackAdvance(void);
 
 enum HighwayCameraMode {
@@ -694,7 +702,7 @@ void HighwayEnemyAi(s32 index);
 void HighwayCameraInit(void);
 void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 step);
 void HighwayPathLoad(u8 pathIndex);
-void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 flag);
+void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ);
 void HighwayInputReset(void);
 // Sound slots of the game. They are not the AKAO slots of the same number.
 enum HighwaySfxSlot {

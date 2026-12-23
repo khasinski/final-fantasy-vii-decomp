@@ -874,7 +874,7 @@ void HighwayRiderAction(s32 index) {
             state->common.vehicleAnimation = state->enemy.crashVariant + 2;
             state->enemy.crashSpeed += 0x200;
             state->common.z -= state->enemy.crashSpeed;
-            object = HighwayObjectSpawn(pos.vx, pos.vy, pos.vz, 2, 0xAA);
+            object = HighwayObjectSpawn(pos.vx, pos.vy, pos.vz, HIGHWAY_OBJECT_CRASH_FLASH, 0xAA);
             object->rotation.vx = rot.vx;
             object->rotation.vy = rot.vy;
             object->rotation.vz = rot.vz;
@@ -1431,9 +1431,9 @@ void HighwayPropsInit(void) {
 }
 
 void HighwayPropScriptStep(u8 index, u8* modelId, s16* offset, s16* height, u16* flags, u16* yaw) {
-    u8 a;
-    u8 b;
-    u8 c;
+    u8 patternModel;
+    u8 second;
+    u8 third;
     HighwayPropScript* rec;
 
     if (g_HighwayPropNeedNext[index]) {
@@ -1450,7 +1450,8 @@ void HighwayPropScriptStep(u8 index, u8* modelId, s16* offset, s16* height, u16*
         g_HighwayPropPatternPos[index] = 0;
         g_HighwayPropNeedNext[index] = 0;
     }
-    HighwayPropPatternGet(g_HighwayPropPattern[index], g_HighwayPropPatternPos[index], &a, &b, &c);
+    HighwayPropPatternGet(g_HighwayPropPattern[index], g_HighwayPropPatternPos[index], &patternModel, &second,
+                          &third);
     g_HighwayPropPatternPos[index]++;
     if (g_HighwayPropPatternPos[index] == g_HighwayPropPatternLen[index]) {
         g_HighwayPropPatternPos[index] = 0;
@@ -1458,18 +1459,19 @@ void HighwayPropScriptStep(u8 index, u8* modelId, s16* offset, s16* height, u16*
             g_HighwayPropNeedNext[index] = 1;
         }
     }
-    *modelId = a;
+    *modelId = patternModel;
     *offset = g_HighwayPropOffset[index];
     *height = g_HighwayPropHeight[index];
     *flags = g_HighwayPropFlags[index];
     *yaw = g_HighwayPropYaw[index];
 }
 
-void HighwayPropPatternGet(u8 table, u8 index, u8* first, u8* second, u8* unused) {
+// An entry of a pattern has three bytes. The second is read but not used, the third is not even read.
+void HighwayPropPatternGet(u8 pattern, u8 index, u8* modelId, u8* second, u8* third) {
     u8* entry;
 
-    entry = &g_HighwayPropPatterns[table][index * 3];
-    *first = entry[0];
+    entry = &g_HighwayPropPatterns[pattern][index * 3];
+    *modelId = entry[0];
     *second = entry[1];
 }
 
@@ -1756,8 +1758,8 @@ void HighwayPathLoad(u8 pathIndex) {
     g_HighwayPath = (SVECTOR*)(g_HighwayPathData + offset);
 }
 
-// Sample a path at a 16.16 position, like JetPathSample.
-void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 flag) {
+// Sample a path at a 16.16 position, like JetPathSample, but with x mirrored.
+void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ) {
     SVECTOR seg[2];
     VECTOR delta;
     s32 idx;
@@ -1786,7 +1788,7 @@ void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 fla
     delta.vx = delta.vx >> 16;
     delta.vy = delta.vy >> 16;
     delta.vz = delta.vz >> 16;
-    if (!flag) {
+    if (!keepYZ) {
         position->vx = -path[idx].vx - delta.vx;
         position->vy = -path[idx].vy - delta.vy;
         position->vz = -path[idx].vz - delta.vz;
