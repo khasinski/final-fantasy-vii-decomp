@@ -28,7 +28,7 @@ extern MagicSerpentEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
 
 void MagicDrawPuff(void);
-void MagicUpdate(void);
+void MagicUpdateAttack(void);
 void MagicDrawSerpent(void);
 void MagicDrawShadow(void);
 void MagicDrawRing(void);

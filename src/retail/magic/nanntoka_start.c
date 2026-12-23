@@ -8,7 +8,7 @@ extern s32 g_MagicActive;
 void MagicSelectPage(void);
 void MagicUpdateScene(void);
 
-void MagicBegin(void) {
+void MagicBeginAnimation(void) {
     SVECTOR unused;
 
     g_BattleEffectSlots[g_BattleEffectCursor].scene.startFrame = EFFECT_DONE;
@@ -21,7 +21,7 @@ void MagicBegin(void) {
 void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].scene;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicHitTargets = targets;
     g_MagicActive = g_MagicCloudsLeft = 1;
     BattleAkaoCommand(0x21, 0x40, 0x127, 0x128);

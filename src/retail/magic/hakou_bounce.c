@@ -69,7 +69,7 @@ void MagicBounceTo(s32 target) {
     effect->caster = g_MagicLastTarget;
 }
 
-void MagicSelectPage(void) {
+void MagicFlipPage(void) {
     MagicWaveEffect* effect = CURRENT_DETACHED;
 
     g_MagicPrimBuffer = g_MagicPrims[effect->frame];
@@ -84,7 +84,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 target;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    g_MagicPageTask = &g_BattleDetachedSlots[BattleDetachedRegister(MagicSelectPage)];
+    g_MagicPageTask = &g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
     g_MagicDone = 0;
     g_MagicFirst = 1;
     for (target = 0; target < 10; target++) {
