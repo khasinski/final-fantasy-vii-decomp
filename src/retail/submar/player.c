@@ -129,14 +129,24 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
 }
 #endif
 
+#ifdef RETAIL_JP
+void SubDirection(SVECTOR* rot, SVECTOR* dir);
+s32 SubProbe(s32 x, s32 y, s32 z);
+#endif
+
 // Moves the submarine and its searchlight, keeps it between the surface and the floor, finds the place of the floor it
 // looks at, lets it touch mines and loads the tubes.
 void SubMovePlayer(void) {
     s32 x, y, z;
     s32 floor;
     s32 minDepth;
+    SVECTOR* rot = &g_SubPlayer.rot;
+    SubPlayer* player = &g_SubPlayer;
 
-    SubRotPlayer(&g_SubPlayer.rot, (MATRIX*)&g_SubPlayer.right);
+    SubRotPlayer(rot, (MATRIX*)&player->right);
+#ifdef RETAIL_JP
+    SubDirection(&player->moveRot, &player->moveDir);
+#else
     {
         u32 entry;
         s32 sine;
@@ -150,9 +160,10 @@ void SubMovePlayer(void) {
         g_SubPlayer.moveDir.vx = cosine * (s16)entry >> 12;
         g_SubPlayer.moveDir.vz = cosine * ((s32)entry >> 16) >> 12;
     }
-    x = g_SubPlayer.dir.vx;
-    y = g_SubPlayer.dir.vy;
-    z = g_SubPlayer.dir.vz;
+#endif
+    x = player->dir.vx;
+    y = player->dir.vy;
+    z = player->dir.vz;
     x = (x * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vx;
     y = (y * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vy;
     z = (z * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vz;
@@ -162,6 +173,13 @@ void SubMovePlayer(void) {
                 .floorY
             << 12;
     minDepth = g_SubMinDepth;
+#ifdef RETAIL_JP
+    // It stops at the border, at the floor and at the surface.
+    if (SUB_IS_BEYOND(x) || SUB_IS_BEYOND(z) || y > SUB_SEA_DEPTH << 12 || y >= floor || y < minDepth) {
+        g_SubPlayer.speedLevel = SUB_SPEED_STOP;
+        g_SubPlayer.speed = g_SubSpeeds[SUB_SPEED_STOP];
+        g_SubPlayer.alerts |= SUB_ALERT_FLOOR_HIT;
+#else
     if (SUB_IS_BEYOND(x) || SUB_IS_BEYOND(z)) {
         g_SubPlayer.alerts = g_SubPlayer.alerts | SUB_ALERT_FLOOR_HIT;
     } else if (y >= floor) {
@@ -188,6 +206,7 @@ void SubMovePlayer(void) {
         g_SubPlayer.pos.vx = x;
         g_SubPlayer.pos.vy = minDepth;
         g_SubPlayer.pos.vz = z;
+#endif
     } else {
         g_SubPlayer.pos.vx = x;
         g_SubPlayer.pos.vy = y;
@@ -261,6 +280,36 @@ void SubMovePlayer(void) {
             }
         }
     }
+#ifdef RETAIL_JP
+    // Looks for mines and the floor around the submarine.
+    {
+        s32 dx = g_SubPlayer.dir.vx;
+        s32 dy = g_SubPlayer.dir.vy;
+        s32 dz = g_SubPlayer.dir.vz;
+        s32 ux = g_SubPlayer.up.vx;
+        s32 uy = g_SubPlayer.up.vy;
+        s32 uz = g_SubPlayer.up.vz;
+        s32 rx, ry, rz;
+        s32 alerts;
+
+        alerts = SubProbe(dx + ux, dy + uy, dz + uz) | SubProbe(dx - ux, dy - uy, dz - uz);
+        alerts |= SubProbe(-dx + ux, -dy + uy, -dz + uz);
+        alerts |= SubProbe(-dx - ux, -dy - uy, -dz - uz);
+        alerts &= ~SUB_ALERT_FLOOR_NEAR;
+        alerts |= SubProbe(dx, dy, dz);
+        alerts |= SubProbe(dx * 2, dy * 2, dz * 2);
+        alerts |= SubProbe(-dx, -dy, -dz);
+        alerts |= SubProbe(-dx * 2, -dy * 2, -dz * 2);
+        rx = g_SubPlayer.right.vx;
+        ry = g_SubPlayer.right.vy;
+        rz = g_SubPlayer.right.vz;
+        alerts |= SubProbe((dx + rx) / 2, (dy + ry) / 2, (dz + rz) / 2);
+        alerts |= SubProbe((dx - rx) / 2, (dy - ry) / 2, (dz - rz) / 2);
+        alerts |= SubProbe((-dx + rx) / 2, (-dy + ry) / 2, (-dz + rz) / 2);
+        alerts |= SubProbe((-dx - rx) / 2, (-dy - ry) / 2, (-dz - rz) / 2);
+        g_SubPlayer.alerts |= alerts;
+    }
+#endif
     {
         s32 i;
         u32 state;
@@ -288,7 +337,70 @@ void SubMovePlayer(void) {
     }
 }
 
-#ifndef RETAIL_JP // the Japanese version does not look ahead
+#ifdef RETAIL_JP
+// The direction of a movement with two angles.
+void SubDirection(SVECTOR* rot, SVECTOR* dir) {
+    SubSinCos* pitch = &SUB_SINCOS_PAIR(rot->vx);
+    SubSinCos* yaw = &SUB_SINCOS_PAIR(rot->vy);
+    s32 pitchCos = pitch->cosine;
+    s32 x = pitchCos * yaw->sine;
+    s16 yawCos = yaw->cosine;
+
+    dir->vy = -pitch->sine;
+    dir->vx = x >> 12;
+    dir->vz = pitchCos * yawCos >> 12;
+}
+
+// Looks for a mine and the sea floor at one place near the submarine: x, y and z are the direction.
+s32 SubProbe(s32 x, s32 y, s32 z) {
+    s32 pos;
+    s32 index;
+    SubMapCell* cell;
+    s32 alerts;
+
+    x *= 64;
+    y *= 64;
+    z *= 64;
+    pos = g_SubPlayer.pos.vx;
+    x += pos;
+    y += g_SubPlayer.pos.vy;
+    pos = g_SubPlayer.pos.vz;
+    z += pos;
+    x >>= 12;
+    y >>= 12;
+    z >>= 12;
+    x = (x + SUB_SEA_HALF) / SUB_CELL_SIZE;
+    if (x < 0) {
+        x = 0;
+    }
+    if (x > SUB_MAP_SIDE - 1) {
+        x = SUB_MAP_SIDE - 1;
+    }
+    z = (SUB_SEA_HALF - z) / SUB_CELL_SIZE;
+    if (z < 0) {
+        z = 0;
+    }
+    if (z > SUB_MAP_SIDE - 1) {
+        z = SUB_MAP_SIDE - 1;
+    }
+    index = z * SUB_MAP_SIDE + x;
+    // Written as a sum, because the original has the number before the address of the table.
+    cell = (SubMapCell*)(index * sizeof(SubMapCell) + (u32)g_SubMapCells);
+    alerts = 0;
+    if (cell->flags & SUB_CELL_MINE) {
+        if (cell->flags & SUB_CELL_SONAR) {
+            if (!(cell->flags & SUB_CELL_EXPLODING) && SUB_AT_MINE(y, cell)) {
+                alerts = SUB_ALERT_MINE;
+            }
+        }
+    }
+    if (g_SubMapCells[index].floorY < y) {
+        alerts |= SUB_ALERT_FLOOR_NEAR;
+    }
+    return alerts;
+}
+
+#else // it looks at all places at once, and also ahead
 
 // A place around the submarine, and what the player is warned of when something is there.
 typedef struct {
