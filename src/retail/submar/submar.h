@@ -13,6 +13,7 @@
 #define SUB_MAP_SIDE 64
 #define SUB_MAP_CELLS (SUB_MAP_SIDE * SUB_MAP_SIDE)
 #define SUB_CELL_SIZE 64
+#define SUB_MISSIONS 6 // the story and the five levels of the Gold Saucer
 #define SUB_ENEMIES 12
 #define SUB_TUBES 4
 #define SUB_WAYPOINTS 128
@@ -63,7 +64,7 @@
 #define SUB_LAYER_FADE 19
 #define SUB_LAYERS 20
 
-// The sounds. Each of the four slots has its use: the sonar, the engines, the torpedoes and all that bursts or is fired.
+// The sounds. Each of the four slots has its use: the sonar, the engines, the torpedoes, and shots and bursts.
 #define SUB_SOUND_SONAR 0x195
 #define SUB_SOUND_FIRE 0x1D2
 #define SUB_SOUND_MINE 0x229
@@ -78,7 +79,7 @@
 // What the player is warned of. No code reads the "NEAR" bits of the enemies and the torpedoes.
 #ifdef RETAIL_JP
 #define SUB_ALERT_FLOOR_MASK 0x0003
-#define SUB_ALERT_FLOOR_HIT 0x0002
+#define SUB_ALERT_FLOOR_HIT 0x0002 // or the border of the sea
 #define SUB_ALERT_MINE 0x0004
 #define SUB_ALERT_ENEMY_NEAR 0x0100
 #define SUB_ALERT_TORPEDO_NEAR 0x0200
@@ -91,7 +92,7 @@
 #define SUB_ALERT_RIGHT 0x0008
 #define SUB_ALERT_FLOOR_MASK 0x0300
 #define SUB_ALERT_FLOOR_NEAR 0x0100
-#define SUB_ALERT_FLOOR_HIT 0x0200
+#define SUB_ALERT_FLOOR_HIT 0x0200 // or the border of the sea
 #define SUB_ALERT_MINE 0x0400
 #define SUB_ALERT_ENEMY_NEAR 0x1000
 #define SUB_ALERT_TORPEDO_NEAR 0x2000
@@ -508,7 +509,7 @@ typedef struct {
 extern SubFile g_SubMusicFiles[2];
 extern SubFile g_SubTextTim;
 extern SubFile g_SubGaugeTim;
-extern s32 g_SubLevelFiles[6 * 2]; // see SUB_FILE_LBA
+extern s32 g_SubLevelFiles[SUB_MISSIONS * 2]; // see SUB_FILE_LBA
 
 // The buttons of the pads. In the last one the direction buttons of the first pad repeat.
 extern u16 g_SubPadHeld;

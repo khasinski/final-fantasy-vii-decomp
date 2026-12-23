@@ -5,7 +5,6 @@
 
 // Makes the matrix of a model from its three angles and the view. Nothing in the module calls it.
 void SubRotInView(SVECTOR* rot, MATRIX* mat) {
-    s32 unused; // only takes its place on the stack, as in the original
     u32 entry;
     s32 value;
     s32 low;
@@ -95,7 +94,6 @@ typedef struct {
 void* SubDrawModel(void* pkt, SubModel* model) {
     ModelWork* work = MODEL_WORK;
     POLY_G3* poly = pkt;
-    s32 unused; // only takes its place on the stack, as in the original
     s32 i;
     s32 pointY;
     s32 pointZ;

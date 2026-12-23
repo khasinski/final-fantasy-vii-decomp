@@ -30,8 +30,8 @@ u16 SubMain(u8 mission) {
     s32 end;
 
     SetDispMask(0);
-    if (mission >= 6) {
-        g_SubMission = 5;
+    if (mission >= SUB_MISSIONS) {
+        g_SubMission = SUB_MISSIONS - 1;
     } else {
         g_SubMission = mission;
     }
@@ -57,8 +57,8 @@ u16 SubMain(u8 mission) {
         AkaoExec();
     }
 
-    // Loads the level, puts everything in its place and starts the clock, before the first picture. The Japanese version
-    // matches only with the block as a loop that runs once.
+    // Loads the level, puts everything in its place and starts the clock, before the first picture. The Japanese
+    // version matches only with the block as a loop that runs once.
     do {
         SubInitDraw();
         SubLoadLevel(g_SubMission);

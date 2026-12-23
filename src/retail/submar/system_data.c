@@ -30,7 +30,7 @@ SubFile g_SubGaugeTim = SUB_FILE(SEN003S, TIZ);
 SubFile g_SubTextTim = SUB_FILE(SEN013E, TIZ);
 SubFile g_SubGaugeTim = SUB_FILE(SEN003E, TIZ);
 #endif
-s32 g_SubLevelFiles[6 * 2] = {
+s32 g_SubLevelFiles[SUB_MISSIONS * 2] = {
     SUB_LEVEL(0), SUB_LEVEL(1), SUB_LEVEL(2), SUB_LEVEL(3), SUB_LEVEL(4), SUB_LEVEL(5),
 };
 

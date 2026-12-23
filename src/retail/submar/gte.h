@@ -25,6 +25,8 @@
 // Without waiting for the result of the last command.
 #define gte_rtpt_b() __asm__ volatile(".word 0x4A280030")
 #define gte_readflag_b(value) __asm__ volatile("cfc2 %0,$31" : "=r"(value))
+// With the waiting on both sides.
+#define gte_readflag_n(value) __asm__ volatile("nop; cfc2 %0,$31; nop" : "=r"(value))
 #define gte_stsxy3_b(xy0, xy1, xy2)                                                                \
     __asm__ volatile("swc2 $12,%0; swc2 $13,%1; swc2 $14,%2" : "=m"(xy0), "=m"(xy1), "=m"(xy2))
 #define gte_nclip_b() __asm__ volatile(".word 0x4B400006")

@@ -6,8 +6,6 @@
 // Makes the axes of the submarine from its three angles. The rotations are those of SubRotTorpedo.
 #ifdef RETAIL_JP
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
-    s32 unused;
-
     {
         u32 entry;
         u32 sine;
@@ -72,13 +70,12 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
 }
 #else
 // The later versions have every value of the three rotations in t4 to t6, where the Japanese one has the registers of
-// the compiler, as if the author had fixed them by hand in between.
+// the compiler. No asm macro explains that: with the rotations as asm the first load of the table and the stack frame
+// are lost, so the compiler itself loaded into t4. It also loads 0x1000 three times, where a free variable shares one.
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
     register u32 value __asm__("$12");
     register u32 cosine __asm__("$13");
     register u32 sine __asm__("$14");
-    s32 unused; // only takes its place on the stack, as in the original
-
     value = SUB_SINCOS(rot->vx);
     cosine = value >> 16;
     sine = value & 0xFFFF;
@@ -132,8 +129,8 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
 }
 #endif
 
-// Moves the submarine, keeps it between the surface and the floor, finds the place of the floor it
-// looks at and loads the tubes.
+// Moves the submarine and its searchlight, keeps it between the surface and the floor, finds the place of the floor it
+// looks at, lets it touch mines and loads the tubes.
 void SubMovePlayer(void) {
     s32 x, y, z;
     s32 floor;
@@ -160,7 +157,10 @@ void SubMovePlayer(void) {
     y = (y * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vy;
     z = (z * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vz;
     g_SubPlayer.alerts = 0;
-    floor = g_SubMapCells[(SUB_SEA_HALF - (z >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE + ((x >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE].floorY << 12;
+    floor = g_SubMapCells[(SUB_SEA_HALF - (z >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE +
+                          ((x >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE]
+                .floorY
+            << 12;
     minDepth = g_SubMinDepth;
     if (SUB_IS_BEYOND(x) || SUB_IS_BEYOND(z)) {
         g_SubPlayer.alerts = g_SubPlayer.alerts | SUB_ALERT_FLOOR_HIT;
@@ -216,7 +216,7 @@ void SubMovePlayer(void) {
         gte_ldir(x, dy, dz);
         dz = 0;
         x = 0;
-        height = 0x410000 - g_SubPlayer.pos.vy;
+        height = ((SUB_SEA_DEPTH + 16) << 12) - g_SubPlayer.pos.vy;
         dy = height >> 12;
         angle = -g_SubPlayer.moveRot.vx % 4096;
         if (angle > 0 && angle < 0x400) {
@@ -226,7 +226,7 @@ void SubMovePlayer(void) {
                 if (angle < 0x7FFF) {
                     gte_mtc2(angle, 8);
                     gte_gpf12();
-                    __asm__ volatile("nop; cfc2 %0,$31; nop" : "=r"(angle));
+                    gte_readflag_n(angle);
                     // Always true, but the original has the check.
                     if (((angle & 0xFFF) >> 12) == 0) {
                         gte_readmac(x, dy, dz);
@@ -570,7 +570,6 @@ void SubDrawPlayerDepth(void) {
 
 // Puts the player at the start of the level and moves the camera from afar to its place.
 void SubStartPlayer(SubPlayerStart* start) {
-    s32 unused; // only takes its place on the stack, as in the original
     SubCamPreset* preset;
     s32 src;
     s32 dst;

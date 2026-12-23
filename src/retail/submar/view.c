@@ -35,8 +35,6 @@ void SubUpdateView(void) {
 
 // Makes a rotation matrix from three angles with the table of sines and cosines of the executable.
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat) {
-    s32 unused; // only takes its place on the stack, as in the original
-
     {
         u32 entry;
         s32 sine;

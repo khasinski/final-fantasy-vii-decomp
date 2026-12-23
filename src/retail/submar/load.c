@@ -109,7 +109,7 @@ void SubLoadLevel(u8 mission) {
     u32 depth;
     u32 level;
 
-    if (mission < 6) {
+    if (mission < SUB_MISSIONS) {
         SystemLoadFileBySector(g_SubLevelFiles[mission * 2 + SUB_FILE_LBA],
                                g_SubLevelFiles[mission * 2 + SUB_FILE_SIZE], (u_long*)g_SubFloorDepths, NULL);
         while (SystemCdromReadChain() != 0) {
