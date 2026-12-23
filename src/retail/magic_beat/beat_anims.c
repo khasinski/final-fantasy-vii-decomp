@@ -31,7 +31,7 @@ SPRITE_ANIM(4) g_BeatSparkAnim = {
 };
 
 // g_MagicSmokeA of the code
-static SPRITE_ANIM(10) s_SmokeAAnim = {
+SPRITE_ANIM(10) g_MagicSmokeA = {
     SPRITE_ANIM_MARK, 10, {
         SPRITE_CELL(32, 0, 0, 4, PAGE(1, 768, 0), PALETTE(2)),
         SPRITE_CELL(32, 0, 1, 4, PAGE(1, 768, 0), PALETTE(2)),
@@ -47,7 +47,7 @@ static SPRITE_ANIM(10) s_SmokeAAnim = {
 };
 
 // g_MagicSmokeB of the code
-static SPRITE_ANIM(10) s_SmokeBAnim = {
+SPRITE_ANIM(10) g_MagicSmokeB = {
     SPRITE_ANIM_MARK, 10, {
         SPRITE_CELL(32, 0, 4, 4, PAGE(1, 768, 0), PALETTE(3)),
         SPRITE_CELL(32, 0, 5, 4, PAGE(1, 768, 0), PALETTE(3)),

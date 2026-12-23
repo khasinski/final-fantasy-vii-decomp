@@ -34,7 +34,7 @@ SPRITE_ANIM(8) g_BrandSmokeAAnim = {
 };
 
 // g_MagicSmokeB of the code
-static SPRITE_ANIM(8) s_SmokeBAnim = {
+SPRITE_ANIM(8) g_MagicSmokeB = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(SPRITE_FLIP_U, -16, -16, 48, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
         SPRITE_FRAME(SPRITE_FLIP_U, -16, -16, 80, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
