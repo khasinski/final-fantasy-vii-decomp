@@ -1,10 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "atomic.h"
 
+#define BOLT_FRAMES 48
+#define LARGE_PUFF 4 // the kind that is drawn twice as large
+
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[5];
 extern SpriteRenderDesc g_MagicBolt;
-extern s16 g_MagicBoltOrder[48];
+extern s16 g_MagicBoltOrder[BOLT_FRAMES];
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
@@ -31,10 +34,11 @@ void MagicSetSpriteMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     SetTransMatrix(&matrix);
 }
 
+// The smoke of the bursts on the target.
 void MagicDrawPuff(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
 
-    BattleSetBillboardMatrix(&effect->pos, effect->kind == 4 ? 0x4000 : 0x2000, 0);
+    BattleSetBillboardMatrix(&effect->pos, effect->kind == LARGE_PUFF ? 0x4000 : 0x2000, 0);
     g_MagicPuff.frameIndex = effect->frame;
     g_MagicPuff.frames = g_MagicPuffFrames[effect->kind];
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -45,6 +49,7 @@ void MagicDrawPuff(void) {
     }
 }
 
+// The bolt from the light at the ball to the target, as long as the way.
 void MagicDrawBolt(void) {
     VECTOR scale;
     VECTOR unused0; // the original reserves this space
@@ -67,7 +72,7 @@ void MagicDrawBolt(void) {
     g_MagicBolt.frameIndex = g_MagicBoltOrder[effect->frame];
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (++effect->frame == 48) {
+        if (++effect->frame == BOLT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
