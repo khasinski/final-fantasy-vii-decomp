@@ -26,10 +26,10 @@ void ChocoboEditFieldVariables(void) {
             if (selected == i) {
                 SysMenuDrawDigitsWithoutLeadingZeroes(
                     (selected / EDITOR_ROWS) * 32, (selected & (EDITOR_ROWS - 1)) * 12 + 16,
-                    Savemap.memory_bank_3[selected], 4, 2);
+                    Savemap.memory_bank_3[selected], 4, TEXT_RED);
             } else {
                 SysMenuDrawDigitsWithoutLeadingZeroes(
-                    (i / EDITOR_ROWS) * 32, (i & (EDITOR_ROWS - 1)) * 12 + 16, Savemap.memory_bank_3[i], 4, 7);
+                    (i / EDITOR_ROWS) * 32, (i & (EDITOR_ROWS - 1)) * 12 + 16, Savemap.memory_bank_3[i], 4, TEXT_WHITE);
             }
         }
         g_ChocoboButtons = InputReadPadsRaw();
