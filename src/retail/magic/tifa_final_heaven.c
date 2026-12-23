@@ -11,16 +11,11 @@ typedef struct {
 } MagicActorState;
 
 extern MagicActorState g_BattleActorStates[];
-extern u8 g_BattleMenuLocked;
-extern SVECTOR g_MagicTifaChargePos;
-extern SVECTOR g_MagicCasterPos;
 extern SVECTOR g_MagicDashStep;
 extern RECT g_MagicGroundArea;
 extern s32 g_MagicRockSizes[ROCK_MODELS];
 extern s32 g_MagicRockScales[ROCK_MODELS];
-extern u_long g_MagicTexture[];
 
-void MagicBuildCircle(s32 count, s32 radius);
 void MagicRenderGround(RECT* source, RECT* area);
 void MagicDrawChargeLine(void);
 void MagicDrawDebrisRock(void);
@@ -41,7 +36,7 @@ void MagicTifaFinalHeaven(void) {
     TifaBlastEffect* effect;
     TifaEffect* added;
     TifaEffect* burst;
-    TifaVramEvent* event;
+    LoadFileEvent* event;
     s32 i;
     s32 value;
     s32 spread;
@@ -111,9 +106,9 @@ void MagicTifaFinalHeaven(void) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
         g_MagicDashStep.vx = (effect->pos.vx - g_MagicCasterPos.vx) / 3;
         g_MagicDashStep.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 3;
-        event = (TifaVramEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->mode = 0x1A;
-        event->data = g_MagicTexture;
+        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->file = 0x1A;
+        event->buffer = g_MagicTexture;
     }
     if (effect->frame >= 68 && effect->frame < 71) {
         g_MagicBurstPos = g_MagicTifaChargePos;

@@ -1,22 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 pad0E[5];
-    s16 palette;
-    s16 duration;
-    s16 pad1C[2];
-} MagicSpriteEffect;
-
-extern MagicSpriteEffect g_BattleEffectSlots[];
+extern TifaHitEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicBlast;
 
 void MagicDrawBlast(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    TifaHitEffect* effect = CURRENT_EFFECT;
 
     g_MagicBlast.frameIndex = effect->frame | 0x8000;
     g_MagicBlast.clutBias = effect->palette << 6;

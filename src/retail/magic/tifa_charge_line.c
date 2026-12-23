@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
-extern SVECTOR g_MagicTifaChargePos;
-
 // A streak that flies into the charging fist and shrinks on the way.
 void MagicDrawChargeLine(void) {
     VECTOR dir;

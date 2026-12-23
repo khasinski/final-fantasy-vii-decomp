@@ -21,12 +21,8 @@ typedef struct {
 } TifaTargetEffect;
 
 extern TifaTargetEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicTargetHome;
 extern SVECTOR g_MagicTargetHomeRot;
 extern u8 g_MagicTargetFlags;
-extern SVECTOR g_MagicTargetHead;
-extern SVECTOR g_MagicTargetFeet;
-extern SVECTOR g_MagicTifaChargePos;
 extern SVECTOR g_MagicTargetMove; // pad: the target falls over the other way; Final Heaven has its height in vy
 extern s32 g_MagicLinkedModels[10];
 extern s32 g_MagicLinkedCount;

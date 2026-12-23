@@ -3,27 +3,8 @@
 
 #include "tifa.h"
 
-// Bones of Tifa
-#define TIFA_BODY 1
-#define TIFA_HIP 16
-#define TIFA_FOOT 23
-#define TIFA_HAND 32
-
 #define SPARK_COUNT 100
 #define SPARKS ((TifaSpark*)g_MagicTexEnd)
-
-// What the updates of the attacks and the effects that they start keep in a slot.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 pad0E[3];
-    s16 target;
-    s16 pad16;
-    s16 palette;
-    s16 pad1A[3];
-} TifaHitEffect;
 
 // Draws a trail of three lines of points: two edges and the middle. The effect ends when no points are left.
 typedef struct {
@@ -72,22 +53,6 @@ typedef struct {
     s16 follow;
 } TifaRayEffect;
 
-// A model or a picture that grows and fades.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 scaleVel;
-    s16 rotY;
-    s16 rotYVel;
-    s16 target;
-    s16 pad16;
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaBlastEffect;
-
 // A streak that flies into the charging fist.
 typedef struct {
     s16 startFrame;
@@ -103,22 +68,6 @@ typedef struct {
     s16 pad1C[2];
 } TifaChargeLineEffect;
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos; // pad: the angle of the shadow
-    s16 rotX;
-    s16 velY;
-    s16 rotZ;
-    s16 accelY;
-    s16 scale;
-    s16 rotXVel;
-    s16 model;
-    s16 rotZVel;
-    s16 duration;
-    s16 fadeStart;
-} TifaRockEffect;
-
 typedef union {
     TifaHitEffect hit;
     TifaSparkEffect sparks;
@@ -126,7 +75,7 @@ typedef union {
     TifaTrailEffect trail;
     TifaBlastEffect blast;
     TifaChargeLineEffect line;
-    TifaRockEffect rock;
+    TifaDebrisEffect rock;
 } TifaEffect;
 
 extern TifaEffect g_BattleEffectSlots[];

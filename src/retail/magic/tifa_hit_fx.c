@@ -1,18 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 pad0E[5];
-    s16 palette;
-    s16 pad1A[3];
-} TifaHitEffect;
-
 extern TifaHitEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
 extern SpriteRenderDesc g_MagicHitBurstA;
 extern SpriteRenderDesc g_MagicHitBurstB;
 
@@ -22,9 +11,9 @@ void MagicSpawnHandSparkles(s32 rightHand) {
     SVECTOR pos;
 
     if (rightHand != 0) {
-        BattleGetPartPosition(g_MagicCaster, 0x17, &pos);
+        BattleGetPartPosition(g_MagicCaster, TIFA_FOOT, &pos);
     } else {
-        BattleGetPartPosition(g_MagicCaster, 0x10, &pos);
+        BattleGetPartPosition(g_MagicCaster, TIFA_HIP, &pos);
     }
     BattleSpawnSparkleEffect(&pos, 0x1000, 0x1000);
     pos.vx += (rand() % 100) - 50;

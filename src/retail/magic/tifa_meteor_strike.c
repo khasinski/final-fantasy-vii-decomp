@@ -1,27 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale; // of the whole sequence: the size of the impact
-    s16 scaleVel;
-    s16 rotY;
-    s16 rotYVel; // of a shockwave: how slowly it stops
-    s16 target;
-    s16 clut;
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaMeteorStrikeEffect;
+extern TifaBlastEffect g_BattleEffectSlots[];
 
-extern TifaMeteorStrikeEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicTifaChargePos;
-extern SVECTOR g_MagicTargetHome;
-
-void BattleSpawnPartFlickerEffect(s32 actor);
-void MagicSpawnHandSparkles(s32 rightHand);
 void MagicTifaCarryTarget(void);
 void MagicDrawDolphinJet(void);
 void MagicDrawWaterSpiral(void);
@@ -30,8 +11,8 @@ void MagicDrawShockwaveDamped(void);
 
 // Meteor Strike: Tifa carries the target up and throws it down; a jet and waves rise where it hits the ground.
 void MagicTifaMeteorStrike(void) {
-    TifaMeteorStrikeEffect* effect;
-    TifaMeteorStrikeEffect* spawned;
+    TifaBlastEffect* effect;
+    TifaBlastEffect* spawned;
     s32 size;
 
     if (g_BattlePaused) {

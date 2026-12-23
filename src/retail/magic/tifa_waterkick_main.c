@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
-extern s32 g_MagicTargetMask;
-
 // Waterkick: the kick with its trail, the hit and the sparks.
 void MagicTifaWaterkick(void) {
     TifaHitEffect* effect;

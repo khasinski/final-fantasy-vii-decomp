@@ -7,18 +7,13 @@ extern VECTOR g_MagicTargetToCasterDir;
 extern VECTOR g_MagicTargetBody;
 extern VECTOR g_MagicTargetBodyDir;
 extern VECTOR g_MagicThrowAxis;
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
-
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 // The point between Tifa's arms where she holds the target.
 #define UPDATE_HOLD_POS(point)                                                                                         \
     (point).vx = 0;                                                                                                    \
     (point).vy = 0;                                                                                                    \
     (point).vz = -100;                                                                                                 \
-    MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[32].m, &(point), &g_MagicTifaChargePos);         \
+    MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &(point), &g_MagicTifaChargePos);  \
     BattleGetPartPosition(g_MagicCaster, 28, &(point));                                                                \
     g_MagicTifaChargePos.vx += ((point).vx - g_MagicTifaChargePos.vx) / 4;                                             \
     g_MagicTifaChargePos.vy += ((point).vy - g_MagicTifaChargePos.vy) / 4;                                             \
