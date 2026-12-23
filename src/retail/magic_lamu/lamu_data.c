@@ -4,6 +4,7 @@
 #define CAM_NO_PROJECTION
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
+#include "../magic/lamu.h"
 
 extern SVECTOR g_LamuStaffVertex[];
 extern SpriteAnim g_LamuArcAnim;
@@ -99,8 +100,8 @@ ModelRenderDesc g_MagicStone = {g_LamuStoneModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0
 SpriteRenderDesc g_MagicSpark = {&g_LamuSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicGround = {g_LamuGroundModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicGroundMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
-SVECTOR* g_MagicGroundShapes[4] = {g_LamuGroundShape1, g_LamuGroundShape2, g_LamuGroundShape3, g_LamuGroundShape4};
-s16 g_MagicGroundTimes[8] = {15, 5, 0, 0, 15, 5, 15, 119};
+SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2] = {g_LamuGroundShape1, g_LamuGroundShape2, g_LamuGroundShape3, g_LamuGroundShape4};
+s16 g_MagicGroundTimes[GROUND_STEP_COUNT] = {15, 5, 0, 0, 15, 5, 15, 119};
 SpriteRenderDesc g_MagicOrb = {&g_MagicOrbFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicCorona = {&g_LamuArcAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 BattleSpriteDesc g_MagicHalo = {

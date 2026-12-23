@@ -19,7 +19,7 @@ extern SpriteAnim g_SivaSparkleAnim;
 extern s32 g_SivaSnowflakeModel[];
 extern SpriteAnim g_SivaBurstAnim;
 
-s32* g_MagicIceModels[4] = {g_SivaIceModel, g_SivaIceModel2, g_SivaIceModel3, g_SivaIceModel4};
+s32* g_MagicIceModels[ICE_COUNT] = {g_SivaIceModel, g_SivaIceModel2, g_SivaIceModel3, g_SivaIceModel4};
 SVECTOR g_MagicSceneRotation = {0, 0, 0};
 MATRIX g_MagicScene = {0};
 MATRIX g_MagicSpriteMatrix = {0};
@@ -112,7 +112,7 @@ ModelRenderDesc g_MagicSnowflake = {g_SivaSnowflakeModel, MODEL_DEPTH_CUE, 0, 0,
 IceWork* g_MagicSnowflakeWork = (IceWork*)getScratchAddr(0);
 s32 g_MagicSnowflakeCursor = 0;
 RotationWork* g_MagicReleaseWork = (RotationWork*)getScratchAddr(0);
-SVECTOR g_MagicIcePositions[4] = {{0, 0, 3000}, {2500, 0, 2500}, {-3000, 0, 2000}, {4800, 0, 1200}};
+SVECTOR g_MagicIcePositions[ICE_COUNT] = {{0, 0, 3000}, {2500, 0, 2500}, {-3000, 0, 2000}, {4800, 0, 1200}};
 FaceWork* g_MagicFaceWork = (FaceWork*)getScratchAddr(192);
 // not used
 FaceWork* g_MagicUnusedFaceWork = (FaceWork*)getScratchAddr(192);

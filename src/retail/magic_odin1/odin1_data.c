@@ -3,6 +3,16 @@
 #define CAM_NO_PROJECTION
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
+#include "../magic/effect_prims.h"
+
+typedef struct MagicBandWork MagicBandWork;
+typedef struct MagicBeamWork MagicBeamWork;
+typedef struct MagicParticle MagicParticle;
+typedef struct MagicRainWork MagicRainWork;
+typedef struct MagicSmokeWork MagicSmokeWork;
+typedef struct MagicSpearWork MagicSpearWork;
+typedef struct MagicSpriteWork MagicSpriteWork;
+typedef struct MagicSwirlWork MagicSwirlWork;
 
 extern u8 g_Odin1Texture[];
 extern SpriteAnim g_Odin1UnusedCloudAnim;
@@ -17,8 +27,8 @@ extern SpriteAnim g_Odin1SplashFrames; // g_MagicSplashFrames of the code
 extern s32 g_Odin1SpearModel[];
 extern s32 g_Odin1SpearShineModel[];
 
-void* g_MagicSpriteWork = (void*)getScratchAddr(0);
-void* g_MagicBandWork = (void*)getScratchAddr(0);
+MagicSpriteWork* g_MagicSpriteWork = (MagicSpriteWork*)getScratchAddr(0);
+MagicBandWork* g_MagicBandWork = (MagicBandWork*)getScratchAddr(0);
 s16 g_MagicCameraNear[] = {
     CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
     CAM_SET_POS(CAM_EYE, -3000, -1000, 8000),
@@ -117,23 +127,23 @@ s16 g_MagicCameraFar[] = {
     CAM_HOLD(CAM_EYE, 30),
     CAM_END,
 };
-void* g_MagicParticles = g_Odin1Texture;
+MagicParticle* g_MagicParticles = (MagicParticle*)g_Odin1Texture;
 MATRIX g_MagicSpriteMatrix = {0};
 // not used
 SpriteRenderDesc g_MagicUnusedCloud = {&g_Odin1UnusedCloudAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 // not used
 MATRIX g_MagicUnusedCloudMatrix = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
-void* g_MagicRainWork = (void*)getScratchAddr(0);
+MagicRainWork* g_MagicRainWork = (MagicRainWork*)getScratchAddr(0);
 s32 g_MagicRainNext = 0;
 SpriteRenderDesc g_MagicSwirl = {&g_Odin1SmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicSwirlMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
-void* g_MagicSwirlWork = (void*)getScratchAddr(0);
+MagicSwirlWork* g_MagicSwirlWork = (MagicSwirlWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicMist = {&g_Odin1SmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicMistMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
-void* g_MagicMistWork = (void*)getScratchAddr(0);
+MagicSmokeWork* g_MagicMistWork = (MagicSmokeWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicDust = {&g_Odin1SmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicDustMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
-void* g_MagicDustWork = (void*)getScratchAddr(0);
+MagicSmokeWork* g_MagicDustWork = (MagicSmokeWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicShell = {g_Odin1ShellModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicCore = {
     g_Odin1CoreModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
@@ -141,8 +151,8 @@ ModelRenderDesc g_MagicCore = {
 MATRIX g_MagicShellMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, -20000, 0}};
 MATRIX g_MagicCoreMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {-100, -19850, 0}};
 TILE g_MagicMorphFlash[2] = {
-    {0x03000000, 64, 192, 255, 0x60, 0, 0, 320, 166},
-    {0x03000000, 64, 192, 255, 0x60, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 64, 192, 255, PRIM_TILE, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 64, 192, 255, PRIM_TILE, 0, 0, 320, 166},
 };
 CVECTOR g_MagicMorphFlashColor = {0, 0, 0, 0};
 // not used
@@ -160,12 +170,15 @@ ModelRenderDesc g_MagicSky = {
 MATRIX g_MagicSkyMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -2000, -3000}};
 MATRIX* g_MagicSkyView = (MATRIX*)getScratchAddr(0);
 SVECTOR g_MagicBladeCorners[4] = {{2000, 0, -100}, {2000, 0, 100}, {4000, 0, -300}, {4000, 0, 300}};
-void* g_MagicBladeWork = (void*)getScratchAddr(0);
+MagicBeamWork* g_MagicBladeWork = (MagicBeamWork*)getScratchAddr(0);
 SVECTOR g_MagicRayCorners[3] = {{0, 0, 0}, {3000, 0, -300}, {3000, 0, 300}};
-void* g_MagicRayWork = (void*)getScratchAddr(0);
+MagicBeamWork* g_MagicRayWork = (MagicBeamWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSplash = {&g_Odin1SplashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicFlashFrames[8] = {20, 43, 80, 83, 105, 150, 196, -1};
-TILE g_MagicFlashTiles[2] = {{0x03000000, 0, 0, 0, 0x62, 0, 0, 320, 166}, {0x03000000, 0, 0, 0, 0x62, 0, 0, 320, 166}};
+TILE g_MagicFlashTiles[2] = {
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+};
 s32 g_MagicFlashBuffer = 0;
 s32 g_MagicFlashLevel = 0;
 ModelRenderDesc g_MagicSpear = {g_Odin1SpearModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
@@ -177,7 +190,7 @@ MATRIX g_MagicSpearOffset = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {
 SVECTOR g_MagicSpearEnds[2] = {{0, -2515, 0}, {0, 2681, 0}};
 s32 g_MagicSpearTrailStep = 0;
 s32 g_MagicSpearHasTrail = 0;
-void* g_MagicSpearWork = (void*)getScratchAddr(0);
+MagicSpearWork* g_MagicSpearWork = (MagicSpearWork*)getScratchAddr(0);
 SVECTOR g_MagicRiderPos = {0, -1000, -3000};
 SVECTOR* g_MagicRiderWork = (SVECTOR*)getScratchAddr(0);
 SVECTOR g_MagicSparkPos[4] = {{-200, 0, 3200}, {200, -200, 3400}, {-250, -400, 3500}, {50, -600, 3600}};

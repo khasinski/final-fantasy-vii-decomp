@@ -2,6 +2,7 @@
 // Animations, descriptors and settings of the effect tbreath.
 #if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has tbreath_data_jp.c
 #include "../magic/effect_data.h"
+#include "../magic/tbreath.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 481 + (row))
@@ -152,7 +153,7 @@ ModelRenderDesc g_MagicPillar = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAG
 SpriteRenderDesc g_MagicPillarGlow = {(SpriteAnim*)&s_PillarGlowAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicSpark = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicSparkAnims[2] = {(SpriteAnim*)&s_SparkAnim0, (SpriteAnim*)&s_SparkAnim1};
-s16 g_MagicSparkPictures[28] = {
+s16 g_MagicSparkPictures[PILLAR_FRAMES] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 };
 ModelRenderDesc g_MagicBall = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};

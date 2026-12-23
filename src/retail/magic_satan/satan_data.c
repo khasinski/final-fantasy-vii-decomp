@@ -7,7 +7,7 @@
 
 extern SpriteAnim g_SatanTrailAnim;
 
-SatanPath g_MagicPaths[8] = {
+SatanPath g_MagicPaths[SATAN_SPIRITS] = {
     {0, {0, -200, -2200}, {-400, -2000, 1800}, {100, 0, 1100}, {-800, -200, -2300}, 174, 500, 98},
     {1, {400, -220, -2200}, {1000, -2300, 2400}, {-120, 0, 1400}, {800, -220, -2400}, 184, 520, 104},
     {5, {-300, -210, -2400}, {-600, -1100, 3500}, {-300, 0, 1700}, {-1200, -180, -2600}, 160, 540, 92},
@@ -35,7 +35,7 @@ s16 g_MagicCameraScript[] = {
 };
 SpriteRenderDesc g_MagicTrailSprite = {&g_SatanTrailAnim, {128, 128, 128, SPRITE_POLY}};
 POLY_FT4 g_MagicGroundShade = {
-    PRIM_LENGTH(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 255, 255, 0, 192, 0, 255, 255, TPAGE(2, 1, 768, 0), 0, 256,
+    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 255, 255, 0, 192, 0, 255, 255, TPAGE(2, 1, 768, 0), 0, 256,
     255, 255, 0, 192, 256, 255, 255,
 };
 POLY_F4 g_MagicGroundClear = {PRIM_LENGTH(5), 0, 0, 0, PRIM_POLY_F4, 0, 0, 192, 0, 0, 256, 192, 256};

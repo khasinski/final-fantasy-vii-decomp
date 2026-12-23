@@ -6,7 +6,6 @@
 #define MATRIX_WORK ((MATRIX*)0x1F800000)
 
 #define GROUND_VERTEX_COUNT 136
-#define GROUND_STEP_COUNT 8 // rests and moves in turn
 #define DISC_SEGMENTS 16
 #define DISC_RADIUS 1600
 
@@ -20,8 +19,6 @@ extern ModelRenderDesc g_MagicStone;
 extern SpriteRenderDesc g_MagicSpark;
 extern ModelRenderDesc g_MagicGround;
 extern MATRIX g_MagicGroundMatrix;
-extern SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2];
-extern s16 g_MagicGroundTimes[GROUND_STEP_COUNT];
 extern SpriteRenderDesc g_MagicOrb;
 extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
 extern SVECTOR g_BattleCameraPos;

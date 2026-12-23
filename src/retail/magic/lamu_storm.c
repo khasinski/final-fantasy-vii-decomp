@@ -6,7 +6,6 @@
 #define MATRIX_WORK ((MATRIX*)0x1F800000)
 
 #define GROUND_VERTEX_COUNT 136
-#define GROUND_STEP_COUNT 8 // rests and moves in turn
 
 typedef struct {
     s16 pad0[2];

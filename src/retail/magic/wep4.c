@@ -2,12 +2,10 @@
 #include "wep4.h"
 #include <psxsdk/inline_c.h>
 
-
 // The ground sprays dust and light, breaks open and throws rocks and the targets up.
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
 extern SVECTOR g_MagicSavedRot[NUM_BATTLE_ACTOR];
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
-extern s32* g_MagicRockModels[ROCK_KINDS];
 extern s32 g_MagicRingModel[];
 
 // The highest and lowest bones of a model.

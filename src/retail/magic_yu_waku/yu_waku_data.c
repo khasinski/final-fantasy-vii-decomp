@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect yu_waku.
 #include "../magic/effect_data.h"
+#include "../magic/yu_waku.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 481 + (row))
@@ -81,14 +82,14 @@ static SPRITE_ANIM(16) s_SparkAnim = {
 
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {64, 64, 64, SPRITE_POLY}};
 SpriteRenderDesc g_MagicBubble = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicBubbleFrames[4] = {
+SpriteAnim* g_MagicBubbleFrames[KIND_COUNT] = {
     (SpriteAnim*)&s_BubbleAnim0,
     (SpriteAnim*)&s_BubbleAnim1,
     (SpriteAnim*)&s_BubbleAnim2,
     (SpriteAnim*)&s_BubbleAnim3,
 };
 SpriteRenderDesc g_MagicDrop = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicDropFrames[4] = {
+SpriteAnim* g_MagicDropFrames[KIND_COUNT] = {
     (SpriteAnim*)&s_BubbleAnim0,
     (SpriteAnim*)&s_BubbleAnim1,
     (SpriteAnim*)&s_BubbleAnim2,

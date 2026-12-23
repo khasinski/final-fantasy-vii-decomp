@@ -125,15 +125,15 @@ TILE g_MagicUnusedTiles[2] = {
     {PRIM_LENGTH(3), 255, 255, 255, PRIM_TILE, 0, 0, 320, 0},
 };
 POLY_G4 g_MagicSkyUpper[2] = {
-    {PRIM_LENGTH(8), 0, 0, 0, 0x38 | PRIM_TRANS, 0, 0, 0, 0, 0, 0, 320, 0, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0,
+    {PRIM_LENGTH(8), 0, 0, 0, PRIM_POLY_G4 | PRIM_TRANS, 0, 0, 0, 0, 0, 0, 320, 0, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0,
         320, 0},
-    {PRIM_LENGTH(8), 0, 0, 0, 0x38 | PRIM_TRANS, 0, 0, 0, 0, 0, 0, 320, 0, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0,
+    {PRIM_LENGTH(8), 0, 0, 0, PRIM_POLY_G4 | PRIM_TRANS, 0, 0, 0, 0, 0, 0, 320, 0, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0,
         320, 0},
 };
 POLY_G4 g_MagicSkyLower[2] = {
-    {PRIM_LENGTH(8), 255, 255, 255, 0x38 | PRIM_TRANS, 0, 0, 255, 255, 255, 0, 320, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    {PRIM_LENGTH(8), 255, 255, 255, PRIM_POLY_G4 | PRIM_TRANS, 0, 0, 255, 255, 255, 0, 320, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         320, 0},
-    {PRIM_LENGTH(8), 255, 255, 255, 0x38 | PRIM_TRANS, 0, 0, 255, 255, 255, 0, 320, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    {PRIM_LENGTH(8), 255, 255, 255, PRIM_POLY_G4 | PRIM_TRANS, 0, 0, 255, 255, 255, 0, 320, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         320, 0},
 };
 CVECTOR g_MagicSkyColor = {0, 32, 128, 0};

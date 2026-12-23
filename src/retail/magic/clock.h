@@ -20,8 +20,11 @@ typedef struct {
     s16 pad;
 } MagicClockEffect;
 
+#define HAND_IMAGES 4
 #define CLOCK_DESC ((ModelRenderDesc*)0x1F800000) // scratchpad
 
 extern MagicClockEffect g_BattleEffectSlots[];
+extern s16 g_MagicClockTrailAngles[HAND_IMAGES];
+extern s16 g_MagicClockTrailFades[HAND_IMAGES];
 
 #endif

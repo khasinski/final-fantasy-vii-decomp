@@ -19,16 +19,13 @@ typedef struct {
 #define HEART_FRAMES 40
 #define PATH_FRAMES 60
 #define SPARK_COUNT 16
-#define KIND_COUNT 4
 
 extern MagicCharmEffect g_BattleEffectSlots[];
 extern s32 g_MagicHeartOutline[];
 extern s32 g_MagicSparkFrameCount;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicBubble;
-extern SpriteAnim* g_MagicBubbleFrames[KIND_COUNT];
 extern SpriteRenderDesc g_MagicDrop;
-extern SpriteAnim* g_MagicDropFrames[KIND_COUNT];
 extern ModelRenderDesc g_MagicHeart;
 extern s32* g_MagicHeartModels[7];
 extern s16 g_MagicFlashLevel;

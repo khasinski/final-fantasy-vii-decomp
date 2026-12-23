@@ -43,7 +43,7 @@ SVECTOR g_MagicAngles = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 POLY_FT4 g_MagicBgPoly = {
-    PRIM_LENGTH(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(2, 1, 0, 256), 0, 0, 127,
+    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(2, 1, 0, 256), 0, 0, 127,
     224, 0, 0, 0, 127, 224,
 };
 s16 g_MagicCameraScript[] = {
@@ -182,7 +182,7 @@ TILE g_MagicSkyTiles[2] = {
     {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
     {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
 };
-CVECTOR g_MagicSkyColor = {0, 0, 0, 98};
+CVECTOR g_MagicSkyColor = {0, 0, 0, PRIM_TILE | PRIM_TRANS};
 s32 g_MagicSkyFlip = 0;
 SVECTOR g_MagicFlarePosA = {-400, -4400, 400};
 SVECTOR g_MagicFlarePosB = {400, -4400, 400};

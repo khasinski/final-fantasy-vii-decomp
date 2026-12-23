@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "yami.h"
 
-#define OPEN_FRAMES 10
 #define BREATH_PUFFS 12
 #define DUST_COUNT 10
 #define BURST_PUFFS 16
@@ -9,7 +8,6 @@
 
 extern VECTOR g_MagicMouthScale;
 extern ModelRenderDesc g_MagicMouth;
-extern s32* g_MagicMouthModels[OPEN_FRAMES];
 extern SpriteRenderDesc g_MagicOrb;
 extern s32 g_MagicOrbFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicBreath;

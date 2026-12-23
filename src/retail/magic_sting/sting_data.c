@@ -3,6 +3,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
+#include "../magic/sting.h"
 
 #define PAGE TPAGE(1, 1, 768, 0)
 #define PALETTE(row) getClut(768, 255 + (row))
@@ -35,7 +36,7 @@ SVECTOR g_MagicSceneAngles = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 POLY_FT4 g_MagicBgPoly = {
-    PRIM_LENGTH(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(0, 0, 0, 256), 0, 0, 127,
+    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(0, 0, 0, 256), 0, 0, 127,
     224, 0, 0, 0, 127, 224,
 };
 s16 g_MagicCameraScript[] = {
@@ -65,7 +66,7 @@ VECTOR g_MagicSwirlDustScale = {0x1000, 0x1000, 0xD00};
 ModelRenderDesc g_MagicSwirl = {g_MagicSwirlModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0};
 // the shape that the model has at first, not read
 SVECTOR* g_MagicSwirlFirstShape = g_StingSwirlFirstShape;
-SVECTOR* g_MagicSwirlShapes[7] = {
+SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1] = {
     g_StingSwirlShape, g_StingSwirlShape2, g_StingSwirlShape3, g_StingSwirlShape4, g_StingSwirlShape5,
     g_StingSwirlShape6, g_StingSwirlShape7,
 };

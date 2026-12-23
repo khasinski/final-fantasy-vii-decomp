@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect yami.
 #include "../magic/effect_data.h"
+#include "../magic/yami.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
@@ -54,7 +55,7 @@ VECTOR g_MagicMouthScale = {0xC00, 0xC00, 0xC00};
 ModelRenderDesc g_MagicMouth = {0, MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicOrb = {(SpriteAnim*)&s_OrbAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicBreath = {(SpriteAnim*)&s_BreathAnim, {128, 128, 128, SPRITE_POLY}};
-s32* g_MagicMouthModels[10] = {
+s32* g_MagicMouthModels[OPEN_FRAMES] = {
     g_YamiMouthModel, g_YamiMouthModel2, g_YamiMouthModel3, g_YamiMouthModel4, g_YamiMouthModel5, g_YamiMouthModel6,
     g_YamiMouthModel7, g_YamiMouthModel8, g_YamiMouthModel9, g_YamiMouthModel10,
 };
