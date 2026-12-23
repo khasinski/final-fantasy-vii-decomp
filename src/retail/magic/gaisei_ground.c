@@ -236,7 +236,7 @@ void MagicShakeCamera(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MATRIX unused;
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* child;
@@ -290,7 +290,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEnqueueLoadImage(&g_MagicPicture, g_MagicPictureArea);
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster;
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
     BattleEntityGetCenter(targets, &g_MagicCenter);

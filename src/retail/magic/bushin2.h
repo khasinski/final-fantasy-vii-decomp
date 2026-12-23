@@ -67,7 +67,6 @@ extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern s16 g_MagicDropIndex;
 extern s16 g_MagicDone;
 extern s16 g_MagicCaster;
-extern void* g_BattlePrim;
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern u8 g_BattleMenuLocked;
 

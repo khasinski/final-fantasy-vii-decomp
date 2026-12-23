@@ -8,6 +8,7 @@ extern CVECTOR g_MagicVeilColor;
 extern s16 g_MagicVeilLevel;
 extern s16 g_BattleReflectTargetMask;
 
+// The statement macro ends a scheduling region: a plain assignment or an inline function gives one instruction less.
 #define SET_VEIL_LEVEL(level)                                                                                          \
     do {                                                                                                               \
         g_MagicVeilLevel = level;                                                                                      \

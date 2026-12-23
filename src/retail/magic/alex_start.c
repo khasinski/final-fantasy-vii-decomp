@@ -20,8 +20,8 @@ void MagicStart(s32 targets, s32 caster) {
         g_MagicScene.t[2] = center.vz - 5000;
     }
     RotMatrixYXZ(&g_MagicSceneRotation, &g_MagicScene);
-    MagicSubReset200();
-    BattleEffectRegister(MagicUpdateSubEffects200);
+    MagicClearSubEffects();
+    BattleEffectRegister(MagicUpdateSubEffects);
     if (rand() & 0x100) {
         MagicSpawnCamera(g_MagicCameraNear, &g_MagicScene, caster);
     } else {

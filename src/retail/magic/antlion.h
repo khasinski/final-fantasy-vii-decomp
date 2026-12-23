@@ -59,7 +59,6 @@ extern s32 g_dbIndex;
 extern DB g_db[2];
 extern void* g_BattleStageFirstPart;
 extern u8 g_BattleMenuLocked;
-extern void* g_BattlePrim;
 
 extern SVECTOR g_MagicPitRot;
 extern MATRIX g_MagicPlace;

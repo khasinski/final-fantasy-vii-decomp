@@ -16,7 +16,7 @@ extern u16 g_MagicDrawOffsetPos[2];
 
 extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
-void MagicRenderCatastroStage(SVECTOR* pos, RECT* rect) {
+void MagicRenderStage(SVECTOR* pos, RECT* rect) {
     s32 ox;
     s32 oy;
 

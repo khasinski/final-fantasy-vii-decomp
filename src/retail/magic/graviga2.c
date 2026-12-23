@@ -325,7 +325,7 @@ void MagicUpdateShells(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MagicGravityEffect* child;
     s32 i;

@@ -15,7 +15,6 @@ typedef struct {
 } MagicSpriteEffect;
 
 extern MagicSpriteEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicBeamStart;
 extern SVECTOR g_MagicBeamEnd;

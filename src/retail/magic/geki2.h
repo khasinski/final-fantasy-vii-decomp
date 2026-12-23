@@ -33,7 +33,6 @@ extern u_long* g_MagicCrackModels[4];
 extern MagicQuakeEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicStone;
 extern s16 g_MagicTargets;
-extern void* g_BattlePrim;
 
 void MagicDrawDome(void);
 void MagicDrawDust(void);

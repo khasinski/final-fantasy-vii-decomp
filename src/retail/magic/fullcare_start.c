@@ -13,7 +13,7 @@ void MagicUpdateSparks(void);
 void MagicAttachTarget(s32 target, s32 caster);
 
 // The effect flips the pages itself: its frame is the page in use.
-void MagicSwapPages(void) {
+void MagicFlipPage(void) {
     MagicCureEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->frame];
@@ -39,7 +39,7 @@ void MagicInitPalettes(void) {
 void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicInitPalettes();
-    BattleEffectRegister(MagicSwapPages);
+    BattleEffectRegister(MagicFlipPage);
     MagicClearSparks();
     BattleEffectRegister(MagicUpdateSparks);
     MagicAnimationRegister(targets, caster, 0, MagicAttachTarget);

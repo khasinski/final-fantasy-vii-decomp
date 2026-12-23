@@ -72,7 +72,7 @@ void MagicUpdateStreaks(void) {
     BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], 0x40);
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     SVECTOR center;
     SVECTOR unused;
     MagicGravityEffect* effect = CURRENT_EFFECT;

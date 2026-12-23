@@ -55,7 +55,7 @@ void MagicSpawnSwirlSmoke(void) {
         }
     }
     for (i = 0; i < count; i++) {
-        smoke = MagicSubAlloc200(MagicUpdateSwirlSmoke);
+        smoke = MagicNewSubEffect(MagicUpdateSwirlSmoke);
         smoke->pos.vy = 0;
         switch (rand() % 3) {
         case 0:
@@ -182,7 +182,7 @@ s32 MagicSpawnFallingSmoke(void) {
         return;
     }
     for (i = 0; i < 4; i++) {
-        smoke = MagicSubAlloc200(MagicUpdateFallingSmoke);
+        smoke = MagicNewSubEffect(MagicUpdateFallingSmoke);
         angle = rand() & 0x7FF;
         smoke->pos.vx = rcos(angle) * 3000 >> 12;
         smoke->pos.vy = rand() % 5000 - 6000;

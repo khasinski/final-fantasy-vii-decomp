@@ -247,7 +247,7 @@ void MagicDrawFlash(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
     MagicGrenadeEffect* child;
     s32 i;

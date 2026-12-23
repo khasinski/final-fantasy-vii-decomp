@@ -4,7 +4,7 @@
 
 extern u8 g_BattleEffectOnlyAction;
 
-void MagicUpdate(void);
+void MagicUpdateAttack(void);
 
 void MagicStart(s32 targets) {
     if (!g_BattleEffectOnlyAction) {
@@ -14,6 +14,6 @@ void MagicStart(s32 targets) {
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &g_MagicCenter);
     g_MagicCenter.vy -= 1000;
-    BattleEffectRegister(MagicUpdate);
+    BattleEffectRegister(MagicUpdateAttack);
     BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x93);
 }

@@ -20,7 +20,7 @@ void MagicRegisterTarget(s32 index) {
 }
 
 // Starts everything at once, after the camera had five frames.
-void MagicTickAntlion(void) {
+void MagicUpdateAntlion(void) {
     AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
 
@@ -67,6 +67,6 @@ void MagicStartAntlion(s32 targetMask, s32 caster) {
     RotMatrixYXZ(&g_MagicPitRot, &g_MagicPlace);
     angle = rand() % 0x1000;
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicPlace, caster);
-    BattleEffectRegister(MagicTickAntlion);
+    BattleEffectRegister(MagicUpdateAntlion);
     g_BattleMenuLocked = 1;
 }
