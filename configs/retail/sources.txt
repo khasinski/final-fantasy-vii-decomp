@@ -327,3 +327,9 @@ reference/ff7-decomp/src/menu/savemenu.c
 reference/ff7-decomp/src/menu/title.c
 reference/ff7-decomp/src/brom/brom.c
 reference/ff7-decomp/src/ending/ending.c
+src/retail/condor/init_buf_prims.c
+src/retail/condor/draw_shadow_box.c
+src/retail/condor/spawn_ally_unit.c
+src/retail/condor/resolve_unit_collision.c
+src/retail/condor/load_map_vram.c
+src/retail/condor/set_unit_order.c

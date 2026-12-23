@@ -5306,6 +5306,121 @@
         "g_JetRootNode": "0x800d16c4"
       }
     },
+    "src/retail/condor/init_buf_prims.c": {
+      "size": 1776,
+      "addresses": {
+        ".text": "0x800b187c",
+        "GetClut": "0x800463d4",
+        "GetTPage": "0x8004630c",
+        "SetDrawMode": "0x80044808",
+        "SetLineF2": "0x80046764",
+        "SetPolyF3": "0x80046638",
+        "SetPolyF4": "0x80046688",
+        "SetPolyFT4": "0x8004669c",
+        "SetPolyG3": "0x80046660",
+        "SetPolyGT3": "0x80046674",
+        "SetSemiTrans": "0x80046610",
+        "SetShadeTex": "0x800465e8",
+        "SetSprt16": "0x800466ec",
+        "g_CondorCurZ": "0x8012c2cc",
+        "g_CondorExplosions": "0x8011ca88",
+        "g_CondorFxMeshes": "0x80107b78",
+        "g_CondorProjSlots": "0x8012c540",
+        "g_CondorUnitMeshes": "0x800c08e0",
+        "g_CondorUnits": "0x800be80c",
+        "g_CondorUnk15300": "0x8012c380",
+        "g_CondorUnk15304": "0x8012c37c",
+        "g_CondorUnk15308": "0x8012c378"
+      }
+    },
+    "src/retail/condor/draw_shadow_box.c": {
+      "size": 460,
+      "addresses": {
+        ".text": "0x800a037c",
+        "AddPrim": "0x80046534",
+        "PopMatrix": "0x8003ac88",
+        "PushMatrix": "0x8003abe8",
+        "RotAverageNclip4": "0x8003bc3c",
+        "RotMatrix": "0x8003bd3c",
+        "RotTrans": "0x8003ba1c",
+        "ScaleMatrix": "0x8003b10c",
+        "SetRotMatrix": "0x8003b23c",
+        "SetTransMatrix": "0x8003b2cc",
+        "g_CondorBoxH": "0x8012c41c",
+        "g_CondorBoxW": "0x8012c418",
+        "g_CondorBoxX": "0x8012c410",
+        "g_CondorBoxY": "0x8012c414",
+        "g_CondorCurBufPtr": "0x80129e80",
+        "g_CondorCurZ": "0x8012c2cc"
+      }
+    },
+    "src/retail/condor/spawn_ally_unit.c": {
+      "size": 692,
+      "addresses": {
+        ".text": "0x800ae06c",
+        "CondorOnUnitPlaced": "0x800a427c",
+        "CondorPlaceUnit": "0x800ac6c8",
+        "CondorPlaySfx": "0x8002d8d8",
+        "g_CondorAllies": "0x800be80c",
+        "g_CondorAllyCount": "0x8012c44c",
+        "g_CondorBattleState": "0x8012c348",
+        "g_CondorCursor": "0x8012c2e8",
+        "g_CondorGil": "0x8012c47c",
+        "g_CondorPauseFlag": "0x8012c370",
+        "g_CondorPlacedSlot": "0x8012c3b8",
+        "g_CondorPreviewCount": "0x8012c444",
+        "g_CondorPreviewUnits": "0x800c006c",
+        "g_CondorSelectedAlly": "0x8012c360",
+        "g_CondorSfxCmd": "0x80098798",
+        "g_CondorSpawnSpecPtr": "0x800be808",
+        "g_CondorSubMode": "0x8012c330",
+        "g_CondorUnitCost": "0x8012c478",
+        "g_CondorUnitSerials": "0x8012b9ac",
+        "g_CondorUnk14884": "0x8012c520",
+        "g_CondorUnk15228": "0x8012c3c8",
+        "g_CondorUnk15232": "0x8012c3c4",
+        "g_CondorUnk15236": "0x8012c3c0",
+        "g_CondorUnk15248": "0x8012c3b4",
+        "g_CondorUnk15256": "0x8012c3ac",
+        "g_CondorUnk20648": "0x8012ae9c"
+      }
+    },
+    "src/retail/condor/resolve_unit_collision.c": {
+      "size": 608,
+      "addresses": {
+        ".rodata": "0x800a0120",
+        ".text": "0x800a8a3c",
+        "CondorCheckCollision": "0x800a8570",
+        "g_CondorNearbyCount": "0x8012b7a0",
+        "g_CondorNearbyUnits": "0x8012b6a0"
+      }
+    },
+    "src/retail/condor/load_map_vram.c": {
+      "size": 448,
+      "addresses": {
+        ".text": "0x800b2a0c",
+        "CondorReadFile": "0x800b2c20",
+        "DrawSync": "0x80043b78",
+        "LoadImage": "0x80043da0",
+        "g_CondorHpRect": "0x8012ae88"
+      }
+    },
+    "src/retail/condor/set_unit_order.c": {
+      "size": 452,
+      "addresses": {
+        ".rodata": "0x800a01a0",
+        ".text": "0x800ad514",
+        "CondorApplyUnitState": "0x800ad2c8",
+        "CondorFindOrderTargets": "0x800a1eec",
+        "CondorSortOrderTargets": "0x800a8c9c",
+        "g_CondorNearbyCount": "0x8012b7a0",
+        "g_CondorOrderStatus": "0x8012bf54",
+        "g_CondorOrderTarget": "0x8012c2f0",
+        "g_CondorOrderType": "0x8012c4c0",
+        "g_CondorSelectedTarget": "0x8012c364",
+        "g_CondorUnits": "0x800be80c"
+      }
+    },
     "src/PREVIEWS/main/cd.c": {
       "groups": [
         {
