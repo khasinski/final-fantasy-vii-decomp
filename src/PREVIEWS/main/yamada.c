@@ -24,7 +24,7 @@ Yamada g_YamadaTable[YAMADA_FILE_NUM] = {
 };
 // where each KERNEL.BIN section goes, by KernelID
 void* g_KernelDataDst[9] = {
-    g_BattleCommandTable, g_AttackTable, g_CharacterTable, (void*)0x8009C774, g_ItemTable, g_WeaponTable,
+    g_BattleCommandTable, g_AttackTable, g_CharacterTable, Savemap.party, g_ItemTable, g_WeaponTable,
     g_ArmorTable, g_AccessoryTable, g_MateriaData,
 };
 
@@ -135,14 +135,21 @@ void SysUnpackWindow(void) {
 s32 g_BattleLoadFlags;
 struct BattleCurrentAction* g_CurrentAction;
 
+#ifndef RETAIL_JP
 void SysBattleModeReset(void) {
     g_BattleLoadFlags = 0;
     g_BattleParams.mode = 0;
 }
+#endif
 
 int SysLoadKernel(void) {
+#ifdef RETAIL_JP
+    g_CurrentAction = (struct BattleCurrentAction*)0x1F800000;
+    g_BattleLoadFlags = 0;
+#else
     SysBattleModeReset();
     g_CurrentAction = (struct BattleCurrentAction*)0x1F800000; // scratchpad
+#endif
     g_FontWidths = g_FontWidthTable;
     SysLoadYamadaTable();
     SysKernTextInit();
@@ -155,12 +162,17 @@ int SysLoadKernel(void) {
 
 // Loads the characters, items and materia a new game starts with
 void SysLoadInitialSavemap(void) {
+#ifdef RETAIL_JP
+    g_BattleLoadFlags = 0;
+#else
     SysBattleModeReset();
+#endif
     SysLoadYamadaFile(INIT_KERNEL, PACK_ADDR, NULL);
     SystemCdWaitCallback(NULL);
     SysGzipPackDecompressById(PACK_ADDR, &Savemap.party, KERNEL_INIT);
 }
 
+#ifndef RETAIL_JP
 // Stops drawing and waits for the GPU
 static void SysStopDrawing(void) {
     while (BreakDraw() == -1) {
@@ -168,15 +180,20 @@ static void SysStopDrawing(void) {
     while (IsIdleGPU(1)) {
     }
 }
+#endif
 
 // Sends a TIM to VRAM
 void SysLoadUncompressImg(u8* tim) {
     if (((u32*)tim)[1] & TIM_HAS_CLUT) {
+#ifndef RETAIL_JP
         SysStopDrawing();
+#endif
         LoadImage((RECT*)(tim + 12), (u_long*)(tim + 20));
         tim += (((u32*)tim)[2] >> 2) << 2;
     }
+#ifndef RETAIL_JP
     SysStopDrawing();
+#endif
     LoadImage((RECT*)(tim + 12), (u_long*)(tim + 20));
 }
 

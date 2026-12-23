@@ -33,8 +33,17 @@ static const KernelTextMaps kernel_maps = {
 
 #define END_OF_TEXT 0xFF
 #define TEXT_BACK_REF 0xF9 // copies earlier bytes: 2 bits of length, 6 bits of distance
+#ifdef KERNEL_RETAIL_TEXT
+#define TEXT_LETTER_A g_FFTextLetterOffset
+#define TEXT_DIGIT_0 g_FFTextNumberOffset
+#define BATTLE_TEXT_SPACES 0x7F
+#elif defined(KERNEL_JAPANESE)
+#define TEXT_LETTER_A 0xB4
+#define TEXT_DIGIT_0 0x33
+#else
 #define TEXT_LETTER_A 0x21
 #define TEXT_DIGIT_0 0x10
+#endif
 #define ITEM_ID_MASK 0x1FF
 #define MATERIA_ID_START 0x180 // rewards from here on are materia
 #define MAX_LEVEL 99
@@ -45,7 +54,9 @@ s32 g_EngineErrorCode;
 s32 g_EngineErrorTimer;
 
 // message with the HP and max HP of a sensed enemy
+#ifndef KERNEL_RETAIL_TEXT
 u8 g_EnemyHpText[16] = {63, 63, 187, 195, 213, 236, 255, 255, 212, 236, 255, 255, 255, 255, 0, 0};
+#endif
 s32 g_KernelEmptyText = 255; // just the terminator
 
 static s32 g_KernelTextBlockCount;
@@ -53,7 +64,10 @@ static s32 g_KernelTextSize;
 static s32 g_ResultsExpFrame;
 static s32 g_ResultsExpDoneMask;
 static s32 g_ResultsAbsentMask;
-static u8 g_KernelTextBuffer[26624];
+#ifndef KERNEL_TEXT_CAPACITY
+#define KERNEL_TEXT_CAPACITY 0x6800
+#endif
+static u8 g_KernelTextBuffer[KERNEL_TEXT_CAPACITY];
 static u16 g_KernelTextBlockOffsets[18];
 
 // Empties the text buffer before KERNEL.BIN is unpacked
@@ -157,10 +171,14 @@ static u8* SysExpandBattleString(u8* dst, const u8* src) {
                 i = 0;
                 do {
                     digits[i++] = arg % 10;
+#ifdef KERNEL_RETAIL_TEXT
+                    arg /= 10;
+#else
                     {
                         u16 rest = arg / 10;
                         arg = rest;
                     }
+#endif
                 } while (arg > 0 && i < MAX_DIGITS);
                 if (i > 0) {
                     do {
@@ -211,21 +229,42 @@ static u8* SysDecompKernStringWithF9(u8* src, u8* dst) {
     s32 count;
     u32 i;
     s32 off;
+#ifndef KERNEL_RETAIL_TEXT
     s32 start;
+#endif
 
     i = 0;
     pos = 0;
     do {
+#ifdef KERNEL_RETAIL_TEXT
+        value = *src++;
+        pos++;
+        if (value == TEXT_BACK_REF) {
+            value = *src++;
+            pos++;
+            off = pos - 3;
+            off -= value & 0x3F;
+#else
         value = src[pos++];
         if (value == TEXT_BACK_REF) {
             value = src[pos++];
             start = pos - 3;
             off = start - (value & 0x3F);
+#endif
             len = (value >> 6) * 2 + 4;
             for (count = 0; count < len; count++) {
                 value = dst[off++];
                 unpacked[i++] = value;
             }
+#ifdef KERNEL_RETAIL_TEXT
+        // The next two bytes are arguments, even if they contain 0xF9 or 0xFF.
+        } else if (value >= BATTLE_MSG_ARG_START && value <= BATTLE_MSG_ARG_END) {
+            unpacked[i++] = value;
+            pos++;
+            unpacked[i++] = *src++;
+            pos++;
+            unpacked[i++] = *src++;
+#endif
         } else {
             unpacked[i++] = value;
         }
@@ -235,7 +274,11 @@ static u8* SysDecompKernStringWithF9(u8* src, u8* dst) {
 
 u8* SysGetKernBattleTextPtr(s32 textId) { return SysGetKernTextPtr(KERNEL_TEXT_BATTLE_MESSAGES, textId, 0); }
 
+#ifdef KERNEL_RETAIL_TEXT
+u8* SysGetKernBattleTextById(s32 textId) {
+#else
 static inline u8* SysUnpackKernBattleText(s32 textId) {
+#endif
     u8* text = SysGetKernBattleTextPtr(textId);
     return SysDecompKernStringWithF9(text, text);
 }
@@ -247,7 +290,11 @@ static inline u8* SysUnpackKernBattleText(s32 textId) {
 //  0: Resolves the desc of the respective KERNEL_TEXT_DESC_* blockId entry
 //  8: Resolves the name of the respective KERNEL_TEXT_NAME_* blockId entry
 const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
+#ifdef KERNEL_RETAIL_TEXT
+    static u8 enemyName[48];
+#else
     static u8 enemyName[32];
+#endif
     u8 buffer[0x100];
     u8* result;
     u8* str;
@@ -300,17 +347,35 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
                 slot = index + START_ENEMY;
                 str = enemyName;
                 str = SysAppendString(
-                    str, g_BattleWork.enemy[g_BattleData.activeEncounter.formation[index].enemyTypeIndex].name, -1);
+                    str, g_BattleWork.enemy[g_BattleData.activeEncounter.formation[index].enemyTypeIndex].name,
+#ifdef KERNEL_RETAIL_TEXT
+                    RETAIL_NAME_SIZE);
+#else
+                    -1);
+#endif
 
                 if (g_BattleWork.turn[slot].formationIndex != 0xFF) {
                     *str++ = g_BattleWork.turn[slot].formationIndex + TEXT_LETTER_A;
                 }
 
                 if (g_BattleState.combatant[slot].stateFlags & UNIT_BACK_ROW) {
+#ifdef KERNEL_RETAIL_TEXT
+                    str = SysAppendString(str, SysGetKernBattleTextById(BATTLE_TEXT_BACK_ROW), -1);
+#else
                     str = SysAppendString(str, SysUnpackKernBattleText(BATTLE_TEXT_BACK_ROW), -1);
+#endif
                 }
 
                 if (g_BattleWork.turn[slot].miscFlags & BATTLE_MISC_SENSED) {
+#ifdef KERNEL_RETAIL_TEXT
+                    u16 strArgs[2];
+                    strArgs[0] = g_BattleWork.turn[slot].prevHP;
+                    strArgs[1] = g_BattleState.combatant[slot].maxHP;
+                    str = SysAppendString(str, SysGetKernBattleTextById(BATTLE_TEXT_SPACES), -1);
+                    BattleCopyMessageWithArgs(str, SysGetKernBattleTextById(BATTLE_TEXT_SENSE_HP), strArgs);
+                    SysExpandBattleString(buffer, str);
+                    str = SysAppendString(str, buffer, -1);
+#else
                     u8 hpText[0x100];
                     u16 strArgs[2]; // left over, unused
                     u16 hp = g_BattleWork.turn[slot].prevHP;
@@ -319,6 +384,7 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
                     *(u16*)&g_EnemyHpText[10] =
                         (g_BattleState.combatant[slot].maxHP << 8) | ((u8*)&g_BattleState.combatant[slot].maxHP)[1];
                     str = SysAppendString(str, SysExpandBattleString(hpText, g_EnemyHpText), -1);
+#endif
                 }
                 *str = END_OF_TEXT;
                 result = enemyName;

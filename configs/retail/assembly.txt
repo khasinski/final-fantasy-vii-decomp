@@ -1,4 +1,7 @@
 # Handwritten modules, relinked and reported apart from the C code.
+src/PREVIEWS/main/memcopy.s
+src/PREVIEWS/main/lzss.s
+src/PREVIEWS/main/spriteframe.s
 src/PREVIEWS/overlays/battle/battle_draw.s
 src/PREVIEWS/overlays/battle/battle_icache.s
 src/PREVIEWS/overlays/battle/battle_sprite.s

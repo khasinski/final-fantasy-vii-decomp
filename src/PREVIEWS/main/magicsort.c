@@ -44,7 +44,11 @@ void SysSortMagicInUnitStructure(s32 partyId) {
             grid[i][j] = 0xFF;
         }
     }
+#ifdef RETAIL_JP
+    for (i = 0; i < 56; i++) {
+#else
     for (i = 0; i < 54; i++) {
+#endif
         grid[g_MagicGroupOrders[order][SORT_GROUP(g_MagicSortPlaces[i])]][SORT_POSITION(g_MagicSortPlaces[i])] = i;
     }
     for (i = NUM_MAGICS - 1; i >= 0; i--) {

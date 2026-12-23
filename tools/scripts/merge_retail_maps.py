@@ -31,6 +31,16 @@ def merge(base, ours, theirs, path, conflicts):
     return result
 
 
+def drop_missing(plan, name):
+    """A branch may still map a file which the other one renamed or removed."""
+    for part in ("units", "assembly", "data"):
+        for source in list(plan.get(part, {})):
+            # The reference checkout is not part of the repository
+            if source.startswith("src/") and not Path(source).exists():
+                print(f"{name}: dropped {source}, run discover to map its successor")
+                del plan[part][source]
+
+
 def main():
     common = git("merge-base", "HEAD", "MERGE_HEAD").strip()
     conflicts = []
@@ -44,6 +54,7 @@ def main():
         merged = merge(*sides, [file.stem], conflicts)
         if merged is None:
             continue
+        drop_missing(merged, file.stem)
         file.write_text(json.dumps(merged, indent=2) + "\n")
         git("add", str(file))
     if conflicts:

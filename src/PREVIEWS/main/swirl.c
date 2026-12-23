@@ -168,6 +168,9 @@ void SysBattleSwirlInit(void) {
     SWIRL_DATA->drawEnv.tpage = 0;
     PutDispEnv(&SWIRL_DATA->dispEnv);
     PutDrawEnv(&SWIRL_DATA->drawEnv);
+#ifdef RETAIL_JP
+    InitGeom();
+#endif
     SetGeomOffset(SWIRL_GEOM_OFFSET_X, SWIRL_GEOM_OFFSET_Y);
     SetGeomScreen(SWIRL_PROJECTION_DISTANCE);
     SWIRL_DATA->renderCounter = 0;
