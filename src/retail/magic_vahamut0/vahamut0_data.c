@@ -1,11 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Descriptors and settings of the effect vahamut0.
+// The descriptors and settings of the effect vahamut0, after its pictures and models.
 #include "../magic/effect_data.h"
-#include "../magic/camera_script.h"
-#include "../magic/effect_prims.h"
+#include "../magic/effect_tables.h"
 #include "../magic/vahamut0.h"
 
-typedef struct Vahamut0WaveWork Vahamut0WaveWork;
+#define TILE_SIZE(w, h) ((h) << 16 | (w))
+#define TILE_COLOR(code, r, g, b) ((code) << 24 | (b) << 16 | (g) << 8 | (r))
+#define PRIM_SPRT 0x64
+#define CAM_PROJECTION(path, distance) (path) | 8, distance
+
+typedef struct Vahamut0WaveWork Vahamut0WaveWork; // of vahamut0_wave_sim.c
 
 extern s32 g_Vahamut0CloudAModel[];
 extern s32 g_Vahamut0CloudBModel[];
@@ -32,127 +36,51 @@ MATRIX g_MagicPlace = {0};
 MATRIX g_MagicSpriteMatrix = {0};
 SVECTOR* g_MagicMorphWork = (SVECTOR*)getScratchAddr(0);
 s16 g_MagicCameraPath[] = {
-    CAM_PROJECTION(0, 256),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -200, -2000, -200),
-    CAM_HOLD(CAM_TARGET, 34),
-    CAM_EASE_TO(CAM_EYE, 34, -736, -3000, -30000, -3000),
-    CAM_PROJECTION(0, 512),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -100, -2000, -50),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_EASE_TO(CAM_EYE, 20, 640, -1000, -30000, -500),
-    CAM_EASE_TO(CAM_EYE, 90, -511, -1250, -14500, -4750),
-    CAM_EASE_TO(CAM_TARGET, 90, -511, -750, -2250, 0),
-    CAM_EASE_TO(CAM_EYE, 90, 511, -1500, -9000, -9000),
-    CAM_EASE_TO(CAM_TARGET, 90, 511, -1500, -4500, 0),
-    CAM_HOLD(CAM_TARGET, 30),
-    CAM_HOLD(CAM_EYE, 30),
-    CAM_EASE_TO(CAM_EYE, 80, 511, 0, -14800, -15000),
-    CAM_ATTACH(CAM_TARGET, 3, -1),
-    CAM_MOVE_TO(CAM_TARGET, 40, 0, 0, 0),
-    CAM_HOLD(CAM_TARGET, 40),
-    CAM_DETACH(CAM_TARGET),
-    CAM_SET_POS(CAM_TARGET, -1600, -11750, -10500),
-    CAM_SET_POS(CAM_EYE, -4800, 250, -8900),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_SET_POS(CAM_TARGET, 1600, -11750, -10500),
-    CAM_SET_POS(CAM_EYE, 4800, 250, -8900),
-    CAM_HOLD(CAM_TARGET, 30),
-    CAM_HOLD(CAM_EYE, 30),
-    CAM_SET_POS(CAM_TARGET, 0, -10000, -10000),
-    CAM_SET_POS(CAM_EYE, 0, -10000, -10000),
-    CAM_HOLD(CAM_TARGET, 45),
-    CAM_MOVE_TO(CAM_EYE, 45, 0, -10000, -5000),
-    CAM_SET_POS(CAM_TARGET, 0, -13750, -9540),
-    CAM_SET_POS(CAM_EYE, -960, -13750, -7140),
-    CAM_HOLD(CAM_TARGET, 68),
-    CAM_HOLD(CAM_EYE, 63),
-    CAM_EASE_TO(CAM_EYE, 10, -511, -8000, -14150, -8740),
-    CAM_MOVE_TO(CAM_TARGET, 5, -3200, -12950, -8740),
-    CAM_HOLD(CAM_TARGET, 17),
-    CAM_HOLD(CAM_EYE, 17),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -2000, -16000, -18000),
-    CAM_HOLD(CAM_TARGET, 55),
-    CAM_MOVE_TO(CAM_EYE, 55, -1000, -10000, -13000),
-    CAM_SET_POS(CAM_TARGET, 0, -20000, -400),
-    CAM_SET_POS(CAM_EYE, 0, -16000, -300),
-    CAM_HOLD(CAM_TARGET, 70),
-    CAM_HOLD(CAM_EYE, 70),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -5000, -6000, -5000),
-    CAM_HOLD(CAM_TARGET, 10),
-    CAM_MOVE_TO(CAM_EYE, 10, -20000, -20000, -15000),
-    CAM_HOLD(CAM_TARGET, 90),
-    CAM_MOVE_TO(CAM_EYE, 90, -20000, -20000, -15000),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -15000, -10000, -5000),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_END,
+    CAM_PROJECTION(0, 256), CAM_SET_POS(CAM_TARGET, 0, 0, 0), CAM_SET_POS(CAM_EYE, -200, -2000, -200),
+    CAM_HOLD(CAM_TARGET, 34), CAM_EASE_TO(CAM_EYE, 34, -0x2E0, -3000, -30000, -3000), CAM_PROJECTION(0, 512),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0), CAM_SET_POS(CAM_EYE, -100, -2000, -50), CAM_HOLD(CAM_TARGET, 20),
+    CAM_EASE_TO(CAM_EYE, 20, 0x280, -1000, -30000, -500), CAM_EASE_TO(CAM_EYE, 90, -0x1FF, -1250, -14500, -4750),
+    CAM_EASE_TO(CAM_TARGET, 90, -0x1FF, -750, -2250, 0), CAM_EASE_TO(CAM_EYE, 90, 0x1FF, -1500, -9000, -9000),
+    CAM_EASE_TO(CAM_TARGET, 90, 0x1FF, -1500, -4500, 0), CAM_HOLD(CAM_TARGET, 30), CAM_HOLD(CAM_EYE, 30),
+    CAM_EASE_TO(CAM_EYE, 80, 0x1FF, 0, -14800, -15000), CAM_ATTACH(CAM_TARGET, 3, -1),
+    CAM_MOVE_TO(CAM_TARGET, 40, 0, 0, 0), CAM_HOLD(CAM_TARGET, 40), CAM_DETACH(CAM_TARGET),
+    CAM_SET_POS(CAM_TARGET, -1600, -11750, -10500), CAM_SET_POS(CAM_EYE, -4800, 250, -8900),
+    CAM_HOLD(CAM_TARGET, 20), CAM_HOLD(CAM_EYE, 20), CAM_SET_POS(CAM_TARGET, 1600, -11750, -10500),
+    CAM_SET_POS(CAM_EYE, 4800, 250, -8900), CAM_HOLD(CAM_TARGET, 30), CAM_HOLD(CAM_EYE, 30),
+    CAM_SET_POS(CAM_TARGET, 0, -10000, -10000), CAM_SET_POS(CAM_EYE, 0, -10000, -10000), CAM_HOLD(CAM_TARGET, 45),
+    CAM_MOVE_TO(CAM_EYE, 45, 0, -10000, -5000), CAM_SET_POS(CAM_TARGET, 0, -13750, -9540),
+    CAM_SET_POS(CAM_EYE, -960, -13750, -7140), CAM_HOLD(CAM_TARGET, 68), CAM_HOLD(CAM_EYE, 63),
+    CAM_EASE_TO(CAM_EYE, 10, -0x1FF, -8000, -14150, -8740), CAM_MOVE_TO(CAM_TARGET, 5, -3200, -12950, -8740),
+    CAM_HOLD(CAM_TARGET, 17), CAM_HOLD(CAM_EYE, 17), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -2000, -16000, -18000), CAM_HOLD(CAM_TARGET, 55),
+    CAM_MOVE_TO(CAM_EYE, 55, -1000, -10000, -13000), CAM_SET_POS(CAM_TARGET, 0, -20000, -400),
+    CAM_SET_POS(CAM_EYE, 0, -16000, -300), CAM_HOLD(CAM_TARGET, 70), CAM_HOLD(CAM_EYE, 70),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0), CAM_SET_POS(CAM_EYE, -5000, -6000, -5000), CAM_HOLD(CAM_TARGET, 10),
+    CAM_MOVE_TO(CAM_EYE, 10, -20000, -20000, -15000), CAM_HOLD(CAM_TARGET, 90),
+    CAM_MOVE_TO(CAM_EYE, 90, -20000, -20000, -15000), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -15000, -10000, -5000), CAM_HOLD(CAM_TARGET, 20), CAM_HOLD(CAM_EYE, 20), CAM_END,
 };
 // not used
-s16 g_MagicUnusedPath[] = {
-    CAM_PROJECTION(0, 64),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -200, -2000, -200),
-    CAM_HOLD(CAM_TARGET, 34),
-    CAM_EASE_TO(CAM_EYE, 34, -992, -3000, -30000, -3000),
-    CAM_PROJECTION(0, 512),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -100, -5000, -50),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_MOVE_TO(CAM_EYE, 20, -1000, -20000, -500),
-    CAM_MOVE_TO(CAM_TARGET, 180, -1500, -4500, 0),
-    CAM_MOVE_TO(CAM_EYE, 180, -1500, -9000, -9000),
-    CAM_HOLD(CAM_TARGET, 30),
-    CAM_HOLD(CAM_EYE, 30),
-    CAM_HOLD(CAM_TARGET, 15),
-    CAM_HOLD(CAM_EYE, 15),
-    CAM_HOLD(CAM_TARGET, 10),
-    CAM_HOLD(CAM_EYE, 10),
-    CAM_HOLD(CAM_TARGET, 15),
-    CAM_HOLD(CAM_EYE, 15),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_HOLD(CAM_TARGET, 30),
-    CAM_HOLD(CAM_EYE, 30),
-    CAM_HOLD(CAM_TARGET, 30),
-    CAM_HOLD(CAM_EYE, 30),
-    CAM_SET_POS(CAM_TARGET, 0, -10000, -10000),
-    CAM_SET_POS(CAM_EYE, 0, -10000, -5000),
-    CAM_HOLD(CAM_TARGET, 15),
-    CAM_HOLD(CAM_EYE, 15),
-    CAM_SET_POS(CAM_EYE, -1000, -10000, -9500),
-    CAM_HOLD(CAM_TARGET, 90),
-    CAM_HOLD(CAM_EYE, 90),
-    CAM_MOVE_TO(CAM_TARGET, 5, 0, -5000, -5000),
-    CAM_MOVE_TO(CAM_EYE, 5, -30000, -5000, -5000),
-    CAM_HOLD(CAM_TARGET, 10),
-    CAM_HOLD(CAM_EYE, 10),
-    CAM_MOVE_TO(CAM_TARGET, 15, 0, -3000, -3000),
-    CAM_MOVE_TO(CAM_EYE, 15, -2000, -10000, -10000),
-    CAM_HOLD(CAM_TARGET, 25),
-    CAM_HOLD(CAM_EYE, 25),
-    CAM_SET_POS(CAM_TARGET, 0, -20000, -400),
-    CAM_SET_POS(CAM_EYE, 0, -16000, -300),
-    CAM_HOLD(CAM_TARGET, 70),
-    CAM_HOLD(CAM_EYE, 70),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -100, -20000, 0),
-    CAM_HOLD(CAM_TARGET, 15),
-    CAM_HOLD(CAM_EYE, 15),
-    CAM_HOLD(CAM_TARGET, 30),
-    CAM_MOVE_TO(CAM_EYE, 30, -100, -20000, 0),
-    CAM_HOLD(CAM_TARGET, 100),
-    CAM_HOLD(CAM_EYE, 100),
-    CAM_END,
+s16 g_MagicUnusedCameraPath[] = {
+    CAM_PROJECTION(0, 64), CAM_SET_POS(CAM_TARGET, 0, 0, 0), CAM_SET_POS(CAM_EYE, -200, -2000, -200),
+    CAM_HOLD(CAM_TARGET, 34), CAM_EASE_TO(CAM_EYE, 34, -0x3E0, -3000, -30000, -3000), CAM_PROJECTION(0, 512),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0), CAM_SET_POS(CAM_EYE, -100, -5000, -50), CAM_HOLD(CAM_TARGET, 20),
+    CAM_MOVE_TO(CAM_EYE, 20, -1000, -20000, -500), CAM_MOVE_TO(CAM_TARGET, 180, -1500, -4500, 0),
+    CAM_MOVE_TO(CAM_EYE, 180, -1500, -9000, -9000), CAM_HOLD(CAM_TARGET, 30), CAM_HOLD(CAM_EYE, 30),
+    CAM_HOLD(CAM_TARGET, 15), CAM_HOLD(CAM_EYE, 15), CAM_HOLD(CAM_TARGET, 10), CAM_HOLD(CAM_EYE, 10),
+    CAM_HOLD(CAM_TARGET, 15), CAM_HOLD(CAM_EYE, 15), CAM_HOLD(CAM_TARGET, 20), CAM_HOLD(CAM_EYE, 20),
+    CAM_HOLD(CAM_TARGET, 20), CAM_HOLD(CAM_EYE, 20), CAM_HOLD(CAM_TARGET, 20), CAM_HOLD(CAM_EYE, 20),
+    CAM_HOLD(CAM_TARGET, 30), CAM_HOLD(CAM_EYE, 30), CAM_HOLD(CAM_TARGET, 30), CAM_HOLD(CAM_EYE, 30),
+    CAM_SET_POS(CAM_TARGET, 0, -10000, -10000), CAM_SET_POS(CAM_EYE, 0, -10000, -5000), CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15), CAM_SET_POS(CAM_EYE, -1000, -10000, -9500), CAM_HOLD(CAM_TARGET, 90),
+    CAM_HOLD(CAM_EYE, 90), CAM_MOVE_TO(CAM_TARGET, 5, 0, -5000, -5000),
+    CAM_MOVE_TO(CAM_EYE, 5, -30000, -5000, -5000), CAM_HOLD(CAM_TARGET, 10), CAM_HOLD(CAM_EYE, 10),
+    CAM_MOVE_TO(CAM_TARGET, 15, 0, -3000, -3000), CAM_MOVE_TO(CAM_EYE, 15, -2000, -10000, -10000),
+    CAM_HOLD(CAM_TARGET, 25), CAM_HOLD(CAM_EYE, 25), CAM_SET_POS(CAM_TARGET, 0, -20000, -400),
+    CAM_SET_POS(CAM_EYE, 0, -16000, -300), CAM_HOLD(CAM_TARGET, 70), CAM_HOLD(CAM_EYE, 70),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0), CAM_SET_POS(CAM_EYE, -100, -20000, 0), CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15), CAM_HOLD(CAM_TARGET, 30), CAM_MOVE_TO(CAM_EYE, 30, -100, -20000, 0),
+    CAM_HOLD(CAM_TARGET, 100), CAM_HOLD(CAM_EYE, 100), CAM_END,
 };
 Vahamut0SpriteWork* g_MagicSpriteWork = (Vahamut0SpriteWork*)getScratchAddr(192);
 ModelRenderDesc g_MagicCloudAModel = {g_Vahamut0CloudAModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
@@ -166,13 +94,15 @@ ModelRenderDesc g_MagicSkyModel = {g_Vahamut0SkyModel, MODEL_DEPTH_CUE, 0, 0, TP
 MATRIX g_MagicSkyMat = {{{0x800, 0, 0}, {0, 0x800, 0}, {0, 0, 0x800}}, {0, 0, 15000}};
 VECTOR g_MagicSkyScale = {0xE00, 0xE00, 0xE00};
 MATRIX* g_MagicSkyWork = (MATRIX*)getScratchAddr(0);
-MagicTileDesc g_MagicStarTile = {
-    0, 0, 0, 0, 0, 0, 256 << 16 | 256, 0x64808080, TPAGE(0, 1, 640, 256), getClut(128, 482),
-};
+MagicTileDesc g_MagicStarTile = {0, 0, 0, 0, 0, 0, TILE_SIZE(256, 256), TILE_COLOR(PRIM_SPRT, 128, 128, 128),
+    TPAGE(0, 1, 640, 256), getClut(128, 482)};
 MagicTileDesc g_MagicNebulaTiles[3] = {
-    {0, 0, 0, 0, 32, 0, 96 << 16 | 96, 0x66808080, TPAGE(1, 1, 704, 256), getClut(768, 254)},
-    {0, 0, 0, 0, 128, 0, 128 << 16 | 128, 0x66808080, TPAGE(1, 1, 704, 256), getClut(768, 253)},
-    {0, 0, 0, 0, 0, 0, 64 << 16 | 64, 0x66808080, TPAGE(1, 1, 768, 256), getClut(768, 252)},
+    {0, 0, 0, 0, 32, 0, TILE_SIZE(96, 96), TILE_COLOR(PRIM_SPRT | PRIM_TRANS, 128, 128, 128), TPAGE(1, 1, 704, 256),
+        getClut(768, 254)},
+    {0, 0, 0, 0, 128, 0, TILE_SIZE(128, 128), TILE_COLOR(PRIM_SPRT | PRIM_TRANS, 128, 128, 128), TPAGE(1, 1, 704, 256),
+        getClut(768, 253)},
+    {0, 0, 0, 0, 0, 0, TILE_SIZE(64, 64), TILE_COLOR(PRIM_SPRT | PRIM_TRANS, 128, 128, 128), TPAGE(1, 1, 768, 256),
+        getClut(768, 252)},
 };
 DVECTOR g_MagicNebulaPos[3] = {{200, 900}, {800, 500}, {500, 100}};
 Vahamut0StarWork* g_MagicStarWork = (Vahamut0StarWork*)getScratchAddr(0);
@@ -186,7 +116,7 @@ ModelRenderDesc g_MagicPlanetBModel = {
 SVECTOR g_MagicPlanetBPos = {0, 0, 0};
 Vahamut0LensFlare g_MagicLensFlares[5] = {{1, 2000}, {2, 1500}, {4, 1000}, {3, 500}, {4, 200}};
 SpriteRenderDesc g_MagicLensFlareSprite = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-CVECTOR g_MagicLensFlareColor = {128, 128, 128, 46};
+CVECTOR g_MagicLensFlareColor = {128, 128, 128, SPRITE_POLY_TRANS};
 SpriteAnim* g_MagicLensFlareAnims[4] = {
     &g_Vahamut0LensFlareAnim0,
     &g_Vahamut0LensFlareAnim1,
@@ -201,7 +131,7 @@ ModelRenderDesc g_MagicBeamModel = {
 };
 Vahamut0ModelWork* g_MagicBeamWork = (Vahamut0ModelWork*)getScratchAddr(0);
 // not used
-void* g_MagicUnusedBeamWork = (void*)getScratchAddr(0);
+void* g_MagicUnusedWork = (void*)getScratchAddr(0);
 ModelRenderDesc g_MagicFlareModel = {
     g_Vahamut0FlareModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -243,8 +173,8 @@ ModelRenderDesc g_MagicShockGlowModel = {
 SVECTOR g_MagicShockGlowRot = {-0x200, 0x800, 0};
 Vahamut0ModelWork* g_MagicShockGlowWork = (Vahamut0ModelWork*)getScratchAddr(0);
 TILE g_MagicBgTiles[2] = {
-    {PRIM_LEN(3), 0, 0, 0, PRIM_TILE, 0, 0, 320, 166},
-    {PRIM_LEN(3), 0, 0, 0, PRIM_TILE, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 320, 166},
 };
 s32 g_MagicBgFlip = 0;
 ModelRenderDesc g_MagicFaceModelA = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
@@ -261,11 +191,12 @@ ModelRenderDesc g_MagicVahamut0GlobeDesc = {
 };
 MATRIX g_MagicVahamut0GlobeMat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -296, 0x1000}};
 // not used
-void* g_MagicUnusedGlobeWork = (void*)getScratchAddr(0);
-CVECTOR g_MagicVahamut0WaveBaseColor = {128, 128, 128, 62};
+void* g_MagicUnusedWork2 = (void*)getScratchAddr(0);
+// with the command byte of a translucent POLY_GT4
+CVECTOR g_MagicVahamut0WaveBaseColor = {128, 128, 128, 0x3E};
 s32 g_MagicVahamut0WaveBuffer = 0;
 // not used
-CVECTOR g_MagicUnusedWaveColor = {128, 128, 128, 0};
+CVECTOR g_MagicUnusedColor = {128, 128, 128, 0};
 Vahamut0WaveWork* g_MagicVahamut0WaveWork = (Vahamut0WaveWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHitFlashModel = {
     g_Vahamut0BallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
@@ -292,6 +223,6 @@ MATRIX g_MagicColumnCoreMat = {{{0x200, 0, 0}, {0, 0x200, 0}, {0, 0, 0x200}}, {0
 Vahamut0ColumnWork* g_MagicColumnWork = (Vahamut0ColumnWork*)getScratchAddr(0);
 Vahamut0TurnWork* g_MagicTurnWork = (Vahamut0TurnWork*)getScratchAddr(0);
 // not used
-void* g_MagicUnusedTurnWork = (void*)getScratchAddr(0);
+void* g_MagicUnusedWork3 = (void*)getScratchAddr(0);
 SVECTOR g_MagicSummonPos = {-2240, -5000, 360};
 Vahamut0TurnWork* g_MagicSummonWork = (Vahamut0TurnWork*)getScratchAddr(0);

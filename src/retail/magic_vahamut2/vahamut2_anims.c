@@ -1,20 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Animations and settings of the effect vahamut2.
+// Animations of the effect vahamut2.
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
-extern s32 g_Vahamut2RockModel[];
+extern s32 g_Vahamut2RockModel1[];
 extern s32 g_Vahamut2RockModel2[];
 extern s32 g_Vahamut2RockModel3[];
 
-// g_MagicSmokeAnim of the code
 struct {
     s32 mark;
     s32 frameCount;
     SPRITE_FRAME_OF(4) frame0;
     SPRITE_FRAME_OF(2) frame1to7[7];
-} g_Vahamut2SmokeAnim = {
+} g_MagicSmokeAnim = {
     SPRITE_ANIM_MARK, 8,
     {0, 4, {
         SPRITE_QUAD(0, -32, -248, 0, 0, PAGE(2, 768, 0), getClut(128, 480), 64, 64, 0, 0),
@@ -73,4 +72,4 @@ SPRITE_ANIM(8) g_MagicDustAnim = {
     },
 };
 
-s32* g_MagicRockModels[3] = {g_Vahamut2RockModel, g_Vahamut2RockModel2, g_Vahamut2RockModel3};
+s32* g_MagicRockModels[3] = {g_Vahamut2RockModel1, g_Vahamut2RockModel2, g_Vahamut2RockModel3};

@@ -70,6 +70,17 @@ src/retail/highway/highway_collide.c
 src/retail/highway/highway_track.c
 src/retail/highway/highway_race.c
 src/retail/highway/kawai_tables.c
+src/retail/chocobo/initial.c
+src/retail/chocobo/names.c
+src/retail/chocobo/prizes.c
+src/retail/chocobo/model_tables.c
+src/retail/chocobo/digit_page.c
+src/retail/chocobo/bet.c
+src/retail/chocobo/bet_jp.c
+src/retail/chocobo/bet_tables.c
+src/retail/chocobo/bet_panels.c
+src/retail/chocobo/camera.c
+src/retail/chocobo/camera_jp.c
 src/retail/chocobo/kawai_tables.c
 src/retail/jet/jet.c
 src/retail/jet/jet_object.c
@@ -102,155 +113,135 @@ src/retail/savemenu/title.c
 src/PREVIEWS/overlays/savemenu/savemenu.c
 src/retail/statmenu/statmenu.c
 src/PREVIEWS/overlays/statmenu/statmenu.c
+src/retail/field/field_dialog.c
+src/retail/field/field_event.c
+src/retail/field/field_loop.c
+src/retail/field/field_main.c
+src/retail/field/field_opcodes.c
+src/retail/dschange/retail.c
+src/retail/main/btlrand.c
+src/retail/main/cd_late.c
+src/retail/main/kernel.c
+src/retail/main/kernel_jp.c
+src/retail/main/magicsort.c
+src/retail/main/magicsort_jp.c
+src/retail/main/main.c
+src/retail/main/materia.c
+src/retail/main/menu.c
+src/retail/main/menuwin.c
+src/retail/main/movie_late.c
+src/retail/main/swirl_jp.c
+src/retail/main/unzip.c
+src/retail/main/yamada_jp.c
+src/retail/main/cd.c
+src/retail/main/movie.c
+src/retail/world/world_camera.c
+src/retail/world/world_fade.c
+src/retail/world/world_sky.c
+src/retail/world/world_zolom.c
+src/retail/world/world_actor.c
+src/retail/world/world_render.c
+src/retail/world/world_chunks.c
+src/retail/world/world_sprite.c
+src/retail/world/world_effect.c
+src/retail/world/world_bridge.c
+src/retail/world/world_track.c
+src/retail/world/world_blocks.c
+src/retail/world/world_collision.c
+src/retail/world/world_terrain.c
+src/retail/world/world_probe.c
+src/retail/world/world_light.c
+src/retail/world/world_panorama.c
+src/retail/world/world_model.c
+src/retail/world/world_actor_draw.c
+src/retail/world/world_script.c
+src/retail/world/world_buttons.c
+src/retail/world/world_main.c
+src/retail/world/world_data.c
+src/retail/world/world_savemap.c
+src/retail/world/world_stream.c
+src/retail/world/world_script_values.c
+src/retail/world/world_enter.c
+src/retail/world/world_dialog.c
+src/retail/world/world_load.c
+src/retail/world/world_ui_map.c
+src/PREVIEWS/main/akao.c
+src/PREVIEWS/main/akao_init.c
+src/PREVIEWS/main/btlrand.c
+src/PREVIEWS/main/cd.c
+src/PREVIEWS/main/fade.c
+src/PREVIEWS/main/globals.c
+src/PREVIEWS/main/gzipbin.c
+src/PREVIEWS/main/input.c
+src/PREVIEWS/main/kernel.c
+src/PREVIEWS/main/magicsort.c
+src/PREVIEWS/main/main.c
+src/PREVIEWS/main/materia.c
+src/PREVIEWS/main/menu.c
+src/PREVIEWS/main/menudraw.c
+src/PREVIEWS/main/menutable.c
+src/PREVIEWS/main/menuwin.c
+src/PREVIEWS/main/movie.c
+src/PREVIEWS/main/padwork.c
+src/PREVIEWS/main/swirl.c
+src/PREVIEWS/main/unzip.c
+src/PREVIEWS/main/yamada.c
+src/PREVIEWS/overlays/brom/brom.c
+src/PREVIEWS/overlays/dschange/dschange.c
+src/PREVIEWS/overlays/ending/ending.c
+src/PREVIEWS/overlays/field/field_battle.c
+src/PREVIEWS/overlays/field/field_bg.c
+src/PREVIEWS/overlays/field/field_camera.c
+src/PREVIEWS/overlays/field/field_debug.c
+src/PREVIEWS/overlays/field/field_dialog.c
+src/PREVIEWS/overlays/field/field_entity.c
+src/PREVIEWS/overlays/field/field_event.c
+src/PREVIEWS/overlays/field/field_kawai_char_model.c
+src/PREVIEWS/overlays/field/field_loop.c
+src/PREVIEWS/overlays/field/field_main.c
+src/PREVIEWS/overlays/field/field_model.c
+src/PREVIEWS/overlays/field/field_model_scale.c
+src/PREVIEWS/overlays/field/field_opcodes.c
+src/PREVIEWS/overlays/field/field_rain.c
+reference/ff7-decomp/src/field/field_arrow.c
+reference/ff7-decomp/src/field/field_battle.c
+reference/ff7-decomp/src/field/field_bg.c
+reference/ff7-decomp/src/field/field_camera.c
+reference/ff7-decomp/src/field/field_debug.c
+reference/ff7-decomp/src/field/field_dialog.c
+reference/ff7-decomp/src/field/field_entity.c
+reference/ff7-decomp/src/field/field_event.c
+reference/ff7-decomp/src/field/field_kawai_char_model.c
+reference/ff7-decomp/src/field/field_loop.c
+reference/ff7-decomp/src/field/field_main.c
+reference/ff7-decomp/src/field/field_model.c
+reference/ff7-decomp/src/field/field_opcodes.c
+reference/ff7-decomp/src/field/field_rain.c
+reference/ff7-decomp/src/main/110B8.c
+reference/ff7-decomp/src/main/144D8.c
+reference/ff7-decomp/src/main/14C70.c
+reference/ff7-decomp/src/main/15B44.c
+reference/ff7-decomp/src/main/17238.c
+reference/ff7-decomp/src/main/1CDA4.c
+reference/ff7-decomp/src/main/1F6B4.c
+reference/ff7-decomp/src/main/26B70.c
+reference/ff7-decomp/src/main/34F3C.c
+reference/ff7-decomp/src/main/akao.c
+reference/ff7-decomp/src/main/akao_init.c
+reference/ff7-decomp/src/main/btlinit.c
+reference/ff7-decomp/src/main/btlrand.c
+reference/ff7-decomp/src/main/cd.c
+reference/ff7-decomp/src/main/input.c
+reference/ff7-decomp/src/main/menutable.c
+reference/ff7-decomp/src/main/swirl.c
+reference/ff7-decomp/src/main/unzip.c
+reference/ff7-decomp/src/world/world.c
+reference/ff7-decomp/src/world/world2.c
+reference/ff7-decomp/src/brom/brom.c
+reference/ff7-decomp/src/ending/ending.c
+src/retail/field/field_files.c
+src/retail/world/world_files.c
 
-# Data of the MAGIC effects.
-src/retail/magic_phoenix/phoenix_anims.c 0x801D9F7C
-src/retail/magic_phoenix/phoenix_data.c 0x801EC528
-src/retail/magic_pink/pink_data.c 0x801C99C4
-src/retail/magic_punch/punch_data.c 0x801B176C
-src/retail/magic_q_ketsu/q_ketsu_data.c 0x801BD848
-src/retail/magic_q_ketsu/q_ketsu_vars.c 0x801B0000
-src/retail/magic_q_shu/q_shu_data.c 0x801BD848
-src/retail/magic_q_shu/q_shu_vars.c 0x801B0000
-src/retail/magic_quasar/quasar_data.c 0x801D6EFC
-src/retail/magic_queig/queig_data.c 0x801CCC60
-src/retail/magic_queig/queig_vars.c 0x801CC2BC
-src/retail/magic_queir/queir_data.c 0x801C3C6C
-src/retail/magic_raise/raise_anims.c 0x801B80E4
-src/retail/magic_raise/raise_data.c 0x801C3CDC
-src/retail/magic_rakuseki/rakuseki_anims.c 0x801C26A4
-src/retail/magic_rakuseki/rakuseki_data.c 0x801C29F8
-src/retail/magic_rakuseki/rakuseki_vars.c 0x801C29CC
-src/retail/magic_ranto/ranto_anims.c 0x801B6870
-src/retail/magic_ranto/ranto_data.c 0x801B9648
-src/retail/magic_re_do/re_do_data_jp.c 0x801D50C8
-src/retail/magic_re_do/re_do_data.c 0x801D5228
-src/retail/magic_reazer/reazer_data.c 0x801BA0F0
-src/retail/magic_reiki/reiki_data.c 0x801D5E98
-src/retail/magic_reito/reito_data_jp.c 0x801D4830
-src/retail/magic_reito/reito_vars_jp.c 0x801D3FF8
-src/retail/magic_reito/reito_data.c 0x801D4818
-src/retail/magic_reito/reito_vars.c 0x801D3FE0
-src/retail/magic_renbaku/renbaku_data.c 0x801C0988
-src/retail/magic_resist/resist_data.c 0x801C075C
-src/retail/magic_riva/riva_anims.c 0x801DD178
-src/retail/magic_riva/riva_data.c 0x801F337C
-src/retail/magic_rmissile/rmissile_data_jp.c 0x801D433C
-src/retail/magic_rmissile/rmissile_data.c 0x801D449C
-src/retail/magic_rocket/rocket_data_jp.c 0x801D7CBC
-src/retail/magic_rocket/rocket_data.c 0x801D7E1C
-src/retail/magic_rollfire/rollfire_data.c 0x801BC99C
-src/retail/magic_s_beam/s_beam_anims.c 0x801C2E94
-src/retail/magic_s_beam/s_beam_data.c 0x801C5504
-src/retail/magic_s_guard/s_guard_anims.c 0x801B10BC
-src/retail/magic_s_guard/s_guard_data.c 0x801B3210
-src/retail/magic_saikyo/saikyo_data.c 0x801D5CD0
-src/retail/magic_satan/satan_anims.c 0x801BE808
-src/retail/magic_satan/satan_data.c 0x801C8454
-src/retail/magic_scope/scope_data_jp.c 0x801BD5C0
-src/retail/magic_scope/scope_data.c 0x801BD720
-src/retail/magic_sdust/sdust_anims1.c 0x801B7278
-src/retail/magic_sdust/sdust_anims2.c 0x801B779C
-src/retail/magic_sdust/sdust_data.c 0x801B91A0
-src/retail/magic_search/search_data.c 0x801B527C
-src/retail/magic_seed/seed_anims.c 0x801B3D84
-src/retail/magic_seed/seed_data.c 0x801B3E5C
-src/retail/magic_seija/seija_anims.c 0x801C3900
-src/retail/magic_seija/seija_data.c 0x801C7474
-src/retail/magic_sekika/sekika_data_jp.c 0x801CD310
-src/retail/magic_sekika/sekika_data.c 0x801CD2F8
-src/retail/magic_sekika/sekika_impact_table.c 0x801B0000
-src/retail/magic_sflea/sflea_anims.c 0x801D1ED0
-src/retail/magic_sflea/sflea_data.c 0x801D3C48
-src/retail/magic_shaku/shaku_data_jp.c 0x801D50F8
-src/retail/magic_shaku/shaku_data.c 0x801D5258
-src/retail/magic_shield/shield_data.c 0x801B0F2C
-src/retail/magic_shinra/shinra_data.c 0x801BC878
-src/retail/magic_shower/shower_data.c 0x801C3038
-src/retail/magic_siva/siva_anims_jp.c 0x801D9D18
-src/retail/magic_siva/siva_data_jp.c 0x801EEF88
-src/retail/magic_siva/siva_vars_jp.c 0x801EEC14
-src/retail/magic_siva/siva_anims.c 0x801D9C28
-src/retail/magic_siva/siva_data.c 0x801F037C
-src/retail/magic_siva/siva_vars.c 0x801F0008
-src/retail/magic_sldfang/sldfang_anims.c 0x801B9178
-src/retail/magic_sldfang/sldfang_data.c 0x801BCDAC
-src/retail/magic_sldfang/sldfang_vars.c 0x801BCC5C
-src/retail/magic_slipl/slipl_data.c 0x801B8E34
-src/retail/magic_slow/slow_data.c 0x801BA864
-src/retail/magic_smkball/smkball_data.c 0x801B6350
-src/retail/magic_smog2/smog2_data.c 0x801D0FC0
-src/retail/magic_southern/southern_data.c 0x801CBB20
-src/retail/magic_spade1/spade1_data.c 0x801B2D5C
-src/retail/magic_spade2/spade2_data.c 0x801B31F8
-src/retail/magic_spark/spark_anims.c 0x801CA36C
-src/retail/magic_spark/spark_data.c 0x801CB940
-src/retail/magic_sting/sting_data.c 0x801CC548
-src/retail/magic_stop/stop_data.c 0x801B3270
-src/retail/magic_sumi/sumi_data.c 0x801B4CBC
-src/retail/magic_suna/suna_data.c 0x801BA2C8
-src/retail/magic_tail/tail_data.c 0x801D22B0
-src/retail/magic_tan/tan_anims1.c 0x801B06C8
-src/retail/magic_tan/tan_anims2.c 0x801B0F28
-src/retail/magic_tan/tan_data.c 0x801B2030
-src/retail/magic_tbreath/tbreath_data_jp.c 0x801D67B0
-src/retail/magic_tbreath/tbreath_data.c 0x801D6910
-src/retail/magic_tears/tears_data.c 0x801B0450
-src/retail/magic_threat/threat_data.c 0x801B8450
-src/retail/magic_thunder2/thunder2_data.c 0x801D18E4
-src/retail/magic_thundg1/thundg1_anims1.c 0x801D1060
-src/retail/magic_thundg1/thundg1_anims2.c 0x801D16F8
-src/retail/magic_thundg1/thundg1_data.c 0x801D3BE0
-src/retail/magic_thundg2/thundg2_anims1.c 0x801D109C
-src/retail/magic_thundg2/thundg2_anims2.c 0x801D1734
-src/retail/magic_thundg2/thundg2_data.c 0x801D1DB8
-src/retail/magic_timedmg/timedmg_anims.c 0x801B3094
-src/retail/magic_timedmg/timedmg_data.c 0x801B319C
-src/retail/magic_titan/titan_anims.c 0x801C0A28
-src/retail/magic_titan/titan_data.c 0x801D35B4
-src/retail/magic_to_seki/to_seki_data_jp.c 0x801B9D08
-src/retail/magic_to_seki/to_seki_data.c 0x801B9CF0
-src/retail/magic_toboe/toboe_data.c 0x801B1544
-src/retail/magic_todo/todo_data.c 0x801B65CC
-src/retail/magic_tornado/tornado_data.c 0x801C2EEC
-src/retail/magic_toybox/toybox_anims.c 0x801BA698
-src/retail/magic_toybox/toybox_data.c 0x801C1A04
-src/retail/magic_triangle/triangle_data_jp.c 0x801D2820
-src/retail/magic_triangle/triangle_data.c 0x801D2870
-src/retail/magic_tsol/tsol_data.c 0x801B5B4C
-src/retail/magic_tsurara/tsurara_anims.c 0x801D18C0
-src/retail/magic_tsurara/tsurara_data.c 0x801D1ADC
-src/retail/magic_tsurara/tsurara_vars.c 0x801D1AAC
-src/retail/magic_tupon/tupon_anims.c 0x801D81EC
-src/retail/magic_tupon/tupon_data.c 0x801ED8B8
-src/retail/magic_utagoe/utagoe_data.c 0x801B47D4
-src/retail/magic_vahamut/vahamut_anims1.c 0x801D3FF8
-src/retail/magic_vahamut/vahamut_anims2.c 0x801DAB60
-src/retail/magic_vahamut/vahamut_data.c 0x801EEE78
-src/retail/magic_vahamut/vahamut_vars.c 0x801DB950
-src/retail/magic_vahamut0/vahamut0_anims.c 0x801F05CC
-src/retail/magic_vahamut0/vahamut0_data.c 0x801FC8B8
-src/retail/magic_vahamut2/vahamut2_anims.c 0x801D8C28
-src/retail/magic_vahamut2/vahamut2_data.c 0x801EEDD0
-src/retail/magic_veget/veget_data.c 0x801C45D0
-src/retail/magic_w_wind/w_wind_data.c 0x801B483C
-src/retail/magic_wall/wall_data.c 0x801B16EC
-src/retail/magic_wep3/wep3_anims.c 0x801D2358
-src/retail/magic_wep3/wep3_data.c 0x801D3660
-src/retail/magic_wep4/wep4_anims.c 0x801D3B18
-src/retail/magic_wep4/wep4_data.c 0x801D4F18
-src/retail/magic_whirl/whirl_data.c 0x801C2ED8
-src/retail/magic_wlaser/wlaser_data.c 0x801C8938
-src/retail/magic_wpba/wpba_data.c 0x801BB624
-src/retail/magic_wpbi/wpbi_data.c 0x801B899C
-src/retail/magic_wpcu/wpcu_data.c 0x801BB1D8
-src/retail/magic_wpea/wpea_data.c 0x801B78C0
-src/retail/magic_wpke/wpke_data.c 0x801B49EC
-src/retail/magic_wpsi/wpsi_data.c 0x801BABE0
-src/retail/magic_wpyu/wpyu_data.c 0x801BBBA4
-src/retail/magic_yami/yami_data.c 0x801D5A20
-src/retail/magic_yu_waku/yu_waku_data.c 0x801D0324
-src/retail/magic_zenbaku/zenbaku_data.c 0x801C0944
 # Data of the MAGIC effects. The first Japanese release has some at other addresses.
 src/retail/magic_aeroga/aeroga_data.c 0x801B0A64
 src/retail/magic_alex/alex_anims.c 0x801DEA3C
@@ -396,7 +387,6 @@ src/retail/magic_graviga2/graviga2_data.c 0x801D3BFC
 src/retail/magic_gravira/gravira_data.c 0x801D0D60
 src/retail/magic_grenade/grenade_anims.c 0x801D4238
 src/retail/magic_grenade/grenade_data.c 0x801D4DF0
-# Data of the MAGIC effects. The first Japanese release has some at other addresses.
 src/retail/magic_h_blow/h_blow_anims.c 0x801C288C
 src/retail/magic_h_blow/h_blow_data.c 0x801C3448
 src/retail/magic_hades/hades_anims.c 0x801DAB1C
@@ -480,6 +470,9 @@ src/retail/magic_kama2/kama2_data.c 0x801D0F34
 src/retail/magic_kien/kien_data.c 0x801C1C38
 src/retail/magic_kinzan/kinzan_data_jp.c 0x801B102C
 src/retail/magic_kinzan/kinzan_data.c 0x801B1034
+src/retail/magic_knights/knights_anims.c 0x801C8DE8
+src/retail/magic_knights/knights_attack_data.c 0x801EC324
+src/retail/magic_knights/knights_tunnel_data.c 0x801ECE1C
 src/retail/magic_kona/kona_data.c 0x801C8FFC
 src/retail/magic_konoha/konoha_data.c 0x801BDA78
 src/retail/magic_korosi/korosi_data.c 0x801D0CFC
@@ -550,3 +543,152 @@ src/retail/magic_onsen/onsen_data.c 0x801B0D0C
 src/retail/magic_osen/osen_data_jp.c 0x801D26F8
 src/retail/magic_osen/osen_data.c 0x801D2720
 src/retail/magic_otsunami/otsunami_data.c 0x801C0D80
+src/retail/magic_phoenix/phoenix_anims.c 0x801D9F7C
+src/retail/magic_phoenix/phoenix_data.c 0x801EC528
+src/retail/magic_pink/pink_data.c 0x801C99C4
+src/retail/magic_punch/punch_data.c 0x801B176C
+src/retail/magic_q_ketsu/q_ketsu_data.c 0x801BD848
+src/retail/magic_q_ketsu/q_ketsu_vars.c 0x801B0000
+src/retail/magic_q_shu/q_shu_data.c 0x801BD848
+src/retail/magic_q_shu/q_shu_vars.c 0x801B0000
+src/retail/magic_quasar/quasar_data.c 0x801D6EFC
+src/retail/magic_queig/queig_data.c 0x801CCC60
+src/retail/magic_queig/queig_vars.c 0x801CC2BC
+src/retail/magic_queir/queir_data.c 0x801C3C6C
+src/retail/magic_raise/raise_anims.c 0x801B80E4
+src/retail/magic_raise/raise_data.c 0x801C3CDC
+src/retail/magic_rakuseki/rakuseki_anims.c 0x801C26A4
+src/retail/magic_rakuseki/rakuseki_data.c 0x801C29F8
+src/retail/magic_rakuseki/rakuseki_vars.c 0x801C29CC
+src/retail/magic_ranto/ranto_anims.c 0x801B6870
+src/retail/magic_ranto/ranto_data.c 0x801B9648
+src/retail/magic_re_do/re_do_data_jp.c 0x801D50C8
+src/retail/magic_re_do/re_do_data.c 0x801D5228
+src/retail/magic_reazer/reazer_data.c 0x801BA0F0
+src/retail/magic_reiki/reiki_data.c 0x801D5E98
+src/retail/magic_reito/reito_data_jp.c 0x801D4830
+src/retail/magic_reito/reito_vars_jp.c 0x801D3FF8
+src/retail/magic_reito/reito_data.c 0x801D4818
+src/retail/magic_reito/reito_vars.c 0x801D3FE0
+src/retail/magic_renbaku/renbaku_data.c 0x801C0988
+src/retail/magic_resist/resist_data.c 0x801C075C
+src/retail/magic_riva/riva_anims.c 0x801DD178
+src/retail/magic_riva/riva_data.c 0x801F337C
+src/retail/magic_rmissile/rmissile_data_jp.c 0x801D433C
+src/retail/magic_rmissile/rmissile_data.c 0x801D449C
+src/retail/magic_rocket/rocket_data_jp.c 0x801D7CBC
+src/retail/magic_rocket/rocket_data.c 0x801D7E1C
+src/retail/magic_rollfire/rollfire_data.c 0x801BC99C
+src/retail/magic_s_beam/s_beam_anims.c 0x801C2E94
+src/retail/magic_s_beam/s_beam_data.c 0x801C5504
+src/retail/magic_s_guard/s_guard_anims.c 0x801B10BC
+src/retail/magic_s_guard/s_guard_data.c 0x801B3210
+src/retail/magic_saikyo/saikyo_data.c 0x801D5CD0
+src/retail/magic_satan/satan_anims.c 0x801BE808
+src/retail/magic_satan/satan_data.c 0x801C8454
+src/retail/magic_scope/scope_data_jp.c 0x801BD5C0
+src/retail/magic_scope/scope_data.c 0x801BD720
+src/retail/magic_sdust/sdust_anims1.c 0x801B7278
+src/retail/magic_sdust/sdust_anims2.c 0x801B779C
+src/retail/magic_sdust/sdust_data.c 0x801B91A0
+src/retail/magic_search/search_data.c 0x801B527C
+src/retail/magic_seed/seed_anims.c 0x801B3D84
+src/retail/magic_seed/seed_data.c 0x801B3E5C
+src/retail/magic_seija/seija_anims.c 0x801C3900
+src/retail/magic_seija/seija_data.c 0x801C7474
+src/retail/magic_sekika/sekika_data_jp.c 0x801CD310
+src/retail/magic_sekika/sekika_data.c 0x801CD2F8
+src/retail/magic_sekika/sekika_impact_table.c 0x801B0000
+src/retail/magic_sflea/sflea_anims.c 0x801D1ED0
+src/retail/magic_sflea/sflea_data.c 0x801D3C48
+src/retail/magic_shaku/shaku_data_jp.c 0x801D50F8
+src/retail/magic_shaku/shaku_data.c 0x801D5258
+src/retail/magic_shield/shield_data.c 0x801B0F2C
+src/retail/magic_shinra/shinra_data.c 0x801BC878
+src/retail/magic_shower/shower_data.c 0x801C3038
+src/retail/magic_siva/siva_anims_jp.c 0x801D9D18
+src/retail/magic_siva/siva_data_jp.c 0x801EEF88
+src/retail/magic_siva/siva_vars_jp.c 0x801EEC14
+src/retail/magic_siva/siva_anims.c 0x801D9C28
+src/retail/magic_siva/siva_data.c 0x801F037C
+src/retail/magic_siva/siva_vars.c 0x801F0008
+src/retail/magic_sldfang/sldfang_anims.c 0x801B9178
+src/retail/magic_sldfang/sldfang_data.c 0x801BCDAC
+src/retail/magic_sldfang/sldfang_vars.c 0x801BCC5C
+src/retail/magic_slipl/slipl_data.c 0x801B8E34
+src/retail/magic_slow/slow_data.c 0x801BA864
+src/retail/magic_smkball/smkball_data.c 0x801B6350
+src/retail/magic_smog2/smog2_data.c 0x801D0FC0
+src/retail/magic_southern/southern_data.c 0x801CBB20
+src/retail/magic_spade1/spade1_data.c 0x801B2D5C
+src/retail/magic_spade2/spade2_data.c 0x801B31F8
+src/retail/magic_spark/spark_anims.c 0x801CA36C
+src/retail/magic_spark/spark_data.c 0x801CB940
+src/retail/magic_sting/sting_data.c 0x801CC548
+src/retail/magic_stop/stop_data.c 0x801B3270
+src/retail/magic_sumi/sumi_data.c 0x801B4CBC
+src/retail/magic_suna/suna_data.c 0x801BA2C8
+src/retail/magic_tail/tail_data.c 0x801D22B0
+src/retail/magic_tan/tan_anims1.c 0x801B06C8
+src/retail/magic_tan/tan_anims2.c 0x801B0F28
+src/retail/magic_tan/tan_data.c 0x801B2030
+src/retail/magic_tbreath/tbreath_data_jp.c 0x801D67B0
+src/retail/magic_tbreath/tbreath_data.c 0x801D6910
+src/retail/magic_tears/tears_data.c 0x801B0450
+src/retail/magic_threat/threat_data.c 0x801B8450
+src/retail/magic_thunder2/thunder2_data.c 0x801D18E4
+src/retail/magic_thundg1/thundg1_anims1.c 0x801D1060
+src/retail/magic_thundg1/thundg1_anims2.c 0x801D16F8
+src/retail/magic_thundg1/thundg1_data.c 0x801D3BE0
+src/retail/magic_thundg2/thundg2_anims1.c 0x801D109C
+src/retail/magic_thundg2/thundg2_anims2.c 0x801D1734
+src/retail/magic_thundg2/thundg2_data.c 0x801D1DB8
+src/retail/magic_tifa/tifa_anims.c 0x801BCF88
+src/retail/magic_tifa/tifa_data.c 0x801F3B00
+src/retail/magic_timedmg/timedmg_anims.c 0x801B3094
+src/retail/magic_timedmg/timedmg_data.c 0x801B319C
+src/retail/magic_titan/titan_anims.c 0x801C0A28
+src/retail/magic_titan/titan_data.c 0x801D35B4
+src/retail/magic_to_seki/to_seki_data_jp.c 0x801B9D08
+src/retail/magic_to_seki/to_seki_data.c 0x801B9CF0
+src/retail/magic_toboe/toboe_data.c 0x801B1544
+src/retail/magic_todo/todo_data.c 0x801B65CC
+src/retail/magic_tornado/tornado_data.c 0x801C2EEC
+src/retail/magic_toybox/toybox_anims.c 0x801BA698
+src/retail/magic_toybox/toybox_data.c 0x801C1A04
+src/retail/magic_triangle/triangle_data_jp.c 0x801D2820
+src/retail/magic_triangle/triangle_data.c 0x801D2870
+src/retail/magic_tsol/tsol_data.c 0x801B5B4C
+src/retail/magic_tsurara/tsurara_anims.c 0x801D18C0
+src/retail/magic_tsurara/tsurara_data.c 0x801D1ADC
+src/retail/magic_tsurara/tsurara_vars.c 0x801D1AAC
+src/retail/magic_tupon/tupon_anims.c 0x801D81EC
+src/retail/magic_tupon/tupon_data.c 0x801ED8B8
+src/retail/magic_utagoe/utagoe_data.c 0x801B47D4
+src/retail/magic_vahamut/vahamut_anims.c 0x801D3FF8
+src/retail/magic_vahamut/vahamut_anims2.c 0x801DAB60
+src/retail/magic_vahamut/vahamut_data.c 0x801EEE78
+src/retail/magic_vahamut/vahamut_tables.c 0x801DB950
+src/retail/magic_vahamut0/vahamut0_anims.c 0x801F05CC
+src/retail/magic_vahamut0/vahamut0_data.c 0x801FC8B8
+src/retail/magic_vahamut2/vahamut2_anims.c 0x801D8C28
+src/retail/magic_vahamut2/vahamut2_data.c 0x801EEDD0
+src/retail/magic_veget/veget_data.c 0x801C45D0
+src/retail/magic_w_wind/w_wind_data.c 0x801B483C
+src/retail/magic_wall/wall_data.c 0x801B16EC
+src/retail/magic_wep3/wep3_anims.c 0x801D2358
+src/retail/magic_wep3/wep3_data.c 0x801D3660
+src/retail/magic_wep4/wep4_anims.c 0x801D3B18
+src/retail/magic_wep4/wep4_data.c 0x801D4F18
+src/retail/magic_whirl/whirl_data.c 0x801C2ED8
+src/retail/magic_wlaser/wlaser_data.c 0x801C8938
+src/retail/magic_wpba/wpba_data.c 0x801BB624
+src/retail/magic_wpbi/wpbi_data.c 0x801B899C
+src/retail/magic_wpcu/wpcu_data.c 0x801BB1D8
+src/retail/magic_wpea/wpea_data.c 0x801B78C0
+src/retail/magic_wpke/wpke_data.c 0x801B49EC
+src/retail/magic_wpsi/wpsi_data.c 0x801BABE0
+src/retail/magic_wpyu/wpyu_data.c 0x801BBBA4
+src/retail/magic_yami/yami_data.c 0x801D5A20
+src/retail/magic_yu_waku/yu_waku_data.c 0x801D0324
+src/retail/magic_zenbaku/zenbaku_data.c 0x801C0944

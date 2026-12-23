@@ -1,0 +1,64 @@
+//! PSYQ=3.3 CC1=2.6.3
+// The descriptors and settings of the effect tifa, after its pictures and models.
+#include "../magic/effect_data.h"
+#include "../magic/effect_tables.h"
+
+#define ROCK_MODELS 3
+
+extern u8 g_TifaRockVertices1[];
+extern u8 g_TifaRockVertices2[];
+extern u8 g_TifaRockVertices3[];
+extern u8 g_TifaRockVertices4[];
+extern u8 g_TifaRockVertices5[];
+extern u8 g_TifaRockVertices6[];
+extern u8 g_TifaRockVertices7[];
+extern u8 g_TifaRockVertices8[];
+extern u8 g_TifaRockVertices9[];
+extern u8 g_TifaRockVertices10[];
+extern u8 g_TifaRockVertices11[];
+extern u8 g_TifaRockVertices12[];
+extern u8 g_TifaRockVertices13[];
+extern SpriteAnim g_TifaHitBurstAAnim;
+extern SpriteAnim g_TifaHitBurstBAnim;
+extern SpriteAnim g_TifaRiseSparkAnim;
+extern s32 g_TifaDebrisModel1[];
+extern s32 g_TifaDebrisModel2[];
+extern s32 g_TifaDebrisModel3[];
+
+u8* g_MagicRockFrames[] = {
+    g_TifaRockVertices1,
+    g_TifaRockVertices2,
+    g_TifaRockVertices3,
+    g_TifaRockVertices4,
+    g_TifaRockVertices5,
+    g_TifaRockVertices6,
+    g_TifaRockVertices7,
+    g_TifaRockVertices8,
+    g_TifaRockVertices9,
+    g_TifaRockVertices10,
+    g_TifaRockVertices11,
+    g_TifaRockVertices12,
+    g_TifaRockVertices13,
+};
+POLY_FT4 g_MagicStageBlend = {PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 255, 255, 0, 128, 0, 255,
+    255, TPAGE(2, 1, 768, 0), 0, 128, 255, 255, 0, 128, 128, 255, 255, 0};
+POLY_F4 g_MagicStageClear = {PRIM_LENGTH(5), 0, 0, 0, PRIM_POLY_F4, 0, 0, 128, 0, 0, 128, 128, 128};
+SpriteRenderDesc g_MagicHitBurstA = {&g_TifaHitBurstAAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicHitBurstB = {&g_TifaHitBurstBAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBlast = {&g_TifaHitBurstBAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+s32 g_MagicFlashScales[] = {512, 1280, 4096, 1024, 256};
+s32 g_MagicGlintScales[] = {2560, 4096, 1024};
+SpriteRenderDesc g_MagicRiseSpark = {&g_TifaRiseSparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+// When the flashes of Dolphin Blow appear, and how high
+s32 g_MagicFlashFrames[6] = {9, 10, 12, 15, 16, 18};
+s32 g_MagicFlashHeights[6] = {-200, -600, -900, -1100, -1500, -2000};
+VECTOR g_MagicDolphinRefDir = {0, 0x1000, 0};
+s32* g_MagicDebrisModels[] = {g_TifaDebrisModel1, g_TifaDebrisModel2, g_TifaDebrisModel3};
+RECT g_MagicGroundArea = {768, 0, 128, 128};
+s32 g_MagicRockSizes[ROCK_MODELS] = {600, 550, 750};
+s32 g_MagicRockScales[ROCK_MODELS] = {400, 350, 550};
+// not used: where the developers kept the pictures
+char g_MagicUnusedPath1[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
+char g_MagicUnusedPath2[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
+u32 g_MagicClutData[] = {0x80008000};
+RECT g_MagicClutRect = {1022, 255, 2, 1};

@@ -69,6 +69,14 @@ typedef struct {
     MATRIX place;
 } KnightModel;
 
+#define KNIGHTS 13
+
+// Where a knight stands: the scene is seen from eye to target.
+typedef struct {
+    SVECTOR target;
+    SVECTOR eye;
+} KnightView;
+
 // The trail between two points of a sword.
 typedef struct {
     SVECTOR ends[2];
@@ -86,6 +94,8 @@ typedef struct {
     s16 rotYEnd;
     s16 rotYWeight;
     SVECTOR baseRot;
+    s16 unused1C; // -1 for all but Arthur
+    s16 pad1E;
 } KnightRingDesc;
 
 typedef struct {
@@ -122,7 +132,7 @@ void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
 s32 MagicGetGroundHeight(s32 distance);
 void MagicDrawKnight(KnightModel* knight);
 void MagicStepKnightSkeleton(KnightModel* knight);
-void MagicStartKnight(s32* file, KnightModel* knight, void (*update)(void));
+void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()); // none of their results is used
 void MagicSpawnSwordTrail(KnightModel* knight, s32 duration, KnightTrailDesc* desc);
 void MagicQueueKnightDamage(void);
 void* MagicAddTintedModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, CVECTOR* tint, s32 fade);

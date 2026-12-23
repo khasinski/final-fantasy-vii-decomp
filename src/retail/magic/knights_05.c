@@ -63,7 +63,7 @@ s32 MagicUpdateKnight5(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        MagicStepKnightModel(knight);
+        MagicStepKnightSkeleton(knight);
         effect->frame++;
     }
 }

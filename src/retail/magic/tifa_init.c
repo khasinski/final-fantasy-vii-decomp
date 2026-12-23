@@ -2,7 +2,7 @@
 #include "tifa.h"
 
 extern u_long g_MagicTexture[];
-extern u_long* g_MagicTexBase;
+extern u8* g_MagicPrimBase; // the pages of primitives lie behind the textures
 extern RECT g_MagicClutRect;
 extern u32 g_MagicClutData[];
 
@@ -10,10 +10,10 @@ void BattleEnqueueLoadImage(RECT* rect, u32* data);
 void MagicBuildCircle(s32 count, s32 radius);
 void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);
 
-void MagicInitTifa(void) {
+void MagicStart(void) {
     u_long* tex = g_MagicTexture;
 
-    g_MagicTexBase = tex;
+    g_MagicPrimBase = (u8*)tex;
     g_MagicTexEnd = tex + 0x2400;
     BattleSetLoadTimToVram(tex, 0, 0, 0);
     BattleEnqueueLoadImage(&g_MagicClutRect, g_MagicClutData);

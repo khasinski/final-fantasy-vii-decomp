@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define KNIGHTS 13
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -10,11 +8,6 @@ typedef struct {
     KnightModel* knight;
     s16 pad18[4];
 } KnightStartEffect;
-
-typedef struct {
-    SVECTOR target;
-    SVECTOR eye;
-} KnightView;
 
 extern KnightStartEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicCasterPlace;
@@ -28,7 +21,7 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
 void BattleWaitCdrom(void);
 
 // Sets the next knight up. The file starts with the offsets of its parts, in words.
-void MagicStartKnight(s32* file, KnightModel* knight, void (*update)(void)) {
+void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
     SVECTOR target;
     SVECTOR eye;
     MATRIX look;
