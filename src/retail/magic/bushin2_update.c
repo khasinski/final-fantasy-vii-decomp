@@ -5,7 +5,6 @@
 #define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
 
 #define ROUNDS_START 42
-#define TABLE_SIZE 16
 #define WEAPON_HAND 11 // of boneIndices
 
 // The rest of the time line, in frames
@@ -32,7 +31,6 @@ typedef struct {
     u8 padE[0x66];
 } MagicActorState;
 
-extern Bushin2Effect g_BattleEffectSlots[];
 extern MagicActorState g_BattleActorStates[];
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
