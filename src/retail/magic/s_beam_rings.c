@@ -3,19 +3,10 @@
 
 #define SCRATCH_MAT ((MATRIX*)0x1F800000)
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[5];
-    s16 scale;
-    s16 pad18[4];
-} SBeamRingEffect;
-
-extern SBeamRingEffect g_BattleEffectSlots[];
+extern SBeamEffect g_BattleEffectSlots[];
 
 void MagicDrawBeamRing(void) {
-    SBeamRingEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* effect = CURRENT_EFFECT;
 
     g_MagicRingModel.color = (effect->frame << 12) / 3;
     g_MagicRingMat.m[0][0] = g_MagicRingMat.m[1][1] = g_MagicRingMat.m[2][2] = effect->scale;
@@ -35,8 +26,8 @@ void MagicDrawBeamRing(void) {
 }
 
 void MagicSpawnBeamRings(void) {
-    SBeamRingEffect* effect = CURRENT_EFFECT;
-    SBeamRingEffect* child;
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* child;
 
     if (!g_BattlePaused) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeamRing)];

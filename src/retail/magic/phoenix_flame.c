@@ -7,8 +7,8 @@ void MagicDrawSparkle(void);
 
 // The falling flame leaves three sparks every four frames.
 void MagicDrawFlame(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* spark;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* spark;
     s32 count;
 
     MagicSetSpriteMatrix(&effect->pos, 0x400, 0);

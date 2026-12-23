@@ -37,7 +37,7 @@ extern SVECTOR g_MagicHoles[MAX_HOLES][HOLE_CORNERS];
 
 // Smoke where something hits the sky. Both variants are declared with a result that they never set: with void the
 // compiler would fill the delay slot of the last branch.
-s32 MagicDrawSubSmokeA(MagicSubSlot28* effect) {
+s32 MagicDrawSubSmokeA(TuponParticle* effect) {
     MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000);
     g_MagicSmokeDescA.frameIndex = effect->frame;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDescA, g_cDb->ot, 12, g_BattlePrim);
@@ -49,7 +49,7 @@ s32 MagicDrawSubSmokeA(MagicSubSlot28* effect) {
     }
 }
 
-s32 MagicDrawSubSmokeB(MagicSubSlot28* effect) {
+s32 MagicDrawSubSmokeB(TuponParticle* effect) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -1000);
     g_MagicSmokeDescB.frameIndex = effect->frame;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDescB, g_cDb->ot, 12, g_BattlePrim);
@@ -62,8 +62,8 @@ s32 MagicDrawSubSmokeB(MagicSubSlot28* effect) {
 }
 
 // A piece of the ground that falls into the sky and bounces there once.
-void MagicUpdateFallingGround(MagicSubSlot28* effect) {
-    MagicSubSlot28* smoke;
+void MagicUpdateFallingGround(TuponParticle* effect) {
+    TuponParticle* smoke;
 
     g_MagicFallWork->rot.vx = effect->rotX << 4;
     g_MagicFallWork->rot.vy = effect->rotY << 4;
@@ -140,7 +140,7 @@ void MagicDrawHoles(void) {
 }
 
 // A falling grain of earth, a sprite of one pixel. Nothing in the effect starts it.
-void MagicUpdateGrain(MagicSubSlot28* effect) {
+void MagicUpdateGrain(TuponParticle* effect) {
     GrainPrim* poly = g_BattlePrim;
     u32 color = FT4_GREY;
 
@@ -174,7 +174,7 @@ void MagicUpdateGrain(MagicSubSlot28* effect) {
 // Breaks five pieces per frame out of the ground, each with a hole of its size.
 void MagicSpawnFallingGround(void) {
     TuponEffect* effect = CURRENT_EFFECT;
-    MagicSubSlot28* piece;
+    TuponParticle* piece;
     s32 angle;
     s32 radius;
     s32 x;
@@ -217,7 +217,7 @@ void MagicSpawnFallingGround(void) {
 void MagicUpdateFallingTarget(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     BattleModel* model;
-    MagicSubSlot28* smoke;
+    TuponParticle* smoke;
     s32 angle;
     s32 i;
 

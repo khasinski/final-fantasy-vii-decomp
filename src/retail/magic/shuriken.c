@@ -1,19 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "weapon_throw.h"
 
 // Yuffie's weapons: thrown straight through the target, thrown and caught again, thrown to hit the target
 // as a shower of copies, or a volley spread over all the targets.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 spin;
-    s16 pad18[2];
-    s16 lifetime;
-    s16 pad1E;
-} MagicShurikenEffect;
 
 typedef struct {
     s32 actor;
@@ -24,62 +13,19 @@ typedef struct {
 
 enum { VOLLEY_THROW, VOLLEY_SHUFFLE, VOLLEY_DONE };
 
-extern MagicShurikenEffect g_BattleEffectSlots[];
-extern VECTOR g_MagicForward;
 extern s32 g_MagicTargetCount;
 extern s32 g_MagicTargetMask;
-extern s32 g_MagicFirstTarget;
-extern s32 g_MagicCaster;
-extern SVECTOR g_MagicTargetPos;
-extern SVECTOR g_MagicCasterPos; // pad holds the way the caster looks
-extern VECTOR g_MagicCasterForward;
-extern VECTOR g_MagicFlight; // direction of the throw
-extern s32* g_MagicWeaponResource;
-extern s32 g_MagicWeaponVariant;
 extern MagicShurikenTarget g_MagicVolleyTargets[6];
 extern s32 g_MagicVolleyOrder[6];
 extern s32 g_MagicVolleyIndex;
 extern s32 g_MagicVolleyState;
 extern s32 g_MagicVolleyHits; // for each target
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
-// Turns the weapon into the direction of the flight and starts its description.
-#define PLACE_SHURIKEN()                                                                                               \
-    matrix.t[0] = effect->pos.vx;                                                                                      \
-    matrix.t[1] = effect->pos.vy;                                                                                      \
-    matrix.t[2] = effect->pos.vz;                                                                                      \
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &g_MagicFlight, &axis), &turn, &axis);                  \
-    MulMatrix2(&turn, &matrix);                                                                                        \
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
-    SetRotMatrix(&matrix);                                                                                             \
-    offset.vx = 0;                                                                                                     \
-    offset.vy = 0;                                                                                                     \
-    offset.vz = 0;                                                                                                     \
-    ApplyMatrixLV(&matrix, &offset, &offset);                                                                          \
-    matrix.t[0] += offset.vx;                                                                                          \
-    matrix.t[1] += offset.vy;                                                                                          \
-    matrix.t[2] += offset.vz;                                                                                          \
-    SetTransMatrix(&matrix)
-
-#define INIT_SHURIKEN(desc)                                                                                            \
-    (desc)->model = g_MagicWeaponResource;                                                                             \
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;                                                                            \
-    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
-    SCRATCH_MODEL->color = 0;                                                                                          \
-    SCRATCH_MODEL->tpage = 0;                                                                                          \
-    SCRATCH_MODEL->clut = 0
-
-#define DRAW_SHURIKEN(desc)                                                                                            \
-    SetFarColor(0, 0, 0);                                                                                              \
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer)
-
 void MagicDrawThrow(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX turn;
+    MATRIX facing;
     VECTOR offset;
     VECTOR axis;
 
@@ -87,20 +33,11 @@ void MagicDrawThrow(void) {
     rotation.vy = effect->angle;
     rotation.vz = -0x400;
     RotMatrixYXZ(&rotation, &matrix);
-    PLACE_SHURIKEN();
-    INIT_SHURIKEN(SCRATCH_MODEL);
-    if (effect->frame >= 22) {
-        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SCRATCH_MODEL->color = (effect->frame - 22) * 512;
-    }
-    DRAW_SHURIKEN(SCRATCH_MODEL);
-    if (effect->frame >= 30) {
-        effect->startFrame = EFFECT_DONE;
-    }
+    PLACE_THROW(matrix, effect, facing, axis);
+    SET_THROW_MODEL(matrix, offset, 0);
+    DRAW_THROW_MODEL(effect, 22, 512);
     if (!g_BattlePaused) {
-        effect->pos.vx += effect->velocity.vx;
-        effect->pos.vy += effect->velocity.vy;
-        effect->pos.vz += effect->velocity.vz;
+        MOVE_THROW(effect);
         effect->angle += effect->spin;
         effect->frame++;
     }
@@ -108,10 +45,10 @@ void MagicDrawThrow(void) {
 
 // Comes back half way through.
 void MagicDrawReturn(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX turn;
+    MATRIX facing;
     VECTOR offset;
     VECTOR axis;
 
@@ -119,17 +56,15 @@ void MagicDrawReturn(void) {
     rotation.vy = effect->angle;
     rotation.vz = -0x400;
     RotMatrixYXZ(&rotation, &matrix);
-    PLACE_SHURIKEN();
-    INIT_SHURIKEN(SCRATCH_MODEL);
-    DRAW_SHURIKEN(SCRATCH_MODEL);
+    PLACE_THROW(matrix, effect, facing, axis);
+    SET_THROW_MODEL(matrix, offset, 0);
+    ADD_THROW_MODEL(SCRATCH_MODEL);
     if (effect->frame >= 24) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (effect->frame < 12) {
-            effect->pos.vx += effect->velocity.vx;
-            effect->pos.vy += effect->velocity.vy;
-            effect->pos.vz += effect->velocity.vz;
+            MOVE_THROW(effect);
             effect->angle += effect->spin;
         } else if (effect->frame < 24) {
             effect->pos.vx -= effect->velocity.vx;
@@ -145,10 +80,10 @@ void MagicDrawReturn(void) {
 }
 
 void MagicDrawLaunch(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX turn;
+    MATRIX facing;
     VECTOR offset;
     VECTOR axis;
 
@@ -156,20 +91,15 @@ void MagicDrawLaunch(void) {
     rotation.vy = 0;
     rotation.vz = 0;
     RotMatrixYXZ(&rotation, &matrix);
-    PLACE_SHURIKEN();
-    INIT_SHURIKEN(SCRATCH_MODEL);
-    if (effect->frame >= 2) {
-        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SCRATCH_MODEL->color = (effect->frame - 2) * 512;
-    }
-    DRAW_SHURIKEN(SCRATCH_MODEL);
+    PLACE_THROW(matrix, effect, facing, axis);
+    SET_THROW_MODEL(matrix, offset, 0);
+    FADE_THROW_MODEL(effect, 2, 512);
+    ADD_THROW_MODEL(SCRATCH_MODEL);
     if (effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->pos.vx += effect->velocity.vx;
-        effect->pos.vy += effect->velocity.vy;
-        effect->pos.vz += effect->velocity.vz;
+        MOVE_THROW(effect);
         effect->angle += effect->spin;
         effect->frame++;
     }
@@ -177,37 +107,36 @@ void MagicDrawLaunch(void) {
 
 // One of the shower: flies into the target and sticks there until all of them have arrived.
 void MagicDrawRain(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX turn;
+    MATRIX facing;
     VECTOR offset;
     VECTOR axis;
-    ModelRenderDesc* blade;
+    ModelRenderDesc* blade; // without this variable the registers differ
 
     rotation.vx = effect->angle;
     rotation.vy = 0;
     rotation.vz = 0;
     RotMatrixYXZ(&rotation, &matrix);
-    PLACE_SHURIKEN();
+    PLACE_THROW(matrix, effect, facing, axis);
+    SET_THROW_VIEW(matrix, offset, 0);
     blade = SCRATCH_MODEL;
-    INIT_SHURIKEN(blade);
+    INIT_THROW_MODEL(blade);
     if (effect->frame < 4) {
         SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x1000 - effect->frame * 1024;
-    } else if (effect->frame >= effect->lifetime - 4) {
+    } else if (effect->frame >= effect->u.lifetime - 4) {
         SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SCRATCH_MODEL->color = (effect->frame - (effect->lifetime - 4)) * 1024;
+        SCRATCH_MODEL->color = (effect->frame - (effect->u.lifetime - 4)) * 1024;
     }
-    DRAW_SHURIKEN(blade);
-    if (effect->frame >= effect->lifetime) {
+    ADD_THROW_MODEL(blade);
+    if (effect->frame >= effect->u.lifetime) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (effect->frame < 4) {
-            effect->pos.vx += effect->velocity.vx;
-            effect->pos.vy += effect->velocity.vy;
-            effect->pos.vz += effect->velocity.vz;
+            MOVE_THROW(effect);
             effect->angle += effect->spin;
         }
         if (effect->frame == 4) {
@@ -218,10 +147,10 @@ void MagicDrawRain(void) {
 }
 
 void MagicDrawVolley(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX turn;
+    MATRIX facing;
     VECTOR scale;
     VECTOR offset;
     VECTOR axis;
@@ -237,42 +166,27 @@ void MagicDrawVolley(void) {
     offset.vy = effect->velocity.vy;
     offset.vz = effect->velocity.vz;
     VectorNormal(&offset, &offset);
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &offset, &axis), &turn, &axis);
-    MulMatrix2(&turn, &matrix);
+    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &offset, &axis), &facing, &axis);
+    MulMatrix2(&facing, &matrix);
     scale.vx = scale.vy = scale.vz = 0xCCC;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    offset.vx = 0;
-    offset.vy = 0;
-    offset.vz = 0;
-    ApplyMatrixLV(&matrix, &offset, &offset);
-    matrix.t[0] += offset.vx;
-    matrix.t[1] += offset.vy;
-    matrix.t[2] += offset.vz;
-    SetTransMatrix(&matrix);
-    INIT_SHURIKEN(SCRATCH_MODEL);
-    if (effect->frame >= 6) {
-        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SCRATCH_MODEL->color = (effect->frame - 6) * 1024;
-    }
-    DRAW_SHURIKEN(SCRATCH_MODEL);
+    SET_THROW_MODEL(matrix, offset, 0);
+    FADE_THROW_MODEL(effect, 6, 1024);
+    ADD_THROW_MODEL(SCRATCH_MODEL);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (effect->frame < 4) {
-            effect->pos.vx += effect->velocity.vx;
-            effect->pos.vy += effect->velocity.vy;
-            effect->pos.vz += effect->velocity.vz;
+            MOVE_THROW(effect);
         }
         effect->frame++;
     }
 }
 
 void MagicUpdateThrow(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
-    MagicShurikenEffect* child;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* child;
     VECTOR unused; // the original reserves this space
     s32 speed;
 
@@ -280,31 +194,17 @@ void MagicUpdateThrow(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_MagicFlight.vx = g_MagicTargetPos.vx - g_MagicCasterPos.vx;
-        g_MagicFlight.vy = g_MagicTargetPos.vy - g_MagicCasterPos.vy;
-        g_MagicFlight.vz = g_MagicTargetPos.vz - g_MagicCasterPos.vz;
-        speed = SquareRoot0(VectorNormal(&g_MagicFlight, &g_MagicFlight)) / 6;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawThrow)];
-        child->pos = g_MagicCasterPos;
-        child->velocity.vx = (speed * g_MagicFlight.vx) >> 12;
-        child->velocity.vy = (speed * g_MagicFlight.vy) >> 12;
-        child->velocity.vz = (speed * g_MagicFlight.vz) >> 12;
+        LAUNCH_THROW(child, speed, MagicDrawThrow, 6);
+        SET_THROW_VELOCITY(child, speed);
         child->angle = 0;
         child->spin = 700;
     }
-    if (effect->frame == 7) {
-        BattleQueueTargetImpact(g_MagicFirstTarget);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
-    }
-    if (effect->frame >= 30) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    effect->frame++;
+    UPDATE_THROW_HIT(effect, 7, 0x159);
 }
 
 void MagicUpdateReturn(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
-    MagicShurikenEffect* child;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* child;
     VECTOR unused; // the original reserves this space
     s32 speed;
 
@@ -312,31 +212,17 @@ void MagicUpdateReturn(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_MagicFlight.vx = g_MagicTargetPos.vx - g_MagicCasterPos.vx;
-        g_MagicFlight.vy = g_MagicTargetPos.vy - g_MagicCasterPos.vy;
-        g_MagicFlight.vz = g_MagicTargetPos.vz - g_MagicCasterPos.vz;
-        speed = SquareRoot0(VectorNormal(&g_MagicFlight, &g_MagicFlight)) / 4;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawReturn)];
-        child->pos = g_MagicCasterPos;
-        child->velocity.vx = (speed * g_MagicFlight.vx) >> 12;
-        child->velocity.vy = (speed * g_MagicFlight.vy) >> 12;
-        child->velocity.vz = (speed * g_MagicFlight.vz) >> 12;
+        LAUNCH_THROW(child, speed, MagicDrawReturn, 4);
+        SET_THROW_VELOCITY(child, speed);
         child->angle = 0;
         child->spin = 700;
     }
-    if (effect->frame == 20) {
-        BattleQueueTargetImpact(g_MagicFirstTarget);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
-    }
-    if (effect->frame >= 30) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    effect->frame++;
+    UPDATE_THROW_HIT(effect, 20, 0x159);
 }
 
 void MagicUpdateRain(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
-    MagicShurikenEffect* child;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* child;
     VECTOR unused; // the original reserves this space
     s32 speed;
     s32 radius;
@@ -345,15 +231,11 @@ void MagicUpdateRain(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_MagicFlight.vx = g_MagicTargetPos.vx - g_MagicCasterPos.vx;
-        g_MagicFlight.vy = g_MagicTargetPos.vy - g_MagicCasterPos.vy;
-        g_MagicFlight.vz = g_MagicTargetPos.vz - g_MagicCasterPos.vz;
-        VectorNormal(&g_MagicFlight, &g_MagicFlight);
+        SET_THROW_DIRECTION(g_MagicTargetPos);
+        VectorNormal(&g_MagicThrowDirection, &g_MagicThrowDirection);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLaunch)];
         child->pos = g_MagicCasterPos;
-        child->velocity.vx = (g_MagicFlight.vx * 300) >> 12;
-        child->velocity.vy = (g_MagicFlight.vy * 300) >> 12;
-        child->velocity.vz = (g_MagicFlight.vz * 300) >> 12;
+        SET_THROW_VELOCITY(child, 300);
         child->angle = 0;
         child->spin = 700;
     }
@@ -365,33 +247,26 @@ void MagicUpdateRain(void) {
         child->pos.vy += rand() % (radius * 2) - radius;
         child->pos.vz += rand() % (radius * 2) - radius;
         speed = rand() % 150 + 300;
-        radius = (speed * g_MagicFlight.vx) >> 12;
+        radius = (speed * g_MagicThrowDirection.vx) >> 12;
         child->velocity.vx = radius;
         child->pos.vx -= radius * 4;
-        radius = (speed * g_MagicFlight.vy) >> 12;
+        radius = (speed * g_MagicThrowDirection.vy) >> 12;
         child->velocity.vy = radius;
         child->pos.vy -= radius * 4;
-        radius = (speed * g_MagicFlight.vz) >> 12;
+        radius = (speed * g_MagicThrowDirection.vz) >> 12;
         child->velocity.vz = radius;
         child->pos.vz -= radius * 4;
         child->angle = rand() % 200 + 300;
         child->spin = rand() % 300 + 400;
-        child->lifetime = 29 - effect->frame;
+        child->u.lifetime = 29 - effect->frame;
     }
-    if (effect->frame == 26) {
-        BattleQueueTargetImpact(g_MagicFirstTarget);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x155);
-    }
-    if (effect->frame >= 30) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    effect->frame++;
+    UPDATE_THROW_HIT(effect, 26, 0x155);
 }
 
 // Two blades a frame, each round of them over the targets in another order.
 void MagicUpdateVolley(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
-    MagicShurikenEffect* child;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* child;
     SVECTOR pos;
     s32 radius;
     s32 value; // radius of a target, or the place to swap with
@@ -465,16 +340,9 @@ void MagicUpdateVolley(void) {
             pos.vx += rand() % (radius * 2) - radius;
             pos.vy += rand() % (radius * 2) - radius;
             pos.vz += rand() % (radius * 2) - radius;
-            g_MagicFlight.vx = pos.vx - g_MagicCasterPos.vx;
-            g_MagicFlight.vy = pos.vy - g_MagicCasterPos.vy;
-            g_MagicFlight.vz = pos.vz - g_MagicCasterPos.vz;
-            speed = SquareRoot0(VectorNormal(&g_MagicFlight, &g_MagicFlight)) / 4;
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawVolley)];
-            child->pos = g_MagicCasterPos;
-            child->velocity.vx = (speed * g_MagicFlight.vx) >> 12;
-            child->velocity.vy = (speed * g_MagicFlight.vy) >> 12;
-            child->velocity.vz = (speed * g_MagicFlight.vz) >> 12;
-            child->lifetime = 30 - effect->frame;
+            LAUNCH_THROW_TO(pos, child, speed, MagicDrawVolley, 4);
+            SET_THROW_VELOCITY(child, speed);
+            child->u.lifetime = 30 - effect->frame;
         }
         if (++g_MagicVolleyIndex >= g_MagicTargetCount) {
             for (speed = 0, i = 0; i < g_MagicTargetCount; i++) {
@@ -503,19 +371,12 @@ void MagicUpdateVolley(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicShurikenEffect* effect = CURRENT_EFFECT;
+    MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
 
     effect->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &g_MagicTargetPos);
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
-    g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].rootRot.vy;
-    rotation.vx = 0;
-    rotation.vy = g_MagicCasterPos.pad;
-    rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    ApplyMatrixLV(&matrix, &g_MagicForward, &g_MagicCasterForward);
+    AIM_THROW(rotation, matrix);
     switch (g_MagicWeaponVariant) {
     case 0:
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThrow)];
@@ -530,5 +391,5 @@ void MagicBeginAnimation(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateVolley)];
         break;
     }
-    effect->lifetime = 0;
+    effect->u.lifetime = 0;
 }

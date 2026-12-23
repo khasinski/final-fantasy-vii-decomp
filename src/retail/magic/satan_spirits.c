@@ -2,7 +2,6 @@
 #include "satan.h"
 #include "satan_ground.h"
 
-extern SatanEffect g_BattleEffectSlots[];
 extern s32 g_MagicSpiritModel[];
 extern s32 g_MagicGlowModel[];
 extern VECTOR g_MagicSpiritFront;

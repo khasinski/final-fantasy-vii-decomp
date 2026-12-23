@@ -7,7 +7,7 @@ extern SpriteRenderDesc g_MagicBurstSprite;
 
 // All the sparks of the explosion.
 void MagicDrawBurst(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 scale;
     s32 i;

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern TifaBlastEffect g_BattleEffectSlots[];
 extern s32 g_MagicImpactCrownModel[];
 extern s32 g_MagicImpactDomeModel[];
 
@@ -10,7 +9,7 @@ void MagicDrawImpactCrown(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    TifaBlastEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
 
     rot.vx = 0;
     rot.vy = 0;
@@ -36,7 +35,7 @@ void MagicDrawImpactDome(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    TifaBlastEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
 
     rot.vx = 0;
     rot.vy = effect->rotY;

@@ -25,8 +25,8 @@ void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 // Titan breaks through the ground, comes out of the pit, lifts the ground under the enemies and turns it over.
 // The acts without code only let the time pass.
 void MagicUpdateSequence(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* added;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* added;
     BattleEvent* event;
     s32 frame;
     s32 i;

@@ -29,8 +29,8 @@ void MagicDrawDrop(void);
 
 // The beam grows out of the weapon, then runs over the ground from target to target.
 void MagicUpdateBeam(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* part;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* part;
     s32 frame;
     s32 random;
     s32 radius;

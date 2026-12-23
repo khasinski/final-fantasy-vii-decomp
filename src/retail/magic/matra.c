@@ -258,48 +258,10 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
     g_MagicPrimBuffer = poly;
 }
 
-// Projects the corners of the tube at its end, or a quarter of its length further on.
-void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance) {
-    if (advance) {
-        advance = SquareRoot0(work->length) >> 2;
-        work->matrix.t[0] += (advance * work->direction.vx) >> 12;
-        work->matrix.t[1] += (advance * work->direction.vy) >> 12;
-        work->matrix.t[2] += (advance * work->direction.vz) >> 12;
-    } else {
-        work->direction.vx = work->to.vx - work->from.vx;
-        work->direction.vy = work->to.vy - work->from.vy;
-        work->direction.vz = work->to.vz - work->from.vz;
-        work->length = VectorNormal(&work->direction, &work->direction);
-        MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &work->direction, &work->axis), &work->matrix,
-                             &work->axis);
-        work->matrix.t[0] = work->to.vx;
-        work->matrix.t[1] = work->to.vy;
-        work->matrix.t[2] = work->to.vz;
-    }
-    work->corners[0].vx = 0;
-    work->corners[0].vy = -radius;
-    work->corners[0].vz = 0;
-    work->corners[1].vx = radius;
-    work->corners[1].vy = 0;
-    work->corners[1].vz = 0;
-    work->corners[2].vx = 0;
-    work->corners[2].vy = radius;
-    work->corners[2].vz = 0;
-    work->corners[3].vx = -radius;
-    work->corners[3].vy = 0;
-    work->corners[3].vz = 0;
-    CompMatrix(&g_BattleWorldView, &work->matrix, &work->view);
-    gte_SetRotMatrix(&work->view);
-    gte_SetTransMatrix(&work->view);
-    gte_ldv3(&work->corners[0], &work->corners[1], &work->corners[2]);
-    gte_rtpt();
-    gte_stsxy3(&work->screen[0], &work->screen[1], &work->screen[2]);
-    gte_ldv0(&work->corners[3]);
-    gte_rtps();
-    gte_stsxy(&work->screen[3]);
-    gte_avsz4();
-    gte_stotz(&work->otz);
-}
+#define TUBE_SET_MATRIX(matrix)                                                                                        \
+    gte_SetRotMatrix(matrix);                                                                                          \
+    gte_SetTransMatrix(matrix)
+#include "matra_tube.h"
 
 // The missile itself, ahead of its trail.
 void MagicDrawMissile(MagicTubeWork* work) {
@@ -323,22 +285,7 @@ void MagicDrawMissile(MagicTubeWork* work) {
     g_MagicPrimBuffer = BattleModelAddPrims(MATRA_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
 }
 
-void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 color) {
-    LINE_G2* line;
-
-    SetRotMatrix(&g_BattleWorldView);
-    SetTransMatrix(&g_BattleWorldView);
-    line = g_MagicPrimBuffer;
-    work->otz = RotTransPers(from, (long*)&line->x0, (long*)&work->p, (long*)&work->flag);
-    RotTransPers(to, (long*)&line->x1, (long*)&work->p, (long*)&work->flag);
-    *(s32*)&line->r0 = color;
-    *(s32*)&line->r1 = color;
-    setlen(line, 4);
-    line->code = 0x52;
-    addPrim(&g_cDb->ot[work->otz >> 2], line);
-    line++;
-    g_MagicPrimBuffer = line;
-}
+#include "matra_line.h"
 
 void MagicUpdateMatra(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;

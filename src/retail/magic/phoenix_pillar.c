@@ -11,7 +11,7 @@ void MagicDrawPillar(void) {
     SVECTOR* rotation = (SVECTOR*)0x1F800020;
     VECTOR* scale = (VECTOR*)0x1F800028;
     MATRIX* view = (MATRIX*)0x1F800038;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 angle;
     s32 back;

@@ -11,8 +11,6 @@
 // What the ground does, one after the other. On the caster alone it breaks up right after the glow.
 enum { GROUND_RISE, GROUND_GLOW, GROUND_OPEN, GROUND_SPIRITS, GROUND_BREAK, GROUND_GONE, GROUND_END };
 
-extern SatanEffect g_BattleEffectSlots[];
-extern SatanEffect g_BattleDetachedSlots[];
 extern SVECTOR g_MagicModelPos[NUM_BATTLE_ACTOR];
 extern u8 g_MagicModelFlags[NUM_BATTLE_ACTOR];
 extern SVECTOR g_MagicTerrainRest[TERRAIN_VERTICES];

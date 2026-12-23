@@ -89,7 +89,7 @@ void MagicPhoenixSetWaveHeight(s32 head, s32 len, s32 amp) {
 }
 
 void MagicDrawGround(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicGroundTile* tile;
     POLY_FT4* poly;
     s32 frame;
