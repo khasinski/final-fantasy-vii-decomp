@@ -17,8 +17,8 @@ SpriteRenderDesc g_MagicNumberDesc = {&g_SBeamNumberAnim, {128, 128, 128, SPRITE
 MATRIX g_MagicNumberMat = {{{0x800, 0, 0}, {0, 0x800, 0}, {0, 0, 0x800}}, {0, 0, 0}};
 SVECTOR g_MagicSightStart = {0, 0, 5000};
 TILE g_MagicDarkTiles[2] = {
-    {PRIM_LEN(3), 0, 128, 255, PRIM_TILE_TRANS, 0, 0, 320, 166},
-    {PRIM_LEN(3), 0, 128, 255, PRIM_TILE_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 128, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 128, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
 };
 ModelRenderDesc g_MagicBeamModel = {
     g_SBeamBeamModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

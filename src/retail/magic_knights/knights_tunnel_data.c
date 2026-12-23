@@ -1,12 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The tunnels between the attacks and the wall that breaks at the end.
 #include "../magic/effect_data.h"
-#include "../magic/effect_tables.h"
+#include "../magic/effect_prims.h"
 #include "../magic/knights.h"
 #include "../magic/knights_tunnel.h"
 
 #define TILE_SIZE(w, h) ((h) << 16 | (w))
-#define PRIM_SPRT 0x64
 
 typedef struct KnightShardWork KnightShardWork; // of knights_model_prims.c
 typedef struct KnightShatterWork KnightShatterWork; // of knights_shatter.c

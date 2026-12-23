@@ -41,9 +41,9 @@ extern SpriteAnim g_TuponSmokeAnim;
 MATRIX g_MagicLocal = {0};
 SVECTOR g_MagicAngles = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-TILE g_MagicClearTile = {PRIM_LEN(3), 0, 0, 0, PRIM_TILE};
+TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 POLY_FT4 g_MagicBgPoly = {
-    PRIM_LEN(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(2, 1, 0, 256), 0, 0, 127,
+    PRIM_LENGTH(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(2, 1, 0, 256), 0, 0, 127,
     224, 0, 0, 0, 127, 224,
 };
 s16 g_MagicCameraScript[] = {
@@ -97,8 +97,8 @@ s16 g_MagicCameraScript[] = {
 MATRIX g_MagicSpriteMatrix = {0};
 TuponFadeEffect* g_MagicFadeSlot = 0;
 TILE g_MagicFadeTiles[2] = {
-    {PRIM_LEN(3), 0, 0, 0, PRIM_TILE_TRANS, 0, 0, 320, 166},
-    {PRIM_LEN(3), 0, 0, 0, PRIM_TILE_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
 };
 s32 g_MagicFadeFlip = 0;
 CVECTOR g_MagicFarColors[6] = {
@@ -179,8 +179,8 @@ SVECTOR g_MagicPassStart = {7000, 1500, 20000};
 SVECTOR g_MagicPassNear = {0, 1800, 20000};
 SVECTOR g_MagicPassEnd = {-8000, 2100, 20000};
 TILE g_MagicSkyTiles[2] = {
-    {PRIM_LEN(3), 0, 0, 0, PRIM_TILE_TRANS, 0, 0, 320, 166},
-    {PRIM_LEN(3), 0, 0, 0, PRIM_TILE_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
 };
 CVECTOR g_MagicSkyColor = {0, 0, 0, 98};
 s32 g_MagicSkyFlip = 0;

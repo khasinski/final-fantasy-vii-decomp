@@ -42,9 +42,9 @@ static SPRITE_ANIM(16) s_DustAnim = {
 MATRIX g_MagicScene = {0};
 SVECTOR g_MagicSceneAngles = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-TILE g_MagicClearTile = {PRIM_LEN(3), 0, 0, 0, PRIM_TILE};
+TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 POLY_FT4 g_MagicBgPoly = {
-    PRIM_LEN(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(0, 0, 0, 256), 0, 0, 127,
+    PRIM_LENGTH(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 127, 224, 0, 0, 0, 127, 224, TPAGE(0, 0, 0, 256), 0, 0, 127,
     224, 0, 0, 0, 127, 224,
 };
 s16 g_MagicCameraScript[] = {

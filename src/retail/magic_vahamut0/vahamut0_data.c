@@ -1,13 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect vahamut0, after its pictures and models.
 #include "../magic/effect_data.h"
-#include "../magic/effect_tables.h"
+#include "../magic/camera_script.h"
+#include "../magic/effect_prims.h"
 #include "../magic/vahamut0.h"
 
 #define TILE_SIZE(w, h) ((h) << 16 | (w))
 #define TILE_COLOR(code, r, g, b) ((code) << 24 | (b) << 16 | (g) << 8 | (r))
-#define PRIM_SPRT 0x64
-#define CAM_PROJECTION(path, distance) (path) | 8, distance
 
 typedef struct Vahamut0WaveWork Vahamut0WaveWork; // of vahamut0_wave_sim.c
 

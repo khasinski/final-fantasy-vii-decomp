@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Tables of the effect alex between its code, pictures and models.
 #include "../magic/effect_data.h"
-#include "../magic/effect_tables.h"
+#include "../magic/camera_script.h"
+#include "../magic/effect_prims.h"
 
 MATRIX g_MagicScene = {0};
 SVECTOR g_MagicSceneRotation = {0, 0, 0};

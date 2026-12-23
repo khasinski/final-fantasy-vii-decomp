@@ -108,7 +108,7 @@ MATRIX g_MagicStageMat[2] = {
     {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}},
     {{{-0x1000, 0, 0}, {0, 0, 0x1000}, {0, 0x1000, 0}}, {0, 0, 0}},
 };
-TILE g_MagicClearTile = {PRIM_LEN(3), 0, 0, 0, PRIM_TILE};
+TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 s32 g_MagicSkyBuffer = 0;
 MagicLightWork* g_MagicEggWork = (MagicLightWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHalo = {

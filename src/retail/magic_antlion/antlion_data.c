@@ -2,7 +2,8 @@
 // The descriptors and settings of the effect antlion, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/antlion.h"
-#include "../magic/effect_tables.h"
+#include "../magic/camera_script.h"
+#include "../magic/effect_prims.h"
 
 extern AntlionPitMesh g_AntlionPitMeshData[]; // g_MagicTimData of the code
 extern s32 g_BattleShadowModel[];

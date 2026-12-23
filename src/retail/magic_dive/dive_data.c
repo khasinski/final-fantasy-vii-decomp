@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect dive, after its pictures and models.
 #include "../magic/effect_data.h"
-#include "../magic/effect_tables.h"
+#include "../magic/effect_prims.h"
 
 extern SpriteAnim g_DiveDropsAnim;
 extern s32 g_DiveBurstModel[];

@@ -1,7 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect debucho, after its pictures and models.
 #include "../magic/effect_data.h"
-#include "../magic/effect_tables.h"
+#define CAM_NO_PROJECTION
+#include "../magic/camera_script.h"
+#include "../magic/effect_prims.h"
 
 extern s32 g_BattleShadowModel[];
 extern s32 g_DebuchoRingModel[];
@@ -26,7 +28,7 @@ MATRIX g_MagicScene = {0};
 SVECTOR g_MagicSceneRotation = {0, 0, 0};
 MATRIX g_MagicSpriteMatrix = {0};
 s16 g_MagicCameraNear[] = {
-    CAM_RELEASE_OLD(CAM_TARGET, 0), CAM_RELEASE_OLD(CAM_EYE, 0), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_RELEASE(CAM_TARGET, 0), CAM_RELEASE(CAM_EYE, 0), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
     CAM_SET_POS(CAM_EYE, -4000, -4000, -4000), CAM_MOVE_TO(CAM_EYE, 30, -8000, -8000, -8000),
     CAM_HOLD(CAM_TARGET, 30), CAM_HOLD(CAM_EYE, 30), CAM_SET_POS(CAM_TARGET, 0, -10000, 0),
     CAM_SET_POS(CAM_EYE, -5000, 0, -2500), CAM_MOVE_TO(CAM_TARGET, 12, 0, -8000, 0), CAM_HOLD(CAM_EYE, 12),
@@ -35,7 +37,7 @@ s16 g_MagicCameraNear[] = {
     CAM_HOLD(CAM_TARGET, 15), CAM_HOLD(CAM_EYE, 15), CAM_END,
 };
 s16 g_MagicCameraFar[] = {
-    CAM_RELEASE_OLD(CAM_TARGET, 0), CAM_RELEASE_OLD(CAM_EYE, 0), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_RELEASE(CAM_TARGET, 0), CAM_RELEASE(CAM_EYE, 0), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
     CAM_SET_POS(CAM_EYE, -4000, -4000, -4000), CAM_MOVE_TO(CAM_EYE, 30, -8000, -8000, -8000),
     CAM_HOLD(CAM_TARGET, 30), CAM_HOLD(CAM_EYE, 30), CAM_SET_POS(CAM_TARGET, 0, -10000, 0),
     CAM_SET_POS(CAM_EYE, -5000, 0, -2500), CAM_MOVE_TO(CAM_TARGET, 12, 0, -8000, 0), CAM_HOLD(CAM_EYE, 12),

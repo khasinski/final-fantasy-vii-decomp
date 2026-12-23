@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect vahamut2, after its pictures and models.
 #include "../magic/effect_data.h"
-#include "../magic/effect_tables.h"
+#include "../magic/camera_script.h"
+#include "../magic/effect_prims.h"
 #include "../magic/vahamut2.h"
 
-#define CAM_PROJECTION(path, distance) (path) | 8, distance
 #define SUMMON 3
 
 typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c

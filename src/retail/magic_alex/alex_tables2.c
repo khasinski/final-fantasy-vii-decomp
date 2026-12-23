@@ -2,7 +2,7 @@
 // Tables of the effect alex between its code, pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/alex.h"
-#include "../magic/effect_tables.h"
+#include "../magic/effect_prims.h"
 
 typedef struct AlexBeamWork AlexBeamWork; // of alex_beams.c
 typedef struct AlexFireWork AlexFireWork; // of alex_beams.c

@@ -1,9 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect vahamut, after its pictures and models.
 #include "../magic/effect_data.h"
-#include "../magic/effect_tables.h"
+#include "../magic/camera_script.h"
 
-#define CAM_PROJECTION(path, distance) (path) | 8, distance
 
 typedef struct MagicBeamWork MagicBeamWork; // of odin1_beam.c
 typedef struct MagicHaloWork MagicHaloWork; // of phoenix_halo.c

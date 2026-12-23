@@ -113,10 +113,10 @@ ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, T
 MATRIX g_MagicTopView = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
 MATRIX g_MagicTurnedTopView = {{{-0x1000, 0, 0}, {0, 0, 0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
 POLY_FT4 g_MagicBgPoly = {
-    PRIM_LEN(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 255, 255, 0, 196, 0, 255, 255, TPAGE(2, 1, 768, 0), 0, 256,
+    PRIM_LENGTH(9), 128, 128, 128, SPRITE_POLY_TRANS, 0, 0, 255, 255, 0, 196, 0, 255, 255, TPAGE(2, 1, 768, 0), 0, 256,
     255, 255, 0, 196, 256, 255, 255,
 };
-TILE g_MagicClearTile = {PRIM_LEN(3), 0, 0, 0, PRIM_TILE};
+TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 // not used
 RECT g_MagicUnusedArea = {768, 0, 128, 128};
 SpriteRenderDesc g_MagicSpark = {&g_TitanSparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

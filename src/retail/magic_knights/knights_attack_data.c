@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The settings of the knights and their attacks: camera, places, slash rings and sword trails.
 #include "../magic/effect_data.h"
-#include "../magic/effect_tables.h"
+#include "../magic/camera_script.h"
+#include "../magic/effect_prims.h"
 #include "../magic/knights.h"
 #include "../magic/knights_attack.h"
 
