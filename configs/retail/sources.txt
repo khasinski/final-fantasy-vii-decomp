@@ -387,7 +387,12 @@ src/retail/world/world_zolom.c
 src/retail/world/world_actor.c
 src/retail/world/world_render.c
 src/retail/world/world_chunks.c
-src/retail/world/world_particle.c
+src/retail/world/world_sprite.c
+src/retail/world/world_effect.c
+src/retail/world/world_bridge.c
+src/retail/world/world_track.c
+src/retail/world/world_blocks.c
+src/retail/world/world_collision.c
 src/retail/world/world_load.c
 src/retail/world/world_ui_map.c
 reference/ff7-decomp/src/world/world.c
