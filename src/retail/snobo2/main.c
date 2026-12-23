@@ -135,9 +135,7 @@ void SnowMainRun(void) {
     if (g_SnowRunActive) {
         SnowMoveRider();
     }
-    g_SnowRunView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowRunView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowRunView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    SNOW_PLACE_RIDER(g_SnowRunView);
     SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();

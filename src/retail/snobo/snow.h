@@ -4,8 +4,7 @@
 #include <common.h>
 #include <libgte.h>
 
-// Partial layouts. The script dispatcher reads the low byte of a state
-// written as a halfword. Positive Y points down.
+// A state is written as a halfword, and its low byte is read without SNOW_STATE_ENTERED.
 typedef union {
     s16 value;
     u8 bytes[2];
@@ -62,30 +61,35 @@ enum {
     SNOW_SFX_BUMP = 0x135,
     SNOW_SFX_TREE = 0x189,
     SNOW_SFX_THUD = 0x1AB,
+    SNOW_SFX_SLIDE = 0xED, // the board on the snow
+    SNOW_SFX_SLIDE_BARE = 0x105, // on ground that throws up no snow
 };
 
 #define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
 
+// Positions are world units with 12 more bits for the fraction (20.12), and velocities are the way of one frame in the
+// same unit. Positive Y points down. A whole turn is 4096. The speed counts sixteenths of a world unit per frame. The
+// display shows speed * 150 / 2048 as km/h.
 typedef struct {
     /* 0x00 */ s32 flags; // SNOW_FLAG_*, cleared when the state changes
-    /* 0x04 */ s16 drift;
+    /* 0x04 */ s16 drift; // how the ride or the spin turns, positive to the right
     /* 0x06 */ s16 spin;
     /* 0x08 */ s16 spinTicks;
     /* 0x0A */ s16 carve; // how long a sharp turn lasts
     /* 0x0C */ SnowScriptState state;
-    /* 0x0E */ s16 stateTicks;
-    /* 0x10 */ s16 lean;
-    /* 0x12 */ s16 airborneTicks;
-    /* 0x14 */ s16 speed;
+    /* 0x0E */ s16 stateTicks; // frames in the state
+    /* 0x10 */ s16 lean; // into a turn, or how deep the rider crouches
+    /* 0x12 */ s16 airborneTicks; // frames above the ground
+    /* 0x14 */ s16 speed; // along the ground
     /* 0x16 */ s16 pad16;
-    /* 0x18 */ s32 ground;
+    /* 0x18 */ s32 ground; // height of the course below the rider
     /* 0x1C */ s32 surface;
     /* 0x20 */ s32 pad20;
     /* 0x24 */ VECTOR position;
     /* 0x34 */ s32 velocityX;
     /* 0x38 */ s32 velocityY;
     /* 0x3C */ s32 velocityZ;
-    /* 0x40 */ s32 gravity;
+    /* 0x40 */ s32 gravity; // added to the velocity; after a landing how hard it was
     /* 0x44 */ VECTOR direction;
     /* 0x54 */ u8 pad54[8];
     /* 0x5C */ SVECTOR targetTilt;
@@ -116,7 +120,7 @@ typedef struct {
     /* 0x10 */ u8* tilesAhead; // how many tiles to draw beyond the current one
     /* 0x14 */ s32* models; // up to four model numbers a segment
     /* 0x18 */ s16* headings;
-    /* 0x1C */ SnowPoint* points;
+    /* 0x1C */ SnowPoint* points; // origins of the segments in whole world units
 } SnowCourse;
 
 #define SNOW_NO_COURSE 0xFF
@@ -129,6 +133,10 @@ typedef struct {
 #define SNOW_SEGMENT_NO_SPRAY 0x10
 #define SNOW_SEGMENT_KEEPS_GROUND 0x20 // the board follows the ground instead of leaving it
 #define SNOW_SEGMENT_GOAL 0x80
+
+// Bits of the surface of a polygon.
+#define SNOW_SURFACE_NO_SPRAY 4
+#define SNOW_SURFACE_SLIPPERY 8
 
 #define SNOW_PAD_L1 4
 #define SNOW_PAD_R1 8

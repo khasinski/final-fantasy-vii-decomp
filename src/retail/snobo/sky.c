@@ -99,8 +99,7 @@ void SnowDrawSky(void) {
         addPrim(ot, cloud);
         prim = (u8*)(cloud + 1);
         setlen(prim, 1);
-        // The older types of the graphics chip have the bit for dithering elsewhere.
-        if (GetGraphType() == 1 || GetGraphType() == 2) {
+        if (SNOW_OLD_GRAPHICS()) {
             ((SnowDrawMode*)prim)->mode = 0xE1000800 | (page + 5);
         } else {
             ((SnowDrawMode*)prim)->mode = 0xE1000200 | (page + 5);

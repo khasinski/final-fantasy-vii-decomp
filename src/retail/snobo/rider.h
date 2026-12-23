@@ -8,8 +8,6 @@
 #define SNOW_PAD_JUMP SNOW_PAD_CROSS
 #define SNOW_PAD_BRAKE (SNOW_PAD_DOWN | SNOW_PAD_SQUARE)
 
-#define SNOW_SURFACE_SLIPPERY 8
-
 // Work area in the scratchpad while the rider moves.
 typedef struct {
     /* 0x00 */ u8 pad00[0x20];

@@ -4,9 +4,6 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-// The older types of the graphics chip have the bits for the way of mixing elsewhere in the texture page.
-#define SNOW_OLD_GRAPHICS() (GetGraphType() == 1 || GetGraphType() == 2)
-
 #ifdef SNOW_SECOND_COURSE
 static inline void SnowFillRect(TILE* tile, u_long* ot, s32 color, u32 xy, u32 wh) {
     SNOW_SET_TAG(tile, 3);

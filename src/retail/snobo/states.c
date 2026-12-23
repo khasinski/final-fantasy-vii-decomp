@@ -53,11 +53,8 @@ void SnowMainRun(void) {
         SnowLoadSegmentOrigin();
         SnowUpdateCamera(g_SnowCameraMode);
 
-        // The first row of a tile takes its heights from the last row of the tile before.
-        edge = tile->verts;
-        if (g_SnowSegment > 0) {
-            edge = &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment - 1]].verts[SNOW_TILE_VERTS - SNOW_ROW];
-        }
+        // The three corners of the triangle below the rider.
+        edge = SnowPreviousRow(tile);
         for (i = 0; i < 3; i++) {
             index = tile->polys[g_SnowPolyIdx][i];
             verts[i] = tile->verts[index];
@@ -69,16 +66,9 @@ void SnowMainRun(void) {
                               g_SnowCourse->points[g_SnowSegment].y)
                              << 12;
         SnowUpdateJump(&g_SnowRider);
-        if (g_SnowRider.airborneTicks > 8) {
-            g_SnowRider.targetTilt.vz = 0;
-            g_SnowRider.targetTilt.vx = 0;
-        } else {
-            SnowNormalToAngles(&g_SnowRider.normal, &g_SnowRider.targetTilt);
-        }
+        SnowUpdateTargetTilt();
     }
-    g_SnowRunView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowRunView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowRunView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    SNOW_PLACE_RIDER(g_SnowRunView);
     SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();

@@ -40,9 +40,7 @@ void SnowMainTitle(void) {
     SnowLoadSegmentOrigin();
     SnowCalcCameraFixed(SNOW_SCRATCH);
     SNOW_DRAW_COURSE(1, 2);
-    g_SnowTitleView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowTitleView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowTitleView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    SNOW_PLACE_RIDER(g_SnowTitleView);
     SnowDrawRider(&g_SnowTitleView, SNOW_SCRATCH, 1, 1);
     SnowDrawSky();
     SnowUpdateHud();

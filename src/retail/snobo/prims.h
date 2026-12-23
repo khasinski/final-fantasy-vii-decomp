@@ -38,6 +38,9 @@ extern DR_MODE g_SnowHudMode;
 #define SNOW_SET_TAG(prim, words) (*(u32*)(prim) = (words) << 24)
 #define SNOW_PAIR(x, y) (((y) << 16) | (u16)(x))
 
+// These types of the graphics chip have the bits for mixing and dithering elsewhere in the texture page.
+#define SNOW_OLD_GRAPHICS() (GetGraphType() == 1 || GetGraphType() == 2)
+
 // The whole screen. Its middle is the origin.
 #define SNOW_SCREEN_XY SNOW_PAIR(-160, -120)
 #define SNOW_SCREEN_WH SNOW_PAIR(320, 240)
