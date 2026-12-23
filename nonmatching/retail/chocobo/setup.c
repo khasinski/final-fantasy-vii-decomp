@@ -142,7 +142,7 @@ void ChocoboSetupRacers(void) {
         c->animationTime = 0;
         c->finished = 0;
         c->animation = 0;
-        c->reserved76 = c->speed / g_ChocoboClassDelay;
+        c->animationStep = c->speed / g_ChocoboClassDelay;
         dir.vx = c->next.vx - c->pos.vx;
         dir.vy = c->next.vy - c->pos.vy;
         dir.vz = c->next.vz - c->pos.vz;

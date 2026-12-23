@@ -40,9 +40,10 @@ typedef struct {
     /* 0x6C */ s32 maxStamina;
     /* 0x70 */ s16 finishPlace;
     /* 0x72 */ s16 animationTime;
-    /* 0x74 */ u8 reserved74[0x2];
-    /* 0x76 */ s16 reserved76;
-    /* 0x78 */ u8 reserved78[0x4];
+    /* 0x74 */ s16 riderTime;
+    /* 0x76 */ s16 animationStep;
+    /* 0x78 */ s16 lastAnimation;
+    /* 0x7A */ u8 reserved7A[0x2];
     /* 0x7C */ s16 laneWeight;
     /* 0x7E */ s16 finished;
     /* 0x80 */ s16 animation;
@@ -289,6 +290,7 @@ extern ChocoboTrackSegment* g_ChocoboSegments;
 extern s32 g_ChocoboFadeAlpha;
 extern MATRIX g_ChocoboWorldMatrix;
 extern s32 g_ChocoboRacerVisible[6];
+extern s32 g_ChocoboRacerDepth[NUM_CHOCOBO];
 extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1];
 extern ChocoboGpuBufferPtr g_ChocoboGpuPtr;
 extern ChocoboPadState g_ChocoboPadState;
@@ -460,7 +462,8 @@ void ChocoboDrawTrackProps(void);
 void ChocoboDrawTrackPropRange(s32 start, s32 end);
 void ChocoboDrawHud(void);
 void ChocoboDrawFade(void);
-void ChocoboUpdateRacer(s32 id);
+void ChocoboUpdateRacer(s16 id);
+void ChocoboMoveRacer(s16 id);
 void ChocoboUpdateRacerAi(s32 mode);
 
 #endif
