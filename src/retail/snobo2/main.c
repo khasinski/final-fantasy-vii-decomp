@@ -102,7 +102,7 @@ void SnowDrawCourse(s32 behind, s32 count);
 void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
 void SnowSpawnSpray(SnowRider* rider);
 void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
-void SnowDrawHud(void);
+void SnowDrawSky(void);
 void SnowUpdateClock(void);
 void SnowUpdateWindPitch(void);
 void SnowRecordGhostFrame(void);
@@ -223,7 +223,7 @@ void SnowStateTitle(void) {
     g_SnowTitleView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
     g_SnowTitleView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
     SnowDrawRider(&g_SnowTitleView, SNOW_SCRATCH, 1, 1);
-    SnowDrawHud();
+    SnowDrawSky();
     SnowUpdateClock();
     if (g_SnowRider.state.bytes[0] != SNOW_STATE_START && g_SnowFinish.timer > SNOW_INTRO_FRAMES) {
         g_SnowMainState = SnowStateRun;
@@ -283,7 +283,7 @@ void SnowStateRun(void) {
         g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_BGM_BASE;
         AkaoExec();
     }
-    SnowDrawHud();
+    SnowDrawSky();
     SnowUpdateClock();
 }
 

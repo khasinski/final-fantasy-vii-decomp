@@ -58,7 +58,7 @@ void SnowDrawDebugAxes(MATRIX* mat) {
 
 void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
     SnowCourse* course;
-    SnowSinCos* sc;
+    u16* sc;
     s32 yaw;
     s16 sinVal;
     s16 cosVal;
@@ -69,9 +69,9 @@ void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
     work->segment = g_SnowSegment;
     course = g_SnowCourse;
     yaw = course->headings[work->segment];
-    sc = &g_SnowSinCos[yaw & 0xFFF];
-    sinVal = sc->sin;
-    cosVal = sc->cos;
+    sc = g_SnowSinCos[yaw & 0xFFF];
+    sinVal = sc[SNOW_SIN];
+    cosVal = sc[SNOW_COS];
 
     work->mat.m[1][1] = 0x1000;
     work->mat.m[0][1] = 0;

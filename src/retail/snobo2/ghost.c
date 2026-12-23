@@ -128,7 +128,7 @@ void SnowUpdateGhost(void) {
     work->tilt.vy = 0;
     work->tilt.vz = (data->roll[0] << 8) | data->roll[1];
     RotMatrixYXZ(&work->tilt, &work->mat);
-    SnowYawMatrixAt(&g_SnowSinCos[((data->heading[0] << 8) | data->heading[1]) & 0xFFF], &work->yaw);
+    SnowYawMatrixAt(g_SnowSinCos[((data->heading[0] << 8) | data->heading[1]) & 0xFFF], &work->yaw);
     MulMatrix0(&work->mat, &work->yaw, &work->mat);
     value = (data->x[0] << 24) | (data->x[1] << 16) | (data->x[2] << 8);
     work->mat.t[0] = (value >> 12) - g_SnowCamPos.x;

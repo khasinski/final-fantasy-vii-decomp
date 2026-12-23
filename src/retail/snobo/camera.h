@@ -14,6 +14,8 @@ typedef struct {
     /* 0x40 */ MATRIX mat;
 } SnowCamWork;
 
+#define SNOW_CAM_WORK ((SnowCamWork*)0x1F800000)
+
 typedef struct {
     SVECTOR rot;
     SVECTOR offset;
