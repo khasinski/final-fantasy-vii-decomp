@@ -164,7 +164,9 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
         return 0;
     }
     if (dir == open) {
-        goto stuck; // the original jumps back to the first return, which a second return 0 does not give
+        // The original jumps back to the first return: one common test puts the return behind both conditions, and a
+        // second return 0 is a copy that GCC does not merge.
+        goto stuck;
     }
     i = 1;
     switch (open) {
