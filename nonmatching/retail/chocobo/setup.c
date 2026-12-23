@@ -1,6 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
-// USA 0x800A34A8, 4156 bytes. Same size as the original, 22 instructions differ: the registers of two addresses
-// and the order of the stores for the special rival.
+// USA 0x800A34A8, 4156 bytes. Same size; open: two swapped address registers and the stores for the special rival.
 #ifndef RETAIL_JP
 #include <game.h>
 #include <libgte.h>
@@ -161,15 +160,15 @@ void ChocoboSetupRacers(void) {
         g_ChocoboRacers[1].next = next;
         g_ChocoboRacers[1].maxStamina += g_ChocoboRacers[1].maxStamina / 4;
         g_ChocoboRacers[1].stamina += g_ChocoboRacers[1].stamina / 4;
-        g_ChocoboRacers[1].movementMode = 3;
-        g_ChocoboRacers[1].riderModel = 2;
         g_ChocoboRacers[1].acceleration = 100;
         g_ChocoboRacers[1].intelligence = 100;
-        g_ChocoboRacers[1].abilityFlags = 0;
-        g_ChocoboRacers[1].riderModel = 9;
-        g_ChocoboRacers[1].mountModel = 1;
         g_ChocoboRacers[1].runSpeed += g_ChocoboRacers[1].runSpeed / 10;
         g_ChocoboRacers[1].topSpeed += g_ChocoboRacers[1].topSpeed / 10;
+        g_ChocoboRacers[1].mountModel = 1;
+        g_ChocoboRacers[1].riderModel = 2;
+        g_ChocoboRacers[1].abilityFlags = 0;
+        g_ChocoboRacers[1].riderModel = 9;
+        g_ChocoboRacers[1].movementMode = 3;
     }
 
     {
