@@ -319,9 +319,11 @@ src/retail/snobo2/surface.c
 src/retail/submar/cam_preset.c
 src/retail/submar/enemy_sound.c
 src/retail/submar/hud.c
+src/retail/submar/hud_init.c
 src/retail/submar/hud_layers.c
 src/retail/submar/load_sound.c
 src/retail/submar/load_tim.c
+src/retail/submar/main.c
 src/retail/submar/map_init.c
 src/retail/submar/place_mines.c
 src/retail/submar/score_hud.c
@@ -343,6 +345,11 @@ src/retail/submar/ot_range.c
 src/retail/submar/pads.c
 src/retail/submar/rot_matrix.c
 src/retail/submar/view.c
+src/retail/submar/player_probe.c
+src/retail/submar/player_control.c
+src/retail/submar/trail_draw.c
+src/retail/submar/mine_places.c
+src/retail/submar/player_start.c
 src/retail/submar/camera_step.c
 src/retail/submar/torpedo_fire.c
 src/retail/submar/torpedo_step.c
