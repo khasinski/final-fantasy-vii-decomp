@@ -184,10 +184,8 @@ void MagicUpdateDives(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;
     MagicDiveEffect* dive;
     SVECTOR pos;
-    SVECTOR unused[3]; // the original reserves this space
-    SVECTOR* root;
-    s32 hit;
-    s32 target;
+    SVECTOR unused[2]; // the original reserves this space
+    s16 target;
     s16 angle;
     s16 distance;
 
@@ -200,28 +198,20 @@ void MagicUpdateDives(void) {
     if (g_MagicHits < HIT_COUNT && effect->frame == g_MagicHitFrames[g_MagicHits]) {
         dive = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDive)];
         dive->caster = effect->caster;
-        hit = g_MagicHits;
-        target = g_BattleTargetSlots[hit];
-        dive->hit = hit;
+        target = g_BattleTargetSlots[g_MagicHits];
+        dive->hit = g_MagicHits;
         dive->target = target;
-        root = &g_BattleModels->rootTrans; // of the first model, the target is added below
-        // Runs once: the original stores the target of the dive before it computes the offset of the model, and without
-        // the block the compiler puts that store after it.
-        do {
-            // The plain form, &g_BattleModels[target].rootTrans, gives other registers here.
-            root = (SVECTOR*)((u8*)root + target * sizeof(BattleModel));
-            pos.vx = root->vx;
-            pos.vy = root->vy;
-            pos.vz = root->vz;
-            dive->yaw = angle = ratan2(pos.vx - effect->pos.vx, pos.vz - effect->pos.vz) + 0x800;
-            distance = g_BattleModels[target].collisionRadius + DIVE_DISTANCE;
-            pos.vx += (rsin(angle) * distance) >> 12;
-            dive->pos.vx = pos.vx;
-            dive->pos.vy = 0;
-            pos.vz += (rcos(angle) * distance) >> 12;
-            dive->pos.vz = pos.vz;
-            g_MagicHits++;
-        } while (0);
+        pos.vx = MODEL_POS(target)->vx;
+        pos.vy = MODEL_POS(target)->vy;
+        pos.vz = MODEL_POS(target)->vz;
+        dive->yaw = angle = ratan2(pos.vx - effect->pos.vx, pos.vz - effect->pos.vz) + 0x800;
+        distance = g_BattleModels[target].collisionRadius + DIVE_DISTANCE;
+        pos.vx += (rsin(angle) * distance) >> 12;
+        dive->pos.vx = pos.vx;
+        dive->pos.vy = 0;
+        pos.vz += (rcos(angle) * distance) >> 12;
+        dive->pos.vz = pos.vz;
+        g_MagicHits++;
     }
     if (++effect->frame == ATTACK_FRAMES) {
         g_BattleModels[effect->caster].rootTrans.vx = effect->pos.vx;

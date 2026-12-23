@@ -3,8 +3,6 @@
 
 #define ATTACK_FRAMES 130
 #define TARGET_DISTANCE 1500 // of the caster, from the edge of the target
-#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
-#define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
 extern s16 g_MagicRound;
 extern s16 g_MagicHitDelay;
 extern SVECTOR g_MagicTargetPos;

@@ -16,6 +16,10 @@ extern u8 g_BattleStageHideFlags;
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
+// Place and turn of a model
+#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
+#define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
+
 // An entry of g_BattleEffectSlots for an effect that keeps only the two fields every effect has.
 typedef struct {
     s16 startFrame;
