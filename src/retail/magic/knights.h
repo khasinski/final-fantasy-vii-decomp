@@ -10,32 +10,33 @@ typedef struct {
 } KnightPortalMesh;
 
 typedef struct {
-    s32 flags;
-    u8 pad04[0x20];
-    SVECTOR rot;
+    s16 flags; // 1: the bones stay relative to the place of the knight
+    s16 pad02[17];
+    SVECTOR rot; // meaning depends on facing
     SVECTOR pos;
-    u8 pad34[0xC];
+    s16 pad34[6];
     struct {
-        u8 pad00[0x28];
+        MATRIX mat;
+        SVECTOR rot;
         s16 rotX;
         s16 rotY;
         s16 parentLen;
         s16 pad2E;
         void* parent;
     } bones[50];
-    s32 padA68[2];
+    SVECTOR tilt; // turns the model on top of its aim
     s16 boneLens[50];
     void* boneModels[50];
     s32 animData;
     s32 animCursor;
     s16 boneCount;
     s16 scale;
-    s16 facing;
-    s16 depthCue;
+    s16 facing;   // 0: rot is a rotation, 1: away from the point rot, 2: against the vector rot
+    s16 depthCue; // blends into white; sparks fly while it is not 0
     s16 padBAC[2];
     s16 impactBone;
     s16 padBB2;
-    MATRIX camera;
+    MATRIX place;
 } KnightSkeleton;
 
 typedef struct {

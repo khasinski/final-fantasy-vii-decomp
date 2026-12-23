@@ -1,36 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "knights.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[8];
-    KnightSkeleton* knight;
-    s16 pad18[4];
-} KnightEffect;
+#include "knights_attack.h"
 
 typedef struct {
     MATRIX mats[2];
     s32 flag;
 } KnightBeamWork;
 
-extern KnightEffect g_BattleEffectSlots[];
 extern KnightRingDesc g_MagicArthurRing;
 extern ModelRenderDesc g_MagicArthurBeam;
 extern SVECTOR g_MagicArthurBeamPosA;
 extern SVECTOR g_MagicArthurBeamPosB;
 extern MATRIX g_MagicArthurBeamScale;
 extern KnightBeamWork* g_MagicArthurBeamWork;
-extern s32 g_MagicArthurModel[]; // parameter of the model effect
+extern KnightTrail g_MagicArthurTrail;
 
-void MagicSpawnSlashRing(KnightRingDesc* desc, SVECTOR* pos);
-void MagicSpawnImpactFromBone(KnightSkeleton* skel);
-void MagicStepKnightSkeleton(KnightSkeleton* skel);
-void MagicSpawnKnightModel(KnightSkeleton* model, s32 flags, s32* param);
-void MagicDrawKnight(KnightSkeleton* knight);
-void MagicQueueKnightDamage(void);
 void MagicDrawArthurFlash(void);
 
 void MagicSpawnArthurRing(s32 actor) {
@@ -76,14 +59,14 @@ void MagicDrawArthurBeams(void) {
 // The result is never set, but the type is visible in the code.
 s32 MagicUpdateArthur(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    KnightSkeleton* knight = effect->knight;
+    KnightSkeleton* skel = effect->skel;
     s32 frame;
     s32 t;
 
     if (effect->frame != 0) {
-        MagicDrawKnight(knight);
+        MagicDrawKnight(skel);
     } else {
-        MagicSpawnKnightModel(knight, 0x78, g_MagicArthurModel);
+        MagicSpawnKnightModel(skel, 0x78, &g_MagicArthurTrail);
     }
     if (!g_BattlePaused) {
         if (effect->frame == 0x6E) {
@@ -91,25 +74,25 @@ s32 MagicUpdateArthur(void) {
         }
         if (effect->frame == 0x70) {
             MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnArthurRing);
-            MagicSpawnImpactFromBone(knight);
+            MagicSpawnImpactFromBone(skel);
             MagicQueueKnightDamage();
         }
         frame = effect->frame;
         if (frame < 48) {
             if (frame == 0) {
-                knight->pos.vz = -5000;
-                knight->pos.vx = 0;
-                knight->rot.vy = 0x800;
+                skel->pos.vz = -5000;
+                skel->pos.vx = 0;
+                skel->rot.vy = 0x800;
             }
             t = MagicEaseZero((frame << 12) / 48, 0x180);
-            knight->pos.vy = 10000 + ((-12000 * t) >> 12);
-            knight->depthCue = 0x1000 - t;
-            knight->scale = t;
+            skel->pos.vy = 10000 + ((-12000 * t) >> 12);
+            skel->depthCue = 0x1000 - t;
+            skel->scale = t;
         } else if ((frame -= 48) < 18) {
             if (frame == 0) {
-                knight->pos.vy = -2000;
-                knight->depthCue = 0;
-                knight->scale = 0x1000;
+                skel->pos.vy = -2000;
+                skel->depthCue = 0;
+                skel->scale = 0x1000;
             }
             if (frame == 5) {
                 BattleEffectRegister(MagicDrawArthurBeams);
@@ -119,7 +102,7 @@ s32 MagicUpdateArthur(void) {
             return;
         }
         if (effect->frame < 48 || effect->frame >= 48 + 18) {
-            MagicStepKnightSkeleton(knight);
+            MagicStepKnightSkeleton(skel);
         }
         effect->frame++;
     }

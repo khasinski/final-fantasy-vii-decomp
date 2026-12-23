@@ -45,12 +45,12 @@ void BattleEnqueueLoadImage(RECT* rect, u_long* data);
 void MagicSpawnShake(s32 amplitude, s32 end, s32 frames, s32 fade);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicSpawnKnightOrb(s32 index);
-void MagicSpawnKnight(u_long* file, KnightSkeleton* knight, s32 (*update)(void));
+void MagicSpawnKnight(u_long* file, KnightSkeleton* knight, void (*update)()); // the results differ, none is used
 void MagicUpdatePortal(void);
 void MagicUpdateOrbs(void);
 void MagicClosePortal(void);
 s32 MagicUpdateKnight1(void);
-s32 MagicUpdateKnight2(void);
+void MagicUpdateKnight2(void);
 s32 MagicUpdateKnight3(void);
 s32 MagicUpdateKnight4(void);
 s32 MagicUpdateKnight5(void);
@@ -110,6 +110,7 @@ void MagicDelaySounds(s16 delay, s16 soundA, s16 soundB, s16 soundC) {
 
 #define LOAD_KNIGHT(number) MagicLoadKnightFile(KNIGHT_FILE_FIRST + (number)-1, g_MagicKnightFiles[g_MagicKnightSlot])
 
+// All scenes in a row. Empty branches are pauses, some of them without a length.
 void MagicUpdateKnights(void) {
     KnightSequenceEffect* effect;
     s32 frame;
