@@ -1,15 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect comet, after its pictures and models.
+// The animations, descriptors and settings of the effect comet, after its pictures and models. cometeo has the same.
 #include "../magic/effect_data.h"
+
+#ifndef MODEL // cometeo has models of its own
+#define MODEL(name) g_Comet##name
+#endif
 
 #define PAGE TPAGE(0, 1, 960, 0)
 #define PALETTE(row) getClut(128, 484 + (row))
 
-extern s32 g_CometCometCoreModel[];
-extern s32 g_CometCometTailModel[];
+extern s32 MODEL(CometCoreModel)[];
+extern s32 MODEL(CometTailModel)[];
 extern s32 g_BattleShadowModel[];
-extern s32 g_CometCraterModel[]; // g_MagicCraterRingModel of the code
-extern s32 g_CometRockModel[]; // g_MagicRockModel of the code
+extern s32 MODEL(CraterModel)[]; // g_MagicCraterRingModel of the code
+extern s32 MODEL(RockModel)[]; // g_MagicRockModel of the code
 
 // g_MagicBurstFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_BurstAnim = {
@@ -22,9 +26,9 @@ static SPRITE_ANIM(8) s_BurstAnim = {
     },
 };
 
-ModelRenderDesc g_MagicCometCore = {g_CometCometCoreModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};
+ModelRenderDesc g_MagicCometCore = {MODEL(CometCoreModel), MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};
 ModelRenderDesc g_MagicCometTail = {
-    g_CometCometTailModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    MODEL(CometTailModel), MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicCometRotation = {0, 0, 0};
 VECTOR g_MagicCometScale = {0xA00, 0xA00, 0xA00};
@@ -32,9 +36,9 @@ MATRIX g_MagicCometShadowMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x100
 ModelRenderDesc g_MagicCometShadow = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
-ModelRenderDesc g_MagicCrater = {g_CometCraterModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicCrater = {MODEL(CraterModel), MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicCraterMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
-ModelRenderDesc g_MagicRock = {g_CometRockModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicRock = {MODEL(RockModel), MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicRockShadowMatrix = {{{0x500, 0, 0}, {0, 0x500, 0}, {0, 0, 0x500}}, {0, 0, 0}};
 ModelRenderDesc g_MagicRockShadow = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
