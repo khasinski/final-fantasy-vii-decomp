@@ -1,8 +1,7 @@
 #ifndef HIGHWAY_PRIVATE_H
 #define HIGHWAY_PRIVATE_H
 
-// Based on the US HIGHWAY work in Xeeynamo/ff7-decomp. The Japanese and
-// Western overlays share these in-memory layouts.
+// The motorcycle chase on the highway and G-Bike in the Gold Saucer. Based on the US HIGHWAY work in Xeeynamo/ff7-decomp.
 
 #include <game.h>
 #include <inline_o.h>
@@ -12,6 +11,9 @@
 #define RIDE_NODES 400
 #define RIDE_MODELS 185
 #define RIDE_MODEL_IDS 181
+#define RIDE_TRIANGLES g_HighwayTrianglesAddr
+#define RIDE_TEXTURED_TRIS g_HighwayTexturedTrisAddr
+#define RIDE_MODEL_INFO g_HighwayModelInfoAddr
 #define RIDE_PROJECTION 300
 #define RIDE_PATH_X(x, dx) (-(x) - (dx))
 #include "../ride.h"
@@ -20,7 +22,7 @@
 typedef struct HighwayBuffer HighwayBuffer;
 
 // Primitive write cursors and backing pools.
-typedef struct {
+struct RidePrimBuffer {
     /* 0x00000 */ POLY_F3* f3Cursor;
     /* 0x00004 */ POLY_F4* f4Cursor;
     /* 0x00008 */ POLY_G3* g3Cursor;
@@ -37,7 +39,7 @@ typedef struct {
     /* 0x175D8 */ POLY_FT4 ft4[800];
     /* 0x1F2D8 */ POLY_GT3 gt3[0];
     /* 0x1F2D8 */ POLY_GT4 gt4[0];
-} RidePrimBuffer; // size: 0x1F2D8
+}; // size: 0x1F2D8
 
 struct HighwayBuffer {
     /* 0x00000 */ DRAWENV draw;
@@ -521,9 +523,6 @@ extern HighwayCameraMatrices g_HighwayCameraStorage;
 extern RideModelInfo* g_HighwayModelInfoAddr;
 extern RideTriangle* g_HighwayTrianglesAddr;
 extern RideTexturedTriangle* g_HighwayTexturedTrisAddr;
-#define RIDE_TRIANGLES g_HighwayTrianglesAddr
-#define RIDE_TEXTURED_TRIS g_HighwayTexturedTrisAddr
-#define RIDE_MODEL_INFO g_HighwayModelInfoAddr
 extern s16 g_HighwayObjectFreeList[100];
 extern HighwayObject g_HighwayObjectTemplate;
 extern HighwayObject g_HighwayObjects[100];
@@ -727,8 +726,6 @@ void HighwayDrawScore(HighwayBuffer* db);
 void HighwayInit(void);
 void HighwayBuffersInit(void);
 void HighwayBufferReset(void);
-void RidePrimsInit(RidePrimBuffer* prims);
-void RidePrimCursorsReset(RidePrimBuffer* prims);
 void HighwayRiderDraw(s32 index);
 void HighwayRiderDrawEffects(s32 index);
 void HighwayCameraUpdate(s32 trackPos);

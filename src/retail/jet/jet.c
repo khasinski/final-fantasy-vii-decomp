@@ -81,7 +81,6 @@ u16 g_JetFadeTPage;
 s32 g_JetScore;
 s32 g_JetTrackSegment;
 u8 g_JetBeamScroll;
-RideModel* g_RideModelTable[100];
 JetXbinAdr g_JetXbinAdr;
 u8 g_JetFiring;
 s32 g_JetCameraPathPos;
