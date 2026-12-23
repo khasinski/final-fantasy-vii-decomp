@@ -41,7 +41,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `phoenix_sequence`, `phoenix_wave_tick`, `reazer_bolt`, `reazer_setup`, `s_beam_flash`, `s_beam_spawners`,
   `satan_deform_models`, `satan_init`, `satan_queue_push`, `satan_queues`, `satan_ribbon_step`, `satan_seek`,
   `sldfang_claw`, `sldfang_draw_poly`, `tifa_arc_trail`, `tifa_charge_line`, `tifa_rise_spark`, `tifa_smoke_rise`,
-  `timedmg_ripple`, `tupon_debris`, `tupon_spawn_rocks`, `tupon_sub_smoke`, `tupon_twin_flare`, `utagoe_note`,
+  `timedmg_ripple`, `tupon_debris`, `tupon_spawn_rocks`, `tupon_sub_smoke`, `tupon_twin_flare`,
   `vahamut0_flash`, `vahamut0_spawn_beams`, `vahamut0_spawn_rings`, `vahamut0_spawn_sparks`, `vahamut0_sphere`,
   `vahamut2_charge_ball`, `vahamut2_rim_fx`, `vahamut2_rim_point`, `vahamut2_spawn_debris`, `vahamut_blasts`,
   `wpsi_ribbon`.
