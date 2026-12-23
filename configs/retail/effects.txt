@@ -90,7 +90,7 @@ graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
 gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000 grenade grenade_start
 h_blow dispatch_data flip_large launch_0 h_blow h_blow_start h_blow_smoke
-hades camera dispatch_data duration ease_zero geometry glow_model glow_quads hades_circle_proj hades_cut_models hades_fade hades_hold_mask hades_line hades_models hades_project_tri hades_ring_init hades_spawn_bolts hades_spawn_mist hades_spawn_waves hades_trail_push hades_trail_segments hades_trails script_hades
+hades camera dispatch_data duration ease_zero geometry glow_model glow_quads hades_circle_proj hades_cut_models hades_fade hades_hold_mask hades_landing_puffs hades_line hades_models hades_project_tri hades_puffs hades_ring_init hades_spawn_bolts hades_spawn_mist hades_spawn_waves hades_trail_push hades_trail_segments hades_trails hades_wave script_hades
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view hado_flash beam_head
 hadoho burst debris dispatch drift flare flip hado_glow hado_start hado_update impact_battle_2800 plume ring shard targets view volley
 hakai dispatch flip hakai

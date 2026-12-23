@@ -35,7 +35,7 @@ void MagicUpdateTubeTrail(void) {
     HadesTrailEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
-    SVECTOR* points = g_MagicTrailPoints[slot->index];
+    SVECTOR* points = g_MagicRingPoints[slot->index];
     s32 count;
     s32 read;
     s32 next;
@@ -61,11 +61,11 @@ void MagicUpdateTubeTrail(void) {
     MagicProjectRingVerts(ctx, TUBE_SIDES);
     for (step = 1; step <= count; step++) {
         TRAIL_STEP(trail, read, next);
-        ctx->lastOtz = ctx->otz;
-        ctx->lastShaded = ctx->shaded;
+        ctx->prevOtz = ctx->otz;
+        ctx->prevShaded = ctx->shaded;
         ctx->v[2] = *trail->entries[next];
         for (i = 0; i < TUBE_SIDES; i++) {
-            g_MagicLastCircleSxy[i] = g_MagicCircleSxy[i];
+            g_MagicPrevCircleSxy[i] = g_MagicCircleSxy[i];
             g_MagicCircleVerts[i].vy = ctx->v[2].vy;
         }
         MagicProjectRingVerts(ctx, TUBE_SIDES);
@@ -87,7 +87,7 @@ void MagicUpdateCrestTrail(void) {
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
     HadesRingBuf* crest = &g_MagicRingBufs[slot->index + 1];
-    SVECTOR* points = g_MagicTrailPoints[slot->index];
+    SVECTOR* points = g_MagicRingPoints[slot->index];
     s32 count;
     s32 read;
     s32 next;
@@ -138,12 +138,12 @@ void MagicUpdateCrestTrail(void) {
     MagicProjectTri(ctx, &ctx->edge[0], &ctx->edge[1], &ctx->edge[2]);
     for (step = 1; step <= count; step++) {
         TRAIL_STEP(trail, read, next);
-        ctx->lastSxy[0] = ctx->sxy[0];
-        ctx->lastSxy[1] = ctx->sxy[1];
-        ctx->lastSxy[2] = ctx->sxy[2];
-        ctx->lastOtz = ctx->otz;
-        ctx->lastShaded = ctx->shaded;
-        ctx->lastShaded2 = ctx->shaded2;
+        ctx->prevSxy[0] = ctx->sxy[0];
+        ctx->prevSxy[1] = ctx->sxy[1];
+        ctx->prevSxy[2] = ctx->sxy[2];
+        ctx->prevOtz = ctx->otz;
+        ctx->prevShaded = ctx->shaded;
+        ctx->prevShaded2 = ctx->shaded2;
         ctx->v[2] = *trail->entries[next];
         ctx->edge[0].vx = ctx->v[2].vx;
         ctx->edge[0].vy = ctx->v[2].vy - CREST_HEIGHT;
@@ -170,7 +170,7 @@ void MagicUpdateRibbonTrail(void) {
     HadesTrailEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
-    SVECTOR* points = g_MagicTrailPoints[slot->index];
+    SVECTOR* points = g_MagicRingPoints[slot->index];
     s32 count;
     s32 read;
     s32 next;
@@ -218,10 +218,10 @@ void MagicUpdateRibbonTrail(void) {
     MagicProjectTri(ctx, &ctx->edge[0], &ctx->edge[1], &ctx->edge[0]);
     for (step = 1; step <= count; step++) {
         TRAIL_STEP(trail, read, next);
-        ctx->lastSxy[0] = ctx->sxy[0];
-        ctx->lastSxy[1] = ctx->sxy[1];
-        ctx->lastOtz = ctx->otz;
-        ctx->lastShaded = ctx->shaded;
+        ctx->prevSxy[0] = ctx->sxy[0];
+        ctx->prevSxy[1] = ctx->sxy[1];
+        ctx->prevOtz = ctx->otz;
+        ctx->prevShaded = ctx->shaded;
         ctx->v[2] = *trail->entries[next];
         ctx->edge[0].vx = ctx->v[2].vx + ctx->v[0].vx;
         ctx->edge[0].vy = ctx->v[2].vy + ctx->v[0].vy;

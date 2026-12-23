@@ -3,6 +3,10 @@
 
 #include "effect.h"
 
+#define HADES_SCRATCHPAD 0x1F800000
+#define HADES_RIBBON_POINTS 64
+#define HADES_RIBBON_COUNT 32
+
 typedef struct {
     u8 u;
     u8 v;
@@ -18,22 +22,22 @@ typedef struct {
     s32 opz;
     s32 pad18;
     s32 otz;
-    s32 lastOtz;
+    s32 prevOtz;
     s32 flag;
     SVECTOR v[4]; // of the face, or offsets of the edges of a ribbon
     SVECTOR edge[4];
     s32 sxy[3];
     u8 pad74[0x14];
-    s32 lastSxy[3];
+    s32 prevSxy[3];
     u8 pad94[0x14];
     s32 farColor;
     s32 color;
     s32 shaded;
-    s32 lastShaded;
+    s32 prevShaded;
     s32 farColor2;
     s32 color2;
     s32 shaded2;
-    s32 lastShaded2;
+    s32 prevShaded2;
     SVECTOR rot;
     MATRIX mat;
     u8 padF0[0x20];
@@ -42,7 +46,7 @@ typedef struct {
     HadesUv uv[4];
 } HadesDrawCtx;
 
-#define SCRATCHPAD ((HadesDrawCtx*)0x1F800000)
+#define SCRATCHPAD ((HadesDrawCtx*)HADES_SCRATCHPAD)
 
 // The latest points of something that moves, oldest at the tail.
 typedef struct {
@@ -51,29 +55,101 @@ typedef struct {
     s32 count;
     s32 capacity;
     s32 lastHead;
-    SVECTOR* entries[64];
+    SVECTOR* entries[HADES_RIBBON_POINTS];
 } HadesRingBuf;
 
 typedef struct {
     s16 active;
-    u8 pad02[0x16];
+    s16 frame;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 shrink;
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 gravity;
+    s16 color;
+    s16 scale;
+} HadesSmokeParticle;
+
+// A spark that the nearest two points of the flow field carry along.
+typedef struct {
+    s16 frame; // 0: free
+    s16 lifetime;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad0A;
+    s16 level; // of the semitransparent colour; swings between 0 and 0x80
+    s16 levelRest;
+    s16 levelStep;
+    s16 fading;
+    s16 inertia;
+    s16 scale;
+} HadesFlowParticle;
+
+typedef struct {
+    s16 active;
+    s16 frame;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 growth;
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 lift;
+    s16 level;
+    s16 levelRest;
+    s16 levelStep;
+    s16 fading;
+    s16 pad1C;
+    s16 scale;
+} HadesBlastParticle;
+
+typedef struct {
+    s16 active;
+    s16 frame;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad0A;
+    s16 vx;
+    s16 pad0E;
+    s16 vz;
+    s16 pad12[2];
+    s16 scale;
 } HadesMistParticle;
+
+// All particles; the memory held the texture until it was uploaded.
+typedef struct {
+    union {
+        HadesMistParticle mist[1500];
+        HadesFlowParticle flow[1500];
+    } u;
+    HadesSmokeParticle smoke[200];
+    HadesBlastParticle blast[300];
+} HadesParticles;
 
 extern SVECTOR g_MagicCircleVerts[];
 extern s32 g_MagicCircleSxy[];
-extern s32 g_MagicLastCircleSxy[];
-extern HadesRingBuf g_MagicRingBufs[32];
-extern SVECTOR g_MagicTrailPoints[32][64];
+extern s32 g_MagicPrevCircleSxy[];
+extern HadesRingBuf g_MagicRingBufs[HADES_RIBBON_COUNT];
+extern SVECTOR g_MagicRingPoints[HADES_RIBBON_COUNT][HADES_RIBBON_POINTS];
 extern MATRIX g_MagicFogMat;
 extern MATRIX g_MagicStageMat;
 extern MATRIX g_MagicWorldMat;
+extern MATRIX g_MagicFogWorldMat;
+extern MATRIX g_MagicPotMat;
 extern MATRIX g_MagicCauldronMat;
 extern MATRIX g_MagicCauldronWorldMat;
 extern s32 g_MagicFogModel[];
 extern s32 g_MagicCauldronModel[];
 extern s32 g_MagicBoltFrames[4];
 extern s32 g_MagicWaveFrames[2];
-extern HadesMistParticle* g_MagicMistParticles;
+extern HadesParticles* g_MagicParticles;
+extern s32 g_MagicFinished; // negative once the model of Hades is gone
 extern void* g_BattlePrim;
 
 void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count);
@@ -84,9 +160,10 @@ void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point);
 void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 fade);
 void* MagicDrawCauldronModel(HadesDrawCtx* ctx, s32 fade);
-void MagicUpdateBolt(void);
+void MagicUpdateFire(void);
 void MagicUpdateWave(void);
-void MagicUpdateMistA(void);
-void MagicUpdateMistB(void);
+void MagicUpdateFog(void);
+void MagicUpdatePuffs(void);
+void MagicUpdateLandingPuffs(void);
 
 #endif

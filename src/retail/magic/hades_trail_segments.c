@@ -31,14 +31,14 @@ void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
 
     FADE_ALONG(level, ctx->color, ctx->farColor, ctx->shaded);
     color = ctx->shaded;
-    lastColor = ctx->lastShaded;
+    lastColor = ctx->prevShaded;
     FADE_ALONG(level, ctx->color2, ctx->farColor2, ctx->shaded2);
     prim = g_BattlePrim;
     color2 = ctx->shaded2;
-    lastColor2 = ctx->lastShaded2;
-    depth = (ctx->otz + ctx->lastOtz) >> 3;
+    lastColor2 = ctx->prevShaded2;
+    depth = (ctx->otz + ctx->prevOtz) >> 3;
     if (depth > 0) {
-        SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[1], ctx->lastSxy[0], ctx->lastSxy[1], color, color2, lastColor,
+        SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[1], ctx->prevSxy[0], ctx->prevSxy[1], color, color2, lastColor,
                     lastColor2);
         addPrim(&g_cDb->ot[depth], prim);
         prim++;
@@ -58,7 +58,7 @@ void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides) {
     FADE_ALONG(i, ctx->color, ctx->farColor, ctx->shaded);
     prim = g_BattlePrim;
     color = ctx->shaded;
-    lastColor = ctx->lastShaded;
+    lastColor = ctx->prevShaded;
     for (i = 0; i < sides; i++) {
         next = i + 1;
         if (next >= sides) {
@@ -66,8 +66,8 @@ void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides) {
         }
         depth = (g_MagicCircleVerts[i].pad + g_MagicCircleVerts[next].pad) >> 3;
         if (depth > 0) {
-            SET_SEGMENT(prim, g_MagicCircleSxy[i], g_MagicCircleSxy[next], g_MagicLastCircleSxy[i],
-                        g_MagicLastCircleSxy[next], color, color, lastColor, lastColor);
+            SET_SEGMENT(prim, g_MagicCircleSxy[i], g_MagicCircleSxy[next], g_MagicPrevCircleSxy[i],
+                        g_MagicPrevCircleSxy[next], color, color, lastColor, lastColor);
             addPrim(&g_cDb->ot[depth], prim);
             prim++;
         }
@@ -87,18 +87,18 @@ void MagicAddCrestSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
 
     FADE_ALONG(level, ctx->color, ctx->farColor, ctx->shaded);
     color = ctx->shaded;
-    lastColor = ctx->lastShaded;
+    lastColor = ctx->prevShaded;
     FADE_ALONG(level, ctx->color2, ctx->farColor2, ctx->shaded2);
     prim = g_BattlePrim;
     color2 = ctx->shaded2;
-    lastColor2 = ctx->lastShaded2;
-    depth = (ctx->otz + ctx->lastOtz) >> 3;
+    lastColor2 = ctx->prevShaded2;
+    depth = (ctx->otz + ctx->prevOtz) >> 3;
     if (depth > 0) {
-        SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[2], ctx->lastSxy[0], ctx->lastSxy[2], color, color2, lastColor,
+        SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[2], ctx->prevSxy[0], ctx->prevSxy[2], color, color2, lastColor,
                     lastColor2);
         addPrim(&g_cDb->ot[depth], prim);
         prim++;
-        SET_SEGMENT(prim, ctx->sxy[2], ctx->sxy[1], ctx->lastSxy[2], ctx->lastSxy[1], color2, color, lastColor2,
+        SET_SEGMENT(prim, ctx->sxy[2], ctx->sxy[1], ctx->prevSxy[2], ctx->prevSxy[1], color2, color, lastColor2,
                     lastColor);
         addPrim(&g_cDb->ot[depth], prim);
         prim++;
@@ -117,10 +117,10 @@ void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
     FADE_ALONG(level, ctx->color, ctx->farColor, ctx->shaded);
     prim = g_BattlePrim;
     color = ctx->shaded;
-    lastColor = ctx->lastShaded;
-    depth = (ctx->otz + ctx->lastOtz) >> 3;
+    lastColor = ctx->prevShaded;
+    depth = (ctx->otz + ctx->prevOtz) >> 3;
     if (depth > 0) {
-        SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[1], ctx->lastSxy[0], ctx->lastSxy[1], color, color, lastColor,
+        SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[1], ctx->prevSxy[0], ctx->prevSxy[1], color, color, lastColor,
                     lastColor);
         addPrim(&g_cDb->ot[depth], prim);
         prim++;
