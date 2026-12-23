@@ -3,8 +3,8 @@
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
 
-// NONMATCHING: the direction of the sight is read with lh here and with lhu and two shifts in the original,
-// and the address of moveDir is kept in a register there (19 lines differ, 8 bytes shorter).
+// NONMATCHING: the loads and stores of the sight are in another order, and the read of moveRot.vx goes
+// through the address of pos.vy that is still in a register (23 lines differ, same size).
 // Moves the submarine, keeps it between the surface and the floor, finds the place of the floor it
 // looks at and loads the tubes.
 void SubMovePlayer(void) {
@@ -70,26 +70,24 @@ void SubMovePlayer(void) {
     {
         s32 dy, dz;
         s32 py;
-        s32 sx, sy, sz;
+        s16 sx, sy, sz;
         s32 height;
         s32 angle;
-
-        sy = g_SubPlayer.moveDir.vy;
-        g_SubSight.pos.vx = g_SubPlayer.pos.vx >> 12;
-        g_SubSight.pos.vz = g_SubPlayer.pos.vz >> 12;
         py = g_SubPlayer.pos.vy;
-        g_SubSight.pos.vy = py >> 12;
-        g_SubSight.dir.vy = sy;
         sx = g_SubPlayer.moveDir.vx;
+        sy = g_SubPlayer.moveDir.vy;
+        sz = g_SubPlayer.moveDir.vz;
+        g_SubSight.pos.vx = g_SubPlayer.pos.vx >> 12;
+        g_SubSight.pos.vy = py >> 12;
+        g_SubSight.pos.vz = g_SubPlayer.pos.vz >> 12;
         g_SubSight.dir.vx = sx;
-        g_SubSight.dir.vz = sz = g_SubPlayer.moveDir.vz;
-        // The loop keeps the stores above before the loads of the GTE, as in the original.
+        g_SubSight.dir.vy = sy;
+        g_SubSight.dir.vz = sz;
+        // The loop keeps the stores before the loads of the GTE, as in the original.
         do {
             x = (s16)sx;
-            sy <<= 16;
-            dy = sy >> 16;
-            sz <<= 16;
-            dz = sz >> 16;
+            dy = (s16)sy;
+            dz = (s16)sz;
             gte_ldir(x, dy, dz);
         } while (0);
         dz = 0;
@@ -121,7 +119,8 @@ void SubMovePlayer(void) {
 
     g_SubPlayer.cell = SubCellAt(g_SubPlayer.pos.vx >> 12, g_SubPlayer.pos.vz >> 12);
     {
-        SubMapCell* cell = &g_SubMapCells[g_SubPlayer.cell];
+        // Written as a sum, because the original has the number before the address of the table.
+        SubMapCell* cell = (SubMapCell*)(g_SubPlayer.cell * sizeof(SubMapCell) + (u32)g_SubMapCells);
 
         if (cell->flags & SUB_CELL_MINE) {
             if (!(cell->flags & SUB_CELL_EXPLODING)) {
