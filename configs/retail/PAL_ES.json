@@ -17026,6 +17026,19 @@
           "g_MagicTargets": "0x801e9420",
           "g_MagicTexture": "0x801b22f8"
         }
+      },
+      "erave_debris": {
+        "size": 1476,
+        "addresses": {
+          ".text": "0x801b0ab0",
+          "MagicGetRotationAxis": "0x801b007c",
+          "MagicRotateAboutAxis": "0x801b0158",
+          "g_MagicPrimBuffer": "0x801e9418",
+          "g_MagicRayAxis": "0x801d1340",
+          "g_MagicRaySprite": "0x801d137c",
+          "g_MagicRingModel": "0x801cacd0",
+          "g_MagicRockModels": "0x801d1360"
+        }
       }
     },
     "magic_escape": {
@@ -22039,6 +22052,56 @@
           "g_MagicPages": "0x801cd54c",
           "g_MagicPrimBuffer": "0x801e554c"
         }
+      },
+      "queig_rock": {
+        "size": 6340,
+        "addresses": {
+          ".text": "0x801b0074",
+          "g_MagicShards": "0x801e5860",
+          "g_MagicSineTable": "0x801ccc60"
+        }
+      },
+      "queig_dust": {
+        "size": 932,
+        "addresses": {
+          ".text": "0x801b1938",
+          "g_MagicDust": "0x801cd464",
+          "g_MagicDustMatrix": "0x801cd474",
+          "g_MagicPrimBuffer": "0x801e554c",
+          "g_MagicRockModel": "0x801cb840",
+          "g_MagicWaveModel": "0x801cc8cc"
+        }
+      },
+      "queig": {
+        "size": 3096,
+        "addresses": {
+          ".text": "0x801b2818",
+          "MagicBreakRock": "0x801b0638",
+          "MagicDrawRock": "0x801b2274",
+          "MagicDrawRockAll": "0x801b1cdc",
+          "MagicDrawWave": "0x801b1938",
+          "MagicSelectPage": "0x801b0000",
+          "MagicSetRockChange": "0x801b1c84",
+          "MagicSetRockShape": "0x801b1c38",
+          "g_MagicFlashFrames": "0x801cd4ec",
+          "g_MagicFlashX": "0x801cd4fc",
+          "g_MagicFlashZ": "0x801cd50c",
+          "g_MagicPageTask": "0x801e5550",
+          "g_MagicPrimBuffer": "0x801e554c",
+          "g_MagicRingAngles": "0x801cd52c",
+          "g_MagicRingAnglesAll": "0x801cd4bc",
+          "g_MagicRingFrames": "0x801cd51c",
+          "g_MagicRingFramesAll": "0x801cd4a4",
+          "g_MagicRingModels": "0x801cd494",
+          "g_MagicRingSizes": "0x801cd53c",
+          "g_MagicRingSizesAll": "0x801cd4d4",
+          "g_MagicRockChange": "0x801e5558",
+          "g_MagicRockEnd": "0x801cc5c4",
+          "g_MagicRockModel": "0x801cb840",
+          "g_MagicRockStart": "0x801cc2bc",
+          "g_MagicTargets": "0x801e5554",
+          "g_MagicTexture": "0x801b3430"
+        }
       }
     },
     "magic_queik": {
@@ -22074,6 +22137,33 @@
           "g_MagicPageTask": "0x801dc4a4",
           "g_MagicPages": "0x801c44a0",
           "g_MagicPrimBuffer": "0x801dc4a0"
+        }
+      },
+      "queir_ground": {
+        "size": 6144,
+        "addresses": {
+          ".text": "0x801b0094",
+          "g_MagicShards": "0x801dc4ac",
+          "g_MagicSineTable": "0x801c3c6c"
+        }
+      },
+      "queir": {
+        "size": 5556,
+        "addresses": {
+          ".rodata": "0x801b0000",
+          ".text": "0x801b1894",
+          "MagicAddGround": "0x801b17f4",
+          "MagicBreakGround": "0x801b05ec",
+          "MagicSelectPage": "0x801b0020",
+          "g_MagicDust": "0x801c4470",
+          "g_MagicDustMatrix": "0x801c4480",
+          "g_MagicGroundModel": "0x801c3210",
+          "g_MagicPageTask": "0x801dc4a4",
+          "g_MagicPrimBuffer": "0x801dc4a0",
+          "g_MagicRayModel1": "0x801c2ee8",
+          "g_MagicRayModel2": "0x801c307c",
+          "g_MagicTargets": "0x801dc4a8",
+          "g_MagicTexture": "0x801b2e48"
         }
       }
     },

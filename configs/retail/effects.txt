@@ -63,7 +63,7 @@ echoes dispatch flip_large launch_0
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large
 energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view
-erave dispatch_data geometry select erave
+erave dispatch_data geometry select erave erave_debris
 escape dispatch
 esna dispatch flip_large
 faiga dispatch select
@@ -187,9 +187,9 @@ punch fist fist_launch fist_start flip
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
 quasar dispatch flip impact_exact
-queig dispatch select
+queig dispatch select queig_rock queig_dust queig
 queik dispatch select
-queir dispatch select
+queir dispatch select queir_ground queir
 raise select raise
 rakuseki dispatch flip impact_1800
 ranto dispatch_data flip_8000
