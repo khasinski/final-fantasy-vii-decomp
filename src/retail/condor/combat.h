@@ -1,0 +1,55 @@
+#ifndef RETAIL_CONDOR_COMBAT_H
+#define RETAIL_CONDOR_COMBAT_H
+
+#include "condor.h"
+
+// How much of its strength a kind of weapon has against each class of unit, in percent.
+#define CONDOR_STRENGTH ((u8*)(*(u16*)(CONDOR_DATA + 0x18) + CONDOR_DATA))
+
+static inline s16 CondorFreePopup(void) {
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        if (g_CondorPopups[i].timer == 0) {
+            return i;
+        }
+    }
+    return 0xFF;
+}
+
+static inline u8 CondorCalcDamage(CondorUnit* weapon, CondorUnit* target) {
+    u8* table;
+    u8 percent;
+
+    table = CONDOR_STRENGTH;
+    percent = table[weapon->unitClass * 20 + target->unitClass];
+    if (percent != 0) {
+        return weapon->attack * percent / 100;
+    }
+    return 0;
+}
+
+static inline void CondorPlayUnitSound(s32 sound, u16 x) {
+    g_CondorSoundCmd = 0x2A;
+    g_CondorSoundParam1 = 0x40;
+    g_CondorSoundParam2 = 0;
+    AkaoExec();
+    g_CondorSoundCmd = 0x2A;
+    g_CondorSoundParam2 = sound;
+    g_CondorSoundParam1 = (x & 0x1FF) >> 2;
+    AkaoExec();
+}
+
+static inline void CondorKillUnit(CondorUnit* unit) {
+    if (unit->deadTimer == 0) {
+        unit->deadTimer = 0xFF;
+        if (unit->type < 16) {
+            g_CondorAllyCount--;
+        } else {
+            g_CondorEnemyCount--;
+        }
+        CondorUpdateUnitCounts();
+    }
+}
+
+#endif
