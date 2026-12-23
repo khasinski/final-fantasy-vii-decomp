@@ -17,7 +17,8 @@ typedef union {
 typedef struct {
     /* 0x00 */ s32 flags; // SNOW_RIDER_*
     /* 0x04 */ s16 drift;
-    /* 0x06 */ s16 pad06[2];
+    /* 0x06 */ s16 spin;
+    /* 0x08 */ s16 pad08;
     /* 0x0A */ s16 carve; // how long a sharp turn lasts
     /* 0x0C */ SnowScriptState state;
     /* 0x0E */ s16 stateTicks;

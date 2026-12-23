@@ -183,6 +183,12 @@ void SysUnpackKernel(void);
 void SysUnpackWindow(void);
 void SysMenuInit(void);
 void SysMenuLoadPartyLimits(void);
+#ifdef RETAIL_GAME
+int HandleTitle(void);
+void SetMem(s32 size);
+void ENDING_SceaLoop(void);
+s32 WORLD_Main(s32* exitAction, s32* fieldId, s32* battleFlags, s32 resume);
+#endif
 void HandleNameMenu(s32 charId);
 void HandlePartySelectMenu(s32 mode);
 void HandleShopMenu(s32 shopId);
@@ -210,4 +216,6 @@ u8* SysKernTextAlloc(s32 size);
 void TutorialInit(u8* script);
 void SysAddBattleEarnedItems(void);
 s32 SysResultsExpUpdate(s32 finishAll);
+#ifndef BATTLE_MENU_H
 void SysMenuDrawTexturedRect(s16 x, s16 y, u8 u, u8 v, s16 w, s16 h, s16 clutY, s16 semiTrans);
+#endif

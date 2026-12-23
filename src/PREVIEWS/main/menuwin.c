@@ -178,6 +178,9 @@ static void SysMenuDrawLine(s16 x0, s16 y0, s16 x1, s16 y1, s16 isYellow) {
 #define DIALOG_LINE_HEIGHT 16
 
 // Draws dialog text and returns the y of its last line.
+#ifdef MENU_LOCALIZED
+#include "../../retail/main/dialog.inc"
+#else
 static s16 SysMenuDrawDialogString(x, y, maxX, str)
 s16 x;
 s16 y;
@@ -375,6 +378,7 @@ u8* str;
     }
     return y;
 }
+#endif
 
 void SysMenuSetWindowRect(MenuRect* rect, s32 x, s32 y, s32 w, s32 h) {
     rect->x = x;
@@ -678,7 +682,11 @@ s16 buffer;
     s32 textBottom;
     s16 half;
 
+#ifdef MENU_LOCALIZED
+    g_MenuDrawModePerString = 1;
+#else
     g_MenuDrawModePerString = 0;
+#endif
     s_DialogFrame++;
     SysMenuSetOtag(ot);
     SysMenuSetPoly(g_MenuPolyBuffers[buffer]);

@@ -4,13 +4,50 @@
 #include "yaw.h"
 
 typedef struct {
+    s16 values[8];
+} SnowCamPreset;
+
+extern s16 g_SnowCourseId;
+extern s16 g_SnowPolyIdx;
+extern SnowCamPreset g_SnowCamPreset;
+extern SnowCamPreset g_SnowDefaultCamPreset;
+extern SVECTOR g_SnowCamRig;
+extern SnowPoint g_SnowCamPos;
+
+#ifdef SNOW_SECOND_COURSE
+typedef struct {
+    /* 0x00 */ s16 valid;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 pad04[2];
+    /* 0x08 */ void* frames;
+#ifndef RETAIL_JP
+    /* 0x0C */ SnowTime time;
+#endif
+} SnowGhost;
+
+extern SnowGhost g_SnowGhosts[4];
+extern SnowTime g_SnowPreviousRunTime;
+extern s16 g_Snow2FinishFlag;
+extern u8 g_Snow2BranchSet;
+extern s16 g_SnowSpeedDigits;
+extern s16 g_SnowDoubleVSync;
+extern s16 g_SnowUnusedCount;
+extern s16 g_SnowTurnCount;
+extern s16 g_Snow2BalloonScore;
+extern s16 g_Snow2SpecialFlag;
+extern s16 g_Snow2CourseIdx;
+extern s16 g_SnoboTrackYaw;
+extern s16 g_SnowSegYaw;
+extern u8 g_Snow2GhostEnabled;
+extern s32 g_Snow2Fade;
+extern u8 g_SnowBestScores[3];
+extern u8 g_SnowShortcutOpen206;
+extern u8 g_SnowShortcutOpen421;
+#else
+typedef struct {
     /* 0x00 */ s16 id;
     /* 0x04 */ s32 args[5];
 } SnowAkaoCommand;
-
-typedef struct {
-    s16 values[8];
-} SnowCamPreset;
 
 #define SNOW_BGM_BASE 0x801FC000
 
@@ -25,22 +62,22 @@ extern s16 g_SnowScoreFlagA;
 extern s16 g_SnowScoreFlagB;
 extern u8 g_SnowReverbFlag;
 extern u8 g_SnowGoalReady;
-extern s16 g_SnowCourseId;
-extern s16 g_SnowPolyIdx;
-extern SnowCamPreset g_SnowCamPreset;
-extern SnowCamPreset g_SnowDefaultCamPreset;
-extern SVECTOR g_SnowCamRig;
-extern SnowPoint g_SnowCamPos;
 extern s32 g_SnowBgmOffset;
 extern s32 g_SnowAmbienceOffset;
+#endif
 
 s32 SnowFindSurfacePoly();
 void SnowClearSlots(void);
 void SnowResetEvents(void);
 void SnowClearEffects(void);
+#ifdef SNOW_SECOND_COURSE
+void SnowResetScript(void);
+void SnowInitHud(void);
+#else
 void AkaoExec(void);
+#endif
 
-// Puts the rider in the middle of a segment and starts the music.
+// Puts the rider in the middle of a segment. The first course starts the music here too.
 void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     SVECTOR local;
     s32 heading;
@@ -50,6 +87,18 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
 
     course = &g_SnowCourses[courseId];
     g_SnowRunTime.value = 0;
+#ifdef SNOW_SECOND_COURSE
+    g_SnowPreviousRunTime.value = 0;
+    g_Snow2FinishFlag = 0;
+    g_Snow2BranchSet = 0;
+    g_SnowSpeedDigits = 0;
+    g_SnowDoubleVSync = 0;
+    g_SnowUnusedCount = 0;
+    g_SnowTurnCount = 0;
+    g_Snow2BalloonScore = 0;
+    g_Snow2SpecialFlag = 0;
+    g_Snow2CourseIdx = 0;
+#else
     g_SnowTimerRunning = 0;
     g_SnowSpeedDisplay = 0;
     g_SnowShowBalloons = 0;
@@ -60,6 +109,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowScoreFlagB = 0;
     g_SnowReverbFlag = 0;
     g_SnowGoalReady = 0;
+#endif
     g_SnowCourseId = courseId;
     g_SnowCourse = course;
     g_SnowSegment = segment;
@@ -93,6 +143,9 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowRider.tilt.vz = 0;
     g_SnowRider.targetTilt.vz = 0;
     g_SnowRider.state.value = state;
+#ifdef SNOW_SECOND_COURSE
+    g_SnowRider.speed = 0;
+#endif
     local.vx = g_SnowRider.position.vx >> 12;
     local.vy = g_SnowRider.position.vy >> 12;
     local.vz = g_SnowRider.position.vz >> 12;
@@ -101,6 +154,21 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     SnowClearSlots();
     SnowResetEvents();
     SnowClearEffects();
+#ifdef SNOW_SECOND_COURSE
+    SnowResetScript();
+    SnowInitHud();
+    g_SnowGhosts[1].frame = -1;
+    g_SnowGhosts[2].frame = -1;
+    g_SnowGhosts[3].frame = -1;
+    g_SnowGhosts[0].frame = 0;
+    g_SnowGhosts[0].pad04[0] = 0;
+    g_SnoboTrackYaw = 0;
+    g_SnowSegYaw = 0;
+    g_Snow2GhostEnabled = 0;
+    g_Snow2Fade = 0;
+    g_SnowShortcutOpen206 = g_SnowBestScores[0] < 70;
+    g_SnowShortcutOpen421 = g_SnowBestScores[1] < 70;
+#else
     g_AkaoCmd.id = 0x10;
     g_AkaoCmd.args[0] = g_SnowBgmOffset + SNOW_BGM_BASE;
     AkaoExec();
@@ -131,4 +199,5 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_AkaoCmd.args[1] = 0;
     g_AkaoCmd.args[2] = 0x7F;
     AkaoExec();
+#endif
 }

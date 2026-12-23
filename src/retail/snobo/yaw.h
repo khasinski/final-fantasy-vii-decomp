@@ -14,17 +14,17 @@ extern SnowSinCos g_SnowSinCos[4096];
 static inline void SnowYawMatrixAt(SnowSinCos* entry, MATRIX* mat) {
     s32 sinVal = entry->sin;
     s32 cosVal = entry->cos;
+    s16* m = (s16*)mat;
 
-    mat->m[0][1] = 0;
-    mat->m[1][0] = 0;
-    mat->m[1][1] = 0x1000;
-    mat->m[1][2] = 0;
-    mat->m[0][2] = sinVal;
-    sinVal = -sinVal;
-    mat->m[0][0] = cosVal;
-    mat->m[2][0] = sinVal;
-    mat->m[2][1] = 0;
-    mat->m[2][2] = cosVal;
+    m[1] = 0;
+    m[3] = 0;
+    m[4] = 0x1000;
+    m[5] = 0;
+    m[0] = cosVal;
+    m[2] = sinVal;
+    m[6] = -sinVal;
+    m[7] = 0;
+    m[8] = cosVal;
 }
 
 // Builds a rotation around the Y axis from the table of the executable.

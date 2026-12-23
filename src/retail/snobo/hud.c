@@ -33,13 +33,57 @@ typedef struct {
 #ifdef SNOW_PAL
 #define SNOW_PULSE 16
 #define SNOW_PULSE_SHIFT 2
-#define SNOW_HUD_WIDTH(width) SNOW_PAIR(width, SNOW_DIGIT_HEIGHT)
+#define SNOW_HUD_SIZE(width, height) SNOW_PAIR(width, height)
 #define SNOW_SPRITE_SIZE(width) (width)
 #else
 #define SNOW_PULSE 32
 #define SNOW_PULSE_SHIFT 1
-#define SNOW_HUD_WIDTH(width) (width)
+#define SNOW_HUD_SIZE(width, height) (width)
 #define SNOW_SPRITE_SIZE(width) SNOW_PAIR(width, SNOW_DIGIT_HEIGHT)
+#endif
+
+// Where the words are in the texture: the unit of the speed, the word before it and the sign of a paused run.
+// The German word for speed is long and has a line of its own.
+#if defined(RETAIL_PAL_DE)
+#define SNOW_UNIT_UV 0xB20
+#define SNOW_SPEED_UV 0x1600
+#define SNOW_SPEED_WIDTH 99
+#define SNOW_SPEED_HEIGHT 9
+#define SNOW_SPEED_LEFT 58
+#define SNOW_SPEED_DROP SNOW_PAIR(0, 11)
+#define SNOW_PAUSE_UV 0xB3E
+#define SNOW_DIGIT_TYPE s16
+#define SNOW_PAUSE_WIDTH 44
+#define SNOW_PAUSE_HEIGHT 11
+#elif defined(RETAIL_PAL_FR)
+#define SNOW_UNIT_UV 0x1600
+#define SNOW_SPEED_UV 0xB2A
+#define SNOW_SPEED_WIDTH 53
+#define SNOW_SPEED_LEFT 73
+#define SNOW_PAUSE_UV 0x161E
+#define SNOW_PAUSE_WIDTH 44
+#define SNOW_PAUSE_HEIGHT 11
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define SNOW_UNIT_UV 0xB00
+#define SNOW_SPEED_UV 0xB1E
+#define SNOW_SPEED_WIDTH 69
+#define SNOW_SPEED_LEFT 89
+#define SNOW_PAUSE_UV 0x162E
+#define SNOW_PAUSE_WIDTH 46
+#define SNOW_PAUSE_HEIGHT 11
+#else
+#define SNOW_UNIT_UV 0xC00
+#define SNOW_SPEED_UV 0xC20
+#define SNOW_SPEED_WIDTH 36
+#define SNOW_SPEED_LEFT 56
+#define SNOW_PAUSE_UV 0xC44
+#define SNOW_PAUSE_WIDTH 54
+#define SNOW_PAUSE_HEIGHT 13
+#endif
+#ifndef SNOW_SPEED_HEIGHT
+#define SNOW_SPEED_HEIGHT SNOW_DIGIT_HEIGHT
+#define SNOW_SPEED_DROP 0
+#define SNOW_DIGIT_TYPE s32
 #endif
 
 extern u8* g_SnoboPrimPtr;
@@ -64,7 +108,7 @@ void SnowDrawTimer(SnowTime time, s32 x, s32 y) {
         SnowDrawHudSprite((u32*)sprite++, g_SnowSeparatorU[i], g_SnowSeparatorWidth[i], xy + g_SnowSeparatorX[i]);
     }
     for (i = 0, digits = time.value >> 8; i < 6; i++, digits >>= 4) {
-        SnowDrawHudSprite((u32*)sprite++, (digits & 0xF) * SNOW_DIGIT_WIDTH, SNOW_HUD_WIDTH(SNOW_DIGIT_WIDTH), xy + g_SnowDigitX[i]);
+        SnowDrawHudSprite((u32*)sprite++, (digits & 0xF) * SNOW_DIGIT_WIDTH, SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + g_SnowDigitX[i]);
     }
     mode = (DR_MODE*)sprite;
     *mode = g_SnowHudMode;
@@ -89,19 +133,19 @@ void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     DR_MODE* mode;
     u16 started = 0;
     s16 shift;
-    s32 digit;
+    SNOW_DIGIT_TYPE digit;
 
     for (shift = 8; shift > 0; shift -= 4) {
         digit = (speed >> shift) & 0xF;
         if (started || digit != 0) {
-            SnowDrawHudSprite((u32*)sprite++, digit * SNOW_DIGIT_WIDTH, SNOW_HUD_WIDTH(SNOW_DIGIT_WIDTH), xy);
+            SnowDrawHudSprite((u32*)sprite++, digit * SNOW_DIGIT_WIDTH, SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP);
             started = 1;
         }
         xy += SNOW_DIGIT_WIDTH;
     }
-    SnowDrawHudSprite((u32*)sprite++, (speed & 0xF) * SNOW_DIGIT_WIDTH, SNOW_HUD_WIDTH(SNOW_DIGIT_WIDTH), xy);
-    SnowDrawHudSprite((u32*)sprite++, 0xC00, SNOW_HUD_WIDTH(30), xy + 10);
-    SnowDrawHudSprite((u32*)sprite++, 0xC20, SNOW_HUD_WIDTH(36), xy - 56);
+    SnowDrawHudSprite((u32*)sprite++, (speed & 0xF) * SNOW_DIGIT_WIDTH, SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP);
+    SnowDrawHudSprite((u32*)sprite++, SNOW_UNIT_UV, SNOW_HUD_SIZE(30, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP + 10);
+    SnowDrawHudSprite((u32*)sprite++, SNOW_SPEED_UV, SNOW_HUD_SIZE(SNOW_SPEED_WIDTH, SNOW_SPEED_HEIGHT), xy - SNOW_SPEED_LEFT);
     mode = (DR_MODE*)sprite;
     *mode = g_SnowHudMode;
     addPrim(&g_SnowOt[1], mode);
@@ -121,9 +165,9 @@ void SnowDrawBalloons(void) {
 
     prim[0] = SNOW_SPRITE_TAG;
     prim[1] = 0x64000000 | (level << 16) | (level << 8) | level;
-    prim[2] = SNOW_PAIR(-27, -6);
-    prim[3] = SNOW_HUD_CLUT | 0xC44;
-    prim[4] = SNOW_PAIR(54, 13);
+    prim[2] = SNOW_PAIR(-(SNOW_PAUSE_WIDTH / 2), -(SNOW_PAUSE_HEIGHT / 2));
+    prim[3] = SNOW_HUD_CLUT | SNOW_PAUSE_UV;
+    prim[4] = SNOW_PAIR(SNOW_PAUSE_WIDTH, SNOW_PAUSE_HEIGHT);
     AddPrim(g_SnowOt, prim);
     prim += 5;
     prim[0] = 0x03000000;

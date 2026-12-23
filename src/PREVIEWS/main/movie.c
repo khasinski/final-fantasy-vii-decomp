@@ -78,6 +78,19 @@ static void MovieStreamSliceCallback(void);
 static void MovieWaitFrameDrawn(void);
 static void MoviePackSliceCallback(void);
 
+#if defined(RETAIL_DISC) && !defined(RETAIL_JP)
+#define MOVIE_INITIAL_HEADER
+MovieFrameHeader g_MovieInitialHeader;
+#ifndef RETAIL_USA
+// The later builds address these shared variables through the GP small-data area.
+MovieFrameHeader* g_MovieFrameHeader;
+FieldCamera* g_MovieCamera;
+DISPENV* g_CurrentDispEnv;
+DRAWENV* g_CurrentDrawEnv;
+s32 g_MovieFromMemory;
+s32 g_MovieDrawBackground;
+#endif
+#endif
 static u_long* s_MoviePack;
 static s32 s_MovieHeaderRgb24;
 static s32 s_MovieRgb24;
@@ -127,9 +140,31 @@ void* SysMoviePlay(void* buffer, s32 movie) {
     g_Movie.rgb24 = 0;
     g_Movie.finished = 0;
     g_Movie.mode = g_MovieInfo[movie].mode;
+#ifdef MOVIE_INITIAL_HEADER
+    // The first real header arrives asynchronously from the stream.
+    g_MovieInitialHeader.id = 0;
+    g_MovieInitialHeader.width = 320;
+    g_MovieInitialHeader.height = 224;
+    g_MovieFrameHeader = &g_MovieInitialHeader;
+    s_MovieFrameDrawn = 0;
+    g_MovieInitialHeader.type = 0;
+    g_MovieInitialHeader.secCount = 0;
+    g_MovieInitialHeader.nSectors = 0;
+    g_MovieInitialHeader.frameSize = 0;
+    g_MovieInitialHeader.dummy1 = 0;
+    g_MovieInitialHeader.dummy2 = 0;
+    g_MovieInitialHeader.frameCount = 0;
+    s_MoviePackIndex = 1;
+    s_MoviePrevFrame = 0;
+#else
     s_MovieFrameDrawn = 0;
     s_MoviePrevFrame = 0;
     s_MoviePackIndex = 1;
+#ifdef RETAIL_JP
+    // Original Japanese release clears the previous header before requesting a frame.
+    g_MovieFrameHeader->frameCount = 0;
+#endif
+#endif
     switch (g_Movie.mode) {
     case MOVIE_NONE:
         return NULL;
@@ -218,7 +253,9 @@ s32 SysMovieStartPlay(void) {
                     return 0;
                 }
             }
+#ifndef RETAIL_DISC
             g_MovieFrameHeader->frameCount = 0;
+#endif
             for (i = 0, camera = g_MovieCameraData.words; i < LEN(g_MovieCameraData.words); i++) {
                 *camera++ = *data++;
             }
@@ -335,15 +372,29 @@ void CdOpMoviePlay(void) {
 }
 
 static void MovieRestartStream(CdlLOC* loc) {
+#ifdef RETAIL_DISC
+    u8 mode = CdlModeSpeed;
+
+    do {
+        while (!CdControl(CdlSetloc, (u8*)loc, NULL)) {
+        }
+        while (!CdControl(CdlSetmode, &mode, NULL)) {
+        }
+        VSync(3);
+    } while (!CdRead2(MOVIE_READ_MODE));
+#else
     while (!CdControl(CdlSetloc, (u_char*)loc, NULL) || !CdRead2(MOVIE_READ_MODE)) {
     }
+#endif
 }
 
 // The drive reached the movie: streams it, or goes on at once when it is in memory already.
 static void MovieStartStream(void) {
+#ifndef RETAIL_DISC
     u_char mode[8];
 
     mode[0] = CdlModeSpeed;
+#endif
     g_CdRequest.op = CDOP_MOVIE_BUFFER;
     if (g_Movie.mode) {
         return;
@@ -351,9 +402,11 @@ static void MovieStartStream(void) {
     while (!CdRead2(MOVIE_READ_MODE)) {
         while (!CdControl(CdlSetloc, (u_char*)&g_CdRequest.loc, NULL)) {
         }
+#ifndef RETAIL_DISC
         while (!CdControl(CdlSetmode, mode, NULL)) {
         }
         VSync(3);
+#endif
     }
 }
 

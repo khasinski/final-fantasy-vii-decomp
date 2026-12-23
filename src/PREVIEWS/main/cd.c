@@ -44,9 +44,21 @@ static CdlATV s_CdVolume;
 static s32 s_LzsSector;
 static s32 s_CdSeekRetries;
 static u8 s_CdBuffer[9 * 2048];
+#ifdef CD_SMALL_DATA
+// The timeout counters and chunk length stay in regular BSS after the sector buffer.
+static struct {
+    s32 lastVSync;
+    s32 waitFrames;
+} s_CdTimeout;
+#define s_CdLastVSync s_CdTimeout.lastVSync
+#define s_CdWaitFrames s_CdTimeout.waitFrames
+extern u32 g_LzsChunkSectors;
+#define s_LzsChunkSectors g_LzsChunkSectors
+#else
 static s32 s_CdLastVSync;
 static s32 s_CdWaitFrames;
 static u32 s_LzsChunkSectors;
+#endif
 
 void SysSavemapReset(void) {
     s32 i;
@@ -101,17 +113,34 @@ void SysCdromShutdown(void) {
 }
 
 void SysCdromSetVolume(s32 left, s32 leftToRight, s32 right, s32 rightToLeft) {
+#ifndef RETAIL_JP
     if (g_AkaoBgmLanes[0].stereoMono & 1) {
+#endif
         s_CdVolume.val0 = left;
         s_CdVolume.val1 = leftToRight;
         s_CdVolume.val2 = right;
         s_CdVolume.val3 = rightToLeft;
+#ifndef RETAIL_JP
     } else {
+#ifdef RETAIL_JP_INT
+        // In mono, International sends only the left channel to both outputs.
+        s_CdVolume.val0 = left;
+        s_CdVolume.val1 = left;
+        s_CdVolume.val2 = 0;
+        s_CdVolume.val3 = 0;
+#elif defined(RETAIL_DISC)
+        s_CdVolume.val0 = left / 2;
+        s_CdVolume.val1 = left / 2;
+        s_CdVolume.val2 = right / 2;
+        s_CdVolume.val3 = right / 2;
+#else
         s_CdVolume.val0 = left;
         s_CdVolume.val1 = left;
         s_CdVolume.val2 = right;
         s_CdVolume.val3 = right;
+#endif
     }
+#endif
     CdMix(&s_CdVolume);
 }
 
