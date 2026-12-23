@@ -221,8 +221,6 @@ s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
     return 0;
 }
 
-// Runs when a file has been read; there is nothing to do.
-
 void CondorLoadFile(s32 index, s32 size, u_long* dst) {
     SystemLoadFileBySector(*g_CondorFiles[index], *(g_CondorFiles[index] + 1), dst, CondorFileLoaded);
     while (SystemCdromReadChain() != 0) {
