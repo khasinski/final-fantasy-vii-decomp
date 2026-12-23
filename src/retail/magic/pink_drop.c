@@ -6,20 +6,21 @@ extern SpriteAnim* g_MagicDropFrames[2];
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 
+// Leaps out of a ring, falls back and fades.
 void MagicDrawDrop(void) {
     MagicDrop* effect = &g_MagicDrops[g_MagicDropIndex];
 
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->kind * 0x800 + 0x800), 0);
     g_MagicDropSprite.frames = g_MagicDropFrames[effect->kind];
     g_MagicDropSprite.color.r = g_MagicDropSprite.color.g = g_MagicDropSprite.color.b =
-        effect->frame >= 22 ? (30 - effect->frame) << 4 : 128;
+        effect->frame >= DROP_FRAMES - DROP_FADE_FRAMES ? (DROP_FRAMES - effect->frame) << 4 : 128;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDropSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->velocity.vy += 10;
-        if (++effect->frame == 30) {
+        if (++effect->frame == DROP_FRAMES) {
             effect->state = EFFECT_DONE;
         }
     }
@@ -52,7 +53,7 @@ void MagicDrawRing(void) {
     g_MagicRing.color = effect->frame * 100;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 20) {
+        if (effect->frame < RING_DROP_FRAMES) {
             child = &g_MagicDrops[MagicAddDrop()];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = -rand() % 100;
@@ -63,7 +64,7 @@ void MagicDrawRing(void) {
             child->velocity.vy = -150 - rand() % 50;
             child->kind = rand() % 2;
         }
-        if (++effect->frame == 40) {
+        if (++effect->frame == RING_FRAMES) {
             effect->state = EFFECT_DONE;
         }
     }

@@ -85,7 +85,7 @@ SpriteRenderDesc g_MagicEmber = {&g_PhoenixFlameAnim, {128, 128, 128, SPRITE_POL
 SVECTOR g_MagicFeatherCorners[4] = {{-100, -1000, 0}, {100, -1000, 0}, {-100, 0, 0}, {100, 0, 0}};
 // not used
 CVECTOR g_MagicFeatherColor = {128, 128, 64, PRIM_POLY_F4 | PRIM_TRANS};
-s32 g_MagicFeather = 0;
+s32 g_MagicFeatherAngle = 0;
 ModelRenderDesc g_MagicGlow = {
     g_PhoenixGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

@@ -3,6 +3,10 @@
 
 #define WAVE_FRAMES 30
 
+#ifndef WAVE_FLAGS
+#define WAVE_FLAGS (MODEL_NO_CULL | MODEL_SEMI_TRANS) // of the first of its three models
+#endif
+
 extern s16 g_MagicWaveLevel;
 extern ModelRenderDesc g_MagicWave;
 extern s32 g_MagicWaveOuterModel[];
@@ -43,7 +47,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicWave.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    g_MagicWave.flags = WAVE_FLAGS;
     g_MagicWave.model = (s32*)g_MagicWaveModel;
     g_MagicWave.color = g_MagicWaveLevel << 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -75,7 +79,7 @@ void MagicDrawWave(void) {
                 dust->pos.vx = effect->pos.vx + (rcos(angle) * radius >> 12);
                 dust->pos.vz = effect->pos.vz + (rsin(angle) * radius >> 12);
                 dust->pos.vy = -150;
-                dust->type = 2;
+                dust->type = PUFF_DUST;
             }
         }
         g_BattleCameraTarget.vy += (s16)(effect->frame % 2) * 16 - 8;
