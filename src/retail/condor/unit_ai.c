@@ -200,10 +200,10 @@ s16 CondorFindTarget(CondorUnit* unit) {
             unit->target = CONDOR_NO_UNIT;
             unit->owner = CONDOR_NO_UNIT;
             unit->targeting = 0;
-            path = 0xA02;
+            path = CONDOR_PATH_PLACE(10, 2);
             pos = unit->pathPos >> 8;
             if ((pos & 0xF) == 6) {
-                path = 0x202;
+                path = CONDOR_PATH_PLACE(2, 2);
             }
             unit->pathPos = path;
             CondorAdvancePath(unit);
@@ -369,7 +369,7 @@ void CondorUpdateMachineUnit(CondorUnit* unit) {
                 unit->anim = CONDOR_ANIM_LOAD;
                 unit->damage = 0;
                 unit->waitTimer = unit->recoverTime;
-                unit->animFlags &= 0xFF & ~CONDOR_FIGHTS;
+                unit->animFlags &= ~CONDOR_FIGHTS;
             }
         }
         break;
@@ -575,7 +575,7 @@ s16 CondorUpdateShooting(CondorUnit* unit) {
         if (unit->waitTimer != 0) {
             unit->waitTimer--;
         } else {
-            unit->animFlags &= 0xFF & ~CONDOR_HAS_THROWN;
+            unit->animFlags &= ~CONDOR_HAS_THROWN;
             CondorResumeMove(unit);
         }
         busy++;
@@ -630,7 +630,7 @@ void CondorHealTarget(CondorUnit* unit) {
                 unit->state = CONDOR_WORKS;
                 unit->vel.vx = unit->vel.vy = 0;
                 unit->targetX = unit->targetY = 0;
-                unit->animFlags &= 0xFF & ~CONDOR_MOVES;
+                unit->animFlags &= ~CONDOR_MOVES;
                 if (other->hp < other->maxHp) {
                     other->flags |= CONDOR_UNIT_HEALED;
                     unit->stepTimer = unit->recoverTime * unit->stepReload;

@@ -116,7 +116,7 @@ s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end) {
     return best;
 }
 
-// The same for something that flies, whose height reaches both ways.
+// The same for all that is in the reach of something: its width and its height go both ways from its place.
 s16 CondorFindInReach(CondorUnit* self, s16 start, s16 end) {
     CondorUnit* other;
     s16 i;

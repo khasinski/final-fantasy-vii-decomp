@@ -175,7 +175,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->serial = g_CondorUnitSerials[unit->type];
     unit->hitTimer = 0;
     unit->stepReload = kind->stepReload;
-    unit->pathPos = spawn->path << 8;
+    unit->pathPos = CONDOR_PATH_PLACE(spawn->path, 0);
     unit->flash = rand() & 0x3FF;
     unit->anim = CONDOR_ANIM_STAND;
     CondorResetUnitAnim(unit);

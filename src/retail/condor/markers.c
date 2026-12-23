@@ -42,18 +42,9 @@ void CondorPlaceArrows(void) {
             arrow->vel.vy = g_CondorLineStepY;
         }
     } else {
-        g_CondorUnits[CONDOR_ARROW].pos.vx = g_CondorUnits[CONDOR_ARROW].view.vx = 0x400;
-        g_CondorUnits[CONDOR_ARROW].angle.vx = 0;
-        g_CondorUnits[CONDOR_ARROW].angle.vy = 0;
-        g_CondorUnits[CONDOR_ARROW].angle.vz = 0;
-        g_CondorUnits[CONDOR_PATH_MARK].pos.vx = g_CondorUnits[CONDOR_PATH_MARK].view.vx = 0x400;
-        g_CondorUnits[CONDOR_PATH_MARK].angle.vx = 0;
-        g_CondorUnits[CONDOR_PATH_MARK].angle.vy = 0;
-        g_CondorUnits[CONDOR_PATH_MARK].angle.vz = 0;
-        g_CondorUnits[CONDOR_LANDING_MARK].pos.vx = g_CondorUnits[CONDOR_LANDING_MARK].view.vx = 0x400;
-        g_CondorUnits[CONDOR_LANDING_MARK].angle.vx = 0;
-        g_CondorUnits[CONDOR_LANDING_MARK].angle.vy = 0;
-        g_CondorUnits[CONDOR_LANDING_MARK].angle.vz = 0;
+        CondorHideMark(CONDOR_ARROW);
+        CondorHideMark(CONDOR_PATH_MARK);
+        CondorHideMark(CONDOR_LANDING_MARK);
     }
 
     if (g_CondorSubMode == CONDOR_MODE_PLACE || g_CondorSubMode == CONDOR_MODE_TURN) {
@@ -125,23 +116,9 @@ void CondorInitMarkers(void) {
     g_CondorUnits[CONDOR_LANDING_MARK].frame = 1;
     CondorBuildUnitMesh(unit, 2);
 
-    g_CondorUnits[CONDOR_ARROW].view.vx = 0x400;
-    g_CondorUnits[CONDOR_ARROW].pos.vx = 0x400;
-    g_CondorUnits[CONDOR_ARROW].angle.vx = 0;
-    g_CondorUnits[CONDOR_ARROW].angle.vy = 0;
-    g_CondorUnits[CONDOR_ARROW].angle.vz = 0;
-
-    g_CondorUnits[CONDOR_PATH_MARK].view.vx = 0x400;
-    g_CondorUnits[CONDOR_PATH_MARK].pos.vx = 0x400;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vx = 0;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vy = 0;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vz = 0;
-
-    g_CondorUnits[CONDOR_LANDING_MARK].view.vx = 0x400;
-    g_CondorUnits[CONDOR_LANDING_MARK].pos.vx = 0x400;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vx = 0;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vy = 0;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vz = 0;
+    CondorHideMark(CONDOR_ARROW);
+    CondorHideMark(CONDOR_PATH_MARK);
+    CondorHideMark(CONDOR_LANDING_MARK);
 }
 
 // Shows something, such as the mark of a blow, where a unit is. The result is the number of its

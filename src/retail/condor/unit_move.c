@@ -1,5 +1,6 @@
 //! PSYQ=3.3
 #include "line.h"
+#include "nav.h"
 
 // Sends a unit to its target, or an enemy back to its path.
 void CondorResumeMove(CondorUnit* unit) {
@@ -122,7 +123,6 @@ s16 CondorTurnAside(CondorUnit* unit) {
 
 // Goes on past the triangle that the unit is in, or along the edge of the ground.
 void CondorGoAround(CondorUnit* unit) {
-    CondorNavTri* tri;
     s16 next;
 
     CondorApplyVelocity(unit);
@@ -130,10 +130,7 @@ void CondorGoAround(CondorUnit* unit) {
     next = CondorFindNeighborNav(unit);
     if (next != -1) {
         unit->navTri = next;
-        tri = &g_CondorNavTris[unit->navTri];
-        unit->angle.vx = tri->angleX;
-        unit->angle.vz = tri->angleZ;
-        unit->view.vz = g_CondorScreenDist;
+        CondorStandOn(unit);
         CondorRestorePlace(unit);
         CondorApplyVelocity(unit);
     } else {

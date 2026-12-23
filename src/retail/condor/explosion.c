@@ -78,7 +78,7 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     }
 }
 
-// The same for a smaller one.
+// The same for the smaller one of a plain catapult, with other colors and half the width.
 void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
     s16 frames[] = {

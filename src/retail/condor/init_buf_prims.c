@@ -130,14 +130,14 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     }
 
     {
-        CondorChoiceBox* sh = &buf->choiceBox;
-        POLY_F4* shPoly = &sh->poly[bufIdx];
-        SetPolyF4(shPoly);
-        SetShadeTex(shPoly, 0);
-        SetSemiTrans(shPoly, 1);
-        shPoly->r0 = 0x40;
-        shPoly->g0 = 0x40;
-        shPoly->b0 = 0x40;
+        CondorChoiceBox* box = &buf->choiceBox;
+        POLY_F4* boxPoly = &box->poly[bufIdx];
+        SetPolyF4(boxPoly);
+        SetShadeTex(boxPoly, 0);
+        SetSemiTrans(boxPoly, 1);
+        boxPoly->r0 = 0x40;
+        boxPoly->g0 = 0x40;
+        boxPoly->b0 = 0x40;
 
         buf->choiceBox.verts[0].vx = -32;
         buf->choiceBox.verts[0].vy = -8;
@@ -153,7 +153,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
         buf->choiceBox.verts[3].vz = g_CondorScreenDist;
 
         tp = GetTPage(0, 2, 0x350, 0x10);
-        SetDrawMode(&sh->drMode, 0, 0, tp, 0);
+        SetDrawMode(&box->drMode, 0, 0, tp, 0);
     }
 
     for (i = CONDOR_POPUPS - 1; i >= 0; i--) {

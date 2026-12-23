@@ -1,6 +1,13 @@
 //! PSYQ=3.3
 #include "condor.h"
 
+// Glyphs of the small digits, which come after the ten of them.
+#define CONDOR_GLYPH_SLASH 12
+#define CONDOR_GLYPH_TO 13
+#define CONDOR_GLYPH_NONE 14 // for a kind that does not attack
+#define CONDOR_GLYPH_WORD 0x80
+#define CONDOR_GLYPH_EMPTY 0xFF
+
 // The numbers that float up from a unit after a hit.
 void CondorUpdatePopups(void) {
     s32 i;
@@ -59,7 +66,7 @@ void CondorInitPopupDigits(s32 slot, s32 value) {
 static inline void CondorCopyDigit(u8 digit, u8 column) {
     s32 row;
 
-    if (digit != 0xFF) {
+    if (digit != CONDOR_GLYPH_EMPTY) {
         for (row = 0; row < 8; row++) {
             g_CondorImage[column + row * 2] = CONDOR_DIGITS[row][digit];
         }
@@ -147,7 +154,7 @@ void CondorUploadName(s16 type, s16 index) {
             g_CondorDigitCount = 0;
             digits[0] = CondorNextDigit(10);
             digits[1] = CondorNextDigit(1);
-            if (digits[0] == 0xFF) {
+            if (digits[0] == CONDOR_GLYPH_EMPTY) {
                 digits[0] = 0;
             }
         }
@@ -167,7 +174,7 @@ void CondorUploadName(s16 type, s16 index) {
     }
 }
 
-// Takes the next digit off the number. The result is 0xFF for a place that stays empty.
+// Takes the next digit off the number. The result is CONDOR_GLYPH_EMPTY for a place that stays empty.
 inline u8 CondorNextDigit(u32 unit) {
     u32 number;
     u32 digit;
@@ -176,7 +183,7 @@ inline u8 CondorNextDigit(u32 unit) {
     if (number == 0) {
         if (g_CondorDigitCount == 0) {
             if (unit != 1) {
-                return 0xFF;
+                return CONDOR_GLYPH_EMPTY;
             }
             return 0;
         }
@@ -185,7 +192,7 @@ inline u8 CondorNextDigit(u32 unit) {
     digit = number / unit;
     if (digit == 0) {
         if (g_CondorDigitCount == 0) {
-            return 0xFF;
+            return CONDOR_GLYPH_EMPTY;
         }
         return 0;
     }
@@ -197,7 +204,7 @@ inline u8 CondorNextDigit(u32 unit) {
 static inline void CondorCopyPointDigit(u8 digit, u8 column) {
     s32 row;
 
-    if (digit != 0xFF) {
+    if (digit != CONDOR_GLYPH_EMPTY) {
         for (row = 0; row < 8; row++) {
             g_CondorImage[column + row * 16] = CONDOR_DIGITS[row][digit];
         }
@@ -209,15 +216,15 @@ void CondorDrawUnitHpText(void) {
     u8 digits[10];
     s32 i;
 
-    digits[0] = 0xFF;
-    digits[1] = 0xFF;
-    digits[2] = 0xFF;
+    digits[0] = CONDOR_GLYPH_EMPTY;
+    digits[1] = CONDOR_GLYPH_EMPTY;
+    digits[2] = CONDOR_GLYPH_EMPTY;
     g_CondorDigitCount = 0;
     g_CondorNumber = g_CondorUnits[g_CondorCurUnit].hp;
     digits[3] = CondorNextDigit(100);
     digits[4] = CondorNextDigit(10);
     digits[5] = CondorNextDigit(1);
-    digits[6] = 12;
+    digits[6] = CONDOR_GLYPH_SLASH;
     g_CondorDigitCount = 0;
     g_CondorNumber = g_CondorUnits[g_CondorCurUnit].maxHp;
     digits[7] = CondorNextDigit(100);
@@ -238,12 +245,13 @@ void CondorDrawUnitHpText(void) {
     CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
 }
 
-// Where a glyph is in the picture. The word after a sum of money, from 0x80 on, has a place of its own.
+// Where a glyph is in the picture. The pieces of the word after a sum of money, from CONDOR_GLYPH_WORD on, have a
+// place of their own.
 static inline s32 CondorFindGlyph(u8 glyph, s32 wordPlace) {
     s32 place;
 
     place = glyph;
-    if (place >= 0x80) {
+    if (place >= CONDOR_GLYPH_WORD) {
         place = (place & 0x7F) + wordPlace;
     }
     return place;
@@ -253,7 +261,7 @@ static inline void CondorCopyFundsGlyph(u8 glyph, u8 column, u8 width) {
     s32 row;
     s32 src;
 
-    if (glyph != 0xFF) {
+    if (glyph != CONDOR_GLYPH_EMPTY) {
         src = CondorFindGlyph(glyph, 0x100);
         for (row = 0; row < 8; row++) {
             g_CondorFundsImage[column + row * width] = CONDOR_DIGITS[row][src];
@@ -285,10 +293,10 @@ void CondorDrawFunds(CondorUnitKind* kind) {
     glyphs[4] = CondorNextDigit(100);
     glyphs[5] = CondorNextDigit(10);
     glyphs[6] = CondorNextDigit(1);
-    glyphs[7] = 0x8B;
-    glyphs[8] = 0x8C;
+    glyphs[7] = CONDOR_GLYPH_WORD + 11;
+    glyphs[8] = CONDOR_GLYPH_WORD + 12;
 #ifdef CONDOR_WIDE_TEXT
-    glyphs[9] = 0x8D;
+    glyphs[9] = CONDOR_GLYPH_WORD + 13;
 #endif
     for (i = 0; i < 7 + CONDOR_GIL_GLYPHS; i++) {
         CondorCopyFundsGlyph(glyphs[i], i + 10, 10);
@@ -300,10 +308,10 @@ void CondorDrawFunds(CondorUnitKind* kind) {
     glyphs[1] = CondorNextDigit(100);
     glyphs[2] = CondorNextDigit(10);
     glyphs[3] = CondorNextDigit(1);
-    glyphs[4] = 0x8B;
-    glyphs[5] = 0x8C;
+    glyphs[4] = CONDOR_GLYPH_WORD + 11;
+    glyphs[5] = CONDOR_GLYPH_WORD + 12;
 #ifdef CONDOR_WIDE_TEXT
-    glyphs[6] = 0x8D;
+    glyphs[6] = CONDOR_GLYPH_WORD + 13;
 #endif
     for (i = 0; i < 4 + CONDOR_GIL_GLYPHS; i++) {
         CondorCopyFundsGlyph(glyphs[i], i + 123, 10);
@@ -320,7 +328,7 @@ static inline void CondorCopyInfoGlyph(u8 glyph, u8 column, u8 width) {
     s32 row;
     s32 src;
 
-    if (glyph != 0xFF) {
+    if (glyph != CONDOR_GLYPH_EMPTY) {
         src = CondorFindGlyph(glyph, 0x80);
         for (row = 0; row < 8; row++) {
             g_CondorImage[column + row * width] = CONDOR_DIGITS[row][src];
@@ -357,8 +365,8 @@ void CondorDrawKindInfo(s16 type) {
     g_CondorHpTextX = 0;
     g_CondorNumber = kind->attack;
     if (g_CondorNumber == 0) {
-        glyphs[0] = 0xFF;
-        glyphs[1] = 14;
+        glyphs[0] = CONDOR_GLYPH_EMPTY;
+        glyphs[1] = CONDOR_GLYPH_NONE;
         for (i = 0; i < 2; i++) {
             CondorCopyInfoGlyph(glyphs[i], i + 96, 6);
         }
@@ -372,20 +380,20 @@ void CondorDrawKindInfo(s16 type) {
             CondorCopyInfoGlyph(glyphs[i], i + 96, 6);
         }
         g_CondorAttackTextX = 8;
-        if (glyphs[1] != 0xFF) {
+        if (glyphs[1] != CONDOR_GLYPH_EMPTY) {
             g_CondorAttackTextX = 4;
         }
-        if (glyphs[0] != 0xFF) {
+        if (glyphs[0] != CONDOR_GLYPH_EMPTY) {
             g_CondorAttackTextX = 0;
         }
     }
 
     g_CondorNumber = kind->range;
     if (g_CondorNumber < 2) {
-        glyphs[0] = 0xFF;
-        glyphs[1] = 0xFF;
+        glyphs[0] = CONDOR_GLYPH_EMPTY;
+        glyphs[1] = CONDOR_GLYPH_EMPTY;
         if (g_CondorNumber == 0) {
-            glyphs[2] = 14;
+            glyphs[2] = CONDOR_GLYPH_NONE;
         } else {
             glyphs[2] = 1;
         }
@@ -394,7 +402,7 @@ void CondorDrawKindInfo(s16 type) {
         }
     } else {
         glyphs[0] = 1;
-        glyphs[1] = 13;
+        glyphs[1] = CONDOR_GLYPH_TO;
         glyphs[2] = g_CondorNumber;
         for (i = 0; i < 3; i++) {
             CondorCopyInfoGlyph(glyphs[i], i + 192, 6);

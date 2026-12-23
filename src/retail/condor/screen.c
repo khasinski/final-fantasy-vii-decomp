@@ -69,18 +69,9 @@ void CondorDrawScene(void) {
     POLY_FT4* poly;
     s16 i;
 
-    g_CondorUnits[CONDOR_ARROW].pos.vx = g_CondorUnits[CONDOR_ARROW].view.vx = 0x400;
-    g_CondorUnits[CONDOR_ARROW].angle.vx = 0;
-    g_CondorUnits[CONDOR_ARROW].angle.vy = 0;
-    g_CondorUnits[CONDOR_ARROW].angle.vz = 0;
-    g_CondorUnits[CONDOR_PATH_MARK].pos.vx = g_CondorUnits[CONDOR_PATH_MARK].view.vx = 0x400;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vx = 0;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vy = 0;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vz = 0;
-    g_CondorUnits[CONDOR_LANDING_MARK].pos.vx = g_CondorUnits[CONDOR_LANDING_MARK].view.vx = 0x400;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vx = 0;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vy = 0;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vz = 0;
+    CondorHideMark(CONDOR_ARROW);
+    CondorHideMark(CONDOR_PATH_MARK);
+    CondorHideMark(CONDOR_LANDING_MARK);
     if (g_CondorBufIdx == 0) {
         g_CondorScreenY = 0xF8;
     } else {
@@ -152,11 +143,7 @@ void CondorDrawScene(void) {
                 if (g_CondorNotice != 0) {
                     break;
                 }
-                if (g_CondorCurUnit >= CONDOR_ALLIES) {
-                    g_CondorPanelColor = 1;
-                } else {
-                    g_CondorPanelColor = 0;
-                }
+                CondorPickPanelColor();
                 CondorDrawUnitPanel(-40, 16);
                 CondorPlaceArrows();
             } else if (g_CondorSubMode == CONDOR_MODE_DUEL || g_CondorSubMode == CONDOR_MODE_DUEL_BACK) {
@@ -171,11 +158,7 @@ void CondorDrawScene(void) {
             break;
         case CONDOR_UI_COMMANDS:
             if (g_CondorOutcome == 0) {
-                if (g_CondorCurUnit >= CONDOR_ALLIES) {
-                    g_CondorPanelColor = 1;
-                } else {
-                    g_CondorPanelColor = 0;
-                }
+                CondorPickPanelColor();
                 CondorPlaceArrows();
                 CondorDrawCommands();
             }
@@ -190,11 +173,7 @@ void CondorDrawScene(void) {
                 CondorDrawPanel(CONDOR_PANEL_ORDER, 14, -32);
                 CondorDrawPanel(CONDOR_PANEL_GOAL, -4, -32);
             } else if (g_CondorCurUnit != -1) {
-                if (g_CondorCurUnit >= CONDOR_ALLIES) {
-                    g_CondorPanelColor = 1;
-                } else {
-                    g_CondorPanelColor = 0;
-                }
+                CondorPickPanelColor();
                 CondorDrawUnitPanel(-40, 16);
                 CondorPlaceArrows();
             }
@@ -247,7 +226,7 @@ void CondorDrawScene(void) {
     }
 }
 
-// The banner over the battle and its shadow.
+// The banner over the battle and its frame.
 void CondorDrawBanner(s16 end) {
     g_CondorBannerEnd = end;
     g_CondorPanels[CONDOR_PANEL_BANNER_FRAME].x = g_CondorCamX + 0x20;

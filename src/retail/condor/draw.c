@@ -2,7 +2,7 @@
 #include "condor.h"
 #include <inline_c.h>
 
-// Draws the frame around the place of a new soldier.
+// Draws the box behind the units that the player chooses from.
 void CondorDrawChoiceBox(u_long* ot, s32 bufIdx) {
     SVECTOR rot;
     SVECTOR pos;
@@ -12,7 +12,7 @@ void CondorDrawChoiceBox(u_long* ot, s32 bufIdx) {
     long p;
     long otz;
     CondorBuffer* buf;
-    CondorChoiceBox* sh;
+    CondorChoiceBox* box;
     POLY_F4* poly;
 
     rot.vx = 0;
@@ -41,12 +41,12 @@ void CondorDrawChoiceBox(u_long* ot, s32 bufIdx) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
 
-    sh = &buf->choiceBox;
-    poly = &sh->poly[bufIdx];
-    RotAverageNclip4(&buf->choiceBox.verts[0], &buf->choiceBox.verts[1], &buf->choiceBox.verts[2], &buf->choiceBox.verts[3],
-                     (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &p, &otz, &flag);
+    box = &buf->choiceBox;
+    poly = &box->poly[bufIdx];
+    RotAverageNclip4(&buf->choiceBox.verts[0], &buf->choiceBox.verts[1], &buf->choiceBox.verts[2],
+                     &buf->choiceBox.verts[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &p, &otz, &flag);
     AddPrim(&ot[otz], poly);
-    AddPrim(&ot[otz], &sh->drMode);
+    AddPrim(&ot[otz], &box->drMode);
     PopMatrix();
 }
 

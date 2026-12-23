@@ -73,6 +73,7 @@ enum CondorKind {
     CONDOR_TRISTONER = 6,
     CONDOR_CATAPULT = 7,
     CONDOR_FIRE_CATAPULT = 8,
+    CONDOR_NOT_FOR_HIRE = 9, // the ring refuses it, but never has it
     CONDOR_BOMB = 11,
     CONDOR_REPAIRER = 12,
     CONDOR_WORKER = 13, // sets bombs
@@ -290,7 +291,7 @@ enum CondorSound {
 #define CONDOR_PAN_MIDDLE 0x40
 #define CONDOR_PAN(x) (((x) & 0x1FF) >> 2)
 
-// The pictures on the screen, which are places in g_CondorPanels. Nothing draws 7, 25, 26, 45, 47 and 50, and 8 is free.
+// The pictures on the screen, which are places in g_CondorPanels. Nothing draws 7, 25, 26, 45, 47 and 50; 8 is free.
 enum CondorPanelId {
     CONDOR_PANEL_CURSOR = 1,
     CONDOR_PANEL_UNIT_NAME = 2,
@@ -650,6 +651,7 @@ enum CondorDataPart {
 extern CondorUnit g_CondorUnits[CONDOR_UNITS];
 extern CondorUnitMesh g_CondorUnitMeshes[CONDOR_UNITS];
 extern CondorFxMesh g_CondorFxMeshes[3]; // a dying unit, the path mark and the landing mark
+#define CONDOR_PATH_PLACE(path, point) ((path) << 8 | (point)) // the pathPos of an enemy
 #define CONDOR_BOMB_IS_SET 0x80 // in the pathPos of a worker
 #define CONDOR_STAY 0xFFFF // for a panel that is drawn where it was before
 
@@ -1035,6 +1037,23 @@ static inline void CondorNumberUnit(CondorUnit* unit) {
         serial = 1;
     }
     g_CondorUnitSerials[unit->type] = serial;
+}
+
+// Moves the arrow or one of the two marks off the map.
+static inline void CondorHideMark(s32 index) {
+    g_CondorUnits[index].pos.vx = g_CondorUnits[index].view.vx = CONDOR_OUTSIDE_X;
+    g_CondorUnits[index].angle.vx = 0;
+    g_CondorUnits[index].angle.vy = 0;
+    g_CondorUnits[index].angle.vz = 0;
+}
+
+// The panels of an enemy have another color.
+static inline void CondorPickPanelColor(void) {
+    if (g_CondorCurUnit >= CONDOR_ALLIES) {
+        g_CondorPanelColor = 1;
+    } else {
+        g_CondorPanelColor = 0;
+    }
 }
 
 static inline u16 CondorFindFreeUnit(s32 start, s32 end) {

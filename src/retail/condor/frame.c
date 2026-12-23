@@ -170,12 +170,8 @@ void CondorUpdateFrame(void) {
 
                 CondorStopBattleSfx();
                 file = (u8*)CONDOR_SOUNDS;
-                offset = *(u32*)(CONDOR_SOUNDS + CONDOR_MUSIC_VICTORY * 4);
                 g_CondorUploadTextId = CONDOR_TEXT_VICTORY;
-                if (offset & 3) {
-                    offset &= ~3;
-                    offset += 4;
-                }
+                offset = CondorAlign(((u32*)CONDOR_SOUNDS)[CONDOR_MUSIC_VICTORY]);
                 g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
                 g_CondorSoundParam1 = (s32)(file + offset);
                 AkaoExec();

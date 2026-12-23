@@ -126,7 +126,7 @@ void CondorUpdateRing(void) {
     }
 
     if (g_CondorPadPressed & PADRright) {
-        if (g_CondorRingKinds[place] != 9 && (u32)g_CondorFunds >= g_CondorUnitCost) {
+        if (g_CondorRingKinds[place] != CONDOR_NOT_FOR_HIRE && (u32)g_CondorFunds >= g_CondorUnitCost) {
             CondorClearRing();
             if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
                 g_CondorUploadTextId = CONDOR_TEXT_PLACING;

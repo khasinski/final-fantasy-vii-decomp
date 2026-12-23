@@ -58,15 +58,12 @@ void CondorExecMenuSelection(void) {
     case CONDOR_COMMAND_BOMB:
         if (!(unit->pathPos & CONDOR_BOMB_IS_SET)) {
             unit->state = CONDOR_SETS_BOMB;
-            g_CondorUiState = CONDOR_UI_MAP;
             unit->dir = 0;
             unit->targetY = 0;
             unit->targetX = 0;
             unit->vel.vy = 0;
             unit->vel.vx = 0;
-            CondorChangeLight(CONDOR_LIGHT_FULL);
-            g_CondorCurUnit = -1;
-            g_CondorCursorMoved = 1;
+            CondorLeaveUnit();
         } else {
             CondorPlayMenuSound(CONDOR_SOUND_REFUSED);
         }

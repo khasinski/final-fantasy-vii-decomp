@@ -97,15 +97,9 @@ s16 CondorOpenRing(void) {
     }
 
     g_CondorPauseFlag = 1;
-    if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > CONDOR_MENU_LIGHT) {
-        g_CondorLight = CONDOR_LIGHT_FULL;
-    } else {
-        g_CondorLight = CONDOR_LIGHT_PAUSE;
-    }
+    CondorDarkenMap();
     count = 0;
     slot = CONDOR_RING;
-    g_CondorNextLight = CONDOR_LIGHT_MENU;
-    g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
     g_CondorRingFront = 0;
     g_CondorAimAngle = 0;
     g_CondorRingTurn = 0;

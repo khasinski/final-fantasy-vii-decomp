@@ -82,12 +82,13 @@ void CondorRunFrame(s16 input) {
     case 0:
         CondorUpdateFrame();
         break;
-    case CONDOR_RESTART: // start over
+    case CONDOR_RESTART:
         CondorStopScreen();
         while (InputReadPadsRaw() != 0) {
             VSync(0);
         }
         CondorInitBattle();
+        // The original has the two pieces the wrong way round here. Only a change of the stage in a pause leads here.
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             u8* file = (u8*)CONDOR_SOUNDS;
 
@@ -97,7 +98,7 @@ void CondorRunFrame(s16 input) {
         }
         AkaoExec();
         break;
-    case CONDOR_OTHER_HALF: // the other half of the battle
+    case CONDOR_OTHER_HALF:
         CondorStopScreen();
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorBattleState = CONDOR_BATTLE_GIVEN;
@@ -115,7 +116,7 @@ void CondorRunFrame(s16 input) {
         AkaoExec();
         g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         break;
-    case CONDOR_START_BATTLE: // the battle, with the units that were placed
+    case CONDOR_START_BATTLE:
         CondorStopScreen();
         unit = g_CondorUnits;
         saved = g_CondorSavedUnits;
@@ -153,7 +154,7 @@ void CondorRunFrame(s16 input) {
 #define CONDOR_SCREEN_TOP 24
 #endif
 
-// Prepares everything for a battle. After a defeat only the rest of it can be played.
+// Prepares everything for a battle or for the placing before it.
 void CondorInitBattle(void) {
     s32 scale;
     s16 i;

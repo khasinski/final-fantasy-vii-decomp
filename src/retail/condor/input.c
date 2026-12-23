@@ -472,11 +472,7 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
                             g_CondorCurUnit = -1;
                         }
                         if (g_CondorCurUnit != -1) {
-                            if (g_CondorCurUnit >= CONDOR_ALLIES) {
-                                g_CondorPanelColor = 1;
-                            } else {
-                                g_CondorPanelColor = 0;
-                            }
+                            CondorPickPanelColor();
                             CONDOR_SNAP_CURSOR(dir);
                         }
                     }
