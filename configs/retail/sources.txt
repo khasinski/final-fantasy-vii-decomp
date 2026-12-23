@@ -327,6 +327,7 @@ src/retail/submar/main.c
 src/retail/submar/map_init.c
 src/retail/submar/place_mines.c
 src/retail/submar/score_hud.c
+src/retail/submar/sea_cut.c
 src/retail/submar/torpedo_sound.c
 src/retail/submar/torpedoes_init.c
 src/retail/submar/trail.c
@@ -419,6 +420,7 @@ reference/ff7-decomp/src/brom/brom.c
 reference/ff7-decomp/src/ending/ending.c
 src/retail/condor/init_buf_prims.c
 src/retail/submar/draw_enemies.c
+src/retail/submar/draw_model.c
 src/retail/snobo2/run.c
 src/retail/snobo/calc_run_score.c
 src/retail/snobo/hud.c

@@ -156,10 +156,14 @@ typedef struct {
 } SubEnemyStart;
 
 typedef struct {
-    /* 0x0 */ void* unk0; // four words, see SubDrawModel
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ s32 unk8;
-    /* 0xC */ s32 unkC;
+    /* 0x0 */ u32 color[3];
+} SubFaceColors;
+
+typedef struct {
+    /* 0x0 */ SVECTOR* points;
+    /* 0x4 */ u32* faces; // a byte for each of the three points
+    /* 0x8 */ SubFaceColors* colors;
+    /* 0xC */ s32 count; // of the faces
 } SubModel;
 
 // States of the lock on an enemy.

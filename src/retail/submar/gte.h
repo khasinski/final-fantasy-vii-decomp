@@ -30,6 +30,20 @@
 #define gte_readsz_b(z1, z2, z3)                                                                   \
     __asm__ volatile("mfc2 %0,$17; mfc2 %1,$18; mfc2 %2,$19" : "=r"(z1), "=r"(z2), "=r"(z3))
 
+#define gte_avsz3_b() __asm__ volatile(".word 0x4B58002D")
+#define gte_nclip_b() __asm__ volatile(".word 0x4B400006")
+#define gte_readsxy_b(xy0, xy1, xy2)                                                               \
+    gte_mfc2(xy0, 12);                                                                             \
+    gte_mfc2(xy1, 13);                                                                             \
+    gte_mfc2(xy2, 14)
+#define gte_readrgb(value) __asm__ volatile("mfc2 %0,$22; nop" : "=r"(value))
+#define gte_readside(value) __asm__ volatile("mfc2 %0,$24; nop" : "=r"(value))
+// Three points, of which only the place is used.
+#define gte_ldpoints(p0, p1, p2)                                                                   \
+    __asm__ volatile("lwc2 $0,%0; lwc2 $1,%1" : : "m"((p0)->x), "m"((p0)->z));                    \
+    __asm__ volatile("lwc2 $2,%0; lwc2 $3,%1" : : "m"((p1)->x), "m"((p1)->z));                    \
+    __asm__ volatile("lwc2 $4,%0; lwc2 $5,%1" : : "m"((p2)->x), "m"((p2)->z))
+
 #define gte_ldir(x, y, z)                                                                          \
     gte_mtc2(x, 9);                                                                                \
     gte_mtc2(y, 10);                                                                               \
