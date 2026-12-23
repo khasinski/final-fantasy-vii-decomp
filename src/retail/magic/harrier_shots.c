@@ -5,7 +5,7 @@ extern s16 g_MagicBurstAngle;
 extern u8 g_BattleHitActor;
 
 // Three spinning streams of shots fly to the target, which bursts into sparks and smoke.
-void MagicUpdateShots(void) {
+void MagicUpdatePath(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
     SVECTOR unused;
@@ -23,11 +23,11 @@ void MagicUpdateShots(void) {
         muzzle.vx = 0;
         muzzle.vy = 0;
         muzzle.vz = 200;
-        g_MagicShotBasis.t[0] = effect->pos.vx;
-        g_MagicShotBasis.t[1] = effect->pos.vy;
-        g_MagicShotBasis.t[2] = effect->pos.vz;
-        SetRotMatrix(&g_MagicShotBasis);
-        SetTransMatrix(&g_MagicShotBasis);
+        g_MagicHeading.t[0] = effect->pos.vx;
+        g_MagicHeading.t[1] = effect->pos.vy;
+        g_MagicHeading.t[2] = effect->pos.vz;
+        SetRotMatrix(&g_MagicHeading);
+        SetTransMatrix(&g_MagicHeading);
         RotTransSV(&muzzle, &effect->pos, &flag);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
         child->pos.vx = effect->pos.vx;
@@ -35,11 +35,11 @@ void MagicUpdateShots(void) {
         child->pos.vz = effect->pos.vz;
     }
     if (effect->frame < 15) {
-        g_MagicShotBasis.t[0] = effect->pos.vx;
-        g_MagicShotBasis.t[1] = effect->pos.vy;
-        g_MagicShotBasis.t[2] = effect->pos.vz;
-        SetRotMatrix(&g_MagicShotBasis);
-        SetTransMatrix(&g_MagicShotBasis);
+        g_MagicHeading.t[0] = effect->pos.vx;
+        g_MagicHeading.t[1] = effect->pos.vy;
+        g_MagicHeading.t[2] = effect->pos.vz;
+        SetRotMatrix(&g_MagicHeading);
+        SetTransMatrix(&g_MagicHeading);
         velocity.vx = (effect->velocity.vx - effect->pos.vx) / SHOT_FRAMES;
         velocity.vy = (effect->velocity.vy - effect->pos.vy) / SHOT_FRAMES;
         velocity.vz = (effect->velocity.vz - effect->pos.vz) / SHOT_FRAMES;

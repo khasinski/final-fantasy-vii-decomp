@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "harrier.h"
 
-extern s32 g_MagicMuzzleFrameCount; // of its animation
-extern SpriteRenderDesc g_MagicMuzzle;
-extern SVECTOR g_MagicMuzzleRotation;
-extern VECTOR g_MagicMuzzleScale;
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[3];
 extern s16 g_MagicBurstScales[3];
@@ -15,28 +11,6 @@ extern s32 g_MagicShotCore[];
 extern s32 g_MagicShotGlow[];
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
-void MagicDrawMuzzle(void) {
-    MATRIX matrix;
-    MagicShotEffect* effect = CURRENT_EFFECT;
-
-    RotMatrixYXZ(&g_MagicMuzzleRotation, &matrix);
-    MulMatrix0(&g_MagicShotBasis, &matrix, &matrix);
-    ScaleMatrix(&matrix, &g_MagicMuzzleScale);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    g_MagicMuzzle.frameIndex = effect->frame % g_MagicMuzzleFrameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (++effect->frame == 20) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
 
 // Only the first kind moves.
 void MagicDrawBurst(void) {
@@ -64,7 +38,7 @@ void MagicDrawShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicShotRotation, &matrix);
-    MulMatrix0(&g_MagicShotBasis, &matrix, &matrix);
+    MulMatrix0(&g_MagicHeading, &matrix, &matrix);
     ScaleMatrix(&matrix, &g_MagicShotScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;

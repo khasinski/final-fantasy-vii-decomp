@@ -3,10 +3,8 @@
 
 extern ModelRenderDesc g_MagicFlame;
 extern SVECTOR g_MagicFlameRotation;
-extern u8 g_MagicPages[2][0xF000];
 extern u_long g_MagicTexture[]; // the sprites follow the picture
 
-s32 BattleCountSetBits(s32 mask);
 void MagicSpawnRage(s32 target, s32 caster);
 
 void MagicDrawFlame(void) {
@@ -130,25 +128,4 @@ void MagicSpawnRage(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     BattleQueueTargetImpact(target);
     BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[target].rootTrans), 0x42);
-}
-
-void MagicFlipPage(void) {
-    MagicBerserkEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = g_MagicPages[effect->frame];
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
-
-void MagicStart(s32 targets, s32 caster) {
-    s32 step = 0;
-
-    if (BattleCountSetBits(targets) >= 4) {
-        step = 8;
-    }
-    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, step, MagicSpawnRage);
 }

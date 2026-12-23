@@ -26,35 +26,13 @@ extern MagicQuakeEffect g_BattleEffectSlots[];
 extern s32 g_MagicRayModel1[];
 extern s32 g_MagicRayModel2[];
 extern s32 g_MagicGroundModel[];
-extern BattleSpriteDesc g_MagicDust;
-extern MATRIX g_MagicDustMatrix;
 extern s32 g_MagicTargets;
 extern MagicQuakeEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
+void MagicDrawDust(void);
+
 void MagicSelectPage(void);
-
-void MagicDrawDust(void) {
-    MagicQuakeEffect* effect = CURRENT_EFFECT;
-
-    g_MagicDust.u = effect->radius;
-    g_MagicDustMatrix.m[0][0] = effect->growth;
-    g_MagicDustMatrix.m[1][1] = effect->growth;
-    BattleSetMatrixPosition(&effect->pos, -(effect->growth >> 4), &g_MagicDustMatrix);
-    SetRotMatrix(&g_MagicDustMatrix);
-    SetTransMatrix(&g_MagicDustMatrix);
-    if (effect->frame >= 4) {
-        *(s32*)&g_MagicDust.r = 0x2E808080 - (effect->frame - 4) * 0x202020;
-    }
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->pos.vy += effect->height;
-        effect->height += effect->rise;
-        if (++effect->frame >= 8) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
 
 // The cracked ground; it spreads, and at BREAK_FRAME it falls to pieces.
 void MagicDrawBreakingGround(void) {

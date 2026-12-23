@@ -1,27 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "jet.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the whole effect: where the target is
-    s16 yaw;
-    s16 pad16;
-    s16 length;
-    s16 picture;
-    s16 target;
-    s16 pad1E;
-} MagicJetEffect;
-
-extern MagicJetEffect g_BattleEffectSlots[];
 extern MagicJetEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim* g_MagicSplashFrames[2];
-extern ModelRenderDesc g_MagicJet;
-extern VECTOR g_MagicJetScale;
-extern SVECTOR g_MagicJetRotation;
-extern s16 g_MagicJetFrame;
 extern s16 g_MagicPuddleShade;
 extern ModelRenderDesc g_MagicPuddle;
 extern s32* g_MagicPuddleModels[8];
@@ -54,38 +36,7 @@ void MagicDrawSplash(void) {
     }
 }
 
-// The jet shoots out towards the target, then thins away.
-void MagicDrawJet(void) {
-    MagicJetEffect* effect = CURRENT_EFFECT;
-    MATRIX matrix;
-    MATRIX facing;
-    MATRIX view;
-
-    BattleMatrixFromDirection(&effect->velocity, &facing);
-    RotMatrix(&g_MagicJetRotation, &matrix);
-    MulMatrix0(&facing, &matrix, &matrix);
-    g_MagicJetScale.vy = effect->length * g_MagicJetFrame / 4;
-    ScaleMatrix(&matrix, &g_MagicJetScale);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
-    SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicJet, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (effect->frame < 4) {
-            g_MagicJetFrame++;
-        } else {
-            g_MagicJetScale.vx -= 0x800;
-            g_MagicJetScale.vz -= 0x800;
-        }
-        if (++effect->frame == 8) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+#include "jet.c"
 
 // The oil on the ground.
 void MagicDrawPuddle(void) {

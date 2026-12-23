@@ -6,6 +6,6 @@
 extern u_long g_MagicTexture[];
 
 void MagicSpawnPath(s32 target, s32 caster);
-void MagicFlipPageAndFade(void);
+void MagicFlipPage(void);
 
 #endif

@@ -17,11 +17,11 @@ typedef struct {
 } MagicShotEffect;
 
 extern MagicShotEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicShotBasis; // towards the target
+extern MATRIX g_MagicHeading; // towards the target
 
 void MagicDrawMuzzle(void);
 void MagicDrawBurst(void);
 void MagicDrawShot(void);
-void MagicUpdateShots(void);
+void MagicUpdatePath(void);
 
 #endif

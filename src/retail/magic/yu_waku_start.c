@@ -2,7 +2,7 @@
 #include "yu_waku.h"
 
 void MagicStart(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPageAndFade);
+    BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnPath);
     BattlePlaySoundAtActor(0x7D, caster, 0x40);

@@ -29,9 +29,10 @@ extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicSortShards(void);
 void MagicDrawOrbitSpark(void);
+void MagicAttachTarget(s32 target, s32 caster);
 void MagicUpdatePath(void);
 void MagicDrawMuzzle(void);
-void MagicDrawBeam(void);
+void MagicDrawRing(void);
 void MagicDrawIce(void);
 void MagicDrawWind(void);
 

@@ -16,7 +16,6 @@ typedef struct {
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
 extern MagicBeamEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicFlash;
 extern s32 g_MagicBeamWhite[];
 extern s32 g_MagicBeamOrange[];
@@ -37,32 +36,7 @@ extern u_long g_MagicTexture[];
 void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
-void MagicDrawSpark(void) {
-    MagicBeamEffect* effect = CURRENT_EFFECT;
-    u8 level;
-
-    if (effect->frame >= 10) {
-        level = 0x80 - (effect->frame - 10) * 21;
-    } else {
-        level = 0x80;
-    }
-    g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = level;
-    BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 16) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->pos.vx += effect->velocity.vx;
-        effect->pos.vy += effect->velocity.vy;
-        effect->pos.vz += effect->velocity.vz;
-        effect->velocity.vx -= effect->velocity.vx >> 3;
-        effect->velocity.vy += effect->velocity.vy >> 3;
-        effect->velocity.vz -= effect->velocity.vz >> 3;
-        effect->frame++;
-    }
-}
+void MagicDrawSpark(void);
 
 void MagicDrawFlash(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;

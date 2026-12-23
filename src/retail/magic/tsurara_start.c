@@ -98,7 +98,7 @@ void MagicSpawnTsurara(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicSelectPage);
+    BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnTsurara);
     BattlePlaySoundAtActor(0x16E, caster, 0x40);

@@ -1,22 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tsurara.h"
 
-extern u8 g_MagicPages[2][0xC000];
 extern SpriteRenderDesc g_MagicChip;
 extern SpriteAnim* g_MagicChipFrames[];
 extern MATRIX g_MagicChipMatrix;
-
-// The lit stage comes back once only this task is left.
-void MagicSelectPage(void) {
-    MagicTsuraraEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = g_MagicPages[effect->frame];
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        BattleFixedPointRampUpdateInit(0, 10);
-        effect->startFrame = EFFECT_DONE;
-    }
-}
 
 MATRIX* MagicSetChipMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     long flag;
