@@ -1,8 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// dive 0x8e8: the original writes the target before it computes the address of its model, and has other registers. The
-// bytes come out with a dead "root = &g_BattleModels->rootTrans;" before the two stores into `dive` and a
-// "do {} while (0)" around the lines from the lookup of `root` to the counter. What really stood there is not known;
-// volatile models, targets, counter or fields of the effect do not give it.
 #include "dive.h"
 
 #define HIT_COUNT 6
@@ -37,18 +33,23 @@ void MagicUpdateDives(void) {
         target = g_BattleTargetSlots[hit];
         dive->hit = hit;
         dive->target = target;
-        root = &g_BattleModels[target].rootTrans;
-        pos.vx = root->vx;
-        pos.vy = root->vy;
-        pos.vz = root->vz;
-        dive->yaw = angle = ratan2(pos.vx - effect->pos.vx, pos.vz - effect->pos.vz) + 0x800;
-        distance = g_BattleModels[target].collisionRadius + 3500;
-        pos.vx += (rsin(angle) * distance) >> 12;
-        dive->pos.vx = pos.vx;
-        dive->pos.vy = 0;
-        pos.vz += (rcos(angle) * distance) >> 12;
-        dive->pos.vz = pos.vz;
-        g_MagicHits++;
+        root = &g_BattleModels->rootTrans; // of the first model, the target is added below
+        // Runs once: the original stores the target of the dive before it computes the offset of the model, and without
+        // the block the compiler puts that store after it.
+        do {
+            root = (SVECTOR*)((u8*)root + target * sizeof(BattleModel));
+            pos.vx = root->vx;
+            pos.vy = root->vy;
+            pos.vz = root->vz;
+            dive->yaw = angle = ratan2(pos.vx - effect->pos.vx, pos.vz - effect->pos.vz) + 0x800;
+            distance = g_BattleModels[target].collisionRadius + 3500;
+            pos.vx += (rsin(angle) * distance) >> 12;
+            dive->pos.vx = pos.vx;
+            dive->pos.vy = 0;
+            pos.vz += (rcos(angle) * distance) >> 12;
+            dive->pos.vz = pos.vz;
+            g_MagicHits++;
+        } while (0);
     }
     if (++effect->frame == 240) {
         g_BattleModels[effect->caster].rootTrans.vx = effect->pos.vx;
