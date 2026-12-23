@@ -41,8 +41,12 @@ s32 g_SubEnd = 0;
 s32 g_SubRunning = 1;
 #endif
 s32 g_SubPause = 0;
-// Ten minutes for the battle and 15 seconds for the messages.
-SubTimer g_SubTimer = {0, 0, 0, 0, 0, 0, 0, 0, 10 * 60 * 60, 15 * 60};
+SubTimer g_SubTimer = {
+    0, 0, 0, 0,   // start, last, now, delta
+    0, 0, 0, 0,   // seconds, minutes, elapsed, left
+    10 * 60 * 60, // limit: ten minutes for the battle
+    15 * 60,      // endLeft: 15 seconds for the messages
+};
 s32 g_SubTimeBonus = 0;
 
 s16 g_SubBuffer = 0;

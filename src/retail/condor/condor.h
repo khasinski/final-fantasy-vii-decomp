@@ -627,7 +627,7 @@ typedef struct {
 
 // The parts of g_AkaoCmd, which this program sets as separate variables.
 extern s16 g_CondorSoundCmd;
-extern s32 g_CondorSoundParam1; // where the sound comes from; for music its address
+extern s32 g_CondorSoundParam1; // where the sound comes from, CONDOR_PAN_MIDDLE in the middle; for music its address
 extern s32 g_CondorSoundId;
 extern s32 g_CondorFiles[][2]; // sector and size, by CondorFileId
 

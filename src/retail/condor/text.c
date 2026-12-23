@@ -327,7 +327,23 @@ static inline void CondorCopyInfoGlyph(u8 glyph, u8 column, u8 width) {
 // Uploads the portrait, the points, the attack and the range of the kind of unit in the menu.
 void CondorDrawKindInfo(s16 type) {
     u8 glyphs[16];
-    u8 portraits[] = {10, 6, 0, 0, 0, 2, 0, 4, 0, 6, 5, 0, 5, 2, 5, 4, 5, 6, 10, 6, 10, 6, 10, 6, 10, 0, 10, 2};
+    // Where the portrait of each kind is in the picture, by column and row
+    u8 portraits[] = {
+        10, 6, // none
+        0, 0,  // CONDOR_FIGHTER
+        0, 2,  // CONDOR_ATTACKER
+        0, 4,  // CONDOR_DEFENDER
+        0, 6,  // CONDOR_SHOOTER
+        5, 0,  // CONDOR_STONER
+        5, 2,  // CONDOR_TRISTONER
+        5, 4,  // CONDOR_CATAPULT
+        5, 6,  // CONDOR_FIRE_CATAPULT
+        10, 6, // none
+        10, 6, // none
+        10, 6, // CONDOR_BOMB has none
+        10, 0, // CONDOR_REPAIRER
+        10, 2, // CONDOR_WORKER
+    };
     CondorUnitKind* kind;
     s32 i;
 

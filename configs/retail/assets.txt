@@ -36,3 +36,13 @@ snobo2 !JP *g_SnowRiderScripts+0x78 s16*3 99 g_SnowCidOffsets
 snobo2 !JP **g_SnowSkeletons+0x0 s16*30 19 g_SnowCloudJoints
 snobo2 !JP **g_SnowSkeletons+0x4 s16*30 21 g_SnowTifaJoints
 snobo2 !JP **g_SnowSkeletons+0x8 s16*30 19 g_SnowCidJoints
+
+# The two submarines that SubDrawModel draws: points, faces as the numbers of three points, colours of the corners
+submar * *g_SubModels+0x20 s16*4 79 g_SubLargePoints
+submar * *g_SubModels+0x24 u32 150 g_SubLargeFaces
+submar * *g_SubModels+0x28 u32*3 150 g_SubLargeColors
+submar * *g_SubModels+0x0 s16*4 52 g_SubSmallPoints
+submar * *g_SubModels+0x4 u32 104 g_SubSmallFaces
+submar * *g_SubModels+0x38 u32*3 104 g_SubSmallColors3
+submar * *g_SubModels+0x18 u32*3 104 g_SubSmallColors1
+submar * *g_SubModels+0x8 u32*3 104 g_SubSmallColors0
