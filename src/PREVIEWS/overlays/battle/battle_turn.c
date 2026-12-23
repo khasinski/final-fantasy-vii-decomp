@@ -363,7 +363,7 @@ s32 BattleSquareSelectNextScene(void) {
         }
     }
 
-    next = SysGetLsbNumber(SysSelectRandomBit(mask));
+    next = SysGetHighestBitNumber(SysSelectRandomBit(mask));
 
     for (i = 0; i < NUM_PARTY; i++) {
         s32 id = Savemap.partyID[i];
@@ -658,7 +658,7 @@ void BattleFrameUpdate(void) {
         s32 isLowHp = charData->hp * 4;
 
         // below 25% HP
-        isLowHp = isLowHp < charData->baseHp;
+        isLowHp = isLowHp < charData->maxHp;
 
         if (g_BattleData.actors[i].displayStatus & STATUS_DEATH) {
             idleActionId = 2;
@@ -2033,11 +2033,11 @@ void BattleUnitPlayAttackEffect(s32 unitSlot, s32 param) {
 void BattleUnitSetMenuMaxHpMp(s32 unitSlot, s32 param) {
     if (unitSlot < NUM_PARTY) {
         if (param != 0) {
-            g_ActiveCharacters[unitSlot].baseHp = g_BattleState.combatant[unitSlot].maxHP;
-            g_ActiveCharacters[unitSlot].baseMp = g_BattleState.combatant[unitSlot].maxMP;
+            g_ActiveCharacters[unitSlot].maxHp = g_BattleState.combatant[unitSlot].maxHP;
+            g_ActiveCharacters[unitSlot].maxMp = g_BattleState.combatant[unitSlot].maxMP;
         } else {
-            g_ActiveCharacters[unitSlot].baseHp = g_BattleWork.party[unitSlot].maxHP;
-            g_ActiveCharacters[unitSlot].baseMp = g_BattleWork.party[unitSlot].maxMP;
+            g_ActiveCharacters[unitSlot].maxHp = g_BattleWork.party[unitSlot].maxHP;
+            g_ActiveCharacters[unitSlot].maxMp = g_BattleWork.party[unitSlot].maxMP;
         }
     }
 }
@@ -2554,7 +2554,7 @@ void BattleActionEnemyDeath(void) {
         g_CurrentAction->targetFlags = 0;
         allowedTargetsMask = BattleOpcodeGetRndBit(g_CurrentAction->allowedTargetsMask);
         g_CurrentAction->allowedTargetsMask = allowedTargetsMask;
-        g_CurrentAction->actorSlot = SysGetLsbNumber(allowedTargetsMask);
+        g_CurrentAction->actorSlot = SysGetHighestBitNumber(allowedTargetsMask);
         g_CurrentAction->animId = 0x2F;
     }
 }
@@ -3627,7 +3627,7 @@ void BattleResolveCover(BattleQueueTargetEntry* entry) {
 
     coverMask = SysSelectRandomBit(coverMask & g_BattleState.playerUnitMask);
     if (coverMask) {
-        entry->targetSlot = SysGetLsbNumber(coverMask);
+        entry->targetSlot = SysGetHighestBitNumber(coverMask);
         entry->sourceSlot = targetSlot;
         g_BattleState.combatant[entry->targetSlot].coverTargetSlot = g_BattleState.combatant[targetSlot].formationIndex;
     }
@@ -4145,7 +4145,7 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
                 bounceTarget = sourceSlot;
             } else {
                 if (g_BattleReflectTargets[targetSlot] == -1) {
-                    g_BattleReflectTargets[targetSlot] = SysGetLsbNumber(BattleGetRndOpponentBit(targetSlot));
+                    g_BattleReflectTargets[targetSlot] = SysGetHighestBitNumber(BattleGetRndOpponentBit(targetSlot));
                 }
                 bounceTarget = g_BattleReflectTargets[targetSlot];
             }
@@ -7095,7 +7095,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
                 BattleOpcodeLoadVal(1);
                 BattleOpcodeLoadVal(0);
 
-                unitSlot = SysGetLsbNumber(g_BattleState.scriptSelfMask);
+                unitSlot = SysGetHighestBitNumber(g_BattleState.scriptSelfMask);
                 BattleQueueOpcodeAction(unitSlot, g_BattleScriptVm->var[0][0], g_BattleScriptVm->var[1][0]);
                 break;
             }

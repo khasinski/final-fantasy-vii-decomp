@@ -197,7 +197,7 @@ static void FormDrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
         if (slots[i] != SLOT_NONE) {
             if (materia[i].materiaId != 0xFF) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16,
-                                        SysMenuGetMateriaColorByType(materia[i].materiaId), 1);
+                                        SysMenuGetMateriaColor(materia[i].materiaId), 1);
             }
             if (slots[i] >= SLOT_GROWTH) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 48, 16, 16, 1, 0);

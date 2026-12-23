@@ -112,9 +112,9 @@ void MGICMENU_Init(void) {
     }
 }
 
-static s32 IsHpFull(s32 partySlot) { return g_ActiveCharacters[partySlot].baseHp == g_ActiveCharacters[partySlot].hp; }
+static s32 IsHpFull(s32 partySlot) { return g_ActiveCharacters[partySlot].maxHp == g_ActiveCharacters[partySlot].hp; }
 
-static s32 IsMpFull(s32 partySlot) { return g_ActiveCharacters[partySlot].baseMp == g_ActiveCharacters[partySlot].mp; }
+static s32 IsMpFull(s32 partySlot) { return g_ActiveCharacters[partySlot].maxMp == g_ActiveCharacters[partySlot].mp; }
 
 static void DrawCharacterHeader(void) {
     RECT rect;
@@ -580,7 +580,7 @@ s32 MGICMENU_Main(s32 frame) {
                                 SystemMenuRemoveMpByPartyId(g_MagicPartySlot, magic[idx].mpCost);
                             }
                             SystemMenuAddHpByPartyId(g_MagicMenuTables[MENU_TARGET].row,
-                                                     g_ActiveCharacters[g_MagicMenuTables[MENU_TARGET].row].baseHp / 4);
+                                                     g_ActiveCharacters[g_MagicMenuTables[MENU_TARGET].row].maxHp / 4);
                             PlaySfx(SFX_MENU_APPLY);
                         } else {
                             PlaySfx(SFX_MENU_BAD);
@@ -682,7 +682,7 @@ s32 MGICMENU_Main(s32 frame) {
                             for (i = 0; i < NUM_PARTY; i++) {
                                 if (Savemap.partyID[i] != CHAR_EMPTY && g_ActiveCharacters[i].hp == 0) {
                                     SystemMenuAddHpByPartyId(
-                                        i, g_ActiveCharacters[g_MagicMenuTables[MENU_TARGET].row].baseHp / 8);
+                                        i, g_ActiveCharacters[g_MagicMenuTables[MENU_TARGET].row].maxHp / 8);
                                 }
                             }
                             PlaySfx(SFX_MENU_APPLY);

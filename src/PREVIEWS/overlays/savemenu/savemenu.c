@@ -975,9 +975,9 @@ static void UpdateSaveHeader(void) {
             CopyName(Savemap.header.leader_name, Savemap.party[id].name);
             Savemap.header.leader_level = Savemap.party[id].level;
             Savemap.header.leader_hp = g_ActiveCharacters[i].hp;
-            Savemap.header.leader_hp_max = g_ActiveCharacters[i].baseHp;
+            Savemap.header.leader_hp_max = g_ActiveCharacters[i].maxHp;
             Savemap.header.leader_mp = g_ActiveCharacters[i].mp;
-            Savemap.header.leader_mp_max = g_ActiveCharacters[i].baseMp;
+            Savemap.header.leader_mp_max = g_ActiveCharacters[i].maxMp;
             break;
         }
     }

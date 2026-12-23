@@ -136,7 +136,7 @@ typedef enum {
     STAT_DEFENCE,
     STAT_HP,
     STAT_MP,
-    STAT_10,
+    STAT_EXP,
     STAT_COVER,
     NUM_STATS,
 } StatIndex;

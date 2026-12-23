@@ -487,7 +487,7 @@ typedef struct {
 #define CMD_INDEX_MASK 0x3F
 #define CMD_FLAG_MIMED 0x40 // queued by Mime (BattleActionMime)
 
-#define BATTTLE_SCENE 7
+#define BATTLE_SCENE 7
 
 typedef struct {
     MATRIX m;

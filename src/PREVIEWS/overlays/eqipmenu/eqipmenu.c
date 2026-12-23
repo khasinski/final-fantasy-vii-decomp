@@ -921,14 +921,14 @@ static s16 MateriaCompareByType(u16 a, u16 b, s32** items) {
         typeA = 128;
         keyA = 0;
     } else {
-        typeA = SysMenuGetMateriaColorByType((*items)[a]);
+        typeA = SysMenuGetMateriaColor((*items)[a]);
         keyA = ((u32)(*items)[a] >> 8) + ((u32)(*items)[a] << 24);
     }
     if ((*items)[b] == MATERIA_EMPTY) {
         typeB = 128;
         keyB = 0;
     } else {
-        typeB = SysMenuGetMateriaColorByType((*items)[b]);
+        typeB = SysMenuGetMateriaColor((*items)[b]);
         keyB = ((u32)(*items)[b] >> 8) + ((u32)(*items)[b] << 24);
     }
     return MateriaCompareKeys(typeA, typeB, keyA, keyB);
@@ -949,12 +949,12 @@ static s32 MateriaCompareByType(s16 a, s16 b, s32** items) {
     if ((*items)[a] == MATERIA_EMPTY) {
         typeA = 20000;
     } else {
-        typeA = SysMenuGetMateriaColorByType((*items)[a]);
+        typeA = SysMenuGetMateriaColor((*items)[a]);
     }
     if ((*items)[b] == MATERIA_EMPTY) {
         typeB = 20000;
     } else {
-        typeB = SysMenuGetMateriaColorByType((*items)[b]);
+        typeB = SysMenuGetMateriaColor((*items)[b]);
     }
     return MateriaSign(typeA - typeB);
 }
@@ -1290,7 +1290,7 @@ static void MateriaDrawSlots(s32 x, s32 y, u8* slots, Materia* materia) {
         if (slots[i] != SLOT_NONE) {
             if (materia[i].materiaId != 0xFF) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16,
-                                        SysMenuGetMateriaColorByType(materia[i].materiaId), 1);
+                                        SysMenuGetMateriaColor(materia[i].materiaId), 1);
             }
             if (slots[i] >= SLOT_GROWTH) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 48, 16, 16, 1, 0);

@@ -119,7 +119,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
 #endif
     }
     SysMenuDrawString(MATERIA_NAME_X, 100, SysGetMateriaName(id), TEXT_WHITE);
-    color = SysMenuGetMateriaColorByType(id);
+    color = SysMenuGetMateriaColor(id);
     SysMenuDrawTexturedRect(MATERIA_ORB_X, MATERIA_ORB_Y, 128, 32, 16, 16, color, 0);
     if (id != MATERIA_MASTER_COMMAND && id != MATERIA_MASTER_MAGIC && id != MATERIA_MASTER_SUMMON &&
         id != MATERIA_ENEMY_SKILL) {

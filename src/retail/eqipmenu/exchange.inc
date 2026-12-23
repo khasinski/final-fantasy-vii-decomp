@@ -59,7 +59,7 @@ static s32 MateriaExchangeDrawName(s32 x, s32 y, s32 materia) {
     s32 i;
 
     SysMenuDrawString(x + 16, y, SysGetMateriaName(id), TEXT_WHITE);
-    color = SysMenuGetMateriaColorByType(id);
+    color = SysMenuGetMateriaColor(id);
     SysMenuDrawTexturedRect(x, y - 1, 128, 32, 16, 16, color, 0);
     SysMenuSetDrawMode(0, 1, 0x3F, NULL);
     SysParseMateriaEquip(materia);

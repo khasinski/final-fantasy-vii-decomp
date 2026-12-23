@@ -217,7 +217,7 @@ static void SysInitDispenvDrawenv(void) {
 }
 
 static void HandleField(void) {
-    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
         if (g_PrevGameState != GAMESTATE_BATTLE) {
             SystemLoadFileBySector(yama_field_field.loc, yama_field_field.len, MODULE_PACKED_ADDR, NULL);
             while (1) {
@@ -543,7 +543,7 @@ void main(void) {
                     g_PrevGameState = GAMESTATE_MENU;
                     g_GameState = GAMESTATE_FIELD;
                     break;
-                case GAMESTATE_MENU_COMMANND:
+                case GAMESTATE_MENU_COMMAND:
                     InitWorldFromSavemap();
                     switch (g_FieldState.eventCmd) {
                     case EVTCMD_YUFFIE_STEALS_MATERIA:
@@ -572,7 +572,7 @@ void main(void) {
                         FIELD_Init();
                     }
                     g_FieldState.movieCommandState = MOVCMD_DONE;
-                    g_PrevGameState = GAMESTATE_MENU_COMMANND;
+                    g_PrevGameState = GAMESTATE_MENU_COMMAND;
                     g_GameState = GAMESTATE_FIELD;
                     break;
                 case GAMESTATE_CHANGE_DISK:
@@ -650,7 +650,7 @@ void main(void) {
                     g_GameState = GAMESTATE_FIELD;
                     g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
                     break;
-                case GAMESTATE_SUBMARIME:
+                case GAMESTATE_SUBMARINE:
                     SystemLoadFileBySector(yama_mini_submar.loc, yama_mini_submar.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
@@ -658,7 +658,7 @@ void main(void) {
                     minigameResult = MINI_Submar(Savemap.memory_bank_4[93]);
                     Savemap.memory_bank_4[94] = minigameResult;
                     Savemap.memory_bank_4[95] = minigameResult >> 8;
-                    g_PrevGameState = GAMESTATE_SUBMARIME;
+                    g_PrevGameState = GAMESTATE_SUBMARINE;
                     g_GameState = GAMESTATE_FIELD;
                     g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
                     break;

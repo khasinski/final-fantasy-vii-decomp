@@ -446,26 +446,26 @@ void SysInitPlayerStatFromMateria(s32 slot) {
         }
     }
     if (party_char->characterFlags & CHARFLAG_HP_MP_SWAP) {
-        i = party_char->baseHp;
-        party_char->baseHp = party_char->baseMp;
-        party_char->baseMp = i;
+        i = party_char->maxHp;
+        party_char->maxHp = party_char->maxMp;
+        party_char->maxMp = i;
     }
-    if (party_char->baseHp < 10) {
-        party_char->baseHp = 10;
+    if (party_char->maxHp < 10) {
+        party_char->maxHp = 10;
     }
-    if (party_char->baseMp < 10) {
-        party_char->baseMp = 10;
+    if (party_char->maxMp < 10) {
+        party_char->maxMp = 10;
     }
-    if (party_char->baseHp < party_char->hp) {
-        party_char->hp = party_char->baseHp;
+    if (party_char->maxHp < party_char->hp) {
+        party_char->hp = party_char->maxHp;
         Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].curHP = party_char->hp;
     }
-    if (party_char->baseMp < party_char->mp) {
-        party_char->mp = party_char->baseMp;
+    if (party_char->maxMp < party_char->mp) {
+        party_char->mp = party_char->maxMp;
         Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].curMP = party_char->mp;
     }
-    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].hp_max = party_char->baseHp;
-    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].mp_max = party_char->baseMp;
+    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].hp_max = party_char->maxHp;
+    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].mp_max = party_char->maxMp;
 }
 
 // Pairs two materia if their slots are linked
@@ -1733,8 +1733,8 @@ static void SysCopyBoostedStatToUnitStructure(void) {
             g_StatPercents[i] = 100;
         }
     }
-    if (g_StatPercents[STAT_10] > 32) {
-        g_StatPercents[STAT_10] = 32;
+    if (g_StatPercents[STAT_EXP] > 32) {
+        g_StatPercents[STAT_EXP] = 32;
     }
 #ifdef MATERIA_INTERNATIONAL
     // Negative bonuses stay signed. Nonnegative bonuses wrap at 256.
@@ -1750,10 +1750,10 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     g_TempStats.spirit = g_TempStats.spirit + g_TempStats.spirit * g_StatPercents[3] / 100 + g_StatBonuses[3];
     g_TempStats.dexterity = g_TempStats.dexterity + g_TempStats.dexterity * g_StatPercents[4] / 100 + g_StatBonuses[4];
     g_TempStats.luck = g_TempStats.luck + g_TempStats.luck * g_StatPercents[5] / 100 + g_StatBonuses[5];
-    g_TempStats.baseHp = g_TempStats.baseHp + g_TempStats.baseHp * g_StatPercents[STAT_HP] / 100;
+    g_TempStats.maxHp = g_TempStats.maxHp + g_TempStats.maxHp * g_StatPercents[STAT_HP] / 100;
     g_TempStats.physAttack = g_TempStats.physAttack + g_TempStats.physAttack * g_StatPercents[STAT_ATTACK] / 100;
     g_TempStats.physDefence = g_TempStats.physDefence + g_TempStats.physDefence * g_StatPercents[STAT_DEFENCE] / 100;
-    g_TempStats.baseMp = g_TempStats.baseMp + g_TempStats.baseMp * g_StatPercents[STAT_MP] / 100;
+    g_TempStats.maxMp = g_TempStats.maxMp + g_TempStats.maxMp * g_StatPercents[STAT_MP] / 100;
     if (g_TempStats.strength > STAT_MAX) {
         g_TempStats.strength = STAT_MAX;
     }
@@ -1772,11 +1772,11 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     if (g_TempStats.luck > STAT_MAX) {
         g_TempStats.luck = STAT_MAX;
     }
-    if (g_TempStats.baseHp > 9999) {
-        g_TempStats.baseHp = 9999;
+    if (g_TempStats.maxHp > 9999) {
+        g_TempStats.maxHp = 9999;
     }
-    if (g_TempStats.baseMp > 999) {
-        g_TempStats.baseMp = 999;
+    if (g_TempStats.maxMp > 999) {
+        g_TempStats.maxMp = 999;
     }
     if (g_TempStats.strength < 0) {
         g_TempStats.strength = 0;
@@ -1796,11 +1796,11 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     if (g_TempStats.luck < 0) {
         g_TempStats.luck = 0;
     }
-    if (g_TempStats.baseHp < 0) {
-        g_TempStats.baseHp = 0;
+    if (g_TempStats.maxHp < 0) {
+        g_TempStats.maxHp = 0;
     }
-    if (g_TempStats.baseMp < 0) {
-        g_TempStats.baseMp = 0;
+    if (g_TempStats.maxMp < 0) {
+        g_TempStats.maxMp = 0;
     }
     party_char->magAttack = g_TempStats.magAttack;
     party_char->magDefence = g_TempStats.magDefence;
@@ -1810,9 +1810,9 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     party_char->spirit = g_TempStats.spirit;
     party_char->dexterity = g_TempStats.dexterity;
     party_char->luck = g_TempStats.luck;
-    party_char->baseHp = g_TempStats.baseHp;
-    party_char->baseMp = g_TempStats.baseMp;
-    party_char->expRate = g_StatPercents[STAT_10];
+    party_char->maxHp = g_TempStats.maxHp;
+    party_char->maxMp = g_TempStats.maxMp;
+    party_char->expRate = g_StatPercents[STAT_EXP];
     party_char->coverChance = g_StatPercents[STAT_COVER];
 }
 
@@ -2130,9 +2130,9 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
     g_TempStats.spirit = party_char->spirit;
     g_TempStats.dexterity = party_char->dexterity;
     g_TempStats.luck = party_char->luck;
-    g_TempStats.baseHp = party_char->baseHp;
-    g_TempStats.baseMp = party_char->baseMp;
-    g_TempStats.id = party_char->expRate;
+    g_TempStats.maxHp = party_char->maxHp;
+    g_TempStats.maxMp = party_char->maxMp;
+    g_TempStats.expRate = party_char->expRate;
     g_TempStats.coverChance = party_char->coverChance;
     party_char->characterFlags = 0;
     g_TempStats.physAttack = SysGetPlayerBaseAttackDefense(partyId, 0);

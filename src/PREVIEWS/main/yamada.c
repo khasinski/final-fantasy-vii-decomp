@@ -207,7 +207,7 @@ void SysMemCopy32(void* dst, const void* src, const s32 len) {
 }
 
 // Number of the highest bit set
-s32 SysGetLsbNumber(u32 mask) {
+s32 SysGetHighestBitNumber(u32 mask) {
     s32 i;
     for (i = 0;; i++) {
         mask >>= 1;

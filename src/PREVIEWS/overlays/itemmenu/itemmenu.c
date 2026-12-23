@@ -517,9 +517,9 @@ void ITEMMENU_Init(void) {
     BuildKeyItemList();
 }
 
-static s32 IsCharacterHpFull(s32 charId) { return g_ActiveCharacters[charId].baseHp == g_ActiveCharacters[charId].hp; }
+static s32 IsCharacterHpFull(s32 charId) { return g_ActiveCharacters[charId].maxHp == g_ActiveCharacters[charId].hp; }
 
-static s32 IsCharacterMpFull(s32 charId) { return g_ActiveCharacters[charId].baseMp == g_ActiveCharacters[charId].mp; }
+static s32 IsCharacterMpFull(s32 charId) { return g_ActiveCharacters[charId].maxMp == g_ActiveCharacters[charId].mp; }
 
 // True if the character knows every limit but the one from a manual.
 static s32 HasLearnedAllLimits(s32 charId) {
@@ -1118,7 +1118,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     PlayItemMenuSfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(
                         g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row,
-                        g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].baseHp / 4);
+                        g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].maxHp / 4);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
                         return;

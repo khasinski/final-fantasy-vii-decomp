@@ -2019,7 +2019,7 @@ static s32 ShopUpdate(s32 frame) {
         g_ShopScrollbar.track.h = 121;
         SysMenuDrawScrollbar(&g_ShopScrollbar);
         for (SHOP_LIST_INDEX = 0; SHOP_LIST_INDEX < rows; SHOP_LIST_INDEX++) {
-            color = SysMenuGetMateriaColorByType(
+            color = SysMenuGetMateriaColor(
                 MATERIA_ID(Savemap.materia[SHOP_LIST_INDEX + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset]));
             if (Savemap.materia[SHOP_LIST_INDEX + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset] !=
                 MATERIA_EMPTY) {
@@ -2211,7 +2211,7 @@ static s32 ShopUpdate(s32 frame) {
             case SHOP_ENTRY_MATERIA:
                 SysMenuDrawString(40, y, SysKernGetString(KERNEL_TEXT_MATERIA, MATERIA_ID(id), KERNEL_NAME),
                                   TEXT_WHITE);
-                SysMenuDrawTexturedRect(26, y, 128, 32, 16, 16, SysMenuGetMateriaColorByType(MATERIA_ID(id)), 0);
+                SysMenuDrawTexturedRect(26, y, 128, 32, 16, 16, SysMenuGetMateriaColor(MATERIA_ID(id)), 0);
                 SysMenuDrawDigitsWithoutLeadingZeroes(156, y, g_ShopPrices->materia[MATERIA_ID(id)], 10, TEXT_WHITE);
                 break;
             case SHOP_ENTRY_NONE:

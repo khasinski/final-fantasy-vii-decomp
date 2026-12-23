@@ -227,7 +227,7 @@ static void DrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
         if (slots[i] != 0) {
             if (materia[i].materiaId != 0xFF) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 0x80, 0x20, 16, 16,
-                                        SysMenuGetMateriaColorByType(materia[i].materiaId), 1);
+                                        SysMenuGetMateriaColor(materia[i].materiaId), 1);
             }
             if (slots[i] >= 5) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 0x80, 0x30, 16, 16, 1, 0);
