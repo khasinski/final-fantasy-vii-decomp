@@ -40,7 +40,7 @@ void CondorMainLoop(void) {
     g_CondorBattleState = CONDOR_BATTLE_PLACING;
     save = &Savemap;
     g_CondorStageId = Savemap.memory_bank_1[BANK1_CONDOR_STAGE];
-    if (g_CondorStageId >= 7) {
+    if (g_CondorStageId >= CONDOR_STAGES) {
         g_CondorStageId = 0;
     }
     g_CondorResult = 0;
@@ -71,23 +71,41 @@ void CondorMainLoop(void) {
     save->gil = g_CondorFunds;
 }
 
-// Runs a frame, or what the input asked for instead.
-void CondorRunFrame(s16 input) {
+// Keeps the soldiers that the player has placed for the start of the battle.
+static inline void CondorSavePlaced(void) {
     s16 i;
     CondorUnit* unit;
     CondorSavedUnit* saved;
+
+    unit = g_CondorUnits;
+    saved = g_CondorSavedUnits;
+    for (i = 0; i < CONDOR_ALLIES; i++, unit++) {
+        if (unit->flags != 0) {
+            saved->x = unit->pos.vx;
+            saved->y = CONDOR_MAP_HEIGHT - unit->pos.vy;
+            saved->type = unit->type;
+            saved->dir = unit->dir;
+            saved++;
+        }
+    }
+    saved->x = -1;
+}
+
+// Runs a frame, or what the input asked for instead.
+void CondorRunFrame(s16 input) {
     u8* file;
 
     switch (input) {
     case 0:
         CondorUpdateFrame();
         break;
-    case CONDOR_RESTART: // start over
+    case CONDOR_RESTART:
         CondorStopScreen();
         while (InputReadPadsRaw() != 0) {
             VSync(0);
         }
         CondorInitBattle();
+        // The original has the two pieces the wrong way round here. Only a change of the stage in a pause leads here.
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             u8* file = (u8*)CONDOR_SOUNDS;
 
@@ -97,7 +115,7 @@ void CondorRunFrame(s16 input) {
         }
         AkaoExec();
         break;
-    case CONDOR_OTHER_HALF: // the other half of the battle
+    case CONDOR_OTHER_HALF:
         CondorStopScreen();
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorBattleState = CONDOR_BATTLE_GIVEN;
@@ -115,20 +133,9 @@ void CondorRunFrame(s16 input) {
         AkaoExec();
         g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         break;
-    case CONDOR_START_BATTLE: // the battle, with the units that were placed
+    case CONDOR_START_BATTLE:
         CondorStopScreen();
-        unit = g_CondorUnits;
-        saved = g_CondorSavedUnits;
-        for (i = 0; i < CONDOR_ALLIES; i++, unit++) {
-            if (unit->flags != 0) {
-                saved->x = unit->pos.vx;
-                saved->y = 0x400 - unit->pos.vy;
-                saved->type = unit->type;
-                saved->dir = unit->dir;
-                saved++;
-            }
-        }
-        saved->x = -1;
+        CondorSavePlaced();
         file = (u8*)CONDOR_SOUNDS;
         CondorPlayBattleMusic(file);
         AkaoExec();
@@ -153,7 +160,7 @@ void CondorRunFrame(s16 input) {
 #define CONDOR_SCREEN_TOP 24
 #endif
 
-// Prepares everything for a battle. After a defeat only the rest of it can be played.
+// Prepares everything for a battle or for the placing before it.
 void CondorInitBattle(void) {
     s32 scale;
     s16 i;
@@ -181,8 +188,8 @@ void CondorInitBattle(void) {
     g_CondorColorQueueCount = 0;
     g_CondorBufDirty1 = 0;
     g_CondorBufDirty0 = 0;
-    g_CondorNextPhase = 0;
-    g_CondorPhase = 0;
+    g_CondorNextLight = 0;
+    g_CondorLight = 0;
     g_CondorRangeRadius = 0;
     g_CondorUploadPopups = 0;
     g_CondorUploadTextId = CONDOR_NO_TEXT;
@@ -191,20 +198,12 @@ void CondorInitBattle(void) {
     g_CondorEnemyCount = 0;
     g_CondorAllyCount = 0;
     g_CondorPanelTiles = 0;
-    g_CondorFlashTimer = 0;
+    g_CondorDeployLineLight = 0;
     g_CondorEnemyAdvance = 0;
-    g_CondorViewAngle.vx = 0;
-    g_CondorViewAngle.vy = 0;
-    g_CondorViewAngle.vz = 0;
-    g_CondorModelAngle.vx = 0;
-    g_CondorModelAngle.vy = 0;
-    g_CondorModelAngle.vz = 0;
-    g_CondorBgTrans.vx = 0;
-    g_CondorBgTrans.vy = 0;
-    g_CondorBgTrans.vz = 0;
-    g_CondorModelTrans.vx = 0;
-    g_CondorModelTrans.vy = 0;
-    g_CondorModelTrans.vz = 0x100;
+    setVector(&g_CondorViewAngle, 0, 0, 0);
+    setVector(&g_CondorModelAngle, 0, 0, 0);
+    setVector(&g_CondorBgTrans, 0, 0, 0);
+    setVector(&g_CondorModelTrans, 0, 0, 0x100);
     g_CondorPreviewAngle = 0;
     g_CondorPreviewTilt = 0;
     g_CondorIntroStep = 0;
@@ -226,9 +225,7 @@ void CondorInitBattle(void) {
     g_CondorBannerY = 96;
     g_CondorSubMode = CONDOR_MODE_INTRO;
     scale = g_CondorScreenDist / g_CondorScaleDivisor;
-    g_CondorViewScale.vx = scale;
-    g_CondorViewScale.vy = scale;
-    g_CondorViewScale.vz = scale;
+    setVector(&g_CondorViewScale, scale, scale, scale);
     g_CondorUnusedStep = 0;
     g_CondorCanPlace = 0;
     g_CondorListTop = 0;
@@ -279,7 +276,7 @@ void CondorInitBattle(void) {
         g_CondorDrawBuf = &g_CondorBuffers[0];
         g_CondorBufIdx = 0;
     }
-    ClearOTagR(g_CondorDrawBuf->ot, 0x1000);
+    ClearOTagR(g_CondorDrawBuf->ot, CONDOR_OT_SIZE);
     SetDispMask(1);
     if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
         g_CondorUploadTextId = CONDOR_TEXT_PLACING;
