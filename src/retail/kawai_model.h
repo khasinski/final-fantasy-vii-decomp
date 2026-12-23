@@ -13,7 +13,7 @@ u8* KawaiCreatePartPackets(FieldModelPart* part, u8* nextFree, s32 relocate, s32
 void KawaiScaleModel(FieldModel* model, s16 scale, s32 force);
 void KawaiScaleVertices(FieldModelPart* part, s16 scale, s32 force);
 void KawaiScaleAnimationTranslations(FieldModelAnimation* animation, s16 scale, s32 force);
-s32 KawaiLightModel(FieldModel* model, u8* light);
+s32 KawaiLightModel(FieldModel* model, u8* params);
 void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b);
 
 void KawaiDrawModel(FieldModel* model);
