@@ -46,7 +46,7 @@ void MagicFindGround(GroundWork* work, SVECTOR* pos) {
 
     x = pos->vx - g_MagicGroundMatrix.t[0];
     z = pos->vz - g_MagicGroundMatrix.t[2];
-    pool = (u8*)(work->model + 1);
+    pool = MODEL_POOL(work->model);
     if (work->flags) {
         x = -x;
         z = -z;

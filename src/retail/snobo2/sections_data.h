@@ -4,7 +4,7 @@
 #include "sections.h"
 
 // Where the sections of the courses place their props, by the number of the section.
-extern SnowSpot g_SnowSkierAcrosss142[], g_SnowSkierAcrosss143[], g_SnowBoarderAcrosss172[], g_SnowBoarderAcrosss173[];
+extern SnowSpot g_SnowSkierAcross142[], g_SnowSkierAcross143[], g_SnowBoarderAcross172[], g_SnowBoarderAcross173[];
 extern SnowSpot g_SnowPillars219[], g_SnowPillars221[], g_SnowPillars222[], g_SnowPillars224[], g_SnowPillars225[];
 extern SnowSpot g_SnowPillars226[], g_SnowPillars227[], g_SnowPillars228[], g_SnowPillars229[], g_SnowPosts237[];
 extern SnowSpot g_SnowPosts238[], g_SnowPosts239[], g_SnowPosts240[], g_SnowPosts241[], g_SnowPosts242[];

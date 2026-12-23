@@ -57,6 +57,19 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 //   to the map or to the corner; the variables of a face declared further outside; the faces as an inline function.
 //   The registers stay the same, or the code gets another length.
 // - $12 kept free in the whole file: this function matches, but SubDrawTrails and SubDrawModel, its neighbours, do not.
+// - The original has no frame: no instruction names $sp, so there is no local on the stack to look for. A variable that
+//   is never set and gets no register costs a slot and "addiu sp", which the original does not have either.
+// - Why a variable without a value cannot be it (from the dumps of cc1 -da): combine can remove all instructions of a
+//   variable, and global still keeps a register free if the variable is live at the start of the loop. For that it must
+//   be read before it is set. But then its last set in the loop is live over the jump back and stays visible. Seen with
+//   s16 halves in a union or in bit fields, for each choice of the three corners, and in an inline function: one or two
+//   registers more are taken, and the packed corner is in one of them (best: one corner, y first, 12 lines; x first:
+//   13 lines and a frame of 8). A variable that is only read (an argument of an inline function, or the upper half
+//   of a mask) has too few uses: it comes after the place of the mine and gets no register.
+//   The numbers of global (weighted uses / length): prim 19 / 291, the place of the mine 13 / 203 to 209.
+// - The sisters show no other shape: SubDrawTrails and SubDrawModel also have a work area at 0x1F800000 and no local on
+//   the stack. The 8 bytes that SubDrawModel reserves come from an address that combine has removed (a pointer with
+//   two uses, no instruction left), not from a declared local.
 // An asm in the loop that names $12 as changed gives all bytes, but that is a guess and not used here. No macro of
 // include/psxsdk explains it: those of inline_c.h that change $12 also have it in their instructions (alone only in
 // gte_stflg and gte_stszotz), and those of inline_o.h change $13 to $15 too.

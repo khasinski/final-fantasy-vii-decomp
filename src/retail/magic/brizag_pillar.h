@@ -27,6 +27,9 @@ typedef struct {
     s16 palette; // index of its first color
 } MagicPillarEffect;
 
+// Copies one of the seven words after startFrame and frame: the original copies a pillar word by word.
+#define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->height)[i] = ((s32*)&(from)->height)[i]
+
 extern MagicPillarEffect g_MagicPillars[PILLAR_COUNT];
 extern s32 g_MagicPillarColors[4 * PILLAR_PALETTES];
 

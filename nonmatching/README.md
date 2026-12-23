@@ -31,5 +31,6 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   still differs: `hmoon_lines`.
 - `retail/submar/`: the four functions of the submarine game that are still open. `SubDrawColumns` (`floor.c`),
   `SubDrawMines` (`mines_draw.c`) and `SubDrawSeaFloor` (`sea_draw.c`) are open in all versions, `SubSeaSplit`
-  (`sea_split.c`) only in the first Japanese one. Two of the drafts load through `asm` (`loads.h`) and `sea_split.c` ties
-  variables to registers: nothing shows that the original did, so they do not count as matched.
+  (`sea_split.c`) only in the first Japanese one. Two of the drafts load through `asm` (`loads.h`): nothing shows
+  that the original did, so they do not count as matched. `sea_split.c` gives the original bytes only with five variables
+  tied to registers; its draft is without them, and its head says what speaks for them.

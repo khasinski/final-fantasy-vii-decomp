@@ -28,7 +28,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     DR_MODE* mode;
     ModelPrimPtr smooth; // the gouraud prims
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
     tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);

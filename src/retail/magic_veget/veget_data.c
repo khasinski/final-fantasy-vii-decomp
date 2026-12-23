@@ -6,7 +6,6 @@ typedef struct MagicScratch MagicScratch;
 typedef struct MagicThrowPath MagicThrowPath;
 
 extern s32 g_MagicItem0[];
-extern s32 g_BattleShadowModel[];
 
 ModelRenderDesc g_MagicItem = {g_MagicItem0, MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicShadow = {

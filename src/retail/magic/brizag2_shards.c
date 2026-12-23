@@ -1,16 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
+#include "model_prims.h"
 #include "spad_stack.h"
 
 // The sum of the corners of a face, for its center
 #define SET_VERTEX(i)                                                                                                  \
-    vertex = (SVECTOR*)(vertices + face->vertices[i]);                                                                 \
+    vertex = MODEL_VERTEX(vertices, face->vertices[i]);                                                                \
     x = vertex->vx;                                                                                                    \
     y = vertex->vy;                                                                                                    \
     z = vertex->vz
 
 #define ADD_VERTEX(i)                                                                                                  \
-    vertex = (SVECTOR*)(vertices + face->vertices[i]);                                                                 \
+    vertex = MODEL_VERTEX(vertices, face->vertices[i]);                                                                \
     x += vertex->vx;                                                                                                   \
     y += vertex->vy;                                                                                                   \
     z += vertex->vz
@@ -146,7 +147,7 @@ void* MagicInitShadedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list
 // One shard for every face of a model.
 void MagicInitShards(MagicIceWork* work) {
     s32* model = work->model;
-    u8* vertices = (u8*)(model + 1);
+    u8* vertices = MODEL_POOL(model);
     MagicFaceList* list = (MagicFaceList*)(vertices + *model);
 
     SetSpadStack(SPAD_STACK);

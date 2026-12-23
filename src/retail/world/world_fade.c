@@ -3,6 +3,7 @@
 #include "world_private.h"
 
 enum { FADE_SCREEN, FADE_SNOW1, FADE_SNOW2, NUM_FADES };
+#define FADE_BLACK 1 // others fade to white
 
 typedef union {
     TILE tile;
@@ -88,3 +89,35 @@ void WmFadeRender(void) {
     g_WorldFadePrims[buffer][FADE_SNOW2].sprt.u0 = rcos((VSync(-1) * 16) & 0xFF0) >> 4;
     g_WorldFadePrims[buffer][FADE_SNOW2].sprt.v0 = g_WorldFadeTimers[FADE_SNOW2] << 2;
 }
+
+void WmSetFadeIn(s32 speed, s32 kind) {
+    s32 i;
+
+    if (g_WorldFadeLevels[FADE_SCREEN] > 0) {
+        g_WorldFadeSteps[FADE_SCREEN] = -speed;
+        for (i = 0; i < 2; i++) {
+            SetDrawMode(&g_WorldFadeModes[i][FADE_SCREEN], 0, 1, getTPage(0, kind == FADE_BLACK ? 2 : 1, 384, 256),
+                        NULL);
+        }
+    } else {
+        g_WorldFadeSteps[FADE_SCREEN] = 0;
+    }
+}
+
+void WmSetFadeOut(s32 speed, s32 kind) {
+    s32 i;
+
+    if (g_WorldFadeLevels[FADE_SCREEN] < g_WorldFadeTargets[FADE_SCREEN]) {
+        g_WorldFadeSteps[FADE_SCREEN] = speed;
+        for (i = 0; i < 2; i++) {
+            SetDrawMode(&g_WorldFadeModes[i][FADE_SCREEN], 0, 1, getTPage(0, kind == FADE_BLACK ? 2 : 1, 384, 256),
+                        NULL);
+        }
+    } else {
+        g_WorldFadeSteps[FADE_SCREEN] = 0;
+    }
+}
+
+void WmFadeInSnow(s32 layer) { g_WorldFadeSteps[layer] = (g_WorldFadeLevels[layer] < g_WorldFadeTargets[layer]) << 4; }
+
+void WmFadeOutSnow(s32 layer) { g_WorldFadeSteps[layer] = g_WorldFadeLevels[layer] > 0 ? -16 : 0; }

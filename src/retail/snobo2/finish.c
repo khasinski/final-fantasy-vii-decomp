@@ -74,13 +74,14 @@ void SnowMainScore(void) {
     g_SnowButtons = 0;
     SnowRunFrameReplay();
     if (g_SnowFinish.timer++ >= 80) {
-        g_SnowRider.state.value = g_SnowScore.total < 100
-                                      ? (g_SnowScore.total < 70
-                                             ? (g_SnowScore.total < 50
-                                                    ? (g_SnowScore.total >= 30 ? SNOW_STATE_SAD : SNOW_STATE_ANGRY)
-                                                    : SNOW_STATE_STAND)
-                                             : SNOW_STATE_GLAD)
-                                      : SNOW_STATE_CHEER;
+        g_SnowRider.state.value =
+            g_SnowScore[SNOW_SCORE_TOTAL] < 100
+                ? (g_SnowScore[SNOW_SCORE_TOTAL] < 70
+                       ? (g_SnowScore[SNOW_SCORE_TOTAL] < 50
+                              ? (g_SnowScore[SNOW_SCORE_TOTAL] >= 30 ? SNOW_STATE_SAD : SNOW_STATE_ANGRY)
+                              : SNOW_STATE_STAND)
+                       : SNOW_STATE_GLAD)
+                : SNOW_STATE_CHEER;
         g_SnowFinish.choice = 0;
         g_SnowFinish.rank = SnowGetRank();
         g_SnowMainState = SnowMainMenu;
@@ -100,7 +101,7 @@ void SnowMainRecords(void) {
         s32 state;
 
         if (!g_SnowFinish.newRecord) {
-            s32 time = g_SnowScore.time;
+            s32 time = g_SnowScore[SNOW_SCORE_TIME];
 
             if (time < 30) {
                 if (time >= 15) {

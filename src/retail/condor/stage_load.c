@@ -1,7 +1,14 @@
 //! PSYQ=3.3
 #include "align.h"
 
-#define CONDOR_CAMERA 0x8018FF80
+
+typedef struct {
+    /* 0x00 */ MATRIX view;
+    /* 0x20 */ s32 pad20;
+    /* 0x24 */ s16 screenDist;
+} CondorCamera;
+
+#define CONDOR_CAMERA ((CondorCamera*)0x8018FF80)
 
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
 
@@ -179,8 +186,8 @@ void CondorLoadStageAssets(s32 x, s32 y, s32 one) {
     SetGeomOffset(x, y);
     CondorLoadFileLzs(CONDOR_FILE_STAGE, 0x80, (u_long*)CONDOR_FILE);
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_CAMERA]), (u8*)CONDOR_CAMERA, 0x80);
-    g_CondorViewMatrix = *(MATRIX*)CONDOR_CAMERA;
-    g_CondorScreenDist = *(s16*)(CONDOR_CAMERA + 0x24);
+    g_CondorViewMatrix = CONDOR_CAMERA->view;
+    g_CondorScreenDist = CONDOR_CAMERA->screenDist;
     SetGeomScreen(g_CondorScreenDist);
     SetRotMatrix(&g_CondorViewMatrix);
     SetTransMatrix(&g_CondorViewMatrix);
@@ -215,7 +222,7 @@ static inline void CondorUploadNoName(void) {
     text = CONDOR_NO_NAME;
     for (row = 0; row < 16; row++) {
         for (col = 0; col < 11; col++) {
-            g_CondorImage[out++] = *(u32*)(text * 2048 + row * 128 + col * 4 + (s32)CONDOR_TEXTS);
+            g_CondorImage[out++] = CONDOR_TEXTS[text][row][col];
         }
     }
     setRECT(&g_CondorNameRect, 0x3AA, 19, 22, 16);
@@ -313,7 +320,8 @@ s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
     return 0;
 }
 
-// Reads a file and waits for it. The size is not used.
+// Reads a file and waits for it. The size is not used. The original adds 1 to the address of the row for its second
+// number: two indexes, a struct or a pointer to the row give other code.
 void CondorLoadFile(s32 index, s32 size, u_long* dst) {
     SystemLoadFileBySector(*g_CondorFiles[index], *(g_CondorFiles[index] + 1), dst, CondorFileLoaded);
     while (SystemCdromReadChain() != 0) {

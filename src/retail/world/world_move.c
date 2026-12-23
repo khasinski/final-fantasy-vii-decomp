@@ -1,14 +1,31 @@
 //! PSYQ=3.3 CC1=2.6.3
+// Moves the player and the camera, and draws the ground around them.
 #include "world_probe.h"
+#include <psxsdk/inline_o.h>
 
 #define NUM_COLUMNS 36
 #define NUM_ROWS 28
 #define NUM_SIDES 2
 #define NUM_PROBES (NUM_DIRECTIONS * NUM_STEPS) // of one side
 #define MAX_WAITING 10
-#define BLOCK_LOADING_FRAMES 5
+#define PROBE_START(probe, angle)                                                                                      \
+    WmExtractLoopCoordsTopBottomParts(&(probe)->position, &(probe)->inChunk, &(probe)->chunkX, &(probe)->chunkZ);      \
+    (probe)->state = PROBE_WAITING;                                                                                    \
+    (probe)->height = 0;                                                                                               \
+    (probe)->triangle = NULL;                                                                                          \
+    (probe)->direction = angle
 #define SAME_CHUNK(a, b) ((a)->chunkX == (b)->chunkX && (a)->chunkZ == (b)->chunkZ)
+#define LOOK_AHEAD 8192
+#define BLOCK_LOADING_FRAMES 5
+#define MAX_WAITING_BLOCKS 3
+#define MAX_WAITING_FRAMES 300
 
+extern WorldBlock* g_WorldWaitingBlocks;
+extern s32 g_WorldBlockTimer; // frames until its triangles are unpacked
+extern s32 g_WorldLoadingBlock;
+extern s32 g_WorldWaitingFrames;
+extern s32 g_WorldPaletteDistance;
+extern s32 g_WorldCenterDistance;
 extern WorldChunk* g_WorldChunks;
 extern WorldChunk* g_WorldPlayerChunk;
 extern WorldTriangle* g_WorldPlayerTriangle;
@@ -17,15 +34,23 @@ extern s32 g_WorldBridgeBlocked; // frames left
 extern s32 g_WorldProbeSide;
 extern s32 g_WorldProbeFrames;
 extern VECTOR g_WorldPlayerPosition;
-extern WorldBlock* g_WorldWaitingBlocks;
-extern s32 g_WorldBlockTimer; // frames until its triangles are unpacked
-extern s32 g_WorldLoadingBlock;
 
+void WmGetPos2FromPcEntity(VECTOR* position);
+void WmQueueBlocksAroundPos(VECTOR* position);
+void WmRequestVisibleChunks(VECTOR* position, s16 angle);
+void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ);
+void UpdateRegionLoad(void);
+void WorldChunksFill(void);
+s16 WmGetNumberOfMapToLoad(void);
+void WorldWaitForBlocks(s32 state);
+void WmMovePcEntityByDistance(s32 distance);
+void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle);
+s32 WorldInputHasNoDelay(void);
+void WorldPlayerMoved(void);
 void WmAbortMapLoading(void);
 void WmInitLoadMapFileStruct(void);
 void InitChunkNodePool(void);
 void InitChunkPool(void);
-void WmSetMapPosAndNeighbors(WorldProbe* probe, SVECTOR* moved, SVECTOR* turn, s32 distance);
 void WorldPlayerShow(void);
 void WorldPlayerHide(void);
 void WorldPlayerSetPosition(VECTOR* position);
@@ -41,6 +66,37 @@ void WorldActorsUpdateInChunk(WorldChunk* chunk);
 void WorldLoadLightMatrix(void);
 void WorldDrawTriangles(WorldTriangle* triangles, WorldTriangle* end, SVECTOR* normals, u_long* prims);
 u_long* WorldAllocPrims(s32 count);
+
+// Sets a place in front of the player and its four neighbours
+void WmSetMapPosAndNeighbors(WorldProbe* probes, SVECTOR* moved, SVECTOR* turn, s32 distance) {
+    MATRIX m;
+    VECTOR position;
+
+    RotMatrix(turn, &m);
+    SetRotMatrix(&m);
+    gte_ldv0(moved);
+    gte_rt();
+    gte_stlvnl(&position);
+
+    probes[0].position = position;
+    PROBE_START(&probes[0], turn->vy);
+
+    probes[1].position = position;
+    probes[1].position.vx -= distance;
+    PROBE_START(&probes[1], turn->vy);
+
+    probes[2].position = position;
+    probes[2].position.vx += distance;
+    PROBE_START(&probes[2], turn->vy);
+
+    probes[3].position = position;
+    probes[3].position.vz -= distance;
+    PROBE_START(&probes[3], turn->vy);
+
+    probes[4].position = position;
+    probes[4].position.vz += distance;
+    PROBE_START(&probes[4], turn->vy);
+}
 
 // Moves the player to the nearest free place, then draws the ground around the camera
 void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
@@ -400,4 +456,94 @@ void WmAbortMapLoading(void) {
             block->next = head;
         }
     }
+}
+
+void WorldSetBlocksLoaded(void) { g_WorldBlocksLoaded = 1; }
+
+s32 WorldAreBlocksLoaded(void) { return g_WorldBlocksLoaded; }
+
+void WmUpdateStreamingAndCamera(s16 angle, s32 isDrawn) {
+    VECTOR position;
+    VECTOR moved;
+    VECTOR previous;
+    SVECTOR offset;
+    VECTOR ahead;
+    s16 chunkX;
+    s16 chunkZ;
+#if defined(RETAIL_USA) || defined(RETAIL_JP)
+    s32 frames;
+#endif
+
+    WmSetPcEntityAsActiveEntity();
+    WmGetPosFromPcEntity(&position);
+    WmGetPos2FromPcEntity(&previous);
+    if (g_WorldBlocksLoaded != 0) {
+        offset.vx = offset.vy = 0;
+        offset.vz = -LOOK_AHEAD;
+        WmRotateVectorByYAngle(&offset, -angle);
+        ahead.vx = offset.vx + position.vx;
+        ahead.vy = position.vy;
+        ahead.vz = offset.vz + position.vz;
+        if (ahead.vx < 0) {
+            ahead.vx += WORLD_WIDTH;
+        } else if (ahead.vx > WORLD_WIDTH - 1) {
+            ahead.vx -= WORLD_WIDTH;
+        }
+        if (ahead.vz < 0) {
+            ahead.vz += WORLD_HEIGHT;
+        } else if (ahead.vz > WORLD_HEIGHT - 1) {
+            ahead.vz -= WORLD_HEIGHT;
+        }
+        WmQueueBlocksAroundPos(&ahead);
+        WmRequestVisibleChunks(&position, angle);
+        WmExtractLoopCoordsTopBottomParts(&ahead, NULL, &chunkX, &chunkZ);
+        WmLoadClosestMapFileBlock(chunkX, chunkZ);
+        UpdateRegionLoad();
+        WorldChunksFill();
+#if defined(RETAIL_USA) || defined(RETAIL_JP)
+        // The game stops with a message when the disc cannot keep up for five seconds
+        frames = g_WorldWaitingFrames;
+        g_WorldWaitingFrames = (WmGetNumberOfMapToLoad() >= MAX_WAITING_BLOCKS) ? g_WorldWaitingFrames + 1 : 0;
+        if (frames < MAX_WAITING_FRAMES) {
+            if (g_WorldWaitingFrames >= MAX_WAITING_FRAMES) {
+                WorldWaitForBlocks(WAIT_START);
+            }
+        } else if (g_WorldWaitingFrames == 0) {
+            WorldWaitForBlocks(WAIT_END);
+        }
+#else
+        g_WorldWaitingFrames = (WmGetNumberOfMapToLoad() >= MAX_WAITING_BLOCKS) ? g_WorldWaitingFrames + 1 : 0;
+#endif
+    }
+    if (WorldGetEnterState() == ENTER_LEAVES) {
+        WmMovePcEntityByDistance(0);
+    } else if (g_WorldPlayerStep == STEP_FORWARD) {
+        WmMovePcEntityByDistance(g_WorldPlayerStepDistance);
+    }
+    WmGetPosFromPcEntity(&moved);
+    g_WorldCenterDistance = 5500;
+    g_WorldPaletteDistance = (WmGetWmId() == WORLD_MAP_UNDERWATER) ? 16000 : 0;
+    if (isDrawn != 0) {
+        WorldPlayerMove(&previous, &position, &moved, angle);
+    }
+    if (WorldInputHasNoDelay() != 0) {
+        WorldPlayerMoved();
+    }
+}
+
+void WorldTrackRequestRestart(void) { g_WorldTrackRestart = 1; }
+
+s32 WorldPlayerIsReady(void) { return g_WorldPlayerReady; }
+
+s32 IsChunkLoaded(s16 x, s16 z) {
+    WorldChunk* chunk;
+
+    chunk = g_WorldChunks;
+    while (chunk != NULL) {
+        if (chunk->x == x && chunk->z == z) {
+            break;
+        }
+        chunk = chunk->next;
+    }
+    return chunk != NULL;
 }

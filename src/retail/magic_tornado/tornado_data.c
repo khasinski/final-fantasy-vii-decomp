@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Descriptors and settings of the effect tornado.
+// Descriptors and settings of the effect tornado. whirl has the same.
 #include "../magic/effect_data.h"
 
 extern s32 g_MagicFunnelTopModel[];

@@ -4,7 +4,6 @@
 #include "battle/battle.h"
 
 #if defined(RETAIL_JP_INT)
-u8 g_BattlePauseText[6] = _S("ＰＡＵＳＥ");
 u8 g_BattleLongStatusNames[][12] = {
     _S("うんこ"),
     _S("うんこ"),
@@ -40,7 +39,6 @@ u8 g_BattleLongStatusNames[][12] = {
     _S("うんこ"),
 };
 #elif defined(RETAIL_PAL_DE)
-u8 g_BattlePauseText[6] = _S("Pause");
 u8 g_BattleLongStatusNames[][14] = {
     _S("Ñ"),
     _S("Ñ"),
@@ -121,7 +119,6 @@ u8 g_ArenaPromptTexts[3][35] = {
     _S("Eigentlich nicht"),
 };
 #elif defined(RETAIL_PAL_FR)
-u8 g_BattlePauseText[6] = _S("Pause");
 u8 g_BattleLongStatusNames[][20] = {
     _S("Ñ"),
     _S("Ñ"),
@@ -202,7 +199,6 @@ u8 g_ArenaPromptTexts[3][34] = {
     _S("Pas vraiment"),
 };
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-u8 g_BattlePauseText[6] = _S("Pausa");
 u8 g_BattleLongStatusNames[][12] = {
     _S("Ñ"),
     _S("Ñ"),
@@ -278,7 +274,6 @@ u8 g_ArenaPromptTexts[3][36] = {
     _S("Realmente no "),
 };
 #elif defined(RETAIL_USA) || defined(RETAIL_PAL)
-u8 g_BattlePauseText[6] = _S("Pause");
 u8 g_BattleLongStatusNames[][10] = {
     _S(""),
     _S(""),

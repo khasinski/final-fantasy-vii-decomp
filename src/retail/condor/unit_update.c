@@ -161,7 +161,7 @@ void CondorHealUnit(CondorUnit* unit) {
     s16 slot;
     s16 hp;
 
-    amount = *(u16*)(CONDOR_DATA + CONDOR_DATA_HEAL_AMOUNT);
+    amount = CONDOR_DATA_HEADER[CONDOR_DATA_HEAL_AMOUNT];
     unit->flags &= 0xFF & ~CONDOR_UNIT_HEALED;
     slot = CondorFreePopup();
     if (slot != CONDOR_NO_POPUP) {

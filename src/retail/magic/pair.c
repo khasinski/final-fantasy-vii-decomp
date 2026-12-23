@@ -18,6 +18,9 @@ typedef struct {
 extern MagicPairEffect g_BattleEffectSlots[];
 void MagicUpdatePair(void);
 
+// Starts the attack of one caster on one target: MagicUpdatePair of the effect (as in braver.c) shows it. Nothing is
+// seen of this itself. Used by blaver, elecball, gravira, hvshot and m_break; pair_position.c also notes where the
+// target stands, for bio and graviga1.
 void MagicAttachTarget(s32 target, s32 caster) {
     MagicPairEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePair)];
 

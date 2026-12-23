@@ -55,14 +55,7 @@ static SPRITE_ANIM(12) s_SplashAnim0 = {
 
 static SPRITE_ANIM(8) s_SplashAnim1 = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 32, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 64, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 96, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 128, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 160, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 192, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 224, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 31, 32, 31),
+        SPRITE_LOW_ROW_32(SPRITE_TRANS, 160, PAGE(1, 768, 256), getClut(112, 499)),
     },
 };
 

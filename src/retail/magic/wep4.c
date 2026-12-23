@@ -43,6 +43,7 @@ void MagicThrowTarget(void) {
     effect->change += effect->change >> 4;
     g_BattleModels[id].rootRot.vx += effect->size;
     g_BattleModels[id].rootRot.vz += effect->speed;
+    // The root has the layout of a BattleModelSub. Reached as rootRot of the BattleModel, it gives other code.
     RotMatrixYXZ(&((BattleModelSub*)&g_BattleModels[id].stageMatrix)->rot, &matrix);
     offset.vx = effect->pos.vx - g_MagicSavedTrans[id].vx;
     offset.vy = effect->pos.vy - g_MagicSavedTrans[id].vy;

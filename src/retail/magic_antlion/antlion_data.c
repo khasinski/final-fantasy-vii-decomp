@@ -6,7 +6,6 @@
 #include "../magic/effect_prims.h"
 
 extern AntlionPitMesh g_AntlionPitMeshData[]; // g_MagicTimData of the code
-extern s32 g_BattleShadowModel[];
 
 SVECTOR g_MagicPlaceAngle = {0, 0, 0};
 MATRIX g_MagicPlace = {0};

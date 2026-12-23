@@ -4,6 +4,8 @@
 
 // Transform the origin into camera space. Move along the view ray before
 // applying the local rotation and uniform scale.
+// The Japanese release does not have this function: in all its overlays MagicFlipPage follows directly on the code of
+// targets.c. Only the other versions match here.
 void MagicSetViewTransform(SVECTOR* pos, SVECTOR* angles, s16 scale, s32 depth) {
     MATRIX transform;
     MATRIX rotation;
