@@ -103,7 +103,8 @@ void MagicEscapeTick(void) {
         effect->state = EFFECT_DONE;
         return;
     } else {
-        // Both parts above share the drawing, the last frames only wait.
+        // Both parts above share the drawing, the last frames only wait. With the call in both parts GCC keeps it in
+        // front of this branch, and the original has it behind.
         goto drawn;
     }
     AddPrims(&g_cDb->ot[4101], &g_MagicEscapeTiles[0].poly[g_MagicEscapeBuffer],
