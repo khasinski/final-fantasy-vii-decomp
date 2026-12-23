@@ -47,10 +47,10 @@ void MagicStart(s32 targets, s32 caster) {
     corner.vz = -g_BattleWorldView.m.t[2];
     TransposeMatrix(&g_BattleWorldView.m, &turn);
     ApplyMatrixSV(&turn, &corner, &effect->pos);
-    direction.vx = effect->velocity.vx = (g_MagicCenter.vx - effect->pos.vx) / 30;
+    direction.vx = effect->velocity.vx = (g_MagicCenter.vx - effect->pos.vx) / FLIGHT_FRAMES;
     top = effect->pos.vy + 1000;
-    direction.vy = effect->velocity.vy = (g_MagicCenter.vy - top) / 30;
-    direction.vz = effect->velocity.vz = (g_MagicCenter.vz - effect->pos.vz) / 30;
+    direction.vy = effect->velocity.vy = (g_MagicCenter.vy - top) / FLIGHT_FRAMES;
+    direction.vz = effect->velocity.vz = (g_MagicCenter.vz - effect->pos.vz) / FLIGHT_FRAMES;
     BattleMatrixFromDirection(&direction, &g_MagicMatrix);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x41);
 }

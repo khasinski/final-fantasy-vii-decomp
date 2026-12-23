@@ -203,11 +203,11 @@ riva camera dispatch_data duration ease riva riva_burst riva_sphere script sprit
 rmissile debris_missile dispatch flip impact impact_battle_2800 launch targets view rmissile_whirl rmissile_blast rmissile_attach rmissile_missile
 rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_burst rocket_start rocket_wave
 rollfire dispatch flip_large rollfire rollfire_start
-s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_debris s_beam_sub_ray s_beam_tick s_beam_impact s_beam_lock s_beam_spawners s_beam_start
+s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_debris s_beam_sub_ray s_beam_impact s_beam_lock s_beam_spawners s_beam_start
 s_guard dispatch_data flip_large follow s_guard s_guard_start
 saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start saikyo_blast
 sailess dispatch select sailess sailess_start
-satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_inside satan_mesh_ops satan_start satan_read_val satan_wait_flag satan_dispatch satan_find_ground satan_grid satan_push_queue satan_scene satan_spirits satan_view satan_seek
+satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_start satan_dispatch satan_find_ground satan_grid satan_scene satan_spirits satan_view satan_seek duration satan_terrain satan_queues
 scope flip targets view scaled_view scope scope_sight
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald

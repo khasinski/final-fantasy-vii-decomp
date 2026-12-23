@@ -3,6 +3,9 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
+// The square of the distance from the middle in these steps: 28, where the shards have no speed, is 2052 away.
+#define BOWL_STEP 150416
+
 #define SHARD g_MagicShards[faces]
 
 #define SET_SHARD()                                                                                                    \
@@ -28,7 +31,7 @@
 
 static ModelFaceFT4* BreakFacesFT3(GroundWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
-    s32 step = 150416;
+    s32 step = BOWL_STEP;
     s32 count = *list;
     s32 faces = work->faces;
     SVECTOR* vertex;
@@ -62,7 +65,7 @@ static ModelFaceFT4* BreakFacesFT3(GroundWork* work, u8* pool, u16* list) {
 
 static ModelFaceG3* BreakFacesFT4(GroundWork* work, u8* pool, u16* list) {
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
-    s32 step = 150416;
+    s32 step = BOWL_STEP;
     s32 count = *list;
     s32 faces = work->faces;
     SVECTOR* vertex;

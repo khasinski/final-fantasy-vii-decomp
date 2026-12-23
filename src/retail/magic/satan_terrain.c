@@ -5,7 +5,7 @@
 void MagicCopyTerrainVerts(SVECTOR* src) {
     s32 i;
 
-    for (i = 0; i < 309; i++) {
+    for (i = 0; i < TERRAIN_VERTICES; i++) {
         g_MagicTerrainVerts[i] = src[i];
     }
 }
@@ -13,7 +13,7 @@ void MagicCopyTerrainVerts(SVECTOR* src) {
 void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out) {
     s32 i;
 
-    for (i = 0; i < 309; i++) {
+    for (i = 0; i < TERRAIN_VERTICES; i++) {
         out[i].vx = b[i].vx - a[i].vx;
         out[i].vy = b[i].vy - a[i].vy;
         out[i].vz = b[i].vz - a[i].vz;
@@ -21,7 +21,7 @@ void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out) {
 }
 
 void MagicDrawSatanTerrain(void) {
-    ModelRenderDesc* desc = (ModelRenderDesc*)0x1F800000;
+    ModelRenderDesc* desc = SCRATCH_MODEL;
 
     desc->model = g_MagicTerrainModel;
     desc->flags = MODEL_DEPTH_CUE;

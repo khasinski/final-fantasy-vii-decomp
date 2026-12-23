@@ -3,6 +3,7 @@
 
 #define CLAWS 3
 #define WIDEST_DUST 1900
+#define SET_COLOR(color, red, green, blue) (color).r = red, (color).g = green, (color).b = blue
 
 extern void* g_MagicPageTask;
 extern s32 g_MagicTargets;
@@ -125,20 +126,12 @@ void MagicStartAttack(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     effect->trail = 0;
-    g_MagicSlashLooks[0].far.r = 0x20;
-    g_MagicSlashLooks[0].far.g = 0x20;
-    g_MagicSlashLooks[0].far.b = 0x88;
-    g_MagicSlashLooks[0].color.r = 0;
-    g_MagicSlashLooks[0].color.g = 0;
-    g_MagicSlashLooks[0].color.b = 8;
+    SET_COLOR(g_MagicSlashLooks[0].far, 0x20, 0x20, 0x88);
+    SET_COLOR(g_MagicSlashLooks[0].color, 0, 0, 8);
     g_MagicSlashLooks[0].turn = -48;
     g_MagicSlashLooks[0].step = 64;
-    g_MagicSlashLooks[1].far.r = 0x28;
-    g_MagicSlashLooks[1].far.g = 0x28;
-    g_MagicSlashLooks[1].far.b = 0xA0;
-    g_MagicSlashLooks[1].color.r = 0;
-    g_MagicSlashLooks[1].color.g = 0;
-    g_MagicSlashLooks[1].color.b = 8;
+    SET_COLOR(g_MagicSlashLooks[1].far, 0x28, 0x28, 0xA0);
+    SET_COLOR(g_MagicSlashLooks[1].color, 0, 0, 8);
     g_MagicSlashLooks[1].turn = -144;
     g_MagicSlashLooks[1].step = 82;
     MagicClearTrails();
@@ -152,20 +145,12 @@ void MagicStartBigAttack(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBigAttack)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     effect->trail = 0;
-    g_MagicSlashLooks[0].far.r = 0x88;
-    g_MagicSlashLooks[0].far.g = 0x20;
-    g_MagicSlashLooks[0].far.b = 0x20;
-    g_MagicSlashLooks[0].color.r = 8;
-    g_MagicSlashLooks[0].color.g = 0;
-    g_MagicSlashLooks[0].color.b = 0;
+    SET_COLOR(g_MagicSlashLooks[0].far, 0x88, 0x20, 0x20);
+    SET_COLOR(g_MagicSlashLooks[0].color, 8, 0, 0);
     g_MagicSlashLooks[0].turn = -48;
     g_MagicSlashLooks[0].step = 64;
-    g_MagicSlashLooks[1].far.r = 0xA0;
-    g_MagicSlashLooks[1].far.g = 0x28;
-    g_MagicSlashLooks[1].far.b = 0x28;
-    g_MagicSlashLooks[1].color.r = 8;
-    g_MagicSlashLooks[1].color.g = 0;
-    g_MagicSlashLooks[1].color.b = 0;
+    SET_COLOR(g_MagicSlashLooks[1].far, 0xA0, 0x28, 0x28);
+    SET_COLOR(g_MagicSlashLooks[1].color, 8, 0, 0);
     g_MagicSlashLooks[1].turn = -144;
     g_MagicSlashLooks[1].step = 82;
     MagicClearTrails();

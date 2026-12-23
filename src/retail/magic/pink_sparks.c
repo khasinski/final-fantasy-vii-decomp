@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "pink.h"
 
-extern MagicSpark g_MagicSparks[SPARK_COUNT];
 extern SpriteRenderDesc g_MagicSpark;
 
 // Sparks circle the axis of the beam while they move along it.

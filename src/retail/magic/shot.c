@@ -2,6 +2,10 @@
 
 #include "shot.h"
 
+#ifndef SHOT_FLIGHT_TIME
+#define SHOT_FLIGHT_TIME SHOT_FLIGHT
+#endif
+
 extern SpriteRenderDesc g_MagicShot;
 extern SpriteAnim g_MagicShotHead;
 extern SpriteAnim g_MagicShotHalo;
@@ -92,7 +96,7 @@ void MagicDrawShot(void) {
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
-        case 11: // never reached
+        case 11:
             g_MagicShot.frames = &g_MagicShotTail9;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);

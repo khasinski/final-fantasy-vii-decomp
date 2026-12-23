@@ -2,7 +2,6 @@
 #include "phoenix.h"
 #include <psxsdk/inline_o.h>
 
-
 extern s32 g_MagicRayAngle;
 extern SVECTOR g_MagicRayPoints[3];
 

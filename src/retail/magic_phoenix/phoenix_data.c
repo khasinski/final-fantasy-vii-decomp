@@ -6,7 +6,7 @@
 
 typedef struct MagicBurstSpark MagicBurstSpark;
 typedef struct MagicHaloWork MagicHaloWork;
-typedef struct MagicLightWork MagicLightWork;
+typedef struct MagicModelWork MagicModelWork;
 typedef struct MagicWork MagicWork;
 
 extern u_long g_PhoenixTextures[]; // g_MagicTextures of the code
@@ -21,7 +21,7 @@ extern s32 g_PhoenixHaloModel[];
 
 MATRIX g_MagicLocal = {0};
 SVECTOR g_MagicAngles = {0, 0, 0};
-SVECTOR g_MagicEggPos = {0, -1000, 0};
+SVECTOR g_MagicModelPos = {0, -1000, 0};
 MagicBurstSpark* g_MagicBurst = (MagicBurstSpark*)g_PhoenixTextures;
 s16 g_MagicCameraScriptA[] = {
     CAM_SET_POS(CAM_TARGET, 0, -2500, 0),
@@ -110,7 +110,7 @@ MATRIX g_MagicStageMat[2] = {
 };
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 s32 g_MagicGroundBuffer = 0;
-MagicLightWork* g_MagicEggWork = (MagicLightWork*)getScratchAddr(0);
+MagicModelWork* g_MagicModelWork = (MagicModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHalo = {
     g_PhoenixHaloModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
