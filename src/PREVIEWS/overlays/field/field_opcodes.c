@@ -7292,5 +7292,3 @@ s32 OpcodeFuncKawiw(void) {
     PC_INC(1);
     return 0;
 }
-
-__asm__(".section .rodata # maspsx-keep\n\t.byte 9 # maspsx-keep\n\t.text # maspsx-keep\n");

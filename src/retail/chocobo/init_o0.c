@@ -4,6 +4,7 @@
 #include "chocobo_retail.h"
 #include <libetc.h>
 
+#if !defined(RETAIL_USA)
 void ChocoboRaceInit(void) {
     u32 pad;
 
@@ -50,6 +51,9 @@ void ChocoboRaceInit(void) {
     g_ChocoboRacers[0].cryDelay = 30;
     g_ChocoboFocusRacer = 0;
 }
+#else
+void ChocoboRaceInit(void);
+#endif
 
 void ChocoboInitMusic(void) {
     g_AkaoCmd.opcode = 0x23;
