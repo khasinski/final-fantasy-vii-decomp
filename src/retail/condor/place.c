@@ -81,8 +81,8 @@ s16 CondorOpenRing(void) {
     slot = CONDOR_RING;
     g_CondorNextPhase = 2;
     g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
-    g_CondorAimAngle = 0;
     g_CondorCamStep = 0;
+    g_CondorAimAngle = 0;
     g_CondorRingTurn = 0;
     g_CondorMarkSpin = 0;
     g_CondorSoldierSpin = 0;
