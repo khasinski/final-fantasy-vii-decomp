@@ -316,6 +316,7 @@ src/retail/submar/waypoints.c
 src/retail/submar/depth_lines.c
 src/retail/submar/end_camera.c
 src/retail/submar/enemies_init.c
+src/retail/submar/enemies_step.c
 src/retail/submar/enemy_aim.c
 src/retail/submar/floor_step.c
 src/retail/submar/init_draw.c
