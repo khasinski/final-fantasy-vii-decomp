@@ -8,15 +8,14 @@
 // Tags: a primitive that SubInitHud links to the next one, and one that ends a list.
 #define LINKED SUB_LENGTH(SPRT)
 #define LINKED_MODE SUB_LENGTH(DR_MODE)
-#define LAST(type) (SUB_LENGTH(type) | 0xFFFFFF)
-#define SINGLE LAST(SPRT)
-#define SINGLE_MODE LAST(DR_MODE)
+#define SINGLE SUB_LAST_TAG(SPRT)
+#define SINGLE_MODE SUB_LAST_TAG(DR_MODE)
 
-// The commands of the shaded bar, of the two beams and of the rectangle that darkens the picture. All are half
+// The commands of the shaded bar, of the two beams and of the rectangle that makes the picture red. All are half
 // transparent.
 #define BAR_CODE (SUB_CODE_POLY_G4 >> 24)
 #define BEAM_CODE (0x3C | SUB_SEMI_TRANS)
-#define FADE_CODE (0x60 | SUB_SEMI_TRANS)
+#define TINT_CODE (0x60 | SUB_SEMI_TRANS)
 
 #define OPAQUE 0x80, 0x80, 0x80, SUB_SPRITE_CODE
 #define BRIGHT 0x80, 0x80, 0x80, SUB_SPRITE_CODE | SUB_SEMI_TRANS
@@ -197,7 +196,7 @@ SubDial g_SubRightDial = {
         SPRITE(SINGLE, BRIGHT, 84, 33, 0x60, 0x20, 43, 43),
         SPRITE(SINGLE, BRIGHT, 82, 31, 0x30, 0x20, 47, 49),
     },
-    {LAST(POLY_GT4),
+    {SUB_LAST_TAG(POLY_GT4),
      0x00, 0x40, 0x00, BEAM_CODE, 82, 41, 0x00, 0x6A, 0,
      0x40, 0xFF, 0x00, 0, 90, 41, 0x08, 0x6A, 0,
      0x00, 0x40, 0x00, 0, 82, 67, 0x00, 0x84, 0,
@@ -210,7 +209,7 @@ SubDial g_SubLeftDial = {
         SPRITE(SINGLE, BRIGHT, -125, 33, 0x60, 0x20, 43, 43),
         SPRITE(SINGLE, BRIGHT, -127, 31, 0x00, 0x20, 47, 48),
     },
-    {LAST(POLY_GT4),
+    {SUB_LAST_TAG(POLY_GT4),
      0x40, 0x40, 0x00, BEAM_CODE, -127, 35, 0x70, 0x64, 0,
      0xFF, 0xFF, 0x00, 0, -123, 35, 0x74, 0x64, 0,
      0x40, 0x40, 0x00, 0, -127, 60, 0x70, 0x7D, 0,
@@ -250,10 +249,10 @@ SPRT g_SubHelp = SPRITE(SINGLE, BRIGHT, -64, -86, 0x00, 0x60, 128, 60);
 
 DR_MODE g_SubTextMode = MODE(SINGLE_MODE);
 
-// Darkens the whole picture when the battle is over.
-SubFade g_SubFade = {
+// SubMain raises the red while the last messages stand.
+SubTint g_SubRedTint = {
     MODE(LINKED_MODE),
-    {LAST(TILE), 0, 0, 0, FADE_CODE, -160, -136, 320, 240},
+    {SUB_LAST_TAG(TILE), 0, 0, 0, TINT_CODE, -SUB_CENTER_X, -136, SUB_SCREEN_W, SUB_SCREEN_H},
 };
 
 // The first and the last primitive of every layer of the display, by the number of SubSetHudLayer.
@@ -277,11 +276,11 @@ SubPrimSpan g_SubHudPrims[SUB_LAYERS] = {
     {NULL, NULL}, // SubShowMessage
     {NULL, NULL}, // SubShowSecondMessage
     {NULL, NULL},
-    {&g_SubFade.mode, &g_SubFade.mode},
+    {&g_SubRedTint.mode, &g_SubRedTint.mode},
 };
 
 // The messages, by the number of SubShowMessage: first those of the ways to end, see SUB_END_WON.
-SubPrimSpan g_SubMessagePrims[8] = {
+SubPrimSpan g_SubMessagePrims[SUB_MESSAGES] = {
     {NULL, NULL},
     {&g_SubTextComplete[0], &g_SubTextComplete[SUB_COMPLETE_LAST]},
     {&g_SubTextIncomplete[0], &g_SubTextIncomplete[SUB_INCOMPLETE_LAST]},

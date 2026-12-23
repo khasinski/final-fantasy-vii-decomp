@@ -4,7 +4,6 @@
 
 extern u8 g_MagicPages[2][0xE000];
 extern s32 g_Thundg1RockModel[];
-extern s32 g_BattleShadowModel[];
 extern SpriteAnim g_Thundg1BoltSparkAnim;
 extern s32 g_Thundg1BoltRingModel[];
 extern s32 g_Thundg1BoltGroundModel[];

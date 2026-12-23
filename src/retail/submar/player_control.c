@@ -2,8 +2,7 @@
 
 #include "submar.h"
 
-// How the tilt of the camera and the roll follow the 33 steps of a turn.
-
+// Angles: how far the nose goes up or down, and the steps of a frame while a button is held.
 #ifdef RETAIL_JP
 #define SUB_MAX_PITCH 0x3F0
 #define SUB_PITCH_STEP 4
@@ -13,7 +12,7 @@
 #define SUB_PITCH_STEP 16
 #define SUB_YAW_STEP 32
 #endif
-#define SUB_TURN_STEPS 16
+#define SUB_TURN_STEPS 16 // to each side, see g_SubTiltX
 
 // Steers the submarine with the pad: speed, torpedoes, depth, direction and camera.
 void SubControlPlayer(void) {
@@ -140,12 +139,7 @@ void SubControlPlayer(void) {
     if (rx < -SUB_MAX_PITCH) {
         rx = -SUB_MAX_PITCH;
     }
-    if (ry > 0x800) {
-        ry -= 0x1000;
-    }
-    if (ry < -0x800) {
-        ry += 0x1000;
-    }
+    SUB_WRAP_ANGLE(ry);
     g_SubPlayer.rot.vx = rx;
     g_SubPlayer.rot.vy = ry;
 #ifdef RETAIL_JP
@@ -175,12 +169,7 @@ void SubControlPlayer(void) {
     if (hx < -SUB_MAX_PITCH) {
         hx = -SUB_MAX_PITCH;
     }
-    if (hy > 0x800) {
-        hy -= 0x1000;
-    }
-    if (hy < -0x800) {
-        hy += 0x1000;
-    }
+    SUB_WRAP_ANGLE(hy);
     g_SubPlayer.heading.vx = hx;
     g_SubPlayer.heading.vy = hy;
 #ifdef RETAIL_JP
@@ -200,12 +189,7 @@ void SubControlPlayer(void) {
     if (pad & PADLleft) {
         my -= SUB_YAW_STEP;
     }
-    if (my > 0x800) {
-        my -= 0x1000;
-    }
-    if (my < -0x800) {
-        my += 0x1000;
-    }
+    SUB_WRAP_ANGLE(my);
 #ifdef RETAIL_JP
     g_SubPlayer.moveRot.vx = mx;
 #endif
@@ -282,7 +266,7 @@ void SubControlPlayer(void) {
     camera = g_SubPlayer.camera;
     if (pad & PADR2) {
         camera++;
-        if (camera >= 4) {
+        if (camera >= SUB_CAMERAS) {
             camera = 0;
         }
         SubStartCameraPreset(camera);
@@ -291,7 +275,7 @@ void SubControlPlayer(void) {
     } else if (pad & PADR1) {
         g_SubPlayer.farCamera ^= 1;
         if (g_SubPlayer.farCamera == 1) {
-            camera = 4;
+            camera = SUB_CAMERA_FAR;
         }
         SubStartCameraPreset(camera);
         g_SubCamInterp.active = 1;

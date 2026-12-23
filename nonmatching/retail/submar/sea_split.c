@@ -1,8 +1,9 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-// NONMATCHING, only for JP: SubSeaSplit at 0xc434 (1612 bytes), which the later versions replaced by the three
-// functions of sea_cut.c. All bytes agree, but only with part, x, y, z and color fixed to t2 and t4 to t7. Without the
-// five pins 178 lines differ (41 without the registers); each pin alone changes 26 to 85 lines.
+// NONMATCHING without fixed registers: SubSeaSplit, 1612 bytes, only in JP at 0xc434; the other 7 versions have the
+// three functions of sea_cut.c instead. No instruction differs, but only with part, x, y, z and color fixed to t2 and
+// t4 to t7. Without the five pins 178 lines differ (41 without the registers) and 4 bytes are too many (1616);
+// without one of them 26 to 85 lines differ.
 //
 // Why other types, helpers or orders of statements will hardly replace the pins, from the dumps of cc1 2.7.2 (-da):
 // - Local and global allocation give a variable the lowest register that is free during its life. A higher one needs

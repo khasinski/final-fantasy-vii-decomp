@@ -227,7 +227,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
 
 void MagicUpdateRibbon(MagicRibbon* ribbon) {
     MATRIX matrix;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR pos; // unused: left over, MagicSpawnSparkles puts its sparkle there
 
     if (!g_BattlePaused) {
         g_MagicRibbonRotation.vy = ribbon->angle;

@@ -10,6 +10,19 @@ extern SpriteRenderDesc g_MagicSpark;
 
 void BattleSetMatrixPosition(SVECTOR* pos, s32 offset, MATRIX* matrix);
 
+// Finds a free particle and starts it. Leaves the loop around it when there is none.
+#define TAKE_PARTICLE(particles, j)                                                                                    \
+    for (j = 0; j < SPRAY_SIZE; j++) {                                                                                 \
+        if (!particles[j].active) {                                                                                    \
+            break;                                                                                                     \
+        }                                                                                                              \
+    }                                                                                                                  \
+    if (j >= SPRAY_SIZE) {                                                                                             \
+        break;                                                                                                         \
+    }                                                                                                                  \
+    particles[j].active = 1;                                                                                           \
+    particles[j].frame = 0
+
 // Turned round, so that the sprite faces the other way.
 void MagicSprayLeft(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
@@ -75,16 +88,7 @@ void MagicSprayLeft(void) {
             count = 2;
         }
         for (i = 0; i < count; i++) {
-            for (j = 0; j < SPRAY_SIZE; j++) {
-                if (!particles[j].active) {
-                    break;
-                }
-            }
-            if (j >= SPRAY_SIZE) {
-                break;
-            }
-            particles[j].active = 1;
-            particles[j].frame = 0;
+            TAKE_PARTICLE(particles, j);
             particles[j].pos.vx = first.vx + (700 - rand() % 1100);
             particles[j].pos.vy = first.vy + (-900 + rand() % 1400);
             particles[j].pos.vz = rand() % 1000 + 700;
@@ -94,16 +98,7 @@ void MagicSprayLeft(void) {
             particles[j].size = (scaleBase * value) >> 12;
         }
         for (i = 0; i < count; i++) {
-            for (j = 0; j < SPRAY_SIZE; j++) {
-                if (!particles[j].active) {
-                    break;
-                }
-            }
-            if (j >= SPRAY_SIZE) {
-                break;
-            }
-            particles[j].active = 1;
-            particles[j].frame = 0;
+            TAKE_PARTICLE(particles, j);
             particles[j].pos.vx = second.vx - rand() % 2100 + 2000;
             particles[j].pos.vy = second.vy + (-600 + rand() % 1200);
             particles[j].pos.vz = rand() % 900 + 700;
@@ -170,16 +165,7 @@ void MagicSprayRight(void) {
             count = 2;
         }
         for (i = 0; i < count; i++) {
-            for (j = 0; j < SPRAY_SIZE; j++) {
-                if (!particles[j].active) {
-                    break;
-                }
-            }
-            if (j >= SPRAY_SIZE) {
-                break;
-            }
-            particles[j].active = 1;
-            particles[j].frame = 0;
+            TAKE_PARTICLE(particles, j);
             particles[j].pos.vx = first.vx + (-700 + rand() % 1100);
             particles[j].pos.vy = first.vy + (-900 + rand() % 1400);
             particles[j].pos.vz = rand() % 1000 + 700;
@@ -189,16 +175,7 @@ void MagicSprayRight(void) {
             particles[j].size = (scaleBase * value) >> 12;
         }
         for (i = 0; i < count; i++) {
-            for (j = 0; j < SPRAY_SIZE; j++) {
-                if (!particles[j].active) {
-                    break;
-                }
-            }
-            if (j >= SPRAY_SIZE) {
-                break;
-            }
-            particles[j].active = 1;
-            particles[j].frame = 0;
+            TAKE_PARTICLE(particles, j);
             particles[j].pos.vx = second.vx + rand() % 2100 - 2000;
             particles[j].pos.vy = second.vy + (-600 + rand() % 1200);
             particles[j].pos.vz = rand() % 900 + 700;
@@ -211,6 +188,7 @@ void MagicSprayRight(void) {
     effect->frame++;
 }
 
+// From the middle to both sides along the ground
 void MagicSprayGround(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     MagicSprayParticle* particles = g_MagicSpray[effect->index];
@@ -255,16 +233,7 @@ void MagicSprayGround(void) {
             count = 3;
         }
         for (i = 0; i < count; i++) {
-            for (j = 0; j < SPRAY_SIZE; j++) {
-                if (!particles[j].active) {
-                    break;
-                }
-            }
-            if (j >= SPRAY_SIZE) {
-                break;
-            }
-            particles[j].active = 1;
-            particles[j].frame = 0;
+            TAKE_PARTICLE(particles, j);
             particles[j].pos.vx = rand() % 2600 + 400;
             particles[j].pos.vy = g_MagicCasterPos.vy - 400;
             particles[j].pos.vz = g_MagicCasterPos.vz + (-150 + rand() % 300);
@@ -275,16 +244,7 @@ void MagicSprayGround(void) {
             particles[j].size = (scaleBase * value) >> 12;
         }
         for (i = 0; i < count; i++) {
-            for (j = 0; j < SPRAY_SIZE; j++) {
-                if (!particles[j].active) {
-                    break;
-                }
-            }
-            if (j >= SPRAY_SIZE) {
-                break;
-            }
-            particles[j].active = 1;
-            particles[j].frame = 0;
+            TAKE_PARTICLE(particles, j);
             particles[j].pos.vx = -(rand() % 2600 + 400);
             particles[j].pos.vy = g_MagicCasterPos.vy - 400;
             particles[j].pos.vz = g_MagicCasterPos.vz + (150 - rand() % 300);

@@ -39,7 +39,7 @@ typedef struct {
     /* 0x064 */ s32 level;
     /* 0x068 */ s32 near;
     /* 0x06C */ SeaPoint* corner; // the first of the triangle that is split next
-    /* 0x070 */ u32 colors[17]; // by the depth
+    /* 0x070 */ u32 colors[SUB_DEPTH_STEPS + 1]; // by the depth
     /* 0x0B4 */ SeaPoint points[4];
     /* 0x0E4 */ SeaPoint corners[12];
     /* 0x174 */ s16 depths[64]; // of the row before
@@ -62,7 +62,7 @@ extern u32 g_SubSeaLineColor;
 extern POLY_G3 g_SubSeaPolys[2][SUB_SEA_POLYS];
 extern u8 g_SubSeaLines[2][0x18000];
 extern s32 g_SubSeaPolyCount;
-extern u32 g_SubSeaColors[17]; // by the depth
+extern u32 g_SubSeaColors[SUB_DEPTH_STEPS + 1]; // by the depth
 extern s32 g_SubSeaLineBytes;
 #ifdef RETAIL_JP
 extern s32 g_SubSeaMaxLevel;
@@ -80,7 +80,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1);
 // decide about the registers; SubSeaTriangle differs with inline functions in their place.
 #define ADD_POLY(entry, poly)                                                                      \
     do {                                                                                           \
-        *(u_long*)(poly) = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);                                          \
+        *(u_long*)(poly) = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);                                 \
         *entry = SUB_ADDR(poly);                                                                   \
         (poly)++;                                                                                  \
         work->poly = (poly);                                                                       \

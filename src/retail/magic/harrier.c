@@ -80,7 +80,7 @@ void MagicDrawBurst(void) {
 
 void MagicDrawShot(void) {
     MATRIX matrix;
-    MATRIX unused; // the original reserves this space
+    MATRIX view; // unused: left over, MagicDrawShard in dia.c keeps the matrix with the camera in it
     MagicShotEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicShotRotation, &matrix);

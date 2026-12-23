@@ -25,7 +25,7 @@ void SubInitHud(void) {
 
     clut = g_SubGaugeTimInfo.clut;
     ClearOTag(g_SubHudOt, SUB_LAYERS);
-    ClearOTag(g_SubAlertOt, 8);
+    ClearOTag(g_SubAlertOt, SUB_ALERT_LAYERS);
 
     for (i = 0; i < 4; i++) {
         SetDrawMode(&g_SubAlertSprites[i].mode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 1), 0);
@@ -165,9 +165,9 @@ void SubInitHud(void) {
 
     SetDrawMode(&g_SubTextMode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
     addPrim(&g_SubHudOt[SUB_LAYER_TEXT_MODE], &g_SubTextMode);
-    SetDrawMode(&g_SubFade.mode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
-    MargePrim(&g_SubFade.mode, &g_SubFade.tile);
-    termPrim(&g_SubFade.mode);
+    SetDrawMode(&g_SubRedTint.mode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
+    MargePrim(&g_SubRedTint.mode, &g_SubRedTint.tile);
+    termPrim(&g_SubRedTint.mode);
 
     SUB_INIT_TEXT(g_SubTextComplete, SUB_COMPLETE_LAST, SUB_CLUT_TEXT);
     SUB_INIT_TEXT(g_SubTextIncomplete, SUB_INCOMPLETE_LAST, SUB_CLUT_TEXT);

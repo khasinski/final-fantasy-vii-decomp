@@ -1,53 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Animations, descriptors and settings of the effect q_shu.
-#include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 496 + (row))
-
-// g_MagicImpactExactFrameCount is its number of frames.
-static SPRITE_ANIM(6) s_DropAnim0 = {
-    SPRITE_ANIM_MARK, 6, {
-        SPRITE_CELL(16, SPRITE_TRANS, 0, 0, PAGE(1, 896, 0), PALETTE(1)),
-        SPRITE_CELL(16, SPRITE_TRANS, 1, 0, PAGE(1, 896, 0), PALETTE(1)),
-        SPRITE_CELL(16, SPRITE_TRANS, 2, 0, PAGE(1, 896, 0), PALETTE(1)),
-        SPRITE_CELL(16, SPRITE_TRANS, 3, 0, PAGE(1, 896, 0), PALETTE(1)),
-        SPRITE_CELL(16, SPRITE_TRANS, 4, 0, PAGE(1, 896, 0), PALETTE(1)),
-        SPRITE_CELL(16, SPRITE_TRANS, 5, 0, PAGE(1, 896, 0), PALETTE(1)),
-    },
-};
-
-SPRITE_ANIM(8) g_MagicSwirlAnimation = {
-    SPRITE_ANIM_MARK, 8, {
-        SPRITE_CELL(16, SPRITE_TRANS, 8, 0, PAGE(1, 896, 0), PALETTE(2)),
-        SPRITE_CELL(16, SPRITE_TRANS, 9, 0, PAGE(1, 896, 0), PALETTE(2)),
-        SPRITE_CELL(16, SPRITE_TRANS, 10, 0, PAGE(1, 896, 0), PALETTE(2)),
-        SPRITE_CELL(16, SPRITE_TRANS, 11, 0, PAGE(1, 896, 0), PALETTE(2)),
-        SPRITE_CELL(16, SPRITE_TRANS, 12, 0, PAGE(1, 896, 0), PALETTE(2)),
-        SPRITE_CELL(16, SPRITE_TRANS, 13, 0, PAGE(1, 896, 0), PALETTE(2)),
-        SPRITE_CELL(16, SPRITE_TRANS, 14, 0, PAGE(1, 896, 0), PALETTE(2)),
-        SPRITE_CELL(16, SPRITE_TRANS, 15, 0, PAGE(1, 896, 0), PALETTE(2)),
-    },
-};
-
-SPRITE_ANIM(1) g_MagicSoulAnimation = {
-    SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE(1, 960, 0), PALETTE(0)),
-    },
-};
-
-// g_MagicImpactFrameCount is its number of frames.
-static SPRITE_ANIM(8) s_ImpactAnim = {
-    SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_32(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(3)),
-    },
-};
-
-SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicDrop = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicDropAnimations[2] = {(SpriteAnim*)&s_DropAnim0, (SpriteAnim*)&g_MagicSwirlAnimation};
-SpriteRenderDesc g_MagicSwirl = {(SpriteAnim*)&g_MagicSwirlAnimation, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_DropAnim0, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSoul = {(SpriteAnim*)&g_MagicSoulAnimation, {128, 128, 128, SPRITE_POLY}};
-s16 g_MagicOrbColor = 0;
-VECTOR g_MagicOrbScale = {0x3000, 0x3000, 0x3000};
+// The effect q_shu has the data of q_ketsu, with its palettes in another order.
+#define DROP_PALETTE PALETTE(1)
+#define SWIRL_PALETTE PALETTE(2)
+#define IMPACT_PALETTE PALETTE(3)
+#include "../magic_q_ketsu/q_ketsu_data.c"

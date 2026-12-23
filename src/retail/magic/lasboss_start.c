@@ -28,7 +28,7 @@ void MagicSpawnCamera(s16* script, MATRIX* matrix, s32 caster);
 void MagicDrawBurst(void) {
     MATRIX turn;
     MATRIX matrix;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused: left over, MagicDrawRay in jibaku2_ray.c turns its picture by it
     s32 flag;
     MagicRiseEffect* effect = CURRENT_EFFECT;
     s16 i;

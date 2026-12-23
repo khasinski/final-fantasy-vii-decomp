@@ -8,7 +8,7 @@ extern VECTOR g_MagicTargetBody;
 extern VECTOR g_MagicTargetBodyDir;
 extern VECTOR g_MagicThrowAxis;
 
-// The point between Tifa's arms where she holds the target.
+// Where Tifa holds the target: a quarter of the way from her hand to part 28.
 #define UPDATE_HOLD_POS(point)                                                                                         \
     (point).vx = 0;                                                                                                    \
     (point).vy = 0;                                                                                                    \

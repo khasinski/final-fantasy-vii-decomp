@@ -24,7 +24,7 @@ void SubStartCameraPreset(s32 idx) {
     g_SubCamInterp.srcRot.vx = src;
     dst = preset->rot.vx;
     g_SubCamInterp.dstRot.vx = dst;
-    diff = ((dst + SUB_CIRCLE) & 0xFFF) - ((src + SUB_CIRCLE) & 0xFFF);
+    diff = SUB_FULL_ANGLE(dst) - SUB_FULL_ANGLE(src);
     SUB_WRAP_ANGLE(diff);
     g_SubCamInterp.diffRot.vx = diff;
 
@@ -32,7 +32,7 @@ void SubStartCameraPreset(s32 idx) {
     g_SubCamInterp.srcRot.vy = src;
     dst = preset->rot.vy;
     g_SubCamInterp.dstRot.vy = dst;
-    diff = ((dst + SUB_CIRCLE) & 0xFFF) - ((src + SUB_CIRCLE) & 0xFFF);
+    diff = SUB_FULL_ANGLE(dst) - SUB_FULL_ANGLE(src);
     SUB_WRAP_ANGLE(diff);
     g_SubCamInterp.diffRot.vy = diff;
 
@@ -40,7 +40,7 @@ void SubStartCameraPreset(s32 idx) {
     g_SubCamInterp.srcRot.vz = src;
     dst = preset->rot.vz;
     g_SubCamInterp.dstRot.vz = dst;
-    diff = ((dst + SUB_CIRCLE) & 0xFFF) - ((src + SUB_CIRCLE) & 0xFFF);
+    diff = SUB_FULL_ANGLE(dst) - SUB_FULL_ANGLE(src);
     SUB_WRAP_ANGLE(diff);
     g_SubCamInterp.diffRot.vz = diff;
 
@@ -54,7 +54,7 @@ void SubStartCameraPreset(s32 idx) {
     g_SubCamInterp.srcFov = src;
     dst = preset->fov;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x100; // 16 frames
+    g_SubCamInterp.interpStep = 0x1000 / 16; // frames
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
 

@@ -1,7 +1,7 @@
-// A point of a path. JET and HIGHWAY have it from one source: jet/jet_object.c and highway/highway_rider.c.
-// The position is a 16.16 number of points. RIDE_PATH_X takes X as it is in the file in JET
-// and turns it round in HIGHWAY.
+// Included by jet/jet_object.c and highway/highway_camera.c, see ride.h.
+// RIDE_PATH_X takes X as it is in the file in JET and turns it round in HIGHWAY.
 
+// The place on a path at a position, a 16.16 number of points. Y and Z are turned round unless keepYZ is set.
 void RidePathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ) {
     SVECTOR seg[2];
     VECTOR delta;

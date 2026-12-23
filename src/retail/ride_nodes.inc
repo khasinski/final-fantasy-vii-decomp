@@ -1,5 +1,11 @@
-// The nodes of the scene, models with their places. JET and HIGHWAY have them from one source: jet/jet_node.c and
-// highway/highway_node.c.
+// The nodes of the scene, models with their places. Included by jet/jet_node.c and highway/highway_node.c, see ride.h.
+
+RideNode g_RideNodeListHeads[RIDE_NODE_DEPTHS];
+RideNode g_RideNodeListTails[RIDE_NODE_DEPTHS];
+RideNode g_RideNodePool[RIDE_NODES];
+s16 g_RideNodeFreeList[RIDE_NODES];
+s16 g_RideNextFreeNode;
+RideNode g_RideRootNode;
 
 void RideNodesInit(void) {
     s32 i;
@@ -49,6 +55,7 @@ RideNode* RideNodeAlloc(
     node = &g_RideNodePool[index];
     RideNodeLink(node, parent);
     node->model = g_RideModelTable[modelId];
+    // The two games store these in a different order.
 #ifdef RIDE_HIGHWAY
     node->index = index;
     node->modelId = modelId;

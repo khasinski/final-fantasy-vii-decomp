@@ -23,10 +23,10 @@ void MagicDrawTuponDust(void) {
     s32 t = frame + effect->startFrame;
     s32 scale;
 
-    if (t >= 90) {
-        t -= 90;
-        if (t < 10) {
-            t = (t << 12) / 10;
+    if (t >= COLUMN_FRAMES) {
+        t -= COLUMN_FRAMES;
+        if (t < COLUMN_FADE_FRAMES) {
+            t = (t << 12) / COLUMN_FADE_FRAMES;
             g_MagicDustModel.color = t;
             scale = (effect->scale * (((TuponEase(t, 3) * 0x1000) >> 12) + 0x1000)) >> 12;
             g_MagicDustWork->scale.vx = g_MagicDustWork->scale.vz = scale;
@@ -93,13 +93,13 @@ void MagicSpawnTuponDust(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < 60) {
-            t = (frame << 12) / 60;
+        if (frame < COLUMN_GROW_FRAMES) {
+            t = (frame << 12) / COLUMN_GROW_FRAMES;
             rate = ((t * 0x80) >> 12) + 0x80;
             height = t;
             size = ((height * 0xC00) >> 12) + 0x400;
         } else {
-            frame -= 60;
+            frame -= COLUMN_GROW_FRAMES;
             if (frame < 25) {
                 rate = 0x100;
                 height = 0x1000;

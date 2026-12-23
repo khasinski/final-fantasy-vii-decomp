@@ -13,15 +13,17 @@ typedef struct {
 
 extern TuponRockEffect g_BattleEffectSlots[];
 
-// A rock sprite that flies in 16 frames along its path, bent by a sine.
+#define ROCK_FRAMES 16
+
+// A rock sprite that flies along its path, bent by a sine.
 void MagicDrawTuponRock(void) {
     TuponRockEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
     s32 index;
 
-    if (frame < 16) {
-        t = (frame << 12) / 16;
+    if (frame < ROCK_FRAMES) {
+        t = (frame << 12) / ROCK_FRAMES;
         g_MagicRockPos->vx = effect->pos.vx + ((effect->path.vx * t) >> 12);
         g_MagicRockPos->vy = effect->pos.vy + ((effect->path.vy * t) >> 12);
         g_MagicRockPos->vz = effect->pos.vz + ((effect->path.vz * t) >> 12);
@@ -56,7 +58,7 @@ void MagicSpawnTuponRocks(void) {
             radius = rand() % 2000;
             child->path.vx = ((radius * rsin(angle)) >> 12) - g_MagicOriginPos.vx;
             child->path.vy = -g_MagicOriginPos.vy;
-            child->path.vz = ((radius * rcos(angle)) >> 12) + 7000 - g_MagicOriginPos.vz;
+            child->path.vz = ((radius * rcos(angle)) >> 12) + SUMMON_DISTANCE - g_MagicOriginPos.vz;
             child->scale = rand() % 0x1000 + 0x2000;
         }
         effect->frame++;

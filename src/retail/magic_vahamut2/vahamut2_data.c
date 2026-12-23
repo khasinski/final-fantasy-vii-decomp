@@ -12,12 +12,11 @@ typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
 extern s32 g_MagicGroundModel[];
 extern SpriteAnim g_Vahamut2SmokeAnim;
 extern SpriteAnim g_Vahamut2DustAnim;
-extern s32 g_Vahamut2DomeModel[];
+extern s32 g_Vahamut2DiscModel[];
 extern s32 g_Vahamut2FlareGlowModel[];
 extern s32 g_Vahamut2OverlayModel[];
 extern s32 g_Vahamut2ShaftModel[];
 extern s32 g_Vahamut2PlanetModel[];
-extern s32 g_BattleShadowModel[];
 extern SpriteAnim g_Vahamut2OrbAnim;
 extern s32 g_Vahamut2BallModel[];
 extern s32 g_Vahamut2RingModel[];
@@ -40,108 +39,10 @@ POLY_FT4 g_MagicBgPoly = {
 };
 Vahamut2FaceWork* g_MagicFaceWork = (Vahamut2FaceWork*)getScratchAddr(192);
 s16 g_MagicPathA[] = {
-    CAM_RELEASE(CAM_TARGET, 4),
-    CAM_RELEASE(CAM_EYE, 4),
-    CAM_SET_POS(CAM_TARGET, 0, 1000, 0),
-    CAM_SET_POS(CAM_EYE, -10000, -5000, -10000),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_MOVE_TO(CAM_TARGET, 25, 0, -2000, 0),
-    CAM_HOLD(CAM_EYE, 25),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -8000, -30000, -10000),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_PROJECTION(0, 96),
-    CAM_SET_POS(CAM_TARGET, 0, -10000, 0),
-    CAM_SET_POS(CAM_EYE, 0, 0, 5000),
-    CAM_MOVE_TO(CAM_TARGET, 100, 0, -15000, 0),
-    CAM_HOLD(CAM_EYE, 100),
-    CAM_PROJECTION(0, 256),
-    CAM_SET_POS(CAM_TARGET, 5000, 8000, 0),
-    CAM_MOVE_TO(CAM_TARGET, 55, 1000, -1000, -2000),
-    CAM_SET_POS(CAM_EYE, -3000, -3000, 3000),
-    CAM_MOVE_TO(CAM_EYE, 55, -5000, -10000, -6000),
-    CAM_PROJECTION(0, 512),
-    CAM_SET_POS(CAM_TARGET, 0, 2000, -30000),
-    CAM_MOVE_TO(CAM_TARGET, 93, 0, 0, -5000),
-    CAM_SET_POS(CAM_EYE, 5000, -1000, 0),
-    CAM_MOVE_TO(CAM_EYE, 93, -15000, -8000, 25000),
-    CAM_SET_POS(CAM_TARGET, 0, -1500, -7500),
-    CAM_SET_POS(CAM_EYE, 15000, 3500, 7500),
-    CAM_HOLD(CAM_TARGET, 70),
-    CAM_MOVE_TO(CAM_EYE, 70, 2000, -1500, -6000),
-    CAM_SET_POS(CAM_TARGET, 0, -1500, -7500),
-    CAM_SET_POS(CAM_EYE, 2000, -1500, -6000),
-    CAM_HOLD(CAM_TARGET, 42),
-    CAM_MOVE_TO(CAM_EYE, 42, -3000, -500, -4500),
-    CAM_MOVE_TO(CAM_TARGET, 50, 0, -500, 2500),
-    CAM_MOVE_TO(CAM_EYE, 50, -4500, 200, 12500),
-    CAM_SET_POS(CAM_TARGET, 0, 1000, 0),
-    CAM_SET_POS(CAM_EYE, -30000, -2000, 10000),
-    CAM_HOLD(CAM_TARGET, 40),
-    CAM_HOLD(CAM_EYE, 40),
-    CAM_SET_POS(CAM_TARGET, 0, -20000, -3000),
-    CAM_SET_POS(CAM_EYE, 0, 0, 0),
-    CAM_HOLD(CAM_TARGET, 40),
-    CAM_HOLD(CAM_EYE, 40),
-    CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
-    CAM_SET_POS(CAM_EYE, -13000, -8000, -15000),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_END,
+#include "../magic/vahamut2_camera.h"
 };
 s16 g_MagicPathB[] = {
-    CAM_RELEASE(CAM_TARGET, 4),
-    CAM_RELEASE(CAM_EYE, 4),
-    CAM_SET_POS(CAM_TARGET, 0, 1000, 0),
-    CAM_SET_POS(CAM_EYE, -10000, -5000, -10000),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_MOVE_TO(CAM_TARGET, 25, 0, -2000, 0),
-    CAM_HOLD(CAM_EYE, 25),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -8000, -30000, -10000),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_PROJECTION(0, 96),
-    CAM_SET_POS(CAM_TARGET, 0, -10000, 0),
-    CAM_SET_POS(CAM_EYE, 0, 0, 5000),
-    CAM_MOVE_TO(CAM_TARGET, 100, 0, -15000, 0),
-    CAM_HOLD(CAM_EYE, 100),
-    CAM_PROJECTION(0, 256),
-    CAM_SET_POS(CAM_TARGET, 5000, 8000, 0),
-    CAM_MOVE_TO(CAM_TARGET, 55, 1000, -1000, -2000),
-    CAM_SET_POS(CAM_EYE, -3000, -3000, 3000),
-    CAM_MOVE_TO(CAM_EYE, 55, -5000, -10000, -6000),
-    CAM_PROJECTION(0, 512),
-    CAM_SET_POS(CAM_TARGET, 0, 2000, -30000),
-    CAM_MOVE_TO(CAM_TARGET, 93, 0, 0, -5000),
-    CAM_SET_POS(CAM_EYE, 5000, -1000, 0),
-    CAM_MOVE_TO(CAM_EYE, 93, -15000, -8000, 25000),
-    CAM_SET_POS(CAM_TARGET, 0, -1500, -7500),
-    CAM_SET_POS(CAM_EYE, 15000, 3500, 7500),
-    CAM_HOLD(CAM_TARGET, 70),
-    CAM_MOVE_TO(CAM_EYE, 70, 2000, -1500, -6000),
-    CAM_SET_POS(CAM_TARGET, 0, -1500, -7500),
-    CAM_SET_POS(CAM_EYE, 2000, -1500, -6000),
-    CAM_HOLD(CAM_TARGET, 42),
-    CAM_MOVE_TO(CAM_EYE, 42, -3000, -500, -4500),
-    CAM_MOVE_TO(CAM_TARGET, 50, 0, -500, 2500),
-    CAM_MOVE_TO(CAM_EYE, 50, -4500, 200, 12500),
-    CAM_SET_POS(CAM_TARGET, 0, 1000, 0),
-    CAM_SET_POS(CAM_EYE, -30000, -2000, 10000),
-    CAM_HOLD(CAM_TARGET, 40),
-    CAM_HOLD(CAM_EYE, 40),
-    CAM_SET_POS(CAM_TARGET, 0, -20000, -3000),
-    CAM_SET_POS(CAM_EYE, 0, 0, 0),
-    CAM_HOLD(CAM_TARGET, 40),
-    CAM_HOLD(CAM_EYE, 40),
-    CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
-    CAM_SET_POS(CAM_EYE, -13000, -8000, -15000),
-    CAM_HOLD(CAM_TARGET, 20),
-    CAM_HOLD(CAM_EYE, 20),
-    CAM_END,
+#include "../magic/vahamut2_camera.h"
 };
 MATRIX g_MagicWaveBaseMat = {{{0x400, 0, 0}, {0, 0, -0x800}, {0, 0x400, 0}}, {0, 0, 0x2000}};
 MATRIX g_MagicWaveMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
@@ -155,11 +56,11 @@ SpriteRenderDesc g_MagicDustSprite = {&g_Vahamut2DustAnim, {128, 128, 128, SPRIT
 ModelRenderDesc g_MagicRockDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 Vahamut2ModelWork* g_MagicRockWork = (Vahamut2ModelWork*)getScratchAddr(0);
 SVECTOR* g_MagicRockSpot = (SVECTOR*)getScratchAddr(0);
-ModelRenderDesc g_MagicDomeModel = {
-    g_Vahamut2DomeModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicDiscModel = {
+    g_Vahamut2DiscModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicDomeMat = {{{0x6800, 0, 0}, {0, 0x6800, 0}, {0, 0, 0x6800}}, {0, -20000, 0}};
-Vahamut2ScaleWork* g_MagicDomeWork = (Vahamut2ScaleWork*)getScratchAddr(0);
+MATRIX g_MagicDiscMat = {{{0x6800, 0, 0}, {0, 0x6800, 0}, {0, 0, 0x6800}}, {0, -20000, 0}};
+Vahamut2ScaleWork* g_MagicDiscWork = (Vahamut2ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicFlareGlowDesc = {g_Vahamut2FlareGlowModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicFlareCoreDesc = {
     g_Vahamut2FlareGlowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

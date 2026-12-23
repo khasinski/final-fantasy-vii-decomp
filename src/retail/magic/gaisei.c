@@ -329,7 +329,7 @@ void MagicMoveShards(void) {
 #ifndef RETAIL_JP
 void MagicDrawSplash(void) {
     MATRIX world;
-    MATRIX unused; // the original reserves this space
+    MATRIX spin; // unused: left over, MagicDrawGround turns the shards by it
     MATRIX view;
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* smoke;

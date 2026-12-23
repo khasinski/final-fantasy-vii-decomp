@@ -3,6 +3,7 @@
 
 #define SHAPE_POINTS 289
 #define SKY_HEIGHT -20000
+#define SHAPE_FRAMES 40 // the shape stops after 30 of them
 
 typedef struct {
     SVECTOR pad0;
@@ -25,6 +26,7 @@ extern MagicWaveWork* g_MagicWaveWork;
 extern SpriteAnim* g_MagicBlastFrames[];
 extern SpriteRenderDesc g_MagicBlast;
 
+// A spark in the sky lights up and fades.
 void MagicDrawSpark(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -48,6 +50,7 @@ void MagicDrawSpark(void) {
     }
 }
 
+// Two sparks a frame around the place where the sky opens
 void MagicSpawnSparks(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     SVECTOR* pos;
@@ -79,15 +82,16 @@ void MagicSpawnSparks(void) {
     }
 }
 
+// Works out how far each point of the sky moves in one frame.
 void MagicPrepareShape(void) {
     SVECTOR* shape;
     s32 i;
 
     for (i = 0; i < SHAPE_POINTS; i++) {
         shape = &g_MagicShape[i];
-        g_MagicShapeStep[i].vx = (g_MagicShapeTarget[i].vx - shape->vx) / 40;
-        g_MagicShapeStep[i].vy = (g_MagicShapeTarget[i].vy - shape->vy) / 40;
-        g_MagicShapeStep[i].vz = (g_MagicShapeTarget[i].vz - shape->vz) / 40;
+        g_MagicShapeStep[i].vx = (g_MagicShapeTarget[i].vx - shape->vx) / SHAPE_FRAMES;
+        g_MagicShapeStep[i].vy = (g_MagicShapeTarget[i].vy - shape->vy) / SHAPE_FRAMES;
+        g_MagicShapeStep[i].vz = (g_MagicShapeTarget[i].vz - shape->vz) / SHAPE_FRAMES;
     }
 }
 
