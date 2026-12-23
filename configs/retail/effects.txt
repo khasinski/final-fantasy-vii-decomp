@@ -181,7 +181,7 @@ onpa dispatch flip_8000 onpa
 onsen dispatch eruption eruption_path_steam eruption_start flip path
 osen dispatch flip impact_battle_exact_1000 scene_matrix osen_start osen_impact
 otsunami dispatch flip sequence_water wave wave_start wave_surface
-phoenix camera dispatch_data duration ease script sprite phoenix_sparkle model_prims_lit phoenix_blaze phoenix_burst phoenix_ember phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_rise phoenix_start phoenix_wave phoenix_wave_height phoenix_render_target
+phoenix camera dispatch_data duration ease model_prims_lit phoenix_blaze phoenix_burst phoenix_ember phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_render_target phoenix_rise phoenix_sky phoenix_sparkle phoenix_start phoenix_wave script sprite
 pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start
 punch fist fist_launch fist_start fist_update flip
 q_ketsu drain_blood drain_drop flip impact impact_exact
