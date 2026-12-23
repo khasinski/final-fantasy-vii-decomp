@@ -1608,6 +1608,34 @@
         "srand": "0x80042cdc"
       }
     },
+    "src/retail/condor/aim_rotate.c": {
+      "size": 1180,
+      "addresses": {
+        ".text": "0x800aeb38",
+        "AkaoExec": "0x8002dad4",
+        "CondorUpdateUnitCounts": "0x800a2d68",
+        "g_AkaoCmd": "0x8009a118",
+        "g_CondorAimAngle": "0x8012c4c4",
+        "g_CondorAllyCount": "0x8012c564",
+        "g_CondorCurUnit": "0x8012c478",
+        "g_CondorFadeMode": "0x8012c4d8",
+        "g_CondorFadePending0": "0x8012c4dc",
+        "g_CondorFadePending1": "0x8012c4e0",
+        "g_CondorFunds": "0x8012c594",
+        "g_CondorPadHeld": "0x8012c3ec",
+        "g_CondorPadPressed": "0x8012c3f8",
+        "g_CondorPreviewAngle": "0x8012c76a",
+        "g_CondorSavedAngle": "0x8012c4bc",
+        "g_CondorSubMode": "0x8012c448",
+        "g_CondorUiState": "0x8012c444",
+        "g_CondorUnitCost": "0x8012c590",
+        "g_CondorUnitSerial": "0x8012bac4",
+        "g_CondorUnits": "0x800be91c",
+        "g_CondorUnkC428": "0x8012c484",
+        "g_CondorUnkC42C": "0x8012c488",
+        "g_CondorUnkC5DC": "0x8012c638"
+      }
+    },
     "src/retail/condor/color_queue.c": {
       "size": 1044,
       "addresses": {
@@ -1621,6 +1649,36 @@
         "g_CondorFadePending0": "0x8012c4dc",
         "g_CondorFadePending1": "0x8012c4e0",
         "g_CondorTerrainFade": "0x80121f48"
+      }
+    },
+    "src/retail/condor/exec_menu.c": {
+      "size": 604,
+      "addresses": {
+        ".rodata": "0x800a0168",
+        ".text": "0x800acfd4",
+        "AkaoExec": "0x8002dad4",
+        "CondorOpenSubMenu": "0x800aefd4",
+        "g_AkaoCmd": "0x8009a118",
+        "g_CondorActiveCmd": "0x8012c5d8",
+        "g_CondorCamAngle0": "0x8012c4bc",
+        "g_CondorCamAngle1": "0x8012c4c4",
+        "g_CondorCamStep": "0x8012c4cc",
+        "g_CondorCmd0": "0x8012c5cc",
+        "g_CondorCmd1": "0x8012c5d0",
+        "g_CondorCmd2": "0x8012c5d4",
+        "g_CondorCmdCount": "0x8012c5c8",
+        "g_CondorCurUnit": "0x8012c478",
+        "g_CondorCursor": "0x8012c400",
+        "g_CondorFadeMode": "0x8012c4d8",
+        "g_CondorFadePending0": "0x8012c4dc",
+        "g_CondorFadePending1": "0x8012c4e0",
+        "g_CondorMenuCursor": "0x8012c540",
+        "g_CondorSubMode": "0x8012c448",
+        "g_CondorTargetPos": "0x8012c408",
+        "g_CondorUiState": "0x8012c444",
+        "g_CondorUnits": "0x800be91c",
+        "g_CondorUnkC428": "0x8012c484",
+        "g_CondorUnkC5DC": "0x8012c638"
       }
     },
     "src/retail/condor/fire_proj.c": {
@@ -1751,6 +1809,17 @@
         "g_CondorLineSignY": "0x8012c5c4",
         "g_CondorLineStepX": "0x8012c5a0",
         "g_CondorLineStepY": "0x8012c5a4"
+      }
+    },
+    "src/retail/condor/unit_state.c": {
+      "size": 604,
+      "addresses": {
+        ".rodata": "0x800a0328",
+        ".text": "0x800b5c30",
+        "CondorAimAtBase": "0x800ad2d4",
+        "CondorResetUnitAnim": "0x800ac440",
+        "g_CondorTargetPos": "0x8012c408",
+        "g_CondorUnits": "0x800be91c"
       }
     },
     "src/retail/condor/unit_target.c": {
@@ -2241,6 +2310,46 @@
         "ratan2": "0x8003cb18"
       }
     },
+    "src/retail/snobo/tmd_ft3.c": {
+      "size": 580,
+      "addresses": {
+        ".text": "0x800a6c80"
+      }
+    },
+    "src/retail/snobo/tmd_g3.c": {
+      "size": 508,
+      "addresses": {
+        ".text": "0x800a6834"
+      }
+    },
+    "src/retail/snobo/tmd_g3_fog.c": {
+      "size": 592,
+      "addresses": {
+        ".text": "0x800a6a30"
+      }
+    },
+    "src/retail/snobo/tmd_g3_st.c": {
+      "size": 640,
+      "addresses": {
+        ".text": "0x800a6ec4"
+      }
+    },
+    "src/retail/snobo/tmd_object.c": {
+      "size": 364,
+      "addresses": {
+        ".text": "0x800a66c8",
+        "g_SnoboTmdDrawFuncs": "0x800d3a84"
+      }
+    },
+    "src/retail/snobo/tmd_queue.c": {
+      "size": 336,
+      "addresses": {
+        ".text": "0x800a6578",
+        "SnoboDrawTmdObject": "0x800a66c8",
+        "g_SnoboTmdQueue": "0x80101234",
+        "g_SnoboTmdQueueCount": "0x801029f0"
+      }
+    },
     "src/retail/snobo2/bcd.c": {
       "size": 136,
       "addresses": {
@@ -2586,6 +2695,46 @@
         "g_SnowSurfaceCourse": "0x80106b54",
         "g_SnowTileTemplates": "0x800b8640",
         "ratan2": "0x8003cb18"
+      }
+    },
+    "src/retail/snobo2/tmd_ft3.c": {
+      "size": 580,
+      "addresses": {
+        ".text": "0x800abc3c"
+      }
+    },
+    "src/retail/snobo2/tmd_g3.c": {
+      "size": 508,
+      "addresses": {
+        ".text": "0x800ab7f0"
+      }
+    },
+    "src/retail/snobo2/tmd_g3_fog.c": {
+      "size": 592,
+      "addresses": {
+        ".text": "0x800ab9ec"
+      }
+    },
+    "src/retail/snobo2/tmd_g3_st.c": {
+      "size": 640,
+      "addresses": {
+        ".text": "0x800abe80"
+      }
+    },
+    "src/retail/snobo2/tmd_object.c": {
+      "size": 364,
+      "addresses": {
+        ".text": "0x800ab684",
+        "g_SnoboTmdDrawFuncs": "0x800df60c"
+      }
+    },
+    "src/retail/snobo2/tmd_queue.c": {
+      "size": 336,
+      "addresses": {
+        ".text": "0x800ab534",
+        "SnoboDrawTmdObject": "0x800ab684",
+        "g_SnoboTmdQueue": "0x80105414",
+        "g_SnoboTmdQueueCount": "0x801053e0"
       }
     },
     "src/retail/submar/cam_preset.c": {

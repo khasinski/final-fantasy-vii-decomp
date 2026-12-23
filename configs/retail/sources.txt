@@ -97,7 +97,9 @@ src/retail/chocobo/load_o0.c
 src/retail/chocobo/main_jp.c
 src/retail/chocobo/racer_jp.c
 src/retail/chocobo/track_jp.c
+src/retail/condor/aim_rotate.c
 src/retail/condor/color_queue.c
+src/retail/condor/exec_menu.c
 src/retail/condor/fire_proj.c
 src/retail/condor/line_step.c
 src/retail/condor/nearest_overlap.c
@@ -107,6 +109,7 @@ src/retail/condor/stage_phase.c
 src/retail/condor/tint_red.c
 src/retail/condor/unit_menu.c
 src/retail/condor/unit_path.c
+src/retail/condor/unit_state.c
 src/retail/condor/unit_target.c
 src/retail/condor/window_clut.c
 src/retail/highway/buffer_pal.c
@@ -148,6 +151,12 @@ src/retail/snobo/spin.c
 src/retail/snobo/spray.c
 src/retail/snobo/steer.c
 src/retail/snobo/surface.c
+src/retail/snobo/tmd_ft3.c
+src/retail/snobo/tmd_g3.c
+src/retail/snobo/tmd_g3_fog.c
+src/retail/snobo/tmd_g3_st.c
+src/retail/snobo/tmd_object.c
+src/retail/snobo/tmd_queue.c
 src/retail/snobo2/bcd.c
 src/retail/snobo2/cam_target.c
 src/retail/snobo2/camera_angles.c
@@ -179,6 +188,12 @@ src/retail/snobo2/spin.c
 src/retail/snobo2/spray.c
 src/retail/snobo2/steer.c
 src/retail/snobo2/surface.c
+src/retail/snobo2/tmd_ft3.c
+src/retail/snobo2/tmd_g3.c
+src/retail/snobo2/tmd_g3_fog.c
+src/retail/snobo2/tmd_g3_st.c
+src/retail/snobo2/tmd_object.c
+src/retail/snobo2/tmd_queue.c
 src/retail/submar/cam_preset.c
 src/retail/submar/hud.c
 src/retail/submar/hud_layers.c
