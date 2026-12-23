@@ -8,8 +8,10 @@
 #define SUB_SCORE_BLANK_DIGIT 12
 #endif
 
-extern SPRT g_SubScoreDigits[5];
+// The five digits are the end of the text.
+#define SCORE_DIGIT(i) g_SubTextScore[SUB_SCORE_LAST - 4 + (i)]
 
+// Puts the score into its text: the damage of the enemies, the own hull and the time that is left, less the shots.
 void SubUpdateScoreHud(void) {
     s32 score;
     s32 disp;
@@ -20,11 +22,11 @@ void SubUpdateScoreHud(void) {
     score = 0;
     enemy = g_SubEnemies;
     do {
-        if (enemy->flags & 3) {
+        if (enemy->flags & (SUB_ENEMY_ALIVE | SUB_ENEMY_STOPPED)) {
             score += enemy->hp;
         }
         enemy++;
-    } while (enemy < &g_SubEnemies[12]);
+    } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 
     score = g_SubTotalEnemyHp - score;
     score += g_SubPlayer.hp;
@@ -47,7 +49,7 @@ void SubUpdateScoreHud(void) {
         leadZero = 0;
     }
     score -= digit * 10000;
-    g_SubScoreDigits[0].u0 = disp << 4;
+    SCORE_DIGIT(0).u0 = disp << 4;
 
     digit = score / 1000;
     disp = digit;
@@ -57,7 +59,7 @@ void SubUpdateScoreHud(void) {
         leadZero = 0;
     }
     score -= digit * 1000;
-    g_SubScoreDigits[1].u0 = disp << 4;
+    SCORE_DIGIT(1).u0 = disp << 4;
 
     digit = score / 100;
     disp = digit;
@@ -67,7 +69,7 @@ void SubUpdateScoreHud(void) {
         leadZero = 0;
     }
     score -= digit * 100;
-    g_SubScoreDigits[2].u0 = disp << 4;
+    SCORE_DIGIT(2).u0 = disp << 4;
 
     digit = score / 10;
     disp = digit;
@@ -75,7 +77,7 @@ void SubUpdateScoreHud(void) {
         disp = SUB_SCORE_BLANK_DIGIT;
     }
     digit = score - digit * 10;
-    g_SubScoreDigits[3].u0 = disp << 4;
+    SCORE_DIGIT(3).u0 = disp << 4;
 
-    g_SubScoreDigits[4].u0 = digit << 4;
+    SCORE_DIGIT(4).u0 = digit << 4;
 }

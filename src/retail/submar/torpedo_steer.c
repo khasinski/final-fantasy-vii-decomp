@@ -183,7 +183,7 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     gte_ctc2(zz, 9);
     gte_ldv0(v);
     gte_llv0();
-    __asm__ volatile("nop; mfc2 %0,$25; nop" : "=r"(product));
+    gte_readmac1(product);
     torpedo->aim = product;
 
     torpedo->cell = ((torpedo->pos.vx >> 12) + 0x800) / SUB_CELL_SIZE +

@@ -94,7 +94,7 @@ void SubDrawDepthLines(void) {
                     *(u_long*)&((LINE_F2*)prim)->r0 = color;
 #endif
                 }
-                gte_readflag(flag);
+                gte_readflg(flag);
                 if (flag >= 0) {
                     if (depth != y) {
                         u_long* entry;

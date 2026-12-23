@@ -15,24 +15,6 @@ typedef struct {
 
 #define MODEL_WORK ((ModelWork*)0x1F800000)
 
-// Starts the next product and stores the last one as a column of a matrix that the compiler addresses.
-#define gte_rtcolumn(op, mat, column)                                                              \
-    __asm__ volatile("mfc2 $12,$9; mfc2 $13,$10; mfc2 $14,$11;" op                                 \
-                     "\n sh $12,%0\n sh $13,%1\n sh $14,%2"                                       \
-                     : "=m"((mat).m[0][column]), "=m"((mat).m[1][column]), "=m"((mat).m[2][column]) \
-                     : : "$12", "$13", "$14")
-
-// Takes the place that the last product has given as the shift.
-#define gte_macplace()                                                                             \
-    __asm__ volatile("mfc2 $12,$25; mfc2 $13,$26; mfc2 $14,$27;"                                   \
-                     "ctc2 $12,$5; ctc2 $13,$6; ctc2 $14,$7"                                       \
-                     : : : "$12", "$13", "$14")
-
-#define gte_nop() __asm__ volatile("nop")
-
-// The second and the third place on the screen into a triangle; the first is where that of a line is.
-#define gte_stpoly12(poly) __asm__ volatile("swc2 $13,16(%0); swc2 $14,24(%0)" : : "r"(poly) : "memory")
-
 #define gte_ldpoint(point, xy, z)                                                                  \
     pointY = (point)->vy;                                                                          \
     pointZ = (point)->vz;                                                                          \

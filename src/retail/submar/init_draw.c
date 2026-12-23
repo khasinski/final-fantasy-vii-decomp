@@ -33,6 +33,6 @@ void SubInitDraw(void) {
     g_SubUp.vy = g_SubAxisY.vy;
     g_SubUp.vz = g_SubAxisY.vz;
 
-    gte_SetRotMatrix(&g_SubUnitMatrix);
-    gte_SetPlaceAndLight(&g_SubUnitMatrix);
+    gte_SetRotMatrix(&g_SubZeroMatrix);
+    gte_SetPlaceAndLight(&g_SubZeroMatrix);
 }
