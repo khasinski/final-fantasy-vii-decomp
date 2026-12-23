@@ -1,14 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 // Texts of the main menu in the language of each release. The tables of the demo are in menu.c and materia.c.
 #include "../menu_layout.h"
-
-#if defined(RETAIL_PAL_DE)
-#define MENU_LABEL_SIZE 18
-#elif defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-#define MENU_LABEL_SIZE 20
-#else
-#define MENU_LABEL_SIZE 12
-#endif
 #include <game.h>
 
 u8 g_MateriaDummyText[] = _S("うんこ"); // not used
@@ -87,7 +79,7 @@ u8 g_MenuLabels[][MENU_LABEL_SIZE] = {
     _S("EB+1"),
     _S("Zorn"),
     _S("Traurigk."),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
     _S("Elemento"),
     _S("Magia"),
     _S("Materia"),
@@ -146,6 +138,6 @@ u8 g_MenuLabels[][MENU_LABEL_SIZE] = {
 u8 g_PartyStatLabels[][8] = {_S("ＨＰ"), _S("ＭＰ"), _S("ＮＶ")};
 #elif defined(RETAIL_PAL_DE)
 u8 g_PartyStatLabels[][8] = {_S("ＨＰ"), _S("ＭＰ"), _S("ＥＢ")};
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 u8 g_PartyStatLabels[][8] = {_S("ＰＧ"), _S("ＰＭ"), _S("ＮＶ")};
 #endif

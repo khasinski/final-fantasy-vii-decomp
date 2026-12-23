@@ -9,7 +9,7 @@
 #define LATIN_X 40
 #define COMMAND_X 294
 #define COMMAND_LABEL_SIZE 10
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define KEYBOARD_COLUMNS 12
 #define KEYBOARD_LINES 7
 #define LATIN_X 38

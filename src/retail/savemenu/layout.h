@@ -13,27 +13,21 @@
 #elif defined(RETAIL_PAL_FR)
 #define SAVE_LABEL_SIZE 50
 #define SAVE_MESSAGE_SIZE 64
-#define MENU_LABEL_SIZE 20
 #define SAVE_FIT_SLOTS
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define SAVE_LABEL_SIZE 36
 #define SAVE_MESSAGE_SIZE 68
 #define TITLE_FIT_SLOTS
-#define MENU_LABEL_SIZE 20
 #define SAVE_FIT_SLOTS
 #define SAVE_FIT_CONFIRM
 #else
 #define SAVE_LABEL_SIZE 36
 #define SAVE_MESSAGE_SIZE 48
-#define MENU_LABEL_SIZE 12
 #endif
-#else
-#define MENU_LABEL_SIZE 12
-#ifdef RETAIL_JP_INT
+#elif defined(RETAIL_JP_INT)
 #define SAVE_LABEL_SIZE 34
 #define SAVE_MESSAGE_SIZE 30
 #define SAVE_FIT_CONFIRM
-#endif
 #endif
 
 #ifdef MENU_LOCALIZED

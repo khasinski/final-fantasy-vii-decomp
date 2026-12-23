@@ -1,5 +1,15 @@
 // The stars that fly past at the end of the staff roll.
 
+#define ONE 0x1000 // 1.0 in the matrices of the GTE
+#define STAR_DEPTH 0x4000 // where a star starts again
+#define STAR_COLUMN_WIDTH 0x400
+#define STAR_LEFT (-0x2000)
+#define STAR_RIGHT 0x2000
+// Colour of the near end of a line
+#define STAR_R 0xA0
+#define STAR_G 0xDC
+#define STAR_B 0xFA
+
 extern u32 g_endingStarBuf;
 extern SVECTOR g_endingStarVerts[3];
 // The buttons change these, but nothing reads them
@@ -25,26 +35,26 @@ s32 EndingOpInitStarfield(void) {
     g_endingCamera.obj.pos.vz = -0x400;
 
     i = 0;
-    x = -0x2000;
+    x = STAR_LEFT;
     y = -0x3ED;
     for (; i < NUM_STARS; i++) {
         EndingObjInit(&g_endingCamera.obj, &g_endingStars[i].obj);
         r = rand();
         pos = &g_endingStars[i].obj.pos;
         pos->vx = x;
-        x += 0x400;
+        x += STAR_COLUMN_WIDTH;
         pos->vy = y;
-        pos->vz = r / 2 + 0x4000;
-        if (x >= 0x2000) {
-            x = -0x2000;
+        pos->vz = r / 2 + STAR_DEPTH;
+        if (x >= STAR_RIGHT) {
+            x = STAR_LEFT;
             y += 0x100;
         }
     }
     for (x = 0; x < LEN(g_endingStarLines); x++) {
         for (i = 0; i < NUM_STARS; i++) {
-            g_endingStarLines[x][i].r1 = 0xA0;
-            g_endingStarLines[x][i].g1 = 0xDC;
-            g_endingStarLines[x][i].b1 = 0xFA;
+            g_endingStarLines[x][i].r1 = STAR_R;
+            g_endingStarLines[x][i].g1 = STAR_G;
+            g_endingStarLines[x][i].b1 = STAR_B;
             g_endingStarLines[x][i].r0 = 0x10;
             g_endingStarLines[x][i].g0 = 0x10;
             g_endingStarLines[x][i].b0 = 0x10;
@@ -86,7 +96,7 @@ s32 EndingOpDrawStarfield(void) {
     g_endingCamTarget.vy = 0;
     g_endingCamTarget.vz = 0;
     g_endingCamUp.vx = 0;
-    g_endingCamUp.vy = -0x1000;
+    g_endingCamUp.vy = -ONE;
     g_endingCamUp.vz = 0;
     EndingLookAt(&g_endingCamera.obj.mtx, &g_endingCamera.obj.pos, &g_endingCamTarget, &g_endingCamUp);
 
@@ -101,7 +111,7 @@ s32 EndingOpDrawStarfield(void) {
         }
 
         if (g_endingStars[i].obj.pos.vz < 0) {
-            g_endingStars[i].obj.pos.vz = 0x4000;
+            g_endingStars[i].obj.pos.vz = STAR_DEPTH;
         }
 
         EndingObjUpdateMatrixYXZ(&g_endingStars[i].obj);
@@ -113,21 +123,21 @@ s32 EndingOpDrawStarfield(void) {
 
         depth = g_endingStars[i].obj.pos.vz >> 6;
 
-        r = 0xA0 - depth;
+        r = STAR_R - depth;
         if (r < 0) {
             g_endingStarLines[g_endingStarBuf][i].r1 = 0;
         } else {
             g_endingStarLines[g_endingStarBuf][i].r1 = r;
         }
 
-        g = 0xDC - depth;
+        g = STAR_G - depth;
         if (g < 0) {
             g_endingStarLines[g_endingStarBuf][i].g1 = 0;
         } else {
             g_endingStarLines[g_endingStarBuf][i].g1 = g;
         }
 
-        b = 0xFA - depth;
+        b = STAR_B - depth;
         if (b < 0) {
             g_endingStarLines[g_endingStarBuf][i].b1 = 0;
         } else {
