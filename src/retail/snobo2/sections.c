@@ -24,7 +24,7 @@ void SnowSection12(s32 section, s32 enter) {
         }
     }
     if (!g_SnowTimerRunning && g_SnowCurSec == section) {
-        g_SnowCourseIdx = 1;
+        g_SnowCourseChoice = 1;
         g_SnowTimerRunning = 1;
     }
 }
@@ -357,7 +357,7 @@ void SnowSection219(s32 section, s32 enter) {
         }
     }
     if (!g_SnowTimerRunning && g_SnowCurSec == section) {
-        g_SnowCourseIdx = 2;
+        g_SnowCourseChoice = 2;
         g_SnowTimerRunning = 1;
     }
 }

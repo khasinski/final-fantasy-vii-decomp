@@ -109,7 +109,7 @@ void SnowPropFloat(SnowProp* prop) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-void SnowPropHitToSink(SnowProp* prop) {
+void SnowPropRowFlag(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;

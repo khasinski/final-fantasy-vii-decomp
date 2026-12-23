@@ -1,8 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
 #include "props.h"
+#include <libc.h>
 
-s32 rand(void);
 void SnowPropFlyAway(SnowProp* prop);
 void SnowPropFallen(SnowProp* prop);
 

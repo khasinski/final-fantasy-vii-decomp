@@ -2,13 +2,12 @@
 
 #include <game.h>
 #include <akao.h>
+#include "rider.h"
 #include "script.h"
 
 extern u8 g_SnowLoopStart[4];
 extern u8 g_SnowLoopCount[4];
 extern u8 g_SnowTriggerTarget[4];
-extern u8 g_SnowBranch;
-extern u8 g_SnowScriptFlag;
 
 void SnowUpdatePose(void);
 #ifdef SNOW_VARIABLE_POSE

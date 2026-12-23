@@ -5,7 +5,7 @@
 void SnowPropHitCheck(SnowProp* prop);
 
 SnowPropInit g_SnowLooseInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0x60, 0x100, 0xC0,
-                                         SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_HIT_FALL), SnowPropHitCheck);
+                                         SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropHitCheck);
 
 void SnowSpawnLoose(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {

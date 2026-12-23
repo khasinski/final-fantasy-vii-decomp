@@ -2,6 +2,7 @@
 #include "rider.h"
 #include "script.h"
 #include "poses.h"
+#include <libc.h>
 
 #define SNOW_MAX_LEAN 0x20
 #define SNOW_SHARP_LEAN 0x80
@@ -12,8 +13,8 @@
 #define SNOW_JUMP_TICKS 8
 
 #ifdef SNOW_VARIABLE_POSE
-#define SNOW_POSE_COMPONENTS g_SnowScriptData->poseComponents
-#define SNOW_POSE_WORDS g_SnowScriptData->poseWords
+#define SNOW_CURRENT_POSE_ANGLES g_SnowScriptData->poseComponents
+#define SNOW_CURRENT_POSE_WORDS g_SnowScriptData->poseWords
 #define SNOW_POSE_UPRIGHT g_SnowScriptData->upright.pose
 #define SNOW_POSE_LEAN_LEFT g_SnowScriptData->leanLeft.pose
 #define SNOW_OFFSET_LEAN_LEFT g_SnowScriptData->leanLeft.offset
@@ -29,8 +30,8 @@
 #define SNOW_LEAN_LEFT SNOW_CLOUD_POSE_30
 #define SNOW_UPRIGHT SNOW_CLOUD_POSE_97
 #define SNOW_CROUCH SNOW_CLOUD_POSE_187
-#define SNOW_POSE_COMPONENTS 57
-#define SNOW_POSE_WORDS LEN(g_SnowPoses[0])
+#define SNOW_CURRENT_POSE_ANGLES 57
+#define SNOW_CURRENT_POSE_WORDS LEN(g_SnowPoses[0])
 #define SNOW_POSE_UPRIGHT g_SnowPoses[SNOW_UPRIGHT]
 #define SNOW_POSE_LEAN_LEFT g_SnowPoses[SNOW_LEAN_LEFT]
 #define SNOW_OFFSET_LEAN_LEFT g_SnowOffsets[SNOW_LEAN_LEFT]
@@ -43,9 +44,9 @@
 #endif
 
 #ifdef SNOW_SECOND_COURSE
-#define SNOW_TUMBLE_SPEED(speed) ((speed) / 3)
+#define SNOW_TUMBLE_VELOCITY(speed) ((speed) / 3)
 #else
-#define SNOW_TUMBLE_SPEED(speed) ((speed) >> 1)
+#define SNOW_TUMBLE_VELOCITY(speed) ((speed) >> 1)
 #endif
 
 extern u8 g_SnowCrashVariant; // how the rider lies after a crash
@@ -64,7 +65,6 @@ void SnowSteerRider(SnowRider* rider, s32 steer, SnowWork* work);
 void SnowUpdateSpin(SnowRider* rider, SnowWork* work);
 void SnowApplyBrake(SnowRider* rider);
 void SnowBlendPose(void* from, void* to, void* offsetFrom, void* offsetTo, s32 weight);
-s32 rand(void);
 
 // Plays the script of the rider, who stands up first.
 void SnowStateScript(SnowRider* rider, s32 init) {
@@ -115,7 +115,7 @@ static inline void SnowCopyUprightPose(void) {
     s32* src = SNOW_POSE_UPRIGHT;
     s32 i;
 
-    for (i = SNOW_POSE_WORDS; --i != -1;) {
+    for (i = SNOW_CURRENT_POSE_WORDS; --i != -1;) {
         *dst++ = *src++;
     }
 }
@@ -285,8 +285,8 @@ void SnowStateTumble(SnowRider* rider, s32 init, SnowWork* work) {
         rider->drift = rider->state.bytes[0] == SNOW_STATE_TUMBLE_LEFT ? -24 : 24;
         rider->tilt.vy = 0;
         rider->normal.pad = 0;
-        rider->velocity.vx = SNOW_TUMBLE_SPEED(rider->velocity.vx);
-        rider->velocity.vz = SNOW_TUMBLE_SPEED(rider->velocity.vz);
+        rider->velocity.vx = SNOW_TUMBLE_VELOCITY(rider->velocity.vx);
+        rider->velocity.vz = SNOW_TUMBLE_VELOCITY(rider->velocity.vz);
         g_SnowCrashCount++;
     }
     if (g_SnowButtons & SNOW_PAD_LEFT) {
@@ -558,7 +558,7 @@ void SnowBlendPose(void* poseFrom, void* poseTo, void* offsetFrom, void* offsetT
     s32 i;
 
     dst = g_SnowPose.values;
-    for (i = SNOW_POSE_COMPONENTS; --i != -1;) {
+    for (i = SNOW_CURRENT_POSE_ANGLES; --i != -1;) {
         *dst = *from + (((*to - *from) * weight) >> 12);
         from++;
         to++;

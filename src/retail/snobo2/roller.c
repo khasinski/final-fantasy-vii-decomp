@@ -10,7 +10,7 @@ void SnowRollerThrown(SnowProp* prop);
 void SnowRoller(SnowProp* prop, SnowDrawWork* work);
 
 SnowPropInit g_SnowRollerInit = SNOW_PROP(0xE9, 0, 0, SNOW_DRAW_G3, 0x60, 0xC0, 0xA0,
-                                          SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowRoller);
+                                          SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowRoller);
 SnowPropInit g_SnowRunnerInit = SNOW_PROP(0xC9, 0xCB, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
 s16 g_SnowRunFrames[6] = {0xCB, 0xCC, 0xCD, 0xCB, 0xCE, 0xCF};
 

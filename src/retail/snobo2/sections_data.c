@@ -6,7 +6,7 @@
 
 // Used by the signs of the bonus.
 SnowPropInit g_SnowSparkleInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
-                                           SNOW_HITS(SNOW_HIT_PASS, SNOW_HIT_PASS, SNOW_HIT_PASS, SNOW_HIT_PASS), NULL);
+                                           SNOW_HITS(SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS), NULL);
 
 // The angle and the place in the section, then what the kind of the prop needs.
 SnowKindSpot g_SnowBalloons3[1] = {{0x800, 767, 119, -254, 3}};

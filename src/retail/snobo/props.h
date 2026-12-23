@@ -28,9 +28,9 @@ typedef struct {
 #define SNOW_POS(x, y, z) SNOW_UNITS(x), SNOW_UNITS(y), SNOW_UNITS(z)
 
 // Instead of a state of the rider in a prop.
-#define SNOW_HIT_FALL 0x80 // the rider tumbles, or crashes at a low speed
-#define SNOW_HIT_STOP 0x81 // the rider crashes and loses most of the speed
-#define SNOW_HIT_PASS 0xFF // the rider only touches the prop
+#define SNOW_EFFECT_FALL 0x80 // the rider tumbles, or crashes at a low speed
+#define SNOW_EFFECT_STOP 0x81 // the rider crashes and loses most of the speed
+#define SNOW_EFFECT_PASS 0xFF // the rider only touches the prop
 
 struct SnowProp;
 // Takes the prop, and on the second course the work area as well.

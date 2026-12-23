@@ -137,7 +137,7 @@ void SnowUpdateProps(SnowDrawWork* work) {
         }
 
         prop->hitFlags |= SNOW_HIT_TOUCHED;
-        if (prop->init.hitState[0] == SNOW_HIT_PASS) {
+        if (prop->init.hitState[0] == SNOW_EFFECT_PASS) {
             continue;
         }
         SnowRestorePosition();
@@ -149,7 +149,7 @@ void SnowUpdateProps(SnowDrawWork* work) {
         }
         if (prop->init.hitState[slot]) {
             value = prop->init.hitState[slot];
-            if (value == SNOW_HIT_FALL) {
+            if (value == SNOW_EFFECT_FALL) {
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
                 if (g_SnowRider.state.bytes[0] >= SNOW_STATE_FALL &&
                     g_SnowRider.state.bytes[0] <= SNOW_STATE_DOWN_FAST) {
@@ -162,7 +162,7 @@ void SnowUpdateProps(SnowDrawWork* work) {
                 }
             }
 #ifdef SNOW_SECOND_COURSE
-            else if (value == SNOW_HIT_STOP) {
+            else if (value == SNOW_EFFECT_STOP) {
                 value = SNOW_STATE_CRASH_BACK;
                 g_SnowRider.velocity.vx >>= 2;
                 g_SnowRider.velocity.vz >>= 2;

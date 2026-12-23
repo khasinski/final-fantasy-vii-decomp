@@ -9,14 +9,14 @@ snobo * + s32 601 g_SnowSectionModels
 snobo * + s32*3 601 g_SnowSectionOrigins
 snobo * + s16 601 g_SnowSectionHeadings
 snobo * + u8 601 g_SnowSectionFlags
-snobo * + u8 601 g_SnowSectionZones
+snobo * + u8 601 g_SnowSectionTilesAhead
 snobo2 * @ s16*200,u32*49,u8*288 58 g_SnowTiles
 snobo2 * + u8 636 g_SnowSectionTiles
 snobo2 * + s32 636 g_SnowSectionModels
 snobo2 * + s32*3 636 g_SnowSectionOrigins
 snobo2 * + s16 636 g_SnowSectionHeadings
 snobo2 * + u8 636 g_SnowSectionFlags
-snobo2 * + u8 636 g_SnowSectionZones
+snobo2 * + u8 636 g_SnowSectionTilesAhead
 
 # The poses of the riders and where they move the body, and the skeletons
 snobo JP @ s32*29 209 g_SnowPoses

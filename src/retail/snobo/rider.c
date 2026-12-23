@@ -45,48 +45,48 @@ void SnowStateNone();
 
 SnowRiderState g_SnowRiderStates[SNOW_STATE_COUNT] = {
 #ifdef SNOW_SECOND_COURSE
-    SnowStateStopped,
+    [SNOW_STATE_STAND] = SnowStateStopped,
 #else
-    SnowStateScript,
+    [SNOW_STATE_STAND] = SnowStateScript,
 #endif
-    SnowStateIdle,
-    SnowStatePush,
-    SnowStateJump,
-    SnowStateJump,
-    SnowStateJump,
-    SnowStateTrick,
-    SnowStateIdle,
-    SnowStateTumble,
-    SnowStateTumble,
-    SnowStateCrash,
-    SnowStateFall,
-    SnowStateCrash,
-    SnowStateDown,
-    SnowStateCrash,
-    SnowStateDown,
-    SnowStateReady,
-    SnowStateTurnLeft,
-    SnowStateTurnRight,
-    SnowStateRise,
-    SnowStateRise,
-    SnowStateRise,
-    SnowStateCrouch,
-    SnowStateSpinLeft,
-    SnowStateSpinRight,
-    SnowStateRise,
-    SnowStateScript,
+    [SNOW_STATE_IDLE] = SnowStateIdle,
+    [SNOW_STATE_PUSH] = SnowStatePush,
+    [SNOW_STATE_JUMP] = SnowStateJump,
+    [SNOW_STATE_JUMP_RIGHT] = SnowStateJump,
+    [SNOW_STATE_JUMP_LEFT] = SnowStateJump,
+    [SNOW_STATE_TRICK] = SnowStateTrick,
+    [SNOW_STATE_LANDED] = SnowStateIdle,
+    [SNOW_STATE_TUMBLE_LEFT] = SnowStateTumble,
+    [SNOW_STATE_TUMBLE_RIGHT] = SnowStateTumble,
+    [SNOW_STATE_CRASH] = SnowStateCrash,
+    [SNOW_STATE_FALL] = SnowStateFall,
+    [SNOW_STATE_CRASH_BACK] = SnowStateCrash,
+    [SNOW_STATE_DOWN] = SnowStateDown,
+    [SNOW_STATE_CRASH_FAST] = SnowStateCrash,
+    [SNOW_STATE_DOWN_FAST] = SnowStateDown,
+    [SNOW_STATE_READY] = SnowStateReady,
+    [SNOW_STATE_TURN_LEFT] = SnowStateTurnLeft,
+    [SNOW_STATE_TURN_RIGHT] = SnowStateTurnRight,
+    [SNOW_STATE_RISE_1] = SnowStateRise,
+    [SNOW_STATE_RISE_2] = SnowStateRise,
+    [SNOW_STATE_RISE_3] = SnowStateRise,
+    [SNOW_STATE_CROUCH] = SnowStateCrouch,
+    [SNOW_STATE_SPIN_LEFT] = SnowStateSpinLeft,
+    [SNOW_STATE_SPIN_RIGHT] = SnowStateSpinRight,
+    [SNOW_STATE_RISE] = SnowStateRise,
+    [SNOW_STATE_THROWN] = SnowStateScript,
 #ifdef SNOW_SECOND_COURSE
-    SnowStateStopped,
-    SnowStateTurnToStop,
-    SnowStateStopped,
-    SnowStateStopped,
-    SnowStateStopped,
+    [SNOW_STATE_CHEER] = SnowStateStopped,
+    [SNOW_STATE_TURN_TO_STOP] = SnowStateTurnToStop,
+    [SNOW_STATE_SAD] = SnowStateStopped,
+    [SNOW_STATE_GLAD] = SnowStateStopped,
+    [SNOW_STATE_ANGRY] = SnowStateStopped,
 #else
-    SnowStateScript,
-    SnowStateNone,
-    SnowStateScript,
-    SnowStateScript,
-    SnowStateScript,
+    [SNOW_STATE_CHEER] = SnowStateScript,
+    [SNOW_STATE_TURN_TO_STOP] = SnowStateNone,
+    [SNOW_STATE_SAD] = SnowStateScript,
+    [SNOW_STATE_GLAD] = SnowStateScript,
+    [SNOW_STATE_ANGRY] = SnowStateScript,
 #endif
 };
 
@@ -117,7 +117,6 @@ void SnowDrawRiderModel(MATRIX* matrix, MATRIX* camera);
 void SnowDrawPlayerShadow(SnowWork* work);
 
 #if defined(SNOW_SECOND_COURSE) && defined(RETAIL_JP)
-// Lets the script of the rider go on where it waits for a trigger.
 void SnowPullTrigger(s32 trigger) {
     g_SnowTriggerPending[trigger] = 1;
 }
@@ -193,7 +192,7 @@ void SnowDrawPlayerShadow(SnowWork* work) {
     RotMatrixYXZ(&g_SnowRider.targetTilt, mat);
     SnowYawMatrix(g_SnowRider.heading, &work->matrix);
     work->matrix.t[0] = g_SnowRider.matrix.t[0];
-    work->matrix.t[1] = (g_SnowRider.ground >> 12) - g_SnowCamPos.y;
+    work->matrix.t[1] = (g_SnowRider.ground >> 12) - g_SnowViewOrigin.y;
     work->matrix.t[2] = g_SnowRider.matrix.t[2];
 
     gte_CompMatrix(&g_SnowCamMat, mat, &work->matrix);

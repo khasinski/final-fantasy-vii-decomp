@@ -28,20 +28,20 @@ void SnowBoarderWait(SnowProp* prop);
 
 SnowPropInit g_SnowSkierAcrossInit =
     SNOW_PROP_TILTED(0xD1, 0xD2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowSkierAcrossWait);
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowSkierAcrossWait);
 SnowPropInit g_SnowStuckSkierInit =
     SNOW_PROP_TILTED(0xD5, 0, 0, SNOW_DRAW_G3, 0x40, 0x40, 0x40,
                      SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), -170, SnowStuckSkier);
 u16 g_SnowStuckSkierModels[4] = {0xD5, 0xD6, 0xD5, 0xD7};
 SnowPropInit g_SnowSkierInit = SNOW_PROP_TILTED(0xD1, 0xD2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                                                SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowSkierWait);
+                                                SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowSkierWait);
 SnowPropInit g_SnowBoarderAcrossInit =
     SNOW_PROP_TILTED(0xDF, 0xE0, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowBoarderAcrossWait);
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowBoarderAcrossWait);
 SnowPropInit g_SnowLostBoardInit = SNOW_PROP(0xE1, 0, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowBoardFall);
 SnowPropInit g_SnowBoarderInit =
     SNOW_PROP_TILTED(0xDF, 0xE0, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowBoarderWait);
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowBoarderWait);
 
 // Starts when the rider comes near, at half the speed of the rider down the course.
 static inline void SnowStartAcross(SnowProp* prop, s32 boarder) {

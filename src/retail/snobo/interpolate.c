@@ -48,5 +48,5 @@ void SnowResetScript(void) {
 }
 
 #ifdef SNOW_VARIABLE_POSE
-void SnowPullTrigger(s32 slot) { g_SnowTriggerPending[slot] = 1; }
+void SnowPullTrigger(s32 trigger) { g_SnowTriggerPending[trigger] = 1; }
 #endif

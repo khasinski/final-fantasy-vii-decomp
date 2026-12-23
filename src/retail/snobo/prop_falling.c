@@ -2,12 +2,11 @@
 #include "props.h"
 #include "sections.h"
 #include "tmd.h"
+#include <libc.h>
 
-s32 rand(void);
 void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
 void SnowPropBallWait(SnowProp* prop);
-void SnowPropBounce(SnowProp* prop);
 
 SnowPropInit g_SnowThrown = SNOW_PROP(0x105, 0x10B, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowPropBounce);
 SnowPropInit g_SnowIcicle =
@@ -16,11 +15,11 @@ SnowPropInit g_SnowIcicle =
 s16 g_SnowBallSfxFrame = 0; // when the last thump was played, and how loud
 s16 g_SnowBallSfxVolume = 0;
 SnowPropInit g_SnowBall = SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
-                                    SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowPropBallWait);
+                                    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropBallWait);
 s16 g_SnowBallSpeed[4] = {-16, 16, -20, 20};
 SnowPropInit g_SnowBoulder =
     SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
-              SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_HIT_FALL, SNOW_STATE_CRASH),
+              SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_EFFECT_FALL, SNOW_STATE_CRASH),
               SnowPropBoulderWait);
 // The four paths of the boulders.
 SnowPos g_SnowBoulderSpeed[4] = {

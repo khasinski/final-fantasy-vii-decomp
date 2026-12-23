@@ -8,8 +8,7 @@ extern u8 g_SnowNoRunTimeText[];
 extern u8 g_SnowBestTimeText[];
 extern u8 g_SnowNoBestTimeText[];
 extern u8 g_SnowSpeedText[];
-extern SnowPicture g_SnowCoursePictures[];
-extern s16 g_SnowScoreLines[SNOW_LINES];
+extern s16 g_SnowScoreLines[SNOW_SCORE_LINES];
 extern u8 g_SnowRecordTitle[];
 extern u8 g_SnowRecordText[];
 extern u8 g_SnowNoRecordText[];
@@ -23,14 +22,14 @@ void SnowDrawTimes(SnowTime time, s16 x, s16 y) {
     SnowDrawText("\x1C", x, y, 0x808080);
     SnowDrawText(TEXT_BEST_TIME, x + SNOW_BEST_LABEL_X, y + 14, 0x808080);
     x += SNOW_TIMES_X;
-    if (g_SnowCourseIdx) {
+    if (g_SnowCourseChoice) {
         SnowWriteDigits(g_SnowRunTimeText, time.value, 0x10);
         SnowDrawText(g_SnowRunTimeText, x, y, 0x808080);
     } else {
         SnowDrawText(g_SnowNoRunTimeText, x, y, 0x808080);
     }
-    time = g_SnowBestTimes[g_SnowCourseIdx - 1];
-    if (g_SnowCourseIdx && time.value) {
+    time = g_SnowBestTimes[g_SnowCourseChoice - 1];
+    if (g_SnowCourseChoice && time.value) {
         SnowWriteDigits(g_SnowBestTimeText, time.value, '0');
         SnowDrawText(g_SnowBestTimeText, x, y + 14, 0x808080);
     } else {
@@ -189,9 +188,9 @@ void SnowDrawCoursePicture(s32 course) {
     g_SnowPrim = (u8*)(mode + 1);
 }
 
-u8* g_SnowScoreNames[SNOW_LINES] = {TEXT_TECHNIQUE, TEXT_TIME, TEXT_BALLOON, TEXT_TOTAL, TEXT_BEST};
+u8* g_SnowScoreNames[SNOW_SCORE_LINES] = {TEXT_TECHNIQUE, TEXT_TIME, TEXT_BALLOON, TEXT_TOTAL, TEXT_BEST};
 // SnowDrawScore writes the points into these.
-u8* g_SnowScoreTexts[SNOW_LINES] = {"  0/30", "  1/30", "  2/40", "  3/#", "  4/#"};
+u8* g_SnowScoreTexts[SNOW_SCORE_LINES] = {"  0/30", "  1/30", "  2/40", "  3/#", "  4/#"};
 
 // The points of the run. The lines appear one after the other.
 void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
@@ -204,13 +203,13 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
 
     if (frame >= 16) {
         panel->value = ((frame - 16) >> 4) + 1;
-        if (panel->value > SNOW_LINES) {
-            panel->value = SNOW_LINES;
+        if (panel->value > SNOW_SCORE_LINES) {
+            panel->value = SNOW_SCORE_LINES;
         }
         for (i = 0; i < panel->value; i++) {
             text = g_SnowScoreTexts[i];
-            if (i >= SNOW_BEST_LINE) {
-                points = g_SnowBestScores[g_SnowCourseIdx - 1];
+            if (i >= SNOW_SCORE_BEST) {
+                points = g_SnowBestScores[g_SnowCourseChoice - 1];
             } else {
                 points = g_SnowScore[i];
             }
@@ -229,7 +228,7 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
             }
         }
         for (i = 0; i < panel->value; i++) {
-            if (i == SNOW_TOTAL_LINE) {
+            if (i == SNOW_SCORE_TOTAL) {
                 level = (s16)g_SnowFrameCounter;
                 level &= 0x1F;
                 if (level > 16) {
@@ -259,7 +258,7 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
     }
 }
 
-u8* g_SnowRankNames[SNOW_LINES] = TEXT_RANKS;
+u8* g_SnowRankNames[SNOW_RANKS] = TEXT_RANKS;
 
 static inline u8* SnowFormatTime(u8* dst, u32 time) {
     dst[0] = (time >> 28) + '0';
@@ -283,8 +282,8 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
     u8* text;
 
     lines = (frame - 16) >> 2;
-    if (lines > SNOW_LINES) {
-        lines = SNOW_LINES;
+    if (lines > SNOW_RANKS) {
+        lines = SNOW_RANKS;
     }
     if (lines > 0) {
         level = (s16)g_SnowFrameCounter;

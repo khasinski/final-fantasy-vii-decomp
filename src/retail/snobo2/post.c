@@ -7,7 +7,7 @@ void SnowPostFallRight(SnowProp* prop);
 void SnowPost(SnowProp* prop);
 
 SnowPropInit g_SnowPostInit = SNOW_PROP(0xF4, 0, 0, SNOW_DRAW_G3, 0x40, 0xC0, 0xA0,
-                                        SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowPost);
+                                        SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPost);
 SnowPropInit g_SnowIcicleInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0, 0, 0,
                                           SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), NULL);
 

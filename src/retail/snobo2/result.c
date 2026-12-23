@@ -76,7 +76,7 @@ void SnowCalcRunScore(void) {
 
     time = g_SnowRunTime.value;
     seconds = SNOW_SECONDS(time);
-    score = (seconds - g_SnowParTimes[g_SnowCourseIdx - 1]) >> 1;
+    score = (seconds - g_SnowParTimes[g_SnowCourseChoice - 1]) >> 1;
     score = 30 - score;
     if (score > 30) {
         score = 30;
@@ -97,7 +97,7 @@ void SnowCalcRunScore(void) {
 // (in the first one on every course but one, in the international one only on the last course).
 #ifdef RETAIL_JP
 #define SNOW_RANK_LIMITS 9
-#define SNOW_RANK_PERFECT (g_SnowCourseIdx != 2 ? 9 : 0)
+#define SNOW_RANK_PERFECT (g_SnowCourseChoice != 2 ? 9 : 0)
 #define SNOW_RANK_GOOD 10
 #define SNOW_RANK_FAIR 11
 #define SNOW_RANK_POOR 8
@@ -149,7 +149,7 @@ s32 SnowGetRank(void) {
         value = g_SnowScore[SNOW_SCORE_TOTAL];
         if (value >= 100) {
 #ifdef SNOW_RANK_PERFECT_LAST
-            if (g_SnowCourseIdx == 3) {
+            if (g_SnowCourseChoice == 3) {
                 return SNOW_RANK_PERFECT_LAST;
             }
 #endif
@@ -164,7 +164,7 @@ s32 SnowGetRank(void) {
         return SNOW_RANK_POOR;
     }
     rows = g_SnowRankLimits - 1; // the courses count from 1
-    limit = rows[g_SnowCourseIdx];
+    limit = rows[g_SnowCourseChoice];
     value = g_SnowRunTime.value;
     for (rank = 0; value >= *limit; rank++) {
         limit++;

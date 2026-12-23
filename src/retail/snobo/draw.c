@@ -7,7 +7,7 @@
 #include <inline_o.h>
 
 // A tile whose last row is nearer than this is drawn in triangles, a farther one in quads.
-#define SNOW_NEAR 0x1000
+#define SNOW_NEAR_DEPTH 0x1000
 #define SNOW_LAST_ROW_MIDDLE (SNOW_TILE_VERTS - SNOW_ROW + SNOW_ROW / 2)
 // The first course tests only one bit, although it always passes 0.
 #ifdef SNOW_SECOND_COURSE
@@ -39,10 +39,6 @@ typedef union {
         u8 r, g, b, code;
     } rgb;
 } SnowPacked;
-
-#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-extern s16 g_SnowCheckered;
-#endif
 
 // The two colors of the squares on every course. The upper byte is the code of a flat triangle.
 u32 g_SnowCheckerColors[7][2] = {
@@ -102,9 +98,9 @@ void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
     work->riderSegment = g_SnowSegment;
     work->ot = g_SnowOt;
     work->prim = (u_long*)g_SnowPrim;
-    work->origin.x = g_SnowCamPos.x;
-    work->origin.y = g_SnowCamPos.y;
-    work->origin.z = g_SnowCamPos.z;
+    work->origin.x = g_SnowViewOrigin.x;
+    work->origin.y = g_SnowViewOrigin.y;
+    work->origin.z = g_SnowViewOrigin.z;
     segment = g_SnowSegment - behind;
     courseId = g_SnowCourseId;
     if (segment < 0) {
@@ -281,7 +277,7 @@ void SnowDrawTile(SnowDrawWork* work) {
     u32* polys;
 
     if (!SNOW_IS_CHECKERED(work)) {
-        if (work->u.sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR) {
+        if (work->u.sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR_DEPTH) {
             SnowShadedTriangle* prim = (SnowShadedTriangle*)work->prim;
 
             s32 a, b, c;

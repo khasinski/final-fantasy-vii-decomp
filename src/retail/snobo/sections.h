@@ -19,7 +19,6 @@ typedef struct {
 extern SnowPropInit g_SnowBalloon, g_SnowJumper, g_SnowMoogle, g_SnowSign, g_SnowRock, g_SnowSnowman, g_SnowPillar;
 extern SnowPropInit g_SnowArch, g_SnowTree, g_SnowSmallTree, g_SnowWalker, g_SnowPatrol, g_SnowRowFlag;
 extern s16 g_SnowArchModel;
-extern s16 g_SnowTotalScore;
 
 void SnowPropHitCheck(SnowProp* prop);
 void SnowPropJumpBob(SnowProp* prop);

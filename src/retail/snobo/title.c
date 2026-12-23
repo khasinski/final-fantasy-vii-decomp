@@ -10,8 +10,6 @@
 #endif
 #define SNOW_INTRO_FRAMES 256
 
-void SnowPullTrigger(s32 trigger);
-
 // Moves the camera around the waiting rider until the run starts.
 void SnowMainTitle(void) {
     s32 time;

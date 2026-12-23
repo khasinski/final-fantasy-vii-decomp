@@ -9,10 +9,10 @@ void SnowHopperThrown(SnowProp* prop);
 void SnowPropBalloonCollect(SnowProp* prop);
 
 SnowPropInit g_SnowHopperInit = SNOW_PROP(0, 0xE5, 0, SNOW_DRAW_G3, 0x40, 0x140, 0x100,
-                                          SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowHopperWait);
+                                          SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowHopperWait);
 SnowPropInit g_SnowBalloonInit =
     SNOW_PROP(0xB8, 0, 0, SNOW_DRAW_FT3, 0x88, 0xC0, 0,
-              SNOW_HITS(SNOW_HIT_PASS, SNOW_HIT_PASS, SNOW_HIT_PASS, SNOW_HIT_PASS), SnowPropBalloonCollect);
+              SNOW_HITS(SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS), SnowPropBalloonCollect);
 
 void SnowSpawnHopper(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {

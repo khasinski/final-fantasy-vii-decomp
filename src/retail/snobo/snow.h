@@ -23,7 +23,7 @@ enum {
     SNOW_STATE_TUMBLE_LEFT,
     SNOW_STATE_TUMBLE_RIGHT,
     SNOW_STATE_CRASH,
-    SNOW_STATE_FALL, // over the edge of the course
+    SNOW_STATE_FALL, // rolls over until the ride is slow, after a crash or over the edge of the course
     SNOW_STATE_CRASH_BACK,
     SNOW_STATE_DOWN, // after the crash
     SNOW_STATE_CRASH_FAST,
@@ -54,15 +54,17 @@ enum { SNOW_RIDER_CLOUD, SNOW_RIDER_TIFA, SNOW_RIDER_CID, SNOW_RIDER_COUNT };
 
 // Sounds with a use that is clear.
 enum {
-    SNOW_SFX_CRASH = 0xEF,
+    SNOW_SFX_SLIDE = 0xED, // the board on the snow
+    SNOW_SFX_JUMP = 0xEE,
+    SNOW_SFX_CRASH = 0xEF, // the rider hits the ground or the wall, also after a jump
     SNOW_SFX_PROP_HIT = 0xF0,
     SNOW_SFX_BALLOON = 0xF9,
+    SNOW_SFX_SLIDE_BARE = 0x105, // on ground that throws up no snow
     SNOW_SFX_KNOCK_AWAY = 0x10C, // a prop hit at speed flies off, or the rider leaves the course
+    SNOW_SFX_SLIDE_FALL = 0x10F, // the rider rolling over the snow
     SNOW_SFX_BUMP = 0x135,
     SNOW_SFX_TREE = 0x189,
-    SNOW_SFX_THUD = 0x1AB,
-    SNOW_SFX_SLIDE = 0xED, // the board on the snow
-    SNOW_SFX_SLIDE_BARE = 0x105, // on ground that throws up no snow
+    SNOW_SFX_THUD = 0x1AB
 };
 
 #define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
@@ -138,8 +140,11 @@ typedef struct {
 #define SNOW_SURFACE_NO_SPRAY 4
 #define SNOW_SURFACE_SLIPPERY 8
 
+#define SNOW_PAD_L2 1
+#define SNOW_PAD_R2 2
 #define SNOW_PAD_L1 4
 #define SNOW_PAD_R1 8
+#define SNOW_PAD_TRIANGLE 0x10
 #define SNOW_PAD_CIRCLE 0x20
 #define SNOW_PAD_CROSS 0x40
 #define SNOW_PAD_SQUARE 0x80
@@ -260,7 +265,8 @@ extern s16 g_SnowCrashCount;
 extern s16 g_SnowHitSection; // where a prop was hit last
 extern s16 g_SnowTrackYaw;
 extern SnowPoint g_SnowSectionOrigins[]; // of the segments of all courses
-extern SnowPoint g_SnowCamPos; // the origin of the current segment
+// What is drawn is relative to this point: the origin of the current segment, or the camera at the goal of the first game.
+extern SnowPoint g_SnowViewOrigin;
 extern MATRIX g_SnowCamMat;
 extern u32 g_SnowButtons;
 extern u32 g_SnowPressedButtons;
@@ -286,6 +292,7 @@ extern s16 g_SnowBalloonScore; // the same for the total, and on the second cour
 extern u16 g_SnowSpeedDigits;  // km/h for the display, with a decimal digit in every four bits
 extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
 extern s16 g_SnowGhostStyle; // the ghost to race, or whether to show one at all
+extern s16 g_SnowTotalScore;   // of the first game, see g_SnowScore for the second one
 extern s16 g_SnowRunScored;
 extern s16 g_SnowRunScoredCopy; // never read
 extern u8 g_SnowGoalReady;
@@ -311,6 +318,7 @@ s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void SnowMoveRider(void);
 s16 SnowStepAngle(s32 target, s32 current, s32 limit); // at most the limit nearer to the target
 void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles);
+void SnowPullTrigger(s32 trigger); // lets a script go on that waits for SNOW_TRIGGER_*
 void SnowResetScript(void);
 void SnowSavePosition(void);
 void SnowSpawnSpray(SnowRider* rider);
@@ -319,7 +327,7 @@ void SnowUpdateJump(SnowRider* rider);
 // The camera and the course.
 extern MATRIX g_SnowSegmentMatrix;
 extern s16 g_SnowCourseGoalSec[];
-extern s16 g_SnowCourseIdx; // from 1, 0 before the choice
+extern s16 g_SnowCourseChoice; // which course of the second game, from 1, 0 before the choice
 extern s16 g_SnowCurveAngle;
 void SnowFollowTrack(VECTOR* position, VECTOR* previous);
 void SnowLoadSegmentOrigin(void);
@@ -328,6 +336,7 @@ void SnowUpdateCameraAngles(void);
 
 // The screen.
 void SnowFillScreen(u32 color, u_long* ot);
+extern s16 g_SnowCheckered; // the choice of the player for the trials, not in the first release
 void SnowDrawSky(void);
 void SnowLoadTextures(void);
 void SnowSwapBuffers(void);
