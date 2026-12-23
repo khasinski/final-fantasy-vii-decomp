@@ -12,7 +12,10 @@
 // value used once stays. Storing clutBase + (i << 8) and tpageBase + (i << 8) directly and reading them back for u2 and
 // u3 gives all registers and the order without "row = i", but two loads too many.
 // Same result as this draft (2): the base first and the row added in a second statement, a struct or an array of words
-// for the primitive. Worse: clut += 0x100, all other orders of the six stores, all loop forms, coordinates in another
+// for the primitive, an inline function that stores one word and the word + 0x100. Three: the stores of u0 and u2 each
+// in a do while (0) of its own, order 0, 1, 2, 3. An inline function for all four words, the length through a variable,
+// other do while (0) blocks, an inner loop over the two rows and row += 0x100 are worse.
+// Worse: clut += 0x100, all other orders of the six stores, all loop forms, coordinates in another
 // order.
 #include "../../../src/retail/magic/hmoon.h"
 
