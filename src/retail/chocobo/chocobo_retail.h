@@ -252,18 +252,12 @@ typedef struct {
     s16 column;
     s16 row;
 } ChocoboBetPair;
-// Members of structures: the code reads them again after it writes to a racer.
+// A member of a structure: the code reads it again after it writes to a racer.
 typedef struct {
     s32 value;
 } ChocoboSegmentCount;
 
-typedef struct {
-    ChocoboTrackSegment* entries;
-} ChocoboSegmentTable;
 
-typedef struct {
-    s32 ground; // Height of the course under the focused racer, smoothed.
-} ChocoboCameraHeight;
 
 extern s32 g_ChocoboPreviewPitch;
 extern s32 g_ChocoboPreviewYaw;
@@ -282,9 +276,7 @@ extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
 extern FieldModelData* g_ChocoboModelData;
 extern s32 g_ChocoboCanSkip;
 extern s32 g_ChocoboLastRacerId;
-extern ChocoboSegmentTable g_ChocoboSegmentTable;
-// The original loads the table through its address, so writes to a racer do not reload it.
-#define g_ChocoboSegments (*&g_ChocoboSegmentTable.entries)
+extern ChocoboTrackSegment* g_ChocoboSegments;
 extern s32 g_ChocoboFadeAlpha;
 extern MATRIX g_ChocoboWorldMatrix;
 extern s32 g_ChocoboRacerVisible[6];
@@ -302,15 +294,16 @@ extern s32 g_ChocoboFinalSpurt; // Set when a racer spurts. No code reads it.
 extern s32 g_ChocoboFinishTime; // Grows by the number of racers that stand still after the finish.
 extern s32 g_ChocoboEventIndex;
 extern ChocoboTrackEvent g_ChocoboEvent;
-extern s16 g_ChocoboVblank;
 extern ChocoboGpuBuffer* g_ChocoboCurBuf;
 extern ChocoboGpuBuffer g_ChocoboBuffers[2];
 extern s32 g_ChocoboDrawCount; // Models in g_ChocoboDrawQueue.
 extern s32 g_ChocoboLastVisibleSegment;
 extern s32 g_ChocoboSelectedRacer;
 extern s32 g_ChocoboEventRacer;
+// Display lines since the last frame, before and after the wait for the GPU, and at the start of the next frame.
 extern s16 g_ChocoboDrawStart;
 extern s16 g_ChocoboDrawEnd;
+extern s16 g_ChocoboVblank;
 extern s32 g_ChocoboRaceClass; // C to S
 extern s16 g_ChocoboQueuedEvent;
 extern s32 g_ChocoboRaceStarted; // Set on frame 60.
@@ -330,14 +323,14 @@ extern s32 g_ChocoboPrimCount;
 extern s16 g_ChocoboQueuedRacer;
 extern s32 g_ChocoboEventPending;
 extern s32 g_ChocoboSnapCamera;
-extern ChocoboCameraHeight g_ChocoboCameraHeight;
+extern s32 g_ChocoboCameraGround; // Height of the course under the focus racer, smoothed.
 extern s32 g_ChocoboFinishCameraRacer;
 extern SVECTOR g_ChocoboEye;
 extern SVECTOR g_ChocoboTarget;
 extern SVECTOR g_ChocoboEyeGoal;
 extern SVECTOR g_ChocoboTargetGoal;
-extern s32 g_ChocoboBetState;
-extern s32 g_ChocoboRaceActive;
+extern s32 g_ChocoboBetState; // Cleared before the race. No code reads it.
+extern s32 g_ChocoboChaseCamera; // Index of the chase camera; always 1.
 extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
 
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
@@ -439,6 +432,7 @@ typedef struct {
 
 extern ChocoboClassSpeed g_ChocoboClassSpeeds[4];
 extern u8 g_ChocoboTeiohName[8];
+// Cleared before the race. No code reads them.
 extern s16 g_ChocoboState0;
 extern s16 g_ChocoboState1;
 extern s16 g_ChocoboState2;

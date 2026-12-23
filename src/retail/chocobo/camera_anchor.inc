@@ -3,7 +3,7 @@
 #include "chocobo_retail.h"
 
 static inline void SmoothGround(s32 y) {
-    g_ChocoboCameraHeight.ground = (g_ChocoboCameraHeight.ground * 7 + y) / 8;
+    g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8;
 }
 
 static inline void AdvanceLane(Chocobo* c, s32 id, VECTOR* next) {
@@ -38,7 +38,6 @@ void ChocoboUpdateRacerAi(s32 mode) {
     s32 last;
     s32 id;
     s32 trigger;
-    Chocobo* focus;
 
     seg = &g_ChocoboSegments[c->nextSegment];
     side.vx = seg->p1.vx - seg->p0.vx;
@@ -121,10 +120,9 @@ void ChocoboUpdateRacerAi(s32 mode) {
     c->pos.vy = (c->smoothPos.vy + i) / 2;
     c->smoothPos.vy = c->pos.vy;
     if (mode && g_ChocoboRaceStarted) {
-        focus = &g_ChocoboRacers[g_ChocoboFocusRacer];
-        id = focus->segment - c->segment;
-        c->speed = focus->speed;
-        if (!focus->finished) {
+        id = g_ChocoboRacers[g_ChocoboFocusRacer].segment - c->segment;
+        c->speed = g_ChocoboRacers[g_ChocoboFocusRacer].speed;
+        if (!g_ChocoboRacers[g_ChocoboFocusRacer].finished) {
             if (id <= 0) {
                 c->speed = 0;
             } else if (id > 2) {

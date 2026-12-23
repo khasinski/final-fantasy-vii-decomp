@@ -43,7 +43,7 @@ void ChocoboRaceInit(void) {
     g_ChocoboRaceTime = 0;
     g_ChocoboFinishTime = 0;
     g_ChocoboRaceStarted = 0;
-    g_ChocoboRaceActive = 1;
+    g_ChocoboChaseCamera = 1;
     g_ChocoboSelectedRacer = -1;
     g_ChocoboFinalSpurt = 0;
     g_ChocoboFinishCameraRacer = -1;
