@@ -5,24 +5,33 @@
 void MagicSpawnMoon(s32 target, s32 caster) {
     MagicSleepEffect* effect;
     MagicSleepEffect* sparks;
-    s16 step;
-    s32 rise;
     SVECTOR unused;
+    s16 a;
+    s32 b;
+    s32 c;
+    s32 growth;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMoon)];
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     effect->spin = effect->angle = 0;
     effect->pos.vy -= effect->pos.vy >> 1;
-    effect->radius = g_BattleModels[target].collisionRadius * 2;
+    effect->radius = (u16)g_BattleModels[target].collisionRadius * 2;
     if (effect->radius > 1900) {
         effect->radius = 1900;
     }
-    step = effect->radius / 38;
-    effect->radiusStep = MAX(step, 1);
-    rise = -(effect->pos.vy * 3 / 55);
-    effect->rise = MAX(rise, 22);
-    effect->size = 0x400;
+    a = effect->radius / 38;
+    b = a;
+    if (a < 1) {
+        b = 1;
+    }
+    effect->radiusStep = b;
+    b = c = -(effect->pos.vy * 3 / 55);
+    /*B*/if (b < 22) {
+        b = 22;
+    }
+    effect->rise = b;
     effect->growth = 188;
+    effect->size = 0x400;
     effect->target = target;
     sparks = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
     sparks->pos = effect->pos;

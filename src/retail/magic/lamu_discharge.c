@@ -9,6 +9,8 @@ void MagicDrawDischarge(void) {
     s32 frame = effect->frame;
     s32 size;
     s32 color;
+    s32 redBlue;
+    s32 green;
 
     if (frame < 10) {
         color = 0x3200FFFF;
@@ -16,7 +18,9 @@ void MagicDrawDischarge(void) {
     } else if ((frame -= 10) < 5) {
         size = 0x2000;
         color = frame * -255 / 5 + 255;
-        color = (color | 0x32000000) | (color << 8);
+        green = color << 8;
+        redBlue = color | 0x32000000;
+        color = green | redBlue;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;

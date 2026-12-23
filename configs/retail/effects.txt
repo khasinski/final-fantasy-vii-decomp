@@ -118,7 +118,7 @@ ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
 jaki dispatch_data follow jaki jaki_start
 jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach jammer_update
-jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff
+jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff jammer2_start
 jibaku1 flip impact jibaku1
 jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray jibaku2_start
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
@@ -135,7 +135,7 @@ kama2 endpoints_6 flip kama2 kama2_sickle kama_puff kama_start sequence_kama
 kien flip sequence_kama kien_slash kien_blade kien_start kien
 kinzan dispatch flip path kinzan kinzan_start
 knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite knights_unit knights_sparkle knights_ember knights_bone_pos knights_orb knights_spawn_model knights_step_skeleton knights_impact_sparks knights_ramp knights_slash_ring kujata_ground_wave sprite_tile knights_ground_height knights_draw_tinted knights_ring_tick
-kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start
+kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start kona_ring kona_thread
 konoha dispatch flip konoha
 korosi dispatch geometry select korosi
 koudan1 dispatch flip sequence_koudan shot shot_update
@@ -143,7 +143,7 @@ koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple shot
 kujata camera dispatch_data duration ease model_prims script shake sprite kujata_color_lerp kujata_spawn_meteors kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start kujata_far_fade kujata_spawn_wave
 kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
-lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
+lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm lamu_discharge
 lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_burst lasboss_wave lasboss_start lasboss_reset
 lasboss2 dispatch flip lasboss2 lasboss2_star lasboss2_sequence
 laser dispatch flip_large launch_1 laser
@@ -159,7 +159,7 @@ magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
 matra dispatch geometry select_matra matra_blast matra
 mdance dispatch_data select mdance
 meikyo dispatch_data flip meikyo
-mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff
+mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff mgbeam_start
 minimam dispatch select minimam
 missile dispatch endpoints_9 flip impact missile_start missile
 mizu dispatch endpoints_8 flip mizu mizu_start
@@ -168,7 +168,7 @@ mod dispatch_data flip launch mod mod_update mod_attach mod_puffs
 mrain comet_burst_small dispatch_data geometry select wrap_ring wrap_pillar meteor meteor_rain
 mytyg dispatch select mytyg
 nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_start nadare_wave
-nanntoka dispatch select nanntoka_flash nanntoka_scene nanntoka_start nanntoka_clear nanntoka_copy_screen
+nanntoka dispatch select nanntoka_flash nanntoka_scene nanntoka_start nanntoka_clear nanntoka_copy_screen nanntoka_band
 napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
 netsu dispatch flip heat heat_orb heat_wave impact
 night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start trail wrap_cylinder
@@ -187,7 +187,7 @@ punch fist fist_launch fist_start flip fist_update
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
 quasar dispatch flip impact_exact quasar quasar_start quasar_storm
-queig dispatch select queig_rock queig_dust queig
+queig dispatch select queig_rock queig_dust queig queig_draw queig_draw_all
 queik dispatch select queik queik_start
 queir dispatch select queir_ground queir
 raise select raise
