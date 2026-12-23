@@ -37,6 +37,10 @@ SnowCurve g_SnowCurves[SNOW_CURVE_COUNT] = {
 // A quarter turn. The code takes it for a MATRIX and uses only the rotation.
 s16 g_SnowModelMatrix[3][3] = {{0, 0, 4096}, {0, 4096, 0}, {-4096, 0, 0}};
 
+#ifdef SNOW_VARIABLE_POSE // the game with three riders has it here
+u8 g_SnowShadowVisible = 0;
+#endif
+
 #define CLOUD(pose) SNOW_CLOUD_POSE_##pose
 #ifdef RETAIL_JP
 #define BY_RELEASE(first, later) first
@@ -225,7 +229,9 @@ SnowCommand g_SnowScripts[SNOW_SCRIPT_STATES][SNOW_SCRIPT_LENGTH] = {
     },
 };
 
+#ifndef SNOW_VARIABLE_POSE
 u8 g_SnowShadowVisible = 0;
+#endif
 
 SnowRider g_SnowRider = {
     0, 0, 0, 0, 0, {0}, 0, 0, 0, 0, 0, 0, 0, 0, // up to pad20
