@@ -22,7 +22,7 @@ void SubStartCameraPreset(s32 idx) {
 
     preset = &g_SubCamPresets[idx];
     g_SubCamInterp.srcRot.vx = src;
-    dst = preset->rx;
+    dst = preset->rot.vx;
     g_SubCamInterp.dstRot.vx = dst;
     diff = ((dst + SUB_CIRCLE) & 0xFFF) - ((src + SUB_CIRCLE) & 0xFFF);
     SUB_WRAP_ANGLE(diff);
@@ -30,7 +30,7 @@ void SubStartCameraPreset(s32 idx) {
 
     src = g_SubPlayer.camRot.vy;
     g_SubCamInterp.srcRot.vy = src;
-    dst = preset->ry;
+    dst = preset->rot.vy;
     g_SubCamInterp.dstRot.vy = dst;
     diff = ((dst + SUB_CIRCLE) & 0xFFF) - ((src + SUB_CIRCLE) & 0xFFF);
     SUB_WRAP_ANGLE(diff);
@@ -38,7 +38,7 @@ void SubStartCameraPreset(s32 idx) {
 
     src = g_SubPlayer.camRot.vz;
     g_SubCamInterp.srcRot.vz = src;
-    dst = preset->rz;
+    dst = preset->rot.vz;
     g_SubCamInterp.dstRot.vz = dst;
     diff = ((dst + SUB_CIRCLE) & 0xFFF) - ((src + SUB_CIRCLE) & 0xFFF);
     SUB_WRAP_ANGLE(diff);
