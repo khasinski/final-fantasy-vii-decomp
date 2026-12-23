@@ -89,8 +89,6 @@ src/retail/jet/jet_collide.c
 src/retail/chocobo/palettes.c
 src/retail/chocobo/palettes_jp.c
 src/retail/chocobo/racer_colors.c
-reference/ff7-decomp/src/battle/batini.c
-reference/ff7-decomp/src/battle/batres.c
 reference/ff7-decomp/src/battle/battle.c
 reference/ff7-decomp/src/battle/battle1.c
 reference/ff7-decomp/src/battle/battle2.c
@@ -188,6 +186,7 @@ src/PREVIEWS/main/padwork.c
 src/PREVIEWS/main/swirl.c
 src/PREVIEWS/main/unzip.c
 src/PREVIEWS/main/yamada.c
+src/retail/brom/brom.c
 src/PREVIEWS/overlays/brom/brom.c
 src/PREVIEWS/overlays/dschange/dschange.c
 src/PREVIEWS/overlays/ending/ending.c
