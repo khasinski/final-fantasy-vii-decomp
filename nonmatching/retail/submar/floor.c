@@ -1,12 +1,23 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3780 bytes,
-// 270 lines, 55 without the registers. The original loads the places in v with lh and all other signed halfwords of the
+// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3784 bytes,
+// 237 lines, 54 without the registers. The original loads the places in v with lh and all other signed halfwords of the
 // scratchpad with lhu and two shifts; sea_draw.c says why the lh are taken for assembly macros of the original.
-// FORCE_ADDR, FORCE_MEM, CC1=2.6.3 and the address as a macro in place of w are not better.
+// What is known:
+// - In the second loop the loads of v are between the calculations in an order that gives no wait for a load, but no
+//   scheduler crosses them: with one macro for each load, in the order below, the order of the target comes out.
+// - The first loop of the target keeps g_SubMapCells in t5 and the address of lightDir in t4, set before both loops. cc1
+//   moves them out when the loop has fewer instructions: with "dir" set at the top of the block in both loops, and one
+//   asm for the three results of gte_readmac, it did (3808 bytes, but more registers differ). So which GTE macros are
+//   one asm, and which are several, decides about this.
+// - The target loads w->height again (0x22cc), so the height must not be in a variable that lives over a branch.
+// - "do {} while (0)" around parts of a macro solved the rest of sea_draw.c (order and registers); not tried here.
+// - FORCE_ADDR, FORCE_MEM, CC1=2.6.3 and the address as a macro in place of w are not better.
 
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
 
+#define gte_ldir_m(x, y, z)                                                                        \
+    __asm__ volatile("mtc2 %0,$9; mtc2 %1,$10; mtc2 %2,$11" : : "r"(x), "r"(y), "r"(z))
 #define gte_gpf0() __asm__ volatile("nop; nop; .word 0x4B90003D")
 // Commands for registers that are ready long ago, and moves that the compiler gives the addresses.
 #define gte_nop() __asm__ volatile("nop")
@@ -96,8 +107,8 @@ POLY_F4* SubDrawFloor(void) {
     s32 z;
     POLY_F4* poly;
     SubMapCell* cell;
-    s32 cx;
-    s32 cz;
+    s16 cx;
+    s16 cz;
     u16 height;
     s16 z0;
     s16 z1;
@@ -147,13 +158,11 @@ POLY_F4* SubDrawFloor(void) {
     }
 
     {
-        s32 r;
-        s32 g;
-        s32 b;
+        s32 b = 0;
+        s32 rg = 0;
 
-        r = g = b = 0;
-        gte_ctc2(r, 13);
-        gte_ctc2(g, 14);
+        gte_ctc2(rg, 13);
+        gte_ctc2(rg, 14);
         gte_ctc2(b, 15);
     }
     for (z = w->zMax; z >= w->zMin; z--) {
@@ -253,7 +262,7 @@ POLY_F4* SubDrawFloor(void) {
                     continue;
                 }
                 gte_ldv0_m(&w->v[3]);
-                gte_ldv1(dir);
+                gte_ldv1(&w->lightDir);
                 gte_readopz(flag);
                 gte_rtps_b();
                 if (flag <= 0) {
@@ -288,7 +297,7 @@ POLY_F4* SubDrawFloor(void) {
                     light = g_SubLightFalloff[light] * (far - w->dist) / far;
                 }
                 if (light > 0) {
-                    gte_ldir(r, g, b);
+                    gte_ldir_m(r, g, b);
                     gte_mtc2(light, 8);
                     gte_gpf0();
                     gte_nop();
@@ -580,7 +589,7 @@ POLY_F4* SubDrawFloor(void) {
                         light = g_SubLightFalloff[light] * (g_SubLightFar - w->dist) / w->lightFar;
                     }
                     if (light > 0) {
-                        gte_ldir(r, g, b);
+                        gte_ldir_m(r, g, b);
                         gte_mtc2(light, 8);
                         gte_gpf0();
                         gte_readmac(r, g, b);
