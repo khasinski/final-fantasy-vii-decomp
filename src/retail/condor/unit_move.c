@@ -88,6 +88,8 @@ static inline s16 CondorTrySide(CondorUnit* unit, s32 turn) {
     return CondorFindNeighborNav(unit);
 }
 
+// Tries both sides, further and further from the way that it goes. The result is the triangle that it
+// found, 0 for none.
 s16 CondorTurnAside(CondorUnit* unit) {
     s16 tri;
 

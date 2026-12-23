@@ -73,7 +73,7 @@ s32 CondorUpdateAllUnits(void) {
                 if (unit->deadTimer != 0xFF) {
                     unit->deadTimer -= 2;
                     if (unit->deadTimer == 0) {
-                        unit->deadTimer = 0;
+                        unit->deadTimer = 0; // it is already
                         unit->flags = 0;
                         g_CondorDyingIdx = -1;
                         g_CondorDyingActive = 0;
@@ -135,6 +135,7 @@ s32 CondorUpdateAllUnits(void) {
     }
 }
 
+// Counts down until the unit can be hurt again.
 void CondorUpdateHitFlash(CondorUnit* unit) {
     if (unit->hitTimer != 0) {
         unit->hitTimer--;
@@ -148,6 +149,7 @@ void CondorUpdateHitFlash(CondorUnit* unit) {
     }
 }
 
+// Gives a unit some of its points back and shows how many.
 void CondorHealUnit(CondorUnit* unit) {
     s16 amount;
     s16 slot;

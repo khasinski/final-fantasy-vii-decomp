@@ -129,7 +129,7 @@ void CondorUpdateRing(void) {
         if (g_CondorRingKinds[place] != 9 && (u32)g_CondorFunds >= g_CondorUnitCost) {
             CondorClearRing();
             if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-                g_CondorUploadTextId = 12;
+                g_CondorUploadTextId = CONDOR_TEXT_PLACING;
             }
             CondorSpawnAllyUnit(g_CondorRingKinds[place]);
             CondorUpdateUnitCounts();
@@ -141,7 +141,7 @@ void CondorUpdateRing(void) {
         CondorPlayMenuSound(4);
         CondorClearRing();
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            g_CondorUploadTextId = 12;
+            g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         }
         CondorStartPhase(CONDOR_LIGHT_FULL);
         g_CondorPauseFlag = 0;

@@ -138,7 +138,7 @@ s16 CondorDuel(s32 index, s32 other) {
                         CondorDrawUnitHpText();
                         g_CondorCurUnit = -1;
                     }
-                    CondorShowNotice(CONDOR_NOTICE_BEATEN, 10, unit - g_CondorUnits);
+                    CondorShowNotice(CONDOR_NOTICE_BEATEN, CONDOR_TEXT_BEATEN, unit - g_CondorUnits);
                 }
                 if (target == &g_CondorUnits[unit->owner]) {
                     unit->owner = 0xFF;

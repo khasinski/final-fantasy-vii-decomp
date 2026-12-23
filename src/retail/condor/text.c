@@ -69,6 +69,7 @@ static inline void CondorCopyDigit(u8 digit, u8 column) {
     }
 }
 
+// Uploads the numbers of soldiers and of enemies.
 void CondorUpdateUnitCounts(void) {
     u8 digits[2];
     s32 i;
@@ -317,7 +318,7 @@ static inline void CondorCopyInfoGlyph(u8 glyph, u8 column, u8 width) {
     if (glyph != 0xFF) {
         src = glyph;
         if (src >= 0x80) {
-            src |= 0x80;
+            src |= 0x80; // no change, the place for the word after a sum of money
         }
         for (row = 0; row < 8; row++) {
             g_CondorImage[column + row * width] = CONDOR_DIGITS[row][src];
@@ -333,8 +334,8 @@ void CondorDrawKindInfo(s16 type) {
     s32 i;
 
     CondorUploadImage(&g_CondorPortraitRect,
-                      (u32*)CONDOR_PORTRAITS + (u16)(portraits[type * 2] * 2 | portraits[type * 2 + 1] << 9), 0x3C0, 0xC0,
-                      64, 32);
+                      (u32*)CONDOR_PORTRAITS + (u16)(portraits[type * 2] * 2 | portraits[type * 2 + 1] << 9), 0x3C0,
+                      0xC0, 64, 32);
     DrawSync(0);
     for (i = 0; i < 0x200; i++) {
         g_CondorImage[i] = 0;

@@ -7,6 +7,7 @@
 void CondorFileLoaded(void) {
 }
 
+// Stops the sounds and the battle for its last banner.
 void CondorStopBattleSfx(void) {
     CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL1);
     CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL2);
@@ -26,7 +27,7 @@ void CondorStartDefeat(void) {
     u8* file;
 
     CondorStopBattleSfx();
-    g_CondorUploadTextId = 7;
+    g_CondorUploadTextId = CONDOR_TEXT_DEFEAT;
     if (g_CondorStageId == 6) {
         file = (u8*)CONDOR_SOUNDS;
         offset = CondorAlign(((u32*)CONDOR_SOUNDS)[CONDOR_MUSIC_LAST_DEFEAT]);
@@ -41,6 +42,7 @@ void CondorStartDefeat(void) {
     g_CondorSubMode = CONDOR_MODE_DEFEAT;
 }
 
+// Uploads what has changed, shows the frame that was drawn and prepares the next one.
 void CondorSwapFrame(void) {
     s16 textId;
 
@@ -62,7 +64,7 @@ void CondorSwapFrame(void) {
         if (textId < 16) {
             LoadImage(&g_CondorUploadRect, (u32*)((s32)CONDOR_TEXTS + (textId << 11)));
         } else {
-            LoadImage(&g_CondorUploadRect, (u32*)(0x801A0040 | ((textId & 0xF) << 11)));
+            LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_MORE_TEXTS | ((textId & 0xF) << 11)));
         }
         g_CondorUploadTextId = CONDOR_NO_TEXT;
     }
@@ -75,7 +77,8 @@ void CondorSwapFrame(void) {
     PutDispEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].disp : &g_CondorBuffers[1].disp);
 
     if (g_CondorDebugMode == 2 || g_CondorSubMode == CONDOR_MODE_PICTURE) {
-        ClearImage((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw.clip : &g_CondorBuffers[1].draw.clip, 0, 0, 0x30);
+        ClearImage((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw.clip : &g_CondorBuffers[1].draw.clip, 0, 0,
+                   0x30);
     }
 
     DrawOTag(g_CondorDrawBuf->ot + 0xFFF);
@@ -168,7 +171,7 @@ void CondorUpdateFrame(void) {
                 CondorStopBattleSfx();
                 file = (u8*)CONDOR_SOUNDS;
                 offset = *(u32*)(CONDOR_SOUNDS + CONDOR_MUSIC_VICTORY * 4);
-                g_CondorUploadTextId = 2;
+                g_CondorUploadTextId = CONDOR_TEXT_VICTORY;
                 if (offset & 3) {
                     offset &= ~3;
                     offset += 4;

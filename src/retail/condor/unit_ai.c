@@ -10,7 +10,7 @@ static inline void CondorTurnTo(CondorUnit* unit, CondorUnit* other) {
     CondorStartLine(unit->pos.vx, unit->pos.vy, other->pos.vx, other->pos.vy);
     unit->vel.vx = g_CondorLineStepX;
     unit->vel.vy = g_CondorLineStepY;
-    unit->dir = CondorDirToAngle(&unit->vel.vx);
+    unit->dir = CondorDirToAngle(&unit->vel);
 }
 
 // Starts a fight if the unit has walked into one of the other side.
@@ -54,7 +54,7 @@ void CondorCheckMeleeStart(CondorUnit* unit, s32 index) {
             hit = other - g_CondorUnits;
         }
         if (known == 0) {
-            CondorShowNotice(CONDOR_NOTICE_FIGHT, 0, hit);
+            CondorShowNotice(CONDOR_NOTICE_FIGHT, CONDOR_TEXT_FIGHT, hit);
         }
     }
 }

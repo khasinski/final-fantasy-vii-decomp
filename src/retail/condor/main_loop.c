@@ -113,7 +113,7 @@ void CondorRunFrame(s16 input) {
             CondorPlayBattleMusic(file);
         }
         AkaoExec();
-        g_CondorUploadTextId = 12;
+        g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         break;
     case CONDOR_START_BATTLE: // the battle, with the units that were placed
         CondorStopScreen();

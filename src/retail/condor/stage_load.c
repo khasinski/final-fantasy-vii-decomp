@@ -5,6 +5,7 @@
 
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
 
+// The original extends the sign by hand although the value has it already.
 static inline s32 CondorMapCoord(s16 v) {
     s32 w;
 
@@ -54,7 +55,7 @@ static inline s32 CondorMax3(s16 a, s16 b, s16 c) {
     return r;
 }
 
-// The box around a triangle on the map.
+// The box around a triangle on the map. The unused variables are in the original too.
 void CondorSetNavBounds(CondorNavTri* tri) {
     MATRIX unusedMatrix[2];
     VECTOR unusedVector;
@@ -90,7 +91,7 @@ static inline u8* CondorFilePart(s32 offset) {
     return (u8*)(CondorAlign(offset) + CONDOR_FILE);
 }
 
-// Loads what is the same in every battle and sets up the camera.
+// Loads the pictures and the sounds, and sets up the camera.
 void CondorLoadStageAssets(s32 x, s32 y, s32 unused) {
     g_CondorPadHeld = 0;
     InitGeom();
@@ -119,10 +120,10 @@ void CondorLoadStageAssets(s32 x, s32 y, s32 unused) {
     CondorLoadTimImage(g_CondorFileOffsets[5], 896, 0, 896, 240);
     CondorLoadTimImage(g_CondorFileOffsets[6], 960, 0, 960, 240);
     CondorLoadTimImage(g_CondorFileOffsets[7], 832, 0, 832, 240);
-    bcopy(CondorFilePart(g_CondorFileOffsets[8]), (u8*)0x80190000, 0x8000);
-    bcopy(CondorFilePart(g_CondorFileOffsets[9]), (u8*)0x80198000, 0x8000);
-    bcopy(CondorFilePart(g_CondorFileOffsets[10]), (u8*)0x801A0000, 0x8000);
-    bcopy(CondorFilePart(g_CondorFileOffsets[11]), (u8*)0x801A8000, 0x8000);
+    bcopy(CondorFilePart(g_CondorFileOffsets[8]), (u8*)CONDOR_TEXT_FILE, 0x8000);
+    bcopy(CondorFilePart(g_CondorFileOffsets[9]), (u8*)CONDOR_DIGIT_FILE, 0x8000);
+    bcopy(CondorFilePart(g_CondorFileOffsets[10]), (u8*)CONDOR_MORE_TEXT_FILE, 0x8000);
+    bcopy(CondorFilePart(g_CondorFileOffsets[11]), (u8*)CONDOR_PORTRAIT_FILE, 0x8000);
 }
 
 #ifdef CONDOR_WIDE_TEXT

@@ -99,7 +99,7 @@ void CondorUpdateConfirmMenu(void) {
             CondorStartPhase(CONDOR_LIGHT_FULL);
             g_CondorSubMode = CONDOR_MODE_BATTLE;
             g_CondorPauseFlag = 0;
-            g_CondorUploadTextId = 12;
+            g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         }
     }
 
@@ -108,7 +108,7 @@ void CondorUpdateConfirmMenu(void) {
         CondorStartPhase(CONDOR_LIGHT_FULL);
         g_CondorSubMode = CONDOR_MODE_BATTLE;
         g_CondorPauseFlag = 0;
-        g_CondorUploadTextId = 12;
+        g_CondorUploadTextId = CONDOR_TEXT_PLACING;
     }
 
     if (g_CondorPadPressed & PADLup) {
@@ -138,6 +138,7 @@ static inline void CondorSpeedUpCursor(void) {
     }
 }
 
+// Goes on with the notice, or with the search for a unit, when the cursor has arrived.
 s16 CondorMoveCursorToUnit(void) {
     s32 i;
 
@@ -169,6 +170,7 @@ s16 CondorMoveCursorToUnit(void) {
     return 0;
 }
 
+// Brings the cursor back from the goal of an order.
 s16 CondorMoveCursorToOrder(void) {
     s32 i;
 
@@ -206,7 +208,8 @@ s16 CondorUpdateStageIntro(void) {
     if (g_CondorIntroStep == 0) {
         if (g_CondorMapLight < 0x80) {
             for (i = 0; i < CONDOR_TILES; i++) {
-                setRGB0(&g_CondorBuffers[g_CondorBufIdx].tiles[i], g_CondorMapLight, g_CondorMapLight, g_CondorMapLight);
+                setRGB0(&g_CondorBuffers[g_CondorBufIdx].tiles[i], g_CondorMapLight, g_CondorMapLight,
+                        g_CondorMapLight);
             }
             g_CondorMapLight += 2;
         } else {
@@ -348,7 +351,7 @@ void CondorUpdateSubMode(void) {
             g_CondorSubMode = CONDOR_MODE_BATTLE;
         }
         break;
-    case 1:
+    case 1: // nothing sets it
         g_CondorSubMode = CONDOR_MODE_BATTLE;
         break;
     }

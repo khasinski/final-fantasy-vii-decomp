@@ -3,12 +3,12 @@
 
 #include "condor.h"
 
-// Stops the battle and shows a menu about a unit.
-static inline void CondorShowNotice(s32 kind, s16 title, s16 index) {
+// Stops the battle and tells the player something about a unit.
+static inline void CondorShowNotice(s32 kind, s16 text, s16 index) {
     g_CondorNotice = kind;
     g_CondorIntroStep = 0;
     g_CondorNextCurUnit = index;
-    g_CondorUploadTextId = title;
+    g_CondorUploadTextId = text;
     CondorUploadName(g_CondorUnits[index].type, index);
 #ifndef RETAIL_JP // the first version keeps the cursor where it was
     g_CondorMenuCursor = 0;

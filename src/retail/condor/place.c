@@ -211,7 +211,7 @@ s32 CondorSpawnAllyUnit(u8 type) {
             shown->flags = 0;
         }
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            g_CondorUploadTextId = 12;
+            g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         }
         g_CondorSubMode = CONDOR_MODE_BATTLE;
     }
@@ -246,7 +246,7 @@ static inline void CondorEndAim(void) {
     g_CondorPauseFlag = 0;
 }
 
-// Turns a soldier that was just placed. Circle takes it back, with its cost.
+// Turns a machine that was just placed. The cross button takes it back, with its cost.
 void CondorUpdatePlaceAim(void) {
     CondorUnit* unit;
     u16 type;
@@ -275,7 +275,7 @@ void CondorUpdatePlaceAim(void) {
     }
 }
 
-// Turns a soldier that stands there already.
+// Turns a machine that stands there already. The cross button turns it back.
 void CondorUpdateRotateAim(void) {
     CondorUnit* unit;
     u16 angle;
@@ -298,6 +298,7 @@ void CondorUpdateRotateAim(void) {
     }
 }
 
+// Sends the current unit away.
 void CondorRemoveSelectedUnit(void) {
     g_CondorUnits[g_CondorCurUnit].deadTimer = 0xFF;
     g_CondorAllyCount--;

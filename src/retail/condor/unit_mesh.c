@@ -43,9 +43,11 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
             poly->g0 = poly->b0 = poly->g1 = poly->b1 = poly->g2 = poly->b2 = 0;
         } else {
             tri->polys[0].r0 = tri->polys[0].r1 = tri->polys[0].r2 = 0x40;
-            tri->polys[0].g0 = tri->polys[0].b0 = tri->polys[0].g1 = tri->polys[0].b1 = tri->polys[0].g2 = tri->polys[0].b2 = 0;
+            tri->polys[0].g0 = tri->polys[0].b0 = tri->polys[0].g1 = tri->polys[0].b1 = tri->polys[0].g2 =
+                tri->polys[0].b2 = 0;
             tri->polys[1].r0 = tri->polys[1].r1 = tri->polys[1].r2 = 0x40;
-            tri->polys[1].g0 = tri->polys[1].b0 = tri->polys[1].g1 = tri->polys[1].b1 = tri->polys[1].g2 = tri->polys[1].b2 = 0;
+            tri->polys[1].g0 = tri->polys[1].b0 = tri->polys[1].g1 = tri->polys[1].b1 = tri->polys[1].g2 =
+                tri->polys[1].b2 = 0;
         }
         vert = &verts[shape->v0];
         CONDOR_COPY_VERT(&tri->verts[0], vert);

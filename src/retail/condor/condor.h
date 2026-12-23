@@ -192,6 +192,17 @@ enum CondorResult {
 // g_CondorNotice
 enum CondorNotice { CONDOR_NOTICE_FIGHT = 1, CONDOR_NOTICE_ARRIVED = 4, CONDOR_NOTICE_BEATEN = 11 };
 
+// The texts for the banner.
+enum CondorText {
+    CONDOR_TEXT_FIGHT = 0,
+    CONDOR_TEXT_START = 1,
+    CONDOR_TEXT_VICTORY = 2,
+    CONDOR_TEXT_ARRIVED = 3,
+    CONDOR_TEXT_DEFEAT = 7,
+    CONDOR_TEXT_BEATEN = 10,
+    CONDOR_TEXT_PLACING = 12
+};
+
 // The light of the map, in g_CondorPhase and g_CondorNextPhase.
 enum CondorLight {
     CONDOR_LIGHT_FULL = 1,
@@ -914,12 +925,17 @@ static inline u16 CondorFindFreeUnit(s32 start, s32 end) {
 
 // The pictures of the texts, in rows of 32 words.
 typedef u32 CondorPicture[32];
-#define CONDOR_TEXTS ((CondorPicture*)0x80190040)
+#define CONDOR_TEXT_FILE 0x80190000 // each of these four has 0x40 bytes before the picture
+#define CONDOR_DIGIT_FILE 0x80198000
+#define CONDOR_MORE_TEXT_FILE 0x801A0000
+#define CONDOR_PORTRAIT_FILE 0x801A8000
+#define CONDOR_TEXTS ((CondorPicture*)(CONDOR_TEXT_FILE + 0x40))
 #define CONDOR_NO_NAME 14 // the text for no unit
-#define CONDOR_NAMES ((CondorPicture*)0x80199040)
-#define CONDOR_DIGITS ((CondorPicture*)0x80198880)
-#define CONDOR_PORTRAITS 0x801A8040
-#define CONDOR_BIG_DIGITS ((CondorPicture*)0x80198080)
+#define CONDOR_NAMES ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x1040))
+#define CONDOR_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x880))
+#define CONDOR_PORTRAITS (CONDOR_PORTRAIT_FILE + 0x40)
+#define CONDOR_MORE_TEXTS (CONDOR_MORE_TEXT_FILE + 0x40) // from number 16 on
+#define CONDOR_BIG_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x80))
 
 extern s16 g_CondorDigitCount; // digits written before this one
 extern u32 g_CondorNumber;     // what is left of the number
