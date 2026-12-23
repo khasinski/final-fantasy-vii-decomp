@@ -4,8 +4,8 @@
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
 
-MATRIX g_MagicScene = {0};
-SVECTOR g_MagicSceneRotation = {0, 0, 0};
+MATRIX g_MagicPlace = {0};
+SVECTOR g_MagicPlaceAngle = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 0, 0};
 POLY_FT4 g_MagicBgPoly = {

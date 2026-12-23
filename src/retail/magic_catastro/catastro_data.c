@@ -44,7 +44,7 @@ ModelRenderDesc g_MagicGlow = {
 };
 MATRIX g_MagicGlowPlace = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, -150}};
 MagicGlowWork* g_MagicGlowWork = (MagicGlowWork*)getScratchAddr(0);
-CatastroLineWork* g_MagicCatastroLineWork = (CatastroLineWork*)getScratchAddr(0);
+CatastroLineWork* g_MagicLineWork = (CatastroLineWork*)getScratchAddr(0);
 s32 g_MagicBeamStarted = 0;
 s32 g_MagicLastTarget = -1;
 s32 g_MagicNextTarget = 0;

@@ -24,4 +24,4 @@ VECTOR g_MagicMuzzleScale = {0x2000, 0x2000, 0x2000};
 SpriteRenderDesc g_MagicPuff = {&g_MgbeamPuffAnim, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicRingScale = {0x500, 0x500, 0x500};
 ModelRenderDesc g_MagicRing = {g_MgbeamRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-SVECTOR g_MagicRingRotation = {-0x400, 0, 0};
+SVECTOR g_MagicRingAngles = {-0x400, 0, 0};
