@@ -21,11 +21,13 @@ void MagicPushArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* cent
         from.vx = last->vx - center->vx;
         from.vy = last->vy - center->vy;
         from.vz = last->vz - center->vz;
-        radius = SquareRoot0(VectorNormal(&from, &from));
+        radius = VectorNormal(&from, &from);
+        radius = SquareRoot0(radius);
         end.vx = to->vx - center->vx;
         end.vy = to->vy - center->vy;
         end.vz = to->vz - center->vz;
-        value = SquareRoot0(VectorNormal(&end, &end));
+        value = VectorNormal(&end, &end);
+        value = SquareRoot0(value);
         count = MagicGetRotationAxis(&from, &end, &axis) / angleStep;
         if (count >= 2) {
             if (count >= 4) {
