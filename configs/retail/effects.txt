@@ -4,7 +4,7 @@ alex camera dispatch_data duration model_prims script_alex sprite alex_sub_pool 
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
 angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset
-antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_render_target antlion_pit_draw antlion_sink antlion_tick
+antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_render_target antlion_pit antlion_sand antlion_sink antlion_start antlion_vortex
 aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start
 awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start awa_reset
