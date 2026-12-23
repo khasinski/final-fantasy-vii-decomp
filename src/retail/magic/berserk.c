@@ -21,6 +21,7 @@ void MagicDrawFlame(void) {
     g_MagicFlame.tpage = (picture >> 1) | 0x20;
     g_MagicFlameRotation.vy = (effect->frame * 80) & 0xFFF;
     if (effect->frame < FADE_IN_FRAMES) {
+        // A phase of no frames: never reached, but the original has the division by zero.
         scale.vx = scale.vy = scale.vz = (effect->frame << 12) / FADE_IN_FRAMES;
     } else {
         scale.vx = scale.vy = scale.vz = 0x1000;

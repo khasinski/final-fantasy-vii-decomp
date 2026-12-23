@@ -144,8 +144,8 @@ void* MagicAddBurst(MagicIceWork* work, s32 frame) {
     SetRotMatrix(&work->matrix);
     SetTransMatrix(&work->matrix);
     SetSpadStack(SPAD_STACK);
-    MagicAddBurstFaces(work, vertices, list + 2, frame);
+    list += 2;
+    MagicAddBurstFaces(work, vertices, list, frame);
     ResetSpadStack();
-    list = work->prim;
-    return list;
+    return work->prim;
 }
