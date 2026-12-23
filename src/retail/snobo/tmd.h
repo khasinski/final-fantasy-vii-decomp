@@ -1,0 +1,54 @@
+#ifndef RETAIL_SNOW_TMD_H
+#define RETAIL_SNOW_TMD_H
+
+#include <common.h>
+#include <libgte.h>
+#include <libgpu.h>
+
+#define SNOW_TMD_VERTICES 84
+
+typedef struct {
+    /* 0x00 */ SVECTOR* verts;
+    /* 0x04 */ s32 nVerts;
+    /* 0x08 */ void* norms;
+    /* 0x0C */ s32 nNorms;
+    /* 0x10 */ void* prims;
+    /* 0x14 */ s32 nPrims;
+    /* 0x18 */ s32 scale;
+} SnoboTmdObj;
+
+typedef struct {
+    /* 0x00 */ u32 id;
+    /* 0x04 */ u32 flags;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ SnoboTmdObj objs[1];
+} SnoboTmdHeader;
+
+// Work area in the scratchpad while the models are drawn.
+typedef struct {
+    /* 0x000 */ SnoboTmdHeader* tmdData;
+    /* 0x004 */ s32 objIdx;
+    /* 0x008 */ u_long* ot;
+    /* 0x00C */ u32 drawMode;
+    /* 0x010 */ u32 flags; // the depth cue, the CLUT or the semitransparency, after the way of drawing
+    /* 0x014 */ u32 xy[SNOW_TMD_VERTICES];
+    /* 0x164 */ u32 z[SNOW_TMD_VERTICES];
+    /* 0x2B4 */ u8 pad2B4[8];
+    /* 0x2BC */ s32 otz;
+    /* 0x2C0 */ u8 pad2C0[0xC];
+    /* 0x2CC */ void* prim;
+} SnoboTmdCtx;
+
+// A model waiting to be drawn.
+typedef struct {
+    /* 0x00 */ MATRIX mat;
+    /* 0x20 */ s16 xformMode; // 0 sets the rotation as well, 1 only the translation
+    /* 0x22 */ s16 objIdx;
+    /* 0x24 */ u32 drawMode;
+    /* 0x28 */ u32 flags;
+} SnoboTmdQueueItem;
+
+extern SnoboTmdQueueItem g_SnoboTmdQueue[];
+extern s16 g_SnoboTmdQueueCount;
+
+#endif
