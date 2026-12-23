@@ -91,7 +91,6 @@ gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000 grenade grenade_start
 h_blow dispatch_data flip_large launch_0 h_blow h_blow_start
 hades camera dispatch_data duration ease_zero geometry glow_quads script_hades glow_model hades_line hades_circle_proj hades_ring_init hades_models hades_spawn_bolts hades_spawn_waves hades_spawn_mist hades_hold_mask
-hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip hado_beam_head hado_flash impact impact_battle_2800 launch targets view
 hado beam_head blast debris_long dispatch energy_beam energy_hado energy_whirl flip hado_flash impact impact_battle_2800 launch targets view
 hadoho burst debris dispatch drift flare flip hado_glow hado_start hado_update impact_battle_2800 plume ring shard targets view volley
 hakai dispatch flip hakai
@@ -149,8 +148,6 @@ lasboss camera dispatch duration ease flip_table impact_exact script lasboss las
 lasboss2 dispatch flip lasboss2 lasboss2_star
 laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact laser2 laser2_alloc laser2_beam laser2_muzzle laser2_start laser2_trails
-lgirl select lgirl_entry lgirl lgirl_start
-laser2 dispatch flip impact laser2_alloc laser2_beam laser2_start
 lgirl lgirl lgirl_entry lgirl_start select trail
 lunatic card dispatch_data select lunatic
 lv4jibak dispatch geometry select lv4jibak lv4jibak_arc lv4jibak_spikes
