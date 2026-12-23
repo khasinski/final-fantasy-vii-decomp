@@ -7,14 +7,14 @@
 
 extern u8 g_MagicTextures[];
 extern RECT g_MagicImageRect;
-extern u_long* g_MagicImage;
+extern u_long g_MagicImage[];
 extern VECTOR g_MagicPos;
 extern s32 g_MagicHitTargets;
 extern SVECTOR g_MagicAngles;
 extern u8 g_BattleStageHideFlags;
 extern s16 g_BattleHitTargetMask;
-extern s32 g_MagicCameraScriptA[];
-extern s32 g_MagicCameraScriptB[];
+extern s16 g_MagicCameraScriptA[];
+extern s16 g_MagicCameraScriptB[];
 
 void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 void MagicAimStones(void);
@@ -29,7 +29,7 @@ void MagicInit(s32 targets, s32 target) {
     s32 j;
 
     BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
-    BattleEnqueueLoadImage(&g_MagicImageRect, &g_MagicImage);
+    BattleEnqueueLoadImage(&g_MagicImageRect, g_MagicImage);
     g_MagicPos.vx = g_MagicPos.vy = 0;
     g_MagicHitTargets = targets;
     BattleEntityGetCenter(targets, &center);

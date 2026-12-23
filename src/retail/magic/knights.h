@@ -79,6 +79,14 @@ typedef struct {
     s16 pad14[6];
 } KnightSpriteEffect;
 
+#define KNIGHTS 13
+
+// Where a knight stands: the scene is seen from eye to target.
+typedef struct {
+    SVECTOR target;
+    SVECTOR eye;
+} KnightView;
+
 // The trail between two points of a sword.
 typedef struct {
     SVECTOR ends[2];
@@ -96,6 +104,8 @@ typedef struct {
     s16 rotYEnd;
     s16 rotYWeight;
     SVECTOR baseRot;
+    s16 unused1C; // -1 for all but Arthur
+    s16 pad1E;
 } KnightRingDesc;
 
 typedef struct {

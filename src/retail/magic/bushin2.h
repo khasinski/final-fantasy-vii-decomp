@@ -3,11 +3,6 @@
 
 #include "effect.h"
 
-typedef struct {
-    u8 pad00[0x8];
-    s16 frame;
-} Bushin2SpriteDesc;
-
 // One layout for the tasks of the attack. The drawing units name the fields after their own use.
 typedef struct {
     s16 startFrame;
@@ -38,6 +33,12 @@ typedef struct {
 
 #define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 
+typedef struct {
+    s16 r;
+    s16 g;
+    s16 b;
+} MagicStageColor;
+
 extern ModelRenderDesc g_MagicRingModelA;
 extern ModelRenderDesc g_MagicRingModelB;
 extern ModelRenderDesc g_MagicBeamModel;
@@ -49,9 +50,9 @@ extern SVECTOR g_MagicSlashRotB;
 extern VECTOR g_MagicSlashScaleB;
 extern ModelRenderDesc g_MagicSlashModelB;
 extern ModelRenderDesc g_MagicHitModel;
-extern Bushin2SpriteDesc g_MagicSparkDesc;
+extern SpriteRenderDesc g_MagicSparkDesc;
 extern s32 g_MagicSparkMaxFrame;
-extern Bushin2SpriteDesc g_MagicHitSpriteDesc;
+extern SpriteRenderDesc g_MagicHitSpriteDesc;
 extern s32 g_MagicHitSpriteMaxFrame;
 extern SVECTOR g_MagicPillarRot;
 extern VECTOR g_MagicPillarScale;

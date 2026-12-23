@@ -16,7 +16,7 @@ extern s32 g_MagicSwirlSide;
 extern SVECTOR g_MagicSwirlDustAngles;
 extern VECTOR g_MagicSwirlDustScale;
 extern ModelRenderDesc g_MagicSwirl;
-extern SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES];
+extern SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1];
 extern SVECTOR g_MagicSwirlAngles;
 extern VECTOR g_MagicSwirlScale;
 extern MagicSwirlModel g_MagicSwirlModel;
