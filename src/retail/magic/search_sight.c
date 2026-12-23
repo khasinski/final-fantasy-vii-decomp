@@ -3,6 +3,7 @@
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
+#ifndef SIGHT_SEKIKA
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -15,6 +16,10 @@ typedef struct {
     s16 length;
     s16 pad1E;
 } MagicSightEffect;
+
+#define BEAM_WIDTH(index) (!((index) & 1) ? 0x1400 : 0x1E00)
+#define SPARK_START(spark) // the spark has no phases
+#endif
 
 extern MagicSightEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicBeamBasis;
@@ -45,7 +50,7 @@ s32 MagicDrawSight(void) {
     RotMatrixYXZ(&rotation, &matrix);
     MulMatrix0(&g_MagicBeamBasis, &matrix, &matrix);
     scale.vy = effect->scale;
-    scale.vx = scale.vz = !(effect->index & 1) ? 0x1400 : 0x1E00;
+    scale.vx = scale.vz = BEAM_WIDTH(effect->index);
     ScaleMatrix(&matrix, &scale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -77,6 +82,7 @@ s32 MagicDrawSight(void) {
             spark->targetPos.vx = 0;
             spark->targetPos.vy = effect->targetPos.vy;
             spark->targetPos.vz = 0;
+            SPARK_START(spark);
         }
         if (effect->frame < 8) {
             g_MagicBeamLevel++;

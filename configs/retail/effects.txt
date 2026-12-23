@@ -108,7 +108,7 @@ heist dispatch geometry select heist_thief heist_shape heist_start
 hikari flip impact impact_exact_1800 light light_start light_target
 hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade light_start light_target
 hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade light_start light_target
-hiwind dispatch_data flip impact_3000 hiwind hiwind_start
+hiwind dispatch_data flip hiwind hiwind_raid hiwind_start impact_3000
 hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip ho_den ho_den_head ho_den_start impact launch
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
@@ -214,7 +214,7 @@ seald dispatch select seald_model seald
 search flip impact_1800 scaled_view search search_sight
 seed endpoints_8 flip seed_puff
 seija dispatch_data flip_8000 seija seija_flash seija_start seija_sword sequence_seija
-sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
+sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_impact sekika_path sekika_sight sekika_start sekika_statue
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_update_short impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip
