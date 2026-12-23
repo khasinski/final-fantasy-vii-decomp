@@ -76,7 +76,7 @@ fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare fullcare_start
 gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground
 gaishu dispatch_data flip gaishu gaishu_start
-garyu dispatch_pair_data garyu_tornado garyu garyu_start garyu263 garyu_start263 garyu_tornado263
+garyu dispatch_pair_data garyu garyu263 garyu_start garyu_start263 garyu_tornado garyu_tornado263 select_garyu
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
 geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_start sequence_geki
@@ -98,7 +98,7 @@ hakou dispatch_pair_data hakou hakou_bounce
 hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fang_update
 hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single white_fang_update_single
 hanmmer dispatch select hanmmer
-hari1000 endpoints flip targets view hari1000 hari1000_start
+hari1000 endpoints flip hari1000 hari1000_needles hari1000_start targets view
 harrier dispatch flip harrier harrier_start
 hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
@@ -161,17 +161,17 @@ mdance dispatch_data select mdance
 meikyo dispatch_data flip
 mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff
 minimam dispatch select minimam
-missile dispatch endpoints_9 flip impact
+missile dispatch endpoints_9 flip impact missile_start missile
 mizu dispatch endpoints_8 flip mizu mizu_start
 mizufuki dispatch flip impact_exact mizufuki mizufuki_spray mizufuki_jet
-mod dispatch_data flip launch mod mod_update
+mod dispatch_data flip launch mod mod_attach mod_puffs mod_update
 mrain comet_burst_small dispatch_data geometry select wrap_ring wrap_pillar meteor meteor_rain
 mytyg dispatch select mytyg
 nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_start
 nanntoka dispatch select nanntoka_flash nanntoka_scene nanntoka_start nanntoka_clear nanntoka_copy_screen
 napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
 netsu dispatch flip heat heat_orb heat_wave impact
-night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start
+night card dispatch geometry glow_model glow_quads_night night night_start select wrap_cylinder wrap_pillar
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_rain_drop odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_ray odin1_start
@@ -179,7 +179,7 @@ odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body od
 oil dispatch endpoints flip oil oil_start
 onpa dispatch flip_8000 onpa
 onsen dispatch eruption eruption_path_steam eruption_start flip path
-osen dispatch flip impact_battle_exact_1000 scene_matrix osen_start osen_impact
+osen dispatch flip impact_battle_exact_1000 scene_matrix osen_start osen_impact osen
 otsunami dispatch flip sequence_water wave wave_start wave_surface
 phoenix camera dispatch_data duration ease script sprite phoenix_sparkle model_prims_lit phoenix_blaze phoenix_burst phoenix_ember phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_rise phoenix_start phoenix_wave phoenix_wave_height phoenix_render_target
 pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start
@@ -229,7 +229,7 @@ smog2 dispatch flip smog2
 southern cross_south dispatch flip sequence_south
 spade1 card card_begin card_motion dispatch geometry select
 spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle spade2_heal
-spark select dispatch_null geometry spark_flash spark
+spark dispatch_null geometry select spark spark_flash spark_thread
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape
 stop clock_face clock_hand clock_rim clock_start dispatch select
 sumi flip sumi sumi_start
