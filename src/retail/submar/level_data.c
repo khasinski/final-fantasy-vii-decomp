@@ -46,7 +46,7 @@ s32 g_SubMineCount = 350;
 s32 g_SubSonarAuto = 1;
 SubTorpedoSpec g_SubPlayerSpec = {1024, 0xC000, 0};
 SubTorpedoSpec g_SubEnemySpec = {512, 0x4000, 0};
-SubPlayerStart g_SubPlayerStart = {0, 8, 0, 0, 0x4000, 0, 0, 0, 0, 0x3000, 1, 1};
+SubPlayerStart g_SubPlayerStart = {0, 8, 0, 0, SUB_PLAYER_HP, 0, 0, 0, 0, 0x3000, 1, 1};
 
 #define ENEMY_START(x, y, z, hp, angle, speed, targetSpeed, model, waypoint)                                           \
     {x, y, z, 0, hp, 0, angle, 0, 0, speed, targetSpeed, SUB_ENEMY_ALIVE, model, waypoint}

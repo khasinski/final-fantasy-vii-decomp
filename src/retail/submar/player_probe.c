@@ -20,8 +20,8 @@ typedef struct {
     /* 0x020 */ SVECTOR dir;
     /* 0x028 */ s32 speed;
     /* 0x02C */ s32 alerts;
-    /* 0x030 */ Probe near[12];
-    /* 0x1B0 */ Probe far[6]; // in the direction of the way
+    /* 0x030 */ Probe near[12]; // 64 or 128 units away, on all sides
+    /* 0x1B0 */ Probe far[6];   // in the direction of the way: 32 units away, then one step of the submarine
 } ProbeWork;
 
 #define PROBE_WORK ((ProbeWork*)0x1F800000)
@@ -50,7 +50,7 @@ typedef struct {
     }                                                                                              \
     cell = index
 
-// Looks for mines, the sea floor and the border of the sea around the submarine.
+// Looks for mines and the sea floor around the submarine, and for the floor and the border of the sea on its way.
 void SubProbePlayer(void) {
     ProbeWork* work = PROBE_WORK;
     Probe* probe;
@@ -62,8 +62,6 @@ void SubProbePlayer(void) {
     s32 low;
     s32 index;
     s32 row;
-
-
     s32 dx, dy, dz;
     s32 nx, ny, nz;
     s32 sx, sy, sz;
@@ -130,9 +128,9 @@ void SubProbePlayer(void) {
     do {
         x = (probe->dir.vx * 64 + work->pos.vx) >> 12;
         z = (probe->dir.vz * 64 + work->pos.vz) >> 12;
-        x = (x + 0x800) / SUB_CELL_SIZE;
+        x = (x + SUB_SEA_HALF) / SUB_CELL_SIZE;
         CLAMP_CELL(x);
-        z = (0x800 - z) / SUB_CELL_SIZE;
+        z = (SUB_SEA_HALF - z) / SUB_CELL_SIZE;
         CLAMP_CELL(z);
         probe->cell = z * SUB_MAP_SIDE + x;
         probe->y = (probe->dir.vy * 64 + work->pos.vy) >> 12;
@@ -144,7 +142,7 @@ void SubProbePlayer(void) {
         cell = &g_SubMapCells[probe->cell];
         if (cell->flags & SUB_CELL_MINE) {
             if (cell->flags & SUB_CELL_SONAR) {
-                if (!(cell->flags & SUB_CELL_EXPLODING) && (u32)(probe->y - cell->mineY + 63) < 63) {
+                if (!(cell->flags & SUB_CELL_EXPLODING) && SUB_AT_MINE(probe->y, cell)) {
                     work->alerts |= probe->alert & SUB_ALERT_MINE;
                 }
             }
@@ -159,7 +157,7 @@ void SubProbePlayer(void) {
     do {
         index = (probe->dir.vx + work->pos.vx) >> 12;
         row = (probe->dir.vz + work->pos.vz) >> 12;
-        index = (index + 0x800) / SUB_CELL_SIZE;
+        index = (index + SUB_SEA_HALF) / SUB_CELL_SIZE;
         if (index < 0) {
             work->alerts |= probe->alert;
             index = 0;
@@ -168,7 +166,7 @@ void SubProbePlayer(void) {
             work->alerts |= probe->alert;
             index = SUB_MAP_SIDE - 1;
         }
-        row = (0x800 - row) / SUB_CELL_SIZE;
+        row = (SUB_SEA_HALF - row) / SUB_CELL_SIZE;
         if (row < 0) {
             work->alerts |= probe->alert;
             row = 0;

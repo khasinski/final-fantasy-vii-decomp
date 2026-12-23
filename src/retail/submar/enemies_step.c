@@ -3,34 +3,35 @@
 #include "submar.h"
 #include "gte.h"
 
-#define SUB_LOCK_TIME 45
 #define SUB_FOUND_TIME 60
+#define SUB_FIRE_RANGE 512
+#define SUB_ENEMY_TUBE_TIME 96
 
 // Brings an angle that is less than a circle too far into the range from -0x800 to 0x800.
 #define SUB_WRAP_ANGLE(angle)                                                                      \
-if ((angle) > 0x800) {                                                                         \
-(angle) -= 0x1000;                                                                         \
-}                                                                                              \
-if ((angle) < -0x800) {                                                                        \
-(angle) += 0x1000;                                                                         \
-}
+    if ((angle) > 0x800) {                                                                         \
+        (angle) -= 0x1000;                                                                         \
+    }                                                                                              \
+    if ((angle) < -0x800) {                                                                        \
+        (angle) += 0x1000;                                                                         \
+    }
 
-// Makes the number of a column and of a row of the map from a place, or that of the nearest ones.
+// SubCellAt in two steps, as the original counts the column and the row in the variables of the place.
 #define SUB_TO_CELL(x, z)                                                                          \
-(x) = ((x) + 0x800) / SUB_CELL_SIZE;                                                           \
-if ((x) < 0) {                                                                                 \
-(x) = 0;                                                                                   \
-}                                                                                              \
-if ((x) > SUB_MAP_SIDE - 1) {                                                                  \
-(x) = SUB_MAP_SIDE - 1;                                                                    \
-}                                                                                              \
-(z) = (0x800 - (z)) / SUB_CELL_SIZE;                                                           \
-if ((z) < 0) {                                                                                 \
-(z) = 0;                                                                                   \
-}                                                                                              \
-if ((z) > SUB_MAP_SIDE - 1) {                                                                  \
-(z) = SUB_MAP_SIDE - 1;                                                                    \
-}
+    (x) = ((x) + SUB_SEA_HALF) / SUB_CELL_SIZE;                                                    \
+    if ((x) < 0) {                                                                                 \
+        (x) = 0;                                                                                   \
+    }                                                                                              \
+    if ((x) > SUB_MAP_SIDE - 1) {                                                                  \
+        (x) = SUB_MAP_SIDE - 1;                                                                    \
+    }                                                                                              \
+    (z) = (SUB_SEA_HALF - (z)) / SUB_CELL_SIZE;                                                    \
+    if ((z) < 0) {                                                                                 \
+        (z) = 0;                                                                                   \
+    }                                                                                              \
+    if ((z) > SUB_MAP_SIDE - 1) {                                                                  \
+        (z) = SUB_MAP_SIDE - 1;                                                                    \
+    }
 
 // Turns, moves and sinks the enemies, looks where they are from the player, and lets them fire.
 void SubUpdateEnemies(void) {
@@ -102,7 +103,7 @@ void SubUpdateEnemies(void) {
             z = enemy->pos.vz + ((enemy->dir.vz * speed) >> 12);
             y = enemy->pos.vy + ((enemy->dir.vy * speed) >> 12);
 #endif
-            if ((u32)(x + 0x800000) > 0x1000000 || (u32)y > 0x400000 || (u32)(z + 0x800000) > 0x1000000) {
+            if (SUB_IS_BEYOND(x) || (u32)y > SUB_SEA_DEPTH << 12 || SUB_IS_BEYOND(z)) {
                 enemy->flags = (enemy->flags & ~SUB_ENEMY_ALIVE) | SUB_ENEMY_STOPPED;
                 continue;
             }
@@ -126,8 +127,8 @@ void SubUpdateEnemies(void) {
             speed += more;
             enemy->speed = speed;
         } else if (enemy->flags & SUB_ENEMY_SINKING) {
-            if (enemy->pos.vy < g_SubMapCells[(0x800 - (enemy->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE +
-                                              ((enemy->pos.vx >> 12) + 0x800) / SUB_CELL_SIZE]
+            if (enemy->pos.vy < g_SubMapCells[(SUB_SEA_HALF - (enemy->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE +
+                                              ((enemy->pos.vx >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE]
                                         .floorY << 12) {
                 enemy->pos.vy += 0x800;
                 if (enemy->rot.vx > -0x300) {
@@ -268,7 +269,7 @@ void SubUpdateEnemies(void) {
                     if (enemy->tubes[i] == SUB_TUBE_READY) {
                         for (j = SUB_PLAYER_TORPEDOES; j < SUB_TORPEDOES; j++) {
                             if (g_SubTorpedoes[j].flags == SUB_TORPEDO_FREE) {
-                                if (enemy->dist < 512) {
+                                if (enemy->dist < SUB_FIRE_RANGE) {
                                     s32 xy;
                                     s32 z;
 
@@ -392,7 +393,7 @@ void SubUpdateEnemies(void) {
                         tube = (tube & 0xFFFF) | SUB_TUBE_LOADING;
                     }
                 } else if (!(tube & SUB_TUBE_READY)) {
-                    tube = SUB_TUBE_LOADING | 96;
+                    tube = SUB_TUBE_LOADING | SUB_ENEMY_TUBE_TIME;
                 }
                 enemy->tubes[i] = tube;
             }

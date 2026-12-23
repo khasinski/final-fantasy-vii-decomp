@@ -3,11 +3,6 @@
 #include "submar.h"
 #include "gte.h"
 
-typedef struct {
-    s16 sine;
-    s16 cosine;
-} SubAngle;
-
 // Makes the axes of a torpedo from its three angles.
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes) {
     s32 unused; // only takes its place on the stack, as in the original
@@ -114,8 +109,8 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     s32 depth;
     s32 xy;
     s32 zz;
-    SubAngle* pitch;
-    SubAngle* yaw;
+    SubSinCos* pitch;
+    SubSinCos* yaw;
     s32 cosine;
     s16 sine;
     s16 yawCosine;
@@ -163,8 +158,8 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     torpedo->rot.vz = (torpedo->rot.vz + 0x100) & 0xFFF;
     SubRotTorpedo(&torpedo->rot, (MATRIX*)&torpedo->right);
 
-    pitch = (SubAngle*)&g_SubSinCos[(torpedo->targetRot.vx + 0x1000) & 0xFFF];
-    yaw = (SubAngle*)&g_SubSinCos[(torpedo->targetRot.vy + 0x1000) & 0xFFF];
+    pitch = &SUB_SINCOS_PAIR(torpedo->targetRot.vx);
+    yaw = &SUB_SINCOS_PAIR(torpedo->targetRot.vy);
     cosine = pitch->cosine;
     yawSine = yaw->sine;
     yawCosine = yaw->cosine;
@@ -186,8 +181,8 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     gte_readmac1(product);
     torpedo->aim = product;
 
-    torpedo->cell = ((torpedo->pos.vx >> 12) + 0x800) / SUB_CELL_SIZE +
-                    (0x800 - (torpedo->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE;
+    torpedo->cell = ((torpedo->pos.vx >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE +
+                    (SUB_SEA_HALF - (torpedo->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE;
     {
         s32 speed = torpedo->speed;
         s32 change = torpedo->maxSpeed - speed;

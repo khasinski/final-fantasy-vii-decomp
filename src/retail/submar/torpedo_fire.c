@@ -93,9 +93,9 @@ void SubFireTorpedo(void) {
             *(s32*)&g_SubTorpedoes[i].trailPoints[3].vz = zw;
             *(s32*)&g_SubTorpedoes[i].trailPoints[4].vx = xy;
             *(s32*)&g_SubTorpedoes[i].trailPoints[4].vz = zw;
-            g_AkaoCmd.opcode = 0x2B;
-            g_AkaoCmd.params[0] = 0x40;
-            g_AkaoCmd.params[1] = 0x1D2;
+            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
+            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+            g_AkaoCmd.params[1] = SUB_SOUND_FIRE;
             AkaoExec();
             break;
         }

@@ -12,9 +12,9 @@ void SubInitEnemies(SubEnemyStart* start) {
     g_SubEnemySinking = 0;
     g_SubTotalEnemyHp = 0;
     do {
-        enemy->pos.vx = start->x << 18;
-        enemy->pos.vy = start->y << 18;
-        enemy->pos.vz = start->z << 18;
+        enemy->pos.vx = SUB_CELLS_TO_POS(start->x);
+        enemy->pos.vy = SUB_CELLS_TO_POS(start->y);
+        enemy->pos.vz = SUB_CELLS_TO_POS(start->z);
 #ifndef RETAIL_JP
         enemy->cell = SubCellAt(enemy->pos.vx >> 12, enemy->pos.vz >> 12);
 #endif

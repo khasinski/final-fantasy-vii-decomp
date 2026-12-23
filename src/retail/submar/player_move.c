@@ -31,10 +31,10 @@ void SubMovePlayer(void) {
     y = (y * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vy;
     z = (z * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vz;
     g_SubPlayer.alerts = 0;
-    floor = g_SubMapCells[(0x800 - (z >> 12)) / 64 * 64 + ((x >> 12) + 0x800) / 64].floorY << 12;
+    floor = g_SubMapCells[(SUB_SEA_HALF - (z >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE + ((x >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE].floorY << 12;
     minDepth = g_SubMinDepth;
-    if ((u32)(x + 0x800000) > 0x1000000 || (u32)(z + 0x800000) > 0x1000000) {
-        g_SubPlayer.alerts = g_SubPlayer.alerts | 0x200;
+    if (SUB_IS_BEYOND(x) || SUB_IS_BEYOND(z)) {
+        g_SubPlayer.alerts = g_SubPlayer.alerts | SUB_ALERT_FLOOR_HIT;
     } else if (y >= floor) {
         if (g_SubPlayer.rot.vx < 0) {
             if (g_SubPlayer.rot.vx < -15) {
@@ -45,7 +45,7 @@ void SubMovePlayer(void) {
                 g_SubPlayer.heading.vx = 0;
             }
         }
-        g_SubPlayer.alerts = g_SubPlayer.alerts | 0x200;
+        g_SubPlayer.alerts = g_SubPlayer.alerts | SUB_ALERT_FLOOR_HIT;
     } else if (y < minDepth) {
         if (g_SubPlayer.rot.vx > 0) {
             if (g_SubPlayer.rot.vx > 15) {
@@ -120,13 +120,13 @@ void SubMovePlayer(void) {
 
         if (cell->flags & SUB_CELL_MINE) {
             if (!(cell->flags & SUB_CELL_EXPLODING)) {
-                if ((u32)((g_SubPlayer.pos.vy >> 12) - cell->mineY + 63) < 63) {
-                    cell->flags |= SUB_CELL_EXPLODING | 0x80;
-                    g_SubPlayer.hp = g_SubPlayer.hp - 0x800;
+                if (SUB_AT_MINE(g_SubPlayer.pos.vy >> 12, cell)) {
+                    cell->flags |= SUB_CELL_EXPLODING | SUB_CELL_BURST_TIME;
+                    g_SubPlayer.hp = g_SubPlayer.hp - SUB_MINE_DAMAGE;
                     g_SubShake.size = g_SubShake.size + g_SubShake.startSize * 6;
-                    g_AkaoCmd.opcode = 0x2B;
-                    g_AkaoCmd.params[0] = 0x40;
-                    g_AkaoCmd.params[1] = 0x229;
+                    g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
+                    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+                    g_AkaoCmd.params[1] = SUB_SOUND_MINE;
                     AkaoExec();
                 }
             }

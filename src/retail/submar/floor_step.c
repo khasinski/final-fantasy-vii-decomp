@@ -2,10 +2,11 @@
 
 #include "submar.h"
 
-// Moves every square of the sea floor a step to its height, and counts the explosions of the mines.
+// Moves the columns a step: fast up to a mine that the sonar finds, then slowly back to the floor. Counts the
+// explosions of the mines.
 void SubUpdateColumns(void) {
     u32 i;
-    s32 height;
+    s32 y;
     s32 flags;
     s32 goal;
     s32 diff;
@@ -21,42 +22,42 @@ void SubUpdateColumns(void) {
     cell = g_SubMapCells;
     left = cell - 1;
     right = cell + 1;
-    up = cell - 64;
-    down = cell + 64;
+    up = cell - SUB_MAP_SIDE;
+    down = cell + SUB_MAP_SIDE;
     for (i = 0; i < SUB_MAP_CELLS; cell++, left++, right++, down++, up++, i++) {
-        height = cell->topY;
+        y = cell->topY;
         flags = cell->flags;
         goal = cell->floorY;
         if (flags & SUB_CELL_SONAR) {
             goal = cell->mineY;
         }
-        if (height != goal) {
-            if (height < goal) {
-                if (goal - height > 2) {
-                    height += 2;
+        if (y != goal) {
+            if (y < goal) {
+                if (goal - y > 2) {
+                    y += 2;
                 } else {
-                    height++;
+                    y++;
                 }
             } else {
-                diff = height - goal;
+                diff = y - goal;
                 if (diff > 4) {
-                    height -= diff / 4;
+                    y -= diff / 4;
                 } else {
-                    height--;
+                    y--;
                 }
             }
-            cell->topY = height;
-            if (i % 64 != 0) {
-                left->rightY = height;
+            cell->topY = y;
+            if (i % SUB_MAP_SIDE != 0) {
+                left->rightY = y;
             }
-            if (i % 64 != 63) {
-                right->leftY = height;
+            if (i % SUB_MAP_SIDE != SUB_MAP_SIDE - 1) {
+                right->leftY = y;
             }
-            if (i / 64 != 63) {
-                down->upY = height;
+            if (i / SUB_MAP_SIDE != SUB_MAP_SIDE - 1) {
+                down->upY = y;
             }
-            if (i / 64 != 0) {
-                up->downY = height;
+            if (i / SUB_MAP_SIDE != 0) {
+                up->downY = y;
             }
         } else {
             cell->flags = flags & ~SUB_CELL_SONAR;

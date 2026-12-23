@@ -24,7 +24,7 @@ void SubInitHud(void) {
 #endif
 
     clut = g_SubGaugeTimInfo.clut;
-    ClearOTag(g_SubHudOt, 20);
+    ClearOTag(g_SubHudOt, SUB_LAYERS);
     ClearOTag(g_SubAlertOt, 8);
 
     for (i = 0; i < 4; i++) {
@@ -164,7 +164,7 @@ void SubInitHud(void) {
     SUB_INIT_TEXT(g_SubClock, 5, 7);
 
     SetDrawMode(&g_SubTextMode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
-    addPrim(&g_SubHudOt[14], &g_SubTextMode);
+    addPrim(&g_SubHudOt[SUB_LAYER_TEXT_MODE], &g_SubTextMode);
     SetDrawMode(&g_SubFade.mode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
     MargePrim(&g_SubFade.mode, &g_SubFade.tile);
     termPrim(&g_SubFade.mode);

@@ -2,8 +2,6 @@
 
 #include "submar.h"
 
-#define SUB_SPEEDS 19
-
 // Puts the player at the start of the level and moves the camera from afar to its place.
 void SubStartPlayer(SubPlayerStart* start) {
     s32 unused; // only takes its place on the stack, as in the original
@@ -15,9 +13,9 @@ void SubStartPlayer(SubPlayerStart* start) {
     s32 i;
     s32 speed;
 
-    g_SubPlayer.pos.vx = start->x << 18;
-    g_SubPlayer.pos.vy = start->y << 18;
-    g_SubPlayer.pos.vz = start->z << 18;
+    g_SubPlayer.pos.vx = SUB_CELLS_TO_POS(start->x);
+    g_SubPlayer.pos.vy = SUB_CELLS_TO_POS(start->y);
+    g_SubPlayer.pos.vz = SUB_CELLS_TO_POS(start->z);
     g_SubPlayer.hp = start->hp;
     g_SubPlayer.heading.vx = g_SubPlayer.rot.vx = start->rx;
     g_SubPlayer.heading.vy = g_SubPlayer.rot.vy = start->ry;
@@ -41,8 +39,8 @@ void SubStartPlayer(SubPlayerStart* start) {
 
     x = g_SubPlayer.pos.vx >> 12;
     z = g_SubPlayer.pos.vz >> 12;
-    x = (x + 0x800) / SUB_CELL_SIZE;
-    z = (0x800 - z) / SUB_CELL_SIZE;
+    x = (x + SUB_SEA_HALF) / SUB_CELL_SIZE;
+    z = (SUB_SEA_HALF - z) / SUB_CELL_SIZE;
     g_SubPlayer.cell = z * SUB_MAP_SIDE + x;
     g_SubPlayer.speed = g_SubSpeeds[g_SubPlayer.speedLevel];
     g_SubPlayer.model = &g_SubModels[start->model];

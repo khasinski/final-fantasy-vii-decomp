@@ -119,7 +119,7 @@ void* SubDrawModel(void* pkt, SubModel* model) {
     {
         s32 count = model->count;
 
-        work->code = 0x30000000;
+        work->code = SUB_CODE_POLY_G3;
         work->count = count;
     }
     {
@@ -190,7 +190,7 @@ void* SubDrawModel(void* pkt, SubModel* model) {
 
                     gte_stpoly12(poly);
                     entry = &work->ot[otz];
-                    *(u_long*)poly = SUB_ADDR(*entry) | 0x06000000;
+                    *(u_long*)poly = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
                     *entry = SUB_ADDR(poly);
                     poly++;
                 }

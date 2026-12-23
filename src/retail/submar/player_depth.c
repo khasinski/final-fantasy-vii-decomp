@@ -49,9 +49,9 @@ void SubDrawPlayerDepth(void) {
             u_long* entry;
             s32 color;
 
-            color = ((depth / 4 << 8) & 0xFF00) | 0x4A000000;
+            color = ((depth / 4 << 8) & 0xFF00) | SUB_CODE_LINE_F3;
             *(u_long*)&((LINE_F3*)prim)->r0 = color;
-            color = 0x55555555;
+            color = SUB_LINE_END;
             ((LINE_F3*)prim)->pad = color;
             gte_readflg(flag);
             if (flag >= 0) {
@@ -69,14 +69,14 @@ void SubDrawPlayerDepth(void) {
                     break;
                 }
                 entry = &ot[far];
-                *(u_long*)prim = SUB_ADDR(*entry) | 0x05000000;
+                *(u_long*)prim = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F3);
                 *entry = SUB_ADDR(prim);
                 prim += sizeof(LINE_F3);
             }
         } else {
             u_long* entry;
 
-            *(u_long*)&((LINE_F2*)prim)->r0 = ((depth / 4 << 8) & 0xFF00) | 0x42000000;
+            *(u_long*)&((LINE_F2*)prim)->r0 = ((depth / 4 << 8) & 0xFF00) | SUB_CODE_LINE_F2;
             gte_readflg(flag);
             if (flag >= 0) {
                 gte_stline01(prim);
@@ -89,7 +89,7 @@ void SubDrawPlayerDepth(void) {
                     break;
                 }
                 entry = &ot[far];
-                *(u_long*)prim = SUB_ADDR(*entry) | 0x03000000;
+                *(u_long*)prim = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F2);
                 *entry = SUB_ADDR(prim);
                 prim += sizeof(LINE_F2);
             }

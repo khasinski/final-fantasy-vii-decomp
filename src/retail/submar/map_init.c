@@ -5,7 +5,7 @@
 // Taken for the neighbours beyond the border.
 #define SUB_BORDER_Y 0x3C0
 
-// Makes the squares of the sea floor from the heights of the file, with the heights of the neighbours.
+// Makes the squares of the sea floor from the depths of the file. No column stands yet.
 void SubInitMapCells(void) {
     u8* src;
     SubMapCell* cell;

@@ -7,10 +7,10 @@ void SubInitWaypoints(SubWaypoint* wp) {
     do {
         u32 next;
 
-        wp->x <<= 18;
+        wp->x = SUB_CELLS_TO_POS(wp->x);
         next = wp->next.idx;
-        wp->y <<= 18;
-        wp->z <<= 18;
+        wp->y = SUB_CELLS_TO_POS(wp->y);
+        wp->z = SUB_CELLS_TO_POS(wp->z);
         if (next > SUB_WAYPOINTS) {
             next = 0;
         }

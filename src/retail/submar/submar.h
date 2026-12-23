@@ -7,6 +7,7 @@
 #include <game.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include <libetc.h>
 #include <akao.h>
 
 #define SUB_MAP_SIDE 64
@@ -21,14 +22,54 @@
 #define SUB_TRAIL_POINTS 5
 #define SUB_OT_LENGTH 1536
 
-// Places of the files in memory.
+// X and Z go from -SUB_SEA_HALF to SUB_SEA_HALF, Y from the surface at 0 down to SUB_SEA_DEPTH.
+#define SUB_SEA_HALF 0x800
+#define SUB_SEA_DEPTH 1024
+// A number of squares as a coordinate with its fraction, and whether one is beyond the border.
+#define SUB_CELLS_TO_POS(cells) ((cells) << 18)
+#define SUB_IS_BEYOND(pos) ((u32)((pos) + (SUB_SEA_HALF << 12)) > SUB_SEA_HALF * 2 << 12)
+
+#define SUB_PLAYER_HP 0x4000
+#define SUB_TORPEDO_DAMAGE 0x100
+#define SUB_MINE_DAMAGE 0x800
+
+// The levels of speed of the player. The first and the last one hold only as long as the button is held.
+#define SUB_SPEEDS 19
+#define SUB_SPEED_STOP 9
+
+// Where a TIM file is unpacked.
 #define SUB_TIM_BUFFER 0x80100000
 
-// How a level ends, and the message that is shown. In the first mission sinking the leader is enough.
+// How a level ends. In the first mission sinking the leader is enough.
 #define SUB_END_WON 1
 #define SUB_END_DEAD 2
 #define SUB_END_TIME 3
 #define SUB_END_QUIT 5
+
+// The messages of g_SubMessagePrims. For the first three ends the number is that of the message.
+#define SUB_MESSAGE_NONE 0
+#define SUB_MESSAGE_INCOMPLETE SUB_END_DEAD
+#define SUB_MESSAGE_PAUSE 4
+#define SUB_MESSAGE_QUIT 5
+#define SUB_MESSAGE_SCORE 6
+#define SUB_MESSAGE_TARGET 7
+
+// The layers of the display, see g_SubHudPrims. The instruments come first and appear one after another.
+#define SUB_LAYER_INSTRUMENTS 14 // their number
+#define SUB_LAYER_TEXT_MODE 14
+#define SUB_LAYER_HELP 15
+#define SUB_LAYER_MESSAGE 16
+#define SUB_LAYER_SECOND_MESSAGE 17
+#define SUB_LAYER_FADE 19
+#define SUB_LAYERS 20
+
+// The sounds. Each of the four slots has its use: the sonar, the engines, the torpedoes and all that bursts or is fired.
+#define SUB_SOUND_SONAR 0x195
+#define SUB_SOUND_FIRE 0x1D2
+#define SUB_SOUND_MINE 0x229
+#define SUB_SOUND_HIT 0x22A
+#define SUB_SOUND_TORPEDOES 0x230 // goes on all the time
+#define SUB_SOUND_ENGINES 0x238   // as well
 
 // A torpedo tube of either side: a state above the frames that are left.
 #define SUB_TUBE_LOADING 0x10000
@@ -101,6 +142,9 @@ typedef struct {
 #define SUB_CELL_SONAR 0x1000
 #define SUB_CELL_MINE 0x2000
 #define SUB_CELL_EXPLODING 0x8000 // the low byte counts the frames
+#define SUB_CELL_BURST_TIME 0x80
+// Whether something at this height touches the mine of a square.
+#define SUB_AT_MINE(y, cell) ((u32)((y) - (cell)->mineY + 63) < 63)
 
 typedef struct SubWaypoint SubWaypoint;
 struct SubWaypoint {
@@ -174,6 +218,7 @@ typedef struct {
 #define SUB_LOCK_SEEN 0x200
 #define SUB_LOCK_READY 0x400
 #define SUB_LOCK_ON 0x800
+#define SUB_LOCK_TIME 45 // frames until the lock goes back one state
 
 #define SUB_ENEMY_ALIVE 0x01
 #define SUB_ENEMY_STOPPED 0x02 // it left the sea
@@ -432,6 +477,15 @@ typedef struct {
 
 // The part of an address that fits in the tag of a primitive.
 #define SUB_ADDR(p) (((u_long)(p) << 8) >> 8)
+// The length of a primitive in its tag.
+#define SUB_LENGTH(type) ((sizeof(type) / 4 - 1) << 24)
+
+// The commands of primitives in the word of their first colour. The lines and the quad are half transparent.
+#define SUB_CODE_LINE_F2 0x42000000
+#define SUB_CODE_LINE_F3 0x4A000000
+#define SUB_CODE_POLY_G3 0x30000000
+#define SUB_CODE_POLY_G4 0x3A000000
+#define SUB_LINE_END 0x55555555 // the end of a line of several points
 
 #define SUB_PAUSED 1
 #define SUB_FINISHED 2
@@ -530,7 +584,7 @@ extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
 
 extern SubPlayer g_SubPlayer;
-extern s32 g_SubSpeeds[19];
+extern s32 g_SubSpeeds[SUB_SPEEDS];
 extern s32 g_SubMisses; // torpedoes of the player that lost their target or did not reach it
 extern s32 g_SubTubeSide;
 extern s32 g_SubTubeUp;
@@ -570,7 +624,7 @@ extern SVECTOR g_SubDrawRot;
 extern u8 g_SubModelPrims[2][67200];
 extern u8 g_SubColumnPrims[2][0x30000];
 extern u_long g_SubOt[2][SUB_OT_LENGTH];
-extern u_long g_SubHudOt[20];
+extern u_long g_SubHudOt[SUB_LAYERS];
 extern u_long g_SubAlertOt[8];
 extern s16 g_SubMarkerSizes[8];
 extern u8 g_SubDepthPrims[2][5184];
@@ -625,14 +679,14 @@ extern SubPrimSpan g_SubMessagePrims[];
 
 // The number of the square at a place, or of the nearest one of the map.
 static inline s32 SubCellAt(s32 x, s32 z) {
-    x = (x + 0x800) / SUB_CELL_SIZE;
+    x = (x + SUB_SEA_HALF) / SUB_CELL_SIZE;
     if (x < 0) {
         x = 0;
     }
     if (x > SUB_MAP_SIDE - 1) {
         x = SUB_MAP_SIDE - 1;
     }
-    z = (0x800 - z) / SUB_CELL_SIZE;
+    z = (SUB_SEA_HALF - z) / SUB_CELL_SIZE;
     if (z < 0) {
         z = 0;
     }
@@ -680,7 +734,7 @@ void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);
 void SubInitEnemies(SubEnemyStart* start);
 void SubInitHud(void);
-void SubLoadMusic(u8 mission);
+void SubLoadMusic(u8 mission); // the mission is not used
 void SubLoadTim(u8* buf, SubTimInfo* info);
 void SubInitMapCells(void);
 void SubPlaceMines(s16 count);

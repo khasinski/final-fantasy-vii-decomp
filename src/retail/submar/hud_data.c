@@ -23,7 +23,7 @@
 #define MODE(tag) {tag, {0, 0}}
 #define SPRITE(tag, color, x, y, u, v, w, h) {tag, color, x, y, u, v, 0, w, h}
 
-// The warnings: the sea floor, mines, enemies that aim and torpedoes that come.
+// The warnings: the sea floor, mines, enemies that the sonar has found and torpedoes that come.
 SubModeSprite g_SubAlertSprites[4] = {
     {
         MODE(SINGLE_MODE),
@@ -248,7 +248,7 @@ SubFade g_SubFade = {
 };
 
 // The first and the last primitive of every layer of the display, by the number of SubSetHudLayer.
-SubPrimSpan g_SubHudPrims[20] = {
+SubPrimSpan g_SubHudPrims[SUB_LAYERS] = {
     {&g_SubDepthGauge.titleMode, &g_SubDepthGauge.parts[6]},
     {&g_SubSpeedGauge.titleMode, &g_SubSpeedGauge.parts[6]},
     {&g_SubPitchGauge[0], &g_SubPitchGauge[3]},
@@ -265,13 +265,13 @@ SubPrimSpan g_SubHudPrims[20] = {
     {&g_SubClock[0], &g_SubClock[5]},
     {NULL, NULL},
     {&g_SubHelp, &g_SubHelp},
-    {NULL, NULL}, // SubSetHudOverlayA
-    {NULL, NULL}, // SubSetHudOverlayB
+    {NULL, NULL}, // SubShowMessage
+    {NULL, NULL}, // SubShowSecondMessage
     {NULL, NULL},
     {&g_SubFade.mode, &g_SubFade.mode},
 };
 
-// The messages, by the number of SubSetHudOverlayA: first those of the ways to end, see SUB_END_WON.
+// The messages, by the number of SubShowMessage: first those of the ways to end, see SUB_END_WON.
 SubPrimSpan g_SubMessagePrims[8] = {
     {NULL, NULL},
     {&g_SubTextComplete[0], &g_SubTextComplete[SUB_COMPLETE_LAST]},

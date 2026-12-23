@@ -38,11 +38,12 @@ void SubPlaceMines(s16 count) {
             if (minDepth >= cell->floorY) {
                 continue;
             }
+            // One square of 256 gets a mine in each round.
             if ((s16)rand() >= 127) {
                 continue;
             }
             cell->flags = SUB_CELL_MINE;
-            y = 1024 - (((rand() * 8) / 32767) << 6);
+            y = SUB_SEA_DEPTH - (((rand() * 8) / 32767) << 6);
             if (y < 0) {
                 y = 0;
             }

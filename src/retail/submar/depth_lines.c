@@ -3,10 +3,7 @@
 #include "submar.h"
 #include "gte.h"
 
-// The deepest place of the sea.
-#define SUB_SEA_DEPTH 1024
-
-// Draws a line from the sea floor up to every enemy that the sonar has found. The Japanese version starts
+// Draws a dotted line from the sea floor up to every enemy that the sonar has found. The Japanese version starts
 // at the greatest depth, whatever the floor is, and has one colour for all states of the lock.
 void SubDrawDepthLines(void) {
     SubEnemy* enemy;
@@ -74,24 +71,24 @@ void SubDrawDepthLines(void) {
 #endif
                 if (depth != y) {
 #ifdef RETAIL_JP
-                    u32 shade = (((depth >> 2) & 0xFF) << 16) | 0x4A000000;
+                    u32 shade = (((depth >> 2) & 0xFF) << 16) | SUB_CODE_LINE_F3;
                     *(u_long*)&((LINE_F3*)prim)->r0 = shade;
-                    shade = 0x55555555;
+                    shade = SUB_LINE_END;
                     ((LINE_F3*)prim)->pad = shade;
 #else
-                    color |= 0x4A000000;
+                    color |= SUB_CODE_LINE_F3;
                     *(u_long*)&((LINE_F3*)prim)->r0 = color;
-                    color = 0x55555555;
+                    color = SUB_LINE_END;
                     ((LINE_F3*)prim)->pad = color;
 #endif
                 } else {
 #ifdef RETAIL_JP
                     u32 shade = ((depth >> 2) & 0xFF) << 16;
 
-                    shade |= 0x42000000;
+                    shade |= SUB_CODE_LINE_F2;
                     *(u_long*)&((LINE_F2*)prim)->r0 = shade;
 #else
-                    color |= 0x42000000;
+                    color |= SUB_CODE_LINE_F2;
                     *(u_long*)&((LINE_F2*)prim)->r0 = color;
 #endif
                 }
@@ -114,7 +111,7 @@ void SubDrawDepthLines(void) {
                             break;
                         }
                         entry = &ot[far];
-                        *(u_long*)prim = SUB_ADDR(*entry) | 0x05000000;
+                        *(u_long*)prim = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F3);
                         *entry = SUB_ADDR(prim);
                         prim += sizeof(LINE_F3);
                     } else {
@@ -130,7 +127,7 @@ void SubDrawDepthLines(void) {
                             break;
                         }
                         entry = &ot[far];
-                        *(u_long*)prim = SUB_ADDR(*entry) | 0x03000000;
+                        *(u_long*)prim = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F2);
                         *entry = SUB_ADDR(prim);
                         prim += sizeof(LINE_F2);
                     }

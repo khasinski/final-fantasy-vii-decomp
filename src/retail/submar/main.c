@@ -9,11 +9,9 @@
 #define SUB_RUNNING 1
 #endif
 
-#define PAD_FIRE 0x0020
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
-#define PAD_RIGHT 0x2000
-#define PAD_LEFT 0x8000
+// Frames of the screen from the end of the battle until the module is left.
+#define SUB_END_TIME_STORY (15 * 60)
+#define SUB_END_TIME_ARCADE (20 * 60)
 
 // Lays the mines of the level and gets everything ready that explodes.
 static inline void SubInitMines(void) {
@@ -45,21 +43,22 @@ u16 SubMain(u8 mission) {
     SubLoadTextures();
     SubLoadMusic(g_SubMission);
     if (g_SubMission == 0) {
-        g_AkaoCmd.opcode = 0xC2;
+        g_AkaoCmd.opcode = AKAO_VOL_SLIDE_BETWEEN_TARGETS;
         g_AkaoCmd.params[0] = 0x3FC;
         g_AkaoCmd.params[1] = 0x7E;
         g_AkaoCmd.params[2] = 1;
         AkaoExec();
-        g_AkaoCmd.opcode = 0x10;
+        g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
         g_AkaoCmd.params[0] = (s32)g_SubStoryMusic;
         AkaoExec();
     } else {
-        g_AkaoCmd.opcode = 0x10;
+        g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
         g_AkaoCmd.params[0] = (s32)g_SubAlertMusic;
         AkaoExec();
     }
 
-    // One block: loads the level, puts everything in its place and starts the clock, before the first picture.
+    // Loads the level, puts everything in its place and starts the clock, before the first picture. The Japanese version
+    // matches only with the block as a loop that runs once.
     do {
         SubInitDraw();
         SubLoadLevel(g_SubMission);
@@ -83,7 +82,7 @@ u16 SubMain(u8 mission) {
         g_SubEnemiesFire = 0;
         g_SubTimer.last = g_SubTimer.start = VSync(-1);
         g_SubTimer.limit = g_SubTimeLimit;
-        g_SubTimer.endLeft = g_SubMission != 0 ? 1200 : 900;
+        g_SubTimer.endLeft = g_SubMission != 0 ? SUB_END_TIME_ARCADE : SUB_END_TIME_STORY;
     } while (0);
 
     while (SUB_RUNNING) {
@@ -109,14 +108,14 @@ u16 SubMain(u8 mission) {
             if (!(g_SubPause & SUB_PAUSED)) {
                 ping = g_SubSonarOn == 0;
             }
-            if (!g_SubSonarAuto && !(g_SubPadHeld & PAD_FIRE)) {
+            if (!g_SubSonarAuto && !(g_SubPadHeld & PADRright)) {
                 ping = 0;
             }
             if (ping) {
                 g_SubSonarOn = 1;
-                g_AkaoCmd.opcode = 0x28;
-                g_AkaoCmd.params[0] = 0x40;
-                g_AkaoCmd.params[1] = 0x195;
+                g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
+                g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+                g_AkaoCmd.params[1] = SUB_SOUND_SONAR;
                 AkaoExec();
                 g_SubWaveFrame = 16;
             }
@@ -124,20 +123,20 @@ u16 SubMain(u8 mission) {
         }
         if (!(g_SubPause & SUB_FINISHED)) {
 #endif
-            if (g_SubPadPressed & PAD_START) {
+            if (g_SubPadPressed & PADstart) {
                 s32 sound;
                 s32 message;
                 s32 paused;
 
-                message = 4;
-                sound = 0x99;
+                message = SUB_MESSAGE_PAUSE;
+                sound = AKAO_APPLY_ALL_PENDING_UPDATES; // everything is silent in the pause
                 g_SubPause ^= SUB_PAUSED;
                 paused = g_SubPause & SUB_PAUSED;
                 if (!paused) {
-                    sound = 0x98;
-                    message = 0;
+                    sound = AKAO_FLUSH_ALL_PENDING_UPDATES;
+                    message = SUB_MESSAGE_NONE;
                 }
-                SubSetHudLayer(15, paused);
+                SubSetHudLayer(SUB_LAYER_HELP, paused);
                 SubShowMessage(message);
                 g_AkaoCmd.opcode = sound;
                 AkaoExec();
@@ -146,31 +145,31 @@ u16 SubMain(u8 mission) {
         }
 
         // SELECT in the pause asks whether to give up, but not in the story.
-        if (g_SubMission != 0 && (g_SubPause & SUB_PAUSED) && (g_SubPadPressed & PAD_SELECT)) {
+        if (g_SubMission != 0 && (g_SubPause & SUB_PAUSED) && (g_SubPadPressed & PADselect)) {
             s32 layer;
             s32 message;
 
             layer = 0;
             g_SubPause = (g_SubPause ^ SUB_ASK_QUIT) & ~SUB_QUIT_YES;
             SubMarkQuitChoice(0);
-            message = 5;
+            message = SUB_MESSAGE_QUIT;
             if (!(g_SubPause & SUB_ASK_QUIT)) {
                 layer = 1;
-                message = 4;
+                message = SUB_MESSAGE_PAUSE;
             }
-            SubSetHudLayer(15, layer);
+            SubSetHudLayer(SUB_LAYER_HELP, layer);
             SubShowMessage(message);
         }
         if ((g_SubPause & (SUB_PAUSED | SUB_ASK_QUIT)) == (SUB_PAUSED | SUB_ASK_QUIT) &&
-            (g_SubPadPressed & (PAD_LEFT | PAD_RIGHT | PAD_FIRE))) {
-            g_AkaoCmd.opcode = 0x30;
+            (g_SubPadPressed & (PADLleft | PADLright | PADRright))) {
+            g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
             g_AkaoCmd.params[0] = 1;
             AkaoExec();
-            if (g_SubPadPressed & PAD_LEFT) {
+            if (g_SubPadPressed & PADLleft) {
                 g_SubPause |= SUB_QUIT_YES;
-            } else if (g_SubPadPressed & PAD_RIGHT) {
+            } else if (g_SubPadPressed & PADLright) {
                 g_SubPause &= ~SUB_QUIT_YES;
-            } else if (g_SubPadPressed & PAD_FIRE) {
+            } else if (g_SubPadPressed & PADRright) {
                 if (g_SubPause & SUB_QUIT_YES) {
                     g_SubEnd = SUB_END_QUIT;
 #ifdef RETAIL_JP
@@ -179,8 +178,8 @@ u16 SubMain(u8 mission) {
                     break;
                 }
                 g_SubPause &= ~(SUB_ASK_QUIT | SUB_QUIT_YES);
-                SubSetHudLayer(15, 1);
-                SubShowMessage(4);
+                SubSetHudLayer(SUB_LAYER_HELP, 1);
+                SubShowMessage(SUB_MESSAGE_PAUSE);
             }
             SubMarkQuitChoice(g_SubPause & SUB_QUIT_YES);
         }
@@ -249,22 +248,23 @@ u16 SubMain(u8 mission) {
             SubUpdateAlertPrims();
         }
 
-        // The music of the battle starts after 17 seconds.
+        // The music of the story fades out after 16 seconds. From then on the alert music plays all the time, and its
+        // volume follows the warnings.
         if (g_SubMission == 0) {
             if (g_SubTimer.seconds == 16) {
-                g_AkaoCmd.opcode = 0xC1;
+                g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
                 g_AkaoCmd.params[0] = 30;
                 g_AkaoCmd.params[1] = 1;
                 AkaoExec();
             }
             if (g_SubTimer.seconds == 17) {
-                g_AkaoCmd.opcode = 0x10;
+                g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
                 g_AkaoCmd.params[0] = (s32)g_SubAlertMusic;
                 AkaoExec();
             }
         }
         if (!(g_SubPause & SUB_FINISHED) && g_SubTimer.seconds >= 18) {
-            g_AkaoCmd.opcode = 0xC1;
+            g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
             g_AkaoCmd.params[0] = 8;
             g_AkaoCmd.params[1] = g_SubAlertVolume;
             AkaoExec();
@@ -272,10 +272,11 @@ u16 SubMain(u8 mission) {
         if (g_SubTimer.seconds == 17) {
             g_SubEnemiesFire = 1;
         }
+        // The instruments appear one after another.
         if ((u32)g_SubTimer.elapsed < 240) {
             u32 layer = g_SubTimer.elapsed / 16;
 
-            if (layer < 14) {
+            if (layer < SUB_LAYER_INSTRUMENTS) {
                 SubSetHudLayer(layer, 1);
             }
         }
@@ -348,17 +349,17 @@ u16 SubMain(u8 mission) {
                     g_SubShake.size += g_SubShake.startSize * 2;
                 case SUB_END_TIME:
                     g_SubFadeRed = 0;
-                    SubSetHudLayer(19, 1);
+                    SubSetHudLayer(SUB_LAYER_FADE, 1);
                 case SUB_END_WON:
                     SubShowMessage(end);
                     SubStartEndCamera();
                     g_SubEnemiesFire = 0;
                     g_SubSeaBlend = 1;
-                    g_AkaoCmd.opcode = 0xB9;
+                    g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
                     g_AkaoCmd.params[0] = 300;
                     g_AkaoCmd.params[1] = 0;
                     AkaoExec();
-                    g_AkaoCmd.opcode = 0xC1;
+                    g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
                     g_AkaoCmd.params[0] = 300;
                     g_AkaoCmd.params[1] = 0;
                     AkaoExec();
@@ -374,26 +375,27 @@ u16 SubMain(u8 mission) {
                 g_SubRunning = 0;
             }
 #endif
+            // The messages change while the picture gets dark: first the sunk enemies, then the score.
             if (g_SubMission == 0) {
                 if (g_SubEnd == SUB_END_TIME && g_SubTimer.endLeft <= 450) {
-                    SubShowMessage(2);
+                    SubShowMessage(SUB_MESSAGE_INCOMPLETE);
                 }
             } else {
                 if (g_SubTimer.endLeft <= 600) {
                     SubSetSunkCount();
-                    SubShowMessage(7);
+                    SubShowMessage(SUB_MESSAGE_TARGET);
                 }
                 if (g_SubTimer.endLeft <= 450) {
                     SubUpdateScoreHud();
-                    SubShowSecondMessage(6);
+                    SubShowSecondMessage(SUB_MESSAGE_SCORE);
                 }
             }
             if (g_SubMission != 0) {
-                shade = 1200 - g_SubTimer.endLeft;
+                shade = SUB_END_TIME_ARCADE - g_SubTimer.endLeft;
                 shade /= 15;
             } else {
-                shade = 900 - g_SubTimer.endLeft;
-                shade = shade * 80 / 900;
+                shade = SUB_END_TIME_STORY - g_SubTimer.endLeft;
+                shade = shade * 80 / SUB_END_TIME_STORY;
             }
             g_SubFadeRed = shade;
             g_SubFadeX = -160 - g_SubScreen.shakenX;
@@ -409,28 +411,28 @@ u16 SubMain(u8 mission) {
     SetDispMask(0);
     if (g_SubEnd == SUB_END_QUIT) {
         VSync(30);
-        g_AkaoCmd.opcode = 0xB8;
+        g_AkaoCmd.opcode = AKAO_SET_ALL_VOL_BALANCE;
         g_AkaoCmd.params[0] = 0;
         AkaoExec();
-        g_AkaoCmd.opcode = 0xC0;
+        g_AkaoCmd.opcode = AKAO_VOLUME_SET;
         g_AkaoCmd.params[0] = 0;
         AkaoExec();
-        g_AkaoCmd.opcode = 0x98;
+        g_AkaoCmd.opcode = AKAO_FLUSH_ALL_PENDING_UPDATES;
         AkaoExec();
         VSync(30);
     }
-    g_AkaoCmd.opcode = 0xF1;
+    g_AkaoCmd.opcode = AKAO_STOP_ALL_SOUNDS;
     AkaoExec();
-    g_AkaoCmd.opcode = 0xF0;
+    g_AkaoCmd.opcode = AKAO_STOP_MUSIC;
     AkaoExec();
-    g_AkaoCmd.opcode = 0xB8;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.opcode = AKAO_SET_ALL_VOL_BALANCE;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
-    g_AkaoCmd.opcode = 0xBA;
-    g_AkaoCmd.params[0] = 0x40;
+    g_AkaoCmd.opcode = AKAO_SET_ALL_PAN;
+    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
     AkaoExec();
-    g_AkaoCmd.opcode = 0xC0;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.opcode = AKAO_VOLUME_SET;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
     VSync(15);
     if (g_SubMission == 0) {

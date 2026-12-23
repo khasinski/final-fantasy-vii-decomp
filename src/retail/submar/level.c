@@ -33,7 +33,7 @@ void SubLoadLevel(u8 mission) {
     if (depth >= 16) {
         depth = 0;
     }
-    depth <<= 18;
+    depth = SUB_CELLS_TO_POS(depth);
     g_SubMinDepth = depth;
     level = g_SubSeaLevel;
     if (level >= 16) {

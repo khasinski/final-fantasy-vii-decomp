@@ -4,7 +4,7 @@
 
 // Shows or hides one part of the display.
 void SubSetHudLayer(u32 idx, s32 enable) {
-    if (idx >= 20) {
+    if (idx >= SUB_LAYERS) {
         return;
     }
     setaddr(&g_SubHudOt[idx], &g_SubHudOt[idx + 1]);
@@ -20,31 +20,31 @@ void SubSetHudLayer(u32 idx, s32 enable) {
 
 // Shows one of the messages in the middle; 0 is none.
 void SubShowMessage(s32 idx) {
-    setaddr(&g_SubHudOt[16], &g_SubHudOt[17]);
+    setaddr(&g_SubHudOt[SUB_LAYER_MESSAGE], &g_SubHudOt[SUB_LAYER_MESSAGE + 1]);
     if (idx != 0) {
         SubPrimSpan* span = &g_SubMessagePrims[idx];
         void* head = span->head;
         void* tail = span->tail;
         if (head != NULL && tail != NULL) {
-            addPrims(&g_SubHudOt[16], head, tail);
+            addPrims(&g_SubHudOt[SUB_LAYER_MESSAGE], head, tail);
         }
     }
 }
 
 // The same for a second message, which is the score.
 void SubShowSecondMessage(s32 idx) {
-    setaddr(&g_SubHudOt[17], &g_SubHudOt[18]);
+    setaddr(&g_SubHudOt[SUB_LAYER_SECOND_MESSAGE], &g_SubHudOt[SUB_LAYER_SECOND_MESSAGE + 1]);
     if (idx != 0) {
         SubPrimSpan* span = &g_SubMessagePrims[idx];
         void* head = span->head;
         void* tail = span->tail;
         if (head != NULL && tail != NULL) {
-            addPrims(&g_SubHudOt[17], head, tail);
+            addPrims(&g_SubHudOt[SUB_LAYER_SECOND_MESSAGE], head, tail);
         }
     }
 }
 
-// Shows what the player is warned of, and makes the alarm louder the more there is.
+// Shows what the player is warned of, and makes the alert music louder the more there is.
 void SubUpdateAlertPrims(void) {
     u32 flags = g_SubPlayer.alerts;
     s32 level = 0;

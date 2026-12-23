@@ -30,19 +30,19 @@ void SubDrawMarkers(void) {
             gte_mtc2(color, 1);
             gte_rtps_nop();
 #ifdef RETAIL_JP
-            color = 0x4A000000;
+            color = SUB_CODE_LINE_F3;
             switch (state) {
                 case SUB_LOCK_ON:
-                    color = 0x4A0000FF;
+                    color = SUB_CODE_LINE_F3 | 0x0000FF;
                     break;
                 case SUB_LOCK_READY:
-                    color = 0x4A00C0C0;
+                    color = SUB_CODE_LINE_F3 | 0x00C0C0;
                     break;
                 case SUB_LOCK_SEEN:
-                    color = 0x4A004040;
+                    color = SUB_CODE_LINE_F3 | 0x004040;
                     break;
                 case SUB_LOCK_FOUND:
-                    color = 0x4A00FF00;
+                    color = SUB_CODE_LINE_F3 | 0x00FF00;
                     break;
                 case 0:
                     break;
@@ -65,17 +65,17 @@ void SubDrawMarkers(void) {
             if (enemy->fwdDot <= 0) {
                 color = 0xC00000;
             }
-            color |= 0x4A000000;
+            color |= SUB_CODE_LINE_F3;
 #endif
             *(u_long*)&prim[0].r0 = color;
 #ifdef RETAIL_JP
-            prim[0].pad = 0x55555555;
+            prim[0].pad = SUB_LINE_END;
             *(u_long*)&prim[1].r0 = color;
 #else
             *(u_long*)&prim[1].r0 = color;
-            prim[0].pad = 0x55555555;
+            prim[0].pad = SUB_LINE_END;
 #endif
-            *(u_long*)&prim[1].pad = 0x55555555;
+            *(u_long*)&prim[1].pad = SUB_LINE_END;
             gte_readflg(flag);
             if (flag >= 0) {
                 gte_readsxy2(xy);
@@ -105,7 +105,7 @@ void SubDrawMarkers(void) {
 #endif
                 prim->x2 = x + size;
                 prim->y2 = y + size;
-                *(u_long*)prim = 0x05000000;
+                *(u_long*)prim = SUB_LENGTH(LINE_F3);
                 *(u_long*)last = (getlen(last) << 24) | SUB_ADDR(prim);
                 last = prim;
                 prim++;
@@ -115,7 +115,7 @@ void SubDrawMarkers(void) {
                 prim->y1 = y + size;
                 prim->x2 = x + size;
                 prim->y2 = y + size;
-                *(u_long*)prim = 0x05000000;
+                *(u_long*)prim = SUB_LENGTH(LINE_F3);
                 *(u_long*)last = (getlen(last) << 24) | SUB_ADDR(prim);
                 last = prim;
                 prim++;

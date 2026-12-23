@@ -35,6 +35,7 @@ void SubUpdateEnemySound(void) {
                     dot = -dot;
                 }
                 dot /= 4;
+                // Half the cosine: a sound from ahead or behind is in the middle.
                 pan = g_SubSinCos[dot & 0xFFF];
                 pan >>= 17;
                 if (enemy->sideDot < 0) {
@@ -63,16 +64,16 @@ void SubUpdateEnemySound(void) {
     }
 
     volSum += 24;
-    panSum += 64;
+    panSum += AKAO_PAN_CENTER;
     if (volSum >= 128) {
         volSum = 127;
     }
 
-    g_AkaoCmd.opcode = 0xA5;
+    g_AkaoCmd.opcode = AKAO_SLIDE_VOL_BALANCE_SLOT1;
     g_AkaoCmd.params[0] = SUB_SND_STEPS;
     g_AkaoCmd.params[1] = volSum;
     AkaoExec();
-    g_AkaoCmd.opcode = 0xAD;
+    g_AkaoCmd.opcode = AKAO_SLIDE_PAN_SLOT1;
     g_AkaoCmd.params[0] = SUB_SND_STEPS;
     g_AkaoCmd.params[1] = panSum;
     AkaoExec();

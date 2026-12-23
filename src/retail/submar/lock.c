@@ -20,7 +20,7 @@ void SubUpdateLock(void) {
                 return;
             }
             enemy->lockState = SUB_LOCK_SEEN;
-            enemy->lockTimer = 45;
+            enemy->lockTimer = SUB_LOCK_TIME;
             break;
         }
         enemy++;
@@ -41,6 +41,6 @@ void SubUpdateLock(void) {
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
     if (nearest != NULL) {
         nearest->lockState = SUB_LOCK_ON;
-        nearest->lockTimer = 45;
+        nearest->lockTimer = SUB_LOCK_TIME;
     }
 }

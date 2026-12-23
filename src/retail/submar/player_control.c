@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
 #include "submar.h"
-#include <libetc.h>
 
 // How the tilt of the camera and the roll follow the 33 steps of a turn.
 extern s16 g_SubTiltX[33];
@@ -50,8 +49,8 @@ void SubControlPlayer(void) {
     if (pad & PADRdown) {
         level--;
     }
-    if (level > 17) {
-        level = 17;
+    if (level > SUB_SPEEDS - 2) {
+        level = SUB_SPEEDS - 2;
     }
     if (level <= 0) {
         level = 1;
@@ -64,8 +63,8 @@ void SubControlPlayer(void) {
 
     pad = g_SubPadHeld;
     heldLevel = g_SubPlayer.speedLevel;
-    if ((pad & PADRup) && heldLevel == 17) {
-        heldLevel = 18;
+    if ((pad & PADRup) && heldLevel == SUB_SPEEDS - 2) {
+        heldLevel = SUB_SPEEDS - 1;
     }
     if ((pad & PADRdown) && heldLevel == 1) {
         heldLevel = 0;
@@ -115,8 +114,8 @@ void SubControlPlayer(void) {
     if (y < g_SubMinDepth) {
         y = g_SubMinDepth;
     }
-    if (y > 0x400000) {
-        y = 0x400000;
+    if (y > SUB_SEA_DEPTH << 12) {
+        y = SUB_SEA_DEPTH << 12;
     }
     if (y < g_SubMapCells[g_SubPlayer.cell].floorY << 12) {
         g_SubPlayer.pos.vy = y;
@@ -222,8 +221,8 @@ void SubControlPlayer(void) {
     tx = g_SubPlayer.turn.vx;
     ty = g_SubPlayer.turn.vy;
     tz = g_SubPlayer.turn.vz;
-    if (g_SubPlayer.camMode == 0 || g_SubPlayer.speedLevel == 9) {
-        pad &= 0xFFF;
+    if (g_SubPlayer.camMode == 0 || g_SubPlayer.speedLevel == SUB_SPEED_STOP) {
+        pad &= ~(PADLup | PADLdown | PADLleft | PADLright);
     }
     if (pad & PADLup) {
         tx++;

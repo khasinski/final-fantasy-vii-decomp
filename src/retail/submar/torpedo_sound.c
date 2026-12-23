@@ -67,22 +67,22 @@ void SubUpdateTorpedoSound(void) {
         if (volSum == 0) {
             volSum = 1;
         }
-        g_AkaoCmd.opcode = 0xA6;
+        g_AkaoCmd.opcode = AKAO_SLIDE_VOL_BALANCE_SLOT0;
         g_AkaoCmd.params[0] = SUB_SND_STEPS;
         g_AkaoCmd.params[1] = volSum;
         AkaoExec();
-        panSum += 64;
-        g_AkaoCmd.opcode = 0xAE;
+        panSum += AKAO_PAN_CENTER;
+        g_AkaoCmd.opcode = AKAO_SLIDE_PAN_SLOT0;
         g_AkaoCmd.params[0] = SUB_SND_STEPS;
         g_AkaoCmd.params[1] = panSum;
     } else {
-        g_AkaoCmd.opcode = 0xA6;
+        g_AkaoCmd.opcode = AKAO_SLIDE_VOL_BALANCE_SLOT0;
         g_AkaoCmd.params[0] = 8;
         g_AkaoCmd.params[1] = 1;
         AkaoExec();
-        g_AkaoCmd.opcode = 0xAE;
+        g_AkaoCmd.opcode = AKAO_SLIDE_PAN_SLOT0;
         g_AkaoCmd.params[0] = 2;
-        g_AkaoCmd.params[1] = 64;
+        g_AkaoCmd.params[1] = AKAO_PAN_CENTER;
     }
     AkaoExec();
 }
