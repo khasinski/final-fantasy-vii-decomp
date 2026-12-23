@@ -5,8 +5,8 @@
 #define FIRST_FRAME (-15) // the script and the camera settle before the player gets control
 
 #ifdef RETAIL_JP
-#define STORY_STAGE() WorldGetStoryStage()
-#define IS_LATE_STAGE() (((u32)(WorldGetStoryStage() - 1) >> 1) & 1)
+#define STORY_STAGE() WorldGetDataFile()
+#define IS_LATE_STAGE() (((u32)(WorldGetDataFile() - 1) >> 1) & 1)
 #else
 #define STORY_STAGE() stage
 #define IS_LATE_STAGE() (stage == 3 || stage == 4 || stage == 6 || stage == 8)
@@ -17,8 +17,6 @@
 #define SEA_LEVEL (-3000)
 #define SINK_LIMIT 200
 
-enum { WORLD_FROM_FIELD, WORLD_FROM_BATTLE, WORLD_FROM_MENU };
-enum { WORLD_EXIT_FIELD = 1 };
 enum { WORLD_LEAVING = 9 };
 enum { MODEL_SUBMARINE_MASK = 0x2000 };
 enum { LAST_WORLD_WITH_RUNNING_MUSIC = 6 };
@@ -28,7 +26,7 @@ extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];
 
 s32 WorldGetSavedMap(void);
-s32 WorldGetStoryStage(void);
+s32 WorldGetDataFile(void);
 void WmLoadTxzDataAndInit(s32 file);
 void WorldStopSounds(void);
 void WorldUseLateMap(s32 late);
@@ -51,10 +49,10 @@ void WorldActorsResetKawai(void);
 void WorldPlayerEnterInit(void);
 void WmScriptInitVariables(u32* script);
 void WmScriptRunAll(void);
-void WorldPlayerRestoreVehicle(void);
+void WorldRestoreVehicle(void);
 void WorldReloadChunksAt(s32 distance);
 void WmSetPcEntityY(s32 y);
-void WorldLoadAllChunks(void);
+void WorldLoadFirstBlocks(void);
 s32 WmGetCurrentMusicTrack(void);
 void WmPlayCurrentMusicTrack(void);
 void WmHandleButtons(void);
@@ -65,14 +63,14 @@ void WmUpdateLightingFromPoints(VECTOR* position);
 void WmCalcViewMatrix(s16 angle);
 void WmUpdateStreamingAndCamera(s16 angle, s32 load);
 void UpdateSurfaceEffect(void);
-void WorldCheckExit(void);
+void WorldCameraUpdateTilt(void);
 void WmUpdateWorldState(void);
 void WmDialogUpdate(void);
 void WmUpdateAmbientSoundTimers(void);
 s32 WmGetPcEntityOriginalY(void);
 void WorldPlayerStepBack(void);
 void WmUpdateSkyboxOverlayVertexes(s16 angle);
-void WorldDrawPanorama(s16 angle);
+void WorldHorizonDraw(s16 angle);
 void UpdateFadeOverlay(void);
 void WmFadeRender(void);
 void WmUiMapUpdate(s16 angle);
@@ -86,7 +84,7 @@ void WmRenderAll(s16 skipped);
 void WmResetGame(void);
 s32 WmScriptIsAnyScriptRuns(void);
 void WmAbortMapLoadingWrapper(void);
-void GetSavedParams(s32* exit, s32* target, s32* flags);
+void WorldGetExit(s32* exit, s32* target, s32* flags);
 void WorldUpdateParty(void);
 void WorldStopDrawing(void);
 
@@ -106,7 +104,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
     g_WorldPreloadedModule = preloadedModule;
     g_WorldState = 0;
     while (g_WorldState < WORLD_LEAVING) {
-        if (*source != WORLD_FROM_FIELD) {
+        if (*source != WORLD_EXIT_FIELD) {
             value = WorldGetSavedMap();
         } else {
             value = WORLD_MAP_UNDERWATER;
@@ -121,9 +119,9 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
         }
         g_WorldMapId = value;
 #ifndef RETAIL_JP
-        stage = WorldGetStoryStage();
+        stage = WorldGetDataFile();
 #endif
-        if (*source == WORLD_FROM_FIELD && (u32)(*entrance - 36) < 4) {
+        if (*source == WORLD_EXIT_FIELD && (u32)(*entrance - 36) < 4) {
             WmLoadTxzDataAndInit(STORY_STAGE() > 0 ? 10 : 9);
         } else {
             file = g_WorldMapId == WORLD_MAP_OVERWORLD ? STORY_STAGE() : (u16)g_WorldMapId + 9;
@@ -160,8 +158,8 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
         WorldStartEvent(0);
         WmScriptRunAll();
         g_WorldFlightCeiling = WmGetModelIdFromPcEntity() == MODEL_HIGHWIND ? HIGHWIND_CEILING : OVERWORLD_CEILING;
-        if (*source == WORLD_FROM_BATTLE || *source == WORLD_FROM_MENU || g_WorldState == 6 || g_WorldState == 7) {
-            WorldPlayerRestoreVehicle();
+        if (*source == WORLD_EXIT_BATTLE || *source == WORLD_EXIT_MENU || g_WorldState == 6 || g_WorldState == 7) {
+            WorldRestoreVehicle();
             if (g_WorldState == 6 || g_WorldState == 7) {
 #ifdef RETAIL_JP
                 WorldReloadChunksAt(2500);
@@ -174,7 +172,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             WorldPlayerSetHidden(1);
             WmSetPcEntityY(SEA_LEVEL);
         }
-        WorldLoadAllChunks();
+        WorldLoadFirstBlocks();
         WmGetModelDataByModelId(WmGetPcCharModelIdFromParty());
         if (WmGetCurrentMusicTrack() < 6) {
             WorldSetMusicForced(1);
@@ -211,7 +209,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             WmCalcViewMatrix(g_WorldCameraAngle);
             WmUpdateStreamingAndCamera(g_WorldCameraAngle, 1);
             UpdateSurfaceEffect();
-            WorldCheckExit();
+            WorldCameraUpdateTilt();
             WmUpdateWorldState();
             if (g_WorldState < WORLD_LEAVING) {
                 WmDialogUpdate();
@@ -234,7 +232,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
                 }
             }
             WmUpdateSkyboxOverlayVertexes(g_WorldCameraAngle);
-            WorldDrawPanorama(g_WorldCameraAngle);
+            WorldHorizonDraw(g_WorldCameraAngle);
             UpdateFadeOverlay();
             WmFadeRender();
             if (g_WorldState < WORLD_LEAVING && g_WorldMapId != WORLD_MAP_SNOW) {
@@ -262,8 +260,8 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             WmScriptRunAll();
         }
         WmAbortMapLoadingWrapper();
-        GetSavedParams(source, entrance, flags);
-        if (*source == WORLD_EXIT_FIELD) {
+        WorldGetExit(source, entrance, flags);
+        if (*source == WORLD_EXIT_BATTLE) {
             WmAddMutexPriority(3);
             WorldUpdateParty();
         }

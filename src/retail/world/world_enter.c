@@ -4,8 +4,8 @@
 #define PAD_MOVES (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)
 #define SHORT_PRESS 15 // frames
 #define TERRAIN_UNDERWATER_GATE 18
-#define TERRAIN_BEACH_EVENT 27
-#define EVENT_BEACH 9
+#define TERRAIN_NO_LANDING 27
+#define EVENT_NO_LANDING 9
 // one bit for each terrain on which the player can get off
 #ifdef RETAIL_JP
 #define TERRAINS_CHOCOBO_STOPS 0x231B0F03
@@ -31,14 +31,12 @@ extern s32 g_WorldEnterHeld; // frames for which the button is held
 s32 WorldGetBoarding(void);
 void WorldSetBoarding(s32 boarding);
 s32 WorldIsInputOn(void);
-void WorldActorBoard(void);
 void WorldActorSelectTouched(void);
 void WmGetPos2FromActiveEntity(VECTOR* position);
 void WorldEncounterDelay(void);
 void WmScriptDisableForPcEntity(s32 disabled);
 void WorldSetCameraRoll(s32 roll);
 s32 WorldActorIsChocobo(void);
-s32 WorldModelIsChocobo(u8 model);
 s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
 s32 WmScriptPopFromStoreStack(void);
 s32 WmScriptGetTopFromStoreStack(void);
@@ -86,8 +84,8 @@ void WorldPlayerGetOff(void) {
                 WmScriptDisableForPcEntity(1);
             }
         }
-        if (WmGetPcEntityTerrainId() == TERRAIN_BEACH_EVENT) {
-            WorldStartEvent(EVENT_BEACH);
+        if (WmGetPcEntityTerrainId() == TERRAIN_NO_LANDING) {
+            WorldStartEvent(EVENT_NO_LANDING);
         }
     }
 }
@@ -115,7 +113,7 @@ void WorldPlayerEnter(s32 active) {
 #ifdef RETAIL_JP
             WorldActorSelectTouched();
 #endif
-            WorldActorBoard();
+            WorldPlayerBoard();
         } else if (WorldIsInputOn() && !IS_BUTTON_HELD(buttons) && g_WorldEnterHeld > 0 &&
                    g_WorldEnterHeld < SHORT_PRESS &&
                    (!WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) ||

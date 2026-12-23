@@ -25,6 +25,7 @@ enum {
 };
 
 enum { MODEL_HIGHWIND = 3, MODEL_TINY_BRONCO = 5, MODEL_BUGGY = 6, MODEL_ULTIMATE_WEAPON = 11, MODEL_SUBMARINE = 13 };
+enum { WORLD_EXIT_FIELD, WORLD_EXIT_BATTLE, WORLD_EXIT_MENU }; // what comes before or after the map
 // what the player does when getting on or off
 enum { ENTER_NONE, ENTER_FADES, ENTER_LEAVES };
 
@@ -194,5 +195,14 @@ s16 WorldGetDirectionToLight(VECTOR* position);
 void WmSetCamMode(s16 mode);
 void WorldSetEncounters(s32 on);
 void WorldSetMusicForced(s32 on);
+
+s16 WmGetCamMode(void);
+s32 WorldBridgeIsBlocked(void);
+s32 WorldModelIsChocobo(u8 model);
+void WorldSetPlayerDirection(s16 direction);
+
+void WorldPlayerBoard(void);
+
+void WorldSetControlMode(s32 mode);
 
 #endif

@@ -7050,12 +7050,12 @@
         "WorldPlayerGetOff": "0x800bbc1c",
         "WorldPlayerLeaveVehicle": "0x800a8d28",
         "WorldReloadChunks": "0x800a82ac",
-        "WorldSetCameraMode": "0x800a1d54",
+        "WorldSetBroncoFlies": "0x800bc18c",
         "WorldSetCameraTiltSpeed": "0x800a44b4",
         "WorldSetCameraTurnSpeed": "0x800a4494",
         "WorldSetCameraZoomSpeed": "0x800a44a4",
         "WorldSetChocoboKind": "0x800a45e4",
-        "WorldSetControlMode": "0x800bc18c",
+        "WorldSetControlMode": "0x800a1d54",
         "WorldSetEncounters": "0x800b7c3c",
         "WorldSetMeteorVisible": "0x800af070",
         "WorldSetMusicForced": "0x800b63b0",
@@ -7139,7 +7139,6 @@
       "addresses": {
         ".text": "0x800a460c",
         "DrawSync": "0x80043c10",
-        "GetSavedParams": "0x800b75f0",
         "InitEffectPool": "0x800b38fc",
         "InitSpritePrims": "0x800a4138",
         "InitWorldState": "0x800a7ea4",
@@ -7192,23 +7191,24 @@
         "WmUpdateZolom": "0x800b0e54",
         "WorldActorsResetKawai": "0x800a8a58",
         "WorldCameraTurn": "0x800a44c4",
-        "WorldCheckExit": "0x800a3c74",
+        "WorldCameraUpdateTilt": "0x800a3c74",
         "WorldDrawActors": "0x800ab540",
-        "WorldDrawPanorama": "0x800aea18",
         "WorldEncounterInit": "0x800b7bec",
+        "WorldGetDataFile": "0x800b714c",
+        "WorldGetExit": "0x800b75f0",
         "WorldGetSavedMap": "0x800b71e8",
-        "WorldGetStoryStage": "0x800b714c",
+        "WorldHorizonDraw": "0x800aea18",
         "WorldLightInit": "0x800af080",
-        "WorldLoadAllChunks": "0x800a832c",
+        "WorldLoadFirstBlocks": "0x800a832c",
         "WorldMutexInit": "0x800adc40",
         "WorldPlayerEnter": "0x800bbcf0",
         "WorldPlayerEnterInit": "0x800bb880",
         "WorldPlayerIsReady": "0x800a82c0",
-        "WorldPlayerRestoreVehicle": "0x800b7678",
         "WorldPlayerSetHidden": "0x800a9874",
         "WorldPlayerStepBack": "0x800aa208",
         "WorldPrimitivesInit": "0x800a12ac",
         "WorldReloadChunksAt": "0x800a883c",
+        "WorldRestoreVehicle": "0x800b7678",
         "WorldSetEncounters": "0x800b7c3c",
         "WorldSetMusicForced": "0x800b63b0",
         "WorldStartEvent": "0x800ab9e8",
@@ -7297,27 +7297,78 @@
         "g_WorldTrackLastTriangle": "0x800bd114"
       }
     },
-    "src/retail/world/world_save.c": {
-      "size": 600,
+    "src/retail/world/world_savemap.c": {
+      "size": 1824,
       "addresses": {
-        ".text": "0x800b71f8",
+        ".text": "0x800b712c",
         "Savemap": "0x8009bd34",
         "WmDebugError": "0x800a0b40",
+        "WmGetActiveEntityTotalRot": "0x800a9778",
+        "WmGetCamMode": "0x800bca08",
+        "WmGetCameraView": "0x800a1d04",
+        "WmGetModelIdFromPcEntity": "0x800a9144",
+        "WmGetPosFromActiveEntity": "0x800aa068",
+        "WmGetRealCamRot": "0x800a1d14",
+        "WmGetWmId": "0x800a1de0",
         "WmInitActiveEntityStruct": "0x800a9304",
         "WmInitAllEntityStructs": "0x800a88ec",
         "WmInsertInEntityStructList": "0x800a89ec",
         "WmRandomInit": "0x800ade78",
+        "WmScriptGetTopFromStoreStack": "0x800bb9dc",
         "WmSetActiveEntityPos": "0x800a9d2c",
+        "WmSetActiveEntityWithModelId": "0x800a990c",
         "WmSetCamMode": "0x800bc9b8",
         "WmSetCamRot": "0x800a1d38",
         "WmSetCamView": "0x800a2088",
+        "WmSnowGetNextFlag": "0x800b32c0",
         "WmSnowReset": "0x800b3014",
         "WmSyncPartyMembers": "0x800b784c",
-        "WorldMenuResetRequest": "0x800b77f0",
-        "WorldSetProgress": "0x800a7e8c",
-        "WorldSoundRestoreTimers": "0x800b32d0",
-        "g_WorldExitKind": "0x8011623c",
-        "g_WorldExitTarget": "0x80116240"
+        "WorldActorsSave": "0x800ad9d8",
+        "WorldBridgeIsBlocked": "0x800a7e7c",
+        "WorldBridgeSetBlocked": "0x800a7e8c",
+        "WorldBridgesRestore": "0x800b32d0",
+        "WorldBridgesSave": "0x800b3320",
+        "WorldModelIsChocobo": "0x800a92c8",
+        "WorldPlayerBoard": "0x800bba2c",
+        "WorldSetPlayerDirection": "0x800a31c0",
+        "g_FieldState": "0x8009a244",
+        "g_WorldCountdownOn": "0x80116248",
+        "g_WorldEntrances": "0x800bf5c0",
+        "g_WorldExit": "0x8011623c",
+        "g_WorldExitBattle": "0x80116244",
+        "g_WorldExitField": "0x80116240",
+        "g_WorldHighwindRefitted": "0x80115a38"
+      }
+    },
+    "src/retail/world/world_stream.c": {
+      "size": 648,
+      "addresses": {
+        ".text": "0x800a8048",
+        "UpdateRegionLoad": "0x800a57c8",
+        "WmExtractLoopCoordsTopBottomParts": "0x800a6884",
+        "WmGetNumberOfMapToLoad": "0x800a5970",
+        "WmGetPos2FromPcEntity": "0x800aa140",
+        "WmGetPosFromPcEntity": "0x800aa0b0",
+        "WmGetWmId": "0x800a1de0",
+        "WmLoadClosestMapFileBlock": "0x800a53a8",
+        "WmMovePcEntityByDistance": "0x800bb8b8",
+        "WmQueueBlocksAroundPos": "0x800a4f78",
+        "WmRequestVisibleChunks": "0x800a64ac",
+        "WmRotateVectorByYAngle": "0x800ae08c",
+        "WmSetPcEntityAsActiveEntity": "0x800a90bc",
+        "WorldChunksFill": "0x800a5e28",
+        "WorldGetEnterState": "0x800bc17c",
+        "WorldInputHasNoDelay": "0x800a31e8",
+        "WorldPlayerMove": "0x800a71e8",
+        "WorldPlayerMoved": "0x800a7e9c",
+        "g_WorldBlocksLoaded": "0x800e57f8",
+        "g_WorldCenterDistance": "0x800bd104",
+        "g_WorldPaletteDistance": "0x800bd108",
+        "g_WorldPlayerReady": "0x80109d28",
+        "g_WorldPlayerStep": "0x80109d34",
+        "g_WorldPlayerStepDistance": "0x80109d38",
+        "g_WorldReloadRequested": "0x80109d24",
+        "g_WorldWaitingFrames": "0x800e57e8"
       }
     },
     "src/retail/world/world_script_values.c": {
@@ -7368,7 +7419,6 @@
         "WmSetActiveEntityWithModelId": "0x800a990c",
         "WmSetPcEntityAsActiveEntity": "0x800a90bc",
         "WmSetPcEntityPosAndAltPos": "0x800a9d84",
-        "WorldActorBoard": "0x800bba2c",
         "WorldActorIsChocobo": "0x800a926c",
         "WorldActorPutDownRider": "0x800a8e20",
         "WorldActorStartScript": "0x800ab958",
@@ -7380,6 +7430,7 @@
         "WorldIsPlayerOnChocobo": "0x800a9210",
         "WorldMapViewRestore": "0x800bca18",
         "WorldModelIsChocobo": "0x800a92c8",
+        "WorldPlayerBoard": "0x800bba2c",
         "WorldPlayerSetHidden": "0x800a9874",
         "WorldReloadChunks": "0x800a82ac",
         "WorldSetBoarding": "0x800a368c",
@@ -14761,7 +14812,7 @@
             "WmSetActiveEntityDirectionAndRot": "0x800a9450",
             "WmSetActiveEntityPos": "0x800a9d2c",
             "WmSetActiveEntityWithModelId": "0x800a990c",
-            "WmSetControls": "0x800a1d54",
+            "WorldSetControlMode": "0x800a1d54",
             "WorldTrackArrive": "0x800b289c",
             "g_WorldTrack": "0x8010c80c",
             "g_WorldTrackAroundCrater": "0x8010cac8",
@@ -16787,34 +16838,10 @@
             "func_800A0B40": "0x800a0b40",
             "WmLoadModelPacketsForSet": "0x800b6af8",
             "SystemCdromAbortLoading": "0x80033ffc",
-            "Savemap": "0x8009bd34",
-            "WmGetCamMode": "0x800bca08",
-            "WmGetModelIdFromPcEntity": "0x800a9144",
-            "WmGetPosFromActiveEntity": "0x800aa068",
-            "WmGetRealCamRot": "0x800a1d14",
-            "WmGetWmId": "0x800a1de0",
-            "WmScriptGetTopFromStoreStack": "0x800bb9dc",
-            "WmSetActiveEntityWithModelId": "0x800a990c",
-            "WmSetCamRot": "0x800a1d38",
-            "func_800A1D04": "0x800a1d04",
-            "func_800A7E7C": "0x800a7e7c",
-            "func_800A92F8": "0x800a92c8",
-            "func_800ADA08": "0x800ad9d8",
-            "func_800B32F0": "0x800b32c0",
-            "func_800B3350": "0x800b3320",
-            "D_8011626C": "0x8011623c",
-            "D_80116270": "0x80116240",
-            "D_80116274": "0x80116244",
-            "D_80116278": "0x80116248",
-            "WmWriteSavemap": "0x800b7450",
-            "WmGetActiveEntityTotalRot": "0x800a9778",
-            "func_800A31C0": "0x800a31c0",
-            "func_800BBA5C": "0x800bba2c",
-            "D_800BF5F0": "0x800bf5c0",
-            "g_FieldState": "0x8009a244",
-            "WmSetFieldToLoad": "0x800b76e4",
             "WmBuildPartyChangeLists": "0x800adb00",
+            "Savemap": "0x8009bd34",
             "WmGetPcCharModelIdFromParty": "0x800b7988",
+            "WmGetWmId": "0x800a1de0",
             "WmScriptIsDataInStoreStack": "0x800bba14",
             "WmScriptSetFirstToStoreStack": "0x800bba04",
             "WmSetPcEntityModelId": "0x800a99d4",
@@ -16857,6 +16884,7 @@
             "func_800A3F4C": "0x800a3f4c",
             "func_800B2FD0": "0x800b2fa0",
             "func_800B7C7C": "0x800b7c4c",
+            "g_FieldState": "0x8009a244",
             "WmDialog0ResetAndPointerInit": "0x800b8730",
             "g_CurrentEntity": "0x8007212c",
             "g_FieldScripts": "0x8009bd2c",
@@ -16881,6 +16909,7 @@
             "D_801163E0": "0x801163b0",
             "D_801163E8": "0x801163b8",
             "D_801163EC": "0x801163bc",
+            "WmGetModelIdFromPcEntity": "0x800a9144",
             "WmGetPcEntityTotalRot": "0x800a97b4",
             "WmIsPcEntityPosNeedRecalculation": "0x800a98b4",
             "WmMoveActiveEntity": "0x800aa7ac",
@@ -16891,6 +16920,7 @@
             "ToggleAmbientSound": "0x800b65b0",
             "WmGetCurrentMusicTrack": "0x800b6498",
             "WmGetModelIdFromActiveEntity": "0x800a9124",
+            "WmGetPosFromActiveEntity": "0x800aa068",
             "WmIsActiveEntitySeparateFromPcEntity": "0x800a998c",
             "WmLinkPcToActiveEntity": "0x800a8cb4",
             "WmScriptPushToStoreStack": "0x800bb970",
@@ -16905,7 +16935,6 @@
             "WmLoadPcCharModelIntoMemory": "0x800b6a1c",
             "WmRemoveMutexPriority": "0x800add1c",
             "WmLoadPackModelsIntoMemory": "0x800b6ce0",
-            "D_80115A68": "0x80115a38",
             "g_BattleParams": "0x80070624",
             "D_80062F1A": "0x80062d96"
           },
@@ -16945,38 +16974,6 @@
             "WmAbortModelLoading": [
               49984,
               40
-            ],
-            "func_800B717C": [
-              50056,
-              132
-            ],
-            "WmWriteSavemap": [
-              50828,
-              416
-            ],
-            "GetSavedParams": [
-              51244,
-              136
-            ],
-            "func_800B76A8": [
-              51380,
-              108
-            ],
-            "WmSetFieldToLoad": [
-              51488,
-              148
-            ],
-            "func_800B77A8": [
-              51636,
-              76
-            ],
-            "func_800B77F4": [
-              51712,
-              44
-            ],
-            "func_800B7838": [
-              51780,
-              36
             ],
             "WmSyncPartyMembers": [
               51848,
@@ -17081,34 +17078,6 @@
             "WmPackModelLoadFileCallback": [
               49112,
               60
-            ],
-            "func_800B715C": [
-              50024,
-              16
-            ],
-            "func_800B716C": [
-              50040,
-              16
-            ],
-            "func_800B7200": [
-              50188,
-              24
-            ],
-            "func_800B7218": [
-              50212,
-              16
-            ],
-            "func_800B7820": [
-              51756,
-              24
-            ],
-            "func_800B785C": [
-              51816,
-              16
-            ],
-            "func_800B786C": [
-              51832,
-              16
             ],
             "func_800B7B1C": [
               52520,

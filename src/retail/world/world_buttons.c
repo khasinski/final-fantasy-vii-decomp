@@ -40,7 +40,6 @@ void WmAddToActiveEntityY(s32 y);
 void WorldPlayerSetTilt(s16 pitch, s16 roll, s16 turn);
 void WorldSetSoundParameter(s32 channel, s32 value);
 void WmSubmarineSubmergeUnderwater(void);
-s16 WmGetCamMode(void);
 void WorldBridgePush(s32* x, s32* z);
 void WmMoveActiveEntity(s32 x, s32 z);
 WorldActor* WorldActorCollide(void);
