@@ -66,7 +66,7 @@ typedef union {
 
 extern TifaBlowEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicCasterPos;
-extern SVECTOR g_MagicHitPos;
+
 extern s32 g_MagicFlashFrames[6];
 extern s32 g_MagicFlashHeights[6];
 
@@ -141,8 +141,8 @@ void MagicTifaDolphinBlow(void) {
             size = 0x100;
         }
         dist = -(effect->sequence.size * 300 / 256);
-        g_MagicHitPos.vx = g_MagicCasterPos.vx + ((dist * rsin(i)) >> 12);
-        g_MagicHitPos.vz = g_MagicCasterPos.vz + ((dist * rcos(i)) >> 12);
+        g_MagicBurstPos.vx = g_MagicCasterPos.vx + ((dist * rsin(i)) >> 12);
+        g_MagicBurstPos.vz = g_MagicCasterPos.vz + ((dist * rcos(i)) >> 12);
         radius = size * 580 / 256;
         speed = size * 470 / 256;
         accel = size * 58 / 256;
@@ -150,9 +150,9 @@ void MagicTifaDolphinBlow(void) {
         width = radius * 2;
         for (i = 0; i < 18; i++) {
             spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRiseSpark)];
-            spawned->puff.pos.vx = g_MagicHitPos.vx + rand() % width - radius;
+            spawned->puff.pos.vx = g_MagicBurstPos.vx + rand() % width - radius;
             spawned->puff.pos.vy = -(rand() % height);
-            spawned->puff.pos.vz = g_MagicHitPos.vz + rand() % width - radius;
+            spawned->puff.pos.vz = g_MagicBurstPos.vz + rand() % width - radius;
             spawned->puff.velY = -(speed + rand() % (speed >> 2));
             spawned->puff.accelY = accel + rand() % (accel >> 2);
             dist = rand() % 0x500 + 0x700;
@@ -163,13 +163,13 @@ void MagicTifaDolphinBlow(void) {
     }
     if (effect->sequence.frame >= g_MagicFlashFrames[0] && effect->sequence.frame <= g_MagicFlashFrames[5]) {
         BattleGetPartPosition(effect->sequence.target, g_BattleModels[effect->sequence.target].boneIndices[0],
-                              &g_MagicHitPos);
+                              &g_MagicBurstPos);
         for (i = 0; i < 6; i++) {
             if (effect->sequence.frame == g_MagicFlashFrames[i]) {
                 spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
-                spawned->sequence.pos.vx = g_MagicHitPos.vx + rand() % 500 - 250;
+                spawned->sequence.pos.vx = g_MagicBurstPos.vx + rand() % 500 - 250;
                 spawned->sequence.pos.vy = g_MagicFlashHeights[i];
-                spawned->sequence.pos.vz = g_MagicHitPos.vz + rand() % 500 - 250;
+                spawned->sequence.pos.vz = g_MagicBurstPos.vz + rand() % 500 - 250;
                 size = rand() % 0x400 + 0xD00;
                 spawned->sequence.size = (size * 0x999) >> 12;
             }

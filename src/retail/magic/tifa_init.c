@@ -3,7 +3,6 @@
 
 extern u_long g_MagicTexture[];
 extern u_long* g_MagicTexBase;
-extern u_long* g_MagicTexEnd;
 extern RECT g_MagicClutRect;
 extern u32 g_MagicClutData[];
 
