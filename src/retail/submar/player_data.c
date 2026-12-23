@@ -23,14 +23,14 @@ s16 g_SubRoll[33] = {
     8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128,
 };
 
-// The cameras of the player; the last one is the view from afar. rx, ry, rz, -, dist, fov, mode, fixed, tubeSide,
-// tubeUp, sonarRange, sonarWidth, sonarSpeed, -
+// The cameras of the player; the last one is the view from afar. rot, dist, fov, mode, fixed, tubeSide, tubeUp,
+// sonarRange, sonarWidth, sonarSpeed, -
 SubCamPreset g_SubCamPresets[5] = {
-    {-341, 0, 0, 0, 256, 128, 1, 0, 16, 4, 512, 512, 16, 0},
-    {-170, 0, 0, 0, 128, 144, 1, 0, 16, 4, 512, 512, 16, 0},
-    {-910, 0, 0, 0, 128, 80, 0, 1, 16, 4, 512, 512, 16, 0},
-    {-113, 0, 0, 0, 32, 144, 0, 0, 64, 48, 512, 512, 16, 0},
-    {-967, 0, 0, 0, 2048, 128, 0, 1, 16, 4, 4096, 512, 16, 0},
+    {{-341, 0, 0}, 256, 128, 1, 0, 16, 4, 512, 512, 16, 0},
+    {{-170, 0, 0}, 128, 144, 1, 0, 16, 4, 512, 512, 16, 0},
+    {{-910, 0, 0}, 128, 80, 0, 1, 16, 4, 512, 512, 16, 0},
+    {{-113, 0, 0}, 32, 144, 0, 0, 64, 48, 512, 512, 16, 0},
+    {{-967, 0, 0}, 2048, 128, 0, 1, 16, 4, 4096, 512, 16, 0},
 };
 
 SubPlayer g_SubPlayer = {

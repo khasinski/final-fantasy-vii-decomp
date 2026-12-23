@@ -6,12 +6,12 @@
 
 // The sea floor is a net of lines, and the squares around the submarine are filled.
 
-// A corner of the net.
+// A corner of the net. The GTE loads x to pad as an SVECTOR.
 typedef struct {
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
-    /* 0x6 */ s16 pad6;
+    /* 0x6 */ s16 pad;
     /* 0x8 */ u32 color;
 } SeaPoint;
 
@@ -24,7 +24,7 @@ typedef struct {
     /* 0x008 */ u32 lineColor;
     /* 0x00C */ u32 code;
     /* 0x010 */ s32 flag;
-    /* 0x014 */ s32 pad14[3];
+    /* 0x014 */ s32 pad14[3]; // no version uses this, pad2C and pad208
     /* 0x020 */ s32 xy[3];
     /* 0x02C */ s32 pad2C[5];
     /* 0x040 */ u_long* ot;
@@ -76,8 +76,8 @@ void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1);
 void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1);
 #endif
 
-// Adds a triangle to the entry of its depth. As the loops of these two macros raise the weight of
-// their variables, they decide about the registers.
+// Adds a triangle to the entry of its depth. As the loops of these two macros raise the weight of their variables, they
+// decide about the registers; SubSeaTriangle differs with inline functions in their place.
 #define ADD_POLY(entry, poly)                                                                      \
     do {                                                                                           \
         *(u_long*)(poly) = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);                                          \

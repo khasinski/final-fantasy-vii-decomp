@@ -198,17 +198,14 @@ typedef struct {
 
 typedef struct SubWaypoint SubWaypoint;
 struct SubWaypoint {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ s32 z;
-    /* 0x0C */ s32 pad0C;
+    /* 0x00 */ VECTOR pos;
     /* 0x10 */ s32 radius; // near enough to go on to the next one
     /* 0x14 */ s32 speed;
     /* 0x18 */ union {
         u32 idx; // in the file
         SubWaypoint* ptr;
     } next;
-    /* 0x1C */ s32 pad1C;
+    /* 0x1C */ s32 pad1C; // no code reads it
 };
 
 typedef struct {
@@ -219,15 +216,9 @@ typedef struct {
 
 // Start of the player in the file of a level.
 typedef struct {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ s32 z;
-    /* 0x0C */ s32 pad0C;
+    /* 0x00 */ VECTOR pos;
     /* 0x10 */ s32 hp;
-    /* 0x14 */ s16 rx;
-    /* 0x16 */ s16 ry;
-    /* 0x18 */ s16 rz;
-    /* 0x1A */ s16 pad1A;
+    /* 0x14 */ SVECTOR rot;
     /* 0x1C */ s32 speed; // sixteenths of the speeds of the table
     /* 0x20 */ s32 camera;
     /* 0x24 */ s32 model;
@@ -235,15 +226,9 @@ typedef struct {
 
 // Start of an enemy in the file of a level.
 typedef struct {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ s32 z;
-    /* 0x0C */ s32 pad0C;
+    /* 0x00 */ VECTOR pos;
     /* 0x10 */ s32 hp;
-    /* 0x14 */ s16 rx;
-    /* 0x16 */ s16 ry;
-    /* 0x18 */ s16 rz;
-    /* 0x1A */ s16 pad1A;
+    /* 0x14 */ SVECTOR rot;
     /* 0x1C */ s32 speed;
     /* 0x20 */ s32 targetSpeed;
     /* 0x24 */ s32 flags;
@@ -379,10 +364,7 @@ typedef struct {
 } SubPlayer;
 
 typedef struct {
-    /* 0x00 */ s16 rx;
-    /* 0x02 */ s16 ry;
-    /* 0x04 */ s16 rz;
-    /* 0x06 */ s16 pad06;
+    /* 0x00 */ SVECTOR rot;
     /* 0x08 */ s32 dist;
     /* 0x0C */ s32 fov;
     /* 0x10 */ s32 mode;
@@ -392,7 +374,7 @@ typedef struct {
     /* 0x20 */ s32 sonarRange;
     /* 0x24 */ s32 sonarWidth;
     /* 0x28 */ s32 sonarSpeed;
-    /* 0x2C */ s32 pad2C;
+    /* 0x2C */ s32 pad2C; // no code reads it
 } SubCamPreset;
 
 // Which way the player turned last.
@@ -561,6 +543,11 @@ typedef struct {
 } SubSinCos;
 
 #define SUB_SINCOS_PAIR(angle) (((SubSinCos*)g_SubSinCos)[((angle) + 0x1000) & 0xFFF])
+
+// Neighbours below are often single variables on purpose. As members of one structure the compiler reaches several of
+// them through one register, and then a function that uses them differs: the sonar, the tubes, the counts of enemies,
+// g_SubDrawPos and g_SubDrawRot, the buttons, the tables of the tilt, the axes, and g_SubBuffer with g_SubOtFar. The
+// parts of the file of the level are single as well: with g_SubWaypoints in one structure, SubLoadLevel differs.
 
 // Files.
 extern SubFile g_SubMusicFiles[2];

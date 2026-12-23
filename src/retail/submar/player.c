@@ -218,7 +218,8 @@ void SubMovePlayer(void) {
         s32 height;
         s32 angle;
 
-        // The loop keeps the stores before the loads of the GTE, as in the original.
+        // The loop keeps the stores before the loads of the GTE, as in the original. Inline functions for the light,
+        // structure pointers and s16 variables do not do that, and neither does a loop around fewer of the statements.
         do {
             s16 dirX = g_SubPlayer.moveDir.vx;
 
@@ -691,21 +692,21 @@ void SubStartPlayer(SubPlayerStart* start) {
     s32 i;
     s32 speed;
 
-    g_SubPlayer.pos.vx = SUB_CELLS_TO_POS(start->x);
-    g_SubPlayer.pos.vy = SUB_CELLS_TO_POS(start->y);
-    g_SubPlayer.pos.vz = SUB_CELLS_TO_POS(start->z);
+    g_SubPlayer.pos.vx = SUB_CELLS_TO_POS(start->pos.vx);
+    g_SubPlayer.pos.vy = SUB_CELLS_TO_POS(start->pos.vy);
+    g_SubPlayer.pos.vz = SUB_CELLS_TO_POS(start->pos.vz);
     g_SubPlayer.hp = start->hp;
-    g_SubPlayer.heading.vx = g_SubPlayer.rot.vx = start->rx;
-    g_SubPlayer.heading.vy = g_SubPlayer.rot.vy = start->ry;
-    g_SubPlayer.heading.vz = g_SubPlayer.rot.vz = start->rz;
-    g_SubPlayer.moveRot.vy = start->ry;
+    g_SubPlayer.heading.vx = g_SubPlayer.rot.vx = start->rot.vx;
+    g_SubPlayer.heading.vy = g_SubPlayer.rot.vy = start->rot.vy;
+    g_SubPlayer.heading.vz = g_SubPlayer.rot.vz = start->rot.vz;
+    g_SubPlayer.moveRot.vy = start->rot.vy;
     g_SubPlayer.camera = start->camera;
     g_SubPlayer.farCamera = 0;
 
     preset = &g_SubCamPresets[start->camera];
-    g_SubPlayer.camRot.vx = preset->rx;
-    g_SubPlayer.camRot.vy = preset->ry;
-    g_SubPlayer.camRot.vz = preset->rz;
+    g_SubPlayer.camRot.vx = preset->rot.vx;
+    g_SubPlayer.camRot.vy = preset->rot.vy;
+    g_SubPlayer.camRot.vz = preset->rot.vz;
     g_SubPlayer.camDist = preset->dist;
     g_SubPlayer.camMode = preset->mode;
     g_SubFov = preset->fov;

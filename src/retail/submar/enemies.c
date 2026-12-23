@@ -13,9 +13,9 @@ void SubAimEnemies(void) {
     enemy = g_SubEnemies;
     do {
         if (enemy->flags & SUB_ENEMY_PRESENT) {
-            work->dir.vx = (enemy->waypoint->x - enemy->pos.vx) >> 12;
-            work->dir.vy = (enemy->waypoint->y - enemy->pos.vy) >> 12;
-            work->dir.vz = (enemy->waypoint->z - enemy->pos.vz) >> 12;
+            work->dir.vx = (enemy->waypoint->pos.vx - enemy->pos.vx) >> 12;
+            work->dir.vy = (enemy->waypoint->pos.vy - enemy->pos.vy) >> 12;
+            work->dir.vz = (enemy->waypoint->pos.vz - enemy->pos.vz) >> 12;
             SubNormalize(&work->dir);
 
             // The outer product of the direction and the first axis that is not parallel to it.
@@ -200,9 +200,9 @@ void SubUpdateEnemies(void) {
             s32 zz;
             s32 shift;
 
-            x = (enemy->waypoint->x - enemy->pos.vx) >> 12;
-            y = (enemy->waypoint->y - enemy->pos.vy) >> 12;
-            z = (enemy->waypoint->z - enemy->pos.vz) >> 12;
+            x = (enemy->waypoint->pos.vx - enemy->pos.vx) >> 12;
+            y = (enemy->waypoint->pos.vy - enemy->pos.vy) >> 12;
+            z = (enemy->waypoint->pos.vz - enemy->pos.vz) >> 12;
             gte_ldir(x, y, z);
             gte_sqr0();
             gte_readmac(value, yy, zz);
