@@ -582,7 +582,7 @@ void ChocoboStartProp(s16 prop);
     SET_LIGHT_CHANNEL(0, red)                            \
     SET_LIGHT_CHANNEL(1, green)                          \
     SET_LIGHT_CHANNEL(2, blue)                           \
-    g_ChocoboLightParams[6] = 1
+    g_ChocoboLightParams[6] = KAWAI_LIGHT_ALL
 
 // A coordinate of racer c on its lane at an edge of the course. laneWeight is the share of the side p0 and otherLane
 // that of p1; together they are 256.

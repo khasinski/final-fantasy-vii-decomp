@@ -235,7 +235,7 @@ void HighwayKawaiModelsUpdate(void) {
 
     state = g_HighwayKawaiStates;
     for (i = 0; i < g_HighwayKawai->count; i++, state++) {
-        *getScratchAddr(0) = 3;
+        *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
         KawaiBuildBoneMatrices(&g_HighwayKawaiModels[i], &state->m, state->animation, state->frame);
     }
     state = g_HighwayKawaiStates;
@@ -244,7 +244,7 @@ void HighwayKawaiModelsUpdate(void) {
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
-            g_HighwayKawaiLight[6] = 1;
+            g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;
             KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
             state->applyFlash = 0;
         }
@@ -253,7 +253,7 @@ void HighwayKawaiModelsUpdate(void) {
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
-            g_HighwayKawaiLight[6] = 1;
+            g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;
             KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
             if (state->flash < 0) {
                 state->flash = 0;
