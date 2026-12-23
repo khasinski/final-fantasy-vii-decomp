@@ -74,27 +74,6 @@ static inline void CondorMoveByPad(void) {
     }
 }
 
-// The directions from a point to the current unit, as the buttons of the pad.
-#define CONDOR_ADD_PAD_TO_UNIT(dir, from) \
-    if (g_CondorUnits[g_CondorCurUnit].pos.vx < *from) { \
-        dir |= 0x8000; \
-    } \
-    if (g_CondorUnits[g_CondorCurUnit].pos.vx > *from) { \
-        dir |= 0x2000; \
-    } \
-    from++; \
-    if (g_CondorUnits[g_CondorCurUnit].pos.vy < *from) { \
-        dir |= 0x1000; \
-    } \
-    if (g_CondorUnits[g_CondorCurUnit].pos.vy > *from) { \
-        dir |= 0x4000; \
-    } \
-    from--
-
-#define CONDOR_COPY_XY(to, from) \
-    *to++ = *from++; \
-    *to-- = *from--
-
 static inline void CondorSlowDown(void) {
     CondorPlayMenuSound(1);
     if (g_CondorSpeedStep >= 2) {
@@ -272,48 +251,53 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
                             } else {
                                 g_CondorPanelColor = 0;
                             }
-                            {
-CondorPoint* snap;
-CondorPoint* cursor;
-s16* from;
-s16* point;
-snap = &g_CondorSnapFrom;
-dir = 0;
-from = &snap->x;
-CONDOR_ADD_PAD_TO_UNIT(dir, from);
-cursor = &g_CondorCursor;
-point = &cursor->x;
-CONDOR_COPY_XY(from, point);
-if (dir != 0) {
-CondorMoveCursor(dir);
-}
-*point++ = g_CondorUnits[g_CondorCurUnit].pos.vx;
-*point = g_CondorUnits[g_CondorCurUnit].pos.vy;
-}
+                            dir = 0;
+                            if (g_CondorUnits[g_CondorCurUnit].pos.vx < g_CondorSnapFrom.x) {
+                                dir |= 0x8000;
+                            }
+                            if (g_CondorUnits[g_CondorCurUnit].pos.vx > g_CondorSnapFrom.x) {
+                                dir |= 0x2000;
+                            }
+                            if (g_CondorUnits[g_CondorCurUnit].pos.vy < g_CondorSnapFrom.y) {
+                                dir |= 0x1000;
+                            }
+                            if (g_CondorUnits[g_CondorCurUnit].pos.vy > g_CondorSnapFrom.y) {
+                                dir |= 0x4000;
+                            }
+                            g_CondorSnapFrom.x = g_CondorCursor.x;
+                            g_CondorSnapFrom.y = g_CondorCursor.y;
+                            if (dir != 0) {
+                                CondorMoveCursor(dir);
+                            }
+                            g_CondorCursor.x = g_CondorUnits[g_CondorCurUnit].pos.vx;
+                            g_CondorCursor.y = g_CondorUnits[g_CondorCurUnit].pos.vy;
                         }
                     }
                 }
                 CondorTrySpawn();
                 if (g_CondorCurUnit != -1) {
-                    {
-CondorPoint* snap;
-CondorPoint* cursor;
-s16* from;
-s16* point;
-cursor = &g_CondorCursor;
-snap = &g_CondorSnapFrom;
-point = &cursor->x;
-from = &snap->x;
-CONDOR_COPY_XY(from, point);
-dir = 0;
-CONDOR_ADD_PAD_TO_UNIT(dir, from);
-CONDOR_COPY_XY(from, point);
-if (dir != 0) {
-CondorMoveCursor(dir);
-}
-*point++ = g_CondorUnits[g_CondorCurUnit].pos.vx;
-*point-- = g_CondorUnits[g_CondorCurUnit].pos.vy;
-}
+                    g_CondorSnapFrom.x = g_CondorCursor.x;
+                    g_CondorSnapFrom.y = g_CondorCursor.y;
+                    dir = 0;
+                    if (g_CondorUnits[g_CondorCurUnit].pos.vx < g_CondorSnapFrom.x) {
+                        dir |= 0x8000;
+                    }
+                    if (g_CondorUnits[g_CondorCurUnit].pos.vx > g_CondorSnapFrom.x) {
+                        dir |= 0x2000;
+                    }
+                    if (g_CondorUnits[g_CondorCurUnit].pos.vy < g_CondorSnapFrom.y) {
+                        dir |= 0x1000;
+                    }
+                    if (g_CondorUnits[g_CondorCurUnit].pos.vy > g_CondorSnapFrom.y) {
+                        dir |= 0x4000;
+                    }
+                    g_CondorSnapFrom.x = g_CondorCursor.x;
+                    g_CondorSnapFrom.y = g_CondorCursor.y;
+                    if (dir != 0) {
+                        CondorMoveCursor(dir);
+                    }
+                    g_CondorCursor.x = g_CondorUnits[g_CondorCurUnit].pos.vx;
+                    g_CondorCursor.y = g_CondorUnits[g_CondorCurUnit].pos.vy;
                 }
             }
         } else if (g_CondorUiState == 2) {
