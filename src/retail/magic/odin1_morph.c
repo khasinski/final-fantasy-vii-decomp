@@ -56,7 +56,7 @@ void MagicUpdateMorph(void) {
         g_MagicShell.color = g_MagicCore.color = 0xC00;
         g_MagicCoreMatrix.t[0] += 5;
     } else if ((frame -= 20) < 15) {
-        // Never read, like the level that MagicUpdateAttack computes with the same division; the original still executes
+        // Never read, like the level that MagicUpdateAttack computes with the same division; the original still runs
         // a part of it, the sign of the dividend, before the test of the frame.
         progress = (frame << 12) / 15;
         if (frame < 5) {
