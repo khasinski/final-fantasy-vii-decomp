@@ -6,6 +6,10 @@
 // limit of the turn: the original keeps "sra 20", "sll 16", "sra 16" for the shifted speed and the compiler joins ours
 // into one "sra 20". No difference: s16, u16, s32 and u32 temporaries, copies through a second s16, reuse of a
 // variable of the second half, inline functions, a block of its own, another order of the angle and the limit.
+// The three instructions and the right size come back when the s16 is set in two branches with the same code, which
+// the compiler merges later without a trace; then only "sra 16" comes too early and v0 stands for v1. The order
+// of the original needs the load, the shifts and the comparison in one block, with the s16 still in use after the
+// first "sll 16". So look for a second use of the s16 that disappears after the combine pass.
 
 void SnowSnapCamera(SnowCamWork* work) {
     s32 value;

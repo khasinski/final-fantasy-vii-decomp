@@ -1,5 +1,5 @@
 //! PSYQ=3.3
-#include "panel.h"
+#include "../../../src/retail/condor/panel.h"
 
 static inline void CondorAddOffset(u_long* ot, CondorOffset* offset) {
     SetDrawOffset(&offset->prim, offset->pos);
