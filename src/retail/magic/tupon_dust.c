@@ -66,7 +66,7 @@ void MagicDrawTuponDust(void) {
     }
 }
 
-// Spawns dust at a rate (8.8 pieces per frame) that grows for 60 frames.
+// Spawns dust at a rate that grows for 60 frames, from one piece in two frames to one in every frame (0x100).
 void MagicSpawnTuponDust(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;

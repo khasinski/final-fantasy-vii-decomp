@@ -60,7 +60,7 @@ void MagicDrawTuponWhirl(void) {
     }
 }
 
-// Spawns rings at a rate (8.8 rings per frame) that grows for 60 frames.
+// Spawns rings at a rate that grows for 60 frames, from one in 16 frames to one in 4 (0x100 is one in every frame).
 void MagicSpawnTuponWhirl(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;
