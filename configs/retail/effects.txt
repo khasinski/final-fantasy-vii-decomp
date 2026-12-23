@@ -135,7 +135,7 @@ kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start
 kien flip sequence_kama kien_slash kien_blade kien_start
 kinzan dispatch flip path kinzan kinzan_start
 knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite knights_unit knights_sparkle knights_ember knights_bone_pos knights_orb knights_spawn_model knights_step_skeleton knights_impact_sparks knights_ramp knights_slash_ring kujata_ground_wave sprite_tile
-kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start
+kona dispatch endpoints_9 flip kona kona_orb kona_path kona_ring kona_start kona_thread
 konoha dispatch flip
 korosi dispatch geometry select korosi
 koudan1 dispatch flip sequence_koudan shot shot_update
@@ -143,7 +143,7 @@ koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple
 kujata camera dispatch_data duration ease model_prims script shake sprite kujata_color_lerp kujata_spawn_meteors kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start
 kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
-lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
+lamu camera dispatch_data duration lamu lamu_arc lamu_discharge lamu_orb lamu_storm script_lamu
 lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_burst lasboss_wave lasboss_start lasboss_reset
 lasboss2 dispatch flip lasboss2 lasboss2_star
 laser dispatch flip_large launch_1 laser

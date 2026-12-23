@@ -1,35 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "kona.h"
 
-#define ORB_COUNT 150
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-// Slots of their own, laid out like those of the effects.
-typedef struct {
-    s16 state; // 1 while in use, EFFECT_DONE at its end
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 radius;
-    s16 scale;
-    s16 picture;
-    s16 pad1C[2];
-} MagicOrb;
-
-extern MagicOrb g_BattleEffectSlots[];
-extern MagicOrb g_MagicOrbs[ORB_COUNT];
-extern s16 g_MagicOrbIndex;
-extern s16 g_MagicFlashDone;
 extern u_long g_MagicTexture[];
-
-void MagicDrawOrb(void);
-void MagicDrawFlash(void);
-void MagicSpawnPath(s32 target, s32 caster);
 
 // Draws the orbs until the flash is over.
 void MagicUpdateOrbs(void) {
-    MagicOrb* effect = CURRENT_EFFECT;
+    MagicPowderEffect* effect = CURRENT_EFFECT;
     MagicOrb* orb = g_MagicOrbs;
 
     for (g_MagicOrbIndex = 0; g_MagicOrbIndex < ORB_COUNT; g_MagicOrbIndex++, orb++) {
@@ -42,7 +18,7 @@ void MagicUpdateOrbs(void) {
         }
     }
     if (g_MagicFlashDone == 1) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
