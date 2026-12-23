@@ -1,17 +1,28 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-// NONMATCHING, only for JP: SubSeaSplit at 0xc434 (1612 bytes), which the later versions replaced by the three functions
-// of sea_cut.c. It splits a triangle of the sea floor in four, again and again, until it is small enough to be drawn.
-// All bytes agree, but only with part, x, y, z and color pinned to t2 and t4 to t7. Without the pins 178 lines differ
-// (41 without the registers) and it is 4 bytes longer. The original never uses t3 here.
-// Tested on the pins, one by one and together: every single one is needed. Without "part" the code is 4 bytes longer.
-// - The clobber lists of the SDK macros do not explain t4 to t7: "$12" to "$15" as clobbers of an asm here change
-//   nothing, because cc1 counts all registers that a call may change as used already. They would keep variables out of these
-//   registers, not bring them in. SDK macros use t4 to t6 in the module, but never t7 for a variable of C.
-// - Struct assignments in place of the copies do not give t4 to t6 either (v0, v1, a0).
-// - A skipped register (here t3) also occurs in matching code (SubFireTorpedo, SubProbePlayer): there a product in LO
-//   or HI is used in an addition or shift, reload takes a register for it and moves its variable. This function has no
-//   mult and no div, so that cannot be the reason here.
+// NONMATCHING, only for JP: SubSeaSplit at 0xc434 (1612 bytes), which the later versions replaced by the three
+// functions of sea_cut.c. It splits a triangle of the sea floor in four, again and again, until it is small enough to
+// be drawn.
+// All bytes agree, but only with part, x, y, z and color fixed to t2 and t4 to t7. Every single one is needed.
+// What the dumps of the compiler say (-da: .combine, .sched, .lreg, .greg), and why these five look fixed by hand in
+// the original too, like t4 to t6 in SubLengthXZ (aim.h) and in the later SubRotPlayer (player_rot.c):
+// - x /= 2 makes a new variable of the compiler for x + (x >> 31). It lives in one block, so the local allocation
+//   places it, before the global one places x. It takes the lowest free register, or that of a neighbour that is
+//   already a real register. The original has it in t4, t5, t6 and t7 while v0, v1 and a0 are free: x, y, z and color
+//   were real registers at that time. If one is free, 5 to 28 instructions change, not only the registers. "x +=
+//   (u32)x >> 31; x >>= 1" gives the same registers for both, but then x, y and z go before "whole" and take t1.
+// - whole[1].x and the sum with x have different registers (v0, a2) for the same reason. With a variable x the local
+//   allocation joins the two, and the order of the loads changes.
+// - part has the most uses for its life (109 in 133 instructions; whole 47 in 199) and is always placed first. Where
+//   it lives only v0, v1 and a0 are taken, so it gets a1. t2 needs a1 to a3, t0 and t1 taken by others at that place.
+//   "part = whole + 3" before the first use of the corners saves the 4 bytes too many without its pin, but not a1. The
+//   scheduler moves it behind the sums, so that it does not meet them, even from the start of the block; before the
+//   block it stays there as an instruction too early.
+// - No variable is placed in t3, and .greg lists no reload in the forms without pins that could have moved one away
+//   from it.
+// - Tried without success: own variables for the loads, x1 to z2 as common variables, clobbers of t4 to t7 (cc1 counts
+//   them as used anyway), struct assignments (v0, v1, a0).
+// Without the pins 177 lines differ (39 without the registers), with the same length if part is set early.
 #include "../../../src/retail/submar/sea.h"
 
 typedef struct {
@@ -49,9 +60,23 @@ typedef struct {
 
 #define WORK ((SplitWork*)0x1F800000)
 #define WORD(corner, n) (((u32*)(corner))[n])
-#define COPY_PLAIN(to, from) x = WORD(from, 0); y = WORD(from, 1); z = WORD(from, 2); WORD(to, 0) = x; WORD(to, 1) = y; WORD(to, 2) = z
-#define COPY(to, from) do { x = WORD(from, 0); y = WORD(from, 1); z = WORD(from, 2); WORD(to, 0) = x; WORD(to, 1) = y; WORD(to, 2) = z; } while (0)
-#define gte_ldv3s(v) __asm__ volatile("lwc2 $0,0(%0); lwc2 $1,4(%0); lwc2 $2,12(%0); lwc2 $3,16(%0); lwc2 $4,24(%0); lwc2 $5,28(%0)" : : "r"(v))
+// A corner moves by words.
+#define LOAD_CORNER(from)                                           \
+    do {                                                            \
+        x = WORD(from, 0);                                          \
+        y = WORD(from, 1);                                          \
+        z = WORD(from, 2);                                          \
+    } while (0)
+#define STORE_CORNER(to)                                            \
+    WORD(to, 0) = x;                                                \
+    WORD(to, 1) = y;                                                \
+    WORD(to, 2) = z
+#define COPY(to, from)                                              \
+    LOAD_CORNER(from);                                              \
+    STORE_CORNER(to)
+#define gte_ldv3s(v)                                                \
+    __asm__ volatile("lwc2 $0,0(%0); lwc2 $1,4(%0); lwc2 $2,12(%0);" \
+                     "lwc2 $3,16(%0); lwc2 $4,24(%0); lwc2 $5,28(%0)" : : "r"(v))
 #define BEGIN() work->corners = part; work->level++; SubSeaSplit()
 #define END() part = work->corners; whole = part - 3; work->corners = whole; work->level--
 #define DRAW()                                                      \
@@ -71,6 +96,22 @@ typedef struct {
         work->poly = poly;                                          \
     }
 
+// The middle of two corners: a coordinate or a part of the colour.
+#define MIDDLE(to, a, b, axis)                                      \
+    do {                                                            \
+        (to).axis = ((a).axis + (b).axis) / 2;                      \
+    } while (0)
+// The same with the load of a word that goes to another corner.
+#define MIDDLE_LOAD(to, a, b, axis, word, from, n)                  \
+    do {                                                            \
+        (to).axis = ((a).axis + (b).axis) / 2;                      \
+        word = WORD(from, n);                                       \
+    } while (0)
+#define MIX_LOAD(to, a, b, part, word, from, n)                     \
+    do {                                                            \
+        (to).part = ((a).part + (b).part) >> 1;                     \
+        word = WORD(from, n);                                       \
+    } while (0)
 void SubSeaSplit(void) {
     SeaCorner* whole;
     register SeaCorner* part __asm__("$10");
@@ -150,6 +191,7 @@ void SubSeaSplit(void) {
         DRAW();
     } else {
         s32 x1, y1, z1, x2, y2, z2;
+        s32 y0;
 
         x = whole[0].x;
         y = whole[0].y;
@@ -198,9 +240,9 @@ void SubSeaSplit(void) {
         END();
 
         COPY(&part[0], &part[1]);
-        do { part[1].x = (whole[1].x + whole[2].x) / 2; } while (0);
-        do { part[1].y = (whole[1].y + whole[2].y) / 2; } while (0);
-        do { part[1].z = (whole[1].z + whole[2].z) / 2; } while (0);
+        MIDDLE(part[1], whole[1], whole[2], x);
+        MIDDLE(part[1], whole[1], whole[2], y);
+        MIDDLE(part[1], whole[1], whole[2], z);
         x = (u32)(whole[1].r + whole[2].r) >> 1;
         x |= ((whole[1].g + whole[2].g) >> 1) << 8;
         x |= ((whole[1].b + whole[2].b) >> 1) << 16;
@@ -209,36 +251,20 @@ void SubSeaSplit(void) {
         END();
 
         COPY(&part[2], &part[1]);
-        COPY_PLAIN(&part[1], &whole[1]);
+        COPY(&part[1], &whole[1]);
         BEGIN();
         END();
 
-        do {
-        s32 y0;
         part[0].x = (whole[2].x + whole[0].x) / 2;
         y0 = whole[0].y;
         part[0].y = (whole[2].y + y0) / 2;
-        } while (0);
-        do {
-        part[0].z = (whole[2].z + whole[0].z) / 2;
-        x = WORD(&part[2], 0);
-        } while (0);
-        do {
-        part[0].r = (whole[2].r + whole[0].r) >> 1;
-        y = WORD(&part[2], 1);
-        } while (0);
-        do {
-        part[0].g = (whole[2].g + whole[0].g) >> 1;
-        z = WORD(&part[2], 2);
-        } while (0);
-        do {
+        MIDDLE_LOAD(part[0], whole[2], whole[0], z, x, &part[2], 0);
+        MIX_LOAD(part[0], whole[2], whole[0], r, y, &part[2], 1);
+        MIX_LOAD(part[0], whole[2], whole[0], g, z, &part[2], 2);
         part[0].b = (whole[2].b + whole[0].b) >> 1;
         part[0].code = 0;
-        WORD(&part[1], 0) = x;
-        WORD(&part[1], 1) = y;
-        WORD(&part[1], 2) = z;
-        } while (0);
-        COPY_PLAIN(&part[2], &whole[2]);
+        STORE_CORNER(&part[1]);
+        COPY(&part[2], &whole[2]);
         BEGIN();
         whole = work->corners;
         whole -= 3;
