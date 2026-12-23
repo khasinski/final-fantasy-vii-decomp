@@ -12,7 +12,7 @@ extern SVECTOR g_MagicSphereRotation1;
 extern SVECTOR g_MagicSphereRotation2;
 extern ModelRenderDesc g_MagicSphere;
 extern MovedModelRenderDesc g_MagicBurst;
-void* BattleModelAddPrimsMoved(MovedModelRenderDesc* desc, u_long** ot, int otLen, void* prim);
+void* BattleModelAddPrims2(MovedModelRenderDesc* desc, u_long** ot, int otLen, void* prim);
 
 // Two copies of the sphere turning against each other. They grow for
 // SPHERE_GROW_FRAMES, then burst.
@@ -66,13 +66,13 @@ void MagicDrawSphere(void) {
         CompMatrix(&g_MagicView, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        g_MagicPrimBuffer = BattleModelAddPrimsMoved(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims2(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
         RotMatrixYXZ(&g_MagicSphereRotation2, &matrix);
         scale.vx = scale.vy = scale.vz = 0x2000;
         ScaleMatrix(&matrix, &scale);
         CompMatrix(&g_MagicView, &matrix, &matrix);
         SetRotMatrix(&matrix);
-        g_MagicPrimBuffer = BattleModelAddPrimsMoved(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims2(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (++effect->frame < SPHERE_LIFETIME) {
