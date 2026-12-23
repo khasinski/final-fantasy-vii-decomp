@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
 
-extern MagicSpriteEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSplash;
 
 // Thrown up; slows down and falls.

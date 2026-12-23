@@ -71,7 +71,7 @@ void MagicDrawSphere(void) {
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
     model->model = g_MagicSphere;
-    SCRATCH_MODEL->flags = 0x88;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
@@ -251,5 +251,5 @@ void MagicStart(s32 targets, s32 caster) {
         }
     }
     BattleEffectRegister(MagicSpawnDeath);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x169);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x169);
 }

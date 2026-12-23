@@ -175,7 +175,7 @@ void MagicDrawDie(void) {
                     die->time = time;
                     effect->pos.vx += die->velocity.vx;
                     effect->pos.vz += die->velocity.vz;
-                    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x226);
+                    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x226);
                 }
             } else {
                 effect->state = DIE_SETTLING;
@@ -316,7 +316,7 @@ void MagicUpdateAttack(void) {
                 index++;
             }
         }
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&hand), 0x15);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&hand), 0x15);
     }
     if (effect->frame == 55) {
         BattleQueueTargetImpact(g_MagicFirstTarget);

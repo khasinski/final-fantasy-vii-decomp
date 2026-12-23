@@ -35,7 +35,7 @@ extern u_long g_MagicTexture[];
 void MagicSelectPage(void);
 
 void MagicUpdateDeathOne(void) {
-    MagicDeathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDeathEffect* effect = CURRENT_EFFECT;
     EffectModelStartEvent* event;
     SVECTOR unused[6];
     s32 hits;
@@ -45,7 +45,7 @@ void MagicUpdateDeathOne(void) {
         event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->Pos = effect->pos;
         event->RotY = (effect->angle + 0x800) & 0xFFF;
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x1A4);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A4);
     } else if (effect->frame == 55) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
@@ -64,7 +64,7 @@ void MagicUpdateDeathOne(void) {
         }
     }
     if (effect->frame == 24) {
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x1A3);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A3);
     }
     if (effect->frame == 40) {
         for (hits = 0, i = 0; i < 10; i++) {
@@ -76,7 +76,7 @@ void MagicUpdateDeathOne(void) {
             }
         }
         if (hits != 0) {
-            BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x1A8);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A8);
         }
     }
     if (effect->frame >= 65) {
@@ -86,7 +86,7 @@ void MagicUpdateDeathOne(void) {
 }
 
 void MagicUpdateDeathGroup(void) {
-    MagicDeathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDeathEffect* effect = CURRENT_EFFECT;
     EffectModelStartEvent* event;
     SVECTOR unused[6];
     s32 i;
@@ -95,7 +95,7 @@ void MagicUpdateDeathGroup(void) {
         event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->Pos = effect->pos;
         event->RotY = effect->angle;
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x1A4);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A4);
     } else if (effect->frame == 55) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
@@ -114,7 +114,7 @@ void MagicUpdateDeathGroup(void) {
         }
     }
     if (effect->frame == 24) {
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x1A3);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A3);
     }
     if (effect->frame == 40) {
         for (i = 0; i < 10; i++) {
@@ -122,7 +122,7 @@ void MagicUpdateDeathGroup(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x1A8);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A8);
     }
     if (effect->frame >= 65) {
         effect->startFrame = EFFECT_DONE;
@@ -142,7 +142,7 @@ void MagicUpdateDeathGroup(void) {
 
 #define DRAW_SKULLS(function, desc, from, to, shift)                                                                   \
     void function(void) {                                                                                              \
-        MagicDeathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];                                         \
+        MagicDeathEffect* effect = CURRENT_EFFECT;                                         \
         VECTOR delta;                                                                                                  \
         MATRIX* matrix;                                                                                                \
         DR_MODE* mode;                                                                                                 \
@@ -180,7 +180,7 @@ DRAW_SKULLS(MagicDrawSkullsOut, g_MagicSkullOut, g_MagicDeathPos, g_MagicSkulls[
 
 // Circles around the place while it rises.
 void MagicDrawSkullRing(void) {
-    MagicDeathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDeathEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR pos;
     MATRIX turn;
@@ -230,7 +230,7 @@ void MagicUpdateDeath(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame == 30) {
         if (effect->index) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeathGroup)];
@@ -329,7 +329,7 @@ void MagicStartDeath(void) {
             }
         }
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     if (count == 1 && g_BattleModels[g_MagicCaster].currentActionId != 20) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
@@ -377,7 +377,7 @@ void MagicStartDeath(void) {
         effect->pos.vy = 0;
     }
     g_MagicDeathPos = effect->pos;
-    BattleAkaoCommand(0x28, BattlePositionToStereoPan(&effect->pos), 0x1A5);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x1A5);
 }
 
 void MagicStart(s32 targets, s32 caster) {

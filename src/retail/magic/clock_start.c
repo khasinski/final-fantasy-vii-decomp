@@ -2,7 +2,6 @@
 
 #include "clock.h"
 
-s32 BattleEffectRegister(void (*callback)(void));
 void MagicDrawClockFace(void);
 void MagicDrawClockRim(void);
 void MagicDrawClockHand(void);

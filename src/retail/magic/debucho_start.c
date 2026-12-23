@@ -11,7 +11,6 @@ extern s16 g_MagicCameraNear[];
 extern s16 g_MagicCameraFar[];
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
-extern u8 g_BattleStageHideFlags;
 extern SVECTOR g_BattleCameraPos;
 
 void MagicDrawShadow(void);
@@ -124,7 +123,7 @@ void MagicUpdateDebucho(void) {
         if (frame < 15) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawShadow);
-                BattleAkaoCommand(0x22, 0x40, 0x1FB, 0x1FC, 0x1FD);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1FB, 0x1FC, 0x1FD);
             }
         } else if ((frame -= 15) < 15) {
             if (frame == 14) {
@@ -192,5 +191,5 @@ void MagicStart(s32 targets, s32 caster) {
     } else {
         MagicSpawnCamera(g_MagicCameraFar, &g_MagicScene, caster);
     }
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

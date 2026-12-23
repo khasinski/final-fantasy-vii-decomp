@@ -22,7 +22,7 @@ extern s32 g_MagicRockModel2[];
 
 // A tumbling chunk of rock that bounces twice and fades out.
 void MagicDrawRock(void) {
-    MagicRockEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRockEffect* effect = CURRENT_EFFECT;
     MATRIX m;
     VECTOR scale;
     SVECTOR rotation;

@@ -21,7 +21,7 @@ void MagicDrawTrail(void) {
     prim = g_MagicPrimBuffer;
     otz = RotAverage4(&effect->edges[-1].hilt, &effect->edges[-1].tip, &effect->edges->hilt, &effect->edges->tip,
                       (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
-    if (!(flag & 0x60000)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         *(u32*)&prim->tag = 0x08000000;
         DpqColor(&g_MagicTrailColor, newLevel, (CVECTOR*)&color);
         *(s32*)&prim->r0 = *(s32*)&prim->r1 = color | 0x3A000000;

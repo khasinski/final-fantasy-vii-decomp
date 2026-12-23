@@ -49,7 +49,7 @@ void MagicUpdateBomb(void) {
         child->caster = effect->caster;
     }
     if (effect->frame == 42) {
-        BattlePlaySoundAtActor(0x116, effect->caster, 0x40);
+        BattlePlaySoundAtActor(0x116, effect->caster, AKAO_PAN_CENTER);
     }
     if (effect->frame == 70) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStick)];
@@ -79,7 +79,7 @@ void MagicUpdateBomb(void) {
             MagicRandomOffset(-300, 50, &child->velocity);
             child->picture = rand() % 3;
         }
-        BattlePlaySoundAtActor(0xFA, -1, 0x40);
+        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
     if (++effect->frame == 120) {
         effect->startFrame = EFFECT_DONE;
