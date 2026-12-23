@@ -117,7 +117,7 @@ void MINI_Highway(void) {
     HighwayInit();
     HighwayAudioInit();
     HighwayPlaySfx(SFX_AMB_HIGHWAY_ENGINE, HIGHWAY_SFX_PLAYER_ENGINE, 0);
-    HighwayPlaySfx(SFX_12B, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+    HighwayPlaySfx(SFX_HIGHWAY_ENEMY_ENGINE, HIGHWAY_SFX_ENEMY_ENGINE, 0);
     while (!g_HighwayExit) {
         g_KawaiOt = &g_HighwayBufferPtr->ot[g_HighwayOtOffset + 75];
         HighwayInputUpdate();

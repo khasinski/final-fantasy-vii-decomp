@@ -351,7 +351,7 @@ void HighwayEventsUpdate(void) {
             break;
         case HIGHWAY_EVENT_BOSS_APPEARS:
             HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            HighwayPlaySfx(SFX_126, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_HIGHWAY_BOSS_ENGINE, HIGHWAY_SFX_ENEMY_ENGINE, 0);
             g_HighwayRiders[5].state.common.status = HIGHWAY_RIDER_RIDING;
             break;
         case HIGHWAY_EVENT_STORY_ENDING:
@@ -419,8 +419,8 @@ void HighwayEventsUpdate(void) {
             HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_PLAYER_ENGINE);
             HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);
             HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);
-            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_PLAYER_ENGINE, 0);
+            HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_PLAYER_ENGINE, 0);
             g_HighwayRiders[0].state.common.z -= 0x2800;
             g_HighwayRiders[1].state.common.z += 0x6400;
         }
@@ -458,8 +458,8 @@ void HighwayEventsUpdate(void) {
             HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_PLAYER_ENGINE);
             HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);
             HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);
-            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_ENEMY_ENGINE, 0);
-            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_PLAYER_ENGINE, 0);
+            HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_HIGHWAY_STOP, HIGHWAY_SFX_PLAYER_ENGINE, 0);
         }
         if (g_HighwayEndingTimer == 203) {
             HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
