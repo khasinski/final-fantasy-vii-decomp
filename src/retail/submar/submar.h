@@ -36,6 +36,7 @@
 // What the player is warned of.
 #ifdef RETAIL_JP
 #define SUB_ALERT_FLOOR_MASK 0x0003
+#define SUB_ALERT_FLOOR_NEAR 0x0001
 #define SUB_ALERT_FLOOR_HIT 0x0002
 #define SUB_ALERT_MINE 0x0004
 #define SUB_ALERT_ENEMY_NEAR 0x0100

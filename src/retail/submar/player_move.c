@@ -3,6 +3,11 @@
 #include "submar.h"
 #include "gte.h"
 
+#ifdef RETAIL_JP
+void SubDirection(SVECTOR* rot, SVECTOR* dir);
+s32 SubProbe(s32 dx, s32 dy, s32 dz);
+#endif
+
 // Moves the submarine, keeps it between the surface and the floor, finds the place of the floor it
 // looks at and loads the tubes.
 void SubMovePlayer(void) {
@@ -11,6 +16,9 @@ void SubMovePlayer(void) {
     s32 minDepth;
 
     SubRotPlayer(&g_SubPlayer.rot, (MATRIX*)&g_SubPlayer.right);
+#ifdef RETAIL_JP
+    SubDirection(&g_SubPlayer.moveRot, &g_SubPlayer.moveDir);
+#else
     {
         u32 entry;
         s32 sine;
@@ -24,6 +32,7 @@ void SubMovePlayer(void) {
         g_SubPlayer.moveDir.vx = cosine * (s16)entry >> 12;
         g_SubPlayer.moveDir.vz = cosine * ((s32)entry >> 16) >> 12;
     }
+#endif
     x = g_SubPlayer.dir.vx;
     y = g_SubPlayer.dir.vy;
     z = g_SubPlayer.dir.vz;
@@ -33,6 +42,14 @@ void SubMovePlayer(void) {
     g_SubPlayer.alerts = 0;
     floor = g_SubMapCells[(0x800 - (z >> 12)) / 64 * 64 + ((x >> 12) + 0x800) / 64].floorY << 12;
     minDepth = g_SubMinDepth;
+#ifdef RETAIL_JP
+    // It stops at the border, at the floor and at the surface.
+    if ((u32)(x + 0x800000) > 0x1000000 || (u32)(z + 0x800000) > 0x1000000 || y > 0x400000 || y >= floor ||
+        y < minDepth) {
+        g_SubPlayer.speedLevel = 9;
+        g_SubPlayer.speed = g_SubSpeeds[9];
+        g_SubPlayer.alerts |= SUB_ALERT_FLOOR_HIT;
+#else
     if ((u32)(x + 0x800000) > 0x1000000 || (u32)(z + 0x800000) > 0x1000000) {
         g_SubPlayer.alerts = g_SubPlayer.alerts | 0x200;
     } else if (y >= floor) {
@@ -59,6 +76,7 @@ void SubMovePlayer(void) {
         g_SubPlayer.pos.vx = x;
         g_SubPlayer.pos.vy = minDepth;
         g_SubPlayer.pos.vz = z;
+#endif
     } else {
         g_SubPlayer.pos.vx = x;
         g_SubPlayer.pos.vy = y;
@@ -132,6 +150,36 @@ void SubMovePlayer(void) {
             }
         }
     }
+#ifdef RETAIL_JP
+    // Looks for mines and the floor around the submarine.
+    {
+        s32 dx = g_SubPlayer.dir.vx;
+        s32 dy = g_SubPlayer.dir.vy;
+        s32 dz = g_SubPlayer.dir.vz;
+        s32 ux = g_SubPlayer.up.vx;
+        s32 uy = g_SubPlayer.up.vy;
+        s32 uz = g_SubPlayer.up.vz;
+        s32 rx, ry, rz;
+        s32 alerts;
+
+        alerts = SubProbe(dx + ux, dy + uy, dz + uz) | SubProbe(dx - ux, dy - uy, dz - uz);
+        alerts |= SubProbe(-dx + ux, -dy + uy, -dz + uz);
+        alerts |= SubProbe(-dx - ux, -dy - uy, -dz - uz);
+        alerts &= ~SUB_ALERT_FLOOR_NEAR;
+        alerts |= SubProbe(dx, dy, dz);
+        alerts |= SubProbe(dx * 2, dy * 2, dz * 2);
+        alerts |= SubProbe(-dx, -dy, -dz);
+        alerts |= SubProbe(-dx * 2, -dy * 2, -dz * 2);
+        rx = g_SubPlayer.right.vx;
+        ry = g_SubPlayer.right.vy;
+        rz = g_SubPlayer.right.vz;
+        alerts |= SubProbe((dx + rx) / 2, (dy + ry) / 2, (dz + rz) / 2);
+        alerts |= SubProbe((dx - rx) / 2, (dy - ry) / 2, (dz - rz) / 2);
+        alerts |= SubProbe((-dx + rx) / 2, (-dy + ry) / 2, (-dz + rz) / 2);
+        alerts |= SubProbe((-dx - rx) / 2, (-dy - ry) / 2, (-dz - rz) / 2);
+        g_SubPlayer.alerts |= alerts;
+    }
+#endif
     {
         s32 i;
         u32 state;
@@ -158,3 +206,18 @@ void SubMovePlayer(void) {
         }
     }
 }
+
+#ifdef RETAIL_JP
+// The direction of a movement with two angles.
+void SubDirection(SVECTOR* rot, SVECTOR* dir) {
+    SubSinCos* pitch = &SUB_SINCOS_PAIR(rot->vx);
+    SubSinCos* yaw = &SUB_SINCOS_PAIR(rot->vy);
+    s32 pitchCos = pitch->cosine;
+    s32 x = pitchCos * yaw->sine;
+    s16 yawCos = yaw->cosine;
+
+    dir->vy = -pitch->sine;
+    dir->vx = x >> 12;
+    dir->vz = pitchCos * yawCos >> 12;
+}
+#endif

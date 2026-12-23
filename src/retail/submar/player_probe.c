@@ -2,7 +2,60 @@
 
 #include "submar.h"
 
-#ifndef RETAIL_JP // the Japanese version does not look ahead
+#ifdef RETAIL_JP
+
+// Looks for a mine and the sea floor at one place near the submarine. The way there is a direction.
+s32 SubProbe(s32 dx, s32 dy, s32 dz) {
+    s32 pos;
+    s32 x, y, z;
+    s32 row;
+    s32 index;
+    SubMapCell* cell;
+    s32 alerts;
+
+    x = dx * 64;
+    y = dy * 64;
+    z = dz * 64;
+    pos = g_SubPlayer.pos.vx;
+    x += pos;
+    y += g_SubPlayer.pos.vy;
+    x >>= 12;
+    y >>= 12;
+    pos = g_SubPlayer.pos.vz;
+    z += pos;
+    z >>= 12;
+    x = (x + 0x800) / SUB_CELL_SIZE;
+    if (x < 0) {
+        x = 0;
+    }
+    if (x > SUB_MAP_SIDE - 1) {
+        x = SUB_MAP_SIDE - 1;
+    }
+    row = (0x800 - z) / SUB_CELL_SIZE;
+    if (row < 0) {
+        row = 0;
+    }
+    if (row > SUB_MAP_SIDE - 1) {
+        row = SUB_MAP_SIDE - 1;
+    }
+    index = row * SUB_MAP_SIDE + x;
+    alerts = 0;
+    // Written as a sum, because the original has the number before the address of the table.
+    cell = (SubMapCell*)(index * sizeof(SubMapCell) + (u32)g_SubMapCells);
+    if (cell->flags & SUB_CELL_MINE) {
+        if (cell->flags & SUB_CELL_SONAR) {
+            if (!(cell->flags & SUB_CELL_EXPLODING) && (u32)(y - cell->mineY + 63) < 63) {
+                alerts = SUB_ALERT_MINE;
+            }
+        }
+    }
+    if (g_SubMapCells[index].floorY < y) {
+        alerts |= SUB_ALERT_FLOOR_NEAR;
+    }
+    return alerts;
+}
+
+#else // it looks at all places at once, and also ahead
 
 // A place around the submarine, and what the player is warned of when something is there.
 typedef struct {
