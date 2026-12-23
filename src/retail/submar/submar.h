@@ -14,6 +14,7 @@
 #define SUB_CELL_SIZE 64
 #define SUB_ENEMIES 12
 #define SUB_TUBES 4
+#define SUB_MINES 500
 #define SUB_TORPEDOES 32 // the first half belongs to the player
 #define SUB_PLAYER_TORPEDOES 16
 #define SUB_TRAIL_POINTS 5
@@ -542,6 +543,7 @@ extern s32 g_SubSonarDist;
 extern SubEnemy g_SubEnemies[SUB_ENEMIES];
 extern SubTorpedo g_SubTorpedoes[SUB_TORPEDOES];
 extern SubMapCell g_SubMapCells[SUB_MAP_CELLS];
+extern SVECTOR g_SubMinePlaces[SUB_MINES]; // the last number is that of the square
 
 // The file of the level.
 extern u8 g_SubHeightData[SUB_MAP_CELLS];
@@ -652,13 +654,12 @@ void SubLoadLevel(u8 mission);
 void SubInitDraw(void);
 void SubReadPads(void);
 void SubUpdateView(void);
-void SubUpdateShake(void);
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
+void SubRotInView(SVECTOR* rot, MATRIX* mat);
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
 void SubStepCamera(void);
-void SubStartPlayer(SubPlayerStart* start);
 void SubTrimOt(void);
 POLY_F4* SubDrawFloor(void);
 void SubUpdateFloor(void);
@@ -668,13 +669,8 @@ void SubAimEnemies(void);
 void SubUpdateEnemies(void);
 void SubUpdateLock(void);
 void SubDrawDepthLines(void);
-void SubDrawPlayerDepth(void);
 void SubAimTorpedoes(void);
-void SubUpdateTorpedoes(void);
 void SubFireTorpedo(void);
-void SubDrawTrails(void);
-void SubControlPlayer(void);
-void SubProbePlayer(void);
 void SubSteerTorpedo(SubTorpedo* torpedo);
 void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);
