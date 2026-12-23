@@ -4,6 +4,13 @@
 #include "../snobo/tmd.h"
 
 #ifdef SNOW_VARIABLE_POSE
+extern SnowBone g_SnowCloudBones[];
+extern SnowBone g_SnowTifaBones[];
+extern SnowBone g_SnowCidBones[];
+
+s16 g_SnowBoneCounts[SNOW_RIDER_COUNT] = {19, 21, 19};
+SnowBone* g_SnowSkeletons[SNOW_RIDER_COUNT] = {g_SnowCloudBones, g_SnowTifaBones, g_SnowCidBones};
+
 // The models of the three riders and their boards, from the first one that is drawn.
 SnowBodyPart g_SnowCloudParts[] = {
     {0xE, SNOW_DRAW_FT3, 2, 1},
@@ -61,11 +68,5 @@ SnowBodyPart g_SnowCidParts[] = {
     {-1, -1, -1, -1},
 };
 
-extern SnowBone g_SnowCloudBones[];
-extern SnowBone g_SnowTifaBones[];
-extern SnowBone g_SnowCidBones[];
-
-s16 g_SnowBoneCounts[SNOW_RIDER_COUNT] = {19, 21, 19};
-SnowBone* g_SnowSkeletons[SNOW_RIDER_COUNT] = {g_SnowCloudBones, g_SnowTifaBones, g_SnowCidBones};
 SnowBodyPart* g_SnowBodies[SNOW_RIDER_COUNT] = {g_SnowCloudParts, g_SnowTifaParts, g_SnowCidParts};
 #endif

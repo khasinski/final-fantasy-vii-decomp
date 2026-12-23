@@ -79,7 +79,8 @@ typedef struct {
 // Everything else in a template is zero until the prop is placed.
 #define SNOW_PROP_TILTED(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, tilt, \
                          update) \
-    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {tilt}, 0, {0}, 0, update, {0}}
+    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {tilt}, 0, {0}, 0, \
+     update, {0}}
 #define SNOW_PROP(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, update) \
     {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {0}, 0, {0}, 0, update, {0}}
 // The new state of a slow rider who is low and who is high, and of a fast one.

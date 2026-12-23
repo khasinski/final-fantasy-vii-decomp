@@ -8,8 +8,9 @@
 #define UV_CLUT(u, v, clut) (((clut) << 16) | UV(u, v))
 #define MENU_CLUT 0x7840
 
-// The ghosts and the course beside the menu, then the pictures for the ranks.
-#define PICTURE(x, y, u, v, clut, w, h, page) {SNOW_PAIR(x, y), UV_CLUT(u, v, clut), SNOW_PAIR(w, h), 0xE1000400 | (page)}
+// By the number that SnowDrawCoursePicture takes.
+#define PICTURE(x, y, u, v, clut, w, h, page) \
+    {SNOW_PAIR(x, y), UV_CLUT(u, v, clut), SNOW_PAIR(w, h), 0xE1000400 | (page)}
 SnowPicture g_SnowCoursePictures[] = {
 #ifdef SNOW_JAPAN
     PICTURE(-136, 32, 0, 0, 0x7A00, 64, 64, 0x1A),
@@ -102,52 +103,52 @@ s16 g_SnowScoreLines[SNOW_LINES] = {-48, -36, -24, -8, 8};
 #define GLYPH(u, v, w, h) {UV_CLUT(u, v, MENU_CLUT), SNOW_PAIR(w, h)}
 #define NO_GLYPH GLYPH(0, 0, 0, 0)
 SnowGlyph g_SnowGlyphs[] = {
-    GLYPH(0, 0, 8, 11), // small 0
-    GLYPH(8, 0, 8, 11), // small 1
-    GLYPH(16, 0, 8, 11), // small 2
-    GLYPH(24, 0, 8, 11), // small 3
-    GLYPH(32, 0, 8, 11), // small 4
-    GLYPH(40, 0, 8, 11), // small 5
-    GLYPH(48, 0, 8, 11), // small 6
-    GLYPH(56, 0, 8, 11), // small 7
-    GLYPH(64, 0, 8, 11), // small 8
-    GLYPH(72, 0, 8, 11), // small 9
-    GLYPH(80, 0, 6, 5), // colon of the small digits
-    GLYPH(86, 0, 8, 5), // seconds
+    GLYPH(0, 0, 8, 11),     // small 0
+    GLYPH(8, 0, 8, 11),     // small 1
+    GLYPH(16, 0, 8, 11),    // small 2
+    GLYPH(24, 0, 8, 11),    // small 3
+    GLYPH(32, 0, 8, 11),    // small 4
+    GLYPH(40, 0, 8, 11),    // small 5
+    GLYPH(48, 0, 8, 11),    // small 6
+    GLYPH(56, 0, 8, 11),    // small 7
+    GLYPH(64, 0, 8, 11),    // small 8
+    GLYPH(72, 0, 8, 11),    // small 9
+    GLYPH(80, 0, 6, 5),     // colon of the small digits
+    GLYPH(86, 0, 8, 5),     // seconds
 #if defined(RETAIL_PAL_FR)
-    GLYPH(0, 11, 41, 11), // the word before the time
+    GLYPH(0, 11, 41, 11),   // the word before the time
 #elif defined(RETAIL_PAL_DE)
-    GLYPH(0, 11, 31, 11), // the word before the time
+    GLYPH(0, 11, 31, 11),   // the word before the time
 #elif defined(SNOW_SPANISH)
-    GLYPH(0, 11, 45, 11), // the word before the time
+    GLYPH(0, 11, 45, 11),   // the word before the time
 #else
-    GLYPH(96, 0, 30, 11), // the word before the time
+    GLYPH(96, 0, 30, 11),   // the word before the time
 #endif
 #if defined(SNOW_TRANSLATED)
-    GLYPH(98, 0, 30, 11), // the unit of the speed
+    GLYPH(98, 0, 30, 11),   // the unit of the speed
 #else
-    GLYPH(0, 11, 30, 11), // the unit of the speed
+    GLYPH(0, 11, 30, 11),   // the unit of the speed
 #endif
-    GLYPH(96, 11, 30, 9), // the word before the best time
+    GLYPH(96, 11, 30, 9),   // the word before the best time
 #if defined(SNOW_TRANSLATED)
-    GLYPH(88, 40, 8, 7), // no digit
+    GLYPH(88, 40, 8, 7),    // no digit
 #else
-    GLYPH(72, 11, 8, 7), // no digit
+    GLYPH(72, 11, 8, 7),    // no digit
 #endif
     NO_GLYPH,
     NO_GLYPH,
     GLYPH(102, 40, 8, 4),
     GLYPH(82, 31, 18, 9),
 #if defined(RETAIL_PAL_FR)
-    GLYPH(42, 11, 53, 11), // the word before the speed
+    GLYPH(42, 11, 53, 11),  // the word before the speed
 #elif defined(RETAIL_PAL_DE)
     NO_GLYPH,
 #elif defined(SNOW_SPANISH)
-    GLYPH(46, 11, 70, 11), // the word before the speed
+    GLYPH(46, 11, 70, 11),  // the word before the speed
 #elif defined(SNOW_PAL)
-    GLYPH(30, 11, 36, 11), // the word before the speed
+    GLYPH(30, 11, 36, 11),  // the word before the speed
 #else
-    GLYPH(30, 11, 38, 11), // the word before the speed
+    GLYPH(30, 11, 38, 11),  // the word before the speed
 #endif
     NO_GLYPH,
     NO_GLYPH,
@@ -174,48 +175,48 @@ SnowGlyph g_SnowGlyphs[] = {
 #endif
     GLYPH(108, 31, 4, 9),
     GLYPH(112, 31, 10, 9),
-    GLYPH(0, 40, 8, 9), // 0
-    GLYPH(8, 40, 8, 9), // 1
-    GLYPH(16, 40, 8, 9), // 2
-    GLYPH(24, 40, 8, 9), // 3
-    GLYPH(32, 40, 8, 9), // 4
-    GLYPH(40, 40, 8, 9), // 5
-    GLYPH(48, 40, 8, 9), // 6
-    GLYPH(56, 40, 8, 9), // 7
-    GLYPH(64, 40, 8, 9), // 8
-    GLYPH(72, 40, 8, 9), // 9
+    GLYPH(0, 40, 8, 9),     // 0
+    GLYPH(8, 40, 8, 9),     // 1
+    GLYPH(16, 40, 8, 9),    // 2
+    GLYPH(24, 40, 8, 9),    // 3
+    GLYPH(32, 40, 8, 9),    // 4
+    GLYPH(40, 40, 8, 9),    // 5
+    GLYPH(48, 40, 8, 9),    // 6
+    GLYPH(56, 40, 8, 9),    // 7
+    GLYPH(64, 40, 8, 9),    // 8
+    GLYPH(72, 40, 8, 9),    // 9
     NO_GLYPH,
     NO_GLYPH,
     NO_GLYPH,
     NO_GLYPH,
-    GLYPH(80, 40, 7, 9), // >
-    GLYPH(100, 31, 8, 9), // ?
-    GLYPH(120, 31, 8, 0), // @
-    GLYPH(0, 22, 8, 9), // A
-    GLYPH(8, 22, 8, 9), // B
-    GLYPH(16, 22, 8, 9), // C
-    GLYPH(24, 22, 8, 9), // D
-    GLYPH(32, 22, 7, 9), // E
-    GLYPH(39, 22, 7, 9), // F
-    GLYPH(46, 22, 8, 9), // G
-    GLYPH(54, 22, 8, 9), // H
-    GLYPH(62, 22, 6, 9), // I
-    GLYPH(68, 22, 8, 9), // J
-    GLYPH(76, 22, 8, 9), // K
-    GLYPH(84, 22, 7, 9), // L
-    GLYPH(92, 22, 9, 9), // M
-    GLYPH(102, 22, 8, 9), // N
-    GLYPH(110, 22, 8, 9), // O
-    GLYPH(118, 22, 8, 9), // P
-    GLYPH(0, 31, 8, 9), // Q
-    GLYPH(8, 31, 8, 9), // R
-    GLYPH(16, 31, 8, 9), // S
-    GLYPH(24, 31, 8, 9), // T
-    GLYPH(32, 31, 8, 9), // U
-    GLYPH(40, 31, 8, 9), // V
-    GLYPH(48, 31, 9, 9), // W
-    GLYPH(58, 31, 8, 9), // X
-    GLYPH(66, 31, 8, 9), // Y
-    GLYPH(74, 31, 8, 9), // Z
+    GLYPH(80, 40, 7, 9),    // >
+    GLYPH(100, 31, 8, 9),   // ?
+    GLYPH(120, 31, 8, 0),   // @
+    GLYPH(0, 22, 8, 9),     // A
+    GLYPH(8, 22, 8, 9),     // B
+    GLYPH(16, 22, 8, 9),    // C
+    GLYPH(24, 22, 8, 9),    // D
+    GLYPH(32, 22, 7, 9),    // E
+    GLYPH(39, 22, 7, 9),    // F
+    GLYPH(46, 22, 8, 9),    // G
+    GLYPH(54, 22, 8, 9),    // H
+    GLYPH(62, 22, 6, 9),    // I
+    GLYPH(68, 22, 8, 9),    // J
+    GLYPH(76, 22, 8, 9),    // K
+    GLYPH(84, 22, 7, 9),    // L
+    GLYPH(92, 22, 9, 9),    // M
+    GLYPH(102, 22, 8, 9),   // N
+    GLYPH(110, 22, 8, 9),   // O
+    GLYPH(118, 22, 8, 9),   // P
+    GLYPH(0, 31, 8, 9),     // Q
+    GLYPH(8, 31, 8, 9),     // R
+    GLYPH(16, 31, 8, 9),    // S
+    GLYPH(24, 31, 8, 9),    // T
+    GLYPH(32, 31, 8, 9),    // U
+    GLYPH(40, 31, 8, 9),    // V
+    GLYPH(48, 31, 9, 9),    // W
+    GLYPH(58, 31, 8, 9),    // X
+    GLYPH(66, 31, 8, 9),    // Y
+    GLYPH(74, 31, 8, 9),    // Z
 };
 #endif
