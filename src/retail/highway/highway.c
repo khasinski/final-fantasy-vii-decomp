@@ -108,8 +108,7 @@ u_long* g_HighwayTimAddr[52] = {
 
 // Main loop: runs one frame per iteration and swaps the two buffers until the race ends.
 void MINI_Highway(void) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    s32 unused[6];
+    s32 unused[6]; // Only the size of the stack frame shows these 24 bytes.
     HighwayBuffer* next;
     s32 i;
 
@@ -306,8 +305,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
     s32 avg;
     s32 adjacent;
     s32 n;
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    s32 unused[32];
+    s32 unused[32]; // Only the size of the stack frame shows these 128 bytes.
 
     seg = &g_HighwayRoad[g_HighwayTrackSegment % LEN(g_HighwayRoad)];
     poly = db->prims.ft4Cursor;

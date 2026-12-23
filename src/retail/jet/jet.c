@@ -159,8 +159,7 @@ static VECTOR g_JetDebugOffset = {0, 0, 0, 0};
 static s32 g_JetUnusedPair[2] = {0, 0};
 
 u16 MINI_Jet(void) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    s32 unused[2];
+    s32 unused[2]; // Only the size of the stack frame shows these 8 bytes.
     JetBuffer* next;
     JetBuffer* current;
 
