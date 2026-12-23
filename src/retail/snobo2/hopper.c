@@ -44,7 +44,7 @@ void SnowHopperJump(SnowProp* prop) {
         SnowHopperHit(prop);
         return;
     }
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     y = prop->velY;
     y += prop->init.pos.y;
     prop->init.pos.y = y;
@@ -70,23 +70,23 @@ void SnowHopperHit(SnowProp* prop) {
 }
 
 void SnowHopperThrown(SnowProp* prop) {
-    if (prop->timer++ > 60) {
-        if (prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
     }
     prop->init.pos.x += prop->velX;
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     prop->init.pos.y = prop->velY + prop->init.pos.y;
     prop->init.pos.z += prop->velZ;
     prop->init.rot.pad = 0;
     prop->init.rot.vx += 0x80;
 }
 
-// The balloons of the last kind stay for the time trial.
+// A time trial has only the balloons with the stars.
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot) {
-    if (spot->kind == 4 || !g_SnowTimeTrial) {
+    if (spot->kind == SNOW_BALLOON_STARS || !g_SnowTimeTrial) {
         g_SnowBalloonInit.param[0] = spot->kind;
         g_SnowBalloonInit.drawFlags = (((spot->kind + 0x1F0) << 6) & 0xFFFF) | 0x02000000;
         SnowPlaceInit(&g_SnowBalloonInit, section, (SnowSpot*)spot);

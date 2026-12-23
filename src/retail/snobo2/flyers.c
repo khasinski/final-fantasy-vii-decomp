@@ -45,8 +45,8 @@ void SnowCircler(SnowProp* prop) {
 // Tells whether the prop has stopped flying its usual way.
 inline s32 SnowFlyerHit(SnowProp* prop) {
     if (prop->timer) {
-        if (prop->timer++ > 60) {
-            if (prop->fade++ > 30) {
+        if (prop->timer++ > SNOW_FADE_DELAY) {
+            if (prop->fade++ > SNOW_FADE_FRAMES) {
                 prop->active = 0;
                 return 1;
             }
@@ -68,8 +68,8 @@ inline s32 SnowFlyerHit(SnowProp* prop) {
 
 // Spins faster and faster while it rises.
 void SnowFlyerLeave(SnowProp* prop) {
-    if (prop->timer++ > 60) {
-        if (prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
         }
     }

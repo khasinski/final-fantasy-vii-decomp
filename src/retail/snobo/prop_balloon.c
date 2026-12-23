@@ -38,7 +38,7 @@ void SnowPropObstacle(SnowProp* prop) {
 // Every kind of prop has its own copy of the routine that blinks and
 // removes it after a hit.
 void SnowPropHitState(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
     }
 }
@@ -66,11 +66,11 @@ void SnowPropBalloonCollect(SnowProp* prop) {
         prop->active = 0;
         SnowPlaySfx(3, SNOW_SFX_BALLOON, 0);
         switch (prop->init.param[0]) {
-            case 3:
+            case SNOW_BALLOON_RING:
                 SnowSpawnBonusRing();
                 g_SnowTimeTrial = 1;
                 break;
-            case 4:
+            case SNOW_BALLOON_STARS:
                 SnowSpawnBonusStars();
                 g_SnowDoublePush = 1;
                 break;
@@ -98,7 +98,7 @@ void SnowPropBalloonCollect(SnowProp* prop) {
 
 void SnowPropFloat(SnowProp* prop) {
     if (prop->bounces++ > SNOW_BALLOON_TIME) {
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
@@ -130,7 +130,7 @@ void SnowPropSink(SnowProp* prop) {
 }
 
 void SnowPropIdle(SnowProp* prop) {
-    if (prop->phase++ > 60 && prop->fade++ > 30) {
+    if (prop->phase++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
     }
 }

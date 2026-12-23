@@ -11,7 +11,7 @@ void SnowPropFadeOut(SnowProp* prop) {
         }
     } else {
         prop->init.hitRadius = 0;
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
         }
     }

@@ -63,7 +63,7 @@ void SnowPropHitSpinFly(SnowProp* prop) {
     if (prop->init.pos.y > prop->init.ground) {
         prop->active = 0;
     } else {
-        prop->velY += 0x1000;
+        prop->velY += SNOW_GRAVITY;
         prop->init.pos.x += prop->velX;
         prop->init.pos.z += prop->velZ;
         prop->init.rot.pad = 0;
@@ -73,7 +73,7 @@ void SnowPropHitSpinFly(SnowProp* prop) {
 }
 
 void SnowPropWalkerFade(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
     }
 }
@@ -131,7 +131,7 @@ void SnowPropHopWait(SnowProp* prop) {
     } else if (prop->init.param[3] < 0) {
         prop->init.subModel = 0x10B;
         prop->init.pos.y += prop->velY;
-        prop->velY += 0x1000;
+        prop->velY += SNOW_GRAVITY;
         if (prop->velY > 0 && prop->init.pos.y >= prop->init.param[2]) {
             prop->init.pos.y = prop->init.param[2];
             prop->init.param[3] = 0x10;

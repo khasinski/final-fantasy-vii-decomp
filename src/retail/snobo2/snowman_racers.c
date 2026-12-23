@@ -130,9 +130,9 @@ void SnowAmbusherStand(SnowProp* prop) {
 void SnowAmbusherLeave(SnowProp* prop) {
     SnowProp* mark;
 
-    if (prop->timer++ > 60) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
         mark = SNOW_PART(prop, AMBUSHER_MARK);
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             mark->active = 0;
         } else {
@@ -147,7 +147,7 @@ void SnowAmbusherSnowball(SnowProp* prop) {
 
     prop->init.pos.x += prop->velX;
     prop->init.pos.z += prop->velZ;
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     y = prop->velY + prop->init.pos.y;
     ground = SNOW_SLOPE_Y(prop->init.pos.z);
     if (y > ground) {
@@ -173,7 +173,7 @@ void SnowAmbusherHat(SnowProp* prop) {
 
     prop->init.pos.x += prop->velX;
     prop->init.pos.z -= 0x4000;
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     y = prop->velY + prop->init.pos.y;
     ground = SNOW_SLOPE_Y(prop->init.pos.z) + 32;
     if (y > ground) {
@@ -214,7 +214,7 @@ void SnowThrownRacerFly(SnowProp* prop) {
     prop->init.pos.x += prop->velX;
     z = prop->init.pos.z += prop->velZ;
     ground = SNOW_SLOPE_Y(z);
-    speed = prop->velY + 0x1000;
+    speed = prop->velY + SNOW_GRAVITY;
     prop->velY = speed;
     y = speed + prop->init.pos.y;
     if (speed > 0 && ground - 0x40000 < y) {

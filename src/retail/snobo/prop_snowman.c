@@ -75,7 +75,7 @@ void SnowPropSnowman(SnowProp* prop) {
 
 void SnowPropBounce(SnowProp* prop) {
     if (prop->timer++ > 40) {
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
@@ -83,14 +83,14 @@ void SnowPropBounce(SnowProp* prop) {
     prop->init.pos.x += prop->velX;
     prop->init.pos.y += prop->velY;
     prop->init.pos.z += prop->velZ;
-    prop->velY += 4096;
+    prop->velY += SNOW_GRAVITY;
 }
 
 #ifndef SNOW_SECOND_COURSE
 // Every kind of prop has its own copy of the routine that blinks and
 // removes it after a hit.
 void SnowPropSnowmanFade(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
     }
 }

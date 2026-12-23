@@ -33,7 +33,7 @@ void SnowPropFlyOut(SnowProp* prop) {
     prop->init.pos.x += prop->velX;
     prop->init.pos.y += prop->velY;
     prop->init.pos.z += prop->velZ;
-    prop->velY += 4096;
+    prop->velY += SNOW_GRAVITY;
     prop->init.rot.vx -= 32;
     if (prop->velY > 0) {
         prop->fade++;
@@ -44,7 +44,7 @@ void SnowPropFlyOut(SnowProp* prop) {
 // Every kind of prop has its own copy of the routine that blinks and
 // removes it after a hit.
 void SnowPropFallen(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
     }
 }
@@ -68,7 +68,7 @@ void SnowPropJumpBob(SnowProp* prop) {
             prop->timer = (rand() & 0x1F) + 0x20;
         }
         prop->init.pos.y += prop->velY;
-        prop->velY += 0x1000;
+        prop->velY += SNOW_GRAVITY;
         if (prop->init.pos.y > prop->init.ground) {
             prop->init.pos.y = prop->init.ground;
             prop->velY = 0;

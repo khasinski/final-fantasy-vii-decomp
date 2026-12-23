@@ -31,7 +31,7 @@ void SnowPropWobble(SnowProp* prop) {
     prop->init.rot.vx = -rsin(rsin(prop->timer << 5) >> 4) >> 3;
     prop->init.rot.pad = 0;
     if (prop->timer++ > 120) {
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
         }
     }
@@ -39,8 +39,8 @@ void SnowPropWobble(SnowProp* prop) {
 
 #ifndef SNOW_SECOND_COURSE
 void SnowPropMoogleFade(SnowProp* prop) {
-    if (prop->timer++ >= 0x3D) {
-        if (prop->fade++ >= 0x1F) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
         }
     }
@@ -58,8 +58,8 @@ void SnowPropSway(SnowProp* prop) {
 #ifndef SNOW_SECOND_COURSE
 void SnowPropSignHit(SnowProp* prop) {
     if (prop->timer) {
-        if (prop->timer++ >= 0x3D) {
-            if (prop->fade++ >= 0x1F) {
+        if (prop->timer++ > SNOW_FADE_DELAY) {
+            if (prop->fade++ > SNOW_FADE_FRAMES) {
                 prop->active = 0;
             }
         }

@@ -13,16 +13,20 @@ void SnowPropTreeFly(SnowProp* prop);
 void SnowPropTreeFade(SnowProp* prop);
 void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowSplitWork* work);
 
-// A hit tree breaks into two halves that fly to both sides.
-void SnowPropTree(SnowProp* prop) {
-    SnowProp* half;
-    s32 phase;
+// Moves the color of the tree to white and back, once in 32 frames.
+static inline void SnowPulseTree(SnowProp* prop) {
+    s32 phase = prop->phase++ & 0x1F;
 
-    phase = prop->phase++ & 0x1F;
     if (phase > 0x10) {
         phase = 0x20 - phase;
     }
     prop->init.drawFlags = phase << 7;
+}
+
+// A hit tree breaks into two halves that fly to both sides.
+void SnowPropTree(SnowProp* prop) {
+    SnowProp* half;
+    SnowPulseTree(prop);
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
@@ -44,19 +48,13 @@ void SnowPropTree(SnowProp* prop) {
 }
 
 void SnowPropTreeFly(SnowProp* prop) {
-    s32 phase;
-
-    phase = prop->phase++ & 0x1F;
-    if (phase > 0x10) {
-        phase = 0x20 - phase;
-    }
-    prop->init.drawFlags = phase << 7;
+    SnowPulseTree(prop);
     prop->init.pos.y += prop->velY;
     if (prop->init.pos.y > prop->init.ground) {
         prop->active = 0;
     } else {
         prop->init.rot.pad = 0;
-        prop->velY += 0x1000;
+        prop->velY += SNOW_GRAVITY;
         prop->init.pos.x += prop->velX;
         prop->init.pos.z += prop->velZ;
         prop->init.rot.vx += 0x20;
@@ -67,19 +65,13 @@ void SnowPropTreeFly(SnowProp* prop) {
 }
 
 void SnowPropTreeFade(SnowProp* prop) {
-    s32 phase;
-
-    if (prop->timer++ >= 0x3D) {
-        if (prop->fade++ >= 0x1F) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
     }
-    phase = prop->phase++ & 0x1F;
-    if (phase > 0x10) {
-        phase = 0x20 - phase;
-    }
-    prop->init.drawFlags = phase << 7;
+    SnowPulseTree(prop);
 }
 
 void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowSplitWork* work) {
@@ -97,13 +89,7 @@ void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowSplitWork* work) {
 }
 
 void SnowPropTreeSway(SnowProp* prop) {
-    s32 phase;
-
-    phase = prop->phase++ & 0x1F;
-    if (phase > 0x10) {
-        phase = 0x20 - phase;
-    }
-    prop->init.drawFlags = phase << 7;
+    SnowPulseTree(prop);
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
