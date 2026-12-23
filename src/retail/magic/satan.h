@@ -80,9 +80,8 @@ extern u8 g_MagicTmdData[];
 extern u8 g_MagicTmdHeader[];
 
 extern s32 g_MagicSceneFlipped; // the caster stands on the side of the enemies
-extern MATRIX g_MagicScene;     // at the centre of the targets
 
-extern void MagicPushTrail(SatanQueue* queue, SVECTOR* pos);
+extern void MagicPushQueue(SatanQueue* queue, SVECTOR* item);
 extern void MagicThrowSpirits(void);
 extern void MagicDrawGlows(void);
 extern void MagicRenderGround(RECT* rect);

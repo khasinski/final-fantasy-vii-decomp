@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
-#include "satan_ground.h"
+#include "satan_grid.h"
 
 #define SCENE_FLASHED 0x40000000   // the light of the glows covers everything
 #define SCENE_ON_CASTER 0x20000000 // the ground stays as it is
@@ -10,18 +10,6 @@
 
 // What the ground does, one after the other.
 enum { GROUND_SINK, GROUND_GLOW, GROUND_BEND, GROUND_SPIRITS, GROUND_RISE, GROUND_BREAK, GROUND_END };
-
-// The renderer's variables with those of the search for the face under a point behind them.
-typedef struct {
-    GroundWork ground;
-    SVECTOR point;
-    SVECTOR corner;
-    VECTOR normal;
-    VECTOR edge1;
-    VECTOR edge2;
-    s32 found;
-    s32 squares;
-} GroundHeightWork;
 
 extern SatanEffect g_BattleEffectSlots[];
 extern SatanEffect g_BattleDetachedSlots[];
@@ -36,8 +24,6 @@ extern RECT g_MagicGroundRect;
 extern s16 g_MagicCameraScript[];
 
 extern s16 MagicVerticalDistance(SVECTOR* point, SVECTOR* origin, VECTOR* normal);
-extern void MagicFindGround(GroundHeightWork* work, SVECTOR* pos);
-extern void MagicSatanRenderMesh(GroundWork* work);
 extern void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 extern void MagicCopyTerrainVerts(SVECTOR* src);
 extern void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
@@ -46,7 +32,7 @@ extern void MagicInitSatanQueues(void);
 extern void gteMIMefunc(SVECTOR* vertices, SVECTOR* diff, s32 count, s32 weight);
 
 // Stands the models on the ground, which is scaled in its height.
-void MagicPlaceModels(GroundHeightWork* work, s32 scale) {
+void MagicPlaceModels(GroundWork* work, s32 scale) {
     s32 left;
     s32 right;
     s32 back;
@@ -56,18 +42,18 @@ void MagicPlaceModels(GroundHeightWork* work, s32 scale) {
     BattleModelSub* root;
     SVECTOR* pos;
 
-    work->ground.model = (s32*)g_MagicTerrainModel;
-    work->ground.flags = g_MagicSceneFlipped;
+    work->model = (s32*)g_MagicTerrainModel;
+    work->flags = g_MagicSceneFlipped;
     if (g_MagicSceneFlipped) {
-        left = g_MagicScene.t[0] - 2184;
-        right = g_MagicScene.t[0] + 2184;
-        back = g_MagicScene.t[2] - 3416;
-        front = g_MagicScene.t[2] + 3696;
+        left = g_MagicGroundMatrix.t[0] - 2184;
+        right = g_MagicGroundMatrix.t[0] + 2184;
+        back = g_MagicGroundMatrix.t[2] - 3416;
+        front = g_MagicGroundMatrix.t[2] + 3696;
     } else {
-        left = g_MagicScene.t[0] - 2184;
-        right = g_MagicScene.t[0] + 2184;
-        back = g_MagicScene.t[2] - 3696;
-        front = g_MagicScene.t[2] + 3416;
+        left = g_MagicGroundMatrix.t[0] - 2184;
+        right = g_MagicGroundMatrix.t[0] + 2184;
+        back = g_MagicGroundMatrix.t[2] - 3696;
+        front = g_MagicGroundMatrix.t[2] + 3416;
     }
     g_BattleSennkokuCandidateMask = g_BattleSennkokuTargetMask = 0;
     for (i = 0; i < SATAN_MODELS; i++) {
@@ -214,7 +200,7 @@ void MagicUpdateGround(void) {
         g_MagicFlags |= SCENE_ENDING;
         break;
     }
-    m = g_MagicScene;
+    m = g_MagicGroundMatrix;
     scale.vx = scale.vz = 0x1000;
     scale.vy = height;
     ScaleMatrix(&m, &scale);
@@ -234,7 +220,7 @@ void MagicUpdateGround(void) {
         SetFarColor(0, 0, 0);
         g_MagicPrim = MagicAddShards(work, effect->timer + 4);
     }
-    MagicPlaceModels((GroundHeightWork*)work, modelHeight);
+    MagicPlaceModels(work, modelHeight);
     if (!(g_MagicFlags & SCENE_FLASHED) && !g_BattlePaused) {
         effect->frame++;
         effect->timer++;
@@ -342,10 +328,10 @@ void MagicInitSatanScene(void) {
     rotation.vx = 0;
     rotation.vy = angle;
     rotation.vz = 0;
-    RotMatrix(&rotation, &g_MagicScene);
-    g_MagicScene.t[0] = effect->center.vx;
-    g_MagicScene.t[1] = 0;
-    g_MagicScene.t[2] = effect->center.vz;
+    RotMatrix(&rotation, &g_MagicGroundMatrix);
+    g_MagicGroundMatrix.t[0] = effect->center.vx;
+    g_MagicGroundMatrix.t[1] = 0;
+    g_MagicGroundMatrix.t[2] = effect->center.vz;
     MagicRenderGround(&g_MagicGroundRect);
     for (i = 0; i < SATAN_MODELS; i++) {
         g_MagicModelPos[i] = g_BattleModels[i].rootTrans;
@@ -353,11 +339,11 @@ void MagicInitSatanScene(void) {
     }
     work = (GroundWork*)0x1F800000;
     work->model = (s32*)g_MagicTerrainModel;
-    MagicSatanRenderMesh(work);
+    MagicSortGround(work);
     MagicDiffTerrainVerts((SVECTOR*)(g_MagicTerrainModel + 4), g_MagicTerrainBent, g_MagicTerrainDiff);
     MagicInitSatanSpirits();
     MagicInitSatanQueues();
     work->ot = (u_long*)g_MagicTerrainBent;
     MagicBreakGround(work);
-    MagicSpawnCamera(g_MagicCameraScript, &g_MagicScene, g_MagicCasterIndex);
+    MagicSpawnCamera(g_MagicCameraScript, &g_MagicGroundMatrix, g_MagicCasterIndex);
 }

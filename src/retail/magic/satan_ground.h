@@ -48,10 +48,12 @@ typedef struct {
 } GroundWork;
 
 extern MagicShard g_MagicShards[];
-extern MATRIX g_MagicGroundMatrix;
+extern MATRIX g_MagicGroundMatrix; // at the centre of the targets, turned with the caster
 
 void* MagicAddGround(GroundWork* work, s32 depth);
 void MagicBreakGround(GroundWork* work);
 void* MagicAddShards(GroundWork* work, s32 frame);
+void MagicSortGround(GroundWork* work);
+void MagicFindGround(GroundWork* work, SVECTOR* pos);
 
 #endif
