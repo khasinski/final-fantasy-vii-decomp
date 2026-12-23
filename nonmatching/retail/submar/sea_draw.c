@@ -12,6 +12,9 @@
 // - The values go into plain C: the lh into unsigned comparisons with the row and the column, the lhu through ">> 6"
 //   into the index of the colours. None goes to the GTE, and no macro in include/psxsdk loads with lh (gte_ldsv and
 //   gte_ldlv0 use lhu).
+// - The four lhu are nearly possible in C: 8 lines differ, only registers, when SET_COLORS loads both heights in one
+//   "do {} while (0)" and then has one for each colour: "k = h0 >> 6; h0 = work->colors[k];", with k declared outside.
+//   cc1 then puts the load of h0 in the register of k (v0), because it sees two values in h0; the target keeps v1.
 // - "do {} while (0)": the notes of the loop end keep the scheduler from mixing "near" and the places of the line with
 //   what follows, and raise the weight of "value", which gives it its register.
 
@@ -74,7 +77,7 @@
     }
 
 // Draws the sea floor as a net of lines, and fills the squares around the submarine by their depth.
-void SubDrawSea(void) {
+void SubDrawSeaFloor(void) {
     SeaWork* work = SEA_WORK;
     SubMapCell* cell;
     s16* depth;
