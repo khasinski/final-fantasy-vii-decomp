@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// daisenp 0x4AC: registers differ around the size.
 #include "daisenp.h"
 
 extern s32 g_MagicWandering;
@@ -11,6 +10,7 @@ extern SVECTOR g_MagicPathPos;
 extern VECTOR g_MagicPathSide;
 extern VECTOR g_MagicPathStep;
 
+// Whirls up dust and puffs, darkens the stage and sways along the path when it has several targets.
 void MagicUpdateWind(void) {
     MagicWindEffect* effect;
     MagicWindEffect* child;
@@ -89,9 +89,9 @@ void MagicUpdateWind(void) {
         g_MagicPathPos.vx += g_MagicPathStep.vx;
         g_MagicPathPos.vy = 0;
         g_MagicPathPos.vz += g_MagicPathStep.vz;
-        angle = rsin(effect->angle);
+        i = rsin(effect->angle); // not a variable of its own: that changes the registers
         dust = effect->first * 8;
-        size = (dust * angle) >> 12;
+        size = (dust * i) >> 12;
         effect->angle += effect->spin;
         effect->pos.vx = ((size * g_MagicPathSide.vx) >> 12) + g_MagicPathPos.vx;
         effect->pos.vy = 0;
