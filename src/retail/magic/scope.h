@@ -7,7 +7,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR targetPos; // of a beam: its rotation
+    SVECTOR targetPos; // of a beam: its rotation, only the yaw in vy
     s16 scale;
     s16 index;
     s16 length;

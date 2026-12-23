@@ -66,7 +66,7 @@ void MagicWaitCameraEnd(void) {
     }
 }
 
-// The camera of the scene, which it has to itself.
+// Not used, like MagicWaitCameraEnd: a camera of its own for the scene, which runs a camera script instead.
 void MagicUpdateSatanView(void) {
     SatanViewEffect* effect;
     SVECTOR angle;

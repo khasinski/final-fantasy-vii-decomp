@@ -2,7 +2,7 @@
 
 #include "spark.h"
 
-// A line that wanders about the axis from the source.
+// A thin triangle from the caster; its other end wanders about the axis.
 void MagicDrawThread(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     SVECTOR end;

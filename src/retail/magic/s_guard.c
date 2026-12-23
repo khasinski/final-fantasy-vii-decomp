@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_guard.h"
+#include "effect_prims.h"
 
 #define PARTICLE_COUNT 150
 
@@ -138,7 +139,7 @@ void MagicDrawShard(void) {
 
     frame = effect->frame;
     if (frame < effect->startFrame) {
-        *(s32*)&g_MagicShard.color = 0x2E808080;
+        *(s32*)&g_MagicShard.color = FT4_GREY_TRANS;
     } else if ((frame -= effect->startFrame) < 5) {
         g_MagicShard.color.r = g_MagicShard.color.g = g_MagicShard.color.b = -(frame << 7) / 5 - 0x80;
     } else {

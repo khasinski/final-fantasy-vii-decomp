@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "seald.h"
 
-// The pieces of a seal fly together around the target, then the finished seal flashes, turns
+// The pieces of a seal fly together around the target, then the finished seal gives way to a glow that turns
 // and fades out.
 typedef struct {
     s16 startFrame;
@@ -94,7 +94,7 @@ void MagicDrawSeal(void) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80;
         SCRATCH_MODEL->uvOffset = 0;
-        SCRATCH_MODEL->tpage = 0x20;
+        SCRATCH_MODEL->tpage = BLEND_ADD;
         SCRATCH_MODEL->clut = 0;
         g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {

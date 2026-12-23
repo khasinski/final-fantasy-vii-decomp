@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
 // Sandstorm (sdust): particles live in their own arrays instead of effect slots.
@@ -21,7 +22,7 @@ typedef struct {
     s16 active;
     s16 frame;
     SVECTOR pos;      // pad holds the angle
-    SVECTOR velocity; // pad holds the gravity
+    SVECTOR velocity; // pad: how the fall changes; it goes down by one a frame, so that the fall ends
     s16 spin;         // or the number of rays
     s16 size;
 } MagicSandParticle;
@@ -172,7 +173,7 @@ void MagicAddSpeck(SVECTOR* pos, s32 second, s32 color) {
         *(u_long*)&poly->u2 = 0x1F20;
         *(u_long*)&poly->u3 = 0x3F;
     }
-    *(u_long*)&poly->r0 = color | 0x2C000000;
+    *(u_long*)&poly->r0 = color | (PRIM_POLY_FT4 << 24);
     setlen(poly, 9);
     addPrim(&g_cDb->ot[0xFFF], poly);
     poly++;
@@ -184,7 +185,7 @@ void MagicUpdateSpecks(void) {
     MagicSandEffect* effect = CURRENT_EFFECT;
     s32 level;
     s32 n;
-    s32 i;
+    s32 i; // also the colour: the registers show that the original has both in one variable
 
     if (effect->frame < 8) {
         level = effect->frame * 16;
@@ -318,7 +319,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
     g_MagicPrimBuffer = line;
 }
 
-// Shining grains that are blown down and slow to a stop.
+// Shining grains that fall slower and slower while they drift outwards.
 void MagicUpdateGrains(void) {
     MagicSandWork* work = (MagicSandWork*)0x1F800000;
     MagicSandEffect* effect = CURRENT_EFFECT;
@@ -483,7 +484,7 @@ void MagicUpdateStones(void) {
     effect->frame++;
 }
 
-// Turning stones that slow to a stop.
+// Turning stones that fall slower and slower.
 void MagicUpdatePebbles(void) {
     MagicSandWork* work = (MagicSandWork*)0x1F800000;
     MagicSandEffect* effect = CURRENT_EFFECT;
@@ -644,7 +645,7 @@ void MagicUpdatePuffs(void) {
     effect->frame++;
 }
 
-// Puffs of dust that slow to a stop.
+// Puffs of dust that fall slower and slower.
 void MagicUpdateHeavyPuffs(void) {
     MagicSandEffect* effect = CURRENT_EFFECT;
     s32 count;

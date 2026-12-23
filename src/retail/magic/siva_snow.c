@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "siva.h"
+#include "effect_prims.h"
 
 #define SPARKLE_STEP 0x100
 
@@ -38,8 +39,8 @@ void MagicDrawFrost(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     if (!(flag & GTE_CLIP_FLAGS)) {
         level = (20 - life) * 8 + 20;
         level = level | (level << 8) | (level << 16);
-        tile->tag = 0x3000000;
-        *(s32*)&tile->r0 = level | 0x62000000;
+        tile->tag = PRIM_LENGTH(3);
+        *(s32*)&tile->r0 = level | ((PRIM_TILE | PRIM_TRANS) << 24);
         *(s32*)&tile->w = 0x20002;
         AddPrim(&g_cDb->ot[otz >> 2], tile);
         g_BattlePrim = tile + 1;
@@ -195,7 +196,7 @@ void MagicDrawSparkle(MagicPuff* puff) {
     }
 }
 
-// A snowflake that flies away from the hand and leaves sparkles behind.
+// A snowflake that flies away from a place high in the scene and leaves sparkles behind.
 void MagicDrawSnowflake(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicPuff* puff;

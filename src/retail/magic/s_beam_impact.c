@@ -37,7 +37,7 @@ void MagicDrawBeamFlash(void) {
     }
 }
 
-// Where a beam hits: the core, rings, pieces and a flash on the ground.
+// The beam, and where it hits: the core, rings, pieces and a flash on the ground.
 void MagicDrawMainImpact(void) {
     SBeamImpactEffect* effect = CURRENT_EFFECT;
     SBeamImpactEffect* child;

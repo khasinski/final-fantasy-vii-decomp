@@ -10,7 +10,7 @@ typedef struct {
     SVECTOR velocity; // of the attack: where the target is
     s16 angle;
     s16 radius;
-    s16 scale;   // of the thread: its speed
+    s16 scale;   // of the thread: the speed of its orbs
     s16 picture; // of a burst: its kind
     s16 target;
     s16 caster;

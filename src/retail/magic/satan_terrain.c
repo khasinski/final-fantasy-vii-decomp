@@ -27,7 +27,7 @@ void MagicDrawSatanTerrain(void) {
     desc->flags = MODEL_DEPTH_CUE;
     desc->uvOffset = 0;
     desc->color = 0;
-    desc->tpage = 0x20;
+    desc->tpage = BLEND_ADD;
     desc->clut = 0;
     g_MagicPrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrim);
 }
