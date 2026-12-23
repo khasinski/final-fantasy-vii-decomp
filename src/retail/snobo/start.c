@@ -10,13 +10,6 @@
 #include "../snobo2/records.h"
 #endif
 
-#ifdef SNOW_SECOND_COURSE
-extern s16 g_SnowSpeedDigits;
-extern s16 g_SnowBalloonScore;
-#else
-extern s16 g_SnowSpeedDigits;
-#endif
-
 s32 SnowFindSurfacePoly();
 void SnowClearSpray(void);
 void SnowResetEvents(void);
@@ -76,7 +69,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowRider.position.vy = (local.vy + g_SnowCamPos.y) << 12;
     g_SnowRider.position.vz = (local.vz + g_SnowCamPos.z) << 12;
     g_SnowRider.velocityX = 0;
-    g_SnowRider.velocity = 0;
+    g_SnowRider.velocityY = 0;
     g_SnowRider.velocityZ = 0;
     g_SnowRider.pitch = 0;
     g_SnowRider.heading = g_SnowCourse->headings[segment];
@@ -116,7 +109,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowCourses[4].closed = g_SnowBestScores[1] < 70;
 #else
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_BGM_BASE;
+    g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_SOUND_BUFFER;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_VOLUME_SET;
     g_AkaoCmd.params[0] = 0x7F;
@@ -138,7 +131,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_AkaoCmd.params[0] = 0;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = g_SnowAmbienceOffset + SNOW_BGM_BASE;
+    g_AkaoCmd.params[0] = g_SnowAmbienceOffset + SNOW_SOUND_BUFFER;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_VOL_SLIDE_BETWEEN_TARGETS;
     g_AkaoCmd.params[0] = 300;

@@ -123,9 +123,9 @@ s32 SnowScriptJump(const u8* cmd) {
     g_SnowRider.airborneTicks = 1;
     // Only the original JP release keeps the same multiplier in both overlays.
 #ifdef SNOW_VARIABLE_POSE
-    g_SnowRider.velocity = -strength * 512;
+    g_SnowRider.velocityY = -strength * 512;
 #else
-    g_SnowRider.velocity = -strength * 256;
+    g_SnowRider.velocityY = -strength * 256;
 #endif
     g_SnowScriptIndex++;
     return 0;

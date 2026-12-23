@@ -5,6 +5,21 @@
 
 #define SNOW_MAX_PROPS 32
 
+// Added to the speed of a falling prop in every frame, one world unit.
+#define SNOW_GRAVITY 0x1000
+// A prop that has been hit stays for a second and then blinks for half a second (at 60 frames).
+#define SNOW_FADE_DELAY 60
+#define SNOW_FADE_FRAMES 30
+
+// The kinds of balloons. The last two are only on the second course.
+enum {
+    SNOW_BALLOON_1_POINT,
+    SNOW_BALLOON_3_POINTS,
+    SNOW_BALLOON_5_POINTS,
+    SNOW_BALLOON_RING, // starts a time trial
+    SNOW_BALLOON_STARS // the slope pushes twice as much
+};
+
 typedef struct {
     s32 x, y, z; // world units in 20.12
 } SnowPos;
@@ -63,6 +78,8 @@ typedef struct SnowProp {
     /* 0x8A */ s16 fade; // hidden while odd
 } SnowProp;
 
+// Work area in the scratchpad while the props move. It is the one of SnowDrawWork, whose origin, camera and matrix the
+// props still find there.
 typedef struct {
     /* 0x000 */ u8 pad000[2];
     /* 0x002 */ u8 running;

@@ -18,7 +18,6 @@
 #define SNOW_FRAME_TIME 0x167
 #endif
 
-extern u16 g_SnowSpeedDigits;
 
 SnowTime SnowTickTimer(SnowTime time, u16 step);
 void SnowDrawTimes(SnowTime time, s16 x, s16 y);
@@ -61,7 +60,6 @@ void SnowUpdateWindPitch(void) {
     }
 }
 
-extern s16 g_SnowBalloonScore;
 s16 g_SnowParTimes[SNOW_COURSES] = {90, 105, 120}; // seconds
 
 void SnowCalcRunScore(void) {

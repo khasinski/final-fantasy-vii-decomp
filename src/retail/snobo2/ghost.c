@@ -5,14 +5,11 @@
 #include "../snobo/snow.h"
 #include "../snobo/yaw.h"
 
-// The first release has longer recordings.
 #ifdef RETAIL_JP
-#define SNOW_GHOST_FRAMES 8736
 #define SNOW_GHOST_BYTES 0x20000
 #define SNOW_GHOST_SHOWN() (g_SnowGhostStyle < 2)
 #define SNOW_GHOST_MODEL(style) (style)
 #else
-#define SNOW_GHOST_FRAMES 7088
 #define SNOW_GHOST_BYTES 0x1A000
 #define SNOW_GHOST_SHOWN() (g_SnowGhostStyle)
 #define SNOW_GHOST_MODEL(style) ((style) - 1)
@@ -26,7 +23,7 @@ typedef struct {
     /* 0x60 */ MATRIX yaw;
 } SnowGhostWork;
 
-#define SNOW_GHOST_WORK ((SnowGhostWork*)0x1F800000)
+#define SNOW_GHOST_WORK ((SnowGhostWork*)SNOW_SCRATCH)
 
 s16 g_SnowGhostModels[2][2] = {{0xD2, 0xD1}, {0xE0, 0xDF}}; // rider and board
 #ifndef RETAIL_JP
