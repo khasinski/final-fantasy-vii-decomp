@@ -1,4 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
+// dive 0x8e8: the original writes the target before it computes the address of its model, and has other registers. The
+// bytes come out with a dead "root = &g_BattleModels->rootTrans;" before the two stores into `dive` and a
+// "do {} while (0)" around the lines from the lookup of `root` to the counter. What really stood there is not known.
 #include "dive.h"
 
 #define HIT_COUNT 6
@@ -31,24 +34,20 @@ void MagicUpdateDives(void) {
         dive->caster = effect->caster;
         hit = g_MagicHits;
         target = g_BattleTargetSlots[hit];
-        root = &g_BattleModels->rootTrans; // replaced below, but the original computes the address here
         dive->hit = hit;
         dive->target = target;
-        // The block only keeps the order of the original, which writes the target before it looks up its place.
-        do {
-            root = &g_BattleModels[target].rootTrans;
-            pos.vx = root->vx;
-            pos.vy = root->vy;
-            pos.vz = root->vz;
-            dive->yaw = angle = ratan2(pos.vx - effect->pos.vx, pos.vz - effect->pos.vz) + 0x800;
-            distance = g_BattleModels[target].collisionRadius + 3500;
-            pos.vx += (rsin(angle) * distance) >> 12;
-            dive->pos.vx = pos.vx;
-            dive->pos.vy = 0;
-            pos.vz += (rcos(angle) * distance) >> 12;
-            dive->pos.vz = pos.vz;
-            g_MagicHits++;
-        } while (0);
+        root = &g_BattleModels[target].rootTrans;
+        pos.vx = root->vx;
+        pos.vy = root->vy;
+        pos.vz = root->vz;
+        dive->yaw = angle = ratan2(pos.vx - effect->pos.vx, pos.vz - effect->pos.vz) + 0x800;
+        distance = g_BattleModels[target].collisionRadius + 3500;
+        pos.vx += (rsin(angle) * distance) >> 12;
+        dive->pos.vx = pos.vx;
+        dive->pos.vy = 0;
+        pos.vz += (rcos(angle) * distance) >> 12;
+        dive->pos.vz = pos.vz;
+        g_MagicHits++;
     }
     if (++effect->frame == 240) {
         g_BattleModels[effect->caster].rootTrans.vx = effect->pos.vx;

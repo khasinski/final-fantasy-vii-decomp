@@ -42,7 +42,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
 - `retail/magic/`, functions that are written but do not give the original bytes yet. None of them is in `effects.txt`.
   Most differ in the registers or the order of a few instructions:
   `aeroga_wind`, `atomic_light`, `awa_stream`, `berserk_sprites`, `bioga1_dome`,
-  `daisenp_wind`, `debucho_ring`, `gaisei_find_vertices`,
+  `daisenp_wind`, `debucho_ring`, `dive_attack`, `gaisei_find_vertices`,
   `gaishu_glow`, `graviga1_streak`, `h_blow_smoke`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
   `ito_lines`, `kona_ring`, `mod_puffs`,
   `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
