@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // ito 0x440: one register copy is missing. The original loads the frame, copies it, compares the first register with 32
 // and subtracts the copy from 40. With s16 or s32 copies cse merges the two; a u16 copy stays but adds an andi.
+// A u16 copy also takes 8 bytes of stack by itself, so the unused SVECTOR below is probably that copy and not a local.
 #include "ito.h"
 
 extern MagicThreadLine g_MagicLines[LINE_COUNT];
