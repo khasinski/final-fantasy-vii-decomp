@@ -85,8 +85,8 @@ gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
 goblinp dispatch select
 gospel camera dispatch_data duration follow script_gospel sprite
 gravide flip_f000 launch_8
-graviga1 pair_position
-graviga2 comet_page dispatch
+graviga1 pair_position graviga1 graviga1_streaks graviga1_start
+graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
 gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000
 h_blow dispatch_data flip_large launch_0
@@ -94,7 +94,7 @@ hades camera dispatch_data duration ease_zero geometry glow_quads script_hades g
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view
 hadoho burst debris dispatch drift flare flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
 hakai dispatch flip
-hakou dispatch_pair_data
+hakou dispatch_pair_data hakou hakou_bounce
 hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fang_update
 hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single white_fang_update_single
 hanmmer dispatch select

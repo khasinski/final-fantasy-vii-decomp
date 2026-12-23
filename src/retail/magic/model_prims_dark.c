@@ -1,0 +1,209 @@
+//! PSYQ=3.3 CC1=2.6.3
+
+#include "model_prims.h"
+#include <psxsdk/inline_o.h>
+
+// The variant for dark, glowing bodies: the textured faces are opaque and the gouraud
+// ones are subtracted from what is behind them.
+#define MODEL_DARKEN 0xE1000240 // draw mode: subtract
+#define MODEL_LIGHTEN 0xE1000220 // draw mode: add, as everything else expects
+#define SET_DRAW_MODE(mode, value)                                                                                     \
+    (mode)->tag = 2 << 24;                                                                                             \
+    (mode)->code[0] = (value);                                                                                         \
+    (mode)->code[1] = 0
+
+static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
+    s32 flag;
+    s32 opz;
+    s32 otz;
+    s32 i;
+    s32 count;
+    ModelFacePtr face;
+    u8* pool;
+    SVECTOR* v0;
+    SVECTOR* v1;
+    SVECTOR* v2;
+    u16 tpage;
+    DR_MODE* mode;
+    POLY_G3* triangle;
+
+    pool = (u8*)(desc->model + 1);
+    face.list = (s16*)(pool + desc->model[0]);
+    count = *face.list++;
+    tpage = desc->tpage | (*(u16*)face.list++ & 0x1F);
+
+    // The vertices of the next face are looked up while the GTE is busy.
+    v0 = MODEL_VERTEX(pool, face.ft3->v0);
+    v1 = MODEL_VERTEX(pool, face.ft3->v1);
+    v2 = MODEL_VERTEX(pool, face.ft3->v2);
+    for (i = 0; i < count; i++) {
+        gte_ldv3(v0, v1, v2);
+        gte_rtpt();
+        v0 = MODEL_VERTEX(pool, face.ft3[1].v0);
+        v1 = MODEL_VERTEX(pool, face.ft3[1].v1);
+        v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
+        gte_stflg(&flag);
+        gte_nclip();
+        if (!(flag & MODEL_CLIP_FLAGS)) {
+            gte_stopz(&opz);
+            if (opz > 0) {
+                gte_avsz3();
+                prim.ft3->tag = 7 << 24;
+                gte_stotz(&otz);
+                addPrim(&ot[otz >> (14 - shift)], prim.next);
+                gte_stsxy3(&prim.ft3->x0, &prim.ft3->x1, &prim.ft3->x2);
+                PRIM_WORD(prim.ft3->u0) = face.ft3->uv0;
+                PRIM_HALF(prim.ft3->u1) = face.ft3->uv1;
+                PRIM_HALF(prim.ft3->u2) = face.ft3->uv2;
+                prim.ft3->tpage = tpage;
+                PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, 0x80);
+                prim.ft3++;
+            }
+        }
+        face.ft3++;
+    }
+
+    count = *face.list;
+    face.list += 2;
+    v0 = MODEL_VERTEX(pool, face.ft4->v0);
+    v1 = MODEL_VERTEX(pool, face.ft4->v1);
+    v2 = MODEL_VERTEX(pool, face.ft4->v2);
+    for (i = 0; i < count; i++) {
+        gte_ldv3(v0, v1, v2);
+        gte_rtpt();
+        v0 = MODEL_VERTEX(pool, face.ft4[1].v0);
+        v1 = MODEL_VERTEX(pool, face.ft4[1].v1);
+        v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
+        gte_stflg(&flag);
+        gte_nclip();
+        if (!(flag & MODEL_CLIP_FLAGS)) {
+            gte_stopz(&opz);
+            if (opz >= 0) {
+                gte_stsxy3(&prim.ft4->x0, &prim.ft4->x1, &prim.ft4->x2);
+                gte_ldv0(MODEL_VERTEX(pool, face.ft4->v3));
+                gte_rtps();
+                gte_stsxy(&prim.ft4->x3);
+                gte_avsz4();
+                gte_stotz(&otz);
+                prim.ft4->tag = 9 << 24;
+                addPrim(&ot[otz >> (14 - shift)], prim.next);
+                PRIM_WORD(prim.ft4->u0) = face.ft4->uv0;
+                PRIM_HALF(prim.ft4->u1) = face.ft4->uv1;
+                PRIM_HALF(prim.ft4->u2) = face.ft4->uv2;
+                PRIM_HALF(prim.ft4->u3) = face.ft4->uv3;
+                prim.ft4->tpage = tpage;
+                PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, 0x80);
+                prim.ft4++;
+            }
+        }
+        face.ft4++;
+    }
+
+    count = *face.list;
+    face.list += 2;
+    v0 = MODEL_VERTEX(pool, face.g3->v0);
+    v1 = MODEL_VERTEX(pool, face.g3->v1);
+    v2 = MODEL_VERTEX(pool, face.g3->v2);
+    triangle = prim.g3;
+    for (i = 0; i < count; i++) {
+        gte_ldv3(v0, v1, v2);
+        gte_rtpt();
+        v0 = MODEL_VERTEX(pool, face.g3[1].v0);
+        v1 = MODEL_VERTEX(pool, face.g3[1].v1);
+        v2 = MODEL_VERTEX(pool, face.g3[1].v2);
+        gte_stflg(&flag);
+        gte_nclip();
+        if (!(flag & MODEL_CLIP_FLAGS)) {
+            gte_stopz(&opz);
+            if (opz >= 0) {
+                gte_avsz3();
+                gte_stotz(&otz);
+                mode = (DR_MODE*)triangle;
+                SET_DRAW_MODE(mode, MODEL_DARKEN);
+                triangle = (POLY_G3*)(mode + 1);
+                addPrim(&ot[otz >> (14 - shift)], mode);
+                triangle->tag = 6 << 24;
+                addPrim(mode, triangle);
+                gte_stsxy3(&triangle->x0, &triangle->x1, &triangle->x2);
+                if (desc->color > 0) {
+                    gte_ldrgb3(&face.g3->rgb0, &face.g3->rgb1, &face.g3->rgb2);
+                    gte_lddp(desc->color);
+                    gte_dpct();
+                    gte_strgb3(&triangle->r0, &triangle->r1, &triangle->r2);
+                    triangle->code = MODEL_G3_CODE | 2;
+                } else {
+                    PRIM_WORD(triangle->r0) = face.g3->rgb0 | (2 << 24);
+                    PRIM_WORD(triangle->r1) = face.g3->rgb1;
+                    PRIM_WORD(triangle->r2) = face.g3->rgb2;
+                }
+                mode = (DR_MODE*)(triangle + 1);
+                SET_DRAW_MODE(mode, MODEL_LIGHTEN);
+                addPrim(triangle, mode);
+                triangle = (POLY_G3*)(mode + 1);
+            }
+        }
+        face.g3++;
+    }
+    prim.g3 = triangle;
+
+    count = *face.list;
+    face.list += 2;
+    v0 = MODEL_VERTEX(pool, face.g4->v0);
+    v1 = MODEL_VERTEX(pool, face.g4->v1);
+    v2 = MODEL_VERTEX(pool, face.g4->v2);
+    for (i = 0; i < count; i++) {
+        gte_ldv3(v0, v1, v2);
+        gte_rtpt();
+        v0 = MODEL_VERTEX(pool, face.g4[1].v0);
+        v1 = MODEL_VERTEX(pool, face.g4[1].v1);
+        v2 = MODEL_VERTEX(pool, face.g4[1].v2);
+        gte_stflg(&flag);
+        gte_nclip();
+        if (!(flag & MODEL_CLIP_FLAGS)) {
+            gte_stopz(&opz);
+            if (opz >= 0) {
+                mode = prim.next;
+                SET_DRAW_MODE(mode, MODEL_DARKEN);
+                prim.next = mode + 1;
+                gte_stsxy3(&prim.g4->x0, &prim.g4->x1, &prim.g4->x2);
+                gte_ldv0(MODEL_VERTEX(pool, face.g4->v3));
+                gte_rtps();
+                gte_stsxy(&prim.g4->x3);
+                gte_avsz4();
+                gte_stotz(&otz);
+                prim.g4->tag = 8 << 24;
+                addPrim(&ot[otz >> (14 - shift)], mode);
+                addPrim(mode, prim.next);
+                if (desc->color > 0) {
+                    gte_ldrgb3(&face.g4->rgb0, &face.g4->rgb1, &face.g4->rgb2);
+                    gte_lddp(desc->color);
+                    gte_dpct();
+                    gte_strgb3(&prim.g4->r0, &prim.g4->r1, &prim.g4->r2);
+                    gte_ldrgb(&face.g4->rgb3);
+                    gte_lddp(desc->color);
+                    gte_dpcs();
+                    gte_strgb(&prim.g4->r3);
+                    prim.g4->code = 0x3A;
+                } else {
+                    PRIM_WORD(prim.g4->r0) = face.g4->rgb0 | (2 << 24);
+                    PRIM_WORD(prim.g4->r1) = face.g4->rgb1;
+                    PRIM_WORD(prim.g4->r2) = face.g4->rgb2;
+                    PRIM_WORD(prim.g4->r3) = face.g4->rgb3;
+                }
+                mode = (DR_MODE*)(prim.g4 + 1);
+                SET_DRAW_MODE(mode, MODEL_LIGHTEN);
+                addPrim(prim.next, mode);
+                prim.next = mode + 1;
+            }
+        }
+        face.g4++;
+    }
+    return prim.next;
+}
+
+void* MagicAddDarkModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
+    ModelPrimPtr prim;
+
+    prim.next = buffer;
+    return AddModelPrims(desc, ot, shift, prim);
+}
