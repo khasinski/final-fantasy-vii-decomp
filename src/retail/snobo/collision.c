@@ -91,8 +91,8 @@ void SnowHandleCollision(SnowRider* rider, s32 impact) {
         break;
     case SNOW_COLLISION_BUMP:
         SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
-        rider->velocityX -= rider->velocityX >> 2;
-        rider->velocityZ -= rider->velocityZ >> 2;
+        rider->velocity.vx -= rider->velocity.vx >> 2;
+        rider->velocity.vz -= rider->velocity.vz >> 2;
         break;
     case SNOW_STATE_TUMBLE_LEFT:
         if ((s16)(g_SnowPolyIdx % 12) >= 7) {

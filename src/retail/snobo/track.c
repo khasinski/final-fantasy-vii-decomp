@@ -319,8 +319,8 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
     s32 impact;
 
     if (g_SnowRider.state.bytes[0] == SNOW_STATE_PUSH || g_SnowRider.speed < 0x80) {
-        g_SnowRider.velocityX = 0;
-        g_SnowRider.velocityZ = 0;
+        g_SnowRider.velocity.vx = 0;
+        g_SnowRider.velocity.vz = 0;
     } else {
         impact = SnowTurnFromSide(work);
         if (impact > 0x800) {
@@ -353,8 +353,8 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
             return;
         }
     }
-    g_SnowRider.velocityX = 0;
-    g_SnowRider.velocityZ = 0;
+    g_SnowRider.velocity.vx = 0;
+    g_SnowRider.velocity.vz = 0;
 }
 #endif
 
@@ -366,7 +366,7 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     work->course = g_SnowCourse;
     work->segment = g_SnowSegment;
     work->tile = &g_SnowTiles[work->course->tiles[work->segment]];
-    angle = ratan2(g_SnowRider.velocityX, g_SnowRider.velocityZ) & 0xFFF;
+    angle = ratan2(g_SnowRider.velocity.vx, g_SnowRider.velocity.vz) & 0xFFF;
 #ifdef SNOW_SECOND_COURSE
     switch (work->result) {
     case SNOW_TRACK_OUTSIDE:
@@ -385,7 +385,7 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     turn = (0x800 - (angle - turn)) * 2 & 0xFFF;
 #endif
     SnowYawMatrix(turn, &work->mat);
-    ApplyMatrixLV(&work->mat, (VECTOR*)&g_SnowRider.velocityX, (VECTOR*)&g_SnowRider.velocityX);
+    ApplyMatrixLV(&work->mat, &g_SnowRider.velocity, &g_SnowRider.velocity);
     return turn;
 }
 

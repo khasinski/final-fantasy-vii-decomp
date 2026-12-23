@@ -9,9 +9,9 @@ extern SnowPos g_SnowFlagPos;
 static inline void SnowSpawnRowFlag(s16 section, s32 angle, SnowPos* pos) {
     g_SnowRowFlag.model = 0xE7;
     g_SnowRowFlag.rot.vy = angle;
-    g_SnowRowFlag.pos.x = pos->x;
-    g_SnowRowFlag.pos.y = pos->y;
-    g_SnowRowFlag.pos.z = pos->z;
+    g_SnowRowFlag.pos.vx = pos->x;
+    g_SnowRowFlag.pos.vy = pos->y;
+    g_SnowRowFlag.pos.vz = pos->z;
     SnowSpawnProp(section, &g_SnowRowFlag);
 }
 

@@ -175,7 +175,7 @@ void SnowSnapCamera(SnowCamWork* work) {
     switch (g_SnowCameraTurns[g_SnowRider.state.bytes[0]]) {
     case SNOW_CAMERA_BEHIND_RIDER:
         if (g_SnowRider.speed > 0x80) {
-            value = ratan2(-g_SnowRider.velocityX, -g_SnowRider.velocityZ) & 0xFFF;
+            value = ratan2(-g_SnowRider.velocity.vx, -g_SnowRider.velocity.vz) & 0xFFF;
         } else {
         case SNOW_CAMERA_ALONG_COURSE:
             value = g_SnowTrackYaw;
@@ -267,7 +267,7 @@ void SnowFollowCamera(SnowCamWork* work, s32 mode) {
         switch (g_SnowCameraTurns[g_SnowRider.state.bytes[0]]) {
         case SNOW_CAMERA_BEHIND_RIDER:
             if (g_SnowRider.speed > 0x80) {
-                yaw = ratan2(-g_SnowRider.velocityX, -g_SnowRider.velocityZ) & 0xFFF;
+                yaw = ratan2(-g_SnowRider.velocity.vx, -g_SnowRider.velocity.vz) & 0xFFF;
             } else {
             case SNOW_CAMERA_ALONG_COURSE:
                 yaw = g_SnowTrackYaw;

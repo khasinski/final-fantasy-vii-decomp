@@ -18,7 +18,7 @@ void SnowSpawnHopper(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
         g_SnowHopperInit.model = spot->kind + 0xE6;
         SnowPlaceInit(&g_SnowHopperInit, section, (SnowSpot*)spot);
-        g_SnowHopperInit.ground = g_SnowHopperInit.pos.y;
+        g_SnowHopperInit.pos.pad = g_SnowHopperInit.pos.vy;
         SnowSpawnPropAs(section, &g_SnowHopperInit, SNOW_PROP_ACTIVE);
     }
 }
@@ -32,7 +32,7 @@ void SnowHopperWait(SnowProp* prop) {
         prop->init.update = SnowPropFallen;
     }
     if (prop->timer++ >= 16) {
-        prop->velY = -0x10000;
+        prop->velocity.vy = -0x10000;
         prop->init.update = SnowHopperJump;
     }
 }
@@ -44,15 +44,15 @@ void SnowHopperJump(SnowProp* prop) {
         SnowHopperHit(prop);
         return;
     }
-    prop->velY += SNOW_GRAVITY;
-    y = prop->velY;
-    y += prop->init.pos.y;
-    prop->init.pos.y = y;
-    if (y > prop->init.ground) {
+    prop->velocity.vy += SNOW_GRAVITY;
+    y = prop->velocity.vy;
+    y += prop->init.pos.vy;
+    prop->init.pos.vy = y;
+    if (y > SNOW_PROP_GROUND(prop)) {
         prop->init.subModel = 0xE5;
         prop->timer = 0;
         prop->init.update = SnowHopperWait;
-        prop->init.pos.y = prop->init.ground;
+        prop->init.pos.vy = SNOW_PROP_GROUND(prop);
     } else {
         prop->init.subModel = 0xD0;
     }
@@ -62,9 +62,9 @@ void SnowHopperHit(SnowProp* prop) {
     prop->active = SNOW_PROP_KEPT;
     prop->timer = 0;
     prop->init.hitRadius = 0;
-    prop->velX = prop->hitVx;
-    prop->velY = -0x20000;
-    prop->velZ = prop->hitVz;
+    prop->velocity.vx = prop->hitVx;
+    prop->velocity.vy = -0x20000;
+    prop->velocity.vz = prop->hitVz;
     prop->init.update = SnowHopperThrown;
     SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
 }
@@ -76,10 +76,10 @@ void SnowHopperThrown(SnowProp* prop) {
             return;
         }
     }
-    prop->init.pos.x += prop->velX;
-    prop->velY += SNOW_GRAVITY;
-    prop->init.pos.y = prop->velY + prop->init.pos.y;
-    prop->init.pos.z += prop->velZ;
+    prop->init.pos.vx += prop->velocity.vx;
+    prop->velocity.vy += SNOW_GRAVITY;
+    prop->init.pos.vy = prop->velocity.vy + prop->init.pos.vy;
+    prop->init.pos.vz += prop->velocity.vz;
     prop->init.rot.pad = 0;
     prop->init.rot.vx += 0x80;
 }
@@ -90,7 +90,7 @@ void SnowSpawnBalloon(s16 section, SnowKindSpot* spot) {
         g_SnowBalloonInit.param[0] = spot->kind;
         g_SnowBalloonInit.drawFlags = (((spot->kind + 0x1F0) << 6) & 0xFFFF) | 0x02000000;
         SnowPlaceInit(&g_SnowBalloonInit, section, (SnowSpot*)spot);
-        g_SnowBalloonInit.pos.y -= 0xC0000;
+        g_SnowBalloonInit.pos.vy -= 0xC0000;
         SnowSpawnPropAs(section, &g_SnowBalloonInit, SNOW_PROP_ACTIVE);
     }
 }

@@ -86,10 +86,7 @@ typedef struct {
     /* 0x1C */ s32 surface;
     /* 0x20 */ s32 pad20;
     /* 0x24 */ VECTOR position;
-    /* 0x34 */ s32 velocityX;
-    /* 0x38 */ s32 velocityY;
-    /* 0x3C */ s32 velocityZ;
-    /* 0x40 */ s32 gravity; // added to the velocity; after a landing how hard it was
+    /* 0x34 */ VECTOR velocity; // see SNOW_RIDER_GRAVITY
     /* 0x44 */ VECTOR direction;
     /* 0x54 */ u8 pad54[8];
     /* 0x5C */ SVECTOR targetTilt;
@@ -103,6 +100,9 @@ typedef struct {
     /* 0x92 */ s16 pad92[3];
     /* 0x98 */ MATRIX matrix;
 } SnowRider;
+
+// What the fall gains in every frame, in the spare word of the velocity.
+#define SNOW_RIDER_GRAVITY(rider) ((rider)->velocity.pad)
 
 typedef struct {
     s32 x, y, z;

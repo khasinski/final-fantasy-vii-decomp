@@ -120,7 +120,7 @@ void SnowMainGoal(void) {
 }
 
 void SnowMainFinish(void) {
-    g_SnowRider.velocityY -= 0xC00;
+    g_SnowRider.velocity.vy -= 0xC00;
     if (g_SnowRider.state.bytes[0] >= SNOW_STATE_JUMP && g_SnowRider.state.bytes[0] <= SNOW_STATE_TRICK) {
         g_SnowPressedButtons = 0;
         g_SnowButtons |= SNOW_PAD_CROSS;

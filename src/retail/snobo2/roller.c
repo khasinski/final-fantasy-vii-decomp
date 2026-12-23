@@ -31,8 +31,8 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
         }
         SnowPlaceInit(&g_SnowRollerInit, section, (SnowSpot*)spot);
         ball = SnowSpawnPropAs(section, &g_SnowRollerInit, SNOW_PROP_ACTIVE);
-        ball->init.pos.y += spot->large ? -0x80000 : -0x40000;
-        g_SnowRunnerInit.pos.y = ball->init.pos.y + (spot->large ? -0x80000 : -0x40000);
+        ball->init.pos.vy += spot->large ? -0x80000 : -0x40000;
+        g_SnowRunnerInit.pos.vy = ball->init.pos.vy + (spot->large ? -0x80000 : -0x40000);
         g_SnowRunnerInit.rot.vy = spot->angle;
         runner = SnowSpawnPropAs(section, &g_SnowRunnerInit, SNOW_PROP_ACTIVE);
         ball->init.param[ROLLER_RUNNER] = (s32)runner;
@@ -93,14 +93,14 @@ void SnowRoller(SnowProp* prop, SnowPropWork* work) {
             work->vector.vx = prop->hitVx >> 12;
             work->vector.vz = prop->hitVz >> 12;
             SnowTurnVector(0x100, work);
-            prop->velX = work->mat.t[0] << 12;
-            prop->velY = -0x28000;
-            prop->velZ = work->mat.t[2] << 12;
+            prop->velocity.vx = work->mat.t[0] << 12;
+            prop->velocity.vy = -0x28000;
+            prop->velocity.vz = work->mat.t[2] << 12;
             prop->init.update = SnowRollerThrown;
             SnowTurnVector(-0x100, work);
-            runner->velX = work->mat.t[0] << 12;
-            runner->velY = -0x28000;
-            runner->velZ = work->mat.t[2] << 12;
+            runner->velocity.vx = work->mat.t[0] << 12;
+            runner->velocity.vy = -0x28000;
+            runner->velocity.vz = work->mat.t[2] << 12;
             runner->init.model = 0xCA;
             runner->init.update = SnowRollerThrown;
             runner->init.subModel = 0xD0;
@@ -119,8 +119,8 @@ void SnowRoller(SnowProp* prop, SnowPropWork* work) {
     SnowYawMatrix(prop->init.rot.vy + 0x400, &work->mat);
     ApplyMatrixSV(&work->mat, &work->vector, &work->vector);
     shift = prop->init.param[ROLLER_SPEED_SHIFT];
-    runner->init.pos.x = prop->init.pos.x += work->vector.vx << shift;
-    runner->init.pos.z = prop->init.pos.z += work->vector.vz << shift;
+    runner->init.pos.vx = prop->init.pos.vx += work->vector.vx << shift;
+    runner->init.pos.vz = prop->init.pos.vz += work->vector.vz << shift;
     runner->init.subModel = SnowRunFrame(runner->phase++ >> 2);
 }
 
@@ -132,10 +132,10 @@ void SnowRollerThrown(SnowProp* prop) {
         }
     }
     prop->section = g_SnowCurSec;
-    prop->init.pos.x += prop->velX;
-    prop->velY += SNOW_GRAVITY;
-    prop->init.pos.y = prop->velY + prop->init.pos.y;
-    prop->init.pos.z += prop->velZ;
+    prop->init.pos.vx += prop->velocity.vx;
+    prop->velocity.vy += SNOW_GRAVITY;
+    prop->init.pos.vy = prop->velocity.vy + prop->init.pos.vy;
+    prop->init.pos.vz += prop->velocity.vz;
     prop->init.rot.pad = 0;
     prop->init.rot.vx += 0x80;
 }

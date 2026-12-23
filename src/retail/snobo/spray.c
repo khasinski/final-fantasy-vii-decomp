@@ -96,21 +96,21 @@ void SnowSpawnSpray(SnowRider* rider) {
     slot->active = 1;
     g_SnowNextSpray = (idx + 1) & (SNOW_SPRAY_COUNT - 1);
 
-    scale = (rider->gravity >> 12) + 128;
+    scale = (SNOW_RIDER_GRAVITY(rider) >> 12) + 128;
     if (scale > 240) {
         scale = 240;
     }
     slot->level = scale;
     slot->fade = 16;
     slot->width = 16;
-    slot->widthStep = (rider->speed >> 8) + (rider->gravity >> 16);
+    slot->widthStep = (rider->speed >> 8) + (SNOW_RIDER_GRAVITY(rider) >> 16);
     slot->height = 16;
-    slot->heightStep = (rider->speed >> 7) + (rider->gravity >> 16);
+    slot->heightStep = (rider->speed >> 7) + (SNOW_RIDER_GRAVITY(rider) >> 16);
 
-    slot->vx = -(rider->velocityX >> 14);
+    slot->vx = -(rider->velocity.vx >> 14);
     vy = -(rider->speed >> 7);
     slot->vy = (vy * 3) / 2;
-    slot->vz = -(rider->velocityZ >> 14);
+    slot->vz = -(rider->velocity.vz >> 14);
     slot->x = 0;
     slot->y = 0;
     slot->z = 0;

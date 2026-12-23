@@ -102,9 +102,9 @@ static inline void SnowPlaceInit(SnowPropInit* init, s16 section, SnowSpot* spot
 
     init->rot.vy = spot->angle;
     origin = &g_SnowSectionOrigins[section];
-    init->pos.x = (spot->x + origin->x) << 12;
-    init->pos.y = (spot->y + origin->y) << 12;
-    init->pos.z = (spot->z + origin->z) << 12;
+    init->pos.vx = (spot->x + origin->x) << 12;
+    init->pos.vy = (spot->y + origin->y) << 12;
+    init->pos.vz = (spot->z + origin->z) << 12;
 }
 
 // The rider hits the arch when jumping at the wrong height.
