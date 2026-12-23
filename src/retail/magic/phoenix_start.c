@@ -1,12 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "phoenix.h"
 
-#define SUMMON_DISTANCE 5000
+#define SUMMON_DISTANCE 5000 // from the targets, on the side of the caster
 
-extern u_long g_MagicTextures[];
-extern MATRIX g_MagicLocal;
-extern SVECTOR g_MagicAngles;
-extern s32 g_MagicTargets;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 

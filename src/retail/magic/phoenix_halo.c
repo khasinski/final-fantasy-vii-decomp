@@ -10,7 +10,6 @@ typedef struct {
 
 extern ModelRenderDesc g_MagicHalo;
 extern MATRIX g_MagicHaloMatrix;
-extern SVECTOR g_MagicEggPos;
 extern MagicHaloWork* g_MagicHaloWork;
 
 // Always a little behind the bird, as seen from the camera.
@@ -31,9 +30,9 @@ void MagicDrawHalo(void) {
     g_MagicHaloMatrix.m[0][0] = g_MagicHaloMatrix.m[1][1] = frame * 0x1000 / 60 + 0x800;
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
-    g_MagicHaloWork->point.vx = g_MagicEggPos.vx;
-    g_MagicHaloWork->point.vy = g_MagicEggPos.vy - 300;
-    g_MagicHaloWork->point.vz = g_MagicEggPos.vz;
+    g_MagicHaloWork->point.vx = g_MagicModelPos.vx;
+    g_MagicHaloWork->point.vy = g_MagicModelPos.vy - 300;
+    g_MagicHaloWork->point.vz = g_MagicModelPos.vz;
     RotTrans(&g_MagicHaloWork->point, &g_MagicHaloWork->world, (long*)&g_MagicHaloWork->flag);
     VectorNormal(&g_MagicHaloWork->world, &g_MagicHaloWork->direction);
     g_MagicHaloMatrix.t[0] = (g_MagicHaloWork->direction.vx * 1000 >> 12) + g_MagicHaloWork->world.vx;
