@@ -5,12 +5,10 @@ extern ModelRenderDesc g_MagicSpark;
 extern VECTOR g_MagicSparkScale;
 extern u_long* g_MagicSparkModels[4];
 
-void MagicDrawBeamHead(void);
-
 void MagicDrawSpark(void) {
     MATRIX matrix;
     MATRIX view;
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&effect->velocity, &matrix);
     MulMatrix0(&g_MagicBeamBasis, &matrix, &matrix);
@@ -32,8 +30,8 @@ void MagicDrawSpark(void) {
 }
 
 void MagicUpdateAttack(void) {
-    MagicBoltEffect* effect = CURRENT_EFFECT;
-    MagicBoltEffect* child;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* child;
     SVECTOR distance;
     SVECTOR unused[2]; // the original reserves this space
     s16 length;
@@ -101,7 +99,7 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicAttachTarget(s32 target, s32 caster) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+    MagicEnergyEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     SVECTOR direction;
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
