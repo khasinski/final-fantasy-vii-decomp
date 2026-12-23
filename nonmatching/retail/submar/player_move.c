@@ -3,8 +3,9 @@
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
 
-// NONMATCHING: the loads and stores of the sight are in another order, and the read of moveRot.vx goes
-// through the address of pos.vy that is still in a register (23 lines differ, same size).
+// NONMATCHING: the original loads pos.vz earlier and stores it before moveDir.vx is loaded (16 lines differ, 7
+// without the registers, same size). That the height reads pos.vy again, not py, keeps the read of moveRot.vx
+// from going through the address of pos.vy.
 // Moves the submarine, keeps it between the surface and the floor, finds the place of the floor it
 // looks at and loads the tubes.
 void SubMovePlayer(void) {
@@ -69,19 +70,24 @@ void SubMovePlayer(void) {
 
     {
         s32 dy, dz;
-        s32 py;
-        s16 sx, sy, sz;
         s32 height;
         s32 angle;
+        s32 px;
+        s32 py;
+        u16 sx;
+        s16 sy;
+        s16 sz;
+
         py = g_SubPlayer.pos.vy;
-        sx = g_SubPlayer.moveDir.vx;
+        px = g_SubPlayer.pos.vx;
+        g_SubSight.pos.vx = px >> 12;
+        g_SubSight.pos.vy = py >> 12;
         sy = g_SubPlayer.moveDir.vy;
         sz = g_SubPlayer.moveDir.vz;
-        g_SubSight.pos.vx = g_SubPlayer.pos.vx >> 12;
-        g_SubSight.pos.vy = py >> 12;
         g_SubSight.pos.vz = g_SubPlayer.pos.vz >> 12;
-        g_SubSight.dir.vx = sx;
+        sx = g_SubPlayer.moveDir.vx;
         g_SubSight.dir.vy = sy;
+        g_SubSight.dir.vx = sx;
         g_SubSight.dir.vz = sz;
         // The loop keeps the stores before the loads of the GTE, as in the original.
         do {
@@ -92,7 +98,7 @@ void SubMovePlayer(void) {
         } while (0);
         dz = 0;
         x = 0;
-        height = 0x410000 - py;
+        height = 0x410000 - g_SubPlayer.pos.vy;
         dy = height >> 12;
         angle = -g_SubPlayer.moveRot.vx % 4096;
         if (angle > 0 && angle < 0x400) {
