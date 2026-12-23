@@ -259,6 +259,7 @@ src/retail/snobo/sound.c
 src/retail/snobo/rider.c
 src/retail/snobo/prop_snowman.c
 src/retail/snobo/prop_falling.c
+src/retail/snobo/prop_icicle.c
 src/retail/snobo/prop_balloon.c
 src/retail/snobo/prop_jumper.c
 src/retail/snobo/prop_tree.c

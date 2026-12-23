@@ -2,6 +2,7 @@
 #define RETAIL_SNOW2_SECTIONS_H
 
 #define SNOW_SECOND_COURSE
+#include "../snobo/fall.h"
 #include "../snobo/props.h"
 #include "../snobo/region.h"
 #include "../snobo/snow.h"
@@ -74,7 +75,6 @@ typedef struct {
 extern SnowPos g_SnowSectionOrigins[]; // whole world units
 
 void SnowPropFallen(SnowProp* prop);
-void SnowStartFall(void);
 
 void SnowSpawnModel(s16 section, SnowModelSpot* spot);
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot);
@@ -105,14 +105,6 @@ static inline void SnowPlaceInit(SnowPropInit* init, s16 section, SnowSpot* spot
     init->pos.x = (spot->x + origin->x) << 12;
     init->pos.y = (spot->y + origin->y) << 12;
     init->pos.z = (spot->z + origin->z) << 12;
-}
-
-// Falling behind a cliff starts a fall.
-static inline void SnowCheckFall(s32 section) {
-    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != SNOW_STATE_FALL &&
-        (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > 0x240) {
-        SnowStartFall();
-    }
 }
 
 // The rider hits the arch when jumping at the wrong height.
