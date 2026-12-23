@@ -32,7 +32,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `antlion_pit_mesh`, `antlion_pit_update`, `antlion_sand`, `antlion_start`, `antlion_vortex`, `catastro_bg_tick`,
   `catastro_wave_init`, `deadsef_prims`, `dive_attack`, `escape_init`, `hades_fade_out`, `hades_fog_start`,
   `hades_particle_starts`, `hades_queue_push`, `hades_rtpt`, `hades_shockwave`, `hades_stage_fade`, `hakou_hit`,
-  `hmoon_lines`, `ito_lines`, `knights_damage`, `knights_debris`, `knights_flash_ring`, `knights_hit_fx`,
+  `hmoon_lines`, `knights_damage`, `knights_debris`, `knights_flash_ring`, `knights_hit_fx`,
   `knights_init_bones`, `knights_portal_height`, `knights_portal_y`, `knights_shield`, `knights_skeleton`,
   `knights_target_hits`, `knights_wave_grid`, `knights_wave_set`, `kujata_bolt_flash`, `kujata_bolts`, `kujata_burst`,
   `kujata_flare`, `kujata_flash_quad`, `kujata_ice_shard`, `kujata_pillar`, `kujata_shift_grid`, `kujata_slash`,
