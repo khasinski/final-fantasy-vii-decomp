@@ -556,7 +556,7 @@ static void BattleInitCharCmdMenu(s32 unitSlot) {
             }
             if (i < MAGIC_END) {
                 if (!(g_AttackTable[id].targetFlags & TARGET_TOGGLE_MULTIPLE)) {
-                    e->enabledMagic[i].quadraAttacksLeft = 0;
+                    e->enabledMagic[i].allAttacksLeft = 0;
                 }
             }
         }

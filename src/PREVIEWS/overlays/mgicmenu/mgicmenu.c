@@ -87,8 +87,6 @@ static void PlaySfx(u16 id) {
     AkaoExec();
 }
 
-// MagicRecord.quadraAttacksLeft counts the uses of the All materia here,
-// allAttacksLeft those of Quadra Magic.
 void MGICMENU_Init(void) {
     s32 i;
     s32 j;
@@ -105,10 +103,10 @@ void MGICMENU_Init(void) {
     for (j = 0; j < NUM_PARTY; j++) {
         magic = g_ActiveCharacters[j].enabledMagic;
         for (i = 0; i < NUM_MAGICS; i++) {
-            if (magic[i].id != 0xFF && magic[i].quadraAttacksLeft &&
+            if (magic[i].id != 0xFF && magic[i].allAttacksLeft &&
                 (magic[i].targetFlags & (TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE)) !=
                     (TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE)) {
-                magic[i].quadraAttacksLeft = 0;
+                magic[i].allAttacksLeft = 0;
             }
         }
     }
@@ -211,10 +209,10 @@ s32 MGICMENU_Main(s32 frame) {
             for (i = 0; i < 8; i++) {
                 switch (i) {
                 case 0:
-                    color = magic[idx].quadraAttacksLeft != 0 ? 7 : 0;
+                    color = magic[idx].allAttacksLeft != 0 ? 7 : 0;
                     break;
                 case 1:
-                    color = magic[idx].allAttacksLeft != 0 ? 7 : 0;
+                    color = magic[idx].quadraAttacksLeft != 0 ? 7 : 0;
                     break;
                 default:
                     if (i == 7) {
@@ -231,13 +229,13 @@ s32 MGICMENU_Main(s32 frame) {
                     if (i == 0) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_COUNT_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].quadraAttacksLeft, 3, 7);
+                                                              magic[idx].allAttacksLeft, 3, 7);
                         SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_TIMES_X),
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 1) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_COUNT_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].allAttacksLeft, 3, 7);
+                                                              magic[idx].quadraAttacksLeft, 3, 7);
                         SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + SUPPORT_TIMES_X + n / 4 * 72,
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 7) {
@@ -328,7 +326,7 @@ s32 MGICMENU_Main(s32 frame) {
                     color = 0;
                     break;
                 case 1:
-                    color = magic[idx].allAttacksLeft != 0 ? 7 : 0;
+                    color = magic[idx].quadraAttacksLeft != 0 ? 7 : 0;
                     break;
                 default:
                     if (i == 7) {
@@ -345,7 +343,7 @@ s32 MGICMENU_Main(s32 frame) {
                     if (i == 1) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_COUNT_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].allAttacksLeft, 3, 7);
+                                                              magic[idx].quadraAttacksLeft, 3, 7);
                         SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + SUPPORT_TIMES_X + n / 4 * 72,
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 7) {
@@ -721,7 +719,7 @@ s32 MGICMENU_Main(s32 frame) {
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
             g_MagicMenuState = MENU_MAGIC;
-        } else if (magic[idx].quadraAttacksLeft != 0 &&
+        } else if (magic[idx].allAttacksLeft != 0 &&
                    (g_Pad0KeysPressed & (PAD_LEFT | PAD_RIGHT | PAD_L1 | PAD_R1))) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
             g_MagicTargetAll ^= 1;

@@ -70,13 +70,13 @@ static void SysAddPairFlagToAllActiveCommands(void);
 static void SysAddPairFlagToAllMagics(void);
 static void SysAddPairFlagToMagic(u8 materiaId, s32 ap);
 static void SysAddPairWithQuadraMagic(s32 supportId, s32 stars, u32 materia);
-static void SysAddPairMagicWithQuadraMagic(u8 allCount, u8 materiaId, s32 ap);
-static void SysAddPairMasterMagicWithQuadraMagic(u8 allCount);
-static void SysAddPairSummonWithQuadraMagic(u8 allCount, u8 materiaId);
-static void SysAddPairMasterSummonWithQuadraMagic(u8 allCount);
+static void SysAddPairMagicWithQuadraMagic(u8 quadCount, u8 materiaId, s32 ap);
+static void SysAddPairMasterMagicWithQuadraMagic(u8 quadCount);
+static void SysAddPairSummonWithQuadraMagic(u8 quadCount, u8 materiaId);
+static void SysAddPairMasterSummonWithQuadraMagic(u8 quadCount);
 static void SysAddPairWithAll(s32 supportId, s32 stars, u32 materia);
-static void SysAddPairMasterMagicWithAll(u8 allCount, u8 materiaId, s32 ap);
-static void SysAddPairMagicWithAll(u8 allCount, u8 materiaId, s32 ap);
+static void SysAddPairMasterMagicWithAll(u8 quadCount, u8 materiaId, s32 ap);
+static void SysAddPairMagicWithAll(u8 quadCount, u8 materiaId, s32 ap);
 static s32 SysSearchExistedCommand(u8 commandId);
 static s32 SysSearchExistedMagic(u8 magicId);
 static void SysParseMegaallMateria(u32 materia);
@@ -197,9 +197,9 @@ static s32 counter_type_base;
 static u16 counter_type_offset;
 static u8 g_MagicCommandType;
 static u8 g_SummonCommandType;
-static u8 g_TempSummonQuadraLeft[16];
-static u8 g_TempSummonQuadEnabled[16];
 static u8 g_TempSummonAllLeft[16];
+static u8 g_TempSummonQuadEnabled[16];
+static u8 g_TempSummonQuadraLeft[16];
 static s16 g_StatPercents[NUM_STATS];
 static s16 g_StatBonuses[6];
 static CurrentCharBattleMenuCommand g_TempCommands[NUM_BATTLE_COMMANDS];
@@ -984,7 +984,7 @@ static void SysAddPairWithQuadraMagic(s32 supportId, s32 stars, u32 materia) {
     }
 }
 
-static void SysAddPairMagicWithQuadraMagic(u8 allCount, u8 materiaId, s32 ap) {
+static void SysAddPairMagicWithQuadraMagic(u8 quadCount, u8 materiaId, s32 ap) {
     s32 i;
     s32 stars;
     s32 foundIdx;
@@ -994,34 +994,34 @@ static void SysAddPairMagicWithQuadraMagic(u8 allCount, u8 materiaId, s32 ap) {
         foundIdx = SysSearchExistedMagic(g_MateriaData[materiaId].materiaAttributes[i - 1]);
         if (foundIdx != -1) {
             g_TempMagics[foundIdx].quadEnabled++;
-            g_TempMagics[foundIdx].allCount += allCount;
+            g_TempMagics[foundIdx].quadCount += quadCount;
         }
     }
 }
 
-static void SysAddPairMasterMagicWithQuadraMagic(u8 allCount) {
+static void SysAddPairMasterMagicWithQuadraMagic(u8 quadCount) {
     s32 i;
 
     for (i = 0; i < LEN(g_TempMagics); i++) {
         g_TempMagics[i].quadEnabled = g_TempMagics[i].quadEnabled + 1;
-        g_TempMagics[i].allCount = allCount + g_TempMagics[i].allCount;
+        g_TempMagics[i].quadCount = quadCount + g_TempMagics[i].quadCount;
     }
 }
 
-static void SysAddPairSummonWithQuadraMagic(u8 allCount, u8 materiaId) {
+static void SysAddPairSummonWithQuadraMagic(u8 quadCount, u8 materiaId) {
     s32 idx;
 
     idx = g_MateriaData[materiaId].materiaAttributes[0] - SUMMON_START;
     g_TempSummonQuadEnabled[idx] = g_TempSummonQuadEnabled[idx] + 1;
-    g_TempSummonAllLeft[idx] = g_TempSummonAllLeft[idx] + allCount;
+    g_TempSummonQuadraLeft[idx] = g_TempSummonQuadraLeft[idx] + quadCount;
 }
 
-static void SysAddPairMasterSummonWithQuadraMagic(u8 allCount) {
+static void SysAddPairMasterSummonWithQuadraMagic(u8 quadCount) {
     s32 i;
 
     for (i = 0; i < LEN(g_TempSummonQuadEnabled); i++) {
         g_TempSummonQuadEnabled[i]++;
-        g_TempSummonAllLeft[i] += allCount;
+        g_TempSummonQuadraLeft[i] += quadCount;
     }
 }
 
@@ -1051,7 +1051,7 @@ static void SysAddPairMasterMagicWithAll(u8 allCount, u8 materiaId, s32 ap) {
     for (i = 0; i < NUM_MAGICS; i++) {
         foundIdx = SysSearchExistedMagic(i);
         if (foundIdx != -1) {
-            g_TempMagics[foundIdx].quadCount += allCount;
+            g_TempMagics[foundIdx].allCount += allCount;
         }
     }
 }
@@ -1065,7 +1065,7 @@ static void SysAddPairMagicWithAll(u8 allCount, u8 materiaId, s32 ap) {
     for (i = stars; i > 0; i--) {
         foundIdx = SysSearchExistedMagic(g_MateriaData[materiaId].materiaAttributes[i - 1]);
         if (foundIdx != -1) {
-            g_TempMagics[foundIdx].quadCount += allCount;
+            g_TempMagics[foundIdx].allCount += allCount;
         }
     }
 }
@@ -1106,7 +1106,7 @@ static void SysParseMegaallMateria(u32 materia) {
     stars = SysGetMateriaActivatedStars(id, ap);
     for (i = 0; i < NUM_MAGICS; i++) {
         if (party_char->enabledMagic[i].id != 0xFF) {
-            party_char->enabledMagic[i].quadraAttacksLeft += stars;
+            party_char->enabledMagic[i].allAttacksLeft += stars;
         }
     }
     for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
@@ -1481,7 +1481,7 @@ static void SysAddMateriaMasterSummon(void) {
 
     if (!g_MateriaInfoMode) {
         for (i = 0; i < NUM_SUMMONS; i++) {
-            g_TempSummonQuadraLeft[i] = 0xFF;
+            g_TempSummonAllLeft[i] = 0xFF;
         }
         for (i = SUMMON_START; i < SUMMON_END; i++) {
             SysAddMagicSummonSkillToUnitStructure(i - SUMMON_START, i, i);
@@ -1822,8 +1822,8 @@ static void SysAddMateriaSummon(u8 materiaId, s32 ap) {
     s32 summon = g_MateriaData[materiaId].materiaAttributes[0];
 
     if (!g_MateriaInfoMode) {
-        if (g_TempSummonQuadraLeft[summon - SUMMON_START] != 0xFF) {
-            g_TempSummonQuadraLeft[summon - SUMMON_START] += stars;
+        if (g_TempSummonAllLeft[summon - SUMMON_START] != 0xFF) {
+            g_TempSummonAllLeft[summon - SUMMON_START] += stars;
         }
         SysAddMagicSummonSkillToUnitStructure(summon - SUMMON_START, summon, summon);
         SysAddCommandToTemp(CMD_SUMMON);
@@ -1843,9 +1843,9 @@ static void SysCopySummonToUnitStructure(void) {
     s32 i;
 
     for (i = 0; i < NUM_SUMMONS; i++) {
-        party_char->enabledMagic[NUM_MAGICS + i].quadraAttacksLeft = g_TempSummonQuadraLeft[i];
-        party_char->enabledMagic[NUM_MAGICS + i].quadEnabled = g_TempSummonQuadEnabled[i];
         party_char->enabledMagic[NUM_MAGICS + i].allAttacksLeft = g_TempSummonAllLeft[i];
+        party_char->enabledMagic[NUM_MAGICS + i].quadEnabled = g_TempSummonQuadEnabled[i];
+        party_char->enabledMagic[NUM_MAGICS + i].quadraAttacksLeft = g_TempSummonQuadraLeft[i];
     }
 }
 
@@ -2048,9 +2048,9 @@ static void SysCopyTempMagicToUnitStructure(void) {
 
     for (i = 0; i < NUM_MAGICS; i++) {
         SysAddMagicSummonSkillToUnitStructure(g_TempMagics[i].id, i, g_TempMagics[i].id);
-        party_char->enabledMagic[i].quadraAttacksLeft = g_TempMagics[i].quadCount;
-        party_char->enabledMagic[i].quadEnabled = g_TempMagics[i].quadEnabled;
         party_char->enabledMagic[i].allAttacksLeft = g_TempMagics[i].allCount;
+        party_char->enabledMagic[i].quadEnabled = g_TempMagics[i].quadEnabled;
+        party_char->enabledMagic[i].quadraAttacksLeft = g_TempMagics[i].quadCount;
         party_char->enabledMagic[i].costModifier = g_TempMagics[i].costModifier;
     }
 }
@@ -2085,22 +2085,22 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
     for (i = 0; i < NUM_MAGICS; i++) {
         g_TempMagics[i].id = 0xFF;
         magic = &g_TempMagics[i];
-        magic->allCount = 0;
+        magic->quadCount = 0;
         magic->quadEnabled = 0;
-        g_TempMagics[i].quadCount = 0;
+        g_TempMagics[i].allCount = 0;
         g_TempMagics[i].costModifier = 0;
     }
     for (i = 0; i < NUM_MAGICS_ALL; i++) {
         chr->enabledMagic[i].id = 0xFF;
-        chr->enabledMagic[i].allAttacksLeft = 0;
-        chr->enabledMagic[i].quadEnabled = 0;
         chr->enabledMagic[i].quadraAttacksLeft = 0;
+        chr->enabledMagic[i].quadEnabled = 0;
+        chr->enabledMagic[i].allAttacksLeft = 0;
         chr->enabledMagic[i].costModifier = 0;
     }
-    for (i = 0; i < LEN(g_TempSummonAllLeft); i++) {
-        g_TempSummonAllLeft[i] = 0;
-        g_TempSummonQuadEnabled[i] = 0;
+    for (i = 0; i < LEN(g_TempSummonQuadraLeft); i++) {
         g_TempSummonQuadraLeft[i] = 0;
+        g_TempSummonQuadEnabled[i] = 0;
+        g_TempSummonAllLeft[i] = 0;
     }
     for (i = 0; i < LEN(g_StatPercents); i++) {
         g_StatPercents[i] = 0;

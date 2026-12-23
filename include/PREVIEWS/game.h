@@ -599,9 +599,9 @@ typedef enum {
 typedef struct {
     u8 id;
     u8 mpCost;
-    u8 quadraAttacksLeft;
-    u8 quadEnabled;
     u8 allAttacksLeft;
+    u8 quadEnabled;
+    u8 quadraAttacksLeft;
     u8 targetFlags;
     u8 menuOptionFlags;
     u8 costModifier;
@@ -650,9 +650,9 @@ typedef struct {
 
 typedef struct {
     u8 id;
-    u8 quadCount;
-    u8 quadEnabled;
     u8 allCount;
+    u8 quadEnabled;
+    u8 quadCount;
     u8 costModifier;
 } CurrentCharMagicCommand;
 

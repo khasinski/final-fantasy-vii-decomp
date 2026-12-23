@@ -88,7 +88,7 @@ void SysSortMagicInUnitStructure(s32 partyId) {
                 n += SUMMON_START;
             }
             if (n == 25 || n == 71) {
-                magic[i].allAttacksLeft = 0;
+                magic[i].quadraAttacksLeft = 0;
             }
         }
     }

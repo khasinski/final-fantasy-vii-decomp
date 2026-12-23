@@ -760,10 +760,10 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
     switch (type) {
     case SPELL_MAGIC:
         list = &g_ActiveCharacters[partySlot].enabledMagic[MAGIC_START];
-        if (list[slot].id != MAGIC_NONE && list[slot].quadraAttacksLeft != 0) {
+        if (list[slot].id != MAGIC_NONE && list[slot].allAttacksLeft != 0) {
 #ifdef MENU_LOCALIZED
             SysMenuSetDrawMode(0, 1, 0x3F, NULL);
-            SysMenuDrawString(x - 5, y + 39, SysKernGetString(KERNEL_TEXT_COMMAND, COMMAND_TEXT_QUADRA, KERNEL_NAME),
+            SysMenuDrawString(x - 5, y + 39, SysKernGetString(KERNEL_TEXT_COMMAND, COMMAND_TEXT_ALL, KERNEL_NAME),
                               TEXT_WHITE);
 #else
             SysMenuDrawTexturedRect(x + 11, y + 42, 120, 16, 8, 10, 7, 0);
@@ -773,7 +773,7 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
     case SPELL_SUMMON:
         list = &g_ActiveCharacters[partySlot].enabledMagic[SUMMON_START];
 #ifndef MENU_LOCALIZED
-        if (list[slot].id != MAGIC_NONE && list[slot].quadraAttacksLeft != 0) {
+        if (list[slot].id != MAGIC_NONE && list[slot].allAttacksLeft != 0) {
             SysMenuDraw8widthFont(x + 3, y + 42, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ALL, KERNEL_NAME),
                                   TEXT_WHITE);
         }
@@ -785,14 +785,14 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
     }
     if (list[slot].id != MAGIC_NONE) {
         if (type != SPELL_ENEMY_SKILL) {
-            if (list[slot].allAttacksLeft != 0) {
+            if (list[slot].quadraAttacksLeft != 0) {
 #ifdef MENU_LOCALIZED
                 SysMenuSetDrawMode(0, 1, 0x3F, NULL);
-                SysMenuDrawString(x - 5, y + 28, SysKernGetString(KERNEL_TEXT_COMMAND, COMMAND_TEXT_ALL, KERNEL_NAME),
+                SysMenuDrawString(x - 5, y + 28, SysKernGetString(KERNEL_TEXT_COMMAND, COMMAND_TEXT_QUADRA, KERNEL_NAME),
                                   TEXT_WHITE);
 #endif
-                if (list[slot].allAttacksLeft != SPELL_COUNT_INFINITE) {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 30, list[slot].allAttacksLeft, 2, TEXT_WHITE, 0);
+                if (list[slot].quadraAttacksLeft != SPELL_COUNT_INFINITE) {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 30, list[slot].quadraAttacksLeft, 2, TEXT_WHITE, 0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 30, 144, 96, 16, 8, 6, 0);
                 }
@@ -801,9 +801,9 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
                 SysMenuDrawTexturedRect(x + 11, y + 30, 112, 16, 8, 10, 7, 0);
 #endif
             }
-            if (list[slot].quadraAttacksLeft != 0) {
-                if (list[slot].quadraAttacksLeft != SPELL_COUNT_INFINITE) {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, list[slot].quadraAttacksLeft, 2, TEXT_WHITE,
+            if (list[slot].allAttacksLeft != 0) {
+                if (list[slot].allAttacksLeft != SPELL_COUNT_INFINITE) {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, list[slot].allAttacksLeft, 2, TEXT_WHITE,
                                                           0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 42, 144, 96, 16, 8, 6, 0);
@@ -1042,7 +1042,7 @@ static void MateriaDrawCommands(void) {
 }
 
 static inline s32 MateriaHasAll(MagicRecord* spell) {
-    if ((spell->quadraAttacksLeft != 0 || spell->allAttacksLeft != 0) &&
+    if ((spell->allAttacksLeft != 0 || spell->quadraAttacksLeft != 0) &&
         (spell->targetFlags & (TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE)) ==
             (TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE)) {
         return 1;
@@ -1267,10 +1267,10 @@ static void MateriaClearSingleTargetAll(void) {
     for (i = 0; i < NUM_PARTY; i++) {
         MagicRecord* magic = g_ActiveCharacters[i].enabledMagic;
         for (j = 0; j < NUM_MAGICS; j++) {
-            if (magic[j].id != MAGIC_NONE && magic[j].quadraAttacksLeft != 0 &&
+            if (magic[j].id != MAGIC_NONE && magic[j].allAttacksLeft != 0 &&
                 (magic[j].targetFlags & (TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE)) !=
                     (TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE)) {
-                magic[j].quadraAttacksLeft = 0;
+                magic[j].allAttacksLeft = 0;
             }
         }
     }

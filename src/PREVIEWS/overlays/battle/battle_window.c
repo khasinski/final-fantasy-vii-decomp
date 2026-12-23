@@ -741,7 +741,7 @@ static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
         index = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column +
                 g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 3 +
                 g_BattleMenuTables[g_BattleMenuPartySlot].magic.rowOffset * 3;
-        if (spells[index].id != 0xFF && spells[index].quadraAttacksLeft) {
+        if (spells[index].id != 0xFF && spells[index].allAttacksLeft) {
             setRECT(&texWindow, 0, 0, 256, 256);
             SysMenuSetDrawMode(0, 1, 0x3F, &texWindow);
             SysMenuDrawString(x - 5, y + 41, SysKernGetString(TEXT_COMMAND, 14, TEXT_NAME), 7);
@@ -762,18 +762,18 @@ static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
     }
     if (spells[index].id != 0xFF) {
         if (list != 2) {
-            if (spells[index].allAttacksLeft) {
-                if (spells[index].allAttacksLeft != 0xFF) {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 30, spells[index].allAttacksLeft, 2, 7, 0);
+            if (spells[index].quadraAttacksLeft) {
+                if (spells[index].quadraAttacksLeft != 0xFF) {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 30, spells[index].quadraAttacksLeft, 2, 7, 0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 30, 144, 96, 16, 8, 6, 0);
                 }
                 SysMenuDrawTexturedRect(x + 35, y + 30, 120, 8, 8, 8, 7, 0);
                 SysMenuDrawTexturedRect(x + 11, y + 30, 112, 16, 8, 10, 7, 0);
             }
-            if (spells[index].quadraAttacksLeft) {
-                if (spells[index].quadraAttacksLeft != 0xFF) {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, spells[index].quadraAttacksLeft, 2, 7, 0);
+            if (spells[index].allAttacksLeft) {
+                if (spells[index].allAttacksLeft != 0xFF) {
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, spells[index].allAttacksLeft, 2, 7, 0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 42, 144, 96, 16, 8, 6, 0);
                 }

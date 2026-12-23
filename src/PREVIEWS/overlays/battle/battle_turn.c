@@ -1110,19 +1110,19 @@ static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count
 
             if (id < NUM_MAGICS) {
                 if (targetFlags & TARGET_TOGGLE_MULTIPLE) {
-                    if (magic[i].quadraAttacksLeft == 0 && magic[i].allAttacksLeft == 0) {
+                    if (magic[i].allAttacksLeft == 0 && magic[i].quadraAttacksLeft == 0) {
                         targetFlags &= ~(TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE);
                     }
                     if (targetFlags & TARGET_TOGGLE_MULTIPLE) {
                         optionFlags |= MENU_OPTION_MULTI_TARGET;
                     }
                 }
-                if (magic[i].allAttacksLeft) {
+                if (magic[i].quadraAttacksLeft) {
                     optionFlags |= MENU_OPTION_MULTI_TARGET;
                     targetFlags &= ~TARGET_TOGGLE_MULTIPLE;
                     targetFlags |= TARGET_MULTIPLE_DEFAULT;
                 }
-            } else if (id < NUM_MAGICS + NUM_SUMMONS && magic[i].quadraAttacksLeft == 0) {
+            } else if (id < NUM_MAGICS + NUM_SUMMONS && magic[i].allAttacksLeft == 0) {
                 blocked = 1;
             }
 
@@ -2313,16 +2313,16 @@ void BattleActionLoadAttack(void) {
 
         g_CurrentAction->mpCost = magicRecord->mpCost;
 
-        if (magicRecord->allAttacksLeft && magicRecord->quadEnabled) {
-            magicRecord->allAttacksLeft--;
+        if (magicRecord->quadraAttacksLeft && magicRecord->quadEnabled) {
+            magicRecord->quadraAttacksLeft--;
 
             BattleSetQuadraMagic(magicRecord->quadEnabled);
             BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS,
                              MENU_LIST_DIRTY_MAGIC | MENU_LIST_DIRTY_SUMMON);
         } else if (g_CurrentAction->cmdIndex == CMD_SUMMON) {
-            if (magicRecord->quadraAttacksLeft) {
-                if (magicRecord->quadraAttacksLeft != 0xFF) {
-                    magicRecord->quadraAttacksLeft--;
+            if (magicRecord->allAttacksLeft) {
+                if (magicRecord->allAttacksLeft != 0xFF) {
+                    magicRecord->allAttacksLeft--;
 
                     BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS,
                                      MENU_LIST_DIRTY_SUMMON);
@@ -2331,9 +2331,9 @@ void BattleActionLoadAttack(void) {
                 g_CurrentAction->failReasonTextId = BATTLE_TEXT_SUMMON_DEPLETED;
             }
         } else if (g_CurrentAction->actionFlags & ACTION_MULTI_TARGET) {
-            if (magicRecord->quadraAttacksLeft) {
-                if (magicRecord->quadraAttacksLeft != 0xFF) {
-                    magicRecord->quadraAttacksLeft--;
+            if (magicRecord->allAttacksLeft) {
+                if (magicRecord->allAttacksLeft != 0xFF) {
+                    magicRecord->allAttacksLeft--;
 
                     BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS,
                                      MENU_LIST_DIRTY_MAGIC);
