@@ -177,9 +177,9 @@ static void TitleApplySoundMode(s32 mode) {
         g_AkaoCmd.params[1] = AKAO_SET_STEREO_MODE;
         break;
     case VOL_RESET:
-        g_AkaoCmd.opcode = AKAO_RESET_VOLUME;
-        g_AkaoCmd.params[0] = AKAO_RESET_VOLUME;
-        g_AkaoCmd.params[1] = AKAO_RESET_VOLUME;
+        g_AkaoCmd.opcode = AKAO_SET_STEREO_CHANNELS;
+        g_AkaoCmd.params[0] = AKAO_SET_STEREO_CHANNELS;
+        g_AkaoCmd.params[1] = AKAO_SET_STEREO_CHANNELS;
         break;
     }
     AkaoExec();

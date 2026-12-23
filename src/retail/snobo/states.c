@@ -77,9 +77,9 @@ void SnowMainRun(void) {
     if ((g_SnowPressedButtons & SNOW_PAD_START) && !(g_SnowButtons & SNOW_PAD_L1)) {
         g_SnowPaused ^= 1;
         if (g_SnowPaused) {
-            g_AkaoCmd.opcode = AKAO_APPLY_ALL_PENDING_UPDATES;
+            g_AkaoCmd.opcode = AKAO_PAUSE_ALL;
         } else {
-            g_AkaoCmd.opcode = AKAO_FLUSH_ALL_PENDING_UPDATES;
+            g_AkaoCmd.opcode = AKAO_RESUME_ALL;
         }
         AkaoExec();
     }

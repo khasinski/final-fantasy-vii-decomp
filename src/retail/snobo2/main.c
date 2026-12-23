@@ -243,7 +243,7 @@ void SnowUpdatePause(void) {
         g_SnowPaused = 1;
         g_SnowPauseChoice = g_SnowPauseMenu =
             g_SnowTimeTrial && g_SnowCourseIdx && g_SnowGhosts[g_SnowCourseIdx].valid;
-        g_AkaoCmd.opcode = AKAO_APPLY_ALL_PENDING_UPDATES;
+        g_AkaoCmd.opcode = AKAO_PAUSE_ALL;
         AkaoExec();
         return;
     }
@@ -299,7 +299,7 @@ void SnowUpdatePause(void) {
         }
     }
     if (!g_SnowPaused) {
-        g_AkaoCmd.opcode = AKAO_FLUSH_ALL_PENDING_UPDATES;
+        g_AkaoCmd.opcode = AKAO_RESUME_ALL;
         AkaoExec();
     }
 }
@@ -321,7 +321,7 @@ void SnowUpdatePause(void) {
             g_SnowPauseMenu = SNOW_PAUSE_RUN;
             g_SnowPauseChoice = 0;
         }
-        g_AkaoCmd.opcode = AKAO_APPLY_ALL_PENDING_UPDATES;
+        g_AkaoCmd.opcode = AKAO_PAUSE_ALL;
         AkaoExec();
         return;
     }
@@ -416,7 +416,7 @@ void SnowUpdatePause(void) {
         break;
     }
     if (!g_SnowPaused) {
-        g_AkaoCmd.opcode = AKAO_FLUSH_ALL_PENDING_UPDATES;
+        g_AkaoCmd.opcode = AKAO_RESUME_ALL;
         AkaoExec();
     }
 }
