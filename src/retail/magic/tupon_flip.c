@@ -20,7 +20,6 @@ void MagicFlipWorld(void) {
     s32 progress;
     s32 eased;
     s32 shake;
-    s32 i;
 
     if (!g_BattlePaused) {
         if (slot->frame == 0) {
@@ -29,13 +28,8 @@ void MagicFlipWorld(void) {
         frame = slot->frame;
         if (frame < 10) {
             progress = ((frame + 1) << 12) / 10;
-            // two passes of the ease-in curve of the camera scripts, blended with the linear progress
-            eased = 0x1000 - progress;
-            for (i = 0; i < 2; i++) {
-                eased /= 4;
-                eased = rsin(eased);
-            }
-            eased = 0x1000 - eased;
+            // blended with the linear progress like the moves of the camera scripts
+            eased = TuponEaseOut(progress, 2);
             progress = (eased * 160 + progress * 96) >> 8;
             g_BattleWorldView.rot.vx = (progress * 0x800) >> 12;
         } else {
