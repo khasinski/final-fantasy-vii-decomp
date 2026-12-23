@@ -21,47 +21,58 @@ char g_FieldDebugDigits[32] = {
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
 };
 s32 (*g_FieldOpcodes[256])(void) = {
-    OpcodeFuncRet, OpcodeFuncReq, OpcodeFuncReqsw, OpcodeFuncReqew, OpcodeFuncPreq, OpcodeFuncPrqsw, OpcodeFuncPrqew,
-    OpcodeFuncRetto, OpcodeFuncJoin, OpcodeFuncSplit, OpcodeFuncSptye, OpcodeFuncGptye, OpcodeFuncBad, OpcodeFuncBad,
-    OpcodeFuncDskcg, OpcodeFuncSpcal, OpcodeFuncSkip, OpcodeFuncLskip, OpcodeFuncBack, OpcodeFuncLback, OpcodeFuncIf,
-    OpcodeFuncLif, OpcodeFuncIf2, OpcodeFuncLif2, OpcodeFuncIf2u, OpcodeFuncLif2u, OpcodeFuncBad, OpcodeFuncBad,
-    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncMgame, OpcodeFuncTutor, OpcodeFuncBtmd2,
-    OpcodeFuncBtrlt, OpcodeFuncWait, OpcodeFuncNfade, OpcodeFuncBlink, OpcodeFuncBgmovie, OpcodeFuncKawai,
-    OpcodeFuncKawiw, OpcodeFuncPmova, OpcodeFuncSlip, OpcodeFuncBgdph, OpcodeFuncBgscr, OpcodeFuncWclsEx,
-    OpcodeFuncWsizw, OpcodeFuncKeyEx, OpcodeFuncKeyon, OpcodeFuncKeyof, OpcodeFuncUc, OpcodeFuncPdira,
-    OpcodeFuncPtura, OpcodeFuncWspcl, OpcodeFuncWnumb, OpcodeFuncSttim, OpcodeFuncGoldPlus, OpcodeFuncGoldMinus,
-    OpcodeFuncChgld, OpcodeFuncHmpmx, OpcodeFuncHmpmx, OpcodeFuncMhmmx, OpcodeFuncHmpmx, OpcodeFuncMes,
-    OpcodeFuncMpara, OpcodeFuncMpra2, OpcodeFuncMpnam, OpcodeFuncBad, OpcodeFuncMpPlus, OpcodeFuncBad,
-    OpcodeFuncMpMinus, OpcodeFuncAsk, OpcodeFuncMenu, OpcodeFuncMenu2, OpcodeFuncBtltb, OpcodeFuncBad,
-    OpcodeFuncHpPlus, OpcodeFuncBad, OpcodeFuncHpMinus, OpcodeFuncWsize, OpcodeFuncWmove, OpcodeFuncWmode,
-    OpcodeFuncWrest, OpcodeFuncWclse, OpcodeFuncWrow, OpcodeFuncGwcol, OpcodeFuncSwcol, OpcodeFuncStitm,
-    OpcodeFuncDlitm, OpcodeFuncCkitm, OpcodeFuncSmtra, OpcodeFuncDmtra, OpcodeFuncCmtra, OpcodeFuncShake,
-    OpcodeFuncWait1, OpcodeFuncMjump, OpcodeFuncScrlo, OpcodeFuncScrlc, OpcodeFuncScrla, OpcodeFuncScr2d,
-    OpcodeFuncScrcc, OpcodeFuncScr2dc, OpcodeFuncScrlw, OpcodeFuncScr2dl, OpcodeFuncMpdsp, OpcodeFuncVwoft,
-    OpcodeFuncFade, OpcodeFuncFadew, OpcodeFuncIdlck, OpcodeFuncLstmp, OpcodeFuncScrlp, OpcodeFuncBatle,
-    OpcodeFuncBtlon, OpcodeFuncBtlmd, OpcodeFuncPgtdr, OpcodeFuncGetpc, OpcodeFuncPxyzi, OpcodeFuncPlusEx,
-    OpcodeFuncPls2Ex, OpcodeFuncMinsEx, OpcodeFuncMns2Ex, OpcodeFuncIncEx, OpcodeFuncInc2Ex, OpcodeFuncDecEx,
-    OpcodeFuncDec2Ex, OpcodeFuncTlkon, OpcodeFuncRdmsd, OpcodeFuncSet, OpcodeFuncSet2, OpcodeFuncBiton,
-    OpcodeFuncBitof, OpcodeFuncBitxr, OpcodeFuncPlus, OpcodeFuncPlus2, OpcodeFuncMinus, OpcodeFuncMins2,
-    OpcodeFuncMul, OpcodeFuncMul2, OpcodeFuncDiv, OpcodeFuncDiv2, OpcodeFuncRemai, OpcodeFuncRema2, OpcodeFuncAnd,
-    OpcodeFuncAnd2, OpcodeFuncOr, OpcodeFuncOr2, OpcodeFuncXor, OpcodeFuncXor2, OpcodeFuncInc, OpcodeFuncInc2,
-    OpcodeFuncDec, OpcodeFuncDec2, OpcodeFuncRandm, OpcodeFuncLbyte, OpcodeFuncHbyte, OpcodeFunc2byte,
-    OpcodeFuncSetx, OpcodeFuncGetx, OpcodeFuncSrchx, OpcodeFuncPc, OpcodeFuncChar, OpcodeFuncDfanm, OpcodeFuncAnime,
-    OpcodeFuncVisi, OpcodeFuncXyzi, OpcodeFuncXyi, OpcodeFuncXyz, OpcodeFuncMove, OpcodeFuncCmove, OpcodeFuncMova,
-    OpcodeFuncTura, OpcodeFuncAnimw, OpcodeFuncFmove, OpcodeFuncAnime, OpcodeFuncAnimEx, OpcodeFuncCanim,
-    OpcodeFuncCanmEx, OpcodeFuncMsped, OpcodeFuncDir, OpcodeFuncTurnr, OpcodeFuncTurn, OpcodeFuncDira,
-    OpcodeFuncGtdir, OpcodeFuncGetaxy, OpcodeFuncGetai, OpcodeFuncAnimEx, OpcodeFuncCanim, OpcodeFuncCanmEx,
-    OpcodeFuncAsped, OpcodeFuncBad, OpcodeFuncCc, OpcodeFuncJump, OpcodeFuncAxyzi, OpcodeFuncLader, OpcodeFuncOfst,
-    OpcodeFuncOfstw, OpcodeFuncTalkr, OpcodeFuncSlidr, OpcodeFuncSolid, OpcodeFuncPrtyp, OpcodeFuncPrtym,
-    OpcodeFuncPrtye, OpcodeFuncPrtyq, OpcodeFuncMembq, OpcodeFuncMmbPlusMinus, OpcodeFuncMmblk, OpcodeFuncMmbuk,
-    OpcodeFuncLine, OpcodeFuncLinon, OpcodeFuncMpjpo, OpcodeFuncSline, OpcodeFuncSin, OpcodeFuncCos, OpcodeFuncTlkr2,
-    OpcodeFuncSldr2, OpcodeFuncPmjmp, OpcodeFuncPmjmp2, OpcodeFuncAkao2, OpcodeFuncFcfix, OpcodeFuncCcanm,
-    OpcodeFuncAnimb, OpcodeFuncTurnw, OpcodeFuncMppal2, OpcodeFuncBgon, OpcodeFuncBgoff, OpcodeFuncBgrol,
-    OpcodeFuncBgrol2, OpcodeFuncBgclr, OpcodeFuncStpal, OpcodeFuncLdpal, OpcodeFuncCppal, OpcodeFuncRtpal,
-    OpcodeFuncAdpal, OpcodeFuncMppal, OpcodeFuncStpls, OpcodeFuncLdpls, OpcodeFuncCppal2, OpcodeFuncRtpal2,
-    OpcodeFuncAdpal2, OpcodeFuncMusic, OpcodeFuncSe, OpcodeFuncAkao, OpcodeFuncMusvt, OpcodeFuncMusvm,
-    OpcodeFuncMulck, OpcodeFuncBmusc, OpcodeFuncChmph, OpcodeFuncPmvie, OpcodeFuncMovie, OpcodeFuncMvief,
-    OpcodeFuncMvcam, OpcodeFuncFmusc, OpcodeFuncCmusc, OpcodeFuncChmst, OpcodeFuncGmovr,
+    OpcodeFuncRet,          OpcodeFuncReq,     OpcodeFuncReqsw,    OpcodeFuncReqew,     OpcodeFuncPreq,
+    OpcodeFuncPrqsw,        OpcodeFuncPrqew,   OpcodeFuncRetto,    OpcodeFuncJoin,      OpcodeFuncSplit,
+    OpcodeFuncSptye,        OpcodeFuncGptye,   OpcodeFuncBad,      OpcodeFuncBad,       OpcodeFuncDskcg,
+    OpcodeFuncSpcal,        OpcodeFuncSkip,    OpcodeFuncLskip,    OpcodeFuncBack,      OpcodeFuncLback,
+    OpcodeFuncIf,           OpcodeFuncLif,     OpcodeFuncIf2,      OpcodeFuncLif2,      OpcodeFuncIf2u,
+    OpcodeFuncLif2u,        OpcodeFuncBad,     OpcodeFuncBad,      OpcodeFuncBad,       OpcodeFuncBad,
+    OpcodeFuncBad,          OpcodeFuncBad,     OpcodeFuncMgame,    OpcodeFuncTutor,     OpcodeFuncBtmd2,
+    OpcodeFuncBtrlt,        OpcodeFuncWait,    OpcodeFuncNfade,    OpcodeFuncBlink,     OpcodeFuncBgmovie,
+    OpcodeFuncKawai,        OpcodeFuncKawiw,   OpcodeFuncPmova,    OpcodeFuncSlip,      OpcodeFuncBgdph,
+    OpcodeFuncBgscr,        OpcodeFuncWclsEx,  OpcodeFuncWsizw,    OpcodeFuncKeyEx,     OpcodeFuncKeyon,
+    OpcodeFuncKeyof,        OpcodeFuncUc,      OpcodeFuncPdira,    OpcodeFuncPtura,     OpcodeFuncWspcl,
+    OpcodeFuncWnumb,        OpcodeFuncSttim,   OpcodeFuncGoldPlus, OpcodeFuncGoldMinus, OpcodeFuncChgld,
+    OpcodeFuncHmpmx,        OpcodeFuncHmpmx,   OpcodeFuncMhmmx,    OpcodeFuncHmpmx,     OpcodeFuncMes,
+    OpcodeFuncMpara,        OpcodeFuncMpra2,   OpcodeFuncMpnam,    OpcodeFuncBad,       OpcodeFuncMpPlus,
+    OpcodeFuncBad,          OpcodeFuncMpMinus, OpcodeFuncAsk,      OpcodeFuncMenu,      OpcodeFuncMenu2,
+    OpcodeFuncBtltb,        OpcodeFuncBad,     OpcodeFuncHpPlus,   OpcodeFuncBad,       OpcodeFuncHpMinus,
+    OpcodeFuncWsize,        OpcodeFuncWmove,   OpcodeFuncWmode,    OpcodeFuncWrest,     OpcodeFuncWclse,
+    OpcodeFuncWrow,         OpcodeFuncGwcol,   OpcodeFuncSwcol,    OpcodeFuncStitm,     OpcodeFuncDlitm,
+    OpcodeFuncCkitm,        OpcodeFuncSmtra,   OpcodeFuncDmtra,    OpcodeFuncCmtra,     OpcodeFuncShake,
+    OpcodeFuncWait1,        OpcodeFuncMjump,   OpcodeFuncScrlo,    OpcodeFuncScrlc,     OpcodeFuncScrla,
+    OpcodeFuncScr2d,        OpcodeFuncScrcc,   OpcodeFuncScr2dc,   OpcodeFuncScrlw,     OpcodeFuncScr2dl,
+    OpcodeFuncMpdsp,        OpcodeFuncVwoft,   OpcodeFuncFade,     OpcodeFuncFadew,     OpcodeFuncIdlck,
+    OpcodeFuncLstmp,        OpcodeFuncScrlp,   OpcodeFuncBatle,    OpcodeFuncBtlon,     OpcodeFuncBtlmd,
+    OpcodeFuncPgtdr,        OpcodeFuncGetpc,   OpcodeFuncPxyzi,    OpcodeFuncPlusEx,    OpcodeFuncPls2Ex,
+    OpcodeFuncMinsEx,       OpcodeFuncMns2Ex,  OpcodeFuncIncEx,    OpcodeFuncInc2Ex,    OpcodeFuncDecEx,
+    OpcodeFuncDec2Ex,       OpcodeFuncTlkon,   OpcodeFuncRdmsd,    OpcodeFuncSet,       OpcodeFuncSet2,
+    OpcodeFuncBiton,        OpcodeFuncBitof,   OpcodeFuncBitxr,    OpcodeFuncPlus,      OpcodeFuncPlus2,
+    OpcodeFuncMinus,        OpcodeFuncMins2,   OpcodeFuncMul,      OpcodeFuncMul2,      OpcodeFuncDiv,
+    OpcodeFuncDiv2,         OpcodeFuncRemai,   OpcodeFuncRema2,    OpcodeFuncAnd,       OpcodeFuncAnd2,
+    OpcodeFuncOr,           OpcodeFuncOr2,     OpcodeFuncXor,      OpcodeFuncXor2,      OpcodeFuncInc,
+    OpcodeFuncInc2,         OpcodeFuncDec,     OpcodeFuncDec2,     OpcodeFuncRandm,     OpcodeFuncLbyte,
+    OpcodeFuncHbyte,        OpcodeFunc2byte,   OpcodeFuncSetx,     OpcodeFuncGetx,      OpcodeFuncSrchx,
+    OpcodeFuncPc,           OpcodeFuncChar,    OpcodeFuncDfanm,    OpcodeFuncAnime,     OpcodeFuncVisi,
+    OpcodeFuncXyzi,         OpcodeFuncXyi,     OpcodeFuncXyz,      OpcodeFuncMove,      OpcodeFuncCmove,
+    OpcodeFuncMova,         OpcodeFuncTura,    OpcodeFuncAnimw,    OpcodeFuncFmove,     OpcodeFuncAnime,
+    OpcodeFuncAnimEx,       OpcodeFuncCanim,   OpcodeFuncCanmEx,   OpcodeFuncMsped,     OpcodeFuncDir,
+    OpcodeFuncTurnr,        OpcodeFuncTurn,    OpcodeFuncDira,     OpcodeFuncGtdir,     OpcodeFuncGetaxy,
+    OpcodeFuncGetai,        OpcodeFuncAnimEx,  OpcodeFuncCanim,    OpcodeFuncCanmEx,    OpcodeFuncAsped,
+    OpcodeFuncBad,          OpcodeFuncCc,      OpcodeFuncJump,     OpcodeFuncAxyzi,     OpcodeFuncLader,
+    OpcodeFuncOfst,         OpcodeFuncOfstw,   OpcodeFuncTalkr,    OpcodeFuncSlidr,     OpcodeFuncSolid,
+    OpcodeFuncPrtyp,        OpcodeFuncPrtym,   OpcodeFuncPrtye,    OpcodeFuncPrtyq,     OpcodeFuncMembq,
+    OpcodeFuncMmbPlusMinus, OpcodeFuncMmblk,   OpcodeFuncMmbuk,    OpcodeFuncLine,      OpcodeFuncLinon,
+    OpcodeFuncMpjpo,        OpcodeFuncSline,   OpcodeFuncSin,      OpcodeFuncCos,       OpcodeFuncTlkr2,
+    OpcodeFuncSldr2,        OpcodeFuncPmjmp,   OpcodeFuncPmjmp2,   OpcodeFuncAkao2,     OpcodeFuncFcfix,
+    OpcodeFuncCcanm,        OpcodeFuncAnimb,   OpcodeFuncTurnw,    OpcodeFuncMppal2,    OpcodeFuncBgon,
+    OpcodeFuncBgoff,        OpcodeFuncBgrol,   OpcodeFuncBgrol2,   OpcodeFuncBgclr,     OpcodeFuncStpal,
+    OpcodeFuncLdpal,        OpcodeFuncCppal,   OpcodeFuncRtpal,    OpcodeFuncAdpal,     OpcodeFuncMppal,
+    OpcodeFuncStpls,        OpcodeFuncLdpls,   OpcodeFuncCppal2,   OpcodeFuncRtpal2,    OpcodeFuncAdpal2,
+    OpcodeFuncMusic,        OpcodeFuncSe,      OpcodeFuncAkao,     OpcodeFuncMusvt,     OpcodeFuncMusvm,
+    OpcodeFuncMulck,        OpcodeFuncBmusc,   OpcodeFuncChmph,    OpcodeFuncPmvie,     OpcodeFuncMovie,
+    OpcodeFuncMvief,        OpcodeFuncMvcam,   OpcodeFuncFmusc,    OpcodeFuncCmusc,     OpcodeFuncChmst,
+    OpcodeFuncGmovr,
 };
 char g_FieldDebugActorLabel[8] = "Actor:";
 
@@ -104,11 +115,14 @@ void FieldEventUpdate(OT_TYPE* ot) {
     if (g_FieldEventReinit) {
         FieldWindowResetTextAll();
         ResetPositionCursorPrimitives();
+#ifndef NO_EVENT_DEBUGGER
         FieldDebugInitBuffers();
         InitFieldDebugPages();
         g_FieldDebugErrorShown = 0;
         g_DebugCtrlPageOn = 0;
+#endif
         g_FieldEventReinit = 0;
+#ifndef NO_EVENT_DEBUGGER
         if (g_FieldScripts->eventVersion < 5) {
             SystemError('K', 11);
         }
@@ -118,12 +132,17 @@ void FieldEventUpdate(OT_TYPE* ot) {
         if (g_FieldScripts->eventDataVersion > 2 || g_FieldScripts->eventVersion > 5) {
             SystemError('K', 12);
         }
+#endif
     }
+#ifndef NO_EVENT_DEBUGGER
     if (g_FieldDebugRunMode != DEBUG_RUN_STOP) {
         if (g_FieldDebugRunMode != DEBUG_RUN_STEP || g_DebugStepRequest != 0) {
             FieldEventOpcodeCycle();
         }
     }
+#else
+    FieldEventOpcodeCycle();
+#endif
     if (g_WindowCount) {
         SystemMenuDrawDialog(g_WindowData, NUM_WINDOWS, ot, g_pFieldState->renderBuffer ^ 1);
     }
@@ -191,7 +210,9 @@ static void FieldInitDefaultValues(void) {
         g_FieldWaitCounter[i] = 0;
         g_EntitySplitJoinState[i] = SPLIT_JOIN_NONE;
         g_EntityToLine[i] = NO_LINE;
+#ifndef NO_EVENT_DEBUGGER
         g_DebugActorTraced[i] = 0;
+#endif
     }
     for (i = 0; i < g_FieldScripts->numModels; i++) {
         g_FieldModels[i].charId = 0;
@@ -346,9 +367,13 @@ void FieldEnablePartyModels(void) {
 }
 
 // The debug menu runs the scripts step by step and the page shows the current entity.
+#ifdef NO_EVENT_DEBUGGER
+#define IS_STEPPING(debugFlags) 0
+#else
 #define IS_STEPPING(debugFlags)                                                                                        \
     (g_FieldDebugRunMode == DEBUG_RUN_STEP && (debugFlags) & DEBUG_PAGE &&                                             \
      (!(g_DebugActorFlags & DEBUG_TRACED_ONLY) || g_DebugActorTraced[g_CurrentEntity]))
+#endif
 
 static void FieldEventOpcodeCycle(void) {
     s32 i, j, count;
@@ -476,9 +501,11 @@ static void FieldEventOpcodeCycle(void) {
     } while (count != 0);
 
 done:
+#ifndef NO_EVENT_DEBUGGER
     if (g_FieldDebugRunMode == DEBUG_RUN_STEP) {
         g_DebugStepRequest = 0;
     }
+#endif
     FieldUpdateAnimationState();
 }
 

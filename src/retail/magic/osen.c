@@ -111,31 +111,46 @@ void MagicDrawShot(void) {
     }
 }
 
+// The first release puts the waves higher instead of moving the centre of the projection
+#ifdef RETAIL_JP
+#define WAVE_TILT 0x420
+#define WAVE_Y -400
+#else
+#define WAVE_TILT 0x400
+#define WAVE_Y 0
+#endif
+
 // Waves that rise in front of the camera.
 void MagicDrawWave(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
     MATRIX unused;
     SVECTOR rotation;
+#ifndef RETAIL_JP
     s32 x;
     s32 y;
+#endif
 
+#ifndef RETAIL_JP
     ReadGeomOffset((long*)&x, (long*)&y);
     SetGeomOffset(160, 100);
+#endif
     g_MagicWaveScale.vy = effect->frame * 300 + 0x2000;
-    rotation.vx = 0x400;
+    rotation.vx = WAVE_TILT;
     rotation.vy = effect->frame << 4;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     ScaleMatrix(&matrix, &g_MagicWaveScale);
     matrix.t[0] = 0;
-    matrix.t[1] = 0;
+    matrix.t[1] = WAVE_Y;
     matrix.t[2] = 8000;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicWave.color = g_MagicWaveLevel * 16;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+#ifndef RETAIL_JP
     SetGeomOffset(x, y);
+#endif
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
             g_MagicWaveLevel++;

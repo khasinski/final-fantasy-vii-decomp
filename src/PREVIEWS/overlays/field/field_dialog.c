@@ -5,6 +5,12 @@
 #include "field/field_private.h"
 
 #define MAP_NAME 104 // offset of the map name in memory bank 4
+#ifndef NAME_LENGTH
+#define NAME_LENGTH 6
+#endif
+#ifndef NUMBER_LENGTH
+#define NUMBER_LENGTH 16
+#endif
 
 static void PlayWindowPointerClickSound(void);
 static s32 FieldDialogWindowInit(s16 window, s16 stringId);
@@ -26,25 +32,33 @@ s16 g_WindowTotalRowsHeight[NUM_WINDOWS];
 s16 g_WindowNameCopyCount[NUM_WINDOWS];
 s16 g_WindowReplaceParam[NUM_WINDOWS];
 u8 g_WindowString[NUM_WINDOWS][256];
-u16 g_WindowReplaceBankAddr[NUM_WINDOWS][8];
+u16 g_WindowReplaceBankAddr[NUM_WINDOWS][NUM_WINDOW_PARAMS];
 s16 g_WindowExtraRows[NUM_WINDOWS];
 s16 g_WindowWaitTime[NUM_WINDOWS];
 s16 g_WindowTextBudget[NUM_WINDOWS];
 s16 g_WindowFastForwardLevel[NUM_WINDOWS];
-u8 g_WindowBuffer[NUM_WINDOWS][16];
+u8 g_WindowBuffer[NUM_WINDOWS][NUMBER_LENGTH];
 s16 g_WindowBufferPos[NUM_WINDOWS];
 
+#ifndef NO_EVENT_DEBUGGER
+#ifdef WORLD_DIALOG
+void FieldDebugAddParseValueToPage2(const char* str, s32 val, s32 digits) {}
+#else
 void FieldDialogStub(void) {}
 
 void DebugPrintToFieldWindow(const char* str) {}
+#endif
 
 void FieldEventDebugError(const char* errmsg) {
+#ifndef WORLD_DIALOG
     FieldDebugPageInit(DEBUG_PAGE_ERROR, 100, 100, 150, 12);
     FieldDebugPageSetColor(DEBUG_PAGE_ERROR, 127, 0, 0);
     AddStrNextDebugRow(DEBUG_PAGE_ERROR, errmsg);
     g_FieldDebugErrorShown = 1;
     g_FieldDebugRunMode = DEBUG_RUN_STOP;
+#endif
 }
+#endif
 
 void FieldWindowResetAll(void) {
     s32 i;
@@ -84,7 +98,7 @@ void FieldWindowReset(s16 window) {
     g_WindowData[window].preventClose = 0;
     g_WindowToEntity[window] = NO_ENTITY;
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < NUM_WINDOW_PARAMS; i++) {
         g_WindowReplaceBank[window][i] = 0;
         g_WindowReplaceBankAddr[window][i] = 0;
     }
@@ -354,7 +368,9 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
 }
 
 static void PlayWindowPointerClickSound(void) {
+#ifndef WORLD_DIALOG
     FieldEventClearAkaoStruct();
+#endif
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = SFX_MENU_CURSOR_MOVE;
     g_AkaoCmd.params[1] = AKAO_PAN_CENTER;
@@ -547,7 +563,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
         case TEXT_CID:
             value = *g_WindowStringPtr[window] - TEXT_CLOUD;
             name = GetCharacterName(value);
-            if (name[g_WindowNameCopyCount[window]] == TEXT_END || g_WindowNameCopyCount[window] >= 6) {
+            if (name[g_WindowNameCopyCount[window]] == TEXT_END || g_WindowNameCopyCount[window] >= NAME_LENGTH) {
                 g_WindowStringPtr[window]++;
                 g_WindowNameCopyCount[window] = 0;
             } else {
@@ -566,7 +582,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
             value = FIELD_PARTY(*g_WindowStringPtr[window] - TEXT_PARTY1);
             // Empty party slot. Write 6 ellipsis characters in place of name.
             if (value == CHAR_EMPTY) {
-                if (g_WindowNameCopyCount[window] >= 6) {
+                if (g_WindowNameCopyCount[window] >= NAME_LENGTH) {
                     g_WindowStringPtr[window]++;
                     g_WindowNameCopyCount[window] = 0;
                 } else {
@@ -579,7 +595,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
             } else {
                 // Party member exists. Get player-chosen name from savemap.
                 name = GetCharacterName(value);
-                if (name[g_WindowNameCopyCount[window]] == TEXT_END || g_WindowNameCopyCount[window] >= 6) {
+                if (name[g_WindowNameCopyCount[window]] == TEXT_END || g_WindowNameCopyCount[window] >= NAME_LENGTH) {
                     g_WindowStringPtr[window]++;
                     g_WindowNameCopyCount[window] = 0;
                 } else {
@@ -645,7 +661,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                     }
                     g_WindowBufferPos[window]++;
                 } else if (g_WindowBuffer[window][g_WindowBufferPos[window]] == TEXT_END ||
-                           g_WindowBufferPos[window] >= 16) {
+                           g_WindowBufferPos[window] >= NUMBER_LENGTH) {
                     // Last converted character has been copied.
                     g_WindowStringPtr[window] += 2;
                     g_WindowBufferPos[window] = -1;
@@ -824,7 +840,11 @@ static s32 FieldDialogWindowDecrease(s16 window) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("mes busy=", window, 1);
         }
-        return;
+#ifdef WORLD_DIALOG
+        return 1;
+#else
+        return; // the caller gets whatever is in the register
+#endif
     }
 
     if (g_WindowData[window].currentWidth >= 8) {
@@ -1025,7 +1045,7 @@ s32 CopyDialogToMapName(s16 stringId) {
         case TEXT_VINCENT:
         case TEXT_CID:
             charName = GetCharacterName((s16)(*str - TEXT_CLOUD)) + j;
-            if (*charName == TEXT_END || j >= 6) {
+            if (*charName == TEXT_END || j >= NAME_LENGTH) {
                 str++;
                 j = 0;
             } else {
@@ -1080,7 +1100,15 @@ void SystemMessageSetCharName(s16 battleCharId, s16 stringId) {
         len++;
     }
 
-    if (len < 6) {
+    if (len < NAME_LENGTH) {
         *charName = TEXT_END;
     }
 }
+
+#ifdef NO_EVENT_DEBUGGER
+void FieldDialogStub(void) {}
+
+void DebugPrintToFieldWindow(const char* str) {}
+
+void FieldEventDebugError(const char* errmsg) {}
+#endif

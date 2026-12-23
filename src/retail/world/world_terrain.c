@@ -39,17 +39,17 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
     case 2:
         return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_ON_FOOT);
     case 4:
-        if (WorldGetControlMode() == 2) {
+        if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_CHOCOBO) && isFree;
         }
         return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_CHOCOBO);
     case 19:
-        if (WorldGetControlMode() == 2) {
+        if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_CHOCOBO) && isFree;
         }
         return IS_ONE_OF(ground, !isOnBridge ? g_WorldChocoboTerrains[WmGetChocoboKind()] : TERRAINS_BRIDGE);
     case 3:
-        if (WorldGetControlMode() == 2) {
+        if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, TERRAINS_LANDING) && isFree;
         }
         if (g_WorldBoarding < 0) {
@@ -58,7 +58,7 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
         return 1;
     case 5:
         if (WmIsPcEntityPosNeedRecalculation()) {
-            if (WorldGetControlMode() == 2) {
+            if (WorldGetEnterState() == ENTER_LEAVES) {
                 return IS_ONE_OF(ground, TERRAINS_SHALLOW);
             }
             if (g_WorldBoarding < 0) {
@@ -66,17 +66,17 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
             }
             return 1;
         }
-        if (WorldGetControlMode() == 2) {
+        if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, TERRAINS_BEACH);
         }
         return IS_ONE_OF(ground, TERRAINS_SHALLOW);
     case 6:
-        if (WorldGetControlMode() == 2) {
+        if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, TERRAINS_LANDING) && isFree;
         }
         return IS_ONE_OF(ground, TERRAINS_BUGGY);
     case 13:
-        if (WorldGetControlMode() == 2) {
+        if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, TERRAINS_LANDING) && isFree;
         }
         return IS_ONE_OF(ground, TERRAINS_SUBMARINE);

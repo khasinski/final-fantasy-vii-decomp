@@ -59,29 +59,32 @@ u16 SubMain(u8 mission) {
         AkaoExec();
     }
 
-    SubInitDraw();
-    SubLoadLevel(g_SubMission);
-    SubStartPlayer(&g_SubPlayerStart);
-    SubInitHud();
-    g_SubBuffer = 0;
-    SubInitMapCells();
-    SubInitMines();
-    PutDispEnv(&g_SubDispEnvs[g_SubBuffer]);
-    PutDrawEnv(&g_SubDrawEnvs[g_SubBuffer]);
-    ClearOTagR(g_SubOt[g_SubBuffer], SUB_OT_LENGTH);
-    SubMovePlayer();
+    // The loop that runs once keeps the test of g_SubRunning in JP behind the last store of the setup.
+    do {
+        SubInitDraw();
+        SubLoadLevel(g_SubMission);
+        SubStartPlayer(&g_SubPlayerStart);
+        SubInitHud();
+        g_SubBuffer = 0;
+        SubInitMapCells();
+        SubInitMines();
+        PutDispEnv(&g_SubDispEnvs[g_SubBuffer]);
+        PutDrawEnv(&g_SubDrawEnvs[g_SubBuffer]);
+        ClearOTagR(g_SubOt[g_SubBuffer], SUB_OT_LENGTH);
+        SubMovePlayer();
 #ifndef RETAIL_JP
-    SubProbePlayer();
+        SubProbePlayer();
 #endif
-    SubUpdateView();
-    SubAimEnemies();
-    SubUpdateEnemies();
-    g_SubMarkerPrims[g_SubBuffer][0].tag = 0xFFFFFF;
-    SubUpdateHud();
-    g_SubEnemiesFire = 0;
-    g_SubTimer.last = g_SubTimer.start = VSync(-1);
-    g_SubTimer.limit = g_SubTimeLimit;
-    g_SubTimer.endLeft = g_SubMission != 0 ? 1200 : 900;
+        SubUpdateView();
+        SubAimEnemies();
+        SubUpdateEnemies();
+        g_SubMarkerPrims[g_SubBuffer][0].tag = 0xFFFFFF;
+        SubUpdateHud();
+        g_SubEnemiesFire = 0;
+        g_SubTimer.last = g_SubTimer.start = VSync(-1);
+        g_SubTimer.limit = g_SubTimeLimit;
+        g_SubTimer.endLeft = g_SubMission != 0 ? 1200 : 900;
+    } while (0);
 
     while (SUB_RUNNING) {
         DrawOTag(&g_SubOt[g_SubBuffer][g_SubOtFar]);

@@ -50,6 +50,12 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == 30) {
         BattleEffectRegister(MagicDrawWave);
+#ifdef RETAIL_JP
+        BattleFixedPointRampUpdateInit(0x1000, 10);
+        g_BattleStageFarColor.r = 0;
+        g_BattleStageFarColor.g = 0x20;
+        g_BattleStageFarColor.b = 0;
+#endif
     }
     if (effect->frame == 54) {
         for (i = 0; i < ACTOR_COUNT; i++) {
@@ -109,8 +115,10 @@ void MagicStart(s32 targets, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
+#ifndef RETAIL_JP
     BattleFixedPointRampUpdateInit(0xF00, 10);
     g_BattleStageFarColor.r = 0;
     g_BattleStageFarColor.g = 0x20;
     g_BattleStageFarColor.b = 0;
+#endif
 }

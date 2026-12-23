@@ -9,6 +9,14 @@ typedef struct {
 
 extern Vahamut0PoolEffect g_BattleEffectSlots[];
 
+void MagicClearSubEffects(void) {
+    s32 i;
+
+    for (i = 0; i < 500; i++) {
+        g_MagicSubFuncs[i] = NULL;
+    }
+}
+
 Vahamut0SubSlot* MagicSubEffectAlloc(void (*fn)(void*)) {
     s32 i;
 
