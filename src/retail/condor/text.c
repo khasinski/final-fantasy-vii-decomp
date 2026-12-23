@@ -113,6 +113,57 @@ static inline void CondorUploadImage(RECT* rect, u32* image, s16 x, s16 y, s16 w
     rect->h = h;
     LoadImage(rect, image);
 }
+
+// The name of a kind of soldier and the number of this one.
+void CondorUploadName(s16 type, s16 index) {
+    u8 digits[2];
+    s32 i;
+    s32 j;
+    s32 out;
+    s32 src;
+
+    out = 0;
+    if (type == -1) {
+        src = 14;
+        for (i = 0; i < 16; i++) {
+            for (j = 0; j < 11; j++) {
+                g_CondorImage[out++] = *(u32*)(src * 2048 + i * 128 + j * 4 + (s32)CONDOR_TEXTS);
+            }
+        }
+        CondorUploadImage(&g_CondorNameRect, g_CondorImage, 0x3AA, 3, 22, 16);
+        DrawSync(0);
+    } else {
+        if (index == -1) {
+            digits[0] = 11;
+            digits[1] = 11;
+        } else {
+            g_CondorNumber = g_CondorUnits[index].serial;
+            if (g_CondorSubMode == 7) {
+                g_CondorNumber = g_CondorUnitSerials[type];
+            }
+            g_CondorDigitCount = 0;
+            digits[0] = CondorNextDigit(10);
+            digits[1] = CondorNextDigit(1);
+            if (digits[0] == 0xFF) {
+                digits[0] = 0;
+            }
+        }
+        // Six names below each other, and then the next column.
+        i = type / 6;
+        src = i * 8 + type % 6 * 512;
+        for (i = 0; i < 16; i++) {
+            for (j = 0; j < 8; j++) {
+                g_CondorImage[out++] = *(u32*)(src * 4 + i * 128 + j * 4 + (s32)CONDOR_NAMES);
+            }
+            g_CondorImage[out++] = *(u32*)((s32)CONDOR_BIG_DIGITS + digits[0] * 4 + i * 128);
+            g_CondorImage[out++] = *(u32*)((s32)CONDOR_BIG_DIGITS + digits[1] * 4 + i * 128);
+            g_CondorImage[out++] = 0;
+        }
+        CondorUploadImage(&g_CondorNameRect, g_CondorImage, 0x3AA, 3, 22, 16);
+        DrawSync(0);
+    }
+}
+
 // Takes the next digit off the number. The result is 0xFF for a place that stays empty.
 inline u8 CondorNextDigit(u32 unit) {
     u32 number;
