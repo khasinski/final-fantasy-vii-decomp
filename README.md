@@ -220,6 +220,17 @@ is not counted as data. `alignment` in `matched.json` lists it, with the zero wo
 prints how many bytes of a module are neither matched nor alignment. Variables without a value (`.sbss` and `.bss`)
 are not compared: the executable has only zeros for them, which fit any source. The build prints on its own how many
 of the unmatched bytes are zeros at the end of a file.
+
+#### Extracted content
+
+Textures, models, poses and courses of the retail games are extracted like those of the demos, just before a module is
+compiled. `configs/retail/assets.txt` lists them for all releases. Instead of one address per release, most rows name
+the variable or pointer of the matched code that leads to the content; `extract_assets.py` describes the columns. The C
+owns the variable with its real type and includes `<module>/<name>.inc`. Such bytes come from the disc, so they always
+match and prove nothing about the source. They are therefore counted on their own, as `assets` in `matched.json` and in
+the output, also for the files shared with the demos, and are in no figure of code or data. Small tables that code
+reads as structs, like the links between the bones in `snobo/skeletons.c`, are written in C and count as data.
+
 The number of matched bytes is unsuitable as a percentage of the executable code.
 
 ### Permuting on darwine
