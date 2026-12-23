@@ -111,3 +111,40 @@ void MagicDrawOrb(void) {
         }
     }
 }
+
+// Runs to the target in waves and leaves orbs behind.
+void MagicUpdateThread(void) {
+    MagicShowerEffect* effect = CURRENT_EFFECT;
+    MagicShowerEffect* child;
+    SVECTOR rotation;
+    SVECTOR offset;
+    MATRIX matrix;
+    s32 flag;
+    s16 size;
+
+    if (!g_BattlePaused) {
+        size = ((rsin(effect->frame << 6) * 320) >> 12) + 320;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = effect->pos.vy;
+        child->pos.vz = effect->pos.vz;
+        child->picture = effect->frame >> 1;
+        child->scale = size * 5;
+        child->radius = size;
+        child->angle = rand() % 4096;
+        offset.vy = offset.vx = 0;
+        offset.vz = effect->scale;
+        rotation.vx = 0;
+        rotation.vy = -rsin(effect->frame * 0x88) / 16;
+        rotation.vz = 0x200;
+        RotMatrixZYX(&rotation, &matrix);
+        RotMatrixY(effect->angle, &matrix);
+        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+        SetRotMatrix(&matrix);
+        SetTransMatrix(&matrix);
+        RotTransSV(&offset, &child->velocity, &flag);
+        if (++effect->frame == 32) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}

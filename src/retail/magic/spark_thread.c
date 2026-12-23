@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// SPARK 0x700 (824 bytes). Nothing confirmed calls RotAverage3, so its address is unknown.
+
 #include "spark.h"
 
 // A line that wanders about the axis from the source.
@@ -25,11 +25,11 @@ void MagicDrawThread(void) {
     otz = RotAverage3(&g_MagicSourcePos, &end, &effect->pos, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, &p,
                       &flag);
     if (otz > 0) {
-        setPolyG3(prim);
         *(u32*)&prim->r0 = 0xA0A0A0;
-        *(u32*)&prim->r1 = *(u32*)&prim->r2 = 0x040404;
-        setcode(prim, 0x30);
-        setSemiTrans(prim, 1);
+        *(u32*)&prim->r1 = 0x040404;
+        *(u32*)&prim->r2 = 0x040404;
+        setlen(prim, 6);
+        setcode(prim, 0x32); // G3, semi-transparent
         addPrim(&g_cDb->ot[otz >> 2], prim);
         prim++;
     }

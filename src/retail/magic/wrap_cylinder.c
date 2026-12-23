@@ -17,9 +17,9 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     s32 n; // angle of a quad, then quads in a row
     s32 x, y, z;
     s32 i;
-    s32 j; // in the last loop, the edge the next quad starts from
-    s32 left, right;
-    s32 swap;
+    s32 j; // in the last loop, the right edge of the next quad
+    u8 right;
+    s32 value; // a word on the move, then the left edge of a quad
     s32 rest;
 
     work->forward.vx = 0;
@@ -72,14 +72,14 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     for (i = 0; i < n - 1; i++) {
         for (j = i + 1; j < n; j++) {
             if (g_MagicWrapUpper[i].angle > g_MagicWrapUpper[j].angle) {
-                swap = ENTRY_WORD(g_MagicWrapUpper[i]);
+                value = ENTRY_WORD(g_MagicWrapUpper[i]);
                 ENTRY_WORD(g_MagicWrapUpper[i]) = ENTRY_WORD(g_MagicWrapUpper[j]);
-                ENTRY_WORD(g_MagicWrapUpper[j]) = swap;
+                ENTRY_WORD(g_MagicWrapUpper[j]) = value;
             }
             if (g_MagicWrapLower[i].angle > g_MagicWrapLower[j].angle) {
-                swap = ENTRY_WORD(g_MagicWrapLower[i]);
+                value = ENTRY_WORD(g_MagicWrapLower[i]);
                 ENTRY_WORD(g_MagicWrapLower[i]) = ENTRY_WORD(g_MagicWrapLower[j]);
-                ENTRY_WORD(g_MagicWrapLower[j]) = swap;
+                ENTRY_WORD(g_MagicWrapLower[j]) = value;
             }
         }
     }
@@ -90,15 +90,15 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
         x = g_MagicWrapUpper[i].face;
         y = g_MagicWrapLower[i].face;
         if (i < n - rest) {
-            left = j - 256 / n;
+            value = j - 256 / n;
         } else {
-            left = j - 256 / n - 1;
-            if (left < 0) {
-                left = 0;
+            value = j - 256 / n - 1;
+            if (value < 0) {
+                value = 0;
             }
         }
         right = j;
-        j = left;
+        j = value;
         face[x].u0 = face[x].u2 = j;
         face[x].u1 = face[x].u3 = right;
         face[x].v0 = face[x].v1 = 0xC0;
