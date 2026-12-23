@@ -82,7 +82,7 @@ static void* AddQuadsAbove(HadesDrawCtx* ctx, u8* pool, s32* list, s32 floor) {
     s32 y0;
     s32 y2;
     s32 below;
-    s32 value; // one variable for two purposes, as the registers show
+    s32 value; // the grey, and a difference while cutting: one variable, as the registers show
 
     for (i = 0; i < count; i++, face++) {
         CUT_VERTEX(0, (u16)face->v0);
@@ -156,7 +156,7 @@ static void* AddSectors(HadesDrawCtx* ctx, u8* pool, u16* list, s32 reach) {
     s32 length0;
     s32 length1;
     s32 x0, z0, x1, z1;
-    s32 value; // one variable for two purposes, as the registers show
+    s32 value; // the grey, and a difference while cutting: one variable, as the registers show
 
     for (i = 0; i < count; face++) {
         CUT_VERTEX(0, (u16)face->v0);

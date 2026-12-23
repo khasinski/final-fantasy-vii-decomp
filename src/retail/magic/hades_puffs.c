@@ -39,7 +39,6 @@ typedef struct {
 extern HadesPuffEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc PUFF_SPRITE;
 extern MATRIX PUFF_MATRIX;
-extern s32 g_MagicFogRadius;
 
 void PUFF_UPDATE(void) {
     MATRIX mat;

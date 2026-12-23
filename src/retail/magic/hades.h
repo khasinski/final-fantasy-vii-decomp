@@ -149,9 +149,10 @@ extern MATRIX g_MagicCauldronMat;
 extern MATRIX g_MagicCauldronWorldMat;
 extern s32 g_MagicFogModel[];
 extern s32 g_MagicPillarModel[];
-extern s32 g_MagicBoltFrames[4];
+extern s32 g_MagicFireStarts[4];
 extern s32 g_MagicWaveFrames[2];
 extern HadesParticles* g_MagicParticles;
+extern s32 g_MagicFogRadius;
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
 extern void* g_BattlePrim;
 
