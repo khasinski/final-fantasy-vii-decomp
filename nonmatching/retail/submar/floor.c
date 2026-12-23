@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but some loads and registers differ. The original loads the
-// places in v with lh and all other signed halfwords of the scratchpad with lhu and two shifts. sea_draw.c says when
-// cc1 does which. Without volatile this version has 3860 bytes; volatile fields gave 3876, a volatile structure with
-// a plain v 3936. FORCE_ADDR, FORCE_MEM, CC1=2.6.3 and the address as a macro in place of w are not better.
+// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3780 bytes,
+// 270 lines, 55 without the registers. The original loads the places in v with lh and all other signed halfwords of the
+// scratchpad with lhu and two shifts; sea_draw.c says why the lh are taken for assembly macros of the original.
+// FORCE_ADDR, FORCE_MEM, CC1=2.6.3 and the address as a macro in place of w are not better.
 
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
@@ -40,6 +40,8 @@
     gte_ctc2(r, 16);                                                                               \
     gte_ctc2(g, 17);                                                                               \
     gte_ctc2(b, 19)
+
+#define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
 
 // The scratchpad while the sea floor is drawn.
 typedef struct {
@@ -144,7 +146,16 @@ POLY_F4* SubDrawFloor(void) {
         w->xMin = 0;
     }
 
-    gte_ldbkdir(0, 0, 0);
+    {
+        s32 r;
+        s32 g;
+        s32 b;
+
+        r = g = b = 0;
+        gte_ctc2(r, 13);
+        gte_ctc2(g, 14);
+        gte_ctc2(b, 15);
+    }
     for (z = w->zMax; z >= w->zMin; z--) {
         z0 = 2048 - z * 64;
         z1 = z0 - 64;
@@ -154,9 +165,8 @@ POLY_F4* SubDrawFloor(void) {
         w->v[3].vz = z1;
         for (x = w->xMax; x >= w->xMin; x--) {
             cell = &g_SubMapCells[z * 64 + x];
-            height = cell->height;
-            w->height = height;
-            if (height != cell->floorY) {
+            w->height = cell->height;
+            if (w->height != cell->floorY) {
                 s32 dx;
                 s32 dy;
                 s32 dz;
@@ -181,6 +191,7 @@ POLY_F4* SubDrawFloor(void) {
                 s16 x1;
                 s32 bits;
                 s32 far;
+                SVECTOR* dir = &w->lightDir;
 
                 depth = cell->mineY;
                 color = w->code | w->colors[depth / 64];
@@ -197,9 +208,9 @@ POLY_F4* SubDrawFloor(void) {
                 w->v[2].vy = y0;
                 w->v[3].vy = y0;
 
-                dx = w->v[0].vx;
-                dy = w->v[0].vy;
-                dz = w->v[0].vz;
+                gte_lh(dx, w->v, 0);
+                gte_lh(dy, w->v, 2);
+                gte_lh(dz, w->v, 4);
                 dx -= w->lightPos.vx;
                 dx += 32;
                 dy -= w->lightPos.vy;
@@ -242,7 +253,7 @@ POLY_F4* SubDrawFloor(void) {
                     continue;
                 }
                 gte_ldv0_m(&w->v[3]);
-                gte_ldv1(&w->lightDir);
+                gte_ldv1(dir);
                 gte_readopz(flag);
                 gte_rtps_b();
                 if (flag <= 0) {
@@ -316,9 +327,8 @@ POLY_F4* SubDrawFloor(void) {
             WORD(w->height) = WORD(cell->height);
             WORD(w->hLeft) = WORD(cell->hLeft);
             WORD(w->hUp) = WORD(cell->hUp);
-            height = cell->height;
-            w->height = height;
-            if (height == cell->floorY) {
+            w->height = cell->height;
+            if (w->height == cell->floorY) {
                 continue;
             }
             {
@@ -454,10 +464,25 @@ POLY_F4* SubDrawFloor(void) {
                     s32 r;
                     s32 g;
                     s32 b;
+                    SVECTOR* dir = &w->lightDir;
 
-                    dx = (w->v[0].vx + w->v[1].vx) / 2;
-                    dy = (w->v[0].vy + w->v[2].vy) / 2;
-                    dz = (w->v[0].vz + w->v[1].vz) / 2;
+                    {
+                        s32 end;
+
+                        // The middle of the piece
+                        gte_lh(dx, w->v, 0);
+                        gte_lh(end, w->v, 0x08);
+                        gte_lh(dy, w->v, 2);
+                        dx += end;
+                        gte_lh(end, w->v, 0x12);
+                        dx /= 2;
+                        gte_lh(dz, w->v, 4);
+                        dy += end;
+                        gte_lh(end, w->v, 0x0C);
+                        dy /= 2;
+                        dz += end;
+                        dz /= 2;
+                    }
                     dx -= w->lightPos.vx;
                     dy -= w->lightPos.vy;
                     dz -= w->lightPos.vz;
@@ -533,7 +558,7 @@ POLY_F4* SubDrawFloor(void) {
                     gte_mtc2(t1, 15);
                     gte_nclip();
                     gte_nop();
-                    gte_ldv1(&w->lightDir);
+                    gte_ldv1(dir);
                     gte_readopz(flag);
                     if (w->clip >= 0 && flag <= 0) {
                         continue;
