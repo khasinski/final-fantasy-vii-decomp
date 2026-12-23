@@ -263,16 +263,16 @@ void SubUpdateHud(void) {
         value = u / 600;
         x = value * 8 + 0x78;
         u -= value * 600;
-        g_SubClock[0].u0 = x;
+        g_SubClock[2].u0 = x;
         value = u / 60;
         x = value * 8 + 0x78;
         u -= value * 60;
-        g_SubClock[1].u0 = x;
+        g_SubClock[3].u0 = x;
         value = u / 10;
         x = value * 8 + 0x78;
         u -= value * 10;
-        g_SubClock[2].u0 = x;
+        g_SubClock[4].u0 = x;
         x = u * 8 + 0x78;
-        g_SubClock[3].u0 = x;
+        g_SubClock[5].u0 = x;
     }
 }

@@ -35,7 +35,7 @@ s32 SubAtan2(s32 y, s32 x) {
         } else {
             b >>= 10;
         }
-        __asm__ volatile("div $0,%1,%2; nop; mflo %0" : "=r"(b) : "r"(a), "r"(b));
+        SUB_DIV(b, a, b);
         b &= 0x3FF;
         angle = g_SubAtan[b];
         if (swapped == 1) {

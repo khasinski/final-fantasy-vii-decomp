@@ -1,0 +1,69 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "tifa.h"
+
+extern s32 g_dbIndex;
+extern DB g_db[2];
+extern s32* g_BattleStageFirstPart;
+extern DR_ENV g_MagicStageEnv;
+extern POLY_FT4 g_MagicStageBlend;
+extern POLY_F4 g_MagicStageClear;
+extern DR_AREA g_MagicStageArea;
+extern DR_OFFSET g_MagicStageOffset;
+extern u16 g_MagicOffset[2];
+
+void* MagicDrawTexturedModel(TifaDrawCtx* ctx, s32 depthCue);
+
+// Draws the given part of the ground of the stage from above into a page of its own, as a texture. The primitives go
+// into the list in reverse.
+void MagicRenderGround(RECT* source, RECT* area) {
+    SVECTOR angles;
+    MATRIX matrix;
+    VECTOR scale;
+    s32 x;
+    s32 y;
+    s32 stepX = source->w / area->w;
+    s32 stepY = source->h / area->h;
+
+    if ((g_BattleModels[g_MagicCaster].rootRot.vy + 0x800) & 0xFFF) {
+        angles.vx = 0x400;
+        angles.vy = 0x800;
+        angles.vz = 0;
+        matrix.t[0] = source->x / stepX;
+        matrix.t[1] = -(source->y / stepY);
+    } else {
+        angles.vx = 0x400;
+        angles.vy = 0;
+        angles.vz = 0;
+        matrix.t[0] = -(source->x / stepX);
+        matrix.t[1] = source->y / stepY;
+    }
+    matrix.t[2] = 0x200;
+    RotMatrix(&angles, &matrix);
+    scale.vx = 0x1000 / stepX;
+    scale.vy = 1;
+    scale.vz = 0x1000 / stepY;
+    ScaleMatrix(&matrix, &scale);
+
+    SetDrawEnv(&g_MagicStageEnv, &g_db[g_dbIndex ^ 1].draw);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageEnv);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageBlend);
+    ReadGeomOffset(&x, &y);
+    SetGeomOffset(area->w / 2, area->h / 2);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    TIFA_CTX->model = g_BattleStageFirstPart;
+    TIFA_CTX->otShift = 0;
+    TIFA_CTX->flags = 1;
+    TIFA_CTX->prim = g_MagicPrimBuffer;
+    TIFA_CTX->ot = &g_cDb->otFront[1];
+    SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
+    g_MagicPrimBuffer = MagicDrawTexturedModel(TIFA_CTX, 0x100);
+    SetGeomOffset(x, y);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageClear);
+    SetDrawArea(&g_MagicStageArea, area);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageArea);
+    g_MagicOffset[0] = area->x;
+    g_MagicOffset[1] = area->y;
+    SetDrawOffset(&g_MagicStageOffset, g_MagicOffset);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageOffset);
+}

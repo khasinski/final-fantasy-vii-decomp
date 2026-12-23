@@ -11,14 +11,8 @@ typedef struct WorldBlock {
     s16 index;
 } WorldBlock;
 
-typedef struct {
-    s32 sector;
-    s32 size;
-} WorldFile;
-
 extern u8 g_WorldMapColumns[]; // in blocks, for each map
 extern u8 g_WorldMapRows[];
-extern WorldFile g_WorldMapQuarters[]; // files with groups of four blocks, one for each position
 extern s32 g_WorldProgress;
 extern u_long* g_WorldBlockData;
 extern WorldBlock g_WorldBlocks[];

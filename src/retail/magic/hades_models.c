@@ -1,7 +1,5 @@
 #include "hades.h"
 
-#define SCRATCHPAD ((HadesDrawCtx*)0x1F800000)
-
 typedef struct {
     s16 state;
     s16 frame;
@@ -44,7 +42,7 @@ void MagicDrawHadesFog(void) {
     }
 }
 
-void MagicDrawHadesCauldron(void) {
+void MagicDrawHadesPillar(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
@@ -64,11 +62,11 @@ void MagicDrawHadesCauldron(void) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
 
-    ctx->model = g_MagicCauldronModel;
+    ctx->model = g_MagicPillarModel;
     ctx->otShift = 12;
     ctx->ot = g_cDb->ot;
     ctx->prim = g_BattlePrim;
-    g_BattlePrim = MagicDrawCauldronModel(ctx, slot->fade);
+    g_BattlePrim = MagicDrawPillarModel(ctx, slot->fade);
 
     if (slot->frame >= 40) {
         slot->state = -1;

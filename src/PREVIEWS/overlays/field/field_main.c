@@ -3,49 +3,26 @@
 #include <game.h>
 #include <libetc.h>
 #include "field/field_private.h"
+
+// The first field maps are the exits to the world map
+#define NUM_WORLD_EXITS 64
 #include "disc_files.h"
 
-Yamada g_FieldOldFile = {733, 0x4469E}; // nothing starts at that sector of this disc
+Yamada g_WorldModuleFile = {733, 0x4469E}; // the world map, which is not on this disc
 u32 g_FieldFileInfo[13 * 6] = {
-    DISC_FILE(FIELD_STARTMAP_DAT),
-    DISC_FILE(FIELD_STARTMAP_MIM),
-    DISC_FILE(FIELD_STARTMAP_BSX),
-    DISC_FILE(FIELD_BLACKBG1_DAT),
-    DISC_FILE(FIELD_BLACKBG1_MIM),
-    DISC_FILE(FIELD_BLACKBG1_BSX),
-    DISC_FILE(FIELD_BLACKBG9_DAT),
-    DISC_FILE(FIELD_BLACKBG9_MIM),
-    DISC_FILE(FIELD_BLACKBG9_BSX),
-    DISC_FILE(FIELD_MD1STIN_DAT),
-    DISC_FILE(FIELD_MD1STIN_MIM),
-    DISC_FILE(FIELD_MD1STIN_BSX),
-    DISC_FILE(FIELD_MD1_1_DAT),
-    DISC_FILE(FIELD_MD1_1_MIM),
-    DISC_FILE(FIELD_MD1_1_BSX),
-    DISC_FILE(FIELD_MD1_2_DAT),
-    DISC_FILE(FIELD_MD1_2_MIM),
-    DISC_FILE(FIELD_MD1_2_BSX),
-    DISC_FILE(FIELD_NRTHMK_DAT),
-    DISC_FILE(FIELD_NRTHMK_MIM),
-    DISC_FILE(FIELD_NRTHMK_BSX),
-    DISC_FILE(FIELD_NMKIN_1_DAT),
-    DISC_FILE(FIELD_NMKIN_1_MIM),
-    DISC_FILE(FIELD_NMKIN_1_BSX),
-    DISC_FILE(FIELD_ELEVTR1_DAT),
-    DISC_FILE(FIELD_ELEVTR1_MIM),
-    DISC_FILE(FIELD_ELEVTR1_BSX),
-    DISC_FILE(FIELD_NMKIN_2_DAT),
-    DISC_FILE(FIELD_NMKIN_2_MIM),
-    DISC_FILE(FIELD_NMKIN_2_BSX),
-    DISC_FILE(FIELD_NMKIN_3_DAT),
-    DISC_FILE(FIELD_NMKIN_3_MIM),
-    DISC_FILE(FIELD_NMKIN_3_BSX),
-    DISC_FILE(FIELD_NMKIN_4_DAT),
-    DISC_FILE(FIELD_NMKIN_4_MIM),
-    DISC_FILE(FIELD_NMKIN_4_BSX),
-    DISC_FILE(FIELD_NMKIN_5_DAT),
-    DISC_FILE(FIELD_NMKIN_5_MIM),
-    DISC_FILE(FIELD_NMKIN_5_BSX),
+    DISC_FILE(FIELD_STARTMAP_DAT), DISC_FILE(FIELD_STARTMAP_MIM), DISC_FILE(FIELD_STARTMAP_BSX),
+    DISC_FILE(FIELD_BLACKBG1_DAT), DISC_FILE(FIELD_BLACKBG1_MIM), DISC_FILE(FIELD_BLACKBG1_BSX),
+    DISC_FILE(FIELD_BLACKBG9_DAT), DISC_FILE(FIELD_BLACKBG9_MIM), DISC_FILE(FIELD_BLACKBG9_BSX),
+    DISC_FILE(FIELD_MD1STIN_DAT),  DISC_FILE(FIELD_MD1STIN_MIM),  DISC_FILE(FIELD_MD1STIN_BSX),
+    DISC_FILE(FIELD_MD1_1_DAT),    DISC_FILE(FIELD_MD1_1_MIM),    DISC_FILE(FIELD_MD1_1_BSX),
+    DISC_FILE(FIELD_MD1_2_DAT),    DISC_FILE(FIELD_MD1_2_MIM),    DISC_FILE(FIELD_MD1_2_BSX),
+    DISC_FILE(FIELD_NRTHMK_DAT),   DISC_FILE(FIELD_NRTHMK_MIM),   DISC_FILE(FIELD_NRTHMK_BSX),
+    DISC_FILE(FIELD_NMKIN_1_DAT),  DISC_FILE(FIELD_NMKIN_1_MIM),  DISC_FILE(FIELD_NMKIN_1_BSX),
+    DISC_FILE(FIELD_ELEVTR1_DAT),  DISC_FILE(FIELD_ELEVTR1_MIM),  DISC_FILE(FIELD_ELEVTR1_BSX),
+    DISC_FILE(FIELD_NMKIN_2_DAT),  DISC_FILE(FIELD_NMKIN_2_MIM),  DISC_FILE(FIELD_NMKIN_2_BSX),
+    DISC_FILE(FIELD_NMKIN_3_DAT),  DISC_FILE(FIELD_NMKIN_3_MIM),  DISC_FILE(FIELD_NMKIN_3_BSX),
+    DISC_FILE(FIELD_NMKIN_4_DAT),  DISC_FILE(FIELD_NMKIN_4_MIM),  DISC_FILE(FIELD_NMKIN_4_BSX),
+    DISC_FILE(FIELD_NMKIN_5_DAT),  DISC_FILE(FIELD_NMKIN_5_MIM),  DISC_FILE(FIELD_NMKIN_5_BSX),
 };
 
 FieldRenderData g_FieldRenderData[2];
@@ -120,8 +97,17 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
 
     StopFieldMapPreload();
     g_FieldPreloadedMapId = g_FieldPreloadMapId;
+#ifdef RETAIL_JP
+    if (g_FieldPreloadedMapId > NUM_WORLD_EXITS) {
+        SystemLoadFileBySector(FIELD_FILE_SECTOR(g_FieldPreloadedMapId, FILE_MIM),
+                               FIELD_FILE_SIZE(g_FieldPreloadedMapId, FILE_MIM), FIELD_LOAD_BUFFER, NULL);
+    } else {
+        SystemLoadFileBySector(g_WorldModuleFile.loc, g_WorldModuleFile.len, FIELD_LOAD_BUFFER, NULL);
+    }
+#else
     SystemLoadFileBySector(FIELD_FILE_SECTOR(g_FieldPreloadedMapId, FILE_MIM),
                            FIELD_FILE_SIZE(g_FieldPreloadedMapId, FILE_MIM), FIELD_LOAD_BUFFER, NULL);
+#endif
     g_IsFieldLoading = 1;
 }
 
@@ -283,6 +269,18 @@ void FIELD_Main(void) {
             if (g_FieldCurrentMap != g_FieldPreloadedMapId) {
                 StopFieldMapPreload();
             }
+#ifdef RETAIL_JP
+            if ((u16)g_FieldCurrentMap - 1U < NUM_WORLD_EXITS) {
+                g_GameState = GAMESTATE_WORLD;
+                SysFadeCopyScreen();
+                g_FieldState.fadeType = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
+                g_BgFadeMode = 3;
+                g_FieldState.fadeAdjust = 0;
+                g_VSyncFlag = 0;
+                g_VSyncRenderMode = 1;
+                break;
+            }
+#endif
         }
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MINIGAME) {
             g_FieldState.prevFieldId = g_FieldCurrentMap;

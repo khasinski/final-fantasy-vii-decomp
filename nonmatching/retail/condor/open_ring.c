@@ -44,6 +44,7 @@ static inline void CondorInitRingMark(s32 index, s32 type, s16 x, CondorPoint* p
         g_CondorCurZ / (u16)g_CondorMaxWait / 2;
 }
 
+// Left: s1 and s2 for the counter and the unit; more uses of the counter in the wrap of place turn them.
 // Puts the soldiers that can be hired in a ring. The result is 1 if there is no room for one
 // where the cursor is.
 s16 CondorOpenRing(void) {

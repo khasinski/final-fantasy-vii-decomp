@@ -156,11 +156,22 @@ void SysBattleSwirlInit(void) {
     u_long *pixels, *prevPixels;
     SwirlPacketBuffer* buf;
     s32 i, j;
+#ifdef RETAIL_SWIRL
+    s32 screenY;
+#endif
 
     g_VSyncRenderMode = VSYNC_RENDER_NONE;
     VSync(0);
+#ifdef RETAIL_SWIRL
+    // Preserve the vertical offset of the display when entering battle from a PAL screen.
+    GetDispEnv(&SWIRL_DATA->dispEnv);
+    screenY = SWIRL_DATA->dispEnv.screen.y > SWIRL_SCREEN_Y_THRESHOLD ? SWIRL_SCREEN_Y_OFFSET : 0;
+#endif
     SetDefDispEnv(&SWIRL_DATA->dispEnv, 0, SWIRL_DISPLAY_Y, SCREEN_WIDTH, SCREEN_HEIGHT);
     SetDefDrawEnv(&SWIRL_DATA->drawEnv, 0, SWIRL_DRAW_Y, SCREEN_WIDTH, DRAW_HEIGHT);
+#ifdef RETAIL_SWIRL
+    SWIRL_DATA->dispEnv.screen.y = screenY;
+#endif
     SWIRL_DATA->dispEnv.isrgb24 = 0;
     SWIRL_DATA->drawEnv.dtd = 0;
     SWIRL_DATA->drawEnv.dfe = 1;

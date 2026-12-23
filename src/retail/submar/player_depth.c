@@ -25,7 +25,7 @@ void SubDrawPlayerDepth(void) {
     gte_mtc2(z, 3);
     gte_mtc2(z, 5);
     y = g_SubPlayer.pos.vy >> 12;
-    depth = g_SubMapCells[g_SubPlayer.cell].floorY;
+    depth = g_SubMapCells[g_SubPlayer.cell].height;
     step = depth % 64;
     if (depth - step < y) {
         step = depth - y;
@@ -53,7 +53,7 @@ void SubDrawPlayerDepth(void) {
             *(u_long*)&((LINE_F3*)prim)->r0 = color;
             color = 0x55555555;
             ((LINE_F3*)prim)->pad = color;
-            gte_readflag(flag);
+            gte_readflg(flag);
             if (flag >= 0) {
                 gte_stline0(prim);
                 gte_readsxy1(xy);
@@ -77,7 +77,7 @@ void SubDrawPlayerDepth(void) {
             u_long* entry;
 
             *(u_long*)&((LINE_F2*)prim)->r0 = ((depth / 4 << 8) & 0xFF00) | 0x42000000;
-            gte_readflag(flag);
+            gte_readflg(flag);
             if (flag >= 0) {
                 gte_stline01(prim);
                 gte_readsz12(otz, far);

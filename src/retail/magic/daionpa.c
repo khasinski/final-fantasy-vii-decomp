@@ -47,6 +47,12 @@ void MagicUpdateSonic(void) {
     }
     if (effect->frame == 30) {
         BattleEffectRegister(MagicDrawScreenWave);
+#ifdef RETAIL_JP
+        BattleFixedPointRampUpdateInit(0x1000, 10);
+        g_BattleStageFarColor.r = 0;
+        g_BattleStageFarColor.g = 0;
+        g_BattleStageFarColor.b = 0x20;
+#endif
         BattlePlaySoundAtActor(0xF6, -1, 0x40);
     }
     if (effect->frame == 54) {
@@ -107,8 +113,10 @@ void MagicStart(s32 targets, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
     BattlePlaySoundAtActor(0x118, caster, 0);
+#ifndef RETAIL_JP
     BattleFixedPointRampUpdateInit(0xF00, 10);
     g_BattleStageFarColor.r = 0;
     g_BattleStageFarColor.g = 0;
     g_BattleStageFarColor.b = 0x20;
+#endif
 }

@@ -2,16 +2,17 @@
 
 #include "submar.h"
 
+// Loads the pictures of the texts and of the instruments.
 void SubLoadTextures(void) {
-    SysCdromStartLoadLzs(g_SubMapTim.lba, g_SubMapTim.size, (u_long*)SUB_TIM_BUFFER, NULL);
+    SysCdromStartLoadLzs(g_SubTextTim.lba, g_SubTextTim.size, (u_long*)SUB_TIM_BUFFER, NULL);
     while (SystemCdromReadChain() != 0) {
     }
-    SubLoadTim((u8*)SUB_TIM_BUFFER, &g_SubHudTimInfo);
+    SubLoadTim((u8*)SUB_TIM_BUFFER, &g_SubTextTimInfo);
 
-    SysCdromStartLoadLzs(g_SubHudTim.lba, g_SubHudTim.size, (u_long*)SUB_TIM_BUFFER, NULL);
+    SysCdromStartLoadLzs(g_SubGaugeTim.lba, g_SubGaugeTim.size, (u_long*)SUB_TIM_BUFFER, NULL);
     while (SystemCdromReadChain() != 0) {
     }
-    SubLoadTim((u8*)SUB_TIM_BUFFER, &g_SubMapTimInfo);
+    SubLoadTim((u8*)SUB_TIM_BUFFER, &g_SubGaugeTimInfo);
 }
 
 // Reads the file of a mission and turns its numbers into the units of the game.
