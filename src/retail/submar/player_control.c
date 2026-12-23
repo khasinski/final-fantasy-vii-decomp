@@ -58,6 +58,8 @@ void SubControlPlayer(void) {
     g_SubPlayer.speedLevel = level;
     g_SubPlayer.speed = g_SubSpeeds[level];
 
+#ifndef RETAIL_JP
+    // Without a turn of the player it turns away from what is ahead.
     if (pad & PADLright) {
         g_SubPlayer.lastTurn = SUB_TURN_RIGHT;
     } else if (pad & PADLleft) {
@@ -86,6 +88,7 @@ void SubControlPlayer(void) {
     } else {
         g_SubPlayer.turnsBack = 0;
     }
+#endif
 
     y = g_SubPlayer.pos.vy;
     if (pad & PADL1) {
