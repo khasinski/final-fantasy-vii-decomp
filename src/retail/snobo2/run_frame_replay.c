@@ -1,0 +1,54 @@
+//! PSYQ=3.6 CC1=2.6.3 COMM=true
+
+#include <common.h>
+#include <libgte.h>
+
+typedef struct {
+    /* 0x00 */ u8 pad00[0x10];
+    /* 0x10 */ u8* sectionIds;
+} Snow2Course;
+
+extern s16 g_Snow2FrameMode;
+extern SVECTOR g_Snow2CamRelPos2;
+extern VECTOR g_Snow2PlayerPos;
+extern VECTOR g_Snow2CamPos;
+extern Snow2Course* g_Snow2Course;
+extern s16 g_Snow2CurSection;
+extern u32 g_Snow2SavedSp;
+extern s16 g_Snow2FinishFlag;
+
+void Snow2UpdateCamera(void);
+void Snow2UpdateReplayState(void* scratch);
+void Snow2LoadSectionData(s32 mode, s32 idx);
+void Snow2UpdateCourse(void);
+u32 Snow2SetSp(u32 sp);
+void Snow2RenderScene(SVECTOR* relPos, void* scratch, s32 mode, s32 flag);
+void Snow2DrawHud(void);
+void Snow2UpdateProps(void);
+void Snow2UpdateGhost(void);
+
+void Snow2RunFrameReplay(void) {
+    if (g_Snow2FrameMode != 0) {
+        Snow2UpdateCamera();
+    }
+
+    g_Snow2CamRelPos2.vx = (g_Snow2PlayerPos.vx >> 12) - g_Snow2CamPos.vx;
+    g_Snow2CamRelPos2.vy = (g_Snow2PlayerPos.vy >> 12) - g_Snow2CamPos.vy;
+    g_Snow2CamRelPos2.vz = (g_Snow2PlayerPos.vz >> 12) - g_Snow2CamPos.vz;
+
+    Snow2UpdateReplayState((void*)0x1F800000);
+    Snow2LoadSectionData(1, g_Snow2Course->sectionIds[g_Snow2CurSection] + 1);
+    if (g_Snow2FrameMode != 0) {
+        Snow2UpdateCourse();
+    }
+
+    g_Snow2SavedSp = Snow2SetSp(0x1F8003FC);
+    Snow2RenderScene(&g_Snow2CamRelPos2, (void*)0x1F800000, g_Snow2FrameMode, 1);
+    Snow2SetSp(g_Snow2SavedSp);
+
+    Snow2DrawHud();
+    Snow2UpdateProps();
+    if (g_Snow2FinishFlag != 0) {
+        Snow2UpdateGhost();
+    }
+}
