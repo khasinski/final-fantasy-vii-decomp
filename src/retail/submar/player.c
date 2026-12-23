@@ -222,8 +222,8 @@ void SubMovePlayer(void) {
         s32 height;
         s32 angle;
 
-        // The loop keeps the stores before the loads of the GTE, as in the original. Inline functions for the light,
-        // structure pointers and s16 variables do not do that, and neither does a loop around fewer of the statements.
+        // Runs once: only the end of a loop keeps the sign extensions of moveDir for the GTE behind the stores to the
+        // light; s16 variables, chained assignments, inline functions and loops around other statements all differ.
         do {
             s16 dirX = g_SubPlayer.moveDir.vx;
 
