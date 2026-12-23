@@ -233,7 +233,7 @@ spark select dispatch_null geometry spark_flash spark
 sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape
 stop clock_face clock_hand clock_rim clock_start dispatch select
 sumi flip sumi sumi_start
-suna flip sequence_suna suna_cone suna_pollen
+suna beam_spark flip sequence_suna suna_cone suna_pollen suna_start
 tail debris_short dispatch flip sequence_geki tail tail_beam
 tan flip impact_exact_1c00 tan
 tbreath dispatch flip_table impact_exact_3000 targets view tbreath tbreath_blast
