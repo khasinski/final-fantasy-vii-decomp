@@ -24,7 +24,8 @@ void HighwayNodeInit(JetNode* node, s16 index) {
 
 // Same as JetNodeAlloc.
 JetNode* HighwayNodeAlloc(
-    s16 modelId, s32 arg1, s32 arg2, s32 arg3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY, s16 rotZ) {
+    s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
+    s16 rotZ) {
     SVECTOR rot;
     JetNode* node;
     s16 index;
