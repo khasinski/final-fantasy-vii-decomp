@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3784 bytes,
-// 237 lines, 54 without the registers. The original loads the places in v with lh and all other signed halfwords of the
+// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3776 bytes,
+// 188 lines, 53 without the registers. The original loads the places in v with lh and all other signed halfwords of the
 // scratchpad with lhu and two shifts; sea_draw.c says why the lh are taken for assembly macros of the original.
 // What is known:
 // - In the second loop the loads of v are between the calculations in an order that gives no wait for a load, but no
@@ -228,9 +228,9 @@ POLY_F4* SubDrawFloor(void) {
                 gte_ldir(dx, dy, dz);
                 gte_sqr0();
                 gte_nop();
-                gte_readmac(square, t0, t1);
-                square += t0;
-                square += t1;
+                gte_readmac(square, shift, zeros);
+                square += shift;
+                square += zeros;
                 gte_mtc2(square, 30);
                 gte_ldir(dx, dy, dz);
                 gte_readzeros(zeros);
@@ -262,7 +262,7 @@ POLY_F4* SubDrawFloor(void) {
                     continue;
                 }
                 gte_ldv0_m(&w->v[3]);
-                gte_ldv1(&w->lightDir);
+                gte_ldv1(dir);
                 gte_readopz(flag);
                 gte_rtps_b();
                 if (flag <= 0) {
@@ -284,8 +284,8 @@ POLY_F4* SubDrawFloor(void) {
                 gte_llv1_b();
                 light = 0;
                 r = w->lightColor.r;
-                b = w->lightColor.b;
                 g = w->lightColor.g;
+                b = w->lightColor.b;
                 gte_mfc2(cos, 25);
                 minCos = w->lightMinCos;
                 if (cos >= minCos) {
@@ -303,11 +303,11 @@ POLY_F4* SubDrawFloor(void) {
                     gte_nop();
                     gte_readmac(r, g, b);
                     r >>= 8;
-                    g = g >> 8 << 16;
+                    g >>= 8;
+ g <<= 16;
                     b >>= 8;
                     gte_ldlight1(r, g, b);
                 }
-                gte_nop();
                 gte_nccs();
                 {
                     u_long* entry;
@@ -530,8 +530,8 @@ POLY_F4* SubDrawFloor(void) {
                     gte_ctc2(dx, 8);
                     gte_ctc2(dz, 9);
                     y += step;
-                    t0 = w->topZ[0];
-                    t1 = w->topZ[1];
+                    zeros = w->topZ[0];
+                    dz = w->topZ[1];
                     step = w->wallEnd - y;
                     if (step > 64) {
                         step = 64;
@@ -541,8 +541,8 @@ POLY_F4* SubDrawFloor(void) {
                     w->v[1].vy = y + step;
                     gte_readflag_b(flag);
                     gte_stsxy01_m(w->bottom);
-                    gte_mtc2(t0, 16);
-                    gte_mtc2(t1, 19);
+                    gte_mtc2(zeros, 16);
+                    gte_mtc2(dz, 19);
                     gte_stsz12_m(w->topZ);
                     gte_avsz4_b();
                     t0 = w->top[0];
@@ -575,8 +575,8 @@ POLY_F4* SubDrawFloor(void) {
                     light = 0;
                     gte_llv1();
                     r = w->lightColor.r;
-                    b = w->lightColor.b;
                     g = w->lightColor.g;
+                    b = w->lightColor.b;
                     gte_ldv0_m(w->normal);
                     gte_ldlight1(0, 0, 0);
                     gte_mfc2(cos, 25);
@@ -594,7 +594,8 @@ POLY_F4* SubDrawFloor(void) {
                         gte_gpf0();
                         gte_readmac(r, g, b);
                         r >>= 8;
-                        g = g >> 8 << 16;
+                        g >>= 8;
+ g <<= 16;
                         b >>= 8;
                         gte_ldlight1(r, g, b);
                     }
