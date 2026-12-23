@@ -78,6 +78,8 @@ void SubStartPlayer(SubPlayerStart* start) {
     for (i = 0; i < SUB_SPEEDS; i++) {
         g_SubSpeeds[i] = speed * g_SubSpeeds[i] / 16;
     }
+#ifndef RETAIL_JP
     g_SubPlayer.alerts = 0;
     g_SubPlayer.lastTurn = SUB_TURN_RIGHT;
+#endif
 }

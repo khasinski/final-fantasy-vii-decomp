@@ -256,17 +256,15 @@ typedef struct {
     /* 0x094 */ s32 camMode;
     /* 0x098 */ s32 camFixed; // the camera does not turn with the submarine
     /* 0x09C */ u32 alerts;
+#ifndef RETAIL_JP
     /* 0x0A0 */ s32 turnsBack; // it turns without the pad
     /* 0x0A4 */ s32 lastTurn; // see SUB_TURN_RIGHT
+#endif
     /* 0x0A8 */ s32 speedLevel;
     /* 0x0AC */ s32 speed;
     /* 0x0B0 */ SubModel* model;
     /* 0x0B4 */ s32 tubes[SUB_TUBES];
-#ifdef RETAIL_JP
-    /* 0x0C4 */ u8 unkC4[0x60];
-#else
     /* 0x0C4 */ u8 unkC4[0x68];
-#endif
 } SubPlayer;
 
 typedef struct {

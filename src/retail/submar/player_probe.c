@@ -2,6 +2,8 @@
 
 #include "submar.h"
 
+#ifndef RETAIL_JP // the Japanese version does not look ahead
+
 // A place around the submarine, and what the player is warned of when something is there.
 typedef struct {
     /* 0x00 */ VECTOR dir;
@@ -185,3 +187,5 @@ void SubProbePlayer(void) {
     } while (probe <= &work->far[5]);
     g_SubPlayer.alerts |= work->alerts;
 }
+
+#endif
