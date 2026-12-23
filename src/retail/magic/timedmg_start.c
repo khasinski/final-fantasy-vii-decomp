@@ -10,11 +10,6 @@ typedef struct {
 } TimeDmgMainEffect;
 
 extern TimeDmgMainEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
-extern s16 g_BattleEffectCount;
-
-extern void BattleFixedPointRampUpdateInit(s32 target, s32 frames);
-extern s32 BattlePositionToStereoPan(SVECTOR* pos);
 
 void MagicTickTimeDmg(void) {
     TimeDmgMainEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];

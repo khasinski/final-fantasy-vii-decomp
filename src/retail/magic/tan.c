@@ -21,8 +21,6 @@ extern u8 g_BattleHitActor;
 extern u_long g_MagicShotTexture[];
 extern u_long g_MagicImpactTexture[];
 
-void MagicDrawImpactExact(void);
-
 void MagicDrawShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
 

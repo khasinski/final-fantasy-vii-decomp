@@ -13,10 +13,6 @@ extern VECTOR g_MagicBoulderScale;
 extern ModelRenderDesc g_MagicBoulder;
 extern u_long g_MagicTexture[];
 
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
-void MagicDrawPiece(void);
-void MagicSpawnPebbles(MagicRockEffect* rock, s16 speed);
-
 void MagicDrawHalf(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MagicRockEffect* piece;

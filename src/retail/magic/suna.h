@@ -30,4 +30,7 @@ typedef struct {
 extern MagicPollenEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
 
+void MagicUpdatePollen(void);
+void MagicDrawCone(void);
+
 #endif

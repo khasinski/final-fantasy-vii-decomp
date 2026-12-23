@@ -1,28 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 #ifndef SIGHT_SEKIKA
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR targetPos; // of a beam: its yaw is in vy
-    s16 scale;
-    s16 index;
-    s16 target;
-    s16 pad1A;
-    s16 length;
-    s16 pad1E;
-} MagicSightEffect;
+#include "search.h"
 
 #define BEAM_WIDTH(index) (!((index) & 1) ? 0x1400 : 0x1E00)
 #define SPARK_START(spark) // the spark has no phases
 #endif
 
-extern MagicSightEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicBeamBasis;
 extern s16 g_MagicBeamLevel;
 extern ModelRenderDesc g_MagicBeam;
 extern u_long g_MagicBeamModel[];

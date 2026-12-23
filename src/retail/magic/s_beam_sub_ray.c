@@ -1,16 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[2];
-    s16 depthBias;
-    s16 pad1A[3];
-} SBeamRayEffect;
-
 extern SBeamRayEffect g_BattleEffectSlots[];
 
 void MagicDrawSubBeam(void) {

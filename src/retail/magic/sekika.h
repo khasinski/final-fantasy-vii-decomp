@@ -27,5 +27,8 @@ void MagicDrawDust(void);
 void MagicInitShards(void);
 void MagicMoveShards(void);
 void MagicUpdatePath(void);
+void MagicDrawPuff(void);
+void MagicDrawStatue(void);
+void MagicUpdateSparks(void);
 
 #endif

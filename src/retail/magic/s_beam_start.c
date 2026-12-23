@@ -4,8 +4,6 @@
 extern u_long g_MagicTexture[];
 extern s32 g_MagicFrames; // of the whole attack
 
-void MagicTickSBeam(void);
-
 void MagicStart(s32 targets, s32 caster) {
     g_MagicTargetMask = targets;
     g_MagicFrames = (BattleCountSetBits(targets) - 1) * 5 + 23;

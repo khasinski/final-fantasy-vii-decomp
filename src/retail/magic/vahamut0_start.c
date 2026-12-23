@@ -39,31 +39,6 @@ extern u8 g_BattleStageHideFlags;
 void BattleWaitCdrom(void);
 void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void MagicClearSubEffects(void);
-void MagicUpdateSubEffects(void);
-void MagicDrawClouds(void);
-void MagicDrawSkyModel(void);
-void MagicDrawStars(void);
-void MagicSpawnPlanets(void);
-void MagicSpawnBeams(void);
-void MagicDrawFlareCore(void);
-void MagicSpawnVahamutRings(void);
-void MagicDrawMouthGlow(void);
-void MagicSpawnVahamutSparks(void);
-void MagicDrawBeamShaft(void);
-void MagicDrawShock(void);
-void MagicDrawShockGlow(void);
-void MagicDrawFace(void);
-void MagicDrawBgFlash(void);
-void MagicDrawGleam(void);
-void MagicVahamut0GlobeTick(void);
-void MagicDrawColumn(void);
-void MagicSpawnSmoke(void);
-void MagicDrawHitFlash(void);
-void MagicDrawDome(void);
-void MagicVahamut0WaveDraw(void);
-void MagicSpawnWaveRings(void);
-void MagicSpawnRays(void);
 
 // Turns the space scene around the camera while Bahamut flies up.
 void MagicTurnSpace(s32 frame) {

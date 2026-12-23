@@ -14,11 +14,6 @@ typedef struct {
 
 extern SBeamImpactEffect g_BattleEffectSlots[];
 
-void MagicDrawMainBeam(void);
-void MagicDrawBeamCore(void);
-void MagicSpawnBeamRings(void);
-void MagicDrawBeamDebris(void);
-
 void MagicDrawBeamFlash(void) {
     SBeamImpactEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 t = (slot->frame << 12) / 10;

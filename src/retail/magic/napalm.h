@@ -20,7 +20,6 @@ typedef struct {
 
 extern MagicNapalmEffect g_BattleEffectSlots[];
 extern MagicNapalmEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 
 void MagicDrawPuff(void);
 void MagicDrawDust(void);

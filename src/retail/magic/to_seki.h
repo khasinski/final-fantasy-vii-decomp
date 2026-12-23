@@ -20,6 +20,7 @@ typedef struct {
 #define PATH_FRAMES 30
 
 extern MagicStoneEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 
 void MagicInitShards(void);
 void MagicMoveShards(void);

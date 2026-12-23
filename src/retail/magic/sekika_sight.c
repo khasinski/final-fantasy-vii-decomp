@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-
 #include "effect.h"
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;
@@ -14,6 +15,9 @@ typedef struct {
     s16 target;
     s16 pad1E;
 } MagicSightEffect;
+
+extern MagicSightEffect g_BattleEffectSlots[];
+extern MATRIX g_MagicBeamBasis;
 
 // The beams of search, all of the same width; their sparks play two animations.
 #define SIGHT_SEKIKA

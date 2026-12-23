@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "tail.h"
+#include "thunder2.h"
 
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicSpike;
 
 void MagicDrawSpike(void) {

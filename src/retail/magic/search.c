@@ -1,30 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "search.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR targetPos;
-    s16 scale;
-    s16 index;
-    s16 target;
-    s16 pad1A;
-    s16 length;
-    s16 pad1E;
-} MagicSightEffect;
-
-extern MagicSightEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
-extern MATRIX g_MagicBeamBasis;
 extern SVECTOR g_MagicDirection;
 extern u_long g_MagicTexture[];
-
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-s32 MagicDrawSight(void);
 
 // Two pairs of beams swing about the line to the target.
 void MagicUpdateSight(void) {

@@ -1,10 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-extern s32 g_MagicBarrierScale;
-extern s32 g_MagicBarrierFade;
-
-void MagicSpawnBarrier(s32 target, s32 caster);
+#include "wall.h"
 
 void MagicStartSmall(s32 targets, s32 caster) {
     g_MagicBarrierScale = 0x1000;

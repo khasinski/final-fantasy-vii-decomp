@@ -6,7 +6,6 @@
 #define BEAM_RANDOM_ANGLE() (rand() & 0xFFF)
 #endif
 
-extern MagicSpark g_MagicSparks[SPARK_COUNT];
 extern u16 g_MagicBeamLevel;
 extern VECTOR g_MagicBeamScale;
 extern ModelRenderDesc g_MagicBeam;

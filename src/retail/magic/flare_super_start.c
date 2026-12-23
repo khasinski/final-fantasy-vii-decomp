@@ -1,12 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "flare_spell.h"
+#include "flare_super.h"
 
 extern u_long g_MagicTexture[];
-extern s32 g_MagicTarget;
-extern CVECTOR g_MagicVeilColor;
 extern s16* g_MagicPageTask;
-
-void MagicUpdateVeil(void);
 
 void MagicStart(s32 targets) {
     s32 count;

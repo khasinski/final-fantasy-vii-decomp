@@ -31,7 +31,6 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 extern u_long g_MagicTexture[];
 extern s8 g_BattleMenuLocked;
-extern void* g_BattlePrim;
 
 // A ring that shrinks on the ground under the caster.
 void MagicDrawRing(void) {

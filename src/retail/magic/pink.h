@@ -39,5 +39,14 @@ typedef struct {
 } MagicBeamEffect;
 
 extern MagicBeamEffect g_BattleEffectSlots[];
+extern MagicSpark g_MagicSparks[SPARK_COUNT];
+extern MagicDrop g_MagicDrops[DROP_COUNT];
+extern s16 g_MagicDropIndex;
+
+s16 MagicAddDrop(void);
+void MagicDrawDrop(void);
+void MagicDrawRing(void);
+void MagicUpdateSparks(void);
+void MagicDrawBeam(void);
 
 #endif

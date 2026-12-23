@@ -20,8 +20,6 @@ typedef struct {
 } MagicShellEffect;
 
 extern MagicShellEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
-extern s16 g_BattleStageFade;
 extern s32 g_MagicShell[];
 extern s32 g_MagicTargets;
 extern MagicShellEffect* g_MagicPageTask;

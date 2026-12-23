@@ -7,7 +7,6 @@
 #define RING_RADIUS radius
 #endif
 
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicSpike;
 extern ModelRenderDesc g_MagicBeam;
 extern VECTOR g_MagicBeamScale;

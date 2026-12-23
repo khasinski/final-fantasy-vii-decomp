@@ -28,8 +28,6 @@ extern SpriteRenderDesc g_MagicPuff;
 extern s16 g_MagicPuffSizes[PUFF_COUNT];
 extern u_long g_MagicTexture[];
 
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
-
 void MagicDrawSmoke(void) {
     MagicSmogEffect* effect = CURRENT_EFFECT;
 

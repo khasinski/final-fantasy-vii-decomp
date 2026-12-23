@@ -11,7 +11,6 @@
 #define RING_COLOR_STEP 6
 #endif
 
-extern void* g_BattlePrim;
 extern s16 g_MagicTriangleLevel;
 extern ModelRenderDesc g_MagicTriangle;
 extern ModelRenderDesc g_MagicTriangleShade;

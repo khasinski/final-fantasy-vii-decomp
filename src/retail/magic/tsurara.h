@@ -22,5 +22,8 @@ extern MagicTsuraraEffect g_BattleEffectSlots[];
 extern MagicTsuraraEffect g_BattleDetachedSlots[];
 
 void MagicDrawDrift(void);
+void MagicSelectPage(void);
+void MagicDrawChip(void);
+void MagicDrawIcicle(void);
 
 #endif

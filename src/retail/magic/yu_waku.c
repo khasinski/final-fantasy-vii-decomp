@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "yu_waku.h"
 
 // A heart floats over to the target, trailing smaller ones, and sinks into it.
 typedef struct {
@@ -35,10 +35,6 @@ extern s32* g_MagicHeartModels[7];
 extern s16 g_MagicFlashLevel;
 extern s16 g_MagicDropAngle;
 extern u8 g_MagicPages[][0xC000];
-extern u_long g_MagicTexture[];
-
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
-void MagicSpawnPath(s32 target, s32 caster);
 
 void MagicFlipPageAndFade(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;

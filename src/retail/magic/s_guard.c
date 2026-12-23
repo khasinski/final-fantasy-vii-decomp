@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "s_guard.h"
 
 #define PARTICLE_COUNT 150
 
@@ -30,7 +30,6 @@ extern MagicGuardEffect g_BattleEffectSlots[];
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicParticleSprite;
 extern SpriteRenderDesc g_MagicShard;
-extern s32 g_MagicTargets;
 
 void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
 

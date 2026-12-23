@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tbreath.h"
 
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicBolt;
 extern SpriteAnim* g_MagicBoltAnims[2];
 extern s16 g_MagicFlashLevel;

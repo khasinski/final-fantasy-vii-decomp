@@ -40,5 +40,14 @@ extern s32 g_MagicTargetCount;
 extern u8 g_BattleMenuLocked;
 
 void MagicSelectPage(void);
+void MagicThrowTarget(void);
+void MagicDrawRock(void);
+void MagicDrawRing(void);
+void MagicDrawGreenPillar(void);
+void MagicDrawBluePillar(void);
+void MagicDrawWhitePillar(void);
+void MagicSprayLeft(void);
+void MagicSprayRight(void);
+void MagicSprayGround(void);
 
 #endif
