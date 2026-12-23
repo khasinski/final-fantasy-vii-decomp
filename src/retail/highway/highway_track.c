@@ -493,7 +493,8 @@ void HighwayTrackGenerateSegment(void) {
     g_HighwayRoadPatternPosCopy++;
     g_HighwayRoadPatternPos %= g_HighwayRoadPatternLen;
     g_HighwayRoadPatternPosCopy %= g_HighwayRoadPatternLen;
-    g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_TEXTURE] = g_HighwayRoadPatternPtr[g_HighwayRoadPatternPos];
+    g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_TEXTURE] =
+        g_HighwayRoadPatternPtr[g_HighwayRoadPatternPos];
     if (g_HighwayRoadEnded == 1) {
         g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_HIDDEN] = 1;
     }
@@ -571,12 +572,12 @@ void HighwayTrackSamplePos(s32 pos, s32 offset, VECTOR* out) {
     g_HighwayScratchpad->nextPoint.vx = (g_HighwayScratchpad->nextOffset.vx >> 18) + next->pos.vx;
     g_HighwayScratchpad->nextPoint.vy = (g_HighwayScratchpad->nextOffset.vy >> 18) + next->pos.vy;
     g_HighwayScratchpad->nextPoint.vz = (g_HighwayScratchpad->nextOffset.vz >> 18) + next->pos.vz;
-    out->vx =
-        (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vx;
-    out->vy =
-        (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vy;
-    out->vz =
-        (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vz;
+    out->vx = (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vx;
+    out->vy = (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vy;
+    out->vz = (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vz;
 }
 
 void HighwayTrackSample(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
@@ -600,12 +601,12 @@ void HighwayTrackSample(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
     g_HighwayScratchpad->nextPoint.vx = (g_HighwayScratchpad->nextOffset.vx >> 18) + next->pos.vx;
     g_HighwayScratchpad->nextPoint.vy = (g_HighwayScratchpad->nextOffset.vy >> 18) + next->pos.vy;
     g_HighwayScratchpad->nextPoint.vz = (g_HighwayScratchpad->nextOffset.vz >> 18) + next->pos.vz;
-    out->vx =
-        (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vx;
-    out->vy =
-        (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vy;
-    out->vz =
-        (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vz;
+    out->vx = (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vx;
+    out->vy = (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vy;
+    out->vz = (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vz;
     rot->vx = cur->rot.vx;
     rot->vy = cur->rot.vy;
     rot->vz = cur->rot.vz;
@@ -662,12 +663,12 @@ void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
     g_HighwayScratchpad->nextPoint.vx = (g_HighwayScratchpad->nextOffset.vx >> 16) + next->pos.vx;
     g_HighwayScratchpad->nextPoint.vy = (g_HighwayScratchpad->nextOffset.vy >> 16) + next->pos.vy;
     g_HighwayScratchpad->nextPoint.vz = (g_HighwayScratchpad->nextOffset.vz >> 16) + next->pos.vz;
-    out->vx =
-        (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vx;
-    out->vy =
-        (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vy;
-    out->vz =
-        (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) + g_HighwayScratchpad->currentPoint.vz;
+    out->vx = (((g_HighwayScratchpad->nextPoint.vx - g_HighwayScratchpad->currentPoint.vx) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vx;
+    out->vy = (((g_HighwayScratchpad->nextPoint.vy - g_HighwayScratchpad->currentPoint.vy) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vy;
+    out->vz = (((g_HighwayScratchpad->nextPoint.vz - g_HighwayScratchpad->currentPoint.vz) * frac) >> 8) +
+              g_HighwayScratchpad->currentPoint.vz;
     rot->vx = cur->rot.vx;
     rot->vy = cur->rot.vy;
     rot->vz = 0;

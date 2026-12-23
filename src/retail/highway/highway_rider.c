@@ -1751,8 +1751,10 @@ void HighwayCameraUpdate(s32 trackPos) {
     g_HighwayCameraRolled = g_HighwayCameraMatrices->rollAngle.vz != 0;
     RotMatrix(&g_HighwayCameraMatrices->rollAngle, &g_HighwayCameraMatrices->roll);
     RotMatrix(&rot, &g_HighwayCameraMatrices->rotation);
-    CompMatrix(&g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation, &g_HighwayCameraMatrices->view);
-    CompMatrix(&g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation, &g_HighwayCameraMatrices->levelView);
+    CompMatrix(
+        &g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation, &g_HighwayCameraMatrices->view);
+    CompMatrix(
+        &g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation, &g_HighwayCameraMatrices->levelView);
     CompMatrix(&g_HighwayCameraMatrices->roll, &g_HighwayCameraMatrices->view, &g_HighwayCameraMatrices->view);
     g_HighwayCameraYaw = rot.vy;
 }
