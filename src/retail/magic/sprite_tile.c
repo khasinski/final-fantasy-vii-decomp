@@ -1,0 +1,19 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "vahamut0.h"
+
+void* MagicAddSpriteTile(MagicTileDesc* desc, u_long** ot, SPRT* prim) {
+    DR_MODE* drMode;
+
+    *(u32*)prim = 0x04000000;
+    *(u32*)&prim->r0 = desc->rgbCode;
+    *(s32*)&prim->x0 = desc->xy;
+    prim->u0 = desc->u;
+    prim->v0 = desc->v;
+    prim->clut = desc->clut;
+    *(s32*)&prim->w = desc->wh;
+    AddPrim(ot, prim);
+    drMode = (DR_MODE*)(prim + 1);
+    SetDrawMode(drMode, 0, 1, desc->tpage, NULL);
+    AddPrim(ot, drMode);
+    return drMode + 1;
+}
