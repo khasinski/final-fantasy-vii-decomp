@@ -1,9 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-// hmoon 0x5E8, one instruction in another place: the original adds tpageBase to the row before the store of u0, here it
-// comes after it. The inline function changes its parameter: a variable with two values is no counter for the loop
-// pass, so clut and tpage are not turned into counters of their own. (Earlier drafts did this with "row = i" at the
-// head of the body and "row <<= 8" later; the notes on "row = i" mean that form, the code is the same.) With the four
-// words stored in the order 0, 1, 2, 3 the order of the instructions is right, but clut and tpage change registers.
+// NONMATCHING: MagicAddMoonLines, hmoon 0x5E8, 716 bytes, open in all 8 versions at the same address. The size is right
+// and 2 lines differ in each version, as one instruction stands in another place: the original adds tpageBase to the
+// row before the store of u0, here it comes after it.
+// The inline function changes its parameter: a variable with two values is no counter for the loop pass, so clut and
+// tpage are not turned into counters of their own. (Earlier drafts did this with "row = i" at the head of the body and
+// "row <<= 8" later; the notes on "row = i" mean that form, the code is the same.) With the four words stored in the
+// order 0, 1, 2, 3 the order of the instructions is right, but clut and tpage change registers (12 lines).
 // Why (dumps of cc1): local-alloc gives v0 to the group of variables with the higher uses/lifetime. row, tpage and
 // tpage + 0x100 are one group (they die into each other), clut and clut + 0x100 the other. In the original clut has v0.
 // With the stores 0, 2, 1, 3 clut wins, but tpage is added too late; with 0, 1, 2, 3 the additions are right, but the
@@ -16,8 +18,7 @@
 // for the primitive, an inline function that stores one word and the word + 0x100. Three: the stores of u0 and u2 each
 // in a do while (0) of its own, order 0, 1, 2, 3. An inline function for all four words, the length through a variable,
 // other do while (0) blocks, an inner loop over the two rows and row += 0x100 are worse.
-// Worse: clut += 0x100, all other orders of the six stores, all loop forms, coordinates in another
-// order.
+// Worse: clut += 0x100, all other orders of the six stores, all loop forms, coordinates in another order.
 // Second look, from the dumps of sched, lreg and sched2:
 // - sched1 puts a variable that is set once directly before its first use, wherever its statement stands. So row, clut
 //   and tpage can not be moved by the order of the statements, also not between the two "vy += 8".
@@ -27,7 +28,8 @@
 //   The original therefore sets row, clut and tpage once each, at least after the first loop and cse passes.
 // - The stores 0, 1, 2, length, 3 only get the right registers as the length then takes v0 while the row group lives;
 //   sched2 can not move it behind u3 again.
-// - No difference: the type of the stores (cast or struct member), four variables for the words. CC1=2.7.2 is worse.
+// - No difference: the type of the stores (cast or struct member), four variables for the words.
+//   CC1=2.7.2 is worse (17 lines).
 // Third look, 57 forms, order 0, 1, 2, 3 unless noted:
 // - The nearest relative is MagicDrawBand (nanntoka_band.c): "left + row", "right + row", "left + row + 0x10000" are
 //   written out in the stores. With the row set once: 720 bytes, counters. With "row = i": 12 differences, only the

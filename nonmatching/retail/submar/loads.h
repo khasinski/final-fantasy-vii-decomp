@@ -1,8 +1,8 @@
 #ifndef NONMATCHING_SUBMAR_LOADS_H
 #define NONMATCHING_SUBMAR_LOADS_H
 
-// Loads of halfwords in inline assembly, for SubDrawSeaFloor (sea_draw.c) and SubDrawColumns (floor.c). Whether they
-// are acceptable in src is not decided.
+// Loads of halfwords in inline assembly, for SubDrawSeaFloor (sea_draw.c) and SubDrawColumns (floor.c). They are
+// not accepted in src, so both functions stay drafts.
 //
 // Why these bytes do not come out of C, as far as it is known:
 // - cc1 2.7.2 turns the load of a signed halfword at an offset into lh only when it does not know the bits of the
@@ -11,7 +11,8 @@
 // - The original has both kinds from one register. In SubDrawSeaFloor all is addressed by s0: the last test of x1
 //   before the loops is lhu with a shift, the tests of the row and the column in the loops are lh. SubDrawColumns loads
 //   the places in v with lh and all other signed halfwords with lhu and two shifts, everything from t3.
-// - The lhu of the four heights in SubDrawSeaFloor are nearly possible in C (8 lines differ, only registers).
+// - The lhu of the four heights in SubDrawSeaFloor are nearer to C: with plain loads the size is right, and
+//   24 lines differ (12 without the registers). With plain loads for the lh: 12 lines, 24 bytes too many; for both: 33.
 //
 // This is evidence for assembly macros of the author, not proof:
 // - for it: the loads stand in pairs before what uses them, and nothing is scheduled across them;
