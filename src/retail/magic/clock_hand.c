@@ -3,6 +3,8 @@
 #include "clock.h"
 
 #define HAND_IMAGES 4
+#define HAND_DELAY 15
+#define HAND_SWEEP_FRAMES 8 // for half a turn
 
 extern s32 g_MagicClockHandModel[];
 extern s16 g_MagicClockTrailAngles[HAND_IMAGES];
@@ -10,7 +12,7 @@ extern s16 g_MagicClockTrailFades[HAND_IMAGES];
 
 // The hand shrinks from double size as it sweeps, leaving fading images behind.
 void MagicDrawClockHand(void) {
-    MagicClockEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicClockEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR heading;
     SVECTOR offset;
@@ -22,7 +24,7 @@ void MagicDrawClockHand(void) {
     s32 size;
     s32 i;
 
-    if (effect->frame < 15) {
+    if (effect->frame < HAND_DELAY) {
         if (!g_BattlePaused) {
             effect->frame++;
         }
@@ -48,7 +50,7 @@ void MagicDrawClockHand(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    desc = CLOCK_DESC;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicClockHandModel;
     desc->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
     desc->uvOffset = 0;
@@ -58,7 +60,7 @@ void MagicDrawClockHand(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     desc->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     for (i = 0; i < HAND_IMAGES; i++) {
-        angle = g_MagicClockTrailAngles[i] + (effect->frame - 15) * 256;
+        angle = g_MagicClockTrailAngles[i] + (effect->frame - HAND_DELAY) * 256;
         if (angle >= 2048 && angle < 4096) {
             rotation.vz = angle;
             RotMatrix(&rotation, &m);
@@ -76,15 +78,15 @@ void MagicDrawClockHand(void) {
             g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
         }
     }
-    if (effect->frame >= 35) {
+    if (effect->frame >= CLOCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 23) {
+        if (effect->frame < HAND_DELAY + HAND_SWEEP_FRAMES) {
             effect->angle += 256;
             effect->scale -= effect->growth;
         }
-        if (effect->frame >= 25) {
+        if (effect->frame >= CLOCK_STRIKE_FRAME) {
             effect->angle += 128;
             effect->scale -= effect->shrink;
             effect->distance -= effect->approach;
