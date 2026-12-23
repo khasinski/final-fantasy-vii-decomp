@@ -13,27 +13,18 @@ s32 g_RideRightPlaneDistance;
 s32 g_RideLeftNormalLength;
 s32 g_RideRightNormalLength;
 
-// The four view frustum corner rays at the projection distance, screen order.
-const VECTOR g_RideFrustumBottomLeft = {-160, 120, RIDE_PROJECTION, 0};
-const VECTOR g_RideFrustumBottomRight = {160, 120, RIDE_PROJECTION, 0};
-const VECTOR g_RideFrustumTopLeft = {-160, -120, RIDE_PROJECTION, 0};
-const VECTOR g_RideFrustumTopRight = {160, -120, RIDE_PROJECTION, 0};
-
 // Build the left and right frustum planes from the four corner rays.
 void RideFrustumInit(void) {
     VECTOR tl;
     VECTOR bl;
     VECTOR tr;
     VECTOR br;
-    VECTOR blCorner;
-    VECTOR brCorner;
-    VECTOR tlCorner;
-    VECTOR trCorner;
+    // The corners of the screen at the projection distance
+    VECTOR blCorner = {-160, 120, RIDE_PROJECTION, 0};
+    VECTOR brCorner = {160, 120, RIDE_PROJECTION, 0};
+    VECTOR tlCorner = {-160, -120, RIDE_PROJECTION, 0};
+    VECTOR trCorner = {160, -120, RIDE_PROJECTION, 0};
 
-    blCorner = g_RideFrustumBottomLeft;
-    brCorner = g_RideFrustumBottomRight;
-    tlCorner = g_RideFrustumTopLeft;
-    trCorner = g_RideFrustumTopRight;
     tl.vx = tlCorner.vx >> 2;
     tl.vy = tlCorner.vy >> 2;
     tl.vz = tlCorner.vz >> 2;

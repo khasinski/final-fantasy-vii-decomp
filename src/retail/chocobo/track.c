@@ -6,6 +6,10 @@
 #include <psxsdk/inline_c.h>
 #include "chocobo_retail.h"
 
+// No code of any release reads these four bytes, so the type is a guess. They stand where the constants of this file
+// belong: between those of load.c and racer.c. A local variable with these values could have left them.
+const s16 g_ChocoboUnusedRodata[2] = {0, 2};
+
 // Draws the triangles of the backdrop that face the camera.
 void ChocoboDrawBackdrop(void) {
     ChocoboBackdropTri* tri;

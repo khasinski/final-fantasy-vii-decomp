@@ -128,8 +128,6 @@ static void JetTrackListAppend(u16 trackId);
 static void JetTrackListRemove(u16 trackId);
 static void JetLoadAssets(void);
 
-static const RECT g_JetUnusedViewport = {0, 0, 320, 200};
-
 static Yamada g_JetAssetFiles[4] = {
     MINI_DISC_FILE(TEXADR_BIN),
     MINI_DISC_FILE(TEX_BIN),
@@ -681,9 +679,7 @@ static void JetInitialize(void) {
 }
 
 static void JetLoadAssets(void) {
-    RECT viewport; // Never read, but the code fills it.
-
-    viewport = g_JetUnusedViewport;
+    RECT viewport = {0, 0, 320, 200}; // No code reads it, but the function fills it.
 
     SystemLoadFileBySector(g_JetAssetFiles[0].loc, g_JetAssetFiles[0].len, (u_long*)g_JetTexAdr, NULL);
     while (SystemCdromReadChain())

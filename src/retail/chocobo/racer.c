@@ -100,7 +100,9 @@ void ChocoboSetupRacers(void) {
 #endif
     SVECTOR pos;
     SVECTOR next;
-    SVECTOR unused; // The frame has 8 bytes behind next in every version, and no instruction uses them.
+    // The frame has 8 bytes behind next that no instruction uses. Eleven other forms of the statements below (own or
+    // shared variables, copies, the helper written out) leave them out. A local of FindDirection would fill them too.
+    SVECTOR unused;
     Chocobo* c;
     FieldModel* model;
     u8* stats;
@@ -327,9 +329,10 @@ void ChocoboSetupRacers(void) {
     }
     if (g_ChocoboPlayerRacing) {
         g_ChocoboRacers[0].name[6] = TEXT_END;
-        // The six letters are copied as a word and a halfword.
-        *(s32*)&g_ChocoboRacers[0].name[0] = *(s32*)&Savemap.memory_bank_3[CHOCOBO_VAR_NAME];
-        *(s16*)&g_ChocoboRacers[0].name[4] = *(s16*)&Savemap.memory_bank_3[CHOCOBO_VAR_NAME + 4];
+        // Six letters. One memcpy for all of them loads the last two with a sign, and loops or structures of bytes and
+        // halfwords give other code. <libc.h> would make calls of these, so the file leaves memcpy to the compiler.
+        memcpy(&g_ChocoboRacers[0].name[0], &Savemap.memory_bank_3[CHOCOBO_VAR_NAME], 4);
+        memcpy(&g_ChocoboRacers[0].name[4], &Savemap.memory_bank_3[CHOCOBO_VAR_NAME + 4], 2);
     }
 
     // The colour of the rider shows the race style.
