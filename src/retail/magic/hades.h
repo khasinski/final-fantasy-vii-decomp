@@ -137,6 +137,9 @@ extern s32 g_MagicCircleSxy[];
 extern s32 g_MagicPrevCircleSxy[];
 extern HadesRingBuf g_MagicRingBufs[HADES_RIBBON_COUNT];
 extern SVECTOR g_MagicRingPoints[HADES_RIBBON_COUNT][HADES_RIBBON_POINTS];
+extern s32 g_MagicTargets;
+extern s32 g_MagicCaster;
+extern s32 g_MagicRibbonCount;
 extern MATRIX g_MagicFogMat;
 extern SVECTOR g_MagicStageRot; // vy: 0x800 when the targets are on the far side
 extern MATRIX g_MagicStageMat;

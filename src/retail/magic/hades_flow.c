@@ -56,7 +56,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
                 dy = abs(dy);
                 dz = z - work->points[n].pos.vz;
                 dz = abs(dz);
-                dx += dy + dz;
+                dx = dx + dy + dz;
                 if (dx < work->distance[0]) {
                     if (work->distance[0] < work->distance[1]) {
                         work->distance[1] = work->distance[0];

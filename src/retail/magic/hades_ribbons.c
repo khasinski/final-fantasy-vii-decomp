@@ -19,7 +19,6 @@ typedef struct {
 extern HadesRibbonEffect g_BattleEffectSlots[];
 extern s32 g_MagicRibbonColor;
 extern s32 g_MagicRibbonFarColor;
-extern s32 g_MagicRibbonCount;
 extern CVECTOR g_MagicRingBaseColor;
 extern CVECTOR g_MagicRingFadeColor;
 extern CVECTOR g_MagicRingColor;
