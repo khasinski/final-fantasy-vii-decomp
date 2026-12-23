@@ -8,37 +8,15 @@
 extern s32 g_Lasboss2BlastModel[];
 extern s32 g_Lasboss2CoreModel[];
 
-static SPRITE_ANIM_OF(1, 25) s_SwirlAnim = {
-    SPRITE_ANIM_MARK, 1, {
-        {0, 25, {
-            SPRITE_QUAD(SPRITE_TRANS, -80, -80, 0, 0, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, -80, 32, 0, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, -80, 64, 0, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, -80, 96, 0, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, -80, 128, 0, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -80, -48, 0, 32, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, -48, 32, 32, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, -48, 64, 32, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, -48, 96, 32, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, -48, 128, 32, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -80, -16, 0, 64, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, -16, 32, 64, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, -16, 64, 64, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, -16, 96, 64, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, -16, 128, 64, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -80, 16, 0, 96, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, 16, 32, 96, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, 16, 64, 96, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, 16, 96, 96, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, 16, 128, 96, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -80, 48, 0, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, 48, 32, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, 48, 64, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, 48, 96, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, 48, 128, 128, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-        }},
-    },
-};
+// The swirl of 160 x 160 texels, five rows of five quads: s_SwirlAnim and s_GalaxyAnim are equal.
+#define SWIRL_QUAD(x, y, uw)                                                                                           \
+    SPRITE_QUAD(SPRITE_TRANS, (x)-80, (y)-80, x, y, PAGE(1, 896, 0), PALETTE(0), 32, uw, 32, 32)
+#define SWIRL_ROW(y)                                                                                                   \
+    SWIRL_QUAD(0, y, 32), SWIRL_QUAD(32, y, 32), SWIRL_QUAD(64, y, 32), SWIRL_QUAD(96, y, 32), SWIRL_QUAD(128, y, 31)
+#define SWIRL_ANIM                                                                                                     \
+    {SPRITE_ANIM_MARK, 1, {{0, 25, {SWIRL_ROW(0), SWIRL_ROW(32), SWIRL_ROW(64), SWIRL_ROW(96), SWIRL_ROW(128)}}}}
+
+static SPRITE_ANIM_OF(1, 25) s_SwirlAnim = SWIRL_ANIM;
 
 static SPRITE_ANIM_OF(1, 40) s_SkyAnim = {
     SPRITE_ANIM_MARK, 1, {
@@ -87,37 +65,7 @@ static SPRITE_ANIM_OF(1, 40) s_SkyAnim = {
     },
 };
 
-static SPRITE_ANIM_OF(1, 25) s_GalaxyAnim = {
-    SPRITE_ANIM_MARK, 1, {
-        {0, 25, {
-            SPRITE_QUAD(SPRITE_TRANS, -80, -80, 0, 0, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, -80, 32, 0, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, -80, 64, 0, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, -80, 96, 0, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, -80, 128, 0, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -80, -48, 0, 32, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, -48, 32, 32, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, -48, 64, 32, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, -48, 96, 32, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, -48, 128, 32, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -80, -16, 0, 64, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, -16, 32, 64, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, -16, 64, 64, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, -16, 96, 64, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, -16, 128, 64, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -80, 16, 0, 96, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, 16, 32, 96, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, 16, 64, 96, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, 16, 96, 96, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, 16, 128, 96, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -80, 48, 0, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -48, 48, 32, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -16, 48, 64, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 16, 48, 96, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 48, 48, 128, 128, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 32),
-        }},
-    },
-};
+static SPRITE_ANIM_OF(1, 25) s_GalaxyAnim = SWIRL_ANIM;
 
 static SPRITE_ANIM_OF(1, 4) s_GlowAnim0 = {
     SPRITE_ANIM_MARK, 1, {
