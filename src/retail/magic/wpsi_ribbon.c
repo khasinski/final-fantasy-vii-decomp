@@ -1,6 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "wpsi.h"
 
+// The points of a trail are a ring. The block of the macro counts for the choice of the registers.
+#define WRAP_TRAIL_INDEX(index)                                                                                        \
+    do {                                                                                                               \
+        if ((index) < 0) {                                                                                             \
+            (index) = TRAIL_LENGTH - 1;                                                                                \
+        }                                                                                                              \
+    } while (0)
+
+// The ribbon that follows the thrown weapon. It winds around the path of the weapon,
+// and its size changes from point to point.
 void MagicDrawTrail(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicTrailWork* work = TRAIL_WORK;
@@ -56,13 +66,9 @@ void MagicDrawTrail(void) {
     work->edges[0].vz += (-length * work->direction.vz) >> 12;
     MagicProjectEdge(work, &work->edges[0], &work->edges[0]);
     for (step = 1; step <= count; step++) {
-        if (index < 0) {
-            index = TRAIL_LENGTH - 1;
-        }
+        WRAP_TRAIL_INDEX(index);
         next = index - 1;
-        if (next < 0) {
-            next = TRAIL_LENGTH - 1;
-        }
+        WRAP_TRAIL_INDEX(next);
         angle += style->twist;
         work->edges[0].vx = 0;
         work->edges[0].vy = work->height;
