@@ -71,13 +71,13 @@ extern s32 g_MagicFlashFrames[6];
 extern s32 g_MagicFlashHeights[6];
 
 // Dolphin Blow: the dolphin leaps out of the ground behind Tifa, puffs rise around it and flashes mark the hit.
+// Every spawn works out its distance behind Tifa again; with one shared value the registers differ.
 void MagicTifaDolphinBlow(void) {
     TifaBlowEffect* effect;
     TifaBlowEffect* spawned;
     s32 size;
     s32 dist;
     s32 radius;
-    s32 width;
     s32 height;
     s32 speed;
     s32 accel;
@@ -99,8 +99,7 @@ void MagicTifaDolphinBlow(void) {
         }
         effect->sequence.size = size;
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMeteorRock)];
-        width = size * 300;
-        dist = -(width / 256);
+        dist = -(size * 300 / 256);
         spawned->dolphin.pos.vx = g_MagicCasterPos.vx + ((dist * rsin(i)) >> 12);
         spawned->dolphin.pos.vz = g_MagicCasterPos.vz + ((dist * rcos(i)) >> 12);
         spawned->dolphin.pos.vy -= size * 400 / 256;
@@ -114,6 +113,7 @@ void MagicTifaDolphinBlow(void) {
         spawned->dolphin.duration = 20;
         spawned->dolphin.fadeStart = 14;
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDomeExpand)];
+        dist = -(size * 300 / 256);
         spawned->ring.pos.vx = g_MagicCasterPos.vx + ((dist * rsin(i)) >> 12);
         spawned->ring.pos.vy = 0;
         spawned->ring.pos.vz = g_MagicCasterPos.vz + ((dist * rcos(i)) >> 12);
@@ -123,6 +123,7 @@ void MagicTifaDolphinBlow(void) {
         spawned->ring.duration = 20;
         spawned->ring.fadeStart = 14;
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRingExpand)];
+        dist = -(size * 300 / 256);
         spawned->ring.pos.vx = g_MagicCasterPos.vx + ((dist * rsin(i)) >> 12);
         spawned->ring.pos.vy = 0;
         spawned->ring.pos.vz = g_MagicCasterPos.vz + ((dist * rcos(i)) >> 12);
@@ -147,12 +148,11 @@ void MagicTifaDolphinBlow(void) {
         speed = size * 470 / 256;
         accel = size * 58 / 256;
         height = size * 300 / 256;
-        width = radius * 2;
         for (i = 0; i < 18; i++) {
             spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRiseSpark)];
-            spawned->puff.pos.vx = g_MagicBurstPos.vx + rand() % width - radius;
+            spawned->puff.pos.vx = g_MagicBurstPos.vx + rand() % (radius * 2) - radius;
             spawned->puff.pos.vy = -(rand() % height);
-            spawned->puff.pos.vz = g_MagicBurstPos.vz + rand() % width - radius;
+            spawned->puff.pos.vz = g_MagicBurstPos.vz + rand() % (radius * 2) - radius;
             spawned->puff.velY = -(speed + rand() % (speed >> 2));
             spawned->puff.accelY = accel + rand() % (accel >> 2);
             dist = rand() % 0x500 + 0x700;
