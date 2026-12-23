@@ -302,6 +302,7 @@ src/retail/submar/main.c
 src/retail/submar/map_init.c
 src/retail/submar/place_mines.c
 src/retail/submar/score_hud.c
+src/retail/submar/sea_cut.c
 src/retail/submar/torpedo_sound.c
 src/retail/submar/torpedoes_init.c
 src/retail/submar/trail.c

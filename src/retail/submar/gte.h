@@ -32,7 +32,10 @@
 
 #define gte_nclip_b() __asm__ volatile(".word 0x4B400006")
 #define gte_readsxy_b(xy0, xy1, xy2)                                                               \
-    __asm__ volatile("mfc2 %0,$12; mfc2 %1,$13; mfc2 %2,$14" : "=r"(xy0), "=r"(xy1), "=r"(xy2))
+    gte_mfc2(xy0, 12);                                                                             \
+    gte_mfc2(xy1, 13);                                                                             \
+    gte_mfc2(xy2, 14)
+#define gte_readrgb(value) __asm__ volatile("mfc2 %0,$22; nop" : "=r"(value))
 #define gte_readside(value) __asm__ volatile("mfc2 %0,$24; nop" : "=r"(value))
 // Three points, of which only the place is used.
 #define gte_ldpoints(p0, p1, p2)                                                                   \

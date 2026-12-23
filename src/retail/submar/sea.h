@@ -1,0 +1,79 @@
+#ifndef RETAIL_SUBMAR_SEA_H
+#define RETAIL_SUBMAR_SEA_H
+
+#include "submar.h"
+#include "gte.h"
+
+// A corner of the net that shows the sea floor.
+typedef struct {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+    /* 0x4 */ s16 z;
+    /* 0x6 */ s16 pad6;
+    /* 0x8 */ u32 color;
+} SeaPoint;
+
+// The scratchpad while the net is drawn.
+typedef struct {
+    /* 0x000 */ s16 x0; // the squares that are filled
+    /* 0x002 */ s16 x1;
+    /* 0x004 */ s16 z0;
+    /* 0x006 */ s16 z1;
+    /* 0x008 */ u32 lineColor;
+    /* 0x00C */ u32 code;
+    /* 0x010 */ s32 flag;
+    /* 0x014 */ s32 pad14[3];
+    /* 0x020 */ s32 xy[3];
+    /* 0x02C */ s32 pad2C[5];
+    /* 0x040 */ u_long* ot;
+    /* 0x044 */ POLY_G3* poly;
+    /* 0x048 */ LINE_F3* line;
+    /* 0x04C */ s32 otz;
+    /* 0x050 */ s32 pad50[6];
+    /* 0x068 */ s32 near;
+    /* 0x06C */ s32 pad6C;
+    /* 0x070 */ u32 colors[17]; // by the depth
+    /* 0x0B4 */ SeaPoint points[4];
+    /* 0x0E4 */ s32 padE4[36];
+    /* 0x174 */ s16 depths[64]; // of the row before
+    /* 0x1F4 */ u32 cut;        // a bit for each point that is too near
+    /* 0x1F8 */ s32 depth[3];   // of the points in the order of the cutting
+    /* 0x204 */ s32 part;
+    /* 0x208 */ s32 pad208;
+    /* 0x20C */ u32 mixed[2];
+    /* 0x214 */ u32 edgeColor;
+} SeaWork;
+
+#define SEA_WORK ((SeaWork*)0x1F800000)
+
+extern u32 g_SubSeaLineColor;
+extern POLY_G3 g_SubSeaPolys[2][1740];
+extern u8 g_SubSeaLines[2][0x18000];
+extern s32 g_SubSeaPolyCount;
+extern s32 g_SubSeaLineBytes;
+
+void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2);
+void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1);
+void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1);
+
+// Adds a triangle to the entry of its depth. As the loops of these two macros raise the weight of
+// their variables, they decide about the registers.
+#define ADD_POLY(entry, poly)                                                                      \
+    do {                                                                                           \
+        *(u_long*)(poly) = SUB_ADDR(*entry) | 0x06000000;                                          \
+        *entry = SUB_ADDR(poly);                                                                   \
+        (poly)++;                                                                                  \
+        work->poly = (poly);                                                                       \
+    } while (0)
+
+#define MAX_DEPTH(far, z1, z2)                                                                     \
+    do {                                                                                           \
+        if (far < z1) {                                                                            \
+            far = z1;                                                                              \
+        }                                                                                          \
+        if (far < z2) {                                                                            \
+            far = z2;                                                                              \
+        }                                                                                          \
+    } while (0)
+
+#endif
