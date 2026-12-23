@@ -89,7 +89,7 @@ graviga1 pair_position graviga1 graviga1_streaks graviga1_start
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
 gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000 grenade grenade_start
-h_blow dispatch_data flip_large launch_0 h_blow h_blow_start
+h_blow dispatch_data flip_large launch_0 h_blow h_blow_start h_blow_smoke
 hades camera dispatch_data duration ease_zero geometry glow_quads script_hades glow_model hades_line hades_circle_proj hades_ring_init hades_models hades_spawn_bolts hades_spawn_waves hades_spawn_mist hades_hold_mask
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view hado_flash beam_head
 hadoho burst debris dispatch drift flare flip hado_glow hado_start hado_update impact_battle_2800 plume ring shard targets view volley
@@ -124,7 +124,7 @@ jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
 jinrai dispatch_data impact_battle_exact_3000 jinrai
 joker1 card card_begin card_motion card_trigger dispatch_data geometry select joker1
-joker2 card card_begin card_motion card_trigger clock_face clock_hand clock_rim clock_start dispatch geometry select
+joker2 card card_begin card_motion card_trigger clock_face clock_hand clock_rim clock_start dispatch geometry select joker2_resolve
 kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short fireball_start flip targets view
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start kaeru_begin
@@ -152,7 +152,7 @@ lgirl select lgirl_entry lgirl lgirl_start trail
 lunatic card dispatch_data select lunatic
 lv4jibak dispatch geometry select lv4jibak lv4jibak_arc lv4jibak_spikes
 m_break dispatch_data flip_large launch_0 pair m_break
-magend dispatch flip_8000 launch
+magend dispatch flip_8000 launch magend
 magikal dispatch select magikal
 magma dispatch eruption_lava eruption_path_lava eruption_start_lava flip path
 magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
@@ -191,7 +191,7 @@ queig dispatch select queig_rock queig_dust queig
 queik dispatch select queik queik_start
 queir dispatch select queir_ground queir
 raise select raise
-rakuseki dispatch flip impact_1800 rakuseki_view rakuseki rakuseki_rocks
+rakuseki dispatch flip impact_1800 rakuseki_view rakuseki rakuseki_rocks rakuseki_piece
 ranto dispatch_data flip_8000 ranto
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow
 reazer dispatch geometry select reazer_line reazer_blast reazer_beam_poly reazer_start
