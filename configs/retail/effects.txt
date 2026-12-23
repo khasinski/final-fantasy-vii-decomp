@@ -39,7 +39,7 @@ club2 card card_begin card_motion club2 club2_ring dispatch geometry select
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
 cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_rock comet_shower comet_shower_start comet_spark dispatch
 conf geometry select variants_data confu confu_start
-cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray cosmo_start
+cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray cosmo_start cosmo_charge
 daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse jammer_chip jammer_puff
 daisenp select daisenp daisenp_start
@@ -139,7 +139,7 @@ kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start
 konoha dispatch flip
 korosi dispatch geometry select korosi
 koudan1 dispatch flip sequence_koudan shot shot_update
-koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple
+koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple shot_update_triple
 kujata camera dispatch_data duration ease model_prims script shake sprite kujata_color_lerp kujata_spawn_meteors kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start
 kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
@@ -207,7 +207,7 @@ s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_
 s_guard dispatch_data flip_large follow s_guard s_guard_start
 saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start
 sailess dispatch select sailess sailess_start
-satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_inside satan_init_queues satan_init_ribbons satan_mesh_ops satan_start satan_read_val satan_wait_flag satan_render_mesh
+satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_inside satan_init_queues satan_init_ribbons satan_mesh_ops satan_start satan_read_val satan_wait_flag satan_dispatch satan_find_ground satan_grid satan_push_queue satan_scene satan_spirits satan_view
 scope flip targets view scaled_view scope scope_sight
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald

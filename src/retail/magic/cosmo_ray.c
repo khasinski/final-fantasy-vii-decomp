@@ -1,23 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "cosmo.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicCosmoEffect;
-
-extern MagicCosmoEffect g_BattleEffectSlots[];
-extern MagicCosmoEffect g_BattleDetachedSlots[];
 extern SVECTOR g_MagicSphereRotation;
 extern ModelRenderDesc g_MagicSphere;
 extern s16 g_MagicBeamLevel;
@@ -25,7 +8,6 @@ extern SVECTOR g_MagicBeamRotation;
 extern ModelRenderDesc g_MagicBeam;
 extern u_long g_MagicBeamModel[];
 extern u_long* g_MagicBeamGlowModels[8];
-extern MATRIX g_MagicBurstBasis;
 extern SVECTOR g_MagicPillarRotation;
 extern ModelRenderDesc g_MagicPillar;
 extern u_long* g_MagicPillarModels[8];
@@ -33,12 +15,6 @@ extern u_long g_MagicPillarCoreModel[];
 extern SVECTOR g_MagicStreakRotation;
 extern VECTOR g_MagicStreakScale;
 extern ModelRenderDesc g_MagicStreak;
-
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MagicDrawGlint(void);
-void MagicDrawRock(void);
-void MagicDrawBattleImpact(void);
 
 void MagicDrawSphere(void) {
     MATRIX matrix;
