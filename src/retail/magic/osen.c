@@ -11,6 +11,7 @@ extern SpriteRenderDesc g_MagicShot;
 extern u16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
+extern u8 g_MagicTexture[];
 
 // A picture that turns in front of the whole scene.
 void MagicDrawVeil(void) {
@@ -234,4 +235,16 @@ void MagicUpdateAttack(void) {
     if (++effect->frame == 100) {
         effect->startFrame = EFFECT_DONE;
     }
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    MagicShotEffect* effect;
+
+    BattleEffectRegister(MagicFlipPage);
+    g_MagicTargets = targets;
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattlePlaySoundAtActor(0xBA, caster, 0);
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleEntityGetCenter(targets, &effect->velocity);
 }

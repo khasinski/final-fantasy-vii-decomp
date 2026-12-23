@@ -143,3 +143,11 @@ void MagicUpdateStars(void) {
     }
     effect->frame++;
 }
+
+void MagicClearStars(void) {
+    s32 i;
+
+    for (i = 0; i < STAR_ROOM; i++) {
+        g_MagicStars[i].frame = 0;
+    }
+}

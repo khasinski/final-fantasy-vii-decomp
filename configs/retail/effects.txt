@@ -134,44 +134,44 @@ kama dispatch endpoints flip kama kama_puff kama_sickle kama_start sequence_kama
 kama2 endpoints_6 flip kama2 kama2_sickle kama_puff kama_start sequence_kama
 kien flip sequence_kama kien_slash kien
 kinzan dispatch flip path kinzan kinzan_start
-knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite knights_unit knights_sparkle knights_ember knights_bone_pos knights_impact_sparks knights_ramp knights_slash_ring kujata_ground_wave sprite_tile knights_draw_tinted knights_target render_target knights_portal knights_debris knights_spark knights_trail knights_model knights_damage knights_model_prims knights_pillar knights_first knights_02 knights_03 knights_04 knights_05 knights_06 knights_07 knights_08 knights_09 knights_10 knights_11 knights_12 knights_arthur_flash knights_spin_ring knights_arthur knights_sequence knights_shatter knights_tunnel knights_tunnel_start
-kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start kona_ring kona_thread
+knights anchor_knights camera_knights dispatch duration ease_zero model_prims script_knights shake sprite knights_unit knights_sparkle knights_bone_pos knights_impact_sparks knights_slash_ring kujata_ground_wave sprite_tile knights_draw_tinted knights_target render_target knights_portal knights_debris knights_spark knights_trail knights_model knights_damage knights_model_prims knights_pillar knights_first knights_02 knights_03 knights_04 knights_05 knights_06 knights_07 knights_08 knights_09 knights_10 knights_11 knights_12 knights_arthur_flash knights_spin_ring knights_arthur knights_sequence knights_shatter knights_tunnel knights_tunnel_start
+kona dispatch endpoints_9 flip kona kona_start
 konoha dispatch flip konoha
 korosi dispatch geometry select korosi
 koudan1 dispatch flip sequence_koudan shot shot_update
 koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple shot_update_triple
-kujata camera dispatch_data duration ease model_prims script shake sprite kujata_color_lerp kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start kujata_far_fade kujata_meteors kujata_render_stage kujata_shards kujata_crystal kujata_draw_crystal kujata_ice_burst kujata_main kujata_shard_burst kujata_smoke kujata_sphere kujata_wave kujata_whirl
+kujata camera dispatch_data duration ease model_prims script shake sprite kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start kujata_far_fade kujata_meteors kujata_render_stage kujata_shards kujata_crystal kujata_draw_crystal kujata_ice_burst kujata_main kujata_shard_burst kujata_smoke kujata_sphere kujata_wave kujata_whirl
 kusai dispatch select kusai
-kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start kyogiri_cut
-lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm lamu_discharge
-lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_burst lasboss_wave lasboss_start lasboss_reset
-lasboss2 dispatch flip lasboss2 lasboss2_star lasboss2_sequence
+kyogiri flip_large kyogiri kyogiri_start
+lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu
+lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_start
+lasboss2 dispatch flip lasboss2
 laser dispatch flip_large launch_1 laser
-laser2 dispatch flip impact laser2_alloc laser2_beam laser2_start laser2 laser2_muzzle laser2_trails
-lgirl select lgirl_entry lgirl lgirl_start trail lgirl_kiss
+laser2 dispatch flip impact laser2 laser2_muzzle
+lgirl select lgirl_entry lgirl trail
 lunatic card dispatch_data select lunatic
-lv4jibak dispatch geometry select lv4jibak lv4jibak_arc lv4jibak_spikes
+lv4jibak dispatch geometry select lv4jibak
 m_break dispatch_data flip_large launch_0 pair m_break
 magend dispatch flip_8000 launch magend
 magikal dispatch select magikal
 magma dispatch eruption_lava eruption_path_lava eruption_start_lava flip path
 magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
-matra dispatch geometry select_matra matra_blast matra matra_missile
+matra dispatch geometry select_matra matra
 mdance dispatch_data select mdance
 meikyo dispatch_data flip meikyo
-mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff mgbeam_start mgbeam
+mgbeam dispatch flip mgbeam_muzzle seed_puff mgbeam
 minimam dispatch select minimam
 missile dispatch endpoints_9 flip impact missile_start missile
 mizu dispatch endpoints_8 flip mizu mizu_start
-mizufuki dispatch flip impact_exact mizufuki mizufuki_spray mizufuki_jet mizufuki_drop
-mod dispatch_data flip launch mod mod_update mod_attach mod_puffs
+mizufuki dispatch flip impact_exact mizufuki mizufuki_jet
+mod dispatch_data flip launch mod
 mrain comet_burst_small dispatch_data geometry select wrap_ring wrap_pillar meteor meteor_rain
 mytyg dispatch select mytyg
-nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_start nadare_wave
-nanntoka dispatch select nanntoka_flash nanntoka_scene nanntoka_start nanntoka_clear nanntoka_copy_screen nanntoka_band nanntoka_pieces nanntoka_stars
+nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_wave
+nanntoka dispatch select nanntoka_scene nanntoka_start nanntoka_band nanntoka_pieces nanntoka_stars
 napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
 netsu dispatch flip heat heat_orb heat_wave impact
-night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start trail wrap_cylinder night_soul
+night card dispatch geometry glow_quads_night select glow_model wrap_pillar night trail wrap_cylinder
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_rain_drop odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_ray odin1_start odin1_sky odin1_sprite odin1_zoom
@@ -179,7 +179,7 @@ odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body od
 oil dispatch endpoints flip oil oil_start
 onpa dispatch flip_8000 onpa
 onsen dispatch eruption eruption_path_steam eruption_start flip path
-osen dispatch flip impact_battle_exact_1000 scene_matrix osen_start osen_impact osen
+osen dispatch flip impact_battle_exact_1000 scene_matrix osen_impact osen
 otsunami dispatch flip sequence_water wave wave_start wave_surface
 phoenix camera dispatch_data duration ease script sprite phoenix_sparkle model_prims_lit phoenix_blaze phoenix_burst phoenix_ember phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_rise phoenix_start phoenix_wave phoenix_render_target phoenix_sky
 pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start pink_sparks

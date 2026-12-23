@@ -5,6 +5,12 @@ extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[];
 extern void* g_BattlePrim;
+extern ModelRenderDesc g_MagicRing;
+extern SVECTOR g_MagicRingRotation;
+extern s32 g_MagicOrbFrameCount; // of its animation
+extern SpriteRenderDesc g_MagicOrb;
+extern SpriteRenderDesc g_MagicMoon;
+extern s32 g_MagicMoonFrameCount;
 
 void MagicDrawFlash(void) {
     MagicPowderEffect* effect = CURRENT_EFFECT;
@@ -42,3 +48,150 @@ void MagicDrawPuff(void) {
     }
 }
 
+// Widens while puffs come out of its edge.
+void MagicDrawRing(void) {
+    MATRIX matrix;
+    MATRIX turn;
+    s32 flag;
+    s16 i;
+    MagicPowderEffect* effect = CURRENT_EFFECT;
+    MagicPowderEffect* child;
+    s16 angle;
+    s32 offset;
+    s32 height;
+
+    for (i = 0; i < 3; i++) {
+        matrix.m[2][i] = 0;
+        matrix.m[1][i] = 0;
+        matrix.m[0][i] = 0;
+    }
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
+    RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);
+    matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = effect->frame * 300 + 0x800;
+    RotMatrixYXZ(&g_MagicRingRotation, &turn);
+    MulMatrix(&matrix, &turn);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    SetFarColor(0, 0, 0);
+    g_MagicRing.color = effect->frame * 128;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (effect->frame < 20) {
+            for (i = 0; i < 2; i++) {
+                angle = rand() % 4096;
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+                child->pos.vx = effect->pos.vx + ((rsin(angle) * 600) >> 12);
+                offset = rand();
+                height = (u16)effect->pos.vy + effect->frame * 50;
+                child->pos.vy = offset % 800 + height - 1000;
+                child->pos.vz = effect->pos.vz + ((rcos(angle) * 600) >> 12);
+                child->kind = 0;
+            }
+        }
+        if (++effect->frame == 30) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// An orb with a smaller one around it.
+void MagicDrawOrb(void) {
+    SVECTOR pos;
+    MagicOrb* effect = &g_MagicOrbs[g_MagicOrbIndex];
+
+    BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
+    g_MagicOrb.frameIndex = effect->picture;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    pos.vx = effect->pos.vx + ((rcos(effect->angle) * effect->radius) >> 12);
+    pos.vy = effect->pos.vy + ((rsin(effect->angle) * effect->radius) >> 12);
+    pos.vz = effect->pos.vz;
+    BattleSetBillboardMatrix(&pos, effect->scale, 0);
+    g_MagicMoon.frameIndex = effect->frame % g_MagicMoonFrameCount;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMoon, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->angle += 0x100;
+        if (++effect->frame >> 1 == g_MagicOrbFrameCount) {
+            effect->state = EFFECT_DONE;
+        }
+    }
+}
+
+// Leaves an orb every other frame. Each drifts to the side its place in the thread gives it.
+void MagicUpdateThread(void) {
+    SVECTOR rotation;
+    SVECTOR offset;
+    MATRIX matrix;
+    s32 flag;
+    MagicPowderEffect* effect = CURRENT_EFFECT;
+    MagicOrb* orb;
+    s16 radius;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame % 2 == 0) {
+        radius = ((rsin(effect->frame << 6) * 320) >> 12) + 320;
+        orb = &g_MagicOrbs[MagicAddOrb()];
+        orb->pos.vx = effect->pos.vx;
+        orb->pos.vy = effect->pos.vy;
+        orb->pos.vz = effect->pos.vz;
+        orb->picture = effect->frame >> 1;
+        orb->scale = radius * 10 + 0x1000;
+        orb->radius = radius;
+        orb->angle = rand() % 4096;
+        offset.vx = 0;
+        offset.vy = 0;
+        offset.vz = effect->speed;
+        rotation.vx = 0;
+        rotation.vy = -rsin(effect->frame * 136) / 16;
+        rotation.vz = 0x200;
+        RotMatrixZYX(&rotation, &matrix);
+        RotMatrixY(effect->angle, &matrix);
+        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+        SetRotMatrix(&matrix);
+        SetTransMatrix(&matrix);
+        RotTransSV(&offset, &orb->velocity, &flag);
+    }
+    if (++effect->frame == 32) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicUpdatePath(void) {
+    MagicPowderEffect* effect = CURRENT_EFFECT;
+    MagicPowderEffect* child;
+    SVECTOR unused;
+    SVECTOR distance;
+    MATRIX unusedMatrix;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThread)];
+        child->angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = effect->pos.vy;
+        child->pos.vz = effect->pos.vz;
+        distance.vx = effect->velocity.vx - child->pos.vx;
+        distance.vz = effect->velocity.vz - child->pos.vz;
+        child->speed = SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) / 24;
+    }
+    if (effect->frame == 70) {
+        BattleQueueTargetImpact(effect->target);
+    }
+    if (effect->frame == 48) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child->pos.vx = effect->velocity.vx;
+        child->pos.vy = effect->velocity.vy;
+        child->pos.vz = effect->velocity.vz;
+        BattlePlaySoundAtActor(0x19B, effect->target, 0);
+    }
+    if (++effect->frame == 80) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}

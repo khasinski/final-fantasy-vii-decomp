@@ -289,7 +289,8 @@ void MagicUpdateHeal(void) {
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame == 0) {
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x22);
+            BattleAkaoCommand(
+                AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x22);
         }
         if (frame == 11) {
             BattleEffectRegister(MagicDrawGlow);
