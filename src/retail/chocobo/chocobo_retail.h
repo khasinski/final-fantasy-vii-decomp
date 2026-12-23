@@ -29,7 +29,9 @@ typedef struct {
     /* 0x4C */ s16 effectMode;
     /* 0x4E */ u8 reserved4E[0x4];
     /* 0x52 */ s16 speedMode;
-    /* 0x54 */ u8 reserved54[0xC];
+    /* 0x54 */ u8 reserved54[0x4];
+    /* 0x58 */ s16 topSpeed;
+    /* 0x5A */ u8 reserved5A[0x6];
     /* 0x60 */ s16 manualControl;
     /* 0x62 */ u8 reserved62[0x2];
     /* 0x64 */ s16 effectTimer;
@@ -45,7 +47,7 @@ typedef struct {
     /* 0x82 */ s16 rank;
     /* 0x84 */ s16 reserved84;
     /* 0x86 */ s16 abilityFlags;
-    /* 0x88 */ u8 reserved88[0x8];
+    /* 0x88 */ u8 name[8];
     /* 0x90 */ s16 riderModel;
     /* 0x92 */ s16 mountModel;
     /* 0x94 */ s16 countdown;
@@ -86,12 +88,13 @@ typedef struct {
 typedef union {
     POLY_FT4 ft4;
     POLY_FT3 ft3;
+    SPRT sprt;
     SPRT_16 sprt16;
 } ChocoboPacket;
 
 typedef struct {
     /* 0x00000 */ OT_TYPE ot[0x1000];
-    /* 0x04000 */ u8 reserved4000[0x10];
+    /* 0x04000 */ OT_TYPE menuOt[4];
     /* 0x04010 */ ChocoboPacket prims[2500];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
     /* 0x1C740 */ POLY_FT4 gauge;
@@ -363,7 +366,14 @@ extern s32 g_ChocoboBetBlink;
 extern s32 g_ChocoboBetCursorVisible;
 extern s32 g_ChocoboBetColumn;
 extern s32 g_ChocoboBetRow;
-extern u8* g_ChocoboGilPtr;
+extern RECT g_ChocoboBetScreen;
+extern s32 g_ChocoboResultRows[NUM_CHOCOBO];
+extern s32 g_ChocoboBetCost[4][4]; // For no to three tickets in each class.
+extern SPRT g_ChocoboBetBackground;
+extern SPRT g_ChocoboBetBackgroundRight;
+extern POLY_FT4 g_ChocoboBetPanels[4 * 10];
+extern POLY_FT4 g_ChocoboResultPanels[4 * 9];
+extern u32* g_ChocoboGilPtr;
 
 #if defined(RETAIL_JP_INT) || defined(RETAIL_JP)
 #define CHOCOBO_PRIZE_STRIDE 16
