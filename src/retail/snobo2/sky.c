@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #define SNOW_SECOND_COURSE
+#include "../snobo/region.h"
 #include "../snobo/camera.h"
 #include <libgpu.h>
 
@@ -27,7 +28,7 @@ typedef struct {
 } SnowSkyBand;
 
 // The later releases have plain ground below the bands.
-#ifndef RETAIL_JP
+#ifndef SNOW_JAPAN
 #define SNOW_SKY_GROUND
 #endif
 
@@ -40,15 +41,13 @@ typedef struct {
 #define SNOW_RIGHT 160
 #define SNOW_SEGMENT_FOG 2
 
-extern u8* g_SnoboPrimPtr;
-extern u_long* g_SnoboOt;
 extern SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS];
 
 // Fills the screen behind the course: a single color in the fog, otherwise bands that follow the pitch of the camera,
-// with plain ground below them since the second release.
-void Snow2DrawHud(void) {
-    u_long* ot = &g_SnoboOt[SNOW_SKY_OT];
-    u8* prim = g_SnoboPrimPtr;
+// with plain ground below them outside of Japan.
+void SnowDrawHud(void) {
+    u_long* ot = &g_SnowOt[SNOW_SKY_OT];
+    u8* prim = g_SnowPrim;
     SnowSkyBand* band;
     s32 i;
 #ifdef SNOW_SKY_GROUND
@@ -67,10 +66,15 @@ void Snow2DrawHud(void) {
         rect->xy = SNOW_PAIR(-160, -120);
         rect->wh = SNOW_PAIR(320, 240);
         addPrim(ot, rect);
-        g_SnoboPrimPtr = (u8*)(rect + 1);
+        g_SnowPrim = (u8*)(rect + 1);
         return;
     }
     horizon = -(g_SnowCamRig.rot.vx >> 2) + 0x20;
+#ifdef RETAIL_JP_INT
+    if (horizon > 24) {
+        horizon = 24;
+    }
+#endif
     band = g_SnowSkyBands;
     for (i = SNOW_SKY_BANDS; --i != -1;) {
         SnowGradient* gradient = (SnowGradient*)prim;
@@ -109,5 +113,5 @@ void Snow2DrawHud(void) {
         prim = (u8*)(rect + 1);
     }
 #endif
-    g_SnoboPrimPtr = prim;
+    g_SnowPrim = prim;
 }

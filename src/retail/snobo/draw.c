@@ -46,28 +46,22 @@ typedef union {
     } rgb;
 } SnowPacked;
 
-extern MATRIX g_SnowCamMat;
-extern SnowPoint g_SnowCamPos;
-extern u_long* g_SnowOt;
-extern u_long* g_SnoboPrimPtr;
-extern s16 g_SnowCourseId;
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-extern u8 g_Snow2FinishFlag; // set for a time trial
+extern u8 g_SnowTimeTrial; // set for a time trial
 extern u8 g_SnowFlatCourse;
 #endif
 extern u32 g_SnowMapColors[][2];
 extern s16 g_SnowFencePosts[6]; // vertices with a post at both sides of the course
-extern s16 g_SnowEventBases[];
 
-void SnowActivateEvent(s32 id);
+void SnowDispatchEvent(s32 id);
 void SnowUpdateProps(SnowDrawWork* work);
 
-void SnoboAddVisibleProp(SnowDrawWork* work);
-void SnoboSetupSegMatrix(SnowDrawWork* work);
-s32 SnoboTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors);
+void SnowAddVisibleProp(SnowDrawWork* work);
+void SnowSetupSegMatrix(SnowDrawWork* work);
+s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors);
 void SnowDrawTile(SnowDrawWork* work);
-void SnoboTransformSegVerts(SnowDrawWork* work);
-void SnoboSubdivideRow(SnowDrawWork* work);
+void SnowTransformSegVerts(SnowDrawWork* work);
+void SnowSubdivideRow(SnowDrawWork* work);
 void SnowQueueTileModels(SnowDrawWork* work);
 void SnowTriggerSegmentEvents(SnowDrawWork* work);
 
@@ -88,7 +82,7 @@ void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
 
     work->branch = 0;
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-    work->flat = g_Snow2FinishFlag & g_SnowFlatCourse;
+    work->flat = g_SnowTimeTrial & g_SnowFlatCourse;
 #else
     work->flat = flat;
 #endif
@@ -98,7 +92,7 @@ void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
     work->riderCourse = g_SnowCourseId;
     work->riderSegment = g_SnowSegment;
     work->ot = g_SnowOt;
-    work->prim = g_SnoboPrimPtr;
+    work->prim = (u_long*)g_SnowPrim;
     work->origin.x = g_SnowCamPos.x;
     work->origin.y = g_SnowCamPos.y;
     work->origin.z = g_SnowCamPos.z;
@@ -120,12 +114,12 @@ void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
     work->courseId = courseId;
     work->course = &g_SnowCourses[courseId];
     work->point = &work->course->points[work->segment];
-    SnoboSetupSegMatrix(work);
-    SnoboTransformSegVerts(work);
+    SnowSetupSegMatrix(work);
+    SnowTransformSegVerts(work);
     // A loop here would change the registers of the inner one.
 drawBranch:
     SnowDrawTile(work);
-    SnoboAddVisibleProp(work);
+    SnowAddVisibleProp(work);
     work->branching = 0;
     while (work->tilesLeft-- > 0) {
         if (work->tile->kind == 3) {
@@ -143,14 +137,14 @@ drawBranch:
             work->newCourse = 0;
             work->point++;
         }
-        SnoboSetupSegMatrix(work);
+        SnowSetupSegMatrix(work);
         if (work->newCourse) {
-            SnoboTransformSegVertsStitch(work, work->stitchSxy, work->stitchSz, work->stitchColors);
+            SnowTransformSegVertsStitch(work, work->stitchSxy, work->stitchSz, work->stitchColors);
         } else {
-            SnoboTransformSegVertsStitch(work, &work->sxy[42], &work->sz[42], &work->colors[42]);
+            SnowTransformSegVertsStitch(work, &work->sxy[42], &work->sz[42], &work->colors[42]);
         }
         SnowDrawTile(work);
-        SnoboAddVisibleProp(work);
+        SnowAddVisibleProp(work);
     }
     if (work->branch) {
         work->courseId = work->branch;
@@ -159,7 +153,7 @@ drawBranch:
         work->segment = 0;
         work->point = work->course->points;
         work->tilesLeft = work->branchTilesLeft;
-        SnoboSetupSegMatrix(work);
+        SnowSetupSegMatrix(work);
         // The other branch starts at the right half of the split row.
         sxy = work->stitchSxy;
         sz = work->stitchSz;
@@ -167,18 +161,18 @@ drawBranch:
         sxy += SNOW_ROW - 1;
         sz += SNOW_ROW - 1;
         colors += SNOW_ROW - 1;
-        if (!SnoboTransformSegVertsStitch(work, sxy, sz, colors)) {
+        if (!SnowTransformSegVertsStitch(work, sxy, sz, colors)) {
             goto drawBranch;
         }
     }
-    g_SnoboPrimPtr = work->prim;
+    g_SnowPrim = (u8*)work->prim;
     SnowQueueTileModels(work);
     SnowTriggerSegmentEvents(work);
     SnowUpdateProps(work);
 }
 
-void SnoboAddVisibleProp(SnowDrawWork* work) {
-    SnowDrawnTile* drawn = &g_SnoboVisibleProps[work->tileCount];
+void SnowAddVisibleProp(SnowDrawWork* work) {
+    SnowDrawnTile* drawn = &g_SnowDrawnTiles[work->tileCount];
 
     drawn->courseId = work->courseId;
     drawn->segment = work->segment;
@@ -188,7 +182,7 @@ void SnoboAddVisibleProp(SnowDrawWork* work) {
 }
 
 // Places the current tile and gives the GTE its matrix.
-void SnoboSetupSegMatrix(SnowDrawWork* work) {
+void SnowSetupSegMatrix(SnowDrawWork* work) {
     SnowSinCos* sc;
     s32 yaw;
     s16 sinVal;
@@ -241,7 +235,7 @@ void SnoboSetupSegMatrix(SnowDrawWork* work) {
 }
 
 // Transforms the vertices of a tile. Its first row is the last one of the tile before it.
-s32 SnoboTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors) {
+s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors) {
     u32* sxyDst;
     u32* szDst;
     u32* colorDst;
@@ -277,7 +271,7 @@ s32 SnoboTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, 
     }
 
     if (work->tile->kind == 3) {
-        SnoboSubdivideRow(work);
+        SnowSubdivideRow(work);
     }
     return 0;
 }
@@ -437,7 +431,7 @@ void SnowDrawTile(SnowDrawWork* work) {
 }
 
 // The same for the first tile, which has no row to take over. The light comes from the tile before it.
-void SnoboTransformSegVerts(SnowDrawWork* work) {
+void SnowTransformSegVerts(SnowDrawWork* work) {
     u32* sxyDst;
     u32* szDst;
     SVECTOR* v;
@@ -485,14 +479,14 @@ void SnoboTransformSegVerts(SnowDrawWork* work) {
     }
 
     if (work->tile->kind == 3) {
-        SnoboSubdivideRow(work);
+        SnowSubdivideRow(work);
     }
 }
 
 // The first tile of a course has twice as many vertices in its first row.
 // Puts the last row of the tile before it in the stitch buffers and adds the
 // points between the vertices.
-void SnoboSubdivideRow(SnowDrawWork* work) {
+void SnowSubdivideRow(SnowDrawWork* work) {
     s32 from;
     s32 to;
     u32 depth;
@@ -534,7 +528,7 @@ void SnoboSubdivideRow(SnowDrawWork* work) {
 }
 
 static inline void SnowQueueModel(MATRIX* mat, s32 model, u32 drawMode) {
-    SnoboTmdQueueItem* item = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+    SnowTmdQueueItem* item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
 
     item->mat = *mat;
     item->xformMode = 0;
@@ -545,7 +539,7 @@ static inline void SnowQueueModel(MATRIX* mat, s32 model, u32 drawMode) {
 
 // Drawn with the matrix of the model before it.
 static inline void SnowQueueSubModel(s32 model) {
-    SnoboTmdQueueItem* item = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+    SnowTmdQueueItem* item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
 
     item->xformMode = 2;
     item->objIdx = model;
@@ -558,12 +552,12 @@ static inline void SnowQueueSubModel(s32 model) {
 void SnowQueueTileModels(SnowDrawWork* work) {
     SnowDrawnTile* drawn;
     SVECTOR* vert;
-    SnoboTmdQueueItem* item;
+    SnowTmdQueueItem* item;
     u32 models;
     s32 count;
     s32 i;
 
-    drawn = g_SnoboVisibleProps;
+    drawn = g_SnowDrawnTiles;
     count = work->tileCount;
     while (--count != -1) {
         work->mat = drawn->mat;
@@ -589,7 +583,7 @@ void SnowQueueTileModels(SnowDrawWork* work) {
                 work->mat.t[0] += work->local.t[0];
                 work->mat.t[1] += work->local.t[1];
                 work->mat.t[2] += work->local.t[2];
-                item = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+                item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
                 item->mat = work->mat;
                 item->xformMode = 0;
                 item->objIdx = SNOW_POST_MODEL;
@@ -605,8 +599,8 @@ void SnowTriggerSegmentEvents(SnowDrawWork* work) {
     SnowDrawnTile* drawn;
     s16 count;
 
-    drawn = g_SnoboVisibleProps;
+    drawn = g_SnowDrawnTiles;
     for (count = work->tileCount; --count != -1; drawn++) {
-        SnowActivateEvent(g_SnowEventBases[drawn->courseId] + drawn->segment);
+        SnowDispatchEvent(g_SnowCourseFirstSec[drawn->courseId] + drawn->segment);
     }
 }

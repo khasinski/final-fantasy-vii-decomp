@@ -42,6 +42,12 @@ typedef struct {
 #define SNOW_SPRITE_SIZE(width) SNOW_PAIR(width, SNOW_DIGIT_HEIGHT)
 #endif
 
+#ifdef SNOW_PAL
+#define SNOW_SPEED_X 0x58
+#else
+#define SNOW_SPEED_X 0x5C
+#endif
+
 // Where the words are in the texture: the unit of the speed, the word before it and the sign of a paused run.
 // The German word for speed is long and has a line of its own.
 #if defined(RETAIL_PAL_DE)
@@ -86,19 +92,28 @@ typedef struct {
 #define SNOW_DIGIT_TYPE s32
 #endif
 
-extern u8* g_SnoboPrimPtr;
-extern u_long* g_SnowOt;
 extern DR_MODE g_SnowHudMode;
-extern u16 g_SnowFrameCount;
+extern u16 g_SnowFrameCounter;
+extern u8 g_SnowTimerRunning;
+extern u16 g_SnowSpeedDisplay;
 extern s16 g_SnowDigitX[];
 extern u16 g_SnowSeparatorU[];
 extern s32 g_SnowSeparatorWidth[];
 extern u16 g_SnowSeparatorX[];
 
+#ifdef SNOW_PAL
+SnowTime SnowTickTimer(SnowTime time, s32 step); // the length of a frame
+#else
+SnowTime SnowTickTimer(SnowTime time);
+#endif
+u16 SnowToBcd(u16 value);
+void SnowDrawTimer(SnowTime time, s32 x, s32 y);
+void SnowDrawSpeed(u16 speed, s32 x, s32 y);
+void SnowDrawBalloons(void);
 void SnowDrawHudSprite(u32* sprite, s32 u, s32 width, s32 xy);
 
 void SnowDrawTimer(SnowTime time, s32 x, s32 y) {
-    SnowSprite* sprite = (SnowSprite*)g_SnoboPrimPtr;
+    SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
     s32 xy = SNOW_PAIR(x, y);
     s32 digits;
     DR_MODE* mode;
@@ -113,7 +128,7 @@ void SnowDrawTimer(SnowTime time, s32 x, s32 y) {
     mode = (DR_MODE*)sprite;
     *mode = g_SnowHudMode;
     addPrim(&g_SnowOt[1], mode);
-    g_SnoboPrimPtr = (u8*)(mode + 1);
+    g_SnowPrim = (u8*)(mode + 1);
 }
 
 // The timer calls this and the speed, which comes after it, has it inlined.
@@ -129,7 +144,7 @@ inline void SnowDrawHudSprite(u32* sprite, s32 u, s32 width, s32 xy) {
 
 void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     s32 xy = SNOW_PAIR(x, y);
-    SnowSprite* sprite = (SnowSprite*)g_SnoboPrimPtr;
+    SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
     DR_MODE* mode;
     u16 started = 0;
     s16 shift;
@@ -149,13 +164,13 @@ void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     mode = (DR_MODE*)sprite;
     *mode = g_SnowHudMode;
     addPrim(&g_SnowOt[1], mode);
-    g_SnoboPrimPtr = (u8*)(mode + 1);
+    g_SnowPrim = (u8*)(mode + 1);
 }
 
 // A pulsing sign over the darkened screen.
 void SnowDrawBalloons(void) {
-    u32* prim = (u32*)g_SnoboPrimPtr;
-    u8 level = g_SnowFrameCount & (SNOW_PULSE - 1);
+    u32* prim = (u32*)g_SnowPrim;
+    u8 level = g_SnowFrameCounter & (SNOW_PULSE - 1);
 
     if (level > SNOW_PULSE / 2) {
         level = SNOW_PULSE - level;
@@ -179,5 +194,26 @@ void SnowDrawBalloons(void) {
     *(DR_MODE*)prim = g_SnowHudMode;
     AddPrim(g_SnowOt, prim);
     prim += sizeof(DR_MODE) / sizeof(*prim);
-    g_SnoboPrimPtr = (u8*)prim;
+    g_SnowPrim = (u8*)prim;
+}
+
+void SnowUpdateHud(void) {
+#ifdef SNOW_PAL
+    if (g_SnowRunActive && g_SnowTimerRunning) {
+        g_SnowRunTime = SnowTickTimer(g_SnowRunTime, 0x200);
+#else
+    if (g_SnowRunActive) {
+        if (g_SnowTimerRunning) {
+            g_SnowRunTime = SnowTickTimer(g_SnowRunTime);
+        }
+#endif
+        if (g_SnowFrameCounter & 1) {
+            g_SnowSpeedDisplay = SnowToBcd((g_SnowRider.speed * 150) / 2048);
+        }
+    }
+    SnowDrawTimer(g_SnowRunTime, -0x98, -0x60);
+    SnowDrawSpeed(g_SnowSpeedDisplay, SNOW_SPEED_X, -0x60);
+    if (g_SnowPaused) {
+        SnowDrawBalloons();
+    }
 }

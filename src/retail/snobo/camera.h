@@ -8,7 +8,9 @@ typedef struct {
     /* 0x00 */ DVECTOR screen;
     /* 0x04 */ u8 pad04[0x0C];
     /* 0x10 */ SVECTOR target;
-    /* 0x18 */ u8 pad18[0x28];
+    /* 0x18 */ u8 pad18[8];
+    /* 0x20 */ VECTOR position;
+    /* 0x30 */ u8 pad30[0x10];
     /* 0x40 */ MATRIX mat;
 } SnowCamWork;
 
@@ -33,10 +35,6 @@ enum {
 
 extern SnowCamRig g_SnowCamRig;
 extern SnowCamRig g_SnowCamPreset;
-extern MATRIX g_SnowCamMat;
-extern SnowPoint g_SnowCamPos;
-extern s16 g_SnoboTrackYaw;
-extern u32 g_SnowButtons;
 extern u8 g_SnowCameraTurns[];
 
 s16 SnowStepAngle(s16 target, s32 current, s32 step);

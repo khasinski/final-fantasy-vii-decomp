@@ -1,4 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include <game.h>
+#include <akao.h>
 #include "region.h"
 #include "tile.h"
 #include <libgpu.h>
@@ -20,40 +22,22 @@ typedef struct {
     s16 values[8];
 } SnowCamPreset;
 
-typedef struct {
-    /* 0x00 */ s16 id;
-    /* 0x04 */ s32 args[5];
-} SnowAkaoCommand;
-
 extern SnowFade g_SnowFade;
 #ifdef SNOW_PAL
 extern u8 g_SnowFinishDone;
 #endif
-extern u_long* g_SnowOt;
 extern u8 g_SnowRunning; // cleared to leave the minigame
 extern u8 g_SnowTimerRunning;
 extern u8 g_SnowGoalReady;
-extern s16 g_SnowGoalTimer;
-extern u32 g_SnowPadA; // pressed since the last frame
-extern u32 g_SnowPadB; // held
-extern s16 g_SnowDoubleVSync; // paused
-extern s16 g_SnowHudActive;
-extern s16 g_SnowPaused; // frames up to the next cloud of snow
-extern s16 g_SnowCameraMode;
 extern s16 g_SnowPolyIdx;
-extern s16 g_SnowCurSec;
-extern s16 g_SnowCourseId;
-extern s16 g_SnowCourseFirstSec[];
+extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
+extern s16 g_SnowCameraMode;
 extern s16 g_SnowCourseGoalSec[];
-extern VECTOR g_SnowSavedPosition;
 extern SVECTOR g_SnowLocal; // the rider on the current tile
 extern SVECTOR g_SnowIntroView;
 extern SVECTOR g_SnowRiderView;
-extern SnowPoint g_SnowCamPos;
-extern MATRIX g_SnowCamMat;
 extern SnowCamPreset g_SnowCamPreset;
 extern SnowCamPreset g_SnowDefaultCamPreset;
-extern SnowAkaoCommand g_AkaoCmd;
 extern u32 g_SnowSavedSp;
 extern void (*g_SnowMainFunc)(void);
 
@@ -61,7 +45,7 @@ void SnowDrawColorFade(u32 color, u_long* ot);
 void SnowDrawFade(s32 level, u_long* ot);
 void SnowSavePosition(void);
 void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
-void SnowMoveRider(SnowRider* rider, void* work);
+void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
 void SnowFollowTrack(VECTOR* position, VECTOR* previous);
 void SnowLoadSegmentOrigin(void);
 void SnowCalcCameraFixed(void* work);
@@ -81,7 +65,6 @@ void SnowUpdateHud(void);
 void SnowCheckGoal(void);
 void SnowUpdateReverbMode(void);
 void SnowStepRun(s32 move, s32 draw);
-void AkaoExec(void);
 
 void SnowMainNext(void);
 void SnowMainRun(void);
@@ -143,19 +126,19 @@ void SnowMainRun(void) {
     s32 index;
 
     SnowSavePosition();
-    if ((g_SnowPadA & SNOW_PAD_START) && !(g_SnowPadB & SNOW_PAD_L1)) {
-        g_SnowDoubleVSync ^= 1;
-        if (g_SnowDoubleVSync) {
-            g_AkaoCmd.id = 0x99;
+    if ((g_SnowPressedButtons & SNOW_PAD_START) && !(g_SnowButtons & SNOW_PAD_L1)) {
+        g_SnowPaused ^= 1;
+        if (g_SnowPaused) {
+            g_AkaoCmd.opcode = AKAO_APPLY_ALL_PENDING_UPDATES;
         } else {
-            g_AkaoCmd.id = 0x98;
+            g_AkaoCmd.opcode = AKAO_FLUSH_ALL_PENDING_UPDATES;
         }
         AkaoExec();
     }
-    g_SnowHudActive = !g_SnowDoubleVSync;
-    if (g_SnowHudActive) {
+    g_SnowRunActive = !g_SnowPaused;
+    if (g_SnowRunActive) {
         SnowCalcSurfaceNormal(g_SnowSegment, g_SnowPolyIdx, &g_SnowRider.normal, SNOW_SCRATCH);
-        SnowMoveRider(&g_SnowRider, SNOW_SCRATCH);
+        SnowUpdateRiderPhysics(&g_SnowRider, SNOW_SCRATCH);
         SnowFollowTrack(&g_SnowRider.position, &g_SnowSavedPosition);
         g_SnowCurSec = g_SnowSegment + g_SnowCourseFirstSec[g_SnowCourseId];
         tile = &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]];
@@ -189,18 +172,18 @@ void SnowMainRun(void) {
     g_SnowRiderView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
     g_SnowRiderView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
     SnowDrawCourse(0, 1, g_SnowCourse->sections[g_SnowSegment] + 1);
-    if (g_SnowHudActive) {
+    if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
     g_SnowSavedSp = SetSp(0x1F8003FC);
-    SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowHudActive, 1);
+    SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
-    if (g_SnowHudActive) {
-        if (g_SnowPaused-- < 0 && g_SnowRider.airborneTicks < 4) {
+    if (g_SnowRunActive) {
+        if (g_SnowCloudTimer-- < 0 && g_SnowRider.airborneTicks < 4) {
             SnowSpawnSpray(&g_SnowRider);
-            g_SnowPaused = 8;
+            g_SnowCloudTimer = 8;
         }
-        SnowDrawWake(&g_SnowRider, &g_SnowCamMat, SNOW_SCRATCH, g_SnowHudActive);
+        SnowDrawWake(&g_SnowRider, &g_SnowCamMat, SNOW_SCRATCH, g_SnowRunActive);
     }
     SnowDrawSky();
     SnowUpdateHud();
@@ -214,11 +197,11 @@ void SnowMainRun(void) {
 
 // The camera stays at the goal while the rider goes through it.
 void SnowUpdateGoalCheck(void) {
-    g_SnowPadA = 0;
-    g_SnowPadB = 0;
+    g_SnowPressedButtons = 0;
+    g_SnowButtons = 0;
     SnowStepRun(1, 1);
     if (g_SnowCurSec == g_SnowCourseGoalSec[g_SnowCourseId]) {
-        if (g_SnowGoalTimer >= 60) {
+        if (g_SnowPolyIdx >= 60) {
             switch (g_SnowRider.state.bytes[0]) {
             case 1:
             case 0x11:
@@ -241,11 +224,11 @@ void SnowUpdateGoalCheck(void) {
 void SnowUpdateFinishState(void) {
     g_SnowRider.velocity -= 0xC00;
     if (g_SnowRider.state.bytes[0] >= 3 && g_SnowRider.state.bytes[0] <= 6) {
-        g_SnowPadA = 0;
-        g_SnowPadB |= SNOW_PAD_CROSS;
+        g_SnowPressedButtons = 0;
+        g_SnowButtons |= SNOW_PAD_CROSS;
     } else {
-        g_SnowPadA = 0;
-        g_SnowPadB = 0;
+        g_SnowPressedButtons = 0;
+        g_SnowButtons = 0;
     }
     SnowStepRun(1, 1);
     if (++g_SnowFade.timer > 60) {

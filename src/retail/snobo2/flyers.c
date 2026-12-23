@@ -12,7 +12,7 @@ void SnowFlyerLeave(SnowProp* prop);
 void SnowSpawnCircler(s16 section, SnowKindSpot* spot) {
     SnowProp* prop;
 
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowCirclerInit, section, (SnowSpot*)spot);
         prop = SnowSpawnPropAs(section, &g_SnowCirclerInit, SNOW_PROP_ACTIVE);
         prop->bounces = spot->kind;
@@ -53,7 +53,7 @@ inline s32 SnowFlyerHit(SnowProp* prop) {
             prop->velX = prop->hitVx;
             prop->velZ = prop->hitVz;
             prop->init.update = SnowFlyerLeave;
-            SnoboPlayChannelSfx(2, 0x10C, 0);
+            SnowPlaySfx(2, 0x10C, 0);
             return 1;
         }
         prop->timer = 1;
@@ -84,7 +84,7 @@ void SnowFlyerLeave(SnowProp* prop) {
 void SnowSpawnHoverer(s16 section, SnowHovererSpot* spot) {
     SnowProp* prop;
 
-    if (!g_Snow2FinishFlag) {
+    if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowHovererInit, section, (SnowSpot*)spot);
         prop = SnowSpawnPropAs(section, &g_SnowHovererInit, SNOW_PROP_ACTIVE);
         prop->bounces = spot->phase;

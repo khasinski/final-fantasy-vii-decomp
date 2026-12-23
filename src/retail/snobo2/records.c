@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include <common.h>
+#define SNOW_SECOND_COURSE
+#include "../snobo/run_time.h"
 
 #define SNOW_COURSES 3
 #define SNOW_RANKS 5
@@ -20,22 +21,13 @@ typedef struct {
     u8 scores[SNOW_COURSES];
 } SnowSavedRecords;
 
-typedef struct {
-    s16 technique;
-    s16 time;
-    s16 balloons;
-    s16 total;
-} SnowScore;
-
 extern SnowSavedRecords g_SnowSavedRecords;
 extern SnowPackedTime g_SnowBestTimes[SNOW_COURSES];
 extern u8 g_SnowBestScores[SNOW_COURSES];
 extern SnowPackedTime g_SnowRankTimes[SNOW_COURSES][SNOW_RANKS]; // best first, 0 for an empty place
-extern s16 g_Snow2CourseIdx;                         // from 1
-extern SnowScore g_SnowScore;
-extern u32 g_Snow2RunTimer;
+extern s16 g_SnowCourseIdx;                         // from 1
 
-void Snow2LoadRecords(void) {
+void SnowLoadRecords(void) {
     SnowPackedTime time;
     s32 course;
     s32 rank;
@@ -57,7 +49,7 @@ void Snow2LoadRecords(void) {
     }
 }
 
-void Snow2StoreRecords(void) {
+void SnowStoreRecords(void) {
     SnowPackedTime time;
     s32 course;
     SnowSavedRecords* saved = &g_SnowSavedRecords;
@@ -73,11 +65,11 @@ void Snow2StoreRecords(void) {
 }
 
 // Ends a scored run.
-void Snow2PrepareFinishB(void) {
-    s32 course = g_Snow2CourseIdx - 1;
+void SnowPrepareFinishB(void) {
+    s32 course = g_SnowCourseIdx - 1;
 
-    if (g_SnowBestTimes[course].value == 0 || g_Snow2RunTimer < g_SnowBestTimes[course].value) {
-        g_SnowBestTimes[course].value = g_Snow2RunTimer;
+    if (g_SnowBestTimes[course].value == 0 || g_SnowRunTime.value < g_SnowBestTimes[course].value) {
+        g_SnowBestTimes[course].value = g_SnowRunTime.value;
     }
     if (g_SnowBestScores[course] < g_SnowScore.total) {
         g_SnowBestScores[course] = g_SnowScore.total;
@@ -85,11 +77,11 @@ void Snow2PrepareFinishB(void) {
 }
 
 // Ends a time trial. Returns the place of the time among the best ones.
-s32 Snow2PrepareFinishA(void) {
+s32 SnowPrepareFinishA(void) {
     s32 rank;
     s32 i;
-    u32 time = g_Snow2RunTimer;
-    SnowPackedTime* times = g_SnowRankTimes[g_Snow2CourseIdx - 1];
+    u32 time = g_SnowRunTime.value;
+    SnowPackedTime* times = g_SnowRankTimes[g_SnowCourseIdx - 1];
 
     for (rank = 0; rank < SNOW_RANKS; rank++) {
         if (times[rank].value == 0 || time < times[rank].value) {
@@ -102,7 +94,7 @@ s32 Snow2PrepareFinishA(void) {
         }
         times[rank].value = time;
         if (rank == 0) {
-            g_SnowBestTimes[g_Snow2CourseIdx - 1].value = time;
+            g_SnowBestTimes[g_SnowCourseIdx - 1].value = time;
         }
     }
     return rank;

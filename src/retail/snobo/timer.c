@@ -10,6 +10,9 @@
 #endif
 
 extern DR_MODE g_SnowHudMode;
+extern u16 g_SnowBitTable[]; // the powers of two, with a decimal digit in every four bits
+
+u16 SnowAddBcd(u16 lhs, u16 rhs);
 
 void SnowInitHud(void) { SetDrawMode(&g_SnowHudMode, 1, 0, GetTPage(0, 0, 0x180, 0x100), NULL); }
 
@@ -84,4 +87,40 @@ SnowTime SnowTickTimer(SnowTime time) {
         }
     }
     return time;
+}
+
+// Makes a decimal digit of every four bits.
+u16 SnowToBcd(u16 mask) {
+    u16 res;
+    u16* tbl;
+
+    res = 0;
+    tbl = g_SnowBitTable;
+    while (mask != 0) {
+        if (mask & 1) {
+            res = SnowAddBcd(res, *tbl);
+        }
+        mask >>= 1;
+        tbl++;
+    }
+    return res;
+}
+
+// Add four packed decimal digits. A carry past the thousands digit is discarded.
+u16 SnowAddBcd(u16 lhs, u16 rhs) {
+    u16 result = 0;
+    u16 carry = 0;
+    s16 shift;
+
+    for (shift = 0; shift <= 12; shift += 4) {
+        u16 digit = ((lhs >> shift) & 15) + ((rhs >> shift) & 15) + carry;
+        if (digit >= 10) {
+            digit += (u16)-10;
+            carry = 1;
+        } else {
+            carry = 0;
+        }
+        result |= digit << shift;
+    }
+    return result;
 }

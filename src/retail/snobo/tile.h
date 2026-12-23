@@ -15,7 +15,9 @@
 // direction the course takes in every row of polygons.
 typedef struct {
     /* 0x000 */ s16 kind;
-    /* 0x002 */ s16 pad002[3];
+    /* 0x002 */ s16 slope;
+    /* 0x004 */ s16 curve; // radius, positive to one side and negative to the other
+    /* 0x006 */ s16 curveAngle;
     /* 0x008 */ SVECTOR verts[SNOW_TILE_VERTS];
     /* 0x190 */ u32 colors[SNOW_TILE_VERTS];
     /* 0x254 */ u8 polys[SNOW_TILE_POLYS][4]; // three vertices and the surface

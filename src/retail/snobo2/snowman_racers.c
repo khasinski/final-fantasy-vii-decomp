@@ -109,7 +109,7 @@ void SnowAmbusherStand(SnowProp* prop) {
             prop->init.hitRadius = 0;
             SNOW_PART(prop, AMBUSHER_MARK)->active = 0;
             prop->init.update = SnowBoarderTumble;
-            SnoboPlayChannelSfx(3, 0x135, 0);
+            SnowPlaySfx(3, 0x135, 0);
         } else {
             prop->timer = 0;
             prop->init.update = SnowAmbusherLeave;
@@ -158,7 +158,7 @@ void SnowAmbusherSnowball(SnowProp* prop) {
     if (prop->hitFlags) {
         prop->init.hitRadius = 0;
         prop->hitFlags = 0;
-        SnoboPlayChannelSfx(3, 0xF0, 0);
+        SnowPlaySfx(3, 0xF0, 0);
     }
 }
 
@@ -182,7 +182,7 @@ void SnowSpawnThrownRacer(SnowProp* prop) {
     SnowProp* racer;
 
     *(VECTOR*)&g_SnowThrownRacerInit.pos = *(VECTOR*)&prop->init.pos;
-    racer = SnowSpawnPropAs(g_Snow2CurSection, &g_SnowThrownRacerInit, SNOW_PROP_ACTIVE);
+    racer = SnowSpawnPropAs(g_SnowCurSec, &g_SnowThrownRacerInit, SNOW_PROP_ACTIVE);
     *(VECTOR*)&racer->velX = *(VECTOR*)&prop->velX;
 }
 
@@ -191,7 +191,7 @@ void SnowSpawnHiddenRacer(SnowProp* prop, s32 right) {
 
     g_SnowHiddenRacerInit.param[0] = right ? 0x20 : -0x20;
     *(VECTOR*)&g_SnowHiddenRacerInit.pos = *(VECTOR*)&prop->init.pos;
-    racer = SnowSpawnPropAs(g_Snow2CurSection, &g_SnowHiddenRacerInit, SNOW_PROP_ACTIVE);
+    racer = SnowSpawnPropAs(g_SnowCurSec, &g_SnowHiddenRacerInit, SNOW_PROP_ACTIVE);
     *(VECTOR*)&racer->velX = *(VECTOR*)&prop->velX;
 }
 
@@ -226,7 +226,7 @@ void SnowThrownRacerFly(SnowProp* prop) {
         prop->phase = 0;
         prop->timer = 0;
         prop->init.update = SnowThrownRacerRun;
-        SnoboPlayChannelSfx(3, 0x38, 0);
+        SnowPlaySfx(3, 0x38, 0);
         return;
     }
     prop->init.pos.y = y;
@@ -251,7 +251,7 @@ void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work) {
             prop->hitFlags = 0;
             prop->init.hitRadius = 0;
             prop->init.update = SnowBoarderTumble;
-            SnoboPlayChannelSfx(3, 0x135, 0);
+            SnowPlaySfx(3, 0x135, 0);
         } else {
             prop->timer = 0;
             prop->init.update = SnowPropFallen;

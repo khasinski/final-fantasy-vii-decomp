@@ -64,17 +64,14 @@ typedef struct {
 
 extern SnowSpraySlot g_SnowSlots[SNOW_SPRAY_COUNT];
 extern s16 g_SnowNextSlot;
-extern SnowPoint g_SnowCamPos;
 #ifdef SNOW_SECOND_COURSE
 extern SnowCourse* g_SnowCourse;
 extern s16 g_SnowSegment;
-extern s16 g_Snow2FinishFlag; // a trial against the time
+extern s16 g_SnowTimeTrial; // a trial against the time
 #else
-extern u8 g_SnoboSurfaceType;
+extern u8 g_SnowSurfaceType;
 #endif
 extern u16 g_SnowWakeFrame;
-extern u8* g_SnoboPrimPtr;
-extern u_long* g_SnoboOt;
 
 void SnowClearSlots(void) {
     SnowSpraySlot* slot;
@@ -154,7 +151,7 @@ void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowSprayWork* work, s32 mo
     SetRotMatrix(&work->mat);
     SetTransMatrix(&work->mat);
     slot = g_SnowSlots;
-    quad = (SnowSprayQuad*)g_SnoboPrimPtr;
+    quad = (SnowSprayQuad*)g_SnowPrim;
     for (i = LEN(g_SnowSlots) - 1; i != -1; slot++, --i) {
         s16 left;
         s16 right;
@@ -188,7 +185,7 @@ void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowSprayWork* work, s32 mo
         quad->uvPage = (getTPage(0, 1, 0x140, 0x100) << 16) | 0x801F;
         quad->uv2 = 0x8F00;
         quad->uv3 = 0x8F1F;
-        addPrim(&g_SnoboOt[1], quad);
+        addPrim(&g_SnowOt[1], quad);
         quad++;
         if (moving) {
             slot->level -= slot->fade;
@@ -204,7 +201,7 @@ void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowSprayWork* work, s32 mo
             slot->bottom += 4;
         }
     }
-    g_SnoboPrimPtr = (u8*)quad;
+    g_SnowPrim = (u8*)quad;
 }
 #endif
 
@@ -222,7 +219,7 @@ void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWakeWork* work, s32 movi
 
 #ifdef SNOW_SECOND_COURSE
 #ifdef RETAIL_JP
-    if (g_Snow2FinishFlag) {
+    if (g_SnowTimeTrial) {
         return;
     }
 #endif
@@ -237,11 +234,11 @@ void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWakeWork* work, s32 movi
         return;
     }
 #ifndef SNOW_SECOND_COURSE
-    if (g_SnoboSurfaceType & SNOW_SURFACE_NO_SPRAY) {
+    if (g_SnowSurfaceType & SNOW_SURFACE_NO_SPRAY) {
         return;
     }
 #endif
-    quad = (SnowSprayQuad*)g_SnoboPrimPtr;
+    quad = (SnowSprayQuad*)g_SnowPrim;
     SNOW_SET_TAG(quad, 9);
     level = rider->speed >> 3;
     if ((u32)level > 240) {
@@ -278,9 +275,9 @@ void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWakeWork* work, s32 movi
     quad->uv2 = SNOW_UV(0, y + 31);
     quad->uv3 = SNOW_UV(31, y + 31);
 #ifdef SNOW_SECOND_COURSE
-    addPrim(&g_SnoboOt[1], quad);
+    addPrim(&g_SnowOt[1], quad);
 #else
-    AddPrim(&g_SnoboOt[1], quad);
+    AddPrim(&g_SnowOt[1], quad);
 #endif
-    g_SnoboPrimPtr = (u8*)(quad + 1);
+    g_SnowPrim = (u8*)(quad + 1);
 }

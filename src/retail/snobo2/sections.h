@@ -71,14 +71,13 @@ typedef struct {
 #define SNOW_SLOPE_Y(z) (((((z) >> 12) - SNOW_SLOPE_START) * 22629 / 84531 + 68150) << 12)
 
 extern SnowPos g_SnowSectionOrigins[]; // whole world units
-extern s16 g_Snow2CurSection;
-extern s16 g_Snow2FinishFlag;
-extern s16 g_Snow2CourseIdx;
-extern u8 g_Snow2BranchSet;
-extern u16 g_SnowGoalTimer;
+extern s16 g_SnowTimeTrial;
+extern s16 g_SnowCourseIdx;
+extern u8 g_SnowBranchSet;
+extern u16 g_SnowPolyIdx;
 
 void SnowStartJumpSfx(void);
-void SnoboPlayChannelSfx(s32 channel, s32 sound, s32 pan);
+void SnowPlaySfx(s32 channel, s32 sound, s32 pan);
 
 void SnowSpawnModel(s16 section, SnowModelSpot* spot);
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot);
@@ -113,7 +112,7 @@ static inline void SnowPlaceInit(SnowPropInit* init, s16 section, SnowSpot* spot
 
 // Falling behind a cliff makes the rider scream.
 static inline void SnowCheckFall(s32 section) {
-    if (g_Snow2CurSection == section && g_SnowRider.state.bytes[0] != 11 &&
+    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != 11 &&
         (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > 0x240) {
         SnowStartJumpSfx();
     }
@@ -124,7 +123,7 @@ static inline void SnowCheckArch(s32 section) {
     s32 height;
     s32 state;
 
-    if (section == g_Snow2CurSection && (u32)(g_SnowGoalTimer - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
+    if (section == g_SnowCurSec && (u32)(g_SnowPolyIdx - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
         g_SnowRider.state.bytes[0] != 12) {
         height = (g_SnowRider.ground - g_SnowRider.position.vy) >> 12;
         if (height >= 256) {
@@ -136,7 +135,7 @@ static inline void SnowCheckArch(s32 section) {
                 return;
             }
             g_SnowRider.state.value = state;
-            SnoboPlayChannelSfx(2, 0xF0, 0);
+            SnowPlaySfx(2, 0xF0, 0);
         }
     }
 }
@@ -145,14 +144,14 @@ typedef struct {
     s16 sin, cos;
 } SnowSinCos;
 
-extern SnowSinCos g_SnoboSinCosTable[];
+extern SnowSinCos g_SnowSinCos[];
 
 static inline void SnowYawMatrix(s16 angle, MATRIX* mat) {
     SnowSinCos* entry;
     s16 sin;
     s16 cos;
 
-    entry = &g_SnoboSinCosTable[angle & 0xFFF];
+    entry = &g_SnowSinCos[angle & 0xFFF];
     sin = entry->sin;
     cos = entry->cos;
     mat->m[0][0] = cos;
