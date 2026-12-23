@@ -208,7 +208,7 @@ void MagicAimPieces(void) {
     }
 }
 
-// Looks from the side of the caster at the middle of the targets.
+// Places the scene 3000 before the middle of the targets, on the side of the caster.
 void MagicInit(s32 targets, s32 caster) {
     SVECTOR center;
     MATRIX unused[2]; // the original reserves this space

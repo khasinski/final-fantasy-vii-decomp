@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
+#include "effect_prims.h"
 
 typedef struct {
     s16 startFrame;
@@ -21,11 +22,11 @@ void MagicDrawBeamDebris(void) {
     s32 frame = effect->frame;
 
     if (frame < 10) {
-        *(u32*)&g_MagicDebrisDesc.color = 0x2C808080;
+        *(u32*)&g_MagicDebrisDesc.color = FT4_GREY;
     } else {
         frame -= 10;
         if (frame < 5) {
-            g_MagicDebrisDesc.color.cd = 0x2E;
+            g_MagicDebrisDesc.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
             g_MagicDebrisDesc.color.r = g_MagicDebrisDesc.color.g = g_MagicDebrisDesc.color.b =
                 (-(frame << 7)) / 5 + 0x80;
         } else {

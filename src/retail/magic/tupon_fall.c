@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
+#include "effect_prims.h"
 
 #define MAX_HOLES 250
 #define HOLE_CORNERS 6
@@ -114,8 +115,8 @@ void MagicDrawHoles(void) {
                       (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3,
                       (long*)&g_MagicHoleWork->interp, (long*)&g_MagicHoleWork->flags);
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
-            *(u32*)poly = 0x05000000;
-            *(u32*)&poly->r0 = 0x28000000;
+            *(u32*)poly = PRIM_LENGTH(5);
+            *(u32*)&poly->r0 = PRIM_POLY_F4 << 24;
             AddPrim(&g_cDb->ot[0xFFF], poly);
             poly++;
         }
@@ -123,8 +124,8 @@ void MagicDrawHoles(void) {
                       (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3,
                       (long*)&g_MagicHoleWork->interp, (long*)&g_MagicHoleWork->flags);
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
-            *(u32*)poly = 0x05000000;
-            *(u32*)&poly->r0 = 0x28000000;
+            *(u32*)poly = PRIM_LENGTH(5);
+            *(u32*)&poly->r0 = PRIM_POLY_F4 << 24;
             AddPrim(&g_cDb->ot[0xFFF], poly);
             poly++;
         }
@@ -141,12 +142,12 @@ void MagicDrawHoles(void) {
 // A falling grain of earth, a sprite of one pixel. Nothing in the effect starts it.
 void MagicUpdateGrain(MagicSubSlot28* effect) {
     GrainPrim* poly = g_BattlePrim;
-    u32 color = 0x2C808080;
+    u32 color = FT4_GREY;
 
     g_MagicGrainWork->depth = RotTransPers(&effect->pos, (int*)&poly->corners[0].xy, (int*)&g_MagicGrainWork->interp,
                                            (int*)&g_MagicGrainWork->flags);
     if (!(g_MagicGrainWork->flags & GTE_CLIP_FLAGS)) {
-        poly->tag = 0x09000000;
+        poly->tag = PRIM_LENGTH(9);
         poly->color = color;
         poly->corners[1].xy = poly->corners[0].xy + 1;
         poly->corners[2].xy = poly->corners[0].xy + 0x10000;

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
+#include "effect_prims.h"
 
 #define LOCK_FRAMES 65
 #define SCREEN_W 320
@@ -65,7 +66,7 @@ void MagicDrawCrosshair(void) {
     RotTransPers(pos, (long*)screen, depth, flag);
     if (!(*flag & GTE_CLIP_FLAGS)) {
         line = g_MagicPrimBuffer;
-        *(s32*)line = 0x3000000;
+        *(s32*)line = PRIM_LENGTH(3);
         *(s32*)&line->r0 = 0x40FFFFFF;
         line->x0 = line->x1 = screen->vx;
         low = screen->vy - size;
@@ -80,7 +81,7 @@ void MagicDrawCrosshair(void) {
         line->y1 = high;
         AddPrim(&g_cDb->otFront[1], line);
         line++;
-        *(s32*)line = 0x3000000;
+        *(s32*)line = PRIM_LENGTH(3);
         *(s32*)&line->r0 = 0x40FFFFFF;
         line->y0 = line->y1 = screen->vy;
         low = screen->vx - size;

@@ -11,7 +11,7 @@ typedef struct {
 
 extern TimeDmgMainEffect g_BattleEffectSlots[];
 
-// Darkens the stage, starts the clock and the ripples and hits the target when they end.
+// Darkens the stage, starts the clock and the ripples and hits the target when the clock begins to disappear.
 void MagicUpdateTimeDmg(void) {
     TimeDmgMainEffect* effect = CURRENT_EFFECT;
     TimeDmgMainEffect* child;

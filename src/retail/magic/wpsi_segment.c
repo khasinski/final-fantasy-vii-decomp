@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "wpsi.h"
 
-// One segment of the ribbon. It takes on the far colour towards its end.
+// One segment of the ribbon. The newest one has the far colour, the oldest one the colour of the style.
 void MagicAddTrailSegment(MagicTrailWork* work, s32 step, s32 count) {
     POLY_G4* prim;
     s32 depth;

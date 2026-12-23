@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan_grid.h"
 
-// The two count what is looked at here, whatever their names say.
-
 #define CLAMP_INDEX(x, count) ((x) >= 0 ? ((x) < (count) ? (x) : (count) - 1) : 0)
 
 // Is the point above the triangle?

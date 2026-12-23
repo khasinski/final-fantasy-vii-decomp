@@ -67,7 +67,7 @@ void MagicDrawHeavenPillar(void) {
     rot.vy = effect->rotY;
     rot.vz = 0;
     PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
-    SET_MODEL_DESC(g_MagicHeavenPillarModel, MODEL_SEMI_TRANS, 0x80, 0x20, 0);
+    SET_MODEL_DESC(g_MagicHeavenPillarModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }

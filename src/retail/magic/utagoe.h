@@ -15,7 +15,7 @@ typedef struct {
     s16 pad1C[2];
 } MagicNoteEffect;
 
-// Where the notes come from: a box around the targets.
+// Where the notes fly to: a box around the targets.
 typedef struct {
     s16 startFrame;
     s16 frame;

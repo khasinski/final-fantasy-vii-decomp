@@ -99,6 +99,7 @@ void MagicUpdate(void) {
         total = 0x2A1A;
         for (i = 0; i < g_MagicTargetCount; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGeyser)];
+            // The original takes the number in the list for the slot here.
             BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
             value = g_BattleModels[i].collisionRadius * 3;
             child->pos.vx += rand() % (value * 2) - value;

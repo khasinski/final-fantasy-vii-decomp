@@ -15,7 +15,7 @@ extern u_long g_MagicFlareOt[2][FLARE_OT_LEN];
 #define DRAW_FLARE(desc, first)                                                                                        \
     g_BattlePrim = BattleModelAddPrims(&desc, &g_MagicFlareOt[g_MagicFlarePage][first], 10, g_BattlePrim)
 
-// A flat disc of light behind the flares; it fades.
+// A flat disc of light over the flares; it fades.
 void MagicDrawFlareDisc(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -140,7 +140,7 @@ void MagicDrawFlareOverlay(void) {
     }
 }
 
-// A shaft of light beside the falling dragon. Its velocity is its rotation.
+// A shaft of light beside the rising ground. Its velocity is its rotation.
 void MagicDrawShaft(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

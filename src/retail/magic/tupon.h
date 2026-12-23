@@ -7,7 +7,7 @@
 #define SKY_HEIGHT -20000
 #define SUMMON_DISTANCE 7000 // from the summon to the centre of its targets
 
-// The column of dust and wind around the caster: it starts, then all its pieces spread out and fade together.
+// The column of dust and wind where the summon appears: it starts, then all its pieces spread out and fade together.
 #define COLUMN_FRAMES 90
 #define COLUMN_FADE_FRAMES 10
 #define COLUMN_GROW_FRAMES 60

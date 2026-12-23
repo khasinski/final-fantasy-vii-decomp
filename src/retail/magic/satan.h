@@ -82,7 +82,7 @@ extern s32 g_MagicCasterIndex;
 #define SCENE_FIRST_PART 0x40       // the first part is over, the battle may start the second
 #define SCENE_SECOND_PART 0x80      // everything is over
 #define SCENE_ENDING 0x10000000     // the ground has broken up
-#define SCENE_ON_CASTER 0x20000000  // the ground stays as it is
+#define SCENE_ON_CASTER 0x20000000  // the caster is the only target: no spirits, the ground breaks up at once
 #define SCENE_FLASHED 0x40000000    // the light of the glows covers everything
 #define SCENE_DONE 0x80000000       // no more pages to flip
 extern s32 g_MagicFlags;

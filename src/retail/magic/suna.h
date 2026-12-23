@@ -9,11 +9,11 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the targets are
+    SVECTOR velocity; // of the attack: where the targets are, of the cone: its rotation
     s16 angle;
     s16 kind;
     s16 scale;
-    s16 speed;
+    s16 width; // of the cone and of the pollen, on top of 256
     s16 pad1C[2];
 } MagicPollenEffect;
 

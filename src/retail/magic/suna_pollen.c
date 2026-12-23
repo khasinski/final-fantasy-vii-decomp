@@ -22,9 +22,9 @@ void MagicDrawPollen(MagicPollenEffect* effect) {
     for (i = 0; i < SPARK_COUNT; i++) {
         if (g_MagicSparks[i].active != 0) {
             pos.vx = rcos(g_MagicSparks[i].angle) * g_MagicSparks[i].radius * g_MagicSparks[i].frame / 20 *
-                (effect->speed + 0x100) >> 20;
+                (effect->width + 0x100) >> 20;
             pos.vy = rsin(g_MagicSparks[i].angle) * g_MagicSparks[i].radius * g_MagicSparks[i].frame / 20 *
-                (effect->speed + 0x100) >> 20;
+                (effect->width + 0x100) >> 20;
             pos.vz = 0;
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);
@@ -57,7 +57,7 @@ void MagicUpdatePollen(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect->speed += 8;
+    effect->width += 8;
     if (effect->frame >= 1 && effect->frame < 40) {
         for (i = 0; i < 8; i++) {
             pollen = MagicNewSpark();

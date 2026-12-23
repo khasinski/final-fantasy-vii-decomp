@@ -60,7 +60,8 @@ void MagicAddSparks(void) {
     }
 }
 
-// The ground swells, then breaks from the middle, and the stones fall back into the pit.
+// The ground swells, then a quarter of its stones comes loose in each of four frames; they fall back to the ground,
+// stay there and fade.
 void MagicBreakGround(void) {
     MATRIX* matrix = GROUND_MATRIX;
     MagicSpriteEffect* effect = CURRENT_EFFECT;

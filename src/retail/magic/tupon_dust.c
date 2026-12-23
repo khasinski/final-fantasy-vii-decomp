@@ -16,7 +16,7 @@ typedef struct {
 
 extern TuponDustEffect g_BattleEffectSlots[];
 
-// One piece of dust that rises around the column; it grows and spreads out when the column ends.
+// One piece of the column of dust: it turns, sinks and shrinks for 15 frames, and spreads out when the column ends.
 void MagicDrawTuponDust(void) {
     TuponDustEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

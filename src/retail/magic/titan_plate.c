@@ -161,8 +161,8 @@ void MagicDrawRock(void) {
     }
 }
 
-// Turns what stands on the plate of ground along with it. What slides past the edge of
-// the plate stays behind, the later the more.
+// Turns what stands on the plate of ground along with it. While the plate turns over, everything on it slides towards
+// the edge on which it turns, and stops there.
 void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
     MATRIX* inverse = PLATE_INVERSE;
     MATRIX* matrix = PLATE_MATRIX;

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut.h"
+#include "effect_prims.h"
 
 #define SHAPE_POINTS 289
 #define SKY_HEIGHT -20000
@@ -41,7 +42,7 @@ void MagicDrawSpark(void) {
         return;
     }
     g_MagicSpark->frames = effect->startFrame == 0 ? g_MagicFirstSparkFrames : g_MagicSparkFrames;
-    g_MagicSpark->color.cd = 0x2E;
+    g_MagicSpark->color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicSpark->frameIndex = 0;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_BattlePrim = BattleSpriteAnimAdd(g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);

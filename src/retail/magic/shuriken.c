@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Yuffie's weapons: thrown straight through the target, thrown and caught again, thrown up to rain
-// down on the target, or a volley spread over all the targets.
+// Yuffie's weapons: thrown straight through the target, thrown and caught again, thrown to hit the target
+// as a shower of copies, or a volley spread over all the targets.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -175,7 +175,7 @@ void MagicDrawLaunch(void) {
     }
 }
 
-// Flies into the target and sticks there until all of them have come down.
+// One of the shower: flies into the target and sticks there until all of them have arrived.
 void MagicDrawRain(void) {
     MagicShurikenEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

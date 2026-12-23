@@ -13,7 +13,7 @@ void MagicDrawCone(void) {
     effect->velocity.vx = -effect->frame << 7;
     RotMatrixYXZ(&effect->velocity, &matrix);
     g_MagicConeScale.vy = effect->scale;
-    g_MagicConeScale.vx = g_MagicConeScale.vz = (effect->speed + 256) * 26;
+    g_MagicConeScale.vx = g_MagicConeScale.vz = (effect->width + 256) * 26;
     ScaleMatrix(&matrix, &g_MagicConeScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -24,7 +24,7 @@ void MagicDrawCone(void) {
     g_MagicCone.color = g_MagicConeLevel << 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->speed += 8;
+        effect->width += 8;
         if (effect->frame < 8) {
             g_MagicConeLevel++;
         }

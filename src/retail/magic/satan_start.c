@@ -32,7 +32,7 @@ void MagicFlipSatanPage(void) {
     }
 }
 
-// The first part: the ground is prepared and sinks, until the glows light everything up.
+// The first part: the ground is prepared and rises as a face, until its eyes light everything up.
 void MagicStartSatan(s32 targetMask, s32 casterIndex) {
     g_MagicFlipSlot = &g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipSatanPage)];
     BattleSetLoadTimToVram(g_MagicTimData, 3, 0x80, 0);

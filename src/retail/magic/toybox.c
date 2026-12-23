@@ -7,8 +7,8 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 angle; // of a burst: the outer radius
-    s16 spin;  // of a burst: the inner radius
+    s16 angle; // of the dust: the outer radius of the ring it starts in, of the stars: the middle one
+    s16 spin;  // of the dust: the inner radius, of the stars: half the width of the ring
     s16 yaw;
     s16 size;
     s16 growth; // of a burst: its speed

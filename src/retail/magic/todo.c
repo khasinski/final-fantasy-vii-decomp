@@ -4,15 +4,15 @@
 #define PUFF_COUNT 444
 
 // The pad of a puff is its scale.
-// Of the attack: the box the puffs rise in. Each frame draws 4 puffs of the pool.
+// Of the attack: the box the puffs appear in. Each frame draws 4 puffs of the pool.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 radius;
     s16 width;
-    s16 rise;
     s16 height;
+    s16 pad12;
     s16 scale;
     s16 pad16;
     s16 target; // of a page of puffs: its first
@@ -68,7 +68,7 @@ void MagicUpdateSmoke(void) {
         for (i = 0; i < 4; i++) {
             scale = rand() % 4096 + 2048;
             g_MagicPuffs[puff].vx = effect->pos.vx + rand() % effect->width - effect->radius;
-            g_MagicPuffs[puff].vy = -(rand() % effect->rise);
+            g_MagicPuffs[puff].vy = -(rand() % effect->height);
             g_MagicPuffs[puff].vz = effect->pos.vz + rand() % effect->width - effect->radius;
             g_MagicPuffs[puff].pad = (effect->scale * scale) >> 12;
             if (++puff >= PUFF_COUNT) {
@@ -97,7 +97,7 @@ void MagicSpawnSmoke(s32 target, s32 caster) {
     }
     effect->radius = radius;
     effect->width = radius * 2;
-    effect->rise = -(effect->pos.vy << 1);
+    effect->height = -(effect->pos.vy << 1);
     effect->scale = (radius << 12) / 450;
     effect->target = target;
 }

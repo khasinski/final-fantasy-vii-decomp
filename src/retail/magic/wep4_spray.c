@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep4.h"
 
-// Dust sprayed from two bones on each side of the caster, and along the ground.
+// Dust sprayed from two bones on each side of the caster, and down to the ground before it.
 extern MagicSprayParticle g_MagicSpray[SPRAY_COUNT][SPRAY_SIZE];
 extern SpriteRenderDesc g_MagicLeftDust;
 extern SpriteRenderDesc g_MagicRightDust;
@@ -188,7 +188,7 @@ void MagicSprayRight(void) {
     effect->frame++;
 }
 
-// From the middle to both sides along the ground
+// Falls from the height of the caster to the ground and spreads to both sides.
 void MagicSprayGround(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     MagicSprayParticle* particles = g_MagicSpray[effect->index];
