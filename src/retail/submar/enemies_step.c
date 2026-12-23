@@ -75,8 +75,8 @@ void SubUpdateEnemies(void) {
             from += turn;
             SUB_WRAP_ANGLE(from);
             enemy->rot.vy = from;
-            angleY = &SUB_SINCOS(enemy->rot.vy);
-            angleX = &SUB_SINCOS(enemy->rot.vx);
+            angleY = &SUB_ANGLE(enemy->rot.vy);
+            angleX = &SUB_ANGLE(enemy->rot.vx);
             value = angleX->cosine;
             side = value * angleY->sine;
             cosine = angleY->cosine;

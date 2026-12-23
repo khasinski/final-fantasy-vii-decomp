@@ -350,7 +350,7 @@ typedef struct {
     s16 cosine;
 } SubSinCos;
 
-#define SUB_SINCOS(angle) (((SubSinCos*)g_SubSinCos)[((angle) + 0x1000) & 0xFFF])
+#define SUB_ANGLE(angle) (((SubSinCos*)g_SubSinCos)[((angle) + 0x1000) & 0xFFF])
 
 // Files.
 extern SubFile g_SubSoundFiles[2];
