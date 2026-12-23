@@ -4,7 +4,6 @@
 
 extern s32 g_MrainMeteorHaloModel[];
 extern s32 g_MrainMeteorModel[];
-extern s32 g_BattleShadowModel[];
 extern SpriteAnim g_MrainBurstAnim;
 
 ModelRenderDesc g_MagicMeteorHalo = {g_MrainMeteorHaloModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};

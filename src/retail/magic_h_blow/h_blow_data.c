@@ -9,7 +9,6 @@ typedef struct MagicThrownWork MagicThrownWork; // of h_blow_smoke.c
 extern s32 g_HBlowBurstModel[];
 extern s32 g_HBlowRingModel[];
 extern SpriteAnim g_MagicSmokeFrames;
-extern s32 g_BattleShadowModel[];
 
 ModelRenderDesc g_MagicBurst = {
     g_HBlowBurstModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
