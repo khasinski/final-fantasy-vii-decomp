@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "club2.h"
 
+// A spinning club flies along its ray, and bursts into a ring at the end or near the ground.
 void MagicDrawClub(void) {
     MagicClubEffect* effect = &CLUB_EFFECTS[g_BattleEffectCursor];
     MagicClubEffect* ring;
@@ -21,9 +22,9 @@ void MagicDrawClub(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     CLUB_MODEL->model = g_MagicClubModels[effect->velocity.pad];
-    CLUB_MODEL->color = 128;
     CLUB_MODEL->flags = 0;
     CLUB_MODEL->uvOffset = 0;
+    CLUB_MODEL->color = 128;
     CLUB_MODEL->tpage = 0x20;
     CLUB_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(CLUB_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);

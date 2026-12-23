@@ -36,16 +36,16 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   in its initialised descriptor have no reference from code to confirm them. `spark_thread.c` (spark) needs
   `RotAverage3`, which has the same problem, and still differs in the order of a few stores.
   These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c`, `tornado.c`,
-  `trail.c` (night, tifa, wep3, lgirl), `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
-  `night_soul.c` (night), `matra_missile.c` (matra), `lamu_discharge.c` (lamu) and
-  `club2_club.c` (club2; one load comes too late).
+  `trail.c` (night, tifa, wep3, lgirl), `wrap_cylinder.c`,
+  `night_soul.c` (night), `matra_missile.c` (matra), `lamu_discharge.c` (lamu) and `odin2_halves_update.c` (odin2; one
+  instruction sits in the slot of a branch where the original has a `nop`, and the unit needs `BattleModelDeactivate`).
 - `retail/magic/`, functions that are written but do not give the original bytes yet. None of them is in `effects.txt`.
   Most differ in the registers or the order of a few instructions:
-  `aeroga_wind`, `atomic_light`, `awa_stream`, `berserk_sprites`, `bioga1_dome`, `brizag2_flare`,
+  `aeroga_wind`, `berserk_sprites`, `bioga1_dome`, `brizag2_flare`,
   `brizag2_spike_fade`, `daisenp_wind`, `debucho_ring`, `dive_attack`, `gaisei_find_vertices`,
   `gaishu_glow`, `graviga1_streak`, `h_blow_smoke`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
   `ito_lines`, `kona_ring`, `kyogiri_cut`, `mizufuki_drop`, `mod_puffs`, `model_prims_height`, `model_prims_mirror`,
-  `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
+  `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
   `siva_release`, `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
   `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
   `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).
