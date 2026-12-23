@@ -107,13 +107,13 @@ void CondorLoadStageAssets(s32 x, s32 y, s32 unused) {
     SetGeomScreen(g_CondorCurZ);
     SetRotMatrix(&g_CondorViewMatrix);
     SetTransMatrix(&g_CondorViewMatrix);
-    g_CondorMapAngle.vx = 0x46;
-    g_CondorMapAngle.vy = 0;
-    g_CondorMapAngle.vz = 0;
+    g_CondorViewAngle.vx = 0x46;
+    g_CondorViewAngle.vy = 0;
+    g_CondorViewAngle.vz = 0;
     g_CondorBgTrans.vx = 0;
     g_CondorBgTrans.vy = 0;
     g_CondorBgTrans.vz = 0;
-    RotMatrix(&g_CondorMapAngle, &g_CondorMapMatrix);
+    RotMatrix(&g_CondorViewAngle, &g_CondorMapMatrix);
     TransMatrix(&g_CondorMapMatrix, &g_CondorBgTrans);
     MulMatrix2(&g_CondorMapMatrix, &g_CondorViewMatrix);
     SetRotMatrix(&g_CondorViewMatrix);

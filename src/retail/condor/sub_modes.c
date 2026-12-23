@@ -317,10 +317,10 @@ void CondorUpdateSubMode(void) {
         break;
     }
     case 7:
-        CondorUpdatePlacement();
+        CondorUpdateRing();
         break;
     case 8:
-        CondorUpdateRotateAim();
+        CondorUpdatePlaceAim();
         break;
     case 9:
         CondorUpdatePause();
@@ -365,7 +365,7 @@ void CondorUpdateSubMode(void) {
         CondorHandlePauseRedraw();
         break;
     case 16:
-        CondorUpdatePlaceAim();
+        CondorUpdateRotateAim();
         break;
     case 17:
         g_CondorBannerY += 4;

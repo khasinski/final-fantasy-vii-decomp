@@ -71,7 +71,7 @@ typedef struct {
     /* 0x41 */ u8 owner;
     /* 0x42 */ u8 lastHitDir;
     /* 0x43 */ u8 unitClass;
-    /* 0x44 */ s32 weapon; // that it throws in a duel, 0xFF for none
+    /* 0x44 */ s32 weapon; // the place of the mark of its blow in a duel, 0xFF for none
     /* 0x48 */ SVECTOR pos;  // on the map
     /* 0x50 */ SVECTOR view; // from the middle of the map
     /* 0x58 */ SVECTOR vel;
@@ -314,7 +314,11 @@ extern u32 g_CondorImage[]; // where texts are put together
 extern RECT g_CondorUploadRect;
 extern u32 g_CondorFundsImage[];
 extern RECT g_CondorPortraitRect;
+#ifdef RETAIL_JP // the first version uploads the names with the common rectangle
+#define g_CondorNameRect g_CondorUploadRect
+#else
 extern RECT g_CondorNameRect;
+#endif
 extern s16 g_CondorHpTextX; // moves short numbers to the middle
 extern s16 g_CondorAttackTextX;
 extern s16 g_CondorUploadHpFlag;
@@ -326,7 +330,6 @@ extern SVECTOR g_CondorPrevPos;
 extern SVECTOR g_CondorPrevView;
 extern MATRIX g_CondorViewMatrix;
 extern MATRIX g_CondorMapMatrix;
-extern SVECTOR g_CondorMapAngle;
 extern VECTOR g_CondorBgTrans;
 extern u8 g_CondorUnitTops[24]; // by the kind of unit, where the arrow over it stands
 extern CondorHit g_CondorHits[];
@@ -535,7 +538,7 @@ s16 CondorHitEnemies(CondorUnit* weapon);
 s16 CondorHitAllies(CondorUnit* weapon);
 s32 CondorAddExplosion(CondorUnit* unit);
 s16 CondorSpawnProjectile(CondorUnit* unit, s16 type);
-s16 CondorSpawnMark(CondorUnit* owner, u8 type);
+s16 CondorSpawnMark(CondorUnit* owner, s16 type);
 s32 CondorRefreshUnitUi(void);
 void CondorSwapFrame(void);
 s32 CondorPollInput(MATRIX* view, MATRIX* map);
@@ -569,7 +572,7 @@ void CondorFileLoaded(void);
 s16 CondorFindNeighborNav(CondorUnit* unit);
 void CondorStepAutoCursor(void);
 void CondorEndMeleeDuel(s32 index, s32 other);
-void CondorUpdatePlacement(void);
+void CondorUpdateRing(void);
 void CondorUpdatePlaceAim(void);
 void CondorUpdateRotateAim(void);
 void CondorUpdateShooterUnit(CondorUnit* unit);

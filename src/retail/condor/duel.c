@@ -66,7 +66,7 @@ s16 CondorDuel(s32 index, s32 other) {
         unit->duelStep = 2;
         CondorPlayAttackSound(unit);
         unit->weapon = 0xFF;
-        slot = CondorSpawnProjectile(unit, unit->type);
+        slot = CondorSpawnMark(unit, unit->type);
         if (slot != -1) {
             unit->weapon = slot;
             weapon = &g_CondorUnits[slot];

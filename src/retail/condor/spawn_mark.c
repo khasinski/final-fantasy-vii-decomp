@@ -3,7 +3,7 @@
 
 // Shows something, such as the mark of a blow, where a unit is. The result is the number of its
 // unit, -1 when there is no place for one.
-s16 CondorSpawnMark(CondorUnit* owner, u8 type) {
+s16 CondorSpawnMark(CondorUnit* owner, s16 type) {
     u16 slot;
     CondorPoint point;
     CondorUnit* unit;
