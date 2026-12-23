@@ -877,6 +877,7 @@ src/retail/snobo/tmd.c
 src/retail/snobo/prop_balloon.c
 src/retail/snobo/prop_walker.c
 src/retail/snobo/prop_falling.c
+src/retail/snobo/prop_falling_word.c 0x800DBEA4 JP=0x800DEA70 PAL,PAL_FR,PAL_ES=0x800D3EA0 PAL_DE=0x800D3ECC
 src/retail/snobo/draw.c
 src/retail/snobo/camera.c
 src/retail/snobo2/track.c
