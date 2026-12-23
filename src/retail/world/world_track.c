@@ -1,26 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
-
-#define CHUNK_SHIFT 13
-
-typedef struct WorldTriangle {
-    u8 vertices[3];
-    u8 ground; // terrain in the low 5 bits, script above
-    u8 uvs[6];
-    u8 texture;
-    u8 flags;
-} WorldTriangle; // size: 0xC
-
-typedef struct WorldChunk {
-    /* 0x00 */ struct WorldChunk* next;
-    /* 0x04 */ WorldTriangle* triangles;
-    /* 0x08 */ SVECTOR* vertices;
-    /* 0x0C */ SVECTOR* normals;
-    /* 0x10 */ s16 x;
-    /* 0x12 */ s16 z;
-    /* 0x14 */ s16 numTriangles;
-    /* 0x16 */ s16 numVertices;
-} WorldChunk; // size: 0x18
+#include "world_chunk.h"
 
 typedef struct {
     WorldChunk* chunk;
@@ -65,23 +44,16 @@ extern s16 g_WorldTrackNextZ;
 extern SVECTOR g_WorldTrackNextPosition;
 extern WorldTriangle* g_WorldTrackLastTriangle;
 
-s32 WmGetModelIdFromActiveEntity(void);
 s32 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
 void WmSetActiveEntityDirectionAndRot(s16 direction);
-void WmRotateVectorByYAngle(SVECTOR* vector, s16 angle);
 void WmMoveActiveEntity(s16 x, s16 z);
 void WorldTrackArrive(s32 index);
 void WmSetControls(s32 enabled);
-void WmFadeOut(s32 type, s32 speed);
 void WmSetActiveEntityPos(VECTOR* position);
 s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point);
-void WmDebugError(s32 code);
 void RegisterChunk(WorldChunk* chunk);
-s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle* last, s16* height,
-                      WorldTriangle** triangle, s16* ground, u8 model);
 void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center);
 
-#define DISTANCE(a, b) ((a) - (b) > 0 ? (a) - (b) : (b) - (a))
 // Distance between a position and the middle of an edge, along one axis
 #define EDGE_DISTANCE(a, b, axis, chunkAxis)                                                                           \
     DISTANCE(position.axis - ((vertices[a].axis + vertices[b].axis) >> 1),                                             \

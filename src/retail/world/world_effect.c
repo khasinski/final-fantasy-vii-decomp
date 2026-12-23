@@ -87,6 +87,7 @@ void WorldEffectStart(WorldActor* actor, s32 effect) {
         EMITTER->offset.vz = 500;
         WorldSpriteCreate(actor->angle, 0, 58, 0);
         break;
+#ifndef RETAIL_JP // added after the first release
     case 6:
         EMITTER->speed.vy = 50;
         EMITTER->angle = 0;
@@ -94,5 +95,6 @@ void WorldEffectStart(WorldActor* actor, s32 effect) {
         frame = &g_WorldSpriteFrames[g_WorldSpriteKinds[7].frame];
         frame->width = frame->height = 16;
         break;
+#endif
     }
 }

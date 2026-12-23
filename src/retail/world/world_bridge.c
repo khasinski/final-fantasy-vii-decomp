@@ -6,7 +6,6 @@
 #define BRIDGE_LENGTH 3500
 #define NUM_BRIDGE_VERTICES 12
 #define CHUNK_VERTICES ((SVECTOR*)0x1F800000) // of the chunk that is being drawn
-#define DISTANCE(a, b) ((a) - (b) > 0 ? (a) - (b) : (b) - (a))
 
 typedef struct {
     /* 0x0 */ s16 x;
@@ -22,9 +21,6 @@ extern s32 g_WorldBridgePushZ;
 
 WorldBridge* WorldBridgeFind(s16 chunkX, s16 chunkZ);
 s32 WorldBridgeIsBlocked(void);
-s16 WmGetRotFromVector(s32 x, s32 z);
-void WmRotateVectorByYAngle(SVECTOR* vector, s16 angle);
-void WmExtractLoopCoordsTopBottomParts(VECTOR* position, SVECTOR* inChunk, s16* chunkX, s16* chunkZ);
 
 // Swings the vertices of a rope bridge and the player who walks on it
 void WorldBridgeSwing(s16 chunkX, s16 chunkZ) {
