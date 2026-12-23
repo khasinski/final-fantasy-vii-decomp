@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern TifaDebrisEffect g_BattleEffectSlots[];
 extern s32* g_MagicDebrisModels[];
 
 #define SHADOW_SHRINK_FRAMES 4 // at the end
@@ -17,7 +16,7 @@ void MagicDrawDebrisRock(void) {
     MATRIX mat;
     MATRIX shadowMat;
     VECTOR scale;
-    TifaDebrisEffect* effect = CURRENT_EFFECT;
+    TifaDebrisEffect* effect = &CURRENT_EFFECT->rock;
     u32 limit;
     s32 s;
 

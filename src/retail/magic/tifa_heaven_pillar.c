@@ -1,21 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos; // pad: the height
-    s16 scale;
-    s16 scaleVel;
-    s16 rotY;
-    s16 rotYVel;
-    s16 pad14[2];
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaHeavenEffect;
-
-extern TifaHeavenEffect g_BattleEffectSlots[];
 extern s32 g_MagicHeavenRingModel[];
 extern s32 g_MagicHeavenPillarModel[];
 
@@ -24,7 +9,7 @@ void MagicDrawHeavenRing(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    TifaHeavenEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
 
     rot.vx = 0;
     rot.vy = effect->rotY;
@@ -61,7 +46,7 @@ void MagicDrawHeavenPillar(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    TifaHeavenEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
 
     rot.vx = 0;
     rot.vy = effect->rotY;

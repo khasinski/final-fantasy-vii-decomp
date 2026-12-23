@@ -33,7 +33,7 @@ void MagicTifaThrowTarget(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = CURRENT_EFFECT;
+    effect = &CURRENT_EFFECT->target;
     if (effect->frame == 0) {
         SAVE_TARGET(effect->target);
         g_BattleModels[effect->target].rootRot.vy = g_BattleModels[effect->target].defaultRotY;

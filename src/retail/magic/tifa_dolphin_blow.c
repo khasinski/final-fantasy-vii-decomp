@@ -1,68 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 size;
-    s16 pad0E[3];
-    s16 target;
-    s16 pad16[5];
-} TifaBlowSequence;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    s16 accelY;
-    s16 scale;
-    s16 pad16;
-    s16 rotX;
-    s16 rotXVel;
-    s16 duration;
-    s16 fadeStart;
-} TifaBlowDolphin;
-
-// One of the two parts of the splash
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 scaleVel;
-    s16 scaleY;
-    s16 scaleYVel;
-    s16 pad14[2];
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaBlowSplash;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C;
-    s16 velY;
-    s16 pad10;
-    s16 accelY;
-    s16 scale;
-    s16 pad16[3];
-    s16 duration;
-    s16 delay;
-} TifaBlowPuff;
-
-typedef union {
-    TifaBlowSequence sequence;
-    TifaBlowDolphin dolphin;
-    TifaBlowSplash splash;
-    TifaBlowPuff puff;
-} TifaBlowEffect;
-
 // Everything is as large as Tifa, within limits.
 #define DOLPHIN_MIN_SIZE 0x100
 #define DOLPHIN_MAX_SIZE 1600
@@ -71,7 +9,6 @@ typedef union {
 #define DOLPHIN_POSES 13
 #define FLASH_COUNT 6
 
-extern TifaBlowEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicRiseSpark;
 extern s32 g_MagicSplashColumnModel[];
 extern s32 g_MagicSplashCrownModel[];
@@ -243,8 +180,8 @@ void MagicDrawDolphin(void) {
 // Dolphin Blow: the dolphin leaps out of the ground behind Tifa, puffs rise around it and flashes mark the hit.
 // Every spawn works out its distance behind Tifa again; with one shared value the registers differ.
 void MagicTifaDolphinBlow(void) {
-    TifaBlowEffect* effect;
-    TifaBlowEffect* spawned;
+    TifaEffect* effect;
+    TifaEffect* spawned;
     s32 size;
     s32 dist;
     s32 radius;
@@ -258,7 +195,7 @@ void MagicTifaDolphinBlow(void) {
     }
     effect = CURRENT_EFFECT;
     BattleGetPartPosition(g_MagicCaster, TIFA_BODY, &g_MagicCasterPos);
-    if (effect->sequence.frame == 10) {
+    if (effect->hit.frame == 10) {
         size = g_BattleModels[g_MagicCaster].collisionRadius + 50;
         i = g_BattleModels[g_MagicCaster].rootRot.vy;
         if (size > DOLPHIN_MAX_SIZE) {
@@ -267,7 +204,7 @@ void MagicTifaDolphinBlow(void) {
         if (size < DOLPHIN_MIN_SIZE) {
             size = DOLPHIN_MIN_SIZE;
         }
-        effect->sequence.size = size;
+        effect->hit.scale = size;
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDolphin)];
         dist = -(size * 300 / 256);
         spawned->dolphin.pos.vx = g_MagicCasterPos.vx + ((dist * rsin(i)) >> 12);
@@ -302,7 +239,7 @@ void MagicTifaDolphinBlow(void) {
         spawned->splash.fadeStart = 14;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x196);
     }
-    if (effect->sequence.frame >= 10 && effect->sequence.frame < 14) {
+    if (effect->hit.frame >= 10 && effect->hit.frame < 14) {
         size = g_BattleModels[g_MagicCaster].collisionRadius;
         i = g_BattleModels[g_MagicCaster].rootRot.vy;
         if (size > SPRAY_MAX_SIZE) {
@@ -311,7 +248,7 @@ void MagicTifaDolphinBlow(void) {
         if (size < DOLPHIN_MIN_SIZE) {
             size = DOLPHIN_MIN_SIZE;
         }
-        dist = -(effect->sequence.size * 300 / 256);
+        dist = -(effect->hit.scale * 300 / 256);
         g_MagicBurstPos.vx = g_MagicCasterPos.vx + ((dist * rsin(i)) >> 12);
         g_MagicBurstPos.vz = g_MagicCasterPos.vz + ((dist * rcos(i)) >> 12);
         radius = size * 580 / 256;
@@ -331,30 +268,30 @@ void MagicTifaDolphinBlow(void) {
             spawned->puff.delay = rand() % 4;
         }
     }
-    if (effect->sequence.frame >= g_MagicFlashFrames[0] &&
-        effect->sequence.frame <= g_MagicFlashFrames[FLASH_COUNT - 1]) {
-        BattleGetPartPosition(effect->sequence.target, g_BattleModels[effect->sequence.target].boneIndices[0],
+    if (effect->hit.frame >= g_MagicFlashFrames[0] &&
+        effect->hit.frame <= g_MagicFlashFrames[FLASH_COUNT - 1]) {
+        BattleGetPartPosition(effect->hit.target, g_BattleModels[effect->hit.target].boneIndices[0],
                               &g_MagicBurstPos);
         for (i = 0; i < FLASH_COUNT; i++) {
-            if (effect->sequence.frame == g_MagicFlashFrames[i]) {
+            if (effect->hit.frame == g_MagicFlashFrames[i]) {
                 spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
-                spawned->sequence.pos.vx = g_MagicBurstPos.vx + rand() % 500 - 250;
-                spawned->sequence.pos.vy = g_MagicFlashHeights[i];
-                spawned->sequence.pos.vz = g_MagicBurstPos.vz + rand() % 500 - 250;
+                spawned->hit.pos.vx = g_MagicBurstPos.vx + rand() % 500 - 250;
+                spawned->hit.pos.vy = g_MagicFlashHeights[i];
+                spawned->hit.pos.vz = g_MagicBurstPos.vz + rand() % 500 - 250;
                 size = rand() % 0x400 + 0xD00;
-                spawned->sequence.size = (size * 0x999) >> 12;
+                spawned->hit.scale = (size * 0x999) >> 12;
             }
         }
     }
-    if (effect->sequence.frame == 10 || effect->sequence.frame == 16) {
+    if (effect->hit.frame == 10 || effect->hit.frame == 16) {
         BattleSpawnPartFlickerEffect(g_MagicCaster);
         MagicSpawnFootSparkles(1);
     }
-    if (effect->sequence.frame == 11) {
-        BattleQueueTargetImpact(effect->sequence.target);
+    if (effect->hit.frame == 11) {
+        BattleQueueTargetImpact(effect->hit.target);
     }
-    if (effect->sequence.frame >= 23) {
-        effect->sequence.startFrame = EFFECT_DONE;
+    if (effect->hit.frame >= 23) {
+        effect->hit.startFrame = EFFECT_DONE;
     }
-    effect->sequence.frame++;
+    effect->hit.frame++;
 }
