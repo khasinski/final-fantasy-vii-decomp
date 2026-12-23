@@ -23,7 +23,7 @@ typedef struct {
 extern MagicAvalancheEffect g_BattleEffectSlots[];
 extern s16 g_MagicSide; // 1, or -1 when the targets are on the other side
 
-void MagicSortShards(void);
+s32 MagicSortShards(void);
 void MagicDropShards(void);
 void MagicDrawIce(void);
 void MagicDrawSnow(void);

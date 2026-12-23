@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// nadare 0x19cc: a copy of the frame is missing
 #include "nadare.h"
 
 extern VECTOR g_MagicWaveScale;
@@ -12,7 +11,6 @@ void MagicDrawWave(void) {
     MATRIX unused;
     SVECTOR unusedAngles;
     SVECTOR angles;
-    SVECTOR unusedOffset;
     MagicAvalancheEffect* effect = CURRENT_EFFECT;
     MagicAvalancheEffect* snow;
     s16 i;
@@ -27,7 +25,7 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicWave.color = effect->frame < 42 ? 0x80 : (WAVE_FRAMES - effect->frame) * 0x10;
+    g_MagicWave.color = effect->frame >= 42 ? (WAVE_FRAMES - effect->frame) << 4 : 0x80;
     g_MagicWave.flags = g_MagicWave.color != 0x80 ? 8 : 0;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

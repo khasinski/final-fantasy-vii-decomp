@@ -7,7 +7,7 @@ angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_render_target antlion_pit_draw antlion_sink antlion_tick
 aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start
-awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start awa_reset
+awa awa awa_beam awa_reset awa_start awa_stream beam_spark dispatch endpoints_8 flip impact_1000
 ayasii dispatch select kusai
 bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start
 beam select beam_start geometry_272 beam
@@ -167,7 +167,7 @@ mizufuki dispatch flip impact_exact mizufuki mizufuki_spray mizufuki_jet
 mod dispatch_data flip launch mod mod_update
 mrain comet_burst_small dispatch_data geometry select wrap_ring wrap_pillar meteor meteor_rain
 mytyg dispatch select mytyg
-nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_start
+nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_start nadare_wave
 nanntoka dispatch select nanntoka_flash nanntoka_scene nanntoka_start nanntoka_clear nanntoka_copy_screen
 napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
 netsu dispatch flip heat heat_orb heat_wave impact
@@ -212,7 +212,7 @@ scope flip targets view scaled_view scope
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald
 search flip impact_1800 scaled_view search
-seed endpoints_8 flip seed_puff
+seed endpoints_8 flip seed_puff seed_start
 seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start
 sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
