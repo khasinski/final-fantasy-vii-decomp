@@ -21,20 +21,34 @@ extern s32 g_ChocoboFadeSpeed;
 // The next free packet of the frame.
 #define NEXT_PRIM g_ChocoboCurBuf->prims[g_ChocoboPrimCount]
 
+// The labels and icons of the bet menu; the last one is the number of the shown racer.
 const SPRT g_ChocoboBetSprites[] = {
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 14, 14, 0, 0, 0x79A4, 168, 24},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 191, 10, 0, 32, 0x79A4, 80, 24},
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 40, 136, 31, 0x79A4, 64, 10},
+    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 63, 136, 47, 0x79A4, 64, 10},
+    {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 86, 152, 63, 0x79A4, 32, 10},
+    {4 << 24, 0x80, 0x80, 0x80, 0x66, 11, 155, 216, 63, 0x79A4, 32, 13},
+    {4 << 24, 0x80, 0x80, 0x80, 0x66, 295, 48, 216, 47, 0x79A4, 24, 13},
+#else
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 40, 136, 32, 0x79A4, 64, 9},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 63, 136, 48, 0x79A4, 64, 9},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 86, 152, 64, 0x79A4, 32, 9},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 11, 155, 216, 64, 0x79A4, 32, 12},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 295, 48, 216, 48, 0x79A4, 24, 12},
+#endif
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 290, 218, 216, 32, 0x79A4, 32, 12},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 256, 192, 184, 240, 0x79E4, 26, 16},
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+    {4 << 24, 0x80, 0x80, 0x80, 0x66, 276, 10, 80, 32, 0x7AE4, 30, 32},
+#else
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 276, 10, 80, 32, 0x7AE4, 28, 32},
+#endif
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 286, 181, 0, 208, 0x79E4, 20, 24},
 };
 
+// The labels of the result screen.
 const SPRT g_ChocoboResultSprites[] = {
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 11, 155, 216, 64, 0x79A4, 32, 12},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 187, 36, 176, 112, 0x7AA4, 32, 26},
