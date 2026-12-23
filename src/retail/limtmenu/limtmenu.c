@@ -12,7 +12,7 @@
 #define LIMIT_TEXT_SIZE 40
 #define LIMIT_COMMAND_WIDTH 72
 #define LIMIT_LEVEL_X 250
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define LIMIT_TEXT_SIZE 40
 #define LIMIT_COMMAND_WIDTH 48
 #define LIMIT_LEVEL_X 260
@@ -21,8 +21,5 @@
 #define LIMIT_COMMAND_WIDTH 48
 #define LIMIT_LEVEL_X 250
 #endif
-#else
-// The Japanese retail EXEs index every menu label in 12-byte steps, including Limit Level.
-#define MENU_LABEL_SIZE 12
 #endif
 #include "../../PREVIEWS/overlays/limtmenu/limtmenu.c"

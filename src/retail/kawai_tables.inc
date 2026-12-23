@@ -507,5 +507,5 @@ KawaiTables KAWAI_TABLES = {
         {-4012, 700, -428, 0},
         {-4012, 69, -818, 0},
     },
-    (void*)0x801E01F0,
+    (void*)0x801E01F0, // where FIELD loads the texture data of the faces, not used by the minigames
 };

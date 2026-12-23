@@ -7,7 +7,7 @@ u8* str;
 {
     RECT rect;
     u8 c;
-    s32 clutX;
+    s16 clutX;
     s16 ch;
     s16 clutY;
     s16 i;
@@ -101,26 +101,26 @@ u8* str;
                     g_PolyPtr.sprt->x0 = x;
                     g_PolyPtr.sprt->y0 = y - 2;
                     switch (*str - TEXT_BUTTON) {
-                    case 0:
+                    case 0: // circle
                         g_PolyPtr.sprt->u0 = 96;
                         g_PolyPtr.sprt->v0 = 64;
                         break;
-                    case 1:
+                    case 1: // triangle
                         g_PolyPtr.sprt->u0 = 144;
                         g_PolyPtr.sprt->v0 = 64;
                         break;
-                    case 2:
+                    case 2: // square
                         g_PolyPtr.sprt->u0 = 128;
                         g_PolyPtr.sprt->v0 = 64;
                         break;
-                    case 3:
+                    case 3: // cross
                         g_PolyPtr.sprt->u0 = 112;
                         g_PolyPtr.sprt->v0 = 64;
                         break;
                     }
                     g_PolyPtr.sprt->w = 16;
                     g_PolyPtr.sprt->h = 16;
-                    g_PolyPtr.sprt->clut = GetClut(0x100, 0x1EA);
+                    g_PolyPtr.sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 10);
                     AddPrim(g_CurrentOT, g_PolyPtr.sprt++);
                     str++;
 
@@ -179,8 +179,7 @@ u8* str;
             g_PolyPtr.sprt->v0 = v;
             g_PolyPtr.sprt->w = FONT_GLYPH_SIZE;
             g_PolyPtr.sprt->h = FONT_GLYPH_SIZE;
-            // A cast alone lets GCC fold away the signed halfword extension.
-            g_PolyPtr.sprt->clut = GetClut((clutX << 16 >> 16) | MENU_CLUT_X, clutY);
+            g_PolyPtr.sprt->clut = GetClut(clutX + MENU_CLUT_X, clutY);
             AddPrim(g_CurrentOT, g_PolyPtr.sprt++);
 
             if (s_DialogFixedPitch == 0) {
