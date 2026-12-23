@@ -1,13 +1,18 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
-
-#include <libgte.h>
-
-extern SnowPropInit g_SnowCirclerInit;
-extern SnowPropInit g_SnowHovererInit;
+#include "../snobo/tmd.h"
 
 s32 SnowFlyerHit(SnowProp* prop);
 void SnowFlyerLeave(SnowProp* prop);
+void SnowCircler(SnowProp* prop);
+void SnowHoverer(SnowProp* prop);
+
+SnowPropInit g_SnowCirclerInit = {
+    0xF5, 0, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0, 0x60, 0xC0, 0xA0,
+    SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), {0}, 0, {0}, 0, SnowCircler, {0, 0, 0, 32},
+};
+SnowPropInit g_SnowHovererInit = SNOW_PROP(0xF5, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0x60, 0xC0, 0xA0,
+                                           SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowHoverer);
 
 void SnowSpawnCircler(s16 section, SnowKindSpot* spot) {
     SnowProp* prop;
@@ -47,13 +52,13 @@ inline s32 SnowFlyerHit(SnowProp* prop) {
             }
         }
     } else if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->timer = 0;
             prop->init.hitRadius = 0;
             prop->velX = prop->hitVx;
             prop->velZ = prop->hitVz;
             prop->init.update = SnowFlyerLeave;
-            SnowPlaySfx(2, 0x10C, 0);
+            SnowPlaySfx(2, SNOW_SFX_10C, 0);
             return 1;
         }
         prop->timer = 1;

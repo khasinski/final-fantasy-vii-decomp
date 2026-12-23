@@ -3,8 +3,6 @@
 
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 // The length of the first stage, here empty.
 #define FADE_IN_FRAMES 0
 

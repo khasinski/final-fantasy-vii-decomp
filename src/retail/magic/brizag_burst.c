@@ -2,17 +2,7 @@
 #include "brizag.h"
 #include "spad_stack.h"
 
-// A face that flies off along its normal.
-typedef struct {
-    s16 offset[3];
-    s16 pad6;
-    s16 velocity[3];
-    s16 padE;
-    s16 drag[3];
-    s16 pad16;
-} MagicShard;
-
-extern MagicShard g_MagicShards[];
+extern MagicBurstShard g_MagicShards[];
 
 // The first 128 faces are wound the other way.
 void* MagicInitBurstFaces(MagicIceWork* work, u8* vertices, s32* list) {

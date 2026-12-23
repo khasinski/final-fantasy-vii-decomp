@@ -3,12 +3,6 @@
 
 #define BEAMS 3
 
-void MagicDrawMuzzle(void);
-void MagicDrawBeam(void);
-void MagicDrawIce(void);
-void MagicDrawWind(void);
-void MagicDrawImpactExact(void);
-
 // Shoots three spiralling beams per frame at the target, then freezes it.
 void MagicUpdatePath(void) {
     MagicFreezeEffect* effect = CURRENT_EFFECT;

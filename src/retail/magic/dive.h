@@ -16,8 +16,6 @@ typedef struct {
     s16 caster;
 } MagicDiveEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicDiveEffect g_BattleEffectSlots[];
 
 void MagicUpdateDives(void);

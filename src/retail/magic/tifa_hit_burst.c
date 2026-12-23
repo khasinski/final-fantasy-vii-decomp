@@ -4,7 +4,7 @@
 // Discs that fly from a hit in all directions and become smaller.
 void MagicDrawHitSparks(void) {
     TifaDrawCtx* ctx = TIFA_CTX;
-    TifaSparkEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].sparks;
+    TifaSparkEffect* effect = &CURRENT_EFFECT->sparks;
     s32 i;
     s32 j;
     s32 size;
@@ -75,7 +75,7 @@ void MagicDrawHitRay(void) {
     MATRIX matrix;
     long p;
     long flag;
-    TifaRayEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].ray;
+    TifaRayEffect* effect = &CURRENT_EFFECT->ray;
     POLY_G3* prim;
     s32 otz;
     s32 length;

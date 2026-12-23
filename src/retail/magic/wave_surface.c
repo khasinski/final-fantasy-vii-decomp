@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
+#include "effect.h"
 #include <libgpu.h>
 #include <psxsdk/inline_c.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
 
 #define WAVE_ROWS 16
 #define WAVE_COLUMNS 16
@@ -21,7 +19,6 @@ extern s16 g_MagicWaveDirection; // 1 or -1 along z
 extern s16 g_MagicWaveLevel;     // brightness, 128 draws opaque
 extern s16 g_MagicWaveSpeed;
 extern s16 g_MagicSineTable[4096];
-extern POLY_FT4* g_MagicPrimBuffer;
 
 // Mirrors a pair of texture coordinates within a 256-texel page, keeping 0 and 255
 // at the edges.

@@ -1,4 +1,11 @@
 # GTE projection and DMA packet insertion shared by JET and HIGHWAY.
+#
+# The routines that use these macros were written in assembly. They count with the trapping "add", "addi" and "sub",
+# which gcc never emits for C, build masks in $at in the middle of a function, reload the same constants for every
+# packet and leave delay slots empty that gcc would fill. They have no stack frame.
+# The short projection routines look like the SDK macros, but they stand between the others in one file.
+#
+# $a0 = model data, $a1 = packet, $a2 = ordering table or one slot of it, $v0 = result: the next free packet.
 
 # Load three SVECTORs into V0, V1 and V2.
 .macro LoadTriangle

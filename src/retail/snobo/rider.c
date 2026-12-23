@@ -2,6 +2,7 @@
 
 #include "rider.h"
 #include "tmd.h"
+#include <gtemac.h>
 #include <inline_o.h>
 
 #ifdef SNOW_SECOND_COURSE
@@ -10,15 +11,106 @@
 #define SNOW_SHADOW_MODEL 0x110
 #endif
 
-typedef void (*SnowRiderState)(SnowRider* rider, s32 init, SnowRiderWork* work);
+// Takes the rider, a flag for the first frame and the work area. Few states need all of them.
+typedef void (*SnowRiderState)();
 
-extern SnowRiderState g_SnowRiderStates[];
 extern MATRIX g_SnowModelMatrix;
 extern u8 g_SnowShadowVisible;
-extern s16 g_SnowShadowHeights[]; // how high the rider jumps before the shadow shows, by state
 #ifdef SNOW_VARIABLE_POSE
 extern SnowScriptData g_SnowRiderScripts[];
 #endif
+
+void SnowStateScript();
+void SnowStateIdle();
+void SnowStatePush();
+void SnowStateJump();
+void SnowStateTrick();
+void SnowStateTumble();
+void SnowStateCrash();
+void SnowStateFall();
+void SnowStateDown();
+void SnowStateReady();
+void SnowStateTurnLeft();
+void SnowStateTurnRight();
+void SnowStateHold();
+void SnowStateCrouch();
+void SnowStateSpinLeft();
+void SnowStateSpinRight();
+#ifdef SNOW_SECOND_COURSE
+void SnowStateStopped();
+void SnowStateTurnToStop();
+#else
+void SnowStateNone();
+#endif
+
+SnowRiderState g_SnowRiderStates[SNOW_STATE_COUNT] = {
+#ifdef SNOW_SECOND_COURSE
+    SnowStateStopped,
+#else
+    SnowStateScript,
+#endif
+    SnowStateIdle,
+    SnowStatePush,
+    SnowStateJump,
+    SnowStateJump,
+    SnowStateJump,
+    SnowStateTrick,
+    SnowStateIdle,
+    SnowStateTumble,
+    SnowStateTumble,
+    SnowStateCrash,
+    SnowStateFall,
+    SnowStateCrash,
+    SnowStateDown,
+    SnowStateCrash,
+    SnowStateDown,
+    SnowStateReady,
+    SnowStateTurnLeft,
+    SnowStateTurnRight,
+    SnowStateHold,
+    SnowStateHold,
+    SnowStateHold,
+    SnowStateCrouch,
+    SnowStateSpinLeft,
+    SnowStateSpinRight,
+    SnowStateHold,
+    SnowStateScript,
+#ifdef SNOW_SECOND_COURSE
+    SnowStateStopped,
+    SnowStateTurnToStop,
+    SnowStateStopped,
+    SnowStateStopped,
+    SnowStateStopped,
+#else
+    SnowStateScript,
+    SnowStateNone,
+    SnowStateScript,
+    SnowStateScript,
+    SnowStateScript,
+#endif
+};
+
+// How high the rider jumps before the shadow shows, or 0 for a state without a shadow.
+s16 g_SnowShadowHeights[SNOW_STATE_COUNT] = {
+    [SNOW_STATE_IDLE] = 32,
+    [SNOW_STATE_PUSH] = 32,
+    [SNOW_STATE_JUMP] = 4,
+    [SNOW_STATE_JUMP_RIGHT] = 4,
+    [SNOW_STATE_JUMP_LEFT] = 4,
+    [SNOW_STATE_TRICK] = 4,
+    [SNOW_STATE_LANDED] = 64,
+    [SNOW_STATE_TUMBLE_LEFT] = 64,
+    [SNOW_STATE_TUMBLE_RIGHT] = 64,
+    [SNOW_STATE_CRASH] = 4,
+    [SNOW_STATE_FALL] = 64,
+    [SNOW_STATE_CRASH_BACK] = 4,
+    [SNOW_STATE_CRASH_FAST] = 4,
+    [SNOW_STATE_TURN_LEFT] = 64,
+    [SNOW_STATE_TURN_RIGHT] = 64,
+    [SNOW_STATE_CROUCH] = 64,
+    [SNOW_STATE_SPIN_LEFT] = 64,
+    [SNOW_STATE_SPIN_RIGHT] = 64,
+};
 
 void SnowUpdateSlideSfx(SnowRider* rider);
 void SnowDrawRiderModel(MATRIX* matrix, MATRIX* camera);
@@ -78,9 +170,6 @@ void SnowDrawRider(SVECTOR* position, SnowRiderWork* work, s32 update, s32 shado
 void SnowDrawPlayerShadow(SnowRiderWork* work) {
     s16 h;
     s16 minH;
-    u16* sc;
-    s16 sinVal;
-    s16 cosVal;
     SnowTmdQueueItem* item;
     MATRIX* mat;
 
@@ -102,41 +191,17 @@ void SnowDrawPlayerShadow(SnowRiderWork* work) {
 
     mat = &work->matrix;
     RotMatrixYXZ(&g_SnowRider.targetTilt, mat);
-    sc = g_SnowSinCos[g_SnowRider.heading & 0xFFF];
-    sinVal = sc[SNOW_SIN];
-    cosVal = sc[SNOW_COS];
-    work->matrix.m[0][1] = 0;
-    work->matrix.m[1][0] = 0;
-    work->matrix.m[1][1] = 0x1000;
-    work->matrix.m[1][2] = 0;
-    work->matrix.m[2][1] = 0;
-    work->matrix.m[0][2] = sinVal;
-    work->matrix.m[0][0] = cosVal;
-    work->matrix.m[2][0] = -sinVal;
-    work->matrix.m[2][2] = cosVal;
+    SnowYawMatrix(g_SnowRider.heading, &work->matrix);
     work->matrix.t[0] = g_SnowRider.matrix.t[0];
     work->matrix.t[1] = (g_SnowRider.ground >> 12) - g_SnowCamPos.y;
     work->matrix.t[2] = g_SnowRider.matrix.t[2];
 
-    gte_SetRotMatrix(&g_SnowCamMat);
-    gte_ldclmv(&mat->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&mat->m[0][0]);
-    gte_ldclmv(&work->matrix.m[0][1]);
-    gte_rtir();
-    gte_stclmv(&work->matrix.m[0][1]);
-    gte_ldclmv(&work->matrix.m[0][2]);
-    gte_rtir();
-    gte_stclmv(&work->matrix.m[0][2]);
-    gte_SetTransMatrix(&g_SnowCamMat);
-    gte_ldlv0(&work->matrix.t[0]);
-    gte_rt();
-    gte_stlvl(&work->matrix.t[0]);
+    gte_CompMatrix(&g_SnowCamMat, mat, &work->matrix);
 
     item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
     item->mat = work->matrix;
     item->objIdx = SNOW_SHADOW_MODEL;
-    item->drawMode = 3;
-    item->xformMode = 0;
+    item->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
+    item->xformMode = SNOW_XFORM_FULL;
     item->flags = 2;
 }

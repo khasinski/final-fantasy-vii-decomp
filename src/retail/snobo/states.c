@@ -2,56 +2,25 @@
 #include <game.h>
 #include <akao.h>
 #include "region.h"
-#include "tile.h"
+#include "run.h"
 #include <libgpu.h>
 
-#define SNOW_SCRATCH ((void*)0x1F800000)
-#define SNOW_PAD_START 0x800
-#define SNOW_PAD_L1 4
-#define SNOW_PAD_CROSS 0x40
-#define SNOW_SEGMENT_GOAL 0x80
-#define SNOW_STATE_START 0x10
 #define SNOW_INTRO_FRAMES 256
 
-typedef struct {
-    /* 0x00 */ s32 timer;
-    /* 0x04 */ s32 level;
-} SnowFade;
-
-typedef struct {
-    s16 values[8];
-} SnowCamPreset;
-
-extern SnowFade g_SnowFade;
-#ifdef SNOW_PAL
-extern u8 g_SnowFinishDone;
-#endif
-extern u8 g_SnowTimerRunning;
-extern s16 g_SnowPolyIdx;
 extern s16 g_SnowCameraMode;
-extern SVECTOR g_SnowIntroView;
-extern SnowCamPreset g_SnowCamPreset;
-extern SnowCamPreset g_SnowDefaultCamPreset;
-extern void (*g_SnowMainFunc)(void);
+extern SVECTOR g_SnowTitleView;
+extern SVECTOR g_SnowRunView;
 
-void SnowDrawFade(s32 level, u_long* ot);
-void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
-void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
-void SnowCalcCameraFixed(void* work);
-void SnowPlaceGoalCamera(void* work);
-void SnowDrawCourse(u8 flat, s32 behind, s16 count);
-void SnowDrawRider(SVECTOR* position, void* work, s32 shadow, s32 ghost);
-void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
 void SnowCheckGoal(void);
 void SnowStepRun(s32 move, s32 draw);
 
-void SnowMainNext(void);
+void SnowMainTitle(void);
 void SnowMainRun(void);
-void SnowUpdateGoalCheck(void);
-void SnowUpdateFinishState(void);
-void SnowEndResult(void);
+void SnowMainGoal(void);
+void SnowMainFinish(void);
+void SnowMainFadeOut(void);
 
-void SnowUpdateIntroFade(void) {
+void SnowMainFadeIn(void) {
     u8 c;
 
     g_SnowFade.timer += 4;
@@ -59,12 +28,12 @@ void SnowUpdateIntroFade(void) {
     SnowDrawColorFade((c << 16) | (c << 8) | c, g_SnowOt);
     if (g_SnowFade.timer >= 0xFC) {
         g_SnowFade.timer = 0;
-        g_SnowMainFunc = SnowMainNext;
+        g_SnowMainState = SnowMainTitle;
     }
 }
 
 // Moves the camera around the waiting rider until the run starts.
-void SnowMainNext(void) {
+void SnowMainTitle(void) {
     s32 time;
 
     time = ++g_SnowFade.timer;
@@ -72,12 +41,12 @@ void SnowMainNext(void) {
         SnowDrawFade(0x100 - time * 2, g_SnowOt);
     }
     if (time < SNOW_INTRO_FRAMES) {
-        g_SnowCamPreset.values[0] = ((time * 0x60) >> 8) - 0x20;
-        g_SnowCamPreset.values[1] = 0x1000 - ((time * 0x800) >> 8);
-        g_SnowCamPreset.values[2] = 0;
-        g_SnowCamPreset.values[4] = 0;
-        g_SnowCamPreset.values[5] = ((time * 0x40) >> 8) + 0x40;
-        g_SnowCamPreset.values[6] = ((time * 0xE0) >> 8) + 0x60;
+        g_SnowCamPreset.rot.vx = ((time * 0x60) >> 8) - 0x20;
+        g_SnowCamPreset.rot.vy = 0x1000 - ((time * 0x800) >> 8);
+        g_SnowCamPreset.rot.vz = 0;
+        g_SnowCamPreset.offset.vx = 0;
+        g_SnowCamPreset.offset.vy = ((time * 0x40) >> 8) + 0x40;
+        g_SnowCamPreset.offset.vz = ((time * 0xE0) >> 8) + 0x60;
     } else {
         g_SnowCamPreset = g_SnowDefaultCamPreset;
     }
@@ -85,15 +54,15 @@ void SnowMainNext(void) {
     SnowLoadSegmentOrigin();
     SnowCalcCameraFixed(SNOW_SCRATCH);
     SnowDrawCourse(0, 1, 2);
-    g_SnowIntroView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowIntroView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowIntroView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
-    SnowDrawRider(&g_SnowIntroView, SNOW_SCRATCH, 1, 1);
+    g_SnowTitleView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
+    g_SnowTitleView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
+    g_SnowTitleView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    SnowDrawRider(&g_SnowTitleView, SNOW_SCRATCH, 1, 1);
     SnowDrawSky();
     SnowUpdateHud();
-    if (g_SnowRider.state.bytes[0] != SNOW_STATE_START && g_SnowFade.timer > SNOW_INTRO_FRAMES) {
+    if (g_SnowRider.state.bytes[0] != SNOW_STATE_READY && g_SnowFade.timer > SNOW_INTRO_FRAMES) {
         g_SnowTimerRunning = 1;
-        g_SnowMainFunc = SnowMainRun;
+        g_SnowMainState = SnowMainRun;
     }
 }
 
@@ -147,15 +116,15 @@ void SnowMainRun(void) {
             SnowNormalToAngles(&g_SnowRider.normal, &g_SnowRider.targetTilt);
         }
     }
-    g_SnowRiderView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowRiderView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowRiderView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
+    g_SnowRunView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
+    g_SnowRunView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
+    g_SnowRunView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
     SnowDrawCourse(0, 1, g_SnowCourse->sections[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
     g_SnowSavedSp = SetSp(0x1F8003FC);
-    SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
+    SnowDrawRider(&g_SnowRunView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
     if (g_SnowRunActive) {
         if (g_SnowCloudTimer-- < 0 && g_SnowRider.airborneTicks < 4) {
@@ -167,25 +136,25 @@ void SnowMainRun(void) {
     SnowDrawSky();
     SnowUpdateHud();
     SnowCheckGoal();
-    SnowUpdateReverbMode();
+    SnowUpdateMusicVolume();
     if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_GOAL) {
         SnowPlaceGoalCamera(SNOW_SCRATCH);
-        g_SnowMainFunc = SnowUpdateGoalCheck;
+        g_SnowMainState = SnowMainGoal;
     }
 }
 
 // The camera stays at the goal while the rider goes through it.
-void SnowUpdateGoalCheck(void) {
+void SnowMainGoal(void) {
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
     SnowStepRun(1, 1);
     if (g_SnowCurSec == g_SnowCourseGoalSec[g_SnowCourseId]) {
         if (g_SnowPolyIdx >= 60) {
             switch (g_SnowRider.state.bytes[0]) {
-            case 1:
-            case 0x11:
-            case 0x12:
-                g_SnowRider.state.value = 3;
+            case SNOW_STATE_IDLE:
+            case SNOW_STATE_TURN_LEFT:
+            case SNOW_STATE_TURN_RIGHT:
+                g_SnowRider.state.value = SNOW_STATE_JUMP;
                 break;
             }
         }
@@ -193,16 +162,16 @@ void SnowUpdateGoalCheck(void) {
             g_SnowFade.level = 0;
             g_SnowFade.timer = 0;
 #ifdef SNOW_PAL
-            g_SnowFinishDone = 0;
+            g_SnowTimerRunning = 0;
 #endif
-            g_SnowMainFunc = SnowUpdateFinishState;
+            g_SnowMainState = SnowMainFinish;
         }
     }
 }
 
-void SnowUpdateFinishState(void) {
+void SnowMainFinish(void) {
     g_SnowRider.velocity -= 0xC00;
-    if (g_SnowRider.state.bytes[0] >= 3 && g_SnowRider.state.bytes[0] <= 6) {
+    if (g_SnowRider.state.bytes[0] >= SNOW_STATE_JUMP && g_SnowRider.state.bytes[0] <= SNOW_STATE_TRICK) {
         g_SnowPressedButtons = 0;
         g_SnowButtons |= SNOW_PAD_CROSS;
     } else {
@@ -214,12 +183,12 @@ void SnowUpdateFinishState(void) {
         g_SnowFade.level += 2;
         SnowDrawFade(g_SnowFade.level, g_SnowOt);
         if (g_SnowFade.level >= 0xFC) {
-            g_SnowMainFunc = SnowEndResult;
+            g_SnowMainState = SnowMainFadeOut;
         }
     }
 }
 
-void SnowEndResult(void) {
+void SnowMainFadeOut(void) {
     s32 level = g_SnowFade.level -= 4;
 
     level &= 0xFF;

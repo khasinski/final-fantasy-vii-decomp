@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
+#include "prims.h"
 #include <libgpu.h>
 #include <psxsdk/inline_o.h>
 
@@ -22,7 +23,7 @@ typedef struct {
     /* 0x1A */ s16 widthStep;
     /* 0x1C */ s16 height;
     /* 0x1E */ s16 heightStep;
-} SnowSpraySlot;
+} SnowSpray;
 
 // POLY_FT4 with its fields joined into words.
 typedef struct {
@@ -56,29 +57,20 @@ typedef struct {
     /* 0x40 */ MATRIX mat;
 } SnowWakeWork;
 
-#define SNOW_SET_TAG(prim, words) (*(u32*)(prim) = (words) << 24)
-#define SNOW_PAIR(x, y) (((y) << 16) | (u16)(x))
 #define SNOW_UV(u, v) ((u16)(((v) << 8) | (u)))
-#define SNOW_SEGMENT_NO_SPRAY 0x10
 #define SNOW_SURFACE_NO_SPRAY 4
 
-extern SnowSpraySlot g_SnowSlots[SNOW_SPRAY_COUNT];
-extern s16 g_SnowNextSlot;
-#ifdef SNOW_SECOND_COURSE
-extern SnowCourse* g_SnowCourse;
-extern s16 g_SnowSegment;
-extern s16 g_SnowTimeTrial; // a trial against the time
-#else
-#endif
-extern u16 g_SnowWakeFrame;
+extern SnowSpray g_SnowSprays[SNOW_SPRAY_COUNT];
+extern s16 g_SnowNextSpray;
+u16 g_SnowWakeFrame = 0;
 
-void SnowClearSlots(void) {
-    SnowSpraySlot* slot;
+void SnowClearSpray(void) {
+    SnowSpray* slot;
     s32 i;
 
-    g_SnowNextSlot = 0;
-    slot = g_SnowSlots;
-    for (i = LEN(g_SnowSlots) - 1; i != -1; --i) {
+    g_SnowNextSpray = 0;
+    slot = g_SnowSprays;
+    for (i = LEN(g_SnowSprays) - 1; i != -1; --i) {
         slot->active = 0;
         slot++;
     }
@@ -87,7 +79,7 @@ void SnowClearSlots(void) {
 void SnowSpawnSpray(SnowRider* rider) {
     s32 idx;
     s32 attempts;
-    SnowSpraySlot* slot;
+    SnowSpray* slot;
     s32 scale;
     s32 vy;
 
@@ -95,15 +87,15 @@ void SnowSpawnSpray(SnowRider* rider) {
         return;
     }
 
-    idx = g_SnowNextSlot;
-    attempts = 8;
-    while (g_SnowSlots[idx].active && --attempts) {
-        idx = (idx + 1) & 7;
+    idx = g_SnowNextSpray;
+    attempts = SNOW_SPRAY_COUNT;
+    while (g_SnowSprays[idx].active && --attempts) {
+        idx = (idx + 1) & (SNOW_SPRAY_COUNT - 1);
     }
 
-    slot = &g_SnowSlots[idx];
+    slot = &g_SnowSprays[idx];
     slot->active = 1;
-    g_SnowNextSlot = (idx + 1) & 7;
+    g_SnowNextSpray = (idx + 1) & (SNOW_SPRAY_COUNT - 1);
 
     scale = (rider->gravity >> 12) + 128;
     if (scale > 240) {
@@ -129,7 +121,7 @@ void SnowSpawnSpray(SnowRider* rider) {
 #if !defined(SNOW_SECOND_COURSE) || defined(RETAIL_JP)
 // Draws the clouds of snow around the rider and moves them on, unless the game is paused.
 void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowSprayWork* work, s32 moving) {
-    SnowSpraySlot* slot;
+    SnowSpray* slot;
     SnowSprayQuad* quad;
     s32 i;
 
@@ -149,9 +141,9 @@ void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowSprayWork* work, s32 mo
     CompMatrix(&work->camera, &work->mat, &work->mat);
     SetRotMatrix(&work->mat);
     SetTransMatrix(&work->mat);
-    slot = g_SnowSlots;
+    slot = g_SnowSprays;
     quad = (SnowSprayQuad*)g_SnowPrim;
-    for (i = LEN(g_SnowSlots) - 1; i != -1; slot++, --i) {
+    for (i = LEN(g_SnowSprays) - 1; i != -1; slot++, --i) {
         s16 left;
         s16 right;
         s16 top;

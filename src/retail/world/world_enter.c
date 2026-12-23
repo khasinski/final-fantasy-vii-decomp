@@ -45,7 +45,6 @@ void WmSetActiveEntityAnimId(s8 animation);
 void WorldStoreChocoboPosition(VECTOR* position);
 void WmLinkPcToActiveEntity(void);
 void WorldMapViewRestore(void);
-void WorldCameraFollow(VECTOR* position, s32 mode);
 
 #define IS_BUTTON_HELD(buttons)                                                                                        \
     (!WorldIsPlayerOnChocobo() ? (buttons) & PAD_CROSS : (buttons) & (PAD_MOVES | PAD_CROSS))
@@ -159,7 +158,7 @@ void WorldPlayerEnter(s32 active) {
                         PlayMusicTrack(MUSIC_OVERWORLD);
                         WmFadeOut(0, 6);
                         if (model == MODEL_WILD_CHOCOBO) {
-                            WorldReloadChunks();
+                            WorldTrackRequestRestart();
                         } else if (model >= MODEL_FIRST_CHOCOBO) {
                             WmSetActiveEntityWithModelId(WmGetPcCharModelIdFromParty());
                             WmSetActiveEntityAsPcEntity();

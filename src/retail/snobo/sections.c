@@ -1,25 +1,10 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "sections.h"
-
-extern SnowPos g_SnowPos8[], g_SnowPos16[], g_SnowPos20[], g_SnowPos26[], g_SnowPos31[], g_SnowPos32[];
-extern SnowPos g_SnowPos40[], g_SnowPos48[], g_SnowPos56[], g_SnowPos58[], g_SnowPos66[], g_SnowPos73[];
-extern SnowPos g_SnowPos74[], g_SnowPos75[], g_SnowPos76[], g_SnowPos79[], g_SnowPos85[], g_SnowPos132[];
-extern SnowPos g_SnowPos133[], g_SnowPos138[], g_SnowPos146[], g_SnowPos148[], g_SnowPos156[], g_SnowPos161[];
-extern SnowPos g_SnowPos163[], g_SnowPos236[], g_SnowPos239[], g_SnowPos243[], g_SnowPos248[], g_SnowPos252[];
-extern SnowPos g_SnowPos256[], g_SnowPos265[], g_SnowPos269[], g_SnowPos270[], g_SnowPos301[], g_SnowPos316[];
-extern SnowPos g_SnowPos326[], g_SnowPos327[], g_SnowPos329[], g_SnowPos331[], g_SnowPos338[], g_SnowPos340[];
-extern SnowPos g_SnowPos342[], g_SnowPos344[], g_SnowPos346[], g_SnowPos383[], g_SnowPos393[], g_SnowPos401[];
-extern s32 g_SnowPos358[][8], g_SnowPos359[][8], g_SnowPos360[][8], g_SnowPos361[][8], g_SnowPos362[][8];
-extern s32 g_SnowPos363[][8], g_SnowPos374[][7], g_SnowPos376[][7], g_SnowPos380[][7], g_SnowPos384[][7];
-extern s32 g_SnowPos394[][7];
+#include "sections_data.h"
 
 extern SnowPos g_SnowArchPosA, g_SnowArchPosB;
 extern SnowPos g_SnowBalloonPosA, g_SnowBalloonPosB, g_SnowBalloonPosC, g_SnowBalloonPosD;
 extern SnowPos g_SnowMooglePosA, g_SnowMooglePosB;
 extern SnowPos g_SnowFlagPos;
-extern SnowOffset g_SnowFlagOffsets[4][4];
-extern s16 g_SnowFlagShift[5];
-extern s16 g_SnowFlagShiftIndex;
 
 static inline void SnowSpawnRowFlag(s16 section, s32 angle, SnowPos* pos) {
     g_SnowRowFlag.model = 0xE7;
@@ -56,8 +41,8 @@ void SnowSection26(s32 section, s32 enter) {
 
 void SnowSection31(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnHopper(section, 0xEA, 0x43A, &g_SnowPos31[0]);
-        SnowSpawnHopper(section, 0xEA, 0x43A, &g_SnowPos31[1]);
+        SnowSpawnLoose(section, 0xEA, 0x43A, &g_SnowPos31[0]);
+        SnowSpawnLoose(section, 0xEA, 0x43A, &g_SnowPos31[1]);
     }
 }
 
@@ -70,15 +55,15 @@ void SnowSection32(s32 section, s32 enter) {
 void SnowSection40(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0x41D, &g_SnowPos40[0], 0);
-        SnowSpawnHopper(section, 0xEA, 0x41D, &g_SnowPos40[1]);
-        SnowSpawnHopper(section, 0xEA, 0x41D, &g_SnowPos40[2]);
+        SnowSpawnLoose(section, 0xEA, 0x41D, &g_SnowPos40[1]);
+        SnowSpawnLoose(section, 0xEA, 0x41D, &g_SnowPos40[2]);
     }
 }
 
 void SnowSection48(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnHopper(section, 0xEA, 0x48D, &g_SnowPos48[0]);
-        SnowSpawnHopper(section, 0xEA, 0x48D, &g_SnowPos48[1]);
+        SnowSpawnLoose(section, 0xEA, 0x48D, &g_SnowPos48[0]);
+        SnowSpawnLoose(section, 0xEA, 0x48D, &g_SnowPos48[1]);
         SnowSpawnBalloon(section, 0x48D, &g_SnowPos48[2], 0);
     }
 }
@@ -103,25 +88,25 @@ void SnowSection66(s32 section, s32 enter) {
 
 void SnowSection73(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnHopper(section, 0xEB, 0xE3A, &g_SnowPos73[0]);
+        SnowSpawnLoose(section, 0xEB, 0xE3A, &g_SnowPos73[0]);
     }
 }
 
 void SnowSection74(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnHopper(section, 0xEB, 0xD1C, &g_SnowPos74[0]);
+        SnowSpawnLoose(section, 0xEB, 0xD1C, &g_SnowPos74[0]);
     }
 }
 
 void SnowSection75(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnHopper(section, 0xEB, 0xC00, &g_SnowPos75[0]);
+        SnowSpawnLoose(section, 0xEB, 0xC00, &g_SnowPos75[0]);
     }
 }
 
 void SnowSection76(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnHopper(section, 0xEB, 0xAE5, &g_SnowPos76[0]);
+        SnowSpawnLoose(section, 0xEB, 0xAE5, &g_SnowPos76[0]);
     }
 }
 
@@ -188,16 +173,16 @@ void SnowSection163(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0xA00, &g_SnowPos163[0], 2);
     }
-    if (section == g_SnowCurSec && (u32)(g_SnowPolyIdx - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
-        g_SnowRider.state.bytes[0] != 12) {
+    if (section == g_SnowCurSec && (u32)((u16)g_SnowPolyIdx - 24) < 24 &&
+        g_SnowRider.state.bytes[0] != SNOW_STATE_CRASH && g_SnowRider.state.bytes[0] != SNOW_STATE_CRASH_BACK) {
         height = (g_SnowRider.ground - g_SnowRider.position.vy) >> 12;
         if (height >= 80) {
             if (height < 448) {
-                g_SnowRider.state.value = 12;
-                SnowPlaySfx(2, 0xF0, 0);
+                g_SnowRider.state.value = SNOW_STATE_CRASH_BACK;
+                SnowPlaySfx(2, SNOW_SFX_PROP_HIT, 0);
             } else if (height < 456) {
-                g_SnowRider.state.value = 10;
-                SnowPlaySfx(2, 0xF0, 0);
+                g_SnowRider.state.value = SNOW_STATE_CRASH;
+                SnowPlaySfx(2, SNOW_SFX_PROP_HIT, 0);
             }
         }
     }

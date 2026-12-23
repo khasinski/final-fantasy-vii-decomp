@@ -14,8 +14,6 @@ typedef struct {
     s16 pad14[6];
 } MagicBioraEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicBioraEffect g_BattleEffectSlots[];
 
 #endif

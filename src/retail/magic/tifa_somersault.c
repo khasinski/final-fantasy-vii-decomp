@@ -4,7 +4,7 @@
 // The foot describes a circle about the body.
 void MagicDrawSomersaultTrail(void) {
     TifaDrawCtx* ctx = TIFA_CTX;
-    TifaTrailEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].trail;
+    TifaTrailEffect* effect = &CURRENT_EFFECT->trail;
     MagicTrail* middle = &g_MagicTrails[effect->trail];
     MagicTrail* left = &g_MagicTrails[effect->trail + 1];
     MagicTrail* right = &g_MagicTrails[effect->trail + 2];
@@ -72,7 +72,7 @@ void MagicUpdateSomersault(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor].hit;
+    effect = &CURRENT_EFFECT->hit;
     if (effect->frame == 12) {
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &effect->pos);
         added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitBurstA)];

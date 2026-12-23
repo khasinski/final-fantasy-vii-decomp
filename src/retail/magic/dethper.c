@@ -20,7 +20,6 @@ typedef struct {
     s16 pad1E;
 } MagicEmblemEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define EFFECT_MODEL ((ModelRenderDesc*)0x1F800000)
 #define CORNER_COUNT 4
 

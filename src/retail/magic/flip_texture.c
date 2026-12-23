@@ -1,15 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
+#include "flip.h"
 
-// The effect slot holds the page index independently of the display buffer.
-typedef struct {
-    s16 startFrame;
-    s16 page;
-    u8 pad[28];
-} MagicPageEffect;
-
-extern MagicPageEffect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
 extern u_long g_MagicPage[];
 

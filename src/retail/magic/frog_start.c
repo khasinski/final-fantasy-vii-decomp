@@ -3,8 +3,6 @@
 
 extern u_long g_MagicTexture[];
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
-
 void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR direction;
     MagicFrogEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];

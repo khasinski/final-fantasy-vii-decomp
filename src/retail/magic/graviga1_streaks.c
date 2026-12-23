@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "graviga1.h"
 
-extern CVECTOR g_BattleStageFarColor;
-
 void MagicUpdateShot(void);
 void MagicDrawGlow(void);
 void MagicDrawCircle(void);
@@ -74,7 +72,7 @@ void MagicUpdateStreaks(void) {
     BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], 0x40);
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     SVECTOR center;
     SVECTOR unused;
     MagicGravityEffect* effect = CURRENT_EFFECT;

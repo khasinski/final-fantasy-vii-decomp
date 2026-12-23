@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -15,7 +13,6 @@ extern MagicBurstEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicPlumeRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicPlumeModel;
-extern void* g_MagicPrimBuffer;
 
 extern s32 g_MagicPlumeOuter[];
 extern s32 g_MagicPlumeInner[];

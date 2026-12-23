@@ -2,45 +2,27 @@
 #include <game.h>
 #include <akao.h>
 #include "run_time.h"
-#include "tile.h"
+#include "camera.h"
 #include "yaw.h"
 #ifdef SNOW_SECOND_COURSE
+#include "../snobo2/finish.h"
 #include "../snobo2/ghost.h"
+#include "../snobo2/records.h"
 #endif
 
-typedef struct {
-    s16 values[8];
-} SnowCamPreset;
-
-extern s16 g_SnowPolyIdx;
-extern SnowCamPreset g_SnowCamPreset;
-extern SnowCamPreset g_SnowDefaultCamPreset;
-extern SVECTOR g_SnowCamRig;
 
 #ifdef SNOW_SECOND_COURSE
 extern SnowTime g_SnowPreviousRunTime;
-extern s16 g_SnowTimeTrial;
 extern s16 g_SnowSpeedDigits;
 extern s16 g_SnowBalloonScore;
-extern s16 g_SnowSegYaw;
-extern u8 g_SnowGhostEnabled;
-extern s32 g_SnowFade;
-extern u8 g_SnowBestScores[3];
 #else
-#define SNOW_BGM_BASE 0x801FC000
-
-extern u8 g_SnowTimerRunning;
-extern s16 g_SnowSpeedDisplay;
+extern s16 g_SnowSpeedDigits;
 #endif
 
 s32 SnowFindSurfacePoly();
-void SnowClearSlots(void);
+void SnowClearSpray(void);
 void SnowResetEvents(void);
-void SnowClearEffects(void);
-#ifdef SNOW_SECOND_COURSE
-void SnowInitHud(void);
-#else
-#endif
+void SnowClearProps(void);
 
 // Puts the rider in the middle of a segment. The first course starts the music here too.
 void SnowStartRun(s32 courseId, s32 segment, s32 state) {
@@ -55,24 +37,24 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
 #ifdef SNOW_SECOND_COURSE
     g_SnowPreviousRunTime.value = 0;
     g_SnowTimeTrial = 0;
-    g_SnowBranchSet = 0;
+    g_SnowTimerRunning = 0;
     g_SnowSpeedDigits = 0;
     g_SnowPaused = 0;
     g_SnowCloudTimer = 0;
     g_SnowCrashCount = 0;
     g_SnowBalloonScore = 0;
-    g_SnowSpecialFlag = 0;
+    g_SnowDoublePush = 0;
     g_SnowCourseIdx = 0;
 #else
     g_SnowTimerRunning = 0;
-    g_SnowSpeedDisplay = 0;
+    g_SnowSpeedDigits = 0;
     g_SnowPaused = 0;
     g_SnowCloudTimer = 0;
     g_SnowCrashCount = 0;
     g_SnowBalloonCount = 0;
-    g_SnowScoreFlagA = 0;
-    g_SnowScoreFlagB = 0;
-    g_SnowReverbFlag = 0;
+    g_SnowRunScored = 0;
+    g_SnowRunScoredCopy = 0;
+    g_SnowMusicQuiet = 0;
     g_SnowGoalReady = 0;
 #endif
     g_SnowCourseId = courseId;
@@ -80,9 +62,9 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowSegment = segment;
     tile = &g_SnowTiles[course->tiles[segment]];
     g_SnowCamPreset = g_SnowDefaultCamPreset;
-    g_SnowCamRig.vx = 0;
-    g_SnowCamRig.vy = 0x800;
-    g_SnowCamRig.vz = 0;
+    g_SnowCamRig.rot.vx = 0;
+    g_SnowCamRig.rot.vy = 0x800;
+    g_SnowCamRig.rot.vz = 0;
     heading = g_SnowCourse->headings[segment];
     SnowYawMatrix(heading, &mat);
     local.vx = (tile->verts[0].pad + tile->verts[2].pad) >> 1;
@@ -98,9 +80,9 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowRider.velocityX = 0;
     g_SnowRider.velocity = 0;
     g_SnowRider.velocityZ = 0;
-    g_SnowRider.pad74 = 0;
+    g_SnowRider.pitch = 0;
     g_SnowRider.heading = g_SnowCourse->headings[segment];
-    g_SnowRider.pad78 = 0;
+    g_SnowRider.roll = 0;
     g_SnowRider.tilt.vx = 0;
     g_SnowRider.targetTilt.vx = 0;
     g_SnowRider.tilt.vy = 0;
@@ -116,9 +98,9 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     local.vz = g_SnowRider.position.vz >> 12;
     // The original leaves out the work area.
     g_SnowPolyIdx = SnowFindSurfacePoly(&local, tile);
-    SnowClearSlots();
+    SnowClearSpray();
     SnowResetEvents();
-    SnowClearEffects();
+    SnowClearProps();
 #ifdef SNOW_SECOND_COURSE
     SnowResetScript();
     SnowInitHud();
@@ -129,10 +111,11 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowGhosts[0].frameCount = 0;
     g_SnowTrackYaw = 0;
     g_SnowSegYaw = 0;
-    g_SnowGhostEnabled = 0;
-    g_SnowFade = 0;
-    g_SnowShortcutOpen206 = g_SnowBestScores[0] < 70;
-    g_SnowShortcutOpen421 = g_SnowBestScores[1] < 70;
+    g_SnowRunEnded = 0;
+    g_SnowFinish.timer = 0;
+    // Good scores open the other courses.
+    g_SnowCourses[2].closed = g_SnowBestScores[0] < 70;
+    g_SnowCourses[4].closed = g_SnowBestScores[1] < 70;
 #else
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
     g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_BGM_BASE;

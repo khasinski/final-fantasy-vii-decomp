@@ -1,19 +1,8 @@
 //! PSYQ=3.5
 #include "ifleet.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    s16 scaleXY;
-    s16 scaleZ;
-    s16 pad10[8];
-} IfleetShockEffect;
-
-extern IfleetShockEffect g_BattleEffectSlots[];
-
-void MagicDrawIfleetShockwave(void) {
-    IfleetShockEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicDrawShockwave(void) {
+    IfleetScaledEffect* slot = (IfleetScaledEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX* scratch = (MATRIX*)0x1F800000;
     s32 frame = slot->frame;
 
@@ -29,8 +18,8 @@ void MagicDrawIfleetShockwave(void) {
         }
     }
 
-    g_MagicShockMat.m[0][0] = g_MagicShockMat.m[1][1] = ((slot->scaleXY - 0x300) * slot->frame) / 10 + 0x300;
-    g_MagicShockMat.m[2][2] = ((slot->scaleZ - 0x300) * slot->frame) / 10 + 0x300;
+    g_MagicShockMat.m[0][0] = g_MagicShockMat.m[1][1] = ((slot->width - 0x300) * slot->frame) / 10 + 0x300;
+    g_MagicShockMat.m[2][2] = ((slot->height - 0x300) * slot->frame) / 10 + 0x300;
     g_MagicShockMat.t[0] = slot->pos.vx;
     g_MagicShockMat.t[1] = slot->pos.vy;
     g_MagicShockMat.t[2] = slot->pos.vz;

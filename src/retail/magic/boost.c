@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -16,7 +14,6 @@ typedef struct {
 extern MagicAttackEffect g_BattleEffectSlots[];
 extern s32 g_MagicSparkFrames[2]; // a SpriteAnim, of which only the length is read
 extern SpriteRenderDesc g_MagicSpark;
-extern void* g_BattlePrim;
 extern u_long g_MagicTexture[];
 
 void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);

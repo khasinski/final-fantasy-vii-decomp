@@ -1,35 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "ho_den.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 pad14;
-    s16 picture;
-    s16 length;
-    s16 pad1A;
-    s16 target;
-    s16 pad1E;
-} MagicBoltEffect;
-
-extern MagicBoltEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicSpark;
 extern VECTOR g_MagicSparkScale;
 extern u_long* g_MagicSparkModels[4];
-extern MATRIX g_MagicBeamBasis;
-extern CVECTOR g_BattleStageFarColor;
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MagicDrawFlash(void);
-void MagicDrawBall(void);
-void MagicDrawBolt(void);
 void MagicDrawBeamHead(void);
-void MagicDrawImpact(void);
 
 void MagicDrawSpark(void) {
     MATRIX matrix;
@@ -98,13 +75,13 @@ void MagicUpdateAttack(void) {
         distance.vz = effect->velocity.vz - child->pos.vz;
         length = SquareRoot0(distance.vx * distance.vx + distance.vy * distance.vy + distance.vz * distance.vz);
         child->length = length * 0x1200 / 3000;
-        child->pad1A = 0;
+        child->unused1A = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeamHead)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
         child->length = length;
-        child->pad1A = 0;
+        child->unused1A = 0;
     }
     if (effect->frame >= 28 && effect->frame < 43) {
         for (i = 0; i < 2; i++) {

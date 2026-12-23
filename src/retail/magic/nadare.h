@@ -13,7 +13,6 @@ typedef struct {
     s16 pad1E;
 } MagicAvalancheEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SHARD_COUNT 36
 #define FALL_FRAME 30
 #define ICE_FRAMES 60

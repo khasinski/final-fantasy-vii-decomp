@@ -5,7 +5,7 @@ extern MagicHeistEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 // Four thieves, a quarter turn apart.
-void MagicBegin(void) {
+void MagicBeginAnimation(void) {
     MagicHeistEffect* first;
     MagicHeistEffect* effect;
     MagicHeistEffect* slots;
@@ -70,7 +70,7 @@ void MagicBegin(void) {
 void MagicStart(s32 targets) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x53);
 }

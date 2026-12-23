@@ -10,7 +10,7 @@ typedef struct HadesHoldSlot {
 extern HadesHoldSlot g_BattleEffectSlots[];
 extern s16 g_BattleSennkokuTargetMask;
 
-void MagicHadesHoldTargetMask(void) {
+void MagicHoldTargetMask(void) {
     HadesHoldSlot* slot;
 
     g_BattleSennkokuTargetMask = 0x140;

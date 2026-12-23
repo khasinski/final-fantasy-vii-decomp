@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "geki2.h"
 
-extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
-extern CVECTOR g_BattleStageFarColor;
 
 void MagicUpdateQuake(void);
 

@@ -1,25 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-#define MODEL_DESC ((ModelRenderDesc*)0x1F800000)
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 scaleVel;
-    s16 rotY;
-    s16 rotYVel;
-    s16 pad14;
-    s16 clut;
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaWaterEffect;
-
-extern TifaWaterEffect g_BattleEffectSlots[];
+extern TifaBlastEffect g_BattleEffectSlots[];
 extern s32 g_MagicWaterModelA[];
 extern s32 g_MagicWaterModelB[];
 
@@ -27,7 +9,7 @@ void MagicDrawWaterSplash(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    TifaWaterEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = CURRENT_EFFECT;
 
     rot.vx = 0;
     rot.vy = 0;
@@ -41,14 +23,9 @@ void MagicDrawWaterSplash(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    MODEL_DESC->model = g_MagicWaterModelA;
-    MODEL_DESC->flags = MODEL_SEMI_TRANS;
-    MODEL_DESC->uvOffset = 0;
-    MODEL_DESC->color = 0x80;
-    MODEL_DESC->tpage = 0x20;
-    MODEL_DESC->clut = 0;
+    SET_MODEL_DESC(g_MagicWaterModelA, MODEL_SEMI_TRANS, 0x80, 0x20, 0);
     if (effect->frame >= effect->fadeStart) {
-        MODEL_DESC->color = 0x80 - (0x80 / (effect->duration - effect->fadeStart)) * (effect->frame - effect->fadeStart);
+        MODEL_DESC->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
     g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
@@ -65,7 +42,7 @@ void MagicDrawWaterSpiral(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    TifaWaterEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = CURRENT_EFFECT;
 
     rot.vx = 0;
     rot.vy = effect->rotY;
@@ -80,14 +57,9 @@ void MagicDrawWaterSpiral(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    MODEL_DESC->model = g_MagicWaterModelB;
-    MODEL_DESC->flags = MODEL_SEMI_TRANS;
-    MODEL_DESC->uvOffset = 0;
-    MODEL_DESC->color = 0x80;
-    MODEL_DESC->tpage = 0x20;
-    MODEL_DESC->clut = effect->clut;
+    SET_MODEL_DESC(g_MagicWaterModelB, MODEL_SEMI_TRANS, 0x80, 0x20, effect->clut);
     if (effect->frame >= effect->fadeStart) {
-        MODEL_DESC->color = 0x80 - (0x80 / (effect->duration - effect->fadeStart)) * (effect->frame - effect->fadeStart);
+        MODEL_DESC->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
     g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {

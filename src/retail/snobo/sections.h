@@ -19,11 +19,9 @@ extern SnowPropInit g_SnowBalloon, g_SnowJumper, g_SnowMoogle, g_SnowSign, g_Sno
 extern SnowPropInit g_SnowArch, g_SnowTree, g_SnowSmallTree, g_SnowWalker, g_SnowPatrol, g_SnowRowFlag;
 extern s16 g_SnowArchModel;
 extern SnowPos g_SnowSectionOrigins[]; // whole world units
-extern u16 g_SnowPolyIdx;
 extern s16 g_SnowTotalScore;
 
-void SnowStartJumpSfx(void);
-void SnowPlaySfx(s32 channel, s32 sound, s32 pan);
+void SnowStartFall(void);
 void SnowPropHitCheck(SnowProp* prop);
 void SnowPropJumpBob(SnowProp* prop);
 void SnowSpawnIcicle(s16 section, s32 angle, s16 kind, SnowIciclePos* pos);
@@ -42,7 +40,7 @@ static inline void SnowSpawnBalloon(s16 section, s32 angle, SnowPos* pos, s32 ki
     SnowSpawnProp(section, &g_SnowBalloon);
 }
 
-static inline void SnowSpawnHopper(s16 section, s32 model, s32 angle, SnowPos* pos) {
+static inline void SnowSpawnLoose(s16 section, s32 model, s32 angle, SnowPos* pos) {
     g_SnowJumper.model = model;
     g_SnowJumper.rot.vy = angle;
     g_SnowJumper.update = SnowPropHitCheck;
@@ -167,11 +165,11 @@ static inline void SnowSpawnPatrol(s16 section, s32 angle, s32* route) {
     prop->velZ = route[6];
 }
 
-// Falling behind a cliff makes the rider scream.
+// Falling behind a cliff starts a fall.
 static inline void SnowCheckFall(s32 section) {
-    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != 11 &&
+    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != SNOW_STATE_FALL &&
         (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > 0x240) {
-        SnowStartJumpSfx();
+        SnowStartFall();
     }
 }
 

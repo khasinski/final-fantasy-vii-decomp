@@ -3,7 +3,6 @@
 
 #define TARGET_COUNT 10
 #define PUFF_COUNT 444
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;

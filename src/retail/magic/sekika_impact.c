@@ -4,11 +4,7 @@
 // The animation is set while the effect runs; on the disc the pointer is empty.
 extern SpriteRenderDesc g_MagicBeamImpact;
 
-typedef struct {
-    SpriteAnim* anims[2]; // the opening, then the fading
-} BeamImpactAnims;
-
-// Named and not an initializer: the matcher finds addresses only through code.
+// Defined in sekika_impact_table.c.
 extern const BeamImpactAnims g_MagicBeamImpactAnims;
 
 // The spark at the end of a beam plays two animations, one after the other.

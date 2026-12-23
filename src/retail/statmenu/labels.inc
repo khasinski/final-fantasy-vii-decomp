@@ -1,5 +1,7 @@
+#define STATUS_NAME_SIZE 20
+
 #if defined(RETAIL_USA) || defined(RETAIL_PAL)
-u8 g_StatElementNames[9][ELEMENT_NAME_SIZE] = {
+u8 g_StatElementNames[NUM_ELEMENTS][ELEMENT_NAME_SIZE] = {
     _S("Fire"),
     _S("Ice"),
     _S("Lightning"),
@@ -10,7 +12,7 @@ u8 g_StatElementNames[9][ELEMENT_NAME_SIZE] = {
     _S("Wind"),
     _S("Holy"),
 };
-u8 g_StatStatusNames[27][20] = {
+u8 g_StatStatusNames[NUM_STATUSES][STATUS_NAME_SIZE] = {
     _S("Death"),
     _S("Near-death"),
     _S("Sleep"),
@@ -72,7 +74,7 @@ u8 g_StatPageLabels[][STAT_LABEL_SIZE] = {
     _S("Limit level:"),
 };
 #elif defined(RETAIL_PAL_FR)
-u8 g_StatElementNames[9][ELEMENT_NAME_SIZE] = {
+u8 g_StatElementNames[NUM_ELEMENTS][ELEMENT_NAME_SIZE] = {
     _S("Feu"),
     _S("Glace"),
     _S("Foudre"),
@@ -83,7 +85,7 @@ u8 g_StatElementNames[9][ELEMENT_NAME_SIZE] = {
     _S("Vent"),
     _S("Sacre"),
 };
-u8 g_StatStatusNames[27][20] = {
+u8 g_StatStatusNames[NUM_STATUSES][STATUS_NAME_SIZE] = {
     _S("Mort"),
     _S("Quasi-mort"),
     _S("Sommeil"),
@@ -149,7 +151,7 @@ u8 g_StatPageLabels[][STAT_LABEL_SIZE] = {
     _S(""),
 };
 #elif defined(RETAIL_PAL_DE)
-u8 g_StatElementNames[9][ELEMENT_NAME_SIZE] = {
+u8 g_StatElementNames[NUM_ELEMENTS][ELEMENT_NAME_SIZE] = {
     _S("Feuer"),
     _S("Kälte"),
     _S("Blitz"),
@@ -160,7 +162,7 @@ u8 g_StatElementNames[9][ELEMENT_NAME_SIZE] = {
     _S("Wind"),
     _S("Heilig"),
 };
-u8 g_StatStatusNames[27][20] = {
+u8 g_StatStatusNames[NUM_STATUSES][STATUS_NAME_SIZE] = {
     _S("Tod"),
     _S("Naher Tod"),
     _S("Schlaf"),
@@ -222,7 +224,7 @@ u8 g_StatPageLabels[][STAT_LABEL_SIZE] = {
     _S("Limit-Ebene"),
 };
 #else
-u8 g_StatElementNames[9][ELEMENT_NAME_SIZE] = {
+u8 g_StatElementNames[NUM_ELEMENTS][ELEMENT_NAME_SIZE] = {
     _S("Fuego"),
     _S("Hielo"),
     _S("Rayo"),
@@ -236,7 +238,7 @@ u8 g_StatElementNames[9][ELEMENT_NAME_SIZE] = {
 // The Spanish status list omits slot 19. The last lookup reaches "Elemento"
 // in the adjacent table, so keep both tables in a single object.
 struct {
-    u8 statuses[NUM_STATUSES - 1][20];
+    u8 statuses[NUM_STATUSES - 1][STATUS_NAME_SIZE];
     u8 pageLabels[10 + NUM_BASE_STATS + 10 + 1][STAT_LABEL_SIZE];
 } g_StatSpanishLabels = {
     {

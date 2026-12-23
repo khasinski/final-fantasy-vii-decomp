@@ -2,6 +2,7 @@
 
 #include <game.h>
 #include "jet_private.h"
+#include <gtemac.h>
 #include <libc.h>
 
 #define JET_ASSET_ADDR ((u_long*)0x800F0000)
@@ -89,23 +90,23 @@ u8 g_JetDrawEnabled;
 u8 g_JetExit;
 SVECTOR g_JetPopupRot;
 u16 g_JetSpriteClut[12];
-extern void* D_80110BB8;
+extern void* g_JetScratchpad;
 void* JetDrawModelTris(JetModelDrawArgs* args);
 void JetProject3Points(SVECTOR* points, u_long* screen);
 void JetProjectBox(SVECTOR* points, u_long* screen);
 void* JetDrawModelTrisUI(JetModelDrawArgs* args);
-POLY_G3* JetDrawTriangle(JetTriangle* arg0, POLY_G3* arg1, OT_TYPE* arg2, JetTriangle* arg3);
-POLY_FT4* JetDrawTrackQuad(SVECTOR* arg0, POLY_FT4* arg1, OT_TYPE* arg2, SVECTOR* arg3);
+POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* unused);
+POLY_FT4* JetDrawTrackQuad(SVECTOR* left, POLY_FT4* prim, OT_TYPE* ot, SVECTOR* right);
 
-static void JetDrawEnergyGauge();
+static void JetDrawEnergyGauge(void);
 static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV);
 static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ);
 static void JetDrawSprite(
     s16 spriteId, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth, u8 textureHeight, u8 semiTrans);
 static void JetDrawTrack(void);
 static void JetDrawTriangleList(void);
-static void JetSetWorldMatrix();
-static void JetQueueTPageResets();
+static void JetSetWorldMatrix(void);
+static void JetQueueTPageResets(void);
 static void JetInitialize(void);
 static void JetSpriteTablesInit(void);
 static void JetLoadTim(u_long* tim);
@@ -194,8 +195,8 @@ u16 MINI_Jet(void) {
             JetTrackListsClean(g_JetSpeed);
             JetObjectsUpdate(g_JetBufferPtr[0]);
             JetDrawNumber(g_JetScore, 244, 200, 0, 0);
-            JetDrawSprite(7, 204, 200, 39, 17, 0, 0, 0x27, 0x11, 0);
-            JetDrawSprite(11, 18, 86, 12, 140, 0, 0x70, 0xC, 0x8C, 0);
+            JetDrawSprite(JET_SPRITE_SCORE, 204, 200, 39, 17, 0, 0, 0x27, 0x11, 0);
+            JetDrawSprite(JET_SPRITE_GAUGE_FRAME, 18, 86, 12, 140, 0, 0x70, 0xC, 0x8C, 0);
             JetDrawEnergyGauge();
             if (g_JetSpeed < 16384) {
                 g_JetSlot0Volume = 0;
@@ -203,13 +204,13 @@ u16 MINI_Jet(void) {
                 g_JetSlot0Volume = AKAO_VOL_MAX;
             }
         } else {
-            JetDrawSprite(9, 202, 192, 96, 32, 0, 0x50, 0x60, 0x20, 0);
+            JetDrawSprite(JET_SPRITE_PAUSE, 202, 192, 96, 32, 0, 0x50, 0x60, 0x20, 0);
             g_JetSlot0Volume = 0;
             g_JetLaserVolume = 0;
         }
         JetAudioUpdateVolumes();
         JetQueueTPageResets();
-        JetDrawSprite(10, 200, 192, 111, 31, 0, 0x30, 0x70, 0x20, 0);
+        JetDrawSprite(JET_SPRITE_SCORE_FRAME, 200, 192, 111, 31, 0, 0x30, 0x70, 0x20, 0);
         DrawSync(0);
         VSync(0);
         ResetGraph(1);
@@ -218,7 +219,7 @@ u16 MINI_Jet(void) {
         ClearImage(&g_JetBufferPtr[0]->draw.clip, 0, 0, 0);
         if (g_JetDrawEnabled) {
             DrawOTag(&g_JetBufferPtr[0]->ot[LEN(g_JetBufferPtr[0]->ot) - 1]);
-            DrawOTag(&g_JetBufferPtr[0]->ot2[LEN(g_JetBufferPtr[0]->ot2) - 1]);
+            DrawOTag(&g_JetBufferPtr[0]->hudOt[LEN(g_JetBufferPtr[0]->hudOt) - 1]);
         }
         next = g_JetBuffers;
         current = g_JetBufferPtr[0];
@@ -228,7 +229,7 @@ u16 MINI_Jet(void) {
         }
         g_JetBufferPtr[0] = next;
         ClearOTagR(g_JetBufferPtr[0]->ot, LEN(g_JetBufferPtr[0]->ot));
-        ClearOTagR(g_JetBufferPtr[0]->ot2, LEN(g_JetBufferPtr[0]->ot2));
+        ClearOTagR(g_JetBufferPtr[0]->hudOt, LEN(g_JetBufferPtr[0]->hudOt));
         JetPrimCursorsReset(&g_JetBufferPtr[0]->prims);
     }
     g_AkaoCmd.opcode = AKAO_SET_ALL_VOL_BALANCE;
@@ -268,20 +269,7 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
     g_JetWorldMatrix->t[0] -= g_JetCameraPos.vx;
     g_JetWorldMatrix->t[1] -= g_JetCameraPos.vy;
     g_JetWorldMatrix->t[2] -= g_JetCameraPos.vz;
-    gte_SetRotMatrix(&g_JetCameraRot);
-    gte_ldclmv(&g_JetWorldMatrix->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][0]);
-    gte_ldclmv(&g_JetWorldMatrix->m[0][1]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][1]);
-    gte_ldclmv(&g_JetWorldMatrix->m[0][2]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][2]);
-    gte_SetTransMatrix(&g_JetCameraRot);
-    gte_ldlv0(&g_JetWorldMatrix->t[0]);
-    gte_rt();
-    gte_stlvl(&g_JetWorldMatrix->t[0]);
+    gte_CompMatrix(&g_JetCameraRot, g_JetWorldMatrix, g_JetWorldMatrix);
     gte_SetRotMatrix(g_JetWorldMatrix);
     gte_SetTransMatrix(g_JetWorldMatrix);
     args.tris = node->model->tris;
@@ -346,25 +334,12 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
     g_JetWorldMatrix->t[0] -= g_JetCameraPos.vx;
     g_JetWorldMatrix->t[1] -= g_JetCameraPos.vy;
     g_JetWorldMatrix->t[2] -= g_JetCameraPos.vz;
-    gte_SetRotMatrix(&g_JetCameraRot);
-    gte_ldclmv(&g_JetWorldMatrix->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][0]);
-    gte_ldclmv(&g_JetWorldMatrix->m[0][1]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][1]);
-    gte_ldclmv(&g_JetWorldMatrix->m[0][2]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][2]);
-    gte_SetTransMatrix(&g_JetCameraRot);
-    gte_ldlv0(&g_JetWorldMatrix->t[0]);
-    gte_rt();
-    gte_stlvl(&g_JetWorldMatrix->t[0]);
+    gte_CompMatrix(&g_JetCameraRot, g_JetWorldMatrix, g_JetWorldMatrix);
     gte_SetRotMatrix(g_JetWorldMatrix);
     gte_SetTransMatrix(g_JetWorldMatrix);
     args.tris = node->model->tris;
     args.prim = db->prims.g3Cursor;
-    args.ot = &db->ot2[otIndex];
+    args.ot = &db->hudOt[otIndex];
     args.model = node->model;
     db->prims.g3Cursor = JetDrawModelTris(&args);
     JetProject3Points(&g_JetModelTable[JET_MODEL_BEAM_ORIGINS]->tris[0].v0, screen);
@@ -380,7 +355,7 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
 }
 
 // Load a node's matrix into the GTE and draw its model's triangles.
-static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 arg3, s32 arg4) {
+static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused1, s32 unused2) {
     JetModelDrawArgs args;
     MATRIX* m;
 
@@ -401,7 +376,7 @@ static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 arg3, s
     gte_SetTransMatrix(g_JetWorldMatrix);
     args.tris = node->model->tris;
     args.prim = db->prims.g3Cursor;
-    args.ot = &db->ot2[otIndex];
+    args.ot = &db->hudOt[otIndex];
     args.model = node->model;
     db->prims.g3Cursor = JetDrawModelTrisUI(&args);
 }
@@ -440,25 +415,12 @@ static void JetDrawTrack(void) {
     g_JetBufferPtr[0]->prims.ft4Cursor = prim;
 }
 
-// Build the world matrix from the camera rotation and the view position.
+// Compose the camera rotation with the camera position and load the result into the GTE.
 static void JetSetWorldMatrix(void) {
     g_JetViewMatrix->t[0] = -g_JetCameraPos.vx;
     g_JetViewMatrix->t[1] = -g_JetCameraPos.vy;
     g_JetViewMatrix->t[2] = -g_JetCameraPos.vz;
-    gte_SetRotMatrix(&g_JetCameraRot);
-    gte_ldclmv(&g_JetViewMatrix->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][0]);
-    gte_ldclmv(&g_JetViewMatrix->m[0][1]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][1]);
-    gte_ldclmv(&g_JetViewMatrix->m[0][2]);
-    gte_rtir();
-    gte_stclmv(&g_JetWorldMatrix->m[0][2]);
-    gte_SetTransMatrix(&g_JetCameraRot);
-    gte_ldlv0(&g_JetViewMatrix->t[0]);
-    gte_rt();
-    gte_stlvl(&g_JetWorldMatrix->t[0]);
+    gte_CompMatrix(&g_JetCameraRot, g_JetViewMatrix, g_JetWorldMatrix);
     gte_SetRotMatrix(g_JetWorldMatrix);
     gte_SetTransMatrix(g_JetWorldMatrix);
 }
@@ -585,7 +547,7 @@ static void JetDrawEnergyGauge(void) {
     setRGB2(poly, 0x80, 0, 0);
     setRGB3(poly, 0x80, 0, 0);
     SetSemiTrans(poly, 0);
-    addPrim(&db[0]->ot2[1], poly);
+    addPrim(&db[0]->hudOt[1], poly);
     poly++;
     db[0]->prims.g4Cursor = poly;
 }
@@ -654,11 +616,11 @@ static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV) {
             setXY4(poly, left, y, startX + w, y, left, y + 16, startX + w, y + 16);
             setRGB0(poly, 0x80, 0x80, 0x80);
             setUVWH(poly, digit * 0x10 + 0x30, textureV, 0x10, 0x12);
-            poly->tpage = g_JetSpriteTPage[8];
-            poly->clut = g_JetSpriteClut[8];
+            poly->tpage = g_JetSpriteTPage[JET_SPRITE_DIGITS];
+            poly->clut = g_JetSpriteClut[JET_SPRITE_DIGITS];
             SetSemiTrans(poly, 1);
             db = g_JetBufferPtr[0];
-            addPrim(&db->ot2[1], poly);
+            addPrim(&db->hudOt[1], poly);
             poly++;
         }
         power /= 10;
@@ -680,7 +642,7 @@ static void JetDrawSprite(
     poly->tpage = g_JetSpriteTPage[spriteId];
     poly->clut = g_JetSpriteClut[spriteId];
     SetSemiTrans(poly, semiTrans);
-    addPrim(&db[0]->ot2[1], poly);
+    addPrim(&db[0]->hudOt[1], poly);
     poly++;
     db[0]->prims.ft4Cursor = poly;
 }
@@ -694,16 +656,16 @@ static void JetQueueTPageResets(void) {
     setXY4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
     setRGB0(poly, 0x80, 0x80, 0x80);
     setUV4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
-    poly->tpage = g_JetSpriteTPage[5];
-    poly->clut = g_JetSpriteClut[5];
+    poly->tpage = g_JetSpriteTPage[JET_SPRITE_TPAGE_RESET];
+    poly->clut = g_JetSpriteClut[JET_SPRITE_TPAGE_RESET];
     SetSemiTrans(poly, 0);
     addPrim(&db[0]->ot[LEN(db[0]->ot) - 1], poly);
     poly++;
     setXY4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
     setRGB0(poly, 0x80, 0x80, 0x80);
     setUV4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
-    poly->tpage = g_JetSpriteTPage[5];
-    poly->clut = g_JetSpriteClut[5];
+    poly->tpage = g_JetSpriteTPage[JET_SPRITE_TPAGE_RESET];
+    poly->clut = g_JetSpriteClut[JET_SPRITE_TPAGE_RESET];
     SetSemiTrans(poly, 0);
     addPrim(&db[0]->ot[2], poly);
     poly++;
@@ -715,7 +677,7 @@ static void JetInitialize(void) {
     s32 i;
 
     g_JetInitMarker = 0;
-    D_80110BB8 = (void*)0x1F800000;
+    g_JetScratchpad = (void*)0x1F800000;
     g_JetScratchBase = (void*)0x1F800000;
     g_JetPaused = 0;
     g_JetWorldMatrix = (MATRIX*)0x1F800010;
@@ -795,10 +757,7 @@ static void JetSpriteTablesInit(void) {
     s32 i;
     u_long* addr;
 
-    // i is created before tims so the two take the registers the target uses.
-    i = 0;
-    tims = g_JetTexAdr;
-    for (; i < 9; i++) {
+    for (i = 0, tims = g_JetTexAdr; i < 9; i++) {
         addr = *tims++;
         JetLoadTim(addr);
         OpenTIM(addr);
@@ -903,19 +862,19 @@ void JetPlaySfx(s16 soundId) {
     }
 }
 
-static void JetUpdateLaserSfx(s32 power) {
-    if (g_JetLaserPitch == 0 && (power & 0xFF)) {
+static void JetUpdateLaserSfx(u8 power) {
+    if (g_JetLaserPitch == 0 && (power)) {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
         g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
         g_AkaoCmd.params[1] = SFX_JET_LASER;
         AkaoExec();
     }
-    if (power & 0xFF) {
-        g_JetLaserVolume = power & 0xFF;
+    if (power) {
+        g_JetLaserVolume = power;
         g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT3;
-        g_AkaoCmd.params[0] = power & 0xFF;
+        g_AkaoCmd.params[0] = power;
         AkaoExec();
-        g_JetLaserPitch = power & 0xFF;
+        g_JetLaserPitch = power;
     } else {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
         g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
@@ -1042,7 +1001,7 @@ static void JetInputUpdate(void) {
             }
             g_JetFiring = 0;
             if (pad & PAD_CIRCLE) {
-                JetUpdateLaserSfx(g_JetShotPower & 0xFF);
+                JetUpdateLaserSfx(g_JetShotPower);
                 if (g_JetShotPower >= 9) {
                     g_JetShotPower--;
                 }
@@ -1213,7 +1172,6 @@ static void JetTrackListsAdvance(s32 speed) {
     u32 next;
     u32 i;
     u32 id;
-    u8* first;
 
     g_JetTrackListsPrevPos = g_JetTrackListsPos;
     g_JetTrackListsPos = g_JetTrackListsPrevPos + speed;
@@ -1272,6 +1230,7 @@ static void JetTriangleListAppend(u16 triangleId) {
     u16 prev;
     u16 next;
 
+    // Neither value is used; the original reserves their registers.
     prev = g_JetTriangleLinks[triangleId].prev;
     next = g_JetTriangleLinks[triangleId].next;
     if (g_JetTriangleListCount == 0) {

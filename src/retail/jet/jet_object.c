@@ -3,7 +3,7 @@
 #include "jet_private.h"
 #include <libc.h>
 
-#define SFX_JET_TRACK_SEGMENT 0xFFFF
+#define JET_TRACK_STEP 0xFFFF // just below one 16.16 point of the track
 
 // JetObjectState.type selects behaviour; the model sets the look.
 enum JetObjectType {
@@ -62,7 +62,6 @@ const u8 g_JetObjectRotOrder = 0;
 
 void JetObjectsInit(void) {
     JetObject* obj;
-    JetObject* pool;
     s32 i;
 
     obj = g_JetObjects;
@@ -105,8 +104,8 @@ inline void JetObjectPathLoad(u8 pathIndex, u8 mode) {
     }
 }
 
-// Sample a path at a 16.16 position, mirroring y and z when flag is zero.
-static void JetPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 flag) {
+// Sample a path at a 16.16 position, mirroring y and z unless keepYZ is set.
+static void JetPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ) {
     SVECTOR seg[2];
     VECTOR delta;
     s32 idx;
@@ -135,7 +134,7 @@ static void JetPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 
     delta.vx = delta.vx >> 16;
     delta.vy = delta.vy >> 16;
     delta.vz = delta.vz >> 16;
-    if (flag == 0) {
+    if (keepYZ == 0) {
         position->vx = path[idx].vx + delta.vx;
         position->vy = -path[idx].vy - delta.vy;
         position->vz = -path[idx].vz - delta.vz;
@@ -155,8 +154,8 @@ static void JetDrawCursor(JetBuffer* db) {
            g_JetCursorY + 16, g_JetCursorX + 16, g_JetCursorY + 16);
     setRGB0(poly, 0x80, 0x80, 0x80);
     setUV4(poly, 0, 0, 0x40, 0, 0, 0x40, 0x40, 0x40);
-    poly->tpage = g_JetSpriteTPage[0];
-    poly->clut = g_JetSpriteClut[0];
+    poly->tpage = g_JetSpriteTPage[JET_SPRITE_CURSOR];
+    poly->clut = g_JetSpriteClut[JET_SPRITE_CURSOR];
     SetSemiTrans(poly, 0);
     addPrim(&db->ot[1], poly);
     poly++;
@@ -180,8 +179,8 @@ static void JetDrawBeams(void) {
     setRGB0(poly, 0x80, 0x80, 0x80);
     setUV4(poly, 0x20 - g_JetBeamScroll, 0, 0x20 - g_JetBeamScroll, 0x40, 0x10 - g_JetBeamScroll, 0,
            0x10 - g_JetBeamScroll, 0x40);
-    poly->tpage = g_JetSpriteTPage[1];
-    poly->clut = g_JetSpriteClut[1];
+    poly->tpage = g_JetSpriteTPage[JET_SPRITE_BEAM];
+    poly->clut = g_JetSpriteClut[JET_SPRITE_BEAM];
     SetSemiTrans(poly, 1);
     addPrim(&db[0]->ot[1], poly);
     poly++;
@@ -190,8 +189,8 @@ static void JetDrawBeams(void) {
     setRGB0(poly, 0x80, 0x80, 0x80);
     setUV4(poly, 0x20 - g_JetBeamScroll, 0, 0x20 - g_JetBeamScroll, 0x40, 0x10 - g_JetBeamScroll, 0,
            0x10 - g_JetBeamScroll, 0x40);
-    poly->tpage = g_JetSpriteTPage[1];
-    poly->clut = g_JetSpriteClut[1];
+    poly->tpage = g_JetSpriteTPage[JET_SPRITE_BEAM];
+    poly->clut = g_JetSpriteClut[JET_SPRITE_BEAM];
     SetSemiTrans(poly, 1);
     addPrim(&db[0]->ot[1], poly);
     poly++;
@@ -247,9 +246,9 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
     return index;
 }
 
-static void JetObjectRelease(JetObject* object) {
+inline void JetObjectFree(JetObject* object) {
     if (object->index != -1) {
-        g_JetObjectCount -= 1;
+        g_JetObjectCount--;
         JetNodeFree(object->node);
         JetObjectIndexFree(object->index);
         object->index = -1;
@@ -325,16 +324,6 @@ inline void JetObjectCreateUnscheduled(s16 x, s16 y, s16 z, s16 type, s16 modelI
     JetObjectAlloc(&g_JetSpawnTemplate, 0);
 }
 
-static inline void JetObjectFree(JetObject* object) {
-    if (object->index != -1) {
-        g_JetObjectCount--;
-        JetNodeFree(object->node);
-        JetObjectIndexFree(object->index);
-        object->index = -1;
-        object->active = 0;
-    }
-}
-
 // Step every live object through its behaviour, then queue its model.
 void JetObjectsUpdate(JetBuffer* db) {
     VECTOR next;
@@ -374,6 +363,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             continue;
         }
         drawMode = 0;
+        // The original stores drawMode before it loads the type, which GCC does only with this empty loop.
         do {
         } while (0);
         switch (obj->state.type) {
@@ -401,7 +391,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 break;
             }
             step = objState->vars.incoming.step;
-            JetTrackSample(g_JetCameraPathPos + 3 * SFX_JET_TRACK_SEGMENT, -100, &pos, &rot);
+            JetTrackSample(g_JetCameraPathPos + 3 * JET_TRACK_STEP, -100, &pos, &rot);
             x = objState->vars.incoming.startX;
             x += (step * (pos.vx - x)) >> 7;
             y = objState->vars.incoming.startY;
@@ -411,7 +401,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             obj->position.vx = x;
             obj->position.vy = y;
             obj->position.vz = z;
-            JetTrackSample(g_JetCameraPathPos + 4 * SFX_JET_TRACK_SEGMENT, -100, &pos, &rot);
+            JetTrackSample(g_JetCameraPathPos + 4 * JET_TRACK_STEP, -100, &pos, &rot);
             dx = obj->position.vx - pos.vx;
             dy = obj->position.vy - pos.vy;
             dz = obj->position.vz - pos.vz;
@@ -582,7 +572,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 JetObjectFree(obj);
                 break;
             }
-            JetTrackSample(g_JetCameraPathPos + 4 * SFX_JET_TRACK_SEGMENT, 10, &obj->position, &obj->rotation);
+            JetTrackSample(g_JetCameraPathPos + 4 * JET_TRACK_STEP, 10, &obj->position, &obj->rotation);
             drawMode = 1;
             if (objState->hit) {
                 JetObjectDamage(obj);
@@ -806,7 +796,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->hit = 0;
-                objState->vars.raw[0] = 0;
+                objState->vars.path.pathPos = 0;
                 JetPathSample(0, obj->path, &obj->position, 0);
             }
             if (objState->params.common.endSegment < g_JetTrackSegment) {
@@ -1066,7 +1056,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             setRGB2(fade, shade, shade, shade);
             setRGB3(fade, shade, shade, shade);
             SetSemiTrans(fade, 1);
-            addPrim(&db->ot2[0], fade);
+            addPrim(&db->hudOt[0], fade);
             fade++;
             db->prims.g4Cursor = fade;
             tpagePrim = db->prims.ft4Cursor;
@@ -1075,7 +1065,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             tpagePrim->tpage = g_JetFadeTPage;
             tpagePrim->clut = g_JetFadeClut;
             SetSemiTrans(tpagePrim, 0);
-            addPrim(&db->ot2[1], tpagePrim);
+            addPrim(&db->hudOt[1], tpagePrim);
             tpagePrim++;
             db->prims.ft4Cursor = tpagePrim;
             if (objState->age >= 126) {
@@ -1100,7 +1090,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             setRGB2(fade, shade, shade, shade);
             setRGB3(fade, shade, shade, shade);
             SetSemiTrans(fade, 1);
-            addPrim(&db->ot2[0], fade);
+            addPrim(&db->hudOt[0], fade);
             fade++;
             db->prims.g4Cursor = fade;
             tpagePrim = db->prims.ft4Cursor;
@@ -1109,7 +1099,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             tpagePrim->tpage = g_JetFadeTPage;
             tpagePrim->clut = g_JetFadeClut;
             SetSemiTrans(tpagePrim, 0);
-            addPrim(&db->ot2[1], tpagePrim);
+            addPrim(&db->hudOt[1], tpagePrim);
             tpagePrim++;
             db->prims.ft4Cursor = tpagePrim;
             if (objState->age >= 128) {
@@ -1175,8 +1165,6 @@ static void JetObjectAwardPoints(JetObject* obj) {
     s32 i;
 
     if (objState->params.common.awardMode == JET_AWARD_SPARKLE_BURST) {
-        s32 points;
-
         g_JetScore += objState->params.common.points;
         JetPlaySfx(objState->params.common.deathSfx);
         objState->life = 0;
@@ -1185,15 +1173,12 @@ static void JetObjectAwardPoints(JetObject* obj) {
                 obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_IMPACT, rand() % 3 + JET_MODEL_SPARKLE);
         }
         g_JetPopupModelId = obj->node->modelId;
-        points = objState->params.common.points;
-        g_JetPopupPoints = points;
+        g_JetPopupPoints = objState->params.common.points;
         g_JetPopupTimer = 100;
         g_JetScorePopupAlternate = 1;
         setVector(&g_JetPopupRot, 0, 0, 0);
     }
     if (objState->params.common.awardMode == JET_AWARD_SHARD_BURST) {
-        s32 points;
-
         g_JetScore += objState->params.common.points;
         JetPlaySfx(objState->params.common.deathSfx);
         objState->life = 0;
@@ -1202,34 +1187,26 @@ static void JetObjectAwardPoints(JetObject* obj) {
                 obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_FRAGMENT, rand() % 3 + JET_MODEL_SHARD);
         }
         g_JetPopupModelId = obj->node->modelId;
-        points = objState->params.common.points;
-        g_JetPopupPoints = points;
+        g_JetPopupPoints = objState->params.common.points;
         g_JetPopupTimer = 100;
         g_JetScorePopupAlternate = 1;
         setVector(&g_JetPopupRot, 0, 0, 0);
     }
     if (objState->params.common.awardMode == JET_AWARD_TILT) {
-        s32 points;
-
         g_JetScore += objState->params.common.points;
-        points = objState->params.common.awardTilt;
-        obj->rotation.vx += points;
+        obj->rotation.vx += objState->params.common.awardTilt;
     }
     if (objState->params.common.awardMode == JET_AWARD_NO_DEBRIS) {
-        s32 points;
         g_JetScore += objState->params.common.points;
         JetPlaySfx(objState->params.common.deathSfx);
         objState->life = 0;
         g_JetPopupModelId = obj->node->modelId;
-        points = objState->params.common.points;
-        g_JetPopupPoints = points;
+        g_JetPopupPoints = objState->params.common.points;
         g_JetPopupTimer = 100;
         g_JetScorePopupAlternate = 1;
         setVector(&g_JetPopupRot, 0, 0, 0);
     }
     if (objState->params.common.awardMode == JET_AWARD_SPARKLE_SHOWER) {
-        s32 points;
-
         g_JetScore += objState->params.common.points;
         JetPlaySfx(objState->params.common.deathSfx);
         objState->life = 0;
@@ -1238,8 +1215,7 @@ static void JetObjectAwardPoints(JetObject* obj) {
                 obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_FRAGMENT, rand() % 3 + JET_MODEL_SPARKLE);
         }
         g_JetPopupModelId = obj->node->modelId;
-        points = objState->params.common.points;
-        g_JetPopupPoints = points;
+        g_JetPopupPoints = objState->params.common.points;
         g_JetPopupTimer = 100;
         g_JetScorePopupAlternate = 1;
         setVector(&g_JetPopupRot, 0, 0, 0);

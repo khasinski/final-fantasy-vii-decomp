@@ -17,8 +17,6 @@ extern KnightShiftDesc g_MagicTunnelA;
 extern KnightShiftDesc g_MagicTunnelB;
 extern KnightShiftDesc g_MagicTunnelC;
 extern SVECTOR g_MagicTunnelOffsets[TUNNEL_VERTS];
-extern void* g_MagicTunnelPrim; // the first two segments of a frame have their own buffer
-extern s32 g_MagicTunnelDrawn;
 extern KnightTunnelWork* g_MagicTunnelWork;
 extern ModelRenderDesc g_MagicOutRay;
 extern KnightSpinWork* g_MagicOutRayWork;
@@ -149,7 +147,7 @@ void MagicDrawOutRay(void) {
     g_MagicOutRayWork->rot.vy = 0;
     g_MagicOutRayWork->rot.vz = effect->angle;
     RotMatrixYXZ(&g_MagicOutRayWork->rot, &g_MagicOutRayWork->mat);
-    t = 0x1000 - MagicEaseZero((effect->frame << 12) / 10, 0x4E0);
+    t = 0x1000 - MagicEaseCamera((effect->frame << 12) / 10, 0x4E0);
     distance = (effect->distance * t) >> 12;
     g_MagicOutRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
     g_MagicOutRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) - 37;
@@ -209,7 +207,7 @@ void MagicDrawInRay(void) {
     g_MagicInRayWork->rot.vz = effect->angle;
     RotMatrixYXZ(&g_MagicInRayWork->rot, &g_MagicInRayWork->mat);
     t = (effect->frame << 12) / 10;
-    t = MagicEaseZero(t, -0x4E0);
+    t = MagicEaseCamera(t, -0x4E0);
     distance = (effect->distance * t) >> 12;
     g_MagicInRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
     g_MagicInRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) - 37;

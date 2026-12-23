@@ -1,25 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[10];
-} MagicFlashEffect;
+#include "cho_kyu.h"
 
 extern MagicFlashEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicBurstBasis;
 extern SpriteRenderDesc g_MagicCore;
 extern ModelRenderDesc g_MagicLayer;
 extern SVECTOR g_MagicLayerRotation;
 extern VECTOR g_MagicLayerScale;
 extern s32 g_MagicInnerLayer[];
 extern s32 g_MagicOuterLayer[];
-
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 // The ball swells and shrinks, its two layers turn against each other.
 void MagicDrawBall(void) {

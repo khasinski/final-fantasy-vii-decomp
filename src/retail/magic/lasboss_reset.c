@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lasboss.h"
 
-extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicCameraRotation;
 extern MATRIX g_MagicCameraMatrix;
-extern u8 g_BattleMenuLocked;
 extern u_long g_MagicTexture[];
 extern u_long g_MagicCameraScript[];
 

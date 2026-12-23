@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "graviga2.h"
 
 // Demi 3: the air is sucked in from all around, a dark sphere swallows the targets
 // and it bursts in rings of sparks.
@@ -14,12 +12,10 @@ typedef struct {
     u8 pad[12];
 } MagicGravityEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define RING_SPARKS 12
 #define RING_RADIUS 1000
 
 extern MagicGravityEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
 extern ModelRenderDesc g_MagicTunnel;
 extern SVECTOR g_MagicTunnelRotation;
 extern BattleSpriteDesc g_MagicSpark;
@@ -30,16 +26,8 @@ extern VECTOR g_MagicHaloScale;
 extern VECTOR g_MagicHaloMirror;
 extern ModelRenderDesc g_MagicShell;
 extern s32 g_MagicHaloFrames[];
-extern s32 g_MagicTargets;
-extern SVECTOR g_MagicCenter;
 extern s32 g_MagicDepth;
-extern u_long g_MagicTexture[];
-extern CVECTOR g_BattleStageFarColor;
 
-s32 BattleEffectRegister(void (*callback)(void));
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
-void MagicFlipPage(void);
 void* MagicAddDarkModel(ModelRenderDesc* desc, u_long* ot, s32 otLen, void* prim);
 
 void MagicDrawTunnel(void) {
@@ -336,7 +324,7 @@ void MagicUpdateShells(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MagicGravityEffect* child;
     s32 i;

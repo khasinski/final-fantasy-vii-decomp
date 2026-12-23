@@ -1,15 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "tile.h"
-
-#define SNOW_SCRATCH ((void*)0x1F800000)
-
-extern s16 g_SnowPolyIdx;
-
-void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
-void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
-void SnowUpdateCamLookAt(void* work);
-void SnowDrawCourse(u8 flat, s32 behind, s16 count);
-void SnowDrawRider(SVECTOR* position, void* work, s32 shadow, s32 ghost);
+#include "run.h"
 
 // One frame of a run. The first argument moves the rider, the second one draws the course.
 void SnowStepRun(s32 move, s32 draw) {
@@ -71,7 +61,7 @@ void SnowStepRun(s32 move, s32 draw) {
     SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 0);
     SetSp(g_SnowSavedSp);
     SnowUpdateHud();
-    SnowUpdateReverbMode();
+    SnowUpdateMusicVolume();
 }
 
 extern u8 g_SnowCourseLocations[];

@@ -90,11 +90,16 @@ def data_objects(obj):
 
 
 def infer_object(data, relocs, start, end, target, position):
-    """Compare one variable and return its size without padding and its pointers."""
-    actual = bytearray(target[position : position + end - start])
+    """Compare one variable and return its size without padding and its pointers.
+
+    A file on the disc ends before the zeros of its last variable. Only the bytes in the file are counted.
+    """
+    actual = bytearray(target[position : position + end - start]) if position >= 0 else b""
     wanted = data[start:end]
-    if position < 0 or len(actual) != len(wanted):
+    cut = len(actual)
+    if not cut or any(wanted[cut:]) or any(start + cut < off + 4 <= end for off, *_ in relocs):
         raise ValueError("outside the module")
+    wanted = wanted[:cut]
     addresses = {}
     for off, name, value in relocs:
         if start <= off < end:
@@ -361,11 +366,34 @@ def match_assembly(version, manifest, plan, discover, folder, ranges):
     return rows
 
 
+def agrees(places, module, address, modules):
+    """Note the address of a name in a module, unless it contradicts one that is known already.
+
+    Two overlays in the same memory are never loaded together, so both may use a name. The
+    addresses under None come from the verified code and hold everywhere.
+    """
+
+    def overlap(a, b):
+        a, b = modules[a], modules[b]
+        return (
+            a["origin"] < b["origin"] + b["size"]
+            and b["origin"] < a["origin"] + a["size"]
+        )
+
+    for other, known in places.items():
+        if known != address and (
+            other is None or other == module or not overlap(other, module)
+        ):
+            return False
+    places.setdefault(module, address)
+    return True
+
+
 def match_data(version, manifest, plan, discover, folder, ranges, common):
     from retail_match import compile_unit, module_for
 
     saved = plan.setdefault("data", {})
-    symbols = {name: int(value, 16) for name, value in common.items()}
+    symbols = {name: {None: int(value, 16)} for name, value in common.items()}
     rows = []
     sources = listed("data.txt") if discover else dict.fromkeys(map(Path, saved), 0)
     sources = {src: at for src, at in sources.items() if module_for(src) in ranges}
@@ -376,7 +404,7 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
         objects[src] = compile_unit(src, version, folder / "units", info, target)
     if discover:
         # A table that differs still tells its place to the source which has the right one
-        known = {name: {address} for name, address in symbols.items()}
+        known = {name: {places[None]} for name, places in symbols.items()}
         names = {name: set(places) for name, places in known.items()}
         for src, obj in objects.items():
             places = known_places(obj, plan["units"].get(str(src)), known)
@@ -410,8 +438,11 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
             output = folder / "data" / module / f"{obj.stem}.{number}.elf"
             linked = link_data(obj, group, output)
             for name, value in group["symbols"].items():
-                if name[0] != "." and symbols.setdefault(name, int(value, 16)) != int(
-                    value, 16
+                if name[0] != "." and not agrees(
+                    symbols.setdefault(name, {}),
+                    module,
+                    int(value, 16),
+                    manifest["modules"],
                 ):
                     raise ValueError(f"{src}: {name} disagrees with other files")
             base = int(group["address"], 16) - origin

@@ -17,7 +17,7 @@ typedef struct {
     s16 scaleStep;
     s16 color;
     s16 colorFrames; // from one colour to the next
-    s16 pad1C;
+    s16 unused1C; // set, but nothing reads it
     s16 pad1E;
 } HadesHitEffect;
 
@@ -125,7 +125,7 @@ void MagicSpawnHitGlow(s32 target) {
     for (i = 0; i < 1; i++) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitGlow)];
         child->pos = pos;
-        child->pos.pad = rand() % 8 + 1;
+        child->pos.pad = rand() % 8 + 1; // nothing reads it
         height = radius * (i + 1);
         child->pos.vy += rand() % height - (height >> 1);
         child->angle = 0;
@@ -133,7 +133,7 @@ void MagicSpawnHitGlow(s32 target) {
         child->scale = (scale * (rand() % 1536 + 0x800 + (i << 8))) >> 12;
         child->scaleStep = child->scale / 20;
         child->color = 0;
-        child->pad1C = 0;
+        child->unused1C = 0;
         child->colorFrames = 5;
     }
 }

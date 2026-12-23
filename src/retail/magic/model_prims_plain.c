@@ -1,7 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "model_prims.h"
+#ifdef MODEL_PRIMS_OLD_GTE
+#include <psxsdk/inline_o.h>
+#else
 #include <psxsdk/inline_c.h>
+#endif
 
 // The plain variant: always culls back faces, has no depth cue and draws the flat
 // faces at half brightness unless MODEL_DEPTH_CUE selects the grey level in the model.

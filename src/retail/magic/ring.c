@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -15,7 +13,6 @@ extern MagicRingEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicRingRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicRingModel;
-extern void* g_MagicPrimBuffer;
 
 // Shrinks and fades out behind the projectile, from the third frame on.
 void MagicDrawRing(void) {

@@ -4,11 +4,10 @@
 extern s32 g_dbIndex;
 extern DB g_db[2];
 extern void* g_BattleStageFirstPart;
-extern void* g_BattlePrim;
 
 extern ModelRenderDesc g_MagicStageModel;
 extern TILE g_MagicClearTile;
-extern POLY_G4 g_MagicBgPoly;
+extern POLY_FT4 g_MagicBgPoly;
 extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;

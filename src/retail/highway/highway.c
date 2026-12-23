@@ -1,6 +1,7 @@
 //! PSYQ=3.3
 
 #include "highway_private.h"
+#include <gtemac.h>
 
 enum HighwayLba {
 #ifdef RETAIL_JP
@@ -34,7 +35,7 @@ Yamada g_HighwayAssetFiles[3] = {
 u_long g_HighwayMusicAddr = 0x80120000;
 HighwayModelInfo* g_HighwayModelInfoAddr = (HighwayModelInfo*)0x8012200C;
 JetTriangle* g_HighwayTrianglesAddr = (JetTriangle*)0x80123104;
-JetQuad* g_HighwayQuadsAddr = (JetQuad*)0x8018D1CC;
+JetTexturedTriangle* g_HighwayTexturedTrisAddr = (JetTexturedTriangle*)0x8018D1CC;
 HighwayCourse g_HighwayCourses[2] = {
     {
         (u8*)0x8019023C,
@@ -115,8 +116,8 @@ void MINI_Highway(void) {
     HighwayBuffersInit();
     HighwayInit();
     HighwayAudioInit();
-    HighwayPlaySfx(0xB3, 4, 0);
-    HighwayPlaySfx(0x12B, 3, 0);
+    HighwayPlaySfx(SFX_AMB_HIGHWAY_ENGINE, HIGHWAY_SFX_PLAYER_ENGINE, 0);
+    HighwayPlaySfx(SFX_12B, HIGHWAY_SFX_ENEMY_ENGINE, 0);
     while (!g_HighwayExit) {
         g_KawaiOt = &g_HighwayBufferPtr->ot[g_HighwayOtOffset + 75];
         HighwayInputUpdate();
@@ -127,7 +128,7 @@ void MINI_Highway(void) {
             g_HighwayFadeMode = HighwayDrawFade(g_HighwayBufferPtr, g_HighwayFadeMode);
         }
         HighwayDrawRoad(g_HighwayBufferPtr);
-        HighwayOverlaysDraw(g_HighwayBufferPtr);
+        HighwayBackdropsDraw(g_HighwayBufferPtr);
         HighwayObjectsUpdate(g_HighwayBufferPtr);
         if (g_HighwayArcadeMode == 1) {
             HighwayDrawScore(g_HighwayBufferPtr);
@@ -179,6 +180,21 @@ void MINI_Highway(void) {
 
 void HighwayRecordVSync(void) { g_HighwayLastVSync = VSync(1); }
 
+// Texture coordinates with their CLUT and page, word by word.
+#define COPY_QUAD_UV(poly, uv)                                                                                         \
+    (*(u32*)&(poly)->u0 = *(u32*)&(uv)->u0, *(u32*)&(poly)->u1 = *(u32*)&(uv)->u1,                                     \
+     *(u32*)&(poly)->u2 = *(u32*)&(uv)->u2, *(u32*)&(poly)->u3 = *(u32*)&(uv)->u3)
+
+// Packed screen positions as the GTE stores them.
+#define SET_QUAD_SXY(poly, sxy0, sxy1, sxy2, sxy3)                                                                     \
+    (*(u32*)&(poly)->x0 = (sxy0), *(u32*)&(poly)->x1 = (sxy1), *(u32*)&(poly)->x2 = (sxy2),                            \
+     *(u32*)&(poly)->x3 = (sxy3))
+
+#define SET_MIDPOINT(out, a, b)                                                                                        \
+    ((out)->vx = ((a)->vx + (b)->vx) >> 1, (out)->vy = ((a)->vy + (b)->vy) >> 1, (out)->vz = ((a)->vz + (b)->vz) >> 1)
+
+// Draw the road and its walls. Pieces near the camera are split against the distortion of the textures: into eight
+// parts below a depth of 300, into halves below 1000.
 void HighwayDrawRoad(HighwayBuffer* db) {
     HighwayRoadSegment* seg;
     HighwayRoadSegment* rec;
@@ -188,7 +204,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
     SVECTOR* vtx;
     SVECTOR* prevVtx;
     SVECTOR* curVtx;
-    SVECTOR* tmpl;
+    SVECTOR* edge;
     s32* sxy;
     HighwayQuadUv* uv;
     HighwayQuadUv* wallUv;
@@ -218,31 +234,18 @@ void HighwayDrawRoad(HighwayBuffer* db) {
     seg->m.t[1] = seg->pos.vy - g_HighwayCameraPos.vy;
     seg->m.t[2] = seg->pos.vz - g_HighwayCameraPos.vz;
     last = 0;
-    gte_SetRotMatrix(&g_HighwayCameraMatrices->m[0]);
-    gte_ldclmv(&seg->m.m[0][0]);
-    gte_rtir();
-    gte_stclmv(&g_HighwayWorldMatrix->m[0][0]);
-    gte_ldclmv(&seg->m.m[0][1]);
-    gte_rtir();
-    gte_stclmv(&g_HighwayWorldMatrix->m[0][1]);
-    gte_ldclmv(&seg->m.m[0][2]);
-    gte_rtir();
-    gte_stclmv(&g_HighwayWorldMatrix->m[0][2]);
-    gte_SetTransMatrix(&g_HighwayCameraMatrices->m[0]);
-    gte_ldlv0(&seg->m.t[0]);
-    gte_rt();
-    gte_stlvl(&g_HighwayWorldMatrix->t[0]);
+    gte_CompMatrix(&g_HighwayCameraMatrices->view, &seg->m, g_HighwayWorldMatrix);
     gte_SetRotMatrix(g_HighwayWorldMatrix);
     gte_SetTransMatrix(g_HighwayWorldMatrix);
     vtx = seg->vertices;
-    tmpl = &g_HighwayCameraMatrices->rot[1];
-    tmpl[0].vx = -(seg->width >> 1);
-    tmpl[1].vx = seg->width >> 1;
-    tmpl[2].vx = -(seg->width >> 1) - 30;
-    tmpl[3].vx = (seg->width >> 1) + 30;
-    for (j = 0; j < 4; j++, tmpl++, vtx++) {
+    edge = g_HighwayCameraMatrices->roadEdge;
+    edge[0].vx = -(seg->width >> 1);
+    edge[1].vx = seg->width >> 1;
+    edge[2].vx = -(seg->width >> 1) - 30;
+    edge[3].vx = (seg->width >> 1) + 30;
+    for (j = 0; j < 4; j++, edge++, vtx++) {
         prev = &g_HighwayScratchpad->previousEdge;
-        gte_ldv0(tmpl);
+        gte_ldv0(edge);
         gte_rtps();
         gte_stsxy(&prev->sxy[j]);
         gte_stszotz(&prev->sz[j]);
@@ -252,37 +255,24 @@ void HighwayDrawRoad(HighwayBuffer* db) {
     for (i = 1; i < 80; i++) {
         idx = (g_HighwayTrackSegment + i) % LEN(g_HighwayRoad);
         seg = &g_HighwayRoad[idx];
-        if (g_HighwayRoad[idx].attributes[9]) {
+        if (g_HighwayRoad[idx].attributes[HIGHWAY_ROAD_HIDDEN]) {
             continue;
         }
         seg->m.t[0] = seg->pos.vx - g_HighwayCameraPos.vx;
         seg->m.t[1] = seg->pos.vy - g_HighwayCameraPos.vy;
         seg->m.t[2] = seg->pos.vz - g_HighwayCameraPos.vz;
-        gte_SetRotMatrix(&g_HighwayCameraMatrices->m[0]);
-        gte_ldclmv(&seg->m.m[0][0]);
-        gte_rtir();
-        gte_stclmv(&g_HighwayWorldMatrix->m[0][0]);
-        gte_ldclmv(&seg->m.m[0][1]);
-        gte_rtir();
-        gte_stclmv(&g_HighwayWorldMatrix->m[0][1]);
-        gte_ldclmv(&seg->m.m[0][2]);
-        gte_rtir();
-        gte_stclmv(&g_HighwayWorldMatrix->m[0][2]);
-        gte_SetTransMatrix(&g_HighwayCameraMatrices->m[0]);
-        gte_ldlv0(&seg->m.t[0]);
-        gte_rt();
-        gte_stlvl(&g_HighwayWorldMatrix->t[0]);
+        gte_CompMatrix(&g_HighwayCameraMatrices->view, &seg->m, g_HighwayWorldMatrix);
         gte_SetRotMatrix(g_HighwayWorldMatrix);
         gte_SetTransMatrix(g_HighwayWorldMatrix);
         vtx = seg->vertices;
-        tmpl = &g_HighwayCameraMatrices->rot[1];
-        tmpl[0].vx = -(seg->width >> 1);
-        tmpl[1].vx = seg->width >> 1;
-        tmpl[2].vx = -(seg->width >> 1) - 30;
-        tmpl[3].vx = (seg->width >> 1) + 30;
-        for (j = 0; j < 4; j++, tmpl++, vtx++) {
+        edge = g_HighwayCameraMatrices->roadEdge;
+        edge[0].vx = -(seg->width >> 1);
+        edge[1].vx = seg->width >> 1;
+        edge[2].vx = -(seg->width >> 1) - 30;
+        edge[3].vx = (seg->width >> 1) + 30;
+        for (j = 0; j < 4; j++, edge++, vtx++) {
             cur = &g_HighwayScratchpad->currentEdge;
-            gte_ldv0(tmpl);
+            gte_ldv0(edge);
             gte_rtps();
             gte_stsxy(&cur->sxy[j]);
             gte_stszotz(&cur->sz[j]);
@@ -302,10 +292,10 @@ void HighwayDrawRoad(HighwayBuffer* db) {
         }
         adjacent = i - 1 == last;
         if (visLeft | visRight | adjacent) {
-            uv = &g_HighwayRoadUv[g_HighwayRoad[idx].attributes[0]];
-            wallUv = &g_HighwayWallUv[g_HighwayRoad[idx].attributes[3]];
-            nearUvL = &g_HighwayNearUvLeft[g_HighwayRoad[idx].attributes[3]];
-            nearUvR = &g_HighwayNearUvRight[g_HighwayRoad[idx].attributes[3]];
+            uv = &g_HighwayRoadUv[g_HighwayRoad[idx].attributes[HIGHWAY_ROAD_TEXTURE]];
+            wallUv = &g_HighwayWallUv[g_HighwayRoad[idx].attributes[HIGHWAY_WALL_TEXTURE]];
+            nearUvL = &g_HighwayNearUvLeft[g_HighwayRoad[idx].attributes[HIGHWAY_WALL_TEXTURE]];
+            nearUvR = &g_HighwayNearUvRight[g_HighwayRoad[idx].attributes[HIGHWAY_WALL_TEXTURE]];
             avg = (cur->sz[0] + cur->sz[1]) >> 1;
             if (avg > 1000) {
                 z = prev->sz[0];
@@ -321,14 +311,10 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                 farOt = &db->ot[z];
                 if (z < 0x1000 - 0x55) {
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                    *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[0];
-                    *(u32*)&poly->x1 = g_HighwayScratchpad->previousEdge.sxy[1];
-                    *(u32*)&poly->x2 = g_HighwayScratchpad->currentEdge.sxy[0];
-                    *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[1];
+                    COPY_QUAD_UV(poly, uv);
+                    SET_QUAD_SXY(
+                        poly, g_HighwayScratchpad->previousEdge.sxy[0], g_HighwayScratchpad->previousEdge.sxy[1],
+                        g_HighwayScratchpad->currentEdge.sxy[0], g_HighwayScratchpad->currentEdge.sxy[1]);
                     addPrim(&farOt[0x55], poly);
                     poly++;
                 }
@@ -344,14 +330,10 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                 }
                 if (z < 0x1000 - g_HighwayLeftWallOtBias) {
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&wallUv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&wallUv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&wallUv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&wallUv->u3;
-                    *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[2];
-                    *(u32*)&poly->x1 = g_HighwayScratchpad->currentEdge.sxy[2];
-                    *(u32*)&poly->x2 = g_HighwayScratchpad->previousEdge.sxy[0];
-                    *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[0];
+                    COPY_QUAD_UV(poly, wallUv);
+                    SET_QUAD_SXY(
+                        poly, g_HighwayScratchpad->previousEdge.sxy[2], g_HighwayScratchpad->currentEdge.sxy[2],
+                        g_HighwayScratchpad->previousEdge.sxy[0], g_HighwayScratchpad->currentEdge.sxy[0]);
                     addPrim(db->ot + z + g_HighwayLeftWallOtBias, poly);
                     poly++;
                 }
@@ -367,20 +349,16 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                 }
                 if (z < 0x1000 - g_HighwayRightWallOtBias) {
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&wallUv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&wallUv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&wallUv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&wallUv->u3;
-                    *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[3];
-                    *(u32*)&poly->x1 = g_HighwayScratchpad->currentEdge.sxy[3];
-                    *(u32*)&poly->x2 = g_HighwayScratchpad->previousEdge.sxy[1];
-                    *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[1];
+                    COPY_QUAD_UV(poly, wallUv);
+                    SET_QUAD_SXY(
+                        poly, g_HighwayScratchpad->previousEdge.sxy[3], g_HighwayScratchpad->currentEdge.sxy[3],
+                        g_HighwayScratchpad->previousEdge.sxy[1], g_HighwayScratchpad->currentEdge.sxy[1]);
                     addPrim(db->ot + z + g_HighwayRightWallOtBias, poly);
                     poly++;
                 }
             } else if (avg < 300) {
-                gte_SetRotMatrix(&g_HighwayOverlayMatrix);
-                gte_SetTransMatrix(&g_HighwayOverlayMatrix);
+                gte_SetRotMatrix(&g_HighwayCameraSpaceMatrix);
+                gte_SetTransMatrix(&g_HighwayCameraSpaceMatrix);
                 prevIdx = idx - 1;
                 if (prevIdx < 0) {
                     prevIdx += 80;
@@ -400,39 +378,17 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                 if (z - 0x55 > 0x28) {
                     prevVtx = g_HighwayRoad[prevIdx].vertices;
                     curVtx = g_HighwayRoad[idx].vertices;
-                    g_HighwaySubdivVerts[0]->vx = (prevVtx[1].vx + prevVtx[0].vx) >> 1;
-                    g_HighwaySubdivVerts[0]->vy = (prevVtx[1].vy + prevVtx[0].vy) >> 1;
-                    g_HighwaySubdivVerts[0]->vz = (prevVtx[1].vz + prevVtx[0].vz) >> 1;
-                    g_HighwaySubdivVerts[1]->vx = (prevVtx[0].vx + curVtx[0].vx) >> 1;
-                    g_HighwaySubdivVerts[1]->vy = (prevVtx[0].vy + curVtx[0].vy) >> 1;
-                    g_HighwaySubdivVerts[1]->vz = (prevVtx[0].vz + curVtx[0].vz) >> 1;
-                    g_HighwaySubdivVerts[2]->vx = (prevVtx[1].vx + curVtx[1].vx) >> 1;
-                    g_HighwaySubdivVerts[2]->vy = (prevVtx[1].vy + curVtx[1].vy) >> 1;
-                    g_HighwaySubdivVerts[2]->vz = (prevVtx[1].vz + curVtx[1].vz) >> 1;
-                    g_HighwaySubdivVerts[3]->vx = (g_HighwaySubdivVerts[1]->vx + g_HighwaySubdivVerts[2]->vx) >> 1;
-                    g_HighwaySubdivVerts[3]->vy = (g_HighwaySubdivVerts[1]->vy + g_HighwaySubdivVerts[2]->vy) >> 1;
-                    g_HighwaySubdivVerts[3]->vz = (g_HighwaySubdivVerts[1]->vz + g_HighwaySubdivVerts[2]->vz) >> 1;
-                    g_HighwaySubdivVerts[4]->vx = (g_HighwaySubdivVerts[0]->vx + prevVtx[0].vx) >> 1;
-                    g_HighwaySubdivVerts[4]->vy = (g_HighwaySubdivVerts[0]->vy + prevVtx[0].vy) >> 1;
-                    g_HighwaySubdivVerts[4]->vz = (g_HighwaySubdivVerts[0]->vz + prevVtx[0].vz) >> 1;
-                    g_HighwaySubdivVerts[5]->vx = (g_HighwaySubdivVerts[0]->vx + prevVtx[1].vx) >> 1;
-                    g_HighwaySubdivVerts[5]->vy = (g_HighwaySubdivVerts[0]->vy + prevVtx[1].vy) >> 1;
-                    g_HighwaySubdivVerts[5]->vz = (g_HighwaySubdivVerts[0]->vz + prevVtx[1].vz) >> 1;
-                    g_HighwaySubdivVerts[6]->vx = (g_HighwaySubdivVerts[1]->vx + g_HighwaySubdivVerts[3]->vx) >> 1;
-                    g_HighwaySubdivVerts[6]->vy = (g_HighwaySubdivVerts[1]->vy + g_HighwaySubdivVerts[3]->vy) >> 1;
-                    g_HighwaySubdivVerts[6]->vz = (g_HighwaySubdivVerts[1]->vz + g_HighwaySubdivVerts[3]->vz) >> 1;
-                    g_HighwaySubdivVerts[7]->vx = (g_HighwaySubdivVerts[2]->vx + g_HighwaySubdivVerts[3]->vx) >> 1;
-                    g_HighwaySubdivVerts[7]->vy = (g_HighwaySubdivVerts[2]->vy + g_HighwaySubdivVerts[3]->vy) >> 1;
-                    g_HighwaySubdivVerts[7]->vz = (g_HighwaySubdivVerts[2]->vz + g_HighwaySubdivVerts[3]->vz) >> 1;
-                    g_HighwaySubdivVerts[8]->vx = (curVtx[1].vx + curVtx[0].vx) >> 1;
-                    g_HighwaySubdivVerts[8]->vy = (curVtx[1].vy + curVtx[0].vy) >> 1;
-                    g_HighwaySubdivVerts[8]->vz = (curVtx[1].vz + curVtx[0].vz) >> 1;
-                    g_HighwaySubdivVerts[9]->vx = (curVtx[1].vx + g_HighwaySubdivVerts[8]->vx) >> 1;
-                    g_HighwaySubdivVerts[9]->vy = (curVtx[1].vy + g_HighwaySubdivVerts[8]->vy) >> 1;
-                    g_HighwaySubdivVerts[9]->vz = (curVtx[1].vz + g_HighwaySubdivVerts[8]->vz) >> 1;
-                    g_HighwaySubdivVerts[10]->vx = (curVtx[0].vx + g_HighwaySubdivVerts[8]->vx) >> 1;
-                    g_HighwaySubdivVerts[10]->vy = (curVtx[0].vy + g_HighwaySubdivVerts[8]->vy) >> 1;
-                    g_HighwaySubdivVerts[10]->vz = (curVtx[0].vz + g_HighwaySubdivVerts[8]->vz) >> 1;
+                    SET_MIDPOINT(g_HighwaySubdivVerts[0], &prevVtx[1], &prevVtx[0]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[1], &prevVtx[0], &curVtx[0]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[2], &prevVtx[1], &curVtx[1]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[3], g_HighwaySubdivVerts[1], g_HighwaySubdivVerts[2]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[4], g_HighwaySubdivVerts[0], &prevVtx[0]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[5], g_HighwaySubdivVerts[0], &prevVtx[1]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[6], g_HighwaySubdivVerts[1], g_HighwaySubdivVerts[3]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[7], g_HighwaySubdivVerts[2], g_HighwaySubdivVerts[3]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[8], &curVtx[1], &curVtx[0]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[9], &curVtx[1], g_HighwaySubdivVerts[8]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[10], &curVtx[0], g_HighwaySubdivVerts[8]);
                     vtx = g_HighwayScratchpad->vertices;
                     sxy = g_HighwayScratchpad->screenXY;
                     for (j = 0; j < 11; j++, sxy++, vtx++) {
@@ -440,100 +396,60 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                         gte_rtps();
                         gte_stsxy(sxy);
                     }
-                    n = rec->attributes[0] * 8;
+                    n = rec->attributes[HIGHWAY_ROAD_TEXTURE] * 8;
                     uv = &g_HighwayRoadUvEighths[n++];
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                    *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[0];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[4];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[1];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[6];
+                    COPY_QUAD_UV(poly, uv);
+                    SET_QUAD_SXY(poly, g_HighwayScratchpad->previousEdge.sxy[0], *g_HighwaySubdivSxy[4],
+                                 *g_HighwaySubdivSxy[1], *g_HighwaySubdivSxy[6]);
                     *(u32*)&poly->r0 = code;
                     addPrim(ot, poly);
                     poly++;
                     uv = &g_HighwayRoadUvEighths[n++];
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[4];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[0];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[6];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[3];
+                    COPY_QUAD_UV(poly, uv);
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[4], *g_HighwaySubdivSxy[0],
+                                 *g_HighwaySubdivSxy[6], *g_HighwaySubdivSxy[3]);
                     *(u32*)&poly->r0 = code;
                     addPrim(ot, poly);
                     poly++;
                     uv = &g_HighwayRoadUvEighths[n++];
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[0];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[5];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[3];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[7];
+                    COPY_QUAD_UV(poly, uv);
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[0], *g_HighwaySubdivSxy[5],
+                                 *g_HighwaySubdivSxy[3], *g_HighwaySubdivSxy[7]);
                     *(u32*)&poly->r0 = code;
                     addPrim(ot, poly);
                     poly++;
                     uv = &g_HighwayRoadUvEighths[n++];
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
+                    COPY_QUAD_UV(poly, uv);
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[5];
-                    *(u32*)&poly->x1 = g_HighwayScratchpad->previousEdge.sxy[1];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[7];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[2];
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[5], g_HighwayScratchpad->previousEdge.sxy[1],
+                                 *g_HighwaySubdivSxy[7], *g_HighwaySubdivSxy[2]);
                     addPrim(ot, poly);
                     poly++;
                     uv = &g_HighwayRoadUvEighths[n++];
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[1];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[6];
-                    *(u32*)&poly->x2 = g_HighwayScratchpad->currentEdge.sxy[0];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[10];
+                    COPY_QUAD_UV(poly, uv);
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[1], *g_HighwaySubdivSxy[6],
+                                 g_HighwayScratchpad->currentEdge.sxy[0], *g_HighwaySubdivSxy[10]);
                     *(u32*)&poly->r0 = code;
                     addPrim(ot, poly);
                     poly++;
                     uv = &g_HighwayRoadUvEighths[n++];
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[6];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[3];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[10];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[8];
+                    COPY_QUAD_UV(poly, uv);
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[6], *g_HighwaySubdivSxy[3],
+                                 *g_HighwaySubdivSxy[10], *g_HighwaySubdivSxy[8]);
                     *(u32*)&poly->r0 = code;
                     addPrim(ot, poly);
                     poly++;
                     uv = &g_HighwayRoadUvEighths[n++];
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[3];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[7];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[8];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[9];
+                    COPY_QUAD_UV(poly, uv);
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[3], *g_HighwaySubdivSxy[7],
+                                 *g_HighwaySubdivSxy[8], *g_HighwaySubdivSxy[9]);
                     *(u32*)&poly->r0 = code;
                     addPrim(ot, poly);
                     poly++;
                     uv = &g_HighwayRoadUvEighths[n++];
-                    *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[7];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[2];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[9];
-                    *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[1];
+                    COPY_QUAD_UV(poly, uv);
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[7], *g_HighwaySubdivSxy[2],
+                                 *g_HighwaySubdivSxy[9], g_HighwayScratchpad->currentEdge.sxy[1]);
                     *(u32*)&poly->r0 = code;
                     addPrim(ot, poly);
                     poly++;
@@ -551,12 +467,8 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                 if (z > 0x46) {
                     prevVtx = g_HighwayRoad[prevIdx].vertices;
                     curVtx = g_HighwayRoad[idx].vertices;
-                    g_HighwaySubdivVerts[0]->vx = (prevVtx[0].vx + prevVtx[2].vx) >> 1;
-                    g_HighwaySubdivVerts[0]->vy = (prevVtx[0].vy + prevVtx[2].vy) >> 1;
-                    g_HighwaySubdivVerts[0]->vz = (prevVtx[0].vz + prevVtx[2].vz) >> 1;
-                    g_HighwaySubdivVerts[1]->vx = (curVtx[0].vx + curVtx[2].vx) >> 1;
-                    g_HighwaySubdivVerts[1]->vy = (curVtx[0].vy + curVtx[2].vy) >> 1;
-                    g_HighwaySubdivVerts[1]->vz = (curVtx[0].vz + curVtx[2].vz) >> 1;
+                    SET_MIDPOINT(g_HighwaySubdivVerts[0], &prevVtx[0], &prevVtx[2]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[1], &curVtx[0], &curVtx[2]);
                     vtx = g_HighwayScratchpad->vertices;
                     sxy = g_HighwayScratchpad->screenXY;
                     for (j = 0; j < 2; j++, sxy++, vtx++) {
@@ -565,25 +477,16 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                         gte_stsxy(sxy);
                     }
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&nearUvL->u0;
-                    *(u32*)&poly->u1 = *(u32*)&nearUvL->u1;
-                    *(u32*)&poly->u2 = *(u32*)&nearUvL->u2;
-                    *(u32*)&poly->u3 = *(u32*)&nearUvL->u3;
-                    *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[2];
-                    *(u32*)&poly->x1 = g_HighwayScratchpad->currentEdge.sxy[2];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[0];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[1];
+                    COPY_QUAD_UV(poly, nearUvL);
+                    SET_QUAD_SXY(
+                        poly, g_HighwayScratchpad->previousEdge.sxy[2], g_HighwayScratchpad->currentEdge.sxy[2],
+                        *g_HighwaySubdivSxy[0], *g_HighwaySubdivSxy[1]);
                     addPrim(db->ot + z + g_HighwayLeftWallOtBias, poly);
                     poly++;
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&nearUvR->u0;
-                    *(u32*)&poly->u1 = *(u32*)&nearUvR->u1;
-                    *(u32*)&poly->u2 = *(u32*)&nearUvR->u2;
-                    *(u32*)&poly->u3 = *(u32*)&nearUvR->u3;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[0];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[1];
-                    *(u32*)&poly->x2 = g_HighwayScratchpad->previousEdge.sxy[0];
-                    *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[0];
+                    COPY_QUAD_UV(poly, nearUvR);
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[0], *g_HighwaySubdivSxy[1],
+                                 g_HighwayScratchpad->previousEdge.sxy[0], g_HighwayScratchpad->currentEdge.sxy[0]);
                     addPrim(db->ot + z + g_HighwayLeftWallOtBias, poly);
                     poly++;
                 }
@@ -603,12 +506,8 @@ void HighwayDrawRoad(HighwayBuffer* db) {
 
                     pv = g_HighwayRoad[prevIdx].vertices;
                     cv = g_HighwayRoad[idx].vertices;
-                    g_HighwaySubdivVerts[0]->vx = (pv[1].vx + pv[3].vx) >> 1;
-                    g_HighwaySubdivVerts[0]->vy = (pv[1].vy + pv[3].vy) >> 1;
-                    g_HighwaySubdivVerts[0]->vz = (pv[1].vz + pv[3].vz) >> 1;
-                    g_HighwaySubdivVerts[1]->vx = (cv[1].vx + cv[3].vx) >> 1;
-                    g_HighwaySubdivVerts[1]->vy = (cv[1].vy + cv[3].vy) >> 1;
-                    g_HighwaySubdivVerts[1]->vz = (cv[1].vz + cv[3].vz) >> 1;
+                    SET_MIDPOINT(g_HighwaySubdivVerts[0], &pv[1], &pv[3]);
+                    SET_MIDPOINT(g_HighwaySubdivVerts[1], &cv[1], &cv[3]);
                     vtx = g_HighwayScratchpad->vertices;
                     sxy = g_HighwayScratchpad->screenXY;
                     for (j = 0; j < 2; j++, sxy++, vtx++) {
@@ -617,31 +516,22 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                         gte_stsxy(sxy);
                     }
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&nearUvL->u0;
-                    *(u32*)&poly->u1 = *(u32*)&nearUvL->u1;
-                    *(u32*)&poly->u2 = *(u32*)&nearUvL->u2;
-                    *(u32*)&poly->u3 = *(u32*)&nearUvL->u3;
-                    *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[3];
-                    *(u32*)&poly->x1 = g_HighwayScratchpad->currentEdge.sxy[3];
-                    *(u32*)&poly->x2 = *g_HighwaySubdivSxy[0];
-                    *(u32*)&poly->x3 = *g_HighwaySubdivSxy[1];
+                    COPY_QUAD_UV(poly, nearUvL);
+                    SET_QUAD_SXY(
+                        poly, g_HighwayScratchpad->previousEdge.sxy[3], g_HighwayScratchpad->currentEdge.sxy[3],
+                        *g_HighwaySubdivSxy[0], *g_HighwaySubdivSxy[1]);
                     addPrim(db->ot + z + g_HighwayRightWallOtBias, poly);
                     poly++;
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&nearUvR->u0;
-                    *(u32*)&poly->u1 = *(u32*)&nearUvR->u1;
-                    *(u32*)&poly->u2 = *(u32*)&nearUvR->u2;
-                    *(u32*)&poly->u3 = *(u32*)&nearUvR->u3;
-                    *(u32*)&poly->x0 = *g_HighwaySubdivSxy[0];
-                    *(u32*)&poly->x1 = *g_HighwaySubdivSxy[1];
-                    *(u32*)&poly->x2 = g_HighwayScratchpad->previousEdge.sxy[1];
-                    *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[1];
+                    COPY_QUAD_UV(poly, nearUvR);
+                    SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[0], *g_HighwaySubdivSxy[1],
+                                 g_HighwayScratchpad->previousEdge.sxy[1], g_HighwayScratchpad->currentEdge.sxy[1]);
                     addPrim(db->ot + z + g_HighwayRightWallOtBias, poly);
                     poly++;
                 }
             } else {
-                gte_SetRotMatrix(&g_HighwayOverlayMatrix);
-                gte_SetTransMatrix(&g_HighwayOverlayMatrix);
+                gte_SetRotMatrix(&g_HighwayCameraSpaceMatrix);
+                gte_SetTransMatrix(&g_HighwayCameraSpaceMatrix);
                 prevIdx = idx - 1;
                 if (prevIdx < 0) {
                     prevIdx += 80;
@@ -659,12 +549,8 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                 ot = db->ot + z + 0xAA;
                 prevVtx = g_HighwayRoad[prevIdx].vertices;
                 curVtx = g_HighwayRoad[idx].vertices;
-                g_HighwaySubdivVerts[0]->vx = (prevVtx[1].vx + prevVtx[0].vx) >> 1;
-                g_HighwaySubdivVerts[0]->vy = (prevVtx[1].vy + prevVtx[0].vy) >> 1;
-                g_HighwaySubdivVerts[0]->vz = (prevVtx[1].vz + prevVtx[0].vz) >> 1;
-                g_HighwaySubdivVerts[1]->vx = (curVtx[0].vx + curVtx[1].vx) >> 1;
-                g_HighwaySubdivVerts[1]->vy = (curVtx[0].vy + curVtx[1].vy) >> 1;
-                g_HighwaySubdivVerts[1]->vz = (curVtx[0].vz + curVtx[1].vz) >> 1;
+                SET_MIDPOINT(g_HighwaySubdivVerts[0], &prevVtx[1], &prevVtx[0]);
+                SET_MIDPOINT(g_HighwaySubdivVerts[1], &curVtx[0], &curVtx[1]);
                 vtx = g_HighwayScratchpad->vertices;
                 sxy = g_HighwayScratchpad->screenXY;
                 for (j = 0; j < 2; j++, sxy++, vtx++) {
@@ -672,28 +558,18 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                     gte_rtps();
                     gte_stsxy(sxy);
                 }
-                n = rec->attributes[0] * 2;
+                n = rec->attributes[HIGHWAY_ROAD_TEXTURE] * 2;
                 uv = &g_HighwayRoadUvHalves[n++];
-                *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[0];
-                *(u32*)&poly->x1 = *g_HighwaySubdivSxy[0];
-                *(u32*)&poly->x2 = g_HighwayScratchpad->currentEdge.sxy[0];
-                *(u32*)&poly->x3 = *g_HighwaySubdivSxy[1];
+                COPY_QUAD_UV(poly, uv);
+                SET_QUAD_SXY(poly, g_HighwayScratchpad->previousEdge.sxy[0], *g_HighwaySubdivSxy[0],
+                             g_HighwayScratchpad->currentEdge.sxy[0], *g_HighwaySubdivSxy[1]);
                 *(u32*)&poly->r0 = code;
                 addPrim(ot, poly);
                 poly++;
                 uv = &g_HighwayRoadUvHalves[n++];
-                *(u32*)&poly->u0 = *(u32*)&uv->u0;
-                *(u32*)&poly->u1 = *(u32*)&uv->u1;
-                *(u32*)&poly->u2 = *(u32*)&uv->u2;
-                *(u32*)&poly->u3 = *(u32*)&uv->u3;
-                *(u32*)&poly->x0 = *g_HighwaySubdivSxy[0];
-                *(u32*)&poly->x1 = g_HighwayScratchpad->previousEdge.sxy[1];
-                *(u32*)&poly->x2 = *g_HighwaySubdivSxy[1];
-                *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[1];
+                COPY_QUAD_UV(poly, uv);
+                SET_QUAD_SXY(poly, *g_HighwaySubdivSxy[0], g_HighwayScratchpad->previousEdge.sxy[1],
+                             *g_HighwaySubdivSxy[1], g_HighwayScratchpad->currentEdge.sxy[1]);
                 *(u32*)&poly->r0 = code;
                 addPrim(ot, poly);
                 poly++;
@@ -709,14 +585,10 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                 }
                 if (z < 0x1000 - g_HighwayLeftWallOtBias) {
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&wallUv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&wallUv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&wallUv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&wallUv->u3;
-                    *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[2];
-                    *(u32*)&poly->x1 = g_HighwayScratchpad->currentEdge.sxy[2];
-                    *(u32*)&poly->x2 = g_HighwayScratchpad->previousEdge.sxy[0];
-                    *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[0];
+                    COPY_QUAD_UV(poly, wallUv);
+                    SET_QUAD_SXY(
+                        poly, g_HighwayScratchpad->previousEdge.sxy[2], g_HighwayScratchpad->currentEdge.sxy[2],
+                        g_HighwayScratchpad->previousEdge.sxy[0], g_HighwayScratchpad->currentEdge.sxy[0]);
                     addPrim(db->ot + z + g_HighwayLeftWallOtBias, poly);
                     poly++;
                 }
@@ -732,14 +604,10 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                 }
                 if (z < 0x1000 - g_HighwayRightWallOtBias) {
                     *(u32*)&poly->r0 = code;
-                    *(u32*)&poly->u0 = *(u32*)&wallUv->u0;
-                    *(u32*)&poly->u1 = *(u32*)&wallUv->u1;
-                    *(u32*)&poly->u2 = *(u32*)&wallUv->u2;
-                    *(u32*)&poly->u3 = *(u32*)&wallUv->u3;
-                    *(u32*)&poly->x0 = g_HighwayScratchpad->previousEdge.sxy[3];
-                    *(u32*)&poly->x1 = g_HighwayScratchpad->currentEdge.sxy[3];
-                    *(u32*)&poly->x2 = g_HighwayScratchpad->previousEdge.sxy[1];
-                    *(u32*)&poly->x3 = g_HighwayScratchpad->currentEdge.sxy[1];
+                    COPY_QUAD_UV(poly, wallUv);
+                    SET_QUAD_SXY(
+                        poly, g_HighwayScratchpad->previousEdge.sxy[3], g_HighwayScratchpad->currentEdge.sxy[3],
+                        g_HighwayScratchpad->previousEdge.sxy[1], g_HighwayScratchpad->currentEdge.sxy[1]);
                     addPrim(db->ot + z + g_HighwayRightWallOtBias, poly);
                     poly++;
                 }
@@ -763,7 +631,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
 void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) {
     JetModelDrawArgs args;
     POLY_FT3* prim;
-    JetQuad* quad;
+    JetTexturedTriangle* triangle;
     MATRIX* m;
     s32 visible;
     s32 i;
@@ -787,20 +655,7 @@ void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) 
     g_HighwayWorldMatrix->t[0] -= g_HighwayCameraPos.vx;
     g_HighwayWorldMatrix->t[1] -= g_HighwayCameraPos.vy;
     g_HighwayWorldMatrix->t[2] -= g_HighwayCameraPos.vz;
-    gte_SetRotMatrix(&g_HighwayCameraMatrices->m[0]);
-    gte_ldclmv(&g_HighwayWorldMatrix->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&g_HighwayWorldMatrix->m[0][0]);
-    gte_ldclmv(&g_HighwayWorldMatrix->m[0][1]);
-    gte_rtir();
-    gte_stclmv(&g_HighwayWorldMatrix->m[0][1]);
-    gte_ldclmv(&g_HighwayWorldMatrix->m[0][2]);
-    gte_rtir();
-    gte_stclmv(&g_HighwayWorldMatrix->m[0][2]);
-    gte_SetTransMatrix(&g_HighwayCameraMatrices->m[0]);
-    gte_ldlv0(&g_HighwayWorldMatrix->t[0]);
-    gte_rt();
-    gte_stlvl(&g_HighwayWorldMatrix->t[0]);
+    gte_CompMatrix(&g_HighwayCameraMatrices->view, g_HighwayWorldMatrix, g_HighwayWorldMatrix);
     gte_SetRotMatrix(g_HighwayWorldMatrix);
     gte_SetTransMatrix(g_HighwayWorldMatrix);
     visible = HighwaySphereInsidePlanes((VECTOR*)g_HighwayWorldMatrix->t, node->model->radius);
@@ -808,12 +663,12 @@ void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) 
     if (!visible) {
         return;
     }
-    if (node->model->quadCount) {
-        quad = node->model->quads;
+    if (node->model->texturedTriCount) {
+        triangle = node->model->texturedTris;
         prim = db->prims.ft3Cursor;
-        for (i = 0; i < node->model->quadCount; i++) {
-            prim = HighwayDrawDepthFT3(quad, prim, &db->ot[(s16)otIndex]);
-            quad++;
+        for (i = 0; i < node->model->texturedTriCount; i++) {
+            prim = HighwayDrawDepthFT3(triangle, prim, &db->ot[(s16)otIndex]);
+            triangle++;
         }
         db->prims.ft3Cursor = prim;
     } else {
@@ -825,39 +680,39 @@ void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) 
     }
 }
 
-void HighwayDrawOverlayQuads(HighwayBuffer* db, JetNode* node, s16 depth) {
+void HighwayDrawTexturedBackdrop(HighwayBuffer* db, JetNode* node, s16 height) {
     POLY_FT3* prim;
-    JetQuad* quad;
+    JetTexturedTriangle* triangle;
     s32 i;
 
     g_HighwayWorldMatrix->t[0] = 0;
-    g_HighwayWorldMatrix->t[1] = depth;
+    g_HighwayWorldMatrix->t[1] = height;
     g_HighwayWorldMatrix->t[2] = 0;
     if (!g_HighwayCameraRolled) {
-        gte_SetRotMatrix(&g_HighwayCameraMatrices->m[4]);
+        gte_SetRotMatrix(&g_HighwayCameraMatrices->levelView);
     } else {
-        gte_SetRotMatrix(&g_HighwayCameraMatrices->m[0]);
+        gte_SetRotMatrix(&g_HighwayCameraMatrices->view);
     }
     gte_SetTransMatrix(g_HighwayWorldMatrix);
     prim = db->prims.ft3Cursor;
-    quad = node->model->quads;
-    for (i = 0; i < node->model->quadCount; i++) {
-        prim = HighwayDrawBackdropFT3(quad, prim, db->bgOt);
-        quad++;
+    triangle = node->model->texturedTris;
+    for (i = 0; i < node->model->texturedTriCount; i++) {
+        prim = HighwayDrawBackdropFT3(triangle, prim, db->bgOt);
+        triangle++;
     }
     db->prims.ft3Cursor = prim;
 }
 
-void HighwayDrawOverlayTris(HighwayBuffer* db, JetNode* node, s16 depth) {
+void HighwayDrawShadedBackdrop(HighwayBuffer* db, JetNode* node, s16 height) {
     JetModelDrawArgs args;
 
     g_HighwayWorldMatrix->t[0] = 0;
-    g_HighwayWorldMatrix->t[1] = depth;
+    g_HighwayWorldMatrix->t[1] = height;
     g_HighwayWorldMatrix->t[2] = 0;
     if (!g_HighwayCameraRolled) {
-        gte_SetRotMatrix(&g_HighwayCameraMatrices->m[4]);
+        gte_SetRotMatrix(&g_HighwayCameraMatrices->levelView);
     } else {
-        gte_SetRotMatrix(&g_HighwayCameraMatrices->m[0]);
+        gte_SetRotMatrix(&g_HighwayCameraMatrices->view);
     }
     gte_SetTransMatrix(g_HighwayWorldMatrix);
     args.tris = node->model->tris;
@@ -886,20 +741,7 @@ MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, JetNode* node, MATRIX* m) {
     m->t[0] -= g_HighwayCameraPos.vx;
     m->t[1] -= g_HighwayCameraPos.vy;
     m->t[2] -= g_HighwayCameraPos.vz;
-    gte_SetRotMatrix(&g_HighwayCameraMatrices->m[0]);
-    gte_ldclmv(&m->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&m->m[0][0]);
-    gte_ldclmv(&m->m[0][1]);
-    gte_rtir();
-    gte_stclmv(&m->m[0][1]);
-    gte_ldclmv(&m->m[0][2]);
-    gte_rtir();
-    gte_stclmv(&m->m[0][2]);
-    gte_SetTransMatrix(&g_HighwayCameraMatrices->m[0]);
-    gte_ldlv0(&m->t[0]);
-    gte_rt();
-    gte_stlvl(&m->t[0]);
+    gte_CompMatrix(&g_HighwayCameraMatrices->view, m, m);
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
     if (HighwayVectorInsidePlanes((VECTOR*)m->t)) {
@@ -913,13 +755,13 @@ void HighwayDrawScore(HighwayBuffer* db) {
     HighwayDrawSprite(db, 2, 0x12, 0x14, 0x6C, 0x14, 0, 0x20, 0x6C, 0x14, 0);
     HighwayDrawNumber(db, g_HighwayScore, 0xF8, 0x1A, 1);
     HighwayDrawSprite(db, 1, 0xC8, 0x14, 0x6D, 0x1B, 0, 0, 0x6D, 0x1B, 0);
-    if (g_HighwayBanner == 1) {
+    if (g_HighwayBanner == HIGHWAY_BANNER_1) {
         HighwayDrawSprite(db, 1, 0x64, 0x50, 0x76, 0x3A, 0, 0x3C, 0x76, 0x3A, 0);
     }
-    if (g_HighwayBanner == 2) {
+    if (g_HighwayBanner == HIGHWAY_BANNER_FINISH) {
         HighwayDrawSprite(db, 1, 0x64, 0x50, 0x75, 0x38, 0x82, 0x3C, 0x75, 0x38, 0);
     }
-    if (g_HighwayBanner == 3) {
+    if (g_HighwayBanner == HIGHWAY_BANNER_3) {
         HighwayDrawSprite(db, 1, 0x64, 0x50, 0x73, 0x3E, 0, 0x81, 0x73, 0x3E, 0);
     }
 }
@@ -940,19 +782,19 @@ void HighwayInit(void) {
     HighwayFrustumInit();
     HighwayCameraInit();
     HighwayRaceInit();
-    HighwayOverlaysInit();
+    HighwayBackdropsInit();
     HighwayKawaiModelsInit();
     HighwayObjectsInit();
-    g_HighwayCameraMatrices->rot[1].vy = 0;
-    g_HighwayCameraMatrices->rot[1].vz = 0;
-    g_HighwayCameraMatrices->rot[2].vy = 0;
-    g_HighwayCameraMatrices->rot[2].vz = 0;
-    g_HighwayCameraMatrices->rot[3].vy = -90;
-    g_HighwayCameraMatrices->rot[3].vz = 0;
-    g_HighwayCameraMatrices->rot[4].vy = -90;
-    g_HighwayCameraMatrices->rot[4].vz = 0;
+    g_HighwayCameraMatrices->roadEdge[0].vy = 0;
+    g_HighwayCameraMatrices->roadEdge[0].vz = 0;
+    g_HighwayCameraMatrices->roadEdge[1].vy = 0;
+    g_HighwayCameraMatrices->roadEdge[1].vz = 0;
+    g_HighwayCameraMatrices->roadEdge[2].vy = -90;
+    g_HighwayCameraMatrices->roadEdge[2].vz = 0;
+    g_HighwayCameraMatrices->roadEdge[3].vy = -90;
+    g_HighwayCameraMatrices->roadEdge[3].vz = 0;
     for (i = 0; i < LEN(g_HighwayRoad); i++) {
-        g_HighwayRoad[i].attributes[3] = i % 8;
+        g_HighwayRoad[i].attributes[HIGHWAY_WALL_TEXTURE] = i % 8;
         HighwayTrackGenerateSegment();
         g_HighwayTrackSegment++;
     }

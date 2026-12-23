@@ -1,13 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "menu.h"
 
-// The first release has its texts as pictures.
-typedef struct {
-    /* 0x00 */ u32 xy;
-    /* 0x04 */ u32 uvClut;
-    /* 0x08 */ u32 wh;
-} SnowMenuItem;
-
 #define SNOW_TIME_DIGITS 7
 #define SNOW_DIGIT_SIZE 0x000B0008
 #define SNOW_SMALL_DIGIT_SIZE 0x00090008
@@ -226,7 +219,7 @@ void SnowDrawBonusRing(u32 frame) {
     SNOW_DRAW_SIGN(level, 0xFFC8FFA2, 0x79C00000, 0x003100BC);
 }
 
-void SnowDrawBannerB(u32 frame) {
+void SnowDrawFinishBanner(u32 frame) {
     SnowSprite* sprite;
     u32 level = frame & 0xF;
 

@@ -112,7 +112,7 @@ void MagicStartSmoke(void) {
 }
 
 // Puts the model of Hades on the stage, facing the targets.
-void MagicSpawnHadesModel(void) {
+void MagicSpawnModel(void) {
     HadesSmokeEffect* slot;
     EffectModelStartEvent* event;
     s32 z;

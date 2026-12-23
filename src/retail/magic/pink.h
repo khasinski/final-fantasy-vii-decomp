@@ -5,7 +5,6 @@
 
 #define SPARK_COUNT 200
 #define DROP_COUNT 150
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 active;
@@ -39,5 +38,14 @@ typedef struct {
 } MagicBeamEffect;
 
 extern MagicBeamEffect g_BattleEffectSlots[];
+extern MagicSpark g_MagicSparks[SPARK_COUNT];
+extern MagicDrop g_MagicDrops[DROP_COUNT];
+extern s16 g_MagicDropIndex;
+
+s16 MagicAddDrop(void);
+void MagicDrawDrop(void);
+void MagicDrawRing(void);
+void MagicUpdateSparks(void);
+void MagicDrawBeam(void);
 
 #endif

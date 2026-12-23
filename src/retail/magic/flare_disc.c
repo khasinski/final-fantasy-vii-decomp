@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "flare_spell.h"
+#include "flare_super.h"
 
 #define FLARE_DISC_RADIUS 0x120
 

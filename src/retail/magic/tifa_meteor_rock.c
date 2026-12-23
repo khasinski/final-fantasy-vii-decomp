@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-#define DRAW_CTX ((TifaDrawCtx*)0x1F800000)
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -21,7 +18,6 @@ typedef struct {
 } TifaRockEffect;
 
 extern TifaRockEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
 extern u8* g_MagicRockFrames[];
 extern s32 g_MagicRockModel[];
 
@@ -52,14 +48,14 @@ void MagicDrawMeteorRock(void) {
     if (frameIdx > 12) {
         frameIdx = 12;
     }
-    ctx = DRAW_CTX;
+    ctx = TIFA_CTX;
     ctx->vertices = g_MagicRockFrames[frameIdx];
     ctx->model = g_MagicRockModel;
     ctx->ot = g_cDb->ot;
     ctx->otShift = 12;
     ctx->prim = g_MagicPrimBuffer;
     if (effect->frame >= effect->fadeStart) {
-        cue = (0x1000 / (effect->duration - effect->fadeStart)) * (effect->frame - effect->fadeStart);
+        cue = FADE_PROGRESS(effect, 0x1000);
     } else {
         cue = 0;
     }

@@ -6,12 +6,12 @@
 #define SHOP_TITLE_SIZE 20
 #include "../../PREVIEWS/overlays/shopmenu/shopmenu.c"
 #elif defined(MENU_LOCALIZED)
-#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES)
 #define SHOP_TITLE_SIZE 40
 #else
 #define SHOP_TITLE_SIZE 20
 #endif
-#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES)
 #define SHOP_VERTICAL
 #endif
 #define SHOP_ITEM_NAME_X 44
@@ -32,7 +32,7 @@
 #define SHOP_OWNED_X 45
 #define SHOP_OWNED_DIGITS 10
 #define SHOP_EQUIPPED_X 133
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define SHOP_LABEL_SIZE 30
 #define SHOP_BALANCE_OFFSET 38
 #define SHOP_OWNED_X 53
@@ -50,7 +50,7 @@
 #else
 #define SHOP_MESSAGE_COUNT 10
 #endif
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 #define SHOP_EQUIP_SIZE 20
 #else
 #define SHOP_EQUIP_SIZE 22

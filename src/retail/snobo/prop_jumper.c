@@ -9,11 +9,11 @@ void SnowPropFallen(SnowProp* prop);
 void SnowPropHitCheck(SnowProp* prop) {
     if (prop->hitFlags) {
         g_SnowHitSection = prop->section;
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->velX = prop->hitVx;
             prop->velY = -0x28000;
             prop->velZ = prop->hitVz;
-            SnowPlaySfx(3, 0xF0, 0);
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropFlyOut;
         } else {
@@ -40,6 +40,7 @@ void SnowPropFlyOut(SnowProp* prop) {
     }
 }
 
+#ifndef SNOW_SECOND_COURSE
 // Every kind of prop has its own copy of the routine that blinks and
 // removes it after a hit.
 void SnowPropFallen(SnowProp* prop) {
@@ -48,15 +49,14 @@ void SnowPropFallen(SnowProp* prop) {
     }
 }
 
-#ifndef SNOW_SECOND_COURSE
 void SnowPropJumpBob(SnowProp* prop) {
     if (prop->hitFlags) {
         g_SnowHitSection = prop->section;
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->velY = -0x28000;
             prop->velX = prop->hitVx;
             prop->velZ = prop->hitVz;
-            SnowPlaySfx(3, 0xF0, 0);
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropFlyOut;
         } else {

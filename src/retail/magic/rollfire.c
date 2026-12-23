@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "rollfire.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define PARTICLE_COUNT 200
 
 typedef struct {
@@ -32,15 +31,11 @@ typedef struct {
 } MagicRollScratch;
 
 extern MagicRollEffect g_BattleEffectSlots[];
-extern s16 g_BattleEffectCount;
 extern SpriteRenderDesc g_MagicFlame;
 extern SVECTOR* g_MagicFlamePos;
 extern SVECTOR g_MagicNozzles[4];
 extern MagicRollScratch* g_MagicScratch;
-extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern MagicFlameParticle g_MagicParticles[PARTICLE_COUNT];
-extern u_long g_MagicTexture[];
 
 void BattleComputeRelativeMatrix(MATRIX* parent, MATRIX* child, MATRIX* out);
 

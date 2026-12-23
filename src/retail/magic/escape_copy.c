@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "escape.h"
 
-void MagicEscapeCopyScreen(void) {
+void MagicCopyScreen(void) {
     RECT r1;
     RECT r2;
 

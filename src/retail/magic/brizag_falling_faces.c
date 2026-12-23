@@ -2,18 +2,7 @@
 #include "brizag.h"
 #include <psxsdk/inline_c.h>
 
-// A face that comes loose, turns and falls.
-typedef struct {
-    SVECTOR center; // pad: the frame it comes loose in
-    s16 angles[3];
-    s16 age;
-    s16 spinX;
-    s16 height;
-    s16 spinZ;
-    s16 gravity;
-} MagicShard;
-
-extern MagicShard g_MagicShards[];
+extern MagicFallingShard g_MagicShards[];
 
 void MagicRotateScale(s16* angles, MATRIX* matrix, VECTOR* scale);
 

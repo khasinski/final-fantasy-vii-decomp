@@ -1,13 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3
-#include "effect.h"
-
-typedef struct {
-    s32 size; // of the vertices, in bytes
-    SVECTOR vertices[1];
-} MagicShapeModel;
+#include "sting.h"
 
 // How far the model is from the shape that it is going to have.
-void MagicStartShape(MagicShapeModel* model, SVECTOR* shape, SVECTOR* deltas) {
+void MagicStartShape(MagicSwirlModel* model, SVECTOR* shape, SVECTOR* deltas) {
     s32 count = model->size / (s32)sizeof(SVECTOR);
     SVECTOR* vertex = model->vertices;
     s32 i;
@@ -22,7 +17,7 @@ void MagicStartShape(MagicShapeModel* model, SVECTOR* shape, SVECTOR* deltas) {
     }
 }
 
-void MagicBlendShape(MagicShapeModel* model, SVECTOR* shape, SVECTOR* deltas, s32 amount) {
+void MagicBlendShape(MagicSwirlModel* model, SVECTOR* shape, SVECTOR* deltas, s32 amount) {
     s32 count = model->size / (s32)sizeof(SVECTOR);
     SVECTOR* vertex = model->vertices;
     s32 i;

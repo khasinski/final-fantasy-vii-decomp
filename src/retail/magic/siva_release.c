@@ -5,8 +5,6 @@ extern s32 g_MagicSnowflakeCursor;
 extern RotationWork* g_MagicReleaseWork;
 extern MATRIX g_MagicSnowflakeMatrices[SNOWFLAKE_COUNT];
 
-void MagicDrawSnowflake(void);
-
 // Lets go of four snowflakes a frame, in all directions within a cone.
 void MagicUpdateRelease(void) {
     MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];

@@ -6,8 +6,6 @@
 #define TRAILS 6
 #define TRAIL_LENGTH 24
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;

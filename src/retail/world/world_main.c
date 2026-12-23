@@ -21,7 +21,6 @@ enum { WORLD_LEAVING = 9 };
 enum { MODEL_SUBMARINE_MASK = 0x2000 };
 enum { LAST_WORLD_WITH_RUNNING_MUSIC = 6 };
 
-extern s32 g_WorldScreenDistance;
 extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];
 
@@ -31,6 +30,7 @@ void WmLoadTxzDataAndInit(s32 file);
 void WorldStopSounds(void);
 void WorldUseLateMap(s32 late);
 void WmUiMapCreate(void);
+void WmUiMapUpdate(s16 angle);
 void InitWorldState(void);
 void WmReadSavemap(s32* source, s32* entrance, s32 isNotSnow);
 void UpdateFogRanges(void);
@@ -50,7 +50,7 @@ void WorldPlayerEnterInit(void);
 void WmScriptInitVariables(u32* script);
 void WmScriptRunAll(void);
 void WorldRestoreVehicle(void);
-void WorldReloadChunksAt(s32 distance);
+void WorldPlayerStepForward(s32 distance);
 void WmSetPcEntityY(s32 y);
 void WorldLoadFirstBlocks(void);
 s32 WmGetCurrentMusicTrack(void);
@@ -68,7 +68,6 @@ void WmUpdateWorldState(void);
 void WmDialogUpdate(void);
 void WmUpdateAmbientSoundTimers(void);
 s32 WmGetPcEntityOriginalY(void);
-void WorldPlayerStepBack(void);
 void WmUpdateSkyboxOverlayVertexes(s16 angle);
 void WorldHorizonDraw(s16 angle);
 void UpdateFadeOverlay(void);
@@ -162,9 +161,9 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             WorldRestoreVehicle();
             if (g_WorldState == 6 || g_WorldState == 7) {
 #ifdef RETAIL_JP
-                WorldReloadChunksAt(2500);
+                WorldPlayerStepForward(2500);
 #else
-                WorldReloadChunksAt(3000);
+                WorldPlayerStepForward(3000);
 #endif
             }
         }

@@ -6,7 +6,7 @@ void MagicUpdatePath(void) {
     MagicPowderEffect* child;
     SVECTOR unused;
     SVECTOR distance;
-    SVECTOR unused2[4];
+    MATRIX unusedMatrix;
 
     if (g_BattlePaused) {
         return;

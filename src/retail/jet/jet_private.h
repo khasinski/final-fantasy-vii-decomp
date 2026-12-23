@@ -35,18 +35,30 @@ typedef struct {
     /* 0x005C */ DISPENV disp;
     /* 0x0070 */ OT_TYPE ot[0x1000];
     /* 0x4070 */ u_long reserved4070[10];
-    /* 0x4098 */ OT_TYPE ot2[0xB4];
+    /* 0x4098 */ OT_TYPE hudOt[0xB4]; // drawn last: cart, displays and fades
     /* 0x4368 */ JetPrimBuffer prims;
 } JetBuffer; // size: 0x1265C
 
 typedef struct {
     /* 0x00 */ s16 triCount;
-    /* 0x02 */ s16 quadCount;
+    /* 0x02 */ s16 texturedTriCount;
     /* 0x04 */ SVECTOR boundsMin;
     /* 0x0C */ SVECTOR boundsMax;
 } JetModelInfo; // size: 0x14
 
 #include "jet_model.h"
+
+// Indices into g_JetSpriteTPage and g_JetSpriteClut.
+enum JetSprite {
+    JET_SPRITE_CURSOR = 0,
+    JET_SPRITE_BEAM = 1,
+    JET_SPRITE_TPAGE_RESET = 5,
+    JET_SPRITE_SCORE = 7,
+    JET_SPRITE_DIGITS = 8,
+    JET_SPRITE_PAUSE = 9,
+    JET_SPRITE_SCORE_FRAME = 10,
+    JET_SPRITE_GAUGE_FRAME = 11,
+};
 
 // Indices into g_JetModelTable.
 enum JetModelId {
@@ -63,7 +75,7 @@ enum JetModelId {
     JET_MODEL_UFO_HIT = 92,
 };
 
-// Per-type parameters, copied from the spawn record.
+// What happens when an object runs out of health.
 enum JetObjectAwardMode {
     JET_AWARD_SPARKLE_BURST = 1,  // Spawns three sparkle impacts.
     JET_AWARD_SHARD_BURST = 2,    // Spawns three shard fragments.
@@ -72,6 +84,7 @@ enum JetObjectAwardMode {
     JET_AWARD_SPARKLE_SHOWER = 5, // Spawns 100 sparkles; also flashes the UFO.
 };
 
+// Per-type parameters, copied from the spawn record.
 typedef union {
     s32 raw[0x14];
     struct {
@@ -253,7 +266,7 @@ typedef struct {
     /* 0x34 */ s32* objectPathLengths;
     /* 0x38 */ JetObjectSpawn* spawns;
     /* 0x3C */ u8* spawnCounts;
-    /* 0x40 */ JetQuad* quads;
+    /* 0x40 */ JetTexturedTriangle* texturedTris;
 } JetXbinAdr; // size: 0x44
 
 extern VECTOR g_JetCameraPosCopy;
@@ -305,6 +318,7 @@ void JetAudioFadeOut(void);
 void JetObjectsUpdate(JetBuffer* db);
 void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object);
 JetNode* JetNodeAlloc(
-    s16 modelId, s32 arg1, s32 arg2, s32 arg3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY, s16 rotZ);
+    s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
+    s16 rotZ);
 
 #endif

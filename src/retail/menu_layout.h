@@ -1,6 +1,21 @@
 #ifndef RETAIL_MENU_LAYOUT_H
 #define RETAIL_MENU_LAYOUT_H
 
+// Sizes that several menus and the main program have in common.
+
+#ifdef RETAIL_PAL_ES_REV1
+#define RETAIL_PAL_ES // the second Spanish release has the same menus
+#endif
+
+// An entry of g_MenuLabels
+#if defined(RETAIL_PAL_DE)
+#define MENU_LABEL_SIZE 18
+#elif defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES)
+#define MENU_LABEL_SIZE 20
+#else
+#define MENU_LABEL_SIZE 12
+#endif
+
 // The localized menus draw into a larger double buffer than the Japanese ones.
 #if !defined(RETAIL_JP) && !defined(RETAIL_JP_INT)
 #define MENU_LOCALIZED
@@ -11,7 +26,7 @@
 #define ELEMENT_NAME_SIZE 10
 #endif
 
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 #define DISCARD_LABEL_SIZE 40
 #elif defined(RETAIL_PAL_FR)
 #define DISCARD_LABEL_SIZE 34
@@ -23,7 +38,7 @@
 #define MATERIA_LABEL_SIZE 26
 #elif defined(RETAIL_PAL_DE)
 #define MATERIA_LABEL_SIZE 28
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define MATERIA_LABEL_SIZE 30
 #else
 #define MATERIA_LABEL_SIZE 20

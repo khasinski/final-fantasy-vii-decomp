@@ -6,8 +6,6 @@
 #include <inline_o.h>
 #include <gtemac.h>
 
-extern s16 g_SnowPolyIdx;
-
 void SnowRestorePosition(void);
 
 // The second course rotates its props in the X, Y, Z order, and lets some of them
@@ -40,13 +38,13 @@ void SnowUpdateProps(SnowPropWork* work) {
     rider->x = g_SnowRider.position.vx >> 12;
     rider->y = g_SnowRider.position.vy >> 12;
     rider->z = g_SnowRider.position.vz >> 12;
-    for (i = 0, prop = g_SnowEffects; i < SNOW_MAX_PROPS; i++, prop++) {
+    for (i = 0, prop = g_SnowProps; i < SNOW_MAX_PROPS; i++, prop++) {
         if (!prop->active) {
             continue;
         }
         if (!SNOW_KEEPS(prop) && prop->section < work->section) {
             prop->active = 0;
-            g_SnowEffectCount = i;
+            g_SnowPropSlot = i;
             continue;
         }
         if (work->running && prop->init.update) {
@@ -84,13 +82,13 @@ void SnowUpdateProps(SnowPropWork* work) {
         {
             item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
             item->mat = work->mat;
-            item->xformMode = 0;
+            item->xformMode = SNOW_XFORM_FULL;
             item->objIdx = prop->init.model;
             item->drawMode = prop->init.drawMode;
             item->flags = prop->init.drawFlags;
             if (prop->init.subModel) {
                 sub = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
-                sub->xformMode = 2;
+                sub->xformMode = SNOW_XFORM_KEEP;
                 sub->objIdx = prop->init.subModel;
                 sub->drawMode = prop->init.drawMode;
                 sub->flags = prop->init.drawFlags;
@@ -102,9 +100,9 @@ void SnowUpdateProps(SnowPropWork* work) {
         }
         // A rider who is already falling is spared for the first frames.
         switch (g_SnowRider.state.bytes[0]) {
-        case 10:
-        case 12:
-        case 14:
+        case SNOW_STATE_CRASH:
+        case SNOW_STATE_CRASH_BACK:
+        case SNOW_STATE_CRASH_FAST:
             if (g_SnowRider.stateTicks < 8) {
                 continue;
             }
@@ -132,40 +130,41 @@ void SnowUpdateProps(SnowPropWork* work) {
             continue;
         }
 
-        prop->hitFlags |= 1;
-        if (prop->init.hitState[0] == 0xFF) {
+        prop->hitFlags |= SNOW_HIT_TOUCHED;
+        if (prop->init.hitState[0] == SNOW_HIT_PASS) {
             continue;
         }
         SnowRestorePosition();
         if (g_SnowRider.speed > 0x100) {
-            prop->hitFlags |= 2;
+            prop->hitFlags |= SNOW_HIT_FAST;
             prop->hitVx = g_SnowRider.velocityX;
             prop->hitVz = g_SnowRider.velocityZ;
             slot += 2;
         }
         if (prop->init.hitState[slot]) {
             value = prop->init.hitState[slot];
-            if (value == 0x80) {
+            if (value == SNOW_HIT_FALL) {
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-                if (g_SnowRider.state.bytes[0] >= 11 && g_SnowRider.state.bytes[0] <= 15) {
+                if (g_SnowRider.state.bytes[0] >= SNOW_STATE_FALL &&
+                    g_SnowRider.state.bytes[0] <= SNOW_STATE_DOWN_FAST) {
 #else
-                if (g_SnowRider.state.bytes[0] == 11) {
+                if (g_SnowRider.state.bytes[0] == SNOW_STATE_FALL) {
 #endif
-                    value = 12;
+                    value = SNOW_STATE_CRASH_BACK;
                 } else {
-                    value = g_SnowRider.speed > 0x280 ? 8 : 12;
+                    value = g_SnowRider.speed > 0x280 ? SNOW_STATE_TUMBLE_LEFT : SNOW_STATE_CRASH_BACK;
                 }
             }
 #ifdef SNOW_SECOND_COURSE
-            else if (value == 0x81) {
-                value = 12;
+            else if (value == SNOW_HIT_STOP) {
+                value = SNOW_STATE_CRASH_BACK;
                 g_SnowRider.velocityX >>= 2;
                 g_SnowRider.velocityZ >>= 2;
             }
 #endif
-            if (value == 8) {
+            if (value == SNOW_STATE_TUMBLE_LEFT) {
                 if ((s16)(g_SnowPolyIdx % 12) >= 6) {
-                    value = 9;
+                    value = SNOW_STATE_TUMBLE_RIGHT;
                 }
                 g_SnowRider.velocityX -= g_SnowRider.velocityX >> 1;
                 g_SnowRider.velocityZ -= g_SnowRider.velocityZ >> 1;

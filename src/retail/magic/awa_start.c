@@ -1,39 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define SPARK_COUNT 200
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 active;
-    s16 radius;
-    s16 angle;
-    s16 frame;
-} MagicSpark;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is; of the beam: its rotation
-    s16 angle;
-    s16 phase;
-    s16 length;
-    s16 growth;
-    s16 target;
-    s16 pad1E;
-} MagicBubbleEffect;
-
-extern MagicBubbleEffect g_BattleEffectSlots[];
-extern MagicSpark g_MagicSparks[SPARK_COUNT];
-extern CVECTOR g_BattleStageFarColor;
-extern u_long g_MagicTexture[];
+#include "awa.h"
 
 void MagicUpdateStream(void);
 void MagicUpdateSparks(void);
 void MagicDrawBeam(void);
-void MagicDrawImpact(void);
-void MagicSpawnPath(s32 target, s32 caster);
 
 void MagicUpdatePath(void) {
     MagicBubbleEffect* effect = CURRENT_EFFECT;

@@ -8,7 +8,6 @@ void MagicDrawBurst(void);
 void MagicUpdateTarget(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     MagicGospelEffect* burst;
-    s32 offset;
     s32 i;
 
     if (!g_BattlePaused) {

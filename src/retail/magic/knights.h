@@ -6,6 +6,7 @@
 #define PORTAL_RINGS 16
 #define PORTAL_SECTORS 32
 #define CLIP_FLAGS 0x60000
+#define LERP(from, to, t) ((from) + ((((to) - (from)) * (t)) >> 12))
 
 // One quad of the portal, with a primitive for each of the two pages.
 typedef struct {
@@ -69,6 +70,23 @@ typedef struct {
     MATRIX place;
 } KnightModel;
 
+// The slot of a picture that flies away
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 pad14[6];
+} KnightSpriteEffect;
+
+#define KNIGHTS 13
+
+// Where a knight stands: the scene is seen from eye to target.
+typedef struct {
+    SVECTOR target;
+    SVECTOR eye;
+} KnightView;
+
 // The trail between two points of a sword.
 typedef struct {
     SVECTOR ends[2];
@@ -86,6 +104,8 @@ typedef struct {
     s16 rotYEnd;
     s16 rotYWeight;
     SVECTOR baseRot;
+    s16 unused1C; // -1 for all but Arthur
+    s16 pad1E;
 } KnightRingDesc;
 
 typedef struct {
@@ -114,17 +134,73 @@ extern SVECTOR g_MagicTargetPos[];
 extern KnightRingWork* g_MagicRingWork;
 extern ModelRenderDesc g_MagicRingRender;
 extern MATRIX g_MagicView;
-extern void* g_BattlePrim;
+extern MATRIX g_MagicPlace; // of the whole scene on the battlefield
+extern KnightModel g_MagicKnightModels[2];
+extern s16 g_MagicHiddenUnits;
+extern s16 g_MagicFollowers; // targets that move with another one
+extern u8 g_MagicSavedFlags[];
+extern u8 g_MagicLeaders[];
+extern s32 g_MagicTunnelDrawn;
+extern void* g_MagicTunnelPrim; // the first two segments of a frame have their own buffer
 
 s32 RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, s32* sxy0, s32* sxy1, s32* sxy2, s32* depth, s32* flag);
-s32 MagicEaseZero(s32 t, s32 weight);
+s32 MagicEaseCamera(s32 t, s32 weight);
+MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
 s32 MagicGetGroundHeight(s32 distance);
+void MagicGetKnightPart(MATRIX* bone, SVECTOR* pos);
 void MagicDrawKnight(KnightModel* knight);
 void MagicStepKnightSkeleton(KnightModel* knight);
 void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()); // none of their results is used
 void MagicSpawnSwordTrail(KnightModel* knight, s32 duration, KnightTrailDesc* desc);
+void MagicDrawEmber(void);
+void MagicDrawGroundWave(void);
 void MagicQueueKnightDamage(void);
 void* MagicAddTintedModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, CVECTOR* tint, s32 fade);
+
+// Parts that the sequence starts
+void MagicSpawnFallingTarget(s32 index);
+void MagicUpdatePortal(void);
+void MagicSpawnDebris(void);
+void MagicUpdatePillar(void);
+void MagicUpdateFirstKnight(void);
+void MagicUpdateKnight2(void);
+// From here on the attacks have a result type but never set a result: as void functions they do not match.
+s32 MagicUpdateKnight3(void);
+s32 MagicUpdateKnight4(void);
+s32 MagicUpdateKnight5(void);
+s32 MagicUpdateKnight6(void);
+s32 MagicUpdateKnight7(void);
+s32 MagicUpdateKnight8(void);
+s32 MagicUpdateKnight9(void);
+s32 MagicUpdateKnight10(void);
+s32 MagicUpdateKnight11(void);
+s32 MagicUpdateKnight12(void);
+s32 MagicUpdateArthur(void);
+void MagicStartTunnelA(void);
+void MagicStartTunnelB(void);
+void MagicStartTunnelRays(void);
+void MagicStartTunnelMist(void);
+void MagicStartTunnelPulse(void);
+void MagicStartTunnelCore(void);
+void MagicStartInRays(void);
+void MagicDrawShatter(void);
+
+// Looks where the targets are and starts a ring of a slash at each of them.
+#define TRIGGER_SLASH_RINGS(effect, spawn)                                                                             \
+    if (!g_BattlePaused) {                                                                                             \
+        if (effect->frame == 0) {                                                                                      \
+            s32 i;                                                                                                     \
+            for (i = 0; i < 10; i++) {                                                                                 \
+                if ((g_MagicTargets >> i) & 1) {                                                                       \
+                    MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &g_MagicTargetPos[i]);                   \
+                }                                                                                                      \
+            }                                                                                                          \
+        }                                                                                                              \
+        MagicAnimationRegister(g_MagicTargets, 0, 0, spawn);                                                           \
+        if (++effect->frame > 0) {                                                                                     \
+            effect->startFrame = EFFECT_DONE;                                                                          \
+        }                                                                                                              \
+    }
 
 #endif

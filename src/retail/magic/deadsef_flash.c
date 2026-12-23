@@ -4,10 +4,8 @@
 #define FLASH_SPREAD 1600
 
 extern ModelRenderDesc g_MagicFlashDesc;
-extern SVECTOR g_MagicActorPos;
 extern s32 g_MagicFlashTimer;
 extern MagicEffectSlot g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 
 s32 MagicEaseCamera(s32 progress, s32 power);
 

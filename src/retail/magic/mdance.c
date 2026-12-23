@@ -2,7 +2,6 @@
 #include "effect.h"
 
 #include <magic/magic_private.h>
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SCRATCH_SPRITE ((BattleSpriteDesc*)0x1F800000)
 
 enum { EFFECT_MODEL = 3 };

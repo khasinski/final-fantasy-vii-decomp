@@ -10,7 +10,7 @@ typedef struct {
 extern TimeDmgRippleEffect g_BattleEffectSlots[];
 
 // The screen around the target sinks in, holds, comes back rippling and calms down.
-void MagicTickRipple(void) {
+void MagicUpdateRipple(void) {
     TimeDmgRippleEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 step = effect->frame;
     s32 frame = step;

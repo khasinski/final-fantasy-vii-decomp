@@ -3,7 +3,7 @@
 
 // Sends a unit to its target, or an enemy back to its path.
 void CondorInitUnitMove(CondorUnit* unit) {
-    if (unit->type >= 16) {
+    if (unit->type >= CONDOR_ENEMY) {
         if (unit->pathPos & 0xFF) {
             unit->pathPos--;
         }
@@ -19,7 +19,7 @@ void CondorInitUnitMove(CondorUnit* unit) {
         }
         unit->dir = CondorDirToAngle(&unit->vel);
     }
-    unit->flags &= 0xF7;
+    unit->flags &= 0xFF & ~CONDOR_UNIT_ASIDE;
 }
 
 static inline void CondorSavePlace(CondorUnit* unit) {
@@ -45,35 +45,35 @@ static inline void CondorRestorePlace(CondorUnit* unit) {
 }
 
 void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
-    s32 unused[4];
+    s32 unused[4]; // the frame of the original has room for them
 
     CondorSavePlace(unit);
     if (unit->owner == 0xFF) {
         switch (unit->aiType) {
         case 0:
             break;
-        case 1:
+        case CONDOR_AI_FIGHT:
             CondorUpdateFighterUnit(unit);
             break;
-        case 2:
+        case CONDOR_AI_SHOOT:
             CondorUpdateGuardUnit(unit);
             break;
-        case 3:
-        case 4:
+        case CONDOR_AI_ROLL:
+        case CONDOR_AI_LOB:
             CondorUpdateShooterUnit(unit);
             break;
-        case 5:
+        case CONDOR_AI_REPAIR:
             CondorUpdateRepairUnit(unit);
             break;
-        case 6:
+        case CONDOR_AI_WORK:
             CondorUpdateBomberUnit(unit);
             break;
-        case 7:
+        case CONDOR_AI_ENEMY:
             CondorUpdateEnemyUnit(unit);
             break;
         }
     } else {
-        unit->animFlags &= 0xFD;
+        unit->animFlags &= 0xFF & ~CONDOR_FIGHTS;
     }
 }
 
@@ -88,6 +88,8 @@ static inline s16 CondorTrySide(CondorUnit* unit, s32 turn) {
     return CondorFindNeighborNav(unit);
 }
 
+// Tries both sides, further and further from the way that it goes. The result is the triangle that it
+// found, 0 for none.
 s16 CondorTurnAside(CondorUnit* unit) {
     s16 tri;
 
@@ -131,11 +133,11 @@ void CondorGoAround(CondorUnit* unit) {
         tri = &g_CondorNavTris[unit->navTri];
         unit->angle.vx = tri->angleX;
         unit->angle.vz = tri->angleZ;
-        unit->view.vz = g_CondorCurZ;
+        unit->view.vz = g_CondorScreenDist;
         CondorRestorePlace(unit);
         CondorApplyVelocity(unit);
     } else {
-        unit->flags |= 0x20;
+        unit->flags |= CONDOR_UNIT_OFF_GROUND;
         CondorRestorePlace(unit);
         if (!CondorSlideAlongEdge(unit) && !CondorTurnAside(unit)) {
             CondorRestorePlace(unit);

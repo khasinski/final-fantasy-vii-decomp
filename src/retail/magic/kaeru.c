@@ -4,9 +4,7 @@
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicStar;
 extern VECTOR g_MagicForward;
-extern s32 g_MagicTarget;
-extern s32 g_MagicNextPuff;
-extern SVECTOR g_MagicPuffs[PUFF_COUNT];
+extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: the scale
 extern MATRIX g_MagicFacing;
 extern SVECTOR g_BattleCameraPos;
 

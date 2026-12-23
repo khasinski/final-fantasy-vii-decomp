@@ -5,7 +5,7 @@
 void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR* pos;
     SVECTOR* first;
-    MagicSerpentEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
+    MagicSerpentEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
     first = &g_BattleModels->rootTrans;

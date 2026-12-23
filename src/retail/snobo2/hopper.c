@@ -1,14 +1,18 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
+#include "../snobo/tmd.h"
 
-extern SnowPropInit g_SnowHopperInit;
-extern SnowPropInit g_SnowBalloonInit;
-
-void SnowPropFallen(SnowProp* prop);
 void SnowHopperWait(SnowProp* prop);
 void SnowHopperJump(SnowProp* prop);
 void SnowHopperHit(SnowProp* prop);
 void SnowHopperThrown(SnowProp* prop);
+void SnowPropBalloonCollect(SnowProp* prop);
+
+SnowPropInit g_SnowHopperInit = SNOW_PROP(0, 0xE5, 0, SNOW_DRAW_G3, 0x40, 0x140, 0x100,
+                                          SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowHopperWait);
+SnowPropInit g_SnowBalloonInit =
+    SNOW_PROP(0xB8, 0, 0, SNOW_DRAW_FT3, 0x88, 0xC0, 0,
+              SNOW_HITS(SNOW_HIT_PASS, SNOW_HIT_PASS, SNOW_HIT_PASS, SNOW_HIT_PASS), SnowPropBalloonCollect);
 
 void SnowSpawnHopper(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
@@ -21,7 +25,7 @@ void SnowSpawnHopper(s16 section, SnowKindSpot* spot) {
 
 void SnowHopperWait(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             SnowHopperHit(prop);
             return;
         }
@@ -36,7 +40,7 @@ void SnowHopperWait(SnowProp* prop) {
 void SnowHopperJump(SnowProp* prop) {
     s32 y;
 
-    if (prop->hitFlags & 2) {
+    if (prop->hitFlags & SNOW_HIT_FAST) {
         SnowHopperHit(prop);
         return;
     }
@@ -62,7 +66,7 @@ void SnowHopperHit(SnowProp* prop) {
     prop->velY = -0x20000;
     prop->velZ = prop->hitVz;
     prop->init.update = SnowHopperThrown;
-    SnowPlaySfx(3, 0x135, 0);
+    SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
 }
 
 void SnowHopperThrown(SnowProp* prop) {

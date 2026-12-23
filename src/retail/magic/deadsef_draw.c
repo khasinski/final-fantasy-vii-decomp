@@ -1,14 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "deadsef.h"
 
-extern MATRIX g_MagicActorMatrix;
 extern MATRIX* g_MagicActorView;
 extern ModelRenderDesc g_MagicActorDesc;
-extern SVECTOR g_MagicLight;
-
-void MagicMoveShards(s32 now);
-void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MagicShard** shards,
-    SVECTOR** places, s16** fades);
 
 void MagicDrawShards(void) {
     MagicShard* shards;

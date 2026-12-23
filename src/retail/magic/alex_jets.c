@@ -53,14 +53,14 @@ void MagicUpdateDampedSmoke(void) {
     }
 }
 
-void MagicUpdateSubSmokeDamped(AlexSubSlot* slot) {
+void MagicUpdateDampedSubSmoke(AlexSubSlot* slot) {
     MagicSetSpriteMatrix(&slot->pos, slot->scale, 0);
     g_MagicSmokeDesc2.frameIndex = ((slot->frame * (u8)g_MagicSmokeAnim.frameCount) / 10) | 0x8000;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc2, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 10) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         } else {
             slot->pos.vx += slot->vel.vx;
             slot->pos.vy += slot->vel.vy;
@@ -95,7 +95,7 @@ s32 MagicSpawnMouthSmoke(void) {
             g_MagicJetWork->vec.vy = g_MagicJetAngles[i];
             g_MagicJetWork->vec.vz = -0x120;
             RotMatrixYXZ(&g_MagicJetWork->vec, &g_MagicJetWork->rot);
-            smoke = MagicSubAlloc200(MagicUpdateSubSmokeDamped);
+            smoke = MagicNewSubEffect(MagicUpdateDampedSubSmoke);
             g_MagicJetWork->vec.vx = -300;
             g_MagicJetWork->vec.vy = 0;
             g_MagicJetWork->vec.vz = 0;

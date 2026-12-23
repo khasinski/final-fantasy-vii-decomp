@@ -17,7 +17,6 @@ extern SVECTOR g_MagicBlastAngles;
 extern ModelRenderDesc g_MagicBlast;
 extern SVECTOR g_MagicGlowAngles;
 extern ModelRenderDesc g_MagicGlow;
-extern SVECTOR g_MagicRestPositions[ACTOR_COUNT];
 
 void MagicDrawSmoke(void) {
 #ifdef RETAIL_JP

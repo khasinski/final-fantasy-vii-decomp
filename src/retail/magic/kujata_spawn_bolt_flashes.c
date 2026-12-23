@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 void MagicDrawBoltFlash(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
@@ -25,7 +23,7 @@ void MagicDrawBoltFlash(void) {
         }
     }
 
-    MagicSetBillboardAt(&slot->pos, (s16)scale, 0);
+    MagicSetSpriteMatrix(&slot->pos, (s16)scale, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicBoltFlashModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -33,7 +31,7 @@ void MagicDrawBoltFlash(void) {
     }
 }
 
-void MagicSpawnKujataBoltFlashes(void) {
+void MagicSpawnBoltFlashes(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataEffect* child;
     s32 angle;

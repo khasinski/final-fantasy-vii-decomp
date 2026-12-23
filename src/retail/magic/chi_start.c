@@ -1,18 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "chi.h"
 
-typedef struct {
-    s16 pad00[15];
-    s16 caster;
-} MagicDashEffect;
-
-extern MagicDashEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern u_long g_MagicTexture[];
 
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void MagicUpdateDash(void);
 
 void MagicStart(s32 targets, s32 caster) {

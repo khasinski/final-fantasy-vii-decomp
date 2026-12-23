@@ -1,60 +1,22 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "vahamut.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 scale;
-    s16 growth;
-    s16 pad18[4];
-} MagicSummonEffect;
-
-typedef struct {
-    s16 pad0[6];
-    u_long* buffer;
-    s16 file;
-} LoadFileEvent;
-
-#define SUMMON 3
-#define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
-
-extern MagicSummonEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicPlace;
-extern MATRIX g_MagicView;
 extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicSummonPos;
 extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
-extern u8 g_BattleStageHideFlags;
 extern u_long g_MagicTexture[];
 extern s16 g_MagicPathA[];
 extern s16 g_MagicPathB[];
 
-s32 MagicEaseCamera(s32 t, s32 weights);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicSpawnShake(s32 amplitude, s32 delay, s32 frames, s32 mode);
-void BattleWaitCdrom(void);
-
-void MagicSpawnSparks(void);
-void MagicDrawSky(void);
-void MagicDrawPillar(void);
-void MagicDrawCharge(void);
-void MagicVahamutSpawnSparks(void);
-void MagicVahamutSpawnStreaks(void);
-void MagicDrawBeam(void);
-void MagicDrawWave(void);
-void MagicDrawRing(void);
-void MagicDrawGlow(void);
 
 // The whole attack, one act after another
 void MagicUpdateScene(void) {
-    MagicSummonEffect* effect = CURRENT_EFFECT;
-    MagicSummonEffect* wave;
-    MagicSummonEffect* child;
+    VahamutEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* wave;
+    VahamutEffect* child;
     LoadFileEvent* event;
     s32 frame;
     s32 i;
@@ -110,7 +72,7 @@ void MagicUpdateScene(void) {
                 BattleEffectRegister(MagicDrawCharge);
             }
             if (frame == 5) {
-                BattleEffectRegister(MagicVahamutSpawnSparks);
+                BattleEffectRegister(MagicSpawnChargeLines);
             }
             if (frame == 10) {
                 BattleAkaoCommand(0x22, 0x40, 0x282, 0x283, 0x284);
@@ -126,7 +88,7 @@ void MagicUpdateScene(void) {
             // and stays there
         } else if ((frame -= 10) < 15) {
             if (frame == 0) {
-                BattleEffectRegister(MagicVahamutSpawnStreaks);
+                BattleEffectRegister(MagicSpawnBlasts);
                 MagicSpawnShake(100, 0, 15, 30);
             }
             if (frame < 10 && !(frame & 1)) {
@@ -168,7 +130,7 @@ void MagicUpdateScene(void) {
 
 // The dragon comes down, rises a little and stays until it leaves.
 void MagicMoveSummon(void) {
-    MagicSummonEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[SUMMON];
     EffectModelStartEvent* event;
     s32 frame;

@@ -20,7 +20,6 @@ typedef struct {
     s16 size;
 } MagicSparkle;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define RING_MODEL ((ModelRenderDesc*)0x1F800000)
 #define SPARKLE_COUNT 100
 #define SPARKLE_FRAMES 15
@@ -241,7 +240,7 @@ void MagicUpdateMoonlight(void) {
     effect->frame++;
 }
 
-void MagicCardSequence(void) {
+void MagicBeginAnimation(void) {
     MagicMoonEffect* effect;
     MagicMoonEffect* child;
     s32 fade;

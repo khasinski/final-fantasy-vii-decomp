@@ -41,13 +41,14 @@ typedef struct {
     SVECTOR* points[TRAIL_POINTS];
 } MagicOrbTrail;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define WEAPON_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicWeaponEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicSourcePos;
 extern SVECTOR g_MagicTargetPos; // pad: the target's radius
 extern VECTOR g_MagicDirection;
+extern s32 g_MagicTargets;
+extern s32 g_MagicTarget;
 
 void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);

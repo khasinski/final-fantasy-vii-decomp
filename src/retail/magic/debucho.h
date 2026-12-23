@@ -12,11 +12,9 @@ typedef struct {
     s16 pad16[5];
 } MagicDebuchoEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define EFFECT_MODEL 3
 
 extern MagicDebuchoEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
-extern void* g_BattlePrim;
 
 #endif

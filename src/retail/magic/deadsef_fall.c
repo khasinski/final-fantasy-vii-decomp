@@ -11,7 +11,6 @@ typedef struct {
 } MagicFallWork;
 
 extern MagicFallWork* g_MagicFallWork;
-extern SVECTOR g_MagicActorPos;
 
 // Moves the loose faces towards the centre and shrinks them on the way.
 void MagicMoveShards(s32 now) {

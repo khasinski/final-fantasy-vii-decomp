@@ -3,37 +3,36 @@
 
 // The units that a stage starts with, and the enemies that come later.
 
-// The first half-words of the file are the places of its parts.
-#define CONDOR_FIRST_ALLIES ((CondorSpawn*)(CONDOR_DATA + *(u16*)(CONDOR_DATA + 8)))
-#define CONDOR_ENEMIES(stage) ((CondorSpawn*)(CONDOR_DATA + ((u16*)(CONDOR_DATA + 10))[stage]))
+#define CONDOR_FIRST_ALLIES ((CondorSpawn*)CONDOR_PART(CONDOR_DATA_ALLIES))
+#define CONDOR_ENEMIES(stage) ((CondorSpawn*)(CONDOR_DATA + ((u16*)(CONDOR_DATA + CONDOR_DATA_ENEMIES))[stage]))
 
-static inline void CondorCopySpawn(CondorSpawn* spawn, u16* place) {
+static inline void CondorCopySpawn(CondorSpawn* spawn, CondorPoint* point) {
     g_CondorSpawnBuf->type = spawn->type;
     g_CondorSpawnBuf->x = spawn->x;
     g_CondorSpawnBuf->y = spawn->y;
-    g_CondorSpawnBuf->pad3 = spawn->pad3;
+    g_CondorSpawnBuf->path = spawn->path;
     g_CondorSpawnBuf->time = spawn->time;
-    g_CondorSpawnBuf->pad6 = spawn->pad6;
-    place[0] = g_CondorSpawnBuf->x << 4;
-    place[1] = g_CondorSpawnBuf->y << 4;
+    g_CondorSpawnBuf->targeting = spawn->targeting;
+    point->x = g_CondorSpawnBuf->x << 4;
+    point->y = g_CondorSpawnBuf->y << 4;
 }
 
 void CondorSpawnInitialAllies(void) {
     CondorUnit* unit;
     CondorSpawn* spawn;
     CondorSavedUnit* saved;
-    s32 unused[2];
+    CondorPoint unused; // the frame of the original has room for a second point
     CondorPoint point;
     s16 failed;
     s32 slot;
     u16 dir;
 
-    if (g_CondorBattleState == 0) {
+    if (g_CondorBattleState == CONDOR_BATTLE_GIVEN) {
         unit = g_CondorUnits;
         spawn = CONDOR_FIRST_ALLIES;
         while (spawn->type != 0xFF) {
             slot = g_CondorAllyCount;
-            CondorCopySpawn(spawn, (u16*)&point);
+            CondorCopySpawn(spawn, &point);
             if (CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point) == 0) {
                 CondorNumberUnit(unit);
                 unit++;
@@ -42,7 +41,7 @@ void CondorSpawnInitialAllies(void) {
             spawn++;
         }
     }
-    if (g_CondorBattleState == 2) {
+    if (g_CondorBattleState == CONDOR_BATTLE_SAVED) {
         unit = g_CondorUnits;
         saved = g_CondorSavedUnits;
         while (saved->x != -1) {
@@ -50,8 +49,8 @@ void CondorSpawnInitialAllies(void) {
             g_CondorSpawnBuf->type = saved->type;
             g_CondorSpawnBuf->x = 0;
             g_CondorSpawnBuf->y = 0;
-            g_CondorSpawnBuf->pad3 = 0;
-            g_CondorSpawnBuf->time = g_CondorSpawnBuf->pad6 = 0;
+            g_CondorSpawnBuf->path = 0;
+            g_CondorSpawnBuf->time = g_CondorSpawnBuf->targeting = 0;
             point.x = saved->x;
             point.y = saved->y;
             failed = CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
@@ -78,15 +77,15 @@ void CondorSpawnNextEnemy(void) {
     CondorPoint point;
     CondorUnit* unit;
 
-    if (g_CondorBattleState == 1) {
+    if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
         return;
     }
     spawn = CONDOR_ENEMIES(g_CondorStageId);
-    spawn += g_CondorEnemyWaveIdx;
+    spawn += g_CondorEnemiesSent;
     if (spawn->type == 0xFF) {
         return;
     }
-    if (g_CondorEnemyCount >= 20) {
+    if (g_CondorEnemyCount >= CONDOR_FIGHTERS - CONDOR_ALLIES) {
         return;
     }
     g_CondorSpawnTimer = g_CondorSpeedStep + g_CondorSpawnTimer;
@@ -103,12 +102,12 @@ void CondorSpawnNextEnemy(void) {
     if (slot == 0xFFFF) {
         return;
     }
-    CondorCopySpawn(spawn, (u16*)&point);
+    CondorCopySpawn(spawn, &point);
     unit = &g_CondorUnits[slot];
     if (CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point) == 0) {
         g_CondorEnemyCount++;
         CondorUpdateUnitCounts();
         CondorNumberUnit(unit);
-        g_CondorEnemyWaveIdx++;
+        g_CondorEnemiesSent++;
     }
 }

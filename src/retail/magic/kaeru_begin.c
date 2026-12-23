@@ -2,8 +2,6 @@
 // kaeru
 #include "kaeru.h"
 
-extern s32 g_MagicTarget;
-
 void MagicBeginAnimation(void) {
     MagicFrogEffect* effect = CURRENT_EFFECT;
     MagicFrogEffect* stars;
