@@ -32,22 +32,24 @@
 #define SUB_TUBE_LOADING 0x10000
 #define SUB_TUBE_READY 0x20000
 
-// What the player is warned of. The first three are obstacles in the way.
-#define SUB_ALERT_AHEAD 0x0001
-#define SUB_ALERT_LEFT 0x0004
-#define SUB_ALERT_RIGHT 0x0008
+// What the player is warned of.
 #ifdef RETAIL_JP
-#define SUB_ALERT_HULL_MASK 0x0003
-#define SUB_ALERT_HULL_HIGH 0x0002
-#define SUB_ALERT_SCRAPE 0x0004
+#define SUB_ALERT_FLOOR_MASK 0x0003
+#define SUB_ALERT_FLOOR_HIT 0x0002
+#define SUB_ALERT_MINE 0x0004
 #define SUB_ALERT_ENEMY_NEAR 0x0100
 #define SUB_ALERT_TORPEDO_NEAR 0x0200
 #define SUB_ALERT_ENEMY 0x0400
 #define SUB_ALERT_TORPEDO 0x0800
 #else
-#define SUB_ALERT_HULL_MASK 0x0300
-#define SUB_ALERT_HULL_HIGH 0x0200
-#define SUB_ALERT_SCRAPE 0x0400
+// Something is in the way. Then the submarine turns by itself.
+#define SUB_ALERT_AHEAD 0x0001
+#define SUB_ALERT_LEFT 0x0004
+#define SUB_ALERT_RIGHT 0x0008
+#define SUB_ALERT_FLOOR_MASK 0x0300
+#define SUB_ALERT_FLOOR_NEAR 0x0100
+#define SUB_ALERT_FLOOR_HIT 0x0200
+#define SUB_ALERT_MINE 0x0400
 #define SUB_ALERT_ENEMY_NEAR 0x1000
 #define SUB_ALERT_TORPEDO_NEAR 0x2000
 #define SUB_ALERT_ENEMY 0x4000
@@ -501,6 +503,7 @@ void SubUpdateTorpedoes(void);
 void SubFireTorpedo(void);
 void SubDrawTrails(void);
 void SubControlPlayer(void);
+void SubProbePlayer(void);
 void SubSteerTorpedo(SubTorpedo* torpedo);
 void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);

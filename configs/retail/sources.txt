@@ -325,6 +325,7 @@ src/retail/submar/markers.c
 src/retail/submar/ot_range.c
 src/retail/submar/pads.c
 src/retail/submar/view.c
+src/retail/submar/player_probe.c
 src/retail/submar/player_control.c
 src/retail/submar/trail_draw.c
 src/retail/submar/player_start.c
