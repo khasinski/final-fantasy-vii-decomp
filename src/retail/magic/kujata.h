@@ -52,6 +52,13 @@ typedef struct {
 
 #define KUJATA_SMOKE_COUNT 160
 
+// The texture of the ice on a shard: three corners.
+typedef struct {
+    u16 uv0;
+    u16 uv1;
+    u16 uv2;
+} KujataShardUv;
+
 extern KujataSpriteDesc g_MagicSparkDesc;
 extern u8 g_MagicSparkMaxFrame;
 extern ModelRenderDesc g_MagicFlashModel;
@@ -60,9 +67,10 @@ extern ModelRenderDesc g_MagicIceBurstModel;
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicIceRingBase;
 extern KujataRingWork* g_MagicRingWork;
-extern s32 g_MagicIceRingModel;
-extern s32 g_MagicIceRingFade;
-extern s32 g_MagicIceRingParam;
+extern ModelRenderDesc g_MagicIceRingModel;
+extern SVECTOR* g_MagicIceRingPlaces;
+extern SpriteRenderDesc g_MagicIceRingSprite;
+extern SpriteRenderDesc g_MagicShardGlint;
 extern ModelRenderDesc g_MagicBoltFlashModel;
 extern MATRIX g_MagicWaveBaseMat;
 extern MATRIX g_MagicWaveMat;
@@ -118,8 +126,8 @@ KujataSmoke* MagicSpawnSmoke(SVECTOR* pos);
 void MagicDrawBoltFlash(void);
 void MagicStartCamScript(s32* script, MATRIX* mat, s32 caster);
 void MagicUpdateKujataMain(void);
-void* MagicDrawRingModel(s32* model, u_long* ot, s32 otShift, void* prim, s32 fade, s32 alpha, MATRIX* view,
-                         MATRIX* rotMat, s32* param);
+void* MagicDrawRingModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t, MATRIX* view,
+                         MATRIX* local, SpriteRenderDesc* sprite);
 void MagicRenderStageToRect(MATRIX* mat, RECT* rect);
 
 #endif
