@@ -10,21 +10,21 @@ u8 HighwayDrawFade(HighwayBuffer* db, u8 mode) {
     POLY_FT4* poly;
 
     switch (mode) {
-    case 1:
+    case HIGHWAY_FADE_START_IN:
         g_HighwayFadeLevel = 0xFC;
-        mode = 3;
+        mode = HIGHWAY_FADE_IN;
         break;
-    case 2:
+    case HIGHWAY_FADE_START_OUT:
         g_HighwayFadeLevel = 0;
-        mode = 4;
+        mode = HIGHWAY_FADE_OUT;
         break;
-    case 3:
+    case HIGHWAY_FADE_IN:
         g_HighwayFadeLevel -= 4;
         if (!g_HighwayFadeLevel) {
-            mode = 0;
+            mode = HIGHWAY_FADE_NONE;
         }
         break;
-    case 4:
+    case HIGHWAY_FADE_OUT:
         if (g_HighwayFadeLevel < 0xF0) {
             g_HighwayFadeLevel += 4;
         } else {

@@ -2,18 +2,11 @@
 
 #include "highway_private.h"
 
+// The four view frustum corner rays at the projection distance, screen order.
 const VECTOR g_HighwayFrustumBottomLeft = {-160, 120, 300, 0};
 const VECTOR g_HighwayFrustumBottomRight = {160, 120, 300, 0};
 const VECTOR g_HighwayFrustumTopLeft = {-160, -120, 300, 0};
 const VECTOR g_HighwayFrustumTopRight = {160, -120, 300, 0};
-extern VECTOR g_HighwayLeftPlaneNormal;
-extern VECTOR g_HighwayRightPlaneNormal;
-extern s32 g_HighwayLeftPlaneDistance;
-extern s32 g_HighwayRightPlaneDistance;
-extern s32 g_HighwayLeftPlaneInsideRef;
-extern s32 g_HighwayRightPlaneInsideRef;
-extern s32 g_HighwayLeftNormalLength;
-extern s32 g_HighwayRightNormalLength;
 
 // Same as JetFrustumInit.
 // Build the left and right frustum planes from the four corner rays.
@@ -45,7 +38,6 @@ void HighwayFrustumInit(void) {
     br.vz = brCorner.vz >> 2;
     OuterProduct0(&tl, &bl, &g_HighwayLeftPlaneNormal);
     OuterProduct0(&tr, &br, &g_HighwayRightPlaneNormal);
-    // Directly multiplies shifted corner coordinates with plane normal components without caching in locals.
     g_HighwayLeftPlaneDistance =
         -((tlCorner.vx >> 2) * g_HighwayLeftPlaneNormal.vx) - (tlCorner.vy >> 2) * g_HighwayLeftPlaneNormal.vy -
         (tlCorner.vz >> 2) * g_HighwayLeftPlaneNormal.vz;
@@ -78,7 +70,6 @@ s32 HighwayVectorInsidePlanes(VECTOR* point) {
     s32 rightOk;
     s32 leftOk;
 
-    // Highway pre-shifts coordinates into x, y, z instead of shifting inline.
     x = point->vx >> 2;
     y = point->vy >> 2;
     z = point->vz >> 2;
@@ -113,7 +104,6 @@ s32 HighwaySVectorInsidePlanes(SVECTOR* point) {
     s32 rightOk;
     s32 leftOk;
 
-    // Highway pre-shifts coordinates into x, y, z instead of shifting inline.
     x = point->vx >> 2;
     y = point->vy >> 2;
     z = point->vz >> 2;
@@ -140,14 +130,12 @@ s32 HighwaySVectorInsidePlanes(SVECTOR* point) {
 
 // Same as JetLeftPlaneHalfSpace.
 s32 HighwayLeftPlaneHalfSpace(s32 x, s32 y, s32 z) {
-    // Multiplies the shifted coordinate by the plane normal component directly without local caching.
     return ((x >> 2) * g_HighwayLeftPlaneNormal.vx) + ((y >> 2) * g_HighwayLeftPlaneNormal.vy) +
            ((z >> 2) * g_HighwayLeftPlaneNormal.vz) + g_HighwayLeftPlaneDistance;
 }
 
 // Same as JetRightPlaneHalfSpace.
 s32 HighwayRightPlaneHalfSpace(s32 x, s32 y, s32 z) {
-    // Multiplies the shifted coordinate by the plane normal component directly without local caching.
     return ((x >> 2) * g_HighwayRightPlaneNormal.vx) + ((y >> 2) * g_HighwayRightPlaneNormal.vy) +
            ((z >> 2) * g_HighwayRightPlaneNormal.vz) + g_HighwayRightPlaneDistance;
 }
@@ -202,7 +190,6 @@ s32 HighwaySphereInsideLeftPlane(s32 x, s32 y, s32 z, s16 radius) {
     s32 len;
 
     ok = 0;
-    // Multiplies the shifted coordinate by the plane normal component directly without local caching.
     hs = ((x >> 2) * g_HighwayLeftPlaneNormal.vx) + ((y >> 2) * g_HighwayLeftPlaneNormal.vy) +
          ((z >> 2) * g_HighwayLeftPlaneNormal.vz) + g_HighwayLeftPlaneDistance;
     if (g_HighwayLeftPlaneInsideRef > 0 && hs >= 0) {
@@ -230,7 +217,6 @@ s32 HighwaySphereInsideRightPlane(s32 x, s32 y, s32 z, s16 radius) {
     s32 len;
 
     ok = 0;
-    // Multiplies the shifted coordinate by the plane normal component directly without local caching.
     hs = ((x >> 2) * g_HighwayRightPlaneNormal.vx) + ((y >> 2) * g_HighwayRightPlaneNormal.vy) +
          ((z >> 2) * g_HighwayRightPlaneNormal.vz) + g_HighwayRightPlaneDistance;
     if (g_HighwayRightPlaneInsideRef > 0 && hs >= 0) {

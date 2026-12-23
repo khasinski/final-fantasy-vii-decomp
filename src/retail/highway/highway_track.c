@@ -446,7 +446,7 @@ void HighwayTrackReset(void) {
         g_HighwayPropAnchors[i].vy = 0;
         g_HighwayPropAnchors[i].vz = 0;
     }
-    g_HighwayPastPatternFour = 0;
+    g_HighwayRoadEnded = 0;
 }
 
 void HighwayTrackGenerateSegment(void) {
@@ -493,18 +493,18 @@ void HighwayTrackGenerateSegment(void) {
     g_HighwayRoadPatternPosCopy++;
     g_HighwayRoadPatternPos %= g_HighwayRoadPatternLen;
     g_HighwayRoadPatternPosCopy %= g_HighwayRoadPatternLen;
-    g_HighwayRoad[g_HighwayRoadHead].attributes[0] = g_HighwayRoadPatternPtr[g_HighwayRoadPatternPos];
-    if (g_HighwayPastPatternFour == 1) {
-        g_HighwayRoad[g_HighwayRoadHead].attributes[9] = 1;
+    g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_TEXTURE] = g_HighwayRoadPatternPtr[g_HighwayRoadPatternPos];
+    if (g_HighwayRoadEnded == 1) {
+        g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_HIDDEN] = 1;
     }
-    if (g_HighwayRoad[g_HighwayRoadHead].attributes[0] == 4) {
-        g_HighwayPastPatternFour = 1;
+    if (g_HighwayRoad[g_HighwayRoadHead].attributes[HIGHWAY_ROAD_TEXTURE] == HIGHWAY_ROAD_TEXTURE_LAST) {
+        g_HighwayRoadEnded = 1;
     }
-    if (g_HighwayTrackTurn == 1) {
+    if (g_HighwayTrackTurn == HIGHWAY_TURN_YAW_UP) {
         g_HighwayTrackGenYaw += g_HighwayTrackTurnStep;
         g_HighwaySegmentYaw += g_HighwayTrackTurnStep;
     }
-    if (g_HighwayTrackTurn == 2) {
+    if (g_HighwayTrackTurn == HIGHWAY_TURN_YAW_DOWN) {
         g_HighwayTrackGenYaw -= g_HighwayTrackTurnStep;
         g_HighwaySegmentYaw += g_HighwayTrackTurnStep;
     }
@@ -710,7 +710,7 @@ void HighwayTrackSpawnProps(void) {
     for (i = 0; i < LEN(g_HighwayPropAnchors); i++) {
         HighwayPropScriptStep(i, &modelId, &offset, &height, &flags, &yaw);
         if (!modelId) {
-            if (flags & 2) {
+            if (flags & HIGHWAY_PROP_SET_ANCHOR) {
                 HighwayTrackSampleNoRoll(g_HighwayRoadHead << 8, offset, &pos, &rot);
                 g_HighwayPropAnchors[i].vx = pos.vx;
                 g_HighwayPropAnchors[i].vy = pos.vy;
@@ -727,7 +727,7 @@ void HighwayTrackSpawnProps(void) {
                 HighwayTrackSample(g_HighwayRoadHead << 8, offset, &pos, &rot);
                 rot.vy += yaw;
             }
-            if (flags & 1) {
+            if (flags & HIGHWAY_PROP_FROM_ANCHOR) {
                 pos.vy = g_HighwayPropAnchors[i].vy - height;
             } else {
                 pos.vy -= height;

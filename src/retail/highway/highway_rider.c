@@ -409,10 +409,10 @@ void HighwayRiderMove(s32 index) {
     case HIGHWAY_RIDER_PLAYER:
         if (!state->common.onPath) {
             if (!state->player.attackTimer) {
-                if (g_HighwayPadAction == 1) {
+                if (g_HighwayPadAction == HIGHWAY_PAD_ATTACK_LEFT) {
                     state->player.attackTimer = 29;
                 }
-                if (g_HighwayPadAction == 2) {
+                if (g_HighwayPadAction == HIGHWAY_PAD_ATTACK_RIGHT) {
                     state->player.attackTimer = -29;
                 }
             }
@@ -550,7 +550,7 @@ void HighwayRiderMove(s32 index) {
         if (!state->common.onPath) {
             if (rand() % 30 == 0) {
                 if (!state->boss.effectTimer) {
-                    HighwayPlaySfx(SFX_HIGHWAY_SMACK, 2, 0);
+                    HighwayPlaySfx(SFX_HIGHWAY_SMACK, HIGHWAY_SFX_ACTION, 0);
                 }
                 state->boss.effectTimer = 3;
             }
@@ -666,10 +666,10 @@ void HighwayRiderAction(s32 index) {
     case HIGHWAY_RIDER_PLAYER:
         state->common.overrideRiderAnimation = 0;
         HighwayTrackSample((state->common.z >> 8) + g_HighwayRidersTrackPos, state->common.x >> 8, &pos, &rot);
-        if ((g_HighwayPadKeys & 0x2000) && state->player.tilt < 0x200) {
+        if ((g_HighwayPadKeys & PAD_RIGHT) && state->player.tilt < 0x200) {
             state->player.tilt += state->common.acceleration;
         }
-        if ((g_HighwayPadKeys & 0x8000) && state->player.tilt > -0x200) {
+        if ((g_HighwayPadKeys & PAD_LEFT) && state->player.tilt > -0x200) {
             state->player.tilt -= state->common.acceleration;
         }
         if (!g_HighwayPadDir) {
@@ -704,9 +704,9 @@ void HighwayRiderAction(s32 index) {
                 hits[2] = 0;
                 hits[3] = 0;
                 hits[4] = 0;
-                HighwaySetSlotVolume(g_HighwayEngineVolume, 2);
-                HighwayPlaySfx(5, 2, 14);
-                HighwaySetSlotPitch(0, 2);
+                HighwaySetSlotVolume(g_HighwayEngineVolume, HIGHWAY_SFX_ACTION);
+                HighwayPlaySfx(SFX_SWORD_MISS, HIGHWAY_SFX_ACTION, 14);
+                HighwaySetSlotPitch(0, HIGHWAY_SFX_ACTION);
                 for (i = 2; i < 6; i++) {
                     if ((u32)g_HighwayRiders[i].state.common.status < HIGHWAY_RIDER_CRASHED &&
                         HighwayRiderDistance(&g_HighwayRiders[0], &g_HighwayRiders[i]) < 160) {
@@ -731,9 +731,9 @@ void HighwayRiderAction(s32 index) {
                     }
                 }
                 if (found == 1) {
-                    HighwaySetSlotVolume(g_HighwayEngineVolume, 2);
-                    HighwayPlaySfx(0x12, 2, -30);
-                    HighwaySetSlotPitch(0, 2);
+                    HighwaySetSlotVolume(g_HighwayEngineVolume, HIGHWAY_SFX_ACTION);
+                    HighwayPlaySfx(SFX_SWORD_HIT, HIGHWAY_SFX_ACTION, -30);
+                    HighwaySetSlotPitch(0, HIGHWAY_SFX_ACTION);
                     for (i = 2; i < 5; i++) {
                         if (hits[i] == 1) {
                             HighwayRiderDamage(i, 50);
@@ -749,7 +749,7 @@ void HighwayRiderAction(s32 index) {
             }
             if (rand() % 30 == 0) {
                 if (!state->player.effectTimer) {
-                    HighwayPlaySfx(0x12D, 2, 0);
+                    HighwayPlaySfx(SFX_HIGHWAY_SMACK, HIGHWAY_SFX_ACTION, 0);
                 }
                 state->player.effectTimer = 3;
             }
@@ -1183,9 +1183,9 @@ void HighwayRiderCollision(s16 a, s16 b, s32 angle) {
         playSfx = 1;
     }
     if (playSfx == 1) {
-        HighwayPlaySfx(SFX_HOLLOW_METAL, 2, 5);
-        HighwaySetSlotVolume(0x6F, 2);
-        HighwaySetSlotPitch(0, 2);
+        HighwayPlaySfx(SFX_HOLLOW_METAL, HIGHWAY_SFX_ACTION, 5);
+        HighwaySetSlotVolume(0x6F, HIGHWAY_SFX_ACTION);
+        HighwaySetSlotPitch(0, HIGHWAY_SFX_ACTION);
     }
     angle %= 0x1000;
     if (angle < 0) {
@@ -1247,14 +1247,14 @@ void HighwayRiderDamage(s32 index, s32 damage) {
     case HIGHWAY_RIDER_ENEMY:
         if (state->common.hp <= 0) {
             g_HighwayScore += 500;
-            HighwayPlaySfx(SFX_HIGHWAY_ROAD_SCRAPE, 1, 10);
+            HighwayPlaySfx(SFX_HIGHWAY_ROAD_SCRAPE, HIGHWAY_SFX_CRASH, 10);
             state->common.status = HIGHWAY_RIDER_CRASHED;
             state->enemy.crashVariant = rand() % 3;
             state->enemy.crashTimer = 59;
             state->enemy.crashSpeed = 0;
             state->common.nodeCount--;
-            if (g_HighwayEnemyCount != 1 && g_HighwayCameraMode == 1) {
-                HighwayCameraSetPath(rand() % 2 + 3, 4, 40000);
+            if (g_HighwayEnemyCount != 1 && g_HighwayCameraMode == HIGHWAY_CAMERA_FOLLOW) {
+                HighwayCameraSetPath(rand() % 2 + 3, HIGHWAY_CAMERA_PATH, 40000);
             }
             g_HighwayEnemyCount--;
         } else {
@@ -1501,7 +1501,7 @@ void HighwayPropPatternGet(u8 table, u8 index, u8* first, u8* second, u8* unused
 }
 
 void HighwayCameraInit(void) {
-    g_HighwayCameraMode = 1;
+    g_HighwayCameraMode = HIGHWAY_CAMERA_FOLLOW;
     g_HighwayCameraEye.vx = 0;
     g_HighwayCameraEye.vy = 0;
     g_HighwayCameraEye.vz = -2000;
@@ -1576,10 +1576,10 @@ void HighwayCameraUpdate(s32 trackPos) {
         vol[0] = 0;
     }
     g_HighwayEngineVolumeCopy = g_HighwayEngineVolume = 0x7F - vol[0];
-    HighwaySetSlotPan(pan, 2);
-    HighwaySetSlotPan(pan, 4);
-    HighwaySetSlotVolume(g_HighwayEngineVolume, 1);
-    HighwaySetSlotVolume(g_HighwayEngineVolume, 4);
+    HighwaySetSlotPan(pan, HIGHWAY_SFX_ACTION);
+    HighwaySetSlotPan(pan, HIGHWAY_SFX_PLAYER_ENGINE);
+    HighwaySetSlotVolume(g_HighwayEngineVolume, HIGHWAY_SFX_CRASH);
+    HighwaySetSlotVolume(g_HighwayEngineVolume, HIGHWAY_SFX_PLAYER_ENGINE);
     g_HighwayNearestEnemyDist = 0x7FFFFFFF;
     g_HighwayNearestEnemy = 0;
     g_HighwayNearestRiderDist = dist[0];
@@ -1623,10 +1623,10 @@ void HighwayCameraUpdate(s32 trackPos) {
             vol[g_HighwayNearestEnemy] = 0;
         }
         g_HighwayEnemyEngineVolume = 0x7F - vol[g_HighwayNearestEnemy];
-        HighwaySetSlotPan(pan, 3);
-        HighwaySetSlotVolume(g_HighwayEnemyEngineVolume, 3);
+        HighwaySetSlotPan(pan, HIGHWAY_SFX_ENEMY_ENGINE);
+        HighwaySetSlotVolume(g_HighwayEnemyEngineVolume, HIGHWAY_SFX_ENEMY_ENGINE);
     } else {
-        HighwaySetSlotVolume(0, 3);
+        HighwaySetSlotVolume(0, HIGHWAY_SFX_ENEMY_ENGINE);
     }
     g_HighwayCameraLift = 0;
     if (g_HighwayNearestRiderDist < 800) {
@@ -1640,7 +1640,7 @@ void HighwayCameraUpdate(s32 trackPos) {
         g_HighwayCameraLift = lift;
     }
     switch (g_HighwayCameraMode) {
-    case 1:
+    case HIGHWAY_CAMERA_FOLLOW:
         near.vx = -(g_HighwayRiders->state.common.x >> 9) * 4 / 3;
         near.vy = 0x55;
         near.vz = g_HighwayRiders->state.common.z >> 9;
@@ -1656,7 +1656,7 @@ void HighwayCameraUpdate(s32 trackPos) {
         offset = g_HighwayCameraTarget.vy - far.vy;
         g_HighwayCameraTarget.vy = lift * 2 + offset;
         break;
-    case 4:
+    case HIGHWAY_CAMERA_PATH:
         HighwayPathSample(g_HighwayCameraPathPos, g_HighwayCameraPath, &g_HighwayCameraOffset, 1);
         near.vy = 0x55;
         far.vy = 0x78;
@@ -1680,17 +1680,17 @@ void HighwayCameraUpdate(s32 trackPos) {
         }
         g_HighwayCameraPathPos += g_HighwayCameraPathStep;
         if (g_HighwayCameraPathPos > g_HighwayCameraPathEnd) {
-            g_HighwayCameraMode = 1;
+            g_HighwayCameraMode = HIGHWAY_CAMERA_FOLLOW;
         }
         if (g_HighwayArcadeMode == 1) {
-            if (g_HighwayCameraEye.vy >= -2899 && g_HighwayBanner == 2) {
+            if (g_HighwayCameraEye.vy >= -2899 && g_HighwayBanner == HIGHWAY_BANNER_FINISH) {
                 g_HighwayOtOffset = 300;
             } else {
                 g_HighwayOtOffset = 0;
             }
         }
         break;
-    case 5:
+    case HIGHWAY_CAMERA_FIXED:
         HighwayTrackSample(g_HighwayCameraFixedPos, g_HighwayCameraFixedOffset.vx + g_HighwayCameraEyeOffset.vx,
                            &g_HighwayCameraEye, &outRot);
         HighwayTrackSamplePos(trackPos + (g_HighwayRiders->state.common.z >> 8), g_HighwayRiders->state.common.x >> 8,
@@ -1708,7 +1708,7 @@ void HighwayCameraUpdate(s32 trackPos) {
             g_HighwayLeftWallOtBias = 40;
         }
         break;
-    case 0:
+    case HIGHWAY_CAMERA_OFFSET:
         HighwayTrackSample(
             trackPos + g_HighwayCameraEyeOffset.vz, g_HighwayCameraEyeOffset.vx, &g_HighwayCameraEye, &outRot);
         HighwayTrackSamplePos(trackPos + g_HighwayCameraTargetOffset.vz + (g_HighwayRiders->state.common.z >> 8),
@@ -1744,26 +1744,26 @@ void HighwayCameraUpdate(s32 trackPos) {
         rot.vy = ratan2(d.vz, d.vx) - 0x400;
         rot.vz = 0;
     }
-    g_HighwayCameraMatrices->m[1].t[0] = d.vx;
-    g_HighwayCameraMatrices->m[1].t[1] = d.vy;
-    g_HighwayCameraMatrices->m[1].t[2] = d.vz;
-    g_HighwayCameraMatrices->rot[0].vz = -outRot.vz;
-    g_HighwayCameraRolled = g_HighwayCameraMatrices->rot[0].vz != 0;
-    RotMatrix(&g_HighwayCameraMatrices->rot[0], &g_HighwayCameraMatrices->m[3]);
-    RotMatrix(&rot, &g_HighwayCameraMatrices->m[2]);
-    CompMatrix(&g_HighwayCameraMatrices->m[2], &g_HighwayCameraMatrices->m[1], &g_HighwayCameraMatrices->m[0]);
-    CompMatrix(&g_HighwayCameraMatrices->m[2], &g_HighwayCameraMatrices->m[1], &g_HighwayCameraMatrices->m[4]);
-    CompMatrix(&g_HighwayCameraMatrices->m[3], &g_HighwayCameraMatrices->m[0], &g_HighwayCameraMatrices->m[0]);
+    g_HighwayCameraMatrices->translation.t[0] = d.vx;
+    g_HighwayCameraMatrices->translation.t[1] = d.vy;
+    g_HighwayCameraMatrices->translation.t[2] = d.vz;
+    g_HighwayCameraMatrices->rollAngle.vz = -outRot.vz;
+    g_HighwayCameraRolled = g_HighwayCameraMatrices->rollAngle.vz != 0;
+    RotMatrix(&g_HighwayCameraMatrices->rollAngle, &g_HighwayCameraMatrices->roll);
+    RotMatrix(&rot, &g_HighwayCameraMatrices->rotation);
+    CompMatrix(&g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation, &g_HighwayCameraMatrices->view);
+    CompMatrix(&g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation, &g_HighwayCameraMatrices->levelView);
+    CompMatrix(&g_HighwayCameraMatrices->roll, &g_HighwayCameraMatrices->view, &g_HighwayCameraMatrices->view);
     g_HighwayCameraYaw = rot.vy;
 }
 
 void HighwayCameraHook(void) {}
 
-void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 position) {
+void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 step) {
     g_HighwayCameraMode = mode;
     HighwayPathLoad(pathIndex);
     g_HighwayCameraPathPos = 0;
-    g_HighwayCameraPathStep = position;
+    g_HighwayCameraPathStep = step;
     g_HighwayCameraPath = g_HighwayPath;
     g_HighwayCameraPathEnd = ((g_HighwayPathLen - 1) << 16) - 1;
 }
@@ -1825,7 +1825,7 @@ void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 fla
 void HighwayInputReset(void) {
     g_HighwayPadReset = 0;
     g_HighwayPadDir = 0;
-    g_HighwayPadAction = 0;
+    g_HighwayPadAction = HIGHWAY_PAD_NONE;
     g_HighwayInputDisabled = 0;
 }
 
@@ -1845,7 +1845,7 @@ void HighwayInputUpdate(void) {
 
     if (!HighwayReadPad()) {
         g_HighwayPadDir = 0;
-        g_HighwayPadAction = 0;
+        g_HighwayPadAction = HIGHWAY_PAD_NONE;
         if (g_HighwayPadKeys & PAD_LEFT) {
             g_HighwayPadDir = 4;
         }
@@ -1871,10 +1871,10 @@ void HighwayInputUpdate(void) {
             }
         }
         if (g_HighwayPadKeys & PAD_SQUARE) {
-            g_HighwayPadAction = 1;
+            g_HighwayPadAction = HIGHWAY_PAD_ATTACK_LEFT;
         }
         if (g_HighwayPadKeys & PAD_CIRCLE) {
-            g_HighwayPadAction = 2;
+            g_HighwayPadAction = HIGHWAY_PAD_ATTACK_RIGHT;
         }
     }
 }
