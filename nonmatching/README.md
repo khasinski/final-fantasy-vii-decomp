@@ -31,6 +31,6 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   still differs: `alex_beam_color`, `alex_damped_smoke`, `alex_morph`, `alex_rising_smoke`, `alex_smoke_spin`,
   `antlion_pit_mesh`, `antlion_pit_update`, `antlion_sand`, `antlion_start`, `antlion_vortex`, `catastro_bg_tick`,
   `escape_init`, `hmoon_lines`, `knights_star_circle`, `knights_start`, `laser2_trails`, `nanntoka_wave`,
-  `odin1_morph`, `phoenix_wave_tick`, `reazer_setup`, `s_beam_flash`, `s_beam_spawners`, `satan_deform_models`,
-  `satan_init`, `satan_queue_push`, `satan_queues`, `satan_ribbon_step`, `satan_seek`, `sldfang_draw_poly`,
-  `timedmg_ripple`, `tupon_debris`, `tupon_spawn_rocks`, `tupon_sub_smoke`, `tupon_twin_flare`, `vahamut_draw_beam`.
+  `phoenix_wave_tick`, `reazer_setup`, `s_beam_flash`, `s_beam_spawners`, `satan_deform_models`, `satan_init`,
+  `satan_queue_push`, `satan_queues`, `satan_ribbon_step`, `satan_seek`, `sldfang_draw_poly`, `timedmg_ripple`,
+  `tupon_debris`, `tupon_spawn_rocks`, `tupon_sub_smoke`, `tupon_twin_flare`, `vahamut_draw_beam`.

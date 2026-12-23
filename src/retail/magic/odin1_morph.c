@@ -1,8 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// odin1 0x3dc0: the original loads the pause flag after storing the effect, shifts the frame before it compares it
-// with 5, and takes the sign of the product first when it divides by 5. The first scheduling pass moves these three
-// instructions later here; volatile globals or fields do not change that. Without that pass
-// (-fno-schedule-insns) the start is right, but other places are not.
 #include "effect.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
@@ -43,6 +39,7 @@ void MagicMorphVertices(MagicVertexList* model, SVECTOR* to, SVECTOR* deltas, s3
 // The shell and the core grow dark and turn while they take their other shape.
 void MagicUpdateMorph(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
+    MATRIX* matrix = WORK_MATRIX;
     s32 frame;
     s32 progress;
     s32 i, j;
@@ -65,13 +62,12 @@ void MagicUpdateMorph(void) {
     if (frame < 20) {
         g_MagicShell.color = g_MagicCore.color = 0xC00;
         g_MagicCoreMatrix.t[0] += 5;
-        goto draw;
-    }
-    frame -= 20;
-    if (frame < 15) {
-        progress = frame << 12;
+    } else if ((frame -= 20) < 15) {
+        // Not used any more: the attack computes the same level, with an easing, into g_MagicMorphLevel. The original
+        // still has a part of this division, which it shares with the one below.
+        progress = (frame << 12) / 15;
         if (frame < 5) {
-            g_MagicShell.color = g_MagicCore.color = 0xC00 + (((progress / 5) * -0xC00) >> 12);
+            g_MagicShell.color = g_MagicCore.color = 0xC00 + ((((frame << 12) / 5) * -0xC00) >> 12);
         } else {
             g_MagicCore.color = g_MagicShell.color = 0;
         }
@@ -82,20 +78,18 @@ void MagicUpdateMorph(void) {
             MagicMorphVertices(&g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas, g_MagicMorphLevel);
             MagicMorphVertices(&g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas, g_MagicMorphLevel);
         }
-        goto draw;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
     }
-    effect->startFrame = EFFECT_DONE;
-    return;
-
-draw:
     SetFarColor(0, 0, 0);
-    CompMatrix(&g_MagicView, &g_MagicShellMatrix, WORK_MATRIX);
-    SetRotMatrix(WORK_MATRIX);
-    SetTransMatrix(WORK_MATRIX);
+    CompMatrix(&g_MagicView, &g_MagicShellMatrix, matrix);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_BattlePrim);
-    CompMatrix(&g_MagicView, &g_MagicCoreMatrix, WORK_MATRIX);
-    SetRotMatrix(WORK_MATRIX);
-    SetTransMatrix(WORK_MATRIX);
+    CompMatrix(&g_MagicView, &g_MagicCoreMatrix, matrix);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_BattlePrim);
     g_MagicMorphFlashColor.cd = 0x60;
     *(s32*)&g_MagicMorphFlash[g_MagicMorphFlashIndex].r0 = *(s32*)&g_MagicMorphFlashColor;
