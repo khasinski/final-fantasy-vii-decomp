@@ -28,6 +28,13 @@ void SnowUpdateSlideSfx(SnowRider* rider);
 void SnowDrawRiderModel(MATRIX* matrix, MATRIX* camera);
 void SnowDrawPlayerShadow(SnowRiderWork* work);
 
+#if defined(SNOW_SECOND_COURSE) && defined(RETAIL_JP)
+// Lets the script of the rider go on where it waits for a trigger.
+void SnowPullTrigger(s32 trigger) {
+    g_SnowTriggerPending[trigger] = 1;
+}
+#endif
+
 // Runs the state of the rider for a frame and draws the model.
 void SnowDrawRider(SVECTOR* position, SnowRiderWork* work, s32 update, s32 shadow) {
     s32 init;

@@ -1,44 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "tile.h"
+#include "track.h"
 #include <inline_o.h>
-
-#ifndef gte_ldsxy3
-#define gte_ldsxy3(r0, r1, r2)                                                                                         \
-    {                                                                                                                  \
-        __asm__ volatile("move  $12,%0" : : "r"(r0) : "$12", "$13", "$14", "$15", "memory");                           \
-        __asm__ volatile("move  $13,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
-        __asm__ volatile("move  $14,%0" : : "r"(r2) : "$12", "$13", "$14", "$15", "memory");                           \
-        __asm__ volatile("mtc2  $12,$12" : : : "$12", "$13", "$14", "$15", "memory");                                  \
-        __asm__ volatile("mtc2  $14,$14" : : : "$12", "$13", "$14", "$15", "memory");                                  \
-        __asm__ volatile("mtc2  $13,$13" : : : "$12", "$13", "$14", "$15", "memory");                                  \
-    }
-#endif
-
-// Work area in the scratchpad while the rider is kept on the course.
-typedef struct {
-    /* 0x00 */ s16 courseId;
-    /* 0x02 */ s16 segment;
-    /* 0x04 */ s16 poly;
-    /* 0x06 */ s16 result;
-    /* 0x08 */ s16 tries;
-    /* 0x0A */ s16 pad0A;
-    /* 0x0C */ s32 side;
-    /* 0x10 */ SnowCourse* course;
-    /* 0x14 */ MATRIX mat;
-    /* 0x34 */ SVECTOR local;
-    /* 0x3C */ SnowTile* tile;
-    /* 0x40 */ VECTOR world;
-    /* 0x50 */ VECTOR previous;
-    /* 0x60 */ u8 vertices[3];
-    /* 0x63 */ u8 surface;
-} SnowTrackWork;
-
-#define SNOW_TRACK_WORK ((SnowTrackWork*)0x1F800000)
-
-typedef struct {
-    u16 sin;
-    u16 cos;
-} SnowSinCos;
 
 // What the zones around a tile lead to.
 enum {
@@ -54,7 +16,6 @@ enum {
 #endif
 };
 
-extern SnowSinCos g_SnowSinCos[4096];
 extern s16 g_SnowCourseId;
 extern s16 g_SnowPolyIdx;
 extern u8 g_SnowCourseState;
@@ -114,44 +75,11 @@ void SnowFollowTrack(VECTOR* position, VECTOR* previous) {
 }
 
 // Whether the rider has to be put on the edge of the next tile. The first release has the test the wrong way round.
-#if defined(RETAIL_JP) && !defined(SNOW_SECOND_COURSE)
+#ifdef RETAIL_JP
 #define SNOW_BEFORE_EDGE(z) ((z) < 8)
 #else
 #define SNOW_BEFORE_EDGE(z) ((z) > 0)
 #endif
-
-static inline void SnowEnterSegment(SnowTrackWork* work, s16 segment) {
-    u8 type;
-    s32 angle;
-    s32 sinVal;
-    s32 cosVal;
-    SnowSinCos* sc;
-    SnowPoint* point;
-
-    type = work->course->tiles[segment];
-    work->tile = &g_SnowTiles[type];
-
-    angle = -work->course->headings[segment];
-    sc = &g_SnowSinCos[angle & 0xfff];
-    sinVal = sc->sin;
-    cosVal = sc->cos;
-
-    work->mat.m[0][1] = 0;
-    work->mat.m[1][0] = 0;
-    work->mat.m[1][1] = 0x1000;
-    work->mat.m[1][2] = 0;
-    work->mat.m[2][1] = 0;
-    work->mat.m[0][2] = sinVal;
-    sinVal = -sinVal;
-    work->mat.m[0][0] = cosVal;
-    work->mat.m[2][0] = sinVal;
-    work->mat.m[2][2] = cosVal;
-
-    point = &work->course->points[segment];
-    work->local.vx = work->world.vx - point->x;
-    work->local.vz = work->world.vz - point->z;
-    ApplyMatrixSV(&work->mat, &work->local, &work->local);
-}
 
 void SnowTransformToSegment(SnowTrackWork* work, s16 segment) {
     SnowEnterSegment(work, segment);
