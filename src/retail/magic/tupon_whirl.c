@@ -1,21 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 
-typedef struct {
-    s16 startFrame; // frame of the spawner, so that all rings end together
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[2];
-    s16 scale;
-    s16 pad1A[3];
-} TuponWhirlEffect;
+extern TuponEffect g_BattleEffectSlots[];
 
-extern TuponWhirlEffect g_BattleEffectSlots[];
-
-// One flat ring of wind that turns around the column.
+// One flat ring of wind that turns around the column. Its velocity is its rotation.
 void MagicDrawTuponWhirl(void) {
-    TuponWhirlEffect* effect = CURRENT_EFFECT;
+    TuponEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t = frame + effect->startFrame;
     s32 scale;
@@ -55,7 +45,7 @@ void MagicDrawTuponWhirl(void) {
         g_MagicWhirlWork->scale.vx = g_MagicWhirlWork->scale.vz = effect->scale;
         g_MagicWhirlWork->scale.vy = 0x400;
     }
-    RotMatrixYXZ(&effect->rot, &g_MagicWhirlWork->mat);
+    RotMatrixYXZ(&effect->velocity, &g_MagicWhirlWork->mat);
     g_MagicWhirlWork->mat.t[0] = effect->pos.vx;
     g_MagicWhirlWork->mat.t[1] = effect->pos.vy;
     g_MagicWhirlWork->mat.t[2] = effect->pos.vz;
@@ -66,14 +56,14 @@ void MagicDrawTuponWhirl(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicWhirlModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        effect->rot.vy += 0x40;
+        effect->velocity.vy += 0x40;
     }
 }
 
 // Spawns rings at a rate (8.8 rings per frame) that grows for 60 frames.
 void MagicSpawnTuponWhirl(void) {
-    TuponWhirlEffect* effect = CURRENT_EFFECT;
-    TuponWhirlEffect* child;
+    TuponEffect* effect = CURRENT_EFFECT;
+    TuponEffect* child;
     s32 frame;
     s32 t;
     s32 rate;
@@ -108,9 +98,9 @@ void MagicSpawnTuponWhirl(void) {
             child->pos.vx = (radius * rsin(angle)) >> 12;
             child->pos.vy = ((rand() % 4000 - 8000) * height) >> 12;
             child->pos.vz = (radius * rcos(angle)) >> 12;
-            child->rot.vx = 0;
-            child->rot.vy = rand() & 0xFFF;
-            child->rot.vz = 0;
+            child->velocity.vx = 0;
+            child->velocity.vy = rand() & 0xFFF;
+            child->velocity.vz = 0;
             child->scale = ((rand() % 592 + 0x600) * size) >> 12;
         }
         effect->frame++;

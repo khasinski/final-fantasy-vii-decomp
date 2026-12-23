@@ -1,24 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 
-typedef struct {
-    s16 startFrame; // frame of the spawner, so that all pieces end together
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR vel;
-    u8 rotX;
-    u8 rotY;
-    u8 rotZ;
-    u8 pad17;
-    s16 scale;
-    s16 pad1A[3];
-} TuponDustEffect;
-
-extern TuponDustEffect g_BattleEffectSlots[];
+extern TuponEffect g_BattleEffectSlots[];
 
 // One piece of dust that rises around the column; it grows and spreads out when the column ends.
 void MagicDrawTuponDust(void) {
-    TuponDustEffect* effect = CURRENT_EFFECT;
+    TuponEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t = frame + effect->startFrame;
     s32 scale;
@@ -74,15 +61,15 @@ void MagicDrawTuponDust(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicDustModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        effect->pos.vy += effect->vel.vy;
+        effect->pos.vy += effect->velocity.vy;
         effect->rotY += 16;
     }
 }
 
 // Spawns dust at a rate (8.8 pieces per frame) that grows for 60 frames.
 void MagicSpawnTuponDust(void) {
-    TuponDustEffect* effect = CURRENT_EFFECT;
-    TuponDustEffect* child;
+    TuponEffect* effect = CURRENT_EFFECT;
+    TuponEffect* child;
     s32 frame;
     s32 t;
     s32 rate;
@@ -117,7 +104,7 @@ void MagicSpawnTuponDust(void) {
             child->pos.vx = (radius * rsin(angle)) >> 12;
             child->pos.vy = ((rand() % 4000 - 8000) * height) >> 12;
             child->pos.vz = (radius * rcos(angle)) >> 12;
-            child->vel.vy = ((rand() % 20 + 30) * height) >> 12;
+            child->velocity.vy = ((rand() % 20 + 30) * height) >> 12;
             child->rotX = (rand() % 64 - 32) >> 4;
             child->rotY = rand();
             child->rotZ = (rand() % 64 - 32) >> 4;
