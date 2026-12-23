@@ -86,6 +86,8 @@ src/retail/chocobo/racer_jp.c
 src/retail/chocobo/camera_goal.c
 src/retail/chocobo/hud_tables.c
 src/retail/chocobo/camera.c
+src/retail/chocobo/camera_events.c
+src/retail/chocobo/camera_events_jp.c
 src/retail/chocobo/camera_jp.c
 src/retail/chocobo/kawai_tables.c
 src/retail/jet/jet.c

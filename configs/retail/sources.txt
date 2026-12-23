@@ -139,6 +139,8 @@ src/retail/chocobo/bet_jp.c
 src/retail/chocobo/camera.c
 src/retail/chocobo/camera_anchor.c
 src/retail/chocobo/camera_anchor_jp.c
+src/retail/chocobo/camera_events.c
+src/retail/chocobo/camera_events_jp.c
 src/retail/chocobo/camera_jp.c
 src/retail/chocobo/hud.c
 src/retail/chocobo/hud_jp.c
