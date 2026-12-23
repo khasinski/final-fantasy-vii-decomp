@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan.h"
 
-extern MagicPoints g_MagicRim;
 extern MATRIX g_MagicRimMatrix;
 
 #define RIM_MATRIX ((MATRIX*)0x1F800000)

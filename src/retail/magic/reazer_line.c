@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "matra.h"
+#include "reazer.h"
 
 void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* line;

@@ -4,7 +4,6 @@
 extern s32 g_MagicSpitFrameCount;
 extern SpriteRenderDesc g_MagicSpit;
 extern SpriteRenderDesc g_MagicWeb;
-extern SpriteAnim* g_MagicWebFrames[2];
 extern MagicThreadLine g_MagicLines[LINE_COUNT];
 
 void MagicDrawSpit(void) {

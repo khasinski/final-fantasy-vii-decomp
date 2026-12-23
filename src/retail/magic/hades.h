@@ -53,6 +53,14 @@ typedef struct {
 
 #define SCRATCHPAD ((HadesDrawCtx*)HADES_SCRATCHPAD)
 
+// Colours of the wave, of its lower and of its upper edge.
+typedef struct {
+    s32 color;
+    s32 farColor;
+    s32 color2;
+    s32 farColor2;
+} HadesWaveColors;
+
 // The latest points of something that moves, oldest at the tail.
 typedef struct {
     s32 head;
@@ -374,5 +382,12 @@ void MagicUpdatePillar(void);
 void MagicUpdateIngredient(void);
 void MagicUpdatePuffs(void);
 void MagicUpdatePillarPuffs(void);
+
+// The code copies these colours as words, see COLOR_WORD in hades_data.c.
+extern s32 g_MagicSmokeColors[16];
+extern s32 g_MagicHitColors[4];
+extern HadesWaveColors g_MagicWaveColors;
+extern s32 g_MagicRibbonColor;
+extern s32 g_MagicRibbonFarColor;
 
 #endif

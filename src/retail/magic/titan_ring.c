@@ -10,8 +10,6 @@
 
 #define GROUND_MATRIX ((MATRIX*)0x1F800000)
 
-extern s32 g_MagicStoneModel[];         // the size of the vertex pool, then the pool
-extern SVECTOR g_MagicStoneVertices[];  // the raised ground
 extern SVECTOR g_MagicFlatVertices[GROUND_VERTICES];
 extern MagicShard g_MagicStones[STONES];
 extern MATRIX g_MagicGroundMatrix;

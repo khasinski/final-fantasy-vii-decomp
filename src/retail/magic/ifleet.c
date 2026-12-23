@@ -49,7 +49,6 @@ extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 
 extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
 extern RECT g_MagicHeatTextureRect;
-extern u_long g_MagicHeatTexture[];
 extern MagicMovePrim g_MagicScreenMoves[2][3];
 extern POLY_FT4* g_MagicStrip;
 extern POLY_FT4 g_MagicHeatVeil[2];

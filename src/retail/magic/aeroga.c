@@ -9,8 +9,6 @@
 #define HIT_FRAME 50
 #define WIND_FRAMES 60
 
-extern MagicStripColor g_MagicStripColors[STRIP_COLORS];
-
 void MagicDrawStrip(MagicStrip* strip) {
     SVECTOR corners[4];
     CVECTOR head;
@@ -114,8 +112,6 @@ void MagicUpdateSpiral(void) {
         effect->startFrame = EFFECT_DONE;
     }
 }
-
-extern s16 g_MagicSpiralHeights[SPIRAL_COUNT];
 
 // The wind around one target: starts the spirals at different heights and lets all of them fade together.
 void MagicUpdateWind(void) {

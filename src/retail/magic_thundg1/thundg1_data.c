@@ -2,7 +2,7 @@
 // Descriptors and settings of the effect thundg1.
 #include "../magic/effect_data.h"
 
-extern u8 g_MagicPages[];
+extern u8 g_MagicPages[2][0xE000];
 extern s32 g_Thundg1RockModel[];
 extern s32 g_BattleShadowModel[];
 extern SpriteAnim g_Thundg1BoltSparkAnim;

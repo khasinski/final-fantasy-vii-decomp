@@ -2,7 +2,7 @@
 #include "titan_lift.h"
 #include "titan.h"
 
-extern s32 g_MagicPos[3];
+extern VECTOR g_MagicPos;
 extern SVECTOR g_MagicAngles;
 extern s32 g_MagicHitTargets;
 extern RECT g_MagicGroundRect;
@@ -39,9 +39,9 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 15) < 25) {
             if (frame == 0) {
                 event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                event->Pos.vx = g_MagicPos[0];
+                event->Pos.vx = g_MagicPos.vx;
                 event->Pos.vy = 0;
-                event->Pos.vz = g_MagicPos[2];
+                event->Pos.vz = g_MagicPos.vz;
                 event->RotY = g_MagicAngles.vy ^ 0x800;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14C, 0x14D, 0x14E);
             }

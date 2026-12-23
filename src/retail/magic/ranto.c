@@ -15,7 +15,7 @@ typedef struct {
 } MagicDashEffect;
 
 extern MagicDashEffect g_BattleEffectSlots[];
-extern s32 g_MagicDustFrames[2]; // a SpriteAnim, of which only the length is read
+extern SpriteAnim g_MagicDustFrames;
 extern SpriteRenderDesc g_MagicDust;
 extern s16 g_MagicRound;
 extern s16 g_MagicRoundFrames[ROUND_COUNT];
@@ -34,7 +34,7 @@ void MagicDrawDust(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == g_MagicDustFrames[1]) {
+        if (++effect->frame == g_MagicDustFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

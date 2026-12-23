@@ -6,7 +6,6 @@ extern SpriteAnim g_MagicDustFrames;
 extern SVECTOR g_MagicDustRotation;
 extern SVECTOR g_MagicDustTilt;
 extern VECTOR g_MagicDustScale;
-extern MagicPoints g_MagicRim;
 extern SVECTOR g_MagicAngles;
 
 #define DUST_MATRIX ((MATRIX*)0x1F800000)

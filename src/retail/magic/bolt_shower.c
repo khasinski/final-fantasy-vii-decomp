@@ -7,8 +7,8 @@
 #include "bolt.h"
 
 extern MATRIX g_MagicBoltMatrix;
-extern SpriteAnim g_MagicScreenBoltFrames[2];
-extern SpriteAnim g_MagicScreenBoltOtherFrames[2];
+extern SpriteAnim g_MagicScreenBoltFrames;
+extern SpriteAnim g_MagicScreenBoltOtherFrames;
 extern SpriteRenderDesc g_MagicScreenBolt;
 extern MATRIX g_MagicScreenBoltMatrix;
 extern s32 g_MagicTargets;
@@ -69,9 +69,9 @@ void MagicDrawScreenBolt(void) {
         g_MagicScreenBoltMatrix.m[0][0] = -0x1800;
     }
     if (frame < 2) {
-        g_MagicScreenBolt.frames = g_MagicScreenBoltFrames;
+        g_MagicScreenBolt.frames = &g_MagicScreenBoltFrames;
     } else {
-        g_MagicScreenBolt.frames = g_MagicScreenBoltOtherFrames;
+        g_MagicScreenBolt.frames = &g_MagicScreenBoltOtherFrames;
     }
     g_MagicScreenBolt.frameIndex = frame & 1;
     frame = effect->frame;

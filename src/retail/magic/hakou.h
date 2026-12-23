@@ -35,6 +35,7 @@ typedef struct {
 
 extern MagicWaveEffect g_BattleEffectSlots[];
 extern MagicWaveEffect g_BattleDetachedSlots[];
+extern MagicWaveEffect* g_MagicPageTask;
 extern MATRIX* g_MagicNextMatrix;
 extern SVECTOR g_MagicBounceStart;
 extern MagicPiece g_MagicPieces[STREAK_COUNT];

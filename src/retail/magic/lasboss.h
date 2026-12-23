@@ -20,6 +20,7 @@ extern MagicRiseEffect g_BattleEffectSlots[];
 extern void* g_BattlePrim;
 extern s16 g_MagicTunnelScale;
 extern s16 g_MagicTargets;
+extern s16 g_MagicCameraScript[];
 extern u8 g_BattleMenuLocked;
 
 void MagicDrawFlash(void);

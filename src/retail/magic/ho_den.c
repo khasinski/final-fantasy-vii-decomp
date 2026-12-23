@@ -8,7 +8,6 @@ extern ModelRenderDesc g_MagicBolt;
 extern VECTOR g_MagicBoltScale;
 extern SVECTOR g_MagicBoltRotation;
 extern u16 g_MagicBoltLevel;
-extern u_long* g_MagicBoltModels[7];
 
 void MagicDrawFlash(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
@@ -88,7 +87,7 @@ void MagicDrawBolt(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBolt.color = g_MagicBoltLevel * 16;
-    g_MagicBolt.model = g_MagicBoltModels[effect->frame % 7];
+    g_MagicBolt.model = g_MagicBoltModels[effect->frame % BOLT_MODELS_USED];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBolt, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= 9) {

@@ -3,6 +3,9 @@
 
 #include "effect.h"
 
+#define BOLT_MODELS 10
+#define BOLT_MODELS_USED 7
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -18,6 +21,7 @@ typedef struct {
 
 extern MagicBoltEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicBeamBasis;
+extern u_long* g_MagicBoltModels[BOLT_MODELS];
 
 void MagicDrawFlash(void);
 void MagicDrawBall(void);

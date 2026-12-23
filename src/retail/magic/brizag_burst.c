@@ -3,8 +3,6 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-extern MagicBurstShard g_MagicShards[];
-
 // The first 128 faces are wound the other way.
 void* MagicInitBurstFaces(MagicIceWork* work, u8* vertices, s32* list) {
     MagicIceFace* face = (MagicIceFace*)(list + 1);
@@ -28,20 +26,20 @@ void* MagicInitBurstFaces(MagicIceWork* work, u8* vertices, s32* list) {
         work->edges[1].vz = a->vz - b->vz;
         OuterProduct12(&work->edges[0], &work->edges[1], &work->normal);
         VectorNormal(&work->normal, &work->normal);
-        g_MagicShards[shard].offset[0] = g_MagicShards[shard].offset[1] = g_MagicShards[shard].offset[2] = 0;
+        g_MagicShards[shard].burst.offset[0] = g_MagicShards[shard].burst.offset[1] = g_MagicShards[shard].burst.offset[2] = 0;
         if (i < 128) {
             work->normal.vx = -work->normal.vx;
             work->normal.vy = -work->normal.vy;
             work->normal.vz = -work->normal.vz;
         }
         speed = rand() % 120 + 280;
-        g_MagicShards[shard].velocity[0] = (speed * work->normal.vx) >> 12;
-        g_MagicShards[shard].velocity[1] = (speed * work->normal.vy) >> 12;
-        g_MagicShards[shard].velocity[2] = (speed * work->normal.vz) >> 12;
+        g_MagicShards[shard].burst.velocity[0] = (speed * work->normal.vx) >> 12;
+        g_MagicShards[shard].burst.velocity[1] = (speed * work->normal.vy) >> 12;
+        g_MagicShards[shard].burst.velocity[2] = (speed * work->normal.vz) >> 12;
         speed = rand() % 12 + 9;
-        g_MagicShards[shard].drag[0] = (speed * work->normal.vx) >> 12;
-        g_MagicShards[shard].drag[1] = (speed * work->normal.vy) >> 12;
-        g_MagicShards[shard].drag[2] = (speed * work->normal.vz) >> 12;
+        g_MagicShards[shard].burst.drag[0] = (speed * work->normal.vx) >> 12;
+        g_MagicShards[shard].burst.drag[1] = (speed * work->normal.vy) >> 12;
+        g_MagicShards[shard].burst.drag[2] = (speed * work->normal.vz) >> 12;
         shard++;
         face++;
     }
@@ -84,16 +82,16 @@ void* MagicAddBurstFaces(MagicIceWork* work, u8* vertices, s32* list, s32 frame)
         work->vertices[0] = *(SVECTOR*)(vertices + face->vertices[0]);
         work->vertices[1] = *(SVECTOR*)(vertices + face->vertices[1]);
         work->vertices[2] = *(SVECTOR*)(vertices + face->vertices[2]);
-        x = g_MagicShards[shard].offset[0];
-        y = g_MagicShards[shard].offset[1];
-        z = g_MagicShards[shard].offset[2];
+        x = g_MagicShards[shard].burst.offset[0];
+        y = g_MagicShards[shard].burst.offset[1];
+        z = g_MagicShards[shard].burst.offset[2];
         if (!g_BattlePaused) {
-            g_MagicShards[shard].offset[0] += g_MagicShards[shard].velocity[0];
-            g_MagicShards[shard].offset[1] += g_MagicShards[shard].velocity[1];
-            g_MagicShards[shard].offset[2] += g_MagicShards[shard].velocity[2];
-            g_MagicShards[shard].velocity[0] -= g_MagicShards[shard].drag[0];
-            g_MagicShards[shard].velocity[1] -= g_MagicShards[shard].drag[1];
-            g_MagicShards[shard].velocity[2] -= g_MagicShards[shard].drag[2];
+            g_MagicShards[shard].burst.offset[0] += g_MagicShards[shard].burst.velocity[0];
+            g_MagicShards[shard].burst.offset[1] += g_MagicShards[shard].burst.velocity[1];
+            g_MagicShards[shard].burst.offset[2] += g_MagicShards[shard].burst.velocity[2];
+            g_MagicShards[shard].burst.velocity[0] -= g_MagicShards[shard].burst.drag[0];
+            g_MagicShards[shard].burst.velocity[1] -= g_MagicShards[shard].burst.drag[1];
+            g_MagicShards[shard].burst.velocity[2] -= g_MagicShards[shard].burst.drag[2];
         }
         work->vertices[0].vx += x;
         work->vertices[0].vy += y;

@@ -5,7 +5,6 @@
 
 extern s32 g_MagicLastTarget;
 extern s32 g_MagicDone;
-extern MagicWaveEffect* g_MagicPageTask;
 extern MATRIX g_MagicMatrices[8];
 extern SVECTOR g_MagicBouncePos;
 extern s32 g_MagicTargets;

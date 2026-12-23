@@ -21,7 +21,7 @@ typedef struct {
 } MagicWaveEffect;
 
 extern MagicWaveEffect g_BattleEffectSlots[];
-extern s32 g_MagicStarFrames[2]; // a SpriteAnim, of which only the length is read
+extern SpriteAnim g_MagicStarFrames;
 extern SpriteRenderDesc g_MagicStar;
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
@@ -37,7 +37,7 @@ void MagicDrawStar(void) {
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
-        if (++effect->frame == g_MagicStarFrames[1]) {
+        if (++effect->frame == g_MagicStarFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

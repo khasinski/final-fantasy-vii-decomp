@@ -24,6 +24,7 @@ typedef struct {
 extern MagicSpriteEffect g_BattleEffectSlots[];
 extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
+extern MagicPoints g_MagicRim; // of the hole: how its model starts
 
 void MagicDrawSpark(void);
 

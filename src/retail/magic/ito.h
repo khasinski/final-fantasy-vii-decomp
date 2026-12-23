@@ -31,6 +31,7 @@ typedef struct {
 #define THREAD_FLIGHT 10 // frames until a thread reaches the target and begins to wind
 
 extern MagicThreadEffect g_BattleEffectSlots[];
+extern SpriteAnim* g_MagicWebFrames[3]; // the first two are used
 
 void MagicDrawLines(u32 level);
 void MagicDrawSpit(void);

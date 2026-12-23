@@ -16,7 +16,6 @@ extern VECTOR g_MagicSwirlDustScale;
 extern ModelRenderDesc g_MagicSwirl;
 extern SVECTOR g_MagicSwirlAngles;
 extern VECTOR g_MagicSwirlScale;
-extern MagicSwirlModel g_MagicSwirlModel;
 extern SVECTOR g_MagicSwirlDeltas[SWIRL_VERTICES];
 
 void MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depth);

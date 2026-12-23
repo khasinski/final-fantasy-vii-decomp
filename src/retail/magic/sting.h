@@ -23,6 +23,7 @@ typedef struct {
 extern MagicStingEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1];
+extern MagicSwirlModel g_MagicSwirlModel;
 
 void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* world, MATRIX* view);
 void MagicDrawDust(void);

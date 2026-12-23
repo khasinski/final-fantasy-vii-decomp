@@ -3,7 +3,6 @@
 
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern MATRIX g_MagicSmokeMat;
-extern s32 g_MagicSmokeColors[16];
 extern RECT g_MagicPaletteRect;
 extern s32 g_MagicBurstModel[];
 

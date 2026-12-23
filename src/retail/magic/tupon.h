@@ -96,7 +96,7 @@ extern ModelRenderDesc g_MagicDustModel;
 extern TuponDebrisWork* g_MagicDustWork;
 extern ModelRenderDesc g_MagicWhirlModel;
 extern TuponWhirlWork* g_MagicWhirlWork;
-extern u16* g_MagicRockFrames[];
+extern SpriteAnim* g_MagicRockFrames[16];
 extern SpriteRenderDesc g_MagicRockSprite;
 extern SVECTOR* g_MagicRockPos;
 extern SpriteRenderDesc g_MagicSmokeDescA;

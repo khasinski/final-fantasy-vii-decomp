@@ -3,14 +3,11 @@
 
 int rand(void);
 
-extern s32 g_MagicStoneModel[];
-extern u8 g_MagicStoneVertices[];
 extern MagicShard g_MagicStones[];
 
 #define EDGE_A ((VECTOR*)0x1F800000)
 #define TOO_LONG(value) ((u32)((value) + 0x4000) > 0x8000)
 
-extern s32 g_MagicPlateSize;
 extern SVECTOR g_MagicPlateVertices[];
 extern MagicShard g_MagicPieces[];
 
@@ -18,7 +15,7 @@ extern MagicShard g_MagicPieces[];
 void MagicAimStones(void) {
     VECTOR* edges = EDGE_A;
     s32* model = g_MagicStoneModel;
-    u8* pool = g_MagicStoneVertices;
+    u8* pool = (u8*)g_MagicStoneVertices;
     ModelFacePtr face;
     MagicShard* stone;
     SVECTOR* a;
