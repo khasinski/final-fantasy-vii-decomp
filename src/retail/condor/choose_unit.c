@@ -36,6 +36,9 @@ static inline void CondorShowCurUnit(void) {
     CondorDrawUnitHpText();
 }
 
+// The steps of a choice, in g_CondorPauseFlag.
+enum CondorChoiceStep { CONDOR_CHOICE_SPREADS = 1, CONDOR_CHOICE_OPEN = 2, CONDOR_CHOICE_CLOSES = 3 };
+
 // Moves the units apart, lets the player choose one and moves them back. It has a result in its
 // type but never sets one.
 s16 CondorUpdateChoice(void) {
@@ -45,7 +48,7 @@ s16 CondorUpdateChoice(void) {
     s16 i;
 
     switch (g_CondorPauseFlag) {
-    case 1:
+    case CONDOR_CHOICE_SPREADS:
         choice = g_CondorChoices;
         moving = g_CondorChoiceCount;
         for (i = 0; i < g_CondorChoiceCount; choice++, i++) {
@@ -59,12 +62,12 @@ s16 CondorUpdateChoice(void) {
             }
         }
         if (moving == 0) {
-            g_CondorPauseFlag = 2;
+            g_CondorPauseFlag = CONDOR_CHOICE_OPEN;
         }
         break;
-    case 2:
+    case CONDOR_CHOICE_OPEN:
         if (g_CondorPadRepeat & PADLright) {
-            CondorPlayMenuSound(1);
+            CondorPlayMenuSound(CONDOR_SOUND_OK);
             g_CondorChoice++;
             if (g_CondorChoice >= g_CondorChoiceCount) {
                 g_CondorChoice = 0;
@@ -73,7 +76,7 @@ s16 CondorUpdateChoice(void) {
             CondorShowCurUnit();
         }
         if (g_CondorPadRepeat & PADLleft) {
-            CondorPlayMenuSound(1);
+            CondorPlayMenuSound(CONDOR_SOUND_OK);
             g_CondorChoice--;
             if (g_CondorChoice < 0) {
                 g_CondorChoice = g_CondorChoiceCount - 1;
@@ -83,11 +86,11 @@ s16 CondorUpdateChoice(void) {
         }
         if (g_CondorPadPressed & (PADRright | PADRdown)) {
             if (g_CondorPadPressed & PADRright) {
-                g_CondorOrderStatus = 1;
-                CondorPlayMenuSound(1);
+                g_CondorOrderStatus = CONDOR_ORDER_CHOSEN;
+                CondorPlayMenuSound(CONDOR_SOUND_OK);
             } else {
-                g_CondorOrderStatus = 2;
-                CondorPlayMenuSound(4);
+                g_CondorOrderStatus = CONDOR_ORDER_CANCELLED;
+                CondorPlayMenuSound(CONDOR_SOUND_BACK);
             }
             choice = g_CondorChoices;
             for (i = 0; i < g_CondorChoiceCount; i++, choice++) {
@@ -101,13 +104,13 @@ s16 CondorUpdateChoice(void) {
                 choice->goal.z = choice->home.z;
                 unit->view.vz = choice->home.z;
             }
-            g_CondorPauseFlag = 3;
+            g_CondorPauseFlag = CONDOR_CHOICE_CLOSES;
         } else {
             for (i = 0; i < g_CondorChoiceCount; i++) { // empty in the original too
             }
         }
         break;
-    case 3:
+    case CONDOR_CHOICE_CLOSES:
         choice = g_CondorChoices;
         moving = g_CondorChoiceCount;
         for (i = 0; i < g_CondorChoiceCount; choice++, i++) {
@@ -130,7 +133,7 @@ s16 CondorUpdateChoice(void) {
                 unit->angle.vy = choice->spin;
                 unit->dir = choice->dir;
             }
-            if (g_CondorOrderStatus == 1) {
+            if (g_CondorOrderStatus == CONDOR_ORDER_CHOSEN) {
                 g_CondorCurUnit = g_CondorChoices[g_CondorChoice].index;
             } else {
                 g_CondorCurUnit = g_CondorChoiceOldUnit;
@@ -139,14 +142,14 @@ s16 CondorUpdateChoice(void) {
             g_CondorSubMode = CONDOR_MODE_BATTLE;
             g_CondorPauseFlag = 0;
             if (g_CondorUiState == CONDOR_UI_MAP) {
-                if (g_CondorOrderStatus == 1 && g_CondorUnits[g_CondorCurUnit].type < 16) {
+                if (g_CondorOrderStatus == CONDOR_ORDER_CHOSEN && g_CondorUnits[g_CondorCurUnit].type < CONDOR_ENEMY) {
                     CondorOpenCommands();
                 } else {
                     CondorStartPhase(CONDOR_LIGHT_FULL);
                 }
             }
             if (g_CondorUiState == CONDOR_UI_GOAL) {
-                if (g_CondorOrderStatus == 1) {
+                if (g_CondorOrderStatus == CONDOR_ORDER_CHOSEN) {
                     g_CondorSelectedTarget = g_CondorCurUnit;
                 }
                 g_CondorCurUnit = g_CondorChoiceOldUnit;

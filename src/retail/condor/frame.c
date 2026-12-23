@@ -113,7 +113,7 @@ void CondorUpdateFrame(void) {
     case CONDOR_MODE_TURN:
         break;
     default:
-        if ((g_CondorPauseFlag | g_CondorSubMode) == 0 && g_CondorUiState < 2) {
+        if ((g_CondorPauseFlag | g_CondorSubMode) == 0 && g_CondorUiState < CONDOR_UI_COMMANDS) {
             g_CondorFrameTimer++;
             if (g_CondorFrameTimer >= 3600) {
                 g_CondorFrameTimer = 0;
@@ -133,7 +133,7 @@ void CondorUpdateFrame(void) {
                             g_CondorPauseFlag = 0;
                         }
                     } else {
-                        CondorPlayMenuSound(3);
+                        CondorPlayMenuSound(CONDOR_SOUND_REFUSED);
                     }
                 }
             }

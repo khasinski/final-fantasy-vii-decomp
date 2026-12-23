@@ -39,7 +39,7 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
         }
     }
     if (open == 0 && blocked == 0) {
-        if (!(unit->flags & 8)) {
+        if (!(unit->flags & CONDOR_UNIT_ASIDE)) {
             return 0x80;
         }
         open = unit->lastHitDir;
@@ -82,7 +82,7 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
     }
     if (i != 0) {
         unit->lastHitDir = open;
-        unit->flags |= 8;
+        unit->flags |= CONDOR_UNIT_ASIDE;
     }
     return i;
 }

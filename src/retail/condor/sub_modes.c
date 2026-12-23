@@ -7,7 +7,7 @@
 s32 CondorUpdatePicture(void) {
     g_CondorPauseFlag = 1;
     if (g_CondorPadPressed & PADselect) {
-        CondorPlayMenuSound(1);
+        CondorPlayMenuSound(CONDOR_SOUND_OK);
         DrawSync(0);
         VSync(0);
         SetDispMask(0);
@@ -92,10 +92,10 @@ s16 CondorUpdatePause(void) {
 void CondorUpdateConfirmMenu(void) {
     if (g_CondorPadPressed & PADRright) {
         if (g_CondorFingerY == 0) {
-            CondorPlayMenuSound(1);
+            CondorPlayMenuSound(CONDOR_SOUND_OK);
             g_CondorResult = CONDOR_START_BATTLE;
         } else {
-            CondorPlayMenuSound(4);
+            CondorPlayMenuSound(CONDOR_SOUND_BACK);
             CondorStartPhase(CONDOR_LIGHT_FULL);
             g_CondorSubMode = CONDOR_MODE_BATTLE;
             g_CondorPauseFlag = 0;
@@ -104,7 +104,7 @@ void CondorUpdateConfirmMenu(void) {
     }
 
     if (g_CondorPadPressed & PADRdown) {
-        CondorPlayMenuSound(4);
+        CondorPlayMenuSound(CONDOR_SOUND_BACK);
         CondorStartPhase(CONDOR_LIGHT_FULL);
         g_CondorSubMode = CONDOR_MODE_BATTLE;
         g_CondorPauseFlag = 0;
@@ -112,7 +112,7 @@ void CondorUpdateConfirmMenu(void) {
     }
 
     if (g_CondorPadPressed & PADLup) {
-        CondorPlayMenuSound(1);
+        CondorPlayMenuSound(CONDOR_SOUND_OK);
         g_CondorFingerY -= 16;
         if (g_CondorFingerY < 0) {
             g_CondorFingerY = 16;
@@ -120,7 +120,7 @@ void CondorUpdateConfirmMenu(void) {
     }
 
     if (g_CondorPadPressed & PADLdown) {
-        CondorPlayMenuSound(1);
+        CondorPlayMenuSound(CONDOR_SOUND_OK);
         g_CondorFingerY += 16;
         if (g_CondorFingerY > 16) {
             g_CondorFingerY = 0;
@@ -174,9 +174,9 @@ s16 CondorMoveCursorToUnit(void) {
 s16 CondorMoveCursorToOrder(void) {
     s32 i;
 
-    if (g_CondorOrderTimer != 0) {
+    if (g_CondorMessageTimer != 0) {
         g_CondorPanels[10].x = -8;
-        g_CondorPanels[10].y = -32 - (g_CondorOrderTimer >> 2) % 3;
+        g_CondorPanels[10].y = -32 - (g_CondorMessageTimer >> 2) % 3;
     } else {
         CondorSpeedUpCursor();
         for (i = 0; i < g_CondorCursorSpeed; i++) {
