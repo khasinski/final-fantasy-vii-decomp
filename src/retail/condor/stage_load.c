@@ -267,7 +267,7 @@ s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY) {
 }
 
 s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
-    u32 unused[6];
+    TIM_IMAGE unused; // the frame of the original has room for one, as in CondorLoadTimImage
 
     CondorLoadFileLzs(1, 0x48000, (u_long*)CONDOR_FILE);
 
