@@ -65,7 +65,7 @@ void MINI_Chocobo(void) {
     }
     ChocoboResetRacerColors();
     g_ChocoboFadeAlpha = 0xFF;
-    g_ChocoboPadState.focusRacer = 0;
+    g_ChocoboFocus.racer = 0;
     g_ChocoboEventState.fadeSpeed = -0x10;
     for (k = 0; k < NUM_CHOCOBO; k++) {
         if (!g_ChocoboModeFlags.playerRacing || chocobos[k].mountModel) {
@@ -100,7 +100,7 @@ void MINI_Chocobo(void) {
         SetSpadStack(getScratchAddr(0xFF));
         ChocoboUpdateCameraAndEvents();
         ResetSpadStack();
-        segment = &g_ChocoboSegments[chocobos[g_ChocoboPadState.focusRacer].segment];
+        segment = &g_ChocoboSegments[chocobos[g_ChocoboFocus.racer].segment];
         if (segment->flags & 1) {
             ClearOTag(g_ChocoboCurBuf->ot2, LEN(g_ChocoboCurBuf->ot2));
             SetSpadStack(getScratchAddr(0xFF));
