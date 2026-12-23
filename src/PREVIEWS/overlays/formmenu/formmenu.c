@@ -151,7 +151,7 @@ s32 g_FormFadeState;
 s32 g_FormPickedColumn;
 s32 g_FormPickedRow;
 
-static void FormPlaySfx(u16 id) {
+static void PlaySfx(u16 id) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = id;
     g_AkaoCmd.params[1] = id;
@@ -284,7 +284,7 @@ static void FormSelectFirst(void) {
         locked = &Savemap.phs_locking_mask;
         charId = Savemap.partyID[member];
         if ((*locked >> charId) & 1) {
-            FormPlaySfx(SFX_MENU_BAD);
+            PlaySfx(SFX_MENU_BAD);
             return;
         }
         g_FormFirstChar = charId;
@@ -297,7 +297,7 @@ static void FormSelectFirst(void) {
         reserve = g_FormReserve;
         slot = &reserve[row * NUM_RESERVE_COLUMNS + column];
         if ((Savemap.phs_locking_mask >> *slot) & 1) {
-            FormPlaySfx(SFX_MENU_BAD);
+            PlaySfx(SFX_MENU_BAD);
             return;
         }
         g_FormFirstChar = *slot;
@@ -326,7 +326,7 @@ static void FormSwapWithSecond(void) {
         locked = &Savemap.phs_locking_mask;
         charId = Savemap.partyID[row];
         if ((*locked >> charId) & 1) {
-            FormPlaySfx(SFX_MENU_BAD);
+            PlaySfx(SFX_MENU_BAD);
             return;
         }
         g_FormSecondChar = charId;
@@ -337,7 +337,7 @@ static void FormSwapWithSecond(void) {
         slot = &reserve[g_FormMenuTables[FORM_LIST_RESERVE].row * NUM_RESERVE_COLUMNS +
                         g_FormMenuTables[FORM_LIST_RESERVE].column];
         if ((Savemap.phs_locking_mask >> *slot) & 1) {
-            FormPlaySfx(SFX_MENU_BAD);
+            PlaySfx(SFX_MENU_BAD);
             return;
         }
         g_FormSecondChar = *slot;
@@ -478,19 +478,19 @@ void FORMMENU_Update(s32 frame) {
         switch (g_FormList) {
         case FORM_LIST_PARTY:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
-                FormPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 FormConfirmSelection();
             } else if (g_Pad0KeysPressed & PAD_RIGHT) {
                 g_FormList = FORM_LIST_RESERVE;
             } else if ((g_Pad0KeysPressed & PAD_CROSS) && g_FormPickStep != 0) {
-                FormPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 g_FormPickStep = 0;
                 cancelled = 1;
             }
             break;
         case FORM_LIST_RESERVE:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
-                FormPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 FormConfirmSelection();
             } else if (prevColumn == 0 && (g_Pad0KeysPressed & PAD_LEFT)) {
                 g_FormList = FORM_LIST_PARTY;
@@ -502,7 +502,7 @@ void FORMMENU_Update(s32 frame) {
             break;
         case FORM_LIST_STATUS:
             if (g_Pad0KeysPressed & (PAD_CIRCLE | PAD_CROSS)) {
-                FormPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 cancelled = 1;
                 g_FormList = g_FormPrevList;
             }
@@ -512,15 +512,15 @@ void FORMMENU_Update(s32 frame) {
             if (((g_Pad0KeysPressed & PAD_START) || ((g_Pad0KeysPressed & PAD_CROSS) && g_FormPickStep == 0)) &&
                 cancelled == 0) {
                 if (FormIsPartyComplete()) {
-                    FormPlaySfx(SFX_MENU_CURSOR_MOVE);
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
                     g_FormFadeState = FORM_FADE_OUT;
                 } else {
-                    FormPlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
             }
         } else if ((g_Pad0KeysPressed & PAD_CROSS) && g_FormPickStep == 0 && cancelled == 0) {
             if (!FormIsPartyComplete()) {
-                FormPlaySfx(SFX_MENU_BAD);
+                PlaySfx(SFX_MENU_BAD);
             } else {
                 DrawSync(0);
                 SysMenuLoadParty();
@@ -533,7 +533,7 @@ void FORMMENU_Update(s32 frame) {
                 DrawSync(0);
                 SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
                 DrawSync(0);
-                FormPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
             }
         }
     }

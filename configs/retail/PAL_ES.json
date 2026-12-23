@@ -5576,7 +5576,6 @@
         "g_AttackTable": "0x800709a4",
         "g_BattleCharIdToCharId": "0x80049080",
         "g_EquipMenuOpen": "0x80062d04",
-        "g_EquipPolys": "0x801e1128",
         "g_ExchangeCount": "0x801d9084",
         "g_ExchangeMembers": "0x801d9088",
         "g_ExchangePick": "0x801d9074",

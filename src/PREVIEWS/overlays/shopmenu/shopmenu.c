@@ -1396,7 +1396,7 @@ u_long g_ShopClutBackup[384];
 s32 g_ShopQuantity;
 s32 g_ShopPanelSlide; // frames until the sell window is in place
 
-static void ShopPlaySfx(u16 id) {
+static void PlaySfx(u16 id) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = id;
     g_AkaoCmd.params[1] = id;
@@ -2380,7 +2380,7 @@ static s32 ShopUpdate(s32 frame) {
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             switch (SHOP_CHOICE(SHOP_STATE_COMMAND)) {
             case SHOP_COMMAND_BUY:
-                ShopPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 SHOP_LIST_INDEX = 5;
                 if (g_Shops[g_ShopId].count < 6) {
                     SHOP_LIST_INDEX = g_Shops[g_ShopId].count;
@@ -2398,13 +2398,13 @@ static s32 ShopUpdate(s32 frame) {
                 g_ShopState = SHOP_STATE_SELL;
                 break;
             case SHOP_COMMAND_EXIT:
-                ShopPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 g_ShopFadeState = SHOP_FADE_DONE;
                 break;
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
             g_ShopFadeState = SHOP_FADE_OUT;
-            ShopPlaySfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
         }
         break;
     case SHOP_STATE_BUY:
@@ -2413,11 +2413,11 @@ static s32 ShopUpdate(s32 frame) {
             switch (g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].type) {
             case SHOP_ENTRY_ITEM:
                 if (g_ShopPrices->item[id] <= Savemap.gil && ShopGetBuyLimit() > 0) {
-                    ShopPlaySfx(SFX_MENU_CURSOR_MOVE);
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
                     g_ShopState = SHOP_STATE_BUY_QUANTITY;
                     g_ShopQuantity = 1;
                 } else {
-                    ShopPlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case SHOP_ENTRY_MATERIA:
@@ -2425,9 +2425,9 @@ static s32 ShopUpdate(s32 frame) {
                 if (g_ShopPrices->materia[id] <= Savemap.gil && ShopHasFreeMateriaSlot()) {
                     SysMenuAddMateria(id);
                     Savemap.gil -= g_ShopPrices->materia[id];
-                    ShopPlaySfx(SFX_PURCHASE);
+                    PlaySfx(SFX_PURCHASE);
                 } else {
-                    ShopPlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case SHOP_ENTRY_NONE:
@@ -2435,7 +2435,7 @@ static s32 ShopUpdate(s32 frame) {
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
             g_ShopState = SHOP_STATE_COMMAND;
-            ShopPlaySfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
         }
         break;
     case SHOP_STATE_SELL_ITEM:
@@ -2444,32 +2444,32 @@ static s32 ShopUpdate(s32 frame) {
                                    (g_ShopMenuTables[SHOP_STATE_SELL_ITEM].row * 2 +
                                     g_ShopMenuTables[SHOP_STATE_SELL_ITEM].column)];
             if (id != INV_EMPTY && (SysMenuGetInventoryRestrictionMask(INV_ID(id)) & ITEM_RESTRICT_SELL) == 0) {
-                ShopPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 g_ShopPanelSlide = 10;
                 g_ShopQuantity = 1;
                 g_ShopState = SHOP_STATE_SELL_QUANTITY;
             } else {
-                ShopPlaySfx(SFX_MENU_BAD);
+                PlaySfx(SFX_MENU_BAD);
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
             g_ShopState = SHOP_STATE_SELL;
-            ShopPlaySfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
         }
         break;
     case SHOP_STATE_SELL_MATERIA:
         if (g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrolling == 0) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 if (Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])] != MATERIA_EMPTY) {
-                    ShopPlaySfx(SFX_PURCHASE);
+                    PlaySfx(SFX_PURCHASE);
                     Savemap.gil +=
                         ShopGetMateriaSellPrice(Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])]);
                     Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])] = MATERIA_EMPTY;
                 } else {
-                    ShopPlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 g_ShopState = SHOP_STATE_SELL;
-                ShopPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
             }
         }
         break;
@@ -2477,7 +2477,7 @@ static s32 ShopUpdate(s32 frame) {
         id = g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].id;
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             SystemMenuRemovePartyGold(g_ShopPrices->item[id] * g_ShopQuantity);
-            ShopPlaySfx(SFX_PURCHASE);
+            PlaySfx(SFX_PURCHASE);
             SysMenuAddItem(id | INV_STACK(g_ShopQuantity));
             g_ShopState = SHOP_STATE_BUY;
         } else if ((g_Pad0KeysRepeat & PAD_RIGHT) && g_ShopQuantity < ShopGetBuyLimit()) {
@@ -2500,7 +2500,7 @@ static s32 ShopUpdate(s32 frame) {
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
             g_ShopState = SHOP_STATE_BUY;
-            ShopPlaySfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
         }
         break;
     case SHOP_STATE_SELL_QUANTITY:
@@ -2514,11 +2514,11 @@ static s32 ShopUpdate(s32 frame) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 SysMenuRemoveItem(id | INV_STACK(g_ShopQuantity));
                 SystemMenuAddPartyGold((g_ShopPrices->item[id] >> 1) * g_ShopQuantity);
-                ShopPlaySfx(SFX_PURCHASE);
+                PlaySfx(SFX_PURCHASE);
                 g_ShopState = SHOP_STATE_SELL_ITEM;
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 g_ShopState = SHOP_STATE_SELL_ITEM;
-                ShopPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
             } else if ((g_Pad0KeysRepeat & PAD_RIGHT) && g_ShopQuantity < count) {
                 g_ShopQuantity++;
             } else if ((g_Pad0KeysRepeat & PAD_UP) && g_ShopQuantity + 10 < count) {
@@ -2538,7 +2538,7 @@ static s32 ShopUpdate(s32 frame) {
         break;
     case SHOP_STATE_SELL:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            ShopPlaySfx(SFX_MENU_CURSOR_MOVE);
+            PlaySfx(SFX_MENU_CURSOR_MOVE);
             if (SHOP_CHOICE(SHOP_STATE_SELL) != 0) {
                 SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, 10, 0, 0, 1, 200, 0, 0, 0,
                                          0, 0);
@@ -2548,7 +2548,7 @@ static s32 ShopUpdate(s32 frame) {
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
             g_ShopState = SHOP_STATE_COMMAND;
-            ShopPlaySfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
         }
         break;
     }

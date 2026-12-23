@@ -398,7 +398,6 @@ static void EquipDrawStats(s32 x, s32 y) {
 }
 
 #ifdef EQUIP_OWN_POLYS
-extern u8 g_EquipPolys[2][0x3500];
 #endif
 
 s32 EQIPMENU_Update(s32 frame) {
@@ -417,7 +416,7 @@ s32 EQIPMENU_Update(s32 frame) {
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
 #ifdef EQUIP_OWN_POLYS
     SysMenuSavePoly();
-    SysMenuSetPoly(g_EquipPolys[g_MenuRenderBufferIndex]);
+    SysMenuSetPoly(g_MateriaPolyBuffer[g_MenuRenderBufferIndex]);
 #endif
     id = g_BattleCharIdToCharId[Savemap.partyID[g_EquipPartySlot]];
     chars = Savemap.party;

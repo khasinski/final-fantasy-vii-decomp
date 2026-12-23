@@ -1205,8 +1205,8 @@ static POLY_FT4* EndingSpriteDraw(void* ot, s32 unused, POLY_FT4* prim, EndingSp
     for (i = 0; i < count; i++) {
         x = part->x - hdr->originX + spr->body.obj.pos.vx;
         y = part->y - hdr->originY + spr->body.obj.pos.vy;
-        w = part->w + 0xFFFF;
-        h = part->h + 0xFFFF;
+        w = part->w - 1;
+        h = part->h - 1;
 
         prim->r0 = spr->r;
         prim->g0 = spr->g;

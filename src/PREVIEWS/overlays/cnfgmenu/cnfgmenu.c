@@ -713,4 +713,4 @@ s32 CNFGMENU_Main(s32 frame) {
     g_ConfigPad.prevHeld = g_ConfigPad.held;
 }
 
-void CNFGMENU_Noop(void) {}
+void CNFGMENU_Exit(void) {}

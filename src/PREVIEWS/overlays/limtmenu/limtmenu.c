@@ -217,7 +217,7 @@ LimitGaugeColor g_LimitGaugeColors[8] = {
 MenuTable g_LimitMenuTables[10]; // by LimitMenuState
 s32 g_LimitPartySlot;
 
-static void LimitPlaySfx(u16 id) {
+static void PlaySfx(u16 id) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = id;
     g_AkaoCmd.params[1] = id;
@@ -406,13 +406,13 @@ s32 LIMTMENU_Update(s32 frame) {
                                              1, 0);
                     g_LimitMenuState = LIMIT_STATE_CONFIRM;
                 } else {
-                    LimitPlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
             }
             break;
         case LIMIT_STATE_COMMAND:
             if (g_Pad0KeysRepeat & PAD_CROSS) {
-                LimitPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
                 SysMenuLoadMenuFileById(MENU_FILE_MAIN);
             } else if (g_Pad0KeysRepeat & PAD_CIRCLE) {
@@ -426,7 +426,7 @@ s32 LIMTMENU_Update(s32 frame) {
                     g_LimitMenuState = LIMIT_STATE_CHECK_LEVEL;
                 }
             } else if (g_Pad0KeysRepeat & PAD_L1) {
-                LimitPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 do {
                     g_LimitPartySlot--;
                     if (g_LimitPartySlot < 0) {
@@ -434,7 +434,7 @@ s32 LIMTMENU_Update(s32 frame) {
                     }
                 } while (Savemap.partyID[g_LimitPartySlot] == CHAR_EMPTY);
             } else if (g_Pad0KeysRepeat & PAD_R1) {
-                LimitPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 do {
                     g_LimitPartySlot++;
                     if (g_LimitPartySlot >= NUM_PARTY) {
@@ -461,23 +461,23 @@ s32 LIMTMENU_Update(s32 frame) {
                     SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_CHECK_LIMIT], 0, 0, 1, count, 0, 0, 1,
                                              count, 0, 0, 0, 1, 0);
                 } else {
-                    LimitPlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
             } else if (g_Pad0KeysRepeat & PAD_CROSS) {
                 g_LimitMenuState = LIMIT_STATE_COMMAND;
-                LimitPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
             }
             break;
         case LIMIT_STATE_CHECK_LIMIT:
             if (g_Pad0KeysRepeat & PAD_CROSS) {
                 g_LimitMenuState = LIMIT_STATE_CHECK_LEVEL;
-                LimitPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
             }
             break;
         case LIMIT_STATE_CONFIRM:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 if (g_LimitMenuTables[g_LimitMenuState].row == 0) {
-                    LimitPlaySfx(SFX_MENU_CURSOR_MOVE);
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
                     Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_charge = 0;
                     for (k = 0; k < LIMITS_PER_LEVEL; k++) {
                         g_ActiveCharacters[g_LimitPartySlot].limits.limitId[k] = SysGetLimitCmdId(
@@ -495,11 +495,11 @@ s32 LIMTMENU_Update(s32 frame) {
                     SysMenuRequestAddWindow(g_LimitText[LIMIT_TEXT_DONE], TEXT_WHITE);
                     g_LimitMenuState = LIMIT_STATE_COMMAND;
                 } else {
-                    LimitPlaySfx(SFX_MENU_CURSOR_MOVE);
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
                     g_LimitMenuState = LIMIT_STATE_SET_LEVEL;
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
-                LimitPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 g_LimitMenuState = LIMIT_STATE_SET_LEVEL;
             }
             break;

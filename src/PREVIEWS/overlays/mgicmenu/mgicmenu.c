@@ -762,4 +762,4 @@ s32 MGICMENU_Main(s32 frame) {
     }
 }
 
-void MGICMENU_Noop(void) {}
+void MGICMENU_Exit(void) {}

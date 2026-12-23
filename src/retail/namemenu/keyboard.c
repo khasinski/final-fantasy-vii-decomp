@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2
+// Compiles the full retail name menu (keyboard + UI) with PSYQ 3.3; namemenu.c supplies JoinParty with PSYQ 3.6.
 #include "../menu_layout.h"
 
 #ifdef MENU_LOCALIZED

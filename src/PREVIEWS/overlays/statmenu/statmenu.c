@@ -501,4 +501,4 @@ void STATMENU_Main(s32 frame) {
     }
 }
 
-void STATMENU_Noop(void) {}
+void STATMENU_Exit(void) {}

@@ -37,4 +37,4 @@ void CHNGMENU_Main(void) {
     }
 }
 
-void CHNGMENU_Noop(void) {}
+void CHNGMENU_Exit(void) {}

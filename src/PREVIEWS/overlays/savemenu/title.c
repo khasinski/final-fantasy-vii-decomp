@@ -131,7 +131,7 @@ s32 g_TitleScanInitial;
 s32 g_TitleScanFileIndex;
 u8 g_TitleWork[8];
 
-static void TitlePlaySfx(u16 soundId) {
+static void PlaySfx(u16 soundId) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = soundId;
     g_AkaoCmd.params[1] = soundId;
@@ -200,7 +200,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                         menu->rowOffset--;
                         menu->scrollAnimY = -7;
                         menu->scrolling = 1;
-                        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
                     }
                     return;
                 }
@@ -224,7 +224,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                     if (menu->rowOffset < (menu->numTotalRows - menu->numRowsPerPage)) {
                         menu->scrollAnimY = -1;
                         menu->scrolling = 2;
-                        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
                     }
                     return;
                 }
@@ -331,7 +331,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                 return;
             }
         }
-        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+        PlaySfx(SFX_MENU_CURSOR_MOVE);
     } else {
         switch (menu->scrolling) {
         case 1:
@@ -782,7 +782,7 @@ static s32 TitleUpdate(s32 counter) {
                     break;
                 }
                 if (g_MemCardSlotStatus[slotIndex][CARD_STATUS_INSERTED]) {
-                    TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
                     if (g_MemCardSlotStatus[g_TitleMenuTables[TITLE_TABLE_SLOTS].row][CARD_STATUS_UNFORMATTED]) {
                         g_MenuStartMode = START_MENU_MODE_FORMAT_PROMPT;
                         SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_FORMAT], 0, 1, 1, 2, 0, 0, 1, 2, 0, 0,
@@ -798,11 +798,11 @@ static s32 TitleUpdate(s32 counter) {
                                                  NUM_SAVE_FILES_PER_CARD, 0, 0, 0, 0, 0);
                     }
                 } else {
-                    TitlePlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                     SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_NO_CARD], 7);
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
-                TitlePlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 g_MenuStartMode = START_MENU_MODE_TITLE;
             } else {
                 SysMenuHandleButtons(&g_TitleMenuTables[TITLE_TABLE_SLOTS]);
@@ -815,14 +815,14 @@ static s32 TitleUpdate(s32 counter) {
                 if (g_Pad0KeysPressed & PAD_CIRCLE) {
                     if (SaveSlotPresent(g_TitleMenuTables[TITLE_TABLE_FILES].row +
                                  g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset)) {
-                        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
                         g_MenuStartMode = START_MENU_MODE_LOADING;
                         g_TitleTimer = TITLE_TRANSITION_DELAY;
                     } else {
-                        TitlePlaySfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                 } else if (g_Pad0KeysPressed & PAD_CROSS) {
-                    TitlePlaySfx(SFX_MENU_BACK);
+                    PlaySfx(SFX_MENU_BACK);
                     g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
                 }
             }
@@ -843,13 +843,13 @@ static s32 TitleUpdate(s32 counter) {
                     if (status) {
                         g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
                         SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_UNREADABLE], 2);
-                        TitlePlaySfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                     if (g_TitleScanFileIndex == NUM_SAVE_FILES_PER_CARD) {
                         g_TitleScanFileIndex = NUM_SAVE_FILES_PER_CARD - 1;
                         g_MenuStartMode = START_MENU_MODE_CHECKING_WAIT;
                         g_TitleTimer = TITLE_TRANSITION_DELAY;
-                        TitlePlaySfx(SFX_MENU_CONFIRMED);
+                        PlaySfx(SFX_MENU_CONFIRMED);
                     }
                 }
             } else {
@@ -876,10 +876,10 @@ static s32 TitleUpdate(s32 counter) {
             if (status == 0) {
                 if (Savemap.header.checksum != SaveCalcChecksum(sizeof(SaveWork) - 4, &Savemap.header.leader_level)) {
                     g_MenuStartMode = START_MENU_MODE_SELECT_FILE;
-                    TitlePlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                     SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_FILE_RUINED], 0);
                 } else {
-                    TitlePlaySfx(SFX_MEMCARD_LOADED);
+                    PlaySfx(SFX_MEMCARD_LOADED);
                     g_TitleFadeState = TITLE_FADE_OUT;
 #ifndef RETAIL_JP
                     TitleApplySoundMode(CONFIG_SOUND(Savemap.config));
@@ -887,7 +887,7 @@ static s32 TitleUpdate(s32 counter) {
                 }
             } else {
                 g_MenuStartMode = START_MENU_MODE_SELECT_FILE;
-                TitlePlaySfx(SFX_MENU_BAD);
+                PlaySfx(SFX_MENU_BAD);
                 // Original bug: shows "/15" instead of SAVE_STR_COULD_NOT_LOAD and passes status (1 or 2) as colour.
                 SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_OF_15], status);
             }
@@ -906,37 +906,37 @@ static s32 TitleUpdate(s32 counter) {
                     if (formatStatus == 1) {
                         g_MemCardSlotStatus[g_TitleMenuTables[TITLE_TABLE_SLOTS].row][CARD_STATUS_UNFORMATTED] = 0;
                         SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], 7);
-                        TitlePlaySfx(SFX_MEMCARD_LOADED);
+                        PlaySfx(SFX_MEMCARD_LOADED);
                     } else {
                         SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], 7);
-                        TitlePlaySfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                 } else {
                     g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
-                    TitlePlaySfx(SFX_MENU_BACK);
+                    PlaySfx(SFX_MENU_BACK);
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
-                TitlePlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
             }
             break;
         case START_MENU_MODE_TITLE:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 switch (g_TitleMenuTables[TITLE_TABLE_TITLE].row) {
                 case TITLE_OPTION_NEW_GAME:
-                    TitlePlaySfx(SFX_MEMCARD_LOADED);
+                    PlaySfx(SFX_MEMCARD_LOADED);
                     g_TitleResult = TITLE_RESULT_NEW_GAME;
                     g_TitleFadeState = TITLE_FADE_OUT;
                     break;
                 case TITLE_OPTION_CONTINUE:
                     if (g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] ||
                         g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED]) {
-                        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
                         SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_SLOTS], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0,
                                                  1, 0);
                         g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
                     } else {
-                        TitlePlaySfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                     break;
                 }
