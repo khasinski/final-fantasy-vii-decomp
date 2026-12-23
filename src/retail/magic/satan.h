@@ -3,17 +3,55 @@
 
 #include "effect.h"
 
+#define SATAN_SPIRITS 8
+#define SATAN_TRAIL_LENGTH 8
+#define SATAN_MODELS 10
+
+// The last positions of a spirit.
 typedef struct {
     s32 head;
     s32 tail;
     s32 count;
-    s32 items[8];
+    SVECTOR* items[SATAN_TRAIL_LENGTH];
 } SatanQueue;
 
+#define SPIRIT_ARRIVED 0x80000000
+#define SPIRIT_NEAR 0x40000000
+#define SPIRIT_FREE_ROLL 0x10000000
+#define SPIRIT_LIMIT_TURN 0x04000000
+
+// Something that flies to its target in a curve.
 typedef struct {
     s32 flags;
-    u8 pad04[148];
-} SatanRibbon;
+    SVECTOR pos;
+    SVECTOR lastPos;
+    VECTOR direction;
+    s32 pad24[4];
+    SVECTOR target;
+    VECTOR toTarget;
+    s32 maxTurn;
+    s32 turn;
+    s32 wantedTurn;
+    s32 speed;
+    s32 lastSpeed;
+    s32 distance;
+    s32 nearDistance;
+    VECTOR front; // of the model
+    MATRIX rotation;
+} SatanSpirit;
+
+// The entry of g_BattleEffectSlots and g_BattleDetachedSlots as the functions of the scene use it.
+typedef struct {
+    s16 state;
+    s16 frame;
+    SVECTOR center;
+    s16 scale;
+    s16 path; // of the spirit; for the glow the growth of its scale
+    s16 pad10[2];
+    s16 phase;
+    s16 timer; // in the phase; for a spirit its number
+    s16 pad18[4];
+} SatanEffect;
 
 typedef struct {
     void* model;
@@ -25,9 +63,9 @@ typedef struct {
 
 extern s32 g_dbIndex;
 extern u8 g_BattleMenuLocked;
-extern SatanQueue g_MagicQueues[8];
-extern s32 g_MagicRibbonCount;
-extern SatanRibbon g_MagicRibbons[8];
+extern SatanQueue g_MagicQueues[SATAN_SPIRITS];
+extern s32 g_MagicSpiritCount;
+extern SatanSpirit g_MagicSpirits[SATAN_SPIRITS];
 extern u8 g_MagicTerrainModel[];
 extern SVECTOR g_MagicTerrainVerts[309];
 extern void* g_MagicPrim;
@@ -41,6 +79,13 @@ extern u8 g_MagicTimData[];
 extern u8 g_MagicTmdData[];
 extern u8 g_MagicTmdHeader[];
 
+extern s32 g_MagicSceneFlipped; // the caster stands on the side of the enemies
+extern MATRIX g_MagicScene;     // at the centre of the targets
+
+extern void MagicPushTrail(SatanQueue* queue, SVECTOR* pos);
+extern void MagicThrowSpirits(void);
+extern void MagicDrawGlows(void);
+extern void MagicRenderGround(RECT* rect);
 extern void* MagicDrawTerrainCustom(SatanTerrainDrawDesc* desc);
 extern void MagicInitSatanScene(void);
 extern void MagicWaitSatanFlag(void);
