@@ -10,7 +10,6 @@ extern MagicShard g_MagicStones[];
 #define EDGE_A ((VECTOR*)0x1F800000)
 #define TOO_LONG(value) ((u32)((value) + 0x4000) > 0x8000)
 
-// Not matching: one commuted address.
 // The stones fly off along the normals of their faces.
 void MagicAimStones(void) {
     VECTOR* edges = EDGE_A;
@@ -21,11 +20,14 @@ void MagicAimStones(void) {
     SVECTOR* a;
     SVECTOR* b;
     SVECTOR* c;
+    u8* faces;
+    s32 size;
     s32 count;
     s32 i;
 
-    model += *model / 4 + 1;
-    face.list = (s16*)model;
+    size = *model / 4 * 4;
+    faces = (u8*)(model + 1);
+    face.list = (s16*)(size + faces);
     stone = g_MagicStones;
     count = *face.list;
     face.list += 2;
