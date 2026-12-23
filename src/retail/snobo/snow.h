@@ -185,7 +185,7 @@ void SnowStateTitle(void);
 extern s16 g_SnowBalloonCount;
 extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
 extern s16 g_SnowGhostStyle; // the ghost to race, or whether to show one at all
-extern s16 g_SnowScoreFlagA;
+extern s16 g_SnowRunScored;
 extern s16 g_SnowScoreFlagB;
 extern u8 g_SnowGoalReady;
 extern u8 g_SnowRunning; // cleared to leave the minigame

@@ -55,7 +55,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowCloudTimer = 0;
     g_SnowCrashCount = 0;
     g_SnowBalloonCount = 0;
-    g_SnowScoreFlagA = 0;
+    g_SnowRunScored = 0;
     g_SnowScoreFlagB = 0;
     g_SnowReverbFlag = 0;
     g_SnowGoalReady = 0;

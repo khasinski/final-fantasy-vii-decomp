@@ -50,7 +50,7 @@ typedef struct {
 extern s16 g_SnowGhostCount;
 extern SnowRecord g_SnowRecords[];
 
-void SnowDrawBannerB(s32 frame);
+void SnowDrawFinishBanner(s32 frame);
 void SnowDrawScore(void* panel, s32 frame, u_long* ot);
 void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
 #ifdef RETAIL_JP
@@ -63,8 +63,8 @@ void SnowRunFrameReplay(void);
 void SnowStartFadeOut(void);
 void SnowSaveGhost(void);
 void SnowStateEnd(void);
-s32 SnowPrepareFinishA(void);
-void SnowPrepareFinishB(void);
+s32 SnowRecordTrial(void);
+void SnowRecordRun(void);
 s32 SnowGetRank(void);
 
 void SnowUpdateResultCount(void);
@@ -73,7 +73,7 @@ void SnowUpdateFinishMenu(void);
 
 void SnowUpdateFinishWait(void) {
     if (g_SnowFinish.newRecord != 0) {
-        SnowDrawBannerB(g_SnowFinish.bannerFrame++);
+        SnowDrawFinishBanner(g_SnowFinish.bannerFrame++);
     }
 
     g_SnowPressedButtons = 0;
@@ -83,9 +83,9 @@ void SnowUpdateFinishWait(void) {
     if (g_SnowFinish.timer++ > SNOW_FINISH_FRAMES) {
         g_SnowFinish.timer = 0;
         if (g_SnowTimeTrial != 0) {
-            g_SnowFinish.newRank = SnowPrepareFinishA();
+            g_SnowFinish.newRank = SnowRecordTrial();
         } else {
-            SnowPrepareFinishB();
+            SnowRecordRun();
         }
         g_SnowMainState = (g_SnowTimeTrial != 0) ? SnowUpdateFinishFade : SnowUpdateResultCount;
     }

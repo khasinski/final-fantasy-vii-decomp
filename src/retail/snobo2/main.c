@@ -65,7 +65,7 @@ void SnowDrawTrialMenu(s16 choice);
 void SnowDrawGhostMenu(s16 choice);
 #else
 #endif
-void SnowDrawBannerB(s32 frame);
+void SnowDrawFinishBanner(s32 frame);
 void SnowCalcScore(void);
 void SnowFinishRunTime(void);
 void SnowUpdateFinishWait(void);
@@ -449,7 +449,7 @@ void SnowStateGoal(void) {
         break;
     }
     if (g_SnowFinish.newRecord) {
-        SnowDrawBannerB(g_SnowFinish.bannerFrame++);
+        SnowDrawFinishBanner(g_SnowFinish.bannerFrame++);
     }
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;

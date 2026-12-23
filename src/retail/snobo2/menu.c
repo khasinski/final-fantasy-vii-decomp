@@ -131,7 +131,7 @@ void SnowDrawBonusRing(s32 frame) {
     SnowDrawSign(frame, SNOW_RING_XY, 0x79C00000, SNOW_RING_WH);
 }
 
-void SnowDrawBannerB(s32 frame) {
+void SnowDrawFinishBanner(s32 frame) {
     s32 level = frame & 0xF;
 
     if (level > 8) {

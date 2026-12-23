@@ -89,7 +89,7 @@ SnowTime SnowTickTimer(SnowTime time);
 #endif
 void SnowDrawTimer(SnowTime time, s32 x, s32 y);
 void SnowDrawSpeed(u16 speed, s32 x, s32 y);
-void SnowDrawBalloons(void);
+void SnowDrawPauseSign(void);
 void SnowDrawHudSprite(u32* sprite, s32 u, s32 width, s32 xy);
 
 void SnowDrawTimer(SnowTime time, s32 x, s32 y) {
@@ -152,7 +152,7 @@ void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
 }
 
 // A pulsing sign over the darkened screen.
-void SnowDrawBalloons(void) {
+void SnowDrawPauseSign(void) {
     u32* prim = (u32*)g_SnowPrim;
     u8 level = g_SnowFrameCounter & (SNOW_PULSE - 1);
 
@@ -198,6 +198,6 @@ void SnowUpdateHud(void) {
     SnowDrawTimer(g_SnowRunTime, -0x98, -0x60);
     SnowDrawSpeed(g_SnowSpeedDisplay, SNOW_SPEED_X, -0x60);
     if (g_SnowPaused) {
-        SnowDrawBalloons();
+        SnowDrawPauseSign();
     }
 }

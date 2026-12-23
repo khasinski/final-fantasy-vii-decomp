@@ -13,7 +13,7 @@ void SnowCalcRunScore(void);
 
 // Scores the run once, when the rider passes the goal.
 void SnowCheckGoal(void) {
-    if (!g_SnowScoreFlagA && g_SnowCurSec == SNOW_GOAL_SECTION) {
+    if (!g_SnowRunScored && g_SnowCurSec == SNOW_GOAL_SECTION) {
         SnowCalcRunScore();
     }
 }
@@ -46,7 +46,7 @@ void SnowCalcRunScore(void) {
         bal = 40;
     }
     g_SnowBalloonScore = bal;
-    g_SnowScoreFlagA = 1;
+    g_SnowRunScored = 1;
     g_SnowScoreFlagB = 1;
     g_SnowTotalScore = g_SnowTechScore + score + bal;
 }
