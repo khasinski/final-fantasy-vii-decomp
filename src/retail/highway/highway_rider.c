@@ -642,8 +642,7 @@ void HighwayRiderAction(s32 index) {
     SVECTOR rot;
     SVECTOR aheadRot;
     u8 hits[6];
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused;
+    VECTOR unused; // Only the stack frame shows it. An array of 24 hits would fill the same place.
     HighwayRiderState* state;
     JetNode* node;
     MATRIX* m;
@@ -925,8 +924,7 @@ void HighwayRiderDraw(s32 index) {
     s32 riderModel;
     s32 vehicleModel;
     s32 i;
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    MATRIX unused;
+    MATRIX unused; // Only the size of the stack frame shows it.
 
     state = &g_HighwayRiders[index].state;
     riderModel = state->common.riderModel;
@@ -1526,9 +1524,7 @@ void HighwayCameraInit(void) {
     }
 
 void HighwayCameraUpdate(s32 trackPos) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    MATRIX unused0;
-    SVECTOR unused1; // the original reserves this space
+    s32 unused0[10]; // Only the place of the other locals shows these 40 bytes.
     VECTOR d;
     VECTOR n;
     VECTOR pos; // Not used: JetCameraUpdate has the same three locals and samples the track into this one.
@@ -1536,8 +1532,7 @@ void HighwayCameraUpdate(s32 trackPos) {
     SVECTOR outRot;
     SVECTOR near;
     SVECTOR far;
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused2;
+    VECTOR unused1; // The same.
     VECTOR delta[6];
     VECTOR norm[6];
     s32 dist[6];
@@ -1801,8 +1796,7 @@ static inline s32 HighwayReadPad(void) {
 }
 
 void HighwayInputUpdate(void) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused;
+    VECTOR unused; // Only the size of the stack frame shows it.
 
     if (!HighwayReadPad()) {
         g_HighwayPadDir = 0;

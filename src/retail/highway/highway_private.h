@@ -35,7 +35,7 @@ struct HighwayBuffer {
     /* 0x0005C */ DISPENV disp;
     /* 0x00070 */ OT_TYPE hudOt[10];
     /* 0x00098 */ OT_TYPE ot[0x1000];
-    /* 0x04098 */ char pad4098[0xFA0];
+    /* 0x04098 */ OT_TYPE otOverflow[1000]; // far packets with an added bias land here and are not drawn
     /* 0x05038 */ OT_TYPE bgOt[0x14];
     /* 0x05088 */ HighwayPrimBuffer prims;
 }; // size: 0x24360

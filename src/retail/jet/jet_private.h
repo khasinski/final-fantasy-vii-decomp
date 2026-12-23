@@ -34,7 +34,7 @@ typedef struct {
     /* 0x0000 */ DRAWENV draw;
     /* 0x005C */ DISPENV disp;
     /* 0x0070 */ OT_TYPE ot[0x1000];
-    /* 0x4070 */ u_long reserved4070[10];
+    /* 0x4070 */ OT_TYPE otOverflow[10]; // the farthest packets land here and are not drawn
     /* 0x4098 */ OT_TYPE hudOt[0xB4]; // drawn last: cart, displays and fades
     /* 0x4368 */ JetPrimBuffer prims;
 } JetBuffer; // size: 0x1265C
@@ -222,6 +222,8 @@ typedef struct {
     /* 0x50 */ JetObjectParams params;
 } JetObjectState; // size: 0xA0
 
+#define JET_BOX_FACES 6
+
 typedef struct {
     /* 0x00 */ VECTOR position;
     /* 0x10 */ char pad10[8];
@@ -234,10 +236,8 @@ typedef struct {
     /* 0xD4 */ JetNode* node;
     /* 0xD8 */ s16 index; // -1 when free
     /* 0xDA */ s16 active;
-    /* 0xDC */ SVECTOR boxFaceCentres[6];
-    /* 0x10C */ char pad10C[0x10];
-    /* 0x11C */ u_long boxFaceScreenXY[6];
-    /* 0x134 */ u_long boxOverflow[2]; // JetProjectBox writes eight positions, not six
+    /* 0xDC */ SVECTOR boxPoints[8]; // the centres of the six faces; the last two are projected, but never set
+    /* 0x11C */ u_long boxScreenXY[8];
 } JetObject; // size: 0x13C
 
 // One scheduled object spawn, read from xbin stream 0xE.

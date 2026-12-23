@@ -95,7 +95,8 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
             continue;
         }
         model = &data->models[g_ChocoboTrack->props[i].model];
-        parts = (FieldModelPart*)(model->modelData + model->partsOffset); // never used
+        // Not used, but the builds without optimization compute it.
+        parts = (FieldModelPart*)(model->modelData + model->partsOffset);
         *(u8*)getScratchAddr(0x80) = 0xFF;
         ChocoboSetSemiTrans(model, (u8*)getScratchAddr(0x80));
     }
