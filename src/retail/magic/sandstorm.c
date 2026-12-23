@@ -781,8 +781,9 @@ void MagicUpdateSandstorm(void) {
     MagicSandEffect* effect = CURRENT_EFFECT;
     MagicSandEffect* child;
     TargetSequenceEvent* event;
-    s32 value; // the radius of the cloud, then the size of a ring, then the fade of the stage
-    s32 target; // also the speed of a ring
+    s32 fade;
+    s32 size; // of the cloud, then of a ring
+    s32 target; // also the speed of a ring: the registers show that the original has both in one variable
 
     if (g_BattlePaused) {
         return;
@@ -812,25 +813,25 @@ void MagicUpdateSandstorm(void) {
         child->speed = 16;
     }
     if (effect->frame >= 40 && effect->frame < 61 && (effect->frame & 1)) {
-        value = effect->size;
+        size = effect->size;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->pos.vx = effect->pos.vx + rand() % (value * 2) - value;
+        child->pos.vx = effect->pos.vx + rand() % (size * 2) - size;
         child->pos.vy = 0;
-        child->pos.vz = effect->pos.vz + rand() % (value * 2) - value;
-        value = 0x1174;
+        child->pos.vz = effect->pos.vz + rand() % (size * 2) - size;
+        size = 0x1174;
         target = rand() % 0xA00 + 0x800;
         child->size = 0;
-        child->speed = ((target * value) >> 12) / 6;
+        child->speed = ((target * size) >> 12) / 6;
     }
     if (effect->frame < 8) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        value = effect->frame << 9;
+        fade = effect->frame << 9;
     } else if (effect->frame >= 72) {
         g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
-        value = 0x1000 - ((effect->frame - 72) << 9);
+        fade = 0x1000 - ((effect->frame - 72) << 9);
     } else {
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
-        value = 0x1000;
+        fade = 0x1000;
     }
     if (effect->frame >= 38 && effect->frame % 4 == 0) {
         target = g_BattleTargetSlots[effect->target];
@@ -845,12 +846,12 @@ void MagicUpdateSandstorm(void) {
         }
     }
     if (effect->frame >= 80) {
-        value = 0;
+        fade = 0;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         effect->startFrame = EFFECT_DONE;
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
     }
-    SET_STAGE_FADE(value);
+    SET_STAGE_FADE(fade);
     effect->frame++;
 }
 
