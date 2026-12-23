@@ -1,0 +1,289 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "effect.h"
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+
+#define SHAPE_POINTS 289
+#define SKY_HEIGHT -20000
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR rot;
+    s16 scale;
+    s16 growth;
+    s16 pad18[4];
+} MagicSkyEffect;
+
+#define SCRATCH(type, offset) ((type*)(0x1F800000 + offset))
+
+typedef struct {
+    SVECTOR pad0;
+    VECTOR scale;
+    MATRIX matrix;
+} MagicWaveWork;
+
+extern MagicSkyEffect g_BattleEffectSlots[];
+extern SpriteRenderDesc* g_MagicSpark;
+extern SpriteAnim g_MagicSparkFrames[];
+extern SpriteAnim g_MagicFirstSparkFrames[];
+extern MATRIX g_MagicPlace;
+extern MATRIX g_MagicView;
+extern SVECTOR g_MagicShape[SHAPE_POINTS];
+extern SVECTOR g_MagicShapeTarget[SHAPE_POINTS];
+extern SVECTOR g_MagicShapeStep[SHAPE_POINTS];
+extern ModelRenderDesc g_MagicSky;
+extern SVECTOR g_MagicSkyAngle;
+extern ModelRenderDesc g_MagicGlow;
+extern ModelRenderDesc g_MagicRing;
+extern ModelRenderDesc g_MagicWave;
+extern MagicWaveWork* g_MagicWaveWork;
+extern SpriteAnim* g_MagicBlastFrames[];
+extern SpriteRenderDesc g_MagicBlast;
+
+void MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
+
+void MagicDrawSpark(void) {
+    MagicSkyEffect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
+
+    g_MagicSpark = (SpriteRenderDesc*)0x1F800000;
+    if (frame < 4) {
+        g_MagicSpark->color.r = g_MagicSpark->color.g = g_MagicSpark->color.b = frame * 32;
+    } else if ((frame -= 4) < 4) {
+        g_MagicSpark->color.r = g_MagicSpark->color.g = g_MagicSpark->color.b = -(frame * 128) / 4 + 128;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    g_MagicSpark->frames = effect->startFrame == 0 ? g_MagicFirstSparkFrames : g_MagicSparkFrames;
+    g_MagicSpark->color.cd = 0x2E;
+    g_MagicSpark->frameIndex = 0;
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+void MagicSpawnSparks(void) {
+    MagicSkyEffect* effect = CURRENT_EFFECT;
+    SVECTOR* pos;
+    VECTOR* view;
+    s32* flag;
+    MagicSkyEffect* spark;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        pos = SCRATCH(SVECTOR, 0);
+        view = SCRATCH(VECTOR, 8);
+        flag = SCRATCH(s32, 0x18);
+        SetRotMatrix(&g_MagicPlace);
+        SetTransMatrix(&g_MagicPlace);
+        for (i = 0; i < 2; i++) {
+            spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            pos->vx = rand() % 2000 - 1000;
+            pos->vy = SKY_HEIGHT;
+            pos->vz = rand() % 2000 - 1000;
+            RotTrans(pos, view, flag);
+            spark->pos.vx = view->vx;
+            spark->pos.vy = view->vy;
+            spark->pos.vz = view->vz;
+            spark->scale = rand() % 0x1000 + 0x1000;
+        }
+        if (++effect->frame >= 41) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicPrepareShape(void) {
+    SVECTOR* shape;
+    s32 i;
+
+    for (i = 0; i < SHAPE_POINTS; i++) {
+        shape = &g_MagicShape[i];
+        g_MagicShapeStep[i].vx = (g_MagicShapeTarget[i].vx - shape->vx) / 40;
+        g_MagicShapeStep[i].vy = (g_MagicShapeTarget[i].vy - shape->vy) / 40;
+        g_MagicShapeStep[i].vz = (g_MagicShapeTarget[i].vz - shape->vz) / 40;
+    }
+}
+
+// Two layers that turn against each other and change their shape on the way.
+void MagicDrawSky(void) {
+    MATRIX* model = SCRATCH(MATRIX, 0);
+    MATRIX* view = SCRATCH(MATRIX, 0x20);
+    VECTOR* scale = SCRATCH(VECTOR, 0x40);
+    MagicSkyEffect* effect = CURRENT_EFFECT;
+    s32 frame;
+    s32 angle;
+    SVECTOR* shape;
+    s32 i;
+
+    if (effect->frame == 0) {
+        MagicPrepareShape();
+    }
+    frame = effect->frame;
+    if (frame < 10) {
+        g_MagicSky.color = 0x1000;
+    } else if ((frame -= 10) < 25) {
+        g_MagicSky.color = -(frame << 12) / 25 + 0x1000;
+    } else if ((frame -= 25) < 50) {
+        g_MagicSky.color = 0;
+    } else if ((frame -= 50) < 60) {
+        g_MagicSky.color = (frame << 12) / 60;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    model->t[0] = 0;
+    model->t[1] = SKY_HEIGHT - 100;
+    model->t[2] = 0;
+    angle = effect->frame * 16;
+    g_MagicSkyAngle.vy = angle;
+    RotMatrixYXZ(&g_MagicSkyAngle, model);
+    scale->vx = scale->vy = scale->vz = 0x2000;
+    ScaleMatrix(model, scale);
+    CompMatrix(&g_MagicPlace, model, view);
+    CompMatrix(&g_BattleWorldView, view, view);
+    SetRotMatrix(view);
+    SetTransMatrix(view);
+    g_MagicSky.flags = 0xA0;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, &g_cDb->ot[4095], 0, g_MagicPrimBuffer);
+    model->t[1] = SKY_HEIGHT;
+    angle = -(effect->frame * 16);
+    g_MagicSkyAngle.vy = angle;
+    RotMatrixYXZ(&g_MagicSkyAngle, model);
+    scale->vx = scale->vy = scale->vz = 0x2000;
+    ScaleMatrix(model, scale);
+    CompMatrix(&g_MagicView, model, view);
+    SetRotMatrix(view);
+    SetTransMatrix(view);
+    g_MagicSky.flags = 0xA8;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        frame = effect->frame;
+        if (frame >= 35 && (frame -= 35) < 30) {
+            for (i = 0; i < SHAPE_POINTS; i++) {
+                shape = &g_MagicShape[i];
+                shape->vx += g_MagicShapeStep[i].vx;
+                shape->vy += g_MagicShapeStep[i].vy;
+                shape->vz += g_MagicShapeStep[i].vz;
+            }
+        }
+        effect->frame++;
+    }
+}
+
+void MagicDrawGlow(void) {
+    MagicSkyEffect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
+    s32 scale;
+
+    if (frame < 4) {
+        scale = frame * 0x580 + 0x200;
+        g_MagicGlow.color = 0;
+    } else if ((frame -= 4) < 4) {
+        scale = 0x1800;
+        g_MagicGlow.color = frame << 10;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    MagicSetSpriteMatrix(&effect->pos, (s16)(scale * effect->scale >> 12), 0);
+    SetFarColor(0, 0, 0);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+void MagicSetRotation(SVECTOR* rot, MATRIX* matrix) {
+    SVECTOR angles;
+
+    angles.vx = 0;
+    angles.vy = rot->vy;
+    angles.vz = 0;
+    RotMatrixYXZ(&angles, matrix);
+    RotMatrixX(rot->vx, matrix);
+    RotMatrixZ(rot->vz, matrix);
+}
+
+void MagicDrawRing(void) {
+    MATRIX* matrix = SCRATCH(MATRIX, 0);
+    VECTOR* scale = SCRATCH(VECTOR, 0x20);
+    MagicSkyEffect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
+
+    if (frame < 10) {
+        g_MagicRing.color = 0;
+    } else if ((frame -= 10) < 5) {
+        g_MagicRing.color = (frame << 12) / 5;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    scale->vx = scale->vy = scale->vz = effect->scale;
+    MagicSetRotation(&effect->rot, matrix);
+    matrix->t[0] = effect->pos.vx;
+    matrix->t[1] = effect->pos.vy;
+    matrix->t[2] = effect->pos.vz;
+    ScaleMatrix(matrix, scale);
+    CompMatrix(&g_MagicPlace, matrix, matrix);
+    CompMatrix(&g_BattleWorldView, matrix, matrix);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    SetFarColor(0, 0, 0);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->scale += effect->growth;
+        effect->growth = effect->growth * 15 >> 4;
+        effect->frame++;
+    }
+}
+
+void MagicDrawWave(void) {
+    MagicSkyEffect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
+
+    if (frame < 15) {
+        SetFarColor(255, 128, 0);
+        g_MagicWave.color = -(frame << 12) / 15 + 0x1000;
+    } else if ((frame -= 15) < 10) {
+        SetFarColor(0, 0, 0);
+        g_MagicWave.color = (frame << 12) / 10;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    MagicSetRotation(&effect->rot, &g_MagicWaveWork->matrix);
+    g_MagicWaveWork->matrix.t[0] = effect->pos.vx;
+    g_MagicWaveWork->matrix.t[1] = effect->pos.vy;
+    g_MagicWaveWork->matrix.t[2] = effect->pos.vz;
+    g_MagicWaveWork->scale.vx = g_MagicWaveWork->scale.vy = g_MagicWaveWork->scale.vz = effect->scale;
+    ScaleMatrix(&g_MagicWaveWork->matrix, &g_MagicWaveWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicWaveWork->matrix, &g_MagicWaveWork->matrix);
+    SetRotMatrix(&g_MagicWaveWork->matrix);
+    SetTransMatrix(&g_MagicWaveWork->matrix);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->scale += effect->growth;
+        effect->growth = effect->growth * 15 >> 4;
+        effect->frame++;
+        effect->rot.vy += 64;
+    }
+}
+
+void MagicDrawBlast(void) {
+    MagicSkyEffect* effect = CURRENT_EFFECT;
+
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, -256);
+    g_MagicBlast.frames = g_MagicBlastFrames[effect->frame];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (++effect->frame >= 16) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
