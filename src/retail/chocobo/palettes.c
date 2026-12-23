@@ -2,6 +2,8 @@
 
 #include "chocobo_retail.h"
 
+// Loads the palettes of the racer icons: the usual one of each place, or the colour of the player's bird and the black
+// one of the special rival.
 void ChocoboLoadRacerPalettes(void) {
     RECT rect = {624, 250, 16, NUM_CHOCOBO};
     u32 colors[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS];
@@ -14,17 +16,17 @@ void ChocoboLoadRacerPalettes(void) {
     if (g_ChocoboPlayerRacing) {
         // Valid colours are 0..4. Yellow and gold use the same CLUT but different markers.
         switch (Savemap.memory_bank_3[CHOCOBO_VAR_COLOR]) {
-        case 1:
+        case CHOCOBO_GREEN:
             palette = g_ChocoboSpecialCluts[2];
             break;
-        case 2:
+        case CHOCOBO_BLUE:
             palette = g_ChocoboSpecialCluts[1];
             break;
-        case 3:
+        case CHOCOBO_BLACK:
             palette = g_ChocoboSpecialCluts[0];
             break;
-        case 0:
-        case 4:
+        case CHOCOBO_YELLOW:
+        case CHOCOBO_GOLD:
             palette = g_ChocoboSpecialCluts[3];
             break;
         }

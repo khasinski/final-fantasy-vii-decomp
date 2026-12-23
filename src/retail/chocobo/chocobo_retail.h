@@ -153,6 +153,8 @@ typedef union {
     SPRT_16 sprt16;
 } ChocoboPrim;
 
+#define CHOCOBO_BET_COLUMNS 5
+#define CHOCOBO_BET_ROWS 3
 #define CHOCOBO_PRIMS 2500
 #define CHOCOBO_BACKDROP_PRIMS 250
 
@@ -169,9 +171,9 @@ typedef struct {
     /* 0x1C7E8 */ OT_TYPE backdropOt[4]; // Drawn before ot.
     /* 0x1C7F8 */ POLY_G3 backdropPrims[CHOCOBO_BACKDROP_PRIMS];
     /* 0x1E350 */ POLY_F4 tint; // Transparent colour over the whole screen.
-    /* 0x1E368 */ POLY_FT4 betIcons[5][3];
-    /* 0x1E5C0 */ POLY_FT4 betLabels[5][3];
-    /* 0x1E818 */ POLY_FT4 betFrames[5][3];
+    /* 0x1E368 */ POLY_FT4 ticketCards[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+    /* 0x1E5C0 */ POLY_FT4 ticketPairs[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+    /* 0x1E818 */ POLY_FT4 ticketPrizes[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
     /* 0x1EA70 */ DRAWENV draw;
     /* 0x1EACC */ DISPENV disp;
 } ChocoboGpuBuffer;
@@ -461,8 +463,8 @@ extern ChocoboPrizePoolA g_ChocoboPrizeTableA;
 extern ChocoboPrizePoolB g_ChocoboPrizeTableB;
 extern ChocoboPrizePoolC g_ChocoboPrizeTableC;
 extern ChocoboPrizePtr g_ChocoboPrizePtr[1];
-extern ChocoboBetSlot g_ChocoboBetSlots[5][3];
-extern ChocoboBetPair g_ChocoboBetPairs[15];
+extern ChocoboBetSlot g_ChocoboBetSlots[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+extern ChocoboBetPair g_ChocoboBetPairs[CHOCOBO_BET_COLUMNS * CHOCOBO_BET_ROWS];
 extern s32 g_ChocoboBetBlink;
 extern s32 g_ChocoboBetCursorVisible;
 extern s32 g_ChocoboBetColumn;

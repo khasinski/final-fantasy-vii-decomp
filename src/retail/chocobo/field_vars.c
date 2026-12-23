@@ -6,8 +6,8 @@
 #define EDITOR_ROWS 16
 #define EDITOR_COUNT (4 * EDITOR_ROWS)
 
-// No direct caller in the racing overlay. Edits the live field variables
-// used for race parameters, including the player's colour and rival flags.
+// Debug screen without a caller in the overlay. Shows the first 64 field variables of bank 3, which hold the settings
+// of the race: left and right choose one, circle and cross change it, select returns.
 void ChocoboEditFieldVariables(void) {
     RECT rect;
     s32 selected;
@@ -25,11 +25,11 @@ void ChocoboEditFieldVariables(void) {
         for (i = 0; i < EDITOR_COUNT; i++) {
             if (selected == i) {
                 SysMenuDrawDigitsWithoutLeadingZeroes(
-                    (selected / EDITOR_ROWS) * 32, (selected & 15) * 12 + 16,
+                    (selected / EDITOR_ROWS) * 32, (selected & (EDITOR_ROWS - 1)) * 12 + 16,
                     Savemap.memory_bank_3[selected], 4, 2);
             } else {
                 SysMenuDrawDigitsWithoutLeadingZeroes(
-                    (i / EDITOR_ROWS) * 32, (i & 15) * 12 + 16, Savemap.memory_bank_3[i], 4, 7);
+                    (i / EDITOR_ROWS) * 32, (i & (EDITOR_ROWS - 1)) * 12 + 16, Savemap.memory_bank_3[i], 4, 7);
             }
         }
         g_ChocoboButtons = InputReadPadsRaw();

@@ -149,7 +149,7 @@ src/retail/chocobo/racer.c
 src/retail/chocobo/field_vars.c
 src/retail/chocobo/field_vars_jp.c
 src/retail/chocobo/init.c
-src/retail/chocobo/packet_mode.c
+src/retail/chocobo/semi_trans.c
 src/retail/chocobo/racer_jp.c
 src/retail/chocobo/track.c
 src/retail/chocobo/track_jp.c
