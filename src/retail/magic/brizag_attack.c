@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "brizag_pillar.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-// All words of a slot but the first one.
-#define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->pos)[i] = ((s32*)&(from)->pos)[i]
+// All words of a pillar but the first one.
+#define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->height)[i] = ((s32*)&(from)->height)[i]
 
-extern MagicIceEffect g_MagicPillars[18]; // startFrame: when to add it
 extern u8 g_MagicTim[];
 extern MagicIceEffect* g_MagicPageTask;
 
@@ -17,7 +17,7 @@ void MagicSelectPage(void);
 // On several targets: pillars of light first.
 void MagicUpdateAttack(void) {
     MagicIceEffect* effect;
-    MagicIceEffect* pillar;
+    MagicPillarEffect* pillar;
     MagicIceEffect* child;
     s32 i;
 
@@ -26,9 +26,9 @@ void MagicUpdateAttack(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame < 4) {
-        for (i = 0; i < 18; i++) {
+        for (i = 0; i < PILLAR_COUNT; i++) {
             if (effect->frame == g_MagicPillars[i].startFrame) {
-                pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
+                pillar = (MagicPillarEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
                 COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 0);
                 COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 1);
                 COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 2);
