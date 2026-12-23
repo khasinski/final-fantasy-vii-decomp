@@ -122,7 +122,8 @@ void SnowDrawTimer(SnowTime time, s32 x, s32 y) {
         SnowDrawHudSprite((u32*)sprite++, g_SnowSeparatorU[i], g_SnowSeparatorWidth[i], xy + g_SnowSeparatorX[i]);
     }
     for (i = 0, digits = time.value >> 8; i < 6; i++, digits >>= 4) {
-        SnowDrawHudSprite((u32*)sprite++, (digits & 0xF) * SNOW_DIGIT_WIDTH, SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + g_SnowDigitX[i]);
+        SnowDrawHudSprite((u32*)sprite++, (digits & 0xF) * SNOW_DIGIT_WIDTH,
+                          SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + g_SnowDigitX[i]);
     }
     mode = (DR_MODE*)sprite;
     *mode = g_SnowHudMode;
@@ -152,14 +153,17 @@ void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     for (shift = 8; shift > 0; shift -= 4) {
         digit = (speed >> shift) & 0xF;
         if (started || digit != 0) {
-            SnowDrawHudSprite((u32*)sprite++, digit * SNOW_DIGIT_WIDTH, SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP);
+            SnowDrawHudSprite((u32*)sprite++, digit * SNOW_DIGIT_WIDTH,
+                              SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP);
             started = 1;
         }
         xy += SNOW_DIGIT_WIDTH;
     }
-    SnowDrawHudSprite((u32*)sprite++, (speed & 0xF) * SNOW_DIGIT_WIDTH, SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP);
+    SnowDrawHudSprite((u32*)sprite++, (speed & 0xF) * SNOW_DIGIT_WIDTH,
+                      SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP);
     SnowDrawHudSprite((u32*)sprite++, SNOW_UNIT_UV, SNOW_HUD_SIZE(30, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP + 10);
-    SnowDrawHudSprite((u32*)sprite++, SNOW_SPEED_UV, SNOW_HUD_SIZE(SNOW_SPEED_WIDTH, SNOW_SPEED_HEIGHT), xy - SNOW_SPEED_LEFT);
+    SnowDrawHudSprite((u32*)sprite++, SNOW_SPEED_UV,
+                      SNOW_HUD_SIZE(SNOW_SPEED_WIDTH, SNOW_SPEED_HEIGHT), xy - SNOW_SPEED_LEFT);
     mode = (DR_MODE*)sprite;
     *mode = g_SnowHudMode;
     addPrim(&g_SnowOt[1], mode);

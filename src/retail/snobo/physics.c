@@ -60,7 +60,8 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {
             }
             rider->velocityZ = velocityZ;
 #endif
-            if (!(rider->state.bytes[0] >= 3 && rider->state.bytes[0] <= 6) && (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY)) {
+            if (!(rider->state.bytes[0] >= 3 && rider->state.bytes[0] <= 6) &&
+                (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY)) {
                 rider->gravity = 0;
                 rider->velocity = rider->speed;
             }

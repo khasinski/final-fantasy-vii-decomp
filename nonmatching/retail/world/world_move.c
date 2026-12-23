@@ -257,7 +257,8 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         if (!g_WorldProbeSide) {
             probe = probes[1][0];
         }
-        for (; probe < (!g_WorldProbeSide ? probes[1][0] : probes[0][0]) + NUM_DIRECTIONS * NUM_STEPS; probe += NUM_STEPS) {
+        for (; probe < (!g_WorldProbeSide ? probes[1][0] : probes[0][0]) + NUM_DIRECTIONS * NUM_STEPS;
+             probe += NUM_STEPS) {
             if (IS_LINE_FREE(probe)) {
                 break;
             }

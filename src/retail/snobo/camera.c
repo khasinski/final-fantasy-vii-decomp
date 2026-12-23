@@ -144,7 +144,8 @@ void SnowFollowCamera(SnowCamWork* work, s32 mode) {
     rot = &g_SnowCamRig.rot;
     preset = &g_SnowCamPreset;
     if (mode == 1) {
-        g_SnowCamRig.rot.vy = SnowStepAngle((-g_SnowTrackYaw + g_SnowCamPreset.rot.vy) & 0xFFF, g_SnowCamRig.rot.vy, 0x40);
+        g_SnowCamRig.rot.vy = SnowStepAngle((-g_SnowTrackYaw + g_SnowCamPreset.rot.vy) & 0xFFF,
+                                            g_SnowCamRig.rot.vy, 0x40);
     } else {
         switch (g_SnowCameraTurns[g_SnowRider.state.bytes[0]]) {
         case SNOW_CAMERA_BEHIND_RIDER:
