@@ -13,8 +13,15 @@
 // vertices 0 to 2 the X limits between the columns of zones, 3 to 5 the Z
 // limits between the rows, 6 the longest side of a polygon and 8 onwards the
 // direction the course takes in every row of polygons.
+enum {
+    SNOW_TILE_STRAIGHT,
+    SNOW_TILE_BEND_LEFT,
+    SNOW_TILE_BEND_RIGHT,
+    SNOW_TILE_FORK // the last tile of a course that splits into two
+};
+
 typedef struct {
-    /* 0x000 */ s16 kind;
+    /* 0x000 */ s16 kind; // SNOW_TILE_*
     /* 0x002 */ s16 slope;
     /* 0x004 */ s16 curve; // radius, positive to one side and negative to the other
     /* 0x006 */ s16 curveAngle;

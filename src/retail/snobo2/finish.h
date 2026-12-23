@@ -15,7 +15,6 @@ typedef struct {
 } SnowFinish;
 
 extern SnowFinish g_SnowFinish;
-extern u8 g_SnowGhostEnabled;
-extern void (*g_SnowMainState)(void);
+extern u8 g_SnowRunEnded; // the rider has passed the goal
 
 #endif

@@ -17,6 +17,10 @@ s32 KawaiLightModel(FieldModel* model, u8* light);
 void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b);
 
 void KawaiDrawModel(FieldModel* model);
+// The first word of the scratchpad tells KawaiBuildBoneMatrices what to apply besides the rotation of the bones:
+// the translations of the animation, and the place and rotation of the model.
+#define KAWAI_MOVE_BONES 1
+#define KAWAI_PLACE_MODEL 2
 void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* matrix, s32 animationId, s32 frame);
 
 #endif

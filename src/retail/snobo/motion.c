@@ -1,6 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
-#include "snow.h"
+#include "script.h"
 
 void SnowUpdateJump(SnowRider* rider) {
     rider->velocity += rider->gravity;
@@ -15,7 +15,7 @@ void SnowUpdateJump(SnowRider* rider) {
         rider->gravity = rider->velocity;
         rider->velocity = 0;
         rider->airborneTicks = 0;
-        g_SnowTriggerPending[0] = 1;
+        g_SnowTriggerPending[SNOW_TRIGGER_LANDED] = 1;
         if (rider->gravity > 4096) {
             rider->gravity -= 4096;
         } else {

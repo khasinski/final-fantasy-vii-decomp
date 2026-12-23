@@ -45,6 +45,13 @@ typedef struct {
     /* 0x0C */ u8** items;
 } SnowMenu;
 
+// The first release has its texts as pictures.
+typedef struct {
+    /* 0x00 */ u32 xy;
+    /* 0x04 */ u32 uvClut;
+    /* 0x08 */ u32 wh;
+} SnowMenuItem;
+
 // Work area in the scratchpad.
 typedef struct {
     /* 0x00 */ s32 value; // the color of the frame, or the number of lines
@@ -64,6 +71,7 @@ typedef struct {
 #define SNOW_BEST_LINE 4
 #define SNOW_GREY(level) ((level) | (((level) << 16) | ((level) << 8)))
 
+// The menus of the original read the times of records.h as plain words, and SnowScore line by line.
 extern u32 g_SnowBestTimes[];
 extern u8 g_SnowBestScores[];
 extern u32 g_SnowRecords[][SNOW_LINES];

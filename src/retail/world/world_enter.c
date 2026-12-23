@@ -45,7 +45,6 @@ void WmSetActiveEntityAnimId(s8 animation);
 void WorldStoreChocoboPosition(VECTOR* position);
 void WmLinkPcToActiveEntity(void);
 void WorldMapViewRestore(void);
-void WorldCameraFollow(VECTOR* position, s32 mode);
 
 #define IS_BUTTON_HELD(buttons)                                                                                        \
     (!WorldIsPlayerOnChocobo() ? (buttons) & PAD_CROSS : (buttons) & (PAD_MOVES | PAD_CROSS))

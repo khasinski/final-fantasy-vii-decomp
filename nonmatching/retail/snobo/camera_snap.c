@@ -2,15 +2,20 @@
 
 #include "../../../src/retail/snobo/camera.h"
 
-// SNOBO 0x4d38 and SNOBO2 0x5f00 (with SNOW_SECOND_COURSE), 892 bytes; this gives 884. Everything agrees but the
-// limit of the turn: the original keeps "sra 20", "sll 16", "sra 16" for the shifted speed and the compiler joins ours
-// into one "sra 20". No difference: s16, u16, s32 and u32 temporaries, copies through a second s16, reuse of a
-// variable of the second half, inline functions, a block of its own, another order of the angle and the limit.
+// SNOBO 0x4d38 and SNOBO2 0x5f00 (with SNOW_SECOND_COURSE), 892 bytes; this gives 888. Everything agrees but the
+// limit of the turn: after "sra 20" the original widens the shifted speed again ("sll v1,v0,16", "sra a2,v1,16"),
+// where this has one "move a2,v0". No difference or worse: about 4300 shapes with s16, u16 and s32 locals, inline
+// functions, macros and statements in one or both arms.
+// Seen in the dumps of the compiler: its combine pass joins a value only with the first use after it. The move stays
+// here because the comparison is the first use. Setting an s16 to the same value in two branches gives both shifts
+// and 892 bytes, but "sra a2" stands too early and v0 replaces v1, and there is no reason for such a branch.
+// The original may have a second use of the "sll 16" that a later pass removes.
 
 void SnowSnapCamera(SnowCamWork* work) {
     s32 value;
     s32 offset;
     s16 step;
+    s32 limit;
     s32 current;
     SVECTOR* rot;
 
@@ -36,10 +41,12 @@ void SnowSnapCamera(SnowCamWork* work) {
         } else if (offset > 0x800 && offset < 0xE00) {
             value = g_SnowTrackYaw - 0x200;
         }
-        offset = (s16)(g_SnowRider.speed >> 4);
+        limit = (s16)g_SnowRider.speed >> 4;
         step = (0x800 - value) & 0xFFF;
-        if (offset < 4) {
+        if (limit < 4) {
             offset = 4;
+        } else {
+            offset = limit;
         }
         rot->vy = SnowStepAngle(step, rot->vy, offset);
     }

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
-// The International version is the only one without the event debugger.
-#ifdef RETAIL_JP_INT
-#include "../../PREVIEWS/overlays/field/field_dialog.c"
+#if !defined(RETAIL_JP) && !defined(RETAIL_JP_INT)
+#define DIALOG_WESTERN
+#define NAME_LENGTH 9
 #endif
+#include "../../PREVIEWS/overlays/field/field_dialog.c"

@@ -1,8 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "run.h"
 
-
-
 // One frame of a run. The first argument moves the rider, the second one draws the course.
 void SnowStepRun(s32 move, s32 draw) {
     SVECTOR verts[3];
@@ -63,7 +61,7 @@ void SnowStepRun(s32 move, s32 draw) {
     SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 0);
     SetSp(g_SnowSavedSp);
     SnowUpdateHud();
-    SnowUpdateReverbMode();
+    SnowUpdateMusicVolume();
 }
 
 extern u8 g_SnowCourseLocations[];

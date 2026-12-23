@@ -115,7 +115,7 @@ u16 SubMain(u8 mission) {
                 g_AkaoCmd.params[0] = 0x40;
                 g_AkaoCmd.params[1] = 0x195;
                 AkaoExec();
-                g_SubRadarTime = 16;
+                g_SubWaveFrame = 16;
             }
 #ifdef RETAIL_JP
         }
@@ -135,7 +135,7 @@ u16 SubMain(u8 mission) {
                     message = 0;
                 }
                 SubSetHudLayer(15, paused);
-                SubSetHudOverlayA(message);
+                SubShowMessage(message);
                 g_AkaoCmd.opcode = sound;
                 AkaoExec();
                 g_SubPause &= ~(SUB_ASK_QUIT | SUB_QUIT_YES);
@@ -149,14 +149,14 @@ u16 SubMain(u8 mission) {
 
             layer = 0;
             g_SubPause = (g_SubPause ^ SUB_ASK_QUIT) & ~SUB_QUIT_YES;
-            SubSelectIndicator(0);
+            SubMarkQuitChoice(0);
             message = 5;
             if (!(g_SubPause & SUB_ASK_QUIT)) {
                 layer = 1;
                 message = 4;
             }
             SubSetHudLayer(15, layer);
-            SubSetHudOverlayA(message);
+            SubShowMessage(message);
         }
         if ((g_SubPause & (SUB_PAUSED | SUB_ASK_QUIT)) == (SUB_PAUSED | SUB_ASK_QUIT) &&
             (g_SubPadPressed & (PAD_LEFT | PAD_RIGHT | PAD_FIRE))) {
@@ -177,9 +177,9 @@ u16 SubMain(u8 mission) {
                 }
                 g_SubPause &= ~(SUB_ASK_QUIT | SUB_QUIT_YES);
                 SubSetHudLayer(15, 1);
-                SubSetHudOverlayA(4);
+                SubShowMessage(4);
             }
-            SubSelectIndicator(g_SubPause & SUB_QUIT_YES);
+            SubMarkQuitChoice(g_SubPause & SUB_QUIT_YES);
         }
 
         if (!(g_SubPause & SUB_PAUSED)) {
@@ -347,7 +347,7 @@ u16 SubMain(u8 mission) {
                     g_SubFadeRed = 0;
                     SubSetHudLayer(19, 1);
                 case SUB_END_WON:
-                    SubSetHudOverlayA(end);
+                    SubShowMessage(end);
                     SubStartEndCamera();
                     g_SubEnemiesFire = 0;
                     g_SubSeaBlend = 1;
@@ -373,16 +373,16 @@ u16 SubMain(u8 mission) {
 #endif
             if (g_SubMission == 0) {
                 if (g_SubEnd == SUB_END_TIME && g_SubTimer.endLeft <= 450) {
-                    SubSetHudOverlayA(2);
+                    SubShowMessage(2);
                 }
             } else {
                 if (g_SubTimer.endLeft <= 600) {
-                    SubSetCounterDigits();
-                    SubSetHudOverlayA(7);
+                    SubSetSunkCount();
+                    SubShowMessage(7);
                 }
                 if (g_SubTimer.endLeft <= 450) {
                     SubUpdateScoreHud();
-                    SubSetHudOverlayB(6);
+                    SubShowSecondMessage(6);
                 }
             }
             if (g_SubMission != 0) {

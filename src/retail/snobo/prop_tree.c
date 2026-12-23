@@ -24,9 +24,9 @@ void SnowPropTree(SnowProp* prop) {
     }
     prop->init.drawFlags = phase << 7;
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0x189, 0);
+            SnowPlaySfx(3, SNOW_SFX_TREE, 0);
             prop->velY = -0x20000;
             prop->init.update = SnowPropTreeFly;
             prop->velX = prop->hitVx >> 1;
@@ -105,9 +105,9 @@ void SnowPropTreeSway(SnowProp* prop) {
     }
     prop->init.drawFlags = phase << 7;
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0x189, 0);
+            SnowPlaySfx(3, SNOW_SFX_TREE, 0);
             prop->velY = -0x20000;
             prop->init.update = SnowPropTreeFly;
             prop->velX = prop->hitVx >> 1;

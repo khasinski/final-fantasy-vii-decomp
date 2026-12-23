@@ -12,6 +12,20 @@ extern u16 g_WorldPalette[PALETTE_SIZE];
 extern s32 g_WorldPaletteScales[];
 extern s32 g_WorldPaletteOffsets[];
 
+#define SNOW_FADE_TIME 100
+
+extern s32 g_WorldFadeSteps[];
+extern s32 g_WorldFadeTimers[];
+
+void WmFadeInSnow(s32 fade);
+
+void WmFadeStartSnow(s32 fade) {
+    WmFadeInSnow(fade);
+    g_WorldFadeTimers[fade] = SNOW_FADE_TIME;
+}
+
+s32 WmFadeIsStopped(void) { return !g_WorldFadeSteps[0]; }
+
 void WorldPaletteInit(void) {
     RECT rect;
     SVECTOR* color;

@@ -31,6 +31,8 @@ extern s32 g_WorldZolomPassed;
 extern WorldStoredTriangle g_WorldZolomTriangles[6];
 
 // Four frames for the head, four for the tail and one for all segments between them
+#define MARSH_MIDDLE 0x23A97
+
 void WorldZolomInit(void) {
     s32 i;
     s32 j;
@@ -58,6 +60,47 @@ void WorldZolomInit(void) {
 }
 
 // Moves the head one step. It turns towards a chocobo in the marsh, otherwise it wanders
+// Behind the marsh, on the side from which the player comes
+void WorldZolomReset(void) {
+    VECTOR position;
+    WorldZolomPoint* point;
+
+    WmGetPosFromPcEntity(&position);
+    if (position.vz <= MARSH_MIDDLE) {
+        for (point = g_WorldZolomTrail; point < &g_WorldZolomTrail[TRAIL_SIZE]; point++) {
+            point->x = 8200;
+            point->z = 25400;
+            point->height = 0;
+            point->angle = 0;
+        }
+    } else {
+        for (point = g_WorldZolomTrail; point < &g_WorldZolomTrail[TRAIL_SIZE]; point++) {
+            point->x = 7500;
+            point->z = 4600;
+            point->height = 0;
+            point->angle = 0;
+        }
+    }
+    g_WorldZolomAngle = FULL_TURN / 4;
+    g_WorldZolomHead = g_WorldZolomTrail;
+}
+
+void WorldZolomStart(void) {
+    if (g_WorldZolomActive == 0) {
+        WorldZolomReset();
+        g_WorldZolomActive = 1;
+    }
+}
+
+s32 WorldZolomIsNear(void) {
+    VECTOR position;
+
+    WmGetPosFromPcEntity(&position);
+    return g_WorldZolomActive != 0 && position.vx - 0x30000 < 0x10000U && position.vz - 0x1C000 < 0x10000U;
+}
+
+s32 WorldZolomHasPassed(void) { return g_WorldZolomPassed; }
+
 void WorldZolomMove(void) {
     SVECTOR step;
     VECTOR player;

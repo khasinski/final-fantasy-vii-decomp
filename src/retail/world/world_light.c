@@ -1,18 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define NUM_LIGHTS 16
-
-typedef struct {
-    /* 0x00 */ VECTOR position;
-    /* 0x10 */ CVECTOR color; // cd: is it on?
-    /* 0x14 */ CVECTOR skyTop;
-    /* 0x18 */ CVECTOR skyBottom;
-    /* 0x1C */ s32 range;  // where the light fades out, in units of 1024
-    /* 0x20 */ s32 radius; // where it starts to fade
-} WorldLight;              // size: 0x24
-
-extern WorldLight g_WorldLights[NUM_LIGHTS];
 extern MATRIX g_WorldLightColor;
 extern CVECTOR g_WorldSkyTop;
 extern CVECTOR g_WorldSkyBottom;
@@ -48,7 +36,7 @@ void WmUpdateLightingFromPoints(VECTOR* position) {
     isInside = 0;
     buffer = WmGetCurrRenderBufferId();
     sky = &g_WorldSky[buffer];
-    for (i = 0; i < NUM_LIGHTS; i++) {
+    for (i = 0; i < NUM_WORLD_LIGHTS; i++) {
         light = &g_WorldLights[i];
         if (light->color.cd) {
             distance = WmGetDistanceBetweenPoints(position, &light->position) - (light->radius << 10);

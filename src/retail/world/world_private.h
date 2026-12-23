@@ -131,11 +131,43 @@ void WorldGetCameraTarget(VECTOR* position);
 s32 WorldGetEnterState(void);
 s32 WorldIsPlayerOnChocobo(void);
 
+#define NUM_BRIDGE_VERTICES 12
+
+typedef struct {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 z;
+    /* 0x4 */ s16 angle;
+    /* 0x6 */ s16 swing;
+    /* 0x8 */ s8 vertices[NUM_BRIDGE_VERTICES]; // -1 ends the list
+} WorldBridge;                                  // size: 0x14
+
+typedef struct {
+    s16 x;
+    s16 y;
+    u16 triangle;
+    u16 field;
+    u8 directions[4]; // always the same
+} WorldEntrance;      // size: 0xC
+
+#define NUM_WORLD_LIGHTS 16
+
+typedef struct {
+    /* 0x00 */ VECTOR position;
+    /* 0x10 */ CVECTOR color; // cd: is it on?
+    /* 0x14 */ CVECTOR skyTop;
+    /* 0x18 */ CVECTOR skyBottom;
+    /* 0x1C */ s32 range;  // where the light fades out, in units of 1024
+    /* 0x20 */ s32 radius; // where it starts to fade
+} WorldLight;              // size: 0x24
+
+extern WorldLight g_WorldLights[NUM_WORLD_LIGHTS];
+
 typedef struct {
     s32 sector;
     s32 size;
 } WorldFile;
 
+extern WorldEntrance g_WorldEntrances[]; // two for each field that has an entrance on the map
 extern WorldFile g_WorldDataFiles[];
 extern WorldFile g_WorldRestFiles[];   // what is missing in the preloaded module
 extern WorldFile g_WorldMapQuarters[]; // groups of four blocks, one for each position
@@ -144,10 +176,12 @@ extern WorldFile g_WorldMapFiles[];
 extern WorldFile g_WorldScriptFiles[];
 extern WorldFile g_WorldFieldTableFile;
 
+enum { VIEW_HIGH, VIEW_FAR, VIEW_BEHIND, VIEW_AIRSHIP };
+
 extern VECTOR g_WorldScriptPoints[NUM_WORLD_POINTS];
 extern WorldActor* g_WorldActiveActor;
 extern s32 g_WorldCameraAngle;
-extern s32 g_WorldCameraLocked;
+extern s32 g_WorldCameraTransition;
 extern s32 g_WorldCameraRoll;
 extern s32 g_WorldCameraRotation;
 extern s32 g_WorldCameraTargetAngle;
@@ -204,5 +238,13 @@ void WorldSetPlayerDirection(s16 direction);
 void WorldPlayerBoard(void);
 
 void WorldSetControlMode(s32 mode);
+
+extern s32 g_WorldCameraDistance;
+extern s32 g_WorldInputReason;
+extern s32 g_WorldScreenDistance;
+extern s32 g_WorldShaking;
+
+void WmSetGteColourSettings(void);
+void WorldCameraFollow(VECTOR* position, s32 mode);
 
 #endif

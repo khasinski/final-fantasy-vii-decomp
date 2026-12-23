@@ -47,6 +47,6 @@ void SnowCalcRunScore(void) {
     }
     g_SnowBalloonScore = bal;
     g_SnowRunScored = 1;
-    g_SnowScoreFlagB = 1;
+    g_SnowRunScoredCopy = 1;
     g_SnowTotalScore = g_SnowTechScore + score + bal;
 }

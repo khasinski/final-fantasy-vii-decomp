@@ -29,6 +29,10 @@ GTE = {
 CALLS = {"SetDrawArea": ("get_cs", "get_ce"), "SetDrawOffset": ("get_ofs",)}
 OTHER = {"ReadGeomOffset", "ScaleMatrixL", "AddPrims", "CatPrim", "SetDrawMove"}
 RENDERER = "BattleModelAddPrims2"
+# The vector that BattleLookAt gets as the direction up.
+CAMERA_UP = "g_BattleCameraUp"
+# Its first call in BattleUpdateCameraMatrix.
+LOOK_AT_CALL = {"JP": 0x800BBF28}
 
 
 def image(version, module):
@@ -75,8 +79,8 @@ class RetailExternals(unittest.TestCase):
         for version in BOOT:
             data, base = image(version, "main")
             saved = self.approved[version]
-            self.assertEqual(set(saved), GTE.keys() | CALLS.keys() | OTHER | {RENDERER})
-            for name in sorted(set(saved) - {RENDERER}):
+            self.assertEqual(set(saved), GTE.keys() | CALLS.keys() | OTHER | {RENDERER, CAMERA_UP})
+            for name in sorted(set(saved) - {RENDERER, CAMERA_UP}):
                 with self.subTest(version=version, name=name):
                     start = self.names[name]
                     words = sdk_body(us, start - origin)
@@ -96,6 +100,24 @@ class RetailExternals(unittest.TestCase):
                         words[i] = 0x0C000000 | ((dest >> 2) & 0x3FFFFFF)
                     self.assertEqual(words, sdk_body(data, offset))
                     self.assertEqual(saved[name], hex(entry))
+
+    def test_camera_up(self):
+        """The fourth argument of the first BattleLookAt call, and {0, -4096, 0, 0} in the data."""
+        for version in BOOT:
+            with self.subTest(version=version):
+                data, base = image(version, "battle")
+                call = LOOK_AT_CALL.get(version, 0x800BB788) - base
+                words = struct.unpack_from("<16I", data, call - 56)
+                self.assertEqual(words[14] >> 26, 3)
+                # lui a3 and addiu a3, the last of them possibly in the delay slot
+                high = [w & 0xFFFF for w in words if w >> 16 == 0x3C07]
+                low = [w & 0xFFFF for w in words if w >> 16 == 0x24E7]
+                self.assertEqual((len(high), len(low)), (1, 1))
+                address = (high[0] << 16) + (low[0] ^ 0x8000) - 0x8000
+                self.assertEqual(self.approved[version][CAMERA_UP], hex(address))
+                # g_BattleOrigin (four halfwords) comes before it.
+                vectors = struct.unpack_from("<4h4i", data, address - 8 - base)
+                self.assertEqual(vectors, (0, 0, 0, 0, 0, -4096, 0, 0))
 
     def check_operations(self, name, words):
         commands = tuple(w & 63 for w in words if w >> 25 == 0x25)

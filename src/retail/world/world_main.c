@@ -21,7 +21,6 @@ enum { WORLD_LEAVING = 9 };
 enum { MODEL_SUBMARINE_MASK = 0x2000 };
 enum { LAST_WORLD_WITH_RUNNING_MUSIC = 6 };
 
-extern s32 g_WorldScreenDistance;
 extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];
 

@@ -12,7 +12,6 @@
 #define gte_ctc2(value, reg) __asm__ volatile("ctc2 %z0,$" #reg : : "rJ"(value))
 #define gte_mfc2(value, reg) __asm__ volatile("mfc2 %0,$" #reg : "=r"(value))
 
-#define gte_readflag(value) __asm__ volatile("cfc2 %0,$31; nop" : "=r"(value))
 #define gte_readsxy2(value) __asm__ volatile("mfc2 %0,$14; nop" : "=r"(value))
 
 #define gte_readsxy1(value) __asm__ volatile("mfc2 %0,$13; nop" : "=r"(value))
@@ -27,11 +26,17 @@
 #define gte_readflag_b(value) __asm__ volatile("cfc2 %0,$31" : "=r"(value))
 #define gte_stsxy3_b(xy0, xy1, xy2)                                                                \
     __asm__ volatile("swc2 $12,%0; swc2 $13,%1; swc2 $14,%2" : "=m"(xy0), "=m"(xy1), "=m"(xy2))
+#define gte_nclip_b() __asm__ volatile(".word 0x4B400006")
+#define gte_avsz3_b() __asm__ volatile(".word 0x4B58002D")
+#define gte_dpcl_b() __asm__ volatile(".word 0x4A680029")
+// One word of a structure for the three colours.
+#define gte_ldlight(base, offset)                                                                  \
+    __asm__ volatile("lwc2 $9,%1(%0); lwc2 $10,%1(%0); lwc2 $11,%1(%0)" : : "r"(base), "i"(offset))
+#define gte_stsxy3_f3(prim)                                                                        \
+    __asm__ volatile("swc2 $12,8(%0); swc2 $13,12(%0); swc2 $14,16(%0)" : : "r"(prim) : "memory")
 #define gte_readsz_b(z1, z2, z3)                                                                   \
     __asm__ volatile("mfc2 %0,$17; mfc2 %1,$18; mfc2 %2,$19" : "=r"(z1), "=r"(z2), "=r"(z3))
 
-#define gte_avsz3_b() __asm__ volatile(".word 0x4B58002D")
-#define gte_nclip_b() __asm__ volatile(".word 0x4B400006")
 #define gte_readsxy_b(xy0, xy1, xy2)                                                               \
     gte_mfc2(xy0, 12);                                                                             \
     gte_mfc2(xy1, 13);                                                                             \
@@ -117,6 +122,30 @@
     __asm__ volatile("mfc2 $12,$9; mfc2 $13,$10; mfc2 $14,$11;" op                                 \
                      "sh $12," #x "(%0); sh $13," #y "(%0); sh $14," #z "(%0)"                     \
                      : : "r"(mat) : "$12", "$13", "$14", "memory")
+
+// Starts the next product and stores the last one as a column of a matrix that the compiler addresses.
+#define gte_rtcolumn(op, mat, column)                                                              \
+    __asm__ volatile("mfc2 $12,$9; mfc2 $13,$10; mfc2 $14,$11;" op                                 \
+                     "\n sh $12,%0\n sh $13,%1\n sh $14,%2"                                       \
+                     : "=m"((mat).m[0][column]), "=m"((mat).m[1][column]), "=m"((mat).m[2][column]) \
+                     : : "$12", "$13", "$14")
+
+// Takes the place that the last product has given as the shift.
+#define gte_macplace()                                                                             \
+    __asm__ volatile("mfc2 $12,$25; mfc2 $13,$26; mfc2 $14,$27;"                                   \
+                     "ctc2 $12,$5; ctc2 $13,$6; ctc2 $14,$7"                                       \
+                     : : : "$12", "$13", "$14")
+
+#define gte_nop() __asm__ volatile("nop")
+
+// The second and the third place on the screen into a triangle; the first is where that of a line is.
+#define gte_stpoly12(poly) __asm__ volatile("swc2 $13,16(%0); swc2 $14,24(%0)" : : "r"(poly) : "memory")
+
+// MAC1 alone, as the result of a scalar product.
+#define gte_readmac1(value) __asm__ volatile("nop; mfc2 %0,$25; nop" : "=r"(value))
+
+// A quotient without the checks for 0 and overflow that the compiler puts around a division.
+#define SUB_DIV(quotient, a, b) __asm__ volatile("div $0,%1,%2; nop; mflo %0" : "=r"(quotient) : "r"(a), "r"(b))
 
 // Shifts a square to the range of the tables of roots by the even number of its leading zeros.
 #define SUB_ROOT_PLACE(square, zeros)                                                              \

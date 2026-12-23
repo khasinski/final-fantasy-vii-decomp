@@ -90,11 +90,16 @@ def data_objects(obj):
 
 
 def infer_object(data, relocs, start, end, target, position):
-    """Compare one variable and return its size without padding and its pointers."""
-    actual = bytearray(target[position : position + end - start])
+    """Compare one variable and return its size without padding and its pointers.
+
+    A file on the disc ends before the zeros of its last variable. Only the bytes in the file are counted.
+    """
+    actual = bytearray(target[position : position + end - start]) if position >= 0 else b""
     wanted = data[start:end]
-    if position < 0 or len(actual) != len(wanted):
+    cut = len(actual)
+    if not cut or any(wanted[cut:]) or any(start + cut < off + 4 <= end for off, *_ in relocs):
         raise ValueError("outside the module")
+    wanted = wanted[:cut]
     addresses = {}
     for off, name, value in relocs:
         if start <= off < end:

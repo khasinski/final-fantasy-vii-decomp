@@ -1,5 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "rider.h"
+#include "script.h"
+#include "cloud_poses.h"
 
 #define SNOW_MAX_LEAN 0x20
 #define SNOW_SHARP_LEAN 0x80
@@ -17,19 +19,11 @@
 #define SNOW_POSE_CROUCH g_SnowScriptData->crouch.pose
 #define SNOW_OFFSET_CROUCH g_SnowScriptData->crouch.offset
 #else
-#ifdef RETAIL_JP
-#define SNOW_RISE 22
-#define SNOW_LEAN_RIGHT 23
-#define SNOW_LEAN_LEFT 30
-#define SNOW_UPRIGHT 97
-#define SNOW_CROUCH 187
-#else
-#define SNOW_RISE 19
-#define SNOW_LEAN_RIGHT 20
-#define SNOW_LEAN_LEFT 21
-#define SNOW_UPRIGHT 65
-#define SNOW_CROUCH 105
-#endif
+#define SNOW_RISE SNOW_CLOUD_POSE_22
+#define SNOW_LEAN_RIGHT SNOW_CLOUD_POSE_23
+#define SNOW_LEAN_LEFT SNOW_CLOUD_POSE_30
+#define SNOW_UPRIGHT SNOW_CLOUD_POSE_97
+#define SNOW_CROUCH SNOW_CLOUD_POSE_187
 #define SNOW_POSE_COMPONENTS 57
 #define SNOW_POSE_WORDS LEN(g_SnowPoses[0])
 #define SNOW_POSE_UPRIGHT g_SnowPoses[SNOW_UPRIGHT]
@@ -60,8 +54,8 @@ extern u8 g_SnowCrashVariant; // how the rider lies after a crash
 extern SnowYaw g_SnowSegYaw;
 #endif
 
-s32 SnowAboveThreshold(SnowRider* rider);
-s32 SnowGetSteerMode(SnowRider* rider);
+s32 SnowLosesGrip(SnowRider* rider);
+s32 SnowChooseJump(SnowRider* rider);
 void SnowSteerRider(SnowRider* rider, s32 steer, SnowRiderWork* work);
 void SnowUpdateSpin(SnowRider* rider, SnowRiderWork* work);
 void SnowApplyBrake(SnowRider* rider);
@@ -91,7 +85,7 @@ void SnowStateIdle(SnowRider* rider) {
     SnowRunScript();
 
     if ((g_SnowPressedButtons & SNOW_PAD_JUMP) && rider->airborneTicks < 8) {
-        rider->state.value = SnowGetSteerMode(rider);
+        rider->state.value = SnowChooseJump(rider);
     } else if (g_SnowButtons & SNOW_PAD_LEFT) {
         if (rider->speed > 32) {
             rider->state.value = SNOW_STATE_TURN_LEFT;
@@ -174,10 +168,10 @@ void SnowStateTurnLeft(SnowRider* rider, s32 init, SnowRiderWork* work) {
     }
     SnowSteerRider(rider, -rider->lean, work);
     SnowAlignYawToVel(rider);
-    if (SnowAboveThreshold(rider)) {
+    if (SnowLosesGrip(rider)) {
         rider->state.value = SNOW_STATE_SPIN_LEFT;
     } else if ((g_SnowPressedButtons & SNOW_PAD_JUMP) && rider->airborneTicks < 8) {
-        rider->state.value = SnowGetSteerMode(rider);
+        rider->state.value = SnowChooseJump(rider);
     } else if (rider->lean == 0) {
         rider->state.value = g_SnowButtons & SNOW_PAD_RIGHT ? SNOW_STATE_TURN_RIGHT : SNOW_STATE_IDLE;
     } else if ((g_SnowButtons & SNOW_PAD_BRAKE) && rider->speed > 256) {
@@ -248,10 +242,10 @@ void SnowStateTurnRight(SnowRider* rider, s32 init, SnowRiderWork* work) {
     }
     SnowSteerRider(rider, rider->lean, work);
     SnowAlignYawToVel(rider);
-    if (SnowAboveThreshold(rider)) {
+    if (SnowLosesGrip(rider)) {
         rider->state.value = SNOW_STATE_SPIN_RIGHT;
     } else if ((g_SnowPressedButtons & SNOW_PAD_JUMP) && rider->airborneTicks < 8) {
-        rider->state.value = SnowGetSteerMode(rider);
+        rider->state.value = SnowChooseJump(rider);
     } else if (rider->lean == 0) {
         rider->state.value = g_SnowButtons & SNOW_PAD_LEFT ? SNOW_STATE_TURN_LEFT : SNOW_STATE_IDLE;
     } else if ((g_SnowButtons & SNOW_PAD_BRAKE) && rider->speed > 256) {
@@ -261,7 +255,7 @@ void SnowStateTurnRight(SnowRider* rider, s32 init, SnowRiderWork* work) {
     }
 }
 
-s32 SnowGetSteerMode(SnowRider* rider) {
+s32 SnowChooseJump(SnowRider* rider) {
     if (rider->speed > 1024) {
         if (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY) {
             return SNOW_STATE_TRICK;
@@ -322,7 +316,7 @@ static inline void SnowSteer(SnowRider* rider, s32 steer, SnowRiderWork* work) {
 
 void SnowSteerRider(SnowRider* rider, s32 steer, SnowRiderWork* work) { SnowSteer(rider, steer, work); }
 
-s32 SnowAboveThreshold(SnowRider* rider) {
+s32 SnowLosesGrip(SnowRider* rider) {
 #ifdef SNOW_SECOND_COURSE
     if (rider->airborneTicks) {
         return 0;
@@ -331,13 +325,13 @@ s32 SnowAboveThreshold(SnowRider* rider) {
     return rider->lean > 140 - ((rider->speed * rider->speed) >> 16);
 }
 
-void SnowStateLand(SnowRider* rider) {
+void SnowStateJump(SnowRider* rider) {
     rider->tilt.vy = 0;
     SnowRunScript();
     SnowAlignYawToVel(rider);
 }
 
-void SnowStateRecover(SnowRider* rider) {
+void SnowStateTrick(SnowRider* rider) {
     rider->tilt.vy = 0;
     SnowRunScript();
     SnowAlignYawToVel(rider);
@@ -349,7 +343,7 @@ void SnowStateTumble(SnowRider* rider, s32 init, SnowRiderWork* work) {
     s32 drift;
 
     if (init) {
-        rider->drift = rider->state.bytes[0] == 8 ? -24 : 24;
+        rider->drift = rider->state.bytes[0] == SNOW_STATE_TUMBLE_LEFT ? -24 : 24;
         rider->tilt.vy = 0;
         rider->normal.pad = 0;
         rider->velocityX = SNOW_TUMBLE_SPEED(rider->velocityX);
@@ -411,12 +405,12 @@ void SnowStatePush(SnowRider* rider, s32 init, SnowRiderWork* work) {
     }
     g_SnowBranch = rider->speed >= 256 || !(g_SnowButtons & SNOW_PAD_UP);
     SnowRunScript();
-    if (rider->state.bytes[0] != 2) {
+    if (rider->state.bytes[0] != SNOW_STATE_PUSH) {
         rider->normal.pad = 0;
     }
 }
 
-void SnowStateWait(SnowRider* rider, s32 init) {
+void SnowStateDown(SnowRider* rider, s32 init) {
     if (init) {
         g_SnowBranch = g_SnowCrashVariant;
         rider->velocityX = 0;
@@ -437,7 +431,7 @@ void SnowStateHold(SnowRider* rider, s32 init) {
         rider->velocityX = 0;
         rider->flags |= SNOW_RIDER_STOPPED;
     }
-    g_SnowBranch = (g_SnowButtons >> 12) & 1;
+    g_SnowBranch = (g_SnowButtons / SNOW_PAD_UP) & 1;
     SnowRunScript();
 }
 
@@ -521,7 +515,7 @@ void SnowUpdateSpin(SnowRider* rider, SnowRiderWork* work) {
     } else if (rider->spin != 0) {
         rider->spin -= rider->drift >> 1;
     } else {
-        g_SnowTriggerPending[1] = 1;
+        g_SnowTriggerPending[SNOW_TRIGGER_STRAIGHT] = 1;
     }
     rider->heading += rider->spin;
     SnowRunScript();
@@ -529,7 +523,7 @@ void SnowUpdateSpin(SnowRider* rider, SnowRiderWork* work) {
 
 void SnowStateCrash(SnowRider* rider, s32 init) {
     if (init) {
-        if (rider->state.bytes[0] == 12) {
+        if (rider->state.bytes[0] == SNOW_STATE_CRASH_BACK) {
             rider->velocityX = -rider->velocityX;
             rider->velocityZ = -rider->velocityZ;
         }
@@ -547,7 +541,7 @@ void SnowStateCrash(SnowRider* rider, s32 init) {
     SnowAlignYawToVel(rider);
 }
 
-void SnowStateSlide(SnowRider* rider, s32 init) {
+void SnowStateFall(SnowRider* rider, s32 init) {
     if (init) {
         rider->tilt.vy = 0;
         g_SnowCrashCount++;
@@ -648,11 +642,11 @@ void SnowAlignYawToVel(SnowRider* rider) {
     }
 }
 
-// Sends the rider up at least a little, otherwise as fast as the fall was.
-void SnowStartJumpSfx(void) {
+// The rider has left the course and drops, at least at a set speed.
+void SnowStartFall(void) {
     s32 speed;
 
-    g_SnowRider.state.value = 11;
+    g_SnowRider.state.value = SNOW_STATE_FALL;
     speed = g_SnowRider.velocity;
     if (speed < 0) {
         speed = -speed;
@@ -661,5 +655,5 @@ void SnowStartJumpSfx(void) {
         speed = 0x40000;
     }
     g_SnowRider.velocity = speed;
-    SnowPlaySfx(2, 0x10C, 0);
+    SnowPlaySfx(2, SNOW_SFX_10C, 0);
 }

@@ -133,7 +133,6 @@ void MagicInitPieces(void) {
 void MagicAddPieces(MagicSceneWork* work) {
     POLY_FT4* poly;
     s32 n;
-    SVECTOR* angle;
     s32 i;
     s32 j;
 
@@ -150,10 +149,7 @@ void MagicAddPieces(MagicSceneWork* work) {
     work->vertices[3].vy = 16;
     work->vertices[3].vz = 0;
     for (i = 0; i < PIECE_TURNS; i++) {
-        // In one step the compiler would keep the pointer for the updates below.
-        angle = g_MagicPieceAngles;
-        angle += i;
-        RotMatrix(angle, &work->turns[i]);
+        RotMatrix(&g_MagicPieceAngles[i], &work->turns[i]);
         if (!g_BattlePaused) {
             g_MagicPieceAngles[i].vx += g_MagicPieceTurns[i].vx;
             g_MagicPieceAngles[i].vy += g_MagicPieceTurns[i].vy;

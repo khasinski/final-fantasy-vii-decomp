@@ -17,9 +17,9 @@ extern SpriteRenderDesc g_MagicGlow;
 // A flickering ball of light that swells and shrinks over half a sine.
 void MagicDrawGlow(void) {
     MagicGlowEffect* effect = CURRENT_EFFECT;
-    s16 scale = rsin(effect->frame * 51) >> 5;
+    s16 level = rsin(effect->frame * 51) >> 5;
+    s16 scale = level * 128 + 4096;
 
-    scale = scale * 128 + 4096;
     BattleSetBillboardMatrix(&effect->pos, scale, 0);
     g_MagicGlow.frameIndex = effect->frame % 2;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);

@@ -9,7 +9,7 @@ void CondorUpdatePopups(void) {
     s32 i;
     s16 timer;
 
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < CONDOR_POPUPS; i++) {
         if (g_CondorPopups[i].timer != 0) {
             g_CondorPopups[i].timer++;
             timer = g_CondorPopups[i].timer & 0x7FFF;
@@ -37,7 +37,7 @@ void CondorInitPopupDigits(s32 slot, s32 value) {
     s32 digit;
     s32 i;
 
-    dst = &((u32*)g_CondorHpBuf)[slot * 2];
+    dst = &((u32*)g_CondorPopupImage)[slot * 2];
     digit = value % 100 / 10;
     if (digit != 0 || value >= 100) {
         for (i = 0; i < 8; i++) {
@@ -50,13 +50,13 @@ void CondorInitPopupDigits(s32 slot, s32 value) {
             dst += 32;
         }
     }
-    dst = &((u32*)g_CondorHpBuf)[slot * 2];
+    dst = &((u32*)g_CondorPopupImage)[slot * 2];
     digit = value % 10;
     for (i = 0; i < 8; i++) {
         dst[1] = CONDOR_DIGITS[i][digit];
         dst += 32;
     }
-    g_CondorUploadHpFlag++;
+    g_CondorUploadPopups++;
 }
 
 static inline void CondorCopyDigit(u8 digit, u8 column) {
@@ -69,6 +69,7 @@ static inline void CondorCopyDigit(u8 digit, u8 column) {
     }
 }
 
+// Uploads the numbers of soldiers and of enemies.
 void CondorUpdateUnitCounts(void) {
     u8 digits[2];
     s32 i;
@@ -128,7 +129,7 @@ void CondorUploadName(s16 type, s16 index) {
     if (type != -1) {
 #else
     if (type == -1) {
-        src = 14;
+        src = CONDOR_NO_NAME;
         for (i = 0; i < 16; i++) {
             for (j = 0; j < 11; j++) {
                 g_CondorImage[out++] = *(u32*)(src * 2048 + i * 128 + j * 4 + (s32)CONDOR_TEXTS);
@@ -143,7 +144,7 @@ void CondorUploadName(s16 type, s16 index) {
             digits[1] = 11;
         } else {
             g_CondorNumber = g_CondorUnits[index].serial;
-            if (g_CondorSubMode == 7) {
+            if (g_CondorSubMode == CONDOR_MODE_RING) {
                 g_CondorNumber = g_CondorUnitSerials[type];
             }
             g_CondorDigitCount = 0;
@@ -317,7 +318,7 @@ static inline void CondorCopyInfoGlyph(u8 glyph, u8 column, u8 width) {
     if (glyph != 0xFF) {
         src = glyph;
         if (src >= 0x80) {
-            src |= 0x80;
+            src |= 0x80; // no change, the place for the word after a sum of money
         }
         for (row = 0; row < 8; row++) {
             g_CondorImage[column + row * width] = CONDOR_DIGITS[row][src];
@@ -330,18 +331,16 @@ void CondorDrawKindInfo(s16 type) {
     u8 glyphs[16];
     u8 portraits[] = {10, 6, 0, 0, 0, 2, 0, 4, 0, 6, 5, 0, 5, 2, 5, 4, 5, 6, 10, 6, 10, 6, 10, 6, 10, 0, 10, 2};
     CondorUnitKind* kind;
-    u8* data;
     s32 i;
 
     CondorUploadImage(&g_CondorPortraitRect,
-                      (u32*)CONDOR_PORTRAITS + (u16)(portraits[type * 2] * 2 | portraits[type * 2 + 1] << 9), 0x3C0, 0xC0,
-                      64, 32);
+                      (u32*)CONDOR_PORTRAITS + (u16)(portraits[type * 2] * 2 | portraits[type * 2 + 1] << 9), 0x3C0,
+                      0xC0, 64, 32);
     DrawSync(0);
     for (i = 0; i < 0x200; i++) {
         g_CondorImage[i] = 0;
     }
-    data = (u8*)CONDOR_DATA;
-    kind = (CondorUnitKind*)(data + *(u16*)data);
+    kind = CONDOR_KINDS;
     kind += type;
 
     g_CondorNumber = kind->hp;

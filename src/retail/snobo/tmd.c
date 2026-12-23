@@ -26,7 +26,8 @@ typedef struct {
     /* 0x1A */ u16 pad1A;
 } SnowTmdFt3;
 
-extern void (*g_SnowTmdDrawFuncs[])(SnowTmdCtx*, void*, s32);
+typedef void (*SnowTmdDrawFunc)(SnowTmdCtx* ctx, void* prims, s32 count);
+extern SnowTmdDrawFunc g_SnowTmdDrawFuncs[];
 
 void SnowDrawTmdObject(SnowTmdCtx* ctx);
 
@@ -67,9 +68,9 @@ void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf) {
         ctx->drawMode = item->drawMode;
         ctx->flags = item->flags;
         switch (item->xformMode) {
-        case 0:
+        case SNOW_XFORM_FULL:
             gte_SetRotMatrix(&item->mat);
-        case 1:
+        case SNOW_XFORM_MOVE:
             gte_SetTransMatrix(&item->mat);
             break;
         }
@@ -95,7 +96,7 @@ void SnowDrawTmdObject(SnowTmdCtx* ctx) {
     obj = &hdr->objs[0];
     nVerts = hdr->objs[0].nVerts;
     v = hdr->objs[0].verts;
-    if (nVerts >= 85) {
+    if (nVerts > SNOW_TMD_VERTICES) {
         return;
     }
     gte_ldv3(&v[0], &v[1], &v[2]);
@@ -214,8 +215,6 @@ void SnowDrawTmdFt3(SnowTmdCtx* ctx, SnowTmdFt3* tmd, s32 count) {
         u32 v0 = tmd->v0;
         u32 v2 = tmd->v2;
         u32 v1 = tmd->v1;
-        s32 opz;
-        s32 otz;
 
         gte_ldsxy3(xyBuf[v0], xyBuf[v1], xyBuf[v2]);
         gte_nclip();
@@ -289,3 +288,10 @@ void SnowDrawTmdG3SemiTrans(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     }
     ctx->prim = prim;
 }
+
+SnowTmdDrawFunc g_SnowTmdDrawFuncs[4] = {
+    (SnowTmdDrawFunc)SnowDrawTmdG3,
+    (SnowTmdDrawFunc)SnowDrawTmdG3Fog,
+    (SnowTmdDrawFunc)SnowDrawTmdFt3,
+    (SnowTmdDrawFunc)SnowDrawTmdG3SemiTrans,
+};

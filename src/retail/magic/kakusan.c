@@ -104,7 +104,7 @@ void MagicDrawRay(void) {
     SetTransMatrix(&view);
     g_MagicRay.frames = effect->kind == 0 ? &g_MagicLongRay : &g_MagicShortRay;
     g_MagicRay.frameIndex = g_MagicRaySteps[effect->kind][effect->step];
-    g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = (u32)(level << 16) >> 12;
+    g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = level * 16;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         steps = effect->kind == 0 ? 20 : 12;

@@ -30,6 +30,9 @@ enum {
 // g_BattleStartFXFlags bits above the four statuses
 #define START_FX_HEAL 0x10
 
+#define ERROR_BAD_INVENTORY 0x27
+#define SCENE_PARTY_FORWARD 0x3D6 // a pincer attack in which nobody of the party turns round
+
 static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void));
 static void BattleInitEnemyAI(void);
 static void BattleInitPartyFromSavemap(void);
@@ -58,6 +61,9 @@ void BattleInitMain(s32 sceneID) {
     s32 i;
     s32 tableIndex;
     BattleUnit* unit;
+#ifdef BATTLE_INTERNATIONAL
+    u8* offsets;
+#endif
 
     SysInitRndTablePos(VSync(-1));
     VSync(-1);
@@ -67,6 +73,11 @@ void BattleInitMain(s32 sceneID) {
         SysInitPlayerStatFromMateria(i);
     }
     SysCalcTotalLureGilPreempVal();
+#ifdef BATTLE_INTERNATIONAL
+    offsets = SysGetKernBattleTextById(BATTLE_TEXT_OFFSET_ENTRY);
+    g_FFTextNumberOffset = offsets[0];
+    g_FFTextLetterOffset = offsets[1];
+#endif
     BattleActionQueueReset();
     BattleCmdScriptInitTbl();
     BattleHitFormulaInit();
@@ -747,7 +758,11 @@ static void BattleInitFormation(void) {
         sideMask = ~5;
     }
     intro = battle_intro_cameras[g_BattleWork.encounterType];
+#ifdef BATTLE_INTERNATIONAL
+    if (intro != 0xFF && g_BattleState.sceneID != SCENE_PARTY_FORWARD) {
+#else
     if (intro != 0xFF) {
+#endif
         BattleQueueMessage(intro);
     }
     mask = 0;
@@ -776,6 +791,11 @@ static void BattleInitFormation(void) {
             }
         }
         mask = zone[2] | (partyMask & 2);
+#ifdef BATTLE_INTERNATIONAL
+        if (g_BattleState.sceneID == SCENE_PARTY_FORWARD) {
+            mask &= ~partyMask;
+        }
+#endif
         break;
     default:
         zone[0] = partyMask & sideMask;
@@ -845,6 +865,14 @@ static void BattleInitItemList(void) {
         if (id != 0xFFFF) {
             count = (u32)id >> 9;
             id &= 0x1FF;
+#ifdef RETAIL_JP
+            // Only the first Japanese release drops broken inventory slots.
+            if (id >= INV_TYPE_ACCESSORY_END || count >= 100 || count == 0) {
+                SysSetEngineErrorCode(ERROR_BAD_INVENTORY);
+                Savemap.inventory[i] = 0xFFFF;
+                continue;
+            }
+#endif
             if (id < INV_TYPE_ITEM_END) {
                 flags = g_ItemTable[id].restrictionMask & BATTLE_ITEM_RESTRICT_MASK;
                 targetFlags = g_ItemTable[id].targetFlags;

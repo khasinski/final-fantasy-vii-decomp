@@ -335,8 +335,12 @@ nop
         self.assertEqual(size(bytes([1, 2, 3, 4, 5, 0, 8, 7])), 6)
         with self.assertRaisesRegex(ValueError, "contents"):
             size(bytes([1, 2, 3, 4, 6, 0, 0, 0]))
+        self.assertEqual(size(data[:6]), 6)
+        for cut in (0, 4):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                size(data[:cut])
         with self.assertRaisesRegex(ValueError, "outside"):
-            size(data[:6])
+            infer_object(data, [(4, "pointer", 0)], 0, 8, data[:6], 0)
 
     def test_relink_data(self):
         with TemporaryDirectory() as tmp:

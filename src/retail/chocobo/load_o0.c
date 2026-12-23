@@ -1,5 +1,3 @@
-//! PSYQ=4.0 CC1=2.7.2 O=0
-
-#if !defined(RETAIL_JP) && !defined(RETAIL_USA) && !defined(RETAIL_PAL)
-#include "load.inc"
-#endif
+//! PSYQ=4.0 CC1=2.7.2 O=0 g=false gcoff=false
+// The later translations are built without optimization.
+#include "load.c"

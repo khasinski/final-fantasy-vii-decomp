@@ -1,11 +1,15 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
-
-extern SnowPropInit g_SnowSnowmanInit;
+#include "../snobo/tmd.h"
 
 void SnowSpawnAmbusher(SnowProp* prop);
 void SnowSpawnThrownRacer(SnowProp* prop);
 void SnowSpawnHiddenRacer(SnowProp* prop, s32 right);
+
+void SnowPropSnowman(SnowProp* prop);
+
+SnowPropInit g_SnowSnowmanInit = SNOW_PROP(0xBC, 0, 0, SNOW_DRAW_G3, 0x100, 0x80, 0x60,
+                                           SNOW_HITS(0, 0, SNOW_HIT_STOP, SNOW_STATE_CRASH), SnowPropSnowman);
 
 void SnowSpawnSnowman(s16 section, SnowKindSpot* spot) {
     g_SnowSnowmanInit.param[0] = spot->kind;
@@ -20,9 +24,9 @@ void SnowPropSnowman(SnowProp* prop) {
     SnowProp* piece;
 
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0xF0, 0);
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->velX = -0x1260;
             prop->velZ = -0x1A40;
             prop->velY = -0x24000;

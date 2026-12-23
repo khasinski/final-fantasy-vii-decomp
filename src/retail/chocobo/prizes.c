@@ -1,5 +1,12 @@
 #include "chocobo_retail.h"
 
+// The special rival.
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+u8 g_ChocoboTeiohName[8] = _S("トウホウフハイ");
+#else
+u8 g_ChocoboTeiohName[8] = _SF(8, "TEIOH");
+#endif
+
 ChocoboPrizePoolS g_ChocoboPrizeTableS = {
     22,
     {
