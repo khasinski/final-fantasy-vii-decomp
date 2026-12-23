@@ -27,6 +27,14 @@
 #define gte_readflag_b(value) __asm__ volatile("cfc2 %0,$31" : "=r"(value))
 #define gte_stsxy3_b(xy0, xy1, xy2)                                                                \
     __asm__ volatile("swc2 $12,%0; swc2 $13,%1; swc2 $14,%2" : "=m"(xy0), "=m"(xy1), "=m"(xy2))
+#define gte_nclip_b() __asm__ volatile(".word 0x4B400006")
+#define gte_avsz3_b() __asm__ volatile(".word 0x4B58002D")
+#define gte_dpcl_b() __asm__ volatile(".word 0x4A680029")
+// One word of a structure for the three colours.
+#define gte_ldlight(base, offset)                                                                  \
+    __asm__ volatile("lwc2 $9,%1(%0); lwc2 $10,%1(%0); lwc2 $11,%1(%0)" : : "r"(base), "i"(offset))
+#define gte_stsxy3_f3(prim)                                                                        \
+    __asm__ volatile("swc2 $12,8(%0); swc2 $13,12(%0); swc2 $14,16(%0)" : : "r"(prim) : "memory")
 #define gte_readsz_b(z1, z2, z3)                                                                   \
     __asm__ volatile("mfc2 %0,$17; mfc2 %1,$18; mfc2 %2,$19" : "=r"(z1), "=r"(z2), "=r"(z3))
 
