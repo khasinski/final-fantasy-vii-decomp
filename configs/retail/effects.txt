@@ -35,7 +35,7 @@ chikasui dispatch eruption eruption_path eruption_start flip path
 cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view cho_kyu_ring cho_kyu_halo cho_kyu_ball cho_kyu
 climb dispatch_data flip_large climb climb_trail climb_start climb_reset climb_draw_trail
 club1 card card_begin card_motion card_trigger dispatch geometry select queik club1_resolve
-club2 card card_begin card_motion club2 club2_ring dispatch geometry select
+club2 card card_begin card_motion club2 club2_ring dispatch geometry select club2_club
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
 cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_rock comet_shower comet_shower_start comet_spark dispatch
 conf geometry select variants_data confu confu_start confu_stars
