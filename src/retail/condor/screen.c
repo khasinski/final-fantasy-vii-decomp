@@ -188,13 +188,7 @@ void CondorDrawHud(void) {
     if (g_CondorNotice != 0) {
         if (g_CondorPauseFlag == 0) {
             g_CondorPauseFlag++;
-            if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
-                g_CondorPhase = CONDOR_LIGHT_FULL;
-            } else {
-                g_CondorPhase = CONDOR_LIGHT_PAUSE;
-            }
-            g_CondorNextPhase = CONDOR_LIGHT_MENU;
-            g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
+            CondorDarkenMap();
         }
         if (g_CondorSubMode != CONDOR_MODE_NOTICE) {
             CondorDrawPointer(63);
@@ -208,8 +202,7 @@ void CondorDrawHud(void) {
         CondorDrawBanner(48);
         g_CondorIntroStep++;
         if (g_CondorIntroStep >= 480) {
-            g_CondorNextPhase = CONDOR_LIGHT_FULL;
-            g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
+            CondorStartPhase(CONDOR_LIGHT_FULL);
             g_CondorNotice = 0;
             g_CondorPauseFlag = 0;
             CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);

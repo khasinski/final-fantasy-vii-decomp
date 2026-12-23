@@ -6,19 +6,7 @@
 
 // Whether a unit can meet others in a duel.
 s16 CondorCanFight(CondorUnit* unit) {
-    s32 aiType = unit->aiType;
-    s16 can = 0;
-
-    switch (aiType) {
-    case CONDOR_AI_FIGHT:
-    case CONDOR_AI_SHOOT:
-    case CONDOR_AI_REPAIR:
-    case CONDOR_AI_WORK:
-    case CONDOR_AI_ENEMY:
-        can = 1;
-        break;
-    }
-    return can;
+    return CondorIsFighter(unit);
 }
 
 // The shape of a dead unit gets redder as it goes away.

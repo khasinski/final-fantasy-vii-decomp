@@ -17,12 +17,7 @@ static inline void CondorEndFade(void) {
 }
 
 void CondorStartDarkFade(void) {
-    if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 < 81) {
-        g_CondorPhase = CONDOR_LIGHT_PAUSE;
-    } else {
-        g_CondorPhase = CONDOR_LIGHT_FULL;
-    }
-    CondorStartPhase(CONDOR_LIGHT_MENU);
+    CondorDarkenMap();
 }
 
 // Goes to the darkness behind a menu, from the full light or from the deeper darkness.

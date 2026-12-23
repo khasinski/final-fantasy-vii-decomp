@@ -139,8 +139,7 @@ s16 CondorUpdateChoice(void) {
                 if (g_CondorOrderStatus == 1 && g_CondorUnits[g_CondorCurUnit].type < 16) {
                     CondorOpenCommands();
                 } else {
-                    g_CondorNextPhase = CONDOR_LIGHT_FULL;
-                    g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
+                    CondorStartPhase(CONDOR_LIGHT_FULL);
                 }
             }
             if (g_CondorUiState == CONDOR_UI_GOAL) {

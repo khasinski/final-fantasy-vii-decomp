@@ -70,10 +70,7 @@ s16 CondorMoveProjectile(CondorUnit* unit) {
         if (unit->hp == 0) {
             unit->flags = 0;
             unit->deadTimer = 0;
-            g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL2;
-            g_CondorSoundParam1 = 0x40;
-            g_CondorSoundParam2 = 0;
-            AkaoExec();
+            CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL2);
         }
         break;
     case CONDOR_FRAME_SHELL:

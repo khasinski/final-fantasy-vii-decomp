@@ -134,23 +134,16 @@ void CondorUpdateRing(void) {
             CondorSpawnAllyUnit(g_CondorRingKinds[place]);
             CondorUpdateUnitCounts();
         } else {
-            g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
-            g_CondorSoundParam1 = 0x40;
-            g_CondorSoundParam2 = 3;
-            AkaoExec();
+            CondorPlayMenuSound(3);
         }
     }
     if (g_CondorPadPressed & PADRdown) {
-        g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
-        g_CondorSoundParam1 = 0x40;
-        g_CondorSoundParam2 = 4;
-        AkaoExec();
+        CondorPlayMenuSound(4);
         CondorClearRing();
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorUploadTextId = 12;
         }
-        g_CondorNextPhase = CONDOR_LIGHT_FULL;
-        g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
+        CondorStartPhase(CONDOR_LIGHT_FULL);
         g_CondorPauseFlag = 0;
         g_CondorSubMode = CONDOR_MODE_BATTLE;
     }

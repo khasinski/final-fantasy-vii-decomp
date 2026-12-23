@@ -63,10 +63,7 @@ void CondorShowPicture(void) {
     for (i = 0; i < 0x100; i++) {
         black[i] = 0;
     }
-    g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
-    g_CondorSoundParam1 = 0x40;
-    g_CondorSoundParam2 = 1;
-    AkaoExec();
+    CondorPlayMenuSound(1);
     CondorSetChannel(0x28, 0);
     CondorSetChannel(0x29, 0);
     CondorSetChannel(0x2A, 0);

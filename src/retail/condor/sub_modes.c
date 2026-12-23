@@ -99,12 +99,7 @@ s16 CondorUpdatePause(void) {
         if (g_CondorPhase == CONDOR_LIGHT_FULL) {
             CondorStartPhase(CONDOR_LIGHT_FULL);
         } else {
-            if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
-                g_CondorPhase = CONDOR_LIGHT_FULL;
-            } else {
-                g_CondorPhase = CONDOR_LIGHT_PAUSE;
-            }
-            CondorStartPhase(CONDOR_LIGHT_MENU);
+            CondorDarkenMap();
         }
         CondorUpdateUnitCounts();
         CondorClearSelection();
