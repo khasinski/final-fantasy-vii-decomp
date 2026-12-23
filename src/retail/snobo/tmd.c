@@ -1,4 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "snow.h"
 #include "tmd.h"
 #include <inline_o.h>
 
@@ -55,7 +56,7 @@ void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf) {
     SnowTmdQueueItem* item;
     s32 count;
 
-    ctx = (SnowTmdCtx*)0x1F800000;
+    ctx = (SnowTmdCtx*)SNOW_SCRATCH;
     gte_SetFarColor(0xFF, 0xFF, 0xFF);
     item = g_SnowTmdQueue;
     count = g_SnowTmdQueueCount;

@@ -12,13 +12,13 @@
 #define SNOW_PROP_AFTER_HIT SnowPropHitState
 #endif
 
-#ifdef SNOW_SECOND_COURSE
-extern u16 g_SnowBalloonScore;
-#endif
 u16 g_SnowBalloonPoints[6] = {1, 3, 5};
 
-void SnowSpawnBonusRing(void);
-void SnowSpawnBonusStars(void);
+#ifdef SNOW_SECOND_COURSE
+// Both take a section, which the original leaves out here. They stay in any section.
+void SnowSpawnBonusRing();
+void SnowSpawnBonusStars();
+#endif
 void SNOW_PROP_AFTER_HIT(SnowProp* prop);
 void SnowPropFloat(SnowProp* prop);
 void SnowPropSink(SnowProp* prop);

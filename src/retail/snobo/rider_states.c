@@ -45,12 +45,13 @@ extern s16 g_SnowOffsets[][3];
 #define SNOW_TUMBLE_SPEED(speed) ((speed) >> 1)
 #endif
 
+extern u8 g_SnowCrashVariant; // how the rider lies after a crash
+#ifdef SNOW_SECOND_COURSE
+// A plain halfword elsewhere. SnowStateTurnToStop reads it like the member of a structure.
 typedef struct {
     s16 value;
 } SnowYaw;
 
-extern u8 g_SnowCrashVariant; // how the rider lies after a crash
-#ifdef SNOW_SECOND_COURSE
 extern SnowYaw g_SnowSegYaw;
 #endif
 
@@ -60,7 +61,6 @@ void SnowSteerRider(SnowRider* rider, s32 steer, SnowRiderWork* work);
 void SnowUpdateSpin(SnowRider* rider, SnowRiderWork* work);
 void SnowApplyBrake(SnowRider* rider);
 void SnowBlendPose(void* from, void* to, void* offsetFrom, void* offsetTo, s32 weight);
-s16 SnowStepAngle(s32 target, s32 current, s32 step);
 s32 rand(void);
 
 // Plays the script of the rider, who stands up first.
@@ -400,7 +400,7 @@ void SnowStateDown(SnowRider* rider, s32 init) {
         g_SnowBranch = g_SnowCrashVariant;
         rider->velocityX = 0;
         rider->velocityZ = 0;
-        rider->flags |= SNOW_RIDER_STOPPED;
+        rider->flags |= SNOW_FLAG_STOPPED;
     }
 
     SnowRunScript();
@@ -410,11 +410,11 @@ void SnowStateDown(SnowRider* rider, s32 init) {
     }
 }
 
-void SnowStateHold(SnowRider* rider, s32 init) {
+void SnowStateRise(SnowRider* rider, s32 init) {
     if (init) {
         rider->velocityZ = 0;
         rider->velocityX = 0;
-        rider->flags |= SNOW_RIDER_STOPPED;
+        rider->flags |= SNOW_FLAG_STOPPED;
     }
     g_SnowBranch = (g_SnowButtons / SNOW_PAD_UP) & 1;
     SnowRunScript();
@@ -560,7 +560,7 @@ void SnowStateReady(SnowRider* rider) {
 #ifdef SNOW_SECOND_COURSE
 void SnowStateStopped(SnowRider* rider) {
     SnowRunScript();
-    rider->flags |= SNOW_RIDER_STOPPED;
+    rider->flags |= SNOW_FLAG_STOPPED;
 }
 
 // Brakes while turning, until the rider looks back up the course.
@@ -585,7 +585,7 @@ void SnowStateTurnToStop(SnowRider* rider, s32 init) {
             g_SnowBranch = 1;
             rider->velocityZ = 0;
             rider->velocityX = 0;
-            rider->flags |= SNOW_RIDER_STOPPED;
+            rider->flags |= SNOW_FLAG_STOPPED;
         }
     }
     SnowRunScript();
@@ -632,13 +632,13 @@ void SnowStartFall(void) {
     s32 speed;
 
     g_SnowRider.state.value = SNOW_STATE_FALL;
-    speed = g_SnowRider.velocity;
+    speed = g_SnowRider.velocityY;
     if (speed < 0) {
         speed = -speed;
     }
     if (speed <= 0x3FFFF) {
         speed = 0x40000;
     }
-    g_SnowRider.velocity = speed;
+    g_SnowRider.velocityY = speed;
     SnowPlaySfx(2, SNOW_SFX_10C, 0);
 }

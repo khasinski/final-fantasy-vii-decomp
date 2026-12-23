@@ -21,10 +21,8 @@
 #define SNOW_SFX_FINISH 0x1B9
 
 #ifdef RETAIL_JP
-#define SNOW_GHOST_FRAMES 0x2220
 #define SNOW_KEEPS_GHOST() (!g_SnowFinish.newRank || !g_SnowGhosts[g_SnowCourseIdx].valid)
 #else
-#define SNOW_GHOST_FRAMES 0x1BB0
 #define SNOW_KEEPS_GHOST() (g_SnowRunTime.value < g_SnowGhosts[g_SnowCourseIdx].time.value)
 #define SnowDrawFinishMenu(choice) SnowDrawMenu(SNOW_MENU_FINISH, choice)
 #endif
@@ -36,7 +34,7 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
 void SnowDrawFinishMenu(s16 choice);
 #endif
 void SnowDrawCoursePicture(s32 rank);
-void SnowDrawFadeToBlack(s32 level, u_long* ot); // to black
+void SnowDrawFadeToBlack(s32 level, u_long* ot);
 void SnowRunFrameReplay(void);
 void SnowStartFadeOut(void);
 void SnowSaveGhost(void);

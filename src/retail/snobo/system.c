@@ -4,12 +4,6 @@
 #include "tmd.h"
 
 #define SNOW_TEXTURE_BUFFER 0x80120000
-#ifdef SNOW_SECOND_COURSE
-#define SNOW_SOUND_BUFFER 0x801F8000
-#else
-#define SNOW_SOUND_BUFFER 0x801FC000
-#endif
-
 #define SNOW_OT_SIZE 0x1000
 
 extern u32 g_SnowPrevButtons;

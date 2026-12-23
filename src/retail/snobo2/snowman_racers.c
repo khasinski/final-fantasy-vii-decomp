@@ -91,7 +91,8 @@ void SnowAmbusherAim(SnowProp* prop) {
         part->init.update = SnowAmbusherSnowball;
         part->init.hitRadius = 0xC0;
         part->init.hitAbove = 0x40;
-        part->init.hitState[0] = part->init.hitState[1] = part->init.hitState[2] = part->init.hitState[3] = 12;
+        part->init.hitState[0] = part->init.hitState[1] = part->init.hitState[2] = part->init.hitState[3] =
+            SNOW_STATE_CRASH_BACK;
         part->velX = (g_SnowRider.position.vx - part->init.pos.x) >> 4;
         part->velZ = (g_SnowRider.position.vz - part->init.pos.z) >> 4;
 
@@ -222,7 +223,7 @@ void SnowThrownRacerFly(SnowProp* prop) {
         prop->init.subModel = 0xDA;
         prop->init.hitRadius = 0x40;
         prop->init.hitAbove = prop->init.hitBelow = 0x40;
-        prop->init.hitState[2] = prop->init.hitState[3] = 10;
+        prop->init.hitState[2] = prop->init.hitState[3] = SNOW_STATE_CRASH;
         prop->init.pos.y = ground;
         prop->init.rot.vx = 0;
         prop->init.rot.vy = 0;

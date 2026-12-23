@@ -32,11 +32,16 @@ enum {
     SNOW_STATE_READY,
     SNOW_STATE_TURN_LEFT,
     SNOW_STATE_TURN_RIGHT,
-    SNOW_STATE_CROUCH = 22,
+    SNOW_STATE_RISE_1, // three ways to get up after a fast crash, each with a gesture first
+    SNOW_STATE_RISE_2,
+    SNOW_STATE_RISE_3,
+    SNOW_STATE_CROUCH,
     SNOW_STATE_SPIN_LEFT,
     SNOW_STATE_SPIN_RIGHT,
+    SNOW_STATE_RISE, // at once, after a slow crash
+    SNOW_STATE_THROWN, // a jump that ends in a crash, which nothing enters
     // After the goal of the second course.
-    SNOW_STATE_CHEER = 27,
+    SNOW_STATE_CHEER,
     SNOW_STATE_TURN_TO_STOP,
     SNOW_STATE_SAD,
     SNOW_STATE_GLAD,
@@ -46,7 +51,7 @@ enum {
 
 enum { SNOW_RIDER_CLOUD, SNOW_RIDER_TIFA, SNOW_RIDER_CID, SNOW_RIDER_COUNT };
 
-#define SNOW_RIDER_STOPPED 1
+#define SNOW_FLAG_STOPPED 1 // the rider does not move
 
 // Sounds with a use that is clear.
 enum {
@@ -62,7 +67,7 @@ enum {
 #define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
 
 typedef struct {
-    /* 0x00 */ s32 flags; // SNOW_RIDER_*
+    /* 0x00 */ s32 flags; // SNOW_FLAG_*, cleared when the state changes
     /* 0x04 */ s16 drift;
     /* 0x06 */ s16 spin;
     /* 0x08 */ s16 spinTicks;
@@ -78,7 +83,7 @@ typedef struct {
     /* 0x20 */ s32 pad20;
     /* 0x24 */ VECTOR position;
     /* 0x34 */ s32 velocityX;
-    /* 0x38 */ s32 velocity;
+    /* 0x38 */ s32 velocityY;
     /* 0x3C */ s32 velocityZ;
     /* 0x40 */ s32 gravity;
     /* 0x44 */ VECTOR direction;
@@ -108,7 +113,7 @@ typedef struct {
     /* 0x06 */ u8 pad06[2];
     /* 0x08 */ u8* tiles;
     /* 0x0C */ u8* flags;
-    /* 0x10 */ u8* sections;
+    /* 0x10 */ u8* tilesAhead; // how many tiles to draw beyond the current one
     /* 0x14 */ s32* models; // up to four model numbers a segment
     /* 0x18 */ s16* headings;
     /* 0x1C */ SnowPoint* points;
@@ -134,13 +139,15 @@ typedef struct {
 #define SNOW_PAD_DOWN 0x4000
 #define SNOW_PAD_LEFT 0x8000
 
+// Work areas of the functions that move and draw, and the top of the stack while the longest of them run.
 #define SNOW_SCRATCH ((void*)0x1F800000)
+#define SNOW_SCRATCH_STACK 0x1F8003FC
 
-// Where the music is loaded.
+// Where the music and the sound of the wind are loaded.
 #ifdef SNOW_SECOND_COURSE
-#define SNOW_BGM_BASE 0x801F8000
+#define SNOW_SOUND_BUFFER 0x801F8000
 #else
-#define SNOW_BGM_BASE 0x801FC000
+#define SNOW_SOUND_BUFFER 0x801FC000
 #endif
 
 typedef u8 SnowCommand[4];
@@ -226,10 +233,11 @@ void SnowInitHud(void);
 void SnowLoadModels(void);
 void SnowReadPad(void);
 void SnowStartRun(s32 courseId, s32 segment, s32 state);
-void SnowMainTitle(void);
 
 // The run.
-extern s16 g_SnowBalloonCount;
+extern s16 g_SnowBalloonCount; // points of the balloons on the first course
+extern s16 g_SnowBalloonScore; // the same for the total, and on the second course while riding
+extern u16 g_SnowSpeedDigits;  // km/h for the display, with a decimal digit in every four bits
 extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
 extern s16 g_SnowGhostStyle; // the ghost to race, or whether to show one at all
 extern s16 g_SnowRunScored;
@@ -255,6 +263,7 @@ extern u8 g_SnowSurfaceType;
 extern u8 g_SnowTriggerEnabled[4];
 s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void SnowMoveRider(void);
+s16 SnowStepAngle(s32 target, s32 current, s32 limit); // at most the limit nearer to the target
 void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles);
 void SnowResetScript(void);
 void SnowSavePosition(void);
@@ -273,12 +282,10 @@ void SnowUpdateCameraAngles(void);
 
 // The screen.
 void SnowDrawColorFade(u32 color, u_long* ot);
-void SnowDrawMenu(s32 id, s32 choice);
 void SnowDrawSky(void);
 void SnowLoadTextures(void);
 void SnowSwapBuffers(void);
 void SnowSwapDrawBuffers(void);
-void SnowUpdateHud(void);
 
 // The sound.
 extern s16 g_SnowSlideSound;

@@ -17,7 +17,7 @@ void SnowPlaySfx(s32 channel, s32 sound, s32 volume) {
 
 void SnowInitSound(void) {
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_BGM_BASE;
+    g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_SOUND_BUFFER;
     AkaoExec();
 
     g_AkaoCmd.opcode = AKAO_VOLUME_SET;
@@ -59,7 +59,7 @@ void SnowStartFadeOut(void) {
 
 void SnowStartAmbience(void) {
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = g_SnowAmbienceOffset + SNOW_BGM_BASE;
+    g_AkaoCmd.params[0] = g_SnowAmbienceOffset + SNOW_SOUND_BUFFER;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_VOL_SLIDE_BETWEEN_TARGETS;
     g_AkaoCmd.params[0] = 300;

@@ -54,6 +54,6 @@ typedef struct {
 
 extern SnowDrawnTile g_SnowDrawnTiles[];
 
-#define SNOW_DRAW_WORK ((SnowDrawWork*)0x1F800000)
+#define SNOW_DRAW_WORK ((SnowDrawWork*)SNOW_SCRATCH)
 
 #endif

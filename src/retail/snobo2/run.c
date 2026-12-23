@@ -17,12 +17,12 @@ void SnowRunFrameActive(void) {
     g_SnowRiderView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
     g_SnowRiderView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
 
-    SNOW_DRAW_COURSE(1, g_SnowCourse->sections[g_SnowSegment] + 1);
+    SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
 
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 
@@ -44,12 +44,12 @@ void SnowRunFrameReplay(void) {
     g_SnowReplayRiderView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
 
     SnowCalcReplayCamera(SNOW_SCRATCH);
-    SNOW_DRAW_COURSE(1, g_SnowCourse->sections[g_SnowSegment] + 1);
+    SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
 
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowReplayRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 

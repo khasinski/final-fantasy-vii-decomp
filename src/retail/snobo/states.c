@@ -79,11 +79,11 @@ void SnowMainRun(void) {
     g_SnowRunView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
     g_SnowRunView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
     g_SnowRunView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
-    SNOW_DRAW_COURSE(1, g_SnowCourse->sections[g_SnowSegment] + 1);
+    SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowRunView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
     if (g_SnowRunActive) {
@@ -130,7 +130,7 @@ void SnowMainGoal(void) {
 }
 
 void SnowMainFinish(void) {
-    g_SnowRider.velocity -= 0xC00;
+    g_SnowRider.velocityY -= 0xC00;
     if (g_SnowRider.state.bytes[0] >= SNOW_STATE_JUMP && g_SnowRider.state.bytes[0] <= SNOW_STATE_TRICK) {
         g_SnowPressedButtons = 0;
         g_SnowButtons |= SNOW_PAD_CROSS;

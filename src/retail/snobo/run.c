@@ -57,7 +57,7 @@ void SnowStepRun(s32 move, s32 draw) {
         SNOW_DRAW_COURSE(7 - (g_SnowCourseGoalSec[g_SnowCourseId] - g_SnowCurSec), 8);
     }
     SnowUpdateCameraAngles();
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 0);
     SetSp(g_SnowSavedSp);
     SnowUpdateHud();

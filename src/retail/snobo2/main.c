@@ -94,7 +94,7 @@ void MINI_Snobo2(void) {
         SnowReadPad();
         SnowSwapDrawBuffers();
         g_SnowMainState();
-        g_SnowSavedSp = SetSp(0x1F8003FC);
+        g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
         g_SnowPrim = SnowDrawTmdQueue((SnowTmdHeader*)SNOW_MODEL_BUFFER, g_SnowOt, g_SnowPrim);
         SetSp(g_SnowSavedSp);
         SnowSwapBuffers();
@@ -138,11 +138,11 @@ void SnowMainRun(void) {
     g_SnowRunView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
     g_SnowRunView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
     g_SnowRunView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
-    SNOW_DRAW_COURSE(1, g_SnowCourse->sections[g_SnowSegment] + 1);
+    SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowRunView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
     if (g_SnowRunActive) {
@@ -175,7 +175,7 @@ void SnowMainRun(void) {
         g_AkaoCmd.params[0] = 0;
         AkaoExec();
         g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-        g_AkaoCmd.params[0] = g_SnowGoalMusicOffset + SNOW_BGM_BASE;
+        g_AkaoCmd.params[0] = g_SnowGoalMusicOffset + SNOW_SOUND_BUFFER;
         AkaoExec();
     }
     SnowDrawSky();
@@ -389,10 +389,10 @@ void SnowMainGoal(void) {
     case SNOW_STATE_CROUCH:
         g_SnowRider.state.value = SNOW_STATE_TURN_TO_STOP;
         break;
-    case 19:
-    case 20:
-    case 21:
-    case 25:
+    case SNOW_STATE_RISE_1:
+    case SNOW_STATE_RISE_2:
+    case SNOW_STATE_RISE_3:
+    case SNOW_STATE_RISE:
         g_SnowRider.state.value = SNOW_STATE_STAND;
         break;
     }

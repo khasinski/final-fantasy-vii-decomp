@@ -48,7 +48,7 @@ typedef union {
 } SnowPacked;
 
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-extern u8 g_SnowFlatCourse;
+extern s16 g_SnowFlatCourse;
 #endif
 
 // The two colors of every course on the map.
@@ -69,7 +69,7 @@ s16 g_SnowFencePosts[6] = {7, 13, 21, 27, 35, 41};
 s16 g_SnowFencePosts[6] = {0, 14, 28, 13, 27, 41};
 #endif
 
-void SnowDispatchEvent(s32 id);
+void SnowDispatchEvent(); // takes a halfword, but the original passes the whole word
 void SnowUpdateProps(SnowDrawWork* work);
 
 void SnowAddVisibleProp(SnowDrawWork* work);
