@@ -3,7 +3,9 @@
 
 #include "effect.h"
 
+#ifndef TRAIL_COUNT
 #define TRAIL_COUNT 2
+#endif
 #define TRAIL_LENGTH 24
 
 typedef struct {

@@ -221,7 +221,7 @@ shield fist_launch_shield fist_shield fist_start flip
 shinra dispatch_data flip_8000 shinra
 shower dispatch flip launch sequence_shower shower shower_start
 siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva siva33 siva_forces33 siva_particles33
-sldfang geometry select variants_data world_line
+sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail
 slipl dispatch select slipl slipl_start
 slow dispatch flip_large slow slow_start
 smkball dispatch flip_large smkball smkball_start

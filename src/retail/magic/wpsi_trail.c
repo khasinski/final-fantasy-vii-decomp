@@ -1,11 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "wpsi.h"
 
+#ifndef MAGIC_TRAIL_ONLY
 void MagicProjectEdge(MagicTrailWork* work, SVECTOR* left, SVECTOR* right) {
     work->depth = RotTransPers(left, &work->points[0], &work->depthCue, &work->flag);
     RotTransPers(right, &work->points[1], &work->depthCue, &work->flag);
 }
 
+#ifndef MAGIC_EDGE_ONLY
 // Not used.
 void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* prim;
@@ -26,7 +28,10 @@ void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     prim++;
     g_MagicPrimBuffer = prim;
 }
+#endif
+#endif
 
+#ifndef MAGIC_EDGE_ONLY
 void MagicClearTrails(void) {
     s32 i;
     s32 j;
@@ -67,3 +72,4 @@ void MagicTrailPush(MagicTrail* trail, SVECTOR* point) {
     trail->read = read;
     trail->count = count;
 }
+#endif
