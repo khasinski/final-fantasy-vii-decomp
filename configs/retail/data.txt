@@ -311,6 +311,7 @@ src/retail/magic_dejon/dejon_anims.c 0x801C4EC4
 src/retail/magic_dejon/dejon_data.c 0x801C6BB0
 src/retail/magic_dethfo/dethfo_data.c 0x801B8004
 src/retail/magic_dethper/dethper_data.c 0x801B70AC
+src/retail/magic_dethper/dethper_tables.c 0x801B68A8
 src/retail/magic_dia/dia_data.c 0x801D64D4
 src/retail/magic_dia1/dia1_anims.c 0x801C6C00
 src/retail/magic_dia1/dia1_data.c 0x801C6F5C
