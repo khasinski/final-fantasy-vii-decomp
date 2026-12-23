@@ -663,11 +663,6 @@ extern SPRT g_SubClock[6];
 extern SPRT g_SubHelp;
 extern DR_MODE g_SubTextMode;
 extern SubFade g_SubFade;
-// The same as g_SubFade.tile.r0, x0 and y0. Through the structure SubMain needs one register more in the Japanese
-// version.
-extern u8 g_SubFadeRed;
-extern s16 g_SubFadeX;
-extern s16 g_SubFadeY;
 extern SPRT g_SubTextComplete[SUB_COMPLETE_LAST + 1];
 extern SPRT g_SubTextIncomplete[SUB_INCOMPLETE_LAST + 1];
 extern SPRT g_SubTextTimeLimit[SUB_TIME_LIMIT_LAST + 1];

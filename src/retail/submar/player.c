@@ -224,9 +224,10 @@ void SubMovePlayer(void) {
             if (angle != 0) {
                 angle = height / angle;
                 if (angle < 0x7FFF) {
-                    gte_mtc2(angle, 8);
+                    gte_lddp(angle);
                     gte_gpf12();
-                    gte_readflag_n(angle);
+                    gte_nop();
+                    gte_readflg(angle);
                     // Always true, but the original has the check.
                     if (((angle & 0xFFF) >> 12) == 0) {
                         gte_readmac(x, dy, dz);

@@ -189,7 +189,8 @@ void SubDrawMarkers(void) {
             gte_mtc2(xy, 0);
             color = (enemy->pos.vz >> 12) & 0xFFFF;
             gte_mtc2(color, 1);
-            gte_rtps_nop();
+            gte_rtps();
+            gte_nop();
 #ifdef RETAIL_JP
             color = SUB_CODE_LINE_F3;
             switch (state) {
