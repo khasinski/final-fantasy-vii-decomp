@@ -3,7 +3,6 @@
 
 #define LAYERS 16
 #define SEGMENTS 16
-#define SMOKE_COUNT 140
 #define ROCK_KINDS 3
 
 typedef struct {

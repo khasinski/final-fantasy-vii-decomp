@@ -21,9 +21,9 @@ typedef struct EscapeTile {
 
 extern u8 g_BattleStageHideFlags;
 
-void MagicEscapeCopyScreen(void);
-void MagicEscapeInit(void);
-void MagicEscapeTick(void);
-void MagicEscapeHideModels(void);
+void MagicCopyScreen(void);
+void MagicInitEscape(void);
+void MagicUpdateEscape(void);
+void MagicHideModels(void);
 
 #endif

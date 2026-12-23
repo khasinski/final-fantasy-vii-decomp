@@ -2,9 +2,9 @@
 #define RETAIL_MAGIC_NIGHT_H
 
 #include "effect.h"
-#define GLOW_UNK20_SIZE 68
-#define GLOW_UNK2_SIZE 80
-#define GLOW_UNK3_SIZE 4
+#define GLOW_PAD20_SIZE 68
+#define GLOW_PAD_VERTICES_SIZE 80
+#define GLOW_PAD_SHADED_SIZE 4
 #include "glow_quads.h"
 #include "trail.h"
 

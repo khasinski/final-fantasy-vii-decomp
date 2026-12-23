@@ -1,19 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "angermax.h"
 #include "weapon_model.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    u8 color[4];
-    s16 depthBias;
-    s16 pad1A[3];
-} MagicSlashEffect;
-
-extern MagicSlashEffect g_BattleEffectSlots[];
 
 // Scratchpad work area
 typedef struct {
@@ -34,8 +21,6 @@ extern MATRIX g_MagicBladeEndMatrix;
 extern ModelRenderDesc g_MagicBlade;
 extern ModelRenderDesc g_MagicBladeEnd;
 extern MATRIX* g_MagicBladeWork;
-extern s32 g_MagicCaster;
-extern void* g_BattlePrim;
 
 // The light on the ground under the tip of the weapon, flickering; startFrame tells whether it is dim.
 void MagicDrawFloor(void) {
@@ -46,7 +31,8 @@ void MagicDrawFloor(void) {
     POLY_FT4* prim;
     s32 otz;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicFloorWork->matrix);
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m,
+                                &g_MagicFloorWork->matrix);
     ApplyMatrixSV(&g_MagicFloorWork->matrix, &g_MagicTipOffset, &g_MagicFloorWork->pos);
     g_MagicFloorRotation.vy = rand() & 0x3FF;
     RotMatrixYXZ(&g_MagicFloorRotation, &g_MagicFloorMatrix);

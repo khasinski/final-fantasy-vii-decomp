@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -18,9 +16,6 @@ extern s16 g_MagicWaveDirection;
 extern s16 g_MagicSineTable[4096];
 extern u_long g_MagicTexture[];
 
-s32 BattleEffectRegister(void (*callback)(void));
-void BattlePlaySoundAtActor(); // called without a prototype
-void MagicFlipPage(void);
 void MagicUpdateWave(void);
 
 void MagicStart(s32 targetMask, s32 caster) {

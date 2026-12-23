@@ -1,6 +1,7 @@
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#ifndef MAGIC_CLOCK_H
+#define MAGIC_CLOCK_H
+
+#include "effect.h"
 
 // A face or a hand of the clock that stands in front of a target.
 typedef struct {
@@ -22,4 +23,5 @@ typedef struct {
 #define CLOCK_DESC ((ModelRenderDesc*)0x1F800000) // scratchpad
 
 extern MagicClockEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
+
+#endif

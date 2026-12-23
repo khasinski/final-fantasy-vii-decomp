@@ -1,0 +1,109 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "hades.h"
+
+#define WAVE_HEIGHT 1000
+#define WAVE_RADIUS 3000
+
+typedef struct {
+    s16 state;
+    s16 frame;
+    s16 pad04[5];
+    s16 angle;
+    s16 pad10[6];
+    s16 index;
+    s16 pad1E;
+} HadesWaveEffect;
+
+// Of the lower and of the upper edge.
+typedef struct {
+    s32 color;
+    s32 farColor;
+    s32 color2;
+    s32 farColor2;
+} HadesWaveColors;
+
+extern HadesWaveEffect g_BattleEffectSlots[];
+extern s32 g_MagicWaveAngles[2];
+extern HadesWaveColors g_MagicWaveColors;
+
+// A curtain of light that runs round the scene. Its end catches up when it stops.
+void MagicUpdateWave(void) {
+    HadesWaveEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesDrawCtx* ctx = SCRATCHPAD;
+s32 index = slot->index;    HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
+    SVECTOR* points = g_MagicRingPoints[slot->index];
+    s32 count;
+    s32 read;
+    s32 next;
+    s32 step;
+
+    ctx->rot.vx = 0;
+    ctx->rot.vy = g_MagicWaveAngles[index] + slot->angle;
+    ctx->rot.vz = 0;
+    RotMatrix(&ctx->rot, &ctx->mat);
+    if (!g_BattlePaused) {
+        ctx->v[0].vx = 0;
+        ctx->v[0].vy = 0;
+        ctx->v[0].vz = -WAVE_RADIUS;
+        ApplyMatrixSV(&ctx->mat, &ctx->v[0], &points[trail->head]);
+        MagicPushTrailPoint(trail, &points[trail->head]);
+    }
+    if (slot->frame == 0) {
+        slot->frame++;
+        return;
+    }
+    SetRotMatrix(&g_MagicWorldMat);
+    SetTransMatrix(&g_MagicWorldMat);
+    ctx->farColor = g_MagicWaveColors.farColor;
+    ctx->color = ctx->shaded = g_MagicWaveColors.color;
+    ctx->farColor2 = g_MagicWaveColors.farColor2;
+    ctx->color2 = ctx->shaded2 = g_MagicWaveColors.color2;
+    read = trail->tail;
+    count = trail->count - 1;
+    ctx->edge[0] = *trail->entries[read];
+    ctx->edge[1].vx = ctx->edge[0].vx;
+    ctx->edge[1].vy = ctx->edge[0].vy - WAVE_HEIGHT;
+    ctx->edge[1].vz = ctx->edge[0].vz;
+    MagicProjectTri(ctx, &ctx->edge[0], &ctx->edge[1], &ctx->edge[0]);
+    for (step = 1; step <= count; step++) {
+        if (read >= trail->capacity) {
+            read = 0;
+        }
+        next = read + 1;
+        if (next >= trail->capacity) {
+            next = 0;
+        }
+        ctx->prevSxy[0] = ctx->sxy[0];
+        ctx->prevSxy[1] = ctx->sxy[1];
+        ctx->prevOtz = ctx->otz;
+        ctx->prevShaded = ctx->shaded;
+        ctx->prevShaded2 = ctx->shaded2;
+        ctx->edge[0] = *trail->entries[next];
+        ctx->edge[1].vx = ctx->edge[0].vx;
+        ctx->edge[1].vy = ctx->edge[0].vy - WAVE_HEIGHT;
+        ctx->edge[1].vz = ctx->edge[0].vz;
+        MagicProjectTri(ctx, &ctx->edge[0], &ctx->edge[1], &ctx->edge[0]);
+        MagicAddWaveSegment(ctx, step, count);
+        read++;
+    }
+    if (slot->frame >= 60) {
+        slot->state = -1;
+    }
+    if (!g_BattlePaused) {
+        if (slot->frame >= 40) {
+            for (read = 0; read < 2; read++) {
+                trail->tail++;
+                if (trail->tail >= trail->capacity) {
+                    trail->tail = 0;
+                }
+                trail->count--;
+                if (trail->count < 3) {
+                    slot->state = -1;
+                    break;
+                }
+            }
+        }
+        slot->angle += 80;
+        slot->frame++;
+    }
+}

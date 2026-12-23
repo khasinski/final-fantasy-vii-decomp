@@ -3,7 +3,6 @@
 
 #define ALONG(from, size, part) ((((part) * (size)) >> 12) + (from))
 
-
 // The ground sinks in: four frames for each pose of the model, and it stays for a second.
 void MagicDrawPit(void) {
     AlexEffect* effect = CURRENT_EFFECT;

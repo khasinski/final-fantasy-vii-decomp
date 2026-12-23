@@ -20,7 +20,6 @@ typedef struct {
 
 extern MagicCosmoEffect g_BattleEffectSlots[];
 extern MagicCosmoEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 extern MATRIX g_MagicBurstBasis;
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);

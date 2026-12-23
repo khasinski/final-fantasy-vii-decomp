@@ -1,16 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    CVECTOR color;
-    s16 pad18[4];
-} MagicSlashEffect;
+#include "angermax.h"
 
 // Scratchpad work area of a projection
 typedef struct {
@@ -19,7 +8,6 @@ typedef struct {
     s32 flag;
 } MagicProjectWork;
 
-extern MagicSlashEffect g_BattleEffectSlots[];
 extern MagicProjectWork* g_MagicProjectWork;
 
 // One glowing pixel: it fades within five frames while it slows down and drops.

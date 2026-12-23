@@ -3,11 +3,6 @@
 
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicDustSprite;
-extern s32 g_MagicWandering;
-extern SVECTOR g_MagicDust[DUST_COUNT];
-extern SVECTOR g_MagicWindPos;
-
-void MagicStart(s32 targets);
 
 void MagicStartWhirlwind(s32 targets) {
     g_MagicWandering = 0;

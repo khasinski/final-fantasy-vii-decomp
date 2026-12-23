@@ -1,11 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "geki2.h"
 
-extern VECTOR g_MagicDomeScale;
-extern ModelRenderDesc g_MagicDome;
-extern u_long* g_MagicDomeModels[4];
-extern SpriteRenderDesc g_MagicDust;
-
 // Two layers of the same dome, one picture apart.
 void MagicDrawDome(void) {
     MATRIX matrix;

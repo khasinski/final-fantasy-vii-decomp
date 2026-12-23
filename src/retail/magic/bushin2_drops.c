@@ -9,15 +9,15 @@ void MagicUpdateDrops(void) {
     MagicDrop* drop = g_MagicDrops;
 
     for (g_MagicDropIndex = 0; g_MagicDropIndex < DROP_COUNT; g_MagicDropIndex++, drop++) {
-        if (drop->state == 1) {
+        if (drop->startFrame == 1) {
             MagicDrawDrop();
-            if (drop->state == EFFECT_DONE) {
+            if (drop->startFrame == EFFECT_DONE) {
                 drop->frame = 0;
-                drop->state = 0;
+                drop->startFrame = 0;
             }
         }
     }
     if (g_MagicDone == 1) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }

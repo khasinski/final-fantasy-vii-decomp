@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "death.h"
 
-#define DEATH_BLADE_BONE 6
 #define FIXED_MUL(a, b) (((a) * (b)) >> 12)
 
 typedef struct {
@@ -9,11 +8,8 @@ typedef struct {
     SVECTOR tip;
 } MagicDeathArc;
 
-extern SVECTOR g_MagicDeathGrip;
-extern SVECTOR g_MagicDeathPos;
 extern MagicDeathArc g_MagicDeathArcs[];
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicAddDeathRibbon(MagicDeathTrail* trail, s32 color, s32 lastColor);
 void MagicProjectDeathPoints(MagicDeathTrail* trail, SVECTOR* grip, SVECTOR* tip);

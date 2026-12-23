@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "esna.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
@@ -18,8 +18,6 @@ typedef struct {
 
 extern MagicSparkleEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicDirection;
-extern s32 g_MagicSparkleCount;
-extern s32 g_MagicTargetCount;
 extern BattleSpriteDesc g_MagicSparkle;
 
 // It turns upwards as it slows down.

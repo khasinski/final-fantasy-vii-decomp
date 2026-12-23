@@ -19,8 +19,8 @@ void MagicAddStar(void) {
             g_MagicStars[i].pos.vy = rand() % 3000 - STAR_TOP;
             g_MagicStars[i].pos.vz = 12000;
 #ifdef RETAIL_JP
-            g_MagicStars[i].speed = 0;
-            g_MagicStars[i].lifetime = 20;
+            g_MagicStars[i].velocityX = 0;
+            g_MagicStars[i].velocityY = 20;
 #endif
             return;
         }

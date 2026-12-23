@@ -3,7 +3,7 @@
 
 extern s16 g_MagicSines[1025]; // a quarter of the circle
 
-s32 MagicSin(s16 angle) {
+s32 MagicSine(s16 angle) {
     s32 sine;
 
     angle &= 0xFFF;
@@ -23,7 +23,7 @@ s32 MagicSin(s16 angle) {
     return sine;
 }
 
-s32 MagicCos(s16 angle) {
+s32 MagicCosine(s16 angle) {
     s32 cosine;
 
     angle &= 0xFFF;
@@ -45,12 +45,12 @@ s32 MagicCos(s16 angle) {
 
 // Rotation around the three axes, then a scale for each column.
 void MagicRotateScale(s16* angles, MATRIX* matrix, VECTOR* scale) {
-    s32 cosX = MagicCos(angles[0]);
-    s32 cosY = MagicCos(angles[1]);
-    s32 cosZ = MagicCos(angles[2]);
-    s32 sinX = MagicSin(angles[0]);
-    s32 sinY = MagicSin(angles[1]);
-    s32 sinZ = MagicSin(angles[2]);
+    s32 cosX = MagicCosine(angles[0]);
+    s32 cosY = MagicCosine(angles[1]);
+    s32 cosZ = MagicCosine(angles[2]);
+    s32 sinX = MagicSine(angles[0]);
+    s32 sinY = MagicSine(angles[1]);
+    s32 sinZ = MagicSine(angles[2]);
     s32 m00 = (((cosZ * cosY) >> 12) * scale->vx) >> 12;
     s32 m10 = ((((sinZ * cosX) >> 12) - ((((cosZ * -sinY) >> 12) * sinX) >> 12)) * scale->vx) >> 12;
     s32 m20 = ((((sinZ * sinX) >> 12) + ((((cosZ * -sinY) >> 12) * cosX) >> 12)) * scale->vx) >> 12;

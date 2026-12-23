@@ -33,7 +33,7 @@ extern SVECTOR g_MagicPillarRotation;
 extern VECTOR g_MagicPillarSize;
 extern ModelRenderDesc g_MagicPillar;
 
-void BattleEnqueueLoadImage(RECT* rect, void* data);
+void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 
 // Lies on the ground, its colours going round.
 void MagicDrawGround(void) {

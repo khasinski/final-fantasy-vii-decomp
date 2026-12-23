@@ -1,23 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "elevator.h"
 
-typedef struct {
-    s16 life;
-    s16 pad2[17];
-} MagicSplinter;
-
-#define SPLINTER_COUNT 600
-#define VOLLEY_FRAMES 45
 #define GUN_Z -4500
 #define LIFT_RADIUS 3000
 #define MUZZLES g_BattleModels[4].boneTransforms
-
-extern SVECTOR g_MagicLiftCenter;
-extern MagicSplinter g_MagicSplinters[SPLINTER_COUNT];
-extern SVECTOR g_MagicGunPos;
-extern s32 g_MagicWallDistance;
-extern s32 g_MagicGunX;
-extern s32 g_MagicGunZ;
 
 void BattleSpawnSpriteEffect(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
 void MagicUpdateSplinters(void);

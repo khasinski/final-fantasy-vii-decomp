@@ -6,7 +6,7 @@ void MagicInitDrops(void) {
     s16 i;
 
     for (i = 0; i < DROP_COUNT; i++) {
-        drop->state = drop->frame = 0;
+        drop->startFrame = drop->frame = 0;
         drop++;
     }
     BattleEffectRegister(MagicUpdateDrops);
@@ -17,8 +17,8 @@ s16 MagicAllocDrop(void) {
     s16 i;
 
     for (i = 0; i < DROP_COUNT; i++, drop++) {
-        if (drop->state == 0) {
-            drop->state = 1;
+        if (drop->startFrame == 0) {
+            drop->startFrame = 1;
             return i;
         }
     }

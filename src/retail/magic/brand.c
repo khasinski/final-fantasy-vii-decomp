@@ -1,21 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-// Two crossed slashes and a stab, then the ground cracks: dust, a pillar of rings and a wave.
-typedef struct {
-    s16 startFrame; // of the attack: its target; of what is only drawn: the picture
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of a slash: its rotation
-    s16 depth;
-    s16 size;
-    s16 pad18[4];
-} MagicBrandEffect;
+#include "brand.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define BRAND_MATRIX ((MATRIX*)0x1F800000)
 
-extern MagicBrandEffect g_BattleEffectSlots[];
 extern SpriteAnim g_MagicSmokeA;
 extern u8 g_MagicSmokeFrameCount;
 extern SpriteAnim g_MagicSmokeB;

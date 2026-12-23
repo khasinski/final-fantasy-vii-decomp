@@ -1,9 +1,7 @@
 #ifndef MAGIC_GRAVIGA1_H
 #define MAGIC_GRAVIGA1_H
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 // Demi 2: sparks fly to the target, where a halo, circling sparks and streaks of
 // light close in on it.
@@ -33,12 +31,8 @@ typedef struct {
 #define STREAK_COUNT 20
 
 extern MagicGravityEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
 extern MagicStreak g_MagicStreaks[STREAK_COUNT];
 
-s32 BattleEffectRegister(void (*callback)(void));
-void BattleAddDrawModePrim(u_long* ot, u16 tpage);
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void MagicDrawStreak(MagicStreak* streak);
 
 #endif

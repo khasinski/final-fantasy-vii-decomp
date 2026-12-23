@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "catastro.h"
 
 extern s32 g_dbIndex;
 extern DB g_db[2];
 extern void* g_BattleStageFirstPart;
-extern void* g_BattlePrim;
-extern CVECTOR g_BattleStageFarColor;
 extern s16 g_BattleStageFade;
 
 extern ModelRenderDesc g_MagicStageModel;
@@ -18,7 +16,7 @@ extern u16 g_MagicDrawOffsetPos[2];
 
 extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
-void MagicRenderCatastroStage(SVECTOR* pos, RECT* rect) {
+void MagicRenderStage(SVECTOR* pos, RECT* rect) {
     s32 ox;
     s32 oy;
 

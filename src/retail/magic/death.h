@@ -45,13 +45,18 @@ typedef struct {
 
 #define DEATH_TRAIL ((MagicDeathTrail*)0x1F800000)
 
+#define DEATH_BLADE_BONE 6
+
 extern MagicDeathBlade g_MagicDeathBlades[DEATH_BLADES];
 extern s32 g_MagicDeathBladeWrite;
 extern s32 g_MagicDeathBladeRead;
 extern s32 g_MagicDeathBladeCount;
+extern SVECTOR g_MagicDeathGrip;
+extern SVECTOR g_MagicDeathPos;
 
 void MagicDrawDeathTrail(MagicDeathTrail* trail, s32 step, s32 count);
 void MagicUpdateDeathTrail(s32 swinging);
 void MagicUpdateDeathFan(s32 swinging);
+s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 
 #endif

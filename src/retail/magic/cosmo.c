@@ -4,7 +4,6 @@
 extern s16 g_MagicFlashRed;
 extern s16 g_MagicFlashGreen;
 extern s16 g_MagicFlashBlue;
-extern void* g_BattlePrim;
 
 void MagicDrawFlash(void) {
     MagicCosmoEffect* effect = CURRENT_EFFECT;

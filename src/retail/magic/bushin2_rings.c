@@ -2,7 +2,7 @@
 #include "bushin2.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;
@@ -16,83 +16,83 @@ typedef struct {
 extern Bushin2RingEffect g_BattleEffectSlots[];
 
 void MagicDrawBushinRingA(void) {
-    Bushin2RingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2RingEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX local;
     MATRIX view;
     VECTOR scale;
     s32 s;
 
-    RotMatrix(&slot->rot, &local);
-    s = (slot->baseScale * slot->pct) / 100;
+    RotMatrix(&effect->rot, &local);
+    s = (effect->baseScale * effect->pct) / 100;
     scale.vx = scale.vy = scale.vz = s;
     ScaleMatrix(&local, &scale);
-    local.t[0] = slot->pos.vx;
-    local.t[1] = slot->pos.vy;
-    local.t[2] = slot->pos.vz;
+    local.t[0] = effect->pos.vx;
+    local.t[1] = effect->pos.vy;
+    local.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &local, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicRingModelA.color = slot->frame * 409;
+    g_MagicRingModelA.color = effect->frame * 409;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRingModelA, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        slot->pct += (100 - slot->pct) / slot->div;
-        if (++slot->frame == 10) {
-            slot->state = -1;
+        effect->pct += (100 - effect->pct) / effect->div;
+        if (++effect->frame == 10) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 void MagicDrawBushinRingB(void) {
-    Bushin2RingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2RingEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX local;
     MATRIX view;
     VECTOR scale;
     s32 s;
 
-    RotMatrix(&slot->rot, &local);
-    s = (slot->baseScale * slot->pct) / 150;
+    RotMatrix(&effect->rot, &local);
+    s = (effect->baseScale * effect->pct) / 150;
     scale.vx = scale.vy = scale.vz = s;
     ScaleMatrix(&local, &scale);
-    local.t[0] = slot->pos.vx;
-    local.t[1] = slot->pos.vy;
-    local.t[2] = slot->pos.vz;
+    local.t[0] = effect->pos.vx;
+    local.t[1] = effect->pos.vy;
+    local.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &local, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicRingModelB.color = slot->frame * 273;
+    g_MagicRingModelB.color = effect->frame * 273;
     g_BattlePrim = BattleModelAddPrims(&g_MagicRingModelB, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->pct += (150 - slot->pct) / slot->div;
-        if (++slot->frame == 15) {
-            slot->state = -1;
+        effect->pct += (150 - effect->pct) / effect->div;
+        if (++effect->frame == 15) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 void MagicDrawBushinBeam(void) {
-    Bushin2RingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2RingEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX local;
     MATRIX view;
 
-    BattleMatrixFromDirection(&slot->rot, &local);
-    g_MagicBeamScale.vz = (rsin(slot->frame * 204) * slot->baseScale) >> 12;
+    BattleMatrixFromDirection(&effect->rot, &local);
+    g_MagicBeamScale.vz = (rsin(effect->frame * 204) * effect->baseScale) >> 12;
     ScaleMatrix(&local, &g_MagicBeamScale);
-    local.t[0] = slot->pos.vx;
-    local.t[1] = slot->pos.vy;
-    local.t[2] = slot->pos.vz;
+    local.t[0] = effect->pos.vx;
+    local.t[1] = effect->pos.vy;
+    local.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &local, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeamModel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        slot->pos.vx += slot->rot.vx;
-        slot->pos.vy += slot->rot.vy;
-        slot->pos.vz += slot->rot.vz;
-        if (++slot->frame == 10) {
-            slot->state = -1;
+        effect->pos.vx += effect->rot.vx;
+        effect->pos.vy += effect->rot.vy;
+        effect->pos.vz += effect->rot.vz;
+        if (++effect->frame == 10) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

@@ -5,7 +5,6 @@ extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[5];
 extern SpriteRenderDesc g_MagicBolt;
 extern s16 g_MagicBoltOrder[48];
-extern void* g_BattlePrim;
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
