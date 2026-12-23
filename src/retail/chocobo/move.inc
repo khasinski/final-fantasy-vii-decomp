@@ -1,14 +1,12 @@
-//! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
-// USA 0x800A500C, 6344 bytes. Draft: 28 instructions differ in three places.
-#ifndef RETAIL_JP
 #include <game.h>
 #include <libgte.h>
-#include "../../../src/retail/chocobo/chocobo_retail.h"
+#include "chocobo_retail.h"
 
 // A value between the two sides of a segment; the lane is the share of the first side, 256 is all of it.
 #define LANE(segment, axis) \
     ((g_ChocoboSegments[segment].p0.axis * c->laneWeight + g_ChocoboSegments[segment].p1.axis * lane) / 256)
 
+// The original expands this as an inline function; the usual macro gives other code.
 static inline s32 Abs(s32 x) {
     if (x < 0) {
         return -x;
@@ -16,9 +14,21 @@ static inline s32 Abs(s32 x) {
     return x;
 }
 
-extern ChocoboTrackSegment* g_ChocoboSegmentsP;
-#define LANEP(segment, axis) \
-    ((g_ChocoboSegmentsP[segment].p0.axis * c->laneWeight + g_ChocoboSegmentsP[segment].p1.axis * lane) / 256)
+// The point where the racer enters the next segment and the point one segment further, both on its lane.
+static inline void FindWayPoints(Chocobo* c, VECTOR* ahead) {
+    s32 n;
+    s32 lane;
+
+    lane = 256 - c->laneWeight;
+    n = c->nextSegment;
+    c->next.vx = LANE(n, vx);
+    c->next.vy = LANE(n, vy);
+    c->next.vz = LANE(n, vz);
+    n = (c->nextSegment + 1) % g_ChocoboSegCount;
+    ahead->vx = LANE(n, vx);
+    ahead->vy = LANE(n, vy);
+    ahead->vz = LANE(n, vz);
+}
 
 // Drives one racer along the course: next segment, lane, speed, place at the finish and new position.
 void ChocoboMoveRacer(s16 id) {
@@ -35,6 +45,7 @@ void ChocoboMoveRacer(s16 id) {
     s32 k;
     s32 lane;
     s32 speed;
+    s32 height;
 
     c = &g_ChocoboRacers[id];
     if (c->finished) {
@@ -247,12 +258,11 @@ void ChocoboMoveRacer(s16 id) {
                 if (k == id) {
                     continue;
                 }
-                other = &g_ChocoboRacers[k];
+                // An index would let the compiler keep the address of the table outside of the loop.
+                other = (Chocobo*)(k * sizeof(Chocobo) + (u32)g_ChocoboRacers);
                 j = c->segment - other->segment;
-                
                 if (Abs(j) < 20) {
                     j = c->laneWeight - other->laneWeight;
-                    
                     if ((Abs(j) < 16 && !(rand() & 0x1F)) || c->finished) {
                         i += ((rand() & 7) - 3) * 16;
                     }
@@ -292,17 +302,7 @@ void ChocoboMoveRacer(s16 id) {
             c->laneWeight = 48;
         }
 
-{ s32 n; s32 lane;
-        lane = 256 - c->laneWeight;
-        n = c->nextSegment;
-        c->next.vx = LANEP(n, vx);
-        c->next.vy = LANEP(n, vy);
-        c->next.vz = LANEP(n, vz);
-        n = (c->nextSegment + 1) % g_ChocoboSegCount;
-        ahead.vx = LANEP(n, vx);
-        ahead.vy = LANEP(n, vy);
-        ahead.vz = LANEP(n, vz);
-        }
+        FindWayPoints(c, &ahead);
         dir.vx = ahead.vx - c->pos.vx;
         dir.vy = 0;
         dir.vz = ahead.vz - c->pos.vz;
@@ -345,9 +345,9 @@ void ChocoboMoveRacer(s16 id) {
         c->next.vy = c->prevPos.vy;
         c->next.vz = c->prevPos.vz;
         i = 1;
-        for (k = 0; k < NUM_CHOCOBO; k++) {
-            if (g_ChocoboRacers[k].finishPlace >= i) {
-                i = g_ChocoboRacers[k].finishPlace + 1;
+        for (j = 0; j < NUM_CHOCOBO; j++) {
+            if (g_ChocoboRacers[j].finishPlace >= i) {
+                i = g_ChocoboRacers[j].finishPlace + 1;
             }
         }
         c->finishPlace = i;
@@ -390,7 +390,7 @@ void ChocoboMoveRacer(s16 id) {
         c->fraction.vz &= 0x80000FFF;
     }
 
-    // The i of the plane of the segment under the racer.
+    // The height of the plane of the segment under the racer.
     edge.vx = g_ChocoboSegments[c->nextSegment].p1.vx - g_ChocoboSegments[c->nextSegment].p0.vx;
     edge.vy = g_ChocoboSegments[c->nextSegment].p1.vy - g_ChocoboSegments[c->nextSegment].p0.vy;
     edge.vz = g_ChocoboSegments[c->nextSegment].p1.vz - g_ChocoboSegments[c->nextSegment].p0.vz;
@@ -400,13 +400,14 @@ void ChocoboMoveRacer(s16 id) {
     OuterProduct12(&rel, &edge, &normal);
     if (normal.vy) {
         i = ((g_ChocoboSegments[c->segment].p0.vx - c->pos.vx) * normal.vx +
-                  (g_ChocoboSegments[c->segment].p0.vz - c->pos.vz) * normal.vz +
-                  normal.vy * g_ChocoboSegments[c->segment].p0.vy) / normal.vy;
+             (g_ChocoboSegments[c->segment].p0.vz - c->pos.vz) * normal.vz +
+             normal.vy * g_ChocoboSegments[c->segment].p0.vy) / normal.vy;
     } else {
         i = c->pos.vy;
     }
-    c->smoothPos.vy = c->pos.vy = (c->smoothPos.vy + i) / 2;
+    height = (c->smoothPos.vy + i) / 2;
+    c->pos.vy = height;
+    c->smoothPos.vy = height;
 }
 
 #undef LANE
-#endif
