@@ -888,10 +888,9 @@
         "SetShadeTex": "0x8004673c",
         "SetSprt16": "0x80046818",
         "SetTransMatrix": "0x8003b3e8",
-        "g_FieldArrowFrame": "0x80114484",
+        "g_FieldArrowTick": "0x80114484",
         "g_FieldState": "0x8009aac0",
-        "g_FieldTriggers": "0x800715a8",
-        "g_FieldArrowTick": "0x80114484"
+        "g_FieldTriggers": "0x800715a8"
       }
     },
     "src/retail/field/field_loop.c": {

@@ -1129,6 +1129,7 @@
     "src/retail/field/field_main.c": {
       "size": 3972,
       "addresses": {
+        ".data": "0x800d9d80",
         ".rodata": "0x800a0000",
         ".text": "0x800a1330",
         "AkaoExec": "0x8002d8d8",
@@ -1176,7 +1177,6 @@
         "g_FieldEncountersP": "0x8009acf4",
         "g_FieldEntity": "0x80073e5c",
         "g_FieldEventReinit": "0x8007d378",
-        "g_FieldFileInfo": "0x800d9d88",
         "g_FieldLines": "0x8007cf44",
         "g_FieldModelLoaderData": "0x80081d14",
         "g_FieldModelLoaderHeader": "0x8007cf08",
@@ -1199,8 +1199,7 @@
         "g_RenderBufferIndex": "0x80074da4",
         "g_SceneDrawEnvs": "0x8011342c",
         "g_VSyncFlag": "0x8007cf00",
-        "g_VSyncRenderMode": "0x8009456c",
-        "g_WorldModuleFile": "0x800d9d80"
+        "g_VSyncRenderMode": "0x8009456c"
       }
     },
     "src/retail/field/field_opcodes.c": {
@@ -39207,6 +39206,17 @@
         "symbols": {
           ".text": "0x800a1330"
         }
+      },
+      {
+        "section": ".data",
+        "address": "0x800d9d80",
+        "objects": [
+          [
+            0,
+            8
+          ]
+        ],
+        "symbols": {}
       }
     ],
     "src/retail/field/field_opcodes.c": [
@@ -41835,27 +41845,6 @@
         "symbols": {}
       }
     ],
-    "src/retail/brom/brom.c": [
-      {
-        "section": ".data",
-        "address": "0x800a06b8",
-        "objects": [
-          [
-            0,
-            8
-          ],
-          [
-            8,
-            8
-          ],
-          [
-            16,
-            8
-          ]
-        ],
-        "symbols": {}
-      }
-    ],
     "src/retail/main/yamada_jp.c": [
       {
         "section": ".data",
@@ -42459,19 +42448,6 @@
           "KawaiSetPartAttribute": "0x800b65f8",
           "KawaiSetSplashToPktsBelowLvl": "0x800b5dd8"
         }
-      }
-    ],
-    "src/PREVIEWS/overlays/field/field_main.c": [
-      {
-        "section": ".data",
-        "address": "0x800d9d80",
-        "objects": [
-          [
-            0,
-            8
-          ]
-        ],
-        "symbols": {}
       }
     ],
     "src/PREVIEWS/overlays/field/field_model.c": [
