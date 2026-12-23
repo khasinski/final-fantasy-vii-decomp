@@ -4,16 +4,7 @@
 
 #define BRIDGE_HEIGHT 20000 // of the point the bridge hangs from
 #define BRIDGE_LENGTH 3500
-#define NUM_BRIDGE_VERTICES 12
 #define CHUNK_VERTICES ((SVECTOR*)0x1F800000) // of the chunk that is being drawn
-
-typedef struct {
-    /* 0x0 */ s16 x;
-    /* 0x2 */ s16 z;
-    /* 0x4 */ s16 angle;
-    /* 0x6 */ s16 swing;
-    /* 0x8 */ s8 vertices[NUM_BRIDGE_VERTICES]; // -1 ends the list
-} WorldBridge;                                  // size: 0x14
 
 extern s32 g_WorldBridgeTime;
 extern s32 g_WorldBridgePushX; // moves the player along with the bridge
