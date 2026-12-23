@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_trail.h"
 
-extern TifaTrailEffect g_BattleEffectSlots[];
-
 void MagicDrawSweepTrail(void) {
     TifaDrawCtx* ctx = TIFA_CTX;
-    TifaTrailEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TifaTrailEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].trail;
     MagicTrail* middle = &g_MagicTrails[effect->trail];
     MagicTrail* left = &g_MagicTrails[effect->trail + 1];
     MagicTrail* right = &g_MagicTrails[effect->trail + 2];
@@ -82,4 +80,64 @@ void MagicDrawSweepTrail(void) {
         }
         effect->frame++;
     }
+}
+
+// Beat Rush: three punches, the first and the last with a trail.
+void MagicUpdateBeatRush(void) {
+    TifaDrawCtx* ctx;
+    TifaHitEffect* effect;
+    TifaEffect* added;
+    s32 scale;
+    s32 value;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    effect = &g_BattleEffectSlots[g_BattleEffectCursor].hit;
+    ctx = TIFA_CTX;
+    if (effect->frame == 5 || effect->frame == 9 || effect->frame == 12) {
+        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitBurstA)];
+        ctx->center.vx = 0;
+        ctx->center.vy = 0;
+        ctx->center.vz = -300;
+        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[32].m, &ctx->center, &added->hit.pos);
+        added->hit.pos.vx += rand() % 100 - 50;
+        added->hit.pos.vy += rand() % 100 - 50;
+        added->hit.pos.vz += rand() % 100 - 50;
+        scale = 0x1400;
+        if (effect->frame == 12) {
+            value = rand() % 1536 + 0x1000;
+        } else {
+            value = rand() % 2048 + 0xA00;
+        }
+        added->hit.scale = (scale * value) >> 12;
+        added->hit.palette = 2;
+        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&added->hit.pos), 0x15B);
+    }
+    if (effect->frame == 1) {
+        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSweepTrail)];
+        added->trail.duration = 4;
+        added->trail.trail = g_MagicNextTrail;
+        MagicNewTrail(5);
+        MagicNewTrail(5);
+        MagicNewTrail(5);
+    }
+    if (effect->frame == 7) {
+        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSweepTrail)];
+        added->trail.duration = 6;
+        added->trail.trail = g_MagicNextTrail;
+        MagicNewTrail(7);
+        MagicNewTrail(7);
+        MagicNewTrail(7);
+    }
+    if (effect->frame == 5 || effect->frame == 12) {
+        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        if (effect->frame == 12) {
+            BattleQueueTargetImpact(effect->target);
+        }
+    }
+    if (effect->frame >= 20) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    effect->frame++;
 }

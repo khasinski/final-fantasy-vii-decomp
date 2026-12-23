@@ -57,22 +57,21 @@ void MagicDrawHitSparks(void) {
     s32 size;
     s32 value;
     s32 depth;
-    s32 color;
 
     ctx->u.disc.center = 0x523020;
     ctx->u.disc.edge = 0x100402;
     for (i = 0; i < SPARK_COUNT; i++) {
         if (SPARKS[i].active) {
             depth = BattleSetBillboardMatrix(&SPARKS[i].pos, SPARKS[i].size, -(SPARKS[i].size >> 3))->t[2];
-            color = SPARKS[i].red + ctx->u.disc.center;
+            value = SPARKS[i].red + ctx->u.disc.center;
             if (depth > 0) {
-                MagicDrawDiscFan(ctx, 8, color, ctx->u.disc.edge);
+                MagicDrawDiscFan(ctx, 8, value, ctx->u.disc.edge);
             }
             if (!g_BattlePaused) {
                 SPARKS[i].pos.vx += SPARKS[i].velocity.vx;
                 SPARKS[i].pos.vy += SPARKS[i].velocity.vy;
                 SPARKS[i].pos.vz += SPARKS[i].velocity.vz;
-                SPARKS[i].size -= SPARKS[i].frame * 2;
+                SPARKS[i].size -= (SPARKS[i].frame << 1);
                 if (SPARKS[i].frame >= effect->sparkDuration) {
                     SPARKS[i].active = 0;
                 }
@@ -142,7 +141,7 @@ void MagicDrawHitRay(void) {
     otz = RotAverage3(&g_MagicBurstPos, &tip, &corner, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, &p, &flag);
     if (otz > 0) {
         *(u32*)&prim->r0 = 0xA08080;
-        *(u32*)&prim->r1 = *(u32*)&prim->r2 = 0x40404;
+        *(u32*)&prim->r2 = *(u32*)&prim->r1 = 0x40404;
         setlen(prim, 6);
         setcode(prim, 0x32);
         addPrim(&g_cDb->ot[otz >> 2], prim);
