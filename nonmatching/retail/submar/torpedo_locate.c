@@ -1,24 +1,20 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-#include "gte.h"
-#include "submar.h"
 
-// Where the torpedo is as seen from the player: the distance, and the products of the direction
-// with the axes of the submarine for the sound.
+#include "../../../src/retail/submar/submar.h"
+#include "../../../src/retail/submar/gte.h"
+
+// NONMATCHING: only registers differ (17 lines, same size): X, the Z of the player and the second square are in
+// a2, a0 and a0 in the original, in a0, a1 and a2 here.
+// Finds how far a torpedo is from the player, and where along the axes of the player.
 void SubLocateTorpedo(SubTorpedo* torpedo) {
-    s32 sum;
-    s32 yy;
-    s32 zz;
+    s32 x, y, z;
+    s32 xx, yy, zz;
     s32 zeros;
     s32 shift;
-    s32 nx;
-    s32 ny;
-    s32 nz;
-    s32 x;
-    s32 y;
-    s32 z;
     s32 factor;
+    s32 nx, ny, nz;
     s32 row;
-    s32 value;
+    s32 dot;
 
     x = (torpedo->pos.vx - g_SubPlayer.pos.vx) >> 12;
     y = (torpedo->pos.vy - g_SubPlayer.pos.vy) >> 12;
@@ -28,44 +24,39 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     torpedo->relPos.vx = x;
     torpedo->relPos.vy = y;
     torpedo->relPos.vz = z;
-    gte_readmac(sum, yy, zz);
-    sum += yy;
-    sum += zz;
-    gte_mtc2(sum, 30);
+    gte_readmac(xx, yy, zz);
+    row = yy;
+    xx += row;
+    xx += zz;
+    gte_mtc2(xx, 30);
     gte_ldir(x, y, z);
     gte_readzeros(zeros);
     zeros = (zeros >> 1) << 1;
     shift = (31 - zeros) / 2;
-    if (zeros == 32) {
-        sum = 0;
-    }
-    if (zeros < 24) {
-        sum >>= 24 - zeros;
-    } else {
-        sum <<= zeros - 24;
-    }
-    factor = g_SubInvSqrt[sum - 64];
+    SUB_ROOT_PLACE(xx, zeros);
+    factor = g_SubInvSqrt[xx - 64];
     gte_mtc2(factor, 8);
-    sum = g_SubSqrt[sum - 64];
+    xx = g_SubSqrt[xx - 64];
     gte_gpf0_b();
-    sum = (sum << shift) >> 12;
-    torpedo->dist = sum;
+    xx = (xx << shift) >> 12;
+    torpedo->dist = xx;
     gte_readmac(nx, ny, nz);
     nx >>= shift;
     ny >>= shift;
     nz >>= shift;
+
     row = (nx & 0xFFFF) | (ny << 16);
     gte_ctc2(row, 8);
     row = (nz & 0xFFFF) | (-nx << 16);
     gte_ctc2(row, 9);
     row = (-ny & 0xFFFF) | (-nz << 16);
     gte_ctc2(row, 10);
-    __asm__ volatile("lwc2 $0,0(%0); lwc2 $1,4(%0)" : : "r"(&g_SubPlayer.dir));
-    __asm__ volatile("nop; nop; .word 0x4A4A6012");
-    __asm__ volatile("lwc2 $2,0(%0); lwc2 $3,4(%0)" : : "r"(&g_SubPlayer.right));
-    __asm__ volatile("mfc2 %0,$25" : "=r"(value));
-    __asm__ volatile(".word 0x4A4AE012");
-    torpedo->fwdDot = value;
-    __asm__ volatile("mfc2 %0,$25; nop" : "=r"(value));
-    torpedo->sideDot = value;
+    gte_ldv0(&g_SubPlayer.dir);
+    gte_llv0();
+    gte_ldv1(&g_SubPlayer.right);
+    gte_mfc2(dot, 25);
+    gte_llv1_b();
+    torpedo->fwdDot = dot;
+    __asm__ volatile("mfc2 %0,$25; nop" : "=r"(dot));
+    torpedo->sideDot = dot;
 }

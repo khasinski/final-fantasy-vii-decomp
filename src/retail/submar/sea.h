@@ -50,6 +50,7 @@ extern u32 g_SubSeaLineColor;
 extern POLY_G3 g_SubSeaPolys[2][1740];
 extern u8 g_SubSeaLines[2][0x18000];
 extern s32 g_SubSeaPolyCount;
+extern u32 g_SubSeaColors[17]; // from the crest of a wave to its foot
 extern s32 g_SubSeaLineBytes;
 
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2);

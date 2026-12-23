@@ -3,7 +3,6 @@
 
 extern s16 g_MagicPuffAngle;
 extern u_long g_MagicTexture[];
-extern void* g_BattlePrim;
 
 void MagicUpdateAttack(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;

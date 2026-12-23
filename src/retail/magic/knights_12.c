@@ -15,7 +15,6 @@ void MagicSpawnSlashRing12(s32 actor) {
     MagicSpawnSlashRing(&g_MagicRingDesc12B, &pos);
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight12(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
@@ -46,11 +45,11 @@ s32 MagicUpdateKnight12(void) {
                 knight->rot.vz = 15000;
             }
             t = (frame << 12) / 30;
-            ease = MagicEaseZero(t, -0x2F0);
+            ease = MagicEaseCamera(t, -0x2F0);
             angle = LERP(0, 0x800, ease);
             radius = 5000;
             knight->tilt.vx = knight->tilt.vz = LERP(0x400, 0, ease);
-            ease = MagicEaseZero(t, -0x2F0);
+            ease = MagicEaseCamera(t, -0x2F0);
             knight->scale = LERP(8, 0x1000, ease);
             knight->fade = 0x1000 - ease;
         } else if ((frame -= 30) < 11) {
@@ -67,24 +66,14 @@ s32 MagicUpdateKnight12(void) {
             radius = 5000;
         } else if ((frame -= 11) < 30) {
             t = (frame << 12) / 30;
-            ease = MagicEaseZero(t, -0x3F0);
+            ease = MagicEaseCamera(t, -0x3F0);
             angle = 0x800;
             radius = LERP(5000, -10000, ease);
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        RotMatrixYXZ(&g_MagicKnight12Orbit, &g_MagicKnight12Work->mat);
-        g_MagicKnight12Work->v.vx = (rcos(angle) * radius) >> 12;
-        g_MagicKnight12Work->v.vy = (rsin(angle) * radius) >> 12;
-        g_MagicKnight12Work->v.vz = 0;
-        g_MagicKnight12Work->scale.vx = g_MagicKnight12Work->scale.vz = 0x1000;
-        g_MagicKnight12Work->scale.vy = 0x800;
-        ScaleMatrix(&g_MagicKnight12Work->mat, &g_MagicKnight12Work->scale);
-        ApplyMatrixSV(&g_MagicKnight12Work->mat, &g_MagicKnight12Work->v, &g_MagicKnight12Work->v);
-        knight->pos.vx = g_MagicKnight12Work->v.vx;
-        knight->pos.vy = g_MagicKnight12Work->v.vy;
-        knight->pos.vz = g_MagicKnight12Work->v.vz + 15000;
+        PLACE_ON_ORBIT(knight, &g_MagicKnight12Orbit, g_MagicKnight12Work, angle, radius, 0x800, 15000);
         MagicStepKnightSkeleton(knight);
         effect->frame++;
     }

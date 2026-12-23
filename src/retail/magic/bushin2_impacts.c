@@ -2,7 +2,7 @@
 #include "bushin2.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
@@ -15,41 +15,41 @@ typedef struct {
 extern Bushin2ImpactEffect g_BattleEffectSlots[];
 
 void MagicDrawBushinHit(void) {
-    Bushin2ImpactEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MATRIX unused[2];
 
-    BattleSetBillboardMatrix(&slot->pos, slot->scale, 0);
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     SetFarColor(0, 0, 0);
-    g_MagicHitModel.color = slot->fade;
+    g_MagicHitModel.color = effect->fade;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHitModel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (slot->frame < 2) {
-            slot->scale += 0x2000;
+        if (effect->frame < 2) {
+            effect->scale += 0x2000;
         }
-        if (slot->frame >= 2) {
-            slot->fade += 0x2A8;
+        if (effect->frame >= 2) {
+            effect->fade += 0x2A8;
         }
-        if (++slot->frame == 8) {
-            slot->state = -1;
+        if (++effect->frame == 8) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 void MagicDrawBushinSpark(void) {
-    Bushin2ImpactEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    BattleSetBillboardMatrix(&slot->pos, slot->scale, 0);
-    g_MagicSparkDesc.frame = slot->frame;
-    g_BattlePrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_MagicSparkDesc.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->pos.vx += slot->vel.vx;
-        slot->pos.vy += slot->vel.vy;
-        slot->pos.vz += slot->vel.vz;
-        slot->vel.vx = (slot->vel.vx * 192) / 256;
-        slot->vel.vy = (slot->vel.vy * 192) / 256;
-        slot->vel.vz = (slot->vel.vz * 192) / 256;
-        if (++slot->frame == g_MagicSparkMaxFrame) {
-            slot->state = -1;
+        effect->pos.vx += effect->vel.vx;
+        effect->pos.vy += effect->vel.vy;
+        effect->pos.vz += effect->vel.vz;
+        effect->vel.vx = (effect->vel.vx * 192) / 256;
+        effect->vel.vy = (effect->vel.vy * 192) / 256;
+        effect->vel.vz = (effect->vel.vz * 192) / 256;
+        if (++effect->frame == g_MagicSparkMaxFrame) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

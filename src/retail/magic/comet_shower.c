@@ -1,19 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
-
-typedef struct {
-    s16 startFrame; // in the controller: the next entry of the hit list
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    CVECTOR rotation;
-    CVECTOR spin;
-    s16 scale;
-    s16 shape;
-} MagicCometEffect;
+#include "cometeo.h"
 
 typedef struct {
     s16 target;
@@ -21,14 +8,8 @@ typedef struct {
     s16 index;
 } MagicSequenceEvent;
 
-extern MagicCometEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
-extern s32 g_MagicCaster;
-extern SVECTOR g_MagicCenter;
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
 
-s32 BattleEffectRegister(void (*callback)(void));
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void MagicDrawComet(void);
 void MagicDrawCrater(void);
 void MagicDrawRock(void);

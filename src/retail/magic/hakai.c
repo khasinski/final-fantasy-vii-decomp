@@ -6,7 +6,6 @@
 #else
 #define BURST_DEPTH(effect) (effect)->depth
 #endif
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;

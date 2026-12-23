@@ -33,7 +33,7 @@ extern Vahamut2SkyWork* g_MagicSkyWork;
 
 // The planet drifts by in front of the stars, and darkens at the end.
 void MagicDrawPlanet(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 t;
 
@@ -63,7 +63,7 @@ void MagicDrawPlanet(void) {
                 t = 0x1000 - (frame << 12) / 42;
                 g_MagicPlanetDesc.color = (t * 0xC00) >> 12;
             } else {
-                effect->state = -1;
+                effect->state = EFFECT_DONE;
                 return;
             }
         }
@@ -93,7 +93,7 @@ void MagicDrawPlanet(void) {
 
 // The sky behind the planet: a tile, and a gradient on both sides of the horizon.
 void MagicDrawSky(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
     u32 sky;
@@ -122,7 +122,7 @@ void MagicDrawSky(void) {
                         }
                     }
                 } else {
-                    effect->state = -1;
+                    effect->state = EFFECT_DONE;
                     return;
                 }
             }

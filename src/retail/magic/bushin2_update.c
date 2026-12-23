@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 #define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
 
 #define ROUND_COUNT 15
@@ -33,18 +31,10 @@ typedef struct {
     s16 index;
 } MagicSequenceEvent;
 
-typedef struct {
-    s16 r;
-    s16 g;
-    s16 b;
-} MagicStageColor;
-
 extern Bushin2Effect g_BattleEffectSlots[];
 extern MagicActorState g_BattleActorStates[];
 extern BattleWeaponModel g_BattleWeaponModels[];
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern u8 g_BattleStageHideFlags;
-extern u8 g_BattleMenuLocked;
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
 extern s16 g_MagicFlashLevel;
@@ -106,7 +96,7 @@ void MagicDrawBurst(void) {
         g_MagicBurstFade += 0x200;
     }
     if (++effect->frame == 40) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -120,7 +110,7 @@ void MagicDrawFlash(void) {
     g_MagicFlashLevel = (rsin(effect->frame * 102) * 384) >> 12;
     g_MagicFlashLevel = g_MagicFlashLevel >= 256 ? 255 : g_MagicFlashLevel;
     if (++effect->frame == 20) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -344,6 +334,6 @@ void MagicUpdateBushin(void) {
     if (++effect->frame == 280) {
         g_MagicDone = 1;
         g_BattleMenuLocked = 0;
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }

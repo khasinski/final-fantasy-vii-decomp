@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 void MagicUpdatePillar(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
@@ -59,7 +57,7 @@ void MagicUpdatePillar(void) {
     }
 }
 
-void MagicSpawnKujataPillars(void) {
+void MagicSpawnPillars(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataEffect* child;
     s32 angle;

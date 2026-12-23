@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -45,7 +43,7 @@ void MagicDrawKnightSpark(void) {
         *(u32*)&line->r0 = 0x5A000000;
         *(u32*)&line->r1 = 0x808080;
         *(u32*)&line->r2 = 0;
-        
+
         addPrim(&g_cDb->ot[g_MagicSparkWork->otz >> 2], line);
         g_BattlePrim = line + 1;
     }

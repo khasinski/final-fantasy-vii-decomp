@@ -4,8 +4,6 @@
 // Builds the triangles of a unit from its shape, which has an offset for each kind of unit, then
 // one for each of its frames.
 
-#define CONDOR_SHAPES 0x801B0000
-
 #define CONDOR_COPY_VERT(dst, src)                                                                 \
     (dst)->vx = (src)->x;                                                                          \
     (dst)->vy = (src)->y;                                                                          \
@@ -25,7 +23,7 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     s32 i;
 
     tri = g_CondorFxMeshes[slot].tris;
-    file = (u8*)CONDOR_SHAPES;
+    file = (u8*)CONDOR_FILE;
     data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
     start = (u8*)data;
     count = *(u8*)data;
@@ -35,9 +33,9 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     shape = (CondorShapeTri*)data;
     offset += (s32)start;
     verts = (CondorFileVec*)offset;
-    g_CondorTerrainTris[slot].tris = tri;
+    g_CondorFxShapes[slot].tris = tri;
     g_CondorFxMeshes[slot].triCount = count;
-    g_CondorTerrainTris[slot].count = count;
+    g_CondorFxShapes[slot].count = count;
     for (i = 0; i < count; i++) {
         if (slot == 0) {
             poly = &tri->polys[g_CondorBufIdx];
@@ -45,9 +43,11 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
             poly->g0 = poly->b0 = poly->g1 = poly->b1 = poly->g2 = poly->b2 = 0;
         } else {
             tri->polys[0].r0 = tri->polys[0].r1 = tri->polys[0].r2 = 0x40;
-            tri->polys[0].g0 = tri->polys[0].b0 = tri->polys[0].g1 = tri->polys[0].b1 = tri->polys[0].g2 = tri->polys[0].b2 = 0;
+            tri->polys[0].g0 = tri->polys[0].b0 = tri->polys[0].g1 = tri->polys[0].b1 = tri->polys[0].g2 =
+                tri->polys[0].b2 = 0;
             tri->polys[1].r0 = tri->polys[1].r1 = tri->polys[1].r2 = 0x40;
-            tri->polys[1].g0 = tri->polys[1].b0 = tri->polys[1].g1 = tri->polys[1].b1 = tri->polys[1].g2 = tri->polys[1].b2 = 0;
+            tri->polys[1].g0 = tri->polys[1].b0 = tri->polys[1].g1 = tri->polys[1].b1 = tri->polys[1].g2 =
+                tri->polys[1].b2 = 0;
         }
         vert = &verts[shape->v0];
         CONDOR_COPY_VERT(&tri->verts[0], vert);
@@ -76,8 +76,8 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     u8 shade;
     s32 old;
 
-    index = unit->pad08;
-    file = (u8*)CONDOR_SHAPES;
+    index = unit->slot;
+    file = (u8*)CONDOR_FILE;
     data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
     tri = g_CondorUnitMeshes[index].tris;
     start = (u8*)data;

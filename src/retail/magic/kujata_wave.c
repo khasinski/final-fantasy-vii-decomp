@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // The texture is the picture of the ground that MagicDrawGroundWave took.
 void MagicInitWaveGrid(void) {
     s32 i;
@@ -73,7 +71,7 @@ void MagicShiftWaveGrid(s32 height) {
 }
 
 // A wave runs through the ground for 30 frames and leaves it in 32 more.
-void MagicKujataWave(void) {
+void MagicUpdateWave(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
     s32 i;
@@ -150,10 +148,10 @@ void MagicFloatOnWave(void) {
         }
         g_MagicFloatWork->center.vx = g_MagicFloatWork->center.vy = 0;
         g_MagicFloatWork->center.vz = -5000;
-        ApplyMatrixSV(&g_MagicStartMat, &g_MagicFloatWork->center, &g_MagicFloatWork->center);
-        g_MagicFloatWork->offset.vx = model->rootTrans.vx - (g_MagicFloatWork->center.vx + g_MagicStartMat.t[0]);
+        ApplyMatrixSV(&g_MagicPlace, &g_MagicFloatWork->center, &g_MagicFloatWork->center);
+        g_MagicFloatWork->offset.vx = model->rootTrans.vx - (g_MagicFloatWork->center.vx + g_MagicPlace.t[0]);
         g_MagicFloatWork->offset.vy = 0;
-        g_MagicFloatWork->offset.vz = model->rootTrans.vz - (g_MagicFloatWork->center.vz + g_MagicStartMat.t[2]);
+        g_MagicFloatWork->offset.vz = model->rootTrans.vz - (g_MagicFloatWork->center.vz + g_MagicPlace.t[2]);
         distance = SquareRoot0(VectorNormal(&g_MagicFloatWork->offset, &g_MagicFloatWork->offset));
         ring = distance / KUJATA_WAVE_RING_WIDTH;
         t = ((distance % KUJATA_WAVE_RING_WIDTH) << 12) / KUJATA_WAVE_RING_WIDTH;

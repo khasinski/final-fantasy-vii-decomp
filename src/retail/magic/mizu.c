@@ -19,7 +19,6 @@ typedef struct {
 #else
 #define PATH_FRAMES 20
 #endif
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 extern MagicJetEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSplash;

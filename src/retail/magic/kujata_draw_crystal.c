@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // The crystal turns into place (15 frames), stands (20) and bursts (20).
 void MagicDrawCrystal(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
@@ -15,7 +13,7 @@ void MagicDrawCrystal(void) {
     frame = slot->frame;
     if (frame < 15) {
         t = (frame << 12) / 15;
-        eased = 0x1000 - MagicEaseZero(t, -0x2FF);
+        eased = 0x1000 - MagicEaseCamera(t, -0x2FF);
         if (t < 0x800) {
             fade = 0x800 - t;
         } else {
@@ -44,7 +42,7 @@ void MagicDrawCrystal(void) {
             frame -= 20;
             if (frame < 20) {
                 t = (frame << 12) / 20;
-                eased = MagicEaseZero(t, 0x2FF);
+                eased = MagicEaseCamera(t, 0x2FF);
                 if (t < 0x800) {
                     fade = 0;
                 } else {

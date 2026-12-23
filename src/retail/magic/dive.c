@@ -19,7 +19,6 @@ extern s16 g_MagicFlashBlue;
 extern SpriteRenderDesc g_MagicDrop;
 extern SVECTOR g_MagicBurstRotation;
 extern ModelRenderDesc g_MagicBurst;
-extern void* g_BattlePrim;
 
 void MagicDrawFlash(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;

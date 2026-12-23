@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "almighty.h"
 
-extern s32 g_MagicSparkleCount;
 extern s16 g_BattleReflectTargetMask;
 
 s32 BattleCountSetBits(s32 mask);

@@ -1,21 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0StarEffect;
-
-extern Vahamut0StarEffect g_BattleEffectSlots[];
-
 #define ADD_STAR_TILE(tile, depth) (g_BattlePrim = MagicAddSpriteTile(tile, &g_cDb->ot[depth], g_BattlePrim))
 #define WRAP(value, range) (((value) % (range) + (range)) % (range))
 
 // Scrolls the starry sky with the direction of the camera: six tiles of stars that repeat
 // every 256 pixels and three nebulae that come back after 768.
 void MagicDrawStars(void) {
-    Vahamut0StarEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 scrollX;
     s32 scrollY;
     s32 x;
@@ -69,7 +61,7 @@ void MagicDrawStars(void) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 550) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

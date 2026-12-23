@@ -3,7 +3,6 @@
 
 #define TARGET_COUNT 10
 #define FLAG_VERTICES 122
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;
@@ -31,7 +30,6 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 extern u_long g_MagicTexture[];
 extern s8 g_BattleMenuLocked;
-extern void* g_BattlePrim;
 
 // A ring that shrinks on the ground under the caster.
 void MagicDrawRing(void) {

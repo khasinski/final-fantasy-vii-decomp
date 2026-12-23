@@ -14,8 +14,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicSonicEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicSonicEffect g_BattleEffectSlots[];
 
 void MagicDrawScreenWave(void);

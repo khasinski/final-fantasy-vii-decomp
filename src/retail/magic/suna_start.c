@@ -5,8 +5,6 @@ extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
 extern u_long g_MagicPuffTexture[];
 
-void MagicUpdatePollen(void);
-void MagicDrawCone(void);
 void MagicDrawSequence(void);
 
 // Blows a cone of pollen over the targets, then puffs rise from them.

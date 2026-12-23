@@ -33,7 +33,6 @@ typedef struct {
     VECTOR direction;
 } MagicDie;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define DIE_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicDiceEffect g_BattleEffectSlots[];
@@ -265,7 +264,7 @@ void MagicDrawDie(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     SVECTOR rotation;
     MATRIX matrix;
     SVECTOR hand;
@@ -333,7 +332,7 @@ void MagicBeginAnimation(void) {
     s32 i;
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].state = 0;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].state = 0;
     for (i = 0; i < DICE_COUNT; i++) {
         g_MagicDicePos[i].pad = 1;
     }

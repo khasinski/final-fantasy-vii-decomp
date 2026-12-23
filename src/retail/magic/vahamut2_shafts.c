@@ -6,7 +6,7 @@ extern Vahamut2ScaleWork* g_MagicShaftWork;
 
 // A shaft of light beside the falling dragon. Its velocity is its rotation.
 void MagicDrawShaft(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
 
@@ -23,7 +23,7 @@ void MagicDrawShaft(void) {
                 t = (frame << 12) / 10;
                 g_MagicShaftDesc.color = t;
             } else {
-                effect->state = -1;
+                effect->state = EFFECT_DONE;
                 return;
             }
         }
@@ -43,13 +43,13 @@ void MagicDrawShaft(void) {
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame + effect->state >= 70) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }
 
 void MagicSpawnShafts(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     s32 rate;
 
@@ -72,7 +72,7 @@ void MagicSpawnShafts(void) {
             rate -= 0x100;
         }
         if (++effect->frame >= 30) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }

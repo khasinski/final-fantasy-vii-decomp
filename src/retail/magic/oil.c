@@ -14,8 +14,6 @@ typedef struct {
     s16 pad1E;
 } MagicJetEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicJetEffect g_BattleEffectSlots[];
 extern MagicJetEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicSplash;
@@ -31,7 +29,6 @@ extern void* g_BattlePrim;
 
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleAddDrawModePrim(u_long* ot, u16 tpage);
 
 void MagicDrawSplash(void) {
     MagicJetEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];

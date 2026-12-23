@@ -17,7 +17,7 @@ void MagicDrawArthurFlash(void) {
     } else if ((frame -= 4) < 4) {
         g_MagicArthurFlashScale.m[0][0] = g_MagicArthurFlashScale.m[1][1] = g_MagicArthurFlashScale.m[2][2] = 0x200;
     } else if ((frame -= 4) < 15) {
-        t = MagicEaseZero((frame << 12) / 15, 0x3FF);
+        t = MagicEaseCamera((frame << 12) / 15, 0x3FF);
         g_MagicArthurFlashScale.m[0][0] = LERP(0x200, 0x1800, t);
         g_MagicArthurFlashScale.m[1][1] = g_MagicArthurFlashScale.m[2][2] = 0x200;
         if (frame == 11) {

@@ -17,7 +17,6 @@ extern KnightTrailDesc g_MagicTrail3B;
 extern KnightTurnWork* g_MagicKnight3Work;
 extern s32 g_MagicKnight3Radius;
 extern s32 g_MagicKnight3Angle;
-extern KnightModel g_MagicKnightModels[2];
 
 void MagicDrawSparkle(void);
 void MagicDrawSpinRing(void);
@@ -81,7 +80,6 @@ void MagicCastKnight3(void) {
     }
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight3(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
@@ -109,7 +107,7 @@ s32 MagicUpdateKnight3(void) {
                 knight->rot.vz = 15000;
                 knight->tilt.vy = -0x300;
             }
-            t = MagicEaseZero((frame << 12) / 15, 0x1FF);
+            t = MagicEaseCamera((frame << 12) / 15, 0x1FF);
             g_MagicKnight3Radius = LERP(8000, 6000, t);
             g_MagicKnight3Angle = LERP(0x300, 0x380, t);
             knight->scale = t;
@@ -129,11 +127,11 @@ s32 MagicUpdateKnight3(void) {
                 knight->rot.vz = 15000 - knight->pos.vz;
             }
             t = (frame << 12) / 25;
-            ease = MagicEaseZero(t, -0x3C0);
+            ease = MagicEaseCamera(t, -0x3C0);
             g_MagicKnight3Angle = LERP(0x380, 0x600, ease);
             g_MagicKnight3Radius = LERP(6000, 10000, ease);
             knight->tilt.vy = LERP(-0x400, 0, ease);
-            ease = MagicEaseZero(t, -0x4FF);
+            ease = MagicEaseCamera(t, -0x4FF);
             knight->scale = LERP(0x1000, 0, ease);
             knight->fade = ease;
         } else {

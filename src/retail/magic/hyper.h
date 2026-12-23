@@ -16,7 +16,6 @@ typedef struct {
     s16 target;
 } MagicBottleEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SHARD_COUNT 176
 #define VERTEX_COUNT 114
 #define RING_FRAMES 20
@@ -26,6 +25,7 @@ typedef struct {
 #define UPDATE_FRAMES 100
 
 extern MagicBottleEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 
 void MagicInitShards(void);
 void MagicMoveShards(void);

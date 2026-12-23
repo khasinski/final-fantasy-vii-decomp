@@ -21,7 +21,6 @@ typedef struct {
 
 #define SHAPE_VERTICES 130
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define HEIST_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicHeistEffect g_BattleEffectSlots[];

@@ -15,7 +15,6 @@ typedef struct {
     s16 pad18[4];
 } MagicFireEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define FIRE_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicFireEffect g_BattleEffectSlots[];

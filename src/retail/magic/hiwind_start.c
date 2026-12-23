@@ -2,9 +2,6 @@
 #include "hiwind.h"
 
 extern u_long g_MagicTexture[];
-extern s16 g_MagicTargets;
-extern SVECTOR g_MagicTargetPos;
-extern s8 g_BattleMenuLocked;
 
 void MagicStart(s32 targets, s32 caster) {
     MagicBombEffect* effect;

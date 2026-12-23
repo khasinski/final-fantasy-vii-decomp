@@ -1,16 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[14];
-} MagicStarsEffect;
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SCENE_WORK ((MagicSceneWork*)0x1F800000)
-
-extern MagicStarsEffect g_BattleEffectSlots[];
 
 // Draws every star as a line back towards the point it came from.
 void MagicAddStars(MagicSceneWork* work, s32 frame) {
@@ -87,7 +78,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
 
 // Lets new stars start, more and longer ones the later it is.
 void MagicUpdateStars(void) {
-    MagicStarsEffect* effect = CURRENT_EFFECT;
+    MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     MagicSceneWork* work = SCENE_WORK;
     s32 range;
     s32 spread;

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define TEXTURE_CENTER 0x60
 #define SECTOR_ANGLE 0x80
 #define PORTAL_EDGE 4560
@@ -23,8 +22,6 @@ typedef struct {
 extern KnightPortalEffect g_BattleEffectSlots[];
 extern s32 g_MagicPortalPage;
 extern KnightPortalWork* g_MagicPortalWork;
-
-void MagicSubmitWaveMesh(void);
 
 void MagicInitPortalMesh(void) {
     KnightPortalQuad* quad;
@@ -101,7 +98,7 @@ void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
 
     for (i = 0; i < PORTAL_RINGS; i++) {
         ease = (i << 12) / (PORTAL_RINGS - 1);
-        ease = MagicEaseZero(ease, -0x3FF);
+        ease = MagicEaseCamera(ease, -0x3FF);
         for (j = 0; j < PORTAL_SECTORS; j++) {
             g_MagicPortalMesh->verts[i][j].vy = (depth * (0x1000 - ease)) >> 12;
         }
@@ -123,7 +120,7 @@ void MagicUpdatePortal(void) {
 
     total = effect->frame;
     if (total == 0) {
-        MagicSubmitWaveMesh();
+        MagicDrawGroundWave();
         MagicInitPortalMesh();
         effect->frame++;
         return;
@@ -133,14 +130,14 @@ void MagicUpdatePortal(void) {
         if (frame < 10) {
             ease = (frame << 12) / 10;
             if (!g_BattlePaused) {
-                ease = MagicEaseZero(ease, 0x2FF);
+                ease = MagicEaseCamera(ease, 0x2FF);
                 MagicUpdatePortalHeight(
                     (ease * 1000) >> 12, ((ease * -0x20) >> 12) + 0x80, ((ease * -0x60) >> 12) + 0x80);
             }
         } else {
             ease = ((frame - 10) << 12) / 30;
             if (!g_BattlePaused) {
-                ease = MagicEaseZero(ease, 0);
+                ease = MagicEaseCamera(ease, 0);
                 MagicUpdatePortalHeight(
                     ((ease * 500) >> 12) + 1000, ((ease * -0x60) >> 12) + 0x60, ((ease * -0x20) >> 12) + 0x20);
             }

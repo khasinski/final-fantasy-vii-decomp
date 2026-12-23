@@ -1,0 +1,68 @@
+//! PSYQ=3.3 CC1=2.6.3
+// Animations of the effect seija.
+#include "../magic/effect_data.h"
+
+#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
+#define PALETTE(row) getClut(128, 481 + (row))
+
+SPRITE_ANIM(8) g_SeijaSpriteAnim0 = {
+#include "../magic/anim_sprite_8_2.h"
+};
+
+SPRITE_ANIM(3) g_SeijaSparkAnim = {
+    SPRITE_ANIM_MARK, 3, {
+        SPRITE_FRAME(SPRITE_TRANS, -12, -12, 0, 0, PAGE(1, 832, 0), PALETTE(0), 24, 24, 24, 24),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 24, 0, PAGE(1, 832, 0), PALETTE(0), 16, 16, 16, 16),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 40, 0, PAGE(1, 832, 0), PALETTE(0), 16, 16, 16, 16),
+    },
+};
+
+SPRITE_ANIM(8) g_SeijaSpriteAnim1 = {
+    SPRITE_ANIM_MARK, 8, {
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 128, PAGE(1, 768, 0), PALETTE(1), 64, 63, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 192, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 192, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 192, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 192, PAGE(1, 768, 0), PALETTE(1), 64, 63, 64, 63),
+    },
+};
+
+SPRITE_ANIM(8) g_SeijaSpriteAnim2 = {
+    SPRITE_ANIM_MARK, 8, {
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 128, PAGE(1, 832, 0), PALETTE(2), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 128, PAGE(1, 832, 0), PALETTE(2), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 128, PAGE(1, 832, 0), PALETTE(2), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 128, PAGE(1, 832, 0), PALETTE(2), 64, 63, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 192, PAGE(1, 832, 0), PALETTE(2), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 192, PAGE(1, 832, 0), PALETTE(2), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 192, PAGE(1, 832, 0), PALETTE(2), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 192, PAGE(1, 832, 0), PALETTE(2), 64, 63, 64, 63),
+    },
+};
+
+SPRITE_ANIM(1) g_SeijaFlashAnim0 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 32, 0, PAGE(1, 896, 0), PALETTE(5), 32, 32, 32, 32),
+    },
+};
+
+SPRITE_ANIM(1) g_SeijaFlashAnim1 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -16, -16, 32, 0, PAGE(1, 896, 0), PALETTE(6), 32, 32, 32, 32),
+    },
+};
+
+SPRITE_ANIM(1) g_SeijaFlashAnim2 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 0, PAGE(1, 896, 0), PALETTE(3), 32, 32, 32, 32),
+    },
+};
+
+SPRITE_ANIM(1) g_SeijaFlashAnim3 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -16, -16, 0, 0, PAGE(1, 896, 0), PALETTE(4), 32, 32, 32, 32),
+    },
+};

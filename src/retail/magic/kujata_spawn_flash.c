@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // A star that grows in one frame and fades in two.
 void MagicDrawFlashStar(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];

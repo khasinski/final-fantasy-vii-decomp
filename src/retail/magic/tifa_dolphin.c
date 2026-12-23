@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-#define MODEL_DESC ((ModelRenderDesc*)0x1F800000)
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -17,9 +14,6 @@ typedef struct {
 } TifaDolphinEffect;
 
 extern TifaDolphinEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicTargetHome;
-extern SVECTOR g_MagicTargetHead;
-extern SVECTOR g_MagicTargetFeet;
 extern VECTOR g_MagicDolphinRefDir;
 extern s32 g_MagicDolphinModel[];
 
@@ -55,12 +49,7 @@ void MagicDrawDolphinJet(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    MODEL_DESC->model = g_MagicDolphinModel;
-    MODEL_DESC->flags = MODEL_SEMI_TRANS;
-    MODEL_DESC->uvOffset = 0;
-    MODEL_DESC->color = 0x80;
-    MODEL_DESC->tpage = 0x20;
-    MODEL_DESC->clut = (effect->frame & 1) << 6;
+    SET_MODEL_DESC(g_MagicDolphinModel, MODEL_SEMI_TRANS, 0x80, 0x20, (effect->frame & 1) << 6);
     g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;

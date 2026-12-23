@@ -4,7 +4,7 @@
 
 // CHOCOBO alone has this extra pass after the shared KAWAI renderer.
 // It updates both buffers, in the same primitive order as KawaiCreatePartPackets.
-s32 ChocoboSetPacketMode(FieldModel* model, u8* params) {
+s32 ChocoboSetSemiTrans(FieldModel* model, u8* params) {
     FieldModelPart* parts;
     FieldModelPart* part;
     u8* packet;

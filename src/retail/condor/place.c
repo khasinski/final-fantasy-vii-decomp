@@ -1,6 +1,163 @@
 //! PSYQ=3.3
 #include "condor.h"
 
+static inline s16 CondorIsTooDear(s32 type) {
+    CondorUnitKind* kind;
+
+    kind = CONDOR_KINDS;
+    kind += type;
+    if ((u32)g_CondorFunds >= kind->cost) {
+        return 0;
+    }
+    return 1;
+}
+
+// The soldiers that cost too much are blue.
+static inline void CondorShowRingUnit(CondorUnit* unit) {
+    unit->vel.vx = unit->vel.vy = 0;
+    unit->angle.vx = unit->angle.vz = 0;
+    unit->frame = 0;
+    g_CondorBlueTint = CondorIsTooDear(g_CondorSpawnBuf->type);
+    CondorShowUnitFrame(unit);
+    g_CondorBlueTint = 0;
+}
+
+static inline void CondorPlaceInRing(CondorUnit* unit, s16 angle) {
+    CondorAngleToVectorScaled(angle & 0xFFF, 140);
+    unit->view.vx = g_CondorLineStepX;
+    unit->view.vy = 0;
+    unit->view.vz = -g_CondorLineStepY;
+}
+
+// One of the three marks that show what the kind in front is strong against.
+#define CONDOR_RING_MARK(index, kind, x)                                                           \
+    slot = index;                                                                                  \
+    g_CondorSpawnBuf->type = kind;                                                                 \
+    CondorInitUnit(&g_CondorUnits[slot], g_CondorSpawnBuf, slot, &point);                          \
+    g_CondorUnits[slot].view.vx = x;                                                               \
+    g_CondorUnits[slot].view.vy = 24;                                                              \
+    g_CondorUnits[slot].view.vz = -64;                                                             \
+    g_CondorUnits[slot].vel.vx = g_CondorUnits[slot].vel.vy = 0;                                   \
+    g_CondorUnits[slot].angle.vx = g_CondorUnits[slot].angle.vz = 0;                               \
+    g_CondorUnits[slot].frame = 0;                                                                 \
+    g_CondorUnits[slot].scale.vx = g_CondorUnits[slot].scale.vy = g_CondorUnits[slot].scale.vz =   \
+        g_CondorScreenDist / (u16)g_CondorScaleDivisor / 2
+
+// Puts the soldiers that can be hired in a ring. The result is 1 if there is no room for one
+// where the cursor is.
+s16 CondorOpenRing(void) {
+    CondorPoint point;
+    u8 kinds0[] = {1, 2, 3, 4, 12, 13, 5, 7, 0, 0, 0};
+    u8 kinds1[] = {1, 2, 3, 4, 12, 13, 5, 7, 8, 0, 0};
+    u8 kinds2[] = {1, 2, 3, 4, 12, 13, 5, 6, 7, 0, 0};
+    u8 kinds3[] = {1, 2, 3, 4, 12, 13, 5, 6, 7, 8, 0};
+    CondorUnit* unit;
+    u8* kinds;
+    s16 place;
+    s16 i;
+    s32 count;
+    s32 slot;
+
+    switch (g_CondorKindSet & 3) {
+    case 0:
+        kinds = kinds0;
+        g_CondorRingCount = 8;
+        g_CondorRingSlice = 0x1000 / 8;
+        break;
+    case 1:
+        kinds = kinds1;
+        g_CondorRingCount = 9;
+        g_CondorRingSlice = 0x1000 / 9;
+        break;
+    case 2:
+        kinds = kinds2;
+        g_CondorRingCount = 9;
+        g_CondorRingSlice = 0x1000 / 9;
+        break;
+    default:
+        kinds = kinds3;
+        g_CondorRingCount = 10;
+        g_CondorRingSlice = 0x1000 / 10;
+        break;
+    }
+    for (i = 0; i < 11; i++) {
+        g_CondorRingKinds[i] = *kinds++;
+    }
+
+    g_CondorPauseFlag = 1;
+    if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
+        g_CondorPhase = CONDOR_LIGHT_FULL;
+    } else {
+        g_CondorPhase = CONDOR_LIGHT_PAUSE;
+    }
+    count = 0;
+    slot = CONDOR_RING;
+    g_CondorNextPhase = CONDOR_LIGHT_MENU;
+    g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
+    g_CondorRingFront = 0;
+    g_CondorAimAngle = 0;
+    g_CondorRingTurn = 0;
+    g_CondorMarkSpin = 0;
+    g_CondorSoldierSpin = 0;
+    g_CondorRingInfo = 0;
+    g_CondorRingSpin.vx = 0;
+    g_CondorRingSpin.vy = 0;
+    g_CondorRingSpin.vz = 0;
+    g_CondorRingTrans.vx = 0;
+    g_CondorRingTrans.vy = 0;
+    g_CondorRingTrans.vz = g_CondorScreenDist * 2;
+    g_CondorRingAngle.vx = 0xB8;
+    g_CondorRingAngle.vy = 0;
+    g_CondorRingAngle.vz = 0;
+    g_CondorRingScale.vx = g_CondorScreenDist;
+    g_CondorRingScale.vy = g_CondorScreenDist;
+    g_CondorRingScale.vz = g_CondorScreenDist;
+
+    unit = &g_CondorUnits[slot];
+    g_CondorSpawnBuf->type = g_CondorRingKinds[g_CondorListTop];
+    g_CondorSpawnBuf->path = 0;
+    g_CondorSpawnBuf->time = 0;
+    point.x = g_CondorCursor.x;
+    point.y = 0x400 - g_CondorCursor.y;
+    point.z = -40;
+    i = CondorInitUnit(unit, g_CondorSpawnBuf, 0x80 | CONDOR_RING, &point);
+    if (i == 1) {
+        CondorPlayMenuSound(3);
+        unit->flags = 0;
+        return 1;
+    }
+    CondorPlayMenuSound(1);
+    CondorShowRingUnit(unit);
+    g_CondorRingCenter.vx = unit->view.vx;
+    g_CondorRingCenter.vy = unit->view.vy;
+    g_CondorRingCenter.vz = unit->view.vz - 0x118;
+    CondorPlaceInRing(unit, -(count * (u16)g_CondorRingSlice));
+    slot++;
+    g_CondorSubMode = CONDOR_MODE_RING;
+    CondorUploadName(g_CondorSpawnBuf->type, g_CondorPlacedSlot + 1);
+    CondorDrawKindInfo(g_CondorSpawnBuf->type);
+    count++;
+    unit++;
+    for (i = 1; i < g_CondorRingCount; i++) {
+        place = i + g_CondorListTop;
+        if (place >= g_CondorRingCount) {
+            place -= g_CondorRingCount;
+        }
+        g_CondorSpawnBuf->type = g_CondorRingKinds[place];
+        CondorInitUnit(unit, g_CondorSpawnBuf, (u16)slot, &point);
+        CondorShowRingUnit(unit);
+        CondorPlaceInRing(unit, -(count * (u16)g_CondorRingSlice));
+        unit++;
+        slot++;
+        count++;
+    }
+    CONDOR_RING_MARK(CONDOR_RING_MARKS + 2, 17, 12);
+    CONDOR_RING_MARK(CONDOR_RING_MARKS + 1, 18, 34);
+    CONDOR_RING_MARK(CONDOR_RING_MARKS, 19, 56);
+    g_CondorSubMode = CONDOR_MODE_RING;
+    return 0;
+}
+
 // Placing a soldier and turning it.
 
 // The result is 1 if there is no room at the cursor.
@@ -15,10 +172,10 @@ s32 CondorSpawnAllyUnit(u8 type) {
 
     slot = CondorFindFreeUnit(0, CONDOR_ALLIES);
     if (slot != 0xFFFF) {
-        g_CondorSubMode = 8;
+        g_CondorSubMode = CONDOR_MODE_PLACE;
         g_CondorPlacedSlot = slot;
         g_CondorSpawnBuf->type = type;
-        g_CondorSpawnBuf->pad3 = 0;
+        g_CondorSpawnBuf->path = 0;
         g_CondorSpawnBuf->time = 0;
         point.z = 40;
         point.x = g_CondorCursor.x;
@@ -27,7 +184,7 @@ s32 CondorSpawnAllyUnit(u8 type) {
         if (CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point) == 1) {
             CondorPlayMenuSound(3);
             unit->flags = 0;
-            g_CondorSubMode = 0;
+            g_CondorSubMode = CONDOR_MODE_BATTLE;
             return 1;
         }
         CondorPlayMenuSound(1);
@@ -39,24 +196,24 @@ s32 CondorSpawnAllyUnit(u8 type) {
         CondorDrawUnitHpText();
     }
 
-    if (unit->aiType == 3 || unit->aiType == 4) {
-        g_CondorSubMode = 8;
+    if (unit->aiType == CONDOR_AI_ROLL || unit->aiType == CONDOR_AI_LOB) {
+        g_CondorSubMode = CONDOR_MODE_PLACE;
         range = unit->range;
         g_CondorAimAngle = 0x200;
-        g_CondorCamStep = 0;
+        g_CondorRingFront = 0;
         g_CondorRangeRadius = range;
     } else {
         shown = &g_CondorUnits[CONDOR_RING];
-        count = g_CondorPreviewCount;
-        CondorStartPhase(1);
+        count = g_CondorRingCount;
+        CondorStartPhase(CONDOR_LIGHT_FULL);
         g_CondorPauseFlag = 0;
         for (i = 0; i < count; i++, shown++) {
             shown->flags = 0;
         }
-        if (g_CondorBattleState == 1) {
-            g_CondorUploadIconId = 12;
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
+            g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         }
-        g_CondorSubMode = 0;
+        g_CondorSubMode = CONDOR_MODE_BATTLE;
     }
     return 0;
 }
@@ -65,13 +222,13 @@ s32 CondorSpawnAllyUnit(u8 type) {
 static inline void CondorTurnAim(CondorUnit* unit) {
     s16 angle;
 
-    if (g_CondorPadHeld & 0x8000) {
+    if (g_CondorPadHeld & PADLleft) {
         g_CondorAimAngle -= 32;
         if (g_CondorAimAngle < 0) {
             g_CondorAimAngle = 0;
         }
     }
-    if (g_CondorPadHeld & 0x2000) {
+    if (g_CondorPadHeld & PADLright) {
         g_CondorAimAngle += 32;
         if (g_CondorAimAngle > 0x400) {
             g_CondorAimAngle = 0x400;
@@ -84,12 +241,12 @@ static inline void CondorTurnAim(CondorUnit* unit) {
 }
 
 static inline void CondorEndAim(void) {
-    CondorStartPhase(1);
-    g_CondorSubMode = 0;
+    CondorStartPhase(CONDOR_LIGHT_FULL);
+    g_CondorSubMode = CONDOR_MODE_BATTLE;
     g_CondorPauseFlag = 0;
 }
 
-// Turns a soldier that was just placed. Circle takes it back, with its cost.
+// Turns a machine that was just placed. The cross button takes it back, with its cost.
 void CondorUpdatePlaceAim(void) {
     CondorUnit* unit;
     u16 type;
@@ -97,11 +254,11 @@ void CondorUpdatePlaceAim(void) {
 
     unit = &g_CondorUnits[g_CondorCurUnit];
     CondorTurnAim(unit);
-    if (g_CondorPadPressed & 0x20) {
+    if (g_CondorPadPressed & PADRright) {
         CondorPlayMenuSound(1);
         CondorEndAim();
     }
-    if (g_CondorPadPressed & 0x40) {
+    if (g_CondorPadPressed & PADRdown) {
         CondorPlayMenuSound(4);
         CondorEndAim();
         g_CondorFunds += g_CondorUnitCost;
@@ -118,22 +275,22 @@ void CondorUpdatePlaceAim(void) {
     }
 }
 
-// Turns a soldier that stands there already.
+// Turns a machine that stands there already. The cross button turns it back.
 void CondorUpdateRotateAim(void) {
     CondorUnit* unit;
     u16 angle;
 
     unit = &g_CondorUnits[g_CondorCurUnit];
     CondorTurnAim(unit);
-    if (g_CondorPadPressed & 0x20) {
+    if (g_CondorPadPressed & PADRright) {
         CondorPlayMenuSound(1);
         CondorEndAim();
         unit->range = g_CondorRangeRadius;
         CondorLeaveUnit();
     }
-    if (g_CondorPadPressed & 0x40) {
+    if (g_CondorPadPressed & PADRdown) {
         CondorPlayMenuSound(4);
-        angle = g_CondorCamAngle0;
+        angle = g_CondorOldAim;
         CondorEndAim();
         CondorLeaveUnit();
         unit->dir = angle;
@@ -141,6 +298,7 @@ void CondorUpdateRotateAim(void) {
     }
 }
 
+// Sends the current unit away.
 void CondorRemoveSelectedUnit(void) {
     g_CondorUnits[g_CondorCurUnit].deadTimer = 0xFF;
     g_CondorAllyCount--;

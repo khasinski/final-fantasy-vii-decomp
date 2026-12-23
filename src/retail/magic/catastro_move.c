@@ -11,10 +11,6 @@ extern s32 g_MagicMoveSpeed;
 extern s32 g_MagicNextSpeed;
 extern VECTOR g_MagicMoveDirection;
 extern VECTOR g_MagicNextDirection;
-extern s32 g_MagicHitTargets;
-extern s32 g_MagicStayTime;
-extern s32 g_MagicTurnTime;
-extern s32 g_MagicMoveTime;
 
 s32 MagicEaseCamera(s32 progress, s32 strength);
 

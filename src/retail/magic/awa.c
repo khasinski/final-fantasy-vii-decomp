@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "awa.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 pad14;
-    s16 phase;
-    s16 length;
-    s16 growth;
-    s16 target;
-    s16 pad1E;
-} MagicBubbleEffect;
-
-extern MagicBubbleEffect g_BattleEffectSlots[];
 extern s16 g_MagicStreamLevel;
 extern s16 g_MagicStreamScale;
 

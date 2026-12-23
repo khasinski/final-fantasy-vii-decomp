@@ -4,15 +4,7 @@
 #define TARGET_COUNT 10
 #define IS_TARGET(slot) ((g_MagicTargets >> (slot)) & 1)
 
-extern MagicQuakeEffect g_BattleDetachedSlots[];
-extern s16 g_MagicTargets;
-
-void MagicDrawDome(void);
-void MagicDrawDust(void);
-void MagicDrawImpactExact(void);
-void MagicDrawRing(void);
 void MagicDrawFocus(void);
-void MagicDrawCrack(void);
 void MagicDrawSwirl(void);
 void MagicDrawStone(void);
 void MagicDrawDebris(void);

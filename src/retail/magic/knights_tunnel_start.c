@@ -1,19 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_tunnel.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    u8 u;
-    u8 pad05;
-    u8 v;
-    u8 pad07;
-    s32 wh;
-    CVECTOR color;
-    u16 tpage;
-    u16 clut;
-} KnightTile;
-
 #define SET_GREY(c, level) (c).r = (c).g = (c).b = (level)
 
 extern KnightTile g_MagicMistTile;

@@ -1,0 +1,22 @@
+//! PSYQ=3.3 CC1=2.6.3
+// The descriptors and settings of the effect graviga2, after its pictures and models.
+#include "../magic/effect_data.h"
+
+extern s32 g_Graviga2TunnelModel[];
+extern s32 g_Graviga2SphereModel[];
+extern SpriteAnim g_Graviga2HaloAnim;
+extern s32 g_Graviga2ShellModel[];
+
+ModelRenderDesc g_MagicTunnel = {
+    g_Graviga2TunnelModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+};
+SVECTOR g_MagicTunnelRotation = {0, 0, 0};
+BattleSpriteDesc g_MagicSpark = {
+    -24, -24, 0, 0, 47, 47, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 960, 0), getClut(128, 483),
+};
+CVECTOR g_MagicSparkColor = {128, 128, 128, 0};
+ModelRenderDesc g_MagicSphere = {g_Graviga2SphereModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};
+SpriteRenderDesc g_MagicHalo = {&g_Graviga2HaloAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+VECTOR g_MagicHaloScale = {0xD00, 0xD00, 0xD00};
+VECTOR g_MagicHaloMirror = {-0xD00, -0xD00, 0xD00};
+ModelRenderDesc g_MagicShell = {g_Graviga2ShellModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};

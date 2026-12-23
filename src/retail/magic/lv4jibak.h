@@ -54,7 +54,6 @@ typedef struct {
     VECTOR vectors[4];
 } ArcWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define ARC_WORK ((ArcWork*)0x1F800000)
 #define ARC_WIDTH 26
 

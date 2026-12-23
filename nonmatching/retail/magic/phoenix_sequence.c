@@ -1,6 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // phoenix 0x41c0: 8 bytes too long. The original reads the event position through a register; here cse replaces it with
 // the constant address. Inline functions, a switch, loops and separate pointers around the spawns do not change that.
+// The event block is right when the label before `if (frame == 19)` has two users, as with
+// `if (frame >= 0 && frame < 1)` for the pillar; then only the two instructions of the extra test are too many. So the
+// original probably has a condition in or around the pillar block that disappears after the second cse pass.
 #include "phoenix.h"
 #include "phoenix_work.h"
 

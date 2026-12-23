@@ -1,26 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[6];
-} MagicClockEffect;
+#include "slow.h"
 
 #define MODEL_SIZE 0x21E4
 
-extern MagicClockEffect g_BattleEffectSlots[];
 extern s32 g_MagicClock[MODEL_SIZE / 4];
 extern s32 g_MagicClosedClock[MODEL_SIZE / 4];
-extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
-extern MATRIX g_MagicMatrix;
 extern u_long g_MagicTexture[];
-
-void MagicDrawClock(void);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 
 // It comes from the far corner of the screen, the one across the targets.
 void MagicStart(s32 targets, s32 caster) {

@@ -4,7 +4,7 @@
 // The foot sweeps over the ground about the hip.
 void MagicDrawWaterkickTrail(void) {
     TifaDrawCtx* ctx = TIFA_CTX;
-    TifaTrailEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].trail;
+    TifaTrailEffect* effect = &CURRENT_EFFECT->trail;
     MagicTrail* middle = &g_MagicTrails[effect->trail];
     MagicTrail* left = &g_MagicTrails[effect->trail + 1];
     MagicTrail* right = &g_MagicTrails[effect->trail + 2];

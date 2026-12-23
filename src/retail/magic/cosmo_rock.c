@@ -4,7 +4,6 @@
 extern SpriteRenderDesc g_MagicGlint;
 extern ModelRenderDesc g_MagicRock;
 extern u_long* g_MagicRockModels[4];
-extern void* g_BattlePrim;
 
 void MagicDrawGlint(void) {
     MagicCosmoEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];

@@ -20,7 +20,7 @@ void MagicDrawSpinRing(void) {
         return;
     }
     g_MagicSpinRingWork->scale.vx = g_MagicSpinRingWork->scale.vy = g_MagicSpinRingWork->scale.vz =
-        LERP(0, 0x2000, MagicEaseZero((effect->frame << 12) / 20, 0x3FF));
+        LERP(0, 0x2000, MagicEaseCamera((effect->frame << 12) / 20, 0x3FF));
     RotMatrixYXZ(&effect->rot, &g_MagicSpinRingWork->mat);
     g_MagicSpinRingWork->rot.vx = 0;
     g_MagicSpinRingWork->rot.vy = effect->frame * 32;

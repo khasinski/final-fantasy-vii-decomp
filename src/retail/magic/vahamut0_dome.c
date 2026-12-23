@@ -1,18 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0DomeEffect;
-
-extern Vahamut0DomeEffect g_BattleEffectSlots[];
-
 // The dome of the blast, drawn twice, the second time a little smaller.
 void MagicDrawDome(void) {
     MATRIX mat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
-    Vahamut0DomeEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame;
 
     if (slot->frame == 0) {
@@ -21,9 +13,9 @@ void MagicDrawDome(void) {
 
     frame = slot->frame;
     if (frame < 89) {
-        mat.m[0][0] = mat.m[1][1] = mat.m[2][2] = (MagicEaseZero((frame << 12) / 89, -0x280) * 0x2000) >> 12;
+        mat.m[0][0] = mat.m[1][1] = mat.m[2][2] = (MagicEaseCamera((frame << 12) / 89, -0x280) * 0x2000) >> 12;
     } else {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
         return;
     }
 

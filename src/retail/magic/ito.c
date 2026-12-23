@@ -71,3 +71,29 @@ void MagicDrawLines(u32 level) {
         }
     }
 }
+
+void MagicUpdateLines(void) {
+    MagicThreadEffect* effect = CURRENT_EFFECT;
+    s16 frame = effect->frame;
+    s16 level;
+    s16 i;
+
+    if (frame >= 32) {
+        level = (THREAD_FRAMES - frame) << 4;
+    } else {
+        level = 0x80;
+    }
+    MagicDrawLines(level);
+    if (!g_BattlePaused) {
+        for (i = 0; i < LINE_COUNT; i++) {
+            if (g_MagicLines[i].used != 0) {
+                if (++g_MagicLines[i].frame == LINE_FRAMES) {
+                    g_MagicLines[i].used = 0;
+                }
+            }
+        }
+        if (++effect->frame == THREAD_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}

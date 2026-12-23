@@ -21,9 +21,9 @@ void CondorDrawShadowBox(u_long* ot, s32 bufIdx) {
     pos.vx = g_CondorBoxX - 256;
     pos.vy = g_CondorBoxY - 512;
     pos.vz = 0;
-    scale.vx = g_CondorCurZ;
-    scale.vy = g_CondorCurZ;
-    scale.vz = g_CondorCurZ;
+    scale.vx = g_CondorScreenDist;
+    scale.vy = g_CondorScreenDist;
+    scale.vz = g_CondorScreenDist;
 
     PushMatrix();
     buf = g_CondorDrawBuf;
@@ -32,7 +32,8 @@ void CondorDrawShadowBox(u_long* ot, s32 bufIdx) {
     buf->shadow.verts[1].vx = buf->shadow.verts[3].vx = g_CondorBoxW * 2;
     buf->shadow.verts[0].vy = buf->shadow.verts[1].vy = -8;
     buf->shadow.verts[2].vy = buf->shadow.verts[3].vy = g_CondorBoxH * 2;
-    buf->shadow.verts[0].vz = buf->shadow.verts[1].vz = buf->shadow.verts[2].vz = buf->shadow.verts[3].vz = g_CondorCurZ * 2;
+    buf->shadow.verts[0].vz = buf->shadow.verts[1].vz = buf->shadow.verts[2].vz = buf->shadow.verts[3].vz =
+        g_CondorScreenDist * 2;
 
     RotMatrix(&rot, &mat);
     ScaleMatrix(&mat, &scale);
@@ -119,7 +120,8 @@ static inline void CondorDrawFxMesh(CondorFxMesh* mesh, u_long* ot, s32 bufIdx) 
     count = mesh->triCount;
     for (i = 0; i < count; i++, tri++) {
         poly = &tri->polys[bufIdx];
-        if (RotAverageNclip3(&tri->verts[0], &tri->verts[1], &tri->verts[2], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, &p, &otz, &flag) > 0) {
+        if (RotAverageNclip3(&tri->verts[0], &tri->verts[1], &tri->verts[2], (long*)&poly->x0,
+                             (long*)&poly->x1, (long*)&poly->x2, &p, &otz, &flag) > 0) {
             AddPrim(ot + otz, poly);
         }
     }
@@ -135,7 +137,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     s32 flag;
     MATRIX* bodyMatrix;
     MATRIX* turnMatrix;
-    MATRIX* view; // never set, as in CondorDrawEffects
+    MATRIX* view; // never set, as in CondorDrawRing
     CondorUnit* unit;
     s16 i;
 
@@ -161,8 +163,9 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     TransMatrix(view, &g_CondorBgTrans);
     SetRotMatrix(view);
     SetTransMatrix(view);
-    for (i = 0, unit = g_CondorUnits; i < 40; i++, unit++) {
-        if (unit->flags != 0 && g_CondorDrawnCamY + 240 >= unit->pos.vy && unit->pos.vy >= g_CondorDrawnCamY && g_CondorDrawnCamX + 320 >= unit->pos.vx && unit->pos.vx >= g_CondorCamX) {
+    for (i = 0, unit = g_CondorUnits; i < CONDOR_FIGHTERS; i++, unit++) {
+        if (unit->flags != 0 && g_CondorDrawnCamY + 240 >= unit->pos.vy && unit->pos.vy >= g_CondorDrawnCamY &&
+            g_CondorDrawnCamX + 320 >= unit->pos.vx && unit->pos.vx >= g_CondorCamX) {
             PushMatrix();
             CondorPoseUnit(unit, bodyMatrix, turnMatrix, &angle, &flag);
             CondorUseMatrix(turnMatrix, &offset, &flag);
@@ -174,7 +177,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             PopMatrix();
         }
     }
-    for (i = 40; i < 52; i++) {
+    for (i = CONDOR_FIGHTERS; i < CONDOR_RING; i++) {
         unit = &g_CondorUnits[i];
         if (unit->flags != 0) {
             PushMatrix();
@@ -184,17 +187,17 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             PopMatrix();
         }
     }
-    for (i = 67; i < 70; i++) {
+    for (i = CONDOR_LANDING_MARK; i < CONDOR_UNITS; i++) {
         unit = &g_CondorUnits[i];
         if (unit->flags != 0) {
             PushMatrix();
             CondorPoseUnit(unit, bodyMatrix, turnMatrix, &angle, &flag);
             CondorUseMatrix(turnMatrix, &offset, &flag);
             switch (i) {
-            case 68:
+            case CONDOR_PATH_MARK:
                 CondorDrawFxMesh(&g_CondorFxMeshes[1], ot, bufIdx);
                 break;
-            case 67:
+            case CONDOR_LANDING_MARK:
                 CondorDrawFxMesh(&g_CondorFxMeshes[2], ot, bufIdx);
                 break;
             default:
@@ -204,7 +207,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             PopMatrix();
         }
     }
-    if (g_CondorSubMode == 15) {
+    if (g_CondorSubMode == CONDOR_MODE_CHOICE) {
         CondorDrawShadowBox(ot, bufIdx);
     }
     PopMatrix();
@@ -212,7 +215,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
 
 // Draws the ring of the kinds of units, and the units that go with the explanation of the kind in
 // front.
-void CondorDrawEffects(u_long* ot, s32 bufIdx) {
+void CondorDrawRing(u_long* ot, s32 bufIdx) {
     MATRIX body;
     MATRIX turn;
     SVECTOR angle;
@@ -234,7 +237,7 @@ void CondorDrawEffects(u_long* ot, s32 bufIdx) {
     s32 spot;
     u32 depth;
 
-    if (g_CondorSubMode == 7) {
+    if (g_CondorSubMode == CONDOR_MODE_RING) {
         PushMatrix();
         g_CondorViewAngle.vx = 0;
         g_CondorViewAngle.vy = 0;
@@ -269,7 +272,7 @@ void CondorDrawEffects(u_long* ot, s32 bufIdx) {
         gte_stflg(&flag);
         gte_SetRotMatrix(g_CondorRingMatrix);
         gte_SetTransMatrix(g_CondorRingMatrix);
-        for (i = 52; i < 63; i++) {
+        for (i = CONDOR_RING; i < CONDOR_RING_END; i++) {
             unit = &g_CondorUnits[i];
             if (unit->flags != 0) {
                 PushMatrix();
@@ -285,7 +288,7 @@ void CondorDrawEffects(u_long* ot, s32 bufIdx) {
         PopMatrix();
         set = 0;
         if (g_CondorRingInfo != 0) {
-            for (i = 64; i < 67; i++) {
+            for (i = CONDOR_RING_MARKS; i < CONDOR_RING_MARKS + 3; i++) {
                 unit = &g_CondorUnits[i];
                 spot = (g_CondorRingInfo - 1) * 9 + set * 3;
                 set++;
@@ -314,7 +317,7 @@ void CondorDrawFlash(void) {
         g_CondorFlashTimer -= 2;
         g_CondorDrawBuf->line.x0 = -96;
         g_CondorDrawBuf->line.x1 = 512;
-        if (g_CondorBattleState == 1) {
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorDrawBuf->line.y0 = g_CondorDrawBuf->line.y1 = 278;
         } else {
             g_CondorDrawBuf->line.y0 = g_CondorDrawBuf->line.y1 = g_CondorDeployLineY - 394;

@@ -36,7 +36,7 @@ s32 MagicApproachTarget(s32 index) {
     return target;
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
     MagicEraveEffect* child;
     VECTOR direction;
@@ -123,11 +123,11 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAttack(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
 
     effect->startFrame = EFFECT_DONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->u.attack.flicker = 0;
     effect->u.attack.sound = 0;
     effect->u.attack.hit = 0;
@@ -136,7 +136,7 @@ void MagicBegin(void) {
 void MagicStart(s32 targets, s32 source) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;
     g_MagicSource = source;
 }

@@ -8,7 +8,7 @@ void MagicBeginAnimation(void) {
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
-    effect = &slots[BattleEffectRegister(MagicUpdateNight)];
+    effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicFirstTarget].collisionRadius + 0x1B0;
     if (radius > 0x76C) {

@@ -14,7 +14,6 @@ extern SVECTOR g_MagicBombAngles;
 extern ModelRenderDesc g_MagicBlast;
 extern SVECTOR g_MagicBlastAngles;
 extern VECTOR g_MagicBlastScale;
-extern SVECTOR g_MagicTargetPos;
 
 void BattleMatrixOrthonormalize(MATRIX* m);
 

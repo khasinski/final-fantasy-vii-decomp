@@ -15,8 +15,6 @@ typedef struct {
     s16 pad1C[2];
 } MagicShotEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicShotEffect g_BattleEffectSlots[];
 extern MagicShotEffect g_BattleDetachedSlots[];
 extern s32 g_MagicTargets;

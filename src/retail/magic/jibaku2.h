@@ -1,0 +1,26 @@
+#ifndef MAGIC_JIBAKU2_H
+#define MAGIC_JIBAKU2_H
+
+#include "effect.h"
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity; // of the attack: the place of the caster
+    s16 elevation; // of a ray
+    s16 kind;      // of a ray: its heading
+    s16 pad18[2];
+    s16 target;
+    s16 caster;
+} MagicBlastEffect;
+
+extern MagicBlastEffect g_BattleEffectSlots[];
+extern MagicBlastEffect g_BattleDetachedSlots[];
+
+void MagicDrawBurst(void);
+void MagicDrawDarkness(void);
+void MagicDrawRay(void);
+void MagicDrawSmoke(void);
+
+#endif

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "flare_spell.h"
+#include "flare_super.h"
 
 #define FADE_OUT 85
 #define FADE_FRAMES 8
@@ -12,13 +12,8 @@ typedef struct {
     u8 pad;
 } MagicSavedColor;
 
-extern CVECTOR g_MagicVeilColor; // cd: whether it is drawn
-extern s16 g_MagicVeilLevel;
 extern MagicSavedColor g_MagicSavedColors[NUM_BATTLE_ACTOR];
 extern u8 g_BattleStageHideFlags;
-
-void MagicDrawVeil(u8 r, u8 g, u8 b);
-void MagicStartSuperFlare(void);
 
 // Turns the stage and the fighters black for the time of the effect.
 void MagicUpdateVeil(void) {

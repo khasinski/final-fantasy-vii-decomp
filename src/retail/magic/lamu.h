@@ -21,8 +21,12 @@ typedef struct {
 
 extern MagicLamuEffect g_BattleEffectSlots[];
 extern void* g_BattlePrim;
+extern SpriteAnim g_MagicOrbFrames;
+extern SVECTOR* g_MagicSource; // where the lightning comes from
+extern MATRIX g_MagicScene;
 
 void* MagicAddArc(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 void* MagicAddOrb(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
+void BattleMatrixOrthonormalize(MATRIX* m);
 
 #endif

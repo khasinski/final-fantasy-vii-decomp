@@ -1,0 +1,139 @@
+//! PSYQ=3.3 CC1=2.6.3
+// The animations, descriptors and settings of the effect odin2, after its pictures and models.
+#define CAM_NO_PROJECTION
+#include "../magic/effect_data.h"
+#include "../magic/camera_script.h"
+
+extern SpriteAnim g_Odin2CloudsAnim;
+extern SpriteAnim g_Odin2MoonAnim;
+extern s32 g_Odin2HorizonModel[];
+extern SpriteAnim g_Odin2FogAnim;
+extern SpriteAnim g_Odin2GlintFrames; // g_MagicGlintFrames of the code
+extern s32 g_Odin2GhostModel[];
+extern BattleModel g_BattleModels[];
+extern s32 g_BattleShadowModel[];
+
+s16 g_MagicCameraRight[] = {
+    CAM_RELEASE(CAM_TARGET, 9),
+    CAM_RELEASE(CAM_EYE, 9),
+    CAM_SET_POS(CAM_TARGET, 2400, -1752, -5000),
+    CAM_SET_POS(CAM_EYE, 2400, -1752, -904),
+    CAM_MOVE_TO(CAM_TARGET, 75, 0, -1752, -5000),
+    CAM_MOVE_TO(CAM_EYE, 75, 0, -1752, -904),
+    CAM_MOVE_TO(CAM_TARGET, 40, 0, -1500, -5000),
+    CAM_MOVE_TO(CAM_EYE, 40, 0, 600, 3192),
+    CAM_HOLD(CAM_TARGET, 20),
+    CAM_HOLD(CAM_EYE, 20),
+    CAM_ATTACH(CAM_TARGET, 3, -1),
+    CAM_ATTACH(CAM_EYE, 3, -1),
+    CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
+    CAM_SET_POS(CAM_EYE, 0, 0, 5000),
+    CAM_HOLD(CAM_TARGET, 25),
+    CAM_HOLD(CAM_EYE, 25),
+    CAM_HOLD(CAM_TARGET, 35),
+    CAM_DOLLY_TO(CAM_EYE, 17, -7000, 3000, 3000),
+    CAM_DOLLY_TO(CAM_EYE, 18, -10000, -3000, 0),
+    CAM_DETACH(CAM_TARGET),
+    CAM_DETACH(CAM_EYE),
+    CAM_SET_POS(CAM_TARGET, 0, -2000, 2000),
+    CAM_SET_POS(CAM_EYE, 3000, -3500, -1500),
+    CAM_HOLD(CAM_TARGET, 25),
+    CAM_HOLD(CAM_EYE, 25),
+    CAM_SET_POS(CAM_TARGET, 0, -2000, 3000),
+    CAM_SET_POS(CAM_EYE, 1000, -7000, -4000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_SET_POS(CAM_TARGET, 0, -2000, 3000),
+    CAM_SET_POS(CAM_EYE, 0, 0, 9000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_RELEASE(CAM_TARGET, CAM_VAR(0)),
+    CAM_RELEASE(CAM_EYE, CAM_VAR(0)),
+    CAM_ATTACH(CAM_TARGET, 3, -1),
+    CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
+    CAM_SET_POS(CAM_EYE, -500, -2000, -5000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_END,
+};
+s16 g_MagicCameraLeft[] = {
+    CAM_RELEASE(CAM_TARGET, 9),
+    CAM_RELEASE(CAM_EYE, 9),
+    CAM_SET_POS(CAM_TARGET, 2400, -1752, -5000),
+    CAM_SET_POS(CAM_EYE, 2400, -1752, -904),
+    CAM_MOVE_TO(CAM_TARGET, 75, 0, -1752, -5000),
+    CAM_MOVE_TO(CAM_EYE, 75, 0, -1752, -904),
+    CAM_MOVE_TO(CAM_TARGET, 40, 0, -1500, -5000),
+    CAM_MOVE_TO(CAM_EYE, 40, 0, 600, 3192),
+    CAM_HOLD(CAM_TARGET, 20),
+    CAM_HOLD(CAM_EYE, 20),
+    CAM_ATTACH(CAM_TARGET, 3, -1),
+    CAM_ATTACH(CAM_EYE, 3, -1),
+    CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
+    CAM_SET_POS(CAM_EYE, 0, 0, 5000),
+    CAM_HOLD(CAM_TARGET, 25),
+    CAM_HOLD(CAM_EYE, 25),
+    CAM_HOLD(CAM_TARGET, 35),
+    CAM_DOLLY_TO(CAM_EYE, 17, -7000, 3000, 3000),
+    CAM_DOLLY_TO(CAM_EYE, 18, -10000, -3000, 0),
+    CAM_DETACH(CAM_TARGET),
+    CAM_DETACH(CAM_EYE),
+    CAM_SET_POS(CAM_TARGET, 0, -2000, 2000),
+    CAM_SET_POS(CAM_EYE, 3000, -3500, -1500),
+    CAM_HOLD(CAM_TARGET, 25),
+    CAM_HOLD(CAM_EYE, 25),
+    CAM_SET_POS(CAM_TARGET, 0, -2000, 3000),
+    CAM_SET_POS(CAM_EYE, 1000, -7000, -4000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_SET_POS(CAM_TARGET, 0, -2000, 3000),
+    CAM_SET_POS(CAM_EYE, 0, 0, 9000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_RELEASE(CAM_TARGET, CAM_VAR(0)),
+    CAM_RELEASE(CAM_EYE, CAM_VAR(0)),
+    CAM_ATTACH(CAM_TARGET, 3, -1),
+    CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
+    CAM_SET_POS(CAM_EYE, -500, -2000, -5000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_END,
+};
+MATRIX g_MagicSpriteMatrix = {0};
+SpriteRenderDesc g_MagicClouds = {&g_Odin2CloudsAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+s32 g_MagicCloudShift = 0x400;
+SpriteRenderDesc g_MagicMoon = {&g_Odin2MoonAnim, {128, 128, 128, SPRITE_POLY}};
+ModelRenderDesc g_MagicHorizon = {g_Odin2HorizonModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicHorizonMatrix = {{{0x200, 0, 0}, {0, 0x200, 0}, {0, 0, 0x200}}, {0, 0, -2000}};
+MATRIX* g_MagicHorizonView = (MATRIX*)getScratchAddr(0);
+SpriteRenderDesc g_MagicFog = {&g_Odin2FogAnim, {64, 64, 64, SPRITE_POLY_TRANS}};
+MATRIX g_MagicFogMatrix = {{{0x1000, 0, 0}, {0, 0x800, 0}, {0, 0, 0}}, {0, 0, 0}};
+s32 g_MagicFogShift = -0xC00;
+TILE g_MagicPictureClear = {0x03000000, 0, 0, 0, 0x60, 0, 0, 0, 0};
+SVECTOR g_MagicPictureCenter = {0, 0, 0};
+RECT g_MagicPictureRect = {768, 0, 256, 256};
+s32 g_MagicHalvesFrame = 0;
+// not used
+void* g_MagicUnusedHalvesWork = (void*)getScratchAddr(0);
+void* g_MagicCutWork = (void*)getScratchAddr(0);
+SpriteRenderDesc g_MagicGlint = {&g_Odin2GlintFrames, {128, 128, 128, SPRITE_POLY_TRANS}, 0, 512};
+s16 g_MagicGlintBones[6] = {22, 26, 30, 34, 42, 47};
+ModelRenderDesc g_MagicGhost = {g_Odin2GhostModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+MATRIX* g_MagicGhostView = (MATRIX*)getScratchAddr(0);
+CVECTOR g_MagicEdgeColor = {0, 128, 255, 0};
+SVECTOR g_MagicSwordEnds[2] = {{0, -100, -500}, {0, -1500, -500}};
+void* g_MagicSwordWork = (void*)getScratchAddr(0);
+SVECTOR g_MagicRiderPos = {0, -900, -2000};
+void* g_MagicRider = &g_BattleModels[3];
+MATRIX g_MagicShadowMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
+ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicSword = {g_Odin2GhostModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+s32 g_MagicSwordGlows = 0;
+s32 g_MagicSwordPulse = 0;
+void* g_MagicRideWork = (void*)getScratchAddr(0);
+// not used
+RECT g_MagicUnusedPicture = {320, 504, 256, 8};
+RECT g_MagicPictureFrom = {320, 504, 256, 8};
+RECT g_MagicPictureTo = {768, 0, 256, 8};
+// not used
+void* g_MagicUnusedWork = (void*)getScratchAddr(0);

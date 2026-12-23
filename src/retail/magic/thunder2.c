@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "tail.h"
+#include "thunder2.h"
 
-extern SVECTOR g_MagicPathStart;
-
-void MagicDrawBolt(void);
-void MagicDrawSpike(void);
 void MagicDrawShockwave(void);
 
 // Where the bolt strikes moves from the caster to the target and throws up debris.

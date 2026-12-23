@@ -1,29 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 scaleVel;
-    s16 pad10[2];
-    s16 target;
-    s16 pad16;
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaMeteodriveEffect;
-
-extern TifaMeteodriveEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicTifaChargePos;
+extern TifaBlastEffect g_BattleEffectSlots[];
 
 // Meteodrive: the target is lifted and thrown over Tifa's shoulder. Impact, dust and a shaking camera.
 void MagicTifaMeteodrive(void) {
-    TifaMeteodriveEffect* effect;
-    TifaMeteodriveEffect* spawned;
+    TifaBlastEffect* effect;
+    TifaBlastEffect* spawned;
     s32 radius;
     s32 diameter;
     s32 size;
