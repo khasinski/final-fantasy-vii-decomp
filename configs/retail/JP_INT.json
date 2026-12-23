@@ -16471,6 +16471,23 @@
           "g_MagicPages": "0x801b6140",
           "g_MagicPrimBuffer": "0x801ce140"
         }
+      },
+      "dise": {
+        "size": 4512,
+        "addresses": {
+          ".text": "0x801b0494",
+          "MagicGetRotationAxis": "0x801b007c",
+          "MagicRotateAboutAxis": "0x801b0158",
+          "g_MagicCaster": "0x801ce150",
+          "g_MagicDice": "0x801ce154",
+          "g_MagicDicePos": "0x801ce2d4",
+          "g_MagicDieFaces": "0x801b6020",
+          "g_MagicDieModel": "0x801b5760",
+          "g_MagicFirstTarget": "0x801ce14c",
+          "g_MagicForward": "0x801b6130",
+          "g_MagicPrimBuffer": "0x801ce140",
+          "g_MagicUp": "0x801b6120"
+        }
       }
     },
     "magic_dive": {
@@ -16851,6 +16868,28 @@
           "g_MagicPageTask": "0x801e941c",
           "g_MagicPages": "0x801d1418",
           "g_MagicPrimBuffer": "0x801e9418"
+        }
+      },
+      "erave": {
+        "size": 2932,
+        "addresses": {
+          ".text": "0x801b1784",
+          "MagicSelectPage": "0x801b0000",
+          "MagicUpdateHit": "0x801b1074",
+          "g_MagicFlickerFrames": "0x801d13b0",
+          "g_MagicHitFrames": "0x801d139c",
+          "g_MagicMoveFrames": "0x801d1388",
+          "g_MagicNextPos": "0x801ec310",
+          "g_MagicPageTask": "0x801e941c",
+          "g_MagicSavedPos": "0x801ec320",
+          "g_MagicSavedRotation": "0x801ec328",
+          "g_MagicSoundFrames": "0x801d13d8",
+          "g_MagicSounds": "0x801d13f8",
+          "g_MagicSource": "0x801e9424",
+          "g_MagicSourcePos": "0x801ec308",
+          "g_MagicStep": "0x801ec318",
+          "g_MagicTargets": "0x801e9420",
+          "g_MagicTexture": "0x801b22f8"
         }
       }
     },
@@ -18504,6 +18543,37 @@
           "g_MagicPageTask": "0x801d2fac",
           "g_MagicPages": "0x801bafa8",
           "g_MagicPrimBuffer": "0x801d2fa8"
+        }
+      },
+      "heist_thief": {
+        "size": 2000,
+        "addresses": {
+          ".text": "0x801b048c",
+          "MagicGetRotationAxis": "0x801b0074",
+          "g_MagicPrimBuffer": "0x801d2fa8",
+          "g_MagicThiefModel": "0x801b92d4",
+          "g_MagicWingsModel": "0x801b9288"
+        }
+      },
+      "heist_shape": {
+        "size": 164,
+        "addresses": {
+          ".text": "0x801b0c5c",
+          "g_MagicVertices": "0x801b92d8"
+        }
+      },
+      "heist_start": {
+        "size": 896,
+        "addresses": {
+          ".text": "0x801b0e88",
+          "MagicDrawThief": "0x801b048c",
+          "MagicSelectPage": "0x801b0000",
+          "MagicSetShape": "0x801b0c5c",
+          "MagicUpdateShape": "0x801b0d00",
+          "g_MagicFlyShape": "0x801ba378",
+          "g_MagicPageTask": "0x801d2fac",
+          "g_MagicTargets": "0x801d2fb0",
+          "g_MagicTexture": "0x801b1208"
         }
       }
     },

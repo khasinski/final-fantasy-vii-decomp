@@ -53,7 +53,7 @@ dethper dispatch geometry select dethper_model dethper
 dia dispatch flip targets view dia
 dia1 card card_begin card_motion card_trigger dispatch geometry select
 dia2 card card_begin card_motion card_trigger dispatch geometry select
-dise card dispatch_data geometry select
+dise card dispatch_data geometry select dise
 dive dispatch_data flip_8000
 dokueki breath breath_cloud breath_start dispatch endpoints_8 flip
 dokufuki breath breath_puff_dark breath_start_mouth flip
@@ -63,7 +63,7 @@ echoes dispatch flip_large launch_0
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large
 energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view
-erave dispatch_data geometry select
+erave dispatch_data geometry select erave
 escape dispatch
 esna dispatch flip_large
 faiga dispatch select
@@ -104,7 +104,7 @@ hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select
 heart2 card card_begin card_motion dispatch geometry select
 heatbu dispatch select
-heist dispatch geometry select
+heist dispatch geometry select heist_thief heist_shape heist_start
 hikari flip impact impact_exact_1800 light_start light_target
 hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_start light_target
 hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_start light_target
