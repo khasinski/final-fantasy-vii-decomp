@@ -100,7 +100,7 @@ void MagicUpdate(void) {
     if (effect->frame == 126) {
         total = 0x2A1A;
         for (i = 0; i < g_MagicTargetCount; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGeyser)];
             BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
             value = g_BattleModels[i].collisionRadius * 3;
             child->pos.vx += rand() % (value * 2) - value;
@@ -122,7 +122,7 @@ void MagicUpdate(void) {
         }
         count = 6 - i;
         for (i = 0; i < count; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGeyser)];
             child->pos = g_MagicCasterPos;
             child->pos.vx += -2750 + rand() % 5500;
             child->pos.vy = 0;

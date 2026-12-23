@@ -14,6 +14,25 @@ extern MagicBarrierEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicBarrier;
 extern ModelRenderDesc g_MagicEcho;
 
+// Makes the wall fainter for the weaker spells and places it.
+#define PLACE_WALL()                                                                                                   \
+    fade += ((0x1000 - fade) * g_MagicBarrierFade) >> 12;                                                              \
+    RotMatrixYXZ(&effect->rotation, &matrix);                                                                          \
+    matrix.t[0] = effect->pos.vx;                                                                                      \
+    matrix.t[1] = effect->pos.vy;                                                                                      \
+    matrix.t[2] = effect->pos.vz;                                                                                      \
+    ScaleMatrix(&matrix, &scale);                                                                                      \
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
+    SetRotMatrix(&matrix);                                                                                             \
+    SetTransMatrix(&matrix);                                                                                           \
+    SetFarColor(0, 0, 0)
+
+#define SPAWN_WALL(callback)                                                                                           \
+    child = &g_BattleEffectSlots[BattleEffectRegister(callback)];                                                      \
+    child->rotation = effect->rotation;                                                                                \
+    child->pos = effect->pos
+
+// The barrier shrinks to its size, stays and fades.
 void MagicDrawBarrier(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -42,16 +61,7 @@ void MagicDrawBarrier(void) {
             }
         }
     }
-    fade += ((0x1000 - fade) * g_MagicBarrierFade) >> 12;
-    RotMatrixYXZ(&effect->rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SetFarColor(0, 0, 0);
+    PLACE_WALL();
     g_MagicBarrier.color = fade;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBarrier, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -81,16 +91,7 @@ void MagicDrawEcho(void) {
             fade = frame << 9;
         }
     }
-    fade += ((0x1000 - fade) * g_MagicBarrierFade) >> 12;
-    RotMatrixYXZ(&effect->rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SetFarColor(0, 0, 0);
+    PLACE_WALL();
     g_MagicEcho.color = fade;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicEcho, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -100,6 +101,7 @@ void MagicDrawEcho(void) {
     }
 }
 
+// The barrier, two echoes of it and the hit
 void MagicUpdateBarrier(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     MagicBarrierEffect* child;
@@ -108,19 +110,13 @@ void MagicUpdateBarrier(void) {
         return;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBarrier)];
-        child->rotation = effect->rotation;
-        child->pos = effect->pos;
+        SPAWN_WALL(MagicDrawBarrier);
     }
     if (effect->frame == 4) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEcho)];
-        child->rotation = effect->rotation;
-        child->pos = effect->pos;
+        SPAWN_WALL(MagicDrawEcho);
     }
     if (effect->frame == 8) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEcho)];
-        child->rotation = effect->rotation;
-        child->pos = effect->pos;
+        SPAWN_WALL(MagicDrawEcho);
     }
     if (effect->frame == 16) {
         BattleQueueTargetImpact(effect->target);

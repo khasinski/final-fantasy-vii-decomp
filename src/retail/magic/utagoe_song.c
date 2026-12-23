@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "utagoe.h"
 
-extern CVECTOR g_BattleStageFarColor;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
@@ -11,6 +10,7 @@ extern SpriteRenderDesc g_MagicNote;
 
 void MagicSelectPage(void);
 
+// A note swings on its way from the mouth to the targets, grows and fades.
 void MagicDrawNote(void) {
     MagicNoteEffect* effect = CURRENT_EFFECT;
     u8 level;
@@ -43,6 +43,7 @@ void MagicDrawNote(void) {
     }
 }
 
+// Two notes a frame; the stage is dark while they fly.
 void MagicUpdateSong(void) {
     MagicSongEffect* effect;
     MagicNoteEffect* note;
@@ -105,6 +106,7 @@ void MagicUpdateSong(void) {
     effect->frame++;
 }
 
+// Waits one frame, then sets the box around the targets.
 void MagicBeginSong(void) {
     MagicSongEffect* effect = (MagicSongEffect*)CURRENT_EFFECT;
     s32 half;

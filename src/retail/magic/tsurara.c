@@ -6,6 +6,8 @@ extern SpriteRenderDesc g_MagicChip;
 extern SpriteAnim* g_MagicChipFrames[];
 extern MATRIX g_MagicChipMatrix;
 
+#define CHIP_FRAMES 20
+
 // The lit stage comes back once only this task is left.
 void MagicSelectPage(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
@@ -18,6 +20,7 @@ void MagicSelectPage(void) {
     }
 }
 
+// Turns the chip in the plane of the screen.
 MATRIX* MagicSetChipMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     long flag;
     s16 i;
@@ -35,6 +38,7 @@ MATRIX* MagicSetChipMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     return &g_MagicChipMatrix;
 }
 
+// A chip of ice is thrown up, falls and gets darker.
 void MagicDrawChip(void) {
     MagicTsuraraEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
     SVECTOR rotation;
@@ -44,14 +48,14 @@ void MagicDrawChip(void) {
     MagicSetChipMatrix(&effect->pos, &rotation, 0x1800);
     g_MagicChip.frames = g_MagicChipFrames[effect->picture];
     g_MagicChip.color.r = g_MagicChip.color.g = g_MagicChip.color.b =
-        effect->frame >= 12 ? (20 - (u8)effect->frame) * 16 : 0x80;
+        effect->frame >= CHIP_FRAMES - 8 ? (CHIP_FRAMES - (u8)effect->frame) * 16 : 0x80;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicChip, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->velocity.vy += 40;
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 20) {
+        if (++effect->frame == CHIP_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
