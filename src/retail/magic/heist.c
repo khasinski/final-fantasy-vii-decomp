@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "heist.h"
 
 typedef struct {
     s16 startFrame;
@@ -17,7 +17,6 @@ typedef struct {
     s16 pad1E;
 } MagicHeistEffect;
 
-#define SHAPE_VERTICES 130
 #define CIRCLE_FRAMES 20
 
 // Where a thief leaves its circle, seen from the camera. From there it flies past the camera.
@@ -34,7 +33,6 @@ enum MagicHeistRoute {
 extern MagicHeistEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicVertices[SHAPE_VERTICES]; // of the thief
-extern SVECTOR g_MagicFlyShape[SHAPE_VERTICES];
 
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicSelectPage(void);
@@ -42,8 +40,6 @@ void MagicSelectPage(void);
 extern SVECTOR g_BattleCameraPos;
 extern s32 g_MagicThiefModel[];
 extern s32 g_MagicWingsModel[];
-extern SVECTOR g_MagicCircleShape[SHAPE_VERTICES];
-extern SVECTOR g_MagicEndShape[SHAPE_VERTICES];
 extern SVECTOR g_MagicShapeChange[SHAPE_VERTICES];
 extern MagicHeistEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
