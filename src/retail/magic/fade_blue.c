@@ -1,8 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 #ifndef FADE_COLOR
 #define FADE_COLOR 0, 0, g_MagicFadeLevel
@@ -15,13 +12,8 @@ typedef struct {
 } MagicFadeEffect;
 
 extern MagicFadeEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern s16 g_MagicFadeLevel;
 extern s16 g_MagicFadeStep;
-
-s32 BattleEffectRegister(void (*callback)(void));
-u_long* BattleAddScreenFlash(); // called without a prototype
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 
 // Runs from MagicFadeIn until MagicFadeOut has brought the level back to zero.
 void MagicDrawFade(void) {

@@ -1,17 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "jibaku2.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 elevation;
-    s16 heading;
-    s16 pad18[4];
-} MagicRayEffect;
-
-extern MagicRayEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicRay;
 extern void* g_BattlePrim;
 
@@ -21,7 +10,7 @@ void MagicDrawRay(void) {
     SVECTOR rotation;
     s32 flag;
     s16 i;
-    MagicRayEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicBlastEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 
     for (i = 0; i < 3; i++) {
         matrix.m[2][i] = 0;
@@ -30,7 +19,7 @@ void MagicDrawRay(void) {
     }
     rotation.vz = effect->elevation + 0x400;
     rotation.vx = 0;
-    rotation.vy = effect->heading;
+    rotation.vy = effect->kind;
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);

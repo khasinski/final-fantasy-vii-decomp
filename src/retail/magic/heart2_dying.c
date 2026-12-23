@@ -1,19 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 scale;
-    s16 target;
-    s16 pad18[4];
-} MagicHeartEffect;
-
-extern MagicHeartEffect g_BattleEffectSlots[];
+#include "heart2.h"
 
 void BattleModelDeactivate(u8 actor);
 

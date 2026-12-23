@@ -1,33 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "jibaku2.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define DEBRIS_COUNT 12
 #define RAY_COUNT 12
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: the place of the caster
-    s16 elevation;
-    s16 kind; // or the heading of a ray
-    s16 pad18[2];
-    s16 target;
-    s16 caster;
-} MagicBlastEffect;
-
-extern MagicBlastEffect g_BattleEffectSlots[];
-extern MagicBlastEffect g_BattleDetachedSlots[];
 extern u_long g_MagicTexture[];
 
 void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
-void MagicDrawBurst(void);
-void MagicDrawDarkness(void);
 void MagicDrawDebris(void);
-void MagicDrawRay(void);
 void MagicDrawShockwave(void);
-void MagicDrawSmoke(void);
 
 // The caster crumbles in small bursts, blows up and burns out.
 void MagicUpdateAttack(void) {

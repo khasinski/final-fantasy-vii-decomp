@@ -1,29 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "jaki.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[14];
-} MagicJakiTask;
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-extern MagicJakiTask g_BattleEffectSlots[];
 extern u8 g_MagicPages[2][0x10000];
-extern s32 g_MagicSparkCount;
-extern s32 g_MagicStreakCount;
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
 s32 BattleCountSetBits(s32 bits);
-void MagicClearParticles(void);
-void MagicUpdateParticles(void);
 void MagicAttachTarget(s32 target, s32 caster);
 
 // The light goes out twice, for a moment.
 void MagicUpdateStage(void) {
-    MagicJakiTask* effect = CURRENT_EFFECT;
+    MagicJakiEffect* effect = CURRENT_EFFECT;
 
     if (g_BattlePaused) {
         return;
@@ -49,7 +36,7 @@ void MagicUpdateStage(void) {
 }
 
 void MagicFlipPage(void) {
-    MagicJakiTask* effect = CURRENT_EFFECT;
+    MagicJakiEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->frame];
     effect->frame ^= 1;
