@@ -1,50 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-// Moves the end of a trail to a new point. A large turn about the center is filled with points on the arc between.
-void MagicPushArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep) {
-    SVECTOR unused[3]; // The original stack frame reserves a further 24 bytes.
-    VECTOR from;
-    VECTOR end;
-    VECTOR axis;
-    VECTOR arm;
-    MATRIX matrix;
-    s32 i;
-    s32 count;
-    s32 radius;
-    s32 value;
-    s32 radiusStep;
-    SVECTOR* last;
+// The Somersault and the Waterkick have a copy each.
+#define PUSH_ARC MagicPushArc
+#include "tifa_push_arc.h"
+#undef PUSH_ARC
 
-    if (trail->count != 0) {
-        last = trail->points[trail->last];
-        from.vx = last->vx - center->vx;
-        from.vy = last->vy - center->vy;
-        from.vz = last->vz - center->vz;
-        radius = VectorNormal(&from, &from);
-        radius = SquareRoot0(radius);
-        end.vx = to->vx - center->vx;
-        end.vy = to->vy - center->vy;
-        end.vz = to->vz - center->vz;
-        value = VectorNormal(&end, &end);
-        value = SquareRoot0(value);
-        count = MagicGetRotationAxis(&from, &end, &axis) / angleStep;
-        if (count >= 2) {
-            if (count >= 4) {
-                count--;
-            }
-            radiusStep = (value - radius) / count;
-            for (i = 1; i < count; i++) {
-                MagicRotateAboutAxis(i * angleStep, &matrix, &axis);
-                ApplyMatrixLV(&matrix, &from, &arm);
-                radius += radiusStep;
-                points[trail->write].vx = ((radius * arm.vx) >> 12) + center->vx;
-                points[trail->write].vy = ((radius * arm.vy) >> 12) + center->vy;
-                points[trail->write].vz = ((radius * arm.vz) >> 12) + center->vz;
-                MagicTrailPush(trail, &points[trail->write]);
-            }
-        }
-    }
-    points[trail->write] = *to;
-    MagicTrailPush(trail, &points[trail->write]);
-}
+#define PUSH_ARC MagicPushArc2
+#include "tifa_push_arc.h"
