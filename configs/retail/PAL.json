@@ -29,6 +29,7 @@
     "snobo2": "f7db33dc5d2c9c652375b7c295b7143d6f73a35c",
     "submar": "51bd13cc43a5ccbebdb4492443a7afd4e5e060e6",
     "batini": "b2e2485b1066e156ae1b4f000864f21f7962dd18",
+    "world": "e6496e1fd2938c96937a183cca7af760f135c291",
     "itemmenu": "523ab03829c931f9337bef190ef5a3d342a3f00d",
     "savemenu": "e86b4da5a1a0dd4f118b78e0b0f86bfb604ac5a9",
     "brom": "72f227b7eaa7f54eec555ac98bf47c2a805599f3",
@@ -41,7 +42,6 @@
     "namemenu": "8d4ae4b0819a2238df14d81545809b79aded2e91",
     "shopmenu": "6f906c1e48b4ab4e5b4dab8296eb70d58c571a26",
     "statmenu": "f2b14b7ce4bdaca418fc4477bf8c088475e2e5c8",
-    "world": "e6496e1fd2938c96937a183cca7af760f135c291",
     "magic_aeroga": "9f5eeeceff178261aa421fad040a4908f1f868fb",
     "magic_alex": "7bfd7d92e641f032d619c7118674487a1a567765",
     "magic_almighty": "a72f7a7fbf07c4a9afaca19376f338887bff0bf4",
@@ -6013,6 +6013,94 @@
         "g_JetXbinAdr": "0x800d1bec",
         "rand": "0x80042c9c",
         "ratan2": "0x8003cae8"
+      }
+    },
+    "src/retail/world/world_camera.c": {
+      "size": 392,
+      "addresses": {
+        ".text": "0x800a3c68",
+        "WmIsPcEntityMoving": "0x800a983c",
+        "g_WorldCameraTilt": "0x800e5628",
+        "g_WorldMapId": "0x800e55f8",
+        "g_WorldState": "0x800e5630",
+        "g_WorldTiltAverage": "0x800c84a8",
+        "g_WorldTiltDelay": "0x800c84ac",
+        "g_WorldTiltFrames": "0x800c84b0",
+        "g_WorldTiltInput": "0x800bd100",
+        "g_WorldTiltMoving": "0x800c84a0",
+        "g_WorldTiltOn": "0x800c849c",
+        "g_WorldTiltWasOn": "0x800c84a4"
+      }
+    },
+    "src/retail/world/world_fade.c": {
+      "size": 1504,
+      "addresses": {
+        ".text": "0x800af9a0",
+        "GetGraphType": "0x80043b8c",
+        "SetDrawMode": "0x80044934",
+        "VSync": "0x8003cda8",
+        "WmFadeOutSnow": "0x800b0188",
+        "WmGetCurrRenderBufferId": "0x800a0bd4",
+        "g_WorldFadeLevels": "0x8010b44c",
+        "g_WorldFadeModes": "0x8010b3f8",
+        "g_WorldFadePrims": "0x8010b380",
+        "g_WorldFadeSteps": "0x8010b440",
+        "g_WorldFadeTargets": "0x8010b458",
+        "g_WorldFadeTimers": "0x8010b464",
+        "g_WorldOt": "0x800bd0f4",
+        "rcos": "0x80039a0c",
+        "rsin": "0x80039940"
+      }
+    },
+    "src/retail/world/world_sky.c": {
+      "size": 604,
+      "addresses": {
+        ".text": "0x800b0214",
+        "DrawSync": "0x80043ca4",
+        "LoadImage": "0x80043ecc",
+        "RotTrans": "0x8003bb38",
+        "SetRotMatrix": "0x8003b358",
+        "SetTransMatrix": "0x8003b3e8",
+        "StoreImage": "0x80043f30",
+        "WmRandom": "0x800adf84",
+        "g_WorldPalette": "0x8010c070",
+        "g_WorldPaletteColors": "0x8010b470",
+        "g_WorldPaletteNoise": "0x8010bc70",
+        "g_WorldPaletteOffsets": "0x800c682c",
+        "g_WorldPaletteScales": "0x800c686c"
+      }
+    },
+    "src/retail/world/world_load.c": {
+      "size": 168,
+      "addresses": {
+        ".text": "0x800b6968",
+        "SysCdromStartLoadLzs": "0x80033e7c",
+        "SystemCdromReadChain": "0x80034b20",
+        "WmAddMutexPriority": "0x800adc44",
+        "WmPcCharModelLoadFileCallback": "0x800b6ab0",
+        "g_WorldCharacterFiles": "0x800c7488",
+        "g_WorldCharacterLoading": "0x80115a24",
+        "g_WorldCharacterModel": "0x80115a20",
+        "g_WorldCharacterReady": "0x80115a0c"
+      }
+    },
+    "src/retail/world/world_ui_map.c": {
+      "size": 596,
+      "addresses": {
+        ".text": "0x800bc190",
+        "GetGraphType": "0x80043b8c",
+        "SetDrawMode": "0x80044934",
+        "g_WorldUiArrowModes": "0x801164a4",
+        "g_WorldUiArrows": "0x800c7350",
+        "g_WorldUiLargeMaps": "0x800c72d8",
+        "g_WorldUiMapModes": "0x80116474",
+        "g_WorldUiMarkerColors": "0x800c7388",
+        "g_WorldUiMarkerModes": "0x8011648c",
+        "g_WorldUiMarkers": "0x801163b4",
+        "g_WorldUiMode": "0x801164bc",
+        "g_WorldUiModeSaved": "0x801164c0",
+        "g_WorldUiScale": "0x801164c4",
+        "g_WorldUiSmallMaps": "0x800c7328"
       }
     },
     "reference/ff7-decomp/src/menu/itemmenu.c": {
