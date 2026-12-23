@@ -662,6 +662,8 @@ void SubStartPlayer(SubPlayerStart* start);
 void SubTrimOt(void);
 POLY_F4* SubDrawFloor(void);
 void SubUpdateFloor(void);
+s32 SubAtan2(s32 y, s32 x);
+s32 SubNormalize(VECTOR* v);
 void SubAimEnemies(void);
 void SubUpdateEnemies(void);
 void SubUpdateLock(void);
