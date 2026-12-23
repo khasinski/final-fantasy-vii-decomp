@@ -2,7 +2,7 @@
 #include "hades.h"
 
 // Clouds of dust that start on a circle and fly outwards. The unit that includes this one for the
-// dust under the falling pieces sets its own numbers.
+// dust round the pillars sets its own numbers.
 #ifndef PUFF_UPDATE
 #define PUFF_UPDATE MagicUpdatePuffs
 #define PUFF_SPRITE g_MagicMistSprite
@@ -17,7 +17,6 @@
 #define PUFF_SCALE (rand() % 0xD00 + 0x600)
 #endif
 
-#define PUFF_COUNT 300
 #define PUFF_LIFETIME 15
 
 typedef struct {
@@ -40,12 +39,11 @@ typedef struct {
 extern HadesPuffEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc PUFF_SPRITE;
 extern MATRIX PUFF_MATRIX;
-extern s32 g_MagicFogRadius;
 
 void PUFF_UPDATE(void) {
     MATRIX mat;
     HadesPuffEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    HadesMistParticle* pool = &g_MagicParticles->u.mist[slot->pool * PUFF_COUNT];
+    HadesMistParticle* pool = g_MagicParticles->u.puffs[slot->pool];
     HadesMistParticle* puff;
     s32 i;
     s32 n;
@@ -54,7 +52,7 @@ void PUFF_UPDATE(void) {
     s32 speed;
     s32 size;
 
-    for (i = 0; i < PUFF_COUNT; i++) {
+    for (i = 0; i < HADES_PUFF_COUNT; i++) {
         puff = &pool[i];
         if (puff->active) {
             PUFF_SPRITE.frameIndex = puff->frame | 0x8000;
@@ -91,12 +89,12 @@ void PUFF_UPDATE(void) {
             }
             slot->spawnCount++;
             for (i = 0; i < slot->spawnCount; i++) {
-                for (n = 0; n < PUFF_COUNT; n++) {
+                for (n = 0; n < HADES_PUFF_COUNT; n++) {
                     if (!pool[n].active) {
                         break;
                     }
                 }
-                if (n >= PUFF_COUNT) {
+                if (n >= HADES_PUFF_COUNT) {
                     break;
                 }
                 pool[n].active = 1;

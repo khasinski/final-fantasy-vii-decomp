@@ -20,8 +20,6 @@ extern HadesPotEffect g_BattleEffectSlots[];
 extern s32 g_MagicPotModel[];
 extern s32 g_MagicBrewModel[];
 
-void MagicUpdateIngredient(void);
-
 // The cauldron that swings over the scene while the ingredients go in.
 void MagicDrawHadesPot(void) {
     SVECTOR rot;

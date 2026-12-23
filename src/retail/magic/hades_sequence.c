@@ -17,10 +17,10 @@ extern s16 g_MagicCameraScript[];
 
 void MagicFadeStageOut(void);
 void MagicFadeStageIn(void);
-void MagicSpawnHadesBolts(void);
+void MagicSpawnFires(void);
 void MagicSpawnHadesWaves(void);
 void MagicSpawnHadesMist(void);
-void MagicSpawnIngredients(void);
+void MagicSpawnPillars(void);
 void MagicSpawnHadesPot(void);
 void MagicSpawnRibbons(void);
 void MagicSpawnLightRing(void);
@@ -48,7 +48,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 5) < 40) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnHadesBolts);
+                BattleEffectRegister(MagicSpawnFires);
                 BattleEffectRegister(MagicSpawnHadesWaves);
                 BattleAkaoCommand(0x22, 0x40, 0x294, 0x295, 0x296);
             }
@@ -59,7 +59,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 60) < 60) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnIngredients);
+                BattleEffectRegister(MagicSpawnPillars);
             }
         } else if ((frame -= 60) < 30) {
             if (frame == 0) {
@@ -113,7 +113,8 @@ void MagicInitScene(void) {
     u16* clut;
     u16 color;
 
-slot = &g_BattleEffectSlots[g_BattleEffectCursor]; slot->state = EFFECT_DONE;
+    slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    slot->state = EFFECT_DONE;
     slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)];
     BattleEntityGetCenter(g_MagicTargets, &slot->center);
     RotMatrixYXZ(&g_MagicStageRot, &g_MagicCauldronMat);
