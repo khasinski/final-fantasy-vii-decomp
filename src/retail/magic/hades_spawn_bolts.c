@@ -23,7 +23,7 @@ void MagicSpawnHadesBolts(void) {
         slot = &g_BattleEffectSlots[g_BattleEffectCursor];
         for (i = 0; i < 4; i++) {
             if (slot->frame == g_MagicBoltFrames[i]) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBolt)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFire)];
                 child->sideA = rand() % 2;
                 child->sideB = child->sideA ^ 1;
                 child->variant = rand() % 8;

@@ -7,37 +7,48 @@
 #define HADES_RIBBON_POINTS 64
 #define HADES_RIBBON_COUNT 32
 
-// Scratchpad work area of the ribbons, the rings and the two gradient models.
+typedef struct {
+    u8 u;
+    u8 v;
+} HadesUv;
+
+// The renderers' variables, in the scratchpad.
 typedef struct {
     s32* model;
     u_long* ot;
     s32 otShift;
     void* prim;
-    u8 pad10[0xC];
+    s32 tpage;
+    s32 opz;
+    s32 pad18;
     s32 otz;
     s32 prevOtz;
-    u8 pad24[4];
-    SVECTOR left;  // edges of a ribbon, from its middle
-    SVECTOR right;
-    SVECTOR pos;
-    u8 pad40[8];
-    SVECTOR radVec;
-    SVECTOR rotOut;
-    u8 pad58[0x10];
+    s32 flag;
+    SVECTOR v[4]; // of the face, or offsets of the edges of a ribbon
+    SVECTOR edge[4];
     s32 sxy[3];
     u8 pad74[0x14];
-    s32 prevSxy[2];
-    u8 pad90[0x18];
-    s32 farColor; // colours are CVECTORs, copied as words
-    s32 baseColor;
+    s32 prevSxy[3];
+    u8 pad94[0x14];
+    s32 farColor;
     s32 color;
-    s32 prevColor;
-    u8 padB8[0x10];
+    s32 shaded;
+    s32 prevShaded;
+    s32 farColor2;
+    s32 color2;
+    s32 shaded2;
+    s32 prevShaded2;
     SVECTOR rot;
     MATRIX mat;
+    u8 padF0[0x20];
+    VECTOR ray0;
+    VECTOR ray1;
+    HadesUv uv[4];
 } HadesDrawCtx;
 
-// The last points a ribbon or a ring went through, as a queue that drops the oldest.
+#define SCRATCHPAD ((HadesDrawCtx*)HADES_SCRATCHPAD)
+
+// The latest points of something that moves, oldest at the tail.
 typedef struct {
     s32 head;
     s32 tail;
@@ -70,7 +81,7 @@ typedef struct {
     s16 y;
     s16 z;
     s16 pad0A;
-    s16 red; // the colour swings between red and blue; read as one word
+    s16 red; // the colour swings between red and blue; both are read as one word
     s16 blue;
     s16 colorStep;
     s16 toBlue;
@@ -99,7 +110,16 @@ typedef struct {
 
 typedef struct {
     s16 active;
-    u8 pad02[0x16];
+    s16 frame;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad0A;
+    s16 vx;
+    s16 pad0E;
+    s16 vz;
+    s16 pad12[2];
+    s16 scale;
 } HadesMistParticle;
 
 // All particles; the memory held the texture until it was uploaded.
@@ -130,23 +150,24 @@ extern s32 g_MagicCauldronModel[];
 extern s32 g_MagicBoltFrames[4];
 extern s32 g_MagicWaveFrames[2];
 extern HadesParticles* g_MagicParticles;
-extern u16 g_MagicPalettes[15][16]; // the smoke texture's colours, one place further each
+extern u16 g_MagicPalettes[15][16]; // of the smoke texture, the colours one place further in each
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
 extern void* g_BattlePrim;
 
-static inline s32 FixedMul(s32 a, s32 b) {
-    return (a * b) >> 12;
-}
-
+void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count);
+void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides);
+void MagicAddCrestSegment(HadesDrawCtx* ctx, s32 step, s32 count);
+void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count);
+void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
+void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point);
 void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 fade);
 void* MagicDrawCauldronModel(HadesDrawCtx* ctx, s32 fade);
-void MagicUpdateBolt(void);
+void MagicUpdateFire(void);
 void MagicUpdateWave(void);
-void MagicUpdateMistA(void);
-void MagicUpdateMistB(void);
-
+void MagicUpdateFog(void);
+void MagicUpdatePuffs(void);
+void MagicUpdateLandingPuffs(void);
 void MagicProjectRingVerts(HadesDrawCtx* ctx, s32 count);
 void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 radius);
-void MagicRingBufPush(HadesRingBuf* ring, SVECTOR* point);
 
 #endif

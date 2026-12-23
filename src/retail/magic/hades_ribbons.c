@@ -25,25 +25,21 @@ extern CVECTOR g_MagicRingFadeColor;
 extern CVECTOR g_MagicRingColor;
 extern CVECTOR g_MagicRingFarColor;
 
-void MagicAddRibbonQuad(HadesDrawCtx* ctx, s32 step, s32 count);
-void MagicAddRingQuads(HadesDrawCtx* ctx, s32 step, s32 count, s32 vertCount);
-void MagicProjectTriangle(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
-
 // Projects the two edges of a ribbon at one of its points.
 #define PROJECT_RIBBON_POINT(ctx, point)                                                                               \
-    (ctx)->pos = *(point);                                                                                             \
-    (ctx)->radVec.vx = (ctx)->pos.vx + (ctx)->left.vx;                                                                 \
-    (ctx)->radVec.vy = (ctx)->pos.vy + (ctx)->left.vy;                                                                 \
-    (ctx)->radVec.vz = (ctx)->pos.vz + (ctx)->left.vz;                                                                 \
-    (ctx)->rotOut.vx = (ctx)->pos.vx + (ctx)->right.vx;                                                                \
-    (ctx)->rotOut.vy = (ctx)->pos.vy + (ctx)->right.vy;                                                                \
-    (ctx)->rotOut.vz = (ctx)->pos.vz + (ctx)->right.vz;                                                                \
-    MagicProjectTriangle(ctx, &(ctx)->radVec, &(ctx)->rotOut, &(ctx)->radVec)
+    (ctx)->v[2] = *(point);                                                                                            \
+    (ctx)->edge[0].vx = (ctx)->v[2].vx + (ctx)->v[0].vx;                                                               \
+    (ctx)->edge[0].vy = (ctx)->v[2].vy + (ctx)->v[0].vy;                                                               \
+    (ctx)->edge[0].vz = (ctx)->v[2].vz + (ctx)->v[0].vz;                                                               \
+    (ctx)->edge[1].vx = (ctx)->v[2].vx + (ctx)->v[1].vx;                                                               \
+    (ctx)->edge[1].vy = (ctx)->v[2].vy + (ctx)->v[1].vy;                                                               \
+    (ctx)->edge[1].vz = (ctx)->v[2].vz + (ctx)->v[1].vz;                                                               \
+    MagicProjectTri(ctx, &(ctx)->edge[0], &(ctx)->edge[1], &(ctx)->edge[0])
 
 // A ribbon of light that rises out of the fog, wide in the middle of its life.
 void MagicUpdateRibbon(void) {
     HadesRibbonEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    HadesDrawCtx* ctx = (HadesDrawCtx*)HADES_SCRATCHPAD;
+    HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* ring = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];
     s32 count;
@@ -56,34 +52,34 @@ void MagicUpdateRibbon(void) {
     ctx->rot.vz = 0;
     RotMatrix(&ctx->rot, &ctx->mat);
     if (slot->frame == 0) {
-        ctx->left.vx = 0;
-        ctx->left.vy = 0;
-        ctx->left.vz = -slot->distance;
-        ApplyMatrixSV(&ctx->mat, &ctx->left, &ctx->left);
-        ctx->left.vx += slot->pos.vx;
-        ctx->left.vy += slot->pos.vy;
-        ctx->left.vz += slot->pos.vz;
+        ctx->v[0].vx = 0;
+        ctx->v[0].vy = 0;
+        ctx->v[0].vz = -slot->distance;
+        ApplyMatrixSV(&ctx->mat, &ctx->v[0], &ctx->v[0]);
+        ctx->v[0].vx += slot->pos.vx;
+        ctx->v[0].vy += slot->pos.vy;
+        ctx->v[0].vz += slot->pos.vz;
         for (i = 0; i < ring->capacity - 1; i++) {
-            points[ring->head].vx = ctx->left.vx;
-            points[ring->head].vy = ctx->left.vy;
-            points[ring->head].vz = ctx->left.vz;
-            MagicRingBufPush(ring, &points[ring->head]);
-            ctx->left.vy += slot->rise;
+            points[ring->head].vx = ctx->v[0].vx;
+            points[ring->head].vy = ctx->v[0].vy;
+            points[ring->head].vz = ctx->v[0].vz;
+            MagicPushTrailPoint(ring, &points[ring->head]);
+            ctx->v[0].vy += slot->rise;
         }
     }
 
-    ctx->left.vx = -(slot->width >> 1);
-    ctx->left.vy = 0;
-    ctx->left.vz = 0;
-    ctx->right.vx = slot->width >> 1;
-    ctx->right.vy = 0;
-    ctx->right.vz = 0;
-    ApplyMatrixSV(&ctx->mat, &ctx->left, &ctx->left);
-    ApplyMatrixSV(&ctx->mat, &ctx->right, &ctx->right);
+    ctx->v[0].vx = -(slot->width >> 1);
+    ctx->v[0].vy = 0;
+    ctx->v[0].vz = 0;
+    ctx->v[1].vx = slot->width >> 1;
+    ctx->v[1].vy = 0;
+    ctx->v[1].vz = 0;
+    ApplyMatrixSV(&ctx->mat, &ctx->v[0], &ctx->v[0]);
+    ApplyMatrixSV(&ctx->mat, &ctx->v[1], &ctx->v[1]);
     SetRotMatrix(&g_MagicWorldMat);
     SetTransMatrix(&g_MagicFogWorldMat);
     ctx->farColor = g_MagicRibbonFarColor;
-    ctx->baseColor = ctx->color = g_MagicRibbonColor;
+    ctx->color = ctx->shaded = g_MagicRibbonColor;
     i = ring->tail;
     count = ring->count - 1;
     PROJECT_RIBBON_POINT(ctx, ring->entries[i]);
@@ -98,9 +94,9 @@ void MagicUpdateRibbon(void) {
         ctx->prevSxy[0] = ctx->sxy[0];
         ctx->prevSxy[1] = ctx->sxy[1];
         ctx->prevOtz = ctx->otz;
-        ctx->prevColor = ctx->color;
+        ctx->prevShaded = ctx->shaded;
         PROJECT_RIBBON_POINT(ctx, ring->entries[next]);
-        MagicAddRibbonQuad(ctx, step, count);
+        MagicAddRibbonSegment(ctx, step, count);
         i++;
     }
 
@@ -169,7 +165,7 @@ void MagicSpawnRibbons(void) {
 // The ring of light that goes up around Hades. It turns white and then fades.
 void MagicUpdateLightRing(void) {
     HadesRibbonEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    HadesDrawCtx* ctx = (HadesDrawCtx*)HADES_SCRATCHPAD;
+    HadesDrawCtx* ctx = SCRATCHPAD;
     HadesRingBuf* ring = &g_MagicRingBufs[slot->index];
     SVECTOR* points = g_MagicRingPoints[slot->index];
     s32 count;
@@ -182,20 +178,19 @@ void MagicUpdateLightRing(void) {
 
     if (!g_BattlePaused && (slot->frame == 0 || (slot->frame >= 2 && slot->frame < 5))) {
         points[ring->head] = slot->pos;
-        MagicRingBufPush(ring, &points[ring->head]);
+        MagicPushTrailPoint(ring, &points[ring->head]);
     }
     if (slot->frame == 0) {
         slot->frame++;
         return;
     }
 
-
     ctx->farColor = *(s32*)&g_MagicRingFarColor;
-    ctx->baseColor = ctx->color = *(s32*)&g_MagicRingColor;
+    ctx->color = ctx->shaded = *(s32*)&g_MagicRingColor;
     cur = ring->tail;
     count = ring->count - 1;
-    ctx->pos = *ring->entries[cur];
-    MagicBuildCircleVerts(ctx, &ctx->pos, 32, 3000);
+    ctx->v[2] = *ring->entries[cur];
+    MagicBuildCircleVerts(ctx, &ctx->v[2], 32, 3000);
     SetRotMatrix(&g_MagicWorldMat);
     SetTransMatrix(&g_MagicFogWorldMat);
     MagicProjectRingVerts(ctx, 32);
@@ -208,14 +203,14 @@ void MagicUpdateLightRing(void) {
             next = 0;
         }
         ctx->prevOtz = ctx->otz;
-        ctx->prevColor = ctx->color;
-        ctx->pos = *ring->entries[next];
+        ctx->prevShaded = ctx->shaded;
+        ctx->v[2] = *ring->entries[next];
         for (j = 0; j < 32; j++) {
             g_MagicPrevCircleSxy[j] = g_MagicCircleSxy[j];
-            g_MagicCircleVerts[j].vy = ctx->pos.vy;
+            g_MagicCircleVerts[j].vy = ctx->v[2].vy;
         }
         MagicProjectRingVerts(ctx, 32);
-        MagicAddRingQuads(ctx, i, count, 32);
+        MagicAddTubeSegment(ctx, i, count, 32);
         cur++;
     }
 
