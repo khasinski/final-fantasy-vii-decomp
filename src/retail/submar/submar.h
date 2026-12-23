@@ -341,6 +341,14 @@ extern u32 g_SubSinCos[4096]; // the sine is in the low half
 #define SUB_SINCOS(angle) g_SubSinCos[((angle) + 0x1000) & 0xFFF]
 extern s16 g_SubAtan[1025];
 
+// The table by its halves.
+typedef struct {
+    s16 sine;
+    s16 cosine;
+} SubSinCos;
+
+#define SUB_SINCOS(angle) (((SubSinCos*)g_SubSinCos)[((angle) + 0x1000) & 0xFFF])
+
 // Files.
 extern SubFile g_SubSoundFiles[2];
 extern SubFile g_SubMapTim;
@@ -383,6 +391,9 @@ extern s32 g_SubFov;
 extern u16 g_SubSqrt[192];
 extern u16 g_SubInvSqrt[192];
 
+// What the cosine of an angle must reach for "ahead of the player" and "aims at the player".
+extern s32 g_SubAheadCos;
+extern s32 g_SubAimCos;
 extern s32 g_SubEnemyTotal;
 extern s32 g_SubEnemySunk;
 extern s32 g_SubEnemySinking;
