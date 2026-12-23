@@ -170,9 +170,9 @@ void MagicUpdateBushin(void) {
     }
     if (effect->frame == 185) {
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)].scale = 0x80;
-        if (effect->frame == 185) {
-            PLAY_SOUND(0x28, 0x241);
-        }
+    }
+    if (effect->frame == 185) {
+        PLAY_SOUND(0x28, 0x241);
     }
     if (effect->frame == 219) {
         PLAY_SOUND(0x28, 0x189);

@@ -15,7 +15,7 @@ void MagicHideModels(void) {
 
     g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     for (i = 0; i < 10; i++) {
-        g_BattleModels[i].specialFlags |= 2;
+        g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
     }
     slot->startFrame = EFFECT_DONE;
 }

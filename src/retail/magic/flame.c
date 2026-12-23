@@ -58,7 +58,7 @@ void MagicDrawFlame(MagicFlame* flame) {
     g_MagicFirePos->vx = flame->pos.vx + ((flame->reach.vx * sway) >> 12);
     g_MagicFirePos->vy = flame->pos.vy + ((flame->reach.vy * sway) >> 12) + flame->height;
     g_MagicFirePos->vz = flame->pos.vz + ((flame->reach.vz * sway) >> 12);
-    g_MagicFire.frameIndex = flame->frame * 10 / flame->lifetime | 0x8000;
+    g_MagicFire.frameIndex = flame->frame * 10 / flame->lifetime | SPRITE_CLUT_BIAS;
     g_MagicFire.clutBias = flame->clut;
     BattleSetBillboardMatrix(g_MagicFirePos, 0x1800, -0x180);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFire, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -160,9 +160,9 @@ void MagicUpdateStream(void) {
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->startFrame);
-        if (effect->frame == HIT_FRAME) {
-            effect->startFrame = EFFECT_DONE;
-        }
+    }
+    if (effect->frame == HIT_FRAME) {
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
@@ -204,9 +204,9 @@ void MagicUpdateBoth(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        if (effect->frame == HIT_FRAME) {
-            effect->startFrame = EFFECT_DONE;
-        }
+    }
+    if (effect->frame == HIT_FRAME) {
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
@@ -256,9 +256,9 @@ void MagicUpdateMuzzles(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        if (effect->frame == HIT_FRAME) {
-            effect->startFrame = EFFECT_DONE;
-        }
+    }
+    if (effect->frame == HIT_FRAME) {
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }

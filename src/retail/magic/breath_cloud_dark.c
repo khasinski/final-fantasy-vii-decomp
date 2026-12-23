@@ -11,7 +11,8 @@ void MagicDrawCloud(void) {
     g_MagicCloud.color.r = g_MagicCloud.color.g = g_MagicCloud.color.b = effect->shape == 4 ? 0x40 : 0x60;
     g_MagicCloud.frames = g_MagicCloudAnimations[effect->shape];
     if (effect->shape == 0 && view->t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], 0x20);
+        // Takes the content of the bucket for its address, a mistake of the original.
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCloud, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCloud, g_cDb->ot, 12, g_MagicPrimBuffer);

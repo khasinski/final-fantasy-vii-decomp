@@ -68,9 +68,9 @@ void MagicUpdatePunch(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
         child->pos = effect->pos;
         child->size = (effect->size << 12) / 350;
-        if (effect->frame == 9) {
-            BattleQueueTargetImpact(g_MagicTarget);
-        }
+    }
+    if (effect->frame == 9) {
+        BattleQueueTargetImpact(g_MagicTarget);
     }
     if (effect->frame >= 24) {
         effect->startFrame = EFFECT_DONE;

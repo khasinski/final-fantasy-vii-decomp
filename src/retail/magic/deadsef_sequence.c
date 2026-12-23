@@ -42,7 +42,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 199) {
                 MagicSplitActor();
-                g_BattleModels[DEAD_ACTOR].specialFlags |= 2;
+                g_BattleModels[DEAD_ACTOR].specialFlags |= BATTLE_MODEL_INACTIVE;
                 g_BattleActorStates[DEAD_ACTOR].flags &= ~2;
             }
             g_BattleModels[DEAD_ACTOR].blendAlpha = (u32)((rsin((frame << 12) * 3 / 200 + 0xC00) + 0x1000) / 2) >> 1;
@@ -54,9 +54,11 @@ void MagicUpdateSequence(void) {
                 BattleDetachedRegister(MagicDrawWhite);
             }
         } else {
-            g_BattleModels[DEAD_ACTOR].specialFlags = (g_BattleModels[DEAD_ACTOR].specialFlags & ~2) | 4;
+            g_BattleModels[DEAD_ACTOR].specialFlags =
+                (g_BattleModels[DEAD_ACTOR].specialFlags & ~BATTLE_MODEL_INACTIVE) | BATTLE_MODEL_HIDDEN;
             for (i = 0; i < PARTY; i++) {
-                g_BattleModels[i].specialFlags = (g_BattleModels[i].specialFlags & ~2) | 4;
+                g_BattleModels[i].specialFlags =
+                    (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_INACTIVE) | BATTLE_MODEL_HIDDEN;
             }
             g_BattleMenuLocked = 0;
             effect->startFrame = EFFECT_DONE;
@@ -77,7 +79,7 @@ void MagicStart(void) {
     g_MagicCameraView.t[2] = g_MagicActorPos.vz;
     BattleEffectRegister(MagicUpdateSequence);
     for (i = 0; i < PARTY; i++) {
-        g_BattleModels[i].specialFlags |= 2;
+        g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
     }
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicCameraView, 0);
     g_BattleMenuLocked = 1;

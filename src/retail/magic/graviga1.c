@@ -13,7 +13,7 @@ void MagicDrawFlare(void) {
     s32 depth = BattleSetBillboardMatrix(&effect->pos, 0x1200, 0)->t[2];
 
     if (depth > 0) {
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicFlare.frameIndex = effect->frame;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlare, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
@@ -64,7 +64,7 @@ void MagicDrawGlow(void) {
     }
     depth = BattleSetBillboardMatrix(&effect->pos, (s16)size, effect->depth)->t[2];
     if (depth > 0) {
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {

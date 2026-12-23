@@ -2,8 +2,6 @@
 #include "catastro.h"
 #include "weapon_model.h"
 
-#define SUBTRACT 0x20
-
 typedef struct {
     MATRIX matrix;
     VECTOR scale;
@@ -24,7 +22,7 @@ void MagicDrawSmoke(void) {
     g_MagicSmoke.frameIndex = effect->frame;
     depth = matrix->t[2];
     if (depth > 0) {
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], SUBTRACT);
+        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
         g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_BattlePrim);
     }
     if (!g_BattlePaused) {

@@ -12,7 +12,7 @@ typedef struct {
     s16 spin;
     s16 size; // of the wind: half the range the dust comes from
     s16 radius;
-    s16 rise;
+    s16 rise; // of the wind: the size of the dust
     s16 growth;
     s16 first; // of the wind: how far it sways
     s16 pad1A[3];

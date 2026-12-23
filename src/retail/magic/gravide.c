@@ -24,7 +24,8 @@ void MagicDrawOrb(void) {
     g_MagicOrb.frameIndex = effect->frame;
     depth = BattleSetBillboardMatrix(&effect->pos, 0x800, 0)->t[2];
     if (depth > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        // Takes the content of the bucket for its address, a mistake of the original.
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
@@ -40,7 +41,7 @@ void MagicDrawDome(void) {
     s32 depth = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 4))->t[2];
 
     if (depth > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {

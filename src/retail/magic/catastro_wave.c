@@ -28,7 +28,7 @@ extern s32 g_MagicWaveZ;
 extern SVECTOR g_MagicWavePoints[WAVE_COLUMNS + 1][WAVE_ROWS + 1];
 extern MagicWaveTile g_MagicWaveTiles[WAVE_COLUMNS][WAVE_ROWS];
 
-void MagicRenderCatastroStage(SVECTOR* pos, RECT* rect);
+void MagicRenderStage(SVECTOR* pos, RECT* rect);
 
 // Takes the picture of the stage and lays it on a flat grid.
 void MagicInitWave(SVECTOR* pos, RECT* screen) {
@@ -39,7 +39,7 @@ void MagicInitWave(SVECTOR* pos, RECT* screen) {
     s32 k;
 
     pos->vy = ReadGeomScreen() * 24;
-    MagicRenderCatastroStage(pos, screen);
+    MagicRenderStage(pos, screen);
     for (i = 0; i < WAVE_COLUMNS; i++) {
         for (j = 0; j < WAVE_ROWS; j++) {
             tile = &g_MagicWaveTiles[i][j];

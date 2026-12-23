@@ -137,8 +137,8 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
     color = (grey << 16) + (grey << 8) + grey;
     x = 77;
     y = 0;
-    uv = 0x3FF00000;
-    size = 0x200A6;
+    uv = 0x3FF00000; // the palette is in the upper half
+    size = (2 << 16) | 166;
     for (i = 0; i < SCREEN_LINES; i++, line++) {
         if (amplitude != 0) {
             offset = (amplitude * MagicSine(angle)) >> 12;

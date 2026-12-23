@@ -65,11 +65,11 @@ void MagicUpdateStreaks(void) {
         effect->frame++;
     }
     matrix = BattleSetBillboardMatrix(&effect->pos, 0x1000, 0);
-    BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], 0x20);
+    BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], BLEND_ADD);
     if (MagicDrawStreaks() == 0) {
         effect->startFrame = EFFECT_DONE;
     }
-    BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], 0x40);
+    BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], BLEND_SUBTRACT);
 }
 
 void MagicUpdateAttack(void) {

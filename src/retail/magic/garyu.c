@@ -4,8 +4,6 @@
 
 #define BURST_COUNT 48
 #define FLASH_FRAMES 4
-#define FLAG_HIDDEN 1
-#define FLAG_LIFTED 0x10
 #ifdef RETAIL_JP
 #define LANDS(effect) (!(effect)->killed)
 #else
@@ -180,10 +178,10 @@ void MagicLiftTarget(void) {
     if (effect->wait < effect->delay) {
         if (++effect->wait == effect->delay) {
             if (g_MagicLiftGroups[slot].delay > 0) {
-                g_BattleModels[slot].specialFlags |= FLAG_LIFTED | FLAG_HIDDEN;
+                g_BattleModels[slot].specialFlags |= BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_NO_CURSOR;
                 for (i = 0; i < g_MagicLiftGroups[slot].count; i++) {
                     other = g_MagicLiftGroups[slot].slots[i];
-                    g_BattleModels[other].specialFlags |= FLAG_LIFTED | FLAG_HIDDEN;
+                    g_BattleModels[other].specialFlags |= BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_NO_CURSOR;
                 }
             }
         }
@@ -250,21 +248,21 @@ void MagicLiftTarget(void) {
             }
             g_BattleModels[slot].rootTrans.vy = g_MagicSavedTrans[slot].vy;
             g_BattleModels[slot].rootRot = g_MagicSavedRot[slot];
-            if (!(g_MagicSavedFlags[slot] & FLAG_LIFTED)) {
-                g_BattleModels[slot].specialFlags &= ~FLAG_LIFTED;
+            if (!(g_MagicSavedFlags[slot] & BATTLE_MODEL_NO_SHADOW)) {
+                g_BattleModels[slot].specialFlags &= ~BATTLE_MODEL_NO_SHADOW;
             }
-            if (!(g_MagicSavedFlags[slot] & FLAG_HIDDEN)) {
-                g_BattleModels[slot].specialFlags &= ~FLAG_HIDDEN;
+            if (!(g_MagicSavedFlags[slot] & BATTLE_MODEL_NO_CURSOR)) {
+                g_BattleModels[slot].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
             }
             for (i = 0; i < g_MagicLiftGroups[slot].count; i++) {
                 other = g_MagicLiftGroups[slot].slots[i];
                 g_BattleModels[other].rootTrans.vy = g_MagicSavedTrans[other].vy;
                 g_BattleModels[other].rootRot = g_MagicSavedRot[other];
-                if (!(g_MagicSavedFlags[other] & FLAG_LIFTED)) {
-                    g_BattleModels[other].specialFlags &= ~FLAG_LIFTED;
+                if (!(g_MagicSavedFlags[other] & BATTLE_MODEL_NO_SHADOW)) {
+                    g_BattleModels[other].specialFlags &= ~BATTLE_MODEL_NO_SHADOW;
                 }
-                if (!(g_MagicSavedFlags[other] & FLAG_HIDDEN)) {
-                    g_BattleModels[other].specialFlags &= ~FLAG_HIDDEN;
+                if (!(g_MagicSavedFlags[other] & BATTLE_MODEL_NO_CURSOR)) {
+                    g_BattleModels[other].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
                 }
             }
 #ifdef RETAIL_JP

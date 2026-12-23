@@ -55,7 +55,7 @@ void MagicDrawBushinSlashB(void) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
     SetFarColor(0, 0, 0);
-    g_MagicSlashModelB.color = 0x1000 - ((rsin(effect->frame << 8) << 12) >> 12);
+    g_MagicSlashModelB.color = 0x1000 - ((rsin(effect->frame << 8) * 0x1000) >> 12);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSlashModelB, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->angle += 0x60;
