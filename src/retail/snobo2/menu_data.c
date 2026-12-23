@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "menu.h"
+#include "menu_texts.h"
 #include "../snobo/region.h"
 
 // Where the signs, pictures and digits of the menus are on the screen and in the textures.
@@ -90,10 +91,18 @@ u8 g_SnowRunTimeText[] = "\x20\x20\x1A\x20\x20\x1B\x20\x20\x20";
 u8 g_SnowNoRunTimeText[] = "\x1F\x1F\x1A\x1F\x1F\x1B\x1F\x1F\x1F";
 u8 g_SnowBestTimeText[] = "  '  \"   ";
 u8 g_SnowNoBestTimeText[] = "--'--\"---";
+// SnowDrawSpeed and SnowDrawRecords write the digits and the letter of the course into the first two.
+u8 g_SnowSpeedText[] = TEXT_SPEED;
+u8 g_SnowRecordTitle[] = TEXT_RECORD;
 u8 g_SnowRecordText[] = "00'00\"000";
 u8 g_SnowNoRecordText[] = "--'--\"---";
 
 s16 g_SnowScoreLines[SNOW_LINES] = {-48, -36, -24, -8, 8};
+
+#ifndef SNOW_PAL
+// Left from the first release, which draws the records with it.
+u8 g_SnowRecordDigitX[7] = {60, 52, 44, 30, 22, 8, 0};
+#endif
 
 #if defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_DE) || defined(SNOW_SPANISH)
 #define SNOW_TRANSLATED
