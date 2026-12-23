@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "effect.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
@@ -13,15 +14,55 @@ typedef struct {
 } MagicGlowEffect;
 
 extern MagicGlowEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern u_long g_MagicTexture[];
 
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void MagicDrawDome(void);
 void MagicDrawRing(void);
-void MagicDrawRay(void);
+
+// A line of light that runs in to the middle within 10 frames.
+void MagicDrawRay(void) {
+    MATRIX matrix;
+    SVECTOR start;
+    SVECTOR end;
+    s32 flag;
+    s32 depth;
+    MagicGlowEffect* effect = CURRENT_EFFECT;
+    LINE_G2* line;
+    s32 z;
+
+    RotMatrixYXZ(&effect->rotation, &matrix);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    start.vz = (10 - effect->frame) * 800;
+    start.vx = start.vy = 0;
+    RotTransSV(&start, &start, &flag);
+    end.vz = (10 - effect->frame) * 200;
+    end.vx = end.vy = 0;
+    RotTransSV(&end, &end, &flag);
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
+    line = g_MagicPrimBuffer;
+    SetLineG2(line);
+    SetSemiTrans(line, 1);
+    z = RotTransPers(&start, (s32*)&line->x0, &depth, &flag);
+    if (z > 0) {
+        line->r0 = line->g0 = line->b0 = 0;
+        line->r1 = line->g1 = line->b1 = 128;
+        RotTransPers(&end, (s32*)&line->x1, &depth, &flag);
+        AddPrim(&g_cDb->ot[z >> 2], line);
+        g_MagicPrimBuffer = line + 1;
+    }
+    if (!g_BattlePaused) {
+        if (++effect->frame == 10) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
 
 // Fewer and fewer rays come in, under a dome of light.
 void MagicUpdateGlow(void) {
