@@ -8,6 +8,13 @@
 #include <inline_o.h>
 #include <libetc.h>
 
+#define RIDE_NODES 200
+#define RIDE_MODELS 140
+#define RIDE_MODEL_IDS 100
+#define RIDE_PROJECTION 256
+#define RIDE_PATH_X(x, dx) ((x) + (dx))
+#include "../ride.h"
+
 // Nine write cursors, each reset to the start of its own buffer below.
 typedef struct {
     /* 0x0000 */ POLY_F3* f3Cursor;
@@ -28,7 +35,7 @@ typedef struct {
     /* 0xE288 */ POLY_GT3 gt3[1];
     /* 0xE2B0 */ POLY_GT4 gt4[1];
     /* 0xE2E4 */ LINE_F2 line[1];
-} JetPrimBuffer; // size: 0xE2F4
+} RidePrimBuffer; // size: 0xE2F4
 
 typedef struct {
     /* 0x0000 */ DRAWENV draw;
@@ -36,17 +43,8 @@ typedef struct {
     /* 0x0070 */ OT_TYPE ot[0x1000];
     /* 0x4070 */ OT_TYPE otOverflow[10]; // the farthest packets land here and are not drawn
     /* 0x4098 */ OT_TYPE hudOt[0xB4]; // drawn last: cart, displays and fades
-    /* 0x4368 */ JetPrimBuffer prims;
+    /* 0x4368 */ RidePrimBuffer prims;
 } JetBuffer; // size: 0x1265C
-
-typedef struct {
-    /* 0x00 */ s16 triCount;
-    /* 0x02 */ s16 texturedTriCount;
-    /* 0x04 */ SVECTOR boundsMin;
-    /* 0x0C */ SVECTOR boundsMax;
-} JetModelInfo; // size: 0x14
-
-#include "jet_model.h"
 
 // Speed after the picture has faded in, in 16.16 track points a frame.
 #define JET_START_SPEED 0x4000
@@ -63,7 +61,7 @@ enum JetSprite {
     JET_SPRITE_GAUGE_FRAME = 11,
 };
 
-// Indices into g_JetModelTable.
+// Indices into g_RideModelTable.
 enum JetModelId {
     JET_MODEL_PLACEHOLDER = 29,
     JET_MODEL_BLUE_PLANE = 30,
@@ -233,7 +231,7 @@ typedef struct {
     /* 0xC8 */ s32 pathLen;
     /* 0xCC */ SVECTOR* path;
     /* 0xD0 */ s32 : 32;
-    /* 0xD4 */ JetNode* node;
+    /* 0xD4 */ RideNode* node;
     /* 0xD8 */ s16 index; // -1 when free
     /* 0xDA */ s16 active;
     /* 0xDC */ SVECTOR boxPoints[8]; // the centres of the six faces; the last two are projected, but never set
@@ -254,7 +252,7 @@ typedef struct {
 // XBINADR.BIN: pointers to the xbin streams in the decompressed XBIN2.BIN.
 typedef struct {
     /* 0x00 */ u_long musicData;
-    /* 0x04 */ JetModelInfo* modelInfo;
+    /* 0x04 */ RideModelInfo* modelInfo;
     /* 0x08 */ u16* trackAdds;
     /* 0x0C */ u16* trackRemoves;
     /* 0x10 */ u8* trackPaths;
@@ -263,13 +261,13 @@ typedef struct {
     /* 0x1C */ SVECTOR* trackRotations;
     /* 0x20 */ u16* triangleAdds;
     /* 0x24 */ u16* triangleRemoves;
-    /* 0x28 */ JetTriangle* triangles;
+    /* 0x28 */ RideTriangle* triangles;
     /* 0x2C */ u8* objectPaths;
     /* 0x30 */ s32* objectPathOffsets;
     /* 0x34 */ s32* objectPathLengths;
     /* 0x38 */ JetObjectSpawn* spawns;
     /* 0x3C */ u8* spawnCounts;
-    /* 0x40 */ JetTexturedTriangle* texturedTris;
+    /* 0x40 */ RideTexturedTriangle* texturedTris;
 } JetXbinAdr; // size: 0x44
 
 extern VECTOR g_JetCameraPosCopy;
@@ -279,7 +277,6 @@ extern s16 g_JetBeam1OriginX;
 extern s16 g_JetBeam1OriginY;
 extern s32 g_JetSpeed;
 extern u16 g_JetSpriteTPage[12];
-extern JetModelInfo* g_JetModelInfo;
 extern u16 g_JetFadeClut;
 extern s16 g_JetPopupTimer;
 extern s16 g_JetPopupPoints;
@@ -288,11 +285,12 @@ extern u16 g_JetFadeTPage;
 extern JetBuffer g_JetBuffers[2];
 extern s32 g_JetScore;
 extern s32 g_JetTrackSegment;
-extern JetNode g_JetRootNode;
 extern u8 g_JetBeamScroll;
-extern JetModel* g_JetModelTable[100];
 extern JetBuffer* g_JetBufferPtr;
 extern JetXbinAdr g_JetXbinAdr;
+#define RIDE_TRIANGLES g_JetXbinAdr.triangles
+#define RIDE_TEXTURED_TRIS g_JetXbinAdr.texturedTris
+#define RIDE_MODEL_INFO g_JetXbinAdr.modelInfo
 extern u8 g_JetFiring;
 extern s32 g_JetCameraPathPos;
 extern s16 g_JetShotPower;
@@ -305,23 +303,15 @@ extern u8 g_JetExit;
 extern SVECTOR g_JetPopupRot;
 extern u16 g_JetSpriteClut[12];
 
-void JetPrimCursorsReset(JetPrimBuffer* prims);
-void JetNodeFree(JetNode* node);
+void RidePrimsInit(RidePrimBuffer* prims);
+void RidePrimCursorsReset(RidePrimBuffer* prims);
 void JetPlaySfx(s16 soundId);
-void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object);
-s32 JetVectorInsidePlanes(VECTOR* point);
+void JetDrawObjectAndCheckHit(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object);
 void JetObjectsInit(void);
-void JetFrustumInit(void);
-void JetModelsReset(void);
-JetModel* JetModelBuild(s32 infoIndex);
 void JetBuffersInit(void);
-void JetNodesInit(void);
 void JetTrackSample(u32 trackPosition, s32 heightOffset, VECTOR* position, SVECTOR* rotation);
 void JetAudioFadeOut(void);
 void JetObjectsUpdate(JetBuffer* db);
-void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object);
-JetNode* JetNodeAlloc(
-    s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
-    s16 rotZ);
+void JetDrawCartAndProjectBeams(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object);
 
 #endif

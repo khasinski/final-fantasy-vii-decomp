@@ -8,7 +8,7 @@
 .set noreorder
 .text
 
-# JetTexturedTriangle: three SVECTORs as in JetTriangle, a reserved word and the texture words of the packet
+# RideTexturedTriangle: three SVECTORs as in RideTriangle, a reserved word and the texture words of the packet
 .equ TEXTRI_UV0_CLUT, 28
 .equ TEXTRI_UV1_TPAGE, 32
 .equ TEXTRI_UV2, 36
@@ -65,13 +65,13 @@
     StoreFirstColor
 .endm
 
-# POLY_G3* HighwayDrawModelTris(JetModelDrawArgs* args)
+# POLY_G3* HighwayDrawModelTris(RideModelDrawArgs* args)
 # Models in the scene. Registers: see DrawModelTris.
 glabel HighwayDrawModelTris
     DrawModelTris HighwayDrawModelTris, CueColorsInTurn
 endlabel HighwayDrawModelTris
 
-# POLY_G3* HighwayDrawBackdropTris(JetModelDrawArgs* args)
+# POLY_G3* HighwayDrawBackdropTris(RideModelDrawArgs* args)
 # The triangles of the backdrop keep their colours and all go to the slot in args->ot. Those seen from behind are left
 # out.
 #
@@ -104,7 +104,7 @@ glabel HighwayDrawBackdropTris
      nop
 endlabel HighwayDrawBackdropTris
 
-# POLY_GT3* HighwayDrawBackdropGT3(JetTexturedTriangle* triangle, POLY_GT3* prim, OT_TYPE* ot)
+# POLY_GT3* HighwayDrawBackdropGT3(RideTexturedTriangle* triangle, POLY_GT3* prim, OT_TYPE* ot)
 # One textured triangle of the backdrop in the slot ot, unless it is seen from behind. Never called.
 #
 # In:       $a0 = triangle, $a1 = prim, $a2 = ot
@@ -137,7 +137,7 @@ glabel HighwayDrawBackdropGT3
      nop
 endlabel HighwayDrawBackdropGT3
 
-# POLY_FT3* HighwayDrawBackdropFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
+# POLY_FT3* HighwayDrawBackdropFT3(RideTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
 # The same with one colour for the triangle.
 #
 # In:       $a0 = triangle, $a1 = prim, $a2 = ot
@@ -168,7 +168,7 @@ glabel HighwayDrawBackdropFT3
      nop
 endlabel HighwayDrawBackdropFT3
 
-# POLY_GT3* HighwayDrawDepthGT3(JetTexturedTriangle* triangle, POLY_GT3* prim, OT_TYPE* ot)
+# POLY_GT3* HighwayDrawDepthGT3(RideTexturedTriangle* triangle, POLY_GT3* prim, OT_TYPE* ot)
 # One textured triangle in the slot of its average depth, counted from ot. There is no limit for the depth.
 # Never called.
 #
@@ -209,7 +209,7 @@ glabel HighwayDrawDepthGT3
      nop
 endlabel HighwayDrawDepthGT3
 
-# POLY_FT3* HighwayDrawDepthFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
+# POLY_FT3* HighwayDrawDepthFT3(RideTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
 # The same with one colour for the triangle.
 #
 # In:       $a0 = triangle, $a1 = prim, $a2 = ot

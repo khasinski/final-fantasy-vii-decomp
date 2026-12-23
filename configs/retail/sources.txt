@@ -199,6 +199,7 @@ src/retail/highway/highway.c
 src/retail/highway/highway_collide.c
 src/retail/highway/highway_draw.c
 src/retail/highway/highway_hud.c
+src/retail/highway/highway_model.c
 src/retail/highway/highway_node.c
 src/retail/highway/highway_object.c
 src/retail/highway/highway_race.c

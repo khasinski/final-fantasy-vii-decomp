@@ -74,19 +74,19 @@ endlabel JetProject3Points
     StoreFirstColor
 .endm
 
-# POLY_G3* JetDrawModelTris(JetModelDrawArgs* args)
+# POLY_G3* JetDrawModelTris(RideModelDrawArgs* args)
 # Models of the scene and the cart. Registers: see DrawModelTris.
 glabel JetDrawModelTris
     DrawModelTris JetDrawModelTris, CueColorsInterleaved
 endlabel JetDrawModelTris
 
-# POLY_G3* JetDrawModelTrisUI(JetModelDrawArgs* args)
+# POLY_G3* JetDrawModelTrisUI(RideModelDrawArgs* args)
 # Models of the display. They use the small hudOt and divide the average depth by 16.
 glabel JetDrawModelTrisUI
     DrawModelTris JetDrawModelTrisUI, CueColorsInterleaved, 4
 endlabel JetDrawModelTrisUI
 
-# POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* sameTriangle)
+# POLY_G3* JetDrawTriangle(RideTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, RideTriangle* sameTriangle)
 # One triangle of the background with depth-cued colours, visible up to a depth of TRACK_MAX_OTZ.
 #
 # In:       $a0 = triangle, $a1 = prim, $a2 = ot. $a3 is not used.
