@@ -94,6 +94,7 @@ typedef union {
     POLY_G3 g3;
     POLY_F4 f4;
     SPRT_16 sprt16;
+    SPRT sprt;
 } ChocoboPrim;
 
 typedef struct {
