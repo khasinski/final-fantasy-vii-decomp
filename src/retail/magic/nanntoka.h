@@ -1,0 +1,60 @@
+#ifndef MAGIC_NANNTOKA_H
+#define MAGIC_NANNTOKA_H
+
+#include "effect.h"
+#include <psxsdk/inline_c.h>
+
+// The picture of the battle breaks into pieces that fly away, and stars rush past.
+#define PIECE_COLUMNS 40
+#define PIECE_ROWS 21
+#define PIECE_TURNS 15
+#define STAR_COUNT 300 // in use
+#define STAR_ROOM 400
+#define STAR_X 0
+#define STAR_Y -1100
+#define STAR_Z 20000
+
+typedef struct {
+    SVECTOR pos;    // pad: which of the turns it follows
+    SVECTOR speed;
+    u32 textureLeft;  // u and v of the upper left corner
+    u32 textureRight; // and of the upper right one, with the page
+} MagicPiece;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 frame; // 0 while the entry is free
+    s16 speedX;
+    s16 speedY;
+    s16 speedZ;
+    s16 length; // of its trail, 4096 reaches back to where it came from
+    CVECTOR color;
+} MagicStar;
+
+// The renderer's variables, in the scratchpad.
+typedef struct {
+    s32 pad0[3];
+    long flag;
+    SVECTOR vertices[4];
+    MATRIX matrix;
+    MATRIX turns[PIECE_TURNS];
+    s32 pad230[4];
+    VECTOR distance;
+} MagicSceneWork;
+
+extern MagicPiece g_MagicPieces[PIECE_ROWS][PIECE_COLUMNS];
+extern SVECTOR g_MagicPieceAngles[PIECE_TURNS];
+extern SVECTOR g_MagicPieceTurns[PIECE_TURNS];
+extern MagicStar g_MagicStars[STAR_ROOM];
+extern u16 g_BattleSennkokuTargetMask;    // also counts the stars in flight
+extern u16 g_BattleSennkokuCandidateMask; // and those that were drawn
+
+void MagicInitPieces(void);
+void MagicAddPieces(MagicSceneWork* work);
+void MagicAddStars(MagicSceneWork* work, s32 frame);
+void MagicUpdateStars(void);
+void MagicClearStars(void);
+
+#endif
