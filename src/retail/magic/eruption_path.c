@@ -8,6 +8,7 @@
 #ifndef ERUPTION_FLASH_STEP
 #define ERUPTION_FLASH_STEP 4
 #endif
+#define FLASH_FRAMES 16 // to come and to go
 
 // Start the eruption, tint the screen while it lasts and hit the target near its end.
 void MagicUpdatePath(void) {
@@ -24,14 +25,14 @@ void MagicUpdatePath(void) {
             BattleEffectRegister(MagicDrawEruption);
         }
 #ifdef ERUPTION_FLASH
-        if (effect->frame < 16) {
+        if (effect->frame < FLASH_FRAMES) {
             g_MagicFlashLevel += ERUPTION_FLASH_STEP;
         }
-        if (effect->frame > ERUPTION_FRAMES - 16) {
+        if (effect->frame > ERUPTION_FRAMES - FLASH_FRAMES) {
             g_MagicFlashLevel -= ERUPTION_FLASH_STEP;
         }
 #endif
-        if (effect->frame == 60) {
+        if (effect->frame == SPURT_FRAMES) {
 #ifdef ERUPTION_ALL
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {

@@ -15,44 +15,31 @@ void MagicStartLeft(s32 targets, s32 caster) {
     MagicAnimationRegister(targets, caster, 0, MagicAttachLeft);
 }
 
-void MagicStartBoth(s32 targets, s32 caster) {
-    SVECTOR direction;
-    SVECTOR pos;
-    MagicStreamEffect* effect;
+// Two streams begin wide apart and cross in front of the caster.
+#define SWEEP_ANGLE 0x200
+#define SWEEP_SPEED 56
 
-    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicFlipPage);
-    g_MagicTargets = targets;
-    BattleEntityGetCenter(targets, &direction);
-    direction.vy = -500;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &pos);
-    direction.vx -= pos.vx;
-    direction.vy -= pos.vy;
-    direction.vz -= pos.vz;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBoth)];
-    effect->startFrame = caster;
-    effect->direction = direction;
-    effect->angle = 0x200;
-    effect->turn = -56;
-}
+#define START_SWEEP(function, update)                                                                                  \
+    void function(s32 targets, s32 caster) {                                                                           \
+        SVECTOR direction;                                                                                             \
+        SVECTOR pos;                                                                                                   \
+        MagicStreamEffect* effect;                                                                                     \
+                                                                                                                       \
+        BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);                                                               \
+        BattleEffectRegister(MagicFlipPage);                                                                           \
+        g_MagicTargets = targets;                                                                                      \
+        BattleEntityGetCenter(targets, &direction);                                                                    \
+        direction.vy = -500;                                                                                           \
+        BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &pos);                                    \
+        direction.vx -= pos.vx;                                                                                        \
+        direction.vy -= pos.vy;                                                                                        \
+        direction.vz -= pos.vz;                                                                                        \
+        effect = &g_BattleEffectSlots[BattleEffectRegister(update)];                                                   \
+        effect->startFrame = caster;                                                                                   \
+        effect->direction = direction;                                                                                 \
+        effect->angle = SWEEP_ANGLE;                                                                                   \
+        effect->turn = -SWEEP_SPEED;                                                                                   \
+    }
 
-void MagicStartMuzzles(s32 targets, s32 caster) {
-    SVECTOR direction;
-    SVECTOR pos;
-    MagicStreamEffect* effect;
-
-    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicFlipPage);
-    g_MagicTargets = targets;
-    BattleEntityGetCenter(targets, &direction);
-    direction.vy = -500;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &pos);
-    direction.vx -= pos.vx;
-    direction.vy -= pos.vy;
-    direction.vz -= pos.vz;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMuzzles)];
-    effect->startFrame = caster;
-    effect->direction = direction;
-    effect->angle = 0x200;
-    effect->turn = -56;
-}
+START_SWEEP(MagicStartBoth, MagicUpdateBoth)
+START_SWEEP(MagicStartMuzzles, MagicUpdateMuzzles)

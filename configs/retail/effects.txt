@@ -42,40 +42,40 @@ conf geometry select variants_data confu confu_start confu_stars
 cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray cosmo_start cosmo_charge
 daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse jammer_chip jammer_puff daionpa daionpa_wave
-daisenp select daisenp daisenp_start daisenp_wind
-deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_rays deadsef_sequence deadsef_split deadsef_prims
-death dispatch_data geometry select death_ribbon death_blade death death_fan death_trail
+daisenp select daisenp
+deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_sequence deadsef_prims deadsef_shards deadsef_lights
+death dispatch_data geometry select death death_trail
 debaria select debaria_model dispatch debaria
-debucho camera dispatch_data duration script_alex sprite debucho debucho_start
-dejon dispatch flip_large dejon dejon_start dejon_dying dejon_update
+debucho camera dispatch_data duration script_alex sprite debucho
+dejon dispatch flip_large dejon dejon_start
 dethfo dispatch select dethfo
 dethper dispatch geometry select dethper_model dethper
 dia dispatch flip targets view dia
 dia1 card card_begin card_motion card_trigger dispatch geometry select dia1
 dia2 card card_begin card_motion card_trigger dispatch geometry select sailess dia2_resolve
 dise card dispatch_data geometry select dise
-dive dispatch_data flip_8000 dive dive_start dive_attack
+dive dispatch_data flip_8000 dive
 dokueki breath breath_cloud breath_start dispatch endpoints_8 flip
 dokufuki breath breath_puff_dark breath_start_mouth flip breath_cloud_dark
-dragonn dispatch select dragonn dragonn_spawn dragonn_start
+dragonn dispatch select dragonn
 dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
 energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy_burst hado_flash beam_head
-erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
-escape dispatch escape_copy escape_start escape_tick escape_init
+erave dispatch_data geometry select erave erave_hit
+escape dispatch escape
 esna dispatch flip_large esna esna_start
 faiga dispatch select faiga
 faiga2 dispatch select model_cue firaga2
 flame flip_large flame flame_start
 flea dispatch select flare_rays flare_sparks flare_spell
-freeze dispatch flip_8000 launch_0 freeze freeze_ring freeze_start
+freeze dispatch flip_8000 launch_0 freeze
 frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start frog_smoke
 fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare fullcare_start
-gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground gaisei_find_vertices
-gaishu dispatch_data flip gaishu gaishu_start gaishu_glow
+gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei
+gaishu dispatch_data flip gaishu
 garyu dispatch_pair_data garyu_tornado garyu garyu_start select_garyu
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
@@ -83,7 +83,7 @@ geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_
 geki2 dispatch flip impact_exact_2800 targets view geki2 geki2_wave geki2_start geki2_spark geki2_jp debris_short_detached shockwave_15 geki2_update geki2_update_jp
 gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
 goblinp dispatch select goblinp
-gospel camera dispatch_data duration follow script_gospel sprite gospel_chunk gospel_column gospel_dome gospel_flame gospel_ground gospel_hit gospel_light gospel_particles gospel_rain gospel_rings gospel_sequence gospel_start
+gospel camera dispatch_data duration follow script_gospel sprite gospel_dome gospel_hit gospel_particles gospel_rain gospel_start gospel_shafts gospel_discs
 gravide flip_f000 launch_8 gravide
 graviga1 pair_position graviga1 graviga1_start
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start

@@ -1,7 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gospel.h"
 
-#define RING_SIDES 16
+#define DISCS_FRAMES 22
+#define DISC_GROW_FRAMES 2
+
+#define DISC_SIDES 16
 
 extern s32 g_MagicRingTimer;
 
@@ -17,12 +20,12 @@ void MagicDrawDisc(void) {
     s32 i;
 
     frame = effect->frame;
-    if (frame < 2) {
-        amount = frame * 0x1000 / 2;
+    if (frame < DISC_GROW_FRAMES) {
+        amount = frame * 0x1000 / DISC_GROW_FRAMES;
         radius = effect->size * amount >> 12;
     } else {
-        frame -= 2;
-        if (frame >= 2) {
+        frame -= DISC_GROW_FRAMES;
+        if (frame >= DISC_GROW_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
@@ -30,17 +33,17 @@ void MagicDrawDisc(void) {
         radius = effect->size * (0x1000 - amount) >> 12;
     }
     prim = g_MagicPrimBuffer;
-    for (i = 0; i < RING_SIDES; i++) {
+    for (i = 0; i < DISC_SIDES; i++) {
         prim->tag = 6 << 24;
         *(u32*)&prim->r0 = 0x32FFFFFF;
         *(u32*)&prim->r1 = 0;
         *(u32*)&prim->r2 = 0;
         prim->x0 = effect->pos.vx;
         prim->y0 = effect->pos.vy;
-        angle = i * 0x1000 / RING_SIDES;
+        angle = i * 0x1000 / DISC_SIDES;
         prim->x1 = effect->pos.vx + (radius * rsin(angle) >> 12);
         prim->y1 = effect->pos.vy + (radius * rcos(angle) >> 12);
-        angle = (i + 1) * 0x1000 / RING_SIDES;
+        angle = (i + 1) * 0x1000 / DISC_SIDES;
         prim->x2 = effect->pos.vx + (radius * rsin(angle) >> 12);
         prim->y2 = effect->pos.vy + (radius * rcos(angle) >> 12);
         AddPrim(&g_cDb->otFront[1], prim++);
@@ -51,6 +54,7 @@ void MagicDrawDisc(void) {
     }
 }
 
+// Nothing in the effect starts it.
 void MagicAddDiscs(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     MagicGospelEffect* disc;
@@ -65,7 +69,7 @@ void MagicAddDiscs(void) {
         }
         g_MagicRingTimer += rand() % 192 + 64;
         effect->frame++;
-        if (effect->frame >= 22) {
+        if (effect->frame >= DISCS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

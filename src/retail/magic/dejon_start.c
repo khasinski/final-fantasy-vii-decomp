@@ -1,6 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dejon.h"
 
+#define PALETTE_OFFSET 11 // the first colour in the TIM of the texture, in halfwords
+#define COLOR_COUNT 15    // without the transparent one
+
 void MagicUpdateAttack(void);
 
 // Makes fifteen copies of the palette of the texture, each turned by one more colour.
@@ -13,12 +16,12 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargetMask = targets;
     BattleEntityGetCenter(targets, &g_MagicCenter);
-    source = (u16*)g_MagicTexture + 11;
-    for (i = 0; i < 15; i++) {
+    source = (u16*)g_MagicTexture + PALETTE_OFFSET;
+    for (i = 0; i < COLOR_COUNT; i++) {
         color = *source++;
         g_MagicPalettes[i][0] = 0;
-        for (j = 0; j < 15; j++) {
-            g_MagicPalettes[j][(j + i) % 15 + 1] = color;
+        for (j = 0; j < COLOR_COUNT; j++) {
+            g_MagicPalettes[j][(j + i) % COLOR_COUNT + 1] = color;
         }
     }
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

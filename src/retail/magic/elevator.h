@@ -3,6 +3,8 @@
 
 #include "effect.h"
 
+// A volley sweeps the glass lift: every shot breaks the round wall where it enters and where it
+// leaves, and splinters fall from both holes.
 #define SPLINTER_COUNT 600
 #define VOLLEY_FRAMES 45
 

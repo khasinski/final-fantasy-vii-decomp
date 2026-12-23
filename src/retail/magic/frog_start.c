@@ -24,7 +24,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattleFixedPointRampUpdateInit(0x1000, 10);
+    BattleFixedPointRampUpdateInit(0x1000, SKY_FADE_FRAMES);
     g_BattleStageFarColor.r = 0x18;
     g_BattleStageFarColor.g = 0x10;
     g_BattleStageFarColor.b = 0;

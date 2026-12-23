@@ -9,6 +9,7 @@ extern CVECTOR g_MagicBurstFarColors[3];
 void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 
 #define BURST_RANGE 800
+#define HIT_FRAMES 15
 
 // Rises and takes on one of three colours. startFrame holds which one.
 void MagicDrawBurst(void) {
@@ -48,7 +49,7 @@ void MagicUpdateTarget(void) {
             burst->size = rand() % 2048 + 6144;
         }
         effect->frame++;
-        if (effect->frame >= 15) {
+        if (effect->frame >= HIT_FRAMES) {
             BattleQueueTargetImpact(effect->startFrame);
             effect->startFrame = EFFECT_DONE;
         }

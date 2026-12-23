@@ -4,6 +4,10 @@
 #include "weapon_model.h"
 
 #define BURST_COUNT 48
+#define FLASH_FRAMES 4
+#define LIFT_FRAMES 35
+#define DROP_FRAMES 10
+#define MAX_BURST_SIZE 1266
 #ifdef RETAIL_JP
 #define LANDS(effect) (!(effect)->killed)
 #else
@@ -192,7 +196,7 @@ void MagicLiftTarget(void) {
         return;
     }
     if (g_MagicLiftGroups[slot].delay > 0) {
-        if (effect->frame < 35) {
+        if (effect->frame < LIFT_FRAMES) {
             if (g_BattleModels[slot].rootTrans.vy >= -9999) {
                 g_BattleModels[slot].rootTrans.vy += effect->speed;
                 effect->speed += effect->speed / 6;
@@ -201,9 +205,9 @@ void MagicLiftTarget(void) {
                 effect->spinChange += effect->spinChange >> 4;
             }
         } else if (!effect->killed) {
-            if (effect->frame == 35) {
+            if (effect->frame == LIFT_FRAMES) {
                 effect->speed = g_BattleModels[slot].rootTrans.vy;
-                effect->fall = effect->speed / 10;
+                effect->fall = effect->speed / DROP_FRAMES;
             }
             effect->speed -= effect->fall;
             g_BattleModels[slot].rootTrans.vy = effect->speed + effect->ground;
@@ -218,7 +222,7 @@ void MagicLiftTarget(void) {
             g_BattleModels[other].rootRot = g_BattleModels[slot].rootRot;
         }
     }
-    if (effect->frame >= 45) {
+    if (effect->frame >= LIFT_FRAMES + DROP_FRAMES) {
         if (LANDS(effect) && g_MagicLiftGroups[slot].delay > 0) {
             if (!effect->killed) {
                 burst = (MagicBurstEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
@@ -232,8 +236,8 @@ void MagicLiftTarget(void) {
                 burst->frames = 2;
                 burst->count = 10;
                 burst->particleSize = burst->radius + 224;
-                if (burst->particleSize > 1266) {
-                    burst->particleSize = 1266;
+                if (burst->particleSize > MAX_BURST_SIZE) {
+                    burst->particleSize = MAX_BURST_SIZE;
                 }
                 burst->index = slot;
                 for (i = 0; i < BURST_COUNT; i++) {
@@ -311,13 +315,13 @@ void MagicDrawFlash(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 3), &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    TORNADO_MODEL->model = g_MagicFlashModel;
-    TORNADO_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    TORNADO_MODEL->uvOffset = 0;
-    TORNADO_MODEL->color = 0;
-    TORNADO_MODEL->tpage = 0;
-    TORNADO_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(TORNADO_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicFlashModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLASH_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -347,13 +351,13 @@ void MagicDrawCharge(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 3), &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    TORNADO_MODEL->model = g_MagicChargeModel;
-    TORNADO_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    TORNADO_MODEL->uvOffset = 0;
-    TORNADO_MODEL->color = 0;
-    TORNADO_MODEL->tpage = 0;
-    TORNADO_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(TORNADO_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicChargeModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }

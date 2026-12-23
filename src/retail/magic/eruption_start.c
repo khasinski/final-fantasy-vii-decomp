@@ -19,7 +19,7 @@ void MagicStart(s32 targetMask, s32 caster) {
 #ifndef ERUPTION_ALL
     MagicAnimationRegister(targetMask, caster, 4, MagicAttachTarget);
 #endif
-    BattlePlaySoundAtActor(ERUPTION_SOUND, caster, 0x40);
+    BattlePlaySoundAtActor(ERUPTION_SOUND, caster, AKAO_PAN_CENTER);
     for (i = 0; i < ERUPTION_PARTICLES; i++) {
         g_MagicParticles[i].active = 0;
     }

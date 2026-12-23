@@ -1,8 +1,24 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Two ribbons of light wind out from under the target and close up again, sparkling.
+// Two ribbons of light wind in towards the target along the ground, then up around it, and leave sparkles behind.
 #define RIBBON_LENGTH 21
+#define RIBBON_HALF_WIDTH 100
+#define RIBBON_RADIUS 3000
+#define RIBBON_SPEED 83
+#define RIBBON_ARC 128000 // how far a point goes: divided by the radius it is the angle
+
+// A ribbon takes two steps a frame.
+#define CLOSE_STEPS 30
+#define RISE_STEPS 60
+#define RISE_HEIGHT 2000
+#define SHRINK_STEP 40 // of the rise: the ribbon gets shorter from here on
+
+#define SPARKLE_SPREAD 300
+#define HIT_FRAME 15
+
+#define RIBBON_TPAGE 0x2D // at 832, 0 with 16 colours, added to the picture
+#define UV(u, v) ((v) << 8 | (u))
 
 // The ribbon's latest points; next is where the coming one goes.
 typedef struct {
@@ -60,6 +76,7 @@ void MagicDrawSparkle(void) {
     }
 }
 
+// A strip of quads through the points, with a rounded picture at both ends.
 void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
     POLY_FT4* poly;
     s32 shade;
@@ -71,23 +88,23 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     shade = (level * 0x80) >> 12;
-    g_MagicRibbonWork->color = 0x2E000000 | (shade << 16) | (shade << 8) | shade;
+    g_MagicRibbonWork->color = (0x2E << 24) | (shade << 16) | (shade << 8) | shade;
     missing = ribbon->count - RIBBON_LENGTH;
     index = (ribbon->next - missing - 1) % RIBBON_LENGTH;
     poly = g_MagicPrimBuffer;
     for (i = 0; i < ribbon->count; i++) {
         g_MagicRibbonWork->vertices[0].vx = ribbon->points[index].vx;
-        g_MagicRibbonWork->vertices[0].vy = ribbon->points[index].vy - 100;
+        g_MagicRibbonWork->vertices[0].vy = ribbon->points[index].vy - RIBBON_HALF_WIDTH;
         g_MagicRibbonWork->vertices[0].vz = ribbon->points[index].vz;
         g_MagicRibbonWork->vertices[1].vx = ribbon->points[index].vx;
-        g_MagicRibbonWork->vertices[1].vy = ribbon->points[index].vy + 100;
+        g_MagicRibbonWork->vertices[1].vy = ribbon->points[index].vy + RIBBON_HALF_WIDTH;
         g_MagicRibbonWork->vertices[1].vz = ribbon->points[index].vz;
         next = (index + 1) % RIBBON_LENGTH;
         g_MagicRibbonWork->vertices[2].vx = ribbon->points[next].vx;
-        g_MagicRibbonWork->vertices[2].vy = ribbon->points[next].vy - 100;
+        g_MagicRibbonWork->vertices[2].vy = ribbon->points[next].vy - RIBBON_HALF_WIDTH;
         g_MagicRibbonWork->vertices[2].vz = ribbon->points[next].vz;
         g_MagicRibbonWork->vertices[3].vx = ribbon->points[next].vx;
-        g_MagicRibbonWork->vertices[3].vy = ribbon->points[next].vy + 100;
+        g_MagicRibbonWork->vertices[3].vy = ribbon->points[next].vy + RIBBON_HALF_WIDTH;
         g_MagicRibbonWork->vertices[3].vz = ribbon->points[next].vz;
         g_MagicRibbonWork->otz =
             RotAverage4(&g_MagicRibbonWork->vertices[0], &g_MagicRibbonWork->vertices[1],
@@ -95,26 +112,26 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
                         (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicRibbonWork->p,
                         &g_MagicRibbonWork->flag);
         if (!(g_MagicRibbonWork->flag & GTE_CLIP_FLAGS)) {
-            poly->tag = 0x09000000;
+            poly->tag = 9 << 24;
             *(s32*)&poly->r0 = g_MagicRibbonWork->color;
             if (i == 0) {
-                *(u16*)&poly->u0 = 0x3F40;
-                *(u16*)&poly->u1 = 0x3F7F;
-                *(u16*)&poly->u2 = 0x40;
-                *(u16*)&poly->u3 = 0x7F;
+                *(u16*)&poly->u0 = UV(64, 63);
+                *(u16*)&poly->u1 = UV(127, 63);
+                *(u16*)&poly->u2 = UV(64, 0);
+                *(u16*)&poly->u3 = UV(127, 0);
             } else if (i == ribbon->count - 1) {
-                *(u16*)&poly->u0 = 0x40;
-                *(u16*)&poly->u1 = 0x7F;
-                *(u16*)&poly->u2 = 0x3F40;
-                *(u16*)&poly->u3 = 0x3F7F;
+                *(u16*)&poly->u0 = UV(64, 0);
+                *(u16*)&poly->u1 = UV(127, 0);
+                *(u16*)&poly->u2 = UV(64, 63);
+                *(u16*)&poly->u3 = UV(127, 63);
             } else {
-                *(u16*)&poly->u0 = 0;
-                *(u16*)&poly->u1 = 0x3F;
-                *(u16*)&poly->u2 = 0x3F00;
-                *(u16*)&poly->u3 = 0x3F3F;
+                *(u16*)&poly->u0 = UV(0, 0);
+                *(u16*)&poly->u1 = UV(63, 0);
+                *(u16*)&poly->u2 = UV(0, 63);
+                *(u16*)&poly->u3 = UV(63, 63);
             }
-            poly->clut = 0x7848;
-            poly->tpage = 0x2D;
+            poly->clut = getClut(128, 481);
+            poly->tpage = RIBBON_TPAGE;
             AddPrim(&g_cDb->ot[g_MagicRibbonWork->otz >> 2], poly);
             poly++;
         }
@@ -141,25 +158,25 @@ void MagicUpdateRibbon(void) {
     }
     if (!g_BattlePaused) {
         for (i = 0; i < 2; i++) {
-            effect->angle += 128000 / effect->radius;
+            effect->angle += RIBBON_ARC / effect->radius;
             frame = effect->frame;
-            if (frame < 30) {
+            if (frame < CLOSE_STEPS) {
                 effect->radius += effect->speed;
-                ratio = (frame << 12) / 30;
-                if (effect->ribbon->count < 20) {
+                ratio = (frame << 12) / CLOSE_STEPS;
+                if (effect->ribbon->count < RIBBON_LENGTH - 1) {
                     effect->ribbon->count++;
                 }
                 height = 0;
                 level = ratio;
-            } else if ((frame -= 30) < 60) {
-                ratio = (frame << 12) / 60;
-                height = -(ratio * 2000) >> 12;
-                if (frame > 40) {
+            } else if ((frame -= CLOSE_STEPS) < RISE_STEPS) {
+                ratio = (frame << 12) / RISE_STEPS;
+                height = -(ratio * RISE_HEIGHT) >> 12;
+                if (frame > SHRINK_STEP) {
                     if (effect->ribbon->count > 0) {
                         effect->ribbon->count--;
                     }
                 }
-                level = (effect->ribbon->count << 12) / 20;
+                level = (effect->ribbon->count << 12) / (RIBBON_LENGTH - 1);
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -174,9 +191,9 @@ void MagicUpdateRibbon(void) {
         }
         for (i = 0; i < 1; i++) {
             sparkle = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
-            sparkle->pos.vx = g_MagicRibbonPoint->vx + (rand() % 600 - 300);
-            sparkle->pos.vy = g_MagicRibbonPoint->vy + (rand() % 600 - 300);
-            sparkle->pos.vz = g_MagicRibbonPoint->vz + (rand() % 600 - 300);
+            sparkle->pos.vx = g_MagicRibbonPoint->vx + (rand() % (SPARKLE_SPREAD * 2) - SPARKLE_SPREAD);
+            sparkle->pos.vy = g_MagicRibbonPoint->vy + (rand() % (SPARKLE_SPREAD * 2) - SPARKLE_SPREAD);
+            sparkle->pos.vz = g_MagicRibbonPoint->vz + (rand() % (SPARKLE_SPREAD * 2) - SPARKLE_SPREAD);
         }
     }
     // While the battle is paused the level is not set, a mistake of the original.
@@ -193,24 +210,24 @@ void MagicUpdateLight(void) {
     if (effect->frame == 0) {
         ribbon = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRibbon)];
         ribbon->pos = effect->pos;
-        ribbon->radius = 3000;
-        ribbon->speed = -83;
+        ribbon->radius = RIBBON_RADIUS;
+        ribbon->speed = -RIBBON_SPEED;
         ribbon->ribbon = &g_MagicRibbons[g_MagicRibbonCount++];
         ribbon->angle = g_MagicRibbonAngle;
     }
     if (effect->frame == 0) {
         ribbon = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRibbon)];
         ribbon->pos = effect->pos;
-        ribbon->radius = -3000;
-        ribbon->speed = 83;
+        ribbon->radius = -RIBBON_RADIUS;
+        ribbon->speed = RIBBON_SPEED;
         ribbon->ribbon = &g_MagicRibbons[g_MagicRibbonCount++];
         ribbon->angle = g_MagicRibbonAngle;
         g_MagicRibbonAngle ^= 0x800;
     }
-    if (effect->frame == 15) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->startFrame);
     }
-    if (effect->frame == 15) {
+    if (effect->frame == HIT_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
