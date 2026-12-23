@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// odin1 0x4a38. Matches; not listed because RotTransPers3 has no confirmed address in JP.
 #include "effect.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])

@@ -92,7 +92,7 @@ grenade dispatch_data flip_8000 grenade grenade_start
 h_blow dispatch_data flip_large launch_0 h_blow h_blow_start
 hades camera dispatch_data duration ease_zero geometry glow_quads script_hades glow_model hades_line hades_circle_proj hades_ring_init hades_models hades_spawn_bolts hades_spawn_waves hades_spawn_mist
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view hado_flash
-hadoho burst debris dispatch drift flare flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
+hadoho burst debris dispatch drift flare flip hado_glow hado_start hado_update impact_battle_2800 plume ring shard targets view volley
 hakai dispatch flip hakai
 hakou dispatch_pair_data hakou hakou_bounce
 hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fang_update
@@ -105,9 +105,9 @@ heart1 card card_begin card_motion card_trigger dispatch geometry select card_sp
 heart2 card card_begin card_motion dispatch geometry select heart2 heart2_start
 heatbu dispatch select heatbu
 heist dispatch geometry select heist_thief heist_shape heist_start
-hikari flip impact impact_exact_1800 light_start light_target
-hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_start light_target
-hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_start light_target
+hikari flip impact impact_exact_1800 light light_start light_target
+hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade light_start light_target
+hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade light_start light_target
 hiwind dispatch_data flip impact_3000 hiwind hiwind_start
 hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip impact launch ho_den ho_den_start
@@ -140,7 +140,7 @@ konoha dispatch flip
 korosi dispatch geometry select korosi
 koudan1 dispatch flip sequence_koudan shot shot_update
 koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple
-kujata camera dispatch_data duration ease model_prims script shake sprite
+kujata camera dispatch_data duration ease model_prims script shake sprite kujata_color_lerp kujata_spawn_meteors kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start
 kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
 lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
@@ -150,7 +150,7 @@ laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact
 lgirl select lgirl_entry lgirl lgirl_start
 lunatic card dispatch_data select lunatic
-lv4jibak dispatch geometry select lv4jibak lv4jibak_arc
+lv4jibak dispatch geometry select lv4jibak lv4jibak_arc lv4jibak_spikes
 m_break dispatch_data flip_large launch_0 pair m_break
 magend dispatch flip_8000 launch
 magikal dispatch select magikal
@@ -174,7 +174,7 @@ netsu dispatch flip heat heat_orb heat_wave impact
 night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
-odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_start
+odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_rain_drop odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_ray odin1_start
 odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body odin2_halves odin2_cut odin2_ride odin2_attack model_prims_uv model_prims_glow odin2_picture
 oil dispatch endpoints flip oil oil_start
 onpa dispatch flip_8000 onpa
@@ -199,7 +199,7 @@ reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
 reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice reito_start
 renbaku dispatch select renbaku
 resist flip_large resist resist_start
-riva camera dispatch_data duration ease riva riva_burst script sprite
+riva camera dispatch_data duration ease riva riva_burst riva_sphere script sprite
 rmissile debris_missile dispatch flip impact impact_battle_2800 launch targets view rmissile_whirl rmissile_blast rmissile_attach
 rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_burst rocket_start rocket_wave
 rollfire dispatch flip_large rollfire rollfire_start
@@ -216,7 +216,7 @@ seed endpoints_8 flip seed_puff
 seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start
 sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
-shaku burst debris dispatch drift flare_red flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
+shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_update_short impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip
 shinra dispatch_data flip_8000 shinra
 shower dispatch flip launch sequence_shower shower shower_start
