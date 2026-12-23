@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 // SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3796 bytes,
-// 92 lines, 17 without the registers. The original loads the places in v with lh and all other signed halfwords of the
+// 69 lines, 9 without the registers. The original loads the places in v with lh and all other signed halfwords of the
 // scratchpad with lhu and two shifts; sea_draw.c says why the lh are taken for assembly macros of the original.
 // What is known:
 // - In the second loop the loads of v are between the calculations in an order that gives no wait for a load, but no
@@ -121,8 +121,8 @@ POLY_F4* SubDrawFloor(void) {
 
     w = (FloorWork*)0x1F800000;
     w->code = 0x2A000000;
-    poly = (POLY_F4*)g_SubFloorPrims[g_SubBuffer];
     w->ot = g_SubOt[g_SubBuffer];
+    poly = (POLY_F4*)g_SubFloorPrims[g_SubBuffer];
     WORD(w->lightPos.vz) = WORD(g_SubLightPos.vz);
     WORD(w->lightDir.vx) = WORD(g_SubLightDir.vx);
     WORD(w->lightDir.vz) = WORD(g_SubLightDir.vz);
@@ -522,9 +522,9 @@ POLY_F4* SubDrawFloor(void) {
                     gte_ldv_at(2, 3, w, 8);
                     gte_ldv_at(4, 5, w, 8);
                     gte_nop();
-                    gte_readmac(square, t0, t1);
-                    square += t0;
-                    square += t1;
+                    gte_readmac(square, shift, zeros);
+                    square += shift;
+                    square += zeros;
                     gte_mtc2(square, 30);
                     gte_ldir(dx, dy, dz);
                     gte_readzeros(zeros);
@@ -551,8 +551,8 @@ POLY_F4* SubDrawFloor(void) {
                     gte_ctc2(dx, 8);
                     gte_ctc2(dz, 9);
                     y += step;
-                    zeros = w->topZ[0];
-                    dz = w->topZ[1];
+                    t0 = w->topZ[0];
+                    t1 = w->topZ[1];
                     step = w->wallEnd - y;
                     if (step > 64) {
                         step = 64;
@@ -562,8 +562,8 @@ POLY_F4* SubDrawFloor(void) {
                     w->v[1].vy = y + step;
                     gte_readflag_b(flag);
                     gte_stsxy01_m(w->bottom);
-                    gte_mtc2(zeros, 16);
-                    gte_mtc2(dz, 19);
+                    gte_mtc2(t0, 16);
+                    gte_mtc2(t1, 19);
                     gte_stsz12_m(w->topZ);
                     gte_avsz4_b();
                     t0 = w->top[0];
