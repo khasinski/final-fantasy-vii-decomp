@@ -29,6 +29,33 @@ typedef struct {
     s16 frame;
 } TuponSpriteDesc;
 
+typedef struct {
+    VECTOR scale;
+    MATRIX mat;
+} TuponWhirlWork;
+
+// Applies the sine ease-in `count` times to a 0..0x1000 progress value.
+static inline s32 TuponEase(s32 t, s32 count) {
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        t = rsin(t / 4);
+    }
+    return t;
+}
+
+// The same curve mirrored: an ease-out.
+static inline s32 TuponEaseOut(s32 t, s32 count) {
+    s32 i;
+
+    t = 0x1000 - t;
+    for (i = 0; i < count; i++) {
+        t = rsin(t / 4);
+    }
+    t = 0x1000 - t;
+    return t;
+}
+
 extern MagicSubSlot28 g_MagicSubSlots300[300];
 extern void (*g_MagicSubFuncs300[300])(void*);
 extern TuponFadeEffect* g_MagicFadeSlot;
@@ -43,12 +70,19 @@ extern MATRIX g_MagicView;
 extern MATRIX g_MagicGlobeMat;
 extern MATRIX* g_MagicGlobeWork;
 extern ModelRenderDesc g_MagicGlobeModel;
+extern CVECTOR g_MagicFarColors[];
+extern ModelRenderDesc g_MagicDustModel;
+extern TuponDebrisWork* g_MagicDustWork;
+extern ModelRenderDesc g_MagicWhirlModel;
+extern TuponWhirlWork* g_MagicWhirlWork;
+extern u16* g_MagicRockFrames[];
+extern SpriteRenderDesc g_MagicRockSprite;
+extern SVECTOR* g_MagicRockPos;
 extern TuponSpriteDesc g_MagicSmokeDescA;
 extern TuponSpriteDesc g_MagicSmokeDescB;
 extern u8 g_MagicSmokeMaxFrame;
 extern void* g_BattlePrim;
 
-MATRIX* MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
-void MagicUpdateTuponRock(void);
+MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 
 #endif
