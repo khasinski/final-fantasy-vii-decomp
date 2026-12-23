@@ -62,7 +62,7 @@ dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
-energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy_burst hado_flash
+energy blast debris_long dispatch energy_beam energy_beam_head energy_burst energy_whirl flip hado_flash impact impact_battle_2800 launch targets view
 erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
 escape dispatch escape_copy escape_start
 esna dispatch flip_large esna esna_start
@@ -112,7 +112,7 @@ hiwind dispatch_data flip impact_3000 hiwind hiwind_start
 hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip impact launch ho_den ho_den_start
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
-hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail
+hyper dispatch_data flip hyper hyper_petal hyper_shell hyper_trail impact_battle_exact model_prims_plain model_prims_scatter
 ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet_pillar ifleet_shockwave ifleet_flames ifleet_ring
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
@@ -186,7 +186,7 @@ pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start
 punch fist fist_launch fist_start flip
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
-quasar dispatch flip impact_exact quasar quasar_start
+quasar dispatch flip impact_exact quasar quasar_start quasar_storm
 queig dispatch select queig_rock queig_dust queig
 queik dispatch select queik queik_start
 queir dispatch select queir_ground queir
@@ -196,7 +196,7 @@ ranto dispatch_data flip_8000 ranto
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow
 reazer dispatch geometry select reazer_line reazer_blast reazer_beam_poly reazer_start
 reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
-reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice reito_start
+reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito reito_ice reito_path reito_sort reito_start
 renbaku dispatch select renbaku
 resist flip_large resist resist_start
 riva camera dispatch_data duration ease riva riva_burst riva_sphere script sprite
