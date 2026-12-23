@@ -19,12 +19,12 @@ void SubStartPlayer(SubPlayerStart* start) {
     g_SubPlayer.pos.vy = start->y << 18;
     g_SubPlayer.pos.vz = start->z << 18;
     g_SubPlayer.hp = start->hp;
-    g_SubPlayer.rot.vx = g_SubPlayer.heading.vx = start->rx;
-    g_SubPlayer.rot.vy = g_SubPlayer.heading.vy = start->ry;
-    g_SubPlayer.rot.vz = g_SubPlayer.heading.vz = start->rz;
+    g_SubPlayer.heading.vx = g_SubPlayer.rot.vx = start->rx;
+    g_SubPlayer.heading.vy = g_SubPlayer.rot.vy = start->ry;
+    g_SubPlayer.heading.vz = g_SubPlayer.rot.vz = start->rz;
     g_SubPlayer.moveRot.vy = start->ry;
     g_SubPlayer.camera = start->camera;
-    g_SubPlayer.unk70 = 0;
+    g_SubPlayer.farCamera = 0;
 
     preset = &g_SubCamPresets[start->camera];
     g_SubPlayer.camRot.vx = preset->rx;
@@ -74,10 +74,10 @@ void SubStartPlayer(SubPlayerStart* start) {
     g_SubCamInterp.interpStep = 0x20;
     g_SubCamInterp.active = 1;
 
-    V = start->speed;
+    speed = start->speed;
     for (i = 0; i < SUB_SPEEDS; i++) {
-        g_SubSpeeds[i] = V * g_SubSpeeds[i] / 16;
+        g_SubSpeeds[i] = speed * g_SubSpeeds[i] / 16;
     }
     g_SubPlayer.alerts = 0;
-    g_SubPlayer.unkA4 = 1;
+    g_SubPlayer.lastTurn = SUB_TURN_RIGHT;
 }
