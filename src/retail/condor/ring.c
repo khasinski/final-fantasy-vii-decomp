@@ -134,11 +134,11 @@ void CondorUpdateRing(void) {
             CondorSpawnAllyUnit(g_CondorRingKinds[place]);
             CondorUpdateUnitCounts();
         } else {
-            CondorPlayMenuSound(3);
+            CondorPlayMenuSound(CONDOR_SOUND_REFUSED);
         }
     }
     if (g_CondorPadPressed & PADRdown) {
-        CondorPlayMenuSound(4);
+        CondorPlayMenuSound(CONDOR_SOUND_BACK);
         CondorClearRing();
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorUploadTextId = CONDOR_TEXT_PLACING;

@@ -95,7 +95,7 @@ s16 CondorUpdateProjectiles(void) {
     CondorUnit* owner;
     s16 i;
 
-    if (g_CondorUiState >= 2 || g_CondorPauseFlag != 0 || g_CondorSubMode == CONDOR_MODE_RING) {
+    if (g_CondorUiState >= CONDOR_UI_COMMANDS || g_CondorPauseFlag != 0 || g_CondorSubMode == CONDOR_MODE_RING) {
         return;
     }
     unit = &g_CondorUnits[CONDOR_FIGHTERS];

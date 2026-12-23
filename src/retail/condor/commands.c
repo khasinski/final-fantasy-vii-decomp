@@ -2,8 +2,7 @@
 #include "condor.h"
 #include "line.h"
 
-// The commands of a unit. 1 and 4 only close the menu.
-
+// Finds the commands for the current unit. No unit gets the commands 1 and 4, which only close the menu.
 void CondorSetupCommands(void) {
     switch (g_CondorUnits[g_CondorCurUnit].aiType) {
     case 0:
@@ -37,7 +36,7 @@ void CondorSetupCommands(void) {
 // The one that the menu points at.
 #define CONDOR_CHOSEN_COMMAND(cmd)                                                                 \
     if (g_CondorCmdCount == 0) {                                                                   \
-        g_CondorCmd0 = CONDOR_COMMAND_NONE;                                                                          \
+        g_CondorCmd0 = CONDOR_COMMAND_NONE;                                                        \
     }                                                                                              \
     cmd = g_CondorCmd0;                                                                            \
     if (g_CondorMenuCursor == 1) {                                                                 \
@@ -47,6 +46,7 @@ void CondorSetupCommands(void) {
         cmd = g_CondorCmd2;                                                                        \
     }
 
+// Does what the menu points at.
 void CondorExecMenuSelection(void) {
     u8 cmd;
     CondorUnit* unit;
@@ -68,7 +68,7 @@ void CondorExecMenuSelection(void) {
             g_CondorCurUnit = -1;
             g_CondorCursorMoved = 1;
         } else {
-            CondorPlayMenuSound(3);
+            CondorPlayMenuSound(CONDOR_SOUND_REFUSED);
         }
         break;
 
@@ -106,6 +106,7 @@ void CondorExecMenuSelection(void) {
     }
 }
 
+// Gives the order after its goal was picked. Only one of the commands needs a goal.
 void CondorDispatchUnitCmd(void) {
     u8 cmd;
 
@@ -153,12 +154,12 @@ void CondorExecUnitCmd(s32 index) {
     CondorUnit* unit = &g_CondorUnits[index];
 
     unit->order = g_CondorOrderType;
-    g_CondorOrderStatus = 0;
+    g_CondorOrderStatus = CONDOR_ORDER_OPEN;
     switch (g_CondorOrderType) {
     case CONDOR_ORDER_ATTACK:
     case 1:
         CondorPickTarget();
-        if (g_CondorOrderStatus != 2) {
+        if (g_CondorOrderStatus != CONDOR_ORDER_CANCELLED) {
             unit->state = CONDOR_CHASES;
             unit->animFlags = CONDOR_MOVES | CONDOR_FIGHTS;
             unit->target = g_CondorSelectedTarget;
@@ -167,7 +168,7 @@ void CondorExecUnitCmd(s32 index) {
         break;
     case CONDOR_ORDER_HEAL:
         CondorPickTarget();
-        if (g_CondorOrderStatus != 2) {
+        if (g_CondorOrderStatus != CONDOR_ORDER_CANCELLED) {
             unit->state = CONDOR_GOES_TO_HEAL;
             unit->animFlags = CONDOR_MOVES | CONDOR_HEALS;
             unit->target = g_CondorSelectedTarget;

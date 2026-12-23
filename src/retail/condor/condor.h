@@ -46,6 +46,7 @@ enum CondorKind {
     CONDOR_WORKER = 13, // sets bombs
     CONDOR_ENEMY = 16,  // from here on they are enemies
     CONDOR_COMMANDER = CONDOR_ENEMY,
+    // 17 looks for defenders first, 18 for shooters and 19, which shoots too, for attackers
     CONDOR_MISSILE = 24,
     CONDOR_POINTER = 26,
     CONDOR_AIM_MARK = 27
@@ -205,6 +206,9 @@ enum CondorText {
 };
 
 #define CONDOR_PAD_REPEATS (PADLup | PADLright | PADLdown | PADLleft | PADL1 | PADL2 | PADR1 | PADR2)
+
+// How an order or a choice between units went, in g_CondorOrderStatus.
+enum CondorOrderStatus { CONDOR_ORDER_OPEN = 0, CONDOR_ORDER_CHOSEN = 1, CONDOR_ORDER_CANCELLED = 2 };
 
 // The light of the map, in g_CondorPhase and g_CondorNextPhase.
 enum CondorLight {
@@ -846,6 +850,9 @@ void CondorDrawScene(void);
 void CondorUpdateColorQueue(void);
 void CondorStepDarkFade(void);
 void CondorStartDarkFade(void);
+
+// The sounds of the menus.
+enum CondorMenuSound { CONDOR_SOUND_OK = 1, CONDOR_SOUND_REFUSED = 3, CONDOR_SOUND_BACK = 4 };
 
 // 1 for moving in a menu, 3 for something that cannot be done, 4 for going back.
 static inline void CondorPlayMenuSound(s32 sound) {

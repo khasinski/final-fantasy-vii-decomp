@@ -100,7 +100,7 @@ s32 CondorUpdateAllUnits(void) {
             }
         }
         if (!(unit->flags & CONDOR_UNIT_DUEL)) {
-            if (g_CondorUiState < 2 && g_CondorPauseFlag == 0) {
+            if (g_CondorUiState < CONDOR_UI_COMMANDS && g_CondorPauseFlag == 0) {
                 unit->stepTimer -= g_CondorSpeedStep;
                 if (unit->stepTimer == 0 || unit->stepTimer > 0xFEFF) {
                     unit->stepTimer = unit->stepReload;
@@ -108,7 +108,7 @@ s32 CondorUpdateAllUnits(void) {
                 }
             }
         } else {
-            if (g_CondorUiState < 2 && g_CondorNotice == 0) {
+            if (g_CondorUiState < CONDOR_UI_COMMANDS && g_CondorNotice == 0) {
                 if (CondorIsFighter(unit)) {
                     CondorUpdateMeleeDuel(unit, i);
                 }
@@ -165,7 +165,7 @@ void CondorHealUnit(CondorUnit* unit) {
         g_CondorPopups[slot].y = unit->pos.vy;
         CondorInitPopupDigits(slot, amount);
     }
-    CondorPlayMenuSound(1);
+    CondorPlayMenuSound(CONDOR_SOUND_OK);
     hp = unit->hp;
     hp += amount;
     if (hp >= unit->maxHp) {
