@@ -23,6 +23,4 @@ extern GridFace* g_MagicGrid[GRID_ROWS][GRID_COLUMNS];
 extern s32 g_MagicGridCount;
 extern GridFace g_MagicGridFaces[GRID_FACES];
 
-s32 MagicIsInside(SVECTOR* point, SVECTOR* a, SVECTOR* b, SVECTOR* c);
-
 #endif

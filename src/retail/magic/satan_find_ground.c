@@ -7,6 +7,28 @@ extern u16 g_BattleSennkokuCandidateMask;
 
 #define CLAMP_INDEX(x, count) ((x) >= 0 ? ((x) < (count) ? (x) : (count) - 1) : 0)
 
+// Is the point above the triangle?
+s32 MagicIsInside(SVECTOR* point, SVECTOR* a, SVECTOR* b, SVECTOR* c) {
+    s32 ab;
+    s32 bc;
+    s32 ca;
+
+    ab = (point->vx - a->vx) * (a->vz - b->vz) + (point->vz - a->vz) * (b->vx - a->vx);
+    bc = (point->vx - b->vx) * (b->vz - c->vz) + (point->vz - b->vz) * (c->vx - b->vx);
+    ca = (point->vx - c->vx) * (c->vz - a->vz) + (point->vz - c->vz) * (a->vx - c->vx);
+    if (ab == 0) {
+        ab = -1;
+    }
+    if (bc == 0) {
+        bc = -1;
+    }
+    if (ca == 0) {
+        ca = -1;
+    }
+    ab = ab & bc & ca;
+    return (u32)ab >> 31;
+}
+
 // Finds the highest face of the ground under or over a point.
 void MagicFindGround(GroundWork* work, SVECTOR* pos) {
     s32 best = 1;

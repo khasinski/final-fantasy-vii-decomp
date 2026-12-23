@@ -207,7 +207,7 @@ s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_
 s_guard dispatch_data flip_large follow s_guard s_guard_start
 saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start saikyo_blast
 sailess dispatch select sailess sailess_start
-satan camera_satan ease_zero geometry satan_break satan_dispatch satan_find_ground satan_grid satan_ground satan_inside satan_mesh_ops satan_push_queue satan_read_val satan_scene satan_seek satan_shards satan_spirits satan_start satan_view satan_wait_flag script_satan select
+satan camera_satan ease_zero geometry satan_break satan_dispatch satan_find_ground satan_grid satan_ground satan_mesh_ops satan_push_queue satan_read_val satan_scene satan_seek satan_shards satan_spirits satan_start satan_view script_satan select
 scope flip targets view scaled_view scope scope_sight
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald
