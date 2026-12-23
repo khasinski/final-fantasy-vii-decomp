@@ -1,7 +1,4 @@
 # Handwritten modules, relinked and reported apart from the C code.
-<<<<<<< HEAD
-=======
->>>>>>> integration/retail
 src/PREVIEWS/main/lzss.s
 src/PREVIEWS/main/memcopy.s
 src/PREVIEWS/main/spriteframe.s
