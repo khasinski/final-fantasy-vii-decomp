@@ -6,12 +6,12 @@ static inline void SmoothGround(s32 y) {
     g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8;
 }
 
-static inline void AdvanceLane(Chocobo* c, s32 id, VECTOR* next) {
+static inline void AdvanceLane(Chocobo* c, s32 id, s32 count, VECTOR* next) {
     s32 nextId;
     s32 w;
     s32 segment;
 
-    nextId = (s16)(id + g_ChocoboSegCount) % g_ChocoboSegCount;
+    nextId = (s16)(id + count) % count;
     c->segment = c->nextSegment;
     c->nextSegment = nextId;
     segment = c->nextSegment;
@@ -64,7 +64,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
                 break;
             }
         }
-        AdvanceLane(c, id, &next);
+        AdvanceLane(c, id, g_ChocoboSegCount, &next);
         dir.vx = next.vx - c->pos.vx;
         dir.vy = 0;
         dir.vz = next.vz - c->pos.vz;

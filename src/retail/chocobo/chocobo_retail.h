@@ -123,7 +123,6 @@ typedef struct {
     /* 0xC4 */ DISPENV disp[2];
 } ChocoboGpuBufferPtr;
 
-
 typedef struct {
     /* 0x00 */ s8 type;
     /* 0x01 */ s8 speedMode;
@@ -138,7 +137,6 @@ typedef struct {
     /* 0x2 */ s16 targetHeight;
     /* 0x4 */ s16 distanceShift;
 } ChocoboChaseCamera;
-
 
 typedef struct {
     /* 0x0 */ s16 x;
@@ -217,7 +215,6 @@ typedef struct {
     /* 0x44 */ ChocoboTrackSound* sounds;
 } ChocoboTrack;
 
-
 typedef struct {
     ChocoboPrize* entries;
 } ChocoboPrizePtr;
@@ -252,12 +249,6 @@ typedef struct {
     s16 column;
     s16 row;
 } ChocoboBetPair;
-// A member of a structure: the code reads it again after it writes to a racer.
-typedef struct {
-    s32 value;
-} ChocoboSegmentCount;
-
-
 
 extern s32 g_ChocoboPreviewPitch;
 extern s32 g_ChocoboPreviewYaw;
@@ -310,8 +301,7 @@ extern s32 g_ChocoboRaceStarted; // Set on frame 60.
 extern ChocoboTrack* g_ChocoboTrack;
 extern s32 g_ChocoboClassDelay;
 extern FieldModel* g_ChocoboDrawQueue[];
-extern ChocoboSegmentCount g_ChocoboSegmentCount;
-#define g_ChocoboSegCount g_ChocoboSegmentCount.value
+extern s32 g_ChocoboSegCount;
 extern s32 g_ChocoboBonusFlag;
 extern s32 g_ChocoboPrizeIndices[3];
 extern POLY_F4 g_ChocoboFadePoly;
