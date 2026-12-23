@@ -2,10 +2,6 @@
 // Parts of the battle windows that only the Japanese releases have.
 #include "battle/battle_private.h"
 
-extern u8 g_BattleWideStatusNames[][12]; // Japanese International
-
-void BattleMenuDrawStatusName(s32 y, s32 status) { SysMenuDraw8widthFont(176, y, g_BattleWideStatusNames[status], 3); }
-
 void BattleMenuDrawCommands(BattleMenuTables* tables) {
     s32 column;
     s32 row;
