@@ -52,7 +52,7 @@ typedef struct {
     MATRIX rotation;
 } SatanSpirit;
 
-// The entry of g_BattleEffectSlots and g_BattleDetachedSlots as the functions of the scene use it.
+// The entry of g_BattleEffectSlots and g_BattleDetachedSlots, for all tasks of the effect.
 typedef struct {
     s16 state;
     s16 frame;
@@ -60,11 +60,13 @@ typedef struct {
     s16 scale;
     s16 path; // of the spirit; for the glow the growth of its scale
     s16 pad10[2];
-    s16 phase;
+    s16 phase; // of the scene or the camera; for MagicWaitScenePart the flag of the scene that it waits for
     s16 timer; // in the phase; for a spirit its number
     s16 pad18[4];
 } SatanEffect;
 
+extern SatanEffect g_BattleEffectSlots[];
+extern SatanEffect g_BattleDetachedSlots[];
 extern s32 g_dbIndex;
 extern u8 g_BattleMenuLocked;
 extern SatanQueue g_MagicQueues[SATAN_SPIRITS];

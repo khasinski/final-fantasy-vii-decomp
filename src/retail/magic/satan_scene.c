@@ -11,8 +11,6 @@
 // What the ground does, one after the other.
 enum { GROUND_SINK, GROUND_GLOW, GROUND_BEND, GROUND_SPIRITS, GROUND_RISE, GROUND_BREAK, GROUND_END };
 
-extern SatanEffect g_BattleEffectSlots[];
-extern SatanEffect g_BattleDetachedSlots[];
 extern SVECTOR g_MagicModelPos[NUM_BATTLE_ACTOR];
 extern u8 g_MagicModelFlags[NUM_BATTLE_ACTOR];
 extern SVECTOR g_MagicTerrainRest[TERRAIN_VERTICES];
