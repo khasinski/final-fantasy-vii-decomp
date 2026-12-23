@@ -53,7 +53,7 @@
     gte_nop();                                                                                     \
     gte_mfc2_n(value, 31)
 
-// One statement, because the compiler moves its own instructions between three single ones.
+// One statement, because with three single ones SubSeaCutTwo gets X and Z in each other's registers.
 #define gte_readir(x, y, z)                                                                        \
     __asm__ volatile("mfc2 %0,$9; mfc2 %1,$10; mfc2 %2,$11" : "=r"(x), "=r"(y), "=r"(z))
 
