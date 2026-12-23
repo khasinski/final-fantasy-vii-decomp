@@ -950,7 +950,21 @@ enum BattleEventQueueType {
     BATTLE_EVENT_TARGET_DAMAGE = 9,    // an impact that leaves the shown status alone
     BATTLE_EVENT_TARGET_SEQUENCE = 10, // an impact on the next target of a list
 };
-s16* BattleEventQueuePush(s32 type);
+// The arguments of an event. Which of them count depends on its type.
+typedef struct {
+    s16 target;
+    s16 pad02;
+    SVECTOR pos;    // EFFECT_MODEL_START: where the model of the effect begins
+    u_long* buffer; // LOAD_FILE: where the file goes
+    union {
+        s16 hit;  // TARGET_SEQUENCE: which of the hits it is
+        s16 rotY; // EFFECT_MODEL_START
+        s16 file; // LOAD_FILE: index of the file
+    } u;
+    s16 pad12;
+} BattleEvent;
+
+BattleEvent* BattleEventQueuePush(s32 type);
 // Runs `func` once per set bit in targetMask, frameStep frames apart.
 void MagicAnimationRegister(s32 targetMask, s32 callbackArg, s32 frameStep, void (*func)(s32, s32));
 s32 BattlePositionToStereoPan(SVECTOR* sv);

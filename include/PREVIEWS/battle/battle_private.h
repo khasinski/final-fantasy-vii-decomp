@@ -1077,7 +1077,7 @@ extern RECT g_BattleClutRects[];
 extern RECT g_BattleTextureRects[];
 extern BattleImageQueueEntry g_BattleImageQueue[];
 extern s32 g_BattleEventTypes[16];
-extern s16 g_BattleEventArgs[16][10];
+extern BattleEvent g_BattleEventArgs[16];
 extern BattleTrailEdge g_BattleTrailHistory[2];
 extern EffectModel* g_BattleEffectModel;
 extern u8 g_BattleActorsReady;
@@ -2091,7 +2091,7 @@ void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 
 void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
 
 // battle_event.c
-s32 BattleEventQueuePop(s16** args);
+s32 BattleEventQueuePop(BattleEvent** args);
 void BattleFixedPointRampReconfigure(s32 frames);
 void BattleTargetImpactTick(void);
 void BattleTargetSequenceTick(void);
