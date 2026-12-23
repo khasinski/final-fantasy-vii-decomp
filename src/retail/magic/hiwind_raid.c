@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// hiwind 0x8DC: the hit event is stored in another order.
 #include "hiwind.h"
 
 extern u8 g_BattleTargetSlots[];
@@ -8,15 +7,16 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 extern s8 g_BattleMenuLocked;
 
+// Two passes of the airship: bombs for each, the hits while they land, then the last charge.
 void MagicUpdateRaid(void) {
     MagicBombEffect* effect = CURRENT_EFFECT;
     MagicBombEffect* child;
     MagicHitEvent* event;
     s32 slot;
-    s32 hit;
+    s16 hit;
     SVECTOR unused;
     SVECTOR goal;
-    SVECTOR unused2[5];
+    SVECTOR unused2[4];
     s16 angle;
     s16 i;
 
@@ -56,10 +56,11 @@ void MagicUpdateRaid(void) {
     if (((effect->frame >= 69 && effect->frame < 96) || (effect->frame >= 111 && effect->frame < 138)) &&
         (s16)(effect->frame % 3) == 0) {
         event = (MagicHitEvent*)BattleEventQueuePush(10);
-        hit = slot = g_MagicHits;
+        hit = g_MagicHits;
+        slot = hit;
         slot = g_BattleTargetSlots[slot];
-        g_MagicHits = hit + 1;
         event->hit = hit;
+        g_MagicHits++;
         event->slot = slot;
     }
     if (effect->frame == 140) {

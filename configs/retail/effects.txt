@@ -3,7 +3,7 @@ aeroga dispatch flip aeroga aeroga_start
 alex alex alex_beams alex_blast alex_jets alex_model alex_morph alex_pit alex_rise alex_rubble alex_shake alex_smoke alex_start alex_sub_pool camera dispatch_data duration kujata_ground_wave model_prims render_target_fade script_alex sprite
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
-angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset
+angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset angermax_spark
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_sink render_target_35 antlion_pit antlion_sand antlion_start antlion_vortex
 aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start atomic_light atomic_path
@@ -44,9 +44,9 @@ daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse jammer_chip jammer_puff daionpa daionpa_wave
 daisenp select daisenp daisenp_start daisenp_wind
 deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_rays deadsef_sequence deadsef_split
-death dispatch_data geometry select death_ribbon death_blade death
+death dispatch_data geometry select death_ribbon death_blade death death_fan death_trail
 debaria select debaria_model dispatch debaria
-debucho camera dispatch_data duration script_alex sprite debucho debucho_start
+debucho camera dispatch_data duration script_alex sprite debucho debucho_start debucho_ring
 dejon dispatch flip_large dejon dejon_start dejon_reset
 dethfo dispatch select dethfo
 dethper dispatch geometry select dethper_model dethper
@@ -108,7 +108,7 @@ heist dispatch geometry select heist_thief heist_shape heist_start heist_update
 hikari flip impact impact_exact_1800 light light_start light_target
 hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade light_start light_target
 hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade light_start light_target
-hiwind dispatch_data flip impact_3000 hiwind hiwind_start
+hiwind dispatch_data flip impact_3000 hiwind hiwind_start hiwind_raid
 hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
@@ -145,7 +145,7 @@ kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
 lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
 lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_burst lasboss_wave lasboss_start lasboss_reset
-lasboss2 dispatch flip lasboss2 lasboss2_star
+lasboss2 dispatch flip lasboss2 lasboss2_star lasboss2_sequence
 laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact laser2_alloc laser2_beam laser2_start laser2 laser2_muzzle laser2_trails
 lgirl select lgirl_entry lgirl lgirl_start trail
@@ -211,10 +211,10 @@ satan camera_satan ease_zero geometry script_satan select satan_break satan_grou
 scope flip targets view scaled_view scope scope_sight
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald
-search flip impact_1800 scaled_view search
+search flip impact_1800 scaled_view search search_sight
 seed endpoints_8 flip seed_puff seed seed_start
-seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start
-sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
+seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start seija_sword
+sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start sekika_impact sekika_path sekika_sight
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_update_short impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip fist_update_shield
@@ -243,7 +243,7 @@ thunder2 debris_short dispatch path_9 sequence_geki shockwave tail thunder2_spik
 thundg1 dispatch bolt
 thundg2 bolt_shower dispatch
 tifa dispatch_data geometry variants_combo world_line tifa_extent tifa_blast tifa_flash tifa_glint tifa_poly_g3 tifa_poly_ft tifa_project_tri tifa_transform tifa_fan tifa_circle tifa_hit_fx tifa_shockwave tifa_rings tifa_meteor_rock tifa_waterkick tifa_dolphin tifa_debris tifa_finalheaven tifa_queue_vram tifa_init tifa_flip tifa_first_target tifa_flash_orb tifa_charge_orb trail
-timedmg dispatch timedmg_project timedmg_grid timedmg_clock timedmg_start
+timedmg dispatch timedmg_project timedmg_grid timedmg_clock timedmg_start timedmg_mesh timedmg_mesh_init timedmg_ring timedmg_ripple
 titan camera dispatch_data duration ease script titan_spark model_prims_plain_o titan_shards titan_pieces titan_dust titan_rock titan_burst titan_sparks titan_shake titan_attack titan_start titan_aim_pieces titan_page titan_sequence
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
 toboe dispatch flip pulse onpa_ring toboe_waves
