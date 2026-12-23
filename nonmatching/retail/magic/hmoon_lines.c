@@ -1,8 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // hmoon 0x5E8, one instruction in another place: the original adds tpageBase to the row before the store of u0, here it
-// comes after it. The row is set at the head of the body and shifted later: a variable with two values is no counter
-// for the loop pass, so clut and tpage are not turned into counters of their own. With the four words stored in the
-// order 0, 1, 2, 3 the order of the instructions is right, but clut and tpage change their registers.
+// comes after it. The inline function changes its parameter: a variable with two values is no counter for the loop
+// pass, so clut and tpage are not turned into counters of their own. (Earlier drafts did this with "row = i" at the
+// head of the body and "row <<= 8" later; the notes on "row = i" mean that form, the code is the same.) With the four
+// words stored in the order 0, 1, 2, 3 the order of the instructions is right, but clut and tpage change registers.
 // Why (dumps of cc1): local-alloc gives v0 to the group of variables with the higher uses/lifetime. row, tpage and
 // tpage + 0x100 are one group (they die into each other), clut and clut + 0x100 the other. In the original clut has v0.
 // With the stores 0, 2, 1, 3 clut wins, but tpage is added too late; with 0, 1, 2, 3 the additions are right, but the
@@ -27,8 +28,26 @@
 // - The stores 0, 1, 2, length, 3 only get the right registers as the length then takes v0 while the row group lives;
 //   sched2 can not move it behind u3 again.
 // - No difference: the type of the stores (cast or struct member), four variables for the words. CC1=2.7.2 is worse.
+// Third look, 57 forms, order 0, 1, 2, 3 unless noted:
+// - The nearest relative is MagicDrawBand (nanntoka_band.c): "left + row", "right + row", "left + row + 0x10000" are
+//   written out in the stores. With the row set once: 720 bytes, counters. With "row = i": 12 differences, only the
+//   registers and what follows from them. "uv += 0x100" as in MagicDrawWave (dethfo.c) needs no "row = i", but the
+//   additions go up to the loads (25 differences). A search of src/retail/magic for such words per line found no other.
+// - Inline functions that change a parameter (base += row << 8, or row <<= 8) need no "row = i" either: again the 12
+//   differences, with one word, two words, u and v apart, or all four words. Those that only return base + (row << 8)
+//   give counters. (i + 1) << 8 for the lower edge is never folded: 732 bytes. A u8 row costs an andi, 720 bytes.
+// - Copies of clut and tpage, chained assignments and results of inlines are gone before local-alloc: there clut always
+//   has 10 weighted uses (3 of clut, 2 of clut + 0x100, twice each in the loop) and the row group 16.
+// - By the formula log2(uses) * uses / lifetime clut wins with 4 more uses (two real ones, 42/5 against 64/8), or if
+//   the row group loses one real use (42/8 against 30/5), or if tpage + 0x100 is no part of the row group.
 // Still open: a form with the order 0, 1, 2, 3 in which the row group has fewer uses, or clut more.
 #include "../../../src/retail/magic/hmoon.h"
+
+// The texture word of a line: its row is the second byte.
+static inline s32 MagicMoonTexture(s32 base, s32 row) {
+    base += row << 8;
+    return base;
+}
 
 // The picture goes on screen line by line, every line a little to the side of the last.
 void MagicAddMoonLines(MagicMoonWork* work) {
@@ -44,7 +63,6 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     s32 clutBase;
     s32 tpageBase;
     s32 i;
-    s32 row;
 
     work->vertices[0].vx = -0x400;
     work->vertices[0].vy = -0x400;
@@ -71,7 +89,6 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     clutBase = 0x78080000;
     tpageBase = 0x2C00FF;
     for (i = 0; i < MOON_LINES; i++, poly++) {
-        row = i;
         sway = 0;
         if (work->swayWidth != 0) {
             sway = (rsin(angle) * work->swayWidth) >> 12;
@@ -88,9 +105,8 @@ void MagicAddMoonLines(MagicMoonWork* work) {
         work->vertices[1].vy = work->vertices[3].vy;
         work->vertices[2].vy += 8;
         work->vertices[3].vy += 8;
-        row <<= 8;
-        clut = clutBase + row;
-        tpage = tpageBase + row;
+        clut = MagicMoonTexture(clutBase, i);
+        tpage = MagicMoonTexture(tpageBase, i);
         *(s32*)&poly->u0 = clut;
         *(s32*)&poly->u2 = clut + 0x100;
         *(s32*)&poly->u1 = tpage;
