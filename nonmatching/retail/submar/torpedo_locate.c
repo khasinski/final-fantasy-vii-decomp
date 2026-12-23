@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 
-#include "submar.h"
-#include "gte.h"
+#include "../../../src/retail/submar/submar.h"
+#include "../../../src/retail/submar/gte.h"
 
-// 12 lines differ: the original loads the Z of the player before its Y, and the Z of the torpedo last.
-// With the Z computed before the Y, in one expression, all loads stand right and only registers differ.
+// NONMATCHING: only registers differ (17 lines, same size): X, the Z of the player and the second square are in
+// a2, a0 and a0 in the original, in a0, a1 and a2 here.
 // Finds how far a torpedo is from the player, and where along the axes of the player.
 void SubLocateTorpedo(SubTorpedo* torpedo) {
     s32 x, y, z;
@@ -15,28 +15,18 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     s32 nx, ny, nz;
     s32 row;
     s32 dot;
-    s32 py;
-    s32 origin;
 
-    shift = torpedo->pos.vx;
-    origin = g_SubPlayer.pos.vx;
-    x = shift - origin;
-    x >>= 12;
-    y = torpedo->pos.vy;
-    py = g_SubPlayer.pos.vy;
-    y -= py;
-    y >>= 12;
-    origin = g_SubPlayer.pos.vz;
-    z = torpedo->pos.vz;
-    z -= origin;
-    z >>= 12;
+    x = (torpedo->pos.vx - g_SubPlayer.pos.vx) >> 12;
+    y = (torpedo->pos.vy - g_SubPlayer.pos.vy) >> 12;
+    z = (torpedo->pos.vz - g_SubPlayer.pos.vz) >> 12;
     gte_ldir(x, y, z);
     gte_sqr0();
     torpedo->relPos.vx = x;
     torpedo->relPos.vy = y;
     torpedo->relPos.vz = z;
     gte_readmac(xx, yy, zz);
-    xx += yy;
+    row = yy;
+    xx += row;
     xx += zz;
     gte_mtc2(xx, 30);
     gte_ldir(x, y, z);
