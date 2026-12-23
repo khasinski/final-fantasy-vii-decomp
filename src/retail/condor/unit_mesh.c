@@ -3,21 +3,15 @@
 
 // The meshes are built from the shapes in the stage file.
 
-static inline void CondorCopyVert(SVECTOR* dst, CondorFileVec* src) {
-    dst->vx = src->x;
-    dst->vy = src->y;
-    dst->vz = src->z;
-}
-
 static inline void CondorCopyVerts(SVECTOR* out, CondorFileVec* verts, CondorShapeTri* shape) {
     CondorFileVec* vert;
 
     vert = &verts[shape->v0];
-    CondorCopyVert(&out[0], vert);
+    CondorCopyFileVec(&out[0], vert);
     vert = &verts[shape->v1];
-    CondorCopyVert(&out[1], vert);
+    CondorCopyFileVec(&out[1], vert);
     vert = &verts[shape->v2];
-    CondorCopyVert(&out[2], vert);
+    CondorCopyFileVec(&out[2], vert);
 }
 
 // Builds one of the see-through meshes, by CondorFxMeshId.

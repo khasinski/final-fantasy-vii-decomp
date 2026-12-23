@@ -58,7 +58,7 @@ s16 CondorFindNav(CondorUnit* unit) {
     s16 ox;
     s16 oy;
 
-    tri = g_CondorNavTris;
+    tri = g_CondorNav.tris;
     x = unit->view.vx;
     y = unit->view.vy;
     ox = x + CONDOR_NAV_BIAS;
@@ -85,15 +85,15 @@ s16 CondorFindNav(CondorUnit* unit) {
 s16 CondorFindNeighborNav(CondorUnit* unit) {
     s16 res;
 
-    res = CondorCheckNavTri(g_CondorNavTris[unit->navTri].neighbors[0], unit->view.vx, unit->view.vy);
+    res = CondorCheckNavTri(g_CondorNav.tris[unit->navTri].neighbors[0], unit->view.vx, unit->view.vy);
     if (res != -1) {
         return res;
     }
-    res = CondorCheckNavTri(g_CondorNavTris[unit->navTri].neighbors[1], unit->view.vx, unit->view.vy);
+    res = CondorCheckNavTri(g_CondorNav.tris[unit->navTri].neighbors[1], unit->view.vx, unit->view.vy);
     if (res != -1) {
         return res;
     }
-    res = CondorCheckNavTri(g_CondorNavTris[unit->navTri].neighbors[2], unit->view.vx, unit->view.vy);
+    res = CondorCheckNavTri(g_CondorNav.tris[unit->navTri].neighbors[2], unit->view.vx, unit->view.vy);
     if (res != -1) {
         return res;
     }
@@ -124,7 +124,7 @@ s16 CondorSlideAlongEdge(CondorUnit* unit) {
     s16 side;
     s16 angle;
 
-    tri = &g_CondorNavTris[unit->navTri];
+    tri = &g_CondorNav.tris[unit->navTri];
     now.vx = unit->view.vx;
     now.vy = unit->view.vy;
     now.vz = 0;

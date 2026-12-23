@@ -146,7 +146,7 @@ static inline s16 CondorFindPrey(CondorUnit* unit, CondorHit* list, s16 count) {
         hits++;
         if (other->type == type) {
             g_CondorPrey[g_CondorPreyCount].unit = other;
-            g_CondorPrey[g_CondorPreyCount].index = type; // not its number, so CondorFindMostHurt gives the kind as if it was one
+            g_CondorPrey[g_CondorPreyCount].index = type; // so CondorFindMostHurt gives a kind instead of a number
             g_CondorPreyCount++;
             result = g_CondorPreyCount;
         }

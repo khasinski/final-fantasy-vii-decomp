@@ -42,7 +42,7 @@
 #define CONDOR_LOWEST_COST 400 // with less money the player cannot hire anybody
 
 #define CONDOR_STAGES 7
-#define CONDOR_LAST_STAGE 6
+#define CONDOR_LAST_STAGE (CONDOR_STAGES - 1)
 
 #define CONDOR_ALLIES 20
 #define CONDOR_FIGHTERS 40 // the allies and then the enemies
@@ -280,6 +280,8 @@ enum CondorLight {
 #define CONDOR_PICTURE_LIGHT 160 // of the help picture
 #define CONDOR_LIGHT_STEP 16
 
+#define CONDOR_MAP_VRAM_X 0x140 // where the picture of the map is in the video memory
+
 // The lines of the video memory with the colors of the map. The copy is used while the first one changes.
 #define CONDOR_MAP_CLUT_Y 0x1F0
 #define CONDOR_MAP_CLUT_COPY_Y 0x1F8
@@ -310,7 +312,7 @@ enum CondorSound {
 };
 
 // The sounds of the menus.
-enum CondorMenuSound { CONDOR_SOUND_OK = 1, CONDOR_SOUND_REFUSED = 3, CONDOR_SOUND_BACK = 4 };
+enum CondorMenuSound { CONDOR_SOUND_OK = 1, CONDOR_SOUND_NOTICE = 2, CONDOR_SOUND_REFUSED = 3, CONDOR_SOUND_BACK = 4 };
 
 // Where a sound comes from, 0 for the left and 0x7F for the right; the second one is for a place on the map.
 #define CONDOR_PAN_MIDDLE 0x40
@@ -420,7 +422,7 @@ typedef struct {
     /* 0x03 */ u8 order; // never read
     /* 0x04 */ u8 animFlags;
     /* 0x05 */ u8 deadTimer; // 0 while it lives
-    /* 0x06 */ u16 type; // from 16 up it is an enemy
+    /* 0x06 */ u16 type; // a CondorKind, from CONDOR_ENEMY on an enemy
     /* 0x08 */ u16 slot; // its place in g_CondorUnits
     /* 0x0A */ u16 navTri;
     /* 0x0C */ u16 spawnTime; // never read
@@ -464,7 +466,7 @@ typedef struct {
     /* 0x41 */ u8 owner;
     /* 0x42 */ u8 lastHitDir; // for CondorResolveUnitCollision
     /* 0x43 */ u8 unitClass; // the kind for the damage; for the mark of a blow the place of the unit that strikes
-    /* 0x44 */ s32 weapon; // the place of the mark of its blow in a duel, 0xFF for none
+    /* 0x44 */ s32 weapon; // the place of the mark of its blow in a duel, CONDOR_NO_UNIT for none
     /* 0x48 */ SVECTOR pos;  // on the map
     /* 0x50 */ SVECTOR view; // from the middle of the map
     /* 0x58 */ SVECTOR vel;
@@ -727,7 +729,7 @@ extern CondorUnitMesh g_CondorUnitMeshes[CONDOR_UNITS];
 extern CondorFxMesh g_CondorFxMeshes[CONDOR_FX_MESHES];
 extern CondorFxShape g_CondorFxShapes[CONDOR_FX_MESHES]; // what is in the meshes with the same numbers
 extern u8 g_CondorUnitTops[24]; // by the kind of unit, where the arrow over it stands
-extern u8 g_CondorUnitSerials[];
+extern u8 g_CondorUnitSerials[32]; // by the kind of unit, the number of the next one
 extern s32 g_CondorAllyCount;
 extern s32 g_CondorEnemyCount;
 extern u16 g_CondorScaleDivisor; // of the distance, for the scale of a unit
@@ -896,12 +898,11 @@ extern s16 g_CondorDigitCount; // digits written before this one
 extern u32 g_CondorNumber;     // what is left of the number
 
 // The ground.
-extern CondorNavTri g_CondorNavTris[];
+extern CondorNav g_CondorNav;
 extern s32 g_CondorNavTriCount;
 extern s16 g_CondorPointAngle; // from a corner of a triangle to a point
 extern s16 g_CondorSideAngle0; // and from there to the other two corners
 extern s16 g_CondorSideAngle1;
-extern LINE_F4 g_CondorNavLines[2][512];
 extern s32 g_CondorDebugTriIdx;
 extern s32 g_CondorDebugMode; // always 0; 2 draws the triangles of the ground and 3 the map too
 
@@ -1163,6 +1164,12 @@ void CondorDrawHud(void);
 void CondorInitPanels(void);
 void CondorUpdateDebugTri(void);
 
+static inline void CondorCopyFileVec(SVECTOR* out, CondorFileVec* in) {
+    out->vx = in->x;
+    out->vy = in->y;
+    out->vz = in->z;
+}
+
 static inline void CondorPlayMenuSound(s32 sound) {
     g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
     g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
@@ -1170,9 +1177,10 @@ static inline void CondorPlayMenuSound(s32 sound) {
     AkaoExec();
 }
 
+// An inline function gives other code here, also with the variables that CondorStopChannel sets in input.c.
 #define CONDOR_STOP_CHANNEL(command)                                                               \
     g_AkaoCmd.opcode = command;                                                                    \
-    g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;                                                                    \
+    g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;                                                       \
     g_AkaoCmd.params[1] = 0;                                                                       \
     AkaoExec()
 
@@ -1217,6 +1225,5 @@ static inline void CondorPickPanelColor(void) {
         g_CondorPanelColor = 0;
     }
 }
-
 
 #endif

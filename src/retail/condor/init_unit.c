@@ -71,16 +71,16 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
     return script;
 }
 
-// Puts a unit of a kind at a point, without a slot.
+// Puts a unit of a kind at a point, without a slot. An inline function gives other code.
 #define CONDOR_TRY_AT(unit, type, point)                                                           \
     (unit)->pos.vx = (point)->x;                                                                   \
-    z = g_CondorScreenDist;                                                                              \
-    (unit)->pos.vy = CONDOR_MAP_HEIGHT - (point)->y;                                                           \
+    z = g_CondorScreenDist;                                                                        \
+    (unit)->pos.vy = CONDOR_MAP_HEIGHT - (point)->y;                                               \
     (unit)->pos.vz = z;                                                                            \
-    kind = CONDOR_KINDS;                                    \
+    kind = CONDOR_KINDS;                                                                           \
     kind += type;                                                                                  \
-    (unit)->view.vx = (point)->x - CONDOR_MIDDLE_X;                                                          \
-    (unit)->view.vy = CONDOR_MIDDLE_Y - (point)->y;                                                          \
+    (unit)->view.vx = (point)->x - CONDOR_MIDDLE_X;                                                \
+    (unit)->view.vy = CONDOR_MIDDLE_Y - (point)->y;                                                \
     (unit)->view.vz = z;                                                                           \
     (unit)->width = kind->width;                                                                   \
     (unit)->height = kind->height

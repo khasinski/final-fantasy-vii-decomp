@@ -62,6 +62,12 @@ static inline void CondorAddMapOffset(s32 depth, s32 slot, u16 x, u16 y) {
     CondorAddOffset(&g_CondorDrawBuf->ot[depth], &g_CondorDrawBuf->offsets[slot]);
 }
 
+// The same as CondorDrawScreenPanel without a call.
+#define CONDOR_PUT_PANEL(id, px, py)                                                               \
+    g_CondorPanels[id].x = g_CondorCamX + (px);                                                    \
+    g_CondorPanels[id].y = (py) + g_CondorCamY;                                                    \
+    CondorDrawPanel(id, CONDOR_STAY, CONDOR_STAY)
+
 // Draws one frame. The things on the map are drawn around the middle of the view.
 // Both arms of the panels draw the HUD themselves: a shared call after them changes how the compiler joins the copies.
 void CondorDrawScene(void) {
@@ -121,9 +127,7 @@ void CondorDrawScene(void) {
 
     if (g_CondorSubMode == CONDOR_MODE_PAUSE) {
         if (g_CondorAnimTick & 0x20) {
-            g_CondorPanels[CONDOR_PANEL_PAUSE].x = g_CondorCamX + 0x88;
-            g_CondorPanels[CONDOR_PANEL_PAUSE].y = g_CondorCamY + 0x68;
-            CondorDrawPanel(CONDOR_PANEL_PAUSE, CONDOR_STAY, CONDOR_STAY);
+            CONDOR_PUT_PANEL(CONDOR_PANEL_PAUSE, 0x88, 0x68);
         }
         CondorDrawHud();
     } else {
@@ -255,11 +259,6 @@ void CondorDrawScreenPanel(s16 id, s16 x, s16 y) {
     g_CondorPanels[id].y = g_CondorCamY + y;
     CondorDrawPanel(id, CONDOR_STAY, CONDOR_STAY);
 }
-
-#define CONDOR_PUT_PANEL(id, px, py) \
-    g_CondorPanels[id].x = g_CondorCamX + (px); \
-    g_CondorPanels[id].y = (py) + g_CondorCamY; \
-    CondorDrawPanel(id, CONDOR_STAY, CONDOR_STAY)
 
 // The two arrows, which take turns.
 void CondorDrawPointer(s32 y) {

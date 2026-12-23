@@ -117,7 +117,7 @@ s16 CondorSpawnMark(CondorUnit* owner, s16 type) {
     CondorPoint point;
     CondorUnit* unit;
 
-    slot = CondorFindFreeProjectile();
+    slot = CondorFindFreeUnit(CONDOR_FIGHTERS, CONDOR_ARROW);
     if (slot != CONDOR_NO_SLOT) {
         g_CondorSpawnBuf->type = type;
         CondorClearSpawn(&point);

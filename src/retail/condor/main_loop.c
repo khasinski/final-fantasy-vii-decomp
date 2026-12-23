@@ -17,6 +17,7 @@ static inline void CondorPlayMusic(s32 index) {
     g_CondorSoundParam1 = CONDOR_SOUNDS + offset;
 }
 
+// The first piece. CondorPlayMusic gives other code for it.
 static inline void CondorPlayBattleMusic(u8* file) {
     u32 offset;
 
@@ -107,9 +108,9 @@ void CondorRunFrame(s16 input) {
         CondorInitBattle();
         // The original has the two pieces the wrong way round here. Only a change of the stage in a pause leads here.
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            u8* file = (u8*)CONDOR_SOUNDS;
+            u8* sounds = (u8*)CONDOR_SOUNDS;
 
-            CondorPlayBattleMusic(file);
+            CondorPlayBattleMusic(sounds);
         } else {
             CondorPlayMusic(CONDOR_MUSIC_PLACING);
         }
@@ -126,9 +127,9 @@ void CondorRunFrame(s16 input) {
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             CondorPlayMusic(CONDOR_MUSIC_PLACING);
         } else {
-            u8* file = (u8*)CONDOR_SOUNDS;
+            u8* sounds = (u8*)CONDOR_SOUNDS;
 
-            CondorPlayBattleMusic(file);
+            CondorPlayBattleMusic(sounds);
         }
         AkaoExec();
         g_CondorUploadTextId = CONDOR_TEXT_PLACING;
@@ -230,7 +231,7 @@ void CondorInitBattle(void) {
     g_CondorCanPlace = 0;
     g_CondorListTop = 0;
     g_CondorBlueTint = 0;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < LEN(g_CondorUnitSerials); i++) {
         g_CondorUnitSerials[i] = 1;
     }
 

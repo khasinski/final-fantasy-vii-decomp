@@ -158,17 +158,17 @@ inline void CondorClearSelection(void) {
     g_CondorSelectionAngle = 0;
 }
 
-static inline void CondorSetChannel(s32 cmd, s32 param) {
-    g_AkaoCmd.opcode = cmd;
+static inline void CondorStopChannel(s32 command) {
+    g_AkaoCmd.opcode = command;
     g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
-    g_CondorSoundId = param;
+    g_CondorSoundId = 0;
     AkaoExec();
 }
 
 static inline void CondorStopSounds(void) {
-    CondorSetChannel(CONDOR_SOUND_CHANNEL1, 0);
-    CondorSetChannel(CONDOR_SOUND_CHANNEL2, 0);
-    CondorSetChannel(CONDOR_SOUND_CHANNEL3, 0);
+    CondorStopChannel(CONDOR_SOUND_CHANNEL1);
+    CondorStopChannel(CONDOR_SOUND_CHANNEL2);
+    CondorStopChannel(CONDOR_SOUND_CHANNEL3);
 }
 
 // Puts the map away and shows a picture in its place. The map turns dark while its colors are gone.
@@ -182,7 +182,7 @@ void CondorShowPicture(void) {
     CondorPlayMenuSound(CONDOR_SOUND_OK);
     CondorStopSounds();
 
-    setRECT(&g_CondorUploadRect, 0x140, 0, 0xA0, 0xDC);
+    setRECT(&g_CondorUploadRect, CONDOR_MAP_VRAM_X, 0, 0xA0, 0xDC);
     g_CondorSavedCamX = g_CondorCamX;
     g_CondorSavedCamY = g_CondorCamY;
     StoreImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
@@ -210,7 +210,7 @@ void CondorShowPicture(void) {
 
     g_CondorCamX = 0;
     g_CondorCamY = 6;
-    setRECT(&g_CondorUploadRect, 0x140, 0, 0xA0, 0xDC);
+    setRECT(&g_CondorUploadRect, CONDOR_MAP_VRAM_X, 0, 0xA0, 0xDC);
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_PIXELS));
     DrawSync(0);
     setRECT(&g_CondorUploadRect, 0, CONDOR_MAP_CLUT_Y, 0x100, 1);

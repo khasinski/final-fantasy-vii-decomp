@@ -7,7 +7,7 @@
 static inline s16 CondorCheckNavTri(s16 index, s16 x, s16 y) {
     s16 mapX = x + CONDOR_NAV_BIAS;
     s16 mapY = y + CONDOR_NAV_BIAS;
-    CondorNavTri* tri = &g_CondorNavTris[index];
+    CondorNavTri* tri = &g_CondorNav.tris[index];
 
     if (mapX < tri->minX) {
         return -1;
@@ -31,7 +31,7 @@ static inline s16 CondorCheckNavTri(s16 index, s16 x, s16 y) {
 static inline void CondorStandOn(CondorUnit* unit) {
     CondorNavTri* tri;
 
-    tri = &g_CondorNavTris[unit->navTri];
+    tri = &g_CondorNav.tris[unit->navTri];
     unit->angle.vx = tri->angleX;
     unit->angle.vz = tri->angleZ;
     unit->view.vz = g_CondorScreenDist;

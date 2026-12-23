@@ -23,7 +23,6 @@ void CondorStopBattleSfx(void) {
 
 void CondorStartDefeat(void) {
     u32 offset;
-    u32 offset2;
     u8* file;
 
     CondorStopBattleSfx();
@@ -34,9 +33,9 @@ void CondorStartDefeat(void) {
         g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = (s32)(file + offset);
     } else {
-        offset2 = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_DEFEAT]);
+        offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_DEFEAT]);
         g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
-        g_CondorSoundParam1 = CONDOR_SOUNDS + offset2;
+        g_CondorSoundParam1 = CONDOR_SOUNDS + offset;
     }
     AkaoExec();
     g_CondorSubMode = CONDOR_MODE_DEFEAT;

@@ -243,6 +243,7 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
         ScaleMatrix(g_CondorRingMatrix, &g_CondorRingScale);
         bodyMatrix = &body;
         turnMatrix = &turn;
+        // CondorUseMatrix gives other code here.
         gte_ldv0(&center);
         gte_rt();
         gte_stlvnl(g_CondorRingMatrix->t);
@@ -324,8 +325,8 @@ void CondorDrawNavDebug(u_long* ot, s32 bufIdx) {
     CondorBuffer* buf;
     POLY_F3* poly;
 
-    line = g_CondorNavLines[bufIdx];
-    tri = g_CondorNavTris;
+    line = g_CondorNav.lines[bufIdx];
+    tri = g_CondorNav.tris;
     for (i = 0; i < g_CondorNavTriCount; i++, tri++, line++) {
         if (RotAverageNclip4(&tri->verts[0], &tri->verts[1], &tri->verts[2], &tri->verts[0], (long*)&line->x0,
                              (long*)&line->x1, (long*)&line->x2, (long*)&line->x3, &p, &otz, &flag) > 0) {
@@ -335,26 +336,26 @@ void CondorDrawNavDebug(u_long* ot, s32 bufIdx) {
         }
     }
     if (g_CondorDebugTriIdx != -1) {
-        tri = &g_CondorNavTris[g_CondorDebugTriIdx];
+        tri = &g_CondorNav.tris[g_CondorDebugTriIdx];
         buf = g_CondorDrawBuf;
         poly = &buf->debugPolys[0];
         CONDOR_PROJECT_TRI(tri, poly);
         AddPrim(ot, poly);
         poly = &buf->debugPolys[1];
-        if (g_CondorNavTris[g_CondorDebugTriIdx].neighbors[0] != -1) {
-            tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].neighbors[0]];
+        if (g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[0] != -1) {
+            tri = &g_CondorNav.tris[g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[0]];
             CONDOR_PROJECT_TRI(tri, poly);
             AddPrim(ot, poly);
         }
         poly = &buf->debugPolys[2];
-        if (g_CondorNavTris[g_CondorDebugTriIdx].neighbors[1] != -1) {
-            tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].neighbors[1]];
+        if (g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[1] != -1) {
+            tri = &g_CondorNav.tris[g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[1]];
             CONDOR_PROJECT_TRI(tri, poly);
             AddPrim(ot, poly);
         }
         poly = &buf->debugPolys[3];
-        if (g_CondorNavTris[g_CondorDebugTriIdx].neighbors[2] != -1) {
-            tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].neighbors[2]];
+        if (g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[2] != -1) {
+            tri = &g_CondorNav.tris[g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[2]];
             CONDOR_PROJECT_TRI(tri, poly);
             AddPrim(ot, poly);
         }

@@ -70,6 +70,7 @@ s16 CondorHitEnemies(CondorUnit* weapon) {
             CondorHurt(weapon, target);
             return 1;
         default:
+            // CondorHurt gives other code here.
             if (!(target->flags & CONDOR_UNIT_HURT) && target->hitTimer == 0) {
                 target->flags |= CONDOR_UNIT_HURT;
                 target->hitTimer = CONDOR_HURT_TIME;

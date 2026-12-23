@@ -241,7 +241,7 @@ void CondorUpdateColorQueue(void) {
 
 // Plays a sound of the battle in the middle, on a channel from 1 to 4; 0 stops the channel.
 void CondorPlaySound(s16 sound, s16 channel) {
-    g_AkaoCmd.opcode = channel + 0x27;
+    g_AkaoCmd.opcode = channel + CONDOR_SOUND_CHANNEL1 - 1;
     g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;
     g_AkaoCmd.params[1] = sound;
     AkaoExec();

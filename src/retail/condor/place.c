@@ -27,7 +27,8 @@ static inline void CondorPlaceInRing(CondorUnit* unit, s16 angle) {
     setVector(&unit->view, g_CondorLineStepX, 0, -g_CondorLineStepY);
 }
 
-// One of the three enemies beside the kind in front: CondorDrawRing shows the one that it beats and the one that beats it.
+// One of the three enemies beside the kind in front: CondorDrawRing shows the one that it beats and the one that beats
+// it. An inline function gives other code.
 #define CONDOR_RING_MARK(index, kind, x)                                                           \
     slot = index;                                                                                  \
     g_CondorSpawnBuf->type = kind;                                                                 \

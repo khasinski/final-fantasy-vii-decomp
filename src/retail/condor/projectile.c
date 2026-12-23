@@ -219,7 +219,7 @@ s16 CondorSpawnProjectile(CondorUnit* owner, s16 type) {
     s16 fall;
     s16 i; // first the kind of what is thrown
 
-    slot = CondorFindFreeProjectile();
+    slot = CondorFindFreeUnit(CONDOR_FIGHTERS, CONDOR_ARROW);
     if (slot != CONDOR_NO_SLOT) {
         if (type < 2) {
             i = CONDOR_MISSILE;
