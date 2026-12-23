@@ -47,7 +47,7 @@ deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw de
 death dispatch_data geometry select death_ribbon death_blade death
 debaria select debaria_model dispatch debaria
 debucho camera dispatch_data duration script_alex sprite debucho debucho_start
-dejon dispatch flip_large dejon dejon_start dejon_reset
+dejon dejon dejon_dying dejon_reset dejon_start dispatch flip_large
 dethfo dispatch select dethfo
 dethper dispatch geometry select dethper_model dethper
 dia dispatch flip targets view dia
@@ -82,8 +82,8 @@ gattai gattai
 geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_start sequence_geki
 geki2 dispatch flip impact_exact_2800 targets view geki2 geki2_wave geki2_start geki2_reset
 gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
-goblinp dispatch select goblinp goblinp_hit goblinp_start
-gospel camera dispatch_data duration follow script_gospel sprite gospel_chunk gospel_column gospel_dome gospel_flame gospel_ground gospel_hit gospel_light gospel_particles gospel_rain gospel_rings gospel_sequence gospel_splash gospel_start
+goblinp dispatch goblinp goblinp_hit goblinp_sparks goblinp_start goblinp_update select
+gospel camera dispatch_data duration follow gospel_burst gospel_chunk gospel_column gospel_dome gospel_drop gospel_flame gospel_ground gospel_hit gospel_light gospel_particles gospel_rain gospel_rings gospel_sequence gospel_splash gospel_start script_gospel sprite
 gravide flip_f000 launch_8 gravide
 graviga1 pair_position graviga1 graviga1_streaks graviga1_start
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
@@ -94,12 +94,12 @@ hades camera dispatch_data duration ease_zero geometry glow_quads script_hades g
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view hado_flash
 hadoho burst debris dispatch drift flare flip hado_glow hado_start hado_update impact_battle_2800 plume ring shard targets view volley
 hakai dispatch flip hakai
-hakou dispatch_pair_data hakou hakou_bounce
+hakou dispatch_pair_data hakou hakou_bounce hakou_hit
 hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fang_update
 hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single white_fang_update_single
 hanmmer dispatch select hanmmer
 hari1000 endpoints flip targets view hari1000 hari1000_start
-harrier dispatch flip harrier harrier_start
+harrier dispatch flip harrier harrier_shots harrier_start
 hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
 heart2 card card_begin card_motion dispatch geometry select heart2 heart2_start
@@ -130,7 +130,7 @@ kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start kaeru_begin
 kafun flip impact_1800 kafun kafun_start
 kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
-kama dispatch endpoints flip sequence_kama kama_puff kama kama_start
+kama dispatch endpoints flip kama kama_puff kama_sickle kama_start sequence_kama
 kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start
 kien flip sequence_kama kien_slash kien_blade kien_start
 kinzan dispatch flip path kinzan kinzan_start
@@ -246,7 +246,7 @@ tifa dispatch_data geometry variants_combo world_line tifa_extent tifa_blast tif
 timedmg dispatch timedmg_project timedmg_grid timedmg_clock timedmg_start
 titan camera dispatch_data duration ease script titan_spark model_prims_plain_o titan_shards titan_pieces titan_dust titan_rock titan_burst titan_sparks titan_shake titan_attack titan_start titan_aim_pieces titan_page titan_sequence
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
-toboe dispatch flip pulse onpa_ring toboe_waves
+toboe dispatch flip onpa_ring pulse toboe_star toboe_start toboe_update toboe_waves
 todo dispatch select todo
 tornado dispatch launch_90 tornado_funnel
 toybox geometry select variants toybox

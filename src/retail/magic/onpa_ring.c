@@ -1,29 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "toboe.h"
 
-#ifdef RETAIL_JP
-#define STAR_END 24
-#else
-#define STAR_END 25
-#endif
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 scale;
-    s16 pad16;
-    s16 target;
-    s16 pad1A[3];
-} MagicWaveEffect;
-
-extern MagicWaveEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 // Grows on its way.
