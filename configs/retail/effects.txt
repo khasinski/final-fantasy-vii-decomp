@@ -152,7 +152,7 @@ lgirl select lgirl_entry lgirl lgirl_start trail
 lunatic card dispatch_data select lunatic
 lv4jibak dispatch geometry select lv4jibak lv4jibak_arc lv4jibak_spikes
 m_break dispatch_data flip_large launch_0 pair m_break
-magend dispatch flip_8000 launch
+magend dispatch flip_8000 launch magend
 magikal dispatch select magikal
 magma dispatch eruption_lava eruption_path_lava eruption_start_lava flip path
 magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
