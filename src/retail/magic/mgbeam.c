@@ -10,7 +10,7 @@ extern u_long g_MagicTexture[];
 
 void MagicDrawRing(void) {
     MATRIX matrix;
-    MATRIX unused; // the original reserves this space
+    MATRIX view; // unused: left over, MagicDrawRing in onpa.c puts the view of its ring there
     MagicBeamEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicRingAngles, &matrix);

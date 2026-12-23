@@ -47,7 +47,7 @@ void MagicAddHitSparks(void) {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR direction;
-    VECTOR unused; // the original reserves this space
+    VECTOR side; // unused: left over, MagicAddBigHitSparks spreads its dust by it
     MagicFangEffect* effect;
     MagicFangEffect* sparks;
     s32 index;

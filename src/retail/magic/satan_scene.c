@@ -77,7 +77,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
 
 // The ground under the targets: sinks, bends, throws out the spirits, and rises until it breaks.
 void MagicUpdateGround(void) {
-    SVECTOR unusedRotation; // the original reserves this space
+    SVECTOR rotation; // unused: left over, MagicRenderGround in satan_spirits.c turns the ground by it
     MATRIX m;
     VECTOR scale;
     SatanEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];

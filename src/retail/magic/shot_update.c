@@ -10,7 +10,10 @@ void MagicDrawSequence(void);
 void MagicUpdateShot(void) {
     MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicShotEffect* child;
-    SVECTOR unused[7]; // the original reserves this space
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in shot_update_triple.c has them
+    SVECTOR unused; // not explained: MagicUpdatePath does not use it either
+    SVECTOR direction;
+    MATRIX matrix;
     s16 i;
 
     if (g_BattlePaused) {
