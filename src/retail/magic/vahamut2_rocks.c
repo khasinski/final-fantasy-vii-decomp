@@ -6,14 +6,10 @@ extern s32* g_MagicRockModels[3];
 extern Vahamut2ModelWork* g_MagicRockWork;
 extern SVECTOR* g_MagicRockSpot;
 
-// Darkens by one fade and then by another one.
-static inline s32 AddFade(s32 fade, s32 other) {
-    return 0x1000 - (((0x1000 - fade) * (0x1000 - other)) >> 12);
-}
-
 void MagicDrawRock(void) {
     Vahamut2Effect* effect = SELF;
     s32 frame = effect->frame;
+    s32 light;
 
     if (frame < 20) {
         g_MagicRockDesc.flags = MODEL_DEPTH_CUE;
@@ -22,27 +18,22 @@ void MagicDrawRock(void) {
         frame -= 20;
         if (frame < 5) {
             g_MagicRockDesc.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-            g_MagicRockDesc.color = (frame << 12) / 5;
+            light = (frame << 12) / 5; // the darkness here
+            g_MagicRockDesc.color = light;
         } else {
             effect->state = -1;
             return;
         }
     }
     if (effect->fade) {
-        g_MagicRockDesc.color = AddFade(g_MagicRockDesc.color, effect->fade);
+        light = 0x1000 - g_MagicRockDesc.color;
+        g_MagicRockDesc.color = 0x1000 - ((light * (0x1000 - effect->fade)) >> 12);
     }
     g_MagicRockWork->rotation.vx = effect->spin.x;
     g_MagicRockWork->rotation.vy = effect->spin.y;
     g_MagicRockWork->rotation.vz = effect->spin.z;
     RotMatrixYXZ(&g_MagicRockWork->rotation, &g_MagicRockWork->matrix);
-    g_MagicRockWork->matrix.t[0] = effect->pos.vx;
-    g_MagicRockWork->matrix.t[1] = effect->pos.vy;
-    g_MagicRockWork->matrix.t[2] = effect->pos.vz;
-    g_MagicRockWork->scale.vx = g_MagicRockWork->scale.vy = g_MagicRockWork->scale.vz = effect->scale;
-    ScaleMatrix(&g_MagicRockWork->matrix, &g_MagicRockWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicRockWork->matrix, &g_MagicRockWork->matrix);
-    SetRotMatrix(&g_MagicRockWork->matrix);
-    SetTransMatrix(&g_MagicRockWork->matrix);
+    PLACE_MODEL(g_MagicRockWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
     SetFarColor(0, 0, 0);
     g_MagicRockDesc.model = g_MagicRockModels[effect->state];
     g_BattlePrim = BattleModelAddPrims(&g_MagicRockDesc, g_cDb->ot, 12, g_BattlePrim);

@@ -68,14 +68,12 @@ typedef struct {
 #define SELF (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
 
-// Loads the matrix of a model at a point of the world into the GTE.
-#define PLACE_MODEL(work, x, y, z, scaleX, scaleY, scaleZ)                                                             \
+// Loads the matrix of a turned model at a point of the world into the GTE.
+#define PLACE_MODEL(work, x, y, z, size)                                                                               \
     (work)->matrix.t[0] = x;                                                                                           \
     (work)->matrix.t[1] = y;                                                                                           \
     (work)->matrix.t[2] = z;                                                                                           \
-    (work)->scale.vx = scaleX;                                                                                         \
-    (work)->scale.vy = scaleY;                                                                                         \
-    (work)->scale.vz = scaleZ;                                                                                         \
+    (work)->scale.vx = (work)->scale.vy = (work)->scale.vz = size;                                                     \
     ScaleMatrix(&(work)->matrix, &(work)->scale);                                                                      \
     CompMatrix(&g_MagicView, &(work)->matrix, &(work)->matrix);                                                        \
     SetRotMatrix(&(work)->matrix);                                                                                     \
