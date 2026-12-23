@@ -417,8 +417,8 @@ u16 SubMain(u8 mission) {
 #ifndef RETAIL_JP
             g_SubFade.tile.r0 = shade;
 #endif
-            g_SubFade.tile.x0 = -160 - g_SubScreen.shakenX;
-            g_SubFade.tile.y0 = -150 - g_SubScreen.shakenY;
+            g_SubFade.tile.x0 = -SUB_CENTER_X - g_SubScreen.shakenX;
+            g_SubFade.tile.y0 = -SUB_CENTER_Y - g_SubScreen.shakenY;
 #ifndef RETAIL_JP
             if (g_SubTimer.endLeft <= 0) {
                 break;

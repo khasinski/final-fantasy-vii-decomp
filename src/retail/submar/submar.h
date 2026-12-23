@@ -10,6 +10,36 @@
 #include <libetc.h>
 #include <akao.h>
 
+#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define SUB_SPANISH
+#endif
+
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(SUB_SPANISH)
+#define SUB_TRANSLATED // the texts are neither English nor Japanese
+#endif
+
+#if defined(RETAIL_PAL) || defined(SUB_TRANSLATED)
+#define SUB_PAL
+#endif
+
+// The picture, and its middle in each of the two buffers.
+#define SUB_SCREEN_W 320
+#define SUB_SCREEN_H 240
+#define SUB_CENTER_X 160
+#define SUB_CENTER_Y 150
+
+#define SUB_CIRCLE 0x1000
+#define SUB_HALF_CIRCLE 0x800
+
+// Brings an angle that is less than a circle too far into the range of a half circle to both sides.
+#define SUB_WRAP_ANGLE(angle)                                                                      \
+    if ((angle) > SUB_HALF_CIRCLE) {                                                               \
+        (angle) -= SUB_CIRCLE;                                                                     \
+    }                                                                                              \
+    if ((angle) < -SUB_HALF_CIRCLE) {                                                              \
+        (angle) += SUB_CIRCLE;                                                                     \
+    }
+
 #define SUB_MAP_SIDE 64
 #define SUB_MAP_CELLS (SUB_MAP_SIDE * SUB_MAP_SIDE)
 #define SUB_CELL_SIZE 64
@@ -50,6 +80,14 @@
 #define SUB_END_DEAD 2
 #define SUB_END_TIME 3
 #define SUB_END_QUIT 5
+
+// The palettes of the display, by their distance from the first one, which most instruments have.
+#define SUB_CLUT_ALARM 1 // and the beams of the dials
+#define SUB_CLUT_DIAL 2
+#define SUB_CLUT_LAMP 3 // and the warnings
+#define SUB_CLUT_HELP 4
+#define SUB_CLUT_TEXT 5
+#define SUB_CLUT_CLOCK 7
 
 // The messages of g_SubMessagePrims. For the first three ends the number is that of the message.
 #define SUB_MESSAGE_NONE 0
@@ -314,13 +352,13 @@ typedef struct {
     /* 0x088 */ SVECTOR viewPos; // the point of the sea floor that it looks at
     /* 0x090 */ s32 cell;
     /* 0x094 */ s32 camMode;
-    /* 0x098 */ s32 camFixed; // the camera does not turn with the submarine
+    /* 0x098 */ s32 camFixed; // the camera does not pitch with the submarine
     /* 0x09C */ u32 alerts;
 #ifndef RETAIL_JP
     /* 0x0A0 */ s32 turnsAway; // it turns without the pad, because something is ahead
     /* 0x0A4 */ s32 lastTurn; // see SUB_TURN_RIGHT
 #endif
-    /* 0x0A8 */ s32 speedLevel;
+    /* 0x0A8 */ s32 speedLevel; // see g_SubSpeeds
     /* 0x0AC */ s32 speed;
     /* 0x0B0 */ SubModel* model;
     /* 0x0B4 */ s32 tubes[SUB_TUBES];
@@ -423,7 +461,7 @@ typedef struct {
 #define SUB_QUIT_LAST 10
 #define SUB_TARGET_LAST 8
 #define SUB_SCORE_LAST 10
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
 #define SUB_COMPLETE_LAST 14
 #define SUB_INCOMPLETE_LAST 16
 #define SUB_TIME_LIMIT_LAST 14
@@ -516,7 +554,7 @@ extern SubFile g_SubTextTim;
 extern SubFile g_SubGaugeTim;
 extern s32 g_SubLevelFiles[SUB_MISSIONS * 2]; // see SUB_FILE_LBA
 
-// The buttons of the pads. In the last one the direction buttons of the first pad repeat.
+// The buttons of the pads. In the last one of the first pad those of g_SubRepeatButtons repeat.
 extern u16 g_SubPadHeld;
 extern u16 g_SubPadLast;
 extern u16 g_SubPadPressed;
@@ -595,6 +633,14 @@ extern s32 g_SubMisses; // torpedoes of the player that lost their target or did
 extern s32 g_SubTubeSide;
 extern s32 g_SubTubeUp;
 extern s32 g_SubTrailTime;
+extern u32 g_SubTrailHeads[20]; // the colours of the front, four for each state of a torpedo
+extern u32 g_SubTrailShades[SUB_TRAIL_POINTS + 1]; // from the front to the end
+extern u8 g_SubTrailPrims[2][5940];
+// How the tilt of the camera and the roll of the submarine follow the 33 steps of a turn.
+extern s16 g_SubTiltX[33];
+extern s16 g_SubTiltY[33];
+extern s16 g_SubTiltZ[33];
+extern s16 g_SubRoll[33];
 extern s32 g_SubSonarOn;
 extern s32 g_SubSonarRange;
 extern s32 g_SubSonarWidth;

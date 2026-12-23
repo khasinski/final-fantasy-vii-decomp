@@ -2,7 +2,7 @@
 
 #include "submar.h"
 
-#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#ifdef SUB_TRANSLATED
 #define SUB_SCORE_BLANK_DIGIT 15
 #else
 #define SUB_SCORE_BLANK_DIGIT 12
@@ -160,9 +160,9 @@ void SubUpdateAlertPrims(void) {
 
     if (flags & SUB_ALERT_FLOOR_MASK) {
         SubModeSprite* prim = &g_SubAlertSprites[0];
-        g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + 3;
+        g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + SUB_CLUT_LAMP;
         if (flags & SUB_ALERT_FLOOR_HIT) {
-            g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + 1;
+            g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + SUB_CLUT_ALARM;
         }
         addPrim(&g_SubAlertOt[0], prim);
         level = 1;

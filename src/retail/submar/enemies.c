@@ -62,15 +62,6 @@ void SubAimEnemies(void) {
 #define SUB_SINK_STEP 4
 #define SUB_SINK_ANGLE 0x300
 
-// Brings an angle that is less than a circle too far into the range from -0x800 to 0x800.
-#define SUB_WRAP_ANGLE(angle)                                                                      \
-    if ((angle) > 0x800) {                                                                         \
-        (angle) -= 0x1000;                                                                         \
-    }                                                                                              \
-    if ((angle) < -0x800) {                                                                        \
-        (angle) += 0x1000;                                                                         \
-    }
-
 // SubCellAt in two steps, as the original counts the column and the row in the variables of the place.
 #define SUB_TO_CELL(x, z)                                                                          \
     (x) = ((x) + SUB_SEA_HALF) / SUB_CELL_SIZE;                                                    \
