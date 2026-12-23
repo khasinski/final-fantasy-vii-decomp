@@ -315,6 +315,7 @@ extern s32 g_ChocoboEventPending;
 extern s32 g_ChocoboSnapCamera;
 extern s32 g_ChocoboCameraGround; // Height of the course under the focus racer, smoothed.
 extern s32 g_ChocoboFinishCameraRacer;
+extern u8 g_ChocoboFinishMusic[2][0x800]; // The first one is for a race that the player won, or watched.
 extern SVECTOR g_ChocoboEye;
 extern SVECTOR g_ChocoboTarget;
 extern SVECTOR g_ChocoboEyeGoal;
