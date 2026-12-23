@@ -328,9 +328,8 @@ extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
 // Six kana without a terminator. The first Japanese version joins the start of one name and the end of another one;
 // each half also gives the racer an effect of ChocoboApplyItemEffect.
 typedef struct {
-    u8 name[6];
-    u8 startEffect;
-    u8 endEffect;
+    /* 0x0 */ u8 name[6];
+    /* 0x6 */ u8 effects[2];
 } ChocoboName;
 #endif
 
@@ -472,6 +471,19 @@ void ChocoboUpdateRacer(s16 id);
 void ChocoboMoveRacer(s16 id);
 void ChocoboUpdateRacerAi(s32 mode);
 void ChocoboSetNodeStep(s16 node);
+
+// The light command stores each signed colour bias as a little-endian pair. The braces are part of the match:
+// their notes make GCC keep the constants of the loop in registers.
+#define SET_LIGHT_CHANNEL(channel, value)                \
+    {                                                    \
+        g_ChocoboLight[(channel) * 2] = (value);         \
+        g_ChocoboLight[(channel) * 2 + 1] = (value) >> 8;\
+    }
+#define SET_MOUNT_LIGHT(red, green, blue)                \
+    SET_LIGHT_CHANNEL(0, red)                            \
+    SET_LIGHT_CHANNEL(1, green)                          \
+    SET_LIGHT_CHANNEL(2, blue)                           \
+    g_ChocoboLight[6] = 1
 
 // Display of the race.
 extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];

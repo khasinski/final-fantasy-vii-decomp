@@ -1,19 +1,6 @@
 #include "chocobo_retail.h"
 #include <libetc.h>
 
-// The light command stores each signed colour bias as a little-endian pair. The braces are part of the match:
-// their notes make GCC keep the constants of the loop in registers.
-#define SET_LIGHT_CHANNEL(channel, value)                \
-    {                                                    \
-        g_ChocoboLight[(channel) * 2] = (value);         \
-        g_ChocoboLight[(channel) * 2 + 1] = (value) >> 8;\
-    }
-#define SET_MOUNT_LIGHT(red, green, blue)                \
-    SET_LIGHT_CHANNEL(0, red)                            \
-    SET_LIGHT_CHANNEL(1, green)                          \
-    SET_LIGHT_CHANNEL(2, blue)                           \
-    g_ChocoboLight[6] = 1
-
 // The registers are visible in the builds without optimization.
 void ChocoboInitModels(FieldModelData* data, s32 course) {
     register u32 i;
@@ -42,10 +29,12 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         } else if (g_ChocoboPlayerRacing && i == 0) {
             s32 color = Savemap.memory_bank_3[CHOCOBO_PLAYER_COLOR];
             g_ChocoboLightColors[i] = g_ChocoboPlayerLight[color];
-            SET_MOUNT_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g, g_ChocoboPlayerLight[color].b);
+            SET_MOUNT_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g,
+                            g_ChocoboPlayerLight[color].b);
             g_KawaiBufferIndex[0] = 0;
             KawaiLightModel(model, g_ChocoboLight);
-            SET_MOUNT_LIGHT(g_ChocoboPlayerLightAlt[color].r, g_ChocoboPlayerLightAlt[color].g, g_ChocoboPlayerLightAlt[color].b);
+            SET_MOUNT_LIGHT(g_ChocoboPlayerLightAlt[color].r, g_ChocoboPlayerLightAlt[color].g,
+                            g_ChocoboPlayerLightAlt[color].b);
             g_KawaiBufferIndex[0] = 1;
             KawaiLightModel(model, g_ChocoboLight);
         } else {
@@ -107,5 +96,3 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         ChocoboSetPacketMode(model, (u8*)getScratchAddr(0x80));
     }
 }
-#undef SET_MOUNT_LIGHT
-#undef SET_LIGHT_CHANNEL
