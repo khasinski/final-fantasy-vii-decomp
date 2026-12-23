@@ -126,6 +126,7 @@ src/retail/battle/battle_handicap_jp.c
 src/retail/battle/battle_window_jp.c
 src/retail/dschange/retail.c
 src/retail/ending/ending.c
+src/retail/itemmenu/itemmenu.c
 src/retail/chocobo/angle_jp.c
 src/retail/chocobo/bet_jp.c
 src/retail/chocobo/camera_jp.c
