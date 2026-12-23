@@ -3,6 +3,7 @@
 #include "submar.h"
 #include "gte.h"
 
+#ifndef RETAIL_JP // the enemies of the first release do not keep their map cell
 // Draws a line from the sea floor up to every enemy that the sonar has found.
 void SubDrawDepthLines(void) {
     SubEnemy* enemy;
@@ -115,3 +116,4 @@ void SubDrawDepthLines(void) {
         enemy++;
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 }
+#endif
