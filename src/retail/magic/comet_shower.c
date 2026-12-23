@@ -74,7 +74,7 @@ void MagicUpdateComet(void) {
 void MagicUpdateShower(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* child;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 target;
 
@@ -91,9 +91,9 @@ void MagicUpdateShower(void) {
             if (frame - FIRST_HIT_FRAME >= 0 && ((frame - FIRST_HIT_FRAME) & 7) == 0) {
                 target = g_BattleTargetSlots[effect->startFrame];
                 if (target != NO_TARGET) {
-                    event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+                    event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = target;
-                    event->hit = effect->startFrame;
+                    event->u.hit = effect->startFrame;
                     effect->startFrame++;
                 }
             }

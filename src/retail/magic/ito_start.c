@@ -56,7 +56,7 @@ void MagicUpdateThread(void) {
 void MagicUpdateSpit(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;
     MagicThreadEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused: left over, MagicUpdatePath in seed.c turns its matrix by it
     SVECTOR offset;
     SVECTOR mouth;
     MATRIX matrix;

@@ -1,8 +1,7 @@
 #ifndef JET_PRIVATE_H
 #define JET_PRIVATE_H
 
-// Based on the US JET research in Xeeynamo/ff7-decomp. This layout is shared
-// by the original Japanese release, International, North America and PAL.
+// The roller coaster shooter of the Gold Saucer. Based on the US JET research in Xeeynamo/ff7-decomp.
 
 #include <game.h>
 #include <inline_o.h>
@@ -11,12 +10,15 @@
 #define RIDE_NODES 200
 #define RIDE_MODELS 140
 #define RIDE_MODEL_IDS 100
+#define RIDE_TRIANGLES g_JetXbinAdr.triangles
+#define RIDE_TEXTURED_TRIS g_JetXbinAdr.texturedTris
+#define RIDE_MODEL_INFO g_JetXbinAdr.modelInfo
 #define RIDE_PROJECTION 256
 #define RIDE_PATH_X(x, dx) ((x) + (dx))
 #include "../ride.h"
 
 // Nine write cursors, each reset to the start of its own buffer below.
-typedef struct {
+struct RidePrimBuffer {
     /* 0x0000 */ POLY_F3* f3Cursor;
     /* 0x0004 */ POLY_F4* f4Cursor;
     /* 0x0008 */ POLY_G3* g3Cursor;
@@ -35,7 +37,7 @@ typedef struct {
     /* 0xE288 */ POLY_GT3 gt3[1];
     /* 0xE2B0 */ POLY_GT4 gt4[1];
     /* 0xE2E4 */ LINE_F2 line[1];
-} RidePrimBuffer; // size: 0xE2F4
+}; // size: 0xE2F4
 
 typedef struct {
     /* 0x0000 */ DRAWENV draw;
@@ -288,9 +290,6 @@ extern s32 g_JetTrackSegment;
 extern u8 g_JetBeamScroll;
 extern JetBuffer* g_JetBufferPtr;
 extern JetXbinAdr g_JetXbinAdr;
-#define RIDE_TRIANGLES g_JetXbinAdr.triangles
-#define RIDE_TEXTURED_TRIS g_JetXbinAdr.texturedTris
-#define RIDE_MODEL_INFO g_JetXbinAdr.modelInfo
 extern u8 g_JetFiring;
 extern s32 g_JetCameraPathPos;
 extern s16 g_JetShotPower;
@@ -303,8 +302,6 @@ extern u8 g_JetExit;
 extern SVECTOR g_JetPopupRot;
 extern u16 g_JetSpriteClut[12];
 
-void RidePrimsInit(RidePrimBuffer* prims);
-void RidePrimCursorsReset(RidePrimBuffer* prims);
 void JetPlaySfx(s16 soundId);
 void JetDrawObjectAndCheckHit(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object);
 void JetObjectsInit(void);

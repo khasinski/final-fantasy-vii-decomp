@@ -4,9 +4,13 @@
 extern TifaHitEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicHitBurstA;
 extern SpriteRenderDesc g_MagicHitBurstB;
+extern SpriteRenderDesc g_MagicBlast;
+extern s32 g_MagicFlashScales[];
+extern s32 g_MagicGlintScales[];
 
 void BattleSpawnSparkleEffect(SVECTOR* pos, s32 scaleX, s32 scaleY);
 
+// Two sparkles of the battle at the kicking or the standing foot
 void MagicSpawnFootSparkles(s32 kickingFoot) {
     SVECTOR pos;
 
@@ -22,6 +26,7 @@ void MagicSpawnFootSparkles(s32 kickingFoot) {
     BattleSpawnSparkleEffect(&pos, 0x1000, 0x1000);
 }
 
+// Two animations of a burst; they differ only in the pictures.
 void MagicDrawHitBurstA(void) {
     TifaHitEffect* effect = CURRENT_EFFECT;
 
@@ -45,6 +50,54 @@ void MagicDrawHitBurstB(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHitBurstB, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+// The pictures of the second burst once more, with a duration of its own. No attack starts it.
+void MagicDrawBlast(void) {
+    TifaHitEffect* effect = CURRENT_EFFECT;
+
+    g_MagicBlast.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
+    g_MagicBlast.clutBias = effect->palette << 6;
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= effect->duration) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+// A short flash that faces the camera.
+void MagicDrawFlash(void) {
+    TifaHitEffect* effect = CURRENT_EFFECT;
+    s32 size = (effect->scale * g_MagicFlashScales[effect->frame]) >> 12;
+
+    BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
+    SET_MODEL_DESC(g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= 4) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+// The same model as the flash, only two frames long.
+void MagicDrawGlint(void) {
+    TifaHitEffect* effect = CURRENT_EFFECT;
+    s32 size = (effect->scale * g_MagicGlintScales[effect->frame]) >> 12;
+
+    BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
+    SET_MODEL_DESC(g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= 2) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

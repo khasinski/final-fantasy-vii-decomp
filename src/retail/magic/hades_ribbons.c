@@ -1,13 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-#define RIBBON_POINTS 14
-#define RIBBON_SPAWN_END 19 // a frame
-#define MAX_NEW_RIBBONS 5   // in one frame
-#define LIGHT_RING_INDEX (HADES_RIBBON_COUNT - 1) // the last buffer, which the ribbons leave free
-#define LIGHT_RING_POINTS 5
-#define LIGHT_RING_RADIUS 3000
-
 extern s32 g_MagicRibbonColor;
 extern s32 g_MagicRibbonFarColor;
 extern CVECTOR g_MagicRingBaseColor;
@@ -15,16 +8,24 @@ extern CVECTOR g_MagicRingFadeColor;
 extern CVECTOR g_MagicRingColor;
 extern CVECTOR g_MagicRingFarColor;
 
-// Projects the two edges of a ribbon at one of its points.
-#define PROJECT_RIBBON_POINT(ctx, point)                                                                               \
-    (ctx)->v[2] = *(point);                                                                                            \
-    (ctx)->edge[0].vx = (ctx)->v[2].vx + (ctx)->v[0].vx;                                                               \
-    (ctx)->edge[0].vy = (ctx)->v[2].vy + (ctx)->v[0].vy;                                                               \
-    (ctx)->edge[0].vz = (ctx)->v[2].vz + (ctx)->v[0].vz;                                                               \
-    (ctx)->edge[1].vx = (ctx)->v[2].vx + (ctx)->v[1].vx;                                                               \
-    (ctx)->edge[1].vy = (ctx)->v[2].vy + (ctx)->v[1].vy;                                                               \
-    (ctx)->edge[1].vz = (ctx)->v[2].vz + (ctx)->v[1].vz;                                                               \
-    MagicProjectTri(ctx, &(ctx)->edge[0], &(ctx)->edge[1], &(ctx)->edge[0])
+#define RIBBON_POINTS 14
+#define LIGHT_RING (HADES_RIBBON_COUNT - 1) // its trail: the last one, the ribbons take the others
+#define LIGHT_RING_POINTS 5
+#define LIGHT_RING_SIDES 32
+#define LIGHT_RING_RADIUS 3000
+
+// Frames of the two spawners
+#define RIBBONS_FIRST_FRAME 2
+#define RIBBONS_LAST_FRAME 18
+#define RIBBONS_PER_FRAME 5 // at most
+#define LIGHT_RING_FRAME 8
+
+// The light ring waits, rises, turns white, stays and fades.
+#define RING_WAIT_FRAMES 2
+#define RING_RISE_FRAMES 3
+#define RING_WHITE_FRAMES 8
+#define RING_STAY_FRAMES 6
+#define RING_FADE_FRAMES 10
 
 // A ribbon of light that rises out of the fog, wide in the middle of its life.
 void MagicUpdateRibbon(void) {
@@ -98,6 +99,7 @@ void MagicUpdateRibbon(void) {
     }
 }
 
+// Starts more and more ribbons, up to five a frame, around the place where Hades appears.
 void MagicSpawnRibbons(void) {
     HadesRibbonEffect* slot;
     HadesRibbonEffect* child;
@@ -110,16 +112,16 @@ void MagicSpawnRibbons(void) {
         if (slot->frame == 0) {
             slot->lifetime = 1;
         }
-        if (slot->frame >= 2 && slot->frame < RIBBON_SPAWN_END) {
+        if (slot->frame >= RIBBONS_FIRST_FRAME && slot->frame <= RIBBONS_LAST_FRAME) {
             count = slot->lifetime;
             if ((s16)(slot->frame % 3) == 0) {
                 slot->lifetime++;
             }
-            if (count > MAX_NEW_RIBBONS) {
-                count = MAX_NEW_RIBBONS;
+            if (count > RIBBONS_PER_FRAME) {
+                count = RIBBONS_PER_FRAME;
             }
             for (i = 0; i < count; i++) {
-                if (g_MagicRibbonCount >= LIGHT_RING_INDEX) {
+                if (g_MagicRibbonCount >= LIGHT_RING) {
                     break;
                 }
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRibbon)].ribbon;
@@ -139,7 +141,7 @@ void MagicSpawnRibbons(void) {
                 g_MagicRibbonCount++;
             }
         }
-        if (slot->frame >= RIBBON_SPAWN_END - 1) {
+        if (slot->frame >= RIBBONS_LAST_FRAME) {
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
@@ -160,7 +162,8 @@ void MagicUpdateLightRing(void) {
     s32 frame;
     s32 fade;
 
-    if (!g_BattlePaused && (slot->frame == 0 || (slot->frame >= 2 && slot->frame < 5))) {
+    if (!g_BattlePaused && (slot->frame == 0 ||
+                            (slot->frame >= RING_WAIT_FRAMES && slot->frame < RING_WAIT_FRAMES + RING_RISE_FRAMES))) {
         points[ring->head] = slot->pos;
         MagicPushTrailPoint(ring, &points[ring->head]);
     }
@@ -174,47 +177,47 @@ void MagicUpdateLightRing(void) {
     cur = ring->tail;
     count = ring->count - 1;
     ctx->v[2] = *ring->entries[cur];
-    MagicBuildCircleVerts(ctx, &ctx->v[2], TUBE_SIDES, LIGHT_RING_RADIUS);
+    MagicBuildCircleVerts(ctx, &ctx->v[2], LIGHT_RING_SIDES, LIGHT_RING_RADIUS);
     SetRotMatrix(&g_MagicWorldMat);
     SetTransMatrix(&g_MagicFogWorldMat);
-    MagicProjectRingVerts(ctx, TUBE_SIDES);
+    MagicProjectRingVerts(ctx, LIGHT_RING_SIDES);
     for (i = 1; i <= count; i++) {
         TRAIL_STEP(ring, cur, next);
         ctx->prevOtz = ctx->otz;
         ctx->prevShaded = ctx->shaded;
         ctx->v[2] = *ring->entries[next];
-        for (j = 0; j < TUBE_SIDES; j++) {
+        for (j = 0; j < LIGHT_RING_SIDES; j++) {
             g_MagicPrevCircleSxy[j] = g_MagicCircleSxy[j];
             g_MagicCircleVerts[j].vy = ctx->v[2].vy;
         }
-        MagicProjectRingVerts(ctx, TUBE_SIDES);
-        MagicAddTubeSegment(ctx, i, count, TUBE_SIDES);
+        MagicProjectRingVerts(ctx, LIGHT_RING_SIDES);
+        MagicAddTubeSegment(ctx, i, count, LIGHT_RING_SIDES);
         cur++;
     }
 
     if (!g_BattlePaused) {
         frame = slot->frame;
-        if (frame >= 2) {
-            frame -= 2;
-            if (frame < 3) {
+        if (frame >= RING_WAIT_FRAMES) {
+            frame -= RING_WAIT_FRAMES;
+            if (frame < RING_RISE_FRAMES) {
                 slot->pos.vy += slot->rise;
             } else {
-                frame -= 3;
-                if (frame < 8) {
-                    fade = (frame + 1) << 9;
+                frame -= RING_RISE_FRAMES;
+                if (frame < RING_WHITE_FRAMES) {
+                    fade = (frame + 1) * 0x1000 / RING_WHITE_FRAMES;
                     if (fade > 0x1000) {
                         fade = 0x1000;
                     }
                     SetFarColor(g_MagicRingBaseColor.r, g_MagicRingBaseColor.g, g_MagicRingBaseColor.b);
                     DpqColor(&g_MagicRingFadeColor, fade, &g_MagicRingFarColor);
                 } else {
-                    frame -= 8;
-                    if (frame < 6) {
+                    frame -= RING_WHITE_FRAMES;
+                    if (frame < RING_STAY_FRAMES) {
                         g_MagicRingFadeColor = g_MagicRingBaseColor;
                     } else {
-                        frame -= 6;
-                        if (frame < 10) {
-                            fade = frame * 409;
+                        frame -= RING_STAY_FRAMES;
+                        if (frame < RING_FADE_FRAMES) {
+                            fade = frame * (0x1000 / RING_FADE_FRAMES);
                             SetFarColor(0, 0, 0);
                             DpqColor(&g_MagicRingBaseColor, fade, &g_MagicRingColor);
                             DpqColor(&g_MagicRingFadeColor, fade, &g_MagicRingFarColor);
@@ -229,21 +232,21 @@ void MagicUpdateLightRing(void) {
     }
 }
 
+// Starts the ring of light once.
 void MagicSpawnLightRing(void) {
     HadesRibbonEffect* slot;
     HadesRibbonEffect* child;
 
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->ribbon;
-        if (slot->frame == 8) {
+        if (slot->frame == LIGHT_RING_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLightRing)].ribbon;
             child->rise = -3400;
             child->pos.vx = child->pos.vz = 0;
             child->pos.vy = 0;
-            child->index = LIGHT_RING_INDEX;
-            g_MagicRingBufs[LIGHT_RING_INDEX].head = g_MagicRingBufs[LIGHT_RING_INDEX].tail =
-                g_MagicRingBufs[LIGHT_RING_INDEX].count = 0;
-            g_MagicRingBufs[LIGHT_RING_INDEX].capacity = LIGHT_RING_POINTS;
+            child->index = LIGHT_RING;
+            g_MagicRingBufs[LIGHT_RING].head = g_MagicRingBufs[LIGHT_RING].tail = g_MagicRingBufs[LIGHT_RING].count = 0;
+            g_MagicRingBufs[LIGHT_RING].capacity = LIGHT_RING_POINTS;
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;

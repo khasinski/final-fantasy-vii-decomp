@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
+#include "model_prims.h"
 
 #define HAND_PART 47 // of the summon; the next part is the tip of the hand
 
@@ -60,7 +61,7 @@ void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Sets up a shard for every triangle of a model; returns the next free one.
 s32 MagicSetupShards(s32* model, s32 shard) {
-    u8* pool = (u8*)(model + 1);
+    u8* pool = MODEL_POOL(model);
     s16* face = (s16*)(pool + *model);
     SVECTOR *v0, *v1, *v2;
     s32 count = *face;
@@ -68,9 +69,9 @@ s32 MagicSetupShards(s32* model, s32 shard) {
 
     face += 2;
     for (i = 0; i < count; i++, face += 10) {
-        v0 = (SVECTOR*)(pool + face[0]);
-        v1 = (SVECTOR*)(pool + face[1]);
-        v2 = (SVECTOR*)(pool + face[2]);
+        v0 = MODEL_VERTEX(pool, face[0]);
+        v1 = MODEL_VERTEX(pool, face[1]);
+        v2 = MODEL_VERTEX(pool, face[2]);
         g_MagicShards[shard].pos.vx = (v0->vx + v1->vx + v2->vx) / 3;
         g_MagicShards[shard].pos.vy = (v0->vy + v1->vy + v2->vy) / 3;
         g_MagicShards[shard].pos.vz = (v0->vz + v1->vz + v2->vz) / 3;
@@ -95,7 +96,9 @@ s32 MagicSetupShards(s32* model, s32 shard) {
 
 // Moves the shards of a block of ice apart and works out their matrices.
 void MagicMoveShards(s32* model, s32 shard, MATRIX* matrix, MATRIX* parent) {
-    s32 count = *(s16*)((u8*)model + *model + 4);
+    u8* pool = MODEL_POOL(model);
+    s16* face = (s16*)(pool + *model);
+    s32 count = *face;
     s32 i;
 
     for (i = shard; i < shard + count; i++) {
@@ -331,7 +334,7 @@ void MagicUpdateSiva(void) {
 void MagicUpdateSummon(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
     BattleModel* summon = &g_BattleModels[EFFECT_MODEL_SLOT];
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
 
     if (!g_BattlePaused) {
@@ -339,12 +342,12 @@ void MagicUpdateSummon(void) {
         if (frame < SUMMON_WAIT_LENGTH) {
         } else if ((frame -= SUMMON_WAIT_LENGTH) < SUMMON_SINK_LENGTH) {
             if (frame == 0) {
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 ApplyMatrixSV(&g_MagicScene, &g_MagicSummonOffset, g_MagicSummonWork);
-                event->Pos.vx = g_MagicSummonWork->vx + g_MagicScene.t[0];
-                event->Pos.vy = g_MagicSummonWork->vy + g_MagicScene.t[1];
-                event->Pos.vz = g_MagicSummonWork->vz + g_MagicScene.t[2];
-                event->RotY = g_MagicSceneRotation.vy + 0x800;
+                event->pos.vx = g_MagicSummonWork->vx + g_MagicScene.t[0];
+                event->pos.vy = g_MagicSummonWork->vy + g_MagicScene.t[1];
+                event->pos.vz = g_MagicSummonWork->vz + g_MagicScene.t[2];
+                event->u.rotY = g_MagicSceneRotation.vy + 0x800;
                 g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1800;
             }
             g_MagicSummonOffset.vy = (((frame << 12) / SUMMON_SINK_LENGTH * 2000) >> 12) - 3000;

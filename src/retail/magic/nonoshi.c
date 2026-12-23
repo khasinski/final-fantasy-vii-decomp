@@ -173,7 +173,7 @@ void MagicDrawLetter(void) {
 }
 
 void MagicUpdatePath(void) {
-    SVECTOR unused; // the original reserves this space
+    SVECTOR distance; // unused: left over, MagicUpdateAttack in kafun_start.c measures the way to the target in it
     MagicCurseEffect* effect = CURRENT_EFFECT;
     MagicCurseEffect* child;
     s16 i;

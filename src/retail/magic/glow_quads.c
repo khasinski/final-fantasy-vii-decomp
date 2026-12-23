@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "glow_quads.h"
+#include "model_prims.h"
 
 // The corner fades from black to the colour by its own level, then to the far colour.
 #define GLOW_CORNER(field, n)                                                                                          \
@@ -31,10 +32,10 @@ void* MagicAddGlowQuads(GlowWork* work, u8* vertices, GlowFaceList* list, s32 fa
     s32 depth;
 
     for (i = 0; i < count; i++, face++) {
-        work->v[0] = *(SVECTOR*)(vertices + face->v[0]);
-        work->v[1] = *(SVECTOR*)(vertices + face->v[1]);
-        work->v[2] = *(SVECTOR*)(vertices + face->v[2]);
-        work->v[3] = *(SVECTOR*)(vertices + face->v[3]);
+        work->v[0] = *MODEL_VERTEX(vertices, face->v[0]);
+        work->v[1] = *MODEL_VERTEX(vertices, face->v[1]);
+        work->v[2] = *MODEL_VERTEX(vertices, face->v[2]);
+        work->v[3] = *MODEL_VERTEX(vertices, face->v[3]);
         gte_ldv3(&work->v[0], &work->v[1], &work->v[2]);
         gte_rtpt();
         gte_nclip();

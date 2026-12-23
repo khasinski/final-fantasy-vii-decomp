@@ -11,6 +11,7 @@ typedef struct {
 
 extern TimeDmgMainEffect g_BattleEffectSlots[];
 
+// Darkens the stage, starts the clock and the ripples and hits the target when they end.
 void MagicUpdateTimeDmg(void) {
     TimeDmgMainEffect* effect = CURRENT_EFFECT;
     TimeDmgMainEffect* child;
@@ -42,6 +43,7 @@ void MagicUpdateTimeDmg(void) {
     }
 }
 
+// Follows the target on the screen and gives the other buffer for the primitives; ends as the last effect.
 void MagicFlipTimeDmgPage(void) {
     TimeDmgMainEffect* effect = CURRENT_EFFECT;
 

@@ -35,7 +35,6 @@ extern MagicSparkle g_MagicSparkles[10][SPARKLE_COUNT];
 void MagicUpdateSparkles(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     MagicSparkle* sparkles = g_MagicSparkles[effect->target];
-    MagicSparkle* sparkle;
     s32 angle;
     s32 distance;
     s32 size;
@@ -77,20 +76,19 @@ void MagicUpdateSparkles(void) {
             if (j >= SPARKLE_COUNT) {
                 break;
             }
-            sparkle = (MagicSparkle*)(j * sizeof(MagicSparkle) + (s32)sparkles);
-            sparkle->used = 1;
-            sparkle->frame = 0;
+            sparkles[j].used = 1;
+            sparkles[j].frame = 0;
             angle = rand() % 4096;
             distance = effect->velocity.vx / 3 * 2 + rand() % 100;
-            sparkle->pos.vx = effect->pos.vx + ((rcos(angle) * distance) >> 12);
-            sparkle->pos.vy = effect->pos.vy;
-            sparkle->pos.vz = effect->pos.vz + ((rsin(angle) * distance) >> 12);
+            sparkles[j].pos.vx = effect->pos.vx + ((rcos(angle) * distance) >> 12);
+            sparkles[j].pos.vy = effect->pos.vy;
+            sparkles[j].pos.vz = effect->pos.vz + ((rsin(angle) * distance) >> 12);
             distance = rand() % 90 + 90;
-            sparkle->velocity.vx = (rcos(angle) * distance) >> 12;
-            sparkle->velocity.vy = -(rand() % 10 + 20);
-            sparkle->velocity.vz = (rsin(angle) * distance) >> 12;
+            sparkles[j].velocity.vx = (rcos(angle) * distance) >> 12;
+            sparkles[j].velocity.vy = -(rand() % 10 + 20);
+            sparkles[j].velocity.vz = (rsin(angle) * distance) >> 12;
             angle = rand() % 2816 + 0xE00;
-            sparkle->size = (size * angle) >> 12;
+            sparkles[j].size = (size * angle) >> 12;
         }
     }
     effect->frame++;

@@ -8,8 +8,8 @@
 // Unlike hado_start.c this aims at the middle of the targets only when the caster is ready.
 void MagicStart(s32 targetMask, s32 caster) {
     MagicHadoEffect* effect;
-    VECTOR unused; // the original reserves this space
-    SVECTOR unused2; // the original reserves this space
+    VECTOR forward; // unused, like `direction`: left over, MagicStart in hado_start.c aims its burst with them
+    SVECTOR direction;
 
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targetMask;

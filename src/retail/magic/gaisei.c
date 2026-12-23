@@ -222,8 +222,6 @@ void MagicFindVertices(void) {
     s16* model = g_MagicGroundModel;
     s16 count = model[0] / 8;
     SVECTOR* vertices = (SVECTOR*)&model[2];
-    SVECTOR* place;
-    SVECTOR* rest;
     SVECTOR* ground;
     u32 nearest;
     u32 distance;
@@ -232,18 +230,8 @@ void MagicFindVertices(void) {
     s16 i;
 
     for (slot = 0; slot < ACTOR_COUNT; slot++) {
-        // Both bases are pointers in the loop: the original loads them once, before it.
-        SVECTOR* rests = g_MagicRestPositions;
-        SVECTOR* trans = &g_BattleModels[0].rootTrans;
-
-        rest = &rests[slot];
-        place = (SVECTOR*)((u8*)trans + slot * sizeof(BattleModel));
-        rest->vx = place->vx;
-        rest->vy = place->vy;
-        rest->vz = place->vz;
-        actor.vx = place->vx;
-        actor.vy = place->vy;
-        actor.vz = place->vz;
+        copyVector(&g_MagicRestPositions[slot], &g_BattleModels[slot].rootTrans);
+        copyVector(&actor, &g_BattleModels[slot].rootTrans);
         nearest = -1;
         found = 0;
         actor.vx -= g_MagicCenter.vx;
@@ -329,7 +317,7 @@ void MagicMoveShards(void) {
 #ifndef RETAIL_JP
 void MagicDrawSplash(void) {
     MATRIX world;
-    MATRIX unused; // the original reserves this space
+    MATRIX spin; // unused: left over, MagicDrawGround turns the shards by it
     MATRIX view;
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* smoke;

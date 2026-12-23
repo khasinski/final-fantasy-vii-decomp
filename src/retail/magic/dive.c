@@ -147,16 +147,16 @@ void MagicDrawBurst(void) {
 void MagicUpdateDive(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;
     MagicDiveEffect* burst;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     VECTOR unused[2]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
     }
     if (effect->frame == HIT_FRAME) {
-        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = effect->target;
-        event->hit = effect->hit;
+        event->u.hit = effect->hit;
         effect->velocity.vy = -210;
         BattleSpawnFloatingIconAtPart(effect->target, 0x23, 0x1000);
         BattlePlaySoundAtActor(0x15A, effect->caster, 0);
@@ -208,6 +208,7 @@ void MagicUpdateDives(void) {
         // Runs once: the original stores the target of the dive before it computes the offset of the model, and without
         // the block the compiler puts that store after it.
         do {
+            // The plain form, &g_BattleModels[target].rootTrans, gives other registers here.
             root = (SVECTOR*)((u8*)root + target * sizeof(BattleModel));
             pos.vx = root->vx;
             pos.vy = root->vy;

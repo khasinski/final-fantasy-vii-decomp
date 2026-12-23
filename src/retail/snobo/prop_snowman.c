@@ -16,7 +16,7 @@
 #endif
 
 void SNOW_SNOWMAN_AFTER_HIT(SnowProp* prop);
-void SnowSpawnThrown(s16 section, s32 angle, SnowPos* pos, SnowPos* velocity);
+void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity);
 
 // A snowman breaks into three pieces and may have something inside.
 void SnowPropSnowman(SnowProp* prop) {
@@ -26,25 +26,25 @@ void SnowPropSnowman(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
-            prop->velX = SNOW_SNOWMAN_VEL_X;
-            prop->velZ = SNOW_SNOWMAN_VEL_Z;
-            prop->velY = -0x24000;
+            prop->velocity.vx = SNOW_SNOWMAN_VEL_X;
+            prop->velocity.vz = SNOW_SNOWMAN_VEL_Z;
+            prop->velocity.vy = -0x24000;
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropBounce;
             prop->init.model++;
             piece = SnowAllocProp();
             if (piece) {
                 *piece = *prop;
-                piece->velX = -prop->velZ;
-                prop->velY = -0x24800;
-                piece->velZ = prop->velX;
+                piece->velocity.vx = -prop->velocity.vz;
+                prop->velocity.vy = -0x24800;
+                piece->velocity.vz = prop->velocity.vx;
                 piece->init.model = prop->init.model + 1;
                 piece = SnowAllocProp();
                 if (piece) {
                     *piece = *prop;
-                    piece->velX = prop->velZ;
-                    prop->velY = -0x23800;
-                    piece->velZ = -prop->velX;
+                    piece->velocity.vx = prop->velocity.vz;
+                    prop->velocity.vy = -0x23800;
+                    piece->velocity.vz = -prop->velocity.vx;
                     piece->init.model = prop->init.model + 2;
 #ifdef SNOW_SECOND_COURSE
                     switch (prop->init.param[0]) {
@@ -64,7 +64,7 @@ void SnowPropSnowman(SnowProp* prop) {
 #else
                     if ((g_SnowRunTime.value & 0xF0000) == 0x70000) {
                         SnowSpawnThrown(prop->section, g_SnowRider.heading + 0x800, &prop->init.pos,
-                                        (SnowPos*)&prop->velX);
+                                        &prop->velocity);
                     }
 #endif
                 }
@@ -82,10 +82,10 @@ void SnowPropBounce(SnowProp* prop) {
             return;
         }
     }
-    prop->init.pos.x += prop->velX;
-    prop->init.pos.y += prop->velY;
-    prop->init.pos.z += prop->velZ;
-    prop->velY += SNOW_GRAVITY;
+    prop->init.pos.vx += prop->velocity.vx;
+    prop->init.pos.vy += prop->velocity.vy;
+    prop->init.pos.vz += prop->velocity.vz;
+    prop->velocity.vy += SNOW_GRAVITY;
 }
 
 #ifndef SNOW_SECOND_COURSE

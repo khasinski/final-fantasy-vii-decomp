@@ -69,9 +69,8 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
     }
 }
 #else
-// The later versions have every value of the three rotations in t4 to t6, where the Japanese one has the registers of
-// the compiler. No asm macro explains that: with the rotations as asm the first load of the table and the stack frame
-// are lost, so the compiler itself loaded into t4. It also loads 0x1000 three times, where a free variable shares one.
+// The registers are fixed because the later versions have t4 to t6 here and load 0x1000 three times, while the compiler
+// gives free variables the lowest registers that are free (v0, a2 and a3) and shares the constant.
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
     register u32 value __asm__("$12");
     register u32 cosine __asm__("$13");
@@ -134,6 +133,10 @@ void SubDirection(SVECTOR* rot, SVECTOR* dir);
 s32 SubProbe(s32 x, s32 y, s32 z);
 #endif
 
+#ifndef RETAIL_JP
+#define SUB_LEVEL_STEP 16 // angles for each frame while the floor or the surface brings the nose back to level
+#endif
+
 // Moves the submarine and its searchlight, keeps it between the surface and the floor, finds the place of the floor it
 // looks at, lets it touch mines and loads the tubes.
 void SubMovePlayer(void) {
@@ -181,23 +184,23 @@ void SubMovePlayer(void) {
         g_SubPlayer.alerts |= SUB_ALERT_FLOOR_HIT;
 #else
     if (SUB_IS_BEYOND(x) || SUB_IS_BEYOND(z)) {
-        g_SubPlayer.alerts = g_SubPlayer.alerts | SUB_ALERT_FLOOR_HIT;
+        g_SubPlayer.alerts |= SUB_ALERT_FLOOR_HIT;
     } else if (y >= floor) {
         if (g_SubPlayer.rot.vx < 0) {
-            if (g_SubPlayer.rot.vx < -15) {
-                g_SubPlayer.rot.vx = g_SubPlayer.rot.vx + 16;
-                g_SubPlayer.heading.vx = g_SubPlayer.heading.vx + 16;
+            if (g_SubPlayer.rot.vx <= -SUB_LEVEL_STEP) {
+                g_SubPlayer.rot.vx += SUB_LEVEL_STEP;
+                g_SubPlayer.heading.vx += SUB_LEVEL_STEP;
             } else {
                 g_SubPlayer.rot.vx = 0;
                 g_SubPlayer.heading.vx = 0;
             }
         }
-        g_SubPlayer.alerts = g_SubPlayer.alerts | SUB_ALERT_FLOOR_HIT;
+        g_SubPlayer.alerts |= SUB_ALERT_FLOOR_HIT;
     } else if (y < minDepth) {
         if (g_SubPlayer.rot.vx > 0) {
-            if (g_SubPlayer.rot.vx > 15) {
-                g_SubPlayer.rot.vx = g_SubPlayer.rot.vx - 16;
-                g_SubPlayer.heading.vx = g_SubPlayer.heading.vx - 16;
+            if (g_SubPlayer.rot.vx >= SUB_LEVEL_STEP) {
+                g_SubPlayer.rot.vx -= SUB_LEVEL_STEP;
+                g_SubPlayer.heading.vx -= SUB_LEVEL_STEP;
             } else {
                 g_SubPlayer.rot.vx = 0;
                 g_SubPlayer.heading.vx = 0;
@@ -218,8 +221,8 @@ void SubMovePlayer(void) {
         s32 height;
         s32 angle;
 
-        // The loop keeps the stores before the loads of the GTE, as in the original. Inline functions for the light,
-        // structure pointers and s16 variables do not do that, and neither does a loop around fewer of the statements.
+        // Runs once: only the end of a loop keeps the sign extensions of moveDir for the GTE behind the stores to the
+        // light; s16 variables, chained assignments, inline functions and loops around other statements all differ.
         do {
             s16 dirX = g_SubPlayer.moveDir.vx;
 
@@ -272,8 +275,8 @@ void SubMovePlayer(void) {
             if (!(cell->flags & SUB_CELL_EXPLODING)) {
                 if (SUB_AT_MINE(g_SubPlayer.pos.vy >> 12, cell)) {
                     cell->flags |= SUB_CELL_EXPLODING | SUB_CELL_BURST_TIME;
-                    g_SubPlayer.hp = g_SubPlayer.hp - SUB_MINE_DAMAGE;
-                    g_SubShake.size = g_SubShake.size + g_SubShake.startSize * 6;
+                    g_SubPlayer.hp -= SUB_MINE_DAMAGE;
+                    g_SubShake.size += g_SubShake.startSize * 6;
                     g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
                     g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
                     g_AkaoCmd.params[1] = SUB_SOUND_MINE;
@@ -353,7 +356,8 @@ void SubDirection(SVECTOR* rot, SVECTOR* dir) {
     dir->vz = pitchCos * yawCos >> 12;
 }
 
-// Looks for a mine and the sea floor at one place near the submarine: x, y and z are the direction.
+// Looks for a mine and the sea floor at one place near the submarine: x, y and z are the direction. With SubCellAt in
+// place of its steps the code differs.
 s32 SubProbe(s32 x, s32 y, s32 z) {
     s32 pos;
     s32 index;
@@ -410,7 +414,7 @@ typedef struct {
     /* 0x10 */ s32 y;
     /* 0x14 */ s32 cell;
     /* 0x18 */ s32 alert;
-    /* 0x1C */ s32 pad;
+    /* 0x1C */ s32 pad; // no code reads or writes it
 } Probe;
 
 typedef struct {
@@ -603,7 +607,7 @@ void SubDrawPlayerDepth(void) {
     s32 otz;
     s32 far;
 
-    prim = g_SubPlayerDepthPrims[g_SubBuffer];
+    prim = (u8*)g_SubPlayerDepthPrims[g_SubBuffer];
     ot = g_SubOt[g_SubBuffer];
     z = g_SubPlayer.pos.vz >> 12;
     gte_mtc2(z, 1);
@@ -682,7 +686,7 @@ void SubDrawPlayerDepth(void) {
     }
 }
 
-// Puts the player at the start of the level and moves the camera from afar to its place.
+// Puts the player at the start of the level and moves the camera from afar and once around to its place.
 void SubStartPlayer(SubPlayerStart* start) {
     SubCamPreset* preset;
     s32 src;
@@ -732,7 +736,7 @@ void SubStartPlayer(SubPlayerStart* start) {
     src = g_SubPlayer.camRot.vy;
     g_SubCamInterp.srcRot.vy = src;
     g_SubCamInterp.dstRot.vy = src;
-    g_SubCamInterp.diffRot.vy = 0x1000;
+    g_SubCamInterp.diffRot.vy = SUB_CIRCLE;
     src = g_SubPlayer.camRot.vz;
     g_SubCamInterp.srcRot.vz = src;
     g_SubCamInterp.dstRot.vz = src;
@@ -748,7 +752,7 @@ void SubStartPlayer(SubPlayerStart* start) {
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x20;
+    g_SubCamInterp.interpStep = 0x1000 / 128; // frames
     g_SubCamInterp.active = 1;
 
     speed = start->speed;

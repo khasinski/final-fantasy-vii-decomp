@@ -109,7 +109,7 @@
 // Starts the next product and stores the last one as a column of a matrix that the compiler addresses.
 #define gte_rtcolumn(op, mat, column)                                                              \
     __asm__ volatile("mfc2 $12,$9; mfc2 $13,$10; mfc2 $14,$11;" op                                 \
-                     "\n sh $12,%0\n sh $13,%1\n sh $14,%2"                                       \
+                     "\n sh $12,%0\n sh $13,%1\n sh $14,%2"                                        \
                      : "=m"((mat).m[0][column]), "=m"((mat).m[1][column]), "=m"((mat).m[2][column]) \
                      : : "$12", "$13", "$14")
 

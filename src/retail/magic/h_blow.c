@@ -261,6 +261,7 @@ void MagicUpdateBlow(void) {
         return;
     }
     if (effect->frame == BLOW_FRAME) {
+        // The root has the layout of a BattleModelSub. Reached as rootRot of the BattleModel, it gives other code.
         RotMatrixYXZ(&((BattleModelSub*)&g_BattleModels[g_MagicCaster].stageMatrix)->rot, &g_MagicMatrix);
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], g_MagicCasterPos);
         g_MagicMatrix.t[0] = g_MagicCasterPos->vx;

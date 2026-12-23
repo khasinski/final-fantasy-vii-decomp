@@ -7,18 +7,12 @@
 #define FADE_FRAMES 10 // the last of the flow
 
 typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} KnightPillarEffect;
-
-typedef struct {
     SVECTOR rot;
     MATRIX mat;
     MATRIX turned;
 } KnightPillarWork;
 
-extern KnightPillarEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicPillar;
 extern MATRIX g_MagicPillarScale;
 extern KnightPillarWork* g_MagicPillarWork;
@@ -27,7 +21,7 @@ void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
 
 // A turning pillar grows out of the portal; then its texture runs upwards while it fades.
 void MagicUpdatePillar(void) {
-    KnightPillarEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 frame;
     s32 offset;
     s32 flip;

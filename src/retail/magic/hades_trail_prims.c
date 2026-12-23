@@ -129,6 +129,7 @@ void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
     g_BattlePrim = prim;
 }
 
+// Not used by this effect.
 void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* prim = g_BattlePrim;
     long depthCue;
@@ -146,6 +147,7 @@ void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     g_BattlePrim = prim;
 }
 
+// Three points on the screen; the depth is that of the last one.
 void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
     gte_ldv3(v0, v1, v2);
     gte_rtpt();
@@ -153,6 +155,7 @@ void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
     gte_stszotz(&ctx->otz);
 }
 
+// The points of the circle on the screen, each with its depth.
 void MagicProjectRingVerts(HadesDrawCtx* ctx, s32 count) {
     s32 i;
 
@@ -170,6 +173,7 @@ void MagicProjectRingVerts(HadesDrawCtx* ctx, s32 count) {
     g_MagicCircleVerts[i - 1].pad = ctx->otz;
 }
 
+// A level circle around "center".
 void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 radius) {
     s32 i;
     s32 step = 0x1000 / count;
@@ -187,6 +191,7 @@ void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 ra
     }
 }
 
+// Not used by this effect: each part clears its own trail.
 void MagicInitRingBufs(void) {
     s32 i;
     s32 j;

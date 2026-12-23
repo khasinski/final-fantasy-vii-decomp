@@ -72,7 +72,7 @@ void SnowCalcRunScore(void) {
     if (score < 0) {
         score = 0;
     }
-    g_SnowScore.technique = score;
+    g_SnowScore[SNOW_SCORE_TECHNIQUE] = score;
 
     time = g_SnowRunTime.value;
     seconds = SNOW_SECONDS(time);
@@ -83,14 +83,14 @@ void SnowCalcRunScore(void) {
     } else if (score < 0) {
         score = 0;
     }
-    g_SnowScore.time = score;
+    g_SnowScore[SNOW_SCORE_TIME] = score;
 
     balloons = g_SnowBalloonScore;
     if (balloons > 40) {
         balloons = 40;
     }
-    g_SnowScore.balloons = balloons;
-    g_SnowScore.total = g_SnowScore.technique + score + balloons;
+    g_SnowScore[SNOW_SCORE_BALLOONS] = balloons;
+    g_SnowScore[SNOW_SCORE_TOTAL] = g_SnowScore[SNOW_SCORE_TECHNIQUE] + score + balloons;
 }
 
 // The Japanese versions have one more limit for each course, and a rank of its own for all the points
@@ -146,7 +146,7 @@ s32 SnowGetRank(void) {
     u32(*rows)[SNOW_RANK_LIMITS];
 
     if (!g_SnowTimeTrial) {
-        value = g_SnowScore.total;
+        value = g_SnowScore[SNOW_SCORE_TOTAL];
         if (value >= 100) {
 #ifdef SNOW_RANK_PERFECT_LAST
             if (g_SnowCourseIdx == 3) {

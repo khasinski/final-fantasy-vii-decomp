@@ -21,9 +21,10 @@ extern Vahamut2GroundWork* g_MagicGroundWork;
     piece->rotation.vy = 0;                                                                                            \
     piece->rotation.vz = 0
 
+// Makes a piece of every face of the ground.
 void MagicBreakGround(void) {
     Vahamut2GroundPiece* piece = g_MagicGroundPieces;
-    u8* pool = (u8*)(g_MagicGroundModel + 1);
+    u8* pool = MODEL_POOL(g_MagicGroundModel);
     ModelFacePtr face;
     SVECTOR* v0;
     SVECTOR* v1;
@@ -64,6 +65,7 @@ void MagicBreakGround(void) {
     }
 }
 
+// Moves the pieces towards the camera and works out their matrices.
 void MagicMoveGroundPieces(MATRIX* view) {
     Vahamut2GroundPiece* piece = g_MagicGroundPieces;
     MATRIX* matrix = g_MagicGroundPieceMatrices;
@@ -109,16 +111,16 @@ void MagicDrawGround(void) {
     s32 frame = effect->frame;
     s32 t;
 
-    if (frame < 465) {
-        if (frame < 45) {
-            t = (frame << 12) / 45;
+    if (frame < FLIGHT_FRAMES) {
+        if (frame < RISE_FRAMES) {
+            t = (frame << 12) / RISE_FRAMES;
             g_MagicGroundDesc.color = g_BattleStageFade + ((-g_BattleStageFade * t) >> 12);
             if (!g_BattlePaused) {
                 g_MagicGroundMatrix.t[1] -= 111;
             }
         } else {
-            frame -= 45;
-            if (frame < 100) {
+            frame -= RISE_FRAMES;
+            if (frame < CLIMB_FRAMES) {
                 if (frame == 0) {
                     g_MagicGroundMatrix.t[1] = 0;
                     g_MagicGroundDesc.color = 0;
@@ -127,8 +129,8 @@ void MagicDrawGround(void) {
                     g_MagicGroundMatrix.t[1] -= 200;
                 }
             } else {
-                frame -= 100;
-                if (frame < 320) {
+                frame -= CLIMB_FRAMES;
+                if (frame < SPACE_FRAMES) {
                     if (frame == 0) {
                         g_MagicGroundMatrix.t[1] = 0;
                     }
@@ -144,7 +146,7 @@ void MagicDrawGround(void) {
         SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
         g_BattlePrim = BattleModelAddPrims(&g_MagicGroundDesc, g_cDb->ot, 12, g_BattlePrim);
     } else {
-        frame -= 465;
+        frame -= FLIGHT_FRAMES;
         if (frame < 75) {
             if (frame == 0) {
                 MagicBreakGround();
@@ -161,8 +163,8 @@ void MagicDrawGround(void) {
             } else {
                 if (frame == 30) {
                     g_MagicGroundMatrix.m[0][0] = g_MagicGroundMatrix.m[1][1] = g_MagicGroundMatrix.m[2][2] = 0x100;
-                    g_MagicGroundMatrix.t[0] = -5000;
-                    g_MagicGroundMatrix.t[1] = -20000;
+                    g_MagicGroundMatrix.t[0] = -FALL_WAY;
+                    g_MagicGroundMatrix.t[1] = -FALL_HEIGHT;
                     g_MagicGroundMatrix.t[2] = 0;
                 }
                 CompMatrix(&g_MagicView, &g_MagicGroundMatrix, &g_MagicGroundWork->matrix);

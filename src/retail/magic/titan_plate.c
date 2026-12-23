@@ -1,0 +1,326 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "titan.h"
+#include "titan_shards.h"
+
+extern SpriteRenderDesc g_MagicDust;
+extern SpriteAnim g_MagicDustFrames;
+extern SVECTOR g_MagicDustRotation;
+extern SVECTOR g_MagicDustTilt;
+extern VECTOR g_MagicDustScale;
+extern ModelRenderDesc g_MagicRock;
+extern MATRIX g_MagicRimMatrix;
+extern SVECTOR g_MagicPlateAngles;
+extern MATRIX g_MagicHoleMatrix;
+extern ModelRenderDesc g_MagicPlate;
+extern ModelRenderDesc g_MagicHole;
+
+#define DUST_MATRIX ((MATRIX*)0x1F800000)
+#define DUST_ROTATION ((MATRIX*)0x1F800020)
+#define DUST_SCALE ((VECTOR*)0x1F800040)
+#define ROCK_ANGLES ((SVECTOR*)0x1F800000)
+#define ROCK_MATRIX ((MATRIX*)0x1F800008)
+#define ROCK_SCALE ((VECTOR*)0x1F800028)
+#define PLATE_INVERSE ((MATRIX*)0x1F800300)
+#define PLATE_MATRIX ((MATRIX*)0x1F800320)
+#define PLATE_POS ((SVECTOR*)0x1F800340)
+#define RIM_MATRIX ((MATRIX*)0x1F800000)
+#define PLATE_LOCAL ((MATRIX*)0x1F800000)
+
+// A cloud of dust; it leans the way it goes.
+void MagicDrawDust(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+
+    BattleMatrixFromDirection(&effect->velocity, DUST_MATRIX);
+    g_MagicDustRotation.vx = effect->roll;
+    RotMatrixYXZ(&g_MagicDustRotation, DUST_ROTATION);
+    MulMatrix(DUST_MATRIX, DUST_ROTATION);
+    DUST_MATRIX->t[0] = effect->pos.vx;
+    DUST_MATRIX->t[1] = effect->pos.vy;
+    DUST_MATRIX->t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, DUST_MATRIX, DUST_MATRIX);
+    BattleMatrixOrthonormalize(DUST_MATRIX);
+    DUST_SCALE->vx = DUST_SCALE->vy = DUST_SCALE->vz = effect->scale;
+    ScaleMatrix(DUST_MATRIX, DUST_SCALE);
+    SetRotMatrix(DUST_MATRIX);
+    SetTransMatrix(DUST_MATRIX);
+    g_MagicDust.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->frame++;
+        if (effect->frame >= (u8)g_MagicDustFrames.frameCount) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// Ten clouds a frame along the crack in the ground.
+void MagicRaiseDust(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    VECTOR* world;
+    SVECTOR* pos;
+    MagicSpriteEffect* dust;
+    SVECTOR* points;
+    SVECTOR* point;
+    s32 dx;
+    s32 dz;
+    s32 flag;
+    s32 count;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        world = (VECTOR*)0x1F800020;
+        pos = (SVECTOR*)0x1F800030;
+        points = g_MagicRim.vertices;
+        count = g_MagicRim.count / 8;
+        RotMatrixYXZ(&g_MagicDustTilt, DUST_MATRIX);
+        DUST_MATRIX->t[0] = effect->pos.vx;
+        DUST_MATRIX->t[1] = effect->pos.vy;
+        DUST_MATRIX->t[2] = effect->pos.vz;
+        CompMatrix(&g_MagicView, DUST_MATRIX, DUST_MATRIX);
+        ScaleMatrix(DUST_MATRIX, &g_MagicDustScale);
+        SetRotMatrix(DUST_MATRIX);
+        SetTransMatrix(DUST_MATRIX);
+        for (i = 0; i < 10; i++) {
+            dust = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
+            point = &points[rand() % count];
+            dx = rand() % 600 - 300;
+            pos->vx = point->vx + dx;
+            pos->vy = 0;
+            dz = rand() % 600 - 300;
+            pos->vz = point->vz + dz;
+            if (g_MagicAngles.vy == 0) {
+                dust->velocity.vx = pos->vx;
+                dust->velocity.vy = 0;
+                dust->velocity.vz = -pos->vz;
+            } else {
+                dust->velocity.vx = -pos->vx;
+                dust->velocity.vy = 0;
+                dust->velocity.vz = pos->vz;
+            }
+            RotTrans(pos, world, (long*)&flag);
+            dust->pos.vx = world->vx;
+            dust->pos.vy = world->vy;
+            dust->pos.vz = world->vz;
+            dust->scale = rand() % 10240 + 10240;
+            dust->roll = -(rand() % 512 + 512);
+        }
+        effect->frame++;
+        if (effect->frame >= 6) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// A small rock that falls from the plate: tumbles, bounces off the ground and fades.
+void MagicDrawRock(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    SVECTOR* angles = ROCK_ANGLES;
+    MATRIX* matrix = ROCK_MATRIX;
+    VECTOR* scale = ROCK_SCALE;
+    s32 frame;
+
+    if (!g_BattlePaused) {
+        effect->angles[0] += effect->spin[0];
+        effect->angles[1] += effect->spin[1];
+        effect->angles[2] += effect->spin[2];
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        if (effect->pos.vy > 0) {
+            effect->pos.vy = -effect->pos.vy;
+            effect->velocity.vy = -effect->velocity.vy >> 2;
+        }
+        effect->velocity.vy += 20;
+    }
+    frame = effect->frame;
+    if (frame < 10) {
+        g_MagicRock.flags = MODEL_DEPTH_CUE;
+        g_MagicRock.color = 0;
+    } else if ((frame -= 10) < 5) {
+        g_MagicRock.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        g_MagicRock.color = frame * 0x800 / 5 + 0x800;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    angles->vx = effect->angles[0] * 16;
+    angles->vy = effect->angles[1] * 16;
+    angles->vz = effect->angles[2] * 16;
+    RotMatrixYXZ(angles, matrix);
+    scale->vx = scale->vy = scale->vz = effect->scale;
+    ScaleMatrix(matrix, scale);
+    matrix->t[0] = effect->pos.vx;
+    matrix->t[1] = effect->pos.vy;
+    matrix->t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, matrix, matrix);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    SetFarColor(0, 0, 0);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+// Turns what stands on the plate of ground along with it. What slides past the edge of
+// the plate stays behind, the later the more.
+void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
+    MATRIX* inverse = PLATE_INVERSE;
+    MATRIX* matrix = PLATE_MATRIX;
+    SVECTOR* pos = PLATE_POS;
+    s32 i;
+
+    TransposeMatrix(&g_MagicView, PLATE_INVERSE);
+    RotMatrixYXZ(rotation, PLATE_MATRIX);
+    for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+        if ((g_MagicTargets >> i) & 1) {
+            pos->vx = g_MagicTargetPos[i].vx - g_MagicView.t[0];
+            pos->vy = g_MagicTargetPos[i].vy - g_MagicView.t[1];
+            pos->vz = g_MagicTargetPos[i].vz - g_MagicView.t[2];
+            ApplyMatrixSV(inverse, pos, pos);
+            pos->vz += frame * 100 - PLATE_EDGE;
+            if (pos->vz < 0) {
+                ApplyMatrixSV(matrix, pos, pos);
+                pos->vz += PLATE_EDGE;
+                ApplyMatrixSV(&g_MagicView, pos, pos);
+                g_BattleModels[i].rootTrans.vx = pos->vx + g_MagicView.t[0];
+                g_BattleModels[i].rootTrans.vy = pos->vy + g_MagicView.t[1];
+                g_BattleModels[i].rootTrans.vz = pos->vz + g_MagicView.t[2];
+            }
+            g_BattleModels[i].rootRot.vx = rotation->vx;
+        }
+    }
+}
+
+// Thirty sparks around the rim of the hole.
+void MagicBurst(void) {
+    VECTOR* world = (VECTOR*)0x1F800020;
+    long* flag = (long*)0x1F800030;
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicSpriteEffect* spark;
+    s32* rim = &g_MagicRim.count;
+    s32 count = *rim / 8;
+    SVECTOR* points = (SVECTOR*)(rim + 1);
+    s32 i;
+
+    g_MagicRimMatrix.t[0] = effect->pos.vx;
+    g_MagicRimMatrix.t[1] = effect->pos.vy;
+    g_MagicRimMatrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_MagicView, &g_MagicRimMatrix, RIM_MATRIX);
+    SetRotMatrix(RIM_MATRIX);
+    SetTransMatrix(RIM_MATRIX);
+    for (i = 0; i < 30; i++) {
+        spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+        RotTrans(&points[rand() % count], world, flag);
+        spark->pos.vx = world->vx;
+        spark->pos.vy = world->vy;
+        spark->pos.vz = world->vz;
+        spark->scale = rand() % 4096 + 8192;
+    }
+    effect->startFrame = EFFECT_DONE;
+}
+
+#define LIFT_FRAMES 10
+#define HOLD_FRAMES 20
+#define TURN_FRAMES 35
+#define BREAK_START (LIFT_FRAMES + HOLD_FRAMES + TURN_FRAMES)
+#define BREAK_FRAMES 15
+#define LIFT_ANGLE 176
+#define RIM_VERTICES 108
+
+// Lifts the ground under the targets, turns it over and breaks it.
+void MagicTurnGround(void) {
+    MATRIX* local = PLATE_LOCAL;
+    MATRIX* matrix = (MATRIX*)0x1F800020;
+    VECTOR* world = (VECTOR*)0x1F800040;
+    long* flag = (long*)0x1F800050;
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicSpriteEffect* added;
+    SVECTOR* points;
+    s32 frame;
+    s32 i;
+
+    frame = effect->frame;
+    if (frame < LIFT_FRAMES) {
+        if (frame == 0) {
+            added = &g_BattleEffectSlots[BattleEffectRegister(MagicBurst)];
+            added->pos = effect->pos;
+        }
+        g_MagicPlateAngles.vx = -((frame + 1) * LIFT_ANGLE / LIFT_FRAMES);
+        MagicLiftTargets(&g_MagicPlateAngles, 0);
+        g_MagicPlateAngles.vx = -(frame * LIFT_ANGLE / LIFT_FRAMES);
+    } else if ((frame -= LIFT_FRAMES) < HOLD_FRAMES) {
+        g_MagicPlateAngles.vx = -LIFT_ANGLE;
+        MagicLiftTargets(&g_MagicPlateAngles, 0);
+    } else if ((frame -= HOLD_FRAMES) < TURN_FRAMES) {
+        g_MagicPlateAngles.vx = -((frame + 1) * (frame + 1) * 3 / 2 + LIFT_ANGLE);
+        MagicLiftTargets(&g_MagicPlateAngles, frame);
+        g_MagicPlateAngles.vx = -(frame * frame * 3 / 2 + LIFT_ANGLE);
+    } else if ((frame -= TURN_FRAMES) == 0) {
+        added = &g_BattleEffectSlots[BattleEffectRegister(MagicRaiseDust)];
+        added->pos = effect->pos;
+    }
+    RotMatrix(&g_MagicPlateAngles, local);
+    g_MagicHoleMatrix.t[0] = local->t[0] = effect->pos.vx;
+    g_MagicHoleMatrix.t[1] = local->t[1] = effect->pos.vy;
+    g_MagicHoleMatrix.t[2] = local->t[2] = effect->pos.vz;
+    CompMatrix(&g_MagicView, local, local);
+    CompMatrix(&g_BattleWorldView.m, local, matrix);
+    frame = effect->frame;
+    if (frame < BREAK_START) {
+        SetRotMatrix(matrix);
+        SetTransMatrix(matrix);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicPlate, &g_cDb->ot[16], 12, g_BattlePrim);
+        g_MagicHole.color = 0;
+    } else if ((frame -= BREAK_START) < BREAK_FRAMES) {
+        SetFarColor(0, 0, 0);
+        g_BattlePrim = MagicAddShards(&g_MagicPlate, g_cDb->ot, 12, g_BattlePrim, matrix, g_MagicPieces);
+        g_MagicHole.color = frame * 0x1000 / BREAK_FRAMES;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+    }
+    CompMatrix(&g_MagicView, &g_MagicHoleMatrix, matrix);
+    CompMatrix(&g_BattleWorldView.m, matrix, matrix);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicHole, &g_cDb->ot[4095], 0, g_BattlePrim);
+    BattleAddDrawModePrim(&g_cDb->ot[4095], BLEND_SUBTRACT);
+    if (!g_BattlePaused) {
+        frame = effect->frame;
+        if (frame < BREAK_START - 1) {
+            SetRotMatrix(local);
+            SetTransMatrix(local);
+            points = g_MagicPlateVertices;
+            for (i = 0; i < 2; i++) {
+                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
+                RotTrans(&points[rand() % RIM_VERTICES], world, flag);
+                added->pos.vx = world->vx;
+                added->pos.vy = world->vy;
+                added->pos.vz = world->vz;
+                added->velocity.vx = 0;
+                added->velocity.vy = 0;
+                added->velocity.vz = 0;
+                added->angles[0] = rand();
+                added->angles[1] = rand();
+                added->angles[2] = rand();
+                added->spin[0] = rand() & 0xF;
+                added->spin[1] = rand() & 0xF;
+                added->spin[2] = rand() & 0xF;
+                added->scale = rand() % 3072 + 1024;
+            }
+        } else if ((frame -= BREAK_START - 1) < BREAK_FRAMES) {
+            for (i = 0; i < PLATE_PIECES; i++) {
+                g_MagicPieces[i].pos.vx += g_MagicPieces[i].velocity.vx;
+                g_MagicPieces[i].pos.vy += g_MagicPieces[i].velocity.vy;
+                g_MagicPieces[i].pos.vz += g_MagicPieces[i].velocity.vz;
+                g_MagicPieces[i].velocity.vx = g_MagicPieces[i].velocity.vx * 15 >> 4;
+                g_MagicPieces[i].velocity.vy = g_MagicPieces[i].velocity.vy * 15 >> 4;
+                g_MagicPieces[i].velocity.vz = g_MagicPieces[i].velocity.vz * 15 >> 4;
+                g_MagicPieces[i].rotation.vx += g_MagicPieces[i].spin.vx;
+                g_MagicPieces[i].rotation.vy += g_MagicPieces[i].spin.vy;
+                g_MagicPieces[i].rotation.vz += g_MagicPieces[i].spin.vz;
+                g_MagicPieces[i].fade += SHARD_FADE_END / BREAK_FRAMES;
+            }
+        }
+        effect->frame++;
+    }
+}

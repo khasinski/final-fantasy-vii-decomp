@@ -72,10 +72,10 @@ void MagicCardDraw(void) {
 void MagicCardTurn(void) {
     SVECTOR tilt;
     SVECTOR facing;
-    SVECTOR unused; // Same reserved stack slots as the other card passes.
+    SVECTOR offset; // unused, like `scale`: left over, MagicCardDraw moves and scales the card by them
     MATRIX transform;
     MATRIX rotation;
-    VECTOR unusedScale; // the original reserves this space
+    VECTOR scale;
     ModelRenderDesc* desc;
     MagicCardEffect* effect = CURRENT_EFFECT;
 
@@ -122,10 +122,10 @@ void MagicCardTurn(void) {
 // Fly from the camera through the target, and fade out behind it.
 void MagicCardStrike(void) {
     SVECTOR angles;
-    SVECTOR unusedFacing; // the original reserves this space
-    SVECTOR unusedOffset; // the original reserves this space
+    SVECTOR facing; // unused, like `offset` and `rotation`: left over, MagicCardDraw swings the card with them
+    SVECTOR offset;
     MATRIX transform;
-    MATRIX unusedRotation; // the original reserves this space
+    MATRIX rotation;
     VECTOR scale;
     s32 pan;
     ModelRenderDesc* desc;

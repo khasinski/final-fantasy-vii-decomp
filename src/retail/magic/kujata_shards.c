@@ -92,7 +92,7 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
     work = SHARD_WORK;
     transform = SHARD_TRANSFORM;
     poly = buffer;
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
     tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
@@ -165,7 +165,7 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     work = SHARD_WORK;
     transform = SHARD_TRANSFORM;
     poly = buffer;
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
     tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
@@ -235,7 +235,7 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     work = SHARD_WORK;
     transform = SHARD_TRANSFORM;
     poly = buffer;
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
     tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
@@ -295,7 +295,7 @@ void* MagicDrawRingModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
     KujataShardFaceWork* work = SHARD_WORK;
     MATRIX* transform = SHARD_TRANSFORM;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list;
     face.list += 2;

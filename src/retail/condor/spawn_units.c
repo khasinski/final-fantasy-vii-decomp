@@ -4,7 +4,7 @@
 // The units that a stage starts with, and the enemies that come later.
 
 #define CONDOR_FIRST_ALLIES ((CondorSpawn*)CONDOR_PART(CONDOR_DATA_ALLIES))
-#define CONDOR_ENEMIES(stage) ((CondorSpawn*)(CONDOR_DATA + ((u16*)(CONDOR_DATA + CONDOR_DATA_ENEMIES))[stage]))
+#define CONDOR_ENEMIES(stage) ((CondorSpawn*)CONDOR_PART(CONDOR_DATA_ENEMIES + (stage)))
 
 static inline void CondorCopySpawn(CondorSpawn* spawn, CondorPoint* point) {
     g_CondorSpawnBuf->type = spawn->type;

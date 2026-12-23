@@ -4,10 +4,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    s16 posX;
-    s16 posY;
-    s16 posZ;
-    s16 scaleY;
+    SVECTOR pos; // pad: the height
     s16 scale;
     s16 scaleVel;
     s16 rotY;
@@ -19,11 +16,11 @@ typedef struct {
 } TifaHeavenEffect;
 
 extern TifaHeavenEffect g_BattleEffectSlots[];
-extern s32 g_MagicHeavenModelA[];
-extern s32 g_MagicHeavenModelB[];
+extern s32 g_MagicHeavenRingModel[];
+extern s32 g_MagicHeavenPillarModel[];
 
-// Final Heaven: the pillar of light over the hit.
-void MagicDrawHeavenPillar(void) {
+// Final Heaven: one of three rings of light that turn above each other around the pillar.
+void MagicDrawHeavenRing(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
@@ -33,16 +30,16 @@ void MagicDrawHeavenPillar(void) {
     rot.vy = effect->rotY;
     rot.vz = 0;
     RotMatrix(&rot, &mat);
-    mat.t[0] = effect->posX;
-    mat.t[1] = effect->posY;
-    mat.t[2] = effect->posZ;
+    mat.t[0] = effect->pos.vx;
+    mat.t[1] = effect->pos.vy;
+    mat.t[2] = effect->pos.vz;
     scale.vx = scale.vz = effect->scale;
-    scale.vy = effect->scaleY;
+    scale.vy = effect->pos.pad;
     ScaleMatrix(&mat, &scale);
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicHeavenModelA, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
+    SET_MODEL_DESC(g_MagicHeavenRingModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = FADE_PROGRESS(effect, 0x1000);
     }
@@ -59,8 +56,8 @@ void MagicDrawHeavenPillar(void) {
     }
 }
 
-// The halo around the pillar.
-void MagicDrawHeavenHalo(void) {
+// The pillar of light over the hit, a funnel.
+void MagicDrawHeavenPillar(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
@@ -69,16 +66,8 @@ void MagicDrawHeavenHalo(void) {
     rot.vx = 0;
     rot.vy = effect->rotY;
     rot.vz = 0;
-    RotMatrix(&rot, &mat);
-    mat.t[0] = effect->posX;
-    mat.t[1] = effect->posY;
-    mat.t[2] = effect->posZ;
-    scale.vx = scale.vy = scale.vz = effect->scale;
-    ScaleMatrix(&mat, &scale);
-    CompMatrix(&g_BattleWorldView.m, &mat, &mat);
-    SetRotMatrix(&mat);
-    SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicHeavenModelB, MODEL_SEMI_TRANS, 0x80, 0x20, 0);
+    PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
+    SET_MODEL_DESC(g_MagicHeavenPillarModel, MODEL_SEMI_TRANS, 0x80, 0x20, 0);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }

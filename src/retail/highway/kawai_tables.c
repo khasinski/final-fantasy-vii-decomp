@@ -1,6 +1,6 @@
 #include "highway_private.h"
 
-// VSync(1) writes this word between the model renderer and the GTE primitives.
+// Set by HighwayRecordVSync, which nothing calls.
 s32 g_HighwayLastVSync = 0;
 
 // The first byte selects the packet buffer. The model renderer reads the OT

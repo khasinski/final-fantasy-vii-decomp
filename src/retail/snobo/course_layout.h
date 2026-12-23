@@ -6,7 +6,6 @@
 // What every segment of the courses is, all courses in a row. See SnowCourse, whose pointers lead here.
 extern u8 g_SnowSectionTiles[];
 extern s32 g_SnowSectionModels[];
-extern SnowPoint g_SnowSectionOrigins[];
 extern s16 g_SnowSectionHeadings[];
 extern u8 g_SnowSectionFlags[];
 extern u8 g_SnowSectionZones[];

@@ -54,6 +54,17 @@ typedef struct {
     s16 follow;
 } TifaRayEffect;
 
+// The ball of light around the charging fist.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad4[4];
+    s16 scale;
+    s16 step;
+    s16 angle;
+    s16 pad12[7];
+} TifaChargeOrbEffect;
+
 // A streak that flies into the charging fist.
 typedef struct {
     s16 startFrame;
@@ -75,6 +86,7 @@ typedef union {
     TifaRayEffect ray;
     TifaTrailEffect trail;
     TifaBlastEffect blast;
+    TifaChargeOrbEffect orb;
     TifaChargeLineEffect line;
     TifaDebrisEffect rock;
 } TifaEffect;

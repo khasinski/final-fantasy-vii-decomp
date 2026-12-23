@@ -1,8 +1,10 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-// SubDrawSeaFloor: 0xc2fc in USA and JP_INT, 0xc310 in the PAL versions (1860 bytes), 0xbb28 in JP (2316 bytes). All
-// bytes agree in all versions, but only with the loads in inline assembly of loads.h. It stays here until somebody
-// decides whether they are acceptable.
+// NONMATCHING without inline assembly: SubDrawSeaFloor, open in all 8 versions: 0xc2fc in USA and JP_INT, 0xc310 in the
+// five PAL versions (1860 bytes), 0xbb28 in JP (2316 bytes). With the loads in inline assembly of loads.h no
+// instruction differs in any version, but they are not accepted in src, so this stays a draft. With plain loads in
+// their place 33 lines differ (31 without the registers) and 24 bytes are too many, in USA and in JP. loads.h says what
+// was tried.
 
 #include "../../../src/retail/submar/sea.h"
 #include "loads.h"

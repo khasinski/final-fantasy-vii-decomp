@@ -5,7 +5,6 @@
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
 
-extern s32 g_BattleShadowModel[];
 extern s32 g_DebuchoRingModel[];
 extern SpriteAnim g_DebuchoDustAnim0;
 extern SpriteAnim g_DebuchoDustAnim1;
@@ -28,48 +27,10 @@ MATRIX g_MagicScene = {0};
 SVECTOR g_MagicSceneRotation = {0, 0, 0};
 MATRIX g_MagicSpriteMatrix = {0};
 s16 g_MagicCameraNear[] = {
-    CAM_RELEASE(CAM_TARGET, 0),
-    CAM_RELEASE(CAM_EYE, 0),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -4000, -4000, -4000),
-    CAM_MOVE_TO(CAM_EYE, 30, -8000, -8000, -8000),
-    CAM_HOLD(CAM_TARGET, 30),
-    CAM_HOLD(CAM_EYE, 30),
-    CAM_SET_POS(CAM_TARGET, 0, -10000, 0),
-    CAM_SET_POS(CAM_EYE, -5000, 0, -2500),
-    CAM_MOVE_TO(CAM_TARGET, 12, 0, -8000, 0),
-    CAM_HOLD(CAM_EYE, 12),
-    CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
-    CAM_SET_POS(CAM_EYE, 13000, -15000, -13000),
-    CAM_HOLD(CAM_TARGET, 48),
-    CAM_HOLD(CAM_EYE, 48),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -10000, -5000, -5000),
-    CAM_HOLD(CAM_TARGET, 15),
-    CAM_HOLD(CAM_EYE, 15),
-    CAM_END,
+#include "../magic/debucho_camera.h"
 };
 s16 g_MagicCameraFar[] = {
-    CAM_RELEASE(CAM_TARGET, 0),
-    CAM_RELEASE(CAM_EYE, 0),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -4000, -4000, -4000),
-    CAM_MOVE_TO(CAM_EYE, 30, -8000, -8000, -8000),
-    CAM_HOLD(CAM_TARGET, 30),
-    CAM_HOLD(CAM_EYE, 30),
-    CAM_SET_POS(CAM_TARGET, 0, -10000, 0),
-    CAM_SET_POS(CAM_EYE, -5000, 0, -2500),
-    CAM_MOVE_TO(CAM_TARGET, 12, 0, -8000, 0),
-    CAM_HOLD(CAM_EYE, 12),
-    CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
-    CAM_SET_POS(CAM_EYE, 13000, -15000, -13000),
-    CAM_HOLD(CAM_TARGET, 48),
-    CAM_HOLD(CAM_EYE, 48),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -10000, -5000, -5000),
-    CAM_HOLD(CAM_TARGET, 15),
-    CAM_HOLD(CAM_EYE, 15),
-    CAM_END,
+#include "../magic/debucho_camera.h"
 };
 ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
 MATRIX g_MagicShadowMatrix = {0};

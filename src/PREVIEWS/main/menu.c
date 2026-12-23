@@ -1149,7 +1149,7 @@ static void SysMenuUpdateExpResult(void) {
             g_ResultSlots[i].level = g_BattleRewards.levels[i].level;
             if (g_BattleResultCounting) {
                 if (g_ResultSlots[i].materiaTimer == 0) {
-                nextMateria:
+                nextMateria: // a loop here and below compiles to other code
                     if (g_ResultSlots[i].materiaIndex != NUM_MATERIA_ROW * 2) {
                         if ((g_MateriaLevelUpMasks[i] >> g_ResultSlots[i].materiaIndex) & 1) {
                             SysMenuPlaySoundSlot1(SFX_1E1);

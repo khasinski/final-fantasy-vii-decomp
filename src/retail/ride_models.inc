@@ -1,6 +1,13 @@
-// The pools of models and triangles. JET and HIGHWAY have them from one source: jet/jet_model.c and
-// highway/highway_model.c. The module names the places in its data file: RIDE_TRIANGLES, RIDE_TEXTURED_TRIS and
-// RIDE_MODEL_INFO.
+// The pools of models and triangles. Included by jet/jet_model.c and highway/highway_model.c, see ride.h.
+
+RideModelInfo* g_RideModelInfo;
+RideModel* g_RideModelTable[RIDE_MODEL_IDS];
+RideModel g_RideModelPool[RIDE_MODELS];
+u32 g_RideModelCount;
+RideTriangle* g_RideTriangles;
+s32 g_RideTriangleCursor;
+RideTexturedTriangle* g_RideTexturedTris;
+s32 g_RideTexturedTriCursor;
 
 void RideModelsReset(void) {
     g_RideTriangleCursor = 0;

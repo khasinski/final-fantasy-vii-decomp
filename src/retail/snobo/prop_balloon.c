@@ -51,7 +51,7 @@ void SnowPropBalloonBob(SnowProp* prop) {
     } else {
         s16 t = prop->timer++;
         prop->init.model = ((t >> 3) & 3) + SNOW_BALLOON_MODEL;
-        prop->init.pos.y += rsin(t << 5) * 2;
+        prop->init.pos.vy += rsin(t << 5) * 2;
         if (abs(g_SnowHitSection - prop->section) < 2) {
             prop->init.update = SnowPropFloat;
         }
@@ -81,7 +81,7 @@ void SnowPropBalloonCollect(SnowProp* prop) {
     } else {
         phase = prop->timer++;
         prop->init.model = ((phase >> 3) & 3) + SNOW_BALLOON_MODEL;
-        prop->init.pos.y += rsin(phase << 5) << 1;
+        prop->init.pos.vy += rsin(phase << 5) << 1;
         if (g_SnowHitSection) {
             diff = g_SnowHitSection - prop->section;
             if (diff < 0) {
@@ -104,8 +104,8 @@ void SnowPropFloat(SnowProp* prop) {
         }
     }
     prop->init.model = (((u16)prop->timer++ >> 3) & 3) + SNOW_BALLOON_MODEL;
-    prop->init.pos.y += prop->velY;
-    prop->velY -= 2048;
+    prop->init.pos.vy += prop->velocity.vy;
+    prop->velocity.vy -= 2048;
 }
 
 #ifndef SNOW_SECOND_COURSE

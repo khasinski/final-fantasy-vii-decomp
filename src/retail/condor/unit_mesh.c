@@ -29,13 +29,13 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     u16* data;
     s32 offset;
     u8* start;
-    u8* file;
+    CondorShapeFile* file;
     s32 count;
     s32 i;
 
     tri = g_CondorFxMeshes[slot].tris;
-    file = (u8*)CONDOR_FILE;
-    data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
+    file = (CondorShapeFile*)CONDOR_FILE;
+    data = &file->halves[(&file->frames[unit->frame])[file->kinds[unit->type] >> 2] >> 1];
     start = (u8*)data;
     count = *(u8*)data;
     data++;
@@ -74,14 +74,14 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     u16* data;
     s32 offset;
     u8* start;
-    u8* file;
+    CondorShapeFile* file;
     s32 count;
     s32 i;
     s32 index;
 
     index = unit->slot;
-    file = (u8*)CONDOR_FILE;
-    data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
+    file = (CondorShapeFile*)CONDOR_FILE;
+    data = &file->halves[(&file->frames[unit->frame])[file->kinds[unit->type] >> 2] >> 1];
     tri = g_CondorUnitMeshes[index].tris;
     start = (u8*)data;
     count = *(u8*)data;

@@ -23,11 +23,6 @@
 #define SWEEP_STEPS 30
 #define SWEEP_SPEED (0xE00 / SWEEP_STEPS)
 
-typedef union {
-    EffectModelStartEvent start;
-    LoadFileEvent load;
-} AlexEvent;
-
 extern SVECTOR g_MagicFootPos[2];
 extern SVECTOR* g_MagicCrackCenter;
 extern u_long g_MagicBeamTexture[];
@@ -36,7 +31,7 @@ extern u_long g_MagicBeamTexture[];
 void MagicUpdateAlexander(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* child;
-    AlexEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
     s32 j;
@@ -64,11 +59,11 @@ void MagicUpdateAlexander(void) {
         }
     } else if ((frame -= PIT_FRAMES) < GROUND_FRAMES) {
         if (frame == GROUND_FRAMES - 2) {
-            event = (AlexEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->start.Pos.vx = 0;
-            event->start.Pos.vy = 20000;
-            event->start.Pos.vz = g_MagicPlace.t[2];
-            event->start.RotY = g_MagicPlaceAngle.vy + 0x800;
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = 0;
+            event->pos.vy = 20000;
+            event->pos.vz = g_MagicPlace.t[2];
+            event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
         }
         if (frame == GROUND_FRAMES - 1) {
             g_BattleModels[ALEX_MODEL].colorR = g_BattleModels[ALEX_MODEL].colorG =
@@ -122,9 +117,9 @@ void MagicUpdateAlexander(void) {
         }
         if (frame == 1) {
             // The texture of the ground is loaded over the used one.
-            event = (AlexEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-            event->load.file = 1;
-            event->load.buffer = g_MagicTexture;
+            event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+            event->u.file = 1;
+            event->buffer = g_MagicTexture;
         }
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicSweepBeam)];

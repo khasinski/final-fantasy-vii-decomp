@@ -127,7 +127,7 @@ void MagicDrawShot(void) {
 void MagicDrawWave(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
-    MATRIX unused; // the original reserves this space
+    MATRIX facing; // unused: left over, MagicDrawDrop in bushin2_scene.c turns its model by it
     SVECTOR rotation;
 #ifndef RETAIL_JP
     s32 x;

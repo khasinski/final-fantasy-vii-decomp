@@ -167,7 +167,7 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
     s16 minZ;
     s16 maxZ;
 
-    if (g_JetObjectCount < 99) {
+    if (g_JetObjectCount < LEN(g_JetObjects) - 1) {
         g_JetObjectCount = g_JetObjectCount + 1;
         index = JetObjectIndexAlloc();
         g_JetObjects[index] = *spawn;
@@ -178,11 +178,11 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
         obj->index = index;
         if (parentIndex == 0) {
             obj->node = RideNodeAlloc(rawId, 0, 0, 1, &g_RideRootNode, spawn->position.vx, spawn->position.vy,
-                                     spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
+                                      spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         } else {
             parentObj = &g_JetObjects[parentIndex];
             obj->node = RideNodeAlloc(rawId, 0, 0, 1, parentObj->node, spawn->position.vx, spawn->position.vy,
-                                     spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
+                                      spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         }
         minX = g_RideModelInfo[modelId].boundsMin.vx;
         maxX = g_RideModelInfo[modelId].boundsMax.vx;

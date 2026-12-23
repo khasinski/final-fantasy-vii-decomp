@@ -26,7 +26,7 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         model->scale = MODEL_SCALE;
         g_ChocoboNextPacket = KawaiInitModel(model, g_ChocoboNextPacket, i);
         if (Savemap.memory_bank_3[CHOCOBO_VAR_SPECIAL_RIVAL] && i == 1) {
-            SET_MOUNT_LIGHT(-100, -100, -100);
+            SET_MODEL_LIGHT(-100, -100, -100);
             g_KawaiBufferIndex[0] = 0;
             KawaiLightModel(model, g_ChocoboLightParams);
             g_KawaiBufferIndex[0] = 1;
@@ -35,20 +35,20 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         } else if (g_ChocoboPlayerRacing && i == 0) {
             s32 color = Savemap.memory_bank_3[CHOCOBO_VAR_COLOR];
             g_ChocoboLightColors[i] = g_ChocoboPlayerLight[color];
-            SET_MOUNT_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g,
+            SET_MODEL_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g,
                             g_ChocoboPlayerLight[color].b);
             g_KawaiBufferIndex[0] = 0;
             KawaiLightModel(model, g_ChocoboLightParams);
-            SET_MOUNT_LIGHT(g_ChocoboPlayerLightAlt[color].r, g_ChocoboPlayerLightAlt[color].g,
+            SET_MODEL_LIGHT(g_ChocoboPlayerLightAlt[color].r, g_ChocoboPlayerLightAlt[color].g,
                             g_ChocoboPlayerLightAlt[color].b);
             g_KawaiBufferIndex[0] = 1;
             KawaiLightModel(model, g_ChocoboLightParams);
         } else {
             g_ChocoboLightColors[i] = g_ChocoboMountLight[i];
-            SET_MOUNT_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
+            SET_MODEL_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
             g_KawaiBufferIndex[0] = 0;
             KawaiLightModel(model, g_ChocoboLightParams);
-            SET_MOUNT_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
+            SET_MODEL_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
             g_KawaiBufferIndex[0] = 1;
             KawaiLightModel(model, g_ChocoboLightParams);
         }

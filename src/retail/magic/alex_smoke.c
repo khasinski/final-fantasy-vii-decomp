@@ -168,7 +168,7 @@ void MagicUpdateFallingSmoke(AlexSubSlot* slot) {
     }
 }
 
-// Declared with a result that it never sets.
+// Declared with a result that it never sets; as a void function it does not match.
 s32 MagicSpawnFallingSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexSubSlot* smoke;

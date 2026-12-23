@@ -29,7 +29,7 @@ extern SVECTOR g_MagicOuterTo[VERTEX_COUNT];
 // The shell swells out of shape and breaks.
 void MagicDrawShell(void) {
     MATRIX world;
-    MATRIX unused; // the original reserves this space
+    MATRIX spin; // unused: left over, MagicDrawShards in hyper_petal.c turns the shards by it
     MATRIX view;
     MagicBottleEffect* effect = CURRENT_EFFECT;
     MagicBottleEffect* shards;

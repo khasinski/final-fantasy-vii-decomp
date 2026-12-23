@@ -9,13 +9,12 @@
 #define HADES_PUFF_POOLS 5
 #define HADES_PUFF_COUNT 300
 #define HADES_SMOKE_COUNT 200
-#define HADES_BLAST_COUNT 300
 #define HADES_SMOKE_PALETTES 15
 #define FIRE_COUNT 4
 #define FIRE_CYCLE 8 // pictures of a fire
 #define PILLAR_COUNT 4
 #define FLOW_POINT_COUNT 20
-#define TUBE_SIDES 32
+#define BLAST_PARTICLE_COUNT 300
 
 typedef struct {
     u8 u;
@@ -67,16 +66,6 @@ typedef struct {
     s32 lastHead;
     SVECTOR* entries[HADES_RIBBON_POINTS];
 } HadesRingBuf;
-
-// From one point of a trail to the next, round the end of the buffer.
-#define TRAIL_STEP(trail, read, next)                                                                                  \
-    if (read >= trail->capacity) {                                                                                     \
-        read = 0;                                                                                                      \
-    }                                                                                                                  \
-    next = read + 1;                                                                                                   \
-    if (next >= trail->capacity) {                                                                                     \
-        next = 0;                                                                                                      \
-    }
 
 typedef struct {
     s16 active;
@@ -149,7 +138,7 @@ typedef struct {
         HadesFlowParticle flow[1500];
     } u;
     HadesSmokeParticle smoke[HADES_SMOKE_COUNT];
-    HadesBlastParticle blast[HADES_BLAST_COUNT];
+    HadesBlastParticle blast[BLAST_PARTICLE_COUNT];
 } HadesParticles;
 
 // A point that carries the sparks along
@@ -159,12 +148,6 @@ typedef struct {
 } HadesFlowPoint;
 
 // Of the parts that only count frames
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} HadesBaseEffect;
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -317,7 +300,7 @@ typedef struct {
 
 // The slot of an effect, by what it does
 typedef union {
-    HadesBaseEffect base;
+    EffectSlot base;
     HadesSequenceEffect sequence;
     HadesFogEffect fog;
     HadesHitEffect hit;
@@ -370,6 +353,27 @@ extern HadesParticles* g_MagicParticles;
 extern u16 g_MagicPalettes[HADES_SMOKE_PALETTES][16]; // of the smoke texture, the colours one place further in each
 extern s32 g_MagicFogRadius;
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
+
+// The places of a point and of the next one in a trail: they go round at the end of the buffer.
+#define TRAIL_STEP(trail, read, next)                                                                                  \
+    if (read >= trail->capacity) {                                                                                     \
+        read = 0;                                                                                                      \
+    }                                                                                                                  \
+    next = read + 1;                                                                                                   \
+    if (next >= trail->capacity) {                                                                                     \
+        next = 0;                                                                                                      \
+    }
+
+// Projects the two edges of a ribbon at one of its points.
+#define PROJECT_RIBBON_POINT(ctx, point)                                                                               \
+    (ctx)->v[2] = *(point);                                                                                            \
+    (ctx)->edge[0].vx = (ctx)->v[2].vx + (ctx)->v[0].vx;                                                               \
+    (ctx)->edge[0].vy = (ctx)->v[2].vy + (ctx)->v[0].vy;                                                               \
+    (ctx)->edge[0].vz = (ctx)->v[2].vz + (ctx)->v[0].vz;                                                               \
+    (ctx)->edge[1].vx = (ctx)->v[2].vx + (ctx)->v[1].vx;                                                               \
+    (ctx)->edge[1].vy = (ctx)->v[2].vy + (ctx)->v[1].vy;                                                               \
+    (ctx)->edge[1].vz = (ctx)->v[2].vz + (ctx)->v[1].vz;                                                               \
+    MagicProjectTri(ctx, &(ctx)->edge[0], &(ctx)->edge[1], &(ctx)->edge[0])
 
 void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count);
 void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides);

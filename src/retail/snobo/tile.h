@@ -20,6 +20,14 @@ enum {
     SNOW_TILE_FORK // the last tile of a course that splits into two
 };
 
+#define SNOW_POLY_SURFACE 3
+
+// The polygons of a tile: three vertices and at SNOW_POLY_SURFACE the kind of ground, or all four as one word.
+typedef union {
+    u8 bytes[SNOW_TILE_POLYS][4];
+    u32 words[SNOW_TILE_POLYS];
+} SnowTilePolys;
+
 typedef struct {
     /* 0x000 */ s16 kind; // SNOW_TILE_*
     /* 0x002 */ s16 slope;
@@ -27,7 +35,7 @@ typedef struct {
     /* 0x006 */ s16 curveAngle;
     /* 0x008 */ SVECTOR verts[SNOW_TILE_VERTS];
     /* 0x190 */ u32 colors[SNOW_TILE_VERTS];
-    /* 0x254 */ u8 polys[SNOW_TILE_POLYS][4]; // three vertices and the surface
+    /* 0x254 */ SnowTilePolys polys;
 } SnowTile;
 
 extern SnowTile g_SnowTiles[];

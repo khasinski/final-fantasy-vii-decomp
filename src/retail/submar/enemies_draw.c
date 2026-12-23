@@ -49,7 +49,7 @@ void SubDrawDepthLines(void) {
 
     enemy = g_SubEnemies;
     ot = g_SubOt[g_SubBuffer];
-    prim = g_SubDepthPrims[g_SubBuffer];
+    prim = (u8*)g_SubDepthPrims[g_SubBuffer];
     do {
         if ((enemy->flags & SUB_ENEMY_PRESENT) && (enemy->flags & SUB_ENEMY_SEEN) &&
             (enemy->lockState & SUB_LOCK_MASK)) {
@@ -250,8 +250,8 @@ void SubDrawMarkers(void) {
 #else
                 dist = enemy->dist;
                 size = dist / 64;
-                if (size > 7) {
-                    size = 7;
+                if (size > SUB_MARKER_SIZES - 1) {
+                    size = SUB_MARKER_SIZES - 1;
                 }
                 if (size < 0) {
                     size = 0;
@@ -287,5 +287,5 @@ void SubDrawMarkers(void) {
         }
         enemy++;
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
-    *(u_long*)last |= 0xFFFFFF;
+    *(u_long*)last |= SUB_LIST_END;
 }

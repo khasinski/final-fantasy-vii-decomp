@@ -25,7 +25,7 @@ s16 g_SubRoll[33] = {
 
 // The cameras of the player; the last one is the view from afar. rot, dist, fov, mode, fixed, tubeSide, tubeUp,
 // sonarRange, sonarWidth, sonarSpeed, -
-SubCamPreset g_SubCamPresets[5] = {
+SubCamPreset g_SubCamPresets[SUB_CAMERAS + 1] = {
     {{-341, 0, 0}, 256, 128, 1, 0, 16, 4, 512, 512, 16, 0},
     {{-170, 0, 0}, 128, 144, 1, 0, 16, 4, 512, 512, 16, 0},
     {{-910, 0, 0}, 128, 80, 0, 1, 16, 4, 512, 512, 16, 0},
@@ -67,8 +67,8 @@ SubPlayer g_SubPlayer = {
 };
 
 // The colours of a torpedo by its state, as BGR. Only the first of each four is used, for the front of the trail.
-#define HEAD(front, middle, back) front, middle, middle, back
-u32 g_SubTrailHeads[20] = {
+#define HEAD(front, middle, back) {front, middle, middle, back}
+u32 g_SubTrailHeads[5][4] = {
     HEAD(0xC0C0C0, 0x606060, 0x202020), // running
     HEAD(0x008080, 0x004040, 0x002020), // straight on
     HEAD(0xFF0000, 0x800000, 0x200000), // spent

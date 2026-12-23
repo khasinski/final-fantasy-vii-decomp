@@ -301,4 +301,7 @@ SnowCommand g_SnowCidScripts[SNOW_SCRIPT_STATES][SNOW_SCRIPT_LENGTH] = {
         POSE(96, 24, EASE_OUT), POSE(96, 32, LINEAR), GOTO(2),
     },
 };
+
+// No code of any release reads this word, so the type is a guess. The game with one rider has none here.
+s32 g_SnowUnusedScriptWord = 0;
 #endif

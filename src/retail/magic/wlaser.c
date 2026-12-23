@@ -23,6 +23,7 @@ extern u_long g_MagicTexture[];
 void MagicDrawSequence(void);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
+// A flat beam from a gun to the target
 void MagicDrawBeam(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MATRIX facing;

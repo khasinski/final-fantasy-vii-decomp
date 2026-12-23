@@ -1,7 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+// Feeding a chocobo: one of eight vegetables, a model for each kind of greens, is thrown in front of it.
 #define FLOOR_SPARKLES 5
+#define FLY_FRAMES 15
+#define BOUNCE_FRAMES 4
+#define REST_FRAMES 10
+#define FADE_FRAMES 10
 
 typedef struct {
     s16 target;
@@ -42,47 +47,32 @@ extern s32 g_MagicItem7[];
 void MagicStart();
 void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
 
-void MagicStartItem0(void) {
-    g_MagicItemModel = g_MagicItem0;
-    MagicStart();
-}
+#define START_ITEM(index)                                                                                              \
+    void MagicStartItem##index(void) {                                                                                 \
+        g_MagicItemModel = g_MagicItem##index;                                                                         \
+        MagicStart();                                                                                                  \
+    }
 
-void MagicStartItem1(void) {
-    g_MagicItemModel = g_MagicItem1;
-    MagicStart();
-}
+START_ITEM(0)
+START_ITEM(1)
+START_ITEM(2)
+START_ITEM(3)
+START_ITEM(4)
+START_ITEM(5)
+START_ITEM(6)
+START_ITEM(7)
 
-void MagicStartItem2(void) {
-    g_MagicItemModel = g_MagicItem2;
-    MagicStart();
-}
+// Five sparkles in a circle on the floor around it
+#define SPAWN_FLOOR_SPARKLES(effect, angle, i)                                                                         \
+    for (i = 0; i < FLOOR_SPARKLES; i++) {                                                                             \
+        angle = (i << 12) / FLOOR_SPARKLES + rand() % 819;                                                             \
+        g_MagicScratch->pos.vx = effect->pos.vx + ((rsin(angle) * 100) >> 12);                                         \
+        g_MagicScratch->pos.vy = 0;                                                                                    \
+        g_MagicScratch->pos.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);                                         \
+        BattleSpawnSparkleEffect(&g_MagicScratch->pos, 0x1000, 0x1000);                                                \
+    }
 
-void MagicStartItem3(void) {
-    g_MagicItemModel = g_MagicItem3;
-    MagicStart();
-}
-
-void MagicStartItem4(void) {
-    g_MagicItemModel = g_MagicItem4;
-    MagicStart();
-}
-
-void MagicStartItem5(void) {
-    g_MagicItemModel = g_MagicItem5;
-    MagicStart();
-}
-
-void MagicStartItem6(void) {
-    g_MagicItemModel = g_MagicItem6;
-    MagicStart();
-}
-
-void MagicStartItem7(void) {
-    g_MagicItemModel = g_MagicItem7;
-    MagicStart();
-}
-
-// Dropped on the target, bounces once and fades.
+// Flies to its place, bounces once, lies there and fades.
 void MagicDrawItem(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     s32 angle;
@@ -113,25 +103,19 @@ void MagicDrawItem(void) {
         return;
     }
     frame = effect->frame;
-    if (frame < 15) {
+    if (frame < FLY_FRAMES) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->velocity.vy += effect->gravity;
     } else {
-        frame -= 15;
-        if (frame < 4) {
+        frame -= FLY_FRAMES;
+        if (frame < BOUNCE_FRAMES) {
             if (frame == 0) {
                 effect->velocity.vx /= 4;
                 effect->velocity.vy = -60;
                 effect->velocity.vz /= 4;
-                for (i = 0; i < FLOOR_SPARKLES; i++) {
-                    angle = (i << 12) / FLOOR_SPARKLES + rand() % 819;
-                    g_MagicScratch->pos.vx = effect->pos.vx + ((rsin(angle) * 100) >> 12);
-                    g_MagicScratch->pos.vy = 0;
-                    g_MagicScratch->pos.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);
-                    BattleSpawnSparkleEffect(&g_MagicScratch->pos, 0x1000, 0x1000);
-                }
+                SPAWN_FLOOR_SPARKLES(effect, angle, i);
                 BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xCC);
             }
             effect->pos.vx += effect->velocity.vx;
@@ -139,25 +123,19 @@ void MagicDrawItem(void) {
             effect->pos.vz += effect->velocity.vz;
             effect->velocity.vy += 30;
         } else {
-            frame -= 4;
-            if (frame < 10) {
+            frame -= BOUNCE_FRAMES;
+            if (frame < REST_FRAMES) {
                 if (frame == 0) {
-                    for (i = 0; i < FLOOR_SPARKLES; i++) {
-                        angle = (i << 12) / FLOOR_SPARKLES + rand() % 819;
-                        g_MagicScratch->pos.vx = effect->pos.vx + ((rsin(angle) * 100) >> 12);
-                        g_MagicScratch->pos.vy = 0;
-                        g_MagicScratch->pos.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);
-                        BattleSpawnSparkleEffect(&g_MagicScratch->pos, 0x1000, 0x1000);
-                    }
+                    SPAWN_FLOOR_SPARKLES(effect, angle, i);
                     effect->pos.vy = 0;
                 }
             } else {
-                frame -= 10;
-                if (frame < 10) {
+                frame -= REST_FRAMES;
+                if (frame < FADE_FRAMES) {
                     if (frame == 0) {
                         g_MagicItem.flags |= MODEL_SEMI_TRANS;
                     }
-                    g_MagicItem.color = g_MagicShadow.color = (frame << 12) / 10;
+                    g_MagicItem.color = g_MagicShadow.color = (frame << 12) / FADE_FRAMES;
                 } else {
                     BattleQueueTargetImpact(effect->target);
                     effect->target = EFFECT_DONE;

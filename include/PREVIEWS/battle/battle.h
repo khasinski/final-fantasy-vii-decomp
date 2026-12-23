@@ -368,18 +368,14 @@ typedef struct {
     u32 flags; // the enemy's starting UnitStateFlags (low five bits)
 } FormationEntry;
 
-#ifdef BATTLE_INTERNATIONAL
-// Since the international release the names of enemies and attacks are longer, and the character set can differ.
-#define SCENE_NAME_SIZE 0x20
-extern s32 g_FFTextLetterOffset;
-extern s32 g_FFTextNumberOffset;
-#else
-#define SCENE_NAME_SIZE 0x10
-#endif
-
 // https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/Enemy.cs
+#define SCENE_RUBY_WEAPON 982 // retail: it has tentacles behind the party, and no introduction
+
+#ifndef ENEMY_NAME_SIZE // the releases outside of Japan have longer names
+#define ENEMY_NAME_SIZE 0x10
+#endif
 typedef struct {
-    u8 name[SCENE_NAME_SIZE];
+    u8 name[ENEMY_NAME_SIZE];
 
     u8 level;
     u8 speed;
@@ -426,7 +422,7 @@ typedef struct {
     SceneEnemy enemy[NUM_ENEMY_TYPES];
     AttackData attacks[0x20];
     u16 attackIDs[0x20];
-    u8 attackNames[0x20][SCENE_NAME_SIZE];
+    u8 attackNames[0x20][ENEMY_NAME_SIZE];
 
     FormationAIScripts formationAI;
     u8 script[0x1000];
@@ -774,7 +770,7 @@ typedef struct {
     SceneEnemy enemy[NUM_ENEMY_TYPES];
     AttackData attacks[0x20];
     u16 attackIDs[0x20];
-    u8 attackNames[0x20][SCENE_NAME_SIZE];
+    u8 attackNames[0x20][ENEMY_NAME_SIZE];
 
     BattleActionEntry currentAction;
     BattleActionEntry actionQueue[64];
@@ -950,7 +946,21 @@ enum BattleEventQueueType {
     BATTLE_EVENT_TARGET_DAMAGE = 9,    // an impact that leaves the shown status alone
     BATTLE_EVENT_TARGET_SEQUENCE = 10, // an impact on the next target of a list
 };
-s16* BattleEventQueuePush(s32 type);
+// The arguments of an event. Which of them count depends on its type.
+typedef struct {
+    s16 target;
+    s16 pad02;
+    SVECTOR pos;    // EFFECT_MODEL_START: where the model of the effect begins
+    u_long* buffer; // LOAD_FILE: where the file goes
+    union {
+        s16 hit;  // TARGET_SEQUENCE: which of the hits it is
+        s16 rotY; // EFFECT_MODEL_START
+        s16 file; // LOAD_FILE: index of the file
+    } u;
+    s16 pad12;
+} BattleEvent;
+
+BattleEvent* BattleEventQueuePush(s32 type);
 // Runs `func` once per set bit in targetMask, frameStep frames apart.
 void MagicAnimationRegister(s32 targetMask, s32 callbackArg, s32 frameStep, void (*func)(s32, s32));
 s32 BattlePositionToStereoPan(SVECTOR* sv);

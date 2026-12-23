@@ -52,7 +52,7 @@ void MagicDrawCloud(void) {
 }
 
 // Two of the four beams leave smoke at their far end while they swing.
-// Declared to return a value, but never does.
+// Declared to return a value, but never does; as a void function it does not match.
 s32 MagicDrawBeam(void) {
     MATRIX matrix;
     MATRIX unused; // the original reserves this space
@@ -126,7 +126,7 @@ void MagicUpdatePath(void) {
     MagicFrogEffect* child;
     s16 distance;
     s16 i;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
@@ -175,12 +175,12 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == CHANGE_FRAME) {
         if ((g_BattleReflectTargetMask >> effect->target) & 1) {
-            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_REFLECT);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_REFLECT);
         } else if ((g_BattleHitTargetMask >> effect->target) & 1) {
-            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
-            event->hit = 0;
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
+            event->u.hit = 0;
         } else {
-            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
         }
         event->target = effect->target;
     }

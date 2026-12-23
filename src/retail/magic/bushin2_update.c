@@ -2,7 +2,7 @@
 #include "bushin2.h"
 #include "weapon_model.h"
 
-#define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
+#define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
 
 #define ROUNDS_START 42
 #define TABLE_SIZE 16
@@ -48,7 +48,8 @@ void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fad
 
 // Shines below the caster and sends out rays in random directions.
 void MagicDrawBurst(void) {
-    MATRIX unused[2]; // the original reserves this space
+    MATRIX local; // unused, like `view`: left over, MagicDrawBushinBeam in bushin2_rings.c has them for its model
+    MATRIX view;
     SVECTOR pos;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* ray;
@@ -122,7 +123,7 @@ void MagicUpdateBushin(void) {
     s32 flag;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* child;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s16 distance; // or an angle, or a size
     s16 count;
     s16 i;
@@ -216,9 +217,9 @@ void MagicUpdateBushin(void) {
         MagicSpawnBushinSparks(&offset, 200, -100, 4);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
-        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = g_MagicTarget;
-        event->hit = g_MagicRound;
+        event->u.hit = g_MagicRound;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnHitSprites)];
         child->target = g_MagicTarget;
         child->scale = g_MagicHitScales[g_MagicRound];

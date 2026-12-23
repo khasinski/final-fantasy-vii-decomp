@@ -36,8 +36,9 @@ extern u32 g_SubMineFaces[MINE_FACES];
 extern u32 g_SubMineColors[MINE_FACES];
 extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 
-// NONMATCHING: only registers differ (19 lines, same size, the same in JP at 0xad44): the original leaves $12 free in
-// the loop over the mines, and the place of a mine and the map go one register higher.
+// NONMATCHING: SubDrawMines, 1396 bytes, open in all 8 versions: 0xb518 in USA and JP_INT, 0xb52c in the five PAL
+// versions, 0xad44 in JP. In each of them 19 instructions differ, only in their registers: the original leaves $12 free
+// in the loop over the mines, and the place of a mine and the map go one register higher.
 // Ruled out:
 // - The macros of inline_o.h: they change $12 to $15, and the original keeps the place of the mine in $13 to $15
 //   over gte_rtpt. SubDrawModel keeps a value in $12 over the asm for mtc2, mfc2, the flags, nclip and avsz3, so
@@ -56,6 +57,19 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 //   to the map or to the corner; the variables of a face declared further outside; the faces as an inline function.
 //   The registers stay the same, or the code gets another length.
 // - $12 kept free in the whole file: this function matches, but SubDrawTrails and SubDrawModel, its neighbours, do not.
+// - The original has no frame: no instruction names $sp, so there is no local on the stack to look for. A variable that
+//   is never set and gets no register costs a slot and "addiu sp", which the original does not have either.
+// - Why a variable without a value cannot be it (from the dumps of cc1 -da): combine can remove all instructions of a
+//   variable, and global still keeps a register free if the variable is live at the start of the loop. For that it must
+//   be read before it is set. But then its last set in the loop is live over the jump back and stays visible. Seen with
+//   s16 halves in a union or in bit fields, for each choice of the three corners, and in an inline function: one or two
+//   registers more are taken, and the packed corner is in one of them (best: one corner, y first, 12 lines; x first:
+//   13 lines and a frame of 8). A variable that is only read (an argument of an inline function, or the upper half
+//   of a mask) has too few uses: it comes after the place of the mine and gets no register.
+//   The numbers of global (weighted uses / length): prim 19 / 291, the place of the mine 13 / 203 to 209.
+// - The sisters show no other shape: SubDrawTrails and SubDrawModel also have a work area at 0x1F800000 and no local on
+//   the stack. The 8 bytes that SubDrawModel reserves come from an address that combine has removed (a pointer with
+//   two uses, no instruction left), not from a declared local.
 // An asm in the loop that names $12 as changed gives all bytes, but that is a guess and not used here. No macro of
 // include/psxsdk explains it: those of inline_c.h that change $12 also have it in their instructions (alone only in
 // gte_stflg and gte_stszotz), and those of inline_o.h change $13 to $15 too.
@@ -65,7 +79,16 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 // - possible, but no other function needs it: gte_sqr0, gte_readmac, gte_waitzeros, gte_ldir;
 // - possible, and used only here: gte_ldlight, gte_stsxy3_f3, gte_dpcl_b.
 // So seven macros are left, or a second form of one of the others, and the code of the module cannot tell which one it
-// was. With gte_sqr0 or gte_dpcl_b, JP and PAL match too.
+// was. With gte_sqr0, gte_dpcl_b or gte_ldlight, JP and PAL match too.
+// Correction to "no variable" and "no macro" above: code that cc1 removes only after it has given out the registers
+// leaves no instruction, but still keeps $12 free. All bytes match in all 8 versions with an unchanged macro of the SDK
+// in a branch that combine finds to be never taken:
+//     if ((flags & 0xFF) >> 8) { gte_stszotz(&work->pad3C); }    behind the light of a mine that explodes
+// and in USA with gte_stflg, or with plain C there that changes a variable without a value (four steps; two or eight
+// do not match). if (0) does nothing, because it goes away earlier. The original may have had such a dead check, but
+// nothing shows which or where. The branch would be made up only for the register, so it is not used in src.
+// In code that stays, gte_stflg, gte_stszotz and the gte_ReadGeomScreen and gte_FlipTRX of other SDK headers show their
+// own instructions (16 to 24 bytes too many).
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;
@@ -93,7 +116,7 @@ void SubDrawMines(void) {
         g_SubSonarDist = dist;
         work->waveDist = dist;
     }
-    work->code = 0x22000000;
+    work->code = 0x22000000; // POLY_F3, half transparent
     {
         u32* from = (u32*)g_SubMineCorners;
         u32* to = (u32*)work->corners;
@@ -166,7 +189,8 @@ void SubDrawMines(void) {
             g_SubMapCells[work->mine->pad].flags |= SUB_CELL_SONAR;
             dist = work->dist;
             range = work->range;
-            work->light = ((range - dist) << 12) / range * (work->waveWidth - (work->waveDist - dist)) / work->waveWidth;
+            work->light = ((range - dist) << 12) / range *
+                          (work->waveWidth - (work->waveDist - dist)) / work->waveWidth;
         }
 
         for (work->face = 0; work->face < MINE_FACES; work->face++) {
@@ -218,7 +242,7 @@ void SubDrawMines(void) {
                 if (depth < SUB_OT_LENGTH) {
                     u_long* entry = &work->ot[depth];
 
-                    prim[0] = SUB_ADDR(*entry) | 0x04000000;
+                    prim[0] = SUB_ADDR(*entry) | SUB_LENGTH(POLY_F3);
                     *entry = SUB_ADDR(prim);
                     prim += 5;
                     __asm__ volatile("swc2 $22,%0" : "=m"(prim[-4]));
