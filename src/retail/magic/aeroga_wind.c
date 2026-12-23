@@ -11,6 +11,7 @@ void MagicUpdateWind(void) {
     MagicWindEffect* spiral;
     s32 row;
     s16 height;
+    s32 jitter;
 
     MagicDrawStrips();
     if (g_BattlePaused) {
@@ -21,7 +22,9 @@ void MagicUpdateWind(void) {
         row = g_MagicSpiralHeights[effect->frame >> 1];
         height = row << 7;
         spiral->pos.vx = effect->target.vx;
-        spiral->pos.vy = effect->target.vy + height + rand() % 100 - 562;
+        jitter = rand();
+        spiral->pos.vy = effect->target.vy + height;
+        spiral->pos.vy = jitter % 100 + spiral->pos.vy - 562;
         spiral->pos.vz = effect->target.vz;
         spiral->radius = ((rsin(height * 2) * 600) >> 12) + 200;
         spiral->growth = ((rsin(height * 2) * 5) >> 12) + 5;
