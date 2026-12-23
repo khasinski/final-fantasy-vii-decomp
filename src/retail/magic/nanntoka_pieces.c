@@ -16,7 +16,7 @@ typedef struct {
     s16 h;
 } CopyPrim;
 
-// Keeps the picture of the battle beside the texture pages. Its right quarter does not fit there and goes below the
+// Keeps the picture of the screen beside the texture pages. Its right quarter does not fit there and goes below the
 // rest, in three parts.
 void MagicCopyScreen(s32 otz) {
     CopyPrim* prim = (CopyPrim*)g_MagicPrimBuffer;

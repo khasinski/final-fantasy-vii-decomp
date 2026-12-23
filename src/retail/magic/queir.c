@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queir.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 // Quake: rays rise from the ground, which cracks and breaks up under the targets.
 typedef struct {
@@ -10,10 +12,10 @@ typedef struct {
     s16 angle;
     s16 turn;
     s16 radius; // of a puff of dust: where its picture is
-    s16 growth; // of a ray: which model it uses; of a puff: its size
+    s16 growth; // of a ray: which model it uses, always the first; of a puff: its size
     s16 height; // of a puff: how fast it rises
     s16 rise;
-    s16 kind;
+    s16 kind; // of a ray: set, but nothing reads it
     s32 pad1C;
 } MagicQuakeEffect;
 
@@ -42,7 +44,7 @@ void MagicDrawDust(void) {
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);
     if (effect->frame >= 4) {
-        *(s32*)&g_MagicDust.r = 0x2E808080 - (effect->frame - 4) * 0x202020;
+        *(s32*)&g_MagicDust.r = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
     }
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -219,9 +221,9 @@ void MagicDrawFlash(void) {
     otz = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (s32*)&poly->x0, (s32*)&poly->x1,
                       (s32*)&poly->x2, (s32*)&poly->x3, &p, &flag);
     setPolyFT4(poly);
-    PRIM_WORD(poly->r0) = 0x2E808080;
-    poly->tpage = 0x2D;
-    poly->clut = 0x7888;
+    PRIM_WORD(poly->r0) = FT4_GREY_TRANS;
+    poly->tpage = TPAGE(0, 1, 832, 0);
+    poly->clut = getClut(128, 482);
     PRIM_HALF(poly->u0) = 0x8000;
     PRIM_HALF(poly->u1) = 0x8080;
     PRIM_HALF(poly->u2) = 0xFF00;
