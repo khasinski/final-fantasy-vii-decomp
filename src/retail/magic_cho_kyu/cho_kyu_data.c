@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect cho_kyu, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has cho_kyu_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -104,4 +103,3 @@ ModelRenderDesc g_MagicShot = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAG
 SpriteRenderDesc g_MagicShotGlow = {(SpriteAnim*)&s_CoreAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicShotRotation = {-0x400, 0, 0};
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-#endif

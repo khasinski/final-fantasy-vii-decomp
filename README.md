@@ -230,7 +230,8 @@ does not have, is compared as zero and not counted.
   preference. A variable is looked for where the matched code uses it, or next to its neighbours in the file. Names of
   other listed files help too, so a table that differs in retail can go to a file of its own. Pointers must agree with
   the addresses of the code. A pointer to a name that no matched code uses takes its address from the disc, which
-  proves nothing about the name. If no name leads to a section, its address can follow the file name.
+  proves nothing about the name. If no name leads to a section, its address can follow the file name. `JP=0x801C5724`
+  behind it is the address in the first Japanese release, where the code in front of the data has another size.
 - Files compiled with `-G` keep small variables in `.sdata`. The code reaches them through `$gp`, whose value comes
   from the start code of the executable. A variable with several possible places is left out, and the address after a
   file name does not apply to `.sdata`.
@@ -296,6 +297,14 @@ files and 2.7.2 for others.
 
 On arm64 Macs both old compilers crash while they print a warning or an error, so a broken file can show up as a
 crash of `cc1`. Look above the crash for the line number.
+
+Some releases were built with other settings. A second line with their names, separated by commas, replaces all options
+for them:
+
+```c
+//! PSYQ=4.0 CC1=2.7.2 UNROLL=true
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true
+```
 
 Things to know when changing code that must stay identical:
 

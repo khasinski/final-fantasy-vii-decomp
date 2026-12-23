@@ -76,7 +76,7 @@ fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare fullcare_start
 gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground gaisei_find_vertices
 gaishu dispatch_data flip gaishu gaishu_start gaishu_glow
-garyu dispatch_pair_data garyu_tornado garyu garyu_start garyu263 garyu_start263 garyu_tornado263 select_garyu
+garyu dispatch_pair_data garyu_tornado garyu garyu_start select_garyu
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
 geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_start sequence_geki
@@ -113,7 +113,7 @@ hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
 hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail hyper_shell
-ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet ifleet33
+ifleet camera dispatch_data duration ease script_ifleet sprite ifleet
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi
 jaki dispatch_data follow jaki jaki_start
@@ -220,7 +220,7 @@ shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_updat
 shield fist_launch_shield fist_shield fist_start flip fist_update_shield
 shinra dispatch_data flip_8000 shinra
 shower dispatch flip launch sequence_shower shower shower_start
-siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva siva33 siva_forces33 siva_particles33 siva_line siva_release
+siva camera dispatch_data duration ease script_siva sprite siva_models siva_forces siva_particles siva_snow siva siva_line siva_release
 sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail sldfang_segment sldfang_claw
 slipl dispatch select slipl slipl_start
 slow dispatch flip_large slow slow_start

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect gas, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has gas_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
 
@@ -59,4 +58,3 @@ s32* g_MagicFireballModels[] = {
     g_GasFireballModel1, g_GasFireballModel2, g_GasFireballModel3, g_GasFireballModel4, g_GasFireballModel5,
     g_GasFireballModel6, g_GasFireballModel7, g_GasFireballModel8,
 };
-#endif

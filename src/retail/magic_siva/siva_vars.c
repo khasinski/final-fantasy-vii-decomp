@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors and settings of the effect siva.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has siva_vars_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/siva.h"
@@ -125,4 +124,3 @@ SVECTOR g_MagicBurstRotation = {-0x200, 0, 0};
 RotationWork* g_MagicBurstsWork = (RotationWork*)getScratchAddr(0);
 SVECTOR g_MagicFingerOffset = {0, 0, -0x400};
 MATRIX* g_MagicFingerWork = (MATRIX*)getScratchAddr(0);
-#endif

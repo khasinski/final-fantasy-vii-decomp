@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect koudan1, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has koudan1_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -65,4 +64,3 @@ ModelRenderDesc g_MagicHitRing = {
     g_Koudan1HitRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicHitRingRotation = {-0x400, 0, 0};
-#endif

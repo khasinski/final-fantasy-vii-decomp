@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect kaen2, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has kaen2_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
 
@@ -61,4 +60,3 @@ s32* g_MagicBallModels[8] = {
     g_Kaen2BallModel1, g_Kaen2BallModel2, g_Kaen2BallModel3, g_Kaen2BallModel4, g_Kaen2BallModel5, g_Kaen2BallModel6,
     g_Kaen2BallModel7, g_Kaen2BallModel8,
 };
-#endif

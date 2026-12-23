@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect re_do.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has re_do_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 768, 0)
@@ -59,4 +58,3 @@ VECTOR g_MagicVolleyScale = {0x3000, 0x3000, 0x3000};
 ModelRenderDesc g_MagicVolleyModel = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicVolleyGlow = {(SpriteAnim*)&s_GlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicVolleyRotation = {-0x400, 0, 0};
-#endif

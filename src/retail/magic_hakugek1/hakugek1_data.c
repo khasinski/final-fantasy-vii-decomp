@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect hakugek1, after its pictures and models.
 // hakugek2 has the same.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has hakugek1_data_jp.c
 #include "../magic/effect_data.h"
 
 #ifndef MODEL // hakugek2 has models of its own
@@ -55,4 +54,3 @@ ModelRenderDesc g_MagicRing = {
 };
 ModelRenderDesc g_MagicBurst = {0, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicRingWidths[5] = {0x600, 0xA00, 0xD00, 0xF00, 0x1000};
-#endif

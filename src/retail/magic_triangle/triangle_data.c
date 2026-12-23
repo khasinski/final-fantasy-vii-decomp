@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect triangle.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has triangle_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -115,4 +114,3 @@ ModelRenderDesc g_MagicRing = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAGE(
 s32* g_MagicRingModels[4] = {g_TriangleRingModel, g_TriangleRingModel2, g_TriangleRingModel3, g_TriangleRingModel4};
 SpriteRenderDesc g_MagicFlash = {(SpriteAnim*)&s_FlashAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBoltDirections[12] = {2, 8, 5, 0, 3, 10, 1, 4, 6, 11, 7, 9};
-#endif

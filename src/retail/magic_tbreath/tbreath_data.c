@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect tbreath.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has tbreath_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/tbreath.h"
 
@@ -171,4 +170,3 @@ SpriteRenderDesc g_MagicPebble = {(SpriteAnim*)&s_PebbleAnim, {128, 128, 128, SP
 ModelRenderDesc g_MagicBlast = {
     g_MagicBlastDome, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
-#endif

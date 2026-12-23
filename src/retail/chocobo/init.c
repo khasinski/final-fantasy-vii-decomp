@@ -1,4 +1,6 @@
 //! PSYQ=4.0 CC1=2.7.2
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP_INT,PAL_FR,PAL_DE,PAL_ES: PSYQ=4.0 CC1=2.7.2 O=0
 
 #include <libetc.h>
 #include "chocobo_retail.h"

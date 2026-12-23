@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect jibaku2, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has jibaku2_data_jp.c
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
 
@@ -101,4 +100,3 @@ SpriteRenderDesc g_MagicRay = {(SpriteAnim*)&s_RayAnim, {128, 128, 128, SPRITE_P
 ModelRenderDesc g_MagicShockwave = {
     g_Jibaku2ShockwaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
-#endif

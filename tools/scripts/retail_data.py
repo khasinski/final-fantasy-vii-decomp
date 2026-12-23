@@ -16,17 +16,26 @@ import subprocess
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
-from extract_assets import layout_of
+from extract_assets import in_version, layout_of
 
 CONFIG = Path("configs/retail")
 SECTIONS = (".rodata", ".data", ".sdata")
 
 
-def listed(name):
-    """Sources of a list, some with an address."""
-    lines = (CONFIG / name).read_text().splitlines()
-    rows = [line.split() for line in lines if line.strip() and line[0] != "#"]
-    return {Path(source): int(*(at or ["0"]), 16) for source, *at in rows}
+def listed(name, version=""):
+    """Sources of a list with their address in a release, or 0. JP=0x... replaces the common one there."""
+    found = {}
+    for line in (CONFIG / name).read_text().splitlines():
+        if not line.strip() or line[0] == "#":
+            continue
+        source, *places = line.split()
+        address = "0"
+        for place in places:
+            versions, _, value = place.rpartition("=")
+            if not versions or in_version(versions, version):
+                address = value
+        found[Path(source)] = int(address, 16)
+    return found
 
 
 def code_references(elf, section):
@@ -525,7 +534,7 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
     modules = manifest["modules"]
     symbols = {}
     rows = []
-    sources = listed("data.txt") if discover else dict.fromkeys(map(Path, saved), 0)
+    sources = listed("data.txt", version) if discover else dict.fromkeys(map(Path, saved), 0)
     sources = {src: at for src, at in sources.items() if module_for(src) in ranges}
     objects = {}
     for src in sources:
