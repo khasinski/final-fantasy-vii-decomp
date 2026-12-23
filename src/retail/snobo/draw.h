@@ -32,11 +32,9 @@ typedef struct {
     /* 0x084 */ MATRIX camera;
     /* 0x0A4 */ u32 colors[SNOW_TILE_VERTS];
     /* 0x168 */ u32 stitchColors[2 * SNOW_ROW - 1];
-    /* 0x19C */ u32 sxy[SNOW_TILE_VERTS];
-    /* 0x260 */ u8 pad260[8];
+    /* 0x19C */ u32 sxy[SNOW_TILE_VERTS + 2]; // the first tile is projected in whole triples
     /* 0x268 */ u32 stitchSxy[2 * SNOW_ROW - 1];
-    /* 0x29C */ u32 sz[SNOW_TILE_VERTS];
-    /* 0x360 */ u8 pad360[8];
+    /* 0x29C */ u32 sz[SNOW_TILE_VERTS + 2];
     /* 0x368 */ u32 stitchSz[2 * SNOW_ROW - 1];
     /* 0x39C */ u_long* ot;
     /* 0x3A0 */ u_long* prim;
