@@ -1,6 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dynamite.h"
 
+#define HELD_FRAMES 53
+#define LIGHT_FRAME 25 // of the held stick: its fuse burns from here on
+#define FUSE_SPARKS 10
+#define HAND_BONE(slot) g_BattleModels[slot].boneIndices[6]
+
 extern SVECTOR g_MagicFuseEnd; // of the stick
 extern SVECTOR g_MagicSparkOffset;
 extern SVECTOR g_MagicStickRotation;
@@ -9,7 +14,7 @@ extern ModelRenderDesc g_MagicStick;
 extern VECTOR g_MagicHeldStickScale;
 extern ModelRenderDesc g_MagicHeldStick;
 
-// Ten sparks at the burning end of the fuse, each a line and a dot in random directions.
+// Sparks at the burning end of the fuse, each a line and a dot in random directions.
 void MagicDrawFuse(SVECTOR* pos, SVECTOR* rotation, s16 heading) {
     SVECTOR angles;
     SVECTOR base;
@@ -30,7 +35,7 @@ void MagicDrawFuse(SVECTOR* pos, SVECTOR* rotation, s16 heading) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTransSV(&g_MagicFuseEnd, &base, &flag);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < FUSE_SPARKS; i++) {
         angles.vx = rand() % 4096;
         angles.vy = rand() % 4096;
         angles.vz = 0;
@@ -105,13 +110,13 @@ void MagicDrawStick(void) {
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->velocity.vy += 20;
-        if (++effect->frame == 20) {
+        if (++effect->frame == THROW_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// The stick in the hand of the caster. Its fuse burns from frame 25.
+// The stick in the hand of the caster.
 void MagicDrawHeldStick(void) {
     MATRIX unused; // the original reserves this space
     MATRIX matrix;
@@ -123,10 +128,10 @@ void MagicDrawHeldStick(void) {
     MagicBombEffect* effect = CURRENT_EFFECT;
     s16 heading;
 
-    BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[6], &pos);
-    rotation.vx = g_BattleModels[effect->caster].boneTransforms[g_BattleModels[effect->caster].boneIndices[6]].rot.vx;
-    rotation.vy = g_BattleModels[effect->caster].boneTransforms[g_BattleModels[effect->caster].boneIndices[6]].rot.vy;
-    rotation.vz = g_BattleModels[effect->caster].boneTransforms[g_BattleModels[effect->caster].boneIndices[6]].rot.vz;
+    BattleGetPartPosition(effect->caster, HAND_BONE(effect->caster), &pos);
+    rotation.vx = g_BattleModels[effect->caster].boneTransforms[HAND_BONE(effect->caster)].rot.vx;
+    rotation.vy = g_BattleModels[effect->caster].boneTransforms[HAND_BONE(effect->caster)].rot.vy;
+    rotation.vz = g_BattleModels[effect->caster].boneTransforms[HAND_BONE(effect->caster)].rot.vz;
     heading = g_BattleModels[effect->caster].rootRot.vy;
     RotMatrix(&rotation, &matrix);
     RotMatrixY(heading, &matrix);
@@ -152,13 +157,13 @@ void MagicDrawHeldStick(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeldStick, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 25) {
+    if (effect->frame >= LIGHT_FRAME) {
         SVECTOR unused2[2]; // the original reserves this space
 
         MagicDrawFuse(&pos, &rotation, heading);
     }
     if (!g_BattlePaused) {
-        if (++effect->frame == 53) {
+        if (++effect->frame == HELD_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

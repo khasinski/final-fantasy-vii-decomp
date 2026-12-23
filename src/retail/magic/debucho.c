@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// The summoned fat chocobo falls from the sky: first its shadow grows on the ground, then it drops, with a flash, a shock wave
-// and dust, and the landing shakes the camera. It fades away before the targets are hit.
+// The summoned fat chocobo falls from the sky: first its shadow grows on the ground, then it drops, with a flash, a
+// shock wave and dust, and the landing shakes the camera. It fades away before the targets are hit.
 #define EFFECT_MODEL 3
 
 // The phases of the attack, which begins one frame late.
