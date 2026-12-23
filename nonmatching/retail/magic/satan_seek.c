@@ -1,4 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
+// satan 0x4454, one instruction in another place and one more: the original stores the distance first and then sets a0
+// and a1, so a basic block ends at that store until the last jump pass. The load of the speed uses the same register as
+// the distance and otherwise pulls the store down to it. An empty loop after the store is no answer: then the load of
+// the speed comes before a0. Tried without success: the distance stored in each branch (the scheduler moves the store
+// above the change of the flags), separate variables, inline functions with and without a result, early exits.
 #include "../../../src/retail/magic/satan.h"
 
 extern s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
