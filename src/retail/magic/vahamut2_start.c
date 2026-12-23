@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut2.h"
 
-#define SUMMON 3
 #define DRAGON_FILE_SKY 5
 #define DRAGON_FILE_BEAM 6
 

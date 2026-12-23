@@ -2,29 +2,22 @@
 #include "titan_lift.h"
 #include "titan.h"
 
-typedef struct {
-    s16 pad[2];
-    SVECTOR pos;
-    s16 padC[2];
-    s16 direction;
-} MagicSummonEvent;
-
 extern s32 g_MagicPos[3];
 extern SVECTOR g_MagicAngles;
 extern s32 g_MagicHitTargets;
-extern RECT g_MagicScreen;
-extern SVECTOR g_MagicFlashStart;
-extern SVECTOR g_MagicFlashEnd;
+extern RECT g_MagicGroundRect;
+extern SVECTOR g_MagicFirstGround;
+extern SVECTOR g_MagicSecondGround;
 
 void MagicDrawRing(void);
 void MagicTurnGround(void);
 void MagicSetShake(s32 height, s32 decay);
-void MagicDrawFlash(SVECTOR* pos, RECT* area);
+void MagicRenderGround(SVECTOR* pos, RECT* area);
 
 void MagicUpdateSequence(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     MagicSpriteEffect* added;
-    MagicSummonEvent* event;
+    EffectModelStartEvent* event;
     s32 frame;
     s32 i;
 
@@ -32,7 +25,7 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < 4) {
             if (frame == 3) {
-                MagicDrawFlash(&g_MagicFlashStart, &g_MagicScreen);
+                MagicRenderGround(&g_MagicFirstGround, &g_MagicGroundRect);
             }
         } else if ((frame -= 4) < 15) {
             if (frame == 0) {
@@ -45,11 +38,11 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 15) < 25) {
             if (frame == 0) {
-                event = (MagicSummonEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                event->pos.vx = g_MagicPos[0];
-                event->pos.vy = 0;
-                event->pos.vz = g_MagicPos[2];
-                event->direction = g_MagicAngles.vy ^ 0x800;
+                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event->Pos.vx = g_MagicPos[0];
+                event->Pos.vy = 0;
+                event->Pos.vz = g_MagicPos[2];
+                event->RotY = g_MagicAngles.vy ^ 0x800;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14C, 0x14D, 0x14E);
             }
         } else if ((frame -= 25) < 20) {
@@ -60,7 +53,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 15) < 10) {
         } else if ((frame -= 10) < 10) {
             if (frame == 9) {
-                MagicDrawFlash(&g_MagicFlashEnd, &g_MagicScreen);
+                MagicRenderGround(&g_MagicSecondGround, &g_MagicGroundRect);
             }
         } else if ((frame -= 10) < 30) {
             if (frame == 0) {
@@ -91,7 +84,7 @@ void MagicUpdateSequence(void) {
                 MagicSetShake(100, 6);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x152, 0x153, 0x154);
             }
-        } else if ((frame -= 20) < 20) {
+        } else if ((frame -= 20) < 20) { // five frames later than the act before ends
             if (frame == 0) {
                 for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                     if ((g_MagicHitTargets >> i) & 1) {

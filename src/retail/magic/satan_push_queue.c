@@ -10,7 +10,7 @@ void MagicPushQueue(SatanQueue* queue, SVECTOR* item) {
     queue->items[head++] = item;
     count++;
     if (count >= SATAN_TRAIL_LENGTH) {
-        count = 8;
+        count = SATAN_TRAIL_LENGTH;
     }
     if (head >= SATAN_TRAIL_LENGTH) {
         head = 0;

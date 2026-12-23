@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 
-#define SUMMON g_BattleModels[SUMMON_ACTOR]
+#define SUMMON g_BattleModels[EFFECT_MODEL_SLOT]
 #define OT_LENGTH 0x1000
 
 extern TuponEffect g_BattleEffectSlots[];

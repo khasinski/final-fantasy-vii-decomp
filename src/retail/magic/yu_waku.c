@@ -7,7 +7,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: where the target is
-    s16 heading;
+    s16 heading; // set, but never read
     s16 angle; // of the small ones: the kind
     s16 scale;
     s16 swing;

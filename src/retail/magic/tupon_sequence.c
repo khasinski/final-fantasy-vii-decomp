@@ -153,14 +153,14 @@ void MagicUpdateSequence(void) {
     }
 }
 
-void MagicStart(s32 targets, s32 target) {
+void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
     s32 i;
 
     BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &center);
-    if (center.vz < g_BattleModels[target].rootTrans.vz) {
+    if (center.vz < g_BattleModels[caster].rootTrans.vz) {
         g_MagicAngles.vy = 0x800;
         g_MagicPlace.t[2] = center.vz + SUMMON_DISTANCE;
     } else {
@@ -177,7 +177,7 @@ void MagicStart(s32 targets, s32 target) {
     } else {
         g_MagicCameraVars[0] = 0;
     }
-    MagicSpawnCamera(g_MagicCameraScript, &g_MagicPlace, target);
+    MagicSpawnCamera(g_MagicCameraScript, &g_MagicPlace, caster);
     BattleEffectRegister(MagicUpdateSequence);
     g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

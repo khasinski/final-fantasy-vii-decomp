@@ -3,7 +3,6 @@
 
 #define JUMPERS 0x60 // the two that attack together
 #define JUMP_START 5000
-#define ACTOR_AWAY 4
 
 extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneAngles;
@@ -21,7 +20,7 @@ void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // The shadow of a unit: all its bones pressed on the ground.
-void* MagicAddActor(s32 actor, u_long* ot, s32 shift, void* prim) {
+void* MagicAddActorShadow(s32 actor, u_long* ot, s32 shift, void* prim) {
     BattleModel* model = &g_BattleModels[actor];
     ModelRenderDesc desc;
     MATRIX matrix;
@@ -73,7 +72,7 @@ void MagicDrawLanding(void) {
         if (effect->frame < 15) {
             g_BattleModels[effect->startFrame].rootTrans.vy -= JUMP_START / 15;
             if (effect->frame == 14) {
-                g_BattleModels[effect->startFrame].specialFlags &= ~ACTOR_AWAY;
+                g_BattleModels[effect->startFrame].specialFlags &= ~BATTLE_MODEL_HIDDEN;
                 g_BattleModels[effect->startFrame].rootTrans.vy = 0;
             }
             g_MagicLandingDust += 256;
@@ -83,7 +82,7 @@ void MagicDrawLanding(void) {
         }
         effect->frame++;
     }
-    g_BattlePrim = MagicAddActor(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddActorShadow(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
 }
 
 void MagicDrawLeaving(void) {
@@ -91,7 +90,7 @@ void MagicDrawLeaving(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            g_BattleModels[effect->startFrame].specialFlags |= ACTOR_AWAY;
+            g_BattleModels[effect->startFrame].specialFlags |= BATTLE_MODEL_HIDDEN;
             effect->frame++;
             return;
         }
@@ -104,7 +103,7 @@ void MagicDrawLeaving(void) {
         }
         effect->frame++;
     }
-    g_BattlePrim = MagicAddActor(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddActorShadow(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
 }
 
 void MagicStartLanding(s32 target, s32 arg) {

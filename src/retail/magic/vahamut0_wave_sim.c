@@ -31,7 +31,6 @@ extern CVECTOR g_MagicWaveBaseColor;
 extern s32 g_MagicWaveBuffer;
 extern Vahamut0WaveWork* g_MagicWaveWork;
 
-// Lays the disc out flat, after the slots of the sub effects.
 // Lays out the flat rings and both primitives of every cell, behind the slots of the sub pool.
 void MagicBuildWave(void) {
     s32 i;

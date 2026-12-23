@@ -2,8 +2,6 @@
 #include "sldfang_slash.h"
 
 #define CLAWS 3
-#define HAND_BONE 10
-#define CLAW_HEIGHT -380
 #define WIDEST_DUST 1900
 
 extern void* g_MagicPageTask;

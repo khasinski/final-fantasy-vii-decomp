@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan.h"
 
-// Five sparks in a ring around the summon.
+// Five sparks in a ring around the middle of the pit.
 void MagicAddSparks(void) {
     VECTOR* world = (VECTOR*)0x1F800300;
     long* flag = (long*)0x1F800310;

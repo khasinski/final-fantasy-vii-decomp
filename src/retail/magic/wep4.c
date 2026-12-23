@@ -2,7 +2,6 @@
 #include "wep4.h"
 #include <psxsdk/inline_c.h>
 
-#define ROCK_KINDS 3
 
 // The ground sprays dust and light, breaks open and throws rocks and the targets up.
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];

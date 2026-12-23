@@ -93,18 +93,18 @@ void MagicUpdateSomersault(void) {
         added->hit.scale = ((rand() % 2048 + 0x1000) * i) >> 12;
         added->hit.palette = 1;
         BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattlePositionToStereoPan(&effect->pos), 0x125, 0xE7);
-        if (effect->frame == 12) {
-            added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSparks)];
-            added->sparks.pos = effect->pos;
-            added->sparks.size = 50;
-            added->sparks.speed = 140;
-            added->sparks.spawnFrames = 3;
-            added->sparks.spawnCount = 20;
-            added->sparks.duration = 8;
-            added->sparks.sparkDuration = 5;
-            for (i = 0; i < SPARK_COUNT; i++) {
-                SPARKS[i].active = 0;
-            }
+    }
+    if (effect->frame == 12) {
+        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSparks)];
+        added->sparks.pos = effect->pos;
+        added->sparks.size = 50;
+        added->sparks.speed = 140;
+        added->sparks.spawnFrames = 3;
+        added->sparks.spawnCount = 20;
+        added->sparks.duration = 8;
+        added->sparks.sparkDuration = 5;
+        for (i = 0; i < SPARK_COUNT; i++) {
+            SPARKS[i].active = 0;
         }
     }
     if (effect->frame == 12 || effect->frame == 13) {

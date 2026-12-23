@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-#define SUMMON 3
 #define FIRST_ENEMY 4
 
 // Files of this effect that are loaded over the first one while it runs.
@@ -95,7 +94,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
                 for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
-                    g_BattleModels[i].specialFlags |= 2;
+                    g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
                 }
             }
             if (frame == 0) {
@@ -251,7 +250,7 @@ void MagicUpdateSequence(void) {
 // Bahamut flies away in a curve, waits above the clouds for the shot and is seen once more.
 void MagicMoveSummon(void) {
     Vahamut0Sequence* effect = (Vahamut0Sequence*)CURRENT_EFFECT;
-    BattleModel* model = &g_BattleModels[SUMMON];
+    BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
     EffectModelStartEvent* event;
     s32 frame;
     s32 flight;
@@ -269,7 +268,7 @@ void MagicMoveSummon(void) {
                 event->Pos.vy = g_MagicSummonWork->angles.vy + g_MagicPlace.t[1];
                 event->Pos.vz = g_MagicSummonWork->angles.vz + g_MagicPlace.t[2];
                 event->RotY = g_MagicPlaceAngle.vy;
-                g_BattleModels[SUMMON].scale = 0x10;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x10;
             }
             g_MagicSummonWork->angles.vx = g_MagicSummonWork->angles.vz = 0;
             g_MagicSummonWork->angles.vy = 0x1000;
@@ -284,21 +283,21 @@ void MagicMoveSummon(void) {
                 g_MagicSummonPos.vz += g_MagicSummonWork->angles.vz;
             }
             t = (frame << 12) / 25;
-            g_BattleModels[SUMMON].scale = ((t * 0x1F0) >> 12) + 0x10;
+            g_BattleModels[EFFECT_MODEL_SLOT].scale = ((t * 0x1F0) >> 12) + 0x10;
         } else if ((frame -= 25) < 55) {
             flight = frame;
             if (frame == 0) {
-                g_BattleModels[SUMMON].scale = 0x200;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
             }
             if (frame < 15) {
                 MagicEaseCamera((frame << 12) / 15, -0x1FF);
             } else if ((frame -= 15) < 20) {
                 t = (frame << 12) / 20;
-                g_BattleModels[SUMMON].rootRot.vy = g_MagicPlaceAngle.vy + (-(t * 0x800) >> 12);
+                g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy = g_MagicPlaceAngle.vy + (-(t * 0x800) >> 12);
             } else {
                 frame -= 20;
                 MagicEaseCamera((frame << 12) / 20, 0x1FF);
-                g_BattleModels[SUMMON].rootRot.vy = g_MagicPlaceAngle.vy - 0x800;
+                g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy = g_MagicPlaceAngle.vy - 0x800;
             }
             g_MagicSummonWork->angles.vx = g_MagicSummonWork->angles.vz = 0;
             g_MagicSummonWork->angles.vy = model->rootRot.vy - g_MagicPlaceAngle.vy;
@@ -316,30 +315,30 @@ void MagicMoveSummon(void) {
                 g_MagicSummonPos.vx = 0;
                 g_MagicSummonPos.vy = -9750;
                 g_MagicSummonPos.vz = -10500;
-                g_BattleModels[SUMMON].scale = 0x1000;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
             }
         } else if ((frame -= 50) < 120) {
             if (frame == 0) {
-                g_BattleModels[SUMMON].colorR = 0xFF;
-                g_BattleModels[SUMMON].colorG = 0xFF;
-                g_BattleModels[SUMMON].colorB = 0xFF;
-                g_BattleModels[SUMMON].scale = 0x200;
+                g_BattleModels[EFFECT_MODEL_SLOT].colorR = 0xFF;
+                g_BattleModels[EFFECT_MODEL_SLOT].colorG = 0xFF;
+                g_BattleModels[EFFECT_MODEL_SLOT].colorB = 0xFF;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
             }
-            g_BattleModels[SUMMON].blendAlpha = (((rsin((frame << 12) / 8) + 0x1000) / 2) * 0x400) >> 12;
+            g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = (((rsin((frame << 12) / 8) + 0x1000) / 2) * 0x400) >> 12;
             if (frame == 45) {
-                g_BattleModels[SUMMON].scale = 0x1000;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
             }
         } else if ((frame -= 120) < 15) {
             if (frame == 0) {
-                g_BattleModels[SUMMON].blendAlpha = 0;
+                g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = 0;
             }
         } else if ((frame -= 15) < 35) {
             if (frame == 0) {
                 g_MagicSummonPos.vx = 0;
                 g_MagicSummonPos.vy = -10050;
                 g_MagicSummonPos.vz = -10650;
-                g_BattleModels[SUMMON].rootRot.vx = 0x180;
-                g_BattleModels[SUMMON].scale = 0x200;
+                g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vx = 0x180;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
             }
             if (frame == 34) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

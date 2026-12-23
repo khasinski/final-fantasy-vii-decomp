@@ -5,7 +5,6 @@
 
 // The attack turns the battlefield upside down: whatever comes loose drops away from the ground, towards this height.
 #define SKY_HEIGHT -20000
-#define SUMMON_ACTOR EFFECT_MODEL_SLOT
 #define SUMMON_DISTANCE 7000 // from the summon to the centre of its targets
 
 // Entry of the effect's own list of 300 particles.

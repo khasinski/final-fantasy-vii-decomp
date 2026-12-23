@@ -20,7 +20,7 @@ void MagicAimPieces(void);
 void MagicUpdateSequence(void);
 void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
-void MagicInit(s32 targets, s32 target) {
+void MagicInit(s32 targets, s32 caster) {
     SVECTOR center;
     MATRIX unused[2];
     s32 i;
@@ -31,7 +31,7 @@ void MagicInit(s32 targets, s32 target) {
     g_MagicPos.vx = g_MagicPos.vy = 0;
     g_MagicHitTargets = targets;
     BattleEntityGetCenter(targets, &center);
-    if (center.vz < g_BattleModels[target].rootTrans.vz) {
+    if (center.vz < g_BattleModels[caster].rootTrans.vz) {
         g_MagicPos.vz = center.vz + SUMMON_DISTANCE;
         g_MagicAngles.vy = 0x800;
     } else {
@@ -56,9 +56,9 @@ void MagicInit(s32 targets, s32 target) {
         }
     }
     if (rand() & 0x100) {
-        MagicSpawnCamera(g_MagicCameraScriptA, &g_MagicView, target);
+        MagicSpawnCamera(g_MagicCameraScriptA, &g_MagicView, caster);
     } else {
-        MagicSpawnCamera(g_MagicCameraScriptB, &g_MagicView, target);
+        MagicSpawnCamera(g_MagicCameraScriptB, &g_MagicView, caster);
     }
     g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
     // Left from a debugging print.

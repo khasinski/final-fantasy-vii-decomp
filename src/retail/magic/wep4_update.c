@@ -2,7 +2,6 @@
 #include "wep4.h"
 
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
-#define ROCK_KINDS 3
 
 extern s32 g_MagicRockSizes[ROCK_KINDS];  // of the models
 extern s32 g_MagicRockScales[ROCK_KINDS]; // as they should look

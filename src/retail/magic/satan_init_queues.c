@@ -5,9 +5,9 @@ void MagicInitSatanQueues(void) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < SATAN_SPIRITS; i++) {
         g_MagicQueues[i].head = g_MagicQueues[i].tail = g_MagicQueues[i].count = 0;
-        for (j = 0; j < 8; j++) {
+        for (j = 0; j < SATAN_TRAIL_LENGTH; j++) {
             g_MagicQueues[i].items[j] = 0;
         }
     }

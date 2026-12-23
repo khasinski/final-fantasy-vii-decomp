@@ -131,7 +131,7 @@ void MagicUpdateScene(void) {
 // The dragon comes down, rises a little and stays until it leaves.
 void MagicMoveSummon(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
-    BattleModel* model = &g_BattleModels[SUMMON];
+    BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
     EffectModelStartEvent* event;
     s32 frame;
     s32 t;
@@ -148,7 +148,7 @@ void MagicMoveSummon(void) {
                 event->Pos.vy = g_MagicSummonWork->vy + g_MagicPlace.t[1];
                 event->Pos.vz = g_MagicSummonWork->vz + g_MagicPlace.t[2];
                 event->RotY = g_MagicPlaceAngle.vy + 0x800;
-                g_BattleModels[SUMMON].scale = 0xC00;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0xC00;
             }
             t = MagicEaseCamera((frame << 12) / 60, 0x280);
             g_MagicSummonPos.vy = (t * 23500 >> 12) - 27500;

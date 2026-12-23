@@ -23,7 +23,7 @@ void MagicFlipWorld(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            g_MagicSummonStart = g_BattleModels[SUMMON_ACTOR].rootTrans;
+            g_MagicSummonStart = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans;
         }
         frame = effect->frame;
         if (frame < 10) {
@@ -49,8 +49,8 @@ void MagicFlipWorld(void) {
             }
         }
     }
-    if (g_BattleModels[SUMMON_ACTOR].pCameraMatrix == &g_BattleWorldView.m) {
-        g_BattleModels[SUMMON_ACTOR].rootRot.vx = g_MagicFlipWork->rot.vx = -g_BattleWorldView.rot.vx;
+    if (g_BattleModels[EFFECT_MODEL_SLOT].pCameraMatrix == &g_BattleWorldView.m) {
+        g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vx = g_MagicFlipWork->rot.vx = -g_BattleWorldView.rot.vx;
         g_MagicFlipWork->rot.vy = g_MagicFlipWork->rot.vz = 0;
         RotMatrixYXZ(&g_MagicFlipWork->rot, &g_MagicFlipWork->mat);
         SetRotMatrix(&g_MagicFlipWork->mat);
@@ -59,9 +59,9 @@ void MagicFlipWorld(void) {
         g_MagicFlipWork->rot.vz = g_MagicSummonStart.vz - g_BattleCameraTarget.vz;
         // turns the position itself, not the distance from the camera target worked out above
         ApplyRotMatrix(&g_MagicSummonStart, &g_MagicFlipWork->moved);
-        g_BattleModels[SUMMON_ACTOR].rootTrans.vx = g_BattleCameraTarget.vx + g_MagicFlipWork->moved.vx;
-        g_BattleModels[SUMMON_ACTOR].rootTrans.vy = g_BattleCameraTarget.vy + g_MagicFlipWork->moved.vy;
-        g_BattleModels[SUMMON_ACTOR].rootTrans.vz = g_BattleCameraTarget.vz + g_MagicFlipWork->moved.vz;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx = g_BattleCameraTarget.vx + g_MagicFlipWork->moved.vx;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = g_BattleCameraTarget.vy + g_MagicFlipWork->moved.vy;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_BattleCameraTarget.vz + g_MagicFlipWork->moved.vz;
     }
     RotMatrixYXZ(&g_BattleWorldView.rot, &g_MagicFlipWork->mat);
     SetRotMatrix(&g_MagicFlipWork->mat);
