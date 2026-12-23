@@ -3,11 +3,11 @@
 #include "submar.h"
 
 void SubLoadSoundBank(void) {
-    SysCdromStartLoadLzs(g_SubSoundFiles[0].lba, g_SubSoundFiles[0].size, g_SubSoundBuffer0, 0);
+    SystemLoadFileBySector(g_SubSoundFiles[0].lba, g_SubSoundFiles[0].size, g_SubSoundBuffer0, 0);
     while (SystemCdromReadChain() != 0) {
     }
 
-    SysCdromStartLoadLzs(g_SubSoundFiles[1].lba, g_SubSoundFiles[1].size, g_SubSoundBuffer1, 0);
+    SystemLoadFileBySector(g_SubSoundFiles[1].lba, g_SubSoundFiles[1].size, g_SubSoundBuffer1, 0);
     while (SystemCdromReadChain() != 0) {
     }
 

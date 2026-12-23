@@ -6917,8 +6917,8 @@
       "addresses": {
         ".text": "0x800a12c4",
         "AkaoExec": "0x8002d8d8",
-        "SysCdromStartLoadLzs": "0x80033c3c",
         "SystemCdromReadChain": "0x8003494c",
+        "SystemLoadFileBySector": "0x80033c3c",
         "g_AkaoCmd": "0x80098798",
         "g_SubSoundBuffer0": "0x800b2d6c",
         "g_SubSoundBuffer1": "0x800b4d6c",
