@@ -15,7 +15,7 @@ for s,u in d['units'].items():
         for n,a in g['addresses'].items():
             a=int(a,16)
             if n[0]!='.' and n in byname and byname[n]!=a and a<0x800a0000: bad[(n,hex(a),tuple(ref.get(a,())),hex(byname[n]))].add(s)
-            if n[0]!='.' and 0x80034000<=a<0x80048000 and ref.get(a) and n not in ref[a]: bad[(n,hex(a),tuple(ref[a]),'')].add(s)
+            if n[0]!='.' and 0x80034000<=a<0x80048000 and ref.get(a) and n not in ref[a] and not all(re.match(r'^(D|func|jtbl)_[0-9A-Fa-f]+$', r) for r in ref[a]): bad[(n,hex(a),tuple(ref[a]),'')].add(s)
 for k,s in sorted(bad.items()): print(k,len(s),sorted(s)[:3])
 
 # One name bound to two addresses.

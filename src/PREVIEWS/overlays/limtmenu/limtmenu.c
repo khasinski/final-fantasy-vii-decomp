@@ -198,7 +198,7 @@ MenuRect g_LimitWindows[4] = {
     {0, 81, 364, 143},
 #if defined(RETAIL_PAL_FR)
     {78, 37, 209, 83},
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
     {76, 37, 213, 83},
 #else
     {88, 37, 189, 83},

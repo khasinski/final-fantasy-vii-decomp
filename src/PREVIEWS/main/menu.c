@@ -150,6 +150,11 @@ void SysMenuDrawProgressBar();
 #define RESULT_NEXT_X 184
 #define MAIN_LIMIT_X 250
 #endif
+#ifdef MENU_LOCALIZED
+#define MAIN_LIMIT_Y 39
+#else
+#define MAIN_LIMIT_Y 40
+#endif
 
 #ifndef RETAIL_MAIN_MENU
 // by Labels
@@ -320,6 +325,7 @@ void SysMenuRequestAddWindow(u8* text, s8 palette) {
     g_NoticeState = NOTICE_OPENING;
     g_NoticeColor = palette;
 #ifdef RETAIL_PAL
+    // English PAL only; DE, FR, and ES use 40 frames.
     g_NoticeTimer = 50;
 #else
     g_NoticeTimer = 40;
@@ -1718,7 +1724,7 @@ static void SysMenuDrawMainMenu(s32 frame) {
     SysMenuDrawString(x + 5, 186, g_MenuLabels[LABEL_GIL], COLOR_WHITE);
 #endif
 #endif
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
     // The Spanish clock omits seconds.
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 45, 172, SysGetHoursFromSeconds(Savemap.time), 2, COLOR_WHITE);
     SysMenuDrawSingleFontLetter(x + 58, 173, 213, Savemap.game_timer_fraction >= 0x8000 ? COLOR_GREY : COLOR_WHITE);
@@ -1778,11 +1784,7 @@ static void SysMenuDrawMainMenu(s32 frame) {
             SysMenuDraw8widthFont(x + 186, slotY + 19, g_MenuLabels[LABEL_NEXT_LEVEL], COLOR_WHITE);
             SysMenuDraw8widthFont(x + 186, slotY + 40, g_MenuLabels[LABEL_LIMIT_LEVEL], COLOR_WHITE);
 #endif
-#ifdef MENU_LOCALIZED
-            SysMenuDrawDigitsWithoutLeadingZeroes(x + MAIN_LIMIT_X, slotY + 39,
-#else
-            SysMenuDrawDigitsWithoutLeadingZeroes(x + 250, slotY + 40,
-#endif
+            SysMenuDrawDigitsWithoutLeadingZeroes(x + MAIN_LIMIT_X, slotY + MAIN_LIMIT_Y,
                                                   Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].limit_level,
                                                   1, COLOR_WHITE);
             setRECT(&rect, 0, 0, 256, 256);

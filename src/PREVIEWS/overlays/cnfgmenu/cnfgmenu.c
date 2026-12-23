@@ -100,7 +100,7 @@ u8 g_ConfigButtons[NUM_CONFIG_BUTTONS] = {5, 6, 4, 7, 2, 3, 0, 1, 8, 11};
 #include "../../../retail/cnfgmenu/labels.inc"
 // Only the first character of each colour is displayed.
 u8 g_ConfigColorLabels[3][6] = {
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
     {0xC5, 0xFF}, {0xC9, 0xFF}, {0xB4, 0xFF},
 #else
     {0xC5, 0xB8, 0xB7, 0xFF},

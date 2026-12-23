@@ -103,7 +103,7 @@ u8 g_TitleSlotDefault[20] = {
 u8 g_SaveLevelLabel[8] = _S("Niveau");
 #elif defined(RETAIL_PAL_DE)
 u8 g_SaveLevelLabel[8] = _S("Ebene");
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 u8 g_SaveLevelLabel[8] = _S("Nivel");
 #else
 u8 g_SaveLevelLabel[8] = _S("Level");

@@ -134,7 +134,7 @@ u8 g_NameCommands[8][COMMAND_LABEL_SIZE] = {
     _S("Espace"), _S("Effacer"), _S("Choisir"), _S("Défaut"), _S("Annuler"),
 #elif defined(RETAIL_PAL_DE)
     _S("Leer"), _S("Löschen"), _S("Auswählen"), _S("Standard"), _S("Abbrechen"),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
     _S("Espacio"), _S("Eliminar"), _S("Seleccionar"), _S("Predeter"), _S("Cancelar"),
 #else
     _S("Space"), _S("Delete"), _S("Select"), _S("Default"), _S("Cancel"),
@@ -191,7 +191,7 @@ u8 g_KeyboardLatin[KEYBOARD_COLUMNS * LATIN_LINES] = {
     75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 102, // klmnopqrstÜ
     85, 86, 87, 88, 89, 90, 26, 27, 0, 0, 127, // uvwxyz:;  ü
     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 135, // 0123456789ß
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
     33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 199, 103, // ABCDEFGHIJÁá
     43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 99, 110, // KLMNOPQRSTÉé
     53, 54, 55, 56, 57, 58, 12, 14, 11, 13, 202, 114, // UVWXYZ,.+-Íí
@@ -217,7 +217,7 @@ u8 g_KeyboardLatin[KEYBOARD_COLUMNS * LATIN_LINES] = {
     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, // 0123456789
 #endif
 };
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 // The Spanish linker puts both empty kana tables at the start of the Latin
 // keyboard. Their symbols must stay distinct until link time.
 extern u8 g_KeyboardHiragana[];

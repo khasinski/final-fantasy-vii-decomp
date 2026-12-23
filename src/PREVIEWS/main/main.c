@@ -121,6 +121,7 @@ void HandleWorld(void) {
     if (g_FieldCurrentMap != g_FieldPreloadedMapId || g_FieldCurrentMap == 0) {
         g_RenderBufferIndex = WORLD_Main(&g_WorldMapExitAction, &g_WorldFieldId, &g_WorldBattleParams, 0);
     } else {
+        // Pass the preloaded world module address when the map was already streamed to 0x801B0000.
         g_RenderBufferIndex = WORLD_Main(&g_WorldMapExitAction, &g_WorldFieldId, &g_WorldBattleParams, 0x801B0000);
         g_FieldPreloadedMapId = 0;
         g_IsFieldLoading = 0;
@@ -258,7 +259,7 @@ static void AkaoInit(void) {
     AkaoLoadEffect((u32*)0x801B0000);
 }
 
-static void InitWorldFromSavemap(void) {
+static void SavePositionToSavemap(void) {
     s32 modelId;
     s32 state;
 
@@ -433,13 +434,13 @@ void main(void) {
                         g_PrevGameState = GAMESTATE_BATTLE;
                         g_GameState = GAMESTATE_FIELD;
                     } else {
-                        if (g_WorldBattleParams & 0x80000000) { // Pre-emptive battle
+                        if (g_WorldBattleParams & WORLD_BATTLE_PREEMPTIVE) { // Pre-emptive battle
                             g_BattleModeFlags = 4;
                         } else {
                             g_BattleModeFlags = 0;
                         }
-#ifdef WORLD_BATTLE_TIMER
-                        if (g_WorldBattleParams & WORLD_BATTLE_TIMER) {
+#ifdef WORLD_BATTLE_HAS_TIMER
+                        if (g_WorldBattleParams & WORLD_BATTLE_TIMER_FLAG) {
                             g_BattleModeFlags |= 2;
                         }
 #endif
@@ -453,15 +454,15 @@ void main(void) {
                             if (!Savemap.memory_bank_1[26]) {
                                 Savemap.memory_bank_1[27] += 1;
                             }
-#ifdef WORLD_BATTLE_TIMER
+#ifdef WORLD_BATTLE_HAS_TIMER
                         } else if (g_BattleParams.mode & 1 ||
-                                   (!Savemap.countdown_timer_seconds && (g_WorldBattleParams & WORLD_BATTLE_TIMER))) {
+                                   (!Savemap.countdown_timer_seconds && (g_WorldBattleParams & WORLD_BATTLE_TIMER_FLAG))) {
 #else
                         } else if (g_BattleParams.mode & 1) {
 #endif
                             g_BattleParams.mode = 0;
                             g_FieldState.eventCmd = EVTCMD_GAME_OVER;
-                        } else if (g_WorldBattleParams & 0x40000000) { // Yuffie battle
+                        } else if (g_WorldBattleParams & WORLD_BATTLE_YUFFIE) { // Yuffie battle
                             while (g_VSyncRenderMode != VSYNC_RENDER_NONE) {
                             }
                             g_PrevGameState = GAMESTATE_FIELD;
@@ -474,7 +475,7 @@ void main(void) {
                     break;
 #ifdef RETAIL_GAME
                 case GAMESTATE_WORLD:
-                    InitWorldFromSavemap();
+                    SavePositionToSavemap();
                     HandleWorld();
                     switch (g_WorldMapExitAction) {
                     case 0:
@@ -502,7 +503,7 @@ void main(void) {
                     }
                     while (DrawSync(1)) {
                     }
-                    InitWorldFromSavemap();
+                    SavePositionToSavemap();
                     if (g_PartyUpdatedByFieldScript == 1) {
                         SysMenuLoadParty();
                         SysMenuLoadPartyLimits();
@@ -544,7 +545,7 @@ void main(void) {
                     g_GameState = GAMESTATE_FIELD;
                     break;
                 case GAMESTATE_MENU_COMMAND:
-                    InitWorldFromSavemap();
+                    SavePositionToSavemap();
                     switch (g_FieldState.eventCmd) {
                     case EVTCMD_YUFFIE_STEALS_MATERIA:
                         HandleStealAllMateria();

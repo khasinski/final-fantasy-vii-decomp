@@ -37,7 +37,7 @@ static s16 SaveCheckFile(s32 saveId);
 
 s32 g_SaveFadeBrightness = 255;
 MenuRect g_SaveSlotWindow = {150, 93, 64, 32};
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 MenuRect g_SaveConfirmWindow = {72, 86, 221, 47};
 #elif defined(MENU_LOCALIZED)
 MenuRect g_SaveConfirmWindow = {82, 86, 201, 47};
@@ -52,7 +52,7 @@ u8 buster_tim[] = {
 u8 g_SaveTitle[20] = _S("Enregistrer");
 #elif defined(RETAIL_PAL_DE)
 u8 g_SaveTitle[12] = _S("Speichern");
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 u8 g_SaveTitle[8] = _S("Guardar");
 #elif defined(MENU_LOCALIZED)
 u8 g_SaveTitle[8] = _S("Save");
@@ -661,7 +661,7 @@ static s32 IsSameString(u8* a, u8* b) {
 #define SAVE_PREFIX "BESCES-00868FF7-S"
 #elif defined(RETAIL_PAL_DE)
 #define SAVE_PREFIX "BESCES-00869FF7-S"
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define SAVE_PREFIX "BESCES-00900FF7-S"
 #else
 #define SAVE_PREFIX "BISLPS-00700FF7-S"

@@ -92,7 +92,7 @@ s32 g_MovieDrawBackground;
 #endif
 #endif
 static u_long* s_MoviePack;
-static s32 s_MovieHeaderRgb24;
+static s32 s_MovieCameraRgb24;
 static s32 s_MovieRgb24;
 static s32 s_MovieRgb24Changed;
 static s32 s_MovieFadingOut;
@@ -234,7 +234,7 @@ void CdOpMovieBuffer(void) {
     g_CurrentDispEnv->isrgb24 = 0;
     s_MovieRgb24Changed = 0;
     s_MovieRgb24 = 0;
-    s_MovieHeaderRgb24 = 0;
+    s_MovieCameraRgb24 = 0;
     g_Movie.rgb24 = 0;
 }
 
@@ -262,8 +262,8 @@ s32 SysMovieStartPlay(void) {
             if (s_MovieRgb24Changed) {
                 s_MovieRgb24Changed = 0;
                 g_Movie.rgb24 = s_MovieRgb24;
-            } else if (s_MovieHeaderRgb24 != (rgb24 = g_MovieCameraData.camera.rgb24)) {
-                s_MovieHeaderRgb24 = rgb24;
+            } else if (s_MovieCameraRgb24 != (rgb24 = g_MovieCameraData.camera.rgb24)) {
+                s_MovieCameraRgb24 = rgb24;
                 s_MovieRgb24 = rgb24;
                 s_MovieRgb24Changed = 1;
             }
@@ -461,8 +461,8 @@ static s32 MovieDecodeNextFrame(void) {
     if (s_MovieRgb24Changed) {
         s_MovieRgb24Changed = 0;
         g_Movie.rgb24 = s_MovieRgb24;
-    } else if (s_MovieHeaderRgb24 != (rgb24 = g_MovieCameraData.camera.rgb24)) {
-        s_MovieHeaderRgb24 = rgb24;
+    } else if (s_MovieCameraRgb24 != (rgb24 = g_MovieCameraData.camera.rgb24)) {
+        s_MovieCameraRgb24 = rgb24;
         s_MovieRgb24 = rgb24;
         s_MovieRgb24Changed = 1;
     }
