@@ -9,7 +9,7 @@ aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start
 awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start awa_reset
 ayasii dispatch select kusai
-bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start
+bacume bacume_mouth bacume_path bacume_spark bacume_start bacume_trail dispatch endpoints_8 flip
 beam select beam_start geometry_272 beam
 beast select dispatch_null beast
 beat dispatch_data flip_large beat beat_start
@@ -117,7 +117,7 @@ ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet_pil
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
 jaki dispatch_data follow jaki jaki_start
-jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach
+jammer dispatch flip jammer_attach jammer_chip jammer_puff jammer_update launch pulse
 jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff
 jibaku1 flip impact jibaku1
 jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray
