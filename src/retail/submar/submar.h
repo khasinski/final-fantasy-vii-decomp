@@ -643,6 +643,7 @@ void SubInitDraw(void);
 void SubReadPads(void);
 void SubUpdateView(void);
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
+void SubRotInView(SVECTOR* rot, MATRIX* mat);
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
