@@ -35,6 +35,7 @@
     gte_mtc2(y, 10);                                                                               \
     gte_mtc2(z, 11)
 #define gte_readzeros(value) __asm__ volatile("mfc2 %0,$31; nop" : "=r"(value))
+#define gte_waitzeros(value) __asm__ volatile("nop; nop; mfc2 %0,$31; nop" : "=r"(value))
 #define gte_readir(x, y, z)                                                                        \
     __asm__ volatile("mfc2 %0,$9; mfc2 %1,$10; mfc2 %2,$11" : "=r"(x), "=r"(y), "=r"(z))
 #define gte_readmac(x, y, z)                                                                       \
@@ -62,6 +63,12 @@
                      "mtc2 $12,$9; mtc2 $13,$10; mtc2 $14,$11"                                     \
                      : : "r"(v) : "$12", "$13", "$14")
 #define gte_ldflat(v) __asm__ volatile("lwc2 $9,0(%0); mtc2 $0,$10; lwc2 $11,8(%0)" : : "r"(v))
+
+#define gte_ldv1(v) __asm__ volatile("lwc2 $2,0(%0); lwc2 $3,4(%0)" : : "r"(v))
+#define gte_ldv2(v) __asm__ volatile("lwc2 $4,0(%0); lwc2 $5,4(%0)" : : "r"(v))
+#define gte_llv0() __asm__ volatile("nop; nop; .word 0x4A4A6012")
+#define gte_llv1_n() __asm__ volatile("nop; .word 0x4A4AE012")
+#define gte_llv2_n() __asm__ volatile("nop; .word 0x4A4B6012")
 
 #define gte_gpf0_b() __asm__ volatile(".word 0x4B90003D")
 #define gte_gpf12() __asm__ volatile("nop; nop; .word 0x4B98003D")
@@ -102,5 +109,16 @@
     __asm__ volatile("mfc2 $12,$9; mfc2 $13,$10; mfc2 $14,$11;" op                                 \
                      "sh $12," #x "(%0); sh $13," #y "(%0); sh $14," #z "(%0)"                     \
                      : : "r"(mat) : "$12", "$13", "$14", "memory")
+
+// Shifts a square to the range of the tables of roots by the even number of its leading zeros.
+#define SUB_ROOT_PLACE(square, zeros)                                                              \
+if ((zeros) == 32) {                                                                           \
+(square) = 0;                                                                              \
+}                                                                                              \
+if ((zeros) < 24) {                                                                            \
+(square) >>= 24 - (zeros);                                                                 \
+} else {                                                                                       \
+(square) <<= (zeros) - 24;                                                                 \
+}
 
 #endif
