@@ -50,6 +50,8 @@ long RotTransPers4(
 );
 long RotAverage4(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, SVECTOR* v3, long* sxy0, long* sxy1, long* sxy2,
                  long* sxy3, long* p, long* flag);
+long RotAverageNclip3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, long* sxy0, long* sxy1, long* sxy2,
+                      long* p, long* otz, long* flag);
 long RotAverageNclip4(
     SVECTOR* v0, SVECTOR* v1, SVECTOR* v2,
     SVECTOR* v3, // Pointer to vectors (input)

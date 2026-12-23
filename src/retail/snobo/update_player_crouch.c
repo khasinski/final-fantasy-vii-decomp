@@ -20,8 +20,16 @@ typedef struct {
 } SnowPlayer;
 
 extern u32 g_SnowPadState;
-extern u8 g_SnowPoseBaseA[];
-extern u8 g_SnowPoseBaseB[];
+#ifdef RETAIL_JP
+#define SNOW_POSE_A_SIZE 19140
+#define SNOW_POSE_B_SIZE 990
+#else
+#define SNOW_POSE_A_SIZE 9976
+#define SNOW_POSE_B_SIZE 516
+#endif
+
+extern u8 g_SnowPoseBaseA[][SNOW_POSE_A_SIZE];
+extern u8 g_SnowPoseBaseB[][SNOW_POSE_B_SIZE];
 
 void SnowBlendPose(void* a, void* b, void* c, void* d, s32 weight);
 void SnowAlignYawToVel(SnowPlayer* player);
@@ -54,10 +62,10 @@ void SnowUpdatePlayerCrouch(SnowPlayer* player, s32 init) {
     player->crouch = crouch;
 
     SnowBlendPose(
-        g_SnowPoseBaseA,
-        g_SnowPoseBaseA + 0x26F8,
-        g_SnowPoseBaseB,
-        g_SnowPoseBaseB + 0x204,
+        g_SnowPoseBaseA[0],
+        g_SnowPoseBaseA[1],
+        g_SnowPoseBaseB[0],
+        g_SnowPoseBaseB[1],
         -rsin((crouch << 5) + 0x800));
 
     if (player->airFlag == 0) {

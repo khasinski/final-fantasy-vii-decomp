@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from effect_progress import function_bytes
-from retail_data import Ranges, find_data, infer_object, known_places, link_data
+from retail_data import Ranges, alignment, find_data, infer_object, known_places, link_data
 from retail_match import (
     check_effect_symbols,
     check_group,
@@ -99,6 +99,22 @@ class RetailTests(unittest.TestCase):
         # A conflicting reference must never silently override the linked body.
         plan["units"]["caller"] = {"addresses": {symbol: "0x800a0420"}}
         self.assertNotIn(symbol, effect_externals(plan, rows, 0x800A0000))
+
+    def test_partial_battle_unit(self):
+        row = {"module": "battle", "offset": "0x18e48", "function": "BattleModelDeactivate"}
+        rows = [row, dict(row, module="world", offset="0x20")]
+        self.assertEqual(
+            effect_externals({"units": {}}, rows, 0x800A0000),
+            {"BattleModelDeactivate": "0x800b8e48"},
+        )
+
+    def test_external_conflict(self):
+        plan = {"units": {"caller": {"addresses": {"RotAverage3": "0x8003bdfc"}}}}
+        with patch("retail_match.CONFIG") as cfg:
+            (cfg / "externals.json").read_text.return_value = (
+                '{"USA": {"RotAverage3": "0x8003bd1c", "RotTransSV": "0x8003badc"}}'
+            )
+            self.assertEqual(effect_externals(plan, version="USA"), {"RotTransSV": "0x8003badc"})
 
     def test_sprite_frame_limit(self):
         origin = 0x801B0000
@@ -363,6 +379,21 @@ table: .word 5, other, first
         for start, end in ((8, 20), (20, 28), (28, 36), (24, 24)):
             with self.assertRaisesRegex(ValueError, "overlapping or invalid"):
                 ranges.claim(start, end, "table")
+
+    def test_alignment(self):
+        def gaps(taken, variables, target):
+            return list(alignment(Ranges(taken, len(target)), variables, target))
+
+        # Garbage after a variable, and a zero word in front of a file
+        target = b"abcde\x99\x98\x97" + bytes(4) + b"code"
+        self.assertEqual(gaps([(0, 5), (8, 12)], {5}, target[:12]), [(5, 3)])
+        self.assertEqual(gaps([(0, 8), (12, 16)], set(), target), [(8, 4)])
+        # Not after a variable, too long, not zero, not up to a word, or at the end
+        self.assertEqual(gaps([(0, 5), (8, 12)], set(), target[:12]), [])
+        self.assertEqual(gaps([(0, 5), (12, 16)], {5}, target), [])
+        self.assertEqual(gaps([(0, 8), (12, 16)], {8}, b"x" * 16), [])
+        self.assertEqual(gaps([(0, 5), (7, 16)], {5}, target), [])
+        self.assertEqual(gaps([(0, 8)], set(), target[:12]), [])
 
     def test_reordered_local_call(self):
         cross = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")

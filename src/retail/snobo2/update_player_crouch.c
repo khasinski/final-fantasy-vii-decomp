@@ -29,7 +29,12 @@ typedef struct {
 } Snow2PoseTable;
 
 extern u32 g_Snow2PadState;
+#ifdef RETAIL_JP
+extern u8 g_SnowPoseBaseA[][19140];
+extern u8 g_SnowPoseBaseB[][990];
+#else
 extern Snow2PoseTable* g_Snow2PoseTable;
+#endif
 
 void Snow2BlendPose(void* a, void* b, void* c, void* d, s32 weight);
 void Snow2AlignYawToVel(Snow2Player* player);
@@ -62,10 +67,17 @@ void Snow2UpdatePlayerCrouch(Snow2Player* player, s32 init) {
     player->crouch = crouch;
 
     Snow2BlendPose(
+#ifdef RETAIL_JP
+        g_SnowPoseBaseA[0],
+        g_SnowPoseBaseA[1],
+        g_SnowPoseBaseB[0],
+        g_SnowPoseBaseB[1],
+#else
         g_Snow2PoseTable->poseA,
         g_Snow2PoseTable->poseB,
         g_Snow2PoseTable->poseC,
         g_Snow2PoseTable->poseD,
+#endif
         -rsin((crouch << 5) + 0x800));
 
     if (player->airFlag == 0) {

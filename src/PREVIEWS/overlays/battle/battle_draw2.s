@@ -43,7 +43,7 @@ glabel BattleModelAddPrims2
     or         $s2, $s2, $v0
     addu       $s6, $zero, $zero
     lui        $at, 0x800D # address of .LBattleModelAddPrims2_11
-    ori        $at, $at, 0x84AC
+    ori        $at, $at, %lo(.LBattleModelAddPrims2_11)
     andi       $v0, $s0, 0x40
     bnez       $v0, .LBattleModelAddPrims2_2
      nop
@@ -212,7 +212,7 @@ glabel BattleModelAddPrims2
      addi      $t8, $t8, -0x1
 .LBattleModelAddPrims2_12:
     lui        $at, 0x800D # address of .LBattleModelAddPrims2_21
-    ori        $at, $at, 0x8748
+    ori        $at, $at, %lo(.LBattleModelAddPrims2_21)
     lw         $t8, 0x0($a0)
     addiu      $a0, $a0, 0x4
     beqz       $t8, .LBattleModelAddPrims2_22
