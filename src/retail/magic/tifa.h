@@ -83,6 +83,13 @@ typedef struct {
                      : "r"(r0), "r"(r1), "r"(r2)                                                                       \
                      : "$12", "$13", "$14")
 
+// Reads the textures again.
+typedef struct {
+    u8 pad00[0xC];
+    void* data;
+    s16 mode;
+} TifaVramEvent;
+
 #define TIFA_CTX ((TifaDrawCtx*)0x1F800000)
 
 extern s32 g_MagicCaster;

@@ -9,12 +9,6 @@ typedef struct {
     s16 pad04[14];
 } TifaQueueEffect;
 
-typedef struct {
-    u8 pad00[0xC];
-    void* data;
-    s16 mode;
-} TifaVramEvent;
-
 extern TifaQueueEffect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
 
