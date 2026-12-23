@@ -14,6 +14,9 @@
 #define SCENE_ID_MAX 1023
 #define SCENE_ID_DIGITS 4
 #define KEY_REPEAT_DELAY 9
+#ifndef SCENE_TEXT_SIZE
+#define SCENE_TEXT_SIZE 0x30
+#endif
 
 #define SWAP16(x) (((x) >> 8) | ((x) << 8))
 
@@ -80,7 +83,7 @@ static void LoadBackground(void) {
 }
 
 static void ScenePickerMain(void) {
-    u8 text[0x30];
+    u8 text[SCENE_TEXT_SIZE];
     s32 i;
     u32 j;
     u32 prev;

@@ -26,6 +26,9 @@ s32 FieldEntityGetDirVectorY(u8 angle);
 
 u8 g_RandomTable[256];
 s32 g_PlayerScreenDepth;
+#ifdef FIELD_PLAYER_SCREEN_POS
+extern DVECTOR g_FieldPlayerScreenPos;
+#endif
 DRAWENV g_SceneDrawEnvs[2];
 DRAWENV g_BgLayer3StartEnvs[2];
 DRAWENV g_BgLayer4StartEnvs[2];
@@ -636,6 +639,10 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             pos.vy = g_FieldEntity[g_PlayerModelId].PosY >> 12;
             pos.vz = (g_FieldEntity[g_PlayerModelId].PosZ >> 12) + g_FieldState.viewOffset;
             g_PlayerScreenDepth = FieldCalcWorldToScreenPos(&pos, &screenPos);
+#ifdef FIELD_PLAYER_SCREEN_POS
+            g_FieldPlayerScreenPos.vx = screenPos.vx;
+            g_FieldPlayerScreenPos.vy = screenPos.vy;
+#endif
             FieldBGClampPos(&screenPos);
             FieldCalcPointOnLine(g_FieldTriggers, &screenPos);
             g_PosCursorX -= screenPos.vx;

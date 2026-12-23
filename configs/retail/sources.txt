@@ -42,7 +42,7 @@ src/PREVIEWS/overlays/battle/battle_vram.c
 src/PREVIEWS/overlays/battle/battle_window.c
 src/PREVIEWS/overlays/bginmenu/bginmenu.c
 src/PREVIEWS/overlays/brom/brom.c
-src/retail/brom/scene_picker.c
+src/retail/brom/brom.c
 src/PREVIEWS/overlays/chngmenu/chngmenu.c
 src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
 src/PREVIEWS/overlays/dschange/dschange.c
@@ -53,7 +53,6 @@ src/retail/field/field_arrow.c
 src/retail/field/field_event.c
 src/retail/field/field_loop.c
 src/retail/field/field_bg.c
-src/retail/field/field_bg_drawenv.c
 src/retail/field/field_rain.c
 src/retail/field/field_main.c
 src/retail/field/field_opcodes.c
