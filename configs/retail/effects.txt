@@ -85,7 +85,7 @@ gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
 goblinp dispatch select goblinp goblinp_hit goblinp_start
 gospel camera dispatch_data duration follow script_gospel sprite gospel_chunk gospel_column gospel_dome gospel_flame gospel_ground gospel_hit gospel_light gospel_particles gospel_rain gospel_rings gospel_sequence gospel_splash gospel_start
 gravide flip_f000 launch_8 gravide
-graviga1 pair_position graviga1 graviga1_streaks graviga1_start
+graviga1 graviga1 graviga1_start graviga1_streak graviga1_streaks pair_position
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
 gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000 grenade grenade_start

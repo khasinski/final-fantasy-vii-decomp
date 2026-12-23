@@ -1,34 +1,32 @@
 //! PSYQ=3.3 CC1=2.6.3
-// graviga1 0x7d8. A readable sketch, not compared yet. RotTransPers3 has no confirmed address in JP.
 #include "graviga1.h"
 #include "model_prims.h"
 
 // A streak grows from its start in two frames, then its start catches up.
 void MagicDrawStreak(MagicStreak* streak) {
     SVECTOR* points = (SVECTOR*)0x1F800000;
-    SVECTOR* side = (SVECTOR*)0x1F800010;
+    SVECTOR* end = points + 1;
+    SVECTOR* side = points + 2;
     POLY_G4* prim;
     s32 frame;
     s32 otz;
     s32 p;
     s32 flag;
 
+    end->vx = streak->end.vx;
     points[0].vx = streak->start.vx;
+    side->vx = end->vx - points[0].vx;
+    end->vy = streak->end.vy;
     points[0].vy = streak->start.vy;
-    points[0].vz = 0;
-    points[1].vx = streak->end.vx;
-    points[1].vy = streak->end.vy;
-    points[1].vz = 0;
-    side->vx = streak->end.vx - streak->start.vx;
-    side->vy = streak->end.vy - streak->start.vy;
-    side->vz = 0;
+    side->vy = end->vy - points[0].vy;
+    side->vz = end->vz = points[0].vz = 0;
     frame = streak->frame;
     if (frame < 2) {
-        points[1].vx = streak->start.vx + side->vx * frame / 2;
-        points[1].vy = streak->start.vy + side->vy * frame / 2;
+        end->vx = points[0].vx + side->vx * frame / 2;
+        end->vy = points[0].vy + side->vy * frame / 2;
     } else if ((frame -= 2) < 2) {
-        points[0].vx = streak->start.vx + side->vx * frame / 2;
-        points[0].vy = streak->start.vy + side->vy * frame / 2;
+        points[0].vx = points[0].vx + side->vx * frame / 2;
+        points[0].vy = points[0].vy + side->vy * frame / 2;
     } else {
         streak->startFrame = EFFECT_DONE;
         return;
