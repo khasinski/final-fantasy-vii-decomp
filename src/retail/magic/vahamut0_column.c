@@ -10,6 +10,7 @@ typedef struct {
 
 extern Vahamut0ColumnEffect g_BattleEffectSlots[];
 
+// The column could stay wide for some frames first. That time is zero, but the test for it is in the code.
 #define COLUMN_START 0
 #define COLUMN_FRAMES 15
 
