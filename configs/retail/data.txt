@@ -134,12 +134,16 @@ src/retail/main/kernel_jp.c
 src/retail/main/magicsort.c
 src/retail/main/magicsort_jp.c
 src/retail/main/main.c
+src/retail/main/main_files.c
 src/retail/main/materia.c
 src/retail/main/menu.c
+src/retail/main/menu_labels.c
 src/retail/main/menuwin.c
 src/retail/main/movie_late.c
+src/retail/main/swirl.c
 src/retail/main/swirl_jp.c
 src/retail/main/unzip.c
+src/retail/main/yamada.c
 src/retail/main/yamada_jp.c
 src/retail/main/cd.c
 src/retail/main/movie.c
