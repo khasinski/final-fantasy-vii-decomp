@@ -5,15 +5,10 @@
 #include <psxsdk/inline_c.h>
 #include "chocobo_retail.h"
 
-// A value between the two sides of a segment; the lane is the share of the first side, 256 is all of it.
-#define LANE(segment, axis, other) \
-    ((g_ChocoboSegments[segment].p0.axis * c->laneWeight + g_ChocoboSegments[segment].p1.axis * (other)) / 256)
-
 // Changes the abilities of a racer. In the first Japanese version the effect comes with the name of a rival; the
 // later ones always pass 0, which does nothing.
 void ChocoboApplyNameEffect(s32 id, s32 effect) {
-    Chocobo* base = g_ChocoboRacers;
-    Chocobo* c = &base[id];
+    Chocobo* c = &g_ChocoboRacers[id];
 
     switch (effect) {
     case 1:
@@ -553,17 +548,17 @@ static inline s32 Abs(s32 x) {
 // The point where the racer enters the next segment and the point one segment further, both on its lane.
 static inline void FindWayPoints(Chocobo* c, VECTOR* ahead) {
     s32 n;
-    s32 lane;
+    s32 otherLane;
 
-    lane = 256 - c->laneWeight;
+    otherLane = 256 - c->laneWeight;
     n = c->nextSegment;
-    c->next.vx = LANE(n, vx, lane);
-    c->next.vy = LANE(n, vy, lane);
-    c->next.vz = LANE(n, vz, lane);
+    c->next.vx = LANE(n, vx, otherLane);
+    c->next.vy = LANE(n, vy, otherLane);
+    c->next.vz = LANE(n, vz, otherLane);
     n = (c->nextSegment + 1) % g_ChocoboSegCount;
-    ahead->vx = LANE(n, vx, lane);
-    ahead->vy = LANE(n, vy, lane);
-    ahead->vz = LANE(n, vz, lane);
+    ahead->vx = LANE(n, vx, otherLane);
+    ahead->vy = LANE(n, vy, otherLane);
+    ahead->vz = LANE(n, vz, otherLane);
 }
 
 // Drives one racer along the course: next segment, lane, speed, place at the finish and new position.
@@ -579,7 +574,7 @@ void ChocoboMoveRacer(s16 id) {
     s32 i;
     s32 j;
     s32 k;
-    s32 lane;
+    s32 otherLane;
     s32 speed;
     s32 height;
 
@@ -859,16 +854,16 @@ void ChocoboMoveRacer(s16 id) {
         }
     } else {
         c->stuckTime++;
-        lane = 256 - c->laneWeight;
+        otherLane = 256 - c->laneWeight;
         if (c->stuckTime >= 16 && g_ChocoboRaceStarted && !c->finished) {
             c->segment += 2;
             c->nextSegment += 2;
-            c->pos.vx = LANE(c->segment, vx, lane);
-            c->pos.vy = LANE(c->segment, vy, lane);
-            c->pos.vz = LANE(c->segment, vz, lane);
-            c->next.vx = LANE(c->nextSegment, vx, lane);
-            c->next.vy = LANE(c->nextSegment, vy, lane);
-            c->next.vz = LANE(c->nextSegment, vz, lane);
+            c->pos.vx = LANE(c->segment, vx, otherLane);
+            c->pos.vy = LANE(c->segment, vy, otherLane);
+            c->pos.vz = LANE(c->segment, vz, otherLane);
+            c->next.vx = LANE(c->nextSegment, vx, otherLane);
+            c->next.vy = LANE(c->nextSegment, vy, otherLane);
+            c->next.vz = LANE(c->nextSegment, vz, otherLane);
             c->stuckTime = 0;
             c->speed = c->paceSpeed = c->targetSpeed = c->runSpeed;
             dir.vx = c->next.vx - c->pos.vx;
@@ -1004,5 +999,4 @@ void ChocoboFollowRacerFrom(s32 chocoboId, s32 speed, s32 seg) {
     c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
 }
 
-#undef LANE
 #undef CLASS_SPEED

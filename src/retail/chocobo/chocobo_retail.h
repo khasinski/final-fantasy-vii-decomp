@@ -567,6 +567,11 @@ void ChocoboStartProp(s16 prop);
     SET_LIGHT_CHANNEL(2, blue)                           \
     g_ChocoboLightParams[6] = 1
 
+// A coordinate of racer c on its lane at an edge of the course. laneWeight is the share of the side p0 and otherLane
+// that of p1; together they are 256.
+#define LANE(segment, axis, otherLane)                                                                                 \
+    ((g_ChocoboSegments[segment].p0.axis * c->laneWeight + g_ChocoboSegments[segment].p1.axis * (otherLane)) / 256)
+
 // Display of the race.
 extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
 extern SPRT g_ChocoboMountSprites[NUM_CHOCOBO];
