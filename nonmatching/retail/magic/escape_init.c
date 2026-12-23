@@ -3,8 +3,6 @@
 // the address of the first grid point is kept in a variable of its own that the original does not have.
 #include "escape.h"
 
-extern EscapeGridPt g_EscapeGrid[22][41];
-extern EscapeTile g_EscapeTiles[840];
 extern POLY_F4 g_EscapeFadePoly[2];
 
 void MagicEscapeInit(void) {
