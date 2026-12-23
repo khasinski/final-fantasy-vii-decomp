@@ -7,7 +7,7 @@
 typedef struct MagicChunkWork MagicChunkWork; // of gospel_chunk.c
 typedef struct MagicColumnWork MagicColumnWork; // of gospel_column.c
 typedef struct MagicDomeWork MagicDomeWork; // of gospel_dome.c
-typedef struct MagicDropWork MagicDropWork; // of gospel_drop.c
+typedef struct MagicDropWork MagicDropWork; // of gospel_rain.c
 typedef struct MagicShaftWork MagicShaftWork; // of gospel_flame.c
 
 extern SpriteAnim g_GospelSplashAnim;

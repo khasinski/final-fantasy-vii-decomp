@@ -4,7 +4,7 @@
 
 typedef struct MagicFloorWork MagicFloorWork; // of angermax_blade.c
 typedef struct MagicHitWork MagicHitWork; // of angermax.c
-typedef struct MagicProjectWork MagicProjectWork; // of angermax_spark.c
+typedef struct MagicProjectWork MagicProjectWork; // of angermax.c
 
 extern s32 g_AngermaxHitModel[];
 extern SpriteAnim g_AngermaxFlashAnim;
