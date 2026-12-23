@@ -46,9 +46,9 @@ void SnowRelocateTmd(SnowTmdHeader* model) {
         obj = model->objs;
         baseWord = (u32)obj >> 2;
         for (count = model->count; --count != -1; ++obj) {
-            *(u32*)&obj->verts += baseWord << 2;
-            *(u32*)&obj->norms += baseWord << 2;
-            *(u32*)&obj->prims += baseWord << 2;
+            obj->verts.offset += baseWord << 2;
+            obj->norms.offset += baseWord << 2;
+            obj->prims.offset += baseWord << 2;
         }
         model->flags |= SNOW_TMD_RELOCATED;
     }
@@ -101,7 +101,7 @@ void SnowDrawTmdObject(SnowTmdCtx* ctx) {
     hdr = (SnowTmdHeader*)((u8*)ctx->tmdData + ctx->objIdx * sizeof(SnowTmdObj));
     obj = &hdr->objs[0];
     nVerts = hdr->objs[0].nVerts;
-    v = hdr->objs[0].verts;
+    v = hdr->objs[0].verts.vectors;
     if (nVerts > SNOW_TMD_VERTICES) {
         return;
     }
@@ -119,7 +119,7 @@ void SnowDrawTmdObject(SnowTmdCtx* ctx) {
         xyDst += 3;
         gte_stsz3c(zDst);
     }
-    g_SnowTmdDrawFuncs[(u16)ctx->drawMode](ctx, obj->prims, obj->nPrims);
+    g_SnowTmdDrawFuncs[(u16)ctx->drawMode](ctx, obj->prims.prims, obj->nPrims);
 }
 
 void SnowDrawTmdG3(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
