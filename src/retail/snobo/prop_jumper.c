@@ -3,7 +3,7 @@
 #include "props.h"
 
 s32 rand(void);
-void SnowPropFlyOut(SnowProp* prop);
+void SnowPropFlyAway(SnowProp* prop);
 void SnowPropFallen(SnowProp* prop);
 
 void SnowPropHitCheck(SnowProp* prop) {
@@ -15,14 +15,14 @@ void SnowPropHitCheck(SnowProp* prop) {
             prop->velZ = prop->hitVz;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.hitRadius = 0;
-            prop->init.update = SnowPropFlyOut;
+            prop->init.update = SnowPropFlyAway;
         } else {
             prop->init.update = SnowPropFallen;
         }
     }
 }
 
-void SnowPropFlyOut(SnowProp* prop) {
+void SnowPropFlyAway(SnowProp* prop) {
     if (prop->init.pos.y > prop->init.ground) {
         prop->active = 0;
         return;
@@ -33,7 +33,7 @@ void SnowPropFlyOut(SnowProp* prop) {
     prop->init.pos.x += prop->velX;
     prop->init.pos.y += prop->velY;
     prop->init.pos.z += prop->velZ;
-    prop->velY += 4096;
+    prop->velY += SNOW_GRAVITY;
     prop->init.rot.vx -= 32;
     if (prop->velY > 0) {
         prop->fade++;
@@ -41,10 +41,8 @@ void SnowPropFlyOut(SnowProp* prop) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-// Every kind of prop has its own copy of the routine that blinks and
-// removes it after a hit.
 void SnowPropFallen(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
     }
 }
@@ -58,7 +56,7 @@ void SnowPropJumpBob(SnowProp* prop) {
             prop->velZ = prop->hitVz;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.hitRadius = 0;
-            prop->init.update = SnowPropFlyOut;
+            prop->init.update = SnowPropFlyAway;
         } else {
             prop->init.update = SnowPropFallen;
         }
@@ -68,7 +66,7 @@ void SnowPropJumpBob(SnowProp* prop) {
             prop->timer = (rand() & 0x1F) + 0x20;
         }
         prop->init.pos.y += prop->velY;
-        prop->velY += 0x1000;
+        prop->velY += SNOW_GRAVITY;
         if (prop->init.pos.y > prop->init.ground) {
             prop->init.pos.y = prop->init.ground;
             prop->velY = 0;

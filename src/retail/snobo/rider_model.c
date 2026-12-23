@@ -284,7 +284,7 @@ void SnowDrawRiderModel(MATRIX* rider, MATRIX* camera) {
     // Not used: only the size of the stack frame shows this room, the types are a guess.
     MATRIX unusedMatrix;
     VECTOR unusedVector;
-    SnowModelWork* work = (SnowModelWork*)0x1F800000;
+    SnowModelWork* work = (SnowModelWork*)SNOW_SCRATCH;
 
 #ifdef SNOW_VARIABLE_POSE
     work->boneCount = g_SnowBoneCounts[g_SnowRiderKind];

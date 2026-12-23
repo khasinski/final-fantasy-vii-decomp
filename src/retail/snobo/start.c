@@ -10,12 +10,7 @@
 #include "../snobo2/records.h"
 #endif
 
-#ifdef SNOW_SECOND_COURSE
-extern s16 g_SnowSpeedDigits;
-extern s16 g_SnowBalloonScore;
-#else
-extern s16 g_SnowSpeedDigits;
-#endif
+#define SNOW_OPENING_SCORE 70
 
 s32 SnowFindSurfacePoly();
 void SnowClearSpray(void);
@@ -66,7 +61,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     heading = g_SnowCourse->headings[segment];
     SnowYawMatrix(heading, &mat);
     local.vx = (tile->verts[0].pad + tile->verts[2].pad) >> 1;
-    local.vy = (tile->verts[3].vy + tile->verts[45].vy) >> 1;
+    local.vy = (tile->verts[SNOW_ROW / 2].vy + tile->verts[SNOW_TILE_VERTS - SNOW_ROW + SNOW_ROW / 2].vy) >> 1;
     local.vz = (tile->verts[3].pad + tile->verts[5].pad) >> 1;
     ApplyMatrixSV(&mat, &local, &local);
     g_SnowCamPos.x = g_SnowCourse->points[segment].x;
@@ -76,7 +71,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowRider.position.vy = (local.vy + g_SnowCamPos.y) << 12;
     g_SnowRider.position.vz = (local.vz + g_SnowCamPos.z) << 12;
     g_SnowRider.velocityX = 0;
-    g_SnowRider.velocity = 0;
+    g_SnowRider.velocityY = 0;
     g_SnowRider.velocityZ = 0;
     g_SnowRider.pitch = 0;
     g_SnowRider.heading = g_SnowCourse->headings[segment];
@@ -111,39 +106,39 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowSegYaw = 0;
     g_SnowRunEnded = 0;
     g_SnowFinish.timer = 0;
-    // Good scores open the other courses.
-    g_SnowCourses[2].closed = g_SnowBestScores[0] < 70;
-    g_SnowCourses[4].closed = g_SnowBestScores[1] < 70;
+    // A good score on one course opens the next. The numbers are those of the pieces behind the two forks.
+    g_SnowCourses[2].closed = g_SnowBestScores[0] < SNOW_OPENING_SCORE;
+    g_SnowCourses[4].closed = g_SnowBestScores[1] < SNOW_OPENING_SCORE;
 #else
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_BGM_BASE;
+    g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_SOUND_BUFFER;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_VOLUME_SET;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_SET_TEMPO_AND_PITCH;
     g_AkaoCmd.params[0] = 0;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_PLAY_FOUR_SOUNDS;
-    g_AkaoCmd.params[0] = 0x40;
+    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
     g_AkaoCmd.params[1] = 0;
     g_AkaoCmd.params[2] = 0;
     g_AkaoCmd.params[3] = 0;
     g_AkaoCmd.params[4] = 0;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_SET_ALL_VOL_BALANCE;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_SET_ALL_PITCH;
     g_AkaoCmd.params[0] = 0;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = g_SnowAmbienceOffset + SNOW_BGM_BASE;
+    g_AkaoCmd.params[0] = g_SnowAmbienceOffset + SNOW_SOUND_BUFFER;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_VOL_SLIDE_BETWEEN_TARGETS;
     g_AkaoCmd.params[0] = 300;
     g_AkaoCmd.params[1] = 0;
-    g_AkaoCmd.params[2] = 0x7F;
+    g_AkaoCmd.params[2] = AKAO_VOL_MAX;
     AkaoExec();
 #endif
 }

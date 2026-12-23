@@ -80,7 +80,6 @@ void SnowDrawSprite(SnowSprite* sprite, u32 uv, u32 wh, u32 xy) {
     addPrim(&g_SnowOt[1], sprite);
 }
 
-// Three packed digits without the leading zeros, between the two parts of the label.
 static inline void SnowPutDigit(SnowSprite* prim, u32 xy, u32 wh, u16 uv) {
     SNOW_SET_TAG(prim, 4);
     prim->colorCode = 0x65000000;
@@ -90,6 +89,7 @@ static inline void SnowPutDigit(SnowSprite* prim, u32 xy, u32 wh, u16 uv) {
     addPrim(&g_SnowOt[1], prim);
 }
 
+// Three packed digits without the leading zeros, between the two parts of the label.
 void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
     s32 xy;
