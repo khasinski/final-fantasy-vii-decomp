@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 // SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3796 bytes,
-// 142 lines, 25 without the registers. The original loads the places in v with lh and all other signed halfwords of the
+// 92 lines, 17 without the registers. The original loads the places in v with lh and all other signed halfwords of the
 // scratchpad with lhu and two shifts; sea_draw.c says why the lh are taken for assembly macros of the original.
 // What is known:
 // - In the second loop the loads of v are between the calculations in an order that gives no wait for a load, but no
@@ -329,10 +329,6 @@ POLY_F4* SubDrawFloor(void) {
         for (x = w->xMax; x >= w->xMin; x--) {
             s32 zero = 0;
             u16 edge;
-            s16 x0;
-            s16 x1;
-            s16 z0;
-            s16 z1;
 
             cell = &g_SubMapCells[z * 64 + x];
             WORD(w->height) = WORD(cell->height);
@@ -359,7 +355,11 @@ POLY_F4* SubDrawFloor(void) {
 
                 w->found = 0;
                 switch (w->side++) {
-                    case 0:
+                    case 0: {
+                            s16 x0;
+                            s16 x1;
+                            s16 z0;
+                            s16 z1;
                         edge = w->hDown;
                         if (w->height < edge) {
                             w->wallEnd = edge;
@@ -379,7 +379,12 @@ POLY_F4* SubDrawFloor(void) {
                             w->v[3].vz = z1;
                         }
                         break;
-                    case 1:
+ }
+                    case 1: {
+                            s16 x0;
+                            s16 x1;
+                            s16 z0;
+                            s16 z1;
                         edge = w->hUp;
                         if (w->height < edge) {
                             w->wallEnd = edge;
@@ -399,7 +404,12 @@ POLY_F4* SubDrawFloor(void) {
                             w->v[3].vz = z0;
                         }
                         break;
-                    case 2:
+ }
+                    case 2: {
+                            s16 x0;
+                            s16 x1;
+                            s16 z0;
+                            s16 z1;
                         edge = w->hLeft;
                         if (w->height < edge) {
                             w->wallEnd = edge;
@@ -419,7 +429,12 @@ POLY_F4* SubDrawFloor(void) {
                             w->v[3].vz = z1;
                         }
                         break;
-                    case 3:
+ }
+                    case 3: {
+                            s16 x0;
+                            s16 x1;
+                            s16 z0;
+                            s16 z1;
                         edge = w->hRight;
                         if (w->height < edge) {
                             w->wallEnd = edge;
@@ -439,6 +454,7 @@ POLY_F4* SubDrawFloor(void) {
                             w->v[2].vz = z1;
                         }
                         break;
+ }
                 }
                 if (!w->found) {
                     continue;
@@ -574,8 +590,8 @@ gte_mtc2(t0, 14);
                     gte_nclip();
                     gte_nop();
                     gte_ldv1_2(&w->lightDir);
-                    gte_readopz(flag);
-                    if (w->clip >= 0 && flag <= 0) {
+                    gte_readopz(cos);
+                    if (w->clip >= 0 && cos <= 0) {
                         continue;
                     }
                     light = 0;
