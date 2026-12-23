@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
-#define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
-
 #define ROUND_COUNT 15
 #define LAST_ROUND (ROUND_COUNT - 1)
 #define ROUNDS_START 42

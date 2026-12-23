@@ -16,6 +16,10 @@ extern u8 g_BattleStageHideFlags;
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
+// Place and turn of a model. The original adds the offset of the model to the address of the field in the first one.
+#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
+#define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
+
 // What BattleEventQueuePush returns for BATTLE_EVENT_LOAD_FILE: a file of the effect is read while the effect runs.
 typedef struct {
     s16 pad00[6];

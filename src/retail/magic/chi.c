@@ -2,8 +2,6 @@
 #include "chi.h"
 
 #define ROUND_COUNT 10
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
-#define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
 
 // Sets one of the hits of the attack off.
 typedef struct {
