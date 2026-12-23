@@ -41,7 +41,7 @@ static inline void CondorPlaceInRing(CondorUnit* unit, s16 angle) {
     g_CondorUnits[slot].angle.vx = g_CondorUnits[slot].angle.vz = 0;                               \
     g_CondorUnits[slot].frame = 0;                                                                 \
     g_CondorUnits[slot].scale.vx = g_CondorUnits[slot].scale.vy = g_CondorUnits[slot].scale.vz =   \
-        g_CondorScreenDist / (u16)g_CondorScaleDivisor / 2
+        g_CondorScreenDist / g_CondorScaleDivisor / 2
 
 // Puts the soldiers that can be hired in a ring. The result is 1 if there is no room for one
 // where the cursor is.
