@@ -58,7 +58,8 @@ u16 SubMain(u8 mission) {
     }
 
     // Loads the level, puts everything in its place and starts the clock, before the first picture. The Japanese
-    // version matches only with the block as a loop that runs once.
+    // version matches only with the block as a loop that runs once: the end of a loop keeps the first test of
+    // g_SubRunning behind the last store.
     do {
         SubInitDraw();
         SubLoadLevel(g_SubMission);
@@ -348,7 +349,7 @@ u16 SubMain(u8 mission) {
                     g_SubShake.growth = -16;
                     g_SubShake.size += g_SubShake.startSize * 2;
                 case SUB_END_TIME:
-                    g_SubFadeRed = 0;
+                    g_SubFade.tile.r0 = 0;
                     SubSetHudLayer(SUB_LAYER_FADE, 1);
                 case SUB_END_WON:
                     SubShowMessage(end);
@@ -393,13 +394,21 @@ u16 SubMain(u8 mission) {
             if (g_SubMission != 0) {
                 shade = SUB_END_TIME_ARCADE - g_SubTimer.endLeft;
                 shade /= 15;
+#ifdef RETAIL_JP
+                g_SubFade.tile.r0 = shade;
+#endif
             } else {
                 shade = SUB_END_TIME_STORY - g_SubTimer.endLeft;
                 shade = shade * 80 / SUB_END_TIME_STORY;
+#ifdef RETAIL_JP // both branches set the red, the later versions do it once behind them
+                g_SubFade.tile.r0 = shade;
+#endif
             }
-            g_SubFadeRed = shade;
-            g_SubFadeX = -160 - g_SubScreen.shakenX;
-            g_SubFadeY = -150 - g_SubScreen.shakenY;
+#ifndef RETAIL_JP
+            g_SubFade.tile.r0 = shade;
+#endif
+            g_SubFade.tile.x0 = -160 - g_SubScreen.shakenX;
+            g_SubFade.tile.y0 = -150 - g_SubScreen.shakenY;
 #ifndef RETAIL_JP
             if (g_SubTimer.endLeft <= 0) {
                 break;
