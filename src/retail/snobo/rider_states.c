@@ -1,7 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "rider.h"
 #include "script.h"
-#include "cloud_poses.h"
+#include "poses.h"
 
 #define SNOW_MAX_LEAN 0x20
 #define SNOW_SHARP_LEAN 0x80
@@ -35,8 +35,6 @@
 #define SNOW_OFFSET_RISE g_SnowOffsets[SNOW_RISE]
 #define SNOW_POSE_CROUCH g_SnowPoses[SNOW_CROUCH]
 #define SNOW_OFFSET_CROUCH g_SnowOffsets[SNOW_CROUCH]
-extern s32 g_SnowPoses[][29];
-extern s16 g_SnowOffsets[][3];
 #endif
 
 #ifdef SNOW_SECOND_COURSE
