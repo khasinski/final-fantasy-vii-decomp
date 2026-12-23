@@ -1,7 +1,11 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-#include "submar.h"
-#include "gte.h"
+#include "../../../src/retail/submar/submar.h"
+#include "../../../src/retail/submar/gte.h"
+
+// NONMATCHING: the original has the root of SubLengthXZ in t4 to t6, the compiler takes a0, a1, v0 and v1
+// (34 lines differ, 11 without the registers; 8 bytes longer, as the address of g_SubUp gets a register too).
+// It matches only with variables pinned to these registers.
 
 typedef struct {
     /* 0x00 */ VECTOR dir;
@@ -10,15 +14,11 @@ typedef struct {
 
 #define AIM_WORK ((AimWork*)0x1F800000)
 
-static s32 SubAtan2(s32 y, s32 x);
-static s32 SubNormalize(VECTOR* v);
-
-// The root of the squares that the GTE has for X and Z. The registers are those of the macro of the original:
-// left to the compiler they come out as v0 and v1.
+// The root of the squares that the GTE has for X and Z.
 static inline s32 SubLengthXZ(void) {
-    register s32 square __asm__("$12");
-    register s32 shift __asm__("$13");
-    register s32 zeros __asm__("$14");
+    s32 square;
+    s32 shift;
+    s32 zeros;
 
     __asm__ volatile("mfc2 %0,$25; mfc2 %1,$27; nop" : "=r"(square), "=r"(shift));
     square += shift;
@@ -85,5 +85,3 @@ void SubAimEnemies(void) {
         enemy++;
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 }
-
-#include "vector.inc"

@@ -9,13 +9,22 @@ extern s16 g_SubTiltY[33];
 extern s16 g_SubTiltZ[33];
 extern s16 g_SubRoll[33];
 
+#ifdef RETAIL_JP
+#define SUB_MAX_PITCH 0x3F0
+#define SUB_PITCH_STEP 4
+#define SUB_YAW_STEP 8
+#else
 #define SUB_MAX_PITCH 0x200
+#define SUB_PITCH_STEP 16
+#define SUB_YAW_STEP 32
+#endif
 #define SUB_TURN_STEPS 16
 
 // Steers the submarine with the pad: speed, torpedoes, depth, direction and camera.
 void SubControlPlayer(void) {
     u16 pad;
     s32 level;
+    s32 heldLevel;
     s32 y;
     s32 camera;
     s16 rx;
@@ -23,6 +32,12 @@ void SubControlPlayer(void) {
     s16 hx;
     s16 hy;
     s16 my;
+#ifdef RETAIL_JP
+    s16 rz;
+    s16 hz;
+    s16 mx;
+    s16 mz;
+#endif
     s16 tx;
     s16 ty;
     s16 tz;
@@ -48,15 +63,15 @@ void SubControlPlayer(void) {
     }
 
     pad = g_SubPadHeld;
-    level = g_SubPlayer.speedLevel;
-    if ((pad & PADRup) && level == 17) {
-        level = 18;
+    heldLevel = g_SubPlayer.speedLevel;
+    if ((pad & PADRup) && heldLevel == 17) {
+        heldLevel = 18;
     }
-    if ((pad & PADRdown) && level == 1) {
-        level = 0;
+    if ((pad & PADRdown) && heldLevel == 1) {
+        heldLevel = 0;
     }
-    g_SubPlayer.speedLevel = level;
-    g_SubPlayer.speed = g_SubSpeeds[level];
+    g_SubPlayer.speedLevel = heldLevel;
+    g_SubPlayer.speed = g_SubSpeeds[heldLevel];
 
 #ifndef RETAIL_JP
     // Without a turn of the player it turns away from what is ahead.
@@ -109,17 +124,20 @@ void SubControlPlayer(void) {
 
     rx = g_SubPlayer.rot.vx;
     ry = g_SubPlayer.rot.vy;
+#ifdef RETAIL_JP
+    rz = g_SubPlayer.rot.vz;
+#endif
     if (pad & PADLup) {
-        rx -= 16;
+        rx -= SUB_PITCH_STEP;
     }
     if (pad & PADLdown) {
-        rx += 16;
+        rx += SUB_PITCH_STEP;
     }
     if (pad & PADLright) {
-        ry += 32;
+        ry += SUB_YAW_STEP;
     }
     if (pad & PADLleft) {
-        ry -= 32;
+        ry -= SUB_YAW_STEP;
     }
     if (rx > SUB_MAX_PITCH) {
         rx = SUB_MAX_PITCH;
@@ -135,20 +153,26 @@ void SubControlPlayer(void) {
     }
     g_SubPlayer.rot.vx = rx;
     g_SubPlayer.rot.vy = ry;
+#ifdef RETAIL_JP
+    g_SubPlayer.rot.vz = rz;
+#endif
 
     hx = g_SubPlayer.heading.vx;
     hy = g_SubPlayer.heading.vy;
+#ifdef RETAIL_JP
+    hz = g_SubPlayer.heading.vz;
+#endif
     if (pad & PADLup) {
-        hx -= 16;
+        hx -= SUB_PITCH_STEP;
     }
     if (pad & PADLdown) {
-        hx += 16;
+        hx += SUB_PITCH_STEP;
     }
     if (pad & PADLright) {
-        hy += 32;
+        hy += SUB_YAW_STEP;
     }
     if (pad & PADLleft) {
-        hy -= 32;
+        hy -= SUB_YAW_STEP;
     }
     if (hx > SUB_MAX_PITCH) {
         hx = SUB_MAX_PITCH;
@@ -164,13 +188,22 @@ void SubControlPlayer(void) {
     }
     g_SubPlayer.heading.vx = hx;
     g_SubPlayer.heading.vy = hy;
+#ifdef RETAIL_JP
+    g_SubPlayer.heading.vz = hz;
+#endif
 
+#ifdef RETAIL_JP
+    mx = g_SubPlayer.moveRot.vx;
+#endif
     my = g_SubPlayer.moveRot.vy;
+#ifdef RETAIL_JP
+    mz = g_SubPlayer.moveRot.vz;
+#endif
     if (pad & PADLright) {
-        my += 32;
+        my += SUB_YAW_STEP;
     }
     if (pad & PADLleft) {
-        my -= 32;
+        my -= SUB_YAW_STEP;
     }
     if (my > 0x800) {
         my -= 0x1000;
@@ -178,7 +211,13 @@ void SubControlPlayer(void) {
     if (my < -0x800) {
         my += 0x1000;
     }
+#ifdef RETAIL_JP
+    g_SubPlayer.moveRot.vx = mx;
+#endif
     g_SubPlayer.moveRot.vy = my;
+#ifdef RETAIL_JP
+    g_SubPlayer.moveRot.vz = mz;
+#endif
 
     tx = g_SubPlayer.turn.vx;
     ty = g_SubPlayer.turn.vy;

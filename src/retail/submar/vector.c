@@ -1,11 +1,10 @@
-#ifndef RETAIL_SUBMAR_VECTOR_INC
-#define RETAIL_SUBMAR_VECTOR_INC
+//! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
 #include "submar.h"
 #include "gte.h"
 
 // The angle of a direction, from -2048 to 2048.
-static s32 SubAtan2(s32 y, s32 x) {
+s32 SubAtan2(s32 y, s32 x) {
     s32 a = y;
     s32 b;
     s32 swapped;
@@ -36,7 +35,7 @@ static s32 SubAtan2(s32 y, s32 x) {
         } else {
             b >>= 10;
         }
-        __asm__ volatile("div $0,%1,%2; nop; mflo %0" : "=r"(b) : "r"(a), "r"(b));
+        SUB_DIV(b, a, b);
         b &= 0x3FF;
         angle = g_SubAtan[b];
         if (swapped == 1) {
@@ -53,7 +52,7 @@ static s32 SubAtan2(s32 y, s32 x) {
 }
 
 // Gives a vector the length 0x1000 and returns the length it had.
-static s32 SubNormalize(VECTOR* v) {
+s32 SubNormalize(VECTOR* v) {
     s32 xx, yy, zz;
     s32 zeros;
     s32 shift;
@@ -93,5 +92,3 @@ static s32 SubNormalize(VECTOR* v) {
     v->vz = nz >> shift;
     return xx;
 }
-
-#endif

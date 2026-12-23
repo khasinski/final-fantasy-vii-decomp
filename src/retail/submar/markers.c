@@ -76,7 +76,7 @@ void SubDrawMarkers(void) {
             prim[0].pad = 0x55555555;
 #endif
             *(u_long*)&prim[1].pad = 0x55555555;
-            gte_readflag(flag);
+            gte_readflg(flag);
             if (flag >= 0) {
                 gte_readsxy2(xy);
                 x = (xy << 16) >> 16;

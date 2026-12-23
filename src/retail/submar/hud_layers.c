@@ -2,12 +2,7 @@
 
 #include "submar.h"
 
-extern u_long g_SubAlertPrim0;
-extern s16 g_SubAlertPrim0Clut;
-extern u_long g_SubAlertPrim1;
-extern u_long g_SubAlertPrim2;
-extern u_long g_SubAlertPrim3;
-
+// Shows or hides one part of the display.
 void SubSetHudLayer(u32 idx, s32 enable) {
     if (idx >= 20) {
         return;
@@ -23,7 +18,8 @@ void SubSetHudLayer(u32 idx, s32 enable) {
     }
 }
 
-void SubSetHudOverlayA(s32 idx) {
+// Shows one of the messages in the middle; 0 is none.
+void SubShowMessage(s32 idx) {
     setaddr(&g_SubHudOt[16], &g_SubHudOt[17]);
     if (idx != 0) {
         SubPrimSpan* span = &g_SubOverlayPrims[idx];
@@ -35,7 +31,8 @@ void SubSetHudOverlayA(s32 idx) {
     }
 }
 
-void SubSetHudOverlayB(s32 idx) {
+// The same for a second message, which is the score.
+void SubShowSecondMessage(s32 idx) {
     setaddr(&g_SubHudOt[17], &g_SubHudOt[18]);
     if (idx != 0) {
         SubPrimSpan* span = &g_SubOverlayPrims[idx];
@@ -47,29 +44,30 @@ void SubSetHudOverlayB(s32 idx) {
     }
 }
 
+// Shows what the player is warned of, and makes the alarm louder the more there is.
 void SubUpdateAlertPrims(void) {
     u32 flags = g_SubPlayer.alerts;
     s32 level = 0;
 
     if (flags & SUB_ALERT_FLOOR_MASK) {
-        u_long* prim = &g_SubAlertPrim0;
-        g_SubAlertPrim0Clut = g_SubMapTimInfo.clut + 3;
+        SubModeSprite* prim = &g_SubAlertSprites[0];
+        g_SubAlertSprites[0].sprite.clut = g_SubMapTimInfo.clut + 3;
         if (flags & SUB_ALERT_FLOOR_HIT) {
-            g_SubAlertPrim0Clut = g_SubMapTimInfo.clut + 1;
+            g_SubAlertSprites[0].sprite.clut = g_SubMapTimInfo.clut + 1;
         }
         addPrim(&g_SubAlertOt[0], prim);
         level = 1;
     }
     if (flags & SUB_ALERT_MINE) {
-        addPrim(&g_SubAlertOt[1], &g_SubAlertPrim1);
+        addPrim(&g_SubAlertOt[1], &g_SubAlertSprites[1]);
         level += 2;
     }
     if (flags & SUB_ALERT_ENEMY) {
-        addPrim(&g_SubAlertOt[2], &g_SubAlertPrim2);
+        addPrim(&g_SubAlertOt[2], &g_SubAlertSprites[2]);
         level += 3;
     }
     if (flags & SUB_ALERT_TORPEDO) {
-        addPrim(&g_SubAlertOt[2], &g_SubAlertPrim3);
+        addPrim(&g_SubAlertOt[2], &g_SubAlertSprites[3]);
         level += 5;
     }
 
