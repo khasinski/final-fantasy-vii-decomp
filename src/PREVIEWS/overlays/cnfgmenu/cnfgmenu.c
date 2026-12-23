@@ -70,31 +70,12 @@ typedef struct {
     u16 prevHeld;
 } ConfigPad;
 
-#ifdef CONFIG_LABEL_SIZE
-extern s32 g_ConfigState;
-extern ButtonIcon g_ButtonIcons[NUM_BUTTONS];
-extern u8 g_ConfigButtons[NUM_CONFIG_BUTTONS];
-extern u8 g_ConfigLabels[][CONFIG_LABEL_SIZE];
-extern u8 g_ConfigControllerLabels[2][CONFIG_LABEL_SIZE];
-extern u8 g_ConfigCursorLabels[2][CONFIG_LABEL_SIZE];
-extern u8 g_ConfigValueLabels[17][CONFIG_LABEL_SIZE];
-extern u8 g_ButtonFunctionLabels[NUM_BUTTONS][CONFIG_LABEL_SIZE];
-extern u8 g_ConfigColorLabels[3][6];
-extern u8 g_MagicOrders[6][3];
-extern MenuRect g_ConfigWindows[3];
-extern ConfigPad g_ConfigPad;
-extern u16 g_ConfigPadPressed;
-extern s32 g_RequiredButtonFunctions[3];
-extern MenuTable g_ConfigMenuTables[5];
-extern s32 g_ConfigButtonRow;
-extern u8 g_ConfigColors[NUM_MENU_COLOR];
-#ifdef CONFIG_OWN_POLYS
-extern u8 g_ConfigPolys[2][0x3500];
-#endif
-#else
+#ifndef CONFIG_LABEL_SIZE
 #define BUTTON_WINDOW_WIDTH 120
 #define CONFIG_FAST_X 157
 #define DrawConfigLabel SysMenuDraw8widthFont
+#endif
+
 s32 g_ConfigState = -1;
 // by pad bit
 ButtonIcon g_ButtonIcons[NUM_BUTTONS] = {
@@ -125,6 +106,23 @@ ButtonIcon g_ButtonIcons[NUM_BUTTONS] = {
 };
 // pad bit of each row of the controller page
 u8 g_ConfigButtons[NUM_CONFIG_BUTTONS] = {5, 6, 4, 7, 2, 3, 0, 1, 8, 11};
+#ifdef CONFIG_LABEL_SIZE
+#include "../../../retail/cnfgmenu/labels.inc"
+// Only the first character of each colour is displayed.
+u8 g_ConfigColorLabels[3][6] = {
+#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+    {0xC5, 0xFF}, {0xC9, 0xFF}, {0xB4, 0xFF},
+#else
+    {0xC5, 0xB8, 0xB7, 0xFF},
+#ifdef RETAIL_PAL_FR
+    {0xC9, 0xC5, 0xB8, 0xB8, 0xC1, 0xFF},
+#else
+    {0xBA, 0xC5, 0xB8, 0xB8, 0xC1, 0xFF},
+#endif
+    {0xB5, 0xBF, 0xC8, 0xB8, 0xFF},
+#endif
+};
+#else
 u8 g_ConfigLabels[18][LABEL_LEN] = {
     _S("ウィンドウカラー"),
     _S("サウンド"),
@@ -186,6 +184,7 @@ u8 g_ButtonFunctionLabels[NUM_BUTTONS][LABEL_LEN] = {
     _S("ほうこうキーの「みぎ」「ひだり」でおわる。"),
     _S("ポーズ"),
 };
+#endif
 u8 g_MagicOrders[6][3] = {
     {0, 1, 2},
     {0, 2, 1},
@@ -204,8 +203,10 @@ u16 g_ConfigPadPressed = 0;
 s32 g_RequiredButtonFunctions[3] = {4, 5, 6}; // menu, OK and cancel need a button
 MenuTable g_ConfigMenuTables[5];
 s32 g_ConfigButtonRow; // controller page row, 0 before START
-u8 g_ConfigColors[NUM_MENU_COLOR];
+#ifdef CONFIG_OWN_POLYS
+u8 g_ConfigPolys[2][0x3500];
 #endif
+u8 g_ConfigColors[NUM_MENU_COLOR];
 
 static void PlaySfx(u16 id) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;

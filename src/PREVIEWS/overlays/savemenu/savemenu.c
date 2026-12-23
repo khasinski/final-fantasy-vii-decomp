@@ -35,45 +35,57 @@ typedef enum {
 
 static s16 SaveCheckFile(s32 saveId);
 
-#if defined(RETAIL_JP_INT) || defined(MENU_LOCALIZED)
-extern s32 g_SaveFadeBrightness;
-#else
 s32 g_SaveFadeBrightness = 255;
-#endif
-#if defined(MENU_LOCALIZED) || defined(RETAIL_JP_INT)
-extern MenuRect g_SaveSlotWindow;
-extern MenuRect g_SaveConfirmWindow;
-extern u8 g_SaveFlags[4];
-extern u8 buster_tim[];
-extern u8 g_SaveTitle[];
-extern MenuRect g_SaveFileWindows[3];
-extern MenuRect g_SaveTitleWindow;
-#else
 MenuRect g_SaveSlotWindow = {150, 93, 64, 32};
+#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+MenuRect g_SaveConfirmWindow = {72, 86, 221, 47};
+#elif defined(MENU_LOCALIZED)
+MenuRect g_SaveConfirmWindow = {82, 86, 201, 47};
+#else
 MenuRect g_SaveConfirmWindow = {104, 86, 156, 47};
+#endif
 u8 g_SaveFlags[4] = {0, 0, 0, 0};
 u8 buster_tim[] = {
 #include "savemenu/buster_tim.inc"
 };
-u8 g_SaveTitle[8] = _S("セーブ"); // "Save"
+#if defined(RETAIL_PAL_FR)
+u8 g_SaveTitle[20] = _S("Enregistrer");
+#elif defined(RETAIL_PAL_DE)
+u8 g_SaveTitle[12] = _S("Speichern");
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+u8 g_SaveTitle[8] = _S("Guardar");
+#elif defined(MENU_LOCALIZED)
+u8 g_SaveTitle[8] = _S("Save");
+#else
+u8 g_SaveTitle[8] = _S("セーブ");
+#endif
 MenuRect g_SaveFileWindows[3] = {
     {278, 4, 86, 36},
     {184, 40, 180, 24},
     {0, 0, 364, 64},
 };
 MenuRect g_SaveTitleWindow = {278, 5, 86, 24};
-#endif
-// The characters of the game's font in Shift-JIS, for the titles of the save files
-#if defined(RETAIL_JP_INT) || defined(MENU_LOCALIZED)
-extern u8 shiftJis_table[];
-#else
+// Shift-JIS glyphs for the memory card manager, indexed by the game's character codes.
 u8 g_SaveSjisStar[] = "＊";
+#ifdef MENU_LOCALIZED
+u8 shiftJis_table[] =
+    "　！”＃＄％＆’（）＊＋，－．／０１２３４５６７８９：；＜＝＞？"
+    "＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ［￥］＾＿"
+    "※ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｜｝～※"
+    "※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※"
+    "※※※※※※※※スススススス※※※※※※※※※※※※※※※※※※"
+    "※※※※※※※※※…※※※※※※※※「」『』※※※…※※※※※※"
+    "※※※※※※※※※…※※※※※※※※※※※※※※※…※※※※※※"
+    "※※※※※※\x85\xAB※※…※※※※※※※※※※※※※※※…※※※※※※";
+#else
 u8 shiftJis_table[] = "バばビびブぶベべボぼガがギぎグぐゲげゴごザざジじズずゼぜゾぞダだヂぢヅづデでドどヴパ"
                       "ぱピぴプぷペぺポぽ０１２３４５６７８９、。　ハはヒひフふヘへホほカかキきクくケけコこ"
                       "サさシしスすセせソそタたチちツつテてトとウうアあイいエえオおナなニにヌぬネねノのマま"
                       "ミみムむメめモもラらリりルるレれロろヤやユゆヨよワわンんヲをッっャゃュゅョょァぁィぃ"
                       "ゥぅェぇォぉ！？『』．＋ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ・＊ー～"
-                      "…％／：＆【】\x86\xA5→αβ「」（）－＝＊＊＊\x85\xAB\0\0必殺技地獄火炎裁雷大怒斬鉄剣槍海衝"
+                      "…％／：＆【】\x86\xA5→αβ「」（）－＝＊＊＊\x85\xAB"
+#ifndef RETAIL_JP_INT
+                      "\0\0必殺技地獄火炎裁雷大怒斬鉄剣槍海衝"
                       "聖審判転生改暗黒釜天崩壊零式自爆使放射臭息死宣告凶破晄撃画龍晴点睛超究武神覇癒風邪気"
                       "封印吹烙星守護命鼓動福音掌打水面蹴乱闘合体疾迅明鏡止抜山蓋世血祭鎧袖一触者滅森羅万象"
                       "装備器攻魔法召喚獣呼出持相手物確率弱投付与変化片方行決定分直前真似覚列後位置防御発回"
@@ -89,7 +101,9 @@ u8 shiftJis_table[] = "バばビびブぶベべボぼガがギぎグぐゲげゴ
                       "熱走急降奪響嵐移危戻遠吠軟骨言葉震叫噴舞狩粉失敗眼激盤逆鱗踏喰盾叩食凍退木吐線魅押潰"
                       "曲翼教皇太陽界案挑援赤往殴意東北参知聞来仕別集信用思毎悪枯考然張好伍早各独配腐話帰永"
                       "救感故売浮市加流約宇礼束母男年待宙立残俺少精士私険関倒休我許郷助要問係旧固荒稼良議導"
-                      "夢追説声任柱満未顔旅";
+                      "夢追説声任柱満未顔旅"
+#endif
+    ;
 #endif
 // The memory card icons, one for each save slot
 u8 save_icon_tims[] = {

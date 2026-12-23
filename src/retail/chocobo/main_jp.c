@@ -73,7 +73,7 @@ void MINI_Chocobo(void) {
     g_ChocoboPadState.unkC = 0;
     g_ChocoboEventState.fadeSpeed = -0x10;
     for (k = 0; k < NUM_CHOCOBO; k++) {
-        if (!g_ChocoboModeFlags.unk0 || chocobos[k].unk92) {
+        if (!g_ChocoboModeFlags.playerRacing || chocobos[k].unk92) {
             chocobos[k].unk68 *= 2;
             chocobos[k].unk6C *= 2;
         }
@@ -152,7 +152,7 @@ void MINI_Chocobo(void) {
             ChocoboModelQueueDraw(g_ChocoboDrawQueue[i]);
         }
         if (++g_ChocoboEventState.unk0 == 60) {
-            g_ChocoboModeFlags.unk1C = -1;
+            g_ChocoboModeFlags.raceStarted = -1;
             for (k = 0; k < NUM_CHOCOBO; k++) {
                 if (chocobos[k].unkA0) {
                     chocobos[k].unk48 = 60;
@@ -170,7 +170,7 @@ void MINI_Chocobo(void) {
             AkaoExec();
         }
         g_ChocoboPadState.pressed = InputReadPadsRaw();
-        if (g_ChocoboTrackHolder.unk8 != g_ChocoboPadState.pressed && g_ChocoboModeFlags.unk0 &&
+        if (g_ChocoboTrackHolder.unk8 != g_ChocoboPadState.pressed && g_ChocoboModeFlags.playerRacing &&
             (g_ChocoboPadState.pressed & PAD_SELECT)) {
             chocobos->unk60 = !chocobos->unk60;
         }
@@ -192,7 +192,7 @@ void MINI_Chocobo(void) {
             paused = !paused;
             frames++;
         }
-        if (g_ChocoboModeFlags.unk0 && frames > 10) {
+        if (g_ChocoboModeFlags.playerRacing && frames > 10) {
             limit = chocobos->unk6C;
             chocobos->unk68 += limit / 150;
             if (limit < chocobos->unk68) {
