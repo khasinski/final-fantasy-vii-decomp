@@ -3,6 +3,8 @@
 
 #include "effect.h"
 
+#define OPEN_FRAMES 10 // of the mouth
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -17,6 +19,7 @@ typedef struct {
 } MagicDarkEffect;
 
 extern MagicDarkEffect g_BattleEffectSlots[];
+extern s32* g_MagicMouthModels[OPEN_FRAMES];
 
 void MagicDrawPuff(void);
 

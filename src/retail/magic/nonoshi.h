@@ -18,10 +18,12 @@ typedef struct {
 
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define SHARD_COUNT 128
+#define LETTER_COUNT 5
 
 extern MagicCurseEffect g_BattleEffectSlots[];
 extern MagicCurseEffect g_BattleDetachedSlots[];
 extern s16 g_BattleDetachedCursor;
+extern s32* g_MagicLetterModels[LETTER_COUNT];
 
 void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
 void MagicInitShards(void);

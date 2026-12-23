@@ -4,13 +4,6 @@
 #define BAND_LINES 170
 #define BAND_WIDTH 320
 
-typedef struct {
-    u32 left; // with the clut
-    u32 right; // with the page
-} MagicBandTexture;
-
-extern MagicBandTexture g_MagicBandTextures[];
-
 // Covers the screen with lines of a picture, seven for every ten.
 void MagicDrawBand(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;

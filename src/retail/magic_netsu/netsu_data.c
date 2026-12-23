@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect netsu, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/debris_anim.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
@@ -20,30 +21,7 @@ extern s32 g_NetsuSwirlModel3[];
 extern s32 g_NetsuSwirlModel4[];
 extern s32 g_NetsuWaveModel[];
 
-static SPRITE_ANIM(20) s_SparkAnim = {
-    SPRITE_ANIM_MARK, 20, {
-        SPRITE_CELL(32, 0, 4, 0, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(32, 0, 5, 0, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(32, 0, 6, 0, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(32, 0, 7, 0, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 8, 2, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 9, 2, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 10, 2, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 11, 2, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 12, 2, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 13, 2, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 14, 2, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 15, 2, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 8, 3, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 9, 3, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 10, 3, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 11, 3, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 12, 3, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 13, 3, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 14, 3, PAGE(1, 960, 0), getClut(128, 484)),
-        SPRITE_CELL(16, 0, 15, 3, PAGE(1, 960, 0), getClut(128, 484)),
-    },
-};
+static SPRITE_ANIM(20) s_SparkAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1, 960, 0), getClut(128, 484));
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_ImpactAnim = {

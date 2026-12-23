@@ -2,11 +2,7 @@
 
 #include "clock.h"
 
-#define HAND_IMAGES 4
-
 extern s32 g_MagicClockHandModel[];
-extern s16 g_MagicClockTrailAngles[HAND_IMAGES];
-extern s16 g_MagicClockTrailFades[HAND_IMAGES];
 
 // The hand shrinks from double size as it sweeps, leaving fading images behind.
 void MagicDrawClockHand(void) {

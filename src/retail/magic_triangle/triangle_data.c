@@ -80,8 +80,8 @@ static SPRITE_ANIM(14) s_BoltAnim1 = {
 
 static SPRITE_ANIM(2) s_FlashAnim = {
     SPRITE_ANIM_MARK, 2, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 192, PAGE(1, 832, 0), PALETTE(2), 64, 64, 64, 63),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 192, PAGE(1, 832, 0), PALETTE(2), 64, 64, 64, 63),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 3, PAGE(1, 832, 0), PALETTE(2)),
+        SPRITE_CELL(64, SPRITE_TRANS, 1, 3, PAGE(1, 832, 0), PALETTE(2)),
     },
 };
 

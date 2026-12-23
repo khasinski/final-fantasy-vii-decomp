@@ -5,7 +5,6 @@
 extern SatanEffect g_BattleEffectSlots[];
 extern s32 g_MagicSpiritModel[];
 extern s32 g_MagicGlowModel[];
-extern SatanPath g_MagicPaths[SATAN_SPIRITS];
 extern VECTOR g_MagicSpiritFront;
 extern SpriteRenderDesc g_MagicTrailSprite;
 extern SVECTOR g_MagicTrails[SATAN_SPIRITS][SATAN_TRAIL_LENGTH];

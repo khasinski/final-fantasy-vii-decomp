@@ -18,7 +18,6 @@
 #define SHATTER_LENGTH 20
 
 extern u_long g_MagicTexture[];
-extern s32* g_MagicIceModels[ICE_COUNT];
 extern SVECTOR g_MagicSceneRotation;
 extern MATRIX g_MagicScene; // where the scene plays: five steps before the targets
 extern s16 g_MagicCameraScript1[];
@@ -26,7 +25,6 @@ extern s16 g_MagicCameraScript2[];
 extern MagicForce g_MagicSnowForces[];
 extern MagicForce g_MagicHandForces[];
 extern MagicForce g_MagicReleaseForces[];
-extern SVECTOR g_MagicIcePositions[ICE_COUNT];
 extern FaceWork* g_MagicFaceWork;
 extern ModelRenderDesc g_MagicIce;
 extern IceWork* g_MagicIceWork;

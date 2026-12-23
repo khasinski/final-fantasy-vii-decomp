@@ -15,8 +15,8 @@ extern s32 g_ReDoRingModel[];
 
 static SPRITE_ANIM(2) s_GlowAnim = {
     SPRITE_ANIM_MARK, 2, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 0, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 0, PAGE, PALETTE(0), 64, 63, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, PAGE, PALETTE(0)),
     },
 };
 
@@ -29,8 +29,7 @@ static SPRITE_ANIM(7) s_DebrisAnim = {
 #include "../magic/anim_debris_7.h"
 };
 
-// g_MagicDriftFrames of the code
-static SPRITE_ANIM(16) s_DriftAnim = {
+SPRITE_ANIM(16) g_MagicDriftFrames = {
 #include "../magic/anim_drift_16.h"
 };
 
@@ -48,7 +47,7 @@ SVECTOR g_MagicRingRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicRingModel = {
     g_ReDoRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&s_DriftAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&g_MagicDriftFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicGlow = {(SpriteAnim*)&s_GlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}, 128, 0};
 s16 g_MagicPlumeFade = 8;
 ModelRenderDesc g_MagicPlumeModel = {
