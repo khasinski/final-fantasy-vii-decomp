@@ -16,10 +16,7 @@
 #define SNOW_FINISH_FRAMES 240
 #endif
 
-#define SNOW_PAD_UP 0x1000
-#define SNOW_PAD_DOWN 0x4000
 #define SNOW_PAD_CONFIRM 0x860
-#define SNOW_PANEL_WORK ((void*)0x1F800000)
 #define SNOW_SFX_FINISH 0x1B9
 
 // How the rider takes the result, from the best to the worst.
@@ -97,7 +94,7 @@ void SnowUpdateFinishWait(void) {
 
 // Shows the points of the run. The rider is pleased with them or not.
 void SnowUpdateResultCount(void) {
-    SnowDrawScore(SNOW_PANEL_WORK, g_SnowFinish.timer, &g_SnowOt[1]);
+    SnowDrawScore(SNOW_SCRATCH, g_SnowFinish.timer, &g_SnowOt[1]);
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
     SnowRunFrameReplay();
@@ -167,7 +164,7 @@ void SnowUpdateFinishMenu(void) {
     if (g_SnowTimeTrial) {
         SnowDrawRecords(g_SnowCourseIdx - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     } else {
-        SnowDrawScore(SNOW_PANEL_WORK, g_SnowFinish.timer, &g_SnowOt[1]);
+        SnowDrawScore(SNOW_SCRATCH, g_SnowFinish.timer, &g_SnowOt[1]);
     }
     // The rider doesn't see the buttons.
     g_SnowFinish.held = g_SnowButtons;

@@ -10,18 +10,11 @@
 #include "ghost.h"
 #include "records.h"
 
-#define SNOW_SCRATCH ((void*)0x1F800000)
-#define SNOW_BGM_BASE 0x801F8000
-
-#define SNOW_PAD_START 0x800
-#define SNOW_PAD_UP 0x1000
-#define SNOW_PAD_DOWN 0x4000
 #ifdef RETAIL_JP
 #define SNOW_PAD_CHOOSE 0x860
 #else
 #define SNOW_PAD_CHOOSE 0x820
 #endif
-#define SNOW_SEGMENT_GOAL 0x80
 #define SNOW_STATE_START 0x10
 #define SNOW_STATE_GOAL 0x1C
 #define SNOW_INTRO_FRAMES 256

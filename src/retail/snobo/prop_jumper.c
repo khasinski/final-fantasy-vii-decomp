@@ -40,6 +40,7 @@ void SnowPropFlyOut(SnowProp* prop) {
     }
 }
 
+#ifndef SNOW_SECOND_COURSE
 // Every kind of prop has its own copy of the routine that blinks and
 // removes it after a hit.
 void SnowPropFallen(SnowProp* prop) {
@@ -48,7 +49,6 @@ void SnowPropFallen(SnowProp* prop) {
     }
 }
 
-#ifndef SNOW_SECOND_COURSE
 void SnowPropJumpBob(SnowProp* prop) {
     if (prop->hitFlags) {
         g_SnowHitSection = prop->section;

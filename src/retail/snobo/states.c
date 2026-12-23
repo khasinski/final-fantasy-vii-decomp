@@ -5,11 +5,6 @@
 #include "tile.h"
 #include <libgpu.h>
 
-#define SNOW_SCRATCH ((void*)0x1F800000)
-#define SNOW_PAD_START 0x800
-#define SNOW_PAD_L1 4
-#define SNOW_PAD_CROSS 0x40
-#define SNOW_SEGMENT_GOAL 0x80
 #define SNOW_STATE_START 0x10
 #define SNOW_INTRO_FRAMES 256
 

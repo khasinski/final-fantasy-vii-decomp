@@ -3,30 +3,14 @@
 #include "region.h"
 #include "run_time.h"
 #include "snow.h"
+#include "prims.h"
 #include <libgpu.h>
-
-// Sprite written a word at a time.
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 colorCode;
-    /* 0x08 */ u32 xy;
-    /* 0x0C */ u32 uvClut;
-    /* 0x10 */ u32 wh;
-} SnowSprite;
-
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 colorCode;
-    /* 0x08 */ u32 xy;
-    /* 0x0C */ u32 wh;
-} SnowShade;
 
 #define SNOW_SPRITE_TAG 0x04000000
 #define SNOW_SPRITE_RAW 0x65000000
 #define SNOW_HUD_CLUT 0x78400000
 #define SNOW_DIGIT_WIDTH 8
 #define SNOW_DIGIT_HEIGHT 11
-#define SNOW_PAIR(x, y) (((y) << 16) | ((x) & 0xFFFF))
 
 // The PAL versions pass the whole size of a sprite, the others only its width.
 // Their frames are longer too, so a pulse takes fewer of them.

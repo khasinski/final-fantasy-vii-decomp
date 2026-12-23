@@ -272,13 +272,10 @@ src/retail/snobo2/pose.c
 src/retail/snobo2/record.c
 src/retail/snobo2/interpolate.c
 src/retail/snobo2/tmd.c
-src/retail/snobo2/moogle.c
 src/retail/snobo2/panel.c
 src/retail/snobo2/sound.c
 src/retail/snobo2/rider.c
 src/retail/snobo2/post.c
-src/retail/snobo2/prop_fallen.c
-src/retail/snobo2/spawn_loose.c
 src/retail/snobo/prop_fade.c
 src/retail/snobo2/prop_fade.c
 src/retail/snobo2/prop_snowman.c
@@ -290,7 +287,6 @@ src/retail/snobo2/roller.c
 src/retail/snobo2/sections.c
 src/retail/snobo2/sections_end.c
 src/retail/snobo2/signs.c
-src/retail/snobo2/snowman.c
 src/retail/snobo2/snowman_racers.c
 src/retail/snobo2/spray.c
 src/retail/snobo2/surface.c

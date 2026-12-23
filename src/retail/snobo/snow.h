@@ -67,6 +67,35 @@ typedef struct {
     /* 0x1C */ SnowPoint* points;
 } SnowCourse;
 
+// Flags of a segment.
+#define SNOW_SEGMENT_SLIPPERY 1
+#define SNOW_SEGMENT_FOG 2
+#define SNOW_SEGMENT_QUIET 4 // the music fades away
+#define SNOW_SEGMENT_STEEP 8 // the camera looks down
+#define SNOW_SEGMENT_NO_SPRAY 0x10
+#define SNOW_SEGMENT_KEEPS_GROUND 0x20 // the board follows the ground instead of leaving it
+#define SNOW_SEGMENT_GOAL 0x80
+
+#define SNOW_PAD_L1 4
+#define SNOW_PAD_R1 8
+#define SNOW_PAD_CIRCLE 0x20
+#define SNOW_PAD_CROSS 0x40
+#define SNOW_PAD_SQUARE 0x80
+#define SNOW_PAD_START 0x800
+#define SNOW_PAD_UP 0x1000
+#define SNOW_PAD_RIGHT 0x2000
+#define SNOW_PAD_DOWN 0x4000
+#define SNOW_PAD_LEFT 0x8000
+
+#define SNOW_SCRATCH ((void*)0x1F800000)
+
+// Where the music is loaded.
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_BGM_BASE 0x801F8000
+#else
+#define SNOW_BGM_BASE 0x801FC000
+#endif
+
 typedef u8 SnowCommand[4];
 
 // JP embeds both pose tables. Later SNOBO2 loads the layout with the script.

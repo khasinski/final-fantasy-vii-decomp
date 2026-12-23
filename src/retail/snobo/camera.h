@@ -21,7 +21,6 @@ typedef struct {
     SVECTOR offset;
 } SnowCamRig;
 
-#define SNOW_SEGMENT_STEEP 8
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_STEEP_PITCH 0x20
 #else

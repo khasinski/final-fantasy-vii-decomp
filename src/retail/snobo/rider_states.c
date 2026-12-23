@@ -267,7 +267,7 @@ s32 SnowGetSteerMode(SnowRider* rider) {
         if (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY) {
             return SNOW_STATE_TRICK;
         }
-        if (g_SnowCourse->flags[g_SnowSegment] & 1) {
+        if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_SLIPPERY) {
             return SNOW_STATE_TRICK;
         }
     }

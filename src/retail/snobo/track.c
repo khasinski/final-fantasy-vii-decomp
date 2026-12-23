@@ -302,7 +302,7 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
 void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
     s32 impact;
 
-    if (g_SnowCourse->flags[g_SnowSegment] & 0x80) {
+    if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_GOAL) {
         SnowTurnFromSide(work);
         return;
     }

@@ -1,8 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "tile.h"
 
-#define SNOW_SCRATCH ((void*)0x1F800000)
-
 extern s16 g_SnowPolyIdx;
 
 void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);

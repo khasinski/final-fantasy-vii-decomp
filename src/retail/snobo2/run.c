@@ -2,8 +2,6 @@
 #define SNOW_SECOND_COURSE
 #include "../snobo/tile.h"
 
-#define SNOW_SCRATCH ((void*)0x1F800000)
-
 extern s16 g_SnowPolyIdx;
 extern SVECTOR g_SnowGroundVerts[3];
 extern SVECTOR* g_SnowTileEdge;

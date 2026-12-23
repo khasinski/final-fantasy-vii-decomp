@@ -27,8 +27,6 @@ extern u8 g_SnowGhostEnabled;
 extern s32 g_SnowFade;
 extern u8 g_SnowBestScores[3];
 #else
-#define SNOW_BGM_BASE 0x801FC000
-
 extern u8 g_SnowTimerRunning;
 extern s16 g_SnowSpeedDisplay;
 #endif
