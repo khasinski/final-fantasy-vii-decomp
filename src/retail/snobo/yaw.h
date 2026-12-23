@@ -11,9 +11,7 @@ typedef struct {
 
 extern SnowSinCos g_SnowSinCos[4096];
 
-// Builds a rotation around the Y axis from the table of the executable.
-static inline void SnowYawMatrix(s16 angle, MATRIX* mat) {
-    SnowSinCos* entry = &g_SnowSinCos[angle & 0xFFF];
+static inline void SnowYawMatrixAt(SnowSinCos* entry, MATRIX* mat) {
     s32 sinVal = entry->sin;
     s32 cosVal = entry->cos;
 
@@ -27,6 +25,11 @@ static inline void SnowYawMatrix(s16 angle, MATRIX* mat) {
     mat->m[2][0] = sinVal;
     mat->m[2][1] = 0;
     mat->m[2][2] = cosVal;
+}
+
+// Builds a rotation around the Y axis from the table of the executable.
+static inline void SnowYawMatrix(s16 angle, MATRIX* mat) {
+    SnowYawMatrixAt(&g_SnowSinCos[angle & 0xFFF], mat);
 }
 
 #endif

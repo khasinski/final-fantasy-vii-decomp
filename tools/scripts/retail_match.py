@@ -301,35 +301,48 @@ def find_groups(code, target, info, gp, module, occupied):
 
 
 def add_enclosed(groups, code, target, info, gp, module, claimed):
-    """Add functions too short for a search of their own. Matched neighbours on both
-    sides, with the same placement as in the object, leave only one position."""
+    """Add functions too short or too similar for a search of their own. Matched neighbours
+    on both sides, with the same placement as in the object, leave only one position."""
     text, relocs, functions = code
     ordered = sorted((off, size, name) for name, (off, size) in functions.items())
-    for before, (off, size, name), after in zip(ordered, ordered[1:], ordered[2:]):
-        if before[0] + before[1] != off or off + size != after[0]:
-            continue
-        local = [(p - off, *r) for p, *r in relocs if off <= p < off + size]
-        for group in groups:
-            members = group["functions"]
-            if name in members or before[2] not in members or after[2] not in members:
+    for group in groups:
+        members = group["functions"]
+        run = None  # functions since the last matched one, without a hole
+        end = 0
+        for off, size, name in ordered:
+            if off != end:
+                run = None
+            end = off + size
+            if name not in members:
+                if run is not None:
+                    run.append((off, size, name))
                 continue
-            start = int(group["addresses"][".text"], 16) + off - info["origin"]
-            try:
-                check_range(module, start, size, len(target), claimed)
-                addrs = infer(
-                    text[off : off + size],
-                    local,
-                    target[start : start + size],
-                    info["origin"] + start,
-                    gp,
-                    off,
-                )["addresses"]
-            except ValueError:
-                continue
-            if all(group["addresses"].get(k, v) == v for k, v in addrs.items()):
-                group["addresses"].update(addrs)
-                members[name] = [off, size]
-                claimed.append((start, start + size))
+            for item in run or ():
+                add_function(group, item, code, target, info, gp, module, claimed)
+            run = []
+
+
+def add_function(group, item, code, target, info, gp, module, claimed):
+    text, relocs, _ = code
+    off, size, name = item
+    local = [(p - off, *r) for p, *r in relocs if off <= p < off + size]
+    start = int(group["addresses"][".text"], 16) + off - info["origin"]
+    try:
+        check_range(module, start, size, len(target), claimed)
+        addrs = infer(
+            text[off : off + size],
+            local,
+            target[start : start + size],
+            info["origin"] + start,
+            gp,
+            off,
+        )["addresses"]
+    except ValueError:
+        return
+    if all(group["addresses"].get(k, v) == v for k, v in addrs.items()):
+        group["addresses"].update(addrs)
+        group["functions"][name] = [off, size]
+        claimed.append((start, start + size))
 
 
 def select_relocations(data, spans):

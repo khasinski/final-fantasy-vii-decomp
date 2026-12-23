@@ -78,6 +78,9 @@ typedef struct {
     u32 materia[129];
 } ShopPrices;
 
+#ifdef SHOP_TITLE_SIZE
+extern u8 g_ShopTitles[8][SHOP_TITLE_SIZE];
+#else
 u8 g_ShopTitles[8][20] = {
     _S("アイテムショップ"),
     _S("武器屋"),
@@ -88,6 +91,7 @@ u8 g_ShopTitles[8][20] = {
     _S("アクセサリー屋"),
     _S("どうぐ屋"),
 };
+#endif
 u8 g_ShopMessages[5][10][20] = {
     {
         _S("いらっしゃいませ！"),
@@ -1210,6 +1214,9 @@ u8 g_ShopMateriaDiscardText[3][16] = {
 };
 u8 g_ShopMateriaLockedText[16] = _S("セフィロス「・・・・・・」");
 // MateriaText
+#ifdef MENU_LOCALIZED
+extern u8 g_ShopMateriaText[42][MATERIA_LABEL_SIZE];
+#else
 u8 g_ShopMateriaText[42][16] = {
     _S("ぶ　き："),
     _S("ぼうぐ："),
@@ -1254,6 +1261,7 @@ u8 g_ShopMateriaText[42][16] = {
     _S("れんぞくこうげき"),
     _S("ＨＰＭＰチェンジ"),
 };
+#endif
 s32 g_ShopFadeLevel = 255;
 u8 g_ShopEquipText[24][14] = {
     _S("ぶ　き："),
@@ -1333,10 +1341,14 @@ ShopPrices g_ShopPriceTable = {
 };
 s32 g_ShopState = -1;
 // attack, defense
+#ifdef MENU_LOCALIZED
+extern u8 g_ShopStatLabels[2][2];
+#else
 u8 g_ShopStatLabels[2][8] = {
     _S("こうげきりょく"),
     _S("ぼうぎょりょく"),
 };
+#endif
 MenuRect g_ShopWindows[16] = {
     {0, 5, 250, 24},
     {0, 29, 364, 24},
@@ -1438,205 +1450,21 @@ static s32 ShopAbs(s32 x) {
 }
 
 // Lists the stat changes of the parsed materia.
-static void ShopDrawMateriaStats(void) {
-    s32 i;
-    s32 line;
-    s32 color;
-
-    for (i = 0, line = 0; i < 8; i++) {
-        if (g_ShopMateriaInfo->statBonus[i] != 0) {
-            if (ShopIsNegative(g_ShopMateriaInfo->statBonus[i])) {
-                SysMenuDrawSingleFontLetter(180, line * 11 + 152, FONT_MINUS, TEXT_WHITE);
-                color = TEXT_RED;
-            } else {
-                SysMenuDrawSingleFontLetter(180, line * 11 + 152, FONT_PLUS, TEXT_WHITE);
-                color = TEXT_YELLOW;
-            }
-            SysMenuDrawDigitsWithLeadingZeroes(188, line * 11 + 152, ShopAbs(g_ShopMateriaInfo->statBonus[i]), 2,
-                                               color);
-            SysMenuDraw8widthFont(120, line * 11 + 152, g_ShopMateriaText[MATERIA_TEXT_STATS + i], TEXT_WHITE);
-            if (i >= 6) {
-                SysMenuDrawSingleFontLetter(202, line * 11 + 152, FONT_PERCENT, TEXT_WHITE);
-            }
-            line++;
-        }
-    }
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-}
-
-// Describes a materia: its element, stars, AP, abilities and stat changes. The
-// Enemy Skill materia shows its known skills in a list that scrolls with frame.
-static void ShopDrawMateriaInfo(s32 materia, s32 frame, DRAWENV* env) {
-    RECT rect;
-    s32 id;
-    u8* elements;
-    s32 color;
-    s32 i;
-    s32 j;
-    s32 line;
-    s32 skill;
-    s32 skills;
-    s32 row;
-    s32 scroll;
-    u32 ap;
-
-    id = MATERIA_ID(materia);
-    if (materia == MATERIA_EMPTY) {
-        return;
-    }
-    elements = SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ELEMENTS, KERNEL_NAME);
-    j = g_MateriaData[id].elementIndex;
-    if (j < 9) {
-        SysMenuDrawSingleLetter(38, 118, TEXT_YELLOW, (elements[j * 2 + 1] << 8) | elements[j * 2]);
-    }
-    SysMenuDrawString(30, 100, SysGetMateriaName(id), TEXT_WHITE);
-    color = SysMenuGetMateriaColorByType(id);
-    SysMenuDrawTexturedRect(16, 100, 128, 32, 16, 16, color, 0);
-    if (id != MATERIA_MASTER_COMMAND && id != MATERIA_MASTER_MAGIC && id != MATERIA_MASTER_SUMMON &&
-        id != MATERIA_ENEMY_SKILL) {
-        for (i = 0; i < g_ShopMateriaInfo->maxStars; i++) {
-            if (i < g_ShopMateriaInfo->stars) {
-                SysMenuDrawTexturedRect(i * 15 + 124, 99, 144, 32, 16, 16, color, 0);
-            } else {
-                SysMenuDrawTexturedRect(i * 15 + 124, 99, 144, 48, 16, 16, color, 0);
-            }
-        }
-        SysMenuDrawDigitsWithoutLeadingZeroes(150, 126, g_ShopMateriaInfo->apToNextStar, 7, TEXT_WHITE);
-        SysMenuDraw8widthFont(60, 126, g_ShopMateriaText[MATERIA_TEXT_NEXT_LEVEL], TEXT_CYAN);
-        ap = MATERIA_AP(materia);
-        if (ap != MATERIA_AP_MASTER) {
-            SysMenuDrawDigitsWithoutLeadingZeroes(143, 114, ap, 8, TEXT_WHITE);
-        } else {
-            SysMenuDraw8widthFont(150, 114, g_ShopMateriaText[MATERIA_TEXT_MASTER], TEXT_WHITE);
-        }
-        SysMenuDraw8widthFont(124, 114, g_ShopMateriaText[MATERIA_TEXT_AP], TEXT_CYAN);
-        SysMenuDraw8widthFont(8, 140, g_ShopMateriaText[MATERIA_TEXT_ABILITIES], TEXT_CYAN);
-        SysMenuDraw8widthFont(112, 140, g_ShopMateriaText[MATERIA_TEXT_EQUIP_EFFECTS], TEXT_CYAN);
-        SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-        switch (g_MateriaInfoType) {
-        case MATERIA_ABILITY_MAGIC:
-            for (i = 0, line = 0; i < 5; i++) {
-                if (g_ShopMateriaInfo->attributes[i].value != 0xFF) {
-                    color = g_ShopMateriaInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
-                    SysMenuDrawString(
-                        24, line * 12 + 152,
-                        SysKernGetString(KERNEL_TEXT_MAGIC, g_ShopMateriaInfo->attributes[i].value, KERNEL_NAME),
-                        color);
-                    line++;
-                }
-            }
-            break;
-        case MATERIA_ABILITY_SUMMON:
-            SysMenuDrawString(20, 152,
-                              SysKernGetString(KERNEL_TEXT_SUMMON, g_ShopMateriaInfo->attributes[0].value, KERNEL_NAME),
-                              TEXT_WHITE);
-            break;
-        case MATERIA_ABILITY_COMMAND:
-        case MATERIA_ABILITY_COMMAND2:
-            for (i = 0, line = 0; i < 5; i++) {
-                if (g_ShopMateriaInfo->attributes[i].value != 0xFF) {
-                    color = g_ShopMateriaInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
-                    SysMenuDrawString(
-                        24, line * 12 + 152,
-                        SysKernGetString(KERNEL_TEXT_COMMAND, g_ShopMateriaInfo->attributes[i].value, KERNEL_NAME),
-                        color);
-                    line++;
-                }
-            }
-            break;
-        default:
-            switch (id) {
-            case MATERIA_MP_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_MAX_MP_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(60, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_HP_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_MAX_HP_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(60, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_SPEED_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_SPEED_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(52, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_MAGIC_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_MAGIC_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(52, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_LUCK_PLUS:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_LUCK_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(36, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case MATERIA_COVER:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_COVER_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(44, 152, g_ShopMateriaInfo->attributes[0].selected, 3,
-                                                      TEXT_YELLOW);
-                break;
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
-                SysMenuDraw8widthFont(18, 152, g_ShopMateriaText[MATERIA_TEXT_EFFECTS + id], TEXT_WHITE);
-                break;
-            default:
-                SysMenuDraw8widthFont(18, 152, SysGetMateriaName(id), TEXT_WHITE);
-                break;
-            }
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-            break;
-        }
-        ShopDrawMateriaStats();
-    } else {
-        switch (id) {
-        case MATERIA_MASTER_MAGIC:
-            break;
-        case MATERIA_MASTER_SUMMON:
-            break;
-        case MATERIA_ENEMY_SKILL:
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-            setRECT(&rect, 0, 5, 364, 219);
-            SysMenuSetDrawenv(env, &rect);
-            skills = materia >> 8;
-            for (i = 0; i < 7; i++) {
-                for (j = 0; j < 2; j++) {
-                    skill = i * 2 + j + (frame / 12) * 2;
-                    row = i * 12;
-                    scroll = frame % 12 - 144;
-                    if ((skills >> (skill % NUM_ENEMY_SKILLS)) & 1) {
-                        SysMenuDrawString(
-                            j != 0 ? 122 : 29, row - scroll,
-                            SysKernGetString(KERNEL_TEXT_ENEMY_SKILL, skill % NUM_ENEMY_SKILLS, KERNEL_NAME),
-                            TEXT_WHITE);
-                    }
-                }
-            }
-            setRECT(&rect, 24, 143, 180, 73);
-            SysMenuSetDrawenv(env, &rect);
-            setRECT(&rect, 24, 142, 180, 75);
-            SysMenuDrawScrollbarTrack(&rect);
-            for (i = 0; i < NUM_ENEMY_SKILLS; i++) {
-                if ((skills >> i) & 1) {
-                    SysMenuDrawTexturedRect((i % 12) * 15 + 24, (i / 12) * 13 + 115, 144, 32, 16, 16, color, 0);
-                } else {
-                    SysMenuDrawTexturedRect((i % 12) * 15 + 24, (i / 12) * 13 + 115, 144, 48, 16, 16, color, 0);
-                }
-            }
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-            break;
-        }
-    }
-}
+#define MateriaDrawInfo ShopDrawMateriaInfo
+#define MateriaDrawStats ShopDrawMateriaStats
+#define MateriaIsNegative ShopIsNegative
+#define MateriaAbs ShopAbs
+#define g_MateriaMenuInfo g_ShopMateriaInfo
+#define g_MateriaText g_ShopMateriaText
+#define g_MateriaElements g_ShopMateriaElements
+#include "../materia_info.inc"
+#undef g_MateriaElements
+#undef g_MateriaText
+#undef g_MateriaMenuInfo
+#undef MateriaAbs
+#undef MateriaIsNegative
+#undef MateriaDrawStats
+#undef MateriaDrawInfo
 
 // Darkens the screen by the fade level and moves the level by step. Returns the
 // new level, 0 (clear) to 255 (black).
@@ -1706,7 +1534,11 @@ static s32 ShopCountOwnedMateria(s32 id) {
 }
 
 static void ShopOpen(s32 shopId) {
+#ifdef SHOP_TITLE_SIZE
+    g_MenuDrawModePerString = 1;
+#else
     g_MenuDrawModePerString = 0;
+#endif
     g_ShopId = shopId;
     g_ShopMessageSet = g_Shops[shopId].messageSet;
     g_ShopTitleId = g_Shops[shopId].title;
@@ -1834,7 +1666,12 @@ static void ShopDrawPartyComparison(s32 frame) {
             } else {
                 color = TEXT_WHITE;
             }
+#ifdef MENU_LOCALIZED
+            SysMenuDrawString(x + 29, y + 14, g_ShopStatLabels[1], TEXT_CYAN);
+            SysMenuDrawString(x + 29, y + 2, g_ShopStatLabels[0], TEXT_CYAN);
+#else
             SysMenuDraw8widthFont(x + 29, y + 4, g_ShopStatLabels[0], TEXT_CYAN);
+#endif
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 48, y + 4, oldAttack, 3, TEXT_WHITE);
             SysMenuDrawSingleFontLetter(x + 69, y + 4, FONT_ARROW, TEXT_CYAN);
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 77, y + 4, newAttack, 3, color);
@@ -1845,7 +1682,9 @@ static void ShopDrawPartyComparison(s32 frame) {
             } else {
                 color = TEXT_WHITE;
             }
+#ifndef MENU_LOCALIZED
             SysMenuDraw8widthFont(x + 29, y + 16, g_ShopStatLabels[1], TEXT_CYAN);
+#endif
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 48, y + 16, oldDefense, 3, TEXT_WHITE);
             SysMenuDrawSingleFontLetter(x + 69, y + 16, FONT_ARROW, TEXT_CYAN);
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 77, y + 16, newDefense, 3, color);

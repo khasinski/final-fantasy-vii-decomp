@@ -1547,7 +1547,10 @@ extern s32 g_PartyPortraitClut[];
 extern MovieFrameHeader* g_MovieFrameHeader;
 extern volatile s16 g_RenderBufferIndex; // buffer index, also updated by the VSync callback
 extern u8 g_FieldMapVars[256];           // map-local memory bank for field scripts
-extern s8 g_MenuPolyBuffers[2][0x3000];  // polygon buffer (smaller in the demo)
+#ifndef MENU_POLY_BUFFER_SIZE
+#define MENU_POLY_BUFFER_SIZE 0x3000
+#endif
+extern s8 g_MenuPolyBuffers[2][MENU_POLY_BUFFER_SIZE];
 extern OT_TYPE g_FadeOT[2];
 extern u8* g_FieldText;
 extern FieldLine g_FieldLines[32];
