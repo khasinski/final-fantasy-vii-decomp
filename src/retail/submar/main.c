@@ -17,8 +17,8 @@
 
 // Lays the mines of the level and gets everything ready that explodes.
 static inline void SubInitMines(void) {
-    if (g_SubMineCount > 500) {
-        g_SubMineCount = 500;
+    if (g_SubMineCount > SUB_MINES) {
+        g_SubMineCount = SUB_MINES;
     }
     SubPlaceMines(g_SubMineCount);
     SubInitTorpedoes();
@@ -59,7 +59,7 @@ u16 SubMain(u8 mission) {
         AkaoExec();
     }
 
-    // The loop that runs once keeps the test of g_SubRunning in JP behind the last store of the setup.
+    // One block: loads the level, puts everything in its place and starts the clock, before the first picture.
     do {
         SubInitDraw();
         SubLoadLevel(g_SubMission);
