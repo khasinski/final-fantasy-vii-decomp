@@ -203,7 +203,7 @@ riva camera dispatch_data duration ease riva riva_burst riva_sphere script sprit
 rmissile debris_missile dispatch flip impact impact_battle_2800 launch targets view rmissile_whirl rmissile_blast rmissile_attach
 rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_burst rocket_start rocket_wave
 rollfire dispatch flip_large rollfire rollfire_start
-s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_debris s_beam_sub_ray s_beam_tick
+s_beam dispatch_data flip_large s_beam_core s_beam_debris s_beam_impact s_beam_lock s_beam_main_ray s_beam_rings s_beam_spawners s_beam_start s_beam_sub_ray s_beam_tick
 s_guard dispatch_data flip_large follow s_guard s_guard_start
 saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start
 sailess dispatch select sailess sailess_start
