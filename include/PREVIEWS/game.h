@@ -570,6 +570,20 @@ typedef struct {
     u32 unk_10f0;
 } SaveWork;
 
+// Savemap.config: each setting is a field of two bits, the magic order has three.
+#define CONFIG_SOUND(config) ((config) & 3)
+#define CONFIG_CONTROLLER(config) (((config) >> 2) & 3)
+#define CONFIG_CURSOR(config) (((config) >> 4) & 3)
+#define CONFIG_ATB(config) (((config) >> 6) & 3)
+#define CONFIG_CAMERA(config) (((config) >> 8) & 3)
+#define CONFIG_MAGIC_ORDER(config) (((config) >> 10) & 7)
+
+typedef enum {
+    SOUND_MONO = 0,
+    SOUND_STEREO = 1,
+    SOUND_WIDE = 2,
+} SoundMode;
+
 typedef struct {
     u8 color[4];
     u8 labels[23][LABEL_SIZE];
@@ -1548,7 +1562,7 @@ extern ItemRecord g_ItemTable[];            // by item id
 extern KernelCharRecord g_CharacterTable[]; // by character id
 extern FieldEntity g_FieldEntity[];
 extern u8 g_FieldModelAnimStatus[16]; // per-model flags, indexed by field model id
-extern s32 g_PartyPortraitClut[];
+extern u_long g_PartyPortraitClut[];
 extern MovieFrameHeader* g_MovieFrameHeader;
 extern volatile s16 g_RenderBufferIndex; // buffer index, also updated by the VSync callback
 extern u8 g_FieldMapVars[256];           // map-local memory bank for field scripts

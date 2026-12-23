@@ -23,9 +23,6 @@
 #define ITEM_ENTRY(count, id) (((count) << 9) | (id))
 #define ITEM_EMPTY 0xFFFF
 
-#define STATUS_SADNESS 0x10
-#define STATUS_FURY 0x20
-
 // Text colours: rows of the font CLUTs
 enum {
     COLOR_GREY = 0,
@@ -1273,7 +1270,7 @@ void SysMenuDrawBattleResult(void) {
     if (g_BattleResultStarted == 0) {
         g_BattleResultStarted = 1;
         ResetGraph(1);
-        SysMenuLoadCharacterClutFromRam((u_long*)g_PartyPortraitClut);
+        SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
     } else {
         DrawOTag(g_MenuOT);
     }
@@ -1672,7 +1669,7 @@ static void SysMenuDrawMainMenu(s32 frame) {
                         setRECT(&rect, 832, 256, 24, 48);
                         MoveImage(&rect, 960, g_PartyMenuTables[PICK_ORDER].row * 48 + 312);
                         DrawSync(0);
-                        SysMenuLoadCharacterClutFromRam((u_long*)g_PartyPortraitClut);
+                        SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
                         DrawSync(0);
                     }
                 }
@@ -1858,7 +1855,7 @@ s32 SysMenuShow(u8* tutorial) {
     g_MenuSlideFrame = SLIDE_START;
     g_MenuSlideStep = -3;
     SysMenuStoreCharacterClutToRam((u_long*)clut);
-    SysMenuLoadCharacterClutFromRam((u_long*)g_PartyPortraitClut);
+    SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
     g_MainMenuState = MAIN_MENU_OPENING;
     SysMenuInitInput();
     g_MenuRenderBufferIndex = 0;
@@ -2446,7 +2443,7 @@ void SysMenuLoadPartyPortraits(void) {
         MoveImage(&rect, 256, 493 + i);
         DrawSync(0);
     }
-    SysMenuStoreCharacterClutToRam((u_long*)g_PartyPortraitClut);
+    SysMenuStoreCharacterClutToRam(g_PartyPortraitClut);
     DrawSync(0);
 }
 
@@ -2497,7 +2494,7 @@ void SysMenuLoadParty(void) {
         DrawSync(0);
     }
     setRECT(&rect, 384, 0, 256, 3);
-    StoreImage(&rect, (u_long*)g_PartyPortraitClut);
+    StoreImage(&rect, g_PartyPortraitClut);
     DrawSync(0);
     SysMenuRestoreFontVram(fontVram);
     DrawSync(0);

@@ -166,17 +166,17 @@ static s32 TitleDoFade(s32 fadeDirection) {
 #ifndef RETAIL_JP
 static void TitleApplySoundMode(s32 mode) {
     switch (mode) {
-    case MONO:
+    case SOUND_MONO:
         g_AkaoCmd.opcode = AKAO_SET_MONO_MODE;
         g_AkaoCmd.params[0] = AKAO_SET_MONO_MODE;
         g_AkaoCmd.params[1] = AKAO_SET_MONO_MODE;
         break;
-    case STEREO:
+    case SOUND_STEREO:
         g_AkaoCmd.opcode = AKAO_SET_STEREO_MODE;
         g_AkaoCmd.params[0] = AKAO_SET_STEREO_MODE;
         g_AkaoCmd.params[1] = AKAO_SET_STEREO_MODE;
         break;
-    case VOL_RESET:
+    case SOUND_WIDE:
         g_AkaoCmd.opcode = AKAO_SET_STEREO_CHANNELS;
         g_AkaoCmd.params[0] = AKAO_SET_STEREO_CHANNELS;
         g_AkaoCmd.params[1] = AKAO_SET_STEREO_CHANNELS;
@@ -882,7 +882,7 @@ static s32 TitleUpdate(s32 counter) {
                     TitlePlaySfx(SFX_MEMCARD_LOADED);
                     g_TitleFadeState = TITLE_FADE_OUT;
 #ifndef RETAIL_JP
-                    TitleApplySoundMode(Savemap.config & 3);
+                    TitleApplySoundMode(CONFIG_SOUND(Savemap.config));
 #endif
                 }
             } else {

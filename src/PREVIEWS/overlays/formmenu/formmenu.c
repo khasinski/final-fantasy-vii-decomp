@@ -531,7 +531,7 @@ void FORMMENU_Update(s32 frame) {
                 DrawSync(0);
                 SysMenuRestoreFontVram(g_FormFontVramBackup);
                 DrawSync(0);
-                SysMenuLoadCharacterClutFromRam((u_long*)g_PartyPortraitClut);
+                SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
                 DrawSync(0);
                 FormPlaySfx(SFX_MENU_BACK);
             }
@@ -631,7 +631,7 @@ void FORMMENU_Update(s32 frame) {
 
 // Keeps the portrait palettes of the new party and gives the VRAM back.
 static void FormRestoreVram(void) {
-    SysMenuStoreCharacterClutToRam((u_long*)g_PartyPortraitClut);
+    SysMenuStoreCharacterClutToRam(g_PartyPortraitClut);
     SysMenuLoadCharacterClutFromRam(g_FormClutBackup);
     SysMenuRestoreAvatarVram(g_FormAvatarVramBackup);
     SysMenuRestoreFontVram(g_FormFontVramBackup);
@@ -661,7 +661,7 @@ void FORMMENU_Main(s32 request) {
         }
     }
     SysMenuStoreCharacterClutToRam((u_long*)clut);
-    SysMenuLoadCharacterClutFromRam((u_long*)g_PartyPortraitClut);
+    SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
     i = 0;
     SysMenuCreateDrawenvDispenv(g_FormDrawEnv, g_FormDispEnv);
     g_FormFadeState = FORM_FADE_IN;

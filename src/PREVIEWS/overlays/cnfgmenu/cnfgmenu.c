@@ -5,20 +5,6 @@
 #define NUM_CONFIG_BUTTONS 10 // buttons shown on the controller page
 #define LABEL_LEN 28
 
-// Savemap.config: each setting is a field of two bits, the magic order has three.
-#define CONFIG_SOUND(config) ((config) & 3)
-#define CONFIG_CONTROLLER(config) (((config) >> 2) & 3)
-#define CONFIG_CURSOR(config) (((config) >> 4) & 3)
-#define CONFIG_ATB(config) (((config) >> 6) & 3)
-#define CONFIG_CAMERA(config) (((config) >> 8) & 3)
-#define CONFIG_MAGIC_ORDER(config) (((config) >> 10) & 7)
-
-typedef enum {
-    SOUND_MONO,
-    SOUND_STEREO,
-    SOUND_WIDE,
-} SoundMode;
-
 // The states are also the indices of their cursor tables.
 typedef enum {
     CONFIG_STATE_LIST,

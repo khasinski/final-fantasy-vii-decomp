@@ -4,12 +4,6 @@
 #include "menu/menu.h"
 
 typedef enum {
-    MONO = 0,
-    STEREO = 1,
-    VOL_RESET = 2,
-} MenuAudioMode;
-
-typedef enum {
     START_MENU_MODE_SELECT_SLOT = 0,
     START_MENU_MODE_SELECT_FILE = 1,
     START_MENU_MODE_CHECKING_FILES = 2,

@@ -14,7 +14,6 @@
 #define CHOCOBO_NAME_LEN 6
 #define NAME_END 0xFF
 #define NAME_CHOCOBO 9 // the entry after the nine characters
-#define NUM_CHARACTERS 9
 
 #define MAX_LEVEL 99
 #define MAX_EXP 999999999
