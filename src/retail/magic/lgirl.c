@@ -17,7 +17,7 @@ void MagicSelectPage(void);
 void MagicDrawGlow(void) {
     MagicGirlEffect* effect = CURRENT_EFFECT;
     s32 translucent;
-    s32 level;
+    u8 level;
     s32 count;
     s32 i;
 
@@ -28,7 +28,7 @@ void MagicDrawGlow(void) {
     } else if (effect->frame >= 42) {
         g_MagicGlow.color.cd = 0x2E;
         translucent = 1;
-        level = -0x80 - (effect->frame - 42) * 16;
+        level = 0x80 - (effect->frame - 42) * 16;
     } else {
         g_MagicGlow.color.cd = 0x2C;
         translucent = 0;
@@ -77,7 +77,7 @@ void MagicDrawKiss(void) {
     } else if (effect->frame >= 14) {
         g_MagicKiss.color.cd = 0x2E;
         n = 1;
-        level = -0x80 - (effect->frame - 14) * 21;
+        level = 0x80 - (effect->frame - 14) * 21;
     } else {
         g_MagicKiss.color.cd = 0x2C;
         n = 0;
@@ -147,10 +147,10 @@ void MagicDrawKiss(void) {
 
 void MagicDrawRing(void) {
     MagicGirlEffect* effect = CURRENT_EFFECT;
-    s32 level;
+    u8 level;
 
     if (effect->frame >= 6) {
-        level = -0x80 - (effect->frame - 6) * 21;
+        level = 0x80 - (effect->frame - 6) * 21;
     } else {
         level = 0x80;
     }

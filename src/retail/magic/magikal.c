@@ -40,7 +40,7 @@ void MagicDrawStar(void) {
     u8 level;
 
     if (effect->frame >= 10) {
-        level = -0x80 - (effect->frame - 10) * 16;
+        level = 0x80 - (effect->frame - 10) * 16;
     } else {
         level = 0x80;
     }
@@ -83,6 +83,7 @@ void MagicUpdateStars(void) {
     }
     effect = (MagicBreathEffect*)CURRENT_EFFECT;
     if (effect->frame >= 2 && effect->frame < 33) {
+        // One star in each frame
         for (i = 0; i < 1; i++) {
             star = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
             star->pos = g_MagicMouth;

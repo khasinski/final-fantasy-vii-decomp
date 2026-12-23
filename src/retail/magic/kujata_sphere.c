@@ -9,6 +9,7 @@ void MagicDrawSphere(void) {
     s32 scale;
 
     if (frame < 0) {
+        // This phase, in which it would appear, has a length of 0 frames.
         t = (frame << 12) / 0;
         fade = 0x1000 - t;
     } else {

@@ -47,13 +47,6 @@ extern void* g_BattlePrim;
 #define SCENE_NEAR 4800
 #define SCENE_FAR 5000
 
-// Loads the pictures of the second part while the first one plays.
-typedef struct {
-    s16 pad0[6];
-    u_long* buffer;
-    s16 file;
-} MagicLoadEvent;
-
 extern MATRIX g_MagicStarView;
 extern s8 g_BattleMenuLocked;
 extern s16 g_MagicBurstIndex;
@@ -61,7 +54,6 @@ extern s16 g_MagicBurstX[];
 extern s16 g_MagicSavedFlags[10];
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
-
 
 // The scene is drawn straight in front of the camera: the view plays no part.
 MATRIX* MagicSetSceneMatrix(SVECTOR* pos, SVECTOR* rotation, s16 size) {
@@ -343,7 +335,7 @@ void MagicDrawStars(void) {
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
     MagicSceneEffect* child;
-    MagicLoadEvent* event;
+    LoadFileEvent* event;
     s16 i;
     SVECTOR unused[6];
 
@@ -356,19 +348,20 @@ void MagicUpdateScene(void) {
             g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
             g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
         }
-        event = (MagicLoadEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        // The pictures of the flight are loaded while the sky gathers.
+        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
         event->file = 27;
         event->buffer = g_MagicTexture;
-        if (effect->frame == 10) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
-            SET_POSITION(child, -1600, -800, SCENE_FAR);
-            child->kind = 0;
-            child->level = 0;
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
-            SET_POSITION(child, 320, -1150, SCENE_FAR);
-            child->kind = 1;
-            child->level = 0;
-        }
+    }
+    if (effect->frame == 10) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
+        SET_POSITION(child, -1600, -800, SCENE_FAR);
+        child->kind = 0;
+        child->level = 0;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
+        SET_POSITION(child, 320, -1150, SCENE_FAR);
+        child->kind = 1;
+        child->level = 0;
     }
     if (effect->frame == 40) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];

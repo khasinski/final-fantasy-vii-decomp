@@ -26,20 +26,6 @@ extern SpriteRenderDesc g_MagicOrb;
 extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
 extern SVECTOR g_BattleCameraPos;
 
-#define ORIGIN ((SVECTOR*)0x1F800000)
-#define PLACED ((VECTOR*)0x1F800008)
-#define MATRIX_WORK ((MATRIX*)0x1F800000)
-
-#define GROUND_VERTEX_COUNT 136
-#define GROUND_STEP_COUNT 8 // rests and moves in turn
-
-typedef struct {
-    s16 pad0[2];
-    SVECTOR pos;
-    s16 pad0C[2];
-    s16 angle;
-} MagicModelEvent;
-
 extern u_long g_MagicTexture[];
 extern SpriteAnim g_MagicCoronaA;
 extern SpriteAnim g_MagicCoronaB;
@@ -566,7 +552,7 @@ void MagicSetTargetShake(s32 distance) {
 void MagicUpdateAttack(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
-    MagicModelEvent* event;
+    EffectModelStartEvent* event;
     SVECTOR* pos;
     VECTOR* placed;
     s32 flag;
@@ -633,11 +619,11 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             MagicSetShake(0);
             BattleFixedPointRampReconfigure(10);
-            event = (MagicModelEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->pos.vx = g_MagicScene.t[0];
-            event->pos.vy = g_MagicSource->vy;
-            event->pos.vz = g_MagicScene.t[2];
-            event->angle = g_MagicSceneRotation.vy ^ 0x800;
+            event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->Pos.vx = g_MagicScene.t[0];
+            event->Pos.vy = g_MagicSource->vy;
+            event->Pos.vz = g_MagicScene.t[2];
+            event->RotY = g_MagicSceneRotation.vy ^ 0x800;
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x140, 0x141, 0x142);
         }
         if (frame == 10) {

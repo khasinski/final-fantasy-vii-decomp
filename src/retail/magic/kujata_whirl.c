@@ -36,6 +36,7 @@ void MagicDrawWhirl(void) {
             scale = 0x1200;
         } else {
             frame -= 30;
+            // The third phase, in which it would shrink, has a length of 0 frames.
             if (frame < 0) {
                 t = (frame << 12) / 0;
                 scale = 0x1200 + ((t * -0x1200) >> 12);
