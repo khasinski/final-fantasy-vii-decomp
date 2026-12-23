@@ -231,9 +231,9 @@ void MagicUpdateSounds(void) {
         return;
     }
     if (effect->frame == 5) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x15);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x15);
     } else if (effect->frame == 56) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x11E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x11E);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

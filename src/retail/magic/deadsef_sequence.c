@@ -81,5 +81,5 @@ void MagicStart(void) {
     }
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicCameraView, 0);
     g_BattleMenuLocked = 1;
-    BattleAkaoCommand(0x21, 0x40, 0x2DA, 0x2DB);
+    BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x2DA, 0x2DB);
 }

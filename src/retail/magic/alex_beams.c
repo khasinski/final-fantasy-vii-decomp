@@ -8,7 +8,6 @@
 #define COLOR_STEP (0x1000 / 3)
 #define FIRE_NEAR_DEPTH 100
 #define FIRE_FAR_DEPTH 1000
-#define CLIPPED GTE_CLIP_FLAGS
 #define PRIM_G3_BLEND 0x32000000
 #define PRIM_G4_BLEND 0x3A000000
 
@@ -83,7 +82,7 @@ void MagicDrawBeam(void) {
     gte_stflg(&g_MagicBeamWork->flag);
     gte_avsz3();
     gte_stotz(&g_MagicBeamWork->otz);
-    if (!(g_MagicBeamWork->flag & CLIPPED)) {
+    if (!(g_MagicBeamWork->flag & GTE_CLIP_FLAGS)) {
         t = (effect->frame << 12) / BEAM_FRAMES;
         from = effect->colorTo + (((0x1000 - effect->colorTo) * t) >> 12);
         t = ((effect->frame + 1) << 12) / BEAM_FRAMES;
@@ -143,7 +142,7 @@ void MagicDrawGroundFire(void) {
                   &g_MagicFireWork->verts[3], (long*)&g_MagicFirePoly->x0, (long*)&g_MagicFirePoly->x1,
                   (long*)&g_MagicFirePoly->x2, (long*)&g_MagicFirePoly->x3, &g_MagicFireWork->p,
                   &g_MagicFireWork->flag);
-    if (!(g_MagicFireWork->flag & CLIPPED)) {
+    if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
         poly = g_MagicFirePoly;
         *(s32*)&poly->r0 = *(s32*)&poly->r1 = PRIM_G4_BLEND;
         *(s32*)&poly->r2 = *(s32*)&poly->r3 = color;
@@ -159,7 +158,7 @@ void MagicDrawGroundFire(void) {
                   &g_MagicFireWork->verts[3], (long*)&g_MagicFirePoly->x0, (long*)&g_MagicFirePoly->x1,
                   (long*)&g_MagicFirePoly->x2, (long*)&g_MagicFirePoly->x3, &g_MagicFireWork->p,
                   &g_MagicFireWork->flag);
-    if (!(g_MagicFireWork->flag & CLIPPED)) {
+    if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
         poly = g_MagicFirePoly;
         *(s32*)&poly->r0 = *(s32*)&poly->r1 = color | PRIM_G4_BLEND;
         *(s32*)&poly->r2 = *(s32*)&poly->r3 = PRIM_G4_BLEND;

@@ -29,10 +29,8 @@ extern SVECTOR g_MagicSceneAngles;
 extern MATRIX g_MagicScene;
 extern s16 g_MagicCameraScript[];
 extern u8 g_BattleMenuLocked;
-extern u8 g_BattleStageHideFlags;
 
 s32 BattleCountSetBits(s32 mask);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicAddTrail(void);
 void MagicUpdateRipple(void);
 void MagicUpdateBeam(void);
@@ -65,7 +63,8 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 30) {
                 BattleEffectRegister(MagicAddTrail);
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x18C);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans),
+                                  0x18C);
             }
         } else if ((frame -= 54) < 10) {
         } else if ((frame -= 10) < 19) {
@@ -77,7 +76,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicUpdateBeam);
                 flare = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)];
                 flare->pos = g_MagicBeamStart;
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicBeamStart), 0x182);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicBeamStart), 0x182);
             }
             if (frame == 15) {
                 BattleEffectRegister(MagicFadeScreen);
@@ -97,7 +96,8 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 10) < 10) {
             if (frame == 0) {
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x38);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans),
+                                  0x38);
             }
         } else {
             g_BattleStageHideFlags = 0;
@@ -161,5 +161,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicMoveCaster);
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicScene, caster);
     g_BattleMenuLocked = 1;
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

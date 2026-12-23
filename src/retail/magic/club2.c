@@ -340,11 +340,11 @@ void MagicStartClub(s32 target, s32 caster) {
     effect->size = radius;
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[10], &g_MagicCardOrigin);
     g_MagicCardOrigin.vy -= 504;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1D9);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1D9);
 }
 
 void MagicCardTrigger(void) {
-    MagicCardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCardEffect* effect = CURRENT_EFFECT;
     s32 level;
 
     if (g_BattlePaused) {

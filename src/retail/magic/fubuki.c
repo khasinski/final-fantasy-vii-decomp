@@ -32,7 +32,6 @@ typedef struct {
 
 extern MagicSnowEffect g_BattleEffectSlots[];
 extern MagicSnowEffect g_BattleDetachedSlots[];
-extern u8 g_BattleStageHideFlags;
 extern MATRIX g_MagicUnitMatrix;
 extern SpriteRenderDesc g_MagicFog;
 extern s16 g_MagicFogLevel;
@@ -210,8 +209,8 @@ void MagicUpdateBlizzard(void) {
         child->pos.vx = -100;
         child->pos.vy = -100;
         child->pos.vz = 2000;
-        BattlePlaySoundAtActor(0xB0, -1, 0x40);
-        g_BattleStageHideFlags |= 7;
+        BattlePlaySoundAtActor(0xB0, -1, AKAO_PAN_CENTER);
+        g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     }
     if (effect->frame >= 15 && effect->frame < 30 && (s16)(effect->frame % 5) == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
@@ -223,7 +222,7 @@ void MagicUpdateBlizzard(void) {
     }
     if (effect->frame == 45) {
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0x95, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x95, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 42 && effect->frame < 49) {
         for (i = 0; i < 2; i++) {
@@ -235,7 +234,7 @@ void MagicUpdateBlizzard(void) {
         }
     }
     if (++effect->frame == BLIZZARD_FRAMES) {
-        g_BattleStageHideFlags &= ~7;
+        g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
         BattleFixedPointRampUpdateInit(0, 10);
         effect->startFrame = EFFECT_DONE;
     }

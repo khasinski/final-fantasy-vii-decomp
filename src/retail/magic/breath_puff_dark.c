@@ -4,7 +4,7 @@
 
 // A puff that leaves the mouth of the caster.
 void MagicDrawPuff(void) {
-    MagicBreathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBreathEffect* effect = CURRENT_EFFECT;
     VECTOR scale; // prepared but never used
     MATRIX* view;
 

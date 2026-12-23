@@ -115,7 +115,7 @@ void MagicUpdateSplashes(void) {
 void MagicUpdateBioga(void) {
     MagicBioraEffect* effect = CURRENT_EFFECT;
     MagicBioraEffect* child;
-    s32 start = 0;
+    s32 start = 0; // compared by its own, or the two tests of the first frame become one
     s32 frame;
     s32 i;
 
@@ -130,7 +130,7 @@ void MagicUpdateBioga(void) {
     }
     frame = effect->frame - 5;
     if (frame == start) {
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x52);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x52);
     }
     if (frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];

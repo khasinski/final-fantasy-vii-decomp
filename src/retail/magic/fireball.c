@@ -9,7 +9,7 @@
 
 // Fire, throw debris where the ball lands and burn there for a while.
 void MagicUpdatePath(void) {
-    MagicFireballEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFireballEffect* effect = CURRENT_EFFECT;
     MagicFireballEffect* child;
     s16 i;
     SVECTOR unused[6];

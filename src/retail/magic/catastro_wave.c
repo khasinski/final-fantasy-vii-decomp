@@ -7,7 +7,6 @@
 #define WAVE_STEP 768
 #define PUSH_RANGE 2000
 #define PUSH_HEIGHT 500
-#define CLIP_FLAGS 0x60000
 #define GREY_GT4 ((0x3C << 24) | 0x808080)
 
 typedef struct {
@@ -85,7 +84,7 @@ void MagicDrawWave(SVECTOR* pos) {
                      g_MagicWaveTiles[i][j].corners[2]);
             gte_rtpt();
             gte_stflg(&g_MagicWaveWork->flag);
-            if (!(g_MagicWaveWork->flag & CLIP_FLAGS)) {
+            if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                 gte_stsxy3(&g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x0,
                            &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x1,
                            &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x2);

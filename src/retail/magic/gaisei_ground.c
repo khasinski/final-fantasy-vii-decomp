@@ -21,7 +21,6 @@ extern RECT g_MagicPageArea;
 extern RECT g_MagicPageSource;
 extern RECT g_MagicPicture;
 extern u16 g_MagicPicturePixels[2];
-extern VECTOR g_MagicPagePos;
 extern u_long g_MagicTexture[];
 
 #ifdef RETAIL_JP
@@ -80,7 +79,7 @@ void MagicDrawSplash(void) {
     SetTransMatrix(&view);
     if (effect->frame >= 23) {
         g_MagicSplash.color = (SWELL_FRAMES - effect->frame) * 12;
-        g_MagicSplash.flags = 8;
+        g_MagicSplash.flags = MODEL_SEMI_TRANS;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -142,7 +141,7 @@ void MagicDrawGround(void) {
         SetTransMatrix(&view);
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
-        g_MagicGround.flags = 0x28;
+        g_MagicGround.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
         g_MagicGround.color = (GROUND_FRAMES - effect->frame) * 0x10;
         RotMatrixYXZ(&g_MagicGroundAngles, &spin);
         RotMatrixX((effect->frame - SWELL_FRAMES) * 400, &spin);
@@ -186,7 +185,7 @@ void MagicDrawGround(void) {
                 child->slot = i;
                 child->velocity.vy = -40;
             }
-            BattlePlaySoundAtActor(0x152, -1, 0x40);
+            BattlePlaySoundAtActor(0x152, -1, AKAO_PAN_CENTER);
 #ifndef RETAIL_JP
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
             child->pos.vx = effect->pos.vx;
@@ -252,7 +251,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vx = (g_MagicCenter.vx - effect->pos.vx) / FLIGHT_FRAMES;
         child->velocity.vy = (g_MagicCenter.vy - effect->pos.vy) / FLIGHT_FRAMES;
         child->velocity.vz = (g_MagicCenter.vz - effect->pos.vz) / FLIGHT_FRAMES;
-        BattlePlaySoundAtActor(0x175, effect->caster, 0x40);
+        BattlePlaySoundAtActor(0x175, effect->caster, AKAO_PAN_CENTER);
         BattleEffectRegister(MagicShakeCamera);
     }
     if (effect->frame == 42) {
@@ -265,7 +264,7 @@ void MagicUpdateAttack(void) {
         child->pos.vy = g_MagicCenter.vy;
         child->pos.vz = g_MagicCenter.vz;
         BattleEffectRegister(MagicDrawFlash);
-        BattlePlaySoundAtActor(0xFA, -1, 0x40);
+        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 56) {
         MagicCopyGround(&g_MagicPageSource, &g_MagicPageArea);
@@ -275,7 +274,7 @@ void MagicUpdateAttack(void) {
         child->pos.vx = g_MagicCenter.vx;
         child->pos.vy = g_MagicCenter.vy;
         child->pos.vz = g_MagicCenter.vz;
-        BattlePlaySoundAtActor(0x1AC, -1, 0x40);
+        BattlePlaySoundAtActor(0x1AC, -1, AKAO_PAN_CENTER);
     }
     effect->frame++;
     if (effect->frame == UPDATE_FRAMES) {

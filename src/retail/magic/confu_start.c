@@ -19,7 +19,7 @@ void MagicStartDoll(void) {
             }
         }
     }
-    effect = (MagicHopEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = (MagicHopEffect*)CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = (MagicHopEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDoll)];
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &effect->pos);

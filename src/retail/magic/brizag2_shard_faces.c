@@ -50,7 +50,7 @@ void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, MagicFace
             *(u32*)&prim->u1 = face->uv1 | work->tpage;
             *(u32*)&prim->u0 = face->uv0;
             gte_stflg(&work->flag);
-            if (work->flag & 0x60000) {
+            if (work->flag & GTE_CLIP_FLAGS) {
                 shard->done = 1;
             } else {
                 gte_nclip();
@@ -121,7 +121,7 @@ void* MagicAddTexturedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList
             *(u32*)&prim->u1 = face->uv1 | work->tpage;
             *(u32*)&prim->u0 = face->uv0;
             gte_stflg(&work->flag);
-            if (work->flag & 0x60000) {
+            if (work->flag & GTE_CLIP_FLAGS) {
                 shard->done = 1;
             } else {
                 gte_nclip();
@@ -193,7 +193,7 @@ void* MagicAddShadedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceLi
             setlen(prim, 6);
             setcode(prim, 0x32);
             gte_stflg(&work->flag);
-            if (work->flag & 0x60000) {
+            if (work->flag & GTE_CLIP_FLAGS) {
                 shard->done = 1;
             } else {
                 gte_nclip();
@@ -265,7 +265,7 @@ void* MagicAddShadedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList* 
             setlen(prim, 8);
             setcode(prim, 0x3a);
             gte_stflg(&work->flag);
-            if (work->flag & 0x60000) {
+            if (work->flag & GTE_CLIP_FLAGS) {
                 shard->done = 1;
             } else {
                 gte_nclip();

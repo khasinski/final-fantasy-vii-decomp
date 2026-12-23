@@ -146,7 +146,7 @@ void MagicStartBarrier(s32 target, s32 caster) {
     g_MagicBarrierCount++;
     SHARD_WORK->barrier = barrier->barrier;
     MagicBreakBarrier(SHARD_WORK);
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&flash->pos), 0x7F);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&flash->pos), 0x7F);
 }
 
 void MagicStart(s32 targets, s32 caster) {

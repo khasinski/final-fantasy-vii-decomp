@@ -14,7 +14,7 @@ extern AntlionSandEffect g_BattleEffectSlots[];
 
 // A grain of sand that jumps up and is carried around the middle of the pit.
 void MagicDrawSandParticle(void) {
-    AntlionSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionSandEffect* effect = CURRENT_EFFECT;
     POLY_F4* poly = (POLY_F4*)g_BattlePrim;
     s32 frame = effect->frame;
     u16 x;
@@ -35,7 +35,7 @@ void MagicDrawSandParticle(void) {
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
     g_MagicSandWork->otz = RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicSandWork->p, &g_MagicSandWork->flag);
-    if (!(g_MagicSandWork->flag & 0x60000)) {
+    if (!(g_MagicSandWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = 0x05000000;
         x = poly->x0;
         y = poly->y0;
@@ -62,7 +62,7 @@ void MagicDrawSandParticle(void) {
 
 // Throws up to three grains in a frame, wherever the pit is already open.
 void MagicSpawnSandParticles(void) {
-    AntlionSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionSandEffect* effect = CURRENT_EFFECT;
     AntlionSandEffect* sand;
     s32 frame;
     s32 time;

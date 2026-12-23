@@ -20,8 +20,6 @@ extern MATRIX g_MagicPillarMatrix;
 extern MATRIX g_MagicRingMatrix;
 extern ModelRenderDesc g_MagicRing;
 
-s32 BattleGetTargetRadius(s32 target);
-
 void MagicDrawWhirl(void) {
     MagicPillarEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
@@ -72,17 +70,17 @@ void MagicDrawPillar(void) {
 
     frame = effect->frame;
     if (frame < 5) {
-        g_MagicPillar.flags = 0x88;
+        g_MagicPillar.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         g_MagicPillar.color = -(frame << 12) / 5 + 0x1000;
     } else {
         frame -= 5;
         if (frame < 15) {
-            g_MagicPillar.flags = 0x80;
+            g_MagicPillar.flags = MODEL_DEPTH_CUE;
             g_MagicPillar.color = 0;
         } else {
             frame -= 15;
             if (frame < 10) {
-                g_MagicPillar.flags = 0x88;
+                g_MagicPillar.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
                 g_MagicPillar.color = (frame << 12) / 10;
             } else {
                 effect->startFrame = EFFECT_DONE;

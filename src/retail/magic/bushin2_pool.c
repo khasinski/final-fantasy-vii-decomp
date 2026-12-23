@@ -22,5 +22,5 @@ s16 MagicAllocDrop(void) {
             return i;
         }
     }
-    BattlePlaySoundAtActor(6, -1, 0x40);
+    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
 }

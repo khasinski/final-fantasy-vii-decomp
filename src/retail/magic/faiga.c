@@ -52,7 +52,7 @@ void MagicDrawInnerRing(void) {
     level = 0x80;
     model = FIRE_MODEL;
     model->model = g_MagicInnerModel;
-    FIRE_MODEL->flags = 8;
+    FIRE_MODEL->flags = MODEL_SEMI_TRANS;
     FIRE_MODEL->uvOffset = 0;
     FIRE_MODEL->color = level;
     FIRE_MODEL->tpage = 0x20;
@@ -99,7 +99,7 @@ void MagicDrawMiddleRing(void) {
     level = 0x80;
     model = FIRE_MODEL;
     model->model = g_MagicRingModel;
-    FIRE_MODEL->flags = 8;
+    FIRE_MODEL->flags = MODEL_SEMI_TRANS;
     FIRE_MODEL->uvOffset = 0;
     FIRE_MODEL->color = level;
     FIRE_MODEL->tpage = 0x20;
@@ -146,7 +146,7 @@ void MagicDrawOuterRing(void) {
     level = 0x80;
     model = FIRE_MODEL;
     model->model = g_MagicRingModel;
-    FIRE_MODEL->flags = 8;
+    FIRE_MODEL->flags = MODEL_SEMI_TRANS;
     FIRE_MODEL->uvOffset = 0;
     FIRE_MODEL->color = level;
     FIRE_MODEL->tpage = 0x20;
@@ -369,5 +369,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartFire);
     g_MagicTargets = targets;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x8E);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8E);
 }

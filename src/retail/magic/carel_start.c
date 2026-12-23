@@ -13,7 +13,7 @@ void MagicAttach0(s32 target) {
 void MagicStart0(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach0);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x6);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x6);
 }
 
 void MagicAttach1(s32 target) {
@@ -29,7 +29,7 @@ void MagicAttach1(s32 target) {
 void MagicStart1(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach1);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x8);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8);
 }
 
 void MagicAttach2(s32 target) {
@@ -43,7 +43,7 @@ void MagicAttach2(s32 target) {
 void MagicStart2(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach2);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x45);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x45);
 }
 
 void MagicAttach3(s32 target) {
@@ -57,7 +57,7 @@ void MagicAttach3(s32 target) {
 void MagicStart3(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach3);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x5C);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x5C);
 }
 
 void MagicAttach4(s32 target) {
@@ -73,7 +73,7 @@ void MagicAttach4(s32 target) {
 void MagicStart4(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach4);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x5B);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x5B);
 }
 
 void MagicAttach5(s32 target) {
@@ -88,7 +88,7 @@ void MagicAttach5(s32 target) {
 void MagicStart5(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach5);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1F);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1F);
 }
 
 void MagicAttach6(s32 target) {
@@ -104,7 +104,7 @@ void MagicAttach6(s32 target) {
 void MagicStart6(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach6);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1F);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1F);
 }
 
 void MagicAttach7(s32 target) {
@@ -120,7 +120,7 @@ void MagicAttach7(s32 target) {
 void MagicStart7(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach7);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x17E);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x17E);
 }
 
 void MagicAttach8(s32 target) {
@@ -135,7 +135,7 @@ void MagicAttach8(s32 target) {
 void MagicStart8(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, 0, MagicAttach8);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x166);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x166);
 }
 
 void MagicAttach9(s32 target) {
@@ -151,5 +151,5 @@ void MagicAttach9(s32 target) {
 void MagicStart9(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach9);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x7);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x7);
 }

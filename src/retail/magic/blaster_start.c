@@ -93,7 +93,7 @@ void MagicUpdateAttack(void) {
             child->pos.vz += -600 + rand() % 1200;
             child->kind = 1;
         }
-        BattlePlaySoundAtActor(0xFA, effect->target, 0x40);
+        BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
     if (++effect->frame == 80) {
         BattleFixedPointRampUpdateInit(0, 10);
@@ -118,5 +118,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattlePlaySoundAtActor(0x78, caster, 0x40);
+    BattlePlaySoundAtActor(0x78, caster, AKAO_PAN_CENTER);
 }

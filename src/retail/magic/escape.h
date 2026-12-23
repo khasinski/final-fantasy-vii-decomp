@@ -20,7 +20,6 @@ typedef struct EscapeTile {
     SVECTOR rotVel;
 } EscapeTile;
 
-extern u8 g_BattleStageHideFlags;
 extern s32 g_MagicEscapeBuffer;
 extern s32 g_MagicEscapeWave;
 extern VECTOR g_MagicEscapeScale;

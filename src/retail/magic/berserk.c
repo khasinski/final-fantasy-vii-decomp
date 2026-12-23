@@ -129,7 +129,7 @@ void MagicSpawnRage(s32 target, s32 caster) {
     effect->caster = caster;
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     BattleQueueTargetImpact(target);
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[target].rootTrans), 0x42);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[target].rootTrans), 0x42);
 }
 
 void MagicFlipPage(void) {

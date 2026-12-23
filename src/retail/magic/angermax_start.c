@@ -22,7 +22,7 @@ void MagicUpdateHits(void) {
         return;
     }
     if (effect->frame == 8) {
-        BattleAkaoCommand(0x28, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x111);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x111);
     }
     if (effect->frame == g_MagicHitFrames[effect->startFrame]) {
         g_MagicTarget = g_BattleTargetSlots[effect->startFrame];
@@ -32,9 +32,10 @@ void MagicUpdateHits(void) {
             event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = g_MagicTarget;
             event->index = effect->startFrame++;
-            BattleAkaoCommand(0x29, BattlePositionToStereoPan(&g_BattleModels[g_MagicTarget].rootTrans), 0xF);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_BattleModels[g_MagicTarget].rootTrans),
+                              0xF);
         } else {
-            BattleAkaoCommand(0x28, 0x40, 0);
+            BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0);
             effect->startFrame = EFFECT_DONE;
         }
     }

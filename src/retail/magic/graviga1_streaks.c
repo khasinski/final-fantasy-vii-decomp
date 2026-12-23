@@ -95,7 +95,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vx = (center.vx - child->pos.vx) / 8;
         child->velocity.vy = (center.vy - child->pos.vy) / 8;
         child->velocity.vz = (center.vz - child->pos.vz) / 8;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&child->pos), 0x50);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x50);
     }
     if (frame == 12) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCircle)];
@@ -136,7 +136,7 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
         child->pos = effect->pos;
         child->depth = -g_BattleModels[effect->target].collisionRadius;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&child->pos), 0x4A);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x4A);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStreaks)];
         child->pos = effect->pos;
     }

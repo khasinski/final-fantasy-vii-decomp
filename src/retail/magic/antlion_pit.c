@@ -36,8 +36,8 @@ void MagicInitPitMesh(void) {
             quad->v[1] = &g_MagicPitMesh->verts[ring][next % 16];
             quad->v[2] = &g_MagicPitMesh->verts[ring + 1][segment];
             quad->v[3] = &g_MagicPitMesh->verts[ring + 1][next % 16];
-            angle = segment * 256;
-            nextAngle = next * 256;
+            angle = SEGMENT_ANGLE(segment);
+            nextAngle = SEGMENT_ANGLE(next);
             for (i = 0; i < 2; i++) {
                 quad->bgPrims[i].tag = POLY_GT4_TAG;
                 quad->bgPrims[i].tpage = 0x12E;
@@ -60,7 +60,7 @@ void MagicInitPitMesh(void) {
     for (ring = 0; ring < 17; ring++) {
         radius = ring < 16 ? ring * 256 : 0xFC0;
         for (segment = 0; segment < 16; segment++) {
-            angle = segment * 256;
+            angle = SEGMENT_ANGLE(segment);
             g_MagicPitMesh->verts[ring][segment].vx = (radius * rsin(angle)) >> 12;
             g_MagicPitMesh->verts[ring][segment].vy = 0;
             g_MagicPitMesh->verts[ring][segment].vz = (-radius * rcos(angle)) >> 12;
@@ -118,7 +118,7 @@ void MagicDrawPit(MATRIX* view) {
             g_MagicPitWork->otz =
                 RotAverage4(quad->v[0], quad->v[1], quad->v[2], quad->v[3], (s32*)&prim->x0, (s32*)&prim->x1,
                             (s32*)&prim->x2, (s32*)&prim->x3, &g_MagicPitWork->p, &g_MagicPitWork->flag);
-            if (g_MagicPitWork->flag & 0x60000) {
+            if (g_MagicPitWork->flag & GTE_CLIP_FLAGS) {
                 continue;
             }
 #define PICTURE_U(radius, angle) ((((((radius) * rsin(angle)) >> 12) * g_MagicPitScale) >> 12) + 64)
@@ -143,7 +143,7 @@ void MagicDrawPit(MATRIX* view) {
 
 // Opens in 30 frames, stays for 60 and closes in 30.
 void MagicUpdatePit(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 time;
     s32 scale;
@@ -183,7 +183,7 @@ void MagicUpdatePit(void) {
 }
 
 void MagicDrawPitEffect(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionEffect* effect = CURRENT_EFFECT;
 
     if (effect->frame < 120) {
         MagicDrawPit(&g_MagicView);

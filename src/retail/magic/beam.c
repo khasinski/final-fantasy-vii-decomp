@@ -277,10 +277,10 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == 7) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicCasterPos), 0x241);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x241);
     }
     if (effect->frame == 16) {
-        BattleAkaoCommand(0x21, BattlePositionToStereoPan(&g_MagicTargetPos), 0x1D2, 0x1D2);
+        BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattlePositionToStereoPan(&g_MagicTargetPos), 0x1D2, 0x1D2);
     }
     if (effect->frame == 26) {
         BattleQueueTargetImpact(g_MagicFirstTarget);

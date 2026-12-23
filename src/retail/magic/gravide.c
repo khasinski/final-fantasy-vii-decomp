@@ -98,7 +98,7 @@ void MagicUpdateShot(void) {
         orb->scale = 0x200;
         orb->growth = 720;
         BattleQueueTargetImpact(effect->target);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1E);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -112,5 +112,5 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 24;
     effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 24;
     effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 24;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[caster].rootTrans), 0x50);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[caster].rootTrans), 0x50);
 }

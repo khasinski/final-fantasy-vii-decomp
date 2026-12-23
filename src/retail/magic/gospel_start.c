@@ -47,5 +47,5 @@ void MagicStart(s32 targets, s32 caster) {
     }
     BattleEffectRegister(MagicUpdateSequence);
     g_BattleMenuLocked = 1;
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

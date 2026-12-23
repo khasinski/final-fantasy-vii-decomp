@@ -23,6 +23,13 @@ typedef struct {
     s16 file;
 } LoadFileEvent;
 
+// Flags of RotTransPers and its like: a depth is out of range, the point is behind or too close to the camera.
+#define GTE_CLIP_FLAGS 0x60000
+
+// For g_BattleStageHideFlags
+#define STAGE_HIDE_SCENE 0x7 // the background, the ground and the other parts
+#define STAGE_HIDE_RAIN 0x8
+
 #define SET_STAGE_FADE(level)                                                                                          \
     do {                                                                                                               \
         g_BattleStageFade = level;                                                                                     \

@@ -15,7 +15,7 @@ typedef struct {
 extern Bushin2SlashEffect g_BattleEffectSlots[];
 
 void MagicDrawBushinSlashA(void) {
-    Bushin2SlashEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2SlashEffect* effect = CURRENT_EFFECT;
     MATRIX mat;
     MATRIX unused;
     s32 flag;
@@ -39,7 +39,7 @@ void MagicDrawBushinSlashA(void) {
 }
 
 void MagicDrawBushinSlashB(void) {
-    Bushin2SlashEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2SlashEffect* effect = CURRENT_EFFECT;
     MATRIX mat;
     MATRIX unused;
     s32 flag;

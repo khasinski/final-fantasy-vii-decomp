@@ -15,5 +15,5 @@ void MagicStart(s32 targets) {
     BattleEntityGetCenter(targets, &g_MagicCenter);
     g_MagicCenter.vy -= 1000;
     BattleEffectRegister(MagicUpdateAttack);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x93);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x93);
 }

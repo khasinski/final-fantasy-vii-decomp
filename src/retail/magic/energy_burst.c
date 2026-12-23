@@ -15,10 +15,8 @@ typedef struct {
 } MagicEnergyEffect;
 
 extern MagicEnergyEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern MATRIX g_MagicBeamBasis;
 
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 void MagicDrawBlast(void);
@@ -27,7 +25,6 @@ void MagicDrawFlash(void);
 void MagicDrawBeam(void);
 void MagicDrawBeamHead(void);
 void MagicDrawDebris(void);
-void MagicDrawImpact(void);
 
 void MagicUpdateEnergy(void) {
     MagicEnergyEffect* effect = CURRENT_EFFECT;
@@ -90,7 +87,7 @@ void MagicUpdateEnergy(void) {
             MagicRandomOffset(-250, 100, &child->velocity);
             child->picture = rand() % 7;
         }
-        BattlePlaySoundAtActor(0x164, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x164, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame == 35) {
         BattleQueueTargetImpact(effect->target);
@@ -114,5 +111,5 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect->target = target;
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0xC00, 10);
-    BattlePlaySoundAtActor(0xFA, caster, 0x40);
+    BattlePlaySoundAtActor(0xFA, caster, AKAO_PAN_CENTER);
 }

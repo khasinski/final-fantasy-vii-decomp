@@ -10,7 +10,6 @@ extern s16 g_MagicStageFade;
 extern s16 g_MagicPatternX[];
 extern s16 g_MagicPatternY[];
 extern s16 g_MagicPatternZ[];
-extern u8 g_BattleStageHideFlags;
 
 POLY_G4* MagicAddFlashBands();   // called without a prototype
 POLY_G4* MagicAddHorizonBands(); // called without a prototype
@@ -52,11 +51,11 @@ void MagicUpdateBands(void) {
         ring->u.ring.last = 1;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         g_MagicStageFade = 0x1000;
-        g_BattleStageHideFlags |= 7;
+        g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     }
     if (effect->frame >= 74) {
         if (effect->frame == 75) {
-            g_BattleStageHideFlags &= 0xF8;
+            g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
         }
         g_MagicStageFade = 0x1000 - (effect->frame - 74) * 409;
         if (g_MagicStageFade < 0) {
@@ -153,5 +152,5 @@ void MagicStart(s32 targets) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;
-    BattleAkaoCommand(0x21, 0x40, 0x136, 0x137);
+    BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x136, 0x137);
 }
