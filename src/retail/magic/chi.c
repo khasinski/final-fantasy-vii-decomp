@@ -15,6 +15,9 @@ extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicBeside;
 extern s16 g_MagicTarget;
 extern s16 g_MagicCaster;
+extern s16 g_MagicTargets;
+extern SVECTOR g_MagicCenter;
+extern u_long g_MagicTexture[];
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 
 void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fadeFrames, s32 duration);
@@ -72,4 +75,15 @@ void MagicUpdateDash(void) {
         BattleFixedPointRampUpdateInit(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    g_MagicTargets = targets;
+    BattleEntityGetCenter(targets, &g_MagicCenter);
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDash)].caster = caster;
+    g_BattleStageFarColor.b = g_BattleStageFarColor.g = 0;
+    g_BattleStageFarColor.r = 0x40;
+    BattleFixedPointRampUpdateInit(0x1000, 10);
 }
