@@ -75,7 +75,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     }
 }
 
-#define PLAY_SOUND(sound) BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), sound)
+#define PLAY_SOUND(sound) BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), sound)
 
 // The ground under the targets: sinks, bends, throws out the spirits, and rises until it breaks.
 void MagicUpdateGround(void) {

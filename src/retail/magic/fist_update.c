@@ -7,7 +7,7 @@
 #endif
 
 void MagicUpdateFists(void) {
-    MagicFistEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFistEffect* effect = CURRENT_EFFECT;
     MagicFistEffect* fist;
     SVECTOR unused[5];
 

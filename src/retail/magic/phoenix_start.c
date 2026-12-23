@@ -7,7 +7,6 @@ extern u_long g_MagicTextures[];
 extern MATRIX g_MagicLocal;
 extern SVECTOR g_MagicAngles;
 extern s32 g_MagicTargets;
-extern u8 g_BattleStageHideFlags;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 
@@ -33,5 +32,5 @@ void MagicInit(s32 targets, s32 target) {
         MagicSpawnCamera(g_MagicCameraScriptB, &g_MagicLocal, target);
     }
     BattleEffectRegister(MagicUpdateSequence);
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

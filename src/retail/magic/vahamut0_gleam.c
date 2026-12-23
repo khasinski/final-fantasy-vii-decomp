@@ -3,17 +3,17 @@
 
 // A turning gleam behind the face that flashes up after ten frames.
 void MagicDrawGleam(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame;
 
-    if (slot->frame == 0) {
+    if (effect->frame == 0) {
         g_MagicGleamModel.model = (s32*)FILE_PART(g_MagicFaceFile, 4);
     }
 
-    frame = slot->frame;
+    frame = effect->frame;
     if (frame < 10) {
         if (!g_BattlePaused) {
-            slot->frame++;
+            effect->frame++;
         }
         return;
     }
@@ -29,12 +29,12 @@ void MagicDrawGleam(void) {
             g_MagicGleamWork->scale.vx = g_MagicGleamWork->scale.vy = g_MagicGleamWork->scale.vz =
                 ((0x1000 - frame) * 0x400) >> 12;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    frame = (slot->frame << 12) / 10;
+    frame = (effect->frame << 12) / 10;
     g_MagicGleamWork->angles.vx = 0;
     g_MagicGleamWork->angles.vy = 0;
     g_MagicGleamWork->angles.vz = (frame * 0x600) >> 12;
@@ -47,6 +47,6 @@ void MagicDrawGleam(void) {
     SetTransMatrix(&g_MagicGleamWork->mat);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGleamModel, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

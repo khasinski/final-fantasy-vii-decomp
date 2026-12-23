@@ -11,7 +11,7 @@ extern MATRIX g_MagicBoltGroundMatrix;
 
 // The light on the ground grows for sixteen frames and fades in the last eight.
 void MagicDrawBoltGround(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     MATRIX m;
     s32 frame = effect->frame;
     s16 scale;

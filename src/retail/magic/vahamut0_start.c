@@ -3,7 +3,6 @@
 
 #define SUMMON 3
 #define FIRST_ENEMY 4
-#define ACTORS 10
 
 // Files of this effect that are loaded over the first one while it runs.
 #define VAHAMUT0_FILE_PLANETS 7
@@ -12,7 +11,7 @@
 #define VAHAMUT0_FILE_BLAST 10
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR rotA;
     SVECTOR rotB;
@@ -25,7 +24,7 @@ extern SVECTOR g_MagicSummonPos;
 extern Vahamut0TurnWork* g_MagicSummonWork;
 extern Vahamut0TurnWork* g_MagicTurnWork;
 extern s32 g_MagicTargets;
-extern u8 g_MagicSavedFlags[ACTORS];
+extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraPath[];
 
 void BattleEnqueueLoadImage(RECT* rect, u_long* image);
@@ -66,7 +65,7 @@ void MagicTurnSpace(s32 frame) {
 
 // The whole summon, one act after another. Each file is asked for while the act before runs.
 void MagicUpdateSequence(void) {
-    Vahamut0Sequence* slot = (Vahamut0Sequence*)CURRENT_EFFECT;
+    Vahamut0Sequence* effect = (Vahamut0Sequence*)CURRENT_EFFECT;
     Vahamut0Sequence* child;
     LoadFileEvent* event;
     s32 frame;
@@ -74,7 +73,7 @@ void MagicUpdateSequence(void) {
 
     CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
-        frame = slot->frame;
+        frame = effect->frame;
         if (frame < 5) {
             // not yet
         } else if ((frame -= 5) < 30) {
@@ -93,14 +92,14 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampInit(25);
             }
             if (frame == 29) {
-                g_BattleStageHideFlags |= 7;
-                for (i = FIRST_ENEMY; i < ACTORS; i++) {
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+                for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
                     g_BattleModels[i].specialFlags |= 2;
                 }
             }
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x2A2, 0x2A3, 0x2A4);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A2, 0x2A3, 0x2A4);
             }
         } else if ((frame -= 30) < 20) {
             if (frame == 5) {
@@ -120,7 +119,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnPlanets);
             }
             if (frame == 5) {
-                BattleAkaoCommand(0x22, 0x40, 0x2A5, 0x2A6, 0x2A7);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A5, 0x2A6, 0x2A7);
             }
         } else if ((frame -= 30) < 15) {
             // Nothing new starts in the next seven acts, only their lengths count.
@@ -146,7 +145,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawBeamShaft);
             }
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x2A8, 0x2A9, 0x2AA);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A8, 0x2A9, 0x2AA);
             }
         } else if ((frame -= 90) < 55) {
             if (frame == 15) {
@@ -188,15 +187,15 @@ void MagicUpdateSequence(void) {
                 event->buffer = g_MagicFile;
             }
             if (frame == 10) {
-                BattleAkaoCommand(0x22, 0x40, 0x2AB, 0x2AC, 0x2AD);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2AB, 0x2AC, 0x2AD);
             }
         } else if ((frame -= 70) < 10) {
             if (frame == 0) {
                 g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
                 g_BattleStageFade = 0;
-                g_BattleStageHideFlags &= 0xF8;
+                g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
                 BattleFixedPointRampUpdateInit(0x1000, 10);
-                for (i = FIRST_ENEMY; i < ACTORS; i++) {
+                for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
                 }
             }
@@ -205,7 +204,7 @@ void MagicUpdateSequence(void) {
                 BattleSetLoadTimToVram(FILE_PART(g_MagicFile, 5), 0, 0, 0);
             }
             if (frame == 9) {
-                g_BattleStageHideFlags |= 7;
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
             }
         } else if ((frame -= 10) < 90) {
             if (frame == 0) {
@@ -226,21 +225,21 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampInit(15);
             }
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x2AE, 0x2AF, 0x2B0);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2AE, 0x2AF, 0x2B0);
             }
         } else {
             BattleFixedPointRampReconfigure(15);
             g_BattleStageFade = 0;
-            g_BattleStageHideFlags &= 0xF8;
-            for (i = 0; i < ACTORS; i++) {
+            g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     BattleQueueTargetImpact(i);
                 }
             }
             g_BattleStageHideFlags = 0;
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
-        slot->frame++;
+        effect->frame++;
     }
 }
 
@@ -251,7 +250,7 @@ void MagicUpdateSequence(void) {
 
 // Bahamut flies away in a curve, waits above the clouds for the shot and is seen once more.
 void MagicMoveSummon(void) {
-    Vahamut0Sequence* slot = (Vahamut0Sequence*)CURRENT_EFFECT;
+    Vahamut0Sequence* effect = (Vahamut0Sequence*)CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[SUMMON];
     EffectModelStartEvent* event;
     s32 frame;
@@ -259,7 +258,7 @@ void MagicMoveSummon(void) {
     s32 t;
 
     if (!g_BattlePaused) {
-        frame = slot->frame;
+        frame = effect->frame;
         if (frame < 264) {
             // not there yet
         } else if ((frame -= 264) < 25) {
@@ -344,14 +343,14 @@ void MagicMoveSummon(void) {
             }
             if (frame == 34) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-                slot->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
             }
         }
         ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->angles);
         model->rootTrans.vx = g_MagicSummonWork->angles.vx + g_MagicPlace.t[0];
         model->rootTrans.vy = g_MagicSummonWork->angles.vy + g_MagicPlace.t[1];
         model->rootTrans.vz = g_MagicSummonWork->angles.vz + g_MagicPlace.t[2];
-        slot->frame++;
+        effect->frame++;
     }
 }
 
@@ -370,5 +369,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicMoveSummon);
     rand();
     MagicSpawnCamera(g_MagicCameraPath, &g_MagicPlace, caster);
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

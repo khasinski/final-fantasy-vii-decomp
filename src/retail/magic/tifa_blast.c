@@ -7,7 +7,7 @@ extern SpriteRenderDesc g_MagicBlast;
 void MagicDrawBlast(void) {
     TifaHitEffect* effect = CURRENT_EFFECT;
 
-    g_MagicBlast.frameIndex = effect->frame | 0x8000;
+    g_MagicBlast.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicBlast.clutBias = effect->palette << 6;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);

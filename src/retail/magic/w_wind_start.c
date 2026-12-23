@@ -21,7 +21,7 @@ void MagicStart(s32 targets, s32 caster) {
         center = caster;
     } else {
         count = (count - 1) / 2;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((targets >> i) & 1) {
                 if (count == 0) {
                     center = i;
@@ -35,5 +35,5 @@ void MagicStart(s32 targets, s32 caster) {
     effect->target = center;
     BattleGetPartPosition(center, g_BattleModels[center].boneIndices[0], &effect->pos);
     effect->pos.vy = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x81);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x81);
 }

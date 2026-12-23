@@ -90,7 +90,7 @@ void MagicDrawItem(void) {
     s32 i;
 
     if (effect->frame == 0) {
-        g_MagicItem.flags = 0x180;
+        g_MagicItem.flags = MODEL_PRIM_PACKET_BITS | MODEL_DEPTH_CUE;
         g_MagicItem.color = 0;
         g_MagicShadow.color = 0;
         g_MagicItem.model = g_MagicItemModel;
@@ -132,7 +132,7 @@ void MagicDrawItem(void) {
                     g_MagicScratch->pos.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);
                     BattleSpawnSparkleEffect(&g_MagicScratch->pos, 0x1000, 0x1000);
                 }
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xCC);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xCC);
             }
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
@@ -155,7 +155,7 @@ void MagicDrawItem(void) {
                 frame -= 10;
                 if (frame < 10) {
                     if (frame == 0) {
-                        g_MagicItem.flags |= 8;
+                        g_MagicItem.flags |= MODEL_SEMI_TRANS;
                     }
                     g_MagicItem.color = g_MagicShadow.color = (frame << 12) / 10;
                 } else {
@@ -175,9 +175,15 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect->target = target;
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &g_MagicThrowPath->from);
     effect->pos = g_MagicThrowPath->from;
-    g_MagicThrowPath->to.vx = g_BattleModels[target].rootTrans.vx - ((rsin(g_BattleModels[target].rootRot.vy) * (g_BattleModels[target].collisionRadius + 300)) >> 12);
+    g_MagicThrowPath->to.vx = g_BattleModels[target].rootTrans.vx -
+                             ((rsin(g_BattleModels[target].rootRot.vy) *
+                               (g_BattleModels[target].collisionRadius + 300)) >>
+                              12);
     g_MagicThrowPath->to.vy = 0;
-    g_MagicThrowPath->to.vz = g_BattleModels[target].rootTrans.vz - ((rcos(g_BattleModels[target].rootRot.vy) * (g_BattleModels[target].collisionRadius + 300)) >> 12);
+    g_MagicThrowPath->to.vz = g_BattleModels[target].rootTrans.vz -
+                             ((rcos(g_BattleModels[target].rootRot.vy) *
+                               (g_BattleModels[target].collisionRadius + 300)) >>
+                              12);
     effect->velocity.vx = (g_MagicThrowPath->to.vx - g_MagicThrowPath->from.vx) / 16;
     effect->velocity.vy = -200;
     effect->velocity.vz = (g_MagicThrowPath->to.vz - g_MagicThrowPath->from.vz) / 16;

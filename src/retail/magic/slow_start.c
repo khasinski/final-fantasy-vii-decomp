@@ -52,5 +52,5 @@ void MagicStart(s32 targets, s32 caster) {
     direction.vy = effect->velocity.vy = (g_MagicCenter.vy - top) / 30;
     direction.vz = effect->velocity.vz = (g_MagicCenter.vz - effect->pos.vz) / 30;
     BattleMatrixFromDirection(&direction, &g_MagicMatrix);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x41);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x41);
 }

@@ -8,14 +8,14 @@ void MagicUpdateSmoke(Vahamut0Effect* smoke) {
     if (!g_BattlePaused) {
         smoke->frame++;
         if (smoke->frame >= (u8)g_MagicSmokeAnim.frameCount) {
-            smoke->state = EFFECT_DONE;
+            smoke->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Smoke on the ground, on a circle that gets larger. The budget is in 1/256 puffs.
 void MagicSpawnSmoke(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     Vahamut0Effect* smoke;
     s32 budget;
     s32 radius;
@@ -23,9 +23,9 @@ void MagicSpawnSmoke(void) {
     s32 t;
 
     if (!g_BattlePaused) {
-        t = (slot->frame << 12) / 30;
+        t = (effect->frame << 12) / 30;
         budget = (-(t * 0x800) >> 12) + 0xA00;
-        budget += (budget * slot->frame) & 0xFF;
+        budget += (budget * effect->frame) & 0xFF;
         radius = (t * 10000) >> 12;
         while (budget >= 0x100) {
             budget -= 0x100;
@@ -36,9 +36,9 @@ void MagicSpawnSmoke(void) {
             smoke->pos.vz = (radius * rcos(angle)) >> 12;
             smoke->scale = rand() % 1536 + 0x1000;
         }
-        slot->frame++;
-        if (slot->frame >= 30) {
-            slot->state = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 30) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

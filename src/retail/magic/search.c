@@ -60,5 +60,5 @@ void MagicStart(s32 targets, s32 caster) {
     MagicAnimationRegister(targets, caster, 4, MagicSpawnSight);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0x400, 10);
-    BattlePlaySoundAtActor(0x62, caster, 0x40);
+    BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
 }

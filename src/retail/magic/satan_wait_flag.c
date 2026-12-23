@@ -14,7 +14,7 @@ void MagicSatanWaitFlag(void) {
     SatanWaitSlot* slot;
 
     if (g_BattlePaused == 0) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = CURRENT_EFFECT;
         if (g_MagicSatanFlags & 2) {
             slot->state = -1;
         }

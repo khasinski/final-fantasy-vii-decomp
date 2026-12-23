@@ -24,9 +24,9 @@ void MagicTifaMeteorStrike(void) {
         spawned->target = effect->target;
     }
     if (effect->frame == 9) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x15);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x15);
     } else if (effect->frame == 31) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x21);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x21);
     }
     if (effect->frame == 45) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDolphinJet)];
@@ -63,7 +63,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->scale = spawned->scaleVel = (effect->scale << 12) / 3390;
         spawned->duration = 18;
         spawned->fadeStart = 12;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetHome), 0xFA);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetHome), 0xFA);
     }
     if (effect->frame >= 50 && effect->frame < 61 && (effect->frame & 1)) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwaveDamped)];
@@ -79,8 +79,8 @@ void MagicTifaMeteorStrike(void) {
     }
     if (effect->frame == 28 || effect->frame == 58) {
         BattleSpawnPartFlickerEffect(g_MagicCaster);
-        MagicSpawnHandSparkles(1);
-        MagicSpawnHandSparkles(0);
+        MagicSpawnFootSparkles(1);
+        MagicSpawnFootSparkles(0);
     }
     if (effect->frame >= 49 && effect->frame < 57) {
         g_BattleWorldView.u.trans.vy = (effect->frame & 1) * 250;

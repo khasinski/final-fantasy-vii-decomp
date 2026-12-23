@@ -12,7 +12,7 @@ extern s32* g_MagicFistModels[2];
 
 // The screen flashes and shakes for four frames.
 void MagicFlashScreen(void) {
-    MagicFistEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFistEffect* effect = CURRENT_EFFECT;
 
     g_BattlePrim = FIST_FLASH(g_MagicFlashLevel * 16);
     if (!g_BattlePaused) {
@@ -31,7 +31,7 @@ void MagicDrawFist(void) {
     MATRIX view;
     SVECTOR unused;
     VECTOR scale = {0x1000, 0x1000, 0x1000};
-    MagicFistEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFistEffect* effect = CURRENT_EFFECT;
 
     BattleMatrixFromDirection(&effect->velocity, &direction);
     RotMatrixYXZ(&g_MagicFistRotation, &world);
@@ -58,7 +58,7 @@ void MagicDrawFist(void) {
 
 // The path of a fist: every frame leaves a picture of it.
 void MagicMoveFist(void) {
-    MagicFistEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFistEffect* effect = CURRENT_EFFECT;
     MagicFistEffect* fist;
 
     if (g_BattlePaused) {

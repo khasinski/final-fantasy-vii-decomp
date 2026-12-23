@@ -3,8 +3,8 @@
 
 // A ring in front of the mouth that shrinks to nothing.
 void MagicUpdateRing(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
-    s32 frame = slot->frame;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
 
     if (frame < 5) {
         frame = (frame << 12) / 5;
@@ -14,38 +14,38 @@ void MagicUpdateRing(void) {
         if (frame < 5) {
             g_MagicRingModel.color = 0;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
     g_MagicRingMat.m[0][0] = g_MagicRingMat.m[1][1] = g_MagicRingMat.m[2][2] =
-        (-(MagicEaseCamera((slot->frame << 12) / 10, -0x2FF) << 12) >> 12) + 0x1000;
+        (-(MagicEaseCamera((effect->frame << 12) / 10, -0x2FF) << 12) >> 12) + 0x1000;
     CompMatrix(&VAHAMUT0_MOUTH_MATRIX, &g_MagicRingMat, g_MagicRingWork);
     SetRotMatrix(g_MagicRingWork);
     SetTransMatrix(g_MagicRingWork);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }
 
 // Starts rings faster and faster, up to one in two frames. The count is in 1/256 rings.
 void MagicSpawnRings(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 t;
 
     if (!g_BattlePaused) {
-        t = (slot->frame << 12) / 65;
+        t = (effect->frame << 12) / 65;
         g_MagicRingAccum += 4 + ((t * 124) >> 12);
         while (g_MagicRingAccum >= 0x100) {
             BattleEffectRegister(MagicUpdateRing);
             g_MagicRingAccum -= 0x100;
         }
-        slot->frame++;
-        if (slot->frame >= 65) {
-            slot->state = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 65) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

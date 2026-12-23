@@ -7,13 +7,11 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
+    SVECTOR velocity; // of a bolt: its rotation
+    s16 step;         // of a bolt: position in its order of pictures
     s16 kind;
     s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
+    s16 pad1A[3];
 } MagicQuasarEffect;
 
 extern MagicQuasarEffect g_BattleEffectSlots[];

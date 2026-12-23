@@ -3,7 +3,8 @@
 
 extern MATRIX g_MagicViewMatrix;
 
-// Makes a rotated and scaled thing at pos the current transform, facing the camera.
+// Makes a rotated and scaled thing at pos the current transform. Returns its own rotation with the position as the
+// camera sees it.
 MATRIX* MagicSetView(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     MATRIX matrix = {0};
     long flag;

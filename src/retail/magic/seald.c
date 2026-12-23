@@ -19,7 +19,6 @@ typedef struct {
     s16 pad1C[2];
 } MagicSealEffect;
 
-#define SEAL_MODEL ((ModelRenderDesc*)0x1F800000)
 #define FLIGHT_FRAMES 12
 
 extern MagicSealEffect g_BattleEffectSlots[];
@@ -52,15 +51,15 @@ void MagicDrawGlow(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = SEAL_MODEL;
+    model = SCRATCH_MODEL;
     model->model = g_MagicGlowModel;
-    SEAL_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SEAL_MODEL->uvOffset = 0;
-    SEAL_MODEL->color = 0;
-    SEAL_MODEL->tpage = 0;
-    SEAL_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
-        SEAL_MODEL->color = (effect->frame - 12) * 0x155;
+        SCRATCH_MODEL->color = (effect->frame - 12) * 0x155;
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -95,13 +94,13 @@ void MagicDrawSeal(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     if (effect->frame >= FLIGHT_FRAMES) {
-        SEAL_MODEL->model = g_MagicSealModel;
-        SEAL_MODEL->flags = MODEL_SEMI_TRANS;
-        SEAL_MODEL->color = 0x80;
-        SEAL_MODEL->uvOffset = 0;
-        SEAL_MODEL->tpage = 0x20;
-        SEAL_MODEL->clut = 0;
-        g_MagicPrimBuffer = BattleModelAddPrims(SEAL_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+        SCRATCH_MODEL->model = g_MagicSealModel;
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = 0x80;
+        SCRATCH_MODEL->uvOffset = 0;
+        SCRATCH_MODEL->tpage = 0x20;
+        SCRATCH_MODEL->clut = 0;
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         SHATTER_WORK->model = g_MagicSealModel;
         SHATTER_WORK->otLen = 12;
@@ -180,7 +179,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             if (++count == 1) {
                 g_MagicTarget = i;
@@ -188,5 +187,5 @@ void MagicStart(s32 targets, s32 caster) {
         }
     }
     BattleEffectRegister(MagicStartSeal);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x16D);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x16D);
 }

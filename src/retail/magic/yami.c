@@ -161,7 +161,7 @@ void MagicUpdatePath(void) {
             child->spin = rand() % 4096;
         }
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0xFA, effect->target, 0x40);
+        BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame == 33) {
         for (i = 0; i < IMPACT_COUNT; i++) {

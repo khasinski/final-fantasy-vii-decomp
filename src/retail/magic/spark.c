@@ -7,8 +7,8 @@ extern SpriteRenderDesc g_MagicBeamStart;
 extern SpriteRenderDesc g_MagicBeamEnd;
 extern SpriteRenderDesc g_MagicSmokeSprite;
 extern SpriteRenderDesc g_MagicMistSprite;
-extern SVECTOR g_MagicSavedTrans[TARGET_COUNT];
-extern MagicShake g_MagicShakes[TARGET_COUNT];
+extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
+extern MagicShake g_MagicShakes[NUM_BATTLE_ACTOR];
 extern MagicSparkEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
@@ -207,11 +207,11 @@ void MagicUpdate(void) {
         }
     }
     if (effect->frame == 6) {
-        BattleAkaoCommand(0x28, BattlePositionToStereoPan(&g_MagicSourcePos), 0x183);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicSourcePos), 0x183);
     } else if (effect->frame == 38) {
-        BattleAkaoCommand(0x29, 0x40, 0x176);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x176);
     } else if (effect->frame == 65) {
-        BattleAkaoCommand(0x28, BattlePositionToStereoPan(&g_MagicSourcePos), 0);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicSourcePos), 0);
     }
     if (effect->frame >= 37 && effect->frame < 57 && (i = (effect->frame + 1) % 4) == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
@@ -283,7 +283,7 @@ void MagicUpdate(void) {
             child->step = 0;
         }
         value = 32;
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 if (g_MagicShakes[i].count & 1) {
                     size = value;
@@ -307,14 +307,14 @@ void MagicUpdate(void) {
         size = 0xA00;
     }
     if (effect->frame == 75) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
     if (effect->frame >= 80) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 g_BattleModels[i].rootTrans = g_MagicSavedTrans[i];
             }
@@ -340,7 +340,7 @@ void MagicBegin(void) {
     effect->size = 0xD80;
     effect->growth = 0x5A0;
     effect->step = 0;
-    for (i = 0; i < TARGET_COUNT; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             g_MagicSavedTrans[i] = g_BattleModels[i].rootTrans;
             g_MagicShakes[i].phase = rand();

@@ -9,13 +9,13 @@ void MagicBegin(void) {
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].delay = 0;
-    BattleEntityGetCenter(g_MagicTargets, &g_MagicSourcePos);
+    BattleEntityGetCenter(g_MagicTargets, &g_MagicTargetPos);
 }
 
-void MagicStart(s32 targets, s32 target) {
+void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBegin);
     g_MagicTargets = targets;
-    g_MagicTarget = target;
+    g_MagicCaster = caster;
 }

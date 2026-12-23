@@ -2,7 +2,6 @@
 
 #include "riva.h"
 
-#define SUMMON_ACTOR 3 // the slot of the summon's own model
 
 extern u_long g_MagicTexture[];
 extern MATRIX g_MagicScene; // where the scene plays: five steps behind the targets
@@ -38,7 +37,6 @@ extern BattleModel* g_MagicSummonModel;
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
 extern u8 g_BattleHitActor;
-extern u8 g_BattleStageHideFlags;
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // A droplet that flies into the sphere on an arc, wobbling.
@@ -47,7 +45,7 @@ void MagicDrawDroplet(void) {
     VECTOR dir;
     VECTOR axis;
     VECTOR side;
-    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = CURRENT_EFFECT;
     s32 x, y, z;
 
     if (!g_BattlePaused) {
@@ -116,7 +114,7 @@ void MagicUpdateSplash(MagicSplash* splash) {
 void MagicUpdateSplashes(void) {
     s32 count = 0;
     s32 i;
-    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = CURRENT_EFFECT;
 
     for (i = 0; i < SPLASH_COUNT; i++) {
         if (g_MagicSplashes[i].startFrame != EFFECT_DONE) {
@@ -133,7 +131,7 @@ void MagicUpdateSplashes(void) {
 // PULSE_FRONT_FRAMES on it is drawn behind everything else.
 void MagicDrawPulse(void) {
     MATRIX matrix;
-    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = CURRENT_EFFECT;
 
     g_MagicPulseMatrix.m[0][0] = g_MagicPulseMatrix.m[1][1] = g_MagicPulseMatrix.m[2][2] =
         (rsin((effect->frame * 64) & 0xFC0) >> 5) + 0x1000;
@@ -161,7 +159,7 @@ void MagicDrawPulse(void) {
 
 // The wave that rises under the summon and moves towards the camera.
 void MagicDrawWave(void) {
-    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = CURRENT_EFFECT;
     MATRIX* local = (MATRIX*)getScratchAddr(0);
     MATRIX* matrix = (MATRIX*)getScratchAddr(8);
     s32 p;
@@ -221,7 +219,7 @@ void MagicStepMorph(SVECTOR* verts, SVECTOR* step, s32 count) {
 void MagicDrawTidalWave(void) {
     MATRIX local;
     MATRIX matrix;
-    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused && effect->frame < TIDAL_LENGTH) {
         if (effect->frame % TIDAL_MORPH_FRAMES == 0) {
@@ -258,7 +256,7 @@ void MagicDrawTidalWave(void) {
 }
 
 void MagicDrawSpray(void) {
-    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = CURRENT_EFFECT;
 
     g_MagicSpray.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, 0x2000, -500);
@@ -273,7 +271,7 @@ void MagicDrawSpray(void) {
 void MagicUpdateRiva(void) {
     MATRIX matrix;
     SVECTOR offset;
-    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = CURRENT_EFFECT;
     MagicRivaEffect* child;
     EffectModelStartEvent* event;
     s32 frame;
@@ -286,7 +284,7 @@ void MagicUpdateRiva(void) {
         frame = effect->frame;
         if (frame < GATHER_LENGTH) {
             if (frame == 0) {
-                BattleAkaoCommand(0x2A, 0x40, 0x13);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x13);
             }
             if (effect->frame == 15) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
@@ -338,8 +336,8 @@ void MagicUpdateRiva(void) {
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
         } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
             if (frame == 0) {
-                BattleAkaoCommand(0x28, 0x40, 0xE);
-                BattleAkaoCommand(0x29, 0x40, 0x11);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0xE);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x11);
             }
         } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
         } else if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
@@ -420,8 +418,8 @@ void MagicStart(s32 targetMask, s32 caster) {
     actor = caster;
     g_MagicCaster = actor;
     g_MagicCasterModel = &g_BattleModels[actor];
-    g_MagicSummon = SUMMON_ACTOR;
-    g_MagicSummonModel = &g_BattleModels[SUMMON_ACTOR];
+    g_MagicSummon = EFFECT_MODEL_SLOT;
+    g_MagicSummonModel = &g_BattleModels[EFFECT_MODEL_SLOT];
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRiva)];
     effect->pos.vx = 0;
     effect->pos.vy = -2000;
@@ -433,5 +431,5 @@ void MagicStart(s32 targetMask, s32 caster) {
     } else {
         MagicSpawnCamera(g_MagicCameraScript1, &g_MagicScene, caster);
     }
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

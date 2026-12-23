@@ -3,8 +3,6 @@
 
 #include "effect.h"
 
-#define TARGET_COUNT 10
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -23,8 +21,6 @@ typedef struct {
     s16 pad2[2];
     s16 count;
 } MagicShake;
-
-#define SPARK_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicSparkEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;

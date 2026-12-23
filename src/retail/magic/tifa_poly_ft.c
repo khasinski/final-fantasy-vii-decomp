@@ -54,7 +54,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
         *(u32*)&prim->u1 = face->uv1 | ctx->tpageFlags;
         *(u32*)&prim->u0 = face->uvClut;
         gte_stflg(&ctx->flag);
-        if (!(ctx->flag & 0x60000)) {
+        if (!(ctx->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             *(u16*)&prim->u2 = face->uv2;
             gte_stopz(&ctx->opz);
@@ -99,7 +99,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
         *(u32*)&prim->u1 = face->uv1 | ctx->tpageFlags;
         *(u32*)&prim->u0 = face->uvClut;
         gte_stflg(&ctx->flag);
-        if (!(ctx->flag & 0x60000)) {
+        if (!(ctx->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             *(u16*)&prim->u2 = face->uv2;
             *(u16*)&prim->u3 = face->uv3;

@@ -36,7 +36,7 @@ void MagicUpdateSight(void) {
         }
     }
     if (effect->frame == 32) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_BattleCurrentTargetMask >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -64,5 +64,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0x400, 10);
-    BattlePlaySoundAtActor(0x62, caster, 0x40);
+    BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
 }

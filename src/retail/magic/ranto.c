@@ -2,8 +2,8 @@
 #include "effect.h"
 
 #define ROUND_COUNT 8
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
-#define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
+#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
+#define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
 
 typedef struct {
     s16 startFrame;
@@ -13,13 +13,6 @@ typedef struct {
     s16 pad14[5];
     s16 caster;
 } MagicDashEffect;
-
-// Sets one of the hits of the attack off.
-typedef struct {
-    s16 target;
-    s16 pad[7];
-    s16 index;
-} MagicSequenceEvent;
 
 extern MagicDashEffect g_BattleEffectSlots[];
 extern s32 g_MagicDustFrames[2]; // a SpriteAnim, of which only the length is read
@@ -51,7 +44,7 @@ void MagicDrawDust(void) {
 void MagicUpdateDash(void) {
     MagicDashEffect* effect = CURRENT_EFFECT;
     MagicDashEffect* dust;
-    MagicSequenceEvent* event;
+    TargetSequenceEvent* event;
     SVECTOR pos;
     SVECTOR beside;
     SVECTOR* targetPos;
@@ -80,9 +73,9 @@ void MagicUpdateDash(void) {
         MODEL_ROTATION(effect->caster)->vx = 0;
         MODEL_ROTATION(effect->caster)->vy = angle;
         MODEL_ROTATION(effect->caster)->vz = 0;
-        event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = target;
-        event->index = g_MagicRound;
+        event->hit = g_MagicRound;
         BattlePlaySoundAtActor(0x15A, target, 0);
         g_MagicRound++;
     }

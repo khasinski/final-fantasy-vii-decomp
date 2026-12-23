@@ -5,7 +5,7 @@
 #define TUBE_SIDES 16
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     s16 pad04[14];
 } TuponTubeEffect;
@@ -145,7 +145,7 @@ void MagicDrawTuponTube(s32 angle, s32 level) {
                             &g_MagicTubeDrawWork->rings[cur ^ 1][(j + 1) % TUBE_SIDES],
                             (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3,
                             &g_MagicTubeDrawWork->p, &g_MagicTubeDrawWork->flag);
-            if (!(g_MagicTubeDrawWork->flag & 0x60000)) {
+            if (!(g_MagicTubeDrawWork->flag & GTE_CLIP_FLAGS)) {
                 *(u32*)&prim->r0 = color;
                 AddPrim(&g_cDb->ot[g_MagicTubeDrawWork->otz >> 2], prim);
             }
@@ -202,7 +202,7 @@ void MagicMoveTuponTube(s32 height, s32 radius, s32 sway, s32 phase) {
 
 // The whirlwind grows for 50 frames, stays for 120 and fades out in 15.
 void MagicUpdateTuponTube(void) {
-    TuponTubeEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponTubeEffect* effect = CURRENT_EFFECT;
     s32 height;
     s32 radius;
     s32 sway;
@@ -211,16 +211,16 @@ void MagicUpdateTuponTube(void) {
     s32 frame;
     s32 t;
 
-    if (slot->frame == 0 && !g_BattlePaused) {
+    if (effect->frame == 0 && !g_BattlePaused) {
         MagicInitTuponTube();
     }
-    if (slot->frame < 10) {
-        level = (slot->frame * 0x80) / 10;
+    if (effect->frame < 10) {
+        level = (effect->frame * 0x80) / 10;
     } else {
         level = 0x80;
     }
     if (!g_BattlePaused) {
-        frame = slot->frame;
+        frame = effect->frame;
         if (frame < 50) {
             t = (frame << 12) / 50;
             height = ((t * 19000) >> 12) + 1000;
@@ -244,15 +244,15 @@ void MagicUpdateTuponTube(void) {
                     phase = 0;
                     level = ((t * -0x80) >> 12) + 0x80;
                 } else {
-                    slot->state = -1;
+                    effect->startFrame = EFFECT_DONE;
                     return;
                 }
             }
         }
         MagicMoveTuponTube(height, radius, sway, phase);
     }
-    MagicDrawTuponTube(slot->frame << 7, level);
+    MagicDrawTuponTube(effect->frame << 7, level);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

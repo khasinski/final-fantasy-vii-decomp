@@ -15,7 +15,7 @@ extern u_long* g_MagicRockModels[6];
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
-// Repeats its last three frames until it has faded out.
+// Repeats its last four pictures until it has faded out.
 void MagicDrawBolt(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;
     VECTOR unused0;
@@ -38,14 +38,14 @@ void MagicDrawBolt(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBolt.frames = effect->kind == 0 ? &g_MagicBoltFrames : &g_MagicThinBoltFrames;
-    picture = g_MagicBoltOrder[effect->kind][effect->angle];
+    picture = g_MagicBoltOrder[effect->kind][effect->step];
     g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b = level * 16;
     g_MagicBolt.frameIndex = picture;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         count = effect->kind == 0 ? 20 : 12;
-        if (++effect->angle == count) {
-            effect->angle -= 4;
+        if (++effect->step == count) {
+            effect->step -= 4;
         }
         if (++effect->frame == 55) {
             effect->startFrame = EFFECT_DONE;

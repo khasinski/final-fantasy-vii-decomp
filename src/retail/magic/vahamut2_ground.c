@@ -16,7 +16,7 @@ extern Vahamut2GroundWork* g_MagicGroundWork;
     piece->velocity.vy = ((piece->pos.vy - 1000) * speed) >> 12;                                                       \
     piece->velocity.vz = rand() % 100;                                                                                 \
     piece->delay = (piece->pos.vz + 4500) / 200;                                                                       \
-    piece->state = 0;                                                                                                  \
+    piece->startFrame = 0;                                                                                             \
     piece->rotation.vx = 0;                                                                                            \
     piece->rotation.vy = 0;                                                                                            \
     piece->rotation.vz = 0
@@ -171,7 +171,7 @@ void MagicDrawGround(void) {
             g_BattlePrim =
                 MagicAddGroundFaces(&g_MagicGroundDesc, g_cDb->ot, 12, g_BattlePrim, g_MagicGroundPieceMatrices);
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }

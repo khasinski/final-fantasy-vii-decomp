@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep3.h"
 
-// Orbs fly to the weapon and leave trails, then rays and rings burst from the target.
+// Rays and rings burst from the weapon, then orbs fly from it to the targets, leave trails and flash.
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicRay;
@@ -20,17 +20,17 @@ void MagicDrawGlow(void) {
     MATRIX unusedToo[2];
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    WEAPON_MODEL->model = g_MagicGlowModel;
-    WEAPON_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    WEAPON_MODEL->uvOffset = 0;
-    WEAPON_MODEL->color = 0;
-    WEAPON_MODEL->tpage = 0;
-    WEAPON_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicGlowModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame > 0) {
-        WEAPON_MODEL->color = (effect->frame - 1) * 0x333;
+        SCRATCH_MODEL->color = (effect->frame - 1) * 0x333;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(WEAPON_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 6) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -114,17 +114,17 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    WEAPON_MODEL->model = g_MagicWaveModel;
-    WEAPON_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    WEAPON_MODEL->uvOffset = 0;
-    WEAPON_MODEL->color = 0;
-    WEAPON_MODEL->tpage = 0;
-    WEAPON_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicWaveModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 4) {
-        WEAPON_MODEL->color = (effect->frame - 4) * 0x2AA;
+        SCRATCH_MODEL->color = (effect->frame - 4) * 0x2AA;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(WEAPON_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -144,9 +144,9 @@ void MagicDrawRay(void) {
 
     direction = effect->direction;
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicUp, &direction, &axis), &matrix, &axis);
-    matrix.t[0] = g_MagicTargetPos.vx;
-    matrix.t[1] = g_MagicTargetPos.vy;
-    matrix.t[2] = g_MagicTargetPos.vz;
+    matrix.t[0] = g_MagicCasterPos.vx;
+    matrix.t[1] = g_MagicCasterPos.vy;
+    matrix.t[2] = g_MagicCasterPos.vz;
     scale.vx = scale.vz = effect->width;
     scale.vy = effect->length;
     ScaleMatrix(&matrix, &scale);
@@ -200,16 +200,16 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    WEAPON_MODEL->model = g_MagicRingModel;
-    WEAPON_MODEL->flags = MODEL_SEMI_TRANS;
-    WEAPON_MODEL->color = 0x80;
-    WEAPON_MODEL->uvOffset = 0;
-    WEAPON_MODEL->tpage = 0x20;
-    WEAPON_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 36) {
-        WEAPON_MODEL->color = 0x80 - (effect->frame - 36) * 16;
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - 36) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(WEAPON_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 44) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -272,11 +272,11 @@ void MagicUpdateOrb(void) {
     if (effect->frame == 0) {
         if (!(effect->delay & 1)) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
-            child->pos = g_MagicTargetPos;
+            child->pos = g_MagicCasterPos;
             child->size = child->growth = 0x61D;
         }
         orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
-        orb->pos = g_MagicTargetPos;
+        orb->pos = g_MagicCasterPos;
         orb->velocity.vx = (effect->pos.vx - orb->pos.vx) / 8;
         orb->velocity.vy = (effect->pos.vy - orb->pos.vy) / 8;
         orb->velocity.vz = (effect->pos.vz - orb->pos.vz) / 8;

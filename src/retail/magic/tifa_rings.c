@@ -41,9 +41,9 @@ void MagicDrawRingExpand(void) {
     SetTransMatrix(&mat);
     SET_MODEL_DESC(g_MagicRingModelA, MODEL_SEMI_TRANS, 0x80, 0x20, 0);
     if (effect->frame >= effect->fadeStart) {
-        MODEL_DESC->color = 0x80 - FADE_PROGRESS(effect, 0x80);
+        SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -75,9 +75,9 @@ void MagicDrawDomeExpand(void) {
     SetTransMatrix(&mat);
     SET_MODEL_DESC(g_MagicRingModelB, MODEL_SEMI_TRANS, 0x80, 0x20, 0);
     if (effect->frame >= effect->fadeStart) {
-        MODEL_DESC->color = 0x80 - FADE_PROGRESS(effect, 0x80);
+        SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }

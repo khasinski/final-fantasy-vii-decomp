@@ -53,7 +53,7 @@ void MagicDrawFeather(void) {
         *otz = RotAverage4(&g_MagicFeatherCorners[0], &g_MagicFeatherCorners[1], &g_MagicFeatherCorners[2],
             &g_MagicFeatherCorners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
             (long*)p, (long*)flag);
-        if (!(*flag & 0x60000)) {
+        if (!(*flag & GTE_CLIP_FLAGS)) {
             prim->tag = 5 << 24;
             *(u32*)&prim->r0 = 0x2A408080;
             AddPrim(&g_cDb->ot[*otz >> 2], prim);

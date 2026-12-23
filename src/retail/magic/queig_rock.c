@@ -135,7 +135,7 @@ static void RotateShard(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
     }                                                                                                                  \
     RotateShard(&SHARD.rotation, &work->matrix, &work->scale)
 
-// matrix = view * matrix, moved to where the ground is
+// matrix = view * matrix
 #define SET_SHARD_MATRIX()                                                                                             \
     gte_SetRotMatrix(&work->view);                                                                                     \
     gte_ldclmv(&work->matrix.m[0][0]);                                                                                 \

@@ -37,7 +37,7 @@ extern u8 g_MagicLinkedFlags[10];
 #define LIFT_TARGET(target, i)                                                                                         \
     g_BattleModels[target].specialFlags |= MODEL_LIFTED;                                                               \
     g_MagicLinkedCount = 0;                                                                                            \
-    for (i = 0; i < 10; i++) {                                                                                         \
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
         if (i != target && g_BattleModels[i].rootTrans.vx == g_MagicTargetHome.vx &&                                   \
             g_BattleModels[i].rootTrans.vz == g_MagicTargetHome.vz) {                                                  \
             g_MagicLinkedFlags[i] = g_BattleModels[i].specialFlags;                                                    \

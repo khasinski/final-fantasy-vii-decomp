@@ -2,24 +2,24 @@
 #include "vahamut0.h"
 
 void MagicSpawnPlanets(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
-        if (slot->frame == 0) {
+        if (effect->frame == 0) {
             BattleEffectRegister(MagicDrawPlanetA);
             g_MagicPlanetStage++;
         }
-        if (slot->frame == 6) {
+        if (effect->frame == 6) {
             BattleEffectRegister(MagicDrawPlanetB);
             g_MagicPlanetStage++;
         }
-        if (slot->frame == 23) {
+        if (effect->frame == 23) {
             BattleEffectRegister(MagicDrawPlanetC);
             g_MagicPlanetStage++;
         }
         if (g_MagicPlanetStage >= 3) {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
-        slot->frame++;
+        effect->frame++;
     }
 }

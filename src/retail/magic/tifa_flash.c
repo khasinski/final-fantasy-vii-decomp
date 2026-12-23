@@ -12,7 +12,7 @@ void MagicDrawFlash(void) {
 
     BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
     SET_MODEL_DESC(g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }

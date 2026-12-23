@@ -179,13 +179,13 @@ void MagicUpdate(void) {
         BattleFixedPointRampReconfigure(4);
     }
     if (effect->frame == 1) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicCasterPos), 0x18C);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x18C);
     }
     if (effect->frame == 92) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicCasterPos), 0x130);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x130);
     }
     if (effect->frame == 126) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), 0x176);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x176);
     }
     if (effect->frame >= 160) {
         effect->startFrame = EFFECT_DONE;
@@ -210,7 +210,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBegin);
     g_MagicImpactTargets = targets;
     g_MagicTargetCount = 0;
-    for (i = 0; i < TARGET_COUNT; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             g_MagicTargets[g_MagicTargetCount] = i;
             g_MagicTargetCount++;

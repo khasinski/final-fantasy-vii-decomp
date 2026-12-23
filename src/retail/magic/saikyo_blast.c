@@ -31,11 +31,11 @@ void MagicDrawBlast(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicBlast.model = g_MagicBlastShell;
-    g_MagicBlast.flags = 0xA8;
+    g_MagicBlast.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBlast.color = 0x1000 - g_MagicBlastLevel * 128;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBlast.model = g_MagicBlastModels[effect->frame % 8];
-    g_MagicBlast.flags = 0x28;
+    g_MagicBlast.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBlast.color = g_MagicBlastLevel * 8;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);

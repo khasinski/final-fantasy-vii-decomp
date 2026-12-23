@@ -14,7 +14,7 @@ void MagicUpdateParticles(void) {
     for (i = 0; i < PARTICLE_COUNT; i++) {
         if (g_MagicSubFuncs300[i] != 0) {
             g_MagicSubFuncs300[i](&g_MagicSubSlots300[i]);
-            if (g_MagicSubSlots300[i].state == EFFECT_DONE) {
+            if (g_MagicSubSlots300[i].startFrame == EFFECT_DONE) {
                 g_MagicSubFuncs300[i] = 0;
             } else {
                 count++;
@@ -22,6 +22,6 @@ void MagicUpdateParticles(void) {
         }
     }
     if (count == 0 && g_BattleEffectCount < 2) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }

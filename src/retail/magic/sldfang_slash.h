@@ -37,7 +37,7 @@ extern MagicSlashEffect g_BattleEffectSlots[];
 extern MagicTrail g_MagicTrails[TRAILS];
 extern SVECTOR g_MagicTrailPoints[TRAILS][TRAIL_LENGTH];
 extern MagicSlashLook g_MagicSlashLooks[2];
-extern s32 g_MagicTarget;
+extern s32 g_MagicCaster;
 
 void MagicTrailPush(MagicTrail* trail, SVECTOR* point);
 

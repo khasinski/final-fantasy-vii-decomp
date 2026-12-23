@@ -9,7 +9,7 @@ void MagicDrawParticleLine(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     s32 flag;
 
     otz = RotTransPers3(pos, pos, lastPos, (s32*)&line->x0, (s32*)&line->x0, (s32*)&line->x1, &p, &flag);
-    if (!(flag & 0x60000)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         SetLineG2(line);
         setRGB0(line, 255, 255, 255);
         setRGB1(line, 128, 128, 128);

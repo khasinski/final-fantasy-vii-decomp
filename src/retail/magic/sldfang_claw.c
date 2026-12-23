@@ -19,7 +19,7 @@ void MagicDrawClaw(void) {
     s32 yaw;
 
     if (!g_BattlePaused) {
-        BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HAND_BONE], &work->newest);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE], &work->newest);
         work->newest.vy = CLAW_HEIGHT;
         index = trail->write - 1;
         if (index < 0) {
@@ -53,7 +53,7 @@ void MagicDrawClaw(void) {
     }
     angle = effect->angle + effect->frame * g_MagicSlashLooks[0].turn;
     twist = g_MagicSlashLooks[0].step;
-    yaw = g_BattleModels[g_MagicTarget].rootRot.vy;
+    yaw = g_BattleModels[g_MagicCaster].rootRot.vy;
     work->angles.vx = 0;
     work->angles.vy = yaw;
     work->angles.vz = 0;
@@ -139,7 +139,7 @@ void MagicDrawShortClaw(void) {
     s32 yaw;
 
     if (!g_BattlePaused) {
-        BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HAND_BONE], &work->newest);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE], &work->newest);
         work->newest.vy = CLAW_HEIGHT;
         index = trail->write - 1;
         if (index < 0) {
@@ -170,7 +170,7 @@ void MagicDrawShortClaw(void) {
     }
     angle = effect->angle + effect->frame * g_MagicSlashLooks[1].turn;
     twist = g_MagicSlashLooks[1].step;
-    yaw = g_BattleModels[g_MagicTarget].rootRot.vy;
+    yaw = g_BattleModels[g_MagicCaster].rootRot.vy;
     work->angles.vx = 0;
     work->angles.vy = yaw;
     work->angles.vz = 0;

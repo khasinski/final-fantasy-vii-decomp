@@ -15,17 +15,17 @@ extern SVECTOR g_BattleCameraPos;
 // Turns the whole battlefield over in 10 frames, lets it shake for 10 and turns it back after 100 more. The summon
 // is turned the other way, so that it stays upright.
 void MagicFlipWorld(void) {
-    TuponEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 progress;
     s32 eased;
     s32 shake;
 
     if (!g_BattlePaused) {
-        if (slot->frame == 0) {
+        if (effect->frame == 0) {
             g_MagicSummonStart = g_BattleModels[SUMMON_ACTOR].rootTrans;
         }
-        frame = slot->frame;
+        frame = effect->frame;
         if (frame < 10) {
             progress = ((frame + 1) << 12) / 10;
             // blended with the linear progress like the moves of the camera scripts
@@ -44,7 +44,7 @@ void MagicFlipWorld(void) {
                     g_BattleWorldView.rot.vx = 0x800;
                 } else {
                     g_BattleWorldView.rot.vx = 0;
-                    slot->state = EFFECT_DONE;
+                    effect->startFrame = EFFECT_DONE;
                 }
             }
         }
@@ -74,6 +74,6 @@ void MagicFlipWorld(void) {
     g_BattleCameraPos.vy = g_MagicFlipWork->moved.vy;
     g_BattleCameraPos.vz = g_MagicFlipWork->moved.vz;
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

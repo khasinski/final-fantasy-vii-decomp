@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define TARGET_COUNT 10
-#define FLAG_VERTICES 122
+#define BEAM_VERTICES 122
 
 typedef struct {
     s16 startFrame;
@@ -23,9 +22,9 @@ extern SVECTOR g_MagicBeamRotation;
 extern ModelRenderDesc g_MagicBeam;
 extern s16 g_MagicFlashRed;
 extern s16 g_MagicFlashLevel;
-extern SVECTOR g_MagicBeamThin[FLAG_VERTICES];
-extern SVECTOR g_MagicBeamWide[FLAG_VERTICES];
-extern SVECTOR g_MagicBeamVertices[FLAG_VERTICES];
+extern SVECTOR g_MagicBeamThin[BEAM_VERTICES];
+extern SVECTOR g_MagicBeamWide[BEAM_VERTICES];
+extern SVECTOR g_MagicBeamVertices[BEAM_VERTICES];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 extern u_long g_MagicTexture[];
@@ -94,7 +93,7 @@ void MagicDrawBeam(void) {
                 thin = g_MagicBeamThin;
                 wide = g_MagicBeamWide;
                 vertices = g_MagicBeamVertices;
-                for (i = 0; i < FLAG_VERTICES; i++) {
+                for (i = 0; i < BEAM_VERTICES; i++) {
                     from = thin + i;
                     to = wide + i;
                     vertex = vertices + i;
@@ -110,7 +109,7 @@ void MagicDrawBeam(void) {
             g_MagicBeamScale.vx = g_MagicBeamScale.vz -= 180;
         }
         if (effect->frame == 80) {
-            g_MagicBeam.flags |= 8;
+            g_MagicBeam.flags |= MODEL_SEMI_TRANS;
         }
         if (++effect->frame == 90) {
             effect->startFrame = EFFECT_DONE;
@@ -184,7 +183,7 @@ void MagicUpdateCannon(void) {
         BattlePlaySoundAtActor(0x176, effect->caster, 0);
     }
     if (effect->frame == 155) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

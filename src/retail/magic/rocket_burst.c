@@ -78,7 +78,7 @@ void MagicUpdatePath(void) {
             g_BattleStageFarColor.r = 0x20;
             g_BattleStageFarColor.g = 0;
             g_BattleStageFarColor.b = 0;
-            BattlePlaySoundAtActor(0x176, effect->target, 0x40);
+            BattlePlaySoundAtActor(0x176, effect->target, AKAO_PAN_CENTER);
         }
         effect->frame++;
         if (effect->frame == UPDATE_FRAMES) {

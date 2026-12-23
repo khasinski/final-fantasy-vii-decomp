@@ -21,7 +21,7 @@ void MagicTifaMeteodrive(void) {
         spawned->target = effect->target;
     }
     if (effect->frame == 36) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0xE7);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0xE7);
     }
     if (effect->frame == 42) {
         i = g_BattleModels[effect->target].collisionRadius + 320; // the size of the wave
@@ -31,7 +31,7 @@ void MagicTifaMeteodrive(void) {
         spawned->scale = spawned->scaleVel = (i << 12) / 3600;
         spawned->duration = 10;
         spawned->fadeStart = 6;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x14);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x14);
     }
     if (effect->frame >= 42 && effect->frame < 44) {
         radius = g_BattleModels[effect->target].collisionRadius + 320;
@@ -51,7 +51,7 @@ void MagicTifaMeteodrive(void) {
     }
     if (effect->frame == 34) {
         BattleSpawnPartFlickerEffect(g_MagicCaster);
-        MagicSpawnHandSparkles(1);
+        MagicSpawnFootSparkles(1);
     }
     if (effect->frame >= 43 && effect->frame < 47) {
         g_BattleWorldView.u.trans.vy = (effect->frame & 1) * 160;

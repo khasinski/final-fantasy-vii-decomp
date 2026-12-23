@@ -55,7 +55,8 @@ void MagicDrawOrb(void) {
             direction.vy = g_MagicTargetCenter.vy - effect->pos.vy;
             direction.vz = g_MagicTargetCenter.vz - effect->pos.vz;
             BattleMatrixFromDirection(&direction, &g_MagicDirection);
-            g_MagicDistance = SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy + direction.vz * direction.vz);
+            g_MagicDistance = SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy +
+                                        direction.vz * direction.vz);
             for (i = 0; i < 10; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
                 child->pos.vx = effect->pos.vx;
@@ -65,7 +66,7 @@ void MagicDrawOrb(void) {
                 child->velocity.vx = rand() % 1024 - 512;
                 child->velocity.vy = rand() % 1024 + 512;
                 child->velocity.vz = 1024;
-                child->angle = rand() % 8;
+                child->step = rand() % 8;
                 child->kind = i % 2;
             }
         }
@@ -101,7 +102,7 @@ void MagicUpdateAttack(void) {
         BattleFixedPointRampReconfigure(15);
     }
     if (effect->frame == 70) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

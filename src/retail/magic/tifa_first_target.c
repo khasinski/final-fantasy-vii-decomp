@@ -6,7 +6,7 @@ s32 MagicTifaFirstTarget(s32 mask) {
     s32 count;
     s32 result;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((mask >> i) & 1) {
             count++;
             if (count == 1) {

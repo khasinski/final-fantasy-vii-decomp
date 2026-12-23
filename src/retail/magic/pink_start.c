@@ -47,16 +47,16 @@ void MagicUpdateAttack(void) {
         child->growth = 0;
     }
     if (effect->frame == 48) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
             }
         }
-        BattlePlaySoundAtActor(0x19B, -1, 0x40);
+        BattlePlaySoundAtActor(0x19B, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 80) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -110,7 +110,7 @@ s16 MagicAddDrop(void) {
             return i;
         }
     }
-    BattlePlaySoundAtActor(6, -1, 0x40);
+    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
 }
 
 void MagicStart(s32 targets, s32 caster) {
@@ -127,5 +127,5 @@ void MagicStart(s32 targets, s32 caster) {
         g_MagicSparks[i].active = 0;
     }
     MagicInitDrops();
-    BattlePlaySoundAtActor(0x11F, caster, 0x40);
+    BattlePlaySoundAtActor(0x11F, caster, AKAO_PAN_CENTER);
 }

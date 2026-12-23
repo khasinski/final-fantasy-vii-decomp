@@ -4,7 +4,6 @@
 #include <magic/magic_private.h>
 #define SPARK_COUNT 6
 
-enum { EFFECT_MODEL = 3 };
 
 typedef struct {
     s16 startFrame;
@@ -89,24 +88,26 @@ void MagicUpdateSoldier(void) {
         event->RotY = effect->pos.pad;
     }
     if (effect->frame >= 26 && effect->frame < 39) {
-        g_BattleModels[EFFECT_MODEL].rootTrans.vx += effect->speedX;
-        g_BattleModels[EFFECT_MODEL].rootTrans.vz += effect->speedZ;
-        g_MagicMatrix.t[0] = g_BattleModels[EFFECT_MODEL].rootTrans.vx;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx += effect->speedX;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz += effect->speedZ;
+        g_MagicMatrix.t[0] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx;
         g_MagicMatrix.t[1] = 0;
-        g_MagicMatrix.t[2] = g_BattleModels[EFFECT_MODEL].rootTrans.vz;
+        g_MagicMatrix.t[2] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz;
     }
     if (effect->frame == 28 || effect->frame == 33 || effect->frame == 38) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL].rootTrans), 0xCC);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL_SLOT].rootTrans),
+                          0xCC);
     }
     if (effect->frame == 58) {
         BattleEffectRegister(MagicDrawSparks);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL].rootTrans), 0x1C6);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL_SLOT].rootTrans),
+                          0x1C6);
     }
     if (effect->frame == 70) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
     if (effect->frame == 60) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
                 BattleSpawnFloatingIcon(i, ((rand() % 2) << 8) | 0x29);

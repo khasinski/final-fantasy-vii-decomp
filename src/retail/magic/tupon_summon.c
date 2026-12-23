@@ -22,16 +22,16 @@ s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* 
 
 // Puts the summon into the sky, black and faded out, and fades it in over 10 frames.
 void MagicShowSummon(void) {
-    TuponEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 i;
 
     if (!g_BattlePaused) {
-        if (slot->frame == 0) {
-            slot->frame++;
+        if (effect->frame == 0) {
+            effect->frame++;
             return;
         }
-        frame = slot->frame;
+        frame = effect->frame;
         if (frame == 1) {
             SUMMON.rootTrans.vy = -3000;
             SUMMON.blendAlpha = 0x1000;
@@ -44,12 +44,12 @@ void MagicShowSummon(void) {
         if (frame >= 5) {
             SUMMON.blendAlpha = 0x1000 - ((frame - 5) << 12) / 10;
         }
-        slot->frame++;
-        if (slot->frame >= 15) {
+        effect->frame++;
+        if (effect->frame >= 15) {
             for (i = 0; i < SUMMON.numBones; i++) {
                 SUMMON.boneFlags[i] &= ~8;
             }
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -82,16 +82,16 @@ void MagicDrawSummonInFront(void) {
 
 // The summon flies up to the camera, waits there and flies on. Nothing in the effect starts it.
 void MagicFlySummonPast(void) {
-    TuponEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &SUMMON;
     s32 frame;
     s32 progress;
     s32 i;
 
-    if (slot->frame == 0) {
+    if (effect->frame == 0) {
         RotMatrixYXZ(&g_MagicPassAngles, &model->stageMatrix);
     }
-    frame = slot->frame;
+    frame = effect->frame;
     if (frame < 10) {
         progress = (frame << 12) / 10;
         for (i = 0; i < 1; i++) {
@@ -123,14 +123,14 @@ void MagicFlySummonPast(void) {
                 model->stageMatrix.t[2] =
                     g_MagicPassNear.vz + (((g_MagicPassEnd.vz - g_MagicPassNear.vz) * progress) >> 12);
             } else {
-                slot->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
     }
     MagicDrawSummonInFront();
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
         g_MagicPassAnimPos =
             BattleModelReadAnimStream(model->boneTransforms, g_MagicPassAnimPos, model->numBones, g_MagicPassAnim);
     }
@@ -138,23 +138,23 @@ void MagicFlySummonPast(void) {
 
 // Fades the sky to white and then hides the far part of the stage.
 void MagicWhitenSky(void) {
-    TuponEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponEffect* effect = CURRENT_EFFECT;
     s32 progress;
 
-    if (slot->frame < 20) {
-        progress = (slot->frame << 12) / 20;
+    if (effect->frame < 20) {
+        progress = (effect->frame << 12) / 20;
         SetFarColor(255, 255, 255);
         DpqColor(&g_MagicSkyColor, progress, (CVECTOR*)&g_MagicSkyTiles[g_MagicSkyFlip].r0);
-        BattleAddDrawModePrim((u_long*)g_cDb->otBackground, 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->otBackground, BLEND_ADD);
         AddPrim(g_cDb->otBackground, &g_MagicSkyTiles[g_MagicSkyFlip]);
-        BattleAddDrawModePrim((u_long*)g_cDb->otBackground, 0x40);
+        BattleAddDrawModePrim((u_long*)g_cDb->otBackground, BLEND_SUBTRACT);
         g_MagicSkyFlip ^= 1;
     } else {
-        slot->state = EFFECT_DONE;
-        g_BattleStageHideFlags |= 4;
+        effect->startFrame = EFFECT_DONE;
+        g_BattleStageHideFlags |= STAGE_HIDE_GROUND;
         return;
     }
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

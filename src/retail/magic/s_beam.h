@@ -5,7 +5,7 @@
 
 // The main ray and those from the sides.
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;

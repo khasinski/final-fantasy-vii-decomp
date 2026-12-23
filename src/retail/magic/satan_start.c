@@ -18,7 +18,7 @@ extern void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
 extern s32 BattleDetachedRegister(void (*func)(void));
 
 void MagicWaitSatanFlag(void) {
-    SatanWaitEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SatanWaitEffect* slot = CURRENT_EFFECT;
 
     if (slot->mask & g_MagicFlags) {
         slot->state = -1;

@@ -76,7 +76,7 @@ void MagicMoveSummon(void) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             }
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
         ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, g_MagicSummonWork);
@@ -120,7 +120,7 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampUpdateInit(0x800, 25);
             }
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x288, 0x289, 0x28A);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x288, 0x289, 0x28A);
             }
         } else if ((frame -= 10) < 10) {
             if (frame == 9) {
@@ -138,7 +138,7 @@ void MagicUpdateSequence(void) {
             if (frame == 18) {
                 BattleWaitCdrom();
                 BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
-                g_BattleStageHideFlags |= 7;
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
             }
         } else if ((frame -= 20) < 100) {
             if (frame == 0) {
@@ -164,7 +164,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 90) {
                 g_BattleStageFade = 0;
-                g_BattleStageHideFlags |= 7;
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
             }
             if (frame == 98) {
                 // The file starts with a count and the offsets of its two textures, in words.
@@ -177,7 +177,7 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampReconfigure(15);
                 BattleEffectRegister(MagicDrawPlanet);
                 BattleEffectRegister(MagicDrawSky);
-                BattleAkaoCommand(0x22, 0x40, 0x28B, 0x28C, 0x28D);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x28B, 0x28C, 0x28D);
             }
         } else if ((frame -= 55) < 163) {
             // the dragon rises
@@ -186,7 +186,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnEnergyOrbs);
                 BattleEffectRegister(MagicDrawChargeBall);
                 BattleEffectRegister(MagicSpawnRays);
-                BattleAkaoCommand(0x22, 0x40, 0x28E, 0x28F, 0x290);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x28E, 0x28F, 0x290);
             }
         } else if ((frame -= 42) < 15) {
             if (frame == 0) {
@@ -208,11 +208,11 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampInit(10);
             }
             if (frame == 39) {
-                g_BattleStageHideFlags &= ~7;
+                g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
                 MagicToggleTargetFlags();
             }
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x291, 0x292, 0x293);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x291, 0x292, 0x293);
             }
         } else if ((frame -= 40) < 1) {
             if (frame == 0) {
@@ -226,7 +226,7 @@ void MagicUpdateSequence(void) {
                 }
             }
             g_BattleStageHideFlags = 0;
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
         effect->frame++;
@@ -258,6 +258,6 @@ void MagicStart(s32 targets, s32 caster) {
         MagicSpawnCamera(g_MagicPathB, &g_MagicPlace, caster);
     }
     BattleEffectRegister(MagicUpdateSequence);
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
     ((void (*)())SysNop)(g_BattleModels[4].specialFlags); // left from debugging
 }

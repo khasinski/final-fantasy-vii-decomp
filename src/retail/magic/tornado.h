@@ -5,7 +5,7 @@
 
 // A light that circles the center of the tornado, with its last positions.
 typedef struct {
-    s16 state; // EFFECT_DONE while the entry is free
+    s16 startFrame; // EFFECT_DONE while the entry is free
     s16 frame;
     s16 radius;
     s16 height;

@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// rmissile
 #include "rmissile.h"
 
 #define SPARK_COUNT 10
@@ -130,7 +129,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
         child->lift = 50;
-        BattlePlaySoundAtActor(0x82, effect->caster, 0x40);
+        BattlePlaySoundAtActor(0x82, effect->caster, AKAO_PAN_CENTER);
     }
     if (effect->frame == 50) {
         BattleQueueTargetImpact(effect->target);
@@ -153,7 +152,7 @@ void MagicUpdateAttack(void) {
             MagicRandomOffset(-250, 100, &child->velocity);
             child->shape = rand() % 7;
         }
-        BattlePlaySoundAtActor(0x176, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x176, effect->target, AKAO_PAN_CENTER);
     }
     if (++effect->frame == 60) {
         effect->startFrame = EFFECT_DONE;

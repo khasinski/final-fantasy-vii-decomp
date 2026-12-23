@@ -3,7 +3,7 @@
 #include "matra.h"
 
 void MagicDrawBlast(void) {
-    MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMatraEffect* effect = CURRENT_EFFECT;
 
     g_MagicBlast.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));

@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define TARGET_COUNT 10
 #define SPRAY_COUNT 4
 #define SPRAY_SIZE 100
 
@@ -33,7 +32,7 @@ extern MagicEruptionEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos;
 extern s32 g_MagicCaster;
-extern s32 g_MagicTargets[TARGET_COUNT];
+extern s32 g_MagicTargets[NUM_BATTLE_ACTOR];
 extern s32 g_MagicTargetCount;
 extern u8 g_BattleMenuLocked;
 

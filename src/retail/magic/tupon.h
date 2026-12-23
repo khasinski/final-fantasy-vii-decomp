@@ -10,7 +10,7 @@
 
 // Entry of the effect's own list of 300 particles.
 typedef struct {
-    s16 state; // index of a model or a unit, EFFECT_DONE = free
+    s16 startFrame; // index of a model or a unit, EFFECT_DONE = free
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -23,7 +23,7 @@ typedef struct {
 } MagicSubSlot28;
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -37,7 +37,7 @@ typedef struct {
 } TuponEffect;
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     s32 level;
     s32 pad08;
@@ -107,7 +107,6 @@ extern void* g_BattlePrim;
 
 extern MATRIX g_MagicPlace;   // of the summon
 extern SVECTOR g_MagicAngles; // way the summon faces
-extern u8 g_BattleStageHideFlags;
 extern u_long g_MagicTextures[]; // later the buffer for the second file and for ordering tables
 
 MagicSubSlot28* MagicSubAlloc300(void (*fn)(void*));

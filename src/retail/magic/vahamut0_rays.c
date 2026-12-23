@@ -2,7 +2,7 @@
 #include "vahamut0.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     s16 speed;
     s16 pad06;
@@ -29,7 +29,7 @@ void MagicUpdateRay(Vahamut0Ray* ray) {
         if (frame < 5) {
             g_MagicRayModel.color = (frame << 12) / 5;
         } else {
-            ray->state = EFFECT_DONE;
+            ray->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -54,13 +54,13 @@ void MagicUpdateRay(Vahamut0Ray* ray) {
 
 // Starts ten rays per frame at first and two at the end. The budget is in 1/256 rays.
 void MagicSpawnRays(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     Vahamut0Ray* ray;
     s32 budget;
 
     if (!g_BattlePaused) {
-        budget = (-(((slot->frame << 12) / 30) * 0x800) >> 12) + 0xA00;
-        budget += (budget * slot->frame) & 0xFF;
+        budget = (-(((effect->frame << 12) / 30) * 0x800) >> 12) + 0xA00;
+        budget += (budget * effect->frame) & 0xFF;
         while (budget >= 0x100) {
             budget -= 0x100;
             ray = (Vahamut0Ray*)MagicSubEffectAlloc((void (*)(void*))MagicUpdateRay);
@@ -70,9 +70,9 @@ void MagicSpawnRays(void) {
             ray->distance = 0;
             ray->speed = rand() % 200 + 800;
         }
-        slot->frame++;
-        if (slot->frame >= 30) {
-            slot->state = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 30) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

@@ -11,7 +11,7 @@ void MagicDrawInk(void) {
     s32 depth = BattleSetBillboardMatrix(&effect->pos, (s16)(g_MagicInkSizes[effect->size] * 0x180 >> 8), 0)->t[2];
 
     if (depth > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicInk, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
@@ -111,13 +111,13 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattlePlaySoundAtActor(0x8A, caster, 0x40);
+    BattlePlaySoundAtActor(0x8A, caster, AKAO_PAN_CENTER);
 }
 
 void MagicStartAlternate(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattlePlaySoundAtActor(0x8A, caster, 0x40);
+    BattlePlaySoundAtActor(0x8A, caster, AKAO_PAN_CENTER);
     g_MagicVariant = 1;
 }
