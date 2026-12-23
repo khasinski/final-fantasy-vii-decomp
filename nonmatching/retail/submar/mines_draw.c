@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-#include "submar.h"
-#include "gte.h"
+#include "../../../src/retail/submar/submar.h"
+#include "../../../src/retail/submar/gte.h"
 
 #define MINE_CORNERS 6
 #define MINE_FACES 8
@@ -36,8 +36,9 @@ extern u32 g_SubMineFaces[MINE_FACES];
 extern u32 g_SubMineColors[MINE_FACES];
 extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 
-// Only registers differ: the original leaves $12 free in the loop over the mines, and the place of a mine and the
-// map go one register higher. An asm in the loop that names $12 as changed gives all bytes; which macro did so is open.
+// NONMATCHING: only registers differ (19 lines, same size): the original leaves $12 free in the loop over the
+// mines, and the place of a mine and the map go one register higher. The macros of inline_o.h are not the reason:
+// they change $12 to $15, and the original keeps the place of the mine in $13 to $15 over gte_rtpt.
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;
