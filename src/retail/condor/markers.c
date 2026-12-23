@@ -5,15 +5,6 @@
 
 // The things that are shown beside the units.
 
-static inline void CondorMoveArrow(CondorUnit* arrow, CondorUnit* unit) {
-    arrow->pos.vx = unit->pos.vx;
-    arrow->pos.vy = unit->pos.vy;
-    arrow->pos.vz = unit->pos.vz;
-    arrow->view.vx = unit->view.vx;
-    arrow->view.vy = unit->view.vy;
-    arrow->view.vz = unit->view.vz;
-}
-
 // Puts the arrow over the current unit, and the arrow for its aim or its range beside it.
 void CondorPlaceArrows(void) {
     CondorUnit* arrow;
@@ -23,15 +14,13 @@ void CondorPlaceArrows(void) {
     if (g_CondorCurUnit != -1) {
         arrow = &g_CondorUnits[CONDOR_ARROW];
         unit = &g_CondorUnits[g_CondorCurUnit];
-        CondorMoveArrow(arrow, unit);
+        CondorCopyPlace(arrow, unit);
         dir = unit->dir;
         arrow->pos.vz -= 10;
         arrow->view.vz -= 10;
         arrow->dir = dir;
         arrow->view.vy -= g_CondorUnitTops[unit->type];
-        arrow->angle.vx = 0;
-        arrow->angle.vy = 0;
-        arrow->angle.vz = dir;
+        setVector(&arrow->angle, 0, 0, dir);
         arrow->aimDir = 0;
         if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
             CondorTurnStep(dir, 100);
@@ -42,18 +31,9 @@ void CondorPlaceArrows(void) {
             arrow->vel.vy = g_CondorLineStepY;
         }
     } else {
-        g_CondorUnits[CONDOR_ARROW].pos.vx = g_CondorUnits[CONDOR_ARROW].view.vx = 0x400;
-        g_CondorUnits[CONDOR_ARROW].angle.vx = 0;
-        g_CondorUnits[CONDOR_ARROW].angle.vy = 0;
-        g_CondorUnits[CONDOR_ARROW].angle.vz = 0;
-        g_CondorUnits[CONDOR_PATH_MARK].pos.vx = g_CondorUnits[CONDOR_PATH_MARK].view.vx = 0x400;
-        g_CondorUnits[CONDOR_PATH_MARK].angle.vx = 0;
-        g_CondorUnits[CONDOR_PATH_MARK].angle.vy = 0;
-        g_CondorUnits[CONDOR_PATH_MARK].angle.vz = 0;
-        g_CondorUnits[CONDOR_LANDING_MARK].pos.vx = g_CondorUnits[CONDOR_LANDING_MARK].view.vx = 0x400;
-        g_CondorUnits[CONDOR_LANDING_MARK].angle.vx = 0;
-        g_CondorUnits[CONDOR_LANDING_MARK].angle.vy = 0;
-        g_CondorUnits[CONDOR_LANDING_MARK].angle.vz = 0;
+        CondorHideMark(CONDOR_ARROW);
+        CondorHideMark(CONDOR_PATH_MARK);
+        CondorHideMark(CONDOR_LANDING_MARK);
     }
 
     if (g_CondorSubMode == CONDOR_MODE_PLACE || g_CondorSubMode == CONDOR_MODE_TURN) {
@@ -78,7 +58,7 @@ void CondorPlaceArrows(void) {
             CondorBuildUnitMesh(arrow, 2);
             break;
         }
-        CondorMoveArrow(arrow, unit);
+        CondorCopyPlace(arrow, unit);
         arrow->dir = unit->dir;
         arrow->pos.vz -= 10;
         arrow->view.vz -= 10;
@@ -125,23 +105,9 @@ void CondorInitMarkers(void) {
     g_CondorUnits[CONDOR_LANDING_MARK].frame = 1;
     CondorBuildUnitMesh(unit, 2);
 
-    g_CondorUnits[CONDOR_ARROW].view.vx = 0x400;
-    g_CondorUnits[CONDOR_ARROW].pos.vx = 0x400;
-    g_CondorUnits[CONDOR_ARROW].angle.vx = 0;
-    g_CondorUnits[CONDOR_ARROW].angle.vy = 0;
-    g_CondorUnits[CONDOR_ARROW].angle.vz = 0;
-
-    g_CondorUnits[CONDOR_PATH_MARK].view.vx = 0x400;
-    g_CondorUnits[CONDOR_PATH_MARK].pos.vx = 0x400;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vx = 0;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vy = 0;
-    g_CondorUnits[CONDOR_PATH_MARK].angle.vz = 0;
-
-    g_CondorUnits[CONDOR_LANDING_MARK].view.vx = 0x400;
-    g_CondorUnits[CONDOR_LANDING_MARK].pos.vx = 0x400;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vx = 0;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vy = 0;
-    g_CondorUnits[CONDOR_LANDING_MARK].angle.vz = 0;
+    CondorHideMark(CONDOR_ARROW);
+    CondorHideMark(CONDOR_PATH_MARK);
+    CondorHideMark(CONDOR_LANDING_MARK);
 }
 
 // Shows something, such as the mark of a blow, where a unit is. The result is the number of its
@@ -152,20 +118,12 @@ s16 CondorSpawnMark(CondorUnit* owner, s16 type) {
     CondorUnit* unit;
 
     slot = CondorFindFreeProjectile();
-    if (slot != 0xFFFF) {
+    if (slot != CONDOR_NO_SLOT) {
         g_CondorSpawnBuf->type = type;
-        g_CondorSpawnBuf->time = g_CondorSpawnBuf->path = 0;
-        g_CondorSpawnBuf->x = g_CondorSpawnBuf->y = 0;
-        point.x = g_CondorSpawnBuf->x;
-        point.y = g_CondorSpawnBuf->y;
+        CondorClearSpawn(&point);
         unit = &g_CondorUnits[slot];
         CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
-        unit->pos.vx = owner->pos.vx;
-        unit->pos.vy = owner->pos.vy;
-        unit->pos.vz = owner->pos.vz;
-        unit->view.vx = owner->view.vx;
-        unit->view.vy = owner->view.vy;
-        unit->view.vz = owner->view.vz;
+        CondorCopyPlace(unit, owner);
         unit->dir = owner->dir;
         return slot;
     }
