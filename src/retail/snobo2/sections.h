@@ -72,7 +72,6 @@ typedef struct {
 #define SNOW_SECTION_AT(z) ((((z) >> 12) - SNOW_SLOPE_START) / 1483 + 142)
 #define SNOW_SLOPE_Y(z) (((((z) >> 12) - SNOW_SLOPE_START) * 22629 / 84531 + 68150) << 12)
 
-extern SnowPos g_SnowSectionOrigins[]; // whole world units
 
 void SnowPropFallen(SnowProp* prop);
 
@@ -98,7 +97,7 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot);
 
 // Turns and moves a template to a spot of the section.
 static inline void SnowPlaceInit(SnowPropInit* init, s16 section, SnowSpot* spot) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     init->rot.vy = spot->angle;
     origin = &g_SnowSectionOrigins[section];

@@ -21,7 +21,7 @@ enum {
 };
 
 typedef struct {
-    s32 x, y, z; // world units in 20.12
+    s32 x, y, z; // world units in 20.12, whole ones are in SnowPoint
 } SnowPos;
 
 #define SNOW_UNITS(n) ((n) * 0x1000)
@@ -80,14 +80,14 @@ typedef struct {
     /* 0x000 */ u8 pad000[2];
     /* 0x002 */ u8 running;
     /* 0x003 */ u8 pad003[0x15];
-    /* 0x018 */ SnowPos origin;
+    /* 0x018 */ SnowPoint origin;
     /* 0x024 */ s16 section;
     /* 0x026 */ u8 pad026[0x1E];
     /* 0x044 */ MATRIX mat;
     /* 0x064 */ u8 pad064[0x20];
     /* 0x084 */ MATRIX camera;
     /* 0x0A4 */ u8 pad0A4[0x1F8];
-    /* 0x29C */ SnowPos rider; // whole world units
+    /* 0x29C */ SnowPoint rider;
     /* 0x2A8 */ u8 pad2A8[0xFC];
     /* 0x3A4 */ SVECTOR vector;
 } SnowPropWork;

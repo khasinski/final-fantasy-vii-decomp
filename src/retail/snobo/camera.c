@@ -10,7 +10,6 @@ extern SVECTOR g_SnowCamRelPos;
 extern MATRIX g_SnowTrackMatrix;
 #ifndef SNOW_SECOND_COURSE
 extern u8 g_SnowSectionTiles[];
-extern SnowPoint g_SnowSectionOrigins[];
 #endif
 
 // By the state of the rider.

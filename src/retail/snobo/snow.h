@@ -259,6 +259,7 @@ extern s16 g_SnowPaused;
 extern s16 g_SnowCrashCount;
 extern s16 g_SnowHitSection; // where a prop was hit last
 extern s16 g_SnowTrackYaw;
+extern SnowPoint g_SnowSectionOrigins[]; // of the segments of all courses
 extern SnowPoint g_SnowCamPos; // the origin of the current segment
 extern MATRIX g_SnowCamMat;
 extern u32 g_SnowButtons;

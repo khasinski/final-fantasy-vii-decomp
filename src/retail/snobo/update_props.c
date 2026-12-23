@@ -29,7 +29,7 @@ void SnowUpdateProps(SnowPropWork* work) {
     SnowProp* prop;
     SnowTmdQueueItem* item;
     SnowTmdQueueItem* sub;
-    SnowPos* rider;
+    SnowPoint* rider;
     s16* cell;
     s32 radius;
     s32 slot;

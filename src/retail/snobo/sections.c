@@ -189,7 +189,7 @@ void SnowSection163(s32 section, s32 enter) {
 }
 
 void SnowSection173(s32 section, s32 enter) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
@@ -201,7 +201,7 @@ void SnowSection173(s32 section, s32 enter) {
 }
 
 void SnowSection177(s32 section, s32 enter) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
@@ -213,7 +213,7 @@ void SnowSection177(s32 section, s32 enter) {
 }
 
 void SnowSection174(s32 section, s32 enter) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
@@ -225,7 +225,7 @@ void SnowSection174(s32 section, s32 enter) {
 }
 
 void SnowSection178(s32 section, s32 enter) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
@@ -237,7 +237,7 @@ void SnowSection178(s32 section, s32 enter) {
 }
 
 void SnowSection206(s32 section, s32 enter) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
@@ -249,7 +249,7 @@ void SnowSection206(s32 section, s32 enter) {
 }
 
 void SnowSection210(s32 section, s32 enter) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
@@ -261,7 +261,7 @@ void SnowSection210(s32 section, s32 enter) {
 }
 
 void SnowSection175(s32 section, s32 enter) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
@@ -275,7 +275,7 @@ void SnowSection175(s32 section, s32 enter) {
 }
 
 void SnowSection199(s32 section, s32 enter) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
@@ -289,7 +289,7 @@ void SnowSection199(s32 section, s32 enter) {
 }
 
 void SnowSpawnFlagRow(s32 section) {
-    SnowPos* origin = &g_SnowSectionOrigins[section];
+    SnowPoint* origin = &g_SnowSectionOrigins[section];
     SnowOffset* offset = g_SnowFlagOffsets[section & 3];
     s32 shift;
     s16 angle;
