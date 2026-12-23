@@ -94,8 +94,8 @@ ModelRenderDesc g_MagicSkyModel = {g_Vahamut0SkyModel, MODEL_DEPTH_CUE, 0, 0, TP
 MATRIX g_MagicSkyMat = {{{0x800, 0, 0}, {0, 0x800, 0}, {0, 0, 0x800}}, {0, 0, 15000}};
 VECTOR g_MagicSkyScale = {0xE00, 0xE00, 0xE00};
 MATRIX* g_MagicSkyWork = (MATRIX*)getScratchAddr(0);
-MagicTileDesc g_MagicStarTile = {0, 0, 0, 0, 0, 0, TILE_SIZE(256, 256), TILE_COLOR(PRIM_SPRT, 128, 128, 128), TPAGE(0,
-    1, 640, 256), getClut(128, 482)};
+MagicTileDesc g_MagicStarTile = {0, 0, 0, 0, 0, 0, TILE_SIZE(256, 256), TILE_COLOR(PRIM_SPRT, 128, 128, 128),
+    TPAGE(0, 1, 640, 256), getClut(128, 482)};
 MagicTileDesc g_MagicNebulaTiles[3] = {
     {0, 0, 0, 0, 32, 0, TILE_SIZE(96, 96), TILE_COLOR(PRIM_SPRT | PRIM_TRANS, 128, 128, 128), TPAGE(1, 1, 704, 256),
         getClut(768, 254)},
@@ -116,7 +116,7 @@ ModelRenderDesc g_MagicPlanetBModel = {
 SVECTOR g_MagicPlanetBPos = {0, 0, 0};
 Vahamut0LensFlare g_MagicLensFlares[5] = {{1, 2000}, {2, 1500}, {4, 1000}, {3, 500}, {4, 200}};
 SpriteRenderDesc g_MagicLensFlareSprite = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-CVECTOR g_MagicLensFlareColor = {128, 128, 128, 46};
+CVECTOR g_MagicLensFlareColor = {128, 128, 128, SPRITE_POLY_TRANS};
 SpriteAnim* g_MagicLensFlareAnims[4] = {
     &g_Vahamut0LensFlareAnim0,
     &g_Vahamut0LensFlareAnim1,
@@ -192,7 +192,8 @@ ModelRenderDesc g_MagicVahamut0GlobeDesc = {
 MATRIX g_MagicVahamut0GlobeMat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -296, 0x1000}};
 // not used
 void* g_MagicUnusedWork2 = (void*)getScratchAddr(0);
-CVECTOR g_MagicVahamut0WaveBaseColor = {128, 128, 128, 62};
+// with the command byte of a translucent POLY_GT4
+CVECTOR g_MagicVahamut0WaveBaseColor = {128, 128, 128, 0x3E};
 s32 g_MagicVahamut0WaveBuffer = 0;
 // not used
 CVECTOR g_MagicUnusedColor = {128, 128, 128, 0};

@@ -144,7 +144,7 @@ SVECTOR g_MagicSkyTopPoint = {0, -72, 9000};
 SVECTOR g_MagicSkyBottomPoint = {0, 2628, 9000};
 Vahamut2SkyWork* g_MagicSkyWork = (Vahamut2SkyWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicOrbDesc = {&g_Vahamut2OrbAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-CVECTOR g_MagicOrbBaseColor = {128, 128, 128, 46};
+CVECTOR g_MagicOrbBaseColor = {128, 128, 128, SPRITE_POLY_TRANS};
 Vahamut2GroundWork* g_MagicOrbWork = (Vahamut2GroundWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBallDesc = {
     g_Vahamut2BallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

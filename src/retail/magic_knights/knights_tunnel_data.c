@@ -23,8 +23,8 @@ extern s32 g_KnightsShardRenderModel[]; // g_MagicShardModel of the code
 MATRIX g_MagicTunnelPlace = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 KnightShiftDesc g_MagicTunnelA = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 4096, TPAGE(0, 1, 0, 0),
     0, g_MagicTunnelOffsets};
-KnightShiftDesc g_MagicTunnelB = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 128, 4096, TPAGE(0, 1, 0,
-    0), 0, g_MagicTunnelOffsets};
+KnightShiftDesc g_MagicTunnelB = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 128, 4096,
+    TPAGE(0, 1, 0, 0), 0, g_MagicTunnelOffsets};
 KnightShiftDesc g_MagicTunnelC = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 4096, TPAGE(0, 1, 0, 0),
     0, g_MagicTunnelOffsets};
 KnightTunnelWork* g_MagicTunnelWork = (KnightTunnelWork*)getScratchAddr(0);
