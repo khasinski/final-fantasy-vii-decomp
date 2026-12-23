@@ -46,7 +46,8 @@ src/PREVIEWS/overlays/brom/brom.c
 src/PREVIEWS/overlays/chngmenu/chngmenu.c
 src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
 src/PREVIEWS/overlays/dschange/dschange.c
-src/PREVIEWS/overlays/ending/ending.c
+src/retail/ending/ending_logo.c
+src/retail/ending/ending.c
 src/PREVIEWS/overlays/eqipmenu/eqipmenu.c
 src/retail/field/field_dialog.c
 src/retail/field/field_event.c
@@ -55,7 +56,7 @@ src/retail/field/field_main.c
 src/retail/field/field_opcodes.c
 src/PREVIEWS/overlays/field/field_battle.c
 src/PREVIEWS/overlays/field/field_bg.c
-src/PREVIEWS/overlays/field/field_camera.c
+src/retail/field/field_camera.c
 src/PREVIEWS/overlays/field/field_debug.c
 src/PREVIEWS/overlays/field/field_dialog.c
 src/PREVIEWS/overlays/field/field_entity.c
@@ -132,7 +133,6 @@ src/retail/battle/battle_handicap_jp.c
 src/retail/battle/battle_window_jp.c
 src/retail/dschange/retail.c
 src/retail/chocobo/angle.c
-src/retail/ending/ending.c
 src/retail/itemmenu/itemmenu.c
 src/retail/chocobo/angle_jp.c
 src/retail/chocobo/bet.c
@@ -410,7 +410,6 @@ reference/ff7-decomp/src/world/world2.c
 src/retail/cnfgmenu/cnfgmenu.c
 reference/ff7-decomp/src/menu/itemmenu.c
 reference/ff7-decomp/src/brom/brom.c
-reference/ff7-decomp/src/ending/ending.c
 src/retail/condor/init_buf_prims.c
 src/retail/submar/draw_enemies.c
 src/retail/submar/draw_model.c

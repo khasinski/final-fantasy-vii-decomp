@@ -1,16 +1,4 @@
-// The stars that fly past at the end of the staff roll.
-
-extern u32 g_endingStarBuf;
-extern SVECTOR g_endingStarVerts[3];
-// The buttons change these, but nothing reads them
-extern u32 g_endingUnusedDistance;
-extern s32 g_endingUnusedX;
-extern u32 g_endingUnusedY;
-
-static void EndingObjInit(EndingObj* parent, EndingObj* child);
-static void EndingLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
-static s32 EndingObjUpdateMatrixYXZ(EndingObj* obj);
-
+// The flight through the stars after the credits
 s32 EndingOpInitStarfield(void) {
     s32 i;
     s32 x;
@@ -69,17 +57,17 @@ s32 EndingOpDrawStarfield(void) {
 
     g_endingStarBuf ^= 1;
     if (g_endingPad0Keys & PAD_UP) {
-        g_endingUnusedY -= 8;
+        g_endingCameraY -= 8;
     } else if (g_endingPad0Keys & PAD_DOWN) {
-        g_endingUnusedY += 8;
+        g_endingCameraY += 8;
     } else if (g_endingPad0Keys & PAD_RIGHT) {
-        g_endingUnusedX += 8;
+        g_endingCameraX += 8;
     } else if (g_endingPad0Keys & PAD_LEFT) {
-        g_endingUnusedX -= 8;
+        g_endingCameraX -= 8;
     } else if (g_endingPad0Keys & PAD_L1) {
-        g_endingUnusedDistance -= 0x10;
+        g_endingCameraZ -= 0x10;
     } else if (g_endingPad0Keys & PAD_R1) {
-        g_endingUnusedDistance += 0x10;
+        g_endingCameraZ += 0x10;
     }
 
     g_endingCamTarget.vx = g_endingCamTarget.vz = 0;
