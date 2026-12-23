@@ -139,7 +139,7 @@ kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start
 konoha dispatch flip
 korosi dispatch geometry select korosi
 koudan1 dispatch flip sequence_koudan shot shot_update
-koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple
+koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple shot_update_triple
 kujata camera dispatch_data duration ease model_prims script shake sprite kujata_color_lerp kujata_spawn_meteors kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start
 kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
