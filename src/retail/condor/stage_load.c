@@ -1,7 +1,6 @@
 //! PSYQ=3.3
 #include "align.h"
 
-
 typedef struct {
     /* 0x00 */ MATRIX view;
     /* 0x20 */ s32 pad20;
@@ -35,7 +34,7 @@ static inline s32 CondorMapCoord(s16 v) {
     } else {
         w = v;
     }
-    return w + 0x4000;
+    return w + CONDOR_NAV_BIAS;
 }
 
 static inline s32 CondorMin3(s16 a, s16 b, s16 c) {
@@ -147,14 +146,14 @@ void CondorLoadNav(CondorNavFile* file, CondorNav* nav) {
         tri->verts[1].vz = -in->verts[1].y;
         tri->verts[2].vz = -in->verts[2].y;
         RotTransPers(&tri->verts[0], &sxy, &p, &flag);
-        tri->corners[0].vx = sxy - g_CondorBgTrans.vx - 160;
-        tri->corners[0].vy = (sxy >> 16) - g_CondorBgTrans.vy - 120;
+        tri->corners[0].vx = sxy - g_CondorBgTrans.vx - CONDOR_GEOM_X;
+        tri->corners[0].vy = (sxy >> 16) - g_CondorBgTrans.vy - CONDOR_GEOM_Y;
         RotTransPers(&tri->verts[1], &sxy, &p, &flag);
-        tri->corners[1].vx = sxy - g_CondorBgTrans.vx - 160;
-        tri->corners[1].vy = (sxy >> 16) - g_CondorBgTrans.vy - 120;
+        tri->corners[1].vx = sxy - g_CondorBgTrans.vx - CONDOR_GEOM_X;
+        tri->corners[1].vy = (sxy >> 16) - g_CondorBgTrans.vy - CONDOR_GEOM_Y;
         RotTransPers(&tri->verts[2], &sxy, &p, &flag);
-        tri->corners[2].vx = sxy - g_CondorBgTrans.vx - 160;
-        tri->corners[2].vy = (sxy >> 16) - g_CondorBgTrans.vy - 120;
+        tri->corners[2].vx = sxy - g_CondorBgTrans.vx - CONDOR_GEOM_X;
+        tri->corners[2].vy = (sxy >> 16) - g_CondorBgTrans.vy - CONDOR_GEOM_Y;
         tri->neighbors[0] = in->neighbors[0];
         tri->neighbors[1] = in->neighbors[1];
         tri->neighbors[2] = in->neighbors[2];

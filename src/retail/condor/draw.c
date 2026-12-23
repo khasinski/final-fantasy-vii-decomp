@@ -122,7 +122,7 @@ static inline void CondorDrawFxMesh(CondorFxMesh* mesh, u_long* ot, s32 bufIdx) 
     }
 }
 
-// Draws the units that the camera sees, the shots, and the arrows at the cursor.
+// Draws the units that the camera sees, what they throw, and the marks beside them.
 void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     MATRIX body;
     MATRIX turn;
@@ -155,7 +155,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             CondorPoseUnit(unit, bodyMatrix, turnMatrix, &angle, &flag);
             CondorUseMatrix(turnMatrix, &offset, &flag);
             if (unit->deadTimer != 0 && g_CondorDyingIdx == i) {
-                CondorDrawFxMesh(&g_CondorFxMeshes[0], ot, bufIdx);
+                CondorDrawFxMesh(&g_CondorFxMeshes[CONDOR_FX_DYING], ot, bufIdx);
             } else {
                 CondorDrawUnitMesh(&g_CondorUnitMeshes[i], ot, bufIdx);
             }
@@ -180,10 +180,10 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             CondorUseMatrix(turnMatrix, &offset, &flag);
             switch (i) {
             case CONDOR_PATH_MARK:
-                CondorDrawFxMesh(&g_CondorFxMeshes[1], ot, bufIdx);
+                CondorDrawFxMesh(&g_CondorFxMeshes[CONDOR_FX_PATH], ot, bufIdx);
                 break;
             case CONDOR_LANDING_MARK:
-                CondorDrawFxMesh(&g_CondorFxMeshes[2], ot, bufIdx);
+                CondorDrawFxMesh(&g_CondorFxMeshes[CONDOR_FX_LANDING], ot, bufIdx);
                 break;
             default:
                 CondorDrawUnitMesh(&g_CondorUnitMeshes[i], ot, bufIdx);
@@ -288,16 +288,16 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
     }
 }
 
-// The edge of the part of the map where soldiers can be placed flashes.
+// The edge of the part of the map where soldiers can be placed fades from red to nothing.
 void CondorDrawDeployLine(void) {
     if (g_CondorDeployLineLight != 0) {
         g_CondorDeployLineLight -= 2;
-        g_CondorDrawBuf->deployLine.x0 = -96;
+        g_CondorDrawBuf->deployLine.x0 = -CONDOR_VIEW_X;
         g_CondorDrawBuf->deployLine.x1 = 512;
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = CONDOR_PLACING_LINE_Y - 394;
+            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = CONDOR_PLACING_LINE_Y - CONDOR_VIEW_Y - 2;
         } else {
-            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = g_CondorDeployLineY - 394;
+            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = g_CondorDeployLineY - CONDOR_VIEW_Y - 2;
         }
         g_CondorDrawBuf->deployLine.r0 = g_CondorDeployLineLight;
         g_CondorDrawBuf->deployLine.g0 = 0;

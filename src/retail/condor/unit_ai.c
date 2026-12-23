@@ -146,7 +146,7 @@ static inline s16 CondorFindPrey(CondorUnit* unit, CondorHit* list, s16 count) {
         hits++;
         if (other->type == type) {
             g_CondorPrey[g_CondorPreyCount].unit = other;
-            g_CondorPrey[g_CondorPreyCount].index = type;
+            g_CondorPrey[g_CondorPreyCount].index = type; // not its number, so CondorFindMostHurt gives the kind as if it was one
             g_CondorPreyCount++;
             result = g_CondorPreyCount;
         }
@@ -225,7 +225,7 @@ static inline void CondorResetUnit(CondorUnit* unit) {
     unit->animFlags = 0;
     unit->targetX = 0;
     unit->targetY = 0;
-    unit->duelStep = 0;
+    unit->duelStep = CONDOR_DUEL_NONE;
     unit->damage = 0;
     unit->waitTimer = 0;
     unit->owner = CONDOR_NO_UNIT;
@@ -524,7 +524,7 @@ static inline void CondorShowThrow(CondorUnit* unit) {
     CondorResetUnitAnim(unit);
 }
 
-// Hits the target again if it can still be reached. The result is 1 if it did.
+// Throws at the target again if it can still be reached. The result is 1 if it did.
 s16 CondorShootAgain(CondorUnit* unit) {
     s16 i;
 
@@ -543,7 +543,7 @@ s16 CondorShootAgain(CondorUnit* unit) {
     return 0;
 }
 
-// Looks for somebody to hit from where the unit stands. The result is 1 if it hits.
+// Looks for somebody to throw at from where the unit stands. The result is 1 if it did.
 s16 CondorShootNearby(CondorUnit* unit) {
     CondorUnit* target;
     s16 i;
@@ -562,7 +562,7 @@ s16 CondorShootNearby(CondorUnit* unit) {
     return 0;
 }
 
-// Waits after a hit, then looks for the next target. The result is not 0 while the unit is busy.
+// Waits after a throw, then looks for the next target. The result is not 0 while the unit is busy.
 s16 CondorUpdateShooting(CondorUnit* unit) {
     s16 busy;
 

@@ -1,6 +1,8 @@
 //! PSYQ=3.3
 #include "combat.h"
 
+#define CONDOR_HURT_TIME 40 // until the unit can be hurt again
+
 static inline void CondorAddPopup(CondorUnit* unit, u8 value) {
     s16 slot;
 
@@ -43,7 +45,7 @@ void CondorApplyDamage(CondorUnit* target) {
 static inline void CondorHurt(CondorUnit* weapon, CondorUnit* target) {
     target->flags |= CONDOR_UNIT_HURT;
     if (target->hitTimer == 0) {
-        target->hitTimer = 40;
+        target->hitTimer = CONDOR_HURT_TIME;
     }
     target->stepTimer = 0;
     target->damage = CondorCalcDamage(weapon, target);
@@ -70,7 +72,7 @@ s16 CondorHitEnemies(CondorUnit* weapon) {
         default:
             if (!(target->flags & CONDOR_UNIT_HURT) && target->hitTimer == 0) {
                 target->flags |= CONDOR_UNIT_HURT;
-                target->hitTimer = 40;
+                target->hitTimer = CONDOR_HURT_TIME;
                 target->stepTimer = 0;
                 target->damage = CondorCalcDamage(weapon, target);
                 CondorApplyDamage(target);

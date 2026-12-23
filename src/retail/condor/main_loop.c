@@ -47,7 +47,7 @@ void CondorMainLoop(void) {
     g_CondorKindSet = Savemap.memory_bank_1[BANK1_CONDOR_KIND_SET];
     g_CondorFunds = Savemap.gil;
 
-    CondorLoadStageAssets(160, 120, 1);
+    CondorLoadStageAssets(CONDOR_GEOM_X, CONDOR_GEOM_Y, 1);
     CondorInitStageUnits();
     CondorInitBattle();
     CondorPlayMusic(CONDOR_MUSIC_PLACING);

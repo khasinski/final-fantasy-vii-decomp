@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "panel.h"
 
-// The panel of the chosen unit, whose three lights are the lowest bits of its flags.
+// The panel of the chosen unit, whose three lights are the lowest bits of its animFlags.
 void CondorDrawUnitPanel(s16 x, s16 y) {
     u16 lights;
 
@@ -199,15 +199,15 @@ void CondorDrawScene(void) {
         CondorDrawNavDebug(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 2], g_CondorBufIdx);
         break;
     }
-    CondorAddMapOffset(2, 4, -0x60, 0x188);
+    CondorAddMapOffset(2, 4, -CONDOR_VIEW_X, CONDOR_VIEW_Y);
     CondorDrawUnits(g_CondorDrawBuf->ot, g_CondorBufIdx);
     g_CondorEffectDepth = 0;
     CondorDrawRing(g_CondorDrawBuf->ot, g_CondorBufIdx);
     g_CondorDrawBuf->offsets[0].pos[0] = 0;
     g_CondorDrawBuf->offsets[0].pos[1] = g_CondorScreenY;
     CondorAddOffset(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 1], &g_CondorDrawBuf->offsets[0]);
-    CondorAddMapOffset(CONDOR_OT_SIZE - 2, 1, -0x60, 0x188);
-    CondorAddMapOffset(2, 2, -0x60, 0x188);
+    CondorAddMapOffset(CONDOR_OT_SIZE - 2, 1, -CONDOR_VIEW_X, CONDOR_VIEW_Y);
+    CondorAddMapOffset(2, 2, -CONDOR_VIEW_X, CONDOR_VIEW_Y);
     g_CondorDrawBuf->offsets[3].pos[0] = 0;
     g_CondorDrawBuf->offsets[3].pos[1] = g_CondorScreenY;
     CondorAddOffset(&g_CondorDrawBuf->ot[0], &g_CondorDrawBuf->offsets[3]);
@@ -320,8 +320,8 @@ static inline void CondorDrawSpeed(void) {
 #endif
 }
 
-// Puts the fighting fund, the gauge of how far the enemy has got, and the messages on the
-// screen.
+// Draws what lies over the map: the gauge of how far the enemy has got, the speed, and what belongs to a notice, to the
+// ring or to the placing of soldiers.
 void CondorDrawHud(void) {
     s16 height;
 

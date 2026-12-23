@@ -5,8 +5,8 @@
 
 // The number if the point is in the triangle, otherwise -1.
 static inline s16 CondorCheckNavTri(s16 index, s16 x, s16 y) {
-    s16 mapX = x + 0x4000;
-    s16 mapY = y + 0x4000;
+    s16 mapX = x + CONDOR_NAV_BIAS;
+    s16 mapY = y + CONDOR_NAV_BIAS;
     CondorNavTri* tri = &g_CondorNavTris[index];
 
     if (mapX < tri->minX) {

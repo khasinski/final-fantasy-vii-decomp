@@ -42,20 +42,20 @@ void CondorPlaceArrows(void) {
         case CONDOR_STONER:
             arrow = &g_CondorUnits[CONDOR_PATH_MARK];
             arrow->frame = 0;
-            CondorBuildUnitMesh(arrow, 1);
+            CondorBuildFxMesh(arrow, CONDOR_FX_PATH);
             g_CondorUnits[CONDOR_PATH_MARK].scale.vz = g_CondorScreenDist / g_CondorScaleDivisor;
             break;
         case CONDOR_TRISTONER:
             arrow = &g_CondorUnits[CONDOR_PATH_MARK];
             arrow->frame = 0;
-            CondorBuildUnitMesh(arrow, 1);
+            CondorBuildFxMesh(arrow, CONDOR_FX_PATH);
             g_CondorUnits[CONDOR_PATH_MARK].scale.vz = g_CondorScreenDist / g_CondorScaleDivisor * 100 / 75;
             break;
         case CONDOR_FIRE_CATAPULT:
         default:
             arrow = &g_CondorUnits[CONDOR_LANDING_MARK];
             arrow->frame = 1;
-            CondorBuildUnitMesh(arrow, 2);
+            CondorBuildFxMesh(arrow, CONDOR_FX_LANDING);
             break;
         }
         CondorCopyPlace(arrow, unit);
@@ -97,13 +97,13 @@ void CondorInitMarkers(void) {
     g_CondorSpawnBuf->type = CONDOR_AIM_MARK;
     CondorInitUnit(unit, g_CondorSpawnBuf, CONDOR_PATH_MARK, &point);
     unit->frame = 0;
-    CondorBuildUnitMesh(unit, 1);
+    CondorBuildFxMesh(unit, CONDOR_FX_PATH);
 
     unit--;
     g_CondorSpawnBuf->type = CONDOR_AIM_MARK;
     CondorInitUnit(unit, g_CondorSpawnBuf, CONDOR_LANDING_MARK, &point);
     g_CondorUnits[CONDOR_LANDING_MARK].frame = 1;
-    CondorBuildUnitMesh(unit, 2);
+    CondorBuildFxMesh(unit, CONDOR_FX_LANDING);
 
     CondorHideMark(CONDOR_ARROW);
     CondorHideMark(CONDOR_PATH_MARK);

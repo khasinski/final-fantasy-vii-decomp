@@ -61,8 +61,8 @@ s16 CondorFindNav(CondorUnit* unit) {
     tri = g_CondorNavTris;
     x = unit->view.vx;
     y = unit->view.vy;
-    ox = x + 0x4000;
-    oy = y + 0x4000;
+    ox = x + CONDOR_NAV_BIAS;
+    oy = y + CONDOR_NAV_BIAS;
 
     for (i = 0; i < g_CondorNavTriCount; i++, tri++) {
         if (ox < tri->minX || ox > tri->maxX) {

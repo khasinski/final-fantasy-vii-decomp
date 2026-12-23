@@ -1,8 +1,7 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "colors.h"
 
-// Builds the triangles of a unit from its shape, which has an offset for each kind of unit, then
-// one for each of its frames.
+// The meshes are built from the shapes in the stage file.
 
 static inline void CondorCopyVert(SVECTOR* dst, CondorFileVec* src) {
     dst->vx = src->x;
@@ -21,7 +20,8 @@ static inline void CondorCopyVerts(SVECTOR* out, CondorFileVec* verts, CondorSha
     CondorCopyVert(&out[2], vert);
 }
 
-void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
+// Builds one of the see-through meshes, by CondorFxMeshId.
+void CondorBuildFxMesh(CondorUnit* unit, s16 mesh) {
     CondorFxTri* tri;
     CondorShapeTri* shape;
     CondorFileVec* verts;
@@ -33,7 +33,7 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     s32 count;
     s32 i;
 
-    tri = g_CondorFxMeshes[slot].tris;
+    tri = g_CondorFxMeshes[mesh].tris;
     file = (CondorShapeFile*)CONDOR_FILE;
     data = &file->halves[(&file->frames[unit->frame])[file->kinds[unit->type] >> 2] >> 1];
     start = (u8*)data;
@@ -44,11 +44,11 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     shape = (CondorShapeTri*)data;
     offset += (s32)start;
     verts = (CondorFileVec*)offset;
-    g_CondorFxShapes[slot].tris = tri;
-    g_CondorFxMeshes[slot].triCount = count;
-    g_CondorFxShapes[slot].count = count;
+    g_CondorFxShapes[mesh].tris = tri;
+    g_CondorFxMeshes[mesh].triCount = count;
+    g_CondorFxShapes[mesh].count = count;
     for (i = 0; i < count; i++) {
-        if (slot == 0) {
+        if (mesh == CONDOR_FX_DYING) {
             poly = &tri->polys[g_CondorBufIdx];
             poly->r0 = poly->r1 = poly->r2 = unit->deadTimer;
             poly->g0 = poly->b0 = poly->g1 = poly->b1 = poly->g2 = poly->b2 = 0;
@@ -66,6 +66,7 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     }
 }
 
+// Builds the mesh of a unit for its frame. The other buffer gets the colors from the queue.
 void CondorShowUnitFrame(CondorUnit* unit) {
     CondorUnitTri* tri;
     CondorShapeTri* shape;
@@ -96,7 +97,7 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     g_CondorColorQueue[g_CondorColorQueueCount].shape = shape;
     g_CondorColorQueue[g_CondorColorQueueCount].count = count;
     if (g_CondorBlueTint != 0) {
-        g_CondorColorQueue[g_CondorColorQueueCount].count = count | 0x8000;
+        g_CondorColorQueue[g_CondorColorQueueCount].count = count | CONDOR_IS_BLUE;
     }
     g_CondorColorQueueCount++;
     for (i = 0; i < count; i++) {

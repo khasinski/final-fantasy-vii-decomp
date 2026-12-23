@@ -7,6 +7,8 @@
 
 // Things that are thrown or set: stones, shells, arrows, bombs and the marks of blows.
 
+#define CONDOR_GRAVITY 20
+
 static inline s32 CondorHasLanded(CondorUnit* unit) {
     s32 landed;
 
@@ -43,7 +45,7 @@ s16 CondorMoveProjectile(CondorUnit* unit) {
     case CONDOR_FRAME_FIRE_SHELL:
         unit->angle.vx += 0x200;
         unit->view.vy = ((s16)unit->fallSpeed >> 8) + unit->view.vy;
-        unit->fallSpeed += 20;
+        unit->fallSpeed += CONDOR_GRAVITY;
         break;
     case CONDOR_FRAME_ARROW:
     case CONDOR_FRAME_ARROW + 1:
@@ -88,7 +90,8 @@ s16 CondorMoveProjectile(CondorUnit* unit) {
     }
 }
 
-// Moves what is in the air, takes the marks of blows away and lets the bombs go off under an enemy.
+// Moves what is in the air, takes the marks of blows away and lets the bombs go off under an enemy. It never sets its
+// result.
 s16 CondorUpdateProjectiles(void) {
     CondorUnit* unit;
     CondorUnit* thrower;
@@ -214,7 +217,7 @@ s16 CondorSpawnProjectile(CondorUnit* owner, s16 type) {
     CondorUnit* unit;
     s16 dist;
     s16 fall;
-    s16 i;
+    s16 i; // first the kind of what is thrown
 
     slot = CondorFindFreeProjectile();
     if (slot != CONDOR_NO_SLOT) {
@@ -235,7 +238,7 @@ s16 CondorSpawnProjectile(CondorUnit* owner, s16 type) {
         unit->stepTimer = 1;
         unit->stepReload = 1;
         unit->unitClass = owner->type;
-        if (type < 25) {
+        if (type <= CONDOR_MISSILE) {
             if (type < 2) {
                 unit->frame = type;
                 unit->hp = owner->hp;
@@ -274,7 +277,7 @@ s16 CondorSpawnProjectile(CondorUnit* owner, s16 type) {
             }
             fall = 0;
             for (i = 0; i < dist / 2; i++) {
-                fall += 20;
+                fall += CONDOR_GRAVITY;
             }
             unit->fallSpeed = dist * 2 - fall;
             break;
