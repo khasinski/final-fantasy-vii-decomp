@@ -308,6 +308,14 @@ nop
             info = {"origin": 0x800A0000}
             (group,) = find_groups(code, bytes(8) + text, info, 0, "test", [])
             self.assertEqual(group["functions"]["empty"], [40, 8])
+            # Equal functions have no unique position, but a run of them has
+            twins = function("one", 50) + function("two", 50)
+            source = function("before", 10) + twins + function("after", 30)
+            source = ".set noreorder\n.text\n" + source
+            run_code = object_code(self.assemble(tmp, source.encode()))
+            (group,) = find_groups(run_code, bytes(8) + run_code[0], info, 0, "t", [])
+            self.assertEqual(group["functions"]["one"], [40, 40])
+            self.assertEqual(group["functions"]["two"], [80, 40])
             # With other code in between the neighbours no longer fix its place
             moved = text[:48] + bytes(4) + text[48:]
             groups = find_groups(code, moved, info, 0, "test", [])
