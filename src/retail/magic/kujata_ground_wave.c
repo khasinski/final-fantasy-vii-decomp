@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 // Takes the picture of the ground around the middle of the scene, which may be turned by half a circle.
-void MagicDrawGroundWave(void) {
+void MagicCopyGround(void) {
     MATRIX mat;
 
     g_MagicWaveMat.m[0][0] = g_MagicWaveMat.m[2][2] = g_MagicPlace.m[0][0];

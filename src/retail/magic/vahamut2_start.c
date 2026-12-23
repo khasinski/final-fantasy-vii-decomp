@@ -103,7 +103,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageFade = 0;
             }
             if (frame == 4) {
-                MagicDrawGroundWave();
+                MagicCopyGround();
             }
         } else if ((frame -= 5) < 10) {
             if (frame == 0) {

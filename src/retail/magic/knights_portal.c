@@ -120,7 +120,7 @@ void MagicUpdatePortal(void) {
 
     total = effect->frame;
     if (total == 0) {
-        MagicDrawGroundWave();
+        MagicCopyGround();
         MagicInitPortalMesh();
         effect->frame++;
         return;

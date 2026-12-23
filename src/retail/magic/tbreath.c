@@ -58,7 +58,7 @@ void MagicDrawSpark(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicSpark.frameIndex = g_MagicSparkPictures[effect->frame];
-    g_MagicSpark.frames = g_MagicSparkAnims[effect->type];
+    g_MagicSpark.frames = g_MagicSparkAnims[effect->kind];
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -106,7 +106,7 @@ void MagicDrawBall(void) {
             bolt->pos.vz = effect->pos.vz;
             bolt->angles.vx = bolt->angles.vy = 0;
             bolt->angles.vz = g_MagicBoltDirections[effect->frame] * 340 + rand() % 200 - 100;
-            bolt->type = rand() % 2;
+            bolt->kind = rand() % 2;
         }
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
         if (effect->frame >= 15) {

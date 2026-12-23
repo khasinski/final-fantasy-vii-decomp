@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "graviga1.h"
 
-void MagicUpdateShot(void);
+void MagicUpdateBall(void);
 void MagicDrawGlow(void);
 void MagicDrawCircle(void);
 void MagicDrawHalo(void);
@@ -89,7 +89,7 @@ void MagicUpdateAttack(void) {
     }
     frame -= 4;
     if (frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShot)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBall)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
         center = effect->pos;
         child->velocity.vx = (center.vx - child->pos.vx) / 8;

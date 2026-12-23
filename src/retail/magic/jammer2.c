@@ -4,8 +4,6 @@
 extern s16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
-extern s16 g_MagicOffsetX;
-extern s16 g_MagicOffsetY;
 
 #ifdef RETAIL_JP
 #define WAVE_TILT 0x420
@@ -14,6 +12,16 @@ extern s16 g_MagicOffsetY;
 #define WAVE_TILT 0x400
 #define WAVE_Y 0
 #endif
+
+#ifndef WAVE_OFFSET
+#define WAVE_OFFSET s16
+#endif
+#ifndef WAVE_LIGHT
+#define WAVE_LIGHT 512
+#endif
+
+extern WAVE_OFFSET g_MagicOffsetX;
+extern WAVE_OFFSET g_MagicOffsetY;
 
 // Turns and widens in the middle of the screen. The first release puts it higher instead of moving the centre of the
 // projection.
@@ -39,7 +47,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicWave.color = 0x1000 - g_MagicWaveLevel * 512;
+    g_MagicWave.color = 0x1000 - g_MagicWaveLevel * WAVE_LIGHT;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
 #ifndef RETAIL_JP
     SetGeomOffset(g_MagicOffsetX, g_MagicOffsetY);

@@ -3,6 +3,10 @@
 
 extern s32 g_MagicTargetCount;
 
+#ifndef CURE_SOUND
+#define CURE_SOUND 0x8B
+#endif
+
 void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);
@@ -10,6 +14,6 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicSparkleCount = g_MagicTargetCount == 1 ? 6 : 3;
     MagicAnimationRegister(targets, caster, g_MagicTargetCount >= 4 ? 10 : 0, MagicSpawnSparkles);
     if (g_MagicTargetCount < 4) {
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x8B);
+        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), CURE_SOUND);
     }
 }

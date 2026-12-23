@@ -81,7 +81,7 @@ extern u8 g_MagicTimData[];
 
 extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 extern s32 MagicEaseCamera(s32 t, s32 mode);
-extern void MagicDrawGroundWave(void);
+extern void MagicCopyGround(void);
 extern s32 MagicGetPitHeight(SVECTOR* pos);
 extern void MagicUpdatePit(void);
 extern void MagicDrawPitEffect(void);

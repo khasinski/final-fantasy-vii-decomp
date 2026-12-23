@@ -142,7 +142,7 @@ s32 MagicFallOffsetX(s32 height);
 void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* matrix);
 
 // Parts that the sequence starts
-void MagicDrawGroundWave(void);
+void MagicCopyGround(void);
 void MagicStartFighter(s32 actor);
 void MagicSpawnSmoke(void);
 void MagicDrawGround(void);

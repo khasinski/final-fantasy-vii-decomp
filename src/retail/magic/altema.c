@@ -132,7 +132,7 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
         child->u.glow.size = 0;
         child->u.glow.growth = 18;
-        child->u.glow.pad16 = 0;
+        child->u.glow.unused16 = 0;
         bands = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBands)];
         bands->u.bands.color = 0;
         bands->u.bands.colorStep = 0x242424;

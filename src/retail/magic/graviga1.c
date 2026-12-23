@@ -3,44 +3,9 @@
 
 #define CIRCLE_SPARKS 16
 
-extern SpriteRenderDesc g_MagicFlare;
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicHalo;
-
-void MagicDrawFlare(void) {
-    MagicGravityEffect* effect = CURRENT_EFFECT;
-    s32 depth = BattleSetBillboardMatrix(&effect->pos, 0x1200, 0)->t[2];
-
-    if (depth > 0) {
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], 0x20);
-        g_MagicFlare.frameIndex = effect->frame;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlare, g_cDb->ot, 12, g_MagicPrimBuffer);
-    }
-    if (!g_BattlePaused) {
-        if (++effect->frame >= 5) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-// Flies to the target, leaving flares behind.
-void MagicUpdateShot(void) {
-    MagicGravityEffect* effect = CURRENT_EFFECT;
-    MagicGravityEffect* flare;
-
-    if (g_BattlePaused) {
-        return;
-    }
-    effect->pos.vx += effect->velocity.vx;
-    effect->pos.vy += effect->velocity.vy;
-    effect->pos.vz += effect->velocity.vz;
-    flare = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)];
-    flare->pos = effect->pos;
-    if (++effect->frame >= 8) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
 
 void MagicDrawGlow(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;

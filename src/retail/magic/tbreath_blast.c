@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tbreath.h"
 
-extern SpriteRenderDesc g_MagicPebble;
+extern SpriteRenderDesc g_MagicStone;
 extern ModelRenderDesc g_MagicBlast;
 extern s32 g_MagicBlastDome[];
 extern s32 g_MagicBlastRing[];
@@ -11,21 +11,8 @@ extern s16 g_MagicTargets;
 
 void MagicDrawShard(void);
 
-void MagicDrawPebble(void) {
-    MagicBreathEffect* effect = CURRENT_EFFECT;
-
-    BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicPebble.frameIndex = effect->type;
-    g_MagicPebble.color.r = g_MagicPebble.color.g = g_MagicPebble.color.b = 0x80 - effect->frame * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPebble, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->pos.vy -= 300;
-        effect->frame++;
-        if (effect->frame == DEBRIS_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+#define STONE_EFFECT MagicBreathEffect
+#include "stone.c"
 
 void MagicDrawBlast(void) {
     MATRIX view;
@@ -66,13 +53,13 @@ void MagicDrawBlast(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 240;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPebble)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
         for (i = 0; i < 2; i++) {
             angle = rand() % 0x1000;
             child->pos.vx = (rcos(angle) * radius) >> 12;
             child->pos.vz = (rsin(angle) * radius) >> 12;
             child->pos.vy = 0;
-            child->type = rand() % 7;
+            child->kind = rand() % 7;
         }
         if (!(effect->frame & 1)) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];
@@ -80,7 +67,7 @@ void MagicDrawBlast(void) {
             child->pos.vx = (rcos(angle) * radius) >> 12;
             child->pos.vz = (rsin(angle) * radius) >> 12;
             child->pos.vy = 0;
-            child->type = rand() % 4;
+            child->kind = rand() % 4;
             child->roll = rand() % 0x1000;
         }
         for (i = 0; i < 3; i++) {
@@ -114,7 +101,7 @@ void MagicUpdate(void) {
         child->pos.vx = rand() % 6000 - 3000;
         child->pos.vy = 0;
         child->pos.vz = rand() % 6000 - 3000;
-        child->type = rand() % 2;
+        child->kind = rand() % 2;
         pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
         pillar->pos.vx = child->pos.vx;
         pillar->pos.vy = 0;

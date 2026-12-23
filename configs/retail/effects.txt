@@ -60,7 +60,7 @@ dokufuki breath breath_puff_dark breath_start_mouth flip breath_cloud_dark
 dragonn dispatch select dragonn dragonn_spawn dragonn_start
 dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
-elecball ball ball_charge ball_hit dispatch flip_f000 pair
+elecball ball_shot ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
 energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy hado_flash beam_head
 erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
@@ -85,9 +85,9 @@ gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
 goblinp dispatch select goblinp goblinp_hit goblinp_start goblinp_sparks goblinp_update
 gospel camera dispatch_data duration follow script_gospel sprite gospel_chunk gospel_column gospel_dome gospel_flame gospel_ground gospel_hit gospel_light gospel_particles gospel_rain gospel_rings gospel_sequence gospel_splash gospel_start gospel_burst gospel_drop
 gravide flip_f000 launch_8 gravide
-graviga1 pair_position graviga1 graviga1_streaks flip_fade_f000 graviga1_start graviga1_streak
+graviga1 pair_position graviga1_shot graviga1 graviga1_streaks flip_fade_f000 graviga1_start graviga1_streak
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
-gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
+gravira ball_shot_dark ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000 grenade grenade_start
 h_blow dispatch_data flip_large launch_0 h_blow h_blow_start h_blow_smoke
 hades camera dispatch_data duration ease_zero geometry glow_quads script_hades glow_model hades_line hades_circle_proj hades_ring_init hades_models hades_spawn_bolts hades_spawn_waves hades_spawn_mist hades_hold_mask hades_cut_models hades_fade hades_fire hades_fog hades_ingredient hades_pillar_puffs hades_pillars hades_project_tri hades_puffs hades_trail_push hades_trail_segments hades_trails hades_wave hades_flow hades_hit hades_pot hades_ribbons hades_sequence hades_smoke

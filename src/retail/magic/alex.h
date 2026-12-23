@@ -80,7 +80,7 @@ extern AlexModelWork* g_MagicDebrisWork;
 extern s16 g_BattleEffectCount;
 
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
-void MagicDrawGroundWave(void);
+void MagicCopyGround(void);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
 void MagicClearSubEffects(void);
 AlexSubSlot* MagicNewSubEffect(void (*update)());

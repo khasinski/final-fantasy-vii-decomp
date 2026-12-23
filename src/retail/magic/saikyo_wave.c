@@ -10,20 +10,8 @@ extern u_long g_MagicWaveGroundModel[];
 
 void MagicDrawShard(void);
 
-void MagicDrawStone(void) {
-    MagicWaveEffect* effect = CURRENT_EFFECT;
-
-    BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicStone.frameIndex = effect->kind;
-    g_MagicStone.color.r = g_MagicStone.color.g = g_MagicStone.color.b = 128 - effect->frame * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStone, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->pos.vy -= 300;
-        if (++effect->frame == 15) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+#define STONE_EFFECT MagicWaveEffect
+#include "stone.c"
 
 // Spreads from the ground up and throws stones, rocks and hits around.
 void MagicDrawWave(void) {

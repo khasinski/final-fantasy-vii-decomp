@@ -15,7 +15,7 @@ void MagicDrawPit(void) {
 
     if (frame == 0) {
         if (!g_BattlePaused) {
-            MagicDrawGroundWave();
+            MagicCopyGround();
         }
     } else {
         frame--;

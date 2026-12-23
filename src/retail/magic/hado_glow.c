@@ -3,6 +3,9 @@
 #include "effect.h"
 
 #define GLOW_FRAMES 40
+#ifndef GLOW_DEPTH
+#define GLOW_DEPTH 0
+#endif
 
 typedef struct {
     s16 startFrame;
@@ -20,7 +23,7 @@ void MagicDrawGlow(void) {
     s16 scale = rsin(effect->frame * 51) >> 5;
 
     scale = scale * 128 + 4096;
-    BattleSetBillboardMatrix(&effect->pos, scale, 0);
+    BattleSetBillboardMatrix(&effect->pos, scale, GLOW_DEPTH);
     g_MagicGlow.frameIndex = effect->frame % 2;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

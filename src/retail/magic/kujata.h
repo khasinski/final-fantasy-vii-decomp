@@ -261,7 +261,7 @@ void MagicSpawnFlames(void);
 void MagicDrawSphere(void);
 void MagicDrawBolt(void);
 void MagicSpawnBolts(void);
-void MagicDrawGroundWave(void);
+void MagicCopyGround(void);
 void MagicUpdateWave(void);
 void MagicStartFloatOnWave(s16 actor);
 void MagicUpdateIceShard(void);

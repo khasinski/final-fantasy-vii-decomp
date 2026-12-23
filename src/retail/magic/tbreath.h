@@ -9,7 +9,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR angles;
     s16 roll;
-    s16 type;
+    s16 kind;
     s32 pad18[2];
 } MagicBreathEffect;
 

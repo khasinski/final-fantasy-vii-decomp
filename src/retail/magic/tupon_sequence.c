@@ -79,7 +79,7 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(0x22, 0x40, 0x21D, 0x21E, 0x21F);
             }
             if (frame == 34) {
-                MagicDrawGroundWave();
+                MagicCopyGround();
             }
         } else if ((frame -= 35) < 15) {
             if (frame == 0) {
