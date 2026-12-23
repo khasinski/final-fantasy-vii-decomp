@@ -21,7 +21,8 @@
 // - sched1 puts a variable that is set once directly before its first use, wherever its statement stands. So row, clut
 //   and tpage can not be moved by the order of the statements, also not between the two "vy += 8".
 // - A variable that is set twice (clut += 0x100, row += tpageBase, row used for another value too) is not treated like
-//   that: its insns go up to the loads after RotAverage4 (25 differences). If row lives in another block too, it gets a3.
+//   that: its insns go up to the loads after RotAverage4 (25 differences). If row lives in another block too, it
+//   gets a3.
 //   The original therefore sets row, clut and tpage once each, at least after the first loop and cse passes.
 // - The stores 0, 1, 2, length, 3 only get the right registers because the length then takes v0 while the row group lives;
 //   sched2 can not move it behind u3 again.
