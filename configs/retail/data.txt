@@ -631,6 +631,7 @@ src/retail/magic_thundg2/thundg2_anims2.c 0x801D1734
 src/retail/magic_thundg2/thundg2_data.c 0x801D1DB8
 src/retail/magic_tifa/tifa_anims.c 0x801BCF88
 src/retail/magic_tifa/tifa_data.c 0x801F3B00
+src/retail/magic_tifa/tifa_unused_anim.c 0x801CB800
 src/retail/magic_timedmg/timedmg_anims.c 0x801B3094
 src/retail/magic_timedmg/timedmg_data.c 0x801B319C
 src/retail/magic_titan/titan_anims.c 0x801C0A28
