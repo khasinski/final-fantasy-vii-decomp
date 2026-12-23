@@ -35,6 +35,7 @@ enum {
 
 extern SnowCamRig g_SnowCamRig;
 extern SnowCamRig g_SnowCamPreset;
+extern SnowCamRig g_SnowDefaultCamPreset;
 extern u8 g_SnowCameraTurns[];
 
 s16 SnowStepAngle(s16 target, s32 current, s32 step);
