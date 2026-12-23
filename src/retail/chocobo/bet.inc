@@ -274,18 +274,170 @@ void ChocoboSetPrizeTable(void) {
 
     for (k = 0; k < 3; k++) {
         for (i = 0; i < 5; i++) {
-            g_ChocoboBetSlots[i][k].amount = 0;
-            g_ChocoboBetSlots[i][k].selected = 0;
-            g_ChocoboBetSlots[i][k].state = 0;
+            g_ChocoboBetSlots[i][k].phase = TICKET_HIDDEN;
+            g_ChocoboBetSlots[i][k].width = 0;
+            g_ChocoboBetSlots[i][k].prizeVisible = 0;
             g_ChocoboBetSlots[i][k].prizeId = ids[k * 5 + i];
             g_ChocoboBetSlots[i][k].prizeGroup = groups[k * 5 + i];
-            g_ChocoboBetSlots[i][k].mode = 2;
+            g_ChocoboBetSlots[i][k].request = CHOCOBO_TICKET_CLEAR;
             setlen(&g_ChocoboBuffers[0].betIcons[i][k], 9);
             setlen(&g_ChocoboBuffers[1].betIcons[i][k], 9);
         }
     }
     g_ChocoboGilPtr = (u8*)&Savemap.gil;
     g_ChocoboPadState.focusRacer = 0;
+}
+
+// A packet of the ticket that stands in column i and row j.
+#define TICKET(packets) g_ChocoboCurBuf->packets[i][j]
+
+// Moves each ticket one step towards the side it was asked to show, and draws the 5 x 3 board.
+void ChocoboDrawBetTickets(s32 betting) {
+    s32 i;
+    s32 j;
+
+    for (j = 0; j < 3; j++) {
+        for (i = 0; i < 5; i++) {
+            switch (g_ChocoboBetSlots[i][j].request) {
+            case 0:
+                break;
+            case CHOCOBO_TICKET_SELECT:
+                switch (g_ChocoboBetSlots[i][j].phase) {
+                case TICKET_HIDDEN:
+                    g_ChocoboBetSlots[i][j].width = 0;
+                    g_ChocoboBetSlots[i][j].phase = TICKET_OPEN_FRONT;
+                    break;
+                case TICKET_FRONT:
+                    g_ChocoboBetSlots[i][j].request = 0xFF;
+                    break;
+                case TICKET_BACK:
+                    g_ChocoboBetSlots[i][j].width = 16;
+                    g_ChocoboBetSlots[i][j].phase = TICKET_CLOSE_BACK;
+                    break;
+                case TICKET_CLOSE_FRONT:
+                    g_ChocoboBetSlots[i][j].phase = TICKET_OPEN_FRONT;
+                    break;
+                case TICKET_OPEN_BACK:
+                    g_ChocoboBetSlots[i][j].phase = TICKET_CLOSE_BACK;
+                    break;
+                }
+                break;
+            case CHOCOBO_TICKET_CLEAR:
+                switch (g_ChocoboBetSlots[i][j].phase) {
+                case TICKET_HIDDEN:
+                    g_ChocoboBetSlots[i][j].width = 0;
+                    g_ChocoboBetSlots[i][j].phase = TICKET_OPEN_BACK;
+                    break;
+                case TICKET_FRONT:
+                    g_ChocoboBetSlots[i][j].width = 16;
+                    g_ChocoboBetSlots[i][j].phase = TICKET_CLOSE_FRONT;
+                    break;
+                case TICKET_BACK:
+                    g_ChocoboBetSlots[i][j].request = 0xFF;
+                    break;
+                case TICKET_OPEN_FRONT:
+                    g_ChocoboBetSlots[i][j].phase = TICKET_CLOSE_FRONT;
+                    break;
+                case TICKET_CLOSE_BACK:
+                    g_ChocoboBetSlots[i][j].phase = TICKET_OPEN_BACK;
+                    break;
+                case TICKET_OPEN_BACK:
+                    break;
+                }
+                break;
+            }
+
+            switch (g_ChocoboBetSlots[i][j].phase) {
+            case TICKET_CLOSE_FRONT:
+                g_ChocoboBetSlots[i][j].back = 0;
+                g_ChocoboBetSlots[i][j].width -= 2;
+                if (g_ChocoboBetSlots[i][j].width == 0) {
+                    g_ChocoboBetSlots[i][j].phase = TICKET_HIDDEN;
+                }
+                break;
+            case TICKET_OPEN_FRONT:
+                g_ChocoboBetSlots[i][j].back = 0;
+                g_ChocoboBetSlots[i][j].width += 2;
+                if (g_ChocoboBetSlots[i][j].width >= 16) {
+                    g_ChocoboBetSlots[i][j].phase = TICKET_FRONT;
+                }
+                break;
+            case TICKET_CLOSE_BACK:
+                g_ChocoboBetSlots[i][j].back = 0xFF;
+                g_ChocoboBetSlots[i][j].width -= 2;
+                if (g_ChocoboBetSlots[i][j].width == 0) {
+                    g_ChocoboBetSlots[i][j].phase = TICKET_HIDDEN;
+                }
+                break;
+            case TICKET_OPEN_BACK:
+                g_ChocoboBetSlots[i][j].back = 0xFF;
+                g_ChocoboBetSlots[i][j].width += 2;
+                if (g_ChocoboBetSlots[i][j].width >= 16) {
+                    g_ChocoboBetSlots[i][j].phase = TICKET_BACK;
+                }
+                break;
+            }
+
+            TICKET(betIcons).x0 = TICKET(betIcons).x2 = i * 34 + 23 - g_ChocoboBetSlots[i][j].width;
+            TICKET(betIcons).x1 = TICKET(betIcons).x3 = i * 34 + 23 + g_ChocoboBetSlots[i][j].width;
+            // Read as a plain word: the member would wait for the stores above.
+            if (*(s32*)&g_ChocoboModeFlags && betting) {
+                *(u32*)&TICKET(betIcons).r0 = 0x2E808080;
+                // A racing player holds all the tickets of his own bird.
+                if (g_ChocoboBetPairs[j * 5 + i].first == 0 || g_ChocoboBetPairs[j * 5 + i].second == 0) {
+                    g_ChocoboBetSlots[i][j].request = CHOCOBO_TICKET_SELECT;
+                }
+            } else if (i == g_ChocoboBetColumn && j == g_ChocoboBetRow && g_ChocoboBetCursorVisible) {
+                TICKET(betIcons).r0 = TICKET(betIcons).b0 = TICKET(betIcons).g0 = (g_ChocoboBetBlink & 8) ? 0xB0 : 0x50;
+                TICKET(betIcons).code = 0x2E;
+            } else {
+                *(u32*)&TICKET(betIcons).r0 = 0x2E808080;
+            }
+            TICKET(betIcons).u0 = TICKET(betIcons).u2 = 64;
+            TICKET(betIcons).u1 = TICKET(betIcons).u3 = 64 + 34;
+            if (g_ChocoboBetSlots[i][j].back == 0) {
+                TICKET(betIcons).tpage = GetTPage(1, 1, 576, 256);
+                TICKET(betIcons).clut = GetClut(320, 490);
+                TICKET(betIcons).v0 = TICKET(betIcons).v1 = 0;
+                TICKET(betIcons).v2 = TICKET(betIcons).v3 = 34;
+                TICKET(betIcons).y0 = j * 34 - (g_ChocoboBetSlots[i][j].width >> 2) + 45;
+                TICKET(betIcons).y1 = (g_ChocoboBetSlots[i][j].width >> 2) + j * 34 + 37;
+                TICKET(betIcons).y2 = (g_ChocoboBetSlots[i][j].width >> 2) + j * 34 + 71;
+                TICKET(betIcons).y3 = j * 34 - (g_ChocoboBetSlots[i][j].width >> 2) + 79;
+            } else {
+                TICKET(betIcons).tpage = GetTPage(1, 1, 576, 256);
+                TICKET(betIcons).clut = GetClut(320, 491);
+                TICKET(betIcons).v0 = TICKET(betIcons).v1 = 34;
+                TICKET(betIcons).v2 = TICKET(betIcons).v3 = 34 + 34;
+                TICKET(betIcons).y0 = (g_ChocoboBetSlots[i][j].width >> 2) + j * 34 + 37;
+                TICKET(betIcons).y1 = j * 34 - (g_ChocoboBetSlots[i][j].width >> 2) + 45;
+                TICKET(betIcons).y2 = j * 34 - (g_ChocoboBetSlots[i][j].width >> 2) + 79;
+                TICKET(betIcons).y3 = (g_ChocoboBetSlots[i][j].width >> 2) + j * 34 + 71;
+            }
+
+            TICKET(betLabels) = TICKET(betIcons);
+            TICKET(betLabels).tpage = GetTPage(0, 0, 640, 256);
+            TICKET(betLabels).clut = 0x7A24;
+            TICKET(betLabels).u0 = TICKET(betLabels).u2 = i * 34;
+            TICKET(betLabels).u1 = TICKET(betLabels).u3 = i * 34 + 34;
+            TICKET(betLabels).v0 = TICKET(betLabels).v1 = j * 34 + 104;
+            TICKET(betLabels).v2 = TICKET(betLabels).v3 = j * 34 + 104 + 34;
+
+            if (g_ChocoboBetSlots[i][j].prizeVisible) {
+                TICKET(betFrames) = TICKET(betIcons);
+                TICKET(betFrames).tpage = GetTPage(0, 0, 640, 256);
+                TICKET(betFrames).clut = 0x7A64;
+                TICKET(betFrames).u0 = TICKET(betFrames).u2 = 208;
+                TICKET(betFrames).u1 = TICKET(betFrames).u3 = 208 + 34;
+                TICKET(betFrames).v0 = TICKET(betFrames).v1 = g_ChocoboBetSlots[i][j].prizeGroup * 34 + 144;
+                TICKET(betFrames).v2 = TICKET(betFrames).v3 = g_ChocoboBetSlots[i][j].prizeGroup * 34 + 144 + 34;
+                *(u32*)&TICKET(betFrames).r0 = 0x2E808080;
+                addPrim(&g_ChocoboCurBuf->ot[1002], &TICKET(betFrames));
+            }
+            addPrim(&g_ChocoboCurBuf->ot[1003], &TICKET(betLabels));
+            addPrim(&g_ChocoboCurBuf->ot[1004], &TICKET(betIcons));
+        }
+    }
 }
 
 void ChocoboDrawText(const u8* str, s32 len, s32 x, s32 y) { SysMenuDrawString(x, y, (const char*)str, 7); }
