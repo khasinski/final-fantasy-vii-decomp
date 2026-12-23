@@ -12,6 +12,9 @@ void MagicDrawWaterkickTrail(void) {
     SVECTOR* leftPoints = g_MagicTrailPoints[effect->trail + 1];
     SVECTOR* rightPoints = g_MagicTrailPoints[effect->trail + 2];
     s32 i;
+    s32 next;
+    s32 step;
+    s32 count;
     VECTOR direction;
 
     if (!g_BattlePaused) {
@@ -46,7 +49,32 @@ void MagicDrawWaterkickTrail(void) {
     }
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
-    MagicDrawTrail(ctx, middle, left, right);
+    // MagicDrawTrail once more, but here the loop at the end uses the same counter.
+    ctx->u.trail[0].far.word = 0x201010;
+    ctx->u.trail[0].color = ctx->u.trail[0].cur = 0x60000;
+    ctx->u.trail[1].far.word = 0x785858;
+    ctx->u.trail[1].color = ctx->u.trail[1].cur = 0x280202;
+    i = middle->read;
+    count = middle->count - 1;
+    MagicProjectTri(ctx, left->points[i], right->points[i], middle->points[i]);
+    for (step = 1; step <= count; step++) {
+        if (i >= middle->length) {
+            i = 0;
+        }
+        next = i + 1;
+        if (next >= middle->length) {
+            next = 0;
+        }
+        ctx->prevSxy0 = ctx->sxy0;
+        ctx->prevSxy1 = ctx->sxy1;
+        ctx->prevSxy2 = ctx->sxy2;
+        ctx->prevOtz = ctx->otz;
+        ctx->u.trail[0].prev = ctx->u.trail[0].cur;
+        ctx->u.trail[1].prev = ctx->u.trail[1].cur;
+        MagicProjectTri(ctx, left->points[next], right->points[next], middle->points[next]);
+        MagicAddBladeSegment(ctx, step, count);
+        i++;
+    }
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }

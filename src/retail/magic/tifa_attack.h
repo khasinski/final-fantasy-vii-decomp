@@ -108,9 +108,9 @@ static inline void MagicDrawTrail(TifaDrawCtx* ctx, MagicTrail* middle, MagicTra
     s32 step;
     s32 count;
 
-    *(s32*)&ctx->u.trail[0].far = 0x201010;
+    ctx->u.trail[0].far.word = 0x201010;
     ctx->u.trail[0].color = ctx->u.trail[0].cur = 0x60000;
-    *(s32*)&ctx->u.trail[1].far = 0x785858;
+    ctx->u.trail[1].far.word = 0x785858;
     ctx->u.trail[1].color = ctx->u.trail[1].cur = 0x280202;
     i = middle->read;
     count = middle->count - 1;

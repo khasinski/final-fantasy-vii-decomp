@@ -11,11 +11,11 @@ void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     s32 depth;
     s32 fade = 0x1000 / count * step;
 
-    SetFarColor(ctx->u.trail[0].far.r, ctx->u.trail[0].far.g, ctx->u.trail[0].far.b);
+    SetFarColor(ctx->u.trail[0].far.rgb.r, ctx->u.trail[0].far.rgb.g, ctx->u.trail[0].far.rgb.b);
     DpqColor((CVECTOR*)&ctx->u.trail[0].color, fade, (CVECTOR*)&ctx->u.trail[0].cur);
     edge = ctx->u.trail[0].cur;
     prevEdge = ctx->u.trail[0].prev;
-    SetFarColor(ctx->u.trail[1].far.r, ctx->u.trail[1].far.g, ctx->u.trail[1].far.b);
+    SetFarColor(ctx->u.trail[1].far.rgb.r, ctx->u.trail[1].far.rgb.g, ctx->u.trail[1].far.rgb.b);
     DpqColor((CVECTOR*)&ctx->u.trail[1].color, fade, (CVECTOR*)&ctx->u.trail[1].cur);
     middle = ctx->u.trail[1].cur;
     prevMiddle = ctx->u.trail[1].prev;
@@ -57,7 +57,7 @@ void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     s32 depth;
     s32 fade = 0x1000 / count * step;
 
-    SetFarColor(ctx->u.trail[0].far.r, ctx->u.trail[0].far.g, ctx->u.trail[0].far.b);
+    SetFarColor(ctx->u.trail[0].far.rgb.r, ctx->u.trail[0].far.rgb.g, ctx->u.trail[0].far.rgb.b);
     DpqColor((CVECTOR*)&ctx->u.trail[0].color, fade, (CVECTOR*)&ctx->u.trail[0].cur);
     color = ctx->u.trail[0].cur;
     prevColor = ctx->u.trail[0].prev;

@@ -26,7 +26,10 @@ typedef struct {
 
 // Colour of a trail at both ends of the current segment.
 typedef struct {
-    CVECTOR far;
+    union {
+        CVECTOR rgb;
+        s32 word;
+    } far;
     s32 color;
     s32 cur;
     s32 prev;
