@@ -13,6 +13,7 @@
 // Colour codes of a SpriteRenderDesc, POLY_FT4
 #define SPRITE_POLY 0x2C
 #define SPRITE_POLY_TRANS 0x2E
+#define SPRITE_CLUT_BIAS 0x8000 // of its frameIndex: clutBias counts, else it is ignored
 
 enum SpriteQuadFlags {
     SPRITE_FLIP_U = 0x1,

@@ -53,7 +53,11 @@ SVECTOR g_MagicSlashRotB = {0, 0, 0};
 ModelRenderDesc g_MagicDropModel = {
     g_Bushin2DropModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
+#ifdef RETAIL_JP
+VECTOR g_MagicDropScale = {0x100, 0x400, 0x400};
+#else
 VECTOR g_MagicDropScale = {0x200, 0x400, 0x400};
+#endif
 s16 g_MagicTunnelLevel = 0;
 SpriteRenderDesc g_MagicTunnel = {&g_Bushin2TunnelAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicOrb = {

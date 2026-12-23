@@ -11,8 +11,6 @@
 #define CAM_RELEASE(path, frames) (path) | 9, frames     // the camera is left to the battle for so long
 #define CAM_RELEASE_OLD(path, frames) (path) | 8, frames // in the scripts without projection
 
-#define SPRITE_CLUT_BIAS 0x8000 // SpriteRenderDesc.frameIndex: clutBias counts
-
 // First word and command byte of a primitive
 #define PRIM_LENGTH(words) ((words) << 24)
 #define PRIM_POLY_F4 0x28

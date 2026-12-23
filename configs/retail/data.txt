@@ -196,6 +196,7 @@ src/retail/magic_dokufuki/dokufuki_data_jp.c 0x801C8ABC
 src/retail/magic_dokufuki/dokufuki_data.c 0x801C8AA0
 src/retail/magic_dragonn/dragonn_anims.c 0x801C0C40
 src/retail/magic_dragonn/dragonn_data.c 0x801C2918
+src/retail/magic_dynamite/dynamite_anims_jp.c 0x801C2498
 src/retail/magic_dynamite/dynamite_data_jp.c 0x801C46F8
 src/retail/magic_dynamite/dynamite_anims.c 0x801C25F8
 src/retail/magic_dynamite/dynamite_data.c 0x801C4858
@@ -222,12 +223,14 @@ src/retail/magic_frog/frog_tables.c 0x801B0000
 src/retail/magic_fubuki/fubuki_data.c 0x801D1938
 src/retail/magic_fubuki/fubuki_tables.c 0x801B0000
 src/retail/magic_fullcare/fullcare_data.c 0x801C48FC
-src/retail/magic_gaisei/gaisei_data_jp.c 0x801AFFD0
+src/retail/magic_gaisei/gaisei_anims_jp.c 0x801BCCE8
+src/retail/magic_gaisei/gaisei_data_jp.c 0x801BE878
 src/retail/magic_gaisei/gaisei_tables_jp.c 0x801BE828
 src/retail/magic_gaisei/gaisei_anims.c 0x801BD1D8
 src/retail/magic_gaisei/gaisei_data.c 0x801BED68
 src/retail/magic_gaisei/gaisei_tables.c 0x801BED18
 src/retail/magic_gaishu/gaishu_data.c 0x801B33FC
+src/retail/magic_garyu/garyu_anims_jp.c 0x801D3870
 src/retail/magic_garyu/garyu_data_jp.c 0x801D625C
 src/retail/magic_garyu/garyu_anims.c 0x801D387C
 src/retail/magic_garyu/garyu_data.c 0x801D6268
