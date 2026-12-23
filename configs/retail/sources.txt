@@ -50,6 +50,10 @@ src/PREVIEWS/overlays/eqipmenu/eqipmenu.c
 src/retail/field/field_dialog.c
 src/retail/field/field_event.c
 src/retail/field/field_loop.c
+src/retail/field/field_bg.c
+src/retail/field/field_bg_drawenv.c
+src/retail/field/field_rain.c
+src/retail/field/field_arrow.c
 src/retail/field/field_main.c
 src/retail/field/field_opcodes.c
 src/PREVIEWS/overlays/field/field_battle.c
