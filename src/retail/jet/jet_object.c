@@ -167,7 +167,7 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
     s16 minZ;
     s16 maxZ;
 
-    if (g_JetObjectCount < 99) {
+    if (g_JetObjectCount < LEN(g_JetObjects) - 1) {
         g_JetObjectCount = g_JetObjectCount + 1;
         index = JetObjectIndexAlloc();
         g_JetObjects[index] = *spawn;
