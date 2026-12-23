@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define KNIGHTS 13
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -10,11 +8,6 @@ typedef struct {
     KnightModel* knight;
     s16 pad18[4];
 } KnightStartEffect;
-
-typedef struct {
-    SVECTOR target;
-    SVECTOR eye;
-} KnightView;
 
 extern KnightStartEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicCasterPlace;

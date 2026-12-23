@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "frog.h"
 
-typedef struct {
-    SpriteAnim* list[2]; // rising, fading
-} MagicSmokeFrames;
-
 extern SpriteRenderDesc g_MagicSmoke;
 extern const MagicSmokeFrames g_MagicSmokeFrames;
 

@@ -39,8 +39,8 @@ void MagicDrawBushinSpark(void) {
     Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicSparkDesc.frame = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicSparkDesc.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->vel.vx;
         effect->pos.vy += effect->vel.vy;

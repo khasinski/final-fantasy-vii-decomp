@@ -10,7 +10,7 @@ extern DB g_db[2];
 extern void* g_BattleStageFirstPart;
 extern void* g_BattlePrim;
 extern ModelRenderDesc g_MagicStageModel;
-extern POLY_G4 g_MagicBgPoly;
+extern POLY_FT4 g_MagicBgPoly;
 extern TILE g_MagicClearTile;
 extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;

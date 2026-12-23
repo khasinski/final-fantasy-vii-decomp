@@ -1,0 +1,21 @@
+//! PSYQ=3.3 CC1=2.6.3
+// Animations of the effect s_beam.
+#include "../magic/effect_data.h"
+
+#define PAGE TPAGE(0, 1, 768, 0)
+#define PALETTE(row) getClut(128, 482 + (row))
+
+SPRITE_ANIM(2) g_SBeamNumberAnim = {
+    SPRITE_ANIM_MARK, 2, {
+        SPRITE_FRAME(0, -32, -32, 128, 64, PAGE, PALETTE(1), 64, 64, 64, 63),
+        SPRITE_FRAME(0, -32, -32, 192, 64, PAGE, PALETTE(1), 64, 63, 64, 63),
+    },
+};
+
+SPRITE_ANIM(3) g_SBeamDebrisAnim = {
+    SPRITE_ANIM_MARK, 3, {
+        SPRITE_FRAME(0, -16, -16, 0, 128, PAGE, PALETTE(0), 32, 32, 32, 31),
+        SPRITE_FRAME(0, -12, -12, 32, 128, PAGE, PALETTE(0), 24, 24, 24, 24),
+        SPRITE_FRAME(0, -8, -8, 56, 128, PAGE, PALETTE(0), 16, 15, 16, 16),
+    },
+};

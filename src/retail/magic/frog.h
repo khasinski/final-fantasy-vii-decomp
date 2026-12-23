@@ -16,6 +16,10 @@ typedef struct {
     s16 pad1E;
 } MagicFrogEffect;
 
+typedef struct {
+    SpriteAnim* list[2]; // rising, fading
+} MagicSmokeFrames;
+
 extern MagicFrogEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicHeading;
 
