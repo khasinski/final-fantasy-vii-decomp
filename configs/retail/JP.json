@@ -5847,6 +5847,94 @@
         "g_JetRootNode": "0x800d16c4"
       }
     },
+    "src/retail/world/world_camera.c": {
+      "size": 392,
+      "addresses": {
+        ".text": "0x800a3c70",
+        "WmIsPcEntityMoving": "0x800a986c",
+        "g_WorldCameraTilt": "0x800e54a4",
+        "g_WorldMapId": "0x800e5474",
+        "g_WorldState": "0x800e54ac",
+        "g_WorldTiltAverage": "0x800c7b24",
+        "g_WorldTiltDelay": "0x800c7b28",
+        "g_WorldTiltFrames": "0x800c7b2c",
+        "g_WorldTiltInput": "0x800bcf7c",
+        "g_WorldTiltMoving": "0x800c7b1c",
+        "g_WorldTiltOn": "0x800c7b18",
+        "g_WorldTiltWasOn": "0x800c7b20"
+      }
+    },
+    "src/retail/world/world_fade.c": {
+      "size": 1504,
+      "addresses": {
+        ".text": "0x800af9a8",
+        "GetGraphType": "0x80043a60",
+        "SetDrawMode": "0x80044808",
+        "VSync": "0x8003cc8c",
+        "WmFadeOutSnow": "0x800b0190",
+        "WmGetCurrRenderBufferId": "0x800a0bd0",
+        "g_WorldFadeLevels": "0x8010b2c8",
+        "g_WorldFadeModes": "0x8010b274",
+        "g_WorldFadePrims": "0x8010b1fc",
+        "g_WorldFadeSteps": "0x8010b2bc",
+        "g_WorldFadeTargets": "0x8010b2d4",
+        "g_WorldFadeTimers": "0x8010b2e0",
+        "g_WorldOt": "0x800bcf70",
+        "rcos": "0x800398f0",
+        "rsin": "0x80039824"
+      }
+    },
+    "src/retail/world/world_sky.c": {
+      "size": 604,
+      "addresses": {
+        ".text": "0x800b021c",
+        "DrawSync": "0x80043b78",
+        "LoadImage": "0x80043da0",
+        "RotTrans": "0x8003ba1c",
+        "SetRotMatrix": "0x8003b23c",
+        "SetTransMatrix": "0x8003b2cc",
+        "StoreImage": "0x80043e04",
+        "WmRandom": "0x800adf8c",
+        "g_WorldPalette": "0x8010beec",
+        "g_WorldPaletteColors": "0x8010b2ec",
+        "g_WorldPaletteNoise": "0x8010baec",
+        "g_WorldPaletteOffsets": "0x800c5ea8",
+        "g_WorldPaletteScales": "0x800c5ee8"
+      }
+    },
+    "src/retail/world/world_load.c": {
+      "size": 168,
+      "addresses": {
+        ".text": "0x800b6868",
+        "SysCdromStartLoadLzs": "0x80033c7c",
+        "SystemCdromReadChain": "0x8003494c",
+        "WmAddMutexPriority": "0x800adc4c",
+        "WmPcCharModelLoadFileCallback": "0x800b69b0",
+        "g_WorldCharacterFiles": "0x800c6b04",
+        "g_WorldCharacterLoading": "0x801158a0",
+        "g_WorldCharacterModel": "0x8011589c",
+        "g_WorldCharacterReady": "0x80115888"
+      }
+    },
+    "src/retail/world/world_ui_map.c": {
+      "size": 596,
+      "addresses": {
+        ".text": "0x800bc00c",
+        "GetGraphType": "0x80043a60",
+        "SetDrawMode": "0x80044808",
+        "g_WorldUiArrowModes": "0x8011631c",
+        "g_WorldUiArrows": "0x800c69cc",
+        "g_WorldUiLargeMaps": "0x800c6954",
+        "g_WorldUiMapModes": "0x801162ec",
+        "g_WorldUiMarkerColors": "0x800c6a04",
+        "g_WorldUiMarkerModes": "0x80116304",
+        "g_WorldUiMarkers": "0x8011622c",
+        "g_WorldUiMode": "0x80116334",
+        "g_WorldUiModeSaved": "0x80116338",
+        "g_WorldUiScale": "0x8011633c",
+        "g_WorldUiSmallMaps": "0x800c69a4"
+      }
+    },
     "src/retail/condor/init_buf_prims.c": {
       "size": 1776,
       "addresses": {
