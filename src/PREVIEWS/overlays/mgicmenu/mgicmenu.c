@@ -120,7 +120,7 @@ static void DrawCharacterHeader(void) {
     RECT rect;
 
     SysMenuDrawPartyStatus(62, 28, g_MagicPartySlot);
-    SysMenuDrawAvatar(10, 23, 48, 48, 0, g_MagicPartySlot * 48 + 56, 48, 48, g_MagicPartySlot + 13, 0);
+    SysMenuDrawAvatar(10, 23, 48, 48, 0, PARTY_PORTRAIT_V(g_MagicPartySlot), 48, 48, PARTY_PORTRAIT_CLUT(g_MagicPartySlot), 0);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 }
@@ -172,7 +172,7 @@ s32 MGICMENU_Main(s32 frame) {
             for (i = 0; i < NUM_PARTY; i++) {
                 if (Savemap.partyID[i] != CHAR_EMPTY) {
                     SysMenuDrawPartyStatus(value + 80, y + 10 + i * 56, i);
-                    SysMenuDrawAvatar(value + 22, y + 5 + i * 56, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
+                    SysMenuDrawAvatar(value + 22, y + 5 + i * 56, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
                     setRECT(&rect, 0, 0, 256, 256);
                     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
                 }

@@ -601,7 +601,7 @@ s32 ITEMMENU_Update(s32 frame) {
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(x + 80, i * 56 + 59, i);
-                SysMenuDrawAvatar(x + 22, i * 56 + 54, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
+                SysMenuDrawAvatar(x + 22, i * 56 + 54, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
                 setRECT(&rect, 0, 0, 256, 256);
                 SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }
@@ -690,7 +690,7 @@ s32 ITEMMENU_Update(s32 frame) {
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(80, i * 56 + 59, i);
-                SysMenuDrawAvatar(22, i * 56 + 54, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
+                SysMenuDrawAvatar(22, i * 56 + 54, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
                 setRECT(&rect, 0, 0, 256, 256);
                 SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }

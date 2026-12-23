@@ -2,6 +2,7 @@
 
 #include "game.h"
 #include "main/main_private.h"
+#include "main/cd.h"
 #include "menu/menu_overlays.h"
 
 #define SCREEN_W 364
@@ -383,7 +384,7 @@ void SysMenuDrawAddWindow(void) {
         if (g_NoticeTimer != 0) {
             g_NoticeTimer--;
         }
-        if (g_NoticeTimer < 20 && SystemCdromReadChain() == 0) {
+        if (g_NoticeTimer < 20 && SystemCdromReadChain() == CDOP_IDLE) {
             if ((g_NoticeHasPosition == 0 && g_NoticeTimer == 0) || InputReadPad0Raw() != 0) {
                 g_NoticeState = NOTICE_CLOSING;
             }

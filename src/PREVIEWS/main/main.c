@@ -1,6 +1,7 @@
 //! PSYQ=3.3 G=0 COMM=true
 
 #include "main/main_private.h"
+#include "main/cd.h"
 #include "unzip.h"
 #include <kernel.h>
 #include <libapi.h>
@@ -76,7 +77,7 @@ static void LoadInstr2(void) {
     SystemLoadFileBySector(yama_sound_instr2_dat.loc, yama_sound_instr2_dat.len, (u_long*)0x800E0000, NULL);
 
     while (1) {
-        if (SystemCdromReadChain() == 0) {
+        if (SystemCdromReadChain() == CDOP_IDLE) {
             break;
         }
     }
@@ -84,7 +85,7 @@ static void LoadInstr2(void) {
     SystemLoadFileBySector(yama_sound_instr2_all.loc, yama_sound_instr2_all.len, MODULE_ADDR, NULL);
 
     while (1) {
-        if (SystemCdromReadChain() == 0) {
+        if (SystemCdromReadChain() == CDOP_IDLE) {
             break;
         }
     }
@@ -222,14 +223,14 @@ static void HandleField(void) {
         if (g_PrevGameState != GAMESTATE_BATTLE) {
             SystemLoadFileBySector(yama_field_field.loc, yama_field_field.len, MODULE_PACKED_ADDR, NULL);
             while (1) {
-                if (SystemCdromReadChain() == 0) {
+                if (SystemCdromReadChain() == CDOP_IDLE) {
                     break;
                 }
             }
             SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
         } else {
             while (1) {
-                if (SystemCdromReadChain() == 0) {
+                if (SystemCdromReadChain() == CDOP_IDLE) {
                     break;
                 }
             }

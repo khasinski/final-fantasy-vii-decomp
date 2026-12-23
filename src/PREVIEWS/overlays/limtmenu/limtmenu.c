@@ -240,7 +240,7 @@ static void LimitDrawHeader(s32 frame) {
     s32 b;
 
     SysMenuDrawPartyStatus(62, 14, g_LimitPartySlot);
-    SysMenuDrawAvatar(10, 9, 48, 48, 0, g_LimitPartySlot * 48 + 56, 48, 48, g_LimitPartySlot + 13, 0);
+    SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_LimitPartySlot), 48, 48, PARTY_PORTRAIT_CLUT(g_LimitPartySlot), 0);
 #ifdef LIMIT_TEXT_SIZE
     SysMenuDrawString(186, 14, g_LimitLevelLabel, TEXT_WHITE);
 #endif

@@ -537,8 +537,8 @@ static void FillInventory(void) {
     s32 i;
     s32 id;
 
-    for (i = 0; i < 320; i++) {
-        Savemap.inventory[i] = i | (99 << 9);
+    for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
+        Savemap.inventory[i] = i | INV_STACK(MAX_INVENTORY_STACK);
     }
     for (i = 0; i < 256; i++) {
         id = i - i / 91 * 91;

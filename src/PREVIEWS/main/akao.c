@@ -4112,7 +4112,7 @@ static void AkaoOp_DA_PortamentoOn(AkaoChannel* track) {
     }
     track->transposeStored = 0;
     track->keyStored = 0;
-    track->sfxMask = 1;
+    track->sfxMask = AKAO_SFX_LEGATO;
 }
 
 static void AkaoOp_DB_PortamentoOff(AkaoChannel* track) { track->portamentoSteps = 0; }
