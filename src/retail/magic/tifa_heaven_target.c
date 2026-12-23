@@ -33,7 +33,7 @@ void MagicGetModelExtent(s16 id, s16* top, s16* bottom);
 
 // Throws the target up. It turns about its middle and falls down again; models at the same place, the other parts of
 // a large enemy, move with it.
-void MagicTifaDolphinTarget(void) {
+void MagicTifaHeavenTarget(void) {
     SVECTOR offset;
     SVECTOR turned;
     SVECTOR pos;
