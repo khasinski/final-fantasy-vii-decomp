@@ -42,7 +42,6 @@ src/PREVIEWS/overlays/battle/battle_vram.c
 src/PREVIEWS/overlays/battle/battle_window.c
 src/PREVIEWS/overlays/bginmenu/bginmenu.c
 src/PREVIEWS/overlays/brom/brom.c
-src/retail/brom/brom.c
 src/retail/brom/scene_picker.c
 src/PREVIEWS/overlays/chngmenu/chngmenu.c
 src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
