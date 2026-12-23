@@ -62,7 +62,6 @@ dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
-energy blast debris_long dispatch energy_beam energy_beam_head energy_burst energy_whirl flip hado_flash impact impact_battle_2800 launch targets view
 energy beam_head blast debris_long dispatch energy_beam energy_burst energy_whirl flip hado_flash impact impact_battle_2800 launch targets view
 erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
 escape dispatch escape_copy escape_start
