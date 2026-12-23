@@ -3453,6 +3453,18 @@
         "SnowPlaySfx": "0x800a1308"
       }
     },
+    "src/retail/snobo/prop_fall_wait.c": {
+      "size": 412,
+      "addresses": {
+        ".text": "0x800b8410",
+        "SnowPropBallBounce": "0x800a8dec",
+        "SnowPropDropBounce": "0x800a8ad8",
+        "SquareRoot0": "0x80039e28",
+        "g_SnowCurSec": "0x801028bc",
+        "g_SnowRider": "0x800dcf18",
+        "rand": "0x80042c9c"
+      }
+    },
     "src/retail/snobo/prop_float.c": {
       "size": 140,
       "addresses": {
@@ -3467,6 +3479,47 @@
         "SnowPropFallen": "0x800a7274",
         "g_SnowEventCount": "0x80100ff0",
         "g_SnowPropDefaultId": "0x801028bc"
+      }
+    },
+    "src/retail/snobo/prop_snowman.c": {
+      "size": 676,
+      "addresses": {
+        ".text": "0x800a7654",
+        "SnoboPlayChannelSfx": "0x800a1308",
+        "SnowPropBounce": "0x800a78f8",
+        "SnowPropSnowmanFade": "0x800a7988",
+        "SnowSpawnThrown": "0x800a89a0",
+        "g_SnowEffectCount": "0x80100d90",
+        "g_SnowEffects": "0x800ffc10",
+        "g_SnowRider": "0x800dcf18",
+        "g_SnowRunTime": "0x80102978"
+      }
+    },
+    "src/retail/snobo/prop_tree.c": {
+      "size": 356,
+      "addresses": {
+        ".text": "0x800a79d4",
+        "SnoboPlayChannelSfx": "0x800a1308",
+        "SnowPropTreeFade": "0x800a7bf8",
+        "SnowPropTreeFly": "0x800a7b38",
+        "SnowSplitTree": "0x800a7c78"
+      }
+    },
+    "src/retail/snobo/prop_walk_block.c": {
+      "size": 72,
+      "addresses": {
+        ".text": "0x800a8854",
+        "SnowPropHitAlt": "0x800a84c4",
+        "SnowPropHitBounce": "0x800a83dc"
+      }
+    },
+    "src/retail/snobo/prop_walk_wait.c": {
+      "size": 88,
+      "addresses": {
+        ".text": "0x800a8510",
+        "SnowPropWalkBlock": "0x800a8854",
+        "SnowPropWalkPatrol": "0x800a8568",
+        "g_SnowRider": "0x800dcf18"
       }
     },
     "src/retail/snobo/prop_wobble.c": {
@@ -3507,6 +3560,234 @@
         "g_SnowTriggerEnabled": "0x8010110c",
         "g_SnowTriggerPending": "0x80101110",
         "g_SnowTriggerTarget": "0x80101114"
+      }
+    },
+    "src/retail/snobo/sections.c": {
+      "size": 33776,
+      "addresses": {
+        ".text": "0x800a94b8",
+        "SnoboPlayChannelSfx": "0x800a1308",
+        "SnowPropHitCheck": "0x800a7144",
+        "SnowPropJumpBob": "0x800a72c0",
+        "SnowSpawnBoulder": "0x800a916c",
+        "g_SnowArch": "0x800d3f80",
+        "g_SnowArchModel": "0x800d3fc8",
+        "g_SnowArchPosA": "0x800ffba4",
+        "g_SnowArchPosB": "0x800ffbb0",
+        "g_SnowBalloon": "0x800d3cd4",
+        "g_SnowBalloonPosA": "0x800ffbbc",
+        "g_SnowBalloonPosB": "0x800ffbc8",
+        "g_SnowBalloonPosC": "0x800ffbd4",
+        "g_SnowBalloonPosD": "0x800ffbe0",
+        "g_SnowCurSec": "0x801028bc",
+        "g_SnowEffectCount": "0x80100d90",
+        "g_SnowEffects": "0x800ffc10",
+        "g_SnowFlagOffsets": "0x800d41a0",
+        "g_SnowFlagPos": "0x800ffc04",
+        "g_SnowFlagShift": "0x800d4200",
+        "g_SnowFlagShiftIndex": "0x800d420a",
+        "g_SnowGoalTimer": "0x80102868",
+        "g_SnowJumper": "0x800d3a94",
+        "g_SnowMoogle": "0x800d3adc",
+        "g_SnowMooglePosA": "0x800ffbec",
+        "g_SnowMooglePosB": "0x800ffbf8",
+        "g_SnowPatrol": "0x800d3dc4",
+        "g_SnowPillar": "0x800d3c8c",
+        "g_SnowPos132": "0x800d4128",
+        "g_SnowPos133": "0x800d4140",
+        "g_SnowPos138": "0x800d414c",
+        "g_SnowPos146": "0x800d4158",
+        "g_SnowPos148": "0x800d4164",
+        "g_SnowPos156": "0x800d4170",
+        "g_SnowPos16": "0x800d3fe4",
+        "g_SnowPos161": "0x800d417c",
+        "g_SnowPos163": "0x800d4194",
+        "g_SnowPos20": "0x800d3ff0",
+        "g_SnowPos236": "0x800d420c",
+        "g_SnowPos239": "0x800d4218",
+        "g_SnowPos243": "0x800d4224",
+        "g_SnowPos248": "0x800d4230",
+        "g_SnowPos252": "0x800d423c",
+        "g_SnowPos256": "0x800d4248",
+        "g_SnowPos26": "0x800d3ffc",
+        "g_SnowPos265": "0x800d4254",
+        "g_SnowPos269": "0x800d4278",
+        "g_SnowPos270": "0x800d4284",
+        "g_SnowPos301": "0x800d42b4",
+        "g_SnowPos31": "0x800d4008",
+        "g_SnowPos316": "0x800d42c0",
+        "g_SnowPos32": "0x800d4020",
+        "g_SnowPos326": "0x800d438c",
+        "g_SnowPos327": "0x800d43a4",
+        "g_SnowPos329": "0x800d43bc",
+        "g_SnowPos331": "0x800d43e0",
+        "g_SnowPos338": "0x800d447c",
+        "g_SnowPos340": "0x800d4494",
+        "g_SnowPos342": "0x800d44ac",
+        "g_SnowPos344": "0x800d44d0",
+        "g_SnowPos346": "0x800d44e8",
+        "g_SnowPos358": "0x800d4500",
+        "g_SnowPos359": "0x800d4520",
+        "g_SnowPos360": "0x800d4540",
+        "g_SnowPos361": "0x800d4560",
+        "g_SnowPos362": "0x800d4580",
+        "g_SnowPos363": "0x800d45a0",
+        "g_SnowPos374": "0x800d45f8",
+        "g_SnowPos376": "0x800d4620",
+        "g_SnowPos380": "0x800d4654",
+        "g_SnowPos383": "0x800d4698",
+        "g_SnowPos384": "0x800d46b0",
+        "g_SnowPos393": "0x800d4718",
+        "g_SnowPos394": "0x800d4730",
+        "g_SnowPos40": "0x800d4044",
+        "g_SnowPos401": "0x800d4768",
+        "g_SnowPos48": "0x800d4068",
+        "g_SnowPos56": "0x800d4098",
+        "g_SnowPos58": "0x800d40a4",
+        "g_SnowPos66": "0x800d40c8",
+        "g_SnowPos73": "0x800d40d4",
+        "g_SnowPos74": "0x800d40e0",
+        "g_SnowPos75": "0x800d40ec",
+        "g_SnowPos76": "0x800d40f8",
+        "g_SnowPos79": "0x800d4104",
+        "g_SnowPos8": "0x800d3fcc",
+        "g_SnowPos85": "0x800d4110",
+        "g_SnowRider": "0x800dcf18",
+        "g_SnowRowFlag": "0x800d3d28",
+        "g_SnowSectionOrigins": "0x800d12dc",
+        "g_SnowSnowman": "0x800d3b6c",
+        "g_SnowTotalScore": "0x80102842",
+        "g_SnowWalker": "0x800d3d70"
+      }
+    },
+    "src/retail/snobo/sections_cliff.c": {
+      "size": 25284,
+      "addresses": {
+        ".text": "0x800b1908",
+        "SnowPropJumpBob": "0x800a72c0",
+        "SnowSpawnSnowball": "0x800a8fd0",
+        "SnowStartJumpSfx": "0x800b18a8",
+        "g_SnowBalloon": "0x800d3cd4",
+        "g_SnowCurSec": "0x801028bc",
+        "g_SnowEffectCount": "0x80100d90",
+        "g_SnowEffects": "0x800ffc10",
+        "g_SnowJumper": "0x800d3a94",
+        "g_SnowMoogle": "0x800d3adc",
+        "g_SnowPos415": "0x800d4774",
+        "g_SnowPos416": "0x800d4780",
+        "g_SnowPos417": "0x800d4798",
+        "g_SnowPos424": "0x800d47bc",
+        "g_SnowPos425": "0x800d47d4",
+        "g_SnowPos426": "0x800d47e0",
+        "g_SnowPos427": "0x800d47f8",
+        "g_SnowPos428": "0x800d481c",
+        "g_SnowPos429": "0x800d4834",
+        "g_SnowPos430": "0x800d4858",
+        "g_SnowPos431": "0x800d4870",
+        "g_SnowPos432": "0x800d4894",
+        "g_SnowPos439": "0x800d48c4",
+        "g_SnowPos440": "0x800d48d0",
+        "g_SnowPos441": "0x800d48e8",
+        "g_SnowPos442": "0x800d4924",
+        "g_SnowPos465": "0x800d493c",
+        "g_SnowPos467": "0x800d4954",
+        "g_SnowPos469": "0x800d4984",
+        "g_SnowPos473": "0x800d49b4",
+        "g_SnowPos474": "0x800d49cc",
+        "g_SnowPos475": "0x800d49e4",
+        "g_SnowPos479": "0x800d4a14",
+        "g_SnowPos480": "0x800d4a2c",
+        "g_SnowPos485": "0x800d4a68",
+        "g_SnowPos489": "0x800d4ab0",
+        "g_SnowPos490": "0x800d4ae0",
+        "g_SnowPos501": "0x800d4af8",
+        "g_SnowPos557": "0x800d4d34",
+        "g_SnowPos558": "0x800d4d58",
+        "g_SnowPos559": "0x800d4d70",
+        "g_SnowPos560": "0x800d4d94",
+        "g_SnowPos561": "0x800d4dac",
+        "g_SnowRider": "0x800dcf18",
+        "g_SnowRock": "0x800d3c44",
+        "g_SnowSmallTree": "0x800d3bfc",
+        "g_SnowTotalScore": "0x80102842",
+        "g_SnowTree": "0x800d3bb4"
+      }
+    },
+    "src/retail/snobo/sections_end.c": {
+      "size": 11944,
+      "addresses": {
+        ".text": "0x800b85ac",
+        "SnoboPlayChannelSfx": "0x800a1308",
+        "SnowSpawnBoulder": "0x800a916c",
+        "SnowSpawnFlagRow": "0x800acf90",
+        "SnowSpawnIcicle": "0x800a8c64",
+        "SnowSpawnSnowball": "0x800a8fd0",
+        "g_SnowCurSec": "0x801028bc",
+        "g_SnowEffectCount": "0x80100d90",
+        "g_SnowEffects": "0x800ffc10",
+        "g_SnowGoalTimer": "0x80102868",
+        "g_SnowMoogle": "0x800d3adc",
+        "g_SnowPillar": "0x800d3c8c",
+        "g_SnowPos115": "0x800d411c",
+        "g_SnowPos15": "0x800d3fd8",
+        "g_SnowPos277": "0x800d42a8",
+        "g_SnowPos317": "0x800d42d8",
+        "g_SnowPos318": "0x800d42e4",
+        "g_SnowPos319": "0x800d42fc",
+        "g_SnowPos320": "0x800d4314",
+        "g_SnowPos321": "0x800d432c",
+        "g_SnowPos322": "0x800d4344",
+        "g_SnowPos323": "0x800d435c",
+        "g_SnowPos324": "0x800d4374",
+        "g_SnowPos325": "0x800d4380",
+        "g_SnowPos330": "0x800d43d4",
+        "g_SnowPos332": "0x800d4404",
+        "g_SnowPos333": "0x800d441c",
+        "g_SnowPos334": "0x800d4428",
+        "g_SnowPos335": "0x800d4440",
+        "g_SnowPos336": "0x800d4458",
+        "g_SnowPos337": "0x800d4470",
+        "g_SnowPos371": "0x800d45e0",
+        "g_SnowPos373": "0x800d45ec",
+        "g_SnowPos375": "0x800d4614",
+        "g_SnowPos377": "0x800d463c",
+        "g_SnowPos379": "0x800d4648",
+        "g_SnowPos381": "0x800d468c",
+        "g_SnowPos385": "0x800d46e8",
+        "g_SnowPos387": "0x800d46f4",
+        "g_SnowPos389": "0x800d4700",
+        "g_SnowPos391": "0x800d470c",
+        "g_SnowPos468": "0x800d496c",
+        "g_SnowPos470": "0x800d499c",
+        "g_SnowPos477": "0x800d49fc",
+        "g_SnowPos478": "0x800d4a08",
+        "g_SnowPos483": "0x800d4a44",
+        "g_SnowPos484": "0x800d4a5c",
+        "g_SnowPos486": "0x800d4a8c",
+        "g_SnowPos487": "0x800d4a98",
+        "g_SnowPos488": "0x800d4aa4",
+        "g_SnowPos50": "0x800d408c",
+        "g_SnowPos519": "0x800d4b04",
+        "g_SnowPos520": "0x800d4b34",
+        "g_SnowPos525": "0x800d4b54",
+        "g_SnowPos526": "0x800d4b84",
+        "g_SnowPos527": "0x800d4ba4",
+        "g_SnowPos528": "0x800d4bc4",
+        "g_SnowPos529": "0x800d4c04",
+        "g_SnowPos530": "0x800d4c34",
+        "g_SnowPos531": "0x800d4c54",
+        "g_SnowPos532": "0x800d4c74",
+        "g_SnowPos533": "0x800d4c94",
+        "g_SnowPos534": "0x800d4cb4",
+        "g_SnowPos535": "0x800d4cd4",
+        "g_SnowPos536": "0x800d4d14",
+        "g_SnowPos61": "0x800d40b0",
+        "g_SnowPos63": "0x800d40bc",
+        "g_SnowRider": "0x800dcf18",
+        "g_SnowSign": "0x800d3b24",
+        "g_SnowSnowman": "0x800d3b6c",
+        "g_SnowSpeed": "0x800dcf50",
+        "g_SnowWallHeight": "0x800d4ac8"
       }
     },
     "src/retail/snobo/seg_events.c": {
@@ -3597,6 +3878,16 @@
         "g_SnowSinCos": "0x8004bb64",
         "g_SnowTriggerPending": "0x80101110",
         "g_SnowTurnCount": "0x8010286c"
+      }
+    },
+    "src/retail/snobo/split_tree.c": {
+      "size": 364,
+      "addresses": {
+        ".text": "0x800a7c78",
+        "ApplyMatrixLV": "0x8003aa50",
+        "g_SnoboSinCosTable": "0x8004bb64",
+        "g_SnowEffectCount": "0x80100d90",
+        "g_SnowEffects": "0x800ffc10"
       }
     },
     "src/retail/snobo/spray.c": {
@@ -3825,6 +4116,21 @@
         "g_SnoboPrimPtr": "0x801053d4"
       }
     },
+    "src/retail/snobo2/flyers.c": {
+      "size": 1724,
+      "addresses": {
+        ".text": "0x800b3448",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_SnowCirclerInit": "0x800e0178",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowHovererInit": "0x800e01c0",
+        "g_SnowSectionOrigins": "0x800c5adc",
+        "rcos": "0x80039a0c",
+        "rsin": "0x80039940"
+      }
+    },
     "src/retail/snobo2/frame.c": {
       "size": 180,
       "addresses": {
@@ -3840,6 +4146,20 @@
         "g_SnowFrameIdx": "0x800e1998",
         "g_SnowOT": "0x800ff998",
         "g_SnowPrimCount": "0x801039d4"
+      }
+    },
+    "src/retail/snobo2/hopper.c": {
+      "size": 1376,
+      "addresses": {
+        ".text": "0x800b1a24",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "SnowPropFallen": "0x800b4418",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_SnowBalloonInit": "0x800dff2c",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowHopperInit": "0x800dfee4",
+        "g_SnowSectionOrigins": "0x800c5adc"
       }
     },
     "src/retail/snobo2/idle.c": {
@@ -3884,6 +4204,21 @@
       "size": 124,
       "addresses": {
         ".text": "0x800ab4b0"
+      }
+    },
+    "src/retail/snobo2/moogle.c": {
+      "size": 540,
+      "addresses": {
+        ".text": "0x800adee4",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "SnowPropFallen": "0x800b4418",
+        "SnowPropSway": "0x800ae188",
+        "SnowPropWobble": "0x800ae100",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowMoogleInit": "0x800dfb28",
+        "g_SnowSectionOrigins": "0x800c5adc"
       }
     },
     "src/retail/snobo2/motion.c": {
@@ -3965,6 +4300,25 @@
         "g_SnowScriptData": "0x80103ea4"
       }
     },
+    "src/retail/snobo2/post.c": {
+      "size": 1536,
+      "addresses": {
+        ".text": "0x800b2dc0",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "SnowPropFadeOut": "0x800b33c0",
+        "SnowPropFallen": "0x800b4418",
+        "SquareRoot0": "0x80039e28",
+        "g_SnoboTrackYaw": "0x801053fc",
+        "g_Snow2CurSection": "0x80106a78",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowIcicleInit": "0x800e0130",
+        "g_SnowPostInit": "0x800e00e8",
+        "g_SnowRider": "0x800ddeb4",
+        "g_SnowSectionOrigins": "0x800c5adc"
+      }
+    },
     "src/retail/snobo2/prop_bounce.c": {
       "size": 144,
       "addresses": {
@@ -3976,6 +4330,12 @@
       "addresses": {
         ".text": "0x800b33c0",
         "SnowPlaySfx": "0x800a1c4c"
+      }
+    },
+    "src/retail/snobo2/prop_fallen.c": {
+      "size": 76,
+      "addresses": {
+        ".text": "0x800b4418"
       }
     },
     "src/retail/snobo2/prop_float.c": {
@@ -4001,11 +4361,54 @@
         "rsin": "0x80039940"
       }
     },
+    "src/retail/snobo2/racers.c": {
+      "size": 7152,
+      "addresses": {
+        ".text": "0x800ae1dc",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "SnowPropFallen": "0x800b4418",
+        "g_Snow2CurSection": "0x80106a78",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_SnowBoarderAcrossInit": "0x800dfc50",
+        "g_SnowBoarderInit": "0x800dfce0",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowLostBoardInit": "0x800dfc98",
+        "g_SnowRider": "0x800ddeb4",
+        "g_SnowSectionOrigins": "0x800c5adc",
+        "g_SnowSkierAcrossInit": "0x800dfb70",
+        "g_SnowSkierInit": "0x800dfc08",
+        "g_SnowStuckSkierInit": "0x800dfbb8",
+        "g_SnowStuckSkierModels": "0x800dfc00",
+        "rcos": "0x80039a0c"
+      }
+    },
     "src/retail/snobo2/record.c": {
       "size": 68,
       "addresses": {
         ".text": "0x800a7ea4",
         "g_SnowScriptData": "0x80103ea4"
+      }
+    },
+    "src/retail/snobo2/roller.c": {
+      "size": 1932,
+      "addresses": {
+        ".text": "0x800b1298",
+        "ApplyMatrix": "0x8003b148",
+        "ApplyMatrixSV": "0x8003b198",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "g_SnoboSinCosTable": "0x8004bb64",
+        "g_Snow2CurSection": "0x80106a78",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_Snow2TriggerId": "0x801053bc",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowRollerInit": "0x800dfe48",
+        "g_SnowRunFrames": "0x800dfed8",
+        "g_SnowRunnerInit": "0x800dfe90",
+        "g_SnowSectionOrigins": "0x800c5adc",
+        "rcos": "0x80039a0c",
+        "rsin": "0x80039940"
       }
     },
     "src/retail/snobo2/script.c": {
@@ -4077,6 +4480,27 @@
         "SnoboSubdivideRow": "0x800a4358"
       }
     },
+    "src/retail/snobo2/signs.c": {
+      "size": 3068,
+      "addresses": {
+        ".text": "0x800b2160",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "SnowDrawBonusRing": "0x800ac7b4",
+        "SnowDrawBonusStars": "0x800ac9c0",
+        "SnowPropFallen": "0x800b4418",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowLeftSignInit": "0x800dff80",
+        "g_SnowModelInit": "0x800e0010",
+        "g_SnowPillarInit": "0x800e0058",
+        "g_SnowRightSignInit": "0x800dffc8",
+        "g_SnowRockInit": "0x800e00a0",
+        "g_SnowSectionOrigins": "0x800c5adc",
+        "g_SnowSparkleInit": "0x800dfa98",
+        "rsin": "0x80039940"
+      }
+    },
     "src/retail/snobo2/slide_sfx.c": {
       "size": 364,
       "addresses": {
@@ -4097,6 +4521,43 @@
         "g_SnowSlots": "0x80103eb4"
       }
     },
+    "src/retail/snobo2/snowman.c": {
+      "size": 1136,
+      "addresses": {
+        ".text": "0x800afdcc",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "SnowPropBounce": "0x800b023c",
+        "SnowPropFallen": "0x800b4418",
+        "SnowSpawnAmbusher": "0x800b02cc",
+        "SnowSpawnHiddenRacer": "0x800b0d40",
+        "SnowSpawnThrownRacer": "0x800b0bf8",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowSectionOrigins": "0x800c5adc",
+        "g_SnowSnowmanInit": "0x800dfd28"
+      }
+    },
+    "src/retail/snobo2/snowman_racers.c": {
+      "size": 4044,
+      "addresses": {
+        ".text": "0x800b02cc",
+        "ApplyMatrix": "0x8003b148",
+        "SnoboPlayChannelSfx": "0x800a1c4c",
+        "SnowBoarderTumble": "0x800af63c",
+        "SnowPropFallen": "0x800b4418",
+        "SnowRunFrame": "0x800b15d8",
+        "g_SnoboSinCosTable": "0x8004bb64",
+        "g_Snow2CurSection": "0x80106a78",
+        "g_SnowAmbusherInit": "0x800dfd70",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowHiddenRacerInit": "0x800dfe00",
+        "g_SnowRider": "0x800ddeb4",
+        "g_SnowThrownRacerInit": "0x800dfdb8",
+        "rand": "0x80042c9c"
+      }
+    },
     "src/retail/snobo2/solid_rect.c": {
       "size": 120,
       "addresses": {
@@ -4112,6 +4573,17 @@
         "AkaoExec": "0x8002daa4",
         "g_AkaoCmd": "0x80099ed0",
         "g_SnowBgmOffset": "0x800b83c8"
+      }
+    },
+    "src/retail/snobo2/spawn_loose.c": {
+      "size": 396,
+      "addresses": {
+        ".text": "0x800adc28",
+        "g_Snow2FinishFlag": "0x801053ec",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowLooseInit": "0x800dfae0",
+        "g_SnowSectionOrigins": "0x800c5adc"
       }
     },
     "src/retail/snobo2/spin.c": {
@@ -6473,6 +6945,23 @@
         "g_SnowCurSec": "0x801028bc"
       }
     },
+    "src/retail/snobo/update_props.c": {
+      "size": 1908,
+      "addresses": {
+        ".text": "0x800b7c9c",
+        "RotMatrixYXZ": "0x8003c0e8",
+        "SnowRestorePosition": "0x800a1814",
+        "SquareRoot0": "0x80039e28",
+        "g_SnoboTmdQueue": "0x80101234",
+        "g_SnoboTmdQueueCount": "0x801029f0",
+        "g_SnowCurSec": "0x801028bc",
+        "g_SnowEffectCount": "0x80100d90",
+        "g_SnowEffects": "0x800ffc10",
+        "g_SnowGoalTimer": "0x80102868",
+        "g_SnowHudActive": "0x80102994",
+        "g_SnowRider": "0x800dcf18"
+      }
+    },
     "src/retail/snobo/update_reverb_mode.c": {
       "size": 160,
       "addresses": {
@@ -6495,6 +6984,23 @@
         "g_Snow2PadState": "0x801053e8",
         "g_Snow2PoseTable": "0x80103ea4",
         "rsin": "0x80039940"
+      }
+    },
+    "src/retail/snobo2/update_props.c": {
+      "size": 2012,
+      "addresses": {
+        ".text": "0x800b3c3c",
+        "RotMatrix": "0x8003be58",
+        "SnowRestorePosition": "0x800a24f8",
+        "SquareRoot0": "0x80039e28",
+        "g_SnoboTmdQueue": "0x80105400",
+        "g_SnoboTmdQueueCount": "0x801053cc",
+        "g_SnowCurSec": "0x80106a78",
+        "g_SnowEffectCount": "0x80105138",
+        "g_SnowEffects": "0x80103fb8",
+        "g_SnowGoalTimer": "0x80106a18",
+        "g_SnowHudActive": "0x80106b98",
+        "g_SnowRider": "0x800ddeb4"
       }
     },
     "src/retail/snobo/prop_walk_bounce.c": {
@@ -11350,6 +11856,157 @@
         }
       ]
     },
+    "src/retail/snobo/prop_blink_out.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800a80b4"
+          },
+          "functions": {
+            "SnowPropIdle": [
+              228,
+              76
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/snobo/prop_falling.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800a89a0",
+            "g_SnowEffectCount": "0x80100d90",
+            "g_SnowEffects": "0x800ffc10",
+            "g_SnowThrown": "0x800d3e0c"
+          },
+          "functions": {
+            "SnowSpawnThrown": [
+              0,
+              312
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800a8b2c",
+            "SnowPropIcicleWait": "0x800b8410",
+            "g_SnowEffectCount": "0x80100d90",
+            "g_SnowEffects": "0x800ffc10",
+            "g_SnowIcicle": "0x800d3e54",
+            "SnoboPlayChannelSfx": "0x800a1308",
+            "SnowPropBallWait": "0x800b84ec",
+            "g_SnowBallSfxFrame": "0x800d3e9c",
+            "g_SnowBallSfxVolume": "0x800d3e9e",
+            "g_SnowCurSec": "0x801028bc",
+            "g_SnowFrameCount": "0x801029f4",
+            "rand": "0x80042c9c",
+            "g_SnowBall": "0x800d3ea4",
+            "g_SnowBallSpeed": "0x800d3eec",
+            "g_SnowBoulder": "0x800d3ef4",
+            "g_SnowBoulderAngle": "0x800d3f6c",
+            "g_SnowBoulderSpeed": "0x800d3f3c"
+          },
+          "functions": {
+            "SnowSpawnIcicle": [
+              312,
+              392
+            ],
+            "SnowPropBallBounce": [
+              704,
+              484
+            ],
+            "SnowSpawnSnowball": [
+              1188,
+              412
+            ],
+            "SnowSpawnBoulder": [
+              1600,
+              404
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/snobo2/sections.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800b4464",
+            "SnowSpawnBalloon": "0x800b1dc4",
+            "g_SnowBalloons3": "0x800e0208",
+            "g_SnowBestScore": "0x80106b3e",
+            "SnowSpawnLeftSign": "0x800b2400",
+            "g_SnowLeftSigns168": "0x800e03dc",
+            "g_SnowLeftSigns169": "0x800e0410"
+          },
+          "functions": {
+            "SnowSection3": [
+              0,
+              68
+            ],
+            "SnowSection168": [
+              2096,
+              96
+            ],
+            "SnowSection169": [
+              2192,
+              96
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/snobo2/sections_end.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800b52f4",
+            "SnowSpawnPillar": "0x800b2a3c",
+            "g_SnowPillars229": "0x800e05d4",
+            "SnowSpawnBalloon": "0x800b1dc4",
+            "SnowSpawnPost": "0x800b2dc0",
+            "SnowStartJumpSfx": "0x800b3b04",
+            "g_Snow2CurSection": "0x80106a78",
+            "g_SnowBalloons242": "0x800e0618",
+            "g_SnowPosts242": "0x800e0624",
+            "g_SnowRider": "0x800ddeb4",
+            "g_SnowBalloons260": "0x800e06c4",
+            "g_SnowPosts260": "0x800e06b4",
+            "SnowSpawnHopper": "0x800b1a24",
+            "SnowSpawnLoose": "0x800adc28",
+            "g_SnowBalloons309": "0x800e0838",
+            "g_SnowHoppers309": "0x800e082c",
+            "g_SnowLooses309": "0x800e0844",
+            "SnowSpawnRightSign": "0x800b2660",
+            "g_SnowBalloons340": "0x800e0948",
+            "g_SnowRightSigns340": "0x800e0934"
+          },
+          "functions": {
+            "SnowSection229": [
+              392,
+              84
+            ],
+            "SnowSection242": [
+              1264,
+              176
+            ],
+            "SnowSection260": [
+              3260,
+              200
+            ],
+            "SnowSection309": [
+              5608,
+              116
+            ],
+            "SnowSection340": [
+              6560,
+              100
+            ]
+          }
+        }
+      ]
+    },
     "reference/ff7-decomp/src/battle/battle.c": {
       "groups": [
         {
@@ -15981,663 +16638,6 @@
             "EndingObjStepToward": [
               12168,
               340
-            ]
-          }
-        }
-      ]
-    },
-    "src/retail/snobo/prop_fall_wait.c": {
-      "size": 412,
-      "addresses": {
-        ".text": "0x800b8410",
-        "SnowPropBallBounce": "0x800a8dec",
-        "SnowPropDropBounce": "0x800a8ad8",
-        "SquareRoot0": "0x80039e28",
-        "g_SnowCurSec": "0x801028bc",
-        "g_SnowRider": "0x800dcf18",
-        "rand": "0x80042c9c"
-      }
-    },
-    "src/retail/snobo/prop_snowman.c": {
-      "size": 676,
-      "addresses": {
-        ".text": "0x800a7654",
-        "SnoboPlayChannelSfx": "0x800a1308",
-        "SnowPropBounce": "0x800a78f8",
-        "SnowPropSnowmanFade": "0x800a7988",
-        "SnowSpawnThrown": "0x800a89a0",
-        "g_SnowEffectCount": "0x80100d90",
-        "g_SnowEffects": "0x800ffc10",
-        "g_SnowRider": "0x800dcf18",
-        "g_SnowRunTime": "0x80102978"
-      }
-    },
-    "src/retail/snobo/prop_tree.c": {
-      "size": 356,
-      "addresses": {
-        ".text": "0x800a79d4",
-        "SnoboPlayChannelSfx": "0x800a1308",
-        "SnowPropTreeFade": "0x800a7bf8",
-        "SnowPropTreeFly": "0x800a7b38",
-        "SnowSplitTree": "0x800a7c78"
-      }
-    },
-    "src/retail/snobo/prop_walk_block.c": {
-      "size": 72,
-      "addresses": {
-        ".text": "0x800a8854",
-        "SnowPropHitAlt": "0x800a84c4",
-        "SnowPropHitBounce": "0x800a83dc"
-      }
-    },
-    "src/retail/snobo/prop_walk_wait.c": {
-      "size": 88,
-      "addresses": {
-        ".text": "0x800a8510",
-        "SnowPropWalkBlock": "0x800a8854",
-        "SnowPropWalkPatrol": "0x800a8568",
-        "g_SnowRider": "0x800dcf18"
-      }
-    },
-    "src/retail/snobo/sections.c": {
-      "size": 33776,
-      "addresses": {
-        ".text": "0x800a94b8",
-        "SnoboPlayChannelSfx": "0x800a1308",
-        "SnowPropHitCheck": "0x800a7144",
-        "SnowPropJumpBob": "0x800a72c0",
-        "SnowSpawnBoulder": "0x800a916c",
-        "g_SnowArch": "0x800d3f80",
-        "g_SnowArchModel": "0x800d3fc8",
-        "g_SnowArchPosA": "0x800ffba4",
-        "g_SnowArchPosB": "0x800ffbb0",
-        "g_SnowBalloon": "0x800d3cd4",
-        "g_SnowBalloonPosA": "0x800ffbbc",
-        "g_SnowBalloonPosB": "0x800ffbc8",
-        "g_SnowBalloonPosC": "0x800ffbd4",
-        "g_SnowBalloonPosD": "0x800ffbe0",
-        "g_SnowCurSec": "0x801028bc",
-        "g_SnowEffectCount": "0x80100d90",
-        "g_SnowEffects": "0x800ffc10",
-        "g_SnowFlagOffsets": "0x800d41a0",
-        "g_SnowFlagPos": "0x800ffc04",
-        "g_SnowFlagShift": "0x800d4200",
-        "g_SnowFlagShiftIndex": "0x800d420a",
-        "g_SnowGoalTimer": "0x80102868",
-        "g_SnowJumper": "0x800d3a94",
-        "g_SnowMoogle": "0x800d3adc",
-        "g_SnowMooglePosA": "0x800ffbec",
-        "g_SnowMooglePosB": "0x800ffbf8",
-        "g_SnowPatrol": "0x800d3dc4",
-        "g_SnowPillar": "0x800d3c8c",
-        "g_SnowPos132": "0x800d4128",
-        "g_SnowPos133": "0x800d4140",
-        "g_SnowPos138": "0x800d414c",
-        "g_SnowPos146": "0x800d4158",
-        "g_SnowPos148": "0x800d4164",
-        "g_SnowPos156": "0x800d4170",
-        "g_SnowPos16": "0x800d3fe4",
-        "g_SnowPos161": "0x800d417c",
-        "g_SnowPos163": "0x800d4194",
-        "g_SnowPos20": "0x800d3ff0",
-        "g_SnowPos236": "0x800d420c",
-        "g_SnowPos239": "0x800d4218",
-        "g_SnowPos243": "0x800d4224",
-        "g_SnowPos248": "0x800d4230",
-        "g_SnowPos252": "0x800d423c",
-        "g_SnowPos256": "0x800d4248",
-        "g_SnowPos26": "0x800d3ffc",
-        "g_SnowPos265": "0x800d4254",
-        "g_SnowPos269": "0x800d4278",
-        "g_SnowPos270": "0x800d4284",
-        "g_SnowPos301": "0x800d42b4",
-        "g_SnowPos31": "0x800d4008",
-        "g_SnowPos316": "0x800d42c0",
-        "g_SnowPos32": "0x800d4020",
-        "g_SnowPos326": "0x800d438c",
-        "g_SnowPos327": "0x800d43a4",
-        "g_SnowPos329": "0x800d43bc",
-        "g_SnowPos331": "0x800d43e0",
-        "g_SnowPos338": "0x800d447c",
-        "g_SnowPos340": "0x800d4494",
-        "g_SnowPos342": "0x800d44ac",
-        "g_SnowPos344": "0x800d44d0",
-        "g_SnowPos346": "0x800d44e8",
-        "g_SnowPos358": "0x800d4500",
-        "g_SnowPos359": "0x800d4520",
-        "g_SnowPos360": "0x800d4540",
-        "g_SnowPos361": "0x800d4560",
-        "g_SnowPos362": "0x800d4580",
-        "g_SnowPos363": "0x800d45a0",
-        "g_SnowPos374": "0x800d45f8",
-        "g_SnowPos376": "0x800d4620",
-        "g_SnowPos380": "0x800d4654",
-        "g_SnowPos383": "0x800d4698",
-        "g_SnowPos384": "0x800d46b0",
-        "g_SnowPos393": "0x800d4718",
-        "g_SnowPos394": "0x800d4730",
-        "g_SnowPos40": "0x800d4044",
-        "g_SnowPos401": "0x800d4768",
-        "g_SnowPos48": "0x800d4068",
-        "g_SnowPos56": "0x800d4098",
-        "g_SnowPos58": "0x800d40a4",
-        "g_SnowPos66": "0x800d40c8",
-        "g_SnowPos73": "0x800d40d4",
-        "g_SnowPos74": "0x800d40e0",
-        "g_SnowPos75": "0x800d40ec",
-        "g_SnowPos76": "0x800d40f8",
-        "g_SnowPos79": "0x800d4104",
-        "g_SnowPos8": "0x800d3fcc",
-        "g_SnowPos85": "0x800d4110",
-        "g_SnowRider": "0x800dcf18",
-        "g_SnowRowFlag": "0x800d3d28",
-        "g_SnowSectionOrigins": "0x800d12dc",
-        "g_SnowSnowman": "0x800d3b6c",
-        "g_SnowTotalScore": "0x80102842",
-        "g_SnowWalker": "0x800d3d70"
-      }
-    },
-    "src/retail/snobo/sections_cliff.c": {
-      "size": 25284,
-      "addresses": {
-        ".text": "0x800b1908",
-        "SnowPropJumpBob": "0x800a72c0",
-        "SnowSpawnSnowball": "0x800a8fd0",
-        "SnowStartJumpSfx": "0x800b18a8",
-        "g_SnowBalloon": "0x800d3cd4",
-        "g_SnowCurSec": "0x801028bc",
-        "g_SnowEffectCount": "0x80100d90",
-        "g_SnowEffects": "0x800ffc10",
-        "g_SnowJumper": "0x800d3a94",
-        "g_SnowMoogle": "0x800d3adc",
-        "g_SnowPos415": "0x800d4774",
-        "g_SnowPos416": "0x800d4780",
-        "g_SnowPos417": "0x800d4798",
-        "g_SnowPos424": "0x800d47bc",
-        "g_SnowPos425": "0x800d47d4",
-        "g_SnowPos426": "0x800d47e0",
-        "g_SnowPos427": "0x800d47f8",
-        "g_SnowPos428": "0x800d481c",
-        "g_SnowPos429": "0x800d4834",
-        "g_SnowPos430": "0x800d4858",
-        "g_SnowPos431": "0x800d4870",
-        "g_SnowPos432": "0x800d4894",
-        "g_SnowPos439": "0x800d48c4",
-        "g_SnowPos440": "0x800d48d0",
-        "g_SnowPos441": "0x800d48e8",
-        "g_SnowPos442": "0x800d4924",
-        "g_SnowPos465": "0x800d493c",
-        "g_SnowPos467": "0x800d4954",
-        "g_SnowPos469": "0x800d4984",
-        "g_SnowPos473": "0x800d49b4",
-        "g_SnowPos474": "0x800d49cc",
-        "g_SnowPos475": "0x800d49e4",
-        "g_SnowPos479": "0x800d4a14",
-        "g_SnowPos480": "0x800d4a2c",
-        "g_SnowPos485": "0x800d4a68",
-        "g_SnowPos489": "0x800d4ab0",
-        "g_SnowPos490": "0x800d4ae0",
-        "g_SnowPos501": "0x800d4af8",
-        "g_SnowPos557": "0x800d4d34",
-        "g_SnowPos558": "0x800d4d58",
-        "g_SnowPos559": "0x800d4d70",
-        "g_SnowPos560": "0x800d4d94",
-        "g_SnowPos561": "0x800d4dac",
-        "g_SnowRider": "0x800dcf18",
-        "g_SnowRock": "0x800d3c44",
-        "g_SnowSmallTree": "0x800d3bfc",
-        "g_SnowTotalScore": "0x80102842",
-        "g_SnowTree": "0x800d3bb4"
-      }
-    },
-    "src/retail/snobo/sections_end.c": {
-      "size": 11944,
-      "addresses": {
-        ".text": "0x800b85ac",
-        "SnoboPlayChannelSfx": "0x800a1308",
-        "SnowSpawnBoulder": "0x800a916c",
-        "SnowSpawnFlagRow": "0x800acf90",
-        "SnowSpawnIcicle": "0x800a8c64",
-        "SnowSpawnSnowball": "0x800a8fd0",
-        "g_SnowCurSec": "0x801028bc",
-        "g_SnowEffectCount": "0x80100d90",
-        "g_SnowEffects": "0x800ffc10",
-        "g_SnowGoalTimer": "0x80102868",
-        "g_SnowMoogle": "0x800d3adc",
-        "g_SnowPillar": "0x800d3c8c",
-        "g_SnowPos115": "0x800d411c",
-        "g_SnowPos15": "0x800d3fd8",
-        "g_SnowPos277": "0x800d42a8",
-        "g_SnowPos317": "0x800d42d8",
-        "g_SnowPos318": "0x800d42e4",
-        "g_SnowPos319": "0x800d42fc",
-        "g_SnowPos320": "0x800d4314",
-        "g_SnowPos321": "0x800d432c",
-        "g_SnowPos322": "0x800d4344",
-        "g_SnowPos323": "0x800d435c",
-        "g_SnowPos324": "0x800d4374",
-        "g_SnowPos325": "0x800d4380",
-        "g_SnowPos330": "0x800d43d4",
-        "g_SnowPos332": "0x800d4404",
-        "g_SnowPos333": "0x800d441c",
-        "g_SnowPos334": "0x800d4428",
-        "g_SnowPos335": "0x800d4440",
-        "g_SnowPos336": "0x800d4458",
-        "g_SnowPos337": "0x800d4470",
-        "g_SnowPos371": "0x800d45e0",
-        "g_SnowPos373": "0x800d45ec",
-        "g_SnowPos375": "0x800d4614",
-        "g_SnowPos377": "0x800d463c",
-        "g_SnowPos379": "0x800d4648",
-        "g_SnowPos381": "0x800d468c",
-        "g_SnowPos385": "0x800d46e8",
-        "g_SnowPos387": "0x800d46f4",
-        "g_SnowPos389": "0x800d4700",
-        "g_SnowPos391": "0x800d470c",
-        "g_SnowPos468": "0x800d496c",
-        "g_SnowPos470": "0x800d499c",
-        "g_SnowPos477": "0x800d49fc",
-        "g_SnowPos478": "0x800d4a08",
-        "g_SnowPos483": "0x800d4a44",
-        "g_SnowPos484": "0x800d4a5c",
-        "g_SnowPos486": "0x800d4a8c",
-        "g_SnowPos487": "0x800d4a98",
-        "g_SnowPos488": "0x800d4aa4",
-        "g_SnowPos50": "0x800d408c",
-        "g_SnowPos519": "0x800d4b04",
-        "g_SnowPos520": "0x800d4b34",
-        "g_SnowPos525": "0x800d4b54",
-        "g_SnowPos526": "0x800d4b84",
-        "g_SnowPos527": "0x800d4ba4",
-        "g_SnowPos528": "0x800d4bc4",
-        "g_SnowPos529": "0x800d4c04",
-        "g_SnowPos530": "0x800d4c34",
-        "g_SnowPos531": "0x800d4c54",
-        "g_SnowPos532": "0x800d4c74",
-        "g_SnowPos533": "0x800d4c94",
-        "g_SnowPos534": "0x800d4cb4",
-        "g_SnowPos535": "0x800d4cd4",
-        "g_SnowPos536": "0x800d4d14",
-        "g_SnowPos61": "0x800d40b0",
-        "g_SnowPos63": "0x800d40bc",
-        "g_SnowRider": "0x800dcf18",
-        "g_SnowSign": "0x800d3b24",
-        "g_SnowSnowman": "0x800d3b6c",
-        "g_SnowSpeed": "0x800dcf50",
-        "g_SnowWallHeight": "0x800d4ac8"
-      }
-    },
-    "src/retail/snobo/split_tree.c": {
-      "size": 364,
-      "addresses": {
-        ".text": "0x800a7c78",
-        "ApplyMatrixLV": "0x8003aa50",
-        "g_SnoboSinCosTable": "0x8004bb64",
-        "g_SnowEffectCount": "0x80100d90",
-        "g_SnowEffects": "0x800ffc10"
-      }
-    },
-    "src/retail/snobo2/flyers.c": {
-      "size": 1724,
-      "addresses": {
-        ".text": "0x800b3448",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_SnowCirclerInit": "0x800e0178",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowHovererInit": "0x800e01c0",
-        "g_SnowSectionOrigins": "0x800c5adc",
-        "rcos": "0x80039a0c",
-        "rsin": "0x80039940"
-      }
-    },
-    "src/retail/snobo2/hopper.c": {
-      "size": 1376,
-      "addresses": {
-        ".text": "0x800b1a24",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "SnowPropFallen": "0x800b4418",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_SnowBalloonInit": "0x800dff2c",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowHopperInit": "0x800dfee4",
-        "g_SnowSectionOrigins": "0x800c5adc"
-      }
-    },
-    "src/retail/snobo2/moogle.c": {
-      "size": 540,
-      "addresses": {
-        ".text": "0x800adee4",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "SnowPropFallen": "0x800b4418",
-        "SnowPropSway": "0x800ae188",
-        "SnowPropWobble": "0x800ae100",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowMoogleInit": "0x800dfb28",
-        "g_SnowSectionOrigins": "0x800c5adc"
-      }
-    },
-    "src/retail/snobo2/post.c": {
-      "size": 1536,
-      "addresses": {
-        ".text": "0x800b2dc0",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "SnowPropFadeOut": "0x800b33c0",
-        "SnowPropFallen": "0x800b4418",
-        "SquareRoot0": "0x80039e28",
-        "g_SnoboTrackYaw": "0x801053fc",
-        "g_Snow2CurSection": "0x80106a78",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowIcicleInit": "0x800e0130",
-        "g_SnowPostInit": "0x800e00e8",
-        "g_SnowRider": "0x800ddeb4",
-        "g_SnowSectionOrigins": "0x800c5adc"
-      }
-    },
-    "src/retail/snobo2/prop_fallen.c": {
-      "size": 76,
-      "addresses": {
-        ".text": "0x800b4418"
-      }
-    },
-    "src/retail/snobo2/racers.c": {
-      "size": 7152,
-      "addresses": {
-        ".text": "0x800ae1dc",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "SnowPropFallen": "0x800b4418",
-        "g_Snow2CurSection": "0x80106a78",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_SnowBoarderAcrossInit": "0x800dfc50",
-        "g_SnowBoarderInit": "0x800dfce0",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowLostBoardInit": "0x800dfc98",
-        "g_SnowRider": "0x800ddeb4",
-        "g_SnowSectionOrigins": "0x800c5adc",
-        "g_SnowSkierAcrossInit": "0x800dfb70",
-        "g_SnowSkierInit": "0x800dfc08",
-        "g_SnowStuckSkierInit": "0x800dfbb8",
-        "g_SnowStuckSkierModels": "0x800dfc00",
-        "rcos": "0x80039a0c"
-      }
-    },
-    "src/retail/snobo2/roller.c": {
-      "size": 1932,
-      "addresses": {
-        ".text": "0x800b1298",
-        "ApplyMatrix": "0x8003b148",
-        "ApplyMatrixSV": "0x8003b198",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "g_SnoboSinCosTable": "0x8004bb64",
-        "g_Snow2CurSection": "0x80106a78",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_Snow2TriggerId": "0x801053bc",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowRollerInit": "0x800dfe48",
-        "g_SnowRunFrames": "0x800dfed8",
-        "g_SnowRunnerInit": "0x800dfe90",
-        "g_SnowSectionOrigins": "0x800c5adc",
-        "rcos": "0x80039a0c",
-        "rsin": "0x80039940"
-      }
-    },
-    "src/retail/snobo2/signs.c": {
-      "size": 3068,
-      "addresses": {
-        ".text": "0x800b2160",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "SnowDrawBonusRing": "0x800ac7b4",
-        "SnowDrawBonusStars": "0x800ac9c0",
-        "SnowPropFallen": "0x800b4418",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowLeftSignInit": "0x800dff80",
-        "g_SnowModelInit": "0x800e0010",
-        "g_SnowPillarInit": "0x800e0058",
-        "g_SnowRightSignInit": "0x800dffc8",
-        "g_SnowRockInit": "0x800e00a0",
-        "g_SnowSectionOrigins": "0x800c5adc",
-        "g_SnowSparkleInit": "0x800dfa98",
-        "rsin": "0x80039940"
-      }
-    },
-    "src/retail/snobo2/snowman.c": {
-      "size": 1136,
-      "addresses": {
-        ".text": "0x800afdcc",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "SnowPropBounce": "0x800b023c",
-        "SnowPropFallen": "0x800b4418",
-        "SnowSpawnAmbusher": "0x800b02cc",
-        "SnowSpawnHiddenRacer": "0x800b0d40",
-        "SnowSpawnThrownRacer": "0x800b0bf8",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowSectionOrigins": "0x800c5adc",
-        "g_SnowSnowmanInit": "0x800dfd28"
-      }
-    },
-    "src/retail/snobo2/snowman_racers.c": {
-      "size": 4044,
-      "addresses": {
-        ".text": "0x800b02cc",
-        "ApplyMatrix": "0x8003b148",
-        "SnoboPlayChannelSfx": "0x800a1c4c",
-        "SnowBoarderTumble": "0x800af63c",
-        "SnowPropFallen": "0x800b4418",
-        "SnowRunFrame": "0x800b15d8",
-        "g_SnoboSinCosTable": "0x8004bb64",
-        "g_Snow2CurSection": "0x80106a78",
-        "g_SnowAmbusherInit": "0x800dfd70",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowHiddenRacerInit": "0x800dfe00",
-        "g_SnowRider": "0x800ddeb4",
-        "g_SnowThrownRacerInit": "0x800dfdb8",
-        "rand": "0x80042c9c"
-      }
-    },
-    "src/retail/snobo2/spawn_loose.c": {
-      "size": 396,
-      "addresses": {
-        ".text": "0x800adc28",
-        "g_Snow2FinishFlag": "0x801053ec",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowLooseInit": "0x800dfae0",
-        "g_SnowSectionOrigins": "0x800c5adc"
-      }
-    },
-    "src/retail/snobo/update_props.c": {
-      "size": 1908,
-      "addresses": {
-        ".text": "0x800b7c9c",
-        "RotMatrixYXZ": "0x8003c0e8",
-        "SnowRestorePosition": "0x800a1814",
-        "SquareRoot0": "0x80039e28",
-        "g_SnoboTmdQueue": "0x80101234",
-        "g_SnoboTmdQueueCount": "0x801029f0",
-        "g_SnowCurSec": "0x801028bc",
-        "g_SnowEffectCount": "0x80100d90",
-        "g_SnowEffects": "0x800ffc10",
-        "g_SnowGoalTimer": "0x80102868",
-        "g_SnowHudActive": "0x80102994",
-        "g_SnowRider": "0x800dcf18"
-      }
-    },
-    "src/retail/snobo2/update_props.c": {
-      "size": 2012,
-      "addresses": {
-        ".text": "0x800b3c3c",
-        "RotMatrix": "0x8003be58",
-        "SnowRestorePosition": "0x800a24f8",
-        "SquareRoot0": "0x80039e28",
-        "g_SnoboTmdQueue": "0x80105400",
-        "g_SnoboTmdQueueCount": "0x801053cc",
-        "g_SnowCurSec": "0x80106a78",
-        "g_SnowEffectCount": "0x80105138",
-        "g_SnowEffects": "0x80103fb8",
-        "g_SnowGoalTimer": "0x80106a18",
-        "g_SnowHudActive": "0x80106b98",
-        "g_SnowRider": "0x800ddeb4"
-      }
-    },
-    "src/retail/snobo/prop_blink_out.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x800a80b4"
-          },
-          "functions": {
-            "SnowPropIdle": [
-              228,
-              76
-            ]
-          }
-        }
-      ]
-    },
-    "src/retail/snobo/prop_falling.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x800a89a0",
-            "g_SnowEffectCount": "0x80100d90",
-            "g_SnowEffects": "0x800ffc10",
-            "g_SnowThrown": "0x800d3e0c"
-          },
-          "functions": {
-            "SnowSpawnThrown": [
-              0,
-              312
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a8b2c",
-            "SnowPropIcicleWait": "0x800b8410",
-            "g_SnowEffectCount": "0x80100d90",
-            "g_SnowEffects": "0x800ffc10",
-            "g_SnowIcicle": "0x800d3e54",
-            "SnoboPlayChannelSfx": "0x800a1308",
-            "SnowPropBallWait": "0x800b84ec",
-            "g_SnowBallSfxFrame": "0x800d3e9c",
-            "g_SnowBallSfxVolume": "0x800d3e9e",
-            "g_SnowCurSec": "0x801028bc",
-            "g_SnowFrameCount": "0x801029f4",
-            "rand": "0x80042c9c",
-            "g_SnowBall": "0x800d3ea4",
-            "g_SnowBallSpeed": "0x800d3eec",
-            "g_SnowBoulder": "0x800d3ef4",
-            "g_SnowBoulderAngle": "0x800d3f6c",
-            "g_SnowBoulderSpeed": "0x800d3f3c"
-          },
-          "functions": {
-            "SnowSpawnIcicle": [
-              312,
-              392
-            ],
-            "SnowPropBallBounce": [
-              704,
-              484
-            ],
-            "SnowSpawnSnowball": [
-              1188,
-              412
-            ],
-            "SnowSpawnBoulder": [
-              1600,
-              404
-            ]
-          }
-        }
-      ]
-    },
-    "src/retail/snobo2/sections.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x800b4464",
-            "SnowSpawnBalloon": "0x800b1dc4",
-            "g_SnowBalloons3": "0x800e0208",
-            "g_SnowBestScore": "0x80106b3e",
-            "SnowSpawnLeftSign": "0x800b2400",
-            "g_SnowLeftSigns168": "0x800e03dc",
-            "g_SnowLeftSigns169": "0x800e0410"
-          },
-          "functions": {
-            "SnowSection3": [
-              0,
-              68
-            ],
-            "SnowSection168": [
-              2096,
-              96
-            ],
-            "SnowSection169": [
-              2192,
-              96
-            ]
-          }
-        }
-      ]
-    },
-    "src/retail/snobo2/sections_end.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x800b52f4",
-            "SnowSpawnPillar": "0x800b2a3c",
-            "g_SnowPillars229": "0x800e05d4",
-            "SnowSpawnBalloon": "0x800b1dc4",
-            "SnowSpawnPost": "0x800b2dc0",
-            "SnowStartJumpSfx": "0x800b3b04",
-            "g_Snow2CurSection": "0x80106a78",
-            "g_SnowBalloons242": "0x800e0618",
-            "g_SnowPosts242": "0x800e0624",
-            "g_SnowRider": "0x800ddeb4",
-            "g_SnowBalloons260": "0x800e06c4",
-            "g_SnowPosts260": "0x800e06b4",
-            "SnowSpawnHopper": "0x800b1a24",
-            "SnowSpawnLoose": "0x800adc28",
-            "g_SnowBalloons309": "0x800e0838",
-            "g_SnowHoppers309": "0x800e082c",
-            "g_SnowLooses309": "0x800e0844",
-            "SnowSpawnRightSign": "0x800b2660",
-            "g_SnowBalloons340": "0x800e0948",
-            "g_SnowRightSigns340": "0x800e0934"
-          },
-          "functions": {
-            "SnowSection229": [
-              392,
-              84
-            ],
-            "SnowSection242": [
-              1264,
-              176
-            ],
-            "SnowSection260": [
-              3260,
-              200
-            ],
-            "SnowSection309": [
-              5608,
-              116
-            ],
-            "SnowSection340": [
-              6560,
-              100
             ]
           }
         }
@@ -22391,6 +22391,58 @@
         "addresses": {
           ".text": "0x801b3218"
         }
+      },
+      "hades_circle_proj": {
+        "size": 548,
+        "addresses": {
+          ".text": "0x801b3354",
+          "g_MagicCircleSxy": "0x801f76d0",
+          "g_MagicCircleVerts": "0x801f74d0"
+        }
+      },
+      "hades_ring_init": {
+        "size": 120,
+        "addresses": {
+          ".text": "0x801b3578",
+          "g_MagicRingBufs": "0x801f1250"
+        }
+      },
+      "hades_models": {
+        "size": 632,
+        "addresses": {
+          ".text": "0x801b3664",
+          "MagicDrawCauldronModel": "0x801b0b90",
+          "MagicDrawFogModel": "0x801b140c",
+          "g_MagicCauldronModel": "0x801dcd98",
+          "g_MagicFogMat": "0x801f0c80",
+          "g_MagicFogModel": "0x801dc62c"
+        }
+      },
+      "hades_spawn_bolts": {
+        "size": 336,
+        "addresses": {
+          ".text": "0x801b4cac",
+          "MagicUpdateBolt": "0x801b4798",
+          "g_MagicBoltFrames": "0x801f1004"
+        }
+      },
+      "hades_spawn_waves": {
+        "size": 288,
+        "addresses": {
+          ".text": "0x801b51f0",
+          "MagicUpdateWave": "0x801b4dfc",
+          "g_MagicRingBufs": "0x801f1250",
+          "g_MagicWaveFrames": "0x801f102c"
+        }
+      },
+      "hades_spawn_mist": {
+        "size": 284,
+        "addresses": {
+          ".text": "0x801b5b00",
+          "MagicUpdateMistA": "0x801b5790",
+          "MagicUpdateMistB": "0x801b5310",
+          "g_MagicMistParticles": "0x801f1240"
+        }
       }
     },
     "magic_hado": {
@@ -25128,6 +25180,65 @@
           "MagicSetSpriteMatrix": "0x801b0070",
           "g_MagicEmber": "0x801ec934",
           "g_MagicEmberFrames": "0x801c8f70"
+        }
+      },
+      "knights_bone_pos": {
+        "size": 216,
+        "addresses": {
+          ".text": "0x801b018c",
+          "g_MagicPlace": "0x801ee9ac"
+        }
+      },
+      "knights_orb": {
+        "size": 244,
+        "addresses": {
+          ".text": "0x801b4b04",
+          "MagicUpdateKnightOrb": "0x801b4694",
+          "g_MagicKnightOrbs": "0x801fa748"
+        }
+      },
+      "knights_spawn_model": {
+        "size": 100,
+        "addresses": {
+          ".text": "0x801b5670",
+          "MagicDrawKnightModel": "0x801b4e78"
+        }
+      },
+      "knights_step_skeleton": {
+        "size": 88,
+        "addresses": {
+          ".text": "0x801b5b24"
+        }
+      },
+      "knights_impact_sparks": {
+        "size": 524,
+        "addresses": {
+          ".text": "0x801b603c",
+          "MagicGetBoneLocalPos": "0x801b018c",
+          "MagicUpdateImpactSpark": "0x801b5f0c",
+          "g_MagicTargets": "0x801ee9cc"
+        }
+      },
+      "knights_ramp": {
+        "size": 212,
+        "addresses": {
+          ".text": "0x801b6248",
+          "MagicGetBoneWorldPos": "0x801b0264",
+          "MagicSpawnImpactSparks": "0x801b603c"
+        }
+      },
+      "knights_slash_ring": {
+        "size": 992,
+        "addresses": {
+          ".text": "0x801b63e4",
+          "MagicEaseZero": "0x801b1e7c",
+          "MagicGetBoneLocalPos": "0x801b018c",
+          "g_MagicRingDescA": "0x801ec954",
+          "g_MagicRingRender": "0x801ec940",
+          "g_MagicRingWork": "0x801ec950",
+          "g_MagicTargetPos": "0x801ee9d8",
+          "g_MagicTargets": "0x801ee9cc",
+          "g_MagicView": "0x801ee9ac"
         }
       }
     },
@@ -31760,6 +31871,96 @@
           "g_MagicHitBurstA": "0x801f3b74",
           "g_MagicHitBurstB": "0x801f3b80",
           "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_shockwave": {
+        "size": 1016,
+        "addresses": {
+          ".text": "0x801b2b10",
+          "g_MagicPrimBuffer": "0x801f3d50",
+          "g_MagicShockwaveModel": "0x801ca730"
+        }
+      },
+      "tifa_rings": {
+        "size": 1008,
+        "addresses": {
+          ".text": "0x801b6ea4",
+          "g_MagicPrimBuffer": "0x801f3d50",
+          "g_MagicRingModelA": "0x801cb46c",
+          "g_MagicRingModelB": "0x801cb0d8"
+        }
+      },
+      "tifa_meteor_rock": {
+        "size": 736,
+        "addresses": {
+          ".text": "0x801b7294",
+          "MagicDrawG3Model": "0x801b0750",
+          "g_MagicCaster": "0x801f3d5c",
+          "g_MagicPrimBuffer": "0x801f3d50",
+          "g_MagicRockFrames": "0x801f3b00",
+          "g_MagicRockModel": "0x801bd138"
+        }
+      },
+      "tifa_waterkick": {
+        "size": 1112,
+        "addresses": {
+          ".text": "0x801b7f28",
+          "g_MagicPrimBuffer": "0x801f3d50",
+          "g_MagicWaterModelA": "0x801cad44",
+          "g_MagicWaterModelB": "0x801c76ec"
+        }
+      },
+      "tifa_dolphin": {
+        "size": 940,
+        "addresses": {
+          ".text": "0x801b8380",
+          "MagicAxisRotation": "0x801b026c",
+          "MagicVectorAngle": "0x801b0190",
+          "g_MagicDolphinH1": "0x801f534a",
+          "g_MagicDolphinH2": "0x801f5352",
+          "g_MagicDolphinModel": "0x801c8c94",
+          "g_MagicDolphinOrigin": "0x801f5334",
+          "g_MagicDolphinRefDir": "0x801f3bf4",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_debris": {
+        "size": 908,
+        "addresses": {
+          ".text": "0x801badb8",
+          "g_MagicDebrisModels": "0x801f3c04",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_finalheaven": {
+        "size": 1060,
+        "addresses": {
+          ".text": "0x801bb144",
+          "g_MagicHeavenModelA": "0x801cc2b4",
+          "g_MagicHeavenModelB": "0x801cbb20",
+          "g_MagicPrimBuffer": "0x801f3d50"
+        }
+      },
+      "tifa_queue_vram": {
+        "size": 128,
+        "addresses": {
+          ".text": "0x801bccd4",
+          "g_MagicTexture": "0x801d3900"
+        }
+      },
+      "tifa_init": {
+        "size": 148,
+        "addresses": {
+          ".text": "0x801bcd98",
+          "MagicBuildCircle": "0x801b1bec",
+          "MagicBuildCircleTo": "0x801b1cd8",
+          "g_MagicClutData": "0x801f3c90",
+          "g_MagicClutRect": "0x801f3c94",
+          "g_MagicInnerRing": "0x801f5234",
+          "g_MagicOuterRing": "0x801f5134",
+          "g_MagicTexBase": "0x801f3d4c",
+          "g_MagicTexEnd": "0x801f3d48",
+          "g_MagicTexture": "0x801d3900"
         }
       }
     },
