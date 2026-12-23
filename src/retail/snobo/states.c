@@ -2,46 +2,18 @@
 #include <game.h>
 #include <akao.h>
 #include "region.h"
-#include "tile.h"
+#include "run.h"
 #include <libgpu.h>
 
-#define SNOW_SCRATCH ((void*)0x1F800000)
-#define SNOW_PAD_START 0x800
-#define SNOW_PAD_L1 4
-#define SNOW_PAD_CROSS 0x40
-#define SNOW_SEGMENT_GOAL 0x80
 #define SNOW_STATE_START 0x10
 #define SNOW_INTRO_FRAMES 256
 
-typedef struct {
-    /* 0x00 */ s32 timer;
-    /* 0x04 */ s32 level;
-} SnowFade;
-
-typedef struct {
-    s16 values[8];
-} SnowCamPreset;
-
-extern SnowFade g_SnowFade;
 #ifdef SNOW_PAL
 extern u8 g_SnowFinishDone;
 #endif
-extern u8 g_SnowTimerRunning;
-extern s16 g_SnowPolyIdx;
 extern s16 g_SnowCameraMode;
 extern SVECTOR g_SnowIntroView;
-extern SnowCamPreset g_SnowCamPreset;
-extern SnowCamPreset g_SnowDefaultCamPreset;
-extern void (*g_SnowMainFunc)(void);
 
-void SnowDrawFade(s32 level, u_long* ot);
-void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
-void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
-void SnowCalcCameraFixed(void* work);
-void SnowPlaceGoalCamera(void* work);
-void SnowDrawCourse(u8 flat, s32 behind, s16 count);
-void SnowDrawRider(SVECTOR* position, void* work, s32 shadow, s32 ghost);
-void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
 void SnowCheckGoal(void);
 void SnowStepRun(s32 move, s32 draw);
 
@@ -72,12 +44,12 @@ void SnowMainNext(void) {
         SnowDrawFade(0x100 - time * 2, g_SnowOt);
     }
     if (time < SNOW_INTRO_FRAMES) {
-        g_SnowCamPreset.values[0] = ((time * 0x60) >> 8) - 0x20;
-        g_SnowCamPreset.values[1] = 0x1000 - ((time * 0x800) >> 8);
-        g_SnowCamPreset.values[2] = 0;
-        g_SnowCamPreset.values[4] = 0;
-        g_SnowCamPreset.values[5] = ((time * 0x40) >> 8) + 0x40;
-        g_SnowCamPreset.values[6] = ((time * 0xE0) >> 8) + 0x60;
+        g_SnowCamPreset.rot.vx = ((time * 0x60) >> 8) - 0x20;
+        g_SnowCamPreset.rot.vy = 0x1000 - ((time * 0x800) >> 8);
+        g_SnowCamPreset.rot.vz = 0;
+        g_SnowCamPreset.offset.vx = 0;
+        g_SnowCamPreset.offset.vy = ((time * 0x40) >> 8) + 0x40;
+        g_SnowCamPreset.offset.vz = ((time * 0xE0) >> 8) + 0x60;
     } else {
         g_SnowCamPreset = g_SnowDefaultCamPreset;
     }

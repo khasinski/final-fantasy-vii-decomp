@@ -10,7 +10,6 @@ extern SnowPropInit g_SnowModelInit;
 extern SnowPropInit g_SnowPillarInit;
 extern SnowPropInit g_SnowRockInit;
 
-void SnowPropFallen(SnowProp* prop);
 void SnowDrawBonusRing(s32 frame);
 void SnowDrawBonusStars(s32 frame);
 void SnowBonusRing(SnowProp* prop);

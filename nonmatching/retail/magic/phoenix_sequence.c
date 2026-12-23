@@ -1,4 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
+// phoenix 0x41c0: 8 bytes too long. The original reads the event position through a register; here cse replaces it with
+// the constant address. Inline functions, a switch, loops and separate pointers around the spawns do not change that.
 #include "phoenix.h"
 #include "phoenix_work.h"
 

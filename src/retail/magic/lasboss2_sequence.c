@@ -46,16 +46,20 @@ void MagicDrawPlanet(void);
 // Stars rush towards the camera; four new ones in every frame.
 void MagicDrawStars(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
+#ifndef RETAIL_JP
     s32 ox;
     s32 oy;
+#endif
     s32 p;
     s32 flag;
     TILE_1* tile;
     s32 otz;
     s16 i;
 
+#ifndef RETAIL_JP
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(160, 90);
+#endif
     SetRotMatrix(&g_MagicStarView);
     SetTransMatrix(&g_MagicStarView);
     for (i = 0; i < STAR_COUNT; i++) {
@@ -71,13 +75,19 @@ void MagicDrawStars(void) {
             }
         }
     }
+#ifndef RETAIL_JP
     SetGeomOffset(ox, oy);
+#endif
     if (!g_BattlePaused) {
         for (i = 0; i < 4; i++) {
             MagicAddStar();
         }
         for (i = 0; i < STAR_COUNT; i++) {
             if (g_MagicStars[i].active != 0) {
+#ifdef RETAIL_JP
+                g_MagicStars[i].pos.vx += g_MagicStars[i].velocityX;
+                g_MagicStars[i].pos.vy += g_MagicStars[i].velocityY;
+#endif
                 g_MagicStars[i].pos.vz -= 400;
                 if (++g_MagicStars[i].frame == 30) {
                     g_MagicStars[i].active = 0;

@@ -65,11 +65,38 @@ typedef struct {
 
 extern u16 g_MenuLocationFlags;
 
+#ifdef ITEM_ONE_COLUMN
+#define ITEM_COLUMNS 1
+#define ITEM_PANEL_FRAMES 0
+#define ITEM_CELL(table) CURSOR_ROW(table)
+#define ITEM_CURSOR_X(table) 169
+#else
+#define ITEM_COLUMNS 2
+#define ITEM_CELL(table) CURSOR_CELL(table)
+#define ITEM_CURSOR_X(table) ((table).column * 166 + 3)
+#define ITEM_PANEL_FRAMES 10
+#define TAB_LABEL_SIZE 8
+#define TAB_WIDTH 56
+#define LIMIT_TEXT_SIZE 40
+#endif
+#define ITEM_ROWS (MAX_INVENTORY_COUNT / ITEM_COLUMNS)
+
 typedef s32 (*SortCmp)(s32 a, s32 b, u16** items);
 typedef void (*SortSwap)(s32 a, s32 b, u16** items);
 
+#ifdef ITEM_ONE_COLUMN
+extern u8 g_LimitManualText[25][LIMIT_TEXT_SIZE];
+extern u16 g_ItemNameSortKeys[320];
+extern u8 g_MateriaPriority[92];
+extern u8 g_CoinTextureTim[];
+extern u8 g_ItemMenuTabLabels[3][TAB_LABEL_SIZE];
+extern u8 g_ItemMenuArrangeLabels[][TAB_LABEL_SIZE];
+extern s32 g_ItemMenuFlag;
+extern MenuRect g_ItemMenuWindows[4];
+extern u8 g_LimitManualOwner[8];
+#else
 // LimitManualText of each manual, then Cait Sith's answer
-u8 g_LimitManualText[25][40] = {
+u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
     _S("そうか！　わかったぞ。"),
     _S("良くわからないな……"),
     _S("興味ないな。"),
@@ -122,12 +149,12 @@ u8 g_MateriaPriority[92] = {
 u8 g_CoinTextureTim[] = {
 #include "itemmenu/CoinTextureTim.inc"
 };
-u8 g_ItemMenuTabLabels[3][8] = {
+u8 g_ItemMenuTabLabels[3][TAB_LABEL_SIZE] = {
     _S("つかう"),
     _S("せいとん"),
     _S("キーアイテム"),
 };
-u8 g_ItemMenuArrangeLabels[10][8] = {
+u8 g_ItemMenuArrangeLabels[10][TAB_LABEL_SIZE] = {
     _S("じぶんで"),
     _S("フィールド"),
     _S("バトル"),
@@ -147,6 +174,7 @@ MenuRect g_ItemMenuWindows[4] = {
     {132, 17, 55, 106},
 };
 u8 g_LimitManualOwner[8] = {0, 1, 2, 3, 4, 5, 7, 8}; // character by manual, ITEM_OMNISLASH first
+#endif
 s32 g_ItemMenuSwapStep;
 s32 g_ItemMenuSwapColumn;
 s32 g_ItemMenuSwapRow;
@@ -468,7 +496,8 @@ static void ArrangeItems(s32 mode) {
 void ITEMMENU_Init(void) {
     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
     SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR], 0, 0, 3, 1, 0, 0, 3, 1, 0, 0, 1, 0, 0);
-    SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_USE], 0, 0, 2, 10, 0, 0, 2, 160, 0, 0, 2, 0, 0);
+    SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_USE], 0, 0, ITEM_COLUMNS, 10, 0, 0, ITEM_COLUMNS,
+                             ITEM_ROWS, 0, 0, ITEM_COLUMNS == 1 ? 0 : 2, 0, 0);
     SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
     BuildKeyItemList();
 }
@@ -517,7 +546,13 @@ static void SetNotificationText(u8* text) {
 }
 
 static inline s32 ItemRowY(s32 screen, s32 y) { return g_ItemMenuWidgets[screen].scrollAnimY * 4 + y; }
+#ifdef ITEM_ONE_COLUMN
+#define DrawItemLabel SysMenuDrawString
+static inline s32 ArrangeRowY(s32 row) { return row * 12 + 6; }
+#else
+#define DrawItemLabel SysMenuDraw8widthFont
 static inline s32 ArrangeRowY(s32 row) { return row * 12 + 8; }
+#endif
 
 s32 ITEMMENU_Update(s32 frame) {
     MenuRect panel;
@@ -532,19 +567,24 @@ s32 ITEMMENU_Update(s32 frame) {
 
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
     if (g_ItemMenuCurrentScreen == ITEMMENU_SCREEN_ITEM_SELECTED) {
+#ifdef ITEM_ONE_COLUMN
+        x = 0;
+#else
         if (g_ItemMenuWidgets[ITEMMENU_SCREEN_USE].column == 0) {
             x = g_ItemMenuPanelSlide * 36 + 182;
         } else {
             x = -(g_ItemMenuPanelSlide * 36);
         }
+#endif
         if (g_ItemMenuPanelSlide == 0) {
-            s32 it = INV_ID(Savemap.inventory[CURSOR_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE])]);
+            s32 it = INV_ID(Savemap.inventory[ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE])]);
             if (it == ITEM_MEGALIXIR || it == ITEM_TENT) {
                 SysMenuDrawCursor(x, (frame % 3) * 56 + 75);
             } else {
                 SysMenuDrawCursor(x, g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row * 56 + 75);
             }
         }
+#ifndef ITEM_ONE_COLUMN
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(x + 80, i * 56 + 59, i);
@@ -555,8 +595,9 @@ s32 ITEMMENU_Update(s32 frame) {
         }
         SysMenuSetWindowRect(&panel, x, 50, 170, 171);
         SysMenuDrawWindow(&panel);
+#endif
         if (frame & 2) {
-            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE].column * 166 + 3,
+            SysMenuDrawCursor(ITEM_CURSOR_X(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]),
                               g_ItemMenuWidgets[ITEMMENU_SCREEN_USE].row * 16 + 60);
         }
         if (g_ItemMenuPanelSlide != 0) {
@@ -566,15 +607,15 @@ s32 ITEMMENU_Update(s32 frame) {
     SysMenuDebugMark(0x80);
     switch (g_ItemMenuCurrentScreen) {
     case ITEMMENU_SCREEN_SELECTOR:
-        SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * 56 + 8, 12);
+        SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         break;
     case ITEMMENU_SCREEN_USE:
         if (frame & 2) {
-            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * 56 + 8, 12);
+            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         }
-        SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE].column * 166 + 3,
+        SysMenuDrawCursor(ITEM_CURSOR_X(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]),
                           g_ItemMenuWidgets[ITEMMENU_SCREEN_USE].row * 16 + 60);
-        id = CURSOR_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]);
+        id = ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]);
         item = Savemap.inventory[id];
         if (item != INV_EMPTY) {
             SysMenuDrawString(16, 35, SysKernGetString(KERNEL_TEXT_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
@@ -582,9 +623,9 @@ s32 ITEMMENU_Update(s32 frame) {
         break;
     case ITEMMENU_SCREEN_ITEM_SELECTED:
         if (frame & 2) {
-            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * 56 + 8, 12);
+            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         }
-        id = CURSOR_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]);
+        id = ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]);
         item = Savemap.inventory[id];
         if (item != INV_EMPTY) {
             SysMenuDrawString(16, 35, SysKernGetString(KERNEL_TEXT_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
@@ -592,7 +633,7 @@ s32 ITEMMENU_Update(s32 frame) {
         break;
     case ITEMMENU_SCREEN_KEY_ITEMS:
         if (frame & 2) {
-            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * 56 + 8, 12);
+            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         }
         SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_KEY_ITEMS].column * 166 + 3,
                           g_ItemMenuWidgets[ITEMMENU_SCREEN_KEY_ITEMS].row * 16 + 60);
@@ -604,14 +645,14 @@ s32 ITEMMENU_Update(s32 frame) {
         break;
     case ITEMMENU_SCREEN_ARRANGE_SELECT:
         if (frame & 2) {
-            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * 56 + 8, 12);
+            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         }
         y4 = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row * 12 + 8;
         SysMenuDrawCursor(g_ItemMenuWindows[3].x - 18, g_ItemMenuWindows[3].y + y4);
         for (i = 0; i < 8; i++) {
             s32 yy = ArrangeRowY(i);
-            SysMenuDraw8widthFont(g_ItemMenuWindows[3].x + 8, g_ItemMenuWindows[3].y + yy, g_ItemMenuArrangeLabels[i],
-                                  TEXT_WHITE);
+            DrawItemLabel(g_ItemMenuWindows[3].x + 8, g_ItemMenuWindows[3].y + yy, g_ItemMenuArrangeLabels[i],
+                          TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, 0x7F, &rect);
@@ -619,9 +660,9 @@ s32 ITEMMENU_Update(s32 frame) {
         break;
     case ITEMMENU_SCREEN_ARRANGE_CUSTOM:
         if (frame & 2) {
-            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * 56 + 8, 12);
+            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         }
-        id = CURSOR_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM]);
+        id = ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM]);
         item = Savemap.inventory[id];
         if (item != INV_EMPTY) {
             SysMenuDrawString(16, 35, SysKernGetString(KERNEL_TEXT_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
@@ -629,11 +670,29 @@ s32 ITEMMENU_Update(s32 frame) {
         break;
     }
     SysMenuDebugMark(8);
-    for (k = 0; k < 3; k++) {
-        SysMenuDraw8widthFont(k * 56 + 34, 13, g_ItemMenuTabLabels[k], TEXT_WHITE);
-    }
+#ifdef ITEM_ONE_COLUMN
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    if (g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column != KEY_ITEMS_MENU_SELECTED) {
+        for (i = 0; i < NUM_PARTY; i++) {
+            if (Savemap.partyID[i] != CHAR_EMPTY) {
+                SysMenuDrawPartyStatus(80, i * 56 + 59, i);
+                SysMenuDrawAvatar(22, i * 56 + 54, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
+                setRECT(&rect, 0, 0, 256, 256);
+                SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+            }
+        }
+        SysMenuSetWindowRect(&panel, 0, 50, 170, 171);
+        SysMenuDrawWindow(&panel);
+    }
+#endif
+    for (k = 0; k < 3; k++) {
+        DrawItemLabel(k * TAB_WIDTH + 34, 13, g_ItemMenuTabLabels[k], TEXT_WHITE);
+    }
+#ifndef ITEM_ONE_COLUMN
+    setRECT(&rect, 0, 0, 256, 256);
+    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+#endif
     setRECT(&rect, 0, 0, 364, 224);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
     if (g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column != KEY_ITEMS_MENU_SELECTED) {
@@ -642,17 +701,21 @@ s32 ITEMMENU_Update(s32 frame) {
                 s32 y = (g_ItemMenuSwapRow - g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset) * 16 +
                         g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].scrollAnimY * 4;
                 if (y >= -11 && y < 260) {
+#ifdef ITEM_ONE_COLUMN
+                    SysMenuDrawCursor(165, y + 56);
+#else
                     SysMenuDrawCursor(g_ItemMenuSwapColumn * 166 - 1, y + 56);
+#endif
                 }
             }
-            w = ITEMMENU_SCREEN_ARRANGE_CUSTOM;
-            SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].column * 166 + 3,
+            SysMenuDrawCursor(ITEM_CURSOR_X(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM]),
                               g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].row * 16 + 60);
+            w = ITEMMENU_SCREEN_ARRANGE_CUSTOM;
         } else {
             w = ITEMMENU_SCREEN_USE;
         }
         g_ItemMenuScrollbar.visibleRows = 10;
-        g_ItemMenuScrollbar.totalRows = 160;
+        g_ItemMenuScrollbar.totalRows = ITEM_ROWS;
         g_ItemMenuScrollbar.topRow = g_ItemMenuWidgets[w].rowOffset;
         g_ItemMenuScrollbar.track.x = 352;
         g_ItemMenuScrollbar.track.y = 53;
@@ -664,6 +727,34 @@ s32 ITEMMENU_Update(s32 frame) {
             n = 11;
         }
         SysMenuDebugMark(9);
+#ifdef ITEM_ONE_COLUMN
+        for (k = 0; k < n; k++) {
+            u16 item;
+            x = g_ItemMenuWidgets[w].rowOffset + k;
+            item = Savemap.inventory[x];
+            if (item != INV_EMPTY) {
+                s32 y;
+                id = INV_ID(item);
+                color = (GetItemUseFlagsContext(id) & ITEM_RESTRICT_FIELD) == 0 ? TEXT_WHITE : TEXT_GREY;
+                y = k * 16;
+                s = SysKernGetString(KERNEL_TEXT_ITEM, id, KERNEL_NAME);
+                SysMenuDrawString(214, y + ItemRowY(w, 58), s, color);
+            }
+        }
+        for (k = 0; k < n; k++) {
+            u16 item;
+            x = g_ItemMenuWidgets[w].rowOffset + k;
+            item = Savemap.inventory[x];
+            if (item != INV_EMPTY) {
+                s32 count = INV_COUNT(item);
+                id = INV_ID(item);
+                color = (GetItemUseFlagsContext(id) & ITEM_RESTRICT_FIELD) == 0 ? TEXT_WHITE : TEXT_GREY;
+                ITEMMENU_DrawItemTypeIcon(196, k * 16 + ItemRowY(w, 56), id, 0);
+                SysMenuDrawSingleFontLetter(319, k * 16 + ItemRowY(w, 60), FONT_TIMES, color);
+                SysMenuDrawDigitsWithoutLeadingZeroes(320, k * 16 + ItemRowY(w, 59), count, 3, color);
+            }
+        }
+#else
         for (k = 0; k < n; k++) {
             x = (g_ItemMenuWidgets[w].rowOffset + k) * 2;
             for (j = 0; j < 2; j++) {
@@ -692,6 +783,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 }
             }
         }
+#endif
     } else {
         g_ItemMenuScrollbar.visibleRows = 10;
         g_ItemMenuScrollbar.totalRows = 32;
@@ -752,21 +844,40 @@ s32 ITEMMENU_Update(s32 frame) {
         if (g_ItemMenuWidgets[ITEMMENU_SCREEN_USE].scrolling == 0) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 u16 item;
-                id = CURSOR_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]);
+                id = ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]);
                 item = Savemap.inventory[id];
                 if (item != INV_EMPTY) {
                     id = INV_ID(item);
                     if (!(GetItemUseFlagsContext(id) & ITEM_RESTRICT_FIELD)) {
-                        if (id == ITEM_SAVE_CRYSTAL) {
+                        switch (id) {
+#ifdef ITEM_ONE_COLUMN
+                        case ITEM_EARTH_HARP:
+                            // Left over from tests: Cait Sith and Vincent start again with a full limit gauge
+                            PlayItemMenuSfx(SFX_MENU_APPLY);
+                            Savemap.party[CHAR_CAITSITH].level = 1;
+                            Savemap.party[CHAR_CAITSITH].limit_level = 1;
+                            Savemap.party[CHAR_CAITSITH].char_id = CHAR_CAITSITH;
+                            Savemap.party[CHAR_CAITSITH].limit_charge = 0xFF;
+                            Savemap.party[CHAR_CAITSITH].exp = 0xFFFFFF;
+                            Savemap.party[CHAR_VINCENT].level = 1;
+                            Savemap.party[CHAR_VINCENT].char_id = CHAR_VINCENT;
+                            Savemap.party[CHAR_VINCENT].limit_level = 1;
+                            Savemap.party[CHAR_VINCENT].limit_charge = 0xFF;
+                            Savemap.party[CHAR_VINCENT].exp = 0xFFFFFF;
+                            break;
+#endif
+                        case ITEM_SAVE_CRYSTAL:
                             PlayItemMenuSfx(SFX_MENU_APPLY);
                             Savemap.memory_bank_4[0x60] |= SAVE_CRYSTAL_USED_FLAG;
                             SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
                             SysMenuLoadMenuFileById(MENU_FILE_MAIN);
                             SysMenuClose();
-                        } else {
+                            break;
+                        default:
                             PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
-                            g_ItemMenuPanelSlide = 10;
+                            g_ItemMenuPanelSlide = ITEM_PANEL_FRAMES;
                             g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_ITEM_SELECTED;
+                            break;
                         }
                     } else {
                         PlayItemMenuSfx(SFX_MENU_BAD);
@@ -785,7 +896,7 @@ s32 ITEMMENU_Update(s32 frame) {
             break;
         }
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            id = INV_ID(Savemap.inventory[CURSOR_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE])]);
+            id = INV_ID(Savemap.inventory[ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE])]);
             ch = Savemap.partyID[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row];
             if (ch == CHAR_EMPTY && id != ITEM_MEGALIXIR && id != ITEM_TENT) {
                 PlayItemMenuSfx(SFX_MENU_BAD);
@@ -1099,8 +1210,8 @@ s32 ITEMMENU_Update(s32 frame) {
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
             if (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row == 0) {
-                SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM], 0, 0, 2, 10, 0, 0, 2, 160,
-                                         0, 0, 2, 0, 0);
+                SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM], 0, 0, ITEM_COLUMNS, 10,
+                                         0, 0, ITEM_COLUMNS, ITEM_ROWS, 0, 0, ITEM_COLUMNS == 1 ? 0 : 2, 0, 0);
                 g_ItemMenuSwapStep = 0;
                 g_ItemMenuSwapColumn = 0;
                 g_ItemMenuSwapRow = 0;
@@ -1124,6 +1235,16 @@ s32 ITEMMENU_Update(s32 frame) {
                 g_ItemMenuSwapStep++;
                 break;
             case 1: {
+#ifdef ITEM_ONE_COLUMN
+                u16* first;
+                u16 item;
+                PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
+                first = &Savemap.inventory[g_ItemMenuSwapRow];
+                item = *first;
+                *first = Savemap.inventory[CURSOR_ROW(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM])];
+                g_ItemMenuSwapStep = 0;
+                Savemap.inventory[CURSOR_ROW(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM])] = item;
+#else
                 u16* first;
                 u16 item;
                 s8* column;
@@ -1137,6 +1258,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 *first = Savemap.inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * 2 + cell];
                 Savemap.inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * 2 +
                                   (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].row * 2 + *column)] = item;
+#endif
                 break;
             }
             }

@@ -34,7 +34,7 @@ s16 CondorCheckPlace(s16 type, CondorPoint* point) {
 }
 
 // The same without a look at the other units.
-s32 CondorCheckNoGround(s16 type, CondorPoint* point) {
+s16 CondorCheckNoGround(s16 type, CondorPoint* point) {
     CondorUnit unit;
     CondorUnitKind* kind;
     u16 z;

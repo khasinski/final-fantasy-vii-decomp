@@ -52,13 +52,13 @@ void HighwayOverlaysInit(void) {
 
 void HighwayOverlaysDraw(HighwayBuffer* db) {
     if (g_HighwayOverlayOn0 == 1) {
-        HighwayDrawOverlayQuads(db, g_HighwayOverlayNode0, -500);
+        HighwayDrawOverlays(db, g_HighwayOverlayNode0, -500);
     }
     if (g_HighwayOverlayOn1 == 1) {
-        HighwayDrawOverlayQuads(db, g_HighwayOverlayNode1, -300);
+        HighwayDrawOverlays(db, g_HighwayOverlayNode1, -300);
     }
     if (g_HighwayOverlayOn2 == 1) {
-        HighwayDrawOverlayQuads(db, g_HighwayOverlayNode2, 0);
+        HighwayDrawOverlays(db, g_HighwayOverlayNode2, 0);
     }
     if (g_HighwayOverlayOn3 == 1) {
         HighwayDrawOverlayTris(db, g_HighwayOverlayNode3, -500);

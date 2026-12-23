@@ -374,6 +374,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             continue;
         }
         drawMode = 0;
+        // An empty loop keeps GCC from loading the type before drawMode is stored.
         do {
         } while (0);
         switch (obj->state.type) {

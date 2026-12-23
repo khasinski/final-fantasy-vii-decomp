@@ -2,6 +2,7 @@
 
 #include "region.h"
 #include "run_time.h"
+#include "prims.h"
 #include <libgte.h>
 #include <libgpu.h>
 
@@ -9,7 +10,6 @@
 #define SNOW_TIMER_STEP
 #endif
 
-extern DR_MODE g_SnowHudMode;
 extern u16 g_SnowBitTable[]; // the powers of two, with a decimal digit in every four bits
 
 u16 SnowAddBcd(u16 lhs, u16 rhs);

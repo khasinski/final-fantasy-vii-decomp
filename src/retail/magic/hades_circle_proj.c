@@ -23,15 +23,15 @@ void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 ra
     s32 i;
     s32 step = 0x1000 / count;
 
-    ctx->radVec.vx = ctx->radVec.vy = 0;
-    ctx->radVec.vz = radius;
+    ctx->edge[0].vx = ctx->edge[0].vy = 0;
+    ctx->edge[0].vz = radius;
     ctx->rot.vx = ctx->rot.vy = ctx->rot.vz = 0;
     for (i = 0; i < count; i++) {
         ctx->rot.vy += step;
         RotMatrix(&ctx->rot, &ctx->mat);
-        ApplyMatrixSV(&ctx->mat, &ctx->radVec, &ctx->rotOut);
-        g_MagicCircleVerts[i].vx = center->vx + ctx->rotOut.vx;
-        g_MagicCircleVerts[i].vy = center->vy + ctx->rotOut.vy;
-        g_MagicCircleVerts[i].vz = center->vz + ctx->rotOut.vz;
+        ApplyMatrixSV(&ctx->mat, &ctx->edge[0], &ctx->edge[1]);
+        g_MagicCircleVerts[i].vx = center->vx + ctx->edge[1].vx;
+        g_MagicCircleVerts[i].vy = center->vy + ctx->edge[1].vy;
+        g_MagicCircleVerts[i].vz = center->vz + ctx->edge[1].vz;
     }
 }

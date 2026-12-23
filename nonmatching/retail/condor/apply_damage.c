@@ -14,6 +14,7 @@ static inline void CondorAddPopup(CondorUnit* unit, u8 value) {
     }
 }
 
+// Left: the order of the constants of the sound, and with it s1 and s2 for the unit and the damage.
 // Takes the damage from the points of a unit and lets it fall when none are left.
 void CondorApplyDamage(CondorUnit* target) {
     u8 damage;

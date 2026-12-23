@@ -70,6 +70,17 @@ src/retail/highway/highway_collide.c
 src/retail/highway/highway_track.c
 src/retail/highway/highway_race.c
 src/retail/highway/kawai_tables.c
+src/retail/chocobo/initial.c
+src/retail/chocobo/names.c
+src/retail/chocobo/prizes.c
+src/retail/chocobo/model_tables.c
+src/retail/chocobo/digit_page.c
+src/retail/chocobo/bet.c
+src/retail/chocobo/bet_jp.c
+src/retail/chocobo/bet_tables.c
+src/retail/chocobo/bet_panels.c
+src/retail/chocobo/camera.c
+src/retail/chocobo/camera_jp.c
 src/retail/chocobo/kawai_tables.c
 src/retail/jet/jet.c
 src/retail/jet/jet_object.c

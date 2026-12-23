@@ -12,19 +12,26 @@ typedef struct {
     /* 0x20 */ CVECTOR c2;
 } JetTriangle; // size: 0x24
 
+// HIGHWAY draws these with HighwayDrawDepthFT3. The words with the texture go to the packet as they are.
 typedef struct {
-    /* 0x00 */ s32 reserved0[10];
-} JetQuad; // size: 0x28
+    /* 0x00 */ SVECTOR v0;
+    /* 0x08 */ SVECTOR v1;
+    /* 0x10 */ SVECTOR v2;
+    /* 0x18 */ s32 reserved18;
+    /* 0x1C */ u32 uv0Clut;
+    /* 0x20 */ u32 uv1TPage;
+    /* 0x24 */ u32 uv2;
+} JetTexturedTriangle; // size: 0x28
 
 typedef struct {
     /* 0x00 */ s16 polyCount;
     /* 0x02 */ s16 reserved2;
     /* 0x04 */ s16 triCount;
-    /* 0x06 */ s16 quadCount;
+    /* 0x06 */ s16 texturedTriCount;
     /* 0x08 */ s16 reserved8;
     /* 0x0A */ s16 : 16;
     /* 0x0C */ JetTriangle* tris;
-    /* 0x10 */ JetQuad* quads;
+    /* 0x10 */ JetTexturedTriangle* texturedTris;
     /* 0x14 */ s16 boundsMaxX;
     /* 0x16 */ s16 boundsMinX;
     /* 0x18 */ s16 boundsMaxZ;

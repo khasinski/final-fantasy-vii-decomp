@@ -11,7 +11,6 @@ extern SnowPropInit g_SnowLostBoardInit;
 extern SnowPropInit g_SnowBoarderInit;
 extern u16 g_SnowStuckSkierModels[];
 
-void SnowPropFallen(SnowProp* prop);
 void SnowSkierAcross(SnowProp* prop);
 void SnowSkierCrash(SnowProp* prop);
 void SnowSkierTumble(SnowProp* prop);

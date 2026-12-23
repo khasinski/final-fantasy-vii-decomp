@@ -1,20 +1,14 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include <game.h>
 #include <akao.h>
-#include "snow.h"
+#include "camera.h"
 #include "tmd.h"
 #include <libgpu.h>
 
 extern RECT g_SnowScreens; // both frame buffers
-extern s16 g_SnowSegYaw;
-extern u16 g_SnowFrameCounter;
-extern s32 g_SnowFade;
-extern void (*g_SnowMainFunc)(void);
 
-void SnowInitHud(void);
 void SnowUpdateIntroFade(void);
 void SnowSaveCourseLocation(void);
-void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf);
 
 // Entry of the module: the ride down the mountain in the story.
 void MINI_Snobo(void) {
@@ -42,7 +36,7 @@ void MINI_Snobo(void) {
     SetDispMask(1);
     g_SnowTrackYaw = 0;
     g_SnowSegYaw = 0;
-    g_SnowFade = 0;
+    g_SnowFade.timer = 0;
     g_SnowMainFunc = SnowUpdateIntroFade;
     while (g_SnowRunning) {
         SnowReadPad();
