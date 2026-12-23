@@ -186,7 +186,26 @@ MIPS call relocations within an object. Whole sections keep the original relativ
 layout. Partial groups can move callees independently, with aligned in-module
 addresses that must agree across groups and with any selected definition in that
 object. Other symbols may still require different placements across groups.
-A common link layout, full data sections and the remaining code are still open work.
+A common link layout and the remaining code are still open work.
+
+Two exceptions to the 32 bytes: a shorter function counts if both of its neighbours in the object are matched
+with the same placement, and the empty delay slot of the last function of `BATRES.X`, which the file on the disc
+does not have, is compared as zero and not counted.
+
+#### Assembly and data
+
+`tools/scripts/retail_data.py` relinks two more things. They are printed and stored on their own (`assembly` and
+`data` in the maps and in `matched.json`) and are never part of the bytes of C code.
+
+- `configs/retail/assembly.txt` lists handwritten `.s` modules. The assembler gets `RETAIL_<VERSION>` as a symbol.
+- `configs/retail/data.txt` lists C files whose `.data` and `.rodata` are compared, in order of preference. A
+  variable is looked for where the matched code uses it, or next to its neighbours in the file. Names of other
+  listed files help too, so a table that differs in retail can go to a file of its own. Pointers must agree with
+  the addresses of the code. If no name leads to a section, its address can follow the file name.
+
+`extract` writes `assets/<VERSION>/retail_files.h` with the sector and size of every file on that disc, for the file
+tables. Sony's assembler left garbage in the padding after short tables. It is different in every release and
+is not counted.
 The number of matched bytes is unsuitable as a percentage of the executable code.
 
 ### Permuting on darwine

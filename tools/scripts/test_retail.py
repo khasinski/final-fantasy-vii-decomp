@@ -13,15 +13,18 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from effect_progress import function_bytes
+from retail_data import Ranges, find_data, infer_object, known_places, link_data
 from retail_match import (
     check_effect_symbols,
     check_group,
     check_sprite_animation,
+    disc_size,
     effect_addresses,
     effect_externals,
     find_groups,
     function_addresses,
     infer,
+    load_module,
     locate,
     object_code,
     run,
@@ -247,6 +250,119 @@ nop
             group["functions"]["selected"][1] -= 4
             with self.assertRaisesRegex(ValueError, "boundaries"):
                 check(data)
+
+    def assemble(self, folder, source):
+        cross = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
+        if not all(shutil.which(cross + cmd) for cmd in ("as", "ld")):
+            self.skipTest("MIPS binutils unavailable")
+        obj = Path(folder) / "unit.o"
+        subprocess.run(
+            [cross + "as", "-EL", "-march=r3000", "-no-pad-sections", "-o", obj, "-"],
+            check=True,
+            input=source,
+        )
+        return obj
+
+    def test_missing_delay_slot(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "module.bin"
+            info = {"path": path, "size": 8}
+            path.write_bytes(struct.pack("<II", 0x24020001, 0x03E00008))
+            self.assertEqual(load_module(info), path.read_bytes() + bytes(4))
+            self.assertEqual(disc_size(info, 0, 12), 8)
+            self.assertEqual(disc_size(info, 0, 4), 4)
+            path.write_bytes(struct.pack("<II", 0x03E00008, 0))
+            self.assertEqual(load_module(info), path.read_bytes())
+
+    def test_short_function_between_neighbours(self):
+        def function(name, first):
+            body = "".join(f"addiu $2,$2,{first + i}\n" for i in range(8))
+            return f".ent {name}\n{name}:\n{body}jr $31\nnop\n.end {name}\n"
+
+        with TemporaryDirectory() as tmp:
+            empty = ".ent empty\nempty:\njr $31\nnop\n.end empty\n"
+            source = (
+                ".set noreorder\n.text\n"
+                + function("before", 10)
+                + empty
+                + function("after", 30)
+            )
+            code = object_code(self.assemble(tmp, source.encode()))
+            text = code[0]
+            info = {"origin": 0x800A0000}
+            (group,) = find_groups(code, bytes(8) + text, info, 0, "test", [])
+            self.assertEqual(group["functions"]["empty"], [40, 8])
+            # With other code in between the neighbours no longer fix its place
+            moved = text[:48] + bytes(4) + text[48:]
+            groups = find_groups(code, moved, info, 0, "test", [])
+            self.assertFalse(any("empty" in g["functions"] for g in groups))
+            changed = text[:40] + bytes(8) + text[48:]
+            (group,) = find_groups(code, changed, info, 0, "test", [])
+            self.assertNotIn("empty", group["functions"])
+
+    def test_data_padding(self):
+        data = bytes([1, 2, 3, 4, 5, 0, 0, 0])
+
+        def size(target):
+            return infer_object(data, [], 0, 8, target, 0)[0]
+
+        self.assertEqual(size(data), 8)
+        self.assertEqual(size(bytes([1, 2, 3, 4, 5, 9, 8, 0])), 5)
+        self.assertEqual(size(bytes([1, 2, 3, 4, 5, 0, 8, 7])), 6)
+        with self.assertRaisesRegex(ValueError, "contents"):
+            size(bytes([1, 2, 3, 4, 6, 0, 0, 0]))
+        with self.assertRaisesRegex(ValueError, "outside"):
+            size(data[:6])
+
+    def test_relink_data(self):
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".set noreorder
+.text
+.ent user
+user:
+lui $2,%hi(table)
+lw $2,%lo(table)($2)
+jr $31
+nop
+.end user
+.data
+.globl first
+first: .word 7, 0
+.globl table
+table: .word 5, other, first
+""",
+            )
+            origin = 0x800A0000
+            unit = {
+                "size": 16,
+                "addresses": {".text": hex(origin), ".data": hex(origin + 16)},
+            }
+            data = struct.pack("<5I", 7, 0, 5, 0x80012340, origin + 16)
+            places = known_places(obj, unit, {})
+            self.assertEqual(places[".data"], {8: {origin + 24}})
+
+            def find(target, common):
+                free = Ranges([(0, 16)], len(target))
+                return find_data(obj, target, origin, unit, common, free, places, 0)
+
+            (group,) = find(bytes(16) + data, {})
+            self.assertEqual(group["objects"], [[0, 8], [8, 12]])
+            self.assertEqual(group["symbols"]["other"], "0x80012340")
+            self.assertEqual(link_data(obj, group, Path(tmp) / "data.elf"), data)
+            # A pointer has to agree with the code, and different contents are left out
+            (group,) = find(bytes(16) + data, {"other": "0x80012344"})
+            self.assertEqual(group["objects"], [[0, 8]])
+            (group,) = find(bytes(20) + data[4:], {})
+            self.assertEqual(group["objects"], [[8, 12]])
+
+    def test_data_ranges(self):
+        ranges = Ranges([(0, 16)], 32)
+        ranges.claim(16, 24, "table")
+        for start, end in ((8, 20), (20, 28), (28, 36), (24, 24)):
+            with self.assertRaisesRegex(ValueError, "overlapping or invalid"):
+                ranges.claim(start, end, "table")
 
     def test_reordered_local_call(self):
         cross = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
