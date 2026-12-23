@@ -4681,6 +4681,7 @@ void AkaoOp_A0_FinishChannel(AkaoChannel* track, AkaoChannelConfig* config, u32 
         g_AkaoSfxLanes->noiseMask &= keep;
         g_AkaoSfxLanes->reverbMask &= keep;
         g_AkaoSfxLanes->pitchLfoMask &= keep;
+        // Original quirk: clears onMask/keyedMask/offMask on g_AkaoBgmLanes instead of g_AkaoSfxLanes.
         g_AkaoBgmLanes->onMask &= ~mask;
         g_AkaoBgmLanes->keyedMask &= ~mask;
         g_AkaoBgmLanes->offMask &= ~mask;

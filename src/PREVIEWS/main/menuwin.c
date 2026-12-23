@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
 
+// Note: also compiled by retail wrappers (includes src/retail/main/dialog.inc).
 #include "main/main_private.h"
 #include "main/sysmenu.h"
 

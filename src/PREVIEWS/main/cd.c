@@ -64,6 +64,7 @@ static s32 s_CdWaitFrames;
 static u32 s_LzsChunkSectors;
 #endif
 
+// Placed in cd.c to preserve original object layout.
 void SysSavemapReset(void) {
     s32 i;
     u8* bank;

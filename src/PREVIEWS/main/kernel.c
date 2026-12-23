@@ -411,7 +411,7 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
 // Reports an error that stops the battle, see SysShowEngineError
 void SysSetEngineErrorCode(s32 errorCode) { g_EngineErrorCode = errorCode; }
 
-// Shows the error on the battle screen, once a battle, until L1+R1+START are held
+// Shows the error on the battle screen, once a battle, until L1+R1+SELECT are held
 void SysShowEngineError(void) {
     if (g_EngineErrorCode >= 0 && !(g_BattleState.cycleFlags & 8)) {
         g_EngineErrorCode |= 0x100;

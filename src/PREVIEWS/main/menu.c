@@ -134,8 +134,6 @@ s32 g_PartyMenuSelectedMenuId;
 s32 g_PartyMenuPreviousMenuId;
 s32 g_PartyMenuListTransitionFactor;
 
-// to the next level, limit level
-
 // These get plain ints
 void SysMenuDrawProgressBar();
 
@@ -184,6 +182,7 @@ u8 g_MenuLabels[][18] = {
     _S("Sadness"),
 };
 #endif
+// Unused in the original.
 void* g_ItemDataTables[5] = {g_ItemTable, g_WeaponTable, g_ArmorTable, g_AccessoryTable, g_MateriaData};
 s32 g_ItemDataSizes[5] = {0xE00, 0x1600, 0x480, 0x200, 0x7D0};
 u8 g_NoticeWindowColors[NUM_MENU_COLOR] = {112, 0, 176, 112, 0, 128, 112, 0, 80, 112, 0, 32};
@@ -200,8 +199,6 @@ u8 g_PartyStatLabels[][8] = {
     _S(MP_LABEL),
     _S(LEVEL_LABEL),
 };
-// by menu id; the ids without a menu of their own have those of the item menu
-
 static void SysMenuInitInput(void);
 static void SysMenuDrawMainMenu(s32 frame);
 
@@ -2193,11 +2190,12 @@ void SysAddMateriaReplacingLowest(s32 materia) {
     }
 }
 
-// Not written yet in the demo
+// Empty in every version (demo and retail).
 void SysMenuRemoveMateria(void) {}
 
 void SysMenuSearchMateria(void) {}
 
+// Unused in the original.
 static s32 SysGetLeaderLevel(void) { return Savemap.party[CHAR_CLOUD].level; }
 
 // Returns the materia slots of the armor worn in a party slot, (u8*)0xFF if the slot is empty
@@ -2425,6 +2423,7 @@ void SysMenuLoadPartyPortraits(void) {
     DrawSync(0);
     for (i = 0; i < NUM_PARTY; i++) {
         portraitId = Savemap.partyID[i];
+        // Original quirk: partyID is u8 so portraitId == -1 is never true.
         if (portraitId == -1) {
             continue;
         }
@@ -2451,6 +2450,7 @@ void SysMenuLoadPartyPortraits(void) {
     DrawSync(0);
 }
 
+// Unused in the original.
 static void SysMenuNop4(void) {}
 
 s32 SysMenuGetMateriaColor(s32 materiaId) {
@@ -2543,6 +2543,7 @@ void SysUpdateCatsBell(void) {
             hp = g_ActiveCharacters[i].hp;
             if (hp != g_ActiveCharacters[i].maxHp) {
                 g_ActiveCharacters[i].hp = hp & ~1;
+                // Original quirk: indexes party[] directly without g_BattleCharIdToCharId.
                 Savemap.party[Savemap.partyID[i]].curHP &= ~1;
             }
         }
