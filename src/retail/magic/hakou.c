@@ -1,13 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hakou.h"
+#include "gte_stdp.h"
 #include <psxsdk/inline_o.h>
-
-// The depth cue of the last vertex, as RotTransPers3 gives it.
-#define gte_stdp(r1)                                                                                                   \
-    {                                                                                                                  \
-        __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
-        __asm__ volatile("swc2  $8,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                                \
-    }
 
 extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicWake;
