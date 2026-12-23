@@ -32,7 +32,7 @@ catastro camera dispatch_data duration ease_signed model_prims script catastro_s
 cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact chi chi_start
 chikasui dispatch eruption eruption_path eruption_start flip path
-cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view cho_kyu_ring cho_kyu_halo cho_kyu_ball cho_kyu
+cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view pulse_wide_20 cho_kyu_halo cho_kyu_ball cho_kyu
 climb dispatch_data flip_large climb climb_trail climb_start climb_reset climb_draw_trail
 club1 card card_begin card_motion card_trigger dispatch geometry select queik club1_resolve
 club2 card card_begin card_motion club2 club2_ring dispatch geometry select club2_club
@@ -71,7 +71,7 @@ faiga2 dispatch select model_cue firaga2
 flame flip_large flame flame_start
 flea dispatch select flare_rays flare_sparks flare_spell
 freeze dispatch flip_8000 launch_0 freeze freeze_ring freeze_start freeze_flare
-frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start frog_smoke
+frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter pulse_cloud frog frog_start frog_smoke
 fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare flip_large_2 fullcare_start
 gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground gaisei_copy gaisei_find_vertices
@@ -138,8 +138,8 @@ knights anchor_knights camera_knights dispatch duration ease_zero knight_part mo
 kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start kona_ring kona_thread
 konoha dispatch flip konoha
 korosi dispatch geometry select korosi
-koudan1 dispatch flip sequence_koudan shot shot_update
-koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple shot_update_triple
+koudan1 dispatch flip sequence_koudan shot pulse_wide shot_update
+koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple pulse_wide shot_update_triple
 kujata camera dispatch_data duration ease model_prims script shake sprite kujata_color_lerp kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start kujata_far_fade kujata_meteors kujata_render_stage kujata_shards kujata_crystal kujata_draw_crystal kujata_ice_burst kujata_main kujata_shard_burst kujata_smoke kujata_sphere kujata_wave kujata_whirl
 kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start kyogiri_cut
@@ -205,7 +205,7 @@ rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_
 rollfire dispatch flip_large rollfire rollfire_start
 s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_debris s_beam_sub_ray s_beam_tick s_beam_impact s_beam_lock s_beam_spawners s_beam_start
 s_guard dispatch_data flip_large follow s_guard s_guard_start
-saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start saikyo_blast
+saikyo dispatch flip impact_exact_3000 saikyo shard_fast saikyo_wave saikyo_start saikyo_blast
 sailess dispatch select sailess sailess_start
 satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_inside satan_init_queues satan_init_ribbons satan_mesh_ops satan_start satan_read_val satan_wait_flag satan_dispatch satan_find_ground satan_grid satan_push_queue satan_scene satan_spirits satan_view
 scope flip targets view scaled_view scope scope_sight
@@ -236,7 +236,7 @@ sumi flip sumi sumi_start
 suna flip sequence_suna suna_cone suna_pollen beam_spark suna_start
 tail debris_short dispatch flip sequence_geki tail tail_beam
 tan flip impact_exact_1c00 tan
-tbreath dispatch flip_table impact_exact_3000 targets view tbreath tbreath_blast
+tbreath dispatch flip_table impact_exact_3000 targets view tbreath shard_fast tbreath_blast
 tears dispatch flip_large follow tears tears_start
 threat dispatch flip_large threat_start threat
 thunder2 debris_short dispatch path_9 sequence_geki shockwave tail thunder2_spike flip_fade thunder2_bolt thunder2_start thunder2

@@ -5,6 +5,10 @@
 #ifndef MAGIC_LIFETIME
 #define MAGIC_LIFETIME 15
 #endif
+#ifndef PULSE_SCALE
+#define PULSE_SCALE 2048
+#define PULSE_GROWTH 600
+#endif
 
 typedef struct {
     s16 startFrame;
@@ -17,6 +21,7 @@ extern MagicPulseEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicPulseRotation;
 extern ModelRenderDesc g_MagicPulseModel;
 
+// A ring that grows and fades to black.
 void MagicDrawPulse(void) {
     MATRIX transform;
     MATRIX rotation;
@@ -30,7 +35,7 @@ void MagicDrawPulse(void) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     RotTrans(&effect->pos, (VECTOR*)transform.t, &flag);
-    transform.m[0][0] = transform.m[1][1] = transform.m[2][2] = 2048 + effect->frame * 600;
+    transform.m[0][0] = transform.m[1][1] = transform.m[2][2] = PULSE_SCALE + effect->frame * PULSE_GROWTH;
     RotMatrixYXZ(&g_MagicPulseRotation, &rotation);
     MulMatrix(&transform, &rotation);
     SetRotMatrix(&transform);

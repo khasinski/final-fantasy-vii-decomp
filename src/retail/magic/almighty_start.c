@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "almighty.h"
+#include "sparkle.h"
 
 extern s16 g_BattleReflectTargetMask;
-
-void MagicSpawnSparkles(s32 target, s32 caster);
 
 void MagicStart(s32 targets, s32 caster) {
     s32 count;

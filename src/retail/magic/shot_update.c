@@ -26,7 +26,7 @@ void MagicUpdateShot(void) {
     }
     if (effect->frame == 20) {
         BattleQueueTargetImpact(effect->target);
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         BattlePlaySoundAtActor(0x189, effect->target, 0x40);
     }

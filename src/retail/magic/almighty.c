@@ -1,21 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "almighty.h"
+#include "sparkle.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 target;
-    s16 pad06;
-    SVECTOR pos;
-    SVECTOR rotation; // the way it flies
-    s16 speed;
-    s16 scale;
-    s16 spin;
-    s16 pad1E;
-} MagicSparkleEffect;
-
-extern MagicSparkleEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicDirection;
 extern u8 g_MagicSparkleColumns[];
 extern BattleSpriteDesc g_MagicSparkle;
 
@@ -47,31 +32,9 @@ void MagicDrawSparkle(void) {
     }
 }
 
-void MagicUpdateSparkles(void) {
-    MagicSparkleEffect* effect = CURRENT_EFFECT;
-    MagicSparkleEffect* sparkle;
-    s32 i;
-
-    if (g_BattlePaused) {
-        return;
-    }
-    if (effect->frame < 10) {
-        g_MagicDirection.vy = rand() & 0xFFF;
-        for (i = 0; i < g_MagicSparkleCount; i++) {
-            sparkle = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
-            sparkle->pos = effect->pos;
-            sparkle->scale = rand() % 8192 + 0x1000;
-            sparkle->rotation = g_MagicDirection;
-            sparkle->speed = (rand() % 400 + 100) * 16;
-            sparkle->spin = rand() % 100 - 50;
-            g_MagicDirection.vy += 0x1000 / g_MagicSparkleCount;
-        }
-    } else {
-        BattleQueueTargetImpact(effect->target);
-        effect->startFrame = EFFECT_DONE;
-    }
-    effect->frame++;
-}
+#define SPARKLE_SCALE_MIN 0x1000
+#define SPARKLE_SCALE_RANGE 8192
+#include "sparkle_update.c"
 
 void MagicSpawnSparkles(s32 target, s32 caster) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];

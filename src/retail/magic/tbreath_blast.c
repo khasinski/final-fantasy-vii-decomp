@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tbreath.h"
 
-extern ModelRenderDesc g_MagicRock;
-extern s32* g_MagicRockModels[4];
-extern VECTOR g_MagicRockScale;
 extern SpriteRenderDesc g_MagicPebble;
 extern ModelRenderDesc g_MagicBlast;
 extern s32 g_MagicBlastDome[];
@@ -12,36 +9,7 @@ extern SVECTOR g_MagicBlastAngles;
 extern VECTOR g_MagicBlastScale;
 extern s16 g_MagicTargets;
 
-// Rocks and pebbles rise around the spreading blast.
-void MagicDrawRock(void) {
-    MATRIX world;
-    MATRIX view;
-    SVECTOR angles;
-    MagicBreathEffect* effect = CURRENT_EFFECT;
-
-    angles.vx = angles.vy = 0;
-    angles.vz = effect->roll;
-    RotMatrix(&angles, &world);
-    g_MagicRockScale.vx = g_MagicRockScale.vy = g_MagicRockScale.vz = 0x1000;
-    ScaleMatrix(&world, &g_MagicRockScale);
-    world.t[0] = effect->pos.vx;
-    world.t[1] = effect->pos.vy;
-    world.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &world, &view);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
-    g_MagicRock.color = 0x80 - effect->frame * 8;
-    g_MagicRock.model = g_MagicRockModels[effect->type];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->pos.vy -= 400;
-        effect->roll += 0x100;
-        effect->frame++;
-        if (effect->frame == DEBRIS_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+void MagicDrawShard(void);
 
 void MagicDrawPebble(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
@@ -107,7 +75,7 @@ void MagicDrawBlast(void) {
             child->type = rand() % 7;
         }
         if (!(effect->frame & 1)) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];
             angle = rand() % 0x1000;
             child->pos.vx = (rcos(angle) * radius) >> 12;
             child->pos.vz = (rsin(angle) * radius) >> 12;

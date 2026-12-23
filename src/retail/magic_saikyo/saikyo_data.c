@@ -95,8 +95,8 @@ u_long* g_MagicBlastModels[8] = {
 SpriteRenderDesc g_MagicBlastGlow = {(SpriteAnim*)&s_BlastGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBlastLevel = 16;
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicRock = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
-u_long* g_MagicRockModels[4] = {g_SaikyoRockModel, g_SaikyoRockModel2, g_SaikyoRockModel3, g_SaikyoRockModel4};
+ModelRenderDesc g_MagicShardModel = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
+u_long* g_MagicShardModels[4] = {g_SaikyoRockModel, g_SaikyoRockModel2, g_SaikyoRockModel3, g_SaikyoRockModel4};
 SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicWave = {
     g_SaikyoWaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,

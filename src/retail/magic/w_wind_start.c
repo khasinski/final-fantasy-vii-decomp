@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "w_wind.h"
+#include "sparkle.h"
+
+extern s32 g_MagicTargets;
 
 // Around the caster if they are one of the targets, else around the middle one.
 void MagicStart(s32 targets, s32 caster) {

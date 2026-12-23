@@ -1,6 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "napalm.h"
 
+#ifndef WAVE_FLAGS
+#define WAVE_FLAGS (MODEL_SEMI_TRANS | MODEL_NO_CULL)
+#endif
+
 extern s16 g_MagicWaveLevel;
 extern ModelRenderDesc g_MagicWave;
 extern s32 g_MagicWaveOuterModel[];
@@ -41,7 +45,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicWave.flags = 0x28;
+    g_MagicWave.flags = WAVE_FLAGS;
     g_MagicWave.model = (s32*)g_MagicWaveModel;
     g_MagicWave.color = g_MagicWaveLevel << 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);

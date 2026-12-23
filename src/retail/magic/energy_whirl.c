@@ -1,6 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+#ifndef WHIRL_EFFECT
 #include "energy.h"
+#define WHIRL_EFFECT MagicEnergyEffect
+#endif
 
 extern s16 g_MagicWhirlLevel;
 extern ModelRenderDesc g_MagicWhirl;
@@ -14,8 +17,8 @@ void MagicDrawWhirl(void) {
     SVECTOR rotation;
     SVECTOR unused[3];
     VECTOR scale;
-    MagicEnergyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    MagicEnergyEffect* dust;
+    WHIRL_EFFECT* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    WHIRL_EFFECT* dust;
     s16 radius;
     s16 angle;
     s16 i;
@@ -31,7 +34,9 @@ void MagicDrawWhirl(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
+#ifndef WHIRL_KEEP_FAR_COLOR
     SetFarColor(0, 0, 0);
+#endif
     g_MagicWhirl.flags = 0x28;
     g_MagicWhirl.model = g_MagicWhirlModel;
     g_MagicWhirl.color = g_MagicWhirlLevel << 3;

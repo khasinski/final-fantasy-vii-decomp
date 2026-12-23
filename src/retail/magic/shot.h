@@ -16,4 +16,4 @@ typedef struct {
 extern MagicShotEffect g_BattleEffectSlots[];
 
 void MagicDrawShot(void);
-void MagicDrawHitRing(void);
+void MagicDrawPulse(void);

@@ -38,7 +38,7 @@ void MagicUpdatePath(void) {
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame == 25) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         BattlePlaySoundAtActor(0x189, effect->target, 0x40);
     }

@@ -1,8 +1,9 @@
-#ifndef RETAIL_MAGIC_W_WIND_H
-#define RETAIL_MAGIC_W_WIND_H
+#ifndef RETAIL_MAGIC_SPARKLE_H
+#define RETAIL_MAGIC_SPARKLE_H
 
 #include "effect.h"
 
+// Sparkles that fly out around a target (resist, esna, almighty, w_wind).
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -17,9 +18,11 @@ typedef struct {
 } MagicSparkleEffect;
 
 extern MagicSparkleEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicDirection;
 extern s32 g_MagicSparkleCount;
-extern s32 g_MagicTargets;
 
+void MagicDrawSparkle(void);
 void MagicUpdateSparkles(void);
+void MagicSpawnSparkles(s32 target, s32 caster);
 
 #endif

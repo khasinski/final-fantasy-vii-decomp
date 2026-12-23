@@ -21,8 +21,6 @@ extern SpriteAnim g_MagicShotTail6;
 extern SpriteAnim g_MagicShotTail7;
 extern SpriteAnim g_MagicShotTail8;
 extern SpriteAnim g_MagicShotTail9;
-extern ModelRenderDesc g_MagicHitRing;
-extern SVECTOR g_MagicHitRingRotation;
 
 // The parts of the ball lie on the line through its place and the origin, each a sixth further back.
 void MagicDrawShot(void) {
@@ -108,34 +106,6 @@ void MagicDrawShot(void) {
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         if (++effect->frame == SHOT_FLIGHT_TIME) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-void MagicDrawHitRing(void) {
-    MATRIX view;
-    MATRIX rotation;
-    s32 flag;
-    MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    s16 i;
-
-    for (i = 0; i < 3; i++) {
-        view.m[0][i] = view.m[1][i] = view.m[2][i] = 0;
-    }
-    SetRotMatrix(&g_BattleWorldView.m);
-    SetTransMatrix(&g_BattleWorldView.m);
-    RotTrans(&effect->pos, (VECTOR*)view.t, &flag);
-    view.m[0][0] = view.m[1][1] = view.m[2][2] = effect->frame * 800 + 0x1000;
-    RotMatrixYXZ(&g_MagicHitRingRotation, &rotation);
-    MulMatrix(&view, &rotation);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
-    SetFarColor(0, 0, 0);
-    g_MagicHitRing.color = effect->frame * 256;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHitRing, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;
         }
     }
