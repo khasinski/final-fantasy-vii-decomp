@@ -1,14 +1,20 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "menu/menu.h"
 
+#ifdef NAME_MENU_LATIN
+#define NAME_LEN 9
+#define LATIN_LINES 7
+#else
 #define NAME_LEN 6
+#define LATIN_LINES 5
+#define KEYBOARD_COLUMNS 10
+#define KEYBOARD_LINES 9
+#define LATIN_X 48
+#endif
+#define CHOCOBO_NAME_LEN 6
 #define NAME_END 0xFF
 #define NAME_CHOCOBO 9 // the entry after the nine characters
 #define NUM_CHARACTERS 9
-
-#define KEYBOARD_COLUMNS 10
-#define KEYBOARD_LINES 9
-#define LATIN_LINES 5 // the last page is shorter
 
 #define MAX_LEVEL 99
 #define MAX_EXP 999999999
@@ -27,9 +33,11 @@ typedef enum {
 } NameMenuTable;
 
 typedef enum {
+#ifndef NAME_MENU_LATIN
     NAME_COMMAND_HIRAGANA,
     NAME_COMMAND_KATAKANA,
     NAME_COMMAND_LATIN,
+#endif
     NAME_COMMAND_SPACE,
     NAME_COMMAND_DELETE,
     NAME_COMMAND_ENTER,
@@ -65,6 +73,19 @@ typedef struct {
 
 void JoinParty(SavePartyMember* member);
 
+#ifdef NAME_MENU_LATIN
+extern s32 g_NameFadeLevel;
+extern u8* g_NamePortraits[10];
+extern u8 g_CheatNames[6][16];
+extern u8 g_DefaultNames[10][12];
+extern u8 g_NameCommandLabels[NUM_NAME_COMMANDS][COMMAND_LABEL_SIZE];
+extern u8 g_KeyboardHiragana[];
+extern u8 g_KeyboardKatakana[];
+extern u8 g_KeyboardLatin[KEYBOARD_COLUMNS * LATIN_LINES];
+extern s32 g_NameMenuTable;
+extern s32 g_KeyboardPage;
+extern s32 g_NameCharacter;
+#else
 s32 g_NameFadeLevel = 255;
 u8 s_CloudTim[] = {
 #include "namemenu/CloudTim.inc"
@@ -152,6 +173,7 @@ s32 g_NameMenuTable = -1; // the one the cursor is in
 s32 g_KeyboardPage = 0;
 s32 g_NameCommandLines[NUM_NAME_COMMANDS] = {0, 1, 2, 4, 5, 7, 8};
 s32 g_NameCharacter = 0;
+#endif
 SavePartyMember g_InitialCharacters[12] = {
     {
         0,
@@ -755,7 +777,11 @@ static void SetDefaultName(void) {
 
 static void NameMenuInit(void) {
     g_NameMenuTable = NAME_TABLE_KEYBOARD;
+#ifdef NAME_MENU_LATIN
+    g_KeyboardPage = KEYBOARD_LATIN;
+#else
     g_KeyboardPage = KEYBOARD_HIRAGANA;
+#endif
     SET_TABLE(g_NameMenuTables[NAME_TABLE_KEYBOARD], KEYBOARD_COLUMNS, KEYBOARD_LINES, 0, 0);
     SET_TABLE(g_NameMenuTables[NAME_TABLE_COMMANDS], 1, NUM_NAME_COMMANDS, 0, 1);
     // Young Cloud and Sephiroth have been using these two records.
@@ -790,17 +816,34 @@ static s32 GetKeyboardLetter(s32 page, s32 column, s32 line) {
     return letter;
 }
 
-// Once the name is full the last letter is replaced.
-static void AppendLetter(s32 letter) {
+// Character names have three more slots than chocobo names.
+static inline void AppendNameLetter(s32 letter, s32 limit) {
     u8 length = g_NameLength;
 
-    if (length != NAME_LEN - 1) {
+    if (length != limit - 1) {
         g_NameLength = length + 1;
         g_NameBuffer[length] = letter;
         g_NameBuffer[g_NameLength] = NAME_END;
     } else {
-        g_NameBuffer[NAME_LEN - 1] = letter;
-        g_NameBuffer[NAME_LEN] = NAME_END;
+        g_NameBuffer[limit - 1] = letter;
+        g_NameBuffer[limit] = NAME_END;
+    }
+}
+
+static void AppendLetter(s32 letter) {
+    if (NAME_LEN == CHOCOBO_NAME_LEN || g_NameCharacter != NAME_CHOCOBO) {
+        AppendNameLetter(letter, NAME_LEN);
+    } else {
+        AppendNameLetter(letter, CHOCOBO_NAME_LEN);
+    }
+}
+
+static inline void RemoveNameLetter(u8 length, s32 limit) {
+    if (length != limit - 1 || g_NameBuffer[length] == NAME_END) {
+        g_NameLength = length - 1;
+        g_NameBuffer[g_NameLength] = NAME_END;
+    } else {
+        g_NameBuffer[limit - 1] = NAME_END;
     }
 }
 
@@ -808,11 +851,10 @@ static void EraseLetter(void) {
     u8 length = g_NameLength;
 
     if (length != 0) {
-        if (length != NAME_LEN - 1 || g_NameBuffer[length] == NAME_END) {
-            g_NameLength = length - 1;
-            g_NameBuffer[g_NameLength] = NAME_END;
+        if (NAME_LEN == CHOCOBO_NAME_LEN || g_NameCharacter != NAME_CHOCOBO) {
+            RemoveNameLetter(length, NAME_LEN);
         } else {
-            g_NameBuffer[NAME_LEN - 1] = NAME_END;
+            RemoveNameLetter(length, CHOCOBO_NAME_LEN);
         }
     }
 }
@@ -856,6 +898,14 @@ s32 CheckCheatName(s32 cheat) {
     }
 }
 
+static inline void DrawNameSlot(s32 x, s32 end, s32 i, s32 flash) {
+    if (i == g_NameLength) {
+        SysMenuDrawHorizontalLine(x, end, 66, flash ? 0xFFFF00 : 0x808000);
+    } else {
+        SysMenuDrawHorizontalLine(x, end, 66, 0xFFFFFF);
+    }
+}
+
 static void NameMenuUpdate(s32 frame) {
     MenuRect win;
     RECT rect;
@@ -863,7 +913,11 @@ static void NameMenuUpdate(s32 frame) {
     s32 j;
     s32 n;
     s32 x;
+#ifdef NAME_MENU_LATIN
+    s32 flash;
+#else
     s32 color;
+#endif
 
     if (g_NameFadeState == FADE_IN) {
         if (NameMenuDoFade(-10) == 0) {
@@ -879,21 +933,30 @@ static void NameMenuUpdate(s32 frame) {
         SysMenuHandleButtons(&g_NameMenuTables[g_NameMenuTable]);
         if (g_Pad0KeysRepeat & PAD_L1) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
+#ifndef NAME_MENU_LATIN
             g_KeyboardPage--;
             if (g_KeyboardPage < 0) {
                 g_KeyboardPage = NUM_KEYBOARDS - 1;
             }
+#endif
         } else if (g_Pad0KeysRepeat & PAD_R1) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
+#ifndef NAME_MENU_LATIN
             g_KeyboardPage = (g_KeyboardPage + 1) % NUM_KEYBOARDS;
+#endif
         }
         if (g_KeyboardPage == KEYBOARD_LATIN && g_NameMenuTables[NAME_TABLE_KEYBOARD].row >= LATIN_LINES) {
             g_NameMenuTables[NAME_TABLE_KEYBOARD].row = LATIN_LINES - 1;
         }
         switch (g_NameMenuTable) {
         case NAME_TABLE_KEYBOARD:
+#ifdef NAME_MENU_LATIN
+            SysMenuDrawCursor(g_NameMenuTables[NAME_TABLE_KEYBOARD].column * 20 + LATIN_X - 28,
+                              g_NameMenuTables[NAME_TABLE_KEYBOARD].row * 16 + 100);
+#else
             SysMenuDrawCursor(g_NameMenuTables[NAME_TABLE_KEYBOARD].column * 20 + 20,
                               g_NameMenuTables[NAME_TABLE_KEYBOARD].row * 14 + 100);
+#endif
             // Leaving the last column to the right goes to the commands.
             if ((g_Pad0KeysRepeat & PAD_RIGHT) && i == g_NameMenuTables[g_NameMenuTable].column &&
                 !(g_Pad0Keys & (PAD_UP | PAD_DOWN))) {
@@ -909,7 +972,11 @@ static void NameMenuUpdate(s32 frame) {
             }
             break;
         case NAME_TABLE_COMMANDS:
+#ifdef NAME_MENU_LATIN
+            SysMenuDrawCursor(COMMAND_X - 28, g_NameMenuTables[NAME_TABLE_COMMANDS].row * 16 + 155);
+#else
             SysMenuDrawCursor(276, g_NameCommandLines[g_NameMenuTables[NAME_TABLE_COMMANDS].row] * 14 + 99);
+#endif
             if ((g_Pad0KeysRepeat & PAD_LEFT) && i == g_NameMenuTables[g_NameMenuTable].column) {
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
                 g_NameMenuTable = NAME_TABLE_KEYBOARD;
@@ -917,6 +984,7 @@ static void NameMenuUpdate(s32 frame) {
             if (g_Pad0KeysRepeat & PAD_CIRCLE) {
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
                 switch (g_NameMenuTables[g_NameMenuTable].row) {
+#ifndef NAME_MENU_LATIN
                 case NAME_COMMAND_HIRAGANA:
                     g_KeyboardPage = KEYBOARD_HIRAGANA;
                     break;
@@ -926,10 +994,17 @@ static void NameMenuUpdate(s32 frame) {
                 case NAME_COMMAND_LATIN:
                     g_KeyboardPage = KEYBOARD_LATIN;
                     break;
+#endif
+#ifdef NAME_MENU_LATIN
+                case NAME_COMMAND_SPACE:
+                    AppendLetter(0);
+                    break;
+#else
                 case NAME_COMMAND_SPACE:
                     // One of the blank keys.
                     AppendLetter(GetKeyboardLetter(KEYBOARD_HIRAGANA, 8, 4));
                     break;
+#endif
                 case NAME_COMMAND_DELETE:
                     EraseLetter();
                     break;
@@ -946,7 +1021,7 @@ static void NameMenuUpdate(s32 frame) {
                             }
                             Savemap.party[g_NameCharacter].name[i] = NAME_END;
                         } else {
-                            for (; i < NAME_LEN; i++) {
+                            for (; i < CHOCOBO_NAME_LEN; i++) {
                                 Savemap.memory_bank_3[i] = g_NameBuffer[i];
                             }
                             Savemap.memory_bank_3[i] = NAME_END;
@@ -971,19 +1046,53 @@ static void NameMenuUpdate(s32 frame) {
         for (i = 0; i < KEYBOARD_COLUMNS; i++) {
             switch (g_KeyboardPage) {
             case KEYBOARD_HIRAGANA:
-                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardHiragana[j * KEYBOARD_COLUMNS + i], 7);
+                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardHiragana[j * 10 + i], 7);
                 break;
             case KEYBOARD_KATAKANA:
-                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardKatakana[j * KEYBOARD_COLUMNS + i], 7);
+                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardKatakana[j * 10 + i], 7);
                 break;
             case KEYBOARD_LATIN:
+#ifdef NAME_MENU_LATIN
+                if (j < LATIN_LINES) {
+                    SysMenuDrawSingleLetter(i * 20 + LATIN_X, j * 16 + 98, 7, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i]);
+                    setRECT(&rect, 0, 0, 256, 256);
+                    SysMenuSetDrawMode(0, 1, 0x7E, &rect);
+                }
+#else
                 if (j < LATIN_LINES) {
                     SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i], 7);
                 }
+#endif
                 break;
             }
         }
     }
+#ifdef NAME_MENU_LATIN
+    setRECT(&rect, 0, 0, 256, 256);
+    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    for (j = 0; j < NUM_NAME_COMMANDS; j++) {
+        SysMenuDrawString(COMMAND_X, j * 16 + 154, g_NameCommandLabels[j], 7);
+    }
+    if (g_NameCharacter != NAME_CHOCOBO) {
+        i = 0;
+        flash = frame & 4;
+        n = 111;
+        x = 100;
+        for (; i < NAME_LEN; i++, x += 13) {
+            DrawNameSlot(x, n, i, flash);
+            n += 13;
+        }
+    } else {
+        i = 0;
+        flash = frame & 4;
+        n = 111;
+        x = 100;
+        for (; i < CHOCOBO_NAME_LEN; i++, x += 13) {
+            DrawNameSlot(x, n, i, flash);
+            n += 13;
+        }
+    }
+#else
     // The lines after the page names and after the editing commands are blank.
     for (j = 0, n = 0; j < KEYBOARD_LINES; j++) {
         if (j != 3 && j != 6) {
@@ -1010,6 +1119,7 @@ static void NameMenuUpdate(s32 frame) {
         }
         n += 13;
     }
+#endif
     i = 0;
     n = NAME_END;
     x = 100;

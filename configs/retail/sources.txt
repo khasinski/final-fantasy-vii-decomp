@@ -77,6 +77,7 @@ src/PREVIEWS/overlays/magic_sennkoku/sennkoku.c
 src/PREVIEWS/overlays/magic_thunder/thunder.c
 src/PREVIEWS/overlays/magic_thundera/thundera.c
 src/PREVIEWS/overlays/mgicmenu/mgicmenu.c
+src/retail/namemenu/keyboard.c
 src/PREVIEWS/overlays/namemenu/namemenu.c
 src/PREVIEWS/overlays/patymenu/patymenu.c
 src/PREVIEWS/overlays/savemenu/savemenu.c
@@ -176,7 +177,14 @@ src/retail/main/btlrand.c
 src/retail/main/kernel.c
 src/retail/main/magicsort.c
 src/retail/main/unzip.c
+src/retail/eqipmenu/eqipmenu.c
+src/retail/formmenu/formmenu.c
+src/retail/limtmenu/limtmenu.c
+src/retail/shopmenu/shopmenu.c
+src/retail/statmenu/statmenu.c
+src/retail/mgicmenu/mgicmenu.c
 src/retail/namemenu/namemenu.c
+src/retail/savemenu/savemenu.c
 src/retail/snobo/add_vis_prop.c
 src/retail/snobo/bcd.c
 src/retail/snobo/cam_target.c
@@ -383,6 +391,7 @@ reference/ff7-decomp/src/mini/jet/jet_object.c
 reference/ff7-decomp/src/world/world.c
 reference/ff7-decomp/src/world/world2.c
 reference/ff7-decomp/src/menu/bginmenu.c
+src/retail/cnfgmenu/cnfgmenu.c
 reference/ff7-decomp/src/menu/cnfgmenu.c
 reference/ff7-decomp/src/menu/itemmenu.c
 reference/ff7-decomp/src/menu/savemenu.c

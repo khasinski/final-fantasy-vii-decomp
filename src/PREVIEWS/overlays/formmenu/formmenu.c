@@ -30,6 +30,11 @@ typedef enum {
 #define FORM_LABEL_EQUIP 23 // weapon, armor, accessory
 
 s32 g_FormFadeLevel = 255;
+#ifdef FORM_TEXT_SIZE
+extern u8 g_FormStatLabels[35][FORM_STAT_SIZE];
+extern u8 g_FormText[6][FORM_TEXT_SIZE];
+#else
+#define FORM_TITLE_X 294
 u8 g_FormText[6][20] = {
     _S("へんせい"),
     _S("なかまを２つのパーティにわけます。"),
@@ -75,6 +80,7 @@ u8 g_FormStatLabels[35][15] = {
     _S(""),
     _S(""),
 };
+#endif
 s32 g_FormPrevList = -1;
 s32 g_FormList = -1;
 // The portraits on the developers' drive, no longer used
@@ -217,9 +223,15 @@ static void FormDrawEquipment(s32 x, s32 y) {
     if (chr->accessory != ACCESSORY_NONE) {
         SysMenuDrawString(x + 56, y + 64, SysGetItemName(chr->accessory + INV_TYPE_ACCESSORY_START), TEXT_WHITE);
     }
+#ifdef MENU_LOCALIZED
+    SysMenuDrawString(x + 16, y, g_FormStatLabels[FORM_LABEL_EQUIP], TEXT_CYAN);
+    SysMenuDrawString(x + 16, y + 32, g_FormStatLabels[FORM_LABEL_EQUIP + 1], TEXT_CYAN);
+    SysMenuDrawString(x + 16, y + 64, g_FormStatLabels[FORM_LABEL_EQUIP + 2], TEXT_CYAN);
+#else
     SysMenuDraw8widthFont(x + 16, y + 3, g_FormStatLabels[FORM_LABEL_EQUIP], TEXT_CYAN);
     SysMenuDraw8widthFont(x + 16, y + 35, g_FormStatLabels[FORM_LABEL_EQUIP + 1], TEXT_CYAN);
     SysMenuDraw8widthFont(x, y + 67, g_FormStatLabels[FORM_LABEL_EQUIP + 2], TEXT_CYAN);
+#endif
     FormDrawMateriaSlots(x + 48, y + 16, g_WeaponTable[chr->weapon].materiaSlot, (Materia*)chr->materia_weapon);
     FormDrawMateriaSlots(x + 48, y + 48, g_ArmorTable[chr->armor].materiaSlot, (Materia*)chr->materia_armor);
 }
@@ -227,17 +239,32 @@ static void FormDrawEquipment(s32 x, s32 y) {
 static void FormDrawExperience(s32 frame) {
     RECT rect;
     s32 charId = g_FormViewedChar;
+#ifdef MENU_LOCALIZED
+    s32 labelWidth = 32;
+#endif
 
+#ifndef MENU_LOCALIZED
     SysMenuDrawString(221, 92, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME), TEXT_WHITE);
+#endif
     SysMenuDrawProgressBar(273, 108, Savemap.party[charId].level_progress_bar, 6, 128, 32, 32);
     SysMenuDrawTexturedRect(272, 107, 136, 8, 64, 8, 7, 0);
     SysMenuDrawTexturedRect(346, 94, 248, 8, 8, 8, 7, 0);
     SysMenuDrawTexturedRect(346, 119, 248, 8, 8, 8, 7, 0);
     SysMenuDrawDigitsWithoutLeadingZeroes(276, 94, Savemap.party[charId].exp, 10, TEXT_WHITE);
     SysMenuDrawDigitsWithoutLeadingZeroes(276, 119, Savemap.party[charId].exp_to_next_level, 10, TEXT_WHITE);
+#ifndef MENU_LOCALIZED
     SysMenuDraw8widthFont(180, 119, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+#endif
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+#ifdef MENU_LOCALIZED
+    SysMenuDrawString(
+        FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME))),
+        92, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(
+        FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME))),
+        117, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+#endif
 }
 
 // Remembers the character under the cursor as the first one to swap.
@@ -511,7 +538,7 @@ void FORMMENU_Update(s32 frame) {
     }
     if (g_FormStandalone != 0) {
         SysMenuDebugMark(0x80);
-        SysMenuDrawString(294, 11, g_FormText[FORM_TEXT_TITLE], TEXT_WHITE);
+        SysMenuDrawString(FORM_TITLE_X, 11, g_FormText[FORM_TEXT_TITLE], TEXT_WHITE);
         SysMenuDrawWindow(&g_FormWindows[0]);
         if (frame & 0x80) {
             SysMenuDrawString(16, 11, g_FormText[g_FormPartySize + 1], TEXT_WHITE);

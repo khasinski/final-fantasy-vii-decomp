@@ -32,6 +32,15 @@ typedef enum {
 static s16 SaveCheckFile(s32 saveId);
 
 s32 g_SaveFadeBrightness = 255;
+#ifdef MENU_LOCALIZED
+extern MenuRect g_SaveSlotWindow;
+extern MenuRect g_SaveConfirmWindow;
+extern u8 g_SaveFlags[4];
+extern u8 buster_tim[];
+extern u8 g_SaveTitle[];
+extern MenuRect g_SaveFileWindows[3];
+extern MenuRect g_SaveTitleWindow;
+#else
 MenuRect g_SaveSlotWindow = {150, 93, 64, 32};
 MenuRect g_SaveConfirmWindow = {104, 86, 156, 47};
 u8 g_SaveFlags[4] = {0, 0, 0, 0};
@@ -45,6 +54,7 @@ MenuRect g_SaveFileWindows[3] = {
     {0, 0, 364, 64},
 };
 MenuRect g_SaveTitleWindow = {278, 5, 86, 24};
+#endif
 u8 g_SaveSjisStar[] = "＊";
 // The characters of the game's font in Shift-JIS, for the titles of the save files
 u8 shiftJis_table[] = "バばビびブぶベべボぼガがギぎグぐゲげゴごザざジじズずゼぜゾぞダだヂぢヅづデでドどヴパ"
@@ -141,9 +151,26 @@ static void SaveMenuClose(void) {
     SaveCleanupCardEvents();
 }
 
+#ifdef MENU_LOCALIZED
+// The slot list remains visible behind the format prompt.
+// A function boundary prevents GCC 2.7 from sharing the slot window address with the cursor.
+#define DRAW_CARD_SLOTS(rect) {                                                                        \
+    SysMenuDrawString(g_SaveSlotWindow.x + 12, g_SaveSlotWindow.y + 5, g_SaveLabels[SAVE_STR_SLOT_1],  \
+                      -(g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] != 0) & 7);             \
+    SysMenuDrawString(g_SaveSlotWindow.x + 12, g_SaveSlotWindow.y + 17, g_SaveLabels[SAVE_STR_SLOT_2], \
+                      -(g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] != 0) & 7);             \
+    setRECT(&(rect), 0, 0, 256, 256);                                                                  \
+    SysMenuSetDrawMode(0, 1, 0x7F, &(rect));                                                           \
+    SysMenuDrawWindow(&g_SaveSlotWindow);                                                              \
+}
+#endif
+
 int SAVEMENU_HandleSave(s32 counter) {
     MenuRect win;
     RECT rect;
+#ifdef MENU_LOCALIZED
+    s32 labelWidth;
+#endif
     s32 width;
     s32 promptWidth;
     s32 formatStatus;
@@ -178,9 +205,17 @@ int SAVEMENU_HandleSave(s32 counter) {
     SysMenuDebugMark(0x80);
     switch (g_SaveState) {
     case SAVE_STATE_SLOT:
+#ifdef SAVE_FIT_SLOTS
+        labelWidth = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_SLOT_2]) + 16;
+        g_SaveSlotWindow.x = 182 - labelWidth / 2;
+        g_SaveSlotWindow.w = labelWidth;
+#endif
         SysMenuDrawCursor(g_SaveSlotWindow.x - 18,
                           g_SaveSlotWindow.y + 6 + (g_SaveMenuTables[SAVE_STATE_SLOT].row * 12));
         SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_SLOT], 7);
+#ifdef MENU_LOCALIZED
+        DRAW_CARD_SLOTS(rect);
+#else
         SysMenuDraw8widthFont(g_SaveSlotWindow.x + 8, g_SaveSlotWindow.y + 6, g_SaveLabels[SAVE_STR_SLOT_1],
                               -(g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] != 0) & 7);
         SysMenuDraw8widthFont(g_SaveSlotWindow.x + 8, g_SaveSlotWindow.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
@@ -188,8 +223,14 @@ int SAVEMENU_HandleSave(s32 counter) {
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, 0x7F, &rect);
         SysMenuDrawWindow(&g_SaveSlotWindow);
+#endif
         break;
     case SAVE_STATE_CONFIRM:
+#ifdef SAVE_FIT_CONFIRM
+        labelWidth = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_CONFIRM_SAVE]) + 16;
+        g_SaveConfirmWindow.x = 182 - labelWidth / 2;
+        g_SaveConfirmWindow.w = labelWidth;
+#endif
         SysMenuDrawCursor(g_SaveConfirmWindow.x + 22,
                           21 + g_SaveConfirmWindow.y + g_SaveMenuTables[SAVE_STATE_CONFIRM].row * 12);
         setRECT(&rect, 0, 0, 256, 256);
@@ -236,8 +277,14 @@ int SAVEMENU_HandleSave(s32 counter) {
                 SysMenuSetDrawenv(&g_SaveDrawEnv[g_SaveBufferIndex], &rect);
             }
             SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_FILE], 7);
+#ifdef MENU_LOCALIZED
+            SysMenuDrawString(206, 11, g_SaveLabels[SAVE_STR_FILE], 6);
+            labelWidth = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_FILE]);
+            SysMenuDrawString(208 + labelWidth, 11,
+#else
             SysMenuDrawString(210, 11, g_SaveLabels[SAVE_STR_FILE], 6);
             SysMenuDrawString(252, 11,
+#endif
                               g_SaveLabels[SAVE_STR_NUMBERS + g_SaveMenuTables[SAVE_STATE_FILE].row +
                                            g_SaveMenuTables[SAVE_STATE_FILE].rowOffset],
                               7);
@@ -273,13 +320,30 @@ int SAVEMENU_HandleSave(s32 counter) {
         SysMenuDrawWindow(&win);
         break;
     case SAVE_STATE_FORMAT:
+#ifdef MENU_LOCALIZED
+        if (counter & 2) {
+            SysMenuDrawCursor(g_SaveSlotWindow.x - 18,
+                              g_SaveSlotWindow.y + 6 + g_SaveMenuTables[SAVE_STATE_SLOT].row * 12);
+        }
+        DRAW_CARD_SLOTS(rect);
+#endif
         SysMenuDrawString(10, 11, g_SaveFormatStrings[SAVE_FORMAT_STR_UNFORMATTED], 7);
         promptWidth = SysGetSingleStringWidth(g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT]) + 16;
+#ifdef MENU_LOCALIZED
+        SysMenuDrawString(190 - promptWidth / 2, g_SaveSlotWindow.h + 99,
+                          g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT], 7);
+        SysMenuDrawString(228 - promptWidth / 2, g_SaveSlotWindow.h + 112, g_SaveLabels[SAVE_STR_YES], 7);
+        SysMenuDrawString(228 - promptWidth / 2, g_SaveSlotWindow.h + 124, g_SaveLabels[SAVE_STR_NO], 7);
+        SysMenuDrawCursor(200 - promptWidth / 2,
+                          (g_SaveMenuTables[SAVE_STATE_FORMAT].row * 12 + 115) + g_SaveSlotWindow.h);
+        SysMenuSetWindowRect(&win, 182 - promptWidth / 2, g_SaveSlotWindow.h + 93, promptWidth, 48);
+#else
         SysMenuDrawString(190 - promptWidth / 2, 91, g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT], 7);
         SysMenuDrawString(228 - promptWidth / 2, 104, g_SaveLabels[SAVE_STR_YES], 7);
         SysMenuDrawString(228 - promptWidth / 2, 116, g_SaveLabels[SAVE_STR_NO], 7);
         SysMenuDrawCursor(200 - promptWidth / 2, 107 + (g_SaveMenuTables[SAVE_STATE_FORMAT].row * 12));
         SysMenuSetWindowRect(&win, 182 - promptWidth / 2, 85, promptWidth, 48);
+#endif
         SysMenuDrawWindow(&win);
         break;
     }

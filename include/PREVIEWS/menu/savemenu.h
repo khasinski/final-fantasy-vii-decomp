@@ -141,9 +141,13 @@ extern u8 save_icon_tims[];
 #define g_SaveIcons (save_icon_tims + 0x14) // SAVE_ICON_SIZE each: palette at 0, bitmap at SAVE_ICON_BITMAP
 extern u8 buster_tim[];                     // also the second polygon buffer once uploaded
 extern StartMenuMode g_MenuStartMode;
-extern u8 g_SaveLabels[37][0x18];
-extern u8 g_SaveFormatStrings[8][30];
-extern u8 g_SaveErrorStrings[13][30];
+#ifndef SAVE_LABEL_SIZE
+#define SAVE_LABEL_SIZE 24
+#define SAVE_MESSAGE_SIZE 30
+#endif
+extern u8 g_SaveLabels[37][SAVE_LABEL_SIZE];
+extern u8 g_SaveFormatStrings[8][SAVE_MESSAGE_SIZE];
+extern u8 g_SaveErrorStrings[13][SAVE_MESSAGE_SIZE];
 extern MenuRect wnd_slot_window_rect[3]; // name, place and whole file
 extern s32 g_TitleResult;
 extern u_long g_SaveCharClutBackup[0x183];
