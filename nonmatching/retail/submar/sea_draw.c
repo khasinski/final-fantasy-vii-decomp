@@ -2,23 +2,56 @@
 
 #include "../../../src/retail/submar/sea.h"
 
-// Offset 0xc2fc, 1860 bytes in USA; this version has 1888. What is known:
-// - In the loops the original loads work->z0 and its neighbours with lh, here it is lhu with two shifts. The combine
-//   pass knows the bits of a pointer that is only set to 0x1F800000, and turns "work + 4" into "work | 4", which is
-//   no address, so that it cannot join the load with the extension. Offset 0 always gives lh.
-// - The original knows the pointer before the loops (the last test of x1 is lhu with a shift) and not in them, although
-//   it is in s0 all the time. A pointer that is unknown everywhere (set a second time to a value that cc1 cannot
-//   see) gives lh in the loops, but also in that test. A second variable for the loops moves the first one to a0.
-// - No scheduling crosses the place between "near" and "row = 1" in the original.
-// - No help: a second assignment of the same address before or in the loops, a copy of the pointer, an inline function,
-//   a loop around the loops, bit fields, unions, arrays, casts, s16 locals, FORCE_MEM, CC1=2.6.3, UNROLL.
-//   -fno-expensive-optimizations gives lh in the loops, but also in the test of x1; -O1 is far off.
-// - The variables of the original have several roles: v1 and a0 hold the heights, the colours and places on the
-//   screen; "i" is also the depth.
+// Offset 0xc2fc in USA: all 1860 bytes agree, but only with gte_lh and gte_lhu below, plain loads in inline assembly.
+// It stays here until somebody decides whether that is acceptable. With C loads 1884 bytes and 12 lines differ for the
+// three lh alone.
+// - cc1 knows that the pointer is 0x1F800000 and makes lhu with two shifts of C loads at an offset. In 29000 random
+//   programs the only lh at an offset was at 2, from the upper half of the word at 0, which cannot explain 4 and 6.
+// - The loads stand in pairs before the comparisons and the colours, and nothing is scheduled across them. That fits
+//   assembly macros in the original; it is a conclusion from the code around them, not a proof.
+// - The values go into plain C: the lh into unsigned comparisons with the row and the column, the lhu through ">> 6"
+//   into the index of the colours. None goes to the GTE, and no macro in include/psxsdk loads with lh (gte_ldsv and
+//   gte_ldlv0 use lhu).
+// - The four lhu are nearly possible in C: 8 lines differ, only registers, when SET_COLORS loads both heights in one
+//   "do {} while (0)" and then has one for each colour: "k = h0 >> 6; h0 = work->colors[k];", with k declared outside.
+//   cc1 then puts the load of h0 in the register of k (v0), because it sees two values in h0; the target keeps v1.
+// - "do {} while (0)": the notes of the loop end keep the scheduler from mixing "near" and the places of the line with
+//   what follows, and raise the weight of "value", which gives it its register.
 
+extern u32 g_SubSeaColors[17]; // in sea.h of claude2/review-s; drop this line after the merge
+
+// Halfwords at an offset of the scratchpad.
+#define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
+#define gte_lhu(value, base, offset) __asm__ volatile("lhu %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
+#define gte_readopz_b(value) __asm__ volatile("mfc2 %0,$24" : "=r"(value))
+#define gte_readsz_s(z0, z1, z2)                                                                   \
+    gte_mfc2(z0, 17);                                                                              \
+    gte_mfc2(z1, 18);                                                                              \
+    gte_mfc2(z2, 19)
 #define gte_ldsquare(work)                                                                         \
     __asm__ volatile("lwc2 $0,0xB4(%0); lwc2 $1,0xB8(%0); lwc2 $2,0xC0(%0); lwc2 $3,0xC4(%0);"     \
                      "lwc2 $4,0xCC(%0); lwc2 $5,0xD0(%0)" : : "r"(work))
+
+// Loads x0 and x1, then gives the column.
+#define READ_COLUMNS(from, to, column)                                                             \
+    ({                                                                                             \
+        from = work->x0;                                                                           \
+        gte_lh(to, work, 2);                                                                       \
+        column;                                                                                    \
+    })
+
+#define SET_COLORS(point0, point1, offset0, offset1)                                               \
+    {                                                                                              \
+        u32 color0;                                                                                \
+        u32 color1;                                                                                \
+                                                                                                   \
+        gte_lhu(color0, work, offset0);                                                            \
+        gte_lhu(color1, work, offset1);                                                            \
+        color0 = work->colors[color0 >> 6];                                                        \
+        color1 = work->colors[color1 >> 6];                                                        \
+        (point0).color = color0;                                                                   \
+        (point1).color = color1;                                                                   \
+    }
 
 #define NEXT_SQUARE()                                                                              \
     {                                                                                              \
@@ -34,9 +67,9 @@
         *(s32*)&work->points[2] = xy1;                                                             \
         xy1 <<= 16;                                                                                \
         xy1 >>= 16;                                                                                \
+        y = (u16)depth[1];                                                                         \
         xy1 += SUB_CELL_SIZE;                                                                      \
         work->points[3].x = xy1;                                                                   \
-        y = (u16)depth[1];                                                                         \
         work->points[1].y = y;                                                                     \
         y = cell[1].floorY;                                                                        \
         cell++;                                                                                    \
@@ -46,7 +79,7 @@
     }
 
 // Draws the sea floor as a net of lines, and fills the squares around the submarine by their depth.
-void SubDrawSea(void) {
+void SubDrawSeaFloor(void) {
     SeaWork* work = SEA_WORK;
     SubMapCell* cell;
     s16* depth;
@@ -57,8 +90,6 @@ void SubDrawSea(void) {
     s32 to;
     s16 x;
     s16 z;
-    u32 y0;
-    u32 y1;
 
     work->poly = g_SubSeaPolys[g_SubBuffer];
     work->line = (LINE_F3*)g_SubSeaLines[g_SubBuffer];
@@ -96,12 +127,14 @@ void SubDrawSea(void) {
         work->x1 = 0;
     }
     for (i = 0; i < 17; i++) {
-        work->colors[i] = g_SubDepthColors[i];
+        work->colors[i] = g_SubSeaColors[i];
     }
     for (i = 0; i < SUB_MAP_SIDE; i++) {
         work->depths[i] = g_SubMapCells[i].floorY;
     }
-    work->near = g_SubFov / 2;
+    do {
+        work->near = g_SubFov / 2;
+    } while (0);
     row = 1;
     cell = &g_SubMapCells[SUB_MAP_SIDE];
     {
@@ -114,12 +147,15 @@ void SubDrawSea(void) {
         work->points[3].z = edge;
     }
     do {
+        u16 y0 = work->depths[0];
+        u16 y1 = work->depths[1];
+
         depth = &work->depths[1];
         column = 1;
-        work->points[0].x = work->points[2].x = -0x7E0;
-        work->points[1].x = work->points[3].x = -0x7A0;
-        work->points[0].y = work->depths[0];
-        work->points[1].y = work->depths[1];
+        work->points[2].x = work->points[0].x = -0x7E0;
+        work->points[3].x = work->points[1].x = -0x7A0;
+        work->points[0].y = y0;
+        work->points[1].y = y1;
         y0 = cell[0].floorY;
         y1 = cell[1].floorY;
         cell++;
@@ -129,10 +165,10 @@ void SubDrawSea(void) {
         work->depths[1] = y1;
         do {
             gte_ldsquare(work);
-            from = work->z0;
-            to = work->z1;
+            gte_lh(from, work, 4); // z0 and z1
+            gte_lh(to, work, 6);
             if (row >= (u32)from && row <= (u32)to &&
-                (from = work->x0, to = work->x1, column >= (u32)from) && column <= (u32)to) {
+                READ_COLUMNS(from, to, column) >= (u32)from && column <= (u32)to) {
                 s32 flag;
                 s32 z1;
                 s32 z2;
@@ -143,24 +179,10 @@ void SubDrawSea(void) {
                 LINE_F3* line;
 
                 gte_rtpt_b();
-                {
-                    y0 = (u16)work->points[0].y;
-                    y1 = (u16)work->points[1].y;
-                    y0 = work->colors[y0 >> 6];
-                    y1 = work->colors[y1 >> 6];
-                    work->points[0].color = y0;
-                    work->points[1].color = y1;
-                }
-                {
-                    y0 = (u16)work->points[2].y;
-                    y1 = (u16)work->points[3].y;
-                    y0 = work->colors[y0 >> 6];
-                    y1 = work->colors[y1 >> 6];
-                    work->points[2].color = y0;
-                    work->points[3].color = y1;
-                }
+                SET_COLORS(work->points[0], work->points[1], 0xB6, 0xC2);
+                SET_COLORS(work->points[2], work->points[3], 0xCE, 0xDA);
                 gte_readflag_b(flag);
-                gte_readsz_b(i, z1, z2);
+                gte_readsz_s(i, z1, z2);
                 gte_readsxy_b(xy0, xy1, xy2);
                 gte_nclip_b();
                 line = work->line;
@@ -231,7 +253,9 @@ void SubDrawSea(void) {
 
                 gte_rtpt_b();
                 NEXT_SQUARE();
-                gte_readflag_b(value);
+                do {
+                    gte_readflag_b(value);
+                } while (0);
                 line = work->line;
                 if (value >= 0) {
                     s32 far;
@@ -241,21 +265,20 @@ void SubDrawSea(void) {
                     s32 xy2;
 
                     gte_readsxy_b(xy0, xy1, xy2);
-                    gte_readsz_b(far, value, z2);
+                    gte_readsz_s(far, value, z2);
                     gte_nclip_b();
-                    *(u_long*)&line->r0 = work->lineColor;
-                    *(u_long*)&line->x0 = xy2;
-                    *(u_long*)&line->x1 = xy0;
-                    *(u_long*)&line->x2 = xy1;
-                    if (far < value) {
-                        far = value;
-                    }
-                    if (far < z2) {
-                        far = z2;
-                    }
+                    do {
+                        u32 color = work->lineColor;
+
+                        *(u_long*)&line->x0 = xy2;
+                        *(u_long*)&line->x1 = xy0;
+                        *(u_long*)&line->x2 = xy1;
+                        *(u_long*)&line->r0 = color;
+                    } while (0);
+                    MAX_DEPTH(far, value, z2);
                     far >>= 2;
                     if (far < SUB_OT_LENGTH) {
-                        gte_mfc2(value, 24);
+                        gte_readopz_b(value);
                         line->pad = 0x55555555;
                         if (value > 0) {
                             u_long* entry = &work->ot[far];

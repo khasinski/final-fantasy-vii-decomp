@@ -4,6 +4,14 @@
 // of sea_cut.c. It splits a triangle of the sea floor in four, again and again, until it is small enough to be drawn.
 // All bytes agree, but only with part, x, y, z and color pinned to t2 and t4 to t7. Without the pins 178 lines differ
 // (41 without the registers) and it is 4 bytes longer. The original never uses t3 here.
+// Tested on the pins, one by one and together: every single one is needed. Without "part" the code is 4 bytes longer.
+// - The clobber lists of the SDK macros do not explain t4 to t7: "$12" to "$15" as clobbers of an asm here change
+//   nothing, because cc1 counts all registers that a call may change as used already. They would keep variables out of these
+//   registers, not bring them in. SDK macros use t4 to t6 in the module, but never t7 for a variable of C.
+// - Struct assignments in place of the copies do not give t4 to t6 either (v0, v1, a0).
+// - A skipped register (here t3) also occurs in matching code (SubFireTorpedo, SubProbePlayer): there a product in LO
+//   or HI is used in an addition or shift, reload takes a register for it and moves its variable. This function has no
+//   mult and no div, so that cannot be the reason here.
 #include "../../../src/retail/submar/sea.h"
 
 typedef struct {
