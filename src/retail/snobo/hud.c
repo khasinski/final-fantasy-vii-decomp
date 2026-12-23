@@ -106,7 +106,6 @@ SnowTime SnowTickTimer(SnowTime time, s32 step); // the length of a frame
 #else
 SnowTime SnowTickTimer(SnowTime time);
 #endif
-u16 SnowToBcd(u16 value);
 void SnowDrawTimer(SnowTime time, s32 x, s32 y);
 void SnowDrawSpeed(u16 speed, s32 x, s32 y);
 void SnowDrawBalloons(void);

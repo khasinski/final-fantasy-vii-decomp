@@ -6,27 +6,14 @@
 #include <libgpu.h>
 
 extern RECT g_SnowScreens; // both frame buffers
-extern u8 g_SnowRunning;   // cleared to leave the minigame
-extern u32 g_SnowSavedSp;
-extern s32 g_SnowFrameIdx;
 extern s16 g_SnowSegYaw;
 extern u16 g_SnowFrameCounter;
 extern s32 g_SnowFade;
 extern void (*g_SnowMainFunc)(void);
 
-void SnowLoadSounds(void);
-void SnowLoadTextures(void);
-void SnowLoadModels(void);
-void SnowStartRun(s32 courseId, s32 segment, s32 state);
-void SnowResetScript(void);
 void SnowInitHud(void);
-void SnowReadPad(void);
-void SnowSwapDrawBuffers(void);
-void SnowSwapBuffers(void);
 void SnowUpdateIntroFade(void);
-void SnowInitSound(void);
 void SnowSaveCourseLocation(void);
-u32 SetSp(u32 sp);
 void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf);
 
 // Entry of the module: the ride down the mountain in the story.

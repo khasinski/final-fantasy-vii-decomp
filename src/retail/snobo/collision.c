@@ -7,10 +7,6 @@
 extern u8 g_SnowCollisionTable[];
 extern s16 g_SnowPolyIdx;
 extern s16 g_SnowSlideSounds[]; // by state
-extern s16 g_SnowSlideSound;
-extern s16 g_SnowSlideVolume;
-
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
 
 void SnowHandleCollision(SnowRider* rider, s32 impact) {
     s32 idx;

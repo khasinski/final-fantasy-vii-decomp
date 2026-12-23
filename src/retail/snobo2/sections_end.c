@@ -48,7 +48,6 @@ extern SnowIcicleSpot g_SnowIcicles515[], g_SnowIcicles516[], g_SnowIcicles519[]
 extern SnowRollerSpot g_SnowRollers603[], g_SnowRollers607[], g_SnowRollers611[], g_SnowRollers616[];
 extern SnowRollerSpot g_SnowRollers620[], g_SnowRollers627[], g_SnowRollers631[];
 extern u32 g_SnowBestTime3;
-extern u8 g_SnowShortcutOpen421;
 
 void SnowSection221(s32 section, s32 enter) {
     if (enter) {

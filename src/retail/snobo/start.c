@@ -13,7 +13,6 @@ typedef struct {
 } SnowCamPreset;
 
 extern s16 g_SnowPolyIdx;
-extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
 extern SnowCamPreset g_SnowCamPreset;
 extern SnowCamPreset g_SnowDefaultCamPreset;
 extern SVECTOR g_SnowCamRig;
@@ -21,29 +20,17 @@ extern SVECTOR g_SnowCamRig;
 #ifdef SNOW_SECOND_COURSE
 extern SnowTime g_SnowPreviousRunTime;
 extern s16 g_SnowTimeTrial;
-extern u8 g_SnowBranchSet;
 extern s16 g_SnowSpeedDigits;
 extern s16 g_SnowBalloonScore;
-extern s16 g_SnowSpecialFlag;
-extern s16 g_SnowCourseIdx;
 extern s16 g_SnowSegYaw;
 extern u8 g_SnowGhostEnabled;
 extern s32 g_SnowFade;
 extern u8 g_SnowBestScores[3];
-extern u8 g_SnowShortcutOpen206;
-extern u8 g_SnowShortcutOpen421;
 #else
 #define SNOW_BGM_BASE 0x801FC000
 
 extern u8 g_SnowTimerRunning;
 extern s16 g_SnowSpeedDisplay;
-extern s16 g_SnowBalloonCount;
-extern s16 g_SnowScoreFlagA;
-extern s16 g_SnowScoreFlagB;
-extern u8 g_SnowReverbFlag;
-extern u8 g_SnowGoalReady;
-extern s32 g_SnowBgmOffset;
-extern s32 g_SnowAmbienceOffset;
 #endif
 
 s32 SnowFindSurfacePoly();
@@ -51,7 +38,6 @@ void SnowClearSlots(void);
 void SnowResetEvents(void);
 void SnowClearEffects(void);
 #ifdef SNOW_SECOND_COURSE
-void SnowResetScript(void);
 void SnowInitHud(void);
 #else
 #endif

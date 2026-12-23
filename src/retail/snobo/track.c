@@ -17,8 +17,6 @@ enum {
 };
 
 extern s16 g_SnowPolyIdx;
-extern u8 g_SnowSurfaceType;
-extern u8 g_SnowGoalReady;
 extern s16 g_SnowLocalX;
 extern s16 g_SnowLocalZ;
 extern u8 g_SnowTileZones[];

@@ -4,7 +4,6 @@
 #include "rider.h"
 
 #ifdef SNOW_SECOND_COURSE
-extern s16 g_SnowSpecialFlag;
 #endif
 
 // The slope speeds the rider up along the ground, less the faster it goes. In

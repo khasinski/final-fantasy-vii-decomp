@@ -2,8 +2,6 @@
 #include "props.h"
 #include "snow.h"
 
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
-
 #ifndef SNOW_SECOND_COURSE
 extern s32 g_SnowRunTime;
 

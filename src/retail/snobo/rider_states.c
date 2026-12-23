@@ -1,8 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "rider.h"
 
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
-
 #define SNOW_MAX_LEAN 0x20
 #define SNOW_SHARP_LEAN 0x80
 

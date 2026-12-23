@@ -50,10 +50,6 @@ typedef struct {
 #define SnowDrawFinishMenu(choice) SnowDrawMenu(0, choice)
 #endif
 
-void SnowStateTitle(void);
-void SnowStartRun(s32 courseId, s32 segment, s32 state);
-void SnowStartAmbience(void);
-void SnowInitSound(void);
 extern s16 g_SnowGhostCount;
 extern SnowRecord g_SnowRecords[];
 
@@ -63,18 +59,14 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
 #ifdef RETAIL_JP
 void SnowDrawFinishMenu(s16 choice);
 #else
-void SnowDrawMenu(s32 id, s32 choice);
 #endif
 void SnowDrawCoursePicture(s32 rank);
 void SnowDrawFadeToBlack(s32 level, u_long* ot); // to black
 void SnowDrawFade(s32 level, u_long* ot); // to white
-void SnowDrawColorFade(u32 color, u_long* ot);
 void SnowRunFrameReplay(void);
-void SnowRunFrameActive(void);
 void SnowStartFadeOut(void);
 void SnowSaveGhost(void);
 void SnowStateEnd(void);
-void SnowPlaySfx(s32 channel, s32 id, s32 volume);
 s32 SnowPrepareFinishA(void);
 void SnowPrepareFinishB(void);
 s32 SnowGetRank(void);
@@ -82,8 +74,6 @@ s32 SnowGetRank(void);
 void SnowUpdateResultCount(void);
 void SnowUpdateFinishFade(void);
 void SnowUpdateFinishMenu(void);
-void SnowUpdateEndTransition(void);
-void SnowUpdateLeave(void);
 
 void SnowUpdateFinishWait(void) {
     if (g_SnowFinish.newRecord != 0) {
