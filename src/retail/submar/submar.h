@@ -516,6 +516,14 @@ extern s32 g_SubAlertVolume;
 extern s32 g_SubRadarTime;
 
 extern SubCamPreset g_SubCamPresets[];
+
+// The line of sight of the player: its start and its direction.
+typedef struct {
+    SVECTOR pos;
+    SVECTOR dir;
+} SubSight;
+
+extern SubSight g_SubSight;
 extern SubCamInterp g_SubCamInterp;
 extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];

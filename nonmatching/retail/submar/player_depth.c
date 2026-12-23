@@ -3,6 +3,8 @@
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
 
+// NONMATCHING: only the first statements differ; v1 and a0 change places and the order of the loads is
+// another one (17 lines differ, same size).
 // Draws a dotted line from the sea floor up to the submarine of the player.
 void SubDrawPlayerDepth(void) {
     u_long* ot;

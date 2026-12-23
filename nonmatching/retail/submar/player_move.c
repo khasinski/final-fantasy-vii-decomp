@@ -1,12 +1,10 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
+
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
-#define SHAKE g_SubShake
-extern struct { SVECTOR pos, dir; } g_SubSight;
-extern s32 g_SubTubeTime;
-#define HEADING g_SubPlayer.heading
-#define ALERTS g_SubPlayer.alerts
 
+// NONMATCHING: the direction of the sight is read with lh here and with lhu and two shifts in the original,
+// and the address of moveDir is kept in a register there (19 lines differ, 8 bytes shorter).
 // Moves the submarine, keeps it between the surface and the floor, finds the place of the floor it
 // looks at and loads the tubes.
 void SubMovePlayer(void) {
@@ -34,30 +32,30 @@ void SubMovePlayer(void) {
     x = (x * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vx;
     y = (y * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vy;
     z = (z * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vz;
-    ALERTS = 0;
+    g_SubPlayer.alerts = 0;
     floor = g_SubMapCells[(0x800 - (z >> 12)) / 64 * 64 + ((x >> 12) + 0x800) / 64].floorY << 12;
     minDepth = g_SubMinDepth;
     if ((u32)(x + 0x800000) > 0x1000000 || (u32)(z + 0x800000) > 0x1000000) {
-        ALERTS = ALERTS | 0x200;
+        g_SubPlayer.alerts = g_SubPlayer.alerts | 0x200;
     } else if (y >= floor) {
         if (g_SubPlayer.rot.vx < 0) {
             if (g_SubPlayer.rot.vx < -15) {
                 g_SubPlayer.rot.vx = g_SubPlayer.rot.vx + 16;
-                HEADING.vx = HEADING.vx + 16;
+                g_SubPlayer.heading.vx = g_SubPlayer.heading.vx + 16;
             } else {
                 g_SubPlayer.rot.vx = 0;
-                HEADING.vx = 0;
+                g_SubPlayer.heading.vx = 0;
             }
         }
-        ALERTS = ALERTS | 0x200;
+        g_SubPlayer.alerts = g_SubPlayer.alerts | 0x200;
     } else if (y < minDepth) {
         if (g_SubPlayer.rot.vx > 0) {
             if (g_SubPlayer.rot.vx > 15) {
                 g_SubPlayer.rot.vx = g_SubPlayer.rot.vx - 16;
-                HEADING.vx = HEADING.vx - 16;
+                g_SubPlayer.heading.vx = g_SubPlayer.heading.vx - 16;
             } else {
                 g_SubPlayer.rot.vx = 0;
-                HEADING.vx = 0;
+                g_SubPlayer.heading.vx = 0;
             }
         }
         g_SubPlayer.pos.vx = x;
@@ -70,38 +68,32 @@ void SubMovePlayer(void) {
     }
 
     {
-#define dx x
-#define dy dy_
-#define dz dz_
-        s32 dx_, dy_, dz_, px, py, pz;
-    SVECTOR* v;
-    s32 sx, sy, sz;
+        s32 dy, dz;
+        s32 py;
+        s32 sx, sy, sz;
         s32 height;
         s32 angle;
 
-    sy = g_SubPlayer.moveDir.vy;
-    g_SubSight.pos.vx = g_SubPlayer.pos.vx >> 12;
-    g_SubSight.pos.vz = g_SubPlayer.pos.vz >> 12;
-    py = g_SubPlayer.pos.vy;
-    g_SubSight.pos.vy = py >> 12;
-    g_SubSight.dir.vy = sy;
-    sx = g_SubPlayer.moveDir.vx;
-    g_SubSight.dir.vx = sx;
-    g_SubSight.dir.vz = sz = g_SubPlayer.moveDir.vz;
-#define dirs2
-do {
-dx = (s16)sx;sy <<= 16; dy = sy >> 16;sz <<= 16; dz = sz >> 16;
-gte_ldir(dx,dy,dz);
-} while (0);
-#ifdef dirs2
-#elif defined(dirs)
-        gte_mtc2(g_SubSight.dir.vx, 9);
-        gte_mtc2(g_SubSight.dir.vy, 10);
-        gte_mtc2(g_SubSight.dir.vz, 11);
-#else
-        gte_ldir(dx, dy, dz);
-#endif
-        dz = 0; dx = 0;
+        sy = g_SubPlayer.moveDir.vy;
+        g_SubSight.pos.vx = g_SubPlayer.pos.vx >> 12;
+        g_SubSight.pos.vz = g_SubPlayer.pos.vz >> 12;
+        py = g_SubPlayer.pos.vy;
+        g_SubSight.pos.vy = py >> 12;
+        g_SubSight.dir.vy = sy;
+        sx = g_SubPlayer.moveDir.vx;
+        g_SubSight.dir.vx = sx;
+        g_SubSight.dir.vz = sz = g_SubPlayer.moveDir.vz;
+        // The loop keeps the stores above before the loads of the GTE, as in the original.
+        do {
+            x = (s16)sx;
+            sy <<= 16;
+            dy = sy >> 16;
+            sz <<= 16;
+            dz = sz >> 16;
+            gte_ldir(x, dy, dz);
+        } while (0);
+        dz = 0;
+        x = 0;
         height = 0x410000 - py;
         dy = height >> 12;
         angle = -g_SubPlayer.moveRot.vx % 4096;
@@ -114,15 +106,15 @@ gte_ldir(dx,dy,dz);
                     gte_gpf12();
                     __asm__ volatile("nop; cfc2 %0,$31; nop" : "=r"(angle));
                     if (((angle & 0xFFF) >> 12) == 0) {
-                        gte_readmac(dx, dy, dz);
+                        gte_readmac(x, dy, dz);
                     }
                 }
             }
         }
-        dx += g_SubPlayer.pos.vx >> 12;
+        x += g_SubPlayer.pos.vx >> 12;
         dy += g_SubPlayer.pos.vy >> 12;
         dz += g_SubPlayer.pos.vz >> 12;
-        g_SubPlayer.viewPos.vx = dx;
+        g_SubPlayer.viewPos.vx = x;
         g_SubPlayer.viewPos.vy = dy;
         g_SubPlayer.viewPos.vz = dz;
     }
@@ -133,15 +125,17 @@ gte_ldir(dx,dy,dz);
 
         if (cell->flags & SUB_CELL_MINE) {
             if (!(cell->flags & SUB_CELL_EXPLODING)) {
-        if ((u32)((g_SubPlayer.pos.vy >> 12) - cell->mineY + 63) < 63) {
-            cell->flags |= SUB_CELL_EXPLODING | 0x80;
-            g_SubPlayer.hp = g_SubPlayer.hp - 0x800;
-            SHAKE.size = SHAKE.size + SHAKE.startSize * 6;
-            g_AkaoCmd.opcode = 0x2B;
-            g_AkaoCmd.params[0] = 0x40;
-            g_AkaoCmd.params[1] = 0x229;
-            AkaoExec();
-        }}}
+                if ((u32)((g_SubPlayer.pos.vy >> 12) - cell->mineY + 63) < 63) {
+                    cell->flags |= SUB_CELL_EXPLODING | 0x80;
+                    g_SubPlayer.hp = g_SubPlayer.hp - 0x800;
+                    g_SubShake.size = g_SubShake.size + g_SubShake.startSize * 6;
+                    g_AkaoCmd.opcode = 0x2B;
+                    g_AkaoCmd.params[0] = 0x40;
+                    g_AkaoCmd.params[1] = 0x229;
+                    AkaoExec();
+                }
+            }
+        }
     }
     {
         s32 i;

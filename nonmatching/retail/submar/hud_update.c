@@ -13,15 +13,21 @@
 
 #define SPRITE_CODE(sprite) (*(u32*)&(sprite).r0)
 
-#define NEXT(v,g,a,n) v = g + 1; if (v >= n) v = a; g = v
+// Counts a frame counter up, from the end back to the first frame.
+#define NEXT_FRAME(value, counter, first, end)                                                     \
+    value = counter + 1;                                                                           \
+    if (value >= end) {                                                                            \
+        value = first;                                                                             \
+    }                                                                                              \
+    counter = value
 
-#define SkipTo(s,n) setaddr(&s[0], &s[n])
 
-
+// NONMATCHING: the registers of the two dials differ, and the order of two loads in the link of the
+// compass (55 lines differ, same size).
 // Brings the instruments up to date: depth, speed, compass, pitch, hull, dials, lamps, tubes and clock.
 void SubUpdateHud(void) {
     s32 value;
-    s32 A, B;
+    s32 left, right;
     s32 u;
     s32 n;
 
@@ -92,7 +98,6 @@ void SubUpdateHud(void) {
         SET_DIGIT(g_SubSpeedReadout.digits[1], value);
     }
     {
-
         u = (g_SubPlayer.rot.vy + 0xC00) & 0xFFF;
         u = (s32)u / SUB_ANGLE_STEP;
         u = (u + 0xCB) & 0xFF;
@@ -100,14 +105,14 @@ void SubUpdateHud(void) {
         if (value >= SUB_COMPASS_WIDTH) {
             g_SubCompass[0].w = SUB_COMPASS_WIDTH;
             g_SubCompass[0].u0 = u;
-            SkipTo(g_SubCompass, 2);
+            setaddr(&g_SubCompass[0], &g_SubCompass[2]);
         } else {
             g_SubCompass[1].x0 = value - 62;
             g_SubCompass[1].w = SUB_COMPASS_WIDTH - value;
             g_SubCompass[0].u0 = u;
             g_SubCompass[0].w = value;
             g_SubCompass[1].u0 = 0;
-            SkipTo(g_SubCompass, 1);
+            setaddr(&g_SubCompass[0], &g_SubCompass[1]);
         }
     }
     {
@@ -147,8 +152,8 @@ void SubUpdateHud(void) {
     }
     {
         u16 uv;
-
-        u8 v; u8 v2;
+        u8 v;
+        u8 v2;
 
         value = g_SubRadarFrame + 1;
         uv = g_SubRadarRow;
@@ -159,37 +164,34 @@ void SubUpdateHud(void) {
                 uv = 0;
             }
         }
-        A = value + 82;
-        B = value + 90;
+        left = value + 82;
+        right = value + 90;
         g_SubRadarRow = uv;
         g_SubRadarFrame = value;
-#define IX uv
-
-        g_SubRightDial.beam.x0 = A;
-        g_SubRightDial.beam.x2 = A;
-        g_SubRightDial.beam.x1 = B;
-        g_SubRightDial.beam.x3 = B;
-        uv = g_SubRadarTexture[IX];
-
-        A = uv;
-        n = A + value;
-        A = A + (value + 8);
+        g_SubRightDial.beam.x0 = left;
+        g_SubRightDial.beam.x2 = left;
+        g_SubRightDial.beam.x1 = right;
+        g_SubRightDial.beam.x3 = right;
+        uv = g_SubRadarTexture[uv];
+        left = uv;
+        n = left + value;
+        left = left + (value + 8);
         v = uv >> 8;
         v2 = v + 26;
         g_SubRightDial.beam.u0 = n;
         g_SubRightDial.beam.u2 = n;
-        g_SubRightDial.beam.u1 = A;
-        g_SubRightDial.beam.u3 = A;
+        g_SubRightDial.beam.u1 = left;
+        g_SubRightDial.beam.u3 = left;
         g_SubRightDial.beam.v0 = v;
         g_SubRightDial.beam.v1 = v;
         g_SubRightDial.beam.v2 = v2;
         g_SubRightDial.beam.v3 = v2;
     }
     {
-        s16 left;
+        s16 x;
 
-        NEXT(B, g_SubWaveFrame, 86, 124);
-        value = B;
+        NEXT_FRAME(right, g_SubWaveFrame, 86, 124);
+        value = right;
         if (value >= 41) {
             value -= 41;
             if (value >= 41) {
@@ -199,28 +201,28 @@ void SubUpdateHud(void) {
                 }
             }
         }
-        left = value - 126;
-        A = value - 122;
-        n = B + 112;
-        B = B + 116;
-        g_SubLeftDial.beam.x0 = left;
-        g_SubLeftDial.beam.x2 = left;
-        g_SubLeftDial.beam.x1 = A;
-        g_SubLeftDial.beam.x3 = A;
+        x = value - 126;
+        left = value - 122;
+        n = right + 112;
+        right = right + 116;
+        g_SubLeftDial.beam.x0 = x;
+        g_SubLeftDial.beam.x2 = x;
+        g_SubLeftDial.beam.x1 = left;
+        g_SubLeftDial.beam.x3 = left;
         g_SubLeftDial.beam.u0 = n;
         g_SubLeftDial.beam.u2 = n;
-        g_SubLeftDial.beam.u1 = B;
-        g_SubLeftDial.beam.u3 = B;
+        g_SubLeftDial.beam.u1 = right;
+        g_SubLeftDial.beam.u3 = right;
     }
-    NEXT(value, g_SubLampFrame, 0, 32);
+    NEXT_FRAME(value, g_SubLampFrame, 0, 32);
     value /= 8;
     value = value * 16 + 0x50;
     g_SubLeftLamp[1].u0 = value;
-    NEXT(value, g_SubRightSignalFrame, 0, 32);
+    NEXT_FRAME(value, g_SubRightSignalFrame, 0, 32);
     value /= 8;
     value = value * 24;
     g_SubRightSignal[1].v0 = value;
-    NEXT(value, g_SubLeftSignalFrame, 0, 16);
+    NEXT_FRAME(value, g_SubLeftSignalFrame, 0, 16);
     value /= 4;
     value = value * 24 + 0x81;
     g_SubLeftSignal[1].v0 = value;
