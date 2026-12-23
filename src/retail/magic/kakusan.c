@@ -18,7 +18,7 @@ typedef struct {
 #define FADE_START 33
 #define RAY_COUNT 20
 #define RAY_KINDS 2
-#define BEAM_END 50
+#define ATTACK_FRAMES 50
 
 extern MagicBeamEffect g_BattleEffectSlots[];
 extern void* g_BattlePrim;
@@ -88,7 +88,7 @@ void MagicDrawRay(void) {
     s16 level = 8;
     s32 steps;
 
-    if (effect->frame >= 32) {
+    if (effect->frame >= BEAM_FRAMES - 8) {
         level = BEAM_FRAMES - effect->frame;
     }
     RotMatrix(&effect->angles, &matrix);
@@ -256,7 +256,7 @@ void MagicUpdateBeam(void) {
         }
         BattlePlaySoundAtActor(0x95, -1, 0x40);
     }
-    if (++effect->frame == BEAM_END) {
+    if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 20);
         effect->startFrame = EFFECT_DONE;
     }

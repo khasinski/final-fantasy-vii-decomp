@@ -27,12 +27,12 @@ void MagicDrawBall(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 8) {
+        if (++effect->frame == BALL_FRAMES) {
             blast = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBlast)];
             blast->pos.vx = effect->pos.vx + rand() % 800 - 400;
             blast->pos.vy = effect->pos.vy + rand() % 800 - 400;
             blast->pos.vz = effect->pos.vz + rand() % 800 - 400;
-            blast->picture = 0;
+            blast->picture = BLAST_HIT;
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -55,14 +55,14 @@ void MagicUpdateFlames(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->picture = 2;
+        child->picture = BLAST_MOUTH;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 8;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 8;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 8;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / BALL_FRAMES;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / BALL_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / BALL_FRAMES;
         BattlePlaySoundAtActor(0x163, effect->caster, 0);
     }
     if (effect->frame == 14) {
@@ -90,7 +90,7 @@ void MagicUpdateFlames(void) {
             speed.vz = 0;
             RotMatrixYXZ(&rotation, &matrix);
             ApplyMatrixSV(&matrix, &speed, &child->velocity);
-            child->picture = 1;
+            child->picture = BLAST_FLAME;
         }
     }
     if (effect->frame == 15) {

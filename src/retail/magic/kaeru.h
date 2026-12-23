@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define TARGET_COUNT 10
 #define PUFF_COUNT 222
 #define PUFFS_PER_FRAME 4
 
@@ -27,6 +26,5 @@ extern s32 g_MagicNextPuff;
 
 void MagicUpdatePuffs(void);
 void MagicUpdateStars(void);
-void MagicBeginAnimation(void);
 
 #endif

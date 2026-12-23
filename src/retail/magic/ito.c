@@ -60,7 +60,7 @@ void MagicDrawLines(u32 level) {
         if (g_MagicLines[i].used != 0) {
             line = g_MagicPrimBuffer;
             SetLineF2(line);
-            line->code = 0x42;
+            line->code = 0x42; // LINE_F2, semi-transparent
             RotTransPers(&g_MagicLines[i].from, (long*)&line->x0, &p, &flag);
             otz = RotTransPers(&g_MagicLines[i].to, (long*)&line->x1, &p, &flag);
             if (otz > 0) {
