@@ -51,8 +51,8 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).
   `titan_aim_stones` has the operands of an addition the other way round. `satan_seek` stores the distance two
   instructions too late: the original starts a new basic block right after that store. A test whose result is
-  overwritten gives the exact bytes, but what really stood there is not known. `phoenix_sequence` keeps an address in a register that the
-  original loads again. `titan_lift` is further away. `vahamut_blasts` tests its budget once more in the original.
+  overwritten gives the exact bytes, but what really stood there is not known. `phoenix_sequence` keeps an
+  address in a register that the original loads again. `titan_lift` is further away. `vahamut_blasts` tests its budget once more in the original.
 - `g_BattlePaused` is volatile in the original. When the slot after its test is empty and the compiler fills it, define
   `MAGIC_CAMERA_RECHECK_PAUSE` before the headers. All matched effects but `script.c` give the same code either way.
 - Symbols of MAGIC that no unit outside of it names, so functions that use them cannot be listed: 0x8003BADC
