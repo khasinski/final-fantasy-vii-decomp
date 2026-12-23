@@ -95,6 +95,19 @@ typedef struct {
     MATRIX baseMat;
 } KnightRingWork;
 
+#define MODEL_FLIP_V 0x200
+
+// A ModelRenderDesc and how far the model is moved.
+typedef struct {
+    s32* model;
+    s32 flags;
+    s16 uvOffset;
+    s16 color;
+    u16 tpage;
+    u16 clut;
+    SVECTOR* offset;
+} KnightShiftDesc;
+
 extern KnightPortalMesh* g_MagicPortalMesh;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos[];

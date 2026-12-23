@@ -153,7 +153,8 @@ void MagicUpdatePortal(void) {
                 g_MagicPortalWork->otz = RotAverage4(
                     quad->corners[0], quad->corners[1], quad->corners[2], quad->corners[3],
                     (s32*)&quad->polys[g_MagicPortalPage].x0, (s32*)&quad->polys[g_MagicPortalPage].x1,
-                    (s32*)&quad->polys[g_MagicPortalPage].x2, (s32*)&quad->polys[g_MagicPortalPage].x3, &g_MagicPortalWork->depth,
+                    (s32*)&quad->polys[g_MagicPortalPage].x2, (s32*)&quad->polys[g_MagicPortalPage].x3,
+                    &g_MagicPortalWork->depth,
                     &g_MagicPortalWork->flag);
                 if (!(g_MagicPortalWork->flag & CLIP_FLAGS)) {
                     *(u32*)&quad->polys[g_MagicPortalPage].r0 = *(u32*)&quad->polys[g_MagicPortalPage].r1 =

@@ -28,24 +28,14 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   same function is ordinary C.
 - `retail/magic/`: `model_prims_mirror.c` (sting 0xb40) keeps the wrong one of two values on the stack: the shift of
   the depth and its complement get their registers by priorities that differ by less than a thousandth.
-  These do not match yet either:
-  `breath_cloud_dark.c`, `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
-  `night_soul.c` (night), `matra_missile.c` (matra), `lamu_discharge.c` (lamu), `spark_thread.c` (spark; the order of a
-  few stores) and `club2_club.c` (club2; one load comes too late).
+  `matra_missile.c` (matra) does not match yet either.
 - `retail/magic/knights_start.c` (knights 0x5c5c) gives the original bytes, but `g_BattleCameraUp` (0x800E7D10 in USA) is
   named by no verified unit, so it cannot be listed yet.
 - `retail/magic/`, functions that are written but do not give the original bytes yet. None of them is in `effects.txt`.
   Most differ in the registers or the order of a few instructions:
-  `aeroga_wind`, `atomic_light`, `awa_stream`, `bioga1_dome`, `brizag2_flare`,
-  `brizag2_spike_fade`, `daisenp_wind`, `debucho_ring`, `dive_attack`, `gaisei_find_vertices`,
-  `gaishu_glow`, `graviga1_streak`, `h_blow_smoke`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
-  `ito_lines`, `kona_ring`, `kyogiri_cut`, `mizufuki_drop`, `mod_puffs`,
-  `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
-  `siva_release`, `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
-  `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
-  `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).
-  `satan_grid` and `titan_aim_stones` have the operands of an addition the other way round; in `satan_grid` the last
-  function matches. `satan_seek` has 3 different instructions. `phoenix_sequence` keeps an address in a register that the
-  original loads again. `deadsef_prims` moves a constant out of a loop. `titan_lift` is further away. `vahamut_blasts` tests its budget once more in the original.
+  `dive_attack`, `hmoon_lines`, `ito_lines`, `kyogiri_cut`, `utagoe_note` and `wpsi_ribbon`. For some the cause is
+  known: In `sldfang_claw` two variables have each other's register (its second function matches). `satan_seek` has 3
+  different instructions. `phoenix_sequence` keeps an address in a register that the original loads again.
+  `deadsef_prims` moves a constant out of a loop. `vahamut_blasts` tests its budget once more in the original.
 - `configs/retail/externals.json` names SDK functions that only MAGIC calls, with proofs in
   `tools/scripts/test_retail_externals.py`.
