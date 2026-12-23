@@ -280,8 +280,9 @@ void MagicUpdateSweep(void) {
 }
 
 void MagicUpdate(void) {
-    MATRIX unusedMatrix;
-    SVECTOR unusedAngles[2];
+    MATRIX rotation; // unused, like the two below: for children that fly off in all directions
+    SVECTOR angles;
+    SVECTOR velocity;
     MagicTailEffect* effect = CURRENT_EFFECT;
     MagicTailEffect* sweep;
 

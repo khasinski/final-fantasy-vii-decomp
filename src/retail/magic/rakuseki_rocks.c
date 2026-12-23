@@ -17,7 +17,7 @@ void MagicDrawHalf(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MagicRockEffect* piece;
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
     s16 i;
 
@@ -55,7 +55,7 @@ void MagicDrawBoulder(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MagicRockEffect* half;
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
     s16 i;
 

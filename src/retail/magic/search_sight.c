@@ -16,7 +16,7 @@ void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 // One beam: two of them end in a spark where they point. Declared to return a value, but never does.
 s32 MagicDrawSight(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
     SVECTOR sparkRotation;
     SVECTOR tip;

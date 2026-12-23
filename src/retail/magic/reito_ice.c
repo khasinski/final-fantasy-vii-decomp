@@ -67,7 +67,7 @@ void MagicDrawIce(void) {
 // Two layers of wind turning against each other come down on the target.
 void MagicDrawWind(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR angles;
     VECTOR scale;
     MagicFreezeEffect* effect = CURRENT_EFFECT;
@@ -118,7 +118,7 @@ void MagicDrawWind(void) {
 
 void MagicDrawBeam(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     MagicFreezeEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicBeamAngles, &matrix);

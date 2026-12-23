@@ -13,7 +13,7 @@ extern SpriteRenderDesc g_MagicShadow;
 void MagicDrawPiece(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
     SVECTOR ground;
     s16 level = 8;

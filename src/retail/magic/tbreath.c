@@ -25,7 +25,7 @@ extern VECTOR g_MagicBallScale;
 void MagicDrawBolt(void) {
     MATRIX rotation;
     MATRIX transform;
-    SVECTOR unused;
+    SVECTOR angles; // unused: the angles come from the effect
     s32 flag;
     s16 i;
     MagicBreathEffect* effect = CURRENT_DETACHED;
