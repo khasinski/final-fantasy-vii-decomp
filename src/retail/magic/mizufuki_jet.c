@@ -81,7 +81,7 @@ void MagicDrawFountain(void) {
 // One sprite of the jet; the last one breaks on the target.
 void MagicDrawJet(void) {
 #ifdef RETAIL_JP
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 #else
     SVECTOR angles;
     SVECTOR velocity;
@@ -136,7 +136,7 @@ void MagicUpdateJet(void) {
     s16 angle;
     s16 i;
 #ifdef RETAIL_JP
-    VECTOR unused[3];
+    VECTOR unused[3]; // the original reserves this space
 #else
     VECTOR unused; // the original reserves this space
 #endif

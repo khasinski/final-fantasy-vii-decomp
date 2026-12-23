@@ -35,7 +35,7 @@ s32 g_ScanlineAfterDrawSync;
 
 s32 FieldMainLoop(void) {
 #ifndef FIELD_EXIT_ARROWS
-    u8 unused[0x100];
+    u8 unused[0x100]; // the original reserves this space
 #endif
     RECT wideTop = {0, 0, 480, 8};
     RECT wideMiddle = {0, 232, 480, 8};
