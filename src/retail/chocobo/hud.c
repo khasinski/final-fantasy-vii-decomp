@@ -88,8 +88,8 @@ void ChocoboDrawHud(void) {
             g_ChocoboPlaceSprites[i].clut = getClut(624, racer->mountModel + 250);
             g_ChocoboMountSprites[i].w = g_ChocoboMountSprites[i].h = 24;
             g_ChocoboPlaceSprites[i].w = g_ChocoboPlaceSprites[i].h = 32;
-            *(u32*)&g_ChocoboMountSprites[i].r0 = GREY_PRIM(0x64);
-            *(u32*)&g_ChocoboPlaceSprites[i].r0 = GREY_PRIM(0x64);
+            *(u32*)&g_ChocoboMountSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
+            *(u32*)&g_ChocoboPlaceSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
             setlen(&g_ChocoboMountSprites[i], 4);
             setlen(&g_ChocoboPlaceSprites[i], 4);
         }

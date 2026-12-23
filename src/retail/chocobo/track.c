@@ -231,7 +231,7 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
     p->y2 = p->y3 = bottom.pos.vy;
     *(u16*)&p->u2 = sprite.uv2;
     *(u16*)&p->u3 = sprite.uv3;
-    *(u32*)&p->r0 = GREY_PRIM(0x2E);
+    *(u32*)&p->r0 = GREY_PRIM(PRIM_FT4_SEMI);
     p->clut = sprite.clut;
     p->tpage = sprite.tpage;
     setlen(p, 9);

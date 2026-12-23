@@ -1,5 +1,6 @@
 #include "chocobo_retail.h"
 
+// The markers of the racers on the map of the course.
 CVECTOR g_ChocoboIndicatorColors[NUM_CHOCOBO] = {
     {0, 255, 0, 0},
     {0, 255, 255, 0},
@@ -9,13 +10,13 @@ CVECTOR g_ChocoboIndicatorColors[NUM_CHOCOBO] = {
     {255, 255, 255, 0},
 };
 
-// By the colour of the bird.
-CVECTOR g_ChocoboPlayerColors[5] = {
-    {255, 255, 0, 0},
-    {0, 255, 0, 0},
-    {0, 0, 255, 0},
-    {128, 128, 128, 0},
-    {255, 255, 60, 0},
+// The marker of the player by the colour of the bird.
+CVECTOR g_ChocoboPlayerColors[NUM_CHOCOBO_COLORS] = {
+    {255, 255, 0, 0}, // Yellow
+    {0, 255, 0, 0}, // Green
+    {0, 0, 255, 0}, // Blue
+    {128, 128, 128, 0}, // Black
+    {255, 255, 60, 0}, // Gold
 };
 
 // The last seven colours are shared by all the rider icons.
@@ -24,6 +25,7 @@ CVECTOR g_ChocoboPlayerColors[5] = {
     CLUT_PAIR(0, c1), CLUT_PAIR(c2, c3), CLUT_PAIR(c4, c5), CLUT_PAIR(c6, c7), \
     CLUT_PAIR(c8, 0x2F5F), CLUT_PAIR(0x069E, 0x09B6), CLUT_PAIR(0x0910, 0x25BA), CLUT_PAIR(0x4567, 0x7FFF)
 
+// The palettes of the icons of the six birds.
 u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS] = {
     RACER_CLUT(0x4FD3, 0x436B, 0x32A9, 0x3248, 0x25A5, 0x1503, 0x04A3, 0x0841),
     RACER_CLUT(0x7FDB, 0x7F75, 0x6F11, 0x66CC, 0x520A, 0x24A2, 0x1861, 0x0841),
@@ -33,10 +35,10 @@ u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS] = {
     RACER_CLUT(0x7FFF, 0x6FFF, 0x5B5B, 0x52D9, 0x4275, 0x18E8, 0x10A5, 0x0841),
 };
 
-// Black, blue, green, and yellow or gold.
+// The palettes of the player's bird and of the special rival, see ChocoboLoadRacerPalettes.
 u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS] = {
-    {RACER_CLUT(0x49CC, 0x3D8A, 0x3969, 0x2D28, 0x28E6, 0x18A5, 0x1484, 0x0841)},
-    {RACER_CLUT(0x62AE, 0x6A49, 0x55C8, 0x4986, 0x3904, 0x24C3, 0x1C82, 0x0841)},
-    {RACER_CLUT(0x4FD3, 0x436B, 0x32A9, 0x3248, 0x25A5, 0x1503, 0x04A3, 0x0841)},
-    {RACER_CLUT(0x4BDF, 0x2F7C, 0x26FA, 0x1ABA, 0x1A16, 0x04CA, 0x0C86, 0x0442)},
+    {RACER_CLUT(0x49CC, 0x3D8A, 0x3969, 0x2D28, 0x28E6, 0x18A5, 0x1484, 0x0841)}, // Black
+    {RACER_CLUT(0x62AE, 0x6A49, 0x55C8, 0x4986, 0x3904, 0x24C3, 0x1C82, 0x0841)}, // Blue
+    {RACER_CLUT(0x4FD3, 0x436B, 0x32A9, 0x3248, 0x25A5, 0x1503, 0x04A3, 0x0841)}, // Green
+    {RACER_CLUT(0x4BDF, 0x2F7C, 0x26FA, 0x1ABA, 0x1A16, 0x04CA, 0x0C86, 0x0442)}, // Yellow or gold
 };
