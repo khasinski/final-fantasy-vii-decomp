@@ -3317,6 +3317,118 @@
         "g_CondorUnits": "0x800be80c"
       }
     },
+    "src/retail/condor/draw_nav_debug.c": {
+      "size": 856,
+      "addresses": {
+        ".text": "0x800a1b94",
+        "AddPrim": "0x80046534",
+        "RotAverage3": "0x8003bbac",
+        "RotAverageNclip4": "0x8003bc3c",
+        "g_CondorCurBufPtr": "0x80129e80",
+        "g_CondorDebugTriIdx": "0x8012c340",
+        "g_CondorNavLines": "0x80115a88",
+        "g_CondorNavTriCount": "0x8012c45c",
+        "g_CondorNavTris": "0x8010c288"
+      }
+    },
+    "src/retail/condor/run_frame.c": {
+      "size": 976,
+      "addresses": {
+        ".text": "0x800b6c44",
+        "CondorCheckOverlayBusy": "0x8001c694",
+        "CondorInitHudSprites": "0x800b7014",
+        "CondorStepOverlay": "0x8003cc8c",
+        "CondorSubmitSound": "0x8002d8d8",
+        "CondorUpdateFrame": "0x800b7a38",
+        "DrawSync": "0x80043b78",
+        "VSync": "0x80043adc",
+        "g_CondorMode": "0x8012c348",
+        "g_CondorSavedUnits": "0x800be760",
+        "g_CondorSoundCmd": "0x80098798",
+        "g_CondorSoundParam1": "0x8009879c",
+        "g_CondorUnits": "0x800be80c",
+        "g_CondorUploadIconId": "0x8012ae9c"
+      }
+    },
+    "src/retail/condor/update_all_units.c": {
+      "size": 1008,
+      "addresses": {
+        ".text": "0x800b2e6c",
+        "CondorBuildUnitMesh": "0x800abbb4",
+        "CondorStepEffectAnim": "0x800b35e0",
+        "CondorSubmitSound": "0x8002d8d8",
+        "CondorUpdateDeathDissolve": "0x800b2cb4",
+        "CondorUpdateHitFlash": "0x800b325c",
+        "CondorUpdateMeleeDuel": "0x800b3494",
+        "CondorUpdateUnitAction": "0x800b3430",
+        "g_CondorDeployLineY": "0x8012c474",
+        "g_CondorDyingActive": "0x8012c3d4",
+        "g_CondorDyingIdx": "0x8012c3d8",
+        "g_CondorEndFlag": "0x8012c510",
+        "g_CondorFlagD": "0x8012c370",
+        "g_CondorFrontlinePct": "0x8012c470",
+        "g_CondorGameMode": "0x8012c32c",
+        "g_CondorOutcome": "0x8012c358",
+        "g_CondorSoundCmd": "0x80098798",
+        "g_CondorSoundParam1": "0x8009879c",
+        "g_CondorSoundParam2": "0x800987a0",
+        "g_CondorSpeedStep": "0x8012c518",
+        "g_CondorUnits": "0x800be80c"
+      }
+    },
+    "src/retail/condor/update_enemy_unit.c": {
+      "size": 984,
+      "addresses": {
+        ".text": "0x800b55c4",
+        "CondorAdvancePath": "0x800ac144",
+        "CondorCheckBoss": "0x800b6438",
+        "CondorCheckMeleeStart": "0x800b473c",
+        "CondorFindTarget": "0x800b4e48",
+        "CondorStartPath": "0x800ad2c8",
+        "CondorStepMove": "0x800ac434",
+        "CondorUpdateUnitMove": "0x800b4648",
+        "g_CondorGoal": "0x8012c2f0",
+        "g_CondorOutcome": "0x8012c358",
+        "g_CondorUnits": "0x800be80c"
+      }
+    },
+    "src/retail/condor/update_frame.c": {
+      "size": 980,
+      "addresses": {
+        ".rodata": "0x800a0340",
+        ".text": "0x800b7a38",
+        "CondorCheckWaveSpawns": "0x800acd4c",
+        "CondorSpawnPendingUnit": "0x800ad6d8",
+        "CondorStartDefeat": "0x800b76e8",
+        "CondorStepEffectAnim": "0x800b35e0",
+        "CondorStopBattleSfx": "0x800b7584",
+        "CondorSubmitSound": "0x8002d8d8",
+        "CondorSwapFrame": "0x800b77c0",
+        "CondorUpdateAllUnits": "0x800b2e6c",
+        "CondorUpdateInput": "0x800b95b4",
+        "CondorUpdateProjectiles": "0x800b0090",
+        "g_CondorAllyCount": "0x8012c44c",
+        "g_CondorEndFlag": "0x8012c510",
+        "g_CondorEnemyCount": "0x8012c450",
+        "g_CondorFlag3": "0x8012c3c0",
+        "g_CondorFlag4": "0x8012c3c4",
+        "g_CondorFlag5": "0x8012c3c8",
+        "g_CondorFlagD": "0x8012c370",
+        "g_CondorFrameTimer": "0x8012c4fc",
+        "g_CondorFunds": "0x8012c47c",
+        "g_CondorGameMode": "0x8012c32c",
+        "g_CondorMinuteTimer": "0x8012c4f8",
+        "g_CondorMode": "0x8012c348",
+        "g_CondorOutcome": "0x8012c358",
+        "g_CondorSoundCmd": "0x80098798",
+        "g_CondorSoundParam1": "0x8009879c",
+        "g_CondorSoundParam2": "0x800987a0",
+        "g_CondorSpawnPending": "0x8012c3a8",
+        "g_CondorSubMode": "0x8012c330",
+        "g_CondorUnits": "0x800be80c",
+        "g_CondorUploadIconId": "0x8012ae9c"
+      }
+    },
     "src/retail/jet/award_jp.c": {
       "size": 1244,
       "addresses": {

@@ -125,6 +125,11 @@ src/retail/condor/stop_battle_sfx.c
 src/retail/condor/swap_frame.c
 src/retail/condor/update_repair_unit.c
 src/retail/condor/update_shooter_unit.c
+src/retail/condor/draw_nav_debug.c
+src/retail/condor/run_frame.c
+src/retail/condor/update_all_units.c
+src/retail/condor/update_enemy_unit.c
+src/retail/condor/update_frame.c
 src/retail/highway/buffer_pal.c
 src/retail/jet/award_jp.c
 src/retail/jet/buffer_pal.c
