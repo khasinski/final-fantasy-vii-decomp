@@ -1,0 +1,157 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "knights_attack.h"
+
+#define HAND_BONE 30
+
+typedef struct {
+    SVECTOR pos;
+    SVECTOR velocity;
+    SVECTOR spread;
+    MATRIX mat;
+} KnightSparkWork;
+
+extern SVECTOR g_MagicSpinRingPos[4];
+extern KnightSparkWork* g_MagicHandSparkWork;
+extern KnightTrail g_MagicTrail3A;
+extern KnightTrail g_MagicTrail3B;
+extern KnightTurnWork* g_MagicKnight3Work;
+extern s32 g_MagicKnight3Radius;
+extern s32 g_MagicKnight3Angle;
+extern KnightSkeleton g_MagicKnightSkeletons[2];
+
+void MagicDrawSparkle(void);
+void MagicDrawSpinRing(void);
+void MagicDrawStarCircle(void);
+
+// Sparks fly from the hand of the knight, then rings and star circles open.
+void MagicCastKnight3(void) {
+    KnightEffect* effect = CURRENT_EFFECT;
+    KnightEffect* child;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        if (effect->frame >= 0 && effect->frame < 5) {
+            BattleComputeRelativeMatrix(
+                &g_MagicView, &g_MagicKnightSkeletons[0].bones[HAND_BONE].mat, &g_MagicHandSparkWork->mat
+            );
+            g_MagicHandSparkWork->pos.vx = g_MagicHandSparkWork->pos.vy = 0;
+            g_MagicHandSparkWork->pos.vz = g_MagicKnightSkeletons[0].boneLens[HAND_BONE];
+            ApplyMatrixSV(&g_MagicHandSparkWork->mat, &g_MagicHandSparkWork->pos, &g_MagicHandSparkWork->pos);
+            g_MagicHandSparkWork->pos.vx += g_MagicHandSparkWork->mat.t[0];
+            g_MagicHandSparkWork->pos.vy += g_MagicHandSparkWork->mat.t[1];
+            g_MagicHandSparkWork->pos.vz += g_MagicHandSparkWork->mat.t[2];
+            g_MagicHandSparkWork->velocity.vx = -g_MagicHandSparkWork->pos.vx / 16;
+            g_MagicHandSparkWork->velocity.vy = -g_MagicHandSparkWork->pos.vy / 16;
+            g_MagicHandSparkWork->velocity.vz = -g_MagicHandSparkWork->pos.vz / 16;
+            for (i = 0; i < 5; i++) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
+                child->pos = g_MagicHandSparkWork->pos;
+                g_MagicHandSparkWork->spread.vx = rand() % 64 - 32;
+                g_MagicHandSparkWork->spread.vy = rand() % 64 - 32;
+                g_MagicHandSparkWork->spread.vz = rand() % 64 - 32;
+                RotMatrixYXZ(&g_MagicHandSparkWork->spread, &g_MagicHandSparkWork->mat);
+                ApplyMatrixSV(&g_MagicHandSparkWork->mat, &g_MagicHandSparkWork->velocity, &child->rot);
+            }
+        }
+        if (effect->frame >= 15 && effect->frame < 27) {
+            if ((effect->frame - 15) % 3 == 0) {
+                i = (effect->frame - 15) / 3;
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpinRing)];
+                child->pos.vx = g_MagicSpinRingPos[i].vx;
+                child->pos.vy = g_MagicSpinRingPos[i].vy;
+                child->pos.vz = g_MagicSpinRingPos[i].vz;
+                child->rot.vx = rand() & 0xFFF;
+                child->rot.vy = rand() & 0xFFF;
+                child->rot.vz = rand() & 0xFFF;
+            }
+        }
+        if (effect->frame == 15 || effect->frame == 20 || effect->frame == 25) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStarCircle)];
+            child->rot.vx = 0x200;
+            child->rot.vy = 0x400;
+            child->rot.vz = rand() % 512 - 256;
+        }
+        if (effect->frame == 20) {
+            MagicQueueKnightDamage();
+        }
+        if (effect->frame == 25) {
+            effect->startFrame = EFFECT_DONE;
+        }
+        effect->frame++;
+    }
+}
+
+// The result is never set, but the type is visible in the code.
+s32 MagicUpdateKnight3(void) {
+    KnightEffect* effect = CURRENT_EFFECT;
+    KnightSkeleton* skel = effect->skel;
+    s32 frame;
+    s32 t;
+    s32 ease;
+
+    if (effect->frame != 0) {
+        MagicDrawKnight(skel);
+    } else {
+        MagicSpawnKnightModel(skel, 68, &g_MagicTrail3A);
+        MagicSpawnKnightModel(skel, 68, &g_MagicTrail3B);
+        skel->flags |= 1;
+    }
+    if (!g_BattlePaused) {
+        if (effect->frame == 26) {
+            BattleEffectRegister(MagicCastKnight3);
+        }
+        frame = effect->frame;
+        if (frame < 15) {
+            if (frame == 0) {
+                skel->facing = 1;
+                skel->rot.vx = 0;
+                skel->rot.vy = -500;
+                skel->rot.vz = 15000;
+                skel->tilt.vy = -0x300;
+            }
+            t = MagicEaseZero((frame << 12) / 15, 0x1FF);
+            g_MagicKnight3Radius = LERP(8000, 6000, t);
+            g_MagicKnight3Angle = LERP(0x300, 0x380, t);
+            skel->scale = t;
+            skel->depthCue = 0x1000 - t;
+        } else if ((frame -= 15) < 28) {
+            if (frame == 0) {
+                skel->scale = 0x1000;
+                skel->depthCue = 0;
+            }
+            g_MagicKnight3Angle = 0x380;
+            g_MagicKnight3Radius = 6000;
+        } else if ((frame -= 28) < 25) {
+            if (frame == 0) {
+                skel->facing = 2;
+                skel->rot.vx = 0 - skel->pos.vx;
+                skel->rot.vy = -500 - skel->pos.vy;
+                skel->rot.vz = 15000 - skel->pos.vz;
+            }
+            t = (frame << 12) / 25;
+            ease = MagicEaseZero(t, -0x3C0);
+            g_MagicKnight3Angle = LERP(0x380, 0x600, ease);
+            g_MagicKnight3Radius = LERP(6000, 10000, ease);
+            skel->tilt.vy = LERP(-0x400, 0, ease);
+            ease = MagicEaseZero(t, -0x4FF);
+            skel->scale = LERP(0x1000, 0, ease);
+            skel->depthCue = ease;
+        } else {
+            effect->startFrame = EFFECT_DONE;
+            return;
+        }
+        g_MagicKnight3Work->v.vx = -0x380;
+        g_MagicKnight3Work->v.vy = 0x400;
+        g_MagicKnight3Work->v.vz = -0x400;
+        RotMatrixYXZ(&g_MagicKnight3Work->v, &g_MagicKnight3Work->mat);
+        g_MagicKnight3Work->v.vx = (rcos(g_MagicKnight3Angle) * g_MagicKnight3Radius) >> 12;
+        g_MagicKnight3Work->v.vy = (rsin(g_MagicKnight3Angle) * g_MagicKnight3Radius) >> 12;
+        g_MagicKnight3Work->v.vz = 0;
+        ApplyMatrixSV(&g_MagicKnight3Work->mat, &g_MagicKnight3Work->v, &g_MagicKnight3Work->v);
+        skel->pos.vx = g_MagicKnight3Work->v.vx;
+        skel->pos.vy = g_MagicKnight3Work->v.vy - 500;
+        skel->pos.vz = g_MagicKnight3Work->v.vz + 15000;
+        MagicStepKnightSkeleton(skel);
+        effect->frame++;
+    }
+}
