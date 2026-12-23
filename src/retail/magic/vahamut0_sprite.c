@@ -35,9 +35,10 @@ void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POL
         g_MagicSpriteWork->corners[1].vx = g_MagicSpriteWork->corners[3].vx = (width + pos.quad->x) << 5;
         g_MagicSpriteWork->corners[0].vy = g_MagicSpriteWork->corners[1].vy = pos.quad->y << 5;
         g_MagicSpriteWork->corners[2].vy = g_MagicSpriteWork->corners[3].vy = (height + pos.quad->y) << 5;
-        otz = RotAverage4(&g_MagicSpriteWork->corners[0], &g_MagicSpriteWork->corners[1], &g_MagicSpriteWork->corners[2],
-                          &g_MagicSpriteWork->corners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
-                          (long*)&prim->x3, &g_MagicSpriteWork->depthCue, &g_MagicSpriteWork->flag);
+        otz = RotAverage4(&g_MagicSpriteWork->corners[0], &g_MagicSpriteWork->corners[1],
+                          &g_MagicSpriteWork->corners[2], &g_MagicSpriteWork->corners[3], (long*)&prim->x0,
+                          (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicSpriteWork->depthCue,
+                          &g_MagicSpriteWork->flag);
         if (!(g_MagicSpriteWork->flag & 0x60000)) {
             *(u32*)prim = 0x09000000;
             *(u32*)&prim->r0 = *(u32*)&desc->color;

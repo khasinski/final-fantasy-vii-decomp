@@ -42,8 +42,8 @@ void MagicUpdateSpark(void) {
 
     SetRotMatrix(&VAHAMUT0_MOUTH_MATRIX);
     SetTransMatrix(&VAHAMUT0_MOUTH_MATRIX);
-    g_MagicSparkWork->depth =
-        RotTransPers(&slot->pos, (long*)&g_MagicSparkWork->screen, &g_MagicSparkWork->depthCue, &g_MagicSparkWork->flag);
+    g_MagicSparkWork->depth = RotTransPers(&slot->pos, (long*)&g_MagicSparkWork->screen, &g_MagicSparkWork->depthCue,
+                                           &g_MagicSparkWork->flag);
     RotMatrixYXZ(&slot->rot, &g_MagicSparkWork->mat);
     ReadGeomOffset(&g_MagicSparkWork->centerX, &g_MagicSparkWork->centerY);
     g_MagicSparkWork->mat.t[0] = g_MagicSparkWork->screen.vx - g_MagicSparkWork->centerX;
