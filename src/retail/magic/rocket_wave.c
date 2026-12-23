@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// napalm: the pause test before the vertex loop is one instruction short
+#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "napalm.h"
 
 extern s16 g_MagicWaveLevel;
@@ -43,7 +43,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicWave.flags = 0x28;
+    g_MagicWave.flags = 0;
     g_MagicWave.model = (s32*)g_MagicWaveModel;
     g_MagicWave.color = g_MagicWaveLevel << 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);

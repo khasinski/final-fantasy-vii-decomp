@@ -71,10 +71,10 @@ faiga2 dispatch select model_cue firaga2
 flame flip_large flame flame_start
 flea dispatch select flare_rays flare_sparks flare_spell
 freeze dispatch flip_8000 launch_0
-frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter
+frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start
 fubuki dispatch flip impact_battle_1000
 fullcare dispatch follow
-gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view
+gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground
 gaishu dispatch_data flip
 garyu dispatch_pair_data garyu_tornado garyu garyu_start
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
@@ -167,12 +167,12 @@ mizufuki dispatch flip impact_exact mizufuki mizufuki_spray mizufuki_jet
 mod dispatch_data flip launch mod mod_update
 mrain comet_burst_small dispatch_data geometry select wrap_ring wrap_pillar meteor meteor_rain
 mytyg dispatch select
-nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter
+nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_start
 nanntoka dispatch select
-napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst
+napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
 netsu dispatch flip heat heat_orb heat_wave impact
 night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start
-nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view
+nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite
 odin2 camera dispatch_data duration script_gospel sprite
@@ -196,12 +196,12 @@ ranto dispatch_data flip_8000
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley
 reazer dispatch geometry select
 reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
-reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter
+reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice reito_start
 renbaku dispatch select
 resist flip_large
 riva camera dispatch_data duration ease riva riva_burst script sprite
 rmissile debris_missile dispatch flip impact impact_battle_2800 launch targets view
-rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_burst rocket_start
+rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_burst rocket_start rocket_wave
 rollfire dispatch flip_large
 s_beam dispatch_data flip_large
 s_guard dispatch_data flip_large follow
@@ -214,7 +214,7 @@ seald dispatch select
 search flip impact_1800
 seed endpoints_8 flip
 seija dispatch_data flip_8000 sequence_seija
-sekika dispatch flip model_prims_plain model_prims_scatter pulse
+sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip
@@ -245,7 +245,7 @@ thundg2 bolt_shower dispatch
 tifa dispatch_data geometry variants_combo
 timedmg dispatch
 titan camera dispatch_data duration ease script
-to_seki dispatch flip_4000 model_prims_plain model_prims_scatter
+to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
 toboe dispatch flip pulse
 todo dispatch select
 tornado dispatch launch_90 tornado_funnel
