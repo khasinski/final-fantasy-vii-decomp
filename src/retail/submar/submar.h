@@ -294,6 +294,30 @@ typedef struct {
     /* 0x38 */ s32 active;
 } SubCamInterp;
 
+// Shakes the picture. The sizes have 8 bits of fraction, the angles are 4096 to a turn.
+typedef struct {
+    /* 0x00 */ s32 request;
+    /* 0x04 */ s16 startX; // the angles at the start
+    /* 0x06 */ s16 startY;
+    /* 0x08 */ s32 startSize;
+    /* 0x0C */ s32 growth;
+    /* 0x10 */ s16 speedX;
+    /* 0x12 */ s16 angleX;
+    /* 0x14 */ s16 speedY;
+    /* 0x16 */ s16 angleY;
+    /* 0x18 */ s32 size;
+    /* 0x1C */ s16 x;
+    /* 0x1E */ s16 y;
+} SubShake;
+
+// Where the two pictures have their centre.
+typedef struct {
+    /* 0x0 */ s16 x[2];
+    /* 0x4 */ s16 y[2];
+    /* 0x8 */ s16 shakenX; // what the shaking adds now
+    /* 0xA */ s16 shakenY;
+} SubScreen;
+
 // Times in frames of the screen.
 typedef struct {
     /* 0x00 */ s32 start;
@@ -330,7 +354,7 @@ typedef struct {
     s16 cosine;
 } SubSinCos;
 
-#define SUB_SINCOS(angle) (((SubSinCos*)g_SubSinCos)[((angle) + 0x1000) & 0xFFF])
+#define SUB_SINCOS_PAIR(angle) (((SubSinCos*)g_SubSinCos)[((angle) + 0x1000) & 0xFFF])
 
 // Files.
 extern SubFile g_SubSoundFiles[2];
@@ -353,16 +377,16 @@ extern u16 g_SubRepeatButtons[5];
 extern u8 g_SubMission; // 0 in the story, then the levels of the Gold Saucer
 extern s16 g_SubResult;
 extern s32 g_SubEnd;
+#ifdef RETAIL_JP
+extern s32 g_SubRunning; // cleared when the main loop has to end
+#endif
 extern s32 g_SubPause;
 extern SubTimer g_SubTimer;
 extern s32 g_SubTimeBonus;
 extern s16 g_SubBuffer;
 extern s16 g_SubOtFar;  // where the drawing starts
 extern s16 g_SubOtNear; // and where it ends
-extern s16 g_SubScreenX[2];
-extern s16 g_SubScreenY[2];
-extern s16 g_SubShakenX;
-extern s16 g_SubShakenY;
+extern SubScreen g_SubScreen;
 extern MATRIX g_SubUnitMatrix;
 extern VECTOR g_SubAxisX; // all three point to the negative side
 extern VECTOR g_SubAxisY;
@@ -382,6 +406,7 @@ extern s32 g_SubEnemySunk;
 extern s32 g_SubEnemySinking;
 extern s32 g_SubTotalEnemyHp;
 extern s32 g_SubEnemiesFire;
+extern s32 g_SubSeaBlend; // the sea is drawn half transparent
 extern SubTimInfo g_SubHudTimInfo;
 extern SubTimInfo g_SubMapTimInfo;
 extern s32 g_SubTubeTime;
@@ -390,6 +415,7 @@ extern s32 g_SubRadarTime;
 
 extern SubCamPreset g_SubCamPresets[];
 extern SubCamInterp g_SubCamInterp;
+extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
 
 extern SubPlayer g_SubPlayer;
@@ -435,6 +461,11 @@ extern u_long g_SubAlertOt[8];
 extern s16 g_SubMarkerSizes[8];
 extern u8 g_SubDepthPrims[2][5184];
 extern LINE_F3 g_SubMarkerPrims[2][SUB_ENEMIES * 2];
+extern u8 g_SubPlayerPrims[2][5600];
+// The rectangle that darkens the picture when the battle is over.
+extern u8 g_SubFadeRed;
+extern s16 g_SubFadeX;
+extern s16 g_SubFadeY;
 extern SubPrimSpan g_SubHudPrims[];
 extern SubPrimSpan g_SubOverlayPrims[];
 
@@ -457,6 +488,19 @@ static inline s32 SubCellAt(s32 x, s32 z) {
     return z * SUB_MAP_SIDE + x;
 }
 
+u16 SubMain(u8 mission);
+void SubInitPlayer(SubPlayerStart* start);
+void SubInitMinePrims(s32 count);
+void SubControlPlayer(void);
+void SubMovePlayer(void);
+void SubLocatePlayer(void);
+void SubDrawPlayerDepth(void);
+void SubDrawMines(void);
+void SubUpdateTorpedoes(void);
+void SubDrawTorpedoes(void);
+void SubDrawSea(void);
+void SubUpdateHud(void);
+void SubUpdateShake(void);
 void SubLoadTextures(void);
 void SubLoadLevel(u8 mission);
 void SubInitDraw(void);
@@ -474,7 +518,7 @@ void SubDrawDepthLines(void);
 void SubDrawMarkers(void);
 void SubInitEnemies(SubEnemyStart* start);
 void SubInitHud(void);
-void SubLoadSoundBank(void);
+void SubLoadSoundBank(u8 mission);
 void SubLoadTim(u8* buf, SubTimInfo* info);
 void SubInitMapCells(void);
 void SubPlaceMines(s16 count);
