@@ -183,7 +183,6 @@ src/retail/condor/place.c
 src/retail/condor/projectile.c
 src/retail/condor/ring.c
 src/retail/condor/stage_load.c
-src/retail/condor/step_unit.c
 src/retail/condor/sub_modes.c
 src/retail/condor/target_search.c
 src/retail/condor/text.c
