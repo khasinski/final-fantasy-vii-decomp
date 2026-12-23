@@ -119,6 +119,7 @@ void SnowDrawMenu(s32 id, s32 choice) {
 // A sign and the mode that takes it from its texture page. The signs get lighter and darker again every 16 frames.
 static inline void SnowDrawSign(u32 color, u32 xy, u32 uvClut, u32 wh) {
     SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
+    SnowDrawMode* mode;
 
     SNOW_SET_TAG(sprite, 4);
     sprite->colorCode = color | 0x66000000;
@@ -127,10 +128,11 @@ static inline void SnowDrawSign(u32 color, u32 xy, u32 uvClut, u32 wh) {
     sprite->wh = wh;
     addPrim(&g_SnowOt[1], sprite);
     sprite++;
-    SNOW_SET_TAG(sprite, 1);
-    ((SnowDrawMode*)sprite)->mode = SNOW_SIGN_MODE;
-    addPrim(&g_SnowOt[1], sprite);
-    g_SnowPrim = (u8*)((SnowDrawMode*)sprite + 1);
+    mode = (SnowDrawMode*)sprite;
+    SNOW_SET_TAG(mode, 1);
+    mode->mode = SNOW_SIGN_MODE;
+    addPrim(&g_SnowOt[1], mode);
+    g_SnowPrim = (u8*)(mode + 1);
 }
 
 void SnowDrawBonusRing(s32 frame) {
@@ -169,6 +171,7 @@ void SnowDrawBonusStars(s32 frame) {
 void SnowDrawCoursePicture(s32 course) {
     SnowPicture* picture;
     SnowSprite* sprite;
+    SnowDrawMode* mode;
 
     sprite = (SnowSprite*)g_SnowPrim;
     picture = &g_SnowCoursePictures[course];
@@ -179,10 +182,11 @@ void SnowDrawCoursePicture(s32 course) {
     sprite->wh = picture->wh;
     addPrim(&g_SnowOt[2], sprite);
     sprite++;
-    SNOW_SET_TAG(sprite, 1);
-    ((SnowDrawMode*)sprite)->mode = picture->mode;
-    addPrim(&g_SnowOt[2], sprite);
-    g_SnowPrim = (u8*)((SnowDrawMode*)sprite + 1);
+    mode = (SnowDrawMode*)sprite;
+    SNOW_SET_TAG(mode, 1);
+    mode->mode = picture->mode;
+    addPrim(&g_SnowOt[2], mode);
+    g_SnowPrim = (u8*)(mode + 1);
 }
 
 u8* g_SnowScoreNames[SNOW_LINES] = {TEXT_TECHNIQUE, TEXT_TIME, TEXT_BALLOON, TEXT_TOTAL, TEXT_BEST};

@@ -48,8 +48,8 @@ void SnowRecordRun(void) {
     if (g_SnowBestTimes[course].value == 0 || g_SnowRunTime.value < g_SnowBestTimes[course].value) {
         g_SnowBestTimes[course].value = g_SnowRunTime.value;
     }
-    if (g_SnowBestScores[course] < g_SnowScore.total) {
-        g_SnowBestScores[course] = g_SnowScore.total;
+    if (g_SnowBestScores[course] < g_SnowScore[SNOW_SCORE_TOTAL]) {
+        g_SnowBestScores[course] = g_SnowScore[SNOW_SCORE_TOTAL];
     }
 }
 

@@ -1,6 +1,7 @@
 #ifndef RETAIL_SNOW_MENU_H
 #define RETAIL_SNOW_MENU_H
 
+#define SNOW_SECOND_COURSE
 #include "menu_ids.h"
 #include "records.h"
 #include "../snobo/snow.h"
@@ -73,7 +74,6 @@ typedef struct {
 #define SNOW_BEST_LINE 4
 #define SNOW_GREY(level) ((level) | (((level) << 16) | ((level) << 8)))
 
-extern s16 g_SnowScore[];
 extern SnowTextMode g_SnowTextMode;
 
 void SnowDrawPanel(SnowPanel* panel, s32 scale, u_long* ot);
