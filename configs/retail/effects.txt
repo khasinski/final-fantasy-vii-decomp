@@ -1,5 +1,5 @@
 # MAGIC/<name>.BIN followed by shared C units in src/retail/magic/.
-aeroga dispatch flip aeroga aeroga_start
+aeroga aeroga aeroga_start aeroga_wind dispatch flip
 alex camera dispatch_data duration model_prims script_alex sprite alex_sub_pool kujata_ground_wave alex_draw_smoke alex_sub_smoke
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
