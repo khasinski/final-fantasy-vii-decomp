@@ -5,7 +5,6 @@
 #define CONDOR_CAMERA 0x8018FF80
 
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
-extern RECT g_CondorLoadRect;
 
 static inline s32 CondorMapCoord(s16 v) {
     s32 w;
@@ -131,6 +130,30 @@ void CondorLoadStageAssets(s32 x, s32 y, s32 unused) {
     bcopy(CondorFilePart(g_CondorFileOffsets[11]), (u8*)0x801A8000, 0x8000);
 }
 
+#ifdef CONDOR_WIDE_TEXT
+// The longer word for no unit goes below the names of the units.
+static inline void CondorUploadNoName(void) {
+    s32 row;
+    s32 col;
+    s32 out;
+    s32 text;
+
+    out = 0;
+    text = CONDOR_NO_NAME;
+    for (row = 0; row < 16; row++) {
+        for (col = 0; col < 11; col++) {
+            g_CondorImage[out++] = *(u32*)(text * 2048 + row * 128 + col * 4 + (s32)CONDOR_TEXTS);
+        }
+    }
+    g_CondorNameRect.x = 0x3AA;
+    g_CondorNameRect.y = 19;
+    g_CondorNameRect.w = 22;
+    g_CondorNameRect.h = 16;
+    LoadImage(&g_CondorNameRect, g_CondorImage);
+    DrawSync(0);
+}
+#endif
+
 // Loads the units, the ground and the models of the units.
 void CondorInitStageUnits(void) {
     u8 tops[24] = {0, 40, 40, 44, 40, 20, 28, 44, 44, 0, 0, 0, 40, 40, 20, 20, 48, 38, 30, 40, 20, 20, 20, 20};
@@ -143,6 +166,9 @@ void CondorInitStageUnits(void) {
     CondorLoadFileLzs(0, 0x40000, (u_long*)CONDOR_FILE);
     CondorLoadNav((CondorNavFile*)CondorFilePart(g_CondorFileOffsets[2]), g_CondorNavTris);
     bcopy(CondorFilePart(g_CondorFileOffsets[3]), (u8*)CONDOR_FILE, 0x40000);
+#ifdef CONDOR_WIDE_TEXT
+    CondorUploadNoName();
+#endif
 }
 
 s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY) {
@@ -154,20 +180,20 @@ s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY) {
     size = 0;
 
     if (tim.paddr != NULL) {
-        g_CondorLoadRect.x = x;
-        g_CondorLoadRect.y = y;
-        g_CondorLoadRect.w = tim.prect->w;
-        g_CondorLoadRect.h = tim.prect->h;
-        LoadImage(&g_CondorLoadRect, tim.paddr);
+        g_CondorUploadRect.x = x;
+        g_CondorUploadRect.y = y;
+        g_CondorUploadRect.w = tim.prect->w;
+        g_CondorUploadRect.h = tim.prect->h;
+        LoadImage(&g_CondorUploadRect, tim.paddr);
         size = tim.prect->w | (tim.prect->h << 16);
     }
 
     if (tim.caddr != NULL) {
-        g_CondorLoadRect.x = clutX;
-        g_CondorLoadRect.y = clutY;
-        g_CondorLoadRect.w = tim.crect->w;
-        g_CondorLoadRect.h = tim.crect->h;
-        LoadImage(&g_CondorLoadRect, tim.caddr);
+        g_CondorUploadRect.x = clutX;
+        g_CondorUploadRect.y = clutY;
+        g_CondorUploadRect.w = tim.crect->w;
+        g_CondorUploadRect.h = tim.crect->h;
+        LoadImage(&g_CondorUploadRect, tim.caddr);
     }
 
     DrawSync(0);
