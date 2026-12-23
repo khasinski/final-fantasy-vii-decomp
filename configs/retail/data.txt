@@ -2,6 +2,7 @@
 # An address after the name is the place of a section that no name in the matched code leads to.
 src/retail/batini/batini_tables.c 0x801B003C
 src/retail/batini/batini.c
+src/retail/batini/batini_jp.c
 src/retail/batres/batres.c
 src/retail/battle/battle_action_cut.c
 src/retail/battle/battle_action_cut_jp.c

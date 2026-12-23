@@ -1,0 +1,2 @@
+# Garbage after the string "kawiw", see tools/scripts/fit_image.py
+0xFF6: 09

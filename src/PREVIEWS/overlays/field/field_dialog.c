@@ -38,7 +38,14 @@ static void ConvertDigitToString(u16 value, u8* dst);
 static void ConvertNumToStrWithSpace(u16 value, u8* dst);
 static void ConvertHexToString(u16 value, u8* dst);
 
+#ifdef DIALOG_WESTERN
+u8 g_DialogDigitCharacters[16] = {
+    '0' - ' ', '1' - ' ', '2' - ' ', '3' - ' ', '4' - ' ', '5' - ' ', '6' - ' ', '7' - ' ',
+    '8' - ' ', '9' - ' ', 'A' - ' ', 'B' - ' ', 'C' - ' ', 'D' - ' ', 'E' - ' ', 'F' - ' ',
+};
+#else
 u8 g_DialogDigitCharacters[16] = {51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 180, 181, 182, 183, 184, 185};
+#endif
 
 u8* g_WindowStringPtr[NUM_WINDOWS];
 s16 g_WindowTotalRowsHeight[NUM_WINDOWS];

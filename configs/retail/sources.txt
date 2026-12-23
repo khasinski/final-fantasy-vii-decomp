@@ -95,6 +95,7 @@ src/PREVIEWS/overlays/savemenu/title.c
 src/PREVIEWS/overlays/shopmenu/shopmenu.c
 src/PREVIEWS/overlays/statmenu/statmenu.c
 src/retail/batini/batini.c
+src/retail/batini/batini_jp.c
 src/retail/batres/batres.c
 src/retail/battle/battle_action_cut.c
 src/retail/battle/battle_action_cut_jp.c
