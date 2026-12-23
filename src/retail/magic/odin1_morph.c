@@ -63,8 +63,8 @@ void MagicUpdateMorph(void) {
         g_MagicShell.color = g_MagicCore.color = 0xC00;
         g_MagicCoreMatrix.t[0] += 5;
     } else if ((frame -= 20) < 15) {
-        // Never read, but the original still executes a part of this division, the sign of the dividend, before the test
-        // of the frame, and without the statement the compiler computes it after the test.
+        // Never read, but the original still executes a part of this division, the sign of the dividend, before the
+        // test of the frame, and without the statement the compiler computes it after the test.
         progress = (frame << 12) / 15;
         if (frame < 5) {
             g_MagicShell.color = g_MagicCore.color = 0xC00 + ((((frame << 12) / 5) * -0xC00) >> 12);
