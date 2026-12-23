@@ -119,7 +119,7 @@ void MagicUpdatePath(void) {
     if (effect->frame >= HIT_FRAME - 3 && effect->frame < HIT_FRAME + 4) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
         PLACE_ON_TARGET(child);
-        child->kind = 4; // the large one
+        child->kind = LARGE_PUFF;
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);

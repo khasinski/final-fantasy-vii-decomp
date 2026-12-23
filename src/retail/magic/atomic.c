@@ -2,7 +2,6 @@
 #include "atomic.h"
 
 #define BOLT_FRAMES 48
-#define LARGE_PUFF 4 // the kind that is drawn twice as large
 
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[5];
