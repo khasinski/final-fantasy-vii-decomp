@@ -403,6 +403,7 @@ extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
 
 extern SubPlayer g_SubPlayer;
+extern s32 g_SubSpeeds[19];
 extern s32 g_SubShots; // all torpedoes that the player fired
 extern s32 g_SubTubeSide;
 extern s32 g_SubTubeUp;
@@ -479,6 +480,7 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
 void SubStepCamera(void);
+void SubStartPlayer(SubPlayerStart* start);
 void SubTrimOt(void);
 void SubDrawFloor(void);
 void SubUpdateFloor(void);
