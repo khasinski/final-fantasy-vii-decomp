@@ -1,12 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect energy, after its pictures and models.
+// The animations, descriptors and settings of the effect energy, after its pictures and models. hado has the same.
 #if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has energy_data_jp.c
 #include "../magic/effect_data.h"
 
+#ifndef MODEL // hado has models of its own
+#define MODEL(name) g_Energy##name
+#endif
+
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
-extern s32 g_EnergyBlastModel[];
-extern s32 g_EnergyWhirlModel[]; // g_MagicWhirlModel of the code
+extern s32 MODEL(BlastModel)[];
+extern s32 MODEL(WhirlModel)[]; // g_MagicWhirlModel of the code
 
 static SPRITE_ANIM(2) s_FlashAnim = {
     SPRITE_ANIM_MARK, 2, {
@@ -47,9 +51,9 @@ static SPRITE_ANIM(16) s_ImpactAnim = {
 SpriteRenderDesc g_MagicBattleImpact = {(SpriteAnim*)&s_BattleImpactAnim, {64, 64, 64, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
 SVECTOR g_MagicBlastRotation = {0, 0, 0};
-ModelRenderDesc g_MagicBlast = {g_EnergyBlastModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicBlast = {MODEL(BlastModel), MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicWhirlLevel = 16;
-ModelRenderDesc g_MagicWhirl = {g_EnergyWhirlModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicWhirl = {MODEL(WhirlModel), 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicFlash = {(SpriteAnim*)&s_FlashAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBeamLevel = 8;

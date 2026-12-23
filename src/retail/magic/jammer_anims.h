@@ -1,0 +1,76 @@
+// Animations of jammer and jammer2
+#ifndef RETAIL_MAGIC_JAMMER_ANIMS_H
+#define RETAIL_MAGIC_JAMMER_ANIMS_H
+
+#include "effect_data.h"
+
+#define JAMMER_PAGE(x) TPAGE(0, 1, x, 0)
+#define JAMMER_PALETTE(row) getClut(128, 480 + (row))
+
+static SPRITE_ANIM(1) s_ChipAnim0 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(0, -32, -64, 0, 0, JAMMER_PAGE(768), JAMMER_PALETTE(0), 64, 64, 128, 128),
+    },
+};
+
+static SPRITE_ANIM(1) s_ChipAnim1 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(0, -16, -24, 64, 0, JAMMER_PAGE(768), JAMMER_PALETTE(1), 32, 32, 48, 48),
+    },
+};
+
+static SPRITE_ANIM(1) s_ChipAnim2 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(0, -56, -32, 0, 128, JAMMER_PAGE(768), JAMMER_PALETTE(2), 112, 112, 64, 64),
+    },
+};
+
+static SPRITE_ANIM(1) s_ChipAnim3 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(0, -40, -16, 96, 8, JAMMER_PAGE(768), JAMMER_PALETTE(3), 80, 80, 32, 32),
+    },
+};
+
+static SPRITE_ANIM(1) s_ChipAnim4 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(0, -16, -32, 176, 0, JAMMER_PAGE(768), JAMMER_PALETTE(4), 32, 32, 64, 64),
+    },
+};
+
+static SPRITE_ANIM(1) s_ChipAnim5 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(0, -24, -40, 64, 48, JAMMER_PAGE(768), JAMMER_PALETTE(5), 48, 48, 80, 80),
+    },
+};
+
+static SPRITE_ANIM(1) s_ChipAnim6 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(0, -16, -24, 208, 8, JAMMER_PAGE(768), JAMMER_PALETTE(6), 32, 32, 48, 48),
+    },
+};
+
+static SPRITE_ANIM(6) s_PuffAnim0 = {
+    SPRITE_ANIM_MARK, 6, {
+        SPRITE_ROW_64(0, 0, JAMMER_PAGE(832), JAMMER_PALETTE(14)),
+        SPRITE_CELL(64, 0, 0, 1, JAMMER_PAGE(832), JAMMER_PALETTE(14)),
+        SPRITE_CELL(64, 0, 1, 1, JAMMER_PAGE(832), JAMMER_PALETTE(14)),
+    },
+};
+
+static SPRITE_ANIM(6) s_PuffAnim1 = {
+    SPRITE_ANIM_MARK, 6, {
+        SPRITE_ROW_64(SPRITE_PALETTE(1), 0, JAMMER_PAGE(832), JAMMER_PALETTE(15)),
+        SPRITE_CELL(64, SPRITE_PALETTE(1), 0, 1, JAMMER_PAGE(832), JAMMER_PALETTE(15)),
+        SPRITE_CELL(64, SPRITE_PALETTE(1), 1, 1, JAMMER_PAGE(832), JAMMER_PALETTE(15)),
+    },
+};
+
+static SPRITE_ANIM(6) s_PuffAnim2 = {
+    SPRITE_ANIM_MARK, 6, {
+        SPRITE_ROW_64(SPRITE_PALETTE(2), 0, JAMMER_PAGE(832), JAMMER_PALETTE(16)),
+        SPRITE_CELL(64, SPRITE_PALETTE(2), 0, 1, JAMMER_PAGE(832), JAMMER_PALETTE(16)),
+        SPRITE_CELL(64, SPRITE_PALETTE(2), 1, 1, JAMMER_PAGE(832), JAMMER_PALETTE(16)),
+    },
+};
+
+#endif
