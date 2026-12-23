@@ -416,6 +416,7 @@ reference/ff7-decomp/src/brom/brom.c
 reference/ff7-decomp/src/ending/ending.c
 src/retail/condor/init_buf_prims.c
 src/retail/submar/draw_enemies.c
+src/retail/submar/draw_model.c
 src/retail/snobo2/run.c
 src/retail/snobo/calc_run_score.c
 src/retail/snobo/hud.c
