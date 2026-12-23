@@ -602,7 +602,6 @@ typedef struct {
     /* 0x4 */ s32 row;
 } SubRadar;
 
-extern s32 g_SubTopSpeed;
 extern u16 g_SubRadarTexture[6]; // the places of the beam of the right dial
 extern SubRadar g_SubRadar;
 extern s32 g_SubWaveFrame;

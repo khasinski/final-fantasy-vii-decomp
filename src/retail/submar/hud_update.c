@@ -67,8 +67,8 @@ void SubUpdateHud(void) {
     {
         s32 rest;
 
-        value = g_SubPlayer.speed * 64 / (g_SubTopSpeed * 2);
-        n = g_SubPlayer.speed * 200 / (g_SubTopSpeed * 2);
+        value = g_SubPlayer.speed * 64 / (g_SubPlayerStart.speed * 2);
+        n = g_SubPlayer.speed * 200 / (g_SubPlayerStart.speed * 2);
         value = -51 - value;
         g_SubSpeedReadout.pointer.y0 = value;
         value += 3;
