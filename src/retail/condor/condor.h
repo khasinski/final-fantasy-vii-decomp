@@ -618,6 +618,13 @@ typedef struct {
     /* 0x9 */ u8 v0, v1, v2;
 } CondorShapeTri;
 
+// The file of the shapes. A half-word for each kind gives the place of its frames, which are offsets of shapes.
+typedef union {
+    u16 kinds[1];
+    s32 frames[1];
+    u16 halves[1];
+} CondorShapeFile;
+
 typedef struct {
     /* 0x0 */ CondorUnitTri* tris;
     /* 0x4 */ CondorShapeTri* shape;
@@ -652,16 +659,17 @@ typedef struct {
 
 // The file at CONDOR_DATA starts with half-words. All but the last are the offsets of its parts.
 enum CondorDataPart {
-    CONDOR_DATA_KINDS = 0,        // a CondorUnitKind for each kind of unit
-    CONDOR_DATA_PATHS = 4,        // the offsets of the paths of the enemies
-    CONDOR_DATA_ANIMS = 6,        // the offsets of 8 scripts for each kind of unit
-    CONDOR_DATA_ALLIES = 8,       // a list of CondorSpawn
-    CONDOR_DATA_ENEMIES = 10,     // one for each of the 7 stages
-    CONDOR_DATA_STRENGTHS = 0x18, // in percent
-    CONDOR_DATA_HEAL_AMOUNT = 0x1C
+    CONDOR_DATA_KINDS = 0,      // a CondorUnitKind for each kind of unit
+    CONDOR_DATA_PATHS = 2,      // the offsets of the paths of the enemies
+    CONDOR_DATA_ANIMS = 3,      // the offsets of 8 scripts for each kind of unit
+    CONDOR_DATA_ALLIES = 4,     // a list of CondorSpawn
+    CONDOR_DATA_ENEMIES = 5,    // one for each of the 7 stages
+    CONDOR_DATA_STRENGTHS = 12, // in percent
+    CONDOR_DATA_HEAL_AMOUNT = 14
 };
 
-#define CONDOR_PART(part) (CONDOR_DATA + *(u16*)(CONDOR_DATA + (part)))
+#define CONDOR_DATA_HEADER ((u16*)CONDOR_DATA)
+#define CONDOR_PART(part) (CONDOR_DATA + CONDOR_DATA_HEADER[part])
 #define CONDOR_KINDS ((CondorUnitKind*)CONDOR_PART(CONDOR_DATA_KINDS))
 
 #define CONDOR_PATH_PLACE(path, point) ((path) << 8 | (point)) // the pathPos of an enemy
@@ -825,7 +833,7 @@ extern s32 g_CondorPanelColor;
 extern s16 g_CondorBannerY;
 extern s16 g_CondorBannerEnd;
 extern CondorPopup g_CondorPopups[CONDOR_POPUPS];
-extern u8 g_CondorPopupImage[]; // the numbers that float up
+extern u32 g_CondorPopupImage[8][32]; // the numbers that float up
 extern s16 g_CondorUploadPopups; // not 0 when the numbers have changed
 extern s16 g_CondorUploadTextId; // for the banner
 extern RECT g_CondorUploadRect;
@@ -1222,16 +1230,17 @@ static inline u16 CondorFindFreeUnit(s32 start, s32 end) {
 
 // The pictures of the texts, in rows of 32 words.
 typedef u32 CondorPicture[32];
+typedef CondorPicture CondorTextPicture[16];
 #define CONDOR_TEXT_FILE 0x80190000 // each of these four has 0x40 bytes before the picture
 #define CONDOR_DIGIT_FILE 0x80198000
 #define CONDOR_MORE_TEXT_FILE 0x801A0000
 #define CONDOR_PORTRAIT_FILE 0x801A8000
-#define CONDOR_TEXTS ((CondorPicture*)(CONDOR_TEXT_FILE + 0x40))
+#define CONDOR_TEXTS ((CondorTextPicture*)(CONDOR_TEXT_FILE + 0x40))
 #define CONDOR_NO_NAME 14 // the text for no unit
 #define CONDOR_NAMES ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x1040))
 #define CONDOR_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x880))
 #define CONDOR_PORTRAITS (CONDOR_PORTRAIT_FILE + 0x40)
-#define CONDOR_MORE_TEXTS (CONDOR_MORE_TEXT_FILE + 0x40) // from number 16 on
+#define CONDOR_MORE_TEXTS ((CondorTextPicture*)(CONDOR_MORE_TEXT_FILE + 0x40)) // from number 16 on
 #define CONDOR_BIG_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x80))
 
 #endif

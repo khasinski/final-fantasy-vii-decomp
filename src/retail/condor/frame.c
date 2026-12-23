@@ -30,11 +30,11 @@ void CondorStartDefeat(void) {
     g_CondorUploadTextId = CONDOR_TEXT_DEFEAT;
     if (g_CondorStageId == CONDOR_LAST_STAGE) {
         file = (u8*)CONDOR_SOUNDS;
-        offset = CondorAlign(((u32*)CONDOR_SOUNDS)[CONDOR_MUSIC_LAST_DEFEAT]);
+        offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_LAST_DEFEAT]);
         g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = (s32)(file + offset);
     } else {
-        offset2 = CondorAlign(((u32*)CONDOR_SOUNDS)[CONDOR_MUSIC_DEFEAT]);
+        offset2 = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_DEFEAT]);
         g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = CONDOR_SOUNDS + offset2;
     }
@@ -52,16 +52,16 @@ static inline void CondorUploadChanges(void) {
         g_CondorUploadRect.w = 0x40;
         g_CondorUploadPopups = 0;
         g_CondorUploadRect.h = 8;
-        LoadImage(&g_CondorUploadRect, g_CondorPopupImage);
+        LoadImage(&g_CondorUploadRect, g_CondorPopupImage[0]);
     }
 
     textId = g_CondorUploadTextId;
     if (textId != CONDOR_NO_TEXT) {
         setRECT(&g_CondorUploadRect, 0x3C0, 0xE0, 0x40, 0x10);
         if (textId < 16) {
-            LoadImage(&g_CondorUploadRect, (u32*)((s32)CONDOR_TEXTS + (textId << 11)));
+            LoadImage(&g_CondorUploadRect, CONDOR_TEXTS[textId][0]);
         } else {
-            LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_MORE_TEXTS | ((textId & 0xF) << 11)));
+            LoadImage(&g_CondorUploadRect, CONDOR_MORE_TEXTS[textId & 0xF][0]);
         }
         g_CondorUploadTextId = CONDOR_NO_TEXT;
     }
@@ -74,7 +74,7 @@ static inline void CondorStartVictory(void) {
     CondorStopBattleSfx();
     file = (u8*)CONDOR_SOUNDS;
     g_CondorUploadTextId = CONDOR_TEXT_VICTORY;
-    offset = CondorAlign(((u32*)CONDOR_SOUNDS)[CONDOR_MUSIC_VICTORY]);
+    offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_VICTORY]);
     g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
     g_CondorSoundParam1 = (s32)(file + offset);
     AkaoExec();

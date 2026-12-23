@@ -41,7 +41,7 @@ void CondorInitPopupDigits(s32 slot, s32 value) {
     s32 digit;
     s32 i;
 
-    dst = &((u32*)g_CondorPopupImage)[slot * 2];
+    dst = &g_CondorPopupImage[0][slot * 2];
     digit = value % 100 / 10;
     if (digit != 0 || value >= 100) {
         for (i = 0; i < 8; i++) {
@@ -54,7 +54,7 @@ void CondorInitPopupDigits(s32 slot, s32 value) {
             dst += 32;
         }
     }
-    dst = &((u32*)g_CondorPopupImage)[slot * 2];
+    dst = &g_CondorPopupImage[0][slot * 2];
     digit = value % 10;
     for (i = 0; i < 8; i++) {
         dst[1] = CONDOR_DIGITS[i][digit];
@@ -130,7 +130,7 @@ void CondorUploadName(s16 type, s16 index) {
         src = CONDOR_NO_NAME;
         for (i = 0; i < 16; i++) {
             for (j = 0; j < 11; j++) {
-                g_CondorImage[out++] = *(u32*)(src * 2048 + i * 128 + j * 4 + (s32)CONDOR_TEXTS);
+                g_CondorImage[out++] = CONDOR_TEXTS[src][i][j];
             }
         }
         CondorUploadImage(&g_CondorNameRect, g_CondorImage, 0x3AA, 3, 22, 16);
@@ -157,10 +157,10 @@ void CondorUploadName(s16 type, s16 index) {
         src = i * 8 + type % 6 * 512;
         for (i = 0; i < 16; i++) {
             for (j = 0; j < 8; j++) {
-                g_CondorImage[out++] = *(u32*)(src * 4 + i * 128 + j * 4 + (s32)CONDOR_NAMES);
+                g_CondorImage[out++] = *(CONDOR_NAMES[i] + src + j);
             }
-            g_CondorImage[out++] = *(u32*)((s32)CONDOR_BIG_DIGITS + digits[0] * 4 + i * 128);
-            g_CondorImage[out++] = *(u32*)((s32)CONDOR_BIG_DIGITS + digits[1] * 4 + i * 128);
+            g_CondorImage[out++] = *(CONDOR_BIG_DIGITS[0] + digits[0] + i * 32);
+            g_CondorImage[out++] = *(CONDOR_BIG_DIGITS[0] + digits[1] + i * 32);
             g_CondorImage[out++] = 0;
         }
         CondorUploadImage(&g_CondorNameRect, g_CondorImage, 0x3AA, 3, 22, 16);
