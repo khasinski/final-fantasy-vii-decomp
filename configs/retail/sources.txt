@@ -334,6 +334,7 @@ src/retail/submar/depth_lines.c
 src/retail/submar/end_camera.c
 src/retail/submar/enemies_init.c
 src/retail/submar/enemies_step.c
+src/retail/submar/enemy_aim.c
 src/retail/submar/floor_step.c
 src/retail/submar/init_draw.c
 src/retail/submar/level.c
@@ -354,6 +355,7 @@ src/retail/submar/camera_step.c
 src/retail/submar/torpedo_fire.c
 src/retail/submar/torpedo_step.c
 src/retail/submar/torpedo_steer.c
+src/retail/submar/torpedo_aim.c
 src/retail/submar/vector.c
 src/retail/submar/shake.c
 src/retail/submar/player_rot.c
