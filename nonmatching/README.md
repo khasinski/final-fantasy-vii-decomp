@@ -45,7 +45,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `brizag2_spike_fade`, `daisenp_wind`, `debucho_ring`, `dive_attack`, `gaisei_find_vertices`,
   `gaishu_glow`, `graviga1_streak`, `h_blow_smoke`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
   `ito_lines`, `kyogiri_cut`, `mizufuki_drop`, `mod_puffs`, `model_prims_height`, `model_prims_mirror`,
-  `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
+  `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `rakuseki_piece`,
   `siva_release`, `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
   `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
   `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).

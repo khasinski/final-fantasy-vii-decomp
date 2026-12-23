@@ -187,7 +187,7 @@ punch fist fist_launch fist_start fist_update flip
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
 quasar dispatch flip impact_exact quasar quasar_start
-queig dispatch select queig_rock queig_dust queig
+queig dispatch queig queig_draw queig_draw_all queig_dust queig_rock select
 queik dispatch select queik queik_start
 queir dispatch select queir_ground queir
 raise select raise
