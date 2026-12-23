@@ -86,7 +86,7 @@ SpriteAnim* g_MagicChipFrames[7] = {
     (SpriteAnim*)&s_ChipAnim5,
     (SpriteAnim*)&s_ChipAnim6,
 };
-s16 g_MagicFlashLevel = 0;
+s16 g_MagicFlareLevel = 0;
 ModelRenderDesc g_MagicBlast = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 u_long* g_MagicBlastModels[8] = {
     g_SaikyoBlastModel, g_SaikyoBlastModel2, g_SaikyoBlastModel3, g_SaikyoBlastModel4, g_SaikyoBlastModel5,

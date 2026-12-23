@@ -12,9 +12,10 @@ extern ModelRenderDesc g_MagicDome;
 extern MATRIX g_MagicDomeMatrix;
 extern SpriteRenderDesc g_MagicBubble;
 
+// Poison boils up in a dome over the target, while gas in four swaying layers and bubbles rise from it.
 // Four layers of gas, each swaying out of step with the others.
 void MagicDrawLayer(void) {
-    MagicPoisonEffect* effect = CURRENT_EFFECT;
+    MagicBioraEffect* effect = CURRENT_EFFECT;
     s32* model;
     s32* source;
     SVECTOR* vertex;
@@ -62,7 +63,7 @@ void MagicDrawLayer(void) {
 }
 
 void MagicDrawDome(void) {
-    MagicPoisonEffect* effect = CURRENT_EFFECT;
+    MagicBioraEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = (MATRIX*)0x1F800000;
     VECTOR* scale = (VECTOR*)0x1F800020;
     s32 frame;
@@ -114,31 +115,11 @@ void MagicDrawDome(void) {
     }
 }
 
-void MagicDrawBubble(void) {
-    MagicPoisonEffect* effect = CURRENT_EFFECT;
-    s32 frame = effect->frame;
-
-    if (frame < 10) {
-        *(s32*)&g_MagicBubble.color = 0x2C808080;
-    } else if ((frame -= 10) < 10) {
-        g_MagicBubble.color.cd = 0x2E;
-        g_MagicBubble.color.r = g_MagicBubble.color.g = g_MagicBubble.color.b = -(frame << 7) / 10 + 0x80;
-    } else {
-        effect->startFrame = EFFECT_DONE;
-        return;
-    }
-    g_MagicBubble.frameIndex = effect->frame % 7;
-    BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->frame++;
-        effect->pos.vy -= effect->speed;
-    }
-}
+#include "bio_bubble.c"
 
 void MagicSpawnBubbles(void) {
-    MagicPoisonEffect* effect = CURRENT_EFFECT;
-    MagicPoisonEffect* bubble;
+    MagicBioraEffect* effect = CURRENT_EFFECT;
+    MagicBioraEffect* bubble;
     s32 size;
 
     if (g_BattlePaused) {
@@ -160,8 +141,8 @@ void MagicSpawnBubbles(void) {
 }
 
 void MagicUpdatePoison(void) {
-    MagicPoisonEffect* effect = CURRENT_EFFECT;
-    MagicPoisonEffect* child;
+    MagicBioraEffect* effect = CURRENT_EFFECT;
+    MagicBioraEffect* child;
 
     if (g_BattlePaused) {
         return;
@@ -194,7 +175,7 @@ void MagicUpdatePoison(void) {
 }
 
 void MagicSpawnPoison(s32 target, s32 caster) {
-    MagicPoisonEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePoison)];
+    MagicBioraEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePoison)];
 
     effect->target = target;
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);

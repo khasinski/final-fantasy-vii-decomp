@@ -117,7 +117,7 @@ SpriteAnim* g_MagicBurstFrames[7] = {
     (SpriteAnim*)&s_BurstAnim5,
     (SpriteAnim*)&s_BurstAnim6,
 };
-SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicSpike = {(SpriteAnim*)&s_RayAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicShockwave = {

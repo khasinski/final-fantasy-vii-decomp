@@ -18,7 +18,11 @@ u_long* BattleAddScreenFlash(); // called without a prototype
 #define FLARE_COLOR g_MagicFlareLevel, g_MagicFlareLevel >> 1, 0
 #endif
 
-// Full-screen glow: brightens for 16 frames and fades over the last 15 of 50.
+#ifndef FLARE_FRAMES
+#define FLARE_FRAMES 50
+#endif
+
+// Full-screen glow: brightens for 16 frames and fades over the last 15.
 void MagicDrawFlare(void) {
     MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
@@ -27,10 +31,10 @@ void MagicDrawFlare(void) {
         if (effect->frame < 16) {
             g_MagicFlareLevel += 15;
         }
-        if (effect->frame >= 35) {
+        if (effect->frame >= FLARE_FRAMES - 15) {
             g_MagicFlareLevel -= 15;
         }
-        if (++effect->frame == 50) {
+        if (++effect->frame == FLARE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

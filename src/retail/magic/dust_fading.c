@@ -1,14 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "tail.h"
+#include "effect.h"
 
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C[10];
+} MagicDustEffect;
+
+extern MagicDustEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicDust;
 
-void MagicDrawDebris(void);
-void MagicDrawSequence(void);
-
+// A cloud of dust that grows and fades.
 void MagicDrawDust(void) {
     s32 picture;
-    MagicTailEffect* effect = CURRENT_EFFECT;
+    MagicDustEffect* effect = CURRENT_EFFECT;
 
     picture = effect->frame;
     if (picture >= 8) {
@@ -20,7 +26,7 @@ void MagicDrawDust(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == DUST_FRAMES) {
+        if (effect->frame == 24) {
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -132,7 +132,7 @@ void MagicUpdate(void) {
         BattlePlaySoundAtActor(0x164, -1, 0x40);
     }
     if (effect->frame == 32) {
-        BattleEffectRegister(MagicDrawFlash);
+        BattleEffectRegister(MagicDrawFlare);
     }
     if (effect->frame == 48) {
         BattleFixedPointRampUpdateInit(0, 16);

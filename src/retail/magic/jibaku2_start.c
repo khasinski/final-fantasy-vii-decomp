@@ -67,7 +67,7 @@ void MagicUpdateAttack(void) {
         }
         if (effect->frame >= 16 && effect->frame < 21) {
             for (i = 0; i < 4; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
                 child->pos.vx = effect->velocity.vx + rand() % 1600 - 800;
                 child->pos.vy = -rand() % 1200;
                 child->pos.vz = effect->velocity.vz + rand() % 1600 - 800;

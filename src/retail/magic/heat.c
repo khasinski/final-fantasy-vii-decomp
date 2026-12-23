@@ -25,7 +25,7 @@ void MagicUpdateHeat(void) {
 #endif
         }
         if (effect->frame == 12) {
-            BattleEffectRegister(MagicUpdateFlash);
+            BattleEffectRegister(MagicDrawFlare);
         }
         if (effect->frame == 28) {
             BattleFixedPointRampUpdateInit(0, 16);

@@ -3,8 +3,9 @@
 
 #include "effect.h"
 
+// The bubbles, blobs and layers of bio, biora and bioga.
 typedef struct {
-    s16 startFrame; // of a blob: which of the models it is
+    s16 startFrame; // of a blob or a layer: which of the models it is
     s16 frame;
     s16 target;
     s16 caster;

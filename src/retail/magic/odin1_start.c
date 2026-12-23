@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "vertex_morph.h"
 
 typedef struct {
     s16 startFrame;
@@ -12,10 +12,6 @@ typedef struct {
 } MagicOdinEffect;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-typedef struct {
-    s32 size; // of the vertices, in bytes
-    SVECTOR vertices[1];
-} MagicVertexList;
 
 #define ODIN_DISTANCE 3400
 
@@ -32,7 +28,6 @@ extern SVECTOR g_MagicCoreDeltas[];
 extern s16 g_MagicCameraFar[];
 extern s16 g_MagicCameraNear[];
 
-void MagicGetVertexDeltas(MagicVertexList* from, SVECTOR* to, SVECTOR* deltas);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicUpdateAttack(void);
 

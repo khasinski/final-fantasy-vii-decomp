@@ -15,7 +15,6 @@ typedef struct {
 
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define PILLAR_FRAMES 28
-#define FLASH_FRAMES 32
 #define BALL_FRAMES 30
 #define DEBRIS_FRAMES 15
 #define BLAST_FRAMES 20
@@ -24,7 +23,7 @@ typedef struct {
 extern MagicBreathEffect g_BattleEffectSlots[];
 extern MagicBreathEffect g_BattleDetachedSlots[];
 
-void MagicDrawFlash(void);
+void MagicDrawFlare(void);
 void MagicDrawPillar(void);
 void MagicDrawSpark(void);
 void MagicDrawBall(void);

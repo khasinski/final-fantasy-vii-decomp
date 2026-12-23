@@ -2,35 +2,12 @@
 
 #include "heat.h"
 
-extern s16 g_MagicFlashLevel;
 extern s16 g_MagicOrbLevel;
 extern ModelRenderDesc g_MagicOrb;
 extern s32 g_MagicOrbCoreModel[];
 extern s32* g_MagicOrbModels[];
 extern SpriteRenderDesc g_MagicOrbGlow;
 extern VECTOR g_MagicOrbScale;
-
-#ifndef HEAT_FLASH
-#define HEAT_FLASH(level) level, 0, 0
-#endif
-
-// Tint the screen for 32 frames.
-void MagicUpdateFlash(void) {
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-
-    g_BattlePrim = BattleAddScreenFlash(HEAT_FLASH(g_MagicFlashLevel));
-    if (!g_BattlePaused) {
-        if (effect->frame < 16) {
-            g_MagicFlashLevel += 15;
-        }
-        if (effect->frame >= 17) {
-            g_MagicFlashLevel -= 15;
-        }
-        if (++effect->frame == 32) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
 
 // The growing orb: a dark core, an animated shell and a glow. It shakes the camera.
 void MagicDrawOrb(void) {

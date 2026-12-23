@@ -3,7 +3,6 @@
 
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[6];
-extern SpriteRenderDesc g_MagicSmoke;
 
 void MagicDrawDarkness(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
@@ -33,27 +32,6 @@ void MagicDrawBurst(void) {
             effect->pos.vz += effect->velocity.vz;
         }
         if (++effect->frame == g_MagicBurstFrames[effect->kind]->frameCount) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-void MagicDrawSmoke(void) {
-    MagicBlastEffect* effect = CURRENT_EFFECT;
-    s32 picture;
-    s16 scale;
-
-    picture = effect->frame;
-    if (picture >= 8) {
-        picture = 7;
-    }
-    scale = effect->frame * 192 + 0x2000;
-    BattleSetBillboardMatrix(&effect->pos, scale, 0);
-    g_MagicSmoke.frameIndex = picture;
-    g_MagicSmoke.color.r = g_MagicSmoke.color.g = g_MagicSmoke.color.b = 96 - effect->frame * 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (++effect->frame == 24) {
             effect->startFrame = EFFECT_DONE;
         }
     }

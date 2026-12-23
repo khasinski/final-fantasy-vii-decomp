@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "daionpa.h"
+#include "jammer.h"
 
 extern s16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
@@ -17,11 +17,11 @@ extern s32 g_MagicOffsetY;
 
 // Rings that grow in the middle of the screen, wherever the camera looks. The first release puts them higher instead
 // of moving the centre of the projection.
-void MagicDrawScreenWave(void) {
+void MagicDrawWave(void) {
     MATRIX matrix;
     MATRIX unused;
     SVECTOR rotation;
-    MagicSonicEffect* effect = CURRENT_EFFECT;
+    MagicJammerEffect* effect = CURRENT_EFFECT;
 
 #ifndef RETAIL_JP
     ReadGeomOffset(&g_MagicOffsetX, &g_MagicOffsetY);

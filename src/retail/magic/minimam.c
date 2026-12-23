@@ -25,27 +25,9 @@ extern s32 g_MagicNextPuff;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT];
 extern MagicSmokeEffect* g_MagicPageTask;
 
-void MagicDrawPuffs(void) {
-    MagicSmokeEffect* effect = CURRENT_EFFECT;
-    s32 puff;
-    s32 i;
-
-    g_MagicPuff.frameIndex = effect->frame;
-    puff = effect->target;
-    for (i = 0; i < 3; i++) {
-        BattleSetBillboardMatrix(&g_MagicPuffs[puff], g_MagicPuffs[puff].pad, -(g_MagicPuffs[puff].pad >> 2));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
-        if (++puff >= PUFF_COUNT) {
-            puff = 0;
-        }
-    }
-    if (effect->frame >= 7) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->frame++;
-    }
-}
+#define PUFFS_PER_PAGE 3
+#define PUFF_LAST_FRAME 7
+#include "puff_page.c"
 
 void MagicUpdateSmoke(void) {
     MagicSmokeEffect* effect;

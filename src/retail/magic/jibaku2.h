@@ -21,6 +21,6 @@ extern MagicBlastEffect g_BattleDetachedSlots[];
 void MagicDrawBurst(void);
 void MagicDrawDarkness(void);
 void MagicDrawSpike(void);
-void MagicDrawSmoke(void);
+void MagicDrawDust(void);
 
 #endif

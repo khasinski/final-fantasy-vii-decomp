@@ -157,16 +157,3 @@ void MagicSpawnGhosts(void) {
         }
     }
 }
-
-// How far to move a point to have it that far from another one.
-void MagicGetStretch(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out) {
-    VECTOR delta;
-
-    delta.vx = to->vx - from->vx;
-    delta.vy = to->vy - from->vy;
-    delta.vz = to->vz - from->vz;
-    VectorNormal(&delta, &delta);
-    out->vx = from->vx + ((length * delta.vx) >> 12) - to->vx;
-    out->vy = from->vy + ((length * delta.vy) >> 12) - to->vy;
-    out->vz = from->vz + ((length * delta.vz) >> 12) - to->vz;
-}

@@ -1,12 +1,7 @@
 #ifndef RETAIL_MAGIC_ALEX_H
 #define RETAIL_MAGIC_ALEX_H
 
-#include "effect.h"
-
-typedef struct {
-    s32 byteSize;
-    SVECTOR verts[1];
-} AlexVertBuf;
+#include "vertex_morph.h"
 
 typedef struct {
     s16 state;
@@ -64,7 +59,7 @@ extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
 
 // The pit: the ground sinks from pose to pose. It has its own ordering table and lies behind everything.
-extern AlexVertBuf g_MagicPitModel;
+extern MagicVertexList g_MagicPitModel;
 extern SVECTOR* g_MagicPitPoses[PIT_POSES];
 extern SVECTOR g_MagicPitDeltas[];
 extern ModelRenderDesc g_MagicPitModelDesc;
@@ -84,8 +79,6 @@ extern s32* g_MagicDebrisModels[3];
 extern AlexModelWork* g_MagicDebrisWork;
 extern s16 g_BattleEffectCount;
 
-void MagicCalcMorphDeltas(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas);
-void MagicApplyMorph(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas, s32 progress);
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicDrawGroundWave(void);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c

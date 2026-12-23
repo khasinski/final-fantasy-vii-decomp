@@ -21,10 +21,10 @@ void MagicDrawPit(void) {
         frame--;
         if (frame < 40) {
             if (frame % 4 == 0) {
-                MagicCalcMorphDeltas(&g_MagicPitModel, g_MagicPitPoses[frame / 4], g_MagicPitDeltas);
+                MagicGetVertexDeltas(&g_MagicPitModel, g_MagicPitPoses[frame / 4], g_MagicPitDeltas);
             }
             j = ((frame % 4 + 1) << 12) / 4;
-            MagicApplyMorph(&g_MagicPitModel, g_MagicPitPoses[frame / 4], g_MagicPitDeltas, j);
+            MagicMorphVertices(&g_MagicPitModel, g_MagicPitPoses[frame / 4], g_MagicPitDeltas, j);
         } else {
             frame -= 40;
             if (frame >= 60) {

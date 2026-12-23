@@ -69,7 +69,7 @@ static SPRITE_ANIM_OF(1, 4) s_WaveGlowAnim = {
     },
 };
 
-s16 g_MagicFlashLevel = 0;
+s16 g_MagicFlareLevel = 0;
 ModelRenderDesc g_MagicOrb = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicOrbModels[10] = {
     g_ReikiOrbModel, g_ReikiOrbModel2, g_ReikiOrbModel3, g_ReikiOrbModel4, g_ReikiOrbModel5, g_ReikiOrbModel6,

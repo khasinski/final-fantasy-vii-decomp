@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tbreath.h"
 
-extern SpriteRenderDesc g_MagicBolt;
-extern SpriteAnim* g_MagicBoltAnims[2];
-extern s16 g_MagicFlashLevel;
 extern ModelRenderDesc g_MagicPillar;
 extern s32 g_MagicPillarOuter[];
 extern s32 g_MagicPillarInner[];
@@ -21,54 +18,7 @@ extern s16 g_MagicBoltDirections[12];
 extern s16 g_MagicBallLevel;
 extern VECTOR g_MagicBallScale;
 
-// A sprite standing at its point with a rotation of its own.
-void MagicDrawBolt(void) {
-    MATRIX rotation;
-    MATRIX transform;
-    SVECTOR angles; // unused: the angles come from the effect
-    s32 flag;
-    s16 i;
-    MagicBreathEffect* effect = CURRENT_DETACHED;
-
-    for (i = 0; i < 3; i++) {
-        transform.m[0][i] = transform.m[1][i] = transform.m[2][i] = 0;
-    }
-    SetRotMatrix(&g_BattleWorldView.m);
-    SetTransMatrix(&g_BattleWorldView.m);
-    RotTrans(&effect->pos, (VECTOR*)transform.t, &flag);
-    transform.m[0][0] = transform.m[1][1] = transform.m[2][2] = 0x3000;
-    RotMatrixYXZ(&effect->angles, &rotation);
-    MulMatrix(&transform, &rotation);
-    SetRotMatrix(&transform);
-    SetTransMatrix(&transform);
-    g_MagicBolt.frameIndex = effect->frame;
-    g_MagicBolt.frames = g_MagicBoltAnims[effect->type];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
-    if (!g_BattlePaused) {
-        effect->frame++;
-        if (effect->frame == g_MagicBoltAnims[effect->type]->frameCount) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-void MagicDrawFlash(void) {
-    MagicBreathEffect* effect = CURRENT_EFFECT;
-
-    g_BattlePrim = BattleAddScreenFlash(0, 0, g_MagicFlashLevel);
-    if (!g_BattlePaused) {
-        if (effect->frame < 16) {
-            g_MagicFlashLevel += 15;
-        }
-        if (effect->frame > 16) {
-            g_MagicFlashLevel -= 15;
-        }
-        effect->frame++;
-        if (effect->frame == FLASH_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+void MagicDrawBolt(void);
 
 void MagicDrawPillar(void) {
     MATRIX world;
