@@ -13,7 +13,7 @@ void ChocoboLoadRacerPalettes(void) {
     }
     if (g_ChocoboPlayerRacing) {
         // Valid colours are 0..4. Yellow and gold use the same CLUT but different markers.
-        switch (Savemap.memory_bank_3[CHOCOBO_PLAYER_COLOR]) {
+        switch (Savemap.memory_bank_3[CHOCOBO_VAR_COLOR]) {
         case 1:
             palette = g_ChocoboSpecialCluts[2];
             break;
@@ -32,16 +32,16 @@ void ChocoboLoadRacerPalettes(void) {
             colors[i] = palette[i];
         }
     }
-    if (Savemap.memory_bank_3[CHOCOBO_SPECIAL_RIVAL]) {
+    if (Savemap.memory_bank_3[CHOCOBO_VAR_SPECIAL_RIVAL]) {
         for (i = CHOCOBO_CLUT_WORDS; i < 2 * CHOCOBO_CLUT_WORDS; i++) {
             colors[i] = g_ChocoboSpecialCluts[0][i - CHOCOBO_CLUT_WORDS];
         }
     }
     LoadImage(&rect, colors);
     if (g_ChocoboPlayerRacing) {
-        g_ChocoboIndicatorColors[0] = g_ChocoboPlayerColors[Savemap.memory_bank_3[CHOCOBO_PLAYER_COLOR]];
+        g_ChocoboIndicatorColors[0] = g_ChocoboPlayerColors[Savemap.memory_bank_3[CHOCOBO_VAR_COLOR]];
     }
-    if (Savemap.memory_bank_3[CHOCOBO_SPECIAL_RIVAL]) {
+    if (Savemap.memory_bank_3[CHOCOBO_VAR_SPECIAL_RIVAL]) {
         g_ChocoboIndicatorColors[1].r = g_ChocoboIndicatorColors[1].g =
             g_ChocoboIndicatorColors[1].b = 128;
     }

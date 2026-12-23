@@ -28,8 +28,9 @@ static inline void AdvanceLane(Chocobo* c, s32 id, s32 count, VECTOR* next) {
     next->vz = (g_ChocoboSegments[segment].p0.vz * c->laneWeight + g_ChocoboSegments[segment].p1.vz * w) / 256;
 }
 
-// Moves the camera anchor, the seventh racer, along the course behind the focused chocobo.
-void ChocoboUpdateRacerAi(s32 mode) {
+// Moves the camera anchor, the seventh racer, along the course behind the focused chocobo. It starts the
+// animations of the props and the sounds of the course that it passes.
+void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     VECTOR side;
     VECTOR toRacer;
     VECTOR normal;
@@ -37,9 +38,9 @@ void ChocoboUpdateRacerAi(s32 mode) {
     VECTOR next;
     Chocobo* c = &g_ChocoboRacers[NUM_CHOCOBO];
     ChocoboTrackSegment* seg;
-    s32 i;
+    s32 i; // Also the height of the course.
     s32 last;
-    s32 id;
+    s32 id; // Also the distance to the racer.
     s32 trigger;
 
     seg = &g_ChocoboSegments[c->nextSegment];
@@ -72,10 +73,10 @@ void ChocoboUpdateRacerAi(s32 mode) {
         dir.vy = 0;
         dir.vz = next.vz - c->pos.vz;
         VectorNormal(&dir, &dir);
-        c->rot.vy = ChocoboCalcAngle(dir.vx, dir.vz);
-            trigger = g_ChocoboSegments[c->segment].p1.pad;
+        c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
+        trigger = g_ChocoboSegments[c->segment].p1.pad;
         if (trigger) {
-            ChocoboSetNodeStep(trigger);
+            ChocoboStartProp(trigger);
         }
         if (g_ChocoboPlayerRacing && (trigger = g_ChocoboSegments[c->segment].p0.pad)) {
             trigger--;
@@ -89,15 +90,15 @@ void ChocoboUpdateRacerAi(s32 mode) {
             AkaoExec();
         }
     }
-    if (c->targetRot.vy - c->rot.vy > 3000) {
-        c->targetRot.vy -= 4096;
+    if (c->heading.vy - c->targetHeading.vy > 3000) {
+        c->heading.vy -= 4096;
     }
-    if (c->targetRot.vy - c->rot.vy < -3000) {
-        c->targetRot.vy += 4096;
+    if (c->heading.vy - c->targetHeading.vy < -3000) {
+        c->heading.vy += 4096;
     }
-    c->targetRot.vy = (c->targetRot.vy * 7 + c->rot.vy) / 8;
-    c->fraction.vx += rsin(c->targetRot.vy) * c->speed / 64;
-    c->fraction.vz += -rcos(c->targetRot.vy) * c->speed / 64;
+    c->heading.vy = (c->heading.vy * 7 + c->targetHeading.vy) / 8;
+    c->fraction.vx += rsin(c->heading.vy) * c->speed / 64;
+    c->fraction.vz += -rcos(c->heading.vy) * c->speed / 64;
     c->pos.vx += c->fraction.vx / 4096;
     c->pos.vz += c->fraction.vz / 4096;
     c->fraction.vx &= 0x80000FFF;
@@ -122,7 +123,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     }
     c->pos.vy = (c->smoothPos.vy + i) / 2;
     c->smoothPos.vy = c->pos.vy;
-    if (mode && g_ChocoboRaceStarted) {
+    if (followSpeed && g_ChocoboRaceStarted) {
         id = g_ChocoboRacers[g_ChocoboFocusRacer].segment - c->segment;
         c->speed = g_ChocoboRacers[g_ChocoboFocusRacer].speed;
         if (!g_ChocoboRacers[g_ChocoboFocusRacer].finished) {
@@ -135,9 +136,10 @@ void ChocoboUpdateRacerAi(s32 mode) {
     }
 }
 
+// Starts a placed camera. A racing player always has the camera behind his bird, the event is only noted.
 void ChocoboQueueEvent(s16 id, s16 racer) {
     if (g_ChocoboPlayerRacing == -1) {
-        g_ChocoboEvent.type = -1;
+        g_ChocoboEvent.type = CAMERA_CHASE;
         g_ChocoboQueuedRacer = racer;
         g_ChocoboQueuedEvent = id;
         return;
@@ -152,6 +154,7 @@ void ChocoboQueueEvent(s16 id, s16 racer) {
 
 const VECTOR g_ChocoboCameraUp = {0, 0x1000, 0, 0};
 
+// The matrix of a camera at the eye that looks at the point.
 void ChocoboLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* at) {
     VECTOR dir;
     VECTOR side;
@@ -181,41 +184,42 @@ void ChocoboLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* at) {
     m->t[2] = -dir.vz;
 }
 
-void ChocoboUpdateEventSpeed(void) {
+// Puts the anchor at the start of the ride of a new event, and turns to the winner at the finish.
+void ChocoboUpdateEvent(void) {
     s32 speed;
-    s32* pending;
 
-    if (g_ChocoboEvent.type == 2) {
+    if (g_ChocoboEvent.type == CAMERA_RIDE) {
         switch (g_ChocoboEvent.speedMode) {
-        case 0:
+        case CAMERA_SPEED_0:
             speed = 0;
             break;
-        case 1:
+        case CAMERA_SPEED_HALF:
             speed = g_ChocoboRacers[g_ChocoboFocusRacer].speed / 2;
             break;
-        case 2:
+        case CAMERA_SPEED_SAME:
             speed = g_ChocoboRacers[g_ChocoboFocusRacer].speed;
             break;
-        case 3:
+        case CAMERA_SPEED_DOUBLE:
             speed = g_ChocoboRacers[g_ChocoboFocusRacer].speed * 2;
             break;
         }
-        pending = &g_ChocoboEventPending;
-        if (*pending) {
-            ChocoboSelectRacerAtSegment(g_ChocoboFocusRacer, speed, g_ChocoboEvent.eye.pad);
-            *pending = 0;
+        if (g_ChocoboEventPending) {
+            ChocoboFollowRacerFrom(g_ChocoboFocusRacer, speed, g_ChocoboEvent.eye.pad);
+            g_ChocoboEventPending = 0;
         }
     } else {
-        ChocoboSelectRacer(g_ChocoboFocusRacer);
+        ChocoboFollowRacer(g_ChocoboFocusRacer);
     }
     if ((g_ChocoboFinishTime && !g_ChocoboPlayerRacing) || (g_ChocoboPlayerRacing && g_ChocoboRacers[0].finished)) {
-        g_ChocoboEvent.type = 10;
+        g_ChocoboEvent.type = CAMERA_FINISH;
 #ifndef RETAIL_JP
         g_ChocoboSnapCamera = -1;
 #endif
         g_ChocoboFocusRacer = g_ChocoboFinishCameraRacer;
     }
 }
+
+void ChocoboUpdateCamera(void);
 
 // The seventh racer carries the camera.
 #define ANCHOR g_ChocoboRacers[NUM_CHOCOBO]
@@ -231,14 +235,13 @@ void ChocoboUpdateEventSpeed(void) {
         d->vz = s->vz;                                                                                                 \
     }
 
-void ChocoboUpdateCamera(void);
 
 // Chooses the eye and the target of the camera, and the part of the course to draw.
 void ChocoboUpdateCameraAndEvents(void) {
-    ChocoboUpdateEventSpeed();
-    switch ((s8)(g_ChocoboEvent.type + 1)) {
-    case 0:
-    case 1:
+    ChocoboUpdateEvent();
+    switch (g_ChocoboEvent.type) {
+    case CAMERA_CHASE:
+    case CAMERA_CHASE_2:
     default: {
         s32 n = g_ChocoboSegCount - 10;
 
@@ -247,15 +250,15 @@ void ChocoboUpdateCameraAndEvents(void) {
             (g_ChocoboFirstVisibleSegment + g_ChocoboSegments[ANCHOR.segment].visibleCount) % g_ChocoboSegCount;
         g_ChocoboEyeGoal.vy = CHASE.eyeHeight + g_ChocoboCameraGround;
         g_ChocoboEyeGoal.vx =
-            (g_ChocoboEyeGoal.vx + ANCHOR.pos.vx - (rsin(ANCHOR.targetRot.vy) >> CHASE.distanceShift)) / 2;
+            (g_ChocoboEyeGoal.vx + ANCHOR.pos.vx - (rsin(ANCHOR.heading.vy) >> CHASE.distanceShift)) / 2;
         g_ChocoboEyeGoal.vz =
-            (g_ChocoboEyeGoal.vz + ANCHOR.pos.vz - (-rcos(ANCHOR.targetRot.vy) >> CHASE.distanceShift)) / 2;
+            (g_ChocoboEyeGoal.vz + ANCHOR.pos.vz - (-rcos(ANCHOR.heading.vy) >> CHASE.distanceShift)) / 2;
         g_ChocoboTargetGoal.vy = (g_ChocoboTargetGoal.vy * 3 + FOCUS.pos.vy + CHASE.targetHeight) / 4;
         g_ChocoboTargetGoal.vx = (FOCUS.pos.vx * 7 + ANCHOR.pos.vx) / 8;
         g_ChocoboTargetGoal.vz = (FOCUS.pos.vz * 7 + ANCHOR.pos.vz) / 8;
         break;
     }
-    case 2:
+    case CAMERA_FIXED:
         g_ChocoboEyeGoal = g_ChocoboEvent.eye;
         if (g_ChocoboEvent.speedMode) {
             s32 n = g_ChocoboSegCount - 60;
@@ -269,7 +272,7 @@ void ChocoboUpdateCameraAndEvents(void) {
             g_ChocoboLastVisibleSegment = g_ChocoboEvent.target.pad;
         }
         break;
-    case 3: {
+    case CAMERA_RIDE: {
         s32 segment = ANCHOR.segment;
 
         if (FOCUS.segment < segment) {
@@ -284,14 +287,14 @@ void ChocoboUpdateCameraAndEvents(void) {
             g_ChocoboLastVisibleSegment = (FOCUS.segment + n) % g_ChocoboSegCount;
         }
         g_ChocoboEyeGoal.vy = ANCHOR.pos.vy + g_ChocoboEvent.height;
-        g_ChocoboEyeGoal.vx = ANCHOR.pos.vx - (rsin(ANCHOR.targetRot.vy) >> CHASE.distanceShift);
-        g_ChocoboEyeGoal.vz = ANCHOR.pos.vz - (-rcos(ANCHOR.targetRot.vy) >> CHASE.distanceShift);
+        g_ChocoboEyeGoal.vx = ANCHOR.pos.vx - (rsin(ANCHOR.heading.vy) >> CHASE.distanceShift);
+        g_ChocoboEyeGoal.vz = ANCHOR.pos.vz - (-rcos(ANCHOR.heading.vy) >> CHASE.distanceShift);
         g_ChocoboTargetGoal.vx = (FOCUS.pos.vx + ANCHOR.pos.vx) / 2;
         g_ChocoboTargetGoal.vy = (FOCUS.pos.vy + ANCHOR.pos.vy) / 2 + 200;
         g_ChocoboTargetGoal.vz = (FOCUS.pos.vz + ANCHOR.pos.vz) / 2;
         break;
     }
-    case 4: {
+    case CAMERA_ORBIT: {
         s32 n = g_ChocoboSegCount - 60;
 
         g_ChocoboFirstVisibleSegment = (FOCUS.segment + n) % g_ChocoboSegCount;
@@ -304,7 +307,7 @@ void ChocoboUpdateCameraAndEvents(void) {
         COPY_POSITION(g_ChocoboTargetGoal, FOCUS.pos);
         break;
     }
-    case 11: {
+    case CAMERA_FINISH: {
         // Based at the first position, so that every element starts with the position of its racer.
         Chocobo* racers = (Chocobo*)&g_ChocoboRacers[0].pos;
 
@@ -325,6 +328,7 @@ void ChocoboUpdateCameraAndEvents(void) {
 const VECTOR g_ChocoboCameraOrigin = {0, 0, 0, 0};
 const SVECTOR g_ChocoboCameraRotation = {0, 0, 0, 0};
 
+// Sets the matrices for the eye and the target; later releases move them smoothly.
 void ChocoboUpdateCamera(void) {
     VECTOR pos = g_ChocoboCameraOrigin;
     MATRIX m;
@@ -333,13 +337,11 @@ void ChocoboUpdateCamera(void) {
 #ifdef RETAIL_JP
     ChocoboLookAt(&m, &g_ChocoboEyeGoal, &g_ChocoboTargetGoal);
 #else
-    s32* snap;
 
-    snap = &g_ChocoboSnapCamera;
-    if (*snap) {
+    if (g_ChocoboSnapCamera) {
         g_ChocoboEye = g_ChocoboEyeGoal;
         g_ChocoboTarget = g_ChocoboTargetGoal;
-        *snap = 0;
+        g_ChocoboSnapCamera = 0;
     }
     g_ChocoboTarget.vx = (g_ChocoboTarget.vx * 3 + g_ChocoboTargetGoal.vx) / 4;
     g_ChocoboTarget.vy = (g_ChocoboTarget.vy * 7 + g_ChocoboTargetGoal.vy) / 8;
@@ -359,14 +361,16 @@ void ChocoboUpdateCamera(void) {
     SetTransMatrix(&g_ChocoboWorldMatrix);
 }
 
-void ChocoboSetNodeStep(s16 node) {
-    if (node > 0x80) {
-        g_ChocoboTrack->nodes[node - 0x80].step = -1;
+// Starts the animation of a prop, or backwards with 128 added to the number.
+void ChocoboStartProp(s16 prop) {
+    if (prop > 0x80) {
+        g_ChocoboTrack->props[prop - 0x80].step = -1;
     } else {
-        g_ChocoboTrack->nodes[node].step = 1;
+        g_ChocoboTrack->props[prop].step = 1;
     }
 }
 
+// The direction of a unit vector; x and y are in 4096ths.
 inline s32 ChocoboCalcAngle(s16 x, s16 y) {
     s32 i;
 

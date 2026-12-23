@@ -5,8 +5,8 @@
 #include <psxsdk/inline_c.h>
 #include "chocobo_retail.h"
 
-void ChocoboDrawTrackTris(void) {
-    ChocoboTri* tri;
+void ChocoboDrawBackdrop(void) {
+    ChocoboBackdropTri* tri;
     POLY_G3* p;
     OT_TYPE* ot;
     s32 flag;
@@ -17,12 +17,12 @@ void ChocoboDrawTrackTris(void) {
     s32 n;
 
     n = 0;
-    for (i = 0; i < g_ChocoboTrack->nTris; i++) {
+    for (i = 0; i < g_ChocoboTrack->backdropCount; i++) {
         gfx = &g_ChocoboCurBuf;
-        tri = &g_ChocoboTrack->tris[i];
+        tri = &g_ChocoboTrack->backdrop[i];
         gte_ldv3c(tri->v);
         gte_rtpt();
-        p = &(*gfx)->polys[n];
+        p = &(*gfx)->backdropPrims[n];
         *(u32*)&p->r0 = tri->rgb[0];
         setPolyG3(p);
         gte_readflg(flag);
@@ -40,7 +40,7 @@ void ChocoboDrawTrackTris(void) {
             return;
         }
         gte_stsxy3_g3(p);
-        ot = &(*gfx)->ot2[1];
+        ot = &(*gfx)->backdropOt[1];
         addPrim(ot, p);
         n++;
     }
