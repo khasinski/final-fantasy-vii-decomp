@@ -11,6 +11,9 @@
 // - lh: cc1 makes it in "combine" from a load and two shifts. That fails when the bits of the base are known and have
 //   none in common with the offset: with 0x1F800000 for every offset but 0. The target has lh at 0, 2, 4, 8, 0xC, 0x12
 //   and lhu with shifts at 0xB0, 0xB2, 0xB4 of the same register in the same block; no C is known that gives both.
+//   Plain C gives both only with a base that is not known (a parameter) and volatile on the fields read with lhu. Here
+//   the base has one set, the constant (a second set to it changes nothing), and volatile on lightPos and the limits of
+//   the loops breaks other parts: 31 lines with gte_lh. With plain loads in place of gte_lh: 70 lines, 3868 bytes.
 // What decided the rest, perhaps of use elsewhere:
 // - FORCE_ADDR, and loads of the GTE at an offset of the scratchpad ("i") in place of an address ("m").
 // - gte_ldv1_2: two statements that both compute the address, so that cc1 moves it out of the loops.
