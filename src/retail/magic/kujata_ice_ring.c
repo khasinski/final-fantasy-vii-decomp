@@ -1,16 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} KujataIceRingEffect;
-
-extern KujataIceRingEffect g_BattleEffectSlots[];
-
 void MagicDrawIceRing(void) {
-    KujataIceRingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
     s16 alpha;
 

@@ -1,7 +1,6 @@
 //! PSYQ=3.5
 #include "ifleet.h"
 
-extern IfleetEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicShell;
 extern SVECTOR g_MagicShellAngles;
 

@@ -1,16 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} KujataBodyEffect;
-
-extern KujataBodyEffect g_BattleEffectSlots[];
-
 void MagicUpdateRamp(void) {
-    KujataBodyEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     if (!g_BattlePaused) {
         if (slot->frame == 0) {
@@ -25,7 +17,7 @@ void MagicUpdateRamp(void) {
 }
 
 void MagicDrawBody(void) {
-    KujataBodyEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     CompMatrix(&g_MagicView, &g_MagicBodyMat, g_MagicBodyWork);
     SetRotMatrix(g_MagicBodyWork);

@@ -4,7 +4,6 @@
 #define COCOON_VERTICES 202
 #define FRAMES_PER_SHAPE 4
 
-extern IfleetEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicCocoonVertices[COCOON_VERTICES]; // of the model that is drawn
 extern SVECTOR* g_MagicCocoonShapes[9];                // what it turns into, one after another
 extern SVECTOR* g_MagicCocoonSteps;                    // how far each vertex moves in a frame

@@ -73,6 +73,17 @@ typedef struct {
     s16 pad18[4];
 } KujataEffect;
 
+// The change of the far colour of the stage keeps this in its slot.
+typedef struct {
+    s16 state;
+    s16 frame;
+    CVECTOR startColor;
+    CVECTOR endColor;
+    s16 t;
+    s16 step;
+    s16 pad10[8];
+} KujataColorLerpEffect;
+
 typedef struct {
     s16 active;
     s16 frame;
@@ -151,6 +162,7 @@ typedef struct {
     s32 flag;
 } KujataQuadWork;
 
+extern KujataEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSparkDesc;
 extern SpriteAnim g_MagicSparkFrames;
 extern ModelRenderDesc g_MagicFlashModel;

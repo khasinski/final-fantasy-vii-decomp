@@ -5,7 +5,6 @@
 #define PLACE_MATRIX ((MATRIX*)0x1F800000)
 #define VIEW_MATRIX ((MATRIX*)0x1F800020)
 
-extern IfleetEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicCharge;
 extern MATRIX g_MagicChargeMat;
 extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model

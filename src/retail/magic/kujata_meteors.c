@@ -12,11 +12,9 @@ typedef struct {
     s16 pad18[4];
 } KujataMeteorEffect;
 
-extern KujataMeteorEffect g_BattleEffectSlots[];
-
 // A spark that stays where a flame passed.
 void MagicDrawSpark(void) {
-    KujataMeteorEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
 
     MagicSetSpriteMatrix(&slot->pos, slot->scale, -1000);
     g_MagicSparkDesc.frameIndex = slot->frame | 0x8000;
@@ -76,7 +74,7 @@ void MagicDrawMeteorNodes(void) {
         }
         if (node->sparkle && !g_BattlePaused) {
             if ((node->sparkle & 0x7F) % 3 == 0) {
-                spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+                spark = (KujataMeteorEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
                 spark->pos.vx = (g_MagicMeteorQuad->v[2].vx + g_MagicMeteorQuad->v[3].vx) / 2;
                 spark->pos.vy = g_MagicMeteorQuad->v[2].vy;
                 spark->pos.vz = g_MagicMeteorQuad->v[2].vz;
@@ -124,7 +122,7 @@ void MagicMoveMeteorNodes(void) {
 
 // A falling meteor: adds two nodes to its trail per frame, and branches now and then.
 void MagicUpdateMeteor(void) {
-    KujataMeteorEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
     KujataMeteorNode* node;
     KujataMeteorSway* sway;
     s32 root;
@@ -205,14 +203,14 @@ void MagicUpdateMeteor(void) {
 }
 
 void MagicSpawnMeteors(void) {
-    KujataMeteorEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
     KujataMeteorEffect* child;
     s32 i;
     s32 radius;
 
     if (!g_BattlePaused) {
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
+            child = (KujataMeteorEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
             child->pos.vx = child->pos.vz = 0;
             child->pos.vy = -10000;
             g_MagicMeteorAngle += (rand() & 0x3FF) + 0x200;

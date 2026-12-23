@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // The flash of light in the middle of the ice.
 void MagicDrawIceBurst(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];

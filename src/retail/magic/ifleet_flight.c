@@ -11,7 +11,6 @@ typedef struct {
     (pos).vy += y;                                                                                                     \
     (pos).vz += z
 
-extern IfleetEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicIfritPos;
 extern IfleetFlightWork* g_MagicFlightWork;
 extern ModelRenderDesc g_MagicFireball;

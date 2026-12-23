@@ -3,25 +3,14 @@
 
 #define SCRATCH_MAT ((MATRIX*)0x1F800000)
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    s16 scaleX;
-    s16 scaleY;
-    s16 pad10[8];
-} IfleetFlameEffect;
-
-extern IfleetFlameEffect g_BattleEffectSlots[];
-
 void MagicDrawFlame(void) {
-    IfleetFlameEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetScaledEffect* slot = (IfleetScaledEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
 
     g_MagicFlameMat.t[0] = slot->pos.vx;
     g_MagicFlameMat.t[1] = 0;
     g_MagicFlameMat.t[2] = slot->pos.vz;
-    g_MagicFlameMat.m[2][0] = slot->scaleX;
-    g_MagicFlameMat.m[1][1] = slot->scaleY;
+    g_MagicFlameMat.m[2][0] = slot->width;
+    g_MagicFlameMat.m[1][1] = slot->height;
     CompMatrix(&g_MagicView, &g_MagicFlameMat, SCRATCH_MAT);
     SetRotMatrix(SCRATCH_MAT);
     SetTransMatrix(SCRATCH_MAT);
@@ -36,17 +25,17 @@ void MagicDrawFlame(void) {
 }
 
 void MagicSpawnFlames(void) {
-    IfleetFlameEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    IfleetFlameEffect* child;
+    IfleetScaledEffect* slot = (IfleetScaledEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    IfleetScaledEffect* child;
     s32 i;
 
     if (!g_BattlePaused) {
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
+            child = (IfleetScaledEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
             child->pos.vx = rand() % 6000 - 3000;
             child->pos.vz = rand() % 10000;
-            child->scaleX = rand() % 0x1000 + 0x1800;
-            child->scaleY = rand() % 0x1000 + 0x1800;
+            child->width = rand() % 0x1000 + 0x1800;
+            child->height = rand() % 0x1000 + 0x1800;
         }
         slot->frame++;
         if (slot->frame >= 6) {

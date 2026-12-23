@@ -14,8 +14,6 @@ typedef union {
     LoadFileEvent load;
 } KujataEvent;
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // The whole summon, one act after another.
 void MagicUpdateAttack(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];

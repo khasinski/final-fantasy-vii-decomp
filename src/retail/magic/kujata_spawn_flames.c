@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // A flame that jumps three times, each time more towards the centre, with a trail of smoke.
 void MagicUpdateFlame(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];

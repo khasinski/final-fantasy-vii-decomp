@@ -13,7 +13,6 @@
 
 #define COLOR_WORD(prim) (*(u_long*)&(prim)->r0)
 
-extern IfleetEffect g_BattleEffectSlots[];
 extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
 extern RECT g_MagicHeatTextureRect;
 extern u_long g_MagicHeatTexture[];
