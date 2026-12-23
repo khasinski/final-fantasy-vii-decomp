@@ -3,7 +3,7 @@ aeroga dispatch flip aeroga aeroga_start
 alex camera dispatch_data duration model_prims script_alex sprite alex_sub_pool kujata_ground_wave alex_draw_smoke alex_sub_smoke
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
-angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset
+angermax angermax angermax_blade angermax_hit angermax_reset angermax_spark angermax_start dispatch_data flip_large
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_render_target antlion_pit_draw antlion_sink antlion_tick
 aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start
@@ -46,7 +46,7 @@ daisenp select daisenp daisenp_start
 deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_rays deadsef_sequence deadsef_split
 death dispatch_data geometry select death_ribbon death_blade death
 debaria select debaria_model dispatch debaria
-debucho camera dispatch_data duration script_alex sprite debucho debucho_start
+debucho camera debucho debucho_ring debucho_start dispatch_data duration script_alex sprite
 dejon dispatch flip_large dejon dejon_start dejon_reset
 dethfo dispatch select dethfo
 dethper dispatch geometry select dethper_model dethper
@@ -110,7 +110,7 @@ hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade light_s
 hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade light_start light_target
 hiwind dispatch_data flip impact_3000 hiwind hiwind_start
 hmoon dispatch_data geometry select hmoon hmoon_start
-ho_den dispatch flip impact launch ho_den ho_den_start
+ho_den dispatch flip ho_den ho_den_head ho_den_start impact launch
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
 hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail
 ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet_pillar ifleet_shockwave ifleet_flames ifleet_ring
@@ -211,7 +211,7 @@ satan camera_satan ease_zero geometry script_satan select satan_break satan_grou
 scope flip targets view scaled_view scope
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald
-search flip impact_1800 scaled_view search
+search flip impact_1800 scaled_view search search_sight
 seed endpoints_8 flip seed_puff
 seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start
 sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start

@@ -56,7 +56,7 @@ void MagicSpawnHit(s32 target) {
         effect->color[0] = 255;
         effect->color[1] = rand();
         effect->color[2] = 0;
-        effect->color[3] = 0x62; // semi-transparent TILE_1
+        effect->color[3] = 0x62; // semi-transparent TILE
         g_MagicHitWork->vector.vx = rand() & 0xFFF;
         g_MagicHitWork->vector.vy = g_BattleModels[g_MagicCaster].rootRot.vy - 0x400;
         g_MagicHitWork->vector.vz = rand() % 256 + 0x300;
