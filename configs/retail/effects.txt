@@ -62,7 +62,7 @@ dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
 elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
-energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy_burst hado_flash beam_head
+energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy hado_flash beam_head
 erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
 escape dispatch escape_copy escape_start escape_tick
 esna dispatch flip_large esna esna_start
@@ -177,7 +177,7 @@ northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_rain_drop odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_ray odin1_start odin1_sky odin1_sprite odin1_zoom
 odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body odin2_halves odin2_cut odin2_ride odin2_attack model_prims_uv model_prims_glow odin2_picture odin2_halves_update
 oil dispatch endpoints flip oil oil_start
-onpa dispatch flip_8000 onpa
+onpa dispatch flip_8000 onpa_star onpa_ring onpa_update toboe_waves onpa_start
 onsen dispatch eruption eruption_path_steam eruption_start flip path
 osen dispatch flip impact_battle_exact_1000 scene_matrix osen_start osen_impact osen
 otsunami dispatch flip sequence_water wave wave_start wave_surface
