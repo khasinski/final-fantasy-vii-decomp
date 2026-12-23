@@ -19,7 +19,7 @@ void MagicUpdateFlame(void) {
             t = slot->state << 11;
             g_MagicFlameWork->toCenter.vx = -slot->pos.vx;
             g_MagicFlameWork->toCenter.vy = 0;
-            g_MagicFlameWork->toCenter.vz = -5000 - slot->pos.vz;
+            g_MagicFlameWork->toCenter.vz = KUJATA_SCENE_Z - slot->pos.vz;
             dist = SquareRoot0(VectorNormalS(&g_MagicFlameWork->toCenter, &g_MagicFlameWork->dir));
             dist = (dist * (0x2000 - t)) >> 12;
             slot->rot.vx = (slot->rot.vx * (0x1000 - t) + g_MagicFlameWork->dir.vx * t) >> 12;

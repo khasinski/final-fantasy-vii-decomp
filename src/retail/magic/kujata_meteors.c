@@ -12,7 +12,9 @@ typedef struct {
     s16 pad18[4];
 } KujataMeteorEffect;
 
-// A spark that stays where a flame passed.
+#define METEOR_FRAMES 14
+
+// A spark that stays where a meteor passed.
 void MagicDrawSpark(void) {
     KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
 
@@ -170,7 +172,7 @@ void MagicUpdateMeteor(void) {
         g_MagicMeteorNodes[slot->state].frame &= 0xF;
         slot->state = g_MagicMeteorNodeCount++;
         slot->frame++;
-        if (slot->frame >= 14) {
+        if (slot->frame >= METEOR_FRAMES) {
             slot->state = EFFECT_DONE;
             return;
         }
@@ -180,7 +182,7 @@ void MagicUpdateMeteor(void) {
                 node->frame &= 0xF;
                 node->sparkle = 0x80;
             }
-            back = rand() % (14 - slot->frame) + 1;
+            back = rand() % (METEOR_FRAMES - slot->frame) + 1;
             for (i = 0; i < back + 1; i++) {
                 slot->state = g_MagicMeteorNodes[slot->state].parent;
             }

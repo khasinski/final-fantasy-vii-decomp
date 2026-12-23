@@ -2,6 +2,11 @@
 
 #include "heat.h"
 
+#define FLASH_START 12
+#define STAGE_BRIGHTEN 28
+#define HIT_FRAME 35
+#define ATTACK_FRAMES 50
+
 // Raise the orb and the wave, flash the screen and hit every target.
 void MagicUpdateHeat(void) {
     MagicHeatEffect* effect = CURRENT_EFFECT;
@@ -24,20 +29,20 @@ void MagicUpdateHeat(void) {
             BattleFixedPointRampUpdateInit(0x1000, 16);
 #endif
         }
-        if (effect->frame == 12) {
+        if (effect->frame == FLASH_START) {
             BattleEffectRegister(MagicUpdateFlash);
         }
-        if (effect->frame == 28) {
+        if (effect->frame == STAGE_BRIGHTEN) {
             BattleFixedPointRampUpdateInit(0, 16);
         }
-        if (effect->frame == 35) {
+        if (effect->frame == HIT_FRAME) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     BattleQueueTargetImpact(i);
                 }
             }
         }
-        if (++effect->frame == 50) {
+        if (++effect->frame == ATTACK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

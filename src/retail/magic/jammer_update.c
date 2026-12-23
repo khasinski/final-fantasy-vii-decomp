@@ -1,6 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jammer.h"
 
+#define PULSE_FRAME 24
+#define PUFFS_START 25
+#define PUFFS_END 36
+#define HIT_FRAME 30
+#define ATTACK_FRAMES 50
+
 // Chips fly to the target in a spread stream, then puffs burst out of it.
 void MagicUpdateAttack(void) {
     MagicJammerEffect* effect = CURRENT_EFFECT;
@@ -15,14 +21,14 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 20) {
+    if (effect->frame < CHIP_SPAWN_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawChip)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 15;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / CHIP_FLIGHT;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / CHIP_FLIGHT;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / CHIP_FLIGHT;
         angle = rand() % 4096;
         spread.vx = (rcos(angle) * 60) >> 12;
         spread.vy = (rsin(angle) * 60) >> 12;
@@ -39,14 +45,14 @@ void MagicUpdateAttack(void) {
         RotTransSV(&spread, &child->velocity, &flag);
         child->kind = rand() % CHIP_KINDS;
     }
-    if (effect->frame == 24) {
+    if (effect->frame == PULSE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
         BattlePlaySoundAtActor(0x189, effect->target, 0);
     }
-    if (effect->frame >= 25 && effect->frame < 36) {
+    if (effect->frame >= PUFFS_START && effect->frame < PUFFS_END) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
@@ -68,10 +74,10 @@ void MagicUpdateAttack(void) {
             RotTransSV(&spread, &child->velocity, &flag);
         }
     }
-    if (effect->frame == 30) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (++effect->frame == 50) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

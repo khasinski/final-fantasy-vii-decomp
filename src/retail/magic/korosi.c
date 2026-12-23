@@ -1,15 +1,24 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define NUM_BATTLE_ACTOR 10
 #define STAB_COUNT 3
+#define FIRST_STAB 2
+#define SECOND_STAB 6
+#define THIRD_STAB 9
+#define SKULL_START 12
+#define HIT_FRAME 35
+#define ATTACK_FRAMES 40
+#define SKULL_FADE_IN 6
+#define SKULL_FADE_OUT 17
+#define SKULL_LEVEL 0x60
+#define MAX_RADIUS 1266
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 size;
-    s16 width;
+    s16 width; // this and the next two are set, but nothing reads them
     s16 height;
     s16 depth;
     s16 stab;
@@ -35,15 +44,15 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicDrawSkull(void) {
     MagicStabEffect* effect = CURRENT_EFFECT;
     MATRIX* view;
-    DR_MODE* mode;
+    DR_MODE* mode; // not set if the target is behind the camera, a bug of the original
     s32 level;
 
-    if (effect->frame < 6) {
+    if (effect->frame < SKULL_FADE_IN) {
         level = effect->frame * 16;
-    } else if (effect->frame >= 17) {
-        level = 0x60 - (effect->frame - 17) * 12;
+    } else if (effect->frame >= SKULL_FADE_OUT) {
+        level = SKULL_LEVEL - (effect->frame - SKULL_FADE_OUT) * 12;
     } else {
-        level = 0x60;
+        level = SKULL_LEVEL;
     }
     g_MagicSkull.color.r = g_MagicSkull.color.g = g_MagicSkull.color.b = level;
     view = BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
@@ -90,7 +99,7 @@ void MagicUpdateStabs(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 2 || effect->frame == 6 || effect->frame == 9) {
+    if (effect->frame == FIRST_STAB || effect->frame == SECOND_STAB || effect->frame == THIRD_STAB) {
         if (g_MagicFacingPending) {
             direction.vx = g_BattleCameraPos.vx - effect->pos.vx;
             direction.vy = 0;
@@ -113,20 +122,20 @@ void MagicUpdateStabs(void) {
         child->size = ((effect->size << 12) / 350 * distance) >> 12;
         effect->stab++;
     }
-    if (effect->frame == 2) {
+    if (effect->frame == FIRST_STAB) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A5);
     }
-    if (effect->frame == 12) {
+    if (effect->frame == SKULL_START) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSkull)];
         child->pos = effect->pos;
         child->size = (effect->size << 12) / 800;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A4);
     }
-    if (effect->frame == 35) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicTarget);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A8);
     }
-    if (effect->frame >= 40) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -142,8 +151,8 @@ void MagicBeginAnimation(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStabs)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
-    if (radius > 1266) {
-        radius = 1266;
+    if (radius > MAX_RADIUS) {
+        radius = MAX_RADIUS;
     }
     effect->size = radius;
     effect->width = radius * 2;

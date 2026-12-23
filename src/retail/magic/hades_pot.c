@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
+#define POT_FADE_IN 12 // frames
+
 extern s32 g_MagicPotModel[];
 extern s32 g_MagicBrewModel[];
 
@@ -35,16 +37,16 @@ void MagicDrawPot(void) {
     SetRotMatrix(&g_MagicPotMat);
     SetTransMatrix(&g_MagicPotMat);
 
-    desc = (ModelRenderDesc*)HADES_SCRATCHPAD;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicPotModel;
     desc->flags = MODEL_DEPTH_CUE;
     desc->uvOffset = 0;
     desc->color = 0;
     desc->tpage = 0x20;
     desc->clut = 0;
-    if (slot->frame < 12) {
+    if (slot->frame < POT_FADE_IN) {
         desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        desc->color = 0x1000 - slot->frame * 341;
+        desc->color = 0x1000 - slot->frame * (0x1000 / POT_FADE_IN);
     }
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
@@ -73,11 +75,11 @@ void MagicSpawnPot(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPot)];
             child->pot.tilt = 200;
             child->pot.phase = 64;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < FIRE_COUNT; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateIngredient)];
                 child->fire.sideA = rand() % 2;
                 child->fire.sideB = child->fire.sideA ^ 1;
-                child->fire.variant = rand() % 8;
+                child->fire.variant = rand() % FIRE_CYCLE;
                 child->fire.pulse = (rand() % 4) << 10;
                 child->fire.index = i;
             }

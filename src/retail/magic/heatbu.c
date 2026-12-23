@@ -25,9 +25,18 @@ typedef struct {
 } MagicBreathEffect;
 
 #define FLAMES_PER_FRAME 1
+#define FLIGHT_FRAMES 17 // to the place in the box
+#define RISE_START 7
+#define RISE_FRAMES 9 // before it slows down
+#define GROW_FRAMES 11
+#define FLAME_FADE 10 // the frame in which a flame begins to fade
+#define FADE_LEVEL 0xA00 // of the stage
+#define FADE_FRAMES 8
+#define IMPACT_FRAME 45
+#define BRIGHTEN_FRAME 47
+#define BREATH_FRAMES 55
 
 extern MagicFlameEffect g_BattleEffectSlots[];
-extern s16 g_BattleStageFade;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
@@ -42,29 +51,29 @@ void MagicDrawFlame(void) {
     MagicFlameEffect* effect = CURRENT_EFFECT;
     u8 level;
 
-    if (effect->frame >= 10) {
-        level = 0x80 - (effect->frame - 10) * 16;
+    if (effect->frame >= FLAME_FADE) {
+        level = 0x80 - (effect->frame - FLAME_FADE) * 16;
     } else {
         level = 0x80;
     }
     g_MagicFlame.color.r = g_MagicFlame.color.g = g_MagicFlame.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 18) {
+    if (effect->frame > FLIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 17) {
+        if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vz += effect->velocity.vz;
         }
-        if (effect->frame >= 7) {
+        if (effect->frame >= RISE_START) {
             effect->pos.vy += effect->velocity.vy;
-            if (effect->frame >= 16) {
+            if (effect->frame >= RISE_START + RISE_FRAMES) {
                 effect->velocity.vy >>= 1;
             }
         }
-        if (effect->frame < 11) {
+        if (effect->frame < GROW_FRAMES) {
             effect->scale += effect->growth;
         }
         effect->frame++;
@@ -93,37 +102,37 @@ void MagicUpdateBreath(void) {
             x = effect->pos.vx + rand() % effect->width - effect->radius;
             y = effect->pos.vy - rand() % effect->height + effect->rise;
             z = effect->pos.vz + rand() % effect->width - effect->radius;
-            flame->velocity.vx = (x - g_MagicMouth.vx) / 17;
-            flame->velocity.vy = (y - g_MagicMouth.vy) / 9;
-            flame->velocity.vz = (z - g_MagicMouth.vz) / 17;
+            flame->velocity.vx = (x - g_MagicMouth.vx) / FLIGHT_FRAMES;
+            flame->velocity.vy = (y - g_MagicMouth.vy) / RISE_FRAMES;
+            flame->velocity.vz = (z - g_MagicMouth.vz) / FLIGHT_FRAMES;
             if (flame->velocity.vy > 0) {
                 flame->velocity.vy = -flame->velocity.vy;
             }
             flame->scale = 0;
             random = rand() % 4096 + 2048;
-            flame->growth = ((effect->scale * random) >> 12) / 11;
+            flame->growth = ((effect->scale * random) >> 12) / GROW_FRAMES;
         }
     }
-    if (effect->frame < 8) {
+    if (effect->frame < FADE_FRAMES) {
         g_BattleStageFarColor.r = 32;
         g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        level = effect->frame * 320;
-    } else if (effect->frame >= 47) {
-        level = 0xA00 - (effect->frame - 47) * 320;
+        level = effect->frame * (FADE_LEVEL / FADE_FRAMES);
+    } else if (effect->frame >= BRIGHTEN_FRAME) {
+        level = FADE_LEVEL - (effect->frame - BRIGHTEN_FRAME) * (FADE_LEVEL / FADE_FRAMES);
         if (level < 0) {
             level = 0;
         }
     } else {
-        level = 0xA00;
+        level = FADE_LEVEL;
     }
-    if (effect->frame == 45) {
+    if (effect->frame == IMPACT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= BREATH_FRAMES) {
         level = 0;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0);
         g_BattleStageFarColor.r = 0;
