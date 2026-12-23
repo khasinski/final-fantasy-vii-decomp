@@ -17,9 +17,6 @@ extern s32 g_ScanlineAfterDrawSync;
 u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY);
 
 s32 FieldMainLoop(void) {
-#ifdef RETAIL_JP
-    u8 unused[0x100];
-#endif
     RECT wideTop = {0, 0, 480, 8};
     RECT wideMiddle = {0, 232, 480, 8};
     RECT wideBottom = {0, 464, 480, 8};
@@ -143,9 +140,7 @@ s32 FieldMainLoop(void) {
         HandleKawaiDataInModel(renderData);
         FieldRainUpdate();
         FieldRainAddToRender(renderData->ot, renderData->rain, &g_FieldCamera->lookAt, &renderData->rainDm);
-#ifndef RETAIL_JP
         FieldArrowsAddToRender(renderData, &g_FieldCamera->lookAt, g_FieldTriggers->gateways);
-#endif
         SysFadeUpdate();
         g_ScanlineBeforeDrawSync = VSync(1);
         while (DrawSync(1)) {

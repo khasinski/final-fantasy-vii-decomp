@@ -145,7 +145,6 @@ src/retail/chocobo/camera.c
 src/retail/chocobo/camera_jp.c
 src/retail/chocobo/init_jp.c
 src/retail/chocobo/init_o0.c
-src/retail/chocobo/init_usa.c
 src/retail/chocobo/load_o0.c
 src/retail/chocobo/main.c
 src/retail/chocobo/main_jp.c
@@ -229,9 +228,6 @@ src/retail/main/kernel_jp.c
 src/retail/main/magicsort.c
 src/retail/main/magicsort_jp.c
 src/retail/main/main.c
-src/retail/main/file_lba.c
-src/retail/main/image.c
-src/retail/main/swirl_init.c
 src/retail/main/materia.c
 src/retail/main/menu.c
 src/retail/main/menuwin.c

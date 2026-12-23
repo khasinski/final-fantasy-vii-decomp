@@ -192,10 +192,8 @@ void FIELD_Main(void) {
         FieldEnablePartyModels();
         FieldEntityLineClear(g_FieldLines);
         g_BattleModeFlags = 0;
-#ifndef RETAIL_JP
         FieldArrowsInit(g_FieldRenderData[0].arrows.sprites, &g_FieldRenderData[0].arrows.drawMode);
         FieldArrowsInit(g_FieldRenderData[1].arrows.sprites, &g_FieldRenderData[1].arrows.drawMode);
-#endif
         if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
             FieldLoadMimToVram(0, FIELD_TEXTURE_BUFFER);
         }
