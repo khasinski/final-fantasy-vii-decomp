@@ -9,7 +9,7 @@ void ChocoboLoadRacerPalettes(void) {
     for (i = 0; i < LEN(colors); i++) {
         colors[i] = g_ChocoboDefaultCluts[i];
     }
-    if (g_ChocoboModeFlags.playerRacing) {
+    if (g_ChocoboPlayerRacing) {
         // Valid colours are 0..4. Yellow and gold use the same CLUT but different markers.
         switch (Savemap.memory_bank_3[CHOCOBO_PLAYER_COLOR]) {
         case 1:
@@ -36,7 +36,7 @@ void ChocoboLoadRacerPalettes(void) {
         }
     }
     LoadImage(&rect, colors);
-    if (g_ChocoboModeFlags.playerRacing) {
+    if (g_ChocoboPlayerRacing) {
         g_ChocoboIndicatorColors[0] = g_ChocoboPlayerColors[Savemap.memory_bank_3[CHOCOBO_PLAYER_COLOR]];
     }
     if (Savemap.memory_bank_3[CHOCOBO_SPECIAL_RIVAL]) {

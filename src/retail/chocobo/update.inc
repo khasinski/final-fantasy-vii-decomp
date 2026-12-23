@@ -18,7 +18,7 @@ void ChocoboUpdateRacer(s16 id) {
     s32 i, dz, dist, push, pushOther, angle;
 
     c = &g_ChocoboRacers[id];
-    if (!g_ChocoboModeFlags.raceStarted) {
+    if (!g_ChocoboRaceStarted) {
         c->animation = 3;
         c->animationStep = 256;
         c->speed = 10;
@@ -26,7 +26,7 @@ void ChocoboUpdateRacer(s16 id) {
         ChocoboMoveRacer(id);
         c->animationStep = c->speed / g_ChocoboClassDelay;
     } else {
-        (*&g_ChocoboEventState.finishFrames)++;
+        g_ChocoboFinishTime++;
         if (Savemap.memory_bank_3[CHOCOBO_SPECIAL_RIVAL] && c->mountModel == 1) {
             switch (c->finishPlace) {
             case 1:

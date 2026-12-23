@@ -48,7 +48,7 @@ void ChocoboSetupRacers(void) {
     stats = &Savemap.memory_bank_3[10];
     for (i = 0; i < NUM_CHOCOBO; i++) {
         c = &g_ChocoboRacers[i];
-        if (g_ChocoboModeFlags.playerRacing && i == 0) {
+        if (g_ChocoboPlayerRacing && i == 0) {
             s32 stamina;
 
             c->topSpeed = stats[0] + (stats[1] << 8);
@@ -201,13 +201,13 @@ void ChocoboSetupRacers(void) {
                 g_ChocoboRacers[i].name[j] = *name++;
             }
             g_ChocoboRacers[i].name[6] = 0xFF;
-            if (g_ChocoboModeFlags.playerRacing && i != 0) {
+            if (g_ChocoboPlayerRacing && i != 0) {
                 ChocoboApplyItemEffect(i, 0);
                 ChocoboApplyItemEffect(i, 0);
             }
         }
     }
-    if (g_ChocoboModeFlags.playerRacing) {
+    if (g_ChocoboPlayerRacing) {
         g_ChocoboRacers[0].name[6] = 0xFF;
         *(s32*)&g_ChocoboRacers[0].name[0] = *(s32*)&Savemap.memory_bank_3[0];
         *(s16*)&g_ChocoboRacers[0].name[4] = *(s16*)&Savemap.memory_bank_3[4];
@@ -220,7 +220,7 @@ void ChocoboSetupRacers(void) {
         if (Savemap.memory_bank_3[CHOCOBO_SPECIAL_RIVAL] && i == 1) {
             continue;
         }
-        if (g_ChocoboModeFlags.playerRacing && i == 0) {
+        if (g_ChocoboPlayerRacing && i == 0) {
             continue;
         }
         switch (c->movementMode) {

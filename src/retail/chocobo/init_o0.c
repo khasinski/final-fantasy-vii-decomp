@@ -12,7 +12,7 @@ void ChocoboRaceInit(void) {
     g_ChocoboSegments = g_ChocoboTrack->segments;
     g_ChocoboCanSkip = 0;
     g_ChocoboFadeAlpha = 0xFF;
-    g_ChocoboEventState.fadeSpeed = -0x10;
+    g_ChocoboFadeSpeed = -0x10;
     g_ChocoboBonusFlag = ((Savemap.memory_bank_1[0] + (Savemap.memory_bank_1[1] * 256)) >= 1000) ? -1 : 0;
     g_ChocoboSnapCamera = -1;
     pad = InputReadPadsRaw() >> 16;
@@ -28,27 +28,27 @@ void ChocoboRaceInit(void) {
     if (Savemap.memory_bank_3[8]) {
         Savemap.memory_bank_3[9] = 0xFF;
     }
-    g_ChocoboClassDelay = (g_ChocoboTrackHolder.raceClass + 3) * 2;
-    g_ChocoboTrackHolder.raceClass = Savemap.memory_bank_3[23];
-    g_ChocoboPadState.frame = 0;
+    g_ChocoboClassDelay = (g_ChocoboRaceClass + 3) * 2;
+    g_ChocoboRaceClass = Savemap.memory_bank_3[23];
+    g_ChocoboFrame = 0;
     g_ChocoboBetState = 0;
-    g_ChocoboFocus.racer = 0;
-    g_ChocoboEventState.eventIndex = -1;
-    g_ChocoboTrackHolder.eventRacer = -1;
+    g_ChocoboFocusRacer = 0;
+    g_ChocoboEventIndex = -1;
+    g_ChocoboEventRacer = -1;
     if (Savemap.memory_bank_3[9]) {
-        g_ChocoboModeFlags.playerRacing = -1;
+        g_ChocoboPlayerRacing = -1;
     } else {
-        g_ChocoboModeFlags.playerRacing = 0;
+        g_ChocoboPlayerRacing = 0;
     }
-    g_ChocoboEventState.startFrame = 0;
-    g_ChocoboEventState.finishFrames = 0;
-    g_ChocoboModeFlags.raceStarted = 0;
+    g_ChocoboRaceTime = 0;
+    g_ChocoboFinishTime = 0;
+    g_ChocoboRaceStarted = 0;
     g_ChocoboRaceActive = 1;
-    g_ChocoboTrackHolder.selectedRacer = -1;
-    g_ChocoboEventState.finalSpurt = 0;
+    g_ChocoboSelectedRacer = -1;
+    g_ChocoboFinalSpurt = 0;
     g_ChocoboFinishCameraRacer = -1;
     g_ChocoboRacers[0].cryDelay = 30;
-    g_ChocoboFocus.racer = 0;
+    g_ChocoboFocusRacer = 0;
 }
 
 void ChocoboInitMusic(void) {
@@ -115,11 +115,11 @@ void ChocoboInit(void) {
     g_ChocoboState2 = 0;
     ChocoboLoadMusic();
     ChocoboLoadTrackData(Savemap.memory_bank_3[7], Savemap.memory_bank_3[0x17]);
-    g_ChocoboEventState.event = *g_ChocoboTrack->events;
-    if (g_ChocoboModeFlags.playerRacing) {
-        g_ChocoboEventState.event.type = -1;
+    g_ChocoboEvent = *g_ChocoboTrack->events;
+    if (g_ChocoboPlayerRacing) {
+        g_ChocoboEvent.type = -1;
     }
-    g_ChocoboEventState.event.type = -1;
+    g_ChocoboEvent.type = -1;
     for (i = 0; i < NUM_CHOCOBO; i++) {
         SetPolyF4(&g_ChocoboBuffers[0].racerMarkers[i]);
         SetPolyF4(&g_ChocoboBuffers[1].racerMarkers[i]);

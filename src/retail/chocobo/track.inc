@@ -51,7 +51,7 @@ void ChocoboDrawTrackSegments(void) {
 
     count = g_ChocoboTrack->count;
     start = (g_ChocoboFirstVisibleSegment + count) % count;
-    end = (g_ChocoboTrackHolder.endSegment + count) % count;
+    end = (g_ChocoboLastVisibleSegment + count) % count;
     g_ChocoboPrimCount = 0;
     if (end < start) {
         ChocoboDrawTrackSegmentRange(0, end);
