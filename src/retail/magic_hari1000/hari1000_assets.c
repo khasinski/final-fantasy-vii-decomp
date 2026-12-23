@@ -3,8 +3,8 @@
 #include <libgte.h>
 #include "common.h"
 
-s32 g_Hari1000UnusedModel1[] = {
-#include "magic_hari1000/g_Hari1000UnusedModel1.inc"
+s32 g_Hari1000NeedleModel[] = {
+#include "magic_hari1000/g_Hari1000NeedleModel.inc"
 };
 
 u_long g_MagicNeedleTexture[] = {

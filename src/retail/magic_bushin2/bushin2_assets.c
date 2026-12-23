@@ -15,8 +15,8 @@ s32 g_Bushin2RingBModel[] = {
 #include "magic_bushin2/g_Bushin2RingBModel.inc"
 };
 
-s32 g_Bushin2UnusedModel1[] = {
-#include "magic_bushin2/g_Bushin2UnusedModel1.inc"
+s32 g_Bushin2UnusedRingModel[] = {
+#include "magic_bushin2/g_Bushin2UnusedRingModel.inc"
 };
 
 s32 g_Bushin2BeamModel[] = {
