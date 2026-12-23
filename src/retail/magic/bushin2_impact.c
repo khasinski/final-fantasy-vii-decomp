@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#include "bushin2.h"
 
 typedef struct {
     s16 startFrame;
@@ -13,7 +11,6 @@ typedef struct {
 } MagicSpriteEffect;
 
 extern MagicSpriteEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicImpact;
 extern s32 g_MagicImpactFrameCount; // of its animation
 

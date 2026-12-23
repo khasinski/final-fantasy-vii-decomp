@@ -1,18 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "brizag2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    VECTOR direction;
-    s16 scale;
-    s16 speed;
-} MagicIceEffect;
-
-extern MagicIceEffect g_BattleEffectSlots[];
+extern MagicNeedleEffect g_BattleEffectSlots[];
 #define NEEDLE_MATRIX ((MATRIX*)0x1F800054)
 #define NEEDLE_SCALE ((VECTOR*)0x1F800074)
 #define NEEDLE_DIRECTION ((VECTOR*)0x1F800084)
@@ -26,10 +15,10 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 // Flies on in its direction.
 void MagicDrawNeedle(void) {
-    MagicIceEffect* effect = CURRENT_EFFECT;
+    MagicNeedleEffect* effect = CURRENT_EFFECT;
     s32 speed;
 
-    *NEEDLE_DIRECTION = effect->direction;
+    *NEEDLE_DIRECTION = effect->u.direction;
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicNeedleWay, NEEDLE_DIRECTION, NEEDLE_AXIS), NEEDLE_MATRIX,
                          NEEDLE_AXIS);
     NEEDLE_MATRIX->t[0] = effect->pos.vx;

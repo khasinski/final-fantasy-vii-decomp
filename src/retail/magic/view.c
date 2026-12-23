@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
+#include "effect.h"
 
 // Transform the origin into camera space. Move along the view ray before
 // applying the local rotation and uniform scale.

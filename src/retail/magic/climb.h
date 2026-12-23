@@ -23,6 +23,7 @@ typedef struct {
 
 extern MagicClimbEffect g_BattleEffectSlots[];
 extern s32 g_MagicCaster;
+extern s32 g_MagicTargets;
 
 void MagicExtendLine(SVECTOR* a, SVECTOR* b, s32 distance, SVECTOR* out);
 void MagicDrawTrail(void);

@@ -295,7 +295,7 @@ void MagicUpdateSparks(void) {
     effect->frame++;
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicRingEffect* effect;
     MagicRingEffect* child;
     SVECTOR rotation;
@@ -371,14 +371,14 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAttack(void) {
     MagicRingEffect* slots;
     MagicRingEffect* effect;
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
     slots = g_BattleEffectSlots;
-    effect = &slots[BattleEffectRegister(MagicUpdate)];
+    effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = -0x380;
     effect->size = 0x700;
@@ -388,7 +388,7 @@ void MagicBegin(void) {
 void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicRingCount = 0;

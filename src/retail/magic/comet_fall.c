@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "comet.h"
 
 typedef struct {
     s16 target;
@@ -16,13 +14,7 @@ typedef struct {
 } MagicCometEffect;
 
 extern MagicCometEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
-extern s32 g_MagicCaster;
 
-s32 BattleEffectRegister(void (*callback)(void));
-void BattleFixedPointRampInit(s32 frames);
-void BattleFixedPointRampReconfigure(s32 frames);
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void BattleQueueTargetImpact(u32 target);
 void MagicDrawComet(void);
 void MagicDrawCrater(void);

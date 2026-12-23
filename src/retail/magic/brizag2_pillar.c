@@ -1,17 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 // brizag2
 #include <psxsdk/inline_c.h>
-#include "effect.h"
+#include "brizag2.h"
+#include "gte_far_color.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define POLY_G4_SEMI_TRANS 0x3A000000
-
-// Of the SDK's inline macros.
-#define gte_SetFarColor(r, g, b)                                                                                       \
-    __asm__ volatile("sll $12, %0, 4; sll $13, %1, 4; sll $14, %2, 4; ctc2 $12, $21; ctc2 $13, $22; ctc2 $14, $23"     \
-                     :                                                                                                 \
-                     : "r"(r), "r"(g), "r"(b)                                                                          \
-                     : "$12", "$13", "$14")
 
 // A ridge of ice that grows along an arc around the target.
 typedef struct {
@@ -51,7 +44,6 @@ typedef struct {
 } MagicPillarWork;
 
 extern MagicPillarEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicCenter;
 extern s32 g_MagicPillarColors[];
 extern u16 g_BattleSennkokuTargetMask;
 extern u16 g_BattleSennkokuCandidateMask;

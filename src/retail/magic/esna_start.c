@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "esna.h"
 
-extern s32 g_MagicSparkleCount;
-extern s32 g_MagicTargetCount;
 extern u_long g_MagicTexture[];
 
 s32 BattleCountSetBits(s32 mask);

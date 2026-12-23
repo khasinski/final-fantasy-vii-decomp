@@ -1,18 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "chi.h"
 
 #define ROUND_COUNT 10
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 #define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[9];
-    s16 caster;
-} MagicDashEffect;
 
 // Sets one of the hits of the attack off.
 typedef struct {
@@ -21,7 +13,6 @@ typedef struct {
     s16 index;
 } MagicSequenceEvent;
 
-extern MagicDashEffect g_BattleEffectSlots[];
 extern s16 g_MagicRoundFrames[ROUND_COUNT + 2];
 extern s16 g_MagicHitFrames[ROUND_COUNT];
 extern s16 g_MagicRound;
@@ -32,7 +23,6 @@ extern s16 g_MagicTarget;
 extern s16 g_MagicCaster;
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fadeFrames, s32 duration);
 void MagicDrawBattleImpact(void);
 
@@ -66,7 +56,8 @@ void MagicUpdateDash(void) {
         MODEL_ROTATION(effect->caster)->vy = angle;
         MODEL_ROTATION(effect->caster)->vz = 0;
         g_MagicHitDelay = g_MagicHitFrames[g_MagicRound] - g_MagicRoundFrames[g_MagicRound];
-        BattleSpawnBlinkEffect(&g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[6]], 200, 0x208020, 4,
+        BattleSpawnBlinkEffect(&g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[6]],
+                               200, 0x208020, 4,
                                g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {

@@ -17,6 +17,5 @@ typedef struct {
 
 extern MagicDebuchoEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
-extern void* g_BattlePrim;
 
 #endif

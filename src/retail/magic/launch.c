@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
+#include "effect.h"
 
-s32 BattleEffectRegister(void (*callback)(void));
-void MagicFlipPage(void);
 void MagicAttachTarget(s32 target, s32 caster);
 extern u_long g_MagicTexture[];
 
