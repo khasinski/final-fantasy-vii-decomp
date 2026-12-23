@@ -7,12 +7,6 @@
 #include <inline_o.h>
 #include <libgpu.h>
 
-typedef struct {
-    /* 0x00 */ s32 segment;
-    /* 0x04 */ u8 pad04[0x3C];
-    /* 0x40 */ MATRIX mat;
-} SnowDebugWork;
-
 // The start and the end of the X, the Z and the Y axis.
 SVECTOR g_SnowAxisVerts[6] = {{-32, 0, 0}, {32, 0, 0}, {0, 0, 32}, {0, 0, -64}, {0, 0, 0}, {0, -96, 0}};
 CVECTOR g_SnowAxisColors[3] = {{0, 0, 240}, {240, 0, 0}, {240, 0, 0}};
@@ -60,7 +54,7 @@ void SnowDrawDebugAxes(MATRIX* mat) {
     g_SnowPrim = (u8*)line;
 }
 
-void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
+void SnowDrawDebugTri(SnowWork* work, SVECTOR* verts) {
     SnowCourse* course;
     u16* sc;
     s32 yaw;
@@ -70,30 +64,30 @@ void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
     MATRIX* mat;
     SnowShadedTriangle* prim;
 
-    work->segment = g_SnowSegment;
+    work->words[0].value = g_SnowSegment;
     course = g_SnowCourse;
-    yaw = course->headings[work->segment];
+    yaw = course->headings[work->words[0].value];
     sc = g_SnowSinCos[yaw & 0xFFF];
     sinVal = sc[SNOW_SIN];
     cosVal = sc[SNOW_COS];
 
-    work->mat.m[1][1] = 0x1000;
-    work->mat.m[0][1] = 0;
-    work->mat.m[1][0] = 0;
-    work->mat.m[1][2] = 0;
-    work->mat.m[2][1] = 0;
-    work->mat.m[0][2] = sinVal;
-    work->mat.m[2][0] = -sinVal;
-    work->mat.m[0][0] = cosVal;
-    work->mat.m[2][2] = cosVal;
+    work->matrix.m[1][1] = 0x1000;
+    work->matrix.m[0][1] = 0;
+    work->matrix.m[1][0] = 0;
+    work->matrix.m[1][2] = 0;
+    work->matrix.m[2][1] = 0;
+    work->matrix.m[0][2] = sinVal;
+    work->matrix.m[2][0] = -sinVal;
+    work->matrix.m[0][0] = cosVal;
+    work->matrix.m[2][2] = cosVal;
 
-    point = &course->points[work->segment];
-    work->mat.t[0] = point->x - g_SnowCamPos.x;
-    work->mat.t[1] = point->y - g_SnowCamPos.y;
-    work->mat.t[2] = point->z - g_SnowCamPos.z;
+    point = &course->points[work->words[0].value];
+    work->matrix.t[0] = point->x - g_SnowCamPos.x;
+    work->matrix.t[1] = point->y - g_SnowCamPos.y;
+    work->matrix.t[2] = point->z - g_SnowCamPos.z;
 
-    mat = &work->mat;
-    gte_CompMatrix(&g_SnowCamMat, mat, &work->mat);
+    mat = &work->matrix;
+    gte_CompMatrix(&g_SnowCamMat, mat, &work->matrix);
 
     gte_SetRotMatrix(mat);
     gte_SetTransMatrix(mat);

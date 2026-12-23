@@ -2,11 +2,6 @@
 
 #include "tile.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad00[0x10];
-    /* 0x10 */ SVECTOR localNormal;
-} SnowNormalWork;
-
 s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
     s32 dy1;
     s32 dz2;
@@ -54,7 +49,7 @@ void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles) {
     angles->vz = ratan2(normal->vx, normal->vy);
 }
 
-void SnowCalcSurfaceNormal(s32 segment, s32 polyIdx, SVECTOR* outNormal, SnowNormalWork* work) {
+void SnowCalcSurfaceNormal(s32 segment, s32 polyIdx, SVECTOR* outNormal, SnowWork* work) {
     u8 type;
     u8* poly;
     SVECTOR* verts;
@@ -87,9 +82,9 @@ void SnowCalcSurfaceNormal(s32 segment, s32 polyIdx, SVECTOR* outNormal, SnowNor
     dx01 = v1->vx - v0->vx;
     dx12 = v2->vx - v1->vx;
 
-    work->localNormal.vx = (dz01 * dy12 - dy01 * dz12) >> 3;
-    work->localNormal.vy = (dz01 * dx12 - dx01 * dz12) >> 3;
-    work->localNormal.vz = (dy01 * dx12 - dx01 * dy12) >> 3;
+    work->local.vx = (dz01 * dy12 - dy01 * dz12) >> 3;
+    work->local.vy = (dz01 * dx12 - dx01 * dz12) >> 3;
+    work->local.vz = (dy01 * dx12 - dx01 * dy12) >> 3;
 
-    ApplyMatrixSV(&g_SnowSegmentMatrix, &work->localNormal, outNormal);
+    ApplyMatrixSV(&g_SnowSegmentMatrix, &work->local, outNormal);
 }

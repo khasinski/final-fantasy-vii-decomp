@@ -39,24 +39,6 @@ typedef struct {
     /* 0x24 */ u32 uv3;
 } SnowSprayQuad;
 
-// Work areas in the scratchpad.
-typedef struct {
-    /* 0x00 */ s32 depth;
-    /* 0x04 */ DVECTOR screen;
-    /* 0x08 */ u8 pad08[0x38];
-    /* 0x40 */ MATRIX camera;
-    /* 0x60 */ MATRIX mat;
-} SnowSprayWork;
-
-typedef struct {
-    /* 0x00 */ DVECTOR screen;
-    /* 0x04 */ s32 depth;
-    /* 0x08 */ u8 pad08[8];
-    /* 0x10 */ SVECTOR local;
-    /* 0x18 */ u8 pad18[0x28];
-    /* 0x40 */ MATRIX mat;
-} SnowWakeWork;
-
 #define SNOW_UV(u, v) ((u16)(((v) << 8) | (u)))
 
 extern SnowSpray g_SnowSprays[SNOW_SPRAY_COUNT];
@@ -119,27 +101,27 @@ void SnowSpawnSpray(SnowRider* rider) {
 
 #if !defined(SNOW_SECOND_COURSE) || defined(RETAIL_JP)
 // Draws the clouds of snow around the rider and moves them on, unless the game is paused.
-void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowSprayWork* work, s32 moving) {
+void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowWork* work, s32 moving) {
     SnowSpray* slot;
     SnowSprayQuad* quad;
     s32 i;
 
-    work->camera = *camera;
-    work->mat.m[0][0] = 0x1000;
-    work->mat.m[0][1] = 0;
-    work->mat.m[0][2] = 0;
-    work->mat.m[1][0] = 0;
-    work->mat.m[1][1] = 0x1000;
-    work->mat.m[1][2] = 0;
-    work->mat.m[2][0] = 0;
-    work->mat.m[2][1] = 0;
-    work->mat.m[2][2] = 0x1000;
-    work->mat.t[0] = (rider->position.vx >> 12) - g_SnowCamPos.x;
-    work->mat.t[1] = (rider->position.vy >> 12) - g_SnowCamPos.y;
-    work->mat.t[2] = (rider->position.vz >> 12) - g_SnowCamPos.z;
-    CompMatrix(&work->camera, &work->mat, &work->mat);
-    SetRotMatrix(&work->mat);
-    SetTransMatrix(&work->mat);
+    work->matrix = *camera;
+    work->matrix2.m[0][0] = 0x1000;
+    work->matrix2.m[0][1] = 0;
+    work->matrix2.m[0][2] = 0;
+    work->matrix2.m[1][0] = 0;
+    work->matrix2.m[1][1] = 0x1000;
+    work->matrix2.m[1][2] = 0;
+    work->matrix2.m[2][0] = 0;
+    work->matrix2.m[2][1] = 0;
+    work->matrix2.m[2][2] = 0x1000;
+    work->matrix2.t[0] = (rider->position.vx >> 12) - g_SnowCamPos.x;
+    work->matrix2.t[1] = (rider->position.vy >> 12) - g_SnowCamPos.y;
+    work->matrix2.t[2] = (rider->position.vz >> 12) - g_SnowCamPos.z;
+    CompMatrix(&work->matrix, &work->matrix2, &work->matrix2);
+    SetRotMatrix(&work->matrix2);
+    SetTransMatrix(&work->matrix2);
     slot = g_SnowSprays;
     quad = (SnowSprayQuad*)g_SnowPrim;
     for (i = LEN(g_SnowSprays) - 1; i != -1; slot++, --i) {
@@ -154,11 +136,11 @@ void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowSprayWork* work, s32 mo
         }
         gte_ldv0(&slot->x);
         gte_rtps();
-        gte_stsxy(&work->screen);
-        gte_stszotz(&work->depth);
-        left = work->screen.vx - slot->width;
-        right = work->screen.vx + slot->width;
-        y = work->screen.vy;
+        gte_stsxy(&work->words[1].screen);
+        gte_stszotz(&work->words[0].value);
+        left = work->words[1].screen.vx - slot->width;
+        right = work->words[1].screen.vx + slot->width;
+        y = work->words[1].screen.vy;
         bottom = y + slot->bottom;
         top = bottom - slot->height;
         if (top < -120 || bottom > 120) {
@@ -196,7 +178,7 @@ void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowSprayWork* work, s32 mo
 #endif
 
 // Draws the cloud of snow behind the board. It gets lighter with the speed and is gone once the rider is in the air.
-void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWakeWork* work, s32 moving) {
+void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWork* work, s32 moving) {
     SnowSprayQuad* quad;
     s32 level;
     s32 x;
@@ -238,18 +220,18 @@ void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWakeWork* work, s32 movi
     work->local.vx = (rider->position.vx >> 12) - g_SnowCamPos.x;
     work->local.vy = (rider->position.vy >> 12) - g_SnowCamPos.y;
     work->local.vz = (rider->position.vz >> 12) - g_SnowCamPos.z;
-    ApplyMatrix(camera, &work->local, (VECTOR*)work->mat.t);
-    work->mat.t[0] += camera->t[0];
-    work->mat.t[1] += camera->t[1];
-    work->mat.t[2] += camera->t[2];
-    SetTransMatrix(&work->mat);
+    ApplyMatrix(camera, &work->local, (VECTOR*)work->matrix.t);
+    work->matrix.t[0] += camera->t[0];
+    work->matrix.t[1] += camera->t[1];
+    work->matrix.t[2] += camera->t[2];
+    SetTransMatrix(&work->matrix);
     work->local.vx = work->local.vy = work->local.vz = 0;
     gte_ldv0(&work->local);
     gte_rtps();
-    gte_stsxy(&work->screen);
-    gte_stszotz(&work->depth);
-    x = work->screen.vx;
-    y = work->screen.vy;
+    gte_stsxy(&work->words[0].screen);
+    gte_stszotz(&work->words[1].value);
+    x = work->words[0].screen.vx;
+    y = work->words[0].screen.vy;
     left = x - 32;
     right = x + 32;
     top = y - 40;

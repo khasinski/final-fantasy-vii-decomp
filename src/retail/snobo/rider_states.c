@@ -60,8 +60,8 @@ extern SnowYaw g_SnowSegYaw;
 
 s32 SnowLosesGrip(SnowRider* rider);
 s32 SnowChooseJump(SnowRider* rider);
-void SnowSteerRider(SnowRider* rider, s32 steer, SnowRiderWork* work);
-void SnowUpdateSpin(SnowRider* rider, SnowRiderWork* work);
+void SnowSteerRider(SnowRider* rider, s32 steer, SnowWork* work);
+void SnowUpdateSpin(SnowRider* rider, SnowWork* work);
 void SnowApplyBrake(SnowRider* rider);
 void SnowBlendPose(void* from, void* to, void* offsetFrom, void* offsetTo, s32 weight);
 s32 rand(void);
@@ -123,7 +123,7 @@ static inline void SnowCopyUprightPose(void) {
 // Leans into the turn while the button is held and rises again after it. How far the rider leans decides how fast the
 // ride turns, and L1 and R1 allow a lean four times as far. The pose stops at the normal lean, beyond it the whole
 // rider tilts.
-static inline void SnowTurn(SnowRider* rider, s32 init, SnowRiderWork* work, s32 right) {
+static inline void SnowTurn(SnowRider* rider, s32 init, SnowWork* work, s32 right) {
     s32 lean;
     s32 step;
 
@@ -200,11 +200,11 @@ static inline void SnowTurn(SnowRider* rider, s32 init, SnowRiderWork* work, s32
     }
 }
 
-void SnowStateTurnLeft(SnowRider* rider, s32 init, SnowRiderWork* work) {
+void SnowStateTurnLeft(SnowRider* rider, s32 init, SnowWork* work) {
     SnowTurn(rider, init, work, 0);
 }
 
-void SnowStateTurnRight(SnowRider* rider, s32 init, SnowRiderWork* work) {
+void SnowStateTurnRight(SnowRider* rider, s32 init, SnowWork* work) {
     SnowTurn(rider, init, work, 1);
 }
 
@@ -227,7 +227,7 @@ s32 SnowChooseJump(SnowRider* rider) {
 }
 
 // Turns the direction of the ride, less at a high speed and in the air. Sharp turns slow the rider down.
-static inline void SnowSteer(SnowRider* rider, s32 steer, SnowRiderWork* work) {
+static inline void SnowSteer(SnowRider* rider, s32 steer, SnowWork* work) {
     s32 speedSq;
     s32 absSteer;
     s32 drag;
@@ -252,7 +252,7 @@ static inline void SnowSteer(SnowRider* rider, s32 steer, SnowRiderWork* work) {
     rider->velocity.vz = (speedSq * work->vector.vz) >> 12;
 }
 
-void SnowSteerRider(SnowRider* rider, s32 steer, SnowRiderWork* work) { SnowSteer(rider, steer, work); }
+void SnowSteerRider(SnowRider* rider, s32 steer, SnowWork* work) { SnowSteer(rider, steer, work); }
 
 // The faster the rider goes, the less of a lean the board stands.
 s32 SnowLosesGrip(SnowRider* rider) {
@@ -277,7 +277,7 @@ void SnowStateTrick(SnowRider* rider) {
 }
 
 // The rider slides to one side after hitting something.
-void SnowStateTumble(SnowRider* rider, s32 init, SnowRiderWork* work) {
+void SnowStateTumble(SnowRider* rider, s32 init, SnowWork* work) {
     s32 turn;
     s32 drift;
 
@@ -312,7 +312,7 @@ void SnowStateTumble(SnowRider* rider, s32 init, SnowRiderWork* work) {
 }
 
 // The rider pushes off with the hands while the button is held.
-void SnowStatePush(SnowRider* rider, s32 init, SnowRiderWork* work) {
+void SnowStatePush(SnowRider* rider, s32 init, SnowWork* work) {
     s16 turn;
     s16 step;
 
@@ -419,7 +419,7 @@ void SnowStateCrouch(SnowRider* rider, s32 init) {
 
 // The rider has turned too sharply for the speed and spins around. The ride itself bends to the left in both states,
 // perhaps because the original copied the first of them.
-static inline void SnowSpin(SnowRider* rider, s32 init, SnowRiderWork* work, s32 right) {
+static inline void SnowSpin(SnowRider* rider, s32 init, SnowWork* work, s32 right) {
     if (init) {
         rider->drift = right ? 128 : -128;
         rider->spin = 0;
@@ -433,15 +433,15 @@ static inline void SnowSpin(SnowRider* rider, s32 init, SnowRiderWork* work, s32
     SnowUpdateSpin(rider, work);
 }
 
-void SnowStateSpinLeft(SnowRider* rider, s32 init, SnowRiderWork* work) {
+void SnowStateSpinLeft(SnowRider* rider, s32 init, SnowWork* work) {
     SnowSpin(rider, init, work, 0);
 }
 
-void SnowStateSpinRight(SnowRider* rider, s32 init, SnowRiderWork* work) {
+void SnowStateSpinRight(SnowRider* rider, s32 init, SnowWork* work) {
     SnowSpin(rider, init, work, 1);
 }
 
-void SnowUpdateSpin(SnowRider* rider, SnowRiderWork* work) {
+void SnowUpdateSpin(SnowRider* rider, SnowWork* work) {
     if (rider->speed < 512) {
         rider->spinTicks = 0;
     }

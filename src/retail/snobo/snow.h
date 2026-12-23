@@ -153,6 +153,21 @@ typedef struct {
 #define SNOW_SCRATCH ((void*)0x1F800000)
 #define SNOW_SCRATCH_STACK 0x1F8003FC
 
+// The beginning of the scratchpad while the rider, the camera, the snow and the ghost are worked out.
+typedef struct {
+    /* 0x00 */ union {
+        s32 value;
+        DVECTOR screen;
+    } words[2];
+    /* 0x08 */ u8 pad08[8];
+    /* 0x10 */ SVECTOR local;
+    /* 0x18 */ u8 pad18[8];
+    /* 0x20 */ VECTOR vector;
+    /* 0x30 */ u8 pad30[0x10];
+    /* 0x40 */ MATRIX matrix;
+    /* 0x60 */ MATRIX matrix2;
+} SnowWork;
+
 // Where the music and the sound of the wind are loaded.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_SOUND_BUFFER 0x801F8000

@@ -5,7 +5,7 @@
 
 // The slope speeds the rider up along the ground, less the faster it goes. In
 // the air only the drag is left.
-void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {
+void SnowUpdateRiderPhysics(SnowRider* rider, SnowWork* work) {
     s32 push;
     s32 x;
     s32 z;
