@@ -2,8 +2,6 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
-void SnowPropFallen(SnowProp* prop);
-void SnowPropFadeOut(SnowProp* prop);
 void SnowPostFallLeft(SnowProp* prop);
 void SnowPostFallRight(SnowProp* prop);
 void SnowIcicleWait(SnowProp* prop);

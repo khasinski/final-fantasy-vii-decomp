@@ -17,7 +17,6 @@
 #define SNOW_FRAME_TIME 0x167
 #endif
 
-extern u16 g_SnowFrameCounter;
 extern SnowTime g_SnowPreviousRunTime;
 extern u16 g_SnowSpeedDigits;
 #ifdef SNOW_PAL
@@ -99,7 +98,6 @@ void SnowCalcScore(void) {
     g_SnowScore.total = g_SnowScore.technique + score + balloons;
 }
 
-extern s16 g_SnowTimeTrial;
 // The Japanese versions have one more limit for each course, and a rank of its own for all the points
 // (in the first one on every course but one, in the international one only on the last course).
 #ifdef RETAIL_JP

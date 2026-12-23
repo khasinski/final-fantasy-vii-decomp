@@ -2,7 +2,6 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
-void SnowPropFallen(SnowProp* prop);
 void SnowHopperWait(SnowProp* prop);
 void SnowHopperJump(SnowProp* prop);
 void SnowHopperHit(SnowProp* prop);

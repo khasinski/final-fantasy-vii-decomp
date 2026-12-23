@@ -10,7 +10,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
     s32 speed;
 
     if (section == g_SnowCurSec) {
-        step = (s16)g_SnowPolyIdx - start >> 1;
+        step = g_SnowPolyIdx - start >> 1;
         if (step >= 0) {
             state = &g_SnowRider.state;
             // Without the block the compiler folds the pointer back into the global.

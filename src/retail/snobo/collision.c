@@ -4,8 +4,6 @@
 #include <akao.h>
 #include "rider.h"
 
-extern s16 g_SnowPolyIdx;
-
 #define SNOW_COLLISION_NONE 0xFF
 #define SNOW_COLLISION_BUMP 0xFE
 

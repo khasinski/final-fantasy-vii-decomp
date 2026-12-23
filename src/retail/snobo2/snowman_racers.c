@@ -7,7 +7,6 @@ enum { AMBUSHER_MARK, AMBUSHER_SNOWBALL, AMBUSHER_HAT };
 
 s32 rand(void);
 s16 SnowRunFrame(s32 step);
-void SnowPropFallen(SnowProp* prop);
 void SnowBoarderTumble(SnowProp* prop);
 void SnowAmbusherMark(SnowProp* prop);
 void SnowAmbusherAim(SnowProp* prop);

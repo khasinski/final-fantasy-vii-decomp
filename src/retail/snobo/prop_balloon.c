@@ -13,7 +13,6 @@
 #endif
 
 #ifdef SNOW_SECOND_COURSE
-extern s16 g_SnowTimeTrial;
 extern u16 g_SnowBalloonScore;
 u16 g_SnowBalloonPoints[6] = {1, 3, 5};
 #else

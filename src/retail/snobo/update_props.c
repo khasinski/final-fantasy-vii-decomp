@@ -6,7 +6,6 @@
 #include <inline_o.h>
 #include <gtemac.h>
 
-extern s16 g_SnowPolyIdx;
 
 void SnowRestorePosition(void);
 

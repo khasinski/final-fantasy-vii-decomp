@@ -11,8 +11,8 @@ void MagicStartKujata(s32 targetMask, s32 caster) {
         g_MagicStartRot.vy = 0x800;
     }
     RotMatrixYXZ(&g_MagicStartRot, &g_MagicStartMat);
-    g_MagicTimPtr = g_MagicTimData;
-    g_MagicTimPtr2 = g_MagicTimData + 0x8C0;
+    g_MagicShardBurst = (SVECTOR*)g_MagicTimData;
+    g_MagicShardPlaces = (SVECTOR*)g_MagicTimData + KUJATA_SHARDS;
     g_MagicStartMat.t[2] = center.vz;
     if (rand() & 0x100) {
         MagicStartCamScript(&g_MagicCamScriptB, &g_MagicStartMat, caster);

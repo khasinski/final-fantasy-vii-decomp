@@ -6,7 +6,7 @@ void SnowUpdateJump(SnowRider* rider) {
     rider->velocity += rider->gravity;
     rider->position.vy += rider->velocity;
 #ifdef SNOW_SECOND_COURSE
-    if ((g_SnowCourse->flags[g_SnowSegment] & 0x20) && !rider->airborneTicks) {
+    if ((g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_KEEPS_GROUND) && !rider->airborneTicks) {
         rider->position.vy = rider->ground;
     }
 #endif

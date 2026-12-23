@@ -3,30 +3,14 @@
 #include "region.h"
 #include "run_time.h"
 #include "snow.h"
+#include "prims.h"
 #include <libgpu.h>
-
-// Sprite written a word at a time.
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 colorCode;
-    /* 0x08 */ u32 xy;
-    /* 0x0C */ u32 uvClut;
-    /* 0x10 */ u32 wh;
-} SnowSprite;
-
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 colorCode;
-    /* 0x08 */ u32 xy;
-    /* 0x0C */ u32 wh;
-} SnowShade;
 
 #define SNOW_SPRITE_TAG 0x04000000
 #define SNOW_SPRITE_RAW 0x65000000
 #define SNOW_HUD_CLUT 0x78400000
 #define SNOW_DIGIT_WIDTH 8
 #define SNOW_DIGIT_HEIGHT 11
-#define SNOW_PAIR(x, y) (((y) << 16) | ((x) & 0xFFFF))
 
 // The PAL versions pass the whole size of a sprite, the others only its width.
 // Their frames are longer too, so a pulse takes fewer of them.
@@ -104,9 +88,6 @@ typedef struct {
 #define SNOW_DIGIT_TYPE s32
 #endif
 
-extern DR_MODE g_SnowHudMode;
-extern u16 g_SnowFrameCounter;
-extern u8 g_SnowTimerRunning;
 extern u16 g_SnowSpeedDisplay;
 
 // The digits of the time from the right, and before, between and after them the word and the two marks.
@@ -136,7 +117,7 @@ SnowTime SnowTickTimer(SnowTime time);
 #endif
 void SnowDrawTimer(SnowTime time, s32 x, s32 y);
 void SnowDrawSpeed(u16 speed, s32 x, s32 y);
-void SnowDrawBalloons(void);
+void SnowDrawPauseSign(void);
 void SnowDrawHudSprite(u32* sprite, s32 u, s32 width, s32 xy);
 
 void SnowDrawTimer(SnowTime time, s32 x, s32 y) {
@@ -199,7 +180,7 @@ void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
 }
 
 // A pulsing sign over the darkened screen.
-void SnowDrawBalloons(void) {
+void SnowDrawPauseSign(void) {
     u32* prim = (u32*)g_SnowPrim;
     u8 level = g_SnowFrameCounter & (SNOW_PULSE - 1);
 
@@ -245,6 +226,6 @@ void SnowUpdateHud(void) {
     SnowDrawTimer(g_SnowRunTime, -0x98, -0x60);
     SnowDrawSpeed(g_SnowSpeedDisplay, SNOW_SPEED_X, -0x60);
     if (g_SnowPaused) {
-        SnowDrawBalloons();
+        SnowDrawPauseSign();
     }
 }

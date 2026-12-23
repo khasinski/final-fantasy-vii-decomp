@@ -28,6 +28,10 @@
         Savemap.phs_visibility_mask = mask;                                                                            \
     }
 
+#ifdef NO_EVENT_DEBUGGER
+#define FieldEventDebugError(message)
+#endif
+
 // clang-format off
 typedef enum {
     IF_EQ,
@@ -96,17 +100,18 @@ static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 speed, s1
 
 char g_FieldDebugWordLabel[8] = "Word:";
 u8 g_RandomTable[256] = {
-    177, 202, 238, 108, 90, 113, 46, 85, 214, 0, 204, 153, 144, 107, 125, 235, 79, 160, 7, 172, 223, 138, 86, 158,
-    241, 154, 99, 117, 17, 145, 163, 184, 148, 115, 247, 84, 217, 110, 114, 192, 244, 128, 222, 185, 187, 141, 102,
-    38, 208, 54, 225, 233, 112, 220, 205, 47, 74, 103, 93, 210, 96, 181, 157, 127, 69, 55, 80, 68, 120, 4, 25, 44,
-    239, 253, 100, 129, 3, 218, 149, 76, 122, 11, 173, 31, 186, 221, 62, 249, 215, 26, 41, 248, 24, 179, 32, 246,
-    209, 94, 52, 146, 123, 36, 67, 136, 151, 212, 15, 53, 170, 131, 104, 39, 168, 213, 190, 250, 20, 49, 175, 16, 13,
-    216, 106, 206, 35, 97, 243, 61, 164, 8, 51, 227, 169, 56, 230, 147, 29, 28, 240, 14, 135, 89, 101, 130, 188, 255,
-    254, 126, 143, 193, 30, 245, 203, 73, 2, 50, 9, 196, 142, 198, 43, 64, 167, 23, 118, 59, 22, 42, 200, 251, 178,
-    88, 165, 21, 174, 37, 207, 70, 199, 72, 180, 10, 63, 201, 6, 133, 81, 137, 98, 77, 18, 140, 234, 162, 152, 75,
-    121, 111, 92, 71, 48, 27, 231, 197, 34, 156, 232, 150, 58, 228, 124, 224, 105, 161, 183, 5, 57, 116, 1, 159, 189,
-    195, 132, 252, 119, 134, 19, 78, 191, 242, 83, 91, 237, 33, 139, 109, 194, 65, 182, 219, 60, 211, 40, 236, 45,
-    226, 155, 166, 66, 82, 87, 95, 229, 171, 176, 12,
+    177, 202, 238, 108, 90,  113, 46,  85,  214, 0,   204, 153, 144, 107, 125, 235, 79,  160, 7,   172, 223, 138,
+    86,  158, 241, 154, 99,  117, 17,  145, 163, 184, 148, 115, 247, 84,  217, 110, 114, 192, 244, 128, 222, 185,
+    187, 141, 102, 38,  208, 54,  225, 233, 112, 220, 205, 47,  74,  103, 93,  210, 96,  181, 157, 127, 69,  55,
+    80,  68,  120, 4,   25,  44,  239, 253, 100, 129, 3,   218, 149, 76,  122, 11,  173, 31,  186, 221, 62,  249,
+    215, 26,  41,  248, 24,  179, 32,  246, 209, 94,  52,  146, 123, 36,  67,  136, 151, 212, 15,  53,  170, 131,
+    104, 39,  168, 213, 190, 250, 20,  49,  175, 16,  13,  216, 106, 206, 35,  97,  243, 61,  164, 8,   51,  227,
+    169, 56,  230, 147, 29,  28,  240, 14,  135, 89,  101, 130, 188, 255, 254, 126, 143, 193, 30,  245, 203, 73,
+    2,   50,  9,   196, 142, 198, 43,  64,  167, 23,  118, 59,  22,  42,  200, 251, 178, 88,  165, 21,  174, 37,
+    207, 70,  199, 72,  180, 10,  63,  201, 6,   133, 81,  137, 98,  77,  18,  140, 234, 162, 152, 75,  121, 111,
+    92,  71,  48,  27,  231, 197, 34,  156, 232, 150, 58,  228, 124, 224, 105, 161, 183, 5,   57,  116, 1,   159,
+    189, 195, 132, 252, 119, 134, 19,  78,  191, 242, 83,  91,  237, 33,  139, 109, 194, 65,  182, 219, 60,  211,
+    40,  236, 45,  226, 155, 166, 66,  82,  87,  95,  229, 171, 176, 12,
 };
 
 char g_FieldDebugActorLabel[8];
@@ -119,6 +124,7 @@ u8 g_FieldSavedScriptIds[48][8];
 u8 g_DebugActorTraced[48];
 s16 g_LockedMovieFrame;
 
+#ifndef NO_EVENT_DEBUGGER
 void DebugUpdateActor(s16 pageId, s16 entityId) {
     if (pageId == DEBUG_PAGE_ACTOR) {
         if (!(g_DebugActorFlags & DEBUG_TRACED_ONLY) || g_DebugActorTraced[entityId]) {
@@ -654,9 +660,9 @@ void FieldDebugAddParseValueToPage2(const char* str, s32 val, s32 digits) {
         }
     }
 }
+#endif
 
 static u8 FieldEventReadMemoryU8(s16 bank, s16 offset) {
-    s32 indx;
     u8 value;
     u8 bankId;
 
@@ -689,59 +695,65 @@ static u8 FieldEventReadMemoryU8(s16 bank, s16 offset) {
         }
         return value;
     case 1:
-    case 2:
-        indx = GET_PARAM_U8(offset);
+    case 2: {
+        s32 indx = GET_PARAM_U8(offset);
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G glov=", value, 2);
         }
         return value;
+    }
     case 3:
-    case 4:
-        indx = GET_PARAM_U8(offset) | 0x100;
+    case 4: {
+        s32 indx = GET_PARAM_U8(offset) | 0x100;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G glov=", value, 2);
         }
         return value;
+    }
     case 11:
-    case 12:
-        indx = GET_PARAM_U8(offset) | 0x200;
+    case 12: {
+        s32 indx = GET_PARAM_U8(offset) | 0x200;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G glov=", value, 2);
         }
         return value;
+    }
     case 13:
-    case 14:
-        indx = GET_PARAM_U8(offset) | 0x300;
+    case 14: {
+        s32 indx = GET_PARAM_U8(offset) | 0x300;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G glov=", value, 2);
         }
         return value;
+    }
     case 15:
-    case 7:
-        indx = GET_PARAM_U8(offset) | 0x400;
+    case 7: {
+        s32 indx = GET_PARAM_U8(offset) | 0x400;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G glov=", value, 2);
         }
         return value;
+    }
     case 5:
-    case 6:
-        indx = GET_PARAM_U8(offset);
+    case 6: {
+        s32 indx = GET_PARAM_U8(offset);
         value = g_FieldMapVars[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G mapv=", value, 2);
         }
         return value;
+    }
     }
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugAddParseValueToPage2("G data err=", bankId, 2);
@@ -752,7 +764,6 @@ static u8 FieldEventReadMemoryU8(s16 bank, s16 offset) {
 
 static void FieldEventWriteMemoryU8(s16 bank, s16 offset, u8 value) {
     u8 bankId;
-    s32 indx;
 
     switch (bank) {
     case 1:
@@ -777,59 +788,65 @@ static void FieldEventWriteMemoryU8(s16 bank, s16 offset, u8 value) {
 
     switch (bankId) {
     case 1:
-    case 2:
-        indx = GET_PARAM_U8(offset);
+    case 2: {
+        s32 indx = GET_PARAM_U8(offset);
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
+    }
     case 3:
-    case 4:
-        indx = GET_PARAM_U8(offset) | 0x100;
+    case 4: {
+        s32 indx = GET_PARAM_U8(offset) | 0x100;
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
+    }
     case 11:
-    case 12:
-        indx = GET_PARAM_U8(offset) | 0x200;
+    case 12: {
+        s32 indx = GET_PARAM_U8(offset) | 0x200;
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
+    }
     case 13:
-    case 14:
-        indx = GET_PARAM_U8(offset) | 0x300;
+    case 14: {
+        s32 indx = GET_PARAM_U8(offset) | 0x300;
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
+    }
     case 15:
-    case 7:
-        indx = GET_PARAM_U8(offset) | 0x400;
+    case 7: {
+        s32 indx = GET_PARAM_U8(offset) | 0x400;
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
+    }
     case 5:
-    case 6:
-        indx = GET_PARAM_U8(offset);
+    case 6: {
+        s32 indx = GET_PARAM_U8(offset);
         g_FieldMapVars[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S mapv=", value, 2);
         }
         return;
+    }
     }
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugAddParseValueToPage2("S data err=", bankId, 2);
@@ -839,7 +856,6 @@ static void FieldEventWriteMemoryU8(s16 bank, s16 offset, u8 value) {
 
 static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
     u8 bankId;
-    s32 indx;
     s16 value;
 
     switch (bank) {
@@ -870,33 +886,17 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
             FieldDebugAddParseValueToPage2("G cons=", value, 4);
         }
         return value;
-    case 1:
-        indx = GET_PARAM_U8(offset);
+    case 1: {
+        s32 indx = GET_PARAM_U8(offset);
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G glov=", value, 4);
         }
         return value;
-    case 2:
-        indx = GET_PARAM_U8(offset);
-        value = Savemap.memory_bank_1[indx];
-        value |= Savemap.memory_bank_1[indx + 1] << 8;
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
-        }
-        return value;
-    case 3:
-        indx = GET_PARAM_U8(offset) | 0x100;
-        value = Savemap.memory_bank_1[indx];
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
-        }
-        return value;
-    case 4:
-        indx = GET_PARAM_U8(offset) | 0x100;
+    }
+    case 2: {
+        s32 indx = GET_PARAM_U8(offset);
         value = Savemap.memory_bank_1[indx];
         value |= Savemap.memory_bank_1[indx + 1] << 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -904,33 +904,18 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
             FieldDebugAddParseValueToPage2("G glov=", value, 4);
         }
         return value;
-    case 11:
-        indx = GET_PARAM_U8(offset) | 0x200;
+    }
+    case 3: {
+        s32 indx = GET_PARAM_U8(offset) | 0x100;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G glov=", value, 4);
         }
         return value;
-    case 12:
-        indx = GET_PARAM_U8(offset) | 0x200;
-        value = Savemap.memory_bank_1[indx];
-        value |= Savemap.memory_bank_1[indx + 1] << 8;
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
-        }
-        return value;
-    case 13:
-        indx = GET_PARAM_U8(offset) | 0x300;
-        value = Savemap.memory_bank_1[indx];
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
-        }
-        return value;
-    case 14:
-        indx = GET_PARAM_U8(offset) | 0x300;
+    }
+    case 4: {
+        s32 indx = GET_PARAM_U8(offset) | 0x100;
         value = Savemap.memory_bank_1[indx];
         value |= Savemap.memory_bank_1[indx + 1] << 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -938,16 +923,18 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
             FieldDebugAddParseValueToPage2("G glov=", value, 4);
         }
         return value;
-    case 15:
-        indx = GET_PARAM_U8(offset) | 0x400;
+    }
+    case 11: {
+        s32 indx = GET_PARAM_U8(offset) | 0x200;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G glov=", value, 4);
         }
         return value;
-    case 7:
-        indx = GET_PARAM_U8(offset) | 0x400;
+    }
+    case 12: {
+        s32 indx = GET_PARAM_U8(offset) | 0x200;
         value = Savemap.memory_bank_1[indx];
         value |= Savemap.memory_bank_1[indx + 1] << 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -955,16 +942,56 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
             FieldDebugAddParseValueToPage2("G glov=", value, 4);
         }
         return value;
-    case 5:
-        indx = GET_PARAM_U8(offset);
+    }
+    case 13: {
+        s32 indx = GET_PARAM_U8(offset) | 0x300;
+        value = Savemap.memory_bank_1[indx];
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
+            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+        }
+        return value;
+    }
+    case 14: {
+        s32 indx = GET_PARAM_U8(offset) | 0x300;
+        value = Savemap.memory_bank_1[indx];
+        value |= Savemap.memory_bank_1[indx + 1] << 8;
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
+            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+        }
+        return value;
+    }
+    case 15: {
+        s32 indx = GET_PARAM_U8(offset) | 0x400;
+        value = Savemap.memory_bank_1[indx];
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
+            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+        }
+        return value;
+    }
+    case 7: {
+        s32 indx = GET_PARAM_U8(offset) | 0x400;
+        value = Savemap.memory_bank_1[indx];
+        value |= Savemap.memory_bank_1[indx + 1] << 8;
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
+            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+        }
+        return value;
+    }
+    case 5: {
+        s32 indx = GET_PARAM_U8(offset);
         value = g_FieldMapVars[indx];
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("G indx=", indx, 4);
             FieldDebugAddParseValueToPage2("G mapv=", value, 4);
         }
         return value;
-    case 6:
-        indx = GET_PARAM_U8(offset);
+    }
+    case 6: {
+        s32 indx = GET_PARAM_U8(offset);
         value = g_FieldMapVars[indx];
         value |= g_FieldMapVars[indx + 1] << 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -972,6 +999,7 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
             FieldDebugAddParseValueToPage2("G mapv=", value, 4);
         }
         return value;
+    }
     }
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugAddParseValueToPage2("G data err=", bankId, 2);
@@ -982,7 +1010,6 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
 
 static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
     u8 bankId;
-    s32 indx;
 
     switch (bank) {
     case 1:
@@ -1006,16 +1033,17 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
     }
 
     switch (bankId) {
-    case 1:
-        indx = GET_PARAM_U8(offset);
+    case 1: {
+        s32 indx = GET_PARAM_U8(offset);
         Savemap.memory_bank_1[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
-    case 2:
-        indx = GET_PARAM_U8(offset);
+    }
+    case 2: {
+        s32 indx = GET_PARAM_U8(offset);
         Savemap.memory_bank_1[indx] = (u8)value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -1023,16 +1051,18 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
             FieldDebugAddParseValueToPage2("S glov=", value, 4);
         }
         return;
-    case 3:
-        indx = GET_PARAM_U8(offset) | 0x100;
+    }
+    case 3: {
+        s32 indx = GET_PARAM_U8(offset) | 0x100;
         Savemap.memory_bank_1[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
-    case 4:
-        indx = GET_PARAM_U8(offset) | 0x100;
+    }
+    case 4: {
+        s32 indx = GET_PARAM_U8(offset) | 0x100;
         Savemap.memory_bank_1[indx] = (u8)value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -1040,16 +1070,18 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
             FieldDebugAddParseValueToPage2("S glov=", value, 4);
         }
         return;
-    case 11:
-        indx = GET_PARAM_U8(offset) | 0x200;
+    }
+    case 11: {
+        s32 indx = GET_PARAM_U8(offset) | 0x200;
         Savemap.memory_bank_1[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
-    case 12:
-        indx = GET_PARAM_U8(offset) | 0x200;
+    }
+    case 12: {
+        s32 indx = GET_PARAM_U8(offset) | 0x200;
         Savemap.memory_bank_1[indx] = (u8)value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -1057,16 +1089,18 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
             FieldDebugAddParseValueToPage2("S glov=", value, 4);
         }
         return;
-    case 13:
-        indx = GET_PARAM_U8(offset) | 0x300;
+    }
+    case 13: {
+        s32 indx = GET_PARAM_U8(offset) | 0x300;
         Savemap.memory_bank_1[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
-    case 14:
-        indx = GET_PARAM_U8(offset) | 0x300;
+    }
+    case 14: {
+        s32 indx = GET_PARAM_U8(offset) | 0x300;
         Savemap.memory_bank_1[indx] = (u8)value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -1074,16 +1108,18 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
             FieldDebugAddParseValueToPage2("S glov=", value, 4);
         }
         return;
-    case 15:
-        indx = GET_PARAM_U8(offset) | 0x400;
+    }
+    case 15: {
+        s32 indx = GET_PARAM_U8(offset) | 0x400;
         Savemap.memory_bank_1[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S glov=", value, 2);
         }
         return;
-    case 7:
-        indx = GET_PARAM_U8(offset) | 0x400;
+    }
+    case 7: {
+        s32 indx = GET_PARAM_U8(offset) | 0x400;
         Savemap.memory_bank_1[indx] = (u8)value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -1091,16 +1127,18 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
             FieldDebugAddParseValueToPage2("S glov=", value, 4);
         }
         return;
-    case 5:
-        indx = GET_PARAM_U8(offset);
+    }
+    case 5: {
+        s32 indx = GET_PARAM_U8(offset);
         g_FieldMapVars[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugAddParseValueToPage2("S indx=", indx, 4);
             FieldDebugAddParseValueToPage2("S mapv=", value, 2);
         }
         return;
-    case 6:
-        indx = GET_PARAM_U8(offset);
+    }
+    case 6: {
+        s32 indx = GET_PARAM_U8(offset);
         g_FieldMapVars[indx] = (u8)value;
         g_FieldMapVars[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
@@ -1108,6 +1146,7 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
             FieldDebugAddParseValueToPage2("S mapv=", value, 4);
         }
         return;
+    }
     }
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugAddParseValueToPage2("S data err=", bankId, 2);
@@ -1991,6 +2030,7 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
             if (g_DebugLevel & DEBUG_ANY) {
                 FieldDebugAddParseValueToPage2("rqw=busy", 0, 0);
             }
+            return 1;
         }
         return 1;
     }
@@ -2008,6 +2048,7 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
                 if (g_DebugLevel & DEBUG_ANY) {
                     FieldDebugAddParseValueToPage2("rqw=busy", 0, 0);
                 }
+                return 1;
             }
             return 1;
         }
@@ -2042,9 +2083,9 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
         g_FieldSavedScriptIds[target][priority] = scriptId;
         g_SavedFieldScriptPC[target][g_FieldScriptPriority[target]] = g_FieldScriptPC[target];
 
+        extrasHeaderSize = (s16)(g_FieldScripts->numExtras * 4);
         scriptOffset = scriptId * 2;
         entityDataSize = target * 64;
-        extrasHeaderSize = (s16)(g_FieldScripts->numExtras * 4);
 
         GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[target], scriptOffset,
                                 entityDataSize + (g_FieldScripts->numEntities << 3), extrasHeaderSize);
@@ -2254,10 +2295,8 @@ s32 OpcodeFuncMgame(void) {
         DebugPrintOpcode("mgame", 8);
     }
 
-    if (g_pFieldState->eventCmd != EVTCMD_NONE && g_pFieldState->eventCmd != EVTCMD_LOAD_MINIGAME) {
-        return 1;
-    }
-    if (g_pFieldState->eventCmd == EVTCMD_NONE) {
+    switch (g_pFieldState->eventCmd) {
+    case EVTCMD_NONE:
         g_pFieldState->eventCmd = EVTCMD_LOAD_MINIGAME;
         g_pFieldState->movieCommandState = MOVCMD_IDLE;
         // Set field map and PC position the minigame will exit to once it's done
@@ -2268,11 +2307,13 @@ s32 OpcodeFuncMgame(void) {
         g_pFieldState->pcDirection = GET_PARAM_U8(9);
         g_pFieldState->backgroundLayerVisibility[0] = GET_PARAM_U8(10); // Minigame id
         return 1;
-    }
-    if (g_pFieldState->eventCmd == EVTCMD_LOAD_MINIGAME && g_pFieldState->movieCommandState == MOVCMD_DONE) {
-        PC_INC(11);
-        g_pFieldState->eventCmd = EVTCMD_NONE;
-        return 0;
+    case EVTCMD_LOAD_MINIGAME:
+        if (g_pFieldState->movieCommandState == MOVCMD_DONE) {
+            PC_INC(11);
+            g_pFieldState->eventCmd = EVTCMD_NONE;
+            return 0;
+        }
+        break;
     }
     return 1;
 }
@@ -2282,22 +2323,22 @@ s32 OpcodeFuncBatle(void) {
         DebugPrintOpcode("batle", 3);
     }
 
-    if (g_pFieldState->eventCmd != EVTCMD_NONE && g_pFieldState->eventCmd != EVTCMD_ENTERING_BATTLE) {
-        return 1;
-    }
-    if (g_pFieldState->eventCmd == EVTCMD_NONE) {
+    switch (g_pFieldState->eventCmd) {
+    case EVTCMD_NONE:
         FieldWindowResetTextAll();
         g_pFieldState->eventCmd = EVTCMD_ENTERING_BATTLE;
         g_pFieldState->eventCmdParam = FieldEventReadMemoryS16(2, 2);
         g_pFieldState->movieCommandState = MOVCMD_IDLE;
         g_FieldEventReinit = 1;
         return 1;
-    }
-    if (g_pFieldState->eventCmd == EVTCMD_ENTERING_BATTLE && g_pFieldState->movieCommandState == MOVCMD_DONE) {
-        PC_INC(4);
-        g_pFieldState->eventCmd = EVTCMD_NONE;
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
-        return 0;
+    case EVTCMD_ENTERING_BATTLE:
+        if (g_pFieldState->movieCommandState == MOVCMD_DONE) {
+            PC_INC(4);
+            g_pFieldState->eventCmd = EVTCMD_NONE;
+            g_pFieldState->movieCommandState = MOVCMD_IDLE;
+            return 0;
+        }
+        break;
     }
     return 1;
 }
@@ -6437,16 +6478,20 @@ s32 OpcodeFuncSpcal(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("clitm", 8);
         }
+#ifndef NO_EVENT_DEBUGGER
         for (i = 0; i < 512; i++) {
             SysMenuRemoveItem((u16)i | (99 << 9));
         }
+#endif
         PC_INC(2);
         return 0;
     case SPECIAL_RESET_GLOBALS:
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("rsglb", 8);
         }
+#ifndef NO_EVENT_DEBUGGER
         SysSavemapReset();
+#endif
         PC_INC(2);
         return 0;
     case SPECIAL_SET_CHAR_NAME:
@@ -6474,18 +6519,22 @@ s32 OpcodeFuncSpcal(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("flitm", 8);
         }
+#ifndef NO_EVENT_DEBUGGER
         for (i = 0; i < 512; i++) {
             SysMenuAddItem((u16)i | (99 << 9));
         }
+#endif
         PC_INC(2);
         return 0;
     case SPECIAL_FILL_MATERIA:
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("flmat", 8);
         }
+#ifndef NO_EVENT_DEBUGGER
         for (i = 0; i < 80; i++) {
             SysMenuAddMateria(i);
         }
+#endif
         PC_INC(2);
         return 0;
     case SPECIAL_SET_MSG_SPEED:

@@ -1,27 +1,12 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #define SNOW_SECOND_COURSE
-#include "../snobo/tile.h"
+#include "../snobo/run.h"
 
-#define SNOW_SCRATCH ((void*)0x1F800000)
-
-extern s16 g_SnowPolyIdx;
 extern SVECTOR g_SnowGroundVerts[3];
 extern SVECTOR* g_SnowTileEdge;
 
 extern SVECTOR g_SnowReplayRiderView;
-extern s16 g_SnowTimeTrial;
 
-#ifdef RETAIL_JP
-#define SNOW_DRAW_COURSE(behind, count) SnowDrawCourse(g_SnowTimeTrial, behind, count)
-void SnowDrawCourse(s32 flat, s32 behind, s32 count);
-#else
-#define SNOW_DRAW_COURSE SnowDrawCourse
-void SnowDrawCourse(s32 behind, s32 count);
-#endif
-void SnowCalcReplayCamera(void* work);
-void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
-void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
-void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
 
 void SnowRunFrameActive(void) {
     SnowSavePosition();

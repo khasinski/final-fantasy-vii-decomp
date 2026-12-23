@@ -1,35 +1,34 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "kujata.h"
 
-typedef struct KujataFarFadeSlot {
+typedef struct {
     s16 state;
     s16 frame;
-    CVECTOR from;
-    CVECTOR to;
+    CVECTOR startColor;
+    CVECTOR endColor;
     s16 t;
     s16 step;
-    s16 pad[8];
-} KujataFarFadeSlot;
+    s16 pad10[8];
+} KujataColorLerpEffect;
 
-extern KujataFarFadeSlot g_BattleEffectSlots[];
+extern KujataColorLerpEffect g_BattleEffectSlots[];
 
-void MagicKujataFarFade(void) {
-    KujataFarFadeSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    CVECTOR col;
+// Moves the far colour of the stage to another one: see MagicStartColorLerp.
+void MagicUpdateColorLerp(void) {
+    KujataColorLerpEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    CVECTOR color;
 
-    if (g_BattlePaused != 0) {
+    if (g_BattlePaused) {
         return;
     }
-
     slot->t += slot->step;
     if (slot->t >= 0x1000) {
         slot->t = 0x1000;
         slot->state = -1;
     }
-
-    SetFarColor(slot->to.r, slot->to.g, slot->to.b);
-    DpqColor(&slot->from, slot->t, &col);
-    g_BattleStageFarColor.r = col.r;
-    g_BattleStageFarColor.g = col.g;
-    g_BattleStageFarColor.b = col.b;
+    SetFarColor(slot->endColor.r, slot->endColor.g, slot->endColor.b);
+    DpqColor(&slot->startColor, slot->t, &color);
+    g_BattleStageFarColor.r = color.r;
+    g_BattleStageFarColor.g = color.g;
+    g_BattleStageFarColor.b = color.b;
 }

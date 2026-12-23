@@ -15,7 +15,9 @@ static inline void CondorAddMapOffset(s32 depth, s32 slot, u16 x, u16 y) {
 }
 
 // Only the place of the shared AddPrim call at 0x19B20 differs: the original keeps the copy of the
-// first panel (44). Any dead store after panels 1 and 46 gives that too, so it proves nothing.
+// first panel (44), here panel 46 keeps it. The compiler joins them in this way when a branch that
+// does nothing follows panel 44, or both panels 1 and 46. Plain dead stores there change nothing,
+// nor do other orders of the cases, loops or inline functions around the first panel.
 
 // Draws one frame. The things on the map are drawn around the middle of the view.
 void CondorDrawScene(void) {

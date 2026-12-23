@@ -5,6 +5,13 @@ extern u8 g_SnowBestScore;
 extern u32 g_SnowBestTime1;
 extern u32 g_SnowBestTime2;
 
+// What was hit lies there for a while and fades away.
+void SnowPropFallen(SnowProp* prop) {
+    if (prop->timer++ > 60 && prop->fade++ > 30) {
+        prop->active = 0;
+    }
+}
+
 void SnowSection3(s32 section, s32 enter) {
     if (enter && g_SnowBestScore >= 70) {
         SnowSpawnBalloon(section, g_SnowBalloons3);

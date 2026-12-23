@@ -29,7 +29,7 @@ void MagicSpawnHadesMist(void) {
     if (!g_BattlePaused) {
         slot = &g_BattleEffectSlots[g_BattleEffectCursor];
         if (slot->frame == 6) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMistA)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFog)];
             child->rotX = 250;
             child->vz = 76;
             child->rotZ = 120;
@@ -39,7 +39,7 @@ void MagicSpawnHadesMist(void) {
             child->rotY = 0;
             child->scaleY = 157;
 
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMistB)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
             child->y = -110;
             child->vy = 190;
             child->rotX = -8;
@@ -49,7 +49,7 @@ void MagicSpawnHadesMist(void) {
             child->scaleZ = 0;
 
             for (i = 299; i >= 0; i--) {
-                g_MagicMistParticles[i].active = 0;
+                g_MagicParticles->u.mist[i].active = 0;
             }
             slot->state = -1;
         }

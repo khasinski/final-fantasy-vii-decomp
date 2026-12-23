@@ -4,7 +4,6 @@
 
 extern SnowPropInit g_SnowSparkleInit;
 
-void SnowPropFallen(SnowProp* prop);
 void SnowDrawBonusRing(s32 frame);
 void SnowDrawBonusStars(s32 frame);
 void SnowBonusRing(SnowProp* prop);

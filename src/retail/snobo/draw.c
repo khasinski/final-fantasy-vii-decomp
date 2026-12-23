@@ -47,7 +47,6 @@ typedef union {
 } SnowPacked;
 
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-extern u8 g_SnowTimeTrial; // set for a time trial
 extern u8 g_SnowFlatCourse;
 #endif
 

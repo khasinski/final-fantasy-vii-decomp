@@ -66,4 +66,6 @@ typedef struct {
 extern SnowTmdQueueItem g_SnowTmdQueue[];
 extern s16 g_SnowTmdQueueCount;
 
+void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf);
+
 #endif

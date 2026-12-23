@@ -3,10 +3,8 @@
 #include "sections.h"
 #include "tmd.h"
 
-extern s16 g_SnowFrameCounter;
 
 s32 rand(void);
-void SnowPropFadeOut(SnowProp* prop);
 void SnowPropDropBounce(SnowProp* prop);
 void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
@@ -103,7 +101,7 @@ void SnowPropBallBounce(SnowProp* prop) {
         prop->velY = -prop->velY >> 1;
         if (prop->bounces++ < 3) {
             volume = (7 - (prop->section - g_SnowCurSec)) << 4;
-            if (volume >= g_SnowBallSfxVolume || g_SnowFrameCounter - g_SnowBallSfxFrame > 10) {
+            if (volume >= g_SnowBallSfxVolume || (s16)g_SnowFrameCounter - g_SnowBallSfxFrame > 10) {
                 g_SnowBallSfxVolume = volume;
                 g_SnowBallSfxFrame = g_SnowFrameCounter;
                 SnowPlaySfx(4, 0x1AB, volume);

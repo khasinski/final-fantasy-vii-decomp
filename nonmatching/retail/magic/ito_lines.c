@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-// ito 0x440: one register copy is missing.
+// ito 0x440: one register copy is missing. The original loads the frame, copies it, compares the first register with 32
+// and subtracts the copy from 40. With s16 or s32 copies cse merges the two; a u16 copy stays but adds an andi.
 #include "ito.h"
 
 extern MagicThreadLine g_MagicLines[LINE_COUNT];

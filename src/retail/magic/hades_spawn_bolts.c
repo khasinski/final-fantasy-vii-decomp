@@ -10,20 +10,20 @@ typedef struct {
     s16 angle;
     s16 index;
     s16 pad1E;
-} HadesBoltEffect;
+} HadesFireStart;
 
-extern HadesBoltEffect g_BattleEffectSlots[];
+extern HadesFireStart g_BattleEffectSlots[];
 
-void MagicSpawnHadesBolts(void) {
-    HadesBoltEffect* slot;
-    HadesBoltEffect* child;
+void MagicSpawnFires(void) {
+    HadesFireStart* slot;
+    HadesFireStart* child;
     s32 i;
 
     if (!g_BattlePaused) {
         slot = &g_BattleEffectSlots[g_BattleEffectCursor];
         for (i = 0; i < 4; i++) {
-            if (slot->frame == g_MagicBoltFrames[i]) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBolt)];
+            if (slot->frame == g_MagicFireStarts[i]) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFire)];
                 child->sideA = rand() % 2;
                 child->sideB = child->sideA ^ 1;
                 child->variant = rand() % 8;
@@ -31,7 +31,7 @@ void MagicSpawnHadesBolts(void) {
                 child->index = i;
             }
         }
-        if (slot->frame >= g_MagicBoltFrames[3]) {
+        if (slot->frame >= g_MagicFireStarts[3]) {
             slot->state = -1;
         }
         slot->frame++;

@@ -546,7 +546,7 @@ void CondorSetupUnitUi(void);
 void CondorExecMenuSelection(void);
 void CondorDispatchUnitCmd(void);
 s32 CondorTrySpawn(void);
-s32 CondorCheckNoGround(s16 type, CondorPoint* point);
+s16 CondorCheckNoGround(s16 type, CondorPoint* point);
 void CondorChooseUnit(void);
 void CondorShowPicture(void);
 s32 CondorUpdateAllUnits(void);

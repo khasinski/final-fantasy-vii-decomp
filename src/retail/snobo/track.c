@@ -16,7 +16,6 @@ enum {
 #endif
 };
 
-extern s16 g_SnowPolyIdx;
 extern s16 g_SnowLocalX;
 extern s16 g_SnowLocalZ;
 
@@ -337,7 +336,7 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
 void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
     s32 impact;
 
-    if (g_SnowCourse->flags[g_SnowSegment] & 0x80) {
+    if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_GOAL) {
         SnowTurnFromSide(work);
         return;
     }
