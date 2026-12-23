@@ -3203,6 +3203,30 @@
         "g_SnowTurnCount": "0x80105398"
       }
     },
+    "src/retail/snobo/debug_axes.c": {
+      "size": 472,
+      "addresses": {
+        ".text": "0x800a5968",
+        "g_SnoboAxisColors": "0x800bffdc",
+        "g_SnoboAxisVerts": "0x800bffac",
+        "g_SnoboOt": "0x80105360",
+        "g_SnoboPrimPtr": "0x80105364"
+      }
+    },
+    "src/retail/snobo/debug_tri.c": {
+      "size": 836,
+      "addresses": {
+        ".text": "0x800a5b40",
+        "AddPrim": "0x80046534",
+        "g_SnoboCamMat": "0x801053c0",
+        "g_SnoboCamOrigin": "0x80105418",
+        "g_SnoboCourse": "0x801054a0",
+        "g_SnoboOt": "0x80105360",
+        "g_SnoboPrimPtr": "0x80105364",
+        "g_SnoboSegIdx": "0x80105390",
+        "g_SnoboSinCosTable": "0x8004ba60"
+      }
+    },
     "src/retail/snobo/events.c": {
       "size": 208,
       "addresses": {
@@ -3308,6 +3332,21 @@
         "g_SnowRepeatTimer": "0x80105374"
       }
     },
+    "src/retail/snobo/player_shadow.c": {
+      "size": 856,
+      "addresses": {
+        ".text": "0x800a6f30",
+        "RotMatrixZYX": "0x8003bfcc",
+        "g_SnoboCamMat": "0x801053c0",
+        "g_SnoboCamOrigin": "0x80105418",
+        "g_SnoboPlayer": "0x800dddac",
+        "g_SnoboShadowHeights": "0x800ddf30",
+        "g_SnoboShadowVisible": "0x800ddd9c",
+        "g_SnoboSinCosTable": "0x8004ba60",
+        "g_SnoboTmdQueue": "0x80103d60",
+        "g_SnoboTmdQueueCount": "0x80105520"
+      }
+    },
     "src/retail/snobo/pose.c": {
       "size": 400,
       "addresses": {
@@ -3400,6 +3439,14 @@
         "g_SnowSegmentEvents": "0x80102350"
       }
     },
+    "src/retail/snobo/seg_matrix.c": {
+      "size": 672,
+      "addresses": {
+        ".text": "0x800a255c",
+        "g_SnoboSegTemplates": "0x800c0000",
+        "g_SnoboSinCosTable": "0x8004ba60"
+      }
+    },
     "src/retail/snobo/seg_transform.c": {
       "size": 256,
       "addresses": {
@@ -3407,6 +3454,27 @@
         "ApplyMatrixSV": "0x8003b07c",
         "g_SnowSinCos": "0x8004ba60",
         "g_SnowTrackTiles": "0x800c0000"
+      }
+    },
+    "src/retail/snobo/seg_verts.c": {
+      "size": 440,
+      "addresses": {
+        ".text": "0x800a2fd4",
+        "SnoboSubdivideRow": "0x800a318c",
+        "g_SnoboCourses": "0x800d37c8",
+        "g_SnoboSegTemplates": "0x800bfff4"
+      }
+    },
+    "src/retail/snobo/slide_sfx.c": {
+      "size": 364,
+      "addresses": {
+        ".text": "0x800a8ca8",
+        "SnoboSubmitSound": "0x8002d8d8",
+        "g_SnoboCurSlideSfx": "0x801027d0",
+        "g_SnoboCurSlideVol": "0x801027d4",
+        "g_SnoboSlideSfxTable": "0x800de090",
+        "g_SnoboSoundCmd": "0x80098798",
+        "g_SnoboSurfaceType": "0x801054b8"
       }
     },
     "src/retail/snobo/slots.c": {
@@ -3579,6 +3647,30 @@
         "g_SnowTurnCount": "0x800faaec"
       }
     },
+    "src/retail/snobo2/debug_axes.c": {
+      "size": 472,
+      "addresses": {
+        ".text": "0x800a6634",
+        "g_SnoboAxisColors": "0x800b8e68",
+        "g_SnoboAxisVerts": "0x800b8e38",
+        "g_SnoboOt": "0x800f949c",
+        "g_SnoboPrimPtr": "0x800f94a8"
+      }
+    },
+    "src/retail/snobo2/debug_tri.c": {
+      "size": 836,
+      "addresses": {
+        ".text": "0x800a680c",
+        "AddPrim": "0x80046534",
+        "g_SnoboCamMat": "0x800fab14",
+        "g_SnoboCamOrigin": "0x800fab6c",
+        "g_SnoboCourse": "0x800fabf8",
+        "g_SnoboOt": "0x800f949c",
+        "g_SnoboPrimPtr": "0x800f94a8",
+        "g_SnoboSegIdx": "0x800faae4",
+        "g_SnoboSinCosTable": "0x8004ba60"
+      }
+    },
     "src/retail/snobo2/events.c": {
       "size": 216,
       "addresses": {
@@ -3687,6 +3779,21 @@
         "g_SnowRepeatTimer": "0x800f94b8"
       }
     },
+    "src/retail/snobo2/player_shadow.c": {
+      "size": 856,
+      "addresses": {
+        ".text": "0x800a8008",
+        "RotMatrixZYX": "0x8003bfcc",
+        "g_SnoboCamMat": "0x800fab14",
+        "g_SnoboCamOrigin": "0x800fab6c",
+        "g_SnoboPlayer": "0x800d30dc",
+        "g_SnoboShadowHeights": "0x800d3260",
+        "g_SnoboShadowVisible": "0x800d30cc",
+        "g_SnoboSinCosTable": "0x8004ba60",
+        "g_SnoboTmdQueue": "0x800f94d4",
+        "g_SnoboTmdQueueCount": "0x800f94a0"
+      }
+    },
     "src/retail/snobo2/pose.c": {
       "size": 400,
       "addresses": {
@@ -3779,6 +3886,14 @@
         "g_SnowSegmentEvents": "0x800f7acc"
       }
     },
+    "src/retail/snobo2/seg_matrix.c": {
+      "size": 672,
+      "addresses": {
+        ".text": "0x800a3440",
+        "g_SnoboSegTemplates": "0x800b8f0c",
+        "g_SnoboSinCosTable": "0x8004ba60"
+      }
+    },
     "src/retail/snobo2/seg_transform.c": {
       "size": 256,
       "addresses": {
@@ -3786,6 +3901,27 @@
         "ApplyMatrixSV": "0x8003b07c",
         "g_SnowSinCos": "0x8004ba60",
         "g_SnowTrackTiles": "0x800b8f0c"
+      }
+    },
+    "src/retail/snobo2/seg_verts.c": {
+      "size": 440,
+      "addresses": {
+        ".text": "0x800a3eb4",
+        "SnoboSubdivideRow": "0x800a406c",
+        "g_SnoboCourses": "0x800c8b80",
+        "g_SnoboSegTemplates": "0x800b8f00"
+      }
+    },
+    "src/retail/snobo2/slide_sfx.c": {
+      "size": 364,
+      "addresses": {
+        ".text": "0x800a9f54",
+        "SnoboSubmitSound": "0x8002d8d8",
+        "g_SnoboCurSlideSfx": "0x800f7f4c",
+        "g_SnoboCurSlideVol": "0x800f7f50",
+        "g_SnoboSlideSfxTable": "0x800d33c0",
+        "g_SnoboSoundCmd": "0x80098798",
+        "g_SnoboSurfaceType": "0x800fac4c"
       }
     },
     "src/retail/snobo2/slots.c": {

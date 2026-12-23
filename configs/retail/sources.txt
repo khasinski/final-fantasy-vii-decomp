@@ -127,6 +127,8 @@ src/retail/snobo/camera_angles.c
 src/retail/snobo/collision.c
 src/retail/snobo/course.c
 src/retail/snobo/crash.c
+src/retail/snobo/debug_axes.c
+src/retail/snobo/debug_tri.c
 src/retail/snobo/events.c
 src/retail/snobo/frame.c
 src/retail/snobo/idle.c
@@ -136,6 +138,7 @@ src/retail/snobo/model.c
 src/retail/snobo/motion.c
 src/retail/snobo/next_course.c
 src/retail/snobo/pad.c
+src/retail/snobo/player_shadow.c
 src/retail/snobo/pose.c
 src/retail/snobo/prop_bounce.c
 src/retail/snobo/prop_fade.c
@@ -144,7 +147,10 @@ src/retail/snobo/prop_wobble.c
 src/retail/snobo/record.c
 src/retail/snobo/script.c
 src/retail/snobo/seg_events.c
+src/retail/snobo/seg_matrix.c
 src/retail/snobo/seg_transform.c
+src/retail/snobo/seg_verts.c
+src/retail/snobo/slide_sfx.c
 src/retail/snobo/slots.c
 src/retail/snobo/sound.c
 src/retail/snobo/spin.c
@@ -163,6 +169,8 @@ src/retail/snobo2/camera_angles.c
 src/retail/snobo2/collision.c
 src/retail/snobo2/course.c
 src/retail/snobo2/crash.c
+src/retail/snobo2/debug_axes.c
+src/retail/snobo2/debug_tri.c
 src/retail/snobo2/digits.c
 src/retail/snobo2/events.c
 src/retail/snobo2/frame.c
@@ -173,6 +181,7 @@ src/retail/snobo2/model.c
 src/retail/snobo2/motion.c
 src/retail/snobo2/next_course.c
 src/retail/snobo2/pad.c
+src/retail/snobo2/player_shadow.c
 src/retail/snobo2/pose.c
 src/retail/snobo2/prop_bounce.c
 src/retail/snobo2/prop_fade.c
@@ -181,7 +190,10 @@ src/retail/snobo2/prop_wobble.c
 src/retail/snobo2/record.c
 src/retail/snobo2/script.c
 src/retail/snobo2/seg_events.c
+src/retail/snobo2/seg_matrix.c
 src/retail/snobo2/seg_transform.c
+src/retail/snobo2/seg_verts.c
+src/retail/snobo2/slide_sfx.c
 src/retail/snobo2/slots.c
 src/retail/snobo2/sound.c
 src/retail/snobo2/spin.c
