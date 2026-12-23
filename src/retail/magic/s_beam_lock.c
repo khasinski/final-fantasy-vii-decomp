@@ -5,16 +5,10 @@
 #define SCREEN_W 320
 #define SCREEN_H 166
 
-// The sight that locks on to a target.
-typedef struct {
-    s16 startFrame; // frame of its start, or the next target
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR to; // or the way the numbers come in from
-    s16 pad14[6];
-} SBeamLockEffect;
-
-extern SBeamLockEffect g_BattleEffectSlots[];
+// The sight that locks on to a target. Its tasks use two fields of the slot in their own way: startFrame is the frame
+// of their start, for MagicLockOnTargets the next target; rot is the place of the target for the lines, and for the
+// numbers how far from it they come in.
+extern SBeamEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicCornerModel;
 extern MATRIX g_MagicCornerMat;
 extern SpriteRenderDesc g_MagicNumberDesc;
@@ -24,7 +18,7 @@ extern TILE g_MagicDarkTiles[2];
 
 // Two lines that cross at the target and become shorter.
 void MagicDrawCrosshair(void) {
-    SBeamLockEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* effect = CURRENT_EFFECT;
     SVECTOR* pos = (SVECTOR*)0x1F800000;
     long* depth = (long*)0x1F800008;
     long* flag = (long*)0x1F80000C;
@@ -40,21 +34,21 @@ void MagicDrawCrosshair(void) {
     if (frame < 5) {
         blend = (frame << 12) / 5;
         size = 320;
-        effect->pos.vx = pos->vx = (u32)(effect->to.vx * blend + effect->pos.vx * (0x1000 - blend)) >> 12;
-        effect->pos.vy = pos->vy = (u32)(effect->to.vy * blend + effect->pos.vy * (0x1000 - blend)) >> 12;
-        effect->pos.vz = pos->vz = (u32)(effect->to.vz * blend + effect->pos.vz * (0x1000 - blend)) >> 12;
+        effect->pos.vx = pos->vx = (u32)(effect->rot.vx * blend + effect->pos.vx * (0x1000 - blend)) >> 12;
+        effect->pos.vy = pos->vy = (u32)(effect->rot.vy * blend + effect->pos.vy * (0x1000 - blend)) >> 12;
+        effect->pos.vz = pos->vz = (u32)(effect->rot.vz * blend + effect->pos.vz * (0x1000 - blend)) >> 12;
     } else {
         step = frame - 5;
         if (step < 5) {
-            pos->vx = effect->to.vx;
-            pos->vy = effect->to.vy;
-            pos->vz = effect->to.vz;
+            pos->vx = effect->rot.vx;
+            pos->vy = effect->rot.vy;
+            pos->vz = effect->rot.vz;
             size = -(step * 304) / 5 + 320;
         } else if (effect->startFrame + frame < LOCK_FRAMES) {
             size = 16;
-            pos->vx = effect->to.vx;
-            pos->vy = effect->to.vy;
-            pos->vz = effect->to.vz;
+            pos->vx = effect->rot.vx;
+            pos->vy = effect->rot.vy;
+            pos->vz = effect->rot.vz;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -103,7 +97,7 @@ void MagicDrawCrosshair(void) {
 
 // Four corners, each the mirrored first one, that close around the target and blink.
 void MagicDrawCorners(void) {
-    SBeamLockEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* effect = CURRENT_EFFECT;
     long* depth = (long*)0x1F800000;
     long* flag = (long*)0x1F800004;
     DVECTOR* screen = (DVECTOR*)0x1F800008;
@@ -178,7 +172,7 @@ void MagicDrawCorners(void) {
 
 // Two pictures that meet at the target.
 void MagicDrawNumbers(void) {
-    SBeamLockEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* effect = CURRENT_EFFECT;
     DVECTOR* screen = (DVECTOR*)0x1F800000;
     long* depth = (long*)0x1F800004;
     long* flag = (long*)0x1F800008;
@@ -189,8 +183,8 @@ void MagicDrawNumbers(void) {
     s32 y;
 
     if (frame < 5) {
-        x = effect->to.vx + -effect->to.vx * frame / 5;
-        y = effect->to.vy + -effect->to.vy * frame / 5;
+        x = effect->rot.vx + -effect->rot.vx * frame / 5;
+        y = effect->rot.vy + -effect->rot.vy * frame / 5;
         x -= (rsin((frame << 11) / 5) * 50) >> 12;
         g_MagicNumberMat.m[0][0] = g_MagicNumberMat.m[1][1] = g_MagicNumberMat.m[2][2] = -(frame << 11) / 5 + 0x1000;
     } else if (effect->startFrame + effect->frame < LOCK_FRAMES) {
@@ -227,8 +221,8 @@ void MagicDrawNumbers(void) {
 }
 
 void MagicUpdateLock(void) {
-    SBeamLockEffect* effect = CURRENT_EFFECT;
-    SBeamLockEffect* child;
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* child;
     MATRIX* camera;
     SVECTOR* start;
 
@@ -243,7 +237,7 @@ void MagicUpdateLock(void) {
             start->vy = g_MagicSightStart.vy - g_BattleWorldView.m.t[1];
             start->vz = g_MagicSightStart.vz - g_BattleWorldView.m.t[2];
             ApplyMatrixSV(camera, start, &child->pos);
-            child->to = effect->pos;
+            child->rot = effect->pos;
         }
         if (effect->frame == 5) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCorners)];
@@ -254,8 +248,8 @@ void MagicUpdateLock(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawNumbers)];
             child->startFrame = effect->startFrame + effect->frame;
             child->pos = effect->pos;
-            child->to.vx = rand() % 40 + 80;
-            child->to.vy = rand() % 30 + 60;
+            child->rot.vx = rand() % 40 + 80;
+            child->rot.vy = rand() % 30 + 60;
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
@@ -264,8 +258,8 @@ void MagicUpdateLock(void) {
 
 // Darkens the picture and locks on to one target after the other.
 void MagicLockOnTargets(void) {
-    SBeamLockEffect* effect = CURRENT_EFFECT;
-    SBeamLockEffect* child;
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* child;
 
     BattleAddDrawModePrim(&g_cDb->otFront[2], BLEND_ADD);
     AddPrim(&g_cDb->otFront[2], &g_MagicDarkTiles[g_dbIndex]);
