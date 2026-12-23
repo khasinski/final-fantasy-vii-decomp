@@ -12,4 +12,7 @@ enum CondorMusic {
     CONDOR_MUSIC_DEFEAT = 4
 };
 
+// Where each piece starts.
+#define CONDOR_MUSIC_OFFSETS ((u32*)CONDOR_SOUNDS)
+
 #endif

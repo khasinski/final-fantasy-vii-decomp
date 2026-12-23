@@ -20,5 +20,7 @@ typedef struct {
 extern MagicMissileEffect g_BattleEffectSlots[];
 
 void MagicUpdateAttack(void);
+void MagicDrawBlast(void);
+void MagicDrawWhirl(void);
 
 #endif

@@ -399,7 +399,7 @@ static inline void CondorAskToStart(void) {
     g_CondorPanels[CONDOR_PANEL_FINGER].x = g_CondorCamX + 0x30;
     g_CondorPanels[CONDOR_PANEL_FINGER].y = g_CondorCamY + 0x5C;
     setRECT(&g_CondorUploadRect, 0x3C0, 0xE0, 0x40, 0x10);
-    LoadImage(&g_CondorUploadRect, (u_long*)&CONDOR_TEXTS[CONDOR_TEXT_CONFIRM * 16]);
+    LoadImage(&g_CondorUploadRect, CONDOR_TEXTS[CONDOR_TEXT_CONFIRM][0]);
 #if defined(RETAIL_JP) || defined(CONDOR_WIDE_TEXT)
     DrawSync(0);
 #endif

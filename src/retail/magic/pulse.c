@@ -17,6 +17,8 @@ extern MagicPulseEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicPulseRotation;
 extern ModelRenderDesc g_MagicPulseModel;
 
+// A model that faces the camera and widens around a target while it fades, as the attack reaches this target.
+// Used by daionpa, jammer, jammer2, sekika and toboe; pulse_16.c is for triangle.
 void MagicDrawPulse(void) {
     MATRIX transform;
     MATRIX rotation;

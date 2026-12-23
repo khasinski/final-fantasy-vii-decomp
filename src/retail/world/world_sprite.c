@@ -3,6 +3,26 @@
 #include <psxsdk/inline_o.h>
 
 #define MIN(a, b) ((b) < (a) ? (b) : (a))
+#define DRAW_DISTANCE 30000
+
+s32 WmGetRealCamRot(void);
+s32 WmGetHorizonCurveDrop(s32 x, s32 z);
+s16 WorldGetViewPitch(void);
+
+void InitEffectPool(void) {
+    s32 i;
+
+    for (i = 0; i < NUM_SPRITES - 1; i++) {
+        g_WorldSpritePool[i].next = &g_WorldSpritePool[i + 1];
+    }
+    g_WorldSpritePool[i].next = NULL;
+    g_WorldFreeSprites = g_WorldSpritePool;
+    g_WorldSprites = g_WorldFinishedSprites = g_WorldLastFinishedSprite = NULL;
+    g_WorldSpriteTime = 0;
+    for (i = 0; i < LEN(g_WorldSmoke); i++) {
+        g_WorldSmoke[i].interval = 0;
+    }
+}
 
 void WorldSpriteCreate(s16 offsetAngle, s16 speedAngle, s16 kind, u8 gravity) {
     MATRIX m;
@@ -10,8 +30,6 @@ void WorldSpriteCreate(s16 offsetAngle, s16 speedAngle, s16 kind, u8 gravity) {
     VECTOR out;
     WorldSprite* sprite;
     s32 i;
-    s32 z;
-    u16 angle;
 
     sprite = g_WorldFreeSprites;
     if (sprite == NULL) {
@@ -27,28 +45,24 @@ void WorldSpriteCreate(s16 offsetAngle, s16 speedAngle, s16 kind, u8 gravity) {
     rotation.vy = speedAngle;
     RotMatrix(&rotation, &m);
     SetRotMatrix(&m);
-    gte_ldv0(&EMITTER->speed);
+    gte_ldv0(EMITTER_SPEED);
     gte_rt();
     gte_stlvnl(&out);
     sprite->speedX = out.vx;
     sprite->speedY = out.vy;
     sprite->speedZ = out.vz;
-    sprite->position = EMITTER->position;
+    sprite->position = *EMITTER_POSITION;
     rotation.vy = offsetAngle;
     RotMatrix(&rotation, &m);
     SetRotMatrix(&m);
-    gte_ldv0(&EMITTER->offset);
+    gte_ldv0(EMITTER_OFFSET);
     gte_rt();
     gte_stlvnl(&out);
-    sprite->position.vx = EMITTER->position.vx + out.vx;
-    sprite->position.vy = EMITTER->position.vy + out.vy;
-    z = EMITTER->position.vz;
-    angle = EMITTER->angle;
-    angle ^= 0x800;
-    z += out.vz;
-    sprite->angle = angle;
+    sprite->position.vx = EMITTER_POSITION->vx + out.vx;
+    sprite->position.vy = EMITTER_POSITION->vy + out.vy;
+    sprite->position.vz = EMITTER_POSITION->vz + out.vz;
+    sprite->angle = EMITTER_ANGLE ^ HALF_TURN;
     sprite->gravity = gravity;
-    sprite->position.vz = z;
     sprite->frame = g_WorldSpriteKinds[kind].frame;
     sprite->flat = g_WorldSpriteKinds[kind].flat;
     sprite->frameTime = g_WorldSpriteFrames[sprite->frame].time & ~FRAME_FIRST;
@@ -155,6 +169,47 @@ void WorldSpriteDraw(POLY_FT4* prim, WorldSpriteFrame* frame, SVECTOR* position,
     prim->r0 = prim->g0 = prim->b0 = sprite->brightness
 
 // Moves the sprites, changes their frames and collects the finished ones
+void WmDrawBillboardSprites(void) {
+    VECTOR camera;
+    SVECTOR position;
+    SVECTOR rotation;
+    MATRIX flat;
+    MATRIX facing;
+    MATRIX turned;
+    WorldSprite* sprite;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+
+    rotation.vx = 0;
+    rotation.vy = -WmGetRealCamRot();
+    rotation.vz = 0;
+    RotMatrixYXZ(&rotation, &turned);
+    rotation.vx = -WorldGetViewPitch();
+    RotMatrixYXZ(&rotation, &facing);
+    WorldGetCameraTarget(&camera);
+    for (sprite = g_WorldSprites; sprite != NULL; sprite = sprite->next) {
+        dx = sprite->position.vx - camera.vx;
+        dy = sprite->position.vy - g_WorldGroundHeight;
+        dz = sprite->position.vz - camera.vz;
+        if (dx > -DRAW_DISTANCE && dx < DRAW_DISTANCE && dz > -DRAW_DISTANCE && dz < DRAW_DISTANCE) {
+            position.vx = dx;
+            position.vy = dy - WmGetHorizonCurveDrop(dx, dz);
+            position.vz = dz;
+            if (sprite->flat) {
+                rotation.vx = rotation.vz = 0;
+                rotation.vy = sprite->angle;
+                RotMatrix(&rotation, &flat);
+                SetRotMatrix(&flat);
+            } else {
+                SetRotMatrix(&facing);
+            }
+            WorldSpriteDraw(&sprite->prims[WmGetCurrRenderBufferId()], &g_WorldSpriteFrames[sprite->frame], &position,
+                            sprite->flat);
+        }
+    }
+}
+
 void WorldSpritesUpdate(void) {
     WorldSprite* sprite;
     WorldSprite* previous;

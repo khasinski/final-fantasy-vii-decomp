@@ -41,6 +41,7 @@ typedef enum {
 #define MAX_STOLEN_MATERIA 48
 #define NOTIFICATION_TEXT_SIZE 80
 #define NUM_LIMIT_SLOTS 10
+#define NUM_ITEM_TABS 3
 
 // What the menu says when a limit manual is used.
 typedef enum {
@@ -70,11 +71,13 @@ extern u16 g_MenuLocationFlags;
 #define ITEM_PANEL_FRAMES 0
 #define ITEM_CELL(table) CURSOR_ROW(table)
 #define ITEM_CURSOR_X(table) 169
+#define ARRANGE_WIDTH 87
 #else
 #define ITEM_COLUMNS 2
 #define ITEM_CELL(table) CURSOR_CELL(table)
 #define ITEM_CURSOR_X(table) ((table).column * 166 + 3)
 #define ITEM_PANEL_FRAMES 10
+#define ARRANGE_WIDTH 55
 #define TAB_LABEL_SIZE 8
 #define TAB_WIDTH 56
 #define LIMIT_TEXT_SIZE 40
@@ -85,15 +88,7 @@ typedef s32 (*SortCmp)(s32 a, s32 b, u16** items);
 typedef void (*SortSwap)(s32 a, s32 b, u16** items);
 
 #ifdef ITEM_ONE_COLUMN
-extern u8 g_LimitManualText[25][LIMIT_TEXT_SIZE];
-extern u16 g_ItemNameSortKeys[320];
-extern u8 g_MateriaPriority[92];
-extern u8 g_CoinTextureTim[];
-extern u8 g_ItemMenuTabLabels[3][TAB_LABEL_SIZE];
-extern u8 g_ItemMenuArrangeLabels[][TAB_LABEL_SIZE];
-extern s32 g_ItemMenuFlag;
-extern MenuRect g_ItemMenuWindows[4];
-extern u8 g_LimitManualOwner[8];
+#include "../../../retail/itemmenu/messages.inc"
 #else
 // LimitManualText of each manual, then Cait Sith's answer
 u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
@@ -125,6 +120,22 @@ u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
 };
 // alphabetical order of the items
 u16 g_ItemNameSortKeys[320] = {
+#ifdef RETAIL_JP_INT
+    225, 178, 27, 25, 26, 32, 277, 205, 163, 68, 40, 21, 269, 86, 152, 191, 84, 121, 24, 296, 159, 231, 232, 67, 99,
+    72, 169, 94, 138, 247, 198, 54, 171, 286, 272, 273, 136, 137, 270, 267, 228, 192, 87, 181, 195, 154, 189, 125,
+    62, 48, 265, 146, 261, 199, 30, 172, 104, 98, 13, 100, 131, 245, 106, 288, 263, 74, 180, 143, 55, 59, 160, 187,
+    43, 243, 239, 120, 278, 124, 56, 234, 185, 276, 96, 285, 196, 109, 227, 148, 52, 200, 36, 90, 113, 49, 176, 97,
+    149, 242, 127, 158, 95, 110, 155, 0, 47, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310,
+    311, 312, 313, 314, 315, 316, 317, 318, 319, 182, 254, 175, 183, 35, 37, 79, 206, 284, 260, 71, 259, 7, 8, 275,
+    9, 289, 262, 253, 73, 135, 133, 167, 76, 264, 212, 46, 83, 38, 246, 91, 218, 53, 3, 60, 6, 174, 144, 238, 22,
+    140, 170, 132, 292, 31, 179, 240, 257, 252, 61, 107, 88, 4, 78, 244, 210, 130, 57, 129, 220, 122, 282, 44, 256,
+    217, 116, 214, 39, 18, 295, 203, 10, 215, 119, 123, 165, 226, 186, 102, 101, 82, 266, 166, 126, 223, 293, 194,
+    103, 202, 50, 34, 224, 77, 51, 153, 249, 114, 201, 274, 42, 209, 11, 75, 216, 291, 81, 236, 213, 108, 233, 89,
+    164, 115, 237, 70, 118, 279, 271, 19, 193, 190, 294, 64, 117, 177, 2, 156, 241, 219, 1, 145, 255, 45, 66, 65,
+    134, 80, 211, 283, 28, 17, 5, 58, 16, 23, 207, 20, 111, 112, 208, 290, 63, 161, 168, 258, 29, 250, 93, 85, 150,
+    188, 222, 15, 142, 151, 41, 147, 221, 139, 92, 229, 69, 184, 204, 105, 235, 33, 268, 281, 230, 287, 12, 157,
+    128, 14, 173, 248, 141, 280, 251, 162, 197,
+#else
     219, 172, 26, 24, 25, 31, 271, 199, 157, 66, 39, 20, 263, 84, 148, 185, 82, 117, 23, 290, 153, 225, 226, 65, 96,
     70, 163, 92, 134, 241, 192, 52, 165, 280, 266, 267, 132, 133, 264, 261, 222, 186, 85, 175, 189, 150, 183, 121,
     60, 46, 259, 142, 255, 193, 29, 166, 101, 95, 12, 97, 127, 239, 103, 282, 257, 72, 174, 139, 53, 57, 154, 181,
@@ -139,7 +150,9 @@ u16 g_ItemNameSortKeys[320] = {
     130, 78, 205, 277, 27, 16, 4, 56, 15, 22, 201, 19, 107, 108, 202, 284, 61, 155, 162, 252, 28, 244, 91, 83, 146,
     182, 216, 14, 138, 147, 40, 143, 215, 135, 90, 223, 67, 178, 198, 102, 229, 32, 262, 275, 224, 281, 11, 152, 124,
     13, 167, 242, 137, 274, 245, 156, 191,
+#endif
 };
+#endif
 u8 g_MateriaPriority[92] = {
     29, 30, 33, 34, 35, 69, 43, 36, 32, 38, 39, 40, 84, 42, 70, 71, 28, 4, 63, 85, 86, 65, 9, 31, 83, 78, 48, 50, 51,
     54, 56, 57, 59, 60, 61, 80, 15, 16, 5, 53, 62, 45, 58, 79, 72, 1, 2, 3, 89, 10, 11, 18, 12, 13, 14, 19, 20, 21,
@@ -149,12 +162,14 @@ u8 g_MateriaPriority[92] = {
 u8 g_CoinTextureTim[] = {
 #include "itemmenu/CoinTextureTim.inc"
 };
-u8 g_ItemMenuTabLabels[3][TAB_LABEL_SIZE] = {
+#ifdef ITEM_ONE_COLUMN
+#include "../../../retail/itemmenu/labels.inc"
+#else
+// the tabs, then the ways to arrange
+u8 g_ItemMenuLabels[][TAB_LABEL_SIZE] = {
     _S("つかう"),
     _S("せいとん"),
     _S("キーアイテム"),
-};
-u8 g_ItemMenuArrangeLabels[10][TAB_LABEL_SIZE] = {
     _S("じぶんで"),
     _S("フィールド"),
     _S("バトル"),
@@ -166,15 +181,15 @@ u8 g_ItemMenuArrangeLabels[10][TAB_LABEL_SIZE] = {
     _S(""),
     _S(""),
 };
+#endif
 s32 g_ItemMenuFlag = 0;
 MenuRect g_ItemMenuWindows[4] = {
     {0, 5, 364, 24},
     {0, 29, 364, 24},
     {0, 49, 364, 172},
-    {132, 17, 55, 106},
+    {132, 17, ARRANGE_WIDTH, 106},
 };
 u8 g_LimitManualOwner[8] = {0, 1, 2, 3, 4, 5, 7, 8}; // character by manual, ITEM_OMNISLASH first
-#endif
 s32 g_ItemMenuSwapStep;
 s32 g_ItemMenuSwapColumn;
 s32 g_ItemMenuSwapRow;
@@ -651,7 +666,7 @@ s32 ITEMMENU_Update(s32 frame) {
         SysMenuDrawCursor(g_ItemMenuWindows[3].x - 18, g_ItemMenuWindows[3].y + y4);
         for (i = 0; i < 8; i++) {
             s32 yy = ArrangeRowY(i);
-            DrawItemLabel(g_ItemMenuWindows[3].x + 8, g_ItemMenuWindows[3].y + yy, g_ItemMenuArrangeLabels[i],
+            DrawItemLabel(g_ItemMenuWindows[3].x + 8, g_ItemMenuWindows[3].y + yy, g_ItemMenuLabels[NUM_ITEM_TABS + i],
                           TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 256, 256);
@@ -687,7 +702,7 @@ s32 ITEMMENU_Update(s32 frame) {
     }
 #endif
     for (k = 0; k < 3; k++) {
-        DrawItemLabel(k * TAB_WIDTH + 34, 13, g_ItemMenuTabLabels[k], TEXT_WHITE);
+        DrawItemLabel(k * TAB_WIDTH + 34, 13, g_ItemMenuLabels[k], TEXT_WHITE);
     }
 #ifndef ITEM_ONE_COLUMN
     setRECT(&rect, 0, 0, 256, 256);

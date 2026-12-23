@@ -68,9 +68,9 @@ u16 SubMain(u8 mission) {
         AkaoExec();
     }
 
-    // Loads the level, puts everything in its place and starts the clock, before the first picture. The Japanese
-    // version matches only with the block as a loop that runs once: the end of a loop keeps the first test of
-    // g_SubRunning behind the last store.
+    // Loads the level, puts everything in its place and starts the clock, before the first picture.
+    // Runs once: in the Japanese version only the end of a loop keeps the first load of g_SubRunning behind the store
+    // of endLeft; inline functions, other forms of the main loop and a loop around the clock alone all differ.
     do {
         SubInitDraw();
         SubLoadLevel(g_SubMission);

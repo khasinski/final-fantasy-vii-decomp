@@ -56,8 +56,8 @@ void SnowSpawnIcicle(s16 section, SnowIcicleSpot* spot) {
         SnowPlaceInit(&g_SnowIcicleInit, section, (SnowSpot*)spot);
         g_SnowIcicleInit.param[0] = spot->large;
         g_SnowIcicleInit.model = spot->large ? 0xF1 : 0xF6;
-        g_SnowIcicleInit.ground = g_SnowIcicleInit.pos.y;
-        g_SnowIcicleInit.pos.y -= spot->height << 12;
+        g_SnowIcicleInit.pos.pad = g_SnowIcicleInit.pos.vy;
+        g_SnowIcicleInit.pos.vy -= spot->height << 12;
         SnowSpawnPropAs(section, &g_SnowIcicleInit, SNOW_PROP_ACTIVE);
     }
 }

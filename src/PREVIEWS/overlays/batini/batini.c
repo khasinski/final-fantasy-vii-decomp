@@ -8,10 +8,13 @@
 #define SCENE_PACK_SECTORS 4
 #define CD_SECTOR_SIZE 2048
 
+#ifdef RETAIL
+extern s32 g_FFTextNumberOffset;
+extern s32 g_FFTextLetterOffset;
+#endif
+
 // g_BattleStartFXFlags bits above the four statuses
 #define START_FX_HEAL 0x10
-
-#define SCENE_PARTY_FORWARD 0x3D6 // a pincer attack in which nobody of the party turns round
 
 static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void));
 static void BattleInitEnemyAI(void);
@@ -41,7 +44,7 @@ void BattleInitMain(s32 sceneID) {
     s32 i;
     s32 tableIndex;
     BattleUnit* unit;
-#ifdef BATTLE_INTERNATIONAL
+#ifdef RETAIL
     u8* offsets;
 #endif
 
@@ -53,8 +56,8 @@ void BattleInitMain(s32 sceneID) {
         SysInitPlayerStatFromMateria(i);
     }
     SysCalcTotalLureGilPreempVal();
-#ifdef BATTLE_INTERNATIONAL
-    offsets = SysGetKernBattleTextById(BATTLE_TEXT_OFFSET_ENTRY);
+#ifdef RETAIL
+    offsets = (u8*)SysGetKernBattleTextById(BATTLE_TEXT_OFFSET_ENTRY);
     g_FFTextNumberOffset = offsets[0];
     g_FFTextLetterOffset = offsets[1];
 #endif
@@ -736,8 +739,8 @@ static void BattleInitFormation(void) {
         sideMask = ~5;
     }
     message = battle_intro_messages[g_BattleWork.encounterType];
-#ifdef BATTLE_INTERNATIONAL
-    if (message != 0xFF && g_BattleState.sceneID != SCENE_PARTY_FORWARD) {
+#ifdef RETAIL
+    if (message != 0xFF && g_BattleState.sceneID != SCENE_RUBY_WEAPON) {
 #else
     if (message != 0xFF) {
 #endif
@@ -769,8 +772,8 @@ static void BattleInitFormation(void) {
             }
         }
         mask = zone[2] | (partyMask & 2);
-#ifdef BATTLE_INTERNATIONAL
-        if (g_BattleState.sceneID == SCENE_PARTY_FORWARD) {
+#ifdef RETAIL
+        if (g_BattleState.sceneID == SCENE_RUBY_WEAPON) {
             mask &= ~partyMask;
         }
 #endif
@@ -844,7 +847,6 @@ static void BattleInitItemList(void) {
             count = (u32)id >> 9;
             id &= 0x1FF;
 #ifdef RETAIL_JP
-            // Only the first Japanese release drops broken inventory slots.
             if (id >= INV_TYPE_ACCESSORY_END || count >= 100 || count == 0) {
                 SysSetEngineErrorCode(BATTLE_ERROR_INVENTORY);
                 Savemap.inventory[i] = 0xFFFF;

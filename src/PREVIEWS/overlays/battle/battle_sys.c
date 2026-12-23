@@ -23,6 +23,10 @@ void BattleMenuNop(void) {}
 
 static s32 BattleAbs32(s32 value) { return value < 0 ? -value : value; }
 
+#if defined(RETAIL) && !defined(RETAIL_JP_INT)
+void BattleEventLogUnused(void) {}
+#endif
+
 static void BattleEventLogClear(void) { g_BattleEventLogCount = 0; }
 
 static void BattleEventLogPush(s32 event) { g_BattleEventLog[g_BattleEventLogCount++] = event; }
@@ -152,6 +156,11 @@ void BattleInitDisplay(s32 w, s32 h, s32 screenZ, u8 r, u8 g, u8 b) {
     SetDefDrawEnv(&g_db[1].draw, 0, 240, w, h - BATTLE_MENU_HEIGHT);
     SetDefDispEnv(&g_db[0].disp, 0, 240, w, h);
     SetDefDispEnv(&g_db[1].disp, 0, 0, w, h);
+#if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) ||               \
+    defined(RETAIL_PAL_ES_REV1)
+    // the picture has 240 of the 288 lines of a PAL screen
+    g_db[0].disp.screen.y = g_db[1].disp.screen.y = 24;
+#endif
     g_db[0].draw.clip.y += 8;
     g_db[0].draw.clip.h -= 8;
     g_db[1].draw.clip.y += 8;

@@ -1,7 +1,9 @@
 #ifndef RETAIL_SNOW_MENU_H
 #define RETAIL_SNOW_MENU_H
 
+#define SNOW_SECOND_COURSE
 #include "menu_ids.h"
+#include "records.h"
 #include "../snobo/snow.h"
 #include "../snobo/prims.h"
 #include <libgte.h>
@@ -67,11 +69,6 @@ typedef struct {
 #define SNOW_BEST_LINE 4
 #define SNOW_GREY(level) ((level) | (((level) << 16) | ((level) << 8)))
 
-// The menus of the original read the times of records.h as plain words, and SnowScore line by line.
-extern u32 g_SnowBestTimes[];
-extern u8 g_SnowBestScores[];
-extern u32 g_SnowRecords[][SNOW_LINES];
-extern s16 g_SnowScore[];
 
 void SnowDrawPanel(SnowPanel* panel, s32 scale, u_long* ot);
 

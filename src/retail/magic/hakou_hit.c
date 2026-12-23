@@ -2,10 +2,6 @@
 #include "hakou.h"
 
 extern SVECTOR g_MagicHitPos;
-#ifndef RETAIL_JP
-// The only matched code that writes this flag in the later releases knows it by its address.
-#define g_BattleLimitSideTarget D_80163A98
-#endif
 extern u8 g_BattleLimitSideTarget; // the small waves of Blade Beam, which go on to the other enemies
 
 // The wave flies to the first target. There it breaks into puffs, or into streaks when small waves go on to the

@@ -1,28 +1,30 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-// NONMATCHING without fixed registers: SubSeaSplit, 1612 bytes, only in JP at 0xc434; the other 7 versions have the
-// three functions of sea_cut.c instead. No instruction differs, but only with part, x, y, z and color fixed to t2 and
-// t4 to t7. Without the five pins 178 lines differ (41 without the registers) and 4 bytes are too many (1616);
-// without one of them 26 to 85 lines differ.
+// NONMATCHING: SubSeaSplit, 1612 bytes, only in JP at 0xc434; the other 7 versions have the three functions of
+// sea_cut.c instead. This form has the right size and the same instructions in another order and other registers: 177
+// lines differ, 39 without the registers. It matches when five variables are tied to registers:
+//     register SeaPoint* part __asm__("$10");  register s32 x __asm__("$12");  and y, z, color in $13, $14, $15.
+// The original probably had such declarations, as SubRotPlayer of the later versions (t4 to t6) and aim.h need them.
 //
-// Why other types, helpers or orders of statements will hardly replace the pins, from the dumps of cc1 2.7.2 (-da):
-// - Local and global allocation give a variable the lowest register that is free during its life. A higher one needs
-//   something alive in each lower one, or a preference for it, which comes only from another real register. The .greg
-//   dumps list no reload that could have moved a variable, and no preference for t2 to t7.
-// - t3 is nowhere in the function, and t2 only from the first "part" on. So where the sums of the first block fill
-//   v0 to t1, x, y, z and color would begin at t2, and that is what the form without pins does (t2 to t5).
-// - During the life of part nothing is in a1 to a3 and t0 (the sums are stored before), so it would get a1.
+// What speaks for that, from the dumps of cc1 2.7.2 (-dr -dl -dg -dS) and the original code:
+// - The allocation takes the lowest register that is free during the life of a variable. Here whole gets t1 as in the
+//   original, x to color get t2 to t5 behind it, and part gets a1, which is free again when part is set.
+// - The original leaves t3 out: no instruction uses it, so no other variable can have been there.
 // - x / 2 has a variable of the compiler for x + (x >> 31). It lives in one block, so the local allocation places it
-//   before x, in v0 or v1. The original has it in the register of x: that was already a real one at that time.
-// With the pins, plain C gives all bytes: single sums or in pairs, x1 /= 2 or the division in the store.
+//   before x, in v0 or v1. With the pins it gets the register of x, as in the original.
+// - The stack frame has only the saved s0 and ra, so there is no structure or array on the stack.
 //
-// Tried without the pins, 90 forms of the first block one after the other (sums one by one, in pairs, through
-// variables for the loads, x1 += x; halves by /, /= or shifts; colours in one expression, in parts, by shifts; part
-// early or late): at best 171 lines, or 26 without the registers. With only x to color fixed and part set early, just
-// the register of part is wrong (a1). With part fixed and an empty asm that holds t3: 116. Before that: struct
-// assignments (v0, v1, a0), own variables for the loads, clobbers.
-// SubRotPlayer has t4 to t6 in the same way (41 lines without its pins). Its JP version needs none because the code is
-// another one: there t4 to t6 are only inside the asm macros, and all else is in v0 to t0.
+// Tried without the pins (lines that differ, bytes):
+// - part set first (this form), 177, 1612; part set late, 178, 1616; behind a loop that keeps the scheduler from
+//   moving it, 315: then part has t1, whole t2 and x to color t3 to t6. With a third pointer the same.
+// - The first block for each axis, 177; in loops, 219 (30 without the registers), and more variables leave v0 to t0.
+// - x to color with a scope of their own in the first block, 176; for each copy, 180; in reverse order, 178.
+// - Inline functions for the copies, 181, and for all corners, 319; assignment of structures, 178.
+// - Pairs of s32 in unions of 8 bytes, which begin at even registers and could explain t3: 255. They are written in
+//   halves, so they stay alive over the calls and go to s0 and s1. x, y and z in one structure: 325, on the stack.
+// - One pointer for whole and part, 212; SEA_WORK in place of work, 258; u32, 167 but 1568 bytes; s16, 274.
+// - cc1 2.6.3, 196; without -fforce-addr, 177; with -fforce-mem, 178.
+// - Before that 90 forms of the first block (sums, halves and colours in other orders and steps): at best 171.
 #include "../../../src/retail/submar/sea.h"
 
 #define WORD(value) (*(u32*)&(value))
@@ -118,11 +120,11 @@ static inline void DrawCorners(SeaWork* work) {
 // The corners of the four go one after the other behind those of the triangle, so the array is a stack.
 void SubSeaSplit(void) {
     SeaPoint* whole;
-    register SeaPoint* part __asm__("$10");
-    register s32 x __asm__("$12");
-    register s32 y __asm__("$13");
-    register s32 z __asm__("$14");
-    register s32 color __asm__("$15");
+    SeaPoint* part;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 color;
     s32 flag;
     s32 far;
     s32 z1;
@@ -192,6 +194,7 @@ void SubSeaSplit(void) {
         s32 z02;
         s32 first;
 
+        part = whole + 3;
         // Corner 0 with the middles of the sides 0-1 and 0-2.
         x = whole[0].x;
         y = whole[0].y;
@@ -227,7 +230,6 @@ void SubSeaSplit(void) {
         z = (z + RGB(whole[2], 2)) / 2;
         color |= z << 16;
         whole[5].color = color;
-        part = whole + 3;
         work->level++;
         work->corner = part;
         SubSeaSplit();

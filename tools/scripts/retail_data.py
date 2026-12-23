@@ -135,16 +135,22 @@ def infer_object(data, relocs, start, end, target, position):
     raise ValueError("different contents")
 
 
-def unique_position(data, relocs, start, end, target):
+def unique_position(data, relocs, start, end, target, sections):
+    """Offset of the only place with these contents. Pointers into placed sections count as contents."""
     pieces = []
     last = start
     if not any(data[start:end]):
         return None  # zeros fit any unused place
-    for off, *_ in sorted(relocs):
+    for off, name, value in sorted(relocs):
         if start <= off < end:
-            pieces += [re.escape(data[last:off]), b"...."]
+            pointer = b"...."
+            if name in sections:
+                addend = struct.unpack_from("<I", data, off)[0]
+                address = (sections[name] + addend + value) & 0xFFFFFFFF
+                pointer = re.escape(struct.pack("<I", address))
+            pieces += [re.escape(data[last:off]), pointer]
             last = off + 4
-    if end - start - 4 * (len(pieces) // 2) < 32:
+    if end - start - 4 * pieces.count(b"....") < 32:
         return None
     pieces.append(re.escape(data[last:end]))
     found = [
@@ -202,6 +208,11 @@ def find_data(obj, target, origin, unit, common, free, places, hint):
     text = {int(g["addresses"][".text"], 16) for g in unit_groups}
     for section, data, relocs, names, offsets in data_objects(obj):
         found = places[section]
+        # Sections of this file that have a single place so far
+        settled = {}
+        for group in groups:
+            settled.setdefault(group["section"], set()).add(int(group["address"], 16))
+        sections = {k: min(v) for k, v in settled.items() if len(v) == 1}
         placed = []
         for start, end in zip(offsets, [*offsets[1:], len(data)]):
             small = section == ".sdata"
@@ -210,7 +221,9 @@ def find_data(obj, target, origin, unit, common, free, places, hint):
             if small and len(bases) > 1:
                 continue
             if not bases:
-                position = unique_position(data, relocs, start, end, target)
+                position = unique_position(
+                    data, relocs, start, end, target, sections
+                )
                 bases = set() if position is None else {origin + position - start}
             for base in sorted(bases):
                 position = base + start - origin

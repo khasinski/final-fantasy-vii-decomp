@@ -12,7 +12,7 @@
 static inline void CondorPlayMusic(s32 index) {
     u32 offset;
 
-    offset = CondorAlign(((u32*)CONDOR_SOUNDS)[index]);
+    offset = CondorAlign(CONDOR_MUSIC_OFFSETS[index]);
     g_AkaoCmd.opcode = CONDOR_SOUND_MUSIC;
     g_CondorSoundParam1 = CONDOR_SOUNDS + offset;
 }
