@@ -3,7 +3,9 @@
 
 #define CONDOR_MAP_DEPTH 0xFFF // behind everything
 
-// Left: the original reads the camera a second time and masks it with -16.
+// Left: the original reads the camera a second time and masks it with -16. The compiler does both when the
+// variable of the camera is set more than once and a label with two jumps to it stands before the line of top,
+// so a condition was probably there whose result is never used. What it was is not known.
 // The picture of the map is 0x140 by 0x200 and has a texture page for each 0x100 of it. The page
 // has 256 lines, of which the last ones are used for other things.
 s32 CondorDrawMap(u_long* ot) {
@@ -23,13 +25,13 @@ s32 CondorDrawMap(u_long* ot) {
     s32 y;
 
     tile = g_CondorDrawBuf->tiles;
-    camY = g_CondorCamY;
-    camX = g_CondorCamX;
+    camY = g_CondorDrawnCamY;
+    camX = g_CondorDrawnCamX;
     mode = (camY >> 8) * 2;
     bottom = 0x100 - (camY & 0xF0);
     fineX = camX & 0xF;
     top = (s16)(camY & ~0xF);
-    fineY = g_CondorCamY & 0xF;
+    fineY = g_CondorDrawnCamY & 0xF;
     if (bottom >= 0xE0) {
         bottom = 0xE0;
     }
@@ -40,7 +42,7 @@ s32 CondorDrawMap(u_long* ot) {
             v = 0x1EF;
         }
         x = -fineX;
-        for (u = g_CondorCamX & 0xFF0; u < 0x100; u += 16) {
+        for (u = g_CondorDrawnCamX & 0xFF0; u < 0x100; u += 16) {
             tile->x0 = x;
             tile->u0 = u;
             tile->v0 = v;
@@ -56,8 +58,8 @@ s32 CondorDrawMap(u_long* ot) {
         if (row == 0x1F0) {
             v = 0x1EF;
         }
-        right = g_CondorCamX + 0x40;
-        x = 0x100 - g_CondorCamX;
+        right = g_CondorDrawnCamX + 0x40;
+        x = 0x100 - g_CondorDrawnCamX;
         for (u = 0; u < right; u += 16) {
             tile->x0 = x;
             tile->u0 = u;
@@ -74,13 +76,13 @@ s32 CondorDrawMap(u_long* ot) {
         if (bottom >= 0xE0) {
             bottom = 0xE0;
         }
-        for (row = 0, y = 0x100 - (g_CondorCamY & 0xFF); row < bottom; row += 16, y += 16) {
+        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < bottom; row += 16, y += 16) {
             v = row;
             if (row == 0x1F0) {
                 v = 0x1EF;
             }
             x = -fineX;
-            for (u = g_CondorCamX & 0xFF0; u < 0x100; u += 16) {
+            for (u = g_CondorDrawnCamX & 0xFF0; u < 0x100; u += 16) {
                 tile->x0 = x;
                 tile->u0 = u;
                 tile->v0 = v;
@@ -91,13 +93,13 @@ s32 CondorDrawMap(u_long* ot) {
             }
         }
         AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode++]);
-        for (row = 0, y = 0x100 - (g_CondorCamY & 0xFF); row < bottom; row += 16, y += 16) {
+        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < bottom; row += 16, y += 16) {
             v = row;
             if (row == 0x1F0) {
                 v = 0x1EF;
             }
-            right = g_CondorCamX + 0x40;
-            x = 0x100 - g_CondorCamX;
+            right = g_CondorDrawnCamX + 0x40;
+            x = 0x100 - g_CondorDrawnCamX;
             for (u = 0; u < right; u += 16) {
                 tile->x0 = x;
                 tile->u0 = u;
