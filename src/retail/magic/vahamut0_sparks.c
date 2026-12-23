@@ -61,22 +61,17 @@ void MagicSpawnSparks(void) {
     Vahamut0Effect* child;
     s32 budget;
     s32 angle;
-    s32 startFrame;
 
     if (!g_BattlePaused) {
         budget = 0x100;
-        // The mask changes nothing here, but the original register of the start frame depends on it.
-        startFrame = effect->frame & 0x7FFF;
-        budget += (budget * startFrame) & 0xFF;
+        budget += (budget * effect->frame) & 0xFF;
         while (budget >= 0x100) {
             child = NEW_PART(MagicUpdateSpark);
-            startFrame = (u16)effect->frame;
-            child->startFrame = startFrame;
-            child->pos.vy = 150;
+            child->startFrame = effect->frame;
             child->pos.vx = 0;
+            child->pos.vy = 150;
             child->pos.vz = -750;
-            child->rot.vy = 0;
-            child->rot.vx = 0;
+            child->rot.vx = child->rot.vy = 0;
             angle = (rand() & 0x7FF) + 0x400;
             angle += g_MagicSparkAngle;
             child->rot.vz = g_MagicSparkAngle = angle;
