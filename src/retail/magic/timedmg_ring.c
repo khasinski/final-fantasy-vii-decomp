@@ -13,6 +13,9 @@ extern TimeDmgRingEffect g_BattleEffectSlots[];
 extern TimeDmgSpriteDesc g_MagicRingDesc;
 extern MATRIX g_MagicRingMat;
 
+#define RING_SPRITES 16
+#define RING_RADIUS 1000
+
 // Sixteen sprites on a wavy ring that opens, turns about the target and flies apart.
 void MagicDrawClockRing(void) {
     TimeDmgRingEffect* effect = CURRENT_EFFECT;
@@ -28,15 +31,15 @@ void MagicDrawClockRing(void) {
     s32 flag;
     s32 i;
 
-    if (frame < 10) {
+    if (frame < CLOCK_OPEN_FRAMES) {
         g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b = (frame << 7) / 10;
-        radius = frame * 100;
-    } else if ((frame -= 10) < 25) {
+        radius = frame * (RING_RADIUS / CLOCK_OPEN_FRAMES);
+    } else if ((frame -= CLOCK_OPEN_FRAMES) < CLOCK_RUN_FRAMES) {
         g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b = 0x80;
-        radius = 1000;
-    } else if ((frame -= 25) < 10) {
+        radius = RING_RADIUS;
+    } else if ((frame -= CLOCK_RUN_FRAMES) < CLOCK_CLOSE_FRAMES) {
         g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b = -(frame << 7) / 10 + 0x80;
-        radius = frame * 400 + 1000;
+        radius = frame * 400 + RING_RADIUS;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -46,12 +49,12 @@ void MagicDrawClockRing(void) {
     rotation->t[0] = 0;
     rotation->t[1] = 0;
     rotation->t[2] = ReadGeomScreen() * 5;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < RING_SPRITES; i++) {
         SetRotMatrix(rotation);
         SetTransMatrix(rotation);
-        point->vx = (rsin(i * 0x100) * radius) >> 12;
+        point->vx = (rsin(i * (0x1000 / RING_SPRITES)) * radius) >> 12;
         point->vy = (rsin(i * 0x400) * radius) >> 15;
-        point->vz = (rcos(i * 0x100) * radius) >> 12;
+        point->vz = (rcos(i * (0x1000 / RING_SPRITES)) * radius) >> 12;
         RotTransPers(point, (u_long*)screen, &p, &flag);
         view->t[0] = (screen->vx - ox) + (g_MagicScreenPos.vx - ox) * 5;
         view->t[1] = (screen->vy - oy) + (g_MagicScreenPos.vy - oy) * 5;
@@ -61,7 +64,7 @@ void MagicDrawClockRing(void) {
         g_MagicPrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicRingDesc, &g_cDb->otFront[2], 0, g_MagicPrim);
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 35) {
+        if (effect->frame < CLOCK_OPEN_FRAMES + CLOCK_RUN_FRAMES) {
             effect->rot.vx += 0x10;
             effect->rot.vy += 0xC0;
             effect->rot.vz += 0x40;
