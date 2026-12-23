@@ -148,7 +148,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
         }
         CondorStandOn(unit);
     }
-    step = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
+    step = g_CondorScreenDist / g_CondorScaleDivisor;
     unit->view.vz = g_CondorScreenDist;
     unit->state = CONDOR_STANDS;
     unit->order = 0;

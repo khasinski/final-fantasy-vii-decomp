@@ -49,7 +49,7 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
         return 0;
     }
     if (dir == open) {
-        goto stuck; // the original jumps back; a second return 0 gives other code
+        goto stuck; // the original jumps back to the first return, which a second return 0 does not give
     }
     i = 1;
     switch (open) {

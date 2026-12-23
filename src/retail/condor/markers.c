@@ -63,13 +63,13 @@ void CondorPlaceArrows(void) {
             arrow = &g_CondorUnits[CONDOR_PATH_MARK];
             arrow->frame = 0;
             CondorBuildUnitMesh(arrow, 1);
-            g_CondorUnits[CONDOR_PATH_MARK].scale.vz = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
+            g_CondorUnits[CONDOR_PATH_MARK].scale.vz = g_CondorScreenDist / g_CondorScaleDivisor;
             break;
         case CONDOR_TRISTONER:
             arrow = &g_CondorUnits[CONDOR_PATH_MARK];
             arrow->frame = 0;
             CondorBuildUnitMesh(arrow, 1);
-            g_CondorUnits[CONDOR_PATH_MARK].scale.vz = g_CondorScreenDist / (u16)g_CondorScaleDivisor * 100 / 75;
+            g_CondorUnits[CONDOR_PATH_MARK].scale.vz = g_CondorScreenDist / g_CondorScaleDivisor * 100 / 75;
             break;
         case CONDOR_FIRE_CATAPULT:
         default:
@@ -93,9 +93,9 @@ void CondorPlaceArrows(void) {
             arrow->view.vx = unit->view.vx + g_CondorLineStepX;
             arrow->view.vy = unit->view.vy + g_CondorLineStepY - 40;
             if (unit->type == CONDOR_FIRE_CATAPULT) {
-                arrow->scale.vx = g_CondorScreenDist / (u16)g_CondorScaleDivisor * 2;
+                arrow->scale.vx = g_CondorScreenDist / g_CondorScaleDivisor * 2;
             } else {
-                arrow->scale.vx = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
+                arrow->scale.vx = g_CondorScreenDist / g_CondorScaleDivisor;
             }
         }
     }

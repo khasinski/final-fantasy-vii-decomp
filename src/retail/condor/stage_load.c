@@ -5,12 +5,12 @@
 
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
 
-// The original extends the sign by hand although the value has it already.
+// Extends the sign of a half-word by hand and moves it so that the map has no numbers below 0.
 static inline s32 CondorMapCoord(s16 v) {
     s32 w;
 
     if (v & 0x8000) {
-        w = (s16)v;
+        w = (s16)(v | 0xFFFF0000);
     } else {
         w = v;
     }
@@ -55,7 +55,8 @@ static inline s32 CondorMax3(s16 a, s16 b, s16 c) {
     return r;
 }
 
-// The box around a triangle on the map. The unused variables are in the original too.
+// The box around a triangle on the map. The original stores the zeros of the two short vectors and
+// never loads them; the other unused variables fill the room that its frame has around them.
 void CondorSetNavBounds(CondorNavTri* tri) {
     MATRIX unusedMatrix[2];
     VECTOR unusedVector;
@@ -267,7 +268,7 @@ s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY) {
 }
 
 s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
-    u32 unused[6];
+    TIM_IMAGE unused; // the frame of the original has room for one, as in CondorLoadTimImage
 
     CondorLoadFileLzs(1, 0x48000, (u_long*)CONDOR_FILE);
 

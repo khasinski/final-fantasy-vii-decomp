@@ -72,8 +72,8 @@ s32 CondorUpdateAllUnits(void) {
             } else if (g_CondorDyingIdx == i) {
                 if (unit->deadTimer != 0xFF) {
                     unit->deadTimer -= 2;
-                    if (unit->deadTimer == 0) {
-                        unit->deadTimer = 0; // it is already
+                    if (unit->deadTimer <= 0) {
+                        unit->deadTimer = 0;
                         unit->flags = 0;
                         g_CondorDyingIdx = -1;
                         g_CondorDyingActive = 0;

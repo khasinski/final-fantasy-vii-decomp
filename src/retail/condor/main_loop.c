@@ -225,7 +225,7 @@ void CondorInitBattle(void) {
     g_CondorUiState = CONDOR_UI_MAP;
     g_CondorBannerY = 96;
     g_CondorSubMode = CONDOR_MODE_INTRO;
-    scale = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
+    scale = g_CondorScreenDist / g_CondorScaleDivisor;
     g_CondorViewScale.vx = scale;
     g_CondorViewScale.vy = scale;
     g_CondorViewScale.vz = scale;
