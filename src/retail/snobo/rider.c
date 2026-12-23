@@ -114,7 +114,7 @@ s16 g_SnowShadowHeights[SNOW_STATE_COUNT] = {
 
 void SnowUpdateSlideSfx(SnowRider* rider);
 void SnowDrawRiderModel(MATRIX* matrix, MATRIX* camera);
-void SnowDrawPlayerShadow(SnowRiderWork* work);
+void SnowDrawPlayerShadow(SnowWork* work);
 
 #if defined(SNOW_SECOND_COURSE) && defined(RETAIL_JP)
 // Lets the script of the rider go on where it waits for a trigger.
@@ -124,7 +124,7 @@ void SnowPullTrigger(s32 trigger) {
 #endif
 
 // Runs the state of the rider for a frame and draws the model.
-void SnowDrawRider(SVECTOR* position, SnowRiderWork* work, s32 update, s32 shadow) {
+void SnowDrawRider(SVECTOR* position, SnowWork* work, s32 update, s32 shadow) {
     s32 init;
     s32 i;
 
@@ -154,8 +154,8 @@ void SnowDrawRider(SVECTOR* position, SnowRiderWork* work, s32 update, s32 shado
         SnowUpdateSlideSfx(&g_SnowRider);
     }
     RotMatrixYXZ(&g_SnowRider.tilt, &work->matrix);
-    SnowYawMatrix(g_SnowRider.heading, &work->yaw);
-    MulMatrix0(&work->matrix, &work->yaw, &work->matrix);
+    SnowYawMatrix(g_SnowRider.heading, &work->matrix2);
+    MulMatrix0(&work->matrix, &work->matrix2, &work->matrix);
     MulMatrix0(&work->matrix, &g_SnowModelMatrix, &g_SnowRider.matrix);
     g_SnowRider.matrix.t[0] = position->vx;
     g_SnowRider.matrix.t[1] = position->vy;
@@ -167,7 +167,7 @@ void SnowDrawRider(SVECTOR* position, SnowRiderWork* work, s32 update, s32 shado
 }
 
 // Shows a shadow on the ground while the rider is high above it.
-void SnowDrawPlayerShadow(SnowRiderWork* work) {
+void SnowDrawPlayerShadow(SnowWork* work) {
     s16 h;
     s16 minH;
     SnowTmdQueueItem* item;

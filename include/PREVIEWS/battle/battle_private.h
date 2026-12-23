@@ -968,6 +968,7 @@ extern u8 g_BattleCastPillarScript[];
 extern u8 g_BattleSummonPillarScript[];
 extern u8 g_BattleSkillPillarScript[];
 extern u8 g_BattleEffectWaitScript[];
+extern s32 g_BattleMimedActionsLeft; // the turn ends after the last of them
 extern u8 g_BattleEscapeSoundPlayed;
 extern short g_BattleHopHeights[9][8]; // height change of each frame of a hop
 extern Yamada g_BattleMagicFiles[];    // MAGIC/*.BIN
@@ -975,13 +976,13 @@ extern s16 g_BattleItemFileIds[70];
 extern s16 g_BattleMagicFileIds[54];
 extern s16 g_BattleEnemySkillFileIds[24];
 extern s16 g_BattleSummonFileIds[18];
-extern s16 g_BattleEnemyAttackFileIds[150];
+extern s16 g_BattleEnemyAttackFileIds[];
 extern s16 g_BattleLimitFileIds[80];
 extern s16 g_BattleThrowFileIds[128];
 extern MagicEntry g_BattleItemEntries[70];
 extern MagicEntry g_BattleMagicEntries[54];
 extern MagicEntry g_BattleEnemySkillEntries[24];
-extern MagicEntry g_BattleEnemyAttackEntries[149];
+extern MagicEntry g_BattleEnemyAttackEntries[];
 extern MagicEntryResult g_BattleLimitEntries[80];
 extern MagicEntry g_BattleThrowEntries[127];
 extern BattleImageQueueEntry* g_BattleImageQueueEnd;
@@ -1730,7 +1731,11 @@ typedef struct {
 extern BattleCameraFile g_BattleCameraFile;
 
 // Values of g_BattleCameraFocusSlot besides an actor slot
+#ifdef RETAIL_JP
+#define CAM_FOCUS_ALL_TARGETS 0xFF
+#else
 #define CAM_FOCUS_ALL_TARGETS 15
+#endif
 
 extern s32 g_BattleCursorModel[];
 extern u8 g_BattleCameraTargetOnGround;
@@ -1837,6 +1842,7 @@ typedef struct {
     s16 frames;
     s16 distance;
     u8 slot;
+    u8 color; // retail only: index into the clut of the unit
     SVECTOR pos;
 } AnimScriptWork;
 

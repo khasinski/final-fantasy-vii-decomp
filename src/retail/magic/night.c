@@ -22,8 +22,6 @@ void MagicDrawSoul(void) {
     VECTOR axis;
     MagicTrail* trail = &g_MagicTrails[effect->duration];
     SVECTOR* points = g_MagicTrailPoints[effect->duration];
-    SVECTOR* last;
-    SVECTOR* previous;
     ModelRenderDesc* desc;
     s32 size; // or an index
     u8 level;
@@ -58,25 +56,22 @@ void MagicDrawSoul(void) {
         }
         return;
     }
-    // Integer sums: &points[n] adds the operands the other way round.
     n = trail->last;
     size = trail->previous;
-    last = (SVECTOR*)(n * sizeof(SVECTOR) + (s32)points);
-    previous = (SVECTOR*)(size * sizeof(SVECTOR) + (s32)points);
-    flat.vx = last->vx - previous->vx;
+    flat.vx = points[n].vx - points[size].vx;
     flat.vy = 0;
-    flat.vz = last->vz - previous->vz;
+    flat.vz = points[n].vz - points[size].vz;
     VectorNormal(&flat, &flat);
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &flat, &axis), &matrix, &axis);
-    axis.vx = last->vx - previous->vx;
-    axis.vy = last->vy - previous->vy;
-    axis.vz = last->vz - previous->vz;
+    axis.vx = points[n].vx - points[size].vx;
+    axis.vy = points[n].vy - points[size].vy;
+    axis.vz = points[n].vz - points[size].vz;
     VectorNormal(&axis, &axis);
     MagicRotateAboutAxis(MagicGetRotationAxis(&flat, &axis, &axis), &turn, &axis);
     MulMatrix2(&turn, &matrix);
-    matrix.t[0] = last->vx;
-    matrix.t[1] = last->vy;
-    matrix.t[2] = last->vz;
+    matrix.t[0] = points[n].vx;
+    matrix.t[1] = points[n].vy;
+    matrix.t[2] = points[n].vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);

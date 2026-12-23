@@ -86,10 +86,7 @@ typedef struct {
     /* 0x1C */ s32 surface;
     /* 0x20 */ s32 pad20;
     /* 0x24 */ VECTOR position;
-    /* 0x34 */ s32 velocityX;
-    /* 0x38 */ s32 velocityY;
-    /* 0x3C */ s32 velocityZ;
-    /* 0x40 */ s32 gravity; // added to the velocity; after a landing how hard it was
+    /* 0x34 */ VECTOR velocity; // see SNOW_RIDER_GRAVITY
     /* 0x44 */ VECTOR direction;
     /* 0x54 */ u8 pad54[8];
     /* 0x5C */ SVECTOR targetTilt;
@@ -103,6 +100,9 @@ typedef struct {
     /* 0x92 */ s16 pad92[3];
     /* 0x98 */ MATRIX matrix;
 } SnowRider;
+
+// What the fall gains in every frame, in the spare word of the velocity.
+#define SNOW_RIDER_GRAVITY(rider) ((rider)->velocity.pad)
 
 typedef struct {
     s32 x, y, z;
@@ -153,6 +153,21 @@ typedef struct {
 #define SNOW_SCRATCH ((void*)0x1F800000)
 #define SNOW_SCRATCH_STACK 0x1F8003FC
 
+// The beginning of the scratchpad while the rider, the camera, the snow and the ghost are worked out.
+typedef struct {
+    /* 0x00 */ union {
+        s32 value;
+        DVECTOR screen;
+    } words[2];
+    /* 0x08 */ u8 pad08[8];
+    /* 0x10 */ SVECTOR local;
+    /* 0x18 */ u8 pad18[8];
+    /* 0x20 */ VECTOR vector;
+    /* 0x30 */ u8 pad30[0x10];
+    /* 0x40 */ MATRIX matrix;
+    /* 0x60 */ MATRIX matrix2;
+} SnowWork;
+
 // Where the music and the sound of the wind are loaded.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_SOUND_BUFFER 0x801F8000
@@ -196,9 +211,26 @@ typedef struct {
 
 typedef s32 (*SnowCurve)(s32 progress);
 
-extern s32 g_SnowPose[];
-extern s32 g_SnowPoseFrom[];
-extern s32 g_SnowPoseTo[];
+#ifdef SNOW_VARIABLE_POSE
+#define SNOW_POSE_WORDS 32 // room for the largest skeleton
+#else
+#define SNOW_POSE_WORDS 29
+#endif
+
+typedef struct {
+    s16 x, y, z;
+} SnowAngles;
+
+// The angles of the bones. A pose is copied by words and mixed by half-words.
+typedef union {
+    s32 words[SNOW_POSE_WORDS];
+    s16 values[SNOW_POSE_WORDS * 2];
+    SnowAngles bones[SNOW_POSE_WORDS * 2 / 3];
+} SnowPose;
+
+extern SnowPose g_SnowPose;
+extern SnowPose g_SnowPoseFrom;
+extern SnowPose g_SnowPoseTo;
 extern SVECTOR g_SnowOffset;
 extern SVECTOR g_SnowOffsetFrom;
 extern SVECTOR g_SnowOffsetTo;
@@ -227,6 +259,7 @@ extern s16 g_SnowPaused;
 extern s16 g_SnowCrashCount;
 extern s16 g_SnowHitSection; // where a prop was hit last
 extern s16 g_SnowTrackYaw;
+extern SnowPoint g_SnowSectionOrigins[]; // of the segments of all courses
 extern SnowPoint g_SnowCamPos; // the origin of the current segment
 extern MATRIX g_SnowCamMat;
 extern u32 g_SnowButtons;

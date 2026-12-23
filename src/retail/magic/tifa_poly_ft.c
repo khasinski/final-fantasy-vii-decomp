@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
+#include "model_prims.h"
 #include "spad_stack.h"
 #include "gte_far_color.h"
 
@@ -94,7 +95,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
     for (i = 0; i < count; i++, face++) {
         gte_ldv3(vertices + face->v0, vertices + face->v1, vertices + face->v2);
         gte_rtpt();
-        ctx->origin = *(SVECTOR*)(vertices + face->v3);
+        ctx->origin = *MODEL_VERTEX(vertices, face->v3);
         setlen(prim, 9);
         *(u32*)&prim->u1 = face->uv1 | ctx->tpageFlags;
         *(u32*)&prim->u0 = face->uvClut;
@@ -132,7 +133,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
 }
 
 void* MagicDrawTexturedModel(TifaDrawCtx* ctx, s32 depthCue) {
-    u8* verts = (u8*)(ctx->model + 1);
+    u8* verts = MODEL_POOL(ctx->model);
     s32* list = (s32*)(verts + ctx->model[0]);
 
     ctx->tpageFlags = list[0] & 0xFFFF0000;

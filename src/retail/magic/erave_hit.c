@@ -38,7 +38,6 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicDrawSpray(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
     MagicSpray* sprays = g_MagicSprays[effect->u.attack.target];
-    MagicSpray* spray;
     s32 angle;
     s32 speed;
     s32 size;
@@ -83,30 +82,29 @@ void MagicDrawSpray(void) {
             if (j >= SPRAY_LENGTH) {
                 break;
             }
-            spray = (MagicSpray*)(j * sizeof(MagicSpray) + (s32)sprays);
-            spray->active = 1;
-            spray->frame = 0;
-            spray->pos.vx = effect->pos.vx + rand() % 200 - 100;
-            spray->pos.vy = effect->pos.vy + rand() % 200 - 100;
-            spray->pos.vz = effect->pos.vz + rand() % 200 - 100;
+            sprays[j].active = 1;
+            sprays[j].frame = 0;
+            sprays[j].pos.vx = effect->pos.vx + rand() % 200 - 100;
+            sprays[j].pos.vy = effect->pos.vy + rand() % 200 - 100;
+            sprays[j].pos.vz = effect->pos.vz + rand() % 200 - 100;
             if (effect->u.attack.hit > 0) {
                 angle = rand() % 0x1000;
                 speed = rand() % 190 + 140;
-                spray->velocity.vx = -((rsin(angle) * speed) >> 12);
-                spray->velocity.vy = -(rand() % 270 + 120);
-                spray->velocity.vz = (rcos(angle) * speed) >> 12;
-                spray->velocity.pad = rand() % 20 + 16;
+                sprays[j].velocity.vx = -((rsin(angle) * speed) >> 12);
+                sprays[j].velocity.vy = -(rand() % 270 + 120);
+                sprays[j].velocity.vz = (rcos(angle) * speed) >> 12;
+                sprays[j].velocity.pad = rand() % 20 + 16;
                 angle = rand() % 0x900 + 0x600 - effect->frame * 0x200;
-                spray->size = (size * angle) >> 12;
+                sprays[j].size = (size * angle) >> 12;
             } else {
                 angle = rand() % 0x1000;
                 speed = rand() % 90 + 70;
-                spray->velocity.vx = -((rsin(angle) * speed) >> 12);
-                spray->velocity.vy = -(rand() % 140 + 60);
-                spray->velocity.vz = (rcos(angle) * speed) >> 12;
-                spray->velocity.pad = rand() % 10 + 8;
+                sprays[j].velocity.vx = -((rsin(angle) * speed) >> 12);
+                sprays[j].velocity.vy = -(rand() % 140 + 60);
+                sprays[j].velocity.vz = (rcos(angle) * speed) >> 12;
+                sprays[j].velocity.pad = rand() % 10 + 8;
                 angle = rand() % 0x700 + 0x400 - effect->frame * 0x180;
-                spray->size = (size * angle) >> 12;
+                sprays[j].size = (size * angle) >> 12;
             }
         }
     }

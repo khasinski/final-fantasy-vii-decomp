@@ -22,7 +22,7 @@ typedef struct WorldSprite {
 typedef struct {
     u8 frame;
     u8 flat;
-    u8 unk2[2];
+    u16 unused; // always 0
 } WorldSpriteKind;
 
 typedef struct {
@@ -34,18 +34,14 @@ typedef struct {
     u8 v0;
     u8 u1;
     u8 v1;
-    u16 clut;
-    u16 unkA;
+    s32 clut;
 } WorldSpriteFrame; // size: 0xC
 
-typedef struct {
-    /* 0x00 */ VECTOR position;
-    /* 0x10 */ SVECTOR speed;
-    /* 0x18 */ SVECTOR offset;
-    /* 0x20 */ u16 angle;
-} WorldEmitter;
-
-#define EMITTER ((WorldEmitter*)0x1F800000)
+// Where the next sprite starts, in the scratchpad
+#define EMITTER_POSITION ((VECTOR*)0x1F800000)
+#define EMITTER_SPEED ((SVECTOR*)0x1F800010)
+#define EMITTER_OFFSET ((SVECTOR*)0x1F800018)
+#define EMITTER_ANGLE (*(u16*)0x1F800020)
 
 enum { FRAME_FIRST = 0x80 };
 enum {
@@ -58,6 +54,17 @@ enum {
     FRAME_KIND = 0x1C
 };
 
+typedef struct {
+    s8 model; // which it follows
+    s8 effect;
+    s8 interval; // 0 when it is off
+    s8 timer;
+} WorldSmoke;
+
+#define NUM_SPRITES 32
+
+extern WorldSprite g_WorldSpritePool[NUM_SPRITES];
+extern WorldSmoke g_WorldSmoke[2];
 extern WorldSprite* g_WorldFreeSprites;
 extern WorldSprite* g_WorldSprites;
 extern WorldSprite* g_WorldFinishedSprites;

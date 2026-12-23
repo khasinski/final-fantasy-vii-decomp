@@ -24,7 +24,7 @@ extern Vahamut2GroundWork* g_MagicGroundWork;
 // Makes a piece of every face of the ground.
 void MagicBreakGround(void) {
     Vahamut2GroundPiece* piece = g_MagicGroundPieces;
-    u8* pool = (u8*)(g_MagicGroundModel + 1);
+    u8* pool = MODEL_POOL(g_MagicGroundModel);
     ModelFacePtr face;
     SVECTOR* v0;
     SVECTOR* v1;

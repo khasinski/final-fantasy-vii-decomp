@@ -154,7 +154,7 @@ static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
 }
 
 void* MagicAddShards(GroundWork* work, s32 frame) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
     work->tpage = *(u32*)list & 0xFFFF0000;

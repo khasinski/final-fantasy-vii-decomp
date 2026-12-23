@@ -30,7 +30,7 @@ void MagicDrawSmoke(void) {
 
 // Sets a random point on the rim of the ground.
 void MagicSetRimPoint(SVECTOR* pos) {
-    u8* pool = (u8*)(g_MagicGroundModel + 1);
+    u8* pool = MODEL_POOL(g_MagicGroundModel);
     SVECTOR* from;
     SVECTOR* to;
     s32 t;

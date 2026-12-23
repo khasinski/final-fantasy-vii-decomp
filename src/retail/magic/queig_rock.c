@@ -103,7 +103,7 @@ static ModelFaceG3* BreakFacesFT4(RockWork* work, u8* pool, u16* list) {
 // The pieces start where the vertices of `ot`, the shape the rock ends up in, are.
 void MagicBreakRock(RockWork* work) {
     u8* pool = (u8*)work->ot;
-    void* list = (u8*)(work->model + 1) + *work->model;
+    void* list = MODEL_POOL(work->model) + *work->model;
 
     work->faces = 0;
     SetSpadStack(SPAD_STACK);
@@ -315,7 +315,7 @@ static ModelFaceG3* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame)
 }
 
 void* MagicAddRock(RockWork* work, s32 frame) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
     work->tpage = *(u32*)list & 0xFFFF0000;

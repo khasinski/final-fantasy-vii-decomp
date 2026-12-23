@@ -14,12 +14,19 @@
 #define SNOW_MODEL_BUFFER 0x80180000
 #endif
 
+// In the file an offset from the table of objects, a pointer after SnowRelocateTmd.
+typedef union {
+    u32 offset;
+    SVECTOR* vectors;
+    void* prims;
+} SnowTmdLink;
+
 typedef struct {
-    /* 0x00 */ SVECTOR* verts;
+    /* 0x00 */ SnowTmdLink verts;
     /* 0x04 */ s32 nVerts;
-    /* 0x08 */ void* norms;
+    /* 0x08 */ SnowTmdLink norms;
     /* 0x0C */ s32 nNorms;
-    /* 0x10 */ void* prims;
+    /* 0x10 */ SnowTmdLink prims;
     /* 0x14 */ s32 nPrims;
     /* 0x18 */ s32 scale;
 } SnowTmdObj;
