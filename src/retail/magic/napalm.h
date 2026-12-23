@@ -22,7 +22,7 @@ typedef struct {
 // Types of puffs: their pictures and sizes. napalm has only the first two.
 enum {
     PUFF_LAUNCH, // flies apart where the missile starts
-    PUFF_SPARK,  // stays behind a falling spark
+    PUFF_SPARK,  // stays behind a spark
     PUFF_DUST,   // the dust of the wave; MagicDrawDust draws it, but does not read the type
     PUFF_TRAIL   // stays behind the missile
 };
