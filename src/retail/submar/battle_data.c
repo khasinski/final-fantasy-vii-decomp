@@ -28,5 +28,12 @@ SubRadar g_SubRadar = {0};
 s32 g_SubLampFrame = 0;
 s32 g_SubRightSignalFrame = 0;
 s32 g_SubLeftSignalFrame = 0;
-// startX, startY, startSize, growth, speedX, angleX, speedY
-SubShake g_SubShake = {0, 1024, 1000, 512, -128, 1651, 0, 1571, 0, 0, 0, 0};
+SubShake g_SubShake = {
+    0,          // request
+    1024, 1000, // startX, startY
+    512,        // startSize
+    -128,       // growth
+    1651, 0,    // speedX, angleX
+    1571, 0,    // speedY, angleY
+    0, 0, 0,    // size, x, y
+};

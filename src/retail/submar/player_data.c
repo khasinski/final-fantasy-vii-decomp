@@ -66,13 +66,16 @@ SubPlayer g_SubPlayer = {
     {0, 0, 0, 0},             // tubes
 };
 
-// The colours of a torpedo by its state, as BGR: running, straight on, spent, hit and grounded. Only the first of each
-// four is used, for the front of the trail.
+// The colours of a torpedo by its state, as BGR. Only the first of each four is used, for the front of the trail.
 #define HEAD(front, middle, back) front, middle, middle, back
 u32 g_SubTrailHeads[20] = {
-    HEAD(0xC0C0C0, 0x606060, 0x202020), HEAD(0x008080, 0x004040, 0x002020), HEAD(0xFF0000, 0x800000, 0x200000),
-    HEAD(0x0000FF, 0x000080, 0x000020), HEAD(0x00A000, 0x005000, 0x002800),
+    HEAD(0xC0C0C0, 0x606060, 0x202020), // running
+    HEAD(0x008080, 0x004040, 0x002020), // straight on
+    HEAD(0xFF0000, 0x800000, 0x200000), // spent
+    HEAD(0x0000FF, 0x000080, 0x000020), // hit
+    HEAD(0x00A000, 0x005000, 0x002800), // grounded
 };
+// The trail behind it from the front to the end.
 u32 g_SubTrailShades[SUB_TRAIL_POINTS + 1] = {0xC0C0C0, 0x006060, 0x004040, 0x002020, 0x001010, 0x000000};
 
 s32 g_SubMisses = 0;
