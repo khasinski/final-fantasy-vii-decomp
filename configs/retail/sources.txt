@@ -206,6 +206,12 @@ src/retail/main/kernel.c
 src/retail/main/kernel_jp.c
 src/retail/main/magicsort.c
 src/retail/main/magicsort_jp.c
+src/retail/field/field_main.c
+src/retail/field/field_loop.c
+src/retail/field/field_bg.c
+src/retail/field/field_bg_drawenv.c
+src/retail/field/field_rain.c
+src/retail/field/field_arrow.c
 src/retail/main/main.c
 src/retail/main/file_lba.c
 src/retail/main/image.c
