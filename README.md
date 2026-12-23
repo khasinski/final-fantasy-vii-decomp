@@ -194,7 +194,8 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    before relocation. An effect only matches as a complete file.
 3. Read the lines `Contradiction in the names`: the bytes are equal, but the code uses a name for another address than
    that of its function. `.venv/bin/python tools/scripts/check_retail_names.py` compares the names with the symbols of
-   the reference checkout.
+   the reference checkout. `.venv/bin/python tools/scripts/check_data_names.py` looks at the names in tables of
+   pointers, whose bytes are equal whatever the targets are called.
 4. After review, copy the candidate to `configs/retail/USA.json`. The two Spanish profiles use `PAL_ES.json`. Run
    `make VERSION=USA verify` for a fresh build with the saved addresses. Repeat for each affected release. Use
    `report` to update the site from verified outputs.
