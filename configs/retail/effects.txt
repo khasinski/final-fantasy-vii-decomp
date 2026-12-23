@@ -191,7 +191,7 @@ queig dispatch select queig_rock queig_dust queig
 queik dispatch select queik queik_start
 queir dispatch select queir_ground queir
 raise select raise
-rakuseki dispatch flip impact_1800 rakuseki_view rakuseki rakuseki_rocks
+rakuseki dispatch flip impact_1800 rakuseki rakuseki_piece rakuseki_rocks rakuseki_view
 ranto dispatch_data flip_8000 ranto
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow
 reazer dispatch geometry select reazer_line reazer_blast reazer_beam_poly reazer_start

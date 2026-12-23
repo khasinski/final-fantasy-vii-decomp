@@ -1,26 +1,26 @@
 //! PSYQ=3.3 CC1=2.6.3
-// rakuseki 0x520: one register copy of the frame is missing.
 #include "rakuseki.h"
 
 #define PIECE_FRAMES 20
+#define FADE_START 12
 
 extern VECTOR g_MagicPieceScale;
 extern ModelRenderDesc g_MagicPiece;
 extern s32* g_MagicPieceModels[4];
 extern SpriteRenderDesc g_MagicShadow;
 
+// A quarter of the boulder bounces on the ground above its shadow and fades away.
 void MagicDrawPiece(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
     MATRIX unused;
     SVECTOR rotation;
     SVECTOR ground;
-    SVECTOR unused2;
     s16 level = 8;
     s32 height;
     s32 depth;
 
-    if (effect->frame >= 12) {
+    if (effect->frame >= FADE_START) {
         level = PIECE_FRAMES - effect->frame;
     }
     rotation.vx = rotation.vy = 0;
@@ -54,6 +54,9 @@ void MagicDrawPiece(void) {
             effect->velocity.vy = -effect->velocity.vy;
         }
         effect->angle += effect->spin;
+        if (effect->frame >= FADE_START) {
+            level--; // without effect: every frame sets it anew
+        }
         if (++effect->frame == PIECE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
