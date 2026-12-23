@@ -44,7 +44,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `aeroga_wind`, `atomic_light`, `awa_stream`, `berserk_sprites`, `bioga1_dome`,
   `daisenp_wind`, `debucho_ring`, `dive_attack`, `gaisei_find_vertices`,
   `gaishu_glow`, `graviga1_streak`, `h_blow_smoke`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
-  `ito_lines`, `kona_ring`, `mizufuki_drop`, `mod_puffs`, `model_prims_mirror`,
+  `ito_lines`, `kona_ring`, `mizufuki_drop`, `mod_puffs`,
   `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
   `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
   `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
@@ -52,7 +52,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `titan_aim_stones` has the operands of an addition the other way round. `satan_seek` stores the distance two
   instructions too late: the original starts a new basic block right after that store. A loop there that never runs
   gives the exact bytes, but what really stood there is not known. `phoenix_sequence` keeps an address in a register that the
-  original loads again. `deadsef_prims` moves a constant out of a loop. `titan_lift` is further away. `vahamut_blasts` tests its budget once more in the original.
+  original loads again. `titan_lift` is further away. `vahamut_blasts` tests its budget once more in the original.
 - Symbols of MAGIC that no unit outside of it names, so functions that use them cannot be listed: 0x8003BADC
   (`RotTransSV`), 0x8003BD1C (`RotAverage3`), 0x8003A28C (`gteMIMefunc`), 0x8003A3AC, 0x8003AD14, 0x8003B64C,
   0x8003B710, 0x8003B91C, 0x80044978, 0x800449FC, 0x800467D0, 0x8004680C, 0x80046A80, 0x800B8E48

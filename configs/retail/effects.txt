@@ -43,7 +43,7 @@ cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray 
 daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse jammer_chip jammer_puff daionpa daionpa_wave
 daisenp select daisenp daisenp_start daisenp_wind
-deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_rays deadsef_sequence deadsef_split
+deadsef anchor camera deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_prims deadsef_rays deadsef_sequence deadsef_split dispatch duration ease_zero script_deadsef
 death dispatch_data geometry select death_ribbon death_blade death death_fan death_trail
 debaria select debaria_model dispatch debaria
 debucho camera dispatch_data duration script_alex sprite debucho debucho_start debucho_ring
@@ -230,7 +230,7 @@ southern cross_south dispatch flip sequence_south
 spade1 card card_begin card_motion dispatch geometry select spade1_trigger
 spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle spade2_heal
 spark select dispatch_null geometry spark_flash spark spark_thread
-sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape render_target_35
+sting anchor36 camera dispatch_pair duration ease_zero model_prims model_prims_ground model_prims_mirror render_target_35 script_antlion shake sprite sting_jump sting_shape sting_swirl
 stop clock_face clock_hand clock_rim clock_start dispatch select stop_start
 sumi flip sumi sumi_start
 suna flip sequence_suna suna_cone suna_pollen beam_spark suna_start
