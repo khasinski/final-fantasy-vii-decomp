@@ -25,9 +25,9 @@ void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 void MagicDrawBlast(void);
 void MagicDrawWhirl(void);
-void MagicDrawMuzzle(void);
+void MagicDrawFlash(void);
 void MagicDrawBeam(void);
-void MagicDrawShot(void);
+void MagicDrawBeamHead(void);
 void MagicDrawDebris(void);
 void MagicDrawImpact(void);
 
@@ -43,7 +43,7 @@ void MagicUpdateEnergy(void) {
         return;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
@@ -59,7 +59,7 @@ void MagicUpdateEnergy(void) {
         length = SquareRoot0(distance.vx * distance.vx + distance.vy * distance.vy + distance.vz * distance.vz);
         child->length = length * 0x1200 / 3000;
         child->phase = 0;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShot)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeamHead)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;

@@ -20,7 +20,7 @@ extern MagicBoltEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicSpark;
 extern VECTOR g_MagicSparkScale;
 extern u_long* g_MagicSparkModels[4];
-extern MATRIX g_MagicPathMatrix;
+extern MATRIX g_MagicBeamBasis;
 extern CVECTOR g_BattleStageFarColor;
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
@@ -28,7 +28,7 @@ void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MagicDrawFlash(void);
 void MagicDrawBall(void);
 void MagicDrawBolt(void);
-void MagicDrawHead(void);
+void MagicDrawBeamHead(void);
 void MagicDrawImpact(void);
 
 void MagicDrawSpark(void) {
@@ -37,7 +37,7 @@ void MagicDrawSpark(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&effect->velocity, &matrix);
-    MulMatrix0(&g_MagicPathMatrix, &matrix, &matrix);
+    MulMatrix0(&g_MagicBeamBasis, &matrix, &matrix);
     ScaleMatrix(&matrix, &g_MagicSparkScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -99,7 +99,7 @@ void MagicUpdateAttack(void) {
         length = SquareRoot0(distance.vx * distance.vx + distance.vy * distance.vy + distance.vz * distance.vz);
         child->length = length * 0x1200 / 3000;
         child->pad1A = 0;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHead)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeamHead)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
@@ -133,7 +133,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     direction.vx = effect->velocity.vx - effect->pos.vx;
     direction.vy = effect->velocity.vy - effect->pos.vy;
     direction.vz = effect->velocity.vz - effect->pos.vz;
-    BattleMatrixFromDirection(&direction, &g_MagicPathMatrix);
+    BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
     effect->target = target;
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 20);
