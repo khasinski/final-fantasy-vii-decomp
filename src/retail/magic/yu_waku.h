@@ -3,9 +3,6 @@
 
 #include "effect.h"
 
-extern u_long g_MagicTexture[];
-
 void MagicSpawnPath(s32 target, s32 caster);
-void MagicFlipPage(void);
 
 #endif

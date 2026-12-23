@@ -62,10 +62,8 @@ typedef struct {
 #define ERAVE_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicEraveEffect g_BattleEffectSlots[];
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern MagicTargetResult g_BattleTargetEffects[];
 extern MagicEraveEffect* g_MagicPageTask;
-extern u8 g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicSource;
 extern VECTOR g_MagicRayAxis;
@@ -85,9 +83,6 @@ extern SVECTOR g_MagicStep;
 extern SVECTOR g_MagicSavedPos;
 extern SVECTOR g_MagicSavedRotation;
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
 void MagicDrawSpray(void);
 void MagicUpdateHit(void);
 

@@ -17,7 +17,6 @@ extern MagicOdinEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicStageMatrix;
 extern s16 g_BattleProjection;
-extern u8 g_BattleStageHideFlags;
 extern s32 g_MagicVictim;
 extern u8 g_MagicTim[];
 extern s32 g_MagicMorphLevel;

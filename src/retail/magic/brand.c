@@ -13,8 +13,6 @@ extern ModelRenderDesc g_MagicRing;
 extern ModelRenderDesc g_MagicWave;
 extern MATRIX g_MagicWaveMatrix;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s16 depth, MATRIX* m);
-
 void MagicDrawSlash(void) {
     MagicBrandEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = BRAND_MATRIX;

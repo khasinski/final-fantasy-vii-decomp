@@ -4,7 +4,6 @@
 #define ACTOR_COUNT 10
 
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 void MagicDrawWave(void);
 

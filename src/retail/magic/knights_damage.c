@@ -7,7 +7,6 @@ typedef struct {
     s16 index;
 } MagicSequenceEvent;
 
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern s32 g_MagicTargetCursor;
 
 // The damage of one knight. The list has the targets of all of them, for each in rising order.

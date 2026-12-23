@@ -33,7 +33,6 @@ typedef struct {
 
 #ifdef DEBRIS_DETACHED
 extern MagicDebrisEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 #else
 extern MagicDebrisEffect g_BattleEffectSlots[];
 #endif

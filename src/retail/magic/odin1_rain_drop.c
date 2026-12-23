@@ -28,7 +28,6 @@ typedef struct {
 } MagicRainWork;
 
 extern MagicRainWork* g_MagicRainWork; // in the scratchpad
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 
 int RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, long* sxy0, long* sxy1, long* sxy2, long* p, long* flag);

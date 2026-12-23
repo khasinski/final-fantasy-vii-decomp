@@ -8,8 +8,6 @@ extern SpriteRenderDesc g_MagicRightDust;
 extern SpriteRenderDesc g_MagicGroundDust;
 extern SpriteRenderDesc g_MagicSpark;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s32 offset, MATRIX* matrix);
-
 // Turned round, so that the sprite faces the other way.
 void MagicSprayLeft(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;

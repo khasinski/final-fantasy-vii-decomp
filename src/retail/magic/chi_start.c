@@ -3,7 +3,6 @@
 
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
-extern u_long g_MagicTexture[];
 
 void MagicUpdateDash(void);
 

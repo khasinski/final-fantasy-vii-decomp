@@ -2,7 +2,6 @@
 #include "blaster.h"
 
 extern s16 g_MagicPuffAngle;
-extern u_long g_MagicTexture[];
 
 void MagicUpdateAttack(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;

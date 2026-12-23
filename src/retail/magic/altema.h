@@ -60,7 +60,6 @@ typedef struct {
 
 extern MagicAltemaEffect g_BattleEffectSlots[];
 
-void MagicSelectPage(void);
 void MagicDrawStar(void);
 void MagicDrawRing(void);
 void MagicDrawGlow(void);

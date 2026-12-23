@@ -3,8 +3,6 @@
 
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u8 g_BattleMenuLocked;
-extern u_long g_MagicTexture[];
 
 void MagicUpdateAttack(void) {
     MagicCosmoEffect* effect = CURRENT_EFFECT;

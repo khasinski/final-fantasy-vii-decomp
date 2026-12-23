@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "geki2.h"
 
-extern u_long g_MagicTexture[];
-
 void MagicUpdateQuake(void);
 
 void MagicStart(s32 targets, s32 caster) {

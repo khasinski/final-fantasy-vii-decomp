@@ -21,8 +21,6 @@ extern s32 g_MagicFlashModel[];
 extern s32 g_MagicChargeModel[];
 extern s32 g_MagicFlashScales[FLASH_FRAMES];
 
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
-
 #include "bone_point.c"
 
 // Smoke that the foot of the tornado throws out.

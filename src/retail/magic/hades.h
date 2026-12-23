@@ -159,7 +159,6 @@ extern HadesParticles* g_MagicParticles;
 extern u16 g_MagicPalettes[15][16]; // of the smoke texture, the colours one place further in each
 extern s32 g_MagicFogRadius;
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
-extern void* g_BattlePrim;
 
 void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count);
 void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides);

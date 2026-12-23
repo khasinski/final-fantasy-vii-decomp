@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-extern void* g_BattlePrim;
-
 void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* prim = g_BattlePrim;
     long depthCue;

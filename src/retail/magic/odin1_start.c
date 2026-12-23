@@ -21,7 +21,6 @@ typedef struct {
 
 extern SVECTOR g_MagicStageRotation;
 extern MATRIX g_MagicStageMatrix;
-extern u8 g_BattleStageHideFlags;
 extern s32 g_MagicVictim;
 extern u8 g_MagicTim[];
 extern MagicVertexList g_MagicShellModel;

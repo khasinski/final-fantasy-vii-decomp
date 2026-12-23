@@ -1,18 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hmoon.h"
 
-extern SVECTOR g_BattleCameraPos;
 extern VECTOR g_MagicForward;
-extern u_long g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern VECTOR g_MagicToCamera;
 extern MATRIX g_MagicFacing;
 extern MagicMoonEffect* g_MagicPageTask;
-
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
 
 void MagicDrawMoon(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;

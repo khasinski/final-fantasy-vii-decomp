@@ -2,7 +2,6 @@
 #include "bushin2.h"
 
 extern Bushin2Effect g_BattleEffectSlots[];
-extern u_long g_MagicTexture[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 

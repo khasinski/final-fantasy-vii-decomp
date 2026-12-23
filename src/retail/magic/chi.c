@@ -20,7 +20,6 @@ extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicBeside;
 extern s16 g_MagicTarget;
 extern s16 g_MagicCaster;
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 
 void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fadeFrames, s32 duration);
 void MagicDrawBattleImpact(void);

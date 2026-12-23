@@ -5,7 +5,6 @@
 #define COPY_POSITION(to, from)                                                                                        \
     (to)->vx = (from)->vx, (to)->vy = (from)->vy, (to)->vz = (from)->vz
 
-extern u8 g_BattleTargetSlots[];
 extern s16 g_MagicJumpFrames[HIT_COUNT + 1];
 extern s16 g_MagicHitFrames[HIT_COUNT];
 extern s16 g_MagicHit;

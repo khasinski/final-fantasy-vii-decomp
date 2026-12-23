@@ -3,6 +3,4 @@
 
 #include "effect.h"
 
-extern u_long g_MagicTexture[];
-
 #endif

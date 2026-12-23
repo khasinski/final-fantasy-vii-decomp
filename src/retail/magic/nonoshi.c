@@ -5,8 +5,6 @@
 #define FLIGHT_FRAMES 20
 #define PATH_FRAMES 80
 
-extern void* g_BattlePrim;
-extern u8 g_BattleHitActor;
 extern SpriteRenderDesc g_MagicSmoke;
 extern s32 g_MagicSmokeFrames;
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];

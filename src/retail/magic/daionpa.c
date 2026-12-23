@@ -2,7 +2,6 @@
 #include "daionpa.h"
 
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 // Chips fly from the caster to the targets, then every target gives off puffs.
 void MagicUpdateSonic(void) {

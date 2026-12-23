@@ -103,11 +103,9 @@ extern SVECTOR* g_MagicRockPos;
 extern SpriteRenderDesc g_MagicSmokeDescA;
 extern SpriteRenderDesc g_MagicSmokeDescB;
 extern SpriteAnim g_MagicSmokeAnim;
-extern void* g_BattlePrim;
 
 extern MATRIX g_MagicPlace;   // of the summon
 extern SVECTOR g_MagicAngles; // way the summon faces
-extern u8 g_BattleStageHideFlags;
 extern u_long g_MagicTextures[]; // later the buffer for the second file and for ordering tables
 
 MagicSubSlot28* MagicSubAlloc300(void (*fn)(void*));

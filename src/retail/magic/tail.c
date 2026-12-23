@@ -3,7 +3,6 @@
 
 extern SpriteRenderDesc g_MagicDust;
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicDrawDebris(void);
 void MagicDrawSequence(void);
 

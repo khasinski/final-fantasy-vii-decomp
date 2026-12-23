@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "resist.h"
 
-extern u_long g_MagicTexture[];
-
-s32 BattleCountSetBits(s32 mask);
-
 void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);

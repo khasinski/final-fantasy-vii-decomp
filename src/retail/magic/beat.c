@@ -29,8 +29,6 @@ extern SpriteRenderDesc g_MagicDust;
 extern SpriteRenderDesc g_MagicSmoke;
 extern MagicDustWork* g_MagicDustWork;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s16 depth, MATRIX* m);
-
 void MagicDrawRing(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

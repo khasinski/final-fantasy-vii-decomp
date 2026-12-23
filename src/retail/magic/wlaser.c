@@ -18,10 +18,8 @@ extern MagicLaserEffect g_BattleDetachedSlots[];
 extern s32 g_MagicBeamLength; // number of pictures
 extern SpriteRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicBeamRotation;
-extern u_long g_MagicTexture[];
 
 void MagicDrawSequence(void);
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 void MagicDrawBeam(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;

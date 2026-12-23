@@ -31,9 +31,6 @@ extern SVECTOR g_MagicCasterPos; // pad: the caster's yaw
 extern VECTOR g_MagicCasterFront;
 extern VECTOR g_MagicThrowDirection;
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
 // Places the weapon, "ahead" of its position along its own axis, and starts its description.
 #define SET_THROW_MODEL(matrix, offset, ahead)                                                                         \
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \

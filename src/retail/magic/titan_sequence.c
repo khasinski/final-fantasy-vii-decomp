@@ -15,7 +15,6 @@ extern s32 g_MagicHitTargets;
 extern RECT g_MagicScreen;
 extern SVECTOR g_MagicFlashStart;
 extern SVECTOR g_MagicFlashEnd;
-extern u8 g_BattleStageHideFlags;
 
 void MagicDrawRing(void);
 void MagicTurnGround(void);

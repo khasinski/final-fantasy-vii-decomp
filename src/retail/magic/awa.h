@@ -27,7 +27,6 @@ typedef struct {
 
 extern MagicBubbleEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
-extern u_long g_MagicTexture[];
 
 void MagicSpawnPath(s32 target, s32 caster);
 

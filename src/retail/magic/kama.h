@@ -17,7 +17,6 @@ typedef struct {
 } MagicSickleEffect;
 
 extern MagicSickleEffect g_BattleEffectSlots[];
-extern u8 g_BattleHitActor;
 
 void MagicDrawPuff(void);
 void MagicDrawSickle(void);

@@ -4,7 +4,6 @@
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicCameraRotation;
 extern MATRIX g_MagicCameraMatrix;
-extern u_long g_MagicTexture[];
 extern u_long g_MagicCameraScript[];
 
 void MagicSpawnCamera(void* script, MATRIX* matrix, s32 caster);

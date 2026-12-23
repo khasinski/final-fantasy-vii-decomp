@@ -2,9 +2,6 @@
 #include "kaeru.h"
 
 extern MagicFrogEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Only the first target is struck.
 void MagicStart(s32 targets, s32 caster) {

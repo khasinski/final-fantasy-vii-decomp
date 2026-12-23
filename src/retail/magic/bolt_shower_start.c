@@ -4,9 +4,6 @@
 
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleHitActor;
-extern u8 g_BattleEffectOnlyAction; // the texture is already loaded
 
 void MagicStart(s32 targetMask, s32 caster) {
     MagicBoltEffect* effect;

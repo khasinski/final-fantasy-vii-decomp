@@ -7,7 +7,6 @@ extern ModelRenderDesc g_MagicStone;
 extern VECTOR g_MagicStoneScale;
 extern SVECTOR g_MagicStoneAngles;
 extern SVECTOR g_MagicShardAngles;
-extern u_long g_MagicTexture[];
 
 void MagicDrawDust(void) {
     MagicStoneEffect* effect = CURRENT_EFFECT;

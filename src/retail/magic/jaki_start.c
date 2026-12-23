@@ -2,9 +2,7 @@
 #include "jaki.h"
 
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
-s32 BattleCountSetBits(s32 bits);
 void MagicAttachTarget(s32 target, s32 caster);
 void MagicUpdateStage(void);
 

@@ -35,6 +35,5 @@ void MagicDrawStar(void);
 void MagicDrawSparks(void);
 void MagicDrawHit(void);
 void MagicUpdatePunch(void);
-void MagicSelectPage(void);
 
 #endif

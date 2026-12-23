@@ -13,7 +13,6 @@ typedef struct {
 } MagicSavedColor;
 
 extern MagicSavedColor g_MagicSavedColors[NUM_BATTLE_ACTOR];
-extern u8 g_BattleStageHideFlags;
 
 // Turns the stage and the fighters black for the time of the effect.
 void MagicUpdateVeil(void) {

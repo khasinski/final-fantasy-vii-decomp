@@ -7,7 +7,6 @@ extern MagicWaveEffect* g_MagicPageTask;
 extern MATRIX g_MagicMatrices[8];
 extern SVECTOR g_MagicBouncePos;
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 extern u8 g_MagicPrims[2][0x10000];
 extern s16 g_BattleEffectCount;
 

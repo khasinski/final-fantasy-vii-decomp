@@ -25,9 +25,6 @@ extern SpriteRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawInnerRing(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;

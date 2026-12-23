@@ -2,7 +2,6 @@
 #include "laser2.h"
 
 extern Laser2BeamEffect g_BattleEffectSlots[];
-extern u8 g_BattleHitActor;
 
 // Fires ten beams that spread to both sides and meet at the target, then shows the hits.
 void MagicUpdateLaserMain(void) {

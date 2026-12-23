@@ -14,7 +14,6 @@ typedef struct {
 
 extern MagicFlameEffect g_BattleEffectSlots[];
 extern MagicFlameEffect g_BattleDetachedSlots[];
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicBlast;
 extern SpriteAnim* g_MagicBlastFrames[3];
 extern SVECTOR g_MagicBallRotation;
@@ -23,8 +22,6 @@ extern ModelRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicGlow;
 extern s32* g_MagicBallModels[8];
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void MagicRandomOffset(s32 length, s32 spread, SVECTOR* offset);
 void MagicDrawDebris(void);
 void MagicUpdateFlames(void);

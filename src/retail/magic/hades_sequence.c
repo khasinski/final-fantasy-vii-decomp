@@ -9,7 +9,6 @@ typedef struct {
 } HadesSequenceEffect;
 
 extern HadesSequenceEffect g_BattleEffectSlots[];
-extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript[];
 
 #define CLUT_ROW(row) ((u16*)g_MagicTexture + 10 + (row) * 16)

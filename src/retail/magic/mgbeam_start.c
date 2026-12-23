@@ -2,7 +2,6 @@
 #include "mgbeam.h"
 
 extern u_long g_MagicRingTexture[];
-extern u_long g_MagicTexture[];
 
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);

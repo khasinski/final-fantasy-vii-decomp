@@ -6,9 +6,6 @@ extern VECTOR g_MagicForward;
 extern SVECTOR g_MagicCasterPos; // pad: set once it is known
 extern s32 g_MagicArcCount;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The arc swings to one side of the straight way to the target, as a sine wave.
 void MagicStartArc(s32 target, s32 caster) {

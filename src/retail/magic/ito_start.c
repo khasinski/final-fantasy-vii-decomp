@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "ito.h"
 
-extern u8 g_BattleHitActor;
 extern s16 g_MagicTurn;
 extern MagicThreadLine g_MagicLines[LINE_COUNT];
-extern u_long g_MagicTexture[];
 extern u_long g_MagicTexture2[];
 
 void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));

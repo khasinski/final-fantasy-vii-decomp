@@ -6,7 +6,6 @@ extern SpriteAnim* g_MagicPuffAnims[2];
 extern s16 g_MagicPuffSizes[2];
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicDustFrames;
-extern void* g_BattlePrim;
 extern VECTOR g_MagicMissileScale;
 extern ModelRenderDesc g_MagicMissile;
 extern SVECTOR g_MagicMissileAngles;

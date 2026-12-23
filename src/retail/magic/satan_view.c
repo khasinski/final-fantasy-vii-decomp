@@ -32,9 +32,6 @@ typedef struct {
 extern SatanView g_MagicView;
 extern u32 g_MagicSatanFlags;
 extern SatanViewEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
-extern SVECTOR g_BattleCameraPos;
-extern SVECTOR g_BattleCameraTarget;
 
 void MagicSatanWaitFlag(void);
 void RotTransSV(SVECTOR* v0, SVECTOR* v1, long* flag);

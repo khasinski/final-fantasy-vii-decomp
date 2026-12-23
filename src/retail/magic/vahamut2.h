@@ -159,7 +159,6 @@ void MagicDrawChargeBall(void);
 void MagicSpawnRays(void);
 void MagicDrawBeam(void);
 void MagicSpawnDebris(void);
-void MagicDrawImpact(void);
 void MagicSpawnFallingRocks(void);
 void MagicSpawnFallRays(void);
 

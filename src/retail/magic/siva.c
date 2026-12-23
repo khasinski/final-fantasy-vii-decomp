@@ -17,7 +17,6 @@
 #define FREEZE_LENGTH 35
 #define SHATTER_LENGTH 20
 
-extern u_long g_MagicTexture[];
 extern s32* g_MagicIceModels[ICE_COUNT];
 extern SVECTOR g_MagicSceneRotation;
 extern MATRIX g_MagicScene; // where the scene plays: five steps before the targets
@@ -47,7 +46,6 @@ extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
 extern MATRIX g_MagicShardMatrices[];
 extern MagicShard g_MagicShards[];
-extern u8 g_BattleStageHideFlags;
 
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 

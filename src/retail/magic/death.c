@@ -30,9 +30,6 @@ extern SpriteRenderDesc g_MagicSkullOut;
 extern SpriteRenderDesc g_MagicSkullRing;
 extern SpriteRenderDesc g_MagicSkullIn;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicUpdateDeathOne(void) {
     MagicDeathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];

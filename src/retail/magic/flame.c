@@ -12,8 +12,6 @@ extern SVECTOR g_MagicRightMuzzle;
 extern SVECTOR g_MagicLeftMuzzle;
 extern MagicHandWork* g_MagicHandWork;
 
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
-
 void MagicStart(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_RED;
     MagicStartRight(targets, caster);

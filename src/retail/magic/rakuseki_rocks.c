@@ -11,7 +11,6 @@ extern ModelRenderDesc g_MagicHalf;
 extern s32* g_MagicHalfModels[2];
 extern VECTOR g_MagicBoulderScale;
 extern ModelRenderDesc g_MagicBoulder;
-extern u_long g_MagicTexture[];
 
 void MagicDrawHalf(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;

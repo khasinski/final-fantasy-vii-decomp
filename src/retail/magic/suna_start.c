@@ -2,7 +2,6 @@
 #include "suna.h"
 
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 extern u_long g_MagicPuffTexture[];
 
 void MagicDrawSequence(void);

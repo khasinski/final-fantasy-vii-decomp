@@ -2,8 +2,6 @@
 
 #include "graviga2.h"
 
-extern u8 g_BattleEffectOnlyAction;
-
 void MagicUpdateAttack(void);
 
 void MagicStart(s32 targets) {

@@ -31,9 +31,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
 extern MagicFlameEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawFlame(void) {
     MagicFlameEffect* effect = CURRENT_EFFECT;

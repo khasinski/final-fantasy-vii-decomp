@@ -23,7 +23,6 @@ extern MagicCoinEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicCoin;
 extern s16 g_MagicFlashLevel;
 extern SVECTOR g_MagicPathStart;
-extern void* g_BattlePrim;
 
 // Turns about itself and bounces off the ground.
 void MagicDrawCoin(void) {

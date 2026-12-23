@@ -15,7 +15,6 @@ typedef struct {
     s16 angle;
 } MagicModelEvent;
 
-extern u_long g_MagicTexture[];
 extern SpriteAnim g_MagicCoronaA;
 extern SpriteAnim g_MagicCoronaB;
 extern SpriteAnim g_MagicFlashFrames;
@@ -33,10 +32,8 @@ extern SVECTOR g_MagicStaffTip;
 extern MagicLamuEffect* g_MagicTargetShake;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos[10];
-extern u8 g_BattleStageHideFlags;
 
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 
 void MagicShakeCamera(void);
 void MagicSetShake(s32 distance);

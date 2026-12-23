@@ -22,15 +22,11 @@ typedef struct {
 } MagicLoadEvent;
 
 extern MATRIX g_MagicStarView;
-extern u8 g_BattleStageHideFlags;
-extern s8 g_BattleMenuLocked;
 extern s16 g_MagicBurstIndex;
 extern s16 g_MagicBurstX[];
 extern s16 g_MagicSavedFlags[10];
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
-void BattleWaitCdrom(void);
 void MagicDrawCloud(void);
 void MagicDrawBlast(void);
 void MagicDrawCore(void);

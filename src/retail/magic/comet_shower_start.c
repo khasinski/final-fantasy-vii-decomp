@@ -3,8 +3,6 @@
 #include "cometeo.h"
 
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleEffectOnlyAction; // the texture is already loaded
 
 s32 BattleEntityGetStereoPan(s32 targetMask);
 void MagicUpdateShower(void);

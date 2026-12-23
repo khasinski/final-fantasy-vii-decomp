@@ -5,7 +5,6 @@
 
 extern MATRIX g_MagicBurstMatrix;
 extern ModelRenderDesc g_MagicBurst;
-extern u_long g_MagicTexture[];
 
 void MagicDrawBurst(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;

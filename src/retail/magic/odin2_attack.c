@@ -11,7 +11,6 @@ typedef struct {
 
 extern MagicOdinEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
-extern u8 g_BattleStageHideFlags;
 extern MATRIX g_MagicStageMatrix;
 extern SVECTOR g_MagicStageRotation;
 extern RECT g_MagicPictureFrom;

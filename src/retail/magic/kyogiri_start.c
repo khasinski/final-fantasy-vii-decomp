@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-extern u_long g_MagicTexture[];
 extern s32 g_MagicData[];
 
 void MagicSpawnCuts(s32 target, s32 caster);

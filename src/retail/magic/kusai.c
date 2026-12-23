@@ -30,9 +30,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicNextPuff;
 extern MagicPuff g_MagicPuffs[PUFF_COUNT];
 extern MagicSmokeEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawPuffs(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;

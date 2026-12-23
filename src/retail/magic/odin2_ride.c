@@ -13,7 +13,6 @@ typedef struct {
 } MagicOdinEffect;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 // The two ends of the sword; scratchpad work area
 typedef struct {
@@ -61,7 +60,6 @@ extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
 
 SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicGetStretch(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out);
 void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicDrawEdge(void);

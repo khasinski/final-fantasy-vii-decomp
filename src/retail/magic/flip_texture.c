@@ -2,7 +2,6 @@
 
 #include "flip.h"
 
-extern u_long g_MagicTexture[];
 extern u_long g_MagicPage[];
 
 // Only one page of its own: the texture is in VRAM by now, so its memory serves as the other.

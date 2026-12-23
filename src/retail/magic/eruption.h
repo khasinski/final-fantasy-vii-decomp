@@ -25,7 +25,6 @@ extern SpriteRenderDesc g_MagicParticle;
 extern SVECTOR g_MagicPathStart;
 extern s16 g_MagicTargets;
 extern s16 g_MagicFlashLevel;
-extern u_long g_MagicTexture[];
 
 void MagicDrawEruption(void);
 void MagicUpdatePath(void);

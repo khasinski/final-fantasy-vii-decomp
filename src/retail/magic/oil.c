@@ -7,10 +7,6 @@ extern SpriteAnim* g_MagicSplashFrames[2];
 extern s16 g_MagicPuddleShade;
 extern ModelRenderDesc g_MagicPuddle;
 extern s32* g_MagicPuddleModels[8];
-extern void* g_BattlePrim;
-
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 void MagicDrawSplash(void) {
     MagicJetEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];

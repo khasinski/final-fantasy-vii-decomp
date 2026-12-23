@@ -7,7 +7,6 @@ extern u_long g_MagicTextures[];
 extern MATRIX g_MagicLocal;
 extern SVECTOR g_MagicAngles;
 extern s32 g_MagicTargets;
-extern u8 g_BattleStageHideFlags;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 

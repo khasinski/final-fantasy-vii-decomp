@@ -1,15 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "utagoe.h"
 
-extern CVECTOR g_BattleStageFarColor;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
 extern MagicNoteEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern SpriteRenderDesc g_MagicNote;
-
-void MagicSelectPage(void);
 
 void MagicDrawNote(void) {
     MagicNoteEffect* effect = CURRENT_EFFECT;

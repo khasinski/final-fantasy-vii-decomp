@@ -56,9 +56,6 @@ typedef struct {
 } AntlionEffect;
 
 extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
-extern u8 g_BattleMenuLocked;
 
 extern SVECTOR g_MagicPlaceAngle;
 extern MATRIX g_MagicPlace;

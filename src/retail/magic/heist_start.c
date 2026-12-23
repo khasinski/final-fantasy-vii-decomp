@@ -2,7 +2,6 @@
 #include "heist.h"
 
 extern MagicHeistEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 // Four thieves, a quarter turn apart.
 void MagicBeginAnimation(void) {

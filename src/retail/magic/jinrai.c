@@ -12,7 +12,6 @@ typedef struct {
 } MagicAttackEffect;
 
 extern MagicAttackEffect g_BattleEffectSlots[];
-extern u_long g_MagicTexture[];
 
 void MagicDrawBattleImpact(void);
 

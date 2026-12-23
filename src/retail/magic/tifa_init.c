@@ -4,8 +4,6 @@
 extern RECT g_MagicClutRect;
 extern u_long g_MagicClutData[];
 
-void BattleEnqueueLoadImage(RECT* rect, u_long* data);
-
 void MagicStart(void) {
     u_long* tex = g_MagicTexture;
 

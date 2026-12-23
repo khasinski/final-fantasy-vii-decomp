@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "heist.h"
 
-extern SVECTOR g_BattleCameraPos;
 extern s32 g_MagicThiefModel[];
 extern s32 g_MagicWingsModel[];
 

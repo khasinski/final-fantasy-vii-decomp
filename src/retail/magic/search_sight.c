@@ -11,8 +11,6 @@ extern ModelRenderDesc g_MagicBeam;
 extern u_long g_MagicBeamModel[];
 extern u_long g_MagicBeamWideModel[];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 // One beam: two of them end in a spark where they point. Declared to return a value, but never does.
 s32 MagicDrawSight(void) {
     MATRIX matrix;

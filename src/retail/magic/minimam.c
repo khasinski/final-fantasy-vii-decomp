@@ -24,9 +24,6 @@ extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicNextPuff;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT];
 extern MagicSmokeEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawPuffs(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;

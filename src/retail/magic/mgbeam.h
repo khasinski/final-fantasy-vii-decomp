@@ -21,7 +21,6 @@ typedef struct {
 extern MagicBeamEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicHeading; // from the caster to the target
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicDrawMuzzle(void);
 void MagicDrawPuff(void);
 void MagicUpdatePath(void);

@@ -25,7 +25,6 @@ extern s16 g_MagicSmokeSizes[7];
 extern SpriteAnim* g_MagicSmokeFrames[7];
 extern SpriteRenderDesc g_MagicPuff;
 extern s16 g_MagicPuffSizes[PUFF_COUNT];
-extern u_long g_MagicTexture[];
 
 void MagicDrawSmoke(void) {
     MagicSmogEffect* effect = CURRENT_EFFECT;

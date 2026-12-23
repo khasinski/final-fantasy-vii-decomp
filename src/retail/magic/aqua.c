@@ -33,9 +33,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicNextDrop;
 extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern MagicRainEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawDrops(void) {
     MagicRainEffect* effect = CURRENT_EFFECT;

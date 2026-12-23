@@ -25,7 +25,6 @@ extern s32* g_MagicRingModels[4];
 extern SpriteRenderDesc g_MagicFlash;
 extern s16 g_MagicBoltDirections[12];
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicDrawPulse(void);
 
 // The triangle flies to the target, spins and shrinks onto it.

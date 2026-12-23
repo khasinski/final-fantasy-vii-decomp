@@ -58,6 +58,5 @@ void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out);
 void MagicDrawDeathTrail(MagicDeathTrail* trail, s32 step, s32 count);
 void MagicUpdateDeathTrail(s32 swinging);
 void MagicUpdateDeathFan(s32 swinging);
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 
 #endif

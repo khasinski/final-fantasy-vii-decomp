@@ -5,7 +5,6 @@ extern s16 g_MagicConeLevel;
 extern VECTOR g_MagicConeScale;
 extern ModelRenderDesc g_MagicCone;
 extern s16 g_MagicMouthBone;
-extern u_long g_MagicTexture[];
 
 // Eight new grains a frame; ends when the last one is gone.
 void MagicUpdatePollen(void) {

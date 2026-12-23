@@ -5,7 +5,6 @@ extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicSummonPos;
 extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 extern s16 g_MagicPathA[];
 extern s16 g_MagicPathB[];
 

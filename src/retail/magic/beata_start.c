@@ -3,9 +3,6 @@
 
 extern s32* g_MagicPageTask;
 extern s16 g_MagicFade;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicUpdateWind(void) {
     MagicAeroEffect* effect = CURRENT_EFFECT;

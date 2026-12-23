@@ -11,7 +11,6 @@ extern s32 g_MagicBlastRing[];
 extern SVECTOR g_MagicBlastAngles;
 extern VECTOR g_MagicBlastScale;
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 // Rocks and pebbles rise around the spreading blast.
 void MagicDrawRock(void) {

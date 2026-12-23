@@ -237,7 +237,6 @@ extern s16 g_MagicCamScriptB[];
 
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 s32 MagicEaseCamera(s32 progress, s32 strength);
-void BattleWaitCdrom(void);
 void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 void MagicUpdateColorLerp(void);
 void MagicStartColorLerp(CVECTOR* target, s32 frames);

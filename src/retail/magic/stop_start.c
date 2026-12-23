@@ -4,10 +4,7 @@
 #include "clock.h"
 
 extern MagicClockEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
-s32 BattleEffectRegister(void (*callback)(void));
-void MagicSelectPage(void);
 void MagicAttachTarget(s32 target, s32 caster);
 
 void MagicStart(s32 targets, s32 caster) {

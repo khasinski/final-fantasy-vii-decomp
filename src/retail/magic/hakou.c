@@ -3,7 +3,6 @@
 #include "gte_stdp.h"
 #include <psxsdk/inline_o.h>
 
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicWake;
 extern SpriteRenderDesc g_MagicSpark;
 extern SVECTOR g_MagicSparkRotation;

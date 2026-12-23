@@ -44,9 +44,6 @@ extern s32 g_MagicVolleyIndex;
 extern s32 g_MagicVolleyState;
 extern s32 g_MagicVolleyHits; // for each target
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
 // Turns the weapon into the direction of the flight and starts its description.
 #define PLACE_SHURIKEN()                                                                                               \
     matrix.t[0] = effect->pos.vx;                                                                                      \

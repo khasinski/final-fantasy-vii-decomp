@@ -29,7 +29,6 @@ extern MATRIX g_MagicMatrix;
 extern MATRIX g_MagicView;
 extern MagicSoldierEffect* g_MagicPageTask;
 
-void MagicSelectPage(void);
 void BattleSpawnFloatingIcon(s32 target, s32 icon);
 
 void MagicDrawSparks(void) {

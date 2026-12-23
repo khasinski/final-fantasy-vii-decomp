@@ -13,7 +13,6 @@ typedef struct {
 } MagicOdinEffect;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 // Scratchpad work area
 typedef struct {
@@ -25,7 +24,6 @@ typedef struct {
 #define ODIN_SWORD_BONE 18
 
 extern s16 g_BattleHitTargetMask;
-extern SVECTOR g_BattleCameraPos;
 extern MagicCutWork* g_MagicCutWork;
 extern SVECTOR g_MagicCutTarget;
 extern SVECTOR g_MagicCutEye;
@@ -40,7 +38,6 @@ extern MATRIX* g_MagicGhostView; // in the scratchpad
 extern MATRIX g_MagicGhostMatrices[9];
 
 SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicUpdateHalves(void);
 
 // One target after another: looks at it from the side, and cuts it or not.

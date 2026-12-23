@@ -35,9 +35,7 @@ extern SVECTOR g_MagicCasterPos;
 extern s32 g_MagicCaster;
 extern s32 g_MagicTargets[TARGET_COUNT];
 extern s32 g_MagicTargetCount;
-extern u8 g_BattleMenuLocked;
 
-void MagicSelectPage(void);
 void MagicThrowTarget(void);
 void MagicDrawRock(void);
 void MagicDrawRing(void);

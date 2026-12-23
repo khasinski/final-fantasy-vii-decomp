@@ -2,7 +2,6 @@
 #include "saikyo.h"
 
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 void MagicUpdateAttack(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;

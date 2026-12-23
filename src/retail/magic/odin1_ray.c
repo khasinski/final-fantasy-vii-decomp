@@ -12,7 +12,6 @@ typedef struct {
 } MagicOdinEffect;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 typedef struct {
     MATRIX matrix;

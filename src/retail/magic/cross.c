@@ -13,7 +13,6 @@ extern s32 g_MagicBurstModel[];
 extern s32 g_MagicBurstGlowModel[];
 extern SpriteRenderDesc g_MagicFallingLight;
 extern ModelRenderDesc g_MagicCrystal;
-extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicTargetCenter;
 extern s16 g_MagicTargets;
 void MagicDrawSequence(void);

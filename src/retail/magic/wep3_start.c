@@ -2,7 +2,6 @@
 #include "wep3.h"
 
 extern MagicWeaponEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 void MagicBegin(void) {
     SVECTOR unused;

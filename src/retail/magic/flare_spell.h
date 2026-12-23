@@ -40,4 +40,3 @@ void MagicDrawFlareRing(void);
 void MagicDrawFlareDisc(void);
 void MagicDrawFlareGlint(void);
 void MagicDrawFlareSpark(void);
-void MagicSelectPage(void);

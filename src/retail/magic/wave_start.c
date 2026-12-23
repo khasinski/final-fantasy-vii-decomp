@@ -13,7 +13,6 @@ extern MagicWaveEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern s16 g_MagicWaveDirection;
 extern s16 g_MagicSineTable[4096];
-extern u_long g_MagicTexture[];
 
 void MagicUpdateWave(void);
 

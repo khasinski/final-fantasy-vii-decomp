@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mgbeam.h"
 
-extern u8 g_BattleHitActor;
-
 void MagicDrawRing(void);
 
 // Three rings leave the muzzle every frame and turn about each other. Puffs rise where they hit.

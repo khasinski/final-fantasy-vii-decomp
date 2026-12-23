@@ -2,9 +2,6 @@
 #include "effect.h"
 
 extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
-extern void* g_BattlePrim;
 
 extern s16 g_MagicStageDir;
 extern VECTOR g_MagicStageOrigin;

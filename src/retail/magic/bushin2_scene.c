@@ -9,7 +9,6 @@ extern SpriteRenderDesc g_MagicTunnel;
 extern ModelRenderDesc g_MagicOrb;
 extern s32 g_MagicOrbStep; // only counted
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void ReadGeomOffset(s32* x, s32* y);
 
 // The first release lets the drops come down from above instead of moving the centre of the projection

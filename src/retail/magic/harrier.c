@@ -10,8 +10,6 @@ extern SVECTOR g_MagicShotRotation;
 extern s32 g_MagicShotCore[];
 extern s32 g_MagicShotGlow[];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 // Only the first kind moves.
 void MagicDrawBurst(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;

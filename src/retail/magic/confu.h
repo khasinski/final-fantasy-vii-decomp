@@ -64,10 +64,6 @@ extern s32 g_MagicHopSpeed;
 extern VECTOR g_MagicHopDirection;
 extern s16* g_MagicPageTask;
 extern s16 g_BattleSennkokuTargetMask; // also takes the height of the target
-extern u_long g_MagicTexture[];
-
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicSelectPage(void);
 
 void MagicUpdateGroup(void);
 void MagicUpdateDoll(void);

@@ -14,7 +14,6 @@ extern SatanWaitEffect g_BattleDetachedSlots[];
 extern RECT g_MagicLoadRect;
 extern u_long g_MagicLoadData[];
 
-extern void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
 extern s32 BattleDetachedRegister(void (*func)(void));
 
 void MagicWaitSatanFlag(void) {

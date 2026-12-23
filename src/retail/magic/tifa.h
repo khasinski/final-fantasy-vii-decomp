@@ -146,11 +146,9 @@ extern SVECTOR g_MagicTifaChargePos; // the fist
 extern SVECTOR g_MagicTargetHome;
 extern SVECTOR g_MagicTargetHead;
 extern SVECTOR g_MagicTargetFeet;
-extern u_long g_MagicTexture[];
 extern u8* g_MagicPrimBase; // the pages of primitives lie behind the textures
 extern s32* g_MagicFlipSlot;
 extern s32 g_MagicFlashModel[];
-extern u8 g_BattleMenuLocked;
 extern u16 g_BattleSennkokuTargetMask;
 extern u16 g_BattleSennkokuCandidateMask;
 extern MagicTrail g_MagicTrails[TRAIL_COUNT];
@@ -162,8 +160,6 @@ extern SVECTOR g_MagicCircleVerts[];
 extern SVECTOR g_MagicOuterRing[];
 extern SVECTOR g_MagicInnerRing[];
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicGetBonePoint(MATRIX* mat, SVECTOR* in, SVECTOR* out);
 void MagicBuildCircle(s32 count, s32 radius);
 void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);

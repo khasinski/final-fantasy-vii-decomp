@@ -10,7 +10,6 @@ typedef struct {
 
 extern MagicDeathArc g_MagicDeathArcs[];
 
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicAddDeathRibbon(MagicDeathTrail* trail, s32 color, s32 lastColor);
 void MagicProjectDeathPoints(MagicDeathTrail* trail, SVECTOR* grip, SVECTOR* tip);
 

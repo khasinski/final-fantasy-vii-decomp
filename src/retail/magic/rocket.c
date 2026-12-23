@@ -11,8 +11,6 @@ extern ModelRenderDesc g_MagicMissile;
 extern SVECTOR g_MagicMissileAngles;
 extern SpriteRenderDesc g_MagicFlame;
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
-
 void MagicDrawPuff(void) {
     MagicNapalmEffect* effect = CURRENT_EFFECT;
 

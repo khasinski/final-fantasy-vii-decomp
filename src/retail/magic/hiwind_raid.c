@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hiwind.h"
 
-extern u8 g_BattleTargetSlots[];
 extern s16 g_MagicHits;
 
 // Two passes of the airship: bombs for each, the hits while they land, then the last charge.

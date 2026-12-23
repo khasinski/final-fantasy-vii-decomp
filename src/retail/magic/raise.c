@@ -39,7 +39,6 @@ typedef struct {
 
 extern MagicRaiseEffect g_BattleEffectSlots[];
 extern u8 g_MagicEntryData[];
-extern u_long g_MagicTexture[];
 extern s32 g_MagicRingModel[];
 extern BattleSpriteDesc g_MagicSmoke;
 extern BattleSpriteDesc g_MagicVapour;
@@ -53,7 +52,6 @@ extern MagicSavedLook g_MagicSavedLooks[10];
 
 #define RING ((ModelRenderDesc*)0x1F800000)
 
-void MagicSelectPage(void);
 void MagicStartDeath(s32 targets, s32 caster);
 void MagicStartRaise(s32 targets, s32 caster);
 

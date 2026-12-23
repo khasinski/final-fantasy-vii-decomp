@@ -13,7 +13,6 @@ extern s16 g_MagicFountainLevel;
 extern SpriteRenderDesc g_MagicJet;
 extern s16 g_MagicFlightFrames;
 extern s16 g_MagicTarget;
-extern u_long g_MagicTexture[];
 
 void MagicDrawFountain(void) {
     SVECTOR angles;

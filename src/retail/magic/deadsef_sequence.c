@@ -12,7 +12,6 @@ typedef struct {
 extern MagicActorState g_BattleActorStates[];
 extern s16 g_MagicCameraScript[];
 extern MATRIX g_MagicCameraView;
-extern u8 g_BattleMenuLocked;
 
 void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 

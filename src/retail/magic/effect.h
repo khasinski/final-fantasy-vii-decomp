@@ -13,6 +13,14 @@ extern CVECTOR g_BattleStageFarColor;
 extern s16 g_BattleDetachedCursor;
 extern SVECTOR g_BattleCameraTarget;
 extern u8 g_BattleStageHideFlags;
+extern SVECTOR g_BattleCameraPos;
+extern u8 g_BattleHitActor;
+extern u8 g_BattleMenuLocked;
+extern u8 g_BattleEffectOnlyAction;
+extern u8 g_BattleTargetSlots[];
+extern void* g_BattleStageFirstPart;
+extern DB g_db[2];
+extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
@@ -37,10 +45,17 @@ void BattlePlaySoundAtActor(); // called without a prototype
 void BattleWaitCdrom(void);
 void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
+s32 BattleCountSetBits(s32 mask);
+void BattleEnqueueLoadImage(RECT* rect, u_long* image);
+MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
+void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void BattleAddDrawModePrim(u_long* ot, u16 tpage);
 u_long* BattleAddScreenFlash(); // called without a prototype
 void MagicFlipPage(void);
+void MagicSelectPage(void);
 void MagicDrawImpact(void);
 void MagicDrawImpactExact(void);
+s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
+void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 #endif

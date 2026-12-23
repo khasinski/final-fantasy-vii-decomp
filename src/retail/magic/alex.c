@@ -22,8 +22,6 @@ extern SVECTOR g_MagicFootPos[2];
 extern SVECTOR* g_MagicCrackCenter;
 extern u_long g_MagicBeamTexture[];
 
-void BattleWaitCdrom(void);
-
 void MagicUpdateAlexander(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* child;

@@ -10,9 +10,6 @@ extern SpriteRenderDesc g_MagicMistSprite;
 extern SVECTOR g_MagicSavedTrans[TARGET_COUNT];
 extern MagicShake g_MagicShakes[TARGET_COUNT];
 extern MagicSparkEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
 
 // A flat beam from the source to the effect. It turns about its own axis to face the camera.
 void MagicDrawBeam(void) {

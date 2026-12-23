@@ -3,7 +3,6 @@
 #include "iyashi.h"
 
 extern u8 g_MagicPages[2][0x10000];
-extern u_long g_MagicTexture[];
 void MagicUpdateHeal(void);
 
 void MagicFlipPage(void) {

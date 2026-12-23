@@ -4,13 +4,11 @@
 #define PATTERN_STARS 24
 
 extern MagicAltemaEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s16 g_MagicStageFade;
 extern s16 g_MagicPatternX[];
 extern s16 g_MagicPatternY[];
 extern s16 g_MagicPatternZ[];
-extern u8 g_BattleStageHideFlags;
 
 POLY_G4* MagicAddFlashBands();   // called without a prototype
 POLY_G4* MagicAddHorizonBands(); // called without a prototype

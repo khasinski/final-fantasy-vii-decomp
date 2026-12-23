@@ -10,9 +10,6 @@ extern SVECTOR g_MagicSceneRotation;
 extern s16 g_MagicCameraNear[];
 extern s16 g_MagicCameraFar[];
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleStageHideFlags;
-extern SVECTOR g_BattleCameraPos;
 
 void MagicDrawShadow(void);
 void MagicDrawRing(void);

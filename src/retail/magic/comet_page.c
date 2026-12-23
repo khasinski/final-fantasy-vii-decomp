@@ -2,7 +2,6 @@
 
 #include "flip.h"
 
-extern u_long g_MagicTexture[];
 extern u8 g_MagicPage[];
 
 // The second page reuses the texture, which is in VRAM by then. Brightens the stage

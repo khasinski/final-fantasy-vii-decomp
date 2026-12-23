@@ -8,8 +8,6 @@ typedef struct {
     s16 index;
 } MagicSequenceEvent;
 
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
-
 void MagicDrawComet(void);
 void MagicDrawCrater(void);
 void MagicDrawRock(void);

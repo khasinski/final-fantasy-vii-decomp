@@ -3,9 +3,6 @@
 
 extern SpriteRenderDesc g_MagicRing;
 extern MagicGirlEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawRing(void) {
     MagicGirlEffect* effect = CURRENT_EFFECT;

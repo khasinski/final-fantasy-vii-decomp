@@ -22,7 +22,6 @@ extern RECT g_MagicPageSource;
 extern RECT g_MagicPicture;
 extern u16 g_MagicPicturePixels[2];
 extern VECTOR g_MagicPagePos;
-extern u_long g_MagicTexture[];
 
 #ifdef RETAIL_JP
 #define SHARD_SPEED -200

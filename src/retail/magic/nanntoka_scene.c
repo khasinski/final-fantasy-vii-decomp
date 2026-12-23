@@ -12,7 +12,6 @@ extern s32 g_MagicPlanetModel[];
 extern s32* g_MagicRockModels[];
 extern s32 g_MagicCloudModel[];
 extern s32 g_MagicStarModel[];
-extern u8 g_BattleStageHideFlags;
 
 void MagicDrawFlash(void);
 void MagicCopyScreen(s32 otz);

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kona.h"
 
-extern u_long g_MagicTexture[];
-
 // Draws the orbs until the flash is over.
 void MagicUpdateOrbs(void) {
     MagicPowderEffect* effect = CURRENT_EFFECT;

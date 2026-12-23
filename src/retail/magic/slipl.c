@@ -5,8 +5,6 @@ extern s32 g_MagicMoon[];
 extern BattleSpriteDesc g_MagicSpark;
 extern MATRIX g_MagicSparkMatrix;
 
-MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depth, MATRIX* matrix);
-
 // Turns about itself as it spirals in over the target.
 void MagicDrawMoon(void) {
     MagicSleepEffect* effect = CURRENT_EFFECT;

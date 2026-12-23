@@ -6,7 +6,6 @@ extern s32 g_MagicPillarCount;
 extern u8 g_MagicTim[];
 extern MagicIceEffect* g_MagicPageTask;
 
-void MagicSelectPage(void);
 void MagicBeginAttack(void);
 
 void MagicStart(s32 targets) {

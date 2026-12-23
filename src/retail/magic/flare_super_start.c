@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_super.h"
 
-extern u_long g_MagicTexture[];
 extern s16* g_MagicPageTask;
 
 void MagicStart(s32 targets) {

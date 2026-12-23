@@ -22,9 +22,6 @@ extern MagicShellEffect g_BattleEffectSlots[];
 extern s32 g_MagicShell[];
 extern s32 g_MagicTargets;
 extern MagicShellEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The outer shell also darkens the stage.
 void MagicDrawOuterShell(void) {

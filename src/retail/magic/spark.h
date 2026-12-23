@@ -30,11 +30,7 @@ extern MagicSparkEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicSource;
 extern SVECTOR g_MagicSourcePos; // pad: its radius
-extern SVECTOR g_BattleCameraPos;
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
 void MagicDrawFlash(void);
 void MagicDrawGlow(void);
 void MagicDrawThread(void);

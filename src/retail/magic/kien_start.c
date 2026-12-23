@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kien.h"
 
-extern u_long g_MagicTexture[];
-
 void MagicSpawnBlade(s32 target, s32 caster) {
     SVECTOR unused;
     MagicBladeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlade)];

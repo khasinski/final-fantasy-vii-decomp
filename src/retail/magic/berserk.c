@@ -3,7 +3,6 @@
 
 extern ModelRenderDesc g_MagicFlame;
 extern SVECTOR g_MagicFlameRotation;
-extern u_long g_MagicTexture[]; // the sprites follow the picture
 
 void MagicSpawnRage(s32 target, s32 caster);
 

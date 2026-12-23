@@ -2,12 +2,10 @@
 
 #include "effect.h"
 
-void MagicSelectPage(void);
 void MagicBeginAnimation(void);
 extern u8 g_BattleEffectSlots[][32];
 extern s32* g_MagicPageTask;
 #ifndef MAGIC_WEAPON
-extern u_long g_MagicTexture[];
 #endif
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicFirstTarget;

@@ -46,6 +46,5 @@ extern IfleetSpriteDesc g_MagicFlameDesc;
 extern SpriteAnim* g_MagicFlameAnims[9];
 extern ModelRenderDesc g_MagicRingModel;
 extern IfleetRingWork* g_MagicRingWork;
-extern void* g_BattlePrim;
 
 #endif

@@ -2,7 +2,6 @@
 #include "brizag2.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-extern SVECTOR g_BattleCameraPos;
 
 void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level);
 

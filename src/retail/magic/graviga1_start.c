@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "graviga1.h"
 
-extern u_long g_MagicTexture[];
-
 void MagicAttachTarget(s32 target, s32 caster);
 
 void MagicStart(s32 targetMask, s32 caster) {

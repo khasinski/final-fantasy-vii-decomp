@@ -12,7 +12,6 @@ extern SpriteAnim g_MagicSoulAnimation;
 extern s16 g_MagicOrbColor;
 extern VECTOR g_MagicOrbScale;
 extern ModelRenderDesc g_MagicOrb;
-extern u_long g_MagicTexture[];
 
 // A soul leaves the orb for the caster and scatters into sparks and drops.
 void MagicDrawSoul(void) {

@@ -20,8 +20,6 @@ extern MagicMovePrim g_MagicScreenMoves[2][3];
 extern POLY_FT4* g_MagicStrip;
 extern POLY_FT4 g_MagicHeatVeil[2];
 
-void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
-
 // The heat of the fire: for ten frames a red copy of the picture lies over the scene, cut into strips that
 // swing sideways.
 void MagicDrawHeat(void) {

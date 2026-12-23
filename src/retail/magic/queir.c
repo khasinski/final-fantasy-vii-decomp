@@ -28,11 +28,8 @@ extern s32 g_MagicRayModel2[];
 extern s32 g_MagicGroundModel[];
 extern s32 g_MagicTargets;
 extern MagicQuakeEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 void MagicDrawDust(void);
-
-void MagicSelectPage(void);
 
 // The cracked ground; it spreads, and at BREAK_FRAME it falls to pieces.
 void MagicDrawBreakingGround(void) {

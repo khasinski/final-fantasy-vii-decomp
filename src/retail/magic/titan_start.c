@@ -11,12 +11,10 @@ extern u_long g_MagicImage[];
 extern VECTOR g_MagicPos;
 extern s32 g_MagicHitTargets;
 extern SVECTOR g_MagicAngles;
-extern u8 g_BattleStageHideFlags;
 extern s16 g_BattleHitTargetMask;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 
-void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 void MagicAimStones(void);
 void MagicAimPieces(void);
 void MagicUpdateSequence(void);

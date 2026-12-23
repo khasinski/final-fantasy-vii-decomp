@@ -1,11 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "daisenp.h"
 
-extern u_long g_MagicTexture[];
 extern VECTOR g_MagicPathDirection;
 extern MagicWindEffect* g_MagicPageTask;
-
-void MagicSelectPage(void);
 
 void MagicStartWind(void) {
     MagicWindEffect* slots;

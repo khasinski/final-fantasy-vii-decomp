@@ -23,7 +23,6 @@ extern VECTOR g_MagicLeafScale;
 extern ModelRenderDesc g_MagicLeaf;
 extern s32* g_MagicLeafModels[3];
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 void MagicDrawLeaf(void) {
     MATRIX matrix;

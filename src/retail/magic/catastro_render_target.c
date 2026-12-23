@@ -2,8 +2,6 @@
 #include "catastro.h"
 
 extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
 extern s16 g_BattleStageFade;
 
 extern ModelRenderDesc g_MagicStageModel;

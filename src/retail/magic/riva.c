@@ -4,7 +4,6 @@
 
 #define SUMMON_ACTOR 3 // the slot of the summon's own model
 
-extern u_long g_MagicTexture[];
 extern MATRIX g_MagicScene; // where the scene plays: five steps behind the targets
 extern SVECTOR g_MagicSceneRotation;
 extern MagicSplash* g_MagicSplashes; // in the memory of the texture, like the steps
@@ -37,8 +36,6 @@ extern BattleModel* g_MagicCasterModel;
 extern BattleModel* g_MagicSummonModel;
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
-extern u8 g_BattleHitActor;
-extern u8 g_BattleStageHideFlags;
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // A droplet that flies into the sphere on an arc, wobbling.

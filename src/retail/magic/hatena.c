@@ -19,9 +19,6 @@ extern s32 g_MagicMarkModel[];
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicTarget;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawMark(void) {
     MagicMarkEffect* effect = CURRENT_EFFECT;

@@ -13,7 +13,6 @@ extern SpriteRenderDesc g_MagicScreenBolt;
 extern MATRIX g_MagicScreenBoltMatrix;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u_long g_MagicTexture[];
 
 // One bolt of many. It fades in four frames and throws up sparkles the whole time.
 void MagicDrawBolt(void) {

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hyper.h"
 
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicSpark;
 extern s32 g_MagicSparkFrames;
 extern SVECTOR g_MagicRingAngles;

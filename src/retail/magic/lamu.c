@@ -24,7 +24,6 @@ extern SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2];
 extern s16 g_MagicGroundTimes[GROUND_STEP_COUNT];
 extern SpriteRenderDesc g_MagicOrb;
 extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
-extern SVECTOR g_BattleCameraPos;
 
 void MagicShakeCamera(void) {
     MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];

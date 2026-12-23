@@ -20,7 +20,6 @@ typedef struct {
 } MagicLamuEffect;
 
 extern MagicLamuEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern SpriteAnim g_MagicOrbFrames;
 extern SVECTOR* g_MagicSource; // where the lightning comes from
 extern MATRIX g_MagicScene;

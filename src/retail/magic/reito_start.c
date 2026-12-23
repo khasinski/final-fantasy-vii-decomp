@@ -8,8 +8,6 @@
 #define ICE_FADE 0xB00
 #endif
 
-extern u_long g_MagicTexture[];
-
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

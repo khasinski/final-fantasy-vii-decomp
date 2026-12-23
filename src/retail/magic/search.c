@@ -2,7 +2,6 @@
 #include "search.h"
 
 extern SVECTOR g_MagicDirection;
-extern u_long g_MagicTexture[];
 
 // Two pairs of beams swing about the line to the target.
 void MagicUpdateSight(void) {

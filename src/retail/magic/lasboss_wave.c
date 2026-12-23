@@ -13,7 +13,6 @@ extern ModelRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicTunnelRotation;
 extern ModelRenderDesc g_MagicTunnel;
 extern u16 g_MagicShake;
-extern SVECTOR g_BattleCameraPos;
 
 // Rises in a spiral around the effect.
 void MagicDrawSmoke(void) {

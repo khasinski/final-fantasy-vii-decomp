@@ -26,7 +26,6 @@ extern s16 g_MagicShardOrder[SHARD_COUNT];
 extern s16 g_MagicShardFalls[SHARD_COUNT];
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicSortShards(void);
 void MagicDrawOrbitSpark(void);
 void MagicAttachTarget(s32 target, s32 caster);

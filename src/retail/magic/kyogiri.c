@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kyogiri.h"
 
-MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depth, MATRIX* matrix);
-
 void MagicDrawFlash(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
     SpriteRenderDesc sprite;

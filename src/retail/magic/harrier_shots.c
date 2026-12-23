@@ -2,7 +2,6 @@
 #include "harrier.h"
 
 extern s16 g_MagicBurstAngle;
-extern u8 g_BattleHitActor;
 
 // Three spinning streams of shots fly to the target, which bursts into sparks and smoke.
 void MagicUpdatePath(void) {

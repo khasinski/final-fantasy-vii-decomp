@@ -23,8 +23,6 @@ typedef struct {
 extern MagicBurstEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[2];
-extern void* g_BattlePrim;
-extern u_long g_MagicTexture[];
 
 void MagicDrawBurst(void) {
     MagicBurstEffect* effect = CURRENT_EFFECT;

@@ -37,7 +37,6 @@ typedef struct {
     s16 framesLeft;
 } MagicJet;
 
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 extern SpriteAnim g_MagicSmokeFrames;
 extern SpriteRenderDesc g_MagicSwirl;

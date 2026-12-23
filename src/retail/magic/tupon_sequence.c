@@ -15,7 +15,6 @@ extern s16 g_MagicSavedHeights[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraVars[];
 extern s16 g_MagicCameraScript[];
 
-void BattleWaitCdrom(void);
 void MagicResetSubFuncs300(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 

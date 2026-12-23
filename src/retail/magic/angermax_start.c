@@ -9,7 +9,6 @@ typedef struct {
 
 extern s32 g_MagicTarget;
 extern s16 g_MagicHitFrames[];
-extern u8 g_BattleTargetSlots[];
 
 void MagicDrawBlade(void);
 void MagicSpawnHit(s32 target);

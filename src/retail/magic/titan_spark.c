@@ -11,7 +11,6 @@ typedef struct {
 } MagicSpriteEffect;
 
 extern MagicSpriteEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteAnim g_MagicSparkFrames;
 

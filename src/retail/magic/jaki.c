@@ -21,8 +21,6 @@ extern s32 g_MagicNextMatrix;
 extern MATRIX g_MagicStreakTurn;
 extern MATRIX g_MagicMatrices[PARTICLE_COUNT];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void BattleMatrixOrthonormalize(MATRIX* matrix);
 
 void MagicClearParticles(void) {

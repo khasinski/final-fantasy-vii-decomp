@@ -12,7 +12,6 @@ extern s32 g_MagicActor;
 extern s32 g_MagicNextSpark;
 extern u_long g_MagicTextures[];
 
-void MagicSelectPage(void);
 void MagicDrawClaw(void);
 void MagicDrawShortClaw(void);
 void MagicAddHitSparks(void);

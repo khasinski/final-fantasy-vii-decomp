@@ -32,7 +32,6 @@ typedef struct {
 
 extern MagicSnowEffect g_BattleEffectSlots[];
 extern MagicSnowEffect g_BattleDetachedSlots[];
-extern u8 g_BattleStageHideFlags;
 extern MATRIX g_MagicUnitMatrix;
 extern SpriteRenderDesc g_MagicFog;
 extern s16 g_MagicFogLevel;
@@ -43,7 +42,6 @@ extern SVECTOR g_MagicConeAngles;
 extern ModelRenderDesc g_MagicCloud;
 extern s16 g_MagicWindAngle;
 extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
-extern u_long g_MagicTexture[];
 extern MATRIX g_MagicWindMatrix;
 
 void MagicDrawBattleImpact(void);

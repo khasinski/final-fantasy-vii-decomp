@@ -15,8 +15,6 @@ extern MATRIX g_MagicBlobMatrix;
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteRenderDesc g_MagicBubble;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
-
 // A blob that swells, wobbles and shrinks. Its vertices sway around their resting places.
 void MagicDrawBlob(void) {
     MagicBioraEffect* effect = CURRENT_EFFECT;

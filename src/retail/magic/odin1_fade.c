@@ -12,7 +12,6 @@ typedef struct {
 } MagicOdinEffect;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim g_MagicSplashFrames;
 extern s16 g_MagicFlashFrames[]; // when to flash, up to -1
@@ -116,4 +115,3 @@ void MagicUpdateFade(void) {
         effect->frame++;
     }
 }
-

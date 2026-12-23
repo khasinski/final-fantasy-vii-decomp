@@ -110,11 +110,7 @@ extern s32 g_MagicOrder[6];
 extern s32 g_MagicOrderIndex;
 extern s32 g_MagicPhase;
 extern s16* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
 void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance);
 void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse);
 void MagicDrawMissile(MagicTubeWork* work);

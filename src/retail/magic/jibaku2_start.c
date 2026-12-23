@@ -4,8 +4,6 @@
 #define DEBRIS_COUNT 12
 #define RAY_COUNT 12
 
-extern u_long g_MagicTexture[];
-
 void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
 void MagicDrawDebris(void);
 void MagicDrawShockwave(void);

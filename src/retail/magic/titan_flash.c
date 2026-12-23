@@ -6,9 +6,6 @@ extern VECTOR g_MagicPos;
 extern MATRIX g_MagicTopView;       // straight down on the ground
 extern MATRIX g_MagicTurnedTopView; // the same when the summon looks the other way
 extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
-extern void* g_BattlePrim;
 extern ModelRenderDesc g_MagicStageModel;
 extern POLY_FT4 g_MagicBgPoly;
 extern TILE g_MagicClearTile;

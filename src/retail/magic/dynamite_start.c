@@ -3,7 +3,6 @@
 
 extern ModelRenderDesc g_MagicBlast;
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 void MagicDrawDebris(void);

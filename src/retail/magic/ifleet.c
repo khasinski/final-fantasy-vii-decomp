@@ -24,8 +24,6 @@ typedef struct {
     long flag;
 } IfleetMouthWork;
 
-extern u8 g_BattleStageHideFlags;
-extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
 extern SVECTOR g_MagicPlaceAngles;

@@ -20,7 +20,6 @@ extern s32 g_MagicMuzzleFrames;
 extern ModelRenderDesc g_MagicMuzzleGlow;
 extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 #include "thunder2_spike.c"
 

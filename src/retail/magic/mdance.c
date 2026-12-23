@@ -38,9 +38,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern MagicDanceEffect* g_MagicPageTask;
 
-void MagicSelectPage(void);
-s32 BattleCountSetBits(s32 mask);
-
 void MagicDrawSparkle(void) {
     MagicSparkleEffect* effect = (MagicSparkleEffect*)CURRENT_EFFECT;
     s32 frame;

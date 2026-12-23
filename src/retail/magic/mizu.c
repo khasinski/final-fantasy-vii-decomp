@@ -10,9 +10,6 @@
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim* g_MagicSplashFrames[2];
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 void MagicDrawSplash(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
 

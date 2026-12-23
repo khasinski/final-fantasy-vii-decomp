@@ -6,7 +6,6 @@ extern s32 g_MagicDisc[];
 extern s32* g_MagicClosingRings[4];
 extern s32* g_MagicOpeningRings[4];
 extern s16 g_MagicRingFrames[RING_COUNT];
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
 
 // Grows, spins and shrinks again.
 void MagicDrawCircle(void) {

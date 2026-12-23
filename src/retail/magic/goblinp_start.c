@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "goblinp.h"
 
-extern u_long g_MagicTexture[];
 extern MagicPunchEffect* g_MagicPageTask;
 
 // Everything is as large as the target.

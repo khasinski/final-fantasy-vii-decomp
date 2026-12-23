@@ -4,7 +4,6 @@
 extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffFrames[];
-extern void* g_BattlePrim;
 
 void MagicDrawFlash(void) {
     MagicPowderEffect* effect = CURRENT_EFFECT;
@@ -41,4 +40,3 @@ void MagicDrawPuff(void) {
         }
     }
 }
-

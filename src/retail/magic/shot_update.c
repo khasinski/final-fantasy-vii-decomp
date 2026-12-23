@@ -3,7 +3,6 @@
 #include "shot.h"
 
 extern s16 g_MagicShotCount;
-extern u_long g_MagicTexture[];
 void MagicDrawSequence(void);
 
 // Twenty frames of flight, then the ring and a shower of small explosions.

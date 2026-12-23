@@ -12,7 +12,6 @@ typedef struct {
 } MagicOdinEffect;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 typedef struct {
     SVECTOR vector;
@@ -35,7 +34,6 @@ extern s32 g_MagicSpearTrailStep;
 extern s32 g_MagicSpearHasTrail;
 extern MagicSpearWork* g_MagicSpearWork; // in the scratchpad
 
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 s32 MagicEaseCamera(s32 progress, s32 strength);
 void MagicUpdateZoom(void);
 

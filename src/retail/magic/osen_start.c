@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "osen.h"
 
-extern u8 g_MagicTexture[];
-
 void MagicUpdateAttack(void);
 
 void MagicStart(s32 targets, s32 caster) {

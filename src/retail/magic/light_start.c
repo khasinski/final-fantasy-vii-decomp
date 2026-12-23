@@ -3,7 +3,6 @@
 #include "effect.h"
 
 void MagicAttachLight(s32 target, s32 caster);
-extern u_long g_MagicTexture[];
 extern u_long g_MagicFlashTexture[];
 
 void MagicStart(s32 targetMask, s32 caster) {

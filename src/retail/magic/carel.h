@@ -24,7 +24,6 @@ typedef struct {
 
 extern MagicSparkEffect g_BattleEffectSlots[];
 
-s32 BattleCountSetBits(s32 mask);
 void MagicUpdateSparks(void);
 void MagicUpdateMixedSparks(void);
 void MagicUpdateTwoSparks(void);

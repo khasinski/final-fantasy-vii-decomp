@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hiwind.h"
 
-extern void* g_BattlePrim;
 extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicFlame;
 extern VECTOR g_MagicFlameScale;

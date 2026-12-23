@@ -2,7 +2,6 @@
 #include "mizufuki.h"
 
 #ifndef RETAIL_JP
-extern void* g_BattlePrim;
 #endif
 extern SpriteRenderDesc g_MagicStream;
 extern s32 g_MagicStreamFrames;

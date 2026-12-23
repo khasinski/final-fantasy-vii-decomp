@@ -4,7 +4,6 @@
 extern s16 g_MagicDone;
 extern s16 g_MagicFlashLevel;
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 void MagicUpdateAttack(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;

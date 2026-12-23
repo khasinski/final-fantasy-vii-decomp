@@ -28,8 +28,6 @@ extern s32 g_MagicTargets;
 extern SVECTOR g_MagicVertices[SHAPE_VERTICES]; // of the thief
 extern SVECTOR g_MagicFlyShape[SHAPE_VERTICES];
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicSelectPage(void);
 void MagicDrawThief(void);
 void MagicUpdateShape(void);
 void MagicSetShape(SVECTOR* shape);

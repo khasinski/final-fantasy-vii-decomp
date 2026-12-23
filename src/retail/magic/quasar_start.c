@@ -8,7 +8,6 @@ extern s16 g_MagicOrbFrame;
 extern s16 g_MagicOrbLevel;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u_long g_MagicTexture[];
 
 void MagicDrawFlare(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;

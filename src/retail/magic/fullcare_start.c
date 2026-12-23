@@ -2,7 +2,6 @@
 #include "fullcare.h"
 
 extern u16 g_MagicColors[COLORS];
-extern u_long g_MagicTexture[];
 
 void MagicClearSparks(void);
 void MagicUpdateSparks(void);
