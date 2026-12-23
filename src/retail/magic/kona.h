@@ -4,7 +4,6 @@
 #include "effect.h"
 
 // A thread of orbs flies from the caster to the target, where a ring of powder opens.
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define ORB_COUNT 150
 
 typedef struct {

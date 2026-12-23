@@ -3,8 +3,6 @@
 
 #include "weapon_model.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 // The two ends of the blade at one moment.
 typedef struct {
     SVECTOR hilt;
@@ -23,6 +21,7 @@ typedef struct {
 
 extern MagicClimbEffect g_BattleEffectSlots[];
 extern s32 g_MagicCaster;
+extern s32 g_MagicTargets;
 
 void MagicExtendLine(SVECTOR* a, SVECTOR* b, s32 distance, SVECTOR* out);
 void MagicDrawTrail(void);

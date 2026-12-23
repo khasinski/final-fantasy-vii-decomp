@@ -55,7 +55,6 @@ typedef struct {
     s32 color;
 } MagicBandWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define ALTEMA_MODEL ((ModelRenderDesc*)0x1F800000)
 #define BAND_WORK ((MagicBandWork*)0x1F800000)
 

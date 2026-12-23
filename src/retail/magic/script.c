@@ -341,7 +341,7 @@ void MagicUpdateCamera(void) {
             g_MagicOther = &g_MagicEye;
         }
     }
-#ifdef MAGIC_CAMERA_RECHECK_PAUSE
+#ifdef CAM_RECHECK_PAUSE
     // Odin and Shiva sample the pause flag again before writing the view.
     if (g_BattlePaused != 0) {
         return;

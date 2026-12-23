@@ -3,14 +3,9 @@
 
 #include "effect.h"
 
-typedef struct {
-    u8 pad00[0x8];
-    s16 frame;
-} Bushin2SpriteDesc;
-
 // One layout for the tasks of the attack. The drawing units name the fields after their own use.
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR vel; // or a rotation
@@ -26,7 +21,7 @@ typedef struct {
 
 // The drops have slots of their own.
 typedef struct {
-    s16 state; // 1 while in use, EFFECT_DONE at its end
+    s16 startFrame; // 1 while in use, EFFECT_DONE at its end
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -35,6 +30,14 @@ typedef struct {
     s16 length;
     s16 pad1A[3];
 } MagicDrop;
+
+#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
+
+typedef struct {
+    s16 r;
+    s16 g;
+    s16 b;
+} MagicStageColor;
 
 extern ModelRenderDesc g_MagicRingModelA;
 extern ModelRenderDesc g_MagicRingModelB;
@@ -47,9 +50,9 @@ extern SVECTOR g_MagicSlashRotB;
 extern VECTOR g_MagicSlashScaleB;
 extern ModelRenderDesc g_MagicSlashModelB;
 extern ModelRenderDesc g_MagicHitModel;
-extern Bushin2SpriteDesc g_MagicSparkDesc;
+extern SpriteRenderDesc g_MagicSparkDesc;
 extern s32 g_MagicSparkMaxFrame;
-extern Bushin2SpriteDesc g_MagicHitSpriteDesc;
+extern SpriteRenderDesc g_MagicHitSpriteDesc;
 extern s32 g_MagicHitSpriteMaxFrame;
 extern SVECTOR g_MagicPillarRot;
 extern VECTOR g_MagicPillarScale;
@@ -64,7 +67,8 @@ extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern s16 g_MagicDropIndex;
 extern s16 g_MagicDone;
 extern s16 g_MagicCaster;
-extern void* g_BattlePrim;
+extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
+extern u8 g_BattleMenuLocked;
 
 void MagicDrawVortex(s16 alpha);
 void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count);

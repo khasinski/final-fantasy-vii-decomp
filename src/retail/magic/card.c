@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
+#include "effect.h"
 
-// Card, weapon and status effects share the initial target selection.
-s32 BattleEffectRegister(void (*callback)(void));
 void MagicSelectPage(void);
 void MagicBeginAnimation(void);
 extern u8 g_BattleEffectSlots[][32];

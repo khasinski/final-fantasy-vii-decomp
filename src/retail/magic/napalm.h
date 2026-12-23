@@ -15,12 +15,10 @@ typedef struct {
     s16 pad1E;
 } MagicNapalmEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
 extern MagicNapalmEffect g_BattleEffectSlots[];
 extern MagicNapalmEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 
 void MagicDrawPuff(void);
 void MagicDrawDust(void);

@@ -9,7 +9,7 @@ typedef struct {
 
 extern SBeamTickEffect g_BattleEffectSlots[];
 
-void MagicTickSBeam(void) {
+void MagicUpdateSBeam(void) {
     SBeamTickEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     SBeamTickEffect* child;
 

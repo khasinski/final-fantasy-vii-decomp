@@ -6,7 +6,6 @@
 #define TARGET_COUNT 10
 #define PUFF_COUNT 222
 #define PUFFS_PER_FRAME 4
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;
@@ -23,6 +22,8 @@ typedef struct {
 } MagicFrogEffect;
 
 extern MagicFrogEffect g_BattleEffectSlots[];
+extern s32 g_MagicTarget;
+extern s32 g_MagicNextPuff;
 
 void MagicUpdatePuffs(void);
 void MagicUpdateStars(void);

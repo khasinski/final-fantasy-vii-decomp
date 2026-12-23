@@ -1,25 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "jibaku2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14;
-    s16 kind;
-    s16 pad18[4];
-} MagicBlastEffect;
-
-extern MagicBlastEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[6];
 extern SpriteRenderDesc g_MagicSmoke;
-
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 
 void MagicDrawDarkness(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;

@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lasboss.h"
 
-extern s16 g_MagicTargets;
-extern s16 g_MagicTunnelScale;
-extern u8 g_BattleMenuLocked;
-
 void MagicUpdateAttack(void) {
     MagicRiseEffect* effect = CURRENT_EFFECT;
     MagicRiseEffect* child;

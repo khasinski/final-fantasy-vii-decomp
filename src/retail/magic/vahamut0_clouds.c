@@ -7,16 +7,14 @@ typedef struct {
     SVECTOR rotA;
     SVECTOR rotB;
     s16 pad14[6];
-} Vahamut0CloudEffect;
-
-extern Vahamut0CloudEffect g_BattleEffectSlots[];
+} Vahamut0Clouds;
 
 #define CLOUD_A_SPIN 0
 #define CLOUD_B_SPIN -4
 
 // Draws the two turning shells of clouds. They fade out while the planets are in view.
 void MagicDrawClouds(void) {
-    Vahamut0CloudEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0Clouds* slot = (Vahamut0Clouds*)CURRENT_EFFECT;
     s32 frame = slot->frame;
 
     if (frame < 110) {
@@ -34,7 +32,7 @@ void MagicDrawClouds(void) {
                 if (frame < 295) {
                     g_MagicCloudAModel.color = g_MagicCloudBModel.color = 0;
                 } else {
-                    slot->state = -1;
+                    slot->state = EFFECT_DONE;
                     return;
                 }
             }

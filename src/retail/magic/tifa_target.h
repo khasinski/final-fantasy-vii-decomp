@@ -6,7 +6,6 @@
 // Meteodrive, Meteor Strike and Final Heaven move the target around. Models that stand on the same spot
 // (parts of one enemy) go with it.
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define MODEL_LIFTED (BATTLE_MODEL_NO_CURSOR | BATTLE_MODEL_NO_SHADOW)
 
 typedef struct {
@@ -22,12 +21,8 @@ typedef struct {
 } TifaTargetEffect;
 
 extern TifaTargetEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicTargetHome;
 extern SVECTOR g_MagicTargetHomeRot;
 extern u8 g_MagicTargetFlags;
-extern SVECTOR g_MagicTargetHead;
-extern SVECTOR g_MagicTargetFeet;
-extern SVECTOR g_MagicTifaChargePos;
 extern SVECTOR g_MagicTargetMove; // pad: the target falls over the other way; Final Heaven has its height in vy
 extern s32 g_MagicLinkedModels[10];
 extern s32 g_MagicLinkedCount;

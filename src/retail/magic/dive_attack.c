@@ -31,12 +31,13 @@ void MagicUpdateDives(void) {
         dive->caster = effect->caster;
         hit = g_MagicHits;
         target = g_BattleTargetSlots[hit];
-        root = &g_BattleModels->rootTrans; // replaced below, but the original computes the address here
         dive->hit = hit;
         dive->target = target;
-        // The block only keeps the order of the original, which writes the target before it looks up its place.
+        root = &g_BattleModels->rootTrans; // of the first model, the target is added below
+        // Runs once: the original stores the target of the dive before it computes the offset of the model, and without
+        // the block the compiler puts that store after it.
         do {
-            root = &g_BattleModels[target].rootTrans;
+            root = (SVECTOR*)((u8*)root + target * sizeof(BattleModel));
             pos.vx = root->vx;
             pos.vy = root->vy;
             pos.vz = root->vz;

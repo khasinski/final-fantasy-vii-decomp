@@ -14,7 +14,11 @@ typedef struct {
     s16 pad14[6];
 } MagicAeroEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+// The wind near a point.
+typedef struct {
+    SVECTOR pos;
+    SVECTOR speed;
+} MagicFlow;
 
 extern MagicAeroEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;

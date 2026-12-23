@@ -1,10 +1,7 @@
 #ifndef RETAIL_MAGIC_CARD_H
 #define RETAIL_MAGIC_CARD_H
 
-#include <common.h>
-#include <akao.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -27,8 +24,6 @@ extern VECTOR g_MagicCardAxis;
 extern VECTOR g_MagicCardWorldForward;
 extern VECTOR g_MagicCardWorldAxis;
 extern s32 g_MagicCardModel[];
-extern void* g_MagicPrimBuffer;
-s32 BattleEffectRegister(void (*callback)(void));
 void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);

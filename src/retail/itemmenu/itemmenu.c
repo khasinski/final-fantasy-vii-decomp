@@ -9,7 +9,7 @@
 #define TAB_LABEL_SIZE 18
 #define TAB_WIDTH 72
 #define LIMIT_TEXT_SIZE 40
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define TAB_LABEL_SIZE 20
 #define TAB_WIDTH 64
 #define LIMIT_TEXT_SIZE 40

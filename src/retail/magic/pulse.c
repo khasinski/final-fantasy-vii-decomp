@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 #ifndef MAGIC_LIFETIME
 #define MAGIC_LIFETIME 15
@@ -18,7 +16,6 @@ typedef struct {
 extern MagicPulseEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicPulseRotation;
 extern ModelRenderDesc g_MagicPulseModel;
-extern void* g_MagicPrimBuffer;
 
 void MagicDrawPulse(void) {
     MATRIX transform;

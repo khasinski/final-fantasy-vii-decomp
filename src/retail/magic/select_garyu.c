@@ -1,14 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "garyu.h"
 
 #define MAGIC_PAGE_STRIDE 0xE000
-
-extern u8* g_MagicPages; // two pages, allocated by the start of the effect
-extern void* g_MagicPrimBuffer;
-extern s32* g_MagicPageTask;
 
 void MagicSelectPage(void) {
 #ifdef RETAIL_JP

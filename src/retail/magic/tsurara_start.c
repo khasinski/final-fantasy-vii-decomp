@@ -7,10 +7,6 @@ extern MATRIX g_MagicBurstMatrix;
 extern ModelRenderDesc g_MagicBurst;
 extern u_long g_MagicTexture[];
 
-void MagicSelectPage(void);
-void MagicDrawChip(void);
-void MagicDrawIcicle(void);
-
 void MagicDrawBurst(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;

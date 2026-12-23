@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 
 typedef struct {
@@ -20,8 +19,6 @@ typedef struct {
 } MagicShellEffect;
 
 extern MagicShellEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
-extern s16 g_BattleStageFade;
 extern s32 g_MagicShell[];
 extern s32 g_MagicTargets;
 extern MagicShellEffect* g_MagicPageTask;
@@ -53,7 +50,7 @@ void MagicDrawOuterShell(void) {
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
     model->model = g_MagicShell;
-    SCRATCH_MODEL->flags = 8;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->tpage = 0x20;
@@ -122,7 +119,7 @@ void MagicDrawInnerShell(void) {
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
     model->model = g_MagicShell;
-    SCRATCH_MODEL->flags = 8;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->tpage = 0x20;

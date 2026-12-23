@@ -2,6 +2,7 @@
 
 #include "submar.h"
 
+// Loads the two files of sounds, sets the volumes and starts the sounds that go on all the time.
 void SubLoadSoundBank(u8 mission) {
     SystemLoadFileBySector(g_SubSoundFiles[0].lba, g_SubSoundFiles[0].size, g_SubSoundBuffer0, 0);
     while (SystemCdromReadChain() != 0) {

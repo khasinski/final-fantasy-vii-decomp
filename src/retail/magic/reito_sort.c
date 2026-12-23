@@ -1,12 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reito.h"
 
-extern s32 g_MagicIceSize;            // of the vertex pool
-extern SVECTOR g_MagicIceVertices[]; // the pool, the count of shards and the shards
-extern s16 g_MagicShardOrder[SHARD_COUNT];
-extern s16 g_MagicShardFalls[SHARD_COUNT];
-extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
-
 // Sorts the shards by height, the lowest first: they fall in this order.
 void MagicSortShards(void) {
     MagicShardFace* faces;

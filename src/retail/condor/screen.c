@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "panel.h"
 
-// The commands of the chosen unit, whose three lights are the lowest bits of its flags.
+// The panel of the chosen unit, whose three lights are the lowest bits of its flags.
 void CondorDrawUnitPanel(s16 x, s16 y) {
     u16 lights;
 
@@ -26,7 +26,7 @@ s32 CondorDrawCommands(void) {
         CondorDrawUnitPanel(-40, 16);
         return 0;
     }
-    CondorDrawPanel(6, g_CondorConfirmX + 56, g_CondorConfirmY + 16);
+    CondorDrawPanel(6, g_CondorFingerX + 56, g_CondorFingerY + 16);
     CondorDrawUnitPanel(-40, 16);
     CondorSetPanelImage(11, 0xC0, g_CondorCmd0 * 16);
     CondorDrawPanel(11, 64, 16);
@@ -47,6 +47,204 @@ s32 CondorDrawCommands(void) {
     CondorSetPanelClut(16, g_CondorPanelColor + 2);
     CondorDrawPanel(16, 56, 48);
     return 0;
+}
+
+static inline void CondorAddOffset(u_long* ot, CondorOffset* offset) {
+    SetDrawOffset(&offset->prim, offset->pos);
+    AddPrim(ot, &offset->prim);
+}
+
+// What is drawn from here on moves with the map.
+static inline void CondorAddMapOffset(s32 depth, s32 slot, u16 x, u16 y) {
+    x = -(g_CondorDrawnCamX + x);
+    g_CondorDrawBuf->offsets[slot].pos[0] = x;
+    g_CondorDrawBuf->offsets[slot].pos[1] = y - g_CondorDrawnCamY + g_CondorScreenY;
+    CondorAddOffset(&g_CondorDrawBuf->ot[depth], &g_CondorDrawBuf->offsets[slot]);
+}
+
+// Draws one frame. The things on the map are drawn around the middle of the view.
+// Both arms of the panels draw the HUD themselves: a shared call after them changes how the compiler joins the copies.
+void CondorDrawScene(void) {
+    CondorExplosion* explosion;
+    POLY_FT4* poly;
+    s16 i;
+
+    g_CondorUnits[CONDOR_ARROW].pos.vx = g_CondorUnits[CONDOR_ARROW].view.vx = 0x400;
+    g_CondorUnits[CONDOR_ARROW].angle.vx = 0;
+    g_CondorUnits[CONDOR_ARROW].angle.vy = 0;
+    g_CondorUnits[CONDOR_ARROW].angle.vz = 0;
+    g_CondorUnits[CONDOR_PATH_MARK].pos.vx = g_CondorUnits[CONDOR_PATH_MARK].view.vx = 0x400;
+    g_CondorUnits[CONDOR_PATH_MARK].angle.vx = 0;
+    g_CondorUnits[CONDOR_PATH_MARK].angle.vy = 0;
+    g_CondorUnits[CONDOR_PATH_MARK].angle.vz = 0;
+    g_CondorUnits[CONDOR_LANDING_MARK].pos.vx = g_CondorUnits[CONDOR_LANDING_MARK].view.vx = 0x400;
+    g_CondorUnits[CONDOR_LANDING_MARK].angle.vx = 0;
+    g_CondorUnits[CONDOR_LANDING_MARK].angle.vy = 0;
+    g_CondorUnits[CONDOR_LANDING_MARK].angle.vz = 0;
+    if (g_CondorBufIdx == 0) {
+        g_CondorScreenY = 0xF8;
+    } else {
+        g_CondorScreenY = 8;
+    }
+
+    g_CondorMenuPlace.x = g_CondorCursor.x;
+    g_CondorMenuPlace.y = g_CondorCursor.y;
+    if (g_CondorCursor.x - g_CondorCamX < 40) {
+        g_CondorMenuPlace.x = g_CondorCamX + 40;
+    }
+    if (g_CondorMenuPlace.x - g_CondorCamX > 200) {
+        g_CondorMenuPlace.x = g_CondorCamX + 200;
+    }
+    if (g_CondorCursor.y - g_CondorCamY >= 160) {
+        g_CondorMenuPlace.y = g_CondorCursor.y - 112;
+    }
+    g_CondorMenuPlace.x = g_CondorCamX + 198;
+    g_CondorMenuPlace.y = g_CondorCamY - 14;
+
+    if (g_CondorWarningTimer >= 16) {
+        g_CondorWarningTimer = -1;
+    }
+    g_CondorWarningTimer++;
+    if (g_CondorMessageTimer != 0) {
+        g_CondorMessageTimer--;
+        CondorDrawPanel(10, CONDOR_STAY, CONDOR_STAY);
+    }
+
+    switch (g_CondorSubMode) {
+    case CONDOR_MODE_DEFEAT:
+        if (g_CondorBannerY == 64) {
+            CondorDrawPointer(79);
+        }
+        CondorDrawBanner(g_CondorBannerY);
+        break;
+    case CONDOR_MODE_INTRO:
+        if (g_CondorBattleState != CONDOR_BATTLE_PLACING) {
+            CondorDrawBanner(g_CondorBannerY);
+        }
+        break;
+    case CONDOR_MODE_VICTORY:
+        CondorDrawBanner(g_CondorBannerY);
+        break;
+    }
+
+    if (g_CondorSubMode == CONDOR_MODE_PAUSE) {
+        if (g_CondorAnimTick & 0x20) {
+            g_CondorPanels[44].x = g_CondorCamX + 0x88;
+            g_CondorPanels[44].y = g_CondorCamY + 0x68;
+            CondorDrawPanel(44, CONDOR_STAY, CONDOR_STAY);
+        }
+        CondorDrawHud();
+    } else {
+        CondorSetPanelImage(1, 0x20, 0x30);
+        switch (g_CondorUiState) {
+        case 0:
+            break;
+        case CONDOR_UI_MAP:
+            if (g_CondorOutcome != 0 || g_CondorSubMode == CONDOR_MODE_CONFIRM ||
+                g_CondorSubMode == CONDOR_MODE_PICTURE) {
+                break;
+            }
+            if (g_CondorCurUnit != -1) {
+                if (g_CondorUnits[g_CondorCurUnit].flags == 0 || g_CondorUnits[g_CondorCurUnit].deadTimer != 0) {
+                    g_CondorCurUnit = -1;
+                    break;
+                }
+                if (g_CondorNotice != 0) {
+                    break;
+                }
+                if (g_CondorCurUnit >= CONDOR_ALLIES) {
+                    g_CondorPanelColor = 1;
+                } else {
+                    g_CondorPanelColor = 0;
+                }
+                CondorDrawUnitPanel(-40, 16);
+                CondorPlaceArrows();
+            } else if (g_CondorSubMode == CONDOR_MODE_DUEL || g_CondorSubMode == CONDOR_MODE_DUEL_BACK) {
+                CondorPlaceArrows();
+            } else {
+                if (g_CondorCanPlace == 0) {
+                    g_CondorPanels[5].offset = &g_CondorCursor.x;
+                    CondorDrawPanel(5, -4, -32);
+                }
+                CondorDrawPanel(1, -4, -32);
+            }
+            break;
+        case CONDOR_UI_COMMANDS:
+            if (g_CondorOutcome == 0) {
+                if (g_CondorCurUnit >= CONDOR_ALLIES) {
+                    g_CondorPanelColor = 1;
+                } else {
+                    g_CondorPanelColor = 0;
+                }
+                CondorPlaceArrows();
+                CondorDrawCommands();
+            }
+            break;
+        case CONDOR_UI_GOAL:
+            if (g_CondorSubMode != CONDOR_MODE_CHOICE) {
+                if (g_CondorCanPlace == 0) {
+                    g_CondorPanels[5].offset = &g_CondorGoal.x;
+                    CondorDrawPanel(5, -4, -32);
+                }
+                CondorSetPanelImage(9, 0x90, g_CondorOrderType * 16);
+                CondorDrawPanel(9, 14, -32);
+                CondorDrawPanel(46, -4, -32);
+            } else if (g_CondorCurUnit != -1) {
+                if (g_CondorCurUnit >= CONDOR_ALLIES) {
+                    g_CondorPanelColor = 1;
+                } else {
+                    g_CondorPanelColor = 0;
+                }
+                CondorDrawUnitPanel(-40, 16);
+                CondorPlaceArrows();
+            }
+            break;
+        }
+        CondorDrawHud();
+    }
+    CondorUpdatePopups();
+    CondorDrawFlash();
+
+    g_CondorDrawnCamX = g_CondorCamX;
+    g_CondorDrawnCamY = g_CondorCamY;
+    switch (g_CondorDebugMode) {
+    case 0:
+    case 1:
+        CondorDrawMap(g_CondorDrawBuf->ot);
+        break;
+    case 3:
+        CondorDrawMap(g_CondorDrawBuf->ot);
+        // fall through
+    case 2:
+        CondorDrawNavDebug(&g_CondorDrawBuf->ot[0xFFE], g_CondorBufIdx);
+        break;
+    }
+    CondorAddMapOffset(2, 4, -0x60, 0x188);
+    CondorDrawUnits(g_CondorDrawBuf->ot, g_CondorBufIdx);
+    g_CondorEffectDepth = 0;
+    CondorDrawRing(g_CondorDrawBuf->ot, g_CondorBufIdx);
+    g_CondorDrawBuf->offsets[0].pos[0] = 0;
+    g_CondorDrawBuf->offsets[0].pos[1] = g_CondorScreenY;
+    CondorAddOffset(&g_CondorDrawBuf->ot[0xFFF], &g_CondorDrawBuf->offsets[0]);
+    CondorAddMapOffset(0xFFE, 1, -0x60, 0x188);
+    CondorAddMapOffset(2, 2, -0x60, 0x188);
+    g_CondorDrawBuf->offsets[3].pos[0] = 0;
+    g_CondorDrawBuf->offsets[3].pos[1] = g_CondorScreenY;
+    CondorAddOffset(&g_CondorDrawBuf->ot[0], &g_CondorDrawBuf->offsets[3]);
+    g_CondorDrawBuf->offsets[5].pos[0] = 0;
+    g_CondorDrawBuf->offsets[5].pos[1] = g_CondorScreenY - 8;
+    CondorAddOffset(&g_CondorDrawBuf->ot[g_CondorEffectDepth + 32], &g_CondorDrawBuf->offsets[5]);
+    explosion = g_CondorExplosions;
+    poly = g_CondorDrawBuf->expPolys;
+    for (i = 0; i < CONDOR_EXPLOSIONS; explosion++, i++, poly++) {
+        if (explosion->step != 0xFF) {
+            if (explosion->unitClass == CONDOR_CATAPULT) {
+                CondorDrawSmoke(poly, explosion);
+            } else {
+                CondorDrawExplosion(poly, explosion);
+            }
+        }
+    }
 }
 
 // The banner over the battle and its shadow.
@@ -111,10 +309,10 @@ static inline void CondorDrawGaugePart(s16 id, s16 height) {
 void CondorDrawHud(void) {
     s16 height;
 
-    if (g_CondorBattleState != 1 && g_CondorSubMode != 14) {
-        if (g_CondorFrontlinePct >= 88 && g_CondorOutcome == 0 && g_CondorWarningTimer & 8) {
+    if (g_CondorBattleState != CONDOR_BATTLE_PLACING && g_CondorSubMode != CONDOR_MODE_PICTURE) {
+        if (g_CondorEnemyAdvance >= 88 && g_CondorOutcome == 0 && g_CondorWarningTimer & 8) {
             if ((g_CondorWarningTimer & 7) == 0) {
-                g_AkaoCmd.opcode = 0x28;
+                g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL1;
                 g_CondorSoundParam1 = 0x40;
                 g_CondorSoundParam2 = 0xDE;
                 AkaoExec();
@@ -131,7 +329,7 @@ void CondorDrawHud(void) {
         g_CondorPanels[34].x = g_CondorCamX + 12;
         g_CondorPanels[35].x = g_CondorCamX + 12;
         g_CondorPanels[36].x = g_CondorCamX + 12;
-        height = g_CondorFrontlinePct;
+        height = g_CondorEnemyAdvance;
         if (height >= 16) {
             CondorSetPanelImage(31, 0x10, 0x20);
             CondorDrawScreenPanelY(31, 163);
@@ -185,18 +383,12 @@ void CondorDrawHud(void) {
 #endif
     }
 
-    if (g_CondorEndFlag != 0) {
+    if (g_CondorNotice != 0) {
         if (g_CondorPauseFlag == 0) {
             g_CondorPauseFlag++;
-            if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
-                g_CondorPhase = 1;
-            } else {
-                g_CondorPhase = 3;
-            }
-            g_CondorNextPhase = 2;
-            g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
+            CondorDarkenMap();
         }
-        if (g_CondorSubMode != 17) {
+        if (g_CondorSubMode != CONDOR_MODE_NOTICE) {
             CondorDrawPointer(63);
         }
         g_CondorPanels[19].x = g_CondorCamX + 32;
@@ -208,15 +400,14 @@ void CondorDrawHud(void) {
         CondorDrawBanner(48);
         g_CondorIntroStep++;
         if (g_CondorIntroStep >= 480) {
-            g_CondorNextPhase = 1;
-            g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
-            g_CondorEndFlag = 0;
+            CondorStartPhase(CONDOR_LIGHT_FULL);
+            g_CondorNotice = 0;
             g_CondorPauseFlag = 0;
             CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
         }
     }
 
-    if (g_CondorSubMode == 7) {
+    if (g_CondorSubMode == CONDOR_MODE_RING) {
         g_CondorPanels[17].x = g_CondorCamX + 104;
         g_CondorPanels[17].y = g_CondorCamY + 16;
         g_CondorPanels[17].w = 7;
@@ -249,8 +440,8 @@ void CondorDrawHud(void) {
         return;
     }
 
-    if (g_CondorBattleState == 1) {
-        if (g_CondorSubMode == 10) {
+    if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
+        if (g_CondorSubMode == CONDOR_MODE_CONFIRM) {
             g_CondorPanels[6].offset = NULL;
             CondorDrawPanel(6, CONDOR_STAY, CONDOR_STAY);
             g_CondorPanels[6].offset = &g_CondorMenuPlace.x;
@@ -268,7 +459,7 @@ void CondorDrawHud(void) {
             g_CondorBannerY = g_CondorBannerEnd;
         } else {
             CondorDrawPointer(192);
-            if (g_CondorSpawnPending == 0 || g_CondorSubMode != 7) {
+            if (g_CondorSpawnPending == 0 || g_CondorSubMode != CONDOR_MODE_RING) {
                 CondorDrawBanner(176);
                 g_CondorBannerY = g_CondorBannerEnd;
             }

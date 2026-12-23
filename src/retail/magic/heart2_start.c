@@ -1,36 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "heart2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 scale;
-    s16 target;
-    s16 pad18[4];
-} MagicHeartEffect;
-
-extern MagicHeartEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCaster;
 extern s32 g_MagicFirstTarget;
 extern s16 g_BattleHitTargetMask;
-extern s32 g_MagicGroundScale;
 extern s32 g_MagicRadius;
-extern s32 g_MagicPillarScale;
 extern s32 g_MagicSparkleMinScale;
 extern s32 g_MagicSparkleMaxScale;
 extern SVECTOR g_MagicCenter;
 extern u16 g_MagicPalette[16];
-extern u16 g_MagicPalettes[15][16];
-
-void MagicDrawGround(void);
-void MagicDrawSparkle(void);
-void MagicDrawPillar(void);
-void MagicUpdateDying(void);
 
 void MagicUpdateHeart(void) {
     MagicHeartEffect* effect = CURRENT_EFFECT;

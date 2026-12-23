@@ -7,7 +7,6 @@
 #define STRIP_COLORS 7
 #define STRIP_LIFETIME 16
 #define SPIRAL_COUNT 8
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;
@@ -37,6 +36,9 @@ typedef struct {
 } MagicStripColor;
 
 extern MagicWindEffect g_BattleEffectSlots[];
+extern s16 g_MagicBrightness;
+extern s16 g_MagicFinished;
+extern MagicStrip g_MagicStrips[STRIP_COUNT];
 
 void MagicDrawStrips(void);
 void MagicUpdateSpiral(void);

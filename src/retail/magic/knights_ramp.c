@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -11,7 +9,6 @@ typedef struct {
 
 extern KnightRampEffect g_BattleEffectSlots[];
 
-void MagicGetBoneWorldPos(void* bone, SVECTOR* out);
 void MagicSpawnImpactSparks(SVECTOR* origin);
 
 void MagicStepRamp(void) {
@@ -31,6 +28,6 @@ void MagicStepRamp(void) {
 void MagicSpawnImpactFromBone(KnightModel* knight) {
     SVECTOR pos;
 
-    MagicGetBoneWorldPos(&knight->bones[knight->swordBone], &pos);
+    MagicGetKnightPart(&knight->bones[knight->swordBone].m, &pos);
     MagicSpawnImpactSparks(&pos);
 }

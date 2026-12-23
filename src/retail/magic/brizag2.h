@@ -42,8 +42,107 @@ typedef struct {
 
 #define ICE_WORK ((MagicIceWork*)0x1F800000)
 
+#define FLAKE_COUNT 222
+
+typedef struct {
+    u16 count;
+    u16 tpage;
+} MagicFaceList;
+
+typedef struct {
+    u16 vertices[3];
+    u16 shade; // the upper byte: bits of the primitive's code
+    u32 uv0;   // with the palette
+    u16 uv1;
+    u16 uv2;
+} MagicTexturedTriangle;
+
+typedef struct {
+    u16 vertices[4];
+    u32 uv0; // with the palette
+    u16 uv1;
+    u16 uv2;
+    u16 uv3;
+    u16 shade; // the upper byte: bits of the primitive's code
+} MagicTexturedQuad;
+
+typedef struct {
+    u16 vertices[3];
+    u16 pad;
+    u32 colors[3];
+} MagicShadedTriangle;
+
+typedef struct {
+    u16 vertices[4];
+    u32 colors[4];
+} MagicShadedQuad;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C[2];
+    s16 scale;
+    s16 growth;
+    s16 height;
+    s16 fall;
+    s16 pad18;
+    s16 step;
+    s16 pad1C[2];
+} MagicIceEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 angles[2];
+    s16 scale;
+    s16 growth;
+    s16 length;
+    s16 speed;
+    s16 duration;
+    s16 step;
+    s16 pad1C[2];
+} MagicSpikeEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    union {
+        VECTOR direction;
+        s16 params[8]; // of the spawner; [2]: size
+    } u;
+    s16 scale;
+    s16 speed;
+} MagicNeedleEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C[7];
+    s16 first;
+    s16 pad1C[2];
+} MagicSnowEffect;
+
+typedef struct {
+    SVECTOR pos;
+    s16 velocity[3];
+    s16 rise;
+} MagicFlake;
+
+extern s32 g_MagicCrystal[];
+extern s32 g_MagicRock[];
+extern MagicShard g_MagicCrystalShards[];
+extern MagicShard g_MagicRockShards[];
+extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
+extern s32 g_MagicTargets;
+extern SVECTOR g_MagicCenter;
+
 void* MagicAddIce(MagicIceWork* work, s32 depth);
 void* MagicAddShards(MagicIceWork* work, s32 depth);
 void MagicInitShards(MagicIceWork* work);
+s32 BattleEntityGetStereoPan(s32 targets);
 
 #endif

@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "shower.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 radius;
-    s16 scale;
-    s16 picture;
-    s16 target;
-    s16 caster;
-} MagicShowerEffect;
-
-extern MagicShowerEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicDrop;
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;

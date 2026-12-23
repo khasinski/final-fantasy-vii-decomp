@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -27,7 +25,6 @@ typedef struct {
 extern SVECTOR g_MagicBladeCorners[4];
 extern MagicBeamWork* g_MagicBladeWork; // in the scratchpad
 extern s32 g_MagicBladeTilt;
-
 
 // The start frame is that of the attack: all blades end together.
 void MagicDrawBlade(void) {

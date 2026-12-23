@@ -2,31 +2,6 @@
 #include "brizag2.h"
 #include "spad_stack.h"
 
-typedef struct {
-    u16 count;
-    u16 pad;
-} MagicFaceList;
-
-typedef struct {
-    u16 vertices[3];
-    u8 rest[10];
-} MagicTexturedTriangle;
-
-typedef struct {
-    u16 vertices[4];
-    u8 rest[12];
-} MagicTexturedQuad;
-
-typedef struct {
-    u16 vertices[3];
-    u8 rest[14];
-} MagicShadedTriangle;
-
-typedef struct {
-    u16 vertices[4];
-    u8 rest[16];
-} MagicShadedQuad;
-
 void* MagicInitTexturedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* list) {
     s32 count = list->count;
     MagicTexturedTriangle* face = (MagicTexturedTriangle*)(list + 1);

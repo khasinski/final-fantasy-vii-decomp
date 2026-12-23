@@ -36,7 +36,7 @@ void MagicDrawSightFlash(void) {
 // One beam of a pair. The odd ones are the wide outer beams, the even ones leave a flash where they end.
 s32 MagicDrawSight(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
     SVECTOR flashRotation;
     SVECTOR end;

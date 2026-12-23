@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "aeroga.h"
 
-extern s16 g_MagicBrightness;
-extern s16 g_MagicFinished;
 extern MagicStripColor g_MagicStripColors[STRIP_COLORS];
-extern MagicStrip g_MagicStrips[STRIP_COUNT];
 
 void MagicDrawStrip(MagicStrip* strip) {
     SVECTOR corners[4];
@@ -31,7 +28,8 @@ void MagicDrawStrip(MagicStrip* strip) {
     corners[3].vy = strip->to.vy + 50;
     corners[3].vz = strip->to.vz;
     poly = g_MagicPrimBuffer;
-    depth = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &p, &flag);
+    depth = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (long*)&poly->x0,
+                        (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &p, &flag);
     if (depth > 0) {
         head.r = (g_MagicStripColors[(s16)(strip->frame % STRIP_COLORS)].r * g_MagicBrightness) >> 1;
         head.g = (g_MagicStripColors[(s16)(strip->frame % STRIP_COLORS)].g * g_MagicBrightness) >> 1;

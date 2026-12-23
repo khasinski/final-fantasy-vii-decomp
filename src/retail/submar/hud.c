@@ -2,30 +2,30 @@
 
 #include "submar.h"
 
-extern unsigned char g_SubTensU;
-extern unsigned char g_SubUnitsU;
-extern unsigned int g_SubFirstSprite;
-extern unsigned int g_SubSecondSprite;
+#define SUB_COLOR_MARKED 0x64808080 // with the command of a sprite
+#define SUB_COLOR_DIM 0x64202020
 
-void SubSetCounterDigits(void) {
+// Puts the number of the sunk enemies into the text of the end, before the number of all of them.
+void SubSetSunkCount(void) {
     int digit;
     int value = g_SubEnemySunk + g_SubEnemySinking;
 
     digit = value / 10;
-    g_SubTensU = digit * 16;
+    g_SubTextTarget[SUB_TARGET_LAST - 4].u0 = digit * 16;
     digit = value % 10;
     digit *= 16;
-    g_SubUnitsU = digit;
+    g_SubTextTarget[SUB_TARGET_LAST - 3].u0 = digit;
 }
 
-// SPRT command and neutral/dim modulation colours.
-void SubSelectIndicator(int first) {
-    unsigned int a = 0x64808080;
-    unsigned int b = 0x64202020;
-    if (!first) {
-        a = 0x64202020;
-        b = 0x64808080;
+// Lights one of the two answers to the question whether to give up, and darkens the other one.
+void SubMarkQuitChoice(int yes) {
+    unsigned int yesColor = SUB_COLOR_MARKED;
+    unsigned int noColor = SUB_COLOR_DIM;
+
+    if (!yes) {
+        yesColor = SUB_COLOR_DIM;
+        noColor = SUB_COLOR_MARKED;
     }
-    g_SubFirstSprite = a;
-    g_SubSecondSprite = b;
+    *(u32*)&g_SubTextQuit[SUB_QUIT_LAST - 2].r0 = yesColor;
+    *(u32*)&g_SubTextQuit[SUB_QUIT_LAST].r0 = noColor;
 }

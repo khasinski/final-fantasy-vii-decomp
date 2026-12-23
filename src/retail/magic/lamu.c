@@ -11,9 +11,7 @@
 #define DISC_RADIUS 1600
 
 extern SpriteAnim g_MagicSparkFrames;
-extern SpriteAnim g_MagicOrbFrames;
 extern SVECTOR g_MagicGroundVertices[GROUND_VERTEX_COUNT];
-extern SVECTOR* g_MagicSource; // where the lightning comes from
 extern MagicLamuEffect* g_MagicShake;
 extern BattleSpriteDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicArc;
@@ -26,10 +24,7 @@ extern SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2];
 extern s16 g_MagicGroundTimes[GROUND_STEP_COUNT];
 extern SpriteRenderDesc g_MagicOrb;
 extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
-extern MATRIX g_MagicScene;
 extern SVECTOR g_BattleCameraPos;
-
-void BattleMatrixOrthonormalize(MATRIX* m);
 
 void MagicShakeCamera(void) {
     MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];

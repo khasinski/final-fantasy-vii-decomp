@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 index;
     s16 frame;
@@ -23,9 +21,6 @@ typedef struct {
 
 extern KnightTargetEffect g_BattleEffectSlots[];
 extern KnightTargetEffect* g_MagicFallingTargets[];
-extern MATRIX g_MagicCasterPlace;
-extern s16 g_MagicFollowers; // targets that move with another one
-extern u8 g_MagicLeaders[];
 extern ModelRenderDesc g_MagicShadow;
 extern KnightShadowWork* g_MagicShadowWork;
 
@@ -62,8 +57,8 @@ void MagicUpdateFallingTarget(void) {
     }
     frame = effect->frame;
     if (frame < 39) {
-        dx = model->rootTrans.vx - g_MagicCasterPlace.t[0];
-        dz = model->rootTrans.vz - g_MagicCasterPlace.t[2];
+        dx = model->rootTrans.vx - g_MagicPlace.t[0];
+        dz = model->rootTrans.vz - g_MagicPlace.t[2];
         model->rootTrans.vy = effect->pos.vy + MagicGetGroundHeight(SquareRoot0(dx * dx + dz * dz) / 48);
         if (!(effect->specialFlags & BATTLE_MODEL_NO_SHADOW)) {
             g_MagicShadowWork->rot.vx = g_MagicShadowWork->rot.vy = g_MagicShadowWork->rot.vz = 0;

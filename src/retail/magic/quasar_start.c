@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "quasar.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicQuasarEffect;
-
-extern MagicQuasarEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicFlare;
 extern s16 g_MagicFlareLevel;
 extern SpriteRenderDesc g_MagicOrb;
@@ -24,13 +8,7 @@ extern s16 g_MagicOrbFrame;
 extern s16 g_MagicOrbLevel;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern MATRIX g_MagicDirection;
-extern s16 g_MagicDistance;
 extern u_long g_MagicTexture[];
-
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MagicDrawBolt(void);
-void MagicDrawStorm(void);
 
 void MagicDrawFlare(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;

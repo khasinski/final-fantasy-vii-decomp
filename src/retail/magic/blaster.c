@@ -16,7 +16,6 @@ extern ModelRenderDesc g_MagicHit;
 extern u_long g_MagicHitModel[];
 extern SVECTOR g_MagicSmokeRotation;
 extern ModelRenderDesc g_MagicSmoke;
-extern void* g_BattlePrim;
 
 // The first kind rises and spreads.
 void MagicDrawPuff(void) {

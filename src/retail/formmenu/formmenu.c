@@ -2,7 +2,7 @@
 #include "../menu_layout.h"
 
 #ifdef MENU_LOCALIZED
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 #define FORM_TEXT_SIZE 40
 #define FORM_STAT_SIZE 40
 #else
@@ -17,7 +17,7 @@
 // Position the experience labels relative to the 32-pixel text field.
 #ifdef RETAIL_PAL_DE
 #define FORM_LABEL_POSITION(box, width) ((box) + 242 - (width))
-#elif defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES)
 #define FORM_LABEL_POSITION(box, width) ((box) - (width) + 244)
 #else
 #define FORM_LABEL_POSITION(box, width) ((box) + 214 - (width))

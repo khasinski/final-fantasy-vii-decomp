@@ -21,7 +21,7 @@ extern s32 g_MagicPotModel[];
 extern s32 g_MagicBrewModel[];
 
 // The cauldron that swings over the scene while the ingredients go in.
-void MagicDrawHadesPot(void) {
+void MagicDrawPot(void) {
     SVECTOR rot;
     SVECTOR pivot;
     MATRIX mat;
@@ -77,7 +77,7 @@ void MagicDrawHadesPot(void) {
     }
 }
 
-void MagicSpawnHadesPot(void) {
+void MagicSpawnPot(void) {
     HadesPotEffect* slot;
     HadesPotEffect* child;
     s32 i;
@@ -85,7 +85,7 @@ void MagicSpawnHadesPot(void) {
     if (!g_BattlePaused) {
         slot = &g_BattleEffectSlots[g_BattleEffectCursor];
         if (slot->frame == 2) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHadesPot)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPot)];
             child->tilt = 200;
             child->phase = 64;
             for (i = 0; i < 4; i++) {

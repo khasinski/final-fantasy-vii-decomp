@@ -1,13 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
-extern SVECTOR g_MagicTifaChargePos;
-
 // A streak that flies into the charging fist and shrinks on the way.
 void MagicDrawChargeLine(void) {
     VECTOR dir;
     SVECTOR tail;
-    TifaChargeLineEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].line;
+    TifaChargeLineEffect* effect = &CURRENT_EFFECT->line;
     s32 dist;
     LINE_G2* prim;
     long depthCue;

@@ -26,10 +26,11 @@ extern s32 g_MagicEscapeWave;
 extern VECTOR g_MagicEscapeScale;
 extern EscapeGridPt g_MagicEscapeGrid[22][41];
 extern EscapeTile g_MagicEscapeTiles[TILE_COUNT];
+extern POLY_F4 g_MagicEscapeFadePoly[2];
 
-void MagicEscapeCopyScreen(void);
-void MagicEscapeInit(void);
-void MagicEscapeTick(void);
-void MagicEscapeHideModels(void);
+void MagicCopyScreen(void);
+void MagicInitEscape(void);
+void MagicUpdateEscape(void);
+void MagicHideModels(void);
 
 #endif

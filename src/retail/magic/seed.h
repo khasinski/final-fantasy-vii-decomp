@@ -3,8 +3,6 @@
 
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 // Two seeds a frame fly at the target, bounce off and fall to the ground.
 typedef struct {
     s16 startFrame;

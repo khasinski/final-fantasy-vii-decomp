@@ -1,41 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-#include "submar.h"
-#include "gte.h"
-
-typedef struct {
-    /* 0x00 */ VECTOR dir;
-    /* 0x10 */ VECTOR side;
-} AimWork;
-
-#define AIM_WORK ((AimWork*)0x1F800000)
-
-static s32 SubAtan2(s32 y, s32 x);
-static s32 SubNormalize(VECTOR* v);
-
-// The root of the squares that the GTE has for X and Z. The registers are those of the macro of the original:
-// left to the compiler they come out as v0 and v1.
-static inline s32 SubLengthXZ(void) {
-    register s32 square __asm__("$12");
-    register s32 shift __asm__("$13");
-    register s32 zeros __asm__("$14");
-
-    __asm__ volatile("mfc2 %0,$25; mfc2 %1,$27; nop" : "=r"(square), "=r"(shift));
-    square += shift;
-    gte_mtc2(square, 30);
-    __asm__ volatile("nop; nop; mfc2 %0,$31; nop" : "=r"(zeros));
-    zeros = (zeros >> 1) << 1;
-    shift = (31 - zeros) / 2;
-    if (zeros == 32) {
-        square = 0;
-    }
-    if (zeros < 24) {
-        square >>= 24 - zeros;
-    } else {
-        square <<= zeros - 24;
-    }
-    return (g_SubSqrt[square - 64] << shift) >> 12;
-}
+#include "aim.h"
 
 // Turns the torpedoes to their targets.
 void SubAimTorpedoes(void) {
@@ -77,7 +42,6 @@ void SubAimTorpedoes(void) {
                 SubNormalize(&work->side);
             }
         }
-
 
         gte_ldflat(&work->dir);
         gte_sqr0();

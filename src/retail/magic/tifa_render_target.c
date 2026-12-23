@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern s32 g_dbIndex;
 extern DB g_db[2];
 extern s32* g_BattleStageFirstPart;
 extern DR_ENV g_MagicStageEnv;

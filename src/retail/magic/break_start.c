@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-extern u_long g_MagicTexture[];
+#include "break.h"
 
 void MagicSpawnPillar(s32 target, s32 caster);
 

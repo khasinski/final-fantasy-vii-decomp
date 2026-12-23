@@ -8,15 +8,13 @@ typedef struct {
     SVECTOR vel;
     SVECTOR rot;
     s16 pad1C[2];
-} Vahamut0BeamEffect;
-
-extern Vahamut0BeamEffect g_BattleEffectSlots[];
+} Vahamut0Beam;
 
 // A streak that flies out of the burst, slows down and gets shorter.
 void MagicUpdateBeam(void) {
-    Vahamut0BeamEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0Beam* slot = (Vahamut0Beam*)CURRENT_EFFECT;
     s32 t = (slot->frame << 12) / 10;
-    s32 way = 0x12FF - MagicEaseZero(t, 0);
+    s32 way = 0x12FF - MagicEaseCamera(t, 0);
 
     RotMatrixYXZ(&slot->rot, &g_MagicBeamWork->mat);
     g_MagicBeamWork->mat.t[0] = slot->pos.vx + ((slot->vel.vx * way) >> 12);
@@ -32,15 +30,15 @@ void MagicUpdateBeam(void) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 10) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }
 
 // Starts eight streaks per frame, all across the line of sight. The budget is in 1/256 streaks.
 void MagicSpawnBeams(void) {
-    Vahamut0BeamEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    Vahamut0BeamEffect* child;
+    Vahamut0Beam* slot = (Vahamut0Beam*)CURRENT_EFFECT;
+    Vahamut0Beam* child;
     s32 budget;
     s32 angle;
     s32 speed;
@@ -50,7 +48,7 @@ void MagicSpawnBeams(void) {
         budget += (budget * slot->frame) & 0xFF;
         while (budget >= 0x100) {
             budget -= 0x100;
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeam)];
+            child = (Vahamut0Beam*)NEW_PART(MagicUpdateBeam);
             child->rot.vx = 0;
             child->rot.vy = 0;
             angle = rand() & 0xFFF;
@@ -65,7 +63,7 @@ void MagicSpawnBeams(void) {
         }
         slot->frame++;
         if (slot->frame >= 35) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

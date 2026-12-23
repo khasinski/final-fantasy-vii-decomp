@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "cbreath.h"
 
 // A cone of cold: motes whirl along the way to the target, a tube of mist follows them and a
 // ring bursts where they hit.
@@ -16,15 +16,6 @@ typedef struct {
     s16 pad1E;
 } MagicBreathEffect;
 
-typedef struct {
-    s16 used;
-    s16 radius;
-    s16 angle;
-    s16 frame;
-} MagicMote;
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-#define MOTE_COUNT 200
 #define MOTE_FRAMES 25
 
 extern MagicBreathEffect g_BattleEffectSlots[];
@@ -34,7 +25,6 @@ extern ModelRenderDesc g_MagicTube;
 extern s16 g_MagicRingShade;
 extern ModelRenderDesc g_MagicRing;
 extern u16 g_MagicBreathAngle;
-extern MagicMote g_MagicMotes[MOTE_COUNT];
 
 MagicMote* MagicAddMote(void) {
     s16 i;

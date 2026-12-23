@@ -19,7 +19,6 @@ typedef struct {
     s16 pad1C[2];
 } MagicSealEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SEAL_MODEL ((ModelRenderDesc*)0x1F800000)
 #define FLIGHT_FRAMES 12
 
@@ -97,7 +96,7 @@ void MagicDrawSeal(void) {
     SetTransMatrix(&matrix);
     if (effect->frame >= FLIGHT_FRAMES) {
         SEAL_MODEL->model = g_MagicSealModel;
-        SEAL_MODEL->flags = 8;
+        SEAL_MODEL->flags = MODEL_SEMI_TRANS;
         SEAL_MODEL->color = 0x80;
         SEAL_MODEL->uvOffset = 0;
         SEAL_MODEL->tpage = 0x20;

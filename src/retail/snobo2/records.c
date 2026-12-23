@@ -4,22 +4,6 @@
 #include "../snobo/snow.h"
 #include "records.h"
 
-#define SNOW_RANKS 5
-
-typedef union {
-    struct {
-        u32 byte0 : 8;
-        u32 byte1 : 8;
-        u32 byte2 : 8;
-        u32 byte3 : 8;
-    } bytes;
-    u32 value;
-} SnowPackedTime;
-
-extern SnowPackedTime g_SnowBestTimes[SNOW_COURSES];
-extern u8 g_SnowBestScores[SNOW_COURSES];
-extern SnowPackedTime g_SnowRankTimes[SNOW_COURSES][SNOW_RANKS]; // best first, 0 for an empty place
-
 void SnowLoadRecords(void) {
     SnowPackedTime time;
     s32 course;
@@ -35,9 +19,9 @@ void SnowLoadRecords(void) {
         g_SnowBestScores[course] = *(saved->scores + course);
     }
     for (course = 0; course < SNOW_COURSES; course++) {
-        g_SnowRankTimes[course][0] = g_SnowBestTimes[course];
+        g_SnowRecords[course][0] = g_SnowBestTimes[course];
         for (rank = 1; rank < SNOW_RANKS; rank++) {
-            g_SnowRankTimes[course][rank].value = 0;
+            g_SnowRecords[course][rank].value = 0;
         }
     }
 }
@@ -74,7 +58,7 @@ s32 SnowRecordTrial(void) {
     s32 rank;
     s32 i;
     u32 time = g_SnowRunTime.value;
-    SnowPackedTime* times = g_SnowRankTimes[g_SnowCourseIdx - 1];
+    SnowPackedTime* times = g_SnowRecords[g_SnowCourseIdx - 1];
 
     for (rank = 0; rank < SNOW_RANKS; rank++) {
         if (times[rank].value == 0 || time < times[rank].value) {

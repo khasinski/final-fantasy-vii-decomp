@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "elevator.h"
 #include "gte_stdp.h"
 #include <psxsdk/inline_o.h>
 #include <psxsdk/gtemac.h>
@@ -16,30 +16,17 @@ typedef struct {
 } MagicVolleyEffect;
 
 typedef struct {
-    s16 life; // 0: free
-    s16 pad2;
-    SVECTOR pos;
-    SVECTOR velocity;
-    SVECTOR angles;
-    SVECTOR spin;
-} MagicSplinter;
-
-typedef struct {
     MATRIX matrix;
     long otz;
     long flag;
 } MagicSplinterWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
-#define SPLINTER_COUNT 600
 #define SPLINTER_FRAMES 15
 #define BURST_POINTS 8
-#define VOLLEY_FRAMES 45
 #define WALL_X -3300
 
 extern MagicVolleyEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicLiftCenter;
 extern SVECTOR g_MagicSplinterShape[3];
 extern SpriteRenderDesc g_MagicFlash;
 extern SVECTOR g_MagicOrigin;
@@ -50,12 +37,7 @@ extern SVECTOR g_MagicEntry;
 extern SVECTOR g_MagicExit;
 extern SVECTOR g_MagicShot;
 extern s32 g_MagicMissed;
-extern MagicSplinter g_MagicSplinters[SPLINTER_COUNT];
-extern SVECTOR g_MagicGunPos;
 extern s32 g_MagicShotSlope;
-extern s32 g_MagicWallDistance;
-extern s32 g_MagicGunX;
-extern s32 g_MagicGunZ;
 
 s32 BattlePositionToStereoPan(SVECTOR* pos);
 

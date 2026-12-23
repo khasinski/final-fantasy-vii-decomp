@@ -19,7 +19,6 @@ typedef struct {
     s32 pad18[2];
 } MagicSparkEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SPARK_CLUT(row) (0x7807 + ((row) << 6)) // x 112, y 480 + row
 #define SPARK_TPAGE 0x3A
 

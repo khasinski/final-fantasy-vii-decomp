@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -191,7 +189,7 @@ void MagicUpdateRide(void) {
     MagicOdinEffect* child;
     s32 frame;
     s32 i;
-    s32 unused[2];
+    SVECTOR unused; // the stack frame of the original has room for one more vector
 
     if (g_MagicSwordGlows) {
         frame = g_MagicSwordPulse % 5;
@@ -206,10 +204,8 @@ void MagicUpdateRide(void) {
     }
     frame = effect->frame;
     if (frame < 84) {
-        goto place;
-    }
-    frame -= 84;
-    if (frame < 60) {
+        // the clouds and the moon come first
+    } else if ((frame -= 84) < 60) {
         if (frame == 0) {
             event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->Pos.vx = 0;
@@ -223,10 +219,7 @@ void MagicUpdateRide(void) {
             g_MagicRider->blendAlpha = 0x1000;
             g_MagicRider->scale = 0x200;
         }
-        goto place;
-    }
-    frame -= 60;
-    if (frame < 25) {
+    } else if ((frame -= 60) < 25) {
         if (frame == 0) {
             g_MagicRider->scale = 0x1000;
             g_MagicRider->blendAlpha = 0;
@@ -234,10 +227,7 @@ void MagicUpdateRide(void) {
             g_MagicRiderPos.vz = -4500;
         }
         g_MagicSwordPulse++;
-        goto place;
-    }
-    frame -= 25;
-    if (frame < 35) {
+    } else if ((frame -= 25) < 35) {
         if (frame == 0) {
             effect->speed = -150;
         }
@@ -248,10 +238,7 @@ void MagicUpdateRide(void) {
         g_MagicRiderPos.vz += 100;
         g_MagicSwordPulse++;
         effect->speed += 5;
-        goto place;
-    }
-    frame -= 35;
-    if (frame < 25) {
+    } else if ((frame -= 35) < 25) {
         if (frame == 0) {
             g_MagicRiderPos.vy = -300;
             g_MagicRiderPos.vz = -3000;
@@ -268,15 +255,8 @@ void MagicUpdateRide(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
             child->startFrame = 0;
         }
-        goto place;
-    }
-    frame -= 25;
-    if (frame < 15) {
-        goto strike;
-    }
-    frame -= 15;
-    if (frame < 15) {
-strike:
+    } else if ((frame -= 25) < 15 || (frame -= 15) < 15) {
+        // the same stroke twice
         if (frame == 0) {
             g_MagicRiderPos.vy = -150;
             g_MagicRiderPos.vz = 0;
@@ -293,18 +273,14 @@ strike:
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
             child->startFrame = 0;
         }
-        goto place;
-    }
-    frame -= 15;
-    if (frame < g_MagicCutLength) {
+    } else if ((frame -= 15) < g_MagicCutLength) {
         if (frame == 0) {
             g_MagicRider->specialFlags |= 2;
             g_MagicSwordGlows = 0;
         }
-        goto next;
-    }
-    frame -= g_MagicCutLength;
-    if (frame < 15) {
+        effect->frame++;
+        return;
+    } else if ((frame -= g_MagicCutLength) < 15) {
         if (frame == 0) {
             g_MagicRider->specialFlags &= ~3;
             g_MagicSwordGlows = 1;
@@ -339,14 +315,12 @@ strike:
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
         }
         g_MagicSwordPulse++;
-        goto place;
+    } else {
+        effect->startFrame = EFFECT_DONE;
     }
-    effect->startFrame = EFFECT_DONE;
-place:
     ApplyMatrixSV(&g_MagicStageMatrix, &g_MagicRiderPos, &g_MagicRideWork->vector);
     g_MagicRider->rootTrans.vx = g_MagicStageMatrix.t[0] + g_MagicRideWork->vector.vx;
     g_MagicRider->rootTrans.vy = g_MagicStageMatrix.t[1] + g_MagicRideWork->vector.vy;
     g_MagicRider->rootTrans.vz = g_MagicStageMatrix.t[2] + g_MagicRideWork->vector.vz;
-next:
     effect->frame++;
 }

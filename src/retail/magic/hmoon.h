@@ -31,7 +31,6 @@ typedef struct {
     s32 semiTrans;
 } MagicMoonWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define MOON_WORK ((MagicMoonWork*)0x1F800000)
 #define MOON_LINES 255
 #define DUST_COUNT 16

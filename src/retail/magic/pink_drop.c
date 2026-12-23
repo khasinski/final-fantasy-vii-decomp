@@ -1,14 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "pink.h"
 
-extern MagicDrop g_MagicDrops[DROP_COUNT];
-extern s16 g_MagicDropIndex;
 extern SpriteRenderDesc g_MagicDropSprite;
 extern SpriteAnim* g_MagicDropFrames[2];
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
-
-s16 MagicAddDrop(void);
 
 void MagicDrawDrop(void) {
     MagicDrop* effect = &g_MagicDrops[g_MagicDropIndex];

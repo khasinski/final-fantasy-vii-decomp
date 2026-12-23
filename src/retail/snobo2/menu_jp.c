@@ -1,13 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "menu.h"
 
-// The first release has its texts as pictures.
-typedef struct {
-    /* 0x00 */ u32 xy;
-    /* 0x04 */ u32 uvClut;
-    /* 0x08 */ u32 wh;
-} SnowMenuItem;
-
 #define SNOW_TIME_DIGITS 7
 #define SNOW_DIGIT_SIZE 0x000B0008
 #define SNOW_SMALL_DIGIT_SIZE 0x00090008

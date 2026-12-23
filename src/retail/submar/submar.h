@@ -14,6 +14,7 @@
 #define SUB_CELL_SIZE 64
 #define SUB_ENEMIES 12
 #define SUB_TUBES 4
+#define SUB_WAYPOINTS 128
 #define SUB_MINES 500
 #define SUB_TORPEDOES 32 // the first half belongs to the player
 #define SUB_PLAYER_TORPEDOES 16
@@ -163,7 +164,7 @@ typedef struct {
     /* 0x0 */ SVECTOR* points;
     /* 0x4 */ u32* faces; // a byte for each of the three points
     /* 0x8 */ SubFaceColors* colors;
-    /* 0xC */ s32 count; // of the faces
+    /* 0xC */ s32 count; // one more than there are faces
 } SubModel;
 
 // States of the lock on an enemy.
@@ -175,6 +176,7 @@ typedef struct {
 
 #define SUB_ENEMY_ALIVE 0x01
 #define SUB_ENEMY_STOPPED 0x02 // it left the sea
+#define SUB_ENEMY_PRESENT (SUB_ENEMY_ALIVE | SUB_ENEMY_STOPPED)
 #define SUB_ENEMY_AHEAD 0x04   // before the player
 #define SUB_ENEMY_AIMS 0x08    // the player is before it
 #define SUB_ENEMY_SEEN 0x10
@@ -207,6 +209,7 @@ typedef struct {
 #define SUB_TORPEDO_FREE 0x01
 #define SUB_TORPEDO_RUNS 0x02
 #define SUB_TORPEDO_STRAIGHT 0x04 // it lost its target
+#define SUB_TORPEDO_MOVES (SUB_TORPEDO_RUNS | SUB_TORPEDO_STRAIGHT)
 #define SUB_TORPEDO_GROUNDED 0x08 // it met the sea floor or a mine
 #define SUB_TORPEDO_SPENT 0x10
 #define SUB_TORPEDO_HIT 0x20
@@ -249,13 +252,13 @@ typedef struct {
     /* 0x03C */ SVECTOR camTilt; // the camera follows the turns
     /* 0x044 */ SVECTOR camRot;
     /* 0x04C */ SVECTOR heading;
-    /* 0x054 */ SVECTOR unk54;
+    /* 0x054 */ SVECTOR pad54; // no code reads or writes it
     /* 0x05C */ SVECTOR moveRot;
     /* 0x064 */ SVECTOR moveDir;
     /* 0x06C */ s32 camera;
     /* 0x070 */ s32 farCamera; // the fifth preset is on
     /* 0x074 */ s32 camDist;
-    /* 0x078 */ s32 unk78[4];
+    /* 0x078 */ s32 pad78[4]; // no code reads or writes it
     /* 0x088 */ SVECTOR viewPos; // the point of the sea floor that it looks at
     /* 0x090 */ s32 cell;
     /* 0x094 */ s32 camMode;
@@ -269,7 +272,6 @@ typedef struct {
     /* 0x0AC */ s32 speed;
     /* 0x0B0 */ SubModel* model;
     /* 0x0B4 */ s32 tubes[SUB_TUBES];
-    /* 0x0C4 */ u8 unkC4[0x68];
 } SubPlayer;
 
 typedef struct {
@@ -448,8 +450,8 @@ typedef struct {
 
 // Files.
 extern SubFile g_SubSoundFiles[2];
-extern SubFile g_SubMapTim;
-extern SubFile g_SubHudTim;
+extern SubFile g_SubTextTim;
+extern SubFile g_SubGaugeTim;
 extern s32 g_SubLevelFiles[6 * 2]; // see SUB_FILE_LBA
 
 // The buttons of the pads. In the last one the direction buttons of the first pad repeat.
@@ -461,8 +463,8 @@ extern u16 g_SubPad2Held;
 extern u16 g_SubPad2Last;
 extern u16 g_SubPad2Pressed;
 extern u16 g_SubPad2Repeated;
-extern u16 g_SubRepeatTimers[5];
-extern u16 g_SubRepeatButtons[5];
+extern u16 g_SubRepeatTimers[6]; // the last entry is not used
+extern u16 g_SubRepeatButtons[6];
 
 extern u8 g_SubMission; // 0 in the story, then the levels of the Gold Saucer
 extern s16 g_SubResult;
@@ -477,7 +479,7 @@ extern s16 g_SubBuffer;
 extern s16 g_SubOtFar;  // where the drawing starts
 extern s16 g_SubOtNear; // and where it ends
 extern SubScreen g_SubScreen;
-extern MATRIX g_SubUnitMatrix;
+extern MATRIX g_SubZeroMatrix;
 extern VECTOR g_SubAxisX; // all three point to the negative side
 extern VECTOR g_SubAxisY;
 extern VECTOR g_SubAxisZ;
@@ -510,13 +512,20 @@ extern s32 g_SubEnemySinking;
 extern s32 g_SubTotalEnemyHp;
 extern s32 g_SubEnemiesFire;
 extern s32 g_SubSeaBlend; // the sea is drawn half transparent
-extern SubTimInfo g_SubHudTimInfo;
-extern SubTimInfo g_SubMapTimInfo;
+extern SubTimInfo g_SubTextTimInfo;
+extern SubTimInfo g_SubGaugeTimInfo;
 extern s32 g_SubTubeTime;
 extern s32 g_SubAlertVolume;
-extern s32 g_SubRadarTime;
 
 extern SubCamPreset g_SubCamPresets[];
+
+// The line of sight of the player: its start and its direction.
+typedef struct {
+    SVECTOR pos;
+    SVECTOR dir;
+} SubSight;
+
+extern SubSight g_SubSight;
 extern SubCamInterp g_SubCamInterp;
 extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
@@ -548,7 +557,7 @@ extern SubTorpedoSpec g_SubPlayerSpec;
 extern SubTorpedoSpec g_SubEnemySpec;
 extern SubPlayerStart g_SubPlayerStart;
 extern SubEnemyStart g_SubEnemyStarts[SUB_ENEMIES];
-extern SubWaypoint g_SubWaypoints[128];
+extern SubWaypoint g_SubWaypoints[SUB_WAYPOINTS];
 
 extern u8 g_SubSoundBuffer0[];
 extern u8 g_SubSoundBuffer1[];
@@ -587,11 +596,16 @@ extern SPRT g_SubLeftLamp[2]; // the second of each blinks
 extern SPRT g_SubRightSignal[2];
 extern SPRT g_SubLeftSignal[2];
 extern SPRT g_SubTubeLamps[8];
-extern s32 g_SubTopSpeed;
+
+// The picture of the beam of the right dial.
+typedef struct {
+    /* 0x0 */ s32 frame;
+    /* 0x4 */ s32 row;
+} SubRadar;
+
 extern u16 g_SubRadarTexture[6]; // the places of the beam of the right dial
-extern s32 g_SubRadarFrame;
-extern s32 g_SubRadarRow;
-extern s32 g_SubWaveFrame;
+extern SubRadar g_SubRadar;
+extern s32 g_SubWaveFrame; // of the beam of the left dial; the sonar starts it anew
 extern s32 g_SubLampFrame;
 extern s32 g_SubRightSignalFrame;
 extern s32 g_SubLeftSignalFrame;
@@ -647,6 +661,7 @@ void SubInitDraw(void);
 void SubReadPads(void);
 void SubUpdateView(void);
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
+void SubRotInView(SVECTOR* rot, MATRIX* mat);
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
@@ -676,10 +691,10 @@ void* SubDrawModel(void* pkt, SubModel* model);
 void SubPushTrail(SubTorpedo* torpedo);
 void SubStartCameraPreset(s32 idx);
 void SubSetHudLayer(u32 idx, s32 enable);
-void SubSetHudOverlayA(s32 idx);
-void SubSetHudOverlayB(s32 idx);
-void SubSetCounterDigits(void);
-void SubSelectIndicator(int first);
+void SubShowMessage(s32 idx);
+void SubShowSecondMessage(s32 idx);
+void SubSetSunkCount(void);
+void SubMarkQuitChoice(int yes);
 void SubUpdateAlertPrims(void);
 void SubUpdateScoreHud(void);
 void SubUpdateEnemySound(void);

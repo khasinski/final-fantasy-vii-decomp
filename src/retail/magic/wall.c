@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#include "wall.h"
 
 typedef struct {
     s16 startFrame;
@@ -15,8 +13,6 @@ typedef struct {
 extern MagicBarrierEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicBarrier;
 extern ModelRenderDesc g_MagicEcho;
-extern s32 g_MagicBarrierScale;
-extern s32 g_MagicBarrierFade;
 
 void MagicDrawBarrier(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;

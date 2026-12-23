@@ -2,8 +2,6 @@
 #include "effect.h"
 #include "move_prim.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;

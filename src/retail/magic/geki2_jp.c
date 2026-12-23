@@ -2,29 +2,14 @@
 #include "geki2.h"
 
 // The first Japanese release draws the quake with other models than the later versions.
-extern MagicQuakeEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
-extern VECTOR g_MagicDomeScale;
-extern ModelRenderDesc g_MagicDome;
-extern u_long* g_MagicDomeModels[4];
 extern SpriteRenderDesc g_MagicDomeGlow;
-extern SpriteRenderDesc g_MagicDust;
-extern s32 g_MagicDustFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicImpactExact;
 extern s32 g_MagicImpactExactFrameCount;
-extern VECTOR g_MagicRingScale;
-extern ModelRenderDesc g_MagicRing;
 extern VECTOR g_MagicFocusScale;
 extern ModelRenderDesc g_MagicFocus;
-extern VECTOR g_MagicCrackScale;
-extern SVECTOR g_MagicCrackRotation;
-extern ModelRenderDesc g_MagicCrack;
-extern u_long* g_MagicCrackModels[4];
 extern VECTOR g_MagicSwirlScale;
 extern ModelRenderDesc g_MagicSwirl;
 extern u_long* g_MagicSwirlModels[4];
-extern SpriteRenderDesc g_MagicStone;
-extern void* g_BattlePrim;
 
 // Two layers of the same dome, one picture apart, and a glow.
 void MagicDrawDome(void) {

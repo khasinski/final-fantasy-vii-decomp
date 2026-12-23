@@ -131,8 +131,9 @@ void MagicDrawBlast(void) {
 }
 
 void MagicUpdate(void) {
-    MATRIX unusedMatrix;
-    SVECTOR unusedAngles[2];
+    MATRIX rotation; // unused, like the two below: for children that fly off in all directions
+    SVECTOR angles;
+    SVECTOR velocity;
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
     MagicBreathEffect* pillar;

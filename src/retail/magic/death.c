@@ -21,7 +21,6 @@ extern MagicDeathEffect g_BattleEffectSlots[];
 extern s16 g_BattleHitTargetMask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
-extern SVECTOR g_MagicDeathPos;
 extern s32 g_MagicSkullCursor;
 extern SVECTOR g_MagicSkulls[DEATH_SKULLS]; // pad: size
 extern VECTOR g_MagicDeathDirection;
@@ -33,7 +32,6 @@ extern SpriteRenderDesc g_MagicSkullIn;
 extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicSelectPage(void);
 
 void MagicUpdateDeathOne(void) {

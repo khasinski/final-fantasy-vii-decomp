@@ -1,30 +1,11 @@
 //! PSYQ=3.6 CC1=2.6.3
-#include "effect.h"
+#include "sting.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-#define SWIRL_VERTICES 341
 #define SWIRL_SHAPES 8
 #define SHAPE_FRAMES 4
 #define SWIRL_DISTANCE 1000
 #define MIRRORED 1
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 padE[9];
-} MagicStingEffect;
-
-typedef struct {
-    s32 size;
-    SVECTOR vertices[SWIRL_VERTICES];
-} MagicSwirlModel;
-
-extern MagicStingEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 extern SpriteRenderDesc g_MagicDust;
 extern SpriteAnim g_MagicDustFrames;
 extern MATRIX g_MagicPictureView;
@@ -35,7 +16,7 @@ extern s32 g_MagicSwirlSide;
 extern SVECTOR g_MagicSwirlDustAngles;
 extern VECTOR g_MagicSwirlDustScale;
 extern ModelRenderDesc g_MagicSwirl;
-extern SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES];
+extern SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1];
 extern SVECTOR g_MagicSwirlAngles;
 extern VECTOR g_MagicSwirlScale;
 extern MagicSwirlModel g_MagicSwirlModel;
@@ -43,9 +24,6 @@ extern SVECTOR g_MagicSwirlDeltas[SWIRL_VERTICES];
 
 void MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depth);
 void MagicRenderStageToRect(MATRIX* matrix, RECT* screen);
-void MagicStartShape(MagicSwirlModel* model, SVECTOR* shape, SVECTOR* deltas);
-void MagicBlendShape(MagicSwirlModel* model, SVECTOR* shape, SVECTOR* deltas, s32 amount);
-void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
 void MagicAddDustSprite(SVECTOR* pos, s32 frame, s16 scale) {
     MagicSetSpriteMatrix(pos, scale, -1000);

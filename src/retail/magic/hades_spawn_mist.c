@@ -21,7 +21,7 @@ typedef struct {
 
 extern HadesMistEffect g_BattleEffectSlots[];
 
-void MagicSpawnHadesMist(void) {
+void MagicSpawnMist(void) {
     HadesMistEffect* slot;
     HadesMistEffect* child;
     s32 i;

@@ -1,27 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "seija.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define HIT_COUNT 15
 #define COPY_POSITION(to, from)                                                                                        \
     (to)->vx = (from)->vx, (to)->vy = (from)->vy, (to)->vz = (from)->vz
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[3];
-    s16 kind;
-    s16 pad1C;
-    s16 caster;
-} MagicSwordEffect;
-
-extern MagicSwordEffect g_BattleEffectSlots[];
 extern u8 g_BattleTargetSlots[];
-extern void* g_BattlePrim;
 extern s16 g_MagicJumpFrames[HIT_COUNT + 1];
-extern s16 g_MagicHitFrames[HIT_COUNT + 1];
+extern s16 g_MagicHitFrames[HIT_COUNT];
 extern s16 g_MagicHit;
 extern s16 g_MagicHitDelay;
 extern SVECTOR g_MagicPoint;
@@ -38,8 +24,6 @@ typedef struct {
 void RotMatrixZYX(SVECTOR* rotation, MATRIX* m);
 void BattleSpawnFloatingIconAtPart(s16 actor, s32 icon, s32 scale);
 void MagicDrawSequence(void);
-void MagicDrawSpark(void);
-void MagicUpdatePillar(void);
 
 // The caster appears next to one target after the other, facing it, and strikes: fifteen times in all.
 void MagicUpdateSword(void) {

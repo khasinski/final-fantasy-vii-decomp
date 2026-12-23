@@ -59,14 +59,13 @@ extern s32 g_dbIndex;
 extern DB g_db[2];
 extern void* g_BattleStageFirstPart;
 extern u8 g_BattleMenuLocked;
-extern void* g_BattlePrim;
 
-extern SVECTOR g_MagicPitRot;
+extern SVECTOR g_MagicPlaceAngle;
 extern MATRIX g_MagicPlace;
 extern s32 g_MagicPitOffsetZ;
 extern ModelRenderDesc g_MagicStageModel;
 extern TILE g_MagicClearTile;
-extern POLY_G4 g_MagicBgPoly;
+extern POLY_FT4 g_MagicBgPoly;
 extern AntlionPitMesh* g_MagicPitMesh;
 extern SVECTOR g_MagicVortexRot0;
 extern SVECTOR g_MagicVortexRot1;

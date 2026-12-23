@@ -1,23 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "brizag2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 angles[2];
-    s16 scale;
-    s16 growth;
-    s16 length;
-    s16 speed;
-    s16 duration;
-    s16 step;
-    s16 pad1C[2];
-} MagicIceEffect;
-
-extern MagicIceEffect g_BattleEffectSlots[];
+extern MagicSpikeEffect g_BattleEffectSlots[];
 #define SPIKE_ROUNDS 6
 
 extern s16 g_MagicSpikePitches[6];
@@ -32,8 +16,8 @@ void MagicDrawFadingSpike(void);
 
 // Six rounds of six spikes. Those of the last three stay until the ice breaks.
 void MagicSpawnSpikes(void) {
-    MagicIceEffect* effect;
-    MagicIceEffect* child;
+    MagicSpikeEffect* effect;
+    MagicSpikeEffect* child;
     s32 step;
     s32 size;
     s32 scale;

@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "reazer.h"
 
 // One bolt of light: it leaves in an arc, aims at the target and homes in with a swing, and drags a tube behind it.

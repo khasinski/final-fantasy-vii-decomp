@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -14,11 +12,8 @@ typedef struct {
 } MagicWaveEffect;
 
 extern MagicWaveEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern s16 g_MagicTargets;
 
-s32 BattleEffectRegister(void (*callback)(void));
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void BattleQueueTargetImpact(u32 target);
 void MagicDrawWave(void);
 void MagicDrawSequence(void);

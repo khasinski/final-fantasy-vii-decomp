@@ -15,7 +15,6 @@ typedef struct {
     s16 pad1E;
 } MagicGemEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define GEM_MODEL ((ModelRenderDesc*)0x1F800000)
 #define SPARKLE_COUNT 200
 #define GEM_FRAMES 30

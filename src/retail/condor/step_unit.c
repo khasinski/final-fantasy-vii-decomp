@@ -1,48 +1,13 @@
 //! PSYQ=3.3
-#include "open_menu.h"
-
-// The triangle if the place is in it, -1 if it is not.
-static inline s16 CondorCheckNav(s16 index, s16 x, s16 y) {
-    s16 mapX;
-    s16 mapY;
-    CondorNavTri* tri;
-
-    mapX = x + 0x4000;
-    mapY = y + 0x4000;
-    tri = &g_CondorNavTris[index];
-    if (mapX < tri->minX) {
-        return -1;
-    }
-    if (mapX > tri->maxX) {
-        return -1;
-    }
-    if (mapY < tri->minY) {
-        return -1;
-    }
-    if (mapY > tri->maxY) {
-        return -1;
-    }
-    if (CondorPointInTri(tri, x, y) != 0) {
-        return -1;
-    }
-    return index;
-}
-
-static inline void CondorStandOn(CondorUnit* unit) {
-    CondorNavTri* tri;
-
-    tri = &g_CondorNavTris[unit->navTri];
-    unit->angle.vx = tri->angleX;
-    unit->angle.vz = tri->angleZ;
-    unit->view.vz = g_CondorCurZ;
-}
+#include "nav.h"
+#include "notice.h"
 
 // Follows the triangles of the ground and looks if the unit is where it was going.
 void CondorStepUnitMove(CondorUnit* unit) {
     s16 tri;
 
-    tri = CondorCheckNav(unit->navTri, unit->view.vx, unit->view.vy);
-    if (unit->flags & 0x20) {
+    tri = CondorCheckNavTri(unit->navTri, unit->view.vx, unit->view.vy);
+    if (unit->flags & CONDOR_UNIT_OFF_GROUND) {
         if (tri != unit->navTri) {
             tri = CondorFindNeighborNav(unit);
             if (tri != -1) {
@@ -58,7 +23,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
             if (tri != -1) {
                 unit->navTri = tri;
                 CondorStandOn(unit);
-                unit->flags &= 0xDF;
+                unit->flags &= 0xFF & ~CONDOR_UNIT_OFF_GROUND;
             } else {
                 CondorGoAround(unit);
             }
@@ -81,26 +46,26 @@ void CondorStepUnitMove(CondorUnit* unit) {
     }
     if ((unit->vel.vx | unit->vel.vy) == 0) {
         unit->targetX = unit->targetY = 0;
-        if (unit->type >= 16) {
+        if (unit->type >= CONDOR_ENEMY) {
             CondorAdvancePath(unit);
         } else {
-            unit->state = 0;
+            unit->state = CONDOR_STANDS;
             unit->vel.vx = 0;
             unit->vel.vy = 0;
             unit->vel.vz = 0;
-            unit->animFlags &= 0xFE;
+            unit->animFlags &= 0xFF & ~CONDOR_MOVES;
             if (g_CondorCurUnit == -1) {
                 g_CondorCurUnit = unit - g_CondorUnits;
                 CondorDrawUnitHpText();
                 g_CondorCurUnit = -1;
             }
-            CondorOpenUnitMenu(4, 3, unit - g_CondorUnits);
+            CondorShowNotice(CONDOR_NOTICE_ARRIVED, CONDOR_TEXT_ARRIVED, unit - g_CondorUnits);
         }
     }
 }
 
 void CondorUpdateUnitMove(CondorUnit* unit) {
-    if ((u16)unit->vel.vx | (u16)unit->vel.vy) {
+    if (unit->vel.vx | unit->vel.vy) {
         CondorApplyVelocity(unit);
         CondorStepUnitMove(unit);
     }

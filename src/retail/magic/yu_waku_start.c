@@ -1,11 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-extern u_long g_MagicTexture[];
-
-void MagicFlipPageAndFade(void);
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
-void MagicSpawnPath(s32 target, s32 caster);
+#include "yu_waku.h"
 
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPageAndFade);

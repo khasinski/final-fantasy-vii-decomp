@@ -1,19 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 scale;
-    s16 growth;
-    MATRIX* matrix;
-    s16 pad1C[2];
-} MagicBeamEffect;
+#include "vahamut.h"
 
 // In the scratchpad.
 typedef struct {
@@ -28,12 +14,9 @@ typedef struct {
     MATRIX matrix;
 } MagicBeamWork;
 
-#define SUMMON 3
 #define BEAM_LENGTH 15000
-#define MATRIX_WORK ((MATRIX*)0x1F800000)
+#define MATRIX_WORK SCRATCH(MATRIX, 0)
 
-extern MagicBeamEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicView;
 extern VECTOR g_MagicPillarScale;
 extern SVECTOR g_MagicPillarAngle;
 extern ModelRenderDesc g_MagicPillar;
@@ -51,12 +34,8 @@ extern VECTOR g_MagicBeamHeadScale;
 extern VECTOR g_MagicBeamScale;
 extern MagicBeamWork* g_MagicBeamWork;
 
-void MagicDrawGlow(void);
-
-s32 MagicEaseCamera(s32 t, s32 weights);
-
 void MagicDrawPillar(void) {
-    MagicBeamEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     s32 fade;
     s32 height;
     s32 angle;
@@ -76,7 +55,7 @@ void MagicDrawPillar(void) {
     SetTransMatrix(MATRIX_WORK);
     SetFarColor(0, 0, 0);
     g_MagicPillar.color = fade;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_BattlePrim);
     MulMatrix0(&g_MagicView, &g_MagicStormMatrix, MATRIX_WORK);
     SetRotMatrix(MATRIX_WORK);
     if (g_MagicStormFlicker) {
@@ -85,7 +64,7 @@ void MagicDrawPillar(void) {
         g_MagicStorm.color = fade + ((0x1000 - fade) * 256 >> 12);
     }
     g_MagicStormFlicker ^= 1;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 55) {
             effect->startFrame = EFFECT_DONE;
@@ -96,7 +75,7 @@ void MagicDrawPillar(void) {
 }
 
 void MagicDrawHalo(void) {
-    MagicBeamEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 scale;
 
@@ -117,7 +96,7 @@ void MagicDrawHalo(void) {
     SetRotMatrix(&g_MagicHaloWork->matrix);
     SetTransMatrix(&g_MagicHaloWork->matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicHalo, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -125,8 +104,8 @@ void MagicDrawHalo(void) {
 
 // The beam grows out of the mouth, leaves halos on its way and draws itself in from behind at the end.
 void MagicDrawBeam(void) {
-    MagicBeamEffect* effect = CURRENT_EFFECT;
-    MagicBeamEffect* child;
+    VahamutEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* child;
     s32 frame;
     s32 reach;
     s32 length;
@@ -147,7 +126,7 @@ void MagicDrawBeam(void) {
         length = t * BEAM_LENGTH >> 12;
         reach = length;
         if (!g_BattlePaused && frame % 5 == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
+            child = NEW_PART(MagicDrawHalo);
             child->matrix = &g_MagicBeamPlace;
             child->pos.vz = length;
         }
@@ -157,7 +136,7 @@ void MagicDrawBeam(void) {
         length = (-(t * BEAM_LENGTH) >> 12) + BEAM_LENGTH;
         g_MagicBeamHead.color = g_MagicBeam.color = t;
         if (!g_BattlePaused && frame == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
+            child = NEW_PART(MagicDrawGlow);
             g_MagicBeamWork->vector.vx = 0;
             g_MagicBeamWork->vector.vy = 0;
             g_MagicBeamWork->vector.vz = -BEAM_LENGTH;
@@ -177,7 +156,7 @@ void MagicDrawBeam(void) {
     SetRotMatrix(&g_MagicBeamHeadPlace);
     SetTransMatrix(&g_MagicBeamWork->matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeamHead, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBeamHead, g_cDb->ot, 12, g_BattlePrim);
     RotMatrixYXZ(&effect->rot, &g_MagicBeamWork->matrix);
     g_MagicBeamWork->matrix.t[0] = 0;
     g_MagicBeamWork->matrix.t[1] = 0;
@@ -188,7 +167,7 @@ void MagicDrawBeam(void) {
     ScaleMatrix(&g_MagicBeamWork->matrix, &g_MagicBeamScale);
     SetRotMatrix(&g_MagicBeamWork->matrix);
     SetTransMatrix(&g_MagicBeamWork->matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->rot.vz += 128;

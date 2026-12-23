@@ -2,7 +2,7 @@
 #include "../menu_layout.h"
 
 #ifdef MENU_LOCALIZED
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 #define EQUIP_LABEL_SIZE 26
 #define ARRANGE_WIDTH 100
 #define EQUIP_OWN_POLYS
@@ -26,7 +26,7 @@
 #define COMMAND_TEXT_ALL 15
 #define SPELL_NAME_SHIFT (-3)
 #define SPELL_ALL_SHIFT 5
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 #define MATERIA_ACTION_X 158
 #else
 #define MATERIA_ACTION_X 162

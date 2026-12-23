@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // A flame that jumps three times, each time more towards the centre, with a trail of smoke.
 void MagicUpdateFlame(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
@@ -42,14 +40,14 @@ void MagicUpdateFlame(void) {
         }
         MagicSpawnSmoke(&slot->pos);
     }
-    MagicSetBillboardAt(&slot->pos, 0x2800, 0);
+    MagicSetSpriteMatrix(&slot->pos, 0x2800, 0);
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
     }
 }
 
-void MagicSpawnKujataFlames(void) {
+void MagicSpawnFlames(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataEffect* child;
     s32 angle;

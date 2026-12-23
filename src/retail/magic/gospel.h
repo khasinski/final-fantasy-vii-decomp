@@ -5,8 +5,6 @@
 
 #define PARTICLE_COUNT 300
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -29,6 +27,9 @@ typedef void (*MagicParticleTask)(MagicParticle*);
 
 extern MagicGospelEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
+extern MATRIX g_MagicScene;
+extern s32 g_MagicHitTargets;
+extern u8 g_BattleStageHideFlags;
 
 MagicParticle* MagicAddParticle(MagicParticleTask task);
 

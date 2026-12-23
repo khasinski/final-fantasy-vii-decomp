@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
 #include "yaw.h"
+#include <gtemac.h>
 #include <inline_o.h>
 #include <libgpu.h>
 
@@ -10,8 +11,9 @@ typedef struct {
     /* 0x40 */ MATRIX mat;
 } SnowDebugWork;
 
-extern SVECTOR g_SnowAxisVerts[6];
-extern CVECTOR g_SnowAxisColors[3];
+// The start and the end of the X, the Z and the Y axis.
+SVECTOR g_SnowAxisVerts[6] = {{-32, 0, 0}, {32, 0, 0}, {0, 0, 32}, {0, 0, -64}, {0, 0, 0}, {0, -96, 0}};
+CVECTOR g_SnowAxisColors[3] = {{0, 0, 240}, {240, 0, 0}, {240, 0, 0}};
 
 // Neither is called.
 void SnowDrawDebugAxes(MATRIX* mat) {
@@ -89,20 +91,7 @@ void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
     work->mat.t[2] = point->z - g_SnowCamPos.z;
 
     mat = &work->mat;
-    gte_SetRotMatrix(&g_SnowCamMat);
-    gte_ldclmv(&mat->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&mat->m[0][0]);
-    gte_ldclmv(&work->mat.m[0][1]);
-    gte_rtir();
-    gte_stclmv(&work->mat.m[0][1]);
-    gte_ldclmv(&work->mat.m[0][2]);
-    gte_rtir();
-    gte_stclmv(&work->mat.m[0][2]);
-    gte_SetTransMatrix(&g_SnowCamMat);
-    gte_ldlv0(&work->mat.t[0]);
-    gte_rt();
-    gte_stlvl(&work->mat.t[0]);
+    gte_CompMatrix(&g_SnowCamMat, mat, &work->mat);
 
     gte_SetRotMatrix(mat);
     gte_SetTransMatrix(mat);

@@ -2,7 +2,6 @@
 #include "effect.h"
 
 #include <magic/magic_private.h>
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;

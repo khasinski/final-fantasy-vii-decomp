@@ -27,7 +27,8 @@ void SubDrawDepthLines(void) {
     ot = g_SubOt[g_SubBuffer];
     prim = g_SubDepthPrims[g_SubBuffer];
     do {
-        if ((enemy->flags & 3) && (enemy->flags & SUB_ENEMY_SEEN) && (enemy->lockState & SUB_LOCK_MASK)) {
+        if ((enemy->flags & SUB_ENEMY_PRESENT) && (enemy->flags & SUB_ENEMY_SEEN) &&
+            (enemy->lockState & SUB_LOCK_MASK)) {
             y = enemy->pos.vy >> 12;
             z = enemy->pos.vz;
             z >>= 12;
@@ -94,7 +95,7 @@ void SubDrawDepthLines(void) {
                     *(u_long*)&((LINE_F2*)prim)->r0 = color;
 #endif
                 }
-                gte_readflag(flag);
+                gte_readflg(flag);
                 if (flag >= 0) {
                     if (depth != y) {
                         u_long* entry;

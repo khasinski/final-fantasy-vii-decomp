@@ -13,7 +13,16 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from effect_progress import function_bytes
-from retail_data import Ranges, alignment, find_data, infer_object, known_places, link_data
+from retail_data import (
+    Ranges,
+    agrees,
+    alignment,
+    find_data,
+    infer_object,
+    known_places,
+    link_data,
+    names_for,
+)
 from retail_match import (
     check_effect_symbols,
     check_group,
@@ -335,8 +344,12 @@ nop
         self.assertEqual(size(bytes([1, 2, 3, 4, 5, 0, 8, 7])), 6)
         with self.assertRaisesRegex(ValueError, "contents"):
             size(bytes([1, 2, 3, 4, 6, 0, 0, 0]))
+        self.assertEqual(size(data[:6]), 6)
+        for cut in (0, 4):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                size(data[:cut])
         with self.assertRaisesRegex(ValueError, "outside"):
-            size(data[:6])
+            infer_object(data, [(4, "pointer", 0)], 0, 8, data[:6], 0)
 
     def test_relink_data(self):
         with TemporaryDirectory() as tmp:
@@ -545,6 +558,44 @@ nop
         for bad in (b"ABCDzz44", obj + obj, b"." + obj):
             with self.assertRaises(ValueError):
                 locate(obj, [(4, 7)], bad)
+
+
+class DataSymbolTest(unittest.TestCase):
+    modules = {
+        "main": {"origin": 0x1000, "size": 0x1000},
+        "snobo": {"origin": 0x4000, "size": 0x1000},
+        "snobo2": {"origin": 0x4000, "size": 0x2000},
+    }
+
+    def test_overlays_in_the_same_memory_may_share_a_name(self):
+        places = {}
+        self.assertTrue(agrees(places, "snobo", 0x4100, self.modules))
+        self.assertTrue(agrees(places, "snobo2", 0x4200, self.modules))
+        self.assertEqual(places, {"snobo": 0x4100, "snobo2": 0x4200})
+
+    def test_other_contradictions_are_found(self):
+        self.assertFalse(agrees({"snobo": 0x4100}, "snobo", 0x4200, self.modules))
+        self.assertFalse(agrees({"main": 0x1100}, "snobo", 0x4200, self.modules))
+        self.assertTrue(agrees({"main": 0x1100}, "snobo", 0x1100, self.modules))
+
+    def test_names_come_from_the_module_and_its_neighbours(self):
+        code = {
+            "main": {"rand": "0x1100", "Draw": "0x1200"},
+            "snobo": {"SnowStart": "0x4100", "Draw": "0x4200"},
+            "snobo2": {"SnowStart": "0x4300"},
+        }
+
+        def find(names):
+            return {k: v for m in sorted(names) for k, v in code[m].items()}
+
+        self.assertEqual(
+            names_for("snobo", self.modules, find),
+            {"rand": "0x1100", "SnowStart": "0x4100", "Draw": "0x4200"},
+        )
+        self.assertEqual(
+            names_for("snobo2", self.modules, find),
+            {"rand": "0x1100", "SnowStart": "0x4300", "Draw": "0x1200"},
+        )
 
 
 class DirectCacheTest(unittest.TestCase):

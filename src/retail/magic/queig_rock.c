@@ -215,43 +215,7 @@ static ModelFaceFT4* AddShardsFT3(RockWork* work, u8* pool, u16* list, s32 frame
     return (ModelFaceFT4*)face;
 }
 
-extern s16 g_MagicSineTable[]; // a quarter of the circle
-
-static s32 Sine(s32 angle) {
-    s32 value;
-
-    angle &= 0xFFF;
-    if (angle < 0x800) {
-        if (angle < 0x400) {
-            value = g_MagicSineTable[angle];
-        } else {
-            value = g_MagicSineTable[0x800 - angle];
-        }
-    } else if (angle < 0xC00) {
-        value = -g_MagicSineTable[angle - 0x800];
-    } else {
-        value = -g_MagicSineTable[0x1000 - angle];
-    }
-    return value;
-}
-
-static s32 Cosine(s32 angle) {
-    s32 value;
-
-    angle &= 0xFFF;
-    if (angle < 0x800) {
-        if (angle < 0x400) {
-            value = g_MagicSineTable[0x400 - angle];
-        } else {
-            value = -g_MagicSineTable[angle - 0x400];
-        }
-    } else if (angle < 0xC00) {
-        value = -g_MagicSineTable[0xC00 - angle];
-    } else {
-        value = g_MagicSineTable[angle - 0xC00];
-    }
-    return value;
-}
+#include "sine_table.h" // here, because its functions stand at this place in the overlay
 
 static void RotateShard(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale) {
     s32 cx, cy, cz;

@@ -9,7 +9,7 @@ extern s32* g_MagicIcicleModels[3];
 void MagicDrawIcicle(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
 
     rotation.vx = effect->pitch;

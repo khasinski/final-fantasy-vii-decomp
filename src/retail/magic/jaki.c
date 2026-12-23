@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "jaki.h"
 
 #define PARTICLE_COUNT 150
 
 typedef struct {
-    s16 startFrame; // of a particle: its picture. The attack keeps the target here
+    s16 startFrame; // of a particle: its picture
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -13,16 +13,6 @@ typedef struct {
     s16 pad1A;
 } MagicParticle;
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 padC[10];
-} MagicJakiEffect;
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-extern MagicJakiEffect g_BattleEffectSlots[];
 extern void (*g_MagicParticleTasks[PARTICLE_COUNT])(MagicParticle*);
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicSpark;
@@ -30,8 +20,6 @@ extern SpriteRenderDesc g_MagicStreak;
 extern s32 g_MagicNextMatrix;
 extern MATRIX g_MagicStreakTurn;
 extern MATRIX g_MagicMatrices[PARTICLE_COUNT];
-extern s32 g_MagicSparkCount;
-extern s32 g_MagicStreakCount;
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);

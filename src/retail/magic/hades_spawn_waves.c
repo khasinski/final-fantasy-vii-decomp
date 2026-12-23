@@ -13,7 +13,7 @@ typedef struct {
 
 extern HadesWaveEffect g_BattleEffectSlots[];
 
-void MagicSpawnHadesWaves(void) {
+void MagicSpawnWaves(void) {
     HadesWaveEffect* slot;
     HadesWaveEffect* child;
     s32 i;

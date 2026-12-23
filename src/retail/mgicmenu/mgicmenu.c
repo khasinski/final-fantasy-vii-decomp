@@ -2,7 +2,7 @@
 #include "../menu_layout.h"
 
 #ifdef MENU_LOCALIZED
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 #define MAGIC_LABEL_SIZE 40
 #define MAGIC_OWN_POLYS
 #elif defined(RETAIL_PAL_DE)

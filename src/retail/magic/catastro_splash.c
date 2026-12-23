@@ -1,20 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 scale;
-    s16 pad16[5];
-} MagicSpriteEffect;
+#include "catastro.h"
 
 extern MagicSpriteEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSplash;
-extern SpriteAnim g_MagicSplashFrames;
 
 // Thrown up; slows down and falls.
 void MagicDrawSplash(void) {

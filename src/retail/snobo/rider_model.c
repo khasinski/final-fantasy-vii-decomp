@@ -1,64 +1,9 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "tmd.h"
-#include "snow.h"
+#include "rider_model.h"
 #include "yaw.h"
 #include <inline_o.h>
 #include <gtemac.h>
-
-#ifdef SNOW_VARIABLE_POSE
-#define SNOW_BONE_COUNT 21 // room for the largest skeleton
-#define SNOW_PART_COUNT 17
-#else
-#define SNOW_BONE_COUNT 19
-#define SNOW_PART_COUNT 15
-#endif
-
-// The rotation of a bone, with a free halfword behind it where MATRIX has padding.
-typedef struct {
-    /* 0x00 */ s16 m[3][3];
-    /* 0x12 */ s16 extra;
-} SnowJoint;
-
-#ifdef SNOW_VARIABLE_POSE
-typedef struct {
-    /* 0x00 */ SnowJoint* base; // from the bone to its length
-    /* 0x04 */ SnowJoint* rest;
-    /* 0x08 */ SnowJoint* axes;
-    /* 0x0C */ s16 begin;  // bone it begins at, or -1
-    /* 0x0E */ s16 parent; // bone it turns with, or -1
-    /* 0x10 */ s16 length;
-    /* 0x12 */ s16 fixed; // has no length of its own
-} SnowBone;
-
-#define SNOW_BONE_BASE(bone) ((bone)->base)
-#define SNOW_BONE_REST(bone) ((bone)->rest)
-#define SNOW_BONE_AXES(bone) ((bone)->axes)
-#define SNOW_BONE_BEGIN(bone) ((bone)->begin)
-#define SNOW_BONE_PARENT(bone) ((bone)->parent)
-#define SNOW_BONE_LENGTH(bone) ((bone)->length)
-#else
-typedef struct {
-    /* 0x00 */ SnowJoint base; // from the bone to its length, extra is the bone it begins at, or -1
-    /* 0x14 */ SnowJoint rest; // extra is the bone it turns with, or -1
-    /* 0x28 */ SnowJoint axes; // extra is the length
-    /* 0x3C */ s16 fixed;      // has no length of its own
-    /* 0x3E */ s16 pad3E;
-} SnowBone;
-
-#define SNOW_BONE_BASE(bone) (&(bone)->base)
-#define SNOW_BONE_REST(bone) (&(bone)->rest)
-#define SNOW_BONE_AXES(bone) (&(bone)->axes)
-#define SNOW_BONE_BEGIN(bone) ((bone)->base.extra)
-#define SNOW_BONE_PARENT(bone) ((bone)->rest.extra)
-#define SNOW_BONE_LENGTH(bone) ((bone)->axes.extra)
-#endif
-
-typedef struct {
-    /* 0x00 */ s16 model;
-    /* 0x02 */ s16 drawMode;
-    /* 0x04 */ s16 bone;
-    /* 0x06 */ s16 end; // bone at whose end the part is, or -1 for the middle of the body
-} SnowBodyPart;
 
 typedef struct {
     s16 x, y, z;
@@ -86,17 +31,31 @@ typedef struct {
 } SnowModelWork;
 
 #ifdef SNOW_VARIABLE_POSE
-extern s16 g_SnowBoneCounts[];
-extern SnowBone* g_SnowSkeletons[];
-extern SnowBodyPart* g_SnowBodies[];
-
 #define SNOW_SKELETON(work) ((work)->skeleton)
 #define SNOW_BODY(work) ((work)->body)
 #define SNOW_FOR_BONES(work, i) for (i = (work)->boneCount; --i != -1;)
 #define SNOW_FOR_PARTS(part, i) while ((part)->model >= 0)
 #else
 extern SnowBone g_SnowBones[SNOW_BONE_COUNT];
-extern SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT];
+
+// The models of the rider and the board, from the first one that is drawn.
+SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT] = {
+    {14, SNOW_DRAW_FT3, 2, 1},
+    {13, SNOW_DRAW_G3, 14, 13},
+    {12, SNOW_DRAW_G3, 0, -1},
+    {11, SNOW_DRAW_G3, 1, 0},
+    {0, SNOW_DRAW_G3, 2, 1},
+    {4, SNOW_DRAW_G3, 5, 4},
+    {2, SNOW_DRAW_G3, 9, 8},
+    {3, SNOW_DRAW_G3, 6, 5},
+    {1, SNOW_DRAW_G3, 10, 9},
+    {10, SNOW_DRAW_G3, 12, 11},
+    {7, SNOW_DRAW_G3, 16, 15},
+    {9, SNOW_DRAW_G3, 13, 12},
+    {6, SNOW_DRAW_G3, 17, 16},
+    {8, SNOW_DRAW_G3, 14, 13},
+    {5, SNOW_DRAW_G3, 18, 17},
+};
 
 #define SNOW_SKELETON(work) g_SnowBones
 #define SNOW_BODY(work) g_SnowBodyParts
@@ -314,7 +273,7 @@ static inline void SnowQueueParts(SnowModelWork* work, MATRIX* rider, MATRIX* ca
         pos++;
         item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
         item->mat = work->model;
-        item->xformMode = 0;
+        item->xformMode = SNOW_XFORM_FULL;
         item->objIdx = part->model;
         item->drawMode = part->drawMode;
         item->flags = 0;

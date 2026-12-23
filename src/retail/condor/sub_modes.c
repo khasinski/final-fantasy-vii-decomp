@@ -1,34 +1,13 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "tiles.h"
 
 // What the game does while the battle stands still, and the duels.
 
-static inline void CondorResetMapTiles(void) {
-    CondorBuffer* db;
-    SPRT_16* sprt;
-    u16 clut;
-    s32 y;
-    s32 x;
-
-    db = g_CondorDrawBuf;
-    clut = GetClut(0, 0x1F0);
-    sprt = db->tiles;
-    for (y = 0; y < 14; y++) {
-        for (x = 0; x < 21; x++) {
-            sprt->clut = clut;
-            sprt->b0 = 0x80;
-            sprt->g0 = 0x80;
-            sprt->r0 = 0x80;
-            sprt++;
-        }
-    }
-}
-
 // Leaves the picture that covered the map. It never sets its result.
-s32 CondorHandlePauseRedraw(void) {
+s32 CondorUpdatePicture(void) {
     g_CondorPauseFlag = 1;
-    if (g_CondorPadPressed & 0x100) {
-        CondorPlayMenuSound(1);
+    if (g_CondorPadPressed & PADselect) {
+        CondorPlayMenuSound(CONDOR_SOUND_OK);
         DrawSync(0);
         VSync(0);
         SetDispMask(0);
@@ -39,26 +18,26 @@ s32 CondorHandlePauseRedraw(void) {
         g_CondorUploadRect.h = 0xDC;
         g_CondorCamX = g_CondorSavedCamX;
         g_CondorCamY = g_CondorSavedCamY;
-        LoadImage(&g_CondorUploadRect, (u32*)0x80150220);
+        LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
         DrawSync(0);
 
         g_CondorUploadRect.x = 0;
         g_CondorUploadRect.y = 0x1F0;
         g_CondorUploadRect.w = 0x100;
         g_CondorUploadRect.h = 1;
-        LoadImage(&g_CondorUploadRect, (u32*)0x80150014);
+        LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_SAVED_PICTURE + CONDOR_CLUT));
         DrawSync(0);
 
-        g_CondorSubMode = 0;
-        CondorResetMapTiles();
+        g_CondorSubMode = CONDOR_MODE_BATTLE;
+        CondorSetMapTiles(0x1F0, 0x80);
         CondorSwapFrame();
         CondorDrawScene();
 
-        CondorResetMapTiles();
+        CondorSetMapTiles(0x1F0, 0x80);
         CondorSwapFrame();
         CondorDrawScene();
 
-        CondorResetMapTiles();
+        CondorSetMapTiles(0x1F0, 0x80);
         CondorSwapFrame();
         CondorDrawScene();
 
@@ -72,43 +51,38 @@ s32 CondorHandlePauseRedraw(void) {
 // its type but never sets one.
 s16 CondorUpdatePause(void) {
     g_CondorPauseFlag = 1;
-    if (g_CondorPadHeld & 0xF000) {
+    if (g_CondorPadHeld & (PADLup | PADLright | PADLdown | PADLleft)) {
         CondorScroll(g_CondorPadHeld);
         CondorScroll(g_CondorPadHeld);
         CondorScroll(g_CondorPadHeld);
         CondorScroll(g_CondorPadHeld);
-        if (g_CondorPadHeld & 0x80) {
+        if (g_CondorPadHeld & PADRleft) {
             CondorScroll(g_CondorPadHeld);
             CondorScroll(g_CondorPadHeld);
             CondorScroll(g_CondorPadHeld);
             CondorScroll(g_CondorPadHeld);
         }
     }
-    if (g_CondorPadPressed & 0x800) {
-        g_AkaoCmd.opcode = 0x2B;
+    if (g_CondorPadPressed & PADstart) {
+        g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
         g_AkaoCmd.params[0] = 0x40;
         g_AkaoCmd.params[1] = 1;
         AkaoExec();
         if (g_CondorStageId != g_CondorPauseStage) {
-            g_CondorResult = 1;
+            g_CondorResult = CONDOR_RESTART;
             return;
         }
-        g_CondorSubMode = 0;
+        g_CondorSubMode = CONDOR_MODE_BATTLE;
         g_CondorPauseFlag = 0;
         g_CondorPhase = g_CondorPausePhase;
-        if (g_CondorPhase == 1) {
-            CondorStartPhase(1);
+        if (g_CondorPhase == CONDOR_LIGHT_FULL) {
+            CondorStartPhase(CONDOR_LIGHT_FULL);
         } else {
-            if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
-                g_CondorPhase = 1;
-            } else {
-                g_CondorPhase = 3;
-            }
-            CondorStartPhase(2);
+            CondorDarkenMap();
         }
         CondorUpdateUnitCounts();
         CondorClearSelection();
-        g_CondorFlagC = 1;
+        g_CondorCursorMoved = 1;
         g_CondorCursor.x = g_CondorPauseX + g_CondorCamX;
         g_CondorCursor.y = g_CondorPauseY + g_CondorCamY;
     }
@@ -116,44 +90,44 @@ s16 CondorUpdatePause(void) {
 
 // Asks whether to go on.
 void CondorUpdateConfirmMenu(void) {
-    if (g_CondorPadPressed & 0x20) {
-        if (g_CondorConfirmY == 0) {
-            CondorPlayMenuSound(1);
-            g_CondorResult = 3;
+    if (g_CondorPadPressed & PADRright) {
+        if (g_CondorFingerY == 0) {
+            CondorPlayMenuSound(CONDOR_SOUND_OK);
+            g_CondorResult = CONDOR_START_BATTLE;
         } else {
-            CondorPlayMenuSound(4);
-            CondorStartPhase(1);
-            g_CondorSubMode = 0;
+            CondorPlayMenuSound(CONDOR_SOUND_BACK);
+            CondorStartPhase(CONDOR_LIGHT_FULL);
+            g_CondorSubMode = CONDOR_MODE_BATTLE;
             g_CondorPauseFlag = 0;
-            g_CondorUploadIconId = 12;
+            g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         }
     }
 
-    if (g_CondorPadPressed & 0x40) {
-        CondorPlayMenuSound(4);
-        CondorStartPhase(1);
-        g_CondorSubMode = 0;
+    if (g_CondorPadPressed & PADRdown) {
+        CondorPlayMenuSound(CONDOR_SOUND_BACK);
+        CondorStartPhase(CONDOR_LIGHT_FULL);
+        g_CondorSubMode = CONDOR_MODE_BATTLE;
         g_CondorPauseFlag = 0;
-        g_CondorUploadIconId = 12;
+        g_CondorUploadTextId = CONDOR_TEXT_PLACING;
     }
 
-    if (g_CondorPadPressed & 0x1000) {
-        CondorPlayMenuSound(1);
-        g_CondorConfirmY -= 16;
-        if (g_CondorConfirmY < 0) {
-            g_CondorConfirmY = 16;
+    if (g_CondorPadPressed & PADLup) {
+        CondorPlayMenuSound(CONDOR_SOUND_OK);
+        g_CondorFingerY -= 16;
+        if (g_CondorFingerY < 0) {
+            g_CondorFingerY = 16;
         }
     }
 
-    if (g_CondorPadPressed & 0x4000) {
-        CondorPlayMenuSound(1);
-        g_CondorConfirmY += 16;
-        if (g_CondorConfirmY > 16) {
-            g_CondorConfirmY = 0;
+    if (g_CondorPadPressed & PADLdown) {
+        CondorPlayMenuSound(CONDOR_SOUND_OK);
+        g_CondorFingerY += 16;
+        if (g_CondorFingerY > 16) {
+            g_CondorFingerY = 0;
         }
     }
 
-    g_CondorPanels[6].y = g_CondorCamY + (s16)(g_CondorConfirmY + 76);
+    g_CondorPanels[6].y = g_CondorCamY + (s16)(g_CondorFingerY + 76);
 }
 
 static inline void CondorSpeedUpCursor(void) {
@@ -164,30 +138,31 @@ static inline void CondorSpeedUpCursor(void) {
     }
 }
 
+// Goes on with the notice, or with the search for a unit, when the cursor has arrived.
 s16 CondorMoveCursorToUnit(void) {
     s32 i;
 
     CondorSpeedUpCursor();
     for (i = 0; i < g_CondorCursorSpeed; i++) {
         CondorStepAutoCursor();
-        if (g_CondorSubMode == 0) {
+        if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
             g_CondorCurUnit = g_CondorNextCurUnit;
-            CondorSetupUnitUi();
+            CondorSetupCommands();
             CondorDrawUnitHpText();
-            if (g_CondorEndFlag == 0) {
+            if (g_CondorNotice == 0) {
                 g_CondorCurUnit = -1;
-                g_CondorFlagC = 1;
-                g_CondorCurUnit = CondorFindOrderTargets(&g_CondorCursor);
-                CondorRefreshUnitUi();
-            } else if (g_CondorEndFlag == 1) {
-                g_CondorSubMode = 5;
-                g_CondorUnits[g_CondorFocusUnit].duelStep = 1;
-                g_CondorUiState = 1;
+                g_CondorCursorMoved = 1;
+                g_CondorCurUnit = CondorFindUnitsAt(&g_CondorCursor);
+                CondorOpenCommands();
+            } else if (g_CondorNotice == 1) {
+                g_CondorSubMode = CONDOR_MODE_DUEL;
+                g_CondorUnits[g_CondorFocusUnit].duelStep = CONDOR_DUEL_START;
+                g_CondorUiState = CONDOR_UI_MAP;
             } else {
-                g_CondorSubMode = 0;
-                g_CondorEndFlag = 0;
+                g_CondorSubMode = CONDOR_MODE_BATTLE;
+                g_CondorNotice = 0;
                 g_CondorPauseFlag = 0;
-                g_CondorUiState = 2;
+                g_CondorUiState = CONDOR_UI_COMMANDS;
             }
             return 0;
         }
@@ -195,26 +170,27 @@ s16 CondorMoveCursorToUnit(void) {
     return 0;
 }
 
+// Brings the cursor back from the goal of an order.
 s16 CondorMoveCursorToOrder(void) {
     s32 i;
 
-    if (g_CondorOrderTimer != 0) {
+    if (g_CondorMessageTimer != 0) {
         g_CondorPanels[10].x = -8;
-        g_CondorPanels[10].y = -32 - (g_CondorOrderTimer >> 2) % 3;
+        g_CondorPanels[10].y = -32 - (g_CondorMessageTimer >> 2) % 3;
     } else {
         CondorSpeedUpCursor();
         for (i = 0; i < g_CondorCursorSpeed; i++) {
-            if (g_CondorOrderType == 4) {
-                g_CondorSubMode = 0;
+            if (g_CondorOrderType == CONDOR_ORDER_STAY) {
+                g_CondorSubMode = CONDOR_MODE_BATTLE;
             } else {
                 CondorStepAutoCursor();
             }
-            if (g_CondorSubMode == 0) {
-                CondorStartPhase(1);
+            if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
+                CondorStartPhase(CONDOR_LIGHT_FULL);
                 g_CondorPauseFlag = 0;
                 g_CondorCurUnit = -1;
-                g_CondorFlagC = 1;
-                g_CondorCurUnit = CondorFindOrderTargets(&g_CondorCursor);
+                g_CondorCursorMoved = 1;
+                g_CondorCurUnit = CondorFindUnitsAt(&g_CondorCursor);
                 CondorDrawUnitHpText();
                 return 0;
             }
@@ -231,27 +207,28 @@ s16 CondorUpdateStageIntro(void) {
     g_CondorPauseFlag = 1;
     if (g_CondorIntroStep == 0) {
         if (g_CondorMapLight < 0x80) {
-            for (i = 0; i < 294; i++) {
-                setRGB0(&g_CondorBuffers[g_CondorBufIdx].tiles[i], g_CondorMapLight, g_CondorMapLight, g_CondorMapLight);
+            for (i = 0; i < CONDOR_TILES; i++) {
+                setRGB0(&g_CondorBuffers[g_CondorBufIdx].tiles[i], g_CondorMapLight, g_CondorMapLight,
+                        g_CondorMapLight);
             }
             g_CondorMapLight += 2;
         } else {
             g_CondorMapLight = 0x80;
             if (g_CondorBuffers[0].tiles[0].clut == g_CondorBuffers[1].tiles[0].clut) {
-                CondorStartPhase(1);
+                CondorStartPhase(CONDOR_LIGHT_FULL);
                 g_CondorIntroStep++;
             }
         }
     } else if (g_CondorIntroStep == 1) {
-        if (g_CondorBattleState == 1 || (g_CondorBannerY -= 2) == -24) {
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING || (g_CondorBannerY -= 2) == -24) {
             g_CondorIntroStep++;
         }
     } else {
-        CondorMovePoint(0x4000, &g_CondorCursor);
-        CondorMovePoint(0x4000, &g_CondorCursor);
-        CondorMovePoint(0x4000, &g_CondorCursor);
+        CondorMovePoint(PADLdown, &g_CondorCursor);
+        CondorMovePoint(PADLdown, &g_CondorCursor);
+        CondorMovePoint(PADLdown, &g_CondorCursor);
         if (g_CondorCamY >= 0x148) {
-            g_CondorSubMode = 0;
+            g_CondorSubMode = CONDOR_MODE_BATTLE;
             g_CondorPauseFlag = 0;
         }
     }
@@ -261,7 +238,7 @@ static inline s16 CondorTryDuel(s32 index, s32 other) {
     if (CondorCanFight(&g_CondorUnits[index])) {
         return CondorDuel(index, other);
     }
-    return 1;
+    return CONDOR_DUEL_SURVIVED;
 }
 
 void CondorUpdateSubMode(void) {
@@ -269,34 +246,34 @@ void CondorUpdateSubMode(void) {
     s32 i;
 
     switch (g_CondorSubMode) {
-    case 2:
+    case CONDOR_MODE_TO_UNIT:
         CondorMoveCursorToUnit();
         break;
-    case 3:
+    case CONDOR_MODE_FROM_GOAL:
         CondorMoveCursorToOrder();
         break;
-    case 4:
+    case CONDOR_MODE_INTRO:
         CondorUpdateStageIntro();
         break;
-    case 5: {
+    case CONDOR_MODE_DUEL: {
         s32 focus;
         s32 other;
         s32 result;
 
-        g_CondorEndFlag = 0;
+        g_CondorNotice = 0;
         focus = g_CondorFocusUnit;
         other = g_CondorUnits[focus].owner;
         result = CondorTryDuel(focus, other);
-        if (result == 2) {
+        if (result == CONDOR_DUEL_WON) {
             CondorEndMeleeDuel(focus, other);
         }
-        if (result == 1) {
-            g_CondorSubMode = 6;
-            g_CondorUnits[g_CondorUnits[g_CondorFocusUnit].owner].duelStep = 1;
+        if (result == CONDOR_DUEL_SURVIVED) {
+            g_CondorSubMode = CONDOR_MODE_DUEL_BACK;
+            g_CondorUnits[g_CondorUnits[g_CondorFocusUnit].owner].duelStep = CONDOR_DUEL_START;
         }
         break;
     }
-    case 6: {
+    case CONDOR_MODE_DUEL_BACK: {
         s32 focus;
         s32 other;
         s32 result;
@@ -305,10 +282,10 @@ void CondorUpdateSubMode(void) {
         other = g_CondorUnits[focus].owner;
         if (CondorCanFight(&g_CondorUnits[focus])) {
             result = CondorDuel(other, focus);
-            if (result == 2) {
+            if (result == CONDOR_DUEL_WON) {
                 CondorEndMeleeDuel(other, focus);
             }
-            if (result == 1) {
+            if (result == CONDOR_DUEL_SURVIVED) {
                 CondorEndMeleeDuel(other, focus);
             }
         } else {
@@ -316,19 +293,19 @@ void CondorUpdateSubMode(void) {
         }
         break;
     }
-    case 7:
-        CondorUpdatePlacement();
+    case CONDOR_MODE_RING:
+        CondorUpdateRing();
         break;
-    case 8:
-        CondorUpdateRotateAim();
+    case CONDOR_MODE_PLACE:
+        CondorUpdatePlaceAim();
         break;
-    case 9:
+    case CONDOR_MODE_PAUSE:
         CondorUpdatePause();
         break;
-    case 10:
+    case CONDOR_MODE_CONFIRM:
         CondorUpdateConfirmMenu();
         break;
-    case 11:
+    case CONDOR_MODE_DEFEAT:
         done = 0;
         if (++g_CondorIntroStep > 600) {
             done = 1;
@@ -336,15 +313,15 @@ void CondorUpdateSubMode(void) {
         g_CondorBannerY++;
         if (g_CondorBannerY >= 64) {
             g_CondorBannerY = 64;
-            if (g_CondorPadPressed & 0x60) {
+            if (g_CondorPadPressed & (PADRright | PADRdown)) {
                 done++;
             }
         }
         if (done) {
-            g_CondorResult = 4;
+            g_CondorResult = CONDOR_END_LOST;
         }
         break;
-    case 12:
+    case CONDOR_MODE_VICTORY:
         if (g_CondorIntroStep < 360) {
             g_CondorIntroStep++;
             g_CondorBannerY++;
@@ -352,30 +329,30 @@ void CondorUpdateSubMode(void) {
                 g_CondorBannerY = 64;
             }
         } else {
-            g_CondorResult = 5;
+            g_CondorResult = CONDOR_END_WON;
         }
         break;
-    case 13:
+    case CONDOR_MODE_CURSOR:
         CondorSpeedUpCursor();
         for (i = 0; i < g_CondorCursorSpeed; i++) {
             CondorStepAutoCursor();
         }
         break;
-    case 14:
-        CondorHandlePauseRedraw();
+    case CONDOR_MODE_PICTURE:
+        CondorUpdatePicture();
         break;
-    case 16:
-        CondorUpdatePlaceAim();
+    case CONDOR_MODE_TURN:
+        CondorUpdateRotateAim();
         break;
-    case 17:
+    case CONDOR_MODE_NOTICE:
         g_CondorBannerY += 4;
         if (g_CondorBannerY >= g_CondorBannerEnd) {
             g_CondorBannerY = g_CondorBannerEnd;
-            g_CondorSubMode = 0;
+            g_CondorSubMode = CONDOR_MODE_BATTLE;
         }
         break;
-    case 1:
-        g_CondorSubMode = 0;
+    case 1: // nothing sets it
+        g_CondorSubMode = CONDOR_MODE_BATTLE;
         break;
     }
 }

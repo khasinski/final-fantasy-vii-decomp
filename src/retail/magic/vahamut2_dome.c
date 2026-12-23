@@ -2,7 +2,7 @@
 #include "vahamut2.h"
 
 void MagicDrawFlareDome(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 15) {
@@ -12,7 +12,7 @@ void MagicDrawFlareDome(void) {
         if (frame < 30) {
             g_MagicDomeModel.color = (frame << 12) / 30;
         } else {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
     }

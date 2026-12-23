@@ -1,13 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "flare_spell.h"
+#include "flare_super.h"
 
 extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
-extern s32 g_MagicTarget;
-extern CVECTOR g_MagicVeilColor;
-extern s16 g_MagicVeilLevel;
 extern s16 g_BattleReflectTargetMask;
 
+// The statement macro ends a scheduling region: a plain assignment or an inline function gives one instruction less.
 #define SET_VEIL_LEVEL(level)                                                                                          \
     do {                                                                                                               \
         g_MagicVeilLevel = level;                                                                                      \

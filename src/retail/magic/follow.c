@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
+#include "effect.h"
 
 typedef struct {
     s16 target;
@@ -11,7 +10,6 @@ typedef struct {
 } MagicTargetEffect;
 
 extern MagicTargetEffect g_BattleEffectSlots[];
-s32 BattleEffectRegister(void (*callback)(void));
 void MagicUpdateTarget(void);
 
 void MagicAttachTarget(s32 target, s32 caster) {

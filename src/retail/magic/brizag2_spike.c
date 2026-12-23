@@ -1,22 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "brizag2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 angles[2];
-    s16 scale;
-    s16 pad12;
-    s16 length;
-    s16 speed;
-    s16 duration;
-    s16 pad1A[3];
-} MagicIceEffect;
-
-extern MagicIceEffect g_BattleEffectSlots[];
+extern MagicSpikeEffect g_BattleEffectSlots[];
 #define SPIKE_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern s32 g_MagicSpikeModel[];
@@ -29,7 +14,7 @@ void MagicDrawSpike(void) {
     MATRIX matrix;
     MATRIX unused2;
     VECTOR scale;
-    MagicIceEffect* effect = CURRENT_EFFECT;
+    MagicSpikeEffect* effect = CURRENT_EFFECT;
 
     angles.vx = effect->angles[0];
     angles.vy = effect->angles[1];
@@ -74,7 +59,7 @@ void MagicDrawFadingSpike(void) {
     MATRIX matrix;
     MATRIX unused2;
     VECTOR scale;
-    MagicIceEffect* effect = CURRENT_EFFECT;
+    MagicSpikeEffect* effect = CURRENT_EFFECT;
     s32 level;
 
     angles.vx = effect->angles[0];

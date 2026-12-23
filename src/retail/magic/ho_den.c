@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "ho_den.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 pad14;
-    s16 picture;
-    s16 length;
-    s16 pad1A;
-    s16 target;
-    s16 pad1E;
-} MagicBoltEffect;
-
-extern MagicBoltEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicFlash;
 extern ModelRenderDesc g_MagicBall;
 extern VECTOR g_MagicBallScale;
@@ -25,9 +9,6 @@ extern VECTOR g_MagicBoltScale;
 extern SVECTOR g_MagicBoltRotation;
 extern u16 g_MagicBoltLevel;
 extern u_long* g_MagicBoltModels[7];
-extern MATRIX g_MagicBeamBasis;
-
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 void MagicDrawFlash(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;

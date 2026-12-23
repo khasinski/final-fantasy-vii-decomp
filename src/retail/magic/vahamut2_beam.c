@@ -14,7 +14,7 @@ extern MATRIX* g_MagicBeamWork;
 
 // A ray around the ball of energy, turning
 void MagicDrawRay(void) {
-    Vahamut2Ray* ray = (Vahamut2Ray*)SELF;
+    Vahamut2Ray* ray = (Vahamut2Ray*)CURRENT_EFFECT;
     s32 frame = ray->frame;
     s32 t;
     POLY_G3* prim;
@@ -32,7 +32,7 @@ void MagicDrawRay(void) {
                 t = (frame << 12) / 5;
                 g_MagicRayWork->scale.vx = (ray->length * (0x1000 - t)) >> 12;
             } else {
-                ray->state = -1;
+                ray->state = EFFECT_DONE;
                 return;
             }
         }
@@ -46,7 +46,7 @@ void MagicDrawRay(void) {
 }
 
 void MagicSpawnRays(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Ray* ray;
     s32 rate;
     s32 step;
@@ -68,14 +68,14 @@ void MagicSpawnRays(void) {
             rate -= 0x100;
         }
         if (++effect->frame >= 27) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }
 
 // A ring around the beam grows and fades out. Its velocity is its rotation.
 void MagicDrawBeamRing(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
 
@@ -84,7 +84,7 @@ void MagicDrawBeamRing(void) {
         g_MagicRingWork->scale.vx = g_MagicRingWork->scale.vy = g_MagicRingWork->scale.vz = ((t * 0x400) >> 12) + 0x400;
         g_MagicRingDesc.color = t;
     } else {
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
         return;
     }
     RotMatrixYXZ(&effect->velocity, &g_MagicRingWork->matrix);
@@ -106,7 +106,7 @@ void MagicDrawBeamRing(void) {
 
 // The beam shoots out in four frames and leaves rings behind. Later it swells and covers the picture.
 void MagicDrawBeam(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     s32 frame = effect->frame;
     s32 length;
@@ -161,7 +161,7 @@ void MagicDrawBeam(void) {
                     otLen = 0;
                     ot = &g_cDb->ot[2];
                 } else {
-                    effect->state = -1;
+                    effect->state = EFFECT_DONE;
                     return;
                 }
             }

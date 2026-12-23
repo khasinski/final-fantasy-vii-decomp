@@ -2,43 +2,41 @@
 #include "condor.h"
 #include "line.h"
 
-// The commands of a unit: 0 repairs or sets a trap, 2 sends it away, 3 moves it, 5 turns it, and
-// 1 and 4 only close the menu.
-
-void CondorSetupUnitUi(void) {
+// Finds the commands for the current unit. No unit gets the commands 1 and 4, which only close the menu.
+void CondorSetupCommands(void) {
     switch (g_CondorUnits[g_CondorCurUnit].aiType) {
     case 0:
         g_CondorCmdCount = 1;
-        g_CondorCmd0 = 2;
+        g_CondorCmd0 = CONDOR_COMMAND_REMOVE;
         break;
-    case 3:
-    case 4:
+    case CONDOR_AI_ROLL:
+    case CONDOR_AI_LOB:
         g_CondorCmdCount = 2;
-        g_CondorCmd0 = 5;
-        g_CondorCmd1 = 2;
+        g_CondorCmd0 = CONDOR_COMMAND_TURN;
+        g_CondorCmd1 = CONDOR_COMMAND_REMOVE;
         break;
-    case 1:
-    case 2:
-    case 5:
+    case CONDOR_AI_FIGHT:
+    case CONDOR_AI_SHOOT:
+    case CONDOR_AI_REPAIR:
         g_CondorCmdCount = 1;
-        g_CondorCmd0 = 3;
+        g_CondorCmd0 = CONDOR_COMMAND_MOVE;
         break;
-    case 6:
+    case CONDOR_AI_WORK:
         g_CondorCmdCount = 2;
-        g_CondorCmd0 = 3;
-        g_CondorCmd1 = 0;
+        g_CondorCmd0 = CONDOR_COMMAND_MOVE;
+        g_CondorCmd1 = CONDOR_COMMAND_BOMB;
         break;
-    case 7:
+    case CONDOR_AI_ENEMY:
     default:
         g_CondorCmdCount = 0;
         break;
     }
 }
 
-// The one that the menu points at, 7 for a unit that takes none.
+// The one that the menu points at.
 #define CONDOR_CHOSEN_COMMAND(cmd)                                                                 \
     if (g_CondorCmdCount == 0) {                                                                   \
-        g_CondorCmd0 = 7;                                                                          \
+        g_CondorCmd0 = CONDOR_COMMAND_NONE;                                                        \
     }                                                                                              \
     cmd = g_CondorCmd0;                                                                            \
     if (g_CondorMenuCursor == 1) {                                                                 \
@@ -48,6 +46,7 @@ void CondorSetupUnitUi(void) {
         cmd = g_CondorCmd2;                                                                        \
     }
 
+// Does what the menu points at.
 void CondorExecMenuSelection(void) {
     u8 cmd;
     CondorUnit* unit;
@@ -56,20 +55,20 @@ void CondorExecMenuSelection(void) {
 
     unit = &g_CondorUnits[g_CondorCurUnit];
     switch (cmd) {
-    case 0:
-        if (!(unit->pathPos & 0x80)) {
-            unit->state = 10;
-            g_CondorUiState = 1;
+    case CONDOR_COMMAND_BOMB:
+        if (!(unit->pathPos & CONDOR_BOMB_IS_SET)) {
+            unit->state = CONDOR_SETS_BOMB;
+            g_CondorUiState = CONDOR_UI_MAP;
             unit->dir = 0;
             unit->targetY = 0;
             unit->targetX = 0;
             unit->vel.vy = 0;
             unit->vel.vx = 0;
-            CondorStartPhase(1);
+            CondorStartPhase(CONDOR_LIGHT_FULL);
             g_CondorCurUnit = -1;
-            g_CondorFlagC = 1;
+            g_CondorCursorMoved = 1;
         } else {
-            CondorPlayMenuSound(3);
+            CondorPlayMenuSound(CONDOR_SOUND_REFUSED);
         }
         break;
 
@@ -77,14 +76,14 @@ void CondorExecMenuSelection(void) {
         CondorLeaveUnit();
         break;
 
-    case 2:
+    case CONDOR_COMMAND_REMOVE:
         CondorRemoveSelectedUnit();
         CondorLeaveUnit();
         break;
 
-    case 3:
-        g_CondorUiState = 3;
-        g_CondorOrderType = 3;
+    case CONDOR_COMMAND_MOVE:
+        g_CondorUiState = CONDOR_UI_GOAL;
+        g_CondorOrderType = CONDOR_ORDER_GO;
         g_CondorGoal.x = g_CondorCursor.x;
         g_CondorGoal.y = g_CondorCursor.y;
         break;
@@ -93,12 +92,12 @@ void CondorExecMenuSelection(void) {
         CondorLeaveUnit();
         break;
 
-    case 5:
-        g_CondorCamStep = 0;
-        g_CondorCamAngle0 = g_CondorUnits[g_CondorCurUnit].aimDir;
-        g_CondorAimAngle = (g_CondorCamAngle0 + 512) & 0xFFF;
+    case CONDOR_COMMAND_TURN:
+        g_CondorRingFront = 0;
+        g_CondorOldAim = g_CondorUnits[g_CondorCurUnit].aimDir;
+        g_CondorAimAngle = (g_CondorOldAim + 512) & 0xFFF;
         g_CondorRangeRadius = unit->range;
-        g_CondorSubMode = 16;
+        g_CondorSubMode = CONDOR_MODE_TURN;
         break;
 
     default:
@@ -107,20 +106,21 @@ void CondorExecMenuSelection(void) {
     }
 }
 
+// Gives the order after its goal was picked. Only one of the commands needs a goal.
 void CondorDispatchUnitCmd(void) {
     u8 cmd;
 
     CONDOR_CHOSEN_COMMAND(cmd);
     switch (cmd) {
-    case 0:
+    case CONDOR_COMMAND_BOMB:
     case 1:
-    case 2:
+    case CONDOR_COMMAND_REMOVE:
         break;
-    case 3:
+    case CONDOR_COMMAND_MOVE:
         CondorExecUnitCmd(g_CondorCurUnit);
         break;
     case 4:
-    case 5:
+    case CONDOR_COMMAND_TURN:
     case 6:
         break;
     }
@@ -143,53 +143,52 @@ void CondorStartPath(CondorUnit* unit) {
 // The unit gets the closest target, or the one that the player picks from a few. The status is 2
 // when the player gave up.
 static inline void CondorPickTarget(void) {
-    CondorFindOrderTargets(&g_CondorGoal);
+    CondorFindUnitsAt(&g_CondorGoal);
     if (g_CondorHitCount >= 2) {
         CondorChooseUnit();
     }
 }
 
-// Gives a unit the order that was picked: 0 and 1 follow a unit, 2 heals one, 3 is a place to go
-// to, 4 stays.
+// Gives a unit the order that was picked. Nothing gives the orders 1, 5 and 6.
 void CondorExecUnitCmd(s32 index) {
     CondorUnit* unit = &g_CondorUnits[index];
 
     unit->order = g_CondorOrderType;
-    g_CondorOrderStatus = 0;
+    g_CondorOrderStatus = CONDOR_ORDER_OPEN;
     switch (g_CondorOrderType) {
-    case 0:
+    case CONDOR_ORDER_ATTACK:
     case 1:
         CondorPickTarget();
-        if (g_CondorOrderStatus != 2) {
-            unit->state = 3;
-            unit->animFlags = 3;
+        if (g_CondorOrderStatus != CONDOR_ORDER_CANCELLED) {
+            unit->state = CONDOR_CHASES;
+            unit->animFlags = CONDOR_MOVES | CONDOR_FIGHTS;
             unit->target = g_CondorSelectedTarget;
             CondorStartPath(unit);
         }
         break;
-    case 2:
+    case CONDOR_ORDER_HEAL:
         CondorPickTarget();
-        if (g_CondorOrderStatus != 2) {
-            unit->state = 5;
-            unit->animFlags = 5;
+        if (g_CondorOrderStatus != CONDOR_ORDER_CANCELLED) {
+            unit->state = CONDOR_GOES_TO_HEAL;
+            unit->animFlags = CONDOR_MOVES | CONDOR_HEALS;
             unit->target = g_CondorSelectedTarget;
             CondorStartPath(unit);
         }
         break;
-    case 3:
-        unit->state = 1;
-        unit->animFlags = 1;
+    case CONDOR_ORDER_GO:
+        unit->state = CONDOR_WALKS;
+        unit->animFlags = CONDOR_MOVES;
         unit->target = g_CondorSelectedTarget;
         CondorStartPath(unit);
         unit->owner = 0xFF;
         unit->duelStep = 0;
         unit->damage = 0;
-        unit->pad2F = 0;
+        unit->unused2F = 0;
         unit->target = 0xFF;
-        unit->flags &= 0xD3;
+        unit->flags &= 0xFF & ~(CONDOR_UNIT_DUEL | CONDOR_UNIT_ASIDE | CONDOR_UNIT_OFF_GROUND);
         break;
-    case 4:
-        unit->state = 0;
+    case CONDOR_ORDER_STAY:
+        unit->state = CONDOR_STANDS;
         unit->animFlags = 0;
         unit->targetX = 0;
         unit->targetY = 0;

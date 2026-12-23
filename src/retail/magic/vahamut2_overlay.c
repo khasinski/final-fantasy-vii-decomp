@@ -2,7 +2,7 @@
 #include "vahamut2.h"
 
 void MagicDrawFlareOverlay(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
 
@@ -16,7 +16,7 @@ void MagicDrawFlareOverlay(void) {
             g_MagicOverlayMat.m[0][0] = g_MagicOverlayMat.m[2][1] = ((t * 0x780) >> 12) + 0xF00;
             g_MagicOverlayMat.m[1][2] = -(((t * 1000) >> 12) + 2000);
         } else {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
     }

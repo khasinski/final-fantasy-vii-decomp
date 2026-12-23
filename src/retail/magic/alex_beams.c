@@ -1,13 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
+#include "gte_stdp.h"
 #include <psxsdk/inline_o.h>
-
-// Missing from inline_o.h: the depth cueing value of the last point
-#define gte_stdp(r1)                                                                                                   \
-    {                                                                                                                  \
-        __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
-        __asm__ volatile("swc2  $8,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                                \
-    }
 
 #define BEAM_FRAMES 6
 #define SWEEP_FRAMES 15

@@ -16,11 +16,11 @@ typedef struct {
     s16 pad1C[2];
 } MagicRockEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicRockEffect g_BattleEffectSlots[];
 
 MATRIX* MagicSetView(SVECTOR* pos, SVECTOR* rotation, s16 scale);
+void MagicDrawPiece(void);
+void MagicSpawnPebbles(MagicRockEffect* rock, s16 speed);
 
 #define SET_MODEL_TRANSFORM(scale)                                                                                     \
     RotMatrixYXZ(&rotation, &matrix);                                                                                  \

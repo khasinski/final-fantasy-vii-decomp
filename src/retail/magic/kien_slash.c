@@ -1,17 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "kien.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 pad14[6];
-} MagicSlashEffect;
-
-extern MagicSlashEffect g_BattleEffectSlots[];
 extern s32 g_MagicSlashFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicSlash;
 extern MATRIX g_MagicSlashMatrix;
@@ -34,9 +23,9 @@ MATRIX* MagicSetTurnedMatrix(SVECTOR* pos, SVECTOR rotation, s16 scale) {
 }
 
 void MagicDrawSlash(void) {
-    MagicSlashEffect* effect = CURRENT_EFFECT;
+    MagicBladeEffect* effect = CURRENT_EFFECT;
 
-    MagicSetTurnedMatrix(&effect->pos, effect->rotation, 0x1600);
+    MagicSetTurnedMatrix(&effect->pos, effect->velocity, 0x1600);
     g_MagicSlash.frameIndex = effect->frame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlash, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

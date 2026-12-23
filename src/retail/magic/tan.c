@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -20,8 +18,6 @@ extern s16 g_MagicShotScales[];
 extern u8 g_BattleHitActor;
 extern u_long g_MagicShotTexture[];
 extern u_long g_MagicImpactTexture[];
-
-void MagicDrawImpactExact(void);
 
 void MagicDrawShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;

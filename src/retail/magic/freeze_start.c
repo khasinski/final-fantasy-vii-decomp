@@ -1,22 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "freeze.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame; // of a flake: when it was made
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 scale;
-    s16 growth;
-    s16 pad18[4];
-} MagicFreezeEffect;
-
-extern MagicFreezeEffect g_BattleEffectSlots[];
 extern s32 g_MagicTarget;
-extern SVECTOR g_MagicCenter;
-extern CVECTOR g_BattleStageFarColor;
 
 void MagicSpawnFlakes(void);
 void MagicDrawIce(void);

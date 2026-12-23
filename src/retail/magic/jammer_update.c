@@ -2,10 +2,6 @@
 // jammer
 #include "jammer.h"
 
-void MagicDrawPuff(void);
-void MagicDrawPulse(void);
-void MagicDrawChip(void);
-
 // Chips fly to the target in a spread stream, then puffs burst out of it.
 void MagicUpdateAttack(void) {
     MagicJammerEffect* effect = CURRENT_EFFECT;

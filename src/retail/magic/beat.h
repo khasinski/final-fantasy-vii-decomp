@@ -17,8 +17,6 @@ typedef struct {
     s16 pad18[4];
 } MagicLightEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicLightEffect g_BattleEffectSlots[];
 
 void MagicUpdateSounds(void);

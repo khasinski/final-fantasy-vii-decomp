@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -14,12 +12,6 @@ typedef struct {
 } MagicOdinEffect;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-typedef struct {
-    s16 pad0[6];
-    void* buffer;
-    s16 file;
-} LoadFileEvent;
-
 #define ODIN_IMPACT_FILE 2
 
 extern MATRIX g_MagicView;
@@ -69,10 +61,7 @@ void MagicUpdateAttack(void) {
     }
     frame = effect->frame;
     if (frame < 5) {
-        goto next;
-    }
-    frame -= 5;
-    if (frame < 65) {
+    } else if ((frame -= 5) < 65) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawSky);
             BattleEffectRegister(MagicUpdateRain);
@@ -89,63 +78,33 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             BattleAkaoCommand(0x22, 0x40, 0x253, 0x254, 0x255);
         }
-        goto next;
-    }
-    frame -= 65;
-    if (frame < 15) {
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 15) {
+    } else if ((frame -= 65) < 15) {
+    } else if ((frame -= 15) < 15) {
         if (frame == 14) {
             BattleEffectRegister(MagicUpdateRider);
         }
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 15) {
+    } else if ((frame -= 15) < 15) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawSpear);
             BattleEffectRegister(MagicUpdateMist);
         }
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 15) {
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 60) {
+    } else if ((frame -= 15) < 15) {
+    } else if ((frame -= 15) < 60) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnDust);
             BattleAkaoCommand(0x21, 0x40, 0x256, 0x257);
         }
-        goto next;
-    }
-    frame -= 60;
-    if (frame < 15) {
+    } else if ((frame -= 60) < 15) {
         if (frame == 0) {
             BattleAkaoCommand(0x22, 0x40, 0x258, 0x259, 0x25A);
         }
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 25) {
-        goto next;
-    }
-    frame -= 25;
-    if (frame < 20) {
-        goto next;
-    }
-    frame -= 20;
-    if (frame < 12) {
+    } else if ((frame -= 15) < 25) {
+    } else if ((frame -= 25) < 20) {
+    } else if ((frame -= 20) < 12) {
         if (frame == 11) {
             MagicStartZoom(0x80, 0x80, 18);
         }
-        goto next;
-    }
-    frame -= 12;
-    if (frame < 18) {
+    } else if ((frame -= 12) < 18) {
         if (frame == 0) {
             event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
             event->file = ODIN_IMPACT_FILE;
@@ -155,18 +114,12 @@ void MagicUpdateAttack(void) {
             BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
             g_BattleProjection = 0x200;
         }
-        goto next;
-    }
-    frame -= 18;
-    if (frame < 20) {
+    } else if ((frame -= 18) < 20) {
         if (frame == 0) {
             BattleEffectRegister(MagicUpdateMorph);
             g_MagicMorphLevel = 0;
         }
-        goto next;
-    }
-    frame -= 20;
-    if (frame < 15) {
+    } else if ((frame -= 20) < 15) {
         g_MagicMorphLevel = (frame << 12) / 15;
         g_MagicMorphLevel = rsin(rsin(rsin(rsin(g_MagicMorphLevel / 4) / 4) / 4) / 4);
         g_MagicBladeTilt = ((g_MagicMorphLevel * -0x100) >> 12) + 0x400;
@@ -183,10 +136,7 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             BattleAkaoCommand(0x22, 0x40, 0x25B, 0x25C, 0x25D);
         }
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 25) {
+    } else if ((frame -= 15) < 25) {
         if (frame == 0) {
             BattleEffectRegister(MagicUpdateFade);
         }
@@ -203,17 +153,11 @@ void MagicUpdateAttack(void) {
         if (frame == 24) {
             MagicStartZoom(0x100, 0x100, 15);
         }
-        goto next;
-    }
-    frame -= 25;
-    if (frame < 15) {
+    } else if ((frame -= 25) < 15) {
         if (frame == 14) {
             g_BattleProjection = 0x200;
         }
-        goto next;
-    }
-    frame -= 15;
-    if (frame < 10) {
+    } else if ((frame -= 15) < 10) {
         if (frame == 0) {
             for (i = 0; i < 4; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
@@ -224,10 +168,7 @@ void MagicUpdateAttack(void) {
                 child->scale = g_MagicSparkScales[i];
             }
         }
-        goto next;
-    }
-    frame -= 10;
-    if (frame < 30) {
+    } else if ((frame -= 10) < 30) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawPillar);
             g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlare)].pos = effect->pos;
@@ -249,10 +190,9 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             BattleAkaoCommand(0x22, 0x40, 0x25E, 0x25F, 0x260);
         }
-        goto next;
+    } else {
+        g_BattleStageHideFlags = 0;
+        effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageHideFlags = 0;
-    effect->startFrame = EFFECT_DONE;
-next:
     effect->frame++;
 }

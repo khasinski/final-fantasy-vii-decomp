@@ -1,23 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct TifaFlashOrbSlot {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 vel;
-    s16 pad10[4];
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaFlashOrbSlot;
+extern TifaBlastEffect g_BattleEffectSlots[];
 
-extern TifaFlashOrbSlot g_BattleEffectSlots[];
-extern MATRIX* BattleSetBillboardMatrix(SVECTOR* pos, s32 scale, s32 zOff);
-
+// A ring of light that faces the camera, grows and fades.
 void MagicTifaFlashOrb(void) {
-    TifaFlashOrbSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TifaBlastEffect* effect = CURRENT_EFFECT;
     MATRIX* m;
     s32 p;
     u32 base0;
@@ -25,10 +13,10 @@ void MagicTifaFlashOrb(void) {
     u32 base1;
     u32 out1;
 
-    m = BattleSetBillboardMatrix(&slot->pos, slot->scale, -(slot->scale >> 3));
+    m = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
 
-    if (slot->frame >= slot->fadeStart) {
-        p = (0x1000 / (slot->duration - slot->fadeStart)) * (slot->frame - slot->fadeStart);
+    if (effect->frame >= effect->fadeStart) {
+        p = FADE_PROGRESS(effect, 0x1000);
     } else {
         p = 0;
     }
@@ -40,16 +28,16 @@ void MagicTifaFlashOrb(void) {
     DpqColor((CVECTOR*)&base1, p, (CVECTOR*)&out1);
 
     if (m->t[2] > 0) {
-        MagicDrawRingQuad(TIFA_CTX, 0x20, out0, out1);
+        MagicDrawRingQuad(TIFA_CTX, 32, out0, out1);
     }
 
-    if (slot->frame >= slot->duration) {
-        slot->state = -1;
+    if (effect->frame >= effect->duration) {
+        effect->startFrame = EFFECT_DONE;
     }
 
-    if (g_BattlePaused == 0) {
-        slot->scale += slot->vel;
-        slot->vel -= slot->vel >> 2;
-        slot->frame++;
+    if (!g_BattlePaused) {
+        effect->scale += effect->scaleVel;
+        effect->scaleVel -= effect->scaleVel >> 2;
+        effect->frame++;
     }
 }

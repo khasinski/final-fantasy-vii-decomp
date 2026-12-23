@@ -32,16 +32,22 @@ typedef struct {
 #define SNOW_CLOUD_SIZE 64
 #define SNOW_CLOUD_HEIGHT 96
 
-// Extends the sign of an angle of 12 bits. The original was probably a macro as well: the register of the angle
-// agrees only when the test has a block of its own.
-#define SNOW_SIGN_ANGLE(angle)                                                                                         \
-    do {                                                                                                               \
-        if ((angle) >= 0x800) {                                                                                        \
-            (angle) |= 0xF000;                                                                                         \
-        }                                                                                                              \
-    } while (0)
+// Extends the sign of an angle of 12 bits.
+static inline u16 SnowSignAngle(s16 angle) {
+    if (angle >= 0x800) {
+        return angle | 0xF000;
+    }
+    return angle;
+}
 
-extern SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS];
+// From the horizon up.
+SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS] = {
+#ifdef SNOW_SECOND_COURSE
+    {0, 32, 0x38E0E0E0, 0x38FFFFFF},
+#endif
+    {-80, 80, 0x38FECCAD, 0x38E0E0E0},
+    {-144, 64, 0x38D75C0F, 0x38FECCAD},
+};
 
 // Fills the screen behind the course: a single color in the fog, otherwise bands that follow the pitch of the camera.
 // On the first course clouds above them turn with the camera.
@@ -77,7 +83,7 @@ void SnowDrawSky(void) {
     }
 #ifdef SNOW_SKY_CLOUDS
     x = g_SnowCamRig.rot.vx;
-    SNOW_SIGN_ANGLE(x);
+    x = SnowSignAngle(x);
     horizon = -(x >> 2) - 0x40;
     scroll = (0x400 - (g_SnowCamRig.rot.vy >> 2)) & 0x3FF;
     u = scroll & 0xC0;

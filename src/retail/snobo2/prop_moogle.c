@@ -1,8 +1,11 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
+#include "../snobo/tmd.h"
 
-extern SnowPropInit g_SnowMoogleInit;
+void SnowMoogleIdle(SnowProp* prop);
 
+SnowPropInit g_SnowMoogleInit = SNOW_PROP(0, 0, 1, SNOW_DRAW_G3, 0x98, 0x200, 0x1C0,
+                                          SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowMoogleIdle);
 
 void SnowSpawnMoogle(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
@@ -15,9 +18,9 @@ void SnowSpawnMoogle(s16 section, SnowKindSpot* spot) {
 
 void SnowMoogleIdle(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0xF0, 0);
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.update = SnowPropWobble;
         } else {
             prop->init.update = SnowPropFallen;

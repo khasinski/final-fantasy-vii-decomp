@@ -1,32 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "brizag2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+extern MagicSnowEffect g_BattleEffectSlots[];
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[7];
-    s16 first;
-    s16 pad1C[2];
-} MagicIceEffect;
-
-extern MagicIceEffect g_BattleEffectSlots[];
-typedef struct {
-    SVECTOR pos;
-    s16 velocity[3];
-    s16 rise;
-} MagicFlake;
-
-#define FLAKE_COUNT 222
-
-extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
 extern SpriteRenderDesc g_MagicSnow;
 
 // Twenty of them, blown apart.
 void MagicDrawSnow(void) {
-    MagicIceEffect* effect = CURRENT_EFFECT;
+    MagicSnowEffect* effect = CURRENT_EFFECT;
     s32 i;
     s32 j;
 

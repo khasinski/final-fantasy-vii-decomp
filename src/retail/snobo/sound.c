@@ -68,11 +68,11 @@ void SnowStartAmbience(void) {
     AkaoExec();
 }
 #else
-void SnowUpdateReverbMode(void) {
+void SnowUpdateMusicVolume(void) {
     u8 flag = g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_QUIET;
 
-    if (flag != g_SnowReverbFlag) {
-        g_SnowReverbFlag = flag;
+    if (flag != g_SnowMusicQuiet) {
+        g_SnowMusicQuiet = flag;
         if (flag != 0) {
             g_AkaoCmd.params[0] = 0x1E;
             g_AkaoCmd.params[1] = 1;
