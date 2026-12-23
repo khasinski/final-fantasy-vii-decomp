@@ -36,7 +36,7 @@ void MagicDrawShells(void) {
             g_MagicShell.color = fade;
             height = -3200;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

@@ -76,7 +76,7 @@ void MagicUpdateFog(void) {
         } else if ((frame -= 34) < 99) {
             g_BattleWorldView.u.trans.vy = 0;
         } else if (g_MagicFinished < 0) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }

@@ -222,7 +222,7 @@ void MagicUpdateBeam(void) {
 #else
     if (effect->frame < BEAM_FRAMES) {
 #endif
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -248,7 +248,7 @@ void MagicUpdateBeam(void) {
         }
     }
     if (effect->frame == BEAM_FRAMES) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleSpawnFloatingIconAtPart(i, 0x3A, 0x1000);
                 BattleQueueTargetImpact(i);

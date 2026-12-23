@@ -12,7 +12,7 @@ void MagicUpdateColorLerp(void) {
     slot->t += slot->step;
     if (slot->t >= 0x1000) {
         slot->t = 0x1000;
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     SetFarColor(slot->endColor.r, slot->endColor.g, slot->endColor.b);
     DpqColor(&slot->startColor, slot->t, &color);

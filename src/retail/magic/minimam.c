@@ -79,7 +79,7 @@ void MagicUpdateSmoke(void) {
     }
     if (effect->frame == 28) {
         BattleQueueTargetImpact(effect->target);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xB1);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xB1);
     }
     if (effect->frame >= 35) {
         effect->startFrame = EFFECT_DONE;
@@ -111,5 +111,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicSpawnSmoke);
     g_MagicNextPuff = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x134);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x134);
 }

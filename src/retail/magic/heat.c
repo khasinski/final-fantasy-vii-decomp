@@ -31,7 +31,7 @@ void MagicUpdateHeat(void) {
             BattleFixedPointRampUpdateInit(0, 16);
         }
         if (effect->frame == 35) {
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     BattleQueueTargetImpact(i);
                 }
@@ -51,7 +51,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     g_MagicTargets = targetMask;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHeat)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
-    BattleEntityGetCenter(targetMask, &effect->velocity);
+    BattleEntityGetCenter(targetMask, &effect->velocity); // neither place is used: the wave runs out from the origin
 #ifdef HEAT_DARKEN
     BattlePlaySoundAtActor(0x164, caster, 0);
 #endif

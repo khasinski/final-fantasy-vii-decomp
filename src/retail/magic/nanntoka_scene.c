@@ -35,7 +35,7 @@ void MagicDrawPlanet(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     DESC->model = g_MagicPlanetModel;
-    DESC->flags = 0x80;
+    DESC->flags = MODEL_DEPTH_CUE;
     DESC->uvOffset = 0;
     DESC->color = 0;
     DESC->tpage = 0;
@@ -152,7 +152,7 @@ void MagicDrawStar(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     DESC->model = g_MagicStarModel;
-    DESC->flags = 0x88;
+    DESC->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     DESC->uvOffset = 0;
     DESC->color = 0;
     DESC->tpage = 0;

@@ -145,7 +145,7 @@ void MagicUpdateScene(void) {
             child->kind = -(i * 4 + 8);
             child->level = 0;
         }
-        PLAY_SOUND(0x28, 0x28F);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x28F);
     }
     if (effect->frame >= 80 && effect->frame < 140 && effect->frame % 2 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
@@ -167,7 +167,7 @@ void MagicUpdateScene(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
         SET_POSITION(child, 0, SCENE_Y, SCENE_NEAR);
         child->scale = 0;
-        PLAY_SOUND(0x28, 0x182);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x182);
     }
     if (effect->frame == 196) {
         BattleWaitCdrom();
@@ -187,7 +187,7 @@ void MagicUpdateScene(void) {
         child->level = 128;
     }
     if (effect->frame == 245) {
-        PLAY_SOUND(0x28, 0x145);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x145);
     }
     if (effect->frame == 320) {
         g_BattleStageHideFlags &= ~7;
@@ -198,7 +198,7 @@ void MagicUpdateScene(void) {
         BattleFixedPointRampUpdateInit(0, 16);
     }
     if (effect->frame == 330) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -228,6 +228,6 @@ void MagicStart(s32 targets, s32 caster) {
     for (i = 0; i < STAR_COUNT; i++) {
         g_MagicStars[i].active = 0;
     }
-    PLAY_SOUND(0x29, 0x28C);
+    PLAY_SOUND(AKAO_PLAY_SLOT1, 0x28C);
     g_BattleMenuLocked = 1;
 }

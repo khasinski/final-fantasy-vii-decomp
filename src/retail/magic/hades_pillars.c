@@ -60,7 +60,7 @@ void MagicUpdatePillar(void) {
     g_BattlePrim = MagicDrawPillarModel(ctx, slot->floor);
 
     if (g_MagicFinished < 0) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (slot->frame < slot->frames) {
@@ -112,7 +112,7 @@ void MagicSpawnPillars(void) {
             }
         }
         if (slot->frame >= g_MagicPillarStarts[PILLAR_COUNT - 1]) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }

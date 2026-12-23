@@ -21,7 +21,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vz = g_MagicSide * 1000;
     }
     if (effect->frame >= 87 && effect->frame < 94) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -32,7 +32,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == 40) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIce)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -42,7 +42,7 @@ void MagicUpdateAttack(void) {
         BattlePlaySoundAtActor(0x189, -1, 0x40);
     }
     if (effect->frame == 90) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

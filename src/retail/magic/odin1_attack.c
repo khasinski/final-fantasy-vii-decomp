@@ -76,7 +76,7 @@ void MagicUpdateAttack(void) {
             g_BattleStageFarColor.b = 0;
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x253, 0x254, 0x255);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x253, 0x254, 0x255);
         }
     } else if ((frame -= 65) < 15) {
     } else if ((frame -= 15) < 15) {
@@ -92,11 +92,11 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= 15) < 60) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnDust);
-            BattleAkaoCommand(0x21, 0x40, 0x256, 0x257);
+            BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x256, 0x257);
         }
     } else if ((frame -= 60) < 15) {
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x258, 0x259, 0x25A);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x258, 0x259, 0x25A);
         }
     } else if ((frame -= 15) < 25) {
     } else if ((frame -= 25) < 20) {
@@ -134,7 +134,7 @@ void MagicUpdateAttack(void) {
         child->scale = 0x1000;
         child->width = rand() % 200 + 100;
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x25B, 0x25C, 0x25D);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x25B, 0x25C, 0x25D);
         }
     } else if ((frame -= 15) < 25) {
         if (frame == 0) {
@@ -188,7 +188,7 @@ void MagicUpdateAttack(void) {
             BattleQueueTargetImpact(g_MagicVictim);
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x25E, 0x25F, 0x260);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x25E, 0x25F, 0x260);
         }
     } else {
         g_BattleStageHideFlags = 0;

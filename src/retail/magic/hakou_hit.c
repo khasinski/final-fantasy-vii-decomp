@@ -8,6 +8,8 @@ extern SVECTOR g_MagicHitPos;
 #endif
 extern u8 g_BattleLimitSideTarget; // the small waves of Blade Beam, which go on to the other enemies
 
+// The wave flies to the first target. There it breaks into puffs, or into streaks when small waves go on to the
+// other enemies.
 void MagicUpdateHit(void) {
     SVECTOR unused;
     SVECTOR direction;
@@ -74,12 +76,12 @@ void MagicUpdateHit(void) {
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), point);
             g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateBursts)].pos = *point;
         }
-        if (effect->frame == FLIGHT_FRAMES) {
-            BattleQueueTargetImpact(effect->target);
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1B);
-        }
     }
-    if (effect->frame == 20) {
+    if (effect->frame == FLIGHT_FRAMES) {
+        BattleQueueTargetImpact(effect->target);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1B);
+    }
+    if (effect->frame == HIT_END) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

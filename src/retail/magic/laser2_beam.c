@@ -19,7 +19,7 @@ void MagicUpdateLaserTrails(void) {
             }
         }
         if (++slot->frame == 30) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }
@@ -54,7 +54,7 @@ void MagicUpdateLaserBeam(void) {
             MagicComputeLaserPoint(slot, &trail->p1);
         }
         if (++slot->frame == 16) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

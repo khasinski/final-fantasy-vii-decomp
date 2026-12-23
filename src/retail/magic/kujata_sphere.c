@@ -17,7 +17,7 @@ void MagicDrawSphere(void) {
         } else {
             frame -= 20;
             if (frame >= 10) {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
             t = (frame << 12) / 10;

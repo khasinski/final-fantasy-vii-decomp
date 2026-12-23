@@ -19,7 +19,7 @@ void MagicDrawFlashStar(void) {
             scale = slot->scale;
             g_MagicFlashModel.color = t;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -53,7 +53,7 @@ void MagicSpawnFlashStars(void) {
                     child->scale = rand() % 96 + 32;
                 }
             } else {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
             }
         }
         slot->frame++;

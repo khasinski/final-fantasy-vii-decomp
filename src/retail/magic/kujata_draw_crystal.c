@@ -59,7 +59,7 @@ void MagicDrawCrystal(void) {
                                                       g_MagicShardBurst, eased, fade, &g_MagicCrystalWork->view,
                                                       &g_MagicCrystalWork->rotMat);
             } else {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
         }

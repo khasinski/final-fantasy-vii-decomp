@@ -112,7 +112,7 @@ void MagicUpdateStars(void) {
         level = 0x800;
     }
     if (effect->frame == 45) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -150,5 +150,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginStars);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x9C);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9C);
 }

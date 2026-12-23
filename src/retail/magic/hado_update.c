@@ -63,9 +63,9 @@ void MagicUpdateHado(void) {
             child->velocity.vy = effect->velocity.vy;
             child->velocity.vz = effect->velocity.vz;
             BattlePlaySoundAtActor(HADO_LAUNCH_SOUND, effect->caster, 0x40);
-            if (effect->frame == 20) {
-                BattleEffectRegister(MagicDrawFlare);
-            }
+        }
+        if (effect->frame == 20) {
+            BattleEffectRegister(MagicDrawFlare);
         }
         if (effect->frame == 54) {
             BattleFixedPointRampUpdateInit(0, 16);

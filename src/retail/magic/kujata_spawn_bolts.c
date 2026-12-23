@@ -19,7 +19,7 @@ void MagicDrawBolt(void) {
             t = (frame << 12) / 5;
             g_MagicBoltModel.color = t;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -57,7 +57,7 @@ void MagicSpawnBolts(void) {
         }
         slot->frame++;
         if (slot->frame >= 20) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

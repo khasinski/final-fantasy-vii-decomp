@@ -114,17 +114,17 @@ void MagicUpdateStabs(void) {
         effect->stab++;
     }
     if (effect->frame == 2) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1A5);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A5);
     }
     if (effect->frame == 12) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSkull)];
         child->pos = effect->pos;
         child->size = (effect->size << 12) / 800;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1A4);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A4);
     }
     if (effect->frame == 35) {
         BattleQueueTargetImpact(g_MagicTarget);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1A8);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A8);
     }
     if (effect->frame >= 40) {
         effect->startFrame = EFFECT_DONE;

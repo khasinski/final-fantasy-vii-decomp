@@ -59,8 +59,8 @@ void MagicCutTargets(void) {
         }
         if ((g_BattleHitTargetMask >> effect->startFrame) & 1) {
             g_MagicTargetFlags[effect->startFrame] = g_BattleModels[effect->startFrame].specialFlags;
-            g_BattleModels[effect->startFrame].specialFlags |= 0x10;
-            BattleAkaoCommand(0x20, 0x40, 0x1A3);
+            g_BattleModels[effect->startFrame].specialFlags |= BATTLE_MODEL_NO_SHADOW;
+            BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x1A3);
         } else {
             BattleQueueTargetImpact(effect->startFrame);
         }

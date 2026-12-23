@@ -93,7 +93,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= DARKEN_LENGTH) < COCOON_LENGTH) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawCocoon);
-            BattleAkaoCommand(0x22, 0x40, 0x1AC, 0x1AD, 0x1AE);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1AC, 0x1AD, 0x1AE);
         }
     } else if ((frame -= COCOON_LENGTH) < APPEAR_LENGTH) {
         if (frame == 0) {
@@ -109,7 +109,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= APPEAR_LENGTH) < RISE_LENGTH) {
     } else if ((frame -= RISE_LENGTH) < ROAR_LENGTH) {
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x1AF, 0x1B0, 0x1B1);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1AF, 0x1B0, 0x1B1);
         }
         if (frame < 5) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
@@ -123,7 +123,7 @@ void MagicUpdateAttack(void) {
         }
     } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x1B2, 0x1B3, 0x1B4);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1B2, 0x1B3, 0x1B4);
         }
     } else if ((frame -= PAUSE_LENGTH) < BREATHE_LENGTH) {
         BattleComputeRelativeMatrix(&g_BattleWorldView.m,
@@ -149,7 +149,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= DIVE_LENGTH) < CHARGE_LENGTH) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawCharge);
-            BattleAkaoCommand(0x22, 0x40, 0x1B5, 0x1B6, 0x1B7);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1B5, 0x1B6, 0x1B7);
         }
     } else if ((frame -= CHARGE_LENGTH) < BURN_LENGTH) {
         if (frame == 0) {

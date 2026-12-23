@@ -206,7 +206,7 @@ void MagicDrawShatter(void) {
         MagicInitShards();
     }
     ClearOTagR(g_MagicShardOt[g_MagicShardPage], 0x1000);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicHiddenUnits >> i) & 1) {
             if ((g_BattleModels[i].specialFlags & 0x80) && !(g_MagicSavedFlags[i] & 0x46)) {
                 g_BattlePrim = MagicAddUnitPrims(i, g_MagicShardOt[g_MagicShardPage], 12, g_BattlePrim);

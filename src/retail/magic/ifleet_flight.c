@@ -47,7 +47,7 @@ void MagicMoveIfrit(void) {
                         g_MagicIfritPos.vy = 500;
                         g_MagicIfritPos.vz = frame * 1500 - 5000;
                     } else {
-                        slot->state = -1;
+                        slot->state = EFFECT_DONE;
                         return;
                     }
                 }
@@ -86,7 +86,7 @@ void MagicDrawFireball(void) {
                 g_MagicFireballMat.t[2] += 2000;
             }
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

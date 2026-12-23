@@ -59,7 +59,7 @@ void MagicUpdateKiss(void) {
         g_MagicTrails[0].write = g_MagicTrails[0].read = g_MagicTrails[0].count = 0;
         g_MagicTrails[0].last = -1;
         g_MagicTrails[0].length = 6;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicSourcePos), 0x10D);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicSourcePos), 0x10D);
     }
     if (effect->frame == 30) {
         for (i = 0; i < TARGET_COUNT; i++) {
@@ -71,7 +71,7 @@ void MagicUpdateKiss(void) {
                 child->angle = child->turn = 350;
             }
         }
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x11C);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x11C);
     }
     if (effect->frame == 55) {
         for (i = 0; i < TARGET_COUNT; i++) {

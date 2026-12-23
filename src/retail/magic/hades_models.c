@@ -35,7 +35,7 @@ void MagicDrawFog(void) {
     g_BattlePrim = MagicDrawFogModel(ctx, (slot->frame + 1) << 6);
 
     if (slot->frame >= 90) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->frame++;
@@ -69,7 +69,7 @@ void MagicDrawPillar(void) {
     g_BattlePrim = MagicDrawPillarModel(ctx, slot->fade);
 
     if (slot->frame >= 40) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (slot->frame < 16) {

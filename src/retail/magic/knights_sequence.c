@@ -39,10 +39,10 @@ void MagicPlayDelayedSounds(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == effect->startFrame) {
-            BattleAkaoCommand(0x28, 0x40, effect->sounds[0]);
-            BattleAkaoCommand(0x29, 0x40, effect->sounds[1]);
+            BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, effect->sounds[0]);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, effect->sounds[1]);
             if (effect->sounds[2] != 0) {
-                BattleAkaoCommand(0x2A, 0x40, effect->sounds[2]);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, effect->sounds[2]);
             }
             effect->startFrame = EFFECT_DONE;
         }
@@ -93,9 +93,9 @@ void MagicUpdateKnights(void) {
                     MagicAnimationRegister(others, 0, 0, MagicSpawnFallingTarget);
                 }
                 MagicSpawnShake(50, 0, 10, 30);
-                BattleAkaoCommand(0x28, 0x40, 0x2B1);
-                BattleAkaoCommand(0x29, 0x40, 0x2B2);
-                BattleAkaoCommand(0x2A, 0x40, 0x2B3);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2B1);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x2B2);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2B3);
             }
         } else if ((frame -= 20) < 30) {
             if (frame == 0) {
@@ -259,9 +259,9 @@ void MagicUpdateKnights(void) {
         } else if ((frame -= 11) < 60) {
         } else if ((frame -= 60) < 15) {
             if (frame == 0) {
-                BattleAkaoCommand(0x28, 0x40, 0x2CC);
-                BattleAkaoCommand(0x29, 0x40, 0x2CD);
-                BattleAkaoCommand(0x2A, 0x40, 0x2CE);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2CC);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x2CD);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2CE);
             }
         } else if ((frame -= 15) < 15) {
         } else if ((frame -= 15) < 15) {
@@ -295,7 +295,7 @@ void MagicUpdateKnights(void) {
         } else if ((frame -= 10) < 10) {
         } else if ((frame -= 10) < 45) {
             if (frame == 10) {
-                BattleAkaoCommand(0x28, 0x40, 0x2D8);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2D8);
             }
         } else if ((frame -= 45) < 15) {
             if (frame == 1) {

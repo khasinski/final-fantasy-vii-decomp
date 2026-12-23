@@ -30,7 +30,7 @@ void MagicSpawnWaves(void) {
             }
         }
         if (slot->frame >= g_MagicWaveFrames[1]) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }

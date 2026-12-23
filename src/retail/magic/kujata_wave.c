@@ -101,7 +101,7 @@ void MagicUpdateWave(void) {
                         MagicShiftWaveGrid(0);
                     }
                 } else {
-                    slot->state = -1;
+                    slot->state = EFFECT_DONE;
                     return;
                 }
             }
@@ -165,7 +165,7 @@ void MagicFloatOnWave(void) {
             model->rootTrans.vy = slot->pos.vy;
             model->specialFlags =
                 (model->specialFlags & ~BATTLE_MODEL_NO_SHADOW) | (slot->pos.vx & BATTLE_MODEL_NO_SHADOW);
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

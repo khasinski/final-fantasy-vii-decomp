@@ -19,7 +19,7 @@ void MagicUpdateIceShard(void) {
             t = (frame << 12) / 3;
             g_MagicIceShardModel.color = t;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -56,7 +56,7 @@ void MagicSpawnIceShards(void) {
         }
         slot->frame++;
         if (slot->frame >= 5) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

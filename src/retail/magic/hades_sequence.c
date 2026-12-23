@@ -50,7 +50,7 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnFires);
                 BattleEffectRegister(MagicSpawnWaves);
-                BattleAkaoCommand(0x22, 0x40, 0x294, 0x295, 0x296);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x294, 0x295, 0x296);
             }
         } else if ((frame -= 40) < 10) {
         } else if ((frame -= 10) < 60) {
@@ -66,7 +66,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnPot);
             }
             if (frame == 3) {
-                BattleAkaoCommand(0x22, 0x40, 0x297, 0x298, 0x299);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x297, 0x298, 0x299);
             }
         } else if ((frame -= 30) < 30) {
             if (frame == 0) {
@@ -77,7 +77,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 30) < 48) {
             if (frame == 41) {
-                BattleAkaoCommand(0x22, 0x40, 0x29A, 0x29B, 0x29C);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29A, 0x29B, 0x29C);
             }
         } else if ((frame -= 48) < 62) {
         } else if ((frame -= 62) < 30) {
@@ -86,7 +86,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicStartBlast);
             }
             if (frame == 3) {
-                BattleAkaoCommand(0x22, 0x40, 0x29D, 0x29E, 0x29F);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29D, 0x29E, 0x29F);
             }
         } else if ((frame -= 30) < 999) {
             if (frame == 0) {

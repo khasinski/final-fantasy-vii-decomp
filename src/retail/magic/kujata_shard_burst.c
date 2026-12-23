@@ -47,5 +47,5 @@ void MagicCalcShardBurst(void) {
         face++;
         normal++;
     }
-    slot->state = -1;
+    slot->state = EFFECT_DONE;
 }

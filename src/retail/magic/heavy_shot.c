@@ -177,7 +177,7 @@ void MagicDrawDust(void) {
             return;
         }
         g_MagicDust[effect->startFrame].r = g_MagicDust[effect->startFrame].g =
-            g_MagicDust[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES - 128;
+            g_MagicDust[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust[effect->startFrame], g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -215,7 +215,7 @@ void MagicUpdatePair(void) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCharge)];
                     child->target = effect->target;
                     child->caster = effect->caster;
-                    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
+                    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
                 }
                 if (frame < CHARGE_FRAMES - SPARK_FLIGHT_FRAMES) {
                     BattleComputeRelativeMatrix(&g_BattleWorldView.m,

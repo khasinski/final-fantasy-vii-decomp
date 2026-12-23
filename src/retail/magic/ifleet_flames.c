@@ -19,7 +19,7 @@ void MagicDrawFlame(void) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 9) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }
@@ -39,7 +39,7 @@ void MagicSpawnFlames(void) {
         }
         slot->frame++;
         if (slot->frame >= 6) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

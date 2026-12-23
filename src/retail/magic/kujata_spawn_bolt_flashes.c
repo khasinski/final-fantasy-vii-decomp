@@ -18,7 +18,7 @@ void MagicDrawBoltFlash(void) {
             scale = slot->scale;
             g_MagicBoltFlashModel.color = t;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -49,7 +49,7 @@ void MagicSpawnBoltFlashes(void) {
         }
         slot->frame++;
         if (slot->frame >= 30) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

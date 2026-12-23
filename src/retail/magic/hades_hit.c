@@ -199,7 +199,7 @@ void MagicQueueImpacts(void) {
     if (!g_BattlePaused) {
         slot = &g_BattleEffectSlots[g_BattleEffectCursor];
         if (slot->frame == 42) {
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {
                     BattleQueueTargetImpact(i);
                 }

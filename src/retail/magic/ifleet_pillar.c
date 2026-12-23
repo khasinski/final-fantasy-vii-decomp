@@ -17,7 +17,7 @@ void MagicDrawPillar(void) {
             g_MagicPillarMat.m[1][1] = 0x3000;
             g_MagicPillarModel.color = (frame << 12) / 5;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

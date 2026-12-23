@@ -73,7 +73,7 @@ void MagicUpdateTubeTrail(void) {
         read++;
     }
     if (slot->frame >= 40) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->pos.vy += slot->rise;
@@ -157,7 +157,7 @@ void MagicUpdateCrestTrail(void) {
         read++;
     }
     if (slot->frame >= 40) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->turn.vy += slot->turn.pad;
@@ -234,7 +234,7 @@ void MagicUpdateRibbonTrail(void) {
         read++;
     }
     if (slot->frame >= 40) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->pos.vy += slot->rise;

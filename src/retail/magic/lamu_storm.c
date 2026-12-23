@@ -201,7 +201,7 @@ void MagicShakeTargets(void) {
     MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 i;
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicTargets >> i) & 1) {
             if (effect->frame & 1) {
                 g_BattleModels[i].rootTrans.vx += effect->startFrame;
@@ -256,7 +256,7 @@ void MagicUpdateAttack(void) {
             child->frame = 15;
             child->pos.vx = child->pos.vy = child->pos.vz = 0;
             child->velocity.vx = child->velocity.vy = child->velocity.vz = 0;
-            BattleAkaoCommand(0x22, 0x40, 0x13A, 0x13B, 0x13C);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x13A, 0x13B, 0x13C);
         }
         if ((frame & 3) == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
@@ -274,7 +274,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= 5) < 10) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnArcs);
-            BattleAkaoCommand(0x22, 0x40, 0x13D, 0x13E, 0x13F);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x13D, 0x13E, 0x13F);
         }
     } else if ((frame -= 10) < 10) {
         if (frame == 0) {
@@ -302,10 +302,10 @@ void MagicUpdateAttack(void) {
             event->pos.vy = g_MagicSource->vy;
             event->pos.vz = g_MagicScene.t[2];
             event->angle = g_MagicSceneRotation.vy ^ 0x800;
-            BattleAkaoCommand(0x22, 0x40, 0x140, 0x141, 0x142);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x140, 0x141, 0x142);
         }
         if (frame == 10) {
-            BattleAkaoCommand(0x22, 0x40, 0x143, 0x144, 0x145);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x143, 0x144, 0x145);
         }
     } else if ((frame -= 50) < 30) {
         if (frame == 0) {
@@ -329,7 +329,7 @@ void MagicUpdateAttack(void) {
             child->pos.vx = placed->vx;
             child->pos.vy = placed->vy;
             child->pos.vz = placed->vz;
-            BattleAkaoCommand(0x22, 0x40, 0x146, 0x147, 0x148);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x146, 0x147, 0x148);
         }
     } else if ((frame -= 10) < 15) {
         if (frame == 0) {
@@ -344,7 +344,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= 30) < 20) {
         if (frame == 0) {
             MagicSetTargetShake(0);
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
                     BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -377,7 +377,7 @@ void MagicStart(s32 targets, s32 caster) {
         g_MagicSceneRotation.vy = 0;
     }
     RotMatrixYXZ(&g_MagicSceneRotation, &g_MagicScene);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicTargets >> i) & 1) {
             g_MagicTargetPos[i] = g_BattleModels[i].rootTrans;
         }

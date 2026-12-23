@@ -123,7 +123,7 @@ void MagicUpdateLaser(void) {
             child->pos.vx = muzzle.vx;
             child->pos.vy = muzzle.vy;
             child->pos.vz = muzzle.vz;
-            BattleAkaoCommand(0x20, (s32)&child->endPos, 0x3A); // meant to be a pan
+            BattleAkaoCommand(AKAO_PLAY_SOUND, (s32)&child->endPos, 0x3A); // meant to be a pan
         } else if (effect->frame == 7) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);

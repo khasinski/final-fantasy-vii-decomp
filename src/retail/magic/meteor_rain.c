@@ -340,7 +340,7 @@ void MagicUpdateMeteor(void) {
         ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
         ring->pos = effect->pos;
         ring->size = ring->growth = (radius << 12) / 2100;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xFA);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
     }
     if (effect->frame == 7) {
         ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlasts)];
@@ -378,7 +378,7 @@ void MagicUpdateMeteorRain(void) {
         child->widthGrowth = (s16)((i << 12) / 750) / 9;
         child->height = 0;
         child->heightGrowth = (s16)(child->width / 9) * 2;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x21B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x21B);
     }
     if (effect->frame == 25) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
@@ -391,7 +391,7 @@ void MagicUpdateMeteorRain(void) {
             child->size = 0x2000 - (i << 9);
             child->growth = rand() % 30 + (s16)(i + 80);
         }
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x30);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x30);
     }
     if (effect->frame == 28) {
         i = g_MagicSource.pad + 576;
@@ -400,7 +400,7 @@ void MagicUpdateMeteorRain(void) {
         target = i * 8;
         child->size = (target << 12) / 1000;
         child->growth = ((target - i) << 12) / 8000;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x188);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x188);
     }
     if (effect->frame == 40) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);

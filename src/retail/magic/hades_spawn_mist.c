@@ -51,7 +51,7 @@ void MagicSpawnMist(void) {
             for (i = 299; i >= 0; i--) {
                 g_MagicParticles->u.mist[i].active = 0;
             }
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }

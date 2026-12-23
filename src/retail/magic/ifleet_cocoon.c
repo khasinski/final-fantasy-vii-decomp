@@ -46,7 +46,7 @@ void MagicDrawSpark(void) {
             return;
         }
     }
-    slot->state = -1;
+    slot->state = EFFECT_DONE;
 }
 
 // The ball of fire that Ifrit comes out of. It grows and changes its shape.
@@ -65,7 +65,7 @@ void MagicDrawCocoon(void) {
         if (frame < 30) {
             g_MagicCocoonMat.m[0][0] = g_MagicCocoonMat.m[1][1] = g_MagicCocoonMat.m[2][2] = 0x1000;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

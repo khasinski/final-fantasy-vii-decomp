@@ -32,7 +32,7 @@ void MagicSpawnFires(void) {
             }
         }
         if (slot->frame >= g_MagicFireStarts[3]) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }

@@ -80,7 +80,7 @@ void PUFF_UPDATE(void) {
     }
     if (!g_BattlePaused) {
         if (slot->frame >= PUFF_END) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         if (slot->frame < PUFF_SPAWN_END) {
             size = 0x1900;

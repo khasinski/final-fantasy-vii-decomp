@@ -42,7 +42,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 i;
 
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             g_MagicVictim = i;
             break;

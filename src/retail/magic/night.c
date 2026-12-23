@@ -124,7 +124,7 @@ void MagicDrawPillar(void) {
             effect->height += effect->heightGrowth;
         }
         if (effect->frame == 0) {
-            BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x21B);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x21B);
         }
         effect->frame++;
     }
@@ -221,11 +221,11 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == 50) {
-        BattleAkaoCommand(0x28, BattlePositionToStereoPan(&effect->pos), 0x16A);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x16A);
     } else if (effect->frame == 60) {
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x17B);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x17B);
     } else if (effect->frame == 85) {
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0);
     }
     if (effect->frame < 6) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;

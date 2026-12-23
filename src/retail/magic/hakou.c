@@ -177,7 +177,7 @@ void MagicDrawStreak(MagicPiece* piece, CVECTOR* color) {
     gte_stotz(&otz);
     if (!(flag & 0x60000)) {
         SetLineG2(prim);
-        prim->code |= 2;
+        prim->code |= 2; // semi-transparent
         prim->r0 = color->r;
         prim->g0 = color->g;
         prim->b0 = color->b;
@@ -186,7 +186,7 @@ void MagicDrawStreak(MagicPiece* piece, CVECTOR* color) {
         g_MagicPrimBuffer = prim + 1;
     }
     if (!g_BattlePaused) {
-        if (++piece->size >= 10) {
+        if (++piece->size >= STREAK_FRAMES) {
             piece->picture = EFFECT_DONE;
             return;
         }
@@ -201,14 +201,14 @@ void MagicDrawStreaks(void) {
     CVECTOR color;
     s32 i;
 
-    color.r = color.g = color.b = effect->frame * -0xFF / 10 - 1;
+    color.r = color.g = color.b = effect->frame * -0xFF / STREAK_FRAMES - 1;
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     for (i = 0; i < STREAK_COUNT; i++) {
         MagicDrawStreak(&g_MagicPieces[i], &color);
     }
     if (!g_BattlePaused) {
-        if (++effect->frame >= 10) {
+        if (++effect->frame >= STREAK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -274,14 +274,14 @@ void MagicDrawPuffs(void) {
     CVECTOR color;
     s32 i;
 
-    color.r = color.g = color.b = -(effect->frame << 7) / 15 + 0x80;
+    color.r = color.g = color.b = -(effect->frame << 7) / PUFF_FRAMES + 0x80;
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     for (i = 0; i < PUFF_COUNT; i++) {
         MagicDrawPuff(&g_MagicPieces[i], &color);
     }
     if (!g_BattlePaused) {
-        if (++effect->frame >= 15) {
+        if (++effect->frame >= PUFF_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -20,7 +20,7 @@ void MagicUpdateCuts(void) {
         cut->depth = effect->depth;
     }
     if (effect->frame == 9) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x12);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x12);
     }
     if (effect->frame == 15) {
         cut = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCut)];
@@ -30,7 +30,7 @@ void MagicUpdateCuts(void) {
         cut->depth = effect->depth;
     }
     if (effect->frame == 19) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x12);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x12);
     }
     if (effect->frame == 26) {
         cut = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCut)];
@@ -40,11 +40,11 @@ void MagicUpdateCuts(void) {
         cut->depth = effect->depth;
     }
     if (effect->frame == 30) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1B);
     }
     if (effect->frame == CUT_FRAMES) {
         BattleQueueTargetImpact(effect->target);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x21);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x21);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

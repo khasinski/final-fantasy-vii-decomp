@@ -28,7 +28,7 @@ void MagicDrawCharge(void) {
         g_MagicChargeMat.m[2][2] = -(frame * 0x1500 / 20 + 0x300);
         g_MagicChargeMat.t[2] = frame * 1500 - 5000;
     } else {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
         return;
     }
     CompMatrix(&g_MagicPlace, &g_MagicChargeMat, PLACE_MATRIX);

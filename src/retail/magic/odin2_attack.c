@@ -67,7 +67,7 @@ void MagicUpdateAttack(void) {
             child->pos.vx = 0;
             child->pos.vy = 0;
             child->pos.vz = -5000;
-            BattleAkaoCommand(0x22, 0x40, 0x239, 0x23A, 0x23B);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x239, 0x23A, 0x23B);
         }
     } else if ((frame -= 50) < 25) {
     } else if ((frame -= 25) < 40) {
@@ -81,7 +81,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= 40) < 20) {
     } else if ((frame -= 20) < 25) {
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x23C, 0x23D, 0x23E);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x23C, 0x23D, 0x23E);
         }
     } else if ((frame -= 25) < 35) {
         if (frame == 0) {
@@ -103,7 +103,7 @@ void MagicUpdateAttack(void) {
             MagicToggleTargets();
         }
         if (frame == 10) {
-            BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
     } else if ((frame -= 25) < 15) {
         if (frame == 8) {
@@ -114,7 +114,7 @@ void MagicUpdateAttack(void) {
             MagicToggleTargets();
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
     } else if ((frame -= 15) < 15) {
         if (frame == 8) {
@@ -131,7 +131,7 @@ void MagicUpdateAttack(void) {
             MagicToggleTargets();
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
     } else if ((frame -= 15) < 0) {
         // never: every shorter time belongs to an act above
@@ -141,7 +141,7 @@ void MagicUpdateAttack(void) {
         }
     } else if ((frame -= g_MagicCutLength) < 15) {
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x24A, 0x24B, 0x24C);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x24A, 0x24B, 0x24C);
         }
     } else {
         effect->startFrame = EFFECT_DONE;

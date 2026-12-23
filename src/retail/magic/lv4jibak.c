@@ -48,7 +48,7 @@ void MagicUpdateArc(void) {
         if (arc->count == arc->first) {
             effect->state = ARC_SPARK;
             effect->timer = effect->frame + 4;
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xFA);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
         }
         break;
     case ARC_SPARK:

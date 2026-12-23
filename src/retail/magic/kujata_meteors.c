@@ -22,7 +22,7 @@ void MagicDrawSpark(void) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= (u8)g_MagicSparkFrames.frameCount) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }
@@ -171,7 +171,7 @@ void MagicUpdateMeteor(void) {
         slot->state = g_MagicMeteorNodeCount++;
         slot->frame++;
         if (slot->frame >= 14) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
         slot->life--;
@@ -221,7 +221,7 @@ void MagicSpawnMeteors(void) {
             child->life = 10;
             slot->state--;
             if (slot->state == 0) {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
         }

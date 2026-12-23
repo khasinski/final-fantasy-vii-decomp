@@ -18,7 +18,7 @@ void MagicUpdatePillar(void) {
         } else {
             frame -= 5;
             if (frame >= 5) {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
             t = (frame << 12) / 5;
@@ -75,7 +75,7 @@ void MagicSpawnPillars(void) {
         }
         slot->frame++;
         if (slot->frame >= 30) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             slot->rot.vy += 0x40;
         }
     }

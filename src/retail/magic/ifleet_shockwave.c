@@ -13,7 +13,7 @@ void MagicDrawShockwave(void) {
         if (frame < 5) {
             g_MagicShockModel.color = (frame << 12) / 5;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

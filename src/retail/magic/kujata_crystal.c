@@ -34,7 +34,7 @@ void MagicGatherCrystal(void) {
                 &g_MagicIceRingModel, g_cDb->ot, 12, g_BattlePrim, g_MagicShardOrigins, g_MagicShardPlaces,
                 (KujataShardUv*)g_MagicShardUvs, eased, fade, &g_MagicGatherWork->view, &g_MagicGatherWork->rotMat);
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

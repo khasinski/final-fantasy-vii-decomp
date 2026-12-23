@@ -99,7 +99,7 @@ void MagicUpdateMissile(void) {
         missile->speed = frame;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         if (effect->pos.vy) {
-            BattleAkaoCommand(0x29, BattlePositionToStereoPan(&child->pos), 0xFA);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
         }
         child->pos = missile->hit;
         child->size = (missile->goal.pad << 12) / 300;

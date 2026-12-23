@@ -14,7 +14,7 @@ void MagicDrawRing(void) {
         if (frame < 10) {
             g_MagicRingModel.color = (frame << 12) / 10;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

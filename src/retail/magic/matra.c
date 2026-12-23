@@ -286,7 +286,7 @@ void MagicStart(s32 targets, s32 caster) {
     for (i = 0; i < MISSILE_COUNT; i++) {
         g_MagicMissiles[i].state = MISSILE_FREE;
     }
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             g_MagicMatraTargets[count].target = i;
             count++;
@@ -305,5 +305,5 @@ void MagicStart(s32 targets, s32 caster) {
     RotMatrix(&rotation, &matrix);
     ApplyMatrixLV(&matrix, &g_MagicCasterForward, &g_MagicCasterForward);
     BattleEffectRegister(MagicStartMatra);
-    BattleAkaoCommand(0x28, BattleEntityGetStereoPan(targets), 0x82);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), 0x82);
 }

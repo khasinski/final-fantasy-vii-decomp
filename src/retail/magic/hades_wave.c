@@ -87,7 +87,7 @@ s32 index = slot->index;    HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
         read++;
     }
     if (slot->frame >= 60) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (slot->frame >= 40) {
@@ -98,7 +98,7 @@ s32 index = slot->index;    HadesRingBuf* trail = &g_MagicRingBufs[slot->index];
                 }
                 trail->count--;
                 if (trail->count < 3) {
-                    slot->state = -1;
+                    slot->state = EFFECT_DONE;
                     break;
                 }
             }

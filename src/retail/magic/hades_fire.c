@@ -149,7 +149,7 @@ void FIRE_UPDATE(void) {
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(GLOW, g_cDb->ot, 12, g_BattlePrim);
     if (g_MagicFinished < 0) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (FIRE_SPRITE.frameIndex == 0) {

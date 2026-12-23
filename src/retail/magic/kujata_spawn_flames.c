@@ -13,7 +13,7 @@ void MagicUpdateFlame(void) {
 
         if (step == 0) {
             if (slot->state >= 3) {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
             t = slot->state << 11;
@@ -62,7 +62,7 @@ void MagicSpawnFlames(void) {
         child->rot.vz = rcos(angle);
         slot->frame++;
         if (slot->frame >= 10) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

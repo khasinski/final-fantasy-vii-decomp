@@ -23,5 +23,5 @@ void MagicStart(s32 targets, s32 caster) {
     }
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicNextPuff = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x9B);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9B);
 }

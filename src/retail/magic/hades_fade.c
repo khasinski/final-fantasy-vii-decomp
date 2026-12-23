@@ -35,7 +35,7 @@ void MagicFadeStageOut(void) {
         STAGE_FADE = fade;
         g_BattleSennkokuCandidateMask = fade;
         if (slot->frame >= FADE_FRAMES) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }
@@ -54,7 +54,7 @@ void MagicFadeStageIn(void) {
             g_BattleStageFarColor.b = 0;
             g_BattleStageFarColor.g = 0;
             g_BattleStageFarColor.r = 0;
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }

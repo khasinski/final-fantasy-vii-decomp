@@ -105,7 +105,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == 180) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

@@ -10,7 +10,7 @@ void MagicUpdateRamp(void) {
         }
         if (slot->frame == 12) {
             BattleFixedPointRampReconfigure(10);
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }
@@ -26,7 +26,7 @@ void MagicDrawBody(void) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 105) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

@@ -54,6 +54,6 @@ void MagicDrawSmoke(void) {
         }
     }
     if (count == 0) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
 }

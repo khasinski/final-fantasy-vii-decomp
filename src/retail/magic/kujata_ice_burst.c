@@ -20,7 +20,7 @@ void MagicDrawIceBurst(void) {
             fade = t;
             scale = 0x6000;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

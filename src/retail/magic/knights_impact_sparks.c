@@ -21,7 +21,7 @@ void MagicSpawnImpactSparks(SVECTOR* origin) {
     s32 j;
 
     if (!g_BattlePaused) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 3; j++) {
                     spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmber)];

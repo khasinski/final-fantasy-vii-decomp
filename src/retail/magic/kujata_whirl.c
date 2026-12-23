@@ -20,7 +20,7 @@ void MagicDrawWhirl(void) {
                 t = (frame << 12) / 10;
                 g_MagicWhirlModel.color = t;
             } else {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
         }
