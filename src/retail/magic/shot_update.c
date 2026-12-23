@@ -10,7 +10,7 @@ void MagicDrawSequence(void);
 void MagicUpdateShot(void) {
     MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicShotEffect* child;
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

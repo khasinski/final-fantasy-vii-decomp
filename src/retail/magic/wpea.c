@@ -63,7 +63,7 @@ void MagicDrawSpinningThrow(void) {
 void MagicUpdateStab(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {
@@ -79,7 +79,7 @@ void MagicUpdateStab(void) {
 void MagicUpdateSpinningThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {

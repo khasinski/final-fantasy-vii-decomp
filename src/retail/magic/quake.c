@@ -18,7 +18,7 @@ void MagicUpdatePath(void) {
     MagicQuakeEffect* child;
     s16 angle;
     s16 i;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
 
 #ifdef QUAKE_SHOCKWAVE
     g_BattlePrim = BattleAddScreenFlash(g_MagicFlashLevel, 0, 0);

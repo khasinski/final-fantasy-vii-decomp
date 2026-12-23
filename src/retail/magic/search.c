@@ -8,7 +8,7 @@ extern u_long g_MagicTexture[];
 void MagicUpdateSight(void) {
     MagicSightEffect* effect = CURRENT_EFFECT;
     MagicSightEffect* beam;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
     s16 length;
     s16 i;
 

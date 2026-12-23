@@ -73,7 +73,7 @@ void MagicDrawGlow(void) {
 void MagicDrawSeal(void) {
     MagicSealEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     VECTOR scale;
 

@@ -18,7 +18,6 @@ extern MagicGroundTile g_MagicGroundTiles[GROUND_RINGS][GROUND_SIDES];
 // The picture of the ground on a disc of rings, so that waves can run over it.
 void MagicBuildGround(void) {
     MagicGroundTile* tile;
-    POLY_FT4* poly;
     s32 i;
     s32 j;
     s32 k;

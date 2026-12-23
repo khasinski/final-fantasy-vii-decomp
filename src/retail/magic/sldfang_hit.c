@@ -12,7 +12,7 @@ void MagicAddHitSparks(void) {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR direction;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     MagicFangEffect* effect;
     MagicFangEffect* sparks;
     s32 index;

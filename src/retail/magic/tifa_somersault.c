@@ -60,7 +60,7 @@ void MagicDrawSomersaultTrail(void) {
 
 // Somersault: one kick, with rays and sparks at the point of the hit.
 void MagicUpdateSomersault(void) {
-    SVECTOR unused; // The original stack frame reserves a further 8 bytes.
+    SVECTOR unused; // the original reserves this space
     VECTOR direction;
     VECTOR side;
     MATRIX matrix;
