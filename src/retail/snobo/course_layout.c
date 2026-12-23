@@ -2,7 +2,7 @@
 #include "assets.h"
 #include "course_layout.h"
 
-// The shape of the courses, as the editor of the original wrote it.
+// The shape of the courses: the tiles, and the lists that put them together.
 
 SnowTile g_SnowTiles[] = {
 #include SNOW_ASSET(g_SnowTiles)
