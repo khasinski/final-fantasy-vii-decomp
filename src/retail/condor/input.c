@@ -49,8 +49,8 @@ void CondorChooseUnit(void) {
     } else if (x + g_CondorBoxW - g_CondorCamX - half >= 0x110) {
         x = half + (g_CondorCamX + 0x140 - g_CondorBoxW) - 8;
     }
-    goalX = x - (s16)(half + 0x100);
-    goalY = y - 0x1F0;
+    goalX = x - (s16)(half + CONDOR_MIDDLE_X);
+    goalY = y - (CONDOR_MIDDLE_Y - 0x10);
     g_CondorBoxX = x - half - 0x10;
     g_CondorBoxY = y - 0x10;
     left = goalX;
@@ -67,7 +67,7 @@ void CondorChooseUnit(void) {
         choice->index = unit - g_CondorUnits;
         choice->spin = unit->angle.vy;
         choice->dir = unit->dir;
-        CondorStartLine(unit->pos.vx, unit->pos.vy, goalX + 0x100, goalY + 0x200);
+        CondorStartLine(unit->pos.vx, unit->pos.vy, goalX + CONDOR_MIDDLE_X, goalY + CONDOR_MIDDLE_Y);
         choice->stepX = g_CondorLineStepX;
         choice->stepY = g_CondorLineStepY;
         choice->fracX = choice->fracY = 0;
@@ -131,7 +131,7 @@ s32 CondorTrySpawn(void) {
     }
     if (g_CondorAllyCount < CONDOR_ALLIES) {
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            if (g_CondorCursor.y >= 0x2A0) {
+            if (g_CondorCursor.y >= CONDOR_PLACING_LINE_Y) {
                 return 1;
             }
         } else if (g_CondorCursor.y >= g_CondorDeployLineY) {
@@ -139,7 +139,7 @@ s32 CondorTrySpawn(void) {
         }
         point.z = -40;
         point.x = g_CondorCursor.x;
-        point.y = 0x400 - g_CondorCursor.y;
+        point.y = CONDOR_MAP_HEIGHT - g_CondorCursor.y;
         if (CondorCheckPlace(0, &point) != 1) {
             g_CondorCanPlace = 1;
             return 0;
@@ -156,7 +156,7 @@ inline void CondorClearSelection(void) {
 
 static inline void CondorSetChannel(s32 cmd, s32 param) {
     g_AkaoCmd.opcode = cmd;
-    g_CondorSoundParam1 = 0x40;
+    g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
     g_CondorSoundParam2 = param;
     AkaoExec();
 }
@@ -183,25 +183,25 @@ void CondorShowPicture(void) {
     StoreImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
     DrawSync(0);
     g_CondorUploadRect.x = 0;
-    g_CondorUploadRect.y = 0x1F0;
+    g_CondorUploadRect.y = CONDOR_MAP_CLUT_Y;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 1;
     StoreImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + CONDOR_CLUT));
     DrawSync(0);
     g_CondorUploadRect.x = 0;
-    g_CondorUploadRect.y = 0x1F0;
+    g_CondorUploadRect.y = CONDOR_MAP_CLUT_Y;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 1;
     LoadImage(&g_CondorUploadRect, (u_long*)black);
     DrawSync(0);
 
-    CondorSetMapTiles(0x1F8, 0x80);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorSetMapTiles(0x1F8, 0x80);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorSetMapTiles(0x1F8, 0x80);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
     CondorSwapFrame();
     CondorDrawScene();
     g_CondorSubMode = CONDOR_MODE_PICTURE;
@@ -218,18 +218,18 @@ void CondorShowPicture(void) {
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_PIXELS));
     DrawSync(0);
     g_CondorUploadRect.x = 0;
-    g_CondorUploadRect.y = 0x1F0;
+    g_CondorUploadRect.y = CONDOR_MAP_CLUT_Y;
     g_CondorUploadRect.w = 0x100;
     g_CondorUploadRect.h = 1;
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_CLUT));
     DrawSync(0);
-    CondorSetMapTiles(0x1F0, 0xA0);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, 0xA0);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorSetMapTiles(0x1F0, 0xA0);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, 0xA0);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorSetMapTiles(0x1F0, 0xA0);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, 0xA0);
     CondorSwapFrame();
     CondorDrawScene();
     VSync(0);
@@ -346,9 +346,9 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
     } else if (g_CondorNotice != 0) {
         if (g_CondorPadPressed & (PADRright | PADRleft)) {
             if (g_CondorPadPressed & PADRright) {
-                g_CondorDuelAbort = 0;
+                g_CondorLeaveAfterDuel = 0;
             } else {
-                g_CondorDuelAbort = 1;
+                g_CondorLeaveAfterDuel = 1;
             }
             unit = &g_CondorUnits[g_CondorNextCurUnit];
             CondorStartLine(g_CondorCursor.x, g_CondorCursor.y, unit->pos.vx, unit->pos.vy);
@@ -356,7 +356,7 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
             CondorSendCursor();
         }
         if (g_CondorPadPressed & (PADRdown | PADRup)) {
-            CondorStartPhase(CONDOR_LIGHT_FULL);
+            CondorChangeLight(CONDOR_LIGHT_FULL);
             g_CondorPauseFlag = 0;
             g_CondorNotice = 0;
             CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
@@ -369,13 +369,13 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
                     g_CondorCanPlace = 0;
                     CondorPlayMenuSound(CONDOR_SOUND_OK);
                     g_CondorOrderStatus = CONDOR_ORDER_OPEN;
-                    CondorDispatchUnitCmd();
+                    CondorConfirmGoal();
                     if (g_CondorOrderStatus != CONDOR_ORDER_CANCELLED) {
                         CondorClearSelection();
                         g_CondorPauseFlag = 1;
                         g_CondorMessageTimer = 30;
-                        g_CondorPanels[10].x = -8;
-                        g_CondorPanels[10].y = -25;
+                        g_CondorPanels[CONDOR_PANEL_ORDER_SENT].x = -8;
+                        g_CondorPanels[CONDOR_PANEL_ORDER_SENT].y = -25;
                         g_CondorSubMode = CONDOR_MODE_FROM_GOAL;
                         g_CondorUiState = CONDOR_UI_MAP;
                         CondorStartLine(g_CondorGoal.x, g_CondorGoal.y, g_CondorCursor.x, g_CondorCursor.y);
@@ -404,7 +404,7 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
                         }
                     }
                 } else {
-                    g_CondorFlashTimer = 0xC0;
+                    g_CondorDeployLineLight = 0xC0;
                     if (g_CondorCanPlace != 0) {
                         g_CondorSpawnPending++;
                     } else {
@@ -422,8 +422,8 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
                 g_CondorCurUnit = -1;
                 CondorDarkenMap();
                 g_CondorFingerY = 16;
-                g_CondorPanels[6].x = g_CondorCamX + 0x30;
-                g_CondorPanels[6].y = g_CondorCamY + 0x5C;
+                g_CondorPanels[CONDOR_PANEL_FINGER].x = g_CondorCamX + 0x30;
+                g_CondorPanels[CONDOR_PANEL_FINGER].y = g_CondorCamY + 0x5C;
                 g_CondorUploadRect.x = 0x3C0;
                 g_CondorUploadRect.y = 0xE0;
                 g_CondorUploadRect.w = 0x40;
@@ -440,7 +440,7 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
                 case CONDOR_UI_COMMANDS:
                     CondorPlayMenuSound(CONDOR_SOUND_BACK);
                     g_CondorUiState = CONDOR_UI_MAP;
-                    CondorStartPhase(CONDOR_LIGHT_FULL);
+                    CondorChangeLight(CONDOR_LIGHT_FULL);
                     break;
                 case CONDOR_UI_GOAL:
                     CondorPlayMenuSound(CONDOR_SOUND_BACK);
@@ -535,7 +535,7 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
             }
             if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
                 point.x = g_CondorGoal.x;
-                point.y = 0x400 - g_CondorGoal.y;
+                point.y = CONDOR_MAP_HEIGHT - g_CondorGoal.y;
                 point.z = -40;
                 if (CondorCheckNoGround(0, &point) != 1) {
                     g_CondorCanPlace = 1;
@@ -547,9 +547,9 @@ s32 CondorPollInput(MATRIX* view, MATRIX* map) {
             g_CondorBattleState != CONDOR_BATTLE_PLACING) {
             CondorPlayMenuSound(CONDOR_SOUND_OK);
             g_CondorSubMode = CONDOR_MODE_PAUSE;
-            g_CondorPausePhase = g_CondorPhase;
+            g_CondorPauseLight = g_CondorLight;
             g_CondorPauseStage = g_CondorStageId;
-            CondorStartPhase(CONDOR_LIGHT_PAUSE);
+            CondorChangeLight(CONDOR_LIGHT_PAUSE);
             CondorUpdateUnitCounts();
             CondorStopSounds();
             g_CondorPauseX = g_CondorCursor.x - g_CondorCamX;

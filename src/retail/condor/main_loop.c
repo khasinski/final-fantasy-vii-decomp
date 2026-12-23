@@ -122,7 +122,7 @@ void CondorRunFrame(s16 input) {
         for (i = 0; i < CONDOR_ALLIES; i++, unit++) {
             if (unit->flags != 0) {
                 saved->x = unit->pos.vx;
-                saved->y = 0x400 - unit->pos.vy;
+                saved->y = CONDOR_MAP_HEIGHT - unit->pos.vy;
                 saved->type = unit->type;
                 saved->dir = unit->dir;
                 saved++;
@@ -181,8 +181,8 @@ void CondorInitBattle(void) {
     g_CondorColorQueueCount = 0;
     g_CondorBufDirty1 = 0;
     g_CondorBufDirty0 = 0;
-    g_CondorNextPhase = 0;
-    g_CondorPhase = 0;
+    g_CondorNextLight = 0;
+    g_CondorLight = 0;
     g_CondorRangeRadius = 0;
     g_CondorUploadPopups = 0;
     g_CondorUploadTextId = CONDOR_NO_TEXT;
@@ -191,7 +191,7 @@ void CondorInitBattle(void) {
     g_CondorEnemyCount = 0;
     g_CondorAllyCount = 0;
     g_CondorPanelTiles = 0;
-    g_CondorFlashTimer = 0;
+    g_CondorDeployLineLight = 0;
     g_CondorEnemyAdvance = 0;
     g_CondorViewAngle.vx = 0;
     g_CondorViewAngle.vy = 0;

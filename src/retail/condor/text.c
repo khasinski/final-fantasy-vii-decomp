@@ -1,9 +1,6 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-#define CONDOR_POPUP_PANELS 59
-#define CONDOR_POPUP_HEAL 0x8000 // in the timer, for a number that was added
-
 // The numbers that float up from a unit after a hit.
 void CondorUpdatePopups(void) {
     s32 i;
@@ -15,17 +12,17 @@ void CondorUpdatePopups(void) {
             timer = g_CondorPopups[i].timer & 0x7FFF;
             if (timer == 2) {
                 if (!(g_CondorPopups[i].timer & CONDOR_POPUP_HEAL)) {
-                    CondorSetPanelClut(i + CONDOR_POPUP_PANELS, 0);
+                    CondorSetPanelClut(i + CONDOR_PANEL_POPUPS, 0);
                 } else {
-                    CondorSetPanelClut(i + CONDOR_POPUP_PANELS, 4);
+                    CondorSetPanelClut(i + CONDOR_PANEL_POPUPS, 4);
                 }
             }
             if (timer >= 36) {
                 g_CondorPopups[i].timer = 0;
             } else {
-                g_CondorPanels[i + CONDOR_POPUP_PANELS].x = g_CondorPopups[i].x;
-                g_CondorPanels[i + CONDOR_POPUP_PANELS].y = g_CondorPopups[i].y - (timer >> 1);
-                CondorDrawPanel(i + CONDOR_POPUP_PANELS, CONDOR_STAY, 0);
+                g_CondorPanels[i + CONDOR_PANEL_POPUPS].x = g_CondorPopups[i].x;
+                g_CondorPanels[i + CONDOR_PANEL_POPUPS].y = g_CondorPopups[i].y - (timer >> 1);
+                CondorDrawPanel(i + CONDOR_PANEL_POPUPS, CONDOR_STAY, 0);
             }
         }
     }

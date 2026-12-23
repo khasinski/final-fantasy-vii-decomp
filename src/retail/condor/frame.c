@@ -115,7 +115,7 @@ void CondorUpdateFrame(void) {
     default:
         if ((g_CondorPauseFlag | g_CondorSubMode) == 0 && g_CondorUiState < CONDOR_UI_COMMANDS) {
             g_CondorFrameTimer++;
-            if (g_CondorFrameTimer >= 3600) {
+            if (g_CondorFrameTimer >= 60 * 60) {
                 g_CondorFrameTimer = 0;
                 g_CondorMinuteTimer++;
             }
@@ -125,11 +125,11 @@ void CondorUpdateFrame(void) {
                 if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
                     if (g_CondorAllyCount <= CONDOR_ALLIES) {
                         g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
-                        g_CondorSoundParam1 = 0x40;
+                        g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
                         g_CondorSoundParam2 = 0;
                         AkaoExec();
                         if (CondorOpenRing() == 1) {
-                            CondorStartPhase(CONDOR_LIGHT_FULL);
+                            CondorChangeLight(CONDOR_LIGHT_FULL);
                             g_CondorPauseFlag = 0;
                         }
                     } else {
@@ -159,7 +159,7 @@ void CondorUpdateFrame(void) {
             if (g_CondorEnemyCount == 0 && g_CondorOutcome == 0) {
                 g_CondorOutcome = CONDOR_WON;
             }
-            if (g_CondorAllyCount == 0 && g_CondorOutcome == 0 && (u32)g_CondorFunds < 400) {
+            if (g_CondorAllyCount == 0 && g_CondorOutcome == 0 && (u32)g_CondorFunds < CONDOR_LOWEST_COST) {
                 g_CondorOutcome = CONDOR_LOST;
             }
         }

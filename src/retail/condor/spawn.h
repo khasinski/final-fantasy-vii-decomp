@@ -14,7 +14,7 @@ static inline u16 CondorFindFreeProjectile(void) {
             return i;
         }
     }
-    return 0xFFFF;
+    return CONDOR_NO_SLOT;
 }
 
 #endif

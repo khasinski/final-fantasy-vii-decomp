@@ -117,7 +117,7 @@ s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end) {
 }
 
 // The same for something that flies, whose height reaches both ways.
-s16 CondorFindNearestHit(CondorUnit* self, s16 start, s16 end) {
+s16 CondorFindInReach(CondorUnit* self, s16 start, s16 end) {
     CondorUnit* other;
     s16 i;
     s16 bestDist;

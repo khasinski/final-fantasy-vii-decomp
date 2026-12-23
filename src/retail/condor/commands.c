@@ -64,7 +64,7 @@ void CondorExecMenuSelection(void) {
             unit->targetX = 0;
             unit->vel.vy = 0;
             unit->vel.vx = 0;
-            CondorStartPhase(CONDOR_LIGHT_FULL);
+            CondorChangeLight(CONDOR_LIGHT_FULL);
             g_CondorCurUnit = -1;
             g_CondorCursorMoved = 1;
         } else {
@@ -107,7 +107,7 @@ void CondorExecMenuSelection(void) {
 }
 
 // Gives the order after its goal was picked. Only one of the commands needs a goal.
-void CondorDispatchUnitCmd(void) {
+void CondorConfirmGoal(void) {
     u8 cmd;
 
     CONDOR_CHOSEN_COMMAND(cmd);
@@ -117,7 +117,7 @@ void CondorDispatchUnitCmd(void) {
     case CONDOR_COMMAND_REMOVE:
         break;
     case CONDOR_COMMAND_MOVE:
-        CondorExecUnitCmd(g_CondorCurUnit);
+        CondorGiveOrder(g_CondorCurUnit);
         break;
     case 4:
     case CONDOR_COMMAND_TURN:
@@ -150,7 +150,7 @@ static inline void CondorPickTarget(void) {
 }
 
 // Gives a unit the order that was picked. Nothing gives the orders 1, 5 and 6.
-void CondorExecUnitCmd(s32 index) {
+void CondorGiveOrder(s32 index) {
     CondorUnit* unit = &g_CondorUnits[index];
 
     unit->order = g_CondorOrderType;
@@ -180,11 +180,11 @@ void CondorExecUnitCmd(s32 index) {
         unit->animFlags = CONDOR_MOVES;
         unit->target = g_CondorSelectedTarget;
         CondorStartPath(unit);
-        unit->owner = 0xFF;
+        unit->owner = CONDOR_NO_UNIT;
         unit->duelStep = 0;
         unit->damage = 0;
         unit->unused2F = 0;
-        unit->target = 0xFF;
+        unit->target = CONDOR_NO_UNIT;
         unit->flags &= 0xFF & ~(CONDOR_UNIT_DUEL | CONDOR_UNIT_ASIDE | CONDOR_UNIT_OFF_GROUND);
         break;
     case CONDOR_ORDER_STAY:
@@ -192,19 +192,19 @@ void CondorExecUnitCmd(s32 index) {
         unit->animFlags = 0;
         unit->targetX = 0;
         unit->targetY = 0;
-        unit->target = 0xFF;
+        unit->target = CONDOR_NO_UNIT;
         break;
     case 5:
         unit->state = 6;
         unit->animFlags = 9;
         CondorStartPath(unit);
-        unit->target = 0xFF;
+        unit->target = CONDOR_NO_UNIT;
         break;
     case 6:
         unit->state = 7;
         unit->animFlags = 17;
         CondorStartPath(unit);
-        unit->target = 0xFF;
+        unit->target = CONDOR_NO_UNIT;
         break;
     }
 }

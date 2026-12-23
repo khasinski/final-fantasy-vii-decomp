@@ -3,7 +3,7 @@
 #include <inline_c.h>
 
 // Draws the frame around the place of a new soldier.
-void CondorDrawShadowBox(u_long* ot, s32 bufIdx) {
+void CondorDrawChoiceBox(u_long* ot, s32 bufIdx) {
     SVECTOR rot;
     SVECTOR pos;
     VECTOR scale;
@@ -12,14 +12,14 @@ void CondorDrawShadowBox(u_long* ot, s32 bufIdx) {
     long p;
     long otz;
     CondorBuffer* buf;
-    CondorShadow* sh;
+    CondorChoiceBox* sh;
     POLY_F4* poly;
 
     rot.vx = 0;
     rot.vy = 0;
     rot.vz = 0;
-    pos.vx = g_CondorBoxX - 256;
-    pos.vy = g_CondorBoxY - 512;
+    pos.vx = g_CondorBoxX - CONDOR_MIDDLE_X;
+    pos.vy = g_CondorBoxY - CONDOR_MIDDLE_Y;
     pos.vz = 0;
     scale.vx = g_CondorScreenDist;
     scale.vy = g_CondorScreenDist;
@@ -28,11 +28,11 @@ void CondorDrawShadowBox(u_long* ot, s32 bufIdx) {
     PushMatrix();
     buf = g_CondorDrawBuf;
 
-    buf->shadow.verts[0].vx = buf->shadow.verts[2].vx = -32;
-    buf->shadow.verts[1].vx = buf->shadow.verts[3].vx = g_CondorBoxW * 2;
-    buf->shadow.verts[0].vy = buf->shadow.verts[1].vy = -8;
-    buf->shadow.verts[2].vy = buf->shadow.verts[3].vy = g_CondorBoxH * 2;
-    buf->shadow.verts[0].vz = buf->shadow.verts[1].vz = buf->shadow.verts[2].vz = buf->shadow.verts[3].vz =
+    buf->choiceBox.verts[0].vx = buf->choiceBox.verts[2].vx = -32;
+    buf->choiceBox.verts[1].vx = buf->choiceBox.verts[3].vx = g_CondorBoxW * 2;
+    buf->choiceBox.verts[0].vy = buf->choiceBox.verts[1].vy = -8;
+    buf->choiceBox.verts[2].vy = buf->choiceBox.verts[3].vy = g_CondorBoxH * 2;
+    buf->choiceBox.verts[0].vz = buf->choiceBox.verts[1].vz = buf->choiceBox.verts[2].vz = buf->choiceBox.verts[3].vz =
         g_CondorScreenDist * 2;
 
     RotMatrix(&rot, &mat);
@@ -41,9 +41,9 @@ void CondorDrawShadowBox(u_long* ot, s32 bufIdx) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
 
-    sh = &buf->shadow;
+    sh = &buf->choiceBox;
     poly = &sh->poly[bufIdx];
-    RotAverageNclip4(&buf->shadow.verts[0], &buf->shadow.verts[1], &buf->shadow.verts[2], &buf->shadow.verts[3],
+    RotAverageNclip4(&buf->choiceBox.verts[0], &buf->choiceBox.verts[1], &buf->choiceBox.verts[2], &buf->choiceBox.verts[3],
                      (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &p, &otz, &flag);
     AddPrim(&ot[otz], poly);
     AddPrim(&ot[otz], &sh->drMode);
@@ -208,7 +208,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
         }
     }
     if (g_CondorSubMode == CONDOR_MODE_CHOICE) {
-        CondorDrawShadowBox(ot, bufIdx);
+        CondorDrawChoiceBox(ot, bufIdx);
     }
     PopMatrix();
 }
@@ -304,7 +304,7 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
             }
         }
         PopMatrix();
-        poly = &g_CondorDrawBuf->cursorPoly;
+        poly = &g_CondorDrawBuf->ringPoly;
         setUVWH(poly, 0, 48, 95, 63);
         setXYWH(poly, 160, 136, 95, 63);
         AddPrim(g_CondorDrawBuf->ot, poly);
@@ -312,20 +312,20 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
 }
 
 // The edge of the part of the map where soldiers can be placed flashes.
-void CondorDrawFlash(void) {
-    if (g_CondorFlashTimer != 0) {
-        g_CondorFlashTimer -= 2;
-        g_CondorDrawBuf->line.x0 = -96;
-        g_CondorDrawBuf->line.x1 = 512;
+void CondorDrawDeployLine(void) {
+    if (g_CondorDeployLineLight != 0) {
+        g_CondorDeployLineLight -= 2;
+        g_CondorDrawBuf->deployLine.x0 = -96;
+        g_CondorDrawBuf->deployLine.x1 = 512;
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            g_CondorDrawBuf->line.y0 = g_CondorDrawBuf->line.y1 = 278;
+            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = CONDOR_PLACING_LINE_Y - 394;
         } else {
-            g_CondorDrawBuf->line.y0 = g_CondorDrawBuf->line.y1 = g_CondorDeployLineY - 394;
+            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = g_CondorDeployLineY - 394;
         }
-        g_CondorDrawBuf->line.r0 = g_CondorFlashTimer;
-        g_CondorDrawBuf->line.g0 = 0;
-        g_CondorDrawBuf->line.b0 = 0;
-        AddPrim(&g_CondorDrawBuf->ot[0xFFE], &g_CondorDrawBuf->line);
+        g_CondorDrawBuf->deployLine.r0 = g_CondorDeployLineLight;
+        g_CondorDrawBuf->deployLine.g0 = 0;
+        g_CondorDrawBuf->deployLine.b0 = 0;
+        AddPrim(&g_CondorDrawBuf->ot[0xFFE], &g_CondorDrawBuf->deployLine);
         SetDrawMode(&g_CondorDrawBuf->panelMode, 0, 0, GetTPage(0, 1, 0x340, 0), NULL);
         AddPrim(&g_CondorDrawBuf->ot[0xFFE], &g_CondorDrawBuf->panelMode);
     }

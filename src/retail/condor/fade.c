@@ -11,8 +11,8 @@ static inline void CondorEndFade(void) {
         g_CondorBufDirty1 = 0;
     }
     if ((g_CondorBufDirty0 | g_CondorBufDirty1) == 0) {
-        g_CondorPhase = g_CondorNextPhase;
-        g_CondorNextPhase = 0;
+        g_CondorLight = g_CondorNextLight;
+        g_CondorNextLight = 0;
     }
 }
 
@@ -26,30 +26,30 @@ void CondorStepDarkFade(void) {
     s32 i;
 
     tile = g_CondorBuffers[g_CondorBufIdx].tiles;
-    if (g_CondorPhase == CONDOR_LIGHT_FULL) {
-        if (tile->r0 >= 81) {
+    if (g_CondorLight == CONDOR_LIGHT_FULL) {
+        if (tile->r0 > CONDOR_MENU_LIGHT) {
             for (i = 0; i < CONDOR_TILES; i++) {
-                tile->r0 -= 16;
-                tile->g0 -= 16;
-                tile->b0 -= 16;
+                tile->r0 -= CONDOR_LIGHT_STEP;
+                tile->g0 -= CONDOR_LIGHT_STEP;
+                tile->b0 -= CONDOR_LIGHT_STEP;
                 tile++;
             }
         } else {
             CondorEndFade();
         }
     }
-    if (g_CondorPhase == CONDOR_LIGHT_PAUSE) {
-        if (tile->r0 < 80) {
+    if (g_CondorLight == CONDOR_LIGHT_PAUSE) {
+        if (tile->r0 < CONDOR_MENU_LIGHT) {
             for (i = 0; i < CONDOR_TILES; i++, tile++) {
-                tile->r0 += 16;
-                tile->g0 += 16;
-                tile->b0 += 16;
+                tile->r0 += CONDOR_LIGHT_STEP;
+                tile->g0 += CONDOR_LIGHT_STEP;
+                tile->b0 += CONDOR_LIGHT_STEP;
             }
         } else {
             CondorEndFade();
         }
     }
-    if (g_CondorPhase == CONDOR_LIGHT_MENU) {
+    if (g_CondorLight == CONDOR_LIGHT_MENU) {
         CondorEndFade();
     }
 }
@@ -102,15 +102,15 @@ void CondorUpdateColorQueue(void) {
         g_CondorColorQueueCount = 0;
     }
 
-    switch (g_CondorNextPhase) {
+    switch (g_CondorNextLight) {
     case CONDOR_LIGHT_FULL:
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;
         old = tile->r0;
-        if (old < 128) {
+        if (old < CONDOR_FULL_LIGHT) {
             for (k = 0; k < CONDOR_TILES; k++, tile++) {
-                tile->r0 += 16;
-                tile->g0 += 16;
-                tile->b0 += 16;
+                tile->r0 += CONDOR_LIGHT_STEP;
+                tile->g0 += CONDOR_LIGHT_STEP;
+                tile->b0 += CONDOR_LIGHT_STEP;
             }
         } else {
             CondorEndFade();
@@ -121,11 +121,11 @@ void CondorUpdateColorQueue(void) {
         break;
     case CONDOR_LIGHT_PAUSE:
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;
-        if (tile->r0 > 48) {
+        if (tile->r0 > CONDOR_PAUSE_LIGHT) {
             for (k = 0; k < CONDOR_TILES; k++, tile++) {
-                tile->r0 -= 16;
-                tile->g0 -= 16;
-                tile->b0 -= 16;
+                tile->r0 -= CONDOR_LIGHT_STEP;
+                tile->g0 -= CONDOR_LIGHT_STEP;
+                tile->b0 -= CONDOR_LIGHT_STEP;
             }
         } else {
             CondorEndFade();
@@ -136,7 +136,7 @@ void CondorUpdateColorQueue(void) {
 
 void CondorPlaySound(s16 sound, s16 channel) {
     g_AkaoCmd.opcode = channel + 0x27;
-    g_AkaoCmd.params[0] = 0x40;
+    g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;
     g_AkaoCmd.params[1] = sound;
     AkaoExec();
 }

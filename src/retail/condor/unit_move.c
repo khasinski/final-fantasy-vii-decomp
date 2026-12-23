@@ -2,7 +2,7 @@
 #include "line.h"
 
 // Sends a unit to its target, or an enemy back to its path.
-void CondorInitUnitMove(CondorUnit* unit) {
+void CondorResumeMove(CondorUnit* unit) {
     if (unit->type >= CONDOR_ENEMY) {
         if (unit->pathPos & 0xFF) {
             unit->pathPos--;
@@ -48,7 +48,7 @@ void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
     s32 unused[4]; // the frame of the original has room for them
 
     CondorSavePlace(unit);
-    if (unit->owner == 0xFF) {
+    if (unit->owner == CONDOR_NO_UNIT) {
         switch (unit->aiType) {
         case 0:
             break;
@@ -56,17 +56,17 @@ void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
             CondorUpdateFighterUnit(unit);
             break;
         case CONDOR_AI_SHOOT:
-            CondorUpdateGuardUnit(unit);
+            CondorUpdateShooterUnit(unit);
             break;
         case CONDOR_AI_ROLL:
         case CONDOR_AI_LOB:
-            CondorUpdateShooterUnit(unit);
+            CondorUpdateMachineUnit(unit);
             break;
         case CONDOR_AI_REPAIR:
-            CondorUpdateRepairUnit(unit);
+            CondorUpdateRepairerUnit(unit);
             break;
         case CONDOR_AI_WORK:
-            CondorUpdateBomberUnit(unit);
+            CondorUpdateWorkerUnit(unit);
             break;
         case CONDOR_AI_ENEMY:
             CondorUpdateEnemyUnit(unit);

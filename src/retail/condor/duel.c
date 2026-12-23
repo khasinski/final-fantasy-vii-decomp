@@ -4,22 +4,22 @@
 
 void CondorPlayAttackSound(CondorUnit* unit) {
     switch (unit->type) {
-    case 19:
-        CondorPlayUnitSound(0xE3, unit->pos.vx);
+    case CONDOR_BARBARIAN:
+        CondorPlayUnitSound(CONDOR_SOUND_BARBARIAN, unit->pos.vx);
         break;
     case CONDOR_SHOOTER:
-        CondorPlayUnitSound(0xE4, unit->pos.vx);
+        CondorPlayUnitSound(CONDOR_SOUND_ARROW, unit->pos.vx);
         break;
     case CONDOR_REPAIRER:
     case CONDOR_WORKER:
-    case 18:
-        CondorPlayUnitSound(0xE1, unit->pos.vx);
+    case CONDOR_BEAST:
+        CondorPlayUnitSound(CONDOR_SOUND_HIT, unit->pos.vx);
         break;
-    case 17:
-        CondorPlayUnitSound(0xE8, unit->pos.vx);
+    case CONDOR_WYVERN:
+        CondorPlayUnitSound(CONDOR_SOUND_WYVERN, unit->pos.vx);
         break;
     default:
-        CondorPlayUnitSound(0xE2, unit->pos.vx);
+        CondorPlayUnitSound(CONDOR_SOUND_BLOW, unit->pos.vx);
         break;
     }
 }
@@ -36,7 +36,7 @@ static inline void CondorShowDuelDamage(CondorUnit* unit, CondorUnit* target) {
     s32 damage;
 
     slot = CondorFreePopup();
-    if (slot != 0xFF) {
+    if (slot != CONDOR_NO_POPUP) {
         g_CondorPopups[slot].timer = 1;
         damage = CondorCalcDamage(unit, target);
         g_CondorPopups[slot].value = damage;
@@ -64,7 +64,7 @@ s16 CondorDuel(s32 index, s32 other) {
         CondorResetUnitAnim(unit);
         unit->duelStep = CONDOR_DUEL_BLOW;
         CondorPlayAttackSound(unit);
-        unit->weapon = 0xFF;
+        unit->weapon = CONDOR_NO_UNIT;
         slot = CondorSpawnMark(unit, unit->type);
         if (slot != -1) {
             unit->weapon = slot;
@@ -79,17 +79,17 @@ s16 CondorDuel(s32 index, s32 other) {
         }
         break;
     case CONDOR_DUEL_BLOW:
-        if (unit->frameTimer == 0xFF) {
+        if (unit->frameTimer == CONDOR_ANIM_OVER) {
             unit->anim = CONDOR_ANIM_STAND;
             CondorResetUnitAnim(unit);
             unit->duelStep = CONDOR_DUEL_HIT;
             if (CONDOR_IS_GONE(target)) {
                 unit->duelStep = CONDOR_DUEL_COUNT;
             }
-            if (g_CondorSubMode == CONDOR_MODE_DUEL && unit->weapon != 0xFF) {
+            if (g_CondorSubMode == CONDOR_MODE_DUEL && unit->weapon != CONDOR_NO_UNIT) {
                 g_CondorUnits[unit->weapon].flags = 0;
             }
-        } else if (g_CondorSubMode == CONDOR_MODE_DUEL && unit->weapon != 0xFF) {
+        } else if (g_CondorSubMode == CONDOR_MODE_DUEL && unit->weapon != CONDOR_NO_UNIT) {
             CondorUnit* thrown = &g_CondorUnits[unit->weapon];
             if (thrown->flags != 0) {
                 CondorStepUnitAnim(thrown);
@@ -108,7 +108,7 @@ s16 CondorDuel(s32 index, s32 other) {
         }
         break;
     case CONDOR_DUEL_HURT:
-        if (target->frameTimer == 0xFF || target->anim != CONDOR_ANIM_HURT) {
+        if (target->frameTimer == CONDOR_ANIM_OVER || target->anim != CONDOR_ANIM_HURT) {
             if (target->anim != CONDOR_ANIM_ATTACK && target->anim != CONDOR_ANIM_HURT) {
                 target->anim = CONDOR_ANIM_STAND;
                 CondorResetUnitAnim(target);
@@ -141,7 +141,7 @@ s16 CondorDuel(s32 index, s32 other) {
                     CondorShowNotice(CONDOR_NOTICE_BEATEN, CONDOR_TEXT_BEATEN, unit - g_CondorUnits);
                 }
                 if (target == &g_CondorUnits[unit->owner]) {
-                    unit->owner = 0xFF;
+                    unit->owner = CONDOR_NO_UNIT;
                     unit->targetY = 0;
                     unit->targetX = 0;
                     unit->vel.vy = 0;
@@ -173,7 +173,7 @@ void CondorEndMeleeDuel(s32 index, s32 other) {
     g_CondorUnits[index].duelStep = CONDOR_DUEL_NONE;
     g_CondorUnits[other].duelStep = CONDOR_DUEL_NONE;
 
-    if (g_CondorDuelAbort == 0) {
+    if (g_CondorLeaveAfterDuel == 0) {
         g_CondorCurUnit = g_CondorFocusUnit;
         if (g_CondorUnits[g_CondorFocusUnit].flags != 0 &&
             g_CondorUnits[g_CondorFocusUnit].deadTimer == 0) {
@@ -181,16 +181,16 @@ void CondorEndMeleeDuel(s32 index, s32 other) {
             if (CondorCanFight(&g_CondorUnits[g_CondorFocusUnit]) != 0) {
                 CondorOpenCommands();
             } else {
-                CondorStartPhase(CONDOR_LIGHT_FULL);
+                CondorChangeLight(CONDOR_LIGHT_FULL);
             }
         } else {
-            CondorStartPhase(CONDOR_LIGHT_FULL);
+            CondorChangeLight(CONDOR_LIGHT_FULL);
         }
     } else {
         g_CondorUiState = CONDOR_UI_MAP;
         g_CondorCurUnit = -1;
-        CondorStartPhase(CONDOR_LIGHT_FULL);
+        CondorChangeLight(CONDOR_LIGHT_FULL);
     }
 
-    g_CondorDuelAbort = 0;
+    g_CondorLeaveAfterDuel = 0;
 }

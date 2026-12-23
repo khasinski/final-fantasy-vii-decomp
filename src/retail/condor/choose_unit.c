@@ -146,7 +146,7 @@ s16 CondorUpdateChoice(void) {
                 if (g_CondorOrderStatus == CONDOR_ORDER_CHOSEN && g_CondorUnits[g_CondorCurUnit].type < CONDOR_ENEMY) {
                     CondorOpenCommands();
                 } else {
-                    CondorStartPhase(CONDOR_LIGHT_FULL);
+                    CondorChangeLight(CONDOR_LIGHT_FULL);
                 }
             }
             if (g_CondorUiState == CONDOR_UI_GOAL) {

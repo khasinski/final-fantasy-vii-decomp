@@ -17,7 +17,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
                 CondorGoAround(unit);
             }
         } else {
-            CondorInitUnitMove(unit);
+            CondorResumeMove(unit);
             CondorApplyVelocity(unit);
             tri = CondorFindNeighborNav(unit);
             if (tri != -1) {

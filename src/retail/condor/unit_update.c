@@ -40,11 +40,11 @@ s32 CondorUpdateAllUnits(void) {
     CondorUnit* unit;
     s32 enemyY;
     s32 deployY;
-    s16 oldPct;
+    s16 oldAdvance;
     s16 y;
     u16 x;
 
-    enemyY = 0x400;
+    enemyY = CONDOR_MAP_HEIGHT;
     deployY = 0x1E0;
     unit = g_CondorUnits;
     for (i = 0; i < CONDOR_FIGHTERS; unit++, i++) {
@@ -53,24 +53,24 @@ s32 CondorUpdateAllUnits(void) {
         }
         if (unit->deadTimer == 0) {
             if (unit->flags & CONDOR_UNIT_HURT) {
-                CondorUpdateHitFlash(unit);
+                CondorUpdateHurtTimer(unit);
             }
         }
         if (unit->deadTimer != 0) {
             if (g_CondorDyingActive == 0) {
-                if (unit->deadTimer == 0xFF) {
+                if (unit->deadTimer == CONDOR_DEAD) {
                     x = unit->pos.vx;
                     unit->deadTimer = 0x50;
                     g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
-                    g_CondorSoundParam2 = 0x16;
-                    g_CondorSoundParam1 = (x & 0x1FF) >> 2;
+                    g_CondorSoundParam2 = CONDOR_SOUND_DEATH;
+                    g_CondorSoundParam1 = CONDOR_PAN(x);
                     AkaoExec();
                     CondorBuildUnitMesh(unit, 0);
                     g_CondorDyingActive = 1;
                     g_CondorDyingIdx = i;
                 }
             } else if (g_CondorDyingIdx == i) {
-                if (unit->deadTimer != 0xFF) {
+                if (unit->deadTimer != CONDOR_DEAD) {
                     unit->deadTimer -= 2;
                     if (unit->deadTimer <= 0) {
                         unit->deadTimer = 0;
@@ -117,26 +117,26 @@ s32 CondorUpdateAllUnits(void) {
         CondorStepUnitAnim(unit);
     }
 
-    oldPct = g_CondorEnemyAdvance;
-    if (enemyY <= 448) {
-        g_CondorEnemyAdvance = 96;
+    oldAdvance = g_CondorEnemyAdvance;
+    if (enemyY <= CONDOR_FORT_Y) {
+        g_CondorEnemyAdvance = CONDOR_GAUGE_HEIGHT;
     } else {
-        g_CondorEnemyAdvance = 96 - (enemyY - 448) / 6;
+        g_CondorEnemyAdvance = CONDOR_GAUGE_HEIGHT - (enemyY - CONDOR_FORT_Y) / 6;
     }
-    if (g_CondorEnemyAdvance < 88 && oldPct >= 88) {
+    if (g_CondorEnemyAdvance < CONDOR_GAUGE_WARNING && oldAdvance >= CONDOR_GAUGE_WARNING) {
         g_CondorSoundCmd = CONDOR_SOUND_CHANNEL1;
-        g_CondorSoundParam1 = 0x40;
+        g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
         g_CondorSoundParam2 = 0;
         AkaoExec();
     }
     g_CondorDeployLineY = deployY;
-    if (deployY >= 928) {
-        g_CondorDeployLineY = 928;
+    if (deployY >= CONDOR_LAST_DEPLOY_LINE_Y) {
+        g_CondorDeployLineY = CONDOR_LAST_DEPLOY_LINE_Y;
     }
 }
 
 // Counts down until the unit can be hurt again.
-void CondorUpdateHitFlash(CondorUnit* unit) {
+void CondorUpdateHurtTimer(CondorUnit* unit) {
     if (unit->hitTimer != 0) {
         unit->hitTimer--;
         if (unit->hitTimer == 0) {
@@ -158,8 +158,8 @@ void CondorHealUnit(CondorUnit* unit) {
     amount = *(u16*)(CONDOR_DATA + CONDOR_DATA_HEAL_AMOUNT);
     unit->flags &= 0xFF & ~CONDOR_UNIT_HEALED;
     slot = CondorFreePopup();
-    if (slot != 0xFF) {
-        g_CondorPopups[slot].timer = -0x7FFF;
+    if (slot != CONDOR_NO_POPUP) {
+        g_CondorPopups[slot].timer = (s16)(CONDOR_POPUP_HEAL | 1);
         g_CondorPopups[slot].value = amount;
         g_CondorPopups[slot].x = unit->pos.vx;
         g_CondorPopups[slot].y = unit->pos.vy;
@@ -203,14 +203,14 @@ void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index) {
         } else if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
             other = g_CondorUnits[index].owner;
             other = CondorDuel(index, other);
-            if (other == 1) {
+            if (other == CONDOR_DUEL_SURVIVED) {
                 unit->duelStep = CONDOR_DUEL_NONE;
                 unit->damage = 120;
             }
         }
     } else {
         unit->flags = CONDOR_UNIT_USED;
-        unit->owner = 0xFF;
+        unit->owner = CONDOR_NO_UNIT;
         unit->duelStep = CONDOR_DUEL_NONE;
         unit->damage = 0;
         unit->unused2F = 0;
@@ -225,13 +225,13 @@ void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index) {
     }
 }
 
-// A frame of the movement. The unit also gets lighter and darker again in some of them.
+// A frame of the movement. In some of them flash goes up to 0x1FF and down again, with 0x200 for the way down.
 void CondorStepUnitAnim(CondorUnit* unit) {
     u16 light;
     u8* data;
 
     light = unit->flash & 0x1FF;
-    if (unit->frameTimer != 0xFF) {
+    if (unit->frameTimer != CONDOR_ANIM_OVER) {
         data = (u8*)CONDOR_DATA;
         if (unit->frameTimer == 0) {
             if (CondorReadAnimStep(unit, data) & 0x80) {

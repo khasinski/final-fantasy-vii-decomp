@@ -37,7 +37,7 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
 
     step = explosion->step;
     if (step >= 0x40) {
-        explosion->step = 0xFF;
+        explosion->step = CONDOR_NO_EXPLOSION;
         explosion->timer = 0;
     } else if (step < 11) {
         if (explosion->timer == 0) {
@@ -66,8 +66,8 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
         explosion->step++;
     }
     if (explosion->step == 12) {
-        blast.pos.vx = explosion->x + 0x100;
-        blast.pos.vy = explosion->y + 0x210;
+        blast.pos.vx = explosion->x + CONDOR_MIDDLE_X;
+        blast.pos.vy = explosion->y + CONDOR_MIDDLE_Y + 16;
         z = explosion->z;
         blast.width = 64;
         blast.height = 32;
@@ -79,7 +79,7 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
 }
 
 // The same for a smaller one.
-void CondorDrawSmoke(POLY_FT4* poly, CondorExplosion* explosion) {
+void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
     s16 frames[] = {
         4, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2, 1, 4, 2, 2, 4, 2, 3,
@@ -91,7 +91,7 @@ void CondorDrawSmoke(POLY_FT4* poly, CondorExplosion* explosion) {
 
     step = explosion->step;
     if (step >= 0x40) {
-        explosion->step = 0xFF;
+        explosion->step = CONDOR_NO_EXPLOSION;
         explosion->timer = 0;
     } else if (step < 11) {
         if (explosion->timer == 0) {
@@ -120,8 +120,8 @@ void CondorDrawSmoke(POLY_FT4* poly, CondorExplosion* explosion) {
         explosion->step++;
     }
     if (explosion->step == 10) {
-        blast.pos.vx = explosion->x + 0x100;
-        blast.pos.vy = explosion->y + 0x210;
+        blast.pos.vx = explosion->x + CONDOR_MIDDLE_X;
+        blast.pos.vy = explosion->y + CONDOR_MIDDLE_Y + 16;
         z = explosion->z;
         blast.width = 32;
         blast.height = 32;
@@ -140,15 +140,15 @@ s32 CondorAddExplosion(CondorUnit* unit) {
 
     explosion = g_CondorExplosions;
     for (i = 0; i < CONDOR_EXPLOSIONS; i++, explosion++) {
-        if (explosion->step == 0xFF) {
+        if (explosion->step == CONDOR_NO_EXPLOSION) {
             x = unit->pos.vx;
             g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
-            g_CondorSoundParam1 = 0x40;
+            g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
             g_CondorSoundParam2 = 0;
             AkaoExec();
             g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
-            g_CondorSoundParam2 = 0xF;
-            g_CondorSoundParam1 = (x & 0x1FF) >> 2;
+            g_CondorSoundParam2 = CONDOR_SOUND_EXPLOSION;
+            g_CondorSoundParam1 = CONDOR_PAN(x);
             AkaoExec();
             g_CondorExplosions[i].step = 0;
             g_CondorExplosions[i].x = unit->view.vx;

@@ -99,8 +99,8 @@ void CondorUpdateRing(void) {
     if (place != g_CondorRingFront) {
         g_CondorRingFront = place;
         g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL1;
-        g_CondorSoundParam1 = 0x40;
-        g_CondorSoundParam2 = 1;
+        g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
+        g_CondorSoundParam2 = CONDOR_SOUND_OK;
         AkaoExec();
         place += g_CondorListTop;
         if (place >= g_CondorRingCount) {
@@ -143,7 +143,7 @@ void CondorUpdateRing(void) {
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         }
-        CondorStartPhase(CONDOR_LIGHT_FULL);
+        CondorChangeLight(CONDOR_LIGHT_FULL);
         g_CondorPauseFlag = 0;
         g_CondorSubMode = CONDOR_MODE_BATTLE;
     }
