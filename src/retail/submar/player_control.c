@@ -3,10 +3,6 @@
 #include "submar.h"
 
 // How the tilt of the camera and the roll follow the 33 steps of a turn.
-extern s16 g_SubTiltX[33];
-extern s16 g_SubTiltY[33];
-extern s16 g_SubTiltZ[33];
-extern s16 g_SubRoll[33];
 
 #ifdef RETAIL_JP
 #define SUB_MAX_PITCH 0x3F0

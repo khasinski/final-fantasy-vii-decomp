@@ -41,7 +41,6 @@
 #define gte_stsxy_f4_3(poly) __asm__ volatile("swc2 $14,20(%0)" : : "r"(poly) : "memory")
 #define gte_readopz(value) __asm__ volatile("mfc2 %0,$24; nop" : "=r"(value))
 #define gte_readotz(value) __asm__ volatile("mfc2 %0,$7; nop" : "=r"(value))
-#define gte_ldbkdir(r, g, b) __asm__ volatile("ctc2 %0,$13; ctc2 %1,$14; ctc2 %2,$15" : : "r"(r), "r"(g), "r"(b))
 // The colour of the first light: red, green in the upper half, and blue.
 #define gte_ldlight1(r, g, b)                                                                      \
     gte_ctc2(r, 16);                                                                               \
