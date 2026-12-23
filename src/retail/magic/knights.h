@@ -34,6 +34,8 @@ typedef struct {
     s16 depthCue;
     s16 padBAC[2];
     s16 impactBone;
+    s16 padBB2;
+    MATRIX camera;
 } KnightSkeleton;
 
 typedef struct {
