@@ -221,10 +221,7 @@ static s16 JetObjectIndexAlloc(void) {
 }
 
 static void JetObjectIndexFree(s16 index) {
-    u16* slot;
-
-    slot = &g_JetObjectFreeList[index];
-    *slot = g_JetNextFreeObject;
+    g_JetObjectFreeList[index] = g_JetNextFreeObject;
     g_JetNextFreeObject = index;
 }
 

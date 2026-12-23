@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 
 #include "highway_private.h"
-#include "retail_files.h"
+#include "../mini_files.h"
 #include <gtemac.h>
 
 VECTOR g_HighwayCameraPos = {0, 0, 0, 0};
@@ -14,17 +14,10 @@ s32 g_HighwayRightWallOtBias = 0;
 SVECTOR g_HighwayCameraBaseRotation = {0, 0, 0, 0};
 VECTOR g_HighwayCameraBaseOffset = {0, 0, 0, 0};
 
-// The files are in the field folder of the first release.
-#ifdef RETAIL_JP
-#define HIGHWAY_DISC_FILE(name) {LBA_FIELD_##name, SIZE_FIELD_##name}
-#else
-#define HIGHWAY_DISC_FILE(name) {LBA_MINI_##name, SIZE_MINI_##name}
-#endif
-
 Yamada g_HighwayAssetFiles[3] = {
-    HIGHWAY_DISC_FILE(H_TEX_BIN),
-    HIGHWAY_DISC_FILE(H_KAWAI_BIN),
-    HIGHWAY_DISC_FILE(H_XBIN_BIN),
+    MINI_DISC_FILE(H_TEX_BIN),
+    MINI_DISC_FILE(H_KAWAI_BIN),
+    MINI_DISC_FILE(H_XBIN_BIN),
 };
 
 // Places inside H_XBIN.BIN.

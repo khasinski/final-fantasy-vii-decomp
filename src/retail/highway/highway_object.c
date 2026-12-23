@@ -62,11 +62,8 @@ s16 HighwayObjectIndexAlloc(void) {
 }
 
 void HighwayObjectIndexFree(s16 index) {
-    s16 next;
-
-    next = g_HighwayNextFreeObject;
+    g_HighwayObjectFreeList[index] = g_HighwayNextFreeObject;
     g_HighwayNextFreeObject = index;
-    g_HighwayObjectFreeList[index] = next;
 }
 
 void HighwayObjectsUpdate(HighwayBuffer* db) {

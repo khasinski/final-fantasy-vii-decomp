@@ -1,7 +1,7 @@
 //! PSYQ=3.3 FORCE_MEM=true FORCE_ADDR=true COMM=true
 
 #include "jet_private.h"
-#include "retail_files.h"
+#include "../mini_files.h"
 #include <gtemac.h>
 #include <libc.h>
 
@@ -131,18 +131,11 @@ static void JetLoadAssets(void);
 
 static const RECT g_JetUnusedViewport = {0, 0, 320, 200};
 
-// The files are in the field folder of the first release.
-#ifdef RETAIL_JP
-#define JET_DISC_FILE(name) {LBA_FIELD_##name, SIZE_FIELD_##name}
-#else
-#define JET_DISC_FILE(name) {LBA_MINI_##name, SIZE_MINI_##name}
-#endif
-
 static Yamada g_JetAssetFiles[4] = {
-    JET_DISC_FILE(TEXADR_BIN),
-    JET_DISC_FILE(TEX_BIN),
-    JET_DISC_FILE(XBINADR_BIN),
-    JET_DISC_FILE(XBIN2_BIN),
+    MINI_DISC_FILE(TEXADR_BIN),
+    MINI_DISC_FILE(TEX_BIN),
+    MINI_DISC_FILE(XBINADR_BIN),
+    MINI_DISC_FILE(XBIN2_BIN),
 };
 static s32 g_JetInitialVolume0 = 0x7F;
 static s32 g_JetInitialVolume1 = 0x7F;
