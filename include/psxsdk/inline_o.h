@@ -199,6 +199,12 @@
         __asm__ volatile("swc2  $19,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                               \
     }
 
+#define gte_stdp(r1)                                                                                                   \
+    {                                                                                                                  \
+        __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
+        __asm__ volatile("swc2  $8,0($12)" : : : "$12", "$13", "$14", "$15", "memory");                                \
+    }
+
 #define gte_stsz3c(r1)                                                                                                 \
     {                                                                                                                  \
         __asm__ volatile("move  $12,%0" : : "r"(r1) : "$12", "$13", "$14", "$15", "memory");                           \
