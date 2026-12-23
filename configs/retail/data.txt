@@ -599,7 +599,7 @@ src/retail/magic_siva/siva_anims.c 0x801D9C28
 src/retail/magic_siva/siva_data.c 0x801F037C
 src/retail/magic_siva/siva_vars.c 0x801F0008
 src/retail/magic_sldfang/sldfang_anims.c 0x801B9178
-src/retail/magic_sldfang/sldfang_data.c 0x801BCDAC
+src/retail/magic_sldfang/sldfang_data.c 0x801BCD2C
 src/retail/magic_sldfang/sldfang_vars.c 0x801BCC5C
 src/retail/magic_slipl/slipl_data.c 0x801B8E34
 src/retail/magic_slow/slow_data.c 0x801BA864

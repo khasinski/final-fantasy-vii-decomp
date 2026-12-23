@@ -5,6 +5,7 @@
 
 #define HAND_BONE 10
 #define CLAW_HEIGHT -380
+#define SHORT_TRAIL_LENGTH 16
 #define CLAW_WORK ((MagicClawWork*)0x1F800000)
 
 typedef struct {
@@ -39,7 +40,7 @@ typedef struct {
 
 extern VECTOR g_MagicClawForward;
 extern MagicClawEdge g_MagicClawShape[TRAIL_LENGTH]; // from 1
-extern MagicClawEdge g_MagicShortClawShape[TRAIL_LENGTH];
+extern MagicClawEdge g_MagicShortClawShape[SHORT_TRAIL_LENGTH];
 
 void MagicProjectEdge(MagicClawWork* work, SVECTOR* left, SVECTOR* right);
 void MagicAddTrailSegment(MagicClawWork* work, s32 step, s32 count);
