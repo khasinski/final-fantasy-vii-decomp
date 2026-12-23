@@ -140,6 +140,9 @@ static inline void CondorSpeedUp(void) {
 }
 
 // Left: the address of the cursor is loaded too early in CondorSnapPoint; registers in CondorSnapPointAgain.
+// Written in the function itself, with pointers to CondorPoint that are set in each block and one variable of the
+// function for the pad of both blocks, every register and the time of that load are right, but then the compiler
+// takes the y of both points from their own addresses and not from 2(pointer).
 // Reads the pad and does what it says in the battle. The result is the end of the battle or 0.
 s32 CondorPollInput(MATRIX* view, MATRIX* map) {
     CondorPoint point;
