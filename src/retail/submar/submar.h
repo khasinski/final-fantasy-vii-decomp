@@ -460,8 +460,8 @@ extern u16 g_SubPad2Held;
 extern u16 g_SubPad2Last;
 extern u16 g_SubPad2Pressed;
 extern u16 g_SubPad2Repeated;
-extern u16 g_SubRepeatTimers[5];
-extern u16 g_SubRepeatButtons[5];
+extern u16 g_SubRepeatTimers[6]; // the last entry is not used
+extern u16 g_SubRepeatButtons[6];
 
 extern u8 g_SubMission; // 0 in the story, then the levels of the Gold Saucer
 extern s16 g_SubResult;
