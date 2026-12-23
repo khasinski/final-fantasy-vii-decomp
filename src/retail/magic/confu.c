@@ -236,7 +236,8 @@ void MagicUpdateDoll(void) {
             }
         } else {
             if (g_MagicTarget == g_MagicCaster) {
-                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HEAD_BONE], &g_MagicTargetHead);
+                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HEAD_BONE],
+                                      &g_MagicTargetHead);
             }
             time = MagicGetFallTime(0, -380, 96, 0);
             speed = g_MagicHopSpeed << 1;
