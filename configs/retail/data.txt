@@ -79,6 +79,11 @@ src/retail/chocobo/bet.c
 src/retail/chocobo/bet_jp.c
 src/retail/chocobo/bet_tables.c
 src/retail/chocobo/bet_panels.c
+src/retail/chocobo/race_tables.c
+src/retail/chocobo/gpu_buffer.c
+src/retail/chocobo/racer.c
+src/retail/chocobo/racer_jp.c
+src/retail/chocobo/camera_goal.c
 src/retail/chocobo/camera.c
 src/retail/chocobo/camera_jp.c
 src/retail/chocobo/kawai_tables.c
