@@ -94,8 +94,8 @@ void HighwayTexturesInit(void) {
     SET_GAUGE_LAYOUT(HIGHWAY_GAUGE_LOWER_LEFT, 0x14, 0x28, 0x25, 0x31, 0, 0x10, 0x5C, 0, 0x6A, 0, 0x78, 0, 0x54, 0x10,
                      0xE, 1);
 
-    // The gauge of the player, HIGHWAY_GAUGE_PLAYER. Only g_HighwayGaugeLayout->x and not [0].x gives the addressing of
-    // the original in the first three lines.
+    // The gauge of the player, HIGHWAY_GAUGE_PLAYER. Only -> in exactly the first three lines gives the addressing of
+    // the original; SET_GAUGE_LAYOUT, a pointer, an index variable and -> in one, two, four or all lines do not.
     g_HighwayGaugeLayout->x = 0x74;
     g_HighwayGaugeLayout->y = 0xC8;
     g_HighwayGaugeLayout->barX = 0x8D;

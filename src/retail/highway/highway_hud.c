@@ -2,8 +2,9 @@
 
 #include "highway_private.h"
 
-// The definition has narrower parameters, but the original calls it here without converting the arguments to them.
-void HighwayDrawGauge(HighwayBuffer* db, s32 index, s32 flash, s32 state);
+// Without its parameters, because the original calls it here as if it were not declared: it does not convert the
+// arguments to the s16 and the u8 of the definition.
+void HighwayDrawGauge();
 
 // Draw the fade over the picture and return the mode for the next frame.
 u8 HighwayDrawFade(HighwayBuffer* db, u8 mode) {

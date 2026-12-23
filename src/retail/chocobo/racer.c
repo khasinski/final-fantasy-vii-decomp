@@ -100,8 +100,9 @@ void ChocoboSetupRacers(void) {
 #endif
     SVECTOR pos;
     SVECTOR next;
-    // The frame has 8 bytes behind next that no instruction uses. Eleven other forms of the statements below (own or
-    // shared variables, copies, the helper written out) leave them out. A local of FindDirection would fill them too.
+    // The frame has 8 bytes behind next that no instruction uses. Fifteen other forms of the statements below (own or
+    // shared variables, copies, pointers, the helper written out) leave them out. A local of FindDirection would fill
+    // them too.
     SVECTOR unused;
     Chocobo* c;
     FieldModel* model;
