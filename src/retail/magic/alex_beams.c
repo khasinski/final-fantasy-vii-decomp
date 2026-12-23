@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
-#include "gte_stdp.h"
 #include <psxsdk/inline_o.h>
 
 #define BEAM_FRAMES 6

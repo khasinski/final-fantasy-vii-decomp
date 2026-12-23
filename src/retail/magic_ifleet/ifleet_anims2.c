@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect ifleet between its pictures and models.
+// Animations of the effect ifleet.
 #if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has ifleet_anims2_jp.c
 #include "../magic/effect_data.h"
 

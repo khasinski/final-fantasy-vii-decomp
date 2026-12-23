@@ -7,21 +7,20 @@
 void SubInitDraw(void) {
     RECT rect;
 
-    setRECT(&rect, 0, 0, 320, 480);
+    setRECT(&rect, 0, 0, SUB_SCREEN_W, SUB_SCREEN_H * 2);
     ClearImage(&rect, 0, 0, 0);
-    SetDefDispEnv(&g_SubDispEnvs[0], 0, 0, 320, 240);
-    SetDefDrawEnv(&g_SubDrawEnvs[0], 0, 240, 320, 240);
-    SetDefDispEnv(&g_SubDispEnvs[1], 0, 240, 320, 240);
-    SetDefDrawEnv(&g_SubDrawEnvs[1], 0, 0, 320, 240);
+    SetDefDispEnv(&g_SubDispEnvs[0], 0, 0, SUB_SCREEN_W, SUB_SCREEN_H);
+    SetDefDrawEnv(&g_SubDrawEnvs[0], 0, SUB_SCREEN_H, SUB_SCREEN_W, SUB_SCREEN_H);
+    SetDefDispEnv(&g_SubDispEnvs[1], 0, SUB_SCREEN_H, SUB_SCREEN_W, SUB_SCREEN_H);
+    SetDefDrawEnv(&g_SubDrawEnvs[1], 0, 0, SUB_SCREEN_W, SUB_SCREEN_H);
 
-#if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || \
-    defined(RETAIL_PAL_ES_REV1)
+#ifdef SUB_PAL
     // The picture of 240 lines stands in the middle of the taller PAL screen.
     g_SubDispEnvs[0].screen.y = g_SubDispEnvs[1].screen.y = 24;
 #endif
-    g_SubDrawEnvs[1].ofs[0] = g_SubDrawEnvs[0].ofs[0] = 160;
-    g_SubDrawEnvs[0].ofs[1] = 240 + 150;
-    g_SubDrawEnvs[1].ofs[1] = 150;
+    g_SubDrawEnvs[1].ofs[0] = g_SubDrawEnvs[0].ofs[0] = SUB_CENTER_X;
+    g_SubDrawEnvs[0].ofs[1] = SUB_SCREEN_H + SUB_CENTER_Y;
+    g_SubDrawEnvs[1].ofs[1] = SUB_CENTER_Y;
     g_SubDrawEnvs[1].tpage = g_SubDrawEnvs[0].tpage = getTPage(0, 1, 512, 0);
     g_SubDrawEnvs[1].tw.w = g_SubDrawEnvs[0].tw.w = 255;
     g_SubDrawEnvs[1].tw.h = g_SubDrawEnvs[0].tw.h = 255;
@@ -39,5 +38,9 @@ void SubInitDraw(void) {
     g_SubUp.vz = g_SubAxisY.vz;
 
     gte_SetRotMatrix(&g_SubZeroMatrix);
-    gte_SetPlaceAndLight(&g_SubZeroMatrix);
+    gte_SetTransMatrix(&g_SubZeroMatrix);
+    gte_SetLightMatrix(&g_SubZeroMatrix);
+    gte_ldbkdir(0, 0, 0);
+    gte_SetColorMatrix(&g_SubZeroMatrix);
+    gte_ldfcdir(0, 0, 0);
 }

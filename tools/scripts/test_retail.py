@@ -14,11 +14,25 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from check_data_names import ENGINE_FACES, ICE_FACES, shared_addresses, wrong_models
+from check_data_names import model_size as checked_model_size
 from effect_progress import function_bytes
+from extract_assets import (
+    in_version,
+    model_size,
+    pages_size,
+    place_assets,
+    tim_size,
+    unit_size,
+    write_assets,
+)
+from magic_assets import Asset, Overlay, check, describe, find_assets
 from retail_data import (
     Ranges,
     agrees,
     alignment,
+    asset_spans,
+    check_asset_names,
     contradictions,
     empty_tail,
     extra_modules,
@@ -26,7 +40,9 @@ from retail_data import (
     infer_object,
     known_places,
     link_data,
+    module_assets,
     names_for,
+    split_assets,
     unique_position,
 )
 from retail_match import (
@@ -36,6 +52,7 @@ from retail_match import (
     check_sprite_animation,
     disc_size,
     effect_addresses,
+    effect_assets,
     effect_externals,
     find_groups,
     fixed_bytes,
@@ -45,9 +62,11 @@ from retail_match import (
     jump_tables,
     load_module,
     locate,
+    map_symbols,
     module_for,
     not_in_maps,
     object_code,
+    prepare_retail_assets,
     run,
 )
 from spain_revision import descriptions
@@ -178,6 +197,23 @@ class RetailTests(unittest.TestCase):
             row["symbols"]["b"] = invalid
             with self.assertRaises(ValueError):
                 list(function_bytes(row, b"abcdabcd"))
+
+    def test_effect_assets_follow_the_version(self):
+        listing = [
+            "magic_choco0 0x801B2094 u_long 32952 choco0_texture",
+            "magic_choco0 0x801D269C u_long 19510 choco0_model",
+            "magic_fire 0x801B039C u_long 16424 fire_texture",
+        ]
+        for version, texture, model in (
+            ("JP", 0x801B2094, 0x801D269C),
+            ("JP_INT", 0x801B2074, 0x801D267C),
+            ("USA", 0x801B2074, 0x801D267C),
+            ("PAL", 0x801B2074, 0x801D267C),
+        ):
+            rows = effect_assets(listing, "magic_choco0", version)
+            self.assertEqual([int(r[1], 16) for r in rows], [texture, model])
+            rows = effect_assets(listing, "magic_fire", version)
+            self.assertEqual(rows, [listing[2].split()])
 
     def test_verify_requires_a_reviewed_map(self):
         with TemporaryDirectory() as tmp:
@@ -794,6 +830,311 @@ class DataSymbolTest(unittest.TestCase):
         )
 
 
+class RetailAssetTest(unittest.TestCase):
+    BASE = 0x800A0000
+
+    def place(self, lines, data, symbols=None, version="USA"):
+        rows, missing = place_assets(lines, version, "game", symbols or {}, data, self.BASE)
+        return {name: (int(at, 16) - self.BASE, int(count)) for _, at, _, count, name in rows}, missing
+
+    def test_versions(self):
+        self.assertTrue(in_version("*", "JP"))
+        self.assertTrue(in_version("USA,PAL_ES", "PAL_ES_REV1"))
+        self.assertFalse(in_version("USA,PAL_ES", "PAL"))
+        self.assertFalse(in_version("!JP", "JP"))
+        self.assertTrue(in_version("!JP", "JP_INT"))
+
+    def test_places(self):
+        data = struct.pack("<4I", 0, self.BASE + 12, self.BASE + 4, 0) + bytes(16)
+        lines = [
+            "# comment",
+            "other * @ u8 1 g_Other",
+            "game USA 0x800A0010 u8 5 g_Number",
+            "game JP 0x800A0000 u8 5 g_Number",
+            "game * + s16*3,u16 1 g_Behind",
+            "game * @ u32 1 g_Used",
+            "game * *g_Table+0x4 u32 1 g_Pointer",
+            "game * **g_Table+0x8 u32 1 g_Twice",
+        ]
+        symbols = {"g_Used": self.BASE + 8, "g_Table": self.BASE}
+        found, missing = self.place(lines, data, symbols)
+        self.assertEqual(missing, [])
+        self.assertEqual(
+            found,
+            {
+                "g_Number": (16, 5),
+                "g_Behind": (24, 1),
+                "g_Used": (8, 1),
+                "g_Pointer": (12, 1),
+                "g_Twice": (12, 1),
+            },
+        )
+        found, _ = self.place(lines, data, symbols, "JP")
+        self.assertEqual((found["g_Number"], found["g_Behind"]), ((0, 5), (8, 1)))
+
+    def test_unknown_place(self):
+        """What lies behind an asset without a place has none either. Nothing is guessed."""
+        lines = ["game * @ u8 4 g_First", "game * + u8 4 g_Second", "game USA 0x800A0000 u8 4 g_Third"]
+        self.assertEqual(self.place(lines, bytes(8)), ({"g_Third": (0, 4)}, ["g_First", "g_Second"]))
+        for line in ("game * 0x800A0008 u8 1 g_X", "game * *g_Table+0x8 u8 1 g_X"):
+            with self.assertRaisesRegex(ValueError, "g_X"):
+                self.place([line], bytes(8), {"g_Table": self.BASE})
+
+    def test_texture_size(self):
+        pixels = struct.pack("<I4H", 12 + 8, 0, 0, 2, 2) + bytes(8)
+        palette = struct.pack("<I4H", 12 + 32, 0, 0, 16, 1) + bytes(32)
+        for flags, tim in ((2, pixels), (8, palette + pixels)):
+            data = bytes(4) + struct.pack("<2I", 0x10, flags) + tim + bytes(8)
+            self.assertEqual(tim_size(data, 4), 8 + len(tim))
+            found, _ = self.place(["game * 0x800A0004 u_long tim g_Tim"], data)
+            self.assertEqual(found, {"g_Tim": (4, (8 + len(tim)) // 4)})
+        with self.assertRaisesRegex(ValueError, "no TIM"):
+            tim_size(bytes(8), 0)
+
+    @staticmethod
+    def tim(width=2, height=2):
+        return struct.pack("<3I4H", 0x10, 2, 12 + 2 * width * height, 0, 0, width, height) + bytes(2 * width * height)
+
+    @staticmethod
+    def model(vertices=3, last=16):
+        """One textured triangle over the first vertices, and a corner that can be wrong."""
+        face = struct.pack("<3H", 0, 8, last) + bytes(10)
+        return struct.pack("<I", 8 * vertices) + bytes(8 * vertices) + struct.pack("<2H", 1, 0) + face + bytes(12)
+
+    def test_wrong_texture(self):
+        good = self.tim()
+        for at, value in ((8, 24), (12, 1024), (14, 512), (18, 3)):
+            bad = bytearray(good)
+            struct.pack_into("<H", bad, at, value)
+            with self.assertRaisesRegex(ValueError, "no TIM"):
+                tim_size(bad, 0)
+
+    def test_model_size(self):
+        data = bytes(4) + self.model() + bytes(4)
+        self.assertEqual(model_size(data, 4), len(data) - 8)
+        for bad in (self.model(last=24), self.model(last=9), struct.pack("<I", 24) + bytes(40)):
+            with self.assertRaisesRegex(ValueError, "no model"):
+                model_size(bad + bytes(8), 0)
+
+    def test_coloured_model_size(self):
+        face = struct.pack("<4H", 0, 8, 16, 0) + bytes([128, 128, 128, 0x24]) + b"\x7f" * 8
+        data = struct.pack("<I", 24) + bytes(24) + struct.pack("<I", 1) + face + bytes(12)
+        self.assertEqual(model_size(data + b"\x05", 0), len(data))
+
+    def test_pages_size(self):
+        tim = self.tim()
+        image = struct.pack("<4H", 0, 0, 4, 1) + bytes(8)
+        words = [2, 3, (12 + len(tim)) // 4]
+        data = struct.pack("<3I", *words) + tim + image
+        self.assertEqual(pages_size(data, 0), len(data))
+        words[2] += 1
+        with self.assertRaisesRegex(ValueError, "no pictures"):
+            pages_size(struct.pack("<3I", *words) + tim + image, 0)
+
+    def test_unit_size(self):
+        """Only the picture at the end tells the size. An animation there does not."""
+        head = struct.pack("<3I", 2, 12, 16)
+        data = head + bytes(4) + self.tim() + bytes(4)
+        self.assertEqual(unit_size(data, 0), len(data) - 4)
+        with self.assertRaisesRegex(ValueError, "no TIM"):
+            unit_size(head + bytes(40), 0)
+
+    def test_listed_place_must_agree_with_the_code(self):
+        info = {"origin": self.BASE}
+        listing = ("game USA 0x800A0004 u8 4 g_A",)
+        for address, fails in ((self.BASE + 4, False), (self.BASE, True)):
+            plan = {"units": {"src/retail/game/a.c": {"addresses": {"g_A": hex(address)}}}}
+            with patch("retail_match.asset_list", lambda: listing):
+                if fails:
+                    with self.assertRaisesRegex(ValueError, "g_A"):
+                        module_assets("USA", "game", info, bytes(8), plan)
+                else:
+                    sizes, places = module_assets("USA", "game", info, bytes(8), plan)
+                    self.assertEqual((sizes, places), ({"A": 4}, {"A": address}))
+
+    def effect(self, move=0):
+        """An overlay with a function, a descriptor that names a model, a picture, two models and zeros."""
+        tim, model = self.tim(), self.model()
+        start = 48 + move
+        at = {
+            "Texture": start,
+            "First": start + len(tim),
+            "Second": start + len(tim) + len(model),
+        }
+        table = struct.pack("<2I", self.BASE + at["First"], 1)
+        data = b"\x01" * (40 + move) + table + tim + model + model + bytes(64)
+        plan = {
+            "units": {},
+            "effects": {
+                "magic_test": {
+                    "test": {
+                        "size": 40 + move,
+                        "addresses": {
+                            ".text": hex(self.BASE),
+                            "g_MagicTexture": hex(self.BASE + at["Texture"]),
+                            "g_MagicDesc": hex(self.BASE + 40 + move),
+                        },
+                    }
+                }
+            },
+            "data": {
+                "src/retail/magic_test/test_data.c": [
+                    {
+                        "address": hex(self.BASE + 40 + move),
+                        "objects": [[0, 8]],
+                        "symbols": {"g_TestFirst": hex(self.BASE + at["First"])},
+                    }
+                ]
+            },
+        }
+        overlay = Overlay("magic_test", plan, data, self.BASE)
+        overlay.symbols = map_symbols(plan, "magic_test")
+        found = find_assets(overlay)
+        self.assertEqual([(a, kind) for a, _, kind, _ in found], list(zip(at.values(), ("tim", "model", "model"))))
+        return overlay, [Asset(overlay, "Test", i, *row) for i, row in enumerate(found)]
+
+    def test_effect_assets_are_found_and_named(self):
+        overlays = {}
+        versions = {}
+        for version, move in (("USA", 0), ("JP", 32)):
+            overlays[version], versions[version] = self.effect(move)
+        rows, source = describe("magic_test", versions)
+        self.assertEqual(
+            rows,
+            [
+                "magic_test * @ u_long tim g_MagicTexture",
+                "magic_test * *g_MagicDesc+0x0 s32 model g_TestFirst",
+                "magic_test * + s32 model g_TestUnusedModel2",
+            ],
+        )
+        self.assertIn('u_long g_MagicTexture[] = {\n#include "magic_test/g_MagicTexture.inc"\n};', source)
+        for version, overlay in overlays.items():
+            check("magic_test", version, overlay, versions[version], rows)
+        with self.assertRaisesRegex(ValueError, "lead elsewhere"):
+            check("magic_test", "USA", overlays["USA"], versions["USA"], rows[:1])
+
+    def test_struct_members(self):
+        with TemporaryDirectory() as tmp:
+            data = struct.pack("<hhIhhI", -1, 2, 3, 4, 5, 6)
+            row = ("game", hex(self.BASE), "s16*2,u32", "2", "g_Pairs")
+            write_assets([row], data, self.BASE, Path(tmp))
+            text = (Path(tmp) / "g_Pairs.inc").read_text()
+            self.assertEqual(
+                text.split(),
+                ["0xFFFF,", "0x0002,", "0x00000003,", "0x0004,", "0x0005,", "0x00000006,"],
+            )
+
+    def test_symbols_of_a_module(self):
+        def unit(**names):
+            return {"addresses": {".text": "0x1", **names}}
+
+        plan = {
+            "units": {
+                "src/retail/game/a.c": unit(g_A="0x10", g_B="0x20"),
+                "src/retail/game/b.c": {"groups": [unit(g_A="0x10", g_B="0x24")]},
+                "src/retail/other/c.c": unit(g_A="0x30", g_C="0x40"),
+            },
+            "effects": {"game": {"d": unit(g_D="0x50")}, "other": {"d": unit(g_D="0x60")}},
+        }
+        self.assertEqual(map_symbols(plan, "game"), {"g_A": 0x10, "g_D": 0x50})
+
+    def test_stale_file_is_removed(self):
+        """An asset whose place is no longer known must not be compiled from an earlier run."""
+        with TemporaryDirectory() as tmp:
+            previous = os.getcwd()
+            os.chdir(tmp)
+            try:
+                info = {"origin": self.BASE}
+                file = Path("assets/USA/stale_test/g_A.inc")
+                with patch("retail_match.asset_list", lambda: ("stale_test * @ u8 4 g_A",)):
+                    for names, exists in (({"g_A": hex(self.BASE)}, True), ({}, False)):
+                        plan = {"units": {"src/retail/stale_test/a.c": {"addresses": names}}}
+                        prepare_retail_assets("USA", "stale_test", info, bytes(8), plan)
+                        self.assertEqual(file.exists(), exists)
+            finally:
+                os.chdir(previous)
+
+    def test_assets_are_counted_apart(self):
+        def split(size, *spans):
+            return list(split_assets(8, size, spans))
+
+        self.assertEqual(split(16), [(False, 8, 16)])
+        self.assertEqual(split(16, (8, 24)), [(True, 8, 16)])
+        self.assertEqual(split(16, (0, 8), (24, 30)), [(False, 8, 16)])
+        # The zeros up to the next word belong to the asset, but not what follows
+        self.assertEqual(split(8, (8, 13)), [(True, 8, 8)])
+        self.assertEqual(split(16, (12, 17)), [(False, 8, 4), (True, 12, 8), (False, 20, 4)])
+
+    def test_asset_ranges_of_an_object(self):
+        with TemporaryDirectory() as tmp:
+            source = b""".data
+.globl g_Written
+g_Written: .word 1, 2
+s_Picture: .word 3, 4, 5
+.section .rodata
+.globl g_Model
+g_Model: .word 6
+"""
+            obj = RetailTests.assemble(self, tmp, source)
+            self.assertEqual(
+                asset_spans(obj, {"Picture": 12, "Model": 4}),
+                {".data": [(8, 20, "Picture")], ".rodata": [(0, 4, "Model")]},
+            )
+
+    def test_included_assets_need_their_variable(self):
+        spans = {".data": [(8, 20, "Picture")], ".rodata": []}
+        inputs = ["src/a.c", "src/labels.inc", "assets/USA/retail_files.h", "assets/USA/game/s_Picture.inc"]
+        check_asset_names("a.c", inputs, spans)
+        with self.assertRaisesRegex(ValueError, "g_Model.inc"):
+            check_asset_names("a.c", [*inputs, "assets/USA/game/g_Model.inc"], spans)
+
+
+class DataNamesTest(unittest.TestCase):
+    ORIGIN = 0x801B0000
+
+    def model(self):
+        """Three vertices, one triangle and three empty lists."""
+        face = struct.pack("<3h10x", 0, 8, 16)
+        return struct.pack("<I24x", 24) + struct.pack("<2h", 1, 0) + face + bytes(12)
+
+    def test_model_size(self):
+        model = self.model()
+        self.assertEqual(checked_model_size(model, 0, ENGINE_FACES), len(model))
+        self.assertIsNone(checked_model_size(model, 4, ENGINE_FACES))  # its vertices
+        self.assertIsNone(checked_model_size(model, len(model), ENGINE_FACES))  # behind the module
+        self.assertIsNone(checked_model_size(model[:-4], 0, ENGINE_FACES))
+        broken = bytearray(model)
+        broken[32] = 24  # a corner behind the last vertex
+        self.assertIsNone(checked_model_size(broken, 0, ENGINE_FACES))
+        ice = struct.pack("<I24x", 24) + struct.pack("<2h", 1, 0) + struct.pack("<3h14x", 0, 8, 16) + bytes(4)
+        self.assertEqual(checked_model_size(ice, 0, ICE_FACES), len(ice))
+
+    def plan(self, symbols, code):
+        pointers = {name: hex(address) for name, address in symbols.items()}
+        addresses = {name: hex(address) for name, address in code.items()}
+        return {
+            "units": {},
+            "effects": {"magic_test": {"unit": {"addresses": addresses}}},
+            "data": {"src/retail/magic_test/test_data.c": [{"symbols": pointers}]},
+        }
+
+    def test_wrong_models(self):
+        images = {"magic_test": (self.model(), self.ORIGIN)}
+        plan = self.plan({"g_TestBallModel": self.ORIGIN, "g_BattleShadowModel": 0x800EA294}, {})
+        self.assertEqual(list(wrong_models(plan, images)), [])
+        plan = self.plan({"g_TestBallModel2": self.ORIGIN + 4, "g_TestTexture": self.ORIGIN + 4}, {})
+        self.assertEqual(
+            list(wrong_models(plan, images)), [("magic_test", "g_TestBallModel2", hex(self.ORIGIN + 4))]
+        )
+
+    def test_shared_addresses(self):
+        plan = self.plan({"g_TestTexture": self.ORIGIN}, {"g_MagicTexture": self.ORIGIN})
+        self.assertEqual(list(shared_addresses(plan)), [])
+        for names in (("g_TestBall", "g_TestRing"), ("g_MagicBall", "g_MagicRing")):
+            plan = self.plan({names[0]: self.ORIGIN}, {names[1]: self.ORIGIN})
+            self.assertEqual(list(shared_addresses(plan)), [("magic_test", hex(self.ORIGIN), list(names))])
+
+
 class MergeMapsTest(unittest.TestCase):
     def test_conflicting_map_is_not_staged(self):
         """A map with a contradiction stays unmerged in git, so that nobody commits one side of it."""
@@ -852,6 +1193,7 @@ class DirectCacheTest(unittest.TestCase):
             self.assertIsNone(direct.find(), "an input newer than the compilation was stored")
             direct.add(obj, header.stat().st_mtime_ns + 1)
             self.assertEqual(direct.find(), b"object")
+            self.assertEqual(direct.inputs, [str(header)])
             rm.headers_by_name("USA")["a.h"] = ["include/a.h"]
             self.assertIsNone(direct.find(), "a shadowing header was missed")
             del rm.headers_by_name("USA")["a.h"]

@@ -162,39 +162,33 @@ static void JetDrawCursor(JetBuffer* db) {
     db->prims.ft4Cursor = poly;
 }
 
+// One beam: a triangle with its base at a gun and its tip at the cursor. It gets thinner as the power goes down.
+#define JET_DRAW_BEAM(poly, spread, x, y)                                                                              \
+    {                                                                                                                  \
+        setXY4(poly, x + spread, y, g_JetCursorX, g_JetCursorY, x - spread, y, g_JetCursorX, g_JetCursorY);            \
+        setRGB0(poly, 0x80, 0x80, 0x80);                                                                               \
+        setUV4(poly, 0x20 - g_JetBeamScroll, 0, 0x20 - g_JetBeamScroll, 0x40, 0x10 - g_JetBeamScroll, 0,               \
+               0x10 - g_JetBeamScroll, 0x40);                                                                          \
+        poly->tpage = g_JetSpriteTPage[JET_SPRITE_BEAM];                                                               \
+        poly->clut = g_JetSpriteClut[JET_SPRITE_BEAM];                                                                 \
+        SetSemiTrans(poly, 1);                                                                                         \
+        addPrim(&g_JetBufferPtr->ot[1], poly);                                                                         \
+        poly++;                                                                                                        \
+    }
+
 // Draw the two laser beams, from each gun muzzle to the aiming cursor.
 static void JetDrawBeams(void) {
-    JetBuffer** db;
     POLY_FT4* poly;
     s32 spread;
 
     if (g_JetFiring != 1) {
         return;
     }
-    db = g_JetBufferPtr;
     spread = g_JetShotPower >> 3;
-    poly = db[0]->prims.ft4Cursor;
-    setXY4(poly, g_JetBeam0OriginX + spread, g_JetBeam0OriginY, g_JetCursorX, g_JetCursorY, g_JetBeam0OriginX - spread,
-           g_JetBeam0OriginY, g_JetCursorX, g_JetCursorY);
-    setRGB0(poly, 0x80, 0x80, 0x80);
-    setUV4(poly, 0x20 - g_JetBeamScroll, 0, 0x20 - g_JetBeamScroll, 0x40, 0x10 - g_JetBeamScroll, 0,
-           0x10 - g_JetBeamScroll, 0x40);
-    poly->tpage = g_JetSpriteTPage[JET_SPRITE_BEAM];
-    poly->clut = g_JetSpriteClut[JET_SPRITE_BEAM];
-    SetSemiTrans(poly, 1);
-    addPrim(&db[0]->ot[1], poly);
-    poly++;
-    setXY4(poly, g_JetBeam1OriginX + spread, g_JetBeam1OriginY, g_JetCursorX, g_JetCursorY, g_JetBeam1OriginX - spread,
-           g_JetBeam1OriginY, g_JetCursorX, g_JetCursorY);
-    setRGB0(poly, 0x80, 0x80, 0x80);
-    setUV4(poly, 0x20 - g_JetBeamScroll, 0, 0x20 - g_JetBeamScroll, 0x40, 0x10 - g_JetBeamScroll, 0,
-           0x10 - g_JetBeamScroll, 0x40);
-    poly->tpage = g_JetSpriteTPage[JET_SPRITE_BEAM];
-    poly->clut = g_JetSpriteClut[JET_SPRITE_BEAM];
-    SetSemiTrans(poly, 1);
-    addPrim(&db[0]->ot[1], poly);
-    poly++;
-    db[0]->prims.ft4Cursor = poly;
+    poly = g_JetBufferPtr->prims.ft4Cursor;
+    JET_DRAW_BEAM(poly, spread, g_JetBeam0OriginX, g_JetBeam0OriginY);
+    JET_DRAW_BEAM(poly, spread, g_JetBeam1OriginX, g_JetBeam1OriginY);
+    g_JetBufferPtr->prims.ft4Cursor = poly;
 }
 
 // Allocate an object and its scene node, then initialise its six bounding box face centres.
@@ -236,12 +230,12 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
         minZ = g_JetModelInfo[modelId].boundsMin.vz;
         maxZ = g_JetModelInfo[modelId].boundsMax.vz;
         box = &g_JetObjects[index];
-        setVector(&box->boxFaceCentres[0], (maxX + minX) >> 1, (maxY + minY) >> 1, maxZ);
-        setVector(&box->boxFaceCentres[1], (maxX + minX) >> 1, (maxY + minY) >> 1, minZ);
-        setVector(&box->boxFaceCentres[2], (maxX + minX) >> 1, maxY, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[3], (maxX + minX) >> 1, minY, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[4], maxX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
-        setVector(&box->boxFaceCentres[5], minX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[0], (maxX + minX) >> 1, (maxY + minY) >> 1, maxZ);
+        setVector(&box->boxPoints[1], (maxX + minX) >> 1, (maxY + minY) >> 1, minZ);
+        setVector(&box->boxPoints[2], (maxX + minX) >> 1, maxY, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[3], (maxX + minX) >> 1, minY, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[4], maxX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[5], minX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
     }
     return index;
 }
@@ -324,6 +318,60 @@ inline void JetObjectCreateUnscheduled(s16 x, s16 y, s16 z, s16 type, s16 modelI
     JetObjectAlloc(&g_JetSpawnTemplate, 0);
 }
 
+#define JET_PLAY_SPAWN_SFX(objState, sound)                                                                            \
+    {                                                                                                                  \
+        sound = objState->params.common.spawnSfx;                                                                      \
+        if (sound) {                                                                                                   \
+            JetPlaySfx(sound);                                                                                         \
+        }                                                                                                              \
+    }
+
+#define JET_LOAD_OBJECT_PATH(obj, pathIndex, pathType)                                                                 \
+    {                                                                                                                  \
+        JetObjectPathLoad(pathIndex, pathType);                                                                        \
+        obj->path = g_JetLastPath;                                                                                     \
+        obj->pathLen = g_JetLastPathLen;                                                                               \
+    }
+
+// Go on along the path. The object ends with its path, unless that is a loop, and in any case with its track segment.
+#define JET_ADVANCE_ON_PATH(objState)                                                                                  \
+    {                                                                                                                  \
+        objState->vars.path.pathPos += objState->speed;                                                                \
+        if (objState->params.common.loopPath == 1) {                                                                   \
+            objState->vars.path.pathPos %= objState->vars.path.pathEnd;                                                \
+        }                                                                                                              \
+        if (objState->vars.path.pathPos > objState->vars.path.pathEnd) {                                               \
+            objState->life = 0;                                                                                        \
+        }                                                                                                              \
+        if (objState->params.common.endSegment < g_JetTrackSegment) {                                                  \
+            objState->life = 0;                                                                                        \
+        }                                                                                                              \
+    }
+
+// Subtract a grey from the whole picture. The empty packet selects the texture page with that mode.
+#define JET_DRAW_FADE(db, shade, fade, tpagePrim)                                                                      \
+    {                                                                                                                  \
+        fade = db->prims.g4Cursor;                                                                                     \
+        setXY4(fade, 0, 0, 320, 0, 0, 240, 320, 240);                                                                  \
+        setRGB0(fade, shade, shade, shade);                                                                            \
+        setRGB1(fade, shade, shade, shade);                                                                            \
+        setRGB2(fade, shade, shade, shade);                                                                            \
+        setRGB3(fade, shade, shade, shade);                                                                            \
+        SetSemiTrans(fade, 1);                                                                                         \
+        addPrim(&db->hudOt[0], fade);                                                                                  \
+        fade++;                                                                                                        \
+        db->prims.g4Cursor = fade;                                                                                     \
+        tpagePrim = db->prims.ft4Cursor;                                                                               \
+        setRGB0(tpagePrim, 0, 0, 0);                                                                                   \
+        setXY4(tpagePrim, 0, 0, 0, 0, 0, 0, 0, 0);                                                                     \
+        tpagePrim->tpage = g_JetFadeTPage;                                                                             \
+        tpagePrim->clut = g_JetFadeClut;                                                                               \
+        SetSemiTrans(tpagePrim, 0);                                                                                    \
+        addPrim(&db->hudOt[1], tpagePrim);                                                                             \
+        tpagePrim++;                                                                                                   \
+        db->prims.ft4Cursor = tpagePrim;                                                                               \
+    }
+
 // Step every live object through its behaviour, then queue its model.
 void JetObjectsUpdate(JetBuffer* db) {
     VECTOR next;
@@ -331,7 +379,6 @@ void JetObjectsUpdate(JetBuffer* db) {
     VECTOR pos;
     SVECTOR rot;
     JetObject* obj;
-    JetObject* pool;
     JetObjectState* objState;
     POLY_G4* fade;
     POLY_FT4* tpagePrim;
@@ -349,6 +396,7 @@ void JetObjectsUpdate(JetBuffer* db) {
     s32 sound;
     u8 order;
     u8 drawMode;
+    s32 unusedArg; // for the parameter that the drawing functions do not use
     u16 otIndex;
 
     JetObjectsSpawnScheduled();
@@ -356,22 +404,17 @@ void JetObjectsUpdate(JetBuffer* db) {
     JetDrawBeams();
     for (i = 0; i < LEN(g_JetObjects); i++) {
         otIndex = 0;
-        pool = g_JetObjects;
-        obj = &pool[i];
+        obj = &g_JetObjects[i];
         objState = &obj->state;
         if (obj->active == 0) {
             continue;
         }
         drawMode = 0;
-        // The original stores drawMode before it loads the type, which GCC does only with this empty loop.
-        do {
-        } while (0);
+        unusedArg = 0;
         switch (obj->state.type) {
         case JET_OBJ_INCOMING:
             if (objState->needsInit == 1) {
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->age = 0;
@@ -420,13 +463,8 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_TRIGGERED:
             if (objState->needsInit == 1) {
-                sound = objState->params.common.spawnSfx;
-                if (sound) {
-                    JetPlaySfx(sound);
-                }
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_PLAY_SPAWN_SFX(objState, sound);
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->age = 0;
@@ -458,13 +496,8 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_ROTATOR:
             if (objState->needsInit == 1) {
-                sound = objState->params.common.spawnSfx;
-                if (sound) {
-                    JetPlaySfx(sound);
-                }
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_PLAY_SPAWN_SFX(objState, sound);
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->age = 0;
@@ -474,16 +507,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             } else {
                 objState->age++;
             }
-            objState->vars.path.pathPos += objState->speed;
-            if (objState->params.common.loopPath == 1) {
-                objState->vars.path.pathPos %= objState->vars.path.pathEnd;
-            }
-            if (objState->vars.path.pathPos > objState->vars.path.pathEnd) {
-                objState->life = 0;
-            }
-            if (objState->params.common.endSegment < g_JetTrackSegment) {
-                objState->life = 0;
-            }
+            JET_ADVANCE_ON_PATH(objState);
             if (objState->life == 0) {
                 JetObjectFree(obj);
                 break;
@@ -498,13 +522,8 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_FLYER:
             if (objState->needsInit == 1) {
-                sound = objState->params.common.spawnSfx;
-                if (sound) {
-                    JetPlaySfx(sound);
-                }
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_PLAY_SPAWN_SFX(objState, sound);
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->age = 0;
@@ -514,16 +533,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             } else {
                 objState->age++;
             }
-            objState->vars.path.pathPos += objState->speed;
-            if (objState->params.common.loopPath == 1) {
-                objState->vars.path.pathPos %= objState->vars.path.pathEnd;
-            }
-            if (objState->vars.path.pathPos > objState->vars.path.pathEnd) {
-                objState->life = 0;
-            }
-            if (objState->params.common.endSegment < g_JetTrackSegment) {
-                objState->life = 0;
-            }
+            JET_ADVANCE_ON_PATH(objState);
             if (objState->life == 0) {
                 JetObjectFree(obj);
                 break;
@@ -542,13 +552,8 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_CART:
             if (objState->needsInit == 1) {
-                sound = objState->params.common.spawnSfx;
-                if (sound) {
-                    JetPlaySfx(sound);
-                }
-                JetObjectPathLoad(0, JET_PATH_TRACK);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_PLAY_SPAWN_SFX(objState, sound);
+                JET_LOAD_OBJECT_PATH(obj, 0, JET_PATH_TRACK);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->age = 0;
@@ -558,16 +563,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             } else {
                 objState->age++;
             }
-            objState->vars.path.pathPos += objState->speed;
-            if (objState->params.common.loopPath == 1) {
-                objState->vars.path.pathPos %= objState->vars.path.pathEnd;
-            }
-            if (objState->vars.path.pathPos > objState->vars.path.pathEnd) {
-                objState->life = 0;
-            }
-            if (objState->params.common.endSegment < g_JetTrackSegment) {
-                objState->life = 0;
-            }
+            JET_ADVANCE_ON_PATH(objState);
             if (objState->life == 0) {
                 JetObjectFree(obj);
                 break;
@@ -580,13 +576,8 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_STALACTITE:
             if (objState->needsInit == 1) {
-                sound = objState->params.common.spawnSfx;
-                if (sound) {
-                    JetPlaySfx(sound);
-                }
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_PLAY_SPAWN_SFX(objState, sound);
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->hit = 0;
@@ -612,13 +603,8 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_SPINNER:
             if (objState->needsInit == 1) {
-                sound = objState->params.common.spawnSfx;
-                if (sound) {
-                    JetPlaySfx(sound);
-                }
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_PLAY_SPAWN_SFX(objState, sound);
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->hit = 0;
@@ -628,16 +614,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 obj->rotation.vy = objState->params.spinner.startRot[1];
                 obj->rotation.vz = objState->params.spinner.startRot[2];
             }
-            objState->vars.path.pathPos += objState->speed;
-            if (objState->params.common.loopPath == 1) {
-                objState->vars.path.pathPos %= objState->vars.path.pathEnd;
-            }
-            if (objState->vars.path.pathPos > objState->vars.path.pathEnd) {
-                objState->life = 0;
-            }
-            if (objState->params.common.endSegment < g_JetTrackSegment) {
-                objState->life = 0;
-            }
+            JET_ADVANCE_ON_PATH(objState);
             obj->rotation.vx += objState->params.spinner.rotStep[0];
             obj->rotation.vy += objState->params.spinner.rotStep[1];
             obj->rotation.vz += objState->params.spinner.rotStep[2];
@@ -663,13 +640,8 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_BALLOON:
             if (objState->needsInit == 1) {
-                sound = objState->params.common.spawnSfx;
-                if (sound) {
-                    JetPlaySfx(sound);
-                }
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_PLAY_SPAWN_SFX(objState, sound);
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->hit = 0;
@@ -727,9 +699,7 @@ void JetObjectsUpdate(JetBuffer* db) {
         case JET_OBJ_FLIP_UNUSED:
         case JET_OBJ_FLIP:
             if (objState->needsInit == 1) {
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->hit = 0;
@@ -790,9 +760,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_FIREWORK:
             if (objState->needsInit == 1) {
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->hit = 0;
@@ -843,9 +811,7 @@ void JetObjectsUpdate(JetBuffer* db) {
         case JET_OBJ_ERUPTION:
             if (objState->needsInit == 1) {
                 JetPlaySfx(SFX_FIRA);
-                JetObjectPathLoad(objState->pathIndex, JET_PATH_OBJECT);
-                obj->path = g_JetLastPath;
-                obj->pathLen = g_JetLastPathLen;
+                JET_LOAD_OBJECT_PATH(obj, objState->pathIndex, JET_PATH_OBJECT);
                 objState->needsInit = 0;
                 objState->life = 1;
                 objState->hit = 0;
@@ -1049,28 +1015,10 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->age++;
             }
             shade = ~(objState->age * 2);
-            fade = db->prims.g4Cursor;
-            setXY4(fade, 0, 0, 320, 0, 0, 240, 320, 240);
-            setRGB0(fade, shade, shade, shade);
-            setRGB1(fade, shade, shade, shade);
-            setRGB2(fade, shade, shade, shade);
-            setRGB3(fade, shade, shade, shade);
-            SetSemiTrans(fade, 1);
-            addPrim(&db->hudOt[0], fade);
-            fade++;
-            db->prims.g4Cursor = fade;
-            tpagePrim = db->prims.ft4Cursor;
-            setRGB0(tpagePrim, 0, 0, 0);
-            setXY4(tpagePrim, 0, 0, 0, 0, 0, 0, 0, 0);
-            tpagePrim->tpage = g_JetFadeTPage;
-            tpagePrim->clut = g_JetFadeClut;
-            SetSemiTrans(tpagePrim, 0);
-            addPrim(&db->hudOt[1], tpagePrim);
-            tpagePrim++;
-            db->prims.ft4Cursor = tpagePrim;
+            JET_DRAW_FADE(db, shade, fade, tpagePrim);
             if (objState->age >= 126) {
                 JetObjectFree(obj);
-                g_JetSpeed = 16384;
+                g_JetSpeed = JET_START_SPEED;
             }
             break;
         case JET_OBJ_RIDE_END:
@@ -1083,28 +1031,10 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->age++;
             }
             shade = objState->age * 2;
-            fade = db->prims.g4Cursor;
-            setXY4(fade, 0, 0, 320, 0, 0, 240, 320, 240);
-            setRGB0(fade, shade, shade, shade);
-            setRGB1(fade, shade, shade, shade);
-            setRGB2(fade, shade, shade, shade);
-            setRGB3(fade, shade, shade, shade);
-            SetSemiTrans(fade, 1);
-            addPrim(&db->hudOt[0], fade);
-            fade++;
-            db->prims.g4Cursor = fade;
-            tpagePrim = db->prims.ft4Cursor;
-            setRGB0(tpagePrim, 0, 0, 0);
-            setXY4(tpagePrim, 0, 0, 0, 0, 0, 0, 0, 0);
-            tpagePrim->tpage = g_JetFadeTPage;
-            tpagePrim->clut = g_JetFadeClut;
-            SetSemiTrans(tpagePrim, 0);
-            addPrim(&db->hudOt[1], tpagePrim);
-            tpagePrim++;
-            db->prims.ft4Cursor = tpagePrim;
+            JET_DRAW_FADE(db, shade, fade, tpagePrim);
             if (objState->age >= 128) {
                 JetObjectFree(obj);
-                g_JetSpeed = 16384;
+                g_JetSpeed = JET_START_SPEED;
                 g_JetDrawEnabled = 0;
                 g_JetExit = 1;
             }
@@ -1134,10 +1064,10 @@ void JetObjectsUpdate(JetBuffer* db) {
             RotMatrix(&obj->rotation, &obj->node->m);
         }
         if (drawMode == 0) {
-            JetDrawObjectAndCheckHit(db, obj->node, otIndex, 0, obj);
+            JetDrawObjectAndCheckHit(db, obj->node, otIndex, unusedArg, obj);
         }
         if (drawMode == 1) {
-            JetDrawCartAndProjectBeams(db, obj->node, otIndex, 0, obj);
+            JetDrawCartAndProjectBeams(db, obj->node, otIndex, unusedArg, obj);
         }
     }
 }
@@ -1159,6 +1089,16 @@ static void JetObjectDamage(JetObject* object) {
     }
 }
 
+// Show the model and the points of a destroyed object for 100 frames.
+#define JET_START_POPUP(model, score)                                                                                  \
+    {                                                                                                                  \
+        g_JetPopupModelId = model;                                                                                     \
+        g_JetPopupPoints = score;                                                                                      \
+        g_JetPopupTimer = 100;                                                                                         \
+        g_JetPopupVisible = 1;                                                                                         \
+        setVector(&g_JetPopupRot, 0, 0, 0);                                                                            \
+    }
+
 // Award the score for a hit object and scatter its debris.
 static void JetObjectAwardPoints(JetObject* obj) {
     JetObjectState* objState = &obj->state;
@@ -1172,11 +1112,7 @@ static void JetObjectAwardPoints(JetObject* obj) {
             JetObjectCreateUnscheduled(
                 obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_IMPACT, rand() % 3 + JET_MODEL_SPARKLE);
         }
-        g_JetPopupModelId = obj->node->modelId;
-        g_JetPopupPoints = objState->params.common.points;
-        g_JetPopupTimer = 100;
-        g_JetScorePopupAlternate = 1;
-        setVector(&g_JetPopupRot, 0, 0, 0);
+        JET_START_POPUP(obj->node->modelId, objState->params.common.points);
     }
     if (objState->params.common.awardMode == JET_AWARD_SHARD_BURST) {
         g_JetScore += objState->params.common.points;
@@ -1186,11 +1122,7 @@ static void JetObjectAwardPoints(JetObject* obj) {
             JetObjectCreateUnscheduled(
                 obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_FRAGMENT, rand() % 3 + JET_MODEL_SHARD);
         }
-        g_JetPopupModelId = obj->node->modelId;
-        g_JetPopupPoints = objState->params.common.points;
-        g_JetPopupTimer = 100;
-        g_JetScorePopupAlternate = 1;
-        setVector(&g_JetPopupRot, 0, 0, 0);
+        JET_START_POPUP(obj->node->modelId, objState->params.common.points);
     }
     if (objState->params.common.awardMode == JET_AWARD_TILT) {
         g_JetScore += objState->params.common.points;
@@ -1200,11 +1132,7 @@ static void JetObjectAwardPoints(JetObject* obj) {
         g_JetScore += objState->params.common.points;
         JetPlaySfx(objState->params.common.deathSfx);
         objState->life = 0;
-        g_JetPopupModelId = obj->node->modelId;
-        g_JetPopupPoints = objState->params.common.points;
-        g_JetPopupTimer = 100;
-        g_JetScorePopupAlternate = 1;
-        setVector(&g_JetPopupRot, 0, 0, 0);
+        JET_START_POPUP(obj->node->modelId, objState->params.common.points);
     }
     if (objState->params.common.awardMode == JET_AWARD_SPARKLE_SHOWER) {
         g_JetScore += objState->params.common.points;
@@ -1214,11 +1142,7 @@ static void JetObjectAwardPoints(JetObject* obj) {
             JetObjectCreateUnscheduled(
                 obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_FRAGMENT, rand() % 3 + JET_MODEL_SPARKLE);
         }
-        g_JetPopupModelId = obj->node->modelId;
-        g_JetPopupPoints = objState->params.common.points;
-        g_JetPopupTimer = 100;
-        g_JetScorePopupAlternate = 1;
-        setVector(&g_JetPopupRot, 0, 0, 0);
+        JET_START_POPUP(obj->node->modelId, objState->params.common.points);
     }
 #ifndef RETAIL_JP
     // The first Japanese disc lets the score exceed the four-digit display.

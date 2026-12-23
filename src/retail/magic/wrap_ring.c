@@ -10,11 +10,10 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     WrapFace* face;
     s32 count;
     s32 n; // angle of a quad, then quads in a row
-    s32 x, y, z;
+    s32 x, y, z; // in the last loop, y is the index of the quad
     s32 i;
-    s32 j; // in the last loop, the edge the next quad starts from
-    s32 right;
-    s32 swap; // in the last loop, the edge the quad ends at
+    s32 j; // in the last loop, the right edge of the quad
+    s32 swap; // a word on the move, then the left edge of the quad
     s32 rest;
 
     work->forward.vx = 0;
@@ -41,7 +40,7 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
         z += v->vz;
         face->u0 = face->u1 = face->u2 = face->u3 = 0;
         x /= 4;
-        // The height of the middle is not used, but the original computes it.
+        // Only the version for two rows, wrap_cylinder.c, uses the height.
         y /= 4;
         z /= 4;
         work->direction.vx = x;
@@ -79,12 +78,11 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
                 swap = 0;
             }
         }
-        right = j;
-        j = swap;
-        face[y].u0 = face[y].u1 = right;
-        face[y].u2 = face[y].u3 = j;
+        face[y].u0 = face[y].u1 = j;
+        face[y].u2 = face[y].u3 = swap;
         face[y].v0 = face[y].v2 = 0xFF;
         face[y].v1 = face[y].v3 = 0x80;
+        j = swap;
     }
     return face;
 }

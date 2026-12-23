@@ -26,15 +26,15 @@ void SubAimEnemies(void) {
             yz = work->dir.vz;
             gte_ctc2(yz, 4);
             gte_ldlvl3(&g_SubUp);
-            gte_op0();
+            gte_op12();
             gte_stmac(&work->side);
             if (SubNormalize(&work->side) == 0) {
                 gte_ldlvl3(&g_SubAxisZ);
-                gte_op0();
+                gte_op12();
                 gte_stmac(&work->side);
                 if (SubNormalize(&work->side) == 0) {
                     gte_ldlvl3(&g_SubAxisX);
-                    gte_op0();
+                    gte_op12();
                     gte_stmac(&work->side);
                     SubNormalize(&work->side);
                 }
@@ -52,18 +52,15 @@ void SubAimEnemies(void) {
 
 #include "vector.inc"
 
-#define SUB_FOUND_TIME 60
+#define SUB_FOUND_TIME 60 // frames until a new find is lost again
 #define SUB_FIRE_RANGE 512
 #define SUB_ENEMY_TUBE_TIME 96
-
-// Brings an angle that is less than a circle too far into the range from -0x800 to 0x800.
-#define SUB_WRAP_ANGLE(angle)                                                                      \
-    if ((angle) > 0x800) {                                                                         \
-        (angle) -= 0x1000;                                                                         \
-    }                                                                                              \
-    if ((angle) < -0x800) {                                                                        \
-        (angle) += 0x1000;                                                                         \
-    }
+// Angles for each frame, and how a sunk enemy goes down.
+#define SUB_ENEMY_PITCH_STEP 4
+#define SUB_ENEMY_YAW_STEP 8
+#define SUB_SINK_SPEED 0x800
+#define SUB_SINK_STEP 4
+#define SUB_SINK_ANGLE 0x300
 
 // SubCellAt in two steps, as the original counts the column and the row in the variables of the place.
 #define SUB_TO_CELL(x, z)                                                                          \
@@ -106,9 +103,9 @@ void SubUpdateEnemies(void) {
             turn = to - from;
             SUB_WRAP_ANGLE(turn);
             if (turn > 0) {
-                turn = 4;
+                turn = SUB_ENEMY_PITCH_STEP;
             } else if (turn < 0) {
-                turn = -4;
+                turn = -SUB_ENEMY_PITCH_STEP;
             }
             from += turn;
             SUB_WRAP_ANGLE(from);
@@ -118,9 +115,9 @@ void SubUpdateEnemies(void) {
             turn = to - from;
             SUB_WRAP_ANGLE(turn);
             if (turn > 0) {
-                turn = 8;
+                turn = SUB_ENEMY_YAW_STEP;
             } else if (turn < 0) {
-                turn = -8;
+                turn = -SUB_ENEMY_YAW_STEP;
             }
             from += turn;
             SUB_WRAP_ANGLE(from);
@@ -179,12 +176,12 @@ void SubUpdateEnemies(void) {
             if (enemy->pos.vy < g_SubMapCells[(SUB_SEA_HALF - (enemy->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE +
                                               ((enemy->pos.vx >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE]
                                         .floorY << 12) {
-                enemy->pos.vy += 0x800;
-                if (enemy->rot.vx > -0x300) {
-                    enemy->rot.vx -= 4;
+                enemy->pos.vy += SUB_SINK_SPEED;
+                if (enemy->rot.vx > -SUB_SINK_ANGLE) {
+                    enemy->rot.vx -= SUB_SINK_STEP;
                 }
-                if (enemy->rot.vz > -0x300) {
-                    enemy->rot.vz -= 4;
+                if (enemy->rot.vz > -SUB_SINK_ANGLE) {
+                    enemy->rot.vz -= SUB_SINK_STEP;
                     enemy->pos.vx += enemy->dir.vx / 4;
                     enemy->pos.vz += enemy->dir.vz / 4;
                 }
@@ -211,7 +208,7 @@ void SubUpdateEnemies(void) {
             gte_readmac(value, yy, zz);
             value += yy;
             value += zz;
-            gte_mtc2(value, 30);
+            gte_ldlzc(value);
             gte_waitzeros(zeros);
             zeros = (zeros >> 1) << 1;
             shift = (31 - (zeros)) / 2;
@@ -249,14 +246,14 @@ void SubUpdateEnemies(void) {
             gte_readmac(xx, yy, zz);
             xx += yy;
             xx += zz;
-            gte_mtc2(xx, 30);
+            gte_ldlzc(xx);
             gte_ldir(x, y, z);
             gte_readzeros(zeros);
             zeros = (zeros >> 1) << 1;
             shift = (31 - zeros) / 2;
             SUB_ROOT_PLACE(xx, zeros);
             factor = g_SubInvSqrt[xx - 64];
-            gte_mtc2(factor, 8);
+            gte_lddp(factor);
             xx = g_SubSqrt[xx - 64];
             gte_gpf0_b();
             enemy->dist = (xx << shift) >> 12;
@@ -277,7 +274,8 @@ void SubUpdateEnemies(void) {
             gte_ldv1(&g_SubPlayer.right);
             gte_ldv2(&enemy->dir);
             gte_mfc2(dot, 25);
-            gte_llv1_n();
+            gte_nop();
+            gte_llv1_b();
             if (dot < g_SubAheadCos) {
                 enemy->flags &= ~SUB_ENEMY_AHEAD;
             } else {
@@ -285,7 +283,8 @@ void SubUpdateEnemies(void) {
             }
             enemy->fwdDot = dot;
             gte_mfc2(dot, 25);
-            gte_llv2_n();
+            gte_nop();
+            gte_llv2_b();
             enemy->sideDot = dot;
             gte_mfc2(dot, 26);
             if (dot < g_SubAimCos) {

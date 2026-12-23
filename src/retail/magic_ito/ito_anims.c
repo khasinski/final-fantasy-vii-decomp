@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect ito between its pictures and models.
+// Animations of the effect ito.
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)

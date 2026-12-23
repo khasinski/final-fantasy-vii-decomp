@@ -356,9 +356,9 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
             sprite++;
         }
     }
-    *(SnowTextMode*)sprite = g_SnowTextMode;
+    *(DR_MODE*)sprite = g_SnowHudMode;
     addPrim(&g_SnowOt[1], sprite);
-    sprite = (SnowSprite*)((SnowTextMode*)sprite + 1);
+    sprite = (SnowSprite*)((DR_MODE*)sprite + 1);
     g_SnowPrim = (u8*)sprite;
 }
 #else
@@ -387,9 +387,9 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
             x = x + (u8)glyph->wh - 1;
         }
     }
-    *(SnowTextMode*)sprite = g_SnowTextMode;
+    *(DR_MODE*)sprite = g_SnowHudMode;
     addPrim(&g_SnowOt[1], sprite);
-    sprite = (SnowSprite*)((SnowTextMode*)sprite + 1);
+    sprite = (SnowSprite*)((DR_MODE*)sprite + 1);
     g_SnowPrim = (u8*)sprite;
 }
 #endif

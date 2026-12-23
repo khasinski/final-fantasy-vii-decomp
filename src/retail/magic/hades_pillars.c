@@ -1,18 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-#define PILLAR_COUNT 4
 #define PILLAR_HEIGHT 2805
 #define PILLAR_WIDTH 320
-
-extern s32 g_MagicPillarWidths[PILLAR_COUNT];
-extern s32 g_MagicPillarHeights[PILLAR_COUNT];
-extern s32 g_MagicPillarAngles[PILLAR_COUNT];
-extern s32 g_MagicPillarRiseFrames[PILLAR_COUNT];
-extern s32 g_MagicPillarX[PILLAR_COUNT];
-extern s32 g_MagicPillarZ[PILLAR_COUNT];
-extern s32 g_MagicPillarStarts[PILLAR_COUNT];
-extern s32 g_MagicPillarDepths[PILLAR_COUNT];
 
 // A pillar comes out of the ground. What is still below it stays hidden.
 void MagicUpdatePillar(void) {

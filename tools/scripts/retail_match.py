@@ -18,7 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from elftools.elf.elffile import ELFFile
-from extract_assets import write_assets
+from extract_assets import place_assets, write_assets
 
 from retail import BOOT, address_map, effect_units, layout
 from retail_data import contradictions, cross, listed, match_extra
@@ -302,6 +302,12 @@ def input_state(paths, version):
     return [[p, file_digest(p), names.get(os.path.basename(p), [])] for p in paths]
 
 
+def object_inputs(obj):
+    """The files an object was compiled from, as the preprocessor listed them."""
+    words = Path(f"{obj}.d").read_text().replace("\\\n", " ").split("\n", 1)[0]
+    return [os.path.relpath(p) for p in words.split(":", 1)[1].split()]
+
+
 class DirectCache:
     """Finds the object of an unchanged source without starting a preprocessor.
 
@@ -315,6 +321,7 @@ class DirectCache:
         self.version = version
         key = hashlib.sha256(text.encode()).hexdigest()
         self.folder = Path(store) / "direct" / key[:2] / key
+        self.inputs = []  # of the object that find returned
 
     def find(self):
         for entry in self.folder.glob("*.json"):
@@ -323,14 +330,14 @@ class DirectCache:
                 if saved["inputs"] == input_state(
                     [p for p, *_ in saved["inputs"]], self.version
                 ):
+                    self.inputs = [p for p, *_ in saved["inputs"]]
                     return (entry.with_suffix(".o")).read_bytes()
             except (OSError, ValueError):
                 continue
         return None
 
     def add(self, obj, started):
-        words = Path(f"{obj}.d").read_text().replace("\\\n", " ").split("\n", 1)[0]
-        paths = [os.path.relpath(p) for p in words.split(":", 1)[1].split()]
+        paths = object_inputs(obj)
         # An input that changed during the compilation says nothing about the object.
         if any(os.stat(p).st_mtime_ns >= started for p in paths):
             return
@@ -343,7 +350,74 @@ class DirectCache:
             temporary.replace(self.folder / (name + suffix))
 
 
-def compile_unit(src, version, folder, info, target):
+def map_symbols(plan, module):
+    """Addresses of the names in the matched code of a module, if the code agrees on them."""
+    values = {}
+    units = [u for source, u in plan["units"].items() if module_for(Path(source)) == module]
+    units += plan.get("effects", {}).get(module, {}).values()
+    for unit in units:
+        for group in unit.get("groups", [unit]):
+            for name, value in group["addresses"].items():
+                if name[0] != ".":
+                    values.setdefault(name, set()).add(int(value, 16))
+    return {name: next(iter(v)) for name, v in values.items() if len(v) == 1}
+
+
+@cache
+def reviewed_plan(version):
+    path = address_map(version)
+    return json.loads(path.read_text()) if path.exists() else {"units": {}}
+
+
+@cache
+def asset_list():
+    path = CONFIG / "assets.txt"
+    return tuple(path.read_text().splitlines()) if path.exists() else ()
+
+
+def retail_assets(version, module, info, target, plan):
+    """The rows of configs/retail/assets.txt for a module with their addresses, and the names without one."""
+    lines = [line for line in asset_list() if line.startswith(module + " ")]
+    if not lines:
+        return [], []
+    symbols = map_symbols(plan or reviewed_plan(version), module)
+    return place_assets(lines, version, module, symbols, target, info["origin"])
+
+
+WRITTEN = {}
+
+
+def prepare_retail_assets(version, module, info, target, plan):
+    """Extract the content of a module that its sources include."""
+    rows, missing = retail_assets(version, module, info, target, plan)
+    if WRITTEN.get((version, module)) == (rows, missing):
+        return
+    folder = Path("assets") / version / module
+    if rows:
+        write_assets(rows, target, info["origin"], folder)
+    for name in missing:  # one of an earlier run may come from another place
+        (folder / f"{name}.inc").unlink(missing_ok=True)
+    WRITTEN[version, module] = rows, missing
+
+
+def missing_assets(version, module):
+    """Names in the list whose place the matched code does not tell, for a message."""
+    return WRITTEN.get((version, module), ([], []))[1]
+
+
+def effect_assets(listing, module, version):
+    """Rows of the demo's asset list with the addresses of a retail version."""
+    rows = [line.split() for line in listing if line.startswith(module + " ")]
+    # The code of choco0 is 32 bytes longer in the demo and in the Japanese original than in the
+    # later releases, so everything behind it moved. No other shared effect changed its size.
+    if module == "magic_choco0" and version != "JP":
+        for row in rows:
+            row[1] = hex(int(row[1], 16) - 32)
+    return rows
+
+
+def compile_unit(src, version, folder, info, target, plan=None):
+    """Compile a source. The plan tells where its assets are, without one the reviewed map does."""
     cpp = f"-Iassets/{version}"
     if src.is_relative_to(REFERENCE):
         # Skip the upstream assembly stubs. Only locally compiled C is eligible.
@@ -359,16 +433,10 @@ def compile_unit(src, version, folder, info, target):
     module = module_for(src)
     obj = folder / module / (src.name + ".o")
     if module.startswith("magic_"):
-        rows = [
-            l.split()
-            for l in Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
-            if l.startswith(module + " ")
-        ]
-        # Original Japanese Choco/Mog has 32 extra bytes before both arrays.
-        if version == "JP" and module == "magic_choco0":
-            for row in rows:
-                row[1] = hex(int(row[1], 16) + 32)
+        listing = Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
+        rows = effect_assets(listing, module, version)
         write_assets(rows, target, info["origin"], Path("assets") / version / module)
+    prepare_retail_assets(version, module, info, target, plan)
     env = dict(
         os.environ,
         FF7D_VERSION="PREVIEWS",
@@ -384,6 +452,7 @@ def compile_unit(src, version, folder, info, target):
         direct = DirectCache(env["FF7D_OBJ_CACHE"], src, version, env)
         if (data := direct.find()) is not None:
             obj.write_bytes(data)
+            Path(f"{obj}.d").write_text(f"{obj}: {' '.join(direct.inputs)}\n")
             return obj
     started = time.time_ns()
     with obj.with_suffix(".log").open("wb") as log:
@@ -391,7 +460,9 @@ def compile_unit(src, version, folder, info, target):
             ["tools/scripts/cc.sh", src, obj], check=False, env=env, stderr=log
         )
         if proc.returncode:
-            raise RuntimeError(f"compiler failed for {src}, see {log.name}")
+            unknown = missing_assets(version, module)
+            hint = f" ({module}: no matched code leads to {', '.join(unknown)})" if unknown else ""
+            raise RuntimeError(f"compiler failed for {src}, see {log.name}{hint}")
     if direct:
         direct.add(obj, started)
     return obj
@@ -834,7 +905,7 @@ def run(version, manifest, action):
             not discover_mode and plan["modules"][module] != sha
         ):
             raise ValueError(f"{module}: module SHA-1 mismatch")
-        obj = compile_unit(src, version, folder / "units", info, target)
+        obj = compile_unit(src, version, folder / "units", info, target, plan)
         ranges = occupied.setdefault(module, [])
         try:
             if discover_mode:

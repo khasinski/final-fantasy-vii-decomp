@@ -23,7 +23,7 @@ SubFile g_SubGaugeTim = SUB_FILE(SEN003F, TIZ);
 #elif defined(RETAIL_PAL_DE)
 SubFile g_SubTextTim = SUB_FILE(SEN013G, TIZ);
 SubFile g_SubGaugeTim = SUB_FILE(SEN003G, TIZ);
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
 SubFile g_SubTextTim = SUB_FILE(SEN013S, TIZ);
 SubFile g_SubGaugeTim = SUB_FILE(SEN003S, TIZ);
 #else
@@ -48,7 +48,7 @@ s32 g_SubTimeBonus = 0;
 s16 g_SubBuffer = 0;
 s16 g_SubOtFar = SUB_OT_LENGTH - 1;
 s16 g_SubOtNear = 0;
-SubScreen g_SubScreen = {{160, 160}, {240 + 150, 150}, 0, 0};
+SubScreen g_SubScreen = {{SUB_CENTER_X, SUB_CENTER_X}, {SUB_SCREEN_H + SUB_CENTER_Y, SUB_CENTER_Y}, 0, 0};
 MATRIX g_SubUnitMatrix = {{{4096, 0, 0}, {0, 4096, 0}, {0, 0, 4096}}, {0, 0, 0}}; // not used
 MATRIX g_SubZeroMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
 s32 g_SubFov = 128;

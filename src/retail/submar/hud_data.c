@@ -11,14 +11,12 @@
 #define LINKED_MODE 0x02000000
 #define SINGLE_MODE 0x02FFFFFF
 
-#define SPRITE_CODE 0x64
-#define SEMI_TRANS 2
-#define OPAQUE 0x80, 0x80, 0x80, SPRITE_CODE
-#define BRIGHT 0x80, 0x80, 0x80, SPRITE_CODE | SEMI_TRANS
-#define TITLE 0x70, 0x70, 0x70, SPRITE_CODE | SEMI_TRANS
-#define RED 0x80, 0x50, 0x50, SPRITE_CODE | SEMI_TRANS
-#define LIT 0x80, 0xFF, 0x80, SPRITE_CODE | SEMI_TRANS
-#define NEEDLE 0xA0, 0xC0, 0xC0, SPRITE_CODE | SEMI_TRANS
+#define OPAQUE 0x80, 0x80, 0x80, SUB_SPRITE_CODE
+#define BRIGHT 0x80, 0x80, 0x80, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define TITLE 0x70, 0x70, 0x70, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define RED 0x80, 0x50, 0x50, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define LIT 0x80, 0xFF, 0x80, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define NEEDLE 0xA0, 0xC0, 0xC0, SUB_SPRITE_CODE | SUB_SEMI_TRANS
 
 #define MODE(tag) {tag, {0, 0}}
 #define SPRITE(tag, color, x, y, u, v, w, h) {tag, color, x, y, u, v, 0, w, h}
@@ -31,7 +29,7 @@ SubModeSprite g_SubAlertSprites[4] = {
         SPRITE(LINKED, RED, -106, -115, 0x00, 0xD0, 54, 13),
 #elif defined(RETAIL_PAL_DE)
         SPRITE(LINKED, RED, -106, -115, 0x00, 0xD0, 65, 13),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
         SPRITE(LINKED, RED, -106, -115, 0x00, 0xD0, 71, 13),
 #else
         SPRITE(LINKED, RED, -106, -115, 0x00, 0xD0, 62, 13),
@@ -47,7 +45,7 @@ SubModeSprite g_SubAlertSprites[4] = {
         SPRITE(LINKED, TITLE, -33, -113, 0x00, 0xE0, 63, 13),
 #elif defined(RETAIL_PAL_DE)
         SPRITE(LINKED, TITLE, -30, -113, 0x00, 0xE0, 60, 13),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
         SPRITE(LINKED, TITLE, -24, -113, 0x00, 0xE0, 47, 13),
 #else
         SPRITE(LINKED, TITLE, -31, -113, 0x00, 0xE0, 62, 13),
@@ -55,7 +53,7 @@ SubModeSprite g_SubAlertSprites[4] = {
     },
     {
         MODE(SINGLE_MODE),
-#if defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_FR) || defined(SUB_SPANISH)
         SPRITE(LINKED, BRIGHT, -28, -99, 0x40, 0xE0, 54, 13),
 #else
         SPRITE(LINKED, BRIGHT, -28, -99, 0x40, 0xE0, 55, 13),
@@ -69,7 +67,7 @@ SubGauge g_SubDepthGauge = {
     SPRITE(LINKED, TITLE, -149, -127, 0x80, 0xE0, 48, 9),
 #elif defined(RETAIL_PAL_DE)
     SPRITE(LINKED, TITLE, -118, -127, 0x80, 0xA8, 25, 9),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
     SPRITE(LINKED, TITLE, -150, -127, 0x80, 0xE0, 50, 9),
 #else
     SPRITE(LINKED, TITLE, -128, -127, 0xB0, 0x00, 27, 9),
@@ -92,7 +90,7 @@ SubGauge g_SubSpeedGauge = {
     SPRITE(LINKED, TITLE, 100, -127, 0xC0, 0xE0, 35, 9),
 #elif defined(RETAIL_PAL_DE)
     SPRITE(LINKED, TITLE, 92, -127, 0xC0, 0xE0, 64, 9),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
     SPRITE(LINKED, TITLE, 100, -127, 0xC0, 0xE0, 43, 9),
 #else
     SPRITE(LINKED, TITLE, 100, -127, 0xD0, 0x00, 27, 9),
@@ -103,7 +101,7 @@ SubGauge g_SubSpeedGauge = {
         SPRITE(LINKED, BRIGHT, 110, -112, 0xD0, 0x20, 29, 5),
 #elif defined(RETAIL_PAL_DE)
         SPRITE(LINKED, BRIGHT, 110, -114, 0xD0, 0x1E, 42, 7),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
         SPRITE(LINKED, BRIGHT, 110, -112, 0xD0, 0x20, 39, 5),
 #else
         SPRITE(LINKED, BRIGHT, 110, -112, 0xD0, 0x20, 36, 5),
@@ -117,7 +115,7 @@ SubGauge g_SubSpeedGauge = {
         SPRITE(LINKED, BRIGHT, 108, 14, 0xD0, 0x2E, 32, 7),
 #elif defined(RETAIL_PAL_DE)
         SPRITE(LINKED, BRIGHT, 108, 14, 0xD0, 0x2E, 44, 7),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
         SPRITE(LINKED, BRIGHT, 108, 14, 0xD0, 0x2E, 26, 7),
 #else
         SPRITE(LINKED, BRIGHT, 108, 16, 0xD0, 0x30, 42, 5),
@@ -131,7 +129,7 @@ SPRT g_SubPitchGauge[4] = {
     SPRITE(LINKED, BRIGHT, -104, -46, 0xD8, 0x10, 36, 5),
 #elif defined(RETAIL_PAL_DE)
     SPRITE(LINKED, BRIGHT, -104, -46, 0xD8, 0x10, 28, 5),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
     SPRITE(LINKED, BRIGHT, -104, -46, 0xD8, 0x10, 37, 5),
 #else
     SPRITE(LINKED, BRIGHT, -104, -46, 0xD8, 0x10, 22, 5),

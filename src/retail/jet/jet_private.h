@@ -34,7 +34,7 @@ typedef struct {
     /* 0x0000 */ DRAWENV draw;
     /* 0x005C */ DISPENV disp;
     /* 0x0070 */ OT_TYPE ot[0x1000];
-    /* 0x4070 */ u_long reserved4070[10];
+    /* 0x4070 */ OT_TYPE otOverflow[10]; // the farthest packets land here and are not drawn
     /* 0x4098 */ OT_TYPE hudOt[0xB4]; // drawn last: cart, displays and fades
     /* 0x4368 */ JetPrimBuffer prims;
 } JetBuffer; // size: 0x1265C
@@ -47,6 +47,9 @@ typedef struct {
 } JetModelInfo; // size: 0x14
 
 #include "jet_model.h"
+
+// Speed after the picture has faded in, in 16.16 track points a frame.
+#define JET_START_SPEED 0x4000
 
 // Indices into g_JetSpriteTPage and g_JetSpriteClut.
 enum JetSprite {
@@ -219,6 +222,8 @@ typedef struct {
     /* 0x50 */ JetObjectParams params;
 } JetObjectState; // size: 0xA0
 
+#define JET_BOX_FACES 6
+
 typedef struct {
     /* 0x00 */ VECTOR position;
     /* 0x10 */ char pad10[8];
@@ -231,10 +236,8 @@ typedef struct {
     /* 0xD4 */ JetNode* node;
     /* 0xD8 */ s16 index; // -1 when free
     /* 0xDA */ s16 active;
-    /* 0xDC */ SVECTOR boxFaceCentres[6];
-    /* 0x10C */ char pad10C[0x10];
-    /* 0x11C */ u_long boxFaceScreenXY[6];
-    /* 0x134 */ char pad134[8];
+    /* 0xDC */ SVECTOR boxPoints[8]; // the centres of the six faces; the last two are projected, but never set
+    /* 0x11C */ u_long boxScreenXY[8];
 } JetObject; // size: 0x13C
 
 // One scheduled object spawn, read from xbin stream 0xE.
@@ -288,7 +291,7 @@ extern s32 g_JetTrackSegment;
 extern JetNode g_JetRootNode;
 extern u8 g_JetBeamScroll;
 extern JetModel* g_JetModelTable[100];
-extern JetBuffer* g_JetBufferPtr[1];
+extern JetBuffer* g_JetBufferPtr;
 extern JetXbinAdr g_JetXbinAdr;
 extern u8 g_JetFiring;
 extern s32 g_JetCameraPathPos;
@@ -296,7 +299,7 @@ extern s16 g_JetShotPower;
 extern u8 g_JetShotRepeatCounter;
 extern s16 g_JetCursorX;
 extern s16 g_JetCursorY;
-extern u8 g_JetScorePopupAlternate;
+extern u8 g_JetPopupVisible;
 extern u8 g_JetDrawEnabled;
 extern u8 g_JetExit;
 extern SVECTOR g_JetPopupRot;

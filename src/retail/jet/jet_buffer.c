@@ -3,7 +3,7 @@
 #include "jet_private.h"
 
 JetBuffer g_JetBuffers[2];
-JetBuffer* g_JetBufferPtr[1];
+JetBuffer* g_JetBufferPtr;
 
 static void JetPrimsInit(JetPrimBuffer* prims);
 
@@ -33,13 +33,14 @@ void JetBuffersInit(void) {
     ClearOTagR(g_JetBuffers[1].ot, LEN(g_JetBuffers[1].ot));
     ClearOTagR(g_JetBuffers[0].hudOt, LEN(g_JetBuffers[0].hudOt));
     ClearOTagR(g_JetBuffers[1].hudOt, LEN(g_JetBuffers[1].hudOt));
-    *g_JetBufferPtr = &g_JetBuffers[0];
+    g_JetBufferPtr = &g_JetBuffers[0];
 }
 
+// Unused: MINI_Jet does the same itself.
 static void JetBufferReset(void) {
-    ClearOTagR(g_JetBufferPtr[0]->ot, LEN(g_JetBufferPtr[0]->ot));
-    ClearOTagR(g_JetBufferPtr[0]->hudOt, LEN(g_JetBufferPtr[0]->hudOt));
-    JetPrimCursorsReset(&g_JetBufferPtr[0]->prims);
+    ClearOTagR(g_JetBufferPtr->ot, LEN(g_JetBufferPtr->ot));
+    ClearOTagR(g_JetBufferPtr->hudOt, LEN(g_JetBufferPtr->hudOt));
+    JetPrimCursorsReset(&g_JetBufferPtr->prims);
 }
 
 // Tag every primitive in the nine pools with its type and length.

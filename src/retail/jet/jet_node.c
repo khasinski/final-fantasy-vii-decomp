@@ -61,12 +61,10 @@ JetNode* JetNodeAlloc(
     s16 rotZ) {
     SVECTOR rot;
     JetNode* node;
-    JetNode* pool;
     s16 index;
 
     index = JetNodeIndexAlloc();
-    pool = g_JetNodePool;
-    node = &pool[index];
+    node = &g_JetNodePool[index];
     JetNodeLink(node, parent);
     node->model = g_JetModelTable[modelId];
     node->modelId = modelId;

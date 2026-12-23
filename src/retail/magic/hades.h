@@ -8,6 +8,9 @@
 #define HADES_RIBBON_COUNT 32
 #define HADES_PUFF_POOLS 5
 #define HADES_PUFF_COUNT 300
+#define FIRE_COUNT 4
+#define PILLAR_COUNT 4
+#define FLOW_POINT_COUNT 20
 
 typedef struct {
     u8 u;
@@ -133,6 +136,12 @@ typedef struct {
     HadesSmokeParticle smoke[200];
     HadesBlastParticle blast[300];
 } HadesParticles;
+
+// A point that carries the sparks along
+typedef struct {
+    SVECTOR pos;
+    SVECTOR velocity;
+} HadesFlowPoint;
 
 // Of the parts that only count frames
 typedef struct {
@@ -327,7 +336,20 @@ extern MATRIX g_MagicCauldronMat;
 extern MATRIX g_MagicCauldronWorldMat;
 extern s32 g_MagicFogModel[];
 extern s32 g_MagicPillarModel[];
-extern s32 g_MagicFireStarts[4];
+extern s32 g_MagicFireStarts[FIRE_COUNT];
+extern s32 g_MagicFireAngles[FIRE_COUNT];
+extern s32 g_MagicFireFrames[FIRE_COUNT];
+extern s32 g_MagicIngredientX[FIRE_COUNT];
+extern s32 g_MagicIngredientZ[FIRE_COUNT];
+extern s32 g_MagicPillarWidths[PILLAR_COUNT];
+extern s32 g_MagicPillarHeights[PILLAR_COUNT];
+extern s32 g_MagicPillarAngles[PILLAR_COUNT];
+extern s32 g_MagicPillarRiseFrames[PILLAR_COUNT];
+extern s32 g_MagicPillarX[PILLAR_COUNT];
+extern s32 g_MagicPillarZ[PILLAR_COUNT];
+extern s32 g_MagicPillarStarts[PILLAR_COUNT];
+extern s32 g_MagicPillarDepths[PILLAR_COUNT];
+extern HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT];
 extern s32 g_MagicWaveFrames[2];
 extern HadesParticles* g_MagicParticles;
 extern u16 g_MagicPalettes[15][16]; // of the smoke texture, the colours one place further in each

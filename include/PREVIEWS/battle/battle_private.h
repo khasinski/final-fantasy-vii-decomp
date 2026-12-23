@@ -666,7 +666,7 @@ typedef enum {
     AI_SCRIPT_KO,
     AI_SCRIPT_PHYS_HIT,
     AI_SCRIPT_MAG_HIT,
-    AI_SCRIPT_BATTLE_END, // unused by this overlay
+    AI_SCRIPT_BATTLE_END, // run by BATRES
     AI_SCRIPT_BEFORE_ACTION,
     NUM_AI_SCRIPTS,
 } BattleAiScriptType;
@@ -844,6 +844,8 @@ typedef enum {
     BATTLE_ERROR_NO_ATTACK = 0x20,
     BATTLE_ERROR_LIMIT_DIVISOR = 0x22,
     BATTLE_ERROR_ENEMY_LIMIT = 0x25,
+    BATTLE_ERROR_LIMIT_DATA = 0x26,
+    BATTLE_ERROR_INVENTORY = 0x27,
     BATTLE_ERROR_QUEUE_FULL = 0x28,
 } BattleErrorCode;
 
@@ -871,10 +873,19 @@ typedef enum {
     ANIM_END_SEQUENCE = 0x47,
 } BattleActionAnim;
 
+// AccessoryRecord.specialEffect
+typedef enum {
+    ACCESSORY_EFFECT_HASTE,
+    ACCESSORY_EFFECT_BERSERK,
+    ACCESSORY_EFFECT_CURSE,
+    ACCESSORY_EFFECT_REFLECT,
+    ACCESSORY_EFFECT_SNEAK_GLOVE,
+    ACCESSORY_EFFECT_HYPNO_CROWN,
+    ACCESSORY_EFFECT_BARRIER,
+} BattleAccessoryEffect;
+
 #define BATTLE_UNIT_NONE NUM_BATTLE_ACTOR       // the event or message isn't about a unit
 #define FORMATION_SCRIPT_SLOT EFFECT_MODEL_SLOT // unit slot of the formation's AI script
-#define ACCESSORY_EFFECT_SNEAK_GLOVE 4
-#define ACCESSORY_EFFECT_HYPNO_CROWN 5
 #define LUCKY_7777 7777                      // HP of All Lucky 7s
 #define BATTLE_STRING(slot) ((slot) + 0x100) // string ID of a g_BattleStringBuffer slot
 #define SEQUENCE_ACTION_CRITICAL 0x80        // sequenceActions: surely a critical hit
@@ -1918,6 +1929,8 @@ void BattleUpdateBacklogState(s32 isBusy);
 void BattleQueueImmediateAction(s32 unitSlot, s32 prio, s32 type, s32 index, s32 targetMask);
 s32 BattleGetAttackCommandId(s32 unitSlot);
 void BattleRunUnitScript(s32 unitSlot, s32 scriptType, s32 priority);
+extern u16 g_BattleVictoryMusicPending;
+extern u16 g_BattleGameOverMusicPending;
 s32 BattleGetSceneAttackIndex(s32 attackId);
 void BattleProcessUnitKilled(s32 attackerSlot, s32 victimSlot, s32 byTimer);
 // BattleCmdScriptDispatch's opcode handlers

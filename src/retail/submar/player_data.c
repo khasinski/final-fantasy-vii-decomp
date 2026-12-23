@@ -23,13 +23,14 @@ s16 g_SubRoll[33] = {
     8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128,
 };
 
-// The rotation, the distance and the field of view of every camera, then how the tubes and the sonar work with it.
+// The cameras of the player; the last one is the view from afar. rx, ry, rz, -, dist, fov, mode, fixed, tubeSide,
+// tubeUp, sonarRange, sonarWidth, sonarSpeed, -
 SubCamPreset g_SubCamPresets[5] = {
     {-341, 0, 0, 0, 256, 128, 1, 0, 16, 4, 512, 512, 16, 0},
     {-170, 0, 0, 0, 128, 144, 1, 0, 16, 4, 512, 512, 16, 0},
     {-910, 0, 0, 0, 128, 80, 0, 1, 16, 4, 512, 512, 16, 0},
     {-113, 0, 0, 0, 32, 144, 0, 0, 64, 48, 512, 512, 16, 0},
-    {-967, 0, 0, 0, 2048, 128, 0, 1, 16, 4, 4096, 512, 16, 0}, // from afar
+    {-967, 0, 0, 0, 2048, 128, 0, 1, 16, 4, 4096, 512, 16, 0},
 };
 
 SubPlayer g_SubPlayer = {
@@ -72,7 +73,7 @@ u32 g_SubTrailHeads[20] = {
     HEAD(0xC0C0C0, 0x606060, 0x202020), HEAD(0x008080, 0x004040, 0x002020), HEAD(0xFF0000, 0x800000, 0x200000),
     HEAD(0x0000FF, 0x000080, 0x000020), HEAD(0x00A000, 0x005000, 0x002800),
 };
-u32 g_SubTrailShades[6] = {0xC0C0C0, 0x006060, 0x004040, 0x002020, 0x001010, 0x000000};
+u32 g_SubTrailShades[SUB_TRAIL_POINTS + 1] = {0xC0C0C0, 0x006060, 0x004040, 0x002020, 0x001010, 0x000000};
 
 s32 g_SubMisses = 0;
 s32 g_SubTubeSide = 16;

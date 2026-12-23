@@ -3,10 +3,7 @@
 
 #define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
 
-#define ROUND_COUNT 15
-#define LAST_ROUND (ROUND_COUNT - 1)
 #define ROUNDS_START 42
-#define TABLE_SIZE 16
 #define ROLL_UPRIGHT (-1) // the ring stands instead of being turned
 
 typedef struct {
@@ -37,15 +34,6 @@ extern BattleWeaponModel g_BattleWeaponModels[];
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
 extern s16 g_MagicFlashLevel;
-extern s16 g_MagicRoundFrames[TABLE_SIZE];
-extern s16 g_MagicHitFrames[TABLE_SIZE];
-extern s16 g_MagicRingScales[TABLE_SIZE];
-extern s16 g_MagicRingRolls[TABLE_SIZE];
-extern s16 g_MagicHitScales[TABLE_SIZE];
-extern s16 g_MagicHitDurations[TABLE_SIZE];
-extern s16 g_MagicBeamCounts[TABLE_SIZE];
-extern s16 g_MagicWaveScales[TABLE_SIZE];
-extern MagicStageColor g_MagicStageColors[LAST_ROUND];
 extern s16 g_MagicRound;
 extern s16 g_MagicHitDelay;
 extern SVECTOR g_MagicTargetPos;

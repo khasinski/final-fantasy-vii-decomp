@@ -15,7 +15,6 @@
 #define FIRE_ON_FOG
 #endif
 
-#define FIRE_COUNT 4
 #define FIRE_CYCLE 8
 #define FIRE_FADE 8 // frames
 
@@ -24,10 +23,6 @@
 extern SpriteRenderDesc FIRE_SPRITE;
 extern MATRIX FIRE_MATRIX;
 extern s32 FIRE_PULSES[FIRE_COUNT];
-extern s32 g_MagicFireAngles[FIRE_COUNT];
-extern s32 g_MagicFireFrames[FIRE_COUNT];
-extern s32 g_MagicIngredientX[FIRE_COUNT];
-extern s32 g_MagicIngredientZ[FIRE_COUNT];
 extern s32 g_MagicGlowModel[];
 
 void FIRE_UPDATE(void) {

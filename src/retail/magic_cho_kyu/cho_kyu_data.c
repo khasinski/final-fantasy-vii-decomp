@@ -55,8 +55,7 @@ static SPRITE_ANIM(7) s_DebrisAnim = {
     },
 };
 
-// g_MagicDriftFrames of the code
-static SPRITE_ANIM(16) s_DriftAnim = {
+SPRITE_ANIM(16) g_MagicDriftFrames = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(6)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(6)),
@@ -90,7 +89,7 @@ SVECTOR g_MagicHaloRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicHalo = {
     g_ChoKyuHaloModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&s_DriftAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&g_MagicDriftFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicCore = {(SpriteAnim*)&s_CoreAnim, {128, 128, 128, SPRITE_POLY_TRANS}, 128, 0};
 ModelRenderDesc g_MagicLayer = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicLayerRotation = {0, 0, 0};

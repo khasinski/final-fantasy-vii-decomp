@@ -1,15 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "tile.h"
+#include "course_layout.h"
 
 // The courses are pieces of one long row of segments. A course begins with a segment of that row and says which
 // courses it joins.
-
-extern u8 g_SnowSectionTiles[];
-extern u8 g_SnowSectionFlags[];
-extern u8 g_SnowSectionZones[];
-extern s32 g_SnowSectionModels[];
-extern s16 g_SnowSectionHeadings[];
-extern SnowPoint g_SnowSectionOrigins[];
 
 #define NO_COURSE 0xFF
 #define COURSE(first, count, previous, next, nextBranch) \
