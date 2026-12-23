@@ -24,9 +24,7 @@ static inline void CondorShowRingUnit(CondorUnit* unit) {
 
 static inline void CondorPlaceInRing(CondorUnit* unit, s16 angle) {
     CondorAngleToVectorScaled(angle & 0xFFF, 140);
-    unit->view.vx = g_CondorLineStepX;
-    unit->view.vy = 0;
-    unit->view.vz = -g_CondorLineStepY;
+    setVector(&unit->view, g_CondorLineStepX, 0, -g_CondorLineStepY);
 }
 
 // One of the three marks that show what the kind in front is strong against.
@@ -106,18 +104,10 @@ s16 CondorOpenRing(void) {
     g_CondorMarkSpin = 0;
     g_CondorSoldierSpin = 0;
     g_CondorRingInfo = 0;
-    g_CondorRingSpin.vx = 0;
-    g_CondorRingSpin.vy = 0;
-    g_CondorRingSpin.vz = 0;
-    g_CondorRingTrans.vx = 0;
-    g_CondorRingTrans.vy = 0;
-    g_CondorRingTrans.vz = g_CondorScreenDist * 2;
-    g_CondorRingAngle.vx = 0xB8;
-    g_CondorRingAngle.vy = 0;
-    g_CondorRingAngle.vz = 0;
-    g_CondorRingScale.vx = g_CondorScreenDist;
-    g_CondorRingScale.vy = g_CondorScreenDist;
-    g_CondorRingScale.vz = g_CondorScreenDist;
+    setVector(&g_CondorRingSpin, 0, 0, 0);
+    setVector(&g_CondorRingTrans, 0, 0, g_CondorScreenDist * 2);
+    setVector(&g_CondorRingAngle, 0xB8, 0, 0);
+    setVector(&g_CondorRingScale, g_CondorScreenDist, g_CondorScreenDist, g_CondorScreenDist);
 
     unit = &g_CondorUnits[slot];
     g_CondorSpawnBuf->type = g_CondorRingKinds[g_CondorListTop];
@@ -134,9 +124,7 @@ s16 CondorOpenRing(void) {
     }
     CondorPlayMenuSound(CONDOR_SOUND_OK);
     CondorShowRingUnit(unit);
-    g_CondorRingCenter.vx = unit->view.vx;
-    g_CondorRingCenter.vy = unit->view.vy;
-    g_CondorRingCenter.vz = unit->view.vz - 0x118;
+    setVector(&g_CondorRingCenter, unit->view.vx, unit->view.vy, unit->view.vz - 0x118);
     CondorPlaceInRing(unit, -(count * (u16)g_CondorRingSlice));
     slot++;
     g_CondorSubMode = CONDOR_MODE_RING;

@@ -14,9 +14,7 @@ void CondorAdvancePath(CondorUnit* unit) {
 
     unit->fracX = 0;
     unit->fracY = 0;
-    unit->vel.vx = 0;
-    unit->vel.vy = 0;
-    unit->vel.vz = 0;
+    setVector(&unit->vel, 0, 0, 0);
     if (unit->type < CONDOR_ENEMY) {
         unit->vel.vy = 0x100;
         unit->targetX = 0;
@@ -125,17 +123,11 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     kind = CONDOR_KINDS;
     kind += spawn->type;
 
-    unit->pos.vx = point->x;
-    unit->pos.vy = CONDOR_MAP_HEIGHT - point->y;
-    unit->pos.vz = g_CondorScreenDist;
-    unit->view.vx = point->x - CONDOR_MIDDLE_X;
-    unit->view.vy = CONDOR_MIDDLE_Y - point->y;
-    unit->view.vz = g_CondorScreenDist;
+    setVector(&unit->pos, point->x, CONDOR_MAP_HEIGHT - point->y, g_CondorScreenDist);
+    setVector(&unit->view, point->x - CONDOR_MIDDLE_X, CONDOR_MIDDLE_Y - point->y, g_CondorScreenDist);
     unit->width = kind->width;
     unit->height = kind->height;
-    unit->angle.vx = 0;
-    unit->angle.vy = 0;
-    unit->angle.vz = 0;
+    setVector(&unit->angle, 0, 0, 0);
     index = slot & 0x7F;
     if ((slot & 0x7F) < CONDOR_FIGHTERS || (slot & 0x80)) {
         CondorCountOverlaps(unit, 0, CONDOR_FIGHTERS - 1);
@@ -156,9 +148,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->deadTimer = 0;
     unit->slot = index;
     unit->flags = CONDOR_UNIT_USED;
-    unit->scale.vx = step;
-    unit->scale.vy = step;
-    unit->scale.vz = step;
+    setVector(&unit->scale, step, step, step);
     unit->type = spawn->type;
     unit->spawnTime = spawn->time;
     unit->fallSpeed = kind->cost;

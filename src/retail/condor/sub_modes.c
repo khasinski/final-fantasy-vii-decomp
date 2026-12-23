@@ -12,19 +12,13 @@ s32 CondorUpdatePicture(void) {
         VSync(0);
         SetDispMask(0);
 
-        g_CondorUploadRect.x = 0x140;
-        g_CondorUploadRect.y = 0;
-        g_CondorUploadRect.w = 0xA0;
-        g_CondorUploadRect.h = 0xDC;
+        setRECT(&g_CondorUploadRect, 0x140, 0, 0xA0, 0xDC);
         g_CondorCamX = g_CondorSavedCamX;
         g_CondorCamY = g_CondorSavedCamY;
         LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
         DrawSync(0);
 
-        g_CondorUploadRect.x = 0;
-        g_CondorUploadRect.y = CONDOR_MAP_CLUT_Y;
-        g_CondorUploadRect.w = 0x100;
-        g_CondorUploadRect.h = 1;
+        setRECT(&g_CondorUploadRect, 0, CONDOR_MAP_CLUT_Y, 0x100, 1);
         LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_SAVED_PICTURE + CONDOR_CLUT));
         DrawSync(0);
 
@@ -47,20 +41,21 @@ s32 CondorUpdatePicture(void) {
     }
 }
 
+static inline void CondorScrollFast(void) {
+    CondorScroll(g_CondorPadHeld);
+    CondorScroll(g_CondorPadHeld);
+    CondorScroll(g_CondorPadHeld);
+    CondorScroll(g_CondorPadHeld);
+}
+
 // Looks around the map while the game is paused. It has a result in
 // its type but never sets one.
 s16 CondorUpdatePause(void) {
     g_CondorPauseFlag = 1;
     if (g_CondorPadHeld & (PADLup | PADLright | PADLdown | PADLleft)) {
-        CondorScroll(g_CondorPadHeld);
-        CondorScroll(g_CondorPadHeld);
-        CondorScroll(g_CondorPadHeld);
-        CondorScroll(g_CondorPadHeld);
+        CondorScrollFast();
         if (g_CondorPadHeld & PADRleft) {
-            CondorScroll(g_CondorPadHeld);
-            CondorScroll(g_CondorPadHeld);
-            CondorScroll(g_CondorPadHeld);
-            CondorScroll(g_CondorPadHeld);
+            CondorScrollFast();
         }
     }
     if (g_CondorPadPressed & PADstart) {
@@ -88,27 +83,27 @@ s16 CondorUpdatePause(void) {
     }
 }
 
-// Asks whether to go on.
+static inline void CondorGoOnPlacing(void) {
+    CondorPlayMenuSound(CONDOR_SOUND_BACK);
+    CondorChangeLight(CONDOR_LIGHT_FULL);
+    g_CondorSubMode = CONDOR_MODE_BATTLE;
+    g_CondorPauseFlag = 0;
+    g_CondorUploadTextId = CONDOR_TEXT_PLACING;
+}
+
+// Asks whether to start the battle: the finger is at yes for 0 and at no for 16.
 void CondorUpdateConfirmMenu(void) {
     if (g_CondorPadPressed & PADRright) {
         if (g_CondorFingerY == 0) {
             CondorPlayMenuSound(CONDOR_SOUND_OK);
             g_CondorResult = CONDOR_START_BATTLE;
         } else {
-            CondorPlayMenuSound(CONDOR_SOUND_BACK);
-            CondorChangeLight(CONDOR_LIGHT_FULL);
-            g_CondorSubMode = CONDOR_MODE_BATTLE;
-            g_CondorPauseFlag = 0;
-            g_CondorUploadTextId = CONDOR_TEXT_PLACING;
+            CondorGoOnPlacing();
         }
     }
 
     if (g_CondorPadPressed & PADRdown) {
-        CondorPlayMenuSound(CONDOR_SOUND_BACK);
-        CondorChangeLight(CONDOR_LIGHT_FULL);
-        g_CondorSubMode = CONDOR_MODE_BATTLE;
-        g_CondorPauseFlag = 0;
-        g_CondorUploadTextId = CONDOR_TEXT_PLACING;
+        CondorGoOnPlacing();
     }
 
     if (g_CondorPadPressed & PADLup) {

@@ -24,6 +24,52 @@
     (poly)->x3 = (explosion)->x + 0xC0;                                                            \
     (poly)->y3 = (explosion)->y + 0x88
 
+// Goes on with the frames of an explosion and draws it. An inline function gives other code.
+#define CONDOR_STEP_BLAST(poly, explosion, clutY, top)                                             \
+    step = explosion->step;                                                                        \
+    if (step >= 0x40) {                                                                            \
+        explosion->step = CONDOR_NO_EXPLOSION;                                                     \
+        explosion->timer = 0;                                                                      \
+    } else if (step < 11) {                                                                        \
+        if (explosion->timer == 0) {                                                               \
+            explosion->step++;                                                                     \
+            explosion->timer = frames[explosion->step * CONDOR_FRAME_NUMBERS + 1] - 1;             \
+            explosion->image = frames[explosion->step * CONDOR_FRAME_NUMBERS + 2];                 \
+            poly->clut = GetClut(0x340, clutY);                                                    \
+        } else {                                                                                   \
+            explosion->timer--;                                                                    \
+        }                                                                                          \
+        blend = frames[explosion->step * CONDOR_FRAME_NUMBERS];                                    \
+        if (blend == 0) {                                                                          \
+            SetSemiTrans(poly, 0);                                                                 \
+        }                                                                                          \
+        if (blend == 1) {                                                                          \
+            SetSemiTrans(poly, 1);                                                                 \
+            poly->tpage = GetTPage(0, 1, 0x340, 0);                                                \
+        }                                                                                          \
+        if (blend == 4) {                                                                          \
+            SetSemiTrans(poly, 1);                                                                 \
+            poly->tpage = GetTPage(0, 3, 0x340, 0);                                                \
+        }                                                                                          \
+        CONDOR_PUT_BLAST(poly, explosion, top);                                                    \
+        AddPrim(&g_CondorDrawBuf->ot[0], poly);                                                    \
+    } else {                                                                                       \
+        explosion->step++;                                                                         \
+    }
+
+// Hurts the enemies in a box around an explosion, with a unit that is there only for this and a u16 of the name z.
+// An inline function gives other code.
+#define CONDOR_HURT_AROUND(blast, explosion, boxWidth)                                             \
+    (blast).pos.vx = (explosion)->x + CONDOR_MIDDLE_X;                                             \
+    (blast).pos.vy = (explosion)->y + CONDOR_MIDDLE_Y + 16;                                        \
+    z = (explosion)->z;                                                                            \
+    (blast).width = boxWidth;                                                                      \
+    (blast).height = 32;                                                                           \
+    (blast).pos.vz = z;                                                                            \
+    (blast).attack = (explosion)->attack;                                                          \
+    (blast).unitClass = (explosion)->unitClass;                                                    \
+    CondorHitEnemies(&(blast))
+
 // Draws an explosion, which hurts the enemies around it at the end.
 void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
@@ -35,46 +81,9 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     u32 step;
     u16 z;
 
-    step = explosion->step;
-    if (step >= 0x40) {
-        explosion->step = CONDOR_NO_EXPLOSION;
-        explosion->timer = 0;
-    } else if (step < 11) {
-        if (explosion->timer == 0) {
-            explosion->step++;
-            explosion->timer = frames[explosion->step * CONDOR_FRAME_NUMBERS + 1] - 1;
-            explosion->image = frames[explosion->step * CONDOR_FRAME_NUMBERS + 2];
-            poly->clut = GetClut(0x340, 0xF1);
-        } else {
-            explosion->timer--;
-        }
-        blend = frames[explosion->step * CONDOR_FRAME_NUMBERS];
-        if (blend == 0) {
-            SetSemiTrans(poly, 0);
-        }
-        if (blend == 1) {
-            SetSemiTrans(poly, 1);
-            poly->tpage = GetTPage(0, 1, 0x340, 0);
-        }
-        if (blend == 4) {
-            SetSemiTrans(poly, 1);
-            poly->tpage = GetTPage(0, 3, 0x340, 0);
-        }
-        CONDOR_PUT_BLAST(poly, explosion, 0x0);
-        AddPrim(&g_CondorDrawBuf->ot[0], poly);
-    } else {
-        explosion->step++;
-    }
+    CONDOR_STEP_BLAST(poly, explosion, 0xF1, 0);
     if (explosion->step == 12) {
-        blast.pos.vx = explosion->x + CONDOR_MIDDLE_X;
-        blast.pos.vy = explosion->y + CONDOR_MIDDLE_Y + 16;
-        z = explosion->z;
-        blast.width = 64;
-        blast.height = 32;
-        blast.pos.vz = z;
-        blast.attack = explosion->attack;
-        blast.unitClass = explosion->unitClass;
-        CondorHitEnemies(&blast);
+        CONDOR_HURT_AROUND(blast, explosion, 64);
     }
 }
 
@@ -89,46 +98,9 @@ void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     u32 step;
     u16 z;
 
-    step = explosion->step;
-    if (step >= 0x40) {
-        explosion->step = CONDOR_NO_EXPLOSION;
-        explosion->timer = 0;
-    } else if (step < 11) {
-        if (explosion->timer == 0) {
-            explosion->step++;
-            explosion->timer = frames[explosion->step * CONDOR_FRAME_NUMBERS + 1] - 1;
-            explosion->image = frames[explosion->step * CONDOR_FRAME_NUMBERS + 2];
-            poly->clut = GetClut(0x340, 0xF3);
-        } else {
-            explosion->timer--;
-        }
-        blend = frames[explosion->step * CONDOR_FRAME_NUMBERS];
-        if (blend == 0) {
-            SetSemiTrans(poly, 0);
-        }
-        if (blend == 1) {
-            SetSemiTrans(poly, 1);
-            poly->tpage = GetTPage(0, 1, 0x340, 0);
-        }
-        if (blend == 4) {
-            SetSemiTrans(poly, 1);
-            poly->tpage = GetTPage(0, 3, 0x340, 0);
-        }
-        CONDOR_PUT_BLAST(poly, explosion, 0x40);
-        AddPrim(&g_CondorDrawBuf->ot[0], poly);
-    } else {
-        explosion->step++;
-    }
+    CONDOR_STEP_BLAST(poly, explosion, 0xF3, 0x40);
     if (explosion->step == 10) {
-        blast.pos.vx = explosion->x + CONDOR_MIDDLE_X;
-        blast.pos.vy = explosion->y + CONDOR_MIDDLE_Y + 16;
-        z = explosion->z;
-        blast.width = 32;
-        blast.height = 32;
-        blast.pos.vz = z;
-        blast.attack = explosion->attack;
-        blast.unitClass = explosion->unitClass;
-        CondorHitEnemies(&blast);
+        CONDOR_HURT_AROUND(blast, explosion, 32);
     }
 }
 

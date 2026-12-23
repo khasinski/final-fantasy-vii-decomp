@@ -10,9 +10,7 @@ void CondorResumeMove(CondorUnit* unit) {
         }
         CondorAdvancePath(unit);
     } else {
-        unit->vel.vx = 0;
-        unit->vel.vy = 0;
-        unit->vel.vz = 0;
+        setVector(&unit->vel, 0, 0, 0);
         if (unit->targetX | unit->targetY) {
             CondorStartLine(unit->pos.vx, unit->pos.vy, unit->targetX, unit->targetY);
             unit->vel.vx = g_CondorLineStepX;
@@ -26,23 +24,15 @@ void CondorResumeMove(CondorUnit* unit) {
 static inline void CondorSavePlace(CondorUnit* unit) {
     g_CondorPrevFracX = unit->fracX;
     g_CondorPrevFracY = unit->fracY;
-    g_CondorPrevPos.vx = unit->pos.vx;
-    g_CondorPrevPos.vy = unit->pos.vy;
-    g_CondorPrevPos.vz = unit->pos.vz;
-    g_CondorPrevView.vx = unit->view.vx;
-    g_CondorPrevView.vy = unit->view.vy;
-    g_CondorPrevView.vz = unit->view.vz;
+    setVector(&g_CondorPrevPos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
+    setVector(&g_CondorPrevView, unit->view.vx, unit->view.vy, unit->view.vz);
 }
 
 static inline void CondorRestorePlace(CondorUnit* unit) {
     unit->fracX = g_CondorPrevFracX;
     unit->fracY = g_CondorPrevFracY;
-    unit->pos.vx = g_CondorPrevPos.vx;
-    unit->pos.vy = g_CondorPrevPos.vy;
-    unit->pos.vz = g_CondorPrevPos.vz;
-    unit->view.vx = g_CondorPrevView.vx;
-    unit->view.vy = g_CondorPrevView.vy;
-    unit->view.vz = g_CondorPrevView.vz;
+    setVector(&unit->pos, g_CondorPrevPos.vx, g_CondorPrevPos.vy, g_CondorPrevPos.vz);
+    setVector(&unit->view, g_CondorPrevView.vx, g_CondorPrevView.vy, g_CondorPrevView.vz);
 }
 
 void CondorChooseUnitAction(CondorUnit* unit, s32 index) {

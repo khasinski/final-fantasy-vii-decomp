@@ -87,10 +87,7 @@ void CondorUpdateUnitCounts(void) {
     digits[1] = CondorNextDigit(1);
     CondorCopyDigit(digits[0], 0);
     CondorCopyDigit(digits[1], 1);
-    g_CondorUploadRect.x = 0x3C8;
-    g_CondorUploadRect.y = 16;
-    g_CondorUploadRect.w = 4;
-    g_CondorUploadRect.h = 8;
+    setRECT(&g_CondorUploadRect, 0x3C8, 16, 4, 8);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
 
@@ -103,10 +100,7 @@ void CondorUpdateUnitCounts(void) {
     digits[1] = CondorNextDigit(1);
     CondorCopyDigit(digits[0], 0);
     CondorCopyDigit(digits[1], 1);
-    g_CondorUploadRect.x = 0x3C8;
-    g_CondorUploadRect.y = 40;
-    g_CondorUploadRect.w = 4;
-    g_CondorUploadRect.h = 8;
+    setRECT(&g_CondorUploadRect, 0x3C8, 40, 4, 8);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
 }
@@ -236,10 +230,7 @@ void CondorDrawUnitHpText(void) {
     for (i = 0; i < 10; i++) {
         CondorCopyPointDigit(digits[i], i);
     }
-    g_CondorUploadRect.x = 0x3C0;
-    g_CondorUploadRect.y = 0xD0;
-    g_CondorUploadRect.w = 0x20;
-    g_CondorUploadRect.h = 0x10;
+    setRECT(&g_CondorUploadRect, 0x3C0, 0xD0, 0x20, 0x10);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
     CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
@@ -316,10 +307,7 @@ void CondorDrawFunds(CondorUnitKind* kind) {
     for (i = 0; i < 4 + CONDOR_GIL_GLYPHS; i++) {
         CondorCopyFundsGlyph(glyphs[i], i + 123, 10);
     }
-    g_CondorUploadRect.x = 0x3E0;
-    g_CondorUploadRect.y = 0xC0;
-    g_CondorUploadRect.w = 20;
-    g_CondorUploadRect.h = 32;
+    setRECT(&g_CondorUploadRect, 0x3E0, 0xC0, 20, 32);
     LoadImage(&g_CondorUploadRect, g_CondorFundsImage);
     DrawSync(0);
 }
@@ -408,10 +396,7 @@ void CondorDrawKindInfo(s16 type) {
             CondorCopyInfoGlyph(glyphs[i], i + 192, 6);
         }
     }
-    g_CondorUploadRect.x = 0x3D8;
-    g_CondorUploadRect.y = 0xC0;
-    g_CondorUploadRect.w = 12;
-    g_CondorUploadRect.h = 48;
+    setRECT(&g_CondorUploadRect, 0x3D8, 0xC0, 12, 48);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
     CondorDrawFunds(kind);

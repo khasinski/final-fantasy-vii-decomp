@@ -133,11 +133,7 @@ s16 CondorDuel(s32 index, s32 other) {
         if (!CONDOR_IS_GONE(target)) {
             if (value == 0) {
                 if (target->type >= CONDOR_ENEMY) {
-                    if (g_CondorCurUnit == -1) {
-                        g_CondorCurUnit = unit - g_CondorUnits;
-                        CondorDrawUnitHpText();
-                        g_CondorCurUnit = -1;
-                    }
+                    CondorShowNameOf(unit);
                     CondorShowNotice(CONDOR_NOTICE_BEATEN, CONDOR_TEXT_BEATEN, unit - g_CondorUnits);
                 }
                 if (target == &g_CondorUnits[unit->owner]) {

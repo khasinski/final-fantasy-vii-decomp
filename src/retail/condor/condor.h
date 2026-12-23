@@ -15,6 +15,8 @@
 #define CONDOR_MAP_HEIGHT 0x400
 #define CONDOR_MIDDLE_X 0x100
 #define CONDOR_MIDDLE_Y 0x200
+#define CONDOR_SCREEN_MIDDLE_X 160 // the cursor stays here while the map moves
+#define CONDOR_SCREEN_MIDDLE_Y 104
 #define CONDOR_OUTSIDE_X 0x400 // beside the map, for a mark that is not shown
 #define CONDOR_FORT_Y 448      // an enemy that is up here is at the fort
 #define CONDOR_PLACING_LINE_Y 672 // before the battle, soldiers can be placed above this line
@@ -27,6 +29,9 @@
 #define CONDOR_GAUGE_HEIGHT 96  // of g_CondorEnemyAdvance
 #define CONDOR_GAUGE_WARNING 88 // from here on the warning flashes and sounds
 #define CONDOR_LOWEST_COST 400 // with less money the player cannot hire anybody
+
+#define CONDOR_STAGES 7
+#define CONDOR_LAST_STAGE 6
 
 #define CONDOR_ALLIES 20
 #define CONDOR_FIGHTERS 40 // the allies and then the enemies
@@ -347,6 +352,16 @@ enum CondorPanelId {
     CONDOR_PANEL_POPUPS = 59     // one for each of the CONDOR_POPUPS
 };
 
+// The numbers of the files, which are places in g_CondorFiles.
+enum CondorFileId {
+    CONDOR_FILE_STAGE = 0, // the camera, the ground and the shapes of the units
+    CONDOR_FILE_MAP_LEFT = 1,
+    CONDOR_FILE_MAP_RIGHT = 2,
+    CONDOR_FILE_SCREEN = 3, // the sounds, and the pictures for the panels
+    CONDOR_FILE_DATA = 4,
+    CONDOR_FILE_HELP = 5
+};
+
 // Places of the files in memory.
 #define CONDOR_SAVED_PICTURE 0x80150000 // the part of the map that the help picture covers
 #define CONDOR_HELP_PICTURE 0x80168000
@@ -514,11 +529,13 @@ typedef struct {
     /* 0xC */ u16 pos[2];
 } CondorOffset;
 
+#define CONDOR_OT_SIZE 0x1000 // from 0 in front to what is behind everything
+
 // What is drawn in one frame.
 typedef struct {
     /* 0x0000 */ DRAWENV draw;
     /* 0x005C */ DISPENV disp;
-    /* 0x0070 */ u_long ot[0x1000];
+    /* 0x0070 */ u_long ot[CONDOR_OT_SIZE];
     /* 0x4070 */ SPRT_16 sprites[300]; // panels
     /* 0x5330 */ SPRT_16 tiles[CONDOR_TILES]; // the map
     /* 0x6590 */ DR_MODE drModes[8];
@@ -899,7 +916,7 @@ void CondorMoveCursor(s32 pad);
 void CondorSetupCommands(void);
 void CondorExecMenuSelection(void);
 void CondorConfirmGoal(void);
-s32 CondorTrySpawn(void);
+s32 CondorCheckCursorPlace(void);
 s16 CondorCheckNoGround(s16 type, CondorPoint* point);
 void CondorChooseUnit(void);
 void CondorShowPicture(void);
@@ -1012,6 +1029,18 @@ static inline void CondorLeaveUnit(void) {
     g_CondorCursorMoved = 1;
 }
 
+static inline void CondorCopyColors(POLY_G3* poly, CondorShapeTri* shape) {
+    poly->r0 = shape->r0;
+    poly->g0 = shape->g0;
+    poly->b0 = shape->b0;
+    poly->r1 = shape->r1;
+    poly->g1 = shape->g1;
+    poly->b1 = shape->b1;
+    poly->r2 = shape->r2;
+    poly->g2 = shape->g2;
+    poly->b2 = shape->b2;
+}
+
 // Shades of blue instead of the colors of the shape, with a u8 and an s32 of these names.
 #define CONDOR_BLUE_SHADE(r, g, b, r1, g1, b1)                                                     \
     shade = r1;                                                                                    \
@@ -1025,6 +1054,15 @@ static inline void CondorLeaveUnit(void) {
     }                                                                                              \
     b = shade;                                                                                     \
     r = g = shade >> 1
+
+static inline void CondorCopyBlueColors(POLY_G3* poly, CondorShapeTri* shape) {
+    u8 shade;
+    s32 old;
+
+    CONDOR_BLUE_SHADE(poly->r0, poly->g0, poly->b0, shape->r0, shape->g0, shape->b0);
+    CONDOR_BLUE_SHADE(poly->r1, poly->g1, poly->b1, shape->r1, shape->g1, shape->b1);
+    CONDOR_BLUE_SHADE(poly->r2, poly->g2, poly->b2, shape->r2, shape->g2, shape->b2);
+}
 
 // The unit gets the next number of its kind, from 1 to 99.
 static inline void CondorNumberUnit(CondorUnit* unit) {

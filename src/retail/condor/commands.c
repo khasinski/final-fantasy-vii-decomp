@@ -125,9 +125,7 @@ void CondorConfirmGoal(void) {
 
 // Sends a unit straight to the goal.
 void CondorStartPath(CondorUnit* unit) {
-    unit->vel.vx = 0;
-    unit->vel.vy = 0;
-    unit->vel.vz = 0;
+    setVector(&unit->vel, 0, 0, 0);
     unit->targetX = g_CondorGoal.x;
     unit->targetY = g_CondorGoal.y;
     CondorStartLine(unit->pos.vx, unit->pos.vy, unit->targetX, unit->targetY);

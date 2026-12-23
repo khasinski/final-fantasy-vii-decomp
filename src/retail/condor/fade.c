@@ -64,7 +64,6 @@ void CondorUpdateColorQueue(void) {
     CondorUnitTri* tri;
     CondorShapeTri* shape;
     POLY_G3* poly;
-    u8 shade;
     s32 old;
     SPRT_16* tile;
 
@@ -78,22 +77,12 @@ void CondorUpdateColorQueue(void) {
             if (!isBlue) {
                 for (j = 0; j < count; j++, tri++, shape++) {
                     poly = &tri->polys[g_CondorBufIdx];
-                    poly->r0 = shape->r0;
-                    poly->g0 = shape->g0;
-                    poly->b0 = shape->b0;
-                    poly->r1 = shape->r1;
-                    poly->g1 = shape->g1;
-                    poly->b1 = shape->b1;
-                    poly->r2 = shape->r2;
-                    poly->g2 = shape->g2;
-                    poly->b2 = shape->b2;
+                    CondorCopyColors(poly, shape);
                 }
             } else {
                 for (j = 0; j < count; j++) {
                     poly = &tri->polys[g_CondorBufIdx];
-                    CONDOR_BLUE_SHADE(poly->r0, poly->g0, poly->b0, shape->r0, shape->g0, shape->b0);
-                    CONDOR_BLUE_SHADE(poly->r1, poly->g1, poly->b1, shape->r1, shape->g1, shape->b1);
-                    CONDOR_BLUE_SHADE(poly->r2, poly->g2, poly->b2, shape->r2, shape->g2, shape->b2);
+                    CondorCopyBlueColors(poly, shape);
                     tri++;
                     shape++;
                 }

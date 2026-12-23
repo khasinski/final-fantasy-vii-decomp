@@ -1,6 +1,7 @@
 //! PSYQ=3.3
 #include "condor.h"
 
+// The last place of the camera, the upper left corner of what the screen shows of the map.
 #define CONDOR_CAM_MAX_X 192
 #define CONDOR_CAM_MAX_Y 804
 
@@ -17,7 +18,7 @@ void CondorMoveCursor(s32 pad) {
     CondorMovePoint(pad, point);
 }
 
-// Moves a point by a pixel. In the middle of the screen the camera moves instead, until it is at
+// Moves a point by a pixel. The place of the camera has no sign, so more than 0x8000 is less than 0. In the middle of the screen the camera moves instead, until it is at
 // the edge of the map.
 void CondorMovePoint(u32 pad, CondorPoint* point) {
     DVECTOR screen;
@@ -27,7 +28,7 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
     screen.vy = point->y - g_CondorCamY;
     if (pad & PADLup) {
         stands = 0;
-        if (screen.vy >= 105) {
+        if (screen.vy > CONDOR_SCREEN_MIDDLE_Y) {
             stands = 1;
         } else {
             g_CondorCamY--;
@@ -47,7 +48,7 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
     }
     if (pad & PADLdown) {
         stands = 0;
-        if (screen.vy < 104) {
+        if (screen.vy < CONDOR_SCREEN_MIDDLE_Y) {
             stands = 1;
         } else {
             g_CondorCamY++;
@@ -67,7 +68,7 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
     }
     if (pad & PADLleft) {
         stands = 0;
-        if (screen.vx >= 161) {
+        if (screen.vx > CONDOR_SCREEN_MIDDLE_X) {
             stands = 1;
         } else {
             g_CondorCamX--;
@@ -88,7 +89,7 @@ void CondorMovePoint(u32 pad, CondorPoint* point) {
     }
     if (pad & PADLright) {
         stands = 0;
-        if (screen.vx < 160) {
+        if (screen.vx < CONDOR_SCREEN_MIDDLE_X) {
             stands = 1;
         } else {
             g_CondorCamX++;

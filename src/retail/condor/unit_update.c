@@ -33,6 +33,42 @@ void CondorUpdateUnitAnims(void) {
     }
 }
 
+// Lets a dead unit go away, when no other one is doing so. The battle is won when it was the commander.
+static inline void CondorUpdateDying(CondorUnit* unit, s32 i) {
+    u16 x;
+
+    if (g_CondorDyingActive == 0) {
+        if (unit->deadTimer == CONDOR_DEAD) {
+            x = unit->pos.vx;
+            unit->deadTimer = 0x50;
+            g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
+            g_CondorSoundParam2 = CONDOR_SOUND_DEATH;
+            g_CondorSoundParam1 = CONDOR_PAN(x);
+            AkaoExec();
+            CondorBuildUnitMesh(unit, 0);
+            g_CondorDyingActive = 1;
+            g_CondorDyingIdx = i;
+        }
+    } else if (g_CondorDyingIdx == i) {
+        if (unit->deadTimer != CONDOR_DEAD) {
+            unit->deadTimer -= 2;
+            if (unit->deadTimer <= 0) {
+                unit->deadTimer = 0;
+                unit->flags = 0;
+                g_CondorDyingIdx = -1;
+                g_CondorDyingActive = 0;
+                if (unit->type == CONDOR_COMMANDER && g_CondorOutcome == 0) {
+                    g_CondorOutcome = CONDOR_WON;
+                }
+            } else {
+                CondorUpdateDeathDissolve(unit);
+            }
+        } else {
+            unit->deadTimer = 0x3C;
+        }
+    }
+}
+
 // Moves all the units, takes the dead ones away one at a time, and finds how close the enemies are
 // to the fort and how far the player can place soldiers. It never sets its result.
 s32 CondorUpdateAllUnits(void) {
@@ -42,7 +78,6 @@ s32 CondorUpdateAllUnits(void) {
     s32 deployY;
     s16 oldAdvance;
     s16 y;
-    u16 x;
 
     enemyY = CONDOR_MAP_HEIGHT;
     deployY = 0x1E0;
@@ -57,36 +92,7 @@ s32 CondorUpdateAllUnits(void) {
             }
         }
         if (unit->deadTimer != 0) {
-            if (g_CondorDyingActive == 0) {
-                if (unit->deadTimer == CONDOR_DEAD) {
-                    x = unit->pos.vx;
-                    unit->deadTimer = 0x50;
-                    g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
-                    g_CondorSoundParam2 = CONDOR_SOUND_DEATH;
-                    g_CondorSoundParam1 = CONDOR_PAN(x);
-                    AkaoExec();
-                    CondorBuildUnitMesh(unit, 0);
-                    g_CondorDyingActive = 1;
-                    g_CondorDyingIdx = i;
-                }
-            } else if (g_CondorDyingIdx == i) {
-                if (unit->deadTimer != CONDOR_DEAD) {
-                    unit->deadTimer -= 2;
-                    if (unit->deadTimer <= 0) {
-                        unit->deadTimer = 0;
-                        unit->flags = 0;
-                        g_CondorDyingIdx = -1;
-                        g_CondorDyingActive = 0;
-                        if (unit->type == CONDOR_ENEMY && g_CondorOutcome == 0) {
-                            g_CondorOutcome = CONDOR_WON;
-                        }
-                    } else {
-                        CondorUpdateDeathDissolve(unit);
-                    }
-                } else {
-                    unit->deadTimer = 0x3C;
-                }
-            }
+            CondorUpdateDying(unit, i);
             continue;
         }
         if (unit->type >= CONDOR_ENEMY) {

@@ -195,7 +195,7 @@ void CondorDrawScene(void) {
         CondorDrawMap(g_CondorDrawBuf->ot);
         // fall through
     case 2:
-        CondorDrawNavDebug(&g_CondorDrawBuf->ot[0xFFE], g_CondorBufIdx);
+        CondorDrawNavDebug(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 2], g_CondorBufIdx);
         break;
     }
     CondorAddMapOffset(2, 4, -0x60, 0x188);
@@ -204,8 +204,8 @@ void CondorDrawScene(void) {
     CondorDrawRing(g_CondorDrawBuf->ot, g_CondorBufIdx);
     g_CondorDrawBuf->offsets[0].pos[0] = 0;
     g_CondorDrawBuf->offsets[0].pos[1] = g_CondorScreenY;
-    CondorAddOffset(&g_CondorDrawBuf->ot[0xFFF], &g_CondorDrawBuf->offsets[0]);
-    CondorAddMapOffset(0xFFE, 1, -0x60, 0x188);
+    CondorAddOffset(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 1], &g_CondorDrawBuf->offsets[0]);
+    CondorAddMapOffset(CONDOR_OT_SIZE - 2, 1, -0x60, 0x188);
     CondorAddMapOffset(2, 2, -0x60, 0x188);
     g_CondorDrawBuf->offsets[3].pos[0] = 0;
     g_CondorDrawBuf->offsets[3].pos[1] = g_CondorScreenY;
@@ -283,6 +283,42 @@ static inline void CondorDrawGaugePart(s16 id, s16 height) {
     }
 }
 
+// Draws the marks for the speed of the battle, with as many of them lit.
+static inline void CondorDrawSpeed(void) {
+    if (g_CondorSpeedStep >= 2) {
+        CondorSetPanelClut(CONDOR_PANEL_SPEED2, 0);
+    } else {
+        CondorSetPanelClut(CONDOR_PANEL_SPEED2, 2);
+    }
+    if (g_CondorSpeedStep >= 3) {
+        CondorSetPanelClut(CONDOR_PANEL_SPEED3, 0);
+    } else {
+        CondorSetPanelClut(CONDOR_PANEL_SPEED3, 2);
+    }
+    if (g_CondorSpeedStep >= 4) {
+        CondorSetPanelClut(CONDOR_PANEL_SPEED4, 0);
+    } else {
+        CondorSetPanelClut(CONDOR_PANEL_SPEED4, 2);
+    }
+#ifndef CONDOR_WIDE_TEXT
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_UP, 280, 136);
+#endif
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED1, 288, 176);
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED2, 288, 168);
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED3, 288, 160);
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED4, 288, 152);
+#ifdef CONDOR_WIDE_TEXT
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_UP, 272, 136);
+#ifdef RETAIL_PAL_DE
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 272, 184);
+#else
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 288, 184);
+#endif
+#else
+    CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 280, 184);
+#endif
+}
+
 // Puts the fighting fund, the gauge of how far the enemy has got, and the messages on the
 // screen.
 void CondorDrawHud(void) {
@@ -328,38 +364,7 @@ void CondorDrawHud(void) {
         CondorDrawGaugePart(CONDOR_PANEL_GAUGE_PART2, height - 32);
         CondorDrawGaugePart(CONDOR_PANEL_GAUGE_PART3, height - 48);
 
-        if (g_CondorSpeedStep >= 2) {
-            CondorSetPanelClut(CONDOR_PANEL_SPEED2, 0);
-        } else {
-            CondorSetPanelClut(CONDOR_PANEL_SPEED2, 2);
-        }
-        if (g_CondorSpeedStep >= 3) {
-            CondorSetPanelClut(CONDOR_PANEL_SPEED3, 0);
-        } else {
-            CondorSetPanelClut(CONDOR_PANEL_SPEED3, 2);
-        }
-        if (g_CondorSpeedStep >= 4) {
-            CondorSetPanelClut(CONDOR_PANEL_SPEED4, 0);
-        } else {
-            CondorSetPanelClut(CONDOR_PANEL_SPEED4, 2);
-        }
-#ifndef CONDOR_WIDE_TEXT
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_UP, 280, 136);
-#endif
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED1, 288, 176);
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED2, 288, 168);
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED3, 288, 160);
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED4, 288, 152);
-#ifdef CONDOR_WIDE_TEXT
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_UP, 272, 136);
-#ifdef RETAIL_PAL_DE
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 272, 184);
-#else
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 288, 184);
-#endif
-#else
-        CondorDrawScreenPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 280, 184);
-#endif
+        CondorDrawSpeed();
     }
 
     if (g_CondorNotice != 0) {

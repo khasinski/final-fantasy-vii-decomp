@@ -6,12 +6,8 @@
 // The things that are shown beside the units.
 
 static inline void CondorMoveArrow(CondorUnit* arrow, CondorUnit* unit) {
-    arrow->pos.vx = unit->pos.vx;
-    arrow->pos.vy = unit->pos.vy;
-    arrow->pos.vz = unit->pos.vz;
-    arrow->view.vx = unit->view.vx;
-    arrow->view.vy = unit->view.vy;
-    arrow->view.vz = unit->view.vz;
+    setVector(&arrow->pos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
+    setVector(&arrow->view, unit->view.vx, unit->view.vy, unit->view.vz);
 }
 
 // Puts the arrow over the current unit, and the arrow for its aim or its range beside it.
@@ -29,9 +25,7 @@ void CondorPlaceArrows(void) {
         arrow->view.vz -= 10;
         arrow->dir = dir;
         arrow->view.vy -= g_CondorUnitTops[unit->type];
-        arrow->angle.vx = 0;
-        arrow->angle.vy = 0;
-        arrow->angle.vz = dir;
+        setVector(&arrow->angle, 0, 0, dir);
         arrow->aimDir = 0;
         if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
             CondorTurnStep(dir, 100);
@@ -131,18 +125,11 @@ s16 CondorSpawnMark(CondorUnit* owner, s16 type) {
     slot = CondorFindFreeProjectile();
     if (slot != CONDOR_NO_SLOT) {
         g_CondorSpawnBuf->type = type;
-        g_CondorSpawnBuf->time = g_CondorSpawnBuf->path = 0;
-        g_CondorSpawnBuf->x = g_CondorSpawnBuf->y = 0;
-        point.x = g_CondorSpawnBuf->x;
-        point.y = g_CondorSpawnBuf->y;
+        CondorClearSpawn(&point);
         unit = &g_CondorUnits[slot];
         CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
-        unit->pos.vx = owner->pos.vx;
-        unit->pos.vy = owner->pos.vy;
-        unit->pos.vz = owner->pos.vz;
-        unit->view.vx = owner->view.vx;
-        unit->view.vy = owner->view.vy;
-        unit->view.vz = owner->view.vz;
+        setVector(&unit->pos, owner->pos.vx, owner->pos.vy, owner->pos.vz);
+        setVector(&unit->view, owner->view.vx, owner->view.vy, owner->view.vz);
         unit->dir = owner->dir;
         return slot;
     }

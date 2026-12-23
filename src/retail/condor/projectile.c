@@ -224,18 +224,11 @@ s16 CondorSpawnProjectile(CondorUnit* owner, s16 type) {
             i = type;
         }
         g_CondorSpawnBuf->type = i;
-        g_CondorSpawnBuf->time = g_CondorSpawnBuf->path = 0;
-        g_CondorSpawnBuf->x = g_CondorSpawnBuf->y = 0;
-        point.x = g_CondorSpawnBuf->x;
-        point.y = g_CondorSpawnBuf->y;
+        CondorClearSpawn(&point);
         unit = &g_CondorUnits[slot];
         CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
-        unit->pos.vx = owner->pos.vx;
-        unit->pos.vy = owner->pos.vy;
-        unit->pos.vz = owner->pos.vz;
-        unit->view.vx = owner->view.vx;
-        unit->view.vy = owner->view.vy;
-        unit->view.vz = owner->view.vz;
+        setVector(&unit->pos, owner->pos.vx, owner->pos.vy, owner->pos.vz);
+        setVector(&unit->view, owner->view.vx, owner->view.vy, owner->view.vz);
         unit->dir = owner->dir;
         unit->pos.vz -= 20;
         unit->view.vz -= 20;

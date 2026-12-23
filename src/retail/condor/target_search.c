@@ -1,6 +1,8 @@
 //! PSYQ=3.3
 #include "condor.h"
 
+// Of the way across and the way down to a unit only the shorter one counts when the closest one is picked.
+
 // Lists the units of both sides around a point of the map and returns the closest one, -1 for none.
 s16 CondorFindUnitsAt(CondorPoint* point) {
     CondorUnit* unit;

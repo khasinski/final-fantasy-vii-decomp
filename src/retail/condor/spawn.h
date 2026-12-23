@@ -3,6 +3,14 @@
 
 #include "condor.h"
 
+// Sets up g_CondorSpawnBuf for something without a place or a time of its own.
+static inline void CondorClearSpawn(CondorPoint* point) {
+    g_CondorSpawnBuf->time = g_CondorSpawnBuf->path = 0;
+    g_CondorSpawnBuf->x = g_CondorSpawnBuf->y = 0;
+    point->x = g_CondorSpawnBuf->x;
+    point->y = g_CondorSpawnBuf->y;
+}
+
 // A free place for something thrown or shown, 0xFFFF for none.
 static inline u16 CondorFindFreeProjectile(void) {
     s32 i;

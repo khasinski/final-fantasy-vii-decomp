@@ -68,9 +68,7 @@ static inline s16 CondorLookAround(CondorUnit* unit) {
     if (unit->waitTimer == 0) {
         unit->waitTimer = (unit - g_CondorUnits + 20) & 7;
         if (unit->owner == CONDOR_NO_UNIT) {
-            reach.pos.vx = unit->pos.vx;
-            reach.pos.vy = unit->pos.vy - unit->sight * 4;
-            reach.pos.vz = unit->pos.vz;
+            setVector(&reach.pos, unit->pos.vx, unit->pos.vy - unit->sight * 4, unit->pos.vz);
             reach.width = reach.height = unit->sight * 16;
             hit = CondorFindInReach(&reach, 0, CONDOR_ALLIES);
             if (hit != -1) {
@@ -234,6 +232,12 @@ static inline void CondorResetUnit(CondorUnit* unit) {
     unit->target = CONDOR_NO_UNIT;
 }
 
+static inline void CondorChase(CondorUnit* unit, s32 target) {
+    g_CondorGoal.x = g_CondorUnits[target].pos.vx;
+    g_CondorGoal.y = g_CondorUnits[target].pos.vy;
+    CondorStartPath(unit);
+}
+
 // Goes after the target. The result is its number, -1 when there is none and -2 when it is gone.
 static inline s16 CondorFollowTarget(CondorUnit* unit) {
     s32 target;
@@ -241,9 +245,7 @@ static inline s16 CondorFollowTarget(CondorUnit* unit) {
     target = unit->target;
     if (target != -1) { // always: no target is 0xFF
         if (g_CondorUnits[target].flags != 0) {
-            g_CondorGoal.x = g_CondorUnits[target].pos.vx;
-            g_CondorGoal.y = g_CondorUnits[target].pos.vy;
-            CondorStartPath(unit);
+            CondorChase(unit, target);
             return target;
         }
         CondorResetUnit(unit);
@@ -301,9 +303,7 @@ s32 CondorUpdateEnemyUnit(CondorUnit* unit) {
             unit->target = target;
             unit->state = CONDOR_CHASES;
             unit->animFlags |= CONDOR_FIGHTS;
-            g_CondorGoal.x = g_CondorUnits[target].pos.vx;
-            g_CondorGoal.y = g_CondorUnits[target].pos.vy;
-            CondorStartPath(unit);
+            CondorChase(unit, target);
         }
         break;
     case CONDOR_SHOOTS:
@@ -399,14 +399,17 @@ static inline void CondorFollowOrder(CondorUnit* unit) {
     if (target != -1) { // always: no target is 0xFF
         if (unit->state == CONDOR_CHASES || unit->state == CONDOR_GOES_TO_HEAL) {
             if (g_CondorUnits[target].flags != 0) {
-                g_CondorGoal.x = g_CondorUnits[target].pos.vx;
-                g_CondorGoal.y = g_CondorUnits[target].pos.vy;
-                CondorStartPath(unit);
+                CondorChase(unit, target);
             } else {
                 CondorResetUnit(unit);
             }
         }
     }
+}
+
+static inline void CondorShowWalk(CondorUnit* unit) {
+    unit->anim = CONDOR_ANIM_WALK;
+    unit->animFlags |= CONDOR_MOVES;
 }
 
 void CondorUpdateUnitState(CondorUnit* unit) {
@@ -427,8 +430,7 @@ void CondorUpdateUnitState(CondorUnit* unit) {
     case CONDOR_WALKS:
         if (unit->anim != CONDOR_ANIM_WALK) {
             changed++;
-            unit->anim = CONDOR_ANIM_WALK;
-            unit->animFlags |= CONDOR_MOVES;
+            CondorShowWalk(unit);
         }
         break;
     case CONDOR_SHOOTS:
@@ -436,8 +438,7 @@ void CondorUpdateUnitState(CondorUnit* unit) {
     case CONDOR_CHASES:
         if (unit->anim != CONDOR_ANIM_WALK) {
             changed++;
-            unit->anim = CONDOR_ANIM_WALK;
-            unit->animFlags |= CONDOR_MOVES;
+            CondorShowWalk(unit);
         }
         CondorFollowOrder(unit);
         break;
@@ -451,8 +452,7 @@ void CondorUpdateUnitState(CondorUnit* unit) {
     case CONDOR_GOES_TO_HEAL:
         if (unit->anim != CONDOR_ANIM_WALK) {
             changed++;
-            unit->anim = CONDOR_ANIM_WALK;
-            unit->animFlags |= CONDOR_MOVES;
+            CondorShowWalk(unit);
         }
         CondorFollowOrder(unit);
         break;
@@ -504,14 +504,19 @@ s16 CondorShootAt(CondorUnit* unit, s32 index) {
     return 0;
 }
 
+static inline void CondorShowThrow(CondorUnit* unit) {
+    unit->anim = CONDOR_ANIM_ATTACK;
+    unit->animFlags |= CONDOR_HAS_THROWN;
+    unit->waitTimer = unit->recoverTime;
+    CondorResetUnitAnim(unit);
+}
+
 // Hits the target again if it can still be reached. The result is 1 if it did.
 s16 CondorShootAgain(CondorUnit* unit) {
     CondorUnit reach;
     s16 i;
 
-    reach.pos.vx = unit->pos.vx;
-    reach.pos.vy = unit->pos.vy;
-    reach.pos.vz = unit->pos.vz;
+    setVector(&reach.pos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
     reach.width = reach.height = unit->range;
     if (unit - g_CondorUnits < CONDOR_ALLIES) {
         CondorFindInReach(&reach, CONDOR_ALLIES, CONDOR_FIGHTERS);
@@ -522,10 +527,7 @@ s16 CondorShootAgain(CondorUnit* unit) {
         for (i = 0; i < g_CondorHitCount; i++) {
             if (g_CondorHits[i].unit == &g_CondorUnits[unit->target]) {
                 if (CondorShootAt(unit, unit->target) == 1) {
-                    unit->anim = CONDOR_ANIM_ATTACK;
-                    unit->animFlags |= CONDOR_HAS_THROWN;
-                    unit->waitTimer = unit->recoverTime;
-                    CondorResetUnitAnim(unit);
+                    CondorShowThrow(unit);
                     return 1;
                 }
             }
@@ -541,9 +543,7 @@ s16 CondorShootNearby(CondorUnit* unit) {
     CondorUnit* target;
     s16 i;
 
-    reach.pos.vx = unit->pos.vx;
-    reach.pos.vy = unit->pos.vy;
-    reach.pos.vz = unit->pos.vz;
+    setVector(&reach.pos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
     reach.width = reach.height = unit->range;
     if (unit - g_CondorUnits < CONDOR_ALLIES) {
         CondorFindInReach(&reach, CONDOR_ALLIES, CONDOR_FIGHTERS);
@@ -554,10 +554,7 @@ s16 CondorShootNearby(CondorUnit* unit) {
         for (i = 0; i < g_CondorHitCount; i++) {
             target = g_CondorHits[i].unit;
             if (CondorShootAt(unit, target - g_CondorUnits) == 1) {
-                unit->anim = CONDOR_ANIM_ATTACK;
-                unit->animFlags |= CONDOR_HAS_THROWN;
-                unit->waitTimer = unit->recoverTime;
-                CondorResetUnitAnim(unit);
+                CondorShowThrow(unit);
                 return 1;
             }
         }

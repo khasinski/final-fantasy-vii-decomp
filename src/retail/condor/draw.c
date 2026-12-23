@@ -15,15 +15,9 @@ void CondorDrawChoiceBox(u_long* ot, s32 bufIdx) {
     CondorChoiceBox* box;
     POLY_F4* poly;
 
-    rot.vx = 0;
-    rot.vy = 0;
-    rot.vz = 0;
-    pos.vx = g_CondorBoxX - CONDOR_MIDDLE_X;
-    pos.vy = g_CondorBoxY - CONDOR_MIDDLE_Y;
-    pos.vz = 0;
-    scale.vx = g_CondorScreenDist;
-    scale.vy = g_CondorScreenDist;
-    scale.vz = g_CondorScreenDist;
+    setVector(&rot, 0, 0, 0);
+    setVector(&pos, g_CondorBoxX - CONDOR_MIDDLE_X, g_CondorBoxY - CONDOR_MIDDLE_Y, 0);
+    setVector(&scale, g_CondorScreenDist, g_CondorScreenDist, g_CondorScreenDist);
 
     PushMatrix();
     buf = g_CondorDrawBuf;
@@ -144,21 +138,11 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     PushMatrix();
     bodyMatrix = &body;
     turnMatrix = &turn;
-    g_CondorViewAngle.vx = 0;
-    g_CondorViewAngle.vy = 0;
-    g_CondorViewAngle.vz = 0;
-    g_CondorModelAngle.vx = 0;
-    g_CondorModelAngle.vy = 0;
-    g_CondorModelAngle.vz = 0;
-    g_CondorBgTrans.vx = 0;
-    g_CondorBgTrans.vy = 0;
-    g_CondorBgTrans.vz = 0;
-    angle.vx = 0;
-    angle.vy = 0;
-    angle.vz = 0;
-    offset.vx = 0;
-    offset.vy = 0;
-    offset.vz = 0;
+    setVector(&g_CondorViewAngle, 0, 0, 0);
+    setVector(&g_CondorModelAngle, 0, 0, 0);
+    setVector(&g_CondorBgTrans, 0, 0, 0);
+    setVector(&angle, 0, 0, 0);
+    setVector(&offset, 0, 0, 0);
     RotMatrix(&g_CondorViewAngle, view);
     TransMatrix(view, &g_CondorBgTrans);
     SetRotMatrix(view);
@@ -239,28 +223,16 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
 
     if (g_CondorSubMode == CONDOR_MODE_RING) {
         PushMatrix();
-        g_CondorViewAngle.vx = 0;
-        g_CondorViewAngle.vy = 0;
-        g_CondorViewAngle.vz = 0;
-        g_CondorModelAngle.vx = 0;
-        g_CondorModelAngle.vy = 0;
-        g_CondorModelAngle.vz = 0;
-        g_CondorBgTrans.vx = 0;
-        g_CondorBgTrans.vy = 0;
-        g_CondorBgTrans.vz = 0;
-        angle.vx = 0;
-        angle.vy = 0;
-        angle.vz = 0;
-        offset.vx = 0;
-        offset.vy = 0;
-        offset.vz = 0;
+        setVector(&g_CondorViewAngle, 0, 0, 0);
+        setVector(&g_CondorModelAngle, 0, 0, 0);
+        setVector(&g_CondorBgTrans, 0, 0, 0);
+        setVector(&angle, 0, 0, 0);
+        setVector(&offset, 0, 0, 0);
         RotMatrix(&g_CondorViewAngle, view);
         TransMatrix(view, &g_CondorBgTrans);
         SetRotMatrix(view);
         SetTransMatrix(view);
-        center.vx = 0;
-        center.vy = 0;
-        center.vz = g_CondorRingCenter.vz;
+        setVector(&center, 0, 0, g_CondorRingCenter.vz);
         PushMatrix();
         RotMatrix(&g_CondorRingAngle, g_CondorRingMatrix);
         ScaleMatrix(g_CondorRingMatrix, &g_CondorRingScale);
@@ -325,9 +297,9 @@ void CondorDrawDeployLine(void) {
         g_CondorDrawBuf->deployLine.r0 = g_CondorDeployLineLight;
         g_CondorDrawBuf->deployLine.g0 = 0;
         g_CondorDrawBuf->deployLine.b0 = 0;
-        AddPrim(&g_CondorDrawBuf->ot[0xFFE], &g_CondorDrawBuf->deployLine);
+        AddPrim(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 2], &g_CondorDrawBuf->deployLine);
         SetDrawMode(&g_CondorDrawBuf->panelMode, 0, 0, GetTPage(0, 1, 0x340, 0), NULL);
-        AddPrim(&g_CondorDrawBuf->ot[0xFFE], &g_CondorDrawBuf->panelMode);
+        AddPrim(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 2], &g_CondorDrawBuf->panelMode);
     }
 }
 
@@ -352,7 +324,7 @@ void CondorDrawNavDebug(u_long* ot, s32 bufIdx) {
     for (i = 0; i < g_CondorNavTriCount; i++, tri++, line++) {
         if (RotAverageNclip4(&tri->verts[0], &tri->verts[1], &tri->verts[2], &tri->verts[0], (long*)&line->x0,
                              (long*)&line->x1, (long*)&line->x2, (long*)&line->x3, &p, &otz, &flag) > 0) {
-            if (otz > 0 && otz < 0x1000) {
+            if (otz > 0 && otz < CONDOR_OT_SIZE) {
                 AddPrim(ot, line);
             }
         }

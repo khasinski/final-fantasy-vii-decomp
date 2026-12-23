@@ -50,15 +50,9 @@ void CondorStepUnitMove(CondorUnit* unit) {
             CondorAdvancePath(unit);
         } else {
             unit->state = CONDOR_STANDS;
-            unit->vel.vx = 0;
-            unit->vel.vy = 0;
-            unit->vel.vz = 0;
+            setVector(&unit->vel, 0, 0, 0);
             unit->animFlags &= 0xFF & ~CONDOR_MOVES;
-            if (g_CondorCurUnit == -1) {
-                g_CondorCurUnit = unit - g_CondorUnits;
-                CondorDrawUnitHpText();
-                g_CondorCurUnit = -1;
-            }
+            CondorShowNameOf(unit);
             CondorShowNotice(CONDOR_NOTICE_ARRIVED, CONDOR_TEXT_ARRIVED, unit - g_CondorUnits);
         }
     }
