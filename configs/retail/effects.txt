@@ -35,7 +35,7 @@ chikasui dispatch eruption eruption_path eruption_start flip path
 cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view
 climb dispatch_data flip_large
 club1 card card_begin card_motion card_trigger dispatch geometry select
-club2 card card_begin card_motion dispatch geometry select
+club2 card card_begin card_motion club2 club2_ring dispatch geometry select
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
 cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_rock comet_shower comet_shower_start comet_spark dispatch
 conf geometry select variants_data confu confu_start
@@ -50,7 +50,7 @@ debucho camera dispatch_data duration script_alex sprite
 dejon dispatch flip_large
 dethfo dispatch select
 dethper dispatch geometry select
-dia dispatch flip targets view
+dia dispatch flip targets view dia
 dia1 card card_begin card_motion card_trigger dispatch geometry select
 dia2 card card_begin card_motion card_trigger dispatch geometry select
 dise card dispatch_data geometry select
@@ -143,7 +143,7 @@ koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple
 kujata camera dispatch_data duration ease model_prims script shake sprite
 kusai dispatch select
 kyogiri flip_large
-lamu camera dispatch_data duration script_lamu
+lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
 lasboss camera dispatch duration ease flip_table impact_exact script
 lasboss2 dispatch flip
 laser dispatch flip_large launch_1
@@ -190,7 +190,7 @@ quasar dispatch flip impact_exact
 queig dispatch select
 queik dispatch select
 queir dispatch select
-raise select
+raise select raise
 rakuseki dispatch flip impact_1800
 ranto dispatch_data flip_8000
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley
@@ -272,7 +272,7 @@ wpcu geometry select weapon_cu weapon_start
 wpea geometry select weapon_ea weapon_start
 wpke geometry select weapon weapon_start
 wpsi geometry select weapon_si weapon_start
-wpyu geometry select weapon_start weapon_yu
+wpyu geometry select shuriken weapon_start weapon_yu
 yami dispatch endpoints_9 flip impact_exact
 yu_waku dispatch endpoints
 zenbaku dispatch select
