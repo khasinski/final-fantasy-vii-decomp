@@ -76,7 +76,7 @@ static ModelFaceG3* BreakFacesFT4(ShatterWork* work, u8* pool, u16* list) {
 }
 
 void MagicBreakModel(ShatterWork* work) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
     work->faces = 0;
@@ -197,7 +197,7 @@ static ModelFaceG3* AddShardsFT4(ShatterWork* work, u8* pool, u16* list, s32 fra
 }
 
 void* MagicAddBrokenModel(ShatterWork* work, s32 frame) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
     work->tpage = *(u32*)list & 0xFFFF0000;

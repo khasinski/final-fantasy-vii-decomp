@@ -55,6 +55,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     }
     g_BattleSennkokuCandidateMask = g_BattleSennkokuTargetMask = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+        // The root has the layout of a BattleModelSub. Reached as rootTrans of the BattleModel, it gives other code.
         root = (BattleModelSub*)&g_BattleModels[i].stageMatrix;
         pos = &root->trans;
         if (root->trans.vx >= left && root->trans.vx <= right && root->trans.vz >= back && root->trans.vz <= front) {

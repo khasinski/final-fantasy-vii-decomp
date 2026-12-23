@@ -30,7 +30,7 @@ void MagicAimStones(void) {
     s32 i;
 
     size = *model / 4 * 4;
-    faces = (u8*)(model + 1);
+    faces = MODEL_POOL(model);
     face.list = (s16*)(size + faces);
     stone = g_MagicStones;
     count = *face.list;

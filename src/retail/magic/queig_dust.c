@@ -68,10 +68,11 @@ void MagicDrawDust(void) {
 }
 
 void MagicSetRockShape(SVECTOR* shape) {
+    SVECTOR* vertices = (SVECTOR*)(g_MagicRockModel + 1);
     s32 i;
 
     for (i = 0; i < ROCK_VERTICES; i++) {
-        ((SVECTOR*)(g_MagicRockModel + 1))[i] = shape[i];
+        vertices[i] = shape[i];
     }
 }
 

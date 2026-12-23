@@ -23,7 +23,7 @@ extern Vahamut2GroundWork* g_MagicGroundWork;
 
 void MagicBreakGround(void) {
     Vahamut2GroundPiece* piece = g_MagicGroundPieces;
-    u8* pool = (u8*)(g_MagicGroundModel + 1);
+    u8* pool = MODEL_POOL(g_MagicGroundModel);
     ModelFacePtr face;
     SVECTOR* v0;
     SVECTOR* v1;

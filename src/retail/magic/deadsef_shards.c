@@ -60,7 +60,7 @@ s32 MagicSplitModel(s32* model, s32 index) {
     s32 i;
     s32 j;
 
-    pool = (u8*)(model + 1);
+    pool = MODEL_POOL(model);
     face.list = (s16*)(pool + *model);
     SPLIT_FACES(ft3, 3, CENTRE_3)
     SPLIT_FACES(ft4, 4, CENTRE_4)

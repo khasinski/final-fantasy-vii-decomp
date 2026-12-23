@@ -56,12 +56,12 @@ void MagicShowSummon(void) {
 
 // Draws the summon over the scene, through an ordering table of its own.
 void MagicDrawSummonInFront(void) {
-    u_long** ot = &((u_long**)g_MagicTextures)[g_MagicBoneOtFlip * OT_LENGTH];
+    u_long* ot = &g_MagicTextures[g_MagicBoneOtFlip * OT_LENGTH];
     BattleModel* model = &SUMMON;
     BattleModelSub* bone;
     s32 i;
 
-    ClearOTagR((u_long*)ot, OT_LENGTH);
+    ClearOTagR(ot, OT_LENGTH);
     for (i = 0; i < model->numBones; i++) {
         bone = &model->boneTransforms[i];
         RotMatrixYXZ(&bone->rot, g_MagicBoneWork);
@@ -73,7 +73,7 @@ void MagicDrawSummonInFront(void) {
         SetTransMatrix(&bone->m);
         g_MagicBoneDesc.model = model->boneModels[i];
         if (g_MagicBoneDesc.model != NULL) {
-            g_BattlePrim = BattleModelAddPrims(&g_MagicBoneDesc, ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleModelAddPrims(&g_MagicBoneDesc, (u_long**)ot, 12, g_BattlePrim);
         }
     }
     AddPrims(&g_cDb->otFront[1], &ot[OT_LENGTH - 1], ot);

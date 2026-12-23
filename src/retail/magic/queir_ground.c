@@ -102,7 +102,7 @@ static ModelFaceG3* BreakFacesFT4(GroundWork* work, u8* pool, u16* list) {
 }
 
 void MagicBreakGround(GroundWork* work) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
     work->faces = 0;
@@ -290,7 +290,7 @@ static ModelFaceG3* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 fram
 }
 
 void* MagicAddGround(GroundWork* work, s32 frame) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
     work->tpage = *(u32*)list & 0xFFFF0000;
