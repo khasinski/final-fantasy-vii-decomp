@@ -95,8 +95,6 @@ extern s32 g_MagicFlags;
 extern u8 g_MagicPrimBuf0[];
 extern u8 g_MagicPrimBuf1[];
 extern u8 g_MagicTimData[];
-extern u8 g_MagicTmdData[];
-extern u8 g_MagicTmdHeader[];
 
 extern s32 g_MagicSceneFlipped; // the caster stands on the side of the enemies
 
