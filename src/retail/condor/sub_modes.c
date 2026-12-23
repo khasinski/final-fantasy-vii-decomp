@@ -174,9 +174,9 @@ s16 CondorMoveCursorToUnit(void) {
 s16 CondorMoveCursorToOrder(void) {
     s32 i;
 
-    if (g_CondorOrderTimer != 0) {
+    if (g_CondorMessageTimer != 0) {
         g_CondorPanels[10].x = -8;
-        g_CondorPanels[10].y = -32 - (g_CondorOrderTimer >> 2) % 3;
+        g_CondorPanels[10].y = -32 - (g_CondorMessageTimer >> 2) % 3;
     } else {
         CondorSpeedUpCursor();
         for (i = 0; i < g_CondorCursorSpeed; i++) {

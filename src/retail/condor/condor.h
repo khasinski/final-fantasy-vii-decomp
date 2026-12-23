@@ -670,7 +670,6 @@ extern s16 g_CondorCursorSpeed; // steps in a frame when it moves by itself
 extern s16 g_CondorCursorMaxSpeed;
 extern s16 g_CondorNextCurUnit;
 extern s16 g_CondorBannerEnd;
-extern u16 g_CondorOrderTimer;
 extern s16 g_CondorPauseStage;
 extern u16 g_CondorPausePhase;
 extern u16 g_CondorPauseX;
