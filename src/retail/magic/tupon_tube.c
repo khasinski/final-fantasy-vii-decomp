@@ -1,0 +1,258 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "tupon.h"
+
+#define TUBE_NODES 16
+#define TUBE_SIDES 16
+
+typedef struct {
+    s16 state;
+    s16 frame;
+    s16 pad04[14];
+} TuponTubeEffect;
+
+// One node of the line through the middle of the whirlwind.
+typedef struct {
+    SVECTOR pos;
+    SVECTOR sway; // phases of the sideways movement
+    s32 radius;
+} TuponTubeNode;
+
+typedef struct {
+    SVECTOR vec;
+    VECTOR pad08;
+    MATRIX mat;
+} TuponTubeSwayWork;
+
+typedef struct {
+    SVECTOR center;
+    SVECTOR pad08;
+    SVECTOR rings[2][TUBE_SIDES]; // the node before and the current one
+    s32 otz;
+    s32 p;
+    s32 flag;
+} TuponTubeDrawWork;
+
+extern TuponTubeEffect g_BattleEffectSlots[];
+extern s32 g_MagicTubeFlip;
+extern TuponTubeDrawWork* g_MagicTubeDrawWork;
+extern SVECTOR g_MagicTubeSway;
+extern SVECTOR g_MagicTubeSwayDrift;
+extern TuponTubeSwayWork* g_MagicTubeSwayWork;
+extern TuponTubeNode g_MagicTubeNodes[TUBE_NODES];
+extern POLY_FT4 g_MagicTubePrims[TUBE_NODES - 1][TUBE_SIDES][2];
+
+// Prepares the quads of the whirlwind and a straight line of nodes.
+void MagicInitTuponTube(void) {
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 n;
+    s32 t;
+
+    for (i = 0; i < TUBE_NODES - 1; i++) {
+        s32 uBase;
+        s32 clut;
+        u8 vTop;
+        u8 vBottom;
+
+        n = i;
+        if (n < 8) {
+            uBase = 0;
+            clut = 0x3FB0;
+        } else {
+            n -= 8;
+            uBase = 0x40;
+            clut = 0x3F70;
+        }
+        t = (n << 12) / 8;
+        vBottom = -4 - ((t * 125) >> 12);
+        t = ((n + 1) << 12) / 8;
+        vTop = -4 - ((t * 125) >> 12);
+        for (j = 0; j < TUBE_SIDES; j++) {
+            u8 u0;
+            u8 u1;
+
+            n = j % 8;
+            // Every other half of the four columns is mirrored.
+            if (n < 4) {
+                u0 = uBase + n * 16;
+                u1 = u0 | 15;
+            } else {
+                n = 8 - n;
+                u0 = uBase + (n * 16 - 1);
+                u1 = u0 - 15;
+            }
+            for (k = 0; k < 2; k++) {
+                POLY_FT4* prim = &g_MagicTubePrims[i][j][k];
+
+                *(u32*)&prim->tag = 0x09000000;
+                *(u32*)&prim->r0 = 0x2E808080;
+                prim->u0 = prim->u2 = u0;
+                prim->u1 = prim->u3 = u1;
+                prim->v0 = prim->v1 = vTop;
+                prim->v2 = prim->v3 = vBottom;
+                prim->clut = clut;
+                prim->tpage = 0xAF;
+            }
+        }
+    }
+    for (i = 0; i < TUBE_NODES; i++) {
+        g_MagicTubeNodes[i].pos.vx = 0;
+        g_MagicTubeNodes[i].pos.vy = i * 1000 / 15;
+        g_MagicTubeNodes[i].pos.vz = 7000;
+        g_MagicTubeNodes[i].radius = 1000;
+    }
+}
+
+// Calculates the corners of the ring around one node.
+#define TUBE_RING(node, which, side, a, angle)                                                                         \
+    side = 0;                                                                                                          \
+    a = angle;                                                                                                         \
+    g_MagicTubeDrawWork->center = g_MagicTubeNodes[node].pos;                                                          \
+    radius = g_MagicTubeNodes[node].radius;                                                                            \
+    for (; side < TUBE_SIDES; side++) {                                                                                \
+        g_MagicTubeDrawWork->rings[which][side].vx = g_MagicTubeDrawWork->center.vx + ((radius * rsin(a)) >> 12);      \
+        g_MagicTubeDrawWork->rings[which][side].vy = g_MagicTubeDrawWork->center.vy;                                   \
+        g_MagicTubeDrawWork->rings[which][side].vz = g_MagicTubeDrawWork->center.vz + ((radius * rcos(a)) >> 12);      \
+        a += 0x1000 / TUBE_SIDES;                                                                                      \
+    }
+
+// Draws the whirlwind, twisted by 0x40 from node to node, with one grey level.
+void MagicDrawTuponTube(s32 angle, s32 level) {
+    POLY_FT4* prim;
+    s32 color;
+    s32 cur;
+    s32 i;
+    s32 j;
+    s32 a; // angle within a ring
+    s32 a0; // the same for the first ring
+    s32 radius;
+
+    SetRotMatrix(&g_MagicView);
+    SetTransMatrix(&g_MagicView);
+    color = level | (level << 8) | (level << 16) | 0x2E000000;
+    cur = 0;
+    TUBE_RING(0, cur, i, a0, angle);
+    for (i = 1; i < TUBE_NODES; i++) {
+        cur ^= 1;
+        angle -= 0x40;
+        TUBE_RING(i, cur, j, a, angle);
+        for (j = 0; j < TUBE_SIDES; j++) {
+            prim = &g_MagicTubePrims[i - 1][j][g_MagicTubeFlip];
+            g_MagicTubeDrawWork->otz =
+                RotAverage4(&g_MagicTubeDrawWork->rings[cur][j], &g_MagicTubeDrawWork->rings[cur][(j + 1) % TUBE_SIDES],
+                            &g_MagicTubeDrawWork->rings[cur ^ 1][j],
+                            &g_MagicTubeDrawWork->rings[cur ^ 1][(j + 1) % TUBE_SIDES],
+                            (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3,
+                            &g_MagicTubeDrawWork->p, &g_MagicTubeDrawWork->flag);
+            if (!(g_MagicTubeDrawWork->flag & 0x60000)) {
+                *(u32*)&prim->r0 = color;
+                AddPrim(&g_cDb->ot[g_MagicTubeDrawWork->otz >> 2], prim);
+            }
+        }
+    }
+    g_MagicTubeFlip ^= 1;
+}
+
+// Changes an angle at random by up to half the range.
+#define SWAY(dest, angle, range)                                                                                       \
+    {                                                                                                                  \
+        s32 step = rand();                                                                                             \
+        u16 low = angle - range / 2;                                                                                   \
+        dest = low + step % range;                                                                                     \
+    }
+
+// Passes the sway on from node to node and moves the end of the whirlwind at random.
+void MagicMoveTuponTube(s32 height, s32 radius, s32 sway, s32 phase) {
+    s32 i;
+
+    for (i = TUBE_NODES - 1; i >= 0; i--) {
+        s32 t = (i << 12) / 15;
+
+        if (i > 0) {
+            SWAY(g_MagicTubeNodes[i].sway.vx, g_MagicTubeNodes[i - 1].sway.vx, 32)
+            SWAY(g_MagicTubeNodes[i].sway.vy, g_MagicTubeNodes[i - 1].sway.vy, 32)
+            SWAY(g_MagicTubeNodes[i].sway.vz, g_MagicTubeNodes[i - 1].sway.vz, 32)
+        } else {
+            g_MagicTubeNodes[i].sway.vx = g_MagicTubeSway.vx;
+            g_MagicTubeNodes[i].sway.vy = g_MagicTubeSway.vy;
+            g_MagicTubeNodes[i].sway.vz = g_MagicTubeSway.vz;
+            SWAY(g_MagicTubeSwayDrift.vx, g_MagicTubeSwayDrift.vx, 256)
+            SWAY(g_MagicTubeSwayDrift.vy, g_MagicTubeSwayDrift.vy, 256)
+            SWAY(g_MagicTubeSwayDrift.vz, g_MagicTubeSwayDrift.vz, 256)
+            g_MagicTubeSway.vx += (rsin(g_MagicTubeSwayDrift.vx) * 0x200) >> 12;
+            g_MagicTubeSway.vy += (rsin(g_MagicTubeSwayDrift.vy) * 0x200) >> 12;
+            g_MagicTubeSway.vz += (rsin(g_MagicTubeSwayDrift.vz) * 0x200) >> 12;
+        }
+        g_MagicTubeSwayWork->vec.vx = rsin(g_MagicTubeNodes[i].sway.vx) * 0x200 >> 12;
+        g_MagicTubeSwayWork->vec.vy = rsin(g_MagicTubeNodes[i].sway.vy) * 0x200 >> 12;
+        g_MagicTubeSwayWork->vec.vz = rsin(g_MagicTubeNodes[i].sway.vz) * 0x200 >> 12;
+        RotMatrixYXZ(&g_MagicTubeSwayWork->vec, &g_MagicTubeSwayWork->mat);
+        g_MagicTubeSwayWork->vec.vx = (sway * (((t * 0xE00) >> 12) + 0x200)) >> 12;
+        g_MagicTubeSwayWork->vec.vy = 0;
+        g_MagicTubeSwayWork->vec.vz = 0;
+        ApplyMatrixSV(&g_MagicTubeSwayWork->mat, &g_MagicTubeSwayWork->vec, &g_MagicTubeSwayWork->vec);
+        g_MagicTubeNodes[i].pos.vx = g_MagicTubeSwayWork->vec.vx;
+        g_MagicTubeNodes[i].pos.vy = -((height * t) >> 12) + (g_MagicTubeSwayWork->vec.vy >> 4);
+        g_MagicTubeNodes[i].pos.vz = g_MagicTubeSwayWork->vec.vz + 7000;
+        g_MagicTubeNodes[i].radius =
+            (radius * (0x1000 - ((TuponEase(rsin(((t * 0x800) >> 12) + phase), 1) * 0x800) >> 12))) >> 12;
+    }
+}
+
+// The whirlwind grows for 50 frames, stays for 120 and fades out in 15.
+void MagicUpdateTuponTube(void) {
+    TuponTubeEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    s32 height;
+    s32 radius;
+    s32 sway;
+    s32 phase;
+    s32 level;
+    s32 frame;
+    s32 t;
+
+    if (slot->frame == 0 && !g_BattlePaused) {
+        MagicInitTuponTube();
+    }
+    if (slot->frame < 10) {
+        level = (slot->frame * 0x80) / 10;
+    } else {
+        level = 0x80;
+    }
+    if (!g_BattlePaused) {
+        frame = slot->frame;
+        if (frame < 50) {
+            t = (frame << 12) / 50;
+            height = ((t * 19000) >> 12) + 1000;
+            radius = ((t * 3000) >> 12) + 1000;
+            sway = ((t * 900) >> 12) + 100;
+            phase = (-((TuponEaseOut(t, 1) << 12) >> 1) >> 12) + 0x800;
+        } else {
+            frame -= 50;
+            if (frame < 120) {
+                height = 20000;
+                radius = 4000;
+                sway = 1000;
+                phase = 0;
+            } else {
+                frame -= 120;
+                if (frame < 15) {
+                    t = (frame << 12) / 15;
+                    height = 20000;
+                    radius = 4000;
+                    sway = 1000;
+                    phase = 0;
+                    level = ((t * -0x80) >> 12) + 0x80;
+                } else {
+                    slot->state = -1;
+                    return;
+                }
+            }
+        }
+        MagicMoveTuponTube(height, radius, sway, phase);
+    }
+    MagicDrawTuponTube(slot->frame << 7, level);
+    if (!g_BattlePaused) {
+        slot->frame++;
+    }
+}
