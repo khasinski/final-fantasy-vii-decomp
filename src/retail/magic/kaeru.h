@@ -10,15 +10,29 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 radius; // of a star: its scale
-    s16 width;
-    s16 height; // of a star: its angle on the circle
-    s16 spin;
-    s16 distance; // of the puffs: their scale
-    s16 distanceStep;
+    s16 radius; // of the smoke. Of the circle of stars: the scale of a star
+    s16 width;  // of the smoke. Of the circle of stars: its radius
+    s16 height;
+    s16 pad12;
+    s16 scale; // of the puffs
+    s16 pad16;
     s16 firstPuff;
     s16 pad1A[3];
 } MagicFrogEffect;
+
+// A star moves outwards while it goes round.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos; // of the centre
+    s16 scale;
+    s16 pad0E;
+    s16 angle;
+    s16 spin;
+    s16 distance;
+    s16 distanceStep;
+    s16 pad18[4];
+} MagicStarEffect;
 
 extern MagicFrogEffect g_BattleEffectSlots[];
 extern s32 g_MagicTarget;

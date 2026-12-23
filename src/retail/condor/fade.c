@@ -11,6 +11,7 @@ s32 CondorDrawMap(u_long* ot) {
     SPRT_16* tile;
     s32 mode;
     s32 bottom;
+    s32 rest;
     s32 top;
     s32 fineX;
     s32 fineY;
@@ -30,10 +31,13 @@ s32 CondorDrawMap(u_long* ot) {
     bottom = 0x100 - (camY & 0xF0);
     fineX = camX & 0xF;
     top = camY & ~0xF;
-    // No effect, but the bytes need it. Certain: the original keeps ~0xF in a register and reads the camera again.
-    // A guess: that an unused comparison like this one is the reason, and what it compares and sets.
-    if ((g_CondorCamY & ~0xF) != top) {
-        camY = g_CondorCamY;
+    // The first value of rest is not used: the second page computes it again. Certain: the original keeps ~0xF in a
+    // register and reads the camera again below, which a condition with a lost result explains. A guess: that it was
+    // the height of the second page, with the first one rounded up to tiles; other conditions give the same bytes.
+    if (((bottom + 0xF) & ~0xF) < 0xE0) {
+        rest = 0xE0 - bottom;
+    } else {
+        rest = 0;
     }
     fineY = g_CondorDrawnCamY & 0xF;
     if (bottom >= 0xE0) {
@@ -75,12 +79,12 @@ s32 CondorDrawMap(u_long* ot) {
         }
     }
     AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode++]);
-    bottom = (top & 0xF0) - 0x20;
-    if (bottom > 0) {
-        if (bottom >= 0xE0) {
-            bottom = 0xE0;
+    rest = (top & 0xF0) - 0x20;
+    if (rest > 0) {
+        if (rest >= 0xE0) {
+            rest = 0xE0;
         }
-        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < bottom; row += 16, y += 16) {
+        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < rest; row += 16, y += 16) {
             v = row;
             if (row == 0x1F0) {
                 v = 0x1EF;
@@ -97,7 +101,7 @@ s32 CondorDrawMap(u_long* ot) {
             }
         }
         AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode++]);
-        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < bottom; row += 16, y += 16) {
+        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < rest; row += 16, y += 16) {
             v = row;
             if (row == 0x1F0) {
                 v = 0x1EF;

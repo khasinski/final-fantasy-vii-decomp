@@ -10,6 +10,8 @@ typedef struct {
     s16 padC[10];
 } MagicJakiEffect;
 
+#define ATTACK_FRAMES 35
+
 extern MagicJakiEffect g_BattleEffectSlots[];
 extern s32 g_MagicSparkCount;
 extern s32 g_MagicStreakCount;

@@ -27,7 +27,7 @@ void MagicDrawBolt(void) {
     RotMatrixYXZ(&slot->rot, &g_MagicBoltWork->mat);
     g_MagicBoltWork->mat.t[0] = (slot->pos.vx * g_MagicBoltSpread) >> 12;
     g_MagicBoltWork->mat.t[1] = 0;
-    g_MagicBoltWork->mat.t[2] = ((slot->pos.vz * g_MagicBoltSpread) >> 12) - 5000;
+    g_MagicBoltWork->mat.t[2] = ((slot->pos.vz * g_MagicBoltSpread) >> 12) + KUJATA_SCENE_Z;
     CompMatrix(&g_MagicView, &g_MagicBoltWork->mat, &g_MagicBoltWork->mat);
     ScaleMatrix(&g_MagicBoltWork->mat, &g_MagicBoltWork->scale);
     SetRotMatrix(&g_MagicBoltWork->mat);

@@ -69,8 +69,8 @@ inline void HighwayRiderReset(s32 index) {
     state->common.status = HIGHWAY_RIDER_INACTIVE;
 }
 
-// These two initializers address the state as words. Direct structure stores
-// change the instruction schedule, so derive the indices from the field layout.
+// The next two functions address the state as words: with stores to the structure GCC orders the instructions in
+// another way. The macro takes the index of the word from the structure.
 #define RIDER_PARAM(words, field) (words)[(u32)&((HighwayRiderState*)0)->field / sizeof(s32)]
 
 void HighwayRidersSetup(void) {
@@ -82,8 +82,8 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.type) = HIGHWAY_RIDER_PLAYER;
     RIDER_PARAM(params, common.allocatedNodes) = 4;
     RIDER_PARAM(params, common.nodeCount) = 2;
-    RIDER_PARAM(params, common.vehicleModel) = 1;
-    RIDER_PARAM(params, common.riderModel) = 0;
+    RIDER_PARAM(params, common.vehicleModel) = HIGHWAY_KAWAI_PLAYER_BIKE;
+    RIDER_PARAM(params, common.riderModel) = HIGHWAY_KAWAI_PLAYER;
     RIDER_PARAM(params, common.x) = 0;
     RIDER_PARAM(params, common.z) = 0x3E800;
     RIDER_PARAM(params, common.maxZ) = 0xDAC00;
@@ -116,11 +116,11 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.allocatedNodes) = 3;
     RIDER_PARAM(params, common.nodeCount) = 3;
     if (!g_HighwayArcadeMode) {
-        RIDER_PARAM(params, common.vehicleModel) = 2;
-        RIDER_PARAM(params, common.riderModel) = 13;
+        RIDER_PARAM(params, common.vehicleModel) = HIGHWAY_KAWAI_STORY_TRUCK;
+        RIDER_PARAM(params, common.riderModel) = HIGHWAY_KAWAI_TRUCK_RIDERS;
     } else {
-        RIDER_PARAM(params, common.vehicleModel) = 17;
-        RIDER_PARAM(params, common.riderModel) = HIGHWAY_NO_MODEL;
+        RIDER_PARAM(params, common.vehicleModel) = HIGHWAY_KAWAI_ARCADE_TRUCK;
+        RIDER_PARAM(params, common.riderModel) = HIGHWAY_KAWAI_NONE;
     }
     RIDER_PARAM(params, common.x) = 0;
     RIDER_PARAM(params, common.z) = 0x9C400;
@@ -149,8 +149,8 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.type) = HIGHWAY_RIDER_BOSS;
     RIDER_PARAM(params, common.allocatedNodes) = 2;
     RIDER_PARAM(params, common.nodeCount) = 1;
-    RIDER_PARAM(params, common.vehicleModel) = 12;
-    RIDER_PARAM(params, common.riderModel) = HIGHWAY_NO_MODEL;
+    RIDER_PARAM(params, common.vehicleModel) = HIGHWAY_KAWAI_BOSS;
+    RIDER_PARAM(params, common.riderModel) = HIGHWAY_KAWAI_NONE;
     RIDER_PARAM(params, common.x) = 0x3E800;
     RIDER_PARAM(params, common.z) = -7000;
     RIDER_PARAM(params, common.maxZ) = 0x5DC00;
@@ -307,26 +307,26 @@ void HighwayEnemySpawn(s32 index) {
     case 0:
         state->common.hp = 5;
         state->common.maxHp = 5;
-        vehicleModel = index + 1;
+        vehicleModel = index - HIGHWAY_ENEMY0 + HIGHWAY_KAWAI_EVASIVE_BIKE;
         break;
     case 1:
-        vehicleModel = index + 7;
+        vehicleModel = index - HIGHWAY_ENEMY0 + HIGHWAY_KAWAI_DIRECT_BIKE;
         state->common.hp = 60;
         state->common.maxHp = 60;
         break;
     case 2:
-        vehicleModel = index + 12;
+        vehicleModel = index - HIGHWAY_ENEMY0 + HIGHWAY_KAWAI_ERRATIC_BIKE;
         state->common.hp = 30;
         state->common.maxHp = 30;
         break;
     default:
-        vehicleModel = index + 1;
+        vehicleModel = index - HIGHWAY_ENEMY0 + HIGHWAY_KAWAI_EVASIVE_BIKE;
         state->common.hp = 40;
         state->common.maxHp = 40;
         break;
     }
     state = &g_HighwayRiders[index].state;
-    state->common.riderModel = index + 4;
+    state->common.riderModel = index - HIGHWAY_ENEMY0 + HIGHWAY_KAWAI_ENEMY;
     state->common.status = HIGHWAY_RIDER_RIDING;
     state->common.vehicleModel = vehicleModel;
     state->common.aiMode = r + HIGHWAY_AI_EVASIVE;
@@ -910,7 +910,7 @@ void HighwayRiderDraw(s32 index) {
         HighwayDrawNode(
             g_HighwayBufferPtr, g_HighwayRiders[index].nodes[i], state->common.nodeOtBias[i] + g_HighwayOtOffset, 0);
     }
-    if (vehicleModel != HIGHWAY_NO_MODEL) {
+    if (vehicleModel != HIGHWAY_KAWAI_NONE) {
         if (!state->common.overrideVehicleAnimation) {
             vehicle->frame++;
             vehicle->animation = 0;
@@ -930,7 +930,7 @@ void HighwayRiderDraw(s32 index) {
             g_HighwayKawaiModels[vehicleModel].flags = 0;
         }
     }
-    if (riderModel != HIGHWAY_NO_MODEL) {
+    if (riderModel != HIGHWAY_KAWAI_NONE) {
         if (!state->common.overrideRiderAnimation) {
             rider->frame++;
             rider->animation = 0;
@@ -1044,8 +1044,9 @@ inline s32 HighwayRiderDistance(HighwayRider* a, HighwayRider* b) {
 void HighwayRiderEndpoints(s16 index, SVECTOR* front, SVECTOR* back, s16* outDiff) {
     SVECTOR frontOfs;
     SVECTOR backOfs;
-    s32 x0; // never initialised
-    s32 x1; // never initialised
+    // Never set, but the code subtracts them. The callers do not use the result.
+    s32 x0;
+    s32 x1;
     s32 d;
     s32 frontZ;
     s32 backZ;
@@ -1227,8 +1228,8 @@ void HighwayRiderDamage(s32 index, s32 damage) {
             state->common.hp -= damage;
             state->common.status = HIGHWAY_RIDER_HIT;
             state->enemy.hitTimer = ENEMY_HIT_FRAMES;
-            if (g_HighwayRiders[index].state.common.riderModel != HIGHWAY_NO_MODEL) {
-                g_HighwayKawaiStates[g_HighwayRiders[index].state.common.riderModel].flash = 0xFF;
+            if (g_HighwayRiders[index].state.common.riderModel != HIGHWAY_KAWAI_NONE) {
+                g_HighwayKawaiStates[g_HighwayRiders[index].state.common.riderModel].flash = HIGHWAY_FLASH_HIT;
             }
         }
         break;
@@ -1256,7 +1257,7 @@ void HighwayTruckHit(s32 index, s32 angle) {
     if (angle >= 0xC00 && angle < 0x1000) {
         HighwayGaugeDamage(HIGHWAY_GAUGE_LOWER_RIGHT, 400);
     }
-    g_HighwayKawaiStates[g_HighwayRiders[HIGHWAY_TRUCK].state.common.vehicleModel].flash = 0xFF;
+    g_HighwayKawaiStates[g_HighwayRiders[HIGHWAY_TRUCK].state.common.vehicleModel].flash = HIGHWAY_FLASH_HIT;
 }
 
 void HighwayRiderSetPath(s32 index, u8 pathIndex) {

@@ -11,7 +11,7 @@ typedef struct {
     SVECTOR velocity; // of the attack: where the target is
     s16 kind; // of a chip or a puff: its picture
     s16 yaw;
-    s16 scale;
+    s16 scale; // of a puff: set, but nothing reads it
     s16 pad1A;
     s16 target;
     s16 caster;
@@ -20,6 +20,8 @@ typedef struct {
 extern MagicJammerEffect g_BattleEffectSlots[];
 
 #define CHIP_FRAMES 20
+#define CHIP_FLIGHT 15 // frames to the target
+#define CHIP_SPAWN_FRAMES 20
 #define CHIP_KINDS 7
 #define PUFF_KINDS 3
 #define PUFF_SPREAD 600

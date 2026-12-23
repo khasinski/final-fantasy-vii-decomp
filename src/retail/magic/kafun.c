@@ -22,13 +22,13 @@ void MagicDrawMist(void) {
     if (!g_BattlePaused) {
         effect->pos.vx += effect->angle;
         effect->pos.vy += effect->angle;
-        if (effect->frame < 8) {
+        if (effect->frame < CLOUD_FADE_IN) {
             effect->level++;
         }
-        if (effect->frame >= 38) {
+        if (effect->frame >= CLOUD_FADE_OUT) {
             effect->level--;
         }
-        if (++effect->frame == 45) {
+        if (++effect->frame == CLOUD_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

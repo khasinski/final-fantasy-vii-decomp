@@ -8,6 +8,7 @@
 #define BLAST_FRAMES 29
 #define BLAST_LIFETIME 24 // of one of its particles
 #define START_DELAY 2
+#define PARTICLE_SCALE 6160
 #define FLOW_COLOR(channels) (*(s32*)&(channels) | 0x2E000000) // red and blue of a particle
 
 typedef struct {
@@ -147,7 +148,7 @@ void MagicUpdateRingSparks(void) {
     }
     if (!g_BattlePaused) {
         if (slot->frame < FLOW_SPAWN_FRAMES) {
-            s32 scale = 6160;
+            s32 scale = PARTICLE_SCALE;
 
             count = (60 - slot->frame) / 8 + rand() % 6;
             for (i = 0; i < count; i++) {
@@ -228,7 +229,7 @@ void MagicUpdateBlast(void) {
             slot->startFrame = EFFECT_DONE;
         }
         if (slot->frame < BLAST_FRAMES) {
-            s32 scale = 6160;
+            s32 scale = PARTICLE_SCALE;
 
             count = (59 - slot->frame) / 6 + rand() % 6;
             if (count < 10) {
@@ -285,7 +286,7 @@ void MagicUpdateStageSparks(void) {
     }
     if (!g_BattlePaused) {
         if (slot->frame < FLOW_SPAWN_FRAMES) {
-            s32 scale = 6160;
+            s32 scale = PARTICLE_SCALE;
 
             count = (80 - slot->frame) / 6 + rand() % 6;
             for (i = 0; i < count; i++) {

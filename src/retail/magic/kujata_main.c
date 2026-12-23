@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
+#define ALL_ENEMIES 0x3F0 // the bits of the actors 4 to 9
+
 #define KUJATA_ACTOR 3 // the model of the summon
 
 // The whole summon, one act after another.
@@ -117,7 +119,7 @@ void MagicUpdateAttack(void) {
         } else if ((frame -= 30) < 45) {
             if (frame == 0) {
                 BattleEffectRegister(MagicUpdateWave);
-                MagicAnimationRegister(0x3F0, 0, 0, MagicStartFloatOnWave);
+                MagicAnimationRegister(ALL_ENEMIES, 0, 0, MagicStartFloatOnWave);
             }
             if (frame == 8) {
                 MagicSpawnShake(120, 0, 20, 10);

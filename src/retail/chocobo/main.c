@@ -42,7 +42,6 @@ void MINI_Chocobo(void) {
     s32 place;
     s32 animation;
     s16 animationTime;
-    s32 limit;
 
     ChocoboInit();
     g_ChocoboCurBuf = &g_ChocoboBuffers[0];
@@ -173,10 +172,9 @@ void MINI_Chocobo(void) {
             shoulderPresses++;
         }
         if (g_ChocoboPlayerRacing && shoulderPresses > 10) {
-            limit = g_ChocoboRacers[0].maxStamina;
-            g_ChocoboRacers[0].stamina += limit / 150;
-            if (limit < g_ChocoboRacers[0].stamina) {
-                g_ChocoboRacers[0].stamina = limit;
+            g_ChocoboRacers[0].stamina += g_ChocoboRacers[0].maxStamina / 150;
+            if (g_ChocoboRacers[0].maxStamina < g_ChocoboRacers[0].stamina) {
+                g_ChocoboRacers[0].stamina = g_ChocoboRacers[0].maxStamina;
             }
             shoulderPresses = 0;
         }

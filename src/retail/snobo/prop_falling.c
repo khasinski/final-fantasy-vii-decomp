@@ -15,6 +15,7 @@ SnowPropInit g_SnowIcicle =
               SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), SnowPropIcicleWait);
 s16 g_SnowBallSfxFrame = 0; // when the last thump was played, and how loud
 s16 g_SnowBallSfxVolume = 0;
+s32 g_SnowUnusedBallWord = 0; // no code of any release reads it, so the type is a guess
 SnowPropInit g_SnowBall = SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
                                     SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowPropBallWait);
 s16 g_SnowBallSpeed[4] = {-16, 16, -20, 20};

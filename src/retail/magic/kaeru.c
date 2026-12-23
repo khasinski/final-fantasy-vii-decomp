@@ -1,6 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kaeru.h"
 
+#define PUFFS_START 18
+#define PUFFS_END 54
+#define HIT_FRAME 30
+#define SMOKE_FRAMES 60
+#define STARS_END 21
+#define STAR_FADE 8 // the frame in which a star begins to fade
+
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicStar;
 extern VECTOR g_MagicForward;
@@ -46,7 +53,7 @@ void MagicUpdatePuffs(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame >= 18 && effect->frame < 54) {
+    if (effect->frame >= PUFFS_START && effect->frame < PUFFS_END) {
         index = g_MagicNextPuff;
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffs)];
         puffs->firstPuff = index;
@@ -55,7 +62,7 @@ void MagicUpdatePuffs(void) {
             g_MagicPuffs[index].vx = effect->pos.vx + rand() % effect->width - effect->radius;
             g_MagicPuffs[index].vy = -(rand() % effect->height);
             g_MagicPuffs[index].vz = effect->pos.vz + rand() % effect->width - effect->radius;
-            g_MagicPuffs[index].pad = (effect->distance * scale) >> 12;
+            g_MagicPuffs[index].pad = (effect->scale * scale) >> 12;
             index++;
             if (index >= PUFF_COUNT) {
                 index = 0;
@@ -63,20 +70,20 @@ void MagicUpdatePuffs(void) {
         }
         g_MagicNextPuff = index;
     }
-    if (effect->frame == 17) {
+    if (effect->frame == PUFFS_START - 1) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x134);
     }
-    if (effect->frame == 30) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicTarget);
     }
-    if (effect->frame >= 60) {
+    if (effect->frame >= SMOKE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
 
 void MagicDrawStar(void) {
-    MagicFrogEffect* effect = CURRENT_EFFECT;
+    MagicStarEffect* effect = (MagicStarEffect*)CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR pos;
     MATRIX matrix;
@@ -84,7 +91,7 @@ void MagicDrawStar(void) {
 
     rotation.vx = 0;
     rotation.vy = 0;
-    rotation.vz = effect->height;
+    rotation.vz = effect->angle;
     pos.vx = 0;
     pos.vy = -effect->distance;
     pos.vz = 0;
@@ -95,16 +102,16 @@ void MagicDrawStar(void) {
     pos.vy += effect->pos.vy;
     pos.vz += effect->pos.vz;
     frame = effect->frame;
-    if (frame >= 8) {
-        g_MagicStar.color.r = g_MagicStar.color.g = g_MagicStar.color.b = 0x80 - (frame - 8) * 32;
+    if (frame >= STAR_FADE) {
+        g_MagicStar.color.r = g_MagicStar.color.g = g_MagicStar.color.b = 0x80 - (frame - STAR_FADE) * 32;
     }
-    BattleSetBillboardMatrix(&pos, effect->radius, -(effect->radius >> 2));
+    BattleSetBillboardMatrix(&pos, effect->scale, -(effect->scale >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->height += effect->spin;
+        effect->angle += effect->spin;
         effect->distance += effect->distanceStep;
         effect->frame++;
     }
@@ -113,7 +120,7 @@ void MagicDrawStar(void) {
 // Stars go round in a circle that faces the camera.
 void MagicUpdateStars(void) {
     MagicFrogEffect* effect = CURRENT_EFFECT;
-    MagicFrogEffect* star;
+    MagicStarEffect* star;
     VECTOR direction;
     VECTOR toCamera;
     VECTOR axis;
@@ -124,15 +131,15 @@ void MagicUpdateStars(void) {
     VectorNormal(&direction, &toCamera);
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &toCamera, &axis), &g_MagicFacing, &axis);
     if (!g_BattlePaused) {
-        if (effect->frame > 0 && effect->frame < 21) {
-            star = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
+        if (effect->frame > 0 && effect->frame < STARS_END) {
+            star = (MagicStarEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
             star->pos = effect->pos;
-            star->radius = effect->radius;
-            star->height = (7 - (effect->frame & 7)) << 9;
+            star->scale = effect->radius;
+            star->angle = (7 - (effect->frame & 7)) << 9;
             star->spin = 0x60;
             star->distance = star->distanceStep = effect->width >> 2;
         }
-        if (effect->frame >= 21) {
+        if (effect->frame >= STARS_END) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;

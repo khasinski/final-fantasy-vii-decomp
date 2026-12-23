@@ -2,6 +2,12 @@
 #include "effect.h"
 
 #define COIN_FRAMES 30
+#define COINS_PER_FRAME 3
+#define COINS_END 38
+#define FLASH_RISE 16
+#define FLASH_FALL 55
+#define HIT_FRAME 60
+#define ATTACK_FRAMES 70
 #ifdef RETAIL_JP
 #define COIN_SPIN 0x200
 #else
@@ -23,7 +29,6 @@ extern MagicCoinEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicCoin;
 extern s16 g_MagicFlashLevel;
 extern SVECTOR g_MagicPathStart;
-extern void* g_BattlePrim;
 
 // Turns about itself and bounces off the ground.
 void MagicDrawCoin(void) {
@@ -92,14 +97,14 @@ void MagicUpdatePath(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 16) {
+    if (effect->frame < FLASH_RISE) {
         g_MagicFlashLevel += 4;
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= FLASH_FALL) {
         g_MagicFlashLevel -= 4;
     }
-    if (effect->frame < 38) {
-        for (i = 0; i < 3; i++) {
+    if (effect->frame < COINS_END) {
+        for (i = 0; i < COINS_PER_FRAME; i++) {
             coin = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCoin)];
             coin->pos.vx = g_MagicPathStart.vx;
             coin->pos.vy = g_MagicPathStart.vy;
@@ -113,10 +118,10 @@ void MagicUpdatePath(void) {
             coin->angle = rand() % 4096;
         }
     }
-    if (effect->frame == 60) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (++effect->frame == 70) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

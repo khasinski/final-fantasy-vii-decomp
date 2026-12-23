@@ -11,6 +11,11 @@
 #define SPARKLE_SPAWN_FRAMES 30
 #define SHINE_LIFETIME 4
 
+// Of the attack
+#define RIBBON_START 11
+#define RIBBON_SPAWN_FRAMES 80
+#define SPARKLE_START 52
+
 #define TRAIL_LENGTH 8
 #define RIBBON_COUNT 100
 #define RIBBON_FRAMES 20
@@ -170,7 +175,7 @@ void MagicDrawShine(void) {
 }
 
 // Quads through the last positions of the ribbon, narrower and brighter
-// towards its head. It grows for 8 frames and shrinks for the last 8.
+// towards its head. It grows to its full length at first and shrinks at the end.
 void MagicDrawRibbon(MagicRibbon* ribbon) {
     SVECTOR v0, v1, v2, v3;
     s32 p;
@@ -292,11 +297,11 @@ void MagicUpdateHeal(void) {
             BattleAkaoCommand(
                 AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x22);
         }
-        if (frame == 11) {
+        if (frame == RIBBON_START) {
             BattleEffectRegister(MagicDrawGlow);
             BattleEffectRegister(MagicUpdateRibbons);
         }
-        if (frame == 52) {
+        if (frame == SPARKLE_START) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnSparkles)];
@@ -309,9 +314,9 @@ void MagicUpdateHeal(void) {
                 }
             }
         }
-        if (frame >= 11) {
-            frame -= 11;
-            if (frame < 80 && (frame & 3) == 0) {
+        if (frame >= RIBBON_START) {
+            frame -= RIBBON_START;
+            if (frame < RIBBON_SPAWN_FRAMES && (frame & 3) == 0) {
                 ribbon = MagicNewRibbon();
                 if (ribbon != NULL) {
                     radius = frame * 25 + 1000;
@@ -326,7 +331,7 @@ void MagicUpdateHeal(void) {
                 }
             }
         }
-        if (effect->frame == 91) {
+        if (effect->frame == RIBBON_START + RIBBON_SPAWN_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;

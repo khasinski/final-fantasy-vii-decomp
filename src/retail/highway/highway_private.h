@@ -117,13 +117,28 @@ enum HighwayEnemyAiMode {
     HIGHWAY_AI_ERRATIC = 12, // goes for the player now and then
 };
 
-#define HIGHWAY_NO_MODEL 19 // the unused last entry of g_HighwayKawaiStates
+// Models with bones of H_KAWAI.BIN, index of g_HighwayKawaiModels and g_HighwayKawaiStates. The names follow from the
+// riders that use them. The enemies have three models of each kind, one for each of HIGHWAY_ENEMY0 to HIGHWAY_ENEMY2;
+// the bike shows how an enemy behaves (enum HighwayEnemyAiMode). No code uses number 18.
+enum HighwayKawaiModel {
+    HIGHWAY_KAWAI_PLAYER = 0,
+    HIGHWAY_KAWAI_PLAYER_BIKE = 1,
+    HIGHWAY_KAWAI_STORY_TRUCK = 2,
+    HIGHWAY_KAWAI_EVASIVE_BIKE = 3,
+    HIGHWAY_KAWAI_ENEMY = 6, // rides all three kinds of bikes
+    HIGHWAY_KAWAI_DIRECT_BIKE = 9,
+    HIGHWAY_KAWAI_BOSS = 12,
+    HIGHWAY_KAWAI_TRUCK_RIDERS = 13, // only in the story
+    HIGHWAY_KAWAI_ERRATIC_BIKE = 14,
+    HIGHWAY_KAWAI_ARCADE_TRUCK = 17,
+    HIGHWAY_KAWAI_NONE = 19, // the unused last entry of g_HighwayKawaiStates
+};
 
 // The part of the state that all riders share.
 typedef struct {
     /* 0x00 */ s32 status;
     /* 0x04 */ s32 type;
-    /* 0x08 */ s32 vehicleModel; // bike, truck or boss; HIGHWAY_NO_MODEL for none
+    /* 0x08 */ s32 vehicleModel; // enum HighwayKawaiModel: bike, truck or boss
     /* 0x0C */ s32 riderModel;   // the people on it
     /* 0x10 */ s32 nodeCount;
     /* 0x14 */ s32 allocatedNodes;
@@ -437,11 +452,14 @@ typedef struct {
     /* 0xA0 */ s32 animation;
     /* 0xA4 */ s32 frame;
     /* 0xA8 */ s32 unusedA8; // only cleared
-    /* 0xAC */ s16 flash; // set to 0xFF when hit
+    /* 0xAC */ s16 flash; // extra light, set to HIGHWAY_FLASH_HIT
     /* 0xAE */ s16 applyFlash;
     /* 0xB0 */ s16 lastAnimation;
     /* 0xB2 */ s16 : 16;
 } HighwayKawaiState; // size: 0xB4
+
+#define HIGHWAY_FLASH_HIT 0xFF
+#define HIGHWAY_FLASH_FADE 0x80 // per frame
 
 enum HighwayFadeMode {
     HIGHWAY_FADE_NONE = 0,

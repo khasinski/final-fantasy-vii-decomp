@@ -17,7 +17,6 @@ extern s32 g_MagicKnightCount;
 extern VECTOR g_BattleCameraUp;
 
 void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
-void BattleWaitCdrom(void);
 
 // Sets the next knight up. The file starts with the offsets of its parts, in words.
 void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
