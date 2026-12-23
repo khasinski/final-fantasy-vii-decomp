@@ -1,14 +1,16 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 
-#include "submar.h"
-#include "gte.h"
+#include "../../../src/retail/submar/submar.h"
+#include "../../../src/retail/submar/gte.h"
 
+// NONMATCHING: the original has every value of the three rotations in t4 to t6, the registers that the macros
+// with instructions clobber; the compiler takes v0, a2 and a3 (41 lines differ, 7 without the registers,
+// 4 bytes shorter). It matches only with variables pinned to these registers.
 // Makes the axes of the submarine from its three angles. The rotations are those of SubRotTorpedo.
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
-    // The registers are those of the macros of the original, which has every value in t4 to t6.
-    register u32 value __asm__("$12");
-    register u32 cosine __asm__("$13");
-    register u32 sine __asm__("$14");
+    u32 value;
+    u32 cosine;
+    u32 sine;
     s32 unused;
 
     value = SUB_SINCOS(rot->vx);

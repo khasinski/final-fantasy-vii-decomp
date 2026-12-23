@@ -514,5 +514,31 @@ nop
                 locate(obj, [(4, 7)], bad)
 
 
+class DirectCacheTest(unittest.TestCase):
+    def test_hit_and_changed_or_shadowing_header(self):
+        """A stored object is used only while its inputs, and the files that could hide them, stay."""
+        import retail_match as rm
+
+        root = Path(__file__).resolve().parents[2]
+        with TemporaryDirectory(dir=root / "build") as name:
+            folder = Path(os.path.relpath(name, root))
+            header, obj = folder / "a.h", folder / "a.o"
+            header.write_text("one")
+            obj.write_bytes(b"object")
+            Path(f"{obj}.d").write_text(f"{obj}: {header}\n\n{header}:\n")
+            env = {"FF7D_TOOLS_KEY": "t", "FF7D_VERSION": "v", "FF7D_CPP_FLAGS": ""}
+            direct = rm.DirectCache(folder / "cache", "a.c", "USA", env)
+            self.assertIsNone(direct.find())
+            direct.add(obj, 0)
+            self.assertIsNone(direct.find(), "an input newer than the compilation was stored")
+            direct.add(obj, header.stat().st_mtime_ns + 1)
+            self.assertEqual(direct.find(), b"object")
+            rm.headers_by_name("USA")["a.h"] = ["include/a.h"]
+            self.assertIsNone(direct.find(), "a shadowing header was missed")
+            del rm.headers_by_name("USA")["a.h"]
+            header.write_text("other")
+            self.assertIsNone(direct.find(), "a changed header was missed")
+
+
 if __name__ == "__main__":
     unittest.main()

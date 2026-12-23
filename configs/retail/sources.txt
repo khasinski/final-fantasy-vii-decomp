@@ -311,7 +311,6 @@ src/retail/submar/depth_lines.c
 src/retail/submar/end_camera.c
 src/retail/submar/enemies_init.c
 src/retail/submar/enemies_step.c
-src/retail/submar/enemy_aim.c
 src/retail/submar/floor_step.c
 src/retail/submar/init_draw.c
 src/retail/submar/level.c
@@ -322,16 +321,18 @@ src/retail/submar/pads.c
 src/retail/submar/rot_matrix.c
 src/retail/submar/view.c
 src/retail/submar/player_probe.c
+src/retail/submar/player_depth.c
 src/retail/submar/player_control.c
 src/retail/submar/trail_draw.c
+src/retail/submar/mine_places.c
+src/retail/submar/model_rot.c
 src/retail/submar/player_start.c
 src/retail/submar/camera_step.c
 src/retail/submar/torpedo_fire.c
 src/retail/submar/torpedo_step.c
 src/retail/submar/torpedo_steer.c
-src/retail/submar/torpedo_aim.c
+src/retail/submar/vector.c
 src/retail/submar/shake.c
-src/retail/submar/player_rot.c
 # Retail reference checkout 33ce78c94021b2e1705785347da58a2ca30ba705 (SKIP_ASM)
 reference/ff7-decomp/src/battle/batini.c
 reference/ff7-decomp/src/battle/batres.c

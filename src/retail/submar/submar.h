@@ -14,6 +14,7 @@
 #define SUB_CELL_SIZE 64
 #define SUB_ENEMIES 12
 #define SUB_TUBES 4
+#define SUB_MINES 500
 #define SUB_TORPEDOES 32 // the first half belongs to the player
 #define SUB_PLAYER_TORPEDOES 16
 #define SUB_TRAIL_POINTS 5
@@ -516,6 +517,14 @@ extern s32 g_SubAlertVolume;
 extern s32 g_SubRadarTime;
 
 extern SubCamPreset g_SubCamPresets[];
+
+// The line of sight of the player: its start and its direction.
+typedef struct {
+    SVECTOR pos;
+    SVECTOR dir;
+} SubSight;
+
+extern SubSight g_SubSight;
 extern SubCamInterp g_SubCamInterp;
 extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
@@ -534,6 +543,7 @@ extern s32 g_SubSonarDist;
 extern SubEnemy g_SubEnemies[SUB_ENEMIES];
 extern SubTorpedo g_SubTorpedoes[SUB_TORPEDOES];
 extern SubMapCell g_SubMapCells[SUB_MAP_CELLS];
+extern SVECTOR g_SubMinePlaces[SUB_MINES]; // the last number is that of the square
 
 // The file of the level.
 extern u8 g_SubHeightData[SUB_MAP_CELLS];
@@ -585,10 +595,15 @@ extern SPRT g_SubLeftLamp[2]; // the second of each blinks
 extern SPRT g_SubRightSignal[2];
 extern SPRT g_SubLeftSignal[2];
 extern SPRT g_SubTubeLamps[8];
-extern s32 g_SubTopSpeed;
+
+// The picture of the beam of the right dial.
+typedef struct {
+    /* 0x0 */ s32 frame;
+    /* 0x4 */ s32 row;
+} SubRadar;
+
 extern u16 g_SubRadarTexture[6]; // the places of the beam of the right dial
-extern s32 g_SubRadarFrame;
-extern s32 g_SubRadarRow;
+extern SubRadar g_SubRadar;
 extern s32 g_SubWaveFrame;
 extern s32 g_SubLampFrame;
 extern s32 g_SubRightSignalFrame;
@@ -644,27 +659,23 @@ void SubLoadLevel(u8 mission);
 void SubInitDraw(void);
 void SubReadPads(void);
 void SubUpdateView(void);
-void SubUpdateShake(void);
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
+void SubRotInView(SVECTOR* rot, MATRIX* mat);
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
 void SubStepCamera(void);
-void SubStartPlayer(SubPlayerStart* start);
 void SubTrimOt(void);
 POLY_F4* SubDrawFloor(void);
 void SubUpdateFloor(void);
+s32 SubAtan2(s32 y, s32 x);
+s32 SubNormalize(VECTOR* v);
 void SubAimEnemies(void);
 void SubUpdateEnemies(void);
 void SubUpdateLock(void);
 void SubDrawDepthLines(void);
-void SubDrawPlayerDepth(void);
 void SubAimTorpedoes(void);
-void SubUpdateTorpedoes(void);
 void SubFireTorpedo(void);
-void SubDrawTrails(void);
-void SubControlPlayer(void);
-void SubProbePlayer(void);
 void SubSteerTorpedo(SubTorpedo* torpedo);
 void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);
