@@ -6,4 +6,16 @@ const u8 battle_intro_messages[] = {
     0xFF, BATTLE_TEXT_PREEMPTIVE_ATTACK, BATTLE_TEXT_BACK_ATTACK, BATTLE_TEXT_SIDE_ATTACK, BATTLE_TEXT_PINCER_ATTACK,
     0xFF,
 }; // by battle type, 0xFF = none
-const s8 g_BattleTypeMap[] = {0, 1, 2, 3, 4, 3, 3, 3, 5};
+
+// The type that the battle uses for each type of the scene file. Four of them are all the same side attack to it.
+const s8 g_BattleTypeMap[NUM_SETUP] = {
+    SETUP_DEFAULT,
+    SETUP_PREEMPTIVE,
+    SETUP_BACK_ATTACK,
+    SETUP_SIDE_ATTACK,
+    SETUP_PINCER,
+    SETUP_SIDE_ATTACK, // SETUP_PINCER_2
+    SETUP_SIDE_ATTACK, // SETUP_SIDE_ATTACK_2
+    SETUP_SIDE_ATTACK, // SETUP_SIDE_ATTACK_3
+    SETUP_PINCER_2,    // SETUP_FRONT_ROW_ONLY, which is number 5 from here on
+};
