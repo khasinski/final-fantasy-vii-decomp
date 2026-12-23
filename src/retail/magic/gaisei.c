@@ -2,7 +2,17 @@
 #include "gaisei.h"
 
 extern SpriteRenderDesc g_MagicSmoke;
+#ifdef RETAIL_JP
+extern SpriteAnim g_MagicSmokeThick;
+extern SpriteAnim g_MagicSmokeThin;
+#else
 extern SpriteAnim* g_MagicSmokeAnims[2];
+#endif
+#ifdef RETAIL_JP
+#define SMOKE_ANIMS anims
+#else
+#define SMOKE_ANIMS g_MagicSmokeAnims
+#endif
 extern SVECTOR g_MagicBlastAngles;
 extern ModelRenderDesc g_MagicBlast;
 extern SVECTOR g_MagicGlowAngles;
@@ -10,21 +20,28 @@ extern ModelRenderDesc g_MagicGlow;
 extern SVECTOR g_MagicRestPositions[ACTOR_COUNT];
 
 void MagicDrawSmoke(void) {
+#ifdef RETAIL_JP
+    SpriteAnim* anims[2] = {&g_MagicSmokeThick, &g_MagicSmokeThin};
+#endif
     MagicMeteorEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicSmoke.frames = g_MagicSmokeAnims[effect->type];
+    g_MagicSmoke.frames = SMOKE_ANIMS[effect->type];
     g_MagicSmoke.frameIndex = effect->frame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
+#ifdef RETAIL_JP
+        effect->pos.vy += effect->velocity.vy;
+#else
         effect->velocity.vx -= effect->velocity.vx / 16;
         effect->velocity.vy -= effect->velocity.vy / 16;
         effect->velocity.vz -= effect->velocity.vz / 16;
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
+#endif
         effect->frame++;
-        if (effect->frame >= g_MagicSmokeAnims[effect->type]->frameCount) {
+        if (effect->frame >= SMOKE_ANIMS[effect->type]->frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -35,6 +52,9 @@ void MagicUpdateMeteor(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* child;
     s16 angle;
+#ifdef RETAIL_JP
+    s16 i;
+#endif
 
     if (g_BattlePaused) {
         return;
@@ -42,6 +62,16 @@ void MagicUpdateMeteor(void) {
     effect->pos.vx += effect->velocity.vx;
     effect->pos.vy += effect->velocity.vy;
     effect->pos.vz += effect->velocity.vz;
+#ifdef RETAIL_JP
+    for (i = 0; i < 2; i++) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = effect->pos.vy;
+        child->pos.vz = effect->pos.vz;
+        child->velocity.vy = 0;
+        child->type = i;
+    }
+#else
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
     child->pos.vx = effect->pos.vx;
     child->pos.vy = effect->pos.vy;
@@ -58,6 +88,7 @@ void MagicUpdateMeteor(void) {
     child->velocity.vy = -50;
     child->velocity.vz = 0;
     child->type = 1;
+#endif
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
     child->pos.vx = effect->pos.vx;
     child->pos.vz = effect->pos.vz;
