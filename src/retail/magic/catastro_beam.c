@@ -1,8 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
 
+#define SHAKE_FRAMES 100
+#define FLARE_GROW_FRAMES 3
+#define FLARE_FADE_FRAMES 5
+
 extern ModelRenderDesc g_MagicFlare;
 
+// Moves the view up and down while the beam burns.
 void MagicShakeScreen(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
 
@@ -17,23 +22,24 @@ void MagicShakeScreen(void) {
     }
 
     effect->frame++;
-    if (effect->frame >= 100) {
+    if (effect->frame >= SHAKE_FRAMES) {
         g_BattleWorldView.u.trans.vy = 0;
         effect->startFrame = EFFECT_DONE;
     }
 }
 
+// Flashes at the end of the weapon when the beam starts, in front of everything.
 void MagicDrawFlare(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s16 scale;
 
     frame = effect->frame;
-    if (frame < 3) {
+    if (frame < FLARE_GROW_FRAMES) {
         g_MagicFlare.color = 0;
-        scale = frame * 0x2000 / 3;
-    } else if ((frame -= 3) < 5) {
-        g_MagicFlare.color = frame * 0x1000 / 5;
+        scale = frame * 0x2000 / FLARE_GROW_FRAMES;
+    } else if ((frame -= FLARE_GROW_FRAMES) < FLARE_FADE_FRAMES) {
+        g_MagicFlare.color = frame * 0x1000 / FLARE_FADE_FRAMES;
         scale = 0x2000;
     } else {
         effect->startFrame = EFFECT_DONE;
