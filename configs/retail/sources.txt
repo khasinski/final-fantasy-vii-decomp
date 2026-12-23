@@ -138,8 +138,6 @@ src/retail/chocobo/bet.c
 src/retail/chocobo/bet_jp.c
 src/retail/chocobo/camera.c
 src/retail/chocobo/camera_jp.c
-src/retail/chocobo/draw_prizes.c
-src/retail/chocobo/draw_prizes_jp.c
 src/retail/chocobo/init_jp.c
 src/retail/chocobo/init_o0.c
 src/retail/chocobo/load_o0.c
@@ -157,13 +155,9 @@ src/retail/chocobo/track.c
 src/retail/chocobo/track_jp.c
 src/retail/chocobo/course.c
 src/retail/chocobo/course_jp.c
-src/retail/chocobo/digits.c
-src/retail/chocobo/digits_jp.c
 src/retail/chocobo/models.c
 src/retail/chocobo/models_jp.c
 src/retail/chocobo/models_o0.c
-src/retail/chocobo/preview.c
-src/retail/chocobo/preview_jp.c
 src/retail/condor/draw.c
 src/retail/condor/unit_ai.c
 src/retail/condor/screen.c

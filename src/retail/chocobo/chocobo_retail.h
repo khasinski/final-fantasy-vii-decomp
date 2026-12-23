@@ -29,7 +29,9 @@ typedef struct {
     /* 0x4C */ s16 effectMode;
     /* 0x4E */ u8 reserved4E[0x4];
     /* 0x52 */ s16 speedMode;
-    /* 0x54 */ u8 reserved54[0xC];
+    /* 0x54 */ u8 reserved54[0x4];
+    /* 0x58 */ s16 topSpeed;
+    /* 0x5A */ u8 reserved5A[0x6];
     /* 0x60 */ s16 manualControl;
     /* 0x62 */ u8 reserved62[0x2];
     /* 0x64 */ s16 effectTimer;
@@ -45,7 +47,7 @@ typedef struct {
     /* 0x82 */ s16 rank;
     /* 0x84 */ s16 reserved84;
     /* 0x86 */ s16 abilityFlags;
-    /* 0x88 */ u8 reserved88[0x8];
+    /* 0x88 */ u8 name[8];
     /* 0x90 */ s16 riderModel;
     /* 0x92 */ s16 mountModel;
     /* 0x94 */ s16 countdown;
@@ -89,12 +91,13 @@ typedef union {
     POLY_G4 g4;
     POLY_G3 g3;
     POLY_F4 f4;
+    SPRT sprt;
     SPRT_16 sprt16;
 } ChocoboPrim;
 
 typedef struct {
     /* 0x00000 */ OT_TYPE ot[0x1000];
-    /* 0x04000 */ u8 reserved4000[0x10];
+    /* 0x04000 */ OT_TYPE menuOt[4];
     /* 0x04010 */ ChocoboPrim prims[2500];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
     /* 0x1C740 */ POLY_FT4 gauge;
@@ -232,15 +235,36 @@ typedef struct {
     ChocoboPrize* entries;
 } ChocoboPrizePtr;
 
+// A ticket of the bet board turns around its vertical axis: one side closes, then the other one opens.
+enum ChocoboTicketPhase {
+    TICKET_HIDDEN,
+    TICKET_FRONT,
+    TICKET_BACK,
+    TICKET_CLOSE_FRONT,
+    TICKET_OPEN_FRONT,
+    TICKET_CLOSE_BACK,
+    TICKET_OPEN_BACK
+};
+
+enum ChocoboTicketRequest { CHOCOBO_TICKET_SELECT = 1, CHOCOBO_TICKET_CLEAR };
+
 typedef struct {
-    /* 0x0 */ s16 amount;
-    /* 0x2 */ u8 selected;
-    /* 0x3 */ u8 state;
-    /* 0x4 */ u8 reserved4;
-    /* 0x5 */ u8 mode;
+    /* 0x0 */ s16 phase;
+    /* 0x2 */ u8 width; // 0 to 16
+    /* 0x3 */ u8 prizeVisible;
+    /* 0x4 */ u8 back; // The unselected side is up.
+    /* 0x5 */ u8 request;
     /* 0x6 */ u8 prizeId;
     /* 0x7 */ u8 prizeGroup;
 } ChocoboBetSlot;
+
+// The two racers of a ticket and its place on the board.
+typedef struct {
+    s16 first;
+    s16 second;
+    s16 column;
+    s16 row;
+} ChocoboBetPair;
 
 extern s32 g_ChocoboPreviewPitch;
 extern s32 g_ChocoboPreviewYaw;
@@ -315,6 +339,9 @@ typedef struct {
 extern ChocoboRacerData g_ChocoboRacerData;
 void ChocoboSelectRacer(s32 id);
 void ChocoboDrawTrackSegmentRange(s32 start, s32 end);
+void ChocoboDrawBetNumber(u32 number, s32 x, s32 y);
+void ChocoboDrawBetPreview(s32 racerId);
+void ChocoboDrawBetTickets(s32 betting);
 void ChocoboDrawText(const u8* str, s32 len, s32 x, s32 y);
 
 // Each class pool starts with a count. The class C pool changed in translation.
@@ -342,7 +369,19 @@ extern ChocoboPrizePoolB g_ChocoboPrizeTableB;
 extern ChocoboPrizePoolC g_ChocoboPrizeTableC;
 extern ChocoboPrizePtr g_ChocoboPrizePtr[1];
 extern ChocoboBetSlot g_ChocoboBetSlots[5][3];
-extern u8* g_ChocoboGilPtr;
+extern ChocoboBetPair g_ChocoboBetPairs[15];
+extern s32 g_ChocoboBetBlink;
+extern s32 g_ChocoboBetCursorVisible;
+extern s32 g_ChocoboBetColumn;
+extern s32 g_ChocoboBetRow;
+extern RECT g_ChocoboBetScreen;
+extern s32 g_ChocoboResultRows[NUM_CHOCOBO];
+extern s32 g_ChocoboBetCost[4][4]; // For no to three tickets in each class.
+extern SPRT g_ChocoboBetBackground;
+extern SPRT g_ChocoboBetBackgroundRight;
+extern POLY_FT4 g_ChocoboBetPanels[4 * 10];
+extern POLY_FT4 g_ChocoboResultPanels[4 * 9];
+extern u32* g_ChocoboGilPtr;
 
 #if defined(RETAIL_JP_INT) || defined(RETAIL_JP)
 #define CHOCOBO_PRIZE_STRIDE 16
