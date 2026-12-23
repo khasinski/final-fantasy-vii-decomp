@@ -36,8 +36,8 @@ void SnowMainFinish(void);
 // Where the rider is drawn: whole world units from the origin of the current segment. An inline function would get the
 // address in a register, which the original does not use.
 #define SNOW_PLACE_RIDER(view)                                                                                         \
-    (view).vx = (g_SnowRider.position.vx >> 12) - g_SnowViewOrigin.x;                                                      \
-    (view).vy = (g_SnowRider.position.vy >> 12) - g_SnowViewOrigin.y;                                                      \
+    (view).vx = (g_SnowRider.position.vx >> 12) - g_SnowViewOrigin.x;                                                  \
+    (view).vy = (g_SnowRider.position.vy >> 12) - g_SnowViewOrigin.y;                                                  \
     (view).vz = (g_SnowRider.position.vz >> 12) - g_SnowViewOrigin.z
 
 extern RECT g_SnowScreens; // both frame buffers

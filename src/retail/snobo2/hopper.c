@@ -6,13 +6,9 @@ void SnowHopperWait(SnowProp* prop);
 void SnowHopperJump(SnowProp* prop);
 void SnowHopperHit(SnowProp* prop);
 void SnowHopperThrown(SnowProp* prop);
-void SnowPropBalloonCollect(SnowProp* prop);
 
 SnowPropInit g_SnowHopperInit = SNOW_PROP(0, SNOW_MODEL_LEGS_STAND, 0, SNOW_DRAW_G3, 0x40, 0x140, 0x100,
                                           SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowHopperWait);
-SnowPropInit g_SnowBalloonInit =
-    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x88, 0xC0, 0,
-              SNOW_HITS_TOUCH_ONLY, SnowPropBalloonCollect);
 
 void SnowSpawnHopper(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
@@ -82,15 +78,4 @@ void SnowHopperThrown(SnowProp* prop) {
     prop->init.pos.vz += prop->velocity.vz;
     prop->init.rot.pad = 0;
     prop->init.rot.vx += 0x80;
-}
-
-// A time trial has only the balloons with the stars.
-void SnowSpawnBalloon(s16 section, SnowKindSpot* spot) {
-    if (spot->kind == SNOW_BALLOON_STARS || !g_SnowTimeTrial) {
-        g_SnowBalloonInit.param[0] = spot->kind;
-        g_SnowBalloonInit.drawFlags = (u16)getClut(0, spot->kind + SNOW_BALLOON_CLUT_Y) | SNOW_BALLOON_SEMI_TRANS;
-        SnowPlaceInit(&g_SnowBalloonInit, section, &spot->spot);
-        g_SnowBalloonInit.pos.vy -= SNOW_UNITS(192);
-        SnowSpawnPropAs(section, &g_SnowBalloonInit, SNOW_PROP_ACTIVE);
-    }
 }

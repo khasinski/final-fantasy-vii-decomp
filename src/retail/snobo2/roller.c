@@ -11,8 +11,12 @@ void SnowRoller(SnowProp* prop, SnowDrawWork* work);
 
 SnowPropInit g_SnowRollerInit = SNOW_PROP(SNOW_MODEL_ROLLER, 0, 0, SNOW_DRAW_G3, 0x60, 0xC0, 0xA0,
                                           SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowRoller);
-SnowPropInit g_SnowRunnerInit = SNOW_PROP(SNOW_MODEL_RUNNER, SNOW_MODEL_LEGS, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
-s16 g_SnowRunFrames[6] = {SNOW_MODEL_LEGS, SNOW_MODEL_LEGS + 1, SNOW_MODEL_LEGS + 2, SNOW_MODEL_LEGS, SNOW_MODEL_LEGS + 3, SNOW_MODEL_LEGS + 4};
+SnowPropInit g_SnowRunnerInit =
+    SNOW_PROP(SNOW_MODEL_RUNNER, SNOW_MODEL_LEGS, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
+s16 g_SnowRunFrames[6] = {
+    SNOW_MODEL_LEGS, SNOW_MODEL_LEGS + 1, SNOW_MODEL_LEGS + 2,
+    SNOW_MODEL_LEGS, SNOW_MODEL_LEGS + 3, SNOW_MODEL_LEGS + 4,
+};
 
 void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
     SnowProp* ball;

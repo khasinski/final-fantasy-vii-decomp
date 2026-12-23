@@ -266,7 +266,8 @@ extern s16 g_SnowCrashCount;
 extern s16 g_SnowHitSection; // where a prop was hit last
 extern s16 g_SnowTrackYaw;
 extern SnowPoint g_SnowSectionOrigins[]; // of the segments of all courses
-// What is drawn is relative to this point: the origin of the current segment, or the camera at the goal of the first game.
+// What is drawn is relative to this point: the origin of the current segment, or the camera at the goal of the first
+// game.
 extern SnowPoint g_SnowViewOrigin;
 extern MATRIX g_SnowCamMat;
 extern u32 g_SnowButtons;

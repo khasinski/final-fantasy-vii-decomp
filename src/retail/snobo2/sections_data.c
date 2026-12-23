@@ -77,9 +77,18 @@ SnowKindSpot g_SnowSnowmans181[1] = {{0, -1537, 66, 248, 0}};
 SnowRacerSpot g_SnowBoarders181[1] = {{0x800, -1537, 66, 248, 2048, 10240}};
 SnowKindSpot g_SnowBalloons184[1] = {{0x1000, -776, 331, 1237, SNOW_BALLOON_1_POINT}};
 SnowKindSpot g_SnowSnowmans194[1] = {{0, -1536, 198, 743, SNOW_SNOWMAN_RUNNER_RIGHT}};
-SnowKindSpot g_SnowSnowmans195[2] = {{0x1000, -2056, 198, 741, SNOW_SNOWMAN_THROWN_RACER}, {0x1000, -1040, 198, 741, SNOW_SNOWMAN_RUNNER_LEFT}};
-SnowKindSpot g_SnowSnowmans196[2] = {{0x1000, -2584, 198, 741, SNOW_SNOWMAN_RUNNER_RIGHT}, {0x1000, -512, 198, 741, SNOW_SNOWMAN_THROWN_RACER}};
-SnowKindSpot g_SnowSnowmans197[2] = {{0x1000, -2047, 200, 747, SNOW_SNOWMAN_AMBUSHER}, {0x1000, -1023, 200, 747, SNOW_SNOWMAN_RUNNER_LEFT}};
+SnowKindSpot g_SnowSnowmans195[2] = {
+    {0x1000, -2056, 198, 741, SNOW_SNOWMAN_THROWN_RACER},
+    {0x1000, -1040, 198, 741, SNOW_SNOWMAN_RUNNER_LEFT},
+};
+SnowKindSpot g_SnowSnowmans196[2] = {
+    {0x1000, -2584, 198, 741, SNOW_SNOWMAN_RUNNER_RIGHT},
+    {0x1000, -512, 198, 741, SNOW_SNOWMAN_THROWN_RACER},
+};
+SnowKindSpot g_SnowSnowmans197[2] = {
+    {0x1000, -2047, 200, 747, SNOW_SNOWMAN_AMBUSHER},
+    {0x1000, -1023, 200, 747, SNOW_SNOWMAN_RUNNER_LEFT},
+};
 SnowKindSpot g_SnowBalloons200[1] = {{0x1000, -768, -500, 764, SNOW_BALLOON_5_POINTS}};
 SnowKindSpot g_SnowBalloons204[1] = {{0x1000, -768, 75, 509, SNOW_BALLOON_1_POINT}};
 SnowModelSpot g_SnowModels205[1] = {{0x800, 0, 0, 0, 0xEF, 0xF7}};
@@ -196,10 +205,22 @@ SnowModelSpot g_SnowModels420[1] = {{0x956, 0, 0, 0, 0xEF, 0xF7}};
 SnowModelSpot g_SnowModels421[1] = {{0xB3E, 136, 10, 43, 0xEE, 0xF8}};
 SnowModelSpot g_SnowModels425[1] = {{0x800, 0, 0, 0, 0xED, 0xF7}};
 SnowKindSpot g_SnowBalloons425[1] = {{0x1000, -768, 0, 0, SNOW_BALLOON_STARS}};
-SnowKindSpot g_SnowBalloons431[2] = {{0x1239, -299, 119, 752, SNOW_BALLOON_1_POINT}, {0x1239, 290, 511, 1245, SNOW_BALLOON_1_POINT}};
-SnowKindSpot g_SnowBalloons432[2] = {{0x1239, -299, 84, 751, SNOW_BALLOON_1_POINT}, {0x1239, 290, 340, 1244, SNOW_BALLOON_1_POINT}};
-SnowKindSpot g_SnowBalloons433[2] = {{0x1239, -299, 41, 749, SNOW_BALLOON_1_POINT}, {0x1239, 295, 161, 1247, SNOW_BALLOON_1_POINT}};
-SnowKindSpot g_SnowBalloons434[2] = {{0x1239, -294, 1, 755, SNOW_BALLOON_1_POINT}, {0x1239, 294, 7, 1247, SNOW_BALLOON_1_POINT}};
+SnowKindSpot g_SnowBalloons431[2] = {
+    {0x1239, -299, 119, 752, SNOW_BALLOON_1_POINT},
+    {0x1239, 290, 511, 1245, SNOW_BALLOON_1_POINT},
+};
+SnowKindSpot g_SnowBalloons432[2] = {
+    {0x1239, -299, 84, 751, SNOW_BALLOON_1_POINT},
+    {0x1239, 290, 340, 1244, SNOW_BALLOON_1_POINT},
+};
+SnowKindSpot g_SnowBalloons433[2] = {
+    {0x1239, -299, 41, 749, SNOW_BALLOON_1_POINT},
+    {0x1239, 295, 161, 1247, SNOW_BALLOON_1_POINT},
+};
+SnowKindSpot g_SnowBalloons434[2] = {
+    {0x1239, -294, 1, 755, SNOW_BALLOON_1_POINT},
+    {0x1239, 294, 7, 1247, SNOW_BALLOON_1_POINT},
+};
 SnowKindSpot g_SnowBalloons437[1] = {{0x1239, 480, -650, 1404, SNOW_BALLOON_3_POINTS}};
 SnowKindSpot g_SnowBalloons454[1] = {{0x1639, 1479, 375, 234, SNOW_BALLOON_1_POINT}};
 SnowKindSpot g_SnowBalloons459[1] = {{0xA38, 1, 246, -736, SNOW_BALLOON_1_POINT}};

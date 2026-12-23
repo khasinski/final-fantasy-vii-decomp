@@ -50,21 +50,3 @@ void SnowPropSway(SnowProp* prop) {
     prop->init.rot.vz = rsin(rsin(prop->phase++ << 5) >> 4) >> 3;
     prop->init.rot.pad = 0;
 }
-
-#ifndef SNOW_SECOND_COURSE
-void SnowPropSignHit(SnowProp* prop) {
-    if (prop->timer) {
-        if (prop->timer++ > SNOW_FADE_DELAY) {
-            if (prop->fade++ > SNOW_FADE_FRAMES) {
-                prop->active = 0;
-            }
-        }
-    } else if (prop->hitFlags) {
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->init.hitRadius = 0;
-            SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
-        }
-        prop->timer = 1;
-    }
-}
-#endif

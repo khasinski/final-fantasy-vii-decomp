@@ -8,8 +8,6 @@ void SnowPost(SnowProp* prop);
 
 SnowPropInit g_SnowPostInit = SNOW_PROP(SNOW_MODEL_POST, 0, 0, SNOW_DRAW_G3, 0x40, 0xC0, 0xA0,
                                         SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPost);
-SnowPropInit g_SnowIcicleInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0, 0, 0,
-                                          SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), NULL);
 
 void SnowSpawnPost(s16 section, SnowSpot* spot) {
     if (!g_SnowTimeTrial) {
@@ -49,17 +47,3 @@ void SnowPostFallRight(SnowProp* prop) {
         prop->init.update = SnowPropFallen;
     }
 }
-
-void SnowSpawnIcicle(s16 section, SnowIcicleSpot* spot) {
-    if (!g_SnowTimeTrial) {
-        g_SnowIcicleInit.update = spot->fixed ? NULL : SnowPropIcicleWait;
-        SnowPlaceInit(&g_SnowIcicleInit, section, &spot->spot);
-        g_SnowIcicleInit.param[0] = spot->large;
-        g_SnowIcicleInit.model = spot->large ? SNOW_MODEL_ICICLE_LARGE : SNOW_MODEL_ICICLE;
-        g_SnowIcicleInit.pos.pad = g_SnowIcicleInit.pos.vy;
-        g_SnowIcicleInit.pos.vy -= spot->height << 12;
-        SnowSpawnPropAs(section, &g_SnowIcicleInit, SNOW_PROP_ACTIVE);
-    }
-}
-
-#include "../snobo/prop_icicle.c"

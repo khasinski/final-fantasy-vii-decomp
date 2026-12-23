@@ -4,10 +4,8 @@
 
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_BALLOON_TIME 60
-#define SNOW_PROP_AFTER_HIT SnowPropFallen
 #else
 #define SNOW_BALLOON_TIME 120
-#define SNOW_PROP_AFTER_HIT SnowPropObstacleFade
 #endif
 
 u16 g_SnowBalloonPoints[6] = {1, 3, 5};
@@ -17,26 +15,9 @@ u16 g_SnowBalloonPoints[6] = {1, 3, 5};
 void SnowSpawnBonusRing();
 void SnowSpawnBonusStars();
 #endif
-void SNOW_PROP_AFTER_HIT(SnowProp* prop);
 void SnowPropFloat(SnowProp* prop);
-void SnowPropRowFlagFall(SnowProp* prop);
-void SnowPropRowFlagFade(SnowProp* prop);
-
-void SnowPropObstacle(SnowProp* prop) {
-    if (prop->hitFlags) {
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->init.hitRadius = 0;
-            SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
-        }
-        prop->init.update = SNOW_PROP_AFTER_HIT;
-    }
-}
 
 #ifndef SNOW_SECOND_COURSE
-void SnowPropObstacleFade(SnowProp* prop) {
-    SnowFadeAfterHit(prop);
-}
-
 void SnowPropBalloonBob(SnowProp* prop) {
     if (prop->hitFlags) {
         prop->active = 0;
@@ -101,31 +82,3 @@ void SnowPropFloat(SnowProp* prop) {
     prop->init.pos.vy += prop->velocity.vy;
     prop->velocity.vy -= 2048;
 }
-
-#ifndef SNOW_SECOND_COURSE
-void SnowPropRowFlag(SnowProp* prop) {
-    if (prop->hitFlags) {
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->init.hitRadius = 0;
-            prop->init.update = SnowPropRowFlagFall;
-            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 0x7F);
-        } else {
-            prop->init.update = SnowPropRowFlagFade;
-        }
-    }
-}
-
-void SnowPropRowFlagFall(SnowProp* prop) {
-    prop->init.rot.vx += rsin(prop->timer++ >> 1) >> 2;
-    prop->init.rot.pad = 0;
-    if (prop->init.rot.vx > 0x480) {
-        prop->init.update = SnowPropRowFlagFade;
-    }
-}
-
-void SnowPropRowFlagFade(SnowProp* prop) {
-    if (prop->phase++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
-        prop->active = 0;
-    }
-}
-#endif

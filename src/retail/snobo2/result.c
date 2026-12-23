@@ -13,9 +13,9 @@
 
 // How long a frame lasts, with a decimal digit in every four bits.
 #ifdef SNOW_PAL
-#define SNOW_FRAME_TIME 0x200
+#define SNOW_FRAME_DIGITS 0x200
 #else
-#define SNOW_FRAME_TIME 0x167
+#define SNOW_FRAME_DIGITS 0x167
 #endif
 
 SnowTime SnowTickTimer(SnowTime time, u16 step);
@@ -31,7 +31,7 @@ void SnowUpdateHud(void) {
     if (g_SnowRunActive) {
         if (g_SnowTimerRunning) {
             g_SnowPreviousRunTime = g_SnowRunTime;
-            g_SnowRunTime = SnowTickTimer(g_SnowRunTime, SNOW_FRAME_TIME);
+            g_SnowRunTime = SnowTickTimer(g_SnowRunTime, SNOW_FRAME_DIGITS);
         }
         if (g_SnowFrameCounter & 1) {
             g_SnowSpeedDigits = SnowToBcd(g_SnowRider.speed * 150 / 2048);
@@ -173,9 +173,9 @@ s32 SnowGetRank(void) {
 
 // How long a frame lasts, in ten thousandths of a second.
 #ifdef SNOW_PAL
-#define SNOW_FRAME_STEP 200
+#define SNOW_FRAME_TIME 200
 #else
-#define SNOW_FRAME_STEP 167
+#define SNOW_FRAME_TIME 167
 #endif
 
 // The rider passes the goal between two frames. Adds only the part of the last frame before it to the time.
@@ -196,7 +196,7 @@ void SnowFinishRunTime(void) {
     work->after = work->local.vz;
     work->moved = abs(work->before - work->after);
     if (work->moved) {
-        work->before = SnowToBcd(work->before * SNOW_FRAME_STEP / work->moved);
+        work->before = SnowToBcd(work->before * SNOW_FRAME_TIME / work->moved);
         g_SnowRunTime = SnowTickTimer(g_SnowPreviousRunTime, work->before);
     }
     g_SnowRunTime.digits.tenThousandths = 0;

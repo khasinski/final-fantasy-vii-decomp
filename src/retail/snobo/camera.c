@@ -295,7 +295,7 @@ void SnowFollowCamera(SnowWork* work, s32 mode) {
         pitch = g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]].slope * 3;
     }
     pitch += preset->rot.vx;
-    if (mode == 1 && (g_SnowButtons & 1)) {
+    if (mode == 1 && (g_SnowButtons & SNOW_PAD_L2)) {
         rot->vx = pitch;
     } else {
         current = rot->vx;

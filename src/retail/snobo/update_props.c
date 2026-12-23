@@ -181,3 +181,10 @@ void SnowUpdateProps(SnowDrawWork* work) {
         }
     }
 }
+
+#ifdef SNOW_SECOND_COURSE
+// What was hit lies there for a while and fades away.
+void SnowPropFallen(SnowProp* prop) {
+    SnowFadeAfterHit(prop);
+}
+#endif

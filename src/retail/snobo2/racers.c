@@ -33,12 +33,14 @@ SnowPropInit g_SnowStuckSkierInit =
     SNOW_PROP_TILTED(SNOW_MODEL_STUCK, 0, 0, SNOW_DRAW_G3, 0x40, 0x40, 0x40,
                      SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), -170, SnowStuckSkier);
 u16 g_SnowStuckSkierModels[4] = {SNOW_MODEL_STUCK, SNOW_MODEL_STUCK + 1, SNOW_MODEL_STUCK, SNOW_MODEL_STUCK + 2};
-SnowPropInit g_SnowSkierInit = SNOW_PROP_TILTED(SNOW_MODEL_SKIER, SNOW_MODEL_SKIER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                                                SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowSkierWait);
+SnowPropInit g_SnowSkierInit =
+    SNOW_PROP_TILTED(SNOW_MODEL_SKIER, SNOW_MODEL_SKIER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowSkierWait);
 SnowPropInit g_SnowBoarderAcrossInit =
     SNOW_PROP_TILTED(SNOW_MODEL_BOARDER, SNOW_MODEL_BOARDER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowBoarderAcrossWait);
-SnowPropInit g_SnowLostBoardInit = SNOW_PROP(SNOW_MODEL_BOARD, 0, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowBoardFall);
+SnowPropInit g_SnowLostBoardInit =
+    SNOW_PROP(SNOW_MODEL_BOARD, 0, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowBoardFall);
 SnowPropInit g_SnowBoarderInit =
     SNOW_PROP_TILTED(SNOW_MODEL_BOARDER, SNOW_MODEL_BOARDER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowBoarderWait);

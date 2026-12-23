@@ -8,7 +8,8 @@
 #include "../snobo/snow.h"
 #include "../snobo/yaw.h"
 
-// Faster runs than these get the extra balloons of a course.
+// A course begins its trial with a balloon of stars once its best time is faster than this, with a decimal digit in
+// every four bits.
 #ifdef SNOW_PAL
 #define SNOW_TRIAL_TIME1 0x1180000
 #define SNOW_TRIAL_TIME2 0x1450000

@@ -134,36 +134,28 @@ static inline void SnowDrawSign(u32 color, u32 xy, u32 uvClut, u32 wh) {
     g_SnowPrim = (u8*)(mode + 1);
 }
 
-void SnowDrawBonusRing(s32 frame) {
+static inline u32 SnowSignColor(s32 frame) {
     s32 level = frame & 0xF;
 
     if (level > 8) {
         level = 16 - level;
     }
     level = level * 16 + 0x40;
-    frame = SNOW_GREY(level);
+    return SNOW_GREY(level);
+}
+
+void SnowDrawBonusRing(s32 frame) {
+    frame = SnowSignColor(frame);
     SnowDrawSign(frame, SNOW_RING_XY, 0x79C00000, SNOW_RING_WH);
 }
 
 void SnowDrawFinishBanner(s32 frame) {
-    s32 level = frame & 0xF;
-
-    if (level > 8) {
-        level = 16 - level;
-    }
-    level = level * 16 + 0x40;
-    frame = SNOW_GREY(level);
+    frame = SnowSignColor(frame);
     SnowDrawSign(frame, SNOW_BANNER_XY, SNOW_BANNER_UV, SNOW_BANNER_WH);
 }
 
 void SnowDrawBonusStars(s32 frame) {
-    s32 level = frame & 0xF;
-
-    if (level > 8) {
-        level = 16 - level;
-    }
-    level = level * 16 + 0x40;
-    frame = SNOW_GREY(level);
+    frame = SnowSignColor(frame);
     SnowDrawSign(frame, SNOW_STARS_XY, 0x7A408000, SNOW_STARS_WH);
 }
 

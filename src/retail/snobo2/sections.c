@@ -3,11 +3,6 @@
 #include "sections_data.h"
 #include "../snobo/tile.h"
 
-// What was hit lies there for a while and fades away.
-void SnowPropFallen(SnowProp* prop) {
-    SnowFadeAfterHit(prop);
-}
-
 void SnowSection3(s32 section, s32 enter) {
     if (enter && g_SnowBestScores[2] >= 70) {
         SnowSpawnBalloon(section, g_SnowBalloons3);

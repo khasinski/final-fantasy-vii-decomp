@@ -8,7 +8,9 @@ void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
 void SnowPropBallWait(SnowProp* prop);
 
-SnowPropInit g_SnowThrown = SNOW_PROP(SNOW_MODEL_WALKER_TURNED, SNOW_MODEL_LEGS_JUMP, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowPropBounce);
+SnowPropInit g_SnowThrown =
+    SNOW_PROP(SNOW_MODEL_WALKER_TURNED, SNOW_MODEL_LEGS_JUMP, 0, SNOW_DRAW_G3, 0, 0, 0,
+              SNOW_HITS(0, 0, 0, 0), SnowPropBounce);
 SnowPropInit g_SnowIcicle =
     SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
               SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), SnowPropIcicleWait);
