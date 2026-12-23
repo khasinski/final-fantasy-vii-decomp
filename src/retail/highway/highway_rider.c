@@ -315,23 +315,11 @@ void HighwayEnemiesSpawn(void) {
 }
 
 void HighwayEnemySpawn(s32 index) {
-    HighwayRiderState* reset;
     HighwayRiderState* state;
-    s32 i;
     s32 r;
     s32 vehicleModel;
 
-    reset = &g_HighwayRiders[index].state;
-    g_HighwayRiders[index].reserved0 = 0;
-    g_HighwayRiders[index].reserved4 = 0;
-    g_HighwayRiders[index].reserved8 = 0;
-    g_HighwayRiders[index].rotation.vx = 0;
-    g_HighwayRiders[index].rotation.vy = 0;
-    g_HighwayRiders[index].rotation.vz = 0;
-    for (i = LEN(reset->raw) - 1; i >= 0; i--) {
-        reset->raw[i] = 0;
-    }
-    reset->common.status = HIGHWAY_RIDER_INACTIVE;
+    HighwayRiderReset(index);
     HighwayEnemyInit(index);
     state = &g_HighwayRiders[index].state;
     r = rand() % 3;
@@ -364,7 +352,7 @@ void HighwayEnemySpawn(s32 index) {
     state->common.aiMode = r + HIGHWAY_AI_EVASIVE;
 }
 
-void HighwayDeactivateRider(s32 index) {
+inline void HighwayDeactivateRider(s32 index) {
     HighwayRiderState* state;
     s32 i;
 
@@ -646,7 +634,6 @@ void HighwayRiderAction(s32 index) {
     // Unused locals account for the original stack frame. Their types do not survive in the code.
     VECTOR unused;
     HighwayRiderState* state;
-    HighwayRiderState* despawn;
     JetNode* node;
     MATRIX* m;
     HighwayObject* object;
@@ -877,13 +864,7 @@ void HighwayRiderAction(s32 index) {
         }
         if (state->common.status == HIGHWAY_RIDER_CRASHED) {
             if (--state->enemy.crashTimer == -1) {
-                despawn = &g_HighwayRiders[index].state;
-                g_HighwayKawaiModels[despawn->common.vehicleModel].flags = 0;
-                g_HighwayKawaiModels[despawn->common.riderModel].flags = 0;
-                despawn->common.status = HIGHWAY_RIDER_INACTIVE;
-                for (j = 0; j < despawn->common.allocatedNodes; j++) {
-                    HighwayNodeFree(g_HighwayRiders[index].nodes[j]);
-                }
+                HighwayDeactivateRider(index);
             }
             state->common.overrideRiderAnimation = 1;
             state->common.overrideVehicleAnimation = 1;
@@ -1309,8 +1290,6 @@ void HighwayEnemyAi(s32 index) {
     s32 toTruck;
     s32 toPlayer;
     s32 dist;
-    s32 i;
-    HighwayRiderState* other;
 
     state = &g_HighwayRiders[index].state;
     if (state->enemy.retreating) {
@@ -1323,13 +1302,7 @@ void HighwayEnemyAi(s32 index) {
         state->common.x += state->common.velX;
         state->common.z += state->common.velZ;
         if (state->common.z < -5000) {
-            g_HighwayKawaiModels[state->common.vehicleModel].flags = 0;
-            g_HighwayKawaiModels[state->common.riderModel].flags = 0;
-            state->common.status = HIGHWAY_RIDER_INACTIVE;
-            other = state;
-            for (i = 0; i < other->common.allocatedNodes; i++) {
-                HighwayNodeFree(g_HighwayRiders[index].nodes[i]);
-            }
+            HighwayDeactivateRider(index);
         }
         return;
     }

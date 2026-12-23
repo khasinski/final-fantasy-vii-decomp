@@ -138,7 +138,7 @@ void HighwayLoadAssets(void) {
 }
 
 // Same as JetAudioFadeOut.
-void HighwayAudioFadeOut(void) {
+inline void HighwayAudioFadeOut(void) {
     g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
     g_AkaoCmd.params[0] = 0xF0;
     g_AkaoCmd.params[1] = 0;
@@ -164,7 +164,7 @@ void HighwayAudioInit(void) {
 
 // The crash and action slots stay busy for the frames of the cooldown. A negative cooldown plays the sound even if the
 // slot is busy.
-void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown) {
+inline void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown) {
     s32 busy;
 
     busy = 0;
@@ -221,7 +221,7 @@ void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown) {
     }
 }
 
-void HighwaySetSlotPitch(s32 pitch, s32 slot) {
+inline void HighwaySetSlotPitch(s32 pitch, s32 slot) {
     if (slot == HIGHWAY_SFX_CRASH) {
         g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT2;
     }
@@ -238,7 +238,7 @@ void HighwaySetSlotPitch(s32 pitch, s32 slot) {
     AkaoExec();
 }
 
-void HighwaySetSlotVolume(s32 volume, u8 slot) {
+inline void HighwaySetSlotVolume(s32 volume, u8 slot) {
     if (slot == HIGHWAY_SFX_CRASH) {
         g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT2;
     }
@@ -350,14 +350,8 @@ void HighwayEventsUpdate(void) {
             g_HighwayEnemiesDisabled = 1;
             break;
         case HIGHWAY_EVENT_BOSS_APPEARS:
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_NULL;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_126;
-            AkaoExec();
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_126, HIGHWAY_SFX_ENEMY_ENGINE, 0);
             g_HighwayRiders[5].state.common.status = HIGHWAY_RIDER_RIDING;
             break;
         case HIGHWAY_EVENT_STORY_ENDING:
@@ -418,54 +412,23 @@ void HighwayEventsUpdate(void) {
             }
         }
         if (g_HighwayEndingTimer == 265) {
-            g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-            g_AkaoCmd.params[0] = 0xF0;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
-            g_AkaoCmd.params[0] = 0xF0;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
+            HighwayAudioFadeOut();
         }
         if (g_HighwayEndingTimer == 5) {
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-            g_AkaoCmd.params[0] = 0x7F;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-            g_AkaoCmd.params[0] = 0x7F;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT0;
-            g_AkaoCmd.params[0] = 1;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT3;
-            g_AkaoCmd.params[0] = 1;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_241;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_241;
-            AkaoExec();
+            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_PLAYER_ENGINE);
+            HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);
+            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_PLAYER_ENGINE, 0);
             g_HighwayRiders[0].state.common.z -= 0x2800;
             g_HighwayRiders[1].state.common.z += 0x6400;
         }
         if (g_HighwayEndingTimer == 25) {
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_NULL;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_NULL;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-            g_AkaoCmd.params[0] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-            g_AkaoCmd.params[0] = 0;
-            AkaoExec();
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_PLAYER_ENGINE, 0);
+            HighwaySetSlotVolume(0, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotVolume(0, HIGHWAY_SFX_PLAYER_ENGINE);
         }
         if (g_HighwayEndingTimer == 330) {
             g_HighwayFadeMode = HIGHWAY_FADE_START_OUT;
@@ -488,52 +451,21 @@ void HighwayEventsUpdate(void) {
             }
         }
         if (g_HighwayEndingTimer == 315) {
-            g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-            g_AkaoCmd.params[0] = 0xF0;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
-            g_AkaoCmd.params[0] = 0xF0;
-            g_AkaoCmd.params[1] = 0;
-            AkaoExec();
+            HighwayAudioFadeOut();
         }
         if (g_HighwayEndingTimer == 184) {
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-            g_AkaoCmd.params[0] = 0x7F;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-            g_AkaoCmd.params[0] = 0x7F;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT0;
-            g_AkaoCmd.params[0] = 1;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_PITCH_SLOT3;
-            g_AkaoCmd.params[0] = 1;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_241;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_241;
-            AkaoExec();
+            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotVolume(0x7F, HIGHWAY_SFX_PLAYER_ENGINE);
+            HighwaySetSlotPitch(1, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotPitch(1, HIGHWAY_SFX_PLAYER_ENGINE);
+            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_241, HIGHWAY_SFX_PLAYER_ENGINE, 0);
         }
         if (g_HighwayEndingTimer == 203) {
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_NULL;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = SFX_NULL;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-            g_AkaoCmd.params[0] = 0;
-            AkaoExec();
-            g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-            g_AkaoCmd.params[0] = 0;
-            AkaoExec();
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_ENEMY_ENGINE, 0);
+            HighwayPlaySfx(SFX_NULL, HIGHWAY_SFX_PLAYER_ENGINE, 0);
+            HighwaySetSlotVolume(0, HIGHWAY_SFX_ENEMY_ENGINE);
+            HighwaySetSlotVolume(0, HIGHWAY_SFX_PLAYER_ENGINE);
         }
         if (g_HighwayEndingTimer == 380) {
             g_HighwayFadeMode = HIGHWAY_FADE_START_OUT;
