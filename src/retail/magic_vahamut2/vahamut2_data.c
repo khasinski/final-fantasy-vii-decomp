@@ -12,7 +12,7 @@ typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
 extern s32 g_MagicGroundModel[];
 extern SpriteAnim g_Vahamut2SmokeAnim;
 extern SpriteAnim g_Vahamut2DustAnim;
-extern s32 g_Vahamut2DomeModel[];
+extern s32 g_Vahamut2DiscModel[];
 extern s32 g_Vahamut2FlareGlowModel[];
 extern s32 g_Vahamut2OverlayModel[];
 extern s32 g_Vahamut2ShaftModel[];
@@ -155,11 +155,11 @@ SpriteRenderDesc g_MagicDustSprite = {&g_Vahamut2DustAnim, {128, 128, 128, SPRIT
 ModelRenderDesc g_MagicRockDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 Vahamut2ModelWork* g_MagicRockWork = (Vahamut2ModelWork*)getScratchAddr(0);
 SVECTOR* g_MagicRockSpot = (SVECTOR*)getScratchAddr(0);
-ModelRenderDesc g_MagicDomeModel = {
-    g_Vahamut2DomeModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicDiscModel = {
+    g_Vahamut2DiscModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicDomeMat = {{{0x6800, 0, 0}, {0, 0x6800, 0}, {0, 0, 0x6800}}, {0, -20000, 0}};
-Vahamut2ScaleWork* g_MagicDomeWork = (Vahamut2ScaleWork*)getScratchAddr(0);
+MATRIX g_MagicDiscMat = {{{0x6800, 0, 0}, {0, 0x6800, 0}, {0, 0, 0x6800}}, {0, -20000, 0}};
+Vahamut2ScaleWork* g_MagicDiscWork = (Vahamut2ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicFlareGlowDesc = {g_Vahamut2FlareGlowModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicFlareCoreDesc = {
     g_Vahamut2FlareGlowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

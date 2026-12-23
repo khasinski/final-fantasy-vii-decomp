@@ -1,12 +1,53 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tsurara.h"
 
-#define TSURARA_FRAMES 45
-
+extern VECTOR g_MagicIcicleScale;
+extern ModelRenderDesc g_MagicIcicle;
+extern s32* g_MagicIcicleModels[3];
 extern MATRIX g_MagicBurstMatrix;
 extern ModelRenderDesc g_MagicBurst;
 extern u_long g_MagicTexture[];
 
+#define TSURARA_FRAMES 45
+#define ICICLE_COUNT 5
+#define ICICLE_FRAMES 25
+#define BURST_FRAMES 15
+
+// An icicle that drops, stops in the ground and keels over.
+void MagicDrawIcicle(void) {
+    MagicTsuraraEffect* effect = CURRENT_EFFECT;
+    MATRIX matrix;
+    MATRIX view; // unused: the view replaces the matrix in place
+    SVECTOR rotation;
+
+    rotation.vx = effect->pitch;
+    rotation.vy = effect->yaw;
+    rotation.vz = 0;
+    RotMatrixYXZ(&rotation, &matrix);
+    ScaleMatrix(&matrix, &g_MagicIcicleScale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    g_MagicIcicle.model = g_MagicIcicleModels[effect->picture];
+    g_MagicIcicle.color = effect->frame <= ICICLE_FRAMES - 9 ? 0x80 : (ICICLE_FRAMES - effect->frame) << 4;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIcicle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (effect->pos.vy < 100) {
+            effect->velocity.vy += 50;
+            effect->pos.vy += effect->velocity.vy;
+        } else {
+            effect->pitch += 64;
+        }
+        if (++effect->frame == ICICLE_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// The burst on the ground spreads and fades.
 void MagicDrawBurst(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
@@ -19,15 +60,16 @@ void MagicDrawBurst(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicBurst.color = effect->frame * 273;
+    g_MagicBurst.color = effect->frame * (0x1000 / BURST_FRAMES);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 15) {
+        if (++effect->frame == BURST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// A ring of icicles falls; where they hit, a burst, mist and chips fly up.
 void MagicUpdateTsurara(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
     MagicTsuraraEffect* child;
@@ -40,7 +82,7 @@ void MagicUpdateTsurara(void) {
     }
     if (effect->frame == 0) {
         angle = rand() % 4096;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < ICICLE_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIcicle)];
             child->pos.vx = effect->velocity.vx + ((rcos(angle) * 500) >> 12);
             child->pos.vz = effect->velocity.vz + ((rsin(angle) * 500) >> 12);

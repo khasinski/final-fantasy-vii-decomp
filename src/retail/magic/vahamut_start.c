@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut.h"
 
+#define SUMMON_DISTANCE 10000 // from the dragon to the middle of the targets
+
 extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicSummonPos;
 extern SVECTOR* g_MagicSummonWork;
@@ -172,6 +174,7 @@ void MagicMoveSummon(void) {
     }
 }
 
+// Looks from the side of the caster at the middle of the targets.
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 
@@ -179,10 +182,10 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &center);
     if (center.vz < g_BattleModels[caster].rootTrans.vz) {
-        g_MagicPlace.t[2] = center.vz + 10000;
+        g_MagicPlace.t[2] = center.vz + SUMMON_DISTANCE;
         g_MagicPlaceAngle.vy = 0x800;
     } else {
-        g_MagicPlace.t[2] = center.vz - 10000;
+        g_MagicPlace.t[2] = center.vz - SUMMON_DISTANCE;
     }
     RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
     BattleEffectRegister(MagicMoveSummon);

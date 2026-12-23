@@ -18,8 +18,8 @@ void MagicDrawChargeLine(void);
 void MagicDrawDebrisRock(void);
 void MagicDrawFinalHeavenTrail(void);
 void MagicDrawGlint(void);
-void MagicDrawHeavenHalo(void);
 void MagicDrawHeavenPillar(void);
+void MagicDrawHeavenRing(void);
 void MagicTifaChargeOrb(void);
 void MagicTifaHeavenTarget(void);
 
@@ -55,7 +55,7 @@ void MagicTifaFinalHeaven(void) {
         added->blast.scale = 0;
         added->blast.scaleVel = 150;
         added->blast.rotY = 0;
-        MagicBuildCircle(32, 0x400);
+        MagicBuildCircle(CIRCLE_POINTS, 0x400);
     }
     if (effect->frame == 12) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x241);
@@ -104,7 +104,7 @@ void MagicTifaFinalHeaven(void) {
         g_MagicDashStep.vx = (effect->pos.vx - g_MagicCasterPos.vx) / 3;
         g_MagicDashStep.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 3;
         event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->file = 0x1A;
+        event->file = TIFA_FILE;
         event->buffer = g_MagicTexture;
     }
     if (effect->frame >= 68 && effect->frame < 71) {
@@ -151,7 +151,7 @@ void MagicTifaFinalHeaven(void) {
         added->blast.scale = (effect->scale * 0x3000) / 1000;
     }
     if (effect->frame == 89) {
-        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenHalo)];
+        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenPillar)];
         added->blast.pos = effect->pos;
         added->blast.pos.vy = 0;
         added->blast.scale = added->blast.scaleVel = (effect->scale << 12) / 4290;
@@ -161,7 +161,7 @@ void MagicTifaFinalHeaven(void) {
         for (i = 0; i < 3; i++) {
             spread = rand() % 100;
             value = effect->scale + 100 + i * (spread + 100) + rand() % 200;
-            added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenPillar)];
+            added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenRing)];
             added->blast.pos = effect->pos;
             added->blast.pos.vy = -(i * (spread * 4 + 700) + 500 + rand() % 650);
             added->blast.pos.pad = 2293; // the height

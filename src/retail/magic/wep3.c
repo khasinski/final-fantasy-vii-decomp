@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
+// Rays and rings burst from the weapon, then orbs fly from it to the targets, leave trails and flash.
 #include "wep3.h"
 
-// Rays and rings burst from the weapon, then orbs fly from it to the targets, leave trails and flash.
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicRay;
@@ -14,6 +14,7 @@ extern VECTOR g_MagicUp;
 extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
 
+// The glow at the weapon when it fires
 void MagicDrawGlow(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     SVECTOR unused; // the original reserves this space
@@ -44,6 +45,7 @@ void MagicDrawGlow(void) {
     }
 }
 
+// A flash at the target, some frames after its orb has arrived
 void MagicDrawFlash(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
 
@@ -98,6 +100,7 @@ void MagicDrawOrb(void) {
     }
 }
 
+// A wave that leaves the weapon in the direction of the targets
 void MagicDrawWave(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     SVECTOR unused; // the original reserves this space
@@ -135,6 +138,7 @@ void MagicDrawWave(void) {
     }
 }
 
+// A ray from the weapon: gets longer, wider and thin again.
 void MagicDrawRay(void) {
     MagicRayEffect* effect = (MagicRayEffect*)CURRENT_EFFECT;
     MATRIX matrix;
@@ -176,6 +180,7 @@ void MagicDrawRay(void) {
     }
 }
 
+// A ring that tumbles around the weapon, grows and fades.
 void MagicDrawRing(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -231,6 +236,7 @@ void MagicDrawRing(void) {
     }
 }
 
+// A spark that rises around the weapon
 void MagicDrawSpark(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     u8 level;
@@ -257,6 +263,7 @@ void MagicDrawSpark(void) {
     }
 }
 
+// One shot: a wave, an orb and three flashes where it lands
 void MagicUpdateOrb(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* orb;
@@ -308,6 +315,7 @@ void MagicUpdateOrb(void) {
     effect->frame++;
 }
 
+// More and more rays, then fewer again
 void MagicUpdateRays(void) {
     MagicWeaponEffect* effect;
     MagicRayEffect* ray;

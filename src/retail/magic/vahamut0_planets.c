@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
+// Moves up to its place at the side of the picture and stays there.
 void MagicDrawPlanetA(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     MATRIX* mat = MagicSetSpriteMatrix(&g_MagicPlanetAPos, 0x2800, 0);
@@ -30,6 +31,7 @@ void MagicDrawPlanetA(void) {
     }
 }
 
+// The same for the second, larger and slower planet
 void MagicDrawPlanetB(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     MATRIX* mat = MagicSetSpriteMatrix(&g_MagicPlanetBPos, 0x3000, 0);
@@ -103,6 +105,30 @@ void MagicDrawPlanetC(void) {
         g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLensFlareSprite, &g_cDb->otFront[1], 0, g_BattlePrim);
     }
     if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+// Starts the planets one after another.
+void MagicSpawnPlanets(void) {
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+
+    if (!g_BattlePaused) {
+        if (effect->frame == 0) {
+            BattleEffectRegister(MagicDrawPlanetA);
+            g_MagicPlanetStage++;
+        }
+        if (effect->frame == 6) {
+            BattleEffectRegister(MagicDrawPlanetB);
+            g_MagicPlanetStage++;
+        }
+        if (effect->frame == 23) {
+            BattleEffectRegister(MagicDrawPlanetC);
+            g_MagicPlanetStage++;
+        }
+        if (g_MagicPlanetStage >= 3) {
+            effect->startFrame = EFFECT_DONE;
+        }
         effect->frame++;
     }
 }

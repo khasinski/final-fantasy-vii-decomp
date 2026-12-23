@@ -13,7 +13,7 @@ extern VECTOR g_MagicBlastScale;
 extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
-// Rocks and pebbles rise around the spreading blast.
+// A turning rock that rises and fades.
 void MagicDrawRock(void) {
     MATRIX world;
     MATRIX view;
@@ -44,6 +44,7 @@ void MagicDrawRock(void) {
     }
 }
 
+// A pebble, a flat picture, that rises and fades.
 void MagicDrawPebble(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
 
@@ -60,6 +61,7 @@ void MagicDrawPebble(void) {
     }
 }
 
+// The blast, a dome over a ring on the ground, spreads. Rocks, pebbles and explosions rise from its edge.
 void MagicDrawBlast(void) {
     MATRIX view;
     MATRIX world;
@@ -131,6 +133,7 @@ void MagicDrawBlast(void) {
     }
 }
 
+// Pillars rise at random places, then the ball and the blast follow.
 void MagicUpdate(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
     SVECTOR angles; // the original reserves this space

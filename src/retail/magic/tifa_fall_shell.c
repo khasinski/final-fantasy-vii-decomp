@@ -11,13 +11,14 @@ typedef struct {
     s16 pad16;
     s16 duration;
     s16 pad1A[3];
-} TifaDolphinEffect;
+} TifaFallShellEffect;
 
-extern TifaDolphinEffect g_BattleEffectSlots[];
-extern VECTOR g_MagicDolphinRefDir;
-extern s32 g_MagicDolphinModel[];
+extern TifaFallShellEffect g_BattleEffectSlots[];
+extern VECTOR g_MagicFallShellAxis; // of the model
+extern s32 g_MagicFallShellModel[];
 
-void MagicDrawDolphinJet(void) {
+// Meteor Strike: the bowl of air in front of the target while it falls.
+void MagicDrawFallShell(void) {
     SVECTOR rot;
     MATRIX mat;
     MATRIX alignMat;
@@ -25,7 +26,7 @@ void MagicDrawDolphinJet(void) {
     VECTOR dir;
     VECTOR axis;
     SVECTOR pos;
-    TifaDolphinEffect* effect = CURRENT_EFFECT;
+    TifaFallShellEffect* effect = CURRENT_EFFECT;
     s32 half;
 
     pos = g_BattleModels[effect->target].rootTrans;
@@ -33,7 +34,7 @@ void MagicDrawDolphinJet(void) {
     dir.vy = g_MagicTargetHome.vy - g_BattleModels[effect->target].rootTrans.vy;
     dir.vz = g_MagicTargetHome.vz - g_BattleModels[effect->target].rootTrans.vz;
     VectorNormal(&dir, &dir);
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicDolphinRefDir, &dir, &axis), &alignMat, &axis);
+    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicFallShellAxis, &dir, &axis), &alignMat, &axis);
 
     half = (s16)(effect->length / 3) * 2;
     rot.vx = 0;
@@ -49,7 +50,7 @@ void MagicDrawDolphinJet(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicDolphinModel, MODEL_SEMI_TRANS, 0x80, 0x20, (effect->frame & 1) << 6);
+    SET_MODEL_DESC(g_MagicFallShellModel, MODEL_SEMI_TRANS, 0x80, 0x20, (effect->frame & 1) << 6);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;

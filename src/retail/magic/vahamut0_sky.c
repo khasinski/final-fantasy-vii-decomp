@@ -62,3 +62,20 @@ void MagicDrawClouds(void) {
         effect->rotB.vy += CLOUD_B_SPIN;
     }
 }
+
+// The sky behind the stars; it turns with the camera but does not come nearer.
+void MagicDrawSkyModel(void) {
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+
+    MulMatrix0(&g_MagicView, &g_MagicSkyMat, g_MagicSkyWork);
+    ScaleMatrixL(g_MagicSkyWork, &g_MagicSkyScale);
+    SetRotMatrix(g_MagicSkyWork);
+    SetTransMatrix(&g_MagicSkyMat);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyModel, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->frame++;
+        if (effect->frame >= SPACE_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}

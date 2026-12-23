@@ -2,7 +2,7 @@
 #include "effect.h"
 
 // A toy falls on the targets: a hammer that swings from the caster's side, or one of three that
-// drop from above. Stars or dust fly off where it lands.
+// drop from above: a weight, a figure and a house. Stars or dust fly off where it lands.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -34,6 +34,9 @@ extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
+
+#define HIT_FRAME 16
+#define TOY_FRAMES 26
 
 #define HIT_TARGETS()                                                                                                  \
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
@@ -80,11 +83,11 @@ void MagicDrawHammer(void) {
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 26) {
+    if (effect->frame >= TOY_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 16) {
+        if (effect->frame == HIT_FRAME) {
             HIT_TARGETS();
         }
         if (effect->frame >= 10 && effect->frame < 14) {
@@ -123,11 +126,11 @@ void MagicDrawToy(void) {
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 26) {
+    if (effect->frame >= TOY_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 16) {
+        if (effect->frame == HIT_FRAME) {
             HIT_TARGETS();
         }
         if (effect->frame < 6) {
@@ -202,7 +205,7 @@ void MagicDrawDust(void) {
                 child->fall = (speed * direction.vz) >> 12;                                                            \
             }                                                                                                          \
         }                                                                                                              \
-        if (effect->frame >= 26) {                                                                                     \
+        if (effect->frame >= TOY_FRAMES) {                                                                             \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
         effect->frame++;                                                                                               \

@@ -1,14 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "titan.h"
 
-extern SVECTOR g_MagicAngles;
-extern VECTOR g_MagicPos;
 extern MATRIX g_MagicTopView;       // straight down on the ground
 extern MATRIX g_MagicTurnedTopView; // the same when the summon looks the other way
-extern s32 g_dbIndex;
 extern DB g_db[2];
 extern void* g_BattleStageFirstPart;
-extern void* g_BattlePrim;
 extern ModelRenderDesc g_MagicStageModel;
 extern POLY_FT4 g_MagicBgPoly;
 extern TILE g_MagicClearTile;
@@ -56,4 +52,19 @@ void MagicRenderGround(SVECTOR* pos, RECT* area) {
     g_MagicDrawOffsetPos[1] = area->y;
     SetDrawOffset(&g_MagicDrawOffset, g_MagicDrawOffsetPos);
     AddPrim(&g_cDb->otFront[1], &g_MagicDrawOffset);
+}
+
+// Shows a page of the video memory in the upper left corner of the screen. No part of the effect starts it.
+void MagicDrawPage(void) {
+    POLY_FT4* prim = g_BattlePrim;
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+
+    SetPolyFT4(prim);
+    setRGB0(prim, 0x80, 0x80, 0x80);
+    setXY4(prim, 0, 0, 0x60, 0, 0, 0x80, 0x60, 0x80);
+    setUV4(prim, 0, 0, 0xC0, 0, 0, 0xFF, 0xC0, 0xFF);
+    prim->tpage = 0x10C;
+    AddPrim(&g_cDb->ot[4101], prim);
+    g_BattlePrim = prim + 1;
+    effect->frame++;
 }

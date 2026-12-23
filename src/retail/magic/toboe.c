@@ -1,6 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "toboe.h"
 
+extern u_long g_MagicTexture[];
+
+#define FLIGHT_FRAMES 20
+#define STAR_FRAMES 8
+#define END_FRAME 40
+
 // Rings travel to the target; when they arrive, a pulse and stars burst from it.
 void MagicUpdateWaves(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;
@@ -20,18 +26,18 @@ void MagicUpdateWaves(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 20;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         child->scale = 0x800;
     }
-    if (effect->frame == 20) {
+    if (effect->frame == FLIGHT_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
     }
-    if (effect->frame >= 20 && effect->frame < 28) {
+    if (effect->frame >= FLIGHT_FRAMES && effect->frame < FLIGHT_FRAMES + STAR_FRAMES) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
             child->pos.vx = effect->velocity.vx;
@@ -51,8 +57,24 @@ void MagicUpdateWaves(void) {
             child->scale = rand() % 4 * 0x400 + 0x1000;
         }
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == END_FRAME) {
         *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
         effect->startFrame = EFFECT_DONE;
     }
+}
+
+void MagicSpawnWaves(s32 target, s32 caster) {
+    SVECTOR unused; // the original reserves this space
+    MagicWaveEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaves)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->target = target;
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    MagicAnimationRegister(targets, caster, 4, MagicSpawnWaves);
+    BattlePlaySoundAtActor(0x60, caster, AKAO_PAN_CENTER);
 }
