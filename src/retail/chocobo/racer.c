@@ -67,12 +67,18 @@ void ChocoboApplyNameEffect(s32 id, s32 effect) {
 
 #define CLASS_SPEED g_ChocoboClassSpeeds[Savemap.memory_bank_3[23]]
 
-#ifdef RETAIL_JP
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+// A Japanese name is put together from two entries of the same kind.
+#define TWO_PART_NAMES
 #define TEIOH_LENGTH 8
 #else
 #define TEIOH_LENGTH 7
-// The names that the rivals draw from. Each one occurs once in a race.
-#ifndef NUM_NAMES
+// The number of names that the rivals draw from. Each one occurs once in a race.
+#if defined(RETAIL_PAL_FR)
+#define NUM_NAMES 40 // One more than the table has.
+#elif defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define NUM_NAMES 41
+#else
 #define NUM_NAMES 43
 #endif
 #endif
@@ -87,8 +93,8 @@ static inline void FindDirection(Chocobo* c, VECTOR* dir) {
 
 void ChocoboSetupRacers(void) {
     VECTOR dir;
-#ifndef RETAIL_JP
-    s32 ids[NUM_NAMES];
+#ifndef TWO_PART_NAMES
+    s32 ids[44]; // The European versions use fewer of them.
 #endif
     SVECTOR pos;
     SVECTOR next;
@@ -100,7 +106,7 @@ void ChocoboSetupRacers(void) {
     s32 lane;
     s32 otherLane;
     s32 j;
-#ifndef RETAIL_JP
+#ifndef TWO_PART_NAMES
     s32 k;
 #endif
 
@@ -241,7 +247,7 @@ void ChocoboSetupRacers(void) {
         g_ChocoboRacers[1].mountModel = 1;
     }
 
-#ifndef RETAIL_JP
+#ifndef TWO_PART_NAMES
     for (k = 0; k < NUM_NAMES; k++) {
         ids[k] = k;
     }
@@ -260,7 +266,7 @@ void ChocoboSetupRacers(void) {
                 g_ChocoboRacers[i].name[j] = g_ChocoboTeiohName[j];
             }
         } else {
-#ifdef RETAIL_JP
+#ifdef TWO_PART_NAMES
             // A name is the first part of one entry and the second part of another entry of the same kind.
             u8* names;
             u8* name;
