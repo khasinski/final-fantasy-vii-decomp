@@ -80,7 +80,7 @@ garyu dispatch_pair_data garyu_tornado garyu garyu_start garyu263 garyu_start263
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
 geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_start sequence_geki
-geki2 dispatch flip impact_exact_2800 targets view geki2 geki2_wave geki2_start geki2_reset geki2_jp debris_short shockwave_15 geki2_start_jp
+geki2 dispatch flip impact_exact_2800 targets view geki2 geki2_wave geki2_start geki2_reset geki2_jp debris_short_detached shockwave_15 geki2_start_jp
 gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
 goblinp dispatch select goblinp goblinp_hit goblinp_start
 gospel camera dispatch_data duration follow script_gospel sprite gospel_chunk gospel_column gospel_dome gospel_flame gospel_ground gospel_hit gospel_light gospel_particles gospel_rain gospel_rings gospel_sequence gospel_splash gospel_start

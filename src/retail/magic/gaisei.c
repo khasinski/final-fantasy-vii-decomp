@@ -3,14 +3,14 @@
 
 extern SpriteRenderDesc g_MagicSmoke;
 #ifdef RETAIL_JP
-extern SpriteAnim g_MagicSmokeThick;
-extern SpriteAnim g_MagicSmokeThin;
+typedef struct {
+    SpriteAnim* anims[2];
+} MagicSmokeAnims;
+
+extern MagicSmokeAnims g_MagicSmokeAnims;
+#define SMOKE_ANIMS smoke.anims
 #else
 extern SpriteAnim* g_MagicSmokeAnims[2];
-#endif
-#ifdef RETAIL_JP
-#define SMOKE_ANIMS anims
-#else
 #define SMOKE_ANIMS g_MagicSmokeAnims
 #endif
 extern SVECTOR g_MagicBlastAngles;
@@ -21,7 +21,7 @@ extern SVECTOR g_MagicRestPositions[ACTOR_COUNT];
 
 void MagicDrawSmoke(void) {
 #ifdef RETAIL_JP
-    SpriteAnim* anims[2] = {&g_MagicSmokeThick, &g_MagicSmokeThin};
+    MagicSmokeAnims smoke = g_MagicSmokeAnims; // each frame copies the table to the stack
 #endif
     MagicMeteorEffect* effect = CURRENT_EFFECT;
 
