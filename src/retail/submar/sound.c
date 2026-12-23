@@ -2,6 +2,8 @@
 
 #include "submar.h"
 
+#define SUB_BEHIND_COS -2048 // more than 120 degrees from the direction of the player
+
 // Like SubUpdateEnemySound for the torpedoes that move. Only those of the enemies are warned of.
 void SubUpdateTorpedoSound(void) {
     s32 i;
@@ -30,13 +32,14 @@ void SubUpdateTorpedoSound(void) {
             if (weight >= 0) {
                 dot = torp->fwdDot;
                 count++;
-                if (dot < -2048 && (torp->flags & SUB_TORPEDO_RUNS)) {
+                if (dot < SUB_BEHIND_COS && (torp->flags & SUB_TORPEDO_RUNS)) {
                     player->alerts |= SUB_ALERT_TORPEDO_NEAR;
                 }
                 if (dot < 0) {
                     dot = -dot;
                 }
                 dot /= 4;
+                // Half the cosine: a sound from ahead or behind is in the middle.
                 pan = g_SubSinCos[dot & 0xFFF];
                 pan >>= 17;
                 if (torp->sideDot < 0) {
@@ -113,7 +116,7 @@ void SubUpdateEnemySound(void) {
             if (weight >= 0) {
                 dot = enemy->fwdDot;
                 count++;
-                if (dot < -2048 && (enemy->flags & SUB_ENEMY_AIMS)) {
+                if (dot < SUB_BEHIND_COS && (enemy->flags & SUB_ENEMY_AIMS)) {
                     player->alerts |= SUB_ALERT_ENEMY_NEAR;
                 }
                 if (dot < 0) {

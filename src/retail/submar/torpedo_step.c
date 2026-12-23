@@ -23,7 +23,9 @@ inline void SubPushTrail(SubTorpedo* torpedo) {
     torpedo->trail[0] = last;
 }
 
-#define SUB_BURST_TIME 12 // frames
+#define SUB_BURST_TIME 12    // frames
+#define SUB_STRAIGHT_TIME 32 // that a torpedo without a target still goes on, at most
+#define SUB_MIN_AIM 0x800    // the cosine of 60 degrees: beyond that a torpedo loses its target
 
 // Moves the torpedoes and lets them hit their target, a mine or the sea floor.
 void SubUpdateTorpedoes(void) {
@@ -103,12 +105,12 @@ void SubUpdateTorpedoes(void) {
                         }
                         torpedo->flags = SUB_TORPEDO_HIT;
                         torpedo->life = SUB_BURST_TIME;
-                    } else if (torpedo->aim < 0x800 ||
+                    } else if (torpedo->aim < SUB_MIN_AIM ||
                                (torpedo->target != NULL && ((SubEnemy*)torpedo->target)->hp <= 0)) {
                         torpedo->flags = SUB_TORPEDO_STRAIGHT;
                         torpedo->target = NULL;
-                        if (torpedo->life >= 32) {
-                            torpedo->life = 32;
+                        if (torpedo->life >= SUB_STRAIGHT_TIME) {
+                            torpedo->life = SUB_STRAIGHT_TIME;
                         }
                         if (torpedo < &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
                             g_SubMisses++;

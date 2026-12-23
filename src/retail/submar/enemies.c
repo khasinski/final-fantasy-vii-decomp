@@ -52,9 +52,15 @@ void SubAimEnemies(void) {
 
 #include "vector.inc"
 
-#define SUB_FOUND_TIME 60
+#define SUB_FOUND_TIME 60 // frames until a new find is lost again
 #define SUB_FIRE_RANGE 512
 #define SUB_ENEMY_TUBE_TIME 96
+// Angles for each frame, and how a sunk enemy goes down.
+#define SUB_ENEMY_PITCH_STEP 4
+#define SUB_ENEMY_YAW_STEP 8
+#define SUB_SINK_SPEED 0x800
+#define SUB_SINK_STEP 4
+#define SUB_SINK_ANGLE 0x300
 
 // Brings an angle that is less than a circle too far into the range from -0x800 to 0x800.
 #define SUB_WRAP_ANGLE(angle)                                                                      \
@@ -106,9 +112,9 @@ void SubUpdateEnemies(void) {
             turn = to - from;
             SUB_WRAP_ANGLE(turn);
             if (turn > 0) {
-                turn = 4;
+                turn = SUB_ENEMY_PITCH_STEP;
             } else if (turn < 0) {
-                turn = -4;
+                turn = -SUB_ENEMY_PITCH_STEP;
             }
             from += turn;
             SUB_WRAP_ANGLE(from);
@@ -118,9 +124,9 @@ void SubUpdateEnemies(void) {
             turn = to - from;
             SUB_WRAP_ANGLE(turn);
             if (turn > 0) {
-                turn = 8;
+                turn = SUB_ENEMY_YAW_STEP;
             } else if (turn < 0) {
-                turn = -8;
+                turn = -SUB_ENEMY_YAW_STEP;
             }
             from += turn;
             SUB_WRAP_ANGLE(from);
@@ -179,12 +185,12 @@ void SubUpdateEnemies(void) {
             if (enemy->pos.vy < g_SubMapCells[(SUB_SEA_HALF - (enemy->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE +
                                               ((enemy->pos.vx >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE]
                                         .floorY << 12) {
-                enemy->pos.vy += 0x800;
-                if (enemy->rot.vx > -0x300) {
-                    enemy->rot.vx -= 4;
+                enemy->pos.vy += SUB_SINK_SPEED;
+                if (enemy->rot.vx > -SUB_SINK_ANGLE) {
+                    enemy->rot.vx -= SUB_SINK_STEP;
                 }
-                if (enemy->rot.vz > -0x300) {
-                    enemy->rot.vz -= 4;
+                if (enemy->rot.vz > -SUB_SINK_ANGLE) {
+                    enemy->rot.vz -= SUB_SINK_STEP;
                     enemy->pos.vx += enemy->dir.vx / 4;
                     enemy->pos.vz += enemy->dir.vz / 4;
                 }

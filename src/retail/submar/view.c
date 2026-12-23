@@ -40,7 +40,7 @@ void SubRotMatrix(SVECTOR* rot, MATRIX* mat) {
         s32 sine;
         s32 cosine;
 
-        entry = g_SubSinCos[(rot->vx + 0x1000) & 0xFFF];
+        entry = SUB_SINCOS(rot->vx);
         cosine = entry >> 16;
         sine = entry & 0xFFFF;
         gte_ctc2(0x1000, 0);
@@ -56,7 +56,7 @@ void SubRotMatrix(SVECTOR* rot, MATRIX* mat) {
         s32 sine;
         s32 cosine;
 
-        entry = g_SubSinCos[(rot->vy + 0x1000) & 0xFFF];
+        entry = SUB_SINCOS(rot->vy);
         cosine = entry >> 16;
         sine = entry & 0xFFFF;
         entry = -sine;
@@ -76,7 +76,7 @@ void SubRotMatrix(SVECTOR* rot, MATRIX* mat) {
         s32 sine;
         s32 cosine;
 
-        entry = g_SubSinCos[(rot->vz + 0x1000) & 0xFFF];
+        entry = SUB_SINCOS(rot->vz);
         cosine = entry >> 16;
         sine = entry & 0xFFFF;
         entry = (-sine << 16) | cosine;
