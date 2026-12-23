@@ -223,7 +223,7 @@ void MagicStartWind(void) {
     s32 step;
     s32 range;
 
-    CURRENT_EFFECT->startFrame = EFFECT_DONE;
+    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicUpdateWind)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);

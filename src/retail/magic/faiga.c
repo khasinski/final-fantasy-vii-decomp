@@ -261,7 +261,7 @@ void MagicStartFire(void) {
             }
         }
     }
-    CURRENT_EFFECT->startFrame = EFFECT_DONE;
+    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicDrawBall)];
     if (count == 1) {
