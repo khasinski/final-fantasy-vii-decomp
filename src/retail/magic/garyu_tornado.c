@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
 
 #define LAYERS 16

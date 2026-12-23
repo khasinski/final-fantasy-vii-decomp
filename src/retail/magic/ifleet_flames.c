@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "ifleet.h"
 
 #define SCRATCH_MAT ((MATRIX*)0x1F800000)

@@ -2,7 +2,6 @@
 # An address after the name is the place of a section that no name in the matched code leads to.
 src/retail/batini/batini_tables.c 0x801B003C
 src/retail/batini/batini.c
-src/retail/batini/batini_jp.c
 src/retail/batres/batres.c
 src/retail/battle/battle_action_cut.c
 src/retail/battle/battle_action_cut_jp.c
@@ -45,7 +44,6 @@ src/retail/battle/battle_turn_jp.c
 src/retail/battle/battle_window.c
 src/retail/battle/battle_handicap_jp.c
 src/retail/battle/battle_window_jp.c
-src/PREVIEWS/overlays/batini/batini.c
 src/PREVIEWS/overlays/batres/batres.c
 src/PREVIEWS/overlays/battle/battle.c
 src/PREVIEWS/overlays/battle/battle_anim.c
@@ -75,22 +73,18 @@ src/retail/chocobo/initial.c
 src/retail/chocobo/names.c
 src/retail/chocobo/prizes.c
 src/retail/chocobo/bet.c
-src/retail/chocobo/bet_jp.c
 src/retail/chocobo/bet_tables.c
 src/retail/chocobo/race_tables.c
 src/retail/chocobo/gpu_buffer.c
 src/retail/chocobo/racer.c
-src/retail/chocobo/racer_jp.c
 src/retail/chocobo/camera_goal.c
 src/retail/chocobo/hud_tables.c
 src/retail/chocobo/camera.c
-src/retail/chocobo/camera_jp.c
 src/retail/chocobo/kawai_tables.c
 src/retail/jet/jet.c
 src/retail/jet/jet_object.c
 src/retail/jet/jet_collide.c
 src/retail/chocobo/palettes.c
-src/retail/chocobo/palettes_jp.c
 src/retail/chocobo/racer_colors.c
 reference/ff7-decomp/src/battle/battle.c
 reference/ff7-decomp/src/battle/battle1.c
