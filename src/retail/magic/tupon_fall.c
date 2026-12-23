@@ -35,7 +35,8 @@ extern TuponGrainWork* g_MagicGrainWork;
 extern s32 g_MagicHoleCount;
 extern SVECTOR g_MagicHoles[MAX_HOLES][HOLE_CORNERS];
 
-// Smoke where something hits the sky. The original gives no result either.
+// Smoke where something hits the sky. Both variants are declared with a result that they never set: with void the
+// compiler would fill the delay slot of the last branch.
 s32 MagicDrawSubSmokeA(MagicSubSlot28* slot) {
     MagicSetSpriteMatrix(&slot->pos, slot->scale, -1000);
     g_MagicSmokeDescA.frameIndex = slot->frame;

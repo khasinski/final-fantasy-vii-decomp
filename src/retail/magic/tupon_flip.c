@@ -63,6 +63,7 @@ void MagicFlipWorld(void) {
         g_MagicFlipWork->rot.vx = g_MagicSummonStart.vx - g_BattleCameraTarget.vx;
         g_MagicFlipWork->rot.vy = g_MagicSummonStart.vy - g_BattleCameraTarget.vy;
         g_MagicFlipWork->rot.vz = g_MagicSummonStart.vz - g_BattleCameraTarget.vz;
+        // turns the position itself, not the distance from the camera target worked out above
         ApplyRotMatrix(&g_MagicSummonStart, &g_MagicFlipWork->moved);
         g_BattleModels[SUMMON_ACTOR].rootTrans.vx = g_BattleCameraTarget.vx + g_MagicFlipWork->moved.vx;
         g_BattleModels[SUMMON_ACTOR].rootTrans.vy = g_BattleCameraTarget.vy + g_MagicFlipWork->moved.vy;
