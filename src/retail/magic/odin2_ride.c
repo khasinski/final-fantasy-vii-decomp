@@ -21,14 +21,6 @@ typedef struct {
 #define EDGE_FRAMES 36
 #define SWORD_PULSE_FRAMES 5
 
-// Phases of the ride, in frames. The cuts, whose number changes, come before the last one.
-#define SKY_LENGTH 84 // the clouds and the moon
-#define LOAD_LENGTH 60
-#define WAIT_LENGTH 25
-#define DESCENT_LENGTH 35
-#define RUN_LENGTH 25
-#define STROKE_LENGTH 15 // twice
-#define LEAVE_LENGTH 15
 #define LEAVE_JUMP_FRAME 8 // he takes off and fades
 
 extern CVECTOR g_MagicEdgeColor;

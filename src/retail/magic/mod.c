@@ -1,6 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mod.h"
 
+// Of the attack
+#define SERPENT_FRAME 10
+// After the serpent has arrived
+#define HIT_FRAME 20
+#define FIRST_PUFFS_FRAME 40
+#define SECOND_PUFFS_FRAME 60
+#define END_FRAME 90
+
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffAnims[3];
 extern s16 g_MagicTrailCursor;
@@ -149,7 +157,7 @@ void MagicDrawShadow(void) {
         if (effect->frame < 16) {
             effect->radius += 8;
         }
-        if (effect->frame >= 45) {
+        if (effect->frame >= SHADOW_FRAMES - 15) {
             effect->radius -= 8;
         }
         effect->frame++;
@@ -176,7 +184,7 @@ void MagicDrawRing(void) {
         if (effect->frame < 16) {
             effect->radius += 8;
         }
-        if (effect->frame >= 45) {
+        if (effect->frame >= SHADOW_FRAMES - 15) {
             effect->radius -= 8;
         }
         effect->frame++;
@@ -225,7 +233,7 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 10) {
+    if (effect->frame == SERPENT_FRAME) {
         angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSerpent)];
         child->pos.vx = effect->pos.vx - ((rsin(angle) * 4800) >> 12);
@@ -245,7 +253,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vx = (rsin(angle) * 200) >> 12;
         child->velocity.vz = (rcos(angle) * 200) >> 12;
         child->velocity.vy = 1000 / distance;
-        effect->step = child->step + 10;
+        effect->step = child->step + SERPENT_FRAME;
     }
     if (effect->frame == 34) {
         PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x69);
@@ -270,23 +278,23 @@ void MagicUpdateAttack(void) {
         BattleFixedPointRampUpdateInit(0x1000, 10);
         PLAY_SOUND(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->velocity), 0x241);
     }
-    if (effect->frame == effect->step + 20) {
+    if (effect->frame == effect->step + HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame == effect->step + 40) {
+    if (effect->frame == effect->step + FIRST_PUFFS_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
         child->type = 0;
         PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x1F);
     }
-    if (effect->frame == effect->step + 60) {
+    if (effect->frame == effect->step + SECOND_PUFFS_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
         child->type = 1;
         PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 8);
     }
     effect->frame++;
-    if (effect->frame == effect->step + 90) {
+    if (effect->frame == effect->step + END_FRAME) {
         BattleFixedPointRampUpdateInit(0, 10);
         effect->startFrame = EFFECT_DONE;
     }

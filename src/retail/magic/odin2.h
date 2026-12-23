@@ -27,6 +27,15 @@ typedef struct {
 
 #define ACTOR_HOLD 0x2 // the unit gets no new animation frames while this is set
 
+// Phases of the attack, in frames. The cuts, whose number changes, come before the last one.
+#define SKY_LENGTH 84 // the clouds and the moon
+#define LOAD_LENGTH 60
+#define WAIT_LENGTH 25
+#define DESCENT_LENGTH 35
+#define RUN_LENGTH 25
+#define STROKE_LENGTH 15 // twice
+#define LEAVE_LENGTH 15
+
 #define ODIN_SWORD_BONE 18
 #define PICTURE_PIXELS 0x800
 

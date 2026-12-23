@@ -4,6 +4,16 @@
 
 #define BLAST_COUNT 64
 #define RAIN_COUNT 8
+#define TARGET_MAX_RADIUS 1900
+
+// Of the attack
+#define PILLAR_FRAME 1
+#define GLINT_FRAME 25
+#define GATHER_FRAME 28
+#define RAIN_FRAME 40
+#define FIRST_HIT_FRAME 50 // then every third frame
+#define LIGHTEN_FRAME 67
+#define ATTACK_FRAMES 75
 
 typedef struct {
     s16 active;
@@ -360,7 +370,7 @@ void MagicUpdateMeteorRain(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 1) {
+    if (effect->frame == PILLAR_FRAME) {
         i = g_MagicSource.pad + 288;
         child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
         child->pos = g_MagicSource;
@@ -373,7 +383,7 @@ void MagicUpdateMeteorRain(void) {
         child->heightGrowth = (s16)(child->width / 9) * 2;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x21B);
     }
-    if (effect->frame == 25) {
+    if (effect->frame == GLINT_FRAME) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
         for (i = 0; i < 8; i++) {
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
@@ -386,7 +396,7 @@ void MagicUpdateMeteorRain(void) {
         }
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x30);
     }
-    if (effect->frame == 28) {
+    if (effect->frame == GATHER_FRAME) {
         i = g_MagicSource.pad + 576;
         child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawGather)];
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &child->pos);
@@ -395,7 +405,7 @@ void MagicUpdateMeteorRain(void) {
         child->growth = ((target - i) << 12) / 8000;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x188);
     }
-    if (effect->frame == 40) {
+    if (effect->frame == RAIN_FRAME) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
         for (i = 0; i < RAIN_COUNT; i++) {
             target = g_BattleTargetSlots[i];
@@ -405,8 +415,8 @@ void MagicUpdateMeteorRain(void) {
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
             BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);
             radius = g_BattleModels[target].collisionRadius + 288;
-            if (radius > 1900) {
-                radius = 1900;
+            if (radius > TARGET_MAX_RADIUS) {
+                radius = TARGET_MAX_RADIUS;
             }
             child->pos.vx += rand() % (radius * 2) - radius;
             child->pos.vy = 0;
@@ -423,12 +433,12 @@ void MagicUpdateMeteorRain(void) {
         g_BattleStageFarColor.g = 0x1C;
         g_BattleStageFarColor.b = 4;
         fade = effect->frame * 144;
-    } else if (effect->frame < 67) {
+    } else if (effect->frame < LIGHTEN_FRAME) {
         fade = 0x900;
     } else {
-        fade = 0x900 - (effect->frame - 67) * 288;
+        fade = 0x900 - (effect->frame - LIGHTEN_FRAME) * 288;
     }
-    if (effect->frame >= 50 && (s16)(effect->frame % 3) == 0) {
+    if (effect->frame >= FIRST_HIT_FRAME && (s16)(effect->frame % 3) == 0) {
         i = g_BattleTargetSlots[effect->index];
         if (i != 255) {
             event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
@@ -437,7 +447,7 @@ void MagicUpdateMeteorRain(void) {
             effect->index++;
         }
     }
-    if (effect->frame >= 75) {
+    if (effect->frame >= ATTACK_FRAMES) {
         fade = 0;
         effect->startFrame = EFFECT_DONE;
     }

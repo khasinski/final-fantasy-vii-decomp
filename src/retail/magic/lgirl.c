@@ -1,14 +1,22 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lgirl.h"
 
+#define KISS_COPIES 6 // points of its trail
+#define GLOW_FADE_FRAME 42
+#define GLOW_FRAMES 50
+
+// Of the attack
+#define GLOW_FRAME 6
+#define KISS_FRAME 14
+#define RING_FRAME 30
+#define HIT_FRAME 55
+#define ATTACK_FRAMES 60
+
 extern SpriteRenderDesc g_MagicGlow;
 extern SpriteRenderDesc g_MagicKiss;
 extern SVECTOR g_MagicTrailPoints[][TRAIL_CAPACITY];
-
 extern SpriteRenderDesc g_MagicRing;
 extern MagicGirlEffect* g_MagicPageTask;
-#define KISS_COPIES 6 // points of its trail
-
 extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
@@ -25,12 +33,12 @@ void MagicDrawGlow(void) {
         g_MagicGlow.color.cd = 0x2E; // POLY_FT4, semi-transparent
         translucent = 1;
         level = effect->frame * 16;
-    } else if (effect->frame >= 42) {
+    } else if (effect->frame >= GLOW_FADE_FRAME) {
         g_MagicGlow.color.cd = 0x2E; // POLY_FT4, semi-transparent
         translucent = 1;
-        level = 0x80 - (effect->frame - 42) * 16;
+        level = 0x80 - (effect->frame - GLOW_FADE_FRAME) * 16;
     } else {
-        g_MagicGlow.color.cd = 0x2C;
+        g_MagicGlow.color.cd = 0x2C; // POLY_FT4
         translucent = 0;
         level = 0x80;
     }
@@ -41,7 +49,7 @@ void MagicDrawGlow(void) {
     }
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 50) {
+    if (effect->frame >= GLOW_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -79,7 +87,7 @@ void MagicDrawKiss(void) {
         n = 1;
         level = 0x80 - (effect->frame - 14) * 21;
     } else {
-        g_MagicKiss.color.cd = 0x2C;
+        g_MagicKiss.color.cd = 0x2C; // POLY_FT4
         n = 0;
         level = 0x80;
     }
@@ -177,12 +185,12 @@ void MagicUpdateKiss(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 6) {
+    if (effect->frame == GLOW_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
         child->pos = g_MagicSourcePos;
         child->size = 0xC00;
     }
-    if (effect->frame == 14) {
+    if (effect->frame == KISS_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawKiss)];
         child->pos.vx = 230;
         child->pos.vy = -270;
@@ -199,7 +207,7 @@ void MagicUpdateKiss(void) {
         g_MagicTrails[0].length = KISS_COPIES;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicSourcePos), 0x10D);
     }
-    if (effect->frame == 30) {
+    if (effect->frame == RING_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
@@ -211,14 +219,14 @@ void MagicUpdateKiss(void) {
         }
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x11C);
     }
-    if (effect->frame == 55) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 60) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
