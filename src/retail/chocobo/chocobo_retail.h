@@ -325,10 +325,12 @@ extern s32 g_ChocoboChaseCamera; // Index of the chase camera; always 1.
 extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
 
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
-// The six kana are stored without a terminator. The final two bytes vary with the name.
+// Six kana without a terminator. The first Japanese version joins the start of one name and the end of another one;
+// each half also gives the racer an effect of ChocoboApplyItemEffect.
 typedef struct {
     u8 name[6];
-    u8 suffix[2];
+    u8 startEffect;
+    u8 endEffect;
 } ChocoboName;
 #endif
 
