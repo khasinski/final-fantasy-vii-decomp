@@ -39,14 +39,12 @@ void ChocoboDrawHud(void) {
     ChocoboOrder order[NUM_CHOCOBO];
     ChocoboOrder swap;
     Chocobo* racer;
+    Chocobo* racers;
     u32 i;
     u32 j;
     s32 k;
     s16 pos;
     s32 blink;
-    s32 y;
-    CVECTOR* color;
-    void* prim;
 
     if (!(g_xFrame & 15)) {
         for (i = 0; i < NUM_CHOCOBO; i++) {
@@ -67,25 +65,35 @@ void ChocoboDrawHud(void) {
                 }
             }
         }
+        racers = g_ChocoboRacers;
         for (i = 0; i < NUM_CHOCOBO; i++) {
-            racer = &g_ChocoboRacers[order[i].id];
+            racer = &racers[order[i].id];
             if (g_ChocoboModeFlags.playerRacing) {
-                y = g_ChocoboPlaceY[i];
                 PLACE(i)->x0 = i * 40 + 8;
                 MOUNT(i)->x0 = i * 40 + 16;
-                MOUNT(i)->y0 = y;
-                PLACE(i)->y0 = y + 22;
+                {
+                    s32 top = g_ChocoboPlaceY[i];
+
+                    MOUNT(i)->y0 = top;
+                    PLACE(i)->y0 = top + 22;
+                }
             } else {
-                y = g_ChocoboPlaceY[i];
                 PLACE(i)->x0 = i * 50 + 16;
                 MOUNT(i)->x0 = i * 50 + 24;
-                MOUNT(i)->y0 = y + 140;
-                PLACE(i)->y0 = y + 162;
+                {
+                    s32 top = g_ChocoboPlaceY[i];
+
+                    MOUNT(i)->y0 = top + 140;
+                    PLACE(i)->y0 = top + 162;
+                }
             }
             MOUNT(i)->u0 = racer->mountModel * 24 + 48;
             MOUNT(i)->v0 = 199;
-            PLACE(i)->u0 =
-                (racer->finished ? g_ChocoboFinishFrames[racer->finishPlace] : g_ChocoboMoodFrames[racer->animation]) * 32;
+            if (racer->finished) {
+                PLACE(i)->u0 = g_ChocoboFinishFrames[racer->finishPlace] * 32;
+            } else {
+                PLACE(i)->u0 = g_ChocoboMoodFrames[racer->animation] * 32;
+            }
             PLACE(i)->v0 = 223;
             MOUNT(i)->clut = getClut(624, 245);
             PLACE(i)->clut = getClut(624, racer->mountModel + 250);
@@ -148,15 +156,17 @@ void ChocoboDrawHud(void) {
             buffer->racerMarkers[k].y0 = buffer->racerMarkers[k].y1 = pos + 40;
             buffer->racerMarkers[k].y2 = buffer->racerMarkers[k].y3 = pos + 43;
             if (k == g_xFocus && g_xFrame & 8) {
-                color = &g_ChocoboIndicatorColors[k];
-                g_ChocoboCurBuf->racerMarkers[k].r0 = color->r;
-                g_ChocoboCurBuf->racerMarkers[k].g0 = color->g;
-                g_ChocoboCurBuf->racerMarkers[k].b0 = color->b;
+                ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->r0 = g_ChocoboIndicatorColors[k].r;
+                ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->g0 = g_ChocoboIndicatorColors[k].g;
+                ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->b0 = g_ChocoboIndicatorColors[k].b;
             } else {
-                color = &g_ChocoboIndicatorColors[k];
-                ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->r0 = color->r / 2;
-                ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->g0 = color->g / 2;
-                ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->b0 = color->b / 2;
+                {
+                    CVECTOR* color = &g_ChocoboIndicatorColors[k];
+
+                    ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->r0 = color->r / 2;
+                    ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->g0 = color->g / 2;
+                    ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->b0 = color->b / 2;
+                }
             }
             if (k == g_xFocus) {
                 addPrim(&g_ChocoboCurBuf->ot[1], &g_ChocoboCurBuf->racerMarkers[k]);
@@ -166,16 +176,22 @@ void ChocoboDrawHud(void) {
         }
     }
     racer = g_ChocoboRacers;
-    prim = &g_ChocoboCurBuf->gauge;
-    addPrim(&g_ChocoboCurBuf->ot[3], prim);
+    {
+        void* prim = &g_ChocoboCurBuf->gauge;
+
+        addPrim(&g_ChocoboCurBuf->ot[3], prim);
+    }
     if (g_ChocoboModeFlags.playerRacing) {
         if (racer->startDelay && g_xFrame & 4) {
             g_ChocoboCurBuf->gaugeFrame.clut = 0x3CA7;
         } else {
             g_ChocoboCurBuf->gaugeFrame.clut = 0x2064;
         }
-        prim = &g_ChocoboCurBuf->gaugeFrame;
-        addPrim(&g_ChocoboCurBuf->ot[2], prim);
+        {
+            void* prim = &g_ChocoboCurBuf->gaugeFrame;
+
+            addPrim(&g_ChocoboCurBuf->ot[2], prim);
+        }
         k = 208 - racer->stamina * 68 / racer->maxStamina;
         if (k > 209) {
             k = 209;
@@ -184,7 +200,10 @@ void ChocoboDrawHud(void) {
         g_ChocoboCurBuf->gaugeFill.r0 = 255;
         g_ChocoboCurBuf->gaugeFill.g0 = 20;
         g_ChocoboCurBuf->gaugeFill.b0 = 20;
-        prim = &g_ChocoboCurBuf->gaugeFill;
-        addPrim(&g_ChocoboCurBuf->ot[3], prim);
+        {
+            void* prim = &g_ChocoboCurBuf->gaugeFill;
+
+            addPrim(&g_ChocoboCurBuf->ot[3], prim);
+        }
     }
 }
