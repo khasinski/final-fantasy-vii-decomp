@@ -112,17 +112,18 @@ void MagicDrawSky(void) {
                 FADE_SKY(t);
             } else {
                 frame -= 15;
-                if (frame >= 95) {
+                if (frame < 95) {
+                    if (frame == 0) {
+                        for (i = 0; i < 2; i++) {
+                            COLOR_WORD(g_MagicSkyTiles[i].r0) = COLOR_WORD(g_MagicSkyColor) | 0x60000000;
+                            COLOR_WORD(g_MagicSkyUpper[i].r2) = COLOR_WORD(g_MagicSkyUpper[i].r3) =
+                                COLOR_WORD(g_MagicSkyLower[i].r0) = COLOR_WORD(g_MagicSkyLower[i].r1) =
+                                    COLOR_WORD(g_MagicHorizonColor) | 0x3A000000;
+                        }
+                    }
+                } else {
                     effect->state = -1;
                     return;
-                }
-                if (frame == 0) {
-                    for (i = 0; i < 2; i++) {
-                        COLOR_WORD(g_MagicSkyTiles[i].r0) = COLOR_WORD(g_MagicSkyColor) | 0x60000000;
-                        COLOR_WORD(g_MagicSkyUpper[i].r2) = COLOR_WORD(g_MagicSkyUpper[i].r3) =
-                            COLOR_WORD(g_MagicSkyLower[i].r0) = COLOR_WORD(g_MagicSkyLower[i].r1) =
-                                COLOR_WORD(g_MagicHorizonColor) | 0x3A000000;
-                    }
                 }
             }
         }
