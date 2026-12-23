@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-// The smaller clouds of dust where a pillar lands.
-#define PUFF_UPDATE MagicUpdateLandingPuffs
-#define PUFF_SPRITE g_MagicLandingSprite
-#define PUFF_MATRIX g_MagicLandingMat
+// The smaller clouds of dust where a pillar comes out of the ground.
+#define PUFF_UPDATE MagicUpdatePillarPuffs
+#define PUFF_SPRITE g_MagicPillarPuffSprite
+#define PUFF_MATRIX g_MagicPillarPuffMat
 #define PUFF_GROWTH -8
 #define PUFF_END 36
 #define PUFF_SPAWN_END 20

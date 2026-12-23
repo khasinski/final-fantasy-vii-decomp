@@ -133,7 +133,7 @@ static void* AddQuadsAbove(HadesDrawCtx* ctx, u8* pool, s32* list, s32 floor) {
 }
 
 // Draws the value of a model above the height `floor`.
-void* MagicDrawCauldronModel(HadesDrawCtx* ctx, s32 floor) {
+void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 floor) {
     s32* model = ctx->model;
     u8* pool = (u8*)(model + 1);
     void* list = pool + *model;

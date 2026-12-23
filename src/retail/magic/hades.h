@@ -6,6 +6,8 @@
 #define HADES_SCRATCHPAD 0x1F800000
 #define HADES_RIBBON_POINTS 64
 #define HADES_RIBBON_COUNT 32
+#define HADES_PUFF_POOLS 5
+#define HADES_PUFF_COUNT 300
 
 typedef struct {
     u8 u;
@@ -126,6 +128,7 @@ typedef struct {
 typedef struct {
     union {
         HadesMistParticle mist[1500];
+        HadesMistParticle puffs[HADES_PUFF_POOLS][HADES_PUFF_COUNT]; // one pool for each source of dust
         HadesFlowParticle flow[1500];
     } u;
     HadesSmokeParticle smoke[200];
@@ -145,7 +148,7 @@ extern MATRIX g_MagicPotMat;
 extern MATRIX g_MagicCauldronMat;
 extern MATRIX g_MagicCauldronWorldMat;
 extern s32 g_MagicFogModel[];
-extern s32 g_MagicCauldronModel[];
+extern s32 g_MagicPillarModel[];
 extern s32 g_MagicBoltFrames[4];
 extern s32 g_MagicWaveFrames[2];
 extern HadesParticles* g_MagicParticles;
@@ -159,11 +162,13 @@ void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count);
 void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point);
 void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 fade);
-void* MagicDrawCauldronModel(HadesDrawCtx* ctx, s32 fade);
+void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 fade);
 void MagicUpdateFire(void);
 void MagicUpdateWave(void);
 void MagicUpdateFog(void);
+void MagicUpdatePillar(void);
+void MagicUpdateIngredient(void);
 void MagicUpdatePuffs(void);
-void MagicUpdateLandingPuffs(void);
+void MagicUpdatePillarPuffs(void);
 
 #endif
