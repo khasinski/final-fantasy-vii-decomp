@@ -281,6 +281,7 @@ def link_data(obj, group, output):
 
 
 def cross():
+    """Prefix of the names of the binutils."""
     return os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
 
 

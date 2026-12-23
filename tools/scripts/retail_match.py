@@ -21,7 +21,7 @@ from elftools.elf.elffile import ELFFile
 from extract_assets import write_assets
 
 from retail import BOOT, address_map, effect_units, layout
-from retail_data import contradictions, listed, match_extra
+from retail_data import contradictions, cross, listed, match_extra
 
 CONFIG = Path("configs/retail")
 REFERENCE = Path("reference/ff7-decomp")
@@ -198,7 +198,9 @@ def infer(text, relocs, target, origin, gp, offset_in_object=0):
 
 
 def link(obj, entry, output_path=None, *, check_rodata=False):
-    # Ignore data contents. Referenced sections still need virtual addresses.
+    """Link the code of an object at the addresses of a map entry and return it.
+
+    Its data is left out, but the sections that the code refers to need their addresses."""
     lines = ["SECTIONS {"]
     for name, value in entry["addresses"].items():
         if name.startswith("."):
@@ -218,7 +220,7 @@ def link(obj, entry, output_path=None, *, check_rodata=False):
     output = output_path.with_suffix(".elf")
     subprocess.run(
         [
-            os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-") + "ld",
+            cross() + "ld",
             "-EL",
             "-T",
             ld,
@@ -268,8 +270,7 @@ def tools_key():
     files += [f for f in Path("include").rglob("*") if f.suffix in (".inc", ".s")]
     for file in sorted(files):
         digest.update(f"{file}\0".encode() + file.read_bytes())
-    assembler = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-") + "as"
-    digest.update(subprocess.check_output([assembler, "--version"]))
+    digest.update(subprocess.check_output([cross() + "as", "--version"]))
     return digest.hexdigest()
 
 
@@ -945,7 +946,8 @@ def run(version, manifest, action):
     extra = match_extra(
         version, manifest, plan, discover_mode, folder, occupied, results
     )
-    for line in contradictions(plan, results, manifest["modules"], module_for):
+    named = [*results, *extra["assembly"]]
+    for line in contradictions(plan, named, manifest["modules"], module_for):
         print(f"Contradiction in the names: {line}")
     if discover_mode:
         candidate.write_text(json.dumps(plan, indent=2) + "\n")
