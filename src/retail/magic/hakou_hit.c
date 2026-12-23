@@ -1,9 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-// hakou 0x11d0. Matches, but D_80163A98 has no confirmed address in JP.
 #include "hakou.h"
 
 extern SVECTOR g_MagicHitPos;
-extern u8 D_80163A98;
+#ifndef RETAIL_JP
+// The only matched code that writes this flag in the later releases knows it by its address.
+#define g_BattleLimitSideTarget D_80163A98
+#endif
+extern u8 g_BattleLimitSideTarget; // the small waves of Blade Beam, which go on to the other enemies
 
 void MagicUpdateHit(void) {
     SVECTOR unused;
@@ -34,7 +37,7 @@ void MagicUpdateHit(void) {
         child->matrix = g_MagicNextMatrix++;
     }
     if (effect->frame == FLIGHT_FRAMES) {
-        if (D_80163A98 == 0) {
+        if (g_BattleLimitSideTarget == 0) {
             for (i = 0; i < PUFF_COUNT; i++) {
                 piece = &g_MagicPieces[i];
                 piece->picture = (rand() & 1) + 1;

@@ -18,7 +18,7 @@ typedef struct {
 #else
 #if defined(RETAIL_JP_INT)
 #define SNOW_TEXTURE_COUNT 17
-#elif defined(RETAIL_PAL_DE)
+#elif defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES)
 #define SNOW_TEXTURE_COUNT 19
 #else
 #define SNOW_TEXTURE_COUNT 18

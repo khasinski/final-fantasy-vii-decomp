@@ -24,8 +24,8 @@ typedef struct {
     s16 active;
     s16 frame;
     SVECTOR pos;
-    s16 speed; // like the next, only set by the Japanese version
-    s16 lifetime;
+    s16 velocityX; // like the next, only used by the first Japanese release
+    s16 velocityY;
     s16 pad10[2];
 } MagicStar;
 
