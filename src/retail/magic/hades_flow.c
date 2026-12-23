@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-#define FLOW_POINT_COUNT 20
 #define FLOW_PARTICLE_COUNT 430
 #define FLOW_COLOR(channels) (*(s32*)&(channels) | 0x2E000000) // red and blue of a particle
 
@@ -10,11 +9,6 @@ typedef struct {
     s16 frame;
     s16 pad04[14];
 } HadesFlowEffect;
-
-typedef struct {
-    SVECTOR pos;
-    SVECTOR velocity;
-} HadesFlowPoint;
 
 typedef struct {
     s32 distance[2]; // of the nearest two points
@@ -29,7 +23,6 @@ typedef struct {
 } HadesFlowWork;
 
 extern HadesFlowEffect g_BattleEffectSlots[];
-extern HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT];
 extern SpriteAnim g_MagicFlowFrames;
 extern SpriteRenderDesc g_MagicBlastDesc;
 extern MATRIX g_MagicBlastMat;

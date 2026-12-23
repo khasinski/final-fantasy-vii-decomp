@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect hikari2 between its pictures and models. hikari3 has the same.
+// Animations of the effect hikari2. hikari3 has the same.
 #include "../magic/effect_data.h"
 
 #ifndef NAME // hikari3 has names of its own

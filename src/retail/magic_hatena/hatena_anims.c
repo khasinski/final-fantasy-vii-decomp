@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect hatena between its pictures and models.
+// Animations of the effect hatena.
 #include "../magic/effect_data.h"
 #include "../magic/puff_anim.h"
 
