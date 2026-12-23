@@ -105,3 +105,8 @@ src/PREVIEWS/overlays/statmenu/statmenu.c
 src/retail/submar/math_tables.c
 src/retail/submar/hud_text.c
 src/retail/submar/hud_data.c
+src/retail/submar/system_data.c
+src/retail/submar/battle_data.c
+src/retail/submar/player_data.c
+src/retail/submar/sea_data.c
+src/retail/submar/level_data.c
