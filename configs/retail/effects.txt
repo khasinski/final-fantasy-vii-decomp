@@ -94,7 +94,7 @@ hades camera dispatch_data duration ease_zero geometry glow_quads script_hades g
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view hado_flash beam_head
 hadoho burst debris dispatch drift flare flip hado_glow hado_start hado_update impact_battle_2800 plume ring shard targets view volley
 hakai dispatch flip hakai
-hakou dispatch_pair_data hakou hakou_bounce
+hakou dispatch_pair_data hakou hakou_bounce hakou_hit
 hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fang_update
 hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single white_fang_update_single
 hanmmer dispatch select hanmmer
