@@ -1,0 +1,135 @@
+//! PSYQ=3.3 CC1=2.6.3
+
+#include "model_prims.h"
+#include <psxsdk/inline_o.h>
+
+// Draws only the gouraud faces, a little in front of where they are.
+static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
+    s32 flag;
+    s32 opz;
+    s32 otz;
+    s32 i;
+    s32 count;
+    ModelFacePtr face;
+    u8* pool;
+    SVECTOR* v0;
+    SVECTOR* v1;
+    SVECTOR* v2;
+
+    pool = (u8*)(desc->model + 1);
+    face.list = (s16*)(pool + desc->model[0]);
+    face.list += 4; // the empty lists of the flat faces
+    count = *face.list;
+    face.list += 2;
+    v0 = MODEL_VERTEX(pool, face.g3->v0);
+    v1 = MODEL_VERTEX(pool, face.g3->v1);
+    v2 = MODEL_VERTEX(pool, face.g3->v2);
+    for (i = 0; i < count; i++) {
+        gte_ldv3(v0, v1, v2);
+        gte_rtpt();
+        v0 = MODEL_VERTEX(pool, face.g3[1].v0);
+        v1 = MODEL_VERTEX(pool, face.g3[1].v1);
+        v2 = MODEL_VERTEX(pool, face.g3[1].v2);
+        gte_stflg(&flag);
+        if (!(flag & MODEL_CLIP_FLAGS)) {
+            if (desc->flags & MODEL_NO_CULL) {
+                opz = 1;
+            } else {
+                gte_nclip();
+                gte_stopz(&opz);
+            }
+            if (opz >= 0) {
+                gte_avsz3();
+                prim.g3->tag = 6 << 24;
+                gte_stotz(&otz);
+                otz -= 96;
+                if (otz < 64) {
+                    otz = 64;
+                }
+                addPrim(&ot[otz >> (14 - shift)], prim.next);
+                gte_stsxy3(&prim.g3->x0, &prim.g3->x1, &prim.g3->x2);
+                if (desc->color) {
+                    gte_ldrgb3(&face.g3->rgb0, &face.g3->rgb1, &face.g3->rgb2);
+                    gte_lddp(desc->color);
+                    gte_dpct();
+                    gte_strgb3(&prim.g3->r0, &prim.g3->r1, &prim.g3->r2);
+                    prim.g3->code = MODEL_G3_CODE;
+                } else {
+                    PRIM_WORD(prim.g3->r0) = face.g3->rgb0;
+                    PRIM_WORD(prim.g3->r1) = face.g3->rgb1;
+                    PRIM_WORD(prim.g3->r2) = face.g3->rgb2;
+                }
+                if (desc->flags & MODEL_SEMI_TRANS) {
+                    prim.g3->code |= 2;
+                }
+                prim.g3++;
+            }
+        }
+        face.g3++;
+    }
+
+    count = *face.list;
+    face.list += 2;
+    v0 = MODEL_VERTEX(pool, face.g4->v0);
+    v1 = MODEL_VERTEX(pool, face.g4->v1);
+    v2 = MODEL_VERTEX(pool, face.g4->v2);
+    for (i = 0; i < count; i++) {
+        gte_ldv3(v0, v1, v2);
+        gte_rtpt();
+        v0 = MODEL_VERTEX(pool, face.g4[1].v0);
+        v1 = MODEL_VERTEX(pool, face.g4[1].v1);
+        v2 = MODEL_VERTEX(pool, face.g4[1].v2);
+        gte_stflg(&flag);
+        if (!(flag & MODEL_CLIP_FLAGS)) {
+            if (desc->flags & MODEL_NO_CULL) {
+                opz = 1;
+            } else {
+                gte_nclip();
+                gte_stopz(&opz);
+            }
+            if (opz >= 0) {
+                gte_stsxy3(&prim.g4->x0, &prim.g4->x1, &prim.g4->x2);
+                gte_ldv0(MODEL_VERTEX(pool, face.g4->v3));
+                gte_rtps();
+                gte_stsxy(&prim.g4->x3);
+                gte_avsz4();
+                gte_stotz(&otz);
+                otz -= 96;
+                if (otz < 64) {
+                    otz = 64;
+                }
+                prim.g4->tag = 8 << 24;
+                addPrim(&ot[otz >> (14 - shift)], prim.next);
+                if (desc->color) {
+                    gte_ldrgb3(&face.g4->rgb0, &face.g4->rgb1, &face.g4->rgb2);
+                    gte_lddp(desc->color);
+                    gte_dpct();
+                    gte_strgb3(&prim.g4->r0, &prim.g4->r1, &prim.g4->r2);
+                    gte_ldrgb(&face.g4->rgb3);
+                    gte_lddp(desc->color);
+                    gte_dpcs();
+                    gte_strgb(&prim.g4->r3);
+                    prim.g4->code = 0x38;
+                } else {
+                    PRIM_WORD(prim.g4->r0) = face.g4->rgb0;
+                    PRIM_WORD(prim.g4->r1) = face.g4->rgb1;
+                    PRIM_WORD(prim.g4->r2) = face.g4->rgb2;
+                    PRIM_WORD(prim.g4->r3) = face.g4->rgb3;
+                }
+                if (desc->flags & MODEL_SEMI_TRANS) {
+                    prim.g4->code |= 2;
+                }
+                prim.g4++;
+            }
+        }
+        face.g4++;
+    }
+    return prim.next;
+}
+
+void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
+    ModelPrimPtr prim;
+
+    prim.next = buffer;
+    return AddGlowPrims(desc, ot, shift, prim);
+}

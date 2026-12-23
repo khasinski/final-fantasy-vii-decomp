@@ -1,0 +1,36 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "effect.h"
+
+typedef struct {
+    u8 pad0[0x2E];
+    s16 textureOffset; // set by the texture scripts
+    u8 pad30[0x44];
+} MagicActorState;
+
+extern MagicActorState g_BattleActorStates[];
+
+// Every bone of a unit.
+void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim) {
+    ModelRenderDesc desc;
+    BattleModel* model = &g_BattleModels[actor];
+    MATRIX* matrix;
+    s32 i;
+
+    if (model->specialFlags & 0x80) {
+        for (i = 0; i < model->numBones; i++) {
+            if (model->boneModels[i] != NULL) {
+                matrix = &model->boneTransforms[i].m;
+                SetRotMatrix(matrix);
+                SetTransMatrix(matrix);
+                desc.model = model->boneModels[i];
+                desc.flags = model->boneFlags[i] | 0x90;
+                desc.uvOffset = g_BattleActorStates[actor].textureOffset;
+                desc.color = 0;
+                desc.tpage = 0x20;
+                desc.clut = model->clutOffset;
+                prim = BattleModelAddPrims(&desc, ot, shift, prim);
+            }
+        }
+    }
+    return prim;
+}
