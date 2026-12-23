@@ -46,4 +46,4 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   function matches. `satan_seek` has 3 different instructions. `phoenix_sequence` keeps an address in a register that the
   original loads again. `deadsef_prims` moves a constant out of a loop. `titan_lift` is further away. `vahamut_blasts` tests its budget once more in the original.
 - `configs/retail/externals.json` names SDK functions that only MAGIC calls, with proofs in
-  `tools/scripts/test_retail_externals.py`. Still without a name are 0x800C610C and 0x800D3544 (addresses of USA).
+  `tools/scripts/test_retail_externals.py`.
