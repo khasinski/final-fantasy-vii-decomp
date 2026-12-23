@@ -156,7 +156,7 @@ magend dispatch flip_8000 launch magend
 magikal dispatch select magikal
 magma dispatch eruption_lava eruption_path_lava eruption_start_lava flip path
 magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
-matra dispatch geometry select_matra matra_blast matra
+matra dispatch geometry matra matra_blast matra_missile select_matra
 mdance dispatch_data select mdance
 meikyo dispatch_data flip meikyo
 mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff mgbeam_start
@@ -174,8 +174,8 @@ netsu dispatch flip heat heat_orb heat_wave impact
 night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start trail wrap_cylinder night_soul
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
-odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_rain_drop odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_ray odin1_start odin1_sky odin1_sprite
-odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body odin2_halves odin2_cut odin2_ride odin2_attack model_prims_uv model_prims_glow odin2_picture
+odin1 camera dispatch_data duration ease_signed odin1 odin1_attack odin1_beam odin1_fade odin1_flash odin1_particle odin1_rain odin1_rain_drop odin1_ray odin1_rider odin1_sky odin1_smoke odin1_spear odin1_sprite odin1_start odin1_zoom script_odin shake_depth sprite
+odin2 camera dispatch_data duration model_prims_glow model_prims_uv odin2_attack odin2_body odin2_cut odin2_halves odin2_halves_update odin2_picture odin2_ride odin2_sky script_gospel sprite
 oil dispatch endpoints flip oil oil_start
 onpa dispatch flip_8000 onpa
 onsen dispatch eruption eruption_path_steam eruption_start flip path
@@ -194,7 +194,7 @@ raise select raise
 rakuseki dispatch flip impact_1800 rakuseki_view rakuseki rakuseki_rocks rakuseki_piece
 ranto dispatch_data flip_8000 ranto
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow re_do
-reazer dispatch geometry select reazer_line reazer_blast reazer_start reazer_tube
+reazer dispatch geometry reazer_blast reazer_bolt reazer_line reazer_start reazer_tube select
 reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
 reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice reito_start reito_path
 renbaku dispatch select renbaku

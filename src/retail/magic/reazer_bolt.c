@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
+#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "reazer.h"
 
-// reazer+0x58c, 2720 bytes. Only the choice of the state at the start differs: the original
-// has "li v0,99" in the delay slot of the branch, we get "lui s4,0x1f80" there and a jump.
+// One bolt of light: it leaves in an arc, aims at the target and homes in with a swing, and drags a tube behind it.
 void MagicUpdateBolt(void) {
     MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicTubeWork* work = (MagicTubeWork*)0x1F800000;

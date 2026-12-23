@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// odin1 0x5088: the original leaves the delay slot of the pause test empty.
+#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "effect.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
@@ -16,6 +16,7 @@ typedef struct {
 extern MagicZoomEffect g_BattleEffectSlots[];
 extern s16 g_BattleProjection;
 
+// Moves the projection distance of the camera from one value to another.
 void MagicUpdateZoom(void) {
     MagicZoomEffect* effect = CURRENT_EFFECT;
     s32 progress = (effect->frame << 12) / effect->frames;
