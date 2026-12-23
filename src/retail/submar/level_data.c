@@ -47,16 +47,16 @@ s32 g_SubSonarAuto = 1;
 SubTorpedoSpec g_SubPlayerSpec = {1024, 0xC000, 0};
 SubTorpedoSpec g_SubEnemySpec = {512, 0x4000, 0};
 SubPlayerStart g_SubPlayerStart = {
-    0, 8, 0, 0,     // x, y, z
+    {0, 8, 0},      // pos, in squares
     SUB_PLAYER_HP,  // hp
-    0, 0, 0, 0,     // rx, ry, rz
+    {0, 0, 0},      // rot
     0x3000,         // speed
     1,              // camera
     SUB_MODEL_BLUE, // model
 };
 
 #define ENEMY_START(x, y, z, hp, angle, speed, targetSpeed, model, waypoint)                                           \
-    {x, y, z, 0, hp, 0, angle, 0, 0, speed, targetSpeed, SUB_ENEMY_ALIVE, model, waypoint}
+    {{x, y, z}, hp, {0, angle, 0}, speed, targetSpeed, SUB_ENEMY_ALIVE, model, waypoint}
 
 SubEnemyStart g_SubEnemyStarts[SUB_ENEMIES] = {
     ENEMY_START(20, 13, -25, 4096, -512, 0, 8192, SUB_MODEL_YELLOW, 0),
@@ -77,7 +77,7 @@ SubEnemyStart g_SubEnemyStarts[SUB_ENEMIES] = {
 u8 g_SubLevelFree[1388] = {0};
 
 // The points of the routes. Each block is a round trip: its last point leads back to the first one.
-#define WAYPOINT(x, y, z, radius, speed, next) {x, y, z, 0, radius, speed, {next}, 0}
+#define WAYPOINT(x, y, z, radius, speed, next) {{x, y, z}, radius, speed, {next}, 0}
 
 SubWaypoint g_SubWaypoints[SUB_WAYPOINTS] = {
     // 0
