@@ -11,6 +11,7 @@ extern SpriteRenderDesc g_MagicShot;
 extern u16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
+extern u8 g_MagicTexture[];
 
 // A picture that turns in front of the whole scene.
 void MagicDrawVeil(void) {
@@ -58,8 +59,8 @@ void MagicDrawBand(s16 width, s16 phase, s16 step, s16 level) {
         quad[1].vx = x0 + 63;
         quad[2].vx = x1 - 63;
         quad[3].vx = x1 + 63;
-        quad[0].vy = quad[1].vy = i * 127 / 8 - 63;
-        quad[2].vy = quad[3].vy = (i + 1) * 127 / 8 - 63;
+        quad[0].vy = quad[1].vy = i * 127 / WAVE_PARTS - 63;
+        quad[2].vy = quad[3].vy = (i + 1) * 127 / WAVE_PARTS - 63;
         quad[0].vx <<= 3;
         quad[1].vx <<= 3;
         quad[2].vx <<= 3;
@@ -76,8 +77,8 @@ void MagicDrawBand(s16 width, s16 phase, s16 step, s16 level) {
             *(s32*)&prim->r0 = color;
             prim->u0 = prim->u2 = 0x80;
             prim->u1 = prim->u3 = 0xFF;
-            prim->v0 = prim->v1 = i * 127 / 8;
-            prim->v2 = prim->v3 = (i + 1) * 127 / 8;
+            prim->v0 = prim->v1 = i * 127 / WAVE_PARTS;
+            prim->v2 = prim->v3 = (i + 1) * 127 / WAVE_PARTS;
             prim->tpage = tpage;
             prim->clut = clut;
             addPrim(&g_cDb->ot[otz >> 2], prim);
@@ -87,13 +88,15 @@ void MagicDrawBand(s16 width, s16 phase, s16 step, s16 level) {
     g_MagicPrimBuffer = prim;
 }
 
+// A ball of light with a band that waves in it.
 void MagicDrawShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     s16 level = effect->frame >= 27 ? SHOT_FRAMES - effect->frame : 8;
     MATRIX* view = BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
 
     if (view->t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], 0x20);
+        // The author passes what the entry holds, not its address: the mode follows the last prim of the entry.
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         MagicDrawBand(8, effect->phase, 800, level * 4);
     }
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
@@ -199,7 +202,7 @@ void MagicUpdateAttack(void) {
         child->phase = 50;
     }
     if (effect->frame >= 31 && effect->frame < 40) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -225,7 +228,7 @@ void MagicUpdateAttack(void) {
         BattleEffectRegister(MagicDrawWave);
     }
     if (effect->frame == 80) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -234,4 +237,16 @@ void MagicUpdateAttack(void) {
     if (++effect->frame == 100) {
         effect->startFrame = EFFECT_DONE;
     }
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    MagicShotEffect* effect;
+
+    BattleEffectRegister(MagicFlipPage);
+    g_MagicTargets = targets;
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattlePlaySoundAtActor(0xBA, caster, 0);
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleEntityGetCenter(targets, &effect->velocity);
 }

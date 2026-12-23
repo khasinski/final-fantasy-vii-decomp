@@ -1,4 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+// SNOBO2 has its own copy of most code of SNOBO. The small files of this folder compile the file of the same name in
+// ../snobo again, and this name chooses what differs in the game of the Gold Saucer.
 #define SNOW_SECOND_COURSE
 #include <game.h>
 #include <akao.h>
@@ -43,7 +45,7 @@ extern RECT g_SnowScreens; // both frame buffers
 extern s32 g_SnowGoalMusicOffset;
 extern s16 g_SnowPauseMenu;
 extern s16 g_SnowPauseChoice;
-extern s16 g_SnowFlatCourse; // a trial shows the course without shading
+extern s16 g_SnowCheckered; // the choice of the player for the trials
 
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
@@ -74,7 +76,7 @@ void MINI_Snobo2(void) {
     SetDispMask(1);
     g_SnowRunning = 1;
 #ifndef RETAIL_JP
-    g_SnowFlatCourse = 1;
+    g_SnowCheckered = 1;
 #endif
     g_SnowMainState = SnowMainInit;
 #ifndef RETAIL_JP
@@ -94,7 +96,7 @@ void MINI_Snobo2(void) {
         SnowReadPad();
         SnowSwapDrawBuffers();
         g_SnowMainState();
-        g_SnowSavedSp = SetSp(0x1F8003FC);
+        g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
         g_SnowPrim = SnowDrawTmdQueue((SnowTmdHeader*)SNOW_MODEL_BUFFER, g_SnowOt, g_SnowPrim);
         SetSp(g_SnowSavedSp);
         SnowSwapBuffers();
@@ -109,14 +111,14 @@ void SnowMainInit(void) {
     SnowInitSound();
     SnowStartAmbience();
     SnowStartRun(0, 0, SNOW_STATE_READY);
-    SnowDrawColorFade(0, g_SnowOt);
+    SnowFillScreen(0, g_SnowOt);
     g_SnowMainState = SnowMainFadeIn;
 }
 
 void SnowMainFadeIn(void) {
     u8 level = g_SnowFinish.timer;
 
-    SnowDrawColorFade((level << 16) | (level << 8) | level, g_SnowOt);
+    SnowFillScreen((level << 16) | (level << 8) | level, g_SnowOt);
     g_SnowFinish.timer += 4;
     if (g_SnowFinish.timer >= 256) {
         g_SnowFinish.timer = 0;
@@ -135,14 +137,12 @@ void SnowMainRun(void) {
     if (g_SnowRunActive) {
         SnowMoveRider();
     }
-    g_SnowRunView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowRunView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowRunView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
-    SNOW_DRAW_COURSE(1, g_SnowCourse->sections[g_SnowSegment] + 1);
+    SNOW_PLACE_RIDER(g_SnowRunView);
+    SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
-    g_SnowSavedSp = SetSp(0x1F8003FC);
+    g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
     SnowDrawRider(&g_SnowRunView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
     if (g_SnowRunActive) {
@@ -151,7 +151,7 @@ void SnowMainRun(void) {
             g_SnowCloudTimer = 8;
         }
 #ifndef RETAIL_JP
-        if (!(g_SnowTimeTrial & g_SnowFlatCourse))
+        if (!(g_SnowTimeTrial & g_SnowCheckered))
 #endif
         {
             SnowDrawWake(&g_SnowRider, &g_SnowCamMat, SNOW_SCRATCH, g_SnowRunActive);
@@ -175,7 +175,7 @@ void SnowMainRun(void) {
         g_AkaoCmd.params[0] = 0;
         AkaoExec();
         g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-        g_AkaoCmd.params[0] = g_SnowGoalMusicOffset + SNOW_BGM_BASE;
+        g_AkaoCmd.params[0] = g_SnowGoalMusicOffset + SNOW_SOUND_BUFFER;
         AkaoExec();
     }
     SnowDrawSky();
@@ -355,7 +355,7 @@ void SnowUpdatePause(void) {
         }
         break;
     case SNOW_PAUSE_SURFACE:
-        g_SnowFlatCourse = g_SnowPauseChoice;
+        g_SnowCheckered = g_SnowPauseChoice;
         if (g_SnowPressedButtons & SNOW_PAD_CHOOSE) {
             g_SnowPaused = 0;
         }
@@ -364,7 +364,7 @@ void SnowUpdatePause(void) {
         if (g_SnowPressedButtons & SNOW_PAD_CHOOSE) {
             if (g_SnowPauseChoice) {
                 g_SnowPauseMenu = SNOW_PAUSE_SURFACE;
-                g_SnowPauseChoice = g_SnowFlatCourse;
+                g_SnowPauseChoice = g_SnowCheckered;
             } else {
                 g_SnowPauseMenu = SNOW_PAUSE_GHOST;
                 g_SnowPauseChoice = g_SnowGhostStyle;
@@ -389,10 +389,10 @@ void SnowMainGoal(void) {
     case SNOW_STATE_CROUCH:
         g_SnowRider.state.value = SNOW_STATE_TURN_TO_STOP;
         break;
-    case 19:
-    case 20:
-    case 21:
-    case 25:
+    case SNOW_STATE_RISE_1:
+    case SNOW_STATE_RISE_2:
+    case SNOW_STATE_RISE_3:
+    case SNOW_STATE_RISE:
         g_SnowRider.state.value = SNOW_STATE_STAND;
         break;
     }

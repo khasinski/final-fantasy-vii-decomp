@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
 
-extern s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-extern void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
+s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
+void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 // Keeps the distance to the target, and the flags that depend on it. The compiler merges the two
 // stores of the distance, but not without a trace: with a single one the next load comes too early.

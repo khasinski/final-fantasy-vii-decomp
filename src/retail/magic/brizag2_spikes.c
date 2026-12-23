@@ -1,0 +1,56 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "brizag2.h"
+#include "brizag_rounds.h"
+
+extern MagicSpikeEffect g_BattleEffectSlots[];
+
+void MagicDrawSpike(void);
+void MagicDrawFadingSpike(void);
+
+// Six rounds of six spikes. Those of the last three stay until the ice breaks.
+void MagicSpawnSpikes(void) {
+    MagicSpikeEffect* effect;
+    MagicSpikeEffect* child;
+    s32 step;
+    s32 size;
+    s32 scale;
+    s32 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    effect = CURRENT_EFFECT;
+    step = effect->step;
+    if (effect->frame == g_MagicRoundFrames[step] && step < SPIKE_ROUNDS) {
+        size = effect->scale;
+        if (size > 1000) {
+            size = 1000;
+        }
+        scale = (size << 12) / 1250;
+        for (i = 0; i < SPIKES_PER_ROUND; i++) {
+            if (step < 3) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFadingSpike)];
+                child->length = rand() % 2000 + 4000;
+                child->duration = g_MagicRoundLengths[step] + (child->length & 3);
+                child->speed = child->length / child->duration;
+            } else {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpike)];
+                child->length = rand() % 2000 + 4000;
+                child->speed = child->length / (g_MagicRoundLengths[step] + (child->length & 3));
+                child->duration = 24 - g_MagicRoundFrames[step];
+            }
+            child->pos = effect->pos;
+            child->angles[0] = g_MagicSpikePitches[i] + g_MagicRoundPitches[step];
+            child->angles[1] = g_MagicSpikeYaws[i] + g_MagicRoundYaws[step];
+            child->scale = scale;
+        }
+        effect->step = ++step;
+    }
+    if (effect->frame == 24) {
+        BattleFixedPointRampInit(1);
+    } else if (effect->frame == 26) {
+        BattleFixedPointRampReconfigure(4);
+        effect->startFrame = EFFECT_DONE;
+    }
+    effect->frame++;
+}

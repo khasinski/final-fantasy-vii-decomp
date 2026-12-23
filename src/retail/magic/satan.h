@@ -5,6 +5,7 @@
 
 #define SATAN_SPIRITS 8
 #define SATAN_TRAIL_LENGTH 8
+#define TERRAIN_VERTICES 309
 
 // The last positions of a spirit.
 typedef struct {
@@ -69,8 +70,9 @@ extern u8 g_BattleMenuLocked;
 extern SatanQueue g_MagicQueues[SATAN_SPIRITS];
 extern s32 g_MagicSpiritCount;
 extern SatanSpirit g_MagicSpirits[SATAN_SPIRITS];
+extern SatanPath g_MagicPaths[SATAN_SPIRITS];
 extern u8 g_MagicTerrainModel[];
-extern SVECTOR g_MagicTerrainVerts[309];
+extern SVECTOR g_MagicTerrainVerts[TERRAIN_VERTICES];
 extern void* g_MagicPrim;
 extern void* g_MagicFlipSlot;
 extern s32 g_MagicTargetMask;
@@ -90,13 +92,13 @@ extern u8 g_MagicTimData[];
 
 extern s32 g_MagicSceneFlipped; // the caster stands on the side of the enemies
 
-extern void MagicMoveSpirit(SatanSpirit* spirit);
-extern void MagicPushQueue(SatanQueue* queue, SVECTOR* item);
-extern void MagicThrowSpirits(void);
-extern void MagicDrawGlows(void);
-extern void MagicRenderGround(RECT* rect);
-extern void MagicInitSatanScene(void);
-extern void MagicWaitSatanFlag(void);
-extern void MagicFlipSatanPage(void);
+void MagicMoveSpirit(SatanSpirit* spirit);
+void MagicPushQueue(SatanQueue* queue, SVECTOR* item);
+void MagicThrowSpirits(void);
+void MagicDrawGlows(void);
+void MagicRenderGround(RECT* rect);
+void MagicInitSatanScene(void);
+void MagicWaitScenePart(void);
+void MagicFlipSatanPage(void);
 
 #endif

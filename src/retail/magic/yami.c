@@ -2,7 +2,6 @@
 #include "yami.h"
 
 #define FINS_START 10
-#define FIN_FRAMES 10 // models from the folded to the unfolded fins
 #define LAUNCH_FRAMES 20
 #define MISSILE_FRAMES 33
 #define EXHAUST_PUFFS 12
@@ -12,7 +11,6 @@
 
 extern VECTOR g_MagicMissileScale;
 extern ModelRenderDesc g_MagicMissile;
-extern s32* g_MagicMissileModels[FIN_FRAMES];
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicFlameFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicExhaust;

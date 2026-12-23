@@ -14,6 +14,9 @@ typedef struct {
     s16 pad1E;
 } MagicSparkleEffect;
 
+#define SPARKLE_FRAMES 17
+#define SPAWN_FRAMES 10 // a new ring of sparkles on each, then the target is hit
+
 extern MagicSparkleEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicDirection;
 extern u8 g_MagicSparkleColumns[];
@@ -29,7 +32,7 @@ void MagicDrawSparkle(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 17) {
+        if (++effect->frame >= SPARKLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
@@ -55,7 +58,7 @@ void MagicUpdateSparkles(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 10) {
+    if (effect->frame < SPAWN_FRAMES) {
         g_MagicDirection.vy = rand() & 0xFFF;
         for (i = 0; i < g_MagicSparkleCount; i++) {
             sparkle = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];

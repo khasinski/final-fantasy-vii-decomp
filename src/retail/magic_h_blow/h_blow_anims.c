@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect h_blow between its pictures and models.
+// Animations of the effect h_blow.
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 832, 0)

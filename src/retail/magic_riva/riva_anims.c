@@ -14,7 +14,7 @@ extern SVECTOR g_RivaTidalShape4[];
 extern SVECTOR g_RivaTidalShape5[];
 extern SVECTOR g_RivaTidalShape6[];
 extern SVECTOR g_RivaTidalShape7[];
-extern u_long g_RivaTexture[]; // g_MagicTexture of the code
+extern u_long g_MagicTexture[];
 
 SVECTOR* g_MagicTidalShapes[7] = {
     g_RivaTidalShape, g_RivaTidalShape2, g_RivaTidalShape3, g_RivaTidalShape4, g_RivaTidalShape5, g_RivaTidalShape6,
@@ -24,7 +24,7 @@ SVECTOR* g_MagicTidalShapes[7] = {
 // g_MagicSprayFrames is its number of frames.
 SPRITE_ANIM(8) g_RivaSprayAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 224, PAGE, PALETTE(0), 32, 32, 32, 31),
+        SPRITE_CELL(32, SPRITE_TRANS, 0, 7, PAGE, PALETTE(0)),
         SPRITE_FRAME(SPRITE_TRANS, -16, -18, 32, 224, PAGE, PALETTE(0), 32, 32, 32, 31),
         SPRITE_FRAME(SPRITE_TRANS, -16, -20, 64, 224, PAGE, PALETTE(0), 32, 32, 32, 31),
         SPRITE_FRAME(SPRITE_TRANS, -16, -22, 96, 224, PAGE, PALETTE(0), 32, 32, 32, 31),
@@ -35,6 +35,6 @@ SPRITE_ANIM(8) g_RivaSprayAnim = {
     },
 };
 
-SVECTOR* g_MagicTidalSteps = (SVECTOR*)g_RivaTexture;
-MagicSplash* g_MagicSplashes = (MagicSplash*)g_RivaTexture;
+SVECTOR* g_MagicTidalSteps = (SVECTOR*)g_MagicTexture;
+MagicSplash* g_MagicSplashes = (MagicSplash*)g_MagicTexture;
 SVECTOR g_MagicSceneRotation = {0, 0, 0};

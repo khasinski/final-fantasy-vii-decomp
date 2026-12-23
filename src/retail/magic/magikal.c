@@ -40,7 +40,7 @@ void MagicDrawStar(void) {
     u8 level;
 
     if (effect->frame >= 10) {
-        level = -0x80 - (effect->frame - 10) * 16;
+        level = 0x80 - (effect->frame - 10) * 16;
     } else {
         level = 0x80;
     }
@@ -83,6 +83,7 @@ void MagicUpdateStars(void) {
     }
     effect = (MagicBreathEffect*)CURRENT_EFFECT;
     if (effect->frame >= 2 && effect->frame < 33) {
+        // One star in each frame
         for (i = 0; i < 1; i++) {
             star = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
             star->pos = g_MagicMouth;
@@ -112,7 +113,7 @@ void MagicUpdateStars(void) {
         level = 0x800;
     }
     if (effect->frame == 45) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -150,5 +151,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginStars);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x9C);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9C);
 }

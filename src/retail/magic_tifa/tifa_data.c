@@ -2,8 +2,7 @@
 // The descriptors and settings of the effect tifa, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/effect_prims.h"
-
-#define ROCK_MODELS 3
+#include "../magic/tifa_attack.h"
 
 extern u8 g_TifaDolphinVertices1[];
 extern u8 g_TifaDolphinVertices2[];
@@ -40,8 +39,13 @@ u8* g_MagicDolphinFrames[] = {
     g_TifaDolphinVertices12,
     g_TifaDolphinVertices13,
 };
-POLY_FT4 g_MagicStageBlend = {PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 255, 255, 0, 128, 0, 255,
-    255, TPAGE(2, 1, 768, 0), 0, 128, 255, 255, 0, 128, 128, 255, 255, 0};
+POLY_FT4 g_MagicStageBlend = {
+    PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
+    0, 0, 255, 255, 0,
+    128, 0, 255, 255, TPAGE(2, 1, 768, 0),
+    0, 128, 255, 255, 0,
+    128, 128, 255, 255, 0,
+};
 POLY_F4 g_MagicStageClear = {PRIM_LENGTH(5), 0, 0, 0, PRIM_POLY_F4, 0, 0, 128, 0, 0, 128, 128, 128};
 SpriteRenderDesc g_MagicHitBurstA = {&g_TifaHitBurstAAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicHitBurstB = {&g_TifaHitBurstBAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
@@ -60,5 +64,5 @@ s32 g_MagicRockScales[ROCK_MODELS] = {400, 350, 550};
 // not used: where the developers kept the pictures
 char g_MagicUnusedPath1[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
 char g_MagicUnusedPath2[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
-u32 g_MagicClutData[] = {0x80008000};
+u_long g_MagicClutData[] = {0x80008000};
 RECT g_MagicClutRect = {1022, 255, 2, 1};

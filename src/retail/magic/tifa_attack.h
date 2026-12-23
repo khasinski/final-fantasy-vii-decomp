@@ -4,6 +4,7 @@
 #include "tifa.h"
 
 #define SPARK_COUNT 100
+#define ROCK_MODELS 3
 #define SPARKS ((TifaSpark*)g_MagicTexEnd)
 
 // Draws a trail of three lines of points: two edges and the middle. The effect ends when no points are left.
@@ -91,6 +92,8 @@ typedef union {
 } TifaEffect;
 
 extern TifaEffect g_BattleEffectSlots[];
+extern s32 g_MagicRockSizes[ROCK_MODELS];
+extern s32 g_MagicRockScales[ROCK_MODELS];
 
 void MagicDrawHitSparks(void);
 void MagicDrawHitRay(void);

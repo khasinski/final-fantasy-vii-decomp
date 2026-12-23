@@ -39,6 +39,21 @@ typedef struct {
     MATRIX matrix;
 } AlexModelWork;
 
+// Moves the renderer to a piece of the ground.
+#define PLACE_PIECE(work)                                                                                              \
+    (work)->rotation.vx = effect->spin.axis[0] * 16;                                                                   \
+    (work)->rotation.vy = effect->spin.axis[1] * 16;                                                                   \
+    (work)->rotation.vz = effect->spin.axis[2] * 16;                                                                   \
+    RotMatrix(&(work)->rotation, &(work)->matrix);                                                                     \
+    (work)->matrix.t[0] = effect->pos.vx;                                                                              \
+    (work)->matrix.t[1] = effect->pos.vy;                                                                              \
+    (work)->matrix.t[2] = effect->pos.vz;                                                                              \
+    (work)->scale.vx = (work)->scale.vy = (work)->scale.vz = effect->scale;                                            \
+    ScaleMatrix(&(work)->matrix, &(work)->scale);                                                                      \
+    CompMatrix(&g_MagicView, &(work)->matrix, &(work)->matrix);                                                        \
+    SetRotMatrix(&(work)->matrix);                                                                                     \
+    SetTransMatrix(&(work)->matrix)
+
 // Scratchpad of the pit: the corners of a face of its black cover.
 typedef struct {
     SVECTOR corners[4];
@@ -86,6 +101,9 @@ extern s32* g_MagicDebrisModels[3];
 extern AlexModelWork* g_MagicDebrisWork;
 extern s16 g_BattleEffectCount;
 
+#define WHITEOUT_FRAMES 12
+extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
+
 void MagicCalcMorphDeltas(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas);
 void MagicApplyMorph(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas, s32 progress);
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
@@ -114,5 +132,6 @@ void MagicUpdateRubble(void);
 void MagicDrawCracks(void);
 void MagicRaiseAlexander(void);
 void MagicUpdateAlexander(void);
+void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 #endif

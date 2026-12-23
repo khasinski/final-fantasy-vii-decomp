@@ -26,7 +26,7 @@ typedef struct {
     /* 0x6C */ s32 moved;
 } SnowTrackWork;
 
-#define SNOW_TRACK_WORK ((SnowTrackWork*)0x1F800000)
+#define SNOW_TRACK_WORK ((SnowTrackWork*)SNOW_SCRATCH)
 
 // Makes a segment the current one and takes the position into its space.
 static inline void SnowEnterSegment(SnowTrackWork* work, s16 segment) {

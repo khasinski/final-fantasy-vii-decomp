@@ -80,9 +80,7 @@ void MagicUpdateFirstKnight(void) {
     g_MagicOrbitWork->v.vy = (rsin(g_MagicOrbitAngle) * g_MagicOrbitRadius) >> 12;
     g_MagicOrbitWork->v.vz = 0;
     ApplyMatrixSV(&g_MagicOrbitWork->mat, &g_MagicOrbitWork->v, &knight->pos);
-    knight->pos.vx += 0;
-    knight->pos.vy -= 500;
-    knight->pos.vz += 10000;
+    applyVector(&knight->pos, 0, -500, 10000, +=);
     MagicStepKnightSkeleton(knight);
     effect->frame++;
 }

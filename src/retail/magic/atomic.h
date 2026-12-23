@@ -3,6 +3,8 @@
 
 #include "effect.h"
 
+#define LARGE_PUFF 4 // the kind that is drawn twice as large
+
 typedef struct {
     s16 startFrame;
     s16 frame;

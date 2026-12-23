@@ -1,5 +1,4 @@
 //! PSYQ=3.5
-// antlion
 #include "antlion.h"
 
 extern AntlionEffect g_BattleEffectSlots[];
@@ -19,8 +18,8 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
     SetRotMatrix(&g_MagicVortexWork->mat);
     SetTransMatrix(&g_MagicVortexWork->mat);
     BattleAddDrawModePrim(&g_cDb->otShadow, BLEND_SUBTRACT);
-    for (ring = 0; ring < 16; ring++) {
-        for (segment = 0; segment < 16; segment++) {
+    for (ring = 0; ring < PIT_RINGS; ring++) {
+        for (segment = 0; segment < PIT_SEGMENTS; segment++) {
             quad = &g_MagicPitMesh->quads[ring][segment];
             prim = &quad->drawPrims[g_MagicVortexBuffer];
             g_MagicVortexWork->otz =
@@ -52,16 +51,16 @@ void MagicUpdateVortex(void) {
     s32 fade;
     s32 level;
 
-    if (frame < 30) {
-        fade = 0x1000 - (frame << 12) / 30;
+    if (frame < PIT_OPEN_FRAMES) {
+        fade = 0x1000 - (frame << 12) / PIT_OPEN_FRAMES;
     } else {
-        frame -= 30;
-        if (frame < 60) {
+        frame -= PIT_OPEN_FRAMES;
+        if (frame < PIT_STAY_FRAMES) {
             fade = 0;
         } else {
-            frame -= 60;
-            if (frame < 30) {
-                fade = (frame << 12) / 30;
+            frame -= PIT_STAY_FRAMES;
+            if (frame < PIT_CLOSE_FRAMES) {
+                fade = (frame << 12) / PIT_CLOSE_FRAMES;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -99,7 +98,7 @@ s32 MagicGetPitHeight(SVECTOR* pos) {
         radius = SquareRoot0(pos->vx * pos->vx + z * z) / 64;
         radius = (radius << 12) / g_MagicPitScale;
         ring = radius / 4;
-        if (ring < 16) {
+        if (ring < PIT_RINGS) {
             return Lerp(g_MagicPitMesh->verts[ring][0].vy, g_MagicPitMesh->verts[ring + 1][0].vy,
                         ((radius - ring * 4) << 12) / 4);
         }

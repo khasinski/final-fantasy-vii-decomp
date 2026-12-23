@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect dethper, after its pictures and models.
 #include "../magic/effect_data.h"
-
-#define CORNER_COUNT 4
+#include "../magic/dethper.h"
 
 VECTOR g_MagicEmblemFront = {0, 0, -0x1000};
 VECTOR g_MagicLightFront = {0, 0, -0x1000};

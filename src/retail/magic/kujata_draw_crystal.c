@@ -3,7 +3,7 @@
 
 // The crystal turns into place (15 frames), stands (20) and bursts (20).
 void MagicDrawCrystal(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame;
     s32 t;
     s32 eased;
@@ -59,7 +59,7 @@ void MagicDrawCrystal(void) {
                                                       g_MagicShardBurst, eased, fade, &g_MagicCrystalWork->view,
                                                       &g_MagicCrystalWork->rotMat);
             } else {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
         }

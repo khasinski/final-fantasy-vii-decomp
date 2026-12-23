@@ -7,6 +7,8 @@
 #define ERUPTION_SCALE(size, frame) ((size) * 512 + 0x800)
 #endif
 
+#define FALL_FRAMES 16
+
 MagicParticle* MagicNewParticle(void) {
     s16 i;
 
@@ -20,9 +22,9 @@ MagicParticle* MagicNewParticle(void) {
     return NULL;
 }
 
-// Draw the particles, throw up new ones for sixty frames and let all of them fall.
+// Draw the particles, throw up new ones at first and let all of them fall.
 void MagicDrawEruption(void) {
-    MagicEruptionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicEruptionEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
     s16 angle;
     s16 radius;
@@ -39,8 +41,8 @@ void MagicDrawEruption(void) {
         }
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 60) {
-            for (i = 0; i < (60 - effect->frame) / 5 + 1; i++) {
+        if (effect->frame < SPURT_FRAMES) {
+            for (i = 0; i < (SPURT_FRAMES - effect->frame) / 5 + 1; i++) {
                 particle = MagicNewParticle();
                 if (particle != NULL) {
 #ifndef ERUPTION_ALL
@@ -74,14 +76,14 @@ void MagicDrawEruption(void) {
                     if (vy < 0 && particle->velocity.vy >= 0) {
                         particle->frame = 1;
                     }
-                } else if (++particle->frame == 16) {
+                } else if (++particle->frame == FALL_FRAMES) {
                     particle->active = 0;
                 }
                 count++;
             }
             particle++;
         }
-        if (++effect->frame > 60 && count == 0) {
+        if (++effect->frame > SPURT_FRAMES && count == 0) {
             effect->startFrame = EFFECT_DONE;
         }
     }

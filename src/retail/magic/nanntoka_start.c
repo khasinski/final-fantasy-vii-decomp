@@ -24,5 +24,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicHitTargets = targets;
     g_MagicActive = g_MagicCloudsLeft = 1;
-    BattleAkaoCommand(0x21, 0x40, 0x127, 0x128);
+    BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x127, 0x128);
 }

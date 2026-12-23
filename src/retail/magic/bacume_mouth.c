@@ -1,6 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bacume.h"
 
+#define MOUTH_FRAMES 36
+#define FADE_FRAMES 6
+
 extern s16 g_MagicMouthLevel;
 extern VECTOR g_MagicMouthScale;
 extern ModelRenderDesc g_MagicMouth;
@@ -20,17 +23,17 @@ void MagicDrawMouth(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicMouth.clut = effect->frame % 5 * 192;
-    g_MagicMouth.color = g_MagicMouthLevel * 112 / 6;
+    g_MagicMouth.color = g_MagicMouthLevel * 112 / FADE_FRAMES;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMouth, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 6) {
+        if (effect->frame < FADE_FRAMES) {
             g_MagicMouthLevel++;
         }
-        if (effect->frame >= 31) {
+        if (effect->frame >= MOUTH_FRAMES - FADE_FRAMES + 1) {
             g_MagicMouthLevel--;
         }
         g_BattleCameraTarget.vy += effect->frame % 2 * 64 - 32;
-        if (++effect->frame == 36) {
+        if (++effect->frame == MOUTH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

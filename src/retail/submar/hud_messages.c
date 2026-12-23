@@ -2,7 +2,7 @@
 
 #include "submar.h"
 
-#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#ifdef SUB_TRANSLATED
 #define SUB_SCORE_BLANK_DIGIT 15
 #else
 #define SUB_SCORE_BLANK_DIGIT 12
@@ -11,7 +11,8 @@
 // The five digits are the end of the text.
 #define SCORE_DIGIT(i) g_SubTextScore[SUB_SCORE_LAST - 4 + (i)]
 
-// Puts the score into its text: the damage of the enemies, the own hull and the time that is left, less the shots.
+// Puts the score into its text: the damage of the enemies, the own hull and the time that is left,
+// less 100 for every torpedo that missed.
 void SubUpdateScoreHud(void) {
     s32 score;
     s32 disp;
@@ -82,8 +83,8 @@ void SubUpdateScoreHud(void) {
     SCORE_DIGIT(4).u0 = digit << 4;
 }
 
-#define SUB_COLOR_MARKED 0x64808080 // with the command of a sprite
-#define SUB_COLOR_DIM 0x64202020
+#define SUB_COLOR_MARKED SUB_SPRITE_COLOR(0x808080)
+#define SUB_COLOR_DIM SUB_SPRITE_COLOR(0x202020)
 
 // Puts the number of the sunk enemies into the text of the end, before the number of all of them.
 void SubSetSunkCount(void) {
@@ -110,6 +111,18 @@ void SubMarkQuitChoice(int yes) {
     *(u32*)&g_SubTextQuit[SUB_QUIT_LAST].r0 = noColor;
 }
 
+// Puts the primitives of a part or a message into a layer that is empty. No function: as an inline it gives other code.
+#define FILL_LAYER(layer, part)                                                                    \
+    {                                                                                              \
+        SubPrimSpan* span = part;                                                                  \
+        void* head = span->head;                                                                   \
+        void* tail = span->tail;                                                                   \
+                                                                                                   \
+        if (head != NULL && tail != NULL) {                                                        \
+            addPrims(&g_SubHudOt[layer], head, tail);                                              \
+        }                                                                                          \
+    }
+
 // Shows or hides one part of the display.
 void SubSetHudLayer(u32 idx, s32 enable) {
     if (idx >= SUB_LAYERS) {
@@ -117,38 +130,23 @@ void SubSetHudLayer(u32 idx, s32 enable) {
     }
     setaddr(&g_SubHudOt[idx], &g_SubHudOt[idx + 1]);
     if (enable == 1) {
-        SubPrimSpan* span = &g_SubHudPrims[idx];
-        void* head = span->head;
-        void* tail = span->tail;
-        if (head != NULL && tail != NULL) {
-            addPrims(&g_SubHudOt[idx], head, tail);
-        }
+        FILL_LAYER(idx, &g_SubHudPrims[idx]);
     }
 }
 
-// Shows one of the messages in the middle; 0 is none.
+// Shows one of the messages in the middle, or none.
 void SubShowMessage(s32 idx) {
     setaddr(&g_SubHudOt[SUB_LAYER_MESSAGE], &g_SubHudOt[SUB_LAYER_MESSAGE + 1]);
-    if (idx != 0) {
-        SubPrimSpan* span = &g_SubMessagePrims[idx];
-        void* head = span->head;
-        void* tail = span->tail;
-        if (head != NULL && tail != NULL) {
-            addPrims(&g_SubHudOt[SUB_LAYER_MESSAGE], head, tail);
-        }
+    if (idx != SUB_MESSAGE_NONE) {
+        FILL_LAYER(SUB_LAYER_MESSAGE, &g_SubMessagePrims[idx]);
     }
 }
 
 // The same for a second message, which is the score.
 void SubShowSecondMessage(s32 idx) {
     setaddr(&g_SubHudOt[SUB_LAYER_SECOND_MESSAGE], &g_SubHudOt[SUB_LAYER_SECOND_MESSAGE + 1]);
-    if (idx != 0) {
-        SubPrimSpan* span = &g_SubMessagePrims[idx];
-        void* head = span->head;
-        void* tail = span->tail;
-        if (head != NULL && tail != NULL) {
-            addPrims(&g_SubHudOt[SUB_LAYER_SECOND_MESSAGE], head, tail);
-        }
+    if (idx != SUB_MESSAGE_NONE) {
+        FILL_LAYER(SUB_LAYER_SECOND_MESSAGE, &g_SubMessagePrims[idx]);
     }
 }
 
@@ -159,9 +157,9 @@ void SubUpdateAlertPrims(void) {
 
     if (flags & SUB_ALERT_FLOOR_MASK) {
         SubModeSprite* prim = &g_SubAlertSprites[0];
-        g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + 3;
+        g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + SUB_CLUT_LAMP;
         if (flags & SUB_ALERT_FLOOR_HIT) {
-            g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + 1;
+            g_SubAlertSprites[0].sprite.clut = g_SubGaugeTimInfo.clut + SUB_CLUT_ALARM;
         }
         addPrim(&g_SubAlertOt[0], prim);
         level = 1;

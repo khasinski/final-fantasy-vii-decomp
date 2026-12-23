@@ -1,6 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "club2.h"
 
+#define LIGHT_FRAMES 54 // of what shines around the card
+#define LIGHT_FADE_FRAMES 8
+#define RAYS 5
+#define HIT_FRAME 55
+#define CLUB_FRAMES 60
+
+// The stage is dark while the clubs fly. In frames of the card.
+#define DARKEN_FRAME 78
+#define LIGHTEN_FRAME 142
+
 extern s32 g_MagicGlowModel[];
 extern s32 g_MagicHaloModel[];
 extern s32* g_MagicSwirlModels[10];
@@ -108,16 +118,16 @@ void MagicDrawGlow(void) {
     CLUB_MODEL->uvOffset = 0;
     CLUB_MODEL->tpage = 0;
     CLUB_MODEL->clut = 0;
-    if (effect->frame < 8) {
+    if (effect->frame < LIGHT_FADE_FRAMES) {
         CLUB_MODEL->color = 0x1000 - effect->frame * 512;
-    } else if (effect->frame >= 46) {
-        CLUB_MODEL->color = (effect->frame - 46) * 512;
+    } else if (effect->frame >= LIGHT_FRAMES - LIGHT_FADE_FRAMES) {
+        CLUB_MODEL->color = (effect->frame - (LIGHT_FRAMES - LIGHT_FADE_FRAMES)) * 512;
     } else {
         CLUB_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 54) {
+    if (effect->frame >= LIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -152,15 +162,15 @@ void MagicDrawSwirl(void) {
     CLUB_MODEL->uvOffset = 0;
     CLUB_MODEL->tpage = 0x20;
     CLUB_MODEL->clut = 0;
-    if (effect->frame < 8) {
+    if (effect->frame < LIGHT_FADE_FRAMES) {
         CLUB_MODEL->color = effect->frame * 24;
-    } else if (effect->frame >= 46) {
-        CLUB_MODEL->color = 192 - (effect->frame - 46) * 24;
+    } else if (effect->frame >= LIGHT_FRAMES - LIGHT_FADE_FRAMES) {
+        CLUB_MODEL->color = 192 - (effect->frame - (LIGHT_FRAMES - LIGHT_FADE_FRAMES)) * 24;
     } else {
         CLUB_MODEL->color = 192;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 54) {
+    if (effect->frame >= LIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -204,7 +214,7 @@ void MagicDrawHalo(void) {
         CLUB_MODEL->color = 128 - (frame - 3) * 42;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 54) {
+    if (effect->frame >= LIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -214,6 +224,7 @@ void MagicDrawHalo(void) {
     }
 }
 
+// The card lights up, sends rays to the target, and clubs along them.
 void MagicUpdateClub(void) {
     MagicClubEffect* effect = &CLUB_EFFECTS[g_BattleEffectCursor];
     MagicClubEffect* child;
@@ -264,7 +275,7 @@ void MagicUpdateClub(void) {
     if (effect->frame == 6) {
         radius = effect->size;
         width = radius * 2;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < RAYS; i++) {
             child = &CLUB_EFFECTS[BattleEffectRegister(MagicDrawRay)];
             child->pos = g_MagicCardOrigin;
             child->velocity = effect->pos;
@@ -272,7 +283,7 @@ void MagicUpdateClub(void) {
             child->velocity.vy = 0;
             child->velocity.vz += rand() % width - radius;
         }
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < RAYS; i++) {
             child = &CLUB_EFFECTS[BattleEffectRegister(MagicDrawThinRay)];
             child->pos = g_MagicCardOrigin;
             child->velocity = effect->pos;
@@ -318,10 +329,10 @@ void MagicUpdateClub(void) {
         child->size = size;
         child->growth = size / i;
     }
-    if (effect->frame == 55) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
     }
-    if (effect->frame >= 60) {
+    if (effect->frame >= CLUB_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -350,20 +361,20 @@ void MagicCardTrigger(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 90) {
+    if (effect->frame == CARD_RESOLVE_FRAME) {
         MagicStartClub(g_MagicFirstTarget, g_MagicCaster);
     }
-    if (effect->frame < 78) {
+    if (effect->frame < DARKEN_FRAME) {
         level = 0;
-    } else if (effect->frame < 90) {
+    } else if (effect->frame < CARD_RESOLVE_FRAME) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        level = (effect->frame - 78) * 341;
-    } else if (effect->frame >= 142) {
-        level = 0x1000 - (effect->frame - 142) * 512;
+        level = (effect->frame - DARKEN_FRAME) * 341;
+    } else if (effect->frame >= LIGHTEN_FRAME) {
+        level = 0x1000 - (effect->frame - LIGHTEN_FRAME) * 512;
     } else {
         level = 0x1000;
     }
-    if (effect->frame >= 150) {
+    if (effect->frame >= LIGHTEN_FRAME + 8) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }

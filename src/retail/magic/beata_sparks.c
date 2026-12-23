@@ -4,7 +4,10 @@
 
 #define SPARK_COUNT 120
 #define FLOW_COUNT 16
-#define CLEAR_RADIUS 800
+#define CLEAR_RADIUS 800 // no spark starts closer to the center
+#define SPARK_FRAMES 54
+#define SPAWN_FRAMES 12
+#define SPARKS_PER_FRAME (SPARK_COUNT / SPAWN_FRAMES)
 #define SPARK_WORK ((MagicSparkWork*)0x1F800000)
 
 typedef struct {
@@ -38,7 +41,6 @@ typedef struct {
 } MagicSparkWork;
 
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
-extern MagicFlow g_MagicFlows[FLOW_COUNT];
 
 // A spark is a small dot with a tail that fades out where the spark came from.
 void MagicAddSpark(MagicSparkWork* work, SVECTOR* pos, SVECTOR* from) {
@@ -142,6 +144,7 @@ MagicSparkPrims* MagicMoveSparks(MagicSparkWork* work) {
     return work->prims;
 }
 
+// Spreads the sparks around the targets, still dark, and moves the flows there.
 void MagicInitSparks(void) {
     s32 i;
     s32 j;
@@ -188,6 +191,7 @@ void MagicInitSparks(void) {
     }
 }
 
+// Lights ten sparks a frame until all are on their way.
 void MagicUpdateSparks(void) {
     MagicAeroEffect* effect;
     s32 end;
@@ -199,13 +203,13 @@ void MagicUpdateSparks(void) {
     SPARK_WORK->view = g_BattleWorldView.m;
     effect = CURRENT_EFFECT;
     g_MagicPrimBuffer = MagicMoveSparks(SPARK_WORK);
-    if (effect->frame >= 54) {
+    if (effect->frame >= SPARK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 12) {
+        if (effect->frame < SPAWN_FRAMES) {
             i = effect->sparkCount;
-            end = i + 10;
+            end = i + SPARKS_PER_FRAME;
             for (; i < end; i++) {
                 g_MagicSparks[i].life = rand() % 8 + 34;
             }

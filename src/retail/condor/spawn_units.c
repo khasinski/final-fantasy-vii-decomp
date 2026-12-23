@@ -99,7 +99,7 @@ void CondorSpawnNextEnemy(void) {
         return;
     }
     slot = CondorFindFreeUnit(CONDOR_ALLIES, CONDOR_FIGHTERS);
-    if (slot == 0xFFFF) {
+    if (slot == CONDOR_NO_SLOT) {
         return;
     }
     CondorCopySpawn(spawn, &point);

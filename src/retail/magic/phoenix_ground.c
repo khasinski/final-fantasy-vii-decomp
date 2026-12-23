@@ -10,7 +10,6 @@ typedef struct {
     POLY_FT4 prims[2]; // one for each display buffer
 } MagicGroundTile;
 
-extern u_long g_MagicTextures[];
 extern s32 g_MagicGroundBuffer;
 extern SVECTOR g_MagicGroundGrid[GROUND_RINGS + 1][GROUND_SIDES];
 extern MagicGroundTile g_MagicGroundTiles[GROUND_RINGS][GROUND_SIDES];

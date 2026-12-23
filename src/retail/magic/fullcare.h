@@ -17,4 +17,7 @@ typedef struct {
 extern MagicCureEffect g_BattleEffectSlots[];
 extern u16 g_MagicPalettes[COLORS][COLORS]; // the colours, moved on by one more in each
 
+void MagicClearSparks(void);
+void MagicUpdateSparks(void);
+
 #endif

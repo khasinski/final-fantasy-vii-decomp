@@ -7,7 +7,14 @@
 #include <game.h>
 #include <inline_o.h>
 #include <libetc.h>
-#include "../jet/jet_model.h"
+
+#define RIDE_HIGHWAY
+#define RIDE_NODES 400
+#define RIDE_MODELS 185
+#define RIDE_MODEL_IDS 181
+#define RIDE_PROJECTION 300
+#define RIDE_PATH_X(x, dx) (-(x) - (dx))
+#include "../ride.h"
 #include "../kawai_model.h"
 
 typedef struct HighwayBuffer HighwayBuffer;
@@ -28,16 +35,18 @@ typedef struct {
     /* 0x11190 */ POLY_G4 g4[2];
     /* 0x111D8 */ POLY_FT3 ft3[800];
     /* 0x175D8 */ POLY_FT4 ft4[800];
-} HighwayPrimBuffer; // size: 0x1F2D8
+    /* 0x1F2D8 */ POLY_GT3 gt3[0];
+    /* 0x1F2D8 */ POLY_GT4 gt4[0];
+} RidePrimBuffer; // size: 0x1F2D8
 
 struct HighwayBuffer {
     /* 0x00000 */ DRAWENV draw;
     /* 0x0005C */ DISPENV disp;
     /* 0x00070 */ OT_TYPE hudOt[10];
     /* 0x00098 */ OT_TYPE ot[0x1000];
-    /* 0x04098 */ char pad4098[0xFA0];
+    /* 0x04098 */ OT_TYPE otOverflow[1000]; // far packets with an added bias land here and are not drawn
     /* 0x05038 */ OT_TYPE bgOt[0x14];
-    /* 0x05088 */ HighwayPrimBuffer prims;
+    /* 0x05088 */ RidePrimBuffer prims;
 }; // size: 0x24360
 
 typedef struct {
@@ -202,7 +211,7 @@ typedef struct {
     /* 0x00 */ s32 unused0[3]; // only cleared: the state has the position
     /* 0x0C */ s32 : 32;
     /* 0x10 */ SVECTOR rotation;
-    /* 0x18 */ JetNode* nodes[10];
+    /* 0x18 */ RideNode* nodes[10];
     /* 0x40 */ HighwayRiderState state;
 } HighwayRider; // size: 0x180
 
@@ -234,19 +243,10 @@ typedef struct {
     /* 0x7C */ char pad7C[0x2C];
     /* 0xA8 */ s32 unusedA8; // only cleared
     /* 0xAC */ char padAC[0x28];
-    /* 0xD4 */ JetNode* node;
+    /* 0xD4 */ RideNode* node;
     /* 0xD8 */ s16 index; // -1 when free
     /* 0xDA */ s16 active;
 } HighwayObject; // size: 0xDC
-
-typedef struct {
-    /* 0x00 */ s16 triCount;
-    /* 0x02 */ s16 texturedTriCount;
-    /* 0x04 */ SVECTOR boundsMin;
-    /* 0x0C */ SVECTOR boundsMax;
-    /* 0x14 */ s16 radius;
-    /* 0x16 */ s16 : 16;
-} HighwayModelInfo; // size: 0x18
 
 typedef struct {
     /* 0x00 */ u16 x;
@@ -299,7 +299,7 @@ typedef struct {
     /* 0x05A */ s16 : 16;
     /* 0x05C */ SVECTOR vertices[4];
     /* 0x07C */ char pad7C[0x74];
-    /* 0x0F0 */ JetNode* nodes[20];
+    /* 0x0F0 */ RideNode* nodes[20];
     /* 0x140 */ u8 nodeCount;
     /* 0x141 */ char pad141[3];
 } HighwayRoadSegment; // size: 0x144
@@ -441,7 +441,7 @@ enum HighwaySfxSlot {
     HIGHWAY_SFX_PLAYER_ENGINE = 4,
 };
 
-// Models of g_HighwayModelTable. The effects of the riders count down to the given model, the others count up from it.
+// Models of g_RideModelTable. The effects of the riders count down to the given model, the others count up from it.
 enum HighwayModelId {
     HIGHWAY_MODEL_NONE = 0x61,           // of nodes that are not drawn or get their model later
     HIGHWAY_MODEL_RIDER_SIZE = 0x81,     // only its radius is used, to see if a rider is on the screen
@@ -469,18 +469,10 @@ extern s32 g_HighwayLastVSync;
 extern VECTOR g_HighwayCameraPos; // subtracted from every drawn node
 extern s32 g_HighwayLeftWallOtBias;
 extern s32 g_HighwayRightWallOtBias;
-extern s32 g_HighwayLeftPlaneInsideRef;
-extern s32 g_HighwayRightPlaneInsideRef;
-extern s32 g_HighwayLeftPlaneDistance;
-extern s32 g_HighwayRightPlaneDistance;
 extern s32 g_HighwayActive;
 extern s32 g_HighwayModelInitCounter1;
-extern s32 g_HighwayLeftNormalLength;
-extern s32 g_HighwayRightNormalLength;
 extern HighwayBuffer g_HighwayBuffers[2];
 extern HighwayBuffer* g_HighwayBufferPtr;
-extern VECTOR g_HighwayLeftPlaneNormal;
-extern VECTOR g_HighwayRightPlaneNormal;
 extern u32 g_HighwayHighScore; // kept in Savemap bank 3 [0x6D..0x6E]
 extern DR_MODE g_HighwayTextureMode300;
 extern SVECTOR g_HighwayCameraBaseRotation;
@@ -490,10 +482,10 @@ extern u_long g_HighwayMusicAddr;
 extern u8 g_HighwayFadeMode;
 extern u8 g_HighwayFadeLevel;
 extern s32 g_HighwayArcadeFinish;
-extern JetNode* g_HighwayBackdropNode0;
-extern JetNode* g_HighwayBackdropNode1;
-extern JetNode* g_HighwayBackdropNode2;
-extern JetNode* g_HighwayBackdropNode3;
+extern RideNode* g_HighwayBackdropNode0;
+extern RideNode* g_HighwayBackdropNode1;
+extern RideNode* g_HighwayBackdropNode2;
+extern RideNode* g_HighwayBackdropNode3;
 extern MATRIX g_HighwayCameraSpaceMatrix; // the identity, to project points that are already in camera space
 extern s32 g_HighwayInitialSpeed;
 extern s32 g_HighwayFogNear;
@@ -526,27 +518,16 @@ extern void* g_HighwayUnusedScratch; // set, but nothing reads it
 extern s32 g_HighwayStoryEnding;
 extern HighwayCameraMatrices g_HighwayCameraStorage;
 
-extern HighwayModelInfo* g_HighwayModelInfoAddr;
-extern JetTriangle* g_HighwayTrianglesAddr;
-extern JetTexturedTriangle* g_HighwayTexturedTrisAddr;
-extern JetNode g_HighwayNodePool[400];
-extern HighwayModelInfo* g_HighwayModelInfo;
-extern JetModel* g_HighwayModelTable[181];
-extern s32 g_HighwayTriangleCursor;
-extern s16 g_HighwayNodeFreeList[400];
-extern u32 g_HighwayModelCount;
-extern JetNode g_HighwayNodeListHeads[10];
-extern JetTriangle* g_HighwayTriangles;
-extern JetModel g_HighwayModelPool[185];
-extern s16 g_HighwayNextFreeNode;
-extern JetNode g_HighwayRootNode;
-extern s32 g_HighwayTexturedTriCursor;
-extern JetTexturedTriangle* g_HighwayTexturedTris;
+extern RideModelInfo* g_HighwayModelInfoAddr;
+extern RideTriangle* g_HighwayTrianglesAddr;
+extern RideTexturedTriangle* g_HighwayTexturedTrisAddr;
+#define RIDE_TRIANGLES g_HighwayTrianglesAddr
+#define RIDE_TEXTURED_TRIS g_HighwayTexturedTrisAddr
+#define RIDE_MODEL_INFO g_HighwayModelInfoAddr
 extern s16 g_HighwayObjectFreeList[100];
 extern HighwayObject g_HighwayObjectTemplate;
 extern HighwayObject g_HighwayObjects[100];
 extern s16 g_HighwayNextFreeObject;
-extern JetNode g_HighwayNodeListTails[10];
 extern s16 g_HighwayObjectCount;
 
 extern HighwayCourse g_HighwayCourses[2]; // [0] story, [1] Gold Saucer G-Bike (g_HighwayArcadeMode)
@@ -625,23 +606,6 @@ extern u16 g_HighwayTrackWidth;
 extern s32 g_HighwayTrackPos; // g_HighwayDistance + 0x2300
 extern u16 g_HighwaySpriteClut[3];
 
-void HighwayNodesInit(void);
-void HighwayNodeInit(JetNode* node, s16 index);
-JetNode* HighwayNodeAlloc(
-    s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
-    s16 rotZ);
-void HighwayNodeSetTransform(JetNode* node, SVECTOR* rot, VECTOR* pos);
-JetNode* HighwayNodeAllocYXZ(s16 modelId, JetNode* parent, VECTOR* pos, SVECTOR* rot);
-void HighwayNodeFree(JetNode* node);
-s16 HighwayNodeIndexAlloc(void);
-void HighwayNodeIndexFree(s16 index);
-void HighwayNodeLink(JetNode* node, JetNode* parent);
-void HighwayNodeUnlink(JetNode* node);
-void HighwayModelsReset(void);
-JetModel* HighwayModelBuild(s32 infoIndex);
-JetModel* HighwayModelAlloc(void);
-JetTriangle* HighwayTrianglesAlloc(s32 count);
-JetTexturedTriangle* HighwayTexturedTrisAlloc(s32 count);
 void HighwayObjectsInit(void);
 s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex);
 s16 HighwayObjectIndexAlloc(void);
@@ -735,7 +699,6 @@ void HighwayEnemyAi(s32 index);
 void HighwayCameraInit(void);
 void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 step);
 void HighwayPathLoad(u8 pathIndex);
-void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ);
 void HighwayInputReset(void);
 void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown);
 void HighwaySetSlotPitch(s32 pitch, s32 slot);
@@ -743,9 +706,9 @@ void HighwaySetSlotVolume(s32 volume, u8 slot);
 void HighwayGaugeDamage(u8 index, s16 damage);
 void HighwayKawaiModelsUpdate(void);
 
-void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused);
-void HighwayDrawTexturedBackdrop(HighwayBuffer* db, JetNode* node, s16 height);
-void HighwayDrawShadedBackdrop(HighwayBuffer* db, JetNode* node, s16 height);
+void HighwayDrawNode(HighwayBuffer* db, RideNode* node, s32 otIndex, s32 unused);
+void HighwayDrawTexturedBackdrop(HighwayBuffer* db, RideNode* node, s16 height);
+void HighwayDrawShadedBackdrop(HighwayBuffer* db, RideNode* node, s16 height);
 void HighwayScratchpadInit(void);
 void HighwayBackdropsInit(void);
 void HighwayBackdropsDraw(HighwayBuffer* db);
@@ -759,33 +722,25 @@ u8 HighwayDrawFade(HighwayBuffer* db, u8 mode);
 void HighwayDrawGauges(HighwayBuffer* db);
 void MINI_Highway(void);
 void HighwayDrawRoad(HighwayBuffer* db);
-MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, JetNode* node, MATRIX* m);
+MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, RideNode* node, MATRIX* m);
 void HighwayDrawScore(HighwayBuffer* db);
 void HighwayInit(void);
 void HighwayBuffersInit(void);
 void HighwayBufferReset(void);
-void HighwayPrimsInit(HighwayPrimBuffer* prims);
-void HighwayPrimCursorsReset(HighwayPrimBuffer* prims);
+void RidePrimsInit(RidePrimBuffer* prims);
+void RidePrimCursorsReset(RidePrimBuffer* prims);
 void HighwayRiderDraw(s32 index);
 void HighwayRiderDrawEffects(s32 index);
 void HighwayCameraUpdate(s32 trackPos);
 void HighwayInputUpdate(void);
-void HighwayFrustumInit(void);
-s32 HighwayVectorInsidePlanes(VECTOR* point);
-s32 HighwaySVectorInsidePlanes(SVECTOR* point);
-s32 HighwayLeftPlaneHalfSpace(s32 x, s32 y, s32 z);
-s32 HighwayRightPlaneHalfSpace(s32 x, s32 y, s32 z);
-s32 HighwaySphereInsidePlanes(VECTOR* center, s16 radius);
-s32 HighwaySphereInsideLeftPlane(s32 x, s32 y, s32 z, s16 radius);
-s32 HighwaySphereInsideRightPlane(s32 x, s32 y, s32 z, s16 radius);
 void HighwayDrawNumber(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad);
 void HighwayDrawNumberSmall(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad);
 void HighwayKawaiModelsInit(void);
 void HighwayObjectsUpdate(HighwayBuffer* db);
-POLY_FT3* HighwayDrawDepthFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
-POLY_FT3* HighwayDrawBackdropFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
-POLY_G3* HighwayDrawModelTris(JetModelDrawArgs* args);
-POLY_G3* HighwayDrawBackdropTris(JetModelDrawArgs* args);
+POLY_FT3* HighwayDrawDepthFT3(RideTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
+POLY_FT3* HighwayDrawBackdropFT3(RideTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
+POLY_G3* HighwayDrawModelTris(RideModelDrawArgs* args);
+POLY_G3* HighwayDrawBackdropTris(RideModelDrawArgs* args);
 void HighwayDrawSprite(HighwayBuffer* db, s16 sprite, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth,
                        u8 textureHeight, u8 semiTrans);
 

@@ -43,7 +43,7 @@ void SnowPropIcicleDrop(SnowProp* prop) {
     }
 #endif
 
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     prop->init.pos.y += prop->velY;
     if (prop->init.pos.y > prop->init.ground) {
         prop->init.update = SnowPropFadeOut;

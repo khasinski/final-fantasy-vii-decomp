@@ -1,4 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
 
 #include <game.h>
 #include <libgte.h>
@@ -270,7 +271,8 @@ void ChocoboUpdateCameraAndEvents(void) {
         break;
     }
     case CAMERA_FINISH: {
-        // Based at the first position, so that every element starts with the position of its racer.
+        // Based at the first position, so that every element starts with the position of its racer. FOCUS.pos would
+        // give the same instructions in another order.
         Chocobo* racers = (Chocobo*)&g_ChocoboRacers[0].pos;
 
         g_ChocoboLastVisibleSegment = 70;

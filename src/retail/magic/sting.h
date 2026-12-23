@@ -4,6 +4,7 @@
 #include "effect.h"
 
 #define SWIRL_VERTICES 341
+#define SWIRL_SHAPES 8 // with the one of the model, where it begins
 
 typedef struct {
     s16 startFrame; // the actor, for those who move one
@@ -21,6 +22,7 @@ typedef struct {
 
 extern MagicStingEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
+extern SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1];
 
 void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* world, MATRIX* view);
 void MagicDrawDust(void);

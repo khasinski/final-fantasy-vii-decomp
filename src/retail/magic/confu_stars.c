@@ -2,6 +2,7 @@
 
 #include "confu.h"
 
+// Stars around the head of one target, or over the whole group.
 void MagicStartStars(void) {
     MagicOrbitEffect* effect;
     MagicOrbitEffect* stars;
@@ -11,7 +12,7 @@ void MagicStartStars(void) {
     s32 radius;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             count++;
             if (count == 1) {
@@ -24,7 +25,7 @@ void MagicStartStars(void) {
     effect = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateGroup)];
     if (count == 1) {
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &head);
+        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[HEAD_BONE], &head);
         radius = 0x460;
         effect->pos.vy = head.vy - 0x1C0;
         stars = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicSpawnOrbit)];
@@ -40,5 +41,5 @@ void MagicStartStars(void) {
     }
     effect->pos.vy -= 0x2A0;
     effect->angle = (g_BattleModels[g_MagicCaster].rootRot.vy + 0x800) & 0xFFF;
-    effect->rise = 42;
+    effect->rise = RISE_SPEED;
 }

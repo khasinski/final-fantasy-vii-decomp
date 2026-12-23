@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.7.2
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
 
 #define LAYERS 16
 #define SEGMENTS 16
-#define ROCK_KINDS 3
 
 typedef struct {
     SVECTOR center;
@@ -26,7 +26,6 @@ typedef struct {
     MATRIX matrix;
 } MagicSwayWork;
 
-extern s32* g_MagicRockModels[ROCK_KINDS];
 extern s32 g_MagicTornadoPage;
 extern MagicTornadoWork* g_MagicTornadoWork; // both in the scratchpad
 extern MagicSwayWork* g_MagicSwayWork;
@@ -55,17 +54,17 @@ void MagicDrawRock(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    TORNADO_MODEL->model = g_MagicRockModels[effect->kind];
-    TORNADO_MODEL->color = 0x80;
-    TORNADO_MODEL->flags = 0;
-    TORNADO_MODEL->uvOffset = 0;
-    TORNADO_MODEL->tpage = 0x20;
-    TORNADO_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicRockModels[effect->kind];
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 14) {
-        TORNADO_MODEL->flags = MODEL_SEMI_TRANS;
-        TORNADO_MODEL->color = 0x80 - (effect->frame - 14) * 21;
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - 14) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(TORNADO_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }

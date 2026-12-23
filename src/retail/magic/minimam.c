@@ -2,9 +2,10 @@
 #include "effect.h"
 
 #define PUFF_COUNT 444
+#define PUFFS_PER_FRAME 3
 
 // The pad of a puff is its scale.
-// Of the attack: the box the puffs rise in. Each frame draws 3 puffs of the pool.
+// Of the attack: the box the puffs rise in. Each frame takes 3 puffs of the pool.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -15,7 +16,7 @@ typedef struct {
     s16 height;
     s16 scale;
     s16 pad16;
-    s16 target; // of a page of puffs: its first;
+    s16 target; // of a page of puffs: its first
     s16 pad1A[3];
 } MagicSmokeEffect;
 
@@ -35,7 +36,7 @@ void MagicDrawPuffs(void) {
 
     g_MagicPuff.frameIndex = effect->frame;
     puff = effect->target;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < PUFFS_PER_FRAME; i++) {
         BattleSetBillboardMatrix(&g_MagicPuffs[puff], g_MagicPuffs[puff].pad, -(g_MagicPuffs[puff].pad >> 2));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (++puff >= PUFF_COUNT) {
@@ -65,7 +66,7 @@ void MagicUpdateSmoke(void) {
         puff = g_MagicNextPuff;
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffs)];
         puffs->target = puff;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < PUFFS_PER_FRAME; i++) {
             scale = rand() % 4096 + 2048;
             g_MagicPuffs[puff].vx = effect->pos.vx + rand() % effect->width - effect->radius;
             g_MagicPuffs[puff].vy = effect->pos.vy - rand() % effect->height + effect->rise;
@@ -79,7 +80,7 @@ void MagicUpdateSmoke(void) {
     }
     if (effect->frame == 28) {
         BattleQueueTargetImpact(effect->target);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xB1);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xB1);
     }
     if (effect->frame >= 35) {
         effect->startFrame = EFFECT_DONE;
@@ -111,5 +112,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicSpawnSmoke);
     g_MagicNextPuff = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x134);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x134);
 }

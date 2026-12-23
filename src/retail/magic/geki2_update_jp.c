@@ -1,6 +1,18 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "geki2.h"
 
+// The first Japanese release. It is a source of its own next to geki2_update.c, because the two attacks share only their
+// frame: this one draws other things, at other times and in another order.
+#define BREAK_FRAME 5
+#define SPREAD_END 20 // until then stones and dust fly up, further and further away
+#define SHOCK_FRAME 25
+#define SPARKS_START 26
+#define SPARKS_END 33
+#define IMPACTS_START 34
+#define IMPACTS_END 43
+#define HIT_FRAME 35
+#define ATTACK_FRAMES 55
+
 #define TARGET_COUNT 10
 #define IS_TARGET(slot) ((g_MagicTargets >> (slot)) & 1)
 
@@ -24,13 +36,13 @@ void MagicUpdateQuake(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 5 && effect->frame % 2 == 0) {
+    if (effect->frame < BREAK_FRAME && effect->frame % 2 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFocus)];
         child->pos.vx = 0;
         child->pos.vy = -800;
         child->pos.vz = 0;
     }
-    if (effect->frame == 5) {
+    if (effect->frame == BREAK_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
         child->pos.vx = 0;
         child->pos.vy = 0;
@@ -40,13 +52,13 @@ void MagicUpdateQuake(void) {
         child->pos.vy = 0;
         child->pos.vz = 0;
     }
-    if ((u16)effect->frame >= 5 && (u16)effect->frame < 20 && effect->frame % 5 == 0) {
+    if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END && effect->frame % 5 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = 0;
         child->pos.vy = 0;
         child->pos.vz = 0;
     }
-    if ((u16)effect->frame >= 5 && (u16)effect->frame < 20) {
+    if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END) {
         stoneRadius = effect->frame * 360;
         radius = effect->frame * 360;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSwirl)];
@@ -73,7 +85,7 @@ void MagicUpdateQuake(void) {
         }
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
     }
-    if (effect->frame == 25) {
+    if (effect->frame == SHOCK_FRAME) {
         for (i = 0; i < TARGET_COUNT; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
@@ -89,7 +101,7 @@ void MagicUpdateQuake(void) {
         }
         BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
-    if (effect->frame >= 26 && effect->frame < 33) {
+    if (effect->frame >= SPARKS_START && effect->frame < SPARKS_END) {
         for (i = 0; i < TARGET_COUNT; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
@@ -100,7 +112,7 @@ void MagicUpdateQuake(void) {
             }
         }
     }
-    if (effect->frame >= 34 && effect->frame < 43) {
+    if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
         for (i = 0; i < TARGET_COUNT; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
@@ -111,7 +123,7 @@ void MagicUpdateQuake(void) {
             }
         }
     }
-    if (effect->frame == 35) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < TARGET_COUNT; i++) {
             if (IS_TARGET(i)) {
                 BattleQueueTargetImpact(i);
@@ -119,7 +131,7 @@ void MagicUpdateQuake(void) {
         }
         BattleFixedPointRampUpdateInit(0, 16);
     }
-    if (++effect->frame == 55) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

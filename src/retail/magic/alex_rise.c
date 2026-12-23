@@ -5,6 +5,8 @@
 #define SHAKE_FRAMES 10
 #define RISE_FRAMES (FADE_FRAMES + SHAKE_FRAMES)
 #define SETTLE_FRAMES 5
+#define START_DEPTH 20000
+#define TOP_HEIGHT 1000
 
 // Alexander rises out of the ground from 20000 below it to 1000 above, and sinks back to it. On the way he grows to
 // his size and his colours appear; then he shakes for a moment.
@@ -44,11 +46,11 @@ void MagicRaiseAlexander(void) {
                 t = rsin(t / 4);
             }
             t = 0x1000 - t;
-            g_BattleModels[ALEX_MODEL].rootTrans.vy = (-(t * 21000) >> 12) + 20000;
+            g_BattleModels[ALEX_MODEL].rootTrans.vy = (-(t * (START_DEPTH + TOP_HEIGHT)) >> 12) + START_DEPTH;
         } else {
             frame -= RISE_FRAMES;
             if (frame < SETTLE_FRAMES) {
-                g_BattleModels[ALEX_MODEL].rootTrans.vy += 200;
+                g_BattleModels[ALEX_MODEL].rootTrans.vy += TOP_HEIGHT / SETTLE_FRAMES;
             } else {
                 effect->state = EFFECT_DONE;
                 return;

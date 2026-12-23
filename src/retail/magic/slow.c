@@ -49,10 +49,10 @@ void MagicDrawClock(void) {
     s32 i;
 
     frame = effect->frame;
-    if (frame < 30) {
+    if (frame < FLIGHT_FRAMES) {
         if (!g_BattlePaused) {
             if (frame == 0) {
-                MagicBeginMorph(g_MagicVertices, g_MagicOpenShape, 30);
+                MagicBeginMorph(g_MagicVertices, g_MagicOpenShape, FLIGHT_FRAMES);
             }
             MagicStepMorph(g_MagicVertices);
             effect->pos.vx += effect->velocity.vx;
@@ -63,17 +63,17 @@ void MagicDrawClock(void) {
         flags = 0;
         scale.vx = scale.vy = scale.vz = 0x1000;
     } else {
-        frame -= 30;
-        if (frame < 15) {
+        frame -= FLIGHT_FRAMES;
+        if (frame < TURN_FRAMES) {
             color = 0;
             flags = 0;
             scale.vx = scale.vy = scale.vz = 0x1000;
         } else {
-            frame -= 15;
-            if (frame < 15) {
+            frame -= TURN_FRAMES;
+            if (frame < BLOWUP_FRAMES) {
                 if (!g_BattlePaused) {
                     if (frame == 0) {
-                        MagicBeginMorph(g_MagicVertices, g_MagicFlatShape, 15);
+                        MagicBeginMorph(g_MagicVertices, g_MagicFlatShape, BLOWUP_FRAMES);
                         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                             if ((g_MagicTargets >> i) & 1) {
                                 BattleQueueTargetImpact(i);
@@ -86,8 +86,8 @@ void MagicDrawClock(void) {
                     g_MagicSpin.vy += 135;
                 }
                 flags = MODEL_SEMI_TRANS;
-                color = (frame << 12) / 15;
-                scale.vx = scale.vy = scale.vz = frame * 0x3000 / 15 + 0x1000;
+                color = (frame << 12) / BLOWUP_FRAMES;
+                scale.vx = scale.vy = scale.vz = frame * 0x3000 / BLOWUP_FRAMES + 0x1000;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -99,17 +99,17 @@ void MagicDrawClock(void) {
     g_MagicMatrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &g_MagicMatrix, &view);
     frame = effect->frame;
-    if (frame >= 30) {
-        frame -= 30;
-        if (frame < 15) {
-            right.vx = ((frame << 12) + view.m[0][0] * (15 - frame)) / 15;
-            right.vy = view.m[1][0] * (15 - frame) / 15;
-            right.vz = view.m[2][0] * (15 - frame) / 15;
+    if (frame >= FLIGHT_FRAMES) {
+        frame -= FLIGHT_FRAMES;
+        if (frame < TURN_FRAMES) {
+            right.vx = ((frame << 12) + view.m[0][0] * (TURN_FRAMES - frame)) / TURN_FRAMES;
+            right.vy = view.m[1][0] * (TURN_FRAMES - frame) / TURN_FRAMES;
+            right.vz = view.m[2][0] * (TURN_FRAMES - frame) / TURN_FRAMES;
             VectorNormal(&right, &right);
             view.m[0][0] = right.vx;
             view.m[1][0] = right.vy;
             view.m[2][0] = right.vz;
-            down.vx = view.m[0][1] * (15 - frame) / 15;
+            down.vx = view.m[0][1] * (TURN_FRAMES - frame) / TURN_FRAMES;
             down.vy = view.m[1][1];
             down.vz = view.m[2][1];
             VectorNormal(&down, &down);

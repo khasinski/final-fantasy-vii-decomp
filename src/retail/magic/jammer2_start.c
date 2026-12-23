@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jammer.h"
 
-#define ACTOR_COUNT 10
+#define PUFF2_KINDS 10
 
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
@@ -58,7 +58,7 @@ void MagicUpdateAttack(void) {
 #endif
     }
     if (effect->frame == 54) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -67,7 +67,7 @@ void MagicUpdateAttack(void) {
         BattlePlaySoundAtActor(0x189, -1, 0x40);
     }
     if (effect->frame >= 57 && effect->frame < 64) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
@@ -75,7 +75,7 @@ void MagicUpdateAttack(void) {
                     child->pos.vx += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
                     child->pos.vy += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
                     child->pos.vz += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
-                    child->kind = rand() % 10;
+                    child->kind = rand() % PUFF2_KINDS;
                     child->scale = rand() % 3 * 0x800 + 0x1000;
                     angle = rand() % 4096;
                     offset.vx = (rcos(angle) * 60) >> 12;
@@ -93,7 +93,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == 60) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

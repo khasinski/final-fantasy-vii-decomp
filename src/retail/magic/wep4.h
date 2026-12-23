@@ -35,6 +35,9 @@ extern SVECTOR g_MagicCasterPos;
 extern s32 g_MagicCaster;
 extern s32 g_MagicTargets[NUM_BATTLE_ACTOR];
 extern s32 g_MagicTargetCount;
+extern s32* g_MagicRockModels[ROCK_KINDS];
+extern s32 g_MagicRockSizes[ROCK_KINDS];  // of the models
+extern s32 g_MagicRockScales[ROCK_KINDS]; // as they should look
 extern u8 g_BattleMenuLocked;
 
 void MagicSelectPage(void);

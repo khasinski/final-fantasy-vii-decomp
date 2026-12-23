@@ -2,14 +2,14 @@
 #include "kujata.h"
 
 void MagicDrawSphere(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
     s32 fade;
     s32 scale;
 
     if (frame < 0) {
-        // A phase of no frames: the original has the division by zero.
+        // This phase, in which it would appear, has a length of 0 frames.
         t = (frame << 12) / 0;
         fade = 0x1000 - t;
     } else {
@@ -18,7 +18,7 @@ void MagicDrawSphere(void) {
         } else {
             frame -= 20;
             if (frame >= 10) {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
             t = (frame << 12) / 10;

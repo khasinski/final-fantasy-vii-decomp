@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 
 #include "highway_private.h"
-#include "retail_files.h"
+#include "../mini_files.h"
 #include <gtemac.h>
 
 VECTOR g_HighwayCameraPos = {0, 0, 0, 0};
@@ -14,24 +14,17 @@ s32 g_HighwayRightWallOtBias = 0;
 SVECTOR g_HighwayCameraBaseRotation = {0, 0, 0, 0};
 VECTOR g_HighwayCameraBaseOffset = {0, 0, 0, 0};
 
-// The files are in the field folder of the first release.
-#ifdef RETAIL_JP
-#define HIGHWAY_DISC_FILE(name) {LBA_FIELD_##name, SIZE_FIELD_##name}
-#else
-#define HIGHWAY_DISC_FILE(name) {LBA_MINI_##name, SIZE_MINI_##name}
-#endif
-
 Yamada g_HighwayAssetFiles[3] = {
-    HIGHWAY_DISC_FILE(H_TEX_BIN),
-    HIGHWAY_DISC_FILE(H_KAWAI_BIN),
-    HIGHWAY_DISC_FILE(H_XBIN_BIN),
+    MINI_DISC_FILE(H_TEX_BIN),
+    MINI_DISC_FILE(H_KAWAI_BIN),
+    MINI_DISC_FILE(H_XBIN_BIN),
 };
 
 // Places inside H_XBIN.BIN.
 u_long g_HighwayMusicAddr = HIGHWAY_FILE_ADDR;
-HighwayModelInfo* g_HighwayModelInfoAddr = (HighwayModelInfo*)0x8012200C;
-JetTriangle* g_HighwayTrianglesAddr = (JetTriangle*)0x80123104;
-JetTexturedTriangle* g_HighwayTexturedTrisAddr = (JetTexturedTriangle*)0x8018D1CC;
+RideModelInfo* g_HighwayModelInfoAddr = (RideModelInfo*)0x8012200C;
+RideTriangle* g_HighwayTrianglesAddr = (RideTriangle*)0x80123104;
+RideTexturedTriangle* g_HighwayTexturedTrisAddr = (RideTexturedTriangle*)0x8018D1CC;
 HighwayCourse g_HighwayCourses[2] = {
     {
         (u8*)0x8019023C,
@@ -73,25 +66,30 @@ HighwayCourse g_HighwayCourses[2] = {
 s32* g_HighwayPathLengths = (s32*)0x80196454;
 s32* g_HighwayPathOffsets = (s32*)0x8019647C;
 u8* g_HighwayPathData = (u8*)0x801964A4;
+// No code reads these four. The second one is the start of the file.
 u8* g_HighwayAssetAddresses[4] = {
     (u8*)0x8019B37C,
     (u8*)0x80120000,
     (u8*)0x80195FA0,
     (u8*)0x801A1FA0,
 };
-// Pictures inside H_TEX.BIN, which is in the same memory before H_XBIN.BIN.
+// The pictures inside H_TEX.BIN, which is in the same memory before H_XBIN.BIN. HighwayTexturesInit loads all of them.
+#define H_TEX_PICTURE(offset) (u_long*)(HIGHWAY_FILE_ADDR + (offset))
+
 u_long* g_HighwayTimAddr[52] = {
-    (u_long*)0x80120000, (u_long*)0x80122040, (u_long*)0x80124080, (u_long*)0x801260C0, (u_long*)0x80128100,
-    (u_long*)0x8012C320, (u_long*)0x8012E360, (u_long*)0x801303A0, (u_long*)0x801323E0, (u_long*)0x80134420,
-    (u_long*)0x80136460, (u_long*)0x801384A0, (u_long*)0x801388E0, (u_long*)0x80138D20, (u_long*)0x80139160,
-    (u_long*)0x801395A0, (u_long*)0x801399E0, (u_long*)0x80139E20, (u_long*)0x8013A260, (u_long*)0x8013A6A0,
-    (u_long*)0x8014A8C0, (u_long*)0x8015AAE0, (u_long*)0x8016AD00, (u_long*)0x8017AF20, (u_long*)0x8017B160,
-    (u_long*)0x8017BAA0, (u_long*)0x8017BCE0, (u_long*)0x8017C520, (u_long*)0x8017C960, (u_long*)0x8017CDA0,
-    (u_long*)0x8017D5E0, (u_long*)0x8017DE20, (u_long*)0x8017E660, (u_long*)0x80186E00, (u_long*)0x80187040,
-    (u_long*)0x80187280, (u_long*)0x801874C0, (u_long*)0x80187800, (u_long*)0x80187B80, (u_long*)0x80188840,
-    (u_long*)0x80189500, (u_long*)0x80189D40, (u_long*)0x8018A580, (u_long*)0x8018A9C0, (u_long*)0x8018AE00,
-    (u_long*)0x8018B240, (u_long*)0x8018B680, (u_long*)0x8018BAC0, (u_long*)0x8018BF00, (u_long*)0x8018C340,
-    (u_long*)0x8018C780, (u_long*)0x8018CBC0,
+    H_TEX_PICTURE(0x0), H_TEX_PICTURE(0x2040), H_TEX_PICTURE(0x4080), H_TEX_PICTURE(0x60C0),
+    H_TEX_PICTURE(0x8100), H_TEX_PICTURE(0xC320), H_TEX_PICTURE(0xE360), H_TEX_PICTURE(0x103A0),
+    H_TEX_PICTURE(0x123E0), H_TEX_PICTURE(0x14420), H_TEX_PICTURE(0x16460), H_TEX_PICTURE(0x184A0),
+    H_TEX_PICTURE(0x188E0), H_TEX_PICTURE(0x18D20), H_TEX_PICTURE(0x19160), H_TEX_PICTURE(0x195A0),
+    H_TEX_PICTURE(0x199E0), H_TEX_PICTURE(0x19E20), H_TEX_PICTURE(0x1A260), H_TEX_PICTURE(0x1A6A0),
+    H_TEX_PICTURE(0x2A8C0), H_TEX_PICTURE(0x3AAE0), H_TEX_PICTURE(0x4AD00), H_TEX_PICTURE(0x5AF20),
+    H_TEX_PICTURE(0x5B160), H_TEX_PICTURE(0x5BAA0), H_TEX_PICTURE(0x5BCE0), H_TEX_PICTURE(0x5C520),
+    H_TEX_PICTURE(0x5C960), H_TEX_PICTURE(0x5CDA0), H_TEX_PICTURE(0x5D5E0), H_TEX_PICTURE(0x5DE20),
+    H_TEX_PICTURE(0x5E660), H_TEX_PICTURE(0x66E00), H_TEX_PICTURE(0x67040), H_TEX_PICTURE(0x67280),
+    H_TEX_PICTURE(0x674C0), H_TEX_PICTURE(0x67800), H_TEX_PICTURE(0x67B80), H_TEX_PICTURE(0x68840),
+    H_TEX_PICTURE(0x69500), H_TEX_PICTURE(0x69D40), H_TEX_PICTURE(0x6A580), H_TEX_PICTURE(0x6A9C0),
+    H_TEX_PICTURE(0x6AE00), H_TEX_PICTURE(0x6B240), H_TEX_PICTURE(0x6B680), H_TEX_PICTURE(0x6BAC0),
+    H_TEX_PICTURE(0x6BF00), H_TEX_PICTURE(0x6C340), H_TEX_PICTURE(0x6C780), H_TEX_PICTURE(0x6CBC0),
 };
 
 // Variables of the field scripts in the savemap, all numbers low byte first
@@ -108,8 +106,7 @@ u_long* g_HighwayTimAddr[52] = {
 
 // Main loop: runs one frame per iteration and swaps the two buffers until the race ends.
 void MINI_Highway(void) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    s32 unused[6];
+    s32 unused[6]; // Only the size of the stack frame shows these 24 bytes.
     HighwayBuffer* next;
     s32 i;
 
@@ -162,7 +159,7 @@ void MINI_Highway(void) {
         ClearOTagR(g_HighwayBufferPtr->ot, LEN(g_HighwayBufferPtr->ot));
         ClearOTagR(g_HighwayBufferPtr->bgOt, LEN(g_HighwayBufferPtr->bgOt));
         ClearOTagR(g_HighwayBufferPtr->hudOt, LEN(g_HighwayBufferPtr->hudOt));
-        HighwayPrimCursorsReset(&g_HighwayBufferPtr->prims);
+        RidePrimCursorsReset(&g_HighwayBufferPtr->prims);
     }
     if (g_HighwayArcadeMode == 1) {
         if (g_HighwayScore > g_HighwayHighScore) {
@@ -306,8 +303,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
     s32 avg;
     s32 adjacent;
     s32 n;
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    s32 unused[32];
+    s32 unused[32]; // Only the size of the stack frame shows these 128 bytes.
 
     seg = &g_HighwayRoad[g_HighwayTrackSegment % LEN(g_HighwayRoad)];
     poly = db->prims.ft4Cursor;
@@ -345,8 +341,8 @@ void HighwayDrawRoad(HighwayBuffer* db) {
         for (k = 0; k < rec->nodeCount; k++) {
             HighwayDrawNode(db, rec->nodes[k], 200, 0);
         }
-        visLeft = HighwaySVectorInsidePlanes(&rec->vertices[2]);
-        visRight = HighwaySVectorInsidePlanes(&rec->vertices[3]);
+        visLeft = RideSVectorInsidePlanes(&rec->vertices[2]);
+        visRight = RideSVectorInsidePlanes(&rec->vertices[3]);
         if (SquareRoot0(rec->vertices[0].vx * rec->vertices[0].vx + rec->vertices[0].vy * rec->vertices[0].vy +
                         rec->vertices[0].vz * rec->vertices[0].vz) < 1000) {
             visRight = 1;
@@ -509,17 +505,17 @@ void HighwayDrawRoad(HighwayBuffer* db) {
 }
 
 // The callers pass 0 for the unused parameter.
-void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) {
-    JetModelDrawArgs args;
+void HighwayDrawNode(HighwayBuffer* db, RideNode* node, s32 otIndex, s32 unused) {
+    RideModelDrawArgs args;
     POLY_FT3* prim;
-    JetTexturedTriangle* triangle;
+    RideTexturedTriangle* triangle;
     MATRIX* m;
     s32 visible;
     s32 i;
 
     m = g_HighwayWorldMatrix;
     COPY_MATRIX(m, &node->m);
-    if (node->parent != &g_HighwayRootNode) {
+    if (node->parent != &g_RideRootNode) {
         CompMatrix(&node->parent->m, m, m);
     }
     g_HighwayWorldMatrix->t[0] -= g_HighwayCameraPos.vx;
@@ -528,7 +524,7 @@ void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) 
     gte_CompMatrix(&g_HighwayCameraMatrices->view, g_HighwayWorldMatrix, g_HighwayWorldMatrix);
     gte_SetRotMatrix(g_HighwayWorldMatrix);
     gte_SetTransMatrix(g_HighwayWorldMatrix);
-    visible = HighwaySphereInsidePlanes((VECTOR*)g_HighwayWorldMatrix->t, node->model->radius);
+    visible = RideSphereInsidePlanes((VECTOR*)g_HighwayWorldMatrix->t, node->model->radius);
     visible = g_HighwayWorldMatrix->t[2] < g_HighwayFogFar + 1000 ? visible & 1 : 0;
     if (!visible) {
         return;
@@ -550,9 +546,9 @@ void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) 
     }
 }
 
-void HighwayDrawTexturedBackdrop(HighwayBuffer* db, JetNode* node, s16 height) {
+void HighwayDrawTexturedBackdrop(HighwayBuffer* db, RideNode* node, s16 height) {
     POLY_FT3* prim;
-    JetTexturedTriangle* triangle;
+    RideTexturedTriangle* triangle;
     s32 i;
 
     g_HighwayWorldMatrix->t[0] = 0;
@@ -573,8 +569,8 @@ void HighwayDrawTexturedBackdrop(HighwayBuffer* db, JetNode* node, s16 height) {
     db->prims.ft3Cursor = prim;
 }
 
-void HighwayDrawShadedBackdrop(HighwayBuffer* db, JetNode* node, s16 height) {
-    JetModelDrawArgs args;
+void HighwayDrawShadedBackdrop(HighwayBuffer* db, RideNode* node, s16 height) {
+    RideModelDrawArgs args;
 
     g_HighwayWorldMatrix->t[0] = 0;
     g_HighwayWorldMatrix->t[1] = height;
@@ -593,9 +589,9 @@ void HighwayDrawShadedBackdrop(HighwayBuffer* db, JetNode* node, s16 height) {
 }
 
 // The original passes `db`, but the function does not use it.
-MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, JetNode* node, MATRIX* m) {
+MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, RideNode* node, MATRIX* m) {
     COPY_MATRIX(m, &node->m);
-    if (node->parent != &g_HighwayRootNode) {
+    if (node->parent != &g_RideRootNode) {
         CompMatrix(&node->parent->m, m, m);
     }
     m->t[0] -= g_HighwayCameraPos.vx;
@@ -604,7 +600,7 @@ MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, JetNode* node, MATRIX* m) {
     gte_CompMatrix(&g_HighwayCameraMatrices->view, m, m);
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
-    if (HighwayVectorInsidePlanes((VECTOR*)m->t)) {
+    if (RideVectorInsidePlanes((VECTOR*)m->t)) {
         return m;
     }
     return NULL;
@@ -630,16 +626,16 @@ void HighwayInit(void) {
     s32 i;
 
     SetDrawMode(&g_HighwayTextureMode300, 0, 1, GetTPage(1, 1, 0x300, 0), NULL);
-    HighwayNodesInit();
+    RideNodesInit();
     HighwayScratchpadInit();
-    HighwayModelsReset();
-    for (i = 0; i < LEN(g_HighwayModelTable); i++) {
-        g_HighwayModelTable[i] = HighwayModelBuild(i);
+    RideModelsReset();
+    for (i = 0; i < LEN(g_RideModelTable); i++) {
+        g_RideModelTable[i] = RideModelBuild(i);
     }
     HighwayInputReset();
     HighwayRidersInit();
     HighwayTrackReset();
-    HighwayFrustumInit();
+    RideFrustumInit();
     HighwayCameraInit();
     HighwayRaceInit();
     HighwayBackdropsInit();
@@ -674,15 +670,15 @@ void HighwayBuffersInit(void) {
     setRGB0(&g_HighwayBuffers[0].draw, 0, 0, 0);
     setRGB0(&g_HighwayBuffers[1].draw, 0, 0, 0);
     SetGeomOffset(160, 120);
-    SetGeomScreen(300);
+    SetGeomScreen(RIDE_PROJECTION);
     SetDispMask(1);
     SetBackColor(0x80, 0x80, 0x80);
     SetFarColor(0, 0, 0);
-    SetFogNearFar(6500, 11500, 300);
-    HighwayPrimsInit(&g_HighwayBuffers[0].prims);
-    HighwayPrimsInit(&g_HighwayBuffers[1].prims);
-    HighwayPrimCursorsReset(&g_HighwayBuffers[0].prims);
-    HighwayPrimCursorsReset(&g_HighwayBuffers[1].prims);
+    SetFogNearFar(6500, 11500, RIDE_PROJECTION);
+    RidePrimsInit(&g_HighwayBuffers[0].prims);
+    RidePrimsInit(&g_HighwayBuffers[1].prims);
+    RidePrimCursorsReset(&g_HighwayBuffers[0].prims);
+    RidePrimCursorsReset(&g_HighwayBuffers[1].prims);
     ClearOTagR(g_HighwayBuffers[0].ot, LEN(g_HighwayBuffers[0].ot));
     ClearOTagR(g_HighwayBuffers[1].ot, LEN(g_HighwayBuffers[1].ot));
     ClearOTagR(g_HighwayBuffers[0].bgOt, LEN(g_HighwayBuffers[0].bgOt));
@@ -696,57 +692,7 @@ void HighwayBufferReset(void) {
     ClearOTagR(g_HighwayBufferPtr->ot, LEN(g_HighwayBufferPtr->ot));
     ClearOTagR(g_HighwayBufferPtr->bgOt, LEN(g_HighwayBufferPtr->bgOt));
     ClearOTagR(g_HighwayBufferPtr->hudOt, LEN(g_HighwayBufferPtr->hudOt));
-    HighwayPrimCursorsReset(&g_HighwayBufferPtr->prims);
+    RidePrimCursorsReset(&g_HighwayBufferPtr->prims);
 }
 
-void HighwayPrimsInit(HighwayPrimBuffer* prims) {
-    s32 i;
-
-    for (i = 0; i < LEN(prims->f3); i++) {
-        SetPolyF3(&prims->f3[i]);
-    }
-    for (i = 0; i < LEN(prims->f4); i++) {
-        SetPolyF4(&prims->f4[i]);
-    }
-    for (i = 0; i < LEN(prims->g3); i++) {
-        SetPolyG3(&prims->g3[i]);
-    }
-    for (i = 0; i < LEN(prims->g4); i++) {
-        SetPolyG4(&prims->g4[i]);
-    }
-    for (i = 0; i < LEN(prims->ft3); i++) {
-        SetPolyFT3(&prims->ft3[i]);
-    }
-    for (i = 0; i < LEN(prims->ft4); i++) {
-        SetPolyFT4(&prims->ft4[i]);
-    }
-}
-
-void HighwayPrimCursorsReset(HighwayPrimBuffer* prims) {
-    prims->f3Cursor = (POLY_F3*)prims->g3;
-    prims->f4Cursor = (POLY_F4*)prims->g3;
-    prims->g3Cursor = prims->g3;
-    prims->g4Cursor = prims->g4;
-    prims->ft3Cursor = prims->ft3;
-    prims->ft4Cursor = prims->ft4;
-    prims->gt3Cursor = (POLY_GT3*)&prims->ft4[LEN(prims->ft4)];
-    prims->gt4Cursor = (POLY_GT4*)&prims->ft4[LEN(prims->ft4)];
-}
-
-// Like JetNodesInit.
-void HighwayNodesInit(void) {
-    s32 i;
-
-    HighwayNodeInit(&g_HighwayRootNode, 0);
-    g_HighwayRootNode.depth = 0;
-    g_HighwayNextFreeNode = 0;
-    for (i = 0; i < LEN(g_HighwayNodeFreeList); i++) {
-        g_HighwayNodeFreeList[i] = i + 1;
-    }
-    for (i = 0; i < LEN(g_HighwayNodeListHeads); i++) {
-        g_HighwayNodeListHeads[i].next = &g_HighwayNodeListTails[i];
-        g_HighwayNodeListTails[i].prev = &g_HighwayNodeListHeads[i];
-        g_HighwayNodeListHeads[i].prev = NULL;
-        g_HighwayNodeListTails[i].next = NULL;
-    }
-}
+#include "../ride_prims.inc"

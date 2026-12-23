@@ -4,8 +4,9 @@
 
 extern s32 g_MagicClockFaceModel[];
 
+// Grows to its full size in four frames.
 void MagicDrawClockFace(void) {
-    MagicClockEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicClockEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR heading;
     SVECTOR offset;
@@ -33,24 +34,24 @@ void MagicDrawClockFace(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    CLOCK_DESC->model = g_MagicClockFaceModel;
-    CLOCK_DESC->flags = MODEL_DEPTH_CUE;
-    CLOCK_DESC->uvOffset = 0;
-    CLOCK_DESC->color = 0;
-    CLOCK_DESC->tpage = 0;
-    CLOCK_DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(CLOCK_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 35) {
+    SCRATCH_MODEL->model = g_MagicClockFaceModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= CLOCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 25) {
+        if (effect->frame == CLOCK_STRIKE_FRAME) {
             BattleQueueTargetImpact(effect->target);
         }
         if (effect->frame < 4) {
             effect->scale += effect->growth;
         }
-        if (effect->frame >= 25) {
+        if (effect->frame >= CLOCK_STRIKE_FRAME) {
             effect->angle += 128;
             effect->scale -= effect->shrink;
         }

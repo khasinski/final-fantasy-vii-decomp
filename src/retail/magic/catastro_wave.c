@@ -2,6 +2,7 @@
 #include "catastro.h"
 #include <psxsdk/inline_o.h>
 
+#define WAVE_FRAMES 138
 #define WAVE_COLUMNS 32
 #define WAVE_ROWS 16
 #define WAVE_STEP 768
@@ -168,7 +169,7 @@ void MagicUpdateRipple(void) {
     MagicDrawWave(&g_MagicWavePos);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= 138) {
+        if (effect->frame >= WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -17,7 +17,6 @@ extern SnowGlyph g_SnowGlyphs[];
 
 void SnowDrawText(u8* text, s32 x, s32 y, s32 color);
 
-// Seven packed digits in pairs followed by a group of three. Leave both separators in place.
 void SnowWriteDigits(u8* dst, u32 value, s32 zero);
 
 void SnowDrawTimes(u32 time, s16 x, s16 y) {
@@ -39,6 +38,7 @@ void SnowDrawTimes(u32 time, s16 x, s16 y) {
     }
 }
 
+// Writes the seven digits of a time around the two separators of the text. The third parameter is the character for 0.
 void SnowWriteDigits(u8* dst, u32 value, s32 zero) {
     dst[0] = zero + (value >> 28);
     dst[1] = zero + ((value >> 24) & 15);

@@ -36,7 +36,7 @@ void MagicDrawKnightSpark(void) {
     g_MagicSparkWork->otz = RotTransPers3(
         &g_MagicSparkLine[0], &g_MagicSparkLine[1], &g_MagicSparkLine[2], (s32*)&line->x0, (s32*)&line->x1,
         (s32*)&line->x2, &g_MagicSparkWork->depth, &g_MagicSparkWork->flag);
-    if (!(g_MagicSparkWork->flag & CLIP_FLAGS)) {
+    if (!(g_MagicSparkWork->flag & GTE_CLIP_FLAGS)) {
         setlen(line, 7);
         setcode(line, 0x58);
         line->pad = 0x55555555;

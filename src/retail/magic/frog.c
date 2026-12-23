@@ -1,6 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "frog.h"
 
+#define BEAM_COUNT 4
+#define BEAM_FRAMES 32
+#define CLOUD_FRAME 35
+#define CLOUD_FRAMES 15
+#define HITS_START 45
+#define HITS_END 65
+#define HITS_PER_FRAME 5
+#define CHANGE_FRAME 50
+#define ATTACK_FRAMES 80
+
 extern ModelRenderDesc g_MagicCloud;
 extern SVECTOR g_MagicCloudAngles;
 extern ModelRenderDesc g_MagicBeam;
@@ -10,8 +20,6 @@ extern s16 g_MagicBeamLevel;
 extern SVECTOR g_MagicDirection;
 extern s16 g_BattleHitTargetMask;
 extern s16 g_BattleReflectTargetMask;
-
-void MagicDrawSmoke(void);
 
 // A cloud that grows and fades to black.
 void MagicDrawCloud(void) {
@@ -37,7 +45,7 @@ void MagicDrawCloud(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCloud, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == 15) {
+        if (effect->frame == CLOUD_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -100,16 +108,15 @@ s32 MagicDrawBeam(void) {
         if (effect->frame < 8) {
             g_MagicBeamLevel++;
         }
-        if (effect->frame >= 25) {
+        if (effect->frame >= BEAM_FRAMES - 7) {
             g_MagicBeamLevel--;
         }
-        if (++effect->frame == 32) {
+        if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Beams reach the target, then a cloud and hits cover its change.
 void MagicUpdatePath(void) {
     SVECTOR offset;
     SVECTOR rotation;
@@ -119,7 +126,7 @@ void MagicUpdatePath(void) {
     MagicFrogEffect* child;
     s16 distance;
     s16 i;
-    s16* event;
+    TargetSequenceEvent* event;
 
     if (g_BattlePaused) {
         return;
@@ -130,7 +137,7 @@ void MagicUpdatePath(void) {
         g_MagicDirection.vz = effect->velocity.vz - effect->pos.vz;
         distance = SquareRoot0(g_MagicDirection.vx * g_MagicDirection.vx + g_MagicDirection.vy * g_MagicDirection.vy +
                                g_MagicDirection.vz * g_MagicDirection.vz);
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < BEAM_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
@@ -141,15 +148,15 @@ void MagicUpdatePath(void) {
             child->height = distance * 0x1500 / 2800;
         }
     }
-    if (effect->frame == 35) {
+    if (effect->frame == CLOUD_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
     }
-    if (effect->frame == 45) {
+    if (effect->frame == HITS_START) {
         BattlePlaySoundAtActor(0x134, effect->target, AKAO_PAN_CENTER);
     }
-    if (effect->frame >= 45 && effect->frame < 65) {
-        for (i = 0; i < 5; i++) {
+    if (effect->frame >= HITS_START && effect->frame < HITS_END) {
+        for (i = 0; i < HITS_PER_FRAME; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
             offset.vy = rand() % effect->height;
@@ -166,19 +173,19 @@ void MagicUpdatePath(void) {
             RotTransSV(&offset, &child->pos, &flag);
         }
     }
-    if (effect->frame == 50) {
+    if (effect->frame == CHANGE_FRAME) {
         if ((g_BattleReflectTargetMask >> effect->target) & 1) {
-            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_REFLECT);
+            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_REFLECT);
         } else if ((g_BattleHitTargetMask >> effect->target) & 1) {
-            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
-            event[8] = 0;
+            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
+            event->hit = 0;
         } else {
-            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
+            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
         }
-        event[0] = effect->target;
+        event->target = effect->target;
     }
-    if (++effect->frame == 80) {
-        BattleFixedPointRampUpdateInit(0, 10);
+    if (++effect->frame == ATTACK_FRAMES) {
+        BattleFixedPointRampUpdateInit(0, SKY_FADE_FRAMES);
         effect->startFrame = EFFECT_DONE;
     }
 }

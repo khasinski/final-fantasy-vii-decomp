@@ -5,18 +5,18 @@ extern s16 g_MagicBeamLevel;
 extern SVECTOR g_MagicBeamRotation;
 extern ModelRenderDesc g_MagicBeam;
 
-// Reaches the target after six frames.
+// Gets longer until it reaches the target, and thinner. A second one of half the width lies inside.
 void MagicDrawBeam(void) {
     MATRIX matrix;
     MATRIX view;
     VECTOR scale;
     MagicBlastEffect* effect = CURRENT_EFFECT;
-    s16 frame = effect->frame > 6 ? 6 : effect->frame;
+    s16 frame = effect->frame > BEAM_FLIGHT_FRAMES ? BEAM_FLIGHT_FRAMES : effect->frame;
 
     RotMatrixYXZ(&g_MagicBeamRotation, &matrix);
     MulMatrix0(&g_MagicBurstBasis, &matrix, &matrix);
     scale.vx = scale.vz = 0x4000 - (frame << 10);
-    scale.vy = effect->scale * frame / 6;
+    scale.vy = effect->scale * frame / BEAM_FLIGHT_FRAMES;
     ScaleMatrix(&matrix, &scale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -30,7 +30,7 @@ void MagicDrawBeam(void) {
     RotMatrixYXZ(&g_MagicBeamRotation, &matrix);
     MulMatrix0(&g_MagicBurstBasis, &matrix, &matrix);
     scale.vx = scale.vz = 0x2000 - (frame << 9);
-    scale.vy = effect->scale * frame / 6;
+    scale.vy = effect->scale * frame / BEAM_FLIGHT_FRAMES;
     ScaleMatrix(&matrix, &scale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -40,10 +40,10 @@ void MagicDrawBeam(void) {
     SetTransMatrix(&view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 7) {
+        if (effect->frame >= BEAM_FADE_FRAME) {
             g_MagicBeamLevel -= 2;
         }
-        if (++effect->frame == 10) {
+        if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

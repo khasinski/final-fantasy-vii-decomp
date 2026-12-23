@@ -1,6 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cosmo.h"
 
+#define SPHERE_FRAMES 30
+#define BEAM_FRAMES 30
+#define PILLAR_FRAMES 60
+
 extern SVECTOR g_MagicSphereRotation;
 extern ModelRenderDesc g_MagicSphere;
 extern s16 g_MagicBeamLevel;
@@ -16,6 +20,7 @@ extern SVECTOR g_MagicStreakRotation;
 extern VECTOR g_MagicStreakScale;
 extern ModelRenderDesc g_MagicStreak;
 
+// Spreads from the targets and fades.
 void MagicDrawSphere(void) {
     MATRIX matrix;
     MATRIX view;
@@ -35,12 +40,13 @@ void MagicDrawSphere(void) {
     g_MagicSphere.color = effect->frame * 256;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 30) {
+        if (++effect->frame == SPHERE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// From the orb to the targets. Gets thinner and goes out.
 void MagicDrawBeam(void) {
     MATRIX matrix;
     MATRIX view;
@@ -65,10 +71,10 @@ void MagicDrawBeam(void) {
     g_MagicBeam.model = g_MagicBeamGlowModels[effect->frame % 8];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 22) {
+        if (effect->frame >= BEAM_FRAMES - 8) {
             g_MagicBeamLevel--;
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -103,7 +109,7 @@ void MagicDrawPillar(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 70 + 400;
-        if (effect->frame < 50) {
+        if (effect->frame < PILLAR_FRAMES - 10) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
             angle = rand() % 4096;
             child->pos.vx = effect->pos.vx + ((rsin(angle) * radius) >> 12);
@@ -120,7 +126,7 @@ void MagicDrawPillar(void) {
             child->pos.vy = 0;
         }
         g_BattleCameraTarget.vy += 64 - effect->frame % 2 * 128;
-        if (++effect->frame == 60) {
+        if (++effect->frame == PILLAR_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect jinrai between its pictures and models.
+// Animations of the effect jinrai.
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 768, 0)

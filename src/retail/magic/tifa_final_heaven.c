@@ -2,7 +2,6 @@
 #include "tifa_attack.h"
 
 #define ACTOR_FROZEN 2 // the animation stands still
-#define ROCK_MODELS 3
 
 typedef struct {
     u8 pad0[0xC];
@@ -13,8 +12,6 @@ typedef struct {
 extern MagicActorState g_BattleActorStates[];
 extern SVECTOR g_MagicDashStep;
 extern RECT g_MagicGroundArea;
-extern s32 g_MagicRockSizes[ROCK_MODELS];
-extern s32 g_MagicRockScales[ROCK_MODELS];
 
 void MagicRenderGround(RECT* source, RECT* area);
 void MagicDrawChargeLine(void);

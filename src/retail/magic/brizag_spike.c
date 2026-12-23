@@ -11,22 +11,7 @@ void MagicDrawSpike(void) {
     VECTOR scale;
     MagicIceEffect* effect = CURRENT_EFFECT;
 
-    angles.vx = effect->angles[0];
-    angles.vy = effect->angles[1];
-    angles.vz = 0;
-    RotMatrixYXZ(&angles, &matrix);
-    back.vx = 0;
-    back.vy = -effect->length;
-    back.vz = 0;
-    ApplyMatrix(&matrix, &back, (VECTOR*)matrix.t);
-    matrix.t[0] += effect->pos.vx;
-    matrix.t[1] += effect->pos.vy;
-    matrix.t[2] += effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->scale;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_SPIKE();
     SPIKE_MODEL->model = g_MagicSpikeModel;
     SPIKE_MODEL->flags = MODEL_SEMI_TRANS;
     SPIKE_MODEL->color = 0x80;
@@ -38,10 +23,7 @@ void MagicDrawSpike(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->length -= effect->speed;
-        if (effect->length < 0) {
-            effect->length = 0;
-        }
+        PUSH_SPIKE();
         effect->frame++;
     }
 }
@@ -57,22 +39,7 @@ void MagicDrawFadingSpike(void) {
     MagicIceEffect* effect = CURRENT_EFFECT;
     s16 level;
 
-    angles.vx = effect->angles[0];
-    angles.vy = effect->angles[1];
-    angles.vz = 0;
-    RotMatrixYXZ(&angles, &matrix);
-    back.vx = 0;
-    back.vy = -effect->length;
-    back.vz = 0;
-    ApplyMatrix(&matrix, &back, (VECTOR*)matrix.t);
-    matrix.t[0] += effect->pos.vx;
-    matrix.t[1] += effect->pos.vy;
-    matrix.t[2] += effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->scale;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_SPIKE();
     level = 0x80;
     SPIKE_MODEL->model = g_MagicSpikeModel;
     SPIKE_MODEL->flags = MODEL_SEMI_TRANS;
@@ -84,14 +51,11 @@ void MagicDrawFadingSpike(void) {
         SPIKE_MODEL->color = level - (effect->frame - effect->duration) * 21;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(SPIKE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= effect->duration + 6) {
+    if (effect->frame >= effect->duration + SPIKE_FADE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->length -= effect->speed;
-        if (effect->length < 0) {
-            effect->length = 0;
-        }
+        PUSH_SPIKE();
         effect->frame++;
     }
 }

@@ -130,12 +130,12 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.acceleration) = 48;
     RIDER_PARAM(params, player.uprightStep) = 48;
     RIDER_PARAM(params, common.enabled) = 1;
-    g_HighwayRiders[0].nodes[0] = HighwayNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayRiders[0].nodes[1] = HighwayNodeAlloc(HIGHWAY_MODEL_BIKE, 0, 0, 1, g_HighwayRiders[0].nodes[0], 0, -10,
+    g_HighwayRiders[0].nodes[0] = RideNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayRiders[0].nodes[1] = RideNodeAlloc(HIGHWAY_MODEL_BIKE, 0, 0, 1, g_HighwayRiders[0].nodes[0], 0, -10,
                                                    85, 0, 0, 0);
-    g_HighwayRiders[0].nodes[2] = HighwayNodeAlloc(HIGHWAY_MODEL_PLAYER_FLICKER, 0, 0, 1, g_HighwayRiders[0].nodes[0],
+    g_HighwayRiders[0].nodes[2] = RideNodeAlloc(HIGHWAY_MODEL_PLAYER_FLICKER, 0, 0, 1, g_HighwayRiders[0].nodes[0],
                                                    -80, 0, -40, 0, 0, 0);
-    g_HighwayRiders[0].nodes[3] = HighwayNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, g_HighwayRiders[0].nodes[0], 0, 0, 0,
+    g_HighwayRiders[0].nodes[3] = RideNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, g_HighwayRiders[0].nodes[0], 0, 0, 0,
                                                    0, 0, 0);
 
     HighwayRiderReset(1);
@@ -165,10 +165,10 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.rearZ) = 100;
     RIDER_PARAM(params, common.frontRadius) = 75;
     RIDER_PARAM(params, common.rearRadius) = 75;
-    g_HighwayRiders[1].nodes[0] = HighwayNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayRiders[1].nodes[1] = HighwayNodeAlloc(HIGHWAY_MODEL_TRUCK0, 0, 0, 1, g_HighwayRiders[1].nodes[0], 0, 0, 0,
+    g_HighwayRiders[1].nodes[0] = RideNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayRiders[1].nodes[1] = RideNodeAlloc(HIGHWAY_MODEL_TRUCK0, 0, 0, 1, g_HighwayRiders[1].nodes[0], 0, 0, 0,
                                                    0, 0, 0);
-    g_HighwayRiders[1].nodes[2] = HighwayNodeAlloc(HIGHWAY_MODEL_TRUCK1, 0, 0, 1, g_HighwayRiders[1].nodes[0], 0, 3,
+    g_HighwayRiders[1].nodes[2] = RideNodeAlloc(HIGHWAY_MODEL_TRUCK1, 0, 0, 1, g_HighwayRiders[1].nodes[0], 0, 3,
                                                    -6, 0, 0, 0);
 
     HighwayRiderReset(5);
@@ -197,8 +197,8 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.hp) = 9999;
     RIDER_PARAM(params, common.maxHp) = 9999;
     RIDER_PARAM(params, common.enabled) = 1;
-    g_HighwayRiders[5].nodes[0] = HighwayNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayRiders[5].nodes[1] = HighwayNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, g_HighwayRiders[5].nodes[0], 0, 0, 0,
+    g_HighwayRiders[5].nodes[0] = RideNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayRiders[5].nodes[1] = RideNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, g_HighwayRiders[5].nodes[0], 0, 0, 0,
                                                    0, 0, 0);
 }
 
@@ -225,12 +225,12 @@ void HighwayEnemyInit(s32 index) {
     RIDER_PARAM(params, common.acceleration) = 450;
     RIDER_PARAM(params, enemy.maxSteerFrames) = 20;
     RIDER_PARAM(params, common.status) = HIGHWAY_RIDER_INACTIVE;
-    g_HighwayRiders[index].nodes[0] = HighwayNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0,
+    g_HighwayRiders[index].nodes[0] = RideNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0,
                                                        0);
     g_HighwayRiders[index].nodes[1] =
-        HighwayNodeAlloc(HIGHWAY_MODEL_BIKE, 0, 0, 1, g_HighwayRiders[index].nodes[0], 0, 0, 120, 0, 0, 0);
+        RideNodeAlloc(HIGHWAY_MODEL_BIKE, 0, 0, 1, g_HighwayRiders[index].nodes[0], 0, 0, 120, 0, 0, 0);
     g_HighwayRiders[index].nodes[2] =
-        HighwayNodeAlloc(HIGHWAY_MODEL_ENEMY_EFFECT, 0, 0, 1, g_HighwayRiders[index].nodes[0], 0, 0, 0, 0, 0, 0);
+        RideNodeAlloc(HIGHWAY_MODEL_ENEMY_EFFECT, 0, 0, 1, g_HighwayRiders[index].nodes[0], 0, 0, 0, 0, 0, 0);
     switch (index) {
     case 2:
         RIDER_PARAM(params, common.x) = -0xC800;
@@ -368,7 +368,7 @@ inline void HighwayDeactivateRider(s32 index) {
     g_HighwayKawaiModels[state->common.riderModel].flags = 0;
     state->common.status = HIGHWAY_RIDER_INACTIVE;
     for (i = 0; i < state->common.allocatedNodes; i++) {
-        HighwayNodeFree(g_HighwayRiders[index].nodes[i]);
+        RideNodeFree(g_HighwayRiders[index].nodes[i]);
     }
 }
 
@@ -475,8 +475,8 @@ void HighwayRiderMove(s32 index) {
                 state->common.leanRadius = ABS(state->player.lean >> 9);
             }
         } else {
-            HighwayPathSample(state->common.pathPos, state->common.path, &pos, 1);
-            HighwayPathSample(state->common.pathPos + 0x80000, state->common.path, &ahead, 1);
+            RidePathSample(state->common.pathPos, state->common.path, &pos, 1);
+            RidePathSample(state->common.pathPos + 0x80000, state->common.path, &ahead, 1);
             if (state->common.lastPathX < pos.vx) {
                 state->player.tilt += state->common.acceleration * 2;
             }
@@ -533,7 +533,7 @@ void HighwayRiderMove(s32 index) {
                 state->common.velZ = state->common.velZ * 8 / 10;
             }
         } else if (state->common.onPath == 1) {
-            HighwayPathSample(state->common.pathPos, state->common.path, &pos, 1);
+            RidePathSample(state->common.pathPos, state->common.path, &pos, 1);
             state->common.x = (pos.vx << 7) + state->common.pathOriginX;
             state->common.z = (pos.vz << 7) + state->common.pathOriginZ;
             if ((state->common.pathPos += 0x10000) > state->common.pathEnd) {
@@ -579,7 +579,7 @@ void HighwayRiderMove(s32 index) {
             state->common.pathOriginZ = state->common.z;
         } else {
             if (state->common.onPath == 1) {
-                HighwayPathSample(state->common.pathPos, state->common.path, &pos, 1);
+                RidePathSample(state->common.pathPos, state->common.path, &pos, 1);
                 state->common.x = (pos.vx << 7) + state->common.pathOriginX;
                 state->common.z = (pos.vz << 7) + state->common.pathOriginZ;
                 if ((state->common.pathPos += 0x10000) > state->common.pathEnd) {
@@ -642,10 +642,9 @@ void HighwayRiderAction(s32 index) {
     SVECTOR rot;
     SVECTOR aheadRot;
     u8 hits[6];
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused;
+    VECTOR unused; // Only the stack frame shows it. An array of 24 hits would fill the same place.
     HighwayRiderState* state;
-    JetNode* node;
+    RideNode* node;
     MATRIX* m;
     HighwayObject* object;
     s16 turn;
@@ -925,8 +924,7 @@ void HighwayRiderDraw(s32 index) {
     s32 riderModel;
     s32 vehicleModel;
     s32 i;
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    MATRIX unused;
+    MATRIX unused; // Only the size of the stack frame shows it.
 
     state = &g_HighwayRiders[index].state;
     riderModel = state->common.riderModel;
@@ -949,9 +947,9 @@ void HighwayRiderDraw(s32 index) {
         }
         HighwayNodeViewMatrix(
             g_HighwayBufferPtr, g_HighwayRiders[index].nodes[0], &g_HighwayKawaiStates[vehicleModel].m);
-        if (HighwaySphereInsidePlanes(
+        if (RideSphereInsidePlanes(
                 (VECTOR*)g_HighwayKawaiStates[vehicleModel].m.t,
-                g_HighwayModelTable[HIGHWAY_MODEL_RIDER_SIZE]->radius)) {
+                g_RideModelTable[HIGHWAY_MODEL_RIDER_SIZE]->radius)) {
             g_HighwayKawaiModels[vehicleModel].flags = 1;
         } else {
             g_HighwayKawaiModels[vehicleModel].flags = 0;
@@ -968,9 +966,9 @@ void HighwayRiderDraw(s32 index) {
             state->common.overrideRiderAnimation = 0;
         }
         HighwayNodeViewMatrix(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[0], &g_HighwayKawaiStates[riderModel].m);
-        if (HighwaySphereInsidePlanes(
+        if (RideSphereInsidePlanes(
                 (VECTOR*)g_HighwayKawaiStates[vehicleModel].m.t,
-                g_HighwayModelTable[HIGHWAY_MODEL_RIDER_SIZE]->radius)) {
+                g_RideModelTable[HIGHWAY_MODEL_RIDER_SIZE]->radius)) {
             g_HighwayKawaiModels[riderModel].flags = 1;
         } else {
             g_HighwayKawaiModels[riderModel].flags = 0;
@@ -1008,7 +1006,7 @@ void HighwayRiderDrawEffects(s32 index) {
         if (state->player.effectTimer) {
             state->player.effectTimer--;
             g_HighwayRiders[index].nodes[3]->model =
-                g_HighwayModelTable[g_HighwayEffectModels[0] - state->player.effectTimer];
+                g_RideModelTable[g_HighwayEffectModels[0] - state->player.effectTimer];
             HighwayDrawNode(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[3],
                             state->common.nodeOtBias[3] + g_HighwayOtOffset, 0);
         }
@@ -1016,7 +1014,7 @@ void HighwayRiderDrawEffects(s32 index) {
             state->player.flickerVisible = 0;
             state->player.flickerFrame = (state->player.flickerFrame + 1) % 3;
             g_HighwayRiders[index].nodes[2]->model =
-                g_HighwayModelTable[g_HighwayEffectModels[1] + state->player.flickerFrame];
+                g_RideModelTable[g_HighwayEffectModels[1] + state->player.flickerFrame];
             HighwayDrawNode(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[2],
                             state->common.nodeOtBias[2] + g_HighwayOtOffset, 0);
         }
@@ -1025,7 +1023,7 @@ void HighwayRiderDrawEffects(s32 index) {
         if (state->enemy.effectTimer) {
             state->enemy.effectTimer--;
             g_HighwayRiders[index].nodes[2]->model =
-                g_HighwayModelTable[g_HighwayEffectModels[2] - state->enemy.effectTimer];
+                g_RideModelTable[g_HighwayEffectModels[2] - state->enemy.effectTimer];
             HighwayDrawNode(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[2],
                             state->common.nodeOtBias[2] + g_HighwayOtOffset, 0);
         }
@@ -1034,7 +1032,7 @@ void HighwayRiderDrawEffects(s32 index) {
         if (state->boss.effectTimer) {
             state->boss.effectTimer--;
             g_HighwayRiders[index].nodes[1]->model =
-                g_HighwayModelTable[g_HighwayEffectModels[3] - state->boss.effectTimer];
+                g_RideModelTable[g_HighwayEffectModels[3] - state->boss.effectTimer];
             HighwayDrawNode(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[1],
                             state->common.nodeOtBias[2] + g_HighwayOtOffset, 0);
         }
@@ -1054,8 +1052,8 @@ inline s32 HighwayRiderAngle(HighwayRider* a, HighwayRider* b) {
 
 // Distance between the nodes of rider a and rider b.
 inline s32 HighwayRiderDistance(HighwayRider* a, HighwayRider* b) {
-    JetNode* na;
-    JetNode* nb;
+    RideNode* na;
+    RideNode* nb;
     s32 dx;
     s32 dy;
     s32 dz;
@@ -1526,9 +1524,7 @@ void HighwayCameraInit(void) {
     }
 
 void HighwayCameraUpdate(s32 trackPos) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    MATRIX unused0;
-    SVECTOR unused1; // the original reserves this space
+    s32 unused0[10]; // Only the place of the other locals shows these 40 bytes.
     VECTOR d;
     VECTOR n;
     VECTOR pos; // Not used: JetCameraUpdate has the same three locals and samples the track into this one.
@@ -1536,8 +1532,7 @@ void HighwayCameraUpdate(s32 trackPos) {
     SVECTOR outRot;
     SVECTOR near;
     SVECTOR far;
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused2;
+    VECTOR unused1; // The same.
     VECTOR delta[6];
     VECTOR norm[6];
     s32 dist[6];
@@ -1546,7 +1541,7 @@ void HighwayCameraUpdate(s32 trackPos) {
     s32 lift;
     s32 offset;
     s32 i;
-    JetNode* node;
+    RideNode* node;
     HighwayRiderState* state;
 
     delta[0].vx = g_HighwayRiders->nodes[0]->m.t[0] - g_HighwayCameraEye.vx;
@@ -1616,7 +1611,7 @@ void HighwayCameraUpdate(s32 trackPos) {
         g_HighwayCameraTarget.vy = lift * 2 + offset;
         break;
     case HIGHWAY_CAMERA_PATH:
-        HighwayPathSample(g_HighwayCameraPathPos, g_HighwayCameraPath, &g_HighwayCameraOffset, 1);
+        RidePathSample(g_HighwayCameraPathPos, g_HighwayCameraPath, &g_HighwayCameraOffset, 1);
         near.vy = 0x55;
         far.vy = 0x78;
         far.vx = g_HighwayRiders->state.common.x >> 8;
@@ -1742,46 +1737,7 @@ void HighwayPathLoad(u8 pathIndex) {
     g_HighwayPath = (SVECTOR*)(g_HighwayPathData + offset);
 }
 
-// Sample a path at a 16.16 position, like JetPathSample, but with x mirrored.
-void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ) {
-    SVECTOR seg[2];
-    VECTOR delta;
-    s32 idx;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-    s32 frac;
-
-    idx = pathPosition >> 16;
-    frac = pathPosition & 0xFFFF;
-    seg[0].vx = path[idx].vx;
-    seg[0].vy = path[idx].vy;
-    seg[0].vz = path[idx].vz;
-    seg[1].vx = path[idx + 1].vx;
-    seg[1].vy = path[idx + 1].vy;
-    seg[1].vz = path[idx + 1].vz;
-    dx = seg[1].vx - seg[0].vx;
-    dy = seg[1].vy - seg[0].vy;
-    dz = seg[1].vz - seg[0].vz;
-    delta.vx = dx;
-    delta.vy = dy;
-    delta.vz = dz;
-    delta.vx = frac * dx;
-    delta.vy = frac * dy;
-    delta.vz = frac * dz;
-    delta.vx = delta.vx >> 16;
-    delta.vy = delta.vy >> 16;
-    delta.vz = delta.vz >> 16;
-    if (!keepYZ) {
-        position->vx = -path[idx].vx - delta.vx;
-        position->vy = -path[idx].vy - delta.vy;
-        position->vz = -path[idx].vz - delta.vz;
-    } else {
-        position->vx = -path[idx].vx - delta.vx;
-        position->vy = path[idx].vy + delta.vy;
-        position->vz = path[idx].vz + delta.vz;
-    }
-}
+#include "../ride_path.inc"
 
 void HighwayInputReset(void) {
     g_HighwayPadReset = 0;
@@ -1801,8 +1757,7 @@ static inline s32 HighwayReadPad(void) {
 }
 
 void HighwayInputUpdate(void) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused;
+    VECTOR unused; // Only the size of the stack frame shows it.
 
     if (!HighwayReadPad()) {
         g_HighwayPadDir = 0;

@@ -1,41 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-#define PILLAR_COUNT 4
 #define PILLAR_HEIGHT 2805
 #define PILLAR_WIDTH 320
-
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C;
-    s16 rise;
-    s16 pad10;
-    s16 riseStep; // of the dust
-    s16 pad14[2];
-    s16 floor; // of the dust: how many clouds to start
-    s16 floorStep;
-    s16 index;
-    s16 frames;
-} HadesPillarEffect;
-
-extern HadesPillarEffect g_BattleEffectSlots[];
-extern s32 g_MagicPillarWidths[PILLAR_COUNT];
-extern s32 g_MagicPillarHeights[PILLAR_COUNT];
-extern s32 g_MagicPillarAngles[PILLAR_COUNT];
-extern s32 g_MagicPillarRiseFrames[PILLAR_COUNT];
-extern s32 g_MagicPillarX[PILLAR_COUNT];
-extern s32 g_MagicPillarZ[PILLAR_COUNT];
-extern s32 g_MagicPillarStarts[PILLAR_COUNT];
-extern s32 g_MagicPillarDepths[PILLAR_COUNT];
 
 // A pillar comes out of the ground. What is still below it stays hidden.
 void MagicUpdatePillar(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesPillarEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesPillarEffect* slot = &CURRENT_EFFECT->pillar;
     HadesDrawCtx* ctx = SCRATCHPAD;
     s32 index = slot->index;
 
@@ -60,7 +34,7 @@ void MagicUpdatePillar(void) {
     g_BattlePrim = MagicDrawPillarModel(ctx, slot->floor);
 
     if (g_MagicFinished < 0) {
-        slot->state = -1;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (slot->frame < slot->frames) {
@@ -82,15 +56,15 @@ void MagicUpdatePillar(void) {
 void MagicSpawnPillars(void) {
     HadesPillarEffect* slot;
     HadesPillarEffect* pillar;
-    HadesPillarEffect* puffs;
+    HadesPuffsEffect* puffs;
     s32 i;
     s32 j;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->pillar;
         for (i = 0; i < PILLAR_COUNT; i++) {
             if (slot->frame == g_MagicPillarStarts[i]) {
-                pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePillar)];
+                pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePillar)].pillar;
                 pillar->pos.vx = g_MagicPillarX[i];
                 pillar->pos.vy = g_MagicPillarDepths[i];
                 pillar->pos.vz = g_MagicPillarZ[i];
@@ -99,20 +73,20 @@ void MagicSpawnPillars(void) {
                 pillar->floorStep = 400;
                 pillar->index = i;
                 pillar->frames = g_MagicPillarRiseFrames[i];
-                puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePillarPuffs)];
+                puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePillarPuffs)].puffs;
                 puffs->pos = pillar->pos;
                 puffs->pos.vy = -70;
-                puffs->rise = 110;
-                puffs->riseStep = -8;
-                puffs->floor = 2;
-                puffs->index = i + 1;
+                puffs->speed = 110;
+                puffs->speedStep = -8;
+                puffs->spawnCount = 2;
+                puffs->pool = i + 1;
                 for (j = 0; j < HADES_PUFF_COUNT; j++) {
                     g_MagicParticles->u.puffs[i + 1][j].active = 0;
                 }
             }
         }
         if (slot->frame >= g_MagicPillarStarts[PILLAR_COUNT - 1]) {
-            slot->state = -1;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }

@@ -3,6 +3,15 @@
 
 #include "condor.h"
 
+// Uploads the name and the points of a unit while no other one is the current one.
+static inline void CondorShowNameOf(CondorUnit* unit) {
+    if (g_CondorCurUnit == -1) {
+        g_CondorCurUnit = unit - g_CondorUnits;
+        CondorDrawUnitHpText();
+        g_CondorCurUnit = -1;
+    }
+}
+
 // Stops the battle and tells the player something about a unit.
 static inline void CondorShowNotice(s32 kind, s16 text, s16 index) {
     g_CondorNotice = kind;

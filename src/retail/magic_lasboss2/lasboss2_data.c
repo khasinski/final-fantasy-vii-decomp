@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect lasboss2, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has lasboss2_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(1, blend, x, y)
@@ -262,4 +261,3 @@ SVECTOR g_MagicPlanetRotation = {0, 0, 0};
 MATRIX g_MagicStarView = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 s16 g_MagicBurstIndex = 0;
 s16 g_MagicBurstX[4] = {400, 1200, 0, 800};
-#endif

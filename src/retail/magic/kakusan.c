@@ -18,7 +18,7 @@ typedef struct {
 #define FADE_START 33
 #define RAY_COUNT 20
 #define RAY_KINDS 2
-#define BEAM_END 50
+#define ATTACK_FRAMES 50
 
 extern MagicBeamEffect g_BattleEffectSlots[];
 extern void* g_BattlePrim;
@@ -88,7 +88,7 @@ void MagicDrawRay(void) {
     s16 level = 8;
     s32 steps;
 
-    if (effect->frame >= 32) {
+    if (effect->frame >= BEAM_FRAMES - 8) {
         level = BEAM_FRAMES - effect->frame;
     }
     RotMatrix(&effect->angles, &matrix);
@@ -104,7 +104,7 @@ void MagicDrawRay(void) {
     SetTransMatrix(&view);
     g_MagicRay.frames = effect->kind == 0 ? &g_MagicLongRay : &g_MagicShortRay;
     g_MagicRay.frameIndex = g_MagicRaySteps[effect->kind][effect->step];
-    g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = (u32)(level << 16) >> 12;
+    g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = level * 16;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         steps = effect->kind == 0 ? 20 : 12;
@@ -222,7 +222,7 @@ void MagicUpdateBeam(void) {
 #else
     if (effect->frame < BEAM_FRAMES) {
 #endif
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -248,7 +248,7 @@ void MagicUpdateBeam(void) {
         }
     }
     if (effect->frame == BEAM_FRAMES) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleSpawnFloatingIconAtPart(i, 0x3A, 0x1000);
                 BattleQueueTargetImpact(i);
@@ -256,7 +256,7 @@ void MagicUpdateBeam(void) {
         }
         BattlePlaySoundAtActor(0x95, -1, 0x40);
     }
-    if (++effect->frame == BEAM_END) {
+    if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 20);
         effect->startFrame = EFFECT_DONE;
     }

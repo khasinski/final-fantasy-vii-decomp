@@ -1,38 +1,32 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "camera.h"
 #include "system.h"
-#include "retail_files.h"
+#include "../mini_files.h"
 #ifdef SNOW_SECOND_COURSE
 #include "../snobo2/ghost.h"
 #endif
 
 // The settings of the snowboard games: files, screens, courses and sound.
 
-// The files are in the field folder of the first release. The European ones have a texture file for every language.
-#define SNOW_DISC_FILE_IN(folder, name) {LBA_##folder##_##name##_LZS, SIZE_##folder##_##name##_LZS}
-#ifdef RETAIL_JP
-#define SNOW_DISC_FILE(name) SNOW_DISC_FILE_IN(FIELD, name)
-#else
-#define SNOW_DISC_FILE(name) SNOW_DISC_FILE_IN(MINI, name)
-#endif
+// The European releases have a texture file for every language.
 #if defined(RETAIL_PAL_FR)
-#define SNOW_TEXTURES(tim) SNOW_DISC_FILE(tim##FR)
+#define SNOW_TEXTURES(tim) MINI_DISC_FILE(tim##FR_LZS)
 #elif defined(RETAIL_PAL_DE)
-#define SNOW_TEXTURES(tim) SNOW_DISC_FILE(tim##GM)
+#define SNOW_TEXTURES(tim) MINI_DISC_FILE(tim##GM_LZS)
 #elif defined(SNOW_SPANISH)
-#define SNOW_TEXTURES(tim) SNOW_DISC_FILE(tim##SP)
+#define SNOW_TEXTURES(tim) MINI_DISC_FILE(tim##SP_LZS)
 #else
-#define SNOW_TEXTURES(tim) SNOW_DISC_FILE(tim)
+#define SNOW_TEXTURES(tim) MINI_DISC_FILE(tim##_LZS)
 #endif
 
 #ifdef SNOW_SECOND_COURSE
-SnowFile g_SnowSoundFile = SNOW_DISC_FILE(BGM2);
+SnowFile g_SnowSoundFile = MINI_DISC_FILE(BGM2_LZS);
 SnowFile g_SnowTextureFile = SNOW_TEXTURES(TIM2);
-SnowFile g_SnowModelFile = SNOW_DISC_FILE(TMD2);
+SnowFile g_SnowModelFile = MINI_DISC_FILE(TMD2_LZS);
 #else
-SnowFile g_SnowSoundFile = SNOW_DISC_FILE(BGM);
+SnowFile g_SnowSoundFile = MINI_DISC_FILE(BGM_LZS);
 SnowFile g_SnowTextureFile = SNOW_TEXTURES(TIM);
-SnowFile g_SnowModelFile = SNOW_DISC_FILE(TMD);
+SnowFile g_SnowModelFile = MINI_DISC_FILE(TMD_LZS);
 #endif
 
 // Two buffers, one above the other. Each is drawn while the other one is on the screen.

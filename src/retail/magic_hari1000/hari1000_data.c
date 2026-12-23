@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect hari1000, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has hari1000_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE TPAGE(0, 1, 768, 0)
@@ -45,4 +44,3 @@ SpriteRenderDesc g_MagicStar = {(SpriteAnim*)&s_StarAnim, {128, 128, 128, SPRITE
 // not used
 s32 g_MagicUnusedLevel = 0;
 VECTOR g_MagicNeedleScale = {0x600, 0x600, 0x600};
-#endif

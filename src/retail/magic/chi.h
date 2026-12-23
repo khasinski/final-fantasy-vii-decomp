@@ -13,4 +13,8 @@ typedef struct {
 
 extern MagicDashEffect g_BattleEffectSlots[];
 
+#define ROUND_COUNT 10
+extern s16 g_MagicRoundFrames[ROUND_COUNT + 2];
+extern s16 g_MagicHitFrames[ROUND_COUNT];
+
 #endif

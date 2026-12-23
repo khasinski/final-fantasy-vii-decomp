@@ -1,3 +1,6 @@
+#ifndef RETAIL_MAGIC_RIVA_H
+#define RETAIL_MAGIC_RIVA_H
+
 #include "effect.h"
 
 // Leviathan (Riva): a sphere of water bursts and the summon appears, it rises on a wave, and a
@@ -61,3 +64,5 @@ extern s32 g_MagicFaceCount;
 MATRIX* MagicSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
 void MagicSetupBurst(void);
 void MagicDrawSphere(void);
+
+#endif

@@ -15,7 +15,6 @@ extern s16 g_MagicCameraScript[];
 extern u8 g_BattleMenuLocked;
 extern u8 g_BattleCameraPlacement;
 
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 

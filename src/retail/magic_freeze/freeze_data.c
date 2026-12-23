@@ -8,7 +8,7 @@ extern s32 g_FreezeFlareModel[];
 extern s32 g_FreezeWaveModel[];
 extern s32 g_FreezePillarModel[];
 extern s32 g_FreezeRingModel[];
-extern SpriteAnim g_FreezePuffAnim;
+extern SpriteAnim g_MagicPuffFrames;
 
 SpriteRenderDesc g_MagicFlake = {&g_FreezeFlakeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicIce = {g_FreezeIceModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
@@ -21,4 +21,4 @@ ModelRenderDesc g_MagicPillar = {g_FreezePillarModel, MODEL_SEMI_TRANS | MODEL_D
 MATRIX g_MagicPillarMatrix = {0};
 ModelRenderDesc g_MagicRing = {g_FreezeRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicRingMatrix = {0};
-SpriteRenderDesc g_MagicPuff = {&g_FreezePuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPuff = {&g_MagicPuffFrames, {128, 128, 128, SPRITE_POLY_TRANS}};

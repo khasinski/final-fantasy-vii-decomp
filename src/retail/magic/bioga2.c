@@ -2,11 +2,9 @@
 #include "bioga2.h"
 
 #define SMOKE_VERTICES 746
-#define SMOKE_SHAPES 15
 #define TARGET_COUNT 10
 
 extern SVECTOR g_MagicSmokeVertices[SMOKE_VERTICES];
-extern SVECTOR* g_MagicSmokeShapes[SMOKE_SHAPES];
 extern ModelRenderDesc g_MagicSmoke;
 extern MATRIX g_MagicSmokeMatrix;
 extern SpriteRenderDesc g_MagicBubble;

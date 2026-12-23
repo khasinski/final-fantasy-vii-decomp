@@ -17,6 +17,7 @@ typedef struct {
 extern Bushin2HitSpriteEffect g_BattleEffectSlots[];
 extern void MagicDrawHitSprite(void);
 
+// One hit sprite a frame, somewhere on the target.
 void MagicSpawnHitSprites(void) {
     Bushin2HitSpriteEffect* effect = CURRENT_EFFECT;
     Bushin2HitSpriteEffect* child;

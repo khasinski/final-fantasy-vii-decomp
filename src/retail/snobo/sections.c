@@ -166,7 +166,7 @@ void SnowSection161(s32 section, s32 enter) {
     }
 }
 
-// The rider ducks or trips under the arch, depending on the height.
+// The rider hits the arch when jumping at the wrong height.
 void SnowSection163(s32 section, s32 enter) {
     s32 height;
 

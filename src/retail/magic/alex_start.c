@@ -4,8 +4,7 @@
 extern s16 g_MagicCameraNear[];
 extern s16 g_MagicCameraFar[];
 
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-
+// The scene stands ALEX_TARGET_Z before the targets, on the side of the caster.
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 
@@ -14,9 +13,9 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEntityGetCenter(targets, &center);
     if (center.vz < g_BattleModels[caster].rootTrans.vz) {
         g_MagicPlaceAngle.vy = 0x800;
-        g_MagicPlace.t[2] = center.vz + 5000;
+        g_MagicPlace.t[2] = center.vz + ALEX_TARGET_Z;
     } else {
-        g_MagicPlace.t[2] = center.vz - 5000;
+        g_MagicPlace.t[2] = center.vz - ALEX_TARGET_Z;
     }
     RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
     MagicClearSubEffects();

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect siva.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has siva_anims_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -47,4 +46,3 @@ SPRITE_ANIM(1) g_SivaSnowAnim = {
         SPRITE_FRAME(0, -16, -16, 0, 0, PAGE(1, 896, 0), PALETTE(0), 32, 31, 32, 31),
     },
 };
-#endif

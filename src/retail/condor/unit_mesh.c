@@ -4,16 +4,27 @@
 // Builds the triangles of a unit from its shape, which has an offset for each kind of unit, then
 // one for each of its frames.
 
-#define CONDOR_COPY_VERT(dst, src)                                                                 \
-    (dst)->vx = (src)->x;                                                                          \
-    (dst)->vy = (src)->y;                                                                          \
-    (dst)->vz = (src)->z
+static inline void CondorCopyVert(SVECTOR* dst, CondorFileVec* src) {
+    dst->vx = src->x;
+    dst->vy = src->y;
+    dst->vz = src->z;
+}
+
+static inline void CondorCopyVerts(SVECTOR* out, CondorFileVec* verts, CondorShapeTri* shape) {
+    CondorFileVec* vert;
+
+    vert = &verts[shape->v0];
+    CondorCopyVert(&out[0], vert);
+    vert = &verts[shape->v1];
+    CondorCopyVert(&out[1], vert);
+    vert = &verts[shape->v2];
+    CondorCopyVert(&out[2], vert);
+}
 
 void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     CondorFxTri* tri;
     CondorShapeTri* shape;
     CondorFileVec* verts;
-    CondorFileVec* vert;
     POLY_GT3* poly;
     u16* data;
     s32 offset;
@@ -49,12 +60,7 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
             tri->polys[1].g0 = tri->polys[1].b0 = tri->polys[1].g1 = tri->polys[1].b1 = tri->polys[1].g2 =
                 tri->polys[1].b2 = 0;
         }
-        vert = &verts[shape->v0];
-        CONDOR_COPY_VERT(&tri->verts[0], vert);
-        vert = &verts[shape->v1];
-        CONDOR_COPY_VERT(&tri->verts[1], vert);
-        vert = &verts[shape->v2];
-        CONDOR_COPY_VERT(&tri->verts[2], vert);
+        CondorCopyVerts(tri->verts, verts, shape);
         tri++;
         shape++;
     }
@@ -64,7 +70,6 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     CondorUnitTri* tri;
     CondorShapeTri* shape;
     CondorFileVec* verts;
-    CondorFileVec* vert;
     POLY_G3* poly;
     u16* data;
     s32 offset;
@@ -73,8 +78,6 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     s32 count;
     s32 i;
     s32 index;
-    u8 shade;
-    s32 old;
 
     index = unit->slot;
     file = (u8*)CONDOR_FILE;
@@ -99,26 +102,11 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     for (i = 0; i < count; i++) {
         poly = &tri->polys[g_CondorBufIdx];
         if (g_CondorBlueTint == 0) {
-            poly->r0 = shape->r0;
-            poly->g0 = shape->g0;
-            poly->b0 = shape->b0;
-            poly->r1 = shape->r1;
-            poly->g1 = shape->g1;
-            poly->b1 = shape->b1;
-            poly->r2 = shape->r2;
-            poly->g2 = shape->g2;
-            poly->b2 = shape->b2;
+            CondorCopyColors(poly, shape);
         } else {
-            CONDOR_BLUE_SHADE(poly->r0, poly->g0, poly->b0, shape->r0, shape->g0, shape->b0);
-            CONDOR_BLUE_SHADE(poly->r1, poly->g1, poly->b1, shape->r1, shape->g1, shape->b1);
-            CONDOR_BLUE_SHADE(poly->r2, poly->g2, poly->b2, shape->r2, shape->g2, shape->b2);
+            CondorCopyBlueColors(poly, shape);
         }
-        vert = &verts[shape->v0];
-        CONDOR_COPY_VERT(&tri->verts[0], vert);
-        vert = &verts[shape->v1];
-        CONDOR_COPY_VERT(&tri->verts[1], vert);
-        vert = &verts[shape->v2];
-        CONDOR_COPY_VERT(&tri->verts[2], vert);
+        CondorCopyVerts(tri->verts, verts, shape);
         tri++;
         shape++;
     }

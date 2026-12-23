@@ -1,14 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
 #define BEAM_FRAMES 6
 #define SWEEP_FRAMES 15
 #define COLOR_STEP (0x1000 / 3)
+#define WHITE_FRAMES 10 // of the sweep
+#define FIRE_HOLD_FRAMES 15
+#define FIRE_SPREAD_FRAMES 15
+#define FIRE_FRAMES 35
 #define FIRE_NEAR_DEPTH 100
 #define FIRE_FAR_DEPTH 1000
 #define PRIM_G3_BLEND 0x32000000
-#define PRIM_G4_BLEND 0x3A000000
+#define PRIM_G4_BLEND ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 typedef struct {
     s32 otz;
@@ -92,7 +97,7 @@ void MagicDrawBeam(void) {
         *(s32*)&poly->r0 = color | PRIM_G3_BLEND;
         *(s32*)&poly->r1 = color;
         *(s32*)&poly->r2 = to;
-        poly->tag = 0x06000000;
+        poly->tag = PRIM_LENGTH(6);
         AddPrim(&g_cDb->ot[g_MagicBeamWork->otz >> 2], poly);
         g_BattlePrim = g_MagicBeamPoly + 1;
     }
@@ -116,11 +121,11 @@ void MagicDrawGroundFire(void) {
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
     t = effect->frame + effect->state;
-    if (t < 15) {
+    if (t < FIRE_HOLD_FRAMES) {
         depth = FIRE_NEAR_DEPTH;
         color = 0x808080;
-    } else if ((t -= 15) < 15) {
-        s32 part = (t << 12) / 15;
+    } else if ((t -= FIRE_HOLD_FRAMES) < FIRE_SPREAD_FRAMES) {
+        s32 part = (t << 12) / FIRE_SPREAD_FRAMES;
         s32 shade = (-(part * 0x80) >> 12) + 0x80;
 
         depth = ((part * (FIRE_FAR_DEPTH - FIRE_NEAR_DEPTH)) >> 12) + FIRE_NEAR_DEPTH;
@@ -145,7 +150,7 @@ void MagicDrawGroundFire(void) {
         poly = g_MagicFirePoly;
         *(s32*)&poly->r0 = *(s32*)&poly->r1 = PRIM_G4_BLEND;
         *(s32*)&poly->r2 = *(s32*)&poly->r3 = color;
-        poly->tag = 0x08000000;
+        poly->tag = PRIM_LENGTH(8);
         AddPrim(&g_cDb->ot[0xFFF], poly);
         g_MagicFirePoly++;
     }
@@ -161,14 +166,14 @@ void MagicDrawGroundFire(void) {
         poly = g_MagicFirePoly;
         *(s32*)&poly->r0 = *(s32*)&poly->r1 = color | PRIM_G4_BLEND;
         *(s32*)&poly->r2 = *(s32*)&poly->r3 = PRIM_G4_BLEND;
-        poly->tag = 0x08000000;
+        poly->tag = PRIM_LENGTH(8);
         AddPrim(&g_cDb->ot[0xFFF], poly);
         g_MagicFirePoly++;
     }
     g_BattlePrim = g_MagicFirePoly;
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame + effect->state >= 35) {
+        if (effect->frame + effect->state >= FIRE_FRAMES) {
             effect->state = EFFECT_DONE;
         }
     }
@@ -206,13 +211,13 @@ void MagicSweepBeam(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
             child->state = effect->state;
             child->frame = 1 - i;
-            if (effect->frame < 10) {
+            if (effect->frame < WHITE_FRAMES) {
                 child->colorTo = 0;
                 child->colorFrom = 0;
             } else {
-                step = (effect->frame - 10) * 2 + i;
-                child->colorFrom = (step << 12) / 10;
-                child->colorTo = ((step + 1) << 12) / 10;
+                step = (effect->frame - WHITE_FRAMES) * 2 + i;
+                child->colorFrom = (step << 12) / ((SWEEP_FRAMES - WHITE_FRAMES) * 2);
+                child->colorTo = ((step + 1) << 12) / ((SWEEP_FRAMES - WHITE_FRAMES) * 2);
             }
             child->pos = g_MagicSweepWork->to;
             child->vel = g_MagicSweepWork->from;

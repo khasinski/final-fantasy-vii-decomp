@@ -7,7 +7,9 @@ extern SpriteAnim* g_MagicDropAnimations[];
 extern SpriteRenderDesc g_MagicSwirl;
 extern SpriteAnim g_MagicSwirlAnimation;
 
-// A drop that falls for ten frames.
+#define DROP_FRAMES 10
+#define SWIRL_FRAMES 20
+
 void MagicDrawDrop(void) {
     MagicDrainEffect* effect = CURRENT_EFFECT;
 
@@ -17,7 +19,7 @@ void MagicDrawDrop(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += 100;
-        if (++effect->frame == 10) {
+        if (++effect->frame == DROP_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -38,7 +40,7 @@ void MagicDrawSwirl(void) {
         effect->height -= 50;
         effect->angle += 0x80;
         effect->radius -= effect->radius / 10;
-        if (++effect->frame == 20) {
+        if (++effect->frame == SWIRL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

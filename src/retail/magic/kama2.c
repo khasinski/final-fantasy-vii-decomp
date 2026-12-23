@@ -1,10 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kama.h"
 
-// The sickle goes round the target from the caster and back.
+#ifndef SICKLE_COUNT
+#define SICKLE_COUNT 6
+#define FOR_EACH_SICKLE for (i = 0; i < SICKLE_COUNT; i++)
+#define SICKLE_DIRECTION (i % 2 == 0 ? 1 : -1)
+#define ICON_SCALE 0x1800
+#endif
+
+// The sickles go round the target from the caster and back, every other one the other way round.
 void MagicUpdatePath(void) {
     MagicSickleEffect* effect = CURRENT_EFFECT;
-    MagicSickleEffect* burst;
+    MagicSickleEffect* child;
     SVECTOR unused[3]; // the original reserves this space
     SVECTOR distance;
     MATRIX unusedMatrix; // the original reserves this space
@@ -14,39 +21,39 @@ void MagicUpdatePath(void) {
         return;
     }
     if (effect->frame == 0) {
-        for (i = 0; i < 6; i++) {
-            burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-            burst->pos.vx = effect->pos.vx + rand() % 800 - 400;
-            burst->pos.vy = effect->pos.vy + rand() % 800 - 400;
-            burst->pos.vz = effect->pos.vz + rand() % 800 - 400;
-            burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSickle)];
-            burst->pos.vx = (effect->pos.vx + effect->turn.vx) / 2;
-            burst->pos.vy = (effect->pos.vy + effect->turn.vy) / 2;
-            burst->pos.vz = (effect->pos.vz + effect->turn.vz) / 2;
-            burst->turn.vx = 0;
-            burst->turn.vy = ratan2(effect->turn.vx - effect->pos.vx, effect->turn.vz - effect->pos.vz);
-            burst->turn.vz = rand() % 1024;
+        FOR_EACH_SICKLE {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+            child->pos.vx = effect->pos.vx + rand() % 800 - 400;
+            child->pos.vy = effect->pos.vy + rand() % 800 - 400;
+            child->pos.vz = effect->pos.vz + rand() % 800 - 400;
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSickle)];
+            child->pos.vx = (effect->pos.vx + effect->turn.vx) / 2;
+            child->pos.vy = (effect->pos.vy + effect->turn.vy) / 2;
+            child->pos.vz = (effect->pos.vz + effect->turn.vz) / 2;
+            child->turn.vx = 0;
+            child->turn.vy = ratan2(effect->turn.vx - effect->pos.vx, effect->turn.vz - effect->pos.vz);
+            child->turn.vz = rand() % 1024;
             distance.vx = effect->turn.vx - effect->pos.vx;
             distance.vy = effect->turn.vy - effect->pos.vy;
             distance.vz = effect->turn.vz - effect->pos.vz;
-            burst->radius =
+            child->radius =
                 SquareRoot0(distance.vx * distance.vx + distance.vy * distance.vy + distance.vz * distance.vz) >> 1;
-            burst->phase = 0;
-            burst->phaseStep = i % 2 == 0 ? 1 : -1;
+            child->phase = 0;
+            child->phaseStep = SICKLE_DIRECTION;
         }
     }
     if (effect->frame == 17) {
-        BattleSpawnFloatingIconAtPart(g_BattleHitActor, 9, 0x1800);
+        BattleSpawnFloatingIconAtPart(g_BattleHitActor, 9, ICON_SCALE);
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= 14 && effect->frame < 17) {
         for (i = 0; i < 2; i++) {
-            burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
-            BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &burst->pos);
-            burst->pos.vx += rand() % 1000 - 500;
-            burst->pos.vy += rand() % 1000 - 500;
-            burst->pos.vz += rand() % 1000 - 500;
-            burst->phaseStep = rand() % 5;
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
+            BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+            child->pos.vx += rand() % 1000 - 500;
+            child->pos.vy += rand() % 1000 - 500;
+            child->pos.vz += rand() % 1000 - 500;
+            child->phaseStep = rand() % 5;
         }
     }
     if (++effect->frame == 40) {

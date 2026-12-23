@@ -44,10 +44,10 @@ void HighwayScratchpadInit(void) {
 }
 
 void HighwayBackdropsInit(void) {
-    g_HighwayBackdropNode0 = HighwayNodeAlloc(HIGHWAY_MODEL_BACKDROP0, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayBackdropNode1 = HighwayNodeAlloc(HIGHWAY_MODEL_BACKDROP1, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayBackdropNode2 = HighwayNodeAlloc(HIGHWAY_MODEL_BACKDROP2, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
-    g_HighwayBackdropNode3 = HighwayNodeAlloc(HIGHWAY_MODEL_BACKDROP3, 0, 0, 1, &g_HighwayRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode0 = RideNodeAlloc(HIGHWAY_MODEL_BACKDROP0, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode1 = RideNodeAlloc(HIGHWAY_MODEL_BACKDROP1, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode2 = RideNodeAlloc(HIGHWAY_MODEL_BACKDROP2, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
+    g_HighwayBackdropNode3 = RideNodeAlloc(HIGHWAY_MODEL_BACKDROP3, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
 }
 
 void HighwayBackdropsDraw(HighwayBuffer* db) {
@@ -71,7 +71,7 @@ void HighwayRaceInit(void) {
 
     light = g_HighwayIdentityMatrix;
     SetLightMatrix(&light);
-    SetFogNearFar(g_HighwayFogNear, g_HighwayFogFar, 300);
+    SetFogNearFar(g_HighwayFogNear, g_HighwayFogFar, RIDE_PROJECTION);
     g_HighwayFogNear = 6500;
     g_HighwayFogFar = 11500;
     g_HighwayFarLimit0 = 16800;
