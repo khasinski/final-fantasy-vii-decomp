@@ -857,6 +857,7 @@ typedef enum {
     ATTACK_ID_SLOTS = 0x69,       // Cait Sith's 7 results after the random summon
 } BattleAttackId;
 
+// BattleModel.animId: the script a unit runs
 typedef enum {
     ANIM_STEP_FORWARD = 0x3,
     ANIM_STEP_BACK = 0x4,
@@ -864,12 +865,39 @@ typedef enum {
     ANIM_REFLECT = 0xA, // also learning an Enemy Skill
     ANIM_USE_ITEM = 0x20,
     ANIM_USE_ITEM_ON_ENEMY = 0x21,
-    ANIM_ABSORB = 0x2E,
-    ANIM_NO_REACTION = 0x33,
-    ANIM_SELF_EFFECT = 0x34, // an attack's effect on the unit itself
-    ANIM_LIMITS = 0x3C,      // one per Limit
+    // The same for every unit: BattleExecuteUnitAnimScript puts its own scripts in place of 0x2E to 0x3B
+    ANIM_HURT = 0x2E,         // the unit's HP or MP change without an attack, such as by poison
+    ANIM_ABSORB = ANIM_HURT,  // the attacker gets what it drained
+    ANIM_KILLED = 0x2F,       // an enemy dies without having been hit (CMD_KO)
+    ANIM_HURT_TURN = 0x30,    // hit under Stop: only turns to the enemy
+    ANIM_TO_BACK_ROW = 0x31,  // slides away from the enemy by BACK_ROW_DISTANCE
+    ANIM_TO_FRONT_ROW = 0x32, // and towards it
+    ANIM_NO_REACTION = 0x33,  // has no script: the unit's animation goes on
+    ANIM_SELF_EFFECT = 0x34,  // an attack's effect on the unit itself
+    ANIM_EFFECT_WAIT = 0x35,  // a burst of light and 25 frames of waiting: a Limit that failed
+    ANIM_CAST_SUMMON = 0x36,  // the pose of a spell and its pillar of light, but no effect follows: it failed
+    ANIM_CAST_ENEMY_SKILL = 0x37,
+    ANIM_CAST_MAGIC = 0x38,
+    ANIM_APPEAR = 0x39, // a revived enemy fades in
+    ANIM_NONE = 0x3A,
+    ANIM_IDLE = 0x3B,
+    ANIM_LIMITS = 0x3C, // one per Limit
     ANIM_END_SEQUENCE = 0x47,
 } BattleActionAnim;
+
+// BattleActor.deathType: how a killed unit leaves the screen. The model file of an enemy has it in the bits
+// DEATH_TYPE_MASK; BattleSpawnEffectByType picks the tick function.
+typedef enum {
+    DEATH_FADE = 0,
+    DEATH_BREAK_APART = 1,
+    DEATH_MELT = 2,
+    DEATH_TWIST = 3,
+    DEATH_MORPH = 7, // turned into an item
+    DEATH_RISE = 8,  // killed by Flash
+    DEATH_BREAK_APART_2 = 10,
+    DEATH_BOSS = 17, // from here on Morph and Flash leave it alone
+    DEATH_BOSS_2 = 18,
+} BattleDeathType;
 
 #define BATTLE_UNIT_NONE NUM_BATTLE_ACTOR       // the event or message isn't about a unit
 #define FORMATION_SCRIPT_SLOT EFFECT_MODEL_SLOT // unit slot of the formation's AI script
