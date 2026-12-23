@@ -9,7 +9,6 @@ void MagicDrawFlashStar(void) {
     s32 frame = slot->frame;
     s32 scale;
     s32 t;
-    
 
     if (frame < 1) {
         t = (frame << 12) / 1;

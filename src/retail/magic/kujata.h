@@ -10,8 +10,53 @@ typedef struct {
 } KujataRingWork;
 
 typedef struct {
-    SVECTOR verts[33][16];
+    SVECTOR rot;
+    VECTOR scale;
+    MATRIX view;
+    MATRIX rotMat;
+} KujataCrystalWork;
+
+typedef struct {
+    s32 vertexBytes;
+    u8 vertices[1]; // then the number of faces and the faces
+} KujataModelData;
+
+typedef struct {
+    VECTOR edgeA;
+    VECTOR edgeB;
+    VECTOR normal;
+} KujataNormalWork;
+
+typedef struct {
+    SVECTOR* corners[4];
+    POLY_FT4 prims[2]; // one for each page
+} KujataWaveQuad;
+
+#define KUJATA_WAVE_RINGS 32
+#define KUJATA_WAVE_SECTORS 16
+#define KUJATA_WAVE_RING_WIDTH 384
+
+// The ground as rings around the centre of the targets.
+typedef struct {
+    SVECTOR verts[KUJATA_WAVE_RINGS + 1][KUJATA_WAVE_SECTORS];
+    KujataWaveQuad quads[KUJATA_WAVE_RINGS][KUJATA_WAVE_SECTORS];
 } KujataWaveGrid;
+
+typedef struct {
+    s32 otz;
+    long p;
+    long flag;
+} KujataWaveWork;
+
+typedef struct {
+    SVECTOR center;
+    VECTOR offset;
+} KujataFloatWork;
+
+typedef struct {
+    VECTOR pos;
+    long flag;
+} KujataBodyStartWork;
 
 typedef struct {
     VECTOR scale;
@@ -115,7 +160,10 @@ extern MATRIX g_MagicView;
 extern MATRIX g_MagicIceRingBase;
 extern KujataRingWork* g_MagicRingWork;
 extern ModelRenderDesc g_MagicIceRingModel;
-extern SVECTOR* g_MagicIceRingPlaces;
+extern KujataModelData g_MagicCrystalData;
+extern KujataCrystalWork* g_MagicGatherWork;
+extern KujataCrystalWork* g_MagicCrystalWork;
+extern KujataNormalWork* g_MagicNormalWork;
 extern SpriteRenderDesc g_MagicIceRingSprite;
 extern SpriteRenderDesc g_MagicShardGlint;
 extern ModelRenderDesc g_MagicBoltFlashModel;
@@ -126,6 +174,13 @@ extern s16 g_MagicWaveFlip;
 extern s32 g_MagicWaveZ;
 extern RECT g_MagicWaveRect;
 extern KujataWaveGrid* g_MagicWaveGrid;
+extern s32 g_MagicWaveQuadPage;
+extern CVECTOR g_MagicWaveColor;
+extern KujataWaveWork* g_MagicWaveWork;
+extern KujataFloatWork* g_MagicFloatWork;
+extern CVECTOR g_MagicStageColors[3];
+extern SVECTOR g_MagicBodyStart;
+extern KujataBodyStartWork* g_MagicBodyStartWork;
 extern ModelRenderDesc g_MagicBodyModel;
 extern MATRIX g_MagicBodyMat;
 extern MATRIX* g_MagicBodyWork;
@@ -175,7 +230,34 @@ extern void* g_BattlePrim;
 
 void MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
 s32 MagicEaseZero(s32 t, s32 weight);
+void BattleWaitCdrom(void);
+void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 void MagicUpdateColorLerp(void);
+void MagicStartColorLerp(CVECTOR* target, s32 frames);
+void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
+void MagicStepKujataRamp(void);
+void MagicDrawKujataBody(void);
+void MagicSpawnKujataMeteors(void);
+void MagicGatherCrystal(void);
+void MagicDrawFlashStar(void);
+void MagicSpawnFlashStars(void);
+void MagicCalcShardBurst(void);
+void MagicDrawCrystal(void);
+void MagicSpawnIceShards(void);
+void MagicDrawIceBurst(void);
+void MagicDrawIceRing(void);
+void MagicDrawKujataWhirl(void);
+void MagicSpawnKujataPillars(void);
+void MagicSpawnKujataBoltFlashes(void);
+void MagicResetSmoke(void);
+void MagicDrawSmoke(void);
+void MagicSpawnKujataFlames(void);
+void MagicDrawKujataSphere(void);
+void MagicDrawKujataBolt(void);
+void MagicSpawnKujataBolts(void);
+void MagicDrawGroundWave(void);
+void MagicKujataWave(void);
+void MagicStartFloatOnWave(s16 actor);
 void MagicUpdateIceShard(void);
 void MagicMoveMeteorNodes(void);
 void MagicDrawMeteorNodes(void);
