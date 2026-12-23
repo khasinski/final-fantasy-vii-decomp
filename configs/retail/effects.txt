@@ -24,8 +24,8 @@ blaver braver dispatch_data flip_large launch_0 pair
 boost dispatch_data impact_battle_exact boost
 brand dispatch_data flip_large brand brand_start
 break flip_large break break_start
-brizag dispatch select
-brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_line brizag2_glint brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start
+brizag dispatch select brizag_falling brizag_falling_faces brizag_rotate brizag_draw_falling brizag_burst brizag_burst_faces brizag_ice brizag_spike brizag_spikes brizag_attack
+brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_line brizag2_glint brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin
 bushin2 dispatch_data flip_table
 carel dispatch flip_large carel carel_start
 catastro camera dispatch_data duration ease_signed model_prims script
