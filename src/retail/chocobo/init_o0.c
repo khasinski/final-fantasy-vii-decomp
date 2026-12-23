@@ -127,6 +127,7 @@ void ChocoboLoadTrackData(s32 course, s32 bg);
 void ChocoboInitModels(void* data, s32 course);
 void ChocoboInitTrackProps(void);
 
+#if !defined(RETAIL_USA)
 void ChocoboRaceInit(void) {
     u32 pad;
 
@@ -172,6 +173,9 @@ void ChocoboRaceInit(void) {
     g_ChocoboRacers[0].unk94 = 30;
     g_ChocoboPadState.unkC = 0;
 }
+#else
+void ChocoboRaceInit(void);
+#endif
 
 void ChocoboInitMusic(void) {
     g_ChocoboAkaoCmd.opcode = 0x23;
