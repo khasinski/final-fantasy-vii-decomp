@@ -18,13 +18,13 @@
     "magic_thunder": "49e533abbacb4d9d92e0ec7002d4226d3b0907eb",
     "magic_thundera": "72dc7d2212889b8b0659aef0fcb32f129e97f6f4",
     "patymenu": "3f4149d2ef509181439b4956ef43ec87f5902226",
+    "batres": "26cc2614973a7d62d8d22a0af674bc526cf2d8cb",
     "dschange": "f5bbd95d262eb5ad4f5bd436f77e70b32ba5472e",
     "magic_choco0": "b67576dc8079fb57703f29c820a79bc3c83ae752",
     "snobo": "afa0cd38a4f3535408b6ec92482023fddd9cd286",
     "snobo2": "4f7b2cad258305c12bc2a182918641c6939fe8d9",
     "submar": "d895e545fc96316b61143d1be0ca7b2929e5e838",
     "batini": "e27a5b159dd0d94a7e1f1d2cf4c62448fdc91110",
-    "batres": "26cc2614973a7d62d8d22a0af674bc526cf2d8cb",
     "chocobo": "3140ac0658e7426efde015f38c4d1cf414044916",
     "highway": "2063d6d3600b7ccd7790228a2a471acbee2c43ca",
     "jet": "a2206a6272e7de86af1e201d7a26a0638080139f",
@@ -1498,6 +1498,930 @@
         "g_Pad0KeysRepeat": "0x80062d32",
         "g_PartyLimitsPending": "0x80062f80",
         "g_PartyPortraitClut": "0x80075824"
+      }
+    },
+    "src/retail/batres/batres.c": {
+      "size": 2496,
+      "addresses": {
+        ".text": "0x801b0000",
+        "BattleActionQueueAdd": "0x800a31a0",
+        "BattleBannerSetMessage": "0x800dcfa8",
+        "BattleGetRndItemIdForSteal": "0x800b0f04",
+        "BattleGiveApToEquippedMateria": "0x800a4acc",
+        "BattleQueueEvent": "0x800a7254",
+        "BattleQueueMessage": "0x800b1060",
+        "BattleReleaseUnitReservedItems": "0x800a56b0",
+        "BattleRunFrame": "0x800a3354",
+        "BattleRunUnitScript": "0x800a6000",
+        "BattleStopAllSounds": "0x800bb944",
+        "CommitBattleResults": "0x801b09c0",
+        "GivePartyMemberExp": "0x801b0ef8",
+        "GiveSharedExp": "0x801b0d14",
+        "LearnEnemySkills": "0x801b0c74",
+        "LearnLimitBreaks": "0x801b17cc",
+        "ResetBattleResults": "0x801b0e20",
+        "Savemap": "0x8009c7f8",
+        "SysCountActiveBits": "0x80014a74",
+        "SysLoadNextModule": "0x8001455c",
+        "SysMenuInitBattleResult": "0x80022e38",
+        "SysResetObtainedMateria": "0x80025530",
+        "g_ActiveCharacters": "0x8009d960",
+        "g_BatresShared": "0x80075e2c",
+        "g_BattleData": "0x801637a0",
+        "g_BattleGameOverMusicPending": "0x80163d14",
+        "g_BattleItemList": "0x8016734c",
+        "g_BattleParams": "0x800708e8",
+        "g_BattleRewards": "0x8009d8ec",
+        "g_BattleState": "0x800f8538",
+        "g_BattleVictoryMusicPending": "0x800fa84c",
+        "g_GilRate": "0x80062ef8",
+        "g_RetailBattleWork": "0x800f5d4c",
+        "g_VSyncRenderMode": "0x80095ef0"
+      }
+    },
+    "src/retail/battle/battle_action_cut.c": {
+      "size": 472,
+      "addresses": {
+        ".text": "0x800a8424",
+        "BattleActionQueueAlloc": "0x800a2f4c",
+        "BattleEndQueueTargets": "0x800a317c",
+        "BattleQueueTargetAlloc": "0x800a2fd0",
+        "BattleRunUnitScript": "0x800a6000",
+        "g_BattleData": "0x801637a0",
+        "g_CurrentAction": "0x8006300c"
+      }
+    },
+    "src/retail/battle/battle_action_morph.c": {
+      "size": 444,
+      "addresses": {
+        ".text": "0x800a8cc8",
+        "BattleActionLoadAttack": "0x800a79cc",
+        "BattleApplyActionEffect": "0x800a8e84",
+        "g_CurrentAction": "0x8006300c",
+        "g_RetailBattleWork": "0x800f5d4c"
+      }
+    },
+    "src/retail/battle/battle_action_type.c": {
+      "size": 1548,
+      "addresses": {
+        ".rodata": "0x800a0290",
+        ".text": "0x800a73c0",
+        "BattleCanChangeRow": "0x800b12dc",
+        "BattlePickRandomThrowItem": "0x800a5990",
+        "BattleQueueEvent": "0x800a7254",
+        "BattleQueueMessage": "0x800b1060",
+        "BattleRemoveUnitReservedItem": "0x800a55f4",
+        "BattleSelectTargets": "0x800af9c8",
+        "Savemap": "0x8009c7f8",
+        "SysSetEngineErrorCode": "0x800155c0",
+        "g_ActiveCharacters": "0x8009d960",
+        "g_BattleData": "0x801637a0",
+        "g_BattleState": "0x800f8538",
+        "g_CurrentAction": "0x8006300c",
+        "g_RetailBattleWork": "0x800f5d4c",
+        "g_WeaponTable": "0x800739cc"
+      }
+    },
+    "src/retail/battle/battle_anim.c": {
+      "size": 22452,
+      "addresses": {
+        ".rodata": "0x800a0888",
+        ".text": "0x800c7c4c",
+        "AkaoExec": "0x8002dad4",
+        "BattleApplyDelayedActionTick": "0x800d061c",
+        "BattleApplyDelayedFlagTick": "0x800d0578",
+        "BattleApplyGatedDelayedTick": "0x800d06b8",
+        "BattleApplyToggleFlag": "0x800cdda4",
+        "BattleBoneSetParentMatrix": "0x800bb67c",
+        "BattleClearEffectAndFlag": "0x800cd82c",
+        "BattleDeathBreakApartTick": "0x800c3950",
+        "BattleDetachedRegister": "0x800bc04c",
+        "BattleDispatchModelLoadImage": "0x800d1110",
+        "BattleDispatchModelRunMagic": "0x800d0c80",
+        "BattleDispatchModelRunScript": "0x800d0b4c",
+        "BattleEffectRegister": "0x800bbeac",
+        "BattleEffectScriptTick": "0x800ce384",
+        "BattleEnemyInitModelWithSettings": "0x800b54b8",
+        "BattleEntityGetCenter": "0x800d54ec",
+        "BattleFadeToBlackTick": "0x800c494c",
+        "BattleFadeToGreyTick": "0x800cdfc4",
+        "BattleFindTargetIndex": "0x800b888c",
+        "BattleFixedPointRampRepeatTick": "0x800d0760",
+        "BattleFixedPointRampSpawnChildEffects": "0x800ce7e0",
+        "BattleGetMessageDuration": "0x800c60f4",
+        "BattleInitModelMoveEffect": "0x800cf8c0",
+        "BattleLoadPlayerModel": "0x800b5c1c",
+        "BattleLoadPlayerTexture": "0x800b5e64",
+        "BattleModelBounceTick": "0x800cfe60",
+        "BattleModelCurveMoveTick": "0x800cfcb0",
+        "BattleModelRestoreVelocity": "0x800cd798",
+        "BattleModelSettleTick": "0x800d01c0",
+        "BattleMovementRegister": "0x800bbf7c",
+        "BattlePlaceModelInFront": "0x800cd5e4",
+        "BattlePlaySoundAtActor": "0x800bba84",
+        "BattlePlayerInitModelWithSettings": "0x800b4e30",
+        "BattleQueue1CameraInit": "0x800bb684",
+        "BattleReadUnitAnimFrame": "0x800cd400",
+        "BattleReapplyEffectFromState": "0x800ce21c",
+        "BattleResetModelScale": "0x800ce058",
+        "BattleResetSlot2Volume": "0x800bb90c",
+        "BattleResetUnitAnimScript": "0x800cdd44",
+        "BattleShakeModelAltYTick": "0x800cf3cc",
+        "BattleShakeModelXZTick": "0x800cf4a8",
+        "BattleShakeModelYTick": "0x800cf2f0",
+        "BattleSpawnActorRampEffect": "0x800d58d0",
+        "BattleSpawnBlinkEffect": "0x800d61ac",
+        "BattleSpawnDelayedSparkle": "0x800d415c",
+        "BattleSpawnEffectByType": "0x800ce0c8",
+        "BattleSpawnGlobalRampEffect": "0x800d5a68",
+        "BattleSpawnPartEffectTick": "0x800cdde8",
+        "BattleSpawnPartFlickerEffect": "0x800d3e8c",
+        "BattleSpawnSpriteEffect": "0x800d7a88",
+        "BattleSpawnSpriteEffectAtSubModel": "0x800d7b1c",
+        "BattleSpawnSpriteEffectAtSubModel2": "0x800d7ba4",
+        "BattleStartModelApproach": "0x800cd860",
+        "BattleSyncModelPositionTick": "0x800cf5bc",
+        "BattleUnitAnimScriptReadU16": "0x800cd558",
+        "MAGIC_EffectStep0": "0x801b00b0",
+        "MAGIC_EffectStep1": "0x801b00d0",
+        "MAGIC_EffectStep2": "0x801b00f0",
+        "MAGIC_EffectStep3": "0x801b0110",
+        "MAGIC_EffectStep4": "0x801b0130",
+        "MAGIC_EffectStep5": "0x801b0150",
+        "MAGIC_EffectStep6": "0x801b0170",
+        "SysCdromStartLoadLzs": "0x80033eac",
+        "SysGetPartyPlayerStructureAddressByPartyId": "0x800257e0",
+        "g_AkaoCmd": "0x8009a118",
+        "g_BattleActingSlot": "0x80159260",
+        "g_BattleActionQueue": "0x8016392c",
+        "g_BattleActorStates": "0x80151394",
+        "g_BattleAppearScript": "0x800eeae4",
+        "g_BattleCameraHeld": "0x80159270",
+        "g_BattleCameraPlacement": "0x80163cd0",
+        "g_BattleCastPillarScript": "0x800eeb0c",
+        "g_BattleCdromBusy": "0x80151a70",
+        "g_BattleCoveredActor": "0x800fb174",
+        "g_BattleCurrentTargetMask": "0x80151908",
+        "g_BattleData": "0x801637a0",
+        "g_BattleDetachedSlots": "0x80162384",
+        "g_BattleEffectCount": "0x80162214",
+        "g_BattleEffectSlots": "0x80162b0c",
+        "g_BattleEffectToggles": "0x801670fc",
+        "g_BattleEffectWaitScript": "0x800eeb30",
+        "g_BattleEnemyMappings": "0x800f7f9c",
+        "g_BattleEnemyMarkerHidden": "0x80162238",
+        "g_BattleEnemyMarkerHiddenOnce": "0x80151958",
+        "g_BattleEnemyModelFiles": "0x800f7f88",
+        "g_BattleEscapeSoundPlayed": "0x800eeb38",
+        "g_BattleGunMuzzleDepths": "0x800eea94",
+        "g_BattleHitActor": "0x800fa868",
+        "g_BattleHomePositions": "0x80163e14",
+        "g_BattleHurtScript": "0x800eeab4",
+        "g_BattleHurtTurnScript": "0x800eeacc",
+        "g_BattleIdleAnimIds": "0x80163918",
+        "g_BattleIdleScript": "0x800eeae0",
+        "g_BattleImpactNoDamage": "0x800f8e84",
+        "g_BattleKeepTargetFacing": "0x80162224",
+        "g_BattleKilledScript": "0x800eeac4",
+        "g_BattleKilledTargetMask": "0x80161f7c",
+        "g_BattleLastHitActor": "0x800fab54",
+        "g_BattleMagicScript": "0x800eeaec",
+        "g_BattleMenuLocked": "0x800fb170",
+        "g_BattleModelFadeFrames": "0x800f8508",
+        "g_BattleModelFiles": "0x800f8518",
+        "g_BattleModels": "0x80151a78",
+        "g_BattleMoveDelay": "0x801670ec",
+        "g_BattleMovementSlots": "0x80162240",
+        "g_BattleMultiTarget": "0x80103384",
+        "g_BattleNoAnimScript": "0x800eeadc",
+        "g_BattleOpeningCamera": "0x801640c4",
+        "g_BattlePlayerModelData": "0x80103394",
+        "g_BattleQueue1Index": "0x80159274",
+        "g_BattleRandomAnimStart": "0x800fb16c",
+        "g_BattleRenderCounter": "0x80151888",
+        "g_BattleSequenceImpact": "0x800f850c",
+        "g_BattleSetupType": "0x800fa864",
+        "g_BattleSkillPillarScript": "0x800eeb24",
+        "g_BattleStageBones": "0x800f82ec",
+        "g_BattleStepBackScript": "0x800eeb00",
+        "g_BattleStepUpScript": "0x800eeaf4",
+        "g_BattleSummonPillarScript": "0x800eeb18",
+        "g_BattleTargetActor": "0x800f9b7c",
+        "g_BattleTargetEffects": "0x800f9b80",
+        "g_BattleTransformFiles": "0x800eea5c",
+        "g_BattleUnitCluts": "0x800f8dc8",
+        "g_BattleWeaponModels": "0x800fa86c",
+        "ratan2": "0x8003cb18",
+        "rcos": "0x80039a3c",
+        "rsin": "0x80039970"
+      }
+    },
+    "src/retail/battle/battle_camera.c": {
+      "size": 19560,
+      "addresses": {
+        ".rodata": "0x800a0674",
+        ".text": "0x800bc72c",
+        "BattleAddScreenFlash": "0x800c4fc8",
+        "BattleApplyToggleFlag": "0x800cdda4",
+        "BattleCameraRegister": "0x800bc11c",
+        "BattleCameraUpdate": "0x800bc630",
+        "BattleEntityGetCenter": "0x800d54ec",
+        "BattleGetPartPosition": "0x800d3994",
+        "BattlePlaySoundAtActor": "0x800bba84",
+        "Savemap": "0x8009c7f8",
+        "SquareRoot0": "0x80039e58",
+        "g_BattleActingSlot": "0x80159260",
+        "g_BattleActorStates": "0x80151394",
+        "g_BattleActorsReady": "0x800f7f78",
+        "g_BattleCameraCursor": "0x800f84f4",
+        "g_BattleCameraFile": "0x801a0000",
+        "g_BattleCameraFocusSlot": "0x80162080",
+        "g_BattleCameraHeld": "0x80159270",
+        "g_BattleCameraPlacement": "0x80163cd0",
+        "g_BattleCameraPos": "0x80158e94",
+        "g_BattleCameraPosStates": "0x801519d8",
+        "g_BattleCameraReturning": "0x80103374",
+        "g_BattleCameraSlots": "0x800f806c",
+        "g_BattleCameraTarget": "0x8010337c",
+        "g_BattleCameraTargetOnGround": "0x800f4c94",
+        "g_BattleCameraTargetStates": "0x80151a38",
+        "g_BattleCameraVariant": "0x800f8510",
+        "g_BattleCurrentTargetMask": "0x80151908",
+        "g_BattleData": "0x801637a0",
+        "g_BattleEffectToggles": "0x801670fc",
+        "g_BattleIdleCameraScript": "0x800ea1a8",
+        "g_BattleIdleTargetScript": "0x800ea1ac",
+        "g_BattleMenuLocked": "0x800fb170",
+        "g_BattleMenuModalWidgetId": "0x800f3a2a",
+        "g_BattleModels": "0x80151a78",
+        "g_BattleOpeningCamera": "0x801640c4",
+        "g_BattleOpeningCameraScripts": "0x800e9e70",
+        "g_BattleOpeningTargetScripts": "0x800ea00c",
+        "g_BattlePrim": "0x80163e08",
+        "g_BattleTargetSlots": "0x80151984",
+        "g_BattleVictoryHandled": "0x800f8068",
+        "ratan2": "0x8003cb18",
+        "rcos": "0x80039a3c",
+        "rsin": "0x80039970"
+      }
+    },
+    "src/retail/battle/battle_damage.c": {
+      "size": 3604,
+      "addresses": {
+        ".rodata": "0x800a04b0",
+        ".text": "0x800ad420",
+        "BattleAddPendingAbsorb": "0x800ad324",
+        "BattleApplyActionEffect": "0x800a8e84",
+        "BattleApplyStatMult": "0x800b1218",
+        "SysCountActiveBits": "0x80014a74",
+        "SysGetRandomByteFromTable": "0x80014b8c",
+        "SysGetRandomByteRange": "0x80014bc4",
+        "SysIncSeedForRandom": "0x80014b70",
+        "g_BattleData": "0x801637a0",
+        "g_BattleDmgFormulaJmpTbl": "0x800e7c10",
+        "g_BattleFormulaModifierFlagsTable": "0x800e7c00",
+        "g_BattleHitFormulaJmpTbl": "0x800a04e0",
+        "g_BattleHitFormulaOffs": "0x800f4af0",
+        "g_BattleHitFormulaOpcodeStream": "0x800e7be0",
+        "g_BattleState": "0x800f8538",
+        "g_BattleWork": "0x800f5d4c",
+        "g_CurrentAction": "0x8006300c"
+      }
+    },
+    "src/retail/battle/battle_dialog.c": {
+      "size": 864,
+      "addresses": {
+        ".text": "0x800a4844",
+        "BattleHandicapApply": "0x800e610c",
+        "BattleMenuWidgetOpen": "0x800d9e20",
+        "BattleQueue1Execute": "0x800b6d6c",
+        "BattleQueueEvent": "0x800a7254",
+        "BattleRunFrame": "0x800a3354",
+        "SysGiveApToEquippedMateria": "0x80017288",
+        "g_BattleDialogAnswer": "0x800f3b80",
+        "g_BattleMenuLocked": "0x800fb170",
+        "g_BattleMenuModalWidgetId": "0x800f3a2a",
+        "g_BattleModels": "0x80151a78",
+        "g_BattlePhase": "0x80163e10",
+        "g_BattleState": "0x800f8538",
+        "g_BattleWaitFlags": "0x800f9f38"
+      }
+    },
+    "src/retail/battle/battle_frame_events.c": {
+      "size": 3412,
+      "addresses": {
+        ".text": "0x800a64a0",
+        "BattleAddMessageToStringBuffer": "0x800a5eb0",
+        "BattleAddStringToDisplay": "0x800b0ffc",
+        "BattleAddUnitReservedItem": "0x800a5660",
+        "BattleEnableEnemySkill": "0x800a555c",
+        "BattleEnableLimitToPlayerWithoutSpeed": "0x800a4f14",
+        "BattleGetAttackCommandId": "0x800a4ca8",
+        "BattleQueueEffect": "0x800b10f0",
+        "BattleQueueEvent": "0x800a7254",
+        "BattleQueueImmediateAction": "0x800a3e98",
+        "BattleQueuePendingAction": "0x800a4350",
+        "BattleReleaseUnitReservedItems": "0x800a56b0",
+        "BattleSetOrGetBacklogState": "0x800a37f8",
+        "BattleTurnOrderAdd": "0x800a4d2c",
+        "BattleTurnOrderRemove": "0x800a4d88",
+        "BattleUnitCalcSpeed": "0x800ae954",
+        "BattleUnitGetManipulatorSlot": "0x800a44d8",
+        "Savemap": "0x8009c7f8",
+        "SysGetKernBattleTextPtr": "0x80015210",
+        "g_ActiveCharacters": "0x8009d960",
+        "g_AttackTable": "0x800709f0",
+        "g_BattleData": "0x801637a0",
+        "g_BattleItemList": "0x8016734c",
+        "g_BattleItemListDirty": "0x80167109",
+        "g_BattlePartyScriptOverride": "0x800e7a6c",
+        "g_BattleState": "0x800f8538",
+        "g_RetailBattleWork": "0x800f5d4c",
+        "g_StatusBitTable": "0x800a04d0"
+      }
+    },
+    "src/retail/battle/battle_hit.c": {
+      "size": 692,
+      "addresses": {
+        ".text": "0x800d7a88",
+        "BattleDetachedRegister": "0x800bc04c",
+        "BattleSpriteEffectTick": "0x800d7888",
+        "g_BattleDetachedSlots": "0x80162384",
+        "g_BattleModels": "0x80151a78"
+      }
+    },
+    "src/retail/battle/battle_manipulate.c": {
+      "size": 772,
+      "addresses": {
+        ".text": "0x800b0910",
+        "BattleAddStringToDisplay": "0x800b0ffc",
+        "BattleApplyStatMult": "0x800b1218",
+        "SysGetRandomByteRange": "0x80014bc4",
+        "g_BattleState": "0x800f8538",
+        "g_CurrentAction": "0x8006300c",
+        "g_RetailBattleWork": "0x800f5d4c"
+      }
+    },
+    "src/retail/battle/battle_menu.c": {
+      "size": 33492,
+      "addresses": {
+        ".rodata": "0x800a0dd4",
+        ".text": "0x800d93f8",
+        "AddPrim": "0x80046690",
+        "BattleAnswerDialog": "0x800a4844",
+        "BattleArenaPromptAnswerWidth": "0x800e6834",
+        "BattleCaitSithSlotsGetState": "0x800e4be0",
+        "BattleCaitSithSlotsReset": "0x800e4b9c",
+        "BattleCaitSithSlotsStoreResult": "0x800e536c",
+        "BattleDrawEnemyMarker": "0x800c2864",
+        "BattleHandicapIsReelStopped": "0x800e5950",
+        "BattleHandicapLoadReel": "0x800e58e0",
+        "BattleHandicapResetInput": "0x800e58c4",
+        "BattleMenuDrawArenaPrompt": "0x800e685c",
+        "BattleMenuDrawCaitSithSlots": "0x800e4c1c",
+        "BattleMenuDrawCoin": "0x800e4194",
+        "BattleMenuDrawCommands": "0x800e2c80",
+        "BattleMenuDrawEnemySkills": "0x800e3fc8",
+        "BattleMenuDrawHandicap": "0x800e598c",
+        "BattleMenuDrawItems": "0x800e309c",
+        "BattleMenuDrawLimits": "0x800e33b4",
+        "BattleMenuDrawMagic": "0x800e3b78",
+        "BattleMenuDrawManipulate": "0x800e4a78",
+        "BattleMenuDrawStatus": "0x800e20ac",
+        "BattleMenuDrawSummons": "0x800e3e24",
+        "BattleMenuDrawTargetStatus": "0x800e43a8",
+        "BattleMenuDrawTifaSlots": "0x800e5544",
+        "BattleMenuInitTarget": "0x800e6ba8",
+        "BattleMenuSetTargetMask": "0x800e68c8",
+        "BattleMenuUpdateHpMpBars": "0x800e1c54",
+        "BattleMenuUpdateTarget": "0x800e7184",
+        "BattlePlayMenuSound": "0x800bb9b8",
+        "BattlePlaySoundSlot3": "0x800bb9fc",
+        "BattleQueuePendingAction": "0x800a4350",
+        "BattleRefreshMenu": "0x800a4f60",
+        "BattleTifaSlotsGetState": "0x800e5500",
+        "BattleTifaSlotsReset": "0x800e53dc",
+        "BattleTifaSlotsStoreResult": "0x800e5828",
+        "BattleTurnOrderGetFirst": "0x800a4e00",
+        "BattleTurnOrderPass": "0x800a4e40",
+        "GetClut": "0x80046530",
+        "GetTPage": "0x80046468",
+        "Savemap": "0x8009c7f8",
+        "SetDefDrawEnv": "0x80043738",
+        "SetDrawEnv": "0x800449bc",
+        "SetDrawMode": "0x80044964",
+        "SetPolyG4": "0x8004680c",
+        "SetSemiTrans": "0x80046744",
+        "SetShadeTex": "0x8004676c",
+        "SetSprt": "0x8004685c",
+        "SetSprt16": "0x80046848",
+        "SetSprt8": "0x80046834",
+        "SetTile": "0x800468ac",
+        "SysGetSingleStringWidth": "0x80026bc8",
+        "SysKernGetConditionSubmenu": "0x80014cd8",
+        "SysKernGetString": "0x80015264",
+        "SysMenuDrawString": "0x80026f9c",
+        "SysMenuDrawWindow": "0x8001e05c",
+        "SysMenuHandleButtons": "0x80026500",
+        "SysMenuSetCursorMovement": "0x800264a0",
+        "SysMenuSetDrawMode": "0x80026a8c",
+        "SysMenuSetOtag": "0x80026a58",
+        "SysMenuSetPoly": "0x80026a18",
+        "SysMenuSetWindowRect": "0x8001de28",
+        "g_ActiveCharacters": "0x8009d960",
+        "g_BattleActionNameCommand": "0x800f3150",
+        "g_BattleActionNameId": "0x800f3154",
+        "g_BattleActionNamePending": "0x800f314c",
+        "g_BattleAmountDivisors": "0x800f3138",
+        "g_BattleAmountText": "0x800f576c",
+        "g_BattleBannerActive": "0x800f1e63",
+        "g_BattleBannerMessageId": "0x800f1e64",
+        "g_BattleBannerSpriteCursor": "0x80167c14",
+        "g_BattleBannerTexWindows": "0x800fa808",
+        "g_BattleBannerText": "0x800f5768",
+        "g_BattleCharIdToCharId": "0x800490cc",
+        "g_BattleCoinAmount": "0x801519d4",
+        "g_BattleCommandWindowWidths": "0x800f3178",
+        "g_BattleCursorMemory": "0x800f5960",
+        "g_BattleData": "0x801637a0",
+        "g_BattleEmptyText": "0x800f3158",
+        "g_BattleGilText": "0x80049270",
+        "g_BattleHandCursorPos": "0x800f3a2c",
+        "g_BattleItemList": "0x8016734c",
+        "g_BattleItemListDirty": "0x80167109",
+        "g_BattleItemMenuRowCount": "0x80167108",
+        "g_BattleLimitCount": "0x80162b04",
+        "g_BattleLimitCursorHidden": "0x80151a74",
+        "g_BattleLimitWindowHeights": "0x800f317c",
+        "g_BattleManipulateAttacks": "0x8016710c",
+        "g_BattleManipulatedEnemy": "0x80158e90",
+        "g_BattleMenuActionId": "0x800f3a32",
+        "g_BattleMenuBusy": "0x800f3136",
+        "g_BattleMenuCommandId": "0x800f3a30",
+        "g_BattleMenuCursorAction": "0x800f3a31",
+        "g_BattleMenuDbIndex": "0x800f19a8",
+        "g_BattleMenuFrameCount": "0x800f19ac",
+        "g_BattleMenuFrames": "0x800f1e68",
+        "g_BattleMenuInputLocked": "0x800f9b78",
+        "g_BattleMenuLimitReadyMask": "0x800f19a0",
+        "g_BattleMenuLimitSlot": "0x800f3a35",
+        "g_BattleMenuListIndex": "0x800fb168",
+        "g_BattleMenuLocked": "0x800fb170",
+        "g_BattleMenuModalWidgetId": "0x800f3a2a",
+        "g_BattleMenuOpenSoundPlayed": "0x800f9910",
+        "g_BattleMenuPartySlot": "0x800f3a34",
+        "g_BattleMenuResetPending": "0x800f3124",
+        "g_BattleMenuTables": "0x800f9248",
+        "g_BattleMenuTargetFlags": "0x800f3a36",
+        "g_BattleMenuWidgetInit": "0x800f2fa0",
+        "g_BattleMenuWidgetUpdate": "0x800f3020",
+        "g_BattleModels": "0x80151a78",
+        "g_BattlePauseText": "0x800f315c",
+        "g_BattlePaused": "0x80062d4c",
+        "g_BattlePrevLimitReadyMask": "0x800f3164",
+        "g_BattlePrim": "0x80163e08",
+        "g_BattleScreenFadeActive": "0x80162b08",
+        "g_BattleScreenFadeB": "0x801670f0",
+        "g_BattleScreenFadeG": "0x801670f4",
+        "g_BattleScreenFadeR": "0x80167104",
+        "g_BattleTargetCursorUnit": "0x800f3a3d",
+        "g_BattleTargetInvalid": "0x800f3122",
+        "g_BattleTargetMask": "0x8015188c",
+        "g_BattleTargetMaskType": "0x800f3a39",
+        "g_BattleTargetMode": "0x800f3a3a",
+        "g_BattleTargetReturnWidget": "0x800f3a28",
+        "g_BattleTargetStatusKind": "0x80162220",
+        "g_BattleTargetUnit": "0x800f3a3b",
+        "g_BattleTargetZone": "0x8015182c",
+        "g_BattleWidgetDrawEnv": "0x800f596c",
+        "g_BattleWidgetLayer": "0x800f57bc",
+        "g_BattleWidgetState": "0x800f52e0",
+        "g_CurrentOT": "0x80062fb8",
+        "g_FontWidths": "0x800708ec",
+        "g_HandicapFlag": "0x8016378c",
+        "g_HandicapReelSeed": "0x80163794",
+        "g_HandicapRound": "0x80163798",
+        "g_HandicapState": "0x800f5968",
+        "g_MenuColors": "0x80049104",
+        "g_MenuDrawModePerString": "0x80062db1",
+        "g_MenuPolyBuffers": "0x8007808c",
+        "g_Pad0Keys": "0x80062d2c",
+        "g_Pad0KeysPressed": "0x80062d30",
+        "g_Pad0KeysRepeat": "0x80062d32",
+        "g_PolyPtr": "0x80062f08",
+        "g_SavemapBusy": "0x80062d4d",
+        "g_TargetCursorDrEnvs": "0x800f54b0",
+        "g_TargetCursorDrawEnvs": "0x800f56b0",
+        "g_TargetCursorDrawn": "0x800f3130",
+        "g_TargetCursorErase": "0x800f3134",
+        "g_TargetCursorIcon": "0x800fb178",
+        "g_TargetCursorRestoreDrEnvs": "0x800f5630",
+        "g_TargetCursorRestoreSprts": "0x800f53c8",
+        "g_TargetCursorSaveDrEnvs": "0x800f5530",
+        "g_TargetCursorSaveSprts": "0x800f5328",
+        "g_TargetCursorSaveWrapDrEnvs": "0x800f55b0",
+        "g_TargetCursorSavedX": "0x800fb180",
+        "g_TargetCursorSavedY": "0x800fb184",
+        "g_TargetCursorSprts": "0x800f5300",
+        "g_TargetCursorTiles": "0x800f53f0",
+        "g_WCommandFirstActionId": "0x800f3162",
+        "g_WCommandFirstListIndex": "0x800f57c0",
+        "g_WCommandFirstTargetMask": "0x800f57c8",
+        "g_WCommandFirstTargetMode": "0x800f57c4",
+        "g_WCommandFirstTargetUnit": "0x800f57cc",
+        "g_WCommandFirstTargetZone": "0x800f57d0",
+        "g_WCommandStep": "0x800f3a38",
+        "g_dbIndex": "0x800f84fc",
+        "g_modelScreenPos": "0x80151890"
+      }
+    },
+    "src/retail/battle/battle_music.c": {
+      "size": 152,
+      "addresses": {
+        ".text": "0x800bb804",
+        "BattleCdromReadChain": "0x800b7fb4",
+        "BattlePlayLoadedMusic": "0x800bb89c",
+        "SystemLoadFileBySector": "0x80033e6c",
+        "g_BattleData": "0x801637a0",
+        "g_BattleGameOverMusicPending": "0x80163d14",
+        "g_BattleVictoryMusicPending": "0x800fa84c"
+      }
+    },
+    "src/retail/battle/battle_popup.c": {
+      "size": 11220,
+      "addresses": {
+        ".text": "0x800c3578",
+        "BattleBannerSetMessage": "0x800dcfa8",
+        "BattleCdromReadChain": "0x800b7fb4",
+        "BattleDeathFadeStep": "0x800c33f0",
+        "BattleDetachedRegister": "0x800bc04c",
+        "BattleEnemyInitModelWithSettings": "0x800b54b8",
+        "BattleExecuteUnitAnimScript": "0x800c7c4c",
+        "BattleGetRndU16": "0x800b2f50",
+        "BattleModelResetPose": "0x800b5aac",
+        "BattleModelSetSemiTransparent": "0x800b5fe8",
+        "BattlePlayDeathSound": "0x800c2fd4",
+        "BattlePlaySoundCentered": "0x800bba40",
+        "BattlePlayerInitModelWithSettings": "0x800b4e30",
+        "BattleRestorePlayerAnimScriptsPtr": "0x800d09d0",
+        "BattleUpdateEnemyAnim": "0x800b8fcc",
+        "BattleUpdateMatrixWithSelfAndParentAndSetToGte": "0x800baf34",
+        "GetClut": "0x80046530",
+        "RotMatrixYXZ": "0x8003c118",
+        "RotTransPers": "0x8003bad8",
+        "RotTransPers4": "0x8003bb98",
+        "Savemap": "0x8009c7f8",
+        "SetDispMask": "0x80043c38",
+        "SetDrawMode": "0x80044964",
+        "SetLineG2": "0x800468d4",
+        "SetPolyF4": "0x800467e4",
+        "SetPolyFT4": "0x800467f8",
+        "SetPolyG4": "0x8004680c",
+        "SetSemiTrans": "0x80046744",
+        "SysGetPartyPlayerStructureAddressByPartyId": "0x800257e0",
+        "g_BattleActingSlot": "0x80159260",
+        "g_BattleActorStates": "0x80151394",
+        "g_BattleBandFadeIn": "0x800ea274",
+        "g_BattleBandFadeOut": "0x800ea26c",
+        "g_BattleBandSolid": "0x800ea270",
+        "g_BattleBreakApartSteps": "0x800ea250",
+        "g_BattleCdromBusy": "0x80151a70",
+        "g_BattleData": "0x801637a0",
+        "g_BattleDetachedCursor": "0x80159268",
+        "g_BattleDetachedSlots": "0x80162384",
+        "g_BattleEffectCursor": "0x80151830",
+        "g_BattleEffectSlots": "0x80162b0c",
+        "g_BattleMessageQueue": "0x800f9f3c",
+        "g_BattleModelFiles": "0x800f8518",
+        "g_BattleModels": "0x80151a78",
+        "g_BattleMovementCursor": "0x80159264",
+        "g_BattleMovementSlots": "0x80162240",
+        "g_BattlePlayerModelFiles": "0x800fab58",
+        "g_BattlePrim": "0x80163e08",
+        "g_BattleRainDropEnds": "0x800ea298",
+        "g_BattleRainSplashCorners": "0x800ea278",
+        "g_BattleScreenFadeActive": "0x80162b08",
+        "g_BattleScreenFadeB": "0x801670f0",
+        "g_BattleScreenFadeG": "0x801670f4",
+        "g_BattleScreenFadeR": "0x80167104",
+        "g_BattleStage": "0x80159278",
+        "g_BattleWaitFlags": "0x800f9f38",
+        "g_BattleWorldView": "0x800fa7d0",
+        "g_cDb": "0x80151954"
+      }
+    },
+    "src/retail/battle/battle_queue_pos.c": {
+      "size": 212,
+      "addresses": {
+        ".text": "0x800a2efc",
+        "SysSetEngineErrorCode": "0x800155c0",
+        "g_BattleActionQueue": "0x8016392c",
+        "g_BattleActionQueueIndex": "0x800f3ad8",
+        "g_BattleActionQueueTargIndex": "0x800f3adc",
+        "g_BattleSavedActionQueueIndex": "0x800f3ae4",
+        "g_BattleSavedActionQueueTargIndex": "0x800f3ae8"
+      }
+    },
+    "src/retail/battle/battle_scene.c": {
+      "size": 5104,
+      "addresses": {
+        ".text": "0x800b33a4",
+        "BattleBoneSetParentMatrix": "0x800bb67c",
+        "BattleCallbacksReset": "0x800bc1e0",
+        "BattleCdromReadChain": "0x800b7fb4",
+        "BattleEnemyModelsUpdateBonesPosClut": "0x800b588c",
+        "BattleExecuteUnitAnimScript": "0x800c7c4c",
+        "BattleInitDisplay": "0x800d91dc",
+        "BattleInitModelsAnimAndColor": "0x800b6b98",
+        "BattleInitRain": "0x800c57b0",
+        "BattleLoadEnemyModel": "0x800b5cd4",
+        "BattleLoadEnemyTexture": "0x800b5d38",
+        "BattleLoadPlayerModel": "0x800b5c1c",
+        "BattleLoadPlayerTexture": "0x800b5e64",
+        "BattleLoadStageTexture": "0x800bb4f8",
+        "BattleMenuInit": "0x800e15ec",
+        "BattleMenuWidgetOpen": "0x800d9e20",
+        "BattleModelResetPose": "0x800b5aac",
+        "BattleParseEnemyModels": "0x800b5138",
+        "BattlePlaySavemapDoneSound": "0x800d8b2c",
+        "BattlePlayerModelsUpdateBonesPos": "0x800b4794",
+        "BattleQueue1CameraInit": "0x800bb684",
+        "BattleResetMessages": "0x800c5bec",
+        "BattleSelectPlayerModelFiles": "0x800c5e94",
+        "BattleSetLoadTimToVram": "0x800d2980",
+        "BattleSetVsyncMode": "0x800d8a78",
+        "BattleUpdateRender": "0x800b7fdc",
+        "DrawSync": "0x80043cd4",
+        "SysCdromLoadLzs": "0x80033ff8",
+        "SysCdromStartLoadLzs": "0x80033eac",
+        "SysMemCopy": "0x8001c3e8",
+        "g_BattleActingSlot": "0x80159260",
+        "g_BattleActionQueue": "0x8016392c",
+        "g_BattleActorStates": "0x80151394",
+        "g_BattleActorsReady": "0x800f7f78",
+        "g_BattleBackgroundB": "0x800fa0c8",
+        "g_BattleBackgroundG": "0x800fa804",
+        "g_BattleBackgroundR": "0x800fa834",
+        "g_BattleCameraFiles": "0x800e7d64",
+        "g_BattleCameraPlacement": "0x80163cd0",
+        "g_BattleCameraReturning": "0x80103374",
+        "g_BattleCameraVariant": "0x800f8510",
+        "g_BattleCdromBusy": "0x80151a70",
+        "g_BattleData": "0x801637a0",
+        "g_BattleEndMode1Handled": "0x800f9f2c",
+        "g_BattleEndMode8Handled": "0x800f9f30",
+        "g_BattleEnemyFiles": "0x800e8064",
+        "g_BattleEnemyMarkerHidden": "0x80162238",
+        "g_BattleEnemyMarkerHiddenOnce": "0x80151958",
+        "g_BattleEnemyModelData": "0x80130394",
+        "g_BattleEnemyModelFiles": "0x800f7f88",
+        "g_BattleFrogModel": "0x800ea520",
+        "g_BattleGameOverMusicStarted": "0x8015926c",
+        "g_BattleGraphReset": "0x800f9f28",
+        "g_BattleHitActor": "0x800fa868",
+        "g_BattleIndexedImpactCount": "0x80163ccc",
+        "g_BattleLimitReadyMaskCopy": "0x80151834",
+        "g_BattleLoadStep": "0x801670f8",
+        "g_BattleLoadVsyncMode": "0x80162228",
+        "g_BattleMenuLocked": "0x800fb170",
+        "g_BattleModelFadeFrames": "0x800f8508",
+        "g_BattleModelFiles": "0x800f8518",
+        "g_BattleModels": "0x80151a78",
+        "g_BattleMoveDelay": "0x801670ec",
+        "g_BattleOpeningCamera": "0x801640c4",
+        "g_BattleParams": "0x800708e8",
+        "g_BattlePartyPositions": "0x800e8e98",
+        "g_BattlePartyRotations": "0x800e8fa8",
+        "g_BattlePartyShownStatusMasks": "0x800fa0bc",
+        "g_BattlePhase": "0x80163e10",
+        "g_BattlePlayerFiles": "0x800e807c",
+        "g_BattlePlayerModelData": "0x80103394",
+        "g_BattlePlayerModelFiles": "0x800fab58",
+        "g_BattleProjection": "0x80162218",
+        "g_BattleQueue1Index": "0x80159274",
+        "g_BattleScreenFadeActive": "0x80162b08",
+        "g_BattleSetupType": "0x800fa864",
+        "g_BattleSkipScreenClear": "0x80162234",
+        "g_BattleStage": "0x80159278",
+        "g_BattleStageBones": "0x800f82ec",
+        "g_BattleStageFade": "0x800f5d08",
+        "g_BattleStageFarColor": "0x800f5d04",
+        "g_BattleStageFiles": "0x800e7dac",
+        "g_BattleStageHideFlags": "0x800f8514",
+        "g_BattleStageTimers": "0x80163cd8",
+        "g_BattleStartTimer": "0x80163790",
+        "g_BattleVictoryHandled": "0x800f8068",
+        "g_BattleWorldView": "0x800fa7d0",
+        "g_VSyncRenderMode": "0x80095ef0"
+      }
+    },
+    "src/retail/battle/battle_status.c": {
+      "size": 144,
+      "addresses": {
+        ".text": "0x800aeb80",
+        "BattleInitUnitAction": "0x800b108c",
+        "BattleStatusBitToTimerIndex": "0x800af834",
+        "BattleUnitCalcSpeed": "0x800ae954",
+        "g_RetailBattleWork": "0x800f5d4c"
+      }
+    },
+    "src/retail/battle/battle_status_pose.c": {
+      "size": 200,
+      "addresses": {
+        ".text": "0x800af594",
+        "BattleClearFocusedActor": "0x800a23bc",
+        "BattleInitUnitAction": "0x800b108c",
+        "BattleQueueEvent": "0x800a7254",
+        "g_RetailBattleWork": "0x800f5d4c"
+      }
+    },
+    "src/retail/battle/battle_summon.c": {
+      "size": 480,
+      "addresses": {
+        ".text": "0x800c62f4",
+        "BattleEffectRegister": "0x800bbeac",
+        "BattleSummonTick": "0x800c679c",
+        "SetFarColor": "0x8003b598",
+        "g_BattleModels": "0x80151a78",
+        "g_BattleTintedCluts": "0x80158ea0",
+        "g_BattleUnitCluts": "0x800f8e88"
+      }
+    },
+    "src/retail/battle/battle_sys.c": {
+      "size": 2548,
+      "addresses": {
+        ".text": "0x800d8a04",
+        "AddPrim": "0x80046690",
+        "AkaoExec": "0x8002dad4",
+        "BattleMenuDrawActiveWidgets": "0x800ddea4",
+        "BattleMenuResetPrimBuffer": "0x800dbf68",
+        "BattleMenuUpdate": "0x800e0e48",
+        "BattleTargetCursorReset": "0x800d9f94",
+        "BattleTargetCursorUpdate": "0x800dbedc",
+        "BattleVSyncUpdate": "0x800a38fc",
+        "BreakDraw": "0x800483a4",
+        "ClearImage": "0x80043e68",
+        "ClearOTag": "0x80044088",
+        "ContinueDraw": "0x8004849c",
+        "DrawOTag": "0x80044238",
+        "DrawSync": "0x80043cd4",
+        "InitGeom": "0x80039dd8",
+        "InputUpdateBattleKeyStates": "0x8001c99c",
+        "InputUpdateKeyStates": "0x8001cb64",
+        "IsIdleGPU": "0x8004843c",
+        "PutDispEnv": "0x800443a8",
+        "PutDrawEnv": "0x800442ac",
+        "SetDefDispEnv": "0x800437f8",
+        "SetDefDrawEnv": "0x80043738",
+        "SetDrawEnv": "0x800449bc",
+        "SetGeomOffset": "0x8003b5b8",
+        "SetGeomScreen": "0x8003b5d8",
+        "VSync": "0x8003cdd8",
+        "g_AkaoCmd": "0x8009a118",
+        "g_BattleData": "0x801637a0",
+        "g_BattleEventLog": "0x800f9914",
+        "g_BattleEventLogCount": "0x800f19b0",
+        "g_BattleMenuBufferFlipped": "0x80062fd0",
+        "g_BattleMenuDbIndex": "0x800f19a8",
+        "g_BattleMenuFrameCount": "0x800f19ac",
+        "g_BattleMenuLastDbIndex": "0x800f19a4",
+        "g_BattleMenuLimitReadyMask": "0x800f19a0",
+        "g_BattlePaused": "0x80062d4c",
+        "g_BattlePhase": "0x80163e10",
+        "g_BattleSkipScreenClear": "0x80162234",
+        "g_BattleVsyncMode": "0x800f19b8",
+        "g_BattleWidgetClearTiles": "0x800f52c0",
+        "g_BattleWidgetDrEnv": "0x800f5240",
+        "g_BattleWidgetDrawEnv": "0x800f596c",
+        "g_BattleWidgetOt": "0x800f5020",
+        "g_Pad0KeysPressed": "0x80062d30",
+        "g_SavemapBusy": "0x80062d4d",
+        "g_TargetCursorOt": "0x800f5220",
+        "g_cDb": "0x80151954",
+        "g_db": "0x800fb188",
+        "g_dbIndex": "0x800f84fc"
+      }
+    },
+    "src/retail/battle/battle_team.c": {
+      "size": 176,
+      "addresses": {
+        ".text": "0x800aa688",
+        "BattleOpcodeGetRndBit": "0x800b3030",
+        "g_BattleData": "0x801637a0",
+        "g_BattleState": "0x800f8538",
+        "g_CurrentAction": "0x8006300c"
+      }
+    },
+    "src/retail/battle/battle_window.c": {
+      "size": 18460,
+      "addresses": {
+        ".rodata": "0x800a1038",
+        ".text": "0x800e20ac",
+        "AddPrim": "0x80046690",
+        "BattleMenuDrawItemIcon": "0x800e194c",
+        "BattleMenuDrawPartyHpMpBars": "0x800e1ad4",
+        "BattleMenuSetListClip": "0x800d9c08",
+        "BattleMenuWidgetGetState": "0x800d9e00",
+        "BattlePlaySoundSlot3": "0x800bb9fc",
+        "GetClut": "0x80046530",
+        "GetTPage": "0x80046468",
+        "Savemap": "0x8009c7f8",
+        "SetDrawMode": "0x80044964",
+        "SetPolyFT4": "0x800467f8",
+        "SetSemiTrans": "0x80046744",
+        "SetShadeTex": "0x8004676c",
+        "SetSprt": "0x8004685c",
+        "SetTile": "0x800468ac",
+        "SysGetHoursFromSeconds": "0x800237e0",
+        "SysGetSingleStringWidth": "0x80026bc8",
+        "SysInitPlayerStatFromEquip": "0x80020074",
+        "SysInitPlayerStatFromMateria": "0x80017888",
+        "SysKernGetString": "0x80015264",
+        "SysMenuDebugMark": "0x80026bb4",
+        "SysMenuDraw8widthFont": "0x80026f9c",
+        "SysMenuDrawDigitsWithoutLeadingZeroes": "0x80028e58",
+        "SysMenuDrawHpMpBar": "0x80027460",
+        "SysMenuDrawProgressBar": "0x80028604",
+        "SysMenuDrawReelShade": "0x80028988",
+        "SysMenuDrawScrollbar": "0x800284dc",
+        "SysMenuDrawSingleFontLetter": "0x800270e4",
+        "SysMenuDrawSingleLetter": "0x80026cb4",
+        "SysMenuDrawString": "0x80026f9c",
+        "SysMenuDrawTexturedRect": "0x80028cf8",
+        "SysMenuGetMateriaColorByType": "0x80026094",
+        "SysMenuSetDrawMode": "0x80026a8c",
+        "g_ActiveCharacters": "0x8009d960",
+        "g_ArenaPromptTexts": "0x800f39bc",
+        "g_AtbBarPulseColor": "0x800f3418",
+        "g_BattleCharIdToCharId": "0x800490cc",
+        "g_BattleCoinAmount": "0x801519d4",
+        "g_BattleCoinAmountText": "0x800f3464",
+        "g_BattleCoinHeldText": "0x800f3470",
+        "g_BattleCoinRemainingText": "0x800f3468",
+        "g_BattleCoinTitleText": "0x800f344c",
+        "g_BattleData": "0x801637a0",
+        "g_BattleHpBarFill": "0x8015195c",
+        "g_BattleHpBarModes": "0x80103388",
+        "g_BattleHpBarValue": "0x801518e0",
+        "g_BattleItemList": "0x8016734c",
+        "g_BattleItemMenuRowCount": "0x80167108",
+        "g_BattleLimitBarColors": "0x800f3420",
+        "g_BattleLimitCount": "0x80162b04",
+        "g_BattleLimitLevelDigitU": "0x800f3448",
+        "g_BattleLimitTintHeights": "0x800f3444",
+        "g_BattleLimitTintTiles": "0x800f58d4",
+        "g_BattleLongStatusNames": "0x800f3198",
+        "g_BattleManipulateAttacks": "0x8016710c",
+        "g_BattleManipulatedEnemy": "0x80158e90",
+        "g_BattleMenuCursorAction": "0x800f3a31",
+        "g_BattleMenuFrameCount": "0x800f19ac",
+        "g_BattleMenuLimitSlot": "0x800f3a35",
+        "g_BattleMenuPartySlot": "0x800f3a34",
+        "g_BattleMenuTables": "0x800f9248",
+        "g_BattleMpBarFill": "0x80151a10",
+        "g_BattleMpBarModes": "0x8015181c",
+        "g_BattleMpBarValue": "0x80151920",
+        "g_BattlePartyShownStatusMasks": "0x800fa0bc",
+        "g_BattleReelFramesPerSymbol": "0x800f3500",
+        "g_BattleReelInputDelay": "0x800f58f4",
+        "g_BattleReelPositions": "0x800f34e0",
+        "g_BattleReelSpeed": "0x800f58f8",
+        "g_BattleReelStopped": "0x800f34f4",
+        "g_BattleReelsStoppedCount": "0x800f34fe",
+        "g_BattleShownHp": "0x80151838",
+        "g_BattleShownMp": "0x80151860",
+        "g_BattleShownStatus": "0x800f3438",
+        "g_BattleStartFXFlags": "0x800f9f34",
+        "g_BattleTargetStatusKind": "0x80162220",
+        "g_BattleTimeStopped": "0x800f7f7c",
+        "g_CaitSithReelNudges": "0x800f5904",
+        "g_CaitSithReelResults": "0x800f5900",
+        "g_CaitSithReels": "0x800f3480",
+        "g_CaitSithReelsRigged": "0x800f58fc",
+        "g_CaitSithSymbolUVs": "0x800f34b0",
+        "g_CurrentOT": "0x80062fb8",
+        "g_HandicapInputFlag": "0x800f35bc",
+        "g_HandicapIntroText": "0x800f3634",
+        "g_HandicapLongNames": "0x800f367c",
+        "g_HandicapOptionsText": "0x800f35cc",
+        "g_HandicapPointsText": "0x800f35ec",
+        "g_HandicapReelPositions": "0x800f399c",
+        "g_HandicapReelSeed": "0x80163794",
+        "g_HandicapReelStopped": "0x800f39b0",
+        "g_HandicapReels": "0x800f590c",
+        "g_HandicapRound": "0x80163798",
+        "g_HandicapStartText": "0x800f3610",
+        "g_HandicapState": "0x800f5968",
+        "g_HandicapSymbolCluts": "0x800f35a4",
+        "g_HandicapTitleText": "0x800f35c0",
+        "g_Pad0Keys": "0x80062d2c",
+        "g_Pad0KeysPressed": "0x80062d30",
+        "g_PolyPtr": "0x80062f08",
+        "g_SavemapBusy": "0x80062d4d",
+        "g_TifaReelCount": "0x800f5908",
+        "g_TifaReelIds": "0x80163d04",
+        "g_TifaReels": "0x800f3504",
+        "g_dbIndex": "0x800f84fc"
       }
     },
     "src/retail/dschange/retail.c": {
@@ -4809,167 +5733,6 @@
         }
       ]
     },
-    "src/PREVIEWS/overlays/battle/battle_camera.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x800bc72c",
-            "BattleApplyCameraVariant": "0x800bca58",
-            "BattleCameraReturnToDefault": "0x800c1104",
-            "g_BattleCameraPlacement": "0x80163cd0",
-            "g_BattleCameraPos": "0x80158e94",
-            "g_BattleCameraTarget": "0x8010337c",
-            "g_BattleData": "0x801637a0",
-            "BattleCameraUpdate": "0x800bc630",
-            "BattleExecuteCameraPositionScript": "0x800bcb1c",
-            "BattleExecuteCameraTargetScript": "0x800bea38",
-            "g_BattleCameraHeld": "0x80159270"
-          },
-          "functions": {
-            "BattleUpdateReturnCamera": [
-              0,
-              40
-            ],
-            "CopyCameraStartEndFromBattleSetup": [
-              40,
-              200
-            ],
-            "BattleRunCameraScripts": [
-              240,
-              148
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800bc734",
-            "g_BattleCameraPos": "0x80158e94",
-            "g_BattleCameraPosStates": "0x801519d8",
-            "g_BattleCameraTarget": "0x8010337c",
-            "g_BattleCameraTargetStates": "0x80151a38"
-          },
-          "functions": {
-            "BattleApplyCameraVariant": [
-              804,
-              196
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800bc6f0",
-            "g_BattleCameraCursor": "0x800f84f4",
-            "g_BattleCameraPosStates": "0x801519d8",
-            "g_BattleCameraSlots": "0x800f806c",
-            "g_BattleCameraTargetStates": "0x80151a38",
-            "rcos": "0x80039a3c",
-            "rsin": "0x80039970",
-            "BattleCameraAddBonePosition": "0x800c018c",
-            "BattleCameraMoveTick": "0x800c0410",
-            "BattleCameraReadS16": "0x800bfa98",
-            "BattleCameraRegister": "0x800bc11c",
-            "BattleCameraTargetAddBonePosition": "0x800c0254",
-            "BattleCameraTargetMoveTick": "0x800c0900",
-            "BattleCameraTargetReadS16": "0x800bfb10",
-            "g_BattleCameraTargetOnGround": "0x800f4c94"
-          },
-          "functions": {
-            "BattleCameraOrbitTick": [
-              7596,
-              512
-            ],
-            "BattleCameraMoveToBone": [
-              8108,
-              464
-            ],
-            "BattleCameraTargetMoveToBone": [
-              8572,
-              460
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800bc698",
-            "BattleCameraScaleOffset": "0x800c0dd8",
-            "BattleGetPartPosition": "0x800d3994",
-            "g_BattleCameraCursor": "0x800f84f4",
-            "g_BattleCameraPosStates": "0x801519d8",
-            "g_BattleCameraSlots": "0x800f806c",
-            "BattleCameraAdjustTargetHeight": "0x800c0314",
-            "g_BattleCameraTargetStates": "0x80151a38",
-            "BattleEntityGetCenter": "0x800d54ec",
-            "g_BattleCurrentTargetMask": "0x80151908",
-            "g_BattleActorStates": "0x80151394",
-            "g_BattleModels": "0x80151a78",
-            "SquareRoot0": "0x80039e58",
-            "BattleEaseCosine": "0x800c1304",
-            "ratan2": "0x8003cb18",
-            "rcos": "0x80039a3c",
-            "rsin": "0x80039970",
-            "g_BattleCameraPlacement": "0x80163cd0",
-            "g_BattleCameraPos": "0x80158e94",
-            "g_BattleCameraReturning": "0x80103374",
-            "g_BattleCameraTarget": "0x8010337c",
-            "g_BattleData": "0x801637a0"
-          },
-          "functions": {
-            "BattleCameraFollowTick": [
-              13552,
-              536
-            ],
-            "BattleCameraTargetFollowTick": [
-              14088,
-              488
-            ],
-            "BattleCameraSetToBone": [
-              14576,
-              256
-            ],
-            "BattleCameraTargetSetToBone": [
-              14832,
-              260
-            ],
-            "BattleCameraAddBonePosition": [
-              15092,
-              200
-            ],
-            "BattleCameraTargetAddBonePosition": [
-              15292,
-              192
-            ],
-            "BattleCameraAdjustTargetHeight": [
-              15484,
-              164
-            ],
-            "BattleAbsDiff": [
-              15648,
-              68
-            ],
-            "BattleCameraMoveStep": [
-              16280,
-              720
-            ],
-            "BattleCameraTargetMoveStep": [
-              17544,
-              696
-            ],
-            "BattleCameraScaleOffset": [
-              18240,
-              812
-            ],
-            "BattleCameraReturnToDefault": [
-              19052,
-              512
-            ],
-            "BattleEaseCosine": [
-              19564,
-              144
-            ]
-          }
-        }
-      ]
-    },
     "src/PREVIEWS/overlays/battle/battle_hit.c": {
       "groups": [
         {
@@ -4998,9 +5761,7 @@
             "BattleGetMatrixPosition": "0x800d3a6c",
             "BattleShellCasingTick": "0x800d7368",
             "BattleSubModelFlashTick": "0x800d7724",
-            "g_BattleModels": "0x80151a78",
-            "BattleSpriteEffectTick": "0x800d7888",
-            "BattleSpawnSpriteEffect": "0x800d7a88"
+            "g_BattleModels": "0x80151a78"
           },
           "functions": {
             "BattleShellCasingTick": [
@@ -5022,14 +5783,6 @@
             "BattleSpriteEffectTick": [
               1312,
               512
-            ],
-            "BattleSpawnSpriteEffect": [
-              1824,
-              148
-            ],
-            "BattleSpawnSpriteEffectAtBothSubModels": [
-              2244,
-              272
             ]
           }
         },
@@ -5089,448 +5842,6 @@
         }
       ]
     },
-    "src/PREVIEWS/overlays/battle/battle_menu.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".data": "0x800f19bc",
-            ".text": "0x800d93d4",
-            "AddPrim": "0x80046690",
-            "SetDefDrawEnv": "0x80043738",
-            "SetDrawEnv": "0x800449bc",
-            "g_BattleWidgetDrawEnv": "0x800f596c",
-            "g_CurrentOT": "0x80062fb8",
-            "g_PolyPtr": "0x80062f08",
-            "g_dbIndex": "0x800f84fc",
-            "g_BattleWidgetState": "0x800f52e0",
-            "g_TargetCursorSavedX": "0x800fb180",
-            "g_TargetCursorSavedY": "0x800fb184",
-            "GetClut": "0x80046530",
-            "g_BattleMenuDbIndex": "0x800f19a8",
-            "g_TargetCursorDrEnvs": "0x800f54b0",
-            "g_TargetCursorDrawEnvs": "0x800f56b0",
-            "g_TargetCursorIcon": "0x800fb178",
-            "g_TargetCursorSprts": "0x800f5300",
-            "GetTPage": "0x80046468",
-            "SetShadeTex": "0x8004676c",
-            "g_TargetCursorSaveDrEnvs": "0x800f5530",
-            "g_TargetCursorSaveSprts": "0x800f5328",
-            "g_TargetCursorSaveWrapDrEnvs": "0x800f55b0",
-            "g_TargetCursorTiles": "0x800f53f0",
-            "g_TargetCursorRestoreDrEnvs": "0x800f5630",
-            "g_TargetCursorRestoreSprts": "0x800f53c8",
-            ".rodata": "0x800a0dd4",
-            "BattleTargetCursorQueueSprite": "0x800d9fb8",
-            "BattleTargetCursorRestoreBackground": "0x800db82c",
-            "BattleTargetCursorSaveBackground": "0x800da394",
-            "g_BattleMenuFrameCount": "0x800f19ac",
-            "g_BattleMenuLocked": "0x800fb170",
-            "g_BattleModels": "0x80151a78",
-            "g_modelScreenPos": "0x80151890",
-            "BattleTargetCursorDraw": "0x800dbc2c",
-            "BattleTargetCursorDrawOnUnit": "0x800dbeb8",
-            "g_BattleMenuModalWidgetId": "0x800f3a2a",
-            "g_BattleTargetCursorUnit": "0x800f3a3d"
-          },
-          "functions": {
-            "BattleMenuSetListClip": [
-              2100,
-              504
-            ],
-            "BattleMenuWidgetGetState": [
-              2604,
-              32
-            ],
-            "BattleMenuWidgetOpen": [
-              2636,
-              336
-            ],
-            "BattleMenuWidgetClose": [
-              2972,
-              36
-            ],
-            "BattleTargetCursorReset": [
-              3008,
-              36
-            ],
-            "BattleTargetCursorQueueSprite": [
-              3044,
-              988
-            ],
-            "BattleTargetCursorSaveBackground": [
-              4032,
-              5272
-            ],
-            "BattleTargetCursorRestoreBackground": [
-              9304,
-              1024
-            ],
-            "BattleTargetCursorDraw": [
-              10328,
-              652
-            ],
-            "BattleTargetCursorDrawOnUnit": [
-              10980,
-              36
-            ],
-            "BattleTargetCursorUpdate": [
-              11016,
-              140
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x800f19bc",
-            ".rodata": "0x800a0dd4",
-            ".text": "0x800d93c0",
-            "AddPrim": "0x80046690",
-            "BattleFormatAmountString": "0x800dbfa0",
-            "GetClut": "0x80046530",
-            "SetDrawMode": "0x80044964",
-            "SetPolyG4": "0x8004680c",
-            "SetSemiTrans": "0x80046744",
-            "SetShadeTex": "0x8004676c",
-            "SetSprt": "0x8004685c",
-            "SetSprt16": "0x80046848",
-            "SetSprt8": "0x80046834",
-            "SetTile": "0x800468ac",
-            "SysKernGetString": "0x80015264",
-            "g_BattleAmountText": "0x800f576c",
-            "g_BattleBannerSpriteCursor": "0x80167c14",
-            "g_BattleBannerTexWindows": "0x800fa808",
-            "g_BattleBannerText": "0x800f5768",
-            "g_BattlePrim": "0x80163e08",
-            "g_FontWidths": "0x800708ec",
-            "g_MenuColors": "0x80049104"
-          },
-          "functions": {
-            "BattleBannerDraw": [
-              11552,
-              3724
-            ],
-            "BattleBannerSetActionName": [
-              15284,
-              52
-            ],
-            "BattleBannerSetMessage": [
-              15336,
-              64
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".rodata": "0x800a0dd4",
-            ".text": "0x800d93f4",
-            "BattleMenuDrawArenaPrompt": "0x800e685c",
-            "BattleMenuDrawCaitSithSlots": "0x800e4c1c",
-            "BattleMenuDrawCoin": "0x800e4194",
-            "BattleMenuDrawCommands": "0x800e2c80",
-            "BattleMenuDrawEnemySkills": "0x800e3fc8",
-            "BattleMenuDrawHandicap": "0x800e598c",
-            "BattleMenuDrawItems": "0x800e309c",
-            "BattleMenuDrawLimits": "0x800e33b4",
-            "BattleMenuDrawMagic": "0x800e3b78",
-            "BattleMenuDrawManipulate": "0x800e4a78",
-            "BattleMenuDrawStatus": "0x800e20ac",
-            "BattleMenuDrawSummons": "0x800e3e24",
-            "BattleMenuDrawTargetStatus": "0x800e43a8",
-            "BattleMenuDrawTifaSlots": "0x800e5544",
-            "SysKernGetString": "0x80015264",
-            "SysMenuDrawString": "0x80026f9c",
-            "SysMenuSetOtag": "0x80026a58",
-            "g_BattleData": "0x801637a0",
-            "g_BattleMenuPartySlot": "0x800f3a34",
-            "g_BattleMenuTables": "0x800f9248",
-            ".data": "0x800f19bc",
-            "AddPrim": "0x80046690",
-            "SetDefDrawEnv": "0x80043738",
-            "SetDrawEnv": "0x800449bc",
-            "g_BattleWidgetDrawEnv": "0x800f596c",
-            "g_BattleWidgetState": "0x800f52e0",
-            "g_Pad0Keys": "0x80062d2c",
-            "g_PolyPtr": "0x80062f08",
-            "g_dbIndex": "0x800f84fc",
-            "GetTPage": "0x80046468",
-            "SysMenuDrawWindow": "0x8001e05c",
-            "SysMenuSetDrawMode": "0x80026a8c",
-            "SysMenuSetWindowRect": "0x8001de28"
-          },
-          "functions": {
-            "BattleMenuDrawWidgetContents": [
-              17072,
-              460
-            ],
-            "BattleMenuSetWidgetClip": [
-              17532,
-              636
-            ],
-            "BattleMenuDrawFrameWindows": [
-              18168,
-              348
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800d8f8c",
-            "BattleMenuDrawFrameWindows": "0x800ddaec",
-            "BattleMenuDrawWidgetContents": "0x800dd6a4",
-            "BattleMenuSetWidgetClip": "0x800dd870",
-            "g_BattleWidgetLayer": "0x800f57bc"
-          },
-          "functions": {
-            "BattleMenuQueueWidget": [
-              19644,
-              180
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".rodata": "0x800a0dd4",
-            ".text": "0x800d9150",
-            "BattleMenuWidgetClose": "0x800d9f70",
-            "BattlePlayMenuSound": "0x800bb9b8",
-            "BattleQueuePendingAction": "0x800a4350",
-            "g_BattleData": "0x801637a0",
-            "g_BattleManipulatedEnemy": "0x80158e90",
-            "g_BattleMenuActionId": "0x800f3a32",
-            "g_BattleMenuCommandId": "0x800f3a30",
-            "g_BattleMenuInputLocked": "0x800f9b78",
-            "g_BattleMenuModalWidgetId": "0x800f3a2a",
-            "g_BattleMenuPartySlot": "0x800f3a34",
-            "g_BattleTargetMask": "0x8015188c",
-            "g_BattleTargetMode": "0x800f3a3a",
-            "g_BattleTargetUnit": "0x800f3a3b",
-            "g_BattleTargetZone": "0x8015182c",
-            "g_BattleWidgetState": "0x800f52e0",
-            ".data": "0x800f19c4",
-            "BattleMenuConfirmAction": "0x800de000",
-            "g_BattleMenuListIndex": "0x800fb168",
-            "g_WCommandFirstListIndex": "0x800f57c0",
-            "g_WCommandFirstTargetMask": "0x800f57c8",
-            "g_WCommandFirstTargetMode": "0x800f57c4",
-            "g_WCommandFirstTargetUnit": "0x800f57cc",
-            "g_WCommandFirstTargetZone": "0x800f57d0",
-            "g_BattleMenuCursorAction": "0x800f3a31",
-            "g_BattleMenuOpenSoundPlayed": "0x800f9910",
-            "g_BattleMenuTables": "0x800f9248",
-            "g_BattleTargetMaskType": "0x800f3a39",
-            "g_WCommandStep": "0x800f3a38",
-            "BattleMenuInitTarget": "0x800e6ba8",
-            "SysMenuHandleButtons": "0x80026500",
-            "g_BattleManipulateAttacks": "0x8016710c",
-            "g_BattleMenuTargetFlags": "0x800f3a36",
-            "g_BattleTargetReturnWidget": "0x800f3a28",
-            "g_Pad0KeysRepeat": "0x80062d32"
-          },
-          "functions": {
-            "BattleMenuConfirmAction": [
-              20144,
-              712
-            ],
-            "BattleMenuCommitWItemPair": [
-              20856,
-              280
-            ],
-            "BattleMenuManipulateInit": [
-              21136,
-              160
-            ],
-            "BattleMenuManipulateUpdate": [
-              21296,
-              364
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800d919c",
-            "Savemap": "0x8009c7f8",
-            "g_BattleCoinAmount": "0x801519d4",
-            "BattleMenuInitTarget": "0x800e6ba8",
-            "BattleMenuWidgetClose": "0x800d9f70",
-            "BattlePlayMenuSound": "0x800bb9b8",
-            "g_BattleMenuActionId": "0x800f3a32",
-            "g_BattleMenuInputLocked": "0x800f9b78",
-            "g_BattleMenuModalWidgetId": "0x800f3a2a",
-            "g_BattleMenuTargetFlags": "0x800f3a36",
-            "g_BattleTargetReturnWidget": "0x800f3a28",
-            "g_Pad0KeysRepeat": "0x80062d32",
-            ".data": "0x800f19bc",
-            ".rodata": "0x800a0dd4",
-            "BattleMenuWidgetOpen": "0x800d9e20",
-            "BattlePlaySoundSlot3": "0x800bb9fc",
-            "BattleRefreshMenu": "0x800a4f60",
-            "SysMenuHandleButtons": "0x80026500",
-            "g_ActiveCharacters": "0x8009d960",
-            "g_BattleData": "0x801637a0",
-            "g_BattleMenuCommandId": "0x800f3a30",
-            "g_BattleMenuCursorAction": "0x800f3a31",
-            "g_BattleMenuFrameCount": "0x800f19ac",
-            "g_BattleMenuLimitSlot": "0x800f3a35",
-            "g_BattleMenuOpenSoundPlayed": "0x800f9910",
-            "g_BattleMenuPartySlot": "0x800f3a34",
-            "g_BattleMenuTables": "0x800f9248",
-            "g_BattleTargetMask": "0x8015188c",
-            "g_BattleTargetMaskType": "0x800f3a39",
-            "g_WCommandStep": "0x800f3a38"
-          },
-          "functions": {
-            "BattleMenuCoinInit": [
-              22416,
-              52
-            ],
-            "BattleMenuCoinUpdate": [
-              22468,
-              452
-            ],
-            "BattleMenuCommandUpdate": [
-              23176,
-              1588
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800d91a4",
-            "BattleRefreshMenu": "0x800a4f60",
-            "g_BattleCursorMemory": "0x800f5960",
-            "g_BattleMenuPartySlot": "0x800f3a34",
-            "g_BattleMenuTables": "0x800f9248",
-            "BattleMenuInitTarget": "0x800e6ba8",
-            "BattleMenuWidgetClose": "0x800d9f70",
-            "BattleMenuWidgetOpen": "0x800d9e20",
-            "BattlePlayMenuSound": "0x800bb9b8",
-            "SysKernGetConditionSubmenu": "0x80014cd8",
-            "SysMenuHandleButtons": "0x80026500",
-            "g_ActiveCharacters": "0x8009d960",
-            "g_BattleMenuActionId": "0x800f3a32",
-            "g_BattleMenuInputLocked": "0x800f9b78",
-            "g_BattleMenuListIndex": "0x800fb168",
-            "g_BattleMenuModalWidgetId": "0x800f3a2a",
-            "g_BattleMenuTargetFlags": "0x800f3a36",
-            "g_BattleTargetReturnWidget": "0x800f3a28",
-            "g_BattleTargetStatusKind": "0x80162220",
-            "g_Pad0KeysRepeat": "0x80062d32",
-            "BattleQueuePendingAction": "0x800a4350",
-            "g_BattleData": "0x801637a0",
-            "g_BattleMenuCommandId": "0x800f3a30",
-            "g_BattleTargetMask": "0x8015188c"
-          },
-          "functions": {
-            "BattleMenuMagicInit": [
-              25504,
-              152
-            ],
-            "BattleMenuMagicUpdate": [
-              25656,
-              500
-            ],
-            "BattleMenuChangeUpdate": [
-              26172,
-              292
-            ],
-            "BattleMenuDefendUpdate": [
-              26480,
-              240
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800d91a0",
-            "BattleRefreshMenu": "0x800a4f60",
-            "g_BattleCursorMemory": "0x800f5960",
-            "g_BattleMenuPartySlot": "0x800f3a34",
-            "g_BattleMenuTables": "0x800f9248",
-            "BattleMenuInitTarget": "0x800e6ba8",
-            "BattleMenuWidgetClose": "0x800d9f70",
-            "BattlePlayMenuSound": "0x800bb9b8",
-            "SysMenuHandleButtons": "0x80026500",
-            "g_ActiveCharacters": "0x8009d960",
-            "g_BattleMenuActionId": "0x800f3a32",
-            "g_BattleMenuInputLocked": "0x800f9b78",
-            "g_BattleMenuListIndex": "0x800fb168",
-            "g_BattleMenuModalWidgetId": "0x800f3a2a",
-            "g_BattleMenuTargetFlags": "0x800f3a36",
-            "g_BattleTargetReturnWidget": "0x800f3a28",
-            "g_Pad0KeysRepeat": "0x80062d32",
-            "g_BattleMenuLimitSlot": "0x800f3a35",
-            "BattleMenuConfirmAction": "0x800de000",
-            "BattleTifaSlotsGetState": "0x800e5500",
-            "BattleTifaSlotsStoreResult": "0x800e5828",
-            "BattleCaitSithSlotsGetState": "0x800e4be0",
-            "BattleCaitSithSlotsStoreResult": "0x800e536c",
-            "BattleHandicapLoadReel": "0x800e58e0",
-            "SysMenuSetCursorMovement": "0x800264a0",
-            "g_BattleWidgetState": "0x800f52e0",
-            "g_HandicapState": "0x800f5968",
-            ".rodata": "0x800a0dd4",
-            "BattleAnswerDialog": "0x800a4844",
-            "BattleHandicapIsReelStopped": "0x800e5950",
-            "BattleHandicapResetInput": "0x800e58c4",
-            "BattlePlaySoundSlot3": "0x800bb9fc",
-            "Savemap": "0x8009c7f8",
-            "g_HandicapRound": "0x80163798",
-            "g_Pad0KeysPressed": "0x80062d30",
-            ".data": "0x800f19bc"
-          },
-          "functions": {
-            "BattleMenuEnemySkillInit": [
-              27316,
-              500
-            ],
-            "BattleMenuEnemySkillUpdate": [
-              27816,
-              424
-            ],
-            "BattleMenuLimitUpdate": [
-              28544,
-              352
-            ],
-            "BattleMenuTifaSlotsUpdate": [
-              28936,
-              308
-            ],
-            "BattleMenuCaitSithSlotsUpdate": [
-              29284,
-              312
-            ],
-            "BattleMenuHandicapInit": [
-              29604,
-              180
-            ],
-            "BattleMenuHandicapUpdate": [
-              29784,
-              424
-            ],
-            "BattleMenuArenaPromptInit": [
-              30216,
-              184
-            ],
-            "BattleMenuArenaPromptUpdate": [
-              30400,
-              120
-            ],
-            "BattleMenuWidgetGrow": [
-              30520,
-              796
-            ],
-            "BattleMenuWidgetShrink": [
-              31316,
-              532
-            ],
-            "BattleMenuCloseAllWidgets": [
-              31848,
-              64
-            ]
-          }
-        }
-      ]
-    },
     "src/PREVIEWS/overlays/battle/battle_model.c": {
       "groups": [
         {
@@ -5544,9 +5855,7 @@
             "g_BattleData": "0x801637a0",
             "BattleTintModelClut": "0x800c62f4",
             "g_BattleModelClutRect": "0x800f4cb8",
-            "g_BattleTintedCluts": "0x80158ea0",
-            "SetFarColor": "0x8003b598",
-            "g_BattleModels": "0x80151a78"
+            "g_BattleTintedCluts": "0x80158ea0"
           },
           "functions": {
             "BattleStoreUnitClut": [
@@ -5560,10 +5869,6 @@
             "BattleUpdateModelCluts": [
               304,
               120
-            ],
-            "BattleTintModelClut": [
-              424,
-              440
             ]
           }
         },
@@ -5796,27 +6101,7 @@
             "BattleDeathTwistStep": "0x800c3068",
             "BattleModelSetSemiTransparent": "0x800b5fe8",
             "BattlePlayDeathSound": "0x800c2fd4",
-            "g_BattleEffectCursor": "0x80151830",
-            "g_BattleMovementSlots": "0x80162240",
-            "BattleDeathBreakApartStep": "0x800c36b4",
-            "g_BattleMovementCursor": "0x80159264",
-            "BattleAddScreenFlash": "0x800c4fc8",
-            "BattleDeathBossStep": "0x800c3f44",
-            "BattleDeathShakeTick": "0x800c3de4",
-            "BattleDetachedRegister": "0x800bc04c",
-            "BattleAddScreenDarken": "0x800c5004",
-            "SetDispMask": "0x80043c38",
-            "g_BattleScreenFadeActive": "0x80162b08",
-            "g_BattleScreenFadeB": "0x801670f0",
-            "g_BattleScreenFadeG": "0x801670f4",
-            "g_BattleScreenFadeR": "0x80167104",
-            "BattleAddGradientBand": "0x800c4dc8",
-            "BattleOpeningBandsStep": "0x800c4b60",
-            "SetDrawMode": "0x80044964",
-            "SetPolyG4": "0x8004680c",
-            "SetSemiTrans": "0x80046744",
-            "BattleAddScreenFill": "0x800c5040",
-            "SetPolyF4": "0x800467e4"
+            "g_BattleEffectCursor": "0x80151830"
           },
           "functions": {
             "BattleDamagePopupTick": [
@@ -5846,154 +6131,6 @@
             "BattleDeathFadeStep": [
               8088,
               392
-            ],
-            "BattleDeathBreakApartStep": [
-              8796,
-              668
-            ],
-            "BattleDeathBreakApartTick": [
-              9464,
-              336
-            ],
-            "BattleDeathMeltStep": [
-              9800,
-              520
-            ],
-            "BattleDeathShakeTick": [
-              10636,
-              352
-            ],
-            "BattleDeathBossStep": [
-              10988,
-              432
-            ],
-            "BattleDeathBossTick": [
-              11420,
-              408
-            ],
-            "BattleDeathMorphStep": [
-              11828,
-              552
-            ],
-            "BattleDeathRiseStep": [
-              12692,
-              552
-            ],
-            "BattleFadeToBlackTick": [
-              13556,
-              532
-            ],
-            "BattleOpeningBandsStep": [
-              14088,
-              432
-            ],
-            "BattleOpeningBandsTick": [
-              14520,
-              184
-            ],
-            "BattleAddGradientBand": [
-              14704,
-              512
-            ],
-            "BattleAddScreenFlash": [
-              15216,
-              60
-            ],
-            "BattleAddScreenDarken": [
-              15276,
-              60
-            ],
-            "BattleAddScreenFill": [
-              15336,
-              304
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800c1478",
-            "BattleDetachedRegister": "0x800bc04c",
-            "BattleModelScaleTick": "0x800c55b8",
-            "g_BattleActorStates": "0x80151394",
-            "g_BattleDetachedSlots": "0x80162384",
-            "g_BattleDetachedCursor": "0x80159268",
-            "g_BattleModels": "0x80151a78",
-            "g_BattleEffectCursor": "0x80151830",
-            "g_BattleEffectSlots": "0x80162b0c",
-            "BattleGetRndU16": "0x800b2f50",
-            "g_BattleStage": "0x80159278",
-            "g_BattleWorldView": "0x800fa7d0",
-            "BattleAddRainDrop": "0x800c5adc",
-            "BattleAddRainSplash": "0x800c59b8",
-            "BattleUpdateMatrixWithSelfAndParentAndSetToGte": "0x800baf34",
-            "RotMatrixYXZ": "0x8003c118",
-            "g_BattlePrim": "0x80163e08",
-            "g_cDb": "0x80151954",
-            ".data": "0x800ea1b0",
-            "GetClut": "0x80046530",
-            "RotTransPers4": "0x8003bb98",
-            "SetPolyFT4": "0x800467f8",
-            "RotTransPers": "0x8003bad8",
-            "SetLineG2": "0x800468d4",
-            "g_BattleMessageQueue": "0x800f9f3c",
-            "BattleGetMessageDuration": "0x800c60f4",
-            "BattleBannerSetMessage": "0x800dcfa8",
-            "BattlePlaySoundCentered": "0x800bba40",
-            "g_BattleWaitFlags": "0x800f9f38",
-            "SysGetPartyPlayerStructureAddressByPartyId": "0x800257e0",
-            "g_BattleData": "0x801637a0",
-            "g_BattlePlayerModelFiles": "0x800fab58",
-            "BattleCdromReadChain": "0x800b7fb4",
-            "g_BattleCdromBusy": "0x80151a70"
-          },
-          "functions": {
-            "BattleUpdateSmallScale": [
-              16368,
-              336
-            ],
-            "BattleModelScaleTick": [
-              16704,
-              220
-            ],
-            "BattleQueuedModelScaleTick": [
-              16924,
-              284
-            ],
-            "BattleInitRain": [
-              17208,
-              180
-            ],
-            "BattleDrawRain": [
-              17388,
-              340
-            ],
-            "BattleAddRainSplash": [
-              17728,
-              292
-            ],
-            "BattleAddRainDrop": [
-              18020,
-              272
-            ],
-            "BattleResetMessages": [
-              18292,
-              44
-            ],
-            "BattleShowMessage": [
-              18336,
-              168
-            ],
-            "BattleUpdateMessages": [
-              18504,
-              468
-            ],
-            "BattleSelectPlayerModelFiles": [
-              18972,
-              608
-            ],
-            "BattleWaitCdrom": [
-              19604,
-              64
             ]
           }
         }
@@ -6030,16 +6167,10 @@
           "addresses": {
             ".text": "0x800a2bc8",
             "SysSetEngineErrorCode": "0x800155c0",
-            "g_BattleActionQueue": "0x8016392c",
-            "g_BattleActionQueueIndex": "0x800f3ad8",
             "g_BattleActionQueueTargIndex": "0x800f3adc",
             "g_BattleQueueTargets": "0x800fab64"
           },
           "functions": {
-            "BattleActionQueueAlloc": [
-              900,
-              132
-            ],
             "BattleQueueTargetAlloc": [
               1032,
               124
@@ -6138,143 +6269,6 @@
             "BattleNormalStartSeq": [
               0,
               704
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800b30f0",
-            "BattleExecuteUnitAnimScript": "0x800c7c4c",
-            "g_BattleData": "0x801637a0",
-            "g_BattleEnemyModelFiles": "0x800f7f88",
-            "g_BattleModelFiles": "0x800f8518",
-            "BattleInitDisplay": "0x800d91dc",
-            "g_BattleBackgroundB": "0x800fa0c8",
-            "g_BattleBackgroundG": "0x800fa804",
-            "g_BattleBackgroundR": "0x800fa834",
-            "g_BattleProjection": "0x80162218",
-            "BattleMenuInit": "0x800e15ec",
-            "BattleMenuWidgetOpen": "0x800d9e20",
-            "BattleSetVsyncMode": "0x800d8a78",
-            "g_BattleLoadVsyncMode": "0x80162228",
-            "g_VSyncRenderMode": "0x80095ef0",
-            ".data": "0x800e7d1c",
-            "BattleLoadStageTexture": "0x800bb4f8",
-            "BattleSetupEnemyModelFiles": "0x800b3ffc",
-            "DrawSync": "0x80043cd4",
-            "SysCdromLoadLzs": "0x80033ff8",
-            "SysMemCopy": "0x8001c3e8",
-            "g_BattleSetupType": "0x800fa864",
-            "g_BattleStage": "0x80159278",
-            "BattleCdromReadChain": "0x800b7fb4",
-            "BattleLoadSecondEnemy": "0x800b3a04",
-            "SysCdromStartLoadLzs": "0x80033eac",
-            "BattleLoadEnemyModel": "0x800b5cd4",
-            "BattleLoadEnemyTexture": "0x800b5d38",
-            "g_BattleLoadStep": "0x801670f8",
-            "BattleLoadEnemyFinish": "0x800b3934",
-            "BattleLoadThirdEnemy": "0x800b3968",
-            "g_BattleEnemyModelData": "0x80130394",
-            "BattleLoadPlayerModel": "0x800b5c1c",
-            "BattleLoadPlayerTexture": "0x800b5e64",
-            "g_BattlePlayerModelData": "0x80103394",
-            "g_BattlePlayerModelFiles": "0x800fab58",
-            "BattleLoadSecondPlayer": "0x800b3ab8",
-            "BattleSetLoadTimToVram": "0x800d2980",
-            "BattleEnemyModelsUpdateBonesPosClut": "0x800b588c",
-            "BattleEnemyPlayInitAnims": "0x800b36b4",
-            "BattleInitModelsAnimAndColor": "0x800b6b98",
-            "BattlePlayerModelsUpdateBonesPos": "0x800b4794",
-            "g_BattleModels": "0x80151a78"
-          },
-          "functions": {
-            "BattleEnemyPlayInitAnims": [
-              1476,
-              236
-            ],
-            "BattleResetDisplay": [
-              1712,
-              76
-            ],
-            "BattleStartMenu": [
-              1788,
-              80
-            ],
-            "BattleLoadStage": [
-              1868,
-              164
-            ],
-            "BattleLoadFirstEnemy": [
-              2032,
-              84
-            ],
-            "BattleLoadEnemyFinish": [
-              2116,
-              52
-            ],
-            "BattleLoadThirdEnemy": [
-              2168,
-              156
-            ],
-            "BattleLoadSecondEnemy": [
-              2324,
-              180
-            ],
-            "BattleLoadPlayerFinish": [
-              2912,
-              128
-            ],
-            "BattleLoadFirstPlayer": [
-              3040,
-              104
-            ],
-            "BattleEnemyInitBonesAndAnims": [
-              3224,
-              52
-            ],
-            "BattlePlayersInitBonesAndAnims": [
-              3276,
-              112
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800b3100",
-            "g_BattleData": "0x801637a0",
-            "g_BattleEnemyModelFiles": "0x800f7f88",
-            "BattleCheckEnemyTypeUsed": "0x800b3fac",
-            "g_BattleCameraPlacement": "0x80163cd0",
-            "g_BattleOpeningCamera": "0x801640c4",
-            "g_BattleSetupType": "0x800fa864",
-            "BattleBoneSetParentMatrix": "0x800bb67c",
-            "BattleInitRain": "0x800c57b0",
-            "g_BattleActorStates": "0x80151394",
-            "g_BattleModels": "0x80151a78",
-            "g_BattleStage": "0x80159278",
-            "g_BattleStageBones": "0x800f82ec",
-            "g_BattleStageFade": "0x800f5d08",
-            "g_BattleStageFarColor": "0x800f5d04",
-            "g_BattleStageTimers": "0x80163cd8",
-            "g_BattleWorldView": "0x800fa7d0",
-            ".data": "0x800e883c"
-          },
-          "functions": {
-            "BattleCheckEnemyTypeUsed": [
-              3756,
-              80
-            ],
-            "BattleSetupEnemyModelFiles": [
-              3836,
-              784
-            ],
-            "BattleInitStageTransforms": [
-              4620,
-              740
-            ],
-            "BattlePlayerModifyDefaultPosByFormation": [
-              5360,
-              196
             ]
           }
         },
@@ -6804,83 +6798,6 @@
         }
       ]
     },
-    "src/PREVIEWS/overlays/battle/battle_sys.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".data": "0x800f19a0",
-            ".text": "0x800d8a0c",
-            "g_BattleEventLog": "0x800f9914",
-            "DrawSync": "0x80043cd4",
-            "VSync": "0x8003cdd8",
-            "g_cDb": "0x80151954",
-            "g_db": "0x800fb188",
-            "g_dbIndex": "0x800f84fc",
-            "AkaoExec": "0x8002dad4",
-            "g_AkaoCmd": "0x8009a118",
-            "BattleTriggerSoundCommand": "0x800d8af0",
-            "g_SavemapBusy": "0x80062d4d",
-            "AddPrim": "0x80046690",
-            "BattleLinkFrameOts": "0x800d8b60",
-            "BattleMenuDrawActiveWidgets": "0x800ddea4",
-            "BattleMenuResetPrimBuffer": "0x800dbf68",
-            "BattleMenuUpdate": "0x800e0e48",
-            "BattleTargetCursorReset": "0x800d9f94",
-            "BattleTargetCursorUpdate": "0x800dbedc",
-            "BattleVSyncUpdate": "0x800a38fc",
-            "BreakDraw": "0x800483a4",
-            "ClearImage": "0x80043e68",
-            "ClearOTag": "0x80044088",
-            "ContinueDraw": "0x8004849c",
-            "DrawOTag": "0x80044238",
-            "InputUpdateBattleKeyStates": "0x8001c99c",
-            "InputUpdateKeyStates": "0x8001cb64",
-            "IsIdleGPU": "0x8004843c",
-            "PutDispEnv": "0x800443a8",
-            "PutDrawEnv": "0x800442ac",
-            "SetDefDrawEnv": "0x80043738",
-            "SetDrawEnv": "0x800449bc",
-            "g_BattleData": "0x801637a0",
-            "g_BattleMenuBufferFlipped": "0x80062fd0",
-            "g_BattlePaused": "0x80062d4c",
-            "g_BattlePhase": "0x80163e10",
-            "g_BattleSkipScreenClear": "0x80162234",
-            "g_BattleWidgetClearTiles": "0x800f52c0",
-            "g_BattleWidgetDrEnv": "0x800f5240",
-            "g_BattleWidgetDrawEnv": "0x800f596c",
-            "g_BattleWidgetOt": "0x800f5020",
-            "g_Pad0KeysPressed": "0x80062d30",
-            "g_TargetCursorOt": "0x800f5220"
-          },
-          "functions": {
-            "BattleEventLogPush": [
-              48,
-              52
-            ],
-            "BattleFlipDoubleBuffer": [
-              124,
-              104
-            ],
-            "BattleTriggerSoundCommand": [
-              228,
-              60
-            ],
-            "BattlePlaySavemapDoneSound": [
-              288,
-              52
-            ],
-            "BattleLinkFrameOts": [
-              340,
-              536
-            ],
-            "BattleMenuVsyncUpdate": [
-              876,
-              1124
-            ]
-          }
-        }
-      ]
-    },
     "src/PREVIEWS/overlays/battle/battle_turn.c": {
       "groups": [
         {
@@ -6959,45 +6876,6 @@
             "BattleQueuePendingAction": [
               4400,
               304
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a31e8",
-            "BattleHandicapApply": "0x800e610c",
-            "BattleMenuWidgetOpen": "0x800d9e20",
-            "BattleQueueEvent": "0x800a7254",
-            "BattleRunFrame": "0x800a3354",
-            "g_BattleDialogAnswer": "0x800f3b80",
-            "g_BattleMenuModalWidgetId": "0x800f3a2a",
-            "g_BattleState": "0x800f8538",
-            "g_BattleMenuLocked": "0x800fb170",
-            "g_BattlePhase": "0x80163e10",
-            "g_BattleWaitFlags": "0x800f9f38",
-            "SysGiveApToEquippedMateria": "0x80017288",
-            "BattleQueue1Execute": "0x800b6d6c"
-          },
-          "functions": {
-            "BattleRunToResultScreen": [
-              5752,
-              244
-            ],
-            "BattleRunEscapeSequence": [
-              5996,
-              300
-            ],
-            "BattleIsSceneBusy": [
-              6296,
-              76
-            ],
-            "BattleGiveApToEquippedMateria": [
-              6372,
-              40
-            ],
-            "BattleActionWaitMessages": [
-              6412,
-              72
             ]
           }
         },
@@ -7104,107 +6982,6 @@
         },
         {
           "addresses": {
-            ".text": "0x800a3050",
-            "BattleEnableLimitToPlayerResettingBar": "0x800a65b0",
-            "BattleTurnOrderRemove": "0x800a4d88",
-            "BattleUnitResetAtbGauge": "0x800a653c",
-            "g_BattleWork": "0x800f5f7c",
-            "BattleAddUnitReservedItem": "0x800a5660",
-            "BattleSetOrGetBacklogState": "0x800a37f8",
-            "BattleGetAttackCommandId": "0x800a4ca8",
-            "BattleQueuePendingAction": "0x800a4350",
-            "BattleUnitSetCtrlState": "0x800a66a4"
-          },
-          "functions": {
-            "BattleUnitSetCtrlState": [
-              13908,
-              124
-            ],
-            "BattleReceiveItem": [
-              14032,
-              40
-            ],
-            "BattleUnitResetTurn": [
-              14072,
-              80
-            ],
-            "BattleUnitSetBacklogState": [
-              14152,
-              32
-            ],
-            "BattleUnitEnableBerserkToad": [
-              14184,
-              124
-            ],
-            "BattleUnitClrDisabledTurn": [
-              14308,
-              36
-            ],
-            "BattleUnitSetManipulated": [
-              14344,
-              164
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a3030",
-            "g_BattleWork": "0x800f5f7c"
-          },
-          "functions": {
-            "BattleUnitFlushEnemyTurnMasks": [
-              14996,
-              88
-            ],
-            "BattleTurnSchedUpdateParty": [
-              15084,
-              108
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a3014",
-            "BattleQueueImmediateAction": "0x800a3e98"
-          },
-          "functions": {
-            "BattleExpireDeathSentence": [
-              15612,
-              44
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2ffc",
-            "BattleQueueEvent": "0x800a7254"
-          },
-          "functions": {
-            "BattleUnitQueueEnemySkill": [
-              15984,
-              48
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2fe0",
-            "BattleAddStringToDisplay": "0x800b0ffc",
-            "BattleQueueEvent": "0x800a7254"
-          },
-          "functions": {
-            "BattleSetItemWasStolenStringToDisplay": [
-              16468,
-              44
-            ],
-            "BattleUnitQueueMenuListFlags": [
-              16512,
-              48
-            ]
-          }
-        },
-        {
-          "addresses": {
             ".text": "0x800a2fac",
             "BattleGetNextEventQueueIndex": "0x800a71e8",
             "g_BattleCallbackEvent": "0x800f449c",
@@ -7214,52 +6991,6 @@
             "BattleQueueEvent": [
               17064,
               116
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2fa4",
-            "g_CurrentAction": "0x8006300c",
-            "BattleRemoveUnitReservedItem": "0x800a55f4"
-          },
-          "functions": {
-            "BattleResolveSummonActionIndex": [
-              17460,
-              32
-            ],
-            "BattleActionUseItem": [
-              17492,
-              96
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2f94",
-            "g_CurrentAction": "0x8006300c"
-          },
-          "functions": {
-            "BattleResolveEnemySkillActionIndex": [
-              18200,
-              32
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2f78",
-            "BattleQueueMessage": "0x800b1060",
-            "g_CurrentAction": "0x8006300c"
-          },
-          "functions": {
-            "BattleActionShowMessage": [
-              18916,
-              44
-            ],
-            "BattleActionTargetSelf": [
-              18992,
-              36
             ]
           }
         },
@@ -7282,28 +7013,11 @@
         {
           "addresses": {
             ".text": "0x800a2f54",
-            "BattleActionQueueAlloc": "0x800a2f4c",
-            "BattleEndQueueTargets": "0x800a317c",
-            "BattleQueueTargetAlloc": "0x800a2fd0",
-            "g_CurrentAction": "0x8006300c",
-            "BattleRunUnitScript": "0x800a6000",
-            "g_BattleData": "0x801637a0",
             "BattleOpcodeGetRndBit": "0x800b3030",
-            "SysGetLsbNumber": "0x80014a54"
+            "SysGetLsbNumber": "0x80014a54",
+            "g_CurrentAction": "0x8006300c"
           },
           "functions": {
-            "BattleQueueCurrentActionEffect": [
-              21712,
-              260
-            ],
-            "BattleActionRunScript": [
-              21992,
-              100
-            ],
-            "BattleActionPoisonTick": [
-              22112,
-              72
-            ],
             "BattleActionEnemyDeath": [
               22184,
               112
@@ -7319,36 +7033,6 @@
             "BattleActionFlash": [
               23888,
               52
-            ],
-            "BattleActionDeathblow": [
-              23940,
-              60
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2f40",
-            "g_CurrentAction": "0x8006300c",
-            "BattleApplyActionEffect": "0x800a8e84",
-            "g_BattleWork": "0x800f5f7c"
-          },
-          "functions": {
-            "BattleSetDefaultTargetFlags": [
-              24096,
-              40
-            ],
-            "BattleSetActionEffect": [
-              24136,
-              68
-            ],
-            "BattleSetActionStatusChange": [
-              24204,
-              104
-            ],
-            "BattleSetQuadraMagic": [
-              24340,
-              48
             ]
           }
         },
@@ -7367,19 +7051,6 @@
             "BattleApplyNearDeathDmgBonus": [
               30364,
               120
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2e74",
-            "BattleOpcodeGetRndBit": "0x800b3030",
-            "g_BattleData": "0x801637a0"
-          },
-          "functions": {
-            "BattleGetRndOpponentBit": [
-              30860,
-              56
             ]
           }
         },
@@ -7451,101 +7122,6 @@
         },
         {
           "addresses": {
-            ".text": "0x800a2dd4",
-            "BattleAddPendingAbsorb": "0x800ad324",
-            "g_CurrentAction": "0x8006300c"
-          },
-          "functions": {
-            "BattleApplyDefaultAbsorbEffect": [
-              42572,
-              96
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2db0",
-            "g_CurrentAction": "0x8006300c",
-            "SysGetRandomByteFromTable": "0x80014b8c"
-          },
-          "functions": {
-            "BattleApplyBarrierModifier": [
-              43404,
-              200
-            ],
-            "BattleApplySplitModifier": [
-              43604,
-              140
-            ],
-            "BattleApplySadnessDamageReduction": [
-              43744,
-              76
-            ],
-            "BattleApplyRndModifier": [
-              43820,
-              72
-            ],
-            "BattleSetTmpDmgNone": [
-              43892,
-              32
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2da0",
-            "BattleApplyBarrierModifier": "0x800ad73c",
-            "BattleApplyRndModifier": "0x800ad8dc",
-            "BattleApplySadnessDamageReduction": "0x800ad890",
-            "BattleApplySplitModifier": "0x800ad804",
-            "g_CurrentAction": "0x8006300c"
-          },
-          "functions": {
-            "BattleSetTmpDmgAsMagical": [
-              44572,
-              180
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2d90",
-            "BattleApplyBarrierModifier": "0x800ad73c",
-            "BattleApplyRndModifier": "0x800ad8dc",
-            "BattleApplySplitModifier": "0x800ad804",
-            "g_CurrentAction": "0x8006300c",
-            "BattleSetTmpDmgAsPhysical": "0x800ad944",
-            "SysCountActiveBits": "0x80014a74"
-          },
-          "functions": {
-            "BattleSetTmpDmgAsCure": [
-              45144,
-              116
-            ],
-            "BattleSetTmpDmgAsFixed": [
-              45260,
-              40
-            ],
-            "BattleSetTmpDmgAsItem": [
-              45300,
-              84
-            ],
-            "BattleSetTmpDmgAsFullCure": [
-              45384,
-              44
-            ],
-            "BattleSetTmpDmgAsThrow": [
-              45428,
-              52
-            ],
-            "BattleSetTmpDmgAsCoin": [
-              45480,
-              136
-            ]
-          }
-        },
-        {
-          "addresses": {
             ".text": "0x800a2d68",
             "Savemap": "0x8009c7f8",
             "g_CurrentAction": "0x8006300c"
@@ -7582,20 +7158,6 @@
         },
         {
           "addresses": {
-            ".text": "0x800a2dec",
-            "BattleInitUnitAction": "0x800b108c",
-            "BattleStatusBitToTimerIndex": "0x800af834",
-            "g_BattleWork": "0x800f5d4c"
-          },
-          "functions": {
-            "BattleUnitClearStatusTimer": [
-              48532,
-              112
-            ]
-          }
-        },
-        {
-          "addresses": {
             ".text": "0x800a2d5c",
             "BattleQueueEvent": "0x800a7254"
           },
@@ -7622,21 +7184,6 @@
             "BattlePostRefreshMenus": [
               50740,
               44
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a2d34",
-            "BattleClearFocusedActor": "0x800a23bc",
-            "BattleInitUnitAction": "0x800b108c",
-            "BattleQueueEvent": "0x800a7254",
-            "g_BattleWork": "0x800f5d4c"
-          },
-          "functions": {
-            "BattlePostChangeManipulate": [
-              51296,
-              168
             ]
           }
         },
@@ -7947,153 +7494,6 @@
             "BattleMenuUpdateHpMpBars": [
               1416,
               1044
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x800f356c",
-            ".text": "0x800e1654",
-            "BattleMenuDrawMpCost": "0x800e36a0",
-            "BattleMenuSetListClip": "0x800d9c08",
-            "SysKernGetString": "0x80015264",
-            "SysMenuDrawScrollbar": "0x800284dc",
-            "SysMenuDrawString": "0x80026f9c",
-            "SysMenuSetDrawMode": "0x80026a8c",
-            "g_ActiveCharacters": "0x8009d960",
-            "g_BattleMenuTables": "0x800f9248",
-            "Savemap": "0x8009c7f8",
-            ".rodata": "0x800a1038",
-            "BattleMenuIsMateriaColorBanned": "0x800e5fc8",
-            "SysMenuGetMateriaColorByType": "0x80026094"
-          },
-          "functions": {
-            "BattleMenuDrawEnemySkills": [
-              10612,
-              460
-            ],
-            "BattleMenuGetLastActivePartyId": [
-              18672,
-              64
-            ],
-            "BattleMenuGetLastActivePartyIndex": [
-              18736,
-              68
-            ],
-            "BattleMenuIsMateriaColorBanned": [
-              18804,
-              100
-            ],
-            "BattleMenuStripRestrictedMateria": [
-              18904,
-              224
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800e1658",
-            "BattleMenuSetListClip": "0x800d9c08",
-            "SysKernGetString": "0x80015264",
-            "SysMenuDebugMark": "0x80026bb4",
-            "SysMenuDrawString": "0x80026f9c",
-            "SysMenuSetDrawMode": "0x80026a8c",
-            "g_BattleManipulateAttacks": "0x8016710c",
-            "g_BattleManipulatedEnemy": "0x80158e90",
-            "g_BattleMenuTables": "0x800f9248",
-            ".data": "0x800f3370",
-            "g_BattleReelInputDelay": "0x800f58f4",
-            "g_BattleReelSpeed": "0x800f58f8",
-            "g_BattleData": "0x801637a0",
-            "Savemap": "0x8009c7f8",
-            "g_TifaReelCount": "0x800f5908",
-            "g_TifaReelIds": "0x80163d04",
-            "BattlePlaySoundSlot3": "0x800bb9fc",
-            "SysMenuDrawReelShade": "0x80028988",
-            "SysMenuDrawTexturedRect": "0x80028cf8",
-            "g_Pad0KeysPressed": "0x80062d30",
-            "g_SavemapBusy": "0x80062d4d",
-            "g_HandicapReelSeed": "0x80163794",
-            "g_HandicapReels": "0x800f590c",
-            "g_HandicapRound": "0x80163798"
-          },
-          "functions": {
-            "BattleMenuDrawManipulate": [
-              13344,
-              292
-            ],
-            "BattleCaitSithSlotsReset": [
-              13636,
-              68
-            ],
-            "BattleCaitSithSlotsGetState": [
-              13704,
-              60
-            ],
-            "BattleCaitSithSlotsStoreResult": [
-              15636,
-              112
-            ],
-            "BattleTifaSlotsReset": [
-              15748,
-              292
-            ],
-            "BattleTifaSlotsGetState": [
-              16040,
-              68
-            ],
-            "BattleMenuDrawTifaSlots": [
-              16108,
-              740
-            ],
-            "BattleTifaSlotsStoreResult": [
-              16848,
-              156
-            ],
-            "BattleHandicapLoadReel": [
-              17032,
-              112
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x800f3540",
-            ".text": "0x800e1658",
-            "g_HandicapRound": "0x80163798"
-          },
-          "functions": {
-            "BattleHandicapIsReelStopped": [
-              17144,
-              36
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x800f3540",
-            ".rodata": "0x800a1038",
-            ".text": "0x800e1654",
-            "BattleAbsS32": "0x800e5974",
-            "BattleMenuGetLastActivePartyId": "0x800e5f44",
-            "BattleMenuGetLastActivePartyIndex": "0x800e5f84",
-            "BattleMenuStripRestrictedMateria": "0x800e602c",
-            "Savemap": "0x8009c7f8",
-            "SysGetHoursFromSeconds": "0x800237e0",
-            "SysInitPlayerStatFromEquip": "0x80020074",
-            "SysInitPlayerStatFromMateria": "0x80017888",
-            "g_ActiveCharacters": "0x8009d960",
-            "g_BattleMenuTables": "0x800f9248",
-            "g_BattleShownHp": "0x80151838",
-            "g_BattleShownMp": "0x80151860",
-            "g_BattleStartFXFlags": "0x800f9f34",
-            "g_HandicapReels": "0x800f590c",
-            "g_HandicapRound": "0x80163798"
-          },
-          "functions": {
-            "BattleHandicapApply": [
-              19128,
-              1832
             ]
           }
         },
@@ -9687,7 +9087,6 @@
             "g_BattlePendingActionWriteIdx": "0x800f3b70",
             "g_BattlePendingActions": "0x800f3aec",
             "g_BattleSceneID": "0x80062f38",
-            "g_BattleModels": "0x80151a78",
             "g_BattleFallbackAttackCmd": "0x800f3b98",
             "g_BattleOriginalAttackCmd": "0x800f3b84",
             ".data": "0x800e7a4c",
@@ -9726,27 +9125,16 @@
             "BattleQueueOpcodeAction": "0x800b2b5c",
             "BattleRunUnitScript": "0x800a6000",
             "func_800A3488": "0x800a3488",
-            "BattleUnitGetManipulatorSlot": "0x800a44d8",
-            "BattleEnableLimitToPlayerWithoutSpeed": "0x800a4f14",
-            "func_800A4D88": "0x800a4d88",
-            "BattleGetItemFromSlot": "0x800a64b4",
-            "func_800A555C": "0x800a555c",
-            "BattleReleaseUnitReservedItems": "0x800a56b0",
-            "BattleUnitCalcSpeed": "0x800ae954",
-            "BattleQueueEffect": "0x800b10f0",
             "g_BattleCallbackEvent": "0x800f449c",
             "g_BattlePartyEventReadIdx": "0x800f4a9c",
             "g_BattlePartyEventWriteIdx": "0x800f4aa8",
             "BattleGetNextEventQueueIndex": "0x800a71e8",
-            "BattlePickRandomThrowItem": "0x800a5990",
-            "BattleRemoveUnitReservedItem": "0x800a55f4",
-            "func_800B12DC": "0x800b12dc",
-            "SysSetEngineErrorCode": "0x800155c0",
             "BattleCopyTargTypeDatToTmp": "0x800a8d60",
             "BattleGetAttackIdInSceneByAttackId": "0x800b11b4",
             "BattleSetActionEffect": "0x800a8d88",
             "SetActionStatusChange": "0x800a8dcc",
             "SysGetLimitCmdId": "0x80015b18",
+            "SysSetEngineErrorCode": "0x800155c0",
             "func_800A8E54": "0x800a8e54",
             "BattleSetLastMsgTimeAndSfx": "0x800a3208",
             "BattleUnitGetFirstAffinityIndex": "0x800ae6c0",
@@ -9765,7 +9153,9 @@
             "BattleSetPowerFromWeaponMateriaAp": "0x800aa574",
             "SysGetRandomByteFromTable": "0x80014b8c",
             "func_800A8E34": "0x800a8e34",
+            "func_800B12DC": "0x800b12dc",
             "SysIncSeedForRandom": "0x80014b70",
+            "BattleUnitCalcSpeed": "0x800ae954",
             "g_MateriaData": "0x800731fc",
             "SysCountActiveBits": "0x80014a74",
             "BattleApplyActionEffect": "0x800a8e84",
@@ -9814,14 +9204,11 @@
             "BattleRollStatusHit": "0x800ace88",
             "BattleMorphEnemy": "0x800a2db0",
             "SysAddSubWithMaxMinBound": "0x80014b24",
-            "g_BattleHitFormulaOffs": "0x800f4af0",
-            "BattleAddBarriersModifier": "0x800ad73c",
-            "BattleAddRndModifierAndZeroCheck": "0x800ad8dc",
-            "BattleAddSplitQuaterModifier": "0x800ad804",
-            "BattleApplySadnessDamageReduction": "0x800ad890",
             "BattleStatusBitToTimerIndex": "0x800af834",
             "BattleInitUnitAction": "0x800b108c",
             "BattleInvalidateQueuedMessages": "0x800b1304",
+            "BattleQueueEffect": "0x800b10f0",
+            "BattleReleaseUnitReservedItems": "0x800a56b0",
             "func_800AEBF0": "0x800aebf0",
             "BattleUnitInitStatusTimer": "0x800aeb20",
             "BattleRestoreBattleActionIfCan": "0x800af0c4",
@@ -9909,10 +9296,6 @@
             "BattleUpdateUnitMasks": [
               13080,
               772
-            ],
-            "func_800A4B3C": [
-              14612,
-              96
             ],
             "BattleInitCharCmdState": [
               14716,
@@ -10002,78 +9385,6 @@
               20560,
               552
             ],
-            "BattleGetItemFromSlot": [
-              21132,
-              136
-            ],
-            "BattleUnitResetAtbGauge": [
-              21268,
-              84
-            ],
-            "BattleEnableLimitToPlayerResettingBar": [
-              21384,
-              108
-            ],
-            "BattleUnitChkClearActiveTurn": [
-              21492,
-              136
-            ],
-            "BattleUnitStealRndPartyItem": [
-              22228,
-              320
-            ],
-            "BattleUnitAddMenuListFlags": [
-              22548,
-              52
-            ],
-            "func_800A6A70": [
-              22600,
-              84
-            ],
-            "BattleSearchAndRemoveItemFromSlot": [
-              22880,
-              116
-            ],
-            "BattleSetLimitBreakStringToDisplay": [
-              23004,
-              88
-            ],
-            "BattleUnitSetStolenItem": [
-              23092,
-              100
-            ],
-            "BattleClearStatusBit": [
-              23192,
-              80
-            ],
-            "BattleChangeSlownumbToPetrify": [
-              23316,
-              76
-            ],
-            "BattleTickPoison": [
-              23392,
-              116
-            ],
-            "BattleHudResetLimit": [
-              23524,
-              96
-            ],
-            "BattleRemovePlayersFromBattle": [
-              23668,
-              408
-            ],
-            "BattleUnitMarkSensed": [
-              24168,
-              52
-            ],
-            "func_800A70C4": [
-              24220,
-              108
-            ],
-            "func_800A7130": [
-              24328,
-              176
-            ],
             "BattleEventQueueInit": [
               24524,
               96
@@ -10081,26 +9392,6 @@
             "BattleProcessEventQueue": [
               24736,
               248
-            ],
-            "BattleSetupThrowAction": [
-              25136,
-              264
-            ],
-            "BattleSetupCoinThrowAction": [
-              25400,
-              332
-            ],
-            "BattleActionType04": [
-              25764,
-              184
-            ],
-            "BattleResolveLimitActionIndex": [
-              25956,
-              192
-            ],
-            "BattleActionType07": [
-              26148,
-              244
             ],
             "BattleActionType0C": [
               26532,
@@ -10117,10 +9408,6 @@
             "BattleActionType17": [
               30788,
               552
-            ],
-            "BattleActionType1E": [
-              31472,
-              72
             ],
             "BattleApplyActionEffect": [
               31836,
@@ -10141,10 +9428,6 @@
             "BattleSetPowerFromWeaponMateriaAp": [
               37708,
               276
-            ],
-            "BattleApplyKoAllyDmgBonus": [
-              37984,
-              96
             ],
             "func_800AA738": [
               38160,
@@ -10213,34 +9496,6 @@
             "BattleAddPendingAbsorb": [
               49404,
               252
-            ],
-            "BattleHitFormulaInit": [
-              49752,
-              108
-            ],
-            "BattleDmgFormulaRun": [
-              49860,
-              252
-            ],
-            "BattleSetFormulaAndBaseDmg": [
-              50112,
-              340
-            ],
-            "BattleSetTmpDmgAsPhysical": [
-              50972,
-              632
-            ],
-            "BattleSetTmpDmgAsCurrentHp": [
-              52632,
-              52
-            ],
-            "BattleSetTmpDmgAsMaxHpMinusCurrentHp": [
-              52684,
-              92
-            ],
-            "BattleLowerFunc18": [
-              52824,
-              436
             ],
             "BattleSetTmpDmgAsNumOfEscapes": [
               53260,
@@ -10342,14 +9597,6 @@
               62836,
               256
             ],
-            "BattleRollManipulateHit": [
-              63208,
-              636
-            ],
-            "BattleCalcDefPercent": [
-              63852,
-              128
-            ],
             "BattleResolveAttackFacing": [
               63980,
               484
@@ -10406,54 +9653,6 @@
       "groups": [
         {
           "addresses": {
-            ".text": "0x800b33f4",
-            "BattleCdromReadChain": "0x800b7fb4",
-            "BattleLoadFirstPlayer": "0x800b3cd0",
-            "BattleSelectPlayerModelFiles": "0x800c5e94",
-            "D_800EA50C": "0x800ea520",
-            "D_800F8384": "0x800f8518",
-            "SysCdromStartLoadLzs": "0x80033eac",
-            "BattleCallbacksReset": "0x800bc1e0",
-            "D_800F7DE4": "0x800f7f78",
-            "D_800F7ED4": "0x800f8068",
-            "D_800F837C": "0x800f8510",
-            "D_800F8380": "0x800f8514",
-            "D_800F9D94": "0x800f9f28",
-            "D_800F9D98": "0x800f9f2c",
-            "D_800F9D9C": "0x800f9f30",
-            "D_800F9F28": "0x800fa0bc",
-            "D_800FA6D4": "0x800fa868",
-            "D_800FAFDC": "0x800fb170",
-            "D_801031E0": "0x80103374",
-            "D_801516A0": "0x80151834",
-            "D_801517C4": "0x80151958",
-            "D_801590CC": "0x80159260",
-            "D_801590D8": "0x8015926c",
-            "D_801590E0": "0x80159274",
-            "D_801620A0": "0x80162234",
-            "D_801620A4": "0x80162238",
-            "D_80162974": "0x80162b08",
-            "D_80163B38": "0x80163ccc",
-            "D_80163C7C": "0x80163e10",
-            "D_80166F58": "0x801670ec",
-            "func_800C5BEC": "0x800c5bec",
-            "g_BattleActionQueue": "0x8016392c",
-            "g_BattleModelFadeFrames": "0x800f8508",
-            "g_BattleModels": "0x80151a78"
-          },
-          "functions": {
-            "BattleLoadSeffects": [
-              2372,
-              80
-            ],
-            "func_800B3E2C": [
-              2616,
-              384
-            ]
-          }
-        },
-        {
-          "addresses": {
             ".text": "0x800b4200",
             "BattleCdromReadChain": "0x800b7fb4",
             "D_80062D98": "0x80062d4c",
@@ -10463,69 +9662,6 @@
             "func_800B7F6C": [
               15724,
               72
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800b5800",
-            "BattleCdromReadChain": "0x800b7fb4",
-            "D_800FA6B8": "0x800fa84c",
-            "D_80163B80": "0x80163d14",
-            "SystemLoadFileBySector": "0x80033e6c",
-            "func_800BB89C": "0x800bb89c",
-            "g_BattleData": "0x801637a0"
-          },
-          "functions": {
-            "func_800BB804": [
-              24580,
-              96
-            ],
-            "func_800BB864": [
-              24676,
-              56
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".rodata": "0x800a05f4",
-            ".text": "0x800b5c80",
-            "BattleApplyToggleFlag": "0x800cdda4",
-            "BattleCameraRegister": "0x800bc11c",
-            "D_800E9E5C": "0x800e9e70",
-            "D_800EA194": "0x800ea1a8",
-            "D_80151200": "0x80151394",
-            "D_801517F0": "0x80151984",
-            "D_80151844": "0x801519d8",
-            "D_801518A4": "0x80151a38",
-            "D_801590CC": "0x80159260",
-            "D_80161EEC": "0x80162080",
-            "D_80163B3C": "0x80163cd0",
-            "D_80163C74": "0x80163e08",
-            "D_80163F30": "0x801640c4",
-            "D_80166F68": "0x801670fc",
-            "D_801A0000": "0x801a0000",
-            "D_801A0008": "0x801a0008",
-            "func_800BBA84": "0x800bba84",
-            "func_800BE49C": "0x800be49c",
-            "func_800BE69C": "0x800be69c",
-            "func_800BFA98": "0x800bfa98",
-            "func_800BFB88": "0x800bfb88",
-            "func_800BFF88": "0x800bff88",
-            "func_800C0410": "0x800c0410",
-            "func_800C4FC8": "0x800c4fc8",
-            "g_BattleCameraPos": "0x80158e94",
-            "g_BattleCameraSlots": "0x800f806c",
-            "g_BattleData": "0x801637a0",
-            "g_BattleModels": "0x80151a78",
-            "rcos": "0x80039a3c",
-            "rsin": "0x80039970"
-          },
-          "functions": {
-            "BattleExecuteCameraPositionScript": [
-              28316,
-              6528
             ]
           }
         },
@@ -10629,201 +9765,6 @@
             "BattleModelUpdateBoneHeight": [
               15676,
               36
-            ]
-          }
-        }
-      ]
-    },
-    "reference/ff7-decomp/src/battle/battle3.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x800dbb9c",
-            "D_800F3124": "0x800f3138",
-            "D_800F55D8": "0x800f576c",
-            "g_Labels": "0x800491b8"
-          },
-          "functions": {
-            "BattleFormatAmountString": [
-              1028,
-              320
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800dd664",
-            "BattleAppendSetupInfoRow": "0x800ddc48",
-            "BattleDrawPauseOverlay": "0x800ddcfc",
-            "BattleSetStatusFlashState": "0x800d9f70",
-            "D_800F514D": "0x800f52e1",
-            "D_800F5628": "0x800f57bc",
-            "Savemap": "0x8009c7f8",
-            "func_800D93E4": "0x800d93f8",
-            "g_BattleMenuPartySlot": "0x800f3a34",
-            "g_BattleWidgetState": "0x800f52e0",
-            "g_Pad0Keys": "0x80062d2c",
-            "g_SavemapBusy": "0x80062d4d"
-          },
-          "functions": {
-            "BattleMenuDrawActiveWidgets": [
-              2112,
-              348
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800ddff4",
-            "BattleRefreshMenu": "0x800a4f60",
-            "D_800F1EF0": "0x800f1f04",
-            "D_800F1F02": "0x800f1f16",
-            "D_800F3163": "0x800f3177",
-            "D_800F57CC": "0x800f5960",
-            "D_800F90B4": "0x800f9248",
-            "D_800F977C": "0x800f9910",
-            "g_ActiveCharacters": "0x8009d960",
-            "g_BattleMenuPartySlot": "0x800f3a34"
-          },
-          "functions": {
-            "BattleMenuWidgetCommandReset": [
-              2872,
-              248
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800de628",
-            "D_800F57CC": "0x800f5960",
-            "D_800F90B4": "0x800f9248",
-            "g_BattleItemMenuRowCount": "0x80167108",
-            "g_BattleMenuPartySlot": "0x800f3a34"
-          },
-          "functions": {
-            "BattleMenuWidgetInit": [
-              3128,
-              128
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800deb9c",
-            "BattleRefreshMenu": "0x800a4f60",
-            "D_800F57CC": "0x800f5960",
-            "D_800F90B4": "0x800f9248",
-            "g_BattleMenuPartySlot": "0x800f3a34",
-            "BattlePlayMenuSound": "0x800bb9b8",
-            "BattleSetStatusFlashState": "0x800d9f70",
-            "D_800F3894": "0x800f3a28",
-            "D_800F389E": "0x800f3a32",
-            "D_800F38A2": "0x800f3a36",
-            "D_800F99E4": "0x800f9b78",
-            "D_800FAFD4": "0x800fb168",
-            "SysMenuHandleButtons": "0x80026500",
-            "func_800E6B94": "0x800e6ba8",
-            "g_ActiveCharacters": "0x8009d960",
-            "g_BattleMenuModalWidgetId": "0x800f3a2a",
-            "g_Pad0KeysRepeat": "0x80062d32"
-          },
-          "functions": {
-            "BattleMenuWidgetSub2Reset": [
-              3696,
-              156
-            ],
-            "BattleMenuInputState7": [
-              3852,
-              420
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".rodata": "0x800a0f9c",
-            ".text": "0x800df738",
-            "BattleMenuCommitWItemPair": "0x800de2c8",
-            "BattleMenuSetTargetMask": "0x800e68c8",
-            "BattlePlayMenuSound": "0x800bb9b8",
-            "BattleSetStatusFlashState": "0x800d9f70",
-            "D_800F300C": "0x800f3020",
-            "D_800F310E": "0x800f3122",
-            "D_800F3120": "0x800f3134",
-            "D_800F314E": "0x800f3162",
-            "D_800F3894": "0x800f3a28",
-            "D_800F389D": "0x800f3a31",
-            "D_800F389E": "0x800f3a32",
-            "D_800F38A4": "0x800f3a38",
-            "D_800F38A6": "0x800f3a3a",
-            "D_800F38A7": "0x800f3a3b",
-            "D_800F38A9": "0x800f3a3d",
-            "D_800F514D": "0x800f52e1",
-            "D_800F515F": "0x800f52f3",
-            "D_800F5161": "0x800f52f5",
-            "D_800F5166": "0x800f52fa",
-            "D_800F5167": "0x800f52fb",
-            "D_800F5168": "0x800f52fc",
-            "D_800F562C": "0x800f57c0",
-            "D_800F5630": "0x800f57c4",
-            "D_800F5634": "0x800f57c8",
-            "D_800F5638": "0x800f57cc",
-            "D_800F563C": "0x800f57d0",
-            "D_800F90B4": "0x800f9248",
-            "D_800F99E4": "0x800f9b78",
-            "D_800FAFD4": "0x800fb168",
-            "D_800FAFDC": "0x800fb170",
-            "D_80151698": "0x8015182c",
-            "D_801516F8": "0x8015188c",
-            "Savemap": "0x8009c7f8",
-            "func_800A4E40": "0x800a4e40",
-            "func_800DDFEC": "0x800de000",
-            "func_800E08C4": "0x800e08d8",
-            "func_800E0BE0": "0x800e0bf4",
-            "func_800E7170": "0x800e7184",
-            "g_BattleItemList": "0x8016734c",
-            "g_BattleItemListDirty": "0x80167109",
-            "g_BattleMenuModalWidgetId": "0x800f3a2a",
-            "g_BattleMenuPartySlot": "0x800f3a34",
-            "g_BattleWidgetState": "0x800f52e0",
-            "g_Pad0Keys": "0x80062d2c",
-            "g_Pad0KeysPressed": "0x80062d30",
-            "g_Pad0KeysRepeat": "0x80062d32",
-            "BattleMenuClearWidgetFlags": "0x800e0e08",
-            "BattleMenuUpdateHpMpBars": "0x800e1c54",
-            "D_80062D98": "0x80062d4c",
-            "D_800F198C": "0x800f19a0",
-            "D_800F3110": "0x800f3124",
-            "D_800F3150": "0x800f3164",
-            "D_800F57CC": "0x800f5960",
-            "D_801635F8": "0x8016378c",
-            "D_80163600": "0x80163794",
-            "D_80163604": "0x80163798",
-            "_D_80062DFD": "0x80062db1",
-            "g_BattleData": "0x801637a0",
-            "g_SavemapBusy": "0x80062d4d"
-          },
-          "functions": {
-            "BattleMenuUpdate": [
-              5904,
-              1956
-            ],
-            "BattleMenuInit": [
-              7860,
-              224
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800e3e10",
-            "BattleMenuGetStringWidth": "0x800e6834",
-            "D_800F3828": "0x800f39bc",
-            "SysMenuDrawString": "0x80026f9c"
-          },
-          "functions": {
-            "BattleMenuDrawItemDescription": [
-              10828,
-              108
             ]
           }
         }
