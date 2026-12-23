@@ -2,8 +2,8 @@
 #include "chi.h"
 
 #define ROUND_COUNT 10
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
-#define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
+#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
+#define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
 
 extern s16 g_MagicRoundFrames[ROUND_COUNT + 2];
 extern s16 g_MagicHitFrames[ROUND_COUNT];
