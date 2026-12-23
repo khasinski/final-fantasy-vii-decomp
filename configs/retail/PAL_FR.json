@@ -14349,29 +14349,13 @@
         "SysMenuSetWindowRect": "0x8001de28",
         "SysMenuStoreWindowColor": "0x8001de8c",
         "g_AkaoCmd": "0x8009a118",
-        "g_ButtonFunctionLabels": "0x801d2588",
-        "g_ButtonIcons": "0x801d1af0",
-        "g_ConfigButtonRow": "0x801d2968",
-        "g_ConfigButtons": "0x801d1b20",
-        "g_ConfigColorLabels": "0x801d28b8",
-        "g_ConfigColors": "0x801d936c",
-        "g_ConfigControllerLabels": "0x801d1ff4",
-        "g_ConfigCursorLabels": "0x801d207c",
-        "g_ConfigLabels": "0x801d1b2c",
-        "g_ConfigMenuTables": "0x801d290c",
-        "g_ConfigPad": "0x801d28f8",
-        "g_ConfigPadPressed": "0x801d28fc",
-        "g_ConfigPolys": "0x801d296c",
-        "g_ConfigState": "0x801d1aec",
-        "g_ConfigValueLabels": "0x801d2104",
-        "g_ConfigWindows": "0x801d28e0",
-        "g_MagicOrders": "0x801d28cc",
         "g_MenuColors": "0x80049104",
         "g_MenuRenderBufferIndex": "0x80062f3c",
         "g_Pad0Keys": "0x80062d2c",
         "g_Pad0KeysPressed": "0x80062d30",
         "g_Pad0KeysRepeat": "0x80062d32",
-        "g_RequiredButtonFunctions": "0x801d2900"
+        ".bss": "0x801d290c",
+        ".data": "0x801d1aec"
       }
     },
     "src/retail/eqipmenu/eqipmenu.c": {
@@ -14618,27 +14602,17 @@
             "SetSemiTrans": "0x80046744",
             "SysMenuSetDrawMode": "0x80026a8c",
             "g_CurrentOT": "0x80062fb8",
-            "g_NameFadeLevel": "0x801d1e78",
             "g_PolyPtr": "0x80062f08",
             "Savemap": "0x8009c7f8",
-            ".data": "0x801d906c",
+            ".data": "0x801d1e78",
             ".bss": "0x801d9758",
-            "g_DefaultNames": "0x801d8e6c",
-            "g_NameCharacter": "0x801d9068",
             "MENU_LoadTim": "0x80025d6c",
             "RestoreCharacter": "0x801d02c8",
             "SetDefaultName": "0x801d0328",
             "SysMenuStoreFontVram": "0x80025c6c",
-            "g_KeyboardPage": "0x801d9048",
-            "g_NameMenuTable": "0x801d9044",
-            "g_NamePortraits": "0x801d8de4",
-            "g_KeyboardHiragana": "0x801d8f44",
-            "g_KeyboardKatakana": "0x801d8fa0",
-            "g_KeyboardLatin": "0x801d8ffc",
             ".rodata": "0x801d0000",
             "FillInventory": "0x801d01cc",
             "SysMenuAddMateria": "0x80025484",
-            "g_CheatNames": "0x801d8e0c",
             "AppendLetter": "0x801d066c",
             "EraseLetter": "0x801d0724",
             "GetKeyboardLetter": "0x801d05bc",
@@ -14654,7 +14628,6 @@
             "SysMenuDrawWindow": "0x8001e05c",
             "SysMenuHandleButtons": "0x80026500",
             "SysMenuSetWindowRect": "0x8001de28",
-            "g_NameCommandLabels": "0x801d8f08",
             "g_Pad0Keys": "0x80062d2c",
             "g_Pad0KeysRepeat": "0x80062d32",
             "JoinParty": "0x801d14e8",
@@ -14776,7 +14749,7 @@
       "size": 10120,
       "addresses": {
         ".bss": "0x801e3a18",
-        ".data": "0x801df158",
+        ".data": "0x801d4f04",
         ".rodata": "0x801d0000",
         ".text": "0x801d0408",
         "AddPrim": "0x80046690",
@@ -14838,7 +14811,6 @@
         "VSync": "0x8003cdd8",
         "_bu_init": "0x800428d4",
         "_card_auto": "0x80048884",
-        "buster_tim": "0x801d4f1c",
         "close": "0x80042a74",
         "delete": "0x80042ab4",
         "firstfile": "0x80042a94",
@@ -14856,25 +14828,18 @@
         "g_Pad0KeysPressed": "0x80062d30",
         "g_PolyPtr": "0x80062f08",
         "g_SaveAvatarVramBackup": "0x801e92c4",
-        "g_SaveConfirmWindow": "0x801d4f10",
         "g_SaveErrorStrings": "0x801e3650",
-        "g_SaveFadeBrightness": "0x801d4f04",
         "g_SaveFile": "0x801e72b8",
         "g_SaveFileHeader": "0x801e70b8",
-        "g_SaveFileWindows": "0x801def30",
         "g_SaveFontVramBackup": "0x801e48b8",
         "g_SaveFormatStrings": "0x801e3450",
         "g_SaveLabels": "0x801e2d48",
         "g_SaveSlotMask": "0x80062f20",
-        "g_SaveSlotWindow": "0x801d4f08",
-        "g_SaveTitle": "0x801def1c",
-        "g_SaveTitleWindow": "0x801def48",
         "g_SaveWriteRemaining": "0x801e92c0",
         "g_SavemapBusy": "0x80062d4d",
         "nextfile": "0x80042aa4",
         "open": "0x80042a44",
         "read": "0x80042a54",
-        "shiftJis_table": "0x801def54",
         "sprintf": "0x80042cfc",
         "write": "0x80042a64"
       }
@@ -14985,25 +14950,14 @@
         "g_AkaoCmd": "0x8009a118",
         "g_ArmorTable": "0x80071f70",
         "g_BattleCharIdToCharId": "0x800490cc",
-        "g_CommandWindow": "0x801d1f10",
-        "g_CommandWindowWidths": "0x801d1f08",
-        "g_LimitGaugeColors": "0x801d1f50",
         "g_MenuPartySlot": "0x80062f58",
         "g_MenuRenderBufferIndex": "0x80062f3c",
         "g_Pad0KeysPressed": "0x80062d30",
         "g_Pad0KeysRepeat": "0x80062d32",
-        "g_StatDerivedLabels": "0x801d1d78",
-        "g_StatElementLabels": "0x801d1bd8",
-        "g_StatElementNames": "0x801d1960",
-        "g_StatLabels": "0x801d1cdc",
-        "g_StatLimitLevelLabels": "0x801d1e7c",
-        "g_StatMenuTables": "0x801d1f68",
-        "g_StatPage": "0x801d195c",
-        "g_StatPartySlot": "0x801d1fa0",
-        "g_StatStatusNames": "0x801d19bc",
         "g_StatStatusPolys": "0x801d1fa4",
-        "g_StatWindow": "0x801d1f00",
-        "g_WeaponTable": "0x800739cc"
+        "g_WeaponTable": "0x800739cc",
+        ".bss": "0x801d1f68",
+        ".data": "0x801d195c"
       }
     },
     "src/retail/snobo/update_hud.c": {
@@ -15220,7 +15174,7 @@
       "size": 9076,
       "addresses": {
         ".bss": "0x801e40d4",
-        ".data": "0x801e39d0",
+        ".data": "0x801e2d40",
         ".rodata": "0x801d03b8",
         ".text": "0x801d2b90",
         "AddPrim": "0x80046690",
@@ -15298,20 +15252,15 @@
         "g_MemcardEvents": "0x8009a13c",
         "g_MenuLabels": "0x80049144",
         "g_MenuPolyBuffers": "0x8007808c",
-        "g_MenuStartMode": "0x801e2d44",
         "g_Pad0KeysPressed": "0x80062d30",
         "g_Pad0KeysRepeat": "0x80062d32",
         "g_PartyPortraitClut": "0x80075824",
         "g_PolyPtr": "0x80062f08",
         "g_SaveAvatarVramBackup": "0x801e92c4",
         "g_SaveCharClutBackup": "0x801e42ac",
-        "g_SaveErrorStrings": "0x801e3650",
         "g_SaveFontVramBackup": "0x801e48b8",
-        "g_SaveFormatStrings": "0x801e3450",
-        "g_SaveLabels": "0x801e2d48",
         "g_SaveSlotMask": "0x80062f20",
         "g_SavemapBusy": "0x80062d4d",
-        "g_TitleFadeBrightness": "0x801e2d40",
         "g_TitleResult": "0x801e3a18"
       }
     },
@@ -37400,6 +37349,452 @@
           [
             14516,
             128
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/cnfgmenu/cnfgmenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            40
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d0040"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801d1aec",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            48
+          ],
+          [
+            52,
+            12
+          ],
+          [
+            64,
+            1224
+          ],
+          [
+            1288,
+            136
+          ],
+          [
+            1424,
+            136
+          ],
+          [
+            1560,
+            1972
+          ],
+          [
+            3532,
+            20
+          ],
+          [
+            3552,
+            20
+          ],
+          [
+            3572,
+            24
+          ],
+          [
+            3596,
+            4
+          ],
+          [
+            3600,
+            4
+          ],
+          [
+            3604,
+            12
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/namemenu/keyboard.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            20
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d0014"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801d1e78",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            2852
+          ],
+          [
+            2856,
+            2852
+          ],
+          [
+            5708,
+            2852
+          ],
+          [
+            8560,
+            2852
+          ],
+          [
+            11412,
+            2852
+          ],
+          [
+            14264,
+            2852
+          ],
+          [
+            17116,
+            2852
+          ],
+          [
+            19968,
+            2852
+          ],
+          [
+            22820,
+            2852
+          ],
+          [
+            25672,
+            2852
+          ],
+          [
+            28524,
+            40
+          ],
+          [
+            28564,
+            96
+          ],
+          [
+            28660,
+            120
+          ],
+          [
+            28780,
+            96
+          ],
+          [
+            28876,
+            92
+          ],
+          [
+            28968,
+            92
+          ],
+          [
+            29060,
+            72
+          ],
+          [
+            29132,
+            4
+          ],
+          [
+            29136,
+            4
+          ],
+          [
+            29140,
+            28
+          ],
+          [
+            29168,
+            4
+          ],
+          [
+            29172,
+            1584
+          ],
+          [
+            30756,
+            4
+          ],
+          [
+            30760,
+            84
+          ],
+          [
+            30844,
+            64
+          ],
+          [
+            30908,
+            28
+          ],
+          [
+            30936,
+            8
+          ]
+        ],
+        "symbols": {
+          "s_AerithTim": "0x801d3fe8",
+          "s_BarretTim": "0x801d29a0",
+          "s_CaitSithTim": "0x801d6154",
+          "s_ChocoboTim": "0x801d82c0",
+          "s_CidTim": "0x801d779c",
+          "s_CloudTim": "0x801d1e7c",
+          "s_RedXiiiTim": "0x801d4b0c",
+          "s_TifaTim": "0x801d34c4",
+          "s_VincentTim": "0x801d6c78",
+          "s_YuffieTim": "0x801d5630"
+        }
+      }
+    ],
+    "src/retail/savemenu/savemenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            16,
+            32
+          ],
+          [
+            48,
+            332
+          ],
+          [
+            380,
+            8
+          ],
+          [
+            388,
+            8
+          ],
+          [
+            396,
+            8
+          ],
+          [
+            404,
+            545
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d0408"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801d4f04",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            12,
+            8
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            24,
+            40960
+          ],
+          [
+            40984,
+            20
+          ],
+          [
+            41004,
+            24
+          ],
+          [
+            41028,
+            8
+          ],
+          [
+            41036,
+            4
+          ],
+          [
+            41040,
+            516
+          ],
+          [
+            41556,
+            15212
+          ],
+          [
+            56768,
+            60
+          ],
+          [
+            56828,
+            4
+          ],
+          [
+            56832,
+            60
+          ]
+        ],
+        "symbols": {
+          ".rodata": "0x801d0000"
+        }
+      }
+    ],
+    "src/retail/savemenu/title.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d03b8",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            16,
+            32
+          ],
+          [
+            48,
+            32
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d2b90"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801e2d40",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            1800
+          ],
+          [
+            1808,
+            512
+          ],
+          [
+            2320,
+            896
+          ],
+          [
+            3216,
+            24
+          ],
+          [
+            3240,
+            8
+          ],
+          [
+            3248,
+            20
+          ],
+          [
+            3268,
+            8
+          ],
+          [
+            3276,
+            12
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/statmenu/statmenu.c": [
+      {
+        "section": ".data",
+        "address": "0x801d195c",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            92
+          ],
+          [
+            96,
+            540
+          ],
+          [
+            636,
+            808
+          ],
+          [
+            1444,
+            8
+          ],
+          [
+            1452,
+            8
+          ],
+          [
+            1460,
+            64
+          ],
+          [
+            1524,
+            24
           ]
         ],
         "symbols": {}

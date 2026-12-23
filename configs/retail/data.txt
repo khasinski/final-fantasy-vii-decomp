@@ -82,3 +82,11 @@ src/retail/mgicmenu/mgicmenu.c
 src/PREVIEWS/overlays/mgicmenu/mgicmenu.c
 src/retail/shopmenu/shopmenu.c
 src/PREVIEWS/overlays/shopmenu/shopmenu.c
+src/retail/cnfgmenu/cnfgmenu.c
+src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
+src/retail/namemenu/keyboard.c
+src/retail/savemenu/savemenu.c
+src/retail/savemenu/title.c
+src/PREVIEWS/overlays/savemenu/savemenu.c
+src/retail/statmenu/statmenu.c
+src/PREVIEWS/overlays/statmenu/statmenu.c

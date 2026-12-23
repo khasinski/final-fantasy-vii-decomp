@@ -14,12 +14,12 @@ typedef enum {
     SLOT_LABEL_LEVEL,
 } SaveSlotLabel;
 
-#if defined(RETAIL_JP_INT) || defined(MENU_LOCALIZED)
-extern s32 g_TitleFadeBrightness;
-#else
 s32 g_TitleFadeBrightness = 255;
 StartMenuMode g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
-u8 g_SaveLabels[37][0x18] = {
+#ifdef MENU_LOCALIZED
+#include "../../../retail/savemenu/labels.inc"
+#else
+u8 g_SaveLabels[][SAVE_LABEL_SIZE] = {
     _S("ロード"),
     _S("スロットをえらんでください。"),
     _S("ファイルをえらんでください。"),
@@ -56,7 +56,12 @@ u8 g_SaveLabels[37][0x18] = {
     _S("ほんとうにセーブしますか？"),
     _S("はい"),
     _S("いいえ"),
+#ifdef RETAIL_JP_INT
+    _S("この旧ファイルに上\xFD\x68するとＦＦ７インターナショナルでしか"),
+    _S("使えなくなります。ほんとうにセーブしますか？"),
+#else
     _S(""),
+#endif
 };
 u8 g_SaveFormatStrings[8][30] = {
     _S("しょりかんりょう"),
