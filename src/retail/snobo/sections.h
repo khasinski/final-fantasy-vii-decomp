@@ -4,6 +4,7 @@
 #include "fall.h"
 #include "props.h"
 #include "snow.h"
+#include <libgpu.h>
 
 // What a section of the course places when the rider reaches it for the first time.
 
@@ -15,6 +16,10 @@ typedef struct {
 typedef struct {
     s16 x, y, z;
 } SnowOffset;
+
+// Kinds of icicles and of the balls that roll across the course, which may be added up.
+enum { SNOW_ICICLE_LARGE = 1, SNOW_ICICLE_FIXED = 2 }; // a fixed one never drops
+enum { SNOW_BALL_FROM_LEFT = 1, SNOW_BALL_FAST = 2 };
 
 extern SnowPropInit g_SnowBalloon, g_SnowJumper, g_SnowMoogle, g_SnowSign, g_SnowRock, g_SnowSnowman, g_SnowPillar;
 extern SnowPropInit g_SnowArch, g_SnowTree, g_SnowSmallTree, g_SnowWalker, g_SnowPatrol, g_SnowRowFlag;
@@ -29,11 +34,11 @@ void SnowSpawnFlagRow(s32 section);
 
 static inline void SnowSpawnBalloon(s16 section, s32 angle, SnowPos* pos, s32 kind) {
     g_SnowBalloon.param[0] = kind;
-    g_SnowBalloon.model = 0xF0;
-    g_SnowBalloon.drawFlags = 0x2007C00 + kind * 0x40;
+    g_SnowBalloon.model = SNOW_MODEL_BALLOON;
+    g_SnowBalloon.drawFlags = getClut(0, kind + SNOW_BALLOON_CLUT_Y) + SNOW_BALLOON_SEMI_TRANS;
     g_SnowBalloon.rot.vy = angle;
     g_SnowBalloon.pos.vx = pos->x;
-    g_SnowBalloon.pos.vy = pos->y - 0xA0000;
+    g_SnowBalloon.pos.vy = pos->y - SNOW_UNITS(160);
     g_SnowBalloon.pos.vz = pos->z;
     SnowSpawnProp(section, &g_SnowBalloon);
 }
@@ -116,7 +121,7 @@ static inline void SnowSpawnTree(s16 section, s32 model, s32 angle, SnowPos* pos
     g_SnowTree.pos.vx = pos->x;
     g_SnowTree.pos.vz = pos->z;
     g_SnowTree.pos.vy = pos->y;
-    g_SnowTree.pos.pad = pos->y + 0x400000;
+    g_SnowTree.pos.pad = pos->y + SNOW_UNITS(1024);
     SnowSpawnProp(section, &g_SnowTree);
 }
 
@@ -126,7 +131,7 @@ static inline void SnowSpawnSmallTree(s16 section, s32 model, s32 angle, SnowPos
     g_SnowSmallTree.rot.vy = angle;
     g_SnowSmallTree.pos.vy = pos->y;
     g_SnowSmallTree.pos.vz = pos->z;
-    g_SnowSmallTree.pos.pad = pos->y + 0x400000;
+    g_SnowSmallTree.pos.pad = pos->y + SNOW_UNITS(1024);
     SnowSpawnProp(section, &g_SnowSmallTree);
 }
 
@@ -138,7 +143,7 @@ static inline void SnowSpawnWalker(s16 section, s32 angle, s32* route) {
     g_SnowWalker.rot.vy = angle;
     g_SnowWalker.pos.vx = route[0];
     g_SnowWalker.pos.vy = route[1];
-    g_SnowWalker.pos.pad = route[1] + 0x600000;
+    g_SnowWalker.pos.pad = route[1] + SNOW_UNITS(1536);
     g_SnowWalker.pos.vz = route[2];
     g_SnowWalker.param[0] = route[3];
     g_SnowWalker.param[1] = route[4];
@@ -154,7 +159,7 @@ static inline void SnowSpawnPatrol(s16 section, s32 angle, s32* route) {
     g_SnowPatrol.rot.vy = angle;
     g_SnowPatrol.pos.vx = route[0];
     g_SnowPatrol.pos.vy = route[1];
-    g_SnowPatrol.pos.pad = route[1] + 0x600000;
+    g_SnowPatrol.pos.pad = route[1] + SNOW_UNITS(1536);
     g_SnowPatrol.pos.vz = route[2];
     g_SnowPatrol.param[0] = route[3];
     g_SnowPatrol.param[1] = route[4];

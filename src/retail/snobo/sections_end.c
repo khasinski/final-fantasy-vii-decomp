@@ -34,19 +34,19 @@ static inline void SnowCheckWall(s32 section, s32 start) {
 
 void SnowSection15(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSign(section, 0xED, 0xADC, &g_SnowPos15[0]);
+        SnowSpawnSign(section, SNOW_MODEL_SIGN, 0xADC, &g_SnowPos15[0]);
     }
 }
 
 void SnowSection50(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnMoogle(section, 0xEA, 0x726, &g_SnowPos50[0]);
+        SnowSpawnMoogle(section, SNOW_MODEL_MOOGLE, 0x726, &g_SnowPos50[0]);
     }
 }
 
 void SnowSection61(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSign(section, 0xED, 0xF1E, &g_SnowPos61[0]);
+        SnowSpawnSign(section, SNOW_MODEL_SIGN, 0xF1E, &g_SnowPos61[0]);
     }
 }
 
@@ -55,7 +55,7 @@ void SnowSection62(s32 section, s32 enter) {
 
 void SnowSection63(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSign(section, 0xEF, 0xB90, &g_SnowPos63[0]);
+        SnowSpawnSign(section, SNOW_MODEL_SIGN_2, 0xB90, &g_SnowPos63[0]);
     }
 }
 
@@ -64,7 +64,7 @@ void SnowSection91(s32 section, s32 enter) {
 
 void SnowSection115(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnMoogle(section, 0xEA, 0xE00, &g_SnowPos115[0]);
+        SnowSpawnMoogle(section, SNOW_MODEL_MOOGLE, 0xE00, &g_SnowPos115[0]);
     }
 }
 
@@ -82,7 +82,7 @@ void SnowSection233(s32 section, s32 enter) {
 
 void SnowSection277(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnMoogle(section, 0xEC, 0xF55, &g_SnowPos277[0]);
+        SnowSpawnMoogle(section, SNOW_MODEL_MOOGLE + 2, 0xF55, &g_SnowPos277[0]);
     }
 }
 
@@ -255,57 +255,57 @@ void SnowSection391(s32 section, s32 enter) {
 void SnowSection468(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnSnowball(section, 0x600, 0, &g_SnowPos468[0]);
-        SnowSpawnSnowball(section, 0x600, 1, &g_SnowPos468[1]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT, &g_SnowPos468[1]);
     }
 }
 
 void SnowSection470(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnSnowball(section, 0x600, 0, &g_SnowPos470[0]);
-        SnowSpawnSnowball(section, 0x600, 1, &g_SnowPos470[1]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT, &g_SnowPos470[1]);
     }
 }
 
 void SnowSection477(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, 3, &g_SnowPos477[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT | SNOW_BALL_FAST, &g_SnowPos477[0]);
     }
 }
 
 void SnowSection478(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, 2, &g_SnowPos478[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FAST, &g_SnowPos478[0]);
     }
 }
 
 void SnowSection483(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, 1, &g_SnowPos483[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT, &g_SnowPos483[0]);
         SnowSpawnSnowball(section, 0x600, 0, &g_SnowPos483[1]);
     }
 }
 
 void SnowSection484(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, 3, &g_SnowPos484[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT | SNOW_BALL_FAST, &g_SnowPos484[0]);
     }
 }
 
 void SnowSection486(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, 3, &g_SnowPos486[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT | SNOW_BALL_FAST, &g_SnowPos486[0]);
     }
 }
 
 void SnowSection487(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, 2, &g_SnowPos487[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FAST, &g_SnowPos487[0]);
     }
 }
 
 void SnowSection488(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, 1, &g_SnowPos488[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT, &g_SnowPos488[0]);
     }
 }
 
@@ -326,37 +326,37 @@ void SnowSection518(s32 section, s32 enter) {
 void SnowSection519(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnIcicle(section, 0, 0, &g_SnowPos519[0]);
-        SnowSpawnIcicle(section, 0xA00, 2, &g_SnowPos519[1]);
-        SnowSpawnIcicle(section, 0x400, 3, &g_SnowPos519[2]);
+        SnowSpawnIcicle(section, 0xA00, SNOW_ICICLE_FIXED, &g_SnowPos519[1]);
+        SnowSpawnIcicle(section, 0x400, SNOW_ICICLE_LARGE | SNOW_ICICLE_FIXED, &g_SnowPos519[2]);
     }
 }
 
 void SnowSection520(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnIcicle(section, 0x800, 0, &g_SnowPos520[0]);
-        SnowSpawnIcicle(section, 0x300, 2, &g_SnowPos520[1]);
+        SnowSpawnIcicle(section, 0x300, SNOW_ICICLE_FIXED, &g_SnowPos520[1]);
     }
 }
 
 void SnowSection525(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnIcicle(section, 0xC00, 2, &g_SnowPos525[0]);
-        SnowSpawnIcicle(section, 0, 1, &g_SnowPos525[1]);
-        SnowSpawnIcicle(section, 0x700, 2, &g_SnowPos525[2]);
+        SnowSpawnIcicle(section, 0xC00, SNOW_ICICLE_FIXED, &g_SnowPos525[0]);
+        SnowSpawnIcicle(section, 0, SNOW_ICICLE_LARGE, &g_SnowPos525[1]);
+        SnowSpawnIcicle(section, 0x700, SNOW_ICICLE_FIXED, &g_SnowPos525[2]);
     }
 }
 
 void SnowSection526(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnIcicle(section, 0x600, 2, &g_SnowPos526[0]);
-        SnowSpawnIcicle(section, 0xC00, 2, &g_SnowPos526[1]);
+        SnowSpawnIcicle(section, 0x600, SNOW_ICICLE_FIXED, &g_SnowPos526[0]);
+        SnowSpawnIcicle(section, 0xC00, SNOW_ICICLE_FIXED, &g_SnowPos526[1]);
     }
 }
 
 void SnowSection527(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnIcicle(section, 0x600, 2, &g_SnowPos527[0]);
-        SnowSpawnIcicle(section, 0xC00, 2, &g_SnowPos527[1]);
+        SnowSpawnIcicle(section, 0x600, SNOW_ICICLE_FIXED, &g_SnowPos527[0]);
+        SnowSpawnIcicle(section, 0xC00, SNOW_ICICLE_FIXED, &g_SnowPos527[1]);
     }
 }
 
@@ -371,44 +371,44 @@ void SnowSection528(s32 section, s32 enter) {
 
 void SnowSection529(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnIcicle(section, 0, 2, &g_SnowPos529[0]);
-        SnowSpawnIcicle(section, 0x800, 2, &g_SnowPos529[1]);
-        SnowSpawnIcicle(section, 0x400, 3, &g_SnowPos529[2]);
+        SnowSpawnIcicle(section, 0, SNOW_ICICLE_FIXED, &g_SnowPos529[0]);
+        SnowSpawnIcicle(section, 0x800, SNOW_ICICLE_FIXED, &g_SnowPos529[1]);
+        SnowSpawnIcicle(section, 0x400, SNOW_ICICLE_LARGE | SNOW_ICICLE_FIXED, &g_SnowPos529[2]);
     }
 }
 
 void SnowSection530(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnIcicle(section, 0, 0, &g_SnowPos530[0]);
-        SnowSpawnIcicle(section, 0x100, 2, &g_SnowPos530[1]);
+        SnowSpawnIcicle(section, 0x100, SNOW_ICICLE_FIXED, &g_SnowPos530[1]);
     }
 }
 
 void SnowSection531(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnIcicle(section, 0, 0, &g_SnowPos531[0]);
-        SnowSpawnIcicle(section, 0x500, 2, &g_SnowPos531[1]);
+        SnowSpawnIcicle(section, 0x500, SNOW_ICICLE_FIXED, &g_SnowPos531[1]);
     }
 }
 
 void SnowSection532(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnIcicle(section, 0, 0, &g_SnowPos532[0]);
-        SnowSpawnIcicle(section, 0, 3, &g_SnowPos532[1]);
+        SnowSpawnIcicle(section, 0, SNOW_ICICLE_LARGE | SNOW_ICICLE_FIXED, &g_SnowPos532[1]);
     }
 }
 
 void SnowSection533(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnIcicle(section, 0, 2, &g_SnowPos533[0]);
+        SnowSpawnIcicle(section, 0, SNOW_ICICLE_FIXED, &g_SnowPos533[0]);
         SnowSpawnIcicle(section, 0xC00, 0, &g_SnowPos533[1]);
     }
 }
 
 void SnowSection534(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnIcicle(section, 0x300, 2, &g_SnowPos534[0]);
-        SnowSpawnIcicle(section, 0xF00, 3, &g_SnowPos534[1]);
+        SnowSpawnIcicle(section, 0x300, SNOW_ICICLE_FIXED, &g_SnowPos534[0]);
+        SnowSpawnIcicle(section, 0xF00, SNOW_ICICLE_LARGE | SNOW_ICICLE_FIXED, &g_SnowPos534[1]);
     }
 }
 
@@ -416,14 +416,14 @@ void SnowSection535(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnIcicle(section, 0, 0, &g_SnowPos535[0]);
         SnowSpawnIcicle(section, 0x400, 0, &g_SnowPos535[1]);
-        SnowSpawnIcicle(section, 0x800, 2, &g_SnowPos535[2]);
-        SnowSpawnIcicle(section, 0xC00, 2, &g_SnowPos535[3]);
+        SnowSpawnIcicle(section, 0x800, SNOW_ICICLE_FIXED, &g_SnowPos535[2]);
+        SnowSpawnIcicle(section, 0xC00, SNOW_ICICLE_FIXED, &g_SnowPos535[3]);
     }
 }
 
 void SnowSection536(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnIcicle(section, 0, 1, &g_SnowPos536[0]);
-        SnowSpawnIcicle(section, 0x200, 2, &g_SnowPos536[1]);
+        SnowSpawnIcicle(section, 0, SNOW_ICICLE_LARGE, &g_SnowPos536[0]);
+        SnowSpawnIcicle(section, 0x200, SNOW_ICICLE_FIXED, &g_SnowPos536[1]);
     }
 }

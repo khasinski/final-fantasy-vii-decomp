@@ -20,32 +20,37 @@
 #endif
 
 // Where a section places its props, relative to the origin of the section.
-#define SNOW_SPOT                                                                                                      \
-    s16 angle;                                                                                                         \
-    s16 x, y, z
-
 typedef struct {
-    SNOW_SPOT;
+    s16 angle;
+    s16 x, y, z;
 } SnowSpot;
 
+// What the snowman hides, by the kind of its spot. Any other kind is empty.
+enum {
+    SNOW_SNOWMAN_AMBUSHER = 1,
+    SNOW_SNOWMAN_THROWN_RACER,
+    SNOW_SNOWMAN_RUNNER_LEFT,
+    SNOW_SNOWMAN_RUNNER_RIGHT
+};
+
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 kind;
 } SnowKindSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 model, subModel;
 } SnowModelSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 phase;
     s16 distance; // how far the racer keeps going
 } SnowRacerSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 height;
     s16 large;
     s16 fixed;
@@ -53,14 +58,14 @@ typedef struct {
 } SnowIcicleSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 height;
     s16 spin;
     s16 phase;
 } SnowHovererSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 phase;
     s16 turnShift;
     s16 speedShift;
@@ -71,7 +76,6 @@ typedef struct {
 #define SNOW_SLOPE_START 45122
 #define SNOW_SECTION_AT(z) ((((z) >> 12) - SNOW_SLOPE_START) / 1483 + 142)
 #define SNOW_SLOPE_Y(z) (((((z) >> 12) - SNOW_SLOPE_START) * 22629 / 84531 + 68150) << 12)
-
 
 void SnowPropFallen(SnowProp* prop);
 

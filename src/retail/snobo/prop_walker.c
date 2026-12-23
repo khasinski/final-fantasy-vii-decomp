@@ -2,12 +2,10 @@
 #include "props.h"
 #include "snow.h"
 
-// The second body, which replaces the one of the template, and two of the models drawn with it.
-#define SNOW_WALKER_BODY_2 0x105
-#define SNOW_WALKER_STAND_MODEL 0x106
-#define SNOW_WALKER_JUMP_MODEL 0x10B
-
-u16 g_SnowWalkFrames[6] = {0x106, 0x107, 0x108, 0x106, 0x109, 0x10A};
+u16 g_SnowWalkFrames[6] = {
+    SNOW_MODEL_LEGS_STAND, SNOW_MODEL_LEGS_STAND + 1, SNOW_MODEL_LEGS_STAND + 2,
+    SNOW_MODEL_LEGS_STAND, SNOW_MODEL_LEGS_STAND + 3, SNOW_MODEL_LEGS_STAND + 4,
+};
 
 void SnowPropHitSpinFly(SnowProp* prop);
 void SnowPropWalkerFade(SnowProp* prop);
@@ -60,8 +58,8 @@ void SnowPropHitSpinFly(SnowProp* prop) {
         prop->velocity.vx = prop->hitVx;
         prop->velocity.vz = prop->hitVz;
         SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
-        prop->init.model = SNOW_WALKER_BODY_2;
-        prop->init.subModel = SNOW_WALKER_JUMP_MODEL;
+        prop->init.model = SNOW_MODEL_WALKER_TURNED;
+        prop->init.subModel = SNOW_MODEL_LEGS_JUMP;
         g_SnowHitSection = prop->section;
     }
     prop->init.pos.vy += prop->velocity.vy;
@@ -102,7 +100,7 @@ void SnowPropWalkPatrol(SnowProp* prop) {
     prop->init.pos.vz += prop->velocity.vz;
     prop->init.subModel = g_SnowWalkFrames[(prop->init.param[3]++ >> 1) % 6];
     if (abs(prop->init.param[0] - prop->init.pos.vx) <= 0xFFFF) {
-        prop->init.subModel = SNOW_WALKER_STAND_MODEL;
+        prop->init.subModel = SNOW_MODEL_LEGS_STAND;
         prop->init.update = SnowPropWalkTurnHop;
         prop->init.param[2] = 8;
     }
@@ -128,13 +126,13 @@ void SnowPropHopWait(SnowProp* prop) {
     }
 
     if (prop->init.param[3] > 0) {
-        prop->init.subModel = SNOW_WALKER_STAND_MODEL;
+        prop->init.subModel = SNOW_MODEL_LEGS_STAND;
         if (prop->hitFlags & SNOW_HIT_TOUCHED) {
             prop->init.update = SnowPropWalkerFade;
             return;
         }
     } else if (prop->init.param[3] < 0) {
-        prop->init.subModel = SNOW_WALKER_JUMP_MODEL;
+        prop->init.subModel = SNOW_MODEL_LEGS_JUMP;
         prop->init.pos.vy += prop->velocity.vy;
         prop->velocity.vy += SNOW_GRAVITY;
         if (prop->velocity.vy > 0 && prop->init.pos.vy >= prop->init.param[2]) {
@@ -169,9 +167,9 @@ void SnowPropWalkTurnWait(SnowProp* prop) {
         prop->init.rot.pad = 0;
         prop->init.subModel = g_SnowWalkFrames[(prop->init.param[3]++ >> 1) % 6];
     } else if (t >= -0xB3) {
-        prop->init.subModel = SNOW_WALKER_STAND_MODEL;
+        prop->init.subModel = SNOW_MODEL_LEGS_STAND;
     } else {
-        prop->init.model = SNOW_WALKER_BODY_2;
+        prop->init.model = SNOW_MODEL_WALKER_TURNED;
         prop->init.param[2] = 0xC;
         prop->init.update = SnowPropWalkTurnHop;
     }

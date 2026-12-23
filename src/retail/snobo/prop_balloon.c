@@ -5,11 +5,9 @@
 // On the first course every kind of prop has its own copy of the routine that blinks and removes it after a hit. On the
 // second one all of them use SnowPropFallen.
 #ifdef SNOW_SECOND_COURSE
-#define SNOW_BALLOON_MODEL 0xB8
 #define SNOW_BALLOON_TIME 60
 #define SNOW_PROP_AFTER_HIT SnowPropFallen
 #else
-#define SNOW_BALLOON_MODEL 0xF0
 #define SNOW_BALLOON_TIME 120
 #define SNOW_PROP_AFTER_HIT SnowPropObstacleFade
 #endif
@@ -50,7 +48,7 @@ void SnowPropBalloonBob(SnowProp* prop) {
         g_SnowBalloonCount += g_SnowBalloonPoints[prop->init.param[0]];
     } else {
         s16 t = prop->timer++;
-        prop->init.model = ((t >> 3) & 3) + SNOW_BALLOON_MODEL;
+        prop->init.model = ((t >> 3) & 3) + SNOW_MODEL_BALLOON;
         prop->init.pos.vy += rsin(t << 5) * 2;
         if (abs(g_SnowHitSection - prop->section) < 2) {
             prop->init.update = SnowPropFloat;
@@ -80,7 +78,7 @@ void SnowPropBalloonCollect(SnowProp* prop) {
         }
     } else {
         phase = prop->timer++;
-        prop->init.model = ((phase >> 3) & 3) + SNOW_BALLOON_MODEL;
+        prop->init.model = ((phase >> 3) & 3) + SNOW_MODEL_BALLOON;
         prop->init.pos.vy += rsin(phase << 5) << 1;
         if (g_SnowHitSection) {
             diff = g_SnowHitSection - prop->section;
@@ -103,7 +101,7 @@ void SnowPropFloat(SnowProp* prop) {
             return;
         }
     }
-    prop->init.model = (((u16)prop->timer++ >> 3) & 3) + SNOW_BALLOON_MODEL;
+    prop->init.model = (((u16)prop->timer++ >> 3) & 3) + SNOW_MODEL_BALLOON;
     prop->init.pos.vy += prop->velocity.vy;
     prop->velocity.vy -= 2048;
 }

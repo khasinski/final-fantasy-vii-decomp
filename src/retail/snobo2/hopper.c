@@ -8,16 +8,16 @@ void SnowHopperHit(SnowProp* prop);
 void SnowHopperThrown(SnowProp* prop);
 void SnowPropBalloonCollect(SnowProp* prop);
 
-SnowPropInit g_SnowHopperInit = SNOW_PROP(0, 0xE5, 0, SNOW_DRAW_G3, 0x40, 0x140, 0x100,
+SnowPropInit g_SnowHopperInit = SNOW_PROP(0, SNOW_MODEL_LEGS_STAND, 0, SNOW_DRAW_G3, 0x40, 0x140, 0x100,
                                           SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowHopperWait);
 SnowPropInit g_SnowBalloonInit =
-    SNOW_PROP(0xB8, 0, 0, SNOW_DRAW_FT3, 0x88, 0xC0, 0,
-              SNOW_HITS(SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS), SnowPropBalloonCollect);
+    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x88, 0xC0, 0,
+              SNOW_HITS_TOUCH_ONLY, SnowPropBalloonCollect);
 
 void SnowSpawnHopper(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
-        g_SnowHopperInit.model = spot->kind + 0xE6;
-        SnowPlaceInit(&g_SnowHopperInit, section, (SnowSpot*)spot);
+        g_SnowHopperInit.model = spot->kind + SNOW_MODEL_HOPPER;
+        SnowPlaceInit(&g_SnowHopperInit, section, &spot->spot);
         g_SnowHopperInit.pos.pad = g_SnowHopperInit.pos.vy;
         SnowSpawnPropAs(section, &g_SnowHopperInit, SNOW_PROP_ACTIVE);
     }
@@ -49,12 +49,12 @@ void SnowHopperJump(SnowProp* prop) {
     y += prop->init.pos.vy;
     prop->init.pos.vy = y;
     if (y > SNOW_PROP_GROUND(prop)) {
-        prop->init.subModel = 0xE5;
+        prop->init.subModel = SNOW_MODEL_LEGS_STAND;
         prop->timer = 0;
         prop->init.update = SnowHopperWait;
         prop->init.pos.vy = SNOW_PROP_GROUND(prop);
     } else {
-        prop->init.subModel = 0xD0;
+        prop->init.subModel = SNOW_MODEL_LEGS_THROWN;
     }
 }
 
@@ -88,9 +88,9 @@ void SnowHopperThrown(SnowProp* prop) {
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot) {
     if (spot->kind == SNOW_BALLOON_STARS || !g_SnowTimeTrial) {
         g_SnowBalloonInit.param[0] = spot->kind;
-        g_SnowBalloonInit.drawFlags = (((spot->kind + 0x1F0) << 6) & 0xFFFF) | 0x02000000;
-        SnowPlaceInit(&g_SnowBalloonInit, section, (SnowSpot*)spot);
-        g_SnowBalloonInit.pos.vy -= 0xC0000;
+        g_SnowBalloonInit.drawFlags = (u16)getClut(0, spot->kind + SNOW_BALLOON_CLUT_Y) | SNOW_BALLOON_SEMI_TRANS;
+        SnowPlaceInit(&g_SnowBalloonInit, section, &spot->spot);
+        g_SnowBalloonInit.pos.vy -= SNOW_UNITS(192);
         SnowSpawnPropAs(section, &g_SnowBalloonInit, SNOW_PROP_ACTIVE);
     }
 }

@@ -2,6 +2,9 @@
 #include "props.h"
 #include "yaw.h"
 
+// A part of the tree and a work area behind it, in the scratchpad.
+#define SNOW_SPLIT_TREE ((SnowProp*)((u8*)SNOW_SCRATCH + 0x98))
+
 void SnowPropTreeFly(SnowProp* prop);
 void SnowPropTreeFade(SnowProp* prop);
 void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowWork* work);
@@ -16,7 +19,7 @@ static inline void SnowPulseTree(SnowProp* prop) {
     prop->init.drawFlags = phase << 7;
 }
 
-// A hit tree breaks into two halves that fly to both sides.
+// A hit tree breaks into three parts. One flies the way of the rider and the others to both sides of it.
 void SnowPropTree(SnowProp* prop) {
     SnowProp* half;
     SnowPulseTree(prop);
@@ -29,7 +32,7 @@ void SnowPropTree(SnowProp* prop) {
             prop->velocity.vx = prop->hitVx >> 1;
             prop->velocity.vz = prop->hitVz >> 1;
             prop->init.model++;
-            half = (SnowProp*)0x1F800098;
+            half = SNOW_SPLIT_TREE;
             *half = *prop;
             half->init.model++;
             SnowSplitTree(half, 0, -0x300, (SnowWork*)(half + 1));

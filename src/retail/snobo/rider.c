@@ -1,15 +1,10 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
+#include "models.h"
 #include "rider.h"
 #include "tmd.h"
 #include <gtemac.h>
 #include <inline_o.h>
-
-#ifdef SNOW_SECOND_COURSE
-#define SNOW_SHADOW_MODEL 0xAD
-#else
-#define SNOW_SHADOW_MODEL 0x110
-#endif
 
 // Takes the rider, a flag for the first frame and the work area. Few states need all of them.
 typedef void (*SnowRiderState)();
@@ -199,7 +194,7 @@ void SnowDrawPlayerShadow(SnowWork* work) {
 
     item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
     item->mat = work->matrix;
-    item->objIdx = SNOW_SHADOW_MODEL;
+    item->objIdx = SNOW_MODEL_SHADOW;
     item->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
     item->xformMode = SNOW_XFORM_FULL;
     item->flags = 2;

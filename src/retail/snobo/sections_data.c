@@ -19,7 +19,7 @@ SnowPropInit g_SnowMoogle = SNOW_PROP(0, 0, 1, SNOW_DRAW_G3, 0x98, 0x200, 0x1C0,
                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropMoogleIdle);
 SnowPropInit g_SnowSign = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xA0, 0x40, 0,
                                     SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), SnowPropSignHit);
-SnowPropInit g_SnowSnowman = SNOW_PROP(0xF4, 0, 0, SNOW_DRAW_G3, 0x1A0, 0xE0, 0xC0,
+SnowPropInit g_SnowSnowman = SNOW_PROP(SNOW_MODEL_SNOWMAN, 0, 0, SNOW_DRAW_G3, 0x1A0, 0xE0, 0xC0,
                                        SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropSnowman);
 SnowPropInit g_SnowTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x40, 0x140, 0x100,
                                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropTree);
@@ -27,20 +27,20 @@ SnowPropInit g_SnowSmallTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x28, 0x140,
                                          SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropTreeSway);
 SnowPropInit g_SnowRock = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xD0, 0x80, 0x40,
                                     SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
-SnowPropInit g_SnowPillar = SNOW_PROP(0x103, 0, 0, SNOW_DRAW_G3, 0xC0, 0x1C0, 0x1A0,
+SnowPropInit g_SnowPillar = SNOW_PROP(SNOW_MODEL_PILLAR, 0, 0, SNOW_DRAW_G3, 0xC0, 0x1C0, 0x1A0,
                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 SnowPropInit g_SnowBalloon =
-    SNOW_PROP(0xF0, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0,
-              SNOW_HITS(SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS), SnowPropBalloonBob);
+    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0,
+              SNOW_HITS_TOUCH_ONLY, SnowPropBalloonBob);
 SnowPropInit g_SnowRowFlag = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
                                        SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropRowFlag);
-SnowPropInit g_SnowWalker = SNOW_PROP(0x104, 0x107, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
+SnowPropInit g_SnowWalker = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND + 1, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
                                       SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkBounce);
-SnowPropInit g_SnowPatrol = SNOW_PROP(0x104, 0x106, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
+SnowPropInit g_SnowPatrol = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
                                       SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkWait);
 SnowPropInit g_SnowArch = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0x80,
-                                    SNOW_HITS(SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS), NULL);
-s16 g_SnowArchModel = 0x10F;
+                                    SNOW_HITS_TOUCH_ONLY, NULL);
+s16 g_SnowArchModel = SNOW_MODEL_ARCH;
 
 SnowPos g_SnowPos8[1] = {{SNOW_POS(768, 3956, -12431)}};
 SnowPos g_SnowPos15[1] = {{SNOW_POS(-4497, 11710, -22841)}};

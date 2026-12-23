@@ -1,14 +1,14 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
 
-// The second moogle sways. The first course knows it by its model only.
+// The moogle of kind 2 sways. The first course knows the kind only by the model.
 // On the first course every kind of prop has its own copy of the routine that blinks and removes it after a hit. On the
 // second one all of them use SnowPropFallen.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_MOOGLE_KIND(prop) ((prop)->init.param[0])
 #define SNOW_MOOGLE_AFTER_HIT SnowPropFallen
 #else
-#define SNOW_MOOGLE_KIND(prop) ((prop)->init.model - 0xEA)
+#define SNOW_MOOGLE_KIND(prop) ((prop)->init.model - SNOW_MODEL_MOOGLE)
 #define SNOW_MOOGLE_AFTER_HIT SnowPropMoogleFade
 #endif
 

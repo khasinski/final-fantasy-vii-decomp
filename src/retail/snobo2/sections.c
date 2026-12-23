@@ -5,7 +5,7 @@
 
 // What was hit lies there for a while and fades away.
 void SnowPropFallen(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
         prop->active = 0;
     }
 }

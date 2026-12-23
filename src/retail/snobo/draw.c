@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "draw.h"
+#include "models.h"
 #include "prims.h"
 #include "tmd.h"
 #include "yaw.h"
@@ -18,11 +19,6 @@
 // The colors of the tiles carry the code of a shaded triangle. This bit makes it the code of a quad.
 #define SNOW_QUAD_CODE 0x08000000
 #define SNOW_FENCE_POSTS 6
-#ifdef SNOW_SECOND_COURSE
-#define SNOW_POST_MODEL 0xAF
-#else
-#define SNOW_POST_MODEL 0xE6
-#endif
 
 typedef struct {
     u32 tag;
@@ -580,7 +576,7 @@ void SnowQueueTileModels(SnowDrawWork* work) {
                 item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
                 item->mat = work->mat;
                 item->xformMode = SNOW_XFORM_FULL;
-                item->objIdx = SNOW_POST_MODEL;
+                item->objIdx = SNOW_MODEL_FENCE_POST;
                 item->drawMode = SNOW_DRAW_FT3;
                 item->flags = 0;
             }

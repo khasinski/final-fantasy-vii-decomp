@@ -48,16 +48,16 @@ void SnowPropSnowman(SnowProp* prop) {
                     piece->init.model = prop->init.model + 2;
 #ifdef SNOW_SECOND_COURSE
                     switch (prop->init.param[0]) {
-                    case SNOWMAN_AMBUSHER:
+                    case SNOW_SNOWMAN_AMBUSHER:
                         SnowSpawnAmbusher(prop);
                         break;
-                    case SNOWMAN_THROWN_RACER:
+                    case SNOW_SNOWMAN_THROWN_RACER:
                         SnowSpawnThrownRacer(prop);
                         break;
-                    case SNOWMAN_RUNNER_LEFT:
+                    case SNOW_SNOWMAN_RUNNER_LEFT:
                         SnowSpawnHiddenRacer(prop, 0);
                         break;
-                    case SNOWMAN_RUNNER_RIGHT:
+                    case SNOW_SNOWMAN_RUNNER_RIGHT:
                         SnowSpawnHiddenRacer(prop, 1);
                         break;
                     }
