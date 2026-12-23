@@ -6,10 +6,22 @@
 // limit of the turn: after "sra 20" the original widens the shifted speed again ("sll v1,v0,16", "sra a2,v1,16"),
 // where this has one "move a2,v0". No difference or worse: about 4300 shapes with s16, u16 and s32 locals, inline
 // functions, macros and statements in one or both arms.
-// Seen in the dumps of the compiler: its combine pass joins a value only with the first use after it. The move stays
-// here because the comparison is the first use. Setting an s16 to the same value in two branches gives both shifts
-// and 892 bytes, but "sra a2" stands too early and v0 replaces v1, and there is no reason for such a branch.
-// The original may have a second use of the "sll 16" that a later pass removes.
+// 360000 random shapes (types, casts, reused variables, inline functions, other prototypes of SnowStepAngle) say why:
+// "sll 16" and "sra 16" stay apart only when they are in two basic blocks, because the combine pass works inside one
+// block. The sll belongs to the block that takes the step, the sra to the one that compares it with 4, and the
+// branch between the two is gone from the final code. The original probably had a condition there without any effect. With
+// an s16 speed this agrees in every byte with SNOBO and SNOBO2:
+//     speed = g_SnowRider.speed >> 4;
+//     offset = speed;
+//     step = (0x800 - value) & 0xFFF;
+//     if (offset > 0x40) {
+//         offset = 0x40;
+//     }
+//     offset = speed;
+//     if (offset < 4) {
+//         offset = 4;
+//     }
+// It is not used: the limit of 0x40 is a guess, any condition with a lost result gives the same code.
 
 void SnowSnapCamera(SnowCamWork* work) {
     s32 value;
