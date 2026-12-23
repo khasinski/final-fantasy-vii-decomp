@@ -241,15 +241,23 @@ void CondorDrawUnitHpText(void) {
     CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
 }
 
+// Where a glyph is in the picture. The word after a sum of money, from 0x80 on, has a place of its own.
+static inline s32 CondorFindGlyph(u8 glyph, s32 wordPlace) {
+    s32 place;
+
+    place = glyph;
+    if (place >= 0x80) {
+        place = (place & 0x7F) + wordPlace;
+    }
+    return place;
+}
+
 static inline void CondorCopyFundsGlyph(u8 glyph, u8 column, u8 width) {
     s32 row;
     s32 src;
 
     if (glyph != 0xFF) {
-        src = glyph;
-        if (src >= 0x80) {
-            src = (src & 0x7F) + 0x100;
-        }
+        src = CondorFindGlyph(glyph, 0x100);
         for (row = 0; row < 8; row++) {
             g_CondorFundsImage[column + row * width] = CONDOR_DIGITS[row][src];
         }
@@ -316,10 +324,7 @@ static inline void CondorCopyInfoGlyph(u8 glyph, u8 column, u8 width) {
     s32 src;
 
     if (glyph != 0xFF) {
-        src = glyph;
-        if (src >= 0x80) {
-            src |= 0x80; // no change, the place for the word after a sum of money
-        }
+        src = CondorFindGlyph(glyph, 0x80);
         for (row = 0; row < 8; row++) {
             g_CondorImage[column + row * width] = CONDOR_DIGITS[row][src];
         }
