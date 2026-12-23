@@ -1,8 +1,9 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-// WIP, only for JP: SubSeaSplit at 0xc434 (1612 bytes), which the later versions replaced by the three functions of
-// sea_cut.c. It splits a triangle of the sea floor in four, again and again, until it is small enough to be drawn.
-// NONMATCHING: it matches only with variables pinned to registers.
+// NONMATCHING, only for JP: SubSeaSplit at 0xc434 (1612 bytes), which the later versions replaced by the three functions
+// of sea_cut.c. It splits a triangle of the sea floor in four, again and again, until it is small enough to be drawn.
+// All bytes agree, but only with part, x, y, z and color pinned to t2 and t4 to t7. Without the pins 178 lines differ
+// (41 without the registers) and it is 4 bytes longer. The original never uses t3 here.
 #include "../../../src/retail/submar/sea.h"
 
 typedef struct {
@@ -39,12 +40,12 @@ typedef struct {
 } SplitWork;
 
 #define WORK ((SplitWork*)0x1F800000)
-#define WORD(c, n) (((u32*)(c))[n])
-#define COPY_PLAIN(to, from) a = WORD(from, 0); b = WORD(from, 1); c = WORD(from, 2); WORD(to, 0) = a; WORD(to, 1) = b; WORD(to, 2) = c
-#define COPY(to, from) do { a = WORD(from, 0); b = WORD(from, 1); c = WORD(from, 2); WORD(to, 0) = a; WORD(to, 1) = b; WORD(to, 2) = c; } while (0)
+#define WORD(corner, n) (((u32*)(corner))[n])
+#define COPY_PLAIN(to, from) x = WORD(from, 0); y = WORD(from, 1); z = WORD(from, 2); WORD(to, 0) = x; WORD(to, 1) = y; WORD(to, 2) = z
+#define COPY(to, from) do { x = WORD(from, 0); y = WORD(from, 1); z = WORD(from, 2); WORD(to, 0) = x; WORD(to, 1) = y; WORD(to, 2) = z; } while (0)
 #define gte_ldv3s(v) __asm__ volatile("lwc2 $0,0(%0); lwc2 $1,4(%0); lwc2 $2,12(%0); lwc2 $3,16(%0); lwc2 $4,24(%0); lwc2 $5,28(%0)" : : "r"(v))
-#define BEGIN() work->corners = q; work->level++; SubSeaSplit()
-#define END() q = work->corners; p = q - 3; work->corners = p; work->level--
+#define BEGIN() work->corners = part; work->level++; SubSeaSplit()
+#define END() part = work->corners; whole = part - 3; work->corners = whole; work->level--
 #define DRAW()                                                      \
     {                                                               \
         POLY_G3* poly = work->poly;                                 \
@@ -63,11 +64,11 @@ typedef struct {
     }
 
 void SubSeaSplit(void) {
-    register SeaCorner* p __asm__("$9");
-    register SeaCorner* q __asm__("$10");
-    register s32 a __asm__("$12");
-    register s32 b __asm__("$13");
-    register s32 c __asm__("$14");
+    SeaCorner* whole;
+    register SeaCorner* part __asm__("$10");
+    register s32 x __asm__("$12");
+    register s32 y __asm__("$13");
+    register s32 z __asm__("$14");
     register s32 color __asm__("$15");
     s32 flag;
     s32 z0;
@@ -79,20 +80,18 @@ void SubSeaSplit(void) {
     s32 min;
     s32 max;
     s32 v;
-    s32 m;
-    s32 n;
     SplitWork* work = WORK;
 
-    p = WORK->corners;
-    gte_ldv3s(p);
+    whole = WORK->corners;
+    gte_ldv3s(whole);
     gte_rtpt();
     __asm__ volatile("nop");
     {
         POLY_G3* poly = WORK->poly;
-        u32 color0 = WORK->code | WORD(&p[0], 2);
-        u32 color1 = WORD(&p[1], 2);
+        u32 color0 = WORK->code | WORD(&whole[0], 2);
+        u32 color1 = WORD(&whole[1], 2);
         *(u_long*)&poly->r0 = color0;
-        color0 = WORD(&p[2], 2);
+        color0 = WORD(&whole[2], 2);
         *(u_long*)&poly->r1 = color1;
         *(u_long*)&poly->r2 = color0;
     }
@@ -144,99 +143,98 @@ void SubSeaSplit(void) {
     } else {
         s32 x1, y1, z1, x2, y2, z2;
 
-        a = p[0].x;
-        b = p[0].y;
-        c = p[0].z;
-        color = WORD(&p[0], 2);
-        x1 = a + p[1].x;
-        y1 = b + p[1].y;
-        z1 = c + p[1].z;
-        x2 = a + p[2].x;
-        y2 = b + p[2].y;
-        z2 = c + p[2].z;
-        p[3].x = a;
-        p[3].y = b;
-        p[3].z = c;
-        WORD(&p[3], 2) = color;
-        a = p[0].r;
-        b = p[0].g;
-        c = p[0].b;
+        x = whole[0].x;
+        y = whole[0].y;
+        z = whole[0].z;
+        color = WORD(&whole[0], 2);
+        x1 = x + whole[1].x;
+        y1 = y + whole[1].y;
+        z1 = z + whole[1].z;
+        x2 = x + whole[2].x;
+        y2 = y + whole[2].y;
+        z2 = z + whole[2].z;
+        whole[3].x = x;
+        whole[3].y = y;
+        whole[3].z = z;
+        WORD(&whole[3], 2) = color;
+        x = whole[0].r;
+        y = whole[0].g;
+        z = whole[0].b;
         x1 /= 2;
         y1 /= 2;
         z1 /= 2;
         x2 /= 2;
         y2 /= 2;
         z2 /= 2;
-        p[4].x = x1;
-        p[4].y = y1;
-        p[4].z = z1;
-        p[5].x = x2;
-        p[5].y = y2;
-        p[5].z = z2;
-        color = (a + p[1].r) / 2;
-        color |= ((b + p[1].g) / 2) << 8;
-        color |= ((c + p[1].b) / 2) << 16;
-        WORD(&p[4], 2) = color;
-        a = (a + p[2].r) / 2;
-        color = a;
-        b = (b + p[2].g) / 2;
-        color |= b << 8;
-        c = (c + p[2].b) / 2;
-        color |= c << 16;
-        WORD(&p[5], 2) = color;
-        q = p + 3;
+        whole[4].x = x1;
+        whole[4].y = y1;
+        whole[4].z = z1;
+        whole[5].x = x2;
+        whole[5].y = y2;
+        whole[5].z = z2;
+        color = (x + whole[1].r) / 2;
+        color |= ((y + whole[1].g) / 2) << 8;
+        color |= ((z + whole[1].b) / 2) << 16;
+        WORD(&whole[4], 2) = color;
+        x = (x + whole[2].r) / 2;
+        color = x;
+        y = (y + whole[2].g) / 2;
+        color |= y << 8;
+        z = (z + whole[2].b) / 2;
+        color |= z << 16;
+        WORD(&whole[5], 2) = color;
+        part = whole + 3;
         work->level++;
-        work->corners = q;
+        work->corners = part;
         SubSeaSplit();
         END();
 
-        COPY(&q[0], &q[1]);
-        do { q[1].x = (p[1].x + p[2].x) / 2; } while (0);
-        do { q[1].y = (p[1].y + p[2].y) / 2; } while (0);
-        do { q[1].z = (p[1].z + p[2].z) / 2; } while (0);
-        a = (u32)(p[1].r + p[2].r) >> 1;
-        a |= ((p[1].g + p[2].g) >> 1) << 8;
-        a |= ((p[1].b + p[2].b) >> 1) << 16;
-        WORD(&q[1], 2) = a;
+        COPY(&part[0], &part[1]);
+        do { part[1].x = (whole[1].x + whole[2].x) / 2; } while (0);
+        do { part[1].y = (whole[1].y + whole[2].y) / 2; } while (0);
+        do { part[1].z = (whole[1].z + whole[2].z) / 2; } while (0);
+        x = (u32)(whole[1].r + whole[2].r) >> 1;
+        x |= ((whole[1].g + whole[2].g) >> 1) << 8;
+        x |= ((whole[1].b + whole[2].b) >> 1) << 16;
+        WORD(&part[1], 2) = x;
         BEGIN();
         END();
 
-        COPY(&q[2], &q[1]);
-        COPY_PLAIN(&q[1], &p[1]);
+        COPY(&part[2], &part[1]);
+        COPY_PLAIN(&part[1], &whole[1]);
         BEGIN();
         END();
 
         do {
-        s32 k;
-        s32 l;
-        q[0].x = (p[2].x + p[0].x) / 2;
-        l = p[0].y;
-        q[0].y = (p[2].y + l) / 2;
+        s32 y0;
+        part[0].x = (whole[2].x + whole[0].x) / 2;
+        y0 = whole[0].y;
+        part[0].y = (whole[2].y + y0) / 2;
         } while (0);
         do {
-        q[0].z = (p[2].z + p[0].z) / 2;
-        a = WORD(&q[2], 0);
+        part[0].z = (whole[2].z + whole[0].z) / 2;
+        x = WORD(&part[2], 0);
         } while (0);
         do {
-        q[0].r = (p[2].r + p[0].r) >> 1;
-        b = WORD(&q[2], 1);
+        part[0].r = (whole[2].r + whole[0].r) >> 1;
+        y = WORD(&part[2], 1);
         } while (0);
         do {
-        q[0].g = (p[2].g + p[0].g) >> 1;
-        c = WORD(&q[2], 2);
+        part[0].g = (whole[2].g + whole[0].g) >> 1;
+        z = WORD(&part[2], 2);
         } while (0);
         do {
-        q[0].b = (p[2].b + p[0].b) >> 1;
-        q[0].code = 0;
-        WORD(&q[1], 0) = a;
-        WORD(&q[1], 1) = b;
-        WORD(&q[1], 2) = c;
+        part[0].b = (whole[2].b + whole[0].b) >> 1;
+        part[0].code = 0;
+        WORD(&part[1], 0) = x;
+        WORD(&part[1], 1) = y;
+        WORD(&part[1], 2) = z;
         } while (0);
-        COPY_PLAIN(&q[2], &p[2]);
+        COPY_PLAIN(&part[2], &whole[2]);
         BEGIN();
-        p = work->corners;
-        p -= 3;
-        work->corners = p;
+        whole = work->corners;
+        whole -= 3;
+        work->corners = whole;
         work->level--;
     }
 }
