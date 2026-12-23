@@ -3,11 +3,11 @@ aeroga dispatch flip aeroga aeroga_start
 alex camera dispatch_data duration model_prims script_alex sprite
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
-angermax dispatch_data flip_large
+angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_start angermax_reset
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion
 aqua dispatch select aqua
 atomic endpoints flip
-awa dispatch endpoints_8 flip impact_1000
+awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start awa_reset
 ayasii dispatch select kusai
 bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start
 beam select beam_start geometry_272 beam
@@ -33,7 +33,7 @@ cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact chi chi_start
 chikasui dispatch eruption eruption_path eruption_start flip path
 cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view cho_kyu_ring cho_kyu_halo cho_kyu_ball
-climb dispatch_data flip_large
+climb dispatch_data flip_large climb climb_trail climb_start climb_reset
 club1 card card_begin card_motion card_trigger dispatch geometry select queik club1_resolve
 club2 card card_begin card_motion club2 club2_ring dispatch geometry select
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
@@ -47,7 +47,7 @@ deadsef anchor camera dispatch duration ease_zero script_deadsef
 death dispatch_data geometry select death_ribbon death_blade death
 debaria select debaria_model dispatch debaria
 debucho camera dispatch_data duration script_alex sprite debucho debucho_start
-dejon dispatch flip_large
+dejon dispatch flip_large dejon dejon_start dejon_reset
 dethfo dispatch select dethfo
 dethper dispatch geometry select dethper_model dethper
 dia dispatch flip targets view dia
@@ -89,7 +89,7 @@ graviga1 pair_position graviga1 graviga1_streaks graviga1_start
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
 gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000 grenade grenade_start
-h_blow dispatch_data flip_large launch_0
+h_blow dispatch_data flip_large launch_0 h_blow h_blow_start
 hades camera dispatch_data duration ease_zero geometry glow_quads script_hades glow_model
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view
 hadoho burst debris dispatch drift flare flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
@@ -102,7 +102,7 @@ hari1000 endpoints flip targets view hari1000 hari1000_start
 harrier dispatch flip harrier harrier_start
 hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
-heart2 card card_begin card_motion dispatch geometry select
+heart2 card card_begin card_motion dispatch geometry select heart2 heart2_start
 heatbu dispatch select heatbu
 heist dispatch geometry select heist_thief heist_shape heist_start
 hikari flip impact impact_exact_1800 light_start light_target
@@ -110,7 +110,7 @@ hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_start light_
 hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_start light_target
 hiwind dispatch_data flip impact_3000 hiwind hiwind_start
 hmoon dispatch_data geometry select hmoon hmoon_start
-ho_den dispatch flip impact launch
+ho_den dispatch flip impact launch ho_den ho_den_start
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
 hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail
 ifleet camera dispatch_data duration ease script script_ifleet sprite
@@ -135,7 +135,7 @@ kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start
 kien flip sequence_kama kien_slash kien_blade kien_start
 kinzan dispatch flip path kinzan kinzan_start
 knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite
-kona dispatch endpoints_9 flip
+kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start
 konoha dispatch flip
 korosi dispatch geometry select korosi
 koudan1 dispatch flip sequence_koudan shot shot_update
@@ -145,7 +145,7 @@ kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_cuts kyogiri_start
 lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
 lasboss camera dispatch duration ease flip_table impact_exact script
-lasboss2 dispatch flip
+lasboss2 dispatch flip lasboss2 lasboss2_star
 laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact
 lgirl select lgirl_entry lgirl lgirl_start
@@ -182,7 +182,7 @@ onsen dispatch eruption eruption_path_steam eruption_start flip path
 osen dispatch flip impact_battle_exact_1000
 otsunami dispatch flip sequence_water wave wave_start wave_surface
 phoenix camera dispatch_data duration ease script sprite
-pink dispatch flip impact_1000
+pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start
 punch fist fist_launch fist_start flip
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
@@ -219,7 +219,7 @@ sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super 
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip
 shinra dispatch_data flip_8000 shinra
-shower dispatch flip launch sequence_shower
+shower dispatch flip launch sequence_shower shower shower_start
 siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva siva33 siva_forces33 siva_particles33
 sldfang geometry select variants_data
 slipl dispatch select slipl slipl_start
