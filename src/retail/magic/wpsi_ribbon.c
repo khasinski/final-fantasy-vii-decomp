@@ -14,9 +14,9 @@
 void MagicDrawTrail(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicTrailWork* work = TRAIL_WORK;
-    MagicTrail* trail = &g_MagicTrails[effect->trail];
-    MagicTrailStyle* style = &g_MagicTrailStyles[effect->trail];
-    SVECTOR* points = g_MagicTrailPoints[effect->trail];
+    MagicTrail* trail = &g_MagicTrails[effect->u.trail];
+    MagicTrailStyle* style = &g_MagicTrailStyles[effect->u.trail];
+    SVECTOR* points = g_MagicTrailPoints[effect->u.trail];
     SVECTOR* point;
     s32 length;
     s32 count;
