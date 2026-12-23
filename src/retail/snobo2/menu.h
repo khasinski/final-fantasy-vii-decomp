@@ -64,8 +64,6 @@ typedef struct {
 #define SNOW_BEST_LINE 4
 #define SNOW_GREY(level) ((level) | (((level) << 16) | ((level) << 8)))
 
-extern s16 g_SnowFrameCounter;
-extern s16 g_SnowCourseIdx;
 extern u32 g_SnowBestTimes[];
 extern u8 g_SnowBestScores[];
 extern u32 g_SnowRecords[][SNOW_LINES];

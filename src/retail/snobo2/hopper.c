@@ -4,7 +4,6 @@
 extern SnowPropInit g_SnowHopperInit;
 extern SnowPropInit g_SnowBalloonInit;
 
-void SnowPropFallen(SnowProp* prop);
 void SnowHopperWait(SnowProp* prop);
 void SnowHopperJump(SnowProp* prop);
 void SnowHopperHit(SnowProp* prop);

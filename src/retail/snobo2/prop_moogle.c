@@ -3,9 +3,6 @@
 
 extern SnowPropInit g_SnowMoogleInit;
 
-void SnowPropFallen(SnowProp* prop);
-void SnowPropWobble(SnowProp* prop);
-void SnowPropSway(SnowProp* prop);
 
 void SnowSpawnMoogle(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {

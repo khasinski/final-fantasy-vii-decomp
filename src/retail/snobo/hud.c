@@ -76,9 +76,6 @@
 #define SNOW_DIGIT_TYPE s32
 #endif
 
-extern DR_MODE g_SnowHudMode;
-extern u16 g_SnowFrameCounter;
-extern u8 g_SnowTimerRunning;
 extern u16 g_SnowSpeedDisplay;
 extern s16 g_SnowDigitX[];
 extern u16 g_SnowSeparatorU[];

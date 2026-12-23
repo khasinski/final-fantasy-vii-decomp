@@ -1,9 +1,9 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "run_time.h"
 #include "snow.h"
 
 #define SNOW_GOAL_SECTION 278
 
-extern u32 g_SnowRunTime;
 extern s16 g_SnowTechScore;
 extern s16 g_SnowTimeScore;
 extern s16 g_SnowBalloonScore;
@@ -30,7 +30,7 @@ void SnowCalcRunScore(void) {
     }
     g_SnowTechScore = score;
 
-    t = g_SnowRunTime;
+    t = g_SnowRunTime.value;
     secs = ((t >> 16) & 0xF) + ((t >> 20) & 0xF) * 10 + ((t >> 24) & 0xF) * 60 +
            (t >> 28) * 3600;
     score = 30 - ((secs - 120) >> 1);

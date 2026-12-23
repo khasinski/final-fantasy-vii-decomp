@@ -55,7 +55,6 @@ typedef struct {
     s16 value;
 } SnowYaw;
 
-extern u16 g_SnowFrameCounter;
 extern u8 g_SnowCrashVariant; // how the rider lies after a crash
 #ifdef SNOW_SECOND_COURSE
 extern SnowYaw g_SnowSegYaw;

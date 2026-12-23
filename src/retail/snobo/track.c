@@ -16,7 +16,6 @@ enum {
 #endif
 };
 
-extern s16 g_SnowPolyIdx;
 extern s16 g_SnowLocalX;
 extern s16 g_SnowLocalZ;
 extern u8 g_SnowTileZones[];

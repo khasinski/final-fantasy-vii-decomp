@@ -122,6 +122,11 @@ typedef struct {
 extern SnowScriptData* g_SnowScriptData;
 #endif
 
+typedef struct {
+    /* 0x00 */ s32 timer;
+    /* 0x04 */ s32 level;
+} SnowFade;
+
 typedef s32 (*SnowCurve)(s32 progress);
 
 extern s32 g_SnowPose[];
@@ -145,6 +150,10 @@ extern u8 g_SnowTriggerPending[4];
 extern s16 g_SnowCourseId; // the piece of course the rider is on
 extern s16 g_SnowCurSec;   // the segment, counted through all the courses
 extern s16 g_SnowCourseFirstSec[];
+extern s16 g_SnowPolyIdx; // of the tile below the rider
+extern s16 g_SnowTimeTrial; // a trial against the time
+extern u8 g_SnowTimerRunning;
+extern SnowFade g_SnowFade;
 extern VECTOR g_SnowSavedPosition; // before the last step
 extern s16 g_SnowRunActive;        // the clock and the props move
 extern s16 g_SnowPaused;
@@ -162,8 +171,11 @@ extern u8* g_SnowPrim; // the next free place for primitives
 
 // Setup and frames.
 extern s32 g_SnowFrameIdx;
+extern u16 g_SnowFrameCounter;
 extern u32 g_SnowSavedSp;
+extern void (*g_SnowMainFunc)(void);
 u32 SetSp(u32 sp);
+void SnowInitHud(void);
 void SnowLoadModels(void);
 void SnowReadPad(void);
 void SnowStartRun(s32 courseId, s32 segment, s32 state);
@@ -205,7 +217,7 @@ void SnowUpdateJump(SnowRider* rider);
 // The camera and the course.
 extern MATRIX g_SnowSegmentMatrix;
 extern s16 g_SnowCourseGoalSec[];
-extern s16 g_SnowCourseIdx; // from 1
+extern s16 g_SnowCourseIdx; // from 1, 0 before the choice
 extern s16 g_SnowCurveAngle;
 extern u8 g_SnowBranchSet;
 extern u8 g_SnowShortcutOpen206;

@@ -39,6 +39,15 @@ extern SnowCamRig g_SnowCamPreset;
 extern SnowCamRig g_SnowDefaultCamPreset;
 extern u8 g_SnowCameraTurns[];
 
+extern s16 g_SnowSegYaw; // of the current segment
+
+void SnowCalcCameraFixed(SnowCamWork* work);
+#ifdef SNOW_SECOND_COURSE
+void SnowCalcReplayCamera(SnowCamWork* work);
+#else
+void SnowPlaceGoalCamera(SnowCamWork* work);
+void SnowUpdateCamLookAt(SnowCamWork* work);
+#endif
 s16 SnowStepAngle(s16 target, s32 current, s32 step);
 
 #endif

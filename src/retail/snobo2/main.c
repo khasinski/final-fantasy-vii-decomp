@@ -3,7 +3,7 @@
 #include <game.h>
 #include <akao.h>
 #include "../snobo/region.h"
-#include "../snobo/camera.h"
+#include "../snobo/run.h"
 #include "../snobo/run_time.h"
 #include "../snobo/tmd.h"
 #include "finish.h"
@@ -48,7 +48,6 @@ enum {
 };
 
 extern RECT g_SnowScreens; // both frame buffers
-extern u16 g_SnowFrameCounter;
 extern SVECTOR g_SnowTitleView;
 extern SVECTOR g_SnowRunView;
 extern s16 g_SnowPauseMenu;
@@ -59,18 +58,6 @@ extern u32 g_SnowBestTimes[];
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
 void SnowPullTrigger(s32 trigger);
-void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf);
-void SnowDrawFade(s32 level, u_long* ot);
-void SnowCalcCameraFixed(SnowCamWork* work);
-#ifdef RETAIL_JP
-#define SNOW_DRAW_COURSE(behind, count) SnowDrawCourse(g_SnowTimeTrial, behind, count)
-void SnowDrawCourse(s32 flat, s32 behind, s32 count);
-#else
-#define SNOW_DRAW_COURSE SnowDrawCourse
-void SnowDrawCourse(s32 behind, s32 count);
-#endif
-void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
-void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
 void SnowUpdateWindPitch(void);
 #ifdef RETAIL_JP
 void SnowDrawRunMenu(s16 choice);

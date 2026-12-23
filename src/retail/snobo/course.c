@@ -2,7 +2,6 @@
 
 #include "snow.h"
 
-extern s16 g_SnowPolyIdx;
 extern s16 g_SnowSavedSegment;
 extern s16 g_SnowSavedSection;
 extern s16 g_SnowSavedPoly;

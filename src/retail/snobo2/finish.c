@@ -4,7 +4,7 @@
 #include <akao.h>
 #include "../snobo/region.h"
 #include "../snobo/run_time.h"
-#include "../snobo/snow.h"
+#include "../snobo/run.h"
 #include "finish.h"
 #include "ghost.h"
 #include <libgpu.h>
@@ -59,7 +59,6 @@ void SnowDrawFinishMenu(s16 choice);
 #endif
 void SnowDrawCoursePicture(s32 rank);
 void SnowDrawFadeToBlack(s32 level, u_long* ot); // to black
-void SnowDrawFade(s32 level, u_long* ot); // to white
 void SnowRunFrameReplay(void);
 void SnowStartFadeOut(void);
 void SnowSaveGhost(void);

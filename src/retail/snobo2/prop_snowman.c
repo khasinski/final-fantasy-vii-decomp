@@ -3,8 +3,6 @@
 
 extern SnowPropInit g_SnowSnowmanInit;
 
-void SnowPropFallen(SnowProp* prop);
-void SnowPropBounce(SnowProp* prop);
 void SnowSpawnAmbusher(SnowProp* prop);
 void SnowSpawnThrownRacer(SnowProp* prop);
 void SnowSpawnHiddenRacer(SnowProp* prop, s32 right);

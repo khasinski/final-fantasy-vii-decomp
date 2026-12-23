@@ -83,7 +83,7 @@ void SnowDrawMenu(s32 id, s32 choice) {
     s32 level;
     s32 chosen;
 
-    level = g_SnowFrameCounter << menu->pulse;
+    level = (s16)g_SnowFrameCounter << menu->pulse;
     level &= 0x1F;
     x = menu->x - (menu->width >> 1);
     y = menu->y;
@@ -209,7 +209,7 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
         }
         for (i = 0; i < panel->value; i++) {
             if (i == SNOW_TOTAL_LINE) {
-                level = g_SnowFrameCounter;
+                level = (s16)g_SnowFrameCounter;
                 level &= 0x1F;
                 if (level > 16) {
                     level = 32 - level;
@@ -264,7 +264,7 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
         lines = SNOW_LINES;
     }
     if (lines > 0) {
-        level = g_SnowFrameCounter;
+        level = (s16)g_SnowFrameCounter;
         level &= 0x1F;
         if (level > 16) {
             level = 32 - level;
