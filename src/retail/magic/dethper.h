@@ -35,6 +35,9 @@ typedef struct {
 
 extern MagicShard g_MagicShards[][24];
 
+#define CORNER_COUNT 4
+extern s16 g_MagicCornerFrames[CORNER_COUNT];
+
 void MagicBreakModel(ShatterWork* work);
 void* MagicAddBrokenModel(ShatterWork* work, s32 frame);
 

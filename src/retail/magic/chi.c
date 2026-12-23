@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "chi.h"
 
-#define ROUND_COUNT 10
 #define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 #define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
 
@@ -12,8 +11,6 @@ typedef struct {
     s16 index;
 } MagicSequenceEvent;
 
-extern s16 g_MagicRoundFrames[ROUND_COUNT + 2];
-extern s16 g_MagicHitFrames[ROUND_COUNT];
 extern s16 g_MagicRound;
 extern s16 g_MagicHitDelay;
 extern SVECTOR g_MagicTargetPos;

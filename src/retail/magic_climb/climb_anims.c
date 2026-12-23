@@ -5,8 +5,7 @@
 #define PAGE TPAGE(0, 1, 768, 0)
 #define PALETTE(row) getClut(128, 480 + (row))
 
-// g_MagicFlashFrames of the code
-SPRITE_ANIM_OF(6, 4) g_ClimbFlashAnim = {
+SPRITE_ANIM_OF(6, 4) g_MagicFlashFrames = {
     SPRITE_ANIM_MARK, 6, {
         {0, 4, {
             SPRITE_QUAD(0, -32, -32, 0, 0, PAGE, PALETTE(0), 32, 32, 32, 32),

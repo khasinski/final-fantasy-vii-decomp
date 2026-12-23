@@ -2,29 +2,10 @@
 // brizag2
 #include <psxsdk/inline_c.h>
 #include "brizag2.h"
+#include "brizag_pillar.h"
 #include "gte_far_color.h"
 
 #define POLY_G4_SEMI_TRANS 0x3A000000
-
-// A ridge of ice that grows along an arc around the target.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 height;
-    s16 yaw;
-    s16 spin;
-    s16 length; // in segments
-    s16 growth;
-    s16 maxLength;
-    s16 bend; // the angle between two segments
-    s16 endFrame;
-    s16 fadeFrame;
-    s16 fadeLength;
-    s16 radius;
-    s16 halfHeight;
-    s16 halfWidth;
-    s16 colors;
-} MagicPillarEffect;
 
 // The variables of the renderer, in the scratchpad.
 typedef struct {
@@ -44,7 +25,6 @@ typedef struct {
 } MagicPillarWork;
 
 extern MagicPillarEffect g_BattleEffectSlots[];
-extern s32 g_MagicPillarColors[];
 extern u16 g_BattleSennkokuTargetMask;
 extern u16 g_BattleSennkokuCandidateMask;
 
@@ -75,7 +55,7 @@ void MagicDrawPillar(void) {
     s32 i;
 
     work->rotation.vx = 0;
-    work->rotation.vy = effect->yaw;
+    work->rotation.vy = effect->angle;
     work->rotation.vz = 0;
     RotMatrix(&work->rotation, &work->view);
     work->view.t[0] = g_MagicCenter.vx;
@@ -83,24 +63,24 @@ void MagicDrawPillar(void) {
     work->view.t[2] = g_MagicCenter.vz;
     CompMatrix(&g_BattleWorldView.m, &work->view, &work->view);
     work->bend.vx = 0;
-    work->bend.vy = effect->bend;
+    work->bend.vy = effect->segmentAngle;
     work->bend.vz = 0;
     RotMatrix(&work->bend, &work->turn);
     work->outer[1].vx = effect->radius;
     work->outer[1].vy = 0;
     work->outer[1].vz = 0;
-    work->inner[1].vx = effect->radius - effect->halfWidth - effect->halfWidth;
+    work->inner[1].vx = effect->radius - effect->taper - effect->taper;
     work->inner[1].vy = -effect->halfHeight;
     work->inner[1].vz = 0;
-    work->ridge[1].vx = effect->radius - effect->halfWidth;
+    work->ridge[1].vx = effect->radius - effect->taper;
     work->ridge[1].vy = effect->halfHeight;
     work->ridge[1].vz = 0;
-    *(s32*)&work->colors[0] = g_MagicPillarColors[effect->colors];
-    *(s32*)&work->colors[1] = g_MagicPillarColors[effect->colors + 1];
-    *(s32*)&work->colors[2] = g_MagicPillarColors[effect->colors + 2];
-    *(s32*)&work->colors[3] = g_MagicPillarColors[effect->colors + 3];
-    if (effect->frame >= effect->fadeFrame) {
-        level = 0x1000 / effect->fadeLength * (effect->frame - effect->fadeFrame);
+    *(s32*)&work->colors[0] = g_MagicPillarColors[effect->palette];
+    *(s32*)&work->colors[1] = g_MagicPillarColors[effect->palette + 1];
+    *(s32*)&work->colors[2] = g_MagicPillarColors[effect->palette + 2];
+    *(s32*)&work->colors[3] = g_MagicPillarColors[effect->palette + 3];
+    if (effect->frame >= effect->fadeStart) {
+        level = 0x1000 / effect->fadeFrames * (effect->frame - effect->fadeStart);
         FADE_COLORS(level);
     } else if (effect->frame < 6) {
         level = 0x1000 - effect->frame * 682;
@@ -108,7 +88,7 @@ void MagicDrawPillar(void) {
     }
     work->shaded[0] = work->colors[0];
     work->shaded[1] = work->colors[2];
-    count = effect->length;
+    count = effect->segments;
     half = count / 2;
     gte_SetTransMatrix(&work->view);
     for (i = 0; i < count; i++) {
@@ -164,17 +144,17 @@ void MagicDrawPillar(void) {
         prim += 2;
     }
     g_MagicPrimBuffer = prim;
-    if (effect->frame >= effect->endFrame) {
+    if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->length >= effect->maxLength) {
-            effect->yaw += effect->spin;
+        if (effect->segments >= effect->maxSegments) {
+            effect->angle += effect->turn;
         }
-        effect->length += effect->growth;
-        effect->length = effect->length < 2                   ? 2
-                         : effect->length > effect->maxLength ? effect->maxLength
-                                                              : effect->length;
+        effect->segments += effect->growth;
+        effect->segments = effect->segments < 2                     ? 2
+                           : effect->segments > effect->maxSegments ? effect->maxSegments
+                                                                    : effect->segments;
         effect->frame++;
     }
 }

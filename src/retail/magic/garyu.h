@@ -117,6 +117,12 @@ extern MagicLiftGroup g_MagicLiftGroups[TARGET_COUNT];
 extern u8* g_MagicPages; // two pages, allocated by the start of the effect
 extern s32* g_MagicPageTask;
 
+#define FLASH_FRAMES 4
+extern s32 g_MagicFlashScales[FLASH_FRAMES];
+
+#define ROCK_KINDS 3
+extern s32* g_MagicRockModels[ROCK_KINDS];
+
 void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out);
 void MagicUpdateTornado(void);
 void MagicDrawSmoke(void);

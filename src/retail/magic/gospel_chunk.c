@@ -2,7 +2,6 @@
 #include "gospel.h"
 
 #define CHUNK_VERTICES 259
-#define CHUNK_SHAPES 10
 
 typedef struct {
     VECTOR scale;
@@ -10,7 +9,6 @@ typedef struct {
 } MagicChunkWork;
 
 extern SVECTOR g_MagicChunkVertices[CHUNK_VERTICES];
-extern SVECTOR* g_MagicChunkShapes[CHUNK_SHAPES];
 extern MagicChunkWork* g_MagicChunkWork;
 extern ModelRenderDesc g_MagicChunk;
 

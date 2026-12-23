@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect hyper, after its pictures and models.
+// The descriptors and settings of the effect hyper, after its pictures and models.
 #if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has hyper_data_jp.c
 #include "../magic/effect_data.h"
 

@@ -2,7 +2,7 @@
 #include "debucho.h"
 
 extern SpriteRenderDesc g_MagicDust;
-extern s32* g_MagicDustFrames[16];
+extern SpriteAnim* g_MagicDustFrames[16];
 extern TILE g_MagicFlash[2];
 extern s32 g_MagicFlashIndex;
 extern MATRIX g_MagicScene;

@@ -3,7 +3,6 @@
 
 #define LAYERS 16
 #define SEGMENTS 16
-#define ROCK_KINDS 3
 
 typedef struct {
     SVECTOR center;
@@ -26,7 +25,6 @@ typedef struct {
     MATRIX matrix;
 } MagicSwayWork;
 
-extern s32* g_MagicRockModels[ROCK_KINDS];
 extern s32 g_MagicTornadoPage;
 extern MagicTornadoWork* g_MagicTornadoWork; // both in the scratchpad
 extern MagicSwayWork* g_MagicSwayWork;

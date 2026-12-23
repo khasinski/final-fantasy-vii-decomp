@@ -5,8 +5,7 @@
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
-// g_MagicPuffAnimation of the code
-static SPRITE_ANIM(16) s_PuffAnim = {
+SPRITE_ANIM(16) g_MagicPuffAnimation = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), getClut(128, 480)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 768, 0), getClut(128, 480)),
@@ -39,5 +38,5 @@ static SPRITE_ANIM(8) s_CloudAnim1 = {
 
 SpriteRenderDesc g_MagicCloud = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicCloudAnimations[] = {(SpriteAnim*)&s_CloudAnim0, (SpriteAnim*)&s_CloudAnim1};
-SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {96, 96, 96, SPRITE_POLY}};
+SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&g_MagicPuffAnimation, {96, 96, 96, SPRITE_POLY}};
 #endif

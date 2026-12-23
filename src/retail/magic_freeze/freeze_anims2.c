@@ -5,8 +5,7 @@
 #define PAGE TPAGE(0, 1, 896, 0)
 #define PALETTE(row) getClut(128, 483 + (row))
 
-// g_MagicPuffFrames of the code
-SPRITE_ANIM(12) g_FreezePuffAnim = {
+SPRITE_ANIM(12) g_MagicPuffFrames = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE, PALETTE(0)),
         SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE, PALETTE(0)),

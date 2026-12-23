@@ -3,7 +3,6 @@
 #include <psxsdk/inline_c.h>
 
 #define SPARK_COUNT 120
-#define FLOW_COUNT 16
 #define CLEAR_RADIUS 800
 #define SPARK_WORK ((MagicSparkWork*)0x1F800000)
 
@@ -38,7 +37,6 @@ typedef struct {
 } MagicSparkWork;
 
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
-extern MagicFlow g_MagicFlows[FLOW_COUNT];
 
 // A spark is a small dot with a tail that fades out where the spark came from.
 void MagicAddSpark(MagicSparkWork* work, SVECTOR* pos, SVECTOR* from) {
