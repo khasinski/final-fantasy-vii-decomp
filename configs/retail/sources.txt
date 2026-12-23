@@ -356,6 +356,7 @@ src/retail/submar/torpedo_fire.c
 src/retail/submar/torpedo_step.c
 src/retail/submar/torpedo_steer.c
 src/retail/submar/torpedo_aim.c
+src/retail/submar/torpedo_locate.c
 src/retail/submar/vector.c
 src/retail/submar/shake.c
 src/retail/submar/player_rot.c
