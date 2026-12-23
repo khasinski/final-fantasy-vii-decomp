@@ -825,7 +825,7 @@ extern s32 g_CondorPanelColor;
 extern s16 g_CondorBannerY;
 extern s16 g_CondorBannerEnd;
 extern CondorPopup g_CondorPopups[CONDOR_POPUPS];
-extern u8 g_CondorPopupImage[]; // the numbers that float up
+extern u32 g_CondorPopupImage[8][32]; // the numbers that float up
 extern s16 g_CondorUploadPopups; // not 0 when the numbers have changed
 extern s16 g_CondorUploadTextId; // for the banner
 extern RECT g_CondorUploadRect;
@@ -1222,16 +1222,17 @@ static inline u16 CondorFindFreeUnit(s32 start, s32 end) {
 
 // The pictures of the texts, in rows of 32 words.
 typedef u32 CondorPicture[32];
+typedef CondorPicture CondorTextPicture[16];
 #define CONDOR_TEXT_FILE 0x80190000 // each of these four has 0x40 bytes before the picture
 #define CONDOR_DIGIT_FILE 0x80198000
 #define CONDOR_MORE_TEXT_FILE 0x801A0000
 #define CONDOR_PORTRAIT_FILE 0x801A8000
-#define CONDOR_TEXTS ((CondorPicture*)(CONDOR_TEXT_FILE + 0x40))
+#define CONDOR_TEXTS ((CondorTextPicture*)(CONDOR_TEXT_FILE + 0x40))
 #define CONDOR_NO_NAME 14 // the text for no unit
 #define CONDOR_NAMES ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x1040))
 #define CONDOR_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x880))
 #define CONDOR_PORTRAITS (CONDOR_PORTRAIT_FILE + 0x40)
-#define CONDOR_MORE_TEXTS (CONDOR_MORE_TEXT_FILE + 0x40) // from number 16 on
+#define CONDOR_MORE_TEXTS ((CondorTextPicture*)(CONDOR_MORE_TEXT_FILE + 0x40)) // from number 16 on
 #define CONDOR_BIG_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x80))
 
 #endif
