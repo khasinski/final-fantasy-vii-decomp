@@ -51,7 +51,8 @@ typedef struct {
 #define SNOW_BONE_LENGTH(bone) ((bone)->axes.extra)
 #endif
 
-// The bones of a skeleton. Only the arms and legs show that there are two sides, not which one is the left.
+// The bones of a skeleton, named after the links between them and the parts of the body they carry. The data does not
+// tell which side is the left one.
 enum {
     SNOW_BONE_HIPS,
     SNOW_BONE_CHEST,

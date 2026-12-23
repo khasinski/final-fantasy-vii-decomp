@@ -440,6 +440,14 @@ def asset_spans(obj, sizes):
     }
 
 
+def check_asset_names(src, inputs, spans):
+    """Extracted content under another name than its variable's would be counted as written data."""
+    known = {name for found in spans.values() for *_, name in found}
+    for path in map(Path, inputs):
+        if path.parts[0] == "assets" and path.suffix == ".inc" and plain(path.stem) not in known:
+            raise ValueError(f"{src}: {path} belongs to no variable of its name, so it cannot be counted apart")
+
+
 def module_assets(version, module, info, target, plan):
     """Bytes of the assets of a module, and the addresses of those in the retail list."""
     from retail_match import map_symbols, retail_assets
@@ -461,7 +469,7 @@ def module_assets(version, module, info, target, plan):
 
 
 def match_data(version, manifest, plan, discover, folder, ranges, common):
-    from retail_match import compile_unit, missing_assets, module_for
+    from retail_match import compile_unit, missing_assets, module_for, object_inputs
 
     saved = plan.setdefault("data", {})
     modules = manifest["modules"]
@@ -517,6 +525,7 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
         free = ranges[module]
         sizes, places = assets[module]
         spans = asset_spans(obj, sizes)
+        check_asset_names(src, object_inputs(obj), spans)
         if discover:
             unit = plan["units"].get(str(src))
             groups = find_data(
