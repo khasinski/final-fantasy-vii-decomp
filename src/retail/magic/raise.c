@@ -438,6 +438,16 @@ void MagicFadeOthers(void) {
     effect->frame++;
 }
 
+#define SPAWN_RING(startAngle)                                                                                         \
+    scale = (effect->size << 12) / 700;                                                                                \
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];                                                 \
+    child->pos = effect->pos;                                                                                          \
+    child->angle = startAngle;                                                                                         \
+    child->size = scale >> 1;                                                                                          \
+    child->growth = scale / 8;                                                                                         \
+    child->speed = scale / 3 * 2;                                                                                      \
+    child->rise = child->speed / 8
+
 void MagicUpdateRaise(void) {
     MagicRaiseEffect* effect;
     MagicRaiseEffect* child;
@@ -452,14 +462,7 @@ void MagicUpdateRaise(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame >= 10 && effect->frame < 33 && effect->frame % 3 == 0) {
-        scale = (effect->size << 12) / 700;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->pos = effect->pos;
-        child->angle = 0x800;
-        child->size = scale >> 1;
-        child->growth = scale / 8;
-        child->speed = scale / 3 * 2;
-        child->rise = child->speed / 8;
+        SPAWN_RING(0x800);
     }
     if (effect->frame >= 24 && effect->frame < 39) {
         size = effect->size;
@@ -511,14 +514,7 @@ void MagicUpdateRaiseOther(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame >= 10 && effect->frame < 33 && effect->frame % 3 == 0) {
-        scale = (effect->size << 12) / 700;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->pos = effect->pos;
-        child->angle = 0;
-        child->size = scale >> 1;
-        child->growth = scale / 8;
-        child->speed = scale / 3 * 2;
-        child->rise = child->speed / 8;
+        SPAWN_RING(0);
     }
     if (effect->frame >= 24 && effect->frame < 39) {
         size = effect->size;
