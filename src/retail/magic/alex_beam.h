@@ -23,7 +23,23 @@ typedef struct {
     s16 colorFrom;
 } AlexEffect;
 
+#define CRACK_COUNT 100
+
+extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
 extern AlexEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
+extern MATRIX g_MagicScene; // turned to the targets, behind or before them
+extern SVECTOR g_MagicSceneRotation;
+
+void MagicShakeCamera(void);
+void MagicUpdateDampedSmoke(void);
+s32 MagicSpawnMouthSmoke(void);
+void MagicSweepBeam(void);
+void MagicDrawBlastBall(void);
+void MagicSpawnSpikes(void);
+void MagicDrawPillar(void);
+void MagicDrawWhiteout(void);
+void MagicUpdateDebris(void);
+void MagicDrawCracks(void);
 
 #endif
