@@ -144,3 +144,17 @@ src/retail/snobo/script_data.c
 src/retail/snobo2/script_data.c
 src/retail/snobo2/rider_scripts.c
 src/retail/snobo2/main.c
+src/retail/snobo2/menu.c
+
+# Fort Condor.
+src/retail/condor/commands.c
+src/retail/condor/draw.c
+src/retail/condor/duel.c
+src/retail/condor/explosion.c
+src/retail/condor/frame.c
+src/retail/condor/projectile.c
+src/retail/condor/stage_load.c
+src/retail/condor/sub_modes.c
+src/retail/condor/text.c
+src/retail/condor/unit_ai.c
+src/retail/condor/unit_move.c
