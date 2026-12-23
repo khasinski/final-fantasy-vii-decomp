@@ -66,8 +66,8 @@ void MagicUpdateSomersault(void) {
     TifaDrawCtx* ctx = TIFA_CTX;
     TifaHitEffect* effect;
     TifaEffect* added;
-    s32 scale;
     s32 i;
+    s32 value;
 
     if (g_BattlePaused) {
         return;
@@ -86,9 +86,9 @@ void MagicUpdateSomersault(void) {
         added->hit.pos = effect->pos;
         added->hit.pos.vx += rand() % 100 - 50;
         added->hit.pos.vy += rand() % 100 - 50;
+        i = 0x1400; // the size; a variable of its own gets another register
         added->hit.pos.vz += rand() % 100 - 50;
-        scale = 0x1400;
-        added->hit.scale = ((rand() % 2048 + 0x1000) * scale) >> 12;
+        added->hit.scale = ((rand() % 2048 + 0x1000) * i) >> 12;
         added->hit.palette = 1;
         BattleAkaoCommand(0x21, BattlePositionToStereoPan(&effect->pos), 0x125, 0xE7);
         if (effect->frame == 12) {
@@ -118,7 +118,8 @@ void MagicUpdateSomersault(void) {
             added->ray.direction.vx = direction.vx;
             added->ray.direction.vy = direction.vy;
             added->ray.direction.vz = direction.vz;
-            added->ray.direction.pad = rand() % 32 + 16;
+            value = rand() % 32 + 16;
+            added->ray.direction.pad = value;
             added->ray.width = added->ray.widthStep = rand() % 100 + 400;
             added->ray.length = added->ray.lengthStep = rand() % 200 + 900;
             // At a right angle to the direction, and turned about it at random.
@@ -126,7 +127,8 @@ void MagicUpdateSomersault(void) {
             side.vy = direction.vx - direction.vz;
             side.vz = direction.vx + direction.vy;
             VectorNormal(&side, &side);
-            MagicRotateAboutAxis(rand() % 4096, &matrix, &direction);
+            value = rand() % 4096;
+            MagicRotateAboutAxis(value, &matrix, &direction);
             ApplyMatrixLV(&matrix, &side, &side);
             added->ray.side.vx = side.vx;
             added->ray.side.vy = side.vy;
