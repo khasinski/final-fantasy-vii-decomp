@@ -40,8 +40,8 @@ extern s32 g_KnightsShardModel[];
 extern s32 g_KnightsArthurFlashModel[];
 
 u_long* g_MagicKnightFiles[2] = {g_MagicKnightFileA, g_KnightsKnightFileB};
-SVECTOR g_MagicKnightPlaceRot = {0, 0, 0};
-MATRIX g_MagicCasterPlace = {0};
+SVECTOR g_MagicPlaceAngle = {0, 0, 0};
+MATRIX g_MagicPlace = {0};
 // The bone that holds the sword of each knight
 s16 g_MagicKnightSwordBones[KNIGHTS] = {33, 47, 30, 43, 33, 43, 30, 47, 30, 47, 43, 33, 48};
 s32 g_MagicKnightParams[KNIGHTS] = {
