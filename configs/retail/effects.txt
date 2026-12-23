@@ -56,7 +56,7 @@ dia2 card card_begin card_motion card_trigger dispatch geometry select sailess d
 dise card dispatch_data geometry select dise
 dive dispatch_data flip_8000 dive dive_start
 dokueki breath breath_cloud breath_start dispatch endpoints_8 flip
-dokufuki breath breath_puff_dark breath_start_mouth flip
+dokufuki breath breath_cloud_dark breath_puff_dark breath_start_mouth flip
 dragonn dispatch select dragonn dragonn_spawn dragonn_start
 dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
