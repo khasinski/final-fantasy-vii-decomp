@@ -1,17 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "scope.h"
 
-extern SpriteAnim g_MagicFlashFrames;
-extern SpriteAnim g_MagicFlashEndFrames;
 extern SpriteRenderDesc g_MagicFlash;
 extern s16 g_MagicBeamLevel;
 extern s32 g_MagicBeamInner[];
 extern s32 g_MagicBeamOuter[];
 extern ModelRenderDesc g_MagicBeam;
 
+// The two sprite animations of the flash follow the model of the inner beam. They are written relative to it,
+// because only the table below points at them and no code confirms names of their own.
+#define FLASH_START_FRAMES ((SpriteAnim*)&g_MagicBeamInner[0x141])
+#define FLASH_END_FRAMES ((SpriteAnim*)&g_MagicBeamInner[0x173])
+
 // The flash at the end of a beam: one animation after the other.
 void MagicDrawSightFlash(void) {
-    SpriteAnim* animations[2] = {&g_MagicFlashFrames, &g_MagicFlashEndFrames};
+    SpriteAnim* animations[2] = {FLASH_START_FRAMES, FLASH_END_FRAMES};
     MagicSightEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2400, 0);
