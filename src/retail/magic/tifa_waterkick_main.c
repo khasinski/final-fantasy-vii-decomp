@@ -21,7 +21,7 @@ void MagicTifaWaterkick(void) {
         spawned->hit.pos.vx += rand() % 100 - 50;
         spawned->hit.pos.vy += rand() % 100 - 50;
         spawned->hit.pos.vz += rand() % 100 - 50;
-        i = 0x1400; // the size: only a variable that is set again later gives the original code
+        i = 0x1400; // the size: the registers show that the original has it in the counter of the loops below
         count = rand() % 0x800 + 0x1100;
         spawned->hit.scale = (i * count) >> 12;
         spawned->hit.palette = 1;

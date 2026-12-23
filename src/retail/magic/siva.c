@@ -245,7 +245,7 @@ void MagicUpdateHandForces(void) {
 }
 
 void MagicUpdateSiva(void) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicSivaEffect* child;
     s32 frame;
