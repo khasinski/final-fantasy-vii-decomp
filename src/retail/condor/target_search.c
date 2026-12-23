@@ -45,7 +45,7 @@ s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end) {
             continue;
         }
         g_CondorHits[g_CondorHitCount].unit = other;
-        g_CondorHits[g_CondorHitCount].dist = i;
+        g_CondorHits[g_CondorHitCount].index = i;
         g_CondorHitCount++;
         dx = other->pos.vx - self->pos.vx;
         if (dx < 0) {
@@ -109,7 +109,7 @@ s16 CondorFindNearestHit(CondorUnit* self, s16 start, s16 end) {
             continue;
         }
         g_CondorHits[g_CondorHitCount].unit = other;
-        g_CondorHits[g_CondorHitCount].dist = i;
+        g_CondorHits[g_CondorHitCount].index = i;
         g_CondorHitCount++;
         dx = other->pos.vx - self->pos.vx;
         if (dx < 0) {
@@ -167,4 +167,42 @@ void CondorCountOverlaps(CondorUnit* self, s16 start, s16 end) {
             }
         }
     }
+}
+
+// The number of a unit if it touches this one, -1 if it does not.
+s16 CondorOverlapAt(CondorUnit* self, s16 index) {
+    CondorUnit* other;
+    s32 halfWidth;
+    s16 otherPos;
+    s16 selfPos;
+    s16 hit;
+    s16 result;
+
+    other = &g_CondorUnits[index];
+    result = -1;
+    if (other->flags != 0) {
+        halfWidth = (other->width + self->width) >> 1;
+        otherPos = other->pos.vx;
+        selfPos = self->pos.vx;
+        hit = 0;
+        if (otherPos < selfPos) {
+            hit = otherPos >= selfPos - halfWidth;
+        } else if (selfPos >= otherPos - halfWidth) {
+            hit = 1;
+        }
+        if (hit) {
+            otherPos = other->pos.vy;
+            selfPos = self->pos.vy;
+            hit = 0;
+            if (otherPos < selfPos) {
+                hit = otherPos >= selfPos - self->height;
+            } else if (selfPos >= otherPos - other->height) {
+                hit = 1;
+            }
+            if (hit && other != self) {
+                result = index;
+            }
+        }
+    }
+    return result;
 }

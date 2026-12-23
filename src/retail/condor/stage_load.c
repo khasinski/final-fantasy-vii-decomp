@@ -7,9 +7,6 @@
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
 extern RECT g_CondorLoadRect;
 
-s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY);
-s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY);
-
 static inline s32 CondorMapCoord(s16 v) {
     s32 w;
 
@@ -86,8 +83,8 @@ void CondorSetNavBounds(CondorNavTri* tri) {
     c = CondorMapCoord(tri->corners[2].vy);
     tri->minY = CondorMin3(a, b, c);
     tri->maxY = CondorMax3(a, b, c);
-    tri->centerX = 0x100;
-    tri->centerY = 0;
+    tri->angleX = 0x100;
+    tri->angleZ = 0;
 }
 
 // The start of a part of the file, whose offsets are at its beginning.
@@ -100,7 +97,7 @@ static inline u8* CondorFilePart(s32 offset) {
 }
 
 // Loads what is the same in every battle and sets up the camera.
-void CondorLoadStageAssets(s32 x, s32 y) {
+void CondorLoadStageAssets(s32 x, s32 y, s32 unused) {
     g_CondorPadHeld = 0;
     InitGeom();
     SetGeomOffset(x, y);
@@ -135,7 +132,7 @@ void CondorLoadStageAssets(s32 x, s32 y) {
 }
 
 // Loads the units, the ground and the models of the units.
-void CondorLoadUnits(void) {
+void CondorInitStageUnits(void) {
     u8 tops[24] = {0, 40, 40, 44, 40, 20, 28, 44, 44, 0, 0, 0, 40, 40, 20, 20, 48, 38, 30, 40, 20, 20, 20, 20};
     u32 i;
 
@@ -225,7 +222,6 @@ s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
 }
 
 // Runs when a file has been read; there is nothing to do.
-void CondorFileLoaded(void);
 
 void CondorLoadFile(s32 index, s32 size, u_long* dst) {
     SystemLoadFileBySector(*g_CondorFiles[index], *(g_CondorFiles[index] + 1), dst, CondorFileLoaded);

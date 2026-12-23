@@ -1,6 +1,36 @@
 //! PSYQ=3.3
 #include "condor.h"
 
+#define CONDOR_POPUP_PANELS 59
+#define CONDOR_POPUP_HEAL 0x8000 // in the timer, for a number that was added
+
+// The numbers that float up from a unit after a hit.
+void CondorUpdatePopups(void) {
+    s32 i;
+    s16 timer;
+
+    for (i = 0; i < 16; i++) {
+        if (g_CondorPopups[i].timer != 0) {
+            g_CondorPopups[i].timer++;
+            timer = g_CondorPopups[i].timer & 0x7FFF;
+            if (timer == 2) {
+                if (!(g_CondorPopups[i].timer & CONDOR_POPUP_HEAL)) {
+                    CondorSetPanelClut(i + CONDOR_POPUP_PANELS, 0);
+                } else {
+                    CondorSetPanelClut(i + CONDOR_POPUP_PANELS, 4);
+                }
+            }
+            if (timer >= 36) {
+                g_CondorPopups[i].timer = 0;
+            } else {
+                g_CondorPanels[i + CONDOR_POPUP_PANELS].x = g_CondorPopups[i].x;
+                g_CondorPanels[i + CONDOR_POPUP_PANELS].y = g_CondorPopups[i].y - (timer >> 1);
+                CondorDrawPanel(i + CONDOR_POPUP_PANELS, CONDOR_STAY, 0);
+            }
+        }
+    }
+}
+
 // Puts the two digits of a number that floats up from a unit into the picture that is uploaded next.
 void CondorInitPopupDigits(s32 slot, s32 value) {
     u32* dst;
@@ -75,7 +105,6 @@ void CondorUpdateUnitCounts(void) {
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
 }
-
 
 static inline void CondorUploadImage(RECT* rect, u32* image, s16 x, s16 y, s16 w, s16 h) {
     rect->x = x;
