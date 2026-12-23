@@ -1,0 +1,27 @@
+//! PSYQ=3.3 CC1=2.6.3
+// Animations and descriptors of the effect tsurara.
+#include "../magic/effect_data.h"
+
+#define PAGE TPAGE(0, 1, 832, 0)
+#define PALETTE(row) getClut(128, 481 + (row))
+
+// g_MagicDriftFrames of the code
+static SPRITE_ANIM(16) s_DriftAnim = {
+#include "../magic/anim_impact_exact_16.h"
+};
+
+static SPRITE_ANIM(1) s_ChipAnim0 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(SPRITE_TRANS, -24, -24, 0, 0, PAGE, PALETTE(0), 48, 48, 48, 48),
+    },
+};
+
+static SPRITE_ANIM(1) s_ChipAnim1 = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 48, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
+    },
+};
+
+SpriteRenderDesc g_MagicChip = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteAnim* g_MagicChipFrames[2] = {(SpriteAnim*)&s_ChipAnim0, (SpriteAnim*)&s_ChipAnim1};
+SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&s_DriftAnim, {128, 128, 128, SPRITE_POLY}};

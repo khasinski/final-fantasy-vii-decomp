@@ -2,18 +2,6 @@
 #include "satan.h"
 #include "satan_ground.h"
 
-// The way of one spirit, in the space of the scene.
-typedef struct {
-    s32 frame; // when it starts, -1 when it has
-    SVECTOR start;
-    SVECTOR target;
-    SVECTOR secondTarget;
-    VECTOR direction;
-    s32 maxTurn;
-    s32 speed;
-    s32 secondMaxTurn;
-} SatanPath;
-
 extern SatanEffect g_BattleEffectSlots[];
 extern s32 g_MagicSpiritModel[];
 extern s32 g_MagicGlowModel[];

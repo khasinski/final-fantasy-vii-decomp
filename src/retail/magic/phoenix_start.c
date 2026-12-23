@@ -8,8 +8,8 @@ extern MATRIX g_MagicLocal;
 extern SVECTOR g_MagicAngles;
 extern s32 g_MagicTargets;
 extern u8 g_BattleStageHideFlags;
-extern s32 g_MagicCameraScriptA[];
-extern s32 g_MagicCameraScriptB[];
+extern s16 g_MagicCameraScriptA[];
+extern s16 g_MagicCameraScriptB[];
 
 void MagicUpdateSequence(void);
 void MagicSpawnCamera(void* script, MATRIX* view, s32 target);

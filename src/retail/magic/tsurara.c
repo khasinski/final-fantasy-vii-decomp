@@ -3,7 +3,7 @@
 
 extern u8 g_MagicPages[2][0xC000];
 extern SpriteRenderDesc g_MagicChip;
-extern s32* g_MagicChipFrames[];
+extern SpriteAnim* g_MagicChipFrames[];
 extern MATRIX g_MagicChipMatrix;
 extern void* g_BattlePrim;
 
