@@ -1,15 +1,13 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-#include "../../../src/retail/submar/submar.h"
-#include "../../../src/retail/submar/gte.h"
+#include "submar.h"
+#include "gte.h"
 
-// NONMATCHING: only the first statements differ; v1 and a0 change places and the order of the loads is
-// another one (17 lines differ, same size).
 // Draws a dotted line from the sea floor up to the submarine of the player.
 void SubDrawPlayerDepth(void) {
     u_long* ot;
     u8* prim;
-    u32 z;
+    s16 z;
     s32 x;
     s32 y;
     s32 depth;
@@ -22,8 +20,7 @@ void SubDrawPlayerDepth(void) {
 
     prim = g_SubPlayerDepthPrims[g_SubBuffer];
     ot = g_SubOt[g_SubBuffer];
-    z = g_SubPlayer.pos.vz;
-    z >>= 12;
+    z = g_SubPlayer.pos.vz >> 12;
     gte_mtc2(z, 1);
     gte_mtc2(z, 3);
     gte_mtc2(z, 5);
