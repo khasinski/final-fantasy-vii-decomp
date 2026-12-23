@@ -333,7 +333,7 @@ inline void JetObjectCreateUnscheduled(s16 x, s16 y, s16 z, s16 type, s16 modelI
 // Step every live object through its behaviour, then queue its model.
 void JetObjectsUpdate(JetBuffer* db) {
     VECTOR next;
-    VECTOR unused[2]; // Only the size of the stack frame shows them.
+    VECTOR unused[2]; // Only the places of next and pos show them.
     VECTOR pos;
     SVECTOR rot;
     JetObject* obj;
@@ -354,7 +354,9 @@ void JetObjectsUpdate(JetBuffer* db) {
     s32 sound;
     u8 order;
     u8 drawMode;
-    s32 unusedArg; // for the parameter that the drawing functions do not use
+    // For the parameter that the drawing functions do not use. With 0 or drawMode in the calls the store of drawMode
+    // lands in another place, wherever it stands in the source.
+    s32 unusedArg;
     u16 otIndex;
 
     JetObjectsSpawnScheduled();

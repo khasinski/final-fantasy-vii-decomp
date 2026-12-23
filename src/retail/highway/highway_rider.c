@@ -69,8 +69,9 @@ inline void HighwayRiderReset(s32 index) {
     state->common.status = HIGHWAY_RIDER_INACTIVE;
 }
 
-// The next two functions address the state as words: with stores to the structure GCC orders the instructions in
-// another way. The macro takes the index of the word from the structure.
+// The next two functions address the state as words. After stores to the structure GCC loads g_HighwayArcadeMode
+// earlier, also with the stores in another order, and HighwayEnemyInit gets other registers. The macro takes the index
+// of the word from the structure.
 #define RIDER_PARAM(words, field) (words)[(u32)&((HighwayRiderState*)0)->field / sizeof(s32)]
 
 void HighwayRidersSetup(void) {
@@ -617,7 +618,9 @@ void HighwayRiderAction(s32 index) {
     SVECTOR rot;
     SVECTOR aheadRot;
     u8 hits[6];
-    VECTOR unused; // Only the stack frame shows it. An array of 24 hits would fill the same place.
+    // Only the stack frame shows it. An array of 24 hits would fill the same place, six hits of 4 bytes give other
+    // code.
+    VECTOR unused;
     HighwayRiderState* state;
     RideNode* node;
     MATRIX* m;
@@ -893,13 +896,15 @@ void HighwayRidersDraw(void) {
 }
 
 void HighwayRiderDraw(s32 index) {
+    // Not used, but the frame has the room of these two locals of HighwayRiderMove.
+    VECTOR pos;
+    VECTOR ahead;
     HighwayRiderState* state;
     HighwayKawaiState* vehicle;
     HighwayKawaiState* rider;
     s32 riderModel;
     s32 vehicleModel;
     s32 i;
-    MATRIX unused; // Only the size of the stack frame shows it.
 
     state = &g_HighwayRiders[index].state;
     riderModel = state->common.riderModel;
@@ -1044,7 +1049,8 @@ inline s32 HighwayRiderDistance(HighwayRider* a, HighwayRider* b) {
 void HighwayRiderEndpoints(s16 index, SVECTOR* front, SVECTOR* back, s16* outDiff) {
     SVECTOR frontOfs;
     SVECTOR backOfs;
-    // Never set, but the code subtracts them. The callers do not use the result.
+    // Never set, but the code subtracts two registers that hold nothing. Zeros, 16-bit variables, a single one or the
+    // difference of the two points give other code. The callers do not use the result.
     s32 x0;
     s32 x1;
     s32 d;

@@ -37,7 +37,10 @@ src/retail/highway/highway_collide.c
 src/retail/highway/highway_track.c
 src/retail/highway/highway_race.c
 src/retail/highway/kawai_tables.c
-src/retail/chocobo/initial.c
+src/retail/chocobo/main.c
+src/retail/chocobo/init.c
+src/retail/chocobo/load.c
+src/retail/chocobo/track.c 0x800a0030
 src/retail/chocobo/names.c
 src/retail/chocobo/prizes.c
 src/retail/chocobo/bet.c

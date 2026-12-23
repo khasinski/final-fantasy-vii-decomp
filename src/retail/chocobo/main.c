@@ -20,10 +20,10 @@
 
 // Runs a whole race: the bet menu, the race itself and the result.
 void MINI_Chocobo(void) {
-    // The original prepares these three and never uses them.
-    SVECTOR rot1 = g_ChocoboZeroRot;
-    SVECTOR rot2 = g_ChocoboZeroRot;
-    VECTOR pos = g_ChocoboInitPos;
+    // No code reads these three, but the function fills them. Without them the three copies are missing.
+    SVECTOR rot1 = {0, 0, 0, 0};
+    SVECTOR rot2 = {0, 0, 0, 0};
+    VECTOR pos = {0, 400, 488, 0};
     s32 ids[NUM_CHOCOBO];
     s32 keys[NUM_CHOCOBO];
     ChocoboTrackSegment* segment;

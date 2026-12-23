@@ -66,8 +66,8 @@ enum ChocoboLba {
 // later builds still pass them, although the compressed resources are shorter. COURSE_A_MODELS_SIZE and
 // COURSE_B_MODELS_SIZE are in the header, because the packets follow the models.
 enum ChocoboLoadSize {
-    COURSE_TEXTURE_SIZE = 256 * 256 * sizeof(u16), // g_ChocoboTextureRect
-    BET_BACKGROUND_SIZE = 384 * 256 * sizeof(u16), // g_ChocoboBackgroundRect
+    COURSE_TEXTURE_SIZE = 256 * 256 * sizeof(u16), // textureRect
+    BET_BACKGROUND_SIZE = 384 * 256 * sizeof(u16), // backgroundRect
     COURSE_A_SIZE = 0x7D000,
     COURSE_B_SIZE = 0x6A000,
     MUSIC_RACE_SIZE = 0x1000,
@@ -78,12 +78,11 @@ enum ChocoboLoadSize {
 
 // Loads the textures and models of the course and the background of the bet screens, then the course itself.
 void ChocoboLoadTrackData(s32 course, s32 raceClass) {
-    s32 unused; // Only the stack frame of the builds without optimization shows it.
-    RECT textureRect;
-    RECT backgroundRect;
-
-    textureRect = g_ChocoboTextureRect;
-    backgroundRect = g_ChocoboBackgroundRect;
+    // The builds without optimization give every local a place on the stack, and one word before the two rectangles
+    // stays untouched: a local that the original declares and never uses.
+    s32 unused;
+    RECT textureRect = {384, 0, 256, 256};
+    RECT backgroundRect = {320, 256, 384, 256};
 
     if (course != 0) {
         LoadRaceFile(LBA_COURSE_B_TEXTURE, COURSE_TEXTURE_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);

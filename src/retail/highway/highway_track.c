@@ -2,10 +2,6 @@
 
 #include "highway_private.h"
 
-const SVECTOR g_HighwaySegmentStep = {0, 0, 256, 0};
-
-const SVECTOR g_HighwayZeroRot = {0, 0, 0, 0};
-
 #define SET_GAUGE_LAYOUT(index, left, top, barLeft, barTop, u0, v0, u1, v1, u2, v2, u3, v3, width, height, size,       \
                          offsetX)                                                                                      \
     {                                                                                                                  \
@@ -98,8 +94,8 @@ void HighwayTexturesInit(void) {
     SET_GAUGE_LAYOUT(HIGHWAY_GAUGE_LOWER_LEFT, 0x14, 0x28, 0x25, 0x31, 0, 0x10, 0x5C, 0, 0x6A, 0, 0x78, 0, 0x54, 0x10,
                      0xE, 1);
 
-    // The gauge of the player, HIGHWAY_GAUGE_PLAYER. Only g_HighwayGaugeLayout->x and not [0].x gives the addressing of
-    // the original in the first three lines.
+    // The gauge of the player, HIGHWAY_GAUGE_PLAYER. Only -> in exactly the first three lines gives the addressing of
+    // the original; SET_GAUGE_LAYOUT, a pointer, an index variable and -> in one, two, four or all lines do not.
     g_HighwayGaugeLayout->x = 0x74;
     g_HighwayGaugeLayout->y = 0xC8;
     g_HighwayGaugeLayout->barX = 0x8D;
@@ -302,9 +298,9 @@ void HighwayTrackReset(void) {
 }
 
 void HighwayTrackGenerateSegment(void) {
-    SVECTOR forward = g_HighwaySegmentStep;
-    SVECTOR step = g_HighwaySegmentStep;
-    SVECTOR rot = g_HighwayZeroRot;
+    SVECTOR forward = {0, 0, 256, 0};
+    SVECTOR step = {0, 0, 256, 0};
+    SVECTOR rot = {0, 0, 0, 0};
     MATRIX m;
     s32 pitch;
     s32 roll;
@@ -487,17 +483,15 @@ void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
 void HighwayTrackSpawnProps(void) {
     VECTOR pos;
     SVECTOR rot;
-    SVECTOR zeroRot; // Never read, but the code fills it.
+    s32 count = 0;
+    SVECTOR unusedRot = {0, 0, 0, 0}; // No code reads it, but the function fills it.
     u8 modelId;
     s16 offset;
     s16 height;
     u16 flags;
     u16 yaw;
-    s32 count;
     s32 i;
 
-    count = 0;
-    zeroRot = g_HighwayZeroRot;
     for (i = 0; i < LEN(g_HighwayPropAnchors); i++) {
         HighwayPropScriptStep(i, &modelId, &offset, &height, &flags, &yaw);
         if (!modelId) {
