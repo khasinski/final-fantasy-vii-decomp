@@ -1,0 +1,13 @@
+//! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "sections.h"
+
+extern SnowPropInit g_SnowLooseInit;
+
+void SnowSpawnLoose(s16 section, SnowKindSpot* spot) {
+    if (!g_Snow2FinishFlag) {
+        SnowPlaceInit(&g_SnowLooseInit, section, (SnowSpot*)spot);
+        g_SnowLooseInit.ground = g_SnowLooseInit.pos.y;
+        g_SnowLooseInit.model = spot->kind + 0xB2;
+        SnowSpawnPropAs(section, &g_SnowLooseInit, SNOW_PROP_ACTIVE);
+    }
+}

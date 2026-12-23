@@ -40,7 +40,6 @@ extern CondorSavedUnit g_CondorSavedUnits[];
 void CondorUpdateFrame(void);
 void CondorSubmitSound(void);
 s32 CondorCheckOverlayBusy(void);
-void CondorStepOverlay(s32 arg);
 void CondorInitHudSprites(void);
 
 void CondorRunFrame(s16 input) {
@@ -60,7 +59,7 @@ void CondorRunFrame(s16 input) {
         CondorSubmitSound();
         SetDispMask(0);
         while (CondorCheckOverlayBusy() != 0) {
-            CondorStepOverlay(0);
+            VSync(0);
         }
         CondorInitHudSprites();
         if (g_CondorMode == 1) {

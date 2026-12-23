@@ -20,16 +20,16 @@ extern u8 g_SubmarSndBuf1[];
 extern SubmarSoundCmd g_SubmarSoundCmd;
 
 void SubmarCdRead(s32 lba, s32 size, void* dst, s32 mode);
-s32 SubmarCdBusy(void);
+s32 SystemCdromReadChain(void);
 void SubmarSubmitSound(void);
 
 void SubmarLoadSoundBank(void) {
     SubmarCdRead(g_SubmarSndFiles[0].lba, g_SubmarSndFiles[0].size, g_SubmarSndBuf0, 0);
-    while (SubmarCdBusy() != 0) {
+    while (SystemCdromReadChain() != 0) {
     }
 
     SubmarCdRead(g_SubmarSndFiles[1].lba, g_SubmarSndFiles[1].size, g_SubmarSndBuf1, 0);
-    while (SubmarCdBusy() != 0) {
+    while (SystemCdromReadChain() != 0) {
     }
 
     g_SubmarSoundCmd.cmd = 0xC0;

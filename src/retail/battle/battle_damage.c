@@ -69,9 +69,6 @@ void BattleSetFormulaAndBaseDmg(void) {
         ACTION_EFFECT_POWER_FROM_AP,
         ACTION_EFFECT_POWER_FROM_KILLS,
         ACTION_EFFECT_POWER_FROM_LIMIT,
-        ACTION_EFFECT_REVIVE_PARTY,
-        0,
-        0,
     };
 
     s32 formulaIds = g_CurrentAction->formulaIds;

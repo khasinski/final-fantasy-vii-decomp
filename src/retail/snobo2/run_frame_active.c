@@ -21,7 +21,7 @@ void Snow2UpdateInput(void);
 void Snow2UpdateCamera(void);
 void Snow2LoadSectionData(s32 mode, s32 idx);
 void Snow2UpdateCourse(void);
-u32 Snow2SetSp(u32 sp);
+u32 SetSp(u32 sp);
 void Snow2RenderScene(SVECTOR* relPos, void* scratch, s32 mode, s32 flag);
 void Snow2DrawHud(void);
 void Snow2UpdateProps(void);
@@ -43,9 +43,9 @@ void Snow2RunFrameActive(void) {
         Snow2UpdateCourse();
     }
 
-    g_Snow2SavedSp = Snow2SetSp(0x1F8003FC);
+    g_Snow2SavedSp = SetSp(0x1F8003FC);
     Snow2RenderScene(&g_Snow2CamRelPos, (void*)0x1F800000, g_Snow2FrameMode, 1);
-    Snow2SetSp(g_Snow2SavedSp);
+    SetSp(g_Snow2SavedSp);
 
     Snow2DrawHud();
     Snow2UpdateProps();
