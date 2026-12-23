@@ -137,6 +137,11 @@ typedef struct {
     /* 0x3 */ u8 exclusive; // A race offers at most one of these, as the rarest prize.
 } ChocoboPrize;
 
+#define CHOCOBO_SCREEN_DISTANCE 270 // For SetGeomScreen
+
+// The first word of a textured primitive that is drawn in its own colours: a neutral grey and the primitive code.
+#define GREY_PRIM(code) (((code) << 24) | 0x808080)
+
 // One pool holds every kind of primitive of the frame.
 typedef union {
     POLY_FT4 ft4;
@@ -148,10 +153,13 @@ typedef union {
     SPRT_16 sprt16;
 } ChocoboPrim;
 
+#define CHOCOBO_PRIMS 2500
+#define CHOCOBO_BACKDROP_PRIMS 250
+
 typedef struct {
     /* 0x00000 */ OT_TYPE ot[0x1000];
     /* 0x04000 */ OT_TYPE menuOt[4];
-    /* 0x04010 */ ChocoboPrim prims[2500];
+    /* 0x04010 */ ChocoboPrim prims[CHOCOBO_PRIMS];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
     /* 0x1C740 */ POLY_FT4 courseMap;
     /* 0x1C768 */ u8 unused1[sizeof(POLY_F4)];
@@ -159,7 +167,7 @@ typedef struct {
     /* 0x1C798 */ u8 unused2[sizeof(POLY_FT4)];
     /* 0x1C7C0 */ POLY_FT4 gaugeFrame;
     /* 0x1C7E8 */ OT_TYPE backdropOt[4]; // Drawn before ot.
-    /* 0x1C7F8 */ POLY_G3 backdropPrims[250];
+    /* 0x1C7F8 */ POLY_G3 backdropPrims[CHOCOBO_BACKDROP_PRIMS];
     /* 0x1E350 */ POLY_F4 tint; // Transparent colour over the whole screen.
     /* 0x1E368 */ POLY_FT4 betIcons[5][3];
     /* 0x1E5C0 */ POLY_FT4 betLabels[5][3];

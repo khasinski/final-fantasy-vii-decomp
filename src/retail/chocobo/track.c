@@ -5,24 +5,22 @@
 #include <psxsdk/inline_c.h>
 #include "chocobo_retail.h"
 
+// Draws the triangles of the backdrop that face the camera.
 void ChocoboDrawBackdrop(void) {
     ChocoboBackdropTri* tri;
     POLY_G3* p;
-    OT_TYPE* ot;
     s32 flag;
-    VECTOR unused;
-    s32 opz;
-    ChocoboGpuBuffer** gfx;
+    VECTOR unused; // Only its place in the stack frame is left.
+    s32 area;
     s32 i;
     s32 n;
 
     n = 0;
     for (i = 0; i < g_ChocoboTrack->backdropCount; i++) {
-        gfx = &g_ChocoboCurBuf;
         tri = &g_ChocoboTrack->backdrop[i];
         gte_ldv3c(tri->v);
         gte_rtpt();
-        p = &(*gfx)->backdropPrims[n];
+        p = &g_ChocoboCurBuf->backdropPrims[n];
         *(u32*)&p->r0 = tri->rgb[0];
         setPolyG3(p);
         gte_readflg(flag);
@@ -32,20 +30,20 @@ void ChocoboDrawBackdrop(void) {
         gte_nclip();
         *(u32*)&p->r1 = tri->rgb[1];
         *(u32*)&p->r2 = tri->rgb[2];
-        gte_stopz(&opz);
-        if (opz < 0) {
+        gte_stopz(&area);
+        if (area < 0) {
             continue;
         }
-        if (n > 0xF8) {
+        if (n >= CHOCOBO_BACKDROP_PRIMS - 1) {
             return;
         }
         gte_stsxy3_g3(p);
-        ot = &(*gfx)->backdropOt[1];
-        addPrim(ot, p);
+        addPrim(&g_ChocoboCurBuf->backdropOt[1], p);
         n++;
     }
 }
 
+// Draws the visible part of the course, which can pass the start line.
 void ChocoboDrawTrackSegments(void) {
     s32 count;
     s32 start;
@@ -65,8 +63,12 @@ void ChocoboDrawTrackSegments(void) {
 
 // Consecutive depth FIFO stores use a single base address, as in gte_stsxy3_g3.
 #define gte_stsz3c(dst) __asm__ volatile("swc2 $17,0(%0); swc2 $18,4(%0); swc2 $19,8(%0)" :: "r"(dst) : "memory")
-#define gte_stsz4c(dst) __asm__ volatile("swc2 $16,0(%0); swc2 $17,4(%0); swc2 $18,8(%0); swc2 $19,12(%0)" :: "r"(dst) : "memory")
+#define gte_stsz4c(dst)                                                                                                \
+    __asm__ volatile("swc2 $16,0(%0); swc2 $17,4(%0); swc2 $18,8(%0); swc2 $19,12(%0)" :: "r"(dst) : "memory")
 #define gte_nop() __asm__ volatile("nop")
+
+enum ChocoboCourseCommand { COURSE_TRIANGLE = 0, COURSE_QUAD = 1, COURSE_SPRITE = 33 };
+#define COURSE_END 0xFFFFFFFF
 
 // Packed colour as the course stores it, in the fourth halfwords of the vertices.
 typedef union {
@@ -110,7 +112,7 @@ static inline s32 Max4(s32 a, s32 b, s32 c, s32 d) {
 
 // Each of the three functions adds one primitive at the index and returns the number of used entries.
 static inline s32 ChocoboDrawCourseTri(s32 id, s32 index, s32 cull) {
-    s32 depth[4];
+    s32 depth[3];
     s32 area;
     ChocoboCourseTri* tri = &g_ChocoboTrack->triangles[id];
     POLY_G3* p;
@@ -138,6 +140,7 @@ static inline s32 ChocoboDrawCourseTri(s32 id, s32 index, s32 cull) {
     gte_stsxy3_g3(p);
     z = Max3(depth[0], depth[1], depth[2]);
     z /= 4;
+    // The original sets the second colour once more and overwrites it.
     color.channels.rg = tri->vertex[0].pad;
     color.channels.b = tri->vertex[1].pad;
     color.channels.rg = tri->vertex[2].pad;
@@ -208,6 +211,7 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
         return 0;
     }
     gte_stszotz(&z);
+    // Too far away for the ordering table.
     if (z > 4000) {
         return 0;
     }
@@ -215,7 +219,7 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
     if (top.pos.vx < -20 || top.pos.vy < -20 || top.pos.vx > 350 || top.pos.vy > 270) {
         return 0;
     }
-    width = sprite.width * 270 / z;
+    width = sprite.width * CHOCOBO_SCREEN_DISTANCE / z;
     top.pos.vx -= width / 2;
     p->x0 = top.pos.vx;
     right.pos.vx = p->x0 + width;
@@ -233,7 +237,7 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
     p->y2 = p->y3 = bottom.pos.vy;
     *(u16*)&p->u2 = sprite.uv2;
     *(u16*)&p->u3 = sprite.uv3;
-    *(u32*)&p->r0 = 0x2E808080;
+    *(u32*)&p->r0 = GREY_PRIM(0x2E);
     p->clut = sprite.clut;
     p->tpage = sprite.tpage;
     setlen(p, 9);
@@ -241,7 +245,8 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
     return 1;
 }
 
-// The command list holds an index and a type for each primitive. The sign bit starts the next segment.
+// The command list holds an index (low half) and a type (byte 2) for each primitive. The sign bit starts the next
+// segment.
 void ChocoboDrawTrackSegmentRange(s32 start, s32 end) {
     s32 count, cull;
     s32 index = g_ChocoboPrimCount;
@@ -249,26 +254,26 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end) {
     u32 command;
 
     count = end - start;
-    while ((command = *cursor) != 0xFFFFFFFF) {
+    while ((command = *cursor) != COURSE_END) {
         if ((s32)command < 0) {
             if (--count < 0) {
                 break;
             }
-            cull = g_ChocoboSegments[++start].surface & 0x80;
+            cull = g_ChocoboSegments[++start].surface & SURFACE_CULL_BACK;
         }
         switch ((u8)(command >> 16)) {
-        case 0:
+        case COURSE_TRIANGLE:
             index += ChocoboDrawCourseTri((s16)command, index, cull);
             break;
-        case 1:
+        case COURSE_QUAD:
             index += ChocoboDrawCourseQuad((s16)command, index, cull);
             break;
-        case 33:
+        case COURSE_SPRITE:
             index += ChocoboDrawCourseSprite(&g_ChocoboTrack->sprites[(s16)command], index);
             break;
         }
         cursor++;
-        if (index >= 2495) {
+        if (index >= CHOCOBO_PRIMS - 5) {
             break;
         }
     }
