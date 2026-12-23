@@ -390,3 +390,9 @@ src/retail/snobo/update_reverb_mode.c
 src/retail/snobo2/update_player_crouch.c
 src/retail/snobo2/update_finish_wait.c
 src/retail/snobo2/course_sec_a.c
+src/retail/snobo/prop_walk_bounce.c
+src/retail/snobo/prop_boulder_roll.c
+src/retail/snobo/prop_moogle_idle.c
+src/retail/snobo/prop_tree_fade.c
+src/retail/snobo/update_intro_fade.c
+src/retail/snobo/prop_moogle_fade.c
