@@ -7,7 +7,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR velocity; // of a line: its end
     s16 scale;
     s16 pad16[5];
 } MagicSpriteEffect;
