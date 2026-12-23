@@ -21,7 +21,8 @@ void MagicDrawStarCircle(void) {
         ApplyMatrixSV(&g_MagicStarWork->mat, &g_MagicStarWork->v, &g_MagicStarWork->v);
         m = MagicSetSpriteMatrix(&g_MagicStarWork->v, 0x2000, 0);
         // Workaround: both arms are equal, because the original reads the depth again after this store, as after a
-        // test of the two depths whose arms compile to the same code; about 40 other forms do not give these bytes.
+        // test of the two depths whose arms compile to the same code; about 120 other forms do not give these bytes.
+        // A volatile store is read again too, but in other registers.
         if (m->t[2] < g_MagicView.t[2]) {
             m->t[2] = LERP(g_MagicView.t[2], m->t[2], 0x4000);
         } else {
