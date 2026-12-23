@@ -9,6 +9,9 @@
 //   programs the only lh at an offset was at 2, from the upper half of the word at 0, which cannot explain 4 and 6.
 // - The loads stand in pairs before the comparisons and the colours, and nothing is scheduled across them. That fits
 //   assembly macros in the original; it is a conclusion from the code around them, not a proof.
+// - The values go into plain C: the lh into unsigned comparisons with the row and the column, the lhu through ">> 6"
+//   into the index of the colours. None goes to the GTE, and no macro in include/psxsdk loads with lh (gte_ldsv and
+//   gte_ldlv0 use lhu).
 // - "do {} while (0)": the notes of the loop end keep the scheduler from mixing "near" and the places of the line with
 //   what follows, and raise the weight of "value", which gives it its register.
 
