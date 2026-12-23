@@ -1,8 +1,8 @@
 #ifndef NONMATCHING_SUBMAR_LOADS_H
 #define NONMATCHING_SUBMAR_LOADS_H
 
-// Loads of halfwords in inline assembly, for SubDrawSeaFloor (sea_draw.c) and SubDrawColumns (floor.c). Whether they
-// are acceptable in src is not decided.
+// Loads of halfwords in inline assembly, for SubDrawSeaFloor (sea_draw.c) and SubDrawColumns (floor.c). They do
+// not go into src, so both functions stay in nonmatching.
 //
 // Why these bytes do not come out of C, as far as it is known:
 // - cc1 2.7.2 turns the load of a signed halfword at an offset into lh only when it does not know the bits of the

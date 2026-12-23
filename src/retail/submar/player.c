@@ -682,7 +682,7 @@ void SubDrawPlayerDepth(void) {
     }
 }
 
-// Puts the player at the start of the level and moves the camera from afar to its place.
+// Puts the player at the start of the level and moves the camera from afar and once around to its place.
 void SubStartPlayer(SubPlayerStart* start) {
     SubCamPreset* preset;
     s32 src;
@@ -732,7 +732,7 @@ void SubStartPlayer(SubPlayerStart* start) {
     src = g_SubPlayer.camRot.vy;
     g_SubCamInterp.srcRot.vy = src;
     g_SubCamInterp.dstRot.vy = src;
-    g_SubCamInterp.diffRot.vy = 0x1000;
+    g_SubCamInterp.diffRot.vy = SUB_CIRCLE;
     src = g_SubPlayer.camRot.vz;
     g_SubCamInterp.srcRot.vz = src;
     g_SubCamInterp.dstRot.vz = src;
@@ -748,7 +748,7 @@ void SubStartPlayer(SubPlayerStart* start) {
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x20;
+    g_SubCamInterp.interpStep = 0x1000 / 128; // frames
     g_SubCamInterp.active = 1;
 
     speed = start->speed;

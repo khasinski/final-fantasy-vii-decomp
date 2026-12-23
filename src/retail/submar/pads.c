@@ -2,7 +2,7 @@
 
 #include "submar.h"
 
-// Reads the pads. Five buttons of the first one repeat while they are held.
+// Reads the pads. The buttons of g_SubRepeatButtons repeat in every second frame while they are held.
 void SubReadPads(void) {
     u32 raw;
     u16 held;
@@ -19,9 +19,9 @@ void SubReadPads(void) {
     pressed = raw & ~last;
     g_SubPadPressed = pressed;
     last &= raw;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < SUB_REPEAT_BUTTONS; i++) {
         if (g_SubRepeatButtons[i] & pressed) {
-            g_SubRepeatTimers[i] = 10;
+            g_SubRepeatTimers[i] = SUB_REPEAT_DELAY;
         }
         if (g_SubRepeatButtons[i] & last) {
             if (g_SubRepeatTimers[i] == 0) {

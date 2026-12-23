@@ -20,6 +20,8 @@
 #define SUB_STORY_MUSIC_END 16
 #define SUB_ALERT_START 17
 
+#define SUB_TINT_MAX 80 // the red that is added to the picture at the end
+
 #define SUB_LAYER_DELAY 16 // frames between two instruments that appear
 
 // Lays the mines of the level and gets everything ready that explodes.
@@ -87,7 +89,7 @@ u16 SubMain(u8 mission) {
         SubUpdateView();
         SubAimEnemies();
         SubUpdateEnemies();
-        g_SubMarkerPrims[g_SubBuffer][0].tag = 0xFFFFFF;
+        g_SubMarkerPrims[g_SubBuffer][0].tag = SUB_LIST_END;
         SubUpdateHud();
         g_SubEnemiesFire = 0;
         g_SubTimer.last = g_SubTimer.start = VSync(-1);
@@ -229,7 +231,7 @@ u16 SubMain(u8 mission) {
         SubUpdateLock();
         SubDrawDepthLines();
         SubDrawEnemies();
-        g_SubMarkerPrims[g_SubBuffer][0].tag = 0xFFFFFF;
+        g_SubMarkerPrims[g_SubBuffer][0].tag = SUB_LIST_END;
         if (!(g_SubPause & SUB_FINISHED)) {
             SubDrawMarkers();
         }
@@ -253,7 +255,7 @@ u16 SubMain(u8 mission) {
             }
             SubUpdateHud();
         }
-        ClearOTag(g_SubAlertOt, 8);
+        ClearOTag(g_SubAlertOt, SUB_ALERT_LAYERS);
         if (!(g_SubPause & SUB_FINISHED)) {
             SubUpdateAlertPrims();
         }
@@ -283,7 +285,7 @@ u16 SubMain(u8 mission) {
             g_SubEnemiesFire = 1;
         }
         // The instruments appear one after another.
-        if ((u32)g_SubTimer.elapsed < 15 * SUB_LAYER_DELAY) {
+        if ((u32)g_SubTimer.elapsed < (SUB_LAYER_INSTRUMENTS + 1) * SUB_LAYER_DELAY) {
             u32 layer = g_SubTimer.elapsed / SUB_LAYER_DELAY;
 
             if (layer < SUB_LAYER_INSTRUMENTS) {
@@ -358,8 +360,8 @@ u16 SubMain(u8 mission) {
                     g_SubShake.growth = -16;
                     g_SubShake.size += g_SubShake.startSize * 2;
                 case SUB_END_TIME:
-                    g_SubFade.tile.r0 = 0;
-                    SubSetHudLayer(SUB_LAYER_FADE, 1);
+                    g_SubRedTint.tile.r0 = 0;
+                    SubSetHudLayer(SUB_LAYER_TINT, 1);
                 case SUB_END_WON:
                     SubShowMessage(end);
                     SubStartEndCamera();
@@ -385,7 +387,7 @@ u16 SubMain(u8 mission) {
                 g_SubRunning = 0;
             }
 #endif
-            // The messages change while the picture gets dark: first the sunk enemies, then the score.
+            // The messages change while the picture gets red: first the sunk enemies, then the score.
             // The story has only the message that the mission failed, after the one about the time.
             if (g_SubMission == 0) {
                 if (g_SubEnd == SUB_END_TIME && g_SubTimer.endLeft <= SUB_FINALE_LAST) {
@@ -403,22 +405,22 @@ u16 SubMain(u8 mission) {
             }
             if (g_SubMission != 0) {
                 shade = SUB_FINALE_ARCADE - g_SubTimer.endLeft;
-                shade /= 15;
+                shade /= SUB_FINALE_ARCADE / SUB_TINT_MAX;
 #ifdef RETAIL_JP
-                g_SubFade.tile.r0 = shade;
+                g_SubRedTint.tile.r0 = shade;
 #endif
             } else {
                 shade = SUB_FINALE_STORY - g_SubTimer.endLeft;
-                shade = shade * 80 / SUB_FINALE_STORY;
+                shade = shade * SUB_TINT_MAX / SUB_FINALE_STORY;
 #ifdef RETAIL_JP // both branches set the red, the later versions do it once behind them
-                g_SubFade.tile.r0 = shade;
+                g_SubRedTint.tile.r0 = shade;
 #endif
             }
 #ifndef RETAIL_JP
-            g_SubFade.tile.r0 = shade;
+            g_SubRedTint.tile.r0 = shade;
 #endif
-            g_SubFade.tile.x0 = -SUB_CENTER_X - g_SubScreen.shakenX;
-            g_SubFade.tile.y0 = -SUB_CENTER_Y - g_SubScreen.shakenY;
+            g_SubRedTint.tile.x0 = -SUB_CENTER_X - g_SubScreen.shakenX;
+            g_SubRedTint.tile.y0 = -SUB_CENTER_Y - g_SubScreen.shakenY;
 #ifndef RETAIL_JP
             if (g_SubTimer.endLeft <= 0) {
                 break;
@@ -470,7 +472,7 @@ u16 SubMain(u8 mission) {
     return g_SubResult;
 }
 
-// Moves the camera far behind the submarine when the battle is over.
+// Moves the camera far away and once around the submarine when the battle is over.
 void SubStartEndCamera(void) {
     s32 src;
     s32 dst;
@@ -482,7 +484,7 @@ void SubStartEndCamera(void) {
     src = g_SubPlayer.camRot.vy;
     g_SubCamInterp.srcRot.vy = src;
     g_SubCamInterp.dstRot.vy = src;
-    g_SubCamInterp.diffRot.vy = 0x1000;
+    g_SubCamInterp.diffRot.vy = SUB_CIRCLE;
     src = g_SubPlayer.camRot.vz;
     g_SubCamInterp.srcRot.vz = src;
     g_SubCamInterp.dstRot.vz = src;
@@ -498,7 +500,7 @@ void SubStartEndCamera(void) {
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x10;
+    g_SubCamInterp.interpStep = 0x1000 / 256; // frames
     g_SubCamInterp.active = 1;
 }
 

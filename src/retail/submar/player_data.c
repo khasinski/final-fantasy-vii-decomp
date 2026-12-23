@@ -25,7 +25,7 @@ s16 g_SubRoll[33] = {
 
 // The cameras of the player; the last one is the view from afar. rot, dist, fov, mode, fixed, tubeSide, tubeUp,
 // sonarRange, sonarWidth, sonarSpeed, -
-SubCamPreset g_SubCamPresets[5] = {
+SubCamPreset g_SubCamPresets[SUB_CAMERAS + 1] = {
     {{-341, 0, 0}, 256, 128, 1, 0, 16, 4, 512, 512, 16, 0},
     {{-170, 0, 0}, 128, 144, 1, 0, 16, 4, 512, 512, 16, 0},
     {{-910, 0, 0}, 128, 80, 0, 1, 16, 4, 512, 512, 16, 0},

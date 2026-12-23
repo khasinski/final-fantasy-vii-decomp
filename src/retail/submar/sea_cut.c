@@ -2,6 +2,10 @@
 
 #include "sea.h"
 
+// The errors of a projection that rule a triangle out: all but those of the depth and of the division, which come from
+// points that are too near, as the cut takes care of them.
+#define SEA_FLAG_ERRORS 0x7FF9EFFF
+
 #ifndef RETAIL_JP // JP splits the triangles: nonmatching/retail/submar/sea_split.c
 // Draws a triangle of the floor. What is nearer than the picture is cut off.
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
@@ -32,7 +36,7 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     gte_readflag_b(flag);
     gte_readsz_b(z0, z1, z2);
     gte_nclip_b();
-    if (flag < 0 && (flag & 0x7FF9EFFF)) {
+    if (flag < 0 && (flag & SEA_FLAG_ERRORS)) {
         return;
     }
     cut = z0 < work->near;
