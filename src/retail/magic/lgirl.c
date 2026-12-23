@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lgirl.h"
+#include "page_task.h"
 
 extern SpriteRenderDesc g_MagicGlow;
 extern SpriteRenderDesc g_MagicKiss;
@@ -8,10 +9,7 @@ extern SVECTOR g_MagicTrailPoints[][8];
 void MagicTrailPush(MagicTrail* trail, SVECTOR* point);
 
 extern SpriteRenderDesc g_MagicRing;
-extern MagicGirlEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Only a translucent picture can fade.
 void MagicDrawGlow(void) {
@@ -232,7 +230,7 @@ void MagicSpawnKiss(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicSpawnKiss);
     g_MagicTargets = targets;

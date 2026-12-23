@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "erave.h"
+#include "page_task.h"
 
 #define RUN_FRAME 15 // the caster runs to the first target
 #define ARRIVE_FRAME 21
@@ -19,7 +20,6 @@ typedef struct {
 
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern MagicTargetResult g_BattleTargetEffects[];
-extern MagicEraveEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicSource;
@@ -33,8 +33,6 @@ extern SVECTOR g_MagicNextPos; // pad: the yaw there
 extern SVECTOR g_MagicStep;
 extern SVECTOR g_MagicSavedPos;
 extern SVECTOR g_MagicSavedRotation;
-
-void MagicSelectPage(void);
 
 // The place in front of a target.
 s32 MagicFaceTarget(s32 index) {
@@ -170,7 +168,7 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets, s32 source) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;

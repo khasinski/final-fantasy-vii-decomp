@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "beata.h"
+#include "page_task.h"
 
 #define WIND_FRAME 14 // the screen has turned white by then
 #define DARKEN_FRAMES 20
@@ -7,11 +8,8 @@
 #define BRIGHTEN_FRAME 64
 #define ATTACK_FRAMES 72
 
-extern s32* g_MagicPageTask;
 extern s16 g_MagicFade;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The whole attack: a white flash, the whirl on a dark stage, then all targets are hit.
 void MagicUpdateWind(void) {

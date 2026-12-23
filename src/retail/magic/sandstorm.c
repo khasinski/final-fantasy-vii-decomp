@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "page_task.h"
 #include <psxsdk/inline_c.h>
 
 // Sandstorm (sdust): particles live in their own arrays instead of effect slots.
@@ -65,13 +66,11 @@ extern MagicSandParticle g_MagicStones[STONE_COUNT];
 extern MagicSandParticle g_MagicPuffs[PUFF_COUNT];
 extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
 extern s32 g_MagicRandomIndex;
-extern s16* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 extern u8 g_BattleTargetSlots[];
 extern u16 g_BattleSennkokuCandidateMask;
 
 MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
-void MagicSelectPage(void);
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 
@@ -887,7 +886,7 @@ void MagicStartSandstorm(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartSandstorm);
     g_MagicTargets = targetMask;

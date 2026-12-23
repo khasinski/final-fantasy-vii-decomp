@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "death.h"
+#include "page_task.h"
 
 // The reaper: skulls gather in front of the target, the scythe comes down on it or sweeps over a group (the trail of
 // the blade is in death_trail.c), and the skulls fly apart.
@@ -51,10 +52,7 @@ extern VECTOR g_MagicDeathForward;
 extern SpriteRenderDesc g_MagicSkullOut;
 extern SpriteRenderDesc g_MagicSkullRing;
 extern SpriteRenderDesc g_MagicSkullIn;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The reaper stands before a single target.
 void MagicUpdateDeathOne(void) {

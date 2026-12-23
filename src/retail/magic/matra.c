@@ -495,7 +495,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0; i < MISSILE_COUNT; i++) {
         g_MagicMissiles[i].state = MISSILE_FREE;

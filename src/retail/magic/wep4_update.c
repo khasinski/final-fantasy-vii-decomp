@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep4.h"
+#include "page_task.h"
 
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
 extern s32 g_MagicImpactTargets;
-extern MagicEruptionEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 void MagicUpdate(void) {
@@ -202,7 +202,7 @@ void MagicBegin(void) {
 void MagicStart(s32 targets, s32 caster) {
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBegin);
     g_MagicImpactTargets = targets;

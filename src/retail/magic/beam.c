@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "beam.h"
+#include "page_task.h"
 
 // Light gathers at the caster, then a beam reaches the target and bursts there.
 typedef struct {
@@ -49,10 +50,8 @@ extern SVECTOR g_MagicTargetPos; // pad: the target's radius
 extern SVECTOR g_MagicCasterPos; // pad: the caster's
 extern VECTOR g_MagicDirection;
 extern SVECTOR g_BattleCameraPos;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
-void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 

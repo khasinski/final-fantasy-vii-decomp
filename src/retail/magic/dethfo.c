@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 #define TARGET_COUNT 10
 #define SCREEN_LINES 166
@@ -25,10 +26,7 @@ extern BattleSpriteDesc g_MagicSpark;
 extern s32 g_MagicSphere[];
 extern s16 g_MagicSines[1025]; // the first quarter
 extern s32 g_MagicTarget;
-extern MagicDeathEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawSpark(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
@@ -240,7 +238,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < TARGET_COUNT; i++) {
         if ((targets >> i) & 1) {

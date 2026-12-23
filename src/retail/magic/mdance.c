@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 #include <magic/magic_private.h>
 #define SCRATCH_SPRITE ((BattleSpriteDesc*)0x1F800000)
@@ -36,9 +37,7 @@ extern u8 g_MagicSparkleColumns[];
 extern s16 g_MagicSparkleCluts[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
-extern MagicDanceEffect* g_MagicPageTask;
 
-void MagicSelectPage(void);
 s32 BattleCountSetBits(s32 mask);
 
 void MagicDrawSparkle(void) {
@@ -149,7 +148,7 @@ void MagicBeginDance(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleEffectRegister(MagicBeginDance);
     g_MagicTargets = targets;
     g_MagicCaster = caster;

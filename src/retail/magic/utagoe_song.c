@@ -1,14 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "utagoe.h"
+#include "page_task.h"
 
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
-extern MagicNoteEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 extern SpriteRenderDesc g_MagicNote;
-
-void MagicSelectPage(void);
 
 // A note swings on its way from the mouth to the targets, grows and fades.
 void MagicDrawNote(void) {
@@ -126,7 +124,7 @@ void MagicBeginSong(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginSong);
     g_MagicTargets = targets;

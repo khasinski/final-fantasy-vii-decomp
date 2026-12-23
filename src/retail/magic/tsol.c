@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 #define SPARK_COUNT 6
 #define MARCH_START 26
@@ -27,9 +28,7 @@ extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos;
 extern MATRIX g_MagicMatrix;
 extern MATRIX g_MagicView;
-extern MagicSoldierEffect* g_MagicPageTask;
 
-void MagicSelectPage(void);
 void BattleSpawnFloatingIcon(s32 target, s32 icon);
 
 // The sparks at the gun: each begins by chance and shows two pictures.
@@ -153,7 +152,7 @@ void MagicBeginMarch(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleEffectRegister(MagicBeginMarch);
     g_MagicTargets = targets;
     g_MagicCaster = caster;

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 // A ball of fire flickers over the targets while flames gather around it, then three rings of
 // fire spread out one inside the other.
@@ -31,17 +32,13 @@ typedef struct {
 #define MAX_RADIUS 1900
 #define GROUP_RADIUS 0x600
 
-
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerModel[];
 extern s32 g_MagicRingModel[];
 extern SpriteRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Turns and widens. The rings differ in their model and in their time.
 #define DRAW_RING(function, ringModel, fadeFrame, fadeStep, frames)                                                    \

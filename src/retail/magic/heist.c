@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "heist.h"
+#include "page_task.h"
 
 typedef struct {
     s16 startFrame;
@@ -35,13 +36,11 @@ extern s32 g_MagicTargets;
 extern SVECTOR g_MagicVertices[SHAPE_VERTICES]; // of the thief
 
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicSelectPage(void);
 
 extern SVECTOR g_BattleCameraPos;
 extern s32 g_MagicThiefModel[];
 extern s32 g_MagicWingsModel[];
 extern SVECTOR g_MagicShapeChange[SHAPE_VERTICES];
-extern MagicHeistEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 // Circles the target, then flies past the camera.
@@ -316,7 +315,7 @@ void MagicBeginAnimation(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;

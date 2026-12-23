@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 #include "debaria.h"
 
 // A barrier flashes up in front of the target and shatters.
@@ -21,14 +22,10 @@ typedef struct {
     s16 pad16[5];
 } MagicBarrierEffect;
 
-
 extern MagicBarrierEffect g_BattleEffectSlots[];
 extern s32 g_MagicBarrierModel[];
 extern s32 g_MagicFlashModel[];
 extern s32 g_MagicBarrierCount;
-extern s32* g_MagicPageTask;
-
-void MagicSelectPage(void);
 
 void MagicDrawBarrier(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;

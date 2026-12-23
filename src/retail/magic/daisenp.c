@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 // A whirlwind stands over the target, or wanders over the targets, whirling up dust from the ground on its way.
 typedef struct {
@@ -37,13 +38,11 @@ extern VECTOR g_MagicPathSide;
 extern VECTOR g_MagicPathStep;
 
 extern VECTOR g_MagicPathDirection;
-extern MagicWindEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicDustSprite;
 
 void MagicStart(s32 targets);
-void MagicSelectPage(void);
 
 void MagicStartWhirlwind(s32 targets) {
     g_MagicWandering = 0;
@@ -265,7 +264,7 @@ void MagicStartWind(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartWind);
     g_MagicTargets = targets;

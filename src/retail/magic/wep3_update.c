@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep3.h"
+#include "page_task.h"
 
 extern SVECTOR g_MagicBurstPos;
-extern MagicWeaponEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 #define FIRE_START 64
@@ -150,7 +150,7 @@ void MagicBegin(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBegin);
     g_MagicTargets = targets;

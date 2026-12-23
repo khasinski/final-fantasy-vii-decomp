@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 // Death, Raise, Arise, Angel Whisper and the enemy version of Raise. The spell brings a model along: the reaper of
 // Death or the angel of the others.
@@ -53,14 +54,12 @@ extern s32 g_MagicRingModel[];
 extern BattleSpriteDesc g_MagicSmoke;
 extern BattleSpriteDesc g_MagicVapour;
 extern SpriteRenderDesc g_MagicFeather;
-extern s16* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
 extern s32 g_MagicCaster;
 extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel comes from above
 extern MagicSavedLook g_MagicSavedLooks[10];
 
-void MagicSelectPage(void);
 void MagicStartDeath(s32 targets, s32 caster);
 void MagicStartRaise(s32 targets, s32 caster);
 
@@ -272,7 +271,7 @@ void MagicBeginDeath(void) {
 }
 
 void MagicStartDeath(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleEffectRegister(MagicBeginDeath);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
@@ -595,7 +594,7 @@ void MagicBeginRaise(void) {
 }
 
 void MagicStartRaise(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginRaise);
     g_MagicTargets = targets;

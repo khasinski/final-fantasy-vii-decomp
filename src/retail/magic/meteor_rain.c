@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "meteor_rain.h"
+#include "page_task.h"
 #include "wrap_cylinder.h"
 
 #define BLAST_COUNT 64
@@ -25,13 +26,10 @@ extern u8 g_MagicGatherModel[];
 extern u8 g_MagicPillarModel[];
 extern SpriteRenderDesc g_MagicBlastSprite;
 extern BattleSpriteDesc g_MagicGlint;
-extern s16* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSource; // pad: size of the caster
 extern MagicBlast g_MagicBlasts[][BLAST_COUNT];
-
-void MagicSelectPage(void);
 
 // Smaller explosions all over the place a meteor fell on.
 void MagicUpdateBlasts(void) {
@@ -458,7 +456,7 @@ void MagicStartMeteorRain(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartMeteorRain);
     g_MagicTargets = targets;

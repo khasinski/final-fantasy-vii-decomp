@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 // A toy falls on the targets: a hammer that swings from the caster's side, or one of three that
 // drop from above: a weight, a figure and a house. Stars or dust fly off where it lands.
@@ -29,10 +30,8 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicCasterPos;
 extern s32* g_MagicToyModel;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
-void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 
 #define HIT_FRAME 16

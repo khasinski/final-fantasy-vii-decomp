@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "page_task.h"
 #include "brizag_pillar.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
@@ -13,12 +14,10 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->height)[i] = ((s32*)&(from)->height)[i]
 
 extern u8 g_MagicTim[];
-extern MagicIceEffect* g_MagicPageTask;
 
 s32 BattleEntityGetStereoPan(s32 targets);
 void MagicSpawnSpikes(void);
 void MagicDrawPillar(void);
-void MagicSelectPage(void);
 
 // On several targets: pillars of light first.
 void MagicUpdateAttack(void) {
@@ -108,7 +107,7 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
     BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;

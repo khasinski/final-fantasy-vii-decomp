@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 #define PUFF_COUNT 444
 
@@ -23,10 +24,7 @@ extern SpriteRenderDesc g_MagicSmoke;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextPuff;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: scale
-extern MagicBlastEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Draws the puffs of one blast. "last" is the last picture of the animation.
 #define DRAW_PUFFS(name, desc, last)                                                                                   \
@@ -130,7 +128,7 @@ void MagicBeginAnimation(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;

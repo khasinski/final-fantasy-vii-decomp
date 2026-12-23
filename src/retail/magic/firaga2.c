@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 #include "model_cue.h"
 
 // A ball of fire shrinks above the targets, drawing in sparks, and bursts into a dome and a ring.
@@ -30,16 +31,12 @@ typedef struct {
 #define FIRE_FRAMES 66
 #define FIRE_RADIUS 0x600
 
-
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicDomeModel[];
 extern s32 g_MagicBallModel[];
 extern s32 g_MagicRingModel[];
 extern s32 g_MagicTargets;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawDome(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;

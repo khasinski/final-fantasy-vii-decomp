@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 // Drops of water splash everywhere in a box around the targets, on a stage in dark blue.
 #define DROP_COUNT 222
@@ -43,10 +44,7 @@ extern SpriteRenderDesc g_MagicSplash;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextDrop;
 extern MagicDrop g_MagicDrops[DROP_COUNT];
-extern MagicRainEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The drops of one frame. Each grows to its size and shrinks away.
 void MagicDrawDrops(void) {
@@ -163,7 +161,7 @@ void MagicBeginRain(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginRain);
     g_MagicTargets = targets;

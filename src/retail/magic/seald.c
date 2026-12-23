@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 #include "seald.h"
 
 // The pieces of a seal fly together around the target, then the finished seal flashes, turns
@@ -23,10 +24,7 @@ extern MagicSealEffect g_BattleEffectSlots[];
 extern s32 g_MagicGlowModel[];
 extern s32 g_MagicSealModel[];
 extern s32 g_MagicTarget;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawGlow(void) {
     MagicSealEffect* effect = CURRENT_EFFECT;

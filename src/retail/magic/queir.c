@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queir.h"
+#include "page_task.h"
 
 // Quake: rays rise from the ground, which cracks and breaks up under the targets.
 typedef struct {
@@ -27,10 +28,7 @@ extern s32 g_MagicGroundModel[];
 extern BattleSpriteDesc g_MagicDust;
 extern MATRIX g_MagicDustMatrix;
 extern s32 g_MagicTargets;
-extern MagicQuakeEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawDust(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
@@ -446,7 +444,7 @@ void MagicStartQuake(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartQuake);
     g_MagicTargets = targetMask;

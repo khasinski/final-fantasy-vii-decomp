@@ -1,11 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "page_task.h"
 
-void MagicSelectPage(void);
 void MagicBeginAnimation(void);
 extern u8 g_BattleEffectSlots[][32];
-extern s32* g_MagicPageTask;
 #ifndef MAGIC_WEAPON
 extern u_long g_MagicTexture[];
 #endif

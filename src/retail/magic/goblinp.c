@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 // Stars flicker over the target, then it is hit in three bursts of sparks.
 #define SPARK_COUNT 222
@@ -29,8 +30,6 @@ extern MagicPunchEffect g_BattleEffectSlots[];
 extern s32 g_MagicTarget;
 extern s32 g_MagicSparkCount; // the next free spark
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
-
-void MagicSelectPage(void);
 
 // Frames of the attack
 #define STARS_START 1
@@ -63,7 +62,6 @@ void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 extern SpriteRenderDesc g_MagicHit;
 
 extern u_long g_MagicTexture[];
-extern MagicPunchEffect* g_MagicPageTask;
 
 // Of a spark, blue, green and red
 #define HEAD_COLOR 0x1C1450
@@ -265,7 +263,7 @@ void MagicStart(s32 targets) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     i = 0;
     count = 0;

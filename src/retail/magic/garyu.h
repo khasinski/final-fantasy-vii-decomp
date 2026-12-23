@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_GARYU_H
 
 #include "effect.h"
+#include "page_task.h"
 
 // A light at the caster's weapon lets a tornado loose. It runs to the targets, lifts them and drops them again.
 
@@ -117,7 +118,6 @@ extern SVECTOR g_MagicSavedRot[TARGET_COUNT];
 extern u8 g_MagicSavedFlags[TARGET_COUNT];
 extern MagicLiftGroup g_MagicLiftGroups[TARGET_COUNT];
 extern u8* g_MagicPages; // two pages, allocated by the start of the effect
-extern s32* g_MagicPageTask;
 
 #define FLASH_FRAMES 4
 extern s32 g_MagicFlashScales[FLASH_FRAMES];

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "spark.h"
+#include "page_task.h"
 
 extern VECTOR g_MagicBeamFront;
 extern VECTOR g_MagicBeamFace;
@@ -9,7 +10,6 @@ extern SpriteRenderDesc g_MagicSmokeSprite;
 extern SpriteRenderDesc g_MagicMistSprite;
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
 extern MagicShake g_MagicShakes[NUM_BATTLE_ACTOR];
-extern MagicSparkEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
@@ -354,7 +354,7 @@ void MagicBegin(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBegin);
     g_MagicTargets = targets;

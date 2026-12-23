@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 #define PUFF_COUNT 311
 #define PUFFS_PER_FRAME 4
@@ -30,10 +31,7 @@ extern VECTOR g_MagicFromCamera;
 extern VECTOR g_MagicSideways;
 extern VECTOR g_MagicPathStep;
 extern SVECTOR g_BattleCameraPos;
-extern MagicBlastEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The puffs are drawn towards the point that moves.
 void MagicDrawPuffs(void) {
@@ -162,7 +160,7 @@ void MagicBeginAnimation(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;

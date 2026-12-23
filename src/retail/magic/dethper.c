@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 #include "dethper.h"
 
 // A model with a light and four smaller ones around it, always on the camera's side of the target.
@@ -38,13 +39,11 @@ extern VECTOR g_MagicEmblemFront;
 extern VECTOR g_MagicLightFront;
 extern VECTOR g_MagicCornerFront;
 extern s32 g_MagicEmblemCount;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 extern SVECTOR g_BattleCameraPos;
 
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
 
 void MagicDrawEmblem(void) {
     MagicEmblemEffect* effect = CURRENT_EFFECT;

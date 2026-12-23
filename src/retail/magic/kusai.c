@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 #define PUFF_COUNT 222
 #define PUFFS_PER_FRAME 4
@@ -30,10 +31,7 @@ extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextPuff;
 extern MagicPuff g_MagicPuffs[PUFF_COUNT];
-extern MagicSmokeEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawPuffs(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;
@@ -115,7 +113,7 @@ void MagicBeginSmoke(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginSmoke);
     g_MagicTargets = targets;

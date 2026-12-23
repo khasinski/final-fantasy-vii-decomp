@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dragonn.h"
+#include "page_task.h"
 
 // A disc spins at the target while four rings close in on it. Then four others open up from there, and it is hit.
 #define TARGET_COUNT 10
@@ -28,11 +29,9 @@ extern MagicDragonEffect g_BattleEffectSlots[];
 extern s32 g_MagicTarget;
 
 extern s32 g_MagicDisc[];
-extern MagicDragonEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
-void MagicSelectPage(void);
 
 // Grows, spins and shrinks again. Nothing here starts it.
 void MagicDrawCircle(void) {
@@ -263,7 +262,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < TARGET_COUNT; i++) {
         if ((targets >> i) & 1) {

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 #define NUM_BATTLE_ACTOR 10
 #define STAB_COUNT 3
@@ -25,10 +26,8 @@ extern s32 g_MagicTarget;
 extern MATRIX g_MagicFacing;
 extern s32 g_MagicFacingPending;
 extern SVECTOR g_BattleCameraPos;
-extern MagicStabEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
-void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
@@ -160,7 +159,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {

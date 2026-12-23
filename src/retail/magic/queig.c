@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
+#include "page_task.h"
 
 extern s32* g_MagicRingModels[4];
 extern s16 g_MagicRingFramesAll[12];
@@ -11,10 +12,7 @@ extern s16 g_MagicFlashZ[7];
 extern s16 g_MagicRingFrames[8];
 extern s16 g_MagicRingAngles[8];
 extern s16 g_MagicRingSizes[8];
-extern MagicBreakEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // A flash on the ground.
 void MagicDrawFlash(void) {
@@ -272,7 +270,7 @@ void MagicStartBreak(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartBreak);
     g_MagicTargets = targetMask;

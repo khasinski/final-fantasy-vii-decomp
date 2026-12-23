@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "altema.h"
+#include "page_task.h"
 
 #define PATTERN_STARS 24
 #define BANDS 30
@@ -7,7 +8,6 @@
 #define HIT_FRAME 78
 #define ATTACK_FRAMES 84
 
-extern MagicAltemaEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s16 g_MagicStageFade;
@@ -154,7 +154,7 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;

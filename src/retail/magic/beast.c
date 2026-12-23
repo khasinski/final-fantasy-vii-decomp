@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 #include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
@@ -72,10 +73,7 @@ extern SVECTOR g_MagicCasterPos;
 extern s32 g_MagicRingCount;
 extern SVECTOR g_MagicRingTilts[16];
 extern s32 g_MagicSoundPlayed;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);

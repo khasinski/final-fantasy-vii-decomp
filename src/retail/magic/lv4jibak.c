@@ -1,15 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lv4jibak.h"
+#include "page_task.h"
 #include <psxsdk/inline_c.h>
 
 extern SpriteRenderDesc g_MagicSpark;
 extern VECTOR g_MagicForward;
 extern SVECTOR g_MagicCasterPos; // pad: set once it is known
 extern s32 g_MagicArcCount;
-extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color);
 void MagicProjectArcNode(ArcWork* work, ArcNode* node, s16 width);

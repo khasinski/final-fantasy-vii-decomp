@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_spell.h"
+#include "page_task.h"
 
 extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
 extern u_long g_MagicTexture[];
 extern s32 g_MagicTarget;
-extern s16* g_MagicPageTask;
 
 void MagicStartExplosion(void) {
     MagicFlareEffect* effect;
@@ -191,7 +191,7 @@ void MagicStart(s32 targets) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < 10; i++) {
         if ((targets >> i) & 1) {

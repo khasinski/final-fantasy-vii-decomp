@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "page_task.h"
 
 typedef struct {
     s16 startFrame;
@@ -19,10 +20,7 @@ typedef struct {
 extern MagicPyramidEffect g_BattleEffectSlots[];
 extern s32 g_MagicPyramid[];
 extern s32 g_MagicTargets;
-extern MagicPyramidEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Two pyramids with three sides grow around the targets, one in the other, turn against each other and fade.
 #define GROW_FRAMES 18
@@ -156,7 +154,7 @@ void MagicBeginPyramids(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginPyramids);
     g_MagicTargets = targets;
