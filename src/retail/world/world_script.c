@@ -2,7 +2,6 @@
 #include "world_private.h"
 
 #define CHUNK_MASK 0x1FFF
-#define NUM_POINTS 3
 
 enum {
     SCRIPT_ADD_ACTOR = 0x300,
@@ -30,7 +29,7 @@ enum {
     SCRIPT_ENTER_FIELD = 0x318,
     SCRIPT_SET_MAP_VIEW = 0x319,
     SCRIPT_REMOVE_ACTOR = 0x31A,
-    SCRIPT_SET_CAMERA_MODE = 0x31C,
+    SCRIPT_SET_CONTROL_MODE = 0x31C,
     SCRIPT_PLAY_SOUND = 0x31D,
     SCRIPT_TURN_CAMERA = 0x31E,
     SCRIPT_SET_CAMERA_TURN_SPEED = 0x31F,
@@ -55,7 +54,7 @@ enum {
     SCRIPT_WAIT_CALLED = 0x334,
     SCRIPT_LEAVE_VEHICLE = 0x335,
     SCRIPT_SET_FAST_SPEED = 0x336,
-    SCRIPT_SET_CONTROL_MODE = 0x337,
+    SCRIPT_SET_BRONCO_FLIES = 0x337,
     SCRIPT_SHOW_ACTOR = 0x338,
     SCRIPT_HIDE_ACTOR = 0x339,
     SCRIPT_SET_FALL_SPEED = 0x33A,
@@ -88,29 +87,17 @@ enum {
     SCRIPT_START_COUNTDOWN = 0x355
 };
 
-extern WorldActor* g_WorldActiveActor;
 extern WorldActor* g_WorldScriptActor;
 extern s32 g_WorldScriptMoved; // only one step in each frame
 extern s32 g_WorldScriptSkipsWaits;
-extern VECTOR g_WorldScriptPoints[NUM_POINTS];
 extern VECTOR g_WorldSavedPosition;
 
-s32 WmScriptPopStack(void);
 void WmScriptPushToStoreStack(u8 value);
-WorldActor* WmInsertInEntityStructList(void);
-void WmInitActiveEntityStruct(s32 model);
 void WmUnlinkEntityFromAll(WorldActor* actor);
 void WmUnlinkActiveEntityFromAll(void);
-void WmSetActiveEntityAsPcEntity(void);
-void WorldActorStartScript(s32 model, s32 script);
-void WorldSetPlayerDirection(s16 direction);
 s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
-void WmSetPcEntityPosAndAltPos(VECTOR* position);
-void WorldActorStepBack(void);
 s32 WmIsActiveEntitySeparateFromPcEntity(void);
-void WorldPlayerEnter(s32 active);
 void WmSetFadeIn(s32 speed, s32 kind);
-void WorldLightSelect(u32 index, s32 kind);
 void WmSetActivePointMeshCoords(u32 x, u32 z);
 void WmSetActivePointCoordsInMesh(s32 x, s32 z);
 void WmSetActivePointColour(s32 r, s32 g, s32 b);
@@ -118,36 +105,28 @@ void WorldLightSetNear(s32 distance);
 void WorldLightSetFar(s32 distance);
 void WmSetActivePointSkyColour(s32 r, s32 g, s32 b);
 void WorldLightSetSkyBottom(s32 r, s32 g, s32 b);
-void WorldSetCameraMode(s32 mode);
 void WmSetDesiredCamRot(s32 angle);
-void WmSetCamRot(s32 angle);
 void WorldSetCameraTurnSpeed(s32 speed);
 void WorldSetCameraZoomSpeed(s32 speed);
 void WorldSetCameraTiltSpeed(s32 speed);
 void WmSetShaking(s32 on);
 void WorldPlaySound(u32 sound);
 void WorldZolomStart(void);
-void WorldSetMusicForced(s32 on);
-void PlayMusicTrack(s32 track);
 void WorldStartBattle(s32 scene);
 void WorldStartCountdown(s32 seconds);
-void WorldSetEncounters(s32 on);
 void WorldEnterField(s32 field);
 void WmRequestFieldLoad(s32 field);
 void WmSetCamViewAndMode(s32 view);
-void WorldPlayerEnterVehicle(void);
 void WorldPlayerLeaveVehicle(void);
 void WorldBridgeSetState(s32 state);
-void WorldSetControlMode(s32 mode);
+void WorldSetBroncoFlies(s32 mode);
 void WorldSetChocoboKind(s32 kind);
 void WmApplyModelLightingById(s16 model, s16 light);
-s16 WorldGetDirectionToLight(VECTOR* position);
 void WmSetWorldProgress(s32 progress);
 void WorldEffectStart(WorldActor* actor, s32 kind);
 void WorldSmokeStart(s32 slot, s32 model, s32 kind, s32 interval);
 void WorldSmokeStop(s32 slot);
 void WorldSetMeteorVisible(s32 on);
-void WmSetMusicVolume(u32 volume);
 void WmDialogSetPosAndSizeForId0(RECT* window);
 void WmDialogSetModeAndPermanencyForId0(s32 mode, s32 permanent);
 void WmDialogSetMessageToShowForId0(s16 message);
@@ -155,7 +134,6 @@ void WmDialogSetAskToShowForId0(s16 message, s16 first, s16 last);
 s16 WmDialogGetAskResult(void);
 s32 WmDialogSetWindowWithId0ToClose(void);
 s32 WmDialogIsWindowWithId0Showing(void);
-void WorldReloadChunks(void);
 s32 WorldTrackGetState(void);
 s32 WorldTrackIsMoving(void);
 void WorldTrackStart(s32 track);
@@ -237,14 +215,14 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         break;
     case SCRIPT_STORE_POINT:
         value = WmScriptPopStack();
-        if (value >= 0 && value < NUM_POINTS) {
+        if (value >= 0 && value < NUM_WORLD_POINTS) {
             g_WorldScriptPoints[value] = g_WorldActiveActor->pos;
             g_WorldScriptPoints[value].vy = 0;
         }
         break;
     case SCRIPT_FACE_POINT:
         value = WmScriptPopStack();
-        if (value >= 0 && value < NUM_POINTS) {
+        if (value >= 0 && value < NUM_WORLD_POINTS) {
             g_WorldActiveActor->facing = g_WorldActiveActor->direction =
                 WmGetRotFromEntityToEntity(&g_WorldActiveActor->pos, &g_WorldScriptPoints[value]);
         }
@@ -364,8 +342,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         second = WmScriptPopStack();
         WorldLightSetSkyBottom(WmScriptPopStack(), second, third);
         break;
-    case SCRIPT_SET_CAMERA_MODE:
-        WorldSetCameraMode(WmScriptPopStack());
+    case SCRIPT_SET_CONTROL_MODE:
+        WorldSetControlMode(WmScriptPopStack());
         break;
     case SCRIPT_TURN_CAMERA:
         WmSetDesiredCamRot(WmScriptPopStack() << 4);
@@ -418,7 +396,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldScriptActor->waitFrames = WmScriptPopStack();
         break;
     case SCRIPT_ENTER_VEHICLE:
-        WorldPlayerEnterVehicle();
+        WorldPlayerGetOff();
         break;
     case SCRIPT_LEAVE_UNDERWATER:
         WmSubmarineFloatToPlanet();
@@ -437,8 +415,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldActiveActor->flags |= ACTOR_IGNORED;
         WorldBridgeSetState(3);
         break;
-    case SCRIPT_SET_CONTROL_MODE:
-        WorldSetControlMode(WmScriptPopStack());
+    case SCRIPT_SET_BRONCO_FLIES:
+        WorldSetBroncoFlies(WmScriptPopStack());
         break;
     case SCRIPT_SET_CHOCOBO_KIND:
         value = WmScriptPopStack();

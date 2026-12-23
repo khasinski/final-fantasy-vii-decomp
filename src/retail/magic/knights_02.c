@@ -87,7 +87,7 @@ void MagicUpdateKnight2(void) {
         knight->pos.vx += 0;
         knight->pos.vy += -500;
         knight->pos.vz += 10000;
-        MagicStepKnightModel(knight);
+        MagicStepKnightSkeleton(knight);
         effect->frame++;
     }
 }

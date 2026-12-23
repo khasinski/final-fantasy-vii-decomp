@@ -5,6 +5,10 @@
 .set noreorder
 .text
 
+# Drawing routines of the motorcycle game. Four of them are never called: HighwayDrawBackdropGT3, HighwayDrawDepthGT3,
+# HighwayProject3Points and HighwayCopyQuadUVs.
+
+# POLY_G3* HighwayDrawModelTris(JetModelDrawArgs* args)
 # Draw G3 triangles with depth cueing. Cull back faces and reject out-of-range OT slots.
 glabel HighwayDrawModelTris
     LoadModelDrawArgs
@@ -21,25 +25,25 @@ glabel HighwayDrawModelTris
      swc2      $12, 8($a1)
     swc2       $13, 16($a1)
     swc2       $14, 24($a1)
-    lwc2       $6, 32($a0)
+    lwc2       $6, 32($a0)                  # colour of the third vertex, IR0 still belongs to it
     sll        $t7, $t7, 2
     add        $t7, $t7, $a2
     dpcs
     swc2       $22, 20($a1)
-    mtc2       $t3, $8
+    mtc2       $t3, $8                      # IR0 of the second vertex
     lwc2       $6, 28($a0)
     nop
     nop
     dpcs
     swc2       $22, 12($a1)
-    mtc2       $t2, $8
+    mtc2       $t2, $8                      # IR0 of the first vertex
     lwc2       $6, 24($a0)
     nop
     nop
     dpcs
     mfc2       $t6, $22
     nop
-    sb         $t6, 4($a1)
+    sb         $t6, 4($a1)                  # overwritten at once
     sw         $t6, 4($a1)
     LinkGpuPacket
     addi       $a1, $a1, 28
@@ -52,7 +56,8 @@ glabel HighwayDrawModelTris
      nop
 endlabel HighwayDrawModelTris
 
-# Backdrop triangles use a fixed ordering table slot.
+# POLY_G3* HighwayDrawBackdropTris(JetModelDrawArgs* args)
+# The triangles of the backdrop keep their colours and all go to the slot in args->ot.
 glabel HighwayDrawBackdropTris
     LoadModelDrawArgs
 .LHighwayDrawBackdropTrisLoop:
@@ -79,6 +84,8 @@ glabel HighwayDrawBackdropTris
      nop
 endlabel HighwayDrawBackdropTris
 
+# One textured triangle of the backdrop: vertices at 0, texture coordinates at 28. 0x36808080 is the code of a
+# half-transparent POLY_GT3 with neutral grey.
 glabel HighwayDrawBackdropGT3
     LoadTriangle
     rtpt
@@ -109,6 +116,8 @@ glabel HighwayDrawBackdropGT3
      nop
 endlabel HighwayDrawBackdropGT3
 
+# POLY_FT3* HighwayDrawBackdropFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
+# The same as a flat triangle (0x26808080).
 glabel HighwayDrawBackdropFT3
     LoadTriangle
     rtpt
@@ -137,6 +146,7 @@ glabel HighwayDrawBackdropFT3
      nop
 endlabel HighwayDrawBackdropFT3
 
+# One textured triangle, sorted by its average depth from the base slot in $a2.
 glabel HighwayDrawDepthGT3
     LoadTriangle
     rtpt
@@ -174,6 +184,7 @@ glabel HighwayDrawDepthGT3
      nop
 endlabel HighwayDrawDepthGT3
 
+# POLY_FT3* HighwayDrawDepthFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
 glabel HighwayDrawDepthFT3
     LoadTriangle
     rtpt
@@ -207,6 +218,7 @@ glabel HighwayDrawDepthFT3
      nop
 endlabel HighwayDrawDepthFT3
 
+# Screen positions of three vertices.
 glabel HighwayProject3Points
     LoadTriangle
     nop
@@ -219,7 +231,8 @@ glabel HighwayProject3Points
      nop
 endlabel HighwayProject3Points
 
-# Copy the four UV words if the largest of the four inputs is at most 4096.
+# Copy the four texture words in $a1 to the POLY_FT4 in $a3 if the largest of the four values at 16, 20, 80 and 84 of
+# $a0 is at most 4096.
 glabel HighwayCopyQuadUVs
     lw         $t0, 16($a0)
     lw         $t1, 20($a0)

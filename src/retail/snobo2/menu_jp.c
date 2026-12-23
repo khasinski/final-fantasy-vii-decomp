@@ -226,7 +226,7 @@ void SnowDrawBonusRing(u32 frame) {
     SNOW_DRAW_SIGN(level, 0xFFC8FFA2, 0x79C00000, 0x003100BC);
 }
 
-void SnowDrawBannerB(u32 frame) {
+void SnowDrawFinishBanner(u32 frame) {
     SnowSprite* sprite;
     u32 level = frame & 0xF;
 

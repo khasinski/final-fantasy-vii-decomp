@@ -51,6 +51,7 @@ static inline s16 CondorBlockRight(s16 x, s16 y, s16 otherX, s16 otherY, s32 wid
     return CONDOR_RIGHT;
 }
 
+// Left: which half of one comparison is shared with the other cases.
 // The ways that stay open to a unit that goes in a direction and has another one beside it.
 s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir) {
     s16 way;

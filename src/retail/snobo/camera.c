@@ -8,9 +8,7 @@ extern s16 g_SnowCameraTargetYaw;
 extern s16 g_SnowCameraYaw;
 extern SVECTOR g_SnowCamRelPos;
 extern MATRIX g_SnowTrackMatrix;
-extern s16 g_SnowSegYaw;
 #ifndef SNOW_SECOND_COURSE
-extern s16 g_SnowPolyIdx;
 extern u8 g_SnowSectionTiles[];
 extern s16 g_SnowGoalVerts[];
 extern SnowPoint g_SnowSectionOrigins[];

@@ -19,11 +19,9 @@ extern SnowPropInit g_SnowBalloon, g_SnowJumper, g_SnowMoogle, g_SnowSign, g_Sno
 extern SnowPropInit g_SnowArch, g_SnowTree, g_SnowSmallTree, g_SnowWalker, g_SnowPatrol, g_SnowRowFlag;
 extern s16 g_SnowArchModel;
 extern SnowPos g_SnowSectionOrigins[]; // whole world units
-extern u16 g_SnowPolyIdx;
 extern s16 g_SnowTotalScore;
 
 void SnowStartJumpSfx(void);
-void SnowPlaySfx(s32 channel, s32 sound, s32 pan);
 void SnowPropHitCheck(SnowProp* prop);
 void SnowPropJumpBob(SnowProp* prop);
 void SnowSpawnIcicle(s16 section, s32 angle, s16 kind, SnowIciclePos* pos);

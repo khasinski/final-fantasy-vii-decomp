@@ -30,7 +30,6 @@ typedef struct {
 
 extern s16 g_SnowGhostModels[2][2];
 extern s16 g_SnowGhostBlinkModels[];
-extern u16 g_SnowFrameCounter;
 
 static inline void SnowCopyWords(s32* dst, s32* src, s32 count) {
     while (--count != -1) {

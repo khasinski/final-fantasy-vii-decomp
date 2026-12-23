@@ -55,7 +55,6 @@ typedef struct {
     s16 value;
 } SnowYaw;
 
-extern u16 g_SnowFrameCounter;
 extern u8 g_SnowCrashVariant; // how the rider lies after a crash
 #ifdef SNOW_SECOND_COURSE
 extern SnowYaw g_SnowSegYaw;
@@ -267,7 +266,7 @@ s32 SnowGetSteerMode(SnowRider* rider) {
         if (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY) {
             return SNOW_STATE_TRICK;
         }
-        if (g_SnowCourse->flags[g_SnowSegment] & 1) {
+        if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_SLIPPERY) {
             return SNOW_STATE_TRICK;
         }
     }

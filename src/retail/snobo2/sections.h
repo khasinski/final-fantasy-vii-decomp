@@ -72,13 +72,9 @@ typedef struct {
 #define SNOW_SLOPE_Y(z) (((((z) >> 12) - SNOW_SLOPE_START) * 22629 / 84531 + 68150) << 12)
 
 extern SnowPos g_SnowSectionOrigins[]; // whole world units
-extern s16 g_SnowTimeTrial;
-extern s16 g_SnowCourseIdx;
-extern u8 g_SnowBranchSet;
-extern u16 g_SnowPolyIdx;
 
+void SnowPropFallen(SnowProp* prop);
 void SnowStartJumpSfx(void);
-void SnowPlaySfx(s32 channel, s32 sound, s32 pan);
 
 void SnowSpawnModel(s16 section, SnowModelSpot* spot);
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot);
@@ -124,7 +120,7 @@ static inline void SnowCheckArch(s32 section) {
     s32 height;
     s32 state;
 
-    if (section == g_SnowCurSec && (u32)(g_SnowPolyIdx - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
+    if (section == g_SnowCurSec && (u32)((u16)g_SnowPolyIdx - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
         g_SnowRider.state.bytes[0] != 12) {
         height = (g_SnowRider.ground - g_SnowRider.position.vy) >> 12;
         if (height >= 256) {

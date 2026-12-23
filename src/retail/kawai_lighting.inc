@@ -175,7 +175,8 @@ s32 KawaiLightModel(FieldModel* model, u8* light) {
 }
 
 
-// Load the three MAC registers and read each entry of the GTE colour FIFO.
+// Load the three MAC registers and read the older two entries of the GTE colour FIFO. gte_strgb3 of the SDK computes
+// all three addresses first, which the original does not.
 #define gte_ldmac(r0, r1, r2)                                                                                          \
     __asm__ volatile("mtc2 %0, $25;"                                                                                   \
                      "mtc2 %1, $26;"                                                                                   \
@@ -184,7 +185,6 @@ s32 KawaiLightModel(FieldModel* model, u8* light) {
                      : "r"(r0), "r"(r1), "r"(r2))
 #define gte_strgb0(r0) __asm__ volatile("swc2 $20, 0(%0)" : : "r"(r0) : "memory")
 #define gte_strgb1(r0) __asm__ volatile("swc2 $21, 0(%0)" : : "r"(r0) : "memory")
-#define gte_strgb2(r0) __asm__ volatile("swc2 $22, 0(%0)" : : "r"(r0) : "memory")
 
 // Lights one vertex: MAC = base color, IR = vertex color, then interpolates.
 #define LIGHT_VERTEX(r, g, b, col)                                                                                     \
@@ -212,7 +212,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
     cr = r << 4;
     cg = g << 4;
     cb = b << 4;
-    if (*(s32*)0x1F800200 & 1) {
+    if (*(s32*)getScratchAddr(0x80) & 1) {
         counts = *(u32*)&part->polyGT4Count;
         n = counts & 0xFF;
         for (i = 0; i < n; i++, pkt += sizeof(POLY_GT4), poly += 0x18) {
@@ -222,9 +222,9 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
             LIGHT_VERTEX(cr, cg, cb, poly + 12);
             gte_strgb0(&((POLY_GT4*)pkt)->r0);
             gte_strgb1(&((POLY_GT4*)pkt)->r1);
-            gte_strgb2(&((POLY_GT4*)pkt)->r2);
+            gte_strgb(&((POLY_GT4*)pkt)->r2);
             LIGHT_VERTEX(cr, cg, cb, poly + 16);
-            gte_strgb2(&((POLY_GT4*)pkt)->r3);
+            gte_strgb(&((POLY_GT4*)pkt)->r3);
             ((POLY_GT4*)pkt)->code = code;
         }
         n = (counts & 0xFF00) >> 8;
@@ -235,21 +235,21 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
             LIGHT_VERTEX(cr, cg, cb, poly + 12);
             gte_strgb0(&((POLY_GT3*)pkt)->r0);
             gte_strgb1(&((POLY_GT3*)pkt)->r1);
-            gte_strgb2(&((POLY_GT3*)pkt)->r2);
+            gte_strgb(&((POLY_GT3*)pkt)->r2);
             ((POLY_GT3*)pkt)->code = code;
         }
         n = (counts >> 16) & 0xFF;
         for (i = 0; i < n; i++, pkt += sizeof(POLY_FT4), poly += 0xC) {
             code = ((POLY_FT4*)pkt)->code;
             LIGHT_VERTEX(cr, cg, cb, poly + 4);
-            gte_strgb2(&((POLY_FT4*)pkt)->r0);
+            gte_strgb(&((POLY_FT4*)pkt)->r0);
             ((POLY_FT4*)pkt)->code = code;
         }
         n = counts >> 24;
         for (i = 0; i < n; i++, pkt += sizeof(POLY_FT3), poly += 0xC) {
             code = ((POLY_FT3*)pkt)->code;
             LIGHT_VERTEX(cr, cg, cb, poly + 4);
-            gte_strgb2(&((POLY_FT3*)pkt)->r0);
+            gte_strgb(&((POLY_FT3*)pkt)->r0);
             ((POLY_FT3*)pkt)->code = code;
         }
         counts = *(u32*)&part->polyF3Count;
@@ -257,14 +257,14 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < n; i++, pkt += sizeof(POLY_F3), poly += 0x8) {
             code = ((POLY_F3*)pkt)->code;
             LIGHT_VERTEX(cr, cg, cb, poly + 4);
-            gte_strgb2(&((POLY_F3*)pkt)->r0);
+            gte_strgb(&((POLY_F3*)pkt)->r0);
             ((POLY_F3*)pkt)->code = code;
         }
         n = (counts & 0xFF00) >> 8;
         for (i = 0; i < n; i++, pkt += sizeof(POLY_F4), poly += 0x8) {
             code = ((POLY_F4*)pkt)->code;
             LIGHT_VERTEX(cr, cg, cb, poly + 4);
-            gte_strgb2(&((POLY_F4*)pkt)->r0);
+            gte_strgb(&((POLY_F4*)pkt)->r0);
             ((POLY_F4*)pkt)->code = code;
         }
         n = (counts >> 16) & 0xFF;
@@ -275,7 +275,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
             LIGHT_VERTEX(cr, cg, cb, poly + 12);
             gte_strgb0(&((POLY_G3*)pkt)->r0);
             gte_strgb1(&((POLY_G3*)pkt)->r1);
-            gte_strgb2(&((POLY_G3*)pkt)->r2);
+            gte_strgb(&((POLY_G3*)pkt)->r2);
             ((POLY_G3*)pkt)->code = code;
         }
         n = counts >> 24;
@@ -286,9 +286,9 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
             LIGHT_VERTEX(cr, cg, cb, poly + 12);
             gte_strgb0(&((POLY_G4*)pkt)->r0);
             gte_strgb1(&((POLY_G4*)pkt)->r1);
-            gte_strgb2(&((POLY_G4*)pkt)->r2);
+            gte_strgb(&((POLY_G4*)pkt)->r2);
             LIGHT_VERTEX(cr, cg, cb, poly + 16);
-            gte_strgb2(&((POLY_G4*)pkt)->r3);
+            gte_strgb(&((POLY_G4*)pkt)->r3);
             ((POLY_G4*)pkt)->code = code;
         }
     } else {
@@ -303,9 +303,9 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
                 LIGHT_VERTEX(cr, cg, cb, poly + 12);
                 gte_strgb0(&((POLY_GT4*)pkt)->r0);
                 gte_strgb1(&((POLY_GT4*)pkt)->r1);
-                gte_strgb2(&((POLY_GT4*)pkt)->r2);
+                gte_strgb(&((POLY_GT4*)pkt)->r2);
                 LIGHT_VERTEX(cr, cg, cb, poly + 16);
-                gte_strgb2(&((POLY_GT4*)pkt)->r3);
+                gte_strgb(&((POLY_GT4*)pkt)->r3);
                 ((POLY_GT4*)pkt)->code = code;
             }
         }
@@ -318,7 +318,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
                 LIGHT_VERTEX(cr, cg, cb, poly + 12);
                 gte_strgb0(&((POLY_GT3*)pkt)->r0);
                 gte_strgb1(&((POLY_GT3*)pkt)->r1);
-                gte_strgb2(&((POLY_GT3*)pkt)->r2);
+                gte_strgb(&((POLY_GT3*)pkt)->r2);
                 ((POLY_GT3*)pkt)->code = code;
             }
         }
@@ -327,7 +327,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
             if (*(u32*)pkt << 8) {
                 code = ((POLY_FT4*)pkt)->code;
                 LIGHT_VERTEX(cr, cg, cb, poly + 4);
-                gte_strgb2(&((POLY_FT4*)pkt)->r0);
+                gte_strgb(&((POLY_FT4*)pkt)->r0);
                 ((POLY_FT4*)pkt)->code = code;
             }
         }
@@ -336,7 +336,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
             if (*(u32*)pkt << 8) {
                 code = ((POLY_FT3*)pkt)->code;
                 LIGHT_VERTEX(cr, cg, cb, poly + 4);
-                gte_strgb2(&((POLY_FT3*)pkt)->r0);
+                gte_strgb(&((POLY_FT3*)pkt)->r0);
                 ((POLY_FT3*)pkt)->code = code;
             }
         }
@@ -346,7 +346,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
             if (*(u32*)pkt << 8) {
                 code = ((POLY_F3*)pkt)->code;
                 LIGHT_VERTEX(cr, cg, cb, poly + 4);
-                gte_strgb2(&((POLY_F3*)pkt)->r0);
+                gte_strgb(&((POLY_F3*)pkt)->r0);
                 ((POLY_F3*)pkt)->code = code;
             }
         }
@@ -355,7 +355,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
             if (*(u32*)pkt << 8) {
                 code = ((POLY_F4*)pkt)->code;
                 LIGHT_VERTEX(cr, cg, cb, poly + 4);
-                gte_strgb2(&((POLY_F4*)pkt)->r0);
+                gte_strgb(&((POLY_F4*)pkt)->r0);
                 ((POLY_F4*)pkt)->code = code;
             }
         }
@@ -368,7 +368,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
                 LIGHT_VERTEX(cr, cg, cb, poly + 12);
                 gte_strgb0(&((POLY_G3*)pkt)->r0);
                 gte_strgb1(&((POLY_G3*)pkt)->r1);
-                gte_strgb2(&((POLY_G3*)pkt)->r2);
+                gte_strgb(&((POLY_G3*)pkt)->r2);
                 ((POLY_G3*)pkt)->code = code;
             }
         }
@@ -381,9 +381,9 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
                 LIGHT_VERTEX(cr, cg, cb, poly + 12);
                 gte_strgb0(&((POLY_G4*)pkt)->r0);
                 gte_strgb1(&((POLY_G4*)pkt)->r1);
-                gte_strgb2(&((POLY_G4*)pkt)->r2);
+                gte_strgb(&((POLY_G4*)pkt)->r2);
                 LIGHT_VERTEX(cr, cg, cb, poly + 16);
-                gte_strgb2(&((POLY_G4*)pkt)->r3);
+                gte_strgb(&((POLY_G4*)pkt)->r3);
                 ((POLY_G4*)pkt)->code = code;
             }
         }

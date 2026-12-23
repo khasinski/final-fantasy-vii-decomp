@@ -88,7 +88,7 @@ s32 MagicUpdateKnight10(void) {
         knight->pos.vx = g_MagicKnight10Work->v.vx;
         knight->pos.vy = g_MagicKnight10Work->v.vy;
         knight->pos.vz = g_MagicKnight10Work->v.vz + 10000;
-        MagicStepKnightModel(knight);
+        MagicStepKnightSkeleton(knight);
         effect->frame++;
     }
 }

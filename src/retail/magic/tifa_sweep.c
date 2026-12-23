@@ -1,6 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
+// Final Heaven has the same trail a little further from the fist.
+#ifdef TIFA_FINAL_HEAVEN
+#define MagicDrawSweepTrail MagicDrawFinalHeavenTrail
+#define SWEEP_DEPTH -130
+#else
+#define SWEEP_DEPTH -80
+#endif
+
 void MagicDrawSweepTrail(void) {
     TifaDrawCtx* ctx = TIFA_CTX;
     TifaTrailEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].trail;
@@ -14,19 +22,19 @@ void MagicDrawSweepTrail(void) {
     if (!g_BattlePaused && effect->frame < effect->duration) {
         ctx->center.vx = -170;
         ctx->center.vy = 0;
-        ctx->center.vz = -80;
+        ctx->center.vz = SWEEP_DEPTH;
         MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
                             &middlePoints[middle->write]);
         MagicTrailPush(middle, &middlePoints[middle->write]);
         ctx->center.vx = -110;
         ctx->center.vy = -120;
-        ctx->center.vz = -80;
+        ctx->center.vz = SWEEP_DEPTH;
         MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
                             &leftPoints[left->write]);
         MagicTrailPush(left, &leftPoints[left->write]);
         ctx->center.vx = -110;
         ctx->center.vy = 120;
-        ctx->center.vz = -80;
+        ctx->center.vz = SWEEP_DEPTH;
         MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
                             &rightPoints[right->write]);
         MagicTrailPush(right, &rightPoints[right->write]);
@@ -49,6 +57,7 @@ void MagicDrawSweepTrail(void) {
     }
 }
 
+#ifndef TIFA_FINAL_HEAVEN
 // Beat Rush: three punches, the first and the last with a trail.
 void MagicUpdateBeatRush(void) {
     TifaDrawCtx* ctx;
@@ -108,3 +117,4 @@ void MagicUpdateBeatRush(void) {
     }
     effect->frame++;
 }
+#endif

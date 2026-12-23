@@ -4,7 +4,6 @@
 #define MAX_STEP_HEIGHT 200
 
 WorldStoredTriangle* WorldPlayerGetTriangles(void);
-s32 WorldPlayerIsRiding(void);
 
 // Fills the places inside a chunk. Returns the first one that waits for another chunk
 WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], s16 chunkX, s16 chunkZ) {
@@ -21,7 +20,7 @@ WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], 
     triangles = WorldPlayerGetTriangles();
     model = WmGetModelIdFromActiveEntity();
     i = 0;
-    if (WorldGetControlMode() == 2 && WorldPlayerIsRiding()) {
+    if (WorldGetEnterState() == ENTER_LEAVES && WorldIsPlayerOnChocobo()) {
         do {
             for (probe = probes[i]; probe < &probes[i][NUM_STEPS]; probe++) {
                 if (probe->state == PROBE_WAITING) {

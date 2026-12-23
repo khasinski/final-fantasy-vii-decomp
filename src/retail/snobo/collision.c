@@ -5,7 +5,6 @@
 #include "rider.h"
 
 extern u8 g_SnowCollisionTable[];
-extern s16 g_SnowPolyIdx;
 extern s16 g_SnowSlideSounds[]; // by state
 
 void SnowHandleCollision(SnowRider* rider, s32 impact) {

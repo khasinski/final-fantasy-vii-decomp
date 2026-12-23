@@ -51,16 +51,16 @@ void SubUpdateAlertPrims(void) {
     u32 flags = g_SubPlayer.alerts;
     s32 level = 0;
 
-    if (flags & SUB_ALERT_HULL_MASK) {
+    if (flags & SUB_ALERT_FLOOR_MASK) {
         u_long* prim = &g_SubAlertPrim0;
         g_SubAlertPrim0Clut = g_SubMapTimInfo.clut + 3;
-        if (flags & SUB_ALERT_HULL_HIGH) {
+        if (flags & SUB_ALERT_FLOOR_HIT) {
             g_SubAlertPrim0Clut = g_SubMapTimInfo.clut + 1;
         }
         addPrim(&g_SubAlertOt[0], prim);
         level = 1;
     }
-    if (flags & SUB_ALERT_SCRAPE) {
+    if (flags & SUB_ALERT_MINE) {
         addPrim(&g_SubAlertOt[1], &g_SubAlertPrim1);
         level += 2;
     }

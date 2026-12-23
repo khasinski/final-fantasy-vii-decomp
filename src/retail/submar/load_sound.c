@@ -2,7 +2,7 @@
 
 #include "submar.h"
 
-void SubLoadSoundBank(void) {
+void SubLoadSoundBank(u8 mission) {
     SystemLoadFileBySector(g_SubSoundFiles[0].lba, g_SubSoundFiles[0].size, g_SubSoundBuffer0, 0);
     while (SystemCdromReadChain() != 0) {
     }
