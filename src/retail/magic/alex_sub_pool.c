@@ -1,20 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} AlexPoolEffect;
+void MagicSubReset200(void) {
+    s32 i;
 
-extern AlexPoolEffect g_BattleEffectSlots[];
+    for (i = 0; i < 200; i++) {
+        g_MagicSubFuncs200[i] = NULL;
+    }
+}
 
-AlexSubSlot* MagicSubAlloc200(void (*fn)(void*)) {
+AlexSubSlot* MagicSubAlloc200(void (*update)()) {
     s32 i;
 
     for (i = 0; i < 200; i++) {
         if (g_MagicSubFuncs200[i] == NULL) {
-            g_MagicSubFuncs200[i] = fn;
+            g_MagicSubFuncs200[i] = update;
             g_MagicSubSlots200[i].state = 0;
             g_MagicSubSlots200[i].frame = 0;
             return &g_MagicSubSlots200[i];
@@ -24,7 +24,7 @@ AlexSubSlot* MagicSubAlloc200(void (*fn)(void*)) {
 }
 
 void MagicUpdateSubEffects200(void) {
-    AlexPoolEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AlexEffect* effect = CURRENT_EFFECT;
     s32 active = 0;
     s32 i;
 
@@ -39,6 +39,6 @@ void MagicUpdateSubEffects200(void) {
         }
     }
     if (active == 0 && g_BattleEffectCount < 2) {
-        slot->state = -1;
+        effect->startFrame = EFFECT_DONE;
     }
 }

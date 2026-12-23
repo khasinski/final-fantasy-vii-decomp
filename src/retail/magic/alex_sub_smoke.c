@@ -2,9 +2,9 @@
 #include "alex.h"
 
 void MagicUpdateSubSmokeDamped(AlexSubSlot* slot) {
-    MagicSetBillboardAt(&slot->pos, slot->scale, 0);
-    g_MagicSmokeDesc2.frame = ((slot->frame * g_MagicSmokeMaxFrame) / 10) | 0x8000;
-    g_BattlePrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicSmokeDesc2, g_cDb->ot, 12, g_BattlePrim);
+    MagicSetSpriteMatrix(&slot->pos, slot->scale, 0);
+    g_MagicSmokeDesc2.frameIndex = ((slot->frame * SMOKE_FRAMES) / 10) | 0x8000;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc2, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 10) {
