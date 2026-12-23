@@ -132,6 +132,8 @@ src/retail/chocobo/angle_jp.c
 src/retail/chocobo/bet.c
 src/retail/chocobo/bet_jp.c
 src/retail/chocobo/camera.c
+src/retail/chocobo/camera_anchor.c
+src/retail/chocobo/camera_anchor_jp.c
 src/retail/chocobo/camera_jp.c
 src/retail/chocobo/draw_prizes.c
 src/retail/chocobo/draw_prizes_jp.c

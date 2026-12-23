@@ -13,9 +13,9 @@ typedef struct {
     /* 0x02 */ s16 nextSegment;
     /* 0x04 */ s16 speed;
     /* 0x06 */ s16 movementMode;
-    /* 0x08 */ u8 reserved8[0x8];
+    /* 0x08 */ SVECTOR smoothPos;
     /* 0x10 */ SVECTOR pos;
-    /* 0x18 */ u8 reserved18[0x10];
+    /* 0x18 */ VECTOR fraction;
     /* 0x28 */ SVECTOR next;
     /* 0x30 */ SVECTOR targetRot;
     /* 0x38 */ SVECTOR rot;
@@ -196,6 +196,13 @@ typedef struct ChocoboTri {
     /* 0x18 */ u32 rgb[3];
 } ChocoboTri;
 
+// Sound command that starts when the camera passes a segment.
+typedef struct {
+    /* 0x0 */ u16 opcode;
+    /* 0x2 */ u16 params[6];
+    /* 0xE */ u8 reservedE[2];
+} ChocoboTrackSound;
+
 typedef struct {
     /* 0x00 */ s32 count;
     /* 0x04 */ s32 baseSpeed;
@@ -215,6 +222,7 @@ typedef struct {
     /* 0x38 */ ChocoboTrackEvent* events;
     /* 0x3C */ u32 nodeCount;
     /* 0x40 */ ChocoboTrackNode* nodes;
+    /* 0x44 */ ChocoboTrackSound* sounds;
 } ChocoboTrack;
 
 typedef struct {
@@ -246,6 +254,19 @@ typedef struct {
     /* 0x7 */ u8 prizeGroup;
 } ChocoboBetSlot;
 
+// Members of structures: the code reads them again after it writes to a racer.
+typedef struct {
+    s32 value;
+} ChocoboSegmentCount;
+
+typedef struct {
+    ChocoboTrackSegment* entries;
+} ChocoboSegmentTable;
+
+typedef struct {
+    s32 ground; // Height of the course under the focused racer, smoothed.
+} ChocoboCameraHeight;
+
 extern s32 g_ChocoboPreviewPitch;
 extern s32 g_ChocoboPreviewYaw;
 extern s32 g_ChocoboPreviewRoll;
@@ -263,7 +284,9 @@ extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
 extern ChocoboModelTable g_ChocoboModelTable;
 extern s32 g_ChocoboCanSkip;
 extern s32 g_ChocoboLastRacerId;
-extern ChocoboTrackSegment* g_ChocoboSegments;
+extern ChocoboSegmentTable g_ChocoboSegmentTable;
+// The original loads the table through its address, so writes to a racer do not reload it.
+#define g_ChocoboSegments (*&g_ChocoboSegmentTable.entries)
 extern s32 g_ChocoboFadeAlpha;
 extern MATRIX g_ChocoboWorldMatrix;
 extern s32 g_ChocoboRacerVisible[6];
@@ -275,7 +298,8 @@ extern ChocoboGpuBuffer* g_ChocoboCurBuf;
 extern ChocoboGpuBuffer g_ChocoboBuffers[2];
 extern ChocoboTrackHolder g_ChocoboTrackHolder;
 extern FieldModel* g_ChocoboDrawQueue[];
-extern s32 g_ChocoboSegCount;
+extern ChocoboSegmentCount g_ChocoboSegmentCount;
+#define g_ChocoboSegCount g_ChocoboSegmentCount.value
 extern s32 g_ChocoboBonusFlag;
 extern s32 g_ChocoboPrizeIndices[3];
 extern POLY_F4 g_ChocoboFadePoly;
@@ -287,6 +311,7 @@ extern s32 g_ChocoboPrimCount;
 extern s16 g_ChocoboQueuedRacer;
 extern s32 g_ChocoboEventPending;
 extern s32 g_ChocoboSnapCamera;
+extern ChocoboCameraHeight g_ChocoboCameraHeight;
 extern s32 g_ChocoboFinishCameraRacer;
 extern SVECTOR g_ChocoboEye;
 extern SVECTOR g_ChocoboTarget;
@@ -423,5 +448,6 @@ void ChocoboDrawHud(void);
 void ChocoboDrawFade(void);
 void ChocoboUpdateRacer(s32 id);
 void ChocoboUpdateRacerAi(s32 mode);
+void ChocoboSetNodeStep(s16 node);
 
 #endif
