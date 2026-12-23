@@ -1,0 +1,291 @@
+//! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "sections.h"
+
+#include <libgte.h>
+
+// The racers who hide in snowmen.
+enum { AMBUSHER_MARK, AMBUSHER_SNOWBALL, AMBUSHER_HAT };
+
+extern SnowPropInit g_SnowAmbusherInit;
+extern SnowPropInit g_SnowThrownRacerInit;
+extern SnowPropInit g_SnowHiddenRacerInit;
+
+s32 rand(void);
+s16 SnowRunFrame(s32 step);
+void SnowPropFallen(SnowProp* prop);
+void SnowBoarderTumble(SnowProp* prop);
+void SnowAmbusherMark(SnowProp* prop);
+void SnowAmbusherAim(SnowProp* prop);
+void SnowAmbusherStand(SnowProp* prop);
+void SnowAmbusherLeave(SnowProp* prop);
+void SnowAmbusherSnowball(SnowProp* prop);
+void SnowAmbusherHat(SnowProp* prop);
+void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work);
+
+void SnowSpawnAmbusher(SnowProp* prop) {
+    SnowProp* racer;
+    SnowProp* part;
+
+    g_SnowAmbusherInit.model = 0xD8;
+    g_SnowAmbusherInit.subModel = 0xD9;
+    g_SnowAmbusherInit.pos.x = prop->init.pos.x;
+    g_SnowAmbusherInit.pos.y = prop->init.pos.y;
+    g_SnowAmbusherInit.pos.z = prop->init.pos.z;
+    g_SnowAmbusherInit.ground = g_SnowAmbusherInit.pos.y + 0x600000;
+    g_SnowAmbusherInit.update = SnowAmbusherAim;
+    racer = SnowSpawnPropAs(prop->section, &g_SnowAmbusherInit, SNOW_PROP_ACTIVE);
+
+    g_SnowAmbusherInit.model = 0;
+    g_SnowAmbusherInit.subModel = 0;
+    g_SnowAmbusherInit.update = SnowAmbusherMark;
+    part = SnowSpawnPropAs(prop->section, &g_SnowAmbusherInit, SNOW_PROP_ACTIVE);
+    racer->init.param[AMBUSHER_MARK] = (s32)part;
+
+    g_SnowAmbusherInit.model = 0xDC;
+    g_SnowAmbusherInit.subModel = 0;
+    g_SnowAmbusherInit.pos.x = prop->init.pos.x;
+    g_SnowAmbusherInit.pos.y = prop->init.pos.y - 0x22000;
+    g_SnowAmbusherInit.pos.z = prop->init.pos.z - 0x80000;
+    g_SnowAmbusherInit.update = NULL;
+    part = SnowSpawnPropAs(prop->section, &g_SnowAmbusherInit, SNOW_PROP_ACTIVE);
+    racer->init.param[AMBUSHER_SNOWBALL] = (s32)part;
+    part->velY = -0x18000;
+
+    g_SnowAmbusherInit.model = 0xDD;
+    g_SnowAmbusherInit.subModel = 0;
+    g_SnowAmbusherInit.update = NULL;
+    part = SnowSpawnPropAs(prop->section, &g_SnowAmbusherInit, SNOW_PROP_ACTIVE);
+    racer->init.param[AMBUSHER_HAT] = (s32)part;
+    part->velY = -0x1E000;
+}
+
+void SnowAmbusherMark(SnowProp* prop) {
+    s32 time;
+
+    time = prop->timer++;
+    if (time > 60) {
+        if (time & 4) {
+            prop->init.model = 0xDE;
+        } else {
+            prop->init.model = 0;
+        }
+    }
+}
+
+void SnowAmbusherAim(SnowProp* prop) {
+    SnowProp* part;
+
+    if (prop->timer++ > 120) {
+        prop->init.model = 0xDA;
+        prop->init.subModel = 0xDB;
+        prop->timer = 0;
+        prop->init.update = SnowAmbusherStand;
+        prop->init.hitRadius = 0x40;
+        prop->init.hitAbove = 0x80;
+
+        part = SNOW_PART(prop, AMBUSHER_SNOWBALL);
+        part->init.update = SnowAmbusherSnowball;
+        part->init.hitRadius = 0xC0;
+        part->init.hitAbove = 0x40;
+        part->init.hitState[0] = part->init.hitState[1] = part->init.hitState[2] = part->init.hitState[3] = 12;
+        part->velX = (g_SnowRider.position.vx - part->init.pos.x) >> 4;
+        part->velZ = (g_SnowRider.position.vz - part->init.pos.z) >> 4;
+
+        part = SNOW_PART(prop, AMBUSHER_HAT);
+        part->init.update = SnowAmbusherHat;
+        part->velX = (16 - (rand() & 0x1F)) << 11;
+    }
+}
+
+void SnowAmbusherStand(SnowProp* prop) {
+    if (prop->hitFlags) {
+        if (prop->hitFlags & 2) {
+            prop->velX = prop->hitVx;
+            prop->velY = -0x20000;
+            prop->velZ = prop->hitVz;
+            prop->init.model = 0xCA;
+            prop->init.subModel = 0xD0;
+            prop->hitFlags = 0;
+            prop->init.hitRadius = 0;
+            SNOW_PART(prop, AMBUSHER_MARK)->active = 0;
+            prop->init.update = SnowBoarderTumble;
+            SnoboPlayChannelSfx(3, 0x135, 0);
+        } else {
+            prop->timer = 0;
+            prop->init.update = SnowAmbusherLeave;
+        }
+        return;
+    }
+    if (++prop->timer == 61) {
+        prop->init.model = 0xD8;
+        prop->init.subModel = 0xD9;
+    }
+}
+
+void SnowAmbusherLeave(SnowProp* prop) {
+    SnowProp* mark;
+
+    if (prop->timer++ > 60) {
+        mark = SNOW_PART(prop, AMBUSHER_MARK);
+        if (prop->fade++ > 30) {
+            prop->active = 0;
+            mark->active = 0;
+        } else {
+            mark->fade = prop->fade;
+        }
+    }
+}
+
+void SnowAmbusherSnowball(SnowProp* prop) {
+    s32 y;
+    s32 ground;
+
+    prop->init.pos.x += prop->velX;
+    prop->init.pos.z += prop->velZ;
+    prop->velY += 0x1000;
+    y = prop->velY + prop->init.pos.y;
+    ground = SNOW_SLOPE_Y(prop->init.pos.z);
+    if (y > ground) {
+        y = ground;
+        prop->init.hitRadius = 0;
+        prop->init.update = SnowPropFallen;
+    }
+    prop->init.pos.y = y;
+    if (prop->phase++ <= 20) {
+        prop->init.rot.pad = 0;
+        prop->init.rot.vx += 0x60;
+    }
+    if (prop->hitFlags) {
+        prop->init.hitRadius = 0;
+        prop->hitFlags = 0;
+        SnoboPlayChannelSfx(3, 0xF0, 0);
+    }
+}
+
+void SnowAmbusherHat(SnowProp* prop) {
+    s32 y;
+    s32 ground;
+
+    prop->init.pos.x += prop->velX;
+    prop->init.pos.z -= 0x4000;
+    prop->velY += 0x1000;
+    y = prop->velY + prop->init.pos.y;
+    ground = SNOW_SLOPE_Y(prop->init.pos.z) + 32;
+    if (y > ground) {
+        y = ground;
+        prop->init.update = SnowPropFallen;
+    }
+    prop->init.pos.y = y;
+}
+
+void SnowSpawnThrownRacer(SnowProp* prop) {
+    SnowProp* racer;
+
+    *(VECTOR*)&g_SnowThrownRacerInit.pos = *(VECTOR*)&prop->init.pos;
+    racer = SnowSpawnPropAs(g_Snow2CurSection, &g_SnowThrownRacerInit, SNOW_PROP_ACTIVE);
+    *(VECTOR*)&racer->velX = *(VECTOR*)&prop->velX;
+}
+
+void SnowSpawnHiddenRacer(SnowProp* prop, s32 right) {
+    SnowProp* racer;
+
+    g_SnowHiddenRacerInit.param[0] = right ? 0x20 : -0x20;
+    *(VECTOR*)&g_SnowHiddenRacerInit.pos = *(VECTOR*)&prop->init.pos;
+    racer = SnowSpawnPropAs(g_Snow2CurSection, &g_SnowHiddenRacerInit, SNOW_PROP_ACTIVE);
+    *(VECTOR*)&racer->velX = *(VECTOR*)&prop->velX;
+}
+
+// Flies out of the snowman and lands on his feet.
+void SnowThrownRacerFly(SnowProp* prop) {
+    s32 speed;
+    s32 y;
+    s32 z;
+    s32 ground;
+
+    if ((g_SnowRider.position.vz - prop->init.pos.z) >> 12 > 0x200) {
+        prop->active = 0;
+        return;
+    }
+    prop->init.pos.x += prop->velX;
+    z = prop->init.pos.z += prop->velZ;
+    ground = SNOW_SLOPE_Y(z);
+    speed = prop->velY + 0x1000;
+    prop->velY = speed;
+    y = speed + prop->init.pos.y;
+    if (speed > 0 && ground - 0x40000 < y) {
+        prop->active = SNOW_PROP_ACTIVE;
+        prop->init.model = 0xDB;
+        prop->init.subModel = 0xDA;
+        prop->init.hitRadius = 0x40;
+        prop->init.hitAbove = prop->init.hitBelow = 0x40;
+        prop->init.hitState[2] = prop->init.hitState[3] = 10;
+        prop->init.pos.y = ground;
+        prop->init.rot.vx = 0;
+        prop->init.rot.vy = 0;
+        prop->init.rot.pad = 0;
+        prop->phase = 0;
+        prop->timer = 0;
+        prop->init.update = SnowThrownRacerRun;
+        SnoboPlayChannelSfx(3, 0x38, 0);
+        return;
+    }
+    prop->init.pos.y = y;
+    if (prop->phase++ < 0x40) {
+        prop->init.rot.pad = 0;
+        prop->init.rot.vx -= 0x40;
+    }
+}
+
+// Runs in circles until he leaves the course and falls.
+void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work) {
+    s32 value;
+    s32 z;
+
+    if (prop->hitFlags) {
+        if (prop->hitFlags & 2) {
+            prop->velX = prop->hitVx;
+            prop->velY = -0x20000;
+            prop->velZ = prop->hitVz;
+            prop->init.model = 0xCA;
+            prop->init.subModel = 0xD0;
+            prop->hitFlags = 0;
+            prop->init.hitRadius = 0;
+            prop->init.update = SnowBoarderTumble;
+            SnoboPlayChannelSfx(3, 0x135, 0);
+        } else {
+            prop->timer = 0;
+            prop->init.update = SnowPropFallen;
+        }
+        return;
+    }
+    if (prop->phase) {
+        if (prop->init.rot.vx != 0x400) {
+            prop->init.rot.vx += 0x80;
+            prop->init.rot.pad = 0;
+        }
+        return;
+    }
+    if (prop->timer++ >= 15) {
+        prop->init.rot.pad = 0;
+        value = (s16)(prop->init.rot.vy + prop->init.param[0]);
+        prop->init.rot.vy = value;
+        SnowYawMatrix(value, &work->mat);
+        work->vector.vx = 0;
+        work->vector.vz = -0xC00;
+        ApplyMatrix(&work->mat, &work->vector, (VECTOR*)work->mat.t);
+        prop->init.pos.x += work->mat.t[0] << 4;
+        z = work->mat.t[2] << 4;
+        z += prop->init.pos.z;
+        prop->init.pos.z = z;
+        value = prop->init.pos.x;
+        prop->init.pos.y = SNOW_SLOPE_Y(z);
+        value = (u32)value >> 12;
+        if ((u32)(value - 0xEFDA0) > 0xB60) {
+            prop->phase = 1;
+            prop->init.model = 0xE3;
+            prop->init.subModel = 0xE4;
+        }
+        prop->init.model = 0xC9;
+        prop->init.subModel = SnowRunFrame(prop->timer >> 1);
+    }
+}

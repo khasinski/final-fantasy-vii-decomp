@@ -14,7 +14,7 @@ typedef union {
 typedef struct {
     /* 0x00 */ u8 pad00[12];
     /* 0x0C */ SnowScriptState state;
-    /* 0x0E */ s16 pad0E;
+    /* 0x0E */ s16 stateTicks;
     /* 0x10 */ s16 unk10;
     /* 0x12 */ s16 airborneTicks;
     /* 0x14 */ s16 speed;
@@ -23,10 +23,12 @@ typedef struct {
     /* 0x1C */ s32 surface;
     /* 0x20 */ s32 pad20;
     /* 0x24 */ VECTOR position;
-    /* 0x34 */ s32 pad34;
+    /* 0x34 */ s32 velocityX;
     /* 0x38 */ s32 velocity;
-    /* 0x3C */ s32 pad3C;
+    /* 0x3C */ s32 velocityZ;
     /* 0x40 */ s32 gravity;
+    /* 0x44 */ u8 pad44[0x32];
+    /* 0x76 */ s16 heading;
 } SnowRider;
 
 typedef struct {
@@ -34,9 +36,17 @@ typedef struct {
 } SnowPoint;
 
 typedef struct {
-    /* 0x00 */ s32 pad00[3];
+    /* 0x00 */ s16 segmentCount;
+    /* 0x02 */ u8 pad02;
+    /* 0x03 */ u8 previous; // courses joined to this one, 0xFF for none
+    /* 0x04 */ u8 next;
+    /* 0x05 */ u8 nextBranch;
+    /* 0x06 */ u8 pad06[2];
+    /* 0x08 */ u8* tiles;
     /* 0x0C */ u8* flags;
-    /* 0x10 */ s32 pad10[3];
+    /* 0x10 */ u8* sections;
+    /* 0x14 */ s32* models; // up to four model numbers a segment
+    /* 0x18 */ s16* headings;
     /* 0x1C */ SnowPoint* points;
 } SnowCourse;
 

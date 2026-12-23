@@ -12,7 +12,6 @@ typedef struct {
 
 extern u8* g_SnoboPrimPtr;
 
-s32 SnoboGetFadeBlendMode(void);
 
 void SnoboDrawFadeOverlay(u32 level, u32* ot) {
     SnoboFadeTile* tile;
@@ -28,7 +27,7 @@ void SnoboDrawFadeOverlay(u32 level, u32* ot) {
     AddPrim(ot, tile);
 
     drMode = (DR_MODE*)(tile + 1);
-    if (SnoboGetFadeBlendMode() == 1 || SnoboGetFadeBlendMode() == 2) {
+    if (GetGraphType() == 1 || SnoboGetFadeBlendMode() == 2) {
         tpage = 0x80;
     } else {
         tpage = 0x20;
