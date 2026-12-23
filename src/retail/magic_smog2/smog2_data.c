@@ -121,4 +121,4 @@ SpriteAnim* g_MagicSmokeFrames[7] = {
     (SpriteAnim*)&s_SmokeAnim6,
 };
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {96, 96, 96, SPRITE_POLY}};
-s16 g_MagicPuffSizes[6] = {0x1000, 0x1800, 0x1400, 0x1100, 2432, 0x600};
+s16 g_MagicPuffSizes[6] = {0x1000, 0x1800, 0x1400, 0x1100, 0x980, 0x600};
