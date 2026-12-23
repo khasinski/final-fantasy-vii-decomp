@@ -40,7 +40,8 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
     poly->clut = g_HighwayGaugeClut;
     addPrim(&db->hudOt[3], poly);
     poly++;
-    setXY4(poly, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX, g_HighwayGaugeLayout[index].y + 1,
+    setXY4(poly, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX,
+           g_HighwayGaugeLayout[index].y + 1,
            g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX +
                g_HighwayGaugeLayout[index].iconSize,
            g_HighwayGaugeLayout[index].y + 1, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX,

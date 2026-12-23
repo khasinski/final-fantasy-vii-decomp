@@ -362,9 +362,6 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
 s32 SnowTurnFromSide(SnowTrackWork* work) {
     s32 angle;
     s32 turn;
-    s32 sinVal;
-    s32 cosVal;
-    u16* sc;
 
     work->course = g_SnowCourse;
     work->segment = g_SnowSegment;
@@ -387,19 +384,7 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
            0x7FF;
     turn = (0x800 - (angle - turn)) * 2 & 0xFFF;
 #endif
-    sc = g_SnowSinCos[turn];
-    sinVal = sc[SNOW_SIN];
-    cosVal = sc[SNOW_COS];
-    work->mat.m[0][1] = 0;
-    work->mat.m[1][0] = 0;
-    work->mat.m[1][1] = 0x1000;
-    work->mat.m[1][2] = 0;
-    work->mat.m[2][1] = 0;
-    work->mat.m[0][2] = sinVal;
-    sinVal = -sinVal;
-    work->mat.m[0][0] = cosVal;
-    work->mat.m[2][0] = sinVal;
-    work->mat.m[2][2] = cosVal;
+    SnowYawMatrix(turn, &work->mat);
     ApplyMatrixLV(&work->mat, (VECTOR*)&g_SnowRider.velocityX, (VECTOR*)&g_SnowRider.velocityX);
     return turn;
 }
