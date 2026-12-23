@@ -117,8 +117,8 @@ ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet_pil
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
 jaki dispatch_data follow jaki jaki_start
-jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach
-jammer2 dispatch flip jammer2_puff jammer2_start jammer_chip jammer_puff pulse
+jammer dispatch flip jammer jammer_attach jammer_chip jammer_puff launch pulse
+jammer2 dispatch flip jammer2 jammer2_puff jammer2_start jammer_chip jammer_puff pulse
 jibaku1 flip impact jibaku1
 jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
@@ -159,7 +159,7 @@ magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
 matra dispatch geometry select_matra matra_blast matra
 mdance dispatch_data select mdance
 meikyo dispatch_data flip
-mgbeam dispatch flip mgbeam_attach mgbeam_muzzle mgbeam_start seed_puff
+mgbeam dispatch flip mgbeam mgbeam_attach mgbeam_muzzle mgbeam_start seed_puff
 minimam dispatch select minimam
 missile dispatch endpoints_9 flip impact
 mizu dispatch endpoints_8 flip mizu mizu_start
