@@ -318,6 +318,7 @@ src/retail/submar/enemy_sound.c
 src/retail/submar/hud.c
 src/retail/submar/hud_init.c
 src/retail/submar/hud_layers.c
+src/retail/submar/hud_update.c
 src/retail/submar/load_sound.c
 src/retail/submar/load_tim.c
 src/retail/submar/main.c

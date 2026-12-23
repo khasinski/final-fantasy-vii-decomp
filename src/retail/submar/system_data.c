@@ -21,20 +21,20 @@
 
 SubFile g_SubSoundFiles[2] = {SUB_FILE(ASERI2, SND), SUB_FILE(SENSUI, SND)};
 #if defined(RETAIL_JP)
-SubFile g_SubMapTim = SUB_FILE(SEN011, TIZ);
-SubFile g_SubHudTim = SUB_FILE(SEN003, TIZ);
+SubFile g_SubTextTim = SUB_FILE(SEN011, TIZ);
+SubFile g_SubGaugeTim = SUB_FILE(SEN003, TIZ);
 #elif defined(RETAIL_PAL_FR)
-SubFile g_SubMapTim = SUB_FILE(SEN013F, TIZ);
-SubFile g_SubHudTim = SUB_FILE(SEN003F, TIZ);
+SubFile g_SubTextTim = SUB_FILE(SEN013F, TIZ);
+SubFile g_SubGaugeTim = SUB_FILE(SEN003F, TIZ);
 #elif defined(RETAIL_PAL_DE)
-SubFile g_SubMapTim = SUB_FILE(SEN013G, TIZ);
-SubFile g_SubHudTim = SUB_FILE(SEN003G, TIZ);
+SubFile g_SubTextTim = SUB_FILE(SEN013G, TIZ);
+SubFile g_SubGaugeTim = SUB_FILE(SEN003G, TIZ);
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-SubFile g_SubMapTim = SUB_FILE(SEN013S, TIZ);
-SubFile g_SubHudTim = SUB_FILE(SEN003S, TIZ);
+SubFile g_SubTextTim = SUB_FILE(SEN013S, TIZ);
+SubFile g_SubGaugeTim = SUB_FILE(SEN003S, TIZ);
 #else
-SubFile g_SubMapTim = SUB_FILE(SEN013E, TIZ);
-SubFile g_SubHudTim = SUB_FILE(SEN003E, TIZ);
+SubFile g_SubTextTim = SUB_FILE(SEN013E, TIZ);
+SubFile g_SubGaugeTim = SUB_FILE(SEN003E, TIZ);
 #endif
 s32 g_SubLevelFiles[6 * 2] = {
     SUB_LEVEL(0), SUB_LEVEL(1), SUB_LEVEL(2), SUB_LEVEL(3), SUB_LEVEL(4), SUB_LEVEL(5),

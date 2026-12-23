@@ -16,16 +16,15 @@ s32 g_SubEnemiesFire = 1;
 s16 g_SubMarkerSizes[8] = {12, 8, 7, 6, 5, 4, 3, 2}; // by the distance
 #endif
 
-SubTimInfo g_SubMapTimInfo = {0};
-SubTimInfo g_SubHudTimInfo = {0};
+SubTimInfo g_SubGaugeTimInfo = {0};
+SubTimInfo g_SubTextTimInfo = {0};
 s32 g_SubTubeTime = 96;
 s32 g_SubUnusedWord1 = 1; // no code reads it
 s32 g_SubAlertVolume = 1;
 s32 g_SubUnusedWord2 = 0; // no code reads it
 
 s32 g_SubWaveFrame = 0;
-s32 g_SubRadarFrame = 0;
-s32 g_SubRadarRow = 0;
+SubRadar g_SubRadar = {0};
 s32 g_SubLampFrame = 0;
 s32 g_SubRightSignalFrame = 0;
 s32 g_SubLeftSignalFrame = 0;
