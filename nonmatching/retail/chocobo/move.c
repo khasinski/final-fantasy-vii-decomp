@@ -1,5 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
-// USA 0x800A500C, 6344 bytes. Draft: 178 instructions differ, mostly registers.
+// USA 0x800A500C, 6344 bytes. Draft: 28 instructions differ in three places.
 #ifndef RETAIL_JP
 #include <game.h>
 #include <libgte.h>
@@ -8,6 +8,17 @@
 // A value between the two sides of a segment; the lane is the share of the first side, 256 is all of it.
 #define LANE(segment, axis) \
     ((g_ChocoboSegments[segment].p0.axis * c->laneWeight + g_ChocoboSegments[segment].p1.axis * lane) / 256)
+
+static inline s32 Abs(s32 x) {
+    if (x < 0) {
+        return -x;
+    }
+    return x;
+}
+
+extern ChocoboTrackSegment* g_ChocoboSegmentsP;
+#define LANEP(segment, axis) \
+    ((g_ChocoboSegmentsP[segment].p0.axis * c->laneWeight + g_ChocoboSegmentsP[segment].p1.axis * lane) / 256)
 
 // Drives one racer along the course: next segment, lane, speed, place at the finish and new position.
 void ChocoboMoveRacer(s16 id) {
@@ -18,17 +29,12 @@ void ChocoboMoveRacer(s16 id) {
     VECTOR ahead;
     Chocobo* c;
     ChocoboTrackSegment* seg;
+    // The original reuses these three for unrelated values.
     s32 i;
     s32 j;
-    s32 last;
-    s32 diff;
-    s32 step;
+    s32 k;
     s32 lane;
-    s32 height;
-    s32 limit;
-    s32 surface;
     s32 speed;
-    s16 place;
 
     c = &g_ChocoboRacers[id];
     if (c->finished) {
@@ -57,9 +63,11 @@ void ChocoboMoveRacer(s16 id) {
     rel.vz = c->pos.vz - seg->p0.vz;
     OuterProduct12(&edge, &rel, &edge);
     if (edge.vy >= 0) {
+        s32 next;
+
         c->stuckTime = 0;
-        last = c->segment + 20;
-        for (i = c->segment - 5; i < last; i++) {
+        k = c->segment + 20;
+        for (i = c->segment - 5; i < k; i++) {
             j = (i + g_ChocoboSegCount) % g_ChocoboSegCount;
             seg = &g_ChocoboSegments[j];
             edge.vx = seg->p1.vx - seg->p0.vx;
@@ -73,10 +81,11 @@ void ChocoboMoveRacer(s16 id) {
                 break;
             }
         }
+        next = (s16)(j + g_ChocoboSegCount) % g_ChocoboSegCount;
         c->segment = c->nextSegment;
-        c->nextSegment = (s16)(j + g_ChocoboSegCount) % g_ChocoboSegCount;
+        c->nextSegment = next;
 
-        if (id != 0 || !g_ChocoboModeFlags.playerRacing || c->manualControl) {
+        if (id != 0 || !g_ChocoboPlayerRacing || c->manualControl) {
             if (rand() < 5000) {
                 switch (c->movementMode) {
                 case 3:
@@ -117,7 +126,7 @@ void ChocoboMoveRacer(s16 id) {
                 case 2:
                     if (c->stamina > c->maxStamina / 3) {
                         c->speedChange = 20;
-                        if (c->segment < c->spurtSegment && c->canSpurt) {
+                        if (c->spurtSegment > c->segment && c->canSpurt) {
                             c->dashTime = 10;
                         }
                     } else if (c->targetSpeed > c->runSpeed * 10 / 9) {
@@ -132,7 +141,7 @@ void ChocoboMoveRacer(s16 id) {
                         c->dashTime = 50;
                     }
                     if (c->dashTime) {
-                        g_ChocoboEventState.finalSpurt = -1;
+                        g_ChocoboFinalSpurt = -1;
                     }
                     c->laneWeight = (c->laneWeight * 7 + c->spurtLane) / 8;
                 }
@@ -140,16 +149,16 @@ void ChocoboMoveRacer(s16 id) {
             c->smoothLane = (c->smoothLane + c->laneWeight) / 2;
         } else {
             if (c->spurtSegment < c->segment && c->dashTime) {
-                g_ChocoboEventState.finalSpurt = -1;
+                g_ChocoboFinalSpurt = -1;
             }
             if (c->stamina > 0 && !c->finished) {
-                if (g_ChocoboPadState.pressed & PAD_SQUARE) {
+                if (g_ChocoboButtons & PAD_SQUARE) {
                     c->speedChange = 2;
                 }
-                if (g_ChocoboPadState.pressed & PAD_CROSS) {
+                if (g_ChocoboButtons & PAD_CROSS) {
                     c->speedChange = -2;
                 }
-                if ((g_ChocoboPadState.pressed & PAD_CIRCLE) && c->stamina > 0) {
+                if ((g_ChocoboButtons & PAD_CIRCLE) && c->stamina > 0) {
                     c->dashTime = 2;
                 }
             }
@@ -157,9 +166,9 @@ void ChocoboMoveRacer(s16 id) {
 
         if ((rand() & 0x3F) < c->cooperation && !c->dashTime) {
             c->targetSpeed += c->targetSpeed * c->speedChange / 100;
-            limit = c->runSpeed * 5 / 4;
-            if (limit < c->targetSpeed) {
-                c->targetSpeed = limit;
+            i = c->runSpeed * 5 / 4;
+            if (i < c->targetSpeed) {
+                c->targetSpeed = i;
             }
             if (c->stamina < 0) {
                 c->targetSpeed = c->runSpeed;
@@ -182,12 +191,12 @@ void ChocoboMoveRacer(s16 id) {
                 c->dashTime = 0;
                 c->stamina = 0;
             }
-            if (c->dashTime) {
-                c->animation = 1;
-            } else {
+            if (!c->dashTime) {
                 c->animation = 0;
+            } else {
+                c->animation = 1;
             }
-            if (c->fastStart && g_ChocoboEventState.startFrame < 150) {
+            if (c->fastStart && g_ChocoboRaceTime < 150) {
                 c->paceSpeed = 5500;
             } else {
                 c->paceSpeed = c->topSpeed;
@@ -201,18 +210,18 @@ void ChocoboMoveRacer(s16 id) {
             c->paceSpeed = c->paceSpeed * 9 / 10;
         }
 
-        if (!c->manualControl && g_ChocoboModeFlags.playerRacing) {
+        if (!c->manualControl && g_ChocoboPlayerRacing) {
             if ((rand() & 0x3F) < c->cooperation) {
-                if (g_ChocoboPadState.pressed & PAD_LEFT) {
+                if (g_ChocoboButtons & PAD_LEFT) {
                     c->laneWeight += c->laneStep + c->cooperation / 32;
                 }
-                if (g_ChocoboPadState.pressed & PAD_RIGHT) {
+                if (g_ChocoboButtons & PAD_RIGHT) {
                     c->laneWeight -= c->laneStep + c->cooperation / 32;
                 }
             }
-            if ((u16)g_ChocoboPadState.pressed && c->cooperation < (rand() & 0x1F)) {
-                step = 25 - c->cooperation / 2;
-                c->laneWeight += ((rand() & 3) - 1) * step;
+            if ((u16)g_ChocoboButtons && c->cooperation < (rand() & 0x1F)) {
+                i = 25 - c->cooperation / 2;
+                c->laneWeight += ((rand() & 3) - 1) * i;
                 if (c->stamina > 0 && !(rand() & 7)) {
                     c->stamina -= c->maxStamina / 500;
                     if (c->effectMode == 2) {
@@ -223,26 +232,33 @@ void ChocoboMoveRacer(s16 id) {
                 }
             }
         } else {
-            step = g_ChocoboTrack->racingLines[c->segment].lane[c->racingLine] - c->laneWeight;
-            if (step < 0) {
-                if (-step > c->laneStep) {
-                    step = c->laneBias - c->laneStep;
+            i = g_ChocoboTrack->racingLines[c->segment].lane[c->racingLine];
+            i -= c->laneWeight;
+            if (i < 0) {
+                if (-i > c->laneStep) {
+                    i = c->laneBias - c->laneStep;
                 }
-            } else if (step > c->laneStep) {
-                step = c->laneStep + c->laneBias;
+            } else if (i > c->laneStep) {
+                i = c->laneStep + c->laneBias;
             }
-            for (i = 0; i < NUM_CHOCOBO; i++) {
-                if (i != id) {
-                    diff = c->segment - g_ChocoboRacers[i].segment;
-                    if (ABS(diff) < 20) {
-                        diff = c->laneWeight - g_ChocoboRacers[i].laneWeight;
-                        if ((ABS(diff) < 16 && !(rand() & 0x1F)) || c->finished) {
-                            step += ((rand() & 7) - 3) * 16;
-                        }
+            for (k = 0; k < NUM_CHOCOBO; k++) {
+                Chocobo* other;
+
+                if (k == id) {
+                    continue;
+                }
+                other = &g_ChocoboRacers[k];
+                j = c->segment - other->segment;
+                
+                if (Abs(j) < 20) {
+                    j = c->laneWeight - other->laneWeight;
+                    
+                    if ((Abs(j) < 16 && !(rand() & 0x1F)) || c->finished) {
+                        i += ((rand() & 7) - 3) * 16;
                     }
                 }
             }
-            c->laneWeight += step;
+            c->laneWeight += i;
         }
 
         if (!c->finished) {
@@ -266,9 +282,9 @@ void ChocoboMoveRacer(s16 id) {
                 }
             }
         }
-        surface = g_ChocoboSegments[c->segment].surface & c->slowSurfaces;
-        if (surface) {
-            c->speed -= c->speed * surface / 4;
+        i = c->slowSurfaces & g_ChocoboSegments[c->segment].surface;
+        if (i) {
+            c->speed -= c->speed * i / 4;
         }
         if (c->laneWeight > 216) {
             c->laneWeight = 216;
@@ -276,15 +292,17 @@ void ChocoboMoveRacer(s16 id) {
             c->laneWeight = 48;
         }
 
+{ s32 n; s32 lane;
         lane = 256 - c->laneWeight;
-        seg = &g_ChocoboSegments[c->nextSegment];
-        c->next.vx = (seg->p0.vx * c->laneWeight + seg->p1.vx * lane) / 256;
-        c->next.vy = (seg->p0.vy * c->laneWeight + seg->p1.vy * lane) / 256;
-        c->next.vz = (seg->p0.vz * c->laneWeight + seg->p1.vz * lane) / 256;
-        seg = &g_ChocoboSegments[(c->nextSegment + 1) % g_ChocoboSegCount];
-        ahead.vx = (seg->p0.vx * c->laneWeight + seg->p1.vx * lane) / 256;
-        ahead.vy = (seg->p0.vy * c->laneWeight + seg->p1.vy * lane) / 256;
-        ahead.vz = (seg->p0.vz * c->laneWeight + seg->p1.vz * lane) / 256;
+        n = c->nextSegment;
+        c->next.vx = LANEP(n, vx);
+        c->next.vy = LANEP(n, vy);
+        c->next.vz = LANEP(n, vz);
+        n = (c->nextSegment + 1) % g_ChocoboSegCount;
+        ahead.vx = LANEP(n, vx);
+        ahead.vy = LANEP(n, vy);
+        ahead.vz = LANEP(n, vz);
+        }
         dir.vx = ahead.vx - c->pos.vx;
         dir.vy = 0;
         dir.vz = ahead.vz - c->pos.vz;
@@ -302,7 +320,7 @@ void ChocoboMoveRacer(s16 id) {
     } else {
         c->stuckTime++;
         lane = 256 - c->laneWeight;
-        if (c->stuckTime >= 16 && g_ChocoboModeFlags.raceStarted && !c->finished) {
+        if (c->stuckTime >= 16 && g_ChocoboRaceStarted && !c->finished) {
             c->segment += 2;
             c->nextSegment += 2;
             c->pos.vx = LANE(c->segment, vx);
@@ -326,25 +344,25 @@ void ChocoboMoveRacer(s16 id) {
         c->next.vx = c->prevPos.vx;
         c->next.vy = c->prevPos.vy;
         c->next.vz = c->prevPos.vz;
-        place = 1;
-        for (i = 0; i < NUM_CHOCOBO; i++) {
-            if (g_ChocoboRacers[i].finishPlace >= place) {
-                place = g_ChocoboRacers[i].finishPlace + 1;
+        i = 1;
+        for (k = 0; k < NUM_CHOCOBO; k++) {
+            if (g_ChocoboRacers[k].finishPlace >= i) {
+                i = g_ChocoboRacers[k].finishPlace + 1;
             }
         }
-        c->finishPlace = place;
-        if (place == 1) {
+        c->finishPlace = i;
+        if (i == 1) {
             g_ChocoboFinishCameraRacer = id;
-            if (!g_ChocoboModeFlags.playerRacing) {
+            if (!g_ChocoboPlayerRacing) {
                 g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
                 g_AkaoCmd.params[0] = (u_long)g_ChocoboFinishMusic[0];
                 AkaoExec();
             }
         }
-        if (place == 2) {
+        if (i == 2) {
             g_ChocoboCanSkip = -1;
         }
-        if (g_ChocoboModeFlags.playerRacing && id == 0) {
+        if (g_ChocoboPlayerRacing && id == 0) {
             if (g_ChocoboRacers[0].finishPlace == 1) {
                 g_AkaoCmd.params[0] = (u_long)g_ChocoboFinishMusic[0];
             } else {
@@ -372,7 +390,7 @@ void ChocoboMoveRacer(s16 id) {
         c->fraction.vz &= 0x80000FFF;
     }
 
-    // The height of the plane of the segment under the racer.
+    // The i of the plane of the segment under the racer.
     edge.vx = g_ChocoboSegments[c->nextSegment].p1.vx - g_ChocoboSegments[c->nextSegment].p0.vx;
     edge.vy = g_ChocoboSegments[c->nextSegment].p1.vy - g_ChocoboSegments[c->nextSegment].p0.vy;
     edge.vz = g_ChocoboSegments[c->nextSegment].p1.vz - g_ChocoboSegments[c->nextSegment].p0.vz;
@@ -381,13 +399,13 @@ void ChocoboMoveRacer(s16 id) {
     rel.vz = g_ChocoboSegments[c->nextSegment].p0.vz - g_ChocoboSegments[c->segment].p0.vz;
     OuterProduct12(&rel, &edge, &normal);
     if (normal.vy) {
-        height = ((g_ChocoboSegments[c->segment].p0.vx - c->pos.vx) * normal.vx +
+        i = ((g_ChocoboSegments[c->segment].p0.vx - c->pos.vx) * normal.vx +
                   (g_ChocoboSegments[c->segment].p0.vz - c->pos.vz) * normal.vz +
                   normal.vy * g_ChocoboSegments[c->segment].p0.vy) / normal.vy;
     } else {
-        height = c->pos.vy;
+        i = c->pos.vy;
     }
-    c->pos.vy = c->smoothPos.vy = (c->smoothPos.vy + height) / 2;
+    c->smoothPos.vy = c->pos.vy = (c->smoothPos.vy + i) / 2;
 }
 
 #undef LANE
