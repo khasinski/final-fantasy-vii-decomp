@@ -67,6 +67,9 @@ typedef struct {
     /* 0x4 */ s32 size;
 } SubFile;
 
+#define SUB_FILE_LBA 0
+#define SUB_FILE_SIZE 1
+
 typedef struct {
     /* 0x00 */ u32 mode;
     /* 0x04 */ RECT crect;
@@ -310,6 +313,9 @@ typedef struct {
     /* 0x4 */ void* tail;
 } SubPrimSpan;
 
+// The part of an address that fits in the tag of a primitive.
+#define SUB_ADDR(p) (((u_long)(p) << 8) >> 8)
+
 #define SUB_PAUSED 1
 #define SUB_FINISHED 2
 #define SUB_ASK_QUIT 4 // in the pause of the later missions
@@ -322,7 +328,19 @@ extern s16 g_SubAtan[1025];
 extern SubFile g_SubSoundFiles[2];
 extern SubFile g_SubMapTim;
 extern SubFile g_SubHudTim;
-extern SubFile g_SubLevelFiles[6];
+extern s32 g_SubLevelFiles[6 * 2]; // see SUB_FILE_LBA
+
+// The buttons of the pads. In the last one the direction buttons of the first pad repeat.
+extern u16 g_SubPadHeld;
+extern u16 g_SubPadLast;
+extern u16 g_SubPadPressed;
+extern u16 g_SubPadRepeated;
+extern u16 g_SubPad2Held;
+extern u16 g_SubPad2Last;
+extern u16 g_SubPad2Pressed;
+extern u16 g_SubPad2Repeated;
+extern u16 g_SubRepeatTimers[5];
+extern u16 g_SubRepeatButtons[5];
 
 extern u8 g_SubMission; // 0 in the story, then the levels of the Gold Saucer
 extern s16 g_SubResult;
@@ -338,6 +356,10 @@ extern s16 g_SubScreenY[2];
 extern s16 g_SubShakenX;
 extern s16 g_SubShakenY;
 extern MATRIX g_SubUnitMatrix;
+extern VECTOR g_SubAxisX; // all three point to the negative side
+extern VECTOR g_SubAxisY;
+extern VECTOR g_SubAxisZ;
+extern VECTOR g_SubUp;
 extern s32 g_SubFov;
 
 // Square roots of 1 to 4, and what a vector of such a length is multiplied with.
@@ -399,9 +421,48 @@ extern u8 g_SubModelPrims[2][67200];
 extern u_long g_SubOt[2][SUB_OT_LENGTH];
 extern u_long g_SubHudOt[20];
 extern u_long g_SubAlertOt[8];
+extern s16 g_SubMarkerSizes[8];
+extern u8 g_SubDepthPrims[2][5184];
+extern LINE_F3 g_SubMarkerPrims[2][SUB_ENEMIES * 2];
 extern SubPrimSpan g_SubHudPrims[];
 extern SubPrimSpan g_SubOverlayPrims[];
 
+// The number of the square at a place, or of the nearest one of the map.
+static inline s32 SubCellAt(s32 x, s32 z) {
+    x = (x + 0x800) / SUB_CELL_SIZE;
+    if (x < 0) {
+        x = 0;
+    }
+    if (x > SUB_MAP_SIDE - 1) {
+        x = SUB_MAP_SIDE - 1;
+    }
+    z = (0x800 - z) / SUB_CELL_SIZE;
+    if (z < 0) {
+        z = 0;
+    }
+    if (z > SUB_MAP_SIDE - 1) {
+        z = SUB_MAP_SIDE - 1;
+    }
+    return z * SUB_MAP_SIDE + x;
+}
+
+void SubLoadTextures(void);
+void SubLoadLevel(u8 mission);
+void SubInitDraw(void);
+void SubReadPads(void);
+void SubUpdateView(void);
+void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
+void SubStartEndCamera(void);
+void SubTrimOt(void);
+void SubDrawFloor(void);
+void SubUpdateFloor(void);
+void SubAimEnemies(void);
+void SubUpdateEnemies(void);
+void SubUpdateLock(void);
+void SubDrawDepthLines(void);
+void SubDrawMarkers(void);
+void SubInitEnemies(SubEnemyStart* start);
+void SubInitHud(void);
 void SubLoadSoundBank(void);
 void SubLoadTim(u8* buf, SubTimInfo* info);
 void SubInitMapCells(void);
