@@ -66,7 +66,6 @@
 
 #define gte_ldv1(v) __asm__ volatile("lwc2 $2,0(%0); lwc2 $3,4(%0)" : : "r"(v))
 #define gte_ldv2(v) __asm__ volatile("lwc2 $4,0(%0); lwc2 $5,4(%0)" : : "r"(v))
-#define gte_llv0() __asm__ volatile("nop; nop; .word 0x4A4A6012")
 #define gte_llv1_n() __asm__ volatile("nop; .word 0x4A4AE012")
 #define gte_llv2_n() __asm__ volatile("nop; .word 0x4A4B6012")
 
