@@ -46,7 +46,7 @@ void ChocoboUpdateCameraAndEvents(void) {
 
         g_ChocoboFirstVisibleSegment = first;
         last = (first + g_ChocoboSegments[c->segment].visibleCount) % g_ChocoboSegCount;
-        eye->vy = g_ChocoboChaseCameras[g_xAct.v].eyeHeight + g_ChocoboCameraHeight.ground;
+        eye->vy = g_ChocoboChaseCameras[g_xAct.v].eyeHeight + g_ChocoboCameraGround;
         g_ChocoboLastVisibleSegment = last;
         eye->vx = (eye->vx + c->pos.vx -
                    (rsin(c->targetRot.vy) >> g_ChocoboChaseCameras[g_xAct.v].distanceShift)) /
