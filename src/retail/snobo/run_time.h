@@ -15,8 +15,17 @@ typedef struct {
     u32 tensOfMinutes : 4;
 } SnowTimeDigits;
 
+// The bytes in which the save map keeps a time.
+typedef struct {
+    u32 byte0 : 8;
+    u32 byte1 : 8;
+    u32 byte2 : 8;
+    u32 byte3 : 8;
+} SnowTimeBytes;
+
 typedef union {
     SnowTimeDigits digits;
+    SnowTimeBytes bytes;
     u32 value;
 } SnowTime;
 

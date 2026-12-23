@@ -60,7 +60,7 @@ void SnowDrawTimes(u32 time, s16 x, s16 y) {
     for (i = 0; i < 3; i++) {
         SnowDrawSprite(sprite++, g_SnowBestTimeUv[i], g_SnowBestTimeWh[i], xy + g_SnowTimeX[i]);
     }
-    if ((course = g_SnowCourseIdx) && (digits = g_SnowBestTimes[--course] >> 4)) {
+    if ((course = g_SnowCourseIdx) && (digits = g_SnowBestTimes[--course].value >> 4)) {
         for (i = 0; i < SNOW_TIME_DIGITS; i++, digits >>= 4) {
             SnowDrawSprite(sprite++, (digits & 0xF) * 8 | 0x7600, SNOW_SMALL_DIGIT_SIZE, xy + g_SnowDigitX[i]);
         }
@@ -386,7 +386,6 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
     u32 color;
     u32 y;
     u32 digits;
-    s32 row;
 
     lines = (frame - 16) >> 2;
     if (lines > SNOW_LINES) {
@@ -406,8 +405,7 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
         for (i = 0; i < lines; i++) {
             y = (i * 14 - 42) << 16;
             color = SNOW_RECORD_COLOR;
-            row = course * sizeof(g_SnowRecords[0]); // counted in bytes to stay out of the index
-            digits = *(u32*)((u8*)&g_SnowRecords[0][i] + row) >> 4;
+            digits = g_SnowRecords[course][i].value >> 4;
             if (i == newRank) {
                 color = level;
             }

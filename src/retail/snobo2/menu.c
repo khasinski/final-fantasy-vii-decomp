@@ -19,19 +19,19 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color);
 
 void SnowWriteDigits(u8* dst, u32 value, s32 zero);
 
-void SnowDrawTimes(u32 time, s16 x, s16 y) {
+void SnowDrawTimes(SnowTime time, s16 x, s16 y) {
     SnowDrawText("\x1C", x, y, 0x808080);
     SnowDrawText(TEXT_BEST_TIME, x + SNOW_BEST_LABEL_X, y + 14, 0x808080);
     x += SNOW_TIMES_X;
     if (g_SnowCourseIdx) {
-        SnowWriteDigits(g_SnowRunTimeText, time, 0x10);
+        SnowWriteDigits(g_SnowRunTimeText, time.value, 0x10);
         SnowDrawText(g_SnowRunTimeText, x, y, 0x808080);
     } else {
         SnowDrawText(g_SnowNoRunTimeText, x, y, 0x808080);
     }
     time = g_SnowBestTimes[g_SnowCourseIdx - 1];
-    if (g_SnowCourseIdx && time) {
-        SnowWriteDigits(g_SnowBestTimeText, time, '0');
+    if (g_SnowCourseIdx && time.value) {
+        SnowWriteDigits(g_SnowBestTimeText, time.value, '0');
         SnowDrawText(g_SnowBestTimeText, x, y + 14, 0x808080);
     } else {
         SnowDrawText(g_SnowNoBestTimeText, x, y + 14, 0x808080);
@@ -275,7 +275,7 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
     s32 level;
     s32 pulse;
     s32 color;
-    u32 time;
+    SnowTime time;
     u8* text;
 
     lines = (frame - 16) >> 2;
@@ -299,8 +299,8 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
             }
             SnowDrawText(g_SnowRankNames[i], SNOW_RANK_X, i * 14 - 42, color);
             time = g_SnowRecords[course][i];
-            if (time) {
-                text = SnowFormatTime(g_SnowRecordText, time);
+            if (time.value) {
+                text = SnowFormatTime(g_SnowRecordText, time.value);
             } else {
                 text = g_SnowNoRecordText;
             }

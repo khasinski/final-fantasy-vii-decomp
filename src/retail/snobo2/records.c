@@ -5,7 +5,7 @@
 #include "records.h"
 
 void SnowLoadRecords(void) {
-    SnowPackedTime time;
+    SnowTime time;
     s32 course;
     s32 rank;
     SnowSavedRecords* saved = &g_SnowSavedRecords;
@@ -27,7 +27,7 @@ void SnowLoadRecords(void) {
 }
 
 void SnowStoreRecords(void) {
-    SnowPackedTime time;
+    SnowTime time;
     s32 course;
     SnowSavedRecords* saved = &g_SnowSavedRecords;
 
@@ -58,7 +58,7 @@ s32 SnowRecordTrial(void) {
     s32 rank;
     s32 i;
     u32 time = g_SnowRunTime.value;
-    SnowPackedTime* times = g_SnowRecords[g_SnowCourseIdx - 1];
+    SnowTime* times = g_SnowRecords[g_SnowCourseIdx - 1];
 
     for (rank = 0; rank < SNOW_RANKS; rank++) {
         if (times[rank].value == 0 || time < times[rank].value) {
