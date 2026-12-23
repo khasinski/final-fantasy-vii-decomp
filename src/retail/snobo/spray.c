@@ -69,7 +69,6 @@ extern SnowCourse* g_SnowCourse;
 extern s16 g_SnowSegment;
 extern s16 g_SnowTimeTrial; // a trial against the time
 #else
-extern u8 g_SnowSurfaceType;
 #endif
 extern u16 g_SnowWakeFrame;
 

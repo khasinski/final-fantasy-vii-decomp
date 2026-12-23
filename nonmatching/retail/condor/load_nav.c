@@ -9,6 +9,8 @@ static inline void CondorTurnAxes(SVECTOR* out, CondorFileVec* in) {
     out->vz = in->z;
 }
 
+// 1 difference, at 0x12240: the pointer into the triangles starts from s2 instead of a1.
+
 // Turns the triangles of the file around and works out where their corners are on the map.
 void CondorLoadNav(CondorNavFile* file, CondorNavTri* tri) {
     LINE_F4* line;

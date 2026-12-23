@@ -1,5 +1,5 @@
 # MAGIC/<name>.BIN followed by shared C units in src/retail/magic/.
-aeroga dispatch flip aeroga aeroga_start
+aeroga dispatch flip aeroga aeroga_start aeroga_wind
 alex alex_sub_pool camera dispatch_data duration kujata_ground_wave model_prims render_target_fade script_alex sprite alex alex_beams alex_blast alex_jets alex_model alex_morph alex_pit alex_rise alex_rubble alex_shake alex_smoke alex_start
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
@@ -98,7 +98,7 @@ hakou dispatch_pair_data hakou hakou_bounce hakou_hit
 hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fang_update
 hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single white_fang_update_single
 hanmmer dispatch select hanmmer
-hari1000 endpoints flip targets view hari1000 hari1000_start hari1000_needles
+hari1000 flip targets view hari1000
 harrier dispatch flip harrier harrier_start harrier_shots
 hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
@@ -148,7 +148,7 @@ lasboss camera dispatch duration ease flip_table impact_exact script lasboss las
 lasboss2 dispatch flip lasboss2 lasboss2_star lasboss2_sequence
 laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact laser2_alloc laser2_beam laser2_start laser2 laser2_muzzle laser2_trails
-lgirl lgirl lgirl_entry lgirl_start select trail
+lgirl lgirl lgirl_entry lgirl_start select trail lgirl_kiss
 lunatic card dispatch_data select lunatic
 lv4jibak dispatch geometry select lv4jibak lv4jibak_arc lv4jibak_spikes
 m_break dispatch_data flip_large launch_0 pair m_break
@@ -171,7 +171,7 @@ nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare na
 nanntoka dispatch select nanntoka_flash nanntoka_scene nanntoka_start nanntoka_clear nanntoka_copy_screen nanntoka_band nanntoka_pieces nanntoka_stars
 napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
 netsu dispatch flip heat heat_orb heat_wave impact
-night card dispatch geometry glow_model glow_quads_night night night_start select trail wrap_pillar wrap_cylinder
+night card dispatch geometry glow_model glow_quads_night night night_start select trail wrap_pillar wrap_cylinder night_soul
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_rain_drop odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_ray odin1_start odin1_sky odin1_sprite
@@ -215,14 +215,14 @@ search flip impact_1800 scaled_view search search_sight
 seed endpoints_8 flip seed_puff seed seed_start
 seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start seija_sword
 sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start sekika_impact sekika_path sekika_sight
-sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
+sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start flare_super_veil
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_update_short impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start fist_update_shield flip
 shinra dispatch_data flip_8000 shinra
 shower dispatch flip launch sequence_shower shower shower_start
 siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva siva33 siva_forces33 siva_particles33 siva_line siva_release
 sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail sldfang_segment
-slipl dispatch select slipl slipl_start
+slipl dispatch select slipl slipl_start slipl_spawn
 slow dispatch flip_large slow slow_start
 smkball dispatch flip_large smkball smkball_start
 smog2 dispatch flip smog2

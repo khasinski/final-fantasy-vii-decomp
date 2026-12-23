@@ -1,11 +1,40 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "hari1000.h"
+#include "effect.h"
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 scale;
+    s16 depth;
+    s16 yaw;     // of a needle
+    s16 angle;   // or the pitch of a needle
+    s16 picture; // or the target of the attack
+    s16 pad1E;
+} MagicNeedleEffect;
+
+extern MagicNeedleEffect g_BattleEffectSlots[];
+
+#define NEEDLE_COUNT 30
+#define FLIGHT_FRAMES 8
+// The model lies right before the picture of the needles.
+#define NEEDLE_MODEL (&g_MagicNeedleTexture[-0x4B])
 
 extern s32 g_MagicPuffFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicStarFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicStar;
 extern SVECTOR g_MagicTurn;
+extern VECTOR g_MagicNeedleScale;
+extern u8 g_BattleHitActor;
+extern u_long g_MagicNeedleTexture[];
+extern u_long g_MagicPuffTexture[];
+extern u_long g_MagicCactusTexture[];
+
+void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 
 void MagicDrawPuff(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;
@@ -55,4 +84,129 @@ void MagicDrawStar(void) {
             effect->startFrame = EFFECT_DONE;
         }
     }
+}
+
+// Flies to the target, bounces off it, tumbles and fades.
+void MagicDrawNeedle(void) {
+    MATRIX matrix;
+    MATRIX view;
+    ModelRenderDesc desc = {(s32*)NEEDLE_MODEL, 0, 0, 0x80, 0x20, 0};
+    SVECTOR rotation;
+    MagicNeedleEffect* effect = CURRENT_EFFECT;
+    s16 angle;
+    s16 speed;
+
+    rotation.vx = effect->angle;
+    rotation.vy = effect->yaw;
+    rotation.vz = 0;
+    RotMatrixYXZ(&rotation, &matrix);
+    ScaleMatrix(&matrix, &g_MagicNeedleScale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    if (effect->frame >= 18) {
+        desc.color = (26 - effect->frame) << 4;
+        desc.flags = MODEL_SEMI_TRANS;
+    }
+    g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (effect->frame == FLIGHT_FRAMES) {
+            angle = rand() & 0xFFF;
+            speed = rand() % 16;
+            effect->velocity.vx = (rcos(angle) * speed) >> 8;
+            effect->velocity.vz = (rsin(angle) * speed) >> 8;
+            MagicRandomOffset(-0x100, 50, &effect->velocity);
+            effect->angle = rand() % 0x1000;
+            effect->yaw = rand() % 0x1000;
+        }
+        if (effect->frame > FLIGHT_FRAMES) {
+            effect->angle += 0x80;
+            effect->velocity.vy += 32;
+        }
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        if (++effect->frame == 26) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicUpdatePath(void) {
+    MagicNeedleEffect* effect = CURRENT_EFFECT;
+    MagicNeedleEffect* child;
+    SVECTOR rotation;
+    SVECTOR offset;
+    SVECTOR step;
+    MATRIX matrix;
+    s32 flag;
+    s16 angle;
+    s16 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        rotation.vy = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
+        rotation.vx = rotation.vz = 0;
+        RotMatrixYXZ(&rotation, &matrix);
+        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+        SetRotMatrix(&matrix);
+        SetTransMatrix(&matrix);
+        step.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+        step.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+        step.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+        for (i = 0; i < NEEDLE_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawNeedle)];
+            angle = rand() & 0xFFF;
+            offset.vx = (rcos(angle) * i / NEEDLE_COUNT * 320) >> 12;
+            offset.vy = (rsin(angle) * i / NEEDLE_COUNT * 320) >> 12;
+            offset.vz = rand() % (rcos(i * 0x400 / NEEDLE_COUNT) / 6);
+            offset.vz = (rand() & 1) ? offset.vz : -offset.vz;
+            RotTransSV(&offset, &offset, (long*)&flag);
+            child->pos.vx = effect->pos.vx + offset.vx;
+            child->pos.vy = effect->pos.vy + offset.vy;
+            child->pos.vz = effect->pos.vz + offset.vz;
+            child->velocity.vx = step.vx;
+            child->velocity.vy = step.vy;
+            child->velocity.vz = step.vz;
+            child->yaw = rotation.vy;
+            child->angle = -0x400;
+        }
+    }
+    if (effect->frame == FLIGHT_FRAMES) {
+        BattleQueueTargetImpact(effect->picture);
+    }
+    if (effect->frame >= 9 && effect->frame < 12) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+        BattleGetPartPosition(effect->picture, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+        child->pos.vx += rand() % 1000 - 500;
+        child->pos.vy += rand() % 1000 - 500;
+        child->pos.vz += rand() % 1000 - 500;
+        child->scale = 0x3000;
+        child->depth = -g_BattleModels[g_BattleHitActor].collisionRadius;
+    }
+    if (++effect->frame == 40) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicSpawnPath(s32 target, s32 caster) {
+    MagicNeedleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->picture = target;
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicPuffTexture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_MagicNeedleTexture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_MagicCactusTexture, 0, 0, 0);
+    MagicAnimationRegister(targets, caster, 4, MagicSpawnPath);
+    BattlePlaySoundAtActor(0x63, caster, 0x40);
 }

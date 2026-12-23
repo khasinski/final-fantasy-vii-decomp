@@ -17,8 +17,6 @@ enum {
 };
 
 extern s16 g_SnowPolyIdx;
-extern u8 g_SnowSurfaceType;
-extern u8 g_SnowGoalReady;
 extern s16 g_SnowLocalX;
 extern s16 g_SnowLocalZ;
 extern u8 g_SnowTileZones[];
@@ -354,7 +352,8 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     }
     turn = (0x800 - (angle - (turn & 0x7FF))) * 2 & 0xFFF;
 #else
-    turn = (work->tile->verts[(s16)(g_SnowPolyIdx / 6) + 8].pad + work->course->headings[work->segment] + 0x800) & 0x7FF;
+    turn = (work->tile->verts[(s16)(g_SnowPolyIdx / 6) + 8].pad + work->course->headings[work->segment] + 0x800) &
+           0x7FF;
     turn = (0x800 - (angle - turn)) * 2 & 0xFFF;
 #endif
     sc = g_SnowSinCos[turn];

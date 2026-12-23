@@ -4,11 +4,8 @@
 #include <akao.h>
 #include "snow.h"
 
-extern s16 g_SnowLoopDepth;
 extern u8 g_SnowLoopStart[4];
 extern u8 g_SnowLoopCount[4];
-extern s16 g_SnowScriptIndex;
-extern u8 g_SnowTriggerEnabled[4];
 extern u8 g_SnowTriggerTarget[4];
 extern u8 g_SnowBranch;
 extern u8 g_SnowScriptFlag;

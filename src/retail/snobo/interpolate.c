@@ -2,9 +2,6 @@
 
 #include "snow.h"
 
-extern s16 g_SnowSlideSound;
-extern s16 g_SnowSlideVolume;
-
 // The blend factor is fixed point, with 4096 representing the target pose.
 static inline void SnowBlend(s16* from, s16* to, s16* dst, s32 count, s32 weight) {
     while (--count != -1) {

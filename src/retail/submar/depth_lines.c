@@ -3,8 +3,11 @@
 #include "submar.h"
 #include "gte.h"
 
-#ifndef RETAIL_JP // the enemies of the first release do not keep their map cell
-// Draws a line from the sea floor up to every enemy that the sonar has found.
+// The deepest place of the sea.
+#define SUB_SEA_DEPTH 1024
+
+// Draws a line from the sea floor up to every enemy that the sonar has found. The Japanese version starts
+// at the greatest depth, whatever the floor is, and has one colour for all states of the lock.
 void SubDrawDepthLines(void) {
     SubEnemy* enemy;
     u_long* ot;
@@ -25,10 +28,14 @@ void SubDrawDepthLines(void) {
     prim = g_SubDepthPrims[g_SubBuffer];
     do {
         if ((enemy->flags & 3) && (enemy->flags & SUB_ENEMY_SEEN) && (enemy->lockState & SUB_LOCK_MASK)) {
+            y = enemy->pos.vy >> 12;
             z = enemy->pos.vz;
             z >>= 12;
-            y = enemy->pos.vy >> 12;
+#ifdef RETAIL_JP
+            depth = SUB_SEA_DEPTH;
+#else
             depth = g_SubMapCells[enemy->cell].floorY;
+#endif
             gte_mtc2(z, 1);
             gte_mtc2(z, 3);
             gte_mtc2(z, 5);
@@ -43,6 +50,7 @@ void SubDrawDepthLines(void) {
                 gte_mtc2(corner, 2);
                 gte_mtc2(corner, 4);
                 gte_rtpt();
+#ifndef RETAIL_JP
                 color = (depth >> 2) & 0xFF;
                 if (enemy->fwdDot <= 0) {
                     color = ((color >> 1) + (color >> 2)) << 16;
@@ -62,14 +70,29 @@ void SubDrawDepthLines(void) {
                             break;
                     }
                 }
+#endif
                 if (depth != y) {
+#ifdef RETAIL_JP
+                    u32 shade = (((depth >> 2) & 0xFF) << 16) | 0x4A000000;
+                    *(u_long*)&((LINE_F3*)prim)->r0 = shade;
+                    shade = 0x55555555;
+                    ((LINE_F3*)prim)->pad = shade;
+#else
                     color |= 0x4A000000;
                     *(u_long*)&((LINE_F3*)prim)->r0 = color;
                     color = 0x55555555;
                     ((LINE_F3*)prim)->pad = color;
+#endif
                 } else {
+#ifdef RETAIL_JP
+                    u32 shade = ((depth >> 2) & 0xFF) << 16;
+
+                    shade |= 0x42000000;
+                    *(u_long*)&((LINE_F2*)prim)->r0 = shade;
+#else
                     color |= 0x42000000;
                     *(u_long*)&((LINE_F2*)prim)->r0 = color;
+#endif
                 }
                 gte_readflag(flag);
                 if (flag >= 0) {
@@ -116,4 +139,3 @@ void SubDrawDepthLines(void) {
         enemy++;
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 }
-#endif

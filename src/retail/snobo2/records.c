@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #define SNOW_SECOND_COURSE
 #include "../snobo/run_time.h"
+#include "../snobo/snow.h"
 #include "records.h"
 
 #define SNOW_RANKS 5
@@ -18,7 +19,6 @@ typedef union {
 extern SnowPackedTime g_SnowBestTimes[SNOW_COURSES];
 extern u8 g_SnowBestScores[SNOW_COURSES];
 extern SnowPackedTime g_SnowRankTimes[SNOW_COURSES][SNOW_RANKS]; // best first, 0 for an empty place
-extern s16 g_SnowCourseIdx;                         // from 1
 
 void SnowLoadRecords(void) {
     SnowPackedTime time;

@@ -14,7 +14,9 @@ void SubDrawMarkers(void) {
     s32 flag;
     s16 x;
     s16 y;
+#ifndef RETAIL_JP
     s32 dist;
+#endif
     s16 size;
 
     enemy = g_SubEnemies;
@@ -27,6 +29,25 @@ void SubDrawMarkers(void) {
             color = (enemy->pos.vz >> 12) & 0xFFFF;
             gte_mtc2(color, 1);
             gte_rtps_nop();
+#ifdef RETAIL_JP
+            color = 0x4A000000;
+            switch (state) {
+                case SUB_LOCK_ON:
+                    color = 0x4A0000FF;
+                    break;
+                case SUB_LOCK_READY:
+                    color = 0x4A00C0C0;
+                    break;
+                case SUB_LOCK_SEEN:
+                    color = 0x4A004040;
+                    break;
+                case SUB_LOCK_FOUND:
+                    color = 0x4A00FF00;
+                    break;
+                case 0:
+                    break;
+            }
+#else
             switch (state) {
                 case SUB_LOCK_ON:
                     color = 0x0000C0;
@@ -45,15 +66,24 @@ void SubDrawMarkers(void) {
                 color = 0xC00000;
             }
             color |= 0x4A000000;
+#endif
             *(u_long*)&prim[0].r0 = color;
+#ifdef RETAIL_JP
+            prim[0].pad = 0x55555555;
+            *(u_long*)&prim[1].r0 = color;
+#else
             *(u_long*)&prim[1].r0 = color;
             prim[0].pad = 0x55555555;
+#endif
             *(u_long*)&prim[1].pad = 0x55555555;
             gte_readflag(flag);
             if (flag >= 0) {
                 gte_readsxy2(xy);
                 x = (xy << 16) >> 16;
                 y = xy >> 16;
+#ifdef RETAIL_JP
+                size = 8;
+#else
                 dist = enemy->dist;
                 size = dist / 64;
                 if (size > 7) {
@@ -63,13 +93,19 @@ void SubDrawMarkers(void) {
                     size = 0;
                 }
                 size = g_SubMarkerSizes[size];
-                *(u_long*)prim = 0x05000000;
+#endif
                 prim->x0 = x - size;
                 prim->y0 = y - size;
+#ifdef RETAIL_JP
+                prim->x1 = x + size;
+                prim->y1 = y - size;
+#else
                 prim->y1 = y - size;
                 prim->x1 = x + size;
+#endif
                 prim->x2 = x + size;
                 prim->y2 = y + size;
+                *(u_long*)prim = 0x05000000;
                 *(u_long*)last = (getlen(last) << 24) | SUB_ADDR(prim);
                 last = prim;
                 prim++;

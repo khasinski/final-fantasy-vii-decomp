@@ -2,6 +2,7 @@
 
 #include "night.h"
 
+// A soul that circles up around the pillar and leaves smaller pictures behind.
 void MagicDrawSoul(void) {
     MagicNightEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     SVECTOR rotation;
@@ -16,8 +17,8 @@ void MagicDrawSoul(void) {
     SVECTOR* last;
     SVECTOR* previous;
     ModelRenderDesc* desc;
-    s16 size;
-    s32 level;
+    s32 size; // or an index
+    u8 level;
     s32 n;
     s32 i;
 
@@ -49,8 +50,11 @@ void MagicDrawSoul(void) {
         }
         return;
     }
-    last = &points[trail->last];
-    previous = &points[trail->previous];
+    // Integer sums: &points[n] adds the operands the other way round.
+    n = trail->last;
+    size = trail->previous;
+    last = (SVECTOR*)(n * sizeof(SVECTOR) + (s32)points);
+    previous = (SVECTOR*)(size * sizeof(SVECTOR) + (s32)points);
     flat.vx = last->vx - previous->vx;
     flat.vy = 0;
     flat.vz = last->vz - previous->vz;
@@ -89,8 +93,8 @@ void MagicDrawSoul(void) {
         level = 112;
     }
     SetFarColor(0, 0, 0);
-    size = 0x1C20;
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    size = 0x1C20;
     g_MagicSoul.color.r = g_MagicSoul.color.g = g_MagicSoul.color.b = level;
     n = trail->read;
     for (i = 0; i < trail->count; i++) {
@@ -98,7 +102,8 @@ void MagicDrawSoul(void) {
             n = 0;
         }
         g_MagicSoul.frameIndex = i * 2;
-        BattleSetBillboardMatrix(trail->points[n++], size, -(size >> 4));
+        BattleSetBillboardMatrix(trail->points[n], (s16)size, -(size >> 4));
+        n++;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSoul, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (effect->frame >= 28) {
