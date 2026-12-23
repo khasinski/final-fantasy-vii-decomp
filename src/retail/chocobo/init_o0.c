@@ -7,12 +7,12 @@
 void ChocoboRaceInit(void) {
     u32 pad;
 
-    g_ChocoboTrackHolder.track = (ChocoboTrack*)0x80110000;
-    g_ChocoboSegCount = g_ChocoboTrackHolder.track->count;
-    g_ChocoboSegments = g_ChocoboTrackHolder.track->segments;
+    g_ChocoboTrack = (ChocoboTrack*)0x80110000;
+    g_ChocoboSegCount = g_ChocoboTrack->count;
+    g_ChocoboSegments = g_ChocoboTrack->segments;
     g_ChocoboCanSkip = 0;
     g_ChocoboFadeAlpha = 0xFF;
-    g_ChocoboEventState.fadeSpeed = -0x10;
+    g_ChocoboFadeSpeed = -0x10;
     g_ChocoboBonusFlag = ((Savemap.memory_bank_1[0] + (Savemap.memory_bank_1[1] * 256)) >= 1000) ? -1 : 0;
     g_ChocoboSnapCamera = -1;
     pad = InputReadPadsRaw() >> 16;
@@ -28,27 +28,27 @@ void ChocoboRaceInit(void) {
     if (Savemap.memory_bank_3[8]) {
         Savemap.memory_bank_3[9] = 0xFF;
     }
-    g_ChocoboEventState.classDelay = (g_ChocoboTrackHolder.raceClass + 3) * 2;
-    g_ChocoboTrackHolder.raceClass = Savemap.memory_bank_3[23];
-    g_ChocoboPadState.frame = 0;
+    g_ChocoboAnimationDivisor = (g_ChocoboRaceClass + 3) * 2;
+    g_ChocoboRaceClass = Savemap.memory_bank_3[23];
+    g_ChocoboFrame = 0;
     g_ChocoboBetState = 0;
-    g_ChocoboPadState.focusRacer = 0;
-    g_ChocoboEventState.eventIndex = -1;
-    g_ChocoboTrackHolder.eventRacer = -1;
+    g_ChocoboFocusRacer = 0;
+    g_ChocoboEventIndex = -1;
+    g_ChocoboEventRacer = -1;
     if (Savemap.memory_bank_3[9]) {
-        g_ChocoboModeFlags.playerRacing = -1;
+        g_ChocoboPlayerRacing = -1;
     } else {
-        g_ChocoboModeFlags.playerRacing = 0;
+        g_ChocoboPlayerRacing = 0;
     }
-    g_ChocoboEventState.startFrame = 0;
-    g_ChocoboEventState.finishFrames = 0;
-    g_ChocoboModeFlags.raceStarted = 0;
-    g_ChocoboRaceActive = 1;
-    g_ChocoboTrackHolder.selectedRacer = -1;
-    g_ChocoboEventState.eventFrame = 0;
+    g_ChocoboRaceTime = 0;
+    g_ChocoboFinishTime = 0;
+    g_ChocoboRaceStarted = 0;
+    g_ChocoboChaseCamera = 1;
+    g_ChocoboAnchorRacer = -1;
+    g_ChocoboFinalSpurt = 0;
     g_ChocoboFinishCameraRacer = -1;
-    g_ChocoboRacers[0].countdown = 30;
-    g_ChocoboPadState.focusRacer = 0;
+    g_ChocoboRacers[0].cryDelay = 30;
+    g_ChocoboFocusRacer = 0;
 }
 
 void ChocoboInitMusic(void) {
@@ -101,8 +101,8 @@ void ChocoboInit(void) {
     g_ChocoboBuffers[0].draw.dfe = g_ChocoboBuffers[1].draw.dfe = 1;
     ClearOTagR(g_ChocoboBuffers[0].ot, LEN(g_ChocoboBuffers[0].ot));
     ClearOTagR(g_ChocoboBuffers[1].ot, LEN(g_ChocoboBuffers[1].ot));
-    ClearOTag(g_ChocoboBuffers[0].ot2, LEN(g_ChocoboBuffers[0].ot2));
-    ClearOTag(g_ChocoboBuffers[1].ot2, LEN(g_ChocoboBuffers[1].ot2));
+    ClearOTag(g_ChocoboBuffers[0].backdropOt, LEN(g_ChocoboBuffers[0].backdropOt));
+    ClearOTag(g_ChocoboBuffers[1].backdropOt, LEN(g_ChocoboBuffers[1].backdropOt));
     ClearImage(&rect, 0, 0, 0);
     SetBackColor(64, 64, 64);
     SetDispMask(1);
@@ -115,11 +115,11 @@ void ChocoboInit(void) {
     g_ChocoboState2 = 0;
     ChocoboLoadMusic();
     ChocoboLoadTrackData(Savemap.memory_bank_3[7], Savemap.memory_bank_3[0x17]);
-    g_ChocoboEventState.event = *g_ChocoboTrackHolder.track->events;
-    if (g_ChocoboModeFlags.playerRacing) {
-        g_ChocoboEventState.event.type = -1;
+    g_ChocoboEvent = *g_ChocoboTrack->events;
+    if (g_ChocoboPlayerRacing) {
+        g_ChocoboEvent.type = -1;
     }
-    g_ChocoboEventState.event.type = -1;
+    g_ChocoboEvent.type = -1;
     for (i = 0; i < NUM_CHOCOBO; i++) {
         SetPolyF4(&g_ChocoboBuffers[0].racerMarkers[i]);
         SetPolyF4(&g_ChocoboBuffers[1].racerMarkers[i]);
@@ -130,21 +130,21 @@ void ChocoboInit(void) {
         (g_ChocoboBuffers[1].racerMarkers + i)->g0 = (i & 4) ? 255 : 0;
         (g_ChocoboBuffers[1].racerMarkers + i)->b0 = (i & 1) ? 255 : 0;
     }
-    g_ChocoboBuffers[0].bg.x0 = g_ChocoboBuffers[0].bg.x2 = g_ChocoboBuffers[0].bg.y0 = g_ChocoboBuffers[0].bg.y1 = 0;
-    g_ChocoboBuffers[0].bg.x1 = g_ChocoboBuffers[0].bg.x3 = 320;
-    g_ChocoboBuffers[0].bg.y2 = g_ChocoboBuffers[0].bg.y3 = 232;
-    SetPolyF4(&g_ChocoboBuffers[0].bg);
-    SetSemiTrans(&g_ChocoboBuffers[0].bg, 1);
-    g_ChocoboBuffers[1].bg = g_ChocoboBuffers[0].bg;
+    g_ChocoboBuffers[0].tint.x0 = g_ChocoboBuffers[0].tint.x2 = g_ChocoboBuffers[0].tint.y0 = g_ChocoboBuffers[0].tint.y1 = 0;
+    g_ChocoboBuffers[0].tint.x1 = g_ChocoboBuffers[0].tint.x3 = 320;
+    g_ChocoboBuffers[0].tint.y2 = g_ChocoboBuffers[0].tint.y3 = 232;
+    SetPolyF4(&g_ChocoboBuffers[0].tint);
+    SetSemiTrans(&g_ChocoboBuffers[0].tint, 1);
+    g_ChocoboBuffers[1].tint = g_ChocoboBuffers[0].tint;
 
-    g_ChocoboBuffers[0].gauge = g_ChocoboGaugeTemplateA;
-    SetPolyFT4(&g_ChocoboBuffers[0].gauge);
-    SetSemiTrans(&g_ChocoboBuffers[0].gauge, 1);
-    g_ChocoboBuffers[0].gauge.clut = GetClut(576, 128);
-    g_ChocoboBuffers[0].gauge.tpage = GetTPage(0, 0, 384, 0);
-    g_ChocoboBuffers[1].gauge = g_ChocoboBuffers[0].gauge;
+    g_ChocoboBuffers[0].courseMap = g_ChocoboCourseMapTemplate;
+    SetPolyFT4(&g_ChocoboBuffers[0].courseMap);
+    SetSemiTrans(&g_ChocoboBuffers[0].courseMap, 1);
+    g_ChocoboBuffers[0].courseMap.clut = GetClut(576, 128);
+    g_ChocoboBuffers[0].courseMap.tpage = GetTPage(0, 0, 384, 0);
+    g_ChocoboBuffers[1].courseMap = g_ChocoboBuffers[0].courseMap;
 
-    g_ChocoboBuffers[0].gaugeFrame = g_ChocoboGaugeTemplateB;
+    g_ChocoboBuffers[0].gaugeFrame = g_ChocoboGaugeFrameTemplate;
     SetPolyFT4(&g_ChocoboBuffers[0].gaugeFrame);
     SetSemiTrans(&g_ChocoboBuffers[0].gaugeFrame, 1);
     g_ChocoboBuffers[0].gaugeFrame.clut = GetClut(576, 129);
@@ -156,7 +156,7 @@ void ChocoboInit(void) {
     g_ChocoboBuffers[0].gaugeFill.x1 = g_ChocoboBuffers[0].gaugeFill.x3 = 30;
     g_ChocoboBuffers[0].gaugeFill.y2 = g_ChocoboBuffers[0].gaugeFill.y3 = 209;
     g_ChocoboBuffers[1].gaugeFill = g_ChocoboBuffers[0].gaugeFill;
-    ChocoboInitModels(g_ChocoboModelTable.data, Savemap.memory_bank_3[7]);
-    ChocoboInitTrackProps();
+    ChocoboInitModels(g_ChocoboModelData, Savemap.memory_bank_3[7]);
+    ChocoboLoadRacerPalettes();
 }
 #endif

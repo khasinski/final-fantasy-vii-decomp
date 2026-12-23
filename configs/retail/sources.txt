@@ -130,14 +130,14 @@ src/retail/battle/battle_window.c
 src/retail/battle/battle_handicap_jp.c
 src/retail/battle/battle_window_jp.c
 src/retail/dschange/retail.c
-src/retail/chocobo/angle.c
 src/retail/ending/ending.c
 src/retail/itemmenu/itemmenu.c
-src/retail/chocobo/angle_jp.c
 src/retail/chocobo/bet.c
 src/retail/chocobo/bet_jp.c
 src/retail/chocobo/camera.c
 src/retail/chocobo/camera_jp.c
+src/retail/chocobo/hud.c
+src/retail/chocobo/hud_jp.c
 src/retail/chocobo/init_jp.c
 src/retail/chocobo/init_o0.c
 src/retail/chocobo/load_o0.c
@@ -153,8 +153,6 @@ src/retail/chocobo/packet_mode.c
 src/retail/chocobo/racer_jp.c
 src/retail/chocobo/track.c
 src/retail/chocobo/track_jp.c
-src/retail/chocobo/course.c
-src/retail/chocobo/course_jp.c
 src/retail/chocobo/models.c
 src/retail/chocobo/models_jp.c
 src/retail/chocobo/models_o0.c

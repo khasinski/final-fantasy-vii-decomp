@@ -61,6 +61,7 @@ enum ChocoboLba {
 };
 
 void ChocoboLoadTrackData(s32 course, s32 bg) {
+    s32 unused; // The builds without optimization keep its place in the stack frame.
     RECT textureRect;
     RECT backgroundRect;
 
