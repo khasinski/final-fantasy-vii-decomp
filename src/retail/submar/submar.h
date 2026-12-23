@@ -194,9 +194,12 @@ typedef struct {
 #endif
 } SubEnemy;
 
-#define SUB_TORPEDO_FREE 1
-#define SUB_TORPEDO_RUNS 2
-#define SUB_TORPEDO_BURSTS 4
+#define SUB_TORPEDO_FREE 0x01
+#define SUB_TORPEDO_RUNS 0x02
+#define SUB_TORPEDO_STRAIGHT 0x04 // it lost its target
+#define SUB_TORPEDO_GROUNDED 0x08 // it met the sea floor or a mine
+#define SUB_TORPEDO_SPENT 0x10
+#define SUB_TORPEDO_HIT 0x20
 
 typedef struct {
     /* 0x00 */ VECTOR pos;
@@ -216,7 +219,7 @@ typedef struct {
     /* 0x6C */ s32 maxSpeed;
     /* 0x70 */ s32 speed;
     /* 0x74 */ s32 life;
-    /* 0x78 */ s32 left; // frames until it is spent
+    /* 0x78 */ s32 hitDist; // nearer than this it hits the target
     /* 0x7C */ u32 flags;
     /* 0x80 */ s32 cell;
     /* 0x84 */ void* target; // a SubEnemy or the SubPlayer, which start alike
@@ -271,7 +274,7 @@ typedef struct {
     /* 0x10 */ s32 mode;
     /* 0x14 */ s32 fixed;
     /* 0x18 */ s32 tubeSide;
-    /* 0x1C */ s32 tubeAhead;
+    /* 0x1C */ s32 tubeUp;
     /* 0x20 */ s32 sonarRange;
     /* 0x24 */ s32 sonarWidth;
     /* 0x28 */ s32 sonarSpeed;
@@ -402,7 +405,7 @@ extern SubModel g_SubModels[4];
 extern SubPlayer g_SubPlayer;
 extern s32 g_SubShots; // all torpedoes that the player fired
 extern s32 g_SubTubeSide;
-extern s32 g_SubTubeAhead;
+extern s32 g_SubTubeUp;
 extern s32 g_SubTrailTime;
 extern s32 g_SubSonarOn;
 extern s32 g_SubSonarRange;
@@ -475,6 +478,7 @@ void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
+void SubStepCamera(void);
 void SubTrimOt(void);
 void SubDrawFloor(void);
 void SubUpdateFloor(void);
@@ -484,6 +488,8 @@ void SubUpdateLock(void);
 void SubDrawDepthLines(void);
 void SubDrawPlayerDepth(void);
 void SubAimTorpedoes(void);
+void SubUpdateTorpedoes(void);
+void SubFireTorpedo(void);
 void SubSteerTorpedo(SubTorpedo* torpedo);
 void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);

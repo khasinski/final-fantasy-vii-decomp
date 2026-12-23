@@ -49,6 +49,10 @@
 #define gte_stmac(v)                                                                               \
     __asm__ volatile("swc2 $25,%0; swc2 $26,%1; swc2 $27,%2"                                       \
                      : "=m"((v)->vx), "=m"((v)->vy), "=m"((v)->vz))
+#define gte_ldsv(v)                                                                                \
+    __asm__ volatile("lhu $12,0(%0); lhu $13,2(%0); lhu $14,4(%0);"                                \
+                     "mtc2 $12,$9; mtc2 $13,$10; mtc2 $14,$11"                                     \
+                     : : "r"(v) : "$12", "$13", "$14")
 #define gte_ldflat(v) __asm__ volatile("lwc2 $9,0(%0); mtc2 $0,$10; lwc2 $11,8(%0)" : : "r"(v))
 
 #define gte_gpf0_b() __asm__ volatile(".word 0x4B90003D")
