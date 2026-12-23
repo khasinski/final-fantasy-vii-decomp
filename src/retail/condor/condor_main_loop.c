@@ -84,7 +84,7 @@ void CondorMainLoop(void) {
     }
 
     DrawSync(0);
-    VSync(0);
+    SetDispMask(0);
 
     save->allyCount = g_CondorAllyCount;
     save->enemyCount = g_CondorEnemyCount;

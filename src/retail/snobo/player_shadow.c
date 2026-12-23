@@ -73,7 +73,7 @@ void SnoboDrawPlayerShadow(SnoboShadowWork* work) {
     }
 
     mat = &work->mat;
-    RotMatrixZYX(&g_SnoboPlayer.rot, mat);
+    RotMatrixYXZ(&g_SnoboPlayer.rot, mat);
     sc = &g_SnoboSinCosTable[g_SnoboPlayer.shadowYaw & 0xFFF];
     sinVal = sc->sin;
     cosVal = sc->cos;

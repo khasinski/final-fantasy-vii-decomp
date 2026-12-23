@@ -102,7 +102,7 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
     for (i = 0; i < 14; i++) {
         for (j = 0; j < 21; j++) {
             SetSprt16(sp);
-            SetShadeTex(sp, 0);
+            SetSemiTrans(sp, 0);
             sp->clut = GetClut(0, 0x1F0);
             sp->u0 = 0;
             sp->v0 = 0;
@@ -120,7 +120,7 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
             for (j = 0; j < 52; j++, tri++) {
                 POLY_G3* p = &tri->poly[bufIdx];
                 SetPolyG3(p);
-                SetShadeTex(p, 0);
+                SetSemiTrans(p, 0);
             }
             unit->flags = 0;
             unit++;
@@ -132,7 +132,7 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
         for (j = 0; j < 52; j++, tri++) {
             POLY_GT3* p = &tri->poly[bufIdx];
             SetPolyGT3(p);
-            SetShadeTex(p, 1);
+            SetSemiTrans(p, 1);
             p->u2 = 0x20;
             p->u1 = 0x20;
             p->u0 = 0x20;
@@ -147,7 +147,7 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
     sp = buf->sprites;
     for (j = 0; j < 300; j++) {
         SetSprt16(sp);
-        SetSemiTrans(sp, 1);
+        SetShadeTex(sp, 1);
         sp->r0 = 0xFF;
         sp->g0 = 0xFF;
         sp->b0 = 0xFF;
@@ -161,8 +161,8 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
             exp->step = 0xFF;
             exp->timer = 0;
             SetPolyFT4(p);
-            SetSemiTrans(p, 0);
             SetShadeTex(p, 0);
+            SetSemiTrans(p, 0);
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;
@@ -181,8 +181,8 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
 
         p = &buf->cursorPoly;
         SetPolyFT4(p);
-        SetSemiTrans(p, 0);
-        SetShadeTex(p, 1);
+        SetShadeTex(p, 0);
+        SetSemiTrans(p, 1);
         buf->cursorPoly.r0 = 0x80;
         buf->cursorPoly.g0 = 0x80;
         buf->cursorPoly.b0 = 0x80;
@@ -202,8 +202,8 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
         CondorShadow* sh = &buf->shadow;
         POLY_F4* shPoly = &sh->poly[bufIdx];
         SetPolyF4(shPoly);
-        SetSemiTrans(shPoly, 0);
-        SetShadeTex(shPoly, 1);
+        SetShadeTex(shPoly, 0);
+        SetSemiTrans(shPoly, 1);
         shPoly->r0 = 0x40;
         shPoly->g0 = 0x40;
         shPoly->b0 = 0x40;
@@ -230,8 +230,8 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
     }
 
     SetLineF2(&buf->lineF2);
-    SetSemiTrans(&buf->lineF2, 0);
-    SetShadeTex(&buf->lineF2, 1);
+    SetShadeTex(&buf->lineF2, 0);
+    SetSemiTrans(&buf->lineF2, 1);
     buf->lineF2.r0 = 0;
     buf->lineF2.g0 = 0;
     buf->lineF2.b0 = 0;
@@ -242,8 +242,8 @@ void CondorInitBufPrims(CondorFrameBuf* buf, u16 tpage, u16 clut, s16 bufIdx) {
 
     for (j = 0; j < 4; j++) {
         SetPolyF3(&buf->debugPolys[j]);
-        SetSemiTrans(&buf->debugPolys[j], 0);
-        SetShadeTex(&buf->debugPolys[j], 1);
+        SetShadeTex(&buf->debugPolys[j], 0);
+        SetSemiTrans(&buf->debugPolys[j], 1);
         switch (j) {
             case 0:
                 buf->debugPolys[0].r0 = 0xC0;

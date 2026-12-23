@@ -58,7 +58,7 @@ void CondorRunFrame(s16 input) {
         DrawSync(0);
         g_CondorSoundCmd[0] = 0xF0;
         CondorSubmitSound();
-        VSync(0);
+        SetDispMask(0);
         while (CondorCheckOverlayBusy() != 0) {
             CondorStepOverlay(0);
         }
@@ -87,7 +87,7 @@ void CondorRunFrame(s16 input) {
         DrawSync(0);
         g_CondorSoundCmd[0] = 0xF0;
         CondorSubmitSound();
-        VSync(0);
+        SetDispMask(0);
         if (g_CondorMode == 1) {
             g_CondorMode = 0;
         } else {
@@ -119,7 +119,7 @@ void CondorRunFrame(s16 input) {
         DrawSync(0);
         g_CondorSoundCmd[0] = 0xF0;
         CondorSubmitSound();
-        VSync(0);
+        SetDispMask(0);
         unit = g_CondorUnits;
         dst = g_CondorSavedUnits;
         for (i = 0; i < 20; i++, unit++) {
