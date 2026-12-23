@@ -1,0 +1,43 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "phoenix.h"
+
+#define FEATHERS 20
+
+extern u8 g_MagicFeatherTaken[FEATHERS];
+extern s32 g_MagicFeather;
+
+void MagicDrawFeather(void);
+
+// One a frame, every time in another direction until all are taken.
+void MagicAddFeathers(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicSpriteEffect* feather;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        if (effect->frame == 0) {
+            for (i = 0; i < FEATHERS; i++) {
+                g_MagicFeatherTaken[i] = 0;
+            }
+        }
+        feather = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFeather)];
+        g_MagicFeather = rand() % FEATHERS;
+        while (g_MagicFeatherTaken[g_MagicFeather]) {
+            g_MagicFeather = (g_MagicFeather + 1) % FEATHERS;
+        }
+        g_MagicFeatherTaken[g_MagicFeather] = 1;
+        g_MagicFeather = g_MagicFeather * 0x1000 / FEATHERS + rand() % 153;
+        feather->pos.vx = rsin(g_MagicFeather) * 1500 >> 12;
+        feather->pos.vy = -500;
+        feather->pos.vz = rcos(g_MagicFeather) * 1500 >> 12;
+        feather->velocity.vx = 0;
+        feather->velocity.vz = 0;
+        feather->velocity.vy = g_MagicFeather;
+        feather->scale = rand() % 250 + 50;
+        feather->spin = rand() % 16 + 16;
+        effect->frame++;
+        if (effect->frame >= 20) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
