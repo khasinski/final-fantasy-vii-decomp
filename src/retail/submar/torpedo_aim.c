@@ -6,7 +6,6 @@
 void SubAimTorpedoes(void) {
     SubTorpedo* torpedo;
     AimWork* work;
-    VECTOR* axis;
     s32 x;
     s32 yz;
 
@@ -25,18 +24,15 @@ void SubAimTorpedoes(void) {
         gte_ctc2(yz, 2);
         yz = work->dir.vz;
         gte_ctc2(yz, 4);
-        axis = &g_SubUp;
-        gte_ldlvl3(axis);
+        gte_ldlvl3(&g_SubUp);
         gte_op12();
         gte_stmac(&work->side);
         if (SubNormalize(&work->side) == 0) {
-            axis = &g_SubAxisZ;
-            gte_ldlvl3(axis);
+            gte_ldlvl3(&g_SubAxisZ);
             gte_op12();
             gte_stmac(&work->side);
             if (SubNormalize(&work->side) == 0) {
-                axis = &g_SubAxisX;
-                gte_ldlvl3(axis);
+                gte_ldlvl3(&g_SubAxisX);
                 gte_op12();
                 gte_stmac(&work->side);
                 SubNormalize(&work->side);

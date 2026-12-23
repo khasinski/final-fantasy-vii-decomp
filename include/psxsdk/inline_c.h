@@ -256,53 +256,53 @@
 	: "r"( r0 ), "r"( r1 ), "r"( r2 )			\
 	: "$12", "$13", "$14" )
 
-#define gte_ldv1( r0 ) __asm__ volatile (	\
-	"lwc2	$2, 0( %0 );"	\
-	"lwc2	$3, 4( %0 )"	\
-	:	\
+#define gte_ldv1( r0 ) __asm__ volatile (			\
+	"lwc2	$2, 0( %0 );"					\
+	"lwc2	$3, 4( %0 )"					\
+	:							\
 	: "r"( r0 ) )
 
-#define gte_ldv2( r0 ) __asm__ volatile (	\
-	"lwc2	$4, 0( %0 );"	\
-	"lwc2	$5, 4( %0 )"	\
-	:	\
+#define gte_ldv2( r0 ) __asm__ volatile (			\
+	"lwc2	$4, 0( %0 );"					\
+	"lwc2	$5, 4( %0 )"					\
+	:							\
 	: "r"( r0 ) )
 
-#define gte_ldlvl( r0 ) __asm__ volatile (	\
-	"lwc2	$9, 0( %0 );"	\
-	"lwc2	$10, 4( %0 );"	\
-	"lwc2	$11, 8( %0 )"	\
-	:	\
+#define gte_ldlvl( r0 ) __asm__ volatile (			\
+	"lwc2	$9, 0( %0 );"					\
+	"lwc2	$10, 4( %0 );"					\
+	"lwc2	$11, 8( %0 )"					\
+	:							\
 	: "r"( r0 ) )
 
-#define gte_ldsv( r0 ) __asm__ volatile (	\
-	"lhu	$12, 0( %0 );"	\
-	"lhu	$13, 2( %0 );"	\
-	"lhu	$14, 4( %0 );"	\
-	"mtc2	$12, $9;"	\
-	"mtc2	$13, $10;"	\
-	"mtc2	$14, $11"	\
-	:	\
-	: "r"( r0 )	\
+#define gte_ldsv( r0 ) __asm__ volatile (			\
+	"lhu	$12, 0( %0 );"					\
+	"lhu	$13, 2( %0 );"					\
+	"lhu	$14, 4( %0 );"					\
+	"mtc2	$12, $9;"					\
+	"mtc2	$13, $10;"					\
+	"mtc2	$14, $11"					\
+	:							\
+	: "r"( r0 )						\
 	: "$12", "$13", "$14" )
 
-#define gte_ldlzc( r0 ) __asm__ volatile (	\
-	"mtc2	%0, $30"	\
-	:	\
+#define gte_ldlzc( r0 ) __asm__ volatile (			\
+	"mtc2	%0, $30"					\
+	:							\
 	: "r"( r0 ) )
 
-#define gte_ldbkdir( r0, r1, r2 ) __asm__ volatile (	\
-	"ctc2	%0, $13;"	\
-	"ctc2	%1, $14;"	\
-	"ctc2	%2, $15"	\
-	:	\
+#define gte_ldbkdir( r0, r1, r2 ) __asm__ volatile (		\
+	"ctc2	%0, $13;"					\
+	"ctc2	%1, $14;"					\
+	"ctc2	%2, $15"					\
+	:							\
 	: "r"( r0 ), "r"( r1 ), "r"( r2 ) )
 
-#define gte_ldfcdir( r0, r1, r2 ) __asm__ volatile (	\
-	"ctc2	%0, $21;"	\
-	"ctc2	%1, $22;"	\
-	"ctc2	%2, $23"	\
-	:	\
+#define gte_ldfcdir( r0, r1, r2 ) __asm__ volatile (		\
+	"ctc2	%0, $21;"					\
+	"ctc2	%1, $22;"					\
+	"ctc2	%2, $23"					\
+	:							\
 	: "r"( r0 ), "r"( r1 ), "r"( r2 ) )
 
 /*
@@ -354,29 +354,25 @@
 	"nop;"							\
 	".word 0x4BA0003E" )
 
-#define gte_llv0() __asm__ volatile (	\
-	"nop;"	\
-	"nop;"	\
-	".word 0x4A4A6012"	\
- )
+#define gte_llv0() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4A4A6012" )
 
-#define gte_sqr0() __asm__ volatile (	\
-	"nop;"	\
-	"nop;"	\
-	".word 0x4AA00428"	\
- )
+#define gte_sqr0() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4AA00428" )
 
-#define gte_op12() __asm__ volatile (	\
-	"nop;"	\
-	"nop;"	\
-	".word 0x4B78000C"	\
- )
+#define gte_op12() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4B78000C" )
 
-#define gte_gpf12() __asm__ volatile (	\
-	"nop;"	\
-	"nop;"	\
-	".word 0x4B98003D"	\
- )
+#define gte_gpf12() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4B98003D" )
 
 /* The same commands without the two nops that wait for the registers */
 
@@ -420,12 +416,12 @@
 	: "r"( r0 )						\
 	: "memory" )
 
-#define gte_stsxy3_f3( r0 ) __asm__ volatile (	\
-	"swc2	$12, 8( %0 );"	\
-	"swc2	$13, 12( %0 );"	\
-	"swc2	$14, 16( %0 )"	\
-	:	\
-	: "r"( r0 )	\
+#define gte_stsxy3_f3( r0 ) __asm__ volatile (			\
+	"swc2	$12, 8( %0 );"					\
+	"swc2	$13, 12( %0 );"					\
+	"swc2	$14, 16( %0 )"					\
+	:							\
+	: "r"( r0 )						\
 	: "memory" )
 
 #define gte_stsxy2( r0 ) __asm__ volatile (			\
