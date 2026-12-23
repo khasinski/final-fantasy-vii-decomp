@@ -17251,6 +17251,91 @@
           "g_MagicPath": "0x801b4438",
           "g_MagicTarget": "0x801b440c"
         }
+      },
+      "deadsef_draw": {
+        "size": 460,
+        "addresses": {
+          ".text": "0x801b2c30",
+          "MagicAddShardPrims": "0x801b0060",
+          "MagicMoveShards": "0x801b2908",
+          "g_MagicActorDesc": "0x801b433c",
+          "g_MagicActorMatrix": "0x801b431c",
+          "g_MagicActorView": "0x801b434c",
+          "g_MagicLight": "0x801b444c",
+          "g_MagicShardFade": "0x801cbfb4",
+          "g_MagicShardPos": "0x801c73d4",
+          "g_MagicShards": "0x801b4454"
+        }
+      },
+      "deadsef_fall": {
+        "size": 808,
+        "addresses": {
+          ".text": "0x801b2908",
+          "g_MagicActorPos": "0x801b4444",
+          "g_MagicFallWork": "0x801b4318",
+          "g_MagicShardFade": "0x801cbfb4",
+          "g_MagicShardPos": "0x801c73d4",
+          "g_MagicShardStart": "0x801cd2ac",
+          "g_MagicShards": "0x801b4454"
+        }
+      },
+      "deadsef_flash": {
+        "size": 936,
+        "addresses": {
+          ".text": "0x801b3274",
+          "MagicEaseCamera": "0x801b0e20",
+          "g_MagicActorPos": "0x801b4444",
+          "g_MagicFlashDesc": "0x801b43cc",
+          "g_MagicFlashTimer": "0x801b43dc"
+        }
+      },
+      "deadsef_flicker": {
+        "size": 256,
+        "addresses": {
+          ".text": "0x801b2dfc",
+          "g_MagicFlickerFrames": "0x801b4350"
+        }
+      },
+      "deadsef_rays": {
+        "size": 888,
+        "addresses": {
+          ".text": "0x801b2efc",
+          "g_MagicLight": "0x801b444c",
+          "g_MagicRayAngle": "0x801b4440",
+          "g_MagicRayDesc": "0x801b4374",
+          "g_MagicRayScale": "0x801b43a4",
+          "g_MagicRayTimer": "0x801b43c8",
+          "g_MagicRayView": "0x801b4384",
+          "g_MagicRayWork": "0x801b43c4"
+        }
+      },
+      "deadsef_sequence": {
+        "size": 828,
+        "addresses": {
+          ".text": "0x801b361c",
+          "MagicAddFlashes": "0x801b338c",
+          "MagicAddRays": "0x801b3108",
+          "MagicDrawShards": "0x801b2c30",
+          "MagicDrawWhite": "0x801b3568",
+          "MagicSpawnCamera": "0x801b1f6c",
+          "MagicSplitActor": "0x801b2748",
+          "MagicUpdateFlicker": "0x801b2dfc",
+          "g_MagicActorPos": "0x801b4444",
+          "g_MagicCameraScript": "0x801b42dc",
+          "g_MagicCameraView": "0x801b42b8",
+          "g_MagicLight": "0x801b444c"
+        }
+      },
+      "deadsef_split": {
+        "size": 2360,
+        "addresses": {
+          ".text": "0x801b1fd0",
+          "g_MagicShardFade": "0x801cbfb4",
+          "g_MagicShardPos": "0x801c73d4",
+          "g_MagicShardStart": "0x801cd2ac",
+          "g_MagicShards": "0x801b4454",
+          "g_MagicSplitWork": "0x801b4314"
+        }
       }
     },
     "magic_death": {
