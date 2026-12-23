@@ -30,29 +30,29 @@ void ChocoboEditFieldVariables(void) {
                     (i / EDITOR_ROWS) * 32, (i & 15) * 12 + 16, Savemap.memory_bank_3[i], 4, 7);
             }
         }
-        g_ChocoboPad = InputReadPadsRaw();
-        if (g_ChocoboPad != g_ChocoboTrackHolder.previousButtons) {
-            if (g_ChocoboPad & PAD_LEFT) {
+        g_ChocoboPadState.pressed = InputReadPadsRaw();
+        if (g_ChocoboPadState.pressed != g_ChocoboTrackHolder.previousButtons) {
+            if (g_ChocoboPadState.pressed & PAD_LEFT) {
                 if (--selected < 0) {
                     selected = EDITOR_COUNT - 1;
                 }
             }
-            if (g_ChocoboPad & PAD_RIGHT) {
+            if (g_ChocoboPadState.pressed & PAD_RIGHT) {
                 if (++selected >= EDITOR_COUNT) {
                     selected = 0;
                 }
             }
-            if (g_ChocoboPad & PAD_CIRCLE) {
+            if (g_ChocoboPadState.pressed & PAD_CIRCLE) {
                 Savemap.memory_bank_3[selected]++;
             }
-            if (g_ChocoboPad & PAD_CROSS) {
+            if (g_ChocoboPadState.pressed & PAD_CROSS) {
                 Savemap.memory_bank_3[selected]--;
             }
-            if (g_ChocoboPad & PAD_SELECT) {
+            if (g_ChocoboPadState.pressed & PAD_SELECT) {
                 return;
             }
         }
-        g_ChocoboTrackHolder.previousButtons = g_ChocoboPad;
+        g_ChocoboTrackHolder.previousButtons = g_ChocoboPadState.pressed;
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, GetTPage(0, 1, 960, 256), &rect);
         DrawOTag(g_ChocoboCurBuf->ot);
