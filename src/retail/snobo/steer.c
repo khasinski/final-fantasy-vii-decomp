@@ -68,10 +68,10 @@ void SnowSteerRider(SnowRider* rider, s32 steer, SnowSteerWork* work) {
     work->rot.m[2][2] = cosVal;
     work->rot.m[2][0] = -sinVal;
 
-    ApplyMatrixLV(&work->rot, (VECTOR*)&rider->pad34, &work->outVel);
+    ApplyMatrixLV(&work->rot, (VECTOR*)&rider->velocityX, &work->outVel);
 
     absSteer = steer < 0 ? -steer : steer;
     speedSq = (0x4000 - ((speedSq * absSteer) >> 4)) >> 2;
-    rider->pad34 = (speedSq * work->outVel.vx) >> 12;
-    rider->pad3C = (speedSq * work->outVel.vz) >> 12;
+    rider->velocityX = (speedSq * work->outVel.vx) >> 12;
+    rider->velocityZ = (speedSq * work->outVel.vz) >> 12;
 }
