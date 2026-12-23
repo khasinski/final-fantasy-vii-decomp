@@ -26,10 +26,10 @@ SubModel g_SubModels[4] = {
 };
 
 #ifdef RETAIL_JP
-s32 g_SubSeaNear = 3; // nearer triangles of the sea are checked for an overflow
+s32 g_SubSeaMaxLevel = 3; // how often SubSeaSplit divides a triangle
 #endif
 u32 g_SubSeaLineColor = 0x001008;
-// The colours of the sea from the surface down to the ground, as BGR.
+// The colours of the sea floor from the surface down to the ground, as BGR.
 u32 g_SubSeaColors[17] = {
     0xFFFFFF, 0xF0F0F0, 0xE0E0E0, 0xD0D0D0, 0xC0C080, 0xC0B060, 0xC0A040, 0xC09020, 0xC08000,
 #ifdef RETAIL_JP

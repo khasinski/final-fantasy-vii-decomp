@@ -83,7 +83,7 @@ extern u8 g_SubTrailPrims[2][5940];
         prim[7] = color;                                                                           \
         prim[8] = xy1;                                                                             \
         entry = &work->ot[work->z];                                                                \
-        prim[0] = SUB_ADDR(*entry) | 0x08000000;                                                   \
+        prim[0] = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G4);                                                   \
         *entry = SUB_ADDR(prim);                                                                   \
         prim += 9;                                                                                 \
         work->prim = (u8*)prim;                                                                    \
@@ -97,7 +97,7 @@ void SubDrawTrails(void) {
     u32* to;
     u32 i;
 
-    work->code = 0x3A000000;
+    work->code = SUB_CODE_POLY_G4;
     work->prim = g_SubTrailPrims[g_SubBuffer];
     work->ot = g_SubOt[g_SubBuffer];
     // Both loops copy one word more than the tables have.

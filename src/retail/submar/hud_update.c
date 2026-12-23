@@ -2,20 +2,21 @@
 
 #include "submar.h"
 
-#define SUB_ANGLE_STEP 16
+// Angles for one line of the picture.
+#define SUB_YAW_SCALE 16
 #ifdef RETAIL_JP
-#define SUB_PITCH_STEP 32
+#define SUB_PITCH_SCALE 32
 #else
-#define SUB_PITCH_STEP 16
+#define SUB_PITCH_SCALE 16
 #endif
 #define SUB_COMPASS_WIDTH 125
-#define SUB_HP_MAX 0x4000
 
 // Sets the number of a digit in the row of digits of a scale.
 #define SET_DIGIT(sprite, digit)                                                                   \
     digit = digit * 4 + 0xC8;                                                                      \
     (sprite).u0 = digit
 
+// The colour of a sprite with its command: 0x64, or 0x66 for a half transparent one.
 #define SPRITE_CODE(sprite) (*(u32*)&(sprite).r0)
 
 // Counts a frame counter up, from the end back to the first frame.
@@ -100,7 +101,7 @@ void SubUpdateHud(void) {
     }
     {
         u = (g_SubPlayer.rot.vy + 0xC00) & 0xFFF;
-        u /= SUB_ANGLE_STEP;
+        u /= SUB_YAW_SCALE;
         u = (u + 0xCB) & 0xFF;
         value = 256 - u;
         if (value >= SUB_COMPASS_WIDTH) {
@@ -128,7 +129,7 @@ void SubUpdateHud(void) {
         if (angle == 0) {
             n = 0x64606060;
         }
-        angle /= SUB_PITCH_STEP;
+        angle /= SUB_PITCH_SCALE;
         SPRITE_CODE(g_SubPitchGauge[0]) = n;
         SPRITE_CODE(g_SubPitchGauge[3]) = u;
         g_SubPitchGauge[3].y0 = -48 - angle;
@@ -140,12 +141,12 @@ void SubUpdateHud(void) {
         if (n < 0) {
             n = 0;
         }
-        value = n * 127 / SUB_HP_MAX;
+        value = n * 127 / SUB_PLAYER_HP;
         if (value == 0 && n > 0) {
             value = 1;
         }
         g_SubHullBar.bar.x3 = g_SubHullBar.bar.x1 = value - 63;
-        value = n * 255 / SUB_HP_MAX;
+        value = n * 255 / SUB_PLAYER_HP;
         value = (value << 8) | (255 - value);
         *(u32*)&g_SubHullBar.bar.r1 = value;
         *(u32*)&g_SubHullBar.bar.r3 = value;

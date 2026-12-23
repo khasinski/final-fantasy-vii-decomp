@@ -1,36 +1,86 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-#include "submar.h"
-#include "gte.h"
+#include "aim.h"
 
-#define SUB_LOCK_TIME 45
+// Turns the enemies to the next point of their way.
+void SubAimEnemies(void) {
+    SubEnemy* enemy;
+    AimWork* work;
+    s32 x;
+    s32 yz;
+
+    work = AIM_WORK;
+    enemy = g_SubEnemies;
+    do {
+        if (enemy->flags & SUB_ENEMY_PRESENT) {
+            work->dir.vx = (enemy->waypoint->x - enemy->pos.vx) >> 12;
+            work->dir.vy = (enemy->waypoint->y - enemy->pos.vy) >> 12;
+            work->dir.vz = (enemy->waypoint->z - enemy->pos.vz) >> 12;
+            SubNormalize(&work->dir);
+
+            // The outer product of the direction and the first axis that is not parallel to it.
+            x = work->dir.vx;
+            yz = work->dir.vy;
+            gte_ctc2(x, 0);
+            gte_ctc2(yz, 2);
+            yz = work->dir.vz;
+            gte_ctc2(yz, 4);
+            gte_ldlvl3(&g_SubUp);
+            gte_op0();
+            gte_stmac(&work->side);
+            if (SubNormalize(&work->side) == 0) {
+                gte_ldlvl3(&g_SubAxisZ);
+                gte_op0();
+                gte_stmac(&work->side);
+                if (SubNormalize(&work->side) == 0) {
+                    gte_ldlvl3(&g_SubAxisX);
+                    gte_op0();
+                    gte_stmac(&work->side);
+                    SubNormalize(&work->side);
+                }
+            }
+
+            gte_ldflat(&work->dir);
+            gte_sqr0();
+            enemy->targetRot.vx = -SubAtan2(work->dir.vy, SubLengthXZ());
+            enemy->targetRot.vy = -SubAtan2(work->side.vz, work->side.vx);
+            enemy->targetRot.vz = 0;
+        }
+        enemy++;
+    } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
+}
+
+#include "vector.inc"
+
 #define SUB_FOUND_TIME 60
+#define SUB_FIRE_RANGE 512
+#define SUB_ENEMY_TUBE_TIME 96
 
 // Brings an angle that is less than a circle too far into the range from -0x800 to 0x800.
 #define SUB_WRAP_ANGLE(angle)                                                                      \
-if ((angle) > 0x800) {                                                                         \
-(angle) -= 0x1000;                                                                         \
-}                                                                                              \
-if ((angle) < -0x800) {                                                                        \
-(angle) += 0x1000;                                                                         \
-}
+    if ((angle) > 0x800) {                                                                         \
+        (angle) -= 0x1000;                                                                         \
+    }                                                                                              \
+    if ((angle) < -0x800) {                                                                        \
+        (angle) += 0x1000;                                                                         \
+    }
 
-// Makes the number of a column and of a row of the map from a place, or that of the nearest ones.
+// SubCellAt in two steps, as the original counts the column and the row in the variables of the place.
 #define SUB_TO_CELL(x, z)                                                                          \
-(x) = ((x) + 0x800) / SUB_CELL_SIZE;                                                           \
-if ((x) < 0) {                                                                                 \
-(x) = 0;                                                                                   \
-}                                                                                              \
-if ((x) > SUB_MAP_SIDE - 1) {                                                                  \
-(x) = SUB_MAP_SIDE - 1;                                                                    \
-}                                                                                              \
-(z) = (0x800 - (z)) / SUB_CELL_SIZE;                                                           \
-if ((z) < 0) {                                                                                 \
-(z) = 0;                                                                                   \
-}                                                                                              \
-if ((z) > SUB_MAP_SIDE - 1) {                                                                  \
-(z) = SUB_MAP_SIDE - 1;                                                                    \
-}
+    (x) = ((x) + SUB_SEA_HALF) / SUB_CELL_SIZE;                                                    \
+    if ((x) < 0) {                                                                                 \
+        (x) = 0;                                                                                   \
+    }                                                                                              \
+    if ((x) > SUB_MAP_SIDE - 1) {                                                                  \
+        (x) = SUB_MAP_SIDE - 1;                                                                    \
+    }                                                                                              \
+    (z) = (SUB_SEA_HALF - (z)) / SUB_CELL_SIZE;                                                    \
+    if ((z) < 0) {                                                                                 \
+        (z) = 0;                                                                                   \
+    }                                                                                              \
+    if ((z) > SUB_MAP_SIDE - 1) {                                                                  \
+        (z) = SUB_MAP_SIDE - 1;                                                                    \
+    }
 
 // Turns, moves and sinks the enemies, looks where they are from the player, and lets them fire.
 void SubUpdateEnemies(void) {
@@ -102,7 +152,7 @@ void SubUpdateEnemies(void) {
             z = enemy->pos.vz + ((enemy->dir.vz * speed) >> 12);
             y = enemy->pos.vy + ((enemy->dir.vy * speed) >> 12);
 #endif
-            if ((u32)(x + 0x800000) > 0x1000000 || (u32)y > 0x400000 || (u32)(z + 0x800000) > 0x1000000) {
+            if (SUB_IS_BEYOND(x) || (u32)y > SUB_SEA_DEPTH << 12 || SUB_IS_BEYOND(z)) {
                 enemy->flags = (enemy->flags & ~SUB_ENEMY_ALIVE) | SUB_ENEMY_STOPPED;
                 continue;
             }
@@ -126,8 +176,8 @@ void SubUpdateEnemies(void) {
             speed += more;
             enemy->speed = speed;
         } else if (enemy->flags & SUB_ENEMY_SINKING) {
-            if (enemy->pos.vy < g_SubMapCells[(0x800 - (enemy->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE +
-                                              ((enemy->pos.vx >> 12) + 0x800) / SUB_CELL_SIZE]
+            if (enemy->pos.vy < g_SubMapCells[(SUB_SEA_HALF - (enemy->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE +
+                                              ((enemy->pos.vx >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE]
                                         .floorY << 12) {
                 enemy->pos.vy += 0x800;
                 if (enemy->rot.vx > -0x300) {
@@ -268,7 +318,7 @@ void SubUpdateEnemies(void) {
                     if (enemy->tubes[i] == SUB_TUBE_READY) {
                         for (j = SUB_PLAYER_TORPEDOES; j < SUB_TORPEDOES; j++) {
                             if (g_SubTorpedoes[j].flags == SUB_TORPEDO_FREE) {
-                                if (enemy->dist < 512) {
+                                if (enemy->dist < SUB_FIRE_RANGE) {
                                     s32 xy;
                                     s32 z;
 
@@ -392,10 +442,53 @@ void SubUpdateEnemies(void) {
                         tube = (tube & 0xFFFF) | SUB_TUBE_LOADING;
                     }
                 } else if (!(tube & SUB_TUBE_READY)) {
-                    tube = SUB_TUBE_LOADING | 96;
+                    tube = SUB_TUBE_LOADING | SUB_ENEMY_TUBE_TIME;
                 }
                 enemy->tubes[i] = tube;
             }
         }
     } while (++enemy < &g_SubEnemies[SUB_ENEMIES]);
+}
+
+// Keeps the lock on an enemy as long as it is seen ahead, or goes on to the nearest one that is ready.
+void SubUpdateLock(void) {
+    SubEnemy* enemy;
+    SubEnemy* nearest;
+    s32 dist;
+
+    enemy = g_SubEnemies;
+    do {
+        if (enemy->lockState & SUB_LOCK_ON) {
+            if (!(enemy->flags & SUB_ENEMY_SEEN)) {
+                enemy->lockState = 0;
+                enemy->lockTimer = 0;
+                break;
+            }
+            if (enemy->flags & SUB_ENEMY_AHEAD) {
+                return;
+            }
+            enemy->lockState = SUB_LOCK_SEEN;
+            enemy->lockTimer = SUB_LOCK_TIME;
+            break;
+        }
+        enemy++;
+    } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
+
+    dist = 0x7FFFFFFF;
+    nearest = NULL;
+    enemy = g_SubEnemies;
+    do {
+        if ((enemy->flags & (SUB_ENEMY_SEEN | SUB_ENEMY_AHEAD)) == (SUB_ENEMY_SEEN | SUB_ENEMY_AHEAD) &&
+            (enemy->lockState & SUB_LOCK_READY)) {
+            if (enemy->dist < dist) {
+                dist = enemy->dist;
+                nearest = enemy;
+            }
+        }
+        enemy++;
+    } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
+    if (nearest != NULL) {
+        nearest->lockState = SUB_LOCK_ON;
+        nearest->lockTimer = SUB_LOCK_TIME;
+    }
 }

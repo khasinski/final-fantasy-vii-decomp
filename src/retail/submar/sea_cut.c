@@ -233,7 +233,7 @@ void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1) {
         *(u_long*)&poly->x1 = xy1;
         *(u_long*)&poly->x2 = xy2;
         entry = &SEA_WORK->ot[SEA_WORK->otz];
-        *(u_long*)poly = SUB_ADDR(*entry) | 0x06000000;
+        *(u_long*)poly = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
         *entry = SUB_ADDR(poly);
         poly++;
         SEA_WORK->poly = poly;
@@ -296,7 +296,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         *(u_long*)&poly->r0 = SEA_WORK->code | SUB_ADDR(SEA_WORK->edgeColor);
     }
     entry = &SEA_WORK->ot[SEA_WORK->otz];
-    *(u_long*)poly = SUB_ADDR(*entry) | 0x06000000;
+    *(u_long*)poly = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
     *entry = SUB_ADDR(poly);
     poly++;
     SEA_WORK->poly = poly;
@@ -349,7 +349,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         *(u_long*)&poly->r2 = color;
     }
     entry = &SEA_WORK->ot[SEA_WORK->otz];
-    *(u_long*)poly = SUB_ADDR(*entry) | 0x06000000;
+    *(u_long*)poly = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
     *entry = SUB_ADDR(poly);
     SEA_WORK->poly = poly + 1;
 }

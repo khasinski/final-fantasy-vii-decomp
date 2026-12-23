@@ -11,11 +11,9 @@ typedef struct {
 
 #define AIM_WORK ((AimWork*)0x1F800000)
 
-static s32 SubAtan2(s32 y, s32 x);
-static s32 SubNormalize(VECTOR* v);
-
 // The root of the squares that the GTE has for X and Z. In all versions the original has its three values in t4 to t6
-// from the first instruction to the last, as if the author had fixed the registers by hand.
+// from the first instruction to the last. It is no asm macro: the compiler made the division by 2 and filled the delay
+// slots with these registers, which it does not choose while lower ones are free.
 static inline s32 SubLengthXZ(void) {
     register s32 square __asm__("$12");
     register s32 shift __asm__("$13");

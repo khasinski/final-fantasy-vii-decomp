@@ -4,7 +4,9 @@
 #include "submar.h"
 #include "gte.h"
 
-// A corner of the net that shows the sea floor.
+// The sea floor is a net of lines, and the squares around the submarine are filled.
+
+// A corner of the net.
 typedef struct {
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
@@ -50,7 +52,7 @@ extern u32 g_SubSeaLineColor;
 extern POLY_G3 g_SubSeaPolys[2][1740];
 extern u8 g_SubSeaLines[2][0x18000];
 extern s32 g_SubSeaPolyCount;
-extern u32 g_SubSeaColors[17]; // from the crest of a wave to its foot
+extern u32 g_SubSeaColors[17]; // by the depth
 extern s32 g_SubSeaLineBytes;
 
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2);
@@ -61,7 +63,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1);
 // their variables, they decide about the registers.
 #define ADD_POLY(entry, poly)                                                                      \
     do {                                                                                           \
-        *(u_long*)(poly) = SUB_ADDR(*entry) | 0x06000000;                                          \
+        *(u_long*)(poly) = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);                                          \
         *entry = SUB_ADDR(poly);                                                                   \
         (poly)++;                                                                                  \
         work->poly = (poly);                                                                       \

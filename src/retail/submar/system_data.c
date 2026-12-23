@@ -3,12 +3,6 @@
 #include "submar.h"
 #include "retail_files.h"
 
-#define PAD_R2 0x0002
-#define PAD_R1 0x0008
-#define PAD_TRIANGLE 0x0010
-#define PAD_CROSS 0x0040
-#define PAD_SQUARE 0x0080
-
 // The files of the game. In the first release they lie in the folder of the field, and the discs in other languages
 // have their own textures.
 #ifdef RETAIL_JP
@@ -19,7 +13,7 @@
 #define SUB_LEVEL(number) LBA_MINI_INITDAT##number##_BIN, SIZE_MINI_INITDAT##number##_BIN
 #endif
 
-SubFile g_SubSoundFiles[2] = {SUB_FILE(ASERI2, SND), SUB_FILE(SENSUI, SND)};
+SubFile g_SubMusicFiles[2] = {SUB_FILE(ASERI2, SND), SUB_FILE(SENSUI, SND)};
 #if defined(RETAIL_JP)
 SubFile g_SubTextTim = SUB_FILE(SEN011, TIZ);
 SubFile g_SubGaugeTim = SUB_FILE(SEN003, TIZ);
@@ -36,7 +30,7 @@ SubFile g_SubGaugeTim = SUB_FILE(SEN003S, TIZ);
 SubFile g_SubTextTim = SUB_FILE(SEN013E, TIZ);
 SubFile g_SubGaugeTim = SUB_FILE(SEN003E, TIZ);
 #endif
-s32 g_SubLevelFiles[6 * 2] = {
+s32 g_SubLevelFiles[SUB_MISSIONS * 2] = {
     SUB_LEVEL(0), SUB_LEVEL(1), SUB_LEVEL(2), SUB_LEVEL(3), SUB_LEVEL(4), SUB_LEVEL(5),
 };
 
@@ -63,7 +57,7 @@ VECTOR g_SubAxisY = {0, -4096, 0};
 VECTOR g_SubAxisZ = {0, 0, -4096};
 
 u16 g_SubRepeatTimers[6] = {10, 10, 10, 10, 10};
-u16 g_SubRepeatButtons[6] = {PAD_TRIANGLE, PAD_CROSS, PAD_SQUARE, PAD_R1, PAD_R2}; // five are used
+u16 g_SubRepeatButtons[6] = {PADRup, PADRdown, PADRleft, PADR1, PADR2}; // five are used
 u16 g_SubPadHeld = 0;
 u16 g_SubPadLast = 0;
 u16 g_SubPadPressed = 0;
@@ -76,8 +70,7 @@ u16 g_SubPad2Repeated = 0;
 s16 g_SubWindowX[2] = {-8, 8};
 s16 g_SubWindowZ[2] = {-8, 8};
 
-SVECTOR g_SubLightPos = {0, 0, 0};
-SVECTOR g_SubLightDir = {0, 0, 0};
+SubLight g_SubLight = {{0, 0, 0}, {0, 0, 0}};
 CVECTOR g_SubLightColor = {255, 255, 255};
 s32 g_SubLightFar = 896;
 s32 g_SubLightMinCos = 1156;
