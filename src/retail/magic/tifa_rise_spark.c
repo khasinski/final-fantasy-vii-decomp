@@ -1,20 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C;
-    s16 velY;
-    s16 pad10;
-    s16 accelY;
-    s16 spriteScale;
-    s16 pad16[3];
-    s16 endFrame;
-    s16 delay;
-} TifaRiseSparkEffect;
-
 extern TifaRiseSparkEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicRiseSpark;
 

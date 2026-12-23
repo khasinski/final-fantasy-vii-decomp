@@ -1,3 +1,6 @@
+#ifndef MAGIC_ENERGY_H
+#define MAGIC_ENERGY_H
+
 #include "effect.h"
 
 typedef struct {
@@ -26,3 +29,5 @@ void MagicDrawBeam(void);
 void MagicDrawBeamHead(void);
 void MagicUpdateEnergy(void);
 void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
+
+#endif

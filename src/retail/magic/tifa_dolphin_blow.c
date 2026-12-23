@@ -17,22 +17,6 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    s16 accelY;
-    s16 scale;
-    s16 pad16;
-    s16 rotX;
-    s16 rotXVel;
-    s16 duration;
-    s16 fadeStart;
-} TifaBlowDolphin;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
     s16 scale;
     s16 scaleVel;
     s16 scaleY;
@@ -43,25 +27,11 @@ typedef struct {
     s16 pad1C[2];
 } TifaBlowRing;
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C;
-    s16 velY;
-    s16 pad10;
-    s16 accelY;
-    s16 scale;
-    s16 pad16[3];
-    s16 duration;
-    s16 delay;
-} TifaBlowPuff;
-
 typedef union {
     TifaBlowSequence sequence;
-    TifaBlowDolphin dolphin;
+    TifaRockEffect dolphin;
     TifaBlowRing ring;
-    TifaBlowPuff puff;
+    TifaRiseSparkEffect puff;
 } TifaBlowEffect;
 
 extern TifaBlowEffect g_BattleEffectSlots[];
@@ -156,8 +126,8 @@ void MagicTifaDolphinBlow(void) {
             spawned->puff.velY = -(speed + rand() % (speed >> 2));
             spawned->puff.accelY = accel + rand() % (accel >> 2);
             dist = rand() % 0x500 + 0x700;
-            spawned->puff.scale = (size * (dist << 3)) >> 12;
-            spawned->puff.duration = 10;
+            spawned->puff.spriteScale = (size * (dist << 3)) >> 12;
+            spawned->puff.endFrame = 10;
             spawned->puff.delay = rand() % 4;
         }
     }

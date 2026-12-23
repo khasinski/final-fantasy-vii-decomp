@@ -1,30 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 pad14;
-    s16 picture;
-    s16 length;
-    s16 phase;
-    s16 target;
-    s16 pad1E;
-} MagicEnergyEffect;
-
-extern MagicEnergyEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicBeamBasis;
-
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
-void MagicDrawBlast(void);
-void MagicDrawWhirl(void);
-void MagicDrawFlash(void);
-void MagicDrawBeam(void);
-void MagicDrawBeamHead(void);
-void MagicDrawDebris(void);
+#include "energy.h"
 
 void MagicUpdateEnergy(void) {
     MagicEnergyEffect* effect = CURRENT_EFFECT;
@@ -53,13 +28,13 @@ void MagicUpdateEnergy(void) {
         distance.vz = effect->velocity.vz - child->pos.vz;
         length = SquareRoot0(distance.vx * distance.vx + distance.vy * distance.vy + distance.vz * distance.vz);
         child->length = length * 0x1200 / 3000;
-        child->phase = 0;
+        child->unused1A = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeamHead)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
         child->length = length;
-        child->phase = 0;
+        child->unused1A = 0;
     }
     if (effect->frame >= 7 && effect->frame < 14) {
         for (i = 0; i < 2; i++) {
@@ -74,7 +49,7 @@ void MagicUpdateEnergy(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->velocity.vz;
-        child->picture = 0;
+        child->shape = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = -300;
@@ -85,7 +60,7 @@ void MagicUpdateEnergy(void) {
             child->pos.vz = effect->velocity.vz;
             child->pos.vy = 0;
             MagicRandomOffset(-250, 100, &child->velocity);
-            child->picture = rand() % 7;
+            child->shape = rand() % 7;
         }
         BattlePlaySoundAtActor(0x164, effect->target, AKAO_PAN_CENTER);
     }

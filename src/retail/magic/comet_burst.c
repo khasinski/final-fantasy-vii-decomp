@@ -6,26 +6,18 @@
 #define BURST_SCALE 0x2800
 #endif
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicBurstEffect;
-
-extern MagicBurstEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstFrameCount;
 
 void MagicDrawBurst(void) {
-    MagicBurstEffect* effect = CURRENT_EFFECT;
+    MagicCometEffect* effect = CURRENT_EFFECT;
 
     g_MagicBurst.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, BURST_SCALE, 0);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= g_MagicBurstFrameCount) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
     }
 }

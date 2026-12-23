@@ -1,20 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    u8 pad[12];
-} MagicSparkEffect;
-
-extern MagicSparkEffect g_BattleEffectSlots[];
+#include "comet.h"
 
 // A single flickering pixel thrown off by the comet.
 void MagicDrawSpark(void) {
-    MagicSparkEffect* effect = CURRENT_EFFECT;
+    MagicCometEffect* effect = CURRENT_EFFECT;
     TILE_1* tile = g_MagicPrimBuffer;
     s32 depthCue;
     s32 flag;
@@ -38,7 +28,7 @@ void MagicDrawSpark(void) {
             effect->pos.vz += effect->velocity.vz;
         }
         if (++effect->frame >= 8) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
     }
 }

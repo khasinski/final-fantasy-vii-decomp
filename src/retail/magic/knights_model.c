@@ -2,22 +2,13 @@
 #include "knights.h"
 
 typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    KnightModel* knight;
-    s16 pad18[4];
-} KnightModelEffect;
-
-typedef struct {
     SVECTOR rot;
     VECTOR scale;
     MATRIX body;
     MATRIX m;
 } KnightModelWork;
 
-extern KnightModelEffect g_BattleEffectSlots[];
+extern KnightEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicKnightRender;
 extern KnightModelWork* g_MagicKnightWork;
 
@@ -25,7 +16,7 @@ s32 BattleModelReadAnimStream(void* bones, s32 cursor, s32 count, s32* animData)
 void MagicDrawKnightSpark(void);
 
 void MagicDrawKnight(KnightModel* knight) {
-    KnightModelEffect* spark;
+    KnightEffect* spark;
     s32 i;
 
     switch (knight->aim) {

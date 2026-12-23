@@ -2,14 +2,6 @@
 
 #include "comet.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    u8 pad[12];
-} MagicCometEffect;
-
 // Scratchpad work area
 #define COMET_WORLD ((MATRIX*)0x1F800000)
 #define COMET_VIEW ((MATRIX*)0x1F800020)
@@ -17,7 +9,6 @@ typedef struct {
 #define COMET_LOCAL_POINT ((SVECTOR*)0x1F800060)
 #define COMET_WORLD_POINT ((VECTOR*)0x1F800068)
 
-extern MagicCometEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicCometCore;
 extern ModelRenderDesc g_MagicCometTail;
 extern SVECTOR g_MagicCometRotation;
@@ -85,7 +76,7 @@ void MagicDrawComet(void) {
         g_MagicCometRotation.vy += 0x100;
         g_MagicCometRotation.vz += 0x180;
         if (++effect->frame >= COMET_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
+            effect->state = EFFECT_DONE;
         }
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

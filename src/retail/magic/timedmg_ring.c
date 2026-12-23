@@ -1,21 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[6];
-} TimeDmgRingEffect;
-
-extern TimeDmgRingEffect g_BattleEffectSlots[];
 extern TimeDmgSpriteDesc g_MagicRingDesc;
 extern MATRIX g_MagicRingMat;
 
 // Sixteen sprites on a wavy ring that opens, turns about the target and flies apart.
 void MagicDrawClockRing(void) {
-    TimeDmgRingEffect* effect = CURRENT_EFFECT;
+    TimeDmgEffect* effect = CURRENT_EFFECT;
     SVECTOR* point = (SVECTOR*)0x1F800008;
     MATRIX* rotation = (MATRIX*)0x1F800010;
     DVECTOR* screen = (DVECTOR*)0x1F800030;

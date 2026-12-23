@@ -9,14 +9,6 @@
 #define VAHAMUT0_FILE_FLASH 9
 #define VAHAMUT0_FILE_BLAST 10
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR rotA;
-    SVECTOR rotB;
-    s16 pad14[6];
-} Vahamut0Sequence;
-
 extern MATRIX g_MagicPlace;
 extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicSummonPos;
@@ -64,8 +56,8 @@ void MagicTurnSpace(s32 frame) {
 
 // The whole summon, one act after another. Each file is asked for while the act before runs.
 void MagicUpdateSequence(void) {
-    Vahamut0Sequence* effect = (Vahamut0Sequence*)CURRENT_EFFECT;
-    Vahamut0Sequence* child;
+    Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
+    Vahamut0Clouds* child;
     LoadFileEvent* event;
     s32 frame;
     s32 i;
@@ -105,7 +97,7 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampReconfigure(15);
             }
             if (frame == 0) {
-                child = (Vahamut0Sequence*)NEW_PART(MagicDrawClouds);
+                child = (Vahamut0Clouds*)NEW_PART(MagicDrawClouds);
                 child->rotA.vx = child->rotA.vy = child->rotA.vz = 0;
                 child->rotB.vx = child->rotB.vy = child->rotB.vz = 0;
                 BattleEffectRegister(MagicDrawSkyModel);
@@ -249,7 +241,7 @@ void MagicUpdateSequence(void) {
 
 // Bahamut flies away in a curve, waits above the clouds for the shot and is seen once more.
 void MagicMoveSummon(void) {
-    Vahamut0Sequence* effect = (Vahamut0Sequence*)CURRENT_EFFECT;
+    Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
     EffectModelStartEvent* event;
     s32 frame;

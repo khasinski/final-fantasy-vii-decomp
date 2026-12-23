@@ -109,6 +109,38 @@ typedef struct {
     s16 pad1C[2];
 } TifaBlastEffect;
 
+// A rock of the meteor strike and the water of the dolphin blow.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 velX;
+    s16 velY;
+    s16 velZ;
+    s16 accelY;
+    s16 scale;
+    s16 pad16;
+    s16 rotX;
+    s16 rotXVel;
+    s16 duration;
+    s16 fadeStart;
+} TifaRockEffect;
+
+// A puff that shoots up from the ground.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C;
+    s16 velY;
+    s16 pad10;
+    s16 accelY;
+    s16 spriteScale;
+    s16 pad16[3];
+    s16 endFrame;
+    s16 delay;
+} TifaRiseSparkEffect;
+
 // A rock that is thrown up and falls.
 typedef struct {
     s16 startFrame;

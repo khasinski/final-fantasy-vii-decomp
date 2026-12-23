@@ -3,6 +3,15 @@
 
 #include "effect.h"
 
+// The slot of every part of the effect. The clock and the ripple only count frames.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR rot;
+    s16 pad14[6];
+} TimeDmgEffect;
+
 typedef struct {
     SpriteAnim* anim;
     CVECTOR color;
@@ -25,6 +34,7 @@ typedef struct {
     s16 h;
 } TimeDmgScreenCopy;
 
+extern TimeDmgEffect g_BattleEffectSlots[];
 extern s32 g_MagicCopySize;
 extern s32 g_MagicMargin;
 extern TimeDmgCell g_MagicCells[16][16];

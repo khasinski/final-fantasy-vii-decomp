@@ -1,11 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_attack.h"
 
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} KnightScaleWork;
-
 extern ModelRenderDesc g_MagicCastFlash;
 extern SVECTOR g_MagicCastFlashPos;
 extern ModelRenderDesc g_MagicCastRing;

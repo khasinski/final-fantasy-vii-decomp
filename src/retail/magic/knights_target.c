@@ -13,16 +13,10 @@ typedef struct {
     s16 pad1E;
 } KnightTargetEffect;
 
-typedef struct {
-    SVECTOR rot; // also the position of the root bone
-    VECTOR scale;
-    MATRIX mat;
-} KnightShadowWork;
-
 extern KnightTargetEffect g_BattleEffectSlots[];
 extern KnightTargetEffect* g_MagicFallingTargets[];
 extern ModelRenderDesc g_MagicShadow;
-extern KnightShadowWork* g_MagicShadowWork;
+extern KnightSpinWork* g_MagicShadowWork; // rot is also the position of the root bone
 
 void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
 

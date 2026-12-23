@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    s16 accelY;
-    s16 scale;
-    s16 pad16;
-    s16 rotX;
-    s16 rotXVel;
-    s16 duration;
-    s16 fadeStart;
-} TifaRockEffect;
-
 extern TifaRockEffect g_BattleEffectSlots[];
 extern u8* g_MagicRockFrames[];
 extern s32 g_MagicRockModel[];

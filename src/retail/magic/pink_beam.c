@@ -10,7 +10,6 @@ extern u16 g_MagicBeamLevel;
 extern VECTOR g_MagicBeamScale;
 extern ModelRenderDesc g_MagicBeam;
 
-MagicSpark* MagicNewSpark(void);
 void MagicDrawSparks(MagicBeamEffect* effect);
 
 void MagicUpdateSparks(void) {

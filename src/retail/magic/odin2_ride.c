@@ -17,12 +17,6 @@ typedef struct {
     MATRIX matrix;
 } MagicRideWork;
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
 #define EDGES_PER_FRAME 4
 
 #define EDGE_FRAMES 36
@@ -31,7 +25,6 @@ extern CVECTOR g_MagicEdgeColor;
 extern SVECTOR g_MagicSwordEnds[2];
 extern MagicSwordWork* g_MagicSwordWork;
 extern SVECTOR g_MagicEdges[][2];
-extern MagicActorState g_BattleActorStates[];
 extern s32 g_MagicSwordGlows;
 extern s32 g_MagicSwordPulse;
 extern ModelRenderDesc g_MagicSword;

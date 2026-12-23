@@ -1,9 +1,7 @@
 #ifndef RETAIL_MAGIC_SUNA_H
 #define RETAIL_MAGIC_SUNA_H
 
-#include "effect.h"
-
-#define SPARK_COUNT 200
+#include "beam_spark.h"
 
 typedef struct {
     s16 startFrame;
@@ -17,16 +15,7 @@ typedef struct {
     s16 pad1C[2];
 } MagicPollenEffect;
 
-// A grain of pollen.
-typedef struct {
-    s16 active;
-    s16 radius;
-    s16 angle;
-    s16 frame;
-} MagicSpark;
-
 extern MagicPollenEffect g_BattleEffectSlots[];
-extern MagicSpark g_MagicSparks[SPARK_COUNT];
 
 void MagicUpdatePollen(void);
 void MagicDrawCone(void);

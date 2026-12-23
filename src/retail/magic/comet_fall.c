@@ -6,19 +6,6 @@
 #define BURST_FRAMES 20
 #define ROCKS 10
 
-typedef struct {
-    s16 target;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    CVECTOR rotation;
-    CVECTOR spin;
-    s16 scale;
-    s16 shape;
-} MagicCometEffect;
-
-extern MagicCometEffect g_BattleEffectSlots[];
-
 // The comet falls from behind the caster and strikes the target fifteen frames later.
 void MagicUpdateTarget(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
@@ -68,7 +55,7 @@ void MagicUpdateTarget(void) {
             child->spin.g = (rand() & 63) - 32;
             child->spin.b = (rand() & 63) - 32;
             child->scale = rand() % 3072 + 512;
-            child->target = 0;
+            child->state = 0;
             child->shape = rand() & 1;
         }
         BattleFixedPointRampInit(1);
@@ -77,7 +64,7 @@ void MagicUpdateTarget(void) {
         BattleFixedPointRampReconfigure(8);
     }
     if (frame == COMET_FRAMES) {
-        BattleQueueTargetImpact(effect->target);
+        BattleQueueTargetImpact(effect->state);
     }
     if (frame >= COMET_FRAMES && frame < COMET_FRAMES + BURST_FRAMES) {
         for (i = 0; i < 1; i++) {
@@ -88,7 +75,7 @@ void MagicUpdateTarget(void) {
         }
     }
     if (frame == COMET_FRAMES + BURST_FRAMES) {
-        effect->target = EFFECT_DONE;
+        effect->state = EFFECT_DONE;
     }
     effect->frame++;
 }

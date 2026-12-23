@@ -14,6 +14,15 @@ typedef struct {
     s16 spin;
 } Vahamut0Effect;
 
+// The view of the clouds and of the sequence that starts them: the rotations of the two shells.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR rotA;
+    SVECTOR rotB;
+    s16 pad14[6];
+} Vahamut0Clouds;
+
 #define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
 
 // Scratchpad of the effects that place a model themselves.
