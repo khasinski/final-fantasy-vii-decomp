@@ -64,7 +64,7 @@ void MagicUpdateWaves(void) {
 }
 
 void MagicSpawnWaves(s32 target, s32 caster) {
-    SVECTOR unused; // the original reserves this space
+    SVECTOR direction; // unused: left over, MagicAttachTarget in mgbeam.c turns its beam to the target by it
     MagicWaveEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaves)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
