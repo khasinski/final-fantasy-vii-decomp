@@ -146,11 +146,13 @@ void MagicSpawnRibbons(void) {
                 child->pos.vx = child->pos.vz = 0;
                 child->pos.vy = 0;
                 child->angle = rand() % 2048 + g_MagicRibbonCount * 300;
-                value = rand() % 370 + 130 + slot->frame; child->width = child->widthStep = value / 2;
+                value = rand() % 370 + 130 + slot->frame;
+                child->width = child->widthStep = value / 2;
                 child->distance = rand() % 1250 + 1550;
                 child->rise = -(rand() % 250 + 250);
                 child->index = g_MagicRibbonCount;
-                value = rand(); child->lifetime = value % 4 + 4;
+                value = rand();
+                child->lifetime = value % 4 + 4;
                 g_MagicRingBufs[g_MagicRibbonCount].head = g_MagicRingBufs[g_MagicRibbonCount].tail =
                     g_MagicRingBufs[g_MagicRibbonCount].count = 0;
                 g_MagicRingBufs[g_MagicRibbonCount].capacity = 14;
