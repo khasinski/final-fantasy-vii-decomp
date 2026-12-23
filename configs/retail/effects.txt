@@ -11,7 +11,7 @@ awa dispatch endpoints_8 flip impact_1000
 ayasii dispatch select
 bacume dispatch endpoints_8 flip
 beam select
-beast select
+beast select dispatch_null beast
 beat dispatch_data flip_large
 beata dispatch select
 berserk dispatch flip_f000
@@ -44,7 +44,7 @@ daichi dispatch_data flip_large
 daionpa dispatch flip pulse
 daisenp select
 deadsef anchor camera dispatch duration ease_zero script_deadsef
-death dispatch_data geometry select
+death dispatch_data geometry select death_ribbon death_blade death
 debaria select
 debucho camera dispatch_data duration script_alex sprite
 dejon dispatch flip_large
@@ -67,7 +67,7 @@ erave dispatch_data geometry select
 escape dispatch
 esna dispatch flip_large
 faiga dispatch select
-faiga2 dispatch select
+faiga2 dispatch select model_cue firaga2
 flame flip_large
 flea dispatch select flare_rays flare_sparks flare_spell
 freeze dispatch flip_8000 launch_0
@@ -100,7 +100,7 @@ hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single w
 hanmmer dispatch select
 hari1000 endpoints flip targets view
 harrier dispatch flip
-hatena dispatch select
+hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select
 heart2 card card_begin card_motion dispatch geometry select
 heatbu dispatch select
@@ -171,7 +171,7 @@ nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter
 nanntoka dispatch select
 napalm blast debris_rocket dispatch flip launch targets view
 netsu dispatch flip heat heat_orb heat_wave impact
-night card dispatch geometry glow_quads_night select glow_model wrap_pillar night
+night card dispatch geometry glow_quads_night select glow_model wrap_pillar night night_start
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view
 northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite
@@ -249,7 +249,7 @@ to_seki dispatch flip_4000 model_prims_plain model_prims_scatter
 toboe dispatch flip pulse
 todo dispatch select
 tornado dispatch launch_90 tornado_funnel
-toybox geometry select variants
+toybox geometry select variants toybox
 trainn dispatch select
 triangle dispatch endpoints flip pulse_16
 tsol dispatch_data select

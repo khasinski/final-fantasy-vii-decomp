@@ -35,5 +35,5 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   sprite frames in its initialised descriptor have no reference from code to confirm them.
   These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c`, `tornado.c`,
   `trail.c` (night, tifa, wep3, lgirl), `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
-  `night_soul.c`, `night_start.c` (night; the stack frame), `matra_missile.c` (matra), `lamu_discharge.c` (lamu) and
+  `night_soul.c` (night), `matra_missile.c` (matra), `lamu_discharge.c` (lamu) and
   `club2_club.c` (club2; one load comes too late).

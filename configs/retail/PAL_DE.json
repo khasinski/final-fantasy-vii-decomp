@@ -14845,6 +14845,33 @@
           "g_MagicPages": "0x801c34b0",
           "g_MagicPrimBuffer": "0x801db4b0"
         }
+      },
+      "dispatch_null": {
+        "size": 36,
+        "addresses": {
+          ".text": "0x801b0054",
+          "MagicStart": "0x801b13ec"
+        }
+      },
+      "beast": {
+        "size": 5136,
+        "addresses": {
+          ".text": "0x801b0078",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCaster": "0x801db4bc",
+          "g_MagicCasterPos": "0x801db4c0",
+          "g_MagicForward": "0x801c3488",
+          "g_MagicPageTask": "0x801db4b4",
+          "g_MagicPrimBuffer": "0x801db4b0",
+          "g_MagicRingCount": "0x801db4c8",
+          "g_MagicRingModel": "0x801c15a8",
+          "g_MagicRingTilts": "0x801db4cc",
+          "g_MagicSoundPlayed": "0x801db54c",
+          "g_MagicSparkModel": "0x801c2ecc",
+          "g_MagicSparkSizes": "0x801c3498",
+          "g_MagicTargets": "0x801db4b8",
+          "g_MagicTexture": "0x801b1488"
+        }
       }
     },
     "magic_beat": {
@@ -16044,6 +16071,56 @@
           "g_MagicPages": "0x801be658",
           "g_MagicPrimBuffer": "0x801d6658"
         }
+      },
+      "death_ribbon": {
+        "size": 788,
+        "addresses": {
+          ".text": "0x801b0494",
+          "g_MagicDeathPoints": "0x801d7518",
+          "g_MagicPrimBuffer": "0x801d6658"
+        }
+      },
+      "death_blade": {
+        "size": 1412,
+        "addresses": {
+          ".text": "0x801b0978",
+          "MagicDrawDeathTrail": "0x801b0858",
+          "g_MagicDeathBladeCount": "0x801d6678",
+          "g_MagicDeathBladeRead": "0x801d6674",
+          "g_MagicDeathBladeWrite": "0x801d6670",
+          "g_MagicDeathBlades": "0x801d667c",
+          "g_MagicDeathGrip": "0x801be614",
+          "g_MagicDeathTip": "0x801be61c",
+          "g_MagicPrimBuffer": "0x801d6658"
+        }
+      },
+      "death": {
+        "size": 5972,
+        "addresses": {
+          ".text": "0x801b1af4",
+          "MagicGetRotationAxis": "0x801b007c",
+          "MagicSelectPage": "0x801b0000",
+          "MagicUpdateDeathFan": "0x801b0efc",
+          "MagicUpdateDeathTrail": "0x801b0c20",
+          "g_MagicCaster": "0x801d6664",
+          "g_MagicDeathBladeCount": "0x801d6678",
+          "g_MagicDeathBladeRead": "0x801d6674",
+          "g_MagicDeathBladeWrite": "0x801d6670",
+          "g_MagicDeathBlades": "0x801d667c",
+          "g_MagicDeathCenter": "0x801d6d10",
+          "g_MagicDeathDirection": "0x801d6d00",
+          "g_MagicDeathForward": "0x801be624",
+          "g_MagicDeathPos": "0x801d6668",
+          "g_MagicPageTask": "0x801d665c",
+          "g_MagicPrimBuffer": "0x801d6658",
+          "g_MagicSkullCursor": "0x801d687c",
+          "g_MagicSkullIn": "0x801be64c",
+          "g_MagicSkullOut": "0x801be634",
+          "g_MagicSkullRing": "0x801be640",
+          "g_MagicSkulls": "0x801d6880",
+          "g_MagicTargets": "0x801d6660",
+          "g_MagicTexture": "0x801b3248"
+        }
       }
     },
     "magic_debaria": {
@@ -16860,6 +16937,28 @@
           "g_MagicPageTask": "0x801dbac0",
           "g_MagicPages": "0x801c3abc",
           "g_MagicPrimBuffer": "0x801dbabc"
+        }
+      },
+      "model_cue": {
+        "size": 2860,
+        "addresses": {
+          ".text": "0x801b00a4"
+        }
+      },
+      "firaga2": {
+        "size": 3128,
+        "addresses": {
+          ".rodata": "0x801b0000",
+          ".text": "0x801b0bd0",
+          "MagicAddCuedModel": "0x801b0b08",
+          "MagicSelectPage": "0x801b0030",
+          "g_MagicBallModel": "0x801c2d04",
+          "g_MagicDomeModel": "0x801c1928",
+          "g_MagicPageTask": "0x801dbac0",
+          "g_MagicPrimBuffer": "0x801dbabc",
+          "g_MagicRingModel": "0x801c32e0",
+          "g_MagicTargets": "0x801dbac4",
+          "g_MagicTexture": "0x801b1808"
         }
       }
     },
@@ -18166,6 +18265,26 @@
           "g_MagicPageTask": "0x801d3208",
           "g_MagicPages": "0x801bb204",
           "g_MagicPrimBuffer": "0x801d3204"
+        }
+      },
+      "model_flat": {
+        "size": 2588,
+        "addresses": {
+          ".text": "0x801b0074"
+        }
+      },
+      "hatena": {
+        "size": 1688,
+        "addresses": {
+          ".text": "0x801b0a90",
+          "MagicAddFlatModel": "0x801b09e4",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicDust": "0x801bb1f8",
+          "g_MagicMarkModel": "0x801ba544",
+          "g_MagicPageTask": "0x801d3208",
+          "g_MagicPrimBuffer": "0x801d3204",
+          "g_MagicTarget": "0x801d320c",
+          "g_MagicTexture": "0x801b1128"
         }
       }
     },
@@ -20983,6 +21102,16 @@
           "g_MagicRingModel": "0x801c3964",
           "g_MagicSmoke": "0x801c3ed4",
           "g_MagicTrails": "0x801dbef4"
+        }
+      },
+      "night_start": {
+        "size": 264,
+        "addresses": {
+          ".text": "0x801b2420",
+          "MagicUpdateNight": "0x801b1b54",
+          "MagicWrapPillar": "0x801b0948",
+          "g_MagicFirstTarget": "0x801dbeec",
+          "g_MagicPillarModel": "0x801c3350"
         }
       }
     },
@@ -23894,6 +24023,28 @@
         "addresses": {
           ".text": "0x801b0054",
           "MagicStartVariant": "0x801b1530"
+        }
+      },
+      "toybox": {
+        "size": 4428,
+        "addresses": {
+          ".text": "0x801b04ec",
+          "MagicGetRotationAxis": "0x801b00d4",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCaster": "0x801d9a3c",
+          "g_MagicCasterPos": "0x801d9a40",
+          "g_MagicDust": "0x801c1a24",
+          "g_MagicForward": "0x801c1a04",
+          "g_MagicHammerModel": "0x801baa54",
+          "g_MagicPageTask": "0x801d9a34",
+          "g_MagicPrimBuffer": "0x801d9a30",
+          "g_MagicStar": "0x801c1a14",
+          "g_MagicTargets": "0x801d9a38",
+          "g_MagicTexture": "0x801b1638",
+          "g_MagicToyModel": "0x801d9a48",
+          "g_MagicToyModel1": "0x801bbdb8",
+          "g_MagicToyModel2": "0x801bca6c",
+          "g_MagicToyModel3": "0x801c00e0"
         }
       }
     },
