@@ -1,0 +1,90 @@
+#ifndef RETAIL_SUBMAR_GTE_H
+#define RETAIL_SUBMAR_GTE_H
+
+#include <common.h>
+#include <libgte.h>
+#include <inline_c.h>
+
+// Registers of the GTE by number: 0 to 5 are the vectors, 8 to 11 are IR0 to IR3, 25 to 27 are
+// MAC1 to MAC3, 30 takes a number whose leading zeros are counted in 31. With ctc2 0 to 4 are the
+// rotation, 8 to 10 the light matrix.
+#define gte_mtc2(value, reg) __asm__ volatile("mtc2 %z0,$" #reg : : "rJ"(value))
+#define gte_ctc2(value, reg) __asm__ volatile("ctc2 %z0,$" #reg : : "rJ"(value))
+#define gte_mfc2(value, reg) __asm__ volatile("mfc2 %0,$" #reg : "=r"(value))
+
+#define gte_readflag(value) __asm__ volatile("cfc2 %0,$31; nop" : "=r"(value))
+#define gte_readsxy2(value) __asm__ volatile("mfc2 %0,$14; nop" : "=r"(value))
+
+#define gte_readsxy1(value) __asm__ volatile("mfc2 %0,$13; nop" : "=r"(value))
+#define gte_readsz12(z1, z2) __asm__ volatile("mfc2 %0,$17; mfc2 %1,$18; nop" : "=r"(z1), "=r"(z2))
+// Screen places into a line that the GTE commands of the SDK have no macro for.
+#define gte_stline0(line) __asm__ volatile("swc2 $12,8(%0)" : : "r"(line) : "memory")
+#define gte_stline01(line) __asm__ volatile("swc2 $12,8(%0); swc2 $13,12(%0)" : : "r"(line) : "memory")
+#define gte_rtps_nop() __asm__ volatile("nop; nop; .word 0x4A180001; nop")
+
+#define gte_ldir(x, y, z)                                                                          \
+    gte_mtc2(x, 9);                                                                                \
+    gte_mtc2(y, 10);                                                                               \
+    gte_mtc2(z, 11)
+#define gte_readzeros(value) __asm__ volatile("mfc2 %0,$31; nop" : "=r"(value))
+#define gte_readir(x, y, z)                                                                        \
+    __asm__ volatile("mfc2 %0,$9; mfc2 %1,$10; mfc2 %2,$11" : "=r"(x), "=r"(y), "=r"(z))
+#define gte_readmac(x, y, z)                                                                       \
+    __asm__ volatile("mfc2 %0,$25; mfc2 %1,$26; mfc2 %2,$27" : "=r"(x), "=r"(y), "=r"(z))
+
+#define gte_sqr0() __asm__ volatile("nop; nop; .word 0x4AA00428")
+// The outer product of the diagonal of the rotation and IR.
+#define gte_op0() __asm__ volatile("nop; nop; .word 0x4B78000C")
+#define gte_ldlvl(v) __asm__ volatile("lwc2 $9,0(%0); lwc2 $10,4(%0); lwc2 $11,8(%0)" : : "r"(v))
+// The same in three steps, which keeps the address in one register.
+#define gte_ldlvl3(v)                                                                              \
+    __asm__ volatile("lwc2 $9,0(%0)" : : "r"(v));                                                  \
+    __asm__ volatile("lwc2 $10,4(%0)" : : "r"(v));                                                 \
+    __asm__ volatile("lwc2 $11,8(%0)" : : "r"(v))
+// Like gte_stlvnl, but the compiler addresses the three words.
+#define gte_stmac(v)                                                                               \
+    __asm__ volatile("swc2 $25,%0; swc2 $26,%1; swc2 $27,%2"                                       \
+                     : "=m"((v)->vx), "=m"((v)->vy), "=m"((v)->vz))
+#define gte_ldflat(v) __asm__ volatile("lwc2 $9,0(%0); mtc2 $0,$10; lwc2 $11,8(%0)" : : "r"(v))
+
+#define gte_gpf0_b() __asm__ volatile(".word 0x4B90003D")
+#define gte_gpf12() __asm__ volatile("nop; nop; .word 0x4B98003D")
+
+// Takes a matrix for the place, the light and its colours, without colours of the background and the distance.
+// Every instruction has its line, because the assembler looks for the use of a loaded register by lines.
+#define gte_SetPlaceAndLight(mat)                                                                  \
+    __asm__ volatile("lw $12,20(%0)\n lw $13,24(%0)\n ctc2 $12,$5\n"                               \
+                     "lw $14,28(%0)\n ctc2 $13,$6\n ctc2 $14,$7\n"                                \
+                     "lw $12,0(%0)\n lw $13,4(%0)\n ctc2 $12,$8\n ctc2 $13,$9\n"                  \
+                     "lw $12,8(%0)\n lw $13,12(%0)\n lw $14,16(%0)\n"                             \
+                     "ctc2 $12,$10\n ctc2 $13,$11\n ctc2 $14,$12\n"                               \
+                     "addu $8,$0,$0\n addu $9,$0,$0\n addu $10,$0,$0\n"                           \
+                     "ctc2 $8,$13\n ctc2 $9,$14\n ctc2 $10,$15\n"                                 \
+                     "lw $12,0(%0)\n lw $13,4(%0)\n ctc2 $12,$16\n ctc2 $13,$17\n"                \
+                     "lw $12,8(%0)\n lw $13,12(%0)\n lw $14,16(%0)\n"                             \
+                     "ctc2 $12,$18\n ctc2 $13,$19\n ctc2 $14,$20\n"                               \
+                     "ctc2 $10,$21\n ctc2 $8,$22\n ctc2 $9,$23"                                   \
+                     : : "r"(mat) : "$8", "$9", "$10", "$12", "$13", "$14")
+
+// The rotation by the vector of a register pair. The "b" ones do not wait for the registers.
+#define GTE_RTV0_B ".word 0x4A486012;"
+#define GTE_RTV1_B ".word 0x4A48E012;"
+#define GTE_RTV2_B ".word 0x4A496012;"
+#define GTE_RTV0 "nop; nop;" GTE_RTV0_B
+#define GTE_RTV1 "nop; nop;" GTE_RTV1_B
+#define GTE_RTV2 "nop; nop;" GTE_RTV2_B
+
+// Starts the next product and puts the last one in the vector xy, z.
+#define gte_rtnext(op, xy, z)                                                                      \
+    __asm__ volatile("mfc2 $12,$9; mfc2 $13,$10; mfc2 $14,$11;" op                                 \
+                     "andi $12,$12,0xFFFF; sll $13,$13,16; or $12,$12,$13; andi $14,$14,0xFFFF;"   \
+                     "mtc2 $12,$" #xy "; mtc2 $14,$" #z                                            \
+                     : : : "$12", "$13", "$14")
+
+// Starts the next product and stores the last one at three places of a matrix.
+#define gte_rtstore(op, mat, x, y, z)                                                              \
+    __asm__ volatile("mfc2 $12,$9; mfc2 $13,$10; mfc2 $14,$11;" op                                 \
+                     "sh $12," #x "(%0); sh $13," #y "(%0); sh $14," #z "(%0)"                     \
+                     : : "r"(mat) : "$12", "$13", "$14", "memory")
+
+#endif
