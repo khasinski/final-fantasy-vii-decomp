@@ -1,8 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
+#include "effect_prims.h"
 
 #define RUBBLE_FRAMES 8
 #define RUBBLE_FADE_FRAMES 6
+#define CRACK_FRAMES 41
+#define PRIM_BLACK_F3 0x20000000
 
 typedef struct {
     long p;
@@ -32,18 +35,7 @@ void MagicUpdateRubble(void) {
             return;
         }
     }
-    g_MagicRubbleWork->rotation.vx = effect->spin.axis[0] * 16;
-    g_MagicRubbleWork->rotation.vy = effect->spin.axis[1] * 16;
-    g_MagicRubbleWork->rotation.vz = effect->spin.axis[2] * 16;
-    RotMatrix(&g_MagicRubbleWork->rotation, &g_MagicRubbleWork->matrix);
-    g_MagicRubbleWork->matrix.t[0] = effect->pos.vx;
-    g_MagicRubbleWork->matrix.t[1] = effect->pos.vy;
-    g_MagicRubbleWork->matrix.t[2] = effect->pos.vz;
-    g_MagicRubbleWork->scale.vx = g_MagicRubbleWork->scale.vy = g_MagicRubbleWork->scale.vz = effect->scale;
-    ScaleMatrix(&g_MagicRubbleWork->matrix, &g_MagicRubbleWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicRubbleWork->matrix, &g_MagicRubbleWork->matrix);
-    SetRotMatrix(&g_MagicRubbleWork->matrix);
-    SetTransMatrix(&g_MagicRubbleWork->matrix);
+    PLACE_PIECE(g_MagicRubbleWork);
     g_MagicRubbleModel.model = g_MagicRubbleModels[effect->state];
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicRubbleModel, g_cDb->ot, 12, g_BattlePrim);
@@ -69,8 +61,8 @@ void MagicDrawCracks(void) {
         RotTransPers3(&g_MagicCracks[i][0], &g_MagicCracks[i][1], &g_MagicCracks[i][2], (long*)&poly->x0,
                       (long*)&poly->x1, (long*)&poly->x2, &g_MagicCrackWork->p, &g_MagicCrackWork->flag);
         if (!(g_MagicCrackWork->flag & GTE_CLIP_FLAGS)) {
-            poly->tag = 0x04000000;
-            *(s32*)&poly->r0 = 0x20000000;
+            poly->tag = PRIM_LENGTH(4);
+            *(s32*)&poly->r0 = PRIM_BLACK_F3;
             AddPrim(&g_cDb->ot[0xFFF], poly);
             poly++;
         }
@@ -78,7 +70,7 @@ void MagicDrawCracks(void) {
     g_BattlePrim = poly;
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= 41) {
+        if (effect->frame >= CRACK_FRAMES) {
             effect->state = EFFECT_DONE;
         }
     }
