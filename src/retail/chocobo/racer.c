@@ -1,0 +1,5 @@
+//! PSYQ=4.0 CC1=2.7.2 UNROLL=true
+#ifndef RETAIL_JP
+// The same code as in the first Japanese release, built with a later assembler.
+#include "racer_jp.c"
+#endif
