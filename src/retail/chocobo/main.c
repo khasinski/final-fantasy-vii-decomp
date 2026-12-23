@@ -34,9 +34,7 @@ void MINI_Chocobo(void) {
     s32 waitForR1 = 0;
     s32 shoulderPresses;
     ChocoboGpuBuffer* gfx;
-    Chocobo* chocobos;
     Chocobo* racer;
-    POLY_F4* tint;
     s32 i;
     s32 j;
     s32 k;
@@ -47,7 +45,6 @@ void MINI_Chocobo(void) {
     s16 animationTime;
     s32 limit;
 
-    chocobos = g_ChocoboRacers;
     ChocoboInit();
     g_ChocoboCurBuf = &g_ChocoboBuffers[0];
     DrawSync(0);
@@ -63,13 +60,13 @@ void MINI_Chocobo(void) {
         ChocoboBetMenu();
     }
     ChocoboResetRacerRotations();
-    g_ChocoboFadeAlpha = 0xFF;
+    g_ChocoboFadeAlpha = CHOCOBO_FADE_BLACK - 1;
     g_ChocoboFocusRacer = 0;
-    g_ChocoboFadeSpeed = -0x10;
+    g_ChocoboFadeSpeed = -CHOCOBO_FADE_STEP;
     for (k = 0; k < NUM_CHOCOBO; k++) {
-        if (!g_ChocoboPlayerRacing || chocobos[k].mountModel) {
-            chocobos[k].stamina *= 2;
-            chocobos[k].maxStamina *= 2;
+        if (!g_ChocoboPlayerRacing || g_ChocoboRacers[k].mountModel) {
+            g_ChocoboRacers[k].stamina *= 2;
+            g_ChocoboRacers[k].maxStamina *= 2;
         }
     }
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
@@ -81,9 +78,9 @@ void MINI_Chocobo(void) {
     VSync(2);
     while (1) {
         if (g_ChocoboFinishTime > 3000) {
-            g_ChocoboFadeSpeed = 0x10;
+            g_ChocoboFadeSpeed = CHOCOBO_FADE_STEP;
             g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-            g_AkaoCmd.params[0] = 0x3C;
+            g_AkaoCmd.params[0] = 60;
             g_AkaoCmd.params[1] = 0;
             AkaoExec();
         }
@@ -99,7 +96,7 @@ void MINI_Chocobo(void) {
         SetSpadStack(getScratchAddr(0xFF));
         ChocoboUpdateCameraAndEvents();
         ResetSpadStack();
-        segment = &g_ChocoboSegments[chocobos[g_ChocoboFocusRacer].segment];
+        segment = &g_ChocoboSegments[g_ChocoboRacers[g_ChocoboFocusRacer].segment];
         if (segment->flags & SEGMENT_BACKDROP) {
             ClearOTag(g_ChocoboCurBuf->backdropOt, LEN(g_ChocoboCurBuf->backdropOt));
             SetSpadStack(getScratchAddr(0xFF));
@@ -110,8 +107,7 @@ void MINI_Chocobo(void) {
             g_ChocoboCurBuf->tint.r0 = segment->r;
             g_ChocoboCurBuf->tint.g0 = segment->g;
             g_ChocoboCurBuf->tint.b0 = segment->b;
-            tint = &g_ChocoboCurBuf->tint;
-            addPrim(&g_ChocoboCurBuf->ot[10], tint);
+            addPrim(&g_ChocoboCurBuf->ot[10], &g_ChocoboCurBuf->tint);
         }
         SetSpadStack(getScratchAddr(0xFF));
         ChocoboUpdateRacers();
@@ -122,7 +118,7 @@ void MINI_Chocobo(void) {
             if (!g_ChocoboRacerVisible[i]) {
                 continue;
             }
-            racer = &chocobos[i];
+            racer = &g_ChocoboRacers[i];
             animation = racer->animation;
             animationTime = racer->animationTime;
             *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
@@ -136,7 +132,7 @@ void MINI_Chocobo(void) {
             if (!g_ChocoboRacerVisible[i]) {
                 continue;
             }
-            racer = &chocobos[i];
+            racer = &g_ChocoboRacers[i];
             g_ChocoboDrawQueue[g_ChocoboDrawCount++] = &g_ChocoboModelData->models[racer->riderModel];
             g_ChocoboDrawQueue[g_ChocoboDrawCount++] = &g_ChocoboModelData->models[racer->mountModel];
         }
@@ -146,25 +142,25 @@ void MINI_Chocobo(void) {
         if (++g_ChocoboRaceTime == 60) {
             g_ChocoboRaceStarted = -1;
             for (k = 0; k < NUM_CHOCOBO; k++) {
-                if (chocobos[k].fastStart) {
-                    chocobos[k].dashTime = 60;
+                if (g_ChocoboRacers[k].fastStart) {
+                    g_ChocoboRacers[k].dashTime = 60;
                 } else {
-                    chocobos[k].dashTime = 10;
+                    g_ChocoboRacers[k].dashTime = 10;
                 }
             }
         }
         g_ChocoboPreviousButtons = g_ChocoboButtons;
         if ((g_ChocoboButtons & PAD_START) && g_ChocoboCanSkip) {
-            g_ChocoboFadeSpeed = 0x10;
+            g_ChocoboFadeSpeed = CHOCOBO_FADE_STEP;
             g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-            g_AkaoCmd.params[0] = 0x3C;
+            g_AkaoCmd.params[0] = 60;
             g_AkaoCmd.params[1] = 0;
             AkaoExec();
         }
         g_ChocoboButtons = InputReadPadsRaw();
         if (g_ChocoboPreviousButtons != g_ChocoboButtons && g_ChocoboPlayerRacing &&
             (g_ChocoboButtons & PAD_SELECT)) {
-            chocobos->manualControl = !chocobos->manualControl;
+            g_ChocoboRacers[0].manualControl = !g_ChocoboRacers[0].manualControl;
         }
         g_ChocoboDrawStart = VSync(1);
         DrawSync(0);
@@ -186,18 +182,18 @@ void MINI_Chocobo(void) {
             shoulderPresses++;
         }
         if (g_ChocoboPlayerRacing && shoulderPresses > 10) {
-            limit = chocobos->maxStamina;
-            chocobos->stamina += limit / 150;
-            if (limit < chocobos->stamina) {
-                chocobos->stamina = limit;
+            limit = g_ChocoboRacers[0].maxStamina;
+            g_ChocoboRacers[0].stamina += limit / 150;
+            if (limit < g_ChocoboRacers[0].stamina) {
+                g_ChocoboRacers[0].stamina = limit;
             }
             shoulderPresses = 0;
         }
-        if (g_ChocoboFadeAlpha >= 0x100 && g_ChocoboFadeSpeed > 0) {
+        if (g_ChocoboFadeAlpha >= CHOCOBO_FADE_BLACK && g_ChocoboFadeSpeed > 0) {
             g_ChocoboFadeSpeed = 0;
             break;
         }
-        chocobos->cryDelay--;
+        g_ChocoboRacers[0].cryDelay--;
         VSync(2);
         g_ChocoboFrame++;
         g_ChocoboDrawNext = VSync(1);
@@ -224,9 +220,9 @@ void MINI_Chocobo(void) {
     }
     place++;
     for (k = 0; k < NUM_CHOCOBO; k++) {
-        if (!chocobos[k].finishPlace) {
+        if (!g_ChocoboRacers[k].finishPlace) {
             ids[n] = k;
-            keys[n] = chocobos[k].segment;
+            keys[n] = g_ChocoboRacers[k].segment;
             n++;
         }
     }

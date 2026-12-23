@@ -273,8 +273,8 @@ typedef struct {
     /* 0x10 */ ChocoboCourseQuad* quads;
     /* 0x14 */ s32 triangleCount;
     /* 0x18 */ ChocoboCourseTri* triangles;
-    /* 0x1C */ s16* commandOffsets;
-    /* 0x20 */ u32* commands;
+    /* 0x1C */ s16* commandOffsets; // Of the first command of each segment.
+    /* 0x20 */ u32* commands;       // The primitives of the course, see ChocoboDrawTrackSegmentRange.
     /* 0x24 */ s16 backdropCount;
     /* 0x26 */ u8 pad26[2];
     /* 0x28 */ ChocoboBackdropTri* backdrop;
@@ -340,6 +340,9 @@ extern FieldModelData* g_ChocoboModelData;
 extern s32 g_ChocoboCanSkip;
 extern s32 g_ChocoboLastRacerId;
 extern ChocoboTrackSegment* g_ChocoboSegments;
+// The fade subtracts this from the colours of the screen, up to CHOCOBO_FADE_BLACK.
+#define CHOCOBO_FADE_BLACK 0x100
+#define CHOCOBO_FADE_STEP 0x10
 extern s32 g_ChocoboFadeAlpha;
 extern MATRIX g_ChocoboWorldMatrix;
 extern s32 g_ChocoboRacerVisible[6];
