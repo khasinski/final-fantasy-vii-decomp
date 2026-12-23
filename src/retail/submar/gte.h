@@ -32,6 +32,10 @@
 #define gte_readmac(x, y, z)                                                                       \
     __asm__ volatile("mfc2 %0,$25; mfc2 %1,$26; mfc2 %2,$27" : "=r"(x), "=r"(y), "=r"(z))
 
+// The products of vector 0 and of vector 1 with the light matrix.
+#define gte_llv0() __asm__ volatile("nop; nop; .word 0x4A4A6012")
+#define gte_llv1_b() __asm__ volatile(".word 0x4A4AE012")
+
 #define gte_sqr0() __asm__ volatile("nop; nop; .word 0x4AA00428")
 // The outer product of the diagonal of the rotation and IR.
 #define gte_op0() __asm__ volatile("nop; nop; .word 0x4B78000C")
