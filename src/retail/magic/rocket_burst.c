@@ -1,0 +1,89 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "napalm.h"
+
+#define FLIGHT_FRAMES 20
+#define UPDATE_FRAMES 60
+
+void MagicDrawBlast(void);
+void MagicDrawDebris(void);
+void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
+
+void MagicUpdatePath(void) {
+    MATRIX unused;
+    SVECTOR unusedAngles[3];
+    MagicNapalmEffect* effect = CURRENT_EFFECT;
+    MagicNapalmEffect* child;
+    s16 heading;
+    s32 turn;
+    s16 angle;
+    s16 i;
+
+    if (!g_BattlePaused) {
+        if (effect->frame < 10) {
+            for (i = 0; i < 4; i++) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+                child->pos.vx = effect->pos.vx;
+                child->pos.vy = effect->pos.vy;
+                child->pos.vz = effect->pos.vz;
+                angle = rand() % 0x1000;
+                child->velocity.vx = rcos(angle) * 80 >> 12;
+                child->velocity.vz = rsin(angle) * 80 >> 12;
+                child->velocity.vy = -rand() % 80;
+                child->type = 0;
+            }
+        }
+        if (effect->frame == 5) {
+            heading = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
+            for (i = 0; i < 2; i++) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpark)];
+                child->pos.vx = effect->pos.vx;
+                child->pos.vy = effect->pos.vy;
+                child->pos.vz = effect->pos.vz;
+                turn = heading - 300 + i * 600;
+                child->velocity.vx = rsin(turn) * 150 >> 12;
+                child->velocity.vz = rcos(turn) * 150 >> 12;
+                child->velocity.vy = -rand() % 200 - 200;
+            }
+        }
+        if (effect->frame == 10) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMissile)];
+            child->pos.vx = effect->pos.vx;
+            child->pos.vy = effect->pos.vy;
+            child->pos.vz = effect->pos.vz;
+            child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+            child->velocity.vy = -300;
+            child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+        }
+        if (effect->frame == 50) {
+            BattleQueueTargetImpact(effect->target);
+        }
+        if (effect->frame == 30) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
+            child->pos.vx = effect->velocity.vx;
+            child->pos.vy = 0;
+            child->pos.vz = effect->velocity.vz;
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
+            child->pos.vx = effect->velocity.vx;
+            child->pos.vy = -300;
+            child->pos.vz = effect->velocity.vz;
+            for (i = 0; i < 20; i++) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
+                child->pos.vx = effect->velocity.vx;
+                child->pos.vz = effect->velocity.vz;
+                child->pos.vy = 0;
+                MagicRandomOffset(-250, 100, &child->velocity);
+                child->type = rand() % 7;
+            }
+            BattleFixedPointRampUpdateInit(0x1000, 10);
+            g_BattleStageFarColor.r = 0x20;
+            g_BattleStageFarColor.g = 0;
+            g_BattleStageFarColor.b = 0;
+            BattlePlaySoundAtActor(0x176, effect->target, 0x40);
+        }
+        effect->frame++;
+        if (effect->frame == UPDATE_FRAMES) {
+            BattleFixedPointRampUpdateInit(0, 10);
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
