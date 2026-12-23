@@ -102,7 +102,7 @@ void MagicDrawBurstingIce(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        if (effect->frame < 2) {
+        if (effect->frame < 2) { // always true here; without the test the registers differ
             level = 0x1000 - effect->frame * 2048;
             if (level < 0) {
                 level = 0;

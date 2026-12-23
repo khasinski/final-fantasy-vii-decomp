@@ -2,6 +2,9 @@
 #include "catastro.h"
 #include "weapon_model.h"
 
+extern SpriteRenderDesc g_MagicFlash;
+extern SpriteAnim g_MagicFlashFrames;
+
 typedef struct {
     MATRIX matrix;
     VECTOR scale;
@@ -11,6 +14,20 @@ extern SpriteRenderDesc g_MagicSmoke;
 extern ModelRenderDesc g_MagicGlow;
 extern MATRIX g_MagicGlowPlace;
 extern MagicGlowWork* g_MagicGlowWork;
+
+void MagicDrawFlash(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+
+    BattleSetBillboardMatrix(&effect->pos, 0x5000, 0);
+    g_MagicFlash.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->frame++;
+        if (effect->frame >= (u8)g_MagicFlashFrames.frameCount) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
 
 // Dark smoke that rises from the ground.
 void MagicDrawSmoke(void) {

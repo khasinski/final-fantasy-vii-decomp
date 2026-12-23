@@ -1,6 +1,51 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
 
+extern ModelRenderDesc g_MagicFlare;
+
+void MagicShakeScreen(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+
+    if (g_BattlePaused) {
+        return;
+    }
+
+    if (effect->frame & 1) {
+        g_BattleWorldView.u.trans.vy = 100;
+    } else {
+        g_BattleWorldView.u.trans.vy = -100;
+    }
+
+    effect->frame++;
+    if (effect->frame >= 100) {
+        g_BattleWorldView.u.trans.vy = 0;
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicDrawFlare(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    s32 frame;
+    s16 scale;
+
+    frame = effect->frame;
+    if (frame < 3) {
+        g_MagicFlare.color = 0;
+        scale = frame * 0x2000 / 3;
+    } else if ((frame -= 3) < 5) {
+        g_MagicFlare.color = frame * 0x1000 / 5;
+        scale = 0x2000;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    BattleSetBillboardMatrix(&effect->pos, scale, 0);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFlare, &g_cDb->otFront[1], 0, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
 // The matrix that turns the vertical axis from one point to the other. Returns the distance.
 s32 MagicAimBeam(SVECTOR* from, SVECTOR* to, MATRIX* matrix) {
     VECTOR side;
