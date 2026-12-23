@@ -80,7 +80,7 @@ void MagicDrawSummonInFront(void) {
     g_MagicBoneOtFlip ^= 1;
 }
 
-// The summon flies up to the camera, waits there and flies on.
+// The summon flies up to the camera, waits there and flies on. Nothing in the effect starts it.
 void MagicFlySummonPast(void) {
     TuponEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     BattleModel* model = &SUMMON;

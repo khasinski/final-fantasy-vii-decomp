@@ -139,7 +139,7 @@ void MagicDrawHoles(void) {
     }
 }
 
-// A falling grain of earth, a sprite of one pixel.
+// A falling grain of earth, a sprite of one pixel. Nothing in the effect starts it.
 void MagicUpdateGrain(MagicSubSlot28* slot) {
     GrainPrim* poly = g_BattlePrim;
     u32 color = 0x2C808080;
