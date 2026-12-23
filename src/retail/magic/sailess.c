@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -57,7 +55,7 @@ void MagicDrawGem(void) {
     SCRATCH_MODEL->tpage = 0x20;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
-        SCRATCH_MODEL->flags = 8;
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color -= (effect->frame - 12) * 8;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
