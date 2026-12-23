@@ -72,13 +72,13 @@ typedef enum {
 
 // g_SaveLabels
 typedef enum {
-    LABEL_LOAD = 0,
+    SAVE_STR_LOAD = 0,
     SAVE_STR_SELECT_SLOT = 1,
     SAVE_STR_SELECT_FILE = 2,
     SAVE_STR_SLOT_1 = 3,
     SAVE_STR_SLOT_2 = 4,
     SAVE_STR_ARE_YOU_SURE = 5,
-    LABEL_LOADING = 6,
+    SAVE_STR_LOADING = 6,
     SAVE_STR_SAVING = 7,
     SAVE_STR_EMPTY = 8,
     SAVE_STR_FILE = 9,

@@ -20,9 +20,10 @@ typedef enum {
 // Rows of g_FormText.
 typedef enum {
     FORM_TEXT_TITLE = 0,
-    FORM_TEXT_NEED_TWO = 1,
-    FORM_TEXT_NEED_THREE = 2,
-    FORM_TEXT_CHANGE_MEMBERS = 4,
+    FORM_TEXT_SPLIT_TWO = 1,
+    FORM_TEXT_SPLIT_THREE = 2,
+    FORM_TEXT_MAKE_TWO = 3,
+    FORM_TEXT_MAKE_THREE = 4,
     FORM_TEXT_PRESS_START = 5,
 } FormText;
 
@@ -99,9 +100,10 @@ char* g_FormPortraitFiles[14] = {
     "x:\\master\\menu\\data\\aya.tim",
     "x:\\master\\menu\\data\\choco.tim",
 };
-MenuRect g_FormWindows[6] = {
-    {278, 5, 86, 24},
-    {60, 104, 152, 192},
+MenuRect g_FormTitleWindow = {278, 5, 86, 24};
+// Command window widths by column count, left over from the status menu (unused).
+s16 g_FormCommandWindowWidths[4] = {60, 104, 152, 192};
+MenuRect g_FormWindows[4] = {
     {0, 5, 364, 24},
     {0, 29, 174, 195},
     {174, 29, 190, 56},
@@ -538,50 +540,50 @@ void FORMMENU_Update(s32 frame) {
     if (g_FormStandalone != 0) {
         SysMenuDebugMark(0x80);
         SysMenuDrawString(FORM_TITLE_X, 11, g_FormText[FORM_TEXT_TITLE], TEXT_WHITE);
-        SysMenuDrawWindow(&g_FormWindows[0]);
+        SysMenuDrawWindow(&g_FormTitleWindow);
         if (frame & 0x80) {
             SysMenuDrawString(16, 11, g_FormText[g_FormPartySize + 1], TEXT_WHITE);
         } else if (g_FormRequest != 0) {
             if (g_FormRequest < 6) {
-                SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_NEED_TWO], TEXT_WHITE);
+                SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_SPLIT_TWO], TEXT_WHITE);
             } else {
-                SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_NEED_THREE], TEXT_WHITE);
+                SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_SPLIT_THREE], TEXT_WHITE);
             }
         } else {
             SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_PRESS_START], TEXT_WHITE);
         }
     } else {
         SysMenuDrawMenuList(g_MenuRenderBufferIndex);
-        SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_CHANGE_MEMBERS], TEXT_WHITE);
+        SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_MAKE_THREE], TEXT_WHITE);
     }
     if (g_FormPickStep != 0) {
         switch (g_FormPickedList) {
         case FORM_LIST_PARTY:
             if (frame & 2) {
-                SysMenuDrawCursor(-3, g_FormWindows[3].y + g_FormPickedRow * 64 + 29);
+                SysMenuDrawCursor(-3, g_FormWindows[1].y + g_FormPickedRow * 64 + 29);
             }
             break;
         case FORM_LIST_RESERVE:
             if (frame & 2) {
-                SysMenuDrawCursor(g_FormPickedColumn * 48 + g_FormWindows[5].x + 9,
-                                  g_FormPickedRow * 46 + g_FormWindows[5].y + 25);
+                SysMenuDrawCursor(g_FormPickedColumn * 48 + g_FormWindows[3].x + 9,
+                                  g_FormPickedRow * 46 + g_FormWindows[3].y + 25);
             }
             break;
         }
     }
     switch (g_FormList) {
     case FORM_LIST_PARTY:
-        SysMenuDrawCursor(0, g_FormWindows[3].y + g_FormMenuTables[FORM_LIST_PARTY].row * 64 + 32);
+        SysMenuDrawCursor(0, g_FormWindows[1].y + g_FormMenuTables[FORM_LIST_PARTY].row * 64 + 32);
         break;
     case FORM_LIST_RESERVE:
-        SysMenuDrawCursor(g_FormMenuTables[FORM_LIST_RESERVE].column * 48 + g_FormWindows[5].x + 12,
-                          g_FormMenuTables[FORM_LIST_RESERVE].row * 46 + g_FormWindows[5].y + 28);
+        SysMenuDrawCursor(g_FormMenuTables[FORM_LIST_RESERVE].column * 48 + g_FormWindows[3].x + 12,
+                          g_FormMenuTables[FORM_LIST_RESERVE].row * 46 + g_FormWindows[3].y + 28);
         charId = g_FormReserve[g_FormMenuTables[FORM_LIST_RESERVE].row * NUM_RESERVE_COLUMNS +
                                g_FormMenuTables[FORM_LIST_RESERVE].column];
         if (charId != CHAR_EMPTY) {
-            SysMenuDrawCharStatus(g_FormWindows[4].x + 82, g_FormWindows[4].y + 8, charId);
+            SysMenuDrawCharStatus(g_FormWindows[2].x + 82, g_FormWindows[2].y + 8, charId);
             if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
-                DRAW_PORTRAIT(g_FormWindows[4].x + 24, g_FormWindows[4].y + 4, 48, charId);
+                DRAW_PORTRAIT(g_FormWindows[2].x + 24, g_FormWindows[2].y + 4, 48, charId);
             }
         }
         break;
@@ -589,12 +591,12 @@ void FORMMENU_Update(s32 frame) {
         if (g_FormPrevList == FORM_LIST_RESERVE) {
             charId = g_FormReserve[g_FormMenuTables[FORM_LIST_RESERVE].row * NUM_RESERVE_COLUMNS +
                                    g_FormMenuTables[FORM_LIST_RESERVE].column];
-            SysMenuDrawCharStatus(g_FormWindows[4].x + 82, g_FormWindows[4].y + 8, charId);
+            SysMenuDrawCharStatus(g_FormWindows[2].x + 82, g_FormWindows[2].y + 8, charId);
             if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
-                DRAW_PORTRAIT(g_FormWindows[4].x + 24, g_FormWindows[4].y + 4, 48, charId);
+                DRAW_PORTRAIT(g_FormWindows[2].x + 24, g_FormWindows[2].y + 4, 48, charId);
             }
         } else if (frame & 2) {
-            SysMenuDrawCursor(0, g_FormWindows[3].y + g_FormMenuTables[FORM_LIST_PARTY].row * 64 + 32);
+            SysMenuDrawCursor(0, g_FormWindows[1].y + g_FormMenuTables[FORM_LIST_PARTY].row * 64 + 32);
         }
         FormDrawEquipment(180, 139);
         FormDrawExperience(frame);
@@ -605,7 +607,7 @@ void FORMMENU_Update(s32 frame) {
             for (i = 0; i < NUM_RESERVE_COLUMNS; i++) {
                 charId = g_FormReserve[j * NUM_RESERVE_COLUMNS + i];
                 if (charId != CHAR_EMPTY && SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
-                    DRAW_PORTRAIT(g_FormWindows[5].x + FormReserveX(i), g_FormWindows[5].y + FormReserveY(j), 40,
+                    DRAW_PORTRAIT(g_FormWindows[3].x + FormReserveX(i), g_FormWindows[3].y + FormReserveY(j), 40,
                                   charId);
                 }
             }
@@ -616,14 +618,14 @@ void FORMMENU_Update(s32 frame) {
             y = k;
             charId = g_BattleCharIdToCharId[Savemap.partyID[k]];
             y <<= 6;
-            SysMenuDrawPartyStatus(84, g_FormWindows[3].y + FormPartyInfoY(y), k);
+            SysMenuDrawPartyStatus(84, g_FormWindows[1].y + FormPartyInfoY(y), k);
             if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
-                DRAW_PORTRAIT(20, g_FormWindows[3].y + FormPartyPortraitY(y), 48, charId);
+                DRAW_PORTRAIT(20, g_FormWindows[1].y + FormPartyPortraitY(y), 48, charId);
             }
         }
     }
     for (k = 0; k < 4; k++) {
-        SysMenuDrawWindow(&g_FormWindows[k + 2]);
+        SysMenuDrawWindow(&g_FormWindows[k]);
     }
 }
 

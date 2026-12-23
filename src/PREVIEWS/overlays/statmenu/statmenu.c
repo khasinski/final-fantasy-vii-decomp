@@ -26,7 +26,7 @@ extern u8 g_StatStatusPolys[2][0x4000];
 #define LIMIT_LEVEL_X 212
 #define DrawStatLabel SysMenuDraw8widthFont
 #endif
-s32 g_StatPage = -1; // 0: stats and equipment, 1: elements and statuses
+s32 g_StatPage = -1; // 0: stats and equipment, 1: elements/statuses (or elements only in localized), 2: statuses (localized)
 #ifdef STAT_SEPARATE_PAGES
 #include "../../../retail/statmenu/labels.inc"
 #else

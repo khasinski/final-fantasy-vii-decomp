@@ -1812,8 +1812,7 @@ static s32 ShopCountEquipped(void) {
     return count;
 }
 
-// How many characters wear an item. Accessories are compared with the armor
-// slot by mistake, so they always count wrong.
+// How many characters wear an item.
 static s32 ShopCountEquippedItem(s32 itemId) {
     s32 count = 0;
     s32 i;
@@ -1833,7 +1832,7 @@ static s32 ShopCountEquippedItem(s32 itemId) {
 #if defined(SHOP_VERTICAL) || defined(RETAIL_PAL)
                     if (Savemap.party[i].accessory + INV_TYPE_ACCESSORY_START == itemId) {
 #else
-                    // The early releases compare the armor ID even for accessories.
+                    // Demo, JP, JP_INT, and USA compare the armor ID even for accessories.
                     if (Savemap.party[i].armor + INV_TYPE_ACCESSORY_START == itemId) {
 #endif
                         count++;

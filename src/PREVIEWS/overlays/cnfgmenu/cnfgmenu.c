@@ -91,19 +91,9 @@ ButtonIcon g_ButtonIcons[NUM_BUTTONS] = {
     {0, 0},
     {0, 0},
     {9, 7},
-    {1, 0},
-    {2, 0},
-    {4, 0},
-    {8, 0},
-    {16, 0},
-    {32, 0},
-    {64, 0},
-    {128, 0},
-    {0, 1},
-    {0, 0},
-    {0, 0},
-    {0, 8},
 };
+// Pad masks by pad bit; unused in the original.
+u16 g_ButtonMasks[NUM_BUTTONS] = {1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100, 0, 0, 0x800};
 // pad bit of each row of the controller page
 u8 g_ConfigButtons[NUM_CONFIG_BUTTONS] = {5, 6, 4, 7, 2, 3, 0, 1, 8, 11};
 #ifdef CONFIG_LABEL_SIZE
@@ -193,11 +183,12 @@ u8 g_MagicOrders[6][3] = {
     {2, 0, 1},
     {2, 1},
 };
-MenuRect g_ConfigWindows[3] = {
+MenuRect g_ConfigWindows[2] = {
     {0, 5, 364, 24},
     {0, 29, 364, 195},
-    {26963, 24855, 27041, 255},
 };
+// Unused "under construction" string.
+u8 g_ConfigUnfinishedText[8] = _S("こうじちゅう");
 ConfigPad g_ConfigPad = {0, 0}; // unmapped buttons
 u16 g_ConfigPadPressed = 0;
 s32 g_RequiredButtonFunctions[3] = {4, 5, 6}; // menu, OK and cancel need a button

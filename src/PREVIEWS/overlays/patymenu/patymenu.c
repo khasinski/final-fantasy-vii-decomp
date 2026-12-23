@@ -91,6 +91,7 @@ void PATYMENU_Main(void) {
         }
     }
     if (g_Pad0KeysRepeat & PAD_CIRCLE) {
+        // Original debug-menu bug: indexes party[9] without checking CHAR_EMPTY, 9, or 10.
         Savemap.party[Savemap.partyID[g_PatyCursor]].order ^= 1;
     }
     if (g_Pad0KeysRepeat & PAD_CROSS) {

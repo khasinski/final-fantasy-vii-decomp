@@ -364,7 +364,7 @@ static s32 CompareItemsByType(s16 slotA, s16 slotB, u16** items) {
 }
 
 // Sort comparator for the "Most" arrange option: orders inventory slots by
-// quantity (high 7 bits) descending, sending empty slots first.
+// quantity (high 7 bits) descending, sending empty slots last.
 static s32 CompareItemsByMost(s16 slotA, s16 slotB, u16** items) {
     s32 qtyA;
     s32 qtyB;

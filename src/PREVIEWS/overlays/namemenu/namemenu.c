@@ -532,6 +532,8 @@ static s32 NameMenuDoFade(s32 step) {
 }
 
 // Test data: 99 of every item, every materia and all characters in the PHS.
+// Writes 256 words from Savemap.materia, running past materia[200] through
+// yuffie_stolen_materia[48] and unk_b5c[32].
 static void FillInventory(void) {
     s32 i;
     s32 id;
@@ -669,7 +671,7 @@ static void EraseLetter(void) {
     }
 }
 
-// Gives items or materia when the character has been given a cheat name.
+// Gives items or materia when the character has been given a cheat name (unused in the original; s32 return matches codegen).
 s32 CheckCheatName(s32 cheat) {
     s32 i;
     s32 j;

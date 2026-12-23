@@ -692,8 +692,8 @@ static s32 TitleUpdate(s32 counter) {
         break;
     case START_MENU_MODE_LOADING:
         if (g_TitleFadeState != TITLE_FADE_OUT) {
-            loadingWidth = SysGetSingleStringWidth(g_SaveLabels[LABEL_LOADING]) + 16;
-            SysMenuDrawString(190 - loadingWidth / 2, 115, g_SaveLabels[LABEL_LOADING], 7);
+            loadingWidth = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_LOADING]) + 16;
+            SysMenuDrawString(190 - loadingWidth / 2, 115, g_SaveLabels[SAVE_STR_LOADING], 7);
             SysMenuSetWindowRect(&windowRect, 182 - loadingWidth / 2, 109, loadingWidth, 24);
             SysMenuDrawWindow(&windowRect);
         }
@@ -764,7 +764,7 @@ static s32 TitleUpdate(s32 counter) {
         break;
     }
     if (g_MenuStartMode != START_MENU_MODE_TITLE) {
-        SysMenuDrawString(294, 11, g_SaveLabels[LABEL_LOAD], 7);
+        SysMenuDrawString(294, 11, g_SaveLabels[SAVE_STR_LOAD], 7);
         SysMenuSetWindowRect(&windowRect, 278, 5, 86, 24);
         SysMenuDrawWindow(&windowRect);
         SysMenuSetWindowRect(&windowRect, 0, 5, 364, 24);
@@ -888,6 +888,7 @@ static s32 TitleUpdate(s32 counter) {
             } else {
                 g_MenuStartMode = START_MENU_MODE_SELECT_FILE;
                 TitlePlaySfx(SFX_MENU_BAD);
+                // Original bug: shows "/15" instead of SAVE_STR_COULD_NOT_LOAD and passes status (1 or 2) as colour.
                 SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_OF_15], status);
             }
             g_SavemapBusy = 0;
