@@ -1363,10 +1363,9 @@
         "g_Pad0KeysRepeat": "0x80062b46"
       }
     },
-    "src/PREVIEWS/overlays/ending/ending.c": {
+    "src/retail/ending/ending.c": {
       "size": 9732,
       "addresses": {
-        ".bss": "0x800a4890",
         ".data": "0x800a2604",
         ".text": "0x800a0000",
         "AddPrim": "0x80046534",
@@ -1416,7 +1415,32 @@
         "g_CurrentDrawEnv": "0x8007d368",
         "g_MovieFrameHeader": "0x80074cb8",
         "g_SpriteFrameHeader": "0x80035fec",
-        "g_SpriteFrameParts": "0x80035ff0"
+        "g_SpriteFrameParts": "0x80035ff0",
+        "g_endingClearTile1": "0x800a5a38",
+        "g_endingClearTile2": "0x800a5a58",
+        "g_endingCurOT": "0x800a5b80",
+        "g_endingDbIndex": "0x800a5ba0",
+        "g_endingDispEnvs": "0x800a5b30",
+        "g_endingDrawEnvs": "0x800a5a78",
+        "g_endingFadeOutDrMode": "0x800a48b8",
+        "g_endingFadeOutOT": "0x800a4890",
+        "g_endingFadeOutTile": "0x800a4898",
+        "g_endingInProgress": "0x800a5ba8",
+        "g_endingMovieBuffer": "0x800a4920",
+        "g_endingNextPrim": "0x800a5b94",
+        "g_endingNode0": "0x800a5b60",
+        "g_endingNode1": "0x800a5b70",
+        "g_endingNode4": "0x800a5a28",
+        "g_endingOT": "0x800a5b98",
+        "g_endingPad0Keys": "0x800a5b8c",
+        "g_endingPad0KeysPressed": "0x800a5b84",
+        "g_endingPad0KeysReleased": "0x800a5b58",
+        "g_endingPad1Keys": "0x800a5b90",
+        "g_endingPad1KeysPressed": "0x800a5b88",
+        "g_endingPad1KeysReleased": "0x800a5b5c",
+        "g_endingScriptPc": "0x800a4924",
+        "g_endingSprites": "0x800a4928",
+        "g_endingVSyncMode": "0x800a5ba4"
       }
     },
     "src/PREVIEWS/overlays/eqipmenu/eqipmenu.c": {
@@ -1873,7 +1897,7 @@
         "g_SceneDrawEnvs": "0x8011342c"
       }
     },
-    "src/PREVIEWS/overlays/field/field_camera.c": {
+    "src/retail/field/field_camera.c": {
       "size": 2940,
       "addresses": {
         ".data": "0x800de7ac",
@@ -42439,7 +42463,7 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/overlays/ending/ending.c": [
+    "src/retail/ending/ending.c": [
       {
         "section": ".data",
         "address": "0x800a2604",
@@ -42459,6 +42483,10 @@
           [
             8700,
             4
+          ],
+          [
+            8704,
+            24
           ],
           [
             8728,
@@ -42518,6 +42546,23 @@
         "symbols": {
           ".text": "0x800a2f9c"
         }
+      }
+    ],
+    "src/retail/field/field_camera.c": [
+      {
+        "section": ".data",
+        "address": "0x800de7ac",
+        "objects": [
+          [
+            0,
+            72
+          ],
+          [
+            72,
+            8
+          ]
+        ],
+        "symbols": {}
       }
     ],
     "src/PREVIEWS/overlays/field/field_debug.c": [
