@@ -159,7 +159,7 @@ magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
 matra dispatch geometry select_matra matra_blast matra
 mdance dispatch_data select mdance
 meikyo dispatch_data flip
-mgbeam dispatch flip mgbeam_attach mgbeam_muzzle seed_puff
+mgbeam dispatch flip mgbeam_attach mgbeam_muzzle mgbeam_start seed_puff
 minimam dispatch select minimam
 missile dispatch endpoints_9 flip impact
 mizu dispatch endpoints_8 flip mizu mizu_start
