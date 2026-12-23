@@ -3,3 +3,5 @@
 #include "../magic/effect_data.h"
 
 s32 g_MagicTrailIndex = 0; // the newest point of the trail of the blade
+// No code of any release reads this word, so the type is a guess.
+s32 g_MagicUnusedTrailWord = 0;
