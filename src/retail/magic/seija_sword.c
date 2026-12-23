@@ -21,7 +21,7 @@ extern MagicSwordEffect g_BattleEffectSlots[];
 extern u8 g_BattleTargetSlots[];
 extern void* g_BattlePrim;
 extern s16 g_MagicJumpFrames[HIT_COUNT + 1];
-extern s16 g_MagicHitFrames[HIT_COUNT + 1];
+extern s16 g_MagicHitFrames[HIT_COUNT];
 extern s16 g_MagicHit;
 extern s16 g_MagicHitDelay;
 extern SVECTOR g_MagicPoint;

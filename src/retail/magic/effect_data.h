@@ -1,0 +1,48 @@
+#ifndef RETAIL_MAGIC_EFFECT_DATA_H
+#define RETAIL_MAGIC_EFFECT_DATA_H
+
+// What the data files of the effects (src/retail/magic_<name>/) have in common: animations for BattleSpriteAnimAdd,
+// which are SpriteAnim with the real number of frames and quads.
+#include "effect.h"
+
+// getTPage() asks for the graphics chip at run time, so it cannot stand in data.
+#define TPAGE(depth, blend, x, y) ((depth) << 7 | (blend) << 5 | (y) >> 4 | (x) >> 6)
+
+#define SPRITE_ANIM_MARK 0x2023 // in front of every animation, not read
+
+// Colour codes of a SpriteRenderDesc, POLY_FT4
+#define SPRITE_POLY 0x2C
+#define SPRITE_POLY_TRANS 0x2E
+
+enum SpriteQuadFlags {
+    SPRITE_FLIP_U = 0x1,
+    SPRITE_FLIP_V = 0x2,
+    SPRITE_TRANS = 0x100,      // translucent, whatever the descriptor says
+    SPRITE_TEXEL_SIZE = 0x200, // the part of the texture has its own size, else that of the quad
+};
+#define SPRITE_PALETTE(n) ((n) << 2) // left by the tool that made the animations, not read
+
+#define SPRITE_QUAD(flags, x, y, u, v, page, palette, w, uw, h, vh)                                                    \
+    {(flags) | ((uw) != (w) || (vh) != (h) ? SPRITE_TEXEL_SIZE : 0), x, y, u, v, page, palette, w, uw, h, vh}
+// The older animations leave the size in the texture 0 when it is that of the quad.
+#define SPRITE_PLAIN_QUAD(flags, x, y, u, v, page, palette, w, h) {flags, x, y, u, v, page, palette, w, 0, h, 0}
+#define SPRITE_FRAME(flags, x, y, u, v, page, palette, w, uw, h, vh)                                                   \
+    {0, 1, {SPRITE_QUAD(flags, x, y, u, v, page, palette, w, uw, h, vh)}}
+#define SPRITE_PLAIN_FRAME(flags, x, y, u, v, page, palette, w, h)                                                     \
+    {0, 1, {SPRITE_PLAIN_QUAD(flags, x, y, u, v, page, palette, w, h)}}
+
+#define SPRITE_FRAME_OF(quadTotal)                                                                                     \
+    struct {                                                                                                           \
+        s16 pad;                                                                                                       \
+        s16 quadCount;                                                                                                 \
+        SpriteQuad quads[quadTotal];                                                                                   \
+    }
+#define SPRITE_ANIM_OF(frameTotal, quadTotal)                                                                          \
+    struct {                                                                                                           \
+        s32 mark;                                                                                                      \
+        s32 frameCount;                                                                                                \
+        SPRITE_FRAME_OF(quadTotal) frames[frameTotal];                                                                 \
+    }
+#define SPRITE_ANIM(frameTotal) SPRITE_ANIM_OF(frameTotal, 1)
+
+#endif
