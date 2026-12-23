@@ -206,15 +206,20 @@ does not have, is compared as zero and not counted.
 `data` in the maps and in `matched.json`) and are never part of the bytes of C code.
 
 - `configs/retail/assembly.txt` lists handwritten `.s` modules. The assembler gets `RETAIL_<VERSION>` as a symbol.
-- `configs/retail/data.txt` lists C files whose `.data` and `.rodata` are compared, in order of preference. A
-  variable is looked for where the matched code uses it, or next to its neighbours in the file. Names of other
-  listed files help too, so a table that differs in retail can go to a file of its own. Pointers must agree with
+- `configs/retail/data.txt` lists C files whose `.data`, `.rodata` and `.sdata` are compared, in order of
+  preference. A variable is looked for where the matched code uses it, or next to its neighbours in the file. Names of
+  other listed files help too, so a table that differs in retail can go to a file of its own. Pointers must agree with
   the addresses of the code. If no name leads to a section, its address can follow the file name.
+- Files compiled with `-G` keep small variables in `.sdata`. The code reaches them through `$gp`, whose value comes
+  from the start code of the executable. A variable with several possible places is left out, and the address after a
+  file name does not apply to `.sdata`.
 
 `extract` writes `assets/<VERSION>/retail_files.h` with the sector and size of every file on that disc, for the file
 tables. Sony's assembler left garbage in the padding after short tables. It is different in every release and
 is not counted as data. `alignment` in `matched.json` lists it, with the zero words between files, and the build
-prints how many bytes of a module are neither matched nor alignment.
+prints how many bytes of a module are neither matched nor alignment. Variables without a value (`.sbss` and `.bss`)
+are not compared: the executable has only zeros for them, which fit any source. The build prints on its own how many
+of the unmatched bytes are zeros at the end of a file.
 The number of matched bytes is unsuitable as a percentage of the executable code.
 
 ### Permuting on darwine

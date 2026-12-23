@@ -16,7 +16,7 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 
 CONFIG = Path("configs/retail")
-SECTIONS = (".rodata", ".data")
+SECTIONS = (".rodata", ".data", ".sdata")
 
 
 def listed(name):
@@ -39,10 +39,11 @@ def code_references(elf, section):
         word = struct.unpack_from("<I", text, r["r_offset"])[0]
         if r["r_info_type"] == 5:
             high = word << 16
-        elif r["r_info_type"] == 6:
+        elif r["r_info_type"] in (6, 7):  # R_MIPS_GPREL16 has no high half
             low = ((word + 0x8000) & 0xFFFF) - 0x8000
+            upper = high if r["r_info_type"] == 6 else 0
             named = symbol["st_info"]["bind"] != "STB_LOCAL"
-            offset = ((high + low) & 0xFFFFFFFF) + symbol["st_value"]
+            offset = ((upper + low) & 0xFFFFFFFF) + symbol["st_value"]
             yield r["r_offset"], symbol["st_value"] if named else offset
 
 
@@ -189,7 +190,11 @@ def find_data(obj, target, origin, unit, common, free, places, hint):
         found = places[section]
         placed = []
         for start, end in zip(offsets, [*offsets[1:], len(data)]):
-            bases = {hint} if hint else candidates(found, start)
+            small = section == ".sdata"
+            bases = {hint} if hint and not small else candidates(found, start)
+            # A few bytes fit in many places, so several known ones prove nothing
+            if small and len(bases) > 1:
+                continue
             if not bases:
                 position = unique_position(data, relocs, start, end, target)
                 bases = set() if position is None else {origin + position - start}
@@ -244,7 +249,7 @@ def link_data(obj, group, output):
     symbols = group["symbols"]
     lines = ["SECTIONS {"]
     lines += [f"  {n} = {value};" for n, value in symbols.items() if n[0] != "."]
-    for name in {".text", ".rodata", ".data", ".bss"} - {section}:
+    for name in {".text", ".rodata", ".data", ".sdata", ".sbss", ".bss"} - {section}:
         value = symbols.get(name, "0x80000000")
         lines.append(f"  {name} {value} (NOLOAD) : SUBALIGN(4) {{ *({name}) }}")
     lines.append(f"  {section} {group['address']} : SUBALIGN(4) {{ *({section}) }}")
@@ -481,6 +486,13 @@ def alignment(ranges, variables, target):
         end = max(end, stop)
 
 
+def empty_tail(ranges, target):
+    """Count the unmatched zeros at the end of a file, where variables without a value lie."""
+    start = len(target.rstrip(b"\0"))
+    used = sum(max(0, min(b, ranges.size) - max(a, start)) for a, b in ranges.taken)
+    return ranges.size - start - used
+
+
 def match_extra(version, manifest, plan, discover, folder, occupied, results):
     from retail_match import module_for
 
@@ -520,6 +532,6 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
         covered = sum(min(b, free.size) - a for a, b in free.taken)
         print(
             f"{version}: {module} has {sum(size for _, size in gaps)} bytes of alignment"
-            f" and {free.size - covered} unmatched bytes."
+            f" and {free.size - covered} unmatched bytes, {empty_tail(free, target)} of them zeros at its end."
         )
     return report
