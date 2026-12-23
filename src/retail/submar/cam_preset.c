@@ -2,6 +2,7 @@
 
 #include "submar.h"
 
+// Starts the way of the camera from where it is now to one of its presets.
 void SubStartCameraPreset(s32 idx) {
     SubCamPreset* preset;
     s32 src;

@@ -2,6 +2,7 @@
 
 #include "submar.h"
 
+// Like SubUpdateEnemySound for the torpedoes that move. Only those of the enemies are warned of.
 void SubUpdateTorpedoSound(void) {
     s32 i;
     s32 count;
@@ -19,9 +20,9 @@ void SubUpdateTorpedoSound(void) {
     i = 0;
     player = &g_SubPlayer;
     torp = g_SubTorpedoes;
-    for (; i < 32; i++, torp++) {
-        if (torp->flags & 6) {
-            if (torp >= &g_SubTorpedoes[16]) {
+    for (; i < SUB_TORPEDOES; i++, torp++) {
+        if (torp->flags & SUB_TORPEDO_MOVES) {
+            if (torp >= &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
                 player->alerts |= SUB_ALERT_TORPEDO;
             }
             weight = torp->dist;
@@ -29,7 +30,7 @@ void SubUpdateTorpedoSound(void) {
             if (weight >= 0) {
                 dot = torp->fwdDot;
                 count++;
-                if (dot < -2048 && (torp->flags & 2)) {
+                if (dot < -2048 && (torp->flags & SUB_TORPEDO_RUNS)) {
                     player->alerts |= SUB_ALERT_TORPEDO_NEAR;
                 }
                 if (dot < 0) {

@@ -22,7 +22,7 @@ void SubUpdateScoreHud(void) {
     score = 0;
     enemy = g_SubEnemies;
     do {
-        if (enemy->flags & (SUB_ENEMY_ALIVE | SUB_ENEMY_STOPPED)) {
+        if (enemy->flags & SUB_ENEMY_PRESENT) {
             score += enemy->hp;
         }
         enemy++;

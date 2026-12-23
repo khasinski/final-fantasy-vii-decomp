@@ -2,6 +2,7 @@
 
 #include "submar.h"
 
+// Places mines at random in the water over the floor, but not near the player.
 void SubPlaceMines(s16 count) {
     s32 minDepth;
     s32 pz;
@@ -14,23 +15,23 @@ void SubPlaceMines(s16 count) {
     SubMapCell* cell;
 
     minDepth = g_SubMinDepth / 4096;
-    pz = g_SubPlayer.cell / 64;
-    px = g_SubPlayer.cell % 64;
+    pz = g_SubPlayer.cell / SUB_MAP_SIDE;
+    px = g_SubPlayer.cell % SUB_MAP_SIDE;
 
-    if (count > 500) {
-        count = 500;
+    if (count > SUB_MINES) {
+        count = SUB_MINES;
     }
 
     while (count > 0) {
         placed = 0;
-        for (i = 0; i < 4096; i++) {
+        for (i = 0; i < SUB_MAP_CELLS; i++) {
             cell = &g_SubMapCells[i];
-            if (cell->flags & 0x2000) {
+            if (cell->flags & SUB_CELL_MINE) {
                 continue;
             }
             placed = 1;
-            cz = i / 64 - pz;
-            cx = i % 64 - px;
+            cz = i / SUB_MAP_SIDE - pz;
+            cx = i % SUB_MAP_SIDE - px;
             if ((u32)(cz + 2) < 5 && (u32)(cx + 2) < 5) {
                 continue;
             }
@@ -40,7 +41,7 @@ void SubPlaceMines(s16 count) {
             if ((s16)rand() >= 127) {
                 continue;
             }
-            cell->flags = 0x2000;
+            cell->flags = SUB_CELL_MINE;
             y = 1024 - (((rand() * 8) / 32767) << 6);
             if (y < 0) {
                 y = 0;

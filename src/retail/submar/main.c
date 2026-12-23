@@ -313,7 +313,7 @@ u16 SubMain(u8 mission) {
                 if (g_SubTimer.limit < g_SubTimer.elapsed) {
                     end = SUB_END_TIME;
                 }
-                if (!(g_SubEnemies[0].flags & 3)) {
+                if (!(g_SubEnemies[0].flags & SUB_ENEMY_PRESENT)) {
                     end = SUB_END_WON;
                 }
                 if (g_SubEnemySunk + g_SubEnemySinking >= g_SubEnemyTotal) {

@@ -8,6 +8,7 @@ typedef struct {
     /* 0x0C */ u32 data[1];
 } SubTimBlock;
 
+// Sends a TIM file to the video memory and notes where its palette and its picture are.
 void SubLoadTim(u8* buf, SubTimInfo* info) {
     u32 mode;
     RECT rect;

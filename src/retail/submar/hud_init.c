@@ -23,22 +23,22 @@ void SubInitHud(void) {
     s32 v;
 #endif
 
-    clut = g_SubMapTimInfo.clut;
+    clut = g_SubGaugeTimInfo.clut;
     ClearOTag(g_SubHudOt, 20);
     ClearOTag(g_SubAlertOt, 8);
 
     for (i = 0; i < 4; i++) {
-        SetDrawMode(&g_SubAlertSprites[i].mode, 0, 0, SUB_TPAGE(g_SubMapTimInfo, 1), 0);
+        SetDrawMode(&g_SubAlertSprites[i].mode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 1), 0);
         g_SubAlertSprites[i].sprite.clut = clut + 3;
         MargePrim(&g_SubAlertSprites[i].mode, &g_SubAlertSprites[i].sprite);
     }
     g_SubAlertSprites[0].sprite.clut = clut + 1;
     g_SubAlertSprites[1].sprite.clut = clut + 1;
 
-    SetDrawMode(&g_SubDepthGauge.titleMode, 0, 0, SUB_TPAGE(g_SubMapTimInfo, 1), 0);
+    SetDrawMode(&g_SubDepthGauge.titleMode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 1), 0);
     g_SubDepthGauge.title.clut = clut;
     MargePrim(&g_SubDepthGauge.titleMode, &g_SubDepthGauge.title);
-    SetDrawMode(&g_SubDepthGauge.mode, 0, 0, SUB_TPAGE(g_SubMapTimInfo, 0), 0);
+    SetDrawMode(&g_SubDepthGauge.mode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 0), 0);
     catPrim(&g_SubDepthGauge.mode, &g_SubDepthGauge.parts[0]);
     for (i = 0; i < 6; i++) {
         g_SubDepthGauge.parts[i].clut = clut;
@@ -47,10 +47,10 @@ void SubInitHud(void) {
     }
     catPrim(&g_SubDepthGauge.titleMode, &g_SubDepthGauge.mode);
 
-    SetDrawMode(&g_SubSpeedGauge.titleMode, 0, 0, SUB_TPAGE(g_SubMapTimInfo, 1), 0);
+    SetDrawMode(&g_SubSpeedGauge.titleMode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 1), 0);
     g_SubSpeedGauge.title.clut = clut;
     MargePrim(&g_SubSpeedGauge.titleMode, &g_SubSpeedGauge.title);
-    SetDrawMode(&g_SubSpeedGauge.mode, 0, 0, SUB_TPAGE(g_SubMapTimInfo, 0), 0);
+    SetDrawMode(&g_SubSpeedGauge.mode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 0), 0);
     catPrim(&g_SubSpeedGauge.mode, &g_SubSpeedGauge.parts[0]);
     for (i = 0; i < 6; i++) {
         g_SubSpeedGauge.parts[i].clut = clut;
@@ -93,15 +93,15 @@ void SubInitHud(void) {
     catPrim(&g_SubCompass[1], &g_SubCompass[2]);
     termPrim(&g_SubCompass[2]);
 
-    SetDrawMode(&g_SubHullBar.barMode, 0, 0, SUB_TPAGE(g_SubMapTimInfo, 1), 0);
-    SetDrawMode(&g_SubHullBar.mode, 0, 0, SUB_TPAGE(g_SubMapTimInfo, 0), 0);
+    SetDrawMode(&g_SubHullBar.barMode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 1), 0);
+    SetDrawMode(&g_SubHullBar.mode, 0, 0, SUB_TPAGE(g_SubGaugeTimInfo, 0), 0);
     g_SubHullBar.frame.clut = clut;
     MargePrim(&g_SubHullBar.barMode, &g_SubHullBar.bar);
     MargePrim(&g_SubHullBar.mode, &g_SubHullBar.frame);
     catPrim(&g_SubHullBar.barMode, &g_SubHullBar.mode);
     termPrim(&g_SubHullBar.mode);
 
-    g_SubRightDial.beam.tpage = SUB_TPAGE(g_SubMapTimInfo, 0);
+    g_SubRightDial.beam.tpage = SUB_TPAGE(g_SubGaugeTimInfo, 0);
     g_SubRightDial.parts[0].clut = clut + 2;
     g_SubRightDial.parts[1].clut = clut;
     g_SubRightDial.beam.clut = clut + 1;
@@ -109,7 +109,7 @@ void SubInitHud(void) {
     catPrim(&g_SubRightDial.parts[0], &g_SubRightDial.beam);
     termPrim(&g_SubRightDial.beam);
 
-    g_SubLeftDial.beam.tpage = SUB_TPAGE(g_SubMapTimInfo, 0);
+    g_SubLeftDial.beam.tpage = SUB_TPAGE(g_SubGaugeTimInfo, 0);
     g_SubLeftDial.parts[0].clut = clut + 2;
     g_SubLeftDial.parts[1].clut = clut;
     g_SubLeftDial.beam.clut = clut + 1;
@@ -163,9 +163,9 @@ void SubInitHud(void) {
 
     SUB_INIT_TEXT(g_SubClock, 5, 7);
 
-    SetDrawMode(&g_SubTextMode, 0, 0, SUB_TPAGE(g_SubHudTimInfo, 1), 0);
+    SetDrawMode(&g_SubTextMode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
     addPrim(&g_SubHudOt[14], &g_SubTextMode);
-    SetDrawMode(&g_SubFade.mode, 0, 0, SUB_TPAGE(g_SubHudTimInfo, 1), 0);
+    SetDrawMode(&g_SubFade.mode, 0, 0, SUB_TPAGE(g_SubTextTimInfo, 1), 0);
     MargePrim(&g_SubFade.mode, &g_SubFade.tile);
     termPrim(&g_SubFade.mode);
 

@@ -10,7 +10,7 @@ typedef struct {
 
 // Makes the axes of a torpedo from its three angles.
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes) {
-    s32 unused;
+    s32 unused; // only takes its place on the stack, as in the original
     u32 entry;
 
     {

@@ -5,7 +5,7 @@
 
 // Makes the matrix of a model from its three angles and the view. Nothing in the module calls it.
 void SubRotInView(SVECTOR* rot, MATRIX* mat) {
-    s32 unused;
+    s32 unused; // only takes its place on the stack, as in the original
     u32 entry;
     s32 value;
     s32 low;

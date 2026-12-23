@@ -2,6 +2,10 @@
 
 #include "submar.h"
 
+// Taken for the neighbours beyond the border.
+#define SUB_BORDER_HEIGHT 0x3C0
+
+// Makes the squares of the sea floor from the heights of the file, with the heights of the neighbours.
 void SubInitMapCells(void) {
     u8* src;
     SubMapCell* cell;
@@ -25,29 +29,29 @@ void SubInitMapCells(void) {
         cell->mineY = h << 6;
         cell->flags = 0;
         cell++;
-    } while (cell < &g_SubMapCells[4096]);
+    } while (cell < &g_SubMapCells[SUB_MAP_CELLS]);
 
     cell = g_SubMapCells;
-    for (i = 0; i < 4096; i++, cell++) {
-        if (i % 64 != 63) {
+    for (i = 0; i < SUB_MAP_CELLS; i++, cell++) {
+        if (i % SUB_MAP_SIDE != SUB_MAP_SIDE - 1) {
             cell->hRight = cell[1].height;
         } else {
-            cell->hRight = 0x3C0;
+            cell->hRight = SUB_BORDER_HEIGHT;
         }
-        if (i & 63) {
+        if (i & (SUB_MAP_SIDE - 1)) {
             cell->hLeft = cell[-1].height;
         } else {
-            cell->hLeft = 0x3C0;
+            cell->hLeft = SUB_BORDER_HEIGHT;
         }
-        if (i / 64 != 63) {
-            cell->hDown = cell[64].height;
+        if (i / SUB_MAP_SIDE != SUB_MAP_SIDE - 1) {
+            cell->hDown = cell[SUB_MAP_SIDE].height;
         } else {
-            cell->hDown = 0x3C0;
+            cell->hDown = SUB_BORDER_HEIGHT;
         }
-        if (i / 64 != 0) {
-            cell->hUp = cell[-64].height;
+        if (i / SUB_MAP_SIDE != 0) {
+            cell->hUp = cell[-SUB_MAP_SIDE].height;
         } else {
-            cell->hUp = 0x3C0;
+            cell->hUp = SUB_BORDER_HEIGHT;
         }
     }
 }
