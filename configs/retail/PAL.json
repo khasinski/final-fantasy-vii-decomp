@@ -6608,7 +6608,9 @@
             "CdIntToPos": "0x8003e1c4",
             "ReadDiskNo": "0x80034354",
             "SysCdromStop": "0x80034108",
-            "SysMovieLoadMovieSettings": "0x80034f38"
+            "SysMovieLoadMovieSettings": "0x80034f38",
+            "SystemLoadFileBySector": "0x80033e3c",
+            "SysCdromStartLoadLzs": "0x80033e7c"
           },
           "functions": {
             "SysCdromSeek": [
@@ -6634,6 +6636,34 @@
             "CdOpCallback": [
               2460,
               56
+            ],
+            "SysCdromLoadFile": [
+              1176,
+              132
+            ],
+            "SysCdromLoadLzs": [
+              1308,
+              132
+            ],
+            "SYS_GetDiskNo": [
+              2376,
+              32
+            ],
+            "SysCdromGetOp": [
+              2408,
+              16
+            ],
+            "CdOpIdle": [
+              2424,
+              8
+            ],
+            "CdOpStopped": [
+              2432,
+              8
+            ],
+            "CdOpComplete": [
+              2440,
+              20
             ]
           }
         },
@@ -7459,6 +7489,14 @@
             "SysMenuNop2": [
               1092,
               8
+            ],
+            "SysAddStatusAttackBit": [
+              2272,
+              72
+            ],
+            "SysAddStatusProtectBit": [
+              2344,
+              72
             ]
           }
         },
@@ -7700,7 +7738,16 @@
             "InputInit": "0x8001c450",
             "SysMenuLoadParty": "0x80026104",
             "SysMenuLoadPartyLimits": "0x800260b8",
-            "SystemMenuAddHpByPartyId": "0x800258e4"
+            "SystemMenuAddHpByPartyId": "0x800258e4",
+            "ITEMMENU_StealAllMateria": "0x801d2d74",
+            "ITEMMENU_ReturnStolenMateria": "0x801d2e84",
+            "ITEMMENU_UnequipCharacterMateria": "0x801d2f00",
+            "ITEMMENU_RestoreCharacterMateria": "0x801d3138",
+            "ITEMMENU_BackupCharacterMateria": "0x801d3018",
+            "ITEMMENU_LoadCoinTexture": "0x801d3228",
+            "BGINMENU_CheckMasterMateria": "0x801d05c4",
+            "BGINMENU_AddMasterMateria": "0x801d0704",
+            "g_AccessoryTable": "0x80071b08"
           },
           "functions": {
             "HandleNameMenu": [
@@ -7819,13 +7866,109 @@
               27684,
               304
             ],
+            "HandleStealAllMateria": [
+              22552,
+              56
+            ],
+            "HandleReturnStolenMateria": [
+              22608,
+              56
+            ],
+            "HandleUnequipCharacterMateria": [
+              22664,
+              68
+            ],
+            "HandleRestoreCharacterMateria": [
+              22732,
+              68
+            ],
+            "HandleBackupCharacterMateria": [
+              22800,
+              68
+            ],
+            "HandleLoadCoinTexture": [
+              22868,
+              56
+            ],
+            "HandleMasterMateriaCheck": [
+              23096,
+              68
+            ],
+            "HandleAddMasterMateria": [
+              23164,
+              68
+            ],
             "SysResetObtainedMateria": [
               24100,
               12
             ],
+            "SysMenuRemoveMateria": [
+              24468,
+              8
+            ],
+            "SysMenuSearchMateria": [
+              24476,
+              8
+            ],
+            "SysGetLeaderLevel": [
+              24484,
+              16
+            ],
+            "SysGetArmorAddressById": [
+              24740,
+              28
+            ],
+            "SysGetAccessoryAddressById": [
+              24768,
+              20
+            ],
             "SysMenuNop3": [
               24848,
               8
+            ],
+            "SystemMenuRemoveHpByPartyId": [
+              24908,
+              188
+            ],
+            "SystemMenuAddHpByPartyId": [
+              25096,
+              204
+            ],
+            "SystemMenuRemoveMpByPartyId": [
+              25300,
+              188
+            ],
+            "SystemMenuAddMpByPartyId": [
+              25488,
+              204
+            ],
+            "SystemMenuGetPartyGold": [
+              25800,
+              16
+            ],
+            "SysMenuStoreAvatarVram": [
+              25816,
+              68
+            ],
+            "SysMenuRestoreAvatarVram": [
+              25884,
+              68
+            ],
+            "SysMenuStoreFontVram": [
+              25952,
+              64
+            ],
+            "SysMenuRestoreFontVram": [
+              26016,
+              64
+            ],
+            "SysMenuLoadCharacterClutFromRam": [
+              26080,
+              64
+            ],
+            "SysMenuStoreCharacterClutToRam": [
+              26144,
+              64
             ],
             "SysMenuNop4": [
               27008,
@@ -7891,7 +8034,8 @@
             "GetTPage": "0x80046438",
             "SetSemiTrans": "0x80046714",
             "SysMenuSetDrawMode": "0x80026a5c",
-            "_gp": "0x80062c10"
+            "_gp": "0x80062c10",
+            ".bss": "0x80069600"
           },
           "functions": {
             "SysMenuCopyWindowRect": [
@@ -7921,6 +8065,14 @@
             "SysMenuDrawDialogDigits": [
               8660,
               568
+            ],
+            "SysMenuStoreWindowColor": [
+              4288,
+              64
+            ],
+            "SysMenuRestoreWindowColor": [
+              4352,
+              64
             ]
           }
         }
@@ -10297,6 +10449,22 @@
             "EndingSpriteStepToward": [
               9324,
               408
+            ],
+            "EndingRemoveNodeFromList": [
+              8104,
+              24
+            ],
+            "EndingPauseNode": [
+              8128,
+              12
+            ],
+            "EndingResumeNode": [
+              8140,
+              12
+            ],
+            "EndingKillNode": [
+              8152,
+              12
             ]
           }
         }
@@ -13151,6 +13319,22 @@
               3360,
               156
             ],
+            "func_800A1DB0": [
+              2504,
+              16
+            ],
+            "func_800A1DC0": [
+              2520,
+              16
+            ],
+            "func_800A1DD0": [
+              2536,
+              16
+            ],
+            "WmGetWmId": [
+              2552,
+              16
+            ],
             "func_800A2078": [
               3216,
               16
@@ -13264,6 +13448,14 @@
             ],
             "func_800A32F4": [
               3840,
+              16
+            ],
+            "func_800A368C": [
+              4760,
+              16
+            ],
+            "func_800A369C": [
+              4776,
               16
             ]
           }
@@ -13435,7 +13627,8 @@
             "WmLzsDecompress": "0x800a5bfc",
             "D_80109D3C": "0x80109d00",
             "WmLoadChunkGeometry": "0x800a5cf4",
-            "D_80109D38": "0x80109cfc"
+            "D_80109D38": "0x80109cfc",
+            "D_800E5674": "0x800e5638"
           },
           "functions": {
             "WmSubmarineFloatToPlanet": [
@@ -13577,6 +13770,38 @@
             "InitChunkPool": [
               15196,
               144
+            ],
+            "func_800A4494": [
+              7960,
+              16
+            ],
+            "func_800A44A4": [
+              7976,
+              16
+            ],
+            "func_800A44B4": [
+              7992,
+              16
+            ],
+            "func_800A45C4": [
+              8264,
+              16
+            ],
+            "func_800A45D4": [
+              8280,
+              16
+            ],
+            "func_800A45E4": [
+              8296,
+              16
+            ],
+            "func_800A45F4": [
+              8312,
+              16
+            ],
+            "func_800A4604": [
+              8328,
+              8
             ]
           }
         },
@@ -13750,7 +13975,13 @@
             "D_8011650C": "0x801164d0",
             "WmGetModelYOffset": "0x800a9ac8",
             "WmLoopCoordsAroundWorld": "0x800a6920",
-            "WmSetActorPos": "0x800a9c28"
+            "WmSetActorPos": "0x800a9c28",
+            "D_80109D64": "0x80109d28",
+            "D_80109D68": "0x80109d2c",
+            "D_800E5824": "0x800e57e8",
+            "WmInsertStructInEntityStructList": "0x800a8c34",
+            "WmUnlinkEntityAndInsertAsNew": "0x800a8ab8",
+            "WmMoveActorByDistance": "0x800a94e4"
           },
           "functions": {
             "WmReserveMapBuffer": [
@@ -13900,6 +14131,114 @@
             "WmSetPcEntityPosAndAltPos": [
               25124,
               96
+            ],
+            "func_800A886C": [
+              19676,
+              28
+            ],
+            "WmSetWorldProgress": [
+              19704,
+              16
+            ],
+            "func_800A8D58": [
+              20936,
+              248
+            ],
+            "func_800A8E50": [
+              21184,
+              248
+            ],
+            "WmUnlinkPcEntityFromAll": [
+              21476,
+              44
+            ],
+            "WmUnlinkActiveEntityFromAll": [
+              21520,
+              44
+            ],
+            "WmUnlinkPcLinkedEntityFromAll": [
+              21564,
+              76
+            ],
+            "func_800A9018": [
+              21640,
+              76
+            ],
+            "WmSetPcEntityAsActiveEntity": [
+              21852,
+              36
+            ],
+            "WmSetActiveEntityAsPcEntity": [
+              21888,
+              36
+            ],
+            "WmGetModelIdFromActiveEntity": [
+              21956,
+              32
+            ],
+            "WmGetModelIdFromPcEntity": [
+              21988,
+              32
+            ],
+            "WmGetActiveEntity": [
+              22020,
+              16
+            ],
+            "WmIsPcEntityModelInMask": [
+              22036,
+              60
+            ],
+            "WmIsActiveEntityModelInMask": [
+              22096,
+              60
+            ],
+            "func_800A9240": [
+              22192,
+              92
+            ],
+            "func_800A929C": [
+              22284,
+              92
+            ],
+            "WmSetActiveEntityDirectionAndRot": [
+              22768,
+              40
+            ],
+            "func_800A94A8": [
+              22808,
+              40
+            ],
+            "WmMoveActiveEntityByDistance": [
+              23272,
+              44
+            ],
+            "func_800A96A4": [
+              23316,
+              44
+            ],
+            "WmGetActiveEntityTotalRot": [
+              23576,
+              60
+            ],
+            "WmGetPcEntityTotalRot": [
+              23636,
+              60
+            ],
+            "func_800A984C": [
+              23740,
+              44
+            ],
+            "func_800A9878": [
+              23784,
+              44
+            ],
+            "WmSetActiveEntityPos": [
+              25036,
+              44
+            ],
+            "WmSetPcEntityPos": [
+              25080,
+              44
             ]
           }
         },
@@ -13929,6 +14268,30 @@
             "WmSetActiveEntityAnimId": [
               25916,
               32
+            ],
+            "WmGetPosFromActiveEntity": [
+              25328,
+              72
+            ],
+            "WmGetPosFromPcEntity": [
+              25400,
+              72
+            ],
+            "WmGetPos2FromActiveEntity": [
+              25472,
+              72
+            ],
+            "WmGetPos2FromPcEntity": [
+              25544,
+              72
+            ],
+            "func_800AA1B8": [
+              25616,
+              128
+            ],
+            "func_800AA238": [
+              25744,
+              128
             ]
           }
         },
@@ -14794,7 +15157,8 @@
             "D_80115A6C": "0x80115a30",
             "WmCalculateBoneMatrixes": "0x800c1454",
             "WmCalculateModelLighting": "0x800c31b4",
-            "WmSetGteColourSettings": "0x800af0d4"
+            "WmSetGteColourSettings": "0x800af0d4",
+            "PlayMusicTrack": "0x800b63b4"
           },
           "functions": {
             "WmApplyModelLightingById": [
@@ -14839,6 +15203,14 @@
             ],
             "func_800B63E0": [
               46740,
+              16
+            ],
+            "WmPlayCurrentMusicTrack": [
+              46932,
+              40
+            ],
+            "WmGetCurrentMusicTrack": [
+              46972,
               16
             ]
           }
@@ -15069,7 +15441,10 @@
             "func_800BCA48": "0x800bca0c",
             "WmLoadPcCharModelIntoMemory": "0x800b6a10",
             "WmRemoveMutexPriority": "0x800add10",
-            "WmLoadPackModelsIntoMemory": "0x800b6cd4"
+            "WmLoadPackModelsIntoMemory": "0x800b6cd4",
+            "D_80115A68": "0x80115a2c",
+            "g_BattleParams": "0x800706a0",
+            "D_80062F1A": "0x80062e12"
           },
           "functions": {
             "WmLoadPcCharModelIntoMemory": [
@@ -15356,17 +15731,97 @@
               49112,
               60
             ],
+            "func_800B715C": [
+              50024,
+              16
+            ],
+            "func_800B716C": [
+              50040,
+              16
+            ],
+            "func_800B7200": [
+              50188,
+              24
+            ],
+            "func_800B7218": [
+              50212,
+              16
+            ],
             "func_800B7820": [
               51756,
               24
+            ],
+            "func_800B785C": [
+              51816,
+              16
+            ],
+            "func_800B786C": [
+              51832,
+              16
+            ],
+            "func_800B7B1C": [
+              52520,
+              16
+            ],
+            "func_800B7B2C": [
+              52536,
+              16
+            ],
+            "func_800B7B3C": [
+              52552,
+              24
+            ],
+            "func_800B7BA0": [
+              52652,
+              16
+            ],
+            "func_800B7BB0": [
+              52668,
+              16
+            ],
+            "func_800B7BC0": [
+              52684,
+              16
+            ],
+            "func_800B7BD0": [
+              52700,
+              8
             ],
             "func_800B7C14": [
               52768,
               8
             ],
+            "func_800B7C44": [
+              52816,
+              20
+            ],
+            "func_800B7C58": [
+              52836,
+              20
+            ],
+            "func_800B7C6C": [
+              52856,
+              16
+            ],
             "WmDialogIsWindowWithId0Showing": [
               55176,
               16
+            ],
+            "WmDialogPrintParam": [
+              55644,
+              8
+            ],
+            "WmDialogPrintNoParam": [
+              55652,
+              8
+            ],
+            "WmScriptSetFirstToStoreStack": [
+              68672,
+              16
+            ],
+            "WmScriptIsDataInStoreStack": [
+              68688,
+              24
             ],
             "func_800BBD0C": [
               69400,
@@ -15581,7 +16036,10 @@
             "EndingLoadTim": "0x800a2c64",
             "SysCdromSetLzsExtract": "0x80034d08",
             "func_80034D5C": "0x80034d38",
-            "SysMoviePlay": "0x80034fa4"
+            "SysMoviePlay": "0x80034fa4",
+            "SystemLoadFileBySector": "0x80033e3c",
+            "SysCdromStartLoadLzs": "0x80033e7c",
+            "func_80034410": "0x80034414"
           },
           "functions": {
             "ENDING_Loop": [
@@ -15643,6 +16101,34 @@
             "EndingOpPlayMusic": [
               8952,
               88
+            ],
+            "EndingInitScriptPc": [
+              7844,
+              16
+            ],
+            "EndingOpHalt": [
+              7860,
+              8
+            ],
+            "EndingOpLoadFile": [
+              7868,
+              92
+            ],
+            "EndingOpLoadFileLzsAsync": [
+              7960,
+              92
+            ],
+            "EndingOpWaitCdIdle": [
+              8052,
+              36
+            ],
+            "EndingOpWaitCdIdle2": [
+              8356,
+              36
+            ],
+            "EndingOpEnd": [
+              8868,
+              16
             ]
           }
         },
@@ -15650,7 +16136,13 @@
           "addresses": {
             ".text": "0x800a040c",
             "RotMatrix": "0x8003be58",
-            "VectorNormal": "0x80039f58"
+            "VectorNormal": "0x80039f58",
+            "MulMatrix2": "0x8003b038",
+            "RotTrans": "0x8003bb38",
+            "ScaleMatrix": "0x8003b228",
+            "SetRotMatrix": "0x8003b358",
+            "SetTransMatrix": "0x8003b3e8",
+            "RotMatrixYXZ": "0x8003c0e8"
           },
           "functions": {
             "EndingObjInit": [
@@ -15672,6 +16164,14 @@
             "EndingObjStepToward": [
               12168,
               340
+            ],
+            "EndingObjUpdateMatrix": [
+              11856,
+              156
+            ],
+            "EndingObjUpdateMatrixYXZ": [
+              12012,
+              156
             ]
           }
         }

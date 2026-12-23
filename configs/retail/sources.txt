@@ -383,6 +383,11 @@ reference/ff7-decomp/src/mini/jet/jet_collide.c
 reference/ff7-decomp/src/mini/jet/jet_model.c
 reference/ff7-decomp/src/mini/jet/jet_node.c
 reference/ff7-decomp/src/mini/jet/jet_object.c
+src/retail/world/world_camera.c
+src/retail/world/world_fade.c
+src/retail/world/world_sky.c
+src/retail/world/world_load.c
+src/retail/world/world_ui_map.c
 reference/ff7-decomp/src/world/world.c
 reference/ff7-decomp/src/world/world2.c
 reference/ff7-decomp/src/menu/bginmenu.c

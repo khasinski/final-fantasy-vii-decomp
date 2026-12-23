@@ -1,0 +1,90 @@
+//! PSYQ=3.3 CC1=2.6.3
+// The fade of the screen, and two layers of snow on top of it.
+#include "world_private.h"
+
+enum { FADE_SCREEN, FADE_SNOW1, FADE_SNOW2, NUM_FADES };
+
+typedef union {
+    TILE tile;
+    SPRT sprt;
+} WorldFadePrim;
+
+extern WorldFadePrim g_WorldFadePrims[2][NUM_FADES];
+extern DR_MODE g_WorldFadeModes[2][NUM_FADES];
+extern s32 g_WorldFadeSteps[NUM_FADES];
+extern s32 g_WorldFadeLevels[NUM_FADES];
+extern s32 g_WorldFadeTargets[NUM_FADES];
+extern s32 g_WorldFadeTimers[NUM_FADES];
+
+void WmFadeOutSnow(s32 layer);
+
+void WmFadeInit(void) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        g_WorldFadePrims[i][FADE_SCREEN].tile.x0 = g_WorldFadePrims[i][FADE_SCREEN].tile.y0 = 0;
+        setWH(&g_WorldFadePrims[i][FADE_SCREEN].tile, 320, 240);
+        setTile(&g_WorldFadePrims[i][FADE_SCREEN].tile);
+        setSemiTrans(&g_WorldFadePrims[i][FADE_SCREEN].tile, 1);
+        SetDrawMode(&g_WorldFadeModes[i][FADE_SCREEN], 0, 1, getTPage(0, 2, 0, 0), NULL);
+
+        setSprt(&g_WorldFadePrims[i][FADE_SNOW1].sprt);
+        setSemiTrans(&g_WorldFadePrims[i][FADE_SNOW1].sprt, 1);
+        g_WorldFadePrims[i][FADE_SNOW1].sprt.x0 = g_WorldFadePrims[i][FADE_SNOW1].sprt.y0 = 0;
+        g_WorldFadePrims[i][FADE_SNOW1].sprt.u0 = g_WorldFadePrims[i][FADE_SNOW1].sprt.v0 = 0;
+        g_WorldFadePrims[i][FADE_SNOW1].sprt.clut = getClut(224, 480);
+        g_WorldFadePrims[i][FADE_SNOW1].sprt.w = 320;
+        g_WorldFadePrims[i][FADE_SNOW1].sprt.h = 240;
+
+        setSprt(&g_WorldFadePrims[i][FADE_SNOW2].sprt);
+        setSemiTrans(&g_WorldFadePrims[i][FADE_SNOW2].sprt, 1);
+        g_WorldFadePrims[i][FADE_SNOW2].sprt.x0 = g_WorldFadePrims[i][FADE_SNOW2].sprt.y0 = 0;
+        g_WorldFadePrims[i][FADE_SNOW2].sprt.u0 = g_WorldFadePrims[i][FADE_SNOW2].sprt.v0 = 0;
+        g_WorldFadePrims[i][FADE_SNOW2].sprt.clut = getClut(240, 480);
+        g_WorldFadePrims[i][FADE_SNOW2].sprt.w = 320;
+        g_WorldFadePrims[i][FADE_SNOW2].sprt.h = 240;
+
+        SetDrawMode(&g_WorldFadeModes[i][FADE_SNOW1], 0, 1, getTPage(0, 1, 384, 256), NULL);
+        SetDrawMode(&g_WorldFadeModes[i][FADE_SNOW2], 0, 1, getTPage(0, 1, 448, 256), NULL);
+    }
+    g_WorldFadeSteps[0] = g_WorldFadeSteps[1] = g_WorldFadeSteps[2] = 0;
+    g_WorldFadeTimers[0] = g_WorldFadeTimers[1] = g_WorldFadeTimers[2] = 0;
+    g_WorldFadeTargets[FADE_SCREEN] = g_WorldFadeLevels[FADE_SCREEN] = 255;
+    g_WorldFadeLevels[FADE_SNOW1] = g_WorldFadeLevels[FADE_SNOW2] = 0;
+    g_WorldFadeTargets[FADE_SNOW1] = g_WorldFadeTargets[FADE_SNOW2] = 128;
+}
+
+void WmFadeRender(void) {
+    s32 buffer;
+    s32 i;
+
+    buffer = WmGetCurrRenderBufferId();
+    for (i = 0; i < NUM_FADES; i++) {
+        g_WorldFadePrims[buffer][i].tile.r0 = g_WorldFadePrims[buffer][i].tile.g0 =
+            g_WorldFadePrims[buffer][i].tile.b0 = g_WorldFadeLevels[i];
+        if (g_WorldFadeSteps[i]) {
+            // The step of the screen grows with its level
+            g_WorldFadeLevels[i] += i == FADE_SCREEN
+                                        ? ((g_WorldFadeLevels[FADE_SCREEN] + 128) * g_WorldFadeSteps[FADE_SCREEN]) >> 8
+                                        : g_WorldFadeSteps[i];
+            if (g_WorldFadeLevels[i] <= 0) {
+                g_WorldFadeLevels[i] = 0;
+                g_WorldFadeSteps[i] = 0;
+            } else if (g_WorldFadeLevels[i] >= g_WorldFadeTargets[i]) {
+                g_WorldFadeLevels[i] = g_WorldFadeTargets[i];
+                g_WorldFadeSteps[i] = 0;
+            }
+        }
+        if (g_WorldFadeLevels[i]) {
+            addPrim(g_WorldOt, &g_WorldFadePrims[buffer][i]);
+            addPrim(g_WorldOt, &g_WorldFadeModes[buffer][i]);
+        }
+        if (g_WorldFadeTimers[i] && !--g_WorldFadeTimers[i]) {
+            WmFadeOutSnow(i);
+        }
+    }
+    g_WorldFadePrims[buffer][FADE_SNOW1].sprt.u0 = rsin((VSync(-1) * 16) & 0xFF0) >> 3;
+    g_WorldFadePrims[buffer][FADE_SNOW1].sprt.v0 = g_WorldFadeTimers[FADE_SNOW1] << 3;
+    g_WorldFadePrims[buffer][FADE_SNOW2].sprt.u0 = rcos((VSync(-1) * 16) & 0xFF0) >> 4;
+    g_WorldFadePrims[buffer][FADE_SNOW2].sprt.v0 = g_WorldFadeTimers[FADE_SNOW2] << 2;
+}
