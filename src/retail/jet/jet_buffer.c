@@ -5,8 +5,6 @@
 JetBuffer g_JetBuffers[2];
 JetBuffer* g_JetBufferPtr;
 
-static void JetPrimsInit(JetPrimBuffer* prims);
-
 void JetBuffersInit(void) {
     SetDefDrawEnv(&g_JetBuffers[0].draw, 0, 0, 320, 240);
     SetDefDispEnv(&g_JetBuffers[0].disp, 0, 240, 320, 240);
@@ -21,14 +19,14 @@ void JetBuffersInit(void) {
     setRGB0(&g_JetBuffers[0].draw, 0, 0, 8);
     setRGB0(&g_JetBuffers[1].draw, 0, 0, 8);
     SetGeomOffset(160, 160);
-    SetGeomScreen(256);
+    SetGeomScreen(RIDE_PROJECTION);
     SetDispMask(1);
     SetBackColor(0x80, 0x80, 0x80);
     SetFarColor(0, 0, 8);
-    JetPrimsInit(&g_JetBuffers[0].prims);
-    JetPrimsInit(&g_JetBuffers[1].prims);
-    JetPrimCursorsReset(&g_JetBuffers[0].prims);
-    JetPrimCursorsReset(&g_JetBuffers[1].prims);
+    RidePrimsInit(&g_JetBuffers[0].prims);
+    RidePrimsInit(&g_JetBuffers[1].prims);
+    RidePrimCursorsReset(&g_JetBuffers[0].prims);
+    RidePrimCursorsReset(&g_JetBuffers[1].prims);
     ClearOTagR(g_JetBuffers[0].ot, LEN(g_JetBuffers[0].ot));
     ClearOTagR(g_JetBuffers[1].ot, LEN(g_JetBuffers[1].ot));
     ClearOTagR(g_JetBuffers[0].hudOt, LEN(g_JetBuffers[0].hudOt));
@@ -40,50 +38,7 @@ void JetBuffersInit(void) {
 static void JetBufferReset(void) {
     ClearOTagR(g_JetBufferPtr->ot, LEN(g_JetBufferPtr->ot));
     ClearOTagR(g_JetBufferPtr->hudOt, LEN(g_JetBufferPtr->hudOt));
-    JetPrimCursorsReset(&g_JetBufferPtr->prims);
+    RidePrimCursorsReset(&g_JetBufferPtr->prims);
 }
 
-// Tag every primitive in the nine pools with its type and length.
-static void JetPrimsInit(JetPrimBuffer* prims) {
-    s32 i;
-
-    for (i = 0; i < LEN(prims->f3); i++) {
-        SetPolyF3(&prims->f3[i]);
-    }
-    for (i = 0; i < LEN(prims->f4); i++) {
-        SetPolyF4(&prims->f4[i]);
-    }
-    for (i = 0; i < LEN(prims->g3); i++) {
-        SetPolyG3(&prims->g3[i]);
-    }
-    for (i = 0; i < LEN(prims->g4); i++) {
-        SetPolyG4(&prims->g4[i]);
-    }
-    for (i = 0; i < LEN(prims->ft3); i++) {
-        SetPolyFT3(&prims->ft3[i]);
-    }
-    for (i = 0; i < LEN(prims->ft4); i++) {
-        SetPolyFT4(&prims->ft4[i]);
-    }
-    for (i = 0; i < LEN(prims->gt3); i++) {
-        SetPolyGT3(&prims->gt3[i]);
-    }
-    for (i = 0; i < LEN(prims->gt4); i++) {
-        SetPolyGT4(&prims->gt4[i]);
-    }
-    for (i = 0; i < LEN(prims->line); i++) {
-        SetLineF2(&prims->line[i]);
-    }
-}
-
-void JetPrimCursorsReset(JetPrimBuffer* prims) {
-    prims->f3Cursor = prims->f3;
-    prims->f4Cursor = prims->f4;
-    prims->g3Cursor = prims->g3;
-    prims->g4Cursor = prims->g4;
-    prims->ft3Cursor = prims->ft3;
-    prims->ft4Cursor = prims->ft4;
-    prims->gt3Cursor = prims->gt3;
-    prims->gt4Cursor = prims->gt4;
-    prims->lineCursor = prims->line;
-}
+#include "../ride_prims.inc"

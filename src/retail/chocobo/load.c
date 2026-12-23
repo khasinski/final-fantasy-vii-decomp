@@ -3,16 +3,15 @@
 //! JP_INT,PAL_FR,PAL_DE,PAL_ES: PSYQ=4.0 CC1=2.7.2 O=0 g=false gcoff=false
 
 #include "chocobo_retail.h"
-#include "retail_files.h"
+#include "../mini_files.h"
 
 // The first Japanese disc stores raw sectors in FIELD. Later builds compress each resource.
 #ifdef RETAIL_JP
 #define LoadRaceFile SystemLoadFileBySector
-#define RACE_DATA LBA_FIELD_CHOCOBO_DAT
 #else
 #define LoadRaceFile SysCdromStartLoadLzs
-#define RACE_DATA LBA_MINI_CHOCOBO_DAT
 #endif
+#define RACE_DATA MINI_LBA(CHOCOBO_DAT)
 
 enum ChocoboLba {
 #ifdef RETAIL_JP

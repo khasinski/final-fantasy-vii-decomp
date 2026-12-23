@@ -31,7 +31,7 @@
 .equ SVECTOR_SIZE, 8
 .equ SVECTOR_VZ, 4
 
-# JetTriangle: SVECTOR v0, v1, v2; CVECTOR c0, c1, c2
+# RideTriangle: SVECTOR v0, v1, v2; CVECTOR c0, c1, c2
 .equ TRI_V0, 0
 .equ TRI_V1, 8
 .equ TRI_V2, 16
@@ -40,7 +40,7 @@
 .equ TRI_C2, 32
 .equ TRI_SIZE, 36
 
-# JetModelDrawArgs and JetModel
+# RideModelDrawArgs and RideModel
 .equ ARGS_TRIS, 0
 .equ ARGS_PRIM, 4
 .equ ARGS_OT, 8
@@ -102,7 +102,7 @@
     nop
 .endm
 
-# Unpack the JetModelDrawArgs at $a0 into $a0-$a2. $v1 = number of triangles, $a3 = model.
+# Unpack the RideModelDrawArgs at $a0 into $a0-$a2. $v1 = number of triangles, $a3 = model.
 .macro LoadModelDrawArgs
     lw         $a3, ARGS_MODEL($a0)
     lw         $a2, ARGS_OT($a0)
@@ -144,7 +144,7 @@
     sw         $t2, 0($t7)
 .endm
 
-# Body of a function POLY_G3* \function(JetModelDrawArgs* args): draw the triangles of a model with depth-cued vertex
+# Body of a function POLY_G3* \function(RideModelDrawArgs* args): draw the triangles of a model with depth-cued vertex
 # colours, each in the OT slot of its average depth / 2^\otShift. Triangles seen from behind and those whose slot is
 # not in 1..MODEL_MAX_OTZ are left out.
 #

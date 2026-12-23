@@ -1,34 +1,27 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 
 #include "submar.h"
-#include "retail_files.h"
+#include "../mini_files.h"
 
-// The files of the game. In the first release they lie in the folder of the field, and the discs in other languages
-// have their own textures.
-#ifdef RETAIL_JP
-#define SUB_FILE(name, type) {LBA_FIELD_##name##_##type, SIZE_FIELD_##name##_##type}
-#define SUB_LEVEL(number) LBA_FIELD_INITDAT##number##_BIN, SIZE_FIELD_INITDAT##number##_BIN
-#else
-#define SUB_FILE(name, type) {LBA_MINI_##name##_##type, SIZE_MINI_##name##_##type}
-#define SUB_LEVEL(number) LBA_MINI_INITDAT##number##_BIN, SIZE_MINI_INITDAT##number##_BIN
-#endif
+// The files of the game. The discs in other languages have their own textures.
+#define SUB_LEVEL(number) MINI_LBA(INITDAT##number##_BIN), MINI_SIZE(INITDAT##number##_BIN)
 
-SubFile g_SubMusicFiles[2] = {SUB_FILE(ASERI2, SND), SUB_FILE(SENSUI, SND)};
+SubFile g_SubMusicFiles[2] = {MINI_DISC_FILE(ASERI2_SND), MINI_DISC_FILE(SENSUI_SND)};
 #if defined(RETAIL_JP)
-SubFile g_SubTextTim = SUB_FILE(SEN011, TIZ);
-SubFile g_SubGaugeTim = SUB_FILE(SEN003, TIZ);
+SubFile g_SubTextTim = MINI_DISC_FILE(SEN011_TIZ);
+SubFile g_SubGaugeTim = MINI_DISC_FILE(SEN003_TIZ);
 #elif defined(RETAIL_PAL_FR)
-SubFile g_SubTextTim = SUB_FILE(SEN013F, TIZ);
-SubFile g_SubGaugeTim = SUB_FILE(SEN003F, TIZ);
+SubFile g_SubTextTim = MINI_DISC_FILE(SEN013F_TIZ);
+SubFile g_SubGaugeTim = MINI_DISC_FILE(SEN003F_TIZ);
 #elif defined(RETAIL_PAL_DE)
-SubFile g_SubTextTim = SUB_FILE(SEN013G, TIZ);
-SubFile g_SubGaugeTim = SUB_FILE(SEN003G, TIZ);
+SubFile g_SubTextTim = MINI_DISC_FILE(SEN013G_TIZ);
+SubFile g_SubGaugeTim = MINI_DISC_FILE(SEN003G_TIZ);
 #elif defined(SUB_SPANISH)
-SubFile g_SubTextTim = SUB_FILE(SEN013S, TIZ);
-SubFile g_SubGaugeTim = SUB_FILE(SEN003S, TIZ);
+SubFile g_SubTextTim = MINI_DISC_FILE(SEN013S_TIZ);
+SubFile g_SubGaugeTim = MINI_DISC_FILE(SEN003S_TIZ);
 #else
-SubFile g_SubTextTim = SUB_FILE(SEN013E, TIZ);
-SubFile g_SubGaugeTim = SUB_FILE(SEN003E, TIZ);
+SubFile g_SubTextTim = MINI_DISC_FILE(SEN013E_TIZ);
+SubFile g_SubGaugeTim = MINI_DISC_FILE(SEN003E_TIZ);
 #endif
 s32 g_SubLevelFiles[SUB_MISSIONS * 2] = {
     SUB_LEVEL(0), SUB_LEVEL(1), SUB_LEVEL(2), SUB_LEVEL(3), SUB_LEVEL(4), SUB_LEVEL(5),

@@ -30,10 +30,10 @@ s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex) {
         g_HighwayObjects[index].index = index;
         if (!parentIndex) {
             g_HighwayObjects[index].node =
-                HighwayNodeAlloc(modelId, 0, 0, 1, &g_HighwayRootNode, spawn->position.vx, spawn->position.vy,
+                RideNodeAlloc(modelId, 0, 0, 1, &g_RideRootNode, spawn->position.vx, spawn->position.vy,
                                  spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         } else {
-            g_HighwayObjects[index].node = HighwayNodeAlloc(
+            g_HighwayObjects[index].node = RideNodeAlloc(
                 modelId, 0, 0, 1, g_HighwayObjects[parentIndex].node, spawn->position.vx, spawn->position.vy,
                 spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         }
@@ -45,7 +45,7 @@ s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex) {
 inline void HighwayObjectFree(HighwayObject* object) {
     if (object->index != -1) {
         g_HighwayObjectCount--;
-        HighwayNodeFree(object->node);
+        RideNodeFree(object->node);
         HighwayObjectIndexFree(object->index);
         object->index = -1;
         object->active = 0;
@@ -62,11 +62,8 @@ s16 HighwayObjectIndexAlloc(void) {
 }
 
 void HighwayObjectIndexFree(s16 index) {
-    s16 next;
-
-    next = g_HighwayNextFreeObject;
+    g_HighwayObjectFreeList[index] = g_HighwayNextFreeObject;
     g_HighwayNextFreeObject = index;
-    g_HighwayObjectFreeList[index] = next;
 }
 
 void HighwayObjectsUpdate(HighwayBuffer* db) {
@@ -115,7 +112,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
             }
             obj->frame = (obj->frame + 1) % 3;
             obj->currentModel = obj->frame + HIGHWAY_MODEL_CRASH_FLASH;
-            obj->node->model = g_HighwayModelTable[obj->currentModel];
+            obj->node->model = g_RideModelTable[obj->currentModel];
             obj->age++;
             if (obj->age >= 3) {
                 HighwayObjectFree(obj);
@@ -131,7 +128,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
             }
             obj->frame = (obj->frame + 1) % 3;
             obj->currentModel = obj->frame + HIGHWAY_MODEL_FLASH;
-            obj->node->model = g_HighwayModelTable[obj->currentModel];
+            obj->node->model = g_RideModelTable[obj->currentModel];
             obj->age++;
             if (obj->age >= 2) {
                 HighwayObjectFree(obj);

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 FORCE_MEM=true FORCE_ADDR=true COMM=true
 
 #include "jet_private.h"
-#include "retail_files.h"
+#include "../mini_files.h"
 #include <gtemac.h>
 #include <libc.h>
 
@@ -38,7 +38,7 @@ u16 g_JetTriangleListHead;
 s32 g_JetPadDir; // 1..9 keypad layout, 0 = none
 s32 g_JetInputReset;
 s32 g_JetStartHeldFrames;
-JetNode* g_JetPopupNode[1]; // The code reads it like an array.
+RideNode* g_JetPopupNode[1]; // The code reads it like an array.
 s32* g_JetTrackPathOffsets;
 u32 g_JetTrackListsPrevPos;
 u8 g_JetPaused;
@@ -81,7 +81,7 @@ u16 g_JetFadeTPage;
 s32 g_JetScore;
 s32 g_JetTrackSegment;
 u8 g_JetBeamScroll;
-JetModel* g_JetModelTable[100];
+RideModel* g_RideModelTable[100];
 JetXbinAdr g_JetXbinAdr;
 u8 g_JetFiring;
 s32 g_JetCameraPathPos;
@@ -95,11 +95,11 @@ u8 g_JetExit;
 SVECTOR g_JetPopupRot;
 u16 g_JetSpriteClut[12];
 extern void* g_JetScratchpad;
-void* JetDrawModelTris(JetModelDrawArgs* args);
+void* JetDrawModelTris(RideModelDrawArgs* args);
 void JetProject3Points(SVECTOR* points, u_long* screen);
 void JetProjectBox(SVECTOR* points, u_long* screen);
-void* JetDrawModelTrisUI(JetModelDrawArgs* args);
-POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* sameTriangle);
+void* JetDrawModelTrisUI(RideModelDrawArgs* args);
+POLY_G3* JetDrawTriangle(RideTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, RideTriangle* sameTriangle);
 POLY_FT4* JetDrawTrackQuad(SVECTOR* left, POLY_FT4* prim, OT_TYPE* ot, SVECTOR* right);
 
 static void JetDrawEnergyGauge(void);
@@ -131,18 +131,11 @@ static void JetLoadAssets(void);
 
 static const RECT g_JetUnusedViewport = {0, 0, 320, 200};
 
-// The files are in the field folder of the first release.
-#ifdef RETAIL_JP
-#define JET_DISC_FILE(name) {LBA_FIELD_##name, SIZE_FIELD_##name}
-#else
-#define JET_DISC_FILE(name) {LBA_MINI_##name, SIZE_MINI_##name}
-#endif
-
 static Yamada g_JetAssetFiles[4] = {
-    JET_DISC_FILE(TEXADR_BIN),
-    JET_DISC_FILE(TEX_BIN),
-    JET_DISC_FILE(XBINADR_BIN),
-    JET_DISC_FILE(XBIN2_BIN),
+    MINI_DISC_FILE(TEXADR_BIN),
+    MINI_DISC_FILE(TEX_BIN),
+    MINI_DISC_FILE(XBINADR_BIN),
+    MINI_DISC_FILE(XBIN2_BIN),
 };
 // The first two are set again at the start of the game, but no code reads them.
 static s32 g_JetInitialVolume0 = 0x7F;
@@ -173,8 +166,8 @@ u16 MINI_Jet(void) {
     JetTrackPathLoad(1, 0);
     g_JetTrackRight = g_JetTrackPath;
     JetAudioInit();
-    SetFogNearFar(g_JetFogNear, g_JetFogFar, 256);
-    g_JetPopupNode[0] = JetNodeAlloc(JET_MODEL_BLUE_PLANE, 0, 0, 1, &g_JetRootNode, 1200, 50, 3000, 0, 1000, 0);
+    SetFogNearFar(g_JetFogNear, g_JetFogFar, RIDE_PROJECTION);
+    g_JetPopupNode[0] = RideNodeAlloc(JET_MODEL_BLUE_PLANE, 0, 0, 1, &g_RideRootNode, 1200, 50, 3000, 0, 1000, 0);
     while (1) {
         if (g_JetTrackSegment * JET_SEGMENT_POINTS > g_JetTrackPathLength - 16 || g_JetExit == 1) {
             break;
@@ -225,7 +218,7 @@ u16 MINI_Jet(void) {
         g_JetBufferPtr = next;
         ClearOTagR(g_JetBufferPtr->ot, LEN(g_JetBufferPtr->ot));
         ClearOTagR(g_JetBufferPtr->hudOt, LEN(g_JetBufferPtr->hudOt));
-        JetPrimCursorsReset(&g_JetBufferPtr->prims);
+        RidePrimCursorsReset(&g_JetBufferPtr->prims);
     }
     g_AkaoCmd.opcode = AKAO_SET_ALL_VOL_BALANCE;
     g_AkaoCmd.params[0] = 0;
@@ -234,8 +227,8 @@ u16 MINI_Jet(void) {
 }
 
 // Draw one object's model, project its bounding box and flag a cursor hit.
-void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object) {
-    JetModelDrawArgs args;
+void JetDrawObjectAndCheckHit(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object) {
+    RideModelDrawArgs args;
     s16 xs[JET_BOX_FACES];
     s16 ys[JET_BOX_FACES];
     MATRIX* m;
@@ -247,7 +240,7 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
 
     m = g_JetWorldMatrix;
     COPY_MATRIX(m, &node->m);
-    if (node->parent != &g_JetRootNode) {
+    if (node->parent != &g_RideRootNode) {
         CompMatrix(&node->parent->m, m, m);
     }
     g_JetWorldMatrix->t[0] -= g_JetCameraPos.vx;
@@ -284,7 +277,7 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
             maxY = ys[i];
         }
     }
-    if (JetVectorInsidePlanes((VECTOR*)g_JetWorldMatrix->t)) {
+    if (RideVectorInsidePlanes((VECTOR*)g_JetWorldMatrix->t)) {
         object->state.hit = 0;
         if (g_JetCursorX < maxX && minX < g_JetCursorX && g_JetCursorY < maxY && minY < g_JetCursorY &&
             g_JetFiring == 1) {
@@ -293,8 +286,8 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
     }
 }
 
-void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object) {
-    JetModelDrawArgs args;
+void JetDrawCartAndProjectBeams(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object) {
+    RideModelDrawArgs args;
     // Not used, but the frame has the room of these two locals of JetDrawObjectAndCheckHit.
     s16 xs[JET_BOX_FACES];
     s16 ys[JET_BOX_FACES];
@@ -303,7 +296,7 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
 
     m = g_JetWorldMatrix;
     COPY_MATRIX(m, &node->m);
-    if (node->parent != &g_JetRootNode) {
+    if (node->parent != &g_RideRootNode) {
         CompMatrix(&node->parent->m, m, m);
     }
     g_JetWorldMatrix->t[0] -= g_JetCameraPos.vx;
@@ -317,12 +310,12 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
     args.ot = &db->hudOt[otIndex];
     args.model = node->model;
     db->prims.g3Cursor = JetDrawModelTris(&args);
-    JetProject3Points(&g_JetModelTable[JET_MODEL_BEAM_ORIGINS]->tris[0].v0, screen);
+    JetProject3Points(&g_RideModelTable[JET_MODEL_BEAM_ORIGINS]->tris[0].v0, screen);
     g_JetBeam0OriginY = screen[1] >> 16;
     g_JetBeam0OriginX = screen[1];
     g_JetBeam0Vertex2Y = screen[2] >> 16;
     g_JetBeam0Vertex2X = screen[2];
-    JetProject3Points(&g_JetModelTable[JET_MODEL_BEAM_ORIGINS]->tris[1].v0, screen);
+    JetProject3Points(&g_RideModelTable[JET_MODEL_BEAM_ORIGINS]->tris[1].v0, screen);
     g_JetBeam1OriginY = screen[1] >> 16;
     g_JetBeam1OriginX = screen[1];
     g_JetBeam1Vertex2Y = screen[2] >> 16;
@@ -331,8 +324,8 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
 
 // Load a node's matrix into the GTE and draw its model's triangles. It has the parameters of
 // JetDrawObjectAndCheckHit but does not use the last two.
-static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object) {
-    JetModelDrawArgs args;
+static void JetDrawNodeUI(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object) {
+    RideModelDrawArgs args;
     MATRIX* m;
 
     m = g_JetWorldMatrix;
@@ -349,7 +342,7 @@ static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused,
 // Draw every background triangle on the draw list, front to back.
 static void JetDrawTriangleList(void) {
     JetListLink* list;
-    JetTriangle* tris;
+    RideTriangle* tris;
     u16 triId;
     POLY_G3* prim;
 
@@ -522,7 +515,7 @@ static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rot
     if (modelId == 0 || modelId == JET_MODEL_UFO) {
         return;
     }
-    g_JetPopupNode[0]->model = g_JetModelTable[modelId];
+    g_JetPopupNode[0]->model = g_RideModelTable[modelId];
     g_JetPopupRot.vx += rotationX;
     g_JetPopupRot.vy += rotationY;
     g_JetPopupRot.vz += rotationZ;
@@ -659,13 +652,13 @@ static void JetInitialize(void) {
     JetLoadAssets();
     g_JetInitMarker = 0x99;
     JetDrawListsInit();
-    JetNodesInit();
-    JetModelsReset();
+    RideNodesInit();
+    RideModelsReset();
     JetTrackInit();
     JetObjectsInit();
-    JetFrustumInit();
-    for (i = 0; i < LEN(g_JetModelTable); i++) {
-        g_JetModelTable[i] = JetModelBuild(i);
+    RideFrustumInit();
+    for (i = 0; i < LEN(g_RideModelTable); i++) {
+        g_RideModelTable[i] = RideModelBuild(i);
     }
     g_JetSpeed = 10000;
     g_JetFogNear = 10410;

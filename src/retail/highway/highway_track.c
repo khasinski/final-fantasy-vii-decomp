@@ -396,7 +396,7 @@ void HighwayTrackFreeSegment(void) {
     s32 i;
 
     for (i = 0; i < g_HighwayRoad[g_HighwayRoadHead].nodeCount; i++) {
-        HighwayNodeFree(g_HighwayRoad[g_HighwayRoadHead].nodes[i]);
+        RideNodeFree(g_HighwayRoad[g_HighwayRoadHead].nodes[i]);
     }
     g_HighwayRoad[g_HighwayRoadHead].nodeCount = 0;
 }
@@ -521,7 +521,7 @@ void HighwayTrackSpawnProps(void) {
                 pos.vy -= height;
             }
             g_HighwayRoad[g_HighwayRoadHead].nodes[count++] =
-                HighwayNodeAllocYXZ(modelId, &g_HighwayRootNode, &pos, &rot);
+                RideNodeAllocYXZ(modelId, &g_RideRootNode, &pos, &rot);
             g_HighwayRoad[g_HighwayRoadHead].nodeCount++;
         }
     }
