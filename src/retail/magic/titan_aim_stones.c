@@ -11,7 +11,7 @@ extern MagicShard g_MagicStones[];
 #define TOO_LONG(value) ((u32)((value) + 0x4000) > 0x8000)
 
 extern s32 g_MagicPlateSize;
-extern u8 g_MagicPlateVertices[];
+extern SVECTOR g_MagicPlateVertices[];
 extern MagicShard g_MagicPieces[];
 
 // The stones fly off along the normals of their faces.
@@ -74,7 +74,7 @@ void MagicAimPieces(void) {
     SVECTOR* corner;
     s32 count;
     s32 i;
-    u8* pool = g_MagicPlateVertices;
+    u8* pool = (u8*)g_MagicPlateVertices;
 
     face.list = (s16*)(pool + size);
     count = *face.list;

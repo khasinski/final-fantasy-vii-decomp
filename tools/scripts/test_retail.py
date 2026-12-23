@@ -14,6 +14,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from check_data_names import ENGINE_FACES, ICE_FACES, shared_addresses, wrong_models
+from check_data_names import model_size as checked_model_size
 from effect_progress import function_bytes
 from extract_assets import (
     in_version,
@@ -1085,6 +1087,52 @@ g_Model: .word 6
         check_asset_names("a.c", inputs, spans)
         with self.assertRaisesRegex(ValueError, "g_Model.inc"):
             check_asset_names("a.c", [*inputs, "assets/USA/game/g_Model.inc"], spans)
+
+
+class DataNamesTest(unittest.TestCase):
+    ORIGIN = 0x801B0000
+
+    def model(self):
+        """Three vertices, one triangle and three empty lists."""
+        face = struct.pack("<3h10x", 0, 8, 16)
+        return struct.pack("<I24x", 24) + struct.pack("<2h", 1, 0) + face + bytes(12)
+
+    def test_model_size(self):
+        model = self.model()
+        self.assertEqual(checked_model_size(model, 0, ENGINE_FACES), len(model))
+        self.assertIsNone(checked_model_size(model, 4, ENGINE_FACES))  # its vertices
+        self.assertIsNone(checked_model_size(model, len(model), ENGINE_FACES))  # behind the module
+        self.assertIsNone(checked_model_size(model[:-4], 0, ENGINE_FACES))
+        broken = bytearray(model)
+        broken[32] = 24  # a corner behind the last vertex
+        self.assertIsNone(checked_model_size(broken, 0, ENGINE_FACES))
+        ice = struct.pack("<I24x", 24) + struct.pack("<2h", 1, 0) + struct.pack("<3h14x", 0, 8, 16) + bytes(4)
+        self.assertEqual(checked_model_size(ice, 0, ICE_FACES), len(ice))
+
+    def plan(self, symbols, code):
+        pointers = {name: hex(address) for name, address in symbols.items()}
+        addresses = {name: hex(address) for name, address in code.items()}
+        return {
+            "units": {},
+            "effects": {"magic_test": {"unit": {"addresses": addresses}}},
+            "data": {"src/retail/magic_test/test_data.c": [{"symbols": pointers}]},
+        }
+
+    def test_wrong_models(self):
+        images = {"magic_test": (self.model(), self.ORIGIN)}
+        plan = self.plan({"g_TestBallModel": self.ORIGIN, "g_BattleShadowModel": 0x800EA294}, {})
+        self.assertEqual(list(wrong_models(plan, images)), [])
+        plan = self.plan({"g_TestBallModel2": self.ORIGIN + 4, "g_TestTexture": self.ORIGIN + 4}, {})
+        self.assertEqual(
+            list(wrong_models(plan, images)), [("magic_test", "g_TestBallModel2", hex(self.ORIGIN + 4))]
+        )
+
+    def test_shared_addresses(self):
+        plan = self.plan({"g_TestTexture": self.ORIGIN}, {"g_MagicTexture": self.ORIGIN})
+        self.assertEqual(list(shared_addresses(plan)), [])
+        for names in (("g_TestBall", "g_TestRing"), ("g_MagicBall", "g_MagicRing")):
+            plan = self.plan({names[0]: self.ORIGIN}, {names[1]: self.ORIGIN})
+            self.assertEqual(list(shared_addresses(plan)), [("magic_test", hex(self.ORIGIN), list(names))])
 
 
 class MergeMapsTest(unittest.TestCase):
