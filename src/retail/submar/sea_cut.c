@@ -2,11 +2,11 @@
 
 #include "sea.h"
 
+#ifndef RETAIL_JP // JP splits the triangles: nonmatching/retail/submar/sea_split.c
 // The errors of a projection that rule a triangle out: all but those of the depth and of the division, which come from
-// points that are too near, as the cut takes care of them.
+// points that are too near and are left to the cut.
 #define SEA_FLAG_ERRORS 0x7FF9EFFF
 
-#ifndef RETAIL_JP // JP splits the triangles: nonmatching/retail/submar/sea_split.c
 // Draws a triangle of the floor. What is nearer than the picture is cut off.
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     SeaWork* work;

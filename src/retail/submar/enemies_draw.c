@@ -49,7 +49,7 @@ void SubDrawDepthLines(void) {
 
     enemy = g_SubEnemies;
     ot = g_SubOt[g_SubBuffer];
-    prim = g_SubDepthPrims[g_SubBuffer];
+    prim = (u8*)g_SubDepthPrims[g_SubBuffer];
     do {
         if ((enemy->flags & SUB_ENEMY_PRESENT) && (enemy->flags & SUB_ENEMY_SEEN) &&
             (enemy->lockState & SUB_LOCK_MASK)) {

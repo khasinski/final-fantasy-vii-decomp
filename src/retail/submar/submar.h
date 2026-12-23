@@ -171,9 +171,6 @@ typedef struct {
     /* 0x4 */ s32 size;
 } SubFile;
 
-#define SUB_FILE_LBA 0
-#define SUB_FILE_SIZE 1
-
 typedef struct {
     /* 0x00 */ u32 mode;
     /* 0x04 */ RECT pixelRect;
@@ -252,6 +249,8 @@ typedef struct {
     /* 0x8 */ SubFaceColors* colors;
     /* 0xC */ s32 count; // one more than there are faces
 } SubModel;
+
+#define SUB_MODEL_POLYS 200 // room for the faces of a model; the large one has 150
 
 // The models of g_SubModels.
 enum SubModelNumber {
@@ -566,7 +565,10 @@ typedef struct {
 extern SubFile g_SubMusicFiles[2];
 extern SubFile g_SubTextTim;
 extern SubFile g_SubGaugeTim;
-extern s32 g_SubLevelFiles[SUB_MISSIONS * 2]; // see SUB_FILE_LBA
+// The place and the size of each level by turns. As SubFile, or as rows of two, SubLoadLevel differs.
+#define SUB_FILE_LBA 0
+#define SUB_FILE_SIZE 1
+extern s32 g_SubLevelFiles[SUB_MISSIONS * 2];
 
 // The buttons of the pads. In the last word of the first pad those of g_SubRepeatButtons repeat.
 #define SUB_REPEAT_BUTTONS 5
@@ -649,9 +651,9 @@ extern s32 g_SubMisses; // torpedoes of the player that lost their target or did
 extern s32 g_SubTubeSide;
 extern s32 g_SubTubeUp;
 extern s32 g_SubTrailTime;
-extern u32 g_SubTrailHeads[20]; // the colours of the front, four for each state of a torpedo
+extern u32 g_SubTrailHeads[5][4]; // the colours of the front, four for each state of a torpedo
 extern u32 g_SubTrailShades[SUB_TRAIL_POINTS + 1]; // from the front to the end
-extern u8 g_SubTrailPrims[2][5940];
+extern POLY_G4 g_SubTrailPrims[2][(SUB_TORPEDOES + 1) * SUB_TRAIL_POINTS];
 // How the tilt of the camera and the roll of the submarine follow the 33 steps of a turn.
 extern s16 g_SubTiltX[33];
 extern s16 g_SubTiltY[33];
@@ -690,7 +692,7 @@ extern DISPENV g_SubDispEnvs[2];
 extern MATRIX g_SubViewMatrix;
 extern SVECTOR g_SubDrawPos;
 extern SVECTOR g_SubDrawRot;
-extern u8 g_SubModelPrims[2][67200];
+extern POLY_G3 g_SubModelPrims[2][SUB_ENEMIES * SUB_MODEL_POLYS];
 extern u8 g_SubColumnPrims[2][0x30000];
 extern u_long g_SubOt[2][SUB_OT_LENGTH];
 extern u_long g_SubHudOt[SUB_LAYERS];
@@ -698,10 +700,10 @@ extern u_long g_SubAlertOt[SUB_ALERT_LAYERS];
 #ifndef RETAIL_JP
 extern s16 g_SubMarkerSizes[SUB_MARKER_SIZES];
 #endif
-extern u8 g_SubDepthPrims[2][5184];
-extern u8 g_SubPlayerDepthPrims[2][768];
+extern LINE_F3 g_SubDepthPrims[2][SUB_ENEMIES * (SUB_SEA_DEPTH / 64 + 2)]; // a line every 64 units
+extern LINE_F3 g_SubPlayerDepthPrims[2][32];
 extern LINE_F3 g_SubMarkerPrims[2][SUB_ENEMIES * 2];
-extern u8 g_SubPlayerPrims[2][5600];
+extern POLY_G3 g_SubPlayerPrims[2][SUB_MODEL_POLYS];
 extern SubModeSprite g_SubAlertSprites[4];
 extern SubGauge g_SubDepthGauge;
 extern SubGauge g_SubSpeedGauge;

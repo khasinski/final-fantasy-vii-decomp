@@ -100,10 +100,10 @@ void SubDrawTrails(void) {
     u32 i;
 
     work->code = SUB_CODE_POLY_G4;
-    work->prim = g_SubTrailPrims[g_SubBuffer];
+    work->prim = (u8*)g_SubTrailPrims[g_SubBuffer];
     work->ot = g_SubOt[g_SubBuffer];
     // Both loops copy one word more than the tables have.
-    from = g_SubTrailHeads;
+    from = g_SubTrailHeads[0];
     to = work->heads[0];
     i = 0;
     do {

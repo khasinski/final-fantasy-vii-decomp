@@ -456,6 +456,7 @@ u16 SubMain(u8 mission) {
     g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
     VSync(15);
+    // The story and the levels have the same result, but with one test for both the code differs.
     if (g_SubMission == 0) {
         if (g_SubEnd == SUB_END_WON) {
             g_SubResult = 1;

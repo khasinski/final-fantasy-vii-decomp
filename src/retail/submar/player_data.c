@@ -67,8 +67,8 @@ SubPlayer g_SubPlayer = {
 };
 
 // The colours of a torpedo by its state, as BGR. Only the first of each four is used, for the front of the trail.
-#define HEAD(front, middle, back) front, middle, middle, back
-u32 g_SubTrailHeads[20] = {
+#define HEAD(front, middle, back) {front, middle, middle, back}
+u32 g_SubTrailHeads[5][4] = {
     HEAD(0xC0C0C0, 0x606060, 0x202020), // running
     HEAD(0x008080, 0x004040, 0x002020), // straight on
     HEAD(0xFF0000, 0x800000, 0x200000), // spent
