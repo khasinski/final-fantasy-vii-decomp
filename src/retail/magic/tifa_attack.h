@@ -72,8 +72,21 @@ typedef struct {
     s16 follow;
 } TifaRayEffect;
 
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 scale;
+    s16 scaleVel;
+    s16 pad10[4];
+    s16 duration;
+    s16 fadeStart;
+    s16 pad1C[2];
+} TifaOrbEffect;
+
 typedef union {
     TifaHitEffect hit;
+    TifaOrbEffect orb;
     TifaSparkEffect sparks;
     TifaRayEffect ray;
     TifaTrailEffect trail;
@@ -81,14 +94,11 @@ typedef union {
 
 extern TifaEffect g_BattleEffectSlots[];
 
-void MagicDrawHitBurstA(void);
-void MagicDrawFlash(void);
 void MagicDrawHitSparks(void);
 void MagicDrawHitRay(void);
 void MagicDrawSweepTrail(void);
 void MagicDrawSomersaultTrail(void);
 void MagicDrawWaterkickTrail(void);
-void BattleSpawnPartFlickerEffect(s32 actor);
 
 // Takes the next trail and empties it.
 static inline void MagicNewTrail(s32 length) {

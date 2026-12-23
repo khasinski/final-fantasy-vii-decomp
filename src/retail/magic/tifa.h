@@ -103,6 +103,20 @@ void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicPushArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
 void MagicPushArc2(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
+void BattleSpawnPartFlickerEffect(s32 actor);
+void MagicSpawnHandSparkles(s32 rightHand);
 void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColor);
+
+// Effects that the attacks start
+void MagicDrawHitBurstA(void);
+void MagicDrawHitBurstB(void);
+void MagicDrawFlash(void);
+void MagicTifaFlashOrb(void);
+void MagicDrawShockwave(void);
+void MagicDrawMeteorRock(void);
+void MagicDrawDomeExpand(void);
+void MagicDrawRingExpand(void);
+void MagicDrawRiseSpark(void);
+void MagicTifaThrowTarget(void);
 
 #endif
