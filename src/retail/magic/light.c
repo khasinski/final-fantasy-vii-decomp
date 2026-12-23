@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -15,25 +13,21 @@ typedef struct {
 } MagicLightEffect;
 
 extern MagicLightEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern s16 g_MagicSavedModelFlags[NUM_BATTLE_ACTOR];
+extern u_long g_MagicTexture[];
+extern u_long g_MagicFlashTexture[];
 
 #ifndef LIGHT_FADE_IN
 #define LIGHT_FADE_IN BattleFixedPointRampInit
 #define LIGHT_FADE_OUT BattleFixedPointRampReconfigure
 #endif
 
-s32 BattleEffectRegister(void (*callback)(void));
 void LIGHT_FADE_IN(s32 frames);
 void LIGHT_FADE_OUT(s32 frames);
-void BattleQueueTargetImpact(u32 target);
-void BattlePlaySoundAtActor(s32 sound, s16 actor, s32 pan);
-void MagicDrawImpactExact(void);
-void MagicDrawImpact(void);
 
 // Black out the stage around a flash, then hit the target.
 void MagicUpdateLight(void) {
-    MagicLightEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLightEffect* effect = CURRENT_EFFECT;
     MagicLightEffect* child;
     SVECTOR offset;
     MATRIX facing;
@@ -91,4 +85,19 @@ void MagicUpdateLight(void) {
             effect->startFrame = EFFECT_DONE;
         }
     }
+}
+
+void MagicAttachLight(s32 target, s32 caster) {
+    MagicLightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLight)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    effect->target = target;
+}
+
+void MagicStart(s32 targetMask, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_MagicFlashTexture, 0, 0, 0);
+    MagicAnimationRegister(targetMask, caster, 4, MagicAttachLight);
+    BattlePlaySoundAtActor(0x6B, caster, AKAO_PAN_CENTER);
 }

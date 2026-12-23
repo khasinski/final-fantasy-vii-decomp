@@ -65,7 +65,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                         PRIM_WORD(prim.ft3->r0) = rgb;
                     }
                 } else {
-                    // Not set here, unlike below.
+                    // rgb is not set here, unlike below: it has the value of the last cued face, or none.
                     PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, rgb);
                 }
                 prim.ft3++;

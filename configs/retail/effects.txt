@@ -105,9 +105,9 @@ heart1 card card_begin card_motion card_trigger dispatch geometry select card_sp
 heart2 card card_begin card_motion dispatch geometry heart2 heart2_start select
 heatbu dispatch select heatbu
 heist dispatch geometry select heist
-hikari flip impact impact_exact_1800 light light_start light_target
-hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade light_start light_target
-hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade light_start light_target
+hikari flip impact impact_exact_1800 light
+hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade
+hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade
 hiwind dispatch_data flip impact_3000 hiwind
 hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
@@ -177,7 +177,7 @@ northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_sky odin1_sprite odin1_zoom odin1_morph
 odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body odin2_halves odin2_cut odin2_ride odin2_attack model_prims_uv model_prims_glow
 oil dispatch endpoints flip oil oil_start
-onpa dispatch flip_8000 onpa
+onpa dispatch flip_8000 onpa_star onpa_ring onpa
 onsen dispatch eruption eruption_path_steam eruption_start flip path
 osen dispatch flip impact_battle_exact_1000 scene_matrix osen_impact osen
 otsunami dispatch flip sequence_water wave wave_start wave_surface

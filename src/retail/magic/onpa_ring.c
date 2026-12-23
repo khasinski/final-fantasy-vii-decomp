@@ -32,7 +32,7 @@ void MagicDrawRing(void) {
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->scale += 400;
-        if (++effect->frame == 20) {
+        if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -183,7 +183,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     gte_lddp(desc->color);
                     gte_dpcs();
                     gte_strgb(&prim.g4->r3);
-                    prim.g4->code = 0x3A;
+                    prim.g4->code = MODEL_G4_CODE | 2;
                 } else {
                     PRIM_WORD(prim.g4->r0) = face.g4->rgb0 | (2 << 24);
                     PRIM_WORD(prim.g4->r1) = face.g4->rgb1;

@@ -3,12 +3,12 @@
 
 extern SpriteRenderDesc g_MagicGlow;
 extern SpriteRenderDesc g_MagicKiss;
-extern SVECTOR g_MagicTrailPoints[][8];
-
-void MagicTrailPush(MagicTrail* trail, SVECTOR* point);
+extern SVECTOR g_MagicTrailPoints[][TRAIL_CAPACITY];
 
 extern SpriteRenderDesc g_MagicRing;
 extern MagicGirlEffect* g_MagicPageTask;
+#define KISS_COPIES 6 // points of its trail
+
 extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
@@ -196,7 +196,7 @@ void MagicUpdateKiss(void) {
         child->trail = 0;
         g_MagicTrails[0].write = g_MagicTrails[0].read = g_MagicTrails[0].count = 0;
         g_MagicTrails[0].last = -1;
-        g_MagicTrails[0].length = 6;
+        g_MagicTrails[0].length = KISS_COPIES;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicSourcePos), 0x10D);
     }
     if (effect->frame == 30) {

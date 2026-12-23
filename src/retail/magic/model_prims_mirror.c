@@ -3,9 +3,9 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
+// Mirrors the texture of the flat faces upside down.
 // Without a depth cue the triangles never load desc->color into grey: they use
 // the value left by the last depth-cued face, or whatever was on the stack.
-// Mirrors the texture of the flat faces upside down.
 void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
     s32 flag;
     s32 opz;

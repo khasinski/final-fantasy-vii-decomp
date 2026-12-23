@@ -13,14 +13,14 @@ typedef u_long ScatterBucket;
 // A textured triangle of such a model. They follow the vertices and their own count.
 typedef struct {
     s16 v0, v1, v2; // byte offsets into the vertex pool
-    s16 grey;
+    s16 grey; // the renderer reads its low byte only
     u32 uv0;
     u16 uv1;
     u16 uv2;
 } MagicShardFace;
 
 // Draws a model whose triangles fly apart: see model_prims_scatter.c.
-void* MagicAddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, s32 shift, void* buffer, SVECTOR* offset, MATRIX* view,
-                             MATRIX* local);
+void* MagicAddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, s32 shift, void* buffer, SVECTOR* offset,
+                             MATRIX* view, MATRIX* local);
 
 #endif
