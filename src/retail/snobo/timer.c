@@ -93,7 +93,7 @@ SnowTime SnowTickTimer(SnowTime time) {
     return time;
 }
 
-// Makes a decimal digit of every four bits.
+// Converts a number to decimal digits of four bits each.
 u16 SnowToBcd(u16 mask) {
     u16 res;
     u16* tbl;

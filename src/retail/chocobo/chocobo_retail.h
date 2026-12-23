@@ -36,7 +36,7 @@ enum ChocoboFieldVars {
     CHOCOBO_VAR_PRIZE = 28 // Result: the number of the prize that was won.
 };
 
-enum ChocoboColor { CHOCOBO_YELLOW, CHOCOBO_GREEN, CHOCOBO_BLUE, CHOCOBO_BLACK, CHOCOBO_GOLD };
+enum ChocoboColor { CHOCOBO_YELLOW, CHOCOBO_GREEN, CHOCOBO_BLUE, CHOCOBO_BLACK, CHOCOBO_GOLD, NUM_CHOCOBO_COLORS };
 
 enum ChocoboRaceClass { CHOCOBO_CLASS_C, CHOCOBO_CLASS_B, CHOCOBO_CLASS_A, CHOCOBO_CLASS_S };
 
@@ -145,8 +145,37 @@ typedef struct {
     /* 0x17 */ u8 flags; // enum ChocoboSegmentFlags
 } ChocoboTrackSegment;
 
+// Index of g_ChocoboPrizeNames. CHOCOBO_VAR_PRIZE gets the number of the won prize.
+enum ChocoboPrizeId {
+    PRIZE_SPRINT_SHOES,
+    PRIZE_COUNTER,
+    PRIZE_MAGIC_COUNTER,
+    PRIZE_PRECIOUS_WATCH,
+    PRIZE_CATS_BELL,
+    PRIZE_ENEMY_AWAY,
+    PRIZE_SNEAK_ATTACK,
+    PRIZE_CHOCOBRACELET,
+    PRIZE_ETHER,
+    PRIZE_ELIXIR,
+    PRIZE_HERO_DRINK,
+    PRIZE_BOLT_PLUME,
+    PRIZE_FIRE_FANG,
+    PRIZE_ANTARCTIC_WIND,
+    PRIZE_SWIFT_BOLT,
+    PRIZE_FIRE_VEIL,
+    PRIZE_ICE_CRYSTAL,
+    PRIZE_MEGALIXIR,
+    PRIZE_TURBO_ETHER,
+    PRIZE_POTION,
+    PRIZE_PHOENIX_DOWN,
+    PRIZE_HYPER,
+    PRIZE_TRANQUILIZER,
+    PRIZE_HI_POTION,
+    NUM_CHOCOBO_PRIZES
+};
+
 typedef struct {
-    /* 0x0 */ u8 id;        // Index of g_ChocoboPrizeNames.
+    /* 0x0 */ u8 id;        // enum ChocoboPrizeId
     /* 0x1 */ u8 bonusOnly; // Needs g_ChocoboBonusFlag.
     /* 0x2 */ u8 value;     // No code reads it.
     /* 0x3 */ u8 exclusive; // A race offers at most one of these, as the rarest prize.
@@ -372,8 +401,8 @@ extern s32 g_ChocoboPreviewFrame;
 extern POLY_FT3 g_ChocoboDigitPage;
 extern u8* g_ChocoboLightParams;
 extern ChocoboLight g_ChocoboMountLight[NUM_CHOCOBO];
-extern ChocoboLight g_ChocoboPlayerLight[5];
-extern ChocoboLight g_ChocoboPlayerLightAlt[5];
+extern ChocoboLight g_ChocoboPlayerLight[NUM_CHOCOBO_COLORS];
+extern ChocoboLight g_ChocoboPlayerLightAlt[NUM_CHOCOBO_COLORS];
 extern u8* g_ChocoboNextPacket;
 extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
 extern FieldModelData* g_ChocoboModelData;
@@ -558,7 +587,7 @@ void ChocoboApplyNameEffect(s32 id, s32 effect);
 extern u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS];
 extern u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS];
 extern CVECTOR g_ChocoboIndicatorColors[NUM_CHOCOBO];
-extern CVECTOR g_ChocoboPlayerColors[5];
+extern CVECTOR g_ChocoboPlayerColors[NUM_CHOCOBO_COLORS];
 
 void ChocoboLoadRacerPalettes(void);
 void ChocoboEditFieldVariables(void);
@@ -676,6 +705,20 @@ void ChocoboDrawPrizes(void);
 #define ADD_PRIM(layer)                                                                                                \
     addPrim(&g_ChocoboCurBuf->ot[layer], &PRIM);                                                                       \
     g_ChocoboPrimCount++
+
+// The primitive codes of the packets that the race and the bet screens fill themselves.
+enum ChocoboPrimCode {
+    PRIM_FT3 = 0x24,
+    PRIM_F4_SEMI = 0x2A,
+    PRIM_FT4 = 0x2C,
+    PRIM_FT4_SEMI = 0x2E,
+    PRIM_SPRT = 0x64,
+    PRIM_SPRT_SEMI = 0x66,
+    PRIM_SPRT_16 = 0x7C
+};
+
+// Initializer of a SPRT in its own colours. It has no texture page: a POLY_FT3 before it sets that.
+#define CHOCOBO_SPRITE(code, x, y, u, v, clut, w, h) {4 << 24, 0x80, 0x80, 0x80, code, x, y, u, v, clut, w, h}
 
 // Display of the race.
 extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];

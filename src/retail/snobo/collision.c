@@ -53,19 +53,18 @@ u8 g_SnowCollisionTable[SNOW_STATE_COUNT * 9] = {
 };
 
 // The sound of the board on the snow in each state.
-#define SNOW_SOUND_SLIDE 0xED
 s16 g_SnowSlideSounds[SNOW_STATE_COUNT] = {
-    [SNOW_STATE_IDLE] = SNOW_SOUND_SLIDE,
-    [SNOW_STATE_PUSH] = SNOW_SOUND_SLIDE,
-    [SNOW_STATE_LANDED] = SNOW_SOUND_SLIDE,
-    [SNOW_STATE_TUMBLE_LEFT] = SNOW_SOUND_SLIDE,
-    [SNOW_STATE_TUMBLE_RIGHT] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_IDLE] = SNOW_SFX_SLIDE,
+    [SNOW_STATE_PUSH] = SNOW_SFX_SLIDE,
+    [SNOW_STATE_LANDED] = SNOW_SFX_SLIDE,
+    [SNOW_STATE_TUMBLE_LEFT] = SNOW_SFX_SLIDE,
+    [SNOW_STATE_TUMBLE_RIGHT] = SNOW_SFX_SLIDE,
     [SNOW_STATE_FALL] = 0x10F,
-    [SNOW_STATE_TURN_LEFT] = SNOW_SOUND_SLIDE,
-    [SNOW_STATE_TURN_RIGHT] = SNOW_SOUND_SLIDE,
-    [SNOW_STATE_CROUCH] = SNOW_SOUND_SLIDE,
-    [SNOW_STATE_SPIN_LEFT] = SNOW_SOUND_SLIDE,
-    [SNOW_STATE_SPIN_RIGHT] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_TURN_LEFT] = SNOW_SFX_SLIDE,
+    [SNOW_STATE_TURN_RIGHT] = SNOW_SFX_SLIDE,
+    [SNOW_STATE_CROUCH] = SNOW_SFX_SLIDE,
+    [SNOW_STATE_SPIN_LEFT] = SNOW_SFX_SLIDE,
+    [SNOW_STATE_SPIN_RIGHT] = SNOW_SFX_SLIDE,
 };
 
 void SnowHandleCollision(SnowRider* rider, s32 impact) {
@@ -113,8 +112,8 @@ void SnowUpdateSlideSfx(SnowRider* rider) {
 
     if (rider->airborneTicks < 9) {
         sfx = g_SnowSlideSounds[rider->state.bytes[0]];
-        if (g_SnowSlideSounds[rider->state.bytes[0]] == SNOW_SOUND_SLIDE && (g_SnowSurfaceType & 4)) {
-            sfx = 0x105;
+        if (g_SnowSlideSounds[rider->state.bytes[0]] == SNOW_SFX_SLIDE && (g_SnowSurfaceType & SNOW_SURFACE_NO_SPRAY)) {
+            sfx = SNOW_SFX_SLIDE_BARE;
         }
     } else {
         sfx = 0;
@@ -129,7 +128,7 @@ void SnowUpdateSlideSfx(SnowRider* rider) {
             g_AkaoCmd.params[1] = 0;
         } else {
             g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-            g_AkaoCmd.params[0] = 0x40;
+            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
             g_AkaoCmd.params[1] = sfx;
         }
         AkaoExec();

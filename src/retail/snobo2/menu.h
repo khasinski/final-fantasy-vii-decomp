@@ -60,7 +60,7 @@ typedef struct {
     /* 0x88 */ DVECTOR points[4];
 } SnowPanel;
 
-#define SNOW_PANEL ((SnowPanel*)0x1F800000)
+#define SNOW_PANEL ((SnowPanel*)SNOW_SCRATCH)
 #define SNOW_TEXT_COLOR 0x787878
 #define SNOW_LINES 5
 #define SNOW_TOTAL_LINE 3

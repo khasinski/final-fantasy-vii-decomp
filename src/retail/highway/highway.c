@@ -66,25 +66,30 @@ HighwayCourse g_HighwayCourses[2] = {
 s32* g_HighwayPathLengths = (s32*)0x80196454;
 s32* g_HighwayPathOffsets = (s32*)0x8019647C;
 u8* g_HighwayPathData = (u8*)0x801964A4;
+// No code reads these four. The second one is the start of the file.
 u8* g_HighwayAssetAddresses[4] = {
     (u8*)0x8019B37C,
     (u8*)0x80120000,
     (u8*)0x80195FA0,
     (u8*)0x801A1FA0,
 };
-// Pictures inside H_TEX.BIN, which is in the same memory before H_XBIN.BIN.
+// The pictures inside H_TEX.BIN, which is in the same memory before H_XBIN.BIN. HighwayTexturesInit loads all of them.
+#define H_TEX_PICTURE(offset) (u_long*)(HIGHWAY_FILE_ADDR + (offset))
+
 u_long* g_HighwayTimAddr[52] = {
-    (u_long*)0x80120000, (u_long*)0x80122040, (u_long*)0x80124080, (u_long*)0x801260C0, (u_long*)0x80128100,
-    (u_long*)0x8012C320, (u_long*)0x8012E360, (u_long*)0x801303A0, (u_long*)0x801323E0, (u_long*)0x80134420,
-    (u_long*)0x80136460, (u_long*)0x801384A0, (u_long*)0x801388E0, (u_long*)0x80138D20, (u_long*)0x80139160,
-    (u_long*)0x801395A0, (u_long*)0x801399E0, (u_long*)0x80139E20, (u_long*)0x8013A260, (u_long*)0x8013A6A0,
-    (u_long*)0x8014A8C0, (u_long*)0x8015AAE0, (u_long*)0x8016AD00, (u_long*)0x8017AF20, (u_long*)0x8017B160,
-    (u_long*)0x8017BAA0, (u_long*)0x8017BCE0, (u_long*)0x8017C520, (u_long*)0x8017C960, (u_long*)0x8017CDA0,
-    (u_long*)0x8017D5E0, (u_long*)0x8017DE20, (u_long*)0x8017E660, (u_long*)0x80186E00, (u_long*)0x80187040,
-    (u_long*)0x80187280, (u_long*)0x801874C0, (u_long*)0x80187800, (u_long*)0x80187B80, (u_long*)0x80188840,
-    (u_long*)0x80189500, (u_long*)0x80189D40, (u_long*)0x8018A580, (u_long*)0x8018A9C0, (u_long*)0x8018AE00,
-    (u_long*)0x8018B240, (u_long*)0x8018B680, (u_long*)0x8018BAC0, (u_long*)0x8018BF00, (u_long*)0x8018C340,
-    (u_long*)0x8018C780, (u_long*)0x8018CBC0,
+    H_TEX_PICTURE(0x0), H_TEX_PICTURE(0x2040), H_TEX_PICTURE(0x4080), H_TEX_PICTURE(0x60C0),
+    H_TEX_PICTURE(0x8100), H_TEX_PICTURE(0xC320), H_TEX_PICTURE(0xE360), H_TEX_PICTURE(0x103A0),
+    H_TEX_PICTURE(0x123E0), H_TEX_PICTURE(0x14420), H_TEX_PICTURE(0x16460), H_TEX_PICTURE(0x184A0),
+    H_TEX_PICTURE(0x188E0), H_TEX_PICTURE(0x18D20), H_TEX_PICTURE(0x19160), H_TEX_PICTURE(0x195A0),
+    H_TEX_PICTURE(0x199E0), H_TEX_PICTURE(0x19E20), H_TEX_PICTURE(0x1A260), H_TEX_PICTURE(0x1A6A0),
+    H_TEX_PICTURE(0x2A8C0), H_TEX_PICTURE(0x3AAE0), H_TEX_PICTURE(0x4AD00), H_TEX_PICTURE(0x5AF20),
+    H_TEX_PICTURE(0x5B160), H_TEX_PICTURE(0x5BAA0), H_TEX_PICTURE(0x5BCE0), H_TEX_PICTURE(0x5C520),
+    H_TEX_PICTURE(0x5C960), H_TEX_PICTURE(0x5CDA0), H_TEX_PICTURE(0x5D5E0), H_TEX_PICTURE(0x5DE20),
+    H_TEX_PICTURE(0x5E660), H_TEX_PICTURE(0x66E00), H_TEX_PICTURE(0x67040), H_TEX_PICTURE(0x67280),
+    H_TEX_PICTURE(0x674C0), H_TEX_PICTURE(0x67800), H_TEX_PICTURE(0x67B80), H_TEX_PICTURE(0x68840),
+    H_TEX_PICTURE(0x69500), H_TEX_PICTURE(0x69D40), H_TEX_PICTURE(0x6A580), H_TEX_PICTURE(0x6A9C0),
+    H_TEX_PICTURE(0x6AE00), H_TEX_PICTURE(0x6B240), H_TEX_PICTURE(0x6B680), H_TEX_PICTURE(0x6BAC0),
+    H_TEX_PICTURE(0x6BF00), H_TEX_PICTURE(0x6C340), H_TEX_PICTURE(0x6C780), H_TEX_PICTURE(0x6CBC0),
 };
 
 // Variables of the field scripts in the savemap, all numbers low byte first

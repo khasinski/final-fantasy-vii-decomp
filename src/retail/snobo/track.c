@@ -203,7 +203,7 @@ s32 SnowEnterNextTile(SnowTrackWork* work) {
 
 s32 SnowEnterPreviousTile(SnowTrackWork* work) {
     if (--work->segment < 0) {
-        if (work->course->previous == 0xFF) {
+        if (work->course->previous == SNOW_NO_COURSE) {
             return SNOW_TRACK_OUTSIDE;
         }
         work->courseId = work->course->previous;

@@ -13,6 +13,13 @@ typedef struct {
     u8 roll[2];
 } SnowGhostFrame;
 
+// The most frames that a recording holds, 15 bytes each.
+#ifdef RETAIL_JP
+#define SNOW_GHOST_FRAMES 8736
+#else
+#define SNOW_GHOST_FRAMES 7088
+#endif
+
 // The first recording is the run in progress, the others the best run of every course.
 typedef struct {
     /* 0x00 */ s16 valid;

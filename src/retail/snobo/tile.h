@@ -33,4 +33,12 @@ typedef struct {
 extern SnowTile g_SnowTiles[];
 extern SnowCourse g_SnowCourses[];
 
+// The first row of a tile takes its heights from the last row of the tile before it.
+static inline SVECTOR* SnowPreviousRow(SnowTile* tile) {
+    if (g_SnowSegment > 0) {
+        return &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment - 1]].verts[SNOW_TILE_VERTS - SNOW_ROW];
+    }
+    return tile->verts;
+}
+
 #endif

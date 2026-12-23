@@ -3,8 +3,8 @@
 #include "script.h"
 
 void SnowUpdateJump(SnowRider* rider) {
-    rider->velocity += rider->gravity;
-    rider->position.vy += rider->velocity;
+    rider->velocityY += rider->gravity;
+    rider->position.vy += rider->velocityY;
 #ifdef SNOW_SECOND_COURSE
     if ((g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_KEEPS_GROUND) && !rider->airborneTicks) {
         rider->position.vy = rider->ground;
@@ -12,8 +12,8 @@ void SnowUpdateJump(SnowRider* rider) {
 #endif
     if (rider->surface >= 0 && rider->position.vy > rider->ground) {
         rider->position.vy = rider->ground;
-        rider->gravity = rider->velocity;
-        rider->velocity = 0;
+        rider->gravity = rider->velocityY;
+        rider->velocityY = 0;
         rider->airborneTicks = 0;
         g_SnowTriggerPending[SNOW_TRIGGER_LANDED] = 1;
         if (rider->gravity > 4096) {
@@ -28,8 +28,8 @@ void SnowUpdateJump(SnowRider* rider) {
 }
 
 // One turn is 4096 units. At exactly half a turn, step in the negative direction.
-int SnowStepAngle(int target, int current, int limit) {
-    int delta = (target & 4095) - (current & 4095);
+s16 SnowStepAngle(s32 target, s32 current, s32 limit) {
+    s32 delta = (target & 4095) - (current & 4095);
     if (delta < 0) {
         delta += 4096;
     }

@@ -16,7 +16,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
             do {
                 if (state->bytes[0] != SNOW_STATE_FALL &&
                     (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > g_SnowWallHeight[step]) {
-                    speed = g_SnowRider.velocity;
+                    speed = g_SnowRider.velocityY;
                     state->value = SNOW_STATE_FALL;
                     if (speed < 0) {
                         speed = -speed;
@@ -24,7 +24,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
                     if (speed < 0x40000) {
                         speed = 0x40000;
                     }
-                    g_SnowRider.velocity = speed;
+                    g_SnowRider.velocityY = speed;
                     SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
                 }
             } while (0);

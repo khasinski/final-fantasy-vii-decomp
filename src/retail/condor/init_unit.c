@@ -14,9 +14,7 @@ void CondorAdvancePath(CondorUnit* unit) {
 
     unit->fracX = 0;
     unit->fracY = 0;
-    unit->vel.vx = 0;
-    unit->vel.vy = 0;
-    unit->vel.vz = 0;
+    setVector(&unit->vel, 0, 0, 0);
     if (unit->type < CONDOR_ENEMY) {
         unit->vel.vy = 0x100;
         unit->targetX = 0;
@@ -33,7 +31,7 @@ void CondorAdvancePath(CondorUnit* unit) {
         if ((point & 0xFF) != CONDOR_PATH_END) {
             unit->pathPos++;
             unit->targetX = (point & 0xFF) << 4;
-            unit->targetY = 0x400 - ((point >> 8) << 4);
+            unit->targetY = CONDOR_MAP_HEIGHT - ((point >> 8) << 4);
             CondorStartLine(unit->pos.vx, unit->pos.vy, unit->targetX, unit->targetY);
             unit->vel.vx = g_CondorLineStepX;
             unit->vel.vy = g_CondorLineStepY;
@@ -76,12 +74,12 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
 #define CONDOR_TRY_AT(unit, type, point)                                                           \
     (unit)->pos.vx = (point)->x;                                                                   \
     z = g_CondorScreenDist;                                                                              \
-    (unit)->pos.vy = 0x400 - (point)->y;                                                           \
+    (unit)->pos.vy = CONDOR_MAP_HEIGHT - (point)->y;                                                           \
     (unit)->pos.vz = z;                                                                            \
     kind = CONDOR_KINDS;                                    \
     kind += type;                                                                                  \
-    (unit)->view.vx = (point)->x - 0x100;                                                          \
-    (unit)->view.vy = 0x200 - (point)->y;                                                          \
+    (unit)->view.vx = (point)->x - CONDOR_MIDDLE_X;                                                          \
+    (unit)->view.vy = CONDOR_MIDDLE_Y - (point)->y;                                                          \
     (unit)->view.vz = z;                                                                           \
     (unit)->width = kind->width;                                                                   \
     (unit)->height = kind->height
@@ -125,17 +123,11 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     kind = CONDOR_KINDS;
     kind += spawn->type;
 
-    unit->pos.vx = point->x;
-    unit->pos.vy = 0x400 - point->y;
-    unit->pos.vz = g_CondorScreenDist;
-    unit->view.vx = point->x - 0x100;
-    unit->view.vy = 0x200 - point->y;
-    unit->view.vz = g_CondorScreenDist;
+    setVector(&unit->pos, point->x, CONDOR_MAP_HEIGHT - point->y, g_CondorScreenDist);
+    setVector(&unit->view, point->x - CONDOR_MIDDLE_X, CONDOR_MIDDLE_Y - point->y, g_CondorScreenDist);
     unit->width = kind->width;
     unit->height = kind->height;
-    unit->angle.vx = 0;
-    unit->angle.vy = 0;
-    unit->angle.vz = 0;
+    setVector(&unit->angle, 0, 0, 0);
     index = slot & 0x7F;
     if ((slot & 0x7F) < CONDOR_FIGHTERS || (slot & 0x80)) {
         CondorCountOverlaps(unit, 0, CONDOR_FIGHTERS - 1);
@@ -156,9 +148,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->deadTimer = 0;
     unit->slot = index;
     unit->flags = CONDOR_UNIT_USED;
-    unit->scale.vx = step;
-    unit->scale.vy = step;
-    unit->scale.vz = step;
+    setVector(&unit->scale, step, step, step);
     unit->type = spawn->type;
     unit->spawnTime = spawn->time;
     unit->fallSpeed = kind->cost;
@@ -175,7 +165,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->serial = g_CondorUnitSerials[unit->type];
     unit->hitTimer = 0;
     unit->stepReload = kind->stepReload;
-    unit->pathPos = spawn->path << 8;
+    unit->pathPos = CONDOR_PATH_PLACE(spawn->path, 0);
     unit->flash = rand() & 0x3FF;
     unit->anim = CONDOR_ANIM_STAND;
     CondorResetUnitAnim(unit);
@@ -183,8 +173,8 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->recoverTime = kind->recoverTime;
     unit->reloadTime = kind->reloadTime;
     unit->waitTimer = kind->reloadTime;
-    unit->target = 0xFF;
-    unit->owner = 0xFF;
+    unit->target = CONDOR_NO_UNIT;
+    unit->owner = CONDOR_NO_UNIT;
     unit->unitClass = unit->type;
     CondorAdvancePath(unit);
     if (unit->targetX == unit->pos.vx && unit->targetY == unit->pos.vy) {

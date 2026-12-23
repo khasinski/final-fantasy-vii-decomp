@@ -17,11 +17,11 @@ void SnowPlaySfx(s32 channel, s32 sound, s32 volume) {
 
 void SnowInitSound(void) {
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_BGM_BASE;
+    g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_SOUND_BUFFER;
     AkaoExec();
 
     g_AkaoCmd.opcode = AKAO_VOLUME_SET;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
 
     g_AkaoCmd.opcode = AKAO_SET_TEMPO_AND_PITCH;
@@ -29,7 +29,7 @@ void SnowInitSound(void) {
     AkaoExec();
 
     g_AkaoCmd.opcode = AKAO_PLAY_FOUR_SOUNDS;
-    g_AkaoCmd.params[0] = 0x40;
+    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
     g_AkaoCmd.params[1] = 0;
     g_AkaoCmd.params[2] = 0;
     g_AkaoCmd.params[3] = 0;
@@ -37,7 +37,7 @@ void SnowInitSound(void) {
     AkaoExec();
 
     g_AkaoCmd.opcode = AKAO_SET_ALL_VOL_BALANCE;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
 
     g_AkaoCmd.opcode = AKAO_SET_ALL_PITCH;
@@ -59,12 +59,12 @@ void SnowStartFadeOut(void) {
 
 void SnowStartAmbience(void) {
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = g_SnowAmbienceOffset + SNOW_BGM_BASE;
+    g_AkaoCmd.params[0] = g_SnowAmbienceOffset + SNOW_SOUND_BUFFER;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_VOL_SLIDE_BETWEEN_TARGETS;
     g_AkaoCmd.params[0] = 300;
     g_AkaoCmd.params[1] = 0;
-    g_AkaoCmd.params[2] = 0x7F;
+    g_AkaoCmd.params[2] = AKAO_VOL_MAX;
     AkaoExec();
 }
 #else
@@ -78,7 +78,7 @@ void SnowUpdateMusicVolume(void) {
             g_AkaoCmd.params[1] = 1;
         } else {
             g_AkaoCmd.params[0] = 8;
-            g_AkaoCmd.params[1] = 0x7F;
+            g_AkaoCmd.params[1] = AKAO_VOL_MAX;
         }
         g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
         AkaoExec();
