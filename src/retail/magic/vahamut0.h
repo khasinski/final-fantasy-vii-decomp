@@ -5,7 +5,7 @@
 
 // The slot of every part of the effect. Some parts have a view of their own.
 typedef struct {
-    s16 state; // EFFECT_DONE ends the part
+    s16 startFrame; // EFFECT_DONE ends the part
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;
@@ -15,7 +15,6 @@ typedef struct {
 } Vahamut0Effect;
 
 #define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
-#define CLIP_FLAGS 0x60000
 
 // Scratchpad of the effects that place a model themselves.
 typedef struct {

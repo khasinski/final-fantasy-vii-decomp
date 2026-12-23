@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -82,7 +80,7 @@ void MagicDrawOuterShell(void) {
     g_BattleStageFade = level;
     if (!g_BattlePaused) {
         if (effect->frame == 49) {
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {
                     BattleQueueTargetImpact(i);
                 }
@@ -178,5 +176,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginShells);
     g_MagicTargets = targets;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0xA0);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA0);
 }

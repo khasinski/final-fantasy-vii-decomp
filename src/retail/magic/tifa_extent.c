@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "wep4.h"
-#include <psxsdk/inline_c.h>
+#include "effect.h"
 
 // The highest and lowest bones of a model.
 void MagicGetModelExtent(s16 id, s16* top, s16* bottom) {

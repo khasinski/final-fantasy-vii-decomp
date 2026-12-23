@@ -225,7 +225,7 @@ void MagicUpdateSound(void) {
         return;
     }
     if (effect->frame == 32) {
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x7D);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x7D);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

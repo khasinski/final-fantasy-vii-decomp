@@ -4,18 +4,18 @@
 // The dome of the blast, drawn twice, the second time a little smaller.
 void MagicDrawDome(void) {
     MATRIX mat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame;
 
-    if (slot->frame == 0) {
+    if (effect->frame == 0) {
         g_MagicDomeModel.model = (s32*)FILE_PART(g_MagicFile, 1);
     }
 
-    frame = slot->frame;
+    frame = effect->frame;
     if (frame < 89) {
         mat.m[0][0] = mat.m[1][1] = mat.m[2][2] = (MagicEaseCamera((frame << 12) / 89, -0x280) * 0x2000) >> 12;
     } else {
-        slot->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
         return;
     }
 
@@ -28,6 +28,6 @@ void MagicDrawDome(void) {
     SetRotMatrix(&g_MagicDomeWork->mat);
     g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

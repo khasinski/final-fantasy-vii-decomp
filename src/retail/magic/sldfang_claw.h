@@ -3,8 +3,6 @@
 
 #include "sldfang_slash.h"
 
-#define HAND_BONE 10
-#define CLAW_HEIGHT -380
 #define CLAW_WORK ((MagicClawWork*)0x1F800000)
 
 typedef struct {

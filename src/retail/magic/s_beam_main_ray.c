@@ -11,10 +11,10 @@
 extern SBeamRayEffect g_BattleEffectSlots[];
 
 void RAY_DRAW(void) {
-    SBeamRayEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SBeamRayEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     VECTOR* scale = (VECTOR*)0x1F800020;
-    s32 frame = slot->frame;
+    s32 frame = effect->frame;
 
     if (frame < RAY_FRAMES) {
         scale->vx = scale->vz = RAY_WIDTH;
@@ -25,26 +25,26 @@ void RAY_DRAW(void) {
             scale->vy = 0x800;
             scale->vx = scale->vz = -(frame * RAY_WIDTH) / 5 + RAY_WIDTH;
         } else {
-            slot->state = -1;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    RotMatrixYXZ(&slot->rot, mat);
-    mat->t[0] = slot->pos.vx;
-    mat->t[1] = slot->pos.vy;
-    mat->t[2] = slot->pos.vz;
+    RotMatrixYXZ(&effect->rot, mat);
+    mat->t[0] = effect->pos.vx;
+    mat->t[1] = effect->pos.vy;
+    mat->t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, mat, mat);
     BattleMatrixOrthonormalize(mat);
     ScaleMatrix(mat, scale);
     VectorNormal((VECTOR*)&mat->t[0], scale);
-    mat->t[0] -= (slot->depthBias * scale->vx) >> 12;
-    mat->t[1] -= (slot->depthBias * scale->vy) >> 12;
-    mat->t[2] -= (slot->depthBias * scale->vz) >> 12;
+    mat->t[0] -= (effect->depthBias * scale->vx) >> 12;
+    mat->t[1] -= (effect->depthBias * scale->vy) >> 12;
+    mat->t[2] -= (effect->depthBias * scale->vz) >> 12;
     SetRotMatrix(mat);
     SetTransMatrix(mat);
     g_MagicPrimBuffer = BattleModelAddPrims(&RAY_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

@@ -20,22 +20,22 @@ void MagicResetSubFuncs300(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicFlashWhite(void) {
-    TuponEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
-        if (slot->frame == 0) {
+        if (effect->frame == 0) {
             MagicStartWhiteFade(4);
-        } else if (slot->frame == 4) {
+        } else if (effect->frame == 4) {
             MagicFadeOutWhite(4);
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
-        slot->frame++;
+        effect->frame++;
     }
 }
 
 // The whole attack, one act after another.
 void MagicUpdateSequence(void) {
-    TuponEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;
     SequenceEvent* event;
     s32 frame;
@@ -43,7 +43,7 @@ void MagicUpdateSequence(void) {
 
     CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
-        frame = slot->frame;
+        frame = effect->frame;
         if (frame < 5) {
             if (frame == 0) {
                 BattleEffectRegister(MagicCycleFarColor);
@@ -56,7 +56,7 @@ void MagicUpdateSequence(void) {
                 event = (SequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
                 event->load.file = 3;
                 event->load.buffer = g_MagicTextures;
-                BattleAkaoCommand(0x22, 0x40, 0x21A, 0x21B, 0x21C);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21A, 0x21B, 0x21C);
             }
         } else if ((frame -= 50) < 10) {
         } else if ((frame -= 10) < 10) {
@@ -77,7 +77,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 15) < 30) {
         } else if ((frame -= 30) < 35) {
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x21D, 0x21E, 0x21F);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21D, 0x21E, 0x21F);
             }
             if (frame == 34) {
                 MagicDrawGroundWave();
@@ -105,7 +105,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 30) {
                 BattleEffectRegister(MagicFlashWhite);
-                BattleAkaoCommand(0x22, 0x40, 0x220, 0x221, 0x222);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x220, 0x221, 0x222);
             }
         } else if ((frame -= 35) < 25) {
             if (frame == 0) {
@@ -119,7 +119,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnFallingGround);
                 BattleEffectRegister(MagicDrawHoles);
                 BattleEffectRegister(MagicWhitenSky);
-                BattleAkaoCommand(0x22, 0x40, 0x223, 0x224, 0x225);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x223, 0x224, 0x225);
             }
             if (frame == 10 && g_BattleHitTargetMask != 0) {
                 MagicAnimationRegister(g_BattleHitTargetMask, 0, 2, (void (*)(s32, s32))MagicDropTarget);
@@ -135,7 +135,7 @@ void MagicUpdateSequence(void) {
                     }
                 }
                 g_BattleStageFade = 0;
-                g_BattleStageHideFlags &= ~4;
+                g_BattleStageHideFlags &= ~STAGE_HIDE_GROUND;
             }
         } else {
             MagicFadeOutWhite(5);
@@ -147,20 +147,20 @@ void MagicUpdateSequence(void) {
                 }
             }
             g_BattleStageHideFlags = 0;
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
-        slot->frame++;
+        effect->frame++;
     }
 }
 
-void MagicStart(s32 targets, s32 target) {
+void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
     s32 i;
 
     BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &center);
-    if (center.vz < g_BattleModels[target].rootTrans.vz) {
+    if (center.vz < g_BattleModels[caster].rootTrans.vz) {
         g_MagicAngles.vy = 0x800;
         g_MagicPlace.t[2] = center.vz + SUMMON_DISTANCE;
     } else {
@@ -177,7 +177,7 @@ void MagicStart(s32 targets, s32 target) {
     } else {
         g_MagicCameraVars[0] = 0;
     }
-    MagicSpawnCamera(g_MagicCameraScript, &g_MagicPlace, target);
+    MagicSpawnCamera(g_MagicCameraScript, &g_MagicPlace, caster);
     BattleEffectRegister(MagicUpdateSequence);
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

@@ -23,7 +23,7 @@ void MagicDrawDust(void) {
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
     angles.vx = 0;
-    angles.vy = g_BattleModels[g_MagicTarget].rootRot.vy;
+    angles.vy = g_BattleModels[g_MagicCaster].rootRot.vy;
     angles.vz = 0;
     RotMatrix(&angles, &turn);
     MulMatrix2(&turn, &matrix);
@@ -83,7 +83,7 @@ void MagicDrawSparks(void) {
     }
 }
 
-// The same sparks as single dots.
+// The same sparks as single dots. No part of the effect starts it.
 void MagicDrawDots(void) {
     long depthCue;
     long flag;
@@ -100,7 +100,7 @@ void MagicDrawDots(void) {
     for (i = 0; i < 18; i++) {
         if (!g_MagicSparks[index].hidden) {
             otz = RotTransPers(&g_MagicSparks[index].pos, (long*)&prim->x0, &depthCue, &flag);
-            if (flag & 0x60000) {
+            if (flag & GTE_CLIP_FLAGS) {
                 g_MagicSparks[index].hidden = 1;
             } else {
                 *(u32*)&prim->r0 = 0x686868;

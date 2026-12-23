@@ -12,7 +12,7 @@ typedef struct {
 
 // The slot of every part of the effect
 typedef struct {
-    s16 state; // EFFECT_DONE ends the part; also the shape, or the frame of the parent at the birth
+    s16 startFrame; // EFFECT_DONE ends the part; also the shape, or the frame of the parent at the birth
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // the rotation of the light shafts
@@ -24,7 +24,7 @@ typedef struct {
 
 // The slot of a thin triangle of light
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rotation;
@@ -57,7 +57,7 @@ typedef struct {
 // How one face of the broken ground flies away
 typedef struct {
     s16 delay;
-    s16 state;
+    s16 startFrame;
     SVECTOR pos;
     SVECTOR velocity;
     SVECTOR rotation;

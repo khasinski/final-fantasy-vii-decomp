@@ -2,7 +2,7 @@
 #include "s_beam.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     s16 pad04[14];
 } SBeamTickEffect;
@@ -10,20 +10,20 @@ typedef struct {
 extern SBeamTickEffect g_BattleEffectSlots[];
 
 void MagicUpdateSBeam(void) {
-    SBeamTickEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SBeamTickEffect* effect = CURRENT_EFFECT;
     SBeamTickEffect* child;
 
     if (!g_BattlePaused) {
-        if (slot->frame == 18) {
+        if (effect->frame == 18) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeamHits)];
-            child->state = 0;
-            BattleAkaoCommand(0x20, 0x40, 0x246);
+            child->startFrame = 0;
+            BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x246);
         }
-        if (slot->frame == 90) {
+        if (effect->frame == 90) {
             MagicAnimationRegister(0x3F0, 0, 5, MagicSpawnTargetBeam);
             BattleEffectRegister(MagicSpawnSubBeams);
-            slot->state = -1;
+            effect->startFrame = EFFECT_DONE;
         }
-        slot->frame++;
+        effect->frame++;
     }
 }

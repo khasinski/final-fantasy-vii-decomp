@@ -130,7 +130,7 @@ void MagicDrawSky(void) {
     CompMatrix(&g_BattleWorldView, view, view);
     SetRotMatrix(view);
     SetTransMatrix(view);
-    g_MagicSky.flags = 0xA0;
+    g_MagicSky.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
     g_BattlePrim = BattleModelAddPrims(&g_MagicSky, &g_cDb->ot[4095], 0, g_BattlePrim);
     model->t[1] = SKY_HEIGHT;
     angle = -(effect->frame * 16);
@@ -141,7 +141,7 @@ void MagicDrawSky(void) {
     CompMatrix(&g_MagicView, model, view);
     SetRotMatrix(view);
     SetTransMatrix(view);
-    g_MagicSky.flags = 0xA8;
+    g_MagicSky.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_BattlePrim = BattleModelAddPrims(&g_MagicSky, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         frame = effect->frame;

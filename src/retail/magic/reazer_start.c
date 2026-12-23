@@ -8,7 +8,7 @@ extern u8 g_MagicPages[2][0xC000];
 
 // Sends the bolts off one by one, each to a random point about the target.
 void MagicUpdateReazer(void) {
-    MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMatraEffect* effect = CURRENT_EFFECT;
     VECTOR direction;
     VECTOR side;
     MATRIX unused;
@@ -121,7 +121,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectReazerPage)].startFrame;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             count++;
             if (count == 1) {
@@ -134,5 +134,5 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicHitCount = 0;
     g_MagicHeldCount = 0;
     BattleEffectRegister(MagicStartReazer);
-    BattleAkaoCommand(0x28, BattleEntityGetStereoPan(targets), 0x62);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), 0x62);
 }

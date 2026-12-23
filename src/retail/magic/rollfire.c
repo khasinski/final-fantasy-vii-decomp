@@ -135,12 +135,13 @@ void MagicUpdateRoll(void) {
     if (effect->frame == 0) {
         MagicClearParticles();
         BattleEffectRegister(MagicDrawParticles);
-        if (effect->frame == 0) {
-            BattleAkaoCommand(0x20, 0x40, 0x88);
-        }
+    }
+    if (effect->frame == 0) {
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x88);
     }
     if (effect->frame >= 0 && effect->frame < 58) {
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].boneTransforms[2].m, &g_MagicScratch->matrix);
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].boneTransforms[2].m,
+                                    &g_MagicScratch->matrix);
         SetRotMatrix(&g_MagicScratch->matrix);
         SetTransMatrix(&g_MagicScratch->matrix);
         for (i = 0; i < 4; i++) {
@@ -159,14 +160,14 @@ void MagicUpdateRoll(void) {
         }
     }
     if (effect->frame == 50) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
     if (effect->frame == 78) {
-        BattleAkaoCommand(0x20, 0x40, 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

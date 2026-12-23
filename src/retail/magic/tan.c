@@ -86,5 +86,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicShotTexture, 0, 0, 0);
     BattleSetLoadTimToVram(g_MagicImpactTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnShots);
-    BattlePlaySoundAtActor(0x66, caster, 0x40);
+    BattlePlaySoundAtActor(0x66, caster, AKAO_PAN_CENTER);
 }

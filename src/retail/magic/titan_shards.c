@@ -5,7 +5,8 @@
 extern VECTOR g_MagicShardScale;
 
 // Draws the triangles of a model, each at its shard.
-void* MagicAddBouncingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* view, MagicShard* shard) {
+void* MagicAddBouncingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* view,
+                              MagicShard* shard) {
     s32 flag;
     s32 otz;
     s32 rgb;

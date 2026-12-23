@@ -36,13 +36,14 @@ void MagicTifaWaterkick(void) {
             spawned->hit.scale = (size * (rand() % 0x500 + 0xA00)) >> 12;
             spawned->hit.palette = 1;
         }
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x125);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x125);
     }
     if (effect->frame == 5) {
         ctx->center.vx = 0;
         ctx->center.vy = 200;
         ctx->center.vz = 0;
-        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_FOOT].m, &ctx->center, &g_MagicBurstPos);
+        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_KICKING_FOOT].m, &ctx->center,
+                            &g_MagicBurstPos);
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &effect->pos);
         effect->pos.vy = g_MagicBurstPos.vy - 320;
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSparks)];
@@ -78,7 +79,7 @@ void MagicTifaWaterkick(void) {
         MagicNewTrail(20);
         MagicNewTrail(20);
         MagicNewTrail(20);
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), 0xE7);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0xE7);
     }
     if (effect->frame == 6) {
         BattleQueueTargetImpact(effect->target);

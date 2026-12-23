@@ -36,7 +36,7 @@ void MagicUpdateVeil(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame == 0) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_MagicSavedColors[i].blendAlpha = g_BattleModels[i].blendAlpha;

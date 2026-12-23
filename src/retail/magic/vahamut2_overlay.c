@@ -16,16 +16,16 @@ void MagicDrawFlareOverlay(void) {
             g_MagicOverlayMat.m[0][0] = g_MagicOverlayMat.m[2][1] = ((t * 0x780) >> 12) + 0xF00;
             g_MagicOverlayMat.m[1][2] = -(((t * 1000) >> 12) + 2000);
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
     SetRotMatrix(&g_MagicOverlayMat);
     SetTransMatrix(&g_MagicOverlayMat);
-    BattleAddDrawModePrim((u_long*)&g_cDb->otFront[1], 0x20);
+    BattleAddDrawModePrim((u_long*)&g_cDb->otFront[1], BLEND_ADD);
     g_BattlePrim = BattleModelAddPrims(&g_MagicOverlayModel, &g_cDb->otFront[1], 0, g_BattlePrim);
-    BattleAddDrawModePrim((u_long*)&g_cDb->otFront[1], 0x40);
+    BattleAddDrawModePrim((u_long*)&g_cDb->otFront[1], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         effect->frame++;
     }

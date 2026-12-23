@@ -75,8 +75,8 @@ typedef struct {
 
 // Bones of Tifa
 #define TIFA_BODY 1
-#define TIFA_HIP 16
-#define TIFA_FOOT 23
+#define TIFA_STANDING_FOOT 16
+#define TIFA_KICKING_FOOT 23
 #define TIFA_HAND 32
 
 // What the updates of the attacks and the pictures that they start keep in a slot.
@@ -130,14 +130,13 @@ typedef struct {
 #define FADE_PROGRESS(effect, full)                                                                                    \
     ((full) / ((effect)->duration - (effect)->fadeStart) * ((effect)->frame - (effect)->fadeStart))
 
-#define MODEL_DESC ((ModelRenderDesc*)0x1F800000)
 #define SET_MODEL_DESC(prims, renderFlags, depth, page, palette)                                                       \
-    MODEL_DESC->model = prims;                                                                                         \
-    MODEL_DESC->flags = renderFlags;                                                                                   \
-    MODEL_DESC->uvOffset = 0;                                                                                          \
-    MODEL_DESC->color = depth;                                                                                         \
-    MODEL_DESC->tpage = page;                                                                                          \
-    MODEL_DESC->clut = palette
+    SCRATCH_MODEL->model = prims;                                                                                      \
+    SCRATCH_MODEL->flags = renderFlags;                                                                                \
+    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
+    SCRATCH_MODEL->color = depth;                                                                                      \
+    SCRATCH_MODEL->tpage = page;                                                                                       \
+    SCRATCH_MODEL->clut = palette
 
 extern s32 g_MagicCaster;
 extern s32 g_MagicTargetMask;
@@ -173,7 +172,7 @@ void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicPushArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
 void MagicPushArc2(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
 void BattleSpawnPartFlickerEffect(s32 actor);
-void MagicSpawnHandSparkles(s32 rightHand);
+void MagicSpawnFootSparkles(s32 kickingFoot);
 void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColor);
 void MagicDrawRingQuad(TifaDrawCtx* ctx, s32 count, u32 outerColor, u32 innerColor);
 

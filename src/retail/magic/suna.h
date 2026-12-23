@@ -4,7 +4,6 @@
 #include "effect.h"
 
 #define SPARK_COUNT 200
-#define TARGET_COUNT 10
 
 typedef struct {
     s16 startFrame;

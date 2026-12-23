@@ -7,8 +7,8 @@
 // The great beam. It is first seen leaving the mouth and then, from outside, coming down on
 // the target, where a glow at its tip shrinks when it has arrived.
 void MagicDrawBeamShaft(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
-    s32 frame = slot->frame;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
     s32 length;
     s32 scale;
 
@@ -20,14 +20,14 @@ void MagicDrawBeamShaft(void) {
         if (frame < 40) {
             length = SHAFT_LENGTH;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    g_MagicShaftModel.color = g_MagicTipModel.color = !(slot->frame & 1) << 7;
+    g_MagicShaftModel.color = g_MagicTipModel.color = !(effect->frame & 1) << 7;
     SetFarColor(0, 0, 0);
-    if (slot->frame < 15) {
+    if (effect->frame < 15) {
         RotMatrixYXZ(&g_MagicMouthRot, &g_MagicShaftWork->local);
         g_MagicShaftWork->local.t[0] = 0;
         g_MagicShaftWork->local.t[1] = -50;
@@ -51,7 +51,7 @@ void MagicDrawBeamShaft(void) {
         SetRotMatrix(&g_MagicShaftWork->mat);
         SetTransMatrix(&g_MagicShaftWork->mat);
         g_BattlePrim = BattleModelAddPrims(&g_MagicShaftModel, g_cDb->ot, 12, g_BattlePrim);
-        if (slot->frame < 30) {
+        if (effect->frame < 30) {
             RotMatrixYXZ(&g_MagicShaftRot, &g_MagicShaftWork->local);
             g_MagicShaftEndMat.t[2] = 637 - length;
             CompMatrix(&g_MagicShaftWork->local, &g_MagicShaftEndMat, &g_MagicShaftWork->mat);
@@ -60,7 +60,7 @@ void MagicDrawBeamShaft(void) {
             SetTransMatrix(&g_MagicShaftWork->mat);
             g_BattlePrim = BattleModelAddPrims(&g_MagicTipModel, g_cDb->ot, 12, g_BattlePrim);
         } else {
-            frame = slot->frame - 30;
+            frame = effect->frame - 30;
             scale = MagicEaseCamera((frame << 12) / 40, 0x2FF);
             RotMatrixYXZ(&g_MagicMouthRot, &g_MagicShaftWork->mat);
             g_MagicShaftWork->scale.vx = g_MagicShaftWork->scale.vy = g_MagicShaftWork->scale.vz = (scale * 32) >> 12;
@@ -81,6 +81,6 @@ void MagicDrawBeamShaft(void) {
         }
     }
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

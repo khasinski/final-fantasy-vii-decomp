@@ -99,6 +99,7 @@ void MagicDrawBlast(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 240;
+        // Only one pebble: the loop places the same one twice.
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPebble)];
         for (i = 0; i < 2; i++) {
             angle = rand() % 0x1000;
@@ -162,7 +163,7 @@ void MagicUpdate(void) {
         child->pos.vx = 0;
         child->pos.vy = -1200;
         child->pos.vz = 0;
-        BattlePlaySoundAtActor(0x164, -1, 0x40);
+        BattlePlaySoundAtActor(0x164, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 32) {
         BattleEffectRegister(MagicDrawFlash);
@@ -171,7 +172,7 @@ void MagicUpdate(void) {
         BattleFixedPointRampUpdateInit(0, 16);
     }
     if (effect->frame == 60) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -194,5 +195,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEntityGetCenter(targets, &effect->angles);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);
-    BattlePlaySoundAtActor(0x173, -1, 0x40);
+    BattlePlaySoundAtActor(0x173, -1, AKAO_PAN_CENTER);
 }

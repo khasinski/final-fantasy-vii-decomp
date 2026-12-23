@@ -7,7 +7,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: where the target is
-    s16 heading;
+    s16 heading; // set, but never read
     s16 angle; // of the small ones: the kind
     s16 scale;
     s16 swing;
@@ -121,12 +121,12 @@ void MagicDrawHeart(void) {
     rotation.vz = 0;
     SET_HEART_TRANSFORM();
     SetFarColor(0, 0, 0);
-    g_MagicHeart.flags = 0x88;
+    g_MagicHeart.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     g_MagicHeart.model = g_MagicHeartOutline;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
     scale.vx = scale.vy = scale.vz = effect->scale;
     SET_HEART_TRANSFORM();
-    g_MagicHeart.flags = 0x80;
+    g_MagicHeart.flags = MODEL_DEPTH_CUE;
     g_MagicHeart.model = g_MagicHeartModels[(s16)(effect->frame % 7)];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (g_BattlePaused) {

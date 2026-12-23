@@ -52,7 +52,7 @@ void MagicUpdateWaves(void) {
         }
     }
     if (++effect->frame == 40) {
-        *(s16*)BattleEventQueuePush(4) = effect->target;
+        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
         effect->startFrame = EFFECT_DONE;
     }
 }

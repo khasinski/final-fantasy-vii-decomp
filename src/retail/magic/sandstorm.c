@@ -44,8 +44,6 @@ typedef struct {
     VECTOR scale;
 } MagicSandWork;
 
-#define SAND_MODEL ((ModelRenderDesc*)0x1F800000)
-
 extern MagicSandEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicHit;
 extern s32 g_MagicBannerModel[];
@@ -65,7 +63,6 @@ extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
 extern s32 g_MagicRandomIndex;
 extern s16* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-extern u8 g_BattleStageHideFlags;
 extern u8 g_BattleTargetSlots[];
 extern u16 g_BattleSennkokuCandidateMask;
 
@@ -75,7 +72,7 @@ void MagicSelectPage(void);
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 
 void MagicDrawHit(void) {
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
 
     g_MagicHit.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
@@ -98,7 +95,7 @@ void MagicSpawnHits(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     radius = effect->size;
     scale = 0xC80;
     for (i = 0; i < 4; i++) {
@@ -116,7 +113,7 @@ void MagicSpawnHits(void) {
 
 // Slides across the screen, faster and faster.
 void MagicDrawBanner(void) {
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX view;
     VECTOR scale;
@@ -134,13 +131,13 @@ void MagicDrawBanner(void) {
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    SAND_MODEL->model = g_MagicBannerModel;
-    SAND_MODEL->flags = MODEL_DEPTH_CUE;
-    SAND_MODEL->uvOffset = 0;
-    SAND_MODEL->color = 0;
-    SAND_MODEL->tpage = 0;
-    SAND_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(SAND_MODEL, &g_cDb->ot[0xFFE], 0, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicBannerModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, &g_cDb->ot[0xFFE], 0, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -180,7 +177,7 @@ void MagicAddSpeck(SVECTOR* pos, s32 second, s32 color) {
 
 // Specks stick to the screen for the whole effect.
 void MagicUpdateSpecks(void) {
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     s32 level;
     s32 n;
     s32 i;
@@ -224,7 +221,7 @@ void MagicUpdateSpecks(void) {
 }
 
 void MagicDrawRing(void) {
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX view;
     VECTOR scale;
@@ -241,17 +238,17 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &view, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    SAND_MODEL->model = g_MagicRingModel;
-    SAND_MODEL->flags = MODEL_SEMI_TRANS | MODEL_DEPTH_CUE;
-    SAND_MODEL->uvOffset = 0;
-    SAND_MODEL->color = 0;
-    SAND_MODEL->tpage = 0;
-    SAND_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS | MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 4) {
-        SAND_MODEL->color = (effect->frame - 4) * 0x200;
+        SCRATCH_MODEL->color = (effect->frame - 4) * 0x200;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SAND_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -311,7 +308,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
         *(s32*)&line->r1 = 0;
         setlen(line, 4);
         addPrim(&g_cDb->ot[work->otz], line);
-        g_BattleSennkokuCandidateMask++;
+        g_BattleSennkokuCandidateMask++; // left from debugging: counts the lines in a mask of the battle
         line++;
     }
     g_MagicPrimBuffer = line;
@@ -320,7 +317,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
 // Shining grains that are blown down and slow to a stop.
 void MagicUpdateGrains(void) {
     MagicSandWork* work = (MagicSandWork*)0x1F800000;
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -333,7 +330,8 @@ void MagicUpdateGrains(void) {
         if (g_MagicGrains[i].active) {
             level = 128 - (u8)g_MagicGrains[i].frame * 4;
             g_MagicGrain.color.r = g_MagicGrain.color.g = g_MagicGrain.color.b = level;
-            work->otz = BattleSetBillboardMatrix(&g_MagicGrains[i].pos, g_MagicGrains[i].size, -(g_MagicGrains[i].size >> 3))->t[2] >> 4;
+            work->otz = BattleSetBillboardMatrix(&g_MagicGrains[i].pos, g_MagicGrains[i].size,
+                                                 -(g_MagicGrains[i].size >> 3))->t[2] >> 4;
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGrain, g_cDb->ot, 12, g_MagicPrimBuffer);
             MagicAddRays(work, &g_MagicGrains[i].pos, g_MagicGrains[i].spin, g_MagicGrain.color.r);
             if (!g_BattlePaused) {
@@ -397,7 +395,7 @@ void MagicUpdateGrains(void) {
 // Unused: turning stones that fall evenly.
 void MagicUpdateStones(void) {
     MagicSandWork* work = (MagicSandWork*)0x1F800000;
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -484,7 +482,7 @@ void MagicUpdateStones(void) {
 // Turning stones that slow to a stop.
 void MagicUpdatePebbles(void) {
     MagicSandWork* work = (MagicSandWork*)0x1F800000;
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -577,7 +575,7 @@ void MagicUpdatePebbles(void) {
 
 // Unused: puffs of dust that fall evenly.
 void MagicUpdatePuffs(void) {
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -644,7 +642,7 @@ void MagicUpdatePuffs(void) {
 
 // Puffs of dust that slow to a stop.
 void MagicUpdateHeavyPuffs(void) {
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -780,11 +778,11 @@ void MagicAddGreyBars(s32 level) {
 }
 
 void MagicUpdateSandstorm(void) {
-    MagicSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSandEffect* effect = CURRENT_EFFECT;
     MagicSandEffect* child;
-    s16* event;
-    s32 radius;
-    s32 target;
+    TargetSequenceEvent* event;
+    s32 value; // the radius of the cloud, then the size of a ring, then the fade of the stage
+    s32 target; // also the speed of a ring
 
     if (g_BattlePaused) {
         return;
@@ -792,7 +790,7 @@ void MagicUpdateSandstorm(void) {
     if (effect->frame == 31) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateGrains)];
         child->pos = effect->pos;
-        BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x265);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x265);
     }
     if (effect->frame == 31) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePebbles)];
@@ -814,32 +812,32 @@ void MagicUpdateSandstorm(void) {
         child->speed = 16;
     }
     if (effect->frame >= 40 && effect->frame < 61 && (effect->frame & 1)) {
-        radius = effect->size;
+        value = effect->size;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->pos.vx = effect->pos.vx + rand() % (radius * 2) - radius;
+        child->pos.vx = effect->pos.vx + rand() % (value * 2) - value;
         child->pos.vy = 0;
-        child->pos.vz = effect->pos.vz + rand() % (radius * 2) - radius;
-        radius = 0x1174;
+        child->pos.vz = effect->pos.vz + rand() % (value * 2) - value;
+        value = 0x1174;
         target = rand() % 0xA00 + 0x800;
         child->size = 0;
-        child->speed = ((target * radius) >> 12) / 6;
+        child->speed = ((target * value) >> 12) / 6;
     }
     if (effect->frame < 8) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        radius = effect->frame << 9;
+        value = effect->frame << 9;
     } else if (effect->frame >= 72) {
-        g_BattleStageHideFlags &= 0xF8;
-        radius = 0x1000 - ((effect->frame - 72) << 9);
+        g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+        value = 0x1000 - ((effect->frame - 72) << 9);
     } else {
-        g_BattleStageHideFlags |= 7;
-        radius = 0x1000;
+        g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+        value = 0x1000;
     }
     if (effect->frame >= 38 && effect->frame % 4 == 0) {
         target = g_BattleTargetSlots[effect->target];
         if (target != 0xFF) {
-            event = BattleEventQueuePush(10);
-            event[0] = target;
-            event[8] = effect->target;
+            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+            event->target = target;
+            event->hit = effect->target;
             effect->target++;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnHits)];
             BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);
@@ -847,12 +845,12 @@ void MagicUpdateSandstorm(void) {
         }
     }
     if (effect->frame >= 80) {
-        radius = 0;
+        value = 0;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(0x28, BattlePositionToStereoPan(&effect->pos), 0);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
     }
-    SET_STAGE_FADE(radius);
+    SET_STAGE_FADE(value);
     effect->frame++;
 }
 
@@ -860,7 +858,7 @@ void MagicStartSandstorm(void) {
     MagicSandEffect* effect;
     s32 i;
 
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSandstorm)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
@@ -880,7 +878,7 @@ void MagicStartSandstorm(void) {
         g_MagicSpecks[i].active = 0;
     }
     g_MagicRandomIndex = rand() % 256;
-    BattleAkaoCommand(0x28, BattlePositionToStereoPan(&effect->pos), 0x128);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x128);
 }
 
 void MagicStart(s32 targetMask) {

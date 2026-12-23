@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "satan.h"
 
 typedef struct SatanWaitSlot {
     s16 state;
@@ -8,14 +8,14 @@ typedef struct SatanWaitSlot {
 } SatanWaitSlot;
 
 extern SatanWaitSlot g_BattleEffectSlots[];
-extern u32 g_MagicSatanFlags;
 
+// Lives until the camera has come to its end.
 void MagicSatanWaitFlag(void) {
     SatanWaitSlot* slot;
 
     if (g_BattlePaused == 0) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-        if (g_MagicSatanFlags & 2) {
+        slot = CURRENT_EFFECT;
+        if (g_MagicFlags & SCENE_LEAVE) {
             slot->state = -1;
         }
         slot->frame++;

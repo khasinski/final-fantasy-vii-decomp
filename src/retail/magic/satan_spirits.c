@@ -27,7 +27,7 @@ void MagicDrawSpirit(void) {
     VECTOR ahead;
     VECTOR unused;
     SVECTOR target;
-    SatanEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SatanEffect* effect = CURRENT_EFFECT;
     SatanSpirit* spirit = &g_MagicSpirits[effect->timer];
     SatanQueue* trail = &g_MagicQueues[effect->timer];
     ModelRenderDesc* desc;
@@ -123,7 +123,7 @@ void MagicThrowSpirits(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame >= 0 && effect->frame < 10) {
         spirit = g_MagicSpiritCount;
         for (i = 0; i < SATAN_SPIRITS; i++) {
@@ -183,7 +183,7 @@ void MagicDrawGlows(void) {
     rotation.vx = 0;
     rotation.vy = 0;
     rotation.vz = 0;
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     RotMatrix(&rotation, &m);
     left.vx = -870;
     left.vy = -1370;

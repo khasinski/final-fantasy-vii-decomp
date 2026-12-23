@@ -217,7 +217,7 @@ void MagicUpdateSweep(void) {
         child->pos.vz = effect->pos.vz + rand() % 200 - 100;
         child->pos.vy = 0;
         child->type = 5;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &pos);
                 distance = pos.vx - effect->pos.vx;
@@ -229,8 +229,8 @@ void MagicUpdateSweep(void) {
                     BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->velocity);
                     child->target = i;
                     command = &g_AkaoCmd;
-                    command->opcode = 0x29;
-                    command->params[0] = 0x40;
+                    command->opcode = AKAO_PLAY_SLOT1;
+                    command->params[0] = AKAO_PAN_CENTER;
                     command->params[1] = 0x176;
                     g_MagicTargets ^= 1 << i;
                     AkaoExec();
@@ -261,8 +261,8 @@ void MagicUpdate(void) {
         sweep->pos.vz = effect->pos.vz;
         sweep->velocity.vx = -0x222;
         sweep->velocity.vy = sweep->velocity.vz = 0;
-        g_AkaoCmd.opcode = 0x28;
-        g_AkaoCmd.params[0] = 0x40;
+        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
+        g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
         g_AkaoCmd.params[1] = 0x173;
         AkaoExec();
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;

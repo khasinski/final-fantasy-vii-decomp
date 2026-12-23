@@ -74,7 +74,7 @@ void MagicDrawClock(void) {
                 if (!g_BattlePaused) {
                     if (frame == 0) {
                         MagicBeginMorph(g_MagicVertices, g_MagicFlatShape, 15);
-                        for (i = 0; i < 10; i++) {
+                        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                             if ((g_MagicTargets >> i) & 1) {
                                 BattleQueueTargetImpact(i);
                             }
@@ -85,7 +85,7 @@ void MagicDrawClock(void) {
                     g_MagicSpin.vx += 260;
                     g_MagicSpin.vy += 135;
                 }
-                flags = 8;
+                flags = MODEL_SEMI_TRANS;
                 color = (frame << 12) / 15;
                 scale.vx = scale.vy = scale.vz = frame * 0x3000 / 15 + 0x1000;
             } else {
@@ -145,7 +145,7 @@ void MagicDrawClock(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicShell.flags = flags | 0x80;
+    g_MagicShell.flags = flags | MODEL_DEPTH_CUE;
     g_MagicShell.color = color;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
     rotation.vx = rotation.vy = 0;
@@ -156,7 +156,7 @@ void MagicDrawClock(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicHand.flags = flags | 0x80;
+    g_MagicHand.flags = flags | MODEL_DEPTH_CUE;
     g_MagicHand.color = color;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHand, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

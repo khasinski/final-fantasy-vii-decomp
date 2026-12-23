@@ -29,7 +29,6 @@ typedef union {
 } IceFacePtr;
 
 #define VERTEX(offset) ((SVECTOR*)(pool + (offset)))
-#define CLIP_FLAGS 0x60000 // GTE: SZ3/OTZ saturated or divide overflow
 
 // The corners of a shard around its middle.
 typedef struct {
@@ -68,7 +67,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
         v2 = VERTEX(face.triangle[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz > 0) {
                 gte_avsz3();
@@ -100,7 +99,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
         v2 = VERTEX(face.quad[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz >= 0) {
                 gte_stsxy3(&ft4->x0, &ft4->x1, &ft4->x2);
@@ -165,7 +164,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, 
         v1 = VERTEX(face.triangle[1].v1);
         v2 = VERTEX(face.triangle[1].v2);
         gte_stflg(&flag);
-        if (!(flag & CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             poly->tag = 0x7000000;
             gte_stotz(&otz);

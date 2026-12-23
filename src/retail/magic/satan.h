@@ -5,7 +5,6 @@
 
 #define SATAN_SPIRITS 8
 #define SATAN_TRAIL_LENGTH 8
-#define SATAN_MODELS 10
 
 // The last positions of a spirit.
 typedef struct {
@@ -84,6 +83,14 @@ extern void* g_MagicPrim;
 extern void* g_MagicFlipSlot;
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCasterIndex;
+// Flags of the scene, for g_MagicFlags. The camera and the functions that wait see them too.
+#define SCENE_LEAVE 0x2             // the camera has come to its end
+#define SCENE_FIRST_PART 0x40       // the first part is over, the battle may start the second
+#define SCENE_SECOND_PART 0x80      // everything is over
+#define SCENE_ENDING 0x10000000     // the ground has broken up
+#define SCENE_ON_CASTER 0x20000000  // the ground stays as it is
+#define SCENE_FLASHED 0x40000000    // the light of the glows covers everything
+#define SCENE_DONE 0x80000000       // no more pages to flip
 extern s32 g_MagicFlags;
 extern u8 g_MagicPrimBuf0[];
 extern u8 g_MagicPrimBuf1[];

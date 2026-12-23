@@ -3,7 +3,7 @@
 
 // One bolt of light: it leaves in an arc, aims at the target and homes in with a swing, and drags a tube behind it.
 void MagicUpdateBolt(void) {
-    MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMatraEffect* effect = CURRENT_EFFECT;
     MagicTubeWork* work = (MagicTubeWork*)0x1F800000;
     MagicMissile* missile = &g_MagicMissiles[effect->pos.vx];
     s16 frame = effect->frame;
@@ -122,7 +122,7 @@ void MagicUpdateBolt(void) {
             child->pos = missile->hit;
             child->size = (missile->goal.pad << 12) / 300;
             if (g_MagicHitCount % 3 == 1) {
-                BattleAkaoCommand(0x29, BattlePositionToStereoPan(&child->pos), 0xFA);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
             }
         }
     case MISSILE_FADE:

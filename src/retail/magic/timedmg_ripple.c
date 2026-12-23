@@ -2,7 +2,7 @@
 #include "timedmg.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     s16 pad4[14];
 } TimeDmgRippleEffect;
@@ -11,7 +11,7 @@ extern TimeDmgRippleEffect g_BattleEffectSlots[];
 
 // The screen around the target sinks in, holds, comes back rippling and calms down.
 void MagicUpdateRipple(void) {
-    TimeDmgRippleEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TimeDmgRippleEffect* effect = CURRENT_EFFECT;
     s32 step = effect->frame;
     s32 frame = step;
     s32 depth;
@@ -39,7 +39,7 @@ void MagicUpdateRipple(void) {
         phase = -frame * 0x200;
         amp = -(step * 0x200) / 10 + 0x200;
     } else {
-        effect->state = -1;
+        effect->startFrame = EFFECT_DONE;
         return;
     }
     MagicUpdateRippleGrid(depth, phase, amp);

@@ -30,7 +30,7 @@ void MagicDrawFlares(void) {
         if (frame < 55) {
             g_MagicFlareGlowDesc.color = 0;
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }

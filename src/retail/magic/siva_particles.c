@@ -101,7 +101,7 @@ MagicPuff* MagicSpawnPuff(void (*draw)(MagicPuff* puff)) {
 }
 
 void MagicUpdatePuffs(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     s32 count = 0;
     s32 i;
 

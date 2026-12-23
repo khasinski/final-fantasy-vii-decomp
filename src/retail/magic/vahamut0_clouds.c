@@ -2,7 +2,7 @@
 #include "vahamut0.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR rotA;
     SVECTOR rotB;
@@ -14,8 +14,8 @@ typedef struct {
 
 // Draws the two turning shells of clouds. They fade out while the planets are in view.
 void MagicDrawClouds(void) {
-    Vahamut0Clouds* slot = (Vahamut0Clouds*)CURRENT_EFFECT;
-    s32 frame = slot->frame;
+    Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
+    s32 frame = effect->frame;
 
     if (frame < 110) {
         g_MagicCloudAModel.color = g_MagicCloudBModel.color = 0;
@@ -32,14 +32,14 @@ void MagicDrawClouds(void) {
                 if (frame < 295) {
                     g_MagicCloudAModel.color = g_MagicCloudBModel.color = 0;
                 } else {
-                    slot->state = EFFECT_DONE;
+                    effect->startFrame = EFFECT_DONE;
                     return;
                 }
             }
         }
     }
 
-    RotMatrixYXZ(&slot->rotA, &g_MagicCloudWork->mat);
+    RotMatrixYXZ(&effect->rotA, &g_MagicCloudWork->mat);
     g_MagicCloudWork->mat.t[0] = g_MagicCloudWork->mat.t[1] = g_MagicCloudWork->mat.t[2] = 0;
     ScaleMatrix(&g_MagicCloudWork->mat, &g_MagicCloudAScale);
     CompMatrix(&g_MagicView, &g_MagicCloudWork->mat, &g_MagicCloudWork->mat);
@@ -48,7 +48,7 @@ void MagicDrawClouds(void) {
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCloudAModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
 
-    RotMatrixYXZ(&slot->rotB, &g_MagicCloudWork->mat);
+    RotMatrixYXZ(&effect->rotB, &g_MagicCloudWork->mat);
     g_MagicCloudWork->mat.t[0] = g_MagicCloudWork->mat.t[1] = g_MagicCloudWork->mat.t[2] = 0;
     ScaleMatrix(&g_MagicCloudWork->mat, &g_MagicCloudBScale);
     CompMatrix(&g_MagicView, &g_MagicCloudWork->mat, &g_MagicCloudWork->mat);
@@ -57,8 +57,8 @@ void MagicDrawClouds(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicCloudBModel, &g_cDb->ot[0xFFB], 0, g_BattlePrim);
 
     if (!g_BattlePaused) {
-        slot->frame++;
-        slot->rotA.vy += CLOUD_A_SPIN;
-        slot->rotB.vy += CLOUD_B_SPIN;
+        effect->frame++;
+        effect->rotA.vy += CLOUD_A_SPIN;
+        effect->rotB.vy += CLOUD_B_SPIN;
     }
 }

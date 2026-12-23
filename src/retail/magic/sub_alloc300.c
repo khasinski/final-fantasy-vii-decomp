@@ -7,7 +7,7 @@ MagicSubSlot28* MagicSubAlloc300(void (*fn)(void*)) {
     for (i = 0; i < 300; i++) {
         if (g_MagicSubFuncs300[i] == NULL) {
             g_MagicSubFuncs300[i] = fn;
-            g_MagicSubSlots300[i].state = 0;
+            g_MagicSubSlots300[i].startFrame = 0;
             g_MagicSubSlots300[i].frame = 0;
             return &g_MagicSubSlots300[i];
         }

@@ -2,7 +2,7 @@
 #include "s_beam.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
@@ -15,10 +15,10 @@ typedef struct {
 extern SBeamDebrisEffect g_BattleEffectSlots[];
 
 void MagicDrawBeamDebris(void) {
-    SBeamDebrisEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SBeamDebrisEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     SVECTOR* rot = (SVECTOR*)0x1F800020;
-    s32 frame = slot->frame;
+    s32 frame = effect->frame;
 
     if (frame < 10) {
         *(u32*)&g_MagicDebrisDesc.color = 0x2C808080;
@@ -29,29 +29,29 @@ void MagicDrawBeamDebris(void) {
             g_MagicDebrisDesc.color.r = g_MagicDebrisDesc.color.g = g_MagicDebrisDesc.color.b =
                 (-(frame << 7)) / 5 + 0x80;
         } else {
-            slot->state = -1;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    rot->vx = slot->frame * slot->rotSpeedX;
-    rot->vy = slot->frame * slot->rotSpeedY;
+    rot->vx = effect->frame * effect->rotSpeedX;
+    rot->vy = effect->frame * effect->rotSpeedY;
     rot->vz = 0;
     RotMatrixYXZ(rot, mat);
-    mat->t[0] = slot->pos.vx;
-    mat->t[1] = slot->pos.vy;
-    mat->t[2] = slot->pos.vz;
+    mat->t[0] = effect->pos.vx;
+    mat->t[1] = effect->pos.vy;
+    mat->t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, mat, mat);
     SetRotMatrix(mat);
     SetTransMatrix(mat);
     g_MagicPrimBuffer = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicDebrisDesc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        slot->frame++;
-        slot->pos.vx += slot->vel.vx;
-        slot->pos.vy += slot->vel.vy;
-        slot->pos.vz += slot->vel.vz;
-        slot->vel.vx = (slot->vel.vx * 15) >> 4;
-        slot->vel.vy = ((slot->vel.vy * 15) >> 4) + 60;
-        slot->vel.vz = (slot->vel.vz * 15) >> 4;
+        effect->frame++;
+        effect->pos.vx += effect->vel.vx;
+        effect->pos.vy += effect->vel.vy;
+        effect->pos.vz += effect->vel.vz;
+        effect->vel.vx = (effect->vel.vx * 15) >> 4;
+        effect->vel.vy = ((effect->vel.vy * 15) >> 4) + 60;
+        effect->vel.vz = (effect->vel.vz * 15) >> 4;
     }
 }

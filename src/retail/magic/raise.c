@@ -1,9 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Death, Raise, Arise, Angel Whisper and the enemy version of Raise. Death shows the reaper above
-// the targets; the others an angel, or one that comes up from below.
-#define EFFECT_MODEL 3 // g_BattleModels entry of the reaper or the angel
+// Death, Raise, Arise, Angel Whisper and the enemy version of Raise. The spell brings a model along: the reaper of
+// Death or the angel of the others.
 
 typedef struct {
     s16 startFrame;
@@ -48,35 +47,33 @@ extern s16* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
 extern s32 g_MagicCaster;
-extern s32 g_MagicOther; // colour of the smoke, way of the angel
+extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel comes from above
 extern MagicSavedLook g_MagicSavedLooks[10];
-
-#define RING ((ModelRenderDesc*)0x1F800000)
 
 void MagicSelectPage(void);
 void MagicStartDeath(s32 targets, s32 caster);
 void MagicStartRaise(s32 targets, s32 caster);
 
 void* MagicDeath(s32 targets, s32 caster) {
-    g_MagicOther = 0;
+    g_MagicVariant = 0;
     MagicStartDeath(targets, caster);
     return g_MagicEntryData;
 }
 
 void* MagicArise(s32 targets, s32 caster) {
-    g_MagicOther = 0;
+    g_MagicVariant = 0;
     MagicStartRaise(targets, caster);
     return g_MagicEntryData;
 }
 
 void* MagicAngelWhisper(s32 targets, s32 caster) {
-    g_MagicOther = 1;
+    g_MagicVariant = 1;
     MagicStartRaise(targets, caster);
     return g_MagicEntryData;
 }
 
 void* MagicEnemyRaise(s32 targets, s32 caster) {
-    g_MagicOther = 1;
+    g_MagicVariant = 1;
     MagicStartDeath(targets, caster);
     return g_MagicEntryData;
 }
@@ -84,7 +81,7 @@ void* MagicEnemyRaise(s32 targets, s32 caster) {
 void MagicDrawSmoke(void) {
     MagicSmokeEffect* effect;
 
-    if (g_MagicOther) {
+    if (g_MagicVariant) {
         g_MagicSmoke.clut = 0x7947;
     }
     effect = (MagicSmokeEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
@@ -110,10 +107,10 @@ void MagicDrawSmoke(void) {
 void MagicDrawVapour(void) {
     MagicRaiseEffect* effect;
 
-    if (g_MagicOther) {
+    if (g_MagicVariant) {
         g_MagicVapour.clut = 0x7947;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     g_MagicVapour.u = (effect->frame & 7) * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicVapour, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -128,7 +125,7 @@ void MagicDrawVapour(void) {
 }
 
 void MagicUpdateReaper(void) {
-    MagicRaiseEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRaiseEffect* effect = CURRENT_EFFECT;
     EffectModelStartEvent* event;
     s32 i;
 
@@ -140,13 +137,13 @@ void MagicUpdateReaper(void) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
     if (effect->frame >= 2 && effect->frame < 17) {
-        g_BattleModels[EFFECT_MODEL].rootTrans.vy += effect->rise;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->rise;
     }
     if (effect->frame >= 33 && effect->frame < 48) {
-        g_BattleModels[EFFECT_MODEL].rootTrans.vy -= effect->rise;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy -= effect->rise;
     }
     if (effect->frame == 40) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -160,7 +157,7 @@ void MagicUpdateReaper(void) {
 
 // Smoke in a ring for a whole group.
 void MagicSpawnSmoke(void) {
-    MagicRaiseEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRaiseEffect* effect = CURRENT_EFFECT;
     MagicSmokeEffect* smoke;
     VECTOR direction;
     s32 radius;
@@ -195,7 +192,7 @@ void MagicSpawnSmoke(void) {
 }
 
 void MagicSpawnVapour(void) {
-    MagicRaiseEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRaiseEffect* effect = CURRENT_EFFECT;
     MagicRaiseEffect* child;
     s32 scale;
     s32 factor;
@@ -228,7 +225,7 @@ void MagicBeginDeath(void) {
     s32 radius;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             count++;
             if (count == 1) {
@@ -236,7 +233,7 @@ void MagicBeginDeath(void) {
             }
         }
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateReaper)];
     if (count == 1) {
@@ -269,7 +266,7 @@ void MagicStartDeath(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginDeath);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x17E);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x17E);
 }
 
 void MagicUpdateAngel(void) {
@@ -279,7 +276,7 @@ void MagicUpdateAngel(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame == 1) {
         event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->Pos = effect->pos;
@@ -288,9 +285,9 @@ void MagicUpdateAngel(void) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
     if (effect->frame >= 2 && effect->frame < 16) {
-        g_BattleModels[EFFECT_MODEL].rootTrans.vy += effect->rise >> 1;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->rise >> 1;
     } else if (effect->frame >= 16) {
-        g_BattleModels[EFFECT_MODEL].rootTrans.vy += effect->rise;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->rise;
     }
     if (effect->frame >= 42) {
         effect->startFrame = EFFECT_DONE;
@@ -299,7 +296,7 @@ void MagicUpdateAngel(void) {
 }
 
 void MagicDrawFeather(void) {
-    MagicRaiseEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRaiseEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     g_MagicFeather.color.r = g_MagicFeather.color.g = g_MagicFeather.color.b = 128 - effect->frame * 6;
@@ -319,7 +316,7 @@ void MagicDrawFeather(void) {
 
 // A ring of light that opens and sinks into the ground.
 void MagicDrawRing(void) {
-    MagicRaiseEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRaiseEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -338,16 +335,16 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = RING;
+    model = SCRATCH_MODEL;
     model->model = g_MagicRingModel;
-    RING->flags = MODEL_SEMI_TRANS;
-    RING->uvOffset = 0;
-    RING->tpage = 0x20;
-    RING->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 2) {
-        RING->color = 128 - (effect->frame - 2) * 16;
+        SCRATCH_MODEL->color = 128 - (effect->frame - 2) * 16;
     } else {
-        RING->color = 128;
+        SCRATCH_MODEL->color = 128;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
@@ -373,9 +370,9 @@ void MagicFadeOthers(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame == 0) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_MagicSavedLooks[i].blendAlpha = g_BattleModels[i].blendAlpha;
             g_MagicSavedLooks[i].pulsePhase = g_BattleModels[i].pulsePhase;
             g_MagicSavedLooks[i].colorR = g_BattleModels[i].colorR;
@@ -388,12 +385,12 @@ void MagicFadeOthers(void) {
     }
     if (effect->frame < 10) {
         level = effect->frame * 409;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleModels[i].blendAlpha = level;
         }
     } else if (effect->frame >= 67) {
         level = 0x1000 - (effect->frame - 67) * 512;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (!((1 << i) & g_MagicTargets)) {
                 g_BattleModels[i].blendAlpha = level;
             }
@@ -401,7 +398,7 @@ void MagicFadeOthers(void) {
     }
     if (effect->frame >= 38 && effect->frame < 57) {
         level = 0x1000 - (effect->frame - 38) * 227;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 g_BattleModels[i].blendAlpha = level;
             }
@@ -417,7 +414,7 @@ void MagicFadeOthers(void) {
     }
     SET_STAGE_FADE(level);
     if (effect->frame >= 75) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
             g_BattleModels[i].blendAlpha = g_MagicSavedLooks[i].blendAlpha;
             g_BattleModels[i].pulsePhase = g_MagicSavedLooks[i].pulsePhase;
@@ -443,7 +440,7 @@ void MagicUpdateRaise(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame >= 10 && effect->frame < 33 && effect->frame % 3 == 0) {
         scale = (effect->size << 12) / 700;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
@@ -477,7 +474,7 @@ void MagicUpdateRaise(void) {
         child->rise = -80;
     }
     if (effect->frame == 60) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -502,7 +499,7 @@ void MagicUpdateRaiseOther(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame >= 10 && effect->frame < 33 && effect->frame % 3 == 0) {
         scale = (effect->size << 12) / 700;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
@@ -537,7 +534,7 @@ void MagicUpdateRaiseOther(void) {
         child->rise = 60;
     }
     if (effect->frame == 60) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -554,7 +551,7 @@ void MagicBeginRaise(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             count++;
             if (count == 1) {
@@ -562,19 +559,19 @@ void MagicBeginRaise(void) {
             }
         }
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     if (count == 1) {
-        if (g_MagicOther) {
+        if (g_MagicVariant) {
             effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaiseOther)];
             BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
             effect->pos.vy = g_BattleModels[g_MagicTarget].rootTrans.vy - 0xA00;
-            BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x1A7);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x1A7);
         } else {
             effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaise)];
             BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
             effect->pos.vy = g_BattleModels[g_MagicTarget].rootTrans.vy;
-            BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x1A7);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x1A7);
         }
         effect->angle = g_BattleModels[g_MagicTarget].rootRot.vy;
         effect->size = 700;
@@ -586,7 +583,7 @@ void MagicBeginRaise(void) {
         effect->angle = g_BattleModels[g_MagicCaster].rootRot.vy;
         effect->size = 1400;
         effect->growth = 1;
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x1A7);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x1A7);
     }
     BattleEffectRegister(MagicFadeOthers);
 }

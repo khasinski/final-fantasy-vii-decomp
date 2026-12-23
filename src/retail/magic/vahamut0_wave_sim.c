@@ -31,7 +31,6 @@ extern CVECTOR g_MagicWaveBaseColor;
 extern s32 g_MagicWaveBuffer;
 extern Vahamut0WaveWork* g_MagicWaveWork;
 
-// Lays the disc out flat, after the slots of the sub effects.
 // Lays out the flat rings and both primitives of every cell, behind the slots of the sub pool.
 void MagicBuildWave(void) {
     s32 i;
@@ -145,17 +144,17 @@ void MagicPushWave(s32 impulse) {
 
 // A wave of the ground around the hit that rises once and falls back.
 void MagicDrawWave(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     Vahamut0WaveCell* cell;
     POLY_GT4* prim;
     s32 i;
     s32 j;
 
     if (!g_BattlePaused) {
-        if (slot->frame == 0) {
+        if (effect->frame == 0) {
             MagicBuildWave();
         }
-        if (slot->frame == 0) {
+        if (effect->frame == 0) {
             MagicPushWave(160000);
         }
         MagicStepWave();
@@ -163,7 +162,7 @@ void MagicDrawWave(void) {
 
     g_MagicWaveWork->mat = g_MagicView;
     g_MagicWaveWork->scale.vx = g_MagicWaveWork->scale.vy = g_MagicWaveWork->scale.vz =
-        ((((slot->frame << 12) / 89) * 0x2000) >> 12) + 0x1000;
+        ((((effect->frame << 12) / 89) * 0x2000) >> 12) + 0x1000;
     ScaleMatrix(&g_MagicWaveWork->mat, &g_MagicWaveWork->scale);
     SetRotMatrix(&g_MagicWaveWork->mat);
     SetTransMatrix(&g_MagicView);
@@ -175,7 +174,7 @@ void MagicDrawWave(void) {
                 RotAverage4(cell->corners[0], cell->corners[1], cell->corners[2], cell->corners[3], (long*)&prim->x0,
                             (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicWaveWork->depthCue,
                             &g_MagicWaveWork->flag);
-            if (!(g_MagicWaveWork->flag & CLIP_FLAGS)) {
+            if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                 *(u32*)&cell->prims[g_MagicWaveBuffer].r0 = *(u32*)&cell->prims[g_MagicWaveBuffer].r1 =
                     *(u32*)&g_MagicWaveGrid->colors[i];
                 *(u32*)&cell->prims[g_MagicWaveBuffer].r2 = *(u32*)&cell->prims[g_MagicWaveBuffer].r3 =
@@ -186,9 +185,9 @@ void MagicDrawWave(void) {
     }
     g_MagicWaveBuffer ^= 1;
     if (!g_BattlePaused) {
-        slot->frame++;
-        if (slot->frame >= 89) {
-            slot->state = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 89) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

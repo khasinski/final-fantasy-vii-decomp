@@ -23,7 +23,7 @@ void MagicDrawShaft(void) {
                 t = (frame << 12) / 10;
                 g_MagicShaftDesc.color = t;
             } else {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
@@ -42,8 +42,8 @@ void MagicDrawShaft(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicShaftDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame + effect->state >= 70) {
-            effect->state = EFFECT_DONE;
+        if (effect->frame + effect->startFrame >= 70) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -57,7 +57,7 @@ void MagicSpawnShafts(void) {
         rate = ((effect->frame * 96) & 0xFF) + 96;
         while (rate >= 0x100) {
             child = NEW_PART(MagicDrawShaft);
-            child->state = effect->frame;
+            child->startFrame = effect->frame;
             child->pos.vx = rand() % 1000 + 5000;
             child->pos.vy = -20000;
             child->pos.vz = rand() % 20000 - 10000;
@@ -72,7 +72,7 @@ void MagicSpawnShafts(void) {
             rate -= 0x100;
         }
         if (++effect->frame >= 30) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

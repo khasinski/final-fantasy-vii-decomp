@@ -63,7 +63,7 @@ void MagicDrawPlanet(void) {
                 t = 0x1000 - (frame << 12) / 42;
                 g_MagicPlanetDesc.color = (t * 0xC00) >> 12;
             } else {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
@@ -78,9 +78,9 @@ void MagicDrawPlanet(void) {
     CompMatrix(&g_MagicView, &g_MagicStarsMatrix, &g_MagicPlanetWork->matrix);
     SetRotMatrix(&g_MagicPlanetWork->matrix);
     SetTransMatrix(&g_MagicPlanetWork->matrix);
-    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFD], 0x20);
+    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFD], BLEND_ADD);
     g_BattlePrim = BattleModelAddPrims(&g_MagicStarsDesc, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
-    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFD], 0x40);
+    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFD], BLEND_SUBTRACT);
 
     if (!g_BattlePaused) {
         effect->frame++;
@@ -122,7 +122,7 @@ void MagicDrawSky(void) {
                         }
                     }
                 } else {
-                    effect->state = EFFECT_DONE;
+                    effect->startFrame = EFFECT_DONE;
                     return;
                 }
             }

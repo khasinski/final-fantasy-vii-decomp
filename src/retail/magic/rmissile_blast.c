@@ -15,7 +15,7 @@ extern ModelRenderDesc g_MagicBlast;
 
 // A dome that grows and fades in fifteen frames.
 void MagicDrawBlast(void) {
-    MagicBlastEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBlastEffect* effect = CURRENT_EFFECT;
     MATRIX world;
     MATRIX view;
     VECTOR scale;

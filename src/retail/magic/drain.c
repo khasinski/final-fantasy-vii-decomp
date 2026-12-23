@@ -16,7 +16,7 @@ extern u_long g_MagicTexture[];
 
 // A soul leaves the orb for the caster and scatters into sparks and drops.
 void MagicDrawSoul(void) {
-    MagicDrainEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDrainEffect* effect = CURRENT_EFFECT;
     MagicDrainEffect* child;
     SVECTOR pos;
 
@@ -63,7 +63,7 @@ void MagicDrawOrb(void) {
     MATRIX view;
     ModelRenderDesc desc = g_MagicOrb;
     SVECTOR rotation;
-    MagicDrainEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDrainEffect* effect = CURRENT_EFFECT;
     MagicDrainEffect* child;
     s16 i;
 
@@ -122,7 +122,7 @@ void MagicDrawOrb(void) {
 
 // Send the orb to the target, then hit the target and light up the caster.
 void MagicUpdateDrain(void) {
-    MagicDrainEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDrainEffect* effect = CURRENT_EFFECT;
     MagicDrainEffect* child;
     s32 y;
     s16 i;

@@ -15,7 +15,7 @@ typedef struct {
 
 extern MagicLaserEffect g_BattleEffectSlots[];
 extern MagicLaserEffect g_BattleDetachedSlots[];
-extern s32 g_MagicBeamLength; // number of pictures
+extern s32 g_MagicBeamFrameCount;
 extern SpriteRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicBeamRotation;
 extern u_long g_MagicTexture[];
@@ -52,7 +52,7 @@ void MagicDrawBeam(void) {
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBeam, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == g_MagicBeamLength) {
+        if (effect->frame == g_MagicBeamFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -50,7 +50,7 @@ void MagicDrawDolphinJet(void) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
     SET_MODEL_DESC(g_MagicDolphinModel, MODEL_SEMI_TRANS, 0x80, 0x20, (effect->frame & 1) << 6);
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }

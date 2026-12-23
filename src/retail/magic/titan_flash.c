@@ -21,7 +21,7 @@ void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
 
 // Draws the ground of the stage around "pos" from above into another part of the video memory. The plate of ground
 // takes it from there as its texture. The primitives go into the list in reverse.
-void MagicDrawFlash(SVECTOR* pos, RECT* area) {
+void MagicRenderGround(SVECTOR* pos, RECT* area) {
     MATRIX* view;
     s32 ox;
     s32 oy;

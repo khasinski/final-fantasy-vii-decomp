@@ -6,7 +6,7 @@ extern ModelRenderDesc g_MagicBoltRing;
 
 // A ring of lightning that grows for 23 frames. Its texture has sixteen frames of 128x64 on two pages.
 void MagicDrawBoltRing(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     MATRIX m;
     VECTOR scale;
     SVECTOR unused;

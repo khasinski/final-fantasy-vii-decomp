@@ -18,7 +18,7 @@ void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
 
     TransposeMatrix(&g_MagicView, PLATE_INVERSE);
     RotMatrixYXZ(rotation, PLATE_MATRIX);
-    for (i = FIRST_ENEMY; i < 10; i++) {
+    for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicTargets >> i) & 1) {
             pos->vx = g_MagicTargetPos[i].vx - g_MagicView.t[0];
             pos->vy = g_MagicTargetPos[i].vy - g_MagicView.t[1];

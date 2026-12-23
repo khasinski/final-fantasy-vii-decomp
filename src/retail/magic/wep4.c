@@ -2,15 +2,11 @@
 #include "wep4.h"
 #include <psxsdk/inline_c.h>
 
-#define ERUPTION_MODEL ((ModelRenderDesc*)0x1F800000)
-#define FLAG_HIDDEN 1
-#define FLAG_LIFTED 0x10
-#define ROCK_KINDS 3
 
 // The ground sprays dust and light, breaks open and throws rocks and the targets up.
-extern SVECTOR g_MagicSavedTrans[TARGET_COUNT];
-extern SVECTOR g_MagicSavedRot[TARGET_COUNT];
-extern u8 g_MagicSavedFlags[TARGET_COUNT];
+extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
+extern SVECTOR g_MagicSavedRot[NUM_BATTLE_ACTOR];
+extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s32* g_MagicRockModels[ROCK_KINDS];
 extern s32 g_MagicRingModel[];
 
@@ -52,7 +48,7 @@ void MagicThrowTarget(void) {
         g_MagicSavedTrans[id] = g_BattleModels[id].rootTrans;
         g_MagicSavedRot[id] = g_BattleModels[id].rootRot;
         g_MagicSavedFlags[id] = g_BattleModels[id].specialFlags;
-        g_BattleModels[id].specialFlags |= FLAG_LIFTED | FLAG_HIDDEN;
+        g_BattleModels[id].specialFlags |= BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_NO_CURSOR;
         MagicGetModelExtent(id, &effect->velocity.vx, &offset.vx);
         BattleGetPartPosition(id, g_BattleModels[id].boneIndices[0], &effect->pos);
         effect->size = rand() % 180 + 168;
@@ -92,11 +88,11 @@ void MagicThrowTarget(void) {
     if (effect->frame >= 30) {
         g_BattleModels[id].rootTrans = g_MagicSavedTrans[id];
         g_BattleModels[id].rootRot = g_MagicSavedRot[id];
-        if (!(g_MagicSavedFlags[id] & FLAG_LIFTED)) {
-            g_BattleModels[id].specialFlags &= ~FLAG_LIFTED;
+        if (!(g_MagicSavedFlags[id] & BATTLE_MODEL_NO_SHADOW)) {
+            g_BattleModels[id].specialFlags &= ~BATTLE_MODEL_NO_SHADOW;
         }
-        if (!(g_MagicSavedFlags[id] & FLAG_HIDDEN)) {
-            g_BattleModels[id].specialFlags &= ~FLAG_HIDDEN;
+        if (!(g_MagicSavedFlags[id] & BATTLE_MODEL_NO_CURSOR)) {
+            g_BattleModels[id].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
         }
         effect->startFrame = EFFECT_DONE;
     }
@@ -122,17 +118,17 @@ void MagicDrawRock(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    ERUPTION_MODEL->model = g_MagicRockModels[effect->kind];
-    ERUPTION_MODEL->color = 0x80;
-    ERUPTION_MODEL->flags = 0;
-    ERUPTION_MODEL->uvOffset = 0;
-    ERUPTION_MODEL->tpage = 0x20;
-    ERUPTION_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicRockModels[effect->kind];
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= effect->fadeFrame) {
-        ERUPTION_MODEL->flags = MODEL_SEMI_TRANS;
-        ERUPTION_MODEL->color = 0x80 - (effect->frame - effect->fadeFrame) * 21;
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - effect->fadeFrame) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(ERUPTION_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->index) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -175,16 +171,16 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    ERUPTION_MODEL->model = g_MagicRingModel;
-    ERUPTION_MODEL->flags = MODEL_SEMI_TRANS;
-    ERUPTION_MODEL->color = 0x80;
-    ERUPTION_MODEL->uvOffset = 0;
-    ERUPTION_MODEL->tpage = 0x20;
-    ERUPTION_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
-        ERUPTION_MODEL->color = 0x80 - (effect->frame - 12) * 16;
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - 12) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(ERUPTION_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
