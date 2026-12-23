@@ -6,6 +6,10 @@
 
 #include "main/cd.h"
 
+#ifndef DISK_NUMBER_FILE
+#define DISK_NUMBER_FILE "\\MINT\\DISKINFO.CNF;1"
+#endif
+
 extern u8* g_LzsSrc; // next compressed byte of the chunk being extracted
 
 #define CD_MAX_RETRIES 16
@@ -344,7 +348,7 @@ static s32 ReadDiskNo(void) {
     while (SystemCdromReadChain()) {
     }
     do {
-        fd = (s32)CdSearchFile(&file, "\\MINT\\DISKINFO.CNF;1");
+        fd = (s32)CdSearchFile(&file, DISK_NUMBER_FILE);
         if (fd <= 0) {
             if (fd >= -1) {
                 return -1;

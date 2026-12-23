@@ -18,7 +18,8 @@ src/PREVIEWS/main/movie.c
 src/PREVIEWS/main/padwork.c
 src/PREVIEWS/main/swirl.c
 src/PREVIEWS/main/unzip.c
-src/PREVIEWS/main/yamada.c
+src/retail/main/yamada.c
+src/retail/main/yamada_jp.c
 src/PREVIEWS/overlays/batini/batini.c
 src/PREVIEWS/overlays/batres/batres.c
 src/PREVIEWS/overlays/battle/battle.c
@@ -215,7 +216,6 @@ src/retail/main/menuwin.c
 src/retail/main/movie_late.c
 src/retail/main/swirl_jp.c
 src/retail/main/unzip.c
-src/retail/main/yamada_jp.c
 src/retail/eqipmenu/eqipmenu.c
 src/retail/formmenu/formmenu.c
 src/retail/limtmenu/limtmenu.c
@@ -397,6 +397,7 @@ src/retail/world/world_probe.c
 src/retail/world/world_light.c
 src/retail/world/world_panorama.c
 src/retail/world/world_model.c
+src/retail/world/world_move.c
 src/retail/world/world_actor_draw.c
 src/retail/world/world_script.c
 src/retail/world/world_buttons.c

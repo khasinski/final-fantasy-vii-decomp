@@ -599,6 +599,41 @@
         "s_DialogRow": "0x80062e28"
       }
     },
+    "src/retail/main/yamada.c": {
+      "size": 1660,
+      "addresses": {
+        ".bss": "0x80062edc",
+        ".data": "0x80048bb4",
+        ".text": "0x800144b4",
+        "BATTLE_Main": "0x800a1158",
+        "BROM_Main": "0x800a00cc",
+        "DrawSync": "0x80043c10",
+        "LoadImage": "0x80043e38",
+        "Savemap": "0x8009bd34",
+        "SysBattleSwirlInit": "0x800140d0",
+        "SysCdromStartSeek": "0x80033d20",
+        "SysGetRandomByteFromTable": "0x80014b4c",
+        "SysGzipBinDecompress": "0x80015c7c",
+        "SysGzipGetSize": "0x80015b64",
+        "SysGzipGetType": "0x80015b2c",
+        "SysGzipPackDecompressById": "0x80015c18",
+        "SysGzipPackDecompressNextBlock": "0x80015b9c",
+        "SysGzipSetDataBlock": "0x80015b20",
+        "SysKernTextAlloc": "0x80014c5c",
+        "SysKernTextInit": "0x80014c4c",
+        "SystemCdromReadChain": "0x80034a8c",
+        "SystemLoadFileBySector": "0x80033da8",
+        "_gp": "0x80062b94",
+        "g_BattleLoadFlags": "0x80062e10",
+        "g_BattleParams": "0x80070624",
+        "g_CurrentAction": "0x80062ea8",
+        "g_FontWidths": "0x80070628",
+        "g_GameState": "0x8009bbb0",
+        "g_NextModuleDst": "0x80072130",
+        "g_NextModuleLen": "0x80095430",
+        "g_NextModuleLoc": "0x800715ac"
+      }
+    },
     "src/PREVIEWS/overlays/battle/battle_anim_read.c": {
       "size": 1100,
       "addresses": {
@@ -7156,53 +7191,6 @@
         "g_RandomTable": "0x800d62a8"
       }
     },
-    "reference/ff7-decomp/src/main/144D8.c": {
-      "size": 812,
-      "addresses": {
-        ".data": "0x80048bbc",
-        ".text": "0x800144b4",
-        "BATTLE_Main": "0x800a1158",
-        "BROM_Main": "0x800a00cc",
-        "D_80071744": "0x800715ac",
-        "D_800722C8": "0x80072130",
-        "D_80095DD8": "0x80095430",
-        "SysBattleSwirlInit": "0x800140d0",
-        "SysGzipBinDecompress": "0x80015c7c",
-        "SysGzipGetSize": "0x80015b64",
-        "SysGzipGetType": "0x80015b2c",
-        "SysGzipPackDecompressNextBlock": "0x80015b9c",
-        "SysGzipSetDataBlock": "0x80015b20",
-        "SysMemCopy32": "0x800149dc",
-        "SystemCdromReadChain": "0x80034a8c",
-        "SystemLoadFileBySector": "0x80033da8",
-        "func_80014C80": "0x80014c5c",
-        "func_80033DAC": "0x80033d20",
-        "g_GameState": "0x8009bbb0"
-      }
-    },
-    "reference/ff7-decomp/src/main/btlinit.c": {
-      "size": 692,
-      "addresses": {
-        ".text": "0x8001487c",
-        "D_80062F88": "0x80062e10",
-        "D_80063048": "0x80062edc",
-        "D_800707C0": "0x80070628",
-        "DrawSync": "0x80043c10",
-        "LoadImage": "0x80043e38",
-        "Savemap": "0x8009bd34",
-        "SysGetRandomByteFromTable": "0x80014b4c",
-        "SysGzipPackDecompressById": "0x80015c18",
-        "SystemCdWaitCallback": "0x80014598",
-        "_gp": "0x80062b94",
-        "func_80014578": "0x80014554",
-        "func_80014610": "0x800145ec",
-        "func_80014750": "0x8001472c",
-        "func_80014804": "0x800147e0",
-        "func_80014C70": "0x80014c4c",
-        "g_BattleParams": "0x80070624",
-        "g_CurrentAction": "0x80062ea8"
-      }
-    },
     "reference/ff7-decomp/src/main/swirl.c": {
       "size": 2108,
       "addresses": {
@@ -7598,6 +7586,64 @@
         "g_WorldMeteorVisible": "0x8010b144"
       }
     },
+    "src/retail/world/world_move.c": {
+      "size": 3680,
+      "addresses": {
+        ".text": "0x800a71e8",
+        "BlendActorFacing": "0x800a96a0",
+        "InitChunkNodePool": "0x800a59a0",
+        "InitChunkPool": "0x800a60d8",
+        "ReadRotMatrix": "0x8003adb0",
+        "SetRotMatrix": "0x8003b2c4",
+        "SetTransMatrix": "0x8003b354",
+        "SystemCdromAbortLoading": "0x80033ffc",
+        "TransMatrix": "0x8003b164",
+        "WmDebugError": "0x800a0b40",
+        "WmExtractLoopCoordsTopBottomParts": "0x800a6884",
+        "WmGetModelIdFromPcEntity": "0x800a9144",
+        "WmGetPcEntityTerrainId": "0x800a9a14",
+        "WmInitLoadMapFileStruct": "0x800a4ddc",
+        "WmSetMapPosAndNeighbors": "0x800a6fc0",
+        "WmSetPcEntityTerrainData": "0x800a99f4",
+        "WmSetTranslationVectorInScreenSpace": "0x800a1fac",
+        "WorldActorsUpdateInChunk": "0x800aa6a0",
+        "WorldAllocPrims": "0x800a0be4",
+        "WorldBridgeSwing": "0x800b33e8",
+        "WorldCameraFollow": "0x800a6994",
+        "WorldDrawTriangles": "0x800bcbb8",
+        "WorldFindVisibleChunks": "0x800a6168",
+        "WorldGetCameraDistance": "0x800a32f4",
+        "WorldGetCameraTarget": "0x800a6b8c",
+        "WorldGetChunkOffset": "0x800a63fc",
+        "WorldLoadLightMatrix": "0x800bcafc",
+        "WorldPlayerHide": "0x800aa288",
+        "WorldPlayerSetPosition": "0x800a9de4",
+        "WorldPlayerShow": "0x800aa674",
+        "WorldPlayerStepBack": "0x800aa208",
+        "WorldProbeChunk": "0x800a6c3c",
+        "WorldTrackFind": "0x800b21b4",
+        "WorldTransformVertices": "0x800bca48",
+        "g_WorldBlockTimer": "0x800e57e4",
+        "g_WorldBlocks": "0x800e56e8",
+        "g_WorldBlocksLoaded": "0x800e57f8",
+        "g_WorldBridgeBlocked": "0x80109d3c",
+        "g_WorldChunks": "0x80109d0c",
+        "g_WorldFrameSteps": "0x801164dc",
+        "g_WorldFreeBlocks": "0x800e5730",
+        "g_WorldLoadingBlock": "0x800e57f0",
+        "g_WorldPlayerChunk": "0x80109d2c",
+        "g_WorldPlayerDrawnTriangle": "0x800bd110",
+        "g_WorldPlayerPosition": "0x800e56cc",
+        "g_WorldPlayerReady": "0x80109d28",
+        "g_WorldPlayerStep": "0x80109d34",
+        "g_WorldPlayerStepDistance": "0x80109d38",
+        "g_WorldPlayerTriangle": "0x80109d30",
+        "g_WorldProbeFrames": "0x800e56e0",
+        "g_WorldProbeSide": "0x800e56dc",
+        "g_WorldTrackRestart": "0x80109d24",
+        "g_WorldWaitingBlocks": "0x800e5738"
+      }
+    },
     "src/retail/world/world_actor_draw.c": {
       "size": 2132,
       "addresses": {
@@ -7682,7 +7728,6 @@
         "WorldPlayerEnter": "0x800bbcf0",
         "WorldPlayerGetOff": "0x800bbc1c",
         "WorldPlayerLeaveVehicle": "0x800a8d28",
-        "WorldReloadChunks": "0x800a82ac",
         "WorldSetBroncoFlies": "0x800bc18c",
         "WorldSetCameraTiltSpeed": "0x800a44b4",
         "WorldSetCameraTurnSpeed": "0x800a4494",
@@ -7699,6 +7744,7 @@
         "WorldStartCountdown": "0x800b77c4",
         "WorldTrackGetState": "0x800b2f74",
         "WorldTrackIsMoving": "0x800b2fa0",
+        "WorldTrackRequestRestart": "0x800a82ac",
         "WorldTrackStart": "0x800b26ec",
         "WorldZolomStart": "0x800b072c",
         "g_WorldActiveActor": "0x8010ad0c",
@@ -7840,8 +7886,8 @@
         "WorldPlayerIsReady": "0x800a82c0",
         "WorldPlayerSetHidden": "0x800a9874",
         "WorldPlayerStepBack": "0x800aa208",
+        "WorldPlayerStepForward": "0x800a883c",
         "WorldPrimitivesInit": "0x800a12ac",
-        "WorldReloadChunksAt": "0x800a883c",
         "WorldRestoreVehicle": "0x800b7678",
         "WorldSetEncounters": "0x800b7c3c",
         "WorldSetMusicForced": "0x800b63b0",
@@ -8001,7 +8047,7 @@
         "g_WorldPlayerReady": "0x80109d28",
         "g_WorldPlayerStep": "0x80109d34",
         "g_WorldPlayerStepDistance": "0x80109d38",
-        "g_WorldReloadRequested": "0x80109d24",
+        "g_WorldTrackRestart": "0x80109d24",
         "g_WorldWaitingFrames": "0x800e57e8"
       }
     },
@@ -8066,11 +8112,11 @@
         "WorldModelIsChocobo": "0x800a92c8",
         "WorldPlayerBoard": "0x800bba2c",
         "WorldPlayerSetHidden": "0x800a9874",
-        "WorldReloadChunks": "0x800a82ac",
         "WorldSetBoarding": "0x800a368c",
         "WorldSetCameraRoll": "0x800a1dd0",
         "WorldStartEvent": "0x800ab9e8",
         "WorldStoreChocoboPosition": "0x800adc0c",
+        "WorldTrackRequestRestart": "0x800a82ac",
         "g_WorldEnterDelay": "0x801163a8",
         "g_WorldEnterHeld": "0x801163ac",
         "g_WorldEnterState": "0x801163a4"
@@ -8125,16 +8171,31 @@
       }
     },
     "src/retail/world/world_ui_map.c": {
-      "size": 596,
+      "size": 2076,
       "addresses": {
         ".text": "0x800bc19c",
         "GetGraphType": "0x80043af8",
+        "RotMatrix": "0x8003bdc4",
         "SetDrawMode": "0x800448a0",
+        "SetRotMatrix": "0x8003b2c4",
+        "SetTransMatrix": "0x8003b354",
+        "TransMatrix": "0x8003b164",
+        "VSync": "0x8003cd14",
+        "WmGetCameraView": "0x800a1d04",
+        "WmGetCurrRenderBufferId": "0x800a0bd4",
+        "WmGetModelIdFromPcEntity": "0x800a9144",
+        "WmGetPosFromActiveEntity": "0x800aa068",
+        "WmGetPosFromPcEntity": "0x800aa0b0",
+        "WmGetWmId": "0x800a1de0",
+        "WmSetActiveEntityWithModelId": "0x800a990c",
+        "WmSetPcEntityAsActiveEntity": "0x800a90bc",
+        "g_WorldOt": "0x800bd100",
         "g_WorldUiArrowModes": "0x801164b0",
         "g_WorldUiArrows": "0x800c735c",
         "g_WorldUiLargeMaps": "0x800c72e4",
         "g_WorldUiMapModes": "0x80116480",
         "g_WorldUiMarkerColors": "0x800c7394",
+        "g_WorldUiMarkerModels": "0x800c73ac",
         "g_WorldUiMarkerModes": "0x80116498",
         "g_WorldUiMarkers": "0x801163c0",
         "g_WorldUiMode": "0x801164c8",
@@ -8673,27 +8734,6 @@
         "g_SnowTiles": "0x800c000c",
         "g_SnowTimerRunning": "0x801027a4"
       }
-    },
-    "src/PREVIEWS/main/yamada.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".bss": "0x80062edc",
-            ".text": "0x800144a4",
-            "SysGzipGetType": "0x80015b2c",
-            "SysGzipPackDecompressNextBlock": "0x80015b9c",
-            "SysGzipSetDataBlock": "0x80015b20",
-            "SysLoadDrawSync": "0x800149bc",
-            "SysLoadUncompressImg": "0x8001495c"
-          },
-          "functions": {
-            "SysUnpackWindow": [
-              828,
-              156
-            ]
-          }
-        }
-      ]
     },
     "src/PREVIEWS/overlays/batres/batres.c": {
       "groups": [
@@ -16123,45 +16163,6 @@
             "WmSetMapPosAndNeighbors": [
               17452,
               552
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800a3828",
-            "D_800E5828": "0x800e57f8",
-            "D_80109D54": "0x80109d24",
-            "D_80109D58": "0x80109d28",
-            "D_80109D5C": "0x80109d2c",
-            "D_80109D60": "0x80109d30",
-            "D_80109D64": "0x80109d34",
-            "D_80109D68": "0x80109d38",
-            "D_80109D6C": "0x80109d3c",
-            "InitChunkNodePool": "0x800a59a0",
-            "InitChunkPool": "0x800a60d8",
-            "WmInitLoadMapFileStruct": "0x800a4ddc",
-            "D_800E5718": "0x800e56e8",
-            "D_800E5760": "0x800e5730",
-            "D_800E5768": "0x800e5738",
-            "D_800E5814": "0x800e57e4",
-            "D_800E5820": "0x800e57f0",
-            "D_8011650C": "0x801164dc",
-            "SystemCdromAbortLoading": "0x80033ffc",
-            "func_800A0B40": "0x800a0b40",
-            "WmAbortMapLoading": "0x800a7f38"
-          },
-          "functions": {
-            "InitWorldState": [
-              18044,
-              116
-            ],
-            "WmAbortMapLoading": [
-              18192,
-              272
-            ],
-            "WmAbortMapLoadingWrapper": [
-              18160,
-              32
             ]
           }
         },
@@ -43578,6 +43579,10 @@
           [
             736,
             48
+          ],
+          [
+            784,
+            44
           ]
         ],
         "symbols": {
@@ -43614,6 +43619,10 @@
         "section": ".rodata",
         "address": "0x80010438",
         "objects": [
+          [
+            0,
+            24
+          ],
           [
             24,
             76
@@ -43731,6 +43740,111 @@
         "symbols": {
           ".text": "0x8001117c"
         }
+      }
+    ],
+    "src/retail/main/main_files.c": [
+      {
+        "section": ".data",
+        "address": "0x80048b34",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            16,
+            8
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            32,
+            8
+          ],
+          [
+            40,
+            8
+          ],
+          [
+            48,
+            8
+          ],
+          [
+            56,
+            8
+          ],
+          [
+            64,
+            8
+          ],
+          [
+            72,
+            8
+          ],
+          [
+            80,
+            8
+          ],
+          [
+            88,
+            8
+          ],
+          [
+            96,
+            8
+          ],
+          [
+            104,
+            8
+          ],
+          [
+            112,
+            8
+          ],
+          [
+            120,
+            8
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x80048d18",
+        "objects": [
+          [
+            128,
+            136
+          ],
+          [
+            264,
+            120
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/menu_labels.c": [
+      {
+        "section": ".data",
+        "address": "0x8004907c",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            300
+          ]
+        ],
+        "symbols": {}
       }
     ],
     "src/retail/main/materia.c": [
@@ -44544,17 +44658,35 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/main/yamada.c": [
+    "src/retail/main/yamada.c": [
       {
         "section": ".data",
         "address": "0x80048bb4",
         "objects": [
           [
+            0,
+            8
+          ],
+          [
             8,
             80
+          ],
+          [
+            88,
+            36
           ]
         ],
-        "symbols": {}
+        "symbols": {
+          "Savemap": "0x8009bd34",
+          "g_AccessoryTable": "0x80071a8c",
+          "g_ArmorTable": "0x80071cac",
+          "g_AttackTable": "0x8007072c",
+          "g_BattleCommandTable": "0x8007062c",
+          "g_CharacterTable": "0x800818c4",
+          "g_ItemTable": "0x80072134",
+          "g_MateriaData": "0x80072f38",
+          "g_WeaponTable": "0x80073708"
+        }
       }
     ],
     "src/PREVIEWS/overlays/brom/brom.c": [
@@ -44574,42 +44706,25 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/overlays/ending/ending.c": [
+    "src/retail/ending/ending_handlers.c": [
       {
         "section": ".data",
-        "address": "0x800a3498",
+        "address": "0x800a56dc",
         "objects": [
           [
-            8696,
-            4
-          ],
-          [
-            8700,
-            4
-          ],
-          [
-            8728,
-            4
-          ]
-        ],
-        "symbols": {}
-      },
-      {
-        "section": ".data",
-        "address": "0x800a34c0",
-        "objects": [
-          [
-            8732,
-            112
+            0,
+            120
           ]
         ],
         "symbols": {
           "EndingOpAddStaffRollLine": "0x800a0cec",
           "EndingOpAkaoCommand": "0x800a1eb8",
+          "EndingOpDrawStarfield": "0x800a14dc",
           "EndingOpEnd": "0x800a1e0c",
           "EndingOpFadeSprite": "0x800a07e8",
           "EndingOpHalt": "0x800a1a1c",
           "EndingOpHideSprite": "0x800a1e1c",
+          "EndingOpInitStarfield": "0x800a12f8",
           "EndingOpJumpBack": "0x800a1dac",
           "EndingOpLoadFile": "0x800a1a24",
           "EndingOpLoadFileLzsAsync": "0x800a1a80",
@@ -44633,6 +44748,27 @@
           "EndingOpWaitFrames": "0x800a1d04",
           "EndingOpWaitMovieFrame": "0x800a1f58"
         }
+      }
+    ],
+    "src/PREVIEWS/overlays/ending/ending.c": [
+      {
+        "section": ".data",
+        "address": "0x800a3498",
+        "objects": [
+          [
+            8696,
+            4
+          ],
+          [
+            8700,
+            4
+          ],
+          [
+            8728,
+            4
+          ]
+        ],
+        "symbols": {}
       }
     ],
     "src/PREVIEWS/overlays/field/field_entity.c": [
@@ -44862,87 +44998,6 @@
           [
             4,
             4
-          ]
-        ],
-        "symbols": {}
-      }
-    ],
-    "reference/ff7-decomp/src/main/110B8.c": [
-      {
-        "section": ".data",
-        "address": "0x80048b34",
-        "objects": [
-          [
-            0,
-            4
-          ],
-          [
-            4,
-            4
-          ],
-          [
-            8,
-            4
-          ],
-          [
-            12,
-            4
-          ],
-          [
-            16,
-            4
-          ],
-          [
-            20,
-            4
-          ],
-          [
-            24,
-            4
-          ],
-          [
-            28,
-            4
-          ],
-          [
-            32,
-            4
-          ],
-          [
-            36,
-            4
-          ],
-          [
-            40,
-            4
-          ],
-          [
-            48,
-            4
-          ],
-          [
-            64,
-            4
-          ],
-          [
-            84,
-            4
-          ],
-          [
-            104,
-            4
-          ],
-          [
-            112,
-            4
-          ],
-          [
-            120,
-            4
-          ],
-          [
-            128,
-            8
           ]
         ],
         "symbols": {}
