@@ -234,3 +234,5 @@ src/retail/world/world_battles.c
 src/retail/world/world_entrances.c
 src/retail/world/world_tables.c
 src/retail/world/world_ui_tables.c
+src/retail/world/world_kawai_tables.c
+src/retail/world/world_messages.c

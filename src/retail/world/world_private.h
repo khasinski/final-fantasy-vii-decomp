@@ -139,7 +139,7 @@ typedef struct {
     /* 0x4 */ s16 angle;
     /* 0x6 */ s16 swing;
     /* 0x8 */ s8 vertices[NUM_BRIDGE_VERTICES]; // -1 ends the list
-} WorldBridge; // size: 0x14
+} WorldBridge;                                  // size: 0x14
 
 typedef struct {
     s16 x;
@@ -147,7 +147,20 @@ typedef struct {
     u16 triangle;
     u16 field;
     u8 directions[4]; // always the same
-} WorldEntrance; // size: 0xC
+} WorldEntrance;      // size: 0xC
+
+#define NUM_WORLD_LIGHTS 16
+
+typedef struct {
+    /* 0x00 */ VECTOR position;
+    /* 0x10 */ CVECTOR color; // cd: is it on?
+    /* 0x14 */ CVECTOR skyTop;
+    /* 0x18 */ CVECTOR skyBottom;
+    /* 0x1C */ s32 range;  // where the light fades out, in units of 1024
+    /* 0x20 */ s32 radius; // where it starts to fade
+} WorldLight;              // size: 0x24
+
+extern WorldLight g_WorldLights[NUM_WORLD_LIGHTS];
 
 typedef struct {
     s32 sector;
@@ -163,10 +176,12 @@ extern WorldFile g_WorldMapFiles[];
 extern WorldFile g_WorldScriptFiles[];
 extern WorldFile g_WorldFieldTableFile;
 
+enum { VIEW_HIGH, VIEW_FAR, VIEW_BEHIND, VIEW_AIRSHIP };
+
 extern VECTOR g_WorldScriptPoints[NUM_WORLD_POINTS];
 extern WorldActor* g_WorldActiveActor;
 extern s32 g_WorldCameraAngle;
-extern s32 g_WorldCameraLocked;
+extern s32 g_WorldCameraTransition;
 extern s32 g_WorldCameraRoll;
 extern s32 g_WorldCameraRotation;
 extern s32 g_WorldCameraTargetAngle;
@@ -223,5 +238,13 @@ void WorldSetPlayerDirection(s16 direction);
 void WorldPlayerBoard(void);
 
 void WorldSetControlMode(s32 mode);
+
+extern s32 g_WorldCameraDistance;
+extern s32 g_WorldInputReason;
+extern s32 g_WorldScreenDistance;
+extern s32 g_WorldShaking;
+
+void WmSetGteColourSettings(void);
+void WorldCameraFollow(VECTOR* position, s32 mode);
 
 #endif

@@ -14,6 +14,8 @@ extern s32 g_WorldMeteorVisible;
 extern s32 g_WorldHorizonScroll;
 extern s32 g_WorldHorizonAngle;
 
+extern WorldLight* g_WorldActiveLight;
+
 OT_TYPE* WorldGetSkyOt(void);
 s32 WorldGetHorizonY(void);
 
@@ -130,4 +132,17 @@ void WorldHorizonDraw(s16 angle) {
         meteor->y3 = out[METEOR_RIGHT + 1].vy;
         addPrim(ot, meteor);
     }
+}
+
+void WorldSetMeteorVisible(s32 visible) { g_WorldMeteorVisible = visible; }
+
+void WorldLightInit(void) {
+    s32 i;
+
+    for (i = 0; i < NUM_WORLD_LIGHTS; i++) {
+        g_WorldLights[i].color.cd = 0;
+        g_WorldLights[i].position.vy = 0;
+    }
+    g_WorldActiveLight = NULL;
+    WmSetGteColourSettings();
 }
