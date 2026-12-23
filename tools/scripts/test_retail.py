@@ -33,6 +33,7 @@ from retail_match import (
     check_sprite_animation,
     disc_size,
     effect_addresses,
+    effect_assets,
     effect_externals,
     find_groups,
     function_addresses,
@@ -172,6 +173,23 @@ class RetailTests(unittest.TestCase):
             row["symbols"]["b"] = invalid
             with self.assertRaises(ValueError):
                 list(function_bytes(row, b"abcdabcd"))
+
+    def test_effect_assets_follow_the_version(self):
+        listing = [
+            "magic_choco0 0x801B2094 u_long 32952 choco0_texture",
+            "magic_choco0 0x801D269C u_long 19510 choco0_model",
+            "magic_fire 0x801B039C u_long 16424 fire_texture",
+        ]
+        for version, texture, model in (
+            ("JP", 0x801B2094, 0x801D269C),
+            ("JP_INT", 0x801B2074, 0x801D267C),
+            ("USA", 0x801B2074, 0x801D267C),
+            ("PAL", 0x801B2074, 0x801D267C),
+        ):
+            rows = effect_assets(listing, "magic_choco0", version)
+            self.assertEqual([int(r[1], 16) for r in rows], [texture, model])
+            rows = effect_assets(listing, "magic_fire", version)
+            self.assertEqual(rows, [listing[2].split()])
 
     def test_verify_requires_a_reviewed_map(self):
         with TemporaryDirectory() as tmp:
