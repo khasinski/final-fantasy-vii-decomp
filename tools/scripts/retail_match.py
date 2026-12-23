@@ -294,6 +294,17 @@ class DirectCache:
             temporary.replace(self.folder / (name + suffix))
 
 
+def effect_assets(listing, module, version):
+    """Rows of the demo's asset list with the addresses of a retail version."""
+    rows = [line.split() for line in listing if line.startswith(module + " ")]
+    # The code of choco0 is 32 bytes longer in the demo and in the Japanese original than in the
+    # later releases, so everything behind it moved. No other shared effect changed its size.
+    if module == "magic_choco0" and version != "JP":
+        for row in rows:
+            row[1] = hex(int(row[1], 16) - 32)
+    return rows
+
+
 def compile_unit(src, version, folder, info, target):
     cpp = f"-Iassets/{version}"
     if src.is_relative_to(REFERENCE):
@@ -310,15 +321,8 @@ def compile_unit(src, version, folder, info, target):
     module = module_for(src)
     obj = folder / module / (src.name + ".o")
     if module.startswith("magic_"):
-        rows = [
-            l.split()
-            for l in Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
-            if l.startswith(module + " ")
-        ]
-        # Original Japanese Choco/Mog has 32 extra bytes before both arrays.
-        if version == "JP" and module == "magic_choco0":
-            for row in rows:
-                row[1] = hex(int(row[1], 16) + 32)
+        listing = Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
+        rows = effect_assets(listing, module, version)
         write_assets(rows, target, info["origin"], Path("assets") / version / module)
     env = dict(
         os.environ,
