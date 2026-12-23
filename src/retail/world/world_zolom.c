@@ -2,11 +2,6 @@
 // The sprites of the Midgar Zolom.
 #include "world_private.h"
 
-typedef struct {
-    struct WorldTriangle* tri;
-    s16 x;
-    s16 z;
-} WorldStoredTriangle;
 
 #define NUM_SEGMENTS 12
 #define SEGMENT_SIZE 15
@@ -16,7 +11,6 @@ typedef struct {
 void WmRotateVectorByYAngle(SVECTOR* vector, s16 angle);
 s32 WmIsPcEntityModelInMask(s32 mask);
 s32 WorldIsPlayerOnChocobo(void);
-s32 WmGetPcEntityTerrainId(void);
 
 typedef struct {
     u16 x;
