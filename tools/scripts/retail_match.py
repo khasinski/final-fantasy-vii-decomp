@@ -11,6 +11,7 @@ import os
 import re
 import struct
 import subprocess
+import time
 from collections import Counter
 from functools import cache
 from pathlib import Path
@@ -224,6 +225,75 @@ def tools_key():
     return digest.hexdigest()
 
 
+@cache
+def headers_by_name(version):
+    """All files that an #include can find, by name."""
+    names = {}
+    for top in ("include", "src", f"assets/{version}", REFERENCE / "include", REFERENCE / "src"):
+        for folder, _, files in os.walk(top):
+            for name in files:
+                names.setdefault(name, []).append(f"{folder}/{name}")
+    return {name: sorted(paths) for name, paths in names.items()}
+
+
+FILE_DIGESTS = {}
+
+
+def file_digest(path):
+    stat = os.stat(path)
+    key = (path, stat.st_mtime_ns, stat.st_size)
+    if key not in FILE_DIGESTS:
+        FILE_DIGESTS[key] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return FILE_DIGESTS[key]
+
+
+def input_state(paths, version):
+    """Contents of the inputs, and every file of the same name that could shadow one of them."""
+    names = headers_by_name(version)
+    return [[p, file_digest(p), names.get(os.path.basename(p), [])] for p in paths]
+
+
+class DirectCache:
+    """Finds the object of an unchanged source without starting a preprocessor.
+
+    An entry lists the inputs that the preprocessor reported and their contents. The objects are
+    the ones cc.sh would take from its cache, which is keyed by the preprocessed text."""
+
+    def __init__(self, store, src, version, env):
+        names = ("FF7D_TOOLS_KEY", "FF7D_VERSION", "FF7D_CPP_FLAGS")
+        tools = [file_digest(p) for p in ("tools/scripts/cc.sh", "tools/str.c")]
+        text = "\n".join([str(src), version, *(env[n] for n in names), *tools])
+        self.version = version
+        key = hashlib.sha256(text.encode()).hexdigest()
+        self.folder = Path(store) / "direct" / key[:2] / key
+
+    def find(self):
+        for entry in self.folder.glob("*.json"):
+            try:
+                saved = json.loads(entry.read_text())
+                if saved["inputs"] == input_state(
+                    [p for p, *_ in saved["inputs"]], self.version
+                ):
+                    return (entry.with_suffix(".o")).read_bytes()
+            except (OSError, ValueError):
+                continue
+        return None
+
+    def add(self, obj, started):
+        words = Path(f"{obj}.d").read_text().replace("\\\n", " ").split("\n", 1)[0]
+        paths = [os.path.relpath(p) for p in words.split(":", 1)[1].split()]
+        # An input that changed during the compilation says nothing about the object.
+        if any(os.stat(p).st_mtime_ns >= started for p in paths):
+            return
+        state = json.dumps({"inputs": input_state(paths, self.version)})
+        name = hashlib.sha256(state.encode()).hexdigest()[:32]
+        self.folder.mkdir(parents=True, exist_ok=True)
+        for suffix, data in ((".o", obj.read_bytes()), (".json", state.encode())):
+            temporary = self.folder / f"{name}{suffix}.{os.getpid()}"
+            temporary.write_bytes(data)
+            temporary.replace(self.folder / (name + suffix))
+
+
 def compile_unit(src, version, folder, info, target):
     cpp = f"-Iassets/{version}"
     if src.is_relative_to(REFERENCE):
@@ -260,12 +330,21 @@ def compile_unit(src, version, folder, info, target):
     # Most objects are the same in every release. FF7D_OBJ_CACHE= turns this off.
     env.setdefault("FF7D_OBJ_CACHE", "build/objcache")
     obj.parent.mkdir(parents=True, exist_ok=True)
+    direct = None
+    if env["FF7D_OBJ_CACHE"]:
+        direct = DirectCache(env["FF7D_OBJ_CACHE"], src, version, env)
+        if (data := direct.find()) is not None:
+            obj.write_bytes(data)
+            return obj
+    started = time.time_ns()
     with obj.with_suffix(".log").open("wb") as log:
         proc = subprocess.run(
             ["tools/scripts/cc.sh", src, obj], check=False, env=env, stderr=log
         )
         if proc.returncode:
             raise RuntimeError(f"compiler failed for {src}, see {log.name}")
+    if direct:
+        direct.add(obj, started)
     return obj
 
 
