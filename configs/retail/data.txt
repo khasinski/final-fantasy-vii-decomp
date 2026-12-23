@@ -241,3 +241,18 @@ reference/ff7-decomp/src/brom/brom.c
 reference/ff7-decomp/src/ending/ending.c
 src/retail/field/field_files.c
 src/retail/world/world_files.c
+
+# Data of the MAGIC effects. The first Japanese release has some at other addresses.
+src/retail/magic_knights/knights_anims.c 0x801C8DE8
+src/retail/magic_knights/knights_data.c 0x801EC324
+src/retail/magic_tifa/tifa_anims.c 0x801BCF88
+src/retail/magic_tifa/tifa_data.c 0x801F3B00
+src/retail/magic_vahamut/vahamut_anims.c 0x801D3FF8
+src/retail/magic_vahamut/vahamut_anims2.c 0x801DAB60
+src/retail/magic_vahamut/vahamut_data.c 0x801EEE78
+src/retail/magic_vahamut/vahamut_tables.c 0x801DB950
+src/retail/magic_vahamut0/vahamut0_anims.c 0x801F05CC
+src/retail/magic_vahamut0/vahamut0_data.c 0x801FCBF4
+src/retail/magic_vahamut0/vahamut0_tables.c 0x801FC8B8
+src/retail/magic_vahamut2/vahamut2_anims.c 0x801D8C28
+src/retail/magic_vahamut2/vahamut2_data.c 0x801EEDD0
