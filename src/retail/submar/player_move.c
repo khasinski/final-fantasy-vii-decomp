@@ -1,11 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-#include "../../../src/retail/submar/submar.h"
-#include "../../../src/retail/submar/gte.h"
+#include "submar.h"
+#include "gte.h"
 
-// NONMATCHING: the original loads pos.vz earlier and stores it before moveDir.vx is loaded (16 lines differ, 7
-// without the registers, same size). That the height reads pos.vy again, not py, keeps the read of moveRot.vx
-// from going through the address of pos.vy.
 // Moves the submarine, keeps it between the surface and the floor, finds the place of the floor it
 // looks at and loads the tubes.
 void SubMovePlayer(void) {
@@ -72,30 +69,22 @@ void SubMovePlayer(void) {
         s32 dy, dz;
         s32 height;
         s32 angle;
-        s32 px;
-        s32 py;
-        u16 sx;
-        s16 sy;
-        s16 sz;
 
-        py = g_SubPlayer.pos.vy;
-        px = g_SubPlayer.pos.vx;
-        g_SubSight.pos.vx = px >> 12;
-        g_SubSight.pos.vy = py >> 12;
-        sy = g_SubPlayer.moveDir.vy;
-        sz = g_SubPlayer.moveDir.vz;
-        g_SubSight.pos.vz = g_SubPlayer.pos.vz >> 12;
-        sx = g_SubPlayer.moveDir.vx;
-        g_SubSight.dir.vy = sy;
-        g_SubSight.dir.vx = sx;
-        g_SubSight.dir.vz = sz;
         // The loop keeps the stores before the loads of the GTE, as in the original.
         do {
-            x = (s16)sx;
-            dy = (s16)sy;
-            dz = (s16)sz;
-            gte_ldir(x, dy, dz);
+            s16 dirX = g_SubPlayer.moveDir.vx;
+
+            g_SubSight.pos.vx = g_SubPlayer.pos.vx >> 12;
+            g_SubSight.pos.vz = g_SubPlayer.pos.vz >> 12;
+            g_SubSight.pos.vy = g_SubPlayer.pos.vy >> 12;
+            g_SubSight.dir.vx = dirX;
+            g_SubSight.dir.vy = g_SubPlayer.moveDir.vy;
+            g_SubSight.dir.vz = g_SubPlayer.moveDir.vz;
         } while (0);
+        x = g_SubPlayer.moveDir.vx;
+        dy = g_SubPlayer.moveDir.vy;
+        dz = g_SubPlayer.moveDir.vz;
+        gte_ldir(x, dy, dz);
         dz = 0;
         x = 0;
         height = 0x410000 - g_SubPlayer.pos.vy;
@@ -109,6 +98,7 @@ void SubMovePlayer(void) {
                     gte_mtc2(angle, 8);
                     gte_gpf12();
                     __asm__ volatile("nop; cfc2 %0,$31; nop" : "=r"(angle));
+                    // Always true, but the original has the check.
                     if (((angle & 0xFFF) >> 12) == 0) {
                         gte_readmac(x, dy, dz);
                     }
