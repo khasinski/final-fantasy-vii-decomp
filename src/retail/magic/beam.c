@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2
-#include "effect.h"
+#include "beam.h"
 
 // Light gathers at the caster, then a beam reaches the target and bursts there.
 typedef struct {
@@ -31,7 +31,6 @@ extern s32 g_MagicCaster;
 extern SVECTOR g_MagicTargetPos; // pad: the target's radius
 extern SVECTOR g_MagicCasterPos; // pad: the caster's
 extern VECTOR g_MagicDirection;
-extern s32 g_MagicOrange;
 extern SVECTOR g_BattleCameraPos;
 extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];

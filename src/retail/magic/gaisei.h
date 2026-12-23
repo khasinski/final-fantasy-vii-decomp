@@ -27,6 +27,11 @@ typedef struct {
 extern MagicMeteorEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
+extern void* g_BattlePrim;
+extern SVECTOR g_MagicRestPositions[ACTOR_COUNT];
+extern s16 g_MagicNearestVertices[ACTOR_COUNT];
+extern s16 g_MagicGroundModel[]; // the shape between the two below
+extern VECTOR g_MagicPagePos;
 
 void MagicDrawSmoke(void);
 void MagicUpdateMeteor(void);

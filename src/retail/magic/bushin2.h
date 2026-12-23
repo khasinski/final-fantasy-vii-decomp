@@ -36,6 +36,9 @@ typedef struct {
     s16 pad1A[3];
 } MagicDrop;
 
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
+
 extern ModelRenderDesc g_MagicRingModelA;
 extern ModelRenderDesc g_MagicRingModelB;
 extern ModelRenderDesc g_MagicBeamModel;
@@ -65,6 +68,8 @@ extern s16 g_MagicDropIndex;
 extern s16 g_MagicDone;
 extern s16 g_MagicCaster;
 extern void* g_BattlePrim;
+extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
+extern u8 g_BattleMenuLocked;
 
 void MagicDrawVortex(s16 alpha);
 void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count);

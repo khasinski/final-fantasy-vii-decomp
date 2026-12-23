@@ -1,14 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "brand.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 padC[10];
-} MagicBrandEffect;
-
-extern MagicBrandEffect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
 
 void MagicSpawnBrand(s32 target, s32 caster);

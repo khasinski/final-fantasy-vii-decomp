@@ -4,10 +4,6 @@
 #define CHUNKS 3
 #define FLARES 5
 
-extern MATRIX g_MagicScene;
-extern s32 g_MagicHitTargets;
-extern u8 g_BattleStageHideFlags;
-
 void MagicAddRain(void);
 void MagicUpdateDome(void);
 void MagicDrawBeam(void);

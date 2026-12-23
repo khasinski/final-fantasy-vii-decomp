@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "comet.h"
 
 #ifndef COMET_FRAMES
 #define COMET_FRAMES 15
@@ -24,7 +22,6 @@ typedef struct {
 #define COMET_WORLD_POINT ((VECTOR*)0x1F800068)
 
 extern MagicCometEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
 extern ModelRenderDesc g_MagicCometCore;
 extern ModelRenderDesc g_MagicCometTail;
 extern SVECTOR g_MagicCometRotation;
@@ -32,8 +29,6 @@ extern VECTOR g_MagicCometScale;
 extern MATRIX g_MagicCometShadowMatrix;
 extern ModelRenderDesc g_MagicCometShadow;
 
-s32 BattleEffectRegister(void (*callback)(void));
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
 void MagicDrawSpark(void);
 
 // Draw the tail along the flight path, the tumbling core and the shadow, then shed

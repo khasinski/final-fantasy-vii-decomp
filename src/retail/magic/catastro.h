@@ -20,5 +20,10 @@ extern s32 g_MagicCaster;
 extern SVECTOR g_MagicBeamStart;
 extern SVECTOR g_MagicBeamEnd;
 extern SVECTOR g_MagicBeamTarget;
+extern SpriteAnim g_MagicSplashFrames;
+extern s32 g_MagicHitTargets;
+extern s32 g_MagicMoveTime;
+extern s32 g_MagicTurnTime;
+extern s32 g_MagicStayTime;
 
 #endif

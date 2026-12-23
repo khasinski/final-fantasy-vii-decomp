@@ -1,14 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-// Full Cure: rings of light open under the target, sparks rise from the ground, others circle
-// down from above, and a pillar of light with a crawling texture closes over it.
-typedef struct {
-    s16 startFrame; // the target while the effect runs
-    s16 frame;
-    SVECTOR pos;
-    s16 padC[10];
-} MagicCureEffect;
+#include "fullcare.h"
 
 typedef struct {
     s16 done; // EFFECT_DONE frees the slot
@@ -26,10 +17,8 @@ typedef struct {
     MATRIX matrix;
 } MagicSparkWork;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SPARK_COUNT 200
 
-extern MagicCureEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
 extern void (*g_MagicSparkUpdates[SPARK_COUNT])(MagicSpark* spark); // NULL: the slot is free
 extern ModelRenderDesc g_MagicRing;

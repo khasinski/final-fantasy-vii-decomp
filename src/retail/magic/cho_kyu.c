@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#include "cho_kyu.h"
 
 typedef struct {
     s16 startFrame;
@@ -23,13 +21,11 @@ extern SpriteRenderDesc g_MagicShotGlow;
 extern SVECTOR g_MagicShotRotation;
 extern SpriteRenderDesc g_MagicSpark;
 extern s16 g_MagicShotAngle;
-extern MATRIX g_MagicBurstBasis;
 extern s16 g_MagicTargets;
 extern s32 g_MagicShotModel1[];
 extern s32 g_MagicShotModel2[];
 extern s32 g_MagicShotModel3[];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 icon, s32 depthBias);
 void MagicDrawDebris(void);
 void MagicDrawShard(void);

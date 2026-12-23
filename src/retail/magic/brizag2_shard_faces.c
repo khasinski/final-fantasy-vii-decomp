@@ -3,39 +3,6 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-typedef struct {
-    u16 count;
-    u16 tpage;
-} MagicFaceList;
-
-typedef struct {
-    u16 vertices[3];
-    u16 shade; // the upper byte: bits of the primitive's code
-    u32 uv0;   // with the palette
-    u16 uv1;
-    u16 uv2;
-} MagicTexturedTriangle;
-
-typedef struct {
-    u16 vertices[4];
-    u32 uv0; // with the palette
-    u16 uv1;
-    u16 uv2;
-    u16 uv3;
-    u16 shade; // the upper byte: bits of the primitive's code
-} MagicTexturedQuad;
-
-typedef struct {
-    u16 vertices[3];
-    u16 pad;
-    u32 colors[3];
-} MagicShadedTriangle;
-
-typedef struct {
-    u16 vertices[4];
-    u32 colors[4];
-} MagicShadedQuad;
-
 // A face that comes too close is not drawn any more.
 void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
     s32 count = list->count;

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-#define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 #define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
 
 #define ROUND_COUNT 15
@@ -42,9 +40,7 @@ typedef struct {
 extern Bushin2Effect g_BattleEffectSlots[];
 extern MagicActorState g_BattleActorStates[];
 extern BattleWeaponModel g_BattleWeaponModels[];
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern u8 g_BattleStageHideFlags;
-extern u8 g_BattleMenuLocked;
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
 extern s16 g_MagicFlashLevel;

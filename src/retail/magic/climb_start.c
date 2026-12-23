@@ -10,7 +10,6 @@ typedef struct {
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim g_MagicFlashFrames;
 extern MagicFlashWork* g_MagicFlashWork;
-extern s32 g_MagicTargets;
 
 void MagicDrawFlash(void) {
     MagicClimbEffect* effect = CURRENT_EFFECT;

@@ -20,6 +20,7 @@ typedef struct {
 
 extern MagicBlastEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicBurstBasis; // the third axis points at the target
+extern void* g_BattlePrim;
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void MagicDrawPuff(void);

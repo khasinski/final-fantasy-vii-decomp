@@ -1,10 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-extern s32 g_MagicTargetMask;
-extern SVECTOR g_MagicCenter;
-extern u_long g_MagicTexture[];
-extern u16 g_MagicPalettes[15][16];
+#include "dejon.h"
 
 void MagicUpdateAttack(void);
 

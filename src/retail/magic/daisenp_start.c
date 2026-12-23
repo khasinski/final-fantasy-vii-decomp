@@ -2,14 +2,7 @@
 #include "daisenp.h"
 
 extern u_long g_MagicTexture[];
-extern s32 g_MagicWandering;
-extern s32 g_MagicTargets;
-extern s32 g_MagicNextDust;
-extern SVECTOR g_MagicWindPos;
-extern SVECTOR g_MagicPathPos;
 extern VECTOR g_MagicPathDirection;
-extern VECTOR g_MagicPathSide;
-extern VECTOR g_MagicPathStep;
 extern MagicWindEffect* g_MagicPageTask;
 
 void MagicSelectPage(void);

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "break.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
@@ -20,7 +20,6 @@ extern ModelRenderDesc g_MagicPillar;
 extern MATRIX g_MagicPillarMatrix;
 extern MATRIX g_MagicRingMatrix;
 extern ModelRenderDesc g_MagicRing;
-extern u_long g_MagicTexture[];
 
 s32 BattleGetTargetRadius(s32 target);
 

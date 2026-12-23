@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "aeroga.h"
 
-extern s16 g_MagicBrightness;
-extern s16 g_MagicFinished;
 extern MagicStripColor g_MagicStripColors[STRIP_COLORS];
-extern MagicStrip g_MagicStrips[STRIP_COUNT];
 
 void MagicDrawStrip(MagicStrip* strip) {
     SVECTOR corners[4];

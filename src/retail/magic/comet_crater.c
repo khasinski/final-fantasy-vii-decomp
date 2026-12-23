@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "comet.h"
 
 #ifndef CRATER_FADE_FRAMES
 #define CRATER_FADE_FRAMES 15
@@ -20,7 +18,6 @@ typedef struct {
 #define CRATER_VIEW ((MATRIX*)0x1F800000)
 
 extern MagicCraterEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
 extern ModelRenderDesc g_MagicCrater;
 extern MATRIX g_MagicCraterMatrix;
 extern s32 g_MagicCraterRingModel[];

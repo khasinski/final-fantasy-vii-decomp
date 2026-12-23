@@ -10,7 +10,6 @@ typedef struct {
 } MagicGlowWork;
 
 extern SpriteRenderDesc g_MagicSmoke;
-extern SpriteAnim g_MagicSplashFrames;
 extern ModelRenderDesc g_MagicGlow;
 extern MATRIX g_MagicGlowPlace;
 extern MagicGlowWork* g_MagicGlowWork;

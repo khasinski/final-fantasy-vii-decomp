@@ -1,16 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 padC[10];
-} MagicGrenadeEffect;
-
-extern MagicGrenadeEffect g_BattleEffectSlots[];
-extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
+#include "grenade.h"
 
 void MagicUpdate(void);
 

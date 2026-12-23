@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gaisei.h"
 
-extern VECTOR g_MagicPagePos;
 extern ModelRenderDesc g_MagicStageModel;
 extern SVECTOR g_MagicStageAngles;
 extern VECTOR g_MagicStageScale;
@@ -11,7 +10,6 @@ extern DR_ENV g_MagicStageEnv;
 extern DR_AREA g_MagicStageArea;
 extern DR_OFFSET g_MagicStageOffset;
 extern u16 g_MagicOffset[2];
-extern void* g_BattlePrim;
 extern s32* g_BattleStageFirstPart;
 extern s32 g_dbIndex;
 extern DB g_db[2];

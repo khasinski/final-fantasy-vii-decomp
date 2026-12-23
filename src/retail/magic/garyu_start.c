@@ -11,10 +11,7 @@
 #endif
 #define FLAG_LOADED_ALTERNATE 0x80
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
-#define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)
 
-extern u8* g_MagicPages;
-extern s32* g_MagicPageTask;
 extern u16 g_BattleKilledTargetMask;
 extern s32 g_dbIndex;
 extern u_long g_MagicTexture[];

@@ -7,7 +7,6 @@ extern ModelRenderDesc g_MagicBeam;
 extern u_long g_MagicBeamInner[];
 extern u_long g_MagicBeamOuter[];
 extern s16 g_MagicBeamLevel;
-extern MATRIX g_MagicHeading;
 extern SVECTOR g_MagicDirection;
 extern s16 g_BattleHitTargetMask;
 extern s16 g_BattleReflectTargetMask;

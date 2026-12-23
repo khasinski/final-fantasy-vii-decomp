@@ -1,17 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "fullcare.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 padC[10];
-} MagicCureEffect;
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define COLORS 16
 
-extern MagicCureEffect g_BattleEffectSlots[];
 extern u8 g_MagicPages[2][0x10000];
 extern u16 g_MagicColors[COLORS];
 extern u16 g_MagicPalettes[COLORS][COLORS];

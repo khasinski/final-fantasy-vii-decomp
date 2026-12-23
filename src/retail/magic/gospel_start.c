@@ -5,13 +5,10 @@
 
 extern u_long g_MagicTexture[];
 extern u8 g_MagicPages[2][PAGE_SIZE];
-extern s32 g_MagicHitTargets;
-extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneAngles;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 extern u8 g_BattleMenuLocked;
-extern u8 g_BattleStageHideFlags;
 
 void MagicClearParticles(void);
 void MagicUpdateParticles(void);

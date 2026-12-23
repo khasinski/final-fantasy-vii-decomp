@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "graviga1.h"
 
-extern CVECTOR g_BattleStageFarColor;
-
 void MagicUpdateShot(void);
 void MagicDrawGlow(void);
 void MagicDrawCircle(void);

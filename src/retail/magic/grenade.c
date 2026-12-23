@@ -1,23 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-// The grenade goes off: a flash, a dome of fire that swells and spins, splinters and smoke.
-typedef struct {
-    s16 startFrame; // of a splinter: its picture
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the dome: its angles
-    u8 angleX;        // of a splinter
-    u8 angleY;
-    u8 angleZ;
-    u8 pad17;
-    s8 spinX;
-    s8 spinY;
-    s8 spinZ;
-    u8 pad1B;
-    s16 scale;
-    s16 pad1E;
-} MagicGrenadeEffect;
+#include "grenade.h"
 
 typedef struct {
     MATRIX matrix;
@@ -43,7 +25,6 @@ typedef struct {
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define DOME_FRAMES 20
 
-extern MagicGrenadeEffect g_BattleEffectSlots[];
 extern MagicActorState g_BattleActorStates[];
 extern ModelRenderDesc g_MagicFire;
 extern ModelRenderDesc g_MagicFireShade;
@@ -57,8 +38,6 @@ extern u8 g_MagicSmokeFrames[];
 extern ModelRenderDesc g_MagicFlash;
 extern MATRIX g_MagicFlashMatrix;
 extern s32 g_MagicDomeScale;
-extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 s32 BattlePositionToStereoPan(SVECTOR* pos);
 

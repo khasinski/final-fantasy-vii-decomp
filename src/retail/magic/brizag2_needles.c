@@ -1,28 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "brizag2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    union {
-        VECTOR direction;
-        s16 params[8]; // of the spawner; [2]: size
-    } u;
-    s16 scale;
-    s16 speed;
-} MagicIceEffect;
-
-extern MagicIceEffect g_BattleEffectSlots[];
+extern MagicNeedleEffect g_BattleEffectSlots[];
 void MagicDrawNeedle(void);
 
 // Eight every frame, all over the upper half of the target.
 void MagicSpawnNeedles(void) {
     VECTOR direction;
-    MagicIceEffect* effect = CURRENT_EFFECT;
-    MagicIceEffect* child;
+    MagicNeedleEffect* effect = CURRENT_EFFECT;
+    MagicNeedleEffect* child;
     s32 distance;
     s32 size;
     s16 reach;

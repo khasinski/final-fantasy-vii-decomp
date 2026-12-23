@@ -10,7 +10,6 @@ extern ModelRenderDesc g_MagicRayDesc;
 extern MATRIX g_MagicRayView;
 extern MATRIX g_MagicRayScale;
 extern MagicRayWork* g_MagicRayWork;
-extern SVECTOR g_MagicLight;
 extern s32 g_MagicRayTimer;
 extern s32 g_MagicRayAngle;
 
