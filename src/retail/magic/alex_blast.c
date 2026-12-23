@@ -8,7 +8,6 @@
 #define SPIKES_PER_FRAME 3
 #define PILLAR_FRAMES 25
 #define PILLAR_FADE_FRAMES 10
-#define WHITEOUT_FRAMES 12
 
 typedef struct {
     MATRIX matrix;
@@ -22,7 +21,6 @@ extern AlexSpikeWork* g_MagicSpikeWork;
 extern ModelRenderDesc g_MagicPillarModel;
 extern MATRIX g_MagicPillarMatrix;
 extern MATRIX* g_MagicPillarWork;
-extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
 extern SpriteRenderDesc g_MagicWhiteout;
 extern MATRIX g_MagicWhiteoutMatrix;
 

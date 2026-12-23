@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect gospel, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/gospel.h"
 #include "../magic/camera_script.h"
 
-#define CHUNK_SHAPES 10
 typedef struct MagicChunkWork MagicChunkWork; // of gospel_chunk.c
 typedef struct MagicColumnWork MagicColumnWork; // of gospel_column.c
 typedef struct MagicDomeWork MagicDomeWork; // of gospel_dome.c

@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect dia, after its pictures and models.
 #include "../magic/effect_data.h"
-
-#define SHARD_PARTS 3
+#include "../magic/dia.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 480 + (row))

@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dive.h"
 
-#define HIT_COUNT 6
-
 extern s16 g_MagicHits;
-extern s16 g_MagicHitFrames[HIT_COUNT];
 extern u8 g_BattleTargetSlots[];
 
 // Sends the caster down on one target after another, each time from 3500 outside of its radius, and puts it back at

@@ -2,9 +2,8 @@
 // The descriptors and settings of the effect garyu, after its pictures and models.
 #if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has garyu_data_jp.c
 #include "../magic/effect_data.h"
+#include "../magic/garyu.h"
 
-#define FLASH_FRAMES 4
-#define ROCK_KINDS 3
 typedef struct MagicSwayWork MagicSwayWork; // of garyu_tornado.c
 typedef struct MagicTornadoWork MagicTornadoWork; // of garyu_tornado.c
 

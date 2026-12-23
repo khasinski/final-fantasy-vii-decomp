@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect dive.
 #include "../magic/effect_data.h"
-
-#define BURST_VERTICES 122
+#include "../magic/dive.h"
 
 #define PAGE TPAGE(0, 1, 640, 256)
 #define PALETTE(row) getClut(112, 487 + (row))

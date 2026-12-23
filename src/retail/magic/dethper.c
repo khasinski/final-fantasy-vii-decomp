@@ -21,7 +21,6 @@ typedef struct {
 } MagicEmblemEffect;
 
 #define EFFECT_MODEL ((ModelRenderDesc*)0x1F800000)
-#define CORNER_COUNT 4
 
 extern MagicEmblemEffect g_BattleEffectSlots[];
 extern s32 g_MagicEmblemModel[];
@@ -30,7 +29,6 @@ extern s32 g_MagicCornerModel[];
 extern VECTOR g_MagicEmblemFront;
 extern VECTOR g_MagicLightFront;
 extern VECTOR g_MagicCornerFront;
-extern s16 g_MagicCornerFrames[CORNER_COUNT];
 extern s32 g_MagicEmblemCount;
 extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];

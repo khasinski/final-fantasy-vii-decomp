@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dive.h"
 
-#define BURST_VERTICES 122
 #define BURST_FRAMES 15
 
 typedef struct {
@@ -11,8 +10,6 @@ typedef struct {
 } MagicHitEvent;
 
 extern SVECTOR g_MagicBurstVertices[BURST_VERTICES];
-extern SVECTOR g_MagicBurstFrom[BURST_VERTICES];
-extern SVECTOR g_MagicBurstTo[BURST_VERTICES];
 extern SpriteAnim g_MagicDrops;
 extern s16 g_MagicFlashRed;
 extern s16 g_MagicFlashBlue;
