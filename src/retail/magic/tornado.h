@@ -1,0 +1,42 @@
+#include "effect.h"
+
+#define TRAIL_POINTS 8
+#define TRAIL_COUNT 100
+
+// A light that circles the center of the tornado, with its last positions.
+typedef struct {
+    s16 state; // EFFECT_DONE while the entry is free
+    s16 frame;
+    s16 radius;
+    s16 height;
+    s16 angle;
+    s16 head; // where the next position goes
+    SVECTOR points[TRAIL_POINTS];
+} MagicTrail;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 target;
+    s16 caster;
+    SVECTOR pos;
+    u8 pad10[16];
+} MagicTornadoEffect;
+
+extern MagicTornadoEffect g_BattleEffectSlots[];
+extern MagicTrail g_MagicSparks[TRAIL_COUNT];
+extern MagicTrail g_MagicRibbons[TRAIL_COUNT];
+extern SVECTOR g_MagicCenter;
+extern s32 g_MagicLevel; // 4096 is full brightness
+extern BattleSpriteDesc g_MagicSparkSprite;
+extern s32 g_MagicRibbonFrame;
+extern ModelRenderDesc g_MagicFunnel;
+extern s32 g_MagicFunnelModel[];
+extern s32 g_MagicFunnelGlowModel[];
+extern SVECTOR g_MagicFunnelRotation;
+extern MagicTornadoEffect* g_MagicSparkTask;
+extern MagicTornadoEffect* g_MagicRibbonTask;
+extern MagicTornadoEffect* g_MagicFunnelTask;
+
+MagicTrail* MagicNewSpark(void);
+MagicTrail* MagicNewRibbon(void);

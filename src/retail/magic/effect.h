@@ -1,0 +1,29 @@
+#ifndef RETAIL_MAGIC_EFFECT_H
+#define RETAIL_MAGIC_EFFECT_H
+
+#include <common.h>
+#include <akao.h>
+#include <battle/battle.h>
+#include <magic/magic_private.h>
+
+// Engine services and overlay buffers most effects use. Each unit still lays out its own
+// g_BattleEffectSlots entry.
+extern void* g_MagicPrimBuffer;
+extern CVECTOR g_BattleStageFarColor;
+extern s16 g_BattleDetachedCursor;
+extern SVECTOR g_BattleCameraTarget;
+
+s32 BattleEffectRegister(void (*callback)(void));
+s32 BattleDetachedRegister(void (*callback)(void));
+void BattleFixedPointRampInit(s32 frames);
+void BattleFixedPointRampReconfigure(s32 frames);
+void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
+void BattlePlaySoundAtActor(); // called without a prototype
+void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
+void BattleAddDrawModePrim(u_long* ot, u16 tpage);
+u_long* BattleAddScreenFlash(); // called without a prototype
+void MagicFlipPage(void);
+void MagicDrawImpact(void);
+void MagicDrawImpactExact(void);
+
+#endif

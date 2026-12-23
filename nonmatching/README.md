@@ -30,3 +30,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   give the original bytes when relocations are left out, but call `RotTransSV`. No unit outside
   MAGIC calls it, so nothing independent confirms its address and discovery rejects them. They can move to
   `src/retail/magic/` and `effects.txt` unchanged once a verified unit names that address.
+  The same holds for `riva_sphere.c` (riva), which needs `BattleModelAddPrimsMoved`, and `fist_update.c` (punch,
+  shield), which needs `BattleSpawnFloatingIconAt`. `bolt.c` (thundg1) gives the original bytes too, but the
+  sprite frames in its initialised descriptor have no reference from code to confirm them.
+  These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c` and `tornado.c`.

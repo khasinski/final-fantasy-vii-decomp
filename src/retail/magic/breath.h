@@ -1,0 +1,26 @@
+#include "effect.h"
+
+// A cloud, a puff of the breath, its source or the controller.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity; // the controller keeps the position of the target here
+    s16 heading;
+    s16 pad16;
+    s16 speed;
+    s16 shape;
+    s16 target;
+    s16 pad1E;
+} MagicBreathEffect;
+
+extern MagicBreathEffect g_BattleEffectSlots[];
+extern SpriteRenderDesc g_MagicCloud;
+extern SpriteAnim* g_MagicCloudAnimations[];
+extern SpriteRenderDesc g_MagicPuff;
+extern SpriteAnim g_MagicPuffAnimation;
+
+void MagicDrawCloud(void);
+void MagicDrawPuff(void);
+void MagicUpdateBreath(void);
+void MagicUpdatePath(void);
