@@ -323,6 +323,7 @@ src/retail/submar/view.c
 src/retail/submar/player_probe.c
 src/retail/submar/player_control.c
 src/retail/submar/trail_draw.c
+src/retail/submar/mine_places.c
 src/retail/submar/player_start.c
 src/retail/submar/camera_step.c
 src/retail/submar/torpedo_fire.c
