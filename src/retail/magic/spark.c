@@ -214,12 +214,14 @@ void MagicUpdate(void) {
     } else if (effect->frame == 65) {
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicCasterPos), 0);
     }
-    // `i` is not read again, but the original computes a whole remainder here, not a test of two bits.
-    if (effect->frame >= 37 && effect->frame < 57 && (i = (effect->frame + 1) % 4) == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
-        child->pos = g_MagicCasterPos;
-        child->size = 0;
-        child->growth = (g_MagicCasterPos.pad << 12) / 900;
+    if (effect->frame >= 37 && effect->frame < 57) {
+        i = (effect->frame + 1) % 4;
+        if (i == 0) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
+            child->pos = g_MagicCasterPos;
+            child->size = 0;
+            child->growth = (g_MagicCasterPos.pad << 12) / 900;
+        }
     }
     if (effect->frame >= 40 && effect->frame < 56) {
         value = effect->size;

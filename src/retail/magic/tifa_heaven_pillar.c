@@ -22,6 +22,7 @@ extern TifaHeavenEffect g_BattleEffectSlots[];
 extern s32 g_MagicHeavenModelA[];
 extern s32 g_MagicHeavenModelB[];
 
+// Final Heaven: the pillar of light over the hit.
 void MagicDrawHeavenPillar(void) {
     SVECTOR rot;
     MATRIX mat;
@@ -58,6 +59,7 @@ void MagicDrawHeavenPillar(void) {
     }
 }
 
+// The halo around the pillar.
 void MagicDrawHeavenHalo(void) {
     SVECTOR rot;
     MATRIX mat;

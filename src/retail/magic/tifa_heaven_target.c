@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_target.h"
+#include "model_extent.h"
 
 typedef struct {
     s16 startFrame;
@@ -14,8 +15,6 @@ typedef struct {
 } TifaThrownEffect;
 
 extern SVECTOR g_MagicTargetCenter;
-
-void MagicGetModelExtent(s16 id, s16* top, s16* bottom);
 
 // Throws the target up. It turns about its middle and falls down again; models at the same place, the other parts of
 // a large enemy, move with it.

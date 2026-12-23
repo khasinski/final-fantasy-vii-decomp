@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "model_extent.h"
 
 // The highest and lowest bones of a model.
 void MagicGetModelExtent(s16 id, s16* top, s16* bottom) {

@@ -109,7 +109,7 @@ MATRIX g_MagicStageMat[2] = {
     {{{-0x1000, 0, 0}, {0, 0, 0x1000}, {0, 0x1000, 0}}, {0, 0, 0}},
 };
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
-s32 g_MagicSkyBuffer = 0;
+s32 g_MagicGroundBuffer = 0;
 MagicLightWork* g_MagicEggWork = (MagicLightWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHalo = {
     g_PhoenixHaloModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
@@ -117,7 +117,7 @@ ModelRenderDesc g_MagicHalo = {
 MATRIX g_MagicHaloMatrix = {0};
 MagicHaloWork* g_MagicHaloWork = (MagicHaloWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicBurstSprite = {&g_PhoenixFlameAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SVECTOR g_MagicScreen = {0, 0, 0};
-RECT g_MagicScreenArea = {768, 0, 192, 192};
+SVECTOR g_MagicGroundCenter = {0, 0, 0};
+RECT g_MagicGroundRect = {768, 0, 192, 192};
 SVECTOR g_MagicSeat[2] = {{0, 200, 0}, {0, -800, 1500}};
 MagicWork* g_MagicWork = (MagicWork*)getScratchAddr(0);

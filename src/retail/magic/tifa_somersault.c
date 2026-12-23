@@ -60,7 +60,7 @@ void MagicDrawSomersaultTrail(void) {
 
 // Somersault: one kick, with rays and sparks at the point of the hit.
 void MagicUpdateSomersault(void) {
-    SVECTOR unused; // The original stack frame reserves a further 8 bytes.
+    SVECTOR unused; // the original reserves this space
     VECTOR direction;
     VECTOR side;
     MATRIX matrix;
@@ -88,9 +88,10 @@ void MagicUpdateSomersault(void) {
         added->hit.pos = effect->pos;
         added->hit.pos.vx += rand() % 100 - 50;
         added->hit.pos.vy += rand() % 100 - 50;
-        i = 0x1400; // the size; a variable of its own gets another register
         added->hit.pos.vz += rand() % 100 - 50;
-        added->hit.scale = ((rand() % 2048 + 0x1000) * i) >> 12;
+        i = 0x1400; // the size: the registers show that the original has it in the counter of the loops below
+        value = rand() % 2048 + 0x1000;
+        added->hit.scale = (i * value) >> 12;
         added->hit.palette = 1;
         BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattlePositionToStereoPan(&effect->pos), 0x125, 0xE7);
     }

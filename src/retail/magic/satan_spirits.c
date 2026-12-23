@@ -21,7 +21,7 @@ extern u16 g_MagicDrawOffsetPos[2];
 
 // Draws a spirit and its trail. When it gets near its first target it goes on to the second.
 void MagicDrawSpirit(void) {
-    SVECTOR unusedRotation; // like `unused`, only in the stack frame
+    SVECTOR unusedRotation; // the original reserves this space
     MATRIX m;
     VECTOR scale;
     VECTOR ahead;
