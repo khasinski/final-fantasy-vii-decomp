@@ -179,6 +179,18 @@ def write(path, data):
     path.write_bytes(data)
 
 
+def file_header(entries):
+    """LBA_* and SIZE_* of every file, for the file tables. Like include/PREVIEWS/disc_files.h."""
+    lines = [
+        "// Written by tools/scripts/retail.py from the directory of the disc.",
+        "#define DISC_FILE_SECTORS(name) LBA_##name, (SIZE_##name + 2047) / 2048 * 2048",
+    ]
+    for path, (lba, size) in sorted(entries.items(), key=lambda e: e[1]):
+        name = re.sub(r"\W", "_", path)
+        lines += [f"#define LBA_{name} {lba}", f"#define SIZE_{name} {size}"]
+    return "\n".join(lines) + "\n"
+
+
 def extract(version):
     path = pick(version)
     out = ROOT / "build" / version
@@ -221,6 +233,7 @@ def extract(version):
             "sha1": hashlib.sha1(data).hexdigest(),
             "size": len(data),
         }
+    write(ROOT / "assets" / version / "retail_files.h", file_header(entries).encode())
     write(out / "disc.json", json.dumps(manifest, indent=2).encode() + b"\n")
     print(
         f"{version}: {name} {sha}, {len(modules) - 1} modules, entry {entry:#x}, gp {gp:#x}"
