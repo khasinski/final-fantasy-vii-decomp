@@ -15639,6 +15639,128 @@
           "g_MagicPages": "0x801d9264",
           "g_MagicPrimBuffer": "0x801ea264"
         }
+      },
+      "brizag2_shards": {
+        "size": 3056,
+        "addresses": {
+          ".text": "0x801b0f78"
+        }
+      },
+      "brizag2_line": {
+        "size": 260,
+        "addresses": {
+          ".text": "0x801b2fcc",
+          "g_MagicPrimBuffer": "0x801ea264"
+        }
+      },
+      "brizag2_glint": {
+        "size": 480,
+        "addresses": {
+          ".text": "0x801b3294",
+          "MagicAddFlare": "0x801b30d0"
+        }
+      },
+      "brizag2_spike": {
+        "size": 460,
+        "addresses": {
+          ".text": "0x801b3474",
+          "g_MagicPrimBuffer": "0x801ea264",
+          "g_MagicSpikeModel": "0x801d5e58"
+        }
+      },
+      "brizag2_ice": {
+        "size": 952,
+        "addresses": {
+          ".text": "0x801b3844",
+          "MagicAddIce": "0x801b0eb4",
+          "MagicAddShards": "0x801b2f08",
+          "g_MagicCrystal": "0x801d73c0",
+          "g_MagicCrystalShards": "0x801eca7c",
+          "g_MagicPrimBuffer": "0x801ea264",
+          "g_MagicRock": "0x801d5f9c",
+          "g_MagicRockShards": "0x801ea27c"
+        }
+      },
+      "brizag2_wave": {
+        "size": 408,
+        "addresses": {
+          ".text": "0x801b3bfc",
+          "g_MagicPrimBuffer": "0x801ea264",
+          "g_MagicWaveModel": "0x801d879c"
+        }
+      },
+      "brizag2_needle": {
+        "size": 512,
+        "addresses": {
+          ".text": "0x801b3f24",
+          "MagicGetRotationAxis": "0x801b0074",
+          "MagicRotateAboutAxis": "0x801b0150",
+          "g_MagicNeedle": "0x801d9204",
+          "g_MagicNeedleWay": "0x801d91e8",
+          "g_MagicPrimBuffer": "0x801ea264"
+        }
+      },
+      "brizag2_snow": {
+        "size": 616,
+        "addresses": {
+          ".text": "0x801b4124",
+          "g_MagicFlakes": "0x801ee87c",
+          "g_MagicPrimBuffer": "0x801ea264",
+          "g_MagicSnow": "0x801d9210"
+        }
+      },
+      "brizag2_burst": {
+        "size": 852,
+        "addresses": {
+          ".text": "0x801b438c",
+          "MagicDrawFadingSpike": "0x801b3640",
+          "MagicDrawSpike": "0x801b3474",
+          "g_MagicRoundFrames": "0x801d9234",
+          "g_MagicRoundLengths": "0x801d9240",
+          "g_MagicRoundPitches": "0x801d924c",
+          "g_MagicRoundYaws": "0x801d9258",
+          "g_MagicSpikePitches": "0x801d921c",
+          "g_MagicSpikeYaws": "0x801d9228"
+        }
+      },
+      "brizag2_needles": {
+        "size": 684,
+        "addresses": {
+          ".text": "0x801b46e0",
+          "MagicDrawNeedle": "0x801b3f24"
+        }
+      },
+      "brizag2_attack": {
+        "size": 1428,
+        "addresses": {
+          ".text": "0x801b5258",
+          "MagicDrawCrystal": "0x801b3844",
+          "MagicDrawFlare": "0x801b3294",
+          "MagicDrawPillar": "0x801b498c",
+          "MagicDrawRock": "0x801b3a1c",
+          "MagicDrawWave": "0x801b3bfc",
+          "MagicInitShards": "0x801b1ad0",
+          "MagicSpawnNeedles": "0x801b46e0",
+          "MagicSpawnSpikes": "0x801b438c",
+          "g_MagicCrystal": "0x801d73c0",
+          "g_MagicCrystalShards": "0x801eca7c",
+          "g_MagicPillars": "0x801d8eb0",
+          "g_MagicRock": "0x801d5f9c",
+          "g_MagicRockShards": "0x801ea27c",
+          "g_MagicTargets": "0x801ea26c"
+        }
+      },
+      "brizag2_start": {
+        "size": 132,
+        "addresses": {
+          ".text": "0x801b58b4",
+          "MagicBeginAttack": "0x801b57ec",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicPageTask": "0x801ea268",
+          "g_MagicPillarCount": "0x801ea278",
+          "g_MagicTargets": "0x801ea26c",
+          "g_MagicTim": "0x801b5938"
+        }
       }
     },
     "magic_bushin2": {
