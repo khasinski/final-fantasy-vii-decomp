@@ -17,8 +17,6 @@ extern KnightShiftDesc g_MagicTunnelA;
 extern KnightShiftDesc g_MagicTunnelB;
 extern KnightShiftDesc g_MagicTunnelC;
 extern SVECTOR g_MagicTunnelOffsets[TUNNEL_VERTS];
-extern void* g_MagicTunnelPrim; // the first two segments of a frame have their own buffer
-extern s32 g_MagicTunnelDrawn;
 extern KnightTunnelWork* g_MagicTunnelWork;
 extern ModelRenderDesc g_MagicOutRay;
 extern KnightSpinWork* g_MagicOutRayWork;

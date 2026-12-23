@@ -21,7 +21,6 @@ void MagicSpawnAllRings11(void) {
     MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnSlashRing11);
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight11(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;

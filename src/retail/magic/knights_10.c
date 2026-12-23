@@ -14,7 +14,6 @@ void MagicSpawnSlashRing10(s32 actor) {
     MagicSpawnSlashRing(&g_MagicRingDesc10, &pos);
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight10(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
@@ -77,17 +76,7 @@ s32 MagicUpdateKnight10(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        RotMatrixYXZ(&g_MagicKnight10Orbit, &g_MagicKnight10Work->mat);
-        g_MagicKnight10Work->v.vx = (rcos(angle) * radius) >> 12;
-        g_MagicKnight10Work->v.vy = (rsin(angle) * radius) >> 12;
-        g_MagicKnight10Work->v.vz = 0;
-        g_MagicKnight10Work->scale.vx = g_MagicKnight10Work->scale.vz = 0x1000;
-        g_MagicKnight10Work->scale.vy = 0x1000;
-        ScaleMatrix(&g_MagicKnight10Work->mat, &g_MagicKnight10Work->scale);
-        ApplyMatrixSV(&g_MagicKnight10Work->mat, &g_MagicKnight10Work->v, &g_MagicKnight10Work->v);
-        knight->pos.vx = g_MagicKnight10Work->v.vx;
-        knight->pos.vy = g_MagicKnight10Work->v.vy;
-        knight->pos.vz = g_MagicKnight10Work->v.vz + 10000;
+        PLACE_ON_ORBIT(knight, &g_MagicKnight10Orbit, g_MagicKnight10Work, angle, radius, 0x1000, 10000);
         MagicStepKnightSkeleton(knight);
         effect->frame++;
     }

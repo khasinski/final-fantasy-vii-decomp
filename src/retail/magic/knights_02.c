@@ -12,21 +12,8 @@ void MagicSpawnSlashRingB(s32 actor) {
 
 void MagicTriggerSlashRingB(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    s32 i;
 
-    if (!g_BattlePaused) {
-        if (effect->frame == 0) {
-            for (i = 0; i < 10; i++) {
-                if ((g_MagicTargets >> i) & 1) {
-                    MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &g_MagicTargetPos[i]);
-                }
-            }
-        }
-        MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnSlashRingB);
-        if (++effect->frame > 0) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
+    TRIGGER_SLASH_RINGS(effect, MagicSpawnSlashRingB);
 }
 
 // The knight rises along a slanted line, then rushes off above.

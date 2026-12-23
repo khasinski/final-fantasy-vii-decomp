@@ -95,7 +95,6 @@ void MagicCastKnight7(void) {
     }
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight7(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
@@ -155,17 +154,7 @@ s32 MagicUpdateKnight7(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        RotMatrixYXZ(&g_MagicKnight7Orbit, &g_MagicKnight7Work->mat);
-        g_MagicKnight7Work->v.vx = (rcos(angle) * radius) >> 12;
-        g_MagicKnight7Work->v.vy = (rsin(angle) * radius) >> 12;
-        g_MagicKnight7Work->v.vz = 0;
-        g_MagicKnight7Work->scale.vx = g_MagicKnight7Work->scale.vz = 0x1000;
-        g_MagicKnight7Work->scale.vy = 0x800;
-        ScaleMatrix(&g_MagicKnight7Work->mat, &g_MagicKnight7Work->scale);
-        ApplyMatrixSV(&g_MagicKnight7Work->mat, &g_MagicKnight7Work->v, &g_MagicKnight7Work->v);
-        knight->pos.vx = g_MagicKnight7Work->v.vx;
-        knight->pos.vy = g_MagicKnight7Work->v.vy;
-        knight->pos.vz = g_MagicKnight7Work->v.vz + 15000;
+        PLACE_ON_ORBIT(knight, &g_MagicKnight7Orbit, g_MagicKnight7Work, angle, radius, 0x800, 15000);
         MagicStepKnightSkeleton(knight);
         effect->frame++;
     }

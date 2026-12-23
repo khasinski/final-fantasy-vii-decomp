@@ -56,7 +56,6 @@ void MagicDrawArthurBeams(void) {
 }
 
 // King Arthur, the last knight: descends and strikes all targets.
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateArthur(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;

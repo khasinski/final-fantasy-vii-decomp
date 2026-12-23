@@ -43,7 +43,7 @@ void MagicDrawKnightSpark(void) {
         *(u32*)&line->r0 = 0x5A000000;
         *(u32*)&line->r1 = 0x808080;
         *(u32*)&line->r2 = 0;
-        
+
         addPrim(&g_cDb->ot[g_MagicSparkWork->otz >> 2], line);
         g_BattlePrim = line + 1;
     }

@@ -120,6 +120,8 @@ extern s16 g_MagicHiddenUnits;
 extern s16 g_MagicFollowers; // targets that move with another one
 extern u8 g_MagicSavedFlags[];
 extern u8 g_MagicLeaders[];
+extern s32 g_MagicTunnelDrawn;
+extern void* g_MagicTunnelPrim; // the first two segments of a frame have their own buffer
 
 s32 RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, s32* sxy0, s32* sxy1, s32* sxy2, s32* depth, s32* flag);
 s32 MagicEaseCamera(s32 t, s32 weight);
@@ -134,5 +136,50 @@ void MagicDrawEmber(void);
 void MagicDrawGroundWave(void);
 void MagicQueueKnightDamage(void);
 void* MagicAddTintedModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, CVECTOR* tint, s32 fade);
+
+// Parts that the sequence starts
+void MagicSpawnFallingTarget(s32 index);
+void MagicUpdatePortal(void);
+void MagicSpawnDebris(void);
+void MagicUpdatePillar(void);
+void MagicUpdateFirstKnight(void);
+void MagicUpdateKnight2(void);
+// From here on the attacks have a result type but never set a result: as void functions they do not match.
+s32 MagicUpdateKnight3(void);
+s32 MagicUpdateKnight4(void);
+s32 MagicUpdateKnight5(void);
+s32 MagicUpdateKnight6(void);
+s32 MagicUpdateKnight7(void);
+s32 MagicUpdateKnight8(void);
+s32 MagicUpdateKnight9(void);
+s32 MagicUpdateKnight10(void);
+s32 MagicUpdateKnight11(void);
+s32 MagicUpdateKnight12(void);
+s32 MagicUpdateArthur(void);
+void MagicStartTunnelA(void);
+void MagicStartTunnelB(void);
+void MagicStartTunnelRays(void);
+void MagicStartTunnelMist(void);
+void MagicStartTunnelPulse(void);
+void MagicStartTunnelCore(void);
+void MagicStartInRays(void);
+void MagicDrawShatter(void);
+
+// Looks where the targets are and starts a ring of a slash at each of them.
+#define TRIGGER_SLASH_RINGS(effect, spawn)                                                                             \
+    if (!g_BattlePaused) {                                                                                             \
+        if (effect->frame == 0) {                                                                                      \
+            s32 i;                                                                                                     \
+            for (i = 0; i < 10; i++) {                                                                                 \
+                if ((g_MagicTargets >> i) & 1) {                                                                       \
+                    MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &g_MagicTargetPos[i]);                   \
+                }                                                                                                      \
+            }                                                                                                          \
+        }                                                                                                              \
+        MagicAnimationRegister(g_MagicTargets, 0, 0, spawn);                                                           \
+        if (++effect->frame > 0) {                                                                                     \
+            effect->startFrame = EFFECT_DONE;                                                                          \
+        }                                                                                                              \
+    }
 
 #endif

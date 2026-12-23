@@ -148,7 +148,6 @@ void MagicCastKnight9(void) {
     }
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight9(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
@@ -201,17 +200,7 @@ s32 MagicUpdateKnight9(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        RotMatrixYXZ(&g_MagicKnight9Orbit, &g_MagicKnight9Work->mat);
-        g_MagicKnight9Work->v.vx = (rcos(angle) * radius) >> 12;
-        g_MagicKnight9Work->v.vy = (rsin(angle) * radius) >> 12;
-        g_MagicKnight9Work->v.vz = 0;
-        g_MagicKnight9Work->scale.vx = g_MagicKnight9Work->scale.vz = 0x1000;
-        g_MagicKnight9Work->scale.vy = 0x800;
-        ScaleMatrix(&g_MagicKnight9Work->mat, &g_MagicKnight9Work->scale);
-        ApplyMatrixSV(&g_MagicKnight9Work->mat, &g_MagicKnight9Work->v, &g_MagicKnight9Work->v);
-        knight->pos.vx = g_MagicKnight9Work->v.vx;
-        knight->pos.vy = g_MagicKnight9Work->v.vy;
-        knight->pos.vz = g_MagicKnight9Work->v.vz + 20000;
+        PLACE_ON_ORBIT(knight, &g_MagicKnight9Orbit, g_MagicKnight9Work, angle, radius, 0x800, 20000);
         if (knight->pos.vz > 20000) {
             knight->tilt.vz = 0x800;
         } else {

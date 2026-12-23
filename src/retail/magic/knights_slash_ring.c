@@ -64,19 +64,6 @@ void MagicSpawnSlashRingA(s32 actor) {
 
 void MagicTriggerSlashRingA(void) {
     KnightRingEffect* effect = CURRENT_EFFECT;
-    s32 i;
 
-    if (!g_BattlePaused) {
-        if (effect->frame == 0) {
-            for (i = 0; i < 10; i++) {
-                if ((g_MagicTargets >> i) & 1) {
-                    MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &g_MagicTargetPos[i]);
-                }
-            }
-        }
-        MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnSlashRingA);
-        if (++effect->frame > 0) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
+    TRIGGER_SLASH_RINGS(effect, MagicSpawnSlashRingA);
 }

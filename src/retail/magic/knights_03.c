@@ -80,7 +80,6 @@ void MagicCastKnight3(void) {
     }
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight3(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;

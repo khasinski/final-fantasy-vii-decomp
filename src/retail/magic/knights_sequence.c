@@ -20,39 +20,12 @@ extern u_long* g_MagicKnightFiles[2]; // one is shown while the other is loaded
 extern s32 g_MagicKnightSlot;
 extern u8 g_MagicTunnelPrims[2][0x5A00];
 extern s32 g_MagicTunnelPage;
-extern s32 g_MagicTunnelDrawn;
-extern void* g_MagicTunnelPrim;
 extern s16 g_MagicKnightsCamera[];
 
 void BattleFadeInAfterSummon(void);
 void BattleEnqueueLoadImage(RECT* rect, u_long* data);
 void MagicSpawnShake(s32 amplitude, s32 end, s32 frames, s32 fade);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void MagicSpawnFallingTarget(s32 index);
-void MagicUpdatePortal(void);
-void MagicSpawnDebris(void);
-void MagicUpdatePillar(void);
-void MagicUpdateFirstKnight(void);
-void MagicUpdateKnight2(void);
-s32 MagicUpdateKnight3(void);
-s32 MagicUpdateKnight4(void);
-s32 MagicUpdateKnight5(void);
-s32 MagicUpdateKnight6(void);
-s32 MagicUpdateKnight7(void);
-s32 MagicUpdateKnight8(void);
-s32 MagicUpdateKnight9(void);
-s32 MagicUpdateKnight10(void);
-s32 MagicUpdateKnight11(void);
-s32 MagicUpdateKnight12(void);
-s32 MagicUpdateArthur(void);
-void MagicStartTunnelA(void);
-void MagicStartTunnelB(void);
-void MagicStartTunnelRays(void);
-void MagicStartTunnelMist(void);
-void MagicStartTunnelPulse(void);
-void MagicStartTunnelCore(void);
-void MagicStartInRays(void);
-void MagicDrawShatter(void);
 
 void MagicLoadKnightFile(s32 file, u_long* dest) {
     LoadFileEvent* event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);

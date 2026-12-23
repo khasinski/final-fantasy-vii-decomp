@@ -14,7 +14,6 @@ void MagicSpawnSlashRing4(s32 actor) {
     MagicSpawnSlashRing(&g_MagicRingDesc4, &pos);
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight4(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
