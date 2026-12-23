@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "rider.h"
+#include "cloud_poses.h"
 
 #define SNOW_MAX_LEAN 0x20
 #define SNOW_SHARP_LEAN 0x80
@@ -17,19 +18,11 @@
 #define SNOW_POSE_CROUCH g_SnowScriptData->crouch.pose
 #define SNOW_OFFSET_CROUCH g_SnowScriptData->crouch.offset
 #else
-#ifdef RETAIL_JP
-#define SNOW_RISE 22
-#define SNOW_LEAN_RIGHT 23
-#define SNOW_LEAN_LEFT 30
-#define SNOW_UPRIGHT 97
-#define SNOW_CROUCH 187
-#else
-#define SNOW_RISE 19
-#define SNOW_LEAN_RIGHT 20
-#define SNOW_LEAN_LEFT 21
-#define SNOW_UPRIGHT 65
-#define SNOW_CROUCH 105
-#endif
+#define SNOW_RISE SNOW_CLOUD_POSE_22
+#define SNOW_LEAN_RIGHT SNOW_CLOUD_POSE_23
+#define SNOW_LEAN_LEFT SNOW_CLOUD_POSE_30
+#define SNOW_UPRIGHT SNOW_CLOUD_POSE_97
+#define SNOW_CROUCH SNOW_CLOUD_POSE_187
 #define SNOW_POSE_COMPONENTS 57
 #define SNOW_POSE_WORDS LEN(g_SnowPoses[0])
 #define SNOW_POSE_UPRIGHT g_SnowPoses[SNOW_UPRIGHT]

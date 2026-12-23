@@ -10,8 +10,9 @@ typedef struct {
     /* 0x40 */ MATRIX mat;
 } SnowDebugWork;
 
-extern SVECTOR g_SnowAxisVerts[6];
-extern CVECTOR g_SnowAxisColors[3];
+// The start and the end of the X, the Z and the Y axis.
+SVECTOR g_SnowAxisVerts[6] = {{-32, 0, 0}, {32, 0, 0}, {0, 0, 32}, {0, 0, -64}, {0, 0, 0}, {0, -96, 0}};
+CVECTOR g_SnowAxisColors[3] = {{0, 0, 240}, {240, 0, 0}, {240, 0, 0}};
 
 // Neither is called.
 void SnowDrawDebugAxes(MATRIX* mat) {

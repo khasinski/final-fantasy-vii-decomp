@@ -1,15 +1,17 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
-
-#include <libgte.h>
-
-extern SnowPropInit g_SnowPostInit;
-extern SnowPropInit g_SnowIcicleInit;
+#include "../snobo/tmd.h"
 
 void SnowPostFallLeft(SnowProp* prop);
 void SnowPostFallRight(SnowProp* prop);
 void SnowIcicleWait(SnowProp* prop);
 void SnowIcicleDrop(SnowProp* prop);
+void SnowPost(SnowProp* prop);
+
+SnowPropInit g_SnowPostInit = SNOW_PROP(0xF4, 0, 0, SNOW_DRAW_G3, 0x40, 0xC0, 0xA0,
+                                        SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowPost);
+SnowPropInit g_SnowIcicleInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0, 0, 0,
+                                          SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), NULL);
 
 void SnowSpawnPost(s16 section, SnowSpot* spot) {
     if (!g_SnowTimeTrial) {

@@ -2,7 +2,7 @@
 #include "props.h"
 #include "snow.h"
 
-extern u16 g_SnowWalkFrames[];
+u16 g_SnowWalkFrames[6] = {0x106, 0x107, 0x108, 0x106, 0x109, 0x10A};
 
 void SnowPropHitSpinFly(SnowProp* prop);
 void SnowPropWalkerFade(SnowProp* prop);

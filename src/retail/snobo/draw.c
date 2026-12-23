@@ -49,8 +49,24 @@ typedef union {
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
 extern u8 g_SnowFlatCourse;
 #endif
-extern u32 g_SnowMapColors[][2];
-extern s16 g_SnowFencePosts[6]; // vertices with a post at both sides of the course
+
+// The two colors of every course on the map.
+u32 g_SnowMapColors[7][2] = {
+#ifdef SNOW_SECOND_COURSE
+    {0x20F8E8E0, 0x20F0C8B0}, {0x20F8E8E0, 0x20F0C8B0}, {0x20E0F8E0, 0x20B0F0B0}, {0x20E0F8E0, 0x20B0F0B0},
+    {0x20F8E0E0, 0x20F0C0C0}, {0x20D8F8F8, 0x20A8E8E8}, {0x20F8E0F8, 0x20F0C0F0},
+#else
+    {0x20F8E8E0, 0x20F0C8B0}, {0x20F8E0E0, 0x20F0C0C0}, {0x20E0F8E0, 0x20B0F0B0}, {0x20E0E0F8, 0x20B8B8F0},
+    {0x20E8E8E8, 0x20C8C8C8}, {0x20D8F8F8, 0x20A8E8E8}, {0x20F8E0F8, 0x20F0C0F0},
+#endif
+};
+
+// Vertices of a tile with a post, at both sides of the course.
+#ifdef SNOW_SECOND_COURSE
+s16 g_SnowFencePosts[6] = {7, 13, 21, 27, 35, 41};
+#else
+s16 g_SnowFencePosts[6] = {0, 14, 28, 13, 27, 41};
+#endif
 
 void SnowDispatchEvent(s32 id);
 void SnowUpdateProps(SnowDrawWork* work);

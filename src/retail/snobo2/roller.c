@@ -1,16 +1,17 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
-
-#include <libgte.h>
+#include "../snobo/tmd.h"
 
 // A big snowball swings across the course with a runner on top of it.
 enum { ROLLER_RUNNER, ROLLER_TURN_SHIFT, ROLLER_SPEED_SHIFT };
 
-extern SnowPropInit g_SnowRollerInit;
-extern SnowPropInit g_SnowRunnerInit;
-extern s16 g_SnowRunFrames[6];
-
 void SnowRollerThrown(SnowProp* prop);
+void SnowRoller(SnowProp* prop, SnowPropWork* work);
+
+SnowPropInit g_SnowRollerInit = SNOW_PROP(0xE9, 0, 0, SNOW_DRAW_G3, 0x60, 0xC0, 0xA0,
+                                          SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowRoller);
+SnowPropInit g_SnowRunnerInit = SNOW_PROP(0xC9, 0xCB, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
+s16 g_SnowRunFrames[6] = {0xCB, 0xCC, 0xCD, 0xCB, 0xCE, 0xCF};
 
 void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
     SnowProp* ball;

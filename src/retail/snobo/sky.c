@@ -41,7 +41,14 @@ typedef struct {
         }                                                                                                              \
     } while (0)
 
-extern SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS];
+// From the horizon up.
+SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS] = {
+#ifdef SNOW_SECOND_COURSE
+    {0, 32, 0x38E0E0E0, 0x38FFFFFF},
+#endif
+    {-80, 80, 0x38FECCAD, 0x38E0E0E0},
+    {-144, 64, 0x38D75C0F, 0x38FECCAD},
+};
 
 // Fills the screen behind the course: a single color in the fog, otherwise bands that follow the pitch of the camera.
 // On the first course clouds above them turn with the camera.
