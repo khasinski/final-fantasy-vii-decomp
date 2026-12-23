@@ -21,7 +21,7 @@ enum {
 };
 
 typedef struct {
-    s32 x, y, z; // world units in 20.12
+    s32 x, y, z; // world units in 20.12, whole ones are in SnowPoint
 } SnowPos;
 
 #define SNOW_UNITS(n) ((n) * 0x1000)
@@ -50,8 +50,7 @@ typedef struct {
     /* 0x16 */ u8 hitState[4]; // new rider state by speed and height, 0 for none
     /* 0x1A */ SVECTOR rot;    // pad is set while the matrix is up to date
     /* 0x22 */ s16 pad22;
-    /* 0x24 */ SnowPos pos;
-    /* 0x30 */ s32 ground;
+    /* 0x24 */ VECTOR pos; // in 20.12, see SNOW_PROP_GROUND
     /* 0x34 */ SnowPropUpdate update;
     /* 0x38 */ s32 param[4];
 } SnowPropInit;
@@ -66,10 +65,7 @@ typedef struct SnowProp {
     /* 0x02 */ s16 section;
     /* 0x04 */ SnowPropInit init;
     /* 0x4C */ MATRIX matrix;
-    /* 0x6C */ s32 velX;
-    /* 0x70 */ s32 velY;
-    /* 0x74 */ s32 velZ;
-    /* 0x78 */ s32 accel;
+    /* 0x6C */ VECTOR velocity; // pad is the direction of a walker
     /* 0x7C */ s32 hitVx;
     /* 0x80 */ s32 hitVz;
     /* 0x84 */ s16 timer;
@@ -78,36 +74,21 @@ typedef struct SnowProp {
     /* 0x8A */ s16 fade; // hidden while odd
 } SnowProp;
 
-// Work area in the scratchpad while the props move. It is the one of SnowDrawWork, whose origin, camera and matrix the
-// props still find there.
-typedef struct {
-    /* 0x000 */ u8 pad000[2];
-    /* 0x002 */ u8 running;
-    /* 0x003 */ u8 pad003[0x15];
-    /* 0x018 */ SnowPos origin;
-    /* 0x024 */ s16 section;
-    /* 0x026 */ u8 pad026[0x1E];
-    /* 0x044 */ MATRIX mat;
-    /* 0x064 */ u8 pad064[0x20];
-    /* 0x084 */ MATRIX camera;
-    /* 0x0A4 */ u8 pad0A4[0x1F8];
-    /* 0x29C */ SnowPos rider; // whole world units
-    /* 0x2A8 */ u8 pad2A8[0xFC];
-    /* 0x3A4 */ SVECTOR vector;
-} SnowPropWork;
-
 // Everything else in a template is zero until the prop is placed.
 #define SNOW_PROP_TILTED(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, tilt, \
                          update) \
-    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {tilt}, 0, {0}, 0, \
+    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {tilt}, 0, {0}, \
      update, {0}}
 #define SNOW_PROP(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, update) \
-    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {0}, 0, {0}, 0, update, {0}}
+    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {0}, 0, {0}, update, {0}}
 // The new state of a slow rider who is low and who is high, and of a fast one.
 #define SNOW_HITS(low, high, fastLow, fastHigh) {low, high, fastLow, fastHigh}
 
 // Another prop that belongs to this one, kept in a parameter.
 #define SNOW_PART(prop, i) ((SnowProp*)(prop)->init.param[i])
+
+// The height at which a prop lands, in the spare word of its position.
+#define SNOW_PROP_GROUND(prop) ((prop)->init.pos.pad)
 
 extern SnowProp g_SnowProps[SNOW_MAX_PROPS];
 extern s16 g_SnowPropSlot; // slot to try first
@@ -137,10 +118,10 @@ static inline SnowProp* SnowSpawnProp(s16 section, SnowPropInit* init) {
         prop->hitFlags = 0;
         prop->section = section;
         prop->init = *init;
-        prop->velX = 0;
-        prop->velY = 0;
-        prop->velZ = 0;
-        prop->accel = 0;
+        prop->velocity.vx = 0;
+        prop->velocity.vy = 0;
+        prop->velocity.vz = 0;
+        prop->velocity.pad = 0;
         prop->timer = 0;
         prop->phase = 0;
         prop->bounces = 0;
@@ -161,10 +142,10 @@ static inline SnowProp* SnowSpawnPropAs(s16 section, SnowPropInit* init, s32 act
         prop->hitFlags = 0;
         prop->section = section;
         prop->init = *init;
-        prop->velX = 0;
-        prop->velY = 0;
-        prop->velZ = 0;
-        prop->accel = 0;
+        prop->velocity.vx = 0;
+        prop->velocity.vy = 0;
+        prop->velocity.vz = 0;
+        prop->velocity.pad = 0;
         prop->timer = 0;
         prop->phase = 0;
         prop->bounces = 0;

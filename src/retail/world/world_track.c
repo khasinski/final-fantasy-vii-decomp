@@ -22,13 +22,18 @@ typedef struct {
 
 enum { TRIANGLE_ON_TRACK = 0x40 };
 enum { EDGE_01 = 1, EDGE_12 = 2, EDGE_20 = 4, EDGE_ALL = 7 };
-enum { TRACK_READY = 2, TRACK_FAILED = 3 };
+enum { TRACK_OFF, TRACK_SEARCHING, TRACK_READY, TRACK_FAILED };
 enum { BORDER_NONE, BORDER_LEFT, BORDER_TOP, BORDER_RIGHT, BORDER_BOTTOM };
 enum { MOVE_NEXT = 1, MOVE_FORWARD = 2, MOVE_PLACE = 4, MOVE_WALK = 8 };
 enum { TRACK_EXTENDED, TRACK_BLOCKED, TRACK_NEXT_CHUNK, TRACK_COMPLETE, TRACK_IMPOSSIBLE };
 
 extern WorldTrackPoint g_WorldTrack[];
 extern WorldTrackPoint* g_WorldTrackCurrent;
+extern WorldChunk* g_WorldTrackChunks[20]; // where the track has been
+extern WorldChunk** g_WorldTrackChunksEnd;
+extern s32 g_WorldTrackRequested;
+extern s32 g_WorldTrackUnused1; // only cleared
+extern s32 g_WorldTrackUnused2;
 extern WorldTrackPoint* g_WorldTrackEnd;
 extern s32 g_WorldTrackState;
 extern s32 g_WorldTrackAroundCrater;
@@ -44,17 +49,64 @@ extern s16 g_WorldTrackNextZ;
 extern SVECTOR g_WorldTrackNextPosition;
 extern WorldTriangle* g_WorldTrackLastTriangle;
 
-s32 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
-void WmMoveActiveEntity(s16 x, s16 z);
-void WorldTrackArrive(s32 index);
+s32 WmGetRealCamRot(void);
+s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
+void WmMoveActiveEntity(s32 x, s32 z);
+s32 WmIsActiveEntityRiding(void);
+void WmUnlinkActiveEntityFromAll(void);
+void WorldActorRemoveRider(void);
+void WorldPlayerStartLeaving(void);
+void WorldSetCameraTransition(s32 height);
+void WorldSetCameraTransitionDistance(s32 distance);
 s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point);
-void RegisterChunk(WorldChunk* chunk);
 void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center);
 
 // Distance between a position and the middle of an edge, along one axis
 #define EDGE_DISTANCE(a, b, axis, chunkAxis)                                                                           \
     DISTANCE(position.axis - ((vertices[a].axis + vertices[b].axis) >> 1),                                             \
              g_WorldTrackCurrent->chunk->chunkAxis << CHUNK_SHIFT)
+
+void WorldTrackInit(void) {
+    g_WorldTrackEnd = 0;
+    g_WorldTrackCurrent = 0;
+    g_WorldTrackBorder = BORDER_NONE;
+    g_WorldTrackChunksEnd = 0;
+    g_WorldTrackLastTriangle = 0;
+    g_WorldTrackEvent = 0;
+    g_WorldTrackState = TRACK_OFF;
+    g_WorldTrackUnused2 = 0;
+    g_WorldTrackUnused1 = 0;
+    g_WorldTrackPositions[0] = 0;
+    g_WorldTrackRequested = 0;
+}
+
+void RegisterChunk(WorldChunk* chunk) {
+    WorldChunk** slot;
+    WorldTriangle* triangle;
+
+    if (chunk == NULL) {
+        return;
+    }
+    slot = g_WorldTrackChunks;
+    while (slot < g_WorldTrackChunksEnd) {
+        if (*slot == chunk) {
+            break;
+        }
+        slot++;
+    }
+    if (slot < g_WorldTrackChunksEnd) {
+        return;
+    }
+    if (g_WorldTrackChunksEnd >= &g_WorldTrackChunks[LEN(g_WorldTrackChunks)]) {
+        WmDebugError(71);
+    }
+    slot = g_WorldTrackChunksEnd;
+    g_WorldTrackChunksEnd = slot + 1;
+    *slot = chunk;
+    for (triangle = chunk->triangles; triangle < &chunk->triangles[chunk->numTriangles]; triangle++) {
+        triangle->flags &= ~TRIANGLE_ON_TRACK;
+    }
+}
 
 // Continues the track through the edge between two vertices
 s32 WorldTrackCrossEdge(u8 a, u8 b) {
@@ -312,6 +364,95 @@ void WorldTrackEnterChunk(WorldChunk* chunk) {
     }
 }
 
+#define SUM_OF_VERTICES(axis)                                                                                          \
+    (vertices[triangle->vertices[0]].axis + vertices[triangle->vertices[1]].axis + vertices[triangle->vertices[2]].axis)
+#define GET_ANGLE_TO_EDGE(angle, a, b)                                                                                 \
+    edge.vx = (vertices[triangle->vertices[a]].vx + vertices[triangle->vertices[b]].vx) >> 1;                          \
+    edge.vz = (vertices[triangle->vertices[a]].vz + vertices[triangle->vertices[b]].vz) >> 1;                          \
+    angle = (WmGetRotFromEntityToEntity(&center, &edge) - direction) & (FULL_TURN - 1);                                \
+    if (angle >= HALF_TURN) {                                                                                          \
+        angle = FULL_TURN - angle;                                                                                     \
+    }
+
+void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle) {
+    VECTOR position;
+
+    if (g_WorldTrackState != TRACK_OFF && g_WorldTrackState != TRACK_READY && g_WorldTrackState != TRACK_FAILED) {
+        return;
+    }
+    g_WorldTrackCurrent = g_WorldTrack;
+    g_WorldTrack[0].chunk = chunk;
+    g_WorldTrack[0].triangle = triangle;
+    g_WorldTrack[0].tried = 0;
+    g_WorldTrackEnd = NULL;
+    g_WorldTrackBorder = BORDER_NONE;
+    g_WorldTrackChunksEnd = g_WorldTrackChunks;
+    RegisterChunk(chunk);
+    if (triangle != NULL) {
+        triangle->flags |= TRIANGLE_ON_TRACK;
+    }
+    g_WorldTrackLastTriangle = NULL;
+    g_WorldTrackState = TRACK_SEARCHING;
+    WmGetPosFromPcEntity(&position);
+    g_WorldTrackAroundCrater =
+        position.vx >= 0x36000 && position.vx < 0x40000 && position.vz >= 0x1C000 && position.vz < 0x26000;
+}
+
+void WorldTrackUpdate(void) { WorldTrackExtend(); }
+
+s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point) {
+    VECTOR center;
+    VECTOR edge;
+    VECTOR position;
+    WorldTriangle* triangle;
+    SVECTOR* vertices;
+    s32 direction;
+    s32 best;
+    s32 result;
+    s32 angle;
+
+    vertices = point->chunk->vertices;
+    triangle = point->triangle;
+    result = EDGE_01;
+    WmGetRealCamRot();
+    center.vx = SUM_OF_VERTICES(vx) / 3;
+    center.vz = SUM_OF_VERTICES(vz) / 3;
+    if (g_WorldTrackAroundCrater) {
+        position.vx = (point->chunk->x << CHUNK_SHIFT) + center.vx;
+        position.vz = (point->chunk->z << CHUNK_SHIFT) + center.vz;
+        edge.vx = CRATER_X;
+        edge.vz = CRATER_Z;
+        direction = WmGetRotFromEntityToEntity(&position, &edge);
+    } else {
+        direction = WmGetRealCamRot();
+    }
+    GET_ANGLE_TO_EDGE(best, 0, 1);
+    GET_ANGLE_TO_EDGE(angle, 1, 2);
+    if (angle < best) {
+        best = angle;
+        result = EDGE_12;
+    }
+    GET_ANGLE_TO_EDGE(angle, 2, 0);
+    if (angle < best) {
+        result = EDGE_20;
+    }
+    return result;
+}
+
+void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center) {
+    WorldTriangle* triangle;
+    SVECTOR* vertices;
+
+    if (center == NULL) {
+        return;
+    }
+    triangle = point->triangle;
+    vertices = point->chunk->vertices;
+    center->vx = SUM_OF_VERTICES(vx) / 3 + (point->chunk->x << CHUNK_SHIFT);
+    center->vy = 0;
+    center->vz = SUM_OF_VERTICES(vz) / 3 + (point->chunk->z << CHUNK_SHIFT);
+}
+
 void WorldTrackStart(s32 event) {
     VECTOR position;
     s32 model;
@@ -344,6 +485,28 @@ void WorldTrackStart(s32 event) {
         break;
     }
     g_WorldTrackEvent = event;
+}
+
+void WorldTrackArrive(s32 index) {
+    WmSetActiveEntityWithModelId(g_WorldTrackEvent == 3 ? 4 : index == 1 ? 41 : index == 2 ? 42 : 38);
+    switch (g_WorldTrackEvent) {
+    case 3:
+        WmUnlinkActiveEntityFromAll();
+        g_WorldTrackEvent = 0;
+        break;
+    case 1:
+        if (WmIsActiveEntityRiding()) {
+            WmSetActiveEntityAsPcEntity();
+            WorldPlayerStartLeaving();
+        } else {
+            WorldActorStartScript(WmGetModelIdFromActiveEntity(), 5);
+        }
+        break;
+    case 2:
+        WorldActorRemoveRider();
+        WmUnlinkActiveEntityFromAll();
+        break;
+    }
 }
 
 // Moves the actors on the track from triangle to triangle
@@ -406,5 +569,41 @@ void WorldTrackMoveActors(void) {
                 }
             }
         }
+    }
+}
+
+void UpdateWorldMode(void) {
+    WorldTrackUpdate();
+    if (g_WorldTrackRequested) {
+        if (g_WorldTrackState == TRACK_FAILED) {
+            g_WorldTrackRequested = 0;
+            g_WorldTrackState = TRACK_OFF;
+            WmFadeOut(1, 5);
+        } else if (g_WorldTrackState == TRACK_READY) {
+            WorldSetControlMode(1);
+            WorldSetCameraTransitionDistance(6000);
+            WorldSetCameraTransition(1500);
+            WorldStartEvent(8);
+            g_WorldTrackRequested = 0;
+        }
+    }
+    if (g_WorldTrackEvent == 3 && (g_WorldTrackState == TRACK_READY || g_WorldTrackState == TRACK_FAILED) &&
+        !g_WorldTrackMoves[0] && !g_WorldTrackMoves[1]) {
+        WorldTrackStart(3);
+    }
+    WorldTrackMoveActors();
+}
+
+void WorldBridgeSetState(s32 event) { g_WorldTrackEvent = event; }
+
+// 1: ready, -1: there is no way
+s32 WorldTrackGetState(void) { return g_WorldTrackState != TRACK_READY ? -(g_WorldTrackState == TRACK_FAILED) : 1; }
+
+s32 WorldTrackIsMoving(void) { return g_WorldTrackMoves[0] || g_WorldTrackMoves[1] || g_WorldTrackMoves[2]; }
+
+void WorldTrackRequest(void) {
+    g_WorldTrackRequested = 1;
+    if (g_WorldTrackState != TRACK_SEARCHING) {
+        g_WorldTrackState = TRACK_OFF;
     }
 }

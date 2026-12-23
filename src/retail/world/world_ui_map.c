@@ -143,3 +143,18 @@ void WmUiMapUpdate(s16 heading) {
         }
     }
 }
+
+void WmSetCamMode(s16 mode) {
+    g_WorldUiMode = mode;
+    if (WmGetModelIdFromPcEntity() != MODEL_HIGHWIND) {
+        g_WorldUiModeSaved = g_WorldUiMode;
+    }
+}
+
+s16 WmGetCamMode(void) { return g_WorldUiMode; }
+
+void WorldMapViewRestore(void) {
+    if (g_WorldUiMode == 1) {
+        g_WorldUiMode = g_WorldUiModeSaved;
+    }
+}

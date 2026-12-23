@@ -23,8 +23,8 @@ void SnowRunScript(void) {
     s32 i;
     const u8* cmd;
 
-    // The original jumps over the trigger block to the scan. With the block in the loop, in an inline function or
-    // behind a second test GCC never puts it there.
+    // The original jumps over the trigger block to the scan: of all forms tried only a goto and a loop with a flag put
+    // the block there, and the flag leaves instructions that the original does not have.
     goto search;
 trigger:
     g_SnowScriptIndex = g_SnowTriggerTarget[i];
@@ -119,13 +119,13 @@ s32 SnowScriptSetState(const u8* cmd) {
 s32 SnowScriptJump(const u8* cmd) {
     s32 strength = cmd[1];
 
-    g_SnowRider.gravity = 4096;
+    SNOW_RIDER_GRAVITY(&g_SnowRider) = 4096;
     g_SnowRider.airborneTicks = 1;
     // Only the original JP release keeps the same multiplier in both overlays.
 #ifdef SNOW_VARIABLE_POSE
-    g_SnowRider.velocityY = -strength * 512;
+    g_SnowRider.velocity.vy = -strength * 512;
 #else
-    g_SnowRider.velocityY = -strength * 256;
+    g_SnowRider.velocity.vy = -strength * 256;
 #endif
     g_SnowScriptIndex++;
     return 0;

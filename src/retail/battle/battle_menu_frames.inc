@@ -1,8 +1,4 @@
-//! PSYQ=3.3 CC1=2.6.3 COMM=true
 // The windows of the battle menu. The translated releases need more room for the longer names.
-#include "battle/battle_private.h"
-#include "battle/battle_menu.h"
-
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
 #define SIDE_WINDOW_WIDTH 48 // Change and Defend
 #define CONDITION_WINDOW_WIDTH 160
@@ -24,11 +20,6 @@
 #else
 #define COIN_WINDOW_WIDTH 164
 #endif
-
-extern u8 g_BattleBannerFrame280[];
-extern u8 g_BattleBannerFrame120[];
-extern u8 g_BattleBannerFrame312[];
-extern u8 g_BattleBannerFrameNone[];
 
 BattleMenuFrame g_BattleMenuFrames[29] = {
     {
@@ -471,6 +462,3 @@ BattleMenuFrame g_BattleMenuFrames[29] = {
         g_BattleBannerFrame280,
     },
 };
-
-// by the number of columns
-u8 g_BattleCommandWindowWidths[4] = {COMMAND_WINDOW_WIDTHS};

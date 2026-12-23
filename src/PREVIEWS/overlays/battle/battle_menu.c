@@ -1,10 +1,44 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 // The battle menu: windows, lists, target cursor and banner. See battle_menu.h.
-// The battle menu: windows, lists, target cursor and banner. See battle_menu.h.
 
 #include "battle/battle_private.h"
 
-#define OT_OVERLAY 35 // in front of every widget
+// The first Japanese release has the menu of the demo, the international one the enemy markers as well.
+// The lists of items and summons have one column in the translations.
+#if defined(RETAIL) && !defined(RETAIL_JP_INT)
+#define TRANSLATED
+#endif
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+#define JAPANESE
+#endif
+
+#define OT_OVERLAY 35          // in front of every widget
+#define ENEMY_MARKER_FLAG 0x40 // Savemap.memory_bank_1[BANK1_BATTLE_DISPLAY], switched with R2
+#define CHAR_FULL_DIGIT_0 0x10 // the digits of the translated font
+#define BANK1_BATTLE_DISPLAY 122
+
+// Distance between the columns of the handicap window, which depends on the translation
+#ifdef RETAIL_PAL_DE
+#define HANDICAP_COLUMN_WIDTH 24
+#elif defined(RETAIL_PAL_FR)
+#define HANDICAP_COLUMN_WIDTH 68
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define HANDICAP_COLUMN_WIDTH 92
+#else
+#define HANDICAP_COLUMN_WIDTH 72
+#endif
+
+#ifdef TRANSLATED
+#define ITEM_AT_CURSOR items[table->row + table->rowOffset]
+#else
+#define ITEM_AT_CURSOR items[table->column + table->row * 2 + table->rowOffset * 2]
+#endif
+
+
+void BattleDrawEnemyMarker(s32 unit);
+s32 BattleArenaPromptAnswerWidth(void);
+
+extern u8 g_BattleGilText[]; // of the translation
 
 static void BattleMenuWidgetClose(s16 id);
 void BattleMenuManipulateInit(void);
@@ -65,13 +99,14 @@ u8 g_BattleBannerFrame280[] = {
 #include "battle/BattleBannerFrame280.inc"
 };
 u8 g_BattleBannerFrame120[220] = {
-    20, 0, 0, 0, 0, 232, 0, 0, 0, 0, 0, 0, 8, 232, 120, 0, 0, 0, 0, 0, 16, 224, 0, 0, 16, 0, 0, 0, 24, 224, 120, 0,
-    16, 0, 2, 0, 0, 224, 8, 0, 0, 0, 16, 0, 8, 0, 2, 0, 0, 224, 24, 0, 0, 0, 16, 0, 8, 0, 2, 0, 0, 224, 40, 0, 0, 0,
-    16, 0, 8, 0, 2, 0, 0, 224, 56, 0, 0, 0, 16, 0, 8, 0, 2, 0, 0, 224, 72, 0, 0, 0, 16, 0, 8, 0, 2, 0, 0, 224, 88, 0,
-    0, 0, 16, 0, 8, 0, 2, 0, 0, 224, 104, 0, 0, 0, 16, 0, 8, 0, 2, 0, 16, 232, 8, 0, 16, 0, 16, 0, 8, 0, 2, 0, 16,
-    232, 24, 0, 16, 0, 16, 0, 8, 0, 2, 0, 16, 232, 40, 0, 16, 0, 16, 0, 8, 0, 2, 0, 16, 232, 56, 0, 16, 0, 16, 0, 8,
-    0, 2, 0, 16, 232, 72, 0, 16, 0, 16, 0, 8, 0, 2, 0, 16, 232, 88, 0, 16, 0, 16, 0, 8, 0, 2, 0, 16, 232, 104, 0, 16,
-    0, 16, 0, 8, 0, 0, 0, 0, 248, 0, 0, 8, 0, 0, 0, 24, 248, 120, 0, 8, 0, 0, 0,
+    20, 0,   0,   0, 0,  232, 0,  0, 0,  0,   0,  0, 8,  232, 120, 0, 0,  0,   0,   0, 16, 224, 0,  0, 16, 0,   0,   0,
+    24, 224, 120, 0, 16, 0,   2,  0, 0,  224, 8,  0, 0,  0,   16,  0, 8,  0,   2,   0, 0,  224, 24, 0, 0,  0,   16,  0,
+    8,  0,   2,   0, 0,  224, 40, 0, 0,  0,   16, 0, 8,  0,   2,   0, 0,  224, 56,  0, 0,  0,   16, 0, 8,  0,   2,   0,
+    0,  224, 72,  0, 0,  0,   16, 0, 8,  0,   2,  0, 0,  224, 88,  0, 0,  0,   16,  0, 8,  0,   2,  0, 0,  224, 104, 0,
+    0,  0,   16,  0, 8,  0,   2,  0, 16, 232, 8,  0, 16, 0,   16,  0, 8,  0,   2,   0, 16, 232, 24, 0, 16, 0,   16,  0,
+    8,  0,   2,   0, 16, 232, 40, 0, 16, 0,   16, 0, 8,  0,   2,   0, 16, 232, 56,  0, 16, 0,   16, 0, 8,  0,   2,   0,
+    16, 232, 72,  0, 16, 0,   16, 0, 8,  0,   2,  0, 16, 232, 88,  0, 16, 0,   16,  0, 8,  0,   2,  0, 16, 232, 104, 0,
+    16, 0,   16,  0, 8,  0,   0,  0, 0,  248, 0,  0, 8,  0,   0,   0, 24, 248, 120, 0, 8,  0,   0,  0,
 };
 u8 g_BattleBannerFrame312[] = {
 #include "battle/BattleBannerFrame312.inc"
@@ -79,6 +114,9 @@ u8 g_BattleBannerFrame312[] = {
 u8 g_BattleBannerFrameNone[3] = {0, 0, 0};
 u8 g_BattleBannerActive = 0;
 u16 g_BattleBannerMessageId = 0;
+#if defined(RETAIL) || defined(RETAIL_JP)
+#include "../../../retail/battle/battle_menu_frames.inc"
+#else
 BattleMenuFrame g_BattleMenuFrames[29] = {
     {
         0,
@@ -520,58 +558,39 @@ BattleMenuFrame g_BattleMenuFrames[29] = {
         g_BattleBannerFrame280,
     },
 };
+#endif
 void (*g_BattleMenuWidgetInit[NUM_WIDGETS])(void) = {
-    BattleMenuStatusInit, BattleMenuCommandInit, BattleMenuChangeInit, BattleMenuDefendInit,
-    BattleMenuEnemySkillInit, BattleMenuItemInit, BattleMenuMagicInit, BattleMenuSummonInit, BattleMenuNullInit,
-    BattleMenuArenaPromptInit, BattleMenuNullInit, BattleMenuCoinInit, BattleMenuTargetStatusInit,
-    BattleMenuNullInit, BattleMenuNullInit, BattleMenuLimitInit, BattleMenuNullInit, BattleMenuNullInit,
-    BattleMenuNullInit, BattleMenuManipulateInit, BattleMenuCoinInit, BattleMenuTargetStatusInit, BattleMenuNullInit,
-    BattleMenuNullInit, BattleMenuLimitInit, BattleMenuNullInit, BattleMenuCaitSithSlotsInit,
-    BattleMenuTifaSlotsInit, BattleMenuHandicapInit, BattleMenuNullInit, BattleMenuNullInit, BattleMenuNullInit,
+    BattleMenuStatusInit,       BattleMenuCommandInit,      BattleMenuChangeInit,        BattleMenuDefendInit,
+    BattleMenuEnemySkillInit,   BattleMenuItemInit,         BattleMenuMagicInit,         BattleMenuSummonInit,
+    BattleMenuNullInit,         BattleMenuArenaPromptInit,  BattleMenuNullInit,          BattleMenuCoinInit,
+    BattleMenuTargetStatusInit, BattleMenuNullInit,         BattleMenuNullInit,          BattleMenuLimitInit,
+    BattleMenuNullInit,         BattleMenuNullInit,         BattleMenuNullInit,          BattleMenuManipulateInit,
+    BattleMenuCoinInit,         BattleMenuTargetStatusInit, BattleMenuNullInit,          BattleMenuNullInit,
+    BattleMenuLimitInit,        BattleMenuNullInit,         BattleMenuCaitSithSlotsInit, BattleMenuTifaSlotsInit,
+    BattleMenuHandicapInit,     BattleMenuNullInit,         BattleMenuNullInit,          BattleMenuNullInit,
 };
 void (*g_BattleMenuWidgetUpdate[NUM_WIDGETS])(void) = {
-    BattleMenuStatusUpdate, BattleMenuCommandUpdate, BattleMenuChangeUpdate, BattleMenuDefendUpdate,
-    BattleMenuEnemySkillUpdate, BattleMenuItemUpdate, BattleMenuMagicUpdate, BattleMenuSummonUpdate,
-    BattleMenuNullUpdate, BattleMenuArenaPromptUpdate, BattleMenuNullUpdate, BattleMenuCoinUpdate,
-    BattleMenuTargetStatusUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuLimitUpdate,
-    BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuManipulateUpdate,
-    BattleMenuCoinUpdate, BattleMenuTargetStatusUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate,
-    BattleMenuLimitUpdate, BattleMenuNullUpdate, BattleMenuCaitSithSlotsUpdate, BattleMenuTifaSlotsUpdate,
-    BattleMenuHandicapUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate,
+    BattleMenuStatusUpdate,       BattleMenuCommandUpdate,    BattleMenuChangeUpdate,
+    BattleMenuDefendUpdate,       BattleMenuEnemySkillUpdate, BattleMenuItemUpdate,
+    BattleMenuMagicUpdate,        BattleMenuSummonUpdate,     BattleMenuNullUpdate,
+    BattleMenuArenaPromptUpdate,  BattleMenuNullUpdate,       BattleMenuCoinUpdate,
+    BattleMenuTargetStatusUpdate, BattleMenuNullUpdate,       BattleMenuNullUpdate,
+    BattleMenuLimitUpdate,        BattleMenuNullUpdate,       BattleMenuNullUpdate,
+    BattleMenuNullUpdate,         BattleMenuManipulateUpdate, BattleMenuCoinUpdate,
+    BattleMenuTargetStatusUpdate, BattleMenuNullUpdate,       BattleMenuNullUpdate,
+    BattleMenuLimitUpdate,        BattleMenuNullUpdate,       BattleMenuCaitSithSlotsUpdate,
+    BattleMenuTifaSlotsUpdate,    BattleMenuHandicapUpdate,   BattleMenuNullUpdate,
+    BattleMenuNullUpdate,         BattleMenuNullUpdate,
 };
 void (*g_BattleMenuWidgetClose[NUM_WIDGETS])(void) = {
-    BattleMenuStatusClose,
-    BattleMenuCommandClose,
-    BattleMenuChangeClose,
-    BattleMenuDefendClose,
-    BattleMenuEnemySkillClose,
-    BattleMenuItemClose,
-    BattleMenuMagicClose,
-    BattleMenuSummonClose,
-    BattleMenuNullClose,
-    BattleMenuNullClose,
-    BattleMenuNullClose,
-    BattleMenuCoinClose,
-    BattleMenuTargetStatusClose,
-    BattleMenuNullClose,
-    BattleMenuNullClose,
-    BattleMenuLimitClose,
-    BattleMenuNullClose,
-    BattleMenuNullClose,
-    BattleMenuNullClose,
-    BattleMenuManipulateClose,
-    BattleMenuCoinClose,
-    BattleMenuTargetStatusClose,
-    BattleMenuNullClose,
-    BattleMenuNullClose,
-    BattleMenuLimitClose,
-    BattleMenuNullClose,
-    BattleMenuCaitSithSlotsClose,
-    BattleMenuTifaSlotsClose,
-    BattleMenuHandicapClose,
-    BattleMenuNullClose,
-    BattleMenuNullClose,
-    BattleMenuNullClose,
+    BattleMenuStatusClose,       BattleMenuCommandClose,      BattleMenuChangeClose,        BattleMenuDefendClose,
+    BattleMenuEnemySkillClose,   BattleMenuItemClose,         BattleMenuMagicClose,         BattleMenuSummonClose,
+    BattleMenuNullClose,         BattleMenuNullClose,         BattleMenuNullClose,          BattleMenuCoinClose,
+    BattleMenuTargetStatusClose, BattleMenuNullClose,         BattleMenuNullClose,          BattleMenuLimitClose,
+    BattleMenuNullClose,         BattleMenuNullClose,         BattleMenuNullClose,          BattleMenuManipulateClose,
+    BattleMenuCoinClose,         BattleMenuTargetStatusClose, BattleMenuNullClose,          BattleMenuNullClose,
+    BattleMenuLimitClose,        BattleMenuNullClose,         BattleMenuCaitSithSlotsClose, BattleMenuTifaSlotsClose,
+    BattleMenuHandicapClose,     BattleMenuNullClose,         BattleMenuNullClose,          BattleMenuNullClose,
 };
 s16 g_BattleMenuWait = 0;
 s16 g_BattleTargetInvalid = 0;
@@ -586,12 +605,27 @@ s32 g_BattleActionNamePending = 0;
 s32 g_BattleActionNameCommand = 0;
 s32 g_BattleActionNameId = 0;
 u8 g_BattleEmptyText[2] = {255, 0};
+#ifdef RETAIL
+#if defined(RETAIL_JP_INT)
+u8 g_BattlePauseText[6] = _S("ＰＡＵＳＥ");
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+u8 g_BattlePauseText[6] = _S("Pausa");
+#else
+u8 g_BattlePauseText[6] = _S("Pause");
+#endif
+#endif
 u16 g_WCommandFirstActionId = 0;
 u8 g_BattlePrevLimitReadyMask = 0;
 u8* g_BattleBannerFrame280s[4] = {
-    g_BattleBannerFrame280, g_BattleBannerFrame280, g_BattleBannerFrame280, g_BattleBannerFrame280,
+    g_BattleBannerFrame280,
+    g_BattleBannerFrame280,
+    g_BattleBannerFrame280,
+    g_BattleBannerFrame280,
 };
-u8 g_BattleCommandWindowWidths[4] = {60, 104, 152, 192};
+#ifndef COMMAND_WINDOW_WIDTHS
+#define COMMAND_WINDOW_WIDTHS 60, 104, 152, 192
+#endif
+u8 g_BattleCommandWindowWidths[4] = {COMMAND_WINDOW_WIDTHS}; // by the number of columns
 u8 g_BattleLimitWindowHeights[4] = {28, 44, 60, 0};
 BattleManipulateAttack g_BattleManipulateAttacks[NUM_ENEMY][16];
 u8 g_BattleWidgetState[NUM_WIDGETS];
@@ -698,21 +732,33 @@ static void BattleMenuDrawFadeAndCursor(OT_TYPE* ot) {
         if (g_BattleWidgetState[WIDGET_ITEM] != WIDGET_STATE_OPEN) {
             return;
         }
+#ifdef TRANSLATED
+        g_BattleHandCursorPos.vx = 20;
+#else
         g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot].item.column ? 155 : 0;
+#endif
         g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot].item.row * 16 + 16;
         break;
     case WIDGET_MAGIC:
         if (g_BattleWidgetState[WIDGET_MAGIC] != WIDGET_STATE_OPEN) {
             return;
         }
+#ifdef TRANSLATED
+        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column * 78 - 3;
+#else
         g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column * 78;
+#endif
         g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 16 + 16;
         break;
     case WIDGET_SUMMON:
         if (g_BattleWidgetState[WIDGET_SUMMON] != WIDGET_STATE_OPEN) {
             return;
         }
+#ifdef TRANSLATED
+        g_BattleHandCursorPos.vx = 30;
+#else
         g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot].summon.column ? 120 : 0;
+#endif
         g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot].summon.row * 16 + 16;
         break;
     case WIDGET_ENEMY_SKILL:
@@ -753,7 +799,7 @@ static void BattleMenuDrawFadeAndCursor(OT_TYPE* ot) {
             return;
         }
         cursorY = g_BattleMenuFrames[WIDGET_HANDICAP].y;
-        offset = g_BattleMenuTables[0].handicap.column * 72 + 20;
+        offset = g_BattleMenuTables[0].handicap.column * HANDICAP_COLUMN_WIDTH + 20;
         cursorX = g_BattleMenuFrames[WIDGET_HANDICAP].x + offset;
         cursorY += 31;
         g_BattleHandCursorPos.vy = cursorY;
@@ -761,6 +807,16 @@ static void BattleMenuDrawFadeAndCursor(OT_TYPE* ot) {
         break;
     }
     case WIDGET_ARENA_PROMPT: {
+#ifdef TRANSLATED
+        s32 offset;
+
+        if (g_BattleWidgetState[WIDGET_ARENA_PROMPT] != WIDGET_STATE_OPEN) {
+            return;
+        }
+        offset = g_BattleMenuTables[0].arenaPrompt.column * (BattleArenaPromptAnswerWidth() + 32) + 10;
+        g_BattleHandCursorPos.vy = g_BattleMenuFrames[WIDGET_ARENA_PROMPT].y + 31;
+        g_BattleHandCursorPos.vx = g_BattleMenuFrames[WIDGET_ARENA_PROMPT].x + offset;
+#else
         s32 offset;
         u16 cursorY;
         u16 cursorX;
@@ -774,6 +830,7 @@ static void BattleMenuDrawFadeAndCursor(OT_TYPE* ot) {
         cursorY += 31;
         g_BattleHandCursorPos.vy = cursorY;
         g_BattleHandCursorPos.vx = cursorX;
+#endif
         break;
     }
     case WIDGET_STATUS:
@@ -1027,8 +1084,7 @@ static void BattleTargetCursorSaveBackground(OT_TYPE* ot, s16 x, s16 y) {
     }
 }
 
-static void BattleTargetCursorRestoreBackground(ot, x, y)
-OT_TYPE* ot;
+static void BattleTargetCursorRestoreBackground(ot, x, y) OT_TYPE* ot;
 s16 x;
 s16 y;
 {
@@ -1061,7 +1117,7 @@ s16 y;
 // Primitives are queued front to back: the old background goes back first, then the new one is saved,
 // then the cursor is drawn.
 static void BattleTargetCursorDraw(OT_TYPE* ot, s16 unit) {
-    s32 pad[2];
+    SVECTOR position; // unused, like the offset
     SVECTOR offset = {0, 0, 0};
     s16 x;
     s16 y;
@@ -1139,18 +1195,34 @@ static void BattleFormatAmountString(s32 value) {
         digit = value / g_BattleAmountDivisors[i];
         if (digit == 0) {
             if (!leading) {
+#ifdef TRANSLATED
+                g_BattleAmountText[pos++] = CHAR_FULL_DIGIT_0;
+            }
+#else
                 g_BattleAmountText[pos++] = CHAR_DIGIT_0;
             }
+#endif
         } else {
             leading = 0;
+#ifdef TRANSLATED
+            g_BattleAmountText[pos++] = digit + CHAR_FULL_DIGIT_0;
+#else
             g_BattleAmountText[pos++] = digit + CHAR_DIGIT_0;
+#endif
         }
         value %= g_BattleAmountDivisors[i];
     }
+#ifdef TRANSLATED
+    g_BattleAmountText[pos++] = CHAR_FULL_DIGIT_0;
+    for (i = 0; i < 5; i++) {
+        g_BattleAmountText[pos++] = g_BattleGilText[i];
+    }
+#else
     g_BattleAmountText[pos++] = CHAR_DIGIT_0;
     g_BattleAmountText[pos++] = CHAR_GIL_1;
     g_BattleAmountText[pos++] = CHAR_GIL_2;
     g_BattleAmountText[pos] = CHAR_END;
+#endif
 }
 
 #define FONT_CELL 12
@@ -1186,9 +1258,11 @@ static void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u16 actionId, s32 
     y = g_BattleMenuFrames[id].y;
     switch (id) {
     case WIDGET_ACTION_NAME:
+#ifndef JAPANESE
         id = WIDGET_BANNER;
         x = g_BattleMenuFrames[WIDGET_BANNER].x;
         y = g_BattleMenuFrames[WIDGET_BANNER].y;
+#endif
         switch (command) {
         case 0:
         case CMD_MAGIC:
@@ -1443,9 +1517,23 @@ void BattleBannerUpdate(OT_TYPE* ot) {
     ActiveCharacterData* units;
     MagicRecord* magic;
     u8* limitIds;
+#ifdef RETAIL
+    s32 id;
+    s32 i;
+
+    if (Savemap.memory_bank_1[BANK1_BATTLE_DISPLAY] & ENEMY_MARKER_FLAG) {
+        for (i = START_ENEMY; i < START_ENEMY + 8; i++) {
+            if ((g_BattleData.longRangeTargetMask >> i) & 1) {
+                BattleDrawEnemyMarker((u8)i);
+            }
+        }
+    }
+    if (g_BattleBannerActive) {
+#else
     s32 id;
 
     if (g_BattleBannerActive) {
+#endif
         g_BattleBannerText = SysKernGetString(TEXT_BATTLE, g_BattleBannerMessageId, TEXT_NAME);
         BattleBannerDraw(ot, WIDGET_BANNER, 0, 0, 0);
     } else if (g_BattleActionNamePending) {
@@ -1477,10 +1565,16 @@ void BattleBannerUpdate(OT_TYPE* ot) {
             break;
         case WIDGET_ITEM:
             if (g_BattleWidgetState[WIDGET_ITEM] == WIDGET_STATE_OPEN) {
+#ifdef TRANSLATED
+                id = g_BattleItemList[g_BattleMenuTables[g_BattleMenuPartySlot].item.row +
+                                      g_BattleMenuTables[g_BattleMenuPartySlot].item.rowOffset]
+                         .id;
+#else
                 id = g_BattleItemList[g_BattleMenuTables[g_BattleMenuPartySlot].item.rowOffset * 2 +
                                       (g_BattleMenuTables[g_BattleMenuPartySlot].item.row * 2 +
                                        g_BattleMenuTables[g_BattleMenuPartySlot].item.column)]
                          .id;
+#endif
                 if (id != 0xFFFF) {
                     g_BattleBannerText = SysKernGetString(TEXT_ITEM, id, TEXT_DESCRIPTION);
                 }
@@ -1501,10 +1595,17 @@ void BattleBannerUpdate(OT_TYPE* ot) {
         case WIDGET_SUMMON:
             if (g_BattleWidgetState[WIDGET_SUMMON] == WIDGET_STATE_OPEN) {
                 magic = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
+#ifdef TRANSLATED
+                id = magic[g_BattleMenuTables[g_BattleMenuPartySlot].summon.column +
+                           g_BattleMenuTables[g_BattleMenuPartySlot].summon.row +
+                           g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset]
+                         .id;
+#else
                 id = magic[g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset * 2 +
                            (g_BattleMenuTables[g_BattleMenuPartySlot].summon.row * 2 +
                             g_BattleMenuTables[g_BattleMenuPartySlot].summon.column)]
                          .id;
+#endif
                 if (id != 0xFF) {
                     g_BattleBannerText = SysKernGetString(TEXT_SUMMON, id, TEXT_DESCRIPTION);
                 }
@@ -1591,10 +1692,18 @@ static void BattleMenuDrawWidgetContents(OT_TYPE* ot, s16 id) {
         if (setupType < NUM_SETUP) {
             color = setupType <= SETUP_BACK_ATTACK ? 7 : 0;
         }
+#ifdef JAPANESE
+        SysMenuDraw8widthFont(8, 9, SysKernGetString(TEXT_COMMAND, CMD_CHANGE, TEXT_NAME), color);
+#else
         SysMenuDrawString(8, 7, SysKernGetString(TEXT_COMMAND, CMD_CHANGE, TEXT_NAME), color);
+#endif
         break;
     case WIDGET_DEFEND:
+#ifdef JAPANESE
+        SysMenuDraw8widthFont(9, 9, SysKernGetString(TEXT_COMMAND, CMD_DEFEND, TEXT_NAME), 7);
+#else
         SysMenuDrawString(9, 7, SysKernGetString(TEXT_COMMAND, CMD_DEFEND, TEXT_NAME), 7);
+#endif
         break;
     case WIDGET_LIMIT:
         BattleMenuDrawLimits();
@@ -1673,6 +1782,7 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
     }
 }
 
+#ifndef TRANSLATED
 static void BattleMenuDrawFrameSprites(OT_TYPE* ot, s16 id) {
     s16* data;
     s16 count;
@@ -1721,6 +1831,7 @@ static void BattleMenuDrawFrameSprites(OT_TYPE* ot, s16 id) {
         }
     }
 }
+#endif
 
 static void BattleMenuQueueWidget(OT_TYPE* ot, s16 id) {
     BattleMenuSetWidgetClip(&ot[g_BattleWidgetLayer * 5], id);
@@ -1729,9 +1840,42 @@ static void BattleMenuQueueWidget(OT_TYPE* ot, s16 id) {
     g_BattleWidgetLayer++;
 }
 
+#ifdef RETAIL
+// The battle stops behind a blinking "PAUSE" in a window of its own.
+void BattleDrawPauseOverlay(OT_TYPE* ot) {
+    MenuRect window;
+    s32 width;
+    s32 half;
+
+    SysMenuSetOtag(ot);
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, g_dbIndex == 0 ? 406 : 166, BATTLE_SCREEN_WIDTH, 74);
+    g_BattleWidgetDrawEnv.isbg = 0;
+    g_BattleWidgetDrawEnv.dfe = 1;
+    SetDrawEnv(g_PolyPtr.dr_env, &g_BattleWidgetDrawEnv);
+    AddPrim(ot, g_PolyPtr.dr_env);
+    g_PolyPtr.dr_env++;
+    width = SysGetSingleStringWidth(g_BattlePauseText);
+    half = width / 2;
+    SysMenuDrawString(162 - half, 89, g_BattlePauseText, (g_BattleMenuFrameCount & 0x20) ? 7 : 0);
+    SysMenuSetWindowRect(&window, 156 - half, 83, width + 10, 24);
+    SysMenuDrawWindow(&window);
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, g_dbIndex == 0 ? 240 : 0, BATTLE_SCREEN_WIDTH, 166);
+    g_BattleWidgetDrawEnv.isbg = 0;
+    g_BattleWidgetDrawEnv.dfe = 1;
+    SetDrawEnv(g_PolyPtr.dr_env, &g_BattleWidgetDrawEnv);
+    AddPrim(ot, g_PolyPtr.dr_env);
+    g_PolyPtr.dr_env++;
+}
+#endif
+
 void BattleMenuDrawActiveWidgets(OT_TYPE* ot) {
     s16 i;
+#ifdef RETAIL
 
+    if (g_SavemapBusy) {
+        BattleDrawPauseOverlay(ot);
+    }
+#endif
     if (g_BattleWidgetState[WIDGET_COMMAND] != WIDGET_STATE_CLOSED &&
         Savemap.partyID[g_BattleMenuPartySlot] == CHAR_EMPTY) {
         for (i = 1; i < NUM_WIDGETS; i++) {
@@ -1865,7 +2009,9 @@ void BattleMenuManipulateInit(void) {
     table->scrollAnimX = 0;
     table->scrollAnimY = 0;
     table->scrolling = 0;
+#ifndef RETAIL_JP
     g_BattleMenuCursorAction = CURSOR_ACTION_TARGET;
+#endif
     g_BattleTargetMaskType = 1;
     g_BattleMenuOpenSoundPlayed = 0;
 }
@@ -1939,9 +2085,19 @@ void BattleMenuStatusUpdate(void) {
         }
     }
     g_BattlePrevLimitReadyMask = g_BattleData.limitReadyMask;
+#ifdef TRANSLATED
+    if (g_Pad0KeysRepeat & PAD_R2) {
+        Savemap.memory_bank_1[BANK1_BATTLE_DISPLAY] ^= ENEMY_MARKER_FLAG;
+    }
+#endif
     if (g_Pad0KeysRepeat & PAD_SELECT) {
         Savemap.config ^= CONFIG_BATTLE_HELP;
     }
+#ifdef RETAIL_JP_INT
+    if (g_Pad0KeysRepeat & PAD_R2) {
+        Savemap.memory_bank_1[BANK1_BATTLE_DISPLAY] ^= ENEMY_MARKER_FLAG;
+    }
+#endif
     BattleMenuUpdateHpMpBars();
     if (g_BattleWidgetState[WIDGET_HANDICAP] == WIDGET_STATE_CLOSED) {
         unit = (u8)BattleTurnOrderGetFirst();
@@ -1963,6 +2119,11 @@ void BattleMenuStatusUpdate(void) {
             for (i = 1; i < NUM_WIDGETS; i++) {
                 if (g_BattleWidgetState[i] != WIDGET_STATE_CLOSED) {
                     BattleMenuWidgetClose(i);
+#ifdef RETAIL
+                    if (i == WIDGET_CAIT_SITH_SLOTS || i == WIDGET_TIFA_SLOTS) {
+                        BattlePlaySoundSlot3(SOUND_REEL_STOP);
+                    }
+#endif
                 }
             }
             g_BattleMenuModalWidgetId = WIDGET_NONE;
@@ -2101,8 +2262,13 @@ void BattleMenuCommandUpdate(void) {
             BattlePlayMenuSound(MENU_SOUND_CURSOR);
             g_BattleMenuCommandId = CMD_DEFEND;
             g_BattleMenuModalWidgetId = WIDGET_DEFEND;
+#ifdef JAPANESE
+            BattleMenuWidgetOpen(g_BattleMenuFrames[WIDGET_COMMAND].x + g_BattleMenuFrames[WIDGET_COMMAND].w,
+                                 (table->row * 12) | 3, WIDGET_DEFEND);
+#else
             BattleMenuWidgetOpen(g_BattleMenuFrames[WIDGET_COMMAND].x + g_BattleMenuFrames[WIDGET_COMMAND].w - 8,
                                  (table->row * 12) | 3, WIDGET_DEFEND);
+#endif
             g_BattleMenuInputLocked = 1;
         } else if (g_Pad0KeysRepeat & PAD_CIRCLE) {
             g_BattleTargetMaskType = 1;
@@ -2136,7 +2302,7 @@ void BattleMenuCommandUpdate(void) {
                     break;
                 case CURSOR_ACTION_W_ITEM:
                     g_WCommandStep = 1;
-                    goto item;
+                    goto item; // a copy of the item case or a fall through compiles to other code
                 case CURSOR_ACTION_W_SUMMON:
                     g_WCommandStep = 1;
                 case CURSOR_ACTION_SUMMON:
@@ -2205,10 +2371,19 @@ void BattleMenuItemInit(void) {
         table->colOffset = 0;
         table->rowOffset = 0;
     }
+#ifdef TRANSLATED
+    table->numColumns = 1;
+#else
     table->numColumns = 2;
+#endif
     table->numRowsPerPage = 3;
+#ifdef TRANSLATED
+    *(u16*)&table->numTotalColumns = 1;
+    table->numTotalRows = g_BattleItemMenuRowCount * 2;
+#else
     *(u16*)&table->numTotalColumns = 2;
     table->numTotalRows = g_BattleItemMenuRowCount;
+#endif
     table->wrapModeX = 2;
     table->wrapModeY = 0;
     table->scrollAnimX = 0;
@@ -2238,7 +2413,11 @@ void BattleMenuItemUpdate(void) {
     }
     if (g_Pad0KeysRepeat & PAD_CIRCLE) {
         g_BattleMenuInputLocked = 1;
+#ifdef TRANSLATED
+        index = table->column + table->row + table->rowOffset;
+#else
         index = table->column + table->row * 2 + table->rowOffset * 2;
+#endif
         if (g_BattleMenuCursorAction == CURSOR_ACTION_ITEM || g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
             disabled = items[index].restrictionMask & ITEM_RESTRICT_BATTLE;
         } else {
@@ -2402,10 +2581,19 @@ void BattleMenuSummonInit(void) {
         table->colOffset = 0;
         table->rowOffset = 0;
     }
+#ifdef TRANSLATED
+    table->numColumns = 1;
+#else
     table->numColumns = 2;
+#endif
     table->numRowsPerPage = 3;
+#ifdef TRANSLATED
+    table->numTotalColumns = 1;
+    table->numTotalRows = 16;
+#else
     table->numTotalColumns = 2;
     table->numTotalRows = 8;
+#endif
     table->wrapModeX = 2;
     table->wrapModeY = 0;
     table->scrollAnimX = 0;
@@ -2425,7 +2613,11 @@ void BattleMenuSummonUpdate(void) {
         if (!table->scrolling) {
             if (g_Pad0KeysRepeat & PAD_CIRCLE) {
                 g_BattleMenuInputLocked = 1;
+#ifdef TRANSLATED
+                index = table->column + table->row + table->rowOffset;
+#else
                 index = table->column + table->row * 2 + table->rowOffset * 2;
+#endif
                 if (!(summons[index].menuOptionFlags & MENU_OPTION_DISABLED) && summons[index].id != 0xFF) {
                     BattlePlayMenuSound(MENU_SOUND_CURSOR);
                     g_BattleMenuActionId = summons[index].id;
@@ -2762,8 +2954,6 @@ static void BattleMenuCloseAllWidgets(void) {
     }
 }
 
-#define ITEM_AT_CURSOR items[table->column + table->row * 2 + table->rowOffset * 2]
-
 // One step of the menu: opens and closes widgets, lets the open ones handle the buttons, then does the
 // picking of a target. Items are taken off the list as soon as their target is confirmed.
 void BattleMenuUpdate(void) {
@@ -2894,8 +3084,23 @@ void BattleMenuUpdate(void) {
                     }
                 }
                 BattleMenuConfirmAction();
+#ifdef RETAIL
+            } else if (g_Pad0KeysRepeat & PAD_CROSS) {
+                // the first of the two items goes back to its place
+                if (g_WCommandStep == 2 && g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
+                    if (items[g_WCommandFirstListIndex].count == 0) {
+                        items[g_WCommandFirstListIndex].id = g_WCommandFirstActionId;
+                    }
+                    items[g_WCommandFirstListIndex].count++;
+                    if (items[g_WCommandFirstListIndex].count >= 100) {
+                        items[g_WCommandFirstListIndex].count = 99;
+                    }
+                }
+                BattlePlayMenuSound(MENU_SOUND_BACK);
+#else
             } else if (g_Pad0KeysRepeat & PAD_CROSS) {
                 BattlePlayMenuSound(MENU_SOUND_BACK);
+#endif
                 g_TargetCursorErase = 1;
                 g_BattleMenuInputLocked = 1;
                 g_BattleMenuModalWidgetId = g_BattleTargetReturnWidget;

@@ -11,6 +11,7 @@
 #define FIRE_COUNT 4
 #define PILLAR_COUNT 4
 #define FLOW_POINT_COUNT 20
+#define BLAST_PARTICLE_COUNT 300
 
 typedef struct {
     u8 u;
@@ -134,7 +135,7 @@ typedef struct {
         HadesFlowParticle flow[1500];
     } u;
     HadesSmokeParticle smoke[200];
-    HadesBlastParticle blast[300];
+    HadesBlastParticle blast[BLAST_PARTICLE_COUNT];
 } HadesParticles;
 
 // A point that carries the sparks along
@@ -351,6 +352,27 @@ extern s32 g_MagicFogRadius;
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
 extern void* g_BattlePrim;
 
+// The places of a point and of the next one in a trail: they go round at the end of the buffer.
+#define TRAIL_STEP(trail, read, next)                                                                                  \
+    if (read >= trail->capacity) {                                                                                     \
+        read = 0;                                                                                                      \
+    }                                                                                                                  \
+    next = read + 1;                                                                                                   \
+    if (next >= trail->capacity) {                                                                                     \
+        next = 0;                                                                                                      \
+    }
+
+// Projects the two edges of a ribbon at one of its points.
+#define PROJECT_RIBBON_POINT(ctx, point)                                                                               \
+    (ctx)->v[2] = *(point);                                                                                            \
+    (ctx)->edge[0].vx = (ctx)->v[2].vx + (ctx)->v[0].vx;                                                               \
+    (ctx)->edge[0].vy = (ctx)->v[2].vy + (ctx)->v[0].vy;                                                               \
+    (ctx)->edge[0].vz = (ctx)->v[2].vz + (ctx)->v[0].vz;                                                               \
+    (ctx)->edge[1].vx = (ctx)->v[2].vx + (ctx)->v[1].vx;                                                               \
+    (ctx)->edge[1].vy = (ctx)->v[2].vy + (ctx)->v[1].vy;                                                               \
+    (ctx)->edge[1].vz = (ctx)->v[2].vz + (ctx)->v[1].vz;                                                               \
+    MagicProjectTri(ctx, &(ctx)->edge[0], &(ctx)->edge[1], &(ctx)->edge[0])
+
 void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count);
 void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides);
 void MagicAddCrestSegment(HadesDrawCtx* ctx, s32 step, s32 count);
@@ -359,8 +381,8 @@ void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point);
 void MagicProjectRingVerts(HadesDrawCtx* ctx, s32 count);
 void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 radius);
-void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 fade);
-void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 fade);
+void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 reach);
+void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 floor);
 void MagicUpdateFire(void);
 void MagicUpdateWave(void);
 void MagicUpdateFog(void);

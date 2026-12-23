@@ -5,7 +5,7 @@
 
 // The slope speeds the rider up along the ground, less the faster it goes. In
 // the air only the drag is left.
-void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {
+void SnowUpdateRiderPhysics(SnowRider* rider, SnowWork* work) {
     s32 push;
     s32 x;
     s32 z;
@@ -25,60 +25,60 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {
 #ifdef SNOW_SECOND_COURSE
             push = rider->normal.vx >> rider->normal.pad;
             pushX = push;
-            if ((push ^ rider->velocityX) >= 0) {
+            if ((push ^ rider->velocity.vx) >= 0) {
                 pushX = push - push * rider->speed / 2048;
             }
             push = rider->normal.vz >> rider->normal.pad;
             pushZ = push;
-            if ((push ^ rider->velocityZ) >= 0) {
+            if ((push ^ rider->velocity.vz) >= 0) {
                 pushZ = push - push * rider->speed / 2048;
             }
             if (g_SnowDoublePush) {
                 pushX *= 2;
                 pushZ *= 2;
             }
-            rider->velocityX += pushX;
-            rider->velocityZ += pushZ;
+            rider->velocity.vx += pushX;
+            rider->velocity.vz += pushZ;
 #else
             push = rider->normal.vx >> rider->normal.pad;
-            currentX = rider->velocityX;
+            currentX = rider->velocity.vx;
             if ((push ^ currentX) < 0) {
                 velocityX = currentX + push;
             } else {
                 velocityX = currentX + (push - push * rider->speed / 2048);
             }
-            rider->velocityX = velocityX;
+            rider->velocity.vx = velocityX;
             push = rider->normal.vz >> rider->normal.pad;
-            currentZ = rider->velocityZ;
+            currentZ = rider->velocity.vz;
             if ((push ^ currentZ) < 0) {
                 velocityZ = currentZ + push;
             } else {
                 velocityZ = currentZ + (push - push * rider->speed / 2048);
             }
-            rider->velocityZ = velocityZ;
+            rider->velocity.vz = velocityZ;
 #endif
             if (!(rider->state.bytes[0] >= SNOW_STATE_JUMP && rider->state.bytes[0] <= SNOW_STATE_TRICK) &&
                 (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY)) {
-                rider->gravity = 0;
-                rider->velocityY = rider->speed;
+                SNOW_RIDER_GRAVITY(rider) = 0;
+                rider->velocity.vy = rider->speed;
             }
         } else {
             push = 16 - (rider->airborneTicks >> 2);
             if (push < 6) {
                 push = 6;
             }
-            rider->velocityX -= rider->velocityX >> push;
-            rider->velocityZ -= rider->velocityZ >> push;
+            rider->velocity.vx -= rider->velocity.vx >> push;
+            rider->velocity.vz -= rider->velocity.vz >> push;
         }
-        work->vector.vx = rider->velocityX;
+        work->vector.vx = rider->velocity.vx;
         work->vector.vy = 0;
-        work->vector.vz = rider->velocityZ;
+        work->vector.vz = rider->velocity.vz;
         VectorNormal(&work->vector, &rider->direction);
-        rider->position.vx += rider->velocityX;
-        rider->position.vz += rider->velocityZ;
+        rider->position.vx += rider->velocity.vx;
+        rider->position.vz += rider->velocity.vz;
     }
-    x = rider->velocityX >> 8;
-    z = rider->velocityZ >> 8;
+    x = rider->velocity.vx >> 8;
+    z = rider->velocity.vz >> 8;
     x *= x;
     z *= z;
     sum = x + z;

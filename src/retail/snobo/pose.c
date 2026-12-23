@@ -23,8 +23,8 @@ void SnowBeginPose(s32 step, s32 frames, s32 curve) {
         }
     }
 #endif
-    SnowCopyPose(g_SnowPoseFrom, g_SnowPose);
-    dst = g_SnowPoseTo;
+    SnowCopyPose(g_SnowPoseFrom.words, g_SnowPose.words);
+    dst = g_SnowPoseTo.words;
 #ifdef SNOW_VARIABLE_POSE
     src = &g_SnowScriptData->poses[g_SnowPoseId * g_SnowScriptData->poseWords];
     i = g_SnowScriptData->poseWords - 1;

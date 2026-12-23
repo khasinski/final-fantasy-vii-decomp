@@ -10,9 +10,9 @@ void SnowPropHitCheck(SnowProp* prop) {
     if (prop->hitFlags) {
         g_SnowHitSection = prop->section;
         if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->velX = prop->hitVx;
-            prop->velY = -0x28000;
-            prop->velZ = prop->hitVz;
+            prop->velocity.vx = prop->hitVx;
+            prop->velocity.vy = -0x28000;
+            prop->velocity.vz = prop->hitVz;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropFlyAway;
@@ -23,19 +23,19 @@ void SnowPropHitCheck(SnowProp* prop) {
 }
 
 void SnowPropFlyAway(SnowProp* prop) {
-    if (prop->init.pos.y > prop->init.ground) {
+    if (prop->init.pos.vy > SNOW_PROP_GROUND(prop)) {
         prop->active = 0;
         return;
     }
 
     prop->init.rot.pad = 0;
     prop->section = g_SnowCurSec;
-    prop->init.pos.x += prop->velX;
-    prop->init.pos.y += prop->velY;
-    prop->init.pos.z += prop->velZ;
-    prop->velY += SNOW_GRAVITY;
+    prop->init.pos.vx += prop->velocity.vx;
+    prop->init.pos.vy += prop->velocity.vy;
+    prop->init.pos.vz += prop->velocity.vz;
+    prop->velocity.vy += SNOW_GRAVITY;
     prop->init.rot.vx -= 32;
-    if (prop->velY > 0) {
+    if (prop->velocity.vy > 0) {
         prop->fade++;
     }
 }
@@ -51,9 +51,9 @@ void SnowPropJumpBob(SnowProp* prop) {
     if (prop->hitFlags) {
         g_SnowHitSection = prop->section;
         if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->velY = -0x28000;
-            prop->velX = prop->hitVx;
-            prop->velZ = prop->hitVz;
+            prop->velocity.vy = -0x28000;
+            prop->velocity.vx = prop->hitVx;
+            prop->velocity.vz = prop->hitVz;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropFlyAway;
@@ -62,14 +62,14 @@ void SnowPropJumpBob(SnowProp* prop) {
         }
     } else {
         if (prop->timer-- < 0) {
-            prop->velY = -0x8000;
+            prop->velocity.vy = -0x8000;
             prop->timer = (rand() & 0x1F) + 0x20;
         }
-        prop->init.pos.y += prop->velY;
-        prop->velY += SNOW_GRAVITY;
-        if (prop->init.pos.y > prop->init.ground) {
-            prop->init.pos.y = prop->init.ground;
-            prop->velY = 0;
+        prop->init.pos.vy += prop->velocity.vy;
+        prop->velocity.vy += SNOW_GRAVITY;
+        if (prop->init.pos.vy > SNOW_PROP_GROUND(prop)) {
+            prop->init.pos.vy = SNOW_PROP_GROUND(prop);
+            prop->velocity.vy = 0;
         }
     }
 }

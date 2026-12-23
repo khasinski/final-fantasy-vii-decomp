@@ -3,8 +3,8 @@
 #include "script.h"
 
 void SnowUpdateJump(SnowRider* rider) {
-    rider->velocityY += rider->gravity;
-    rider->position.vy += rider->velocityY;
+    rider->velocity.vy += SNOW_RIDER_GRAVITY(rider);
+    rider->position.vy += rider->velocity.vy;
 #ifdef SNOW_SECOND_COURSE
     if ((g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_KEEPS_GROUND) && !rider->airborneTicks) {
         rider->position.vy = rider->ground;
@@ -12,17 +12,17 @@ void SnowUpdateJump(SnowRider* rider) {
 #endif
     if (rider->surface >= 0 && rider->position.vy > rider->ground) {
         rider->position.vy = rider->ground;
-        rider->gravity = rider->velocityY;
-        rider->velocityY = 0;
+        SNOW_RIDER_GRAVITY(rider) = rider->velocity.vy;
+        rider->velocity.vy = 0;
         rider->airborneTicks = 0;
         g_SnowTriggerPending[SNOW_TRIGGER_LANDED] = 1;
-        if (rider->gravity > 4096) {
-            rider->gravity -= 4096;
+        if (SNOW_RIDER_GRAVITY(rider) > 4096) {
+            SNOW_RIDER_GRAVITY(rider) -= 4096;
         } else {
-            rider->gravity = 4096;
+            SNOW_RIDER_GRAVITY(rider) = 4096;
         }
     } else {
-        rider->gravity = 4096;
+        SNOW_RIDER_GRAVITY(rider) = 4096;
         rider->airborneTicks++;
     }
 }

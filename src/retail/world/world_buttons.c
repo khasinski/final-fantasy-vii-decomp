@@ -23,7 +23,6 @@
 #define IS_NEW(button) ((buttons & (button)) && !(g_WorldLastButtons & (button)))
 
 enum { TERRAIN_SEA = 3, TERRAIN_BRIDGE = 14, TERRAIN_NO_LANDING = 27 };
-enum { WORLD_STATE_MENU = 2 };
 enum { MODELS_WITH_MENU = 0x47, MODEL_SUBMARINE_MASK = 0x2000 };
 
 extern s32 g_WorldPitch;

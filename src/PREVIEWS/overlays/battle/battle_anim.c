@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_private.h"
+#ifndef RETAIL
 #include "disc_files.h"
+#endif
 #include <libetc.h>
 #include "magic/magic_files.h"
 
@@ -9,6 +11,11 @@
 #define MUL_FP12(a, b) (((a) * (b)) >> 12)
 // Opcodes of the unit animation scripts; anything below them is an animation to play
 enum UnitAnimOp {
+#ifdef RETAIL
+    ANIM_OP_HIDE_ENEMY_MARKER = 0x8E,
+    ANIM_OP_SHOW_ENEMY_MARKER = 0x8F,
+    ANIM_OP_SET_CLUT_COLOR = 0x90,
+#endif
     ANIM_OP_FADE_TO_GREY = 0x91,
     ANIM_OP_HOLD_CAMERA = 0x92,
     ANIM_OP_FADE_TO_WHITE = 0x93,
@@ -151,6 +158,11 @@ BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 u8 g_BattleActingSlot;
 u8 g_BattleCameraHeld;
 BattleEffectSlot g_BattleEffectSlots[100];
+#ifdef RETAIL
+extern u8 g_BattleEnemyMarkerHidden;
+extern u8 g_BattleEnemyMarkerHiddenOnce; // the marker is hidden only once in a battle
+extern s32 g_BattleTransformFiles[];
+#else
 s32 g_BattleTransformFiles[14] = {
     DISC_FILE_SECTORS(ENEMY6_GALL_LZS),
     DISC_FILE_SECTORS(ENEMY6_DEATHGIG_LZS),
@@ -160,6 +172,7 @@ s32 g_BattleTransformFiles[14] = {
     DISC_FILE_SECTORS(ENEMY6_VINSENT2_LZS),
     DISC_FILE_SECTORS(ENEMY6_VINSENT3_LZS),
 };
+#endif
 s16 g_BattleGunMuzzleDepths[16] = {
     200, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320,
 };
@@ -188,6 +201,7 @@ short g_BattleHopHeights[9][8] = {
     {-200, -200, -200, -100, 100, 200, 200, 200},
     {-1000, -2000, 2000, 1000},
 };
+#ifndef RETAIL
 Yamada g_BattleMagicFiles[312] = {
     {DISC_FILE_SECTORS(MAGIC_CAREL_BIN)},
     {DISC_FILE_SECTORS(MAGIC_FIRE_BIN)},
@@ -502,6 +516,7 @@ Yamada g_BattleMagicFiles[312] = {
     {DISC_FILE_SECTORS(MAGIC_TO_SEKI_BIN)},
     {DISC_FILE_SECTORS(MAGIC_DEADSEF_BIN)},
 };
+#endif
 s16 g_BattleItemFileIds[70] = {
     MAGIC_FILE_CAREL,
     MAGIC_FILE_CAREL,
@@ -676,7 +691,7 @@ s16 g_BattleSummonFileIds[18] = {
     MAGIC_FILE_DEBUCHO,
     MAGIC_FILE_ODIN1,
 };
-s16 g_BattleEnemyAttackFileIds[150] = {
+s16 g_BattleEnemyAttackFileIds[] = {
     MAGIC_FILE_KOUDAN1,
     MAGIC_FILE_KAEN,
     MAGIC_FILE_ITO,
@@ -820,12 +835,26 @@ s16 g_BattleEnemyAttackFileIds[150] = {
     MAGIC_FILE_KAKUSAN,
     MAGIC_FILE_CHO_KYU,
     MAGIC_FILE_LASBOSS,
+#ifdef RETAIL
+    MAGIC_FILE_LAST_DISC,
+#else
     MAGIC_FILE_LASBOSS2,
+#endif
     MAGIC_FILE_RAISE,
     MAGIC_FILE_MAGEND,
     MAGIC_FILE_TO_SEKI,
     MAGIC_FILE_DEADSEF,
     MAGIC_FILE_CAREL,
+#ifdef RETAIL
+    MAGIC_FILE_ANTLION,
+    MAGIC_FILE_STING,
+    MAGIC_FILE_STING,
+    MAGIC_FILE_WEP3,
+    MAGIC_FILE_BEAM,
+    MAGIC_FILE_WEP4,
+    MAGIC_FILE_DIA,
+    MAGIC_FILE_BEAM,
+#endif
     MAGIC_FILE_CAREL,
 };
 s16 g_BattleLimitFileIds[80] = {
@@ -1194,7 +1223,7 @@ MagicEntry g_BattleEnemySkillEntries[24] = {
     MAGIC_Sflea,
     MAGIC_Nanntoka,
 };
-MagicEntry g_BattleEnemyAttackEntries[149] = {
+MagicEntry g_BattleEnemyAttackEntries[] = {
     MAGIC_Koudan1,
     MAGIC_Kaen,
     MAGIC_Ito,
@@ -1338,12 +1367,27 @@ MagicEntry g_BattleEnemyAttackEntries[149] = {
     MAGIC_Kakusan,
     MAGIC_ChoKyu,
     MAGIC_Lasboss,
+#ifdef RETAIL
+    MAGIC_LastDisc,
+#else
     MAGIC_Lasboss2,
+#endif
     BattleStartEffectWithModel,
     MAGIC_Magend,
     MAGIC_ToSeki,
     BattleInitMagicCastEffect,
     MAGIC_Carel_5,
+#ifdef RETAIL
+    MAGIC_Antlion,
+    MAGIC_Sting,
+    MAGIC_Sting_2,
+    MAGIC_Wep3,
+    MAGIC_Beam,
+    MAGIC_Wep4,
+    MAGIC_Dia,
+    MAGIC_Beam_2,
+    (MagicEntry)BATTLE_UNPACK_ADDR, // unused
+#endif
 };
 MagicEntryResult g_BattleLimitEntries[80] = {
     MAGIC_Blaver,
@@ -1772,6 +1816,17 @@ u8* data;
                 }
                 work->run = 0;
                 break;
+#ifdef RETAIL
+            case ANIM_OP_SHOW_ENEMY_MARKER:
+                g_BattleEnemyMarkerHidden = 0;
+                break;
+            case ANIM_OP_HIDE_ENEMY_MARKER:
+                if (g_BattleEnemyMarkerHiddenOnce == 0) {
+                    g_BattleEnemyMarkerHidden = 1;
+                    g_BattleEnemyMarkerHiddenOnce = 1;
+                }
+                break;
+#endif
             case ANIM_OP_HOLD_CAMERA:
                 g_BattleMenuLocked = 1;
                 break;
@@ -2251,6 +2306,12 @@ u8* data;
             case ANIM_OP_IMPACT_NO_DAMAGE:
                 g_BattleImpactNoDamage = 1;
                 SCRATCH(0) = READ_U8();
+#ifdef RETAIL
+                if (g_BattleData.actors[g_BattleActingSlot].charId == CHAR_TIFA && SCRATCH(0) == 8 &&
+                    (g_BattleData.actors[g_BattleHitActor].status & STATUS_FROG)) {
+                    break;
+                }
+#endif
                 BattleSpawnActorRampEffect(g_BattleCurrentTargetMask, SCRATCH(0), 1);
                 break;
             case ANIM_OP_DIE_IF_KILLED:
@@ -2507,6 +2568,31 @@ u8* data;
                 g_BattleDetachedSlots[i].partEffect.hitFlashType = 1;
                 g_BattleDetachedSlots[i].partEffect.soundId = SFX_LIMIT_BREAK;
                 break;
+#ifdef RETAIL
+            case ANIM_OP_SET_CLUT_COLOR:
+                work->color = READ_U8();
+                // Units 6 to 9 share the last cluts, eight colors each.
+                switch (actor) {
+                case 6:
+                    SCRATCH(0) = 0;
+                    SCRATCH(1) = work->color;
+                    break;
+                case 7:
+                    SCRATCH(0) = 0;
+                    SCRATCH(1) = work->color + 8;
+                    break;
+                case 8:
+                    SCRATCH(0) = 1;
+                    SCRATCH(1) = work->color;
+                    break;
+                case 9:
+                    SCRATCH(0) = 1;
+                    SCRATCH(1) = work->color + 8;
+                    break;
+                }
+                g_BattleUnitCluts[6].colors[SCRATCH(0)][SCRATCH(1)] = READ_S16();
+                break;
+#endif
             case ANIM_OP_KEEP_FACING:
                 g_BattleKeepTargetFacing = 1;
                 break;

@@ -16,7 +16,8 @@ extern ModelRenderDesc g_MagicIce;
 extern SpriteRenderDesc g_MagicSnow;
 extern s32 g_MagicSnowFrames;
 
-// Sorts the shards by height, the lowest first: they fall in this order. Declared with a result that is never set.
+// Sorts the shards by height, the lowest first: they fall in this order. Declared with a result
+// that is never set; as a void function it does not match.
 s32 MagicSortShards(void) {
     MagicShardPtr faces;
     SVECTOR* vertex;

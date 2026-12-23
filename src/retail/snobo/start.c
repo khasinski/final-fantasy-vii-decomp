@@ -70,9 +70,9 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowRider.position.vx = (local.vx + g_SnowCamPos.x) << 12;
     g_SnowRider.position.vy = (local.vy + g_SnowCamPos.y) << 12;
     g_SnowRider.position.vz = (local.vz + g_SnowCamPos.z) << 12;
-    g_SnowRider.velocityX = 0;
-    g_SnowRider.velocityY = 0;
-    g_SnowRider.velocityZ = 0;
+    g_SnowRider.velocity.vx = 0;
+    g_SnowRider.velocity.vy = 0;
+    g_SnowRider.velocity.vz = 0;
     g_SnowRider.pitch = 0;
     g_SnowRider.heading = g_SnowCourse->headings[segment];
     g_SnowRider.roll = 0;

@@ -19,8 +19,8 @@ void SnowPropIcicleWait(SnowProp* prop) {
     s32 dz;
 
     prop->fade = -(prop->section - g_SnowCurSec >= 3);
-    dx = (g_SnowRider.position.vx - prop->init.pos.x) >> 12;
-    dz = (g_SnowRider.position.vz - prop->init.pos.z) >> 12;
+    dx = (g_SnowRider.position.vx - prop->init.pos.vx) >> 12;
+    dz = (g_SnowRider.position.vz - prop->init.pos.vz) >> 12;
     if (SquareRoot0(dx * dx + dz * dz) < g_SnowRider.speed + 0x400) {
         prop->init.update = SnowPropIcicleDrop;
         if (SNOW_ICICLE_IS_LARGE(prop)) {
@@ -43,13 +43,13 @@ void SnowPropIcicleDrop(SnowProp* prop) {
     }
 #endif
 
-    prop->velY += SNOW_GRAVITY;
-    prop->init.pos.y += prop->velY;
-    if (prop->init.pos.y > prop->init.ground) {
+    prop->velocity.vy += SNOW_GRAVITY;
+    prop->init.pos.vy += prop->velocity.vy;
+    if (prop->init.pos.vy > SNOW_PROP_GROUND(prop)) {
         prop->init.update = SnowPropFadeOut;
         prop->timer = 60;
     }
-    if (!prop->phase && prop->init.pos.y > prop->init.ground - 0x20000) {
+    if (!prop->phase && prop->init.pos.vy > SNOW_PROP_GROUND(prop) - 0x20000) {
         SnowPlaySfx(3, SNOW_SFX_THUD, 0);
         prop->phase = 1;
     }
