@@ -8923,99 +8923,6 @@
             "D_800E561C": "0x800e55e0",
             "D_800E5620": "0x800e55e4",
             "D_800E5624": "0x800e55e8",
-            "D_800BD13C": "0x800bd100",
-            "D_800BE5E8": "0x800be5ac",
-            "D_800C65EC": "0x800c65b0",
-            "D_800D05EC": "0x800d05b0",
-            "D_800E55F8": "0x800e55bc",
-            "D_800E5604": "0x800e55c8",
-            "D_800E560C": "0x800e55d0",
-            "D_800E5634": "0x800e55f8",
-            "D_800E5640": "0x800e5604",
-            "D_800E5658": "0x800e561c",
-            "D_800E567C": "0x800e5640",
-            "D_80116508": "0x801164cc",
-            "D_8011650C": "0x801164d0",
-            "DrawSync": "0x80043cc0",
-            "GetSavedParams": "0x800b75e4",
-            "InitEffectPool": "0x800b38f0",
-            "InitSpritePrims": "0x800a412c",
-            "InitWorldState": "0x800a7e98",
-            "InputReadPadsRaw": "0x8001c824",
-            "PlayMusicTrack": "0x800b63b4",
-            "SetGeomScreen": "0x8003b5c4",
-            "UpdateFadeOverlay": "0x800a425c",
-            "UpdateFogRanges": "0x800a31ec",
-            "UpdateSurfaceEffect": "0x800ad7c8",
-            "UpdateWorldMode": "0x800b2e54",
-            "WmAbortMapLoadingWrapper": "0x800a7f0c",
-            "WmAddMutexPriority": "0x800adc44",
-            "WmCalcViewMatrix": "0x800a1de4",
-            "WmDialogUpdate": "0x800b8598",
-            "WmDialogsInit": "0x800b844c",
-            "WmFadeInit": "0x800af9a0",
-            "WmFadeRender": "0x800afc8c",
-            "WmGetCurrentMusicTrack": "0x800b648c",
-            "WmGetModelDataByModelId": "0x800b6ec0",
-            "WmGetModelIdFromPcEntity": "0x800a9138",
-            "WmGetPcCharModelIdFromParty": "0x800b797c",
-            "WmGetPcEntityOriginalY": "0x800a98d4",
-            "WmGetPosFromPcEntity": "0x800aa0a4",
-            "WmHandleButtons": "0x800a21a8",
-            "WmInitOverlayTexturePrims": "0x800ae870",
-            "WmIsPcEntityModelInMask": "0x800a9168",
-            "WmLoadTxzDataAndInit": "0x800a0d2c",
-            "WmPlayCurrentMusicTrack": "0x800b6464",
-            "WmPrepareEntities": "0x800ab4b8",
-            "WmPrepareForRender": "0x800a1364",
-            "WmReadSavemap": "0x800b71ec",
-            "WmRenderAll": "0x800a1410",
-            "WmResetGame": "0x800a3ffc",
-            "WmScriptInitVariables": "0x800ab5a8",
-            "WmScriptIsAnyScriptRuns": "0x800ad8ec",
-            "WmScriptRunAll": "0x800ad74c",
-            "WmSetMusicVolume": "0x800b6534",
-            "WmSetPcEntityY": "0x800a9ff0",
-            "WmUiMapCreate": "0x800bc190",
-            "WmUiMapUpdate": "0x800bc3e4",
-            "WmUpdateAmbientSoundTimers": "0x800b37ec",
-            "WmUpdateEffects": "0x800b57a0",
-            "WmUpdateLightingFromPoints": "0x800af368",
-            "WmUpdateSkyboxOverlayVertexes": "0x800ae5fc",
-            "WmUpdateStreamingAndCamera": "0x800a8060",
-            "WmUpdateWorldState": "0x800a3958",
-            "WmUpdateZolom": "0x800b0e48",
-            "func_800A12AC": "0x800a12a0",
-            "func_800A38C8": "0x800a38bc",
-            "func_800A3908": "0x800a38fc",
-            "func_800A3C74": "0x800a3c68",
-            "func_800A44C4": "0x800a44b8",
-            "func_800A82F0": "0x800a82b4",
-            "func_800A835C": "0x800a8320",
-            "func_800A886C": "0x800a8830",
-            "func_800A8A88": "0x800a8a4c",
-            "func_800A9878": "0x800a983c",
-            "func_800A98A4": "0x800a9868",
-            "func_800AA238": "0x800aa1fc",
-            "func_800AB570": "0x800ab534",
-            "func_800ABA18": "0x800ab9dc",
-            "func_800ADC70": "0x800adc34",
-            "func_800AEA48": "0x800aea0c",
-            "func_800AF0B0": "0x800af074",
-            "func_800B04AC": "0x800b0470",
-            "func_800B104C": "0x800b1010",
-            "func_800B63E0": "0x800b63a4",
-            "func_800B650C": "0x800b64d0",
-            "func_800B6E78": "0x800b6e3c",
-            "func_800B715C": "0x800b7120",
-            "func_800B717C": "0x800b7140",
-            "func_800B7218": "0x800b71dc",
-            "func_800B76A8": "0x800b766c",
-            "func_800B7C1C": "0x800b7be0",
-            "func_800B7C6C": "0x800b7c30",
-            "func_800B832C": "0x800b82f0",
-            "func_800BB8B0": "0x800bb874",
-            "func_800BBD20": "0x800bbce4",
             "D_800E5714": "0x800e56d8",
             "D_800E5718": "0x800e56dc",
             "D_800E5760": "0x800e5724",
@@ -9035,7 +8942,9 @@
             "AllocRegionNode": "0x800a5298",
             "WmStartLoadingMapFileBlock": "0x800a54e4",
             "FreeListNode": "0x800a533c",
+            "WmAddMutexPriority": "0x800adc44",
             "D_800C74E4": "0x800c74a8",
+            "D_8011650C": "0x801164d0",
             "SystemCdromReadChain": "0x80034b3c",
             "SystemLoadFileBySector": "0x80033e58",
             "WmGetWmId": "0x800a1dd4",
@@ -9108,10 +9017,6 @@
             "func_800A44C4": [
               8008,
               256
-            ],
-            "WORLD_Main": [
-              8336,
-              2000
             ],
             "WmInitLoadMapFileStruct": [
               10336,
@@ -9830,13 +9735,7 @@
             "func_800B786C": "0x800b7830",
             "func_800B7B2C": "0x800b7af0",
             "func_800B7B3C": "0x800b7b00",
-            "WmGetDistanceBetweenPoints": "0x800adfe8",
-            "WmGetDistanceToActivePoint": "0x800af930",
-            "WmGetPosFromActiveEntity": "0x800aa05c",
             "WmScriptPopStack": "0x800abae8",
-            "WmScriptWriteBank": "0x800abe1c",
-            "func_800AF1A8": "0x800af16c",
-            "func_800AF9A0": "0x800af964",
             "func_800AB92C": "0x800ab8f0",
             "func_800AB988": "0x800ab94c",
             "func_800ABA18": "0x800ab9dc"
@@ -9897,10 +9796,6 @@
             "WmScriptWriteBank": [
               30176,
               360
-            ],
-            "WmScriptOpcode000Handle": [
-              30536,
-              1024
             ],
             "WmScriptOpcode100Handle": [
               31560,
@@ -10681,49 +10576,14 @@
             "func_800A0B40": "0x800a0b40",
             "WmLoadModelPacketsForSet": "0x800b6aec",
             "SystemCdromAbortLoading": "0x800340ac",
-            "Savemap": "0x8009c7b8",
-            "D_8011626C": "0x80116230",
-            "D_80116270": "0x80116234",
-            "WmInitActiveEntityStruct": "0x800a92f8",
-            "WmInitAllEntityStructs": "0x800a88e0",
-            "WmInsertInEntityStructList": "0x800a89e0",
-            "WmRandomInit": "0x800ade6c",
-            "WmSetActiveEntityPos": "0x800a9d20",
-            "WmSetCamMode": "0x800bc9ac",
-            "WmSetCamRot": "0x800a1d2c",
-            "WmSetCamView": "0x800a207c",
-            "WmSnowReset": "0x800b3008",
-            "WmSyncPartyMembers": "0x800b7840",
-            "func_800A7E8C": "0x800a7e80",
-            "func_800B3300": "0x800b32c4",
-            "func_800B7820": "0x800b77e4",
-            "WmGetCamMode": "0x800bc9fc",
-            "WmGetModelIdFromPcEntity": "0x800a9138",
-            "WmGetPosFromActiveEntity": "0x800aa05c",
-            "WmGetRealCamRot": "0x800a1d08",
-            "WmGetWmId": "0x800a1dd4",
-            "WmScriptGetTopFromStoreStack": "0x800bb9d0",
-            "WmSetActiveEntityWithModelId": "0x800a9900",
-            "func_800A1D04": "0x800a1cf8",
-            "func_800A7E7C": "0x800a7e70",
-            "func_800A92F8": "0x800a92bc",
-            "func_800ADA08": "0x800ad9cc",
-            "func_800B32F0": "0x800b32b4",
-            "func_800B3350": "0x800b3314",
-            "D_80116274": "0x80116238",
-            "D_80116278": "0x8011623c",
-            "WmWriteSavemap": "0x800b7444",
-            "WmGetActiveEntityTotalRot": "0x800a976c",
-            "func_800A31C0": "0x800a31b4",
-            "func_800BBA5C": "0x800bba20",
-            "D_800BF5F0": "0x800bf5b4",
-            "g_FieldState": "0x8009acc8",
-            "WmSetFieldToLoad": "0x800b76d8",
             "WmBuildPartyChangeLists": "0x800adaf4",
+            "Savemap": "0x8009c7b8",
             "WmGetPcCharModelIdFromParty": "0x800b797c",
+            "WmGetWmId": "0x800a1dd4",
             "WmScriptIsDataInStoreStack": "0x800bba08",
             "WmScriptSetFirstToStoreStack": "0x800bb9f8",
             "WmSetPcEntityModelId": "0x800a99c8",
+            "WmSyncPartyMembers": "0x800b7840",
             "func_800A40F0": "0x800a40e4",
             "D_80062F19": "0x80062eb9",
             "D_80062F1B": "0x80062ebb",
@@ -10762,6 +10622,7 @@
             "func_800A3F4C": "0x800a3f40",
             "func_800B2FD0": "0x800b2f94",
             "func_800B7C7C": "0x800b7c40",
+            "g_FieldState": "0x8009acc8",
             "WmDialog0ResetAndPointerInit": "0x800b8724",
             "g_CurrentEntity": "0x800723b0",
             "g_FieldScripts": "0x8009c7b0",
@@ -10780,49 +10641,13 @@
             "WmGetCurrRenderBufferId": "0x800a0bd4",
             "WmDialogSetPosAndSize": "0x800b8ac4",
             "WmDialogSetModeAndPermanency": "0x800b8a20",
-            "D_80116298": "0x8011625c",
-            "WmDialogReset": "0x800b879c",
-            "g_WindowCount": "0x80071f18",
-            ".rodata": "0x800a0468",
-            "D_801163B4": "0x80116378",
-            "D_801163B8": "0x8011637c",
-            "D_801163D0": "0x80116394",
-            "WmDialogPrintParam": "0x800b8714",
-            "g_DebugLevel": "0x8009d8f4",
-            "D_801162A4": "0x80116268",
-            "D_801162A8": "0x8011626c",
-            "WmDialogDiscreaseWindow": "0x800bac34",
-            "WmDialogInitWindow": "0x800b95f0",
-            "WmDialogInscreaseWindow": "0x800b98b4",
-            "WmDialogStartText": "0x800bab24",
-            "WmDialogStringOutput": "0x800b9af0",
-            "WmDialogTextScrollByRow": "0x800ba8fc",
-            "WmDialogTextScrollDuringOk": "0x800ba9c4",
-            "WmDialogPlaySound": "0x800b95ac",
-            "AkaoExec": "0x8002dac0",
-            "g_AkaoCmd": "0x8009a0d8",
-            "D_8011629C": "0x80116260",
-            "D_801162A0": "0x80116264",
-            "D_801162AC": "0x80116270",
-            "D_801162B0": "0x80116274",
-            "D_801162B4": "0x80116278",
-            "D_801163C0": "0x80116384",
-            "D_801163C4": "0x80116388",
-            "WmDialogPrintNoParam": "0x800b871c",
-            "D_801163C8": "0x8011638c",
-            "GetCharacterName": "0x80025810",
-            "WmDialogAddDigitWithLeadingSpace": "0x800bb414",
-            "WmDialogAddDigitWithoutLeadingSpace": "0x800bb314",
-            "WmDialogAddHexDigitWithoutLeadingSpace": "0x800bb52c",
-            "func_800BAE60": "0x800bae24",
-            "g_FieldMapVars": "0x80075f0c",
-            "D_800C7304": "0x800c72c8",
             "D_801163D4": "0x80116398",
             "D_801163D8": "0x8011639c",
             "D_801163DC": "0x801163a0",
             "D_801163E0": "0x801163a4",
             "D_801163E8": "0x801163ac",
             "D_801163EC": "0x801163b0",
+            "WmGetModelIdFromPcEntity": "0x800a9138",
             "WmGetPcEntityTotalRot": "0x800a97a8",
             "WmIsPcEntityPosNeedRecalculation": "0x800a98a8",
             "WmMoveActiveEntity": "0x800aa7a0",
@@ -10833,6 +10658,7 @@
             "ToggleAmbientSound": "0x800b65a4",
             "WmGetCurrentMusicTrack": "0x800b648c",
             "WmGetModelIdFromActiveEntity": "0x800a9118",
+            "WmGetPosFromActiveEntity": "0x800aa05c",
             "WmIsActiveEntitySeparateFromPcEntity": "0x800a9980",
             "WmLinkPcToActiveEntity": "0x800a8ca8",
             "WmScriptPushToStoreStack": "0x800bb964",
@@ -10844,31 +10670,9 @@
             "func_800A929C": "0x800a9260",
             "func_800A98A4": "0x800a9868",
             "func_800B7200": "0x800b71c4",
-            "func_800A9240": "0x800a9204",
-            "WmScriptDisableForPcEntity": "0x800ab8b0",
-            "func_800A2108": "0x800a20fc",
-            "func_800ABA18": "0x800ab9dc",
-            "func_800BBBB0": "0x800bbb74",
-            "WmGetPos2FromActiveEntity": "0x800aa0ec",
-            "WmGetRotFromEntityToEntity": "0x800ae440",
-            "WmScriptPopFromStoreStack": "0x800bb994",
-            "WmSetActiveEntityAnimId": "0x800aa2a8",
-            "WmSetActiveEntityDirectionAndRot": "0x800a9444",
-            "WmSetPcEntityPosAndAltPos": "0x800a9d78",
-            "func_800A1DD0": "0x800a1dc4",
-            "func_800A369C": "0x800a3690",
-            "func_800A82DC": "0x800a82a0",
-            "func_800A8E50": "0x800a8e14",
-            "func_800AA1B8": "0x800aa17c",
-            "func_800AB988": "0x800ab94c",
-            "func_800ADC3C": "0x800adc00",
-            "func_800B7C58": "0x800b7c1c",
-            "func_800BBC4C": "0x800bbc10",
-            "func_800BCA48": "0x800bca0c",
             "WmLoadPcCharModelIntoMemory": "0x800b6a10",
             "WmRemoveMutexPriority": "0x800add10",
             "WmLoadPackModelsIntoMemory": "0x800b6cd4",
-            "D_80115A68": "0x80115a2c",
             "g_BattleParams": "0x800708a8",
             "D_80062F1A": "0x80062eba"
           },
@@ -10908,42 +10712,6 @@
             "WmAbortModelLoading": [
               49984,
               40
-            ],
-            "func_800B717C": [
-              50056,
-              132
-            ],
-            "WmReadSavemap": [
-              50228,
-              600
-            ],
-            "WmWriteSavemap": [
-              50828,
-              416
-            ],
-            "GetSavedParams": [
-              51244,
-              136
-            ],
-            "func_800B76A8": [
-              51380,
-              108
-            ],
-            "WmSetFieldToLoad": [
-              51488,
-              148
-            ],
-            "func_800B77A8": [
-              51636,
-              76
-            ],
-            "func_800B77F4": [
-              51712,
-              44
-            ],
-            "func_800B7838": [
-              51780,
-              36
             ],
             "WmSyncPartyMembers": [
               51848,
@@ -11017,102 +10785,6 @@
               55596,
               48
             ],
-            "WmDialog0ResetAndPointerInit": [
-              55660,
-              120
-            ],
-            "WmDialogReset": [
-              55780,
-              492
-            ],
-            "WmDialogSetWindowToCloseIfPossible": [
-              56272,
-              152
-            ],
-            "WmDialogSetModeAndPermanency": [
-              56424,
-              60
-            ],
-            "WmDialogsReset": [
-              56484,
-              104
-            ],
-            "WmDialogSetPosAndSize": [
-              56588,
-              444
-            ],
-            "WmDialogAddPos": [
-              57032,
-              100
-            ],
-            "WmDialogSetHeight": [
-              57132,
-              44
-            ],
-            "WmDialogSetMessageToShow": [
-              57176,
-              884
-            ],
-            "WmDialogSetAskToShow": [
-              58060,
-              1320
-            ],
-            "WmDialogPlaySound": [
-              59380,
-              68
-            ],
-            "WmDialogInitWindow": [
-              59448,
-              708
-            ],
-            "WmDialogInscreaseWindow": [
-              60156,
-              572
-            ],
-            "WmDialogStringOutput": [
-              60728,
-              3596
-            ],
-            "WmDialogTextScrollByRow": [
-              64324,
-              200
-            ],
-            "WmDialogTextScrollDuringOk": [
-              64524,
-              352
-            ],
-            "WmDialogStartText": [
-              64876,
-              272
-            ],
-            "WmDialogDiscreaseWindow": [
-              65148,
-              496
-            ],
-            "func_800BAE60": [
-              65644,
-              1264
-            ],
-            "WmDialogAddDigitWithoutLeadingSpace": [
-              66908,
-              256
-            ],
-            "WmDialogAddDigitWithLeadingSpace": [
-              67164,
-              280
-            ],
-            "WmDialogAddHexDigitWithoutLeadingSpace": [
-              67444,
-              232
-            ],
-            "func_800BB650": [
-              67676,
-              396
-            ],
-            "WmDialogCopyStringIntoCharName": [
-              68072,
-              212
-            ],
             "func_800BB8B0": [
               68284,
               56
@@ -11137,18 +10809,6 @@
               68712,
               340
             ],
-            "func_800BBBB0": [
-              69052,
-              156
-            ],
-            "func_800BBC4C": [
-              69208,
-              192
-            ],
-            "func_800BBD20": [
-              69420,
-              1164
-            ],
             "WmPcCharModelLoadFileCallback": [
               48376,
               60
@@ -11156,34 +10816,6 @@
             "WmPackModelLoadFileCallback": [
               49112,
               60
-            ],
-            "func_800B715C": [
-              50024,
-              16
-            ],
-            "func_800B716C": [
-              50040,
-              16
-            ],
-            "func_800B7200": [
-              50188,
-              24
-            ],
-            "func_800B7218": [
-              50212,
-              16
-            ],
-            "func_800B7820": [
-              51756,
-              24
-            ],
-            "func_800B785C": [
-              51816,
-              16
-            ],
-            "func_800B786C": [
-              51832,
-              16
             ],
             "func_800B7B1C": [
               52520,
@@ -11233,14 +10865,6 @@
               55176,
               16
             ],
-            "WmDialogPrintParam": [
-              55644,
-              8
-            ],
-            "WmDialogPrintNoParam": [
-              55652,
-              8
-            ],
             "WmScriptSetFirstToStoreStack": [
               68672,
               16
@@ -11248,10 +10872,6 @@
             "WmScriptIsDataInStoreStack": [
               68688,
               24
-            ],
-            "func_800BBD0C": [
-              69400,
-              20
             ]
           }
         },
@@ -14962,7 +14582,7 @@
             "WmSetActiveEntityDirectionAndRot": "0x800a9444",
             "WmSetActiveEntityPos": "0x800a9d20",
             "WmSetActiveEntityWithModelId": "0x800a9900",
-            "WmSetControls": "0x800a1d48",
+            "WorldSetControlMode": "0x800a1d48",
             "WorldTrackArrive": "0x800b2890",
             "g_WorldTrack": "0x8010c800",
             "g_WorldTrackAroundCrater": "0x8010cabc",
@@ -17026,7 +16646,7 @@
         "WmGetModelIdFromPcEntity": "0x800a9138",
         "WmGetPcEntityTerrainId": "0x800a9a08",
         "WmIsPcEntityPosNeedRecalculation": "0x800a98a8",
-        "WorldGetControlMode": "0x800bc170",
+        "WorldGetEnterState": "0x800bc170",
         "WorldTriangleContains": "0x800bce90",
         "g_WorldBoarding": "0x800e561c",
         "g_WorldChocoboTerrains": "0x800c65d8",
@@ -17040,9 +16660,9 @@
         "WmGetModelIdFromActiveEntity": "0x800a9118",
         "WmGetPosFromPcEntity": "0x800aa0a4",
         "WorldFindTriangle": "0x800a19f0",
-        "WorldGetControlMode": "0x800bc170",
-        "WorldPlayerGetTriangles": "0x800a90f8",
-        "WorldPlayerIsRiding": "0x800a9204"
+        "WorldGetEnterState": "0x800bc170",
+        "WorldIsPlayerOnChocobo": "0x800a9204",
+        "WorldPlayerGetTriangles": "0x800a90f8"
       }
     },
     "src/retail/world/world_light.c": {
@@ -17163,15 +16783,15 @@
         "WorldLightSetSkyBottom": "0x800af328",
         "WorldPlaySound": "0x800b649c",
         "WorldPlayerEnter": "0x800bbce4",
-        "WorldPlayerEnterVehicle": "0x800bbc10",
+        "WorldPlayerGetOff": "0x800bbc10",
         "WorldPlayerLeaveVehicle": "0x800a8d1c",
         "WorldReloadChunks": "0x800a82a0",
-        "WorldSetCameraMode": "0x800a1d48",
+        "WorldSetBroncoFlies": "0x800bc180",
         "WorldSetCameraTiltSpeed": "0x800a44a8",
         "WorldSetCameraTurnSpeed": "0x800a4488",
         "WorldSetCameraZoomSpeed": "0x800a4498",
         "WorldSetChocoboKind": "0x800a45d8",
-        "WorldSetControlMode": "0x800bc180",
+        "WorldSetControlMode": "0x800a1d48",
         "WorldSetEncounters": "0x800b7c30",
         "WorldSetMeteorVisible": "0x800af064",
         "WorldSetMusicForced": "0x800b63a4",
@@ -17288,6 +16908,348 @@
           }
         }
       ]
+    },
+    "src/retail/world/world_main.c": {
+      "size": 2000,
+      "addresses": {
+        ".text": "0x800a4600",
+        "DrawSync": "0x80043cc0",
+        "InitEffectPool": "0x800b38f0",
+        "InitSpritePrims": "0x800a412c",
+        "InitWorldState": "0x800a7e98",
+        "InputReadPadsRaw": "0x8001c824",
+        "PlayMusicTrack": "0x800b63b4",
+        "SetGeomScreen": "0x8003b5c4",
+        "UpdateFadeOverlay": "0x800a425c",
+        "UpdateFogRanges": "0x800a31ec",
+        "UpdateSurfaceEffect": "0x800ad7c8",
+        "UpdateWorldMode": "0x800b2e54",
+        "WmAbortMapLoadingWrapper": "0x800a7f0c",
+        "WmAddMutexPriority": "0x800adc44",
+        "WmCalcViewMatrix": "0x800a1de4",
+        "WmDialogUpdate": "0x800b8598",
+        "WmDialogsInit": "0x800b844c",
+        "WmFadeInit": "0x800af9a0",
+        "WmFadeRender": "0x800afc8c",
+        "WmGetCurrRenderBufferId": "0x800a0bd4",
+        "WmGetCurrentMusicTrack": "0x800b648c",
+        "WmGetModelDataByModelId": "0x800b6ec0",
+        "WmGetModelIdFromPcEntity": "0x800a9138",
+        "WmGetPcCharModelIdFromParty": "0x800b797c",
+        "WmGetPcEntityOriginalY": "0x800a98d4",
+        "WmGetPosFromPcEntity": "0x800aa0a4",
+        "WmHandleButtons": "0x800a21a8",
+        "WmInitOverlayTexturePrims": "0x800ae870",
+        "WmIsPcEntityModelInMask": "0x800a9168",
+        "WmIsPcEntityMoving": "0x800a983c",
+        "WmLoadTxzDataAndInit": "0x800a0d2c",
+        "WmPlayCurrentMusicTrack": "0x800b6464",
+        "WmPrepareEntities": "0x800ab4b8",
+        "WmPrepareForRender": "0x800a1364",
+        "WmReadSavemap": "0x800b71ec",
+        "WmRenderAll": "0x800a1410",
+        "WmResetGame": "0x800a3ffc",
+        "WmScriptInitVariables": "0x800ab5a8",
+        "WmScriptIsAnyScriptRuns": "0x800ad8ec",
+        "WmScriptRunAll": "0x800ad74c",
+        "WmSetCamView": "0x800a207c",
+        "WmSetMusicVolume": "0x800b6534",
+        "WmSetPcEntityY": "0x800a9ff0",
+        "WmUiMapCreate": "0x800bc190",
+        "WmUiMapUpdate": "0x800bc3e4",
+        "WmUpdateAmbientSoundTimers": "0x800b37ec",
+        "WmUpdateEffects": "0x800b57a0",
+        "WmUpdateLightingFromPoints": "0x800af368",
+        "WmUpdateSkyboxOverlayVertexes": "0x800ae5fc",
+        "WmUpdateStreamingAndCamera": "0x800a8060",
+        "WmUpdateWorldState": "0x800a3958",
+        "WmUpdateZolom": "0x800b0e48",
+        "WorldActorsResetKawai": "0x800a8a4c",
+        "WorldCameraTurn": "0x800a44b8",
+        "WorldCameraUpdateTilt": "0x800a3c68",
+        "WorldDrawActors": "0x800ab534",
+        "WorldEncounterInit": "0x800b7be0",
+        "WorldGetDataFile": "0x800b7140",
+        "WorldGetExit": "0x800b75e4",
+        "WorldGetSavedMap": "0x800b71dc",
+        "WorldHorizonDraw": "0x800aea0c",
+        "WorldLightInit": "0x800af074",
+        "WorldLoadFirstBlocks": "0x800a8320",
+        "WorldMutexInit": "0x800adc34",
+        "WorldPlayerEnter": "0x800bbce4",
+        "WorldPlayerEnterInit": "0x800bb874",
+        "WorldPlayerIsReady": "0x800a82b4",
+        "WorldPlayerSetHidden": "0x800a9868",
+        "WorldPlayerStepBack": "0x800aa1fc",
+        "WorldPrimitivesInit": "0x800a12a0",
+        "WorldReloadChunksAt": "0x800a8830",
+        "WorldRestoreVehicle": "0x800b766c",
+        "WorldSetEncounters": "0x800b7c30",
+        "WorldSetMusicForced": "0x800b63a4",
+        "WorldStartEvent": "0x800ab9dc",
+        "WorldStopDrawing": "0x800a38fc",
+        "WorldStopSounds": "0x800b64d0",
+        "WorldTrackInit": "0x800b1010",
+        "WorldUpdateEncounter": "0x800b82f0",
+        "WorldUpdateLoading": "0x800b6e3c",
+        "WorldUpdateParty": "0x800a38bc",
+        "WorldUseLateMap": "0x800b7120",
+        "WorldZolomInit": "0x800b0470",
+        "g_WorldBoarding": "0x800e561c",
+        "g_WorldCameraAngle": "0x800e55d0",
+        "g_WorldCameraRotation": "0x800e55c8",
+        "g_WorldCameraView": "0x800e560c",
+        "g_WorldCanRise": "0x800e55bc",
+        "g_WorldControlMode": "0x800e55dc",
+        "g_WorldFlightCeiling": "0x800e5604",
+        "g_WorldFrameSteps": "0x801164d0",
+        "g_WorldGroundHeight": "0x801164cc",
+        "g_WorldMapId": "0x800e55f8",
+        "g_WorldMessages": "0x800be5ac",
+        "g_WorldPreloadedModule": "0x800e5640",
+        "g_WorldScreenDistance": "0x800c65b0",
+        "g_WorldScript": "0x800d05b0",
+        "g_WorldState": "0x800e5630",
+        "g_WorldTiltInput": "0x800bd100"
+      }
+    },
+    "src/retail/world/world_data.c": {
+      "size": 1396,
+      "addresses": {
+        ".text": "0x800a0d2c",
+        "ClearImage": "0x80043e54",
+        "DrawSync": "0x80043cc0",
+        "LoadImage": "0x80043ee8",
+        "SetDefDispEnv": "0x800437e4",
+        "SetDefDrawEnv": "0x80043724",
+        "WmInitModelVariablesAndArray": "0x800b6640",
+        "WmInitMusicData": "0x800b630c",
+        "WmLoadTexturesToVram": "0x800c07cc",
+        "WmLoadTxzFile": "0x800a0c54",
+        "WmLzsDecompress": "0x800a5bfc",
+        "WorldModelsLoad": "0x800b70c8",
+        "WorldPaletteInit": "0x800b0214",
+        "WorldPaletteUpdate": "0x800b02f8",
+        "g_VSyncRenderMode": "0x80095eb0",
+        "g_WorldBoarding": "0x800e561c",
+        "g_WorldBufferIndex": "0x800d05ac",
+        "g_WorldBuffers": "0x800c84b8",
+        "g_WorldCameraAngle": "0x800e55d0",
+        "g_WorldCameraDistance": "0x800e55d8",
+        "g_WorldCameraHeight": "0x800e55d4",
+        "g_WorldCameraLocked": "0x800e5600",
+        "g_WorldCameraRoll": "0x800e5618",
+        "g_WorldCameraRotation": "0x800e55c8",
+        "g_WorldCameraTargetAngle": "0x800e55cc",
+        "g_WorldCameraTilt": "0x800e5628",
+        "g_WorldCameraTiltSpeed": "0x800e55e8",
+        "g_WorldCameraTurnSpeed": "0x800e55e0",
+        "g_WorldCameraZoomSpeed": "0x800e55e4",
+        "g_WorldCanRise": "0x800e55bc",
+        "g_WorldControlMode": "0x800e55dc",
+        "g_WorldDanceSteps": "0x800e5634",
+        "g_WorldDataFiles": "0x800c73a8",
+        "g_WorldFogDistance": "0x800e563c",
+        "g_WorldFogMode": "0x800e55c4",
+        "g_WorldFrameSteps": "0x801164d0",
+        "g_WorldGroundHeight": "0x801164cc",
+        "g_WorldInputDelay": "0x800e55ec",
+        "g_WorldInputOn": "0x800e55c0",
+        "g_WorldMapId": "0x800e55f8",
+        "g_WorldMeteorOn": "0x800e5638",
+        "g_WorldPalettes": "0x800bd10c",
+        "g_WorldPlayerDirection": "0x800e562c",
+        "g_WorldPreloadedModule": "0x800e5640",
+        "g_WorldRestFiles": "0x800c7410",
+        "g_WorldRise": "0x800e5624",
+        "g_WorldRiseSpeed": "0x800e5620",
+        "g_WorldScreenShift": "0x800e55b4",
+        "g_WorldScreenTargetShift": "0x800e5610",
+        "g_WorldScript": "0x800d05b0",
+        "g_WorldShaking": "0x800e55f4",
+        "g_WorldSkyVisible": "0x800e55b8",
+        "g_WorldTextureAnimations": "0x800d75b0",
+        "g_WorldTrackLastTriangle": "0x800bd108"
+      }
+    },
+    "src/retail/world/world_script_values.c": {
+      "size": 1024,
+      "addresses": {
+        ".rodata": "0x800a02c0",
+        ".text": "0x800abf84",
+        "WmGetDistanceBetweenPoints": "0x800adfe8",
+        "WmGetDistanceToActivePoint": "0x800af930",
+        "WmGetPosFromActiveEntity": "0x800aa05c",
+        "WmScriptPopStack": "0x800abae8",
+        "WmScriptWriteBank": "0x800abe1c",
+        "WmSetActiveEntityWithModelId": "0x800a9900",
+        "WorldGetDirectionToLight": "0x800af964",
+        "WorldLightSelect": "0x800af16c",
+        "g_WorldActiveActor": "0x8010ad00",
+        "g_WorldScriptPoints": "0x8010adb8",
+        "g_WorldScriptStack": "0x8010ad54"
+      }
+    },
+    "src/retail/world/world_enter.c": {
+      "size": 1532,
+      "addresses": {
+        ".text": "0x800bbb74",
+        "InputReadPads": "0x8001c8f0",
+        "PlayMusicTrack": "0x800b63b4",
+        "ToggleAmbientSound": "0x800b65a4",
+        "WmFadeOut": "0x800a20fc",
+        "WmGetModelIdFromActiveEntity": "0x800a9118",
+        "WmGetModelIdFromPcEntity": "0x800a9138",
+        "WmGetPcCharModelIdFromParty": "0x800b797c",
+        "WmGetPcEntityTerrainId": "0x800a9a08",
+        "WmGetPos2FromActiveEntity": "0x800aa0ec",
+        "WmGetPosFromActiveEntity": "0x800aa05c",
+        "WmGetRotFromEntityToEntity": "0x800ae440",
+        "WmGetWmId": "0x800a1dd4",
+        "WmInitActiveEntityStruct": "0x800a92f8",
+        "WmInsertInEntityStructList": "0x800a89e0",
+        "WmIsPcEntityModelInMask": "0x800a9168",
+        "WmIsPcEntityPosNeedRecalculation": "0x800a98a8",
+        "WmLinkPcToActiveEntity": "0x800a8ca8",
+        "WmScriptDisableForPcEntity": "0x800ab8b0",
+        "WmScriptGetTopFromStoreStack": "0x800bb9d0",
+        "WmScriptPopFromStoreStack": "0x800bb994",
+        "WmSetActiveEntityAnimId": "0x800aa2a8",
+        "WmSetActiveEntityAsPcEntity": "0x800a90d4",
+        "WmSetActiveEntityDirectionAndRot": "0x800a9444",
+        "WmSetActiveEntityWithModelId": "0x800a9900",
+        "WmSetPcEntityAsActiveEntity": "0x800a90b0",
+        "WmSetPcEntityPosAndAltPos": "0x800a9d78",
+        "WorldActorIsChocobo": "0x800a9260",
+        "WorldActorPutDownRider": "0x800a8e14",
+        "WorldActorStartScript": "0x800ab94c",
+        "WorldActorStepBack": "0x800aa17c",
+        "WorldCameraFollow": "0x800a6988",
+        "WorldEncounterDelay": "0x800b7c1c",
+        "WorldGetBoarding": "0x800a3690",
+        "WorldIsInputOn": "0x800a2198",
+        "WorldIsPlayerOnChocobo": "0x800a9204",
+        "WorldMapViewRestore": "0x800bca0c",
+        "WorldModelIsChocobo": "0x800a92bc",
+        "WorldPlayerBoard": "0x800bba20",
+        "WorldPlayerSetHidden": "0x800a9868",
+        "WorldReloadChunks": "0x800a82a0",
+        "WorldSetBoarding": "0x800a3680",
+        "WorldSetCameraRoll": "0x800a1dc4",
+        "WorldStartEvent": "0x800ab9dc",
+        "WorldStoreChocoboPosition": "0x800adc00",
+        "g_WorldEnterDelay": "0x8011639c",
+        "g_WorldEnterHeld": "0x801163a0",
+        "g_WorldEnterState": "0x80116398"
+      }
+    },
+    "src/retail/world/world_dialog.c": {
+      "size": 12640,
+      "addresses": {
+        ".data": "0x800c72c8",
+        ".rodata": "0x800a08c8",
+        ".text": "0x800b8714",
+        "AkaoExec": "0x8002dac0",
+        "GetCharacterName": "0x80025810",
+        "Savemap": "0x8009c7b8",
+        "g_AkaoCmd": "0x8009a0d8",
+        "g_CurrentEntity": "0x800723b0",
+        "g_DebugLevel": "0x8009d8f4",
+        "g_FieldMapVars": "0x80075f0c",
+        "g_FieldScripts": "0x8009c7b0",
+        "g_WindowCount": "0x80071f18",
+        "g_WindowData": "0x80083350",
+        "g_WindowToEntity": "0x8008334c",
+        "g_WorldDialogBuffer": "0x8011638c",
+        "g_WorldDialogBufferPos": "0x80116388",
+        "g_WorldDialogExtraRows": "0x80116268",
+        "g_WorldDialogFastForwardLevel": "0x80116260",
+        "g_WorldDialogNameCopyCount": "0x80116270",
+        "g_WorldDialogReplaceBank": "0x80116378",
+        "g_WorldDialogReplaceBankAddr": "0x8011637c",
+        "g_WorldDialogReplaceParam": "0x80116384",
+        "g_WorldDialogString": "0x80116278",
+        "g_WorldDialogStringPtr": "0x80116274",
+        "g_WorldDialogText": "0x8011625c",
+        "g_WorldDialogTextBudget": "0x80116264",
+        "g_WorldDialogTotalRowsHeight": "0x8011626c",
+        "g_WorldDialogWaitTime": "0x80116394",
+        "g_pFieldState": "0x8009c7b4"
+      }
+    },
+    "src/retail/world/world_savemap.c": {
+      "size": 1824,
+      "addresses": {
+        ".text": "0x800b7120",
+        "Savemap": "0x8009c7b8",
+        "WmDebugError": "0x800a0b40",
+        "WmGetActiveEntityTotalRot": "0x800a976c",
+        "WmGetCamMode": "0x800bc9fc",
+        "WmGetCameraView": "0x800a1cf8",
+        "WmGetModelIdFromPcEntity": "0x800a9138",
+        "WmGetPosFromActiveEntity": "0x800aa05c",
+        "WmGetRealCamRot": "0x800a1d08",
+        "WmGetWmId": "0x800a1dd4",
+        "WmInitActiveEntityStruct": "0x800a92f8",
+        "WmInitAllEntityStructs": "0x800a88e0",
+        "WmInsertInEntityStructList": "0x800a89e0",
+        "WmRandomInit": "0x800ade6c",
+        "WmScriptGetTopFromStoreStack": "0x800bb9d0",
+        "WmSetActiveEntityPos": "0x800a9d20",
+        "WmSetActiveEntityWithModelId": "0x800a9900",
+        "WmSetCamMode": "0x800bc9ac",
+        "WmSetCamRot": "0x800a1d2c",
+        "WmSetCamView": "0x800a207c",
+        "WmSnowGetNextFlag": "0x800b32b4",
+        "WmSnowReset": "0x800b3008",
+        "WmSyncPartyMembers": "0x800b7840",
+        "WorldActorsSave": "0x800ad9cc",
+        "WorldBridgeIsBlocked": "0x800a7e70",
+        "WorldBridgeSetBlocked": "0x800a7e80",
+        "WorldBridgesRestore": "0x800b32c4",
+        "WorldBridgesSave": "0x800b3314",
+        "WorldModelIsChocobo": "0x800a92bc",
+        "WorldPlayerBoard": "0x800bba20",
+        "WorldSetPlayerDirection": "0x800a31b4",
+        "g_FieldState": "0x8009acc8",
+        "g_WorldCountdownOn": "0x8011623c",
+        "g_WorldEntrances": "0x800bf5b4",
+        "g_WorldExit": "0x80116230",
+        "g_WorldExitBattle": "0x80116238",
+        "g_WorldExitField": "0x80116234",
+        "g_WorldHighwindRefitted": "0x80115a2c"
+      }
+    },
+    "src/retail/world/world_stream.c": {
+      "size": 648,
+      "addresses": {
+        ".text": "0x800a803c",
+        "UpdateRegionLoad": "0x800a57bc",
+        "WmExtractLoopCoordsTopBottomParts": "0x800a6878",
+        "WmGetNumberOfMapToLoad": "0x800a5964",
+        "WmGetPos2FromPcEntity": "0x800aa134",
+        "WmGetPosFromPcEntity": "0x800aa0a4",
+        "WmGetWmId": "0x800a1dd4",
+        "WmLoadClosestMapFileBlock": "0x800a539c",
+        "WmMovePcEntityByDistance": "0x800bb8ac",
+        "WmQueueBlocksAroundPos": "0x800a4f6c",
+        "WmRequestVisibleChunks": "0x800a64a0",
+        "WmRotateVectorByYAngle": "0x800ae080",
+        "WmSetPcEntityAsActiveEntity": "0x800a90b0",
+        "WorldChunksFill": "0x800a5e1c",
+        "WorldGetEnterState": "0x800bc170",
+        "WorldInputHasNoDelay": "0x800a31dc",
+        "WorldPlayerMove": "0x800a71dc",
+        "WorldPlayerMoved": "0x800a7e90",
+        "g_WorldBlocksLoaded": "0x800e57ec",
+        "g_WorldCenterDistance": "0x800bd0f8",
+        "g_WorldPaletteDistance": "0x800bd0fc",
+        "g_WorldPlayerReady": "0x80109d1c",
+        "g_WorldPlayerStep": "0x80109d28",
+        "g_WorldPlayerStepDistance": "0x80109d2c",
+        "g_WorldReloadRequested": "0x80109d18",
+        "g_WorldWaitingFrames": "0x800e57dc"
+      }
     }
   },
   "effects": {
@@ -39898,6 +39860,3540 @@
           [
             16,
             2948
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/dschange/retail.c": [
+      {
+        "section": ".data",
+        "address": "0x800a15a8",
+        "objects": [
+          [
+            0,
+            96
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/cd_late.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010438",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            76
+          ]
+        ],
+        "symbols": {
+          ".text": "0x80033ad4"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x8004a5a8",
+        "objects": [
+          [
+            0,
+            84
+          ]
+        ],
+        "symbols": {
+          "CdOpCallback": "0x80034464",
+          "CdOpComplete": "0x80034450",
+          "CdOpIdle": "0x80034440",
+          "CdOpLzsRead": "0x800348fc",
+          "CdOpLzsReadWait": "0x8003497c",
+          "CdOpLzsSeek": "0x800347c4",
+          "CdOpLzsSeekWait": "0x80034804",
+          "CdOpMovieBuffer": "0x800353fc",
+          "CdOpMoviePlay": "0x800356cc",
+          "CdOpPause": "0x80034a50",
+          "CdOpPauseWait": "0x80034a88",
+          "CdOpRead": "0x80034708",
+          "CdOpReadSeek": "0x800345d4",
+          "CdOpReadSeekWait": "0x80034614",
+          "CdOpReadWait": "0x80034764",
+          "CdOpSeek": "0x8003449c",
+          "CdOpSeekWait": "0x800344dc",
+          "CdOpStopped": "0x80034448"
+        }
+      }
+    ],
+    "src/retail/main/kernel.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010100",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            20
+          ],
+          [
+            56,
+            32
+          ]
+        ],
+        "symbols": {
+          ".text": "0x80014c8c"
+        }
+      }
+    ],
+    "src/retail/main/magicsort.c": [
+      {
+        "section": ".rodata",
+        "address": "0x8001029c",
+        "objects": [
+          [
+            0,
+            24
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/main.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010000",
+        "objects": [
+          [
+            0,
+            20
+          ],
+          [
+            20,
+            12
+          ],
+          [
+            32,
+            8
+          ],
+          [
+            40,
+            64
+          ],
+          [
+            104,
+            56
+          ],
+          [
+            160,
+            40
+          ]
+        ],
+        "symbols": {
+          ".text": "0x8001117c"
+        }
+      }
+    ],
+    "src/retail/main/materia.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010158",
+        "objects": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            32
+          ],
+          [
+            112,
+            32
+          ],
+          [
+            144,
+            56
+          ],
+          [
+            200,
+            56
+          ],
+          [
+            256,
+            68
+          ]
+        ],
+        "symbols": {
+          ".text": "0x80017254"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x80048e48",
+        "objects": [
+          [
+            256,
+            336
+          ],
+          [
+            592,
+            32
+          ],
+          [
+            624,
+            56
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/menu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010314",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            48,
+            28
+          ]
+        ],
+        "symbols": {
+          ".text": "0x8001f6c8"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800492d0",
+        "objects": [
+          [
+            0,
+            20
+          ],
+          [
+            20,
+            20
+          ],
+          [
+            40,
+            12
+          ],
+          [
+            76,
+            84
+          ],
+          [
+            160,
+            84
+          ],
+          [
+            244,
+            12
+          ],
+          [
+            256,
+            20
+          ],
+          [
+            276,
+            4
+          ],
+          [
+            280,
+            24
+          ],
+          [
+            304,
+            24
+          ],
+          [
+            328,
+            92
+          ],
+          [
+            420,
+            32
+          ],
+          [
+            452,
+            8
+          ],
+          [
+            460,
+            16
+          ]
+        ],
+        "symbols": {
+          "BGINMENU_Init": "0x801d0000",
+          "BGINMENU_Main": "0x801d00c4",
+          "CHNGMENU_Init": "0x801d0000",
+          "CHNGMENU_Main": "0x801d00c4",
+          "CNFGMENU_Init": "0x801d06e8",
+          "CNFGMENU_Main": "0x801d0858",
+          "EQIPMENU_Init": "0x801d0574",
+          "EQIPMENU_Update": "0x801d0bd0",
+          "FORMMENU_Init": "0x801d0c1c",
+          "FORMMENU_Update": "0x801d0e94",
+          "ITEMMENU_Init": "0x801d0ba0",
+          "ITEMMENU_Update": "0x801d0e80",
+          "LIMTMENU_Init": "0x801d006c",
+          "LIMTMENU_Update": "0x801d042c",
+          "MATERIA_Init": "0x801d3d60",
+          "MATERIA_Update": "0x801d6cdc",
+          "MGICMENU_Init": "0x801d0164",
+          "MGICMENU_Main": "0x801d0490",
+          "PATYMENU_Init": "0x801d0198",
+          "PATYMENU_Main": "0x801d0250",
+          "SAVEMENU_HandleSave": "0x801d06b0",
+          "SAVEMENU_Init": "0x801d05c0",
+          "STATMENU_Init": "0x801d0040",
+          "STATMENU_Main": "0x801d1648",
+          "SysMenuDrawMainMenu": "0x80023b18",
+          "SysMenuInitInput": "0x800236d0",
+          "g_AccessoryTable": "0x80071d10",
+          "g_ArmorTable": "0x80071f30",
+          "g_ItemTable": "0x800723b8",
+          "g_MateriaData": "0x800731bc",
+          "g_WeaponTable": "0x8007398c"
+        }
+      }
+    ],
+    "src/retail/main/menuwin.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010300",
+        "objects": [
+          [
+            0,
+            20
+          ]
+        ],
+        "symbols": {
+          ".text": "0x8001cdc0"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800490f0",
+        "objects": [
+          [
+            0,
+            12
+          ],
+          [
+            12,
+            16
+          ],
+          [
+            28,
+            32
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/movie_late.c": [
+      {
+        "section": ".rodata",
+        "address": "0x8001049c",
+        "objects": [
+          [
+            0,
+            21
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/unzip.c": [
+      {
+        "section": ".data",
+        "address": "0x80048ce0",
+        "objects": [
+          [
+            0,
+            76
+          ],
+          [
+            76,
+            64
+          ],
+          [
+            140,
+            64
+          ],
+          [
+            204,
+            60
+          ],
+          [
+            264,
+            60
+          ],
+          [
+            324,
+            34
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/world/world_chunks.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a01d8",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            16,
+            16
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/world/world_sprite.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0770",
+        "objects": [
+          [
+            0,
+            84
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800b3b08"
+        }
+      }
+    ],
+    "src/retail/world/world_effect.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a07c8",
+        "objects": [
+          [
+            0,
+            92
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800b52d8"
+        }
+      }
+    ],
+    "src/retail/world/world_bridge.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0768",
+        "objects": [
+          [
+            0,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/world/world_track.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0748",
+        "objects": [
+          [
+            0,
+            32
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800b1188"
+        }
+      }
+    ],
+    "src/retail/world/world_terrain.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0028",
+        "objects": [
+          [
+            0,
+            404
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a1704"
+        }
+      }
+    ],
+    "src/retail/world/world_model.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0828",
+        "objects": [
+          [
+            0,
+            160
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800b5c40"
+        }
+      }
+    ],
+    "src/retail/world/world_script.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a05f0",
+        "objects": [
+          [
+            0,
+            344
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800ac6c4"
+        }
+      }
+    ],
+    "src/retail/world/world_script_values.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a02c0",
+        "objects": [
+          [
+            0,
+            816
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800abf84"
+        }
+      }
+    ],
+    "src/retail/world/world_dialog.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a08c8",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            52
+          ],
+          [
+            68,
+            16
+          ],
+          [
+            84,
+            20
+          ],
+          [
+            104,
+            64
+          ],
+          [
+            168,
+            60
+          ],
+          [
+            228,
+            16
+          ],
+          [
+            244,
+            12
+          ],
+          [
+            256,
+            8
+          ],
+          [
+            264,
+            8
+          ],
+          [
+            272,
+            8
+          ],
+          [
+            280,
+            104
+          ],
+          [
+            384,
+            96
+          ],
+          [
+            480,
+            64
+          ],
+          [
+            544,
+            88
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800b8714"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800c72c8",
+        "objects": [
+          [
+            0,
+            16
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/main/akao.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010394",
+        "objects": [
+          [
+            0,
+            164
+          ]
+        ],
+        "symbols": {
+          ".text": "0x80029a94"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800494ac",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            1024
+          ],
+          [
+            1040,
+            96
+          ],
+          [
+            1136,
+            256
+          ],
+          [
+            1392,
+            384
+          ],
+          [
+            1776,
+            24
+          ],
+          [
+            1800,
+            4
+          ],
+          [
+            1804,
+            512
+          ],
+          [
+            2316,
+            512
+          ],
+          [
+            2828,
+            24
+          ],
+          [
+            2852,
+            12
+          ],
+          [
+            2864,
+            20
+          ],
+          [
+            2884,
+            12
+          ],
+          [
+            2896,
+            20
+          ],
+          [
+            2916,
+            12
+          ],
+          [
+            2928,
+            320
+          ],
+          [
+            3248,
+            84
+          ],
+          [
+            3332,
+            168
+          ],
+          [
+            3500,
+            48
+          ],
+          [
+            3548,
+            136
+          ],
+          [
+            3684,
+            40
+          ],
+          [
+            3724,
+            520
+          ],
+          [
+            4244,
+            64
+          ],
+          [
+            4308,
+            32
+          ],
+          [
+            4340,
+            8
+          ]
+        ],
+        "symbols": {
+          "AkaoCmd_10_PlayMusic": "0x8002b23c",
+          "AkaoCmd_14_PlayMusicSaveCurrent": "0x8002b33c",
+          "AkaoCmd_15_PlayMusicSwapSaved": "0x8002b3f8",
+          "AkaoCmd_18_FadePlayMusic": "0x8002b5ec",
+          "AkaoCmd_19_FadePlayMusicSaveCurrent": "0x8002b64c",
+          "AkaoCmd_20_PlaySound": "0x8002b948",
+          "AkaoCmd_21_PlayTwoSounds": "0x8002b6f0",
+          "AkaoCmd_22_PlayThreeSounds": "0x8002b774",
+          "AkaoCmd_23_PlayFourSounds": "0x8002b824",
+          "AkaoCmd_29_PlaySlot1": "0x8002b99c",
+          "AkaoCmd_2A_PlaySlot0": "0x8002b9f0",
+          "AkaoCmd_2B_PlaySlot3": "0x8002ba4c",
+          "AkaoCmd_30_PlayMenuSound": "0x8002b8f8",
+          "AkaoCmd_34_PlayDirect": "0x8002b6ac",
+          "AkaoCmd_80_SetStereoMode": "0x8002c82c",
+          "AkaoCmd_81_SetMonoMode": "0x8002c894",
+          "AkaoCmd_82_ResetVolume": "0x8002c860",
+          "AkaoCmd_90_SetMuteMusicMask": "0x8002c8c8",
+          "AkaoCmd_92_SetCondition": "0x8002c908",
+          "AkaoCmd_9A_FlushPendingMusicUpdates": "0x8002ca28",
+          "AkaoCmd_9B_ApplyPendingMusicUpdates": "0x8002c920",
+          "AkaoCmd_9C_FlushPendingSfxUpdates": "0x8002cbbc",
+          "AkaoCmd_9D_ApplyPendingSfxUpdates": "0x8002cac8",
+          "AkaoCmd_A0_SetVolBalanceSlot2": "0x8002bed0",
+          "AkaoCmd_A1_SetVolBalanceSlot1": "0x8002bf20",
+          "AkaoCmd_A2_SetVolBalanceSlot0": "0x8002bf70",
+          "AkaoCmd_A3_SetVolBalanceSlot3": "0x8002bfc0",
+          "AkaoCmd_A4_SlideVolBalanceSlot2": "0x8002bef8",
+          "AkaoCmd_A5_SlideVolBalanceSlot1": "0x8002bf48",
+          "AkaoCmd_A6_SlideVolBalanceSlot0": "0x8002bf98",
+          "AkaoCmd_A7_SlideVolBalanceSlot3": "0x8002bfe8",
+          "AkaoCmd_A8_SetPanSlot2": "0x8002c1d0",
+          "AkaoCmd_A9_SetPanSlot1": "0x8002c220",
+          "AkaoCmd_AA_SetPanSlot0": "0x8002c270",
+          "AkaoCmd_AB_SetPanSlot3": "0x8002c2c0",
+          "AkaoCmd_AC_SlidePanSlot2": "0x8002c1f8",
+          "AkaoCmd_AD_SlidePanSlot1": "0x8002c248",
+          "AkaoCmd_AE_SlidePanSlot0": "0x8002c298",
+          "AkaoCmd_AF_SlidePanSlot3": "0x8002c2e8",
+          "AkaoCmd_B0_SetPitchSlot2": "0x8002c4ac",
+          "AkaoCmd_B1_SetPitchSlot1": "0x8002c4fc",
+          "AkaoCmd_B2_SetPitchSlot0": "0x8002c54c",
+          "AkaoCmd_B3_SetPitchSlot3": "0x8002c59c",
+          "AkaoCmd_B4_SlidePitchSlot2": "0x8002c4d4",
+          "AkaoCmd_B5_SlidePitchSlot1": "0x8002c524",
+          "AkaoCmd_B6_SlidePitchSlot0": "0x8002c574",
+          "AkaoCmd_B7_SlidePitchSlot3": "0x8002c5c4",
+          "AkaoCmd_B8_SetAllVolBalance": "0x8002be10",
+          "AkaoCmd_B9_SlideAllVolBalance": "0x8002be70",
+          "AkaoCmd_BA_SetAllPan": "0x8002c110",
+          "AkaoCmd_BB_SlideAllPan": "0x8002c170",
+          "AkaoCmd_BC_SetAllPitch": "0x8002c3ec",
+          "AkaoCmd_BD_SlideAllPitch": "0x8002c44c",
+          "AkaoCmd_C0_VolumeSet": "0x8002baa0",
+          "AkaoCmd_C1_VolSlideFromCurr": "0x8002badc",
+          "AkaoCmd_C2_VolSlideBetweenTargets": "0x8002bb64",
+          "AkaoCmd_C8_SetCdVol": "0x8002bbf8",
+          "AkaoCmd_C9_CdVolSlideFromCurr": "0x8002bc30",
+          "AkaoCmd_CA_CdVolSlideBetweenTargets": "0x8002bc9c",
+          "AkaoCmd_D0_SetTempo": "0x8002c5ec",
+          "AkaoCmd_D1_TempoSlideFromCurr": "0x8002c60c",
+          "AkaoCmd_D2_TempoSlideBetweenTargets": "0x8002c678",
+          "AkaoCmd_D4_SetPitch": "0x8002c6ec",
+          "AkaoCmd_D5_PitchSlideFromCurr": "0x8002c70c",
+          "AkaoCmd_D6_PitchSlideBetweenTargets": "0x8002c778",
+          "AkaoCmd_E0_SetReverbPan": "0x8002cc5c",
+          "AkaoCmd_E4_SetReverbMul": "0x8002cc88",
+          "AkaoCmd_F0_StopMusic": "0x8002c7ec",
+          "AkaoCmd_F1_StopAllSounds": "0x8002c80c",
+          "AkaoCmd_F2_ClearSavedMusic0": "0x8002cd00",
+          "AkaoCmd_F3_ClearSavedMusic1": "0x8002cd10",
+          "AkaoCmd_F4_SaveState": "0x8002cd20",
+          "AkaoCmd_F5_RestoreState": "0x8002ce14",
+          "AkaoCmd_F8_StreamReverbMaskClear": "0x8002cf04",
+          "AkaoCmd_F9_StreamReverbMaskRestore": "0x8002cf60",
+          "AkaoCmd_FA_StopStream": "0x8002cfbc",
+          "AkaoCmd_Null": "0x8002cfdc",
+          "AkaoOp_A0_FinishChannel": "0x800338d8",
+          "AkaoOp_A1_LoadInstrument": "0x80032108",
+          "AkaoOp_A2_NextNoteLength": "0x800334a0",
+          "AkaoOp_A3_MasterVol": "0x80031ccc",
+          "AkaoOp_A4_PitchBendSlide": "0x80032570",
+          "AkaoOp_A5_SetOctave": "0x800320bc",
+          "AkaoOp_A6_IncOctave": "0x800320d8",
+          "AkaoOp_A7_DecOctave": "0x800320f0",
+          "AkaoOp_A8_SetVol": "0x80031cf4",
+          "AkaoOp_A9_SetVolSlide": "0x80031d24",
+          "AkaoOp_AA_SetPan": "0x80032004",
+          "AkaoOp_AB_SetPanSlide": "0x80032034",
+          "AkaoOp_AC_NoiseClockFreq": "0x80032db0",
+          "AkaoOp_AD_SetAr": "0x80032e4c",
+          "AkaoOp_AE_SetDr": "0x80032eb0",
+          "AkaoOp_AF_SetSl": "0x80032f14",
+          "AkaoOp_B0_SetVoiceDrSl": "0x8003361c",
+          "AkaoOp_B1_SetSr": "0x80032f78",
+          "AkaoOp_B2_SetRr": "0x80032fdc",
+          "AkaoOp_B3_ResetAdsr": "0x80032410",
+          "AkaoOp_B4_Vibrato": "0x80032658",
+          "AkaoOp_B5_VibratoDepth": "0x8003275c",
+          "AkaoOp_B6_VibratoOff": "0x80032824",
+          "AkaoOp_B7_AttackMode": "0x80033040",
+          "AkaoOp_B8_Tremolo": "0x80032848",
+          "AkaoOp_B9_TremoloDepth": "0x80032918",
+          "AkaoOp_BA_TremoloOff": "0x800329ac",
+          "AkaoOp_BB_SustainMode": "0x800330a4",
+          "AkaoOp_BC_SetPanLfo": "0x800329d0",
+          "AkaoOp_BD_PanLfoDepth": "0x80032a48",
+          "AkaoOp_BE_PanLfoOff": "0x80032adc",
+          "AkaoOp_BF_ReleaseMode": "0x80033108",
+          "AkaoOp_C0_TransposeAbsolute": "0x8003251c",
+          "AkaoOp_C1_TransposeRelative": "0x80032544",
+          "AkaoOp_C2_ReverbOn": "0x80032cd0",
+          "AkaoOp_C3_ReverbOff": "0x80032d2c",
+          "AkaoOp_C4_NoiseOn": "0x80032b00",
+          "AkaoOp_C5_NoiseOff": "0x80032b74",
+          "AkaoOp_C6_PitchLfoOn": "0x80032bf8",
+          "AkaoOp_C7_PitchLfoOff": "0x80032c64",
+          "AkaoOp_C8_LoopPoint": "0x80033268",
+          "AkaoOp_C9_LoopReturnTimes": "0x800332a8",
+          "AkaoOp_CA_LoopReturn": "0x80033464",
+          "AkaoOp_CB_SfxReset": "0x8003374c",
+          "AkaoOp_CC_LegatoOn": "0x80032d88",
+          "AkaoOp_CD_LegatoOff": "0x80032d94",
+          "AkaoOp_CE_NoiseSwitch": "0x8003366c",
+          "AkaoOp_CF_NoiseSwitch": "0x800336b0",
+          "AkaoOp_D0_FullLengthOn": "0x80032d9c",
+          "AkaoOp_D1_FullLengthOff": "0x80032da8",
+          "AkaoOp_D2_FrequencyModulationSwitch": "0x800336dc",
+          "AkaoOp_D3_FrequencyModulationSwitch": "0x80033720",
+          "AkaoOp_D4_SideChainPlaybackOn": "0x800337cc",
+          "AkaoOp_D5_SideChainPlaybackOff": "0x800337e0",
+          "AkaoOp_D6_SideChainPitchVolOn": "0x800337f4",
+          "AkaoOp_D7_SideChainPitchVolOff": "0x80033808",
+          "AkaoOp_D8_FineTuningAbsolute": "0x80032604",
+          "AkaoOp_D9_FineTuningRelative": "0x8003262c",
+          "AkaoOp_DA_PortamentoOn": "0x800325c0",
+          "AkaoOp_DB_PortamentoOff": "0x800325fc",
+          "AkaoOp_DC_FixNoteLength": "0x800334cc",
+          "AkaoOp_DD_VibratoDepthSlide": "0x800327b4",
+          "AkaoOp_DE_TremoloDepthSlideFromCurr": "0x8003293c",
+          "AkaoOp_DF_PanLfoDepthSlideFromCurr": "0x80032a6c",
+          "AkaoOp_E8_Tempo": "0x80031af4",
+          "AkaoOp_E9_TempoSlide": "0x80031b40",
+          "AkaoOp_EA_ReverbDepth": "0x80031be4",
+          "AkaoOp_EB_ReverbDepthSlide": "0x80031c28",
+          "AkaoOp_EC_DrumModeOn": "0x80033530",
+          "AkaoOp_ED_DrumModeOff": "0x80033578",
+          "AkaoOp_EE_Jump": "0x8003381c",
+          "AkaoOp_EF_JumpConditional": "0x8003385c",
+          "AkaoOp_F0_LoopJumpTimes": "0x80033330",
+          "AkaoOp_F1_LoopBreakTimes": "0x800333c0",
+          "AkaoOp_F2_LoadInstrument": "0x800322b8",
+          "AkaoOp_F3_MuteMusic": "0x80033610",
+          "AkaoOp_F4_OverlayVoiceOn": "0x80031db0",
+          "AkaoOp_F5_OverlayVoiceOff": "0x80031edc",
+          "AkaoOp_F6_OverlayVolBalance": "0x80031f30",
+          "AkaoOp_F7_OverlayVolBalanceSlide": "0x80031f74",
+          "AkaoOp_F8_AltVoiceOn": "0x8003316c",
+          "AkaoOp_F9_AltVoiceOff": "0x80033210",
+          "AkaoOp_FD_TimeSignature": "0x8003358c",
+          "AkaoOp_FE_MeasureNumber": "0x800335cc",
+          "AkaoOp_Null": "0x80033ab4"
+        }
+      }
+    ],
+    "src/PREVIEWS/main/fade.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800100c8",
+        "objects": [
+          [
+            0,
+            56
+          ]
+        ],
+        "symbols": {
+          ".text": "0x8001285c"
+        }
+      }
+    ],
+    "src/PREVIEWS/main/input.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800102b4",
+        "objects": [
+          [
+            0,
+            76
+          ]
+        ],
+        "symbols": {
+          ".text": "0x8001c450"
+        }
+      }
+    ],
+    "src/PREVIEWS/main/menudraw.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010360",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            28
+          ]
+        ],
+        "symbols": {
+          ".text": "0x80026a04"
+        }
+      }
+    ],
+    "src/PREVIEWS/main/yamada.c": [
+      {
+        "section": ".data",
+        "address": "0x80048c64",
+        "objects": [
+          [
+            8,
+            80
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/brom/brom.c": [
+      {
+        "section": ".data",
+        "address": "0x800a06b4",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/ending/ending.c": [
+      {
+        "section": ".data",
+        "address": "0x800a4274",
+        "objects": [
+          [
+            8696,
+            4
+          ],
+          [
+            8700,
+            4
+          ],
+          [
+            8728,
+            4
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800a429c",
+        "objects": [
+          [
+            8732,
+            112
+          ]
+        ],
+        "symbols": {
+          "EndingOpAddStaffRollLine": "0x800a157c",
+          "EndingOpAkaoCommand": "0x800a2748",
+          "EndingOpEnd": "0x800a269c",
+          "EndingOpFadeSprite": "0x800a1074",
+          "EndingOpHalt": "0x800a22ac",
+          "EndingOpHideSprite": "0x800a26ac",
+          "EndingOpJumpBack": "0x800a263c",
+          "EndingOpLoadFile": "0x800a22b4",
+          "EndingOpLoadFileLzsAsync": "0x800a2310",
+          "EndingOpLoadTim": "0x800a2390",
+          "EndingOpLoadTimLzs": "0x800a23dc",
+          "EndingOpMoveSprite": "0x800a1aac",
+          "EndingOpPlayMovie": "0x800a2454",
+          "EndingOpPlayMusic": "0x800a26f0",
+          "EndingOpSetDispMask": "0x800a2558",
+          "EndingOpSetLoopingSprite": "0x800a0f70",
+          "EndingOpSetResolution": "0x800a24c0",
+          "EndingOpSetSprite": "0x800a1884",
+          "EndingOpSetVSyncMode": "0x800a266c",
+          "EndingOpStartFixedSprites": "0x800a0e80",
+          "EndingOpStartMovingSprites": "0x800a1764",
+          "EndingOpStartStaffRoll": "0x800a1358",
+          "EndingOpStopSpriteTask": "0x800a2610",
+          "EndingOpWaitCdIdle": "0x800a236c",
+          "EndingOpWaitCdIdle2": "0x800a249c",
+          "EndingOpWaitCdState8": "0x800a27c0",
+          "EndingOpWaitFrames": "0x800a2594",
+          "EndingOpWaitMovieFrame": "0x800a27e8"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/field/field_debug.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a12a8",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            16,
+            8
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            32,
+            8
+          ],
+          [
+            40,
+            12
+          ],
+          [
+            52,
+            12
+          ],
+          [
+            64,
+            128
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800d7d6c"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/field/field_entity.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a00a4",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            32,
+            24
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a5fb4"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800defa0",
+        "objects": [
+          [
+            0,
+            260
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/field/field_event.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a013c",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            28
+          ],
+          [
+            36,
+            8
+          ],
+          [
+            44,
+            8
+          ],
+          [
+            52,
+            8
+          ],
+          [
+            60,
+            8
+          ],
+          [
+            68,
+            12
+          ],
+          [
+            80,
+            12
+          ],
+          [
+            92,
+            12
+          ],
+          [
+            104,
+            8
+          ],
+          [
+            112,
+            16
+          ],
+          [
+            128,
+            24
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800ba534"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800e0220",
+        "objects": [
+          [
+            0,
+            32
+          ],
+          [
+            32,
+            1024
+          ],
+          [
+            1056,
+            8
+          ]
+        ],
+        "symbols": {
+          "OpcodeFunc2byte": "0x800c0fd8",
+          "OpcodeFuncAdpal": "0x800ce214",
+          "OpcodeFuncAdpal2": "0x800ce480",
+          "OpcodeFuncAkao": "0x800c46d0",
+          "OpcodeFuncAkao2": "0x800c4804",
+          "OpcodeFuncAnd": "0x800cb7c0",
+          "OpcodeFuncAnd2": "0x800cb858",
+          "OpcodeFuncAnimEx": "0x800c5e80",
+          "OpcodeFuncAnimb": "0x800c684c",
+          "OpcodeFuncAnime": "0x800c5ce8",
+          "OpcodeFuncAnimw": "0x800c6748",
+          "OpcodeFuncAsk": "0x800cb0b8",
+          "OpcodeFuncAsped": "0x800ca074",
+          "OpcodeFuncAxyzi": "0x800ca5d4",
+          "OpcodeFuncBack": "0x800c3ea0",
+          "OpcodeFuncBad": "0x800c0b54",
+          "OpcodeFuncBatle": "0x800c45ac",
+          "OpcodeFuncBgclr": "0x800ccbbc",
+          "OpcodeFuncBgdph": "0x800d28a8",
+          "OpcodeFuncBgmovie": "0x800c50ec",
+          "OpcodeFuncBgoff": "0x800ccb10",
+          "OpcodeFuncBgon": "0x800cca68",
+          "OpcodeFuncBgrol": "0x800ccc3c",
+          "OpcodeFuncBgrol2": "0x800cccc8",
+          "OpcodeFuncBgscr": "0x800d2794",
+          "OpcodeFuncBitof": "0x800c1714",
+          "OpcodeFuncBiton": "0x800c1674",
+          "OpcodeFuncBitxr": "0x800c17b8",
+          "OpcodeFuncBlink": "0x800d4420",
+          "OpcodeFuncBmusc": "0x800c4ce8",
+          "OpcodeFuncBtlmd": "0x800d4160",
+          "OpcodeFuncBtlon": "0x800c5414",
+          "OpcodeFuncBtltb": "0x800d4378",
+          "OpcodeFuncBtmd2": "0x800d4214",
+          "OpcodeFuncBtrlt": "0x800d4300",
+          "OpcodeFuncCanim": "0x800c5ff4",
+          "OpcodeFuncCanmEx": "0x800c63cc",
+          "OpcodeFuncCc": "0x800c5668",
+          "OpcodeFuncCcanm": "0x800c5a2c",
+          "OpcodeFuncChar": "0x800c5740",
+          "OpcodeFuncChgld": "0x800d3ca8",
+          "OpcodeFuncChmph": "0x800d3d40",
+          "OpcodeFuncChmst": "0x800d3dcc",
+          "OpcodeFuncCkitm": "0x800d2098",
+          "OpcodeFuncCmove": "0x800c6fd8",
+          "OpcodeFuncCmtra": "0x800d2b60",
+          "OpcodeFuncCmusc": "0x800c4ae8",
+          "OpcodeFuncCos": "0x800d3330",
+          "OpcodeFuncCppal": "0x800cdc28",
+          "OpcodeFuncCppal2": "0x800cdd40",
+          "OpcodeFuncDec": "0x800cc70c",
+          "OpcodeFuncDec2": "0x800cc824",
+          "OpcodeFuncDec2Ex": "0x800cc8a8",
+          "OpcodeFuncDecEx": "0x800cc78c",
+          "OpcodeFuncDfanm": "0x800c5898",
+          "OpcodeFuncDir": "0x800c9a20",
+          "OpcodeFuncDira": "0x800c814c",
+          "OpcodeFuncDiv": "0x800cc1d4",
+          "OpcodeFuncDiv2": "0x800cc284",
+          "OpcodeFuncDlitm": "0x800d1fdc",
+          "OpcodeFuncDmtra": "0x800d2a70",
+          "OpcodeFuncDskcg": "0x800c523c",
+          "OpcodeFuncFade": "0x800d1654",
+          "OpcodeFuncFadew": "0x800d195c",
+          "OpcodeFuncFcfix": "0x800c728c",
+          "OpcodeFuncFmove": "0x800c6d64",
+          "OpcodeFuncFmusc": "0x800c4de8",
+          "OpcodeFuncGetai": "0x800ca394",
+          "OpcodeFuncGetaxy": "0x800ca490",
+          "OpcodeFuncGetpc": "0x800d2f3c",
+          "OpcodeFuncGetx": "0x800c1214",
+          "OpcodeFuncGmovr": "0x800c560c",
+          "OpcodeFuncGoldMinus": "0x800d3c18",
+          "OpcodeFuncGoldPlus": "0x800d3b88",
+          "OpcodeFuncGptye": "0x800cf2bc",
+          "OpcodeFuncGtdir": "0x800ca158",
+          "OpcodeFuncGwcol": "0x800d1b94",
+          "OpcodeFuncHbyte": "0x800c0f58",
+          "OpcodeFuncHmpmx": "0x800d368c",
+          "OpcodeFuncHpMinus": "0x800d3a70",
+          "OpcodeFuncHpPlus": "0x800d3958",
+          "OpcodeFuncIdlck": "0x800d1a80",
+          "OpcodeFuncIf": "0x800c1de4",
+          "OpcodeFuncIf2": "0x800c228c",
+          "OpcodeFuncIf2u": "0x800c2754",
+          "OpcodeFuncInc": "0x800cc4d8",
+          "OpcodeFuncInc2": "0x800cc5ec",
+          "OpcodeFuncInc2Ex": "0x800cc670",
+          "OpcodeFuncIncEx": "0x800cc558",
+          "OpcodeFuncJoin": "0x800cfe78",
+          "OpcodeFuncJump": "0x800c7354",
+          "OpcodeFuncKawai": "0x800d44e8",
+          "OpcodeFuncKawiw": "0x800d4780",
+          "OpcodeFuncKeyEx": "0x800c2bfc",
+          "OpcodeFuncKeyof": "0x800c2d54",
+          "OpcodeFuncKeyon": "0x800c2ca8",
+          "OpcodeFuncLader": "0x800c75f0",
+          "OpcodeFuncLback": "0x800c3f1c",
+          "OpcodeFuncLbyte": "0x800c0edc",
+          "OpcodeFuncLdpal": "0x800cda24",
+          "OpcodeFuncLdpls": "0x800cdb0c",
+          "OpcodeFuncLif": "0x800c1eec",
+          "OpcodeFuncLif2": "0x800c2394",
+          "OpcodeFuncLif2u": "0x800c285c",
+          "OpcodeFuncLine": "0x800c1858",
+          "OpcodeFuncLinon": "0x800c1bf4",
+          "OpcodeFuncLskip": "0x800c401c",
+          "OpcodeFuncLstmp": "0x800d1d3c",
+          "OpcodeFuncMembq": "0x800cf874",
+          "OpcodeFuncMenu": "0x800d2c60",
+          "OpcodeFuncMenu2": "0x800d2e94",
+          "OpcodeFuncMes": "0x800caf60",
+          "OpcodeFuncMgame": "0x800c43c4",
+          "OpcodeFuncMhmmx": "0x800d3548",
+          "OpcodeFuncMins2": "0x800cbf40",
+          "OpcodeFuncMinsEx": "0x800cbe94",
+          "OpcodeFuncMinus": "0x800cbdfc",
+          "OpcodeFuncMjump": "0x800c40a4",
+          "OpcodeFuncMmbPlusMinus": "0x800cf9b8",
+          "OpcodeFuncMmblk": "0x800cfaf0",
+          "OpcodeFuncMmbuk": "0x800cfb84",
+          "OpcodeFuncMns2Ex": "0x800cbfdc",
+          "OpcodeFuncMova": "0x800c7ce8",
+          "OpcodeFuncMove": "0x800c6924",
+          "OpcodeFuncMovie": "0x800cce94",
+          "OpcodeFuncMpMinus": "0x800d3840",
+          "OpcodeFuncMpPlus": "0x800d3728",
+          "OpcodeFuncMpara": "0x800d3004",
+          "OpcodeFuncMpdsp": "0x800c54bc",
+          "OpcodeFuncMpjpo": "0x800cd0c4",
+          "OpcodeFuncMpnam": "0x800cb01c",
+          "OpcodeFuncMppal": "0x800ce6f4",
+          "OpcodeFuncMppal2": "0x800ce904",
+          "OpcodeFuncMpra2": "0x800d3124",
+          "OpcodeFuncMsped": "0x800c9f78",
+          "OpcodeFuncMul": "0x800cc098",
+          "OpcodeFuncMul2": "0x800cc134",
+          "OpcodeFuncMulck": "0x800c506c",
+          "OpcodeFuncMusic": "0x800c49ec",
+          "OpcodeFuncMusvm": "0x800c4a94",
+          "OpcodeFuncMusvt": "0x800c4a40",
+          "OpcodeFuncMvcam": "0x800c5564",
+          "OpcodeFuncMvief": "0x800ccfe8",
+          "OpcodeFuncNfade": "0x800d184c",
+          "OpcodeFuncOfst": "0x800c8b98",
+          "OpcodeFuncOfstw": "0x800c8f64",
+          "OpcodeFuncOr": "0x800cb8f4",
+          "OpcodeFuncOr2": "0x800cb98c",
+          "OpcodeFuncPc": "0x800ceb94",
+          "OpcodeFuncPdira": "0x800c81c0",
+          "OpcodeFuncPgtdr": "0x800ca254",
+          "OpcodeFuncPls2Ex": "0x800cbd40",
+          "OpcodeFuncPlus": "0x800cbb5c",
+          "OpcodeFuncPlus2": "0x800cbca4",
+          "OpcodeFuncPlusEx": "0x800cbbf4",
+          "OpcodeFuncPmjmp": "0x800c42b0",
+          "OpcodeFuncPmjmp2": "0x800c4350",
+          "OpcodeFuncPmova": "0x800c7c3c",
+          "OpcodeFuncPmvie": "0x800ccd54",
+          "OpcodeFuncPreq": "0x800c30fc",
+          "OpcodeFuncPrqew": "0x800c32cc",
+          "OpcodeFuncPrqsw": "0x800c31e4",
+          "OpcodeFuncPrtye": "0x800cf140",
+          "OpcodeFuncPrtym": "0x800cf028",
+          "OpcodeFuncPrtyp": "0x800cee44",
+          "OpcodeFuncPrtyq": "0x800cf718",
+          "OpcodeFuncPtura": "0x800c8588",
+          "OpcodeFuncPxyzi": "0x800ca77c",
+          "OpcodeFuncRandm": "0x800cc944",
+          "OpcodeFuncRdmsd": "0x800cc9ec",
+          "OpcodeFuncRema2": "0x800cc404",
+          "OpcodeFuncRemai": "0x800cc358",
+          "OpcodeFuncReq": "0x800c2f7c",
+          "OpcodeFuncReqew": "0x800c307c",
+          "OpcodeFuncReqsw": "0x800c2ffc",
+          "OpcodeFuncRet": "0x800c3a20",
+          "OpcodeFuncRetto": "0x800c3c34",
+          "OpcodeFuncRtpal": "0x800cde8c",
+          "OpcodeFuncRtpal2": "0x800ce054",
+          "OpcodeFuncScr2d": "0x800cd16c",
+          "OpcodeFuncScr2dc": "0x800cd5f0",
+          "OpcodeFuncScr2dl": "0x800cd6b0",
+          "OpcodeFuncScrcc": "0x800cd554",
+          "OpcodeFuncScrla": "0x800cd2e8",
+          "OpcodeFuncScrlc": "0x800cd214",
+          "OpcodeFuncScrlo": "0x800c5194",
+          "OpcodeFuncScrlp": "0x800cd3f0",
+          "OpcodeFuncScrlw": "0x800cd770",
+          "OpcodeFuncSe": "0x800c493c",
+          "OpcodeFuncSet": "0x800c0de0",
+          "OpcodeFuncSet2": "0x800c0e5c",
+          "OpcodeFuncSetx": "0x800c107c",
+          "OpcodeFuncShake": "0x800d1db8",
+          "OpcodeFuncSin": "0x800d3264",
+          "OpcodeFuncSkip": "0x800c3fa0",
+          "OpcodeFuncSldr2": "0x800c9c84",
+          "OpcodeFuncSlidr": "0x800c9b88",
+          "OpcodeFuncSline": "0x800c1ab4",
+          "OpcodeFuncSlip": "0x800c1d24",
+          "OpcodeFuncSmtra": "0x800d298c",
+          "OpcodeFuncSolid": "0x800cfc1c",
+          "OpcodeFuncSpcal": "0x800d2164",
+          "OpcodeFuncSplit": "0x800d0180",
+          "OpcodeFuncSptye": "0x800cf200",
+          "OpcodeFuncSrchx": "0x800c13b0",
+          "OpcodeFuncStitm": "0x800d1f20",
+          "OpcodeFuncStpal": "0x800cd834",
+          "OpcodeFuncStpls": "0x800cd91c",
+          "OpcodeFuncSttim": "0x800d3e64",
+          "OpcodeFuncSwcol": "0x800d1c68",
+          "OpcodeFuncTalkr": "0x800c9d80",
+          "OpcodeFuncTlkon": "0x800caa24",
+          "OpcodeFuncTlkr2": "0x800c9e7c",
+          "OpcodeFuncTura": "0x800c8514",
+          "OpcodeFuncTurn": "0x800c91d8",
+          "OpcodeFuncTurnr": "0x800c955c",
+          "OpcodeFuncTurnw": "0x800c9080",
+          "OpcodeFuncTutor": "0x800c4ee8",
+          "OpcodeFuncUc": "0x800c532c",
+          "OpcodeFuncVisi": "0x800ca95c",
+          "OpcodeFuncVwoft": "0x800cfce4",
+          "OpcodeFuncWait": "0x800c0c18",
+          "OpcodeFuncWait1": "0x800c0be8",
+          "OpcodeFuncWclsEx": "0x800cb1cc",
+          "OpcodeFuncWclse": "0x800cb660",
+          "OpcodeFuncWmode": "0x800cb718",
+          "OpcodeFuncWmove": "0x800cb4f8",
+          "OpcodeFuncWnumb": "0x800d4038",
+          "OpcodeFuncWrest": "0x800cb5c0",
+          "OpcodeFuncWrow": "0x800cb450",
+          "OpcodeFuncWsize": "0x800cb354",
+          "OpcodeFuncWsizw": "0x800cb28c",
+          "OpcodeFuncWspcl": "0x800d3f30",
+          "OpcodeFuncXor": "0x800cba28",
+          "OpcodeFuncXor2": "0x800cbac0",
+          "OpcodeFuncXyi": "0x800cadfc",
+          "OpcodeFuncXyz": "0x800cac98",
+          "OpcodeFuncXyzi": "0x800caaec"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/field/field_kawai_char_model.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0104",
+        "objects": [
+          [
+            0,
+            56
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800afde4"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800df0f4",
+        "objects": [
+          [
+            0,
+            56
+          ],
+          [
+            56,
+            1
+          ],
+          [
+            57,
+            1
+          ],
+          [
+            58,
+            2
+          ],
+          [
+            60,
+            4
+          ],
+          [
+            64,
+            4
+          ],
+          [
+            68,
+            1024
+          ],
+          [
+            1092,
+            1920
+          ],
+          [
+            3012,
+            4
+          ],
+          [
+            3016,
+            240
+          ],
+          [
+            3256,
+            104
+          ],
+          [
+            3360,
+            1024
+          ],
+          [
+            4384,
+            4
+          ],
+          [
+            4388,
+            4
+          ],
+          [
+            4392,
+            4
+          ]
+        ],
+        "symbols": {
+          "KawaiAnimatedPointLight": "0x800b9b0c",
+          "KawaiApplyBoneTransform": "0x800b6b4c",
+          "KawaiColorFadeBelowLvl": "0x800b4eac",
+          "KawaiDirectionalColorGradient": "0x800b86d8",
+          "KawaiFadeModelColor": "0x800b480c",
+          "KawaiLoadEyesMouthTexToVram": "0x800b1c7c",
+          "KawaiSetColorToModelPkts": "0x800b0edc",
+          "KawaiSetColorToPktsBelowLvl": "0x800b2dd4",
+          "KawaiSetCustomLightToModelPkts": "0x800b0618",
+          "KawaiSetCustomLighting": "0x800b4b04",
+          "KawaiSetLightingToModelPkts": "0x800b5260",
+          "KawaiSetModelTransparency": "0x800b2a00",
+          "KawaiSetPartAttribute": "0x800b6ae4",
+          "KawaiSetSplashToPktsBelowLvl": "0x800b62c4"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/field/field_model.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a00e0",
+        "objects": [
+          [
+            0,
+            36
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800ac35c"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/field/field_opcodes.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a01d4",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            16,
+            8
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            8
+          ],
+          [
+            44,
+            8
+          ],
+          [
+            52,
+            4
+          ],
+          [
+            56,
+            8
+          ],
+          [
+            64,
+            8
+          ],
+          [
+            72,
+            8
+          ],
+          [
+            80,
+            4
+          ],
+          [
+            84,
+            4
+          ],
+          [
+            88,
+            4
+          ],
+          [
+            92,
+            4
+          ],
+          [
+            96,
+            4
+          ],
+          [
+            100,
+            4
+          ],
+          [
+            104,
+            4
+          ],
+          [
+            108,
+            4
+          ],
+          [
+            112,
+            4
+          ],
+          [
+            116,
+            4
+          ],
+          [
+            120,
+            4
+          ],
+          [
+            124,
+            4
+          ],
+          [
+            128,
+            4
+          ],
+          [
+            132,
+            4
+          ],
+          [
+            136,
+            4
+          ],
+          [
+            140,
+            4
+          ],
+          [
+            144,
+            4
+          ],
+          [
+            148,
+            4
+          ],
+          [
+            152,
+            4
+          ],
+          [
+            156,
+            4
+          ],
+          [
+            160,
+            4
+          ],
+          [
+            164,
+            4
+          ],
+          [
+            168,
+            12
+          ],
+          [
+            180,
+            4
+          ],
+          [
+            184,
+            4
+          ],
+          [
+            188,
+            12
+          ],
+          [
+            200,
+            12
+          ],
+          [
+            212,
+            12
+          ],
+          [
+            224,
+            4
+          ],
+          [
+            228,
+            4
+          ],
+          [
+            232,
+            4
+          ],
+          [
+            236,
+            4
+          ],
+          [
+            240,
+            4
+          ],
+          [
+            244,
+            4
+          ],
+          [
+            248,
+            4
+          ],
+          [
+            252,
+            4
+          ],
+          [
+            256,
+            4
+          ],
+          [
+            260,
+            4
+          ],
+          [
+            264,
+            4
+          ],
+          [
+            268,
+            4
+          ],
+          [
+            272,
+            4
+          ],
+          [
+            276,
+            4
+          ],
+          [
+            280,
+            4
+          ],
+          [
+            284,
+            4
+          ],
+          [
+            288,
+            4
+          ],
+          [
+            292,
+            4
+          ],
+          [
+            296,
+            4
+          ],
+          [
+            300,
+            8
+          ],
+          [
+            308,
+            8
+          ],
+          [
+            316,
+            8
+          ],
+          [
+            324,
+            8
+          ],
+          [
+            332,
+            12
+          ],
+          [
+            344,
+            16
+          ],
+          [
+            360,
+            24
+          ],
+          [
+            384,
+            64
+          ],
+          [
+            448,
+            8
+          ],
+          [
+            456,
+            8
+          ],
+          [
+            464,
+            8
+          ],
+          [
+            472,
+            16
+          ],
+          [
+            488,
+            24
+          ],
+          [
+            512,
+            64
+          ],
+          [
+            576,
+            24
+          ],
+          [
+            600,
+            64
+          ],
+          [
+            664,
+            24
+          ],
+          [
+            688,
+            60
+          ],
+          [
+            748,
+            4
+          ],
+          [
+            752,
+            16
+          ],
+          [
+            768,
+            8
+          ],
+          [
+            776,
+            12
+          ],
+          [
+            788,
+            12
+          ],
+          [
+            800,
+            8
+          ],
+          [
+            808,
+            4
+          ],
+          [
+            812,
+            8
+          ],
+          [
+            820,
+            8
+          ],
+          [
+            828,
+            8
+          ],
+          [
+            836,
+            8
+          ],
+          [
+            844,
+            12
+          ],
+          [
+            856,
+            60
+          ],
+          [
+            916,
+            12
+          ],
+          [
+            928,
+            60
+          ],
+          [
+            988,
+            12
+          ],
+          [
+            1000,
+            60
+          ],
+          [
+            1060,
+            8
+          ],
+          [
+            1068,
+            8
+          ],
+          [
+            1076,
+            8
+          ],
+          [
+            1084,
+            8
+          ],
+          [
+            1092,
+            16
+          ],
+          [
+            1108,
+            8
+          ],
+          [
+            1116,
+            8
+          ],
+          [
+            1124,
+            8
+          ],
+          [
+            1132,
+            4
+          ],
+          [
+            1136,
+            8
+          ],
+          [
+            1144,
+            12
+          ],
+          [
+            1156,
+            4
+          ],
+          [
+            1160,
+            12
+          ],
+          [
+            1172,
+            12
+          ],
+          [
+            1184,
+            16
+          ],
+          [
+            1200,
+            44
+          ],
+          [
+            1244,
+            4
+          ],
+          [
+            1248,
+            12
+          ],
+          [
+            1260,
+            12
+          ],
+          [
+            1272,
+            8
+          ],
+          [
+            1280,
+            12
+          ],
+          [
+            1292,
+            12
+          ],
+          [
+            1304,
+            48
+          ],
+          [
+            1352,
+            44
+          ],
+          [
+            1396,
+            8
+          ],
+          [
+            1404,
+            8
+          ],
+          [
+            1412,
+            8
+          ],
+          [
+            1420,
+            12
+          ],
+          [
+            1432,
+            12
+          ],
+          [
+            1444,
+            12
+          ],
+          [
+            1456,
+            12
+          ],
+          [
+            1468,
+            4
+          ],
+          [
+            1472,
+            8
+          ],
+          [
+            1480,
+            8
+          ],
+          [
+            1488,
+            8
+          ],
+          [
+            1496,
+            8
+          ],
+          [
+            1504,
+            8
+          ],
+          [
+            1512,
+            12
+          ],
+          [
+            1524,
+            4
+          ],
+          [
+            1528,
+            12
+          ],
+          [
+            1540,
+            12
+          ],
+          [
+            1552,
+            8
+          ],
+          [
+            1560,
+            12
+          ],
+          [
+            1572,
+            8
+          ],
+          [
+            1580,
+            12
+          ],
+          [
+            1592,
+            4
+          ],
+          [
+            1596,
+            8
+          ],
+          [
+            1604,
+            8
+          ],
+          [
+            1612,
+            8
+          ],
+          [
+            1620,
+            8
+          ],
+          [
+            1628,
+            8
+          ],
+          [
+            1636,
+            8
+          ],
+          [
+            1644,
+            8
+          ],
+          [
+            1652,
+            12
+          ],
+          [
+            1664,
+            8
+          ],
+          [
+            1672,
+            8
+          ],
+          [
+            1680,
+            8
+          ],
+          [
+            1688,
+            8
+          ],
+          [
+            1696,
+            8
+          ],
+          [
+            1704,
+            4
+          ],
+          [
+            1708,
+            8
+          ],
+          [
+            1716,
+            8
+          ],
+          [
+            1724,
+            8
+          ],
+          [
+            1732,
+            8
+          ],
+          [
+            1740,
+            8
+          ],
+          [
+            1748,
+            8
+          ],
+          [
+            1756,
+            8
+          ],
+          [
+            1764,
+            8
+          ],
+          [
+            1772,
+            8
+          ],
+          [
+            1780,
+            8
+          ],
+          [
+            1788,
+            12
+          ],
+          [
+            1800,
+            8
+          ],
+          [
+            1808,
+            8
+          ],
+          [
+            1816,
+            8
+          ],
+          [
+            1824,
+            8
+          ],
+          [
+            1832,
+            4
+          ],
+          [
+            1836,
+            8
+          ],
+          [
+            1844,
+            8
+          ],
+          [
+            1852,
+            8
+          ],
+          [
+            1860,
+            8
+          ],
+          [
+            1868,
+            4
+          ],
+          [
+            1872,
+            8
+          ],
+          [
+            1880,
+            8
+          ],
+          [
+            1888,
+            8
+          ],
+          [
+            1896,
+            8
+          ],
+          [
+            1904,
+            8
+          ],
+          [
+            1912,
+            8
+          ],
+          [
+            1920,
+            8
+          ],
+          [
+            1928,
+            8
+          ],
+          [
+            1936,
+            8
+          ],
+          [
+            1944,
+            8
+          ],
+          [
+            1952,
+            8
+          ],
+          [
+            1960,
+            8
+          ],
+          [
+            1968,
+            8
+          ],
+          [
+            1976,
+            8
+          ],
+          [
+            1984,
+            8
+          ],
+          [
+            1992,
+            8
+          ],
+          [
+            2000,
+            8
+          ],
+          [
+            2008,
+            8
+          ],
+          [
+            2016,
+            8
+          ],
+          [
+            2024,
+            8
+          ],
+          [
+            2032,
+            8
+          ],
+          [
+            2040,
+            8
+          ],
+          [
+            2048,
+            8
+          ],
+          [
+            2056,
+            8
+          ],
+          [
+            2064,
+            8
+          ],
+          [
+            2072,
+            8
+          ],
+          [
+            2080,
+            8
+          ],
+          [
+            2088,
+            8
+          ],
+          [
+            2096,
+            8
+          ],
+          [
+            2104,
+            8
+          ],
+          [
+            2112,
+            8
+          ],
+          [
+            2120,
+            8
+          ],
+          [
+            2128,
+            4
+          ],
+          [
+            2132,
+            8
+          ],
+          [
+            2140,
+            8
+          ],
+          [
+            2148,
+            8
+          ],
+          [
+            2156,
+            8
+          ],
+          [
+            2164,
+            8
+          ],
+          [
+            2172,
+            8
+          ],
+          [
+            2180,
+            8
+          ],
+          [
+            2188,
+            8
+          ],
+          [
+            2196,
+            8
+          ],
+          [
+            2204,
+            8
+          ],
+          [
+            2212,
+            8
+          ],
+          [
+            2220,
+            8
+          ],
+          [
+            2228,
+            8
+          ],
+          [
+            2236,
+            8
+          ],
+          [
+            2244,
+            8
+          ],
+          [
+            2252,
+            4
+          ],
+          [
+            2256,
+            4
+          ],
+          [
+            2260,
+            4
+          ],
+          [
+            2264,
+            8
+          ],
+          [
+            2272,
+            4
+          ],
+          [
+            2276,
+            8
+          ],
+          [
+            2284,
+            8
+          ],
+          [
+            2292,
+            8
+          ],
+          [
+            2300,
+            8
+          ],
+          [
+            2308,
+            8
+          ],
+          [
+            2316,
+            8
+          ],
+          [
+            2324,
+            8
+          ],
+          [
+            2332,
+            8
+          ],
+          [
+            2340,
+            4
+          ],
+          [
+            2344,
+            8
+          ],
+          [
+            2352,
+            4
+          ],
+          [
+            2356,
+            4
+          ],
+          [
+            2360,
+            4
+          ],
+          [
+            2364,
+            8
+          ],
+          [
+            2372,
+            8
+          ],
+          [
+            2380,
+            8
+          ],
+          [
+            2388,
+            8
+          ],
+          [
+            2396,
+            8
+          ],
+          [
+            2404,
+            8
+          ],
+          [
+            2412,
+            8
+          ],
+          [
+            2420,
+            8
+          ],
+          [
+            2428,
+            8
+          ],
+          [
+            2436,
+            4
+          ],
+          [
+            2440,
+            8
+          ],
+          [
+            2448,
+            4
+          ],
+          [
+            2452,
+            8
+          ],
+          [
+            2460,
+            8
+          ],
+          [
+            2468,
+            8
+          ],
+          [
+            2476,
+            4
+          ],
+          [
+            2480,
+            8
+          ],
+          [
+            2488,
+            8
+          ],
+          [
+            2496,
+            8
+          ],
+          [
+            2504,
+            4
+          ],
+          [
+            2508,
+            8
+          ],
+          [
+            2516,
+            8
+          ],
+          [
+            2524,
+            8
+          ],
+          [
+            2532,
+            8
+          ],
+          [
+            2540,
+            8
+          ],
+          [
+            2548,
+            8
+          ],
+          [
+            2556,
+            8
+          ],
+          [
+            2564,
+            8
+          ],
+          [
+            2572,
+            8
+          ],
+          [
+            2580,
+            8
+          ],
+          [
+            2588,
+            8
+          ],
+          [
+            2596,
+            8
+          ],
+          [
+            2604,
+            8
+          ],
+          [
+            2612,
+            8
+          ],
+          [
+            2620,
+            8
+          ],
+          [
+            2628,
+            8
+          ],
+          [
+            2636,
+            8
+          ],
+          [
+            2644,
+            8
+          ],
+          [
+            2652,
+            8
+          ],
+          [
+            2660,
+            8
+          ],
+          [
+            2668,
+            8
+          ],
+          [
+            2676,
+            8
+          ],
+          [
+            2684,
+            8
+          ],
+          [
+            2692,
+            8
+          ],
+          [
+            2700,
+            8
+          ],
+          [
+            2708,
+            8
+          ],
+          [
+            2716,
+            8
+          ],
+          [
+            2724,
+            8
+          ],
+          [
+            2732,
+            8
+          ],
+          [
+            2740,
+            4
+          ],
+          [
+            2744,
+            8
+          ],
+          [
+            2752,
+            8
+          ],
+          [
+            2760,
+            8
+          ],
+          [
+            2768,
+            8
+          ],
+          [
+            2776,
+            8
+          ],
+          [
+            2784,
+            8
+          ],
+          [
+            2792,
+            8
+          ],
+          [
+            2800,
+            8
+          ],
+          [
+            2808,
+            12
+          ],
+          [
+            2820,
+            12
+          ],
+          [
+            2832,
+            8
+          ],
+          [
+            2840,
+            12
+          ],
+          [
+            2852,
+            12
+          ],
+          [
+            2864,
+            8
+          ],
+          [
+            2872,
+            8
+          ],
+          [
+            2880,
+            8
+          ],
+          [
+            2888,
+            8
+          ],
+          [
+            2896,
+            8
+          ],
+          [
+            2904,
+            8
+          ],
+          [
+            2912,
+            8
+          ],
+          [
+            2920,
+            12
+          ],
+          [
+            2932,
+            12
+          ],
+          [
+            2944,
+            12
+          ],
+          [
+            2956,
+            12
+          ],
+          [
+            2968,
+            12
+          ],
+          [
+            2980,
+            12
+          ],
+          [
+            2992,
+            12
+          ],
+          [
+            3004,
+            12
+          ],
+          [
+            3016,
+            12
+          ],
+          [
+            3028,
+            12
+          ],
+          [
+            3040,
+            44
+          ],
+          [
+            3084,
+            8
+          ],
+          [
+            3092,
+            12
+          ],
+          [
+            3104,
+            44
+          ],
+          [
+            3148,
+            8
+          ],
+          [
+            3156,
+            8
+          ],
+          [
+            3164,
+            8
+          ],
+          [
+            3172,
+            8
+          ],
+          [
+            3180,
+            8
+          ],
+          [
+            3188,
+            8
+          ],
+          [
+            3196,
+            8
+          ],
+          [
+            3204,
+            8
+          ],
+          [
+            3212,
+            8
+          ],
+          [
+            3220,
+            8
+          ],
+          [
+            3228,
+            8
+          ],
+          [
+            3236,
+            8
+          ],
+          [
+            3244,
+            8
+          ],
+          [
+            3252,
+            8
+          ],
+          [
+            3260,
+            8
+          ],
+          [
+            3268,
+            8
+          ],
+          [
+            3276,
+            8
+          ],
+          [
+            3284,
+            8
+          ],
+          [
+            3292,
+            8
+          ],
+          [
+            3300,
+            8
+          ],
+          [
+            3308,
+            8
+          ],
+          [
+            3316,
+            8
+          ],
+          [
+            3324,
+            8
+          ],
+          [
+            3332,
+            12
+          ],
+          [
+            3344,
+            44
+          ],
+          [
+            3388,
+            8
+          ],
+          [
+            3396,
+            8
+          ],
+          [
+            3404,
+            8
+          ],
+          [
+            3412,
+            8
+          ],
+          [
+            3420,
+            8
+          ],
+          [
+            3428,
+            8
+          ],
+          [
+            3436,
+            8
+          ],
+          [
+            3444,
+            8
+          ],
+          [
+            3452,
+            8
+          ],
+          [
+            3460,
+            4
+          ],
+          [
+            3464,
+            4
+          ],
+          [
+            3468,
+            8
+          ],
+          [
+            3476,
+            8
+          ],
+          [
+            3484,
+            4
+          ],
+          [
+            3488,
+            4
+          ],
+          [
+            3492,
+            4
+          ],
+          [
+            3496,
+            4
+          ],
+          [
+            3500,
+            8
+          ],
+          [
+            3508,
+            8
+          ],
+          [
+            3516,
+            8
+          ],
+          [
+            3524,
+            8
+          ],
+          [
+            3532,
+            8
+          ],
+          [
+            3540,
+            8
+          ],
+          [
+            3548,
+            8
+          ],
+          [
+            3556,
+            8
+          ],
+          [
+            3564,
+            8
+          ],
+          [
+            3572,
+            8
+          ],
+          [
+            3580,
+            8
+          ],
+          [
+            3588,
+            8
+          ],
+          [
+            3596,
+            8
+          ],
+          [
+            3604,
+            8
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800bc9fc"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800e0648",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            256
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "reference/ff7-decomp/src/field/field_bg.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0054",
+        "objects": [
+          [
+            0,
+            40
+          ],
+          [
+            40,
+            40
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a3020"
+        }
+      }
+    ],
+    "reference/ff7-decomp/src/field/field_dialog.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0ff8",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            52
+          ],
+          [
+            68,
+            16
+          ],
+          [
+            84,
+            20
+          ],
+          [
+            104,
+            64
+          ],
+          [
+            168,
+            60
+          ],
+          [
+            228,
+            16
+          ],
+          [
+            244,
+            12
+          ],
+          [
+            256,
+            8
+          ],
+          [
+            264,
+            8
+          ],
+          [
+            272,
+            8
+          ],
+          [
+            280,
+            128
+          ],
+          [
+            408,
+            96
+          ],
+          [
+            504,
+            64
+          ],
+          [
+            568,
+            120
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800d4838"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800e0750",
+        "objects": [
+          [
+            0,
+            16
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "reference/ff7-decomp/src/field/field_loop.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0024",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            16,
+            8
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            32,
+            8
+          ],
+          [
+            40,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "reference/ff7-decomp/src/field/field_main.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0000",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            28
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a1368"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800def98",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "reference/ff7-decomp/src/main/110B8.c": [
+      {
+        "section": ".data",
+        "address": "0x80048be4",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            4
+          ],
+          [
+            40,
+            4
+          ],
+          [
+            48,
+            4
+          ],
+          [
+            56,
+            4
+          ],
+          [
+            64,
+            4
+          ],
+          [
+            72,
+            4
+          ],
+          [
+            96,
+            4
+          ],
+          [
+            104,
+            4
+          ],
+          [
+            112,
+            4
+          ],
+          [
+            120,
+            4
+          ],
+          [
+            128,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "reference/ff7-decomp/src/main/swirl.c": [
+      {
+        "section": ".data",
+        "address": "0x80062cb8",
+        "objects": [
+          [
+            0,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "reference/ff7-decomp/src/world/world.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0198",
+        "objects": [
+          [
+            40,
+            24
+          ],
+          [
+            200,
+            8
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a23e8"
+        }
+      },
+      {
+        "section": ".rodata",
+        "address": "0x800a0198",
+        "objects": [
+          [
+            96,
+            104
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a3b54"
+        }
+      },
+      {
+        "section": ".rodata",
+        "address": "0x800a0198",
+        "objects": [
+          [
+            208,
+            88
+          ]
+        ],
+        "symbols": {
+          ".text": "0x800a483c"
+        }
+      }
+    ],
+    "reference/ff7-decomp/src/brom/brom.c": [
+      {
+        "section": ".data",
+        "address": "0x800a06b4",
+        "objects": [
+          [
+            16,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "reference/ff7-decomp/src/ending/ending.c": [
+      {
+        "section": ".data",
+        "address": "0x800a3a10",
+        "objects": [
+          [
+            10880,
+            24
+          ],
+          [
+            10904,
+            4
+          ],
+          [
+            10908,
+            4
+          ],
+          [
+            10912,
+            4
+          ],
+          [
+            10916,
+            4
+          ],
+          [
+            11040,
+            8
+          ],
+          [
+            11048,
+            32
+          ],
+          [
+            11080,
+            24
+          ],
+          [
+            11104,
+            80
+          ],
+          [
+            11184,
+            4
+          ],
+          [
+            11188,
+            4
+          ],
+          [
+            11192,
+            24
+          ],
+          [
+            11216,
+            32
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/field/field_files.c": [
+      {
+        "section": ".data",
+        "address": "0x800da5b8",
+        "objects": [
+          [
+            0,
+            18912
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/world/world_files.c": [
+      {
+        "section": ".data",
+        "address": "0x800c73a8",
+        "objects": [
+          [
+            0,
+            104
+          ],
+          [
+            104,
+            88
+          ],
+          [
+            192,
+            32
+          ],
+          [
+            224,
+            32
+          ],
+          [
+            256,
+            32
+          ],
+          [
+            288,
+            32
+          ],
+          [
+            320,
+            8
           ]
         ],
         "symbols": {}

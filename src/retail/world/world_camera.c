@@ -6,14 +6,12 @@
 #define TILT_STEP 5
 #define TILT_MAX 350
 
-extern s32 g_WorldTiltInput; // set again in every frame
 extern s32 g_WorldTiltOn;
 extern s32 g_WorldTiltMoving;
 extern s32 g_WorldTiltWasOn;
 extern s32 g_WorldTiltAverage;
 extern s32 g_WorldTiltDelay;
 extern s32 g_WorldTiltFrames;
-extern s32 g_WorldCameraTilt;
 
 // Tilts the camera when the input has been on for a while, and back when it is off
 void WorldCameraUpdateTilt(void) {

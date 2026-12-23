@@ -47,6 +47,11 @@ src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
 src/PREVIEWS/overlays/dschange/dschange.c
 src/PREVIEWS/overlays/ending/ending.c
 src/PREVIEWS/overlays/eqipmenu/eqipmenu.c
+src/retail/field/field_dialog.c
+src/retail/field/field_event.c
+src/retail/field/field_loop.c
+src/retail/field/field_main.c
+src/retail/field/field_opcodes.c
 src/PREVIEWS/overlays/field/field_battle.c
 src/PREVIEWS/overlays/field/field_bg.c
 src/PREVIEWS/overlays/field/field_camera.c
@@ -386,6 +391,13 @@ src/retail/world/world_model.c
 src/retail/world/world_actor_draw.c
 src/retail/world/world_script.c
 src/retail/world/world_buttons.c
+src/retail/world/world_main.c
+src/retail/world/world_data.c
+src/retail/world/world_savemap.c
+src/retail/world/world_stream.c
+src/retail/world/world_script_values.c
+src/retail/world/world_enter.c
+src/retail/world/world_dialog.c
 src/retail/world/world_load.c
 src/retail/world/world_ui_map.c
 reference/ff7-decomp/src/world/world.c

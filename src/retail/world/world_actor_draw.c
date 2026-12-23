@@ -8,9 +8,7 @@ extern s16 g_WorldPlayerTurn;
 extern s16 g_WorldPlayerRoll;
 extern s32 g_WorldBuggyPitch;
 extern s32 g_WorldBuggyRoll;
-extern s32 g_WorldGroundHeight;
 
-FieldModel* WmGetModelDataByModelId(s32 model);
 s32 WmGetBuggyMoveAnimationId(u8* frame);
 s32 WmGetHorizonCurveDrop(s32 x, s32 z);
 void WorldGetGroundNormal(VECTOR* normal);
