@@ -13,8 +13,6 @@ enum { GROUND_SINK, GROUND_GLOW, GROUND_BEND, GROUND_SPIRITS, GROUND_RISE, GROUN
 
 extern SatanEffect g_BattleEffectSlots[];
 extern SatanEffect g_BattleDetachedSlots[];
-extern s16 g_BattleSennkokuCandidateMask;
-extern s16 g_BattleSennkokuTargetMask;
 extern SVECTOR g_MagicModelPos[NUM_BATTLE_ACTOR];
 extern u8 g_MagicModelFlags[NUM_BATTLE_ACTOR];
 extern SVECTOR g_MagicTerrainRest[TERRAIN_VERTICES];

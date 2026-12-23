@@ -2,8 +2,6 @@
 #include "satan_grid.h"
 
 // The two count what is looked at here, whatever their names say.
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
 
 #define CLAMP_INDEX(x, count) ((x) >= 0 ? ((x) < (count) ? (x) : (count) - 1) : 0)
 
