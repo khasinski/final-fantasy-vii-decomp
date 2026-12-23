@@ -1,21 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 scale;
-    s16 width;
-    s16 pad18[4];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
-typedef struct {
-    s32 size; // of the vertices, in bytes
-    SVECTOR vertices[1];
-} MagicVertexList;
+#include "odin1.h"
 
 #define ODIN_DISTANCE 3400
 

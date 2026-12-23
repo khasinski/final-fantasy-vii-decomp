@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cho_kyu.h"
 
-extern MagicFlashEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicCore;
 extern ModelRenderDesc g_MagicLayer;
 extern SVECTOR g_MagicLayerRotation;
@@ -14,7 +14,7 @@ void MagicDrawBall(void) {
     MATRIX matrix;
     MATRIX view;
     s32 scale;
-    MagicFlashEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     scale = (s16)(rsin(effect->frame * 51) * 2048 >> 16) * 128 + 0x1000;
     BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0);

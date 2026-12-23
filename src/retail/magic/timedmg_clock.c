@@ -1,16 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} TimeDmgClockEffect;
-
-extern TimeDmgClockEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 
 void MagicDrawClockHands(void) {
-    TimeDmgClockEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     SVECTOR* rot = (SVECTOR*)0x1F800020;
     s32 frame = effect->frame;

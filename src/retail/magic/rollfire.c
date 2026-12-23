@@ -17,12 +17,6 @@ typedef struct {
 } MagicFlameParticle;
 
 typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[14];
-} MagicRollEffect;
-
-typedef struct {
     SVECTOR pos;
     SVECTOR direction;
     VECTOR result;
@@ -30,7 +24,7 @@ typedef struct {
     s32 flag;
 } MagicRollScratch;
 
-extern MagicRollEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicFlame;
 extern SVECTOR* g_MagicFlamePos;
 extern SVECTOR g_MagicNozzles[4];
@@ -62,7 +56,7 @@ void MagicDrawParticle(MagicFlameParticle* particle) {
 }
 
 void MagicDrawParticles(void) {
-    MagicRollEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 count = 0;
     s32 i;
 
@@ -126,7 +120,7 @@ void MagicSpawnFlames(SVECTOR* pos, SVECTOR* direction, s32 frame, s32 count) {
 }
 
 void MagicUpdateRoll(void) {
-    MagicRollEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 i;
 
     if (g_BattlePaused) {

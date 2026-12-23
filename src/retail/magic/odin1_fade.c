@@ -1,17 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin1.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 scale;
-    s16 width;
-    s16 pad18[4];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
 extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim g_MagicSplashFrames;

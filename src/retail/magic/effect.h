@@ -16,6 +16,21 @@ extern u8 g_BattleStageHideFlags;
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
+// An entry of g_BattleEffectSlots for an effect that keeps only the two fields every effect has.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad04[14];
+} EffectSlot;
+
+// ... or these two and a place.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 pad0C[10];
+} EffectPosSlot;
+
 // Flags of RotTransPers and its like: a depth is out of range, the point is behind or too close to the camera.
 #define GTE_CLIP_FLAGS 0x60000
 

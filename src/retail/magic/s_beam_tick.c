@@ -1,17 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} SBeamTickEffect;
-
-extern SBeamTickEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 
 void MagicUpdateSBeam(void) {
-    SBeamTickEffect* effect = CURRENT_EFFECT;
-    SBeamTickEffect* child;
+    EffectSlot* effect = CURRENT_EFFECT;
+    EffectSlot* child;
 
     if (!g_BattlePaused) {
         if (effect->frame == 18) {
