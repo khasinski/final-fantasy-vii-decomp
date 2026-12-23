@@ -41,7 +41,7 @@ cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_r
 conf geometry select variants_data confu confu_start
 cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray cosmo_start
 daichi dispatch_data flip_large daichi daichi_start
-daionpa dispatch flip pulse jammer_chip jammer_puff
+daionpa daionpa_wave dispatch flip jammer_chip jammer_puff pulse
 daisenp daisenp daisenp_start daisenp_wind select
 deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_draw deadsef_fall deadsef_flash deadsef_flicker deadsef_rays deadsef_sequence deadsef_split
 death dispatch_data geometry select death_ribbon death_blade death
