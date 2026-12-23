@@ -112,7 +112,7 @@ void SnowTransformToSegment(SnowTrackWork* work, s16 segment) {
     SnowEnterSegment(work, segment);
 }
 
-#define SNOW_NEAR(v) (abs((v).vx - local->vx) <= reach && abs((v).vz - local->vz) <= reach)
+#define SNOW_IS_NEAR(v) (abs((v).vx - local->vx) <= reach && abs((v).vz - local->vz) <= reach)
 #define SNOW_PACK_XZ(v) ((v)->vx << 16 | (u16)(v)->vz)
 
 static inline s32 abs(s32 value) {
@@ -130,13 +130,13 @@ s32 SnowFindSurfacePoly(SVECTOR* local, SnowTile* tile, SnowTrackWork* work) {
     reach = tile->verts[6].pad;
     point = (u16)local->vx << 16 | (u16)local->vz;
     for (i = SNOW_TILE_POLYS - 1; i != -1; i--) {
-        if (!SNOW_NEAR(tile->verts[tile->polys.bytes[i][0]])) {
+        if (!SNOW_IS_NEAR(tile->verts[tile->polys.bytes[i][0]])) {
             continue;
         }
-        if (!SNOW_NEAR(tile->verts[tile->polys.bytes[i][1]])) {
+        if (!SNOW_IS_NEAR(tile->verts[tile->polys.bytes[i][1]])) {
             continue;
         }
-        if (!SNOW_NEAR(tile->verts[tile->polys.bytes[i][2]])) {
+        if (!SNOW_IS_NEAR(tile->verts[tile->polys.bytes[i][2]])) {
             continue;
         }
         work->triangle.word = tile->polys.words[i];
