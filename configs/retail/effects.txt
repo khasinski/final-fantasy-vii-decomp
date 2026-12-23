@@ -230,7 +230,7 @@ southern cross_south dispatch flip sequence_south
 spade1 card card_begin card_motion dispatch geometry select
 spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle spade2_heal
 spark select dispatch_null geometry spark_flash spark
-sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground
+sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape
 stop clock_face clock_hand clock_rim clock_start dispatch select
 sumi flip sumi sumi_start
 suna flip sequence_suna suna_cone suna_pollen

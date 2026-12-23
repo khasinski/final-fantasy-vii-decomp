@@ -28738,6 +28738,60 @@
         "addresses": {
           ".text": "0x801b165c"
         }
+      },
+      "sting_jump": {
+        "size": 3500,
+        "addresses": {
+          ".text": "0x801b3ab0",
+          "MagicAddGroundedPrims": "0x801b165c",
+          "MagicDrawDust": "0x801b3524",
+          "MagicDrawPicture": "0x801b35b0",
+          "MagicDrawSwirl": "0x801b37f8",
+          "MagicSpawnCamera": "0x801b318c",
+          "MagicSpawnShake": "0x801b3448",
+          "g_MagicCameraScript": "0x801cc740",
+          "g_MagicFirstDust": "0x801cc87c",
+          "g_MagicLandingDust": "0x801cc874",
+          "g_MagicLeavingDust": "0x801cc878",
+          "g_MagicScene": "0x801cc6d0",
+          "g_MagicSceneAngles": "0x801cc6f0",
+          "g_MagicSecondDust": "0x801cc880",
+          "g_MagicTexture": "0x801b485c",
+          "g_MagicView": "0x801cd3f0"
+        }
+      },
+      "sting_swirl": {
+        "size": 1524,
+        "addresses": {
+          ".text": "0x801b34bc",
+          "MagicAddMirroredPrims": "0x801b0b40",
+          "MagicBlendShape": "0x801b1f3c",
+          "MagicCopyPicture": "0x801b1ca8",
+          "MagicSetSpriteMatrix": "0x801b31f0",
+          "MagicStartShape": "0x801b1eac",
+          "g_MagicDust": "0x801cc7b4",
+          "g_MagicDustFrames": "0x801cc548",
+          "g_MagicPicturePlace": "0x801cc7e0",
+          "g_MagicPictureRect": "0x801cc800",
+          "g_MagicPictureView": "0x801cc7c0",
+          "g_MagicSwirl": "0x801cc828",
+          "g_MagicSwirlAngles": "0x801cc858",
+          "g_MagicSwirlDeltas": "0x801cc948",
+          "g_MagicSwirlDust": "0x801cc808",
+          "g_MagicSwirlDustAngles": "0x801cc810",
+          "g_MagicSwirlDustScale": "0x801cc818",
+          "g_MagicSwirlModel": "0x801c497c",
+          "g_MagicSwirlScale": "0x801cc860",
+          "g_MagicSwirlShapes": "0x801cc83c",
+          "g_MagicSwirlSide": "0x801cc80c",
+          "g_MagicView": "0x801cd3f0"
+        }
+      },
+      "sting_shape": {
+        "size": 344,
+        "addresses": {
+          ".text": "0x801b1eac"
+        }
       }
     },
     "magic_stop": {
