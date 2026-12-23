@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "panel.h"
 
-// The panel of the chosen unit, whose three lights are the lowest bits of its flags.
+// The panel of the chosen unit, whose three lights are the lowest bits of its animFlags.
 void CondorDrawUnitPanel(s16 x, s16 y) {
     u16 lights;
 
@@ -62,6 +62,12 @@ static inline void CondorAddMapOffset(s32 depth, s32 slot, u16 x, u16 y) {
     CondorAddOffset(&g_CondorDrawBuf->ot[depth], &g_CondorDrawBuf->offsets[slot]);
 }
 
+// The same as CondorDrawScreenPanel without a call.
+#define CONDOR_PUT_PANEL(id, px, py)                                                               \
+    g_CondorPanels[id].x = g_CondorCamX + (px);                                                    \
+    g_CondorPanels[id].y = (py) + g_CondorCamY;                                                    \
+    CondorDrawPanel(id, CONDOR_STAY, CONDOR_STAY)
+
 // Draws one frame. The things on the map are drawn around the middle of the view.
 // Both arms of the panels draw the HUD themselves: a shared call after them changes how the compiler joins the copies.
 void CondorDrawScene(void) {
@@ -121,9 +127,7 @@ void CondorDrawScene(void) {
 
     if (g_CondorSubMode == CONDOR_MODE_PAUSE) {
         if (g_CondorAnimTick & 0x20) {
-            g_CondorPanels[CONDOR_PANEL_PAUSE].x = g_CondorCamX + 0x88;
-            g_CondorPanels[CONDOR_PANEL_PAUSE].y = g_CondorCamY + 0x68;
-            CondorDrawPanel(CONDOR_PANEL_PAUSE, CONDOR_STAY, CONDOR_STAY);
+            CONDOR_PUT_PANEL(CONDOR_PANEL_PAUSE, 0x88, 0x68);
         }
         CondorDrawHud();
     } else {
@@ -199,15 +203,15 @@ void CondorDrawScene(void) {
         CondorDrawNavDebug(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 2], g_CondorBufIdx);
         break;
     }
-    CondorAddMapOffset(2, 4, -0x60, 0x188);
+    CondorAddMapOffset(2, 4, -CONDOR_VIEW_X, CONDOR_VIEW_Y);
     CondorDrawUnits(g_CondorDrawBuf->ot, g_CondorBufIdx);
     g_CondorEffectDepth = 0;
     CondorDrawRing(g_CondorDrawBuf->ot, g_CondorBufIdx);
     g_CondorDrawBuf->offsets[0].pos[0] = 0;
     g_CondorDrawBuf->offsets[0].pos[1] = g_CondorScreenY;
     CondorAddOffset(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 1], &g_CondorDrawBuf->offsets[0]);
-    CondorAddMapOffset(CONDOR_OT_SIZE - 2, 1, -0x60, 0x188);
-    CondorAddMapOffset(2, 2, -0x60, 0x188);
+    CondorAddMapOffset(CONDOR_OT_SIZE - 2, 1, -CONDOR_VIEW_X, CONDOR_VIEW_Y);
+    CondorAddMapOffset(2, 2, -CONDOR_VIEW_X, CONDOR_VIEW_Y);
     g_CondorDrawBuf->offsets[3].pos[0] = 0;
     g_CondorDrawBuf->offsets[3].pos[1] = g_CondorScreenY;
     CondorAddOffset(&g_CondorDrawBuf->ot[0], &g_CondorDrawBuf->offsets[3]);
@@ -255,11 +259,6 @@ void CondorDrawScreenPanel(s16 id, s16 x, s16 y) {
     g_CondorPanels[id].y = g_CondorCamY + y;
     CondorDrawPanel(id, CONDOR_STAY, CONDOR_STAY);
 }
-
-#define CONDOR_PUT_PANEL(id, px, py) \
-    g_CondorPanels[id].x = g_CondorCamX + (px); \
-    g_CondorPanels[id].y = (py) + g_CondorCamY; \
-    CondorDrawPanel(id, CONDOR_STAY, CONDOR_STAY)
 
 // The two arrows, which take turns.
 void CondorDrawPointer(s32 y) {
@@ -320,8 +319,8 @@ static inline void CondorDrawSpeed(void) {
 #endif
 }
 
-// Puts the fighting fund, the gauge of how far the enemy has got, and the messages on the
-// screen.
+// Draws what lies over the map: the gauge of how far the enemy has got, the speed, and what belongs to a notice, to the
+// ring or to the placing of soldiers.
 void CondorDrawHud(void) {
     s16 height;
 

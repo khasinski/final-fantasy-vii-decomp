@@ -122,7 +122,7 @@ static inline void CondorDrawFxMesh(CondorFxMesh* mesh, u_long* ot, s32 bufIdx) 
     }
 }
 
-// Draws the units that the camera sees, the shots, and the arrows at the cursor.
+// Draws the units that the camera sees, what they throw, and the marks beside them.
 void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     MATRIX body;
     MATRIX turn;
@@ -155,7 +155,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             CondorPoseUnit(unit, bodyMatrix, turnMatrix, &angle, &flag);
             CondorUseMatrix(turnMatrix, &offset, &flag);
             if (unit->deadTimer != 0 && g_CondorDyingIdx == i) {
-                CondorDrawFxMesh(&g_CondorFxMeshes[0], ot, bufIdx);
+                CondorDrawFxMesh(&g_CondorFxMeshes[CONDOR_FX_DYING], ot, bufIdx);
             } else {
                 CondorDrawUnitMesh(&g_CondorUnitMeshes[i], ot, bufIdx);
             }
@@ -180,10 +180,10 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             CondorUseMatrix(turnMatrix, &offset, &flag);
             switch (i) {
             case CONDOR_PATH_MARK:
-                CondorDrawFxMesh(&g_CondorFxMeshes[1], ot, bufIdx);
+                CondorDrawFxMesh(&g_CondorFxMeshes[CONDOR_FX_PATH], ot, bufIdx);
                 break;
             case CONDOR_LANDING_MARK:
-                CondorDrawFxMesh(&g_CondorFxMeshes[2], ot, bufIdx);
+                CondorDrawFxMesh(&g_CondorFxMeshes[CONDOR_FX_LANDING], ot, bufIdx);
                 break;
             default:
                 CondorDrawUnitMesh(&g_CondorUnitMeshes[i], ot, bufIdx);
@@ -243,6 +243,7 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
         ScaleMatrix(g_CondorRingMatrix, &g_CondorRingScale);
         bodyMatrix = &body;
         turnMatrix = &turn;
+        // CondorUseMatrix gives other code here.
         gte_ldv0(&center);
         gte_rt();
         gte_stlvnl(g_CondorRingMatrix->t);
@@ -288,16 +289,16 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
     }
 }
 
-// The edge of the part of the map where soldiers can be placed flashes.
+// The edge of the part of the map where soldiers can be placed fades from red to nothing.
 void CondorDrawDeployLine(void) {
     if (g_CondorDeployLineLight != 0) {
         g_CondorDeployLineLight -= 2;
-        g_CondorDrawBuf->deployLine.x0 = -96;
+        g_CondorDrawBuf->deployLine.x0 = -CONDOR_VIEW_X;
         g_CondorDrawBuf->deployLine.x1 = 512;
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = CONDOR_PLACING_LINE_Y - 394;
+            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = CONDOR_PLACING_LINE_Y - CONDOR_VIEW_Y - 2;
         } else {
-            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = g_CondorDeployLineY - 394;
+            g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = g_CondorDeployLineY - CONDOR_VIEW_Y - 2;
         }
         g_CondorDrawBuf->deployLine.r0 = g_CondorDeployLineLight;
         g_CondorDrawBuf->deployLine.g0 = 0;
@@ -324,8 +325,8 @@ void CondorDrawNavDebug(u_long* ot, s32 bufIdx) {
     CondorBuffer* buf;
     POLY_F3* poly;
 
-    line = g_CondorNavLines[bufIdx];
-    tri = g_CondorNavTris;
+    line = g_CondorNav.lines[bufIdx];
+    tri = g_CondorNav.tris;
     for (i = 0; i < g_CondorNavTriCount; i++, tri++, line++) {
         if (RotAverageNclip4(&tri->verts[0], &tri->verts[1], &tri->verts[2], &tri->verts[0], (long*)&line->x0,
                              (long*)&line->x1, (long*)&line->x2, (long*)&line->x3, &p, &otz, &flag) > 0) {
@@ -335,26 +336,26 @@ void CondorDrawNavDebug(u_long* ot, s32 bufIdx) {
         }
     }
     if (g_CondorDebugTriIdx != -1) {
-        tri = &g_CondorNavTris[g_CondorDebugTriIdx];
+        tri = &g_CondorNav.tris[g_CondorDebugTriIdx];
         buf = g_CondorDrawBuf;
         poly = &buf->debugPolys[0];
         CONDOR_PROJECT_TRI(tri, poly);
         AddPrim(ot, poly);
         poly = &buf->debugPolys[1];
-        if (g_CondorNavTris[g_CondorDebugTriIdx].neighbors[0] != -1) {
-            tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].neighbors[0]];
+        if (g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[0] != -1) {
+            tri = &g_CondorNav.tris[g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[0]];
             CONDOR_PROJECT_TRI(tri, poly);
             AddPrim(ot, poly);
         }
         poly = &buf->debugPolys[2];
-        if (g_CondorNavTris[g_CondorDebugTriIdx].neighbors[1] != -1) {
-            tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].neighbors[1]];
+        if (g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[1] != -1) {
+            tri = &g_CondorNav.tris[g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[1]];
             CONDOR_PROJECT_TRI(tri, poly);
             AddPrim(ot, poly);
         }
         poly = &buf->debugPolys[3];
-        if (g_CondorNavTris[g_CondorDebugTriIdx].neighbors[2] != -1) {
-            tri = &g_CondorNavTris[g_CondorNavTris[g_CondorDebugTriIdx].neighbors[2]];
+        if (g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[2] != -1) {
+            tri = &g_CondorNav.tris[g_CondorNav.tris[g_CondorDebugTriIdx].neighbors[2]];
             CONDOR_PROJECT_TRI(tri, poly);
             AddPrim(ot, poly);
         }

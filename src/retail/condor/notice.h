@@ -26,7 +26,7 @@ static inline void CondorShowNotice(s32 kind, s16 text, s16 index) {
     g_CondorMenuTop = 1;
     g_CondorFingerY = 1;
 #endif
-    CondorPlaySound(2, 1);
+    CondorPlaySound(CONDOR_SOUND_NOTICE, 1);
     CondorPlaySound(0, 2);
     CondorPlaySound(0, 3);
     CondorPlaySound(0, 4);
