@@ -147,7 +147,7 @@ void MagicDrawMist(MagicParticle* particle) {
     }
 }
 
-// Rises from the bones of the caster's model, on the screen's side of them.
+// Appears beside random bones of Odin's model.
 void MagicUpdateMist(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;

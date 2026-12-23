@@ -33,7 +33,7 @@ void MagicDrawRainDrop(MagicParticle* drop) {
         &drop->pos, &g_MagicRainWork->end, &g_MagicRainWork->end, (long*)&line->x0, (long*)&line->x1, (long*)&line->x1,
         &g_MagicRainWork->p, &g_MagicRainWork->flag);
     if (!(g_MagicRainWork->flag & GTE_CLIP_FLAGS)) {
-        line->tag = 0x04000000;
+        line->tag = 4 << 24;
         *(u32*)&line->r0 = 0x52000000;
         *(u32*)&line->r1 = 0x808080;
         AddPrim(&g_cDb->ot[g_MagicRainWork->depth >> 2], line);

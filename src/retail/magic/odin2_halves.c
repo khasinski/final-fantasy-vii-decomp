@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 typedef struct {
     s16 vx;
@@ -28,9 +30,9 @@ void MagicInitHalves(SVECTOR* pos, s32 slope) {
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            g_MagicHalves[i][j].tag = 0x09000000;
-            *(u32*)&g_MagicHalves[i][j].r0 = 0x2C808080;
-            g_MagicHalves[i][j].tpage = 0x12C;
+            g_MagicHalves[i][j].tag = PRIM_LENGTH(9);
+            *(u32*)&g_MagicHalves[i][j].r0 = FT4_GREY;
+            g_MagicHalves[i][j].tpage = TPAGE(2, 1, 768, 0);
             g_MagicHalves[i][j].u0 = g_MagicHalves[i][j].u2 = 0;
             g_MagicHalves[i][j].u1 = g_MagicHalves[i][j].u3 = 0xFF;
         }
@@ -79,7 +81,7 @@ void MagicUpdateHalves(void) {
             g_MagicUpperOffset = 0;
             g_MagicLowerOffset = 0;
             g_MagicHalfSpeed = 8;
-            g_MagicHalfColor = 0x2C808080;
+            g_MagicHalfColor = FT4_GREY;
             g_MagicHalfFade = 0x404040;
             BattleFixedPointRampInit(1);
         }
