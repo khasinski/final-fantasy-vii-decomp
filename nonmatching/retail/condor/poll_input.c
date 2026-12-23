@@ -112,6 +112,7 @@ static inline void CondorSpeedUp(void) {
     }
 }
 
+// Left: the addresses in the second CondorSnapPoint, and one sign extension.
 // Reads the pad and does what it says in the battle. The result is the end of the battle or 0.
 s32 CondorPollInput(MATRIX* view, MATRIX* map) {
     CondorPoint point;

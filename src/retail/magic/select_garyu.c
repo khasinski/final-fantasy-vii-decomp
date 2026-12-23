@@ -11,7 +11,11 @@ extern void* g_MagicPrimBuffer;
 extern s32* g_MagicPageTask;
 
 void MagicSelectPage(void) {
+#ifdef RETAIL_JP
+    g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + MAGIC_PAGE_STRIDE;
+#else
     g_MagicPrimBuffer = g_dbIndex ? g_MagicPages + MAGIC_PAGE_STRIDE : g_MagicPages;
+#endif
     if (g_BattleEffectCount < 2) {
         *g_MagicPageTask = EFFECT_DONE;
     }

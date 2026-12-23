@@ -1,0 +1,136 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "knights.h"
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define DEBRIS_TPAGE 0x12D
+
+typedef struct {
+    s16 size;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR vel;
+    u8 pad14[0xA];
+    u8 u;
+    u8 v;
+} KnightDebrisEffect;
+
+typedef struct {
+    s32 otz;
+    s32 depth;
+    s32 flag;
+} KnightDebrisWork;
+
+extern KnightDebrisEffect g_BattleEffectSlots[];
+extern KnightDebrisWork* g_MagicDebrisWork;
+extern s32 g_MagicDebrisAmount;
+
+// The height of the sunken ground at a distance from its centre.
+s32 MagicGetGroundHeight(s32 distance) {
+    s32 ring;
+    s32 inner;
+    s32 outer;
+
+    distance /= 48;
+    ring = distance / 6;
+    if (ring < PORTAL_RINGS) {
+        inner = g_MagicPortalMesh->verts[ring][0].vy;
+        outer = g_MagicPortalMesh->verts[ring + 1][0].vy;
+        return inner + (((outer - inner) * (((distance - ring * 6) << 12) / 6)) >> 12);
+    }
+    return 0;
+}
+
+// A bit of the ground, with the colours of the stage picture.
+void MagicDrawDebris(void) {
+    KnightDebrisEffect* effect = CURRENT_EFFECT;
+    POLY_FT4* poly = g_BattlePrim;
+    s32 frame = effect->frame;
+    s32 grey;
+    s32 color;
+    s32 size;
+    u16 x;
+    u16 y;
+    u8 u;
+    u8 v;
+
+    if (frame < 5) {
+        *(u32*)&poly->r0 = 0x2C808080;
+    } else if ((frame -= 5) < 5) {
+        grey = ((0x1000 - (frame << 12) / 5) * 0x80) >> 12;
+        *(u32*)&poly->r0 = grey | (color = grey << 8 | 0x2E000000) | grey << 16;
+    } else {
+        effect->size = EFFECT_DONE;
+        return;
+    }
+
+    SetRotMatrix(&g_MagicView);
+    SetTransMatrix(&g_MagicView);
+    g_MagicDebrisWork->otz =
+        RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicDebrisWork->depth, &g_MagicDebrisWork->flag);
+    if (!(g_MagicDebrisWork->flag & CLIP_FLAGS)) {
+        size = effect->size;
+        poly->tag = 0x09000000;
+        poly->x2 = x = poly->x0;
+        poly->x1 = poly->x3 = x + size;
+        poly->y1 = y = poly->y0;
+        poly->y2 = poly->y3 = y + size;
+        poly->u0 = poly->u2 = u = effect->u;
+        poly->u1 = poly->u3 = u + size;
+        poly->v0 = poly->v1 = v = effect->v;
+        poly->v2 = poly->v3 = v + size;
+        poly->tpage = DEBRIS_TPAGE;
+        AddPrim(&g_cDb->ot[g_MagicDebrisWork->otz >> 2], poly);
+        g_BattlePrim = poly + 1;
+    }
+
+    if (!g_BattlePaused) {
+        effect->frame++;
+        effect->pos.vx += effect->vel.vx;
+        effect->pos.vy += effect->vel.vy;
+        effect->pos.vz += effect->vel.vz;
+        effect->vel.vx = (effect->vel.vx * 13) >> 4;
+        effect->vel.vy = (effect->vel.vy * 13) >> 4;
+        effect->vel.vz = (effect->vel.vz * 13) >> 4;
+    }
+}
+
+void MagicSpawnDebris(void) {
+    KnightDebrisEffect* effect = CURRENT_EFFECT;
+    KnightDebrisEffect* debris;
+    s32 frame;
+    s32 rate;
+    s32 angle;
+    s32 radius;
+    s32 x;
+
+    if (!g_BattlePaused) {
+        frame = effect->frame;
+        if (frame < 10) {
+            rate = 0x700;
+        } else if ((frame -= 10) < 30) {
+            rate = ((0x1000 - (frame << 12) / 30) * 0x700) >> 12;
+        } else {
+            effect->size = EFFECT_DONE;
+            return;
+        }
+        g_MagicDebrisAmount += rate;
+        while (rate >= 0x100) {
+            rate -= 0x100;
+            debris = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
+            debris->size = (rand() & 1) + 1;
+            angle = rand() & 0x7FF;
+            radius = ((MagicEaseZero(rand() & 0xFFF, 0x1FF) * 0x800) >> 12) + 0x800;
+            radius = (radius * 0x1200) >> 12;
+            debris->pos.vx = (rsin(angle) * radius) >> 12;
+            debris->pos.vy = MagicGetGroundHeight(radius);
+            x = (rcos(angle) * radius) >> 12;
+            debris->vel.vx = (debris->pos.vx * 0x40) >> 12;
+            debris->pos.vz = x;
+            debris->vel.vy = -(rand() % 100 + 200);
+            debris->vel.vz = (debris->pos.vz * 0x40) >> 12;
+            debris->u = ((effect->pos.vx + 0x1200) * 189) / 0x2400;
+            debris->v = ((effect->pos.vz + 0x1200) * 189) / 0x2400;
+        }
+        effect->frame++;
+    }
+}

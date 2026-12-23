@@ -2,21 +2,26 @@
 #include "../menu_layout.h"
 
 #ifdef MENU_LOCALIZED
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-#define MANUAL_TEXT_SIZE 40
-#define ITEM_LABEL_SIZE 20
-#elif defined(RETAIL_PAL_DE)
-#define MANUAL_TEXT_SIZE 40
-#define ITEM_LABEL_SIZE 18
+// The translated names are long: the list has one column, beside the party.
+#define ITEM_ONE_COLUMN
+
+#if defined(RETAIL_PAL_DE)
+#define TAB_LABEL_SIZE 18
+#define TAB_WIDTH 72
+#define LIMIT_TEXT_SIZE 40
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define TAB_LABEL_SIZE 20
+#define TAB_WIDTH 64
+#define LIMIT_TEXT_SIZE 40
 #elif defined(RETAIL_PAL_FR)
-#define MANUAL_TEXT_SIZE 60
-#define ITEM_LABEL_SIZE 14
+#define TAB_LABEL_SIZE 14
+#define TAB_WIDTH 56
+#define LIMIT_TEXT_SIZE 60
 #else
-#define MANUAL_TEXT_SIZE 34
-#define ITEM_LABEL_SIZE 12
-#endif
+#define TAB_LABEL_SIZE 12
+#define TAB_WIDTH 56
+#define LIMIT_TEXT_SIZE 34
 #endif
 
-#if defined(MENU_LOCALIZED) || defined(RETAIL_JP_INT)
 #include "../../PREVIEWS/overlays/itemmenu/itemmenu.c"
 #endif

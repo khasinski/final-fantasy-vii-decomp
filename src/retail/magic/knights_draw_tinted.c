@@ -1,14 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "knights.h"
 
-void* MagicKnightsDrawTinted(
-    ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, CVECTOR* farColor, s32 fade
-) {
-    CVECTOR col;
+// Fades a model to a colour that itself fades to black.
+void* MagicAddTintedModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, CVECTOR* tint, s32 fade) {
+    CVECTOR far;
 
     SetFarColor(0, 0, 0);
-    DpqColor(farColor, fade, &col);
+    DpqColor(tint, fade, &far);
     desc->color += ((0x1000 - desc->color) * fade) >> 12;
-    SetFarColor(col.r, col.g, col.b);
+    SetFarColor(far.r, far.g, far.b);
     return BattleModelAddPrims(desc, ot, shift, prim);
 }

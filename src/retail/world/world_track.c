@@ -45,11 +45,8 @@ extern SVECTOR g_WorldTrackNextPosition;
 extern WorldTriangle* g_WorldTrackLastTriangle;
 
 s32 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
-void WmSetActiveEntityDirectionAndRot(s16 direction);
 void WmMoveActiveEntity(s16 x, s16 z);
 void WorldTrackArrive(s32 index);
-void WmSetControls(s32 enabled);
-void WmSetActiveEntityPos(VECTOR* position);
 s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point);
 void RegisterChunk(WorldChunk* chunk);
 void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center);
@@ -404,7 +401,7 @@ void WorldTrackMoveActors(void) {
             if (!g_WorldTrackMoves[i]) {
                 WorldTrackArrive(i);
                 if (g_WorldTrackEvent == 2 && (i == 2 || (i == 1 && !WmSetActiveEntityWithModelId(42)))) {
-                    WmSetControls(0);
+                    WorldSetControlMode(0);
                     WmFadeOut(1, 5);
                 }
             }

@@ -6,9 +6,19 @@
 #include <psxsdk/inline_o.h>
 #include "disc_files.h"
 
+#ifdef ENDING_INTERNATIONAL
+#define FILE_BUFFER 0x800D0000
+#ifdef RETAIL_JP_INT
+#define TIM_BUFFER 0x80180000
+#else
+#define TIM_BUFFER 0x80120000
+#endif
+#define MOVIE_BUFFER 0x801A0000
+#else
 #define FILE_BUFFER 0x80100000
 #define TIM_BUFFER 0x800E0000
 #define MOVIE_BUFFER 0x80180000
+#endif
 #define PRIM_BUFFER 0x801F0000
 
 #define SCREEN_WIDTH 320
@@ -20,6 +30,19 @@
 // The staff roll scrolls between two black bars.
 #define ROLL_BAR_HEIGHT 40
 #define ROLL_BOTTOM 200
+#if defined(ENDING_INTERNATIONAL) && !defined(RETAIL_JP_INT)
+#define ENDING_WESTERN
+#endif
+#ifdef RETAIL_JP_INT
+#define ROLL_LINE_X 32
+#else
+#define ROLL_LINE_X 24
+#endif
+
+#if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES)
+#define ENDING_PAL
+#define PAL_SCREEN_Y 24
+#endif
 
 enum {
     ENDING_NODE_SENTINEL = 1,
@@ -50,7 +73,7 @@ typedef struct EndingNode {
 
 typedef struct EndingObj {
     struct EndingObj* parent;
-    u_long pad;
+    u_long child;
     MATRIX mtx;
     VECTOR scale;
     SVECTOR rot;
@@ -155,6 +178,18 @@ static void EndingSpriteAnimate(EndingSprite* spr);
 static void EndingRemoveNodeFromList(EndingNode* node);
 static EndingNode* EndingFindNodeById(s16 id);
 
+#ifdef ENDING_INTERNATIONAL
+extern s16 script_intro_credits[];
+extern s16 script_ending_credits[];
+extern s32 g_endingOpcodeFirstRun;
+extern s32 g_endingScriptFrameFinished;
+extern s32 g_endingFiles[6];
+extern s32 g_endingWaitFrames;
+extern s32 (*g_endingOpcodeHandlers[])(void);
+extern OT_TYPE g_endingFadeOutOT[2];
+extern TILE g_endingFadeOutTile[2];
+extern DR_MODE g_endingFadeOutDrMode[2];
+#else
 s16 script_intro_credits[2954] = {
     8, 320, 240, 512, 0, 0, 64, 16, 2, 10, 30, 9, 1, 26, 192, 127, 0, 1, 2, 3, 20, 5, 21, 21, 0, -24575, 22, 0, 68,
     108, 0, 0, 0, 0, 15, 0, 32, 128, 10, 152, 15, 0, 32, 0, 10, 32, 10, 60, 24, 16, 10, 60, 22, 0, 5, 0, 5, 1, 5, 2,
@@ -357,12 +392,22 @@ OT_TYPE g_endingFadeOutOT[2];
 TILE g_endingFadeOutTile[2];
 DR_MODE g_endingFadeOutDrMode[2];
 u8 g_endingFadeWork[80];
+#endif
 void* g_endingMovieBuffer;
 s16* g_endingScriptPc;
 EndingSprite g_endingSprites[32];
 EndingNode g_endingNode4;
 TILE g_endingClearTile1[2];
 TILE g_endingClearTile2[2];
+#ifdef ENDING_INTERNATIONAL
+#define NUM_STARS 256
+EndingBody g_endingCamera;
+EndingBody g_endingStars[NUM_STARS];
+LINE_G2 g_endingStarLines[2][NUM_STARS];
+VECTOR g_endingCamUp;
+SVECTOR g_endingCamTarget;
+OT_TYPE g_endingStarOT[2][NUM_STARS];
+#endif
 DRAWENV g_endingDrawEnvs[2];
 DISPENV g_endingDispEnvs[2];
 u32 g_endingPad0KeysReleased;
@@ -379,6 +424,10 @@ OT_TYPE g_endingOT[2];
 s32 g_endingDbIndex;
 s32 g_endingVSyncMode;
 s32 g_endingInProgress;
+
+#ifdef ENDING_WESTERN
+#include "../../../retail/ending/ending_logo.inc"
+#endif
 
 void ENDING_Loop(s32 isEndCredits) {
     u8 unused[0x100];
@@ -571,12 +620,19 @@ static void EndingTaskStaffRoll(void) {
             EndingSprite* e = &g_endingSprites[i];
 
             g_endingSprites[i].body.obj.pos.vy--;
+#ifdef ENDING_WESTERN
+            if (g_endingSprites[i].body.obj.pos.vy == -16) {
+                g_endingSprites[i].flags = 0;
+            }
+#endif
             EndingSpriteAnimate(e);
             EndingSpriteFade(e);
             g_endingNextPrim = EndingSpriteDraw(g_endingCurOT, 0, g_endingNextPrim, e);
+#ifndef ENDING_WESTERN
             if (g_endingSprites[i].body.obj.pos.vy == -200) {
                 g_endingSprites[i].flags = 0;
             }
+#endif
         }
     }
 }
@@ -638,7 +694,7 @@ s32 EndingOpAddStaffRollLine(void) {
         g_endingSprites[i].delay = 0;
         g_endingSprites[i].frame = frame;
         g_endingSprites[i].anim = SysCdromGetPackPointer((void*)FILE_BUFFER, pack);
-        g_endingSprites[i].body.obj.pos.vx = 24;
+        g_endingSprites[i].body.obj.pos.vx = ROLL_LINE_X;
         g_endingSprites[i].body.obj.pos.vy = ROLL_BOTTOM;
         g_endingSprites[i].body.obj.pos.vz = 0;
         g_endingSprites[i].r = c;
@@ -719,6 +775,10 @@ s32 EndingOpMoveSprite(void) {
     g_endingSprites[id].speed = *g_endingScriptPc++;
     return 1;
 }
+
+#ifdef ENDING_INTERNATIONAL
+#include "../../../retail/ending/ending_starfield.inc"
+#endif
 
 static void EndingExecuteScript(void) {
     s16* pc;
@@ -908,10 +968,18 @@ static void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b) {
 
     ResetGraph(1);
     SetDispMask(0);
+#ifdef ENDING_INTERNATIONAL
+    SetGraphDebug(0);
+    SetGeomOffset(w / 2, h / 2);
+    SetGeomScreen(dist);
+#endif
     SetDefDrawEnv(&g_endingDrawEnvs[0], 0, 0, w, h);
     SetDefDispEnv(&g_endingDispEnvs[0], 0, y, w, h);
     SetDefDrawEnv(&g_endingDrawEnvs[1], 0, y, w, h);
     SetDefDispEnv(&g_endingDispEnvs[1], 0, 0, w, h);
+#ifdef ENDING_PAL
+    g_endingDispEnvs[0].screen.y = g_endingDispEnvs[1].screen.y = PAL_SCREEN_Y;
+#endif
     g_endingDbIndex = 1;
 
     rect.w = w * 3 / 2;
@@ -985,6 +1053,10 @@ static void EndingLoadTim(void* addr, s16* tpage, s16* clut) {
         *clut = GetClut(tim.crect->x, tim.crect->y);
     }
 }
+
+#ifdef ENDING_INTERNATIONAL
+#include "../../../retail/ending/ending_object.inc"
+#endif
 
 static void EndingInitNodes(void) {
     g_endingNode0.id = 0;
