@@ -38,6 +38,7 @@ from retail_data import (
     infer_object,
     known_places,
     link_data,
+    listed,
     module_assets,
     names_for,
     split_assets,
@@ -1124,6 +1125,61 @@ class MergeMapsTest(unittest.TestCase):
             self.assertEqual(usa["units"], {"a": 1, "b": 2, "c": 3})
             unmerged = git("diff", "--name-only", "--diff-filter=U").split()
             self.assertEqual(unmerged, ["configs/retail/JP.json"])
+
+
+class ReleaseTest(unittest.TestCase):
+    """Settings that differ in some releases."""
+
+    def test_places_in_a_list(self):
+        with TemporaryDirectory() as tmp:
+            Path(tmp, "data.txt").write_text(
+                "# comment\na.c\nb.c 0x801B0010\nc.c 0x801B0020 JP=0x801B0004\nd.c PAL_ES,JP=0x801B0008\n"
+            )
+            with patch("retail_data.CONFIG", Path(tmp)):
+                for version, places in (
+                    ("", (0, 0x10, 0x20, 0)),
+                    ("JP", (0, 0x10, 4, 8)),
+                    ("JP_INT", (0, 0x10, 0x20, 0)),
+                    ("PAL_ES_REV1", (0, 0x10, 0x20, 8)),
+                ):
+                    wanted = [at and 0x801B0000 + at for at in places]
+                    self.assertEqual(list(listed("data.txt", version).values()), wanted, version)
+
+    def test_compiler_options(self):
+        root = Path(__file__).resolve().parents[2]
+        if not (root / "tools/old-gcc/cc1").exists():
+            self.skipTest("no compiler")
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp, "a.c")
+
+            def code(options, release=""):
+                source.write_text(options + "int half(int a) { return a / 2; }\n")
+                flags = f"-DRETAIL_{release}" if release else ""
+                env = dict(os.environ, FF7D_VERSION="PREVIEWS", FF7D_CPP_FLAGS=flags, FF7D_OBJ_CACHE="")
+                command = [root / "tools/scripts/cc.sh", source, Path(tmp, "a.o")]
+                subprocess.run(command, env=env, check=True, capture_output=True)
+                return object_code(Path(tmp, "a.o"))[0]
+
+            plain, unoptimized = code("//! PSYQ=4.0\n"), code("//! PSYQ=4.0 O=0\n")
+            self.assertNotEqual(plain, unoptimized)
+            both = "//! PSYQ=4.0\n//! JP,PAL_ES: PSYQ=4.0 O=0\n"
+            for release in ("", "USA", "PAL", "JP_INT"):
+                self.assertEqual(code(both, release), plain, release)
+            for release in ("JP", "PAL_ES", "PAL_ES_REV1"):
+                self.assertEqual(code(both, release), unoptimized, release)
+
+    def test_names_of_releases(self):
+        """A release that does not exist would be ignored without a word."""
+        root = Path(__file__).resolve().parents[2]
+        named = set()
+        for source in (root / "src/retail").rglob("*.c"):
+            for line in source.read_text().splitlines()[:10]:
+                if line.startswith("//!") and line.split()[1].endswith(":"):
+                    named.update(line.split()[1][:-1].split(","))
+        for line in (root / "configs/retail/data.txt").read_text().splitlines():
+            for place in line.split()[1:] if line[:1] != "#" else ():
+                named.update(place.rpartition("=")[0].split(",") if "=" in place else ())
+        self.assertLessEqual(named, set(BOOT))
 
 
 class DirectCacheTest(unittest.TestCase):
