@@ -248,10 +248,7 @@ void MagicUpdateAttack(void) {
         effect->step = child->step + 10;
     }
     if (effect->frame == 34) {
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&effect->pos);
-        g_AkaoCmd.params[1] = 0x69;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x69);
     }
     if (effect->frame == effect->step) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShadow)];
@@ -271,10 +268,7 @@ void MagicUpdateAttack(void) {
         }
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0x10;
         BattleFixedPointRampUpdateInit(0x1000, 10);
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&effect->velocity);
-        g_AkaoCmd.params[1] = 0x241;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->velocity), 0x241);
     }
     if (effect->frame == effect->step + 20) {
         BattleQueueTargetImpact(effect->target);
@@ -283,19 +277,13 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
         child->type = 0;
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&effect->pos);
-        g_AkaoCmd.params[1] = 0x1F;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x1F);
     }
     if (effect->frame == effect->step + 60) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
         child->type = 1;
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&effect->pos);
-        g_AkaoCmd.params[1] = 8;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 8);
     }
     effect->frame++;
     if (effect->frame == effect->step + 90) {

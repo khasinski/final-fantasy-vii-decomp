@@ -22,11 +22,11 @@ void MagicDrawGlow(void) {
     s32 i;
 
     if (effect->frame < 8) {
-        g_MagicGlow.color.cd = 0x2E;
+        g_MagicGlow.color.cd = 0x2E; // POLY_FT4, semi-transparent
         translucent = 1;
         level = effect->frame * 16;
     } else if (effect->frame >= 42) {
-        g_MagicGlow.color.cd = 0x2E;
+        g_MagicGlow.color.cd = 0x2E; // POLY_FT4, semi-transparent
         translucent = 1;
         level = 0x80 - (effect->frame - 42) * 16;
     } else {
@@ -35,9 +35,9 @@ void MagicDrawGlow(void) {
         level = 0x80;
     }
     g_MagicGlow.color.r = g_MagicGlow.color.g = g_MagicGlow.color.b = level;
-    count = g_MagicPicture.partCount;
+    count = g_MagicPicture.quadCount;
     for (i = 0; i < count; i++) {
-        g_MagicPicture.parts[i].translucent = (g_MagicPicture.parts[i].translucent & ~1) | translucent;
+        g_MagicPicture.quads[i].translucent = (g_MagicPicture.quads[i].translucent & ~1) | translucent;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -71,11 +71,11 @@ void MagicDrawKiss(void) {
         MagicTrailPush(trail, &points[trail->write]);
     }
     if (effect->frame < 6) {
-        g_MagicKiss.color.cd = 0x2E;
+        g_MagicKiss.color.cd = 0x2E; // POLY_FT4, semi-transparent
         n = 1;
         level = effect->frame * 21;
     } else if (effect->frame >= 14) {
-        g_MagicKiss.color.cd = 0x2E;
+        g_MagicKiss.color.cd = 0x2E; // POLY_FT4, semi-transparent
         n = 1;
         level = 0x80 - (effect->frame - 14) * 21;
     } else {
@@ -84,9 +84,9 @@ void MagicDrawKiss(void) {
         level = 0x80;
     }
     g_MagicKiss.color.r = g_MagicKiss.color.g = g_MagicKiss.color.b = level;
-    count = g_MagicPicture.partCount;
+    count = g_MagicPicture.quadCount;
     for (i = 0; i < count; i++) {
-        g_MagicPicture.parts[i].translucent = (g_MagicPicture.parts[i].translucent & ~1) | n;
+        g_MagicPicture.quads[i].translucent = (g_MagicPicture.quads[i].translucent & ~1) | n;
     }
     rotation.vx = 0;
     rotation.vy = 0;

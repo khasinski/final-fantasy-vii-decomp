@@ -5,15 +5,15 @@
 #define TRAIL_CAPACITY 8
 #include "trail.h"
 
-// One picture of a sprite, whose parts can each be drawn translucent.
+// A SpriteFrame from its quadCount on, read by bytes.
 typedef struct {
-    u8 partCount;
+    u8 quadCount;
     u8 pad1;
     struct {
         u8 pad0;
-        u8 translucent; // bit 0
+        u8 translucent; // bit 0; bit 8 of SpriteQuad.flags
         u8 pad2[18];
-    } parts[1];
+    } quads[1];
 } MagicPicture;
 
 typedef struct {
