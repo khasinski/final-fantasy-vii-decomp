@@ -35,7 +35,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   (lv4jibak), which needs `RotTransPers3`. `bolt.c` (thundg1) gives the original bytes too, but the sprite frames
   in its initialised descriptor have no reference from code to confirm them. `spark_thread.c` (spark) needs
   `RotAverage3`, which has the same problem, and still differs in the order of a few stores.
-  These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c`, `tornado.c`,
+  These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c`,
   `trail.c` (night, tifa, wep3, lgirl), `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
   `night_soul.c` (night), `matra_missile.c` (matra) and
   `club2_club.c` (club2; one load comes too late).

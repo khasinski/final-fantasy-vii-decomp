@@ -248,7 +248,7 @@ titan camera dispatch_data duration ease script titan_spark model_prims_plain_o 
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
 toboe dispatch flip pulse onpa_ring toboe_waves
 todo dispatch select todo
-tornado dispatch launch_90 tornado_funnel
+tornado dispatch launch_90 tornado_funnel tornado_trails
 toybox geometry select variants toybox
 trainn dispatch select trainn
 triangle dispatch endpoints flip pulse_16 triangle triangle_flight triangle_start
@@ -264,7 +264,7 @@ w_wind flip_large w_wind w_wind_start
 wall dispatch flip_large wall wall_start
 wep3 dispatch select geometry_272 wep3 wep3_update wep3_start
 wep4 dispatch select wep4 wep4_spray wep4_update
-whirl dispatch launch_90 tornado_funnel
+whirl dispatch launch_90 tornado_funnel tornado_trails_whirl
 wlaser dispatch flip sequence_geki wlaser
 wpba geometry select weapon_ba weapon_start wpba
 wpbi geometry select weapon weapon_start wpbi
