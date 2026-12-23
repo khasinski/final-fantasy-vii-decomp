@@ -1,4 +1,4 @@
-// The end of enemy_aim.c and of torpedo_aim.c: the module has a copy of both functions behind each of them.
+// Included behind SubAimEnemies and SubAimTorpedoes: the module has a copy of both functions behind each of them.
 
 // The angle of a direction, from -2048 to 2048.
 static s32 SubAtan2(s32 y, s32 x) {

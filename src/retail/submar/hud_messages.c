@@ -11,7 +11,8 @@
 // The five digits are the end of the text.
 #define SCORE_DIGIT(i) g_SubTextScore[SUB_SCORE_LAST - 4 + (i)]
 
-// Puts the score into its text: the damage of the enemies, the own hull and the time that is left, less the shots.
+// Puts the score into its text: the damage of the enemies, the own hull and the time that is left,
+// less 100 for every torpedo that missed.
 void SubUpdateScoreHud(void) {
     s32 score;
     s32 disp;
@@ -126,10 +127,10 @@ void SubSetHudLayer(u32 idx, s32 enable) {
     }
 }
 
-// Shows one of the messages in the middle; 0 is none.
+// Shows one of the messages in the middle, or none.
 void SubShowMessage(s32 idx) {
     setaddr(&g_SubHudOt[SUB_LAYER_MESSAGE], &g_SubHudOt[SUB_LAYER_MESSAGE + 1]);
-    if (idx != 0) {
+    if (idx != SUB_MESSAGE_NONE) {
         SubPrimSpan* span = &g_SubMessagePrims[idx];
         void* head = span->head;
         void* tail = span->tail;
@@ -142,7 +143,7 @@ void SubShowMessage(s32 idx) {
 // The same for a second message, which is the score.
 void SubShowSecondMessage(s32 idx) {
     setaddr(&g_SubHudOt[SUB_LAYER_SECOND_MESSAGE], &g_SubHudOt[SUB_LAYER_SECOND_MESSAGE + 1]);
-    if (idx != 0) {
+    if (idx != SUB_MESSAGE_NONE) {
         SubPrimSpan* span = &g_SubMessagePrims[idx];
         void* head = span->head;
         void* tail = span->tail;

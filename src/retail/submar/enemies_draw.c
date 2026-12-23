@@ -29,8 +29,9 @@ void SubDrawEnemies(void) {
     gte_SetTransMatrix(&g_SubViewMatrix);
 }
 
-// Draws a dotted line from the sea floor up to every enemy that the sonar has found. The Japanese version starts
-// at the greatest depth, whatever the floor is, and has one colour for all states of the lock.
+// Draws a line from the sea floor up to every enemy that the sonar has found, with a tick of two pixels every 64 units
+// of depth. Its colour shows the state of the lock, or blue for an enemy behind the player. The Japanese version starts
+// at the greatest depth, whatever the floor is, and has blue lines only.
 void SubDrawDepthLines(void) {
     SubEnemy* enemy;
     u_long* ot;
@@ -164,7 +165,8 @@ void SubDrawDepthLines(void) {
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 }
 
-// Draws a frame around every enemy that the sonar has found. Its colour shows the state of the lock.
+// Draws a frame around every enemy that the sonar has found. Its colour shows the state of the lock; in the later
+// versions it is blue for an enemy behind the player, and smaller for a far one.
 void SubDrawMarkers(void) {
     SubEnemy* enemy;
     LINE_F3* prim;
