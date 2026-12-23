@@ -34,7 +34,7 @@ void CondorStartDefeat(void) {
             offset &= ~3;
             offset += 4;
         }
-        g_CondorSoundCmd = 0x10;
+        g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = (s32)(file + offset);
     } else {
         offset2 = *(u32*)(CONDOR_SOUNDS + 16);
@@ -42,11 +42,11 @@ void CondorStartDefeat(void) {
             offset2 &= ~3;
             offset2 += 4;
         }
-        g_CondorSoundCmd = 0x10;
+        g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
         g_CondorSoundParam1 = CONDOR_SOUNDS + offset2;
     }
     AkaoExec();
-    g_CondorSubMode = 11;
+    g_CondorSubMode = CONDOR_MODE_DEFEAT;
 }
 
 void CondorSwapFrame(void) {
@@ -82,7 +82,7 @@ void CondorSwapFrame(void) {
     PutDrawEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw : &g_CondorBuffers[1].draw);
     PutDispEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].disp : &g_CondorBuffers[1].disp);
 
-    if (g_CondorDebugMode == 2 || g_CondorSubMode == 14) {
+    if (g_CondorDebugMode == 2 || g_CondorSubMode == CONDOR_MODE_PICTURE) {
         ClearImage((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw.clip : &g_CondorBuffers[1].draw.clip, 0, 0, 0x30);
     }
 
@@ -111,11 +111,11 @@ void CondorUpdateFrame(void) {
 
     CondorSwapFrame();
     switch (g_CondorSubMode) {
-    case 2:
-    case 3:
-    case 7:
-    case 8:
-    case 16:
+    case CONDOR_MODE_TO_UNIT:
+    case CONDOR_MODE_FROM_GOAL:
+    case CONDOR_MODE_RING:
+    case CONDOR_MODE_PLACE:
+    case CONDOR_MODE_TURN:
         break;
     default:
         if ((g_CondorPauseFlag | g_CondorSubMode) == 0 && g_CondorUiState < 2) {
@@ -127,14 +127,14 @@ void CondorUpdateFrame(void) {
             CondorSpawnNextEnemy();
             if (g_CondorSpawnPending != 0) {
                 g_CondorSpawnPending = 0;
-                if (g_CondorSubMode == 0 && g_CondorNotice == 0) {
+                if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
                     if (g_CondorAllyCount < 21) {
-                        g_CondorSoundCmd = 0x29;
+                        g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
                         g_CondorSoundParam1 = 0x40;
                         g_CondorSoundParam2 = 0;
                         AkaoExec();
                         if (CondorOpenRing() == 1) {
-                            CondorStartPhase(1);
+                            CondorStartPhase(CONDOR_LIGHT_FULL);
                             g_CondorPauseFlag = 0;
                         }
                     } else {
@@ -143,8 +143,8 @@ void CondorUpdateFrame(void) {
                 }
             }
         }
-        if (g_CondorSubMode != 9 && g_CondorNotice == 0) {
-            if (g_CondorBattleState != 1) {
+        if (g_CondorSubMode != CONDOR_MODE_PAUSE && g_CondorNotice == 0) {
+            if (g_CondorBattleState != CONDOR_BATTLE_PLACING) {
                 CondorUpdateAllUnits();
                 CondorUpdateProjectiles();
             } else {
@@ -159,17 +159,17 @@ void CondorUpdateFrame(void) {
         break;
     }
 
-    if (g_CondorSubMode == 0) {
-        if (g_CondorNotice == 0 && g_CondorBattleState != 1) {
+    if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
+        if (g_CondorNotice == 0 && g_CondorBattleState != CONDOR_BATTLE_PLACING) {
             if (g_CondorEnemyCount == 0 && g_CondorOutcome == 0) {
-                g_CondorOutcome = 1;
+                g_CondorOutcome = CONDOR_WON;
             }
             if (g_CondorAllyCount == 0 && g_CondorOutcome == 0 && (u32)g_CondorFunds < 400) {
-                g_CondorOutcome = 2;
+                g_CondorOutcome = CONDOR_LOST;
             }
         }
-        if (g_CondorSubMode == 0 && g_CondorNotice == 0) {
-            if (g_CondorOutcome == 1) {
+        if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
+            if (g_CondorOutcome == CONDOR_WON) {
                 u8* base;
                 u32 size;
 
@@ -181,12 +181,12 @@ void CondorUpdateFrame(void) {
                     size &= ~3;
                     size += 4;
                 }
-                g_CondorSoundCmd = 0x10;
+                g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
                 g_CondorSoundParam1 = (s32)(base + size);
                 AkaoExec();
-                g_CondorSubMode = 12;
+                g_CondorSubMode = CONDOR_MODE_VICTORY;
             }
-            if (g_CondorOutcome == 2) {
+            if (g_CondorOutcome == CONDOR_LOST) {
                 CondorStartDefeat();
             }
         }

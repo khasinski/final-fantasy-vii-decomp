@@ -88,12 +88,12 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     }
     step = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
     unit->view.vz = g_CondorScreenDist;
-    unit->state = 0;
+    unit->state = CONDOR_STANDS;
     unit->order = 0;
     unit->animFlags = 0;
     unit->deadTimer = 0;
     unit->slot = index;
-    unit->flags = 1;
+    unit->flags = CONDOR_UNIT_USED;
     unit->scale.vx = step;
     unit->scale.vy = step;
     unit->scale.vz = step;
@@ -115,7 +115,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->stepReload = kind->stepReload;
     unit->pathPos = spawn->path << 8;
     unit->flash = rand() & 0x3FF;
-    unit->anim = 0;
+    unit->anim = CONDOR_ANIM_STAND;
     CondorResetUnitAnim(unit);
     unit->frameTimer += index & 7;
     unit->recoverTime = kind->recoverTime;

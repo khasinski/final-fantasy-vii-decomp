@@ -204,7 +204,7 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
             PopMatrix();
         }
     }
-    if (g_CondorSubMode == 15) {
+    if (g_CondorSubMode == CONDOR_MODE_CHOICE) {
         CondorDrawShadowBox(ot, bufIdx);
     }
     PopMatrix();
@@ -234,7 +234,7 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
     s32 spot;
     u32 depth;
 
-    if (g_CondorSubMode == 7) {
+    if (g_CondorSubMode == CONDOR_MODE_RING) {
         PushMatrix();
         g_CondorViewAngle.vx = 0;
         g_CondorViewAngle.vy = 0;
@@ -314,7 +314,7 @@ void CondorDrawFlash(void) {
         g_CondorFlashTimer -= 2;
         g_CondorDrawBuf->line.x0 = -96;
         g_CondorDrawBuf->line.x1 = 512;
-        if (g_CondorBattleState == 1) {
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorDrawBuf->line.y0 = g_CondorDrawBuf->line.y1 = 278;
         } else {
             g_CondorDrawBuf->line.y0 = g_CondorDrawBuf->line.y1 = g_CondorDeployLineY - 394;

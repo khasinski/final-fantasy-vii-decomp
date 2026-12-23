@@ -63,7 +63,7 @@ void CondorShowPicture(void) {
     for (i = 0; i < 0x100; i++) {
         black[i] = 0;
     }
-    g_AkaoCmd.opcode = 0x2B;
+    g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
     g_CondorSoundParam1 = 0x40;
     g_CondorSoundParam2 = 1;
     AkaoExec();
@@ -101,7 +101,7 @@ void CondorShowPicture(void) {
     CondorHideMapTiles();
     CondorSwapFrame();
     CondorDrawScene();
-    g_CondorSubMode = 14;
+    g_CondorSubMode = CONDOR_MODE_PICTURE;
     DrawSync(0);
     VSync(0);
     SetDispMask(0);

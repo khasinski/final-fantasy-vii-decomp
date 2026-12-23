@@ -35,7 +35,7 @@ void CondorChooseUnit(void) {
         g_CondorBoxH = 0x30;
     }
 
-    if (g_CondorUiState != 3) {
+    if (g_CondorUiState != CONDOR_UI_GOAL) {
         x = g_CondorCursor.x;
         y = g_CondorCursor.y;
     } else {
@@ -80,14 +80,14 @@ void CondorChooseUnit(void) {
         }
     }
 
-    g_CondorSubMode = 15;
+    g_CondorSubMode = CONDOR_MODE_CHOICE;
     g_CondorPauseFlag = 1;
     if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
-        g_CondorPhase = 1;
+        g_CondorPhase = CONDOR_LIGHT_FULL;
     } else {
-        g_CondorPhase = 3;
+        g_CondorPhase = CONDOR_LIGHT_PAUSE;
     }
-    g_CondorNextPhase = 2;
+    g_CondorNextPhase = CONDOR_LIGHT_MENU;
     g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
     g_CondorChoiceOldUnit = g_CondorCurUnit;
     choice = &g_CondorChoices[g_CondorChoice];
@@ -105,14 +105,14 @@ void CondorChooseUnit(void) {
 
 // Opens the menu of commands for the current unit.
 inline s32 CondorOpenCommands(void) {
-    if (g_CondorBattleState == 1) {
+    if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
         return;
     }
     if (g_CondorCurUnit == -1) {
         return 0;
     }
     CondorDrawUnitHpText();
-    g_CondorUiState = 2;
+    g_CondorUiState = CONDOR_UI_COMMANDS;
     g_CondorMenuCursor = 0;
     g_CondorMenuLeft = -8;
     g_CondorFingerX = -8;
@@ -127,14 +127,14 @@ inline s32 CondorOpenCommands(void) {
 s32 CondorTrySpawn(void) {
     CondorPoint point;
 
-    if (g_CondorSubMode != 0) {
+    if (g_CondorSubMode != CONDOR_MODE_BATTLE) {
         return 1;
     }
     if (g_CondorNotice != 0 || g_CondorCurUnit != -1) {
         return 1;
     }
     if (g_CondorAllyCount < CONDOR_ALLIES) {
-        if (g_CondorBattleState == 1) {
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             if (g_CondorCursor.y >= 0x2A0) {
                 return 1;
             }

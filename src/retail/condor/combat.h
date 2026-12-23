@@ -23,11 +23,11 @@ static inline s16 CondorIsFighter(CondorUnit* unit) {
 
     is = 0;
     switch (unit->aiType) {
-    case 1:
-    case 2:
-    case 5:
-    case 6:
-    case 7:
+    case CONDOR_AI_FIGHT:
+    case CONDOR_AI_SHOOT:
+    case CONDOR_AI_REPAIR:
+    case CONDOR_AI_WORK:
+    case CONDOR_AI_ENEMY:
         is = 1;
         break;
     }
@@ -49,11 +49,11 @@ static inline u8 CondorCalcDamage(CondorUnit* weapon, CondorUnit* target) {
 // Sets the first command through the struct and the second one through the variable at the same address: the
 // order of the constants shows that the original mixed the two.
 static inline void CondorPlayUnitSound(s32 sound, u16 x) {
-    g_AkaoCmd.opcode = 0x2A;
+    g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL3;
     g_CondorSoundParam1 = 0x40;
     g_CondorSoundParam2 = 0;
     AkaoExec();
-    g_CondorSoundCmd = 0x2A;
+    g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
     g_CondorSoundParam2 = sound;
     g_CondorSoundParam1 = (x & 0x1FF) >> 2;
     AkaoExec();
@@ -62,7 +62,7 @@ static inline void CondorPlayUnitSound(s32 sound, u16 x) {
 static inline void CondorKillUnit(CondorUnit* unit) {
     if (unit->deadTimer == 0) {
         unit->deadTimer = 0xFF;
-        if (unit->type < 16) {
+        if (unit->type < CONDOR_ENEMY) {
             g_CondorAllyCount--;
         } else {
             g_CondorEnemyCount--;

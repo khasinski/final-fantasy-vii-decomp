@@ -143,7 +143,7 @@ void CondorUploadName(s16 type, s16 index) {
             digits[1] = 11;
         } else {
             g_CondorNumber = g_CondorUnits[index].serial;
-            if (g_CondorSubMode == 7) {
+            if (g_CondorSubMode == CONDOR_MODE_RING) {
                 g_CondorNumber = g_CondorUnitSerials[type];
             }
             g_CondorDigitCount = 0;

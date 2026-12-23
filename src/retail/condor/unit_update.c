@@ -9,11 +9,11 @@ s16 CondorCanFight(CondorUnit* unit) {
     s16 can = 0;
 
     switch (aiType) {
-    case 1:
-    case 2:
-    case 5:
-    case 6:
-    case 7:
+    case CONDOR_AI_FIGHT:
+    case CONDOR_AI_SHOOT:
+    case CONDOR_AI_REPAIR:
+    case CONDOR_AI_WORK:
+    case CONDOR_AI_ENEMY:
         can = 1;
         break;
     }
@@ -65,7 +65,7 @@ s32 CondorUpdateAllUnits(void) {
             continue;
         }
         if (unit->deadTimer == 0) {
-            if (unit->flags & 0x10) {
+            if (unit->flags & CONDOR_UNIT_HURT) {
                 CondorUpdateHitFlash(unit);
             }
         }
@@ -74,7 +74,7 @@ s32 CondorUpdateAllUnits(void) {
                 if (unit->deadTimer == 0xFF) {
                     x = unit->pos.vx;
                     unit->deadTimer = 0x50;
-                    g_CondorSoundCmd = 0x2A;
+                    g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
                     g_CondorSoundParam2 = 0x16;
                     g_CondorSoundParam1 = (x & 0x1FF) >> 2;
                     AkaoExec();
@@ -90,8 +90,8 @@ s32 CondorUpdateAllUnits(void) {
                         unit->flags = 0;
                         g_CondorDyingIdx = -1;
                         g_CondorDyingActive = 0;
-                        if (unit->type == 16 && g_CondorOutcome == 0) {
-                            g_CondorOutcome = 1;
+                        if (unit->type == CONDOR_ENEMY && g_CondorOutcome == 0) {
+                            g_CondorOutcome = CONDOR_WON;
                         }
                     } else {
                         CondorUpdateDeathDissolve(unit);
@@ -102,7 +102,7 @@ s32 CondorUpdateAllUnits(void) {
             }
             continue;
         }
-        if (unit->type >= 16) {
+        if (unit->type >= CONDOR_ENEMY) {
             if (enemyY >= unit->pos.vy) {
                 enemyY = unit->pos.vy;
             }
@@ -112,7 +112,7 @@ s32 CondorUpdateAllUnits(void) {
                 deployY = y;
             }
         }
-        if (!(unit->flags & 4)) {
+        if (!(unit->flags & CONDOR_UNIT_DUEL)) {
             if (g_CondorUiState < 2 && g_CondorPauseFlag == 0) {
                 unit->stepTimer -= g_CondorSpeedStep;
                 if (unit->stepTimer == 0 || unit->stepTimer > 0xFEFF) {
@@ -137,7 +137,7 @@ s32 CondorUpdateAllUnits(void) {
         g_CondorEnemyAdvance = 96 - (enemyY - 448) / 6;
     }
     if (g_CondorEnemyAdvance < 88 && oldPct >= 88) {
-        g_CondorSoundCmd = 0x28;
+        g_CondorSoundCmd = CONDOR_SOUND_CHANNEL1;
         g_CondorSoundParam1 = 0x40;
         g_CondorSoundParam2 = 0;
         AkaoExec();
@@ -152,9 +152,9 @@ void CondorUpdateHitFlash(CondorUnit* unit) {
     if (unit->hitTimer != 0) {
         unit->hitTimer--;
         if (unit->hitTimer == 0) {
-            unit->flags &= 0xEF;
-            if (unit->anim != 2) {
-                unit->anim = 1;
+            unit->flags &= 0xFF & ~CONDOR_UNIT_HURT;
+            if (unit->anim != CONDOR_ANIM_ATTACK) {
+                unit->anim = CONDOR_ANIM_WALK;
                 CondorResetUnitAnim(unit);
             }
         }
@@ -167,7 +167,7 @@ void CondorHealUnit(CondorUnit* unit) {
     s16 hp;
 
     amount = *(u16*)CONDOR_HEAL_AMOUNT;
-    unit->flags &= 0xBF;
+    unit->flags &= 0xFF & ~CONDOR_UNIT_HEALED;
     slot = CondorFreePopup();
     if (slot != 0xFF) {
         g_CondorPopups[slot].timer = -0x7FFF;
@@ -180,7 +180,7 @@ void CondorHealUnit(CondorUnit* unit) {
     hp = unit->hp;
     hp += amount;
     if (hp >= unit->maxHp) {
-        unit->flags &= 0xBF;
+        unit->flags &= 0xFF & ~CONDOR_UNIT_HEALED;
         hp = unit->maxHp;
     }
     unit->hp = hp;
@@ -193,10 +193,10 @@ void CondorUpdateUnitAction(CondorUnit* unit, s32 index) {
     u16 flags;
 
     flags = unit->flags;
-    if (flags & 0x40) {
+    if (flags & CONDOR_UNIT_HEALED) {
         CondorHealUnit(unit);
     }
-    if (!(flags & 0x50)) {
+    if (!(flags & (CONDOR_UNIT_HURT | CONDOR_UNIT_HEALED))) {
         CondorChooseUnitAction(unit, index);
     }
 }

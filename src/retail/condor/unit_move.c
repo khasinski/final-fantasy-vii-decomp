@@ -3,7 +3,7 @@
 
 // Sends a unit to its target, or an enemy back to its path.
 void CondorInitUnitMove(CondorUnit* unit) {
-    if (unit->type >= 16) {
+    if (unit->type >= CONDOR_ENEMY) {
         if (unit->pathPos & 0xFF) {
             unit->pathPos--;
         }
@@ -19,7 +19,7 @@ void CondorInitUnitMove(CondorUnit* unit) {
         }
         unit->dir = CondorDirToAngle(&unit->vel);
     }
-    unit->flags &= 0xF7;
+    unit->flags &= 0xFF & ~CONDOR_UNIT_ASIDE;
 }
 
 static inline void CondorSavePlace(CondorUnit* unit) {
@@ -52,28 +52,28 @@ void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
         switch (unit->aiType) {
         case 0:
             break;
-        case 1:
+        case CONDOR_AI_FIGHT:
             CondorUpdateFighterUnit(unit);
             break;
-        case 2:
+        case CONDOR_AI_SHOOT:
             CondorUpdateGuardUnit(unit);
             break;
-        case 3:
-        case 4:
+        case CONDOR_AI_ROLL:
+        case CONDOR_AI_LOB:
             CondorUpdateShooterUnit(unit);
             break;
-        case 5:
+        case CONDOR_AI_REPAIR:
             CondorUpdateRepairUnit(unit);
             break;
-        case 6:
+        case CONDOR_AI_WORK:
             CondorUpdateBomberUnit(unit);
             break;
-        case 7:
+        case CONDOR_AI_ENEMY:
             CondorUpdateEnemyUnit(unit);
             break;
         }
     } else {
-        unit->animFlags &= 0xFD;
+        unit->animFlags &= 0xFF & ~CONDOR_FIGHTS;
     }
 }
 
@@ -135,7 +135,7 @@ void CondorGoAround(CondorUnit* unit) {
         CondorRestorePlace(unit);
         CondorApplyVelocity(unit);
     } else {
-        unit->flags |= 0x20;
+        unit->flags |= CONDOR_UNIT_OFF_GROUND;
         CondorRestorePlace(unit);
         if (!CondorSlideAlongEdge(unit) && !CondorTurnAside(unit)) {
             CondorRestorePlace(unit);

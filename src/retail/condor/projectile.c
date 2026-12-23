@@ -69,7 +69,7 @@ s16 CondorMoveProjectile(CondorUnit* unit) {
         if (unit->hp == 0) {
             unit->flags = 0;
             unit->deadTimer = 0;
-            g_AkaoCmd.opcode = 0x29;
+            g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL2;
             g_CondorSoundParam1 = 0x40;
             g_CondorSoundParam2 = 0;
             AkaoExec();
@@ -93,31 +93,31 @@ s16 CondorUpdateProjectiles(void) {
     CondorUnit* owner;
     s16 i;
 
-    if (g_CondorUiState >= 2 || g_CondorPauseFlag != 0 || g_CondorSubMode == 7) {
+    if (g_CondorUiState >= 2 || g_CondorPauseFlag != 0 || g_CondorSubMode == CONDOR_MODE_RING) {
         return;
     }
     unit = &g_CondorUnits[CONDOR_FIGHTERS];
     for (i = CONDOR_FIGHTERS; i < CONDOR_UNITS; unit++, i++) {
         if (unit->flags != 0 && (unit->stepTimer--, unit->stepTimer == 0)) {
             unit->stepTimer = unit->stepReload;
-            if (unit->type == 24) {
+            if (unit->type == CONDOR_MISSILE) {
                 CondorMoveProjectile(unit);
             } else {
-                if (unit->anim == 7) {
+                if (unit->anim == CONDOR_ANIM_BLOW) {
                     thrower = &g_CondorUnits[unit->unitClass];
                     if (thrower->deadTimer != 0) {
                         unit->flags = 0;
                     }
-                    if (thrower->anim != 2) {
+                    if (thrower->anim != CONDOR_ANIM_ATTACK) {
                         unit->flags = 0;
                     }
                 }
-                if (unit->type == 11 && CondorFindOverlaps(unit, CONDOR_ALLIES, CONDOR_FIGHTERS) != -1) {
+                if (unit->type == CONDOR_BOMB && CondorFindOverlaps(unit, CONDOR_ALLIES, CONDOR_FIGHTERS) != -1) {
                     unit->flags = 0;
                     unit->deadTimer = 0;
                     CondorAddExplosion(unit);
                     owner = &g_CondorUnits[unit->owner];
-                    if (owner->flags != 0 && owner->type == 13) {
+                    if (owner->flags != 0 && owner->type == CONDOR_WORKER) {
                         owner->pathPos &= 0x7F;
                     }
                 }
@@ -148,7 +148,7 @@ void CondorStartProjectile(CondorUnit* owner, CondorUnit* unit) {
     u16 x;
 
     switch (owner->type) {
-    case 4:
+    case CONDOR_SHOOTER:
     case 19:
         unit->frame = 4;
         unit->height = 2;
@@ -156,38 +156,38 @@ void CondorStartProjectile(CondorUnit* owner, CondorUnit* unit) {
         unit->pos.vy -= 16;
         unit->view.vy -= 16;
         x = unit->pos.vx;
-        g_AkaoCmd.opcode = 0x2A;
+        g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL3;
         g_AkaoCmd.params[0] = 0x40;
         g_AkaoCmd.params[1] = 0;
         AkaoExec();
-        g_CondorSoundCmd = 0x2A;
+        g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
         g_AkaoCmd.params[1] = 0xE4;
         g_AkaoCmd.params[0] = (x & 0x1FF) >> 2;
         AkaoExec();
         break;
-    case 5:
+    case CONDOR_STONER:
         unit->frame = 0;
         CondorPlayAt(0x29, 0xF3, unit->pos.vx);
         break;
-    case 6:
+    case CONDOR_TRISTONER:
         unit->frame = 0;
         CondorSpawnProjectile(unit, 0);
         CondorSpawnProjectile(unit, 1);
         CondorPlayAt(0x29, 0xE6, unit->pos.vx);
         break;
-    case 7:
+    case CONDOR_CATAPULT:
         unit->frame = 2;
         unit->pos.vy -= 40;
         unit->view.vy -= 40;
         CondorPlayAt(0x29, 0xE7, unit->pos.vx);
         break;
-    case 8:
+    case CONDOR_FIRE_CATAPULT:
         unit->frame = 3;
         unit->pos.vy -= 40;
         unit->view.vy -= 40;
         CondorPlayAt(0x29, 0xE7, unit->pos.vx);
         break;
-    case 24:
+    case CONDOR_MISSILE:
         if (unit->frame == 0) {
             unit->pos.vx -= 16;
             unit->view.vx -= 16;

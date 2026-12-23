@@ -59,7 +59,7 @@ s16 CondorUpdateChoice(void) {
         }
         break;
     case 2:
-        if (g_CondorPadRepeat & 0x2000) {
+        if (g_CondorPadRepeat & PADLright) {
             CondorPlayMenuSound(1);
             g_CondorChoice++;
             if (g_CondorChoice >= g_CondorChoiceCount) {
@@ -68,7 +68,7 @@ s16 CondorUpdateChoice(void) {
             g_CondorCurUnit = g_CondorChoices[g_CondorChoice].unit - g_CondorUnits;
             CondorShowCurUnit();
         }
-        if (g_CondorPadRepeat & 0x8000) {
+        if (g_CondorPadRepeat & PADLleft) {
             CondorPlayMenuSound(1);
             g_CondorChoice--;
             if (g_CondorChoice < 0) {
@@ -77,8 +77,8 @@ s16 CondorUpdateChoice(void) {
             g_CondorCurUnit = g_CondorChoices[g_CondorChoice].unit - g_CondorUnits;
             CondorShowCurUnit();
         }
-        if (g_CondorPadPressed & 0x60) {
-            if (g_CondorPadPressed & 0x20) {
+        if (g_CondorPadPressed & (PADRright | PADRdown)) {
+            if (g_CondorPadPressed & PADRright) {
                 g_CondorOrderStatus = 1;
                 CondorPlayMenuSound(1);
             } else {
@@ -135,17 +135,17 @@ s16 CondorUpdateChoice(void) {
                 g_CondorCurUnit = g_CondorChoiceOldUnit;
             }
             CondorShowCurUnit();
-            g_CondorSubMode = 0;
+            g_CondorSubMode = CONDOR_MODE_BATTLE;
             g_CondorPauseFlag = 0;
-            if (g_CondorUiState == 1) {
+            if (g_CondorUiState == CONDOR_UI_MAP) {
                 if (g_CondorOrderStatus == 1 && g_CondorUnits[g_CondorCurUnit].type < 16) {
                     CondorOpenCommands();
                 } else {
-                    g_CondorNextPhase = 1;
+                    g_CondorNextPhase = CONDOR_LIGHT_FULL;
                     g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
                 }
             }
-            if (g_CondorUiState == 3) {
+            if (g_CondorUiState == CONDOR_UI_GOAL) {
                 if (g_CondorOrderStatus == 1) {
                     g_CondorSelectedTarget = g_CondorCurUnit;
                 }

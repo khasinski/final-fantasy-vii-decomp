@@ -5,7 +5,7 @@
 #define BANK1_CONDOR_STAGE 0xA9
 #define BANK1_CONDOR_ALLIES 0xAA
 #define BANK1_CONDOR_DEFEATED 0xAB
-#define BANK1_CONDOR_WON 0xAC
+#define BANK1_CONDOR_LOST 0xAC
 #define BANK1_CONDOR_ENEMIES 0xAF
 #define BANK1_CONDOR_KIND_SET 0xB3
 
@@ -22,7 +22,7 @@ static inline void CondorPlayMusic(s32 index) {
     u32 offset;
 
     offset = CondorAlign(((u32*)CONDOR_SOUNDS)[index]);
-    g_AkaoCmd.opcode = 0x10;
+    g_AkaoCmd.opcode = CONDOR_SOUND_MUSIC;
     g_CondorSoundParam1 = CONDOR_SOUNDS + offset;
 }
 
@@ -30,13 +30,13 @@ static inline void CondorPlayBattleMusic(u8* file) {
     u32 offset;
 
     offset = CondorAlign(*(u32*)file);
-    g_AkaoCmd.opcode = 0x10;
+    g_AkaoCmd.opcode = CONDOR_SOUND_MUSIC;
     g_CondorSoundParam1 = (s32)(file + offset);
 }
 
 static inline void CondorStopScreen(void) {
     DrawSync(0);
-    g_AkaoCmd.opcode = 0xF0;
+    g_AkaoCmd.opcode = CONDOR_SOUND_STOP_ALL;
     AkaoExec();
     SetDispMask(0);
 }
@@ -46,7 +46,7 @@ void CondorMainLoop(void) {
     SaveWork* save;
 
     g_CondorScaleDivisor = 10;
-    g_CondorBattleState = 1;
+    g_CondorBattleState = CONDOR_BATTLE_PLACING;
     save = &Savemap;
     g_CondorStageId = Savemap.memory_bank_1[BANK1_CONDOR_STAGE];
     if (g_CondorStageId >= 7) {
@@ -76,7 +76,7 @@ void CondorMainLoop(void) {
     save->memory_bank_1[BANK1_CONDOR_ALLIES] = g_CondorAllyCount;
     save->memory_bank_1[BANK1_CONDOR_ENEMIES] = g_CondorEnemyCount;
     save->memory_bank_1[BANK1_CONDOR_DEFEATED] = g_CondorEnemiesSent - g_CondorEnemyCount;
-    save->memory_bank_1[BANK1_CONDOR_WON] = g_CondorResult == 4;
+    save->memory_bank_1[BANK1_CONDOR_LOST] = g_CondorResult == CONDOR_END_LOST;
     save->gil = g_CondorFunds;
 }
 
@@ -91,13 +91,13 @@ void CondorRunFrame(s16 input) {
     case 0:
         CondorUpdateFrame();
         break;
-    case 1: // start over
+    case CONDOR_RESTART: // start over
         CondorStopScreen();
         while (InputReadPadsRaw() != 0) {
             VSync(0);
         }
         CondorInitBattle();
-        if (g_CondorBattleState == 1) {
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             u8* file = (u8*)CONDOR_SOUNDS;
 
             CondorPlayBattleMusic(file);
@@ -106,15 +106,15 @@ void CondorRunFrame(s16 input) {
         }
         AkaoExec();
         break;
-    case 2: // the other half of the battle
+    case CONDOR_OTHER_HALF: // the other half of the battle
         CondorStopScreen();
-        if (g_CondorBattleState == 1) {
-            g_CondorBattleState = 0;
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
+            g_CondorBattleState = CONDOR_BATTLE_GIVEN;
         } else {
-            g_CondorBattleState = 1;
+            g_CondorBattleState = CONDOR_BATTLE_PLACING;
         }
         CondorInitBattle();
-        if (g_CondorBattleState == 1) {
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             CondorPlayMusic(3);
         } else {
             u8* file = (u8*)CONDOR_SOUNDS;
@@ -124,7 +124,7 @@ void CondorRunFrame(s16 input) {
         AkaoExec();
         g_CondorUploadTextId = 12;
         break;
-    case 3: // the battle, with the units that were placed
+    case CONDOR_START_BATTLE: // the battle, with the units that were placed
         CondorStopScreen();
         unit = g_CondorUnits;
         saved = g_CondorSavedUnits;
@@ -147,7 +147,7 @@ void CondorRunFrame(s16 input) {
         break;
     default:
         DrawSync(0);
-        g_AkaoCmd.opcode = 0xF0;
+        g_AkaoCmd.opcode = CONDOR_SOUND_STOP_ALL;
         AkaoExec();
         break;
     }

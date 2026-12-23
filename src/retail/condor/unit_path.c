@@ -17,7 +17,7 @@ void CondorAdvancePath(CondorUnit* unit) {
     unit->vel.vx = 0;
     unit->vel.vy = 0;
     unit->vel.vz = 0;
-    if (unit->type < 16) {
+    if (unit->type < CONDOR_ENEMY) {
         unit->vel.vy = 0x100;
         unit->targetX = 0;
         unit->targetY = 0;
@@ -40,7 +40,7 @@ void CondorAdvancePath(CondorUnit* unit) {
             unit->dir = CondorDirToAngle(&unit->vel);
         } else {
             unit->dir = 0x800;
-            unit->animFlags &= 0xFE;
+            unit->animFlags &= 0xFF & ~CONDOR_MOVES;
         }
     }
     unit->flash = 0;

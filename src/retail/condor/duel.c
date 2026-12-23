@@ -7,11 +7,11 @@ void CondorPlayAttackSound(CondorUnit* unit) {
     case 19:
         CondorPlayUnitSound(0xE3, unit->pos.vx);
         break;
-    case 4:
+    case CONDOR_SHOOTER:
         CondorPlayUnitSound(0xE4, unit->pos.vx);
         break;
-    case 12:
-    case 13:
+    case CONDOR_REPAIRER:
+    case CONDOR_WORKER:
     case 18:
         CondorPlayUnitSound(0xE1, unit->pos.vx);
         break;
@@ -60,8 +60,8 @@ s16 CondorDuel(s32 index, s32 other) {
     value = unit->duelStep;
     switch (value) {
     case 1:
-        unit->anim = 2;
-        unit->animFlags |= 2;
+        unit->anim = CONDOR_ANIM_ATTACK;
+        unit->animFlags |= CONDOR_FIGHTS;
         CondorResetUnitAnim(unit);
         unit->duelStep = 2;
         CondorPlayAttackSound(unit);
@@ -70,7 +70,7 @@ s16 CondorDuel(s32 index, s32 other) {
         if (slot != -1) {
             unit->weapon = slot;
             weapon = &g_CondorUnits[slot];
-            weapon->anim = 7;
+            weapon->anim = CONDOR_ANIM_BLOW;
             weapon->stepReload = 1;
             weapon->stepTimer = 1;
             weapon->unitClass = index;
@@ -81,16 +81,16 @@ s16 CondorDuel(s32 index, s32 other) {
         break;
     case 2:
         if (unit->frameTimer == 0xFF) {
-            unit->anim = 0;
+            unit->anim = CONDOR_ANIM_STAND;
             CondorResetUnitAnim(unit);
             unit->duelStep = 3;
             if (CONDOR_IS_GONE(target)) {
                 unit->duelStep = 5;
             }
-            if (g_CondorSubMode == 5 && unit->weapon != 0xFF) {
+            if (g_CondorSubMode == CONDOR_MODE_DUEL && unit->weapon != 0xFF) {
                 g_CondorUnits[unit->weapon].flags = 0;
             }
-        } else if (g_CondorSubMode == 5 && unit->weapon != 0xFF) {
+        } else if (g_CondorSubMode == CONDOR_MODE_DUEL && unit->weapon != 0xFF) {
             CondorUnit* thrown = &g_CondorUnits[unit->weapon];
             if (thrown->flags != 0) {
                 CondorStepUnitAnim(thrown);
@@ -99,9 +99,9 @@ s16 CondorDuel(s32 index, s32 other) {
         break;
     case 3:
         CondorShowDuelDamage(unit, target);
-        target->animFlags |= 2;
-        if (target->anim != 2 && target->anim != 3) {
-            target->anim = 3;
+        target->animFlags |= CONDOR_FIGHTS;
+        if (target->anim != CONDOR_ANIM_ATTACK && target->anim != CONDOR_ANIM_HURT) {
+            target->anim = CONDOR_ANIM_HURT;
             CondorResetUnitAnim(target);
             unit->duelStep = 4;
         } else {
@@ -109,9 +109,9 @@ s16 CondorDuel(s32 index, s32 other) {
         }
         break;
     case 4:
-        if (target->frameTimer == 0xFF || target->anim != 3) {
-            if (target->anim != 2 && target->anim != 3) {
-                target->anim = 0;
+        if (target->frameTimer == 0xFF || target->anim != CONDOR_ANIM_HURT) {
+            if (target->anim != CONDOR_ANIM_ATTACK && target->anim != CONDOR_ANIM_HURT) {
+                target->anim = CONDOR_ANIM_STAND;
                 CondorResetUnitAnim(target);
             }
             unit->duelStep = 5;
@@ -120,7 +120,7 @@ s16 CondorDuel(s32 index, s32 other) {
     case 5:
         unit->duelStep = 0;
         unit->damage = 120;
-        unit->anim = 0;
+        unit->anim = CONDOR_ANIM_STAND;
         CondorResetUnitAnim(unit);
         value = target->hp;
         value -= CondorCalcDamage(unit, target);
@@ -133,7 +133,7 @@ s16 CondorDuel(s32 index, s32 other) {
         }
         if (!CONDOR_IS_GONE(target)) {
             if (value == 0) {
-                if (target->type >= 16) {
+                if (target->type >= CONDOR_ENEMY) {
                     if (g_CondorCurUnit == -1) {
                         g_CondorCurUnit = unit - g_CondorUnits;
                         CondorDrawUnitHpText();
@@ -147,13 +147,13 @@ s16 CondorDuel(s32 index, s32 other) {
                     unit->targetX = 0;
                     unit->vel.vy = 0;
                     unit->vel.vx = 0;
-                    unit->animFlags &= 0xFC;
+                    unit->animFlags &= 0xFF & ~(CONDOR_MOVES | CONDOR_FIGHTS);
                 }
                 CondorKillUnit(target);
                 return 2;
             }
-            if (target->anim != 2 && target->anim != 3) {
-                target->anim = 0;
+            if (target->anim != CONDOR_ANIM_ATTACK && target->anim != CONDOR_ANIM_HURT) {
+                target->anim = CONDOR_ANIM_STAND;
 #ifdef RETAIL_JP
                 CondorResetUnitAnim(unit); // the wrong one
 #else
@@ -169,7 +169,7 @@ s16 CondorDuel(s32 index, s32 other) {
 
 // Goes on with the battle, and with the menu of the unit that had one.
 void CondorEndMeleeDuel(s32 index, s32 other) {
-    g_CondorSubMode = 0;
+    g_CondorSubMode = CONDOR_MODE_BATTLE;
     g_CondorPauseFlag = 0;
     g_CondorUnits[index].duelStep = 0;
     g_CondorUnits[other].duelStep = 0;
@@ -182,15 +182,15 @@ void CondorEndMeleeDuel(s32 index, s32 other) {
             if (CondorCanFight(&g_CondorUnits[g_CondorFocusUnit]) != 0) {
                 CondorOpenCommands();
             } else {
-                CondorStartPhase(1);
+                CondorStartPhase(CONDOR_LIGHT_FULL);
             }
         } else {
-            CondorStartPhase(1);
+            CondorStartPhase(CONDOR_LIGHT_FULL);
         }
     } else {
-        g_CondorUiState = 1;
+        g_CondorUiState = CONDOR_UI_MAP;
         g_CondorCurUnit = -1;
-        CondorStartPhase(1);
+        CondorStartPhase(CONDOR_LIGHT_FULL);
     }
 
     g_CondorDuelAbort = 0;

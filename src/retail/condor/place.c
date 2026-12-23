@@ -86,13 +86,13 @@ s16 CondorOpenRing(void) {
 
     g_CondorPauseFlag = 1;
     if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
-        g_CondorPhase = 1;
+        g_CondorPhase = CONDOR_LIGHT_FULL;
     } else {
-        g_CondorPhase = 3;
+        g_CondorPhase = CONDOR_LIGHT_PAUSE;
     }
     count = 0;
     slot = CONDOR_RING;
-    g_CondorNextPhase = 2;
+    g_CondorNextPhase = CONDOR_LIGHT_MENU;
     g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
     g_CondorRingFront = 0;
     g_CondorAimAngle = 0;
@@ -133,7 +133,7 @@ s16 CondorOpenRing(void) {
     g_CondorRingCenter.vz = unit->view.vz - 0x118;
     CondorPlaceInRing(unit, -(count * (u16)g_CondorRingSlice));
     slot++;
-    g_CondorSubMode = 7;
+    g_CondorSubMode = CONDOR_MODE_RING;
     CondorUploadName(g_CondorSpawnBuf->type, g_CondorPlacedSlot + 1);
     CondorDrawKindInfo(g_CondorSpawnBuf->type);
     count++;
@@ -154,7 +154,7 @@ s16 CondorOpenRing(void) {
     CONDOR_RING_MARK(66, 17, 12);
     CONDOR_RING_MARK(65, 18, 34);
     CONDOR_RING_MARK(64, 19, 56);
-    g_CondorSubMode = 7;
+    g_CondorSubMode = CONDOR_MODE_RING;
     return 0;
 }
 
@@ -172,7 +172,7 @@ s32 CondorSpawnAllyUnit(u8 type) {
 
     slot = CondorFindFreeUnit(0, CONDOR_ALLIES);
     if (slot != 0xFFFF) {
-        g_CondorSubMode = 8;
+        g_CondorSubMode = CONDOR_MODE_PLACE;
         g_CondorPlacedSlot = slot;
         g_CondorSpawnBuf->type = type;
         g_CondorSpawnBuf->path = 0;
@@ -184,7 +184,7 @@ s32 CondorSpawnAllyUnit(u8 type) {
         if (CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point) == 1) {
             CondorPlayMenuSound(3);
             unit->flags = 0;
-            g_CondorSubMode = 0;
+            g_CondorSubMode = CONDOR_MODE_BATTLE;
             return 1;
         }
         CondorPlayMenuSound(1);
@@ -196,8 +196,8 @@ s32 CondorSpawnAllyUnit(u8 type) {
         CondorDrawUnitHpText();
     }
 
-    if (unit->aiType == 3 || unit->aiType == 4) {
-        g_CondorSubMode = 8;
+    if (unit->aiType == CONDOR_AI_ROLL || unit->aiType == CONDOR_AI_LOB) {
+        g_CondorSubMode = CONDOR_MODE_PLACE;
         range = unit->range;
         g_CondorAimAngle = 0x200;
         g_CondorRingFront = 0;
@@ -205,15 +205,15 @@ s32 CondorSpawnAllyUnit(u8 type) {
     } else {
         shown = &g_CondorUnits[CONDOR_RING];
         count = g_CondorRingCount;
-        CondorStartPhase(1);
+        CondorStartPhase(CONDOR_LIGHT_FULL);
         g_CondorPauseFlag = 0;
         for (i = 0; i < count; i++, shown++) {
             shown->flags = 0;
         }
-        if (g_CondorBattleState == 1) {
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorUploadTextId = 12;
         }
-        g_CondorSubMode = 0;
+        g_CondorSubMode = CONDOR_MODE_BATTLE;
     }
     return 0;
 }
@@ -222,13 +222,13 @@ s32 CondorSpawnAllyUnit(u8 type) {
 static inline void CondorTurnAim(CondorUnit* unit) {
     s16 angle;
 
-    if (g_CondorPadHeld & 0x8000) {
+    if (g_CondorPadHeld & PADLleft) {
         g_CondorAimAngle -= 32;
         if (g_CondorAimAngle < 0) {
             g_CondorAimAngle = 0;
         }
     }
-    if (g_CondorPadHeld & 0x2000) {
+    if (g_CondorPadHeld & PADLright) {
         g_CondorAimAngle += 32;
         if (g_CondorAimAngle > 0x400) {
             g_CondorAimAngle = 0x400;
@@ -241,8 +241,8 @@ static inline void CondorTurnAim(CondorUnit* unit) {
 }
 
 static inline void CondorEndAim(void) {
-    CondorStartPhase(1);
-    g_CondorSubMode = 0;
+    CondorStartPhase(CONDOR_LIGHT_FULL);
+    g_CondorSubMode = CONDOR_MODE_BATTLE;
     g_CondorPauseFlag = 0;
 }
 
@@ -254,11 +254,11 @@ void CondorUpdatePlaceAim(void) {
 
     unit = &g_CondorUnits[g_CondorCurUnit];
     CondorTurnAim(unit);
-    if (g_CondorPadPressed & 0x20) {
+    if (g_CondorPadPressed & PADRright) {
         CondorPlayMenuSound(1);
         CondorEndAim();
     }
-    if (g_CondorPadPressed & 0x40) {
+    if (g_CondorPadPressed & PADRdown) {
         CondorPlayMenuSound(4);
         CondorEndAim();
         g_CondorFunds += g_CondorUnitCost;
@@ -282,13 +282,13 @@ void CondorUpdateRotateAim(void) {
 
     unit = &g_CondorUnits[g_CondorCurUnit];
     CondorTurnAim(unit);
-    if (g_CondorPadPressed & 0x20) {
+    if (g_CondorPadPressed & PADRright) {
         CondorPlayMenuSound(1);
         CondorEndAim();
         unit->range = g_CondorRangeRadius;
         CondorLeaveUnit();
     }
-    if (g_CondorPadPressed & 0x40) {
+    if (g_CondorPadPressed & PADRdown) {
         CondorPlayMenuSound(4);
         angle = g_CondorOldAim;
         CondorEndAim();

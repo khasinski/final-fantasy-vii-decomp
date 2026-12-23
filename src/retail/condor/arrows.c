@@ -31,7 +31,7 @@ void CondorPlaceArrows(void) {
         arrow->angle.vy = 0;
         arrow->angle.vz = dir;
         arrow->aimDir = 0;
-        if (g_CondorSubMode == 0) {
+        if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
             CondorTurnStep(dir, 100);
             arrow->targetX = arrow->pos.vx + g_CondorLineStepX;
             arrow->targetY = arrow->pos.vy + g_CondorLineStepY;
@@ -54,22 +54,22 @@ void CondorPlaceArrows(void) {
         g_CondorUnits[67].angle.vz = 0;
     }
 
-    if (g_CondorSubMode == 8 || g_CondorSubMode == 16) {
+    if (g_CondorSubMode == CONDOR_MODE_PLACE || g_CondorSubMode == CONDOR_MODE_TURN) {
         unit = &g_CondorUnits[g_CondorCurUnit];
         switch (unit->type) {
-        case 5:
+        case CONDOR_STONER:
             arrow = &g_CondorUnits[68];
             arrow->frame = 0;
             CondorBuildUnitMesh(arrow, 1);
             g_CondorUnits[68].scale.vz = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
             break;
-        case 6:
+        case CONDOR_TRISTONER:
             arrow = &g_CondorUnits[68];
             arrow->frame = 0;
             CondorBuildUnitMesh(arrow, 1);
             g_CondorUnits[68].scale.vz = g_CondorScreenDist / (u16)g_CondorScaleDivisor * 100 / 75;
             break;
-        case 8:
+        case CONDOR_FIRE_CATAPULT:
         default:
             arrow = &g_CondorUnits[67];
             arrow->frame = 1;
@@ -90,7 +90,7 @@ void CondorPlaceArrows(void) {
             CondorTurnStep(unit->aimDir, g_CondorRangeRadius);
             arrow->view.vx = unit->view.vx + g_CondorLineStepX;
             arrow->view.vy = unit->view.vy + g_CondorLineStepY - 40;
-            if (unit->type == 8) {
+            if (unit->type == CONDOR_FIRE_CATAPULT) {
                 arrow->scale.vx = g_CondorScreenDist / (u16)g_CondorScaleDivisor * 2;
             } else {
                 arrow->scale.vx = g_CondorScreenDist / (u16)g_CondorScaleDivisor;

@@ -28,7 +28,7 @@ void CondorSpawnInitialAllies(void) {
     s32 slot;
     u16 dir;
 
-    if (g_CondorBattleState == 0) {
+    if (g_CondorBattleState == CONDOR_BATTLE_GIVEN) {
         unit = g_CondorUnits;
         spawn = CONDOR_FIRST_ALLIES;
         while (spawn->type != 0xFF) {
@@ -42,7 +42,7 @@ void CondorSpawnInitialAllies(void) {
             spawn++;
         }
     }
-    if (g_CondorBattleState == 2) {
+    if (g_CondorBattleState == CONDOR_BATTLE_SAVED) {
         unit = g_CondorUnits;
         saved = g_CondorSavedUnits;
         while (saved->x != -1) {
@@ -78,7 +78,7 @@ void CondorSpawnNextEnemy(void) {
     CondorPoint point;
     CondorUnit* unit;
 
-    if (g_CondorBattleState == 1) {
+    if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
         return;
     }
     spawn = CONDOR_ENEMIES(g_CondorStageId);

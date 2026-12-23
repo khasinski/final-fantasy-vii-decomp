@@ -42,7 +42,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
     s16 tri;
 
     tri = CondorCheckNav(unit->navTri, unit->view.vx, unit->view.vy);
-    if (unit->flags & 0x20) {
+    if (unit->flags & CONDOR_UNIT_OFF_GROUND) {
         if (tri != unit->navTri) {
             tri = CondorFindNeighborNav(unit);
             if (tri != -1) {
@@ -58,7 +58,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
             if (tri != -1) {
                 unit->navTri = tri;
                 CondorStandOn(unit);
-                unit->flags &= 0xDF;
+                unit->flags &= 0xFF & ~CONDOR_UNIT_OFF_GROUND;
             } else {
                 CondorGoAround(unit);
             }
@@ -81,14 +81,14 @@ void CondorStepUnitMove(CondorUnit* unit) {
     }
     if ((unit->vel.vx | unit->vel.vy) == 0) {
         unit->targetX = unit->targetY = 0;
-        if (unit->type >= 16) {
+        if (unit->type >= CONDOR_ENEMY) {
             CondorAdvancePath(unit);
         } else {
-            unit->state = 0;
+            unit->state = CONDOR_STANDS;
             unit->vel.vx = 0;
             unit->vel.vy = 0;
             unit->vel.vz = 0;
-            unit->animFlags &= 0xFE;
+            unit->animFlags &= 0xFF & ~CONDOR_MOVES;
             if (g_CondorCurUnit == -1) {
                 g_CondorCurUnit = unit - g_CondorUnits;
                 CondorDrawUnitHpText();

@@ -20,7 +20,7 @@ void CondorApplyDamage(CondorUnit* target) {
     s16 hp;
 
     damage = target->damage;
-    target->anim = 3;
+    target->anim = CONDOR_ANIM_HURT;
     CondorResetUnitAnim(target);
     CondorAddPopup(target, damage);
     hp = target->hp;
@@ -41,7 +41,7 @@ void CondorApplyDamage(CondorUnit* target) {
 
 // The timers start again even for a unit that is still hurt from the last time.
 static inline void CondorHurt(CondorUnit* weapon, CondorUnit* target) {
-    target->flags |= 0x10;
+    target->flags |= CONDOR_UNIT_HURT;
     if (target->hitTimer == 0) {
         target->hitTimer = 40;
     }
@@ -67,8 +67,8 @@ s16 CondorHitEnemies(CondorUnit* weapon) {
             CondorHurt(weapon, target);
             return 1;
         default:
-            if (!(target->flags & 0x10) && target->hitTimer == 0) {
-                target->flags |= 0x10;
+            if (!(target->flags & CONDOR_UNIT_HURT) && target->hitTimer == 0) {
+                target->flags |= CONDOR_UNIT_HURT;
                 target->hitTimer = 40;
                 target->stepTimer = 0;
                 target->damage = CondorCalcDamage(weapon, target);
@@ -91,7 +91,7 @@ s16 CondorHitAllies(CondorUnit* weapon) {
     }
     for (i = 0; i < g_CondorHitCount; i++) {
         target = g_CondorHits[i].unit;
-        if (!(target->flags & 0x10)) {
+        if (!(target->flags & CONDOR_UNIT_HURT)) {
             CondorHurt(weapon, target);
             return 1;
         }

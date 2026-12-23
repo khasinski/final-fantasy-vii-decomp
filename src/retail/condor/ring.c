@@ -47,14 +47,14 @@ void CondorUpdateRing(void) {
     }
     g_CondorUnits[64].angle.vy = g_CondorUnits[65].angle.vy = g_CondorUnits[66].angle.vy = -g_CondorMarkSpin;
 
-    if (g_CondorPadHeld & 0x8000) {
+    if (g_CondorPadHeld & PADLleft) {
         g_CondorRingTurn = -48;
     }
-    if (g_CondorPadHeld & 0x2000) {
+    if (g_CondorPadHeld & PADLright) {
         g_CondorRingTurn = 48;
     }
     if (g_CondorRingTurn != 0) {
-        if ((g_CondorPadHeld & 0xA000) == 0) {
+        if ((g_CondorPadHeld & (PADLright | PADLleft)) == 0) {
             if (g_CondorRingTurn > 0) {
                 angle = g_CondorAimAngle & 0xFFF;
                 from = CondorRingPlace(angle);
@@ -97,7 +97,7 @@ void CondorUpdateRing(void) {
     }
     if (place != g_CondorRingFront) {
         g_CondorRingFront = place;
-        g_AkaoCmd.opcode = 0x28;
+        g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL1;
         g_CondorSoundParam1 = 0x40;
         g_CondorSoundParam2 = 1;
         AkaoExec();
@@ -108,12 +108,12 @@ void CondorUpdateRing(void) {
         CondorUploadName(g_CondorRingKinds[place], g_CondorPlacedSlot + 1);
         CondorDrawKindInfo(g_CondorRingKinds[place]);
     }
-    if ((g_CondorPadHeld & 0xA000) == 0) {
+    if ((g_CondorPadHeld & (PADLright | PADLleft)) == 0) {
         g_CondorUnits[first + place].angle.vy = 0;
         switch (g_CondorRingKinds[place]) {
-        case 2:
-        case 3:
-        case 4:
+        case CONDOR_ATTACKER:
+        case CONDOR_DEFENDER:
+        case CONDOR_SHOOTER:
             g_CondorRingInfo = g_CondorRingKinds[place] - 1;
             break;
         default:
@@ -124,33 +124,33 @@ void CondorUpdateRing(void) {
         g_CondorRingInfo = 0;
     }
 
-    if (g_CondorPadPressed & 0x20) {
+    if (g_CondorPadPressed & PADRright) {
         if (g_CondorRingKinds[place] != 9 && (u32)g_CondorFunds >= g_CondorUnitCost) {
             CondorClearRing();
-            if (g_CondorBattleState == 1) {
+            if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
                 g_CondorUploadTextId = 12;
             }
             CondorSpawnAllyUnit(g_CondorRingKinds[place]);
             CondorUpdateUnitCounts();
         } else {
-            g_AkaoCmd.opcode = 0x2B;
+            g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
             g_CondorSoundParam1 = 0x40;
             g_CondorSoundParam2 = 3;
             AkaoExec();
         }
     }
-    if (g_CondorPadPressed & 0x40) {
-        g_AkaoCmd.opcode = 0x2B;
+    if (g_CondorPadPressed & PADRdown) {
+        g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
         g_CondorSoundParam1 = 0x40;
         g_CondorSoundParam2 = 4;
         AkaoExec();
         CondorClearRing();
-        if (g_CondorBattleState == 1) {
+        if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorUploadTextId = 12;
         }
-        g_CondorNextPhase = 1;
+        g_CondorNextPhase = CONDOR_LIGHT_FULL;
         g_CondorBufDirty0 = g_CondorBufDirty1 = 1;
         g_CondorPauseFlag = 0;
-        g_CondorSubMode = 0;
+        g_CondorSubMode = CONDOR_MODE_BATTLE;
     }
 }

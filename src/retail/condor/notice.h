@@ -25,7 +25,7 @@ static inline void CondorShowNotice(s32 kind, s16 title, s16 index) {
     g_CondorIntroStep = 0;
     g_CondorBannerY = -32;
     CondorStartDarkFade();
-    g_CondorSubMode = 17;
+    g_CondorSubMode = CONDOR_MODE_NOTICE;
 }
 
 #endif

@@ -4,6 +4,7 @@
 #include <game.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include <libetc.h>
 #include <akao.h>
 
 #define CONDOR_ALLIES 20
@@ -15,6 +16,140 @@
 #if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
 #define CONDOR_WIDE_TEXT
 #endif
+
+// What the numbers of units, modes and orders mean.
+enum CondorKind {
+    CONDOR_FIGHTER = 1,
+    CONDOR_ATTACKER = 2, // the names of this one and the next are from their order in the ring
+    CONDOR_DEFENDER = 3,
+    CONDOR_SHOOTER = 4,
+    CONDOR_STONER = 5,
+    CONDOR_TRISTONER = 6,
+    CONDOR_CATAPULT = 7,
+    CONDOR_FIRE_CATAPULT = 8,
+    CONDOR_BOMB = 11,
+    CONDOR_REPAIRER = 12,
+    CONDOR_WORKER = 13, // sets bombs
+    CONDOR_ENEMY = 16,  // from here on they are enemies
+    CONDOR_COMMANDER = CONDOR_ENEMY,
+    CONDOR_MISSILE = 24,
+    CONDOR_POINTER = 26,
+    CONDOR_AIM_MARK = 27
+};
+
+enum CondorAi {
+    CONDOR_AI_FIGHT = 1,
+    CONDOR_AI_SHOOT = 2, // a soldier that throws at what comes near
+    CONDOR_AI_ROLL = 3,  // a machine
+    CONDOR_AI_LOB = 4,   // another machine
+    CONDOR_AI_REPAIR = 5,
+    CONDOR_AI_WORK = 6,
+    CONDOR_AI_ENEMY = 7
+};
+
+enum CondorUnitFlag {
+    CONDOR_UNIT_USED = 1,
+    CONDOR_UNIT_DUEL = 4,
+    CONDOR_UNIT_ASIDE = 8, // it goes past another one
+    CONDOR_UNIT_HURT = 0x10,
+    CONDOR_UNIT_OFF_GROUND = 0x20, // it looks for a way along the edge
+    CONDOR_UNIT_HEALED = 0x40
+};
+
+// The first three are also the lights in the panel of a unit.
+enum CondorAnimFlag {
+    CONDOR_MOVES = 1,
+    CONDOR_FIGHTS = 2,
+    CONDOR_HEALS = 4,
+    CONDOR_HAS_THROWN = 0x80
+};
+
+enum CondorUnitState {
+    CONDOR_STANDS = 0,
+    CONDOR_WALKS = 1,
+    CONDOR_SHOOTS = 2,
+    CONDOR_CHASES = 3,
+    CONDOR_WORKS = 4, // heals, or loads the machine again
+    CONDOR_GOES_TO_HEAL = 5,
+    CONDOR_SETS_BOMB = 10
+};
+
+enum CondorAnim {
+    CONDOR_ANIM_STAND = 0,
+    CONDOR_ANIM_WALK = 1,
+    CONDOR_ANIM_ATTACK = 2,
+    CONDOR_ANIM_HURT = 3,
+    CONDOR_ANIM_LOAD = 5,
+    CONDOR_ANIM_WORK = 6,
+    CONDOR_ANIM_BLOW = 7 // the mark of a blow
+};
+
+// What goes on in g_CondorSubMode.
+enum CondorSubMode {
+    CONDOR_MODE_BATTLE = 0,
+    CONDOR_MODE_TO_UNIT = 2,   // the cursor goes to a unit
+    CONDOR_MODE_FROM_GOAL = 3, // and back from the place of an order
+    CONDOR_MODE_INTRO = 4,
+    CONDOR_MODE_DUEL = 5,
+    CONDOR_MODE_DUEL_BACK = 6, // the blow of the other one
+    CONDOR_MODE_RING = 7,
+    CONDOR_MODE_PLACE = 8,
+    CONDOR_MODE_PAUSE = 9,
+    CONDOR_MODE_CONFIRM = 10,
+    CONDOR_MODE_DEFEAT = 11,
+    CONDOR_MODE_VICTORY = 12,
+    CONDOR_MODE_CURSOR = 13,
+    CONDOR_MODE_PICTURE = 14,
+    CONDOR_MODE_CHOICE = 15,
+    CONDOR_MODE_TURN = 16,
+    CONDOR_MODE_NOTICE = 17
+};
+
+// What the pad moves, in g_CondorUiState.
+enum CondorUi {
+    CONDOR_UI_MAP = 1,
+    CONDOR_UI_COMMANDS = 2,
+    CONDOR_UI_GOAL = 3
+};
+
+// g_CondorBattleState
+enum CondorBattle {
+    CONDOR_BATTLE_GIVEN = 0, // with the soldiers of the file
+    CONDOR_BATTLE_PLACING = 1,
+    CONDOR_BATTLE_SAVED = 2 // with the soldiers that the player placed
+};
+
+// g_CondorOutcome
+enum CondorOutcome { CONDOR_WON = 1, CONDOR_LOST = 2 };
+
+// g_CondorResult, which ends what runs now
+enum CondorResult {
+    CONDOR_RESTART = 1,
+    CONDOR_OTHER_HALF = 2,
+    CONDOR_START_BATTLE = 3,
+    CONDOR_END_LOST = 4,
+    CONDOR_END_WON = 5
+};
+
+// g_CondorNotice
+enum CondorNotice { CONDOR_NOTICE_FIGHT = 1, CONDOR_NOTICE_ARRIVED = 4, CONDOR_NOTICE_BEATEN = 11 };
+
+// The light of the map, in g_CondorPhase and g_CondorNextPhase.
+enum CondorLight {
+    CONDOR_LIGHT_FULL = 1,
+    CONDOR_LIGHT_MENU = 2, // the darkness behind a menu
+    CONDOR_LIGHT_PAUSE = 3 // darker still
+};
+
+// The commands to the sound driver. Each of the four channels plays one sound, and 0 stops it.
+enum CondorSoundCommand {
+    CONDOR_SOUND_MUSIC = 0x10,
+    CONDOR_SOUND_CHANNEL1 = 0x28,
+    CONDOR_SOUND_CHANNEL2 = 0x29,
+    CONDOR_SOUND_CHANNEL3 = 0x2A,
+    CONDOR_SOUND_CHANNEL4 = 0x2B,
+    CONDOR_SOUND_STOP_ALL = 0xF0
+};
 
 // Places of the files in memory.
 #define CONDOR_DATA 0x80180000 // starts with the offsets of its parts
@@ -622,7 +757,7 @@ void CondorStartDarkFade(void);
 
 // 1 for moving in a menu, 3 for something that cannot be done, 4 for going back.
 static inline void CondorPlayMenuSound(s32 sound) {
-    g_AkaoCmd.opcode = 0x2B;
+    g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
     g_CondorSoundParam1 = 0x40;
     g_CondorSoundParam2 = sound;
     AkaoExec();
@@ -634,7 +769,7 @@ static inline void CondorPlayMenuSound(s32 sound) {
     g_AkaoCmd.params[1] = 0;                                                                       \
     AkaoExec()
 
-// 1 lights the map up again, 2 is the darkness behind a menu, 3 makes it darker still.
+// Changes the light of the map in both buffers.
 static inline void CondorStartPhase(s16 phase) {
     g_CondorNextPhase = phase;
     g_CondorBufDirty1 = 1;
@@ -644,17 +779,17 @@ static inline void CondorStartPhase(s16 phase) {
 // Makes the map dark behind a menu.
 static inline void CondorDarkenMap(void) {
     if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 > 80) {
-        g_CondorPhase = 1;
+        g_CondorPhase = CONDOR_LIGHT_FULL;
     } else {
-        g_CondorPhase = 3;
+        g_CondorPhase = CONDOR_LIGHT_PAUSE;
     }
-    CondorStartPhase(2);
+    CondorStartPhase(CONDOR_LIGHT_MENU);
 }
 
 // Closes the menu of a unit.
 static inline void CondorLeaveUnit(void) {
-    g_CondorUiState = 1;
-    CondorStartPhase(1);
+    g_CondorUiState = CONDOR_UI_MAP;
+    CondorStartPhase(CONDOR_LIGHT_FULL);
     g_CondorCurUnit = -1;
     g_CondorCursorMoved = 1;
 }
