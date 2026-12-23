@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-// odin1 0x3dc0: the original loads the pause flag after storing the effect, and shifts the frame before
-// it compares it with 5.
+#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
+// odin1 0x3dc0: the original loads the pause flag after storing the effect, shifts the frame before it compares it
+// with 5, and takes the sign of the product first when it divides by 5. The first scheduling pass moves these three
+// instructions later here. Without that pass (-fno-schedule-insns) the start is right, but other places are not.
 #include "effect.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])

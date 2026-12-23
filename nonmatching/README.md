@@ -50,9 +50,11 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
   `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).
   `titan_aim_stones` has the operands of an addition the other way round. `satan_seek` stores the distance two
-  instructions too late: the original starts a new basic block right after that store. A loop there that never runs
-  gives the exact bytes, but what really stood there is not known. `phoenix_sequence` keeps an address in a register that the
+  instructions too late: the original starts a new basic block right after that store. A test whose result is
+  overwritten gives the exact bytes, but what really stood there is not known. `phoenix_sequence` keeps an address in a register that the
   original loads again. `titan_lift` is further away. `vahamut_blasts` tests its budget once more in the original.
+- `g_BattlePaused` is volatile in the original. When the slot after its test is empty and the compiler fills it, define
+  `MAGIC_CAMERA_RECHECK_PAUSE` before the headers. All matched effects but `script.c` give the same code either way.
 - Symbols of MAGIC that no unit outside of it names, so functions that use them cannot be listed: 0x8003BADC
   (`RotTransSV`), 0x8003BD1C (`RotAverage3`), 0x8003A28C (`gteMIMefunc`), 0x8003A3AC, 0x8003AD14, 0x8003B64C,
   0x8003B710, 0x8003B91C, 0x80044978, 0x800449FC, 0x800467D0, 0x8004680C, 0x80046A80, 0x800B8E48
