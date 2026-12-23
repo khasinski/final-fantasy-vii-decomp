@@ -8,6 +8,7 @@ void MagicBeginAnimation(void) {
     MagicFrogEffect* effect = CURRENT_EFFECT;
     MagicFrogEffect* stars;
     s32 radius;
+    s16 height;
 
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
@@ -17,8 +18,9 @@ void MagicBeginAnimation(void) {
         radius = 1266;
     }
     effect->radius = radius;
-    effect->width = effect->radius * 2;
-    effect->height = -(effect->pos.vy << 1);
+    effect->width = effect->radius << 1;
+    height = effect->pos.vy << 1;
+    effect->height = -height;
     effect->distance = (radius << 12) / 450;
     stars = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStars)];
     stars->pos = effect->pos;

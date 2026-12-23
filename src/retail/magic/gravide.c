@@ -1,14 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-
 #include "effect.h"
 
-// Demi (Gravide).
-
-#define FLIGHT_FRAMES 8
-#define STEPS_PER_FRAME 3
-#define FLIGHT_STEPS (FLIGHT_FRAMES * STEPS_PER_FRAME)
-#define HIT_LIFETIME 36
-#define FIELD_FRAME_COUNT 12
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 typedef struct {
     s16 startFrame;
@@ -16,101 +9,96 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 scale;
-    s16 scaleStep;
+    s16 growth;
     s16 target;
     s16 pad1A[3];
-} MagicGravideEffect;
+} MagicGravityEffect;
 
-extern MagicGravideEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicBall;
-extern SpriteRenderDesc g_MagicSphere;
-extern SpriteRenderDesc g_MagicField;
+extern MagicGravityEffect g_BattleEffectSlots[];
+extern SpriteRenderDesc g_MagicOrb;
+extern SpriteRenderDesc g_MagicDome;
+extern SpriteRenderDesc g_MagicFlash;
 
-// The ball in flight and its afterimages.
-void MagicDrawBall(void) {
-    MagicGravideEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicDrawOrb(void) {
+    MagicGravityEffect* effect = CURRENT_EFFECT;
     s32 depth;
 
-    g_MagicBall.frameIndex = effect->frame;
+    g_MagicOrb.frameIndex = effect->frame;
     depth = BattleSetBillboardMatrix(&effect->pos, 0x800, 0)->t[2];
     if (depth > 0) {
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
-        effect->frame += STEPS_PER_FRAME;
+        effect->frame += 3;
         if (effect->frame >= 5) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// The sphere around the target: it grows, slows down and shrinks again.
-void MagicDrawSphere(void) {
-    MagicGravideEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    s32 depth;
+void MagicDrawDome(void) {
+    MagicGravityEffect* effect = CURRENT_EFFECT;
+    s32 depth = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 4))->t[2];
 
-    depth = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 4))->t[2];
     if (depth > 0) {
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
-        effect->scale += effect->scaleStep;
-        effect->scaleStep -= 40;
-        effect->frame++;
-        if (effect->frame >= HIT_LIFETIME) {
+        effect->scale += effect->growth;
+        effect->growth -= 40;
+        if (++effect->frame >= 36) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicDrawField(void) {
-    MagicGravideEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicDrawFlash(void) {
+    MagicGravityEffect* effect = CURRENT_EFFECT;
 
-    g_MagicField.frameIndex = effect->frame % FIELD_FRAME_COUNT;
+    g_MagicFlash.frameIndex = effect->frame % 12;
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicField, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->frame++;
-        if (effect->frame >= HIT_LIFETIME) {
+        if (++effect->frame >= 36) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Flies to the target in three steps a frame, leaving a ball after each.
-void MagicUpdateGravide(void) {
-    MagicGravideEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    MagicGravideEffect* child;
+// Leaves three orbs on its way every frame.
+void MagicUpdateShot(void) {
+    MagicGravityEffect* effect = CURRENT_EFFECT;
+    MagicGravityEffect* orb;
 
     if (g_BattlePaused) {
         return;
     }
-    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
-    child->pos = effect->pos;
-    child->frame = 2;
+    orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+    orb->pos = effect->pos;
+    orb->frame = 2;
     effect->pos.vx += effect->velocity.vx;
     effect->pos.vy += effect->velocity.vy;
     effect->pos.vz += effect->velocity.vz;
-    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
-    child->pos = effect->pos;
-    child->frame = 1;
+    orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+    orb->pos = effect->pos;
+    orb->frame = 1;
     effect->pos.vx += effect->velocity.vx;
     effect->pos.vy += effect->velocity.vy;
     effect->pos.vz += effect->velocity.vz;
-    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
-    child->pos = effect->pos;
+    orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+    orb->pos = effect->pos;
     effect->pos.vx += effect->velocity.vx;
     effect->pos.vy += effect->velocity.vy;
     effect->pos.vz += effect->velocity.vz;
-    if (++effect->frame >= FLIGHT_FRAMES) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawField)];
-        child->pos = effect->pos;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
-        child->pos = effect->pos;
-        child->scale = 0x200;
-        child->scaleStep = 720;
+    if (++effect->frame >= 8) {
+        orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
+        orb->pos = effect->pos;
+        orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
+        orb->pos = effect->pos;
+        orb->scale = 0x200;
+        orb->growth = 720;
         BattleQueueTargetImpact(effect->target);
         BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1E);
         effect->startFrame = EFFECT_DONE;
@@ -118,14 +106,13 @@ void MagicUpdateGravide(void) {
 }
 
 void MagicAttachTarget(s32 target, s32 caster) {
-    MagicGravideEffect* effect;
+    MagicGravityEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShot)];
 
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateGravide)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
     effect->target = target;
-    effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_STEPS;
-    effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_STEPS;
-    effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_STEPS;
+    effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 24;
+    effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 24;
+    effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 24;
     BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[caster].rootTrans), 0x50);
 }

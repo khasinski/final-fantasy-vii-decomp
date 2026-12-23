@@ -14874,6 +14874,20 @@
           "g_MagicPages": "0x801c0998",
           "g_MagicPrimBuffer": "0x801d8998"
         }
+      },
+      "aqua": {
+        "size": 1708,
+        "addresses": {
+          ".text": "0x801b0074",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicDrops": "0x801d89a8",
+          "g_MagicNextDrop": "0x801d89a4",
+          "g_MagicPageTask": "0x801d899c",
+          "g_MagicPrimBuffer": "0x801d8998",
+          "g_MagicSplash": "0x801c098c",
+          "g_MagicTargets": "0x801d89a0",
+          "g_MagicTexture": "0x801b0720"
+        }
       }
     },
     "magic_atomic": {
@@ -15170,6 +15184,33 @@
           "g_MagicPages": "0x801d1334",
           "g_MagicPrimBuffer": "0x801ef334"
         }
+      },
+      "berserk": {
+        "size": 496,
+        "addresses": {
+          ".text": "0x801b0038",
+          "g_MagicFlame": "0x801d131c",
+          "g_MagicFlameRotation": "0x801d132c",
+          "g_MagicPrimBuffer": "0x801ef334"
+        }
+      },
+      "berserk_start": {
+        "size": 136,
+        "addresses": {
+          ".text": "0x801b07d0",
+          "MagicFlipPage": "0x801b0764",
+          "MagicSpawnRage": "0x801b06b0",
+          "g_MagicTexture": "0x801b0858"
+        }
+      },
+      "berserk_rage": {
+        "size": 784,
+        "addresses": {
+          ".text": "0x801b0454",
+          "MagicDrawFace": "0x801b0228",
+          "MagicDrawFlame": "0x801b0038",
+          "MagicDrawSteam": "0x801b034c"
+        }
       }
     },
     "magic_bio": {
@@ -15186,6 +15227,24 @@
         "addresses": {
           ".text": "0x801b0554",
           "MagicUpdatePair": "0x801b0238"
+        }
+      },
+      "bio": {
+        "size": 1364,
+        "addresses": {
+          ".text": "0x801b0000",
+          "g_MagicBubble": "0x801b7870",
+          "g_MagicPrimBuffer": "0x801d7888",
+          "g_MagicSplash": "0x801b787c"
+        }
+      },
+      "bio_start": {
+        "size": 136,
+        "addresses": {
+          ".text": "0x801b0640",
+          "MagicAttachTarget": "0x801b0554",
+          "MagicFlipPage": "0x801b05e0",
+          "g_MagicTexture": "0x801b06c8"
         }
       }
     },
@@ -15459,6 +15518,28 @@
           ".text": "0x801b07f4",
           "g_MagicPages": "0x801cd328",
           "g_MagicPrimBuffer": "0x801ed328"
+        }
+      },
+      "break": {
+        "size": 2036,
+        "addresses": {
+          ".text": "0x801b0000",
+          "g_MagicPillar": "0x801cd2c8",
+          "g_MagicPillarMatrix": "0x801cd2d8",
+          "g_MagicPrimBuffer": "0x801ed328",
+          "g_MagicRing": "0x801cd318",
+          "g_MagicRingMatrix": "0x801cd2f8",
+          "g_MagicWhirl": "0x801cd2b8",
+          "g_MagicWhirlRotation": "0x801cd2b0"
+        }
+      },
+      "break_start": {
+        "size": 136,
+        "addresses": {
+          ".text": "0x801b0854",
+          "MagicFlipPage": "0x801b07f4",
+          "MagicSpawnPillar": "0x801b0758",
+          "g_MagicTexture": "0x801b08dc"
         }
       }
     },
@@ -18535,6 +18616,16 @@
           "MagicFlipPage": "0x801b06c4",
           "g_MagicTexture": "0x801b07a0"
         }
+      },
+      "gravide": {
+        "size": 1732,
+        "addresses": {
+          ".text": "0x801b0000",
+          "g_MagicDome": "0x801d0a4c",
+          "g_MagicFlash": "0x801d0a58",
+          "g_MagicOrb": "0x801d0a40",
+          "g_MagicPrimBuffer": "0x801eea64"
+        }
       }
     },
     "magic_graviga1": {
@@ -19312,6 +19403,17 @@
           "g_MagicPages": "0x801b1bf0",
           "g_MagicPrimBuffer": "0x801c9bf0"
         }
+      },
+      "hanmmer": {
+        "size": 2056,
+        "addresses": {
+          ".text": "0x801b0074",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicDust": "0x801b1be0",
+          "g_MagicHammer": "0x801b087c",
+          "g_MagicPageTask": "0x801c9bf4",
+          "g_MagicPrimBuffer": "0x801c9bf0"
+        }
       }
     },
     "magic_hari1000": {
@@ -19550,6 +19652,20 @@
           "g_MagicPageTask": "0x801d89f0",
           "g_MagicPages": "0x801c09ec",
           "g_MagicPrimBuffer": "0x801d89ec"
+        }
+      },
+      "heatbu": {
+        "size": 1792,
+        "addresses": {
+          ".text": "0x801b0074",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCaster": "0x801d89f8",
+          "g_MagicFlame": "0x801c09e0",
+          "g_MagicMouth": "0x801d89fc",
+          "g_MagicPageTask": "0x801d89f0",
+          "g_MagicPrimBuffer": "0x801d89ec",
+          "g_MagicTargets": "0x801d89f4",
+          "g_MagicTexture": "0x801b0774"
         }
       }
     },
@@ -20861,6 +20977,15 @@
           "g_MagicTarget": "0x801d5298",
           "g_MagicTexture": "0x801b0ddc"
         }
+      },
+      "kaeru_begin": {
+        "size": 416,
+        "addresses": {
+          ".text": "0x801b0b68",
+          "MagicUpdatePuffs": "0x801b05a8",
+          "MagicUpdateStars": "0x801b09e8",
+          "g_MagicTarget": "0x801d5298"
+        }
       }
     },
     "magic_kafun": {
@@ -21195,6 +21320,25 @@
           "g_MagicPages": "0x801d11d0",
           "g_MagicPrimBuffer": "0x801e91d0"
         }
+      },
+      "korosi": {
+        "size": 2096,
+        "addresses": {
+          ".text": "0x801b048c",
+          "MagicGetRotationAxis": "0x801b0074",
+          "MagicRotateAboutAxis": "0x801b0150",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicFacing": "0x801e91dc",
+          "g_MagicFacingPending": "0x801e91fc",
+          "g_MagicForward": "0x801d1178",
+          "g_MagicPageTask": "0x801e91d4",
+          "g_MagicPrimBuffer": "0x801e91d0",
+          "g_MagicSkull": "0x801d11b8",
+          "g_MagicStab": "0x801d11c4",
+          "g_MagicStabOffsets": "0x801d1188",
+          "g_MagicTarget": "0x801e91d8",
+          "g_MagicTexture": "0x801b0cbc"
+        }
       }
     },
     "magic_koudan1": {
@@ -21416,6 +21560,33 @@
           ".text": "0x801b063c",
           "g_MagicPages": "0x801b3620",
           "g_MagicPrimBuffer": "0x801d3620"
+        }
+      },
+      "kyogiri": {
+        "size": 360,
+        "addresses": {
+          ".text": "0x801b0000",
+          "g_MagicPrimBuffer": "0x801d3620"
+        }
+      },
+      "kyogiri_cuts": {
+        "size": 756,
+        "addresses": {
+          ".text": "0x801b0348",
+          "MagicDrawCut": "0x801b0168",
+          "g_MagicFirstCut": "0x801b350c",
+          "g_MagicSecondCut": "0x801b352c",
+          "g_MagicThirdCut": "0x801b3588"
+        }
+      },
+      "kyogiri_start": {
+        "size": 120,
+        "addresses": {
+          ".text": "0x801b069c",
+          "MagicFlipPage": "0x801b063c",
+          "MagicSpawnCuts": "0x801b059c",
+          "g_MagicData": "0x801b0714",
+          "g_MagicTexture": "0x801b14cc"
         }
       }
     },
@@ -21888,6 +22059,20 @@
           "g_MagicPages": "0x801c09ac",
           "g_MagicPrimBuffer": "0x801d89ac"
         }
+      },
+      "magikal": {
+        "size": 1728,
+        "addresses": {
+          ".text": "0x801b0074",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCaster": "0x801d89b8",
+          "g_MagicMouth": "0x801d89bc",
+          "g_MagicPageTask": "0x801d89b0",
+          "g_MagicPrimBuffer": "0x801d89ac",
+          "g_MagicStar": "0x801c09a0",
+          "g_MagicTargets": "0x801d89b4",
+          "g_MagicTexture": "0x801b0734"
+        }
       }
     },
     "magic_magma": {
@@ -22068,6 +22253,19 @@
           "g_MagicPageTask": "0x801ce294",
           "g_MagicPages": "0x801b6290",
           "g_MagicPrimBuffer": "0x801ce290"
+        }
+      },
+      "mdance": {
+        "size": 1868,
+        "addresses": {
+          ".text": "0x801b007c",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCaster": "0x801ce29c",
+          "g_MagicPageTask": "0x801ce294",
+          "g_MagicPrimBuffer": "0x801ce290",
+          "g_MagicSparkleCluts": "0x801b6284",
+          "g_MagicSparkleColumns": "0x801b6278",
+          "g_MagicTargets": "0x801ce298"
         }
       }
     },
@@ -23713,6 +23911,20 @@
           "g_MagicPages": "0x801b9668",
           "g_MagicPrimBuffer": "0x801c9668"
         }
+      },
+      "ranto": {
+        "size": 1960,
+        "addresses": {
+          ".text": "0x801b0088",
+          "MagicFlipPage": "0x801b0028",
+          "g_MagicCenter": "0x801c9670",
+          "g_MagicDust": "0x801b9648",
+          "g_MagicDustFrames": "0x801b6870",
+          "g_MagicRound": "0x801b9654",
+          "g_MagicRoundFrames": "0x801b9658",
+          "g_MagicTargets": "0x801c966c",
+          "g_MagicTexture": "0x801b0830"
+        }
       }
     },
     "magic_re_do": {
@@ -24042,6 +24254,25 @@
           "g_MagicPages": "0x801c116c",
           "g_MagicPrimBuffer": "0x801d916c"
         }
+      },
+      "renbaku": {
+        "size": 2260,
+        "addresses": {
+          ".text": "0x801b0074",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCenter": "0x801d9b34",
+          "g_MagicFromCamera": "0x801d9b44",
+          "g_MagicNextPuff": "0x801d9178",
+          "g_MagicPageTask": "0x801d9170",
+          "g_MagicPathPos": "0x801d9b3c",
+          "g_MagicPathStep": "0x801d9b64",
+          "g_MagicPrimBuffer": "0x801d916c",
+          "g_MagicPuff": "0x801c1160",
+          "g_MagicPuffs": "0x801d917c",
+          "g_MagicSideways": "0x801d9b54",
+          "g_MagicTargets": "0x801d9174",
+          "g_MagicTexture": "0x801b0948"
+        }
       }
     },
     "magic_resist": {
@@ -24051,6 +24282,27 @@
           ".text": "0x801b0504",
           "g_MagicPages": "0x801c0770",
           "g_MagicPrimBuffer": "0x801e0770"
+        }
+      },
+      "resist": {
+        "size": 1268,
+        "addresses": {
+          ".rodata": "0x801b0000",
+          ".text": "0x801b0010",
+          "g_MagicDirection": "0x801c075c",
+          "g_MagicSparkleCount": "0x801c076c",
+          "g_MagicTargetCount": "0x801e0774"
+        }
+      },
+      "resist_start": {
+        "size": 216,
+        "addresses": {
+          ".text": "0x801b0564",
+          "MagicFlipPage": "0x801b0504",
+          "MagicSpawnSparkles": "0x801b044c",
+          "g_MagicSparkleCount": "0x801c076c",
+          "g_MagicTargetCount": "0x801e0774",
+          "g_MagicTexture": "0x801b063c"
         }
       }
     },
@@ -24341,6 +24593,31 @@
           ".text": "0x801b0864",
           "g_MagicPages": "0x801bce60",
           "g_MagicPrimBuffer": "0x801dce60"
+        }
+      },
+      "rollfire": {
+        "size": 2116,
+        "addresses": {
+          ".text": "0x801b0020",
+          "g_MagicCaster": "0x801dce68",
+          "g_MagicFlame": "0x801bce2c",
+          "g_MagicFlamePos": "0x801bce38",
+          "g_MagicNozzles": "0x801bce3c",
+          "g_MagicParticles": "0x801dce6c",
+          "g_MagicPrimBuffer": "0x801dce60",
+          "g_MagicScratch": "0x801bce5c",
+          "g_MagicTargets": "0x801dce64"
+        }
+      },
+      "rollfire_start": {
+        "size": 120,
+        "addresses": {
+          ".text": "0x801b08c4",
+          "MagicFlipPage": "0x801b0864",
+          "MagicUpdateRoll": "0x801b0610",
+          "g_MagicCaster": "0x801dce68",
+          "g_MagicTargets": "0x801dce64",
+          "g_MagicTexture": "0x801b093c"
         }
       }
     },
@@ -25276,6 +25553,26 @@
           "g_MagicPages": "0x801b8e64",
           "g_MagicPrimBuffer": "0x801d0e64"
         }
+      },
+      "slipl": {
+        "size": 1440,
+        "addresses": {
+          ".text": "0x801b0074",
+          "g_MagicMoon": "0x801b8960",
+          "g_MagicPrimBuffer": "0x801d0e64",
+          "g_MagicSpark": "0x801b8e34",
+          "g_MagicSparkMatrix": "0x801b8e44"
+        }
+      },
+      "slipl_start": {
+        "size": 156,
+        "addresses": {
+          ".text": "0x801b0824",
+          "MagicSelectPage": "0x801b0000",
+          "MagicSpawnMoon": "0x801b0614",
+          "g_MagicPageTask": "0x801d0e68",
+          "g_MagicTexture": "0x801b08c0"
+        }
       }
     },
     "magic_slow": {
@@ -25292,6 +25589,36 @@
           ".text": "0x801b079c",
           "g_MagicPages": "0x801bb148",
           "g_MagicPrimBuffer": "0x801db148"
+        }
+      },
+      "slow": {
+        "size": 1916,
+        "addresses": {
+          ".text": "0x801b0020",
+          "g_MagicFlatShape": "0x801b9f70",
+          "g_MagicHand": "0x801ba87c",
+          "g_MagicMatrix": "0x801bb128",
+          "g_MagicOpenShape": "0x801b96e0",
+          "g_MagicPrimBuffer": "0x801db148",
+          "g_MagicShell": "0x801ba86c",
+          "g_MagicSpin": "0x801ba864",
+          "g_MagicTargets": "0x801bb11c",
+          "g_MagicVertexSpeeds": "0x801ba88c",
+          "g_MagicVertices": "0x801b4a8c"
+        }
+      },
+      "slow_start": {
+        "size": 556,
+        "addresses": {
+          ".text": "0x801b07fc",
+          "MagicDrawClock": "0x801b01b8",
+          "MagicFlipPage": "0x801b079c",
+          "g_MagicCenter": "0x801bb120",
+          "g_MagicClock": "0x801b4a88",
+          "g_MagicClosedClock": "0x801b6c6c",
+          "g_MagicMatrix": "0x801bb128",
+          "g_MagicTargets": "0x801bb11c",
+          "g_MagicTexture": "0x801b0a28"
         }
       }
     },
@@ -25815,6 +26142,19 @@
           "g_MagicImpactExact": "0x801b2030",
           "g_MagicImpactExactFrameCount": "0x801b0f2c",
           "g_MagicPrimBuffer": "0x801ca054"
+        }
+      },
+      "tan": {
+        "size": 1444,
+        "addresses": {
+          ".text": "0x801b0124",
+          "MagicDrawImpactExact": "0x801b006c",
+          "MagicFlipPage": "0x801b0000",
+          "g_MagicImpactTexture": "0x801b0ff0",
+          "g_MagicPrimBuffer": "0x801ca054",
+          "g_MagicShot": "0x801b203c",
+          "g_MagicShotScales": "0x801b2048",
+          "g_MagicShotTexture": "0x801b06e8"
         }
       }
     },
@@ -26480,6 +26820,25 @@
           "g_MagicPages": "0x801b5bac",
           "g_MagicPrimBuffer": "0x801cdbac"
         }
+      },
+      "tsol": {
+        "size": 1764,
+        "addresses": {
+          ".text": "0x801b007c",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCaster": "0x801cdbb8",
+          "g_MagicCasterPos": "0x801cdbc4",
+          "g_MagicMatrix": "0x801cdbcc",
+          "g_MagicPageTask": "0x801cdbb0",
+          "g_MagicPrimBuffer": "0x801cdbac",
+          "g_MagicSpark": "0x801b5b4c",
+          "g_MagicSparkMatrix": "0x801b5b8c",
+          "g_MagicSparkOffsets": "0x801b5b74",
+          "g_MagicSparkStates": "0x801b5b5c",
+          "g_MagicTargetPos": "0x801cdbbc",
+          "g_MagicTargets": "0x801cdbb4",
+          "g_MagicView": "0x801cdbec"
+        }
       }
     },
     "magic_tsurara": {
@@ -26600,6 +26959,19 @@
           "g_MagicPageTask": "0x801cc840",
           "g_MagicPages": "0x801b483c",
           "g_MagicPrimBuffer": "0x801cc83c"
+        }
+      },
+      "utagoe_song": {
+        "size": 1404,
+        "addresses": {
+          ".text": "0x801b0218",
+          "MagicDrawNote": "0x801b0074",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicCaster": "0x801cc848",
+          "g_MagicMouth": "0x801cc84c",
+          "g_MagicPageTask": "0x801cc840",
+          "g_MagicTargets": "0x801cc844",
+          "g_MagicTexture": "0x801b0794"
         }
       }
     },
@@ -26798,6 +27170,28 @@
           "MagicFlipPage": "0x801b08e0",
           "g_MagicTexture": "0x801b09b0"
         }
+      },
+      "veget": {
+        "size": 2272,
+        "addresses": {
+          ".text": "0x801b0000",
+          "MagicStart": "0x801b0940",
+          "g_MagicItem": "0x801c45d0",
+          "g_MagicItem0": "0x801b6a50",
+          "g_MagicItem1": "0x801b94d4",
+          "g_MagicItem2": "0x801baf38",
+          "g_MagicItem3": "0x801bc99c",
+          "g_MagicItem4": "0x801bf240",
+          "g_MagicItem5": "0x801c06a4",
+          "g_MagicItem6": "0x801c2050",
+          "g_MagicItem7": "0x801c36ac",
+          "g_MagicItemModel": "0x801c4618",
+          "g_MagicPrimBuffer": "0x801e461c",
+          "g_MagicScratch": "0x801c4610",
+          "g_MagicShadow": "0x801c45e0",
+          "g_MagicShadowMatrix": "0x801c45f0",
+          "g_MagicThrowPath": "0x801c4614"
+        }
       }
     },
     "magic_w_wind": {
@@ -26824,6 +27218,27 @@
           ".text": "0x801b0670",
           "g_MagicPages": "0x801b170c",
           "g_MagicPrimBuffer": "0x801d170c"
+        }
+      },
+      "wall": {
+        "size": 1616,
+        "addresses": {
+          ".text": "0x801b0020",
+          "g_MagicBarrier": "0x801b16ec",
+          "g_MagicBarrierFade": "0x801d1714",
+          "g_MagicBarrierScale": "0x801d1710",
+          "g_MagicEcho": "0x801b16fc",
+          "g_MagicPrimBuffer": "0x801d170c"
+        }
+      },
+      "wall_start": {
+        "size": 352,
+        "addresses": {
+          ".text": "0x801b06d0",
+          "MagicFlipPage": "0x801b0670",
+          "MagicSpawnBarrier": "0x801b056c",
+          "g_MagicBarrierFade": "0x801d1714",
+          "g_MagicBarrierScale": "0x801d1710"
         }
       }
     },
@@ -27038,6 +27453,18 @@
           "g_MagicAnimations": "0x801c8e48",
           "g_MagicSequence": "0x801c8e3c"
         }
+      },
+      "wlaser": {
+        "size": 1848,
+        "addresses": {
+          ".text": "0x801b0180",
+          "MagicDrawSequence": "0x801b008c",
+          "MagicFlipPage": "0x801b0020",
+          "g_MagicBeam": "0x801c8e54",
+          "g_MagicBeamLength": "0x801c893c",
+          "g_MagicBeamRotation": "0x801c8e60",
+          "g_MagicTexture": "0x801b08b8"
+        }
       }
     },
     "magic_wpba": {
@@ -27160,6 +27587,23 @@
           "g_MagicFirstTarget": "0x801d09b8",
           "g_MagicPageTask": "0x801d09b0",
           "g_MagicTargetMask": "0x801d09b4"
+        }
+      },
+      "wpbi": {
+        "size": 1688,
+        "addresses": {
+          ".text": "0x801b0744",
+          "MagicGetRotationAxis": "0x801b032c",
+          "g_MagicCaster": "0x801d09bc",
+          "g_MagicCasterFront": "0x801d09d0",
+          "g_MagicCasterPos": "0x801d09c8",
+          "g_MagicFirstTarget": "0x801d09b8",
+          "g_MagicForward": "0x801b899c",
+          "g_MagicPrimBuffer": "0x801d09ac",
+          "g_MagicTargetPos": "0x801d09c0",
+          "g_MagicThrowDirection": "0x801d09e0",
+          "g_MagicWeaponResource": "0x801d09f0",
+          "g_MagicWeaponVariant": "0x801d09f4"
         }
       }
     },
@@ -27587,6 +28031,21 @@
           "g_MagicPageTask": "0x801d9114",
           "g_MagicPages": "0x801c1110",
           "g_MagicPrimBuffer": "0x801d9110"
+        }
+      },
+      "zenbaku": {
+        "size": 2160,
+        "addresses": {
+          ".text": "0x801b0074",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicFire": "0x801c10f8",
+          "g_MagicNextPuff": "0x801d911c",
+          "g_MagicPageTask": "0x801d9114",
+          "g_MagicPrimBuffer": "0x801d9110",
+          "g_MagicPuffs": "0x801d9120",
+          "g_MagicSmoke": "0x801c1104",
+          "g_MagicTargets": "0x801d9118",
+          "g_MagicTexture": "0x801b08e4"
         }
       }
     }
