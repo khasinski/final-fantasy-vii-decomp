@@ -1,0 +1,311 @@
+//! PSYQ=3.3
+#include "condor.h"
+
+// Puts the two digits of a number that floats up from a unit into the picture that is uploaded next.
+void CondorInitPopupDigits(s32 slot, s32 value) {
+    u32* dst;
+    s32 digit;
+    s32 i;
+
+    dst = &((u32*)g_CondorHpBuf)[slot * 2];
+    digit = value % 100 / 10;
+    if (digit != 0 || value >= 100) {
+        for (i = 0; i < 8; i++) {
+            *dst = CONDOR_DIGITS[i][digit];
+            dst += 32;
+        }
+    } else {
+        for (i = 0; i < 8; i++) {
+            *dst = 0;
+            dst += 32;
+        }
+    }
+    dst = &((u32*)g_CondorHpBuf)[slot * 2];
+    digit = value % 10;
+    for (i = 0; i < 8; i++) {
+        dst[1] = CONDOR_DIGITS[i][digit];
+        dst += 32;
+    }
+    g_CondorUploadHpFlag++;
+}
+
+static inline void CondorCopyDigit(u8 digit, u8 column) {
+    s32 row;
+
+    if (digit != 0xFF) {
+        for (row = 0; row < 8; row++) {
+            g_CondorImage[column + row * 2] = CONDOR_DIGITS[row][digit];
+        }
+    }
+}
+
+void CondorUpdateUnitCounts(void) {
+    u8 digits[2];
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        g_CondorImage[i] = 0;
+    }
+    g_CondorDigitCount = 0;
+    g_CondorNumber = g_CondorAllyCount;
+    digits[0] = CondorNextDigit(10);
+    digits[1] = CondorNextDigit(1);
+    CondorCopyDigit(digits[0], 0);
+    CondorCopyDigit(digits[1], 1);
+    g_CondorUploadRect.x = 0x3C8;
+    g_CondorUploadRect.y = 16;
+    g_CondorUploadRect.w = 4;
+    g_CondorUploadRect.h = 8;
+    LoadImage(&g_CondorUploadRect, g_CondorImage);
+    DrawSync(0);
+
+    for (i = 0; i < 32; i++) {
+        g_CondorImage[i] = 0;
+    }
+    g_CondorDigitCount = 0;
+    g_CondorNumber = g_CondorEnemyCount;
+    digits[0] = CondorNextDigit(10);
+    digits[1] = CondorNextDigit(1);
+    CondorCopyDigit(digits[0], 0);
+    CondorCopyDigit(digits[1], 1);
+    g_CondorUploadRect.x = 0x3C8;
+    g_CondorUploadRect.y = 40;
+    g_CondorUploadRect.w = 4;
+    g_CondorUploadRect.h = 8;
+    LoadImage(&g_CondorUploadRect, g_CondorImage);
+    DrawSync(0);
+}
+
+
+static inline void CondorUploadImage(RECT* rect, u32* image, s16 x, s16 y, s16 w, s16 h) {
+    rect->x = x;
+    rect->y = y;
+    rect->w = w;
+    rect->h = h;
+    LoadImage(rect, image);
+}
+// Takes the next digit off the number. The result is 0xFF for a place that stays empty.
+inline u8 CondorNextDigit(u32 unit) {
+    u32 number;
+    u32 digit;
+
+    number = g_CondorNumber;
+    if (number == 0) {
+        if (g_CondorDigitCount == 0) {
+            if (unit != 1) {
+                return 0xFF;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    digit = number / unit;
+    if (digit == 0) {
+        if (g_CondorDigitCount == 0) {
+            return 0xFF;
+        }
+        return 0;
+    }
+    g_CondorDigitCount++;
+    g_CondorNumber = number - digit * unit;
+    return digit;
+}
+
+static inline void CondorCopyPointDigit(u8 digit, u8 column) {
+    s32 row;
+
+    if (digit != 0xFF) {
+        for (row = 0; row < 8; row++) {
+            g_CondorImage[column + row * 16] = CONDOR_DIGITS[row][digit];
+        }
+    }
+}
+
+// Uploads the points of the chosen unit, like 120/200, and its name.
+void CondorDrawUnitHpText(void) {
+    u8 digits[10];
+    s32 i;
+
+    digits[0] = 0xFF;
+    digits[1] = 0xFF;
+    digits[2] = 0xFF;
+    g_CondorDigitCount = 0;
+    g_CondorNumber = g_CondorUnits[g_CondorCurUnit].hp;
+    digits[3] = CondorNextDigit(100);
+    digits[4] = CondorNextDigit(10);
+    digits[5] = CondorNextDigit(1);
+    digits[6] = 12;
+    g_CondorDigitCount = 0;
+    g_CondorNumber = g_CondorUnits[g_CondorCurUnit].maxHp;
+    digits[7] = CondorNextDigit(100);
+    digits[8] = CondorNextDigit(10);
+    digits[9] = CondorNextDigit(1);
+    for (i = 0; i < 0x200; i++) {
+        g_CondorImage[i] = 0;
+    }
+    for (i = 0; i < 10; i++) {
+        CondorCopyPointDigit(digits[i], i);
+    }
+    g_CondorUploadRect.x = 0x3C0;
+    g_CondorUploadRect.y = 0xD0;
+    g_CondorUploadRect.w = 0x20;
+    g_CondorUploadRect.h = 0x10;
+    LoadImage(&g_CondorUploadRect, g_CondorImage);
+    DrawSync(0);
+    CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
+}
+
+static inline void CondorCopyFundsGlyph(u8 glyph, u8 column, u8 width) {
+    s32 row;
+    s32 src;
+
+    if (glyph != 0xFF) {
+        src = glyph;
+        if (src >= 0x80) {
+            src = (src & 0x7F) + 0x100;
+        }
+        for (row = 0; row < 8; row++) {
+            g_CondorFundsImage[column + row * width] = CONDOR_DIGITS[row][src];
+        }
+    }
+}
+
+// Uploads the money that is left and, below it, what the chosen kind of unit costs.
+void CondorDrawFunds(CondorUnitKind* kind) {
+    u8 glyphs[9];
+    s32 i;
+
+    for (i = 0; i < 0x200; i++) {
+        g_CondorFundsImage[i] = 0;
+    }
+    g_CondorDigitCount = 0;
+    g_CondorNumber = g_CondorFunds;
+    glyphs[0] = CondorNextDigit(1000000);
+    glyphs[1] = CondorNextDigit(100000);
+    glyphs[2] = CondorNextDigit(10000);
+    glyphs[3] = CondorNextDigit(1000);
+    glyphs[4] = CondorNextDigit(100);
+    glyphs[5] = CondorNextDigit(10);
+    glyphs[6] = CondorNextDigit(1);
+    glyphs[7] = 0x8B;
+    glyphs[8] = 0x8C;
+    for (i = 0; i < 9; i++) {
+        CondorCopyFundsGlyph(glyphs[i], i + 10, 10);
+    }
+    g_CondorDigitCount = 0;
+    g_CondorUnitCost = kind->cost;
+    g_CondorNumber = kind->cost;
+    glyphs[0] = CondorNextDigit(1000);
+    glyphs[1] = CondorNextDigit(100);
+    glyphs[2] = CondorNextDigit(10);
+    glyphs[3] = CondorNextDigit(1);
+    glyphs[4] = 0x8B;
+    glyphs[5] = 0x8C;
+    for (i = 0; i < 6; i++) {
+        CondorCopyFundsGlyph(glyphs[i], i + 123, 10);
+    }
+    g_CondorUploadRect.x = 0x3E0;
+    g_CondorUploadRect.y = 0xC0;
+    g_CondorUploadRect.w = 20;
+    g_CondorUploadRect.h = 32;
+    LoadImage(&g_CondorUploadRect, g_CondorFundsImage);
+    DrawSync(0);
+}
+
+static inline void CondorCopyInfoGlyph(u8 glyph, u8 column, u8 width) {
+    s32 row;
+    s32 src;
+
+    if (glyph != 0xFF) {
+        src = glyph;
+        if (src >= 0x80) {
+            src |= 0x80;
+        }
+        for (row = 0; row < 8; row++) {
+            g_CondorImage[column + row * width] = CONDOR_DIGITS[row][src];
+        }
+    }
+}
+
+// Uploads the portrait, the points, the attack and the range of the kind of unit in the menu.
+void CondorDrawKindInfo(s16 type) {
+    u8 glyphs[16];
+    u8 portraits[] = {10, 6, 0, 0, 0, 2, 0, 4, 0, 6, 5, 0, 5, 2, 5, 4, 5, 6, 10, 6, 10, 6, 10, 6, 10, 0, 10, 2};
+    CondorUnitKind* kind;
+    u8* data;
+    s32 i;
+
+    CondorUploadImage(&g_CondorPortraitRect,
+                      (u32*)CONDOR_PORTRAITS + (u16)(portraits[type * 2] * 2 | portraits[type * 2 + 1] << 9), 0x3C0, 0xC0,
+                      64, 32);
+    DrawSync(0);
+    for (i = 0; i < 0x200; i++) {
+        g_CondorImage[i] = 0;
+    }
+    data = (u8*)CONDOR_DATA;
+    kind = (CondorUnitKind*)(data + *(u16*)data);
+    kind += type;
+
+    g_CondorNumber = kind->hp;
+    g_CondorDigitCount = 0;
+    glyphs[0] = CondorNextDigit(100);
+    glyphs[1] = CondorNextDigit(10);
+    glyphs[2] = CondorNextDigit(1);
+    for (i = 0; i < 3; i++) {
+        CondorCopyInfoGlyph(glyphs[i], i, 6);
+    }
+
+    g_CondorHpTextX = 0;
+    g_CondorNumber = kind->attack;
+    if (g_CondorNumber == 0) {
+        glyphs[0] = 0xFF;
+        glyphs[1] = 14;
+        for (i = 0; i < 2; i++) {
+            CondorCopyInfoGlyph(glyphs[i], i + 96, 6);
+        }
+        g_CondorAttackTextX = 0;
+    } else {
+        g_CondorDigitCount = 0;
+        glyphs[0] = CondorNextDigit(100);
+        glyphs[1] = CondorNextDigit(10);
+        glyphs[2] = CondorNextDigit(1);
+        for (i = 0; i < 3; i++) {
+            CondorCopyInfoGlyph(glyphs[i], i + 96, 6);
+        }
+        g_CondorAttackTextX = 8;
+        if (glyphs[1] != 0xFF) {
+            g_CondorAttackTextX = 4;
+        }
+        if (glyphs[0] != 0xFF) {
+            g_CondorAttackTextX = 0;
+        }
+    }
+
+    g_CondorNumber = kind->range;
+    if (g_CondorNumber < 2) {
+        glyphs[0] = 0xFF;
+        glyphs[1] = 0xFF;
+        if (g_CondorNumber == 0) {
+            glyphs[2] = 14;
+        } else {
+            glyphs[2] = 1;
+        }
+        for (i = 0; i < 3; i++) {
+            CondorCopyInfoGlyph(glyphs[i], i + 192, 6);
+        }
+    } else {
+        glyphs[0] = 1;
+        glyphs[1] = 13;
+        glyphs[2] = g_CondorNumber;
+        for (i = 0; i < 3; i++) {
+            CondorCopyInfoGlyph(glyphs[i], i + 192, 6);
+        }
+    }
+    g_CondorUploadRect.x = 0x3D8;
+    g_CondorUploadRect.y = 0xC0;
+    g_CondorUploadRect.w = 12;
+    g_CondorUploadRect.h = 48;
+    LoadImage(&g_CondorUploadRect, g_CondorImage);
+    DrawSync(0);
+    CondorDrawFunds(kind);
+}
