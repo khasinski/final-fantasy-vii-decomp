@@ -41,12 +41,6 @@ typedef struct EscapeTile {
     SVECTOR rotVel;
 } EscapeTile;
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[14];
-} EscapeEffect;
-
 // The renderer's variables, in the scratchpad.
 typedef struct {
     SVECTOR corners[4];
@@ -57,7 +51,7 @@ typedef struct {
 extern EscapeGridPt g_MagicEscapeGrid[TILES_Y + 1][TILES_X + 1];
 extern EscapeTile g_MagicEscapeTiles[TILE_COUNT];
 extern POLY_F4 g_MagicEscapeFadePoly[2];
-extern EscapeEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 
 void MagicCopyScreen(void) {
     RECT left;
@@ -158,7 +152,7 @@ void MagicInitEscape(void) {
 void MagicUpdateEscape(void) {
     EscapeWork* work = (EscapeWork*)0x1F800000;
     MATRIX* matrix = &work->matrix;
-    EscapeEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     long p;
     long flag;
     s32 frame;
@@ -253,7 +247,7 @@ void MagicUpdateEscape(void) {
 }
 
 void MagicHideModels(void) {
-    EscapeEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 i;
 
     g_BattleStageHideFlags |= STAGE_HIDE_SCENE;

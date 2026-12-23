@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
 
-extern EffectSlot g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 
 // The screen around the target sinks in, holds, comes back rippling and calms down.
 void MagicUpdateRipple(void) {
-    EffectSlot* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
     s32 step = effect->frame;
     s32 frame = step;
     s32 depth;

@@ -110,7 +110,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
 
 // Sparks that start in a wide ring around the cauldron.
 void MagicUpdateRingSparks(void) {
-    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
+    EffectSlot* slot = &CURRENT_EFFECT->base;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
     HadesFlowParticle* particles = g_MagicParticles->u.flow;
     s32 i;
@@ -169,7 +169,7 @@ void MagicUpdateRingSparks(void) {
 // The blast of steam as Hades attacks.
 void MagicUpdateBlast(void) {
     MATRIX screen;
-    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
+    EffectSlot* slot = &CURRENT_EFFECT->base;
     HadesBlastParticle* particles = g_MagicParticles->blast;
     HadesBlastParticle* p;
     s32 i;
@@ -271,7 +271,7 @@ void MagicUpdateBlast(void) {
 
 // Sparks that start anywhere over the stage.
 void MagicUpdateStageSparks(void) {
-    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
+    EffectSlot* slot = &CURRENT_EFFECT->base;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
     HadesFlowParticle* particles = g_MagicParticles->u.flow;
     s32 i;
@@ -322,7 +322,7 @@ void MagicUpdateStageSparks(void) {
 }
 
 void MagicStartRingSparks(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -339,7 +339,7 @@ void MagicStartRingSparks(void) {
 }
 
 void MagicStartBlast(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -357,7 +357,7 @@ void MagicStartBlast(void) {
 
 // Clears the particles of the blast, although the sparks do not use them.
 void MagicStartStageSparks(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {

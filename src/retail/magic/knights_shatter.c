@@ -5,12 +5,6 @@
 #define SHARD_ROWS 25
 #define OUT_OF_RANGE(x) ((u32)((x) + 0x4000) > 0x8000)
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} KnightShatterEffect;
-
 // One face of the wall that breaks.
 typedef struct {
     s16 row; // the rows start one after the other
@@ -46,7 +40,7 @@ typedef struct {
     MATRIX mat;
 } KnightShatterWork;
 
-extern KnightShatterEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern KnightShardModel g_MagicShardModel;
 extern KnightShardBuffer g_MagicShardBuffer;
 extern KnightShard* g_MagicShards;
@@ -197,7 +191,7 @@ void MagicFlyShards(MATRIX* view, s32 frame, s32 scale) {
 
 // The dark space of the knights breaks and the units behind it can be seen. It has its own ordering tables.
 void MagicDrawShatter(void) {
-    KnightShatterEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 i;
     s32 frame;
     s32 t;

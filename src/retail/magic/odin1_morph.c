@@ -5,17 +5,11 @@
 #define WORK_MATRIX ((MATRIX*)0x1F800000)
 
 typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[14];
-} MagicOdinEffect;
-
-typedef struct {
     s32 size; // of the vertices, in bytes
     SVECTOR vertices[1];
 } MagicVertexList;
 
-extern MagicOdinEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicShell;
@@ -38,7 +32,7 @@ void MagicMorphVertices(MagicVertexList* model, SVECTOR* to, SVECTOR* deltas, s3
 
 // The shell and the core grow dark and turn while they take their other shape.
 void MagicUpdateMorph(void) {
-    MagicOdinEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     MATRIX* matrix = WORK_MATRIX;
     s32 frame;
     s32 progress;

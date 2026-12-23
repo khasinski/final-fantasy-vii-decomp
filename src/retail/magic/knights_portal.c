@@ -6,12 +6,6 @@
 #define PORTAL_EDGE 4560
 
 typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} KnightPortalEffect;
-
-typedef struct {
     SVECTOR center;
     SVECTOR edge[2];
     s32 otz;
@@ -19,7 +13,7 @@ typedef struct {
     s32 flag;
 } KnightPortalWork;
 
-extern KnightPortalEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern s32 g_MagicPortalPage;
 extern KnightPortalWork* g_MagicPortalWork;
 
@@ -108,7 +102,7 @@ void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
 }
 
 void MagicUpdatePortal(void) {
-    KnightPortalEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 frame;
     s32 total;
     s32 i;
