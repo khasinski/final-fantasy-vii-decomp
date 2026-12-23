@@ -33,6 +33,7 @@ void MagicUpdateBolt(void) {
         missile->state = MISSILE_RISE;
         missile->speed = g_MagicOriginSize / 8;
         missile->swing = g_MagicOriginSize + (g_MagicOriginSize >> 1);
+        // fall through
     case MISSILE_RISE:
         step.vx = (missile->speed * missile->side.vx) >> 12;
         step.vy = (missile->speed * missile->side.vy) >> 12;
@@ -66,6 +67,7 @@ void MagicUpdateBolt(void) {
         missile->side.pad = 0x1000 / (rand() % 8 + 10);
         missile->direction.pad = missile->side.pad;
         missile->aim.pad = rand() % 8 + 4;
+        // fall through
     case MISSILE_HOME:
         step.vx = (missile->speed * missile->aim.vx) >> 12;
         step.vy = (missile->speed * missile->aim.vy) >> 12;
@@ -125,6 +127,7 @@ void MagicUpdateBolt(void) {
                 BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
             }
         }
+        // fall through
     case MISSILE_FADE:
         read = missile->read;
         missile->trail[read++].pad = 0;
