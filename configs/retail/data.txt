@@ -244,7 +244,8 @@ src/retail/world/world_files.c
 
 # Data of the MAGIC effects. The first Japanese release has some at other addresses.
 src/retail/magic_knights/knights_anims.c 0x801C8DE8
-src/retail/magic_knights/knights_data.c 0x801EC324
+src/retail/magic_knights/knights_attack_data.c 0x801EC324
+src/retail/magic_knights/knights_tunnel_data.c 0x801ECE1C
 src/retail/magic_tifa/tifa_anims.c 0x801BCF88
 src/retail/magic_tifa/tifa_data.c 0x801F3B00
 src/retail/magic_vahamut/vahamut_anims.c 0x801D3FF8

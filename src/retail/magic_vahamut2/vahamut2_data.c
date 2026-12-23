@@ -4,6 +4,7 @@
 #include "../magic/effect_tables.h"
 #include "../magic/vahamut2.h"
 
+#define CAM_PROJECTION(path, distance) (path) | 8, distance
 typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
 #define SUMMON 3
 

@@ -7,6 +7,7 @@
 #define TILE_SIZE(w, h) ((h) << 16 | (w))
 #define TILE_COLOR(code, r, g, b) ((code) << 24 | (b) << 16 | (g) << 8 | (r))
 #define PRIM_SPRT 0x64
+
 typedef struct Vahamut0WaveWork Vahamut0WaveWork; // of vahamut0_wave_sim.c
 
 extern s32 g_Vahamut0CloudAModel[];

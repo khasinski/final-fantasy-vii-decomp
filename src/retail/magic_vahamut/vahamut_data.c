@@ -3,6 +3,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/effect_tables.h"
 
+#define CAM_PROJECTION(path, distance) (path) | 8, distance
 typedef struct MagicBeamWork MagicBeamWork; // of odin1_beam.c
 typedef struct MagicHaloWork MagicHaloWork; // of phoenix_halo.c
 typedef struct MagicWaveWork MagicWaveWork; // of catastro_wave.c
