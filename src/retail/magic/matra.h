@@ -5,8 +5,11 @@
 #include <psxsdk/inline_c.h>
 
 // Matra Magic: a swarm of missiles that leave one after another, spread out and home in.
+#ifndef MISSILE_COUNT
 #define MISSILE_COUNT 28
 #define MISSILE_TRAIL 6
+#define MISSILE_UNUSED 6
+#endif
 #define MISSILES_PER_TARGET 8
 
 typedef struct {
@@ -38,7 +41,7 @@ typedef struct {
     s32 acceleration;
     s32 swingGrowth;
     s32 distance;
-    s32 unk18;
+    s32 held; // of Reazer: frames since the bolt was made to linger
     s32 pad1C[2];
     SVECTOR pos;
     SVECTOR goal; // pad holds the radius of the target
@@ -50,7 +53,7 @@ typedef struct {
     s32 write;
     s32 read;
     SVECTOR trail[MISSILE_TRAIL]; // pad marks the points in use
-    SVECTOR padA8[6];
+    SVECTOR unused[MISSILE_UNUSED];
 } MagicMissile;
 
 typedef struct {
@@ -75,7 +78,9 @@ typedef struct {
     s32 base;
     s32 color;
     s32 lastColor;
+#ifndef TUBE_SHORT
     s32 pad70[4];
+#endif
     MATRIX matrix;
     MATRIX view;
     VECTOR direction;

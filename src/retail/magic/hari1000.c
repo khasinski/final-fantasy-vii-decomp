@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "hari1000.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 scale;
-    s16 depth;
-    s16 pad18;
-    s16 angle;
-    s16 picture;
-    s16 pad1E;
-} MagicNeedleEffect;
-
-extern MagicNeedleEffect g_BattleEffectSlots[];
 extern s32 g_MagicPuffFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicStarFrameCount; // of its animation

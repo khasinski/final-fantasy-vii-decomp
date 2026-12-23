@@ -1,0 +1,126 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "atomic.h"
+
+#define ATOMIC_FRAMES 100
+
+extern MagicAtomicEffect* g_MagicBallEffect;
+
+// Three phases: a ball gathers energy at the caster, a bolt joins it with the target, the target bursts.
+void MagicUpdatePath(void) {
+    MagicAtomicEffect* effect = CURRENT_EFFECT;
+    MagicAtomicEffect* child;
+    MagicAtomicEffect* other;
+    SVECTOR distance;
+    SVECTOR offset;
+    SVECTOR unused[5];
+    s32 flag;
+    s16 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSky)];
+        child->pos.vx = 0;
+        child->pos.vy = 0;
+        child->pos.vz = 0;
+        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        BattleFixedPointRampUpdateInit(0x1000, 20);
+    }
+    if (effect->frame == 20) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
+        g_MagicBallEffect = child;
+        child->pos.vx = 0;
+        child->pos.vy = -400;
+        child->pos.vz = 0;
+        child->velocity.vy = -140;
+    }
+    if (effect->frame >= 10 && effect->frame < 30 && effect->frame % 5 == 0) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
+        child->pos.vx = 0;
+        child->pos.vy = 0;
+        child->pos.vz = 0;
+    }
+    if (effect->frame >= 30 && effect->frame < 38) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+        child->pos.vx = rand() % 4000 - 2000;
+        child->pos.vy = 0;
+        child->pos.vz = rand() % 4000 - 2000;
+        child->kind = rand() % 2;
+        other = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
+        other->pos.vx = child->pos.vx;
+        other->pos.vy = 0;
+        other->pos.vz = child->pos.vz;
+    }
+    if (effect->frame == 30) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLight)];
+        offset.vx = effect->velocity.vx - g_MagicBallEffect->pos.vx;
+        offset.vy = effect->velocity.vy - g_MagicBallEffect->pos.vy;
+        offset.vz = effect->velocity.vz - g_MagicBallEffect->pos.vz;
+        BattleMatrixFromDirection(&offset, &g_MagicDirection);
+        g_MagicDirection.t[0] = g_MagicBallEffect->pos.vx;
+        g_MagicDirection.t[1] = g_MagicBallEffect->pos.vy;
+        g_MagicDirection.t[2] = g_MagicBallEffect->pos.vz;
+        SetRotMatrix(&g_MagicDirection);
+        SetTransMatrix(&g_MagicDirection);
+        offset.vx = 0;
+        offset.vy = 0;
+        offset.vz = 600;
+        RotTransSV(&offset, &child->pos, &flag);
+        child->kind = 0;
+        other = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
+        distance.vx = effect->velocity.vx - child->pos.vx;
+        distance.vy = effect->velocity.vy - child->pos.vy;
+        distance.vz = effect->velocity.vz - child->pos.vz;
+        other->scale =
+            (s16)SquareRoot0(distance.vx * distance.vx + distance.vy * distance.vy + distance.vz * distance.vz) * 4096 /
+            900;
+        other->pos.vx = child->pos.vx;
+        other->pos.vy = child->pos.vy;
+        other->pos.vz = child->pos.vz;
+        other->velocity.vx = 0;
+        other->velocity.vy = -0x400;
+        other->velocity.vz = 0x400;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLight)];
+        child->pos.vx = effect->velocity.vx;
+        child->pos.vy = effect->velocity.vy;
+        child->pos.vz = effect->velocity.vz;
+        child->kind = 1;
+    }
+    if (effect->frame == 50) {
+        for (i = 0; i < 6; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
+            child->pos.vx = effect->velocity.vx;
+            child->pos.vy = effect->velocity.vy;
+            child->pos.vz = effect->velocity.vz;
+            child->velocity.vx = child->velocity.vy = 0;
+            child->velocity.vz = i * 170 - 0x200;
+            child->angle = rand() % 4096;
+            child->scale = rand() % 4 * 512 + 0x1800;
+        }
+    }
+    if (effect->frame >= 51 && effect->frame < 80) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        child->pos.vx += rand() % 1000 - 500;
+        child->pos.vy += rand() % 1000 - 500;
+        child->pos.vz += rand() % 1000 - 500;
+        child->kind = rand() % 4;
+    }
+    if (effect->frame >= 87 && effect->frame < 94) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        child->pos.vx += rand() % 1000 - 500;
+        child->pos.vy += rand() % 1000 - 500;
+        child->pos.vz += rand() % 1000 - 500;
+        child->kind = 4;
+    }
+    if (effect->frame == 90) {
+        BattleQueueTargetImpact(effect->target);
+        BattlePlaySoundAtActor(0xFA, effect->target, 0);
+        BattleFixedPointRampUpdateInit(0, 20);
+    }
+    if (++effect->frame == ATOMIC_FRAMES) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}

@@ -1,21 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "lasboss2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[4];
-    s16 kind;
-    s16 pad16;
-    s16 scale;
-    s16 level;
-    s16 pad1C[2];
-} MagicSceneEffect;
-
-extern MagicSceneEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicSceneMatrix;
 extern SpriteRenderDesc g_MagicCloud;
 extern SVECTOR g_MagicCloudRotation;

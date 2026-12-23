@@ -1,8 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #define SNOW_SECOND_COURSE
 #include "../snobo/run_time.h"
+#include "records.h"
 
-#define SNOW_COURSES 3
 #define SNOW_RANKS 5
 
 typedef union {
@@ -15,13 +15,6 @@ typedef union {
     u32 value;
 } SnowPackedTime;
 
-// The part of the save map that keeps the records of the snowboard game.
-typedef struct {
-    u8 times[SNOW_COURSES][4];
-    u8 scores[SNOW_COURSES];
-} SnowSavedRecords;
-
-extern SnowSavedRecords g_SnowSavedRecords;
 extern SnowPackedTime g_SnowBestTimes[SNOW_COURSES];
 extern u8 g_SnowBestScores[SNOW_COURSES];
 extern SnowPackedTime g_SnowRankTimes[SNOW_COURSES][SNOW_RANKS]; // best first, 0 for an empty place

@@ -22,8 +22,6 @@ extern u8* g_SnowRankNames[SNOW_LINES];
 extern SnowGlyph g_SnowGlyphs[];
 
 void SnowDrawText(u8* text, s32 x, s32 y, s32 color);
-u8* SnowDrawOutline(SnowPanel* panel, u8* prim, u_long* ot);
-u8* SnowDrawDot(SnowPanel* panel, u8* prim, u_long* ot);
 
 // Seven packed digits in pairs followed by a group of three. Leave both separators in place.
 void SnowWriteDigits(u8* dst, u32 value, s32 zero);
@@ -376,27 +374,3 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
     g_SnowPrim = (u8*)sprite;
 }
 #endif
-
-u8* SnowDrawOutline(SnowPanel* panel, u8* prim, u_long* ot) {
-    SnowOutline* line = (SnowOutline*)prim;
-
-    SNOW_SET_TAG(line, 6);
-    line->colorCode = panel->value | 0x4C000000;
-    line->xy[0] = (panel->points[0].vy << 16) | (u16)panel->points[0].vx;
-    line->xy[1] = (panel->points[1].vy << 16) | (u16)panel->points[1].vx;
-    line->xy[2] = (panel->points[2].vy << 16) | (u16)panel->points[2].vx;
-    line->xy[3] = (panel->points[3].vy << 16) | (u16)panel->points[3].vx;
-    line->end = 0x55555555;
-    addPrim(ot, line);
-    return (u8*)(line + 1);
-}
-
-u8* SnowDrawDot(SnowPanel* panel, u8* prim, u_long* ot) {
-    SnowDot* dot = (SnowDot*)prim;
-
-    SNOW_SET_TAG(dot, 2);
-    dot->colorCode = panel->value | 0x68000000;
-    dot->xy = (panel->points[0].vy << 16) | (u16)panel->points[0].vx;
-    addPrim(ot, dot);
-    return (u8*)(dot + 1);
-}

@@ -27,7 +27,7 @@ void SnowSavePosition(void);
 void SnowUpdateCameraAngles(void);
 u32 SetSp(u32 sp);
 void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
-void SnowDrawHud(void);
+void SnowDrawSky(void);
 void SnowUpdateClock(void);
 void SnowRecordGhostFrame(void);
 void SnowUpdateGhost(void);
@@ -59,7 +59,7 @@ void SnowRunFrameActive(void) {
     SnowDrawRider(&g_SnowRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 
-    SnowDrawHud();
+    SnowDrawSky();
     SnowUpdateClock();
     if (g_SnowTimeTrial) {
         SnowRecordGhostFrame();
@@ -86,7 +86,7 @@ void SnowRunFrameReplay(void) {
     SnowDrawRider(&g_SnowReplayRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 
-    SnowDrawHud();
+    SnowDrawSky();
     SnowUpdateClock();
     if (g_SnowTimeTrial) {
         SnowUpdateGhost();

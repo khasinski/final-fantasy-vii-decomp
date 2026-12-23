@@ -1,4 +1,4 @@
-//! PSYQ=3.3 CC1=2.6.3
+//! PSYQ=3.6 CC1=2.6.3
 
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
@@ -6,7 +6,8 @@
 // Without a depth cue the triangles never load desc->color into grey: they use
 // the value left by the last depth-cued face, or whatever was on the stack.
 // Mirrors the texture of the flat faces upside down.
-//
+// sting+0xb40, 2844 bytes: the original keeps "14 - shift" of the first two loops in a register and
+// the shift on the stack, we get it the other way round. All other instructions are the same.
 static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     s32 flag;
     s32 opz;
@@ -241,7 +242,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     return prim.next;
 }
 
-void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
+void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
     ModelPrimPtr prim;
 
     prim.next = buffer;

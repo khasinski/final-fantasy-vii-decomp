@@ -27,7 +27,7 @@ s16 CondorFindOrderTargets(CondorPoint* point) {
                 unitY = unit->pos.vy;
                 if (unitY > y - 10 && unitY < y + 14) {
                     dx = unitX - x;
-                    g_CondorHits[g_CondorHitCount].dist = 1;
+                    g_CondorHits[g_CondorHitCount].index = 1;
                     g_CondorHits[g_CondorHitCount].unit = unit;
                     g_CondorHitCount++;
                     if (dx < 0) {

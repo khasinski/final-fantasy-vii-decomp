@@ -2,6 +2,10 @@
 
 #include "effect.h"
 
+#ifndef SHOCKWAVE_FRAMES
+#define SHOCKWAVE_FRAMES 30
+#endif
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -13,7 +17,7 @@ extern MagicShockwaveEffect g_BattleEffectSlots[];
 extern VECTOR g_MagicShockwaveScale;
 extern ModelRenderDesc g_MagicShockwave;
 
-// A ring on the ground that turns, widens and fades for thirty frames.
+// A ring on the ground that turns, widens and fades.
 void MagicDrawShockwave(void) {
     SVECTOR rotation;
     MATRIX view;
@@ -36,7 +40,7 @@ void MagicDrawShockwave(void) {
     g_MagicShockwave.color = 0x80 - effect->frame * 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 30) {
+        if (++effect->frame == SHOCKWAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

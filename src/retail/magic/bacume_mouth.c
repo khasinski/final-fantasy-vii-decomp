@@ -1,18 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "bacume.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[4];
-    SVECTOR rotation;
-    s16 pad1C[2];
-} MagicMouthEffect;
-
-extern MagicMouthEffect g_BattleEffectSlots[];
 extern s16 g_MagicMouthLevel;
 extern VECTOR g_MagicMouthScale;
 extern ModelRenderDesc g_MagicMouth;
@@ -21,7 +9,7 @@ extern ModelRenderDesc g_MagicMouth;
 void MagicDrawMouth(void) {
     MATRIX matrix;
     MATRIX view;
-    MagicMouthEffect* effect = CURRENT_EFFECT;
+    MagicSuctionEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&effect->rotation, &matrix);
     ScaleMatrix(&matrix, &g_MagicMouthScale);

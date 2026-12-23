@@ -3,24 +3,69 @@
 
 // What the game does while the battle stands still, and the duels.
 
-void CondorScrollStep(u32 pad);
-void CondorMovePoint(s32 pad, CondorPoint* point);
-void CondorClearSelection(void);
-void CondorRefreshHighlight(void);
-void CondorSetupUnitUi(void);
-void CondorStepAutoCursor(void);
-void CondorEndMeleeDuel(s32 index, s32 other);
-s16 CondorCanFight(CondorUnit* unit);
-s32 CondorHandlePauseRedraw(void);
-void CondorUpdateConfirmMenu(void);
-void CondorUpdatePlacement(void);
-void CondorUpdatePlaceAim(void);
-void CondorUpdateRotateAim(void);
+static inline void CondorResetMapTiles(void) {
+    CondorBuffer* db;
+    SPRT_16* sprt;
+    u16 clut;
+    s32 y;
+    s32 x;
 
-static inline void CondorStartPhase(s16 phase) {
-    g_CondorNextPhase = phase;
-    g_CondorBufDirty1 = 1;
-    g_CondorBufDirty0 = 1;
+    db = g_CondorDrawBuf;
+    clut = GetClut(0, 0x1F0);
+    sprt = db->tiles;
+    for (y = 0; y < 14; y++) {
+        for (x = 0; x < 21; x++) {
+            sprt->clut = clut;
+            sprt->b0 = 0x80;
+            sprt->g0 = 0x80;
+            sprt->r0 = 0x80;
+            sprt++;
+        }
+    }
+}
+
+// Leaves the picture that covered the map. It never sets its result.
+s32 CondorHandlePauseRedraw(void) {
+    g_CondorPauseFlag = 1;
+    if (g_CondorPadPressed & 0x100) {
+        CondorPlayMenuSound(1);
+        DrawSync(0);
+        VSync(0);
+        SetDispMask(0);
+
+        g_CondorUploadRect.x = 0x140;
+        g_CondorUploadRect.y = 0;
+        g_CondorUploadRect.w = 0xA0;
+        g_CondorUploadRect.h = 0xDC;
+        g_CondorCamX = g_CondorSavedCamX;
+        g_CondorCamY = g_CondorSavedCamY;
+        LoadImage(&g_CondorUploadRect, (u32*)0x80150220);
+        DrawSync(0);
+
+        g_CondorUploadRect.x = 0;
+        g_CondorUploadRect.y = 0x1F0;
+        g_CondorUploadRect.w = 0x100;
+        g_CondorUploadRect.h = 1;
+        LoadImage(&g_CondorUploadRect, (u32*)0x80150014);
+        DrawSync(0);
+
+        g_CondorSubMode = 0;
+        CondorResetMapTiles();
+        CondorSwapFrame();
+        CondorDrawScene();
+
+        CondorResetMapTiles();
+        CondorSwapFrame();
+        CondorDrawScene();
+
+        CondorResetMapTiles();
+        CondorSwapFrame();
+        CondorDrawScene();
+
+        VSync(0);
+        SetDispMask(1);
+        g_CondorPauseFlag = 0;
+    }
 }
 
 // Looks around the map while the game is paused. It has a result in
@@ -28,15 +73,15 @@ static inline void CondorStartPhase(s16 phase) {
 s16 CondorUpdatePause(void) {
     g_CondorPauseFlag = 1;
     if (g_CondorPadHeld & 0xF000) {
-        CondorScrollStep(g_CondorPadHeld);
-        CondorScrollStep(g_CondorPadHeld);
-        CondorScrollStep(g_CondorPadHeld);
-        CondorScrollStep(g_CondorPadHeld);
+        CondorScroll(g_CondorPadHeld);
+        CondorScroll(g_CondorPadHeld);
+        CondorScroll(g_CondorPadHeld);
+        CondorScroll(g_CondorPadHeld);
         if (g_CondorPadHeld & 0x80) {
-            CondorScrollStep(g_CondorPadHeld);
-            CondorScrollStep(g_CondorPadHeld);
-            CondorScrollStep(g_CondorPadHeld);
-            CondorScrollStep(g_CondorPadHeld);
+            CondorScroll(g_CondorPadHeld);
+            CondorScroll(g_CondorPadHeld);
+            CondorScroll(g_CondorPadHeld);
+            CondorScroll(g_CondorPadHeld);
         }
     }
     if (g_CondorPadPressed & 0x800) {
@@ -69,6 +114,48 @@ s16 CondorUpdatePause(void) {
     }
 }
 
+// Asks whether to go on.
+void CondorUpdateConfirmMenu(void) {
+    if (g_CondorPadPressed & 0x20) {
+        if (g_CondorConfirmY == 0) {
+            CondorPlayMenuSound(1);
+            g_CondorResult = 3;
+        } else {
+            CondorPlayMenuSound(4);
+            CondorStartPhase(1);
+            g_CondorSubMode = 0;
+            g_CondorPauseFlag = 0;
+            g_CondorUploadIconId = 12;
+        }
+    }
+
+    if (g_CondorPadPressed & 0x40) {
+        CondorPlayMenuSound(4);
+        CondorStartPhase(1);
+        g_CondorSubMode = 0;
+        g_CondorPauseFlag = 0;
+        g_CondorUploadIconId = 12;
+    }
+
+    if (g_CondorPadPressed & 0x1000) {
+        CondorPlayMenuSound(1);
+        g_CondorConfirmY -= 16;
+        if (g_CondorConfirmY < 0) {
+            g_CondorConfirmY = 16;
+        }
+    }
+
+    if (g_CondorPadPressed & 0x4000) {
+        CondorPlayMenuSound(1);
+        g_CondorConfirmY += 16;
+        if (g_CondorConfirmY > 16) {
+            g_CondorConfirmY = 0;
+        }
+    }
+
+    g_CondorPanels[6].y = g_CondorCamY + (s16)(g_CondorConfirmY + 76);
+}
+
 static inline void CondorSpeedUpCursor(void) {
     if (g_CondorCursorSpeed < g_CondorCursorMaxSpeed) {
         g_CondorCursorSpeed++;
@@ -91,7 +178,7 @@ s16 CondorMoveCursorToUnit(void) {
                 g_CondorCurUnit = -1;
                 g_CondorFlagC = 1;
                 g_CondorCurUnit = CondorFindOrderTargets(&g_CondorCursor);
-                CondorRefreshHighlight();
+                CondorRefreshUnitUi();
             } else if (g_CondorEndFlag == 1) {
                 g_CondorSubMode = 5;
                 g_CondorUnits[g_CondorFocusUnit].duelStep = 1;

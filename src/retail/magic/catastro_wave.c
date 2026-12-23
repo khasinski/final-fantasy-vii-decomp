@@ -1,0 +1,137 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "catastro.h"
+#include <psxsdk/inline_o.h>
+
+#define WAVE_COLUMNS 32
+#define WAVE_ROWS 16
+#define WAVE_STEP 768
+#define PUSH_RANGE 2000
+#define PUSH_HEIGHT 500
+#define CLIP_FLAGS 0x60000
+
+typedef struct {
+    SVECTOR* corners[4];
+    POLY_GT4 prims[2]; // one for each display buffer
+} MagicWaveTile;
+
+typedef struct {
+    MATRIX view;
+    s32 pad20[3];
+    s32 flag;
+} MagicWaveWork;
+
+extern MATRIX g_MagicWavePlace;
+extern MagicWaveWork* g_MagicWaveWork; // in the scratchpad
+extern s32 g_MagicWaveBuffer;
+extern SVECTOR g_MagicWavePos;
+extern s32 g_MagicWaveZ;
+extern SVECTOR g_MagicWavePoints[WAVE_COLUMNS + 1][WAVE_ROWS + 1];
+extern MagicWaveTile g_MagicWaveTiles[WAVE_COLUMNS][WAVE_ROWS];
+
+void MagicInitWave(SVECTOR* pos, RECT* screen);
+
+void MagicDrawWave(SVECTOR* pos) {
+    s32 i;
+    s32 j;
+
+    g_MagicWavePlace.t[0] = pos->vx;
+    g_MagicWavePlace.t[1] = pos->vy;
+    g_MagicWavePlace.t[2] = pos->vz;
+    CompMatrix(&g_BattleWorldView.m, &g_MagicWavePlace, &g_MagicWaveWork->view);
+    SetRotMatrix(&g_MagicWaveWork->view);
+    SetTransMatrix(&g_MagicWaveWork->view);
+    for (i = 0; i < WAVE_COLUMNS; i++) {
+        for (j = 0; j < WAVE_ROWS; j++) {
+            gte_ldv3(g_MagicWaveTiles[i][j].corners[0], g_MagicWaveTiles[i][j].corners[1],
+                     g_MagicWaveTiles[i][j].corners[2]);
+            gte_rtpt();
+            gte_stflg(&g_MagicWaveWork->flag);
+            if (!(g_MagicWaveWork->flag & CLIP_FLAGS)) {
+                gte_stsxy3(&g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x0,
+                           &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x1,
+                           &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x2);
+                gte_ldv0(g_MagicWaveTiles[i][j].corners[3]);
+                gte_rtps();
+                gte_stsxy(&g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x3);
+                addPrim(g_cDb->otShadow, &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer]);
+            }
+        }
+    }
+    g_MagicWaveBuffer ^= 1;
+}
+
+// Pushes the ground down around the beam and makes it darker there.
+void MagicPushWave(SVECTOR* pos) {
+    s32 x;
+    s32 z;
+    s32 left;
+    s32 right;
+    s32 near;
+    s32 far;
+    s32 dx;
+    s32 dz;
+    s32 amount;
+    s32 height;
+    s32 shade;
+    s32 i;
+    s32 j;
+
+    x = pos->vx;
+    z = pos->vz - g_MagicWaveZ;
+    left = (x - PUSH_RANGE) / WAVE_STEP + WAVE_COLUMNS / 2;
+    if (left <= 0) {
+        left = 1;
+    }
+    right = (x + PUSH_RANGE) / WAVE_STEP + WAVE_COLUMNS / 2;
+    if (right > WAVE_COLUMNS) {
+        right = WAVE_COLUMNS;
+    }
+    near = (z - PUSH_RANGE) / WAVE_STEP + WAVE_ROWS / 2;
+    if (near <= 0) {
+        near = 1;
+    }
+    far = (z + PUSH_RANGE) / WAVE_STEP + WAVE_ROWS / 2;
+    if (far > WAVE_ROWS) {
+        right = WAVE_ROWS; // a mistake of the original: far keeps its value
+    }
+    for (i = left; i < right; i++) {
+        dx = (i - WAVE_COLUMNS / 2) * WAVE_STEP - x;
+        for (j = near; j < far; j++) {
+            dz = (j - WAVE_ROWS / 2) * WAVE_STEP - z;
+            amount = SquareRoot0(dx * dx + dz * dz) * 0x1000 / PUSH_RANGE;
+            amount = 0x1000 - amount * amount / 0x1000;
+            height = amount * PUSH_HEIGHT >> 12;
+            if (g_MagicWavePoints[i][j].vy < height) {
+                shade = (-(amount * 96) >> 12) + 128;
+                shade = (0x3C << 24) | (shade << 16) | (shade << 8) | shade;
+                g_MagicWavePoints[i][j].vy = height;
+                *(u32*)&g_MagicWaveTiles[i][j].prims[0].r0 = *(u32*)&g_MagicWaveTiles[i][j].prims[1].r0 =
+                    *(u32*)&g_MagicWaveTiles[i][j - 1].prims[0].r1 = *(u32*)&g_MagicWaveTiles[i][j - 1].prims[1].r1 =
+                        *(u32*)&g_MagicWaveTiles[i - 1][j].prims[0].r2 =
+                            *(u32*)&g_MagicWaveTiles[i - 1][j].prims[1].r2 =
+                                *(u32*)&g_MagicWaveTiles[i - 1][j - 1].prims[0].r3 =
+                                    *(u32*)&g_MagicWaveTiles[i - 1][j - 1].prims[1].r3 = shade;
+            }
+        }
+    }
+}
+
+// The piece of ground that the beam can push down. It shows the finished picture, taken from the video memory.
+void MagicUpdateRipple(void) {
+    RECT screen = {0x380, 0, 0x80, 0x100};
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    SVECTOR unused;
+
+    if (effect->frame == 0) {
+        g_MagicWavePos.vz = g_MagicWaveZ;
+        MagicInitWave(&g_MagicWavePos, &screen);
+        g_MagicWavePos.vy = 0;
+    }
+    MagicDrawWave(&g_MagicWavePos);
+    if (!g_BattlePaused) {
+        effect->frame++;
+        if (effect->frame >= 138) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}

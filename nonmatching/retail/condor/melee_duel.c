@@ -1,5 +1,8 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "combat.h"
+
+// 3 differences, all registers. A dead store after the call of CondorDuel hides them, which says
+// nothing about the original.
 
 // A unit that has met another one gives and takes blows until they are apart again.
 void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index) {

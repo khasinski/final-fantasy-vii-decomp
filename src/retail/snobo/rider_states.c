@@ -289,7 +289,7 @@ static inline void SnowSteer(SnowRider* rider, s32 steer, SnowRiderWork* work) {
     s32 cosVal;
     s32 absSteer;
     s32 drag;
-    SnowSinCos* sc;
+    u16* sc;
 
     if (rider->airborneTicks >= 25) {
         return;
@@ -301,9 +301,9 @@ static inline void SnowSteer(SnowRider* rider, s32 steer, SnowRiderWork* work) {
         steer = (steer * (24 - rider->airborneTicks)) >> 4;
     }
 
-    sc = &g_SnowSinCos[(steer >> 2) & 0xfff];
-    sinVal = sc->sin;
-    cosVal = sc->cos;
+    sc = g_SnowSinCos[(steer >> 2) & 0xfff];
+    sinVal = sc[SNOW_SIN];
+    cosVal = sc[SNOW_COS];
 
     work->matrix.m[0][1] = 0;
     work->matrix.m[1][0] = 0;

@@ -23,12 +23,12 @@ typedef struct {
     s16 pad1E;
 } Laser2BeamEffect;
 
-extern void* g_MagicPrim;
 extern s16 g_MagicLaserDir;
 extern Laser2Trail g_MagicTrails[500];
 extern u8 g_MagicTimData[];
 
-extern void MagicFlipLaserPage(void);
+extern void MagicDrawMuzzle(void);
+extern void MagicUpdateLaserBeam(void);
 extern void MagicUpdateLaserMain(void);
 extern void MagicUpdateLaserTrails(void);
 

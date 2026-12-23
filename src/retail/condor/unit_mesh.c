@@ -60,20 +60,6 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     }
 }
 
-// Shades of blue instead of the colors of the shape.
-#define CONDOR_BLUE_SHADE(r, g, b, r1, g1, b1)                                                     \
-    shade = r1;                                                                                    \
-    old = shade;                                                                                   \
-    if (old < g1) {                                                                                \
-        shade = g1;                                                                                \
-    }                                                                                              \
-    old = shade;                                                                                   \
-    if (old < b1) {                                                                                \
-        shade = b1;                                                                                \
-    }                                                                                              \
-    b = shade;                                                                                     \
-    r = g = shade >> 1
-
 void CondorShowUnitFrame(CondorUnit* unit) {
     CondorUnitTri* tri;
     CondorShapeTri* shape;

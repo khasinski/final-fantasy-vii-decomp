@@ -183,9 +183,13 @@ void MagicDrawWave(void) {
 void MagicUpdateBeam(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
+#ifndef RETAIL_JP
     MATRIX matrix;
     SVECTOR offset;
     SVECTOR rotation;
+#else
+    SVECTOR unused[4];
+#endif
     s16 i;
 
     if (g_BattlePaused) {
@@ -195,8 +199,13 @@ void MagicUpdateBeam(void) {
         for (i = 0; i < RAY_COUNT; i++) {
             SPAWN_AT_MUZZLE(MagicDrawRay);
             child->length = g_MagicBeamLength * 0x1800 / 2000;
+#ifdef RETAIL_JP
+            child->angles.vx = rand() % 512 - 256;
+            child->angles.vy = rand() % 512 + 768;
+#else
             child->angles.vx = rand() % 400 - 200;
             child->angles.vy = rand() % 400 + 824;
+#endif
             child->angles.vz = 0x400;
             child->step = rand() % 8;
             child->kind = i % RAY_KINDS;
@@ -211,11 +220,20 @@ void MagicUpdateBeam(void) {
         child->angles.vy = ratan2(g_MagicTargetPos.vx - effect->pos.vx, g_MagicTargetPos.vz - effect->pos.vz);
         child->angles.vz = 0;
     }
+#ifdef RETAIL_JP
+    if (effect->frame < BEAM_FRAMES && effect->frame % 2 == 0) {
+#else
     if (effect->frame < BEAM_FRAMES) {
+#endif
         for (i = 0; i < 10; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+#ifdef RETAIL_JP
+                child->pos.vx += rand() % 1400 - 700;
+                child->pos.vy += rand() % 1400 - 700;
+                child->pos.vz += rand() % 1400 - 700;
+#else
                 offset.vx = 0;
                 offset.vy = 0;
                 offset.vz = rand() % 400 + 400;
@@ -227,6 +245,7 @@ void MagicUpdateBeam(void) {
                 child->pos.vx += offset.vx;
                 child->pos.vy += offset.vy;
                 child->pos.vz += offset.vz;
+#endif
                 child->kind = 1;
             }
         }

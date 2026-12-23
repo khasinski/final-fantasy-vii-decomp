@@ -24,9 +24,9 @@ extern u16 g_SnowTimeX[3];
 extern u16 g_SnowBestTimeUv[3];
 extern u32 g_SnowBestTimeWh[3];
 extern SnowMenuItem g_SnowFinishItems[2];
-extern SnowMenuItem g_SnowModeItems[3];
-extern SnowMenuItem g_SnowCourseItems[4];
-extern SnowMenuItem g_SnowTrialItems[3];
+extern SnowMenuItem g_SnowRunItems[3];
+extern SnowMenuItem g_SnowTrialItems[4];
+extern SnowMenuItem g_SnowGhostItems[3];
 extern SnowPicture g_SnowCoursePictures[];
 extern u32 g_SnowScoreLabels[SNOW_LINES][6]; // two pictures each
 extern u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS];
@@ -157,7 +157,7 @@ void SnowDrawFinishMenu(s16 choice) {
     SNOW_DRAW_MENU_PANEL(-38, 42, 76, 40);
 }
 
-void SnowDrawModeMenu(s16 choice) {
+void SnowDrawRunMenu(s16 choice) {
     u32 level;
 
     level = g_SnowFrameCounter & 0xF;
@@ -166,23 +166,9 @@ void SnowDrawModeMenu(s16 choice) {
     }
     level = level * 4 + 0x60;
     level = SNOW_GREY(level);
-    SnowDrawItems(g_SnowModeItems, LEN(g_SnowModeItems), choice, level);
+    SnowDrawItems(g_SnowRunItems, LEN(g_SnowRunItems), choice, level);
     SnowDrawPicture(level, SNOW_PAIR(-37, choice * 16 - 23), SNOW_CURSOR, SNOW_DIGIT_SIZE);
     SNOW_DRAW_MENU_PANEL(-43, -30, 86, 56);
-}
-
-void SnowDrawCourseMenu(s16 choice) {
-    u32 level;
-
-    level = g_SnowFrameCounter & 0xF;
-    if (level > 8) {
-        level = 16 - level;
-    }
-    level = level * 4 + 0x60;
-    level = SNOW_GREY(level);
-    SnowDrawItems(g_SnowCourseItems, LEN(g_SnowCourseItems), choice, level);
-    SnowDrawPicture(level, SNOW_PAIR(-42, choice * 16 - 31), SNOW_CURSOR, SNOW_DIGIT_SIZE);
-    SNOW_DRAW_MENU_PANEL(-48, -38, 96, 72);
 }
 
 void SnowDrawTrialMenu(s16 choice) {
@@ -195,6 +181,20 @@ void SnowDrawTrialMenu(s16 choice) {
     level = level * 4 + 0x60;
     level = SNOW_GREY(level);
     SnowDrawItems(g_SnowTrialItems, LEN(g_SnowTrialItems), choice, level);
+    SnowDrawPicture(level, SNOW_PAIR(-42, choice * 16 - 31), SNOW_CURSOR, SNOW_DIGIT_SIZE);
+    SNOW_DRAW_MENU_PANEL(-48, -38, 96, 72);
+}
+
+void SnowDrawGhostMenu(s16 choice) {
+    u32 level;
+
+    level = g_SnowFrameCounter & 0xF;
+    if (level > 8) {
+        level = 16 - level;
+    }
+    level = level * 4 + 0x60;
+    level = SNOW_GREY(level);
+    SnowDrawItems(g_SnowGhostItems, LEN(g_SnowGhostItems), choice, level);
     SnowDrawPicture(level, SNOW_PAIR(-37, choice * 16 - 23), SNOW_CURSOR, SNOW_DIGIT_SIZE);
     SNOW_DRAW_MENU_PANEL(-43, -30, 86, 56);
 }

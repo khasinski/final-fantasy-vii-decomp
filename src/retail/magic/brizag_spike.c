@@ -1,25 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 angles[2];
-    s16 scale;
-    s16 pad12;
-    s16 length;
-    s16 speed;
-    s16 duration;
-    s16 pad1A[3];
-} MagicIceEffect;
-
-extern MagicIceEffect g_BattleEffectSlots[];
-#define SPIKE_MODEL ((ModelRenderDesc*)0x1F800000)
-
-extern s32 g_MagicSpikeModel[];
+#include "brizag_spike.h"
 
 // Pushed in from outside, and gone at once.
 void MagicDrawSpike(void) {

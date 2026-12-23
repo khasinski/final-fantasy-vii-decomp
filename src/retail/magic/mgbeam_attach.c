@@ -1,18 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "reito.h"
-
-#define FLIGHT_FRAMES 8
-#ifdef RETAIL_JP
-#define ICE_FADE 0xC00
-#else
-#define ICE_FADE 0xB00
-#endif
-
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
+#include "mgbeam.h"
 
 void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR direction;
-    MagicFreezeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
+    MagicBeamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[6], &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);

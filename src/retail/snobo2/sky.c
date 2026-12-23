@@ -45,7 +45,7 @@ extern SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS];
 
 // Fills the screen behind the course: a single color in the fog, otherwise bands that follow the pitch of the camera,
 // with plain ground below them outside of Japan.
-void SnowDrawHud(void) {
+void SnowDrawSky(void) {
     u_long* ot = &g_SnowOt[SNOW_SKY_OT];
     u8* prim = g_SnowPrim;
     SnowSkyBand* band;

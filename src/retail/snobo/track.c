@@ -335,7 +335,7 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     s32 turn;
     s32 sinVal;
     s32 cosVal;
-    SnowSinCos* sc;
+    u16* sc;
 
     work->course = g_SnowCourse;
     work->segment = g_SnowSegment;
@@ -357,9 +357,9 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     turn = (work->tile->verts[(s16)(g_SnowPolyIdx / 6) + 8].pad + work->course->headings[work->segment] + 0x800) & 0x7FF;
     turn = (0x800 - (angle - turn)) * 2 & 0xFFF;
 #endif
-    sc = &g_SnowSinCos[turn];
-    sinVal = sc->sin;
-    cosVal = sc->cos;
+    sc = g_SnowSinCos[turn];
+    sinVal = sc[SNOW_SIN];
+    cosVal = sc[SNOW_COS];
     work->mat.m[0][1] = 0;
     work->mat.m[1][0] = 0;
     work->mat.m[1][1] = 0x1000;

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "nanntoka.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
@@ -11,12 +11,10 @@ typedef struct {
 
 extern MagicFlashEffect g_BattleEffectSlots[];
 
-void MagicAddRays(void* work);
-
 void MagicDrawFlash(void) {
     MagicFlashEffect* effect = CURRENT_EFFECT;
 
-    MagicAddRays((void*)0x1F800000);
+    MagicAddPieces((MagicSceneWork*)0x1F800000);
     if (effect->frame >= 30) {
         effect->startFrame = EFFECT_DONE;
     }

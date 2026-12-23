@@ -33,7 +33,7 @@ static inline void SnowEnterSegment(SnowTrackWork* work, s16 segment) {
     SnowPoint* point;
 
     work->tile = &g_SnowTiles[work->course->tiles[segment]];
-    SnowYawMatrixAt(&g_SnowSinCos[-work->course->headings[segment] & 0xFFF], &work->mat);
+    SnowYawMatrixAt(g_SnowSinCos[-work->course->headings[segment] & 0xFFF], &work->mat);
     point = &work->course->points[segment];
     work->local.vx = work->world.vx - point->x;
     work->local.vz = work->world.vz - point->z;

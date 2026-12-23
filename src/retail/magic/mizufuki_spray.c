@@ -1,12 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mizufuki.h"
 
+#ifndef RETAIL_JP
 extern void* g_BattlePrim;
+#endif
 extern SpriteRenderDesc g_MagicStream;
 extern s32 g_MagicStreamFrames;
 extern SpriteRenderDesc g_MagicFoam;
 extern SpriteAnim* g_MagicFoamAnims[2];
 
+#ifndef RETAIL_JP
 void MagicDrawSpray(void) {
     s32 p;
     s32 flag;
@@ -37,6 +40,7 @@ void MagicDrawSpray(void) {
         }
     }
 }
+#endif
 
 void MagicDrawStream(void) {
     MagicWaterEffect* effect = CURRENT_EFFECT;

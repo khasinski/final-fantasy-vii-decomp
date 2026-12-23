@@ -1,21 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "harrier.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[3];
-    s16 kind;
-    s16 target;
-    s16 pad1E;
-} MagicShotEffect;
-
-extern MagicShotEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicShotBasis; // towards the target
 extern s32 g_MagicMuzzleFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicMuzzle;
 extern SVECTOR g_MagicMuzzleRotation;

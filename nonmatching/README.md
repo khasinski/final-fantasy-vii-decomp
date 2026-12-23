@@ -28,7 +28,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   same function is ordinary C.
 - `retail/magic/`: `model_prims_mirror.c` (sting 0xb40) keeps the wrong one of two values on the stack: the shift of
   the depth and its complement get their registers by priorities that differ by less than a thousandth.
-  `antlion_deform.c` (antlion 0x22d4) has three registers exchanged. These do not match yet either:
+  These do not match yet either:
   `breath_cloud_dark.c`, `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
   `night_soul.c` (night), `matra_missile.c` (matra), `lamu_discharge.c` (lamu), `spark_thread.c` (spark; the order of a
   few stores) and `club2_club.c` (club2; one load comes too late).
