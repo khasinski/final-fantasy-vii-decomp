@@ -82,7 +82,7 @@ void MagicDrawOrb(void) {
 void MagicUpdateAttack(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;
     MagicQuasarEffect* child;
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

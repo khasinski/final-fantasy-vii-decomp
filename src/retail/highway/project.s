@@ -1,3 +1,6 @@
+# Drawing routines of the motorcycle game. Four of them are never called: HighwayDrawBackdropGT3, HighwayDrawDepthGT3,
+# HighwayProject3Points and HighwayCopyQuadUVs.
+# Conventions, names and shared macros: src/retail/project.inc.
 .include "macro.inc"
 .include "src/retail/project.inc"
 
@@ -5,78 +8,95 @@
 .set noreorder
 .text
 
-# Drawing routines of the motorcycle game. Four of them are never called: HighwayDrawBackdropGT3, HighwayDrawDepthGT3,
-# HighwayProject3Points and HighwayCopyQuadUVs.
+# JetTexturedTriangle: three SVECTORs as in JetTriangle, a reserved word and the texture words of the packet
+.equ TEXTRI_UV0_CLUT, 28
+.equ TEXTRI_UV1_TPAGE, 32
+.equ TEXTRI_UV2, 36
+
+# POLY_FT3
+.equ FT3_RGB0, 4
+.equ FT3_XY0, 8
+.equ FT3_UV0_CLUT, 12
+.equ FT3_XY1, 16
+.equ FT3_UV1_TPAGE, 20
+.equ FT3_XY2, 24
+.equ FT3_UV2, 28
+.equ FT3_SIZE, 32
+
+# POLY_GT3
+.equ GT3_RGB0, 4
+.equ GT3_XY0, 8
+.equ GT3_UV0_CLUT, 12
+.equ GT3_RGB1, 16
+.equ GT3_XY1, 20
+.equ GT3_UV1_TPAGE, 24
+.equ GT3_RGB2, 28
+.equ GT3_XY2, 32
+.equ GT3_UV2, 36
+.equ GT3_SIZE, 40
+
+# Codes of half-transparent packets with a neutral grey
+.equ FT3_COLOR, 0x26808080
+.equ GT3_COLOR, 0x36808080
+
+# Project the triangle at $a0. $t0 = NCLIP result.
+.macro ProjectTexturedTriangle
+    LoadTriangle
+    rtpt
+    nclip
+    mfc2       $t0, MAC0
+.endm
+
+# Depth-cue the three colours, one after the other.
+.macro CueColorsInTurn
+    dpcs
+    swc2       RGB2, G3_RGB2($a1)
+    mtc2       $t3, IR0                     # factor of the second vertex
+    lwc2       RGBC, TRI_C1($a0)
+    nop
+    nop
+    dpcs
+    swc2       RGB2, G3_RGB1($a1)
+    mtc2       $t2, IR0                     # factor of the first vertex
+    lwc2       RGBC, TRI_C0($a0)
+    nop
+    nop
+    dpcs
+    StoreFirstColor
+.endm
 
 # POLY_G3* HighwayDrawModelTris(JetModelDrawArgs* args)
-# Draw G3 triangles with depth cueing. Cull back faces and reject out-of-range OT slots.
+# Models in the scene. Registers: see DrawModelTris.
 glabel HighwayDrawModelTris
-    LoadModelDrawArgs
-.LHighwayDrawModelTrisLoop:
-    ProjectModelTriangle
-    bltz       $t0, .LHighwayDrawModelTrisNext
-     avsz3
-    mfc2       $t7, $7
-    nop
-    blez       $t7, .LHighwayDrawModelTrisNext
-     addu      $t0, $t7, $zero
-    addi       $t0, $t0, -4096
-    bgtz       $t0, .LHighwayDrawModelTrisNext
-     swc2      $12, 8($a1)
-    swc2       $13, 16($a1)
-    swc2       $14, 24($a1)
-    lwc2       $6, 32($a0)                  # colour of the third vertex, IR0 still belongs to it
-    sll        $t7, $t7, 2
-    add        $t7, $t7, $a2
-    dpcs
-    swc2       $22, 20($a1)
-    mtc2       $t3, $8                      # IR0 of the second vertex
-    lwc2       $6, 28($a0)
-    nop
-    nop
-    dpcs
-    swc2       $22, 12($a1)
-    mtc2       $t2, $8                      # IR0 of the first vertex
-    lwc2       $6, 24($a0)
-    nop
-    nop
-    dpcs
-    mfc2       $t6, $22
-    nop
-    sb         $t6, 4($a1)                  # overwritten at once
-    sw         $t6, 4($a1)
-    LinkGpuPacket
-    addi       $a1, $a1, 28
-.LHighwayDrawModelTrisNext:
-    addi       $a0, $a0, 36
-    addi       $v1, $v1, -1
-    bne        $zero, $v1, .LHighwayDrawModelTrisLoop
-     addu      $v0, $a1, $zero
-    jr         $ra
-     nop
+    DrawModelTris HighwayDrawModelTris, CueColorsInTurn
 endlabel HighwayDrawModelTris
 
 # POLY_G3* HighwayDrawBackdropTris(JetModelDrawArgs* args)
-# The triangles of the backdrop keep their colours and all go to the slot in args->ot.
+# The triangles of the backdrop keep their colours and all go to the slot in args->ot. Those seen from behind are left
+# out.
+#
+# In:       $a0 = args. The model must have at least one triangle.
+# Out:      $v0 = next free packet
+# Clobbers: $at, $v1, $a0-$a3, $t0-$t7, GTE data registers
 glabel HighwayDrawBackdropTris
     LoadModelDrawArgs
 .LHighwayDrawBackdropTrisLoop:
     ProjectModelTriangle
     bltz       $t0, .LHighwayDrawBackdropTrisNext
      addu      $t7, $a2, $zero
-    swc2       $12, 8($a1)
-    swc2       $13, 16($a1)
-    swc2       $14, 24($a1)
-    lw         $t6, 32($a0)
-    lw         $t5, 28($a0)
-    lw         $t4, 24($a0)
-    sw         $t6, 20($a1)
-    sw         $t5, 12($a1)
-    sw         $t4, 4($a1)
+    swc2       SXY0, G3_XY0($a1)
+    swc2       SXY1, G3_XY1($a1)
+    swc2       SXY2, G3_XY2($a1)
+    lw         $t6, TRI_C2($a0)
+    lw         $t5, TRI_C1($a0)
+    lw         $t4, TRI_C0($a0)
+    sw         $t6, G3_RGB2($a1)
+    sw         $t5, G3_RGB1($a1)
+    sw         $t4, G3_RGB0($a1)
     LinkGpuPacket
-    addi       $a1, $a1, 28
+    addi       $a1, $a1, G3_SIZE
 .LHighwayDrawBackdropTrisNext:
-    addi       $a0, $a0, 36
+    addi       $a0, $a0, TRI_SIZE
     addi       $v1, $v1, -1
     bne        $zero, $v1, .LHighwayDrawBackdropTrisLoop
      addu      $v0, $a1, $zero
@@ -84,32 +104,33 @@ glabel HighwayDrawBackdropTris
      nop
 endlabel HighwayDrawBackdropTris
 
-# One textured triangle of the backdrop: vertices at 0, texture coordinates at 28. 0x36808080 is the code of a
-# half-transparent POLY_GT3 with neutral grey.
+# POLY_GT3* HighwayDrawBackdropGT3(JetTexturedTriangle* triangle, POLY_GT3* prim, OT_TYPE* ot)
+# One textured triangle of the backdrop in the slot ot, unless it is seen from behind. Never called.
+#
+# In:       $a0 = triangle, $a1 = prim, $a2 = ot
+# Out:      $v0 = next free packet, or prim when nothing was drawn
+# Clobbers: $at, $a1, $t0-$t7, GTE data registers
 glabel HighwayDrawBackdropGT3
-    LoadTriangle
-    rtpt
-    nclip
-    mfc2       $t0, $24
-    avsz3
+    ProjectTexturedTriangle
+    avsz3                                   # the depth is not used
     bltz       $t0, .LHighwayDrawBackdropGT3Return
      addu      $t7, $a2, $zero
-    swc2       $12, 8($a1)
-    swc2       $13, 20($a1)
-    swc2       $14, 32($a1)
-    lui        $t0, 0x3680
-    ori        $t0, $t0, 0x8080
-    sw         $t0, 4($a1)
-    sw         $t0, 16($a1)
-    sw         $t0, 28($a1)
-    lw         $t5, 28($a0)
-    lw         $t6, 32($a0)
-    lw         $t4, 36($a0)
-    sw         $t5, 12($a1)
-    sw         $t6, 24($a1)
-    sw         $t4, 36($a1)
+    swc2       SXY0, GT3_XY0($a1)
+    swc2       SXY1, GT3_XY1($a1)
+    swc2       SXY2, GT3_XY2($a1)
+    lui        $t0, GT3_COLOR >> 16
+    ori        $t0, $t0, GT3_COLOR & 0xffff
+    sw         $t0, GT3_RGB0($a1)
+    sw         $t0, GT3_RGB1($a1)
+    sw         $t0, GT3_RGB2($a1)
+    lw         $t5, TEXTRI_UV0_CLUT($a0)
+    lw         $t6, TEXTRI_UV1_TPAGE($a0)
+    lw         $t4, TEXTRI_UV2($a0)
+    sw         $t5, GT3_UV0_CLUT($a1)
+    sw         $t6, GT3_UV1_TPAGE($a1)
+    sw         $t4, GT3_UV2($a1)
     LinkGpuPacket
-    addi       $a1, $a1, 40
+    addi       $a1, $a1, GT3_SIZE
 .LHighwayDrawBackdropGT3Return:
     addu       $v0, $a1, $zero
     jr         $ra
@@ -117,67 +138,71 @@ glabel HighwayDrawBackdropGT3
 endlabel HighwayDrawBackdropGT3
 
 # POLY_FT3* HighwayDrawBackdropFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
-# The same as a flat triangle (0x26808080).
+# The same with one colour for the triangle.
+#
+# In:       $a0 = triangle, $a1 = prim, $a2 = ot
+# Out:      $v0 = next free packet, or prim when nothing was drawn
+# Clobbers: $at, $a1, $t0-$t7, GTE data registers
 glabel HighwayDrawBackdropFT3
-    LoadTriangle
-    rtpt
-    nclip
-    mfc2       $t0, $24
-    avsz3
+    ProjectTexturedTriangle
+    avsz3                                   # the depth is not used
     bltz       $t0, .LHighwayDrawBackdropFT3Return
-     swc2      $12, 8($a1)
-    swc2       $13, 16($a1)
-    swc2       $14, 24($a1)
-    lui        $t0, 0x2680
-    ori        $t0, $t0, 0x8080
+     swc2      SXY0, FT3_XY0($a1)
+    swc2       SXY1, FT3_XY1($a1)
+    swc2       SXY2, FT3_XY2($a1)
+    lui        $t0, FT3_COLOR >> 16
+    ori        $t0, $t0, FT3_COLOR & 0xffff
     addu       $t7, $a2, $zero
-    sw         $t0, 4($a1)
-    lw         $t5, 28($a0)
-    lw         $t6, 32($a0)
-    lw         $t4, 36($a0)
-    sw         $t5, 12($a1)
-    sw         $t6, 20($a1)
-    sw         $t4, 28($a1)
+    sw         $t0, FT3_RGB0($a1)
+    lw         $t5, TEXTRI_UV0_CLUT($a0)
+    lw         $t6, TEXTRI_UV1_TPAGE($a0)
+    lw         $t4, TEXTRI_UV2($a0)
+    sw         $t5, FT3_UV0_CLUT($a1)
+    sw         $t6, FT3_UV1_TPAGE($a1)
+    sw         $t4, FT3_UV2($a1)
     LinkGpuPacket
-    addi       $a1, $a1, 32
+    addi       $a1, $a1, FT3_SIZE
 .LHighwayDrawBackdropFT3Return:
     addu       $v0, $a1, $zero
     jr         $ra
      nop
 endlabel HighwayDrawBackdropFT3
 
-# One textured triangle, sorted by its average depth from the base slot in $a2.
+# POLY_GT3* HighwayDrawDepthGT3(JetTexturedTriangle* triangle, POLY_GT3* prim, OT_TYPE* ot)
+# One textured triangle in the slot of its average depth, counted from ot. There is no limit for the depth.
+# Never called.
+#
+# In:       $a0 = triangle, $a1 = prim, $a2 = ot
+# Out:      $v0 = next free packet, or prim when nothing was drawn
+# Clobbers: $at, $a1, $t0-$t3, $t5-$t7, GTE data registers
 glabel HighwayDrawDepthGT3
-    LoadTriangle
-    rtpt
-    nclip
-    mfc2       $t0, $24
+    ProjectTexturedTriangle
     nop
     bltz       $t0, .LHighwayDrawDepthGT3Return
      avsz3
-    mfc2       $t7, $7
+    mfc2       $t7, OTZ
     nop
     blez       $t7, .LHighwayDrawDepthGT3Return
-     swc2      $12, 8($a1)
-    swc2       $13, 20($a1)
-    swc2       $14, 32($a1)
-    sll        $t7, $t7, 2
+     swc2      SXY0, GT3_XY0($a1)
+    swc2       SXY1, GT3_XY1($a1)
+    swc2       SXY2, GT3_XY2($a1)
+    sll        $t7, $t7, OT_ENTRY_SHIFT
     add        $t7, $t7, $a2
-    lui        $t6, 0x3680
-    ori        $t6, $t6, 0x8080
+    lui        $t6, GT3_COLOR >> 16
+    ori        $t6, $t6, GT3_COLOR & 0xffff
     nop
-    sw         $t6, 4($a1)
-    sw         $t6, 16($a1)
-    sw         $t6, 28($a1)
-    lw         $t5, 28($a0)
-    lw         $t6, 32($a0)
-    sw         $t5, 12($a1)
-    sw         $t6, 24($a1)
-    lw         $t5, 36($a0)
+    sw         $t6, GT3_RGB0($a1)
+    sw         $t6, GT3_RGB1($a1)
+    sw         $t6, GT3_RGB2($a1)
+    lw         $t5, TEXTRI_UV0_CLUT($a0)
+    lw         $t6, TEXTRI_UV1_TPAGE($a0)
+    sw         $t5, GT3_UV0_CLUT($a1)
+    sw         $t6, GT3_UV1_TPAGE($a1)
+    lw         $t5, TEXTRI_UV2($a0)
     nop
-    sw         $t5, 36($a1)
+    sw         $t5, GT3_UV2($a1)
     LinkGpuPacket
-    addi       $a1, $a1, 40
+    addi       $a1, $a1, GT3_SIZE
 .LHighwayDrawDepthGT3Return:
     addu       $v0, $a1, $zero
     jr         $ra
@@ -185,87 +210,95 @@ glabel HighwayDrawDepthGT3
 endlabel HighwayDrawDepthGT3
 
 # POLY_FT3* HighwayDrawDepthFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
+# The same with one colour for the triangle.
+#
+# In:       $a0 = triangle, $a1 = prim, $a2 = ot
+# Out:      $v0 = next free packet, or prim when nothing was drawn
+# Clobbers: $at, $a1, $t0-$t3, $t5-$t7, GTE data registers
 glabel HighwayDrawDepthFT3
-    LoadTriangle
-    rtpt
-    nclip
-    mfc2       $t0, $24
+    ProjectTexturedTriangle
     nop
     bltz       $t0, .LHighwayDrawDepthFT3Return
      avsz3
-    mfc2       $t7, $7
-    lui        $t6, 0x2680
-    ori        $t6, $t6, 0x8080
+    mfc2       $t7, OTZ
+    lui        $t6, FT3_COLOR >> 16
+    ori        $t6, $t6, FT3_COLOR & 0xffff
     blez       $t7, .LHighwayDrawDepthFT3Return
-     swc2      $12, 8($a1)
-    swc2       $13, 16($a1)
-    swc2       $14, 24($a1)
-    sll        $t7, $t7, 2
+     swc2      SXY0, FT3_XY0($a1)
+    swc2       SXY1, FT3_XY1($a1)
+    swc2       SXY2, FT3_XY2($a1)
+    sll        $t7, $t7, OT_ENTRY_SHIFT
     add        $t7, $t7, $a2
-    sw         $t6, 4($a1)
-    lw         $t5, 28($a0)
-    lw         $t6, 32($a0)
-    sw         $t5, 12($a1)
-    sw         $t6, 20($a1)
-    lw         $t5, 36($a0)
+    sw         $t6, FT3_RGB0($a1)
+    lw         $t5, TEXTRI_UV0_CLUT($a0)
+    lw         $t6, TEXTRI_UV1_TPAGE($a0)
+    sw         $t5, FT3_UV0_CLUT($a1)
+    sw         $t6, FT3_UV1_TPAGE($a1)
+    lw         $t5, TEXTRI_UV2($a0)
     nop
-    sw         $t5, 28($a1)
+    sw         $t5, FT3_UV2($a1)
     LinkGpuPacket
-    addi       $a1, $a1, 32
+    addi       $a1, $a1, FT3_SIZE
 .LHighwayDrawDepthFT3Return:
     addu       $v0, $a1, $zero
     jr         $ra
      nop
 endlabel HighwayDrawDepthFT3
 
-# Screen positions of three vertices.
+# void HighwayProject3Points(SVECTOR* points, u_long* screen)
+# Never called.
+#
+# In:       $a0 = points, $a1 = screen
+# Clobbers: GTE data registers
 glabel HighwayProject3Points
-    LoadTriangle
-    nop
-    nop
-    rtpt
-    swc2       $12, 0($a1)
-    swc2       $13, 4($a1)
-    swc2       $14, 8($a1)
+    ProjectThreePoints
     jr         $ra
      nop
 endlabel HighwayProject3Points
 
-# Copy the four texture words in $a1 to the POLY_FT4 in $a3 if the largest of the four values at 16, 20, 80 and 84 of
-# $a0 is at most 4096.
+# $v0 = the larger one of \current and $t1. Changes $t2.
+.macro KeepLarger current=$v0
+    sub        $t2, $t1, \current
+    bltz       $t2, .LKeepLarger\@
+     nop
+    addu       $v0, $t1, $zero
+.LKeepLarger\@:
+.endm
+
+# Copy four texture words to a POLY_FT4 if none of four values is above 4096. These are probably the depths of its
+# corners, in a table with 64 bytes per row. Never called.
+#
+# In:       $a0 = table with the values at 16, 20, 80 and 84, $a1 = texture words, $a3 = packet. $a2 is not used.
+# Out:      $v0 = the largest value
+# Clobbers: $t0-$t3
+.equ QUAD_VALUES, 16
+.equ QUAD_VALUES_ROW, 64
+.equ QUAD_MAX_VALUE, 4096
+.equ FT4_UV0_CLUT, 12
+.equ FT4_UV1_TPAGE, 20
+.equ FT4_UV2, 28
+.equ FT4_UV3, 36
 glabel HighwayCopyQuadUVs
-    lw         $t0, 16($a0)
-    lw         $t1, 20($a0)
+    lw         $t0, QUAD_VALUES($a0)
+    lw         $t1, QUAD_VALUES + 4($a0)
     addu       $v0, $t0, $zero
-    sub        $t2, $t1, $t0
-    bltz       $t2, .LHighwayCopyQuadUVsThird
-     nop
-    addu       $v0, $t1, $zero
-.LHighwayCopyQuadUVsThird:
-    lw         $t1, 80($a0)
+    KeepLarger $t0
+    lw         $t1, QUAD_VALUES_ROW + QUAD_VALUES($a0)
     nop
-    sub        $t2, $t1, $v0
-    bltz       $t2, .LHighwayCopyQuadUVsFourth
-     nop
-    addu       $v0, $t1, $zero
-.LHighwayCopyQuadUVsFourth:
-    lw         $t1, 84($a0)
-    ori        $t3, $zero, 0x1000
-    sub        $t2, $t1, $v0
-    bltz       $t2, .LHighwayCopyQuadUVsCheck
-     nop
-    addu       $v0, $t1, $zero
-.LHighwayCopyQuadUVsCheck:
+    KeepLarger
+    lw         $t1, QUAD_VALUES_ROW + QUAD_VALUES + 4($a0)
+    ori        $t3, $zero, QUAD_MAX_VALUE
+    KeepLarger
     sub        $t3, $t3, $v0
     bltz       $t3, .LHighwayCopyQuadUVsReturn
      lw        $t0, 0($a1)
     lw         $t1, 4($a1)
     lw         $t2, 8($a1)
     lw         $t3, 12($a1)
-    sw         $t0, 12($a3)
-    sw         $t1, 20($a3)
-    sw         $t2, 28($a3)
-    sw         $t3, 36($a3)
+    sw         $t0, FT4_UV0_CLUT($a3)
+    sw         $t1, FT4_UV1_TPAGE($a3)
+    sw         $t2, FT4_UV2($a3)
+    sw         $t3, FT4_UV3($a3)
 .LHighwayCopyQuadUVsReturn:
     jr         $ra
      nop

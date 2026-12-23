@@ -136,7 +136,7 @@ void MagicUpdateDive(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;
     MagicDiveEffect* burst;
     MagicHitEvent* event;
-    VECTOR unused[2];
+    VECTOR unused[2]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

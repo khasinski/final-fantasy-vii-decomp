@@ -39,5 +39,9 @@ void SubInitDraw(void) {
     g_SubUp.vz = g_SubAxisY.vz;
 
     gte_SetRotMatrix(&g_SubZeroMatrix);
-    gte_SetPlaceAndLight(&g_SubZeroMatrix);
+    gte_SetTransMatrix(&g_SubZeroMatrix);
+    gte_SetLightMatrix(&g_SubZeroMatrix);
+    gte_ldbkdir(0, 0, 0);
+    gte_SetColorMatrix(&g_SubZeroMatrix);
+    gte_ldfcdir(0, 0, 0);
 }

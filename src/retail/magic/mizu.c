@@ -115,12 +115,12 @@ void MagicDrawJet(void) {
 void MagicUpdatePath(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MagicJetEffect* child;
-    SVECTOR rotation;
+    SVECTOR rotation; // the original reserves this space
 #ifndef RETAIL_JP
     SVECTOR speed;
 #endif
     SVECTOR path;
-    MATRIX matrix;
+    MATRIX matrix; // the original reserves this space
     s16 length;
     s16 i;
 

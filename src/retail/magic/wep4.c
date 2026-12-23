@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep4.h"
+#include "model_extent.h"
 #include <psxsdk/inline_c.h>
 
 
@@ -9,26 +10,6 @@ extern SVECTOR g_MagicSavedRot[NUM_BATTLE_ACTOR];
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s32* g_MagicRockModels[ROCK_KINDS];
 extern s32 g_MagicRingModel[];
-
-// The highest and lowest bones of a model.
-void MagicGetModelExtent(s16 id, s16* top, s16* bottom) {
-    SVECTOR pos;
-    s32 highest = 0x7FFF;
-    s32 lowest = -0x8000;
-    s32 i;
-
-    for (i = 0; i < g_BattleModels[id].numBones; i++) {
-        BattleGetPartPosition(id, i, &pos);
-        if (pos.vy < highest) {
-            highest = pos.vy;
-        }
-        if (pos.vy > lowest) {
-            lowest = pos.vy;
-        }
-    }
-    *top = highest;
-    *bottom = lowest;
-}
 
 // Throws a target up, turning about its centre, until it lands on its back.
 void MagicThrowTarget(void) {
@@ -103,7 +84,7 @@ void MagicDrawRock(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     VECTOR scale;
 
     rotation.vx = effect->velocity.vx;

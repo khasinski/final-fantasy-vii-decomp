@@ -18,7 +18,7 @@ extern MagicSightEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicBeamBasis;
 
 // The beams of search, all of the same width; their sparks play two animations.
-#define SIGHT_SEKIKA
 #define BEAM_WIDTH(index) 0x3000
+#define BEAM_YAW_SHIFT 5
 #define SPARK_START(spark) ((spark)->index = 0)
 #include "search_sight.c"

@@ -19,7 +19,7 @@ extern s16 g_MagicOffsetY;
 // projection.
 void MagicDrawWave(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     SVECTOR rotation;
     MagicJammerEffect* effect = CURRENT_EFFECT;
 

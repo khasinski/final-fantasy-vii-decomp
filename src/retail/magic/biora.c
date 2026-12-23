@@ -116,7 +116,7 @@ void MagicUpdateBubbles(void) {
 void MagicUpdateBiora(void) {
     MagicBioraEffect* effect = CURRENT_EFFECT;
     MagicBioraEffect* child;
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

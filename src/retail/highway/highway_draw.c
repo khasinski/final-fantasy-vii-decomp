@@ -195,8 +195,8 @@ void HighwayKawaiModelsInit(void) {
     g_HighwayModelInitCounter0 = 0;
     g_HighwayModelInitCounter1 = 0;
     g_HighwayModelInitCounter2 = 0;
-    g_HighwayKawaiPktCursor = (u8*)0x801C0000;
-    g_HighwayKawai = (HighwayKawaiHeader*)0x801A0000;
+    g_HighwayKawaiPktCursor = (u8*)HIGHWAY_KAWAI_PACKET_ADDR;
+    g_HighwayKawai = (HighwayKawaiHeader*)HIGHWAY_KAWAI_ADDR;
     g_HighwayKawaiModels = g_HighwayKawai->models;
     for (i = 0; i < g_HighwayKawai->count; i++) {
         g_HighwayKawaiPktCursor = KawaiInitModel(&g_HighwayKawaiModels[i], g_HighwayKawaiPktCursor, i);
@@ -219,11 +219,11 @@ void HighwayKawaiModelsInit(void) {
         g_HighwayKawaiStates[i].m.t[0] = 0;
         g_HighwayKawaiStates[i].m.t[1] = 0;
         g_HighwayKawaiStates[i].m.t[2] = 0;
-        g_HighwayKawaiStates[i].reserved98 = 0;
-        g_HighwayKawaiStates[i].reserved9C = 0;
+        g_HighwayKawaiStates[i].unused98 = 0;
+        g_HighwayKawaiStates[i].unused9C = 0;
         g_HighwayKawaiStates[i].animation = 0;
         g_HighwayKawaiStates[i].frame = 0;
-        g_HighwayKawaiStates[i].reservedA8 = 0;
+        g_HighwayKawaiStates[i].unusedA8 = 0;
         g_HighwayKawaiStates[i].flash = 0;
         g_HighwayKawaiStates[i].applyFlash = 0;
     }

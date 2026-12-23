@@ -2,6 +2,8 @@
 
 #include "bolt.h"
 
+#define RING_SPIN 0 // the ring does not turn
+
 extern ModelRenderDesc g_MagicBoltRing;
 
 // A ring of lightning that grows for 23 frames. Its texture has sixteen frames of 128x64 on two pages.
@@ -9,7 +11,7 @@ void MagicDrawBoltRing(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
     MATRIX m;
     VECTOR scale;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s16 cell = effect->frame & 15;
     s32 frame = cell;
 
@@ -38,9 +40,9 @@ void MagicDrawBoltRing(void) {
     SetTransMatrix(&m);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoltRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->rotation.vx += 0;
-        effect->rotation.vy += 0;
-        effect->rotation.vz += 0;
+        effect->rotation.vx += RING_SPIN;
+        effect->rotation.vy += RING_SPIN;
+        effect->rotation.vz += RING_SPIN;
         effect->frame++;
     }
 }

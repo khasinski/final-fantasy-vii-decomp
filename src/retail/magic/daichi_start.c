@@ -6,7 +6,7 @@ extern u_long g_MagicTexture[];
 void MagicSpawnLight(s32 target, s32 caster);
 
 void MagicStart(s32 targets, s32 caster) {
-    s32 unused[2];
+    s32 unused[2]; // the original reserves this space
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);

@@ -11,7 +11,7 @@ void MagicUpdatePath(void) {
     MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicShotEffect* child;
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR direction;
     MATRIX matrix;
     long flag;

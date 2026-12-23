@@ -20,12 +20,13 @@ from tempfile import TemporaryDirectory
 from elftools.elf.elffile import ELFFile
 from extract_assets import place_assets, write_assets
 
-from retail import address_map, effect_units, layout
-from retail_data import match_extra
+from retail import BOOT, address_map, effect_units, layout
+from retail_data import contradictions, cross, listed, match_extra
 
 CONFIG = Path("configs/retail")
 REFERENCE = Path("reference/ff7-decomp")
 JR_RA = struct.pack("<I", 0x03E00008)
+MIN_FIXED = 24  # bytes besides the addresses that a search needs
 
 
 def module_for(src):
@@ -118,6 +119,53 @@ def object_code(obj, *, named_calls=False):
     return text, relocs, functions
 
 
+def jump_tables(obj):
+    """Yield the words of .rodata that lead into a function: (offset in .rodata, offset in .text).
+
+    A word that leads to the start of one is a pointer to it, which is data."""
+    with obj.open("rb") as f:
+        elf = ELFFile(f)
+        rel = elf.get_section_by_name(".rel.rodata")
+        if not rel:
+            return []
+        data = elf.get_section_by_name(".rodata").data()
+        sym = elf.get_section_by_name(".symtab")
+        text = elf.get_section_index(".text")
+        starts = {s["st_value"] for s in sym.iter_symbols()
+                  if s["st_shndx"] == text and s["st_info"]["type"] == "STT_FUNC"}
+        words = []
+        for r in rel.iter_relocations():
+            symbol = sym.get_symbol(r["r_info_sym"])
+            if symbol["st_shndx"] == text:
+                at = r["r_offset"]
+                words.append((at, struct.unpack_from("<I", data, at)[0] + symbol["st_value"]))
+    return [(at, dest) for at, dest in words if dest not in starts]
+
+
+def check_jump_tables(tables, spans, addresses, target, origin):
+    """The instructions of a switch do not show which case goes where, only its table does."""
+    for at, dest in tables:
+        if not any(a <= dest < b for a, b in spans):
+            continue
+        if ".rodata" not in addresses:
+            raise ValueError("no address for the jump table")
+        place = int(addresses[".rodata"], 16) - origin + at
+        word = struct.pack("<I", int(addresses[".text"], 16) + dest)
+        if place < 0 or target[place : place + 4] != word:
+            raise ValueError(f"jump table differs at {place:#x}")
+
+
+def fixed_bytes(size, relocs):
+    """Bytes that a search compares. Those of the addresses match anything."""
+    return size - sum(4 if kind == 4 else 2 for _, kind, *_ in relocs)
+
+
+def infer_whole(text, relocs, target, origin, gp):
+    if fixed_bytes(len(text), relocs) < MIN_FIXED:
+        raise ValueError("too few bytes for a search")
+    return infer(text, relocs, target, origin, gp)
+
+
 def infer(text, relocs, target, origin, gp, offset_in_object=0):
     start = locate(text, relocs, target)
     names = {".text": origin + start - offset_in_object}
@@ -150,7 +198,9 @@ def infer(text, relocs, target, origin, gp, offset_in_object=0):
 
 
 def link(obj, entry, output_path=None, *, check_rodata=False):
-    # Ignore data contents. Referenced sections still need virtual addresses.
+    """Link the code of an object at the addresses of a map entry and return it.
+
+    Its data is left out, but the sections that the code refers to need their addresses."""
     lines = ["SECTIONS {"]
     for name, value in entry["addresses"].items():
         if name.startswith("."):
@@ -170,7 +220,7 @@ def link(obj, entry, output_path=None, *, check_rodata=False):
     output = output_path.with_suffix(".elf")
     subprocess.run(
         [
-            os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-") + "ld",
+            cross() + "ld",
             "-EL",
             "-T",
             ld,
@@ -220,8 +270,7 @@ def tools_key():
     files += [f for f in Path("include").rglob("*") if f.suffix in (".inc", ".s")]
     for file in sorted(files):
         digest.update(f"{file}\0".encode() + file.read_bytes())
-    assembler = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-") + "as"
-    digest.update(subprocess.check_output([assembler, "--version"]))
+    digest.update(subprocess.check_output([cross() + "as", "--version"]))
     return digest.hexdigest()
 
 
@@ -433,7 +482,7 @@ def check_range(module, start, size, limit, ranges):
         raise ValueError(f"overlapping {module} code at {start:#x}")
 
 
-def find_groups(code, target, info, gp, module, occupied):
+def find_groups(code, target, info, gp, module, occupied, tables=()):
     """Use unique, aligned functions. Group only compatible placements of a .o."""
     text, relocs, functions = code
     groups = []
@@ -442,7 +491,7 @@ def find_groups(code, target, info, gp, module, occupied):
         if size < 32 or off % 4 or off + size > len(text):
             continue
         local = [(p - off, *r) for p, *r in relocs if off <= p < off + size]
-        if size - sum(4 if r[1] == 4 else 2 for r in local) < 24:
+        if fixed_bytes(size, local) < MIN_FIXED:
             continue
         try:
             entry = infer(
@@ -451,6 +500,9 @@ def find_groups(code, target, info, gp, module, occupied):
             addrs = entry["addresses"]
             start = int(addrs[".text"], 16) + off - info["origin"]
             check_range(module, start, size, len(target), claimed)
+            check_jump_tables(
+                tables, [(off, off + size)], addrs, target, info["origin"]
+            )
         except ValueError:
             continue
         if not all(0x80000000 <= int(v, 16) < 0x80200000 for v in addrs.values()):
@@ -464,11 +516,11 @@ def find_groups(code, target, info, gp, module, occupied):
         group["addresses"].update(addrs)
         group["functions"][name] = [off, size]
         claimed.append((start, start + size))
-    add_enclosed(groups, code, target, info, gp, module, claimed)
+    add_enclosed(groups, code, target, info, gp, module, claimed, tables)
     return groups
 
 
-def add_enclosed(groups, code, target, info, gp, module, claimed):
+def add_enclosed(groups, code, target, info, gp, module, claimed, tables):
     """Add functions too short or too similar for a search of their own. Matched neighbours
     on both sides, with the same placement as in the object, leave only one position."""
     text, relocs, functions = code
@@ -486,11 +538,11 @@ def add_enclosed(groups, code, target, info, gp, module, claimed):
                     run.append((off, size, name))
                 continue
             for item in run or ():
-                add_function(group, item, code, target, info, gp, module, claimed)
+                add_function(group, item, code, target, info, gp, module, claimed, tables)
             run = []
 
 
-def add_function(group, item, code, target, info, gp, module, claimed):
+def add_function(group, item, code, target, info, gp, module, claimed, tables):
     text, relocs, _ = code
     off, size, name = item
     local = [(p - off, *r) for p, *r in relocs if off <= p < off + size]
@@ -505,6 +557,9 @@ def add_function(group, item, code, target, info, gp, module, claimed):
             gp,
             off,
         )["addresses"]
+        check_jump_tables(
+            tables, [(off, off + size)], addrs, target, info["origin"]
+        )
     except ValueError:
         return
     if all(group["addresses"].get(k, v) == v for k, v in addrs.items()):
@@ -580,6 +635,9 @@ def check_group(obj, code, group, module, target, info, occupied):
             kind == 7 and "_gp" not in group["addresses"]
         ):
             raise ValueError(f"missing relocation target {symbol}")
+    check_jump_tables(
+        jump_tables(obj), spans, group["addresses"], target, info["origin"]
+    )
     with TemporaryDirectory(dir=obj.parent) as tmp:
         partial = Path(tmp) / obj.name
         partial.write_bytes(select_relocations(obj.read_bytes(), spans))
@@ -707,7 +765,7 @@ def match_effects(version, manifest, plan, discover, folder, occupied, totals, r
             obj, (text, relocs, functions) = objects[name]
             if discover:
                 try:
-                    candidate = infer(
+                    candidate = infer_whole(
                         text, relocs, target, info["origin"], manifest["gp"]
                     )
                 except ValueError:
@@ -772,6 +830,35 @@ def match_effects(version, manifest, plan, discover, folder, occupied, totals, r
             )
 
 
+def listed_files():
+    """Everything that the lists name, by the part of a map that holds it."""
+    return {
+        "units": [str(src) for src in listed("sources.txt")],
+        "assembly": [str(src) for src in listed("assembly.txt")],
+        "data": [str(src) for src in listed("data.txt")],
+        "effects": [f"{m}/{unit}" for m, units in effect_units().items() for unit in units],
+    }
+
+
+def saved_plans():
+    maps = {address_map(version) for version in BOOT}
+    return [json.loads(path.read_text()) for path in sorted(maps) if path.exists()]
+
+
+def not_in_maps(files, plans):
+    """Listed files that no release has in its map. verify would pass over them without a word."""
+    known = {part: set() for part in files}
+    for plan in plans:
+        for part in files:
+            known[part].update(
+                (f"{m}/{unit}" for m, units in plan.get(part, {}).items() for unit in units)
+                if part == "effects"
+                else plan.get(part, {})
+            )
+    missing = {part: [n for n in names if n not in known[part]] for part, names in files.items()}
+    return {part: names for part, names in missing.items() if names}
+
+
 def run(version, manifest, action):
     folder = Path("build") / version
     reviewed = address_map(version)
@@ -781,11 +868,7 @@ def run(version, manifest, action):
     output.unlink(missing_ok=True)
     if discover_mode:
         plan = {"exe": manifest["sha1"], "modules": {}, "units": {}}
-        sources = [
-            line.strip()
-            for line in (CONFIG / "sources.txt").read_text().splitlines()
-            if line.strip() and not line.startswith("#")
-        ]
+        sources = [str(src) for src in listed("sources.txt")]
     else:
         path = reviewed
         if not path.exists():
@@ -797,6 +880,12 @@ def run(version, manifest, action):
             raise ValueError(f"{path}: wrong executable revision")
         print(f"Address map: {path}")
         sources = plan["units"]
+        for part, names in not_in_maps(listed_files(), saved_plans()).items():
+            more = f" and {len(names) - 20} more" if len(names) > 20 else ""
+            print(
+                f"Not checked, {len(names)} files of {part} are in no map:"
+                f" {', '.join(names[:20])}{more}. Run discover if they are new."
+            )
     prepare_demo_assets(sources, version)
     totals = Counter()
     occupied = {}
@@ -821,7 +910,9 @@ def run(version, manifest, action):
         try:
             if discover_mode:
                 code = object_code(obj)
-                entry = infer(*code[:2], target, info["origin"], manifest["gp"])
+                entry = infer_whole(
+                    *code[:2], target, info["origin"], manifest["gp"]
+                )
             else:
                 entry = plan["units"][source]
             if "groups" in entry:
@@ -833,6 +924,13 @@ def run(version, manifest, action):
             actual = link(obj, entry)
             if actual != target[start : start + size]:
                 raise ValueError(f"{source}: linked .text differs at offset {start:#x}")
+            check_jump_tables(
+                jump_tables(obj),
+                [(0, size)],
+                entry["addresses"],
+                target,
+                info["origin"],
+            )
         except ValueError as exc:
             if not discover_mode:
                 raise
@@ -871,7 +969,10 @@ def run(version, manifest, action):
         ranges = occupied[module]
         code = object_code(obj, named_calls=True)
         if discover_mode:
-            groups = find_groups(code, target, info, manifest["gp"], module, ranges)
+            tables = jump_tables(obj)
+            groups = find_groups(
+                code, target, info, manifest["gp"], module, ranges, tables
+            )
         else:
             groups = entry["groups"]
             if not groups:
@@ -916,6 +1017,9 @@ def run(version, manifest, action):
     extra = match_extra(
         version, manifest, plan, discover_mode, folder, occupied, results
     )
+    named = [*results, *extra["assembly"]]
+    for line in contradictions(plan, named, manifest["modules"], module_for):
+        print(f"Contradiction in the names: {line}")
     if discover_mode:
         candidate.write_text(json.dumps(plan, indent=2) + "\n")
         print(f"Review {candidate} before adopting it as {reviewed}")

@@ -7,11 +7,11 @@
 void MagicUpdatePath(void) {
     MagicFreezeEffect* effect = CURRENT_EFFECT;
     MagicFreezeEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR offset;
     SVECTOR velocity;
     SVECTOR muzzle;
-    MATRIX unusedMatrix;
+    MATRIX unusedMatrix; // the original reserves this space
     long flag;
     s16 i;
 

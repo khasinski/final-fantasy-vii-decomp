@@ -16,9 +16,6 @@
 // A bet is the column and the row of its ticket in two decimal digits, or -1.
 #define CURSOR_TICKET (g_ChocoboBetColumn * 10 + g_ChocoboBetRow)
 
-// The next free packet of the frame.
-#define NEXT_PRIM g_ChocoboCurBuf->prims[g_ChocoboPrimCount]
-
 // The labels and icons of the bet menu; the last one is the number of the shown racer.
 const SPRT g_ChocoboBetSprites[] = {
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 14, 14, 0, 0, getClut(576, 486), 168, 24},
@@ -231,29 +228,25 @@ void ChocoboBetMenu(void) {
         if (playSound) {
             g_AkaoCmd.opcode = AKAO_PLAY_SOUND;
             g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 1;
+            g_AkaoCmd.params[1] = SFX_MENU_CURSOR_MOVE;
             AkaoExec();
         }
         BET_DRAW_BACKGROUND();
         ChocoboDrawBetPreview(g_ChocoboFocusRacer);
-        for (i = 0; i < 10; i++) {
-            NEXT_PRIM.ft4 = g_ChocoboBetPanels[g_ChocoboRaceClass * 10 + i];
-            addPrim(&g_ChocoboCurBuf->ot[4000], &NEXT_PRIM);
-            g_ChocoboPrimCount++;
+        for (i = 0; i < CHOCOBO_BET_PANELS; i++) {
+            PRIM.ft4 = g_ChocoboBetPanels[g_ChocoboRaceClass * CHOCOBO_BET_PANELS + i];
+            ADD_PRIM(4000);
         }
         g_ChocoboDigitPage.tpage = GetTPage(0, 0, 640, 256);
-        NEXT_PRIM.ft3 = g_ChocoboDigitPage;
-        addPrim(&g_ChocoboCurBuf->ot[131], &NEXT_PRIM);
-        g_ChocoboPrimCount++;
-        for (i = 0; i < 10; i++) {
-            NEXT_PRIM.sprt = g_ChocoboBetSprites[i];
-            addPrim(&g_ChocoboCurBuf->ot[130], &NEXT_PRIM);
-            g_ChocoboPrimCount++;
+        PRIM.ft3 = g_ChocoboDigitPage;
+        ADD_PRIM(131);
+        for (i = 0; i < LEN(g_ChocoboBetSprites) - 1; i++) {
+            PRIM.sprt = g_ChocoboBetSprites[i];
+            ADD_PRIM(130);
         }
-        NEXT_PRIM.sprt = g_ChocoboBetSprites[i];
-        NEXT_PRIM.sprt.u0 = g_ChocoboFocusRacer * 32;
-        addPrim(&g_ChocoboCurBuf->ot[130], &NEXT_PRIM);
-        g_ChocoboPrimCount++;
+        PRIM.sprt = g_ChocoboBetSprites[i];
+        PRIM.sprt.u0 = g_ChocoboFocusRacer * 32;
+        ADD_PRIM(130);
         ChocoboDrawBetNumber(*g_ChocoboGilPtr - g_ChocoboBetCost[g_ChocoboRaceClass][count], 276, 214);
         ChocoboDrawBetNumber((s16)(g_ChocoboRacers[g_ChocoboFocusRacer].topSpeed / 34), 284, 43);
         ChocoboDrawBetNumber(g_ChocoboRacers[g_ChocoboFocusRacer].stamina / 10, 284, 66);
@@ -272,9 +265,8 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
     s32 digit;
 
     g_ChocoboDigitPage.tpage = GetTPage(0, 0, 640, 256);
-    NEXT_PRIM.ft3 = g_ChocoboDigitPage;
-    addPrim(&g_ChocoboCurBuf->ot[61], &NEXT_PRIM);
-    g_ChocoboPrimCount++;
+    PRIM.ft3 = g_ChocoboDigitPage;
+    ADD_PRIM(61);
 
     if (!number) {
         digits[0].x0 = x;
@@ -284,9 +276,8 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
         digits[0].clut = getClut(576, 487);
         setlen(&digits[0], 3);
         *(u32*)&digits[0].r0 = GREY_PRIM(0x7C);
-        NEXT_PRIM.sprt16 = digits[0];
-        addPrim(&g_ChocoboCurBuf->ot[60], &NEXT_PRIM);
-        g_ChocoboPrimCount++;
+        PRIM.sprt16 = digits[0];
+        ADD_PRIM(60);
     } else {
         for (i = 0; i < LEN(digits); i++) {
             digit = number % 10;
@@ -302,9 +293,8 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
             setlen(&digits[i], 3);
             *(u32*)&digits[i].r0 = GREY_PRIM(0x7C);
             number /= 10;
-            NEXT_PRIM.sprt16 = digits[i];
-            addPrim(&g_ChocoboCurBuf->ot[60], &NEXT_PRIM);
-            g_ChocoboPrimCount++;
+            PRIM.sprt16 = digits[i];
+            ADD_PRIM(60);
         }
     }
 }
@@ -561,7 +551,7 @@ void ChocoboDrawBetTickets(s32 betting) {
     for (j = 0; j < CHOCOBO_BET_ROWS; j++) {
         for (i = 0; i < CHOCOBO_BET_COLUMNS; i++) {
             switch (g_ChocoboBetSlots[i][j].request) {
-            case 0:
+            case CHOCOBO_TICKET_NONE:
                 break;
             case CHOCOBO_TICKET_SELECT:
                 switch (g_ChocoboBetSlots[i][j].phase) {
@@ -570,7 +560,7 @@ void ChocoboDrawBetTickets(s32 betting) {
                     g_ChocoboBetSlots[i][j].phase = TICKET_OPEN_FRONT;
                     break;
                 case TICKET_FRONT:
-                    g_ChocoboBetSlots[i][j].request = 0xFF;
+                    g_ChocoboBetSlots[i][j].request = CHOCOBO_TICKET_DONE;
                     break;
                 case TICKET_BACK:
                     g_ChocoboBetSlots[i][j].width = 16;
@@ -595,7 +585,7 @@ void ChocoboDrawBetTickets(s32 betting) {
                     g_ChocoboBetSlots[i][j].phase = TICKET_CLOSE_FRONT;
                     break;
                 case TICKET_BACK:
-                    g_ChocoboBetSlots[i][j].request = 0xFF;
+                    g_ChocoboBetSlots[i][j].request = CHOCOBO_TICKET_DONE;
                     break;
                 case TICKET_OPEN_FRONT:
                     g_ChocoboBetSlots[i][j].phase = TICKET_CLOSE_FRONT;
@@ -737,6 +727,21 @@ static inline void ChocoboShowTicketPrizes(void) {
     }
 }
 
+// The number of a winning racer at the top of the result screen.
+#define ADD_RACER_NUMBER(racer, left)                                                                                  \
+    {                                                                                                                  \
+        *(u32*)&PRIM.sprt.r0 = GREY_PRIM(0x64);                                                                        \
+        setlen(&PRIM.sprt, 4);                                                                                         \
+        PRIM.sprt.x0 = (left);                                                                                         \
+        PRIM.sprt.y0 = 10;                                                                                             \
+        PRIM.sprt.v0 = 208;                                                                                            \
+        PRIM.sprt.u0 = (racer) * 32;                                                                                   \
+        PRIM.sprt.clut = getClut(576, 500);                                                                            \
+        PRIM.sprt.w = 20;                                                                                              \
+        PRIM.sprt.h = 24;                                                                                              \
+        ADD_PRIM(30);                                                                                                  \
+    }
+
 // After the race: the finishing order and the board. The ticket of the first two racers wins its prize.
 void ChocoboBetResult(void) {
     s32 first;
@@ -790,27 +795,26 @@ void ChocoboBetResult(void) {
             for (j = 0; j < NUM_CHOCOBO; j++) {
                 if (g_ChocoboRacers[j].finishPlace == i + 1) {
                     ChocoboDrawText(g_ChocoboRacers[j].name, 7, 220, g_ChocoboResultRows[i]);
-                    *(u32*)&NEXT_PRIM.ft4.r0 = GREY_PRIM(0x2E);
-                    NEXT_PRIM.ft4.x0 = NEXT_PRIM.ft4.x2 = 298;
-                    NEXT_PRIM.ft4.x1 = NEXT_PRIM.ft4.x3 = 298 + 16;
-                    NEXT_PRIM.ft4.y0 = NEXT_PRIM.ft4.y1 = g_ChocoboResultRows[i];
-                    NEXT_PRIM.ft4.y2 = NEXT_PRIM.ft4.y3 = g_ChocoboResultRows[i] + 16;
-                    NEXT_PRIM.ft4.u0 = NEXT_PRIM.ft4.u2 = g_ChocoboRacers[j].mountModel * 16 + 48;
-                    NEXT_PRIM.ft4.u1 = NEXT_PRIM.ft4.u3 = g_ChocoboRacers[j].mountModel * 16 + 48 + 16;
-                    NEXT_PRIM.ft4.v0 = NEXT_PRIM.ft4.v1 = 88;
-                    NEXT_PRIM.ft4.v2 = NEXT_PRIM.ft4.v3 = 88 + 16;
-                    NEXT_PRIM.ft4.clut = getClut(576, 488);
-                    NEXT_PRIM.ft4.tpage = GetTPage(0, 0, 640, 256);
-                    setlen(&NEXT_PRIM.ft4, 9);
-                    addPrim(&g_ChocoboCurBuf->ot[4000], &NEXT_PRIM);
-                    g_ChocoboPrimCount++;
+                    *(u32*)&PRIM.ft4.r0 = GREY_PRIM(0x2E);
+                    PRIM.ft4.x0 = PRIM.ft4.x2 = 298;
+                    PRIM.ft4.x1 = PRIM.ft4.x3 = 298 + 16;
+                    PRIM.ft4.y0 = PRIM.ft4.y1 = g_ChocoboResultRows[i];
+                    PRIM.ft4.y2 = PRIM.ft4.y3 = g_ChocoboResultRows[i] + 16;
+                    PRIM.ft4.u0 = PRIM.ft4.u2 = g_ChocoboRacers[j].mountModel * 16 + 48;
+                    PRIM.ft4.u1 = PRIM.ft4.u3 = g_ChocoboRacers[j].mountModel * 16 + 48 + 16;
+                    PRIM.ft4.v0 = PRIM.ft4.v1 = 88;
+                    PRIM.ft4.v2 = PRIM.ft4.v3 = 88 + 16;
+                    PRIM.ft4.clut = getClut(576, 488);
+                    PRIM.ft4.tpage = GetTPage(0, 0, 640, 256);
+                    setlen(&PRIM.ft4, 9);
+                    ADD_PRIM(4000);
                 }
             }
         }
         if (timer == 10) {
             g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
             g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0x84;
+            g_AkaoCmd.params[1] = SFX_DRUMROLL;
             AkaoExec();
             ChocoboTurnTickets();
         }
@@ -850,43 +854,20 @@ void ChocoboBetResult(void) {
         DrawSync(0);
         VSync(1);
         BET_DRAW_BACKGROUND();
-        for (i = 0; i < 9; i++) {
-            NEXT_PRIM.ft4 = g_ChocoboResultPanels[g_ChocoboRaceClass * 9 + i];
-            addPrim(&g_ChocoboCurBuf->ot[4000], &NEXT_PRIM);
-            g_ChocoboPrimCount++;
+        for (i = 0; i < CHOCOBO_RESULT_PANELS; i++) {
+            PRIM.ft4 = g_ChocoboResultPanels[g_ChocoboRaceClass * CHOCOBO_RESULT_PANELS + i];
+            ADD_PRIM(4000);
         }
         g_ChocoboDigitPage.tpage = GetTPage(0, 0, 640, 256);
         g_ChocoboDigitPage.code = 0x24;
-        NEXT_PRIM.ft3 = g_ChocoboDigitPage;
-        addPrim(&g_ChocoboCurBuf->ot[31], &NEXT_PRIM);
-        g_ChocoboPrimCount++;
-        for (i = 0; i < 11; i++) {
-            NEXT_PRIM.sprt = g_ChocoboResultSprites[i];
-            addPrim(&g_ChocoboCurBuf->ot[30], &NEXT_PRIM);
-            g_ChocoboPrimCount++;
+        PRIM.ft3 = g_ChocoboDigitPage;
+        ADD_PRIM(31);
+        for (i = 0; i < LEN(g_ChocoboResultSprites); i++) {
+            PRIM.sprt = g_ChocoboResultSprites[i];
+            ADD_PRIM(30);
         }
-        *(u32*)&NEXT_PRIM.sprt.r0 = GREY_PRIM(0x64);
-        setlen(&NEXT_PRIM.sprt, 4);
-        NEXT_PRIM.sprt.x0 = 213;
-        NEXT_PRIM.sprt.y0 = 10;
-        NEXT_PRIM.sprt.v0 = 208;
-        NEXT_PRIM.sprt.u0 = first * 32;
-        NEXT_PRIM.sprt.clut = getClut(576, 500);
-        NEXT_PRIM.sprt.w = 20;
-        NEXT_PRIM.sprt.h = 24;
-        addPrim(&g_ChocoboCurBuf->ot[30], &NEXT_PRIM);
-        g_ChocoboPrimCount++;
-        *(u32*)&NEXT_PRIM.sprt.r0 = GREY_PRIM(0x64);
-        setlen(&NEXT_PRIM.sprt, 4);
-        NEXT_PRIM.sprt.x0 = 243;
-        NEXT_PRIM.sprt.y0 = 10;
-        NEXT_PRIM.sprt.v0 = 208;
-        NEXT_PRIM.sprt.u0 = second * 32;
-        NEXT_PRIM.sprt.clut = getClut(576, 500);
-        NEXT_PRIM.sprt.w = 20;
-        NEXT_PRIM.sprt.h = 24;
-        addPrim(&g_ChocoboCurBuf->ot[30], &NEXT_PRIM);
-        g_ChocoboPrimCount++;
+        ADD_RACER_NUMBER(first, 213);
+        ADD_RACER_NUMBER(second, 243);
         ChocoboDrawPrizes();
         DrawOTag(&g_ChocoboCurBuf->ot[LEN(g_ChocoboCurBuf->ot) - 1]);
         DrawOTag(g_ChocoboCurBuf->menuOt);
@@ -902,25 +883,24 @@ void ChocoboDrawPrizes(void) {
     ChocoboDrawText(g_ChocoboPrizeNames[g_ChocoboPrizeIndices[1]], CHOCOBO_PRIZE_NAME_LEN, 37, 192);
     ChocoboDrawText(g_ChocoboPrizeNames[g_ChocoboPrizeIndices[2]], CHOCOBO_PRIZE_NAME_LEN, 37, 212);
     for (i = 0; i < 3; i++) {
-        NEXT_PRIM.ft4.x0 = NEXT_PRIM.ft4.x2 = 15;
-        NEXT_PRIM.ft4.y0 = NEXT_PRIM.ft4.y1 = i * 21 + 169;
-        NEXT_PRIM.ft4.x1 = NEXT_PRIM.ft4.x3 = 15 + 16;
-        NEXT_PRIM.ft4.y2 = NEXT_PRIM.ft4.y3 = i * 21 + 169 + 16;
-        NEXT_PRIM.ft4.tpage = GetTPage(0, 0, 640, 256);
-        NEXT_PRIM.ft4.clut = getClut(576, 489);
-        NEXT_PRIM.ft4.u0 = NEXT_PRIM.ft4.u2 = 216;
-        NEXT_PRIM.ft4.u1 = NEXT_PRIM.ft4.u3 = 216 + 16;
-        NEXT_PRIM.ft4.v0 = NEXT_PRIM.ft4.v1 = i * 34 + 152;
-        NEXT_PRIM.ft4.v2 = NEXT_PRIM.ft4.v3 = i * 34 + 152 + 16;
-        *(u32*)&NEXT_PRIM.ft4.r0 = GREY_PRIM(0x2E);
-        setlen(&NEXT_PRIM.ft4, 9);
-        addPrim(&g_ChocoboCurBuf->ot[2], &NEXT_PRIM);
-        g_ChocoboPrimCount++;
+        PRIM.ft4.x0 = PRIM.ft4.x2 = 15;
+        PRIM.ft4.y0 = PRIM.ft4.y1 = i * 21 + 169;
+        PRIM.ft4.x1 = PRIM.ft4.x3 = 15 + 16;
+        PRIM.ft4.y2 = PRIM.ft4.y3 = i * 21 + 169 + 16;
+        PRIM.ft4.tpage = GetTPage(0, 0, 640, 256);
+        PRIM.ft4.clut = getClut(576, 489);
+        PRIM.ft4.u0 = PRIM.ft4.u2 = 216;
+        PRIM.ft4.u1 = PRIM.ft4.u3 = 216 + 16;
+        PRIM.ft4.v0 = PRIM.ft4.v1 = i * 34 + 152;
+        PRIM.ft4.v2 = PRIM.ft4.v3 = i * 34 + 152 + 16;
+        *(u32*)&PRIM.ft4.r0 = GREY_PRIM(0x2E);
+        setlen(&PRIM.ft4, 9);
+        ADD_PRIM(2);
     }
 }
 
 // The length is not used, the text has an end mark.
-void ChocoboDrawText(const u8* str, s32 len, s32 x, s32 y) { SysMenuDrawString(x, y, (const char*)str, 7); }
+void ChocoboDrawText(const u8* str, s32 len, s32 x, s32 y) { SysMenuDrawString(x, y, (const char*)str, TEXT_WHITE); }
 
 // Darkens the finished frame and takes the next step of the fade.
 void ChocoboDrawFade(void) {

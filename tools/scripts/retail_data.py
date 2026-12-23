@@ -8,6 +8,7 @@ file. Without either it needs a unique position and at least 32 bytes. GNU ld re
 have to agree with the addresses of the code.
 """
 
+import hashlib
 import os
 import re
 import struct
@@ -128,6 +129,8 @@ def infer_object(data, relocs, start, end, target, position):
 def unique_position(data, relocs, start, end, target):
     pieces = []
     last = start
+    if not any(data[start:end]):
+        return None  # zeros fit any unused place
     for off, *_ in sorted(relocs):
         if start <= off < end:
             pieces += [re.escape(data[last:off]), b"...."]
@@ -246,9 +249,15 @@ def find_data(obj, target, origin, unit, common, free, places, hint):
 
 
 def link_data(obj, group, output):
-    """Link one section alone. A pointer without a known address stays wrong."""
+    """Link one section alone. ld leaves pointers without a known address wrong, or zero like a null
+    pointer, so none may be in the variables that are compared."""
     section = group["section"]
     symbols = group["symbols"]
+    (relocs,) = (r for name, _, r, *_ in data_objects(obj) if name == section)
+    for off, name, _ in relocs:
+        used = any(start <= off < start + size for start, size in group["objects"])
+        if used and name != section and name not in symbols:
+            raise ValueError(f"{obj}: no address for {name}")
     lines = ["SECTIONS {"]
     lines += [f"  {n} = {value};" for n, value in symbols.items() if n[0] != "."]
     for name in {".text", ".rodata", ".data", ".sdata", ".sbss", ".bss"} - {section}:
@@ -274,6 +283,7 @@ def link_data(obj, group, output):
 
 
 def cross():
+    """Prefix of the names of the binutils."""
     return os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
 
 
@@ -330,9 +340,47 @@ def known_addresses(plan, results, modules, origins, module_for):
     return {name: next(iter(v)) for name, v in values.items() if len(v) == 1}
 
 
+def contradictions(plan, results, modules, module_for):
+    """Describe the names which the matched code uses for another address than that of their function,
+    or for several in one module. The bytes are equal, but a call has the wrong name."""
+    defined = {}
+    for row in results:
+        start = modules[row["module"]]["origin"] + int(row["offset"], 16)
+        functions = {row["function"]: (0, 0)} if "function" in row else row.get("symbols", {})
+        for name, (offset, _) in functions.items():
+            places = defined.setdefault(name, {}).setdefault(row["module"], {})
+            places[hex(start + offset)] = row["source"]
+    used = {}
+    units = [(module_for(Path(src)), src, unit) for src, unit in plan["units"].items()]
+    for module, effects in plan.get("effects", {}).items():
+        units += [(module, src, unit) for src, unit in effects.items()]
+    for module, src, unit in units:
+        for group in unit.get("groups", [unit]):
+            for name, value in group["addresses"].items():
+                if name[0] != "." and name != "_gp":
+                    used.setdefault((module, name), {}).setdefault(value, src)
+    lines = []
+    for (module, name), places in sorted(used.items()):
+        homes = defined.get(name, {})
+        near = [m for m in homes if not share_memory(modules[m], modules[module])]
+        # The own module comes first, as in names_for
+        known = {
+            at: src
+            for m in ([module] if module in homes else near)
+            for at, src in homes[m].items()
+        }
+        wrong = known and any(at not in known for at in places)
+        if wrong or len(places) > 1:
+            text = ", ".join(f"{at} in {src}" for at, src in sorted(places.items()))
+            if known:
+                text += "; defined at " + ", ".join(f"{at} in {src}" for at, src in sorted(known.items()))
+            lines.append(f"{module} {name}: {text}")
+    return lines
+
+
 def match_assembly(version, manifest, plan, discover, folder, ranges):
     """Relink handwritten modules. Functions already matched as C are not counted."""
-    from retail_match import infer, link, object_code
+    from retail_match import infer_whole, link, object_code
 
     saved = plan.setdefault("assembly", {})
     rows = []
@@ -346,7 +394,9 @@ def match_assembly(version, manifest, plan, discover, folder, ranges):
         text, relocs, functions = object_code(obj)
         if discover:
             try:
-                entry = infer(text, relocs, target, info["origin"], manifest["gp"])
+                entry = infer_whole(
+                    text, relocs, target, info["origin"], manifest["gp"]
+                )
             except ValueError as exc:
                 print(f"{src}: {exc}")
                 continue
@@ -607,12 +657,29 @@ def empty_tail(ranges, target):
     return ranges.size - start - used
 
 
+def extra_modules(plan, manifest, discover):
+    """Modules with assembly or data to compare. In verify all those of the map, whatever the lists say."""
+    from retail_match import module_for
+
+    found = manifest["modules"]
+    modules = {module_for(src) for name in ("assembly.txt", "data.txt") for src in listed(name)}
+    modules &= found.keys()  # not every release has every module
+    if not discover:
+        for part in ("assembly", "data"):
+            modules |= {module_for(Path(src)) for src in plan.get(part, {})}
+    for module in sorted(modules):
+        if module not in found:
+            raise ValueError(f"{module}: module absent from disc")
+        sha = hashlib.sha1(Path(found[module]["path"]).read_bytes()).hexdigest()
+        if sha != found[module]["sha1"] or plan["modules"].get(module, sha) != sha:
+            raise ValueError(f"{module}: module SHA-1 mismatch")
+    return modules
+
+
 def match_extra(version, manifest, plan, discover, folder, occupied, results):
     from retail_match import module_for
 
-    modules = {src.parent.name for src in listed("assembly.txt")}
-    modules |= {module_for(src) for src in listed("data.txt")}
-    modules &= manifest["modules"].keys()  # not every release has every module
+    modules = extra_modules(plan, manifest, discover)
     ranges = {
         m: Ranges(occupied.get(m, []), manifest["modules"][m]["size"]) for m in modules
     }
@@ -633,6 +700,10 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
         size = sum(row["bytes"] for row in rows)
         what = "assets extracted from the disc" if name == "assets" else name
         print(f"{version}: {size} bytes of {what}, not in the total of C code.")
+    if discover:  # modules without matched C have no hash yet
+        for source in [*plan["assembly"], *plan["data"]]:
+            module = module_for(Path(source))
+            plan["modules"][module] = manifest["modules"][module]["sha1"]
     report["alignment"] = []
     for module, free in sorted(ranges.items()):
         rows = [*report["data"], *report["assets"]]

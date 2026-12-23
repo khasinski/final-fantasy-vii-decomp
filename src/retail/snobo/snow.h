@@ -53,7 +53,7 @@ enum {
     SNOW_SFX_CRASH = 0xEF,
     SNOW_SFX_PROP_HIT = 0xF0,
     SNOW_SFX_BALLOON = 0xF9,
-    SNOW_SFX_10C = 0x10C, // the rider falls over the edge or hits something solid
+    SNOW_SFX_KNOCK_AWAY = 0x10C, // a prop hit at speed flies off, or the rider leaves the course
     SNOW_SFX_BUMP = 0x135,
     SNOW_SFX_TREE = 0x189,
     SNOW_SFX_THUD = 0x1AB,

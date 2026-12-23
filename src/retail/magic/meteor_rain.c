@@ -208,7 +208,7 @@ void MagicDrawShock(void) {
 // Light drawn into the caster.
 void MagicDrawGather(void) {
     MagicMeteorEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     ModelRenderDesc* model = MODEL;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -576);
@@ -453,7 +453,7 @@ void MagicUpdateMeteorRain(void) {
 }
 
 void MagicStartMeteorRain(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);

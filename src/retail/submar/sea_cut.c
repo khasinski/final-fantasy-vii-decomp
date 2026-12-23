@@ -73,8 +73,9 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
             work->depth[2] = z2;
             break;
         case 0:
-        case 7:
             break;
+        case 7:
+            return;
     }
     gte_readside(side);
     if (side <= 0) {
@@ -144,9 +145,7 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     x = ((color) & 0xFF) << 4;                                                                     \
     y = ((color) >> 4) & 0xFF0;                                                                    \
     z = ((color) >> 12) & 0xFF0;                                                                   \
-    gte_ctc2(x, 21);                                                                               \
-    gte_ctc2(y, 22);                                                                               \
-    gte_ctc2(z, 23)
+    gte_ldfcdir(x, y, z)
 
 // The same with one variable for the parts.
 #define SET_FAR_COLOR_ONE(color, value)                                                            \
@@ -288,7 +287,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         gte_mtc2(value, 6);
         *(u_long*)&poly->r1 = value;
         value = SEA_WORK->part;
-        gte_mtc2(value, 8);
+        gte_lddp(value);
         gte_dpcs();
         value = in1->color;
         *(u_long*)&poly->r2 = value;
@@ -339,7 +338,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         gte_mtc2(color, 6);
         *(u_long*)&poly->r1 = color;
         value = SEA_WORK->part;
-        gte_mtc2(value, 8);
+        gte_lddp(value);
         gte_dpcs();
         color = SEA_WORK->edgeColor;
         color <<= 8;

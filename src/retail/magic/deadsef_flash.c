@@ -13,7 +13,7 @@ void MagicDrawFlash(void) {
     MagicEffectSlot* effect = CURRENT_EFFECT;
     s32 frame;
     s32 size;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
 
     frame = effect->frame;
     if (frame < 2) {

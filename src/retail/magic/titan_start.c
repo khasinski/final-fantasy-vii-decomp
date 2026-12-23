@@ -22,7 +22,7 @@ void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
 void MagicInit(s32 targets, s32 caster) {
     SVECTOR center;
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
     s32 i;
     s32 j;
 

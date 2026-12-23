@@ -23,6 +23,7 @@ typedef struct {
 
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define SPLINTER_FRAMES 15
+#define FLASH_SPEED 0 // the flash stays where it is
 #define BURST_POINTS 8
 #define WALL_X -3300
 
@@ -117,7 +118,7 @@ void MagicDrawFlash(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale << 5) >> 12);
     g_MagicFlash.frameIndex = (effect->frame + 4) | SPRITE_CLUT_BIAS;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
-    effect->pos.vy += 0; // stays in place, but is written back
+    effect->pos.vy += FLASH_SPEED;
     if (++effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -171,7 +172,7 @@ void MagicDrawBurst(SVECTOR* pos) {
 }
 
 void MagicBreakGlass(SVECTOR* pos, SVECTOR* direction) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     MagicSplinter* splinter;
     MagicVolleyEffect* effect;

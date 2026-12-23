@@ -109,6 +109,8 @@ s32 JetVectorInsidePlanes(VECTOR* point) {
     return leftOk & rightOk;
 }
 
+// The game uses none of the functions from here to the end of the file.
+
 static s32 JetSVectorInsidePlanes(SVECTOR* point) {
     s32 hsLeft;
     s32 rightOk;

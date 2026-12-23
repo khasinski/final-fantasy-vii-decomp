@@ -63,7 +63,7 @@ void MagicMoveShards(void) {
 #ifndef RETAIL_JP
 void MagicDrawSplash(void) {
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MATRIX view;
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* smoke;
@@ -236,7 +236,7 @@ void MagicShakeCamera(void) {
 }
 
 void MagicUpdateAttack(void) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* child;
 

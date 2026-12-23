@@ -8,7 +8,7 @@ typedef struct {
     s16 angle;
     s16 shape;
     s16 length;
-    s16 pad1A;
+    s16 unused1A; // set, but nothing reads it
     s16 target;
     s16 pad1E;
 } MagicEnergyEffect;

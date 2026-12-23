@@ -32,7 +32,11 @@
 
 #define SUB_PLAYER_HP 0x4000
 #define SUB_TORPEDO_DAMAGE 0x100
+#ifdef RETAIL_JP
+#define SUB_MINE_DAMAGE 0x1000
+#else
 #define SUB_MINE_DAMAGE 0x800
+#endif
 
 // The levels of speed of the player. The first and the last one hold only as long as the button is held.
 #define SUB_SPEEDS 19
@@ -79,6 +83,7 @@
 // What the player is warned of. No code reads the "NEAR" bits of the enemies and the torpedoes.
 #ifdef RETAIL_JP
 #define SUB_ALERT_FLOOR_MASK 0x0003
+#define SUB_ALERT_FLOOR_NEAR 0x0001
 #define SUB_ALERT_FLOOR_HIT 0x0002 // or the border of the sea
 #define SUB_ALERT_MINE 0x0004
 #define SUB_ALERT_ENEMY_NEAR 0x0100
@@ -663,11 +668,6 @@ extern SPRT g_SubClock[6];
 extern SPRT g_SubHelp;
 extern DR_MODE g_SubTextMode;
 extern SubFade g_SubFade;
-// The same as g_SubFade.tile.r0, x0 and y0. Through the structure SubMain needs one register more in the Japanese
-// version.
-extern u8 g_SubFadeRed;
-extern s16 g_SubFadeX;
-extern s16 g_SubFadeY;
 extern SPRT g_SubTextComplete[SUB_COMPLETE_LAST + 1];
 extern SPRT g_SubTextIncomplete[SUB_INCOMPLETE_LAST + 1];
 extern SPRT g_SubTextTimeLimit[SUB_TIME_LIMIT_LAST + 1];

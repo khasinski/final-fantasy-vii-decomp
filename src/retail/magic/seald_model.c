@@ -1,11 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "dethper.h"
+#include "seald.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
 #define SHARD g_MagicSealShards[faces]
 #define FADE_FRAMES 8
-#define FLIGHT_FRAMES 12
 #define FRONT_FACES 128 // they are wound the other way round
 
 extern MagicShard g_MagicSealShards[];

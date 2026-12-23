@@ -26,7 +26,7 @@ void MagicDrawWhirl(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     VECTOR scale;
     MagicEnergyEffect* effect = CURRENT_EFFECT;
     MagicEnergyEffect* dust;

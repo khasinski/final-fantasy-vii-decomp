@@ -113,7 +113,6 @@ MagicFlame* MagicAddFlame(void) {
 void MagicAddFlames(SVECTOR* pos, SVECTOR* direction, s32 frame, s32 count) {
     MagicFlame* flame;
     s32 length;
-    s32 spread;
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -122,7 +121,7 @@ void MagicAddFlames(SVECTOR* pos, SVECTOR* direction, s32 frame, s32 count) {
         flame->pos.vx = pos->vx + (rand() % 200 - 100);
         flame->pos.vy = pos->vy + (rand() % 200 - 100);
         flame->pos.vz = pos->vz + (rand() % 200 - 100);
-        length = ((rsin((frame << 12) / 6) << 10) >> 12) + (spread = rand() % 0x400 + 0xE00);
+        length = ((rsin((frame << 12) / 6) << 10) >> 12) + 0xE00 + rand() % 0x400;
         flame->reach.vx = (direction->vx * length) >> 12;
         flame->reach.vy = (direction->vy * length) >> 12;
         flame->reach.vz = (direction->vz * length) >> 12;
@@ -265,7 +264,7 @@ void MagicUpdateMuzzles(void) {
 
 void MagicAttachRight(s32 target, s32 caster) {
     SVECTOR pos;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
 
     effect->startFrame = target;
@@ -278,7 +277,7 @@ void MagicAttachRight(s32 target, s32 caster) {
 
 void MagicAttachLeft(s32 target, s32 caster) {
     SVECTOR pos;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
 
     effect->startFrame = target;

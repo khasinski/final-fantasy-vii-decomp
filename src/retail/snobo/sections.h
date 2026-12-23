@@ -1,6 +1,7 @@
 #ifndef RETAIL_SNOW_SECTIONS_H
 #define RETAIL_SNOW_SECTIONS_H
 
+#include "fall.h"
 #include "props.h"
 #include "snow.h"
 
@@ -21,7 +22,6 @@ extern s16 g_SnowArchModel;
 extern SnowPos g_SnowSectionOrigins[]; // whole world units
 extern s16 g_SnowTotalScore;
 
-void SnowStartFall(void);
 void SnowPropHitCheck(SnowProp* prop);
 void SnowPropJumpBob(SnowProp* prop);
 void SnowSpawnIcicle(s16 section, s32 angle, s16 kind, SnowIciclePos* pos);
@@ -165,12 +165,5 @@ static inline void SnowSpawnPatrol(s16 section, s32 angle, s32* route) {
     prop->velZ = route[6];
 }
 
-// Falling behind a cliff starts a fall.
-static inline void SnowCheckFall(s32 section) {
-    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != SNOW_STATE_FALL &&
-        (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > 0x240) {
-        SnowStartFall();
-    }
-}
 
 #endif

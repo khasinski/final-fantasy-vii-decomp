@@ -9,6 +9,7 @@ void MagicDrawSphere(void) {
     s32 scale;
 
     if (frame < 0) {
+        // A phase of no frames: the original has the division by zero.
         t = (frame << 12) / 0;
         fade = 0x1000 - t;
     } else {

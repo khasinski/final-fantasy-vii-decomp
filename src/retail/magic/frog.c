@@ -47,7 +47,7 @@ void MagicDrawCloud(void) {
 // Declared to return a value, but never does.
 s32 MagicDrawBeam(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     SVECTOR rotation;
     SVECTOR swing;
     SVECTOR offset;

@@ -76,7 +76,7 @@ void MagicDrawGlow(void) {
 // Sparks on a figure of eight that turns around the target.
 void MagicDrawCircle(void) {
     SVECTOR point;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     MagicGravityEffect* effect = CURRENT_EFFECT;
     s32 frame;

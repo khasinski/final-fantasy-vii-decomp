@@ -273,7 +273,7 @@ void MagicDrawVolley(void) {
 void MagicUpdateThrow(void) {
     MagicShurikenEffect* effect = CURRENT_EFFECT;
     MagicShurikenEffect* child;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {
@@ -305,7 +305,7 @@ void MagicUpdateThrow(void) {
 void MagicUpdateReturn(void) {
     MagicShurikenEffect* effect = CURRENT_EFFECT;
     MagicShurikenEffect* child;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {
@@ -337,7 +337,7 @@ void MagicUpdateReturn(void) {
 void MagicUpdateRain(void) {
     MagicShurikenEffect* effect = CURRENT_EFFECT;
     MagicShurikenEffect* child;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
     s32 radius;
 

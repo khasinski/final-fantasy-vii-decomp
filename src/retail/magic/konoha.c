@@ -87,9 +87,9 @@ void MagicDrawLeaf(void) {
 }
 
 void MagicUpdateAttack(void) {
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     SVECTOR velocity;
-    MATRIX unused2;
+    MATRIX unused2; // the original reserves this space
     MagicLeafEffect* effect = CURRENT_EFFECT;
     MagicLeafEffect* leaf;
     s16 i;

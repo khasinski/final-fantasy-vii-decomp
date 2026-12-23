@@ -62,7 +62,7 @@ s32 CondorUpdateAllUnits(void) {
                     x = unit->pos.vx;
                     unit->deadTimer = 0x50;
                     g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
-                    g_CondorSoundParam2 = 0x16;
+                    g_CondorSoundId = 0x16;
                     g_CondorSoundParam1 = (x & 0x1FF) >> 2;
                     AkaoExec();
                     CondorBuildUnitMesh(unit, 0);
@@ -126,7 +126,7 @@ s32 CondorUpdateAllUnits(void) {
     if (g_CondorEnemyAdvance < 88 && oldPct >= 88) {
         g_CondorSoundCmd = CONDOR_SOUND_CHANNEL1;
         g_CondorSoundParam1 = 0x40;
-        g_CondorSoundParam2 = 0;
+        g_CondorSoundId = 0;
         AkaoExec();
     }
     g_CondorDeployLineY = deployY;

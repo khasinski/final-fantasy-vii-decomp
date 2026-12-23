@@ -131,6 +131,7 @@ void MagicDrawMist(void) {
     }
 }
 
+// The original passes `effect`, but the function does not use it.
 void MagicAddSmoke(MagicSparkEffect* effect, s32 count) {
     MagicSparkEffect* smoke;
     s32 radius;
@@ -213,11 +214,14 @@ void MagicUpdate(void) {
     } else if (effect->frame == 65) {
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicCasterPos), 0);
     }
-    if (effect->frame >= 37 && effect->frame < 57 && (i = (effect->frame + 1) % 4) == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
-        child->pos = g_MagicCasterPos;
-        child->size = 0;
-        child->growth = (g_MagicCasterPos.pad << 12) / 900;
+    if (effect->frame >= 37 && effect->frame < 57) {
+        i = (effect->frame + 1) % 4;
+        if (i == 0) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
+            child->pos = g_MagicCasterPos;
+            child->size = 0;
+            child->growth = (g_MagicCasterPos.pad << 12) / 900;
+        }
     }
     if (effect->frame >= 40 && effect->frame < 56) {
         value = effect->size;

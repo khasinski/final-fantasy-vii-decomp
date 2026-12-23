@@ -4,7 +4,7 @@
 #define SCREEN_POINT(x, y) (((y) << 16) | (x))
 #define WHITE 0xFFFFFF
 
-// The whole screen in one color.
+// The whole screen in one color. The caller passes `frame`, but nothing here uses it.
 POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
     s32 height = work->height << 16;
     s32 count = work->count;

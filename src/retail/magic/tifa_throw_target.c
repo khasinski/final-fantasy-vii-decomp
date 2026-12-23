@@ -25,7 +25,7 @@ void MagicTifaThrowTarget(void) {
     SVECTOR rotated;
     SVECTOR pos;
     MATRIX mat;
-    MATRIX unused; // The original stack frame reserves a further 32 bytes.
+    MATRIX unused; // the original reserves this space
     TifaTargetEffect* effect;
     s32 i;  // also the angle: the original has both in one variable
     s32 id; // also the side Tifa stands on

@@ -4,7 +4,7 @@
 extern u_long g_MagicTexture[];
 
 void MagicSpawnWaves(s32 target, s32 caster) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicWaveEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaves)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);

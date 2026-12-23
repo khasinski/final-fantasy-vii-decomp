@@ -75,8 +75,9 @@ void MagicUpdateBlasts(void) {
     MagicBlastEffect* puffs;
     s32 index;
     s32 scale;
+    s32 sine;
     s32 i;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -115,8 +116,9 @@ void MagicUpdateBlasts(void) {
     g_MagicPathPos.vx += g_MagicPathStep.vx;
     g_MagicPathPos.vy = 0;
     g_MagicPathPos.vz += g_MagicPathStep.vz;
-    // How far it sways goes through `index`: only that gives the original register.
-    scale = ((index = effect->firstPuff << 3) * rsin(effect->angle)) >> 12;
+    sine = rsin(effect->angle);
+    index = effect->firstPuff << 3; // how far it sways
+    scale = (index * sine) >> 12;
     effect->angle += effect->spin;
     effect->pos.vx = ((scale * g_MagicSideways.vx) >> 12) + g_MagicPathPos.vx;
     effect->pos.vz = ((scale * g_MagicSideways.vz) >> 12) + g_MagicPathPos.vz;
@@ -128,7 +130,7 @@ void MagicUpdateBlasts(void) {
 void MagicBeginAnimation(void) {
     MagicBlastEffect* effect;
     SVECTOR start;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
     s32 distance = 0xEA0;
     s32 speed;
 

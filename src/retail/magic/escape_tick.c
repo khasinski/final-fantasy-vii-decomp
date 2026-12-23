@@ -103,13 +103,13 @@ void MagicEscapeTick(void) {
         effect->state = EFFECT_DONE;
         return;
     } else {
-        // Both parts above share the drawing, the last frames only wait. With the call in both parts GCC keeps it in
-        // front of this branch, and the original has it behind.
-        goto drawn;
+        // The tiles are gone, the last frames only wait.
+        g_MagicEscapeBuffer ^= 1;
+        effect->frame++;
+        return;
     }
     AddPrims(&g_cDb->ot[4101], &g_MagicEscapeTiles[0].poly[g_MagicEscapeBuffer],
              &g_MagicEscapeTiles[TILE_COUNT - 1].poly[g_MagicEscapeBuffer]);
-drawn:
     g_MagicEscapeBuffer ^= 1;
     effect->frame++;
 }

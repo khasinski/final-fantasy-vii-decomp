@@ -58,8 +58,8 @@ void MagicUpdateAntlion(void) {
 }
 
 void MagicStartAntlion(s32 targetMask, s32 caster) {
-    SVECTOR unused;
-    s32 angle; // never used, but the call and the frame of the function are there
+    SVECTOR unused; // the original reserves this space
+    s32 angle; // the original draws this random angle and never uses it
 
     BattleSetLoadTimToVram(g_MagicTimData, 0, 0, 0);
     g_MagicTargetMask = targetMask;
