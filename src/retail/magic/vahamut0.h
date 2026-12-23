@@ -15,6 +15,29 @@ typedef struct {
     MATRIX mat;
 } Vahamut0ModelWork;
 
+typedef struct {
+    VECTOR scale;
+    MATRIX mat;
+    DVECTOR screen;
+    s32 depth;
+    s32 depthCue;
+    s32 flag;
+    s32 centerX;
+    s32 centerY;
+} Vahamut0SparkWork;
+
+typedef struct {
+    SVECTOR point;
+    VECTOR scale;
+    MATRIX local;
+    MATRIX mat;
+    s32 flag;
+} Vahamut0ShaftWork;
+
+// The bone of the summoned Bahamut that the beam comes out of.
+#define VAHAMUT0_MOUTH_BONE 6
+#define VAHAMUT0_MOUTH_MATRIX (g_BattleModels[3].boneTransforms[VAHAMUT0_MOUTH_BONE].m)
+
 // A quad of a sprite frame, in units of 32.
 typedef struct {
     u32 flags;
@@ -108,7 +131,24 @@ extern MATRIX g_MagicRingMat;
 extern MATRIX* g_MagicRingWork;
 extern s32 g_MagicRingAccum;
 extern SVECTOR g_MagicTriVerts[3];
+extern ModelRenderDesc g_MagicGlowModel;
+extern MATRIX g_MagicGlowMat;
+extern SVECTOR g_MagicGlowPos;
+extern Vahamut0SparkWork* g_MagicSparkWork;
 extern s32 g_MagicSparkAngle;
+extern ModelRenderDesc g_MagicBallModel;
+extern ModelRenderDesc g_MagicShaftModel;
+extern ModelRenderDesc g_MagicTipModel;
+extern MATRIX g_MagicShaftEndMat;
+extern SVECTOR g_MagicShaftRot;
+extern SVECTOR g_MagicMouthRot;
+extern Vahamut0ShaftWork* g_MagicShaftWork;
+extern ModelRenderDesc g_MagicShockModel;
+extern SVECTOR g_MagicShockRot;
+extern Vahamut0ModelWork* g_MagicShockWork;
+extern ModelRenderDesc g_MagicShockGlowModel;
+extern SVECTOR g_MagicShockGlowRot;
+extern Vahamut0ModelWork* g_MagicShockGlowWork;
 extern TILE g_MagicBgTiles[2];
 extern s32 g_MagicBgFlip;
 extern s16 g_BattleEffectCount;
