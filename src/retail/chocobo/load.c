@@ -64,7 +64,7 @@ enum ChocoboLba {
 
 // Loads the textures and models of the course and the background of the bet screens, then the course itself.
 void ChocoboLoadTrackData(s32 course, s32 raceClass) {
-    s32 unused; // The builds without optimization keep its place in the stack frame.
+    s32 unused; // Only the stack frame of the builds without optimization shows it.
     RECT textureRect;
     RECT backgroundRect;
 

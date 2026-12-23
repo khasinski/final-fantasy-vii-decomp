@@ -332,6 +332,25 @@
 	: "r"( r0 ), "r"( r1 ), "r"( r2 )			\
 	: "memory" )
 
+#define gte_stsz3c( r0 ) __asm__ volatile (			\
+	"swc2	$17, 0( %0 );"					\
+	"swc2	$18, 4( %0 );"					\
+	"swc2	$19, 8( %0 )"					\
+	:							\
+	: "r"( r0 )						\
+	: "memory" )
+
+#define gte_stsz4c( r0 ) __asm__ volatile (			\
+	"swc2	$16, 0( %0 );"					\
+	"swc2	$17, 4( %0 );"					\
+	"swc2	$18, 8( %0 );"					\
+	"swc2	$19, 12( %0 )"					\
+	:							\
+	: "r"( r0 )						\
+	: "memory" )
+
+#define gte_nop() __asm__ volatile("nop")
+
 #define gte_stszotz( r0 ) __asm__ volatile (			\
 	"mfc2	$12, $19;"					\
 	"nop;"							\

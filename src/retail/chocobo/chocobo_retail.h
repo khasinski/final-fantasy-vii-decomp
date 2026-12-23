@@ -120,7 +120,7 @@ typedef struct {
     /* 0x98 */ s16 spurtSegment; // The final spurt starts here.
     /* 0x9A */ s16 canSpurt;
     /* 0x9C */ s16 unusedEffect; // Set by a name effect.
-    /* 0x9E */ s16 unusedFlag;
+    /* 0x9E */ s16 unusedFlag; // Only cleared.
     /* 0xA0 */ s16 fastStart; // A long and very fast dash after the start.
     /* 0xA2 */ s16 steadySpeed; // Always runs at runSpeed when it does not dash.
 } Chocobo;
@@ -181,9 +181,9 @@ typedef struct {
     /* 0x04010 */ ChocoboPrim prims[CHOCOBO_PRIMS];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
     /* 0x1C740 */ POLY_FT4 courseMap;
-    /* 0x1C768 */ u8 unused1[sizeof(POLY_F4)];
+    /* 0x1C768 */ u8 unused1[sizeof(POLY_F4)]; // No code uses it: only its size is known.
     /* 0x1C780 */ POLY_F4 gaugeFill;
-    /* 0x1C798 */ u8 unused2[sizeof(POLY_FT4)];
+    /* 0x1C798 */ u8 unused2[sizeof(POLY_FT4)]; // The same.
     /* 0x1C7C0 */ POLY_FT4 gaugeFrame;
     /* 0x1C7E8 */ OT_TYPE backdropOt[4]; // Drawn before ot.
     /* 0x1C7F8 */ POLY_G3 backdropPrims[CHOCOBO_BACKDROP_PRIMS];
