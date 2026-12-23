@@ -340,7 +340,7 @@ void MagicUpdateClub(void) {
 
 void MagicStartClub(s32 target, s32 caster) {
     MagicClubEffect* effect = &CLUB_EFFECTS[BattleEffectRegister(MagicUpdateClub)];
-    SVECTOR unused; // the original reserves this space
+    SVECTOR head; // unused: left over, MagicCardResolve in dia1.c gets the height of its effect from it
     s32 radius;
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);

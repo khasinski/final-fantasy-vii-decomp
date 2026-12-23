@@ -86,7 +86,7 @@ void MagicDrawCharge(void) {
 // Three tilted circles of sparks around the orb.
 void MagicDrawSparks(void) {
     MATRIX matrix;
-    MATRIX unused; // the original reserves this space
+    MATRIX view; // unused: left over, MagicDrawRock in cosmo_rock.c keeps the matrix with the camera in it
     VECTOR scale;
     SVECTOR pos;
     SVECTOR rotation;

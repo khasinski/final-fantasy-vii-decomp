@@ -265,16 +265,16 @@ void MagicUpdateMuzzles(void) {
 
 // A stream from one hand of the caster to a target.
 static inline void AttachStream(s32 target, s32 caster, s32 hand) {
-    SVECTOR pos;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR targetPos;
+    SVECTOR pos; // unused: left over, START_SWEEP in flame_start.c gets the caster in it
     MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
 
     effect->startFrame = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &targetPos);
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[hand], &effect->pos);
-    effect->direction.vx = pos.vx - effect->pos.vx;
-    effect->direction.vy = pos.vy - effect->pos.vy;
-    effect->direction.vz = pos.vz - effect->pos.vz;
+    effect->direction.vx = targetPos.vx - effect->pos.vx;
+    effect->direction.vy = targetPos.vy - effect->pos.vy;
+    effect->direction.vz = targetPos.vz - effect->pos.vz;
 }
 
 void MagicAttachRight(s32 target, s32 caster) {

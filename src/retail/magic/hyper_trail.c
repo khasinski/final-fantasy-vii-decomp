@@ -19,7 +19,7 @@ void MagicDrawTrail(void) {
     MATRIX world;
     MATRIX view;
     MATRIX direction;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR offset; // unused: left over, MagicDrawBeam in tail_beam.c gets `direction` from it
     MagicBottleEffect* effect = CURRENT_EFFECT;
 
     BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[7], &effect->pos);
