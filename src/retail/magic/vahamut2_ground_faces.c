@@ -25,8 +25,8 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
     u16 tpage;
     u32 grey;
 
-    prim.next = buffer;
     SetFarColor(0, 0, 0);
+    prim.next = buffer;
     pool = (u8*)(desc->model + 1);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
