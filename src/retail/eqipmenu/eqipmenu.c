@@ -5,22 +5,18 @@
 #if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
 #define EQUIP_LABEL_SIZE 26
 #define ARRANGE_WIDTH 100
-#define DISCARD_LABEL_SIZE 40
 #define EQUIP_OWN_POLYS
 #elif defined(RETAIL_PAL_DE)
 #define EQUIP_LABEL_SIZE 22
 #define ARRANGE_WIDTH 108
-#define DISCARD_LABEL_SIZE 36
 #define EQUIP_OWN_POLYS
 #elif defined(RETAIL_PAL_FR)
 #define EQUIP_LABEL_SIZE 20
 #define ARRANGE_WIDTH 84
-#define DISCARD_LABEL_SIZE 34
 #define EQUIP_OWN_POLYS
 #else
 #define EQUIP_LABEL_SIZE 12
 #define ARRANGE_WIDTH 76
-#define DISCARD_LABEL_SIZE 36
 #endif
 #define EQUIP_SLOT_LABEL g_EquipText[17]
 #define EQUIP_GROWTH_LABEL g_EquipText[18]

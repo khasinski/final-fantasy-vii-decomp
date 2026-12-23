@@ -38,11 +38,6 @@ static void MateriaDrawStats(void) {
 #undef MATERIA_DIGIT_Y
 
 #ifdef MENU_LOCALIZED
-#ifdef RETAIL_PAL_DE
-#define ELEMENT_NAME_SIZE 12
-#else
-#define ELEMENT_NAME_SIZE 10
-#endif
 extern u8 g_MateriaElements[9][ELEMENT_NAME_SIZE];
 #define MATERIA_NAME_X 24
 #define MATERIA_ORB_X 8

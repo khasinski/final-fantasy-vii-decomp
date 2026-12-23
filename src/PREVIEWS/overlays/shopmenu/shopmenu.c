@@ -88,10 +88,10 @@ typedef struct {
     u32 materia[129];
 } ShopPrices;
 
-#ifdef SHOP_TITLE_SIZE
-extern u8 g_ShopTitles[][SHOP_TITLE_SIZE];
+#ifdef MENU_LOCALIZED
+#include "../../../retail/shopmenu/messages.inc"
 #else
-u8 g_ShopTitles[8][20] = {
+u8 g_ShopTitles[][20] = {
     _S("アイテムショップ"),
     _S("武器屋"),
     _S("アイテム屋"),
@@ -100,12 +100,10 @@ u8 g_ShopTitles[8][20] = {
     _S("やおや"),
     _S("アクセサリー屋"),
     _S("どうぐ屋"),
-};
+#ifdef RETAIL_JP_INT
+    _S("ホテルショップ"), // shop 32 uses title index 8 even in the original release
 #endif
-#ifdef MENU_LOCALIZED
-extern u8 g_ShopMessages[2][SHOP_MESSAGE_COUNT][46];
-extern Shop g_Shops[80];
-#else
+};
 u8 g_ShopMessages[5][10][20] = {
     {
         _S("いらっしゃいませ！"),
@@ -163,6 +161,7 @@ u8 g_ShopMessages[5][10][20] = {
         _S(""),
     },
 };
+#endif
 Shop g_Shops[80] = {
     {
         1,
@@ -1221,73 +1220,28 @@ Shop g_Shops[80] = {
         },
     },
 };
+#define g_MateriaText g_ShopMateriaText
+#ifdef MENU_LOCALIZED
+#define g_MateriaElements g_ShopMateriaElements
+#define g_MateriaDiscardText g_ShopMateriaDiscardText
+#include "../../../retail/materia_labels.inc"
+#undef g_MateriaDiscardText
+#undef g_MateriaElements
+#else
 u8 g_ShopMateriaDiscardText[3][16] = {
     _S("ほんとうに、すてていいですか？"),
     _S("はい"),
     _S("いいえ"),
 };
 u8 g_ShopMateriaLockedText[16] = _S("セフィロス「・・・・・・」");
+#include "../materia_labels.inc"
 #endif
-// MateriaText
-#ifdef MENU_LOCALIZED
-extern u8 g_ShopMateriaText[42][MATERIA_LABEL_SIZE];
-#else
-u8 g_ShopMateriaText[42][16] = {
-    _S("ぶ　き："),
-    _S("ぼうぐ："),
-    _S("アビリティリスト"),
-    _S("そうびこうか"),
-    _S("チェック"),
-    _S("せいとん"),
-    _S("おぼえたかず　　　／２４"),
-    _S("ＡＰ"),
-    _S("つぎのレベルまであと"),
-    _S("ＭＡＳＴＥＲ"),
-    _S("せいとん"),
-    _S("すべてはずす"),
-    _S("すてる"),
-    _S(""),
-    _S(""),
-    _S("すばやさ　　　％ＵＰ"),
-    _S("かばう　　　％ＵＰ"),
-    _S("まりょく　　　％ＵＰ"),
-    _S("うん　　　％ＵＰ"),
-    _S("ＭＡＳＴＥＲ"),
-    _S("ちから"),
-    _S("たいりょく"),
-    _S("まりょく"),
-    _S("まほうぼうぎょ"),
-    _S("すばやさ"),
-    _S("うん"),
-    _S("ＭＡＸＨＰ"),
-    _S("ＭＡＸＭＰ"),
-    _S("ＭＡＸＨＰ　　　％ＵＰ"),
-    _S("ＭＡＸＭＰ　　　％ＵＰ"),
-    _S("けいけんちＵＰ"),
-    _S("ギルＵＰ"),
-    _S("エンカウントりつＤＯＷＮ"),
-    _S("エンカウントりつＵＰ"),
-    _S("チョコボにあえる"),
-    _S("せんせいりつＵＰ"),
-    _S("えんきょりこうげき"),
-    _S("ぜんたいこうげき"),
-    _S("たたかうカウンター"),
-    _S("ぜんたいこうげき"),
-    _S("れんぞくこうげき"),
-    _S("ＨＰＭＰチェンジ"),
-};
-#endif
-#ifdef MENU_LOCALIZED
-extern s32 g_ShopFadeLevel;
-extern u8 g_ShopEquipText[24][SHOP_EQUIP_SIZE];
-extern u8 g_ShopText[10][SHOP_LABEL_SIZE];
-extern ShopPrices g_ShopPriceTable;
-#ifdef SHOP_VERTICAL
-// Buy, sell and exit followed by the two sale categories.
-extern u8 g_ShopOptions[5][30];
-#endif
-#else
+#undef g_MateriaText
+
 s32 g_ShopFadeLevel = 255;
+#ifdef MENU_LOCALIZED
+#include "../../../retail/shopmenu/labels.inc"
+#else
 u8 g_ShopEquipText[24][14] = {
     _S("ぶ　き："),
     _S("ぼうぐ："),
@@ -1328,14 +1282,25 @@ u8 g_ShopText[10][16] = {
     _S("ＭＡＳＴＥＲのかいとりがく"),
     _S("ＡＰによるかいとりがく"),
 };
+#endif
 ShopPrices g_ShopPriceTable = {
     {
         50, 300, 2, 1500, 2, 2, 2, 300, 80, 150, 150, 150, 100, 100, 100, 1000, 300, 1000, 2, 2, 80, 2, 2, 2, 2, 2,
         2, 2, 2, 2, 2, 800, 2, 2, 2, 800, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 500, 500, 50, 400, 1000, 2, 2, 2,
         2, 2, 2, 2, 5000, 3000, 1500, 1000, 800, 400, 250, 100, 500, 500, 500, 500, 500, 500, 500, 2, 2, 2000, 1500,
-        600, 400, 200, 100, 10, 2, 500, 500, 500, 500, 500, 500, 500, 500, 50, 50, 50, 500, 50, 50, 50, 500, 500,
-        500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500,
-        500, 500, 120, 1000, 1500, 2800, 12000, 12000, 18000, 2200, 3800, 6500, 2800, 4200, 2, 2, 2, 2, 120, 320,
+        600, 400, 200, 100, 10, 2, 500, 500, 500, 500, 500, 500, 500, 500, 50, 50, 50, 500, 50, 50, 50,
+#ifdef MENU_LOCALIZED
+        2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#elif defined(RETAIL_JP_INT)
+        500, 500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#else
+        500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500,
+        500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500,
+        500, 500,
+#endif
+        120, 1000, 1500, 2800, 12000, 12000, 18000, 2200, 3800, 6500, 2800, 4200, 2, 2, 2, 2, 120, 320,
         750, 1200, 2500, 5800, 10000, 16000, 1800, 2700, 15000, 2200, 4200, 2, 2, 2, 120, 350, 950, 1400, 2700, 6300,
         12000, 18000, 2000, 3300, 16000, 3200, 3300, 2, 2, 2, 800, 1300, 2500, 6000, 11000, 17000, 2000, 3500, 14000,
         6000, 8000, 2, 2, 2, 140, 370, 800, 1300, 2600, 5800, 1800, 3200, 2500, 3800, 7500, 1200, 6500, 7500, 13000,
@@ -1354,22 +1319,30 @@ ShopPrices g_ShopPriceTable = {
         0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
     },
     {
-        8000, 8000, 20000, 20000, 15000, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1000, 1, 1, 1, 1, 1, 1, 20000, 1, 1, 1, 1,
+        8000, 8000, 20000, 20000, 15000, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1000, 1, 1, 1, 1, 1,
+#ifdef MENU_LOCALIZED
+        0,
+#else
+        1,
+#endif
+        20000, 1, 1, 1, 1,
         1, 1, 1, 1, 1, 1, 1, 1, 1200, 1000, 10000, 10000, 1, 10000, 10000, 1, 1, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
-        1, 600, 600, 1500, 600, 750, 1500, 3000, 3000, 6000, 5000, 10000, 1500, 8000, 10000, 8000, 20000, 6000,
-        10000, 10000, 9000, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0xFFFFFFFF, 0xFFFFFFFF,
+        1, 600, 600, 1500, 600, 750, 1500, 3000, 3000, 6000, 5000, 10000, 1500, 8000, 10000,
+#if defined(MENU_LOCALIZED) || defined(RETAIL_JP_INT)
+        0, 20000, 6000, 0, 0,
+#else
+        8000, 20000, 6000, 10000, 10000,
+#endif
+        9000, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0xFFFFFFFF, 0xFFFFFFFF,
         0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
         0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
         0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
         0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 255,
     },
 };
-#endif
 s32 g_ShopState = -1;
 // attack, defense
-#ifdef MENU_LOCALIZED
-extern u8 g_ShopStatLabels[2][2];
-#else
+#ifndef MENU_LOCALIZED
 u8 g_ShopStatLabels[2][8] = {
     _S("こうげきりょく"),
     _S("ぼうぎょりょく"),

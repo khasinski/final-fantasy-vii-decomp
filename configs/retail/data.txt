@@ -71,3 +71,14 @@ reference/ff7-decomp/src/battle/battle.c
 reference/ff7-decomp/src/battle/battle1.c
 reference/ff7-decomp/src/battle/battle2.c
 reference/ff7-decomp/src/battle/battle3.c
+
+# Menu strings, window layouts, jump tables and assets shared with the demo.
+src/retail/eqipmenu/eqipmenu.c
+src/PREVIEWS/overlays/eqipmenu/eqipmenu.c
+src/retail/formmenu/formmenu.c
+src/PREVIEWS/overlays/formmenu/formmenu.c
+src/retail/limtmenu/limtmenu.c
+src/retail/mgicmenu/mgicmenu.c
+src/PREVIEWS/overlays/mgicmenu/mgicmenu.c
+src/retail/shopmenu/shopmenu.c
+src/PREVIEWS/overlays/shopmenu/shopmenu.c

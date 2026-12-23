@@ -15302,7 +15302,7 @@
       "size": 32940,
       "addresses": {
         ".bss": "0x801d8700",
-        ".data": "0x801d8634",
+        ".data": "0x801d81d0",
         ".rodata": "0x801d0000",
         ".text": "0x801d0124",
         "AkaoExec": "0x8002da28",
@@ -15365,22 +15365,17 @@
         "g_AttackTable": "0x8007072c",
         "g_BattleCharIdToCharId": "0x80049008",
         "g_EquipMenuOpen": "0x80062bec",
-        "g_EquipText": "0x801d81d0",
-        "g_EquipWindows": "0x801d832c",
         "g_ExchangeCount": "0x801df4f0",
         "g_ExchangeMembers": "0x801df4f4",
         "g_ExchangePick": "0x801df4e0",
         "g_MateriaData": "0x80072f38",
-        "g_MateriaDiscardText": "0x801d8354",
         "g_MateriaInfo": "0x80062e04",
         "g_MateriaInfoMode": "0x80062eb4",
         "g_MateriaInfoType": "0x80062e90",
-        "g_MateriaLockedText": "0x801d8384",
         "g_MateriaMenuUnlocked": "0x80062e30",
         "g_MateriaMenuVisible": "0x80062eb8",
         "g_MateriaModelAngle": "0x801d86e8",
         "g_MateriaModelZ": "0x801d86f4",
-        "g_MateriaText": "0x801d8394",
         "g_MenuDrawEnvs": "0x8007050c",
         "g_MenuPartySlot": "0x80062df4",
         "g_MenuRenderBufferIndex": "0x80062dd8",
@@ -15603,7 +15598,7 @@
       "size": 16468,
       "addresses": {
         ".bss": "0x801d6d30",
-        ".data": "0x801d418c",
+        ".data": "0x801d40d8",
         ".rodata": "0x801d0000",
         ".text": "0x801d0084",
         "AddPrim": "0x800465cc",
@@ -15671,7 +15666,6 @@
         "g_Pad0KeysPressed": "0x80062bcc",
         "g_Pad0KeysRepeat": "0x80062bce",
         "g_PolyPtr": "0x80062da4",
-        "g_ShopTitles": "0x801d40d8",
         "g_WeaponTable": "0x80073708"
       }
     },
@@ -36801,6 +36795,389 @@
           "MAGIC_Thunder": "0x801b0000",
           "MAGIC_Thundera": "0x801b0000"
         }
+      }
+    ],
+    "src/PREVIEWS/overlays/eqipmenu/eqipmenu.c": [
+      {
+        "section": ".data",
+        "address": "0x801d820c",
+        "objects": [
+          [
+            1244,
+            12
+          ],
+          [
+            1256,
+            12
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/PREVIEWS/overlays/formmenu/formmenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            406
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x801d1c94",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            120
+          ],
+          [
+            124,
+            528
+          ],
+          [
+            652,
+            4
+          ],
+          [
+            656,
+            4
+          ],
+          [
+            660,
+            56
+          ],
+          [
+            716,
+            48
+          ],
+          [
+            764,
+            64
+          ],
+          [
+            828,
+            24
+          ]
+        ],
+        "symbols": {
+          ".rodata": "0x801d0000"
+        }
+      }
+    ],
+    "src/PREVIEWS/overlays/mgicmenu/mgicmenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            48,
+            208
+          ],
+          [
+            256,
+            36
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d0124"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801d28cc",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            60
+          ],
+          [
+            64,
+            200
+          ],
+          [
+            264,
+            20
+          ],
+          [
+            284,
+            48
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/eqipmenu/eqipmenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            72
+          ],
+          [
+            72,
+            48
+          ],
+          [
+            120,
+            48
+          ],
+          [
+            168,
+            40
+          ],
+          [
+            208,
+            48
+          ],
+          [
+            256,
+            36
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d0124"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801d81d0",
+        "objects": [
+          [
+            0,
+            336
+          ],
+          [
+            336,
+            12
+          ],
+          [
+            348,
+            40
+          ],
+          [
+            388,
+            48
+          ],
+          [
+            436,
+            16
+          ],
+          [
+            452,
+            672
+          ],
+          [
+            1124,
+            4
+          ],
+          [
+            1128,
+            4
+          ],
+          [
+            1132,
+            24
+          ],
+          [
+            1156,
+            28
+          ],
+          [
+            1184,
+            56
+          ],
+          [
+            1240,
+            32
+          ],
+          [
+            1272,
+            4
+          ],
+          [
+            1276,
+            4
+          ],
+          [
+            1280,
+            4
+          ],
+          [
+            1284,
+            4
+          ],
+          [
+            1288,
+            4
+          ],
+          [
+            1292,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/limtmenu/limtmenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            20
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d002c"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801d1344",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            3584
+          ],
+          [
+            3588,
+            4
+          ],
+          [
+            3592,
+            352
+          ],
+          [
+            3944,
+            4
+          ],
+          [
+            3948,
+            32
+          ],
+          [
+            3980,
+            24
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/shopmenu/shopmenu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x801d0000",
+        "objects": [
+          [
+            0,
+            72
+          ],
+          [
+            72,
+            32
+          ],
+          [
+            104,
+            28
+          ]
+        ],
+        "symbols": {
+          ".text": "0x801d0084"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x801d40d8",
+        "objects": [
+          [
+            0,
+            180
+          ],
+          [
+            180,
+            1000
+          ],
+          [
+            1180,
+            6720
+          ],
+          [
+            7900,
+            48
+          ],
+          [
+            7948,
+            16
+          ],
+          [
+            7964,
+            672
+          ],
+          [
+            8636,
+            4
+          ],
+          [
+            8640,
+            336
+          ],
+          [
+            8976,
+            16
+          ],
+          [
+            8992,
+            160
+          ],
+          [
+            9152,
+            2052
+          ],
+          [
+            11204,
+            4
+          ],
+          [
+            11208,
+            16
+          ],
+          [
+            11224,
+            128
+          ]
+        ],
+        "symbols": {}
       }
     ]
   }

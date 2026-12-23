@@ -78,8 +78,8 @@ static void MateriaModelInit();
 #define EQUIP_GROWTH_LABEL SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_GROWTH, KERNEL_NAME)
 #define EQUIP_ACCESSORY_X 198
 #endif
-#ifdef MENU_EXCHANGE
-extern u8 g_EquipText[24][EQUIP_LABEL_SIZE];
+#ifdef MENU_LOCALIZED
+#include "../../../retail/eqipmenu/labels.inc"
 #else
 u8 g_EquipText[24][14] = {
     _S("ぶ　き："),
@@ -108,10 +108,6 @@ u8 g_EquipText[24][14] = {
     _S("うんこ"),
 };
 #endif
-#ifdef MENU_EXCHANGE
-extern s32 g_EquipColor[3];
-extern MenuRect g_EquipWindows[5];
-#else
 s32 g_EquipColor[3] = {0, 0, 0xFF00};
 MenuRect g_EquipWindows[5] = {
     {0, 5, 364, 56},
@@ -120,66 +116,18 @@ MenuRect g_EquipWindows[5] = {
     {0, 125, 230, 96},
     {226, 81, 138, 140},
 };
-#endif
-// question, yes, no
-#ifdef MENU_EXCHANGE
-extern u8 g_MateriaDiscardText[3][DISCARD_LABEL_SIZE];
+#ifdef MENU_LOCALIZED
+#include "../../../retail/materia_labels.inc"
+#define g_MateriaLockedText g_MateriaDiscardText[3]
 #else
+// question, yes, no
 u8 g_MateriaDiscardText[3][16] = {
     _S("ほんとうに、すてていいですか？"),
     _S("はい"),
     _S("いいえ"),
 };
-#endif
-#ifdef MENU_EXCHANGE
-extern u8 g_MateriaLockedText[];
-extern u8 g_MateriaText[42][MATERIA_LABEL_SIZE];
-#else
 u8 g_MateriaLockedText[16] = _S("セフィロス「・・・・・・」");
-u8 g_MateriaText[42][16] = {
-    _S("ぶ　き："),
-    _S("ぼうぐ："),
-    _S("アビリティリスト"),
-    _S("そうびこうか"),
-    _S("チェック"),
-    _S("せいとん"),
-    _S("おぼえたかず　　　／２４"),
-    _S("ＡＰ"),
-    _S("つぎのレベルまであと"),
-    _S("ＭＡＳＴＥＲ"),
-    _S("せいとん"),
-    _S("すべてはずす"),
-    _S("すてる"),
-    _S(""),
-    _S(""),
-    _S("すばやさ　　　％ＵＰ"),
-    _S("かばう　　　％ＵＰ"),
-    _S("まりょく　　　％ＵＰ"),
-    _S("うん　　　％ＵＰ"),
-    _S("ＭＡＳＴＥＲ"),
-    _S("ちから"),
-    _S("たいりょく"),
-    _S("まりょく"),
-    _S("まほうぼうぎょ"),
-    _S("すばやさ"),
-    _S("うん"),
-    _S("ＭＡＸＨＰ"),
-    _S("ＭＡＸＭＰ"),
-    _S("ＭＡＸＨＰ　　　％ＵＰ"),
-    _S("ＭＡＸＭＰ　　　％ＵＰ"),
-    _S("けいけんちＵＰ"),
-    _S("ギルＵＰ"),
-    _S("エンカウントりつＤＯＷＮ"),
-    _S("エンカウントりつＵＰ"),
-    _S("チョコボにあえる"),
-    _S("せんせいりつＵＰ"),
-    _S("えんきょりこうげき"),
-    _S("ぜんたいこうげき"),
-    _S("たたかうカウンター"),
-    _S("ぜんたいこうげき"),
-    _S("れんぞくこうげき"),
-    _S("ＨＰＭＰチェンジ"),
-};
+#include "../materia_labels.inc"
 #endif
 #ifdef MENU_EXCHANGE
 s32 g_MateriaExchangeActive = 0;
