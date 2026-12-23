@@ -36,6 +36,8 @@ extern u32 g_SubMineFaces[MINE_FACES];
 extern u32 g_SubMineColors[MINE_FACES];
 extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 
+// Only registers differ: the original leaves $12 free in the loop over the mines, and the place of a mine and the
+// map go one register higher. An asm in the loop that names $12 as changed gives all bytes; which macro did so is open.
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;

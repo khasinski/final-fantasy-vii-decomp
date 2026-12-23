@@ -3,6 +3,7 @@
 #include "submar.h"
 #include "gte.h"
 
+// 12 lines differ: the original loads the Z of the player before its Y, and the Z of the torpedo last.
 // Finds how far a torpedo is from the player, and where along the axes of the player.
 void SubLocateTorpedo(SubTorpedo* torpedo) {
     s32 x, y, z;
