@@ -49,3 +49,5 @@ void SubAimEnemies(void) {
         enemy++;
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 }
+
+#include "vector.inc"
