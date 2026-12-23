@@ -11,8 +11,26 @@ typedef struct {
     s16 pad16[5];
 } MagicBeamEffect;
 
-#define BEAM_MODEL ((ModelRenderDesc*)0x1F800000)
-#define BEAM_LENGTH 1525
+#define BEAM_LENGTH 1525 // of the model
+#define LEVEL_STEP (0x1000 / 6) // the parts fade in or out in six frames
+
+#define SPARK_FRAMES 16
+#define SPARK_FADE_FRAME 10
+#define FLASH_FRAMES 15
+#define BEAM_FRAMES 10
+#define BEAM_GROW_FRAMES 3
+#define BEAM_FADE_FRAME 4
+#define GLOW_FRAMES 16
+#define GLOW_FADE_IN 6
+#define GLOW_FADE_FRAME 10
+
+// Of the attack
+#define GLOW_FRAME 1
+#define BEAM_FRAME 6
+#define BURST_FRAME 16
+#define HIT_FRAME 26
+#define ATTACK_FRAMES 40
+
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
 extern MagicBeamEffect g_BattleEffectSlots[];
@@ -42,15 +60,15 @@ void MagicDrawSpark(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     u8 level;
 
-    if (effect->frame >= 10) {
-        level = 0x80 - (effect->frame - 10) * 21;
+    if (effect->frame >= SPARK_FADE_FRAME) {
+        level = 0x80 - (effect->frame - SPARK_FADE_FRAME) * 21;
     } else {
         level = 0x80;
     }
     g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 16) {
+    if (effect->frame >= SPARK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -64,6 +82,7 @@ void MagicDrawSpark(void) {
     }
 }
 
+// Bursts on the target after a delay of its own.
 void MagicDrawFlash(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
 
@@ -85,7 +104,7 @@ void MagicDrawFlash(void) {
     g_MagicFlash.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->velocity.vx, -(effect->velocity.vx >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 15) {
+    if (effect->frame >= FLASH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -149,8 +168,8 @@ void MagicDrawBeam(void) {
     roll.t[2] = g_MagicCasterPos.vz;
     MulMatrix2(&aim, &roll);
     value = (SquareRoot0(squared) << 12) / BEAM_LENGTH;
-    if (effect->frame < 3) {
-        value = value / 3 * effect->frame;
+    if (effect->frame < BEAM_GROW_FRAMES) {
+        value = value / BEAM_GROW_FRAMES * effect->frame;
     }
     scale.vx = value;
     scale.vy = scale.vz = effect->velocity.vx;
@@ -162,18 +181,18 @@ void MagicDrawBeam(void) {
     if (g_MagicOrange) {
         model = g_MagicBeamOrange;
     }
-    BEAM_MODEL->model = model;
-    BEAM_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    BEAM_MODEL->uvOffset = 0;
-    BEAM_MODEL->color = 0;
-    BEAM_MODEL->tpage = 0;
-    BEAM_MODEL->clut = 0;
-    if (effect->frame >= 4) {
-        BEAM_MODEL->color = (effect->frame - 4) * 0x2AA;
+    SCRATCH_MODEL->model = model;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    if (effect->frame >= BEAM_FADE_FRAME) {
+        SCRATCH_MODEL->color = (effect->frame - BEAM_FADE_FRAME) * LEVEL_STEP;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(BEAM_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 10) {
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= BEAM_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -181,11 +200,12 @@ void MagicDrawBeam(void) {
     }
 }
 
+// The light at the caster before and while the beam shines. It shrinks at first.
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MATRIX unused[2]; // the original reserves this space
     SVECTOR unusedToo; // the original reserves this space
-    ModelRenderDesc* desc = BEAM_MODEL;
+    ModelRenderDesc* desc = SCRATCH_MODEL;
     s32* model;
 
     BattleSetBillboardMatrix(&g_MagicCasterPos, effect->velocity.vx, -(effect->velocity.vx >> 3));
@@ -194,23 +214,23 @@ void MagicDrawGlow(void) {
         model = g_MagicGlowOrange;
     }
     desc->model = model;
-    BEAM_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    BEAM_MODEL->uvOffset = 0;
-    BEAM_MODEL->color = 0;
-    BEAM_MODEL->tpage = 0;
-    BEAM_MODEL->clut = 0;
-    if (effect->frame < 6) {
-        BEAM_MODEL->color = 0x1000 - effect->frame * 0x2AA;
-    } else if (effect->frame >= 10) {
-        BEAM_MODEL->color = (effect->frame - 10) * 0x2AA;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    if (effect->frame < GLOW_FADE_IN) {
+        SCRATCH_MODEL->color = 0x1000 - effect->frame * LEVEL_STEP;
+    } else if (effect->frame >= GLOW_FADE_FRAME) {
+        SCRATCH_MODEL->color = (effect->frame - GLOW_FADE_FRAME) * LEVEL_STEP;
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 16) {
+    if (effect->frame >= GLOW_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 6) {
+        if (effect->frame < GLOW_FADE_IN) {
             effect->velocity.vx -= effect->velocity.vy;
             effect->velocity.vy -= effect->velocity.vy / 9;
         }
@@ -218,6 +238,7 @@ void MagicDrawGlow(void) {
     }
 }
 
+// Follows the caster, so that all parts start where it stands.
 void MagicUpdateAttack(void) {
     MagicBeamEffect* effect;
     MagicBeamEffect* child;
@@ -237,16 +258,16 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 1) {
+    if (effect->frame == GLOW_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
         child->velocity.vx = 0x6000;
         child->velocity.vy = 0x1333;
     }
-    if (effect->frame == 6) {
+    if (effect->frame == BEAM_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
         child->velocity.vx = 0x666;
     }
-    if (effect->frame == 16) {
+    if (effect->frame == BURST_FRAME) {
         size = 0x2440;
         for (i = 0; i < 3; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
@@ -259,7 +280,7 @@ void MagicUpdateAttack(void) {
             child->size = rand() % 6;
         }
     }
-    if (effect->frame >= 18 && effect->frame < 22) {
+    if (effect->frame >= BURST_FRAME + 2 && effect->frame < BURST_FRAME + 6) {
         size = 0x666;
         for (i = 0; i < 10; i++) {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
@@ -276,16 +297,16 @@ void MagicUpdateAttack(void) {
             spark->size = (size * angle) >> 12;
         }
     }
-    if (effect->frame == 7) {
+    if (effect->frame == BEAM_FRAME + 1) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x241);
     }
-    if (effect->frame == 16) {
+    if (effect->frame == BURST_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattlePositionToStereoPan(&g_MagicTargetPos), 0x1D2, 0x1D2);
     }
-    if (effect->frame == 26) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
     }
-    if (effect->frame >= 40) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -308,7 +329,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             if (++count == 1) {
                 g_MagicFirstTarget = i;
