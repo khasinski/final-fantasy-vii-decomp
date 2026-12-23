@@ -1,52 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "tifa.h"
-
-#define SPARK_COUNT 100
-#define SPARKS ((TifaSpark*)g_MagicTexEnd)
-
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 red; // added to the colour
-    s16 size;
-} TifaSpark;
-
-// How many sparks to throw out, and how fast.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 size;
-    s16 speed;
-    s16 spawnFrames;
-    s16 spawnCount; // in one frame
-    s16 pad14[2];
-    s16 duration;
-    s16 sparkDuration;
-    s16 pad1C[2];
-} TifaSparkEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR direction; // pad: how far the ray turns when it follows its side
-    SVECTOR side;
-    s16 width;
-    s16 widthStep;
-    s16 length;
-    s16 lengthStep;
-    s16 duration;
-    s16 follow;
-} TifaRayEffect;
-
-typedef union {
-    TifaSparkEffect sparks;
-    TifaRayEffect ray;
-} TifaEffect;
-
-extern TifaEffect g_BattleEffectSlots[];
+#include "tifa_attack.h"
 
 // Discs that fly from a hit in all directions and become smaller.
 void MagicDrawHitSparks(void) {
