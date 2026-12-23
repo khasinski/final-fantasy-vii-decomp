@@ -46,8 +46,10 @@ static inline u8 CondorCalcDamage(CondorUnit* weapon, CondorUnit* target) {
     return 0;
 }
 
+// Sets the first command through the struct and the second one through the variable at the same address: the
+// order of the constants shows that the original mixed the two.
 static inline void CondorPlayUnitSound(s32 sound, u16 x) {
-    g_CondorSoundCmd = 0x2A;
+    g_AkaoCmd.opcode = 0x2A;
     g_CondorSoundParam1 = 0x40;
     g_CondorSoundParam2 = 0;
     AkaoExec();
