@@ -2,6 +2,7 @@
 
 #include "chocobo_retail.h"
 
+// Makes the packets of a model semi-transparent, with textures that ignore the light, or normal when params[0] is 0.
 // CHOCOBO alone has this extra pass after the shared KAWAI renderer.
 // It updates both buffers, in the same primitive order as KawaiCreatePartPackets.
 s32 ChocoboSetSemiTrans(FieldModel* model, u8* params) {

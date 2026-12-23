@@ -4,20 +4,8 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <psxsdk/inline_c.h>
+#include "../magic/spad_stack.h"
 #include "chocobo_retail.h"
-
-#define SetSpadStack(addr)                                                                                             \
-    {                                                                                                                  \
-        __asm__ volatile("move $8,%0" ::"r"(addr) : "$8", "memory");                                                   \
-        __asm__ volatile("sw $sp,0($8)" ::: "$8", "memory");                                                           \
-        __asm__ volatile("addiu $8,$8,-4" ::: "$8", "memory");                                                         \
-        __asm__ volatile("move $sp,$8" ::: "$8", "$sp", "memory");                                                     \
-    }
-#define ResetSpadStack()                                                                                               \
-    {                                                                                                                  \
-        __asm__ volatile("addiu $sp,$sp,4" ::: "$sp", "memory");                                                       \
-        __asm__ volatile("lw $sp,0($sp)" ::: "$sp", "memory");                                                         \
-    }
 
 // Runs a whole race: the bet menu, the race itself and the result.
 void MINI_Chocobo(void) {
@@ -93,13 +81,13 @@ void MINI_Chocobo(void) {
         g_ChocoboCurBuf = gfx;
         ClearOTagR(gfx->ot, LEN(gfx->ot));
         g_ChocoboDrawState.cur = g_ChocoboCurBuf;
-        SetSpadStack(getScratchAddr(0xFF));
+        SetSpadStack(SPAD_STACK);
         ChocoboUpdateCameraAndEvents();
         ResetSpadStack();
         segment = &g_ChocoboSegments[g_ChocoboRacers[g_ChocoboFocusRacer].segment];
         if (segment->flags & SEGMENT_BACKDROP) {
             ClearOTag(g_ChocoboCurBuf->backdropOt, LEN(g_ChocoboCurBuf->backdropOt));
-            SetSpadStack(getScratchAddr(0xFF));
+            SetSpadStack(SPAD_STACK);
             ChocoboDrawBackdrop();
             ResetSpadStack();
         }
@@ -109,7 +97,7 @@ void MINI_Chocobo(void) {
             g_ChocoboCurBuf->tint.b0 = segment->b;
             addPrim(&g_ChocoboCurBuf->ot[10], &g_ChocoboCurBuf->tint);
         }
-        SetSpadStack(getScratchAddr(0xFF));
+        SetSpadStack(SPAD_STACK);
         ChocoboUpdateRacers();
         ChocoboDrawTrackSegments();
         ResetSpadStack();
@@ -203,7 +191,7 @@ void MINI_Chocobo(void) {
         if (segment->flags & SEGMENT_BACKDROP) {
             DrawOTag(g_ChocoboCurBuf->backdropOt);
         }
-        SetSpadStack(getScratchAddr(0xFF));
+        SetSpadStack(SPAD_STACK);
         ChocoboDrawHud();
         ResetSpadStack();
         DrawOTag(&g_ChocoboCurBuf->ot[LEN(g_ChocoboCurBuf->ot) - 1]);

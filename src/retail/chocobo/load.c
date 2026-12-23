@@ -29,7 +29,7 @@ enum ChocoboLba {
     LBA_MUSIC_2 = RACE_DATA + 1099,
     LBA_MUSIC_3 = RACE_DATA + 1096,
     LBA_MUSIC_4 = RACE_DATA + 1095,
-#elif defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(CHOCOBO_TRANSLATED)
     LBA_COURSE_B_TEXTURE = RACE_DATA + 299,
     LBA_COURSE_A_TEXTURE = RACE_DATA + 153,
     LBA_COURSE_B_MODELS = RACE_DATA + 347,
@@ -62,7 +62,8 @@ enum ChocoboLba {
 #endif
 };
 
-void ChocoboLoadTrackData(s32 course, s32 bg) {
+// Loads the textures and models of the course and the background of the bet screens, then the course itself.
+void ChocoboLoadTrackData(s32 course, s32 raceClass) {
     s32 unused; // The builds without optimization keep its place in the stack frame.
     RECT textureRect;
     RECT backgroundRect;
@@ -71,51 +72,51 @@ void ChocoboLoadTrackData(s32 course, s32 bg) {
     backgroundRect = g_ChocoboBackgroundRect;
 
     if (course != 0) {
-        LoadRaceFile(LBA_COURSE_B_TEXTURE, 0x20000, (u_long*)0x80110000, 0);
+        LoadRaceFile(LBA_COURSE_B_TEXTURE, 0x20000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
     } else {
-        LoadRaceFile(LBA_COURSE_A_TEXTURE, 0x20000, (u_long*)0x80110000, 0);
+        LoadRaceFile(LBA_COURSE_A_TEXTURE, 0x20000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
     }
 
     while (SystemCdromReadChain()) {
     }
 
-    LoadImage(&textureRect, (u_long*)0x80110000);
+    LoadImage(&textureRect, (u_long*)CHOCOBO_TRACK_ADDRESS);
     DrawSync(0);
 
     if (course != 0) {
-        LoadRaceFile(LBA_COURSE_B_MODELS, 0x1E000, (u_long*)0x80190000, 0);
+        LoadRaceFile(LBA_COURSE_B_MODELS, 0x1E000, (u_long*)CHOCOBO_MODEL_ADDRESS, 0);
     } else {
-        LoadRaceFile(LBA_COURSE_A_MODELS, 0x1E800, (u_long*)0x80190000, 0);
+        LoadRaceFile(LBA_COURSE_A_MODELS, 0x1E800, (u_long*)CHOCOBO_MODEL_ADDRESS, 0);
     }
 
     while (SystemCdromReadChain()) {
     }
 
-    switch (bg) {
-    case 0:
-        LoadRaceFile(LBA_CLASS_C, 0x30000, (u_long*)0x80110000, 0);
+    switch (raceClass) {
+    case CHOCOBO_CLASS_C:
+        LoadRaceFile(LBA_CLASS_C, 0x30000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
         break;
-    case 1:
-        LoadRaceFile(LBA_CLASS_B, 0x30000, (u_long*)0x80110000, 0);
+    case CHOCOBO_CLASS_B:
+        LoadRaceFile(LBA_CLASS_B, 0x30000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
         break;
-    case 2:
-        LoadRaceFile(LBA_CLASS_A, 0x30000, (u_long*)0x80110000, 0);
+    case CHOCOBO_CLASS_A:
+        LoadRaceFile(LBA_CLASS_A, 0x30000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
         break;
-    case 3:
-        LoadRaceFile(LBA_CLASS_S, 0x30000, (u_long*)0x80110000, 0);
+    case CHOCOBO_CLASS_S:
+        LoadRaceFile(LBA_CLASS_S, 0x30000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
         break;
     }
 
     while (SystemCdromReadChain()) {
     }
 
-    LoadImage(&backgroundRect, (u_long*)0x80110000);
+    LoadImage(&backgroundRect, (u_long*)CHOCOBO_TRACK_ADDRESS);
     DrawSync(0);
 
     if (course) {
-        LoadRaceFile(LBA_COURSE_B, 0x6A000, (u_long*)0x80110000, 0);
+        LoadRaceFile(LBA_COURSE_B, 0x6A000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
     } else {
-        LoadRaceFile(LBA_COURSE_A, 0x7D000, (u_long*)0x80110000, 0);
+        LoadRaceFile(LBA_COURSE_A, 0x7D000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
     }
 
     while (SystemCdromReadChain()) {
@@ -124,15 +125,15 @@ void ChocoboLoadTrackData(s32 course, s32 bg) {
 
 void ChocoboLoadMusic(void) {
     LoadRaceFile(LBA_MUSIC_1, 0x1000, (u_long*)&g_ChocoboMusic[0][0x2000], NULL);
-    do {
-    } while (SystemCdromReadChain());
+    while (SystemCdromReadChain()) {
+    }
     LoadRaceFile(LBA_MUSIC_2, 0x1000, (u_long*)&g_ChocoboMusic[0][0x3000], NULL);
-    do {
-    } while (SystemCdromReadChain());
-    LoadRaceFile(LBA_MUSIC_3, 0x800U, (u_long*)&g_ChocoboMusic[1][0], NULL);
-    do {
-    } while (SystemCdromReadChain());
-    LoadRaceFile(LBA_MUSIC_4, 0x800U, (u_long*)&g_ChocoboMusic[1][0x800], NULL);
-    do {
-    } while (SystemCdromReadChain());
+    while (SystemCdromReadChain()) {
+    }
+    LoadRaceFile(LBA_MUSIC_3, 0x800, (u_long*)&g_ChocoboMusic[1][0], NULL);
+    while (SystemCdromReadChain()) {
+    }
+    LoadRaceFile(LBA_MUSIC_4, 0x800, (u_long*)&g_ChocoboMusic[1][0x800], NULL);
+    while (SystemCdromReadChain()) {
+    }
 }

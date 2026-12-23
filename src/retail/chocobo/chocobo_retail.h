@@ -7,6 +7,11 @@
 // Race, camera and betting logic based on the US routines in Xeeynamo/ff7-decomp.
 #define NUM_CHOCOBO 6
 
+// The translations for Germany, France and Spain differ from the English versions in more than the texts.
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define CHOCOBO_TRANSLATED
+#endif
+
 // The bytes of Savemap.memory_bank_3 that pass between the field scripts and the race. The race data of the
 // player's bird begin at the top speed.
 enum ChocoboFieldVars {
@@ -44,6 +49,14 @@ enum ChocoboPersonality {
     PERSONALITY_NORMAL,
     PERSONALITY_LAZY, // Runs slower behind the first two.
     PERSONALITY_WILD  // Dashes when it is pushed by a disobedient turn, and after the finish.
+};
+
+// The model file holds the six birds, the riders, and the props of the course.
+enum ChocoboModel {
+    MODEL_PLAYER = 6, // Cloud, Tifa and Cid
+    MODEL_JOE = 9,
+    MODEL_JOCKEY = 10, // Six of them
+    MODEL_PROPS = 16
 };
 
 // The animations of the birds and the riders.
@@ -137,6 +150,15 @@ typedef struct {
     /* 0x3 */ u8 exclusive; // A race offers at most one of these, as the rarest prize.
 } ChocoboPrize;
 
+#define CHOCOBO_SCREEN_DISTANCE 270 // For SetGeomScreen
+
+// The first word of a textured primitive that is drawn in its own colours: a neutral grey and the primitive code.
+#define GREY_PRIM(code) (((code) << 24) | 0x808080)
+
+// Fixed places in RAM. The textures are loaded to the place of the course before it.
+#define CHOCOBO_TRACK_ADDRESS 0x80110000
+#define CHOCOBO_MODEL_ADDRESS 0x80190000
+
 // One pool holds every kind of primitive of the frame.
 typedef union {
     POLY_FT4 ft4;
@@ -148,10 +170,15 @@ typedef union {
     SPRT_16 sprt16;
 } ChocoboPrim;
 
+#define CHOCOBO_BET_COLUMNS 5
+#define CHOCOBO_BET_ROWS 3
+#define CHOCOBO_PRIMS 2500
+#define CHOCOBO_BACKDROP_PRIMS 250
+
 typedef struct {
     /* 0x00000 */ OT_TYPE ot[0x1000];
     /* 0x04000 */ OT_TYPE menuOt[4];
-    /* 0x04010 */ ChocoboPrim prims[2500];
+    /* 0x04010 */ ChocoboPrim prims[CHOCOBO_PRIMS];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
     /* 0x1C740 */ POLY_FT4 courseMap;
     /* 0x1C768 */ u8 unused1[sizeof(POLY_F4)];
@@ -159,11 +186,11 @@ typedef struct {
     /* 0x1C798 */ u8 unused2[sizeof(POLY_FT4)];
     /* 0x1C7C0 */ POLY_FT4 gaugeFrame;
     /* 0x1C7E8 */ OT_TYPE backdropOt[4]; // Drawn before ot.
-    /* 0x1C7F8 */ POLY_G3 backdropPrims[250];
+    /* 0x1C7F8 */ POLY_G3 backdropPrims[CHOCOBO_BACKDROP_PRIMS];
     /* 0x1E350 */ POLY_F4 tint; // Transparent colour over the whole screen.
-    /* 0x1E368 */ POLY_FT4 betIcons[5][3];
-    /* 0x1E5C0 */ POLY_FT4 betLabels[5][3];
-    /* 0x1E818 */ POLY_FT4 betFrames[5][3];
+    /* 0x1E368 */ POLY_FT4 ticketCards[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+    /* 0x1E5C0 */ POLY_FT4 ticketPairs[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+    /* 0x1E818 */ POLY_FT4 ticketPrizes[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
     /* 0x1EA70 */ DRAWENV draw;
     /* 0x1EACC */ DISPENV disp;
 } ChocoboGpuBuffer;
@@ -453,8 +480,8 @@ extern ChocoboPrizePoolA g_ChocoboPrizeTableA;
 extern ChocoboPrizePoolB g_ChocoboPrizeTableB;
 extern ChocoboPrizePoolC g_ChocoboPrizeTableC;
 extern ChocoboPrizePtr g_ChocoboPrizePtr[1];
-extern ChocoboBetSlot g_ChocoboBetSlots[5][3];
-extern ChocoboBetPair g_ChocoboBetPairs[15];
+extern ChocoboBetSlot g_ChocoboBetSlots[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+extern ChocoboBetPair g_ChocoboBetPairs[CHOCOBO_BET_COLUMNS * CHOCOBO_BET_ROWS];
 extern s32 g_ChocoboBetBlink;
 extern s32 g_ChocoboBetCursorVisible;
 extern s32 g_ChocoboBetColumn;
@@ -506,7 +533,7 @@ extern s16 g_ChocoboState2;
 extern POLY_FT4 g_ChocoboCourseMapTemplate;
 extern POLY_FT4 g_ChocoboGaugeFrameTemplate;
 void ChocoboLoadMusic(void);
-void ChocoboLoadTrackData(s32 course, s32 bg);
+void ChocoboLoadTrackData(s32 course, s32 raceClass);
 void ChocoboInitModels(FieldModelData* data, s32 course);
 
 s32 ChocoboCalcAngle(s16 x, s16 y);
@@ -557,11 +584,16 @@ void ChocoboStartProp(s16 prop);
     SET_LIGHT_CHANNEL(2, blue)                           \
     g_ChocoboLightParams[6] = 1
 
+// A coordinate of racer c on its lane at an edge of the course. laneWeight is the share of the side p0 and otherLane
+// that of p1; together they are 256.
+#define LANE(segment, axis, otherLane)                                                                                 \
+    ((g_ChocoboSegments[segment].p0.axis * c->laneWeight + g_ChocoboSegments[segment].p1.axis * (otherLane)) / 256)
+
 // Display of the race.
 extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
 extern SPRT g_ChocoboMountSprites[NUM_CHOCOBO];
-extern s32 g_ChocoboMoodFrames[5];
-extern s32 g_ChocoboFinishFrames[7];
+extern s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS];
+extern s32 g_ChocoboFinishFrames[NUM_CHOCOBO];
 extern SPRT g_ChocoboSkipSprites[2];
 extern POLY_FT4 g_ChocoboManualSign;
 extern POLY_FT4 g_ChocoboAutoSign;

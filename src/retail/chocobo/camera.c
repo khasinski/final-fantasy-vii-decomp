@@ -9,23 +9,24 @@ static inline void SmoothGround(s32 y) {
     g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8;
 }
 
+// The next segment of the anchor, its way point there and the point one segment further.
 static inline void AdvanceLane(Chocobo* c, s32 id, s32 count, VECTOR* next) {
     s32 nextId;
-    s32 w;
+    s32 otherLane;
     s32 segment;
 
     nextId = (s16)(id + count) % count;
     c->segment = c->nextSegment;
     c->nextSegment = nextId;
     segment = c->nextSegment;
-    w = 256 - c->laneWeight;
-    c->next.vx = (g_ChocoboSegments[segment].p0.vx * c->laneWeight + g_ChocoboSegments[segment].p1.vx * w) / 256;
-    c->next.vy = (g_ChocoboSegments[segment].p0.vy * c->laneWeight + g_ChocoboSegments[segment].p1.vy * w) / 256;
-    c->next.vz = (g_ChocoboSegments[segment].p0.vz * c->laneWeight + g_ChocoboSegments[segment].p1.vz * w) / 256;
+    otherLane = 256 - c->laneWeight;
+    c->next.vx = LANE(segment, vx, otherLane);
+    c->next.vy = LANE(segment, vy, otherLane);
+    c->next.vz = LANE(segment, vz, otherLane);
     segment = (c->nextSegment + 1) % g_ChocoboSegCount;
-    next->vx = (g_ChocoboSegments[segment].p0.vx * c->laneWeight + g_ChocoboSegments[segment].p1.vx * w) / 256;
-    next->vy = (g_ChocoboSegments[segment].p0.vy * c->laneWeight + g_ChocoboSegments[segment].p1.vy * w) / 256;
-    next->vz = (g_ChocoboSegments[segment].p0.vz * c->laneWeight + g_ChocoboSegments[segment].p1.vz * w) / 256;
+    next->vx = LANE(segment, vx, otherLane);
+    next->vy = LANE(segment, vy, otherLane);
+    next->vz = LANE(segment, vz, otherLane);
 }
 
 // Moves the camera anchor, the seventh racer, along the course behind the focused chocobo. It starts the

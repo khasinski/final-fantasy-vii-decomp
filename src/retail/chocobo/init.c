@@ -6,7 +6,7 @@
 void ChocoboRaceInit(void) {
     u32 pad;
 
-    g_ChocoboTrack = (ChocoboTrack*)0x80110000;
+    g_ChocoboTrack = (ChocoboTrack*)CHOCOBO_TRACK_ADDRESS;
     g_ChocoboSegCount = g_ChocoboTrack->count;
     g_ChocoboSegments = g_ChocoboTrack->segments;
     g_ChocoboCanSkip = 0;
@@ -54,23 +54,23 @@ void ChocoboRaceInit(void) {
 
 void ChocoboInitMusic(void) {
     g_AkaoCmd.opcode = AKAO_PLAY_FOUR_SOUNDS;
-    g_AkaoCmd.params[0] = 0x40;
+    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
     g_AkaoCmd.params[4] = 0;
     g_AkaoCmd.params[3] = 0;
     g_AkaoCmd.params[2] = 0;
     g_AkaoCmd.params[1] = 0;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT2;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT1;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
-    g_AkaoCmd.params[0] = 0x7F;
+    g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();
 }
 
@@ -85,20 +85,18 @@ void ChocoboInit(void) {
         *ptr++ = 0;
     }
     SetGeomOffset(160, 120);
-    SetGeomScreen(270);
+    SetGeomScreen(CHOCOBO_SCREEN_DISTANCE);
     SetDispMask(1);
     SetDefDrawEnv(&g_ChocoboBuffers[0].draw, 0, 0, 320, 232);
     SetDefDrawEnv(&g_ChocoboBuffers[1].draw, 0, 240, 320, 232);
     g_ChocoboBuffers[1].draw.tpage = g_ChocoboBuffers[0].draw.tpage = GetTPage(0, 1, 0, 0);
     g_ChocoboBuffers[1].draw.isbg = g_ChocoboBuffers[0].draw.isbg = 0;
     SetDefDispEnv(&g_ChocoboBuffers[0].disp, 0, 240, 320, 232);
-#if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || \
-    defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL) || defined(CHOCOBO_TRANSLATED)
     g_ChocoboBuffers[0].disp.screen.y = 24;
 #endif
     SetDefDispEnv(&g_ChocoboBuffers[1].disp, 0, 0, 320, 232);
-#if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || \
-    defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL) || defined(CHOCOBO_TRANSLATED)
     g_ChocoboBuffers[1].disp.screen.y = 24;
 #endif
     g_ChocoboBuffers[0].draw.dfe = g_ChocoboBuffers[1].draw.dfe = 1;

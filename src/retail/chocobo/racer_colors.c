@@ -9,6 +9,7 @@ CVECTOR g_ChocoboIndicatorColors[NUM_CHOCOBO] = {
     {255, 255, 255, 0},
 };
 
+// By the colour of the bird.
 CVECTOR g_ChocoboPlayerColors[5] = {
     {255, 255, 0, 0},
     {0, 255, 0, 0},
@@ -32,6 +33,7 @@ u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS] = {
     RACER_CLUT(0x7FFF, 0x6FFF, 0x5B5B, 0x52D9, 0x4275, 0x18E8, 0x10A5, 0x0841),
 };
 
+// Black, blue, green, and yellow or gold.
 u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS] = {
     {RACER_CLUT(0x49CC, 0x3D8A, 0x3969, 0x2D28, 0x28E6, 0x18A5, 0x1484, 0x0841)},
     {RACER_CLUT(0x62AE, 0x6A49, 0x55C8, 0x4986, 0x3904, 0x24C3, 0x1C82, 0x0841)},
