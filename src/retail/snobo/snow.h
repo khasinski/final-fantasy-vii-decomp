@@ -220,6 +220,7 @@ typedef s32 (*SnowCurve)(s32 progress);
 #define SNOW_POSE_WORDS 32 // room for the largest skeleton
 #else
 #define SNOW_POSE_WORDS 29
+#define SNOW_POSE_ANGLES 57 // three of each of the 19 bones
 #endif
 
 typedef struct {

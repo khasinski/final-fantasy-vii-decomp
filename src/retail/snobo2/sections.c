@@ -5,9 +5,7 @@
 
 // What was hit lies there for a while and fades away.
 void SnowPropFallen(SnowProp* prop) {
-    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
-        prop->active = 0;
-    }
+    SnowFadeAfterHit(prop);
 }
 
 void SnowSection3(s32 section, s32 enter) {

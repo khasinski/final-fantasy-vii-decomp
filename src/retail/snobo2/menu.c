@@ -350,7 +350,7 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
                 top = y;
                 x = left + (u8)glyph->wh - 1;
             }
-            *(u32*)sprite = 0x04000000;
+            SNOW_SET_TAG(sprite, 4);
             sprite->colorCode = color | 0x64000000;
             sprite->xy = SNOW_PAIR(left, top);
             sprite->uvClut = glyph->uvClut;

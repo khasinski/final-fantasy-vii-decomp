@@ -30,7 +30,7 @@
 #define SNOW_LEAN_LEFT SNOW_CLOUD_POSE_30
 #define SNOW_UPRIGHT SNOW_CLOUD_POSE_97
 #define SNOW_CROUCH SNOW_CLOUD_POSE_187
-#define SNOW_CURRENT_POSE_ANGLES 57
+#define SNOW_CURRENT_POSE_ANGLES SNOW_POSE_ANGLES
 #define SNOW_CURRENT_POSE_WORDS LEN(g_SnowPoses[0])
 #define SNOW_POSE_UPRIGHT g_SnowPoses[SNOW_UPRIGHT]
 #define SNOW_POSE_LEAN_LEFT g_SnowPoses[SNOW_LEAN_LEFT]
@@ -66,7 +66,7 @@ void SnowUpdateSpin(SnowRider* rider, SnowWork* work);
 void SnowApplyBrake(SnowRider* rider);
 void SnowBlendPose(void* from, void* to, void* offsetFrom, void* offsetTo, s32 weight);
 
-// Plays the script of the rider, who stands up first.
+// Does nothing but play the script of the state.
 void SnowStateScript(SnowRider* rider, s32 init) {
     if (init) {
         g_SnowRider.fall[2] = 0;
@@ -550,7 +550,8 @@ void SnowStateTurnToStop(SnowRider* rider, s32 init) {
 void SnowStateNone(void) {}
 #endif
 
-// Mixes two poses into the current one. A weight of 4096 gives the second pose.
+// Mixes two poses into the current one. A weight of 4096 gives the second pose. The loops are those of SnowBlend in
+// interpolate.c, whose arguments would take other registers here.
 void SnowBlendPose(void* poseFrom, void* poseTo, void* offsetFrom, void* offsetTo, s32 weight) {
     s16* from = poseFrom;
     s16* to = poseTo;

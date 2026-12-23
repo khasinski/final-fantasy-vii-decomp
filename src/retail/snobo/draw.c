@@ -573,6 +573,7 @@ void SnowQueueTileModels(SnowDrawWork* work) {
                 work->mat.t[0] += work->local.t[0];
                 work->mat.t[1] += work->local.t[1];
                 work->mat.t[2] += work->local.t[2];
+                // Like SnowQueueModel, which takes the address of the matrix and gives other code here.
                 item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
                 item->mat = work->mat;
                 item->xformMode = SNOW_XFORM_FULL;

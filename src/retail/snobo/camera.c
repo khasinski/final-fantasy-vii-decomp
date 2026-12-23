@@ -9,8 +9,6 @@ extern s16 g_SnowCameraTargetYaw;
 extern s16 g_SnowCameraYaw;
 extern SVECTOR g_SnowCamRelPos;
 extern MATRIX g_SnowTrackMatrix;
-#ifndef SNOW_SECOND_COURSE
-#endif
 
 // By the state of the rider.
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)

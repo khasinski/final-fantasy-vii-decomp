@@ -364,6 +364,7 @@ void SnowSection528(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnIcicle(section, 0xE00, 0, &g_SnowPos528[0]);
         SnowSpawnIcicle(section, 0x700, 0, &g_SnowPos528[1]);
+        // A mistake of the original: this place begins in the middle of the second one, and the fourth is never used.
         SnowSpawnIcicle(section, 0x100, 0, (SnowIciclePos*)&g_SnowPos528[1].pos.z);
         SnowSpawnIcicle(section, 0x300, 0, &g_SnowPos528[2]);
     }

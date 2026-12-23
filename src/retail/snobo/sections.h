@@ -168,5 +168,4 @@ static inline void SnowSpawnPatrol(s16 section, s32 angle, s32* route) {
     prop->velocity.vz = route[6];
 }
 
-
 #endif

@@ -11,6 +11,8 @@
 // A prop that has been hit stays for a second and then blinks for half a second (at 60 frames).
 #define SNOW_FADE_DELAY 60
 #define SNOW_FADE_FRAMES 30
+// On the first course every kind of prop has its own copy of the function that does so, called ...Fade or Fallen. On
+// the second one all of them use SnowPropFallen.
 
 // The kinds of balloons. The first game has no stars, and there the ring gives no points.
 enum {
@@ -134,6 +136,12 @@ static inline void SnowInitProp(SnowProp* prop, s16 section, SnowPropInit* init)
     prop->fade = 0;
 }
 
+static inline void SnowFadeAfterHit(SnowProp* prop) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
+        prop->active = 0;
+    }
+}
+
 #ifdef SNOW_SECOND_COURSE
 static inline SnowProp* SnowSpawnPropAs(s16 section, SnowPropInit* init, s32 active) {
     SnowProp* prop = SnowAllocProp();
@@ -156,7 +164,6 @@ static inline SnowProp* SnowSpawnProp(s16 section, SnowPropInit* init) {
     return prop;
 }
 #endif
-
 
 void SnowPropBounce(SnowProp* prop);
 void SnowPropFadeOut(SnowProp* prop);

@@ -42,9 +42,7 @@ void SnowPropFlyAway(SnowProp* prop) {
 
 #ifndef SNOW_SECOND_COURSE
 void SnowPropFallen(SnowProp* prop) {
-    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
-        prop->active = 0;
-    }
+    SnowFadeAfterHit(prop);
 }
 
 void SnowPropJumpBob(SnowProp* prop) {

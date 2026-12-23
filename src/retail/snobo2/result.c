@@ -18,7 +18,6 @@
 #define SNOW_FRAME_TIME 0x167
 #endif
 
-
 SnowTime SnowTickTimer(SnowTime time, u16 step);
 void SnowDrawTimes(SnowTime time, s16 x, s16 y);
 void SnowDrawSpeed(u16 speed, s16 x, s16 y);
