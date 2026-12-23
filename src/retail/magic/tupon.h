@@ -51,6 +51,33 @@ typedef struct {
     MATRIX mat;
 } TuponDebrisWork;
 
+typedef struct {
+    VECTOR scale;
+    MATRIX mat;
+} TuponWhirlWork;
+
+// Applies the sine ease-in `count` times to a 0..0x1000 progress value.
+static inline s32 TuponEase(s32 t, s32 count) {
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        t = rsin(t / 4);
+    }
+    return t;
+}
+
+// The same curve mirrored: an ease-out.
+static inline s32 TuponEaseOut(s32 t, s32 count) {
+    s32 i;
+
+    t = 0x1000 - t;
+    for (i = 0; i < count; i++) {
+        t = rsin(t / 4);
+    }
+    t = 0x1000 - t;
+    return t;
+}
+
 extern MagicSubSlot28 g_MagicSubSlots300[300];
 extern void (*g_MagicSubFuncs300[300])(void*);
 extern TuponFadeEffect* g_MagicFadeSlot;
@@ -65,6 +92,14 @@ extern MATRIX g_MagicView;
 extern MATRIX g_MagicGlobeMat;
 extern MATRIX* g_MagicGlobeWork;
 extern ModelRenderDesc g_MagicGlobeModel;
+extern CVECTOR g_MagicFarColors[];
+extern ModelRenderDesc g_MagicDustModel;
+extern TuponDebrisWork* g_MagicDustWork;
+extern ModelRenderDesc g_MagicWhirlModel;
+extern TuponWhirlWork* g_MagicWhirlWork;
+extern u16* g_MagicRockFrames[];
+extern SpriteRenderDesc g_MagicRockSprite;
+extern SVECTOR* g_MagicRockPos;
 extern SpriteRenderDesc g_MagicSmokeDescA;
 extern SpriteRenderDesc g_MagicSmokeDescB;
 extern SpriteAnim g_MagicSmokeAnim;
@@ -81,12 +116,12 @@ void MagicUpdateParticles(void);
 void MagicDrawGroundWave(void);
 void MagicStartWhiteFade(s32 frames);
 void MagicFadeOutWhite(s32 frames);
-void MagicCycleStageColor(void);
-void MagicSpawnWhirl(void);
-void MagicSpawnWhirlRings(void);
+void MagicCycleFarColor(void);
+void MagicSpawnTuponDust(void);
+void MagicSpawnTuponWhirl(void);
 void MagicDrawTwinFlare(void);
 void MagicSpawnTuponRocks(void);
-void MagicUpdateTornado(void);
+void MagicUpdateTuponTube(void);
 void MagicSpawnDebrisRocks(void);
 void MagicDrawSpinGlobe(void);
 void MagicFlipWorld(void);

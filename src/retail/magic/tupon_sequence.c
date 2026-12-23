@@ -22,7 +22,7 @@ extern s16 g_MagicCameraVars[];
 extern s16 g_MagicCameraScript[];
 
 void BattleWaitCdrom(void);
-void MagicClearSubFuncs(void);
+void MagicResetSubFuncs300(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicFlashWhite(void) {
@@ -52,13 +52,13 @@ void MagicUpdateSequence(void) {
         frame = slot->frame;
         if (frame < 5) {
             if (frame == 0) {
-                BattleEffectRegister(MagicCycleStageColor);
+                BattleEffectRegister(MagicCycleFarColor);
                 BattleFixedPointRampUpdateInit(0x1000, 5);
             }
         } else if ((frame -= 5) < 50) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnWhirl);
-                BattleEffectRegister(MagicSpawnWhirlRings);
+                BattleEffectRegister(MagicSpawnTuponDust);
+                BattleEffectRegister(MagicSpawnTuponWhirl);
                 event = (SequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
                 event->load.file = 3;
                 event->load.buffer = g_MagicTextures;
@@ -94,7 +94,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTornado)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTuponTube)];
                 child->pos.vx = rand() & 0xFFF;
                 child->pos.vy = rand() & 0xFFF;
                 child->pos.vz = rand() & 0xFFF;
@@ -176,7 +176,7 @@ void MagicStart(s32 targets, s32 target) {
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedHeights[i] = g_BattleModels[i].rootTrans.vy;
     }
-    MagicClearSubFuncs();
+    MagicResetSubFuncs300();
     BattleEffectRegister(MagicUpdateParticles);
     if (g_MagicTargets & ~g_BattleHitTargetMask) {
         g_MagicCameraVars[0] = 15;
