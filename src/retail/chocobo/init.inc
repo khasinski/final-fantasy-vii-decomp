@@ -83,12 +83,8 @@ void ChocoboInit(void) {
 
     rect = g_ChocoboClearRect;
     ptr = &g_ChocoboBssStart;
-    for (;;) {
-        if (ptr == &g_ChocoboBssEnd) {
-            break;
-        }
-        *ptr = 0;
-        ptr++;
+    while (ptr != &g_ChocoboBssEnd) {
+        *ptr++ = 0;
     }
     SetGeomOffset(160, 120);
     SetGeomScreen(270);
@@ -165,6 +161,17 @@ void ChocoboInit(void) {
     g_ChocoboBuffers[0].gaugeFill.x1 = g_ChocoboBuffers[0].gaugeFill.x3 = 30;
     g_ChocoboBuffers[0].gaugeFill.y2 = g_ChocoboBuffers[0].gaugeFill.y3 = 209;
     g_ChocoboBuffers[1].gaugeFill = g_ChocoboBuffers[0].gaugeFill;
+#ifdef RETAIL_JP
+    // The data of g_ChocoboGpuPtr already has these values.
+    g_ChocoboGpuPtr.disp[0].isinter = g_ChocoboGpuPtr.disp[1].isinter = 0;
+    g_ChocoboGpuPtr.draw[0].dfe = g_ChocoboGpuPtr.draw[1].dfe = 0;
+    g_ChocoboGpuPtr.draw[0].isbg = g_ChocoboGpuPtr.draw[1].isbg = 1;
+    g_ChocoboGpuPtr.otBits = 12;
+    g_ChocoboGpuPtr.draw[0].r0 = g_ChocoboGpuPtr.draw[1].r0 = 0;
+    g_ChocoboGpuPtr.draw[0].g0 = g_ChocoboGpuPtr.draw[1].g0 = 0;
+    g_ChocoboGpuPtr.draw[0].b0 = g_ChocoboGpuPtr.draw[1].b0 = 0;
+    g_ChocoboGpuPtr.draw[0].dtd = g_ChocoboGpuPtr.draw[1].dtd = 1;
+#endif
     ChocoboInitModels(g_ChocoboModelData, Savemap.memory_bank_3[7]);
     ChocoboInitTrackProps();
 }
