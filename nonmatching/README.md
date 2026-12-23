@@ -33,4 +33,6 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   The same holds for `riva_sphere.c` (riva), which needs `BattleModelAddPrimsMoved`, and `fist_update.c` (punch,
   shield), which needs `BattleSpawnFloatingIconAt`. `bolt.c` (thundg1) gives the original bytes too, but the
   sprite frames in its initialised descriptor have no reference from code to confirm them.
-  These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c` and `tornado.c`.
+  These do not match yet: `energy_muzzle.c` (energy, hadoho; one register), `breath_cloud_dark.c`, `tornado.c`,
+  `trail.c` (night, tifa, wep3, lgirl), `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
+  `night_soul.c`, `night_start.c` (night; order of three instructions) and `matra_missile.c` (matra).

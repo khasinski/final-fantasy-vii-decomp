@@ -13,6 +13,11 @@ extern CVECTOR g_BattleStageFarColor;
 extern s16 g_BattleDetachedCursor;
 extern SVECTOR g_BattleCameraTarget;
 
+#define SET_STAGE_FADE(level)                                                                                          \
+    do {                                                                                                               \
+        g_BattleStageFade = level;                                                                                     \
+    } while (0)
+
 s32 BattleEffectRegister(void (*callback)(void));
 s32 BattleDetachedRegister(void (*callback)(void));
 void BattleFixedPointRampInit(s32 frames);

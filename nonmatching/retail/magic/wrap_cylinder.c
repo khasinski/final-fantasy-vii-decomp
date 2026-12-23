@@ -1,0 +1,112 @@
+//! PSYQ=3.3 CC1=2.6.3
+
+#include "wrap_cylinder.h"
+
+#define WRAP_MIDDLE -555
+
+extern WrapEntry g_MagicWrapUpper[WRAP_FACES];
+extern WrapEntry g_MagicWrapLower[WRAP_FACES];
+
+// Stretches a texture once around a cylinder made of two rows of quads: sorts the
+// quads of each row by their angle and hands out the width of the texture in order.
+void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
+    WrapFace* face;
+    s32 count;
+    s32 upper;
+    s32 lower;
+    s32 n; // angle of a quad, then quads in a row
+    s32 x, y, z;
+    s32 i;
+    s32 j; // in the last loop, the edge the next quad starts from
+    s32 left, right;
+    s32 swap;
+    s32 rest;
+
+    work->forward.vx = 0;
+    work->forward.vy = 0;
+    work->forward.vz = -0x1000;
+    count = list->count;
+    face = list->faces;
+    for (i = 0, lower = 0, upper = 0; i < count; i++, face++) {
+        SVECTOR* v = (SVECTOR*)(vertices + face->v[0]);
+        x = v->vx;
+        y = v->vy;
+        z = v->vz;
+        v = (SVECTOR*)(vertices + face->v[1]);
+        x += v->vx;
+        y += v->vy;
+        z += v->vz;
+        v = (SVECTOR*)(vertices + face->v[2]);
+        x += v->vx;
+        y += v->vy;
+        z += v->vz;
+        v = (SVECTOR*)(vertices + face->v[3]);
+        x += v->vx;
+        y += v->vy;
+        z += v->vz;
+        face->u0 = face->u1 = face->u2 = face->u3 = 0;
+        x /= 4;
+        y /= 4;
+        z /= 4;
+        work->direction.vx = x;
+        work->direction.vy = 0;
+        work->direction.vz = z;
+        VectorNormal(&work->direction, &work->direction);
+        n = MagicGetRotationAxis(&work->forward, &work->direction, &work->axis);
+        if (work->axis.vy > 0) {
+            n = 0x1000 - n;
+        }
+        if (y < WRAP_MIDDLE) {
+            g_MagicWrapUpper[upper].angle = n;
+            g_MagicWrapUpper[upper].face = i;
+            g_MagicWrapUpper[upper].upper = 1;
+            upper++;
+        } else {
+            g_MagicWrapLower[lower].angle = n;
+            g_MagicWrapLower[lower].face = i;
+            g_MagicWrapLower[lower].upper = 0;
+            lower++;
+        }
+    }
+    n = count / 2;
+    for (i = 0; i < n - 1; i++) {
+        for (j = i + 1; j < n; j++) {
+            if (g_MagicWrapUpper[i].angle > g_MagicWrapUpper[j].angle) {
+                swap = ENTRY_WORD(g_MagicWrapUpper[i]);
+                ENTRY_WORD(g_MagicWrapUpper[i]) = ENTRY_WORD(g_MagicWrapUpper[j]);
+                ENTRY_WORD(g_MagicWrapUpper[j]) = swap;
+            }
+            if (g_MagicWrapLower[i].angle > g_MagicWrapLower[j].angle) {
+                swap = ENTRY_WORD(g_MagicWrapLower[i]);
+                ENTRY_WORD(g_MagicWrapLower[i]) = ENTRY_WORD(g_MagicWrapLower[j]);
+                ENTRY_WORD(g_MagicWrapLower[j]) = swap;
+            }
+        }
+    }
+    j = 255;
+    rest = 256 % n;
+    face = list->faces;
+    for (i = 0; i < n; i++) {
+        x = g_MagicWrapUpper[i].face;
+        y = g_MagicWrapLower[i].face;
+        if (i < n - rest) {
+            left = j - 256 / n;
+        } else {
+            left = j - 256 / n - 1;
+            if (left < 0) {
+                left = 0;
+            }
+        }
+        right = j;
+        j = left;
+        face[x].u0 = face[x].u2 = j;
+        face[x].u1 = face[x].u3 = right;
+        face[x].v0 = face[x].v1 = 0xC0;
+        face[x].v2 = face[x].v3 = 0x80;
+        face[y].u0 = face[y].u2 = right;
+        face[y].u1 = face[y].u3 = j;
+        face[y].v0 = face[y].v1 = 0xC0;
+        face[y].v2 = face[y].v3 = 0xFF;
+    }
+    return face;
+}

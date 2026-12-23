@@ -38,7 +38,7 @@ club1 card card_begin card_motion card_trigger dispatch geometry select
 club2 card card_begin card_motion dispatch geometry select
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
 cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_rock comet_shower comet_shower_start comet_spark dispatch
-conf geometry select variants_data
+conf geometry select variants_data confu confu_start
 cosmo burst_30 dispatch_data flip impact_battle_4000
 daichi dispatch_data flip_large
 daionpa dispatch flip pulse
@@ -69,7 +69,7 @@ esna dispatch flip_large
 faiga dispatch select
 faiga2 dispatch select
 flame flip_large
-flea dispatch select
+flea dispatch select flare_rays flare_sparks flare_spell
 freeze dispatch flip_8000 launch_0
 frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter
 fubuki dispatch flip impact_battle_1000
@@ -90,7 +90,7 @@ graviga2 comet_page dispatch
 gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000
 h_blow dispatch_data flip_large launch_0
-hades camera dispatch_data duration ease_zero geometry glow_quads script_hades
+hades camera dispatch_data duration ease_zero geometry glow_quads script_hades glow_model
 hado blast debris_long dispatch energy_beam energy_hado energy_whirl flip impact impact_battle_2800 launch targets view
 hadoho burst debris dispatch drift flare flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
 hakai dispatch flip
@@ -156,7 +156,7 @@ magend dispatch flip_8000 launch
 magikal dispatch select
 magma dispatch eruption_lava eruption_path_lava eruption_start_lava flip path
 magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
-matra dispatch geometry select_matra
+matra dispatch geometry select_matra matra_blast matra
 mdance dispatch_data select
 meikyo dispatch_data flip
 mgbeam dispatch flip
@@ -165,13 +165,13 @@ missile dispatch endpoints_9 flip impact
 mizu dispatch endpoints_8 flip
 mizufuki dispatch flip impact_exact
 mod dispatch_data flip launch
-mrain comet_burst_small dispatch_data geometry select
+mrain comet_burst_small dispatch_data geometry select wrap_ring wrap_pillar meteor meteor_rain
 mytyg dispatch select
 nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter
 nanntoka dispatch select
 napalm blast debris_rocket dispatch flip launch targets view
 netsu dispatch flip heat heat_orb heat_wave impact
-night card dispatch geometry glow_quads_night select
+night card dispatch geometry glow_quads_night select glow_model wrap_pillar night
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view
 northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite
@@ -209,13 +209,13 @@ saikyo dispatch flip impact_exact_3000
 sailess dispatch select
 satan camera_satan ease_zero geometry script_satan select
 scope flip targets view
-sdust dispatch_data select_sdust
+sdust dispatch_data select_sdust sandstorm
 seald dispatch select
 search flip impact_1800
 seed endpoints_8 flip
 seija dispatch_data flip_8000 sequence_seija
 sekika dispatch flip model_prims_plain model_prims_scatter pulse
-sflea dispatch select
+sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip
 shinra dispatch_data flip_8000
