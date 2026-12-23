@@ -1,8 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// dive 0x8e8: BYTE-EXACT in all versions, but only with a "do {} while (0)" that serves the place of one store.
-// The address of the first model and the offset of the target are two steps on one variable; that is settled.
-// Without the block "dive->target = target" comes after the offset (2 differences): the second scheduling pass prefers
-// the store, unless a loop note stands between it and the computation of the offset.
 #include "dive.h"
 
 #define HIT_COUNT 6
@@ -38,7 +34,8 @@ void MagicUpdateDives(void) {
         dive->hit = hit;
         dive->target = target;
         root = &g_BattleModels->rootTrans; // of the first model, the target is added below
-        // The block does not repeat: without it the compiler writes the target later than the original does.
+        // Runs once: the original stores the target of the dive before it computes the offset of the model, and without
+        // the block the compiler puts that store after it.
         do {
             root = (SVECTOR*)((u8*)root + target * sizeof(BattleModel));
             pos.vx = root->vx;

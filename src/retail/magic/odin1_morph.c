@@ -1,8 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// odin1 0x3dc0: BYTE-EXACT in all versions, but only with a dead store: "progress" is never read. The original computes
-// the sign of the dividend before "if (frame < 5)" and the rest of the division by 5 after it, so a second division of
-// frame << 12 stood before the test and was dropped, all but the sign that both share. What read its value is not known.
-// The local pointer to the scratchpad is needed too: it puts the load of the pause flag after the effect.
 #include "effect.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
@@ -67,8 +63,8 @@ void MagicUpdateMorph(void) {
         g_MagicShell.color = g_MagicCore.color = 0xC00;
         g_MagicCoreMatrix.t[0] += 5;
     } else if ((frame -= 20) < 15) {
-        // Not used any more: the attack computes the same level, with an easing, into g_MagicMorphLevel. The original
-        // still has a part of this division, which it shares with the one below.
+        // Never read, but the original still executes a part of this division, the sign of the dividend, before the test
+        // of the frame, and without the statement the compiler computes it after the test.
         progress = (frame << 12) / 15;
         if (frame < 5) {
             g_MagicShell.color = g_MagicCore.color = 0xC00 + ((((frame << 12) / 5) * -0xC00) >> 12);
