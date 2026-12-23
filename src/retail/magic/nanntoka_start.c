@@ -1,19 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[12];
-    s16 step;
-    s16 pad1E;
-} MagicSceneEffect;
-
-extern MagicSceneEffect g_BattleEffectSlots[];
 extern MagicSceneEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
-extern s32 g_MagicHitTargets;
-extern s32 g_MagicCloudsLeft;
 extern s32 g_MagicActive;
 
 void MagicSelectPage(void);
@@ -22,15 +11,15 @@ void MagicUpdateScene(void);
 void MagicBegin(void) {
     SVECTOR unused;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)].step = 0;
+    g_BattleEffectSlots[g_BattleEffectCursor].scene.startFrame = EFFECT_DONE;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)].scene.step = 0;
     BattleEffectRegister(MagicUpdateStars);
     MagicInitPieces();
     MagicClearStars();
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].scene;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBegin);
     g_MagicHitTargets = targets;

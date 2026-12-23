@@ -1,28 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#include "nanntoka.h"
 
 #define BAND_LINES 170
 #define BAND_WIDTH 320
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[14];
-} MagicBandEffect;
 
 typedef struct {
     u32 left; // with the clut
     u32 right; // with the page
 } MagicBandTexture;
 
-extern MagicBandEffect g_BattleEffectSlots[];
 extern MagicBandTexture g_MagicBandTextures[];
 
 // Covers the screen with lines of a picture, seven for every ten.
 void MagicDrawBand(void) {
-    MagicBandEffect* effect = CURRENT_EFFECT;
+    MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     POLY_FT4* prim = g_MagicPrimBuffer;
     u32 left;
     u32 right;
