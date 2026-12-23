@@ -22,5 +22,17 @@ void SnowDrawFade(u32 level, u_long* ot); // to white
 void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
 void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
 void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
+void SnowCalcRunScore(void);
+
+// The states of the main loop, in their order.
+void SnowMainFadeIn(void);
+void SnowMainTitle(void);
+void SnowMainRun(void);
+void SnowMainGoal(void);
+void SnowMainFinish(void);
+
+// The rider seen from the camera.
+extern SVECTOR g_SnowTitleView;
+extern SVECTOR g_SnowRunView;
 
 #endif

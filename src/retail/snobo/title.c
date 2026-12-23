@@ -10,10 +10,7 @@
 #endif
 #define SNOW_INTRO_FRAMES 256
 
-extern SVECTOR g_SnowTitleView;
-
 void SnowPullTrigger(s32 trigger);
-void SnowMainRun(void);
 
 // Moves the camera around the waiting rider until the run starts.
 void SnowMainTitle(void) {

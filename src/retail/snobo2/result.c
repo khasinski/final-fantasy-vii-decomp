@@ -18,7 +18,6 @@
 #define SNOW_FRAME_TIME 0x167
 #endif
 
-extern SnowTime g_SnowPreviousRunTime;
 extern u16 g_SnowSpeedDigits;
 
 SnowTime SnowTickTimer(SnowTime time, u16 step);

@@ -6,15 +6,10 @@
 #include <libgpu.h>
 
 extern s16 g_SnowCameraMode;
-extern SVECTOR g_SnowRunView;
 
 void SnowCheckGoal(void);
 void SnowStepRun(s32 move, s32 draw);
 
-void SnowMainTitle(void);
-void SnowMainRun(void);
-void SnowMainGoal(void);
-void SnowMainFinish(void);
 void SnowMainFadeOut(void);
 
 void SnowMainFadeIn(void) {

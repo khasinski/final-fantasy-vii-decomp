@@ -21,6 +21,7 @@ typedef union {
 } SnowTime;
 
 extern SnowTime g_SnowRunTime;
+extern SnowTime g_SnowPreviousRunTime;
 
 // The whole seconds of a time that was read as a word.
 #define SNOW_SECONDS(time)                                                                                             \

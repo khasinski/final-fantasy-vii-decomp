@@ -6,7 +6,6 @@
 s32 rand(void);
 void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
-void SnowPropIcicleWait(SnowProp* prop);
 void SnowPropBallWait(SnowProp* prop);
 void SnowPropBounce(SnowProp* prop);
 

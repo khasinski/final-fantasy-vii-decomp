@@ -8,6 +8,7 @@
 #include "../snobo/tmd.h"
 #include "finish.h"
 #include "ghost.h"
+#include "menu_ids.h"
 #include "records.h"
 
 #ifdef RETAIL_JP
@@ -39,7 +40,6 @@ enum {
 };
 
 extern RECT g_SnowScreens; // both frame buffers
-extern SVECTOR g_SnowRunView;
 extern s32 g_SnowGoalMusicOffset;
 extern s16 g_SnowPauseMenu;
 extern s16 g_SnowPauseChoice;
@@ -55,15 +55,10 @@ void SnowDrawTrialMenu(s16 choice);
 void SnowDrawGhostMenu(s16 choice);
 #endif
 void SnowDrawFinishBanner(s32 frame);
-void SnowCalcRunScore(void);
 void SnowFinishRunTime(void);
-void SnowMainFinish(void);
 
 void SnowMainInit(void);
-void SnowMainFadeIn(void);
-void SnowMainRun(void);
 void SnowUpdatePause(void);
-void SnowMainGoal(void);
 
 // Entry of the module: the snowboard game of the Gold Saucer.
 void MINI_Snobo2(void) {
@@ -295,28 +290,28 @@ void SnowUpdatePause(void) {
     }
     switch (g_SnowPauseMenu) {
     case SNOW_PAUSE_RUN:
-        menu = 1;
+        menu = SNOW_MENU_RUN;
         last = 2;
         break;
     case SNOW_PAUSE_TRIAL:
-        menu = 2;
+        menu = SNOW_MENU_TRIAL;
         last = 3;
         break;
     case SNOW_PAUSE_GHOST:
         if (g_SnowBestTimes[0].value > SNOW_THIRD_GHOST_TIME) {
-            menu = 3;
+            menu = SNOW_MENU_TWO_GHOSTS;
             last = 2;
         } else {
-            menu = 4;
+            menu = SNOW_MENU_THREE_GHOSTS;
             last = 3;
         }
         break;
     case SNOW_PAUSE_SURFACE:
-        menu = 5;
+        menu = SNOW_MENU_SURFACE;
         last = 1;
         break;
     case SNOW_PAUSE_OPTIONS:
-        menu = 6;
+        menu = SNOW_MENU_OPTIONS;
         last = 1;
         break;
     }

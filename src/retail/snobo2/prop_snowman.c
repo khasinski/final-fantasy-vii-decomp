@@ -6,8 +6,6 @@ void SnowSpawnAmbusher(SnowProp* prop);
 void SnowSpawnThrownRacer(SnowProp* prop);
 void SnowSpawnHiddenRacer(SnowProp* prop, s32 right);
 
-void SnowPropSnowman(SnowProp* prop);
-
 SnowPropInit g_SnowSnowmanInit = SNOW_PROP(0xBC, 0, 0, SNOW_DRAW_G3, 0x100, 0x80, 0x60,
                                            SNOW_HITS(0, 0, SNOW_HIT_STOP, SNOW_STATE_CRASH), SnowPropSnowman);
 

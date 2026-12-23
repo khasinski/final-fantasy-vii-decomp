@@ -10,9 +10,7 @@
 #include "../snobo2/records.h"
 #endif
 
-
 #ifdef SNOW_SECOND_COURSE
-extern SnowTime g_SnowPreviousRunTime;
 extern s16 g_SnowSpeedDigits;
 extern s16 g_SnowBalloonScore;
 #else

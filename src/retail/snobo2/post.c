@@ -4,7 +4,6 @@
 
 void SnowPostFallLeft(SnowProp* prop);
 void SnowPostFallRight(SnowProp* prop);
-void SnowPropIcicleWait(SnowProp* prop);
 void SnowPost(SnowProp* prop);
 
 SnowPropInit g_SnowPostInit = SNOW_PROP(0xF4, 0, 0, SNOW_DRAW_G3, 0x40, 0xC0, 0xA0,

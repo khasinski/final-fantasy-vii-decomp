@@ -2,8 +2,6 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
-void SnowPropMoogleIdle(SnowProp* prop);
-
 SnowPropInit g_SnowMoogleInit = SNOW_PROP(0, 0, 1, SNOW_DRAW_G3, 0x98, 0x200, 0x1C0,
                                           SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropMoogleIdle);
 

@@ -12,7 +12,6 @@ void SnowLeftSignFall(SnowProp* prop);
 void SnowRightSignFall(SnowProp* prop);
 void SnowLeftSign(SnowProp* prop);
 void SnowRightSign(SnowProp* prop);
-void SnowPropObstacle(SnowProp* prop);
 
 SnowPropInit g_SnowLeftSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
                                             SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowLeftSign);
