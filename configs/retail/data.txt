@@ -157,8 +157,7 @@ src/retail/magic_cho_kyu/cho_kyu_data.c 0x801D6EF0
 src/retail/magic_climb/climb_anims.c 0x801B4BFC
 src/retail/magic_climb/climb_data.c 0x801B66C0
 src/retail/magic_club1/club1_data.c 0x801CD69C
-src/retail/magic_club1/club1_tables.c 0x801CCF64
-src/retail/magic_club2/club2_anims.c 0x801D2BE0
+src/retail/magic_club2/club2_anims.c 0x801D2C3C
 src/retail/magic_club2/club2_data.c 0x801D8504
 src/retail/magic_comet/comet_data.c 0x801D3310
 src/retail/magic_cometeo/cometeo_data.c 0x801D40A4
@@ -181,12 +180,10 @@ src/retail/magic_dejon/dejon_anims.c 0x801C4EC4
 src/retail/magic_dejon/dejon_data.c 0x801C6BB0
 src/retail/magic_dethfo/dethfo_data.c 0x801B8004
 src/retail/magic_dethper/dethper_data.c 0x801B70AC
-src/retail/magic_dethper/dethper_tables.c 0x801B6004
 src/retail/magic_dia/dia_data.c 0x801D64D4
-src/retail/magic_dia1/dia1_anims.c 0x801C6BA4
+src/retail/magic_dia1/dia1_anims.c 0x801C6C00
 src/retail/magic_dia1/dia1_data.c 0x801C6F5C
 src/retail/magic_dia2/dia2_data.c 0x801CDC30
-src/retail/magic_dia2/dia2_tables.c 0x801CD230
 src/retail/magic_dise/dise_data.c 0x801B6020
 src/retail/magic_dive/dive_anims.c 0x801BA1E8
 src/retail/magic_dive/dive_data.c 0x801BCFA0
