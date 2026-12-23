@@ -56,7 +56,8 @@ void MagicSpawnSpikes(void) {
         BattleFixedPointRampInit(1);
     } else if (effect->frame == 26) {
         BattleFixedPointRampReconfigure(4);
-        child = &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawFallingIce)];
+        child =
+            &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawFallingIce)];
         child->pos = effect->pos;
         child->scale = (effect->scale << 12) / 1000;
         effect->startFrame = EFFECT_DONE;
