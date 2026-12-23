@@ -205,7 +205,7 @@ rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_
 rollfire dispatch flip_large rollfire rollfire_start
 s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_debris s_beam_sub_ray s_beam_tick
 s_guard dispatch_data flip_large follow s_guard s_guard_start
-saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start
+saikyo dispatch flip impact_exact_3000 saikyo saikyo_blast saikyo_start saikyo_wave
 sailess dispatch select sailess sailess_start
 satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_inside satan_init_queues satan_init_ribbons satan_mesh_ops satan_start satan_read_val satan_wait_flag satan_render_mesh
 scope flip targets view scaled_view scope
