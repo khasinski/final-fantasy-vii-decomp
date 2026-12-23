@@ -3,21 +3,8 @@
 
 #define CONDOR_MAP_DEPTH 0xFFF // behind everything
 
-// Left, 2 lines: the original masks the camera with -16 from a register (li v1,-16; and s4,a0,v1), this has
-// andi s4,a0,0xfff0. The condition below has no effect. It only stands for a block boundary of the original between
-// the line of top and the line of fineY, and is not known to be in the original. Without it the difference is 6 lines.
-// What the boundary explains: the second read of the camera, the empty slot after it, and the and in the slot of
-// the branch on bottom. One jump is enough when what it guards sets camY, because the compiler then forgets that camY
-// holds the camera. bottom, top or fineX as the condition gives the same code; camX or camY swaps two registers.
-// Why the mask is open: combine turns -16 into 0xfff0 when it knows the high bits of camY. It does not when
-// - camY has a second live set with unknown bits and a label stands before top too: 1096 bytes, but camY gets a1;
-// - the mask is a variable set before the boundary and top stands after it: 1096 bytes, but camY gets a1;
-// - a second use of -16 stands earlier in the same block, as in fineX = camX - (camX & ~0xF), but that use stays.
-// In the original camY (a0) and the mask (v1) look local to the first block, so top belongs before the boundary.
-// Tried without effect, with the boundary: every mix of u32, s32, u16, s16 for camY and top, mode and bottom from the
-// global or from camY, casts in the mask; camY as the column variable of any of the four loops; both arms of a
-// condition alike around each part of the start; a sign extended by hand as in CondorMapCoord for top, fineX, fineY.
-// Without it: / 16 * 16 and % 16, clamps of camY and bottom, small helpers, a volatile camera.
+// Exact with the marked condition. Certain: the original computes something with ~0xF there whose result is not used
+// (it keeps the mask in a register and reads the camera again). What it compares and sets is a guess.
 // The picture of the map is 0x140 by 0x200 and has a texture page for each 0x100 of it. The page
 // has 256 lines, of which the last ones are used for other things.
 s32 CondorDrawMap(u_long* ot) {
@@ -43,8 +30,8 @@ s32 CondorDrawMap(u_long* ot) {
     bottom = 0x100 - (camY & 0xF0);
     fineX = camX & 0xF;
     top = camY & ~0xF;
-    if (bottom) {
-        camY = bottom;
+    if ((g_CondorCamY & ~0xF) != top) {
+        camY = g_CondorCamY;
     }
     fineY = g_CondorDrawnCamY & 0xF;
     if (bottom >= 0xE0) {
