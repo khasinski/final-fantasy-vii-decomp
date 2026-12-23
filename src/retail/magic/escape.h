@@ -21,11 +21,11 @@ typedef struct EscapeTile {
 } EscapeTile;
 
 extern u8 g_BattleStageHideFlags;
-extern s32 g_EscapeBuffer;
-extern s32 g_EscapeWave;
-extern VECTOR g_EscapeScale;
-extern EscapeGridPt g_EscapeGrid[22][41];
-extern EscapeTile g_EscapeTiles[TILE_COUNT];
+extern s32 g_MagicEscapeBuffer;
+extern s32 g_MagicEscapeWave;
+extern VECTOR g_MagicEscapeScale;
+extern EscapeGridPt g_MagicEscapeGrid[22][41];
+extern EscapeTile g_MagicEscapeTiles[TILE_COUNT];
 
 void MagicEscapeCopyScreen(void);
 void MagicEscapeInit(void);

@@ -33,37 +33,38 @@ void MagicEscapeTick(void) {
 
     frame = effect->frame;
     if (frame < 30) {
-        g_EscapeWave += 24;
+        g_MagicEscapeWave += 24;
         for (i = 0; i < 22; i++) {
             for (x = 0; x < 41; x++) {
                 left = x * 8 - 160;
                 top = i * 8 - 120;
-                scale = ((rsin(g_EscapeGrid[i][x].distance * 100 - frame * 500) * g_EscapeWave) >> 12) + 0x1000;
-                scale += g_EscapeWave;
-                g_EscapeGrid[i][x].pos.vx = ((left * scale) >> 12) + 160;
-                g_EscapeGrid[i][x].pos.vy = ((top * scale) >> 12) + 120;
+                scale = rsin(g_MagicEscapeGrid[i][x].distance * 100 - frame * 500);
+                scale = ((scale * g_MagicEscapeWave) >> 12) + 0x1000;
+                scale += g_MagicEscapeWave;
+                g_MagicEscapeGrid[i][x].pos.vx = ((left * scale) >> 12) + 160;
+                g_MagicEscapeGrid[i][x].pos.vy = ((top * scale) >> 12) + 120;
             }
         }
         for (i = 0; i < TILE_COUNT; i++) {
-            *(DVECTOR*)&g_EscapeTiles[i].poly[g_EscapeBuffer].x0 = g_EscapeTiles[i].v[0]->pos;
-            *(DVECTOR*)&g_EscapeTiles[i].poly[g_EscapeBuffer].x1 = g_EscapeTiles[i].v[1]->pos;
-            *(DVECTOR*)&g_EscapeTiles[i].poly[g_EscapeBuffer].x2 = g_EscapeTiles[i].v[2]->pos;
-            *(DVECTOR*)&g_EscapeTiles[i].poly[g_EscapeBuffer].x3 = g_EscapeTiles[i].v[3]->pos;
+            *(DVECTOR*)&g_MagicEscapeTiles[i].poly[g_MagicEscapeBuffer].x0 = g_MagicEscapeTiles[i].v[0]->pos;
+            *(DVECTOR*)&g_MagicEscapeTiles[i].poly[g_MagicEscapeBuffer].x1 = g_MagicEscapeTiles[i].v[1]->pos;
+            *(DVECTOR*)&g_MagicEscapeTiles[i].poly[g_MagicEscapeBuffer].x2 = g_MagicEscapeTiles[i].v[2]->pos;
+            *(DVECTOR*)&g_MagicEscapeTiles[i].poly[g_MagicEscapeBuffer].x3 = g_MagicEscapeTiles[i].v[3]->pos;
         }
     } else if ((frame -= 30) < 30) {
         depth = ReadGeomScreen() * 4;
         for (i = 0; i < TILE_COUNT; i++) {
-            work->corners[0].vx = g_EscapeTiles[i].v[0]->pos.vx - 160;
-            work->corners[0].vy = g_EscapeTiles[i].v[0]->pos.vy - 120;
+            work->corners[0].vx = g_MagicEscapeTiles[i].v[0]->pos.vx - 160;
+            work->corners[0].vy = g_MagicEscapeTiles[i].v[0]->pos.vy - 120;
             work->corners[0].vz = 0;
-            work->corners[1].vx = g_EscapeTiles[i].v[1]->pos.vx - 160;
-            work->corners[1].vy = g_EscapeTiles[i].v[1]->pos.vy - 120;
+            work->corners[1].vx = g_MagicEscapeTiles[i].v[1]->pos.vx - 160;
+            work->corners[1].vy = g_MagicEscapeTiles[i].v[1]->pos.vy - 120;
             work->corners[1].vz = 0;
-            work->corners[2].vx = g_EscapeTiles[i].v[2]->pos.vx - 160;
-            work->corners[2].vy = g_EscapeTiles[i].v[2]->pos.vy - 120;
+            work->corners[2].vx = g_MagicEscapeTiles[i].v[2]->pos.vx - 160;
+            work->corners[2].vy = g_MagicEscapeTiles[i].v[2]->pos.vy - 120;
             work->corners[2].vz = 0;
-            work->corners[3].vx = g_EscapeTiles[i].v[3]->pos.vx - 160;
-            work->corners[3].vy = g_EscapeTiles[i].v[3]->pos.vy - 120;
+            work->corners[3].vx = g_MagicEscapeTiles[i].v[3]->pos.vx - 160;
+            work->corners[3].vy = g_MagicEscapeTiles[i].v[3]->pos.vy - 120;
             work->corners[3].vz = 0;
             work->middle.vx =
                 (work->corners[0].vx + work->corners[1].vx + work->corners[2].vx + work->corners[3].vx) >> 2;
@@ -77,26 +78,26 @@ void MagicEscapeTick(void) {
             work->corners[2].vy -= work->middle.vy;
             work->corners[3].vx -= work->middle.vx;
             work->corners[3].vy -= work->middle.vy;
-            g_EscapeTiles[i].pos.vx += g_EscapeTiles[i].vel.vx;
-            g_EscapeTiles[i].pos.vy += g_EscapeTiles[i].vel.vy;
-            g_EscapeTiles[i].pos.vz += g_EscapeTiles[i].vel.vz;
-            g_EscapeTiles[i].vel.vz -= g_EscapeTiles[i].vel.vz >> 4;
-            g_EscapeTiles[i].vel.vy += 4;
-            RotMatrixYXZ(&g_EscapeTiles[i].rot, matrix);
-            ScaleMatrix(matrix, &g_EscapeScale);
-            matrix->t[0] = work->middle.vx * 4 + g_EscapeTiles[i].pos.vx;
-            matrix->t[1] = work->middle.vy * 4 + g_EscapeTiles[i].pos.vy;
-            matrix->t[2] = depth + g_EscapeTiles[i].pos.vz;
+            g_MagicEscapeTiles[i].pos.vx += g_MagicEscapeTiles[i].vel.vx;
+            g_MagicEscapeTiles[i].pos.vy += g_MagicEscapeTiles[i].vel.vy;
+            g_MagicEscapeTiles[i].pos.vz += g_MagicEscapeTiles[i].vel.vz;
+            g_MagicEscapeTiles[i].vel.vz -= g_MagicEscapeTiles[i].vel.vz >> 4;
+            g_MagicEscapeTiles[i].vel.vy += 4;
+            RotMatrixYXZ(&g_MagicEscapeTiles[i].rot, matrix);
+            ScaleMatrix(matrix, &g_MagicEscapeScale);
+            matrix->t[0] = work->middle.vx * 4 + g_MagicEscapeTiles[i].pos.vx;
+            matrix->t[1] = work->middle.vy * 4 + g_MagicEscapeTiles[i].pos.vy;
+            matrix->t[2] = depth + g_MagicEscapeTiles[i].pos.vz;
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);
             RotTransPers4(&work->corners[0], &work->corners[1], &work->corners[2], &work->corners[3],
-                          (long*)&g_EscapeTiles[i].poly[g_EscapeBuffer].x0,
-                          (long*)&g_EscapeTiles[i].poly[g_EscapeBuffer].x1,
-                          (long*)&g_EscapeTiles[i].poly[g_EscapeBuffer].x2,
-                          (long*)&g_EscapeTiles[i].poly[g_EscapeBuffer].x3, &p, &flag);
-            g_EscapeTiles[i].rot.vx += g_EscapeTiles[i].rotVel.vx;
-            g_EscapeTiles[i].rot.vy += g_EscapeTiles[i].rotVel.vy;
-            g_EscapeTiles[i].rot.vz += g_EscapeTiles[i].rotVel.vz;
+                          (long*)&g_MagicEscapeTiles[i].poly[g_MagicEscapeBuffer].x0,
+                          (long*)&g_MagicEscapeTiles[i].poly[g_MagicEscapeBuffer].x1,
+                          (long*)&g_MagicEscapeTiles[i].poly[g_MagicEscapeBuffer].x2,
+                          (long*)&g_MagicEscapeTiles[i].poly[g_MagicEscapeBuffer].x3, &p, &flag);
+            g_MagicEscapeTiles[i].rot.vx += g_MagicEscapeTiles[i].rotVel.vx;
+            g_MagicEscapeTiles[i].rot.vy += g_MagicEscapeTiles[i].rotVel.vy;
+            g_MagicEscapeTiles[i].rot.vz += g_MagicEscapeTiles[i].rotVel.vz;
         }
     } else if ((frame -= 30) >= 5) {
         effect->state = EFFECT_DONE;
@@ -105,9 +106,9 @@ void MagicEscapeTick(void) {
         // Both parts above share the drawing, the last frames only wait.
         goto drawn;
     }
-    AddPrims(&g_cDb->ot[4101], &g_EscapeTiles[0].poly[g_EscapeBuffer],
-             &g_EscapeTiles[TILE_COUNT - 1].poly[g_EscapeBuffer]);
+    AddPrims(&g_cDb->ot[4101], &g_MagicEscapeTiles[0].poly[g_MagicEscapeBuffer],
+             &g_MagicEscapeTiles[TILE_COUNT - 1].poly[g_MagicEscapeBuffer]);
 drawn:
-    g_EscapeBuffer ^= 1;
+    g_MagicEscapeBuffer ^= 1;
     effect->frame++;
 }
