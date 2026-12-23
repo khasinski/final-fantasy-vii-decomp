@@ -1,9 +1,6 @@
 //! PSYQ=3.3
 #include "open_menu.h"
 
-s16 CondorFindNeighborNav(CondorUnit* unit);
-void CondorInitUnitMove(CondorUnit* unit);
-
 // The triangle if the place is in it, -1 if it is not.
 static inline s16 CondorCheckNav(s16 index, s16 x, s16 y) {
     s16 mapX;
@@ -25,7 +22,7 @@ static inline s16 CondorCheckNav(s16 index, s16 x, s16 y) {
     if (mapY > tri->maxY) {
         return -1;
     }
-    if ((s16)CondorPointInTri(tri, x, y) != 0) {
+    if (CondorPointInTri(tri, x, y) != 0) {
         return -1;
     }
     return index;
@@ -35,8 +32,8 @@ static inline void CondorStandOn(CondorUnit* unit) {
     CondorNavTri* tri;
 
     tri = &g_CondorNavTris[unit->navTri];
-    unit->lift = tri->centerX;
-    unit->pad64 = tri->centerY;
+    unit->angle.vx = tri->angleX;
+    unit->angle.vz = tri->angleZ;
     unit->view.vz = g_CondorCurZ;
 }
 
@@ -52,7 +49,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
                 unit->navTri = tri;
                 CondorStandOn(unit);
             } else {
-                CondorUpdateUnitMove(unit);
+                CondorGoAround(unit);
             }
         } else {
             CondorInitUnitMove(unit);
@@ -63,7 +60,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
                 CondorStandOn(unit);
                 unit->flags &= 0xDF;
             } else {
-                CondorUpdateUnitMove(unit);
+                CondorGoAround(unit);
             }
         }
     } else if (tri != unit->navTri) {
@@ -72,7 +69,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
             unit->navTri = tri;
             CondorStandOn(unit);
         } else {
-            CondorUpdateUnitMove(unit);
+            CondorGoAround(unit);
         }
     }
 
@@ -99,5 +96,38 @@ void CondorStepUnitMove(CondorUnit* unit) {
             }
             CondorOpenUnitMenu(4, 3, unit - g_CondorUnits);
         }
+    }
+}
+
+void CondorUpdateUnitMove(CondorUnit* unit) {
+    if ((u16)unit->vel.vx | (u16)unit->vel.vy) {
+        CondorApplyVelocity(unit);
+        CondorStepUnitMove(unit);
+    }
+}
+
+// Moves a unit by its velocity, in 1/256 of a pixel.
+void CondorApplyVelocity(CondorUnit* unit) {
+    u16 step;
+
+    step = unit->vel.vx + unit->fracX;
+    unit->fracX = step;
+    step >>= 8;
+    if (step != 0) {
+        if (step >= 0x80) {
+            step |= 0xFF00;
+        }
+        unit->pos.vx += step;
+        unit->view.vx += step;
+    }
+    step = unit->vel.vy + unit->fracY;
+    unit->fracY = step;
+    step >>= 8;
+    if (step != 0) {
+        if (step >= 0x80) {
+            step |= 0xFF00;
+        }
+        unit->pos.vy += step;
+        unit->view.vy += step;
     }
 }

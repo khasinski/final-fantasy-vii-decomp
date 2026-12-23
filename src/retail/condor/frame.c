@@ -1,0 +1,192 @@
+//! PSYQ=3.3
+#include "condor.h"
+
+// A frame of the battle, and how it ends.
+
+void CondorStopBattleSfx(void) {
+    CONDOR_STOP_CHANNEL(0x28);
+    CONDOR_STOP_CHANNEL(0x29);
+    CONDOR_STOP_CHANNEL(0x2A);
+    CONDOR_STOP_CHANNEL(0x2B);
+    g_CondorCurUnit = -1;
+    g_CondorPauseFlag = 1;
+    g_CondorIntroStep = 0;
+    g_CondorBannerY = -32;
+
+    CondorDarkenMap();
+}
+
+void CondorStartDefeat(void) {
+    u32 offset;
+    u32 offset2;
+    u8* file;
+
+    CondorStopBattleSfx();
+    g_CondorUploadIconId = 7;
+    if (g_CondorStageId == 6) {
+        file = (u8*)CONDOR_SOUNDS;
+        offset = *(u32*)(CONDOR_SOUNDS + 8);
+        if (offset & 3) {
+            offset &= ~3;
+            offset += 4;
+        }
+        g_CondorSoundCmd = 0x10;
+        g_CondorSoundParam1 = (s32)(file + offset);
+    } else {
+        offset2 = *(u32*)(CONDOR_SOUNDS + 16);
+        if (offset2 & 3) {
+            offset2 &= ~3;
+            offset2 += 4;
+        }
+        g_CondorSoundCmd = 0x10;
+        g_CondorSoundParam1 = CONDOR_SOUNDS + offset2;
+    }
+    AkaoExec();
+    g_CondorSubMode = 11;
+}
+
+void CondorSwapFrame(void) {
+    s16 iconId;
+
+    if (g_CondorUploadHpFlag != 0) {
+        g_CondorUploadRect.x = 0x3C0;
+        g_CondorUploadRect.y = 0xB0;
+        g_CondorUploadRect.w = 0x40;
+        g_CondorUploadHpFlag = 0;
+        g_CondorUploadRect.h = 8;
+        LoadImage(&g_CondorUploadRect, g_CondorHpBuf);
+    }
+
+    iconId = g_CondorUploadIconId;
+    if (iconId != -1) {
+        g_CondorUploadRect.x = 0x3C0;
+        g_CondorUploadRect.y = 0xE0;
+        g_CondorUploadRect.w = 0x40;
+        g_CondorUploadRect.h = 0x10;
+        if (iconId < 16) {
+            LoadImage(&g_CondorUploadRect, (u32*)(0x80190040 + (iconId << 11)));
+        } else {
+            LoadImage(&g_CondorUploadRect, (u32*)(0x801A0040 | ((iconId & 0xF) << 11)));
+        }
+        g_CondorUploadIconId = -1;
+    }
+
+    g_CondorVSync1 = VSync(1);
+    DrawSync(0);
+    g_CondorVSync0 = VSync(0);
+
+    PutDrawEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw : &g_CondorBuffers[1].draw);
+    PutDispEnv((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].disp : &g_CondorBuffers[1].disp);
+
+    if (g_CondorMode == 2 || g_CondorSubMode == 14) {
+        ClearImage((g_CondorFrameCount & 1) ? &g_CondorBuffers[0].draw.clip : &g_CondorBuffers[1].draw.clip, 0, 0, 0x30);
+    }
+
+    DrawOTag(g_CondorDrawBuf->ot + 0xFFF);
+    g_CondorFrameCount++;
+    g_CondorAnimTick++;
+    if (g_CondorMode != 0) {
+        CondorUpdateDebugTri();
+    }
+
+    if (g_CondorDrawBuf == &g_CondorBuffers[0]) {
+        g_CondorDrawBuf = &g_CondorBuffers[1];
+        g_CondorBufIdx = 1;
+    } else {
+        g_CondorDrawBuf = &g_CondorBuffers[0];
+        g_CondorBufIdx = 0;
+    }
+
+    ClearOTagR(g_CondorDrawBuf->ot, 0x1000);
+    CondorUpdateColorQueue();
+}
+
+void CondorUpdateFrame(void) {
+    s32 i;
+    CondorUnit* unit;
+
+    CondorSwapFrame();
+    switch (g_CondorSubMode) {
+    case 2:
+    case 3:
+    case 7:
+    case 8:
+    case 16:
+        break;
+    default:
+        if ((g_CondorPauseFlag | g_CondorSubMode) == 0 && g_CondorUiState < 2) {
+            g_CondorFrameTimer++;
+            if (g_CondorFrameTimer >= 3600) {
+                g_CondorFrameTimer = 0;
+                g_CondorMinuteTimer++;
+            }
+            CondorSpawnNextEnemy();
+            if (g_CondorSpawnPending != 0) {
+                g_CondorSpawnPending = 0;
+                if (g_CondorSubMode == 0 && g_CondorEndFlag == 0) {
+                    if (g_CondorAllyCount < 21) {
+                        g_CondorSoundCmd = 0x29;
+                        g_CondorSoundParam1 = 0x40;
+                        g_CondorSoundParam2 = 0;
+                        AkaoExec();
+                        if (CondorOpenRing() == 1) {
+                            CondorStartPhase(1);
+                            g_CondorPauseFlag = 0;
+                        }
+                    } else {
+                        CondorPlayMenuSound(3);
+                    }
+                }
+            }
+        }
+        if (g_CondorSubMode != 9 && g_CondorEndFlag == 0) {
+            if (g_CondorBattleState != 1) {
+                CondorUpdateAllUnits();
+                CondorUpdateProjectiles();
+            } else {
+                unit = g_CondorUnits;
+                for (i = 0; i < 40; i++, unit++) {
+                    if (unit->flags != 0) {
+                        CondorStepEffectAnim(unit);
+                    }
+                }
+            }
+        }
+        break;
+    }
+
+    if (g_CondorSubMode == 0) {
+        if (g_CondorEndFlag == 0 && g_CondorBattleState != 1) {
+            if (g_CondorEnemyCount == 0 && g_CondorOutcome == 0) {
+                g_CondorOutcome = 1;
+            }
+            if (g_CondorAllyCount == 0 && g_CondorOutcome == 0 && (u32)g_CondorFunds < 400) {
+                g_CondorOutcome = 2;
+            }
+        }
+        if (g_CondorSubMode == 0 && g_CondorEndFlag == 0) {
+            if (g_CondorOutcome == 1) {
+                u8* base;
+                u32 size;
+
+                CondorStopBattleSfx();
+                base = (u8*)0x80188000;
+                size = *(u32*)0x80188004;
+                g_CondorUploadIconId = 2;
+                if (size & 3) {
+                    size &= ~3;
+                    size += 4;
+                }
+                g_CondorSoundCmd = 0x10;
+                g_CondorSoundParam1 = (s32)(base + size);
+                AkaoExec();
+                g_CondorSubMode = 12;
+            }
+            if (g_CondorOutcome == 2) {
+                CondorStartDefeat();
+            }
+        }
+    }
+
+    CondorDrawScene();
+}

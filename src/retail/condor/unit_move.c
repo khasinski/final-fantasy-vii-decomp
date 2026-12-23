@@ -1,10 +1,26 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "line.h"
 
-void CondorUpdateShooterUnit(CondorUnit* unit);
-void CondorUpdateEnemyUnit(CondorUnit* unit);
-s16 CondorFindNeighborNav(CondorUnit* unit);
-s16 CondorSlideAlongEdge(CondorUnit* unit);
+// Sends a unit to its target, or an enemy back to its path.
+void CondorInitUnitMove(CondorUnit* unit) {
+    if (unit->type >= 16) {
+        if (unit->pathPos & 0xFF) {
+            unit->pathPos--;
+        }
+        CondorAdvancePath(unit);
+    } else {
+        unit->vel.vx = 0;
+        unit->vel.vy = 0;
+        unit->vel.vz = 0;
+        if (unit->targetX | unit->targetY) {
+            CondorStartLine(unit->pos.vx, unit->pos.vy, unit->targetX, unit->targetY);
+            unit->vel.vx = g_CondorLineStepX;
+            unit->vel.vy = g_CondorLineStepY;
+        }
+        unit->dir = CondorDirToAngle(&unit->vel);
+    }
+    unit->flags &= 0xF7;
+}
 
 static inline void CondorSavePlace(CondorUnit* unit) {
     g_CondorPrevFracX = unit->fracX;
@@ -47,10 +63,10 @@ void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
             CondorUpdateShooterUnit(unit);
             break;
         case 5:
-            CondorUpdateWaitingUnit(unit);
+            CondorUpdateRepairUnit(unit);
             break;
         case 6:
-            CondorUpdateThrowerUnit(unit);
+            CondorUpdateBomberUnit(unit);
             break;
         case 7:
             CondorUpdateEnemyUnit(unit);
@@ -102,7 +118,8 @@ s16 CondorTurnAside(CondorUnit* unit) {
     return 0;
 }
 
-void CondorUpdateUnitMove(CondorUnit* unit) {
+// Goes on past the triangle that the unit is in, or along the edge of the ground.
+void CondorGoAround(CondorUnit* unit) {
     CondorNavTri* tri;
     s16 next;
 
@@ -112,8 +129,8 @@ void CondorUpdateUnitMove(CondorUnit* unit) {
     if (next != -1) {
         unit->navTri = next;
         tri = &g_CondorNavTris[unit->navTri];
-        unit->lift = tri->centerX;
-        unit->pad64 = tri->centerY;
+        unit->angle.vx = tri->angleX;
+        unit->angle.vz = tri->angleZ;
         unit->view.vz = g_CondorCurZ;
         CondorRestorePlace(unit);
         CondorApplyVelocity(unit);

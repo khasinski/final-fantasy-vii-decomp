@@ -155,3 +155,32 @@ s16 CondorDuel(s32 index, s32 other) {
     }
     return 0;
 }
+
+// Goes on with the battle, and with the menu of the unit that had one.
+void CondorEndMeleeDuel(s32 index, s32 other) {
+    g_CondorSubMode = 0;
+    g_CondorPauseFlag = 0;
+    g_CondorUnits[index].duelStep = 0;
+    g_CondorUnits[other].duelStep = 0;
+
+    if (g_CondorDuelAbort == 0) {
+        g_CondorCurUnit = g_CondorFocusUnit;
+        if (g_CondorUnits[g_CondorFocusUnit].flags != 0 &&
+            g_CondorUnits[g_CondorFocusUnit].deadTimer == 0) {
+            g_CondorFlagC = 0;
+            if (CondorCanFight(&g_CondorUnits[g_CondorFocusUnit]) != 0) {
+                CondorRefreshUnitUi();
+            } else {
+                CondorStartPhase(1);
+            }
+        } else {
+            CondorStartPhase(1);
+        }
+    } else {
+        g_CondorUiState = 1;
+        g_CondorCurUnit = -1;
+        CondorStartPhase(1);
+    }
+
+    g_CondorDuelAbort = 0;
+}

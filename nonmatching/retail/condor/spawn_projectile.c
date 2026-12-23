@@ -2,8 +2,6 @@
 #include "condor.h"
 #include "line.h"
 
-void CondorStartProjectile(CondorUnit* owner, CondorUnit* unit);
-
 // Goes on in the script of the movement and shows the frame it names. Each step has
 // the frame and how long it stays; 0xFFFE starts again and 0xFFFF ends the script.
 static inline u16 CondorReadAnimStep(CondorUnit* unit, u8* data) {
