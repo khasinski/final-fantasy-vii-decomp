@@ -3,6 +3,7 @@
 
 #define CONDOR_MAP_DEPTH 0xFFF // behind everything
 
+// Left: the original reads the camera a second time and masks it with -16.
 // The picture of the map is 0x140 by 0x200 and has a texture page for each 0x100 of it. The page
 // has 256 lines, of which the last ones are used for other things.
 s32 CondorDrawMap(u_long* ot) {
@@ -27,7 +28,7 @@ s32 CondorDrawMap(u_long* ot) {
     mode = (camY >> 8) * 2;
     bottom = 0x100 - (camY & 0xF0);
     fineX = camX & 0xF;
-    top = camY & ~0xF;
+    top = (s16)(camY & ~0xF);
     fineY = g_CondorCamY & 0xF;
     if (bottom >= 0xE0) {
         bottom = 0xE0;

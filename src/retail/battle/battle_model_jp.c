@@ -11,21 +11,21 @@ typedef struct {
 
 void BattleLoadEffectModel(void) {
     EffectModelHeader* header = &g_BattleEffectModel->header;
-    s32* offsets;
+    EffectModelParts* parts;
     s32 i;
 
     if (g_BattleEffectOnlyAction == 0) {
         header->offsets[1] += (s32)g_BattleEffectModel;
-        offsets = (s32*)header->offsets[1];
+        parts = (EffectModelParts*)header->offsets[1];
         for (i = 0; i < 8; i++) {
-            offsets[i] += header->offsets[1];
+            parts->offsets[i] += header->offsets[1];
         }
         BattleUnitInitBonesAndMatrixes(EFFECT_MODEL_SLOT,
                                        g_BattleEffectModel->bytes + header->offsets[EFFECT_MODEL_SKELETON], 0);
         // offsets[1] is an address by now, so this reads the wrong place; later releases store 0
-        offsets = (s32*)(g_BattleEffectModel->bytes + header->offsets[1]);
-        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleX = ((EffectModelParts*)offsets)->shadowScaleX;
-        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleZ = ((EffectModelParts*)offsets)->shadowScaleZ;
+        parts = (EffectModelParts*)(g_BattleEffectModel->bytes + header->offsets[1]);
+        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleX = parts->shadowScaleX;
+        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleZ = parts->shadowScaleZ;
         g_BattleModels[EFFECT_MODEL_SLOT].deathType = 0;
         g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
         g_BattleActorStates[EFFECT_MODEL_SLOT].animSpeed = ANIM_SPEED_NORMAL;

@@ -4,43 +4,143 @@
 #include "effect.h"
 
 typedef struct {
-    u8 pad00[0x8];
+    u8 x;
+    u8 y;
+    u8 z;
+    u8 pad;
+} Vahamut2Spin; // angles in steps of 16 or 1
+
+// The slot of every part of the effect
+typedef struct {
+    s16 state; // -1 ends the part; also the shape, or the frame of the parent at the birth
     s16 frame;
-} Vahamut2SpriteDesc;
+    SVECTOR pos;
+    SVECTOR velocity; // the rotation of the light shafts
+    Vahamut2Spin spin;
+    s16 scale;
+    s16 fade;
+    s16 pad1C[2];
+} Vahamut2Effect;
+
+// The slot of a thin triangle of light
+typedef struct {
+    s16 state;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR rotation;
+    s16 pad14[2];
+    s16 length;
+    s16 turn;
+    s16 pad1C[2];
+} Vahamut2Ray;
 
 typedef struct {
-    u8 pad00[0x4];
-    CVECTOR color;
-} Vahamut2ColorSpriteDesc;
+    VECTOR scale;
+    MATRIX matrix;
+    DVECTOR xy;
+    s32 otz;
+    s32 depth;
+    s32 flag;
+    s32 offsetX;
+    s32 offsetY;
+} Vahamut2RayWork;
+
+// Where the faces of the broken ground are projected
+typedef struct {
+    SVECTOR corners[4];
+    SVECTOR middle;
+    s32 otz;
+    s32 opz;
+    s32 flag;
+} Vahamut2FaceWork;
+
+// How one face of the broken ground flies away
+typedef struct {
+    s16 delay;
+    s16 state;
+    SVECTOR pos;
+    SVECTOR velocity;
+    SVECTOR rotation;
+} Vahamut2GroundPiece;
 
 typedef struct {
-    u8 pad00[0x188];
-    SVECTOR verts[24];
-} Vahamut2RimModel;
+    SVECTOR rotation;
+    MATRIX matrix;
+} Vahamut2GroundWork;
 
 typedef struct {
-    u8 pad00[0x10];
-    MATRIX mat;
-} Vahamut2DomeWork;
+    SVECTOR rotation;
+    VECTOR scale;
+    MATRIX matrix;
+} Vahamut2ModelWork;
 
-extern Vahamut2SpriteDesc g_MagicSmokeDesc;
-extern u8 g_MagicSmokeMaxFrame;
-extern Vahamut2RimModel g_MagicRimModel;
-extern Vahamut2SpriteDesc g_MagicSparkDesc;
-extern u8 g_MagicSparkMaxFrame;
+typedef struct {
+    VECTOR scale;
+    MATRIX matrix;
+} Vahamut2ScaleWork;
+
+typedef struct {
+    MATRIX matrix;
+    VECTOR scale;
+    DVECTOR xy[3];
+    s32 depth;
+    s32 flag;
+} Vahamut2SkyWork;
+
+#define GROUND_FACES 434
+#define SELF (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
+
+// Loads the matrix of a turned model at a point of the world into the GTE.
+#define PLACE_MODEL(work, x, y, z, size)                                                                               \
+    (work)->matrix.t[0] = x;                                                                                           \
+    (work)->matrix.t[1] = y;                                                                                           \
+    (work)->matrix.t[2] = z;                                                                                           \
+    (work)->scale.vx = (work)->scale.vy = (work)->scale.vz = size;                                                     \
+    ScaleMatrix(&(work)->matrix, &(work)->scale);                                                                      \
+    CompMatrix(&g_MagicView, &(work)->matrix, &(work)->matrix);                                                        \
+    SetRotMatrix(&(work)->matrix);                                                                                     \
+    SetTransMatrix(&(work)->matrix)
+
+// Draws the triangle of a ray flat on the screen, from the projected position of the slot.
+#define ADD_RAY(work, ray, prim, innerColor, outerColor)                                                               \
+    SetRotMatrix(&g_MagicView);                                                                                        \
+    SetTransMatrix(&g_MagicView);                                                                                      \
+    (work)->otz = RotTransPers(&(ray)->pos, (int*)&(work)->xy, (int*)&(work)->depth, (int*)&(work)->flag);             \
+    RotMatrixYXZ(&(ray)->rotation, &(work)->matrix);                                                                   \
+    ReadGeomOffset(&(work)->offsetX, &(work)->offsetY);                                                                \
+    (work)->matrix.t[0] = (work)->xy.vx - (work)->offsetX;                                                             \
+    (work)->matrix.t[1] = (work)->xy.vy - (work)->offsetY;                                                             \
+    (work)->matrix.t[2] = ReadGeomScreen();                                                                            \
+    (work)->scale.vy = (work)->scale.vz = 0x1000;                                                                      \
+    ScaleMatrix(&(work)->matrix, &(work)->scale);                                                                      \
+    SetRotMatrix(&(work)->matrix);                                                                                     \
+    SetTransMatrix(&(work)->matrix);                                                                                   \
+    prim = MagicProjectTriG3();                                                                                        \
+    *(u32*)&(prim)->r0 = innerColor;                                                                                   \
+    *(u32*)&(prim)->r1 = *(u32*)&(prim)->r2 = outerColor
+
+extern Vahamut2Effect g_BattleEffectSlots[];
+extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
+
+extern s32 g_MagicGroundModel[];
+extern s32* g_MagicRockModels[3];
+extern SVECTOR g_MagicChargePos;
+extern MATRIX g_MagicBeamMatrix;
+extern MATRIX g_MagicPlace;
+extern s32 g_MagicTargets;
+
+extern Vahamut2ScaleWork* g_MagicDomeWork;
 extern MATRIX g_MagicDomeMat;
-extern Vahamut2DomeWork* g_MagicDomeWork;
 extern ModelRenderDesc g_MagicDomeModel;
 extern MATRIX g_MagicOverlayMat;
 extern ModelRenderDesc g_MagicOverlayModel;
-extern CVECTOR g_MagicOrbBaseColor;
-extern Vahamut2ColorSpriteDesc g_MagicOrbDesc;
-extern SVECTOR g_MagicChargePos;
-extern ModelRenderDesc g_MagicChargeModel;
-extern void* g_BattlePrim;
 
-MATRIX* MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
-void MagicUpdateDebris(void);
+MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
+s32 MagicEaseCamera(s32 progress, s32 strength);
+POLY_G3* MagicProjectTriG3(void);
+s32 MagicFallOffsetX(s32 height);
+void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* matrix);
 
 #endif

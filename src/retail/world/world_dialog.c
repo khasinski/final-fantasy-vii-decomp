@@ -1,0 +1,53 @@
+//! PSYQ=3.3 CC1=2.6.3 COMM=true
+// The windows of the world map are those of the field, with a single window and without the event debugger.
+#define WORLD_DIALOG
+#define NUM_WINDOWS 1
+#define NUM_WINDOW_PARAMS 4
+#define NUMBER_LENGTH 8
+#if !defined(RETAIL_JP) && !defined(RETAIL_JP_INT)
+#define NAME_LENGTH 9
+#endif
+
+#define FieldWindowResetAll WmDialog0ResetAndPointerInit
+#define FieldWindowReset WmDialogReset
+#define FieldWindowSetStateToClose WmDialogSetWindowToCloseIfPossible
+#define FieldDialogSetWindowStyleCbc WmDialogSetModeAndPermanency
+#define FieldWindowResetTextAll WmDialogsReset
+#define FieldDialogSetSize WmDialogSetPosAndSize
+#define FieldDialogMove WmDialogAddPos
+#define FieldDialogSetWindowHeight WmDialogSetHeight
+#define FieldDialogMessageUpdateStates WmDialogSetMessageToShow
+#define FieldDialogAskUpdateStates WmDialogSetAskToShow
+#define PlayWindowPointerClickSound WmDialogPlaySound
+#define FieldDialogWindowInit WmDialogInitWindow
+#define FieldDialogWindowGrowth WmDialogIncreaseWindow
+#define DialogScrollText WmDialogTextScrollByRow
+#define DialogScrollTextDuringOk WmDialogTextScrollDuringOk
+#define FieldDialogWindowInitNext WmDialogStartText
+#define FieldDialogWindowDecrease WmDialogDecreaseWindow
+#define FieldDialogGetVariableFromBank WorldDialogGetVariable
+#define ConvertDigitToString WmDialogAddDigitWithoutLeadingSpace
+#define ConvertNumToStrWithSpace WmDialogAddDigitWithLeadingSpace
+#define ConvertHexToString WmDialogAddHexDigitWithoutLeadingSpace
+#define FieldDialogCopyTextFromField WmDialogStringOutput
+#define CopyDialogToMapName WorldDialogStoreMapName
+#define SystemMessageSetCharName WmDialogCopyStringIntoCharName
+#define FieldDebugAddParseValueToPage2 WmDialogPrintParam
+#define FieldEventDebugError WmDialogPrintNoParam
+#define g_FieldText g_WorldDialogText
+#define g_WindowReplaceBank g_WorldDialogReplaceBank
+#define g_WindowReplaceBankAddr g_WorldDialogReplaceBankAddr
+#define g_WindowStringPtr g_WorldDialogStringPtr
+#define g_WindowTotalRowsHeight g_WorldDialogTotalRowsHeight
+#define g_WindowNameCopyCount g_WorldDialogNameCopyCount
+#define g_WindowReplaceParam g_WorldDialogReplaceParam
+#define g_WindowString g_WorldDialogString
+#define g_WindowExtraRows g_WorldDialogExtraRows
+#define g_WindowWaitTime g_WorldDialogWaitTime
+#define g_WindowTextBudget g_WorldDialogTextBudget
+#define g_WindowFastForwardLevel g_WorldDialogFastForwardLevel
+#define g_WindowBuffer g_WorldDialogBuffer
+#define g_WindowBufferPos g_WorldDialogBufferPos
+#define g_DialogDigitCharacters g_WorldDialogDigits
+
+#include "../../PREVIEWS/overlays/field/field_dialog.c"

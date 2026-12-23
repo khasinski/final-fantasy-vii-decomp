@@ -3,10 +3,11 @@
 
 #include "effect.h"
 
+#define TILE_COUNT 840
+
 typedef struct EscapeGridPt {
-    s16 x;
-    s16 y;
-    s32 dist;
+    DVECTOR pos;
+    s32 distance; // from the middle of the screen
     s32 pad;
 } EscapeGridPt;
 
@@ -20,6 +21,11 @@ typedef struct EscapeTile {
 } EscapeTile;
 
 extern u8 g_BattleStageHideFlags;
+extern s32 g_MagicEscapeBuffer;
+extern s32 g_MagicEscapeWave;
+extern VECTOR g_MagicEscapeScale;
+extern EscapeGridPt g_MagicEscapeGrid[22][41];
+extern EscapeTile g_MagicEscapeTiles[TILE_COUNT];
 
 void MagicEscapeCopyScreen(void);
 void MagicEscapeInit(void);

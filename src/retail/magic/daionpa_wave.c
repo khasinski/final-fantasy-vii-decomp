@@ -7,30 +7,43 @@ extern ModelRenderDesc g_MagicWave;
 extern s32 g_MagicOffsetX;
 extern s32 g_MagicOffsetY;
 
-// Rings that grow in the middle of the screen, wherever the camera looks.
+#ifdef RETAIL_JP
+#define WAVE_TILT 0x420
+#define WAVE_Y -400
+#else
+#define WAVE_TILT 0x400
+#define WAVE_Y 0
+#endif
+
+// Rings that grow in the middle of the screen, wherever the camera looks. The first release puts them higher instead
+// of moving the centre of the projection.
 void MagicDrawScreenWave(void) {
     MATRIX matrix;
     MATRIX unused;
     SVECTOR rotation;
     MagicSonicEffect* effect = CURRENT_EFFECT;
 
+#ifndef RETAIL_JP
     ReadGeomOffset(&g_MagicOffsetX, &g_MagicOffsetY);
     SetGeomOffset(160, 100);
+#endif
     g_MagicWaveScale.vy = effect->frame * 300 + 0x2000;
-    rotation.vx = 0x400;
+    rotation.vx = WAVE_TILT;
     rotation.vy = effect->frame << 5;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     ScaleMatrix(&matrix, &g_MagicWaveScale);
     matrix.t[0] = 0;
-    matrix.t[1] = 0;
+    matrix.t[1] = WAVE_Y;
     matrix.t[2] = 8000;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MagicWave.color = 0x1000 - g_MagicWaveLevel * 256;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+#ifndef RETAIL_JP
     SetGeomOffset(g_MagicOffsetX, g_MagicOffsetY);
+#endif
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
             g_MagicWaveLevel++;

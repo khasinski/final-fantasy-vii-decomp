@@ -9,23 +9,23 @@ void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColo
     ctx->center.vx = ctx->center.vy = ctx->center.vz = 0;
     gte_ldv0(&ctx->center);
     gte_rtps();
-    gte_stsxy(&ctx->centerSxy);
+    gte_stsxy(&ctx->u.fan.centerSxy);
     gte_stszotz(&ctx->otz);
 
     prim = g_MagicPrimBuffer;
     gte_ldv0(&g_MagicCircleVerts[0]);
     gte_rtps();
-    gte_stsxy(&ctx->curOuterSxy);
+    gte_stsxy(&ctx->u.fan.curOuterSxy);
 
     for (i = 1; i <= count; i++) {
-        ctx->prevOuterSxy = ctx->curOuterSxy;
+        ctx->u.fan.prevOuterSxy = ctx->u.fan.curOuterSxy;
         gte_ldv0(&g_MagicCircleVerts[i == count ? 0 : i]);
         gte_rtps();
-        gte_stsxy(&ctx->curOuterSxy);
+        gte_stsxy(&ctx->u.fan.curOuterSxy);
 
-        *(s32*)&prim->x0 = ctx->centerSxy;
-        *(s32*)&prim->x1 = ctx->curOuterSxy;
-        *(s32*)&prim->x2 = ctx->prevOuterSxy;
+        *(s32*)&prim->x0 = ctx->u.fan.centerSxy;
+        *(s32*)&prim->x1 = ctx->u.fan.curOuterSxy;
+        *(s32*)&prim->x2 = ctx->u.fan.prevOuterSxy;
         setlen(prim, 6);
         *(u32*)&prim->r0 = centerColor;
         *(u32*)&prim->r1 = *(u32*)&prim->r2 = edgeColor;
@@ -43,28 +43,28 @@ void MagicDrawRingQuad(TifaDrawCtx* ctx, s32 count, u32 outerColor, u32 innerCol
     prim = g_MagicPrimBuffer;
     gte_ldv0(&g_MagicOuterRing[0]);
     gte_rtps();
-    gte_stsxy(&ctx->curOuterSxy);
+    gte_stsxy(&ctx->u.fan.curOuterSxy);
 
     gte_ldv0(&g_MagicInnerRing[0]);
     gte_rtps();
-    gte_stsxy(&ctx->curInnerSxy);
+    gte_stsxy(&ctx->u.fan.curInnerSxy);
     gte_stszotz(&ctx->otz);
 
     for (i = 1; i <= count; i++) {
-        ctx->prevOuterSxy = ctx->curOuterSxy;
-        ctx->prevInnerSxy = ctx->curInnerSxy;
+        ctx->u.fan.prevOuterSxy = ctx->u.fan.curOuterSxy;
+        ctx->u.fan.prevInnerSxy = ctx->u.fan.curInnerSxy;
         gte_ldv0(&g_MagicOuterRing[i == count ? 0 : i]);
         gte_rtps();
-        gte_stsxy(&ctx->curOuterSxy);
+        gte_stsxy(&ctx->u.fan.curOuterSxy);
 
         gte_ldv0(&g_MagicInnerRing[i == count ? 0 : i]);
         gte_rtps();
-        gte_stsxy(&ctx->curInnerSxy);
+        gte_stsxy(&ctx->u.fan.curInnerSxy);
 
-        *(s32*)&prim->x0 = ctx->prevOuterSxy;
-        *(s32*)&prim->x1 = ctx->curOuterSxy;
-        *(s32*)&prim->x2 = ctx->prevInnerSxy;
-        *(s32*)&prim->x3 = ctx->curInnerSxy;
+        *(s32*)&prim->x0 = ctx->u.fan.prevOuterSxy;
+        *(s32*)&prim->x1 = ctx->u.fan.curOuterSxy;
+        *(s32*)&prim->x2 = ctx->u.fan.prevInnerSxy;
+        *(s32*)&prim->x3 = ctx->u.fan.curInnerSxy;
         setlen(prim, 8);
         *(u32*)&prim->r0 = *(u32*)&prim->r1 = outerColor;
         *(u32*)&prim->r2 = *(u32*)&prim->r3 = innerColor;

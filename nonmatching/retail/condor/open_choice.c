@@ -2,6 +2,7 @@
 #include "condor.h"
 #include "line.h"
 
+// Left: t4 and t5 for the two pointers of the loop.
 // Moves the units that were found apart, in rows of 7, until the player has chosen one.
 void CondorChooseUnit(void) {
     CondorChoice* choice;

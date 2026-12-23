@@ -6360,8 +6360,8 @@
       "addresses": {
         ".text": "0x800a12ec",
         "AkaoExec": "0x8002da28",
-        "SysCdromStartLoadLzs": "0x80033da8",
         "SystemCdromReadChain": "0x80034a8c",
+        "SystemLoadFileBySector": "0x80033da8",
         "g_AkaoCmd": "0x80099654",
         "g_SubSoundBuffer0": "0x800b365c",
         "g_SubSoundBuffer1": "0x800b565c",

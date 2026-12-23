@@ -103,7 +103,10 @@ typedef enum {
     SCRIPT_TOUCH_OFF,
 } FieldScriptSlot;
 
+#ifndef NUM_WINDOWS // the world map has its own copy with a single window
 #define NUM_WINDOWS 4
+#define NUM_WINDOW_PARAMS 8
+#endif
 
 // Codes of the field text.
 
@@ -318,8 +321,8 @@ extern s16 g_PosCursorY;
 extern s16 g_FieldMovieJustEnded;
 extern u8 g_DebugActorTraced[48];
 extern u8 g_PosCursorDisabled;
-extern u8 g_WindowReplaceBank[NUM_WINDOWS][8];
-extern u16 g_WindowReplaceBankAddr[NUM_WINDOWS][8];
+extern u8 g_WindowReplaceBank[NUM_WINDOWS][NUM_WINDOW_PARAMS];
+extern u16 g_WindowReplaceBankAddr[NUM_WINDOWS][NUM_WINDOW_PARAMS];
 
 extern char g_FieldDebugActorLabel[8];
 extern char g_FieldDebugWordLabel[8];
@@ -486,5 +489,20 @@ void FieldModelAddToRender(FieldModelPart* part);
 
 // field_model_scale.c
 void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force);
+
+#if defined(RETAIL_JP_INT) && !defined(WORLD_DIALOG)
+// The field of the International version was compiled without the event debugger
+#define NO_EVENT_DEBUGGER
+#define g_DebugLevel 0
+#define g_DebugActorFlags 0
+#define DebugUpdateActor(page, entity)
+#define DebugPrintOpcode(name, params)
+#define FieldDebugAddParseValueToPage2(text, value, digits)
+#define FieldDebugStringCopy(to, from)
+#define FieldDebugStringConcat(to, from)
+#define FieldDebugStringU16hex(value, to)
+#define FieldDebugPageSetColor(page, r, g, b)
+#define SetStrToDebugRow(page, row, text)
+#endif
 
 #endif
