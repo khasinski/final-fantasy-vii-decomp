@@ -91,7 +91,7 @@ void ChocoboUpdateRanking(void) {
     for (i = 0; i < NUM_CHOCOBO; i++) {
         ChocoboUpdateRacer(i);
     }
-    if (g_ChocoboModeFlags.unk0) {
+    if (g_ChocoboModeFlags.playerRacing) {
         ChocoboUpdateRacerAi(1);
     } else {
         ChocoboUpdateRacerAi(0);
