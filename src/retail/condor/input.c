@@ -102,6 +102,7 @@ void CondorChooseUnit(void) {
         CondorUpdateInput();
     }
 }
+
 // Opens the menu of commands for the current unit.
 inline s32 CondorRefreshUnitUi(void) {
     if (g_CondorBattleState == 1) {
