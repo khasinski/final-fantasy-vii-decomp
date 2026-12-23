@@ -1,0 +1,35 @@
+#ifndef RETAIL_MAGIC_RAKUSEKI_H
+#define RETAIL_MAGIC_RAKUSEKI_H
+
+#include "effect.h"
+
+// A boulder drops on the target, breaks in two and in two again.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 kind;
+    s16 angle;
+    s16 spin;
+    s16 target;
+    s16 pad1C[2];
+} MagicRockEffect;
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+
+extern MagicRockEffect g_BattleEffectSlots[];
+
+MATRIX* MagicSetView(SVECTOR* pos, SVECTOR* rotation, s16 scale);
+
+#define SET_MODEL_TRANSFORM(scale)                                                                                     \
+    RotMatrixYXZ(&rotation, &matrix);                                                                                  \
+    ScaleMatrix(&matrix, &scale);                                                                                      \
+    matrix.t[0] = effect->pos.vx;                                                                                      \
+    matrix.t[1] = effect->pos.vy;                                                                                      \
+    matrix.t[2] = effect->pos.vz;                                                                                      \
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
+    SetRotMatrix(&matrix);                                                                                             \
+    SetTransMatrix(&matrix);
+
+#endif

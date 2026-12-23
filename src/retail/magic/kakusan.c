@@ -1,0 +1,268 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "effect.h"
+
+// A scattered beam: twenty flickering rays and a flare at the muzzle, then sparks all over the
+// targets.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR angles;
+    s16 step; // through the ray's flicker
+    s16 kind;
+    s16 length;
+    s16 pad1A[3];
+} MagicBeamEffect;
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define BEAM_FRAMES 40
+#define FADE_START 33
+#define RAY_COUNT 20
+#define RAY_KINDS 2
+#define BEAM_END 50
+
+extern MagicBeamEffect g_BattleEffectSlots[];
+extern void* g_BattlePrim;
+extern s32 g_MagicWaveFrameCount;
+extern SpriteAnim g_MagicLongRay;
+extern SpriteAnim g_MagicShortRay;
+extern SpriteRenderDesc g_MagicGlow;
+extern s32 g_MagicGlowLevel;
+extern SpriteRenderDesc g_MagicRay;
+extern VECTOR g_MagicRayScale;
+extern s16* g_MagicRaySteps[RAY_KINDS];
+extern SpriteRenderDesc g_MagicFlare;
+extern ModelRenderDesc g_MagicMuzzle;
+extern s32* g_MagicMuzzleModels[4];
+extern s16 g_MagicMuzzleLevel;
+extern SVECTOR g_MagicMuzzleAngles;
+extern VECTOR g_MagicMuzzleScale;
+extern SpriteRenderDesc g_MagicWave;
+extern SVECTOR g_MagicWaveAngles;
+extern u_long g_MagicTexture[];
+extern s16 g_MagicTargets;
+extern SVECTOR g_MagicTargetPos;
+extern MATRIX g_MagicBeamMatrix;
+extern s16 g_MagicBeamLength;
+
+void MagicGetTargetCenter(s16 mask, SVECTOR* center);
+void BattleSpawnFloatingIconAtPart(s16 actor, s32 icon, s32 scale);
+
+void MagicDrawGlow(void) {
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    MATRIX transform;
+    MATRIX rotation;
+    long flag;
+    s16 i;
+
+    for (i = 0; i < 3; i++) {
+        transform.m[i][0] = transform.m[i][1] = transform.m[i][2] = 0;
+    }
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
+    RotTrans(&effect->pos, (VECTOR*)transform.t, &flag);
+    transform.m[0][0] = transform.m[1][1] = transform.m[2][2] = 0x2000;
+    MulMatrix(&transform, &g_BattleWorldView.m);
+    RotMatrixYXZ(&effect->angles, &rotation);
+    MulMatrix(&transform, &rotation);
+    SetRotMatrix(&transform);
+    SetTransMatrix(&transform);
+    g_MagicGlow.color.r = g_MagicGlow.color.g = g_MagicGlow.color.b = g_MagicGlowLevel << 4;
+    g_MagicGlow.frameIndex = effect->frame % 3;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (effect->frame >= FADE_START) {
+            g_MagicGlowLevel--;
+        }
+        if (++effect->frame == BEAM_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicDrawRay(void) {
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    VECTOR unused;
+    MATRIX matrix;
+    MATRIX unused2;
+    MATRIX view;
+    s16 level = 8;
+    s32 steps;
+
+    if (effect->frame >= 32) {
+        level = BEAM_FRAMES - effect->frame;
+    }
+    RotMatrix(&effect->angles, &matrix);
+    MulMatrix0(&g_MagicBeamMatrix, &matrix, &matrix);
+    g_MagicRayScale.vy = effect->length;
+    g_MagicRayScale.vx = g_MagicRayScale.vz = 0x3000;
+    ScaleMatrix(&matrix, &g_MagicRayScale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    g_MagicRay.frames = effect->kind == 0 ? &g_MagicLongRay : &g_MagicShortRay;
+    g_MagicRay.frameIndex = g_MagicRaySteps[effect->kind][effect->step];
+    g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = (u32)(level << 16) >> 12;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        steps = effect->kind == 0 ? 20 : 12;
+        if (++effect->step == steps) {
+            effect->step -= 4;
+        }
+        if (++effect->frame == BEAM_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicDrawMuzzle(void) {
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    MATRIX view;
+    MATRIX matrix;
+
+    RotMatrixYXZ(&g_MagicMuzzleAngles, &matrix);
+    ScaleMatrix(&matrix, &g_MagicMuzzleScale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    g_MagicMuzzle.color = g_MagicMuzzleLevel << 4;
+    g_MagicMuzzle.model = g_MagicMuzzleModels[(s16)(effect->frame % 4)];
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
+    g_MagicFlare.color.r = g_MagicFlare.color.g = g_MagicFlare.color.b = g_MagicMuzzleLevel << 4;
+    g_MagicFlare.frameIndex = effect->frame % 2;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlare, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (effect->frame >= FADE_START) {
+            g_MagicMuzzleLevel--;
+        }
+        if (++effect->frame == BEAM_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicDrawWave(void) {
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    MATRIX matrix;
+    MATRIX view;
+    VECTOR scale;
+
+    RotMatrix(&g_MagicWaveAngles, &matrix);
+    MulMatrix0(&g_MagicBeamMatrix, &matrix, &matrix);
+    scale.vx = (g_MagicBeamLength << 12) / 2000;
+    scale.vy = scale.vz = 0x4000;
+    ScaleMatrix(&matrix, &scale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    g_MagicWave.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicWave, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        if (++effect->frame == g_MagicWaveFrameCount) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+#define SPAWN_AT_MUZZLE(callback)                                                                                      \
+    child = &g_BattleEffectSlots[BattleEffectRegister(callback)];                                                      \
+    child->pos.vx = effect->pos.vx;                                                                                    \
+    child->pos.vy = effect->pos.vy;                                                                                    \
+    child->pos.vz = effect->pos.vz;
+
+void MagicUpdateBeam(void) {
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* child;
+    MATRIX matrix;
+    SVECTOR offset;
+    SVECTOR rotation;
+    s16 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        for (i = 0; i < RAY_COUNT; i++) {
+            SPAWN_AT_MUZZLE(MagicDrawRay);
+            child->length = g_MagicBeamLength * 0x1800 / 2000;
+            child->angles.vx = rand() % 400 - 200;
+            child->angles.vy = rand() % 400 + 824;
+            child->angles.vz = 0x400;
+            child->step = rand() % 8;
+            child->kind = i % RAY_KINDS;
+        }
+        SPAWN_AT_MUZZLE(MagicDrawWave);
+        SPAWN_AT_MUZZLE(MagicDrawMuzzle);
+        SPAWN_AT_MUZZLE(MagicDrawGlow);
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = 0;
+        child->pos.vz = effect->pos.vz;
+        child->angles.vx = 0x400;
+        child->angles.vy = ratan2(g_MagicTargetPos.vx - effect->pos.vx, g_MagicTargetPos.vz - effect->pos.vz);
+        child->angles.vz = 0;
+    }
+    if (effect->frame < BEAM_FRAMES) {
+        for (i = 0; i < 10; i++) {
+            if ((g_MagicTargets >> i) & 1) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
+                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                offset.vx = 0;
+                offset.vy = 0;
+                offset.vz = rand() % 400 + 400;
+                rotation.vx = rand() % 4096;
+                rotation.vy = rand() % 4096;
+                rotation.vz = 0;
+                RotMatrix(&rotation, &matrix);
+                ApplyMatrixSV(&matrix, &offset, &offset);
+                child->pos.vx += offset.vx;
+                child->pos.vy += offset.vy;
+                child->pos.vz += offset.vz;
+                child->kind = 1;
+            }
+        }
+    }
+    if (effect->frame == BEAM_FRAMES) {
+        for (i = 0; i < 10; i++) {
+            if ((g_MagicTargets >> i) & 1) {
+                BattleSpawnFloatingIconAtPart(i, 0x3A, 0x1000);
+                BattleQueueTargetImpact(i);
+            }
+        }
+        BattlePlaySoundAtActor(0x95, -1, 0x40);
+    }
+    if (++effect->frame == BEAM_END) {
+        BattleFixedPointRampUpdateInit(0, 20);
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    MagicBeamEffect* effect;
+    SVECTOR direction;
+
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    g_MagicTargets = targets;
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeam)];
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    MagicGetTargetCenter(targets, &g_MagicTargetPos);
+    direction.vx = g_MagicTargetPos.vx - effect->pos.vx;
+    direction.vy = g_MagicTargetPos.vy - effect->pos.vy;
+    direction.vz = g_MagicTargetPos.vz - effect->pos.vz;
+    BattleMatrixFromDirection(&direction, &g_MagicBeamMatrix);
+    g_MagicBeamLength =
+        SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy + direction.vz * direction.vz);
+    BattlePlaySoundAtActor(0x131, caster, 0);
+    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    BattleFixedPointRampUpdateInit(0xC00, 10);
+}
