@@ -17,6 +17,7 @@ typedef struct {
     s16 pad1E;
 } Bushin2Effect;
 
+#define TARGET_DISTANCE 1500 // of the caster, from the edge of the target
 #define DROP_COUNT 200
 
 // The drops have slots of their own.
