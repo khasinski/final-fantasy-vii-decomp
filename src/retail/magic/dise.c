@@ -337,7 +337,7 @@ void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
     s32 i;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].state = 0;
     for (i = 0; i < DICE_COUNT; i++) {
         g_MagicDicePos[i].pad = 1;

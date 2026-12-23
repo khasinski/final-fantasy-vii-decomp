@@ -50,8 +50,16 @@ typedef struct {
     s16 pad18[4];
 } MagicFreezeEffect;
 
-// Scratchpad work area
+typedef struct {
+    MATRIX matrix;
+    SVECTOR vector; // the angles, then the distance
+    VECTOR pos;
+    s32 flag;
+} MagicFlakeWork;
+
+// Scratchpad work areas
 #define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
+#define FLAKE_WORK ((MagicFlakeWork*)0x1F800000)
 
 extern MagicFreezeEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicCenter;
@@ -122,10 +130,10 @@ void MagicSpawnFlakes(void) {
     if (g_BattlePaused) {
         return;
     }
-    matrix = SCRATCH_MATRIX;
-    vector = (SVECTOR*)0x1F800020;
-    pos = (VECTOR*)0x1F800028;
-    flag = (s32*)0x1F800038;
+    matrix = &FLAKE_WORK->matrix;
+    vector = &FLAKE_WORK->vector;
+    pos = &FLAKE_WORK->pos;
+    flag = &FLAKE_WORK->flag;
     for (i = 0; i < FLAKES_PER_FRAME; i++) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlake)];
         child->startFrame = effect->frame;
