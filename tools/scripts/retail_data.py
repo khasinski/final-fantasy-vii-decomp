@@ -9,17 +9,23 @@ have to agree with the addresses of the code.
 """
 
 import hashlib
-import os
+import io
 import re
 import struct
 import subprocess
+from bisect import bisect_right
+from functools import lru_cache
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 from extract_assets import in_version, layout_of
 
+from retail import cross, named_addresses
+
 CONFIG = Path("configs/retail")
 SECTIONS = (".rodata", ".data", ".sdata")
+MIN_UNIQUE = 32  # bytes of a variable that decide between several places
+MIN_VALUES = 8  # bytes of a variable besides zeros that a search needs
 
 
 def listed(name, version=""):
@@ -38,68 +44,73 @@ def listed(name, version=""):
     return found
 
 
-def code_references(elf, section):
+def code_references(text, relocs, symbols, section):
     """Yield where the code uses a data section, and the offset. Jump tables have no symbol."""
-    text = elf.get_section_by_name(".text").data()
-    rel = elf.get_section_by_name(".rel.text")
-    sym = elf.get_section_by_name(".symtab")
     high = 0
-    for r in rel.iter_relocations() if rel else []:
-        symbol = sym.get_symbol(r["r_info_sym"])
+    for at, kind, index in relocs:
+        symbol = symbols[index]
         if symbol["st_shndx"] != section:
             continue
-        word = struct.unpack_from("<I", text, r["r_offset"])[0]
-        if r["r_info_type"] == 5:
+        word = struct.unpack_from("<I", text, at)[0]
+        if kind == 5:
             high = word << 16
-        elif r["r_info_type"] in (6, 7):  # R_MIPS_GPREL16 has no high half
+        elif kind in (6, 7):  # R_MIPS_GPREL16 has no high half
             low = ((word + 0x8000) & 0xFFFF) - 0x8000
-            upper = high if r["r_info_type"] == 6 else 0
+            upper = high if kind == 6 else 0
             named = symbol["st_info"]["bind"] != "STB_LOCAL"
             offset = ((upper + low) & 0xFFFFFFFF) + symbol["st_value"]
-            yield r["r_offset"], symbol["st_value"] if named else offset
+            yield at, symbol["st_value"] if named else offset
+
+
+@lru_cache(maxsize=8)
+def read_object(content):
+    """The data sections of an object file, see data_objects, and where the code uses them."""
+    elf = ELFFile(io.BytesIO(content))
+    symbols = list(elf.get_section_by_name(".symtab").iter_symbols())
+
+    def relocations(name):
+        rel = elf.get_section_by_name(".rel" + name)
+        return [(r["r_offset"], r["r_info_type"], r["r_info_sym"]) for r in rel.iter_relocations()] if rel else []
+
+    text = elf.get_section_by_name(".text").data()
+    code = relocations(".text")
+    sections = []
+    references = {}
+    for name in SECTIONS:
+        section = elf.get_section_by_name(name)
+        if not section or not section["sh_size"]:
+            continue
+        index = elf.get_section_index(name)
+        names = {
+            s.name: s["st_value"]
+            for s in symbols
+            if s["st_shndx"] == index and s.name and s["st_info"]["type"] != "STT_SECTION"
+        }
+        references[name] = list(code_references(text, code, symbols, index))
+        starts = {0, *names.values()}
+        starts |= {offset for _, offset in references[name] if offset < section["sh_size"] and not offset % 4}
+        relocs = []
+        for at, kind, number in relocations(name):
+            if kind != 2:
+                raise ValueError(f"unsupported data relocation {kind}")
+            symbol = symbols[number]
+            # Anything with a name may have moved on its own
+            if symbol["st_info"]["bind"] == "STB_LOCAL":
+                relocs.append((at, elf.get_section(symbol["st_shndx"]).name, symbol["st_value"]))
+            else:
+                relocs.append((at, symbol.name, 0))
+        sections.append((name, section.data(), relocs, names, sorted(starts)))
+    return sections, references
 
 
 def data_objects(obj):
-    """Yield every data section with its relocations and the offsets of its variables."""
-    with obj.open("rb") as f:
-        elf = ELFFile(f)
-        sym = elf.get_section_by_name(".symtab")
-        for name in SECTIONS:
-            section = elf.get_section_by_name(name)
-            if not section or not section["sh_size"]:
-                continue
-            index = elf.get_section_index(name)
-            names = {
-                s.name: s["st_value"]
-                for s in sym.iter_symbols()
-                if s["st_shndx"] == index
-                and s.name
-                and s["st_info"]["type"] != "STT_SECTION"
-            }
-            starts = {0, *names.values()}
-            starts |= {
-                offset
-                for _, offset in code_references(elf, index)
-                if offset < section["sh_size"] and not offset % 4
-            }
-            relocs = []
-            rel = elf.get_section_by_name(".rel" + name)
-            for r in rel.iter_relocations() if rel else []:
-                if r["r_info_type"] != 2:
-                    raise ValueError(f"unsupported data relocation {r['r_info_type']}")
-                symbol = sym.get_symbol(r["r_info_sym"])
-                # Anything with a name may have moved on its own
-                local = symbol["st_info"]["bind"] == "STB_LOCAL"
-                relocs.append(
-                    (
-                        r["r_offset"],
-                        elf.get_section(symbol["st_shndx"]).name
-                        if local
-                        else symbol.name,
-                        symbol["st_value"] if local else 0,
-                    )
-                )
-            yield name, section.data(), relocs, names, sorted(starts)
+    """Every data section with its relocations and the offsets of its variables."""
+    return read_object(obj.read_bytes())[0]
+
+
+def garbage(end):
+    """Bytes that Sony's assembler may have left undefined in front of an offset, to align what follows."""
+    return (3, 0, 1, 0)[end % 4]
 
 
 def infer_object(data, relocs, start, end, target, position):
@@ -126,9 +137,9 @@ def infer_object(data, relocs, start, end, target, position):
                 raise ValueError(f"inconsistent addresses for {name}")
             actual[here : here + 4] = wanted[here : here + 4]
     # Sony's assembler left garbage in the alignment after a variable. It is not counted.
-    for padding in range(4):
+    for padding in range(garbage(start + cut) + 1):
         size = len(wanted) - padding
-        if any(wanted[size:]):
+        if any(wanted[size:]) or (padding and not any(wanted[:size])):
             break
         if size > 0 and actual[:size] == wanted[:size]:
             return size, addresses
@@ -137,25 +148,25 @@ def infer_object(data, relocs, start, end, target, position):
 
 def unique_position(data, relocs, start, end, target, sections):
     """Offset of the only place with these contents. Pointers into placed sections count as contents."""
-    pieces = []
+    pieces = []  # known bytes, or None for a pointer that can lead anywhere
     last = start
-    if not any(data[start:end]):
-        return None  # zeros fit any unused place
     for off, name, value in sorted(relocs):
         if start <= off < end:
-            pointer = b"...."
+            pointer = None
             if name in sections:
                 addend = struct.unpack_from("<I", data, off)[0]
-                address = (sections[name] + addend + value) & 0xFFFFFFFF
-                pointer = re.escape(struct.pack("<I", address))
-            pieces += [re.escape(data[last:off]), pointer]
+                pointer = struct.pack("<I", (sections[name] + addend + value) & 0xFFFFFFFF)
+            pieces += [data[last:off], pointer]
             last = off + 4
-    if end - start - 4 * pieces.count(b"....") < 32:
+    pieces.append(data[last:end])
+    known = b"".join(piece for piece in pieces if piece is not None)
+    # Zeros fit any unused place
+    if len(known) < MIN_UNIQUE or len(known) - known.count(0) < MIN_VALUES:
         return None
-    pieces.append(re.escape(data[last:end]))
+    pattern = b"".join(b"...." if piece is None else re.escape(piece) for piece in pieces)
     found = [
         m.start()
-        for m in re.finditer(b"(?=" + b"".join(pieces) + b")", target, re.DOTALL)
+        for m in re.finditer(b"(?=" + pattern + b")", target, re.DOTALL)
         if m.start() % 4 == start % 4
     ]
     return found[0] if len(found) == 1 else None
@@ -167,11 +178,8 @@ def known_places(obj, unit, common):
     A variable has several if its functions belong to different releases of the file.
     """
     places = {}
-    with obj.open("rb") as f:
-        elf = ELFFile(f)
-        sections = {name: elf.get_section_index(name) for name in SECTIONS}
-        references = {n: list(code_references(elf, i)) for n, i in sections.items() if i}
-    for section, _, _, names, starts in data_objects(obj):
+    sections, references = read_object(obj.read_bytes())
+    for section, _, _, names, starts in sections:
         found = {
             offset: set(common[name])
             for name, offset in names.items()
@@ -182,7 +190,7 @@ def known_places(obj, unit, common):
                 continue
             base = int(group["addresses"][section], 16)
             spans = group.get("functions") or {"": (0, group["size"])}
-            for at, offset in references.get(section, ()):
+            for at, offset in references[section]:
                 if not any(a <= at < a + n for a, n in spans.values()):
                     continue
                 start = max((x for x in starts if x <= offset), default=0)
@@ -201,11 +209,65 @@ def candidates(found, start):
     return {place - x for x in near for place in found[x]}
 
 
-def find_data(obj, target, origin, unit, common, free, places, hint):
-    """Group the variables of an object by the placement of their section."""
+def check_definitions(names, start, address, own):
+    """The variables of a file have to lie where the code of the module, own, uses them."""
+    for name, offset in names.items():
+        if offset == start and own.get(name, address) != address:
+            raise ValueError(f"the code uses {name} at {own[name]:#x}, not at {address:#x}")
+
+
+def loose_pointers(obj, groups):
+    """Yield (section, address, offset) of the pointers into data of the same file that is not matched there.
+
+    Their bytes are equal, but nothing shows that they lead to the same contents."""
+    placed = {}
+    for group in groups:
+        for start, size in group["objects"]:
+            placed.setdefault((group["section"], group["address"]), []).append((start, start + size))
+    for ranges in placed.values():
+        ranges.sort()
+
+    def covers(place, offset):
+        """A pointer may also lead to the end of a variable."""
+        ranges = placed.get(place, [])
+        number = bisect_right(ranges, (offset, 1 << 32))
+        return number and offset <= ranges[number - 1][1]
+
+    for section, data, relocs, _, _ in data_objects(obj):
+        for group in groups:
+            if group["section"] != section:
+                continue
+            place = section, group["address"]
+            for off, name, value in relocs:
+                if name in SECTIONS and covers(place, off) and covers(place, off + 4):
+                    target = struct.unpack_from("<I", data, off)[0] + value
+                    address = group["address"] if name == section else group["symbols"].get(name)
+                    if not covers((name, address), target):
+                        yield *place, off
+
+
+def drop_loose(obj, groups):
+    """Leave out the variables with a pointer to something that is not matched, until none is left."""
+    while loose := set(loose_pointers(obj, groups)):
+        for group in groups:
+            for item in list(group["objects"]):
+                start, size = item
+                place = group["section"], group["address"]
+                if any(place == (s, a) and start <= off < start + size for s, a, off in loose):
+                    group["objects"].remove(item)
+        groups = [group for group in groups if group["objects"]]
+    return groups
+
+
+def find_data(obj, target, origin, unit, common, own, free, places, hint):
+    """Group the variables of an object by the placement of their section.
+
+    common has the addresses of the names that the code uses, own only those of the same module."""
     groups = []
+    pointers = {}  # addresses of the names in a variable, by section, address and offset
     unit_groups = unit.get("groups", [unit]) if unit else []
     text = {int(g["addresses"][".text"], 16) for g in unit_groups}
+    sure = known_places(obj, unit, {name: {int(value, 16)} for name, value in common.items()})
     for section, data, relocs, names, offsets in data_objects(obj):
         found = places[section]
         # Sections of this file that have a single place so far
@@ -217,22 +279,21 @@ def find_data(obj, target, origin, unit, common, free, places, hint):
         for start, end in zip(offsets, [*offsets[1:], len(data)]):
             small = section == ".sdata"
             bases = {hint} if hint and not small else candidates(found, start)
-            # A few bytes fit in many places, so several known ones prove nothing
+            # A few bytes fit in many places, so several known ones prove nothing. The other sections
+            # may have some for functions of different releases, but only one may fit.
             if small and len(bases) > 1:
                 continue
             if not bases:
-                position = unique_position(
-                    data, relocs, start, end, target, sections
-                )
+                position = unique_position(data, relocs, start, end, target, sections)
                 bases = set() if position is None else {origin + position - start}
+            fits = []
             for base in sorted(bases):
                 position = base + start - origin
                 try:
                     if base % 4:
                         raise ValueError("unaligned section")
-                    size, addresses = infer_object(
-                        data, relocs, start, end, target, position
-                    )
+                    check_definitions(names, start, base + start, own)
+                    size, addresses = infer_object(data, relocs, start, end, target, position)
                     for name, address in addresses.items():
                         if name == section and address != base:
                             raise ValueError("pointer into another copy of the section")
@@ -244,30 +305,63 @@ def find_data(obj, target, origin, unit, common, free, places, hint):
                         raise ValueError("overlapping data")
                 except ValueError:
                     continue
-                # One link has one address per name, but the functions may have moved apart
-                for at, known, objects in placed:
-                    if at == base and all(
-                        known.get(k, v) == v for k, v in addresses.items()
-                    ):
-                        break
-                else:
-                    known, objects = {}, []
-                    placed.append((base, known, objects))
-                known.update(addresses)
-                objects.append([start, size])
-                free.claim(position, position + size, obj)
-                break
+                fits.append((base, size, addresses))
+            if not fits or (len(fits) > 1 and end - start < MIN_UNIQUE):
+                continue
+            base, size, addresses = fits[0]
+            # One link has one address per name, but the functions may have moved apart
+            for at, known, objects in placed:
+                if at == base and all(known.get(k, v) == v for k, v in addresses.items()):
+                    break
+            else:
+                known, objects = {}, []
+                placed.append((base, known, objects))
+            known.update(addresses)
+            objects.append([start, size])
+            pointers[section, hex(base), start] = addresses
+            free.claim(base + start - origin, base + start - origin + size, obj)
         for base, known, objects in placed:
-            pointers = {k: hex(v) for k, v in sorted(known.items()) if k != section}
-            groups.append(
-                {
-                    "section": section,
-                    "address": hex(base),
-                    "objects": objects,
-                    "symbols": pointers,
-                }
-            )
+            # Zeros fit in many places. They need the code or other contents next to them.
+            if any(
+                any(data[start : start + size])
+                or pointers[section, hex(base), start]
+                or base + start in sure[section].get(start, ())
+                for start, size in objects
+            ):
+                symbols = {k: hex(v) for k, v in sorted(known.items()) if k != section}
+                groups.append({"section": section, "address": hex(base), "objects": objects, "symbols": symbols})
+    groups = drop_loose(obj, groups)
+    for group in groups:
+        used = {k for start, _ in group["objects"] for k in pointers[group["section"], group["address"], start]}
+        group["symbols"] = {k: v for k, v in group["symbols"].items() if k in used}
     return groups
+
+
+def check_variables(src, obj, group, origin, target, own):
+    """The source may have changed since the map was made. Its variables have to be compared as a whole."""
+    section = group["section"]
+    base = int(group["address"], 16)
+    found = {name: rest for name, *rest in data_objects(obj)}
+    if section not in found:
+        raise ValueError(f"{src}: has no {section}, but the map places variables in it. Run discover.")
+    data, relocs, names, starts = found[section]
+    ends = dict(zip(starts, [*starts[1:], len(data)]))
+    for start, size in group["objects"]:
+        end = ends.get(start, 0)
+        stop = start + size
+        cut = base + stop - origin >= len(target)  # the file ends before the zeros of its last variable
+        if (
+            stop > end
+            or (end - stop > garbage(end) and not cut)
+            or any(data[stop:end])
+            or any(stop < off + 4 <= end for off, *_ in relocs)
+        ):
+            place = f"{size} bytes at {start:#x} of {section}"
+            raise ValueError(f"{src}: the map has {place}, which are no variable there. Run discover.")
+        try:
+            check_definitions(names, start, base + start, own)
+        except ValueError as exc:
+            raise ValueError(f"{src}: {exc}") from exc
 
 
 def link_data(obj, group, output):
@@ -299,17 +393,14 @@ def link_data(obj, group, output):
     )
     with output.open("rb") as f:
         linked = ELFFile(f).get_section_by_name(section)
-        if linked["sh_addr"] != int(group["address"], 16):
-            raise ValueError(f"unexpected address of {section} in {obj}")
+        if linked is None or linked["sh_addr"] != int(group["address"], 16):
+            raise ValueError(f"{obj}: {section} is not at the address of the map")
         return linked.data()
 
 
-def cross():
-    """Prefix of the names of the binutils."""
-    return os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
-
-
 def assemble(src, version, folder):
+    if not src.is_file():
+        raise RuntimeError(f"{src} does not exist. If the map of {version} still names it, run discover.")
     output = folder / "assembly" / src.parent.name / (src.name + ".o")
     output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -347,10 +438,9 @@ def known_addresses(plan, results, modules, origins, module_for):
     for source, unit in plan["units"].items():
         if module_for(Path(source)) not in modules:
             continue
+        for name, value in named_addresses(unit):
+            values.setdefault(name, set()).add(value)
         for group in unit.get("groups", [unit]):
-            for name, value in group["addresses"].items():
-                if name[0] != ".":
-                    values.setdefault(name, set()).add(value)
             base = int(group["addresses"][".text"], 16)
             for name, (offset, _) in group.get("functions", {}).items():
                 values.setdefault(name, set()).add(hex(base + offset))
@@ -377,10 +467,9 @@ def contradictions(plan, results, modules, module_for):
     for module, effects in plan.get("effects", {}).items():
         units += [(module, src, unit) for src, unit in effects.items()]
     for module, src, unit in units:
-        for group in unit.get("groups", [unit]):
-            for name, value in group["addresses"].items():
-                if name[0] != "." and name != "_gp":
-                    used.setdefault((module, name), {}).setdefault(value, src)
+        for name, value in named_addresses(unit):
+            if name != "_gp":
+                used.setdefault((module, name), {}).setdefault(value, src)
     lines = []
     for (module, name), places in sorted(used.items()):
         homes = defined.get(name, {})
@@ -402,7 +491,7 @@ def contradictions(plan, results, modules, module_for):
 
 def match_assembly(version, manifest, plan, discover, folder, ranges):
     """Relink handwritten modules. Functions already matched as C are not counted."""
-    from retail_match import infer_whole, link, object_code
+    from retail_match import check_jump_tables, infer_whole, jump_tables, link, object_code
 
     saved = plan.setdefault("assembly", {})
     rows = []
@@ -414,11 +503,13 @@ def match_assembly(version, manifest, plan, discover, folder, ranges):
         target = Path(info["path"]).read_bytes()
         obj = assemble(src, version, folder)
         text, relocs, functions = object_code(obj)
+        tables = jump_tables(obj), [(0, len(text))]
         if discover:
             try:
                 entry = infer_whole(
                     text, relocs, target, info["origin"], manifest["gp"]
                 )
+                check_jump_tables(*tables, entry["addresses"], target, info["origin"])
             except ValueError as exc:
                 print(f"{src}: {exc}")
                 continue
@@ -430,6 +521,7 @@ def match_assembly(version, manifest, plan, discover, folder, ranges):
             or link(obj, entry) != target[start : start + len(text)]
         ):
             raise ValueError(f"{src}: linked assembly differs at {start:#x}")
+        check_jump_tables(*tables, entry["addresses"], target, info["origin"])
         for name, (offset, size) in sorted(functions.items(), key=lambda f: f[1]):
             if ranges[module].free(start + offset, start + offset + size):
                 ranges[module].claim(start + offset, start + offset + size, name)
@@ -512,12 +604,34 @@ def asset_spans(obj, sizes):
     }
 
 
+# Either the file or a macro that makes its path from the name of the variable
+INCLUDED = re.compile(r'^[ \t]*#[ \t]*include[ \t]+(?:"\w+/(\w+)\.inc"|\w+\((\w+)\))', re.MULTILINE)
+DEFINED = re.compile(r"(\w+)\s*(?:\[[^\]]*\]\s*)*=")
+
+
 def check_asset_names(src, inputs, spans):
-    """Extracted content under another name than its variable's would be counted as written data."""
+    """Extracted content in another variable than the one of its name would be counted as written data."""
     known = {name for found in spans.values() for *_, name in found}
-    for path in map(Path, inputs):
-        if path.parts[0] == "assets" and path.suffix == ".inc" and plain(path.stem) not in known:
+    paths = [Path(path) for path in inputs]
+    assets = [p for p in paths if p.parts[0] == "assets" and p.suffix == ".inc"]
+    for path in assets:
+        if plain(path.stem) not in known:
             raise ValueError(f"{src}: {path} belongs to no variable of its name, so it cannot be counted apart")
+    extracted = {path.stem for path in assets}
+    for path in paths if assets else ():
+        if path.parts[0] == "assets":
+            continue
+        text = path.read_text()
+        end = 0
+        for match in INCLUDED.finditer(text):
+            name = match[1] or match[2]
+            if name in extracted:
+                owner = DEFINED.findall(text, end, match.start())
+                if owner and plain(owner[-1]) != plain(name):
+                    raise ValueError(f"{path}: the content of {name} is in the variable {owner[-1]}, not in the one of its name")
+                if not owner:
+                    raise ValueError(f"{path}: the content of {name} is not alone in the variable of its name")
+            end = match.end()
 
 
 def module_assets(version, module, info, target, plan):
@@ -541,7 +655,7 @@ def module_assets(version, module, info, target, plan):
 
 
 def match_data(version, manifest, plan, discover, folder, ranges, common):
-    from retail_match import compile_unit, missing_assets, module_for, object_inputs
+    from retail_match import compile_unit, map_symbols, missing_assets, module_for, object_inputs
 
     saved = plan.setdefault("data", {})
     modules = manifest["modules"]
@@ -564,6 +678,7 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
         info = modules[module]
         target = Path(info["path"]).read_bytes()
         assets[module] = module_assets(version, module, info, target, plan)
+    own_names = {module: map_symbols(plan, module) for module in assets}
     if discover:
         # A table that differs still tells its place to the source which has the right one
         known = {
@@ -606,6 +721,7 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
                 origin,
                 unit,
                 common[module],
+                own_names[module],
                 Ranges(free.taken, free.size),
                 known_places(obj, unit, names[module]),
                 sources[src],
@@ -613,7 +729,10 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
             if not groups:
                 continue
             saved[str(src)] = groups
+        for section, _, offset in loose_pointers(obj, saved[str(src)]):
+            raise ValueError(f"{src}: the pointer at {offset:#x} of {section} leads to data that is not matched")
         for number, group in enumerate(saved[str(src)]):
+            check_variables(src, obj, group, origin, target, own_names[module])
             output = folder / "data" / module / f"{obj.stem}.{number}.elf"
             linked = link_data(obj, group, output)
             for name, value in group["symbols"].items():
@@ -622,10 +741,11 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
                 address = int(value, 16)
                 if places.get(plain(name), address) != address:
                     raise ValueError(f"{src}: {name} was extracted from another place")
-                if int(common[module].get(name, value), 16) != address or not agrees(
-                    symbols.setdefault(name, {}), module, address, modules
-                ):
-                    raise ValueError(f"{src}: {name} disagrees with other files")
+                known = symbols.setdefault(name, {})
+                if int(common[module].get(name, value), 16) != address or not agrees(known, module, address, modules):
+                    others = [common[module].get(name), *(f"{at:#x} in {m}" for m, at in known.items())]
+                    others = ", ".join(at for at in others if at and at != value)
+                    raise ValueError(f"{src}: {name} is at {value}, in other files at {others}")
             base = int(group["address"], 16) - origin
             extracted = spans.get(group["section"], [])
             for offset, size in group["objects"]:
@@ -699,7 +819,7 @@ def extra_modules(plan, manifest, discover):
 
 
 def match_extra(version, manifest, plan, discover, folder, occupied, results):
-    from retail_match import module_for
+    from retail_match import map_symbols, module_for
 
     modules = extra_modules(plan, manifest, discover)
     ranges = {
@@ -712,6 +832,8 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
         return known_addresses(plan, results, names, origins, module_for)
 
     common = {m: names_for(m, listed_modules, find) for m in listed_modules}
+    for module in common.keys() & plan.get("effects", {}).keys():  # their code is apart from the units
+        common[module].update((name, hex(at)) for name, at in map_symbols(plan, module).items())
     report = {
         "assembly": match_assembly(version, manifest, plan, discover, folder, ranges)
     }
@@ -738,6 +860,9 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
         ]
         for at, size in gaps:
             free.claim(at, at + size, "alignment")
+        # The source may have too short a variable instead, or a zero where the disc has a value
+        if odd := [f"{at:#x}" for at, size in gaps if any(target[at : at + size])]:
+            print(f"{version}: {module} has garbage behind variables, check that they end there: {', '.join(odd)}")
         covered = sum(min(b, free.size) - a for a, b in free.taken)
         print(
             f"{version}: {module} has {sum(size for _, size in gaps)} bytes of alignment"

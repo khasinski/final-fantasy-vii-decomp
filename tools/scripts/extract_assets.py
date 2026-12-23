@@ -83,6 +83,24 @@ FACES = ((16, 3), (20, 4), (20, 3), (24, 4))
 COLOURED_FACES = ((20, 3), (24, 4))
 
 
+def skip_faces(data, at, vertices, lists):
+    """The end of the lists of faces that begin at an offset, or None if they do not fit the vertices."""
+    for number, (size, corners) in enumerate(lists):
+        # The other half of the word is the texture page of the whole model
+        paged = number == 0 or lists is COLOURED_FACES
+        if at + 4 > len(data):
+            return None
+        (count,) = struct.unpack_from("<H" if paged else "<I", data, at)
+        at += 4
+        if count > 4000 or at + count * size > len(data):
+            return None
+        for face in range(at, at + count * size, size):
+            if any(v >= vertices or v % 8 for v in struct.unpack_from(f"<{corners}H", data, face)):
+                return None
+        at += count * size
+    return at
+
+
 def model_size(data, offset):
     """A model as BattleModelAddPrims draws it: the size of the vertices, the vertices, four lists of faces."""
     (vertices,) = struct.unpack_from("<I", data, offset)
@@ -90,25 +108,14 @@ def model_size(data, offset):
     if vertices % 8 or not 24 <= vertices <= 0x8000:
         raise ValueError(f"no model at {offset:#x}")
     for lists in (FACES, COLOURED_FACES):
-        end = start
-        for number, (size, corners) in enumerate(lists):
-            # The other half of the word is the texture page of the whole model
-            paged = number == 0 or lists is COLOURED_FACES
-            (count,) = struct.unpack_from("<H" if paged else "<I", data, end)
-            end += 4
-            if count > 4000 or end + count * size > len(data):
-                break
-            faces = range(end, end + count * size, size)
-            used = [v for f in faces for v in struct.unpack_from(f"<{corners}H", data, f)]
-            if any(v >= vertices or v % 8 for v in used):
-                break
-            end += count * size
-        else:
-            if lists is FACES and end > start + 16:
-                return end - offset
-            code = data[start + 15 : start + 16]  # GP0 code in the colour of the first face
-            if lists is COLOURED_FACES and code and code[0] & 0xFC == 0x24 and data[end : end + 8] == bytes(8):
-                return end + 8 - offset
+        end = skip_faces(data, start, vertices, lists)
+        if end is None:
+            continue
+        if lists is FACES and end > start + 16:
+            return end - offset
+        code = data[start + 15 : start + 16]  # GP0 code in the colour of the first face
+        if lists is COLOURED_FACES and code and code[0] & 0xFC == 0x24 and data[end : end + 8] == bytes(8):
+            return end + 8 - offset
     raise ValueError(f"no model at {offset:#x}")
 
 
@@ -190,7 +197,7 @@ def write_assets(rows, data, base, out, header=0):
         element = layout_of(type_)
         offset = int(address, 16) - base + header
         end = offset + int(count) * struct.calcsize(element)
-        if end > len(data):
+        if offset < header or end > len(data):
             raise ValueError(f"{name}: outside the module")
         sizes = [struct.calcsize(scalar) for scalar in element[1:]]
         text = [
