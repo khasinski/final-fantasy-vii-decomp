@@ -5,7 +5,6 @@
 
 #define HAND_BONE 10
 #define CLAW_HEIGHT -380
-#define SHORT_TRAIL_LENGTH 16
 #define CLAW_WORK ((MagicClawWork*)0x1F800000)
 
 typedef struct {

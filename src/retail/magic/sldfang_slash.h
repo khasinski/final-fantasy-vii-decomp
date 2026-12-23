@@ -5,6 +5,7 @@
 
 #define TRAILS 6
 #define TRAIL_LENGTH 24
+#define SHORT_TRAIL_LENGTH 16
 
 typedef struct {
     s16 startFrame;
