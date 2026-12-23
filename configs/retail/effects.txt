@@ -28,7 +28,7 @@ brizag dispatch select brizag_falling brizag_falling_faces brizag_rotate brizag_
 brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_line brizag2_glint brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake
 bushin2 dispatch_data flip_table scene_matrix bushin2_drops bushin2_impact bushin2_rings bushin2_slashes bushin2_impacts bushin2_sparks bushin2_pillars bushin2_pool
 carel dispatch flip_large carel carel_start
-catastro camera dispatch_data duration ease_signed model_prims script catastro_splash catastro_flash catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_flare catastro_caster catastro_start
+catastro camera dispatch_data duration ease_signed model_prims script catastro_splash catastro_flash catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_flare catastro_caster catastro_start catastro_shake catastro_render_target catastro_line
 cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact chi chi_start
 chikasui dispatch eruption eruption_path eruption_start flip path
@@ -64,7 +64,7 @@ elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
 energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy_burst hado_flash
 erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
-escape dispatch
+escape dispatch escape_copy escape_start
 esna dispatch flip_large esna esna_start
 faiga dispatch select faiga
 faiga2 dispatch select model_cue firaga2
@@ -147,7 +147,7 @@ lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu lamu_storm
 lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_burst lasboss_wave lasboss_start lasboss_reset
 lasboss2 dispatch flip lasboss2 lasboss2_star
 laser dispatch flip_large launch_1 laser
-laser2 dispatch flip impact
+laser2 dispatch flip impact laser2_alloc laser2_beam laser2_start
 lgirl select lgirl_entry lgirl lgirl_start
 lunatic card dispatch_data select lunatic
 lv4jibak dispatch geometry select lv4jibak lv4jibak_arc lv4jibak_spikes
@@ -243,7 +243,7 @@ thunder2 debris_short dispatch path_9 sequence_geki shockwave tail thunder2_spik
 thundg1 bolt_ground bolt_ring bolt_rock bolt_spark bolt_start bolt_update dispatch flip_last pair_position
 thundg2 bolt_shower dispatch
 tifa dispatch_data geometry variants_combo world_line tifa_extent tifa_blast tifa_flash tifa_glint tifa_poly_g3 tifa_poly_ft tifa_project_tri tifa_transform tifa_fan tifa_circle tifa_hit_fx tifa_shockwave tifa_rings tifa_meteor_rock tifa_waterkick tifa_dolphin tifa_debris tifa_finalheaven tifa_queue_vram tifa_init
-timedmg dispatch
+timedmg dispatch timedmg_project timedmg_grid timedmg_clock timedmg_start
 titan camera dispatch_data duration ease script titan_spark model_prims_plain_o titan_shards titan_pieces titan_dust titan_rock titan_burst titan_sparks titan_shake titan_attack titan_start titan_aim_pieces titan_page titan_sequence
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
 toboe dispatch flip pulse onpa_ring toboe_waves

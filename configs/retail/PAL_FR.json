@@ -18794,6 +18794,34 @@
           "g_MagicWeaponEnd": "0x801c8714",
           "g_MagicWeaponMatrix": "0x801c8720"
         }
+      },
+      "catastro_shake": {
+        "size": 124,
+        "addresses": {
+          ".text": "0x801b1d00"
+        }
+      },
+      "catastro_render_target": {
+        "size": 600,
+        "addresses": {
+          ".text": "0x801b2020",
+          "MagicDrawModelPrims": "0x801b0080",
+          "g_MagicClearTile": "0x801c8614",
+          "g_MagicDrawArea": "0x801c87cc",
+          "g_MagicDrawEnv": "0x801c878c",
+          "g_MagicDrawOffset": "0x801c87d8",
+          "g_MagicDrawOffsetPos": "0x801c87e4",
+          "g_MagicStageMat": "0x801c85f4",
+          "g_MagicStageModel": "0x801c85e4"
+        }
+      },
+      "catastro_line": {
+        "size": 696,
+        "addresses": {
+          ".text": "0x801b2ecc",
+          "g_MagicCatastroLineMatrix": "0x801d885c",
+          "g_MagicCatastroLineWork": "0x801c86a0"
+        }
       }
     },
     "magic_cbreath": {
@@ -21187,6 +21215,21 @@
         "addresses": {
           ".text": "0x801b0000",
           "MagicStart": "0x801b0e60"
+        }
+      },
+      "escape_copy": {
+        "size": 124,
+        "addresses": {
+          ".text": "0x801b0020"
+        }
+      },
+      "escape_start": {
+        "size": 184,
+        "addresses": {
+          ".text": "0x801b0e00",
+          "MagicEscapeCopyScreen": "0x801b0020",
+          "MagicEscapeInit": "0x801b009c",
+          "MagicEscapeTick": "0x801b063c"
         }
       }
     },
@@ -26586,6 +26629,34 @@
           "g_MagicImpact": "0x801b3060",
           "g_MagicImpactFrameCount": "0x801b2f8c",
           "g_MagicPrimBuffer": "0x801cd77c"
+        }
+      },
+      "laser2_alloc": {
+        "size": 140,
+        "addresses": {
+          ".text": "0x801b02b4",
+          "g_MagicTrails": "0x801b306c"
+        }
+      },
+      "laser2_beam": {
+        "size": 724,
+        "addresses": {
+          ".text": "0x801b0558",
+          "MagicAllocLaserTrail": "0x801b02b4",
+          "MagicDrawLaserTrails": "0x801b0340",
+          "g_MagicTrails": "0x801b306c"
+        }
+      },
+      "laser2_start": {
+        "size": 432,
+        "addresses": {
+          ".text": "0x801b0d30",
+          "MagicFlipLaserPage": "0x801b0030",
+          "MagicUpdateLaserMain": "0x801b082c",
+          "MagicUpdateLaserTrails": "0x801b0558",
+          "g_MagicLaserDir": "0x801b3050",
+          "g_MagicTimData": "0x801b0ee0",
+          "g_MagicTrails": "0x801b306c"
         }
       }
     },
@@ -32742,6 +32813,50 @@
         "addresses": {
           ".text": "0x801b0000",
           "MagicStart": "0x801b171c"
+        }
+      },
+      "timedmg_project": {
+        "size": 260,
+        "addresses": {
+          ".text": "0x801b0020",
+          "g_MagicMargin": "0x801b3164"
+        }
+      },
+      "timedmg_grid": {
+        "size": 636,
+        "addresses": {
+          ".text": "0x801b06e0",
+          "g_MagicGridDepths": "0x801b9628",
+          "g_MagicGridMat": "0x801b3168",
+          "g_MagicGridPts": "0x801b91e8",
+          "g_MagicMargin": "0x801b3164"
+        }
+      },
+      "timedmg_clock": {
+        "size": 632,
+        "addresses": {
+          ".text": "0x801b128c",
+          "g_MagicHandDesc": "0x801b31bc",
+          "g_MagicHandScale0": "0x801b31c8",
+          "g_MagicHandScale1": "0x801b31d8",
+          "g_MagicPrim": "0x801d9d1c",
+          "g_MagicScreenPos": "0x801b9a68"
+        }
+      },
+      "timedmg_start": {
+        "size": 816,
+        "addresses": {
+          ".text": "0x801b1504",
+          "MagicDrawClockHands": "0x801b128c",
+          "MagicDrawClockRing": "0x801b0f74",
+          "MagicInitRippleMesh": "0x801b095c",
+          "MagicProjectClamped": "0x801b0020",
+          "MagicTickRipple": "0x801b0dd0",
+          "g_MagicPrim": "0x801d9d1c",
+          "g_MagicPrimBuf": "0x801b9d1c",
+          "g_MagicScreenPos": "0x801b9a68",
+          "g_MagicTargetMask": "0x801d9d20",
+          "g_MagicTimData": "0x801b1834"
         }
       }
     },
