@@ -28,14 +28,16 @@ void MagicStartStars(void) {
         radius = 0x460;
         effect->pos.vy = head.vy - 0x1C0;
         stars = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicSpawnOrbit)];
+        stars->pos = effect->pos;
+        stars->radius = radius;
     } else {
         BattleEntityGetCenter(g_MagicTargets, &effect->pos);
         radius = 0xA80;
         effect->pos.vy = -0x620;
         stars = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicSpawnFallingStars)];
+        stars->pos = effect->pos;
+        stars->radius = radius;
     }
-    stars->pos = effect->pos;
-    stars->radius = radius;
     effect->pos.vy -= 0x2A0;
     effect->angle = (g_BattleModels[g_MagicCaster].rootRot.vy + 0x800) & 0xFFF;
     effect->rise = 42;

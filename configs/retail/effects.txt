@@ -38,7 +38,7 @@ club1 card card_begin card_motion card_trigger dispatch geometry select queik cl
 club2 card card_begin card_motion club2 club2_ring dispatch geometry select
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
 cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_rock comet_shower comet_shower_start comet_spark dispatch
-conf geometry select variants_data confu confu_start
+conf confu confu_stars confu_start geometry select variants_data
 cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray cosmo_start
 daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse jammer_chip jammer_puff
