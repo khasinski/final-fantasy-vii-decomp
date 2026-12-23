@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
-// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3796 bytes,
-// 69 lines, 9 without the registers. The original loads the places in v with lh and all other signed halfwords of the
+// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3804 bytes,
+// 65 lines, 4 without the registers. The original loads the places in v with lh and all other signed halfwords of the
 // scratchpad with lhu and two shifts; sea_draw.c says why the lh are taken for assembly macros of the original.
 // What is known:
 // - In the second loop the loads of v are between the calculations in an order that gives no wait for a load, but no
@@ -244,10 +244,10 @@ POLY_F4* SubDrawFloor(void) {
                 square = (g_SubSqrt[square - 64] << shift) >> 12;
                 bits = square;
                 w->dist = square;
+                square = shift;
                 if (w->lightFar < bits) {
                     continue;
                 }
-                square = shift;
                 gte_gpf0_b();
                 gte_ldv3c(&w->v[0]);
                 gte_readmac(dx, dy, dz);
