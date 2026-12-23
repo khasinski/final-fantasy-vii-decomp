@@ -17,10 +17,10 @@ extern SVECTOR g_MagicGroundVertices[];
 extern SVECTOR g_MagicGroundFrom[];
 extern SVECTOR g_MagicGroundTo[];
 extern s16 g_MagicFlashLevel;
-extern s32 g_MagicPageArea[];
+extern RECT g_MagicPageArea;
 extern RECT g_MagicPageSource;
 extern RECT g_MagicPicture;
-extern s32 g_MagicPictureArea[];
+extern u16 g_MagicPicturePixels[2];
 extern u_long g_MagicTexture[];
 
 #ifdef RETAIL_JP
@@ -267,7 +267,7 @@ void MagicUpdateAttack(void) {
         BattlePlaySoundAtActor(0xFA, -1, 0x40);
     }
     if (effect->frame == 56) {
-        MagicCopyGround(&g_MagicPageSource, g_MagicPageArea);
+        MagicCopyGround(&g_MagicPageSource, &g_MagicPageArea);
     }
     if (effect->frame == 57) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGround)];
@@ -288,7 +288,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEnqueueLoadImage(&g_MagicPicture, g_MagicPictureArea);
+    BattleEnqueueLoadImage(&g_MagicPicture, g_MagicPicturePixels);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster;
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);

@@ -14,12 +14,6 @@ typedef struct {
     s32 drag;
 } MagicSpark;
 
-// The wind near a point.
-typedef struct {
-    SVECTOR pos;
-    SVECTOR speed;
-} MagicFlow;
-
 typedef struct {
     POLY_F4 head;
     POLY_G3 tail;

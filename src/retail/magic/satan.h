@@ -15,6 +15,18 @@ typedef struct {
     SVECTOR* items[SATAN_TRAIL_LENGTH];
 } SatanQueue;
 
+// The way of one spirit, in the space of the scene.
+typedef struct {
+    s32 frame; // when it starts, -1 when it has
+    SVECTOR start;
+    SVECTOR target;
+    SVECTOR secondTarget;
+    VECTOR direction;
+    s32 maxTurn;
+    s32 speed;
+    s32 secondMaxTurn;
+} SatanPath;
+
 #define SPIRIT_ARRIVED 0x80000000
 #define SPIRIT_NEAR 0x40000000
 #define SPIRIT_FREE_ROLL 0x10000000
