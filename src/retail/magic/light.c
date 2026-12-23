@@ -18,9 +18,14 @@ extern MagicLightEffect g_BattleEffectSlots[];
 extern CVECTOR g_BattleStageFarColor;
 extern s16 g_MagicSavedModelFlags[NUM_BATTLE_ACTOR];
 
+#ifndef LIGHT_FADE_IN
+#define LIGHT_FADE_IN BattleFixedPointRampInit
+#define LIGHT_FADE_OUT BattleFixedPointRampReconfigure
+#endif
+
 s32 BattleEffectRegister(void (*callback)(void));
-void BattleFixedPointRampInit(s32 frames);
-void BattleFixedPointRampReconfigure(s32 frames);
+void LIGHT_FADE_IN(s32 frames);
+void LIGHT_FADE_OUT(s32 frames);
 void BattleQueueTargetImpact(u32 target);
 void BattlePlaySoundAtActor(s32 sound, s16 actor, s32 pan);
 void MagicDrawImpactExact(void);
@@ -61,13 +66,13 @@ void MagicUpdateLight(void) {
         }
         if (effect->frame == 4) {
             g_BattleStageFade = 0;
-            BattleFixedPointRampInit(15);
+            LIGHT_FADE_IN(15);
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 g_BattleModels[i].specialFlags = g_MagicSavedModelFlags[i];
             }
         }
         if (effect->frame == 20) {
-            BattleFixedPointRampReconfigure(15);
+            LIGHT_FADE_OUT(15);
         }
         if (effect->frame == 30) {
             BattleQueueTargetImpact(effect->target);

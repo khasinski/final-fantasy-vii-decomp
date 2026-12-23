@@ -1,0 +1,79 @@
+#ifndef RETAIL_MAGIC_KUJATA_H
+#define RETAIL_MAGIC_KUJATA_H
+
+#include "effect.h"
+
+typedef struct {
+    u8 pad00[0x8];
+    s16 frame;
+} KujataSpriteDesc;
+
+typedef struct {
+    SVECTOR rot;
+    MATRIX view;
+    MATRIX rotMat;
+} KujataRingWork;
+
+typedef struct {
+    SVECTOR verts[33][16];
+} KujataWaveGrid;
+
+typedef struct {
+    VECTOR scale;
+    MATRIX mat;
+} KujataShardWork;
+
+extern KujataSpriteDesc g_MagicSparkDesc;
+extern u8 g_MagicSparkMaxFrame;
+extern ModelRenderDesc g_MagicFlashModel;
+extern MATRIX g_MagicFlashMat;
+extern ModelRenderDesc g_MagicIceBurstModel;
+extern MATRIX g_MagicView;
+extern MATRIX g_MagicIceRingBase;
+extern KujataRingWork* g_MagicRingWork;
+extern s32 g_MagicIceRingModel;
+extern s32 g_MagicIceRingFade;
+extern s32 g_MagicIceRingParam;
+extern ModelRenderDesc g_MagicBoltFlashModel;
+extern MATRIX g_MagicWaveBaseMat;
+extern MATRIX g_MagicWaveMat;
+extern s16 g_MagicWaveScale;
+extern s16 g_MagicWaveFlip;
+extern s32 g_MagicWaveZ;
+extern s32 g_MagicWaveMesh;
+extern KujataWaveGrid* g_MagicWaveGrid;
+extern ModelRenderDesc g_MagicBodyModel;
+extern MATRIX g_MagicBodyMat;
+extern MATRIX* g_MagicBodyWork;
+extern s32 g_MagicMeteorAngle;
+extern KujataShardWork* g_MagicIceShardWork;
+extern ModelRenderDesc g_MagicIceShardModel;
+extern KujataShardWork* g_MagicBoltWork;
+extern ModelRenderDesc g_MagicBoltModel;
+extern s32 g_MagicBoltSpread;
+extern u8 g_MagicTimData[];
+extern s32 g_MagicTargetMask;
+extern SVECTOR g_MagicStartRot;
+extern MATRIX g_MagicStartMat;
+extern u8* g_MagicTimPtr;
+extern u8* g_MagicTimPtr2;
+extern s32 g_MagicCamScriptA;
+extern s32 g_MagicCamScriptB;
+extern u8 g_BattleStageHideFlags;
+extern void* g_BattlePrim;
+
+void MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
+s32 MagicEaseZero(s32 t, s32 weight);
+void MagicUpdateColorLerp(void);
+void MagicUpdateIceShard(void);
+void MagicUpdateMeteor(void);
+void MagicUpdatePillar(void);
+void MagicUpdateFlame(void);
+void MagicDrawBoltFlash(void);
+void MagicStartCamScript(s32* script, MATRIX* mat, s32 caster);
+void MagicUpdateKujataMain(void);
+void* MagicDrawRingModel(s32* model, u_long* ot, s32 otShift, void* prim, s32 fade, s32 alpha, MATRIX* view,
+                         MATRIX* rotMat, s32* param);
+void MagicSubmitWaveMesh(MATRIX* mat, s32* mesh);
+
+#endif
