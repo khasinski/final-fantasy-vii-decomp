@@ -11,6 +11,7 @@
 #define gte_mtc2(value, reg) __asm__ volatile("mtc2 %z0,$" #reg : : "rJ"(value))
 #define gte_ctc2(value, reg) __asm__ volatile("ctc2 %z0,$" #reg : : "rJ"(value))
 #define gte_mfc2(value, reg) __asm__ volatile("mfc2 %0,$" #reg : "=r"(value))
+#define gte_mfc2_n(value, reg) __asm__ volatile("mfc2 %0,$" #reg "; nop" : "=r"(value))
 
 #define gte_readflag(value) __asm__ volatile("cfc2 %0,$31; nop" : "=r"(value))
 #define gte_readsxy2(value) __asm__ volatile("mfc2 %0,$14; nop" : "=r"(value))
