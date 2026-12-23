@@ -36,9 +36,16 @@ extern u32 g_SubMineFaces[MINE_FACES];
 extern u32 g_SubMineColors[MINE_FACES];
 extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 
-// NONMATCHING: only registers differ (19 lines, same size): the original leaves $12 free in the loop over the
-// mines, and the place of a mine and the map go one register higher. The macros of inline_o.h are not the reason:
-// they change $12 to $15, and the original keeps the place of the mine in $13 to $15 over gte_rtpt.
+// NONMATCHING: only registers differ (19 lines, same size, the same in JP at 0xad44): the original leaves $12 free in
+// the loop over the mines, and the place of a mine and the map go one register higher.
+// Ruled out:
+// - The macros of inline_o.h: they change $12 to $15, and the original keeps the place of the mine in $13 to $15
+//   over gte_rtpt. SubDrawModel keeps a value in $12 over the asm for mtc2, mfc2, the flags, nclip and avsz3, so
+//   these do not change it either.
+// - One asm per GTE register for the square, the light and the corners: the same registers, or longer code.
+// - About 2000 products of 50 other forms of the statements (map index, flags, root, light, corners, types).
+// - Corners packed through a structure of two halves: this does leave a register free, because the first half is
+//   written into a variable without a value, but the packed corner then stays in that register (y first: 12 lines).
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;
