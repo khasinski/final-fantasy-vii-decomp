@@ -139,20 +139,20 @@ drawBranch:
             work->segment = 0;
             work->point = work->course->points;
             work->branchTilesLeft = --work->tilesLeft;
-            work->newCourse = 1;
+            work->flag.newCourse = 1;
         } else {
             if (++work->segment >= work->course->segmentCount) {
                 break;
             }
-            work->newCourse = 0;
+            work->flag.newCourse = 0;
             work->point++;
         }
         SnowSetupSegMatrix(work);
-        if (work->newCourse) {
+        if (work->flag.newCourse) {
             SnowTransformSegVertsStitch(work, work->stitchSxy, work->stitchSz, work->stitchColors);
         } else {
             SnowTransformSegVertsStitch(work, &work->sxy[SNOW_TILE_VERTS - SNOW_ROW],
-                                        &work->sz[SNOW_TILE_VERTS - SNOW_ROW],
+                                        &work->u.sz[SNOW_TILE_VERTS - SNOW_ROW],
                                         &work->colors[SNOW_TILE_VERTS - SNOW_ROW]);
         }
         SnowDrawTile(work);
@@ -242,7 +242,7 @@ s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u
     s32 n;
 
     sxyDst = work->sxy;
-    szDst = work->sz;
+    szDst = work->u.sz;
     colorDst = work->colors;
     for (n = SNOW_ROW; --n != -1;) {
         *sxyDst++ = *prevSxy++;
@@ -281,7 +281,7 @@ void SnowDrawTile(SnowDrawWork* work) {
     u32* polys;
 
     if (!SNOW_IS_CHECKERED(work)) {
-        if (work->sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR) {
+        if (work->u.sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR) {
             SnowShadedTriangle* prim = (SnowShadedTriangle*)work->prim;
 
             s32 a, b, c;
@@ -299,12 +299,12 @@ void SnowDrawTile(SnowDrawWork* work) {
                 gte_nclip();
                 gte_stopz(&work->facing);
                 if (work->facing >= 0) {
-                    depth = work->sz[a];
-                    if (depth < work->sz[b]) {
-                        depth = work->sz[b];
+                    depth = work->u.sz[a];
+                    if (depth < work->u.sz[b]) {
+                        depth = work->u.sz[b];
                     }
-                    if (depth < work->sz[c]) {
-                        depth = work->sz[c];
+                    if (depth < work->u.sz[c]) {
+                        depth = work->u.sz[c];
                     }
                     depth = (s32)depth >> 2;
                     if (depth - 1 < SNOW_OT_SIZE - 1) {
@@ -336,15 +336,15 @@ void SnowDrawTile(SnowDrawWork* work) {
                 gte_nclip();
                 gte_stopz(&work->facing);
                 if (work->facing >= 0) {
-                    depth = work->sz[a];
-                    if (depth < work->sz[b]) {
-                        depth = work->sz[b];
+                    depth = work->u.sz[a];
+                    if (depth < work->u.sz[b]) {
+                        depth = work->u.sz[b];
                     }
-                    if (depth < work->sz[c]) {
-                        depth = work->sz[c];
+                    if (depth < work->u.sz[c]) {
+                        depth = work->u.sz[c];
                     }
-                    if (depth < work->sz[d]) {
-                        depth = work->sz[d];
+                    if (depth < work->u.sz[d]) {
+                        depth = work->u.sz[d];
                     }
                     depth = (s32)depth >> 2;
                     if (depth - 1 < SNOW_OT_SIZE - 1) {
@@ -386,15 +386,15 @@ void SnowDrawTile(SnowDrawWork* work) {
             b = a + 1;
             c = a + SNOW_ROW;
             d = a + SNOW_ROW + 1;
-            depth = work->sz[a];
-            if (depth < work->sz[b]) {
-                depth = work->sz[b];
+            depth = work->u.sz[a];
+            if (depth < work->u.sz[b]) {
+                depth = work->u.sz[b];
             }
-            if (depth < work->sz[c]) {
-                depth = work->sz[c];
+            if (depth < work->u.sz[c]) {
+                depth = work->u.sz[c];
             }
-            if (depth < work->sz[d]) {
-                depth = work->sz[d];
+            if (depth < work->u.sz[d]) {
+                depth = work->u.sz[d];
             }
             depth = (s32)depth >> 2;
             if (depth - 1 < SNOW_OT_SIZE - 1) {
@@ -440,7 +440,7 @@ void SnowTransformSegVerts(SnowDrawWork* work) {
     u32* colorDst;
 
     sxyDst = work->sxy;
-    szDst = work->sz;
+    szDst = work->u.sz;
     v = work->tile->verts;
     n = SNOW_TILE_VERTS;
     do {
@@ -505,8 +505,8 @@ void SnowSubdivideRow(SnowDrawWork* work) {
         middle.pos.y = (u32)(position0.pos.y + position1.pos.y) >> 1;
         work->stitchSxy[to + 1] = middle.word;
 
-        depth = work->sz[from];
-        next = work->sz[from + 1];
+        depth = work->u.sz[from];
+        next = work->u.sz[from + 1];
         work->stitchSz[to] = depth;
         work->stitchSz[to + 1] = (depth + next) >> 1;
 
@@ -521,7 +521,7 @@ void SnowSubdivideRow(SnowDrawWork* work) {
         to += 2;
     }
     work->stitchSxy[to] = work->sxy[from];
-    work->stitchSz[to] = work->sz[from];
+    work->stitchSz[to] = work->u.sz[from];
     work->stitchColors[to] = work->colors[from];
 }
 

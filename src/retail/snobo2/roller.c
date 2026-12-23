@@ -1,12 +1,13 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
+#include "../snobo/draw.h"
 #include "../snobo/tmd.h"
 
 // A big snowball swings across the course with a runner on top of it.
 enum { ROLLER_RUNNER, ROLLER_TURN_SHIFT, ROLLER_SPEED_SHIFT };
 
 void SnowRollerThrown(SnowProp* prop);
-void SnowRoller(SnowProp* prop, SnowPropWork* work);
+void SnowRoller(SnowProp* prop, SnowDrawWork* work);
 
 SnowPropInit g_SnowRollerInit = SNOW_PROP(0xE9, 0, 0, SNOW_DRAW_G3, 0x60, 0xC0, 0xA0,
                                           SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowRoller);
@@ -48,7 +49,7 @@ inline s16 SnowRunFrame(s32 step) {
 
 // Turns the vector of the work area around Y. The result goes to the
 // translation of the matrix.
-static inline void SnowTurnVector(s16 angle, SnowPropWork* work) {
+static inline void SnowTurnVector(s16 angle, SnowDrawWork* work) {
     u16* entry;
     MATRIX* mat;
     s16 sin;
@@ -70,7 +71,7 @@ static inline void SnowTurnVector(s16 angle, SnowPropWork* work) {
     ApplyMatrix(mat, &work->vector, (VECTOR*)mat->t);
 }
 
-void SnowRoller(SnowProp* prop, SnowPropWork* work) {
+void SnowRoller(SnowProp* prop, SnowDrawWork* work) {
     SnowProp* runner;
     s32 shift;
 

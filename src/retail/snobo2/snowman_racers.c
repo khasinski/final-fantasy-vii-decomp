@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
+#include "../snobo/draw.h"
 #include "../snobo/tmd.h"
 
 // The racers who hide in snowmen.
@@ -16,7 +17,7 @@ void SnowAmbusherStand(SnowProp* prop);
 void SnowAmbusherLeave(SnowProp* prop);
 void SnowAmbusherSnowball(SnowProp* prop);
 void SnowAmbusherHat(SnowProp* prop);
-void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work);
+void SnowThrownRacerRun(SnowProp* prop, SnowDrawWork* work);
 void SnowThrownRacerFly(SnowProp* prop);
 
 SnowPropInit g_SnowAmbusherInit = SNOW_PROP_TILTED(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
@@ -247,7 +248,7 @@ void SnowThrownRacerFly(SnowProp* prop) {
 }
 
 // Runs in circles until he leaves the course and falls. The parameter is how far he turns in a frame.
-void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work) {
+void SnowThrownRacerRun(SnowProp* prop, SnowDrawWork* work) {
     s32 value;
     s32 z;
 

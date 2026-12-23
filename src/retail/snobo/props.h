@@ -74,24 +74,6 @@ typedef struct SnowProp {
     /* 0x8A */ s16 fade; // hidden while odd
 } SnowProp;
 
-// Work area in the scratchpad while the props move. It is the one of SnowDrawWork, whose origin, camera and matrix the
-// props still find there.
-typedef struct {
-    /* 0x000 */ u8 pad000[2];
-    /* 0x002 */ u8 running;
-    /* 0x003 */ u8 pad003[0x15];
-    /* 0x018 */ SnowPoint origin;
-    /* 0x024 */ s16 section;
-    /* 0x026 */ u8 pad026[0x1E];
-    /* 0x044 */ MATRIX mat;
-    /* 0x064 */ u8 pad064[0x20];
-    /* 0x084 */ MATRIX camera;
-    /* 0x0A4 */ u8 pad0A4[0x1F8];
-    /* 0x29C */ SnowPoint rider;
-    /* 0x2A8 */ u8 pad2A8[0xFC];
-    /* 0x3A4 */ SVECTOR vector;
-} SnowPropWork;
-
 // Everything else in a template is zero until the prop is placed.
 #define SNOW_PROP_TILTED(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, tilt, \
                          update) \

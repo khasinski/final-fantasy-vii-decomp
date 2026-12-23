@@ -1,5 +1,6 @@
 //! PSYQ=3.5 CC1=2.6.3 COMM=true
 #include "tmd.h"
+#include "draw.h"
 #include "props.h"
 #include "snow.h"
 #include <libgpu.h>
@@ -25,7 +26,7 @@ void SnowRestorePosition(void);
 #define SNOW_UPDATE(prop, work) (prop)->init.update(prop)
 #endif
 
-void SnowUpdateProps(SnowPropWork* work) {
+void SnowUpdateProps(SnowDrawWork* work) {
     SnowProp* prop;
     SnowTmdQueueItem* item;
     SnowTmdQueueItem* sub;
@@ -37,9 +38,9 @@ void SnowUpdateProps(SnowPropWork* work) {
     s32 delta;
     s32 i;
 
-    work->section = g_SnowCurSec;
-    work->running = g_SnowRunActive;
-    rider = &work->rider;
+    work->segment = g_SnowCurSec;
+    work->flag.running = g_SnowRunActive;
+    rider = &work->u.rider;
     rider->x = g_SnowRider.position.vx >> 12;
     rider->y = g_SnowRider.position.vy >> 12;
     rider->z = g_SnowRider.position.vz >> 12;
@@ -47,12 +48,12 @@ void SnowUpdateProps(SnowPropWork* work) {
         if (!prop->active) {
             continue;
         }
-        if (!SNOW_KEEPS(prop) && prop->section < work->section) {
+        if (!SNOW_KEEPS(prop) && prop->section < work->segment) {
             prop->active = 0;
             g_SnowPropSlot = i;
             continue;
         }
-        if (work->running && prop->init.update) {
+        if (work->flag.running && prop->init.update) {
             SNOW_UPDATE(prop, work);
             if (!prop->active) {
                 continue;
@@ -100,7 +101,7 @@ void SnowUpdateProps(SnowPropWork* work) {
             }
         }
 
-        if (!prop->init.hitRadius || (!SNOW_KEEPS(prop) && prop->section != work->section)) {
+        if (!prop->init.hitRadius || (!SNOW_KEEPS(prop) && prop->section != work->segment)) {
             continue;
         }
         // A rider who is already falling is spared for the first frames.

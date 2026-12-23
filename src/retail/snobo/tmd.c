@@ -98,6 +98,7 @@ void SnowDrawTmdObject(SnowTmdCtx* ctx) {
 
     xyDst = ctx->xy;
     zDst = ctx->z;
+    // Moves the header itself: with an index into the objects this gives other code.
     hdr = (SnowTmdHeader*)((u8*)ctx->tmdData + ctx->objIdx * sizeof(SnowTmdObj));
     obj = &hdr->objs[0];
     nVerts = hdr->objs[0].nVerts;
