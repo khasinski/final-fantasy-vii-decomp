@@ -82,10 +82,20 @@ typedef struct {
     /* 0x3 */ u8 exclusive;
 } ChocoboPrize;
 
+// One pool holds every kind of primitive of the frame.
+typedef union {
+    POLY_FT4 ft4;
+    POLY_FT3 ft3;
+    POLY_G4 g4;
+    POLY_G3 g3;
+    POLY_F4 f4;
+    SPRT_16 sprt16;
+} ChocoboPrim;
+
 typedef struct {
     /* 0x00000 */ OT_TYPE ot[0x1000];
     /* 0x04000 */ u8 reserved4000[0x10];
-    /* 0x04010 */ POLY_FT4 prims[2500];
+    /* 0x04010 */ ChocoboPrim prims[2500];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
     /* 0x1C740 */ POLY_FT4 gauge;
     /* 0x1C768 */ u8 reserved1C768[0x18];

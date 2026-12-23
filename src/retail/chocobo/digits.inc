@@ -1,4 +1,4 @@
-#include "../../../src/retail/chocobo/chocobo_retail.h"
+#include "chocobo_retail.h"
 
 void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
     SPRT_16 digits[11];
@@ -6,7 +6,7 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
     s32 digit;
 
     g_ChocoboDigitPage.tpage = GetTPage(0, 0, 640, 256);
-    *(POLY_FT3*)&g_ChocoboCurBuf->prims[g_ChocoboPrimCount] = g_ChocoboDigitPage;
+    g_ChocoboCurBuf->prims[g_ChocoboPrimCount].ft3 = g_ChocoboDigitPage;
     addPrim(&g_ChocoboCurBuf->ot[61], &g_ChocoboCurBuf->prims[g_ChocoboPrimCount]);
     g_ChocoboPrimCount++;
 
@@ -18,7 +18,7 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
         digits[0].clut = 0x79E4;
         setlen(&digits[0], 3);
         *(u32*)&digits[0].r0 = 0x7C808080;
-        *(SPRT_16*)&g_ChocoboCurBuf->prims[g_ChocoboPrimCount] = digits[0];
+        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].sprt16 = digits[0];
         addPrim(&g_ChocoboCurBuf->ot[60], &g_ChocoboCurBuf->prims[g_ChocoboPrimCount]);
         g_ChocoboPrimCount++;
     } else {
@@ -36,7 +36,7 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
             setlen(&digits[i], 3);
             *(u32*)&digits[i].r0 = 0x7C808080;
             number /= 10;
-            *(SPRT_16*)&g_ChocoboCurBuf->prims[g_ChocoboPrimCount] = digits[i];
+            g_ChocoboCurBuf->prims[g_ChocoboPrimCount].sprt16 = digits[i];
             addPrim(&g_ChocoboCurBuf->ot[60], &g_ChocoboCurBuf->prims[g_ChocoboPrimCount]);
             g_ChocoboPrimCount++;
         }

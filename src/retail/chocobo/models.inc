@@ -1,4 +1,4 @@
-#include "../../../src/retail/chocobo/chocobo_retail.h"
+#include "chocobo_retail.h"
 #include <libetc.h>
 
 // The light command stores each signed colour bias as a little-endian pair.
@@ -10,13 +10,12 @@
     g_ChocoboLight[4] = (color).b;                                \
     g_ChocoboLight[5] = (s8)(color).b >> 7;                       \
     g_ChocoboLight[6] = 1;                                        \
-    g_ChocoboGpuPtr.index = buffer;                               \
+    g_KawaiBufferIndex = buffer;                                  \
     KawaiLightModel(model, g_ChocoboLight)
 
 void ChocoboInitModels(FieldModelData* data, s32 course) {
     FieldModel* model;
     u32 i, id, color;
-    ChocoboTrackNode* node;
 
     if (course) {
         g_ChocoboNextPacket = (u8*)0x801AE000;
@@ -38,9 +37,9 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
             g_ChocoboLight[4] = -100;
             g_ChocoboLight[5] = -1;
             g_ChocoboLight[6] = 1;
-            g_ChocoboGpuPtr.index = 0;
+            g_KawaiBufferIndex = 0;
             KawaiLightModel(model, g_ChocoboLight);
-            g_ChocoboGpuPtr.index = 1;
+            g_KawaiBufferIndex = 1;
             KawaiLightModel(model, g_ChocoboLight);
             g_ChocoboLightColors[1].r = g_ChocoboLightColors[1].g = g_ChocoboLightColors[1].b = 64;
         } else if (g_ChocoboModeFlags.playerRacing && i == 0) {
@@ -92,9 +91,8 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         model->rotationZ = 0x80;
     }
     for (i = 0; i < g_ChocoboTrackHolder.track->nodeCount; i++) {
-        node = i + g_ChocoboTrackHolder.track->nodes;
-        if (node->flags & 1) {
-            model = &data->models[node->model];
+        if (g_ChocoboTrackHolder.track->nodes[i].flags & 1) {
+            model = &data->models[g_ChocoboTrackHolder.track->nodes[i].model];
             *(u8*)getScratchAddr(0x80) = 0xFF;
             ChocoboSetPacketMode(model, (u8*)getScratchAddr(0x80));
         }

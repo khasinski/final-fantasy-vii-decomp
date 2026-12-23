@@ -1,4 +1,4 @@
-#include "../../../src/retail/chocobo/chocobo_retail.h"
+#include "chocobo_retail.h"
 #include <libetc.h>
 
 void ChocoboDrawBetPreview(s32 racerId) {
@@ -91,12 +91,9 @@ void ChocoboDrawBetPreview(s32 racerId) {
     } else if (g_ChocoboPadState.frame & 2) {
         g_ChocoboPreviewYaw++;
     }
-    mount->rotationX = -g_ChocoboPreviewPitch;
-    g_ChocoboModelTable.data->models[racer->riderModel].rotationX = -g_ChocoboPreviewPitch;
-    mount->rotationY = -g_ChocoboPreviewYaw;
-    g_ChocoboModelTable.data->models[racer->riderModel].rotationY = -g_ChocoboPreviewYaw;
-    mount->rotationZ = -g_ChocoboPreviewRoll;
-    g_ChocoboModelTable.data->models[racer->riderModel].rotationZ = -g_ChocoboPreviewRoll;
+    g_ChocoboModelTable.data->models[racer->riderModel].rotationX = mount->rotationX = -g_ChocoboPreviewPitch;
+    g_ChocoboModelTable.data->models[racer->riderModel].rotationY = mount->rotationY = -g_ChocoboPreviewYaw;
+    g_ChocoboModelTable.data->models[racer->riderModel].rotationZ = mount->rotationZ = -g_ChocoboPreviewRoll;
     g_ChocoboPreviewFrame += 256;
     if (g_ChocoboPreviewFrame >> 8 >= animations[animation].frameCount) {
         g_ChocoboPreviewFrame &= 0xFF;

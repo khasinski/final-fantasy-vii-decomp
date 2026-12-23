@@ -148,6 +148,12 @@ src/retail/chocobo/packet_mode.c
 src/retail/chocobo/racer_jp.c
 src/retail/chocobo/track.c
 src/retail/chocobo/track_jp.c
+src/retail/chocobo/digits.c
+src/retail/chocobo/digits_jp.c
+src/retail/chocobo/models.c
+src/retail/chocobo/models_jp.c
+src/retail/chocobo/preview.c
+src/retail/chocobo/preview_jp.c
 src/retail/condor/draw.c
 src/retail/condor/unit_ai.c
 src/retail/condor/screen.c
