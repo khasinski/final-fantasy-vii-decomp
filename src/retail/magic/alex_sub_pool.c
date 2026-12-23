@@ -39,6 +39,6 @@ void MagicUpdateSubEffects200(void) {
         }
     }
     if (active == 0 && g_BattleEffectCount < 2) {
-        effect->startFrame = EFFECT_DONE;
+        effect->state = EFFECT_DONE;
     }
 }

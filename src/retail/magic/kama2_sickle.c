@@ -17,18 +17,17 @@ typedef struct {
 
 #ifndef SICKLE_FLAGS
 #define SICKLE_FLAGS 0
-#define SICKLE_COLOR 128
 #endif
 
 extern MagicSickleEffect g_BattleEffectSlots[];
-extern s32 g_MagicSickleModel[];
+extern ModelRenderDesc g_MagicSickle; // before the code: only this descriptor refers to the model
 extern VECTOR g_MagicSickleScale;
 
 // Half a circle round the middle between the caster and the target, in 35 frames.
 void MagicDrawSickle(void) {
     MATRIX matrix;
     MATRIX view;
-    ModelRenderDesc desc = {g_MagicSickleModel, SICKLE_FLAGS, 0, SICKLE_COLOR, 32, 0};
+    ModelRenderDesc desc = g_MagicSickle;
     SVECTOR rotation;
     SVECTOR offset;
     s32 flag;
