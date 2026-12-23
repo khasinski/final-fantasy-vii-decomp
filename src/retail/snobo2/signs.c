@@ -30,7 +30,7 @@ void SnowSpawnBonusRing(s16 section) {
 
 void SnowBonusRing(SnowProp* prop) {
     SnowDrawBonusRing(prop->timer);
-    if (prop->timer++ > 60) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
         prop->active = 0;
     }
 }
@@ -42,7 +42,7 @@ void SnowSpawnBonusStars(s16 section) {
 
 void SnowBonusStars(SnowProp* prop) {
     SnowDrawBonusStars(prop->timer);
-    if (prop->timer++ > 60) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
         prop->active = 0;
     }
 }

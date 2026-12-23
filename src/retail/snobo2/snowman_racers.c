@@ -5,6 +5,8 @@
 // The racers who hide in snowmen.
 enum { AMBUSHER_MARK, AMBUSHER_SNOWBALL, AMBUSHER_HAT };
 
+#define SNOW_SFX_LANDING 0x38
+
 s32 rand(void);
 s16 SnowRunFrame(s32 step);
 void SnowBoarderTumble(SnowProp* prop);
@@ -26,6 +28,7 @@ SnowPropInit g_SnowHiddenRacerInit =
     SNOW_PROP_TILTED(0xD1, 0xD0, 0, SNOW_DRAW_G3, 0x40, 0x80, 0x60,
                      SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), -170, SnowThrownRacerFly);
 
+// A racer without a snowman around him, with his mark, his snowball and his hat.
 void SnowSpawnAmbusher(SnowProp* prop) {
     SnowProp* racer;
     SnowProp* part;
@@ -63,6 +66,7 @@ void SnowSpawnAmbusher(SnowProp* prop) {
     part->velY = -0x1E000;
 }
 
+// Blinks over the racer after one second.
 void SnowAmbusherMark(SnowProp* prop) {
     s32 time;
 
@@ -76,6 +80,7 @@ void SnowAmbusherMark(SnowProp* prop) {
     }
 }
 
+// Waits two seconds, then stands up and throws a snowball at where the rider is.
 void SnowAmbusherAim(SnowProp* prop) {
     SnowProp* part;
 
@@ -130,9 +135,9 @@ void SnowAmbusherStand(SnowProp* prop) {
 void SnowAmbusherLeave(SnowProp* prop) {
     SnowProp* mark;
 
-    if (prop->timer++ > 60) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
         mark = SNOW_PART(prop, AMBUSHER_MARK);
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             mark->active = 0;
         } else {
@@ -147,7 +152,7 @@ void SnowAmbusherSnowball(SnowProp* prop) {
 
     prop->init.pos.x += prop->velX;
     prop->init.pos.z += prop->velZ;
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     y = prop->velY + prop->init.pos.y;
     ground = SNOW_SLOPE_Y(prop->init.pos.z);
     if (y > ground) {
@@ -173,7 +178,7 @@ void SnowAmbusherHat(SnowProp* prop) {
 
     prop->init.pos.x += prop->velX;
     prop->init.pos.z -= 0x4000;
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     y = prop->velY + prop->init.pos.y;
     ground = SNOW_SLOPE_Y(prop->init.pos.z) + 32;
     if (y > ground) {
@@ -214,7 +219,7 @@ void SnowThrownRacerFly(SnowProp* prop) {
     prop->init.pos.x += prop->velX;
     z = prop->init.pos.z += prop->velZ;
     ground = SNOW_SLOPE_Y(z);
-    speed = prop->velY + 0x1000;
+    speed = prop->velY + SNOW_GRAVITY;
     prop->velY = speed;
     y = speed + prop->init.pos.y;
     if (speed > 0 && ground - 0x40000 < y) {
@@ -231,7 +236,7 @@ void SnowThrownRacerFly(SnowProp* prop) {
         prop->phase = 0;
         prop->timer = 0;
         prop->init.update = SnowThrownRacerRun;
-        SnowPlaySfx(3, 0x38, 0);
+        SnowPlaySfx(3, SNOW_SFX_LANDING, 0);
         return;
     }
     prop->init.pos.y = y;
@@ -241,7 +246,7 @@ void SnowThrownRacerFly(SnowProp* prop) {
     }
 }
 
-// Runs in circles until he leaves the course and falls.
+// Runs in circles until he leaves the course and falls. The parameter is how far he turns in a frame.
 void SnowThrownRacerRun(SnowProp* prop, SnowPropWork* work) {
     s32 value;
     s32 z;

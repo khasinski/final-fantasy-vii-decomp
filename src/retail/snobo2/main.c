@@ -1,4 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+// SNOBO2 has its own copy of most code of SNOBO. The small files of this folder compile the file of the same name in
+// ../snobo again, and this name chooses what differs in the game of the Gold Saucer.
 #define SNOW_SECOND_COURSE
 #include <game.h>
 #include <akao.h>
