@@ -1,20 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "kama.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14;
-    s16 phase;
-    s16 phaseStep;
-    s16 radius;
-    s16 target;
-    s16 pad1E;
-} MagicSickleEffect;
-
-extern MagicSickleEffect g_BattleEffectSlots[];
 extern s32 g_MagicPuffFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicPuff;
 

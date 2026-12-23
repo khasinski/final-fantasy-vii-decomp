@@ -47,13 +47,13 @@ void MagicDrawBlast(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicBlast.flags = 8;
+    g_MagicBlast.flags = MODEL_SEMI_TRANS;
     g_MagicBlast.color = g_MagicBlastLevel * 16;
     g_MagicBlast.model = g_MagicBlastModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBlast.model = g_MagicBlastRingModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicBlast.flags = 0x88;
+    g_MagicBlast.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     g_MagicBlast.color = 0x1000 - g_MagicBlastLevel * 512;
     g_MagicBlast.model = g_MagicBlastCoreModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);

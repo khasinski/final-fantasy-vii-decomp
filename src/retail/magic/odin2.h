@@ -1,0 +1,36 @@
+#ifndef RETAIL_MAGIC_ODIN2_H
+#define RETAIL_MAGIC_ODIN2_H
+
+#include "effect.h"
+
+// Steel-Bladed Sword: Odin rides over the targets and cuts one after the other in two.
+typedef struct {
+    s16 startFrame; // of the cuts and of a pair of halves: the target
+    s16 frame;
+    SVECTOR pos; // of the halves: on the screen
+    s16 pad0C;
+    s16 speed; // of the ride, up or down
+    s16 pad10[2];
+    MATRIX* matrix; // of a ghost of the sword
+    SVECTOR* edge;  // of a piece of the sword's trail
+    s16 scale;
+    s16 pad1E;
+} MagicOdinEffect;
+
+#define ODIN_SWORD_BONE 18
+#define PICTURE_PIXELS 0x800
+
+extern MagicOdinEffect g_BattleEffectSlots[];
+extern void* g_BattlePrim;
+extern MATRIX g_MagicView; // of the scene
+extern SVECTOR g_MagicStageRotation;
+extern MATRIX g_MagicStageMatrix;
+extern s32 g_MagicTargets;
+extern s16 g_MagicCutLength; // frames for all cuts
+extern u8 g_MagicTargetFlags[]; // BattleModel.specialFlags of those cut
+extern u16 g_MagicPicture[PICTURE_PIXELS]; // the palettes of the stage
+extern POLY_FT4 g_MagicHalves[2][2]; // by frame
+
+SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
+
+#endif

@@ -45,7 +45,6 @@ typedef struct {
 
 #define RING_WORK ((RingWork*)0x1F800000)
 #define SPARK_MODEL ((ModelRenderDesc*)0x1F800000)
-#define FLAG_OVERFLOW 0x60000 // a coordinate or the depth did not fit
 #define CASTER_BONE 10
 
 extern MagicRingEffect g_BattleEffectSlots[];
@@ -81,7 +80,7 @@ static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;
         gte_stflg(&work->flag);
-        if (!(work->flag & FLAG_OVERFLOW)) {
+        if (!(work->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             PRIM_HALF(prim->u2) = face->uv2;
             gte_stopz(&work->opz);
@@ -249,7 +248,7 @@ void MagicDrawRing(void) {
             }
         }
         if (effect->frame == 20 && !g_MagicSoundPlayed) {
-            BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x175);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x175);
             g_MagicSoundPlayed = true;
         }
         effect->frame++;
@@ -343,7 +342,7 @@ void MagicUpdateAttack(void) {
             g_MagicRingTilts[g_MagicRingCount].vz = rand() % 0x1000;
             g_MagicRingCount++;
         }
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicCasterPos), 0x14D);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x14D);
     }
     level = 0;
     if (effect->frame < 8) {

@@ -51,7 +51,7 @@ void MagicDrawCharge(void) {
     VECTOR scale;
     MATRIX matrix;
     s32 unused[6];
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < CHARGE_FRAMES) {
@@ -88,7 +88,7 @@ void MagicDrawCharge(void) {
 
 // A spark drawn into the charge.
 void MagicDrawSpark(void) {
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
@@ -121,7 +121,7 @@ void MagicDrawDebris(void) {
     MATRIX matrix;
     VECTOR scale;
     s32 flag;
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     if (effect->frame < PARTICLE_HOLD_FRAMES) {
@@ -163,7 +163,7 @@ void MagicDrawDebris(void) {
 }
 
 void MagicDrawDust(void) {
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
@@ -177,7 +177,7 @@ void MagicDrawDust(void) {
             return;
         }
         g_MagicDust[effect->startFrame].r = g_MagicDust[effect->startFrame].g =
-            g_MagicDust[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES - 128;
+            g_MagicDust[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust[effect->startFrame], g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -199,7 +199,7 @@ void MagicUpdatePair(void) {
     MATRIX gun;
     VECTOR start;
     s32 flag;
-    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     MagicHeavyShotEffect* child;
     s32 frame;
     s32 i;
@@ -215,7 +215,8 @@ void MagicUpdatePair(void) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCharge)];
                     child->target = effect->target;
                     child->caster = effect->caster;
-                    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
+                    BattleAkaoCommand(
+                        AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
                 }
                 if (frame < CHARGE_FRAMES - SPARK_FLIGHT_FRAMES) {
                     BattleComputeRelativeMatrix(&g_BattleWorldView.m,

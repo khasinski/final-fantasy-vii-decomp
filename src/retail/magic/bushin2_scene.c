@@ -67,7 +67,7 @@ void MagicDrawDrop(void) {
 void MagicDrawTunnel(void) {
     MATRIX unused;
     SVECTOR rotation = {0, 0, 0, 0};
-    Bushin2Effect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2Effect* effect = CURRENT_EFFECT;
     MagicDrop* drop;
     s16 count;
     s32 i;
@@ -114,7 +114,7 @@ void MagicDrawTunnel(void) {
 void MagicDrawOrb(void) {
     MATRIX unused[2];
     SVECTOR pos;
-    Bushin2Effect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* ray;
 
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[6], &pos);

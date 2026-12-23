@@ -7,7 +7,6 @@ extern MagicThreadLine g_MagicLines[LINE_COUNT];
 extern u_long g_MagicTexture[];
 extern u_long g_MagicTexture2[];
 
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
 void BattleSpawnFloatingIcon(s16 actor, s32 icon);
 
 void MagicGetThreadEnd(MagicThreadEffect* thread, SVECTOR* pos) {
@@ -16,6 +15,7 @@ void MagicGetThreadEnd(MagicThreadEffect* thread, SVECTOR* pos) {
     pos->vz = thread->pos.vz + ((rsin(thread->angle) * thread->radius) >> 12);
 }
 
+// Leaves a line behind in every frame.
 void MagicUpdateThread(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;
     MagicThreadLine* line;
@@ -28,7 +28,7 @@ void MagicUpdateThread(void) {
     if (line != NULL) {
         MagicGetThreadEnd(effect, &line->from);
     }
-    if (effect->frame < 10) {
+    if (effect->frame < THREAD_FLIGHT) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
@@ -63,7 +63,7 @@ void MagicUpdateSpit(void) {
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpit)];
-        child->velocity.vx = child->velocity.vy = 0;
+        child->velocity.vx = child->velocity.vy = 0; // the second was meant to be vz
         child->velocity.vy = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         offset.vx = offset.vy = 0;
         offset.vz = 400;
@@ -79,9 +79,9 @@ void MagicUpdateSpit(void) {
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
-            child->velocity.vx = (effect->velocity.vx - child->pos.vx) / 10;
-            child->velocity.vy = ((s16)(height / THREAD_COUNT) * i - child->pos.vy) / 10;
-            child->velocity.vz = (effect->velocity.vz - child->pos.vz) / 10;
+            child->velocity.vx = (effect->velocity.vx - child->pos.vx) / THREAD_FLIGHT;
+            child->velocity.vy = ((s16)(height / THREAD_COUNT) * i - child->pos.vy) / THREAD_FLIGHT;
+            child->velocity.vz = (effect->velocity.vz - child->pos.vz) / THREAD_FLIGHT;
             if (!(i & 1)) {
                 child->angle = rand() % 512 - 0x100;
                 child->kind = g_MagicTurn * 0x180;

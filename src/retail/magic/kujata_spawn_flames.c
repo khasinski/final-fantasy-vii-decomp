@@ -3,7 +3,7 @@
 
 // A flame that jumps three times, each time more towards the centre, with a trail of smoke.
 void MagicUpdateFlame(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 t;
     s32 dist;
 
@@ -13,7 +13,7 @@ void MagicUpdateFlame(void) {
 
         if (step == 0) {
             if (slot->state >= 3) {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
             t = slot->state << 11;
@@ -48,7 +48,7 @@ void MagicUpdateFlame(void) {
 }
 
 void MagicSpawnFlames(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 angle;
 
@@ -62,7 +62,7 @@ void MagicSpawnFlames(void) {
         child->rot.vz = rcos(angle);
         slot->frame++;
         if (slot->frame >= 10) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

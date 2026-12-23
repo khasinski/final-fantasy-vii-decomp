@@ -89,8 +89,8 @@ extern s32 MagicGetPitHeight(SVECTOR* pos);
 extern void MagicUpdatePit(void);
 extern void MagicDrawPitEffect(void);
 extern void MagicUpdateVortex(void);
-extern void MagicSinkTarget(void);
-extern void MagicSinkTargetAlt(void);
+extern void MagicSinkBystander(void);
+extern void MagicSwallowTarget(void);
 extern void MagicSpawnSandParticles(void);
 extern void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 

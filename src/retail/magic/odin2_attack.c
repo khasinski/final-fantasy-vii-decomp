@@ -1,40 +1,85 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin2.h"
+#include "move_prim.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 pad14[6];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicView;
-extern u8 g_BattleStageHideFlags;
-extern MATRIX g_MagicStageMatrix;
-extern SVECTOR g_MagicStageRotation;
+extern MagicMovePrim g_MagicPaletteMove;
 extern RECT g_MagicPictureFrom;
 extern RECT g_MagicPictureTo;
-extern u16 g_MagicPicture[0x800];
-extern s16 g_MagicCutLength;
 extern s16 g_MagicCameraVars[];
-extern s32 g_MagicTargets;
 extern u8 g_MagicTim[];
 extern s16 g_MagicCameraLeft[];
 extern s16 g_MagicCameraRight[];
 
 void BattleEnqueueStoreImage(RECT* rect, void* pixels);
 void MagicToggleTargets(void);
-void MagicInvertPicture(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicDrawClouds(void);
 void MagicDrawMoon(void);
 void MagicDrawHorizon(void);
 void MagicDrawFog(void);
 void MagicCutTargets(void);
-void MagicDrawFlash(void);
 void MagicUpdateRide(void);
+
+// Grey and inverted.
+void MagicInvertPicture(void) {
+    s32 i;
+    u16 mask;
+    u16 r;
+    u16 g;
+    u16 b;
+    s32 level;
+    u16 grey;
+
+    for (i = 0; i < PICTURE_PIXELS; i++) {
+        mask = g_MagicPicture[i] & 0x8000;
+        r = g_MagicPicture[i] & 0x1F;
+        g = (g_MagicPicture[i] >> 5) & 0x1F;
+        b = (g_MagicPicture[i] >> 10) & 0x1F;
+        grey = level = (r * 3 + g * 4 + b + 4) / 8;
+        if (grey != 0) {
+            grey = 0x1F - level;
+        } else if (mask) {
+            grey = 0x1F;
+        }
+        g_MagicPicture[i] = grey | (mask | (grey << 10) | (grey << 5));
+    }
+}
+
+// The stage turns white for six frames. The palette of the sky changes with it.
+void MagicDrawFlash(void) {
+    MagicOdinEffect* effect = CURRENT_EFFECT;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        g_BattleStageFarColor.r = 0x80;
+        g_BattleStageFarColor.g = 0x80;
+        g_BattleStageFarColor.b = 0x80;
+        g_BattleStageFade = 0x1000;
+        SET_MOVE_PRIM(&g_MagicPaletteMove);
+        g_MagicPaletteMove.to.x = 0x140;
+        g_MagicPaletteMove.to.y = 0x1F8;
+        g_MagicPaletteMove.to.w = 0x100;
+        g_MagicPaletteMove.to.h = 8;
+        g_MagicPaletteMove.fromX = 0x300;
+        g_MagicPaletteMove.fromY = 8;
+        AddPrim(&g_cDb->otFront[1], &g_MagicPaletteMove);
+    } else if (effect->frame == 6) {
+        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageFade = 0x800;
+        SET_MOVE_PRIM(&g_MagicPaletteMove);
+        g_MagicPaletteMove.to.x = 0x140;
+        g_MagicPaletteMove.to.y = 0x1F8;
+        g_MagicPaletteMove.to.w = 0x100;
+        g_MagicPaletteMove.to.h = 8;
+        g_MagicPaletteMove.fromX = 0x300;
+        g_MagicPaletteMove.fromY = 0;
+        AddPrim(&g_cDb->otFront[1], &g_MagicPaletteMove);
+        effect->startFrame = EFFECT_DONE;
+    }
+    effect->frame++;
+}
 
 void MagicUpdateAttack(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
@@ -55,7 +100,7 @@ void MagicUpdateAttack(void) {
             BattleEnqueueStoreImage(&g_MagicPictureFrom, g_MagicPicture);
         }
         if (frame == 9) {
-            g_BattleStageHideFlags |= 0xF;
+            g_BattleStageHideFlags |= STAGE_HIDE_SCENE | STAGE_HIDE_RAIN;
         }
     } else if ((frame -= 10) < 50) {
         if (frame == 0) {
@@ -67,7 +112,7 @@ void MagicUpdateAttack(void) {
             child->pos.vx = 0;
             child->pos.vy = 0;
             child->pos.vz = -5000;
-            BattleAkaoCommand(0x22, 0x40, 0x239, 0x23A, 0x23B);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x239, 0x23A, 0x23B);
         }
     } else if ((frame -= 50) < 25) {
     } else if ((frame -= 25) < 40) {
@@ -81,7 +126,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= 40) < 20) {
     } else if ((frame -= 20) < 25) {
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x23C, 0x23D, 0x23E);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x23C, 0x23D, 0x23E);
         }
     } else if ((frame -= 25) < 35) {
         if (frame == 0) {
@@ -103,7 +148,7 @@ void MagicUpdateAttack(void) {
             MagicToggleTargets();
         }
         if (frame == 10) {
-            BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
     } else if ((frame -= 25) < 15) {
         if (frame == 8) {
@@ -114,7 +159,7 @@ void MagicUpdateAttack(void) {
             MagicToggleTargets();
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
     } else if ((frame -= 15) < 15) {
         if (frame == 8) {
@@ -131,7 +176,7 @@ void MagicUpdateAttack(void) {
             MagicToggleTargets();
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x247, 0x248, 0x249);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
     } else if ((frame -= 15) < 0) {
         // never: every shorter time belongs to an act above
@@ -141,7 +186,7 @@ void MagicUpdateAttack(void) {
         }
     } else if ((frame -= g_MagicCutLength) < 15) {
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x24A, 0x24B, 0x24C);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x24A, 0x24B, 0x24C);
         }
     } else {
         effect->startFrame = EFFECT_DONE;

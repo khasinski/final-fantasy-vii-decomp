@@ -13,6 +13,17 @@ typedef struct {
     s16 pad18[4];
 } MagicHeartEffect;
 
+#define GROUND_GROW_FRAMES 20
+#define GROUND_HOLD_FRAMES 40
+#define GROUND_SHRINK_FRAMES 10
+#define PILLAR_GROW_FRAMES 20
+#define PILLAR_HOLD_FRAMES 30
+#define PILLAR_FADE_FRAMES 10
+#ifndef SPARKLE_FRAMES
+#define SPARKLE_FRAMES 32
+#endif
+#define DYING_FRAMES 30
+
 extern MagicHeartEffect g_BattleEffectSlots[];
 extern s32 g_MagicGroundScale;
 extern s32 g_MagicPillarScale;

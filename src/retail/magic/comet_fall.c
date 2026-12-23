@@ -15,7 +15,6 @@ typedef struct {
 
 extern MagicCometEffect g_BattleEffectSlots[];
 
-void BattleQueueTargetImpact(u32 target);
 void MagicDrawComet(void);
 void MagicDrawCrater(void);
 void MagicDrawRock(void);
@@ -23,7 +22,7 @@ void MagicDrawBurst(void);
 
 // The comet falls from behind the caster and strikes the target fifteen frames later.
 void MagicUpdateTarget(void) {
-    MagicCometEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* child;
     VECTOR back;
     s32 frame;
@@ -52,7 +51,7 @@ void MagicUpdateTarget(void) {
         child->pos.vx -= (back.vx * 300) >> 12;
         child->pos.vy -= (back.vy * 300) >> 12;
         child->pos.vz -= (back.vz * 300) >> 12;
-        BattleAkaoCommand(0x21, 0x40, 0x4C, 0x4D);
+        BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x4C, 0x4D);
     }
     if (frame == 15) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrater)];

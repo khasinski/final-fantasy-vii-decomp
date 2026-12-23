@@ -79,5 +79,5 @@ void MagicSpawnSparkles(s32 target, s32 caster) {
     effect->target = target;
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     effect->pos.vy = 0;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x8B);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x8B);
 }

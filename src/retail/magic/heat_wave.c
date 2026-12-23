@@ -23,7 +23,7 @@ void MagicDrawSwirl(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->angle;
@@ -51,7 +51,7 @@ void MagicDrawSwirl(void) {
 }
 
 void MagicDrawSpark(void) {
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicSpark.frameIndex = effect->shape;
@@ -73,7 +73,7 @@ void MagicDrawWave(void) {
     SVECTOR rotation;
     MATRIX view;
     MATRIX world;
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
     MagicHeatEffect* child;
     s16 sparkRadius;
     s16 radius;

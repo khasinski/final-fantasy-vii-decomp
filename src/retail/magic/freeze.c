@@ -96,17 +96,17 @@ void MagicDrawIce(void) {
     s32 frame = effect->frame;
 
     if (frame < 5) {
-        g_MagicIce.flags = 0x88;
+        g_MagicIce.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         g_MagicIce.color = -(frame << 12) / 5 + 0x1000;
     } else {
         frame -= 5;
         if (frame < 40) {
-            g_MagicIce.flags = 0x80;
+            g_MagicIce.flags = MODEL_DEPTH_CUE;
             g_MagicIce.color = 0;
         } else {
             frame -= 40;
             if (frame < 15) {
-                g_MagicIce.flags = 0x88;
+                g_MagicIce.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
                 g_MagicIce.color = (frame << 12) / 15;
             } else {
                 effect->startFrame = EFFECT_DONE;

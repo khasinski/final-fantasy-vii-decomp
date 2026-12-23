@@ -17,13 +17,13 @@ void MagicDrawPollen(MagicPollenEffect* effect) {
     rotation.vy = effect->angle;
     RotMatrixYXZ(&rotation, &matrix);
     matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
-    for (i = 0; i < 200; i++) {
+    for (i = 0; i < POLLEN_COUNT; i++) {
         if (g_MagicPollen[i].active) {
-            pos.vx = (rcos(g_MagicPollen[i].angle) * g_MagicPollen[i].radius * g_MagicPollen[i].frame / 20 *
-                      (effect->speed + 256)) >>
+            pos.vx = (rcos(g_MagicPollen[i].angle) * g_MagicPollen[i].radius * g_MagicPollen[i].frame / FLIGHT_FRAMES *
+                      (effect->spread + 256)) >>
                      20;
-            pos.vy = (rsin(g_MagicPollen[i].angle) * g_MagicPollen[i].radius * g_MagicPollen[i].frame / 20 *
-                      (effect->speed + 256)) >>
+            pos.vy = (rsin(g_MagicPollen[i].angle) * g_MagicPollen[i].radius * g_MagicPollen[i].frame / FLIGHT_FRAMES *
+                      (effect->spread + 256)) >>
                      20;
             pos.vz = 0;
             SetRotMatrix(&matrix);
@@ -36,9 +36,9 @@ void MagicDrawPollen(MagicPollenEffect* effect) {
             SetTransMatrix(&g_BattleWorldView.m);
             tile = g_MagicPrimBuffer;
             SetTile1(tile);
-            tile->code = 0x6A;
+            tile->code = 0x6A; // TILE_1, semi-transparent
             otz = RotTransPers(&pos, (s32*)&tile->x0, &p, &flag);
-            level = g_MagicPollen[i].frame > 16 ? 25 - g_MagicPollen[i].frame : 8;
+            level = g_MagicPollen[i].frame > 16 ? POLLEN_FRAMES - g_MagicPollen[i].frame : 8;
             tile->r0 = level * 13;
             tile->g0 = level * 13;
             tile->b0 = 0;

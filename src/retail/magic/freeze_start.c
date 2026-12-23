@@ -25,7 +25,7 @@ void MagicUpdateFreeze(void) {
         g_BattleStageFarColor.b = 128;
     }
     if (effect->frame == 4) {
-        BattleAkaoCommand(0x21, BattlePositionToStereoPan(&g_MagicCenter), 0x1C4, 0x1C5);
+        BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattlePositionToStereoPan(&g_MagicCenter), 0x1C4, 0x1C5);
         BattleEffectRegister(MagicSpawnFlakes);
     }
     if (effect->frame == 34) {

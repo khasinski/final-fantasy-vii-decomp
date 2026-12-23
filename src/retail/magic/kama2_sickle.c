@@ -1,14 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kama.h"
 
-#ifndef SICKLE_FLAGS
-#define SICKLE_FLAGS 0
-#endif
-
-extern ModelRenderDesc g_MagicSickle; // before the code: only this descriptor refers to the model
+extern ModelRenderDesc g_MagicSickle;
 extern VECTOR g_MagicSickleScale;
 
-// Half a circle round the middle between the caster and the target, in 35 frames.
+// Half a circle round the middle between the caster and the target.
 void MagicDrawSickle(void) {
     MATRIX matrix;
     MATRIX view;
@@ -18,8 +14,8 @@ void MagicDrawSickle(void) {
     s32 flag;
     MagicSickleEffect* effect = CURRENT_EFFECT;
 
-    offset.vx = (rsin((effect->phase << 12) / 35 + 2048) * effect->radius) >> 12;
-    offset.vz = (rcos((effect->phase << 12) / 35 + 2048) * effect->radius) >> 12;
+    offset.vx = (rsin((effect->phase << 12) / SICKLE_FRAMES + 2048) * effect->radius) >> 12;
+    offset.vz = (rcos((effect->phase << 12) / SICKLE_FRAMES + 2048) * effect->radius) >> 12;
     offset.vy = 0;
     RotMatrixYXZ(&effect->turn, &matrix);
     matrix.t[0] = effect->pos.vx;
@@ -40,13 +36,13 @@ void MagicDrawSickle(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    if (SICKLE_FLAGS & MODEL_DEPTH_CUE) {
-        SetFarColor(0, 0, 0);
-    }
+#ifdef SICKLE_DEPTH_CUE
+    SetFarColor(0, 0, 0);
+#endif
     g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->phase += effect->phaseStep;
-        if (++effect->frame == 35) {
+        if (++effect->frame == SICKLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

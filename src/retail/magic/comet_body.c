@@ -34,7 +34,7 @@ void MagicDrawSpark(void);
 // Draw the tail along the flight path, the tumbling core and the shadow, then shed
 // three sparks from a ring around the head.
 void MagicDrawComet(void) {
-    MagicCometEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* spark;
     SVECTOR* local = COMET_LOCAL_POINT;
     VECTOR* world = COMET_WORLD_POINT;

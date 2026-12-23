@@ -6,12 +6,6 @@
 #define FLOW_COLOR(channels) (*(s32*)&(channels) | 0x2E000000) // red and blue of a particle
 
 typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} HadesFlowEffect;
-
-typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
 } HadesFlowPoint;
@@ -28,7 +22,6 @@ typedef struct {
     HadesFlowPoint points[FLOW_POINT_COUNT];
 } HadesFlowWork;
 
-extern HadesFlowEffect g_BattleEffectSlots[];
 extern HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT];
 extern SpriteAnim g_MagicFlowFrames;
 extern SpriteRenderDesc g_MagicBlastDesc;
@@ -124,7 +117,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
 
 // Sparks that start in a wide ring around the cauldron.
 void MagicUpdateRingSparks(void) {
-    HadesFlowEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
     HadesFlowParticle* particles = g_MagicParticles->u.flow;
     s32 i;
@@ -143,7 +136,7 @@ void MagicUpdateRingSparks(void) {
     }
     MagicUpdateFlow(particles, work);
     if (slot->frame >= 68) {
-        slot->state = EFFECT_DONE;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (slot->frame < 40) {
@@ -183,7 +176,7 @@ void MagicUpdateRingSparks(void) {
 // The blast of steam as Hades attacks.
 void MagicUpdateBlast(void) {
     MATRIX screen;
-    HadesFlowEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
     HadesBlastParticle* particles = g_MagicParticles->blast;
     HadesBlastParticle* p;
     s32 i;
@@ -239,7 +232,7 @@ void MagicUpdateBlast(void) {
 
     if (!g_BattlePaused) {
         if (slot->frame >= 29) {
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         if (slot->frame < 29) {
             s32 scale = 6160;
@@ -285,7 +278,7 @@ void MagicUpdateBlast(void) {
 
 // Sparks that start anywhere over the stage.
 void MagicUpdateStageSparks(void) {
-    HadesFlowEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
     HadesFlowParticle* particles = g_MagicParticles->u.flow;
     s32 i;
@@ -302,7 +295,7 @@ void MagicUpdateStageSparks(void) {
     }
     MagicUpdateFlow(particles, work);
     if (slot->frame >= 68) {
-        slot->state = EFFECT_DONE;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (slot->frame < 40) {
@@ -336,34 +329,34 @@ void MagicUpdateStageSparks(void) {
 }
 
 void MagicStartRingSparks(void) {
-    HadesFlowEffect* slot;
+    HadesBaseEffect* slot;
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == 2) {
             BattleEffectRegister(MagicUpdateRingSparks);
             for (i = FLOW_PARTICLE_COUNT - 1; i >= 0; i--) {
                 g_MagicParticles->u.flow[i].frame = 0;
             }
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }
 }
 
 void MagicStartBlast(void) {
-    HadesFlowEffect* slot;
+    HadesBaseEffect* slot;
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == 2) {
             BattleEffectRegister(MagicUpdateBlast);
             for (i = 299; i >= 0; i--) {
                 g_MagicParticles->blast[i].active = 0;
             }
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }
@@ -371,17 +364,17 @@ void MagicStartBlast(void) {
 
 // Clears the particles of the blast, although the sparks do not use them.
 void MagicStartStageSparks(void) {
-    HadesFlowEffect* slot;
+    HadesBaseEffect* slot;
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == 2) {
             BattleEffectRegister(MagicUpdateStageSparks);
             for (i = 299; i >= 0; i--) {
                 g_MagicParticles->blast[i].active = 0;
             }
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }

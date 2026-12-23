@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "napalm.h"
 
+#define WAVE_FRAMES 30
+
 extern s16 g_MagicWaveLevel;
 extern ModelRenderDesc g_MagicWave;
 extern s32 g_MagicWaveOuterModel[];
@@ -41,14 +43,14 @@ void MagicDrawWave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicWave.flags = 0x28;
+    g_MagicWave.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWave.model = (s32*)g_MagicWaveModel;
     g_MagicWave.color = g_MagicWaveLevel << 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicWave.flags = 0x28;
+    g_MagicWave.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWave.model = g_MagicWaveInnerModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicWave.flags = 0xA8;
+    g_MagicWave.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWave.model = g_MagicWaveOuterModel;
     g_MagicWave.color = 0x1000 - g_MagicWaveLevel * 0x200;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -61,9 +63,9 @@ void MagicDrawWave(void) {
             a = &from[i];
             b = &to[i];
             vertex = &vertices[i];
-            vertex->vx = a->vx + (b->vx - a->vx) * effect->frame / 30;
-            vertex->vy = a->vy + (b->vy - a->vy) * effect->frame / 30;
-            vertex->vz = a->vz + (b->vz - a->vz) * effect->frame / 30;
+            vertex->vx = a->vx + (b->vx - a->vx) * effect->frame / WAVE_FRAMES;
+            vertex->vy = a->vy + (b->vy - a->vy) * effect->frame / WAVE_FRAMES;
+            vertex->vz = a->vz + (b->vz - a->vz) * effect->frame / WAVE_FRAMES;
         }
         if (effect->frame < 22) {
             radius = effect->frame * 80;
@@ -77,11 +79,11 @@ void MagicDrawWave(void) {
             }
         }
         g_BattleCameraTarget.vy += (s16)(effect->frame % 2) * 16 - 8;
-        if (effect->frame >= 23) {
+        if (effect->frame >= WAVE_FRAMES - 7) {
             g_MagicWaveLevel--;
         }
         effect->frame++;
-        if (effect->frame == 30) {
+        if (effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

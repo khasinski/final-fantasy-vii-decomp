@@ -15,5 +15,5 @@ void MagicBeginAttack(void) {
     effect->pos.vy = -0x600;
     effect->scale = 0x900;
     g_MagicCenter = effect->pos;
-    BattleAkaoCommand(0x29, BattleEntityGetStereoPan(g_MagicTargets), 0xA3);
+    BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(g_MagicTargets), 0xA3);
 }

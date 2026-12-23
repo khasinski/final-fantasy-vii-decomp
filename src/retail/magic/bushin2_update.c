@@ -34,7 +34,6 @@ typedef struct {
 extern Bushin2Effect g_BattleEffectSlots[];
 extern MagicActorState g_BattleActorStates[];
 extern BattleWeaponModel g_BattleWeaponModels[];
-extern u8 g_BattleStageHideFlags;
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
 extern s16 g_MagicFlashLevel;
@@ -280,7 +279,7 @@ void MagicUpdateBushin(void) {
             }
             if (g_MagicRound < LAST_ROUND) {
                 if (g_MagicRound == LAST_ROUND - 1) {
-                    g_BattleStageHideFlags |= 7;
+                    g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
                 } else {
                     g_BattleStageFarColor.r = g_MagicStageColors[g_MagicRound].r;
                     g_BattleStageFarColor.g = g_MagicStageColors[g_MagicRound].g;
@@ -329,7 +328,7 @@ void MagicUpdateBushin(void) {
     }
     if (effect->frame == 265) {
         g_BattleStageFade = 0;
-        g_BattleStageHideFlags &= 0xF8;
+        g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
     }
     if (++effect->frame == 280) {
         g_MagicDone = 1;

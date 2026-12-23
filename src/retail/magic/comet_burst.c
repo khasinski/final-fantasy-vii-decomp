@@ -18,7 +18,7 @@ extern SpriteRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstFrameCount;
 
 void MagicDrawBurst(void) {
-    MagicBurstEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBurstEffect* effect = CURRENT_EFFECT;
 
     g_MagicBurst.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, BURST_SCALE, 0);

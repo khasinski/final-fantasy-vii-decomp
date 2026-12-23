@@ -125,7 +125,7 @@ void MagicUpdateMoon(void) {
         fade = 0x800 - ((effect->frame - 62) << 8);
     }
     if (effect->frame == 65) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -135,7 +135,7 @@ void MagicUpdateMoon(void) {
         fade = 0;
         g_BattleStageFarColor.r = 0;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(0x28, BattlePositionToStereoPan(&effect->pos), 0);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
     }
     SET_STAGE_FADE(fade);
     effect->frame++;
@@ -156,8 +156,8 @@ void MagicStartMoon(void) {
     }
     effect->size = radius;
     effect->moonSpawned = 0;
-    BattleAkaoCommand(0x28, BattlePositionToStereoPan(&effect->pos), 0x128);
-    BattleAkaoCommand(0x29, BattlePositionToStereoPan(&effect->pos), 0x1AA);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x128);
+    BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1AA);
 }
 
 void MagicStart(s32 targets, s32 caster) {

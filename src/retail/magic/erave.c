@@ -112,7 +112,8 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == g_MagicSoundFrames[effect->u.attack.sound]) {
         BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[10], &effect->pos);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), g_MagicSounds[effect->u.attack.sound]);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos),
+                          g_MagicSounds[effect->u.attack.sound]);
         effect->u.attack.sound++;
     }
     g_BattleModels[g_MagicSource].rootTrans = g_MagicSourcePos;

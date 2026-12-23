@@ -65,20 +65,20 @@ void MagicDrawPillar(void) {
     s32 frame = effect->frame;
 
     if (frame < 5) {
-        g_MagicPillar.flags = 0x80;
+        g_MagicPillar.flags = MODEL_DEPTH_CUE;
         g_MagicPillar.color = 0;
         g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[1][1] = g_MagicPillarMatrix.m[2][2] =
             effect->frame * 144 + 0x80;
     } else {
         frame -= 5;
         if (frame < 30) {
-            g_MagicPillar.flags = 0x80;
+            g_MagicPillar.flags = MODEL_DEPTH_CUE;
             g_MagicPillar.color = 0;
             g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[1][1] = g_MagicPillarMatrix.m[2][2] = 0x350;
         } else {
             frame -= 30;
             if (frame < 15) {
-                g_MagicPillar.flags = 0x88;
+                g_MagicPillar.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
                 g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[1][1] = g_MagicPillarMatrix.m[2][2] = 0x350;
                 g_MagicPillar.color = (frame << 12) / 15;
             } else {

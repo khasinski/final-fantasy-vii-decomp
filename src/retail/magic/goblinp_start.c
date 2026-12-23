@@ -45,5 +45,5 @@ void MagicStart(s32 targets) {
     }
     BattleEffectRegister(MagicSpawnPunch);
     g_MagicSparkCount = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x9E);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9E);
 }

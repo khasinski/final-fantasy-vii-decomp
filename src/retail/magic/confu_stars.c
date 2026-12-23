@@ -19,7 +19,7 @@ void MagicStartStars(void) {
             }
         }
     }
-    effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateGroup)];
     if (count == 1) {

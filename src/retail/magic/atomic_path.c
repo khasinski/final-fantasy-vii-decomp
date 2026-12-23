@@ -5,7 +5,7 @@
 
 extern MagicAtomicEffect* g_MagicBallEffect;
 
-// Three phases: a ball gathers energy at the caster, a bolt joins it with the target, the target bursts.
+// Three phases: a ball gathers energy over the middle of the scene, a bolt joins it with the target, the target bursts.
 void MagicUpdatePath(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
     MagicAtomicEffect* child;

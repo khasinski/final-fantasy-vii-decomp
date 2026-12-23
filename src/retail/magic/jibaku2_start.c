@@ -83,7 +83,7 @@ void MagicUpdateAttack(void) {
                 child->velocity.vx = (rsin(angle) * 60) >> 12;
                 child->velocity.vz = (rcos(angle) * 60) >> 12;
                 child->velocity.vy = -rand() % 40 - 120;
-                child->kind = 5;
+                child->kind = BURST_FLYING;
             }
         }
         if (effect->frame >= 33 && effect->frame < 44) {

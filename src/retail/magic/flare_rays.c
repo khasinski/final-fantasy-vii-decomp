@@ -12,7 +12,7 @@ extern s32 g_MagicShellModel[];
 extern SpriteRenderDesc g_MagicLens;
 
 void MagicDrawFlareRays(void) {
-    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -53,7 +53,7 @@ void MagicDrawFlareRays(void) {
 }
 
 void MagicDrawFlareShell(void) {
-    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -94,7 +94,7 @@ void MagicDrawFlareShell(void) {
 }
 
 void MagicDrawFlareOuterShell(void) {
-    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -135,7 +135,7 @@ void MagicDrawFlareOuterShell(void) {
 }
 
 void MagicDrawFlareLens(void) {
-    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR unused;
     MATRIX unusedMatrix;
     VECTOR unusedScale;

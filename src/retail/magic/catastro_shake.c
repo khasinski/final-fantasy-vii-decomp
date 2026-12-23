@@ -10,7 +10,7 @@ typedef struct {
 extern CatastroShakeEffect g_BattleEffectSlots[];
 
 void MagicShakeScreen(void) {
-    CatastroShakeEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    CatastroShakeEffect* slot = CURRENT_EFFECT;
 
     if (g_BattlePaused != 0) {
         return;

@@ -13,7 +13,6 @@
 #define g_MagicImpact g_MagicBattleImpact
 #define g_MagicImpactFrameCount g_MagicBattleImpactFrameCount
 #else
-extern void* g_MagicPrimBuffer;
 #define IMPACT_BUFFER g_MagicPrimBuffer
 #ifdef IMPACT_EXACT_END
 #define MagicDrawImpact MagicDrawImpactExact
@@ -31,7 +30,6 @@ typedef struct {
 
 #ifdef IMPACT_DETACHED
 extern MagicImpactEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 #else
 extern MagicImpactEffect g_BattleEffectSlots[];
 #endif
@@ -43,7 +41,7 @@ void MagicDrawImpact(void) {
 #ifdef IMPACT_DETACHED
     MagicImpactEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 #else
-    MagicImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicImpactEffect* effect = CURRENT_EFFECT;
 #endif
 
     BattleSetBillboardMatrix(&effect->pos, IMPACT_SCALE, 0);

@@ -166,7 +166,7 @@ void MagicUpdateFall(void) {
             g_BattleModels[effect->slot].rootTrans.vy = g_MagicRestPositions[effect->slot].vy;
             if ((g_MagicTargets >> effect->slot) & 1) {
                 BattleQueueTargetImpact(effect->slot);
-                BattlePlaySoundAtActor(0x149, effect->slot, 0x40);
+                BattlePlaySoundAtActor(0x149, effect->slot, AKAO_PAN_CENTER);
             }
             effect->startFrame = EFFECT_DONE;
         }

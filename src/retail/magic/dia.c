@@ -62,7 +62,7 @@ extern MATRIX g_MagicDirection; // from the caster to the targets
 void MagicSetViewTransform(SVECTOR* pos, SVECTOR* angles, s16 scale, s32 depth);
 
 void MagicDrawStar(void) {
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
 
     MagicSetViewTransform(&effect->pos, &g_MagicStarAngles, rsin(effect->frame * 51) * 6, -1000);
     SetFarColor(0, 0, 0);
@@ -76,7 +76,7 @@ void MagicDrawStar(void) {
 }
 
 void MagicDrawHalo(void) {
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, (s16)(rsin(effect->frame * 12) * 6), -1000);
     SetFarColor(0, 0, 0);
@@ -90,7 +90,7 @@ void MagicDrawHalo(void) {
 }
 
 void MagicDrawRay(void) {
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
 
     MagicSetViewTransform(&effect->pos, &g_MagicRayAngles, rsin(effect->frame * 68) >> 1, -1000);
     SetFarColor(0, 0, 0);
@@ -109,7 +109,7 @@ void MagicDrawIcicle(void) {
     MATRIX world;
     MATRIX direction;
     MATRIX view;
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
 
     RotMatrixZYX(&effect->velocity, &direction);
     g_MagicIciclePos.vx = 0;
@@ -140,7 +140,7 @@ void MagicDrawIcicle(void) {
 }
 
 void MagicDrawMist(void) {
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x4000, 0);
     g_MagicMist.frames = g_MagicMistFrames[effect->variant];
@@ -183,7 +183,7 @@ void MagicDrawMist(void) {
 void MagicDrawShard(void) {
     MATRIX world;
     MATRIX view;
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
     s16 i;
 
     BattleMatrixFromDirection(&effect->velocity, &world);
@@ -237,7 +237,7 @@ void MagicDrawRing(void) {
     MATRIX world;
     MATRIX view;
     VECTOR scale;
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
 
     if (effect->frame >= 3) {
         RotMatrixYXZ(&g_MagicRingAngles, &world);
@@ -265,7 +265,7 @@ void MagicDrawCone(void) {
     MATRIX world;
     MATRIX view;
     VECTOR scale;
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicConeAngles, &world);
     MulMatrix0(&g_MagicDirection, &world, &world);
@@ -296,7 +296,7 @@ void MagicDrawWave(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR unused;
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
     MagicDiaEffect* child;
 
     RotMatrixYXZ(&g_MagicWaveAngles, &world);
@@ -334,7 +334,7 @@ void MagicDrawWave(void) {
 }
 
 void MagicFlashScreen(void) {
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
     s16 level = (rsin(effect->frame * 68) * 255) >> 12;
 
     g_BattlePrim = BattleAddScreenFlash(level, level, level);
@@ -349,7 +349,7 @@ void MagicUpdateDia(void) {
     SVECTOR offset;
     SVECTOR angles;
     MATRIX rotation;
-    MagicDiaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDiaEffect* effect = CURRENT_EFFECT;
     MagicDiaEffect* child;
     s16 angle;
     s16 i;

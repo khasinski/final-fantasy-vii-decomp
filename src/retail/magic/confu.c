@@ -3,7 +3,7 @@
 #include "confu.h"
 
 void MagicDrawDust(void) {
-    MagicStarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicStarEffect* effect = CURRENT_EFFECT;
 
     g_MagicDust.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
@@ -20,7 +20,7 @@ void MagicDrawDust(void) {
 
 // Dust in every direction along the ground.
 void MagicSpawnDust(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     MagicStarEffect* dust;
     VECTOR direction;
     s32 scale;
@@ -56,7 +56,7 @@ void MagicSpawnDust(void) {
 
 // A star that bounces on the ground. Every fourth frame it is twice as bright.
 void MagicDrawStar(void) {
-    MagicStarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicStarEffect* effect = CURRENT_EFFECT;
     u8 level;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
@@ -91,7 +91,7 @@ void MagicDrawStar(void) {
 }
 
 void MagicSpawnStars(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     MagicStarEffect* star;
     VECTOR direction;
     s32 scale;
@@ -128,7 +128,7 @@ void MagicSpawnStars(void) {
 
 // The version for a group: the doll only shows itself above it.
 void MagicUpdateGroup(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     EffectModelStartEvent* event;
     s32 i;
 
@@ -136,7 +136,7 @@ void MagicUpdateGroup(void) {
         event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->Pos = effect->pos;
         event->RotY = effect->angle;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x19F);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19F);
     } else if (effect->frame == 42) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
@@ -177,7 +177,7 @@ s32 MagicGetFallTime(s32 height, s32 velocity, s32 gravity, s32 floor) {
 }
 
 void MagicUpdateDoll(void) {
-    MagicHopEffect* effect = (MagicHopEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHopEffect* effect = (MagicHopEffect*)CURRENT_EFFECT;
     MagicOrbitEffect* child;
     EffectModelStartEvent* event;
     VECTOR delta;
@@ -193,7 +193,7 @@ void MagicUpdateDoll(void) {
         event->Pos = effect->pos;
         event->RotY = effect->angle;
         effect->state = HOP_RISE;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1A1);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A1);
         break;
     case HOP_RISE:
         effect->pos.vy += effect->rise;
@@ -204,7 +204,7 @@ void MagicUpdateDoll(void) {
             effect->velocity.pad = 68;
             g_MagicHopSpeed += 20;
             effect->state = HOP_APPROACH;
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x19F);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19F);
         }
         break;
     case HOP_APPROACH:
@@ -238,7 +238,7 @@ void MagicUpdateDoll(void) {
                 g_MagicHopSpeed += 20;
                 effect->pos.vy += effect->velocity.vy;
                 effect->velocity.vy += effect->velocity.pad;
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x99);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x99);
             } else {
                 time = MagicGetFallTime(0, -1800, 220, g_MagicTargetHead.vy);
                 if (time == 0) {
@@ -252,7 +252,7 @@ void MagicUpdateDoll(void) {
                 effect->pos.vy += effect->velocity.vy;
                 effect->state = HOP_ATTACK;
                 effect->velocity.vy += effect->velocity.pad;
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1A9);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A9);
             }
         }
         break;
@@ -340,7 +340,7 @@ void MagicUpdateDoll(void) {
 
 // One of the eight stars around the head of a single target.
 void MagicDrawOrbitStar(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR offset;
     MATRIX view;
@@ -382,7 +382,7 @@ void MagicDrawOrbitStar(void) {
 }
 
 void MagicDrawFallingStar(void) {
-    MagicStarEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicStarEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR unused;
     MATRIX view;
@@ -433,7 +433,7 @@ void MagicDrawFallingStar(void) {
 }
 
 void MagicSpawnOrbit(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     MagicOrbitEffect* star;
     s32 scale;
     s32 i;
@@ -448,7 +448,7 @@ void MagicSpawnOrbit(void) {
             star->radius = scale;
             star->distance = effect->radius;
         }
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x19E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19E);
     }
     if (effect->frame >= 60) {
         effect->startFrame = EFFECT_DONE;
@@ -458,7 +458,7 @@ void MagicSpawnOrbit(void) {
 
 // Stars fall in a ring around the center of a group, each facing outwards.
 void MagicSpawnFallingStars(void) {
-    MagicOrbitEffect* effect = (MagicOrbitEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     MagicStarEffect* star;
     VECTOR direction;
     VECTOR forward = {0, 0, 0x1000};
@@ -493,7 +493,7 @@ void MagicSpawnFallingStars(void) {
         }
     }
     if (effect->frame == 17) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x19E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x19E);
     }
     if (effect->frame >= 60) {
         effect->startFrame = EFFECT_DONE;

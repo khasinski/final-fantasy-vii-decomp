@@ -245,7 +245,7 @@ void MagicLiftTarget(void) {
                     g_MagicBurst[slot][i].active = 0;
                 }
 #ifndef RETAIL_JP
-                BattleAkaoCommand(0x20, BattlePositionToStereoPan(&burst->pos), 0xA6);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&burst->pos), 0xA6);
 #endif
             }
             g_BattleModels[slot].rootTrans.vy = g_MagicSavedTrans[slot].vy;
@@ -268,7 +268,7 @@ void MagicLiftTarget(void) {
                 }
             }
 #ifdef RETAIL_JP
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&burst->pos), 0xA6);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&burst->pos), 0xA6);
 #endif
         }
         effect->startFrame = EFFECT_DONE;

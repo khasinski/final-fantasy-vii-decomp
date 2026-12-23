@@ -1,23 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin1.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 scale;
-    s16 width;
-    s16 pad18[4];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
 #define ODIN_IMPACT_FILE 2
 
-extern MATRIX g_MagicView;
 extern MATRIX g_MagicStageMatrix;
 extern s16 g_BattleProjection;
-extern u8 g_BattleStageHideFlags;
 extern s32 g_MagicVictim;
 extern u8 g_MagicTim[];
 extern s32 g_MagicMorphLevel;
@@ -27,7 +14,6 @@ extern SVECTOR g_MagicSparkPos[4];
 extern s16 g_MagicSparkScales[4];
 
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
-void MagicStartZoom(s32 from, s32 to, s32 frames);
 void MagicDrawSky(void);
 void MagicUpdateRain(void);
 void MagicDrawLightning(void);
@@ -44,6 +30,20 @@ void MagicDrawSpark(void);
 void MagicDrawPillar(void);
 void MagicDrawGlare(void);
 void MagicDrawSplash(void);
+
+#define ODIN_DISTANCE 3400
+
+extern SVECTOR g_MagicStageRotation;
+extern MagicVertexList g_MagicShellModel;
+extern MagicVertexList g_MagicCoreModel;
+extern SVECTOR g_MagicShellShape[];
+extern SVECTOR g_MagicCoreShape[];
+extern SVECTOR g_MagicShellDeltas[];
+extern SVECTOR g_MagicCoreDeltas[];
+extern s16 g_MagicCameraFar[];
+extern s16 g_MagicCameraNear[];
+
+void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // The whole attack, one act after another.
 void MagicUpdateAttack(void) {
@@ -76,7 +76,7 @@ void MagicUpdateAttack(void) {
             g_BattleStageFarColor.b = 0;
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x253, 0x254, 0x255);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x253, 0x254, 0x255);
         }
     } else if ((frame -= 65) < 15) {
     } else if ((frame -= 15) < 15) {
@@ -92,11 +92,11 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= 15) < 60) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnDust);
-            BattleAkaoCommand(0x21, 0x40, 0x256, 0x257);
+            BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x256, 0x257);
         }
     } else if ((frame -= 60) < 15) {
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x258, 0x259, 0x25A);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x258, 0x259, 0x25A);
         }
     } else if ((frame -= 15) < 25) {
     } else if ((frame -= 25) < 20) {
@@ -134,7 +134,7 @@ void MagicUpdateAttack(void) {
         child->scale = 0x1000;
         child->width = rand() % 200 + 100;
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x25B, 0x25C, 0x25D);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x25B, 0x25C, 0x25D);
         }
     } else if ((frame -= 15) < 25) {
         if (frame == 0) {
@@ -188,11 +188,42 @@ void MagicUpdateAttack(void) {
             BattleQueueTargetImpact(g_MagicVictim);
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x25E, 0x25F, 0x260);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x25E, 0x25F, 0x260);
         }
     } else {
         g_BattleStageHideFlags = 0;
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    SVECTOR pos;
+    s32 i;
+
+    BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+        if ((targets >> i) & 1) {
+            g_MagicVictim = i;
+            break;
+        }
+    }
+    BattleGetPartPosition(g_MagicVictim, g_BattleModels[g_MagicVictim].boneIndices[0], &pos);
+    if (pos.vz > g_BattleModels[caster].rootTrans.vz) {
+        g_MagicStageMatrix.t[2] = pos.vz - ODIN_DISTANCE;
+    } else {
+        g_MagicStageRotation.vy = 0x800;
+        g_MagicStageMatrix.t[2] = pos.vz + ODIN_DISTANCE;
+    }
+    g_MagicStageMatrix.t[0] = pos.vx;
+    RotMatrixYXZ(&g_MagicStageRotation, &g_MagicStageMatrix);
+    MagicGetVertexDeltas(&g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas);
+    MagicGetVertexDeltas(&g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas);
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].pos = pos;
+    if (rand() & 0x100) {
+        MagicSpawnCamera(g_MagicCameraNear, &g_MagicStageMatrix, caster);
+    } else {
+        MagicSpawnCamera(g_MagicCameraFar, &g_MagicStageMatrix, caster);
+    }
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

@@ -5,7 +5,7 @@ extern Bushin2Effect g_BattleEffectSlots[];
 
 // Draws the drops until the flash is over.
 void MagicUpdateDrops(void) {
-    Bushin2Effect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2Effect* effect = CURRENT_EFFECT;
     MagicDrop* drop = g_MagicDrops;
 
     for (g_MagicDropIndex = 0; g_MagicDropIndex < DROP_COUNT; g_MagicDropIndex++, drop++) {

@@ -20,7 +20,7 @@ extern EscapeEffect g_BattleEffectSlots[];
 void MagicEscapeTick(void) {
     EscapeWork* work = (EscapeWork*)0x1F800000;
     MATRIX* matrix = &work->matrix;
-    EscapeEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EscapeEffect* effect = CURRENT_EFFECT;
     long p;
     long flag;
     s32 frame;

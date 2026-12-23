@@ -121,8 +121,8 @@ void MagicDrawIce(void) {
     CompMatrix(&g_BattleWorldView.m, &view, &view);
     RotMatrixYXZ(&g_MagicIceAngles, &spin);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer =
-        MagicAddScatteredPrims(&g_MagicIce, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
+    g_MagicPrimBuffer = MagicAddScatteredPrims(
+        &g_MagicIce, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
     if (!g_BattlePaused) {
         if (effect->frame >= FALL_FRAME && effect->frame < 48) {
             frame = effect->frame - FALL_FRAME;

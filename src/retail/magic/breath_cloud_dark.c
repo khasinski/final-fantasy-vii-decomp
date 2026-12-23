@@ -4,7 +4,7 @@
 
 // A cloud around the target. The first kind is smaller and darkens what is behind it.
 void MagicDrawCloud(void) {
-    MagicBreathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBreathEffect* effect = CURRENT_EFFECT;
     MATRIX* view = BattleSetBillboardMatrix(&effect->pos, effect->shape == 0 ? 0x2000 : 0x3000, 0);
 
     g_MagicCloud.frameIndex = effect->frame;

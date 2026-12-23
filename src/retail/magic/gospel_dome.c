@@ -4,7 +4,6 @@
 #define DOME_SIDES 32
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 166
-#define OFF_SCREEN 0x60000 // flags of RotAverage4
 #define G4_CODE (0x3A << 24)
 #define F4_CODE (0x2A << 24)
 #define SUBTRACT 0x20
@@ -61,7 +60,7 @@ void MagicDrawDome(s32 color, s32 radius) {
             RotAverage4(&g_MagicDomeWork->outer[i], &g_MagicDomeWork->outer[i + 1], &g_MagicDomeWork->inner[i],
                         &g_MagicDomeWork->inner[i + 1], (long*)&wall->x0, (long*)&wall->x1, (long*)&wall->x2,
                         (long*)&wall->x3, &g_MagicDomeWork->p, &g_MagicDomeWork->flag);
-        if (!(g_MagicDomeWork->flag & OFF_SCREEN)) {
+        if (!(g_MagicDomeWork->flag & GTE_CLIP_FLAGS)) {
             depthOt = &g_cDb->ot[depth >> 2];
             BattleAddDrawModePrim(depthOt, SUBTRACT);
             wall->tag = 8 << 24;
@@ -118,7 +117,7 @@ void MagicDrawDome(s32 color, s32 radius) {
             &g_MagicDomeWork->inner[i], &g_MagicDomeWork->inner[(i + 1) % DOME_SIDES], &g_MagicDomeWork->outer[i],
             &g_MagicDomeWork->outer[(i + 1) % DOME_SIDES], (long*)&wall->x0, (long*)&wall->x1, (long*)&wall->x2,
             (long*)&wall->x3, &g_MagicDomeWork->p, &g_MagicDomeWork->flag);
-        if (!(g_MagicDomeWork->flag & OFF_SCREEN)) {
+        if (!(g_MagicDomeWork->flag & GTE_CLIP_FLAGS)) {
             wall->tag = 8 << 24;
             *(u32*)&wall->r0 = *(u32*)&wall->r1 = G4_CODE;
             *(u32*)&wall->r2 = *(u32*)&wall->r3 = color;

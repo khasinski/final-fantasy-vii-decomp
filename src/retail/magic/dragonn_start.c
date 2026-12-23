@@ -21,5 +21,5 @@ void MagicStart(s32 targets, s32 caster) {
         }
     }
     BattleEffectRegister(MagicSpawnRings);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x130);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x130);
 }

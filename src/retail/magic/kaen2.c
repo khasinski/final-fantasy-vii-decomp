@@ -4,12 +4,12 @@
 void MagicDrawBlast(void) {
     MagicFlameEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 
-    BattleSetBillboardMatrix(&effect->pos, effect->picture == 2 ? 0x2000 : 0x3000, 0);
+    BattleSetBillboardMatrix(&effect->pos, effect->picture == BLAST_MOUTH ? 0x2000 : 0x3000, 0);
     g_MagicBlast.frames = g_MagicBlastFrames[effect->picture];
     g_MagicBlast.frameIndex = effect->frame;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (effect->picture == 1) {
+        if (effect->picture == BLAST_FLAME) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;

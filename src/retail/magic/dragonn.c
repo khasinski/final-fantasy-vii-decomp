@@ -57,7 +57,7 @@ void MagicDrawDisc(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicDisc;
-    SCRATCH_MODEL->flags = 8;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->tpage = 0x20;
@@ -99,7 +99,7 @@ void MagicDrawClosingRing(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicClosingRings[effect->ring];
-    SCRATCH_MODEL->flags = 0x88;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
@@ -145,7 +145,7 @@ void MagicDrawOpeningRing(void) {
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
     model->model = g_MagicOpeningRings[effect->ring];
-    SCRATCH_MODEL->flags = 0x88;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;

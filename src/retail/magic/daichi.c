@@ -94,7 +94,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
                         &g_MagicRibbonWork->vertices[2], &g_MagicRibbonWork->vertices[3], (long*)&poly->x0,
                         (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicRibbonWork->p,
                         &g_MagicRibbonWork->flag);
-        if (!(g_MagicRibbonWork->flag & 0x60000)) {
+        if (!(g_MagicRibbonWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = 0x09000000;
             *(s32*)&poly->r0 = g_MagicRibbonWork->color;
             if (i == 0) {
