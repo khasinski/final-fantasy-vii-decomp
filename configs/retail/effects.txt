@@ -74,7 +74,7 @@ freeze dispatch flip_8000 freeze freeze_flare freeze_ring freeze_start launch_0
 frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start
 fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare fullcare_start
-gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei gaisei_ground
+gaisei debris_small dispatch_data flip gaisei gaisei_copy gaisei_find_vertices gaisei_ground gaisei_page model_prims_plain model_prims_scatter targets view
 gaishu dispatch_data flip gaishu gaishu_glow gaishu_start
 garyu dispatch_pair_data garyu_tornado garyu garyu_start garyu263 garyu_start263 garyu_tornado263
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view

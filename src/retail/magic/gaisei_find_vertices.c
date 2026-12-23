@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// gaisei 0x226c: 28 instructions differ, three of its base addresses stay in registers
 #include "gaisei.h"
 
 extern s16 g_MagicGroundModel[];
@@ -11,21 +10,25 @@ void MagicFindVertices(void) {
     VECTOR actor;
     VECTOR vertex;
     VECTOR square;
-    s32* model = (s32*)g_MagicGroundModel;
-    s16 count = *(s16*)model++ / 8;
-    SVECTOR* vertices = (SVECTOR*)model;
+    s16* model = g_MagicGroundModel;
+    s16 count = model[0] / 8;
+    SVECTOR* vertices = (SVECTOR*)&model[2];
     SVECTOR* place;
     SVECTOR* rest;
+    SVECTOR* ground;
     u32 nearest;
     u32 distance;
     s16 found;
     s16 slot;
     s16 i;
-    SVECTOR* places = g_MagicRestPositions;
 
     for (slot = 0; slot < ACTOR_COUNT; slot++) {
-        place = &g_BattleModels[slot].rootTrans;
-        rest = &places[slot];
+        // Both bases are pointers in the loop: the original loads them once, before it.
+        SVECTOR* rests = g_MagicRestPositions;
+        SVECTOR* trans = &g_BattleModels[0].rootTrans;
+
+        rest = &rests[slot];
+        place = (SVECTOR*)((u8*)trans + slot * sizeof(BattleModel));
         rest->vx = place->vx;
         rest->vy = place->vy;
         rest->vz = place->vz;
@@ -34,13 +37,14 @@ void MagicFindVertices(void) {
         actor.vz = place->vz;
         nearest = -1;
         found = 0;
-        actor.vy = 0;
         actor.vx -= g_MagicCenter.vx;
+        actor.vy = 0;
         actor.vz -= g_MagicCenter.vz;
         for (i = 0; i < count; i++) {
-            vertex.vx = vertices[i].vx;
-            vertex.vy = vertices[i].vy;
-            vertex.vz = vertices[i].vz;
+            ground = &vertices[i];
+            vertex.vx = ground->vx;
+            vertex.vy = ground->vy;
+            vertex.vz = ground->vz;
             vertex.vx -= actor.vx;
             vertex.vz -= actor.vz;
             square.vx = vertex.vx * vertex.vx;

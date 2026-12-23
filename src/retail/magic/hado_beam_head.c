@@ -17,7 +17,7 @@ typedef struct {
 } MagicBoltEffect;
 
 extern MagicBoltEffect g_BattleEffectSlots[];
-extern s16 g_MagicBeamLevel;
+extern s16 g_MagicBeamHeadLevel;
 extern VECTOR g_MagicBeamHeadScale;
 extern ModelRenderDesc g_MagicBeamHead;
 extern SpriteRenderDesc g_MagicBeamGlow;
@@ -53,7 +53,7 @@ void MagicDrawBeamHead(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicBeamHead.color = g_MagicBeamLevel << 4;
+    g_MagicBeamHead.color = g_MagicBeamHeadLevel << 4;
     g_MagicBeamHead.model = g_MagicBeamHeadModel1;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeamHead, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBeamHead.model = g_MagicBeamHeadModel2;
@@ -61,12 +61,12 @@ void MagicDrawBeamHead(void) {
     g_MagicBeamHead.model = g_MagicBeamHeadModel3;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeamHead, g_cDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&g_MagicBeamHeadPos, 0x3000, 0);
-    g_MagicBeamGlow.color.r = g_MagicBeamGlow.color.g = g_MagicBeamGlow.color.b = g_MagicBeamLevel * 20;
+    g_MagicBeamGlow.color.r = g_MagicBeamGlow.color.g = g_MagicBeamGlow.color.b = g_MagicBeamHeadLevel * 20;
     g_MagicBeamGlow.frameIndex = effect->frame % 2;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= 3) {
-            g_MagicBeamLevel--;
+            g_MagicBeamHeadLevel--;
         }
         if (++effect->frame == 10) {
             effect->startFrame = EFFECT_DONE;
