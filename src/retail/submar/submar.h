@@ -118,14 +118,14 @@
 #define SUB_TUBE_LOADING 0x10000
 #define SUB_TUBE_READY 0x20000
 
-// What the player is warned of. No code reads the "NEAR" bits of the enemies and the torpedoes.
+// What the player is warned of. No code reads the "BEHIND" bits.
 #ifdef RETAIL_JP
 #define SUB_ALERT_FLOOR_MASK 0x0003
 #define SUB_ALERT_FLOOR_NEAR 0x0001
 #define SUB_ALERT_FLOOR_HIT 0x0002 // or the border of the sea
 #define SUB_ALERT_MINE 0x0004
-#define SUB_ALERT_ENEMY_NEAR 0x0100
-#define SUB_ALERT_TORPEDO_NEAR 0x0200
+#define SUB_ALERT_ENEMY_BEHIND 0x0100
+#define SUB_ALERT_TORPEDO_BEHIND 0x0200
 #define SUB_ALERT_ENEMY 0x0400
 #define SUB_ALERT_TORPEDO 0x0800
 #else
@@ -137,8 +137,8 @@
 #define SUB_ALERT_FLOOR_NEAR 0x0100
 #define SUB_ALERT_FLOOR_HIT 0x0200 // or the border of the sea
 #define SUB_ALERT_MINE 0x0400
-#define SUB_ALERT_ENEMY_NEAR 0x1000
-#define SUB_ALERT_TORPEDO_NEAR 0x2000
+#define SUB_ALERT_ENEMY_BEHIND 0x1000
+#define SUB_ALERT_TORPEDO_BEHIND 0x2000
 #define SUB_ALERT_ENEMY 0x4000
 #define SUB_ALERT_TORPEDO 0x8000
 #endif

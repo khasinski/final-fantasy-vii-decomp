@@ -33,7 +33,7 @@ void SubUpdateTorpedoSound(void) {
                 dot = torp->fwdDot;
                 count++;
                 if (dot < SUB_BEHIND_COS && (torp->flags & SUB_TORPEDO_RUNS)) {
-                    player->alerts |= SUB_ALERT_TORPEDO_NEAR;
+                    player->alerts |= SUB_ALERT_TORPEDO_BEHIND;
                 }
                 if (dot < 0) {
                     dot = -dot;
@@ -117,7 +117,7 @@ void SubUpdateEnemySound(void) {
                 dot = enemy->fwdDot;
                 count++;
                 if (dot < SUB_BEHIND_COS && (enemy->flags & SUB_ENEMY_AIMS)) {
-                    player->alerts |= SUB_ALERT_ENEMY_NEAR;
+                    player->alerts |= SUB_ALERT_ENEMY_BEHIND;
                 }
                 if (dot < 0) {
                     dot = -dot;
