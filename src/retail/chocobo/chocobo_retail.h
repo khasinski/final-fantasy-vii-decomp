@@ -352,6 +352,7 @@ extern s32 g_ChocoboEventPending;
 extern s32 g_ChocoboSnapCamera;
 extern ChocoboCameraHeight g_ChocoboCameraHeight;
 extern s32 g_ChocoboFinishCameraRacer;
+extern u8 g_ChocoboFinishMusic[2][0x800]; // The first one is for a race that the player won, or watched.
 extern SVECTOR g_ChocoboEye;
 extern SVECTOR g_ChocoboTarget;
 extern SVECTOR g_ChocoboEyeGoal;
