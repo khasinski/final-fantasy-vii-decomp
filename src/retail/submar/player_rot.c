@@ -6,8 +6,6 @@
 // Makes the axes of the submarine from its three angles. The rotations are those of SubRotTorpedo.
 #ifdef RETAIL_JP
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
-    s32 unused;
-
     {
         u32 entry;
         u32 sine;
@@ -72,12 +70,12 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
 }
 #else
 // The later versions have every value of the three rotations in t4 to t6, where the Japanese one has the registers of
-// the compiler, as if the author had fixed them by hand in between.
+// the compiler. No asm macro explains that: with the rotations as asm the first load of the table and the stack frame
+// are lost, so the compiler itself loaded into t4. It also loads 0x1000 three times, where a free variable shares one.
 void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
     register u32 value __asm__("$12");
     register u32 cosine __asm__("$13");
     register u32 sine __asm__("$14");
-    s32 unused; // only takes its place on the stack, as in the original
 
     value = SUB_SINCOS(rot->vx);
     cosine = value >> 16;
