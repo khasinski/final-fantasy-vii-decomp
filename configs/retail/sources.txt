@@ -333,3 +333,10 @@ src/retail/condor/spawn_ally_unit.c
 src/retail/condor/resolve_unit_collision.c
 src/retail/condor/load_map_vram.c
 src/retail/condor/set_unit_order.c
+src/retail/snobo/calc_camera_fixed.c
+src/retail/snobo2/calc_camera_fixed.c
+src/retail/submar/draw_enemies.c
+src/retail/condor/find_neighbor_nav.c
+src/retail/condor/handle_pause_redraw.c
+src/retail/condor/draw_ui_panel_xy.c
+src/retail/condor/draw_ui_panel_y.c

@@ -5202,6 +5202,102 @@
         "g_CondorUnits": "0x800be8c0"
       }
     },
+    "src/retail/snobo/calc_camera_fixed.c": {
+      "size": 388,
+      "addresses": {
+        ".text": "0x800a56c4",
+        "ApplyMatrixSV": "0x8003b2cc",
+        "RotMatrix": "0x8003bf8c",
+        "g_SnowCamPreset": "0x800bfe90",
+        "g_SnowCamRig": "0x800ffaf4",
+        "g_SnowRider": "0x800db1d4",
+        "g_SnowSegYaw": "0x80102818",
+        "g_SnowSegmentOrigin": "0x8010284c",
+        "g_SnowViewMat": "0x801027f4"
+      }
+    },
+    "src/retail/snobo2/calc_camera_fixed.c": {
+      "size": 388,
+      "addresses": {
+        ".text": "0x800a66d0",
+        "ApplyMatrixSV": "0x8003b2cc",
+        "RotMatrix": "0x8003bf8c",
+        "g_SnowCamPreset": "0x800b8384",
+        "g_SnowCamRig": "0x80103d04",
+        "g_SnowRider": "0x800dde64",
+        "g_SnowSegYaw": "0x80106a2c",
+        "g_SnowSegmentOrigin": "0x80106a60",
+        "g_SnowViewMat": "0x801069fc"
+      }
+    },
+    "src/retail/submar/draw_enemies.c": {
+      "size": 384,
+      "addresses": {
+        ".text": "0x800a44a4",
+        "SubmarDrawModel": "0x800abd4c",
+        "g_SubmarBufIdx": "0x800ad3b8",
+        "g_SubmarDrawPos": "0x800aea90",
+        "g_SubmarDrawRot": "0x800aea98",
+        "g_SubmarEnemies": "0x800b08ec",
+        "g_SubmarModelPrims": "0x8013660c",
+        "g_SubmarViewMat": "0x800f5f4c"
+      }
+    },
+    "src/retail/condor/find_neighbor_nav.c": {
+      "size": 764,
+      "addresses": {
+        ".text": "0x800a8158",
+        "CondorFindNav": "0x800a8004",
+        "CondorPointInTri": "0x800a7e20",
+        "g_CondorNavNodes": "0x8010c33c"
+      }
+    },
+    "src/retail/condor/handle_pause_redraw.c": {
+      "size": 672,
+      "addresses": {
+        ".text": "0x800a5b64",
+        "AkaoExec": "0x8002da7c",
+        "CondorRenderFrame": "0x800b7874",
+        "CondorSwapBuffers": "0x800b9668",
+        "DrawSync": "0x80043dd8",
+        "GetClut": "0x80046634",
+        "LoadImage": "0x80044000",
+        "SetDispMask": "0x80043d3c",
+        "VSync": "0x8003cedc",
+        "g_AkaoCmd": "0x8009a000",
+        "g_CondorCamX": "0x8012c434",
+        "g_CondorCamY": "0x8012c438",
+        "g_CondorDb": "0x80129f34",
+        "g_CondorMode": "0x8012c3ec",
+        "g_CondorPadTrg": "0x8012c39c",
+        "g_CondorPauseFlag": "0x8012c42c",
+        "g_CondorRect": "0x8012af3c",
+        "g_CondorSavedCamX": "0x8012c458",
+        "g_CondorSavedCamY": "0x8012c45c"
+      }
+    },
+    "src/retail/condor/draw_ui_panel_xy.c": {
+      "size": 424,
+      "addresses": {
+        ".text": "0x800badd8",
+        "AddPrim": "0x80046794",
+        "g_CondorCamX": "0x8012c434",
+        "g_CondorCamY": "0x8012c438",
+        "g_CondorDb": "0x80129f34",
+        "g_CondorUiPanels": "0x8010bb94"
+      }
+    },
+    "src/retail/condor/draw_ui_panel_y.c": {
+      "size": 396,
+      "addresses": {
+        ".text": "0x800bac4c",
+        "AddPrim": "0x80046794",
+        "g_CondorCamX": "0x8012c434",
+        "g_CondorCamY": "0x8012c438",
+        "g_CondorDb": "0x80129f34",
+        "g_CondorUiPanels": "0x8010bb94"
+      }
+    },
     "src/PREVIEWS/main/kernel.c": {
       "groups": [
         {
