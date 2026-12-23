@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // hakou 0x11d0. Matches, but D_80163A98 has no confirmed address in JP.
-#ifndef RETAIL_JP
 #include "hakou.h"
 
 extern SVECTOR g_MagicHitPos;
@@ -82,4 +81,3 @@ void MagicUpdateHit(void) {
     }
     effect->frame++;
 }
-#endif
