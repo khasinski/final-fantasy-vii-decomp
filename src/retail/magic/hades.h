@@ -83,10 +83,10 @@ typedef struct {
     s16 y;
     s16 z;
     s16 pad0A;
-    s16 level; // of the semitransparent colour; swings between 0 and 0x80
-    s16 levelRest;
-    s16 levelStep;
-    s16 fading;
+    s16 red; // the colour swings between red and blue; both are read as one word
+    s16 blue;
+    s16 colorStep;
+    s16 toBlue;
     s16 inertia;
     s16 scale;
 } HadesFlowParticle;
@@ -102,10 +102,10 @@ typedef struct {
     s16 vy;
     s16 vz;
     s16 lift;
-    s16 level;
-    s16 levelRest;
-    s16 levelStep;
-    s16 fading;
+    s16 red; // as in HadesFlowParticle
+    s16 blue;
+    s16 colorStep;
+    s16 toBlue;
     s16 pad1C;
     s16 scale;
 } HadesBlastParticle;
@@ -140,7 +140,11 @@ extern s32 g_MagicCircleSxy[];
 extern s32 g_MagicPrevCircleSxy[];
 extern HadesRingBuf g_MagicRingBufs[HADES_RIBBON_COUNT];
 extern SVECTOR g_MagicRingPoints[HADES_RIBBON_COUNT][HADES_RIBBON_POINTS];
+extern s32 g_MagicTargets;
+extern s32 g_MagicCaster;
+extern s32 g_MagicRibbonCount;
 extern MATRIX g_MagicFogMat;
+extern SVECTOR g_MagicStageRot; // vy: 0x800 when the targets are on the far side
 extern MATRIX g_MagicStageMat;
 extern MATRIX g_MagicWorldMat;
 extern MATRIX g_MagicFogWorldMat;
@@ -152,6 +156,7 @@ extern s32 g_MagicPillarModel[];
 extern s32 g_MagicFireStarts[4];
 extern s32 g_MagicWaveFrames[2];
 extern HadesParticles* g_MagicParticles;
+extern u16 g_MagicPalettes[15][16]; // of the smoke texture, the colours one place further in each
 extern s32 g_MagicFogRadius;
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
 extern void* g_BattlePrim;
@@ -162,6 +167,8 @@ void MagicAddCrestSegment(HadesDrawCtx* ctx, s32 step, s32 count);
 void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count);
 void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point);
+void MagicProjectRingVerts(HadesDrawCtx* ctx, s32 count);
+void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 radius);
 void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 fade);
 void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 fade);
 void MagicUpdateFire(void);
