@@ -1,7 +1,7 @@
 #include "chocobo_retail.h"
 
 // Texture columns of 32 pixels for g_ChocoboPlaceSprites: by the animation of a running racer...
-#if defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#ifdef CHOCOBO_TRANSLATED
 s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS] = {0, 2, 3, 0, 0, 1};
 #else
 s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS] = {5, 2, 3, 0, 0, 1};

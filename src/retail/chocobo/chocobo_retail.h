@@ -7,6 +7,11 @@
 // Race, camera and betting logic based on the US routines in Xeeynamo/ff7-decomp.
 #define NUM_CHOCOBO 6
 
+// The translations for Germany, France and Spain differ from the English versions in more than the texts.
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define CHOCOBO_TRANSLATED
+#endif
+
 // The bytes of Savemap.memory_bank_3 that pass between the field scripts and the race. The race data of the
 // player's bird begin at the top speed.
 enum ChocoboFieldVars {
@@ -141,6 +146,10 @@ typedef struct {
 
 // The first word of a textured primitive that is drawn in its own colours: a neutral grey and the primitive code.
 #define GREY_PRIM(code) (((code) << 24) | 0x808080)
+
+// Fixed places in RAM. The textures are loaded to the place of the course before it.
+#define CHOCOBO_TRACK_ADDRESS 0x80110000
+#define CHOCOBO_MODEL_ADDRESS 0x80190000
 
 // One pool holds every kind of primitive of the frame.
 typedef union {
@@ -516,7 +525,7 @@ extern s16 g_ChocoboState2;
 extern POLY_FT4 g_ChocoboCourseMapTemplate;
 extern POLY_FT4 g_ChocoboGaugeFrameTemplate;
 void ChocoboLoadMusic(void);
-void ChocoboLoadTrackData(s32 course, s32 bg);
+void ChocoboLoadTrackData(s32 course, s32 raceClass);
 void ChocoboInitModels(FieldModelData* data, s32 course);
 
 s32 ChocoboCalcAngle(s16 x, s16 y);

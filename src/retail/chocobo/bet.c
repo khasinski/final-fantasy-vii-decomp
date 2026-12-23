@@ -23,7 +23,7 @@
 const SPRT g_ChocoboBetSprites[] = {
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 14, 14, 0, 0, getClut(576, 486), 168, 24},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 191, 10, 0, 32, getClut(576, 486), 80, 24},
-#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#ifdef CHOCOBO_TRANSLATED
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 40, 136, 31, getClut(576, 486), 64, 10},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 63, 136, 47, getClut(576, 486), 64, 10},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 194, 86, 152, 63, getClut(576, 486), 32, 10},
@@ -38,7 +38,7 @@ const SPRT g_ChocoboBetSprites[] = {
 #endif
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 290, 218, 216, 32, getClut(576, 486), 32, 12},
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 256, 192, 184, 240, getClut(576, 487), 26, 16},
-#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#ifdef CHOCOBO_TRANSLATED
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 276, 10, 80, 32, getClut(576, 491), 30, 32},
 #else
     {4 << 24, 0x80, 0x80, 0x80, 0x66, 276, 10, 80, 32, getClut(576, 491), 28, 32},
