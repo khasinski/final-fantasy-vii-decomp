@@ -92,7 +92,7 @@ s32 MagicUpdateKnight8(void) {
         knight->pos.vx = g_MagicKnight8Work->v.vx;
         knight->pos.vy = g_MagicKnight8Work->v.vy - 500;
         knight->pos.vz = g_MagicKnight8Work->v.vz + 10000;
-        MagicStepKnightModel(knight);
+        MagicStepKnightSkeleton(knight);
         effect->frame++;
     }
 }
