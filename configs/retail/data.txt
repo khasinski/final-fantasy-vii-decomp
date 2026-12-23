@@ -1,0 +1,2 @@
+# Files whose initialized data is compared, in order of preference. Reported apart from the C code.
+# An address after the name is the place of a section that no name in the matched code leads to.

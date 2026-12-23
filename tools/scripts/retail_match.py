@@ -19,9 +19,11 @@ from elftools.elf.elffile import ELFFile
 from extract_assets import write_assets
 
 from retail import address_map, effect_units, layout
+from retail_data import match_extra
 
 CONFIG = Path("configs/retail")
 REFERENCE = Path("reference/ff7-decomp")
+JR_RA = struct.pack("<I", 0x03E00008)
 
 
 def module_for(src):
@@ -32,6 +34,18 @@ def module_for(src):
         if src.stem in ("batini", "batres"):
             return src.stem
     return src.parent.name
+
+
+def load_module(info):
+    """Read a module. BATRES.X ends with the jump of its last function: the empty delay
+    slot behind it is not on the disc, but it is zero in memory. See disc_size."""
+    data = Path(info["path"]).read_bytes()
+    return data + bytes(4) if data[-4:] == JR_RA else data
+
+
+def disc_size(info, start, size):
+    """The part of a range which is really on the disc."""
+    return min(start + size, info["size"]) - start
 
 
 def s16(value):
@@ -282,7 +296,40 @@ def find_groups(code, target, info, gp, module, occupied):
         group["addresses"].update(addrs)
         group["functions"][name] = [off, size]
         claimed.append((start, start + size))
+    add_enclosed(groups, code, target, info, gp, module, claimed)
     return groups
+
+
+def add_enclosed(groups, code, target, info, gp, module, claimed):
+    """Add functions too short for a search of their own. Matched neighbours on both
+    sides, with the same placement as in the object, leave only one position."""
+    text, relocs, functions = code
+    ordered = sorted((off, size, name) for name, (off, size) in functions.items())
+    for before, (off, size, name), after in zip(ordered, ordered[1:], ordered[2:]):
+        if before[0] + before[1] != off or off + size != after[0]:
+            continue
+        local = [(p - off, *r) for p, *r in relocs if off <= p < off + size]
+        for group in groups:
+            members = group["functions"]
+            if name in members or before[2] not in members or after[2] not in members:
+                continue
+            start = int(group["addresses"][".text"], 16) + off - info["origin"]
+            try:
+                check_range(module, start, size, len(target), claimed)
+                addrs = infer(
+                    text[off : off + size],
+                    local,
+                    target[start : start + size],
+                    info["origin"] + start,
+                    gp,
+                    off,
+                )["addresses"]
+            except ValueError:
+                continue
+            if all(group["addresses"].get(k, v) == v for k, v in addrs.items()):
+                group["addresses"].update(addrs)
+                members[name] = [off, size]
+                claimed.append((start, start + size))
 
 
 def select_relocations(data, spans):
@@ -573,8 +620,8 @@ def run(version, manifest, action):
             if discover_mode:
                 continue
             raise ValueError(f"{module}: module absent from disc")
-        target = Path(info["path"]).read_bytes()
-        sha = hashlib.sha1(target).hexdigest()
+        sha = hashlib.sha1(Path(info["path"]).read_bytes()).hexdigest()
+        target = load_module(info)
         if sha != info["sha1"] or (
             not discover_mode and plan["modules"][module] != sha
         ):
@@ -606,7 +653,8 @@ def run(version, manifest, action):
         if discover_mode:
             plan["modules"][module] = sha
             plan["units"][source] = entry
-        totals[module] += size
+        length = disc_size(info, start, size)
+        totals[module] += length
         # Index symbols within a full match for source navigation. Count the bytes once.
         funcs = (code if discover_mode else object_code(obj))[2]
         results.append(
@@ -614,7 +662,7 @@ def run(version, manifest, action):
                 "source": source,
                 "module": module,
                 "offset": hex(start),
-                "bytes": size,
+                "bytes": length,
                 "symbols": {
                     name: [off, n]
                     for name, (off, n) in sorted(
@@ -629,7 +677,7 @@ def run(version, manifest, action):
     for source, obj, entry in pending:
         module = module_for(Path(source))
         info = manifest["modules"][module]
-        target = Path(info["path"]).read_bytes()
+        target = load_module(info)
         ranges = occupied[module]
         code = object_code(obj, named_calls=True)
         if discover_mode:
@@ -656,6 +704,7 @@ def run(version, manifest, action):
             known_functions.update(addresses)
             for name, pos, length in rows:
                 ranges.append((pos, pos + length))
+                length = disc_size(info, pos, length)
                 totals[module] += length
                 results.append(
                     {
@@ -674,6 +723,9 @@ def run(version, manifest, action):
     )
     if not results:
         raise ValueError("no code matched")
+    extra = match_extra(
+        version, manifest, plan, discover_mode, folder, occupied, results
+    )
     if discover_mode:
         candidate.write_text(json.dumps(plan, indent=2) + "\n")
         print(f"Review {candidate} before adopting it as {reviewed}")
@@ -686,6 +738,7 @@ def run(version, manifest, action):
         ).hexdigest(),
         "totals": dict(totals),
         "matches": results,
+        **extra,
     }
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(
