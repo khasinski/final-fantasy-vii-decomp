@@ -2,9 +2,6 @@
 // Music for the end of a battle, at its place on the retail discs.
 #include "battle/battle_private.h"
 
-extern u16 g_BattleVictoryMusicPending;
-extern u16 g_BattleGameOverMusicPending;
-
 void BattlePlayLoadedMusic(void);
 
 #ifdef RETAIL_JP
