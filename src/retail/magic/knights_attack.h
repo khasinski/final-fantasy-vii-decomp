@@ -5,8 +5,6 @@
 
 // The attacks of the single knights: each flies in, strikes and fades out again.
 
-#define LERP(from, to, t) ((from) + ((((to) - (from)) * (t)) >> 12))
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -29,7 +27,6 @@ typedef struct {
 
 extern KnightEffect g_BattleEffectSlots[];
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicStepRamp(void);
 void MagicSpawnImpactFromBone(KnightModel* knight);
 void MagicSpawnSlashRing(KnightRingDesc* desc, SVECTOR* pos);

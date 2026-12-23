@@ -1,22 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "knights.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[6];
-} MagicSpriteEffect;
-
-extern MagicSpriteEffect g_BattleEffectSlots[];
+extern KnightSpriteEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicEmber;
 extern SpriteAnim g_MagicEmberFrames;
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-
+// A spark of an impact: it slows down on its way.
 void MagicDrawEmber(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    KnightSpriteEffect* effect = CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&effect->pos, 0x6000, 0);
     g_MagicEmber.frameIndex = effect->frame;

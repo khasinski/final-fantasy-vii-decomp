@@ -6,6 +6,7 @@
 #define PORTAL_RINGS 16
 #define PORTAL_SECTORS 32
 #define CLIP_FLAGS 0x60000
+#define LERP(from, to, t) ((from) + ((((to) - (from)) * (t)) >> 12))
 
 // One quad of the portal, with a primitive for each of the two pages.
 typedef struct {
@@ -69,6 +70,15 @@ typedef struct {
     MATRIX place;
 } KnightModel;
 
+// The slot of a picture that flies away
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 pad14[6];
+} KnightSpriteEffect;
+
 // The trail between two points of a sword.
 typedef struct {
     SVECTOR ends[2];
@@ -125,6 +135,7 @@ extern void* g_MagicTunnelPrim; // the first two segments of a frame have their 
 
 s32 RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, s32* sxy0, s32* sxy1, s32* sxy2, s32* depth, s32* flag);
 s32 MagicEaseCamera(s32 t, s32 weight);
+MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
 s32 MagicGetGroundHeight(s32 distance);
 void MagicGetKnightPart(MATRIX* bone, SVECTOR* pos);
