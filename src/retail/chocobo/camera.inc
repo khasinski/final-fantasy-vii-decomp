@@ -70,7 +70,7 @@ void ChocoboUpdateEventSpeed(void) {
         }
         pending = &g_ChocoboEventPending;
         if (*pending) {
-            ChocoboSelectRacerAtSegment(g_ChocoboPadState.focusRacer, speed, g_ChocoboEventState.event.segment);
+            ChocoboSelectRacerAtSegment(g_ChocoboPadState.focusRacer, speed, g_ChocoboEventState.event.eye.pad);
             *pending = 0;
         }
     } else {

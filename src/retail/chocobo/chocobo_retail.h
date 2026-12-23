@@ -136,10 +136,17 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s8 type;
     /* 0x01 */ s8 speedMode;
-    /* 0x02 */ u8 reserved2[0x8];
-    /* 0x0A */ s16 segment;
-    /* 0x0C */ u8 reservedC[0x8];
+    /* 0x02 */ s16 height;
+    /* 0x04 */ SVECTOR eye;    // pad: first visible segment
+    /* 0x0C */ SVECTOR target; // pad: last visible segment
 } ChocoboTrackEvent;
+
+// The camera that follows the racers: one for a player, one for a race that is watched, one for the demo.
+typedef struct {
+    /* 0x0 */ s16 eyeHeight;
+    /* 0x2 */ s16 targetHeight;
+    /* 0x4 */ s16 distanceShift;
+} ChocoboChaseCamera;
 
 typedef struct {
     /* 0x00 */ s32 startFrame;
@@ -319,6 +326,7 @@ extern SVECTOR g_ChocoboEyeGoal;
 extern SVECTOR g_ChocoboTargetGoal;
 extern s32 g_ChocoboBetState;
 extern s32 g_ChocoboRaceActive;
+extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
 
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
 // The six kana are stored without a terminator. The final two bytes vary with the name.
