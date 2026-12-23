@@ -5,10 +5,7 @@
 #include "run.h"
 #include <libgpu.h>
 
-#define SNOW_INTRO_FRAMES 256
-
 extern s16 g_SnowCameraMode;
-extern SVECTOR g_SnowTitleView;
 extern SVECTOR g_SnowRunView;
 
 void SnowCheckGoal(void);
@@ -32,39 +29,7 @@ void SnowMainFadeIn(void) {
     }
 }
 
-// Moves the camera around the waiting rider until the run starts.
-void SnowMainTitle(void) {
-    s32 time;
-
-    time = ++g_SnowFade.timer;
-    if (time < 128) {
-        SnowDrawFade(0x100 - time * 2, g_SnowOt);
-    }
-    if (time < SNOW_INTRO_FRAMES) {
-        g_SnowCamPreset.rot.vx = ((time * 0x60) >> 8) - 0x20;
-        g_SnowCamPreset.rot.vy = 0x1000 - ((time * 0x800) >> 8);
-        g_SnowCamPreset.rot.vz = 0;
-        g_SnowCamPreset.offset.vx = 0;
-        g_SnowCamPreset.offset.vy = ((time * 0x40) >> 8) + 0x40;
-        g_SnowCamPreset.offset.vz = ((time * 0xE0) >> 8) + 0x60;
-    } else {
-        g_SnowCamPreset = g_SnowDefaultCamPreset;
-    }
-    SnowFollowTrack(&g_SnowRider.position, &g_SnowRider.position);
-    SnowLoadSegmentOrigin();
-    SnowCalcCameraFixed(SNOW_SCRATCH);
-    SnowDrawCourse(0, 1, 2);
-    g_SnowTitleView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
-    g_SnowTitleView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
-    g_SnowTitleView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
-    SnowDrawRider(&g_SnowTitleView, SNOW_SCRATCH, 1, 1);
-    SnowDrawSky();
-    SnowUpdateHud();
-    if (g_SnowRider.state.bytes[0] != SNOW_STATE_READY && g_SnowFade.timer > SNOW_INTRO_FRAMES) {
-        g_SnowTimerRunning = 1;
-        g_SnowMainState = SnowMainRun;
-    }
-}
+#include "title.c"
 
 void SnowMainRun(void) {
     SVECTOR verts[5]; // only three of them are used
@@ -119,7 +84,7 @@ void SnowMainRun(void) {
     g_SnowRunView.vx = (g_SnowRider.position.vx >> 12) - g_SnowCamPos.x;
     g_SnowRunView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
     g_SnowRunView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
-    SnowDrawCourse(0, 1, g_SnowCourse->sections[g_SnowSegment] + 1);
+    SNOW_DRAW_COURSE(1, g_SnowCourse->sections[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }

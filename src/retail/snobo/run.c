@@ -54,7 +54,7 @@ void SnowStepRun(s32 move, s32 draw) {
     g_SnowRiderView.vy = (g_SnowRider.position.vy >> 12) - g_SnowCamPos.y;
     g_SnowRiderView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
     if (draw) {
-        SnowDrawCourse(0, 7 - (g_SnowCourseGoalSec[g_SnowCourseId] - g_SnowCurSec), 8);
+        SNOW_DRAW_COURSE(7 - (g_SnowCourseGoalSec[g_SnowCourseId] - g_SnowCurSec), 8);
     }
     SnowUpdateCameraAngles();
     g_SnowSavedSp = SetSp(0x1F8003FC);

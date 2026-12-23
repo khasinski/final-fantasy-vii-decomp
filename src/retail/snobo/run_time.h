@@ -22,6 +22,10 @@ typedef union {
 
 extern SnowTime g_SnowRunTime;
 
+// The whole seconds of a time that was read as a word.
+#define SNOW_SECONDS(time)                                                                                             \
+    ((((time) >> 16) & 0xF) + (((time) >> 20) & 0xF) * 10 + (((time) >> 24) & 0xF) * 60 + ((time) >> 28) * 3600)
+
 #ifdef SNOW_SECOND_COURSE
 typedef struct {
     s16 technique;
