@@ -46,9 +46,9 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `gaishu_glow`, `graviga1_streak`, `h_blow_smoke`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
   `ito_lines`, `kona_ring`, `mizufuki_drop`, `mod_puffs`,
   `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
-  `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
-  `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
-  `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).
+  `slipl_spawn` and `utagoe_note`. For the newest ones the cause is known:
+  `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave`
+  two variables have each other's register.
   `titan_aim_stones` has the operands of an addition the other way round. `satan_seek` stores the distance two
   instructions too late: the original starts a new basic block right after that store. A loop there that never runs
   gives the exact bytes, but what really stood there is not known. `phoenix_sequence` keeps an address in a register that the

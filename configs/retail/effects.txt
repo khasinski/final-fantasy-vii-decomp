@@ -221,7 +221,7 @@ shield fist_launch_shield fist_shield fist_start flip fist_update_shield
 shinra dispatch_data flip_8000 shinra
 shower dispatch flip launch sequence_shower shower shower_start
 siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva siva33 siva_forces33 siva_particles33 siva_line siva_release
-sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail sldfang_segment
+sldfang geometry select sldfang_attack sldfang_claw sldfang_edge sldfang_hit sldfang_segment sldfang_sparks sldfang_trail variants_data world_line
 slipl dispatch select slipl slipl_start slipl_spawn
 slow dispatch flip_large slow slow_start
 smkball dispatch flip_large smkball smkball_start
@@ -271,7 +271,7 @@ wpbi geometry select weapon weapon_start wpbi
 wpcu geometry select weapon_cu weapon_start wpcu
 wpea geometry select weapon_ea weapon_start wpea
 wpke geometry select weapon weapon_start wpke
-wpsi geometry select weapon_si weapon_start wpsi_trail wpsi wpsi_segment
+wpsi geometry select weapon_si weapon_start wpsi wpsi_ribbon wpsi_segment wpsi_trail
 wpyu geometry select shuriken weapon_start weapon_yu
 yami dispatch endpoints_9 flip impact_exact yami_puff yami yami_start
 yu_waku dispatch endpoints yu_waku yu_waku_start
