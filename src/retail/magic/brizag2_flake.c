@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-// brizag2 0x3d94. One register differs.
 #include "effect.h"
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
@@ -35,7 +34,8 @@ void MagicDrawRisingFlakes(void) {
     g_MagicFlake.frameIndex = effect->frame;
     i = effect->first;
     for (j = 0; j < 8; j++) {
-        BattleSetBillboardMatrix(&g_MagicFlakes[i].pos, g_MagicFlakes[i].pos.pad, -(g_MagicFlakes[i].pos.pad >> 3));
+        rise = g_MagicFlakes[i].pos.pad;
+        BattleSetBillboardMatrix(&g_MagicFlakes[i].pos, rise, -(rise >> 3));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlake, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
             rise = g_MagicFlakes[i].rise;

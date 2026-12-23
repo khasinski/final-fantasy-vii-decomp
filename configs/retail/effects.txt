@@ -24,11 +24,11 @@ blaver braver dispatch_data flip_large launch_0 pair
 boost dispatch_data impact_battle_exact boost
 brand dispatch_data flip_large brand brand_start
 break flip_large break break_start
-brizag dispatch select brizag_falling brizag_falling_faces brizag_rotate brizag_draw_falling brizag_burst brizag_burst_faces brizag_ice brizag_spike brizag_spikes brizag_attack
-brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_line brizag2_glint brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces
+brizag dispatch select brizag_falling brizag_falling_faces brizag_rotate brizag_draw_falling brizag_burst brizag_burst_faces brizag_ice brizag_spike brizag_spikes brizag_attack brizag_draw_burst
+brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_line brizag2_glint brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_burst brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake
 bushin2 dispatch_data flip_table scene_matrix bushin2_drops bushin2_impact
 carel dispatch flip_large carel carel_start
-catastro camera dispatch_data duration ease_signed model_prims script catastro_splash catastro_flash
+catastro camera dispatch_data duration ease_signed model_prims script catastro_splash catastro_flash catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_flare catastro_caster catastro_start
 cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact chi chi_start
 chikasui dispatch eruption eruption_path eruption_start flip path
@@ -175,7 +175,7 @@ night card dispatch geometry glow_quads_night select glow_model wrap_pillar nigh
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_start
-odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body odin2_halves odin2_cut odin2_ride odin2_attack model_prims_uv model_prims_glow
+odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body odin2_halves odin2_cut odin2_ride odin2_attack model_prims_uv model_prims_glow odin2_picture
 oil dispatch endpoints flip oil oil_start
 onpa dispatch flip_8000 onpa
 onsen dispatch eruption eruption_path_steam eruption_start flip path
@@ -207,7 +207,7 @@ s_beam dispatch_data flip_large
 s_guard dispatch_data flip_large follow s_guard s_guard_start
 saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start
 sailess dispatch select sailess sailess_start
-satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards
+satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_inside
 scope flip targets view scaled_view scope
 sdust dispatch_data select_sdust sandstorm
 seald dispatch select seald_model seald

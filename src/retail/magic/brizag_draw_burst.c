@@ -23,5 +23,6 @@ void* MagicAddBurst(MagicIceWork* work, s32 frame) {
     SetSpadStack(SPAD_STACK);
     MagicAddBurstFaces(work, vertices, list + 2, frame);
     ResetSpadStack();
-    return work->prim;
+    list = work->prim;
+    return list;
 }

@@ -1,0 +1,75 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "catastro.h"
+
+#define PUFFS 4
+#define SPARKLES 2
+
+extern SVECTOR g_MagicTrailEnd;
+extern SVECTOR* g_MagicTrailPos;
+extern SVECTOR* g_MagicSparklePos;
+
+void MagicDrawSplash(void);
+
+// The puffs of one frame fill the way since the last one.
+void MagicAddTrail(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicSpriteEffect* puff;
+    s32 amount;
+    s32 angle;
+    s32 speed;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        for (i = 0; i < PUFFS; i++) {
+            puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
+            g_MagicTrailPos->vx = g_MagicBeamStart.vx;
+            g_MagicTrailPos->vy = g_MagicBeamStart.vy;
+            g_MagicTrailPos->vz = g_MagicBeamStart.vz;
+            if (effect->frame != 0) {
+                amount = (i << 12) / PUFFS;
+                g_MagicTrailPos->vx =
+                    (g_MagicTrailEnd.vx * amount + g_MagicTrailPos->vx * (0x1000 - amount)) >> 12;
+                g_MagicTrailPos->vy =
+                    (g_MagicTrailEnd.vy * amount + g_MagicTrailPos->vy * (0x1000 - amount)) >> 12;
+                g_MagicTrailPos->vz =
+                    (g_MagicTrailEnd.vz * amount + g_MagicTrailPos->vz * (0x1000 - amount)) >> 12;
+            }
+            puff->pos.vx = g_MagicTrailPos->vx;
+            puff->pos.vy = g_MagicTrailPos->vy;
+            puff->pos.vz = g_MagicTrailPos->vz;
+            speed = rand() % 100 + 50;
+            angle = rand() & 0xFFF;
+            puff->velocity.vx = speed * rsin(angle) >> 12;
+            puff->velocity.vy = 0;
+            puff->velocity.vz = speed * rcos(angle) >> 12;
+            puff->scale = rand() % 2048 + 2048;
+        }
+        g_MagicTrailEnd.vx = puff->pos.vx;
+        g_MagicTrailEnd.vy = puff->pos.vy;
+        g_MagicTrailEnd.vz = puff->pos.vz;
+        effect->frame++;
+        if (effect->frame >= 35) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicAddSparkles(void) {
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    s16 scale;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        for (i = 0; i < SPARKLES; i++) {
+            g_MagicSparklePos->vx = g_BattleModels[g_MagicCaster].rootTrans.vx - (500 - rand() % 1000);
+            g_MagicSparklePos->vy = g_BattleModels[g_MagicCaster].rootTrans.vy + 100;
+            g_MagicSparklePos->vz = g_BattleModels[g_MagicCaster].rootTrans.vz - (500 - rand() % 1000);
+            scale = rand() % 2048 + 4096;
+            BattleSpawnSparkleEffect(g_MagicSparklePos, scale, scale);
+        }
+        effect->frame++;
+        if (effect->frame >= 4) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
