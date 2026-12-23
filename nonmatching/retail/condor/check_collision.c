@@ -54,6 +54,8 @@ static inline s16 CondorBlockRight(s16 x, s16 y, s16 otherX, s16 otherY, s32 wid
 // Left: which half of one comparison is shared with the other cases: up and left has its own a - sizeA < b and
 // shares the other half with down and left. Giving otherHeight for height in down and left (an idea of the
 // permuter) has that shape, but it is wrong: the original takes the height of the unit there.
+// The dump of jump2 shows that the compiler shares both halves here too, but in the other order: it merges the half
+// a - sizeA < b first and then turns the branch round. In the original the other half was merged first.
 // The ways that stay open to a unit that goes in a direction and has another one beside it.
 s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir) {
     s16 way;
