@@ -1,18 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "slow.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define VERTEX_COUNT 274
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[6];
-} MagicClockEffect;
-
-extern MagicClockEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicVertices[VERTEX_COUNT]; // of the model as it is drawn
 extern SVECTOR g_MagicOpenShape[VERTEX_COUNT];
 extern SVECTOR g_MagicFlatShape[VERTEX_COUNT];
@@ -20,8 +10,6 @@ extern SVECTOR g_MagicSpin;
 extern ModelRenderDesc g_MagicShell;
 extern ModelRenderDesc g_MagicHand;
 extern SVECTOR g_MagicVertexSpeeds[VERTEX_COUNT];
-extern s16 g_MagicTargets;
-extern MATRIX g_MagicMatrix;
 
 void OuterProduct12(VECTOR* a, VECTOR* b, VECTOR* out);
 

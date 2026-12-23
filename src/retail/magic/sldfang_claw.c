@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sldfang_claw.h"
 
-// Not matching: the original has index and points in each other's register.
 // The trail follows the hand of the target, and the claw winds around the trail.
 void MagicDrawClaw(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
@@ -46,8 +45,11 @@ void MagicDrawClaw(void) {
             points[trail->write].vz = (work->middle.vz + work->newest.vz) >> 1;
         }
         MagicTrailPush(trail, &points[trail->write]);
-        points[trail->write] = work->newest;
-        MagicTrailPush(trail, &points[trail->write]);
+        // Only with a block of its own here do points and index get the registers of the original.
+        do {
+            points[trail->write] = work->newest;
+            MagicTrailPush(trail, &points[trail->write]);
+        } while (0);
     }
     angle = effect->angle + effect->frame * g_MagicSlashLooks[0].turn;
     twist = g_MagicSlashLooks[0].step;
@@ -56,7 +58,7 @@ void MagicDrawClaw(void) {
     work->angles.vy = yaw;
     work->angles.vz = 0;
     RotMatrixYXZ(&work->angles, &work->turn);
-    ApplyMatrixLV(&work->turn, &g_MagicForward, &work->direction);
+    ApplyMatrixLV(&work->turn, &g_MagicClawForward, &work->direction);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     SetFarColor(g_MagicSlashLooks[0].far.r, g_MagicSlashLooks[0].far.g, g_MagicSlashLooks[0].far.b);
@@ -173,7 +175,7 @@ void MagicDrawShortClaw(void) {
     work->angles.vy = yaw;
     work->angles.vz = 0;
     RotMatrixYXZ(&work->angles, &work->turn);
-    ApplyMatrixLV(&work->turn, &g_MagicForward, &work->direction);
+    ApplyMatrixLV(&work->turn, &g_MagicClawForward, &work->direction);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     SetFarColor(g_MagicSlashLooks[1].far.r, g_MagicSlashLooks[1].far.g, g_MagicSlashLooks[1].far.b);

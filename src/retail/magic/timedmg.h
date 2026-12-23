@@ -49,14 +49,14 @@ extern u8 g_BattleStageFarB;
 // Only the code is wanted: the game passes no rectangle and fills in the coordinates itself.
 #define INIT_SCREEN_COPY(copy) ((void (*)())SetDrawMove)(copy)
 
-extern void MagicProjectClamped(SVECTOR* pos, DVECTOR* out);
-extern void MagicDrawRippleMesh(s32 x, s32 y);
-extern void MagicUpdateRippleGrid(s32 depthScale, s32 phase, s32 amp);
-extern void MagicInitRippleMesh(void);
-extern void MagicTickRipple(void);
-extern void MagicDrawClockRing(void);
-extern void MagicDrawClockHands(void);
-extern void MagicTickTimeDmg(void);
-extern void MagicFlipTimeDmgPage(void);
+void MagicProjectClamped(SVECTOR* pos, DVECTOR* out);
+void MagicDrawRippleMesh(s32 x, s32 y);
+void MagicUpdateRippleGrid(s32 depthScale, s32 phase, s32 amp);
+void MagicInitRippleMesh(void);
+void MagicUpdateRipple(void);
+void MagicDrawClockRing(void);
+void MagicDrawClockHands(void);
+void MagicUpdateTimeDmg(void);
+void MagicFlipTimeDmgPage(void);
 
 #endif

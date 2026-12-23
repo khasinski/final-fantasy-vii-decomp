@@ -6,14 +6,12 @@ extern SpriteAnim* g_MagicPuffAnims[4];
 extern s16 g_MagicPuffSizes[4];
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicDustFrames;
-extern void* g_BattlePrim;
 extern VECTOR g_MagicMissileScale;
 extern ModelRenderDesc g_MagicMissile;
 extern SVECTOR g_MagicMissileAngles;
 extern SpriteRenderDesc g_MagicFlame;
 
 void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
 
 void MagicDrawPuff(void) {
     MagicNapalmEffect* effect = CURRENT_EFFECT;

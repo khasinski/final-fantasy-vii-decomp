@@ -6,8 +6,6 @@
 extern SnowPropInit g_SnowPostInit;
 extern SnowPropInit g_SnowIcicleInit;
 
-void SnowPropFallen(SnowProp* prop);
-void SnowPropFadeOut(SnowProp* prop);
 void SnowPostFallLeft(SnowProp* prop);
 void SnowPostFallRight(SnowProp* prop);
 void SnowIcicleWait(SnowProp* prop);

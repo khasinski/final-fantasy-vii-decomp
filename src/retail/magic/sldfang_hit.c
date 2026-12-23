@@ -7,9 +7,6 @@
 
 extern VECTOR g_MagicForward;
 
-void MagicDrawDust(void);
-void MagicDrawSparks(void);
-
 // Throws a group of sparks back at the attacker for three frames.
 void MagicAddHitSparks(void) {
     SVECTOR angles;

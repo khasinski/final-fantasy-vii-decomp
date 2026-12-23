@@ -13,7 +13,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicSmogEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define WISP_SEGMENTS 8
 #define WISP_FRAMES 20
 #define PUFF_FRAMES 8
@@ -27,8 +26,6 @@ extern SpriteAnim* g_MagicSmokeFrames[8];
 extern SpriteRenderDesc g_MagicPuff;
 extern s16 g_MagicPuffSizes[PUFF_COUNT];
 extern u_long g_MagicTexture[];
-
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
 
 void MagicDrawSmoke(void) {
     MagicSmogEffect* effect = CURRENT_EFFECT;

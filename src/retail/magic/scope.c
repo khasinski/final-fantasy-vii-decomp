@@ -1,14 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "scope.h"
 
-extern CVECTOR g_BattleStageFarColor;
 extern SVECTOR g_MagicDirection;
 extern u_long g_MagicTexture[];
 extern s16 g_MagicTargets; // not read
-extern s16 g_BattleCurrentTargetMask;
 
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MagicGetTargetCenter(s16 mask, SVECTOR* center);
 
 // Two pairs of beams swing about the line to the target.

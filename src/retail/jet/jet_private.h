@@ -41,7 +41,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 triCount;
-    /* 0x02 */ s16 quadCount;
+    /* 0x02 */ s16 texturedTriCount;
     /* 0x04 */ SVECTOR boundsMin;
     /* 0x0C */ SVECTOR boundsMax;
 } JetModelInfo; // size: 0x14
@@ -253,7 +253,7 @@ typedef struct {
     /* 0x34 */ s32* objectPathLengths;
     /* 0x38 */ JetObjectSpawn* spawns;
     /* 0x3C */ u8* spawnCounts;
-    /* 0x40 */ JetQuad* quads;
+    /* 0x40 */ JetTexturedTriangle* texturedTris;
 } JetXbinAdr; // size: 0x44
 
 extern VECTOR g_JetCameraPosCopy;
@@ -305,6 +305,7 @@ void JetAudioFadeOut(void);
 void JetObjectsUpdate(JetBuffer* db);
 void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object);
 JetNode* JetNodeAlloc(
-    s16 modelId, s32 arg1, s32 arg2, s32 arg3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY, s16 rotZ);
+    s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
+    s16 rotZ);
 
 #endif

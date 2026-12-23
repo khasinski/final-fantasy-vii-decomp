@@ -58,7 +58,7 @@ void SnowStoreRecords(void) {
 }
 
 // Ends a scored run.
-void SnowPrepareFinishB(void) {
+void SnowRecordRun(void) {
     s32 course = g_SnowCourseIdx - 1;
 
     if (g_SnowBestTimes[course].value == 0 || g_SnowRunTime.value < g_SnowBestTimes[course].value) {
@@ -70,7 +70,7 @@ void SnowPrepareFinishB(void) {
 }
 
 // Ends a time trial. Returns the place of the time among the best ones.
-s32 SnowPrepareFinishA(void) {
+s32 SnowRecordTrial(void) {
     s32 rank;
     s32 i;
     u32 time = g_SnowRunTime.value;

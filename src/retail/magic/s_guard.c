@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "s_guard.h"
 
 #define PARTICLE_COUNT 150
 
@@ -24,13 +24,10 @@ typedef struct {
     s16 pad1E;
 } MagicGuardEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicGuardEffect g_BattleEffectSlots[];
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicParticleSprite;
 extern SpriteRenderDesc g_MagicShard;
-extern s32 g_MagicTargets;
 
 void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
 
@@ -79,7 +76,7 @@ void MagicClearParticles(void) {
     }
 }
 
-MagicParticle* MagicGetParticle(void) {
+MagicParticle* MagicAddParticle(void) {
     s32 i;
 
     for (i = 0; i < PARTICLE_COUNT; i++) {
@@ -104,7 +101,7 @@ void MagicUpdateTrail(void) {
         if (effect->startFrame == 0) {
             angle = -angle;
         }
-        particle = MagicGetParticle();
+        particle = MagicAddParticle();
         particle->life = i + 7;
         particle->pos.vx = effect->pos.vx + ((effect->radius * rsin(angle)) >> 12);
         particle->pos.vy = effect->pos.vy;

@@ -4,7 +4,7 @@
 #include <akao.h>
 #include "../snobo/region.h"
 #include "../snobo/run_time.h"
-#include "../snobo/snow.h"
+#include "../snobo/run.h"
 #include "finish.h"
 #include "ghost.h"
 #include <libgpu.h>
@@ -16,10 +16,7 @@
 #define SNOW_FINISH_FRAMES 240
 #endif
 
-#define SNOW_PAD_UP 0x1000
-#define SNOW_PAD_DOWN 0x4000
 #define SNOW_PAD_CONFIRM 0x860
-#define SNOW_PANEL_WORK ((void*)0x1F800000)
 #define SNOW_SFX_FINISH 0x1B9
 
 // How the rider takes the result, from the best to the worst.
@@ -53,7 +50,7 @@ typedef struct {
 extern s16 g_SnowGhostCount;
 extern SnowRecord g_SnowRecords[];
 
-void SnowDrawBannerB(s32 frame);
+void SnowDrawFinishBanner(s32 frame);
 void SnowDrawScore(void* panel, s32 frame, u_long* ot);
 void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
 #ifdef RETAIL_JP
@@ -62,13 +59,12 @@ void SnowDrawFinishMenu(s16 choice);
 #endif
 void SnowDrawCoursePicture(s32 rank);
 void SnowDrawFadeToBlack(s32 level, u_long* ot); // to black
-void SnowDrawFade(s32 level, u_long* ot); // to white
 void SnowRunFrameReplay(void);
 void SnowStartFadeOut(void);
 void SnowSaveGhost(void);
 void SnowStateEnd(void);
-s32 SnowPrepareFinishA(void);
-void SnowPrepareFinishB(void);
+s32 SnowRecordTrial(void);
+void SnowRecordRun(void);
 s32 SnowGetRank(void);
 
 void SnowUpdateResultCount(void);
@@ -77,7 +73,7 @@ void SnowUpdateFinishMenu(void);
 
 void SnowUpdateFinishWait(void) {
     if (g_SnowFinish.newRecord != 0) {
-        SnowDrawBannerB(g_SnowFinish.bannerFrame++);
+        SnowDrawFinishBanner(g_SnowFinish.bannerFrame++);
     }
 
     g_SnowPressedButtons = 0;
@@ -87,9 +83,9 @@ void SnowUpdateFinishWait(void) {
     if (g_SnowFinish.timer++ > SNOW_FINISH_FRAMES) {
         g_SnowFinish.timer = 0;
         if (g_SnowTimeTrial != 0) {
-            g_SnowFinish.newRank = SnowPrepareFinishA();
+            g_SnowFinish.newRank = SnowRecordTrial();
         } else {
-            SnowPrepareFinishB();
+            SnowRecordRun();
         }
         g_SnowMainState = (g_SnowTimeTrial != 0) ? SnowUpdateFinishFade : SnowUpdateResultCount;
     }
@@ -97,7 +93,7 @@ void SnowUpdateFinishWait(void) {
 
 // Shows the points of the run. The rider is pleased with them or not.
 void SnowUpdateResultCount(void) {
-    SnowDrawScore(SNOW_PANEL_WORK, g_SnowFinish.timer, &g_SnowOt[1]);
+    SnowDrawScore(SNOW_SCRATCH, g_SnowFinish.timer, &g_SnowOt[1]);
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
     SnowRunFrameReplay();
@@ -167,7 +163,7 @@ void SnowUpdateFinishMenu(void) {
     if (g_SnowTimeTrial) {
         SnowDrawRecords(g_SnowCourseIdx - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     } else {
-        SnowDrawScore(SNOW_PANEL_WORK, g_SnowFinish.timer, &g_SnowOt[1]);
+        SnowDrawScore(SNOW_SCRATCH, g_SnowFinish.timer, &g_SnowOt[1]);
     }
     // The rider doesn't see the buttons.
     g_SnowFinish.held = g_SnowButtons;

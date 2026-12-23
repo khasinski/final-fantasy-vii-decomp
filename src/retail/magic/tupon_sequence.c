@@ -41,7 +41,7 @@ void MagicUpdateSequence(void) {
     s32 frame;
     s32 i;
 
-    CompMatrix(&g_BattleWorldView.m, &g_MagicLocal, &g_MagicView);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = slot->frame;
         if (frame < 5) {
@@ -64,7 +64,7 @@ void MagicUpdateSequence(void) {
                 event = (SequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 event->start.Pos.vx = 0;
                 event->start.Pos.vy = SKY_HEIGHT;
-                event->start.Pos.vz = g_MagicLocal.t[2];
+                event->start.Pos.vz = g_MagicPlace.t[2];
                 event->start.RotY = g_MagicAngles.vy + 0x800;
                 BattleEffectRegister(MagicShowSummon);
             }
@@ -162,11 +162,11 @@ void MagicStart(s32 targets, s32 target) {
     BattleEntityGetCenter(targets, &center);
     if (center.vz < g_BattleModels[target].rootTrans.vz) {
         g_MagicAngles.vy = 0x800;
-        g_MagicLocal.t[2] = center.vz + SUMMON_DISTANCE;
+        g_MagicPlace.t[2] = center.vz + SUMMON_DISTANCE;
     } else {
-        g_MagicLocal.t[2] = center.vz - SUMMON_DISTANCE;
+        g_MagicPlace.t[2] = center.vz - SUMMON_DISTANCE;
     }
-    RotMatrixYXZ(&g_MagicAngles, &g_MagicLocal);
+    RotMatrixYXZ(&g_MagicAngles, &g_MagicPlace);
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedHeights[i] = g_BattleModels[i].rootTrans.vy;
     }
@@ -177,7 +177,7 @@ void MagicStart(s32 targets, s32 target) {
     } else {
         g_MagicCameraVars[0] = 0;
     }
-    MagicSpawnCamera(g_MagicCameraScript, &g_MagicLocal, target);
+    MagicSpawnCamera(g_MagicCameraScript, &g_MagicPlace, target);
     BattleEffectRegister(MagicUpdateSequence);
     g_BattleStageHideFlags |= 8;
 }

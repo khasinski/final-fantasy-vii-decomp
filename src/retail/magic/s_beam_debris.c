@@ -44,7 +44,7 @@ void MagicDrawBeamDebris(void) {
     CompMatrix(&g_BattleWorldView.m, mat, mat);
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_MagicPrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicDebrisDesc, g_cDb->ot, 12, g_MagicPrim);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicDebrisDesc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         slot->frame++;
         slot->pos.vx += slot->vel.vx;

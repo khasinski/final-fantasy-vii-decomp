@@ -11,7 +11,6 @@
 #define RING_COLOR_STEP 6
 #endif
 
-extern void* g_BattlePrim;
 extern s16 g_MagicTriangleLevel;
 extern ModelRenderDesc g_MagicTriangle;
 extern ModelRenderDesc g_MagicTriangleShade;
@@ -112,7 +111,7 @@ void MagicDrawTriangle(void) {
 void MagicDrawBolt(void) {
     MATRIX rotation;
     MATRIX transform;
-    SVECTOR unused;
+    SVECTOR angles; // unused: the angles come from the effect
     s32 flag;
     s16 i;
     MagicTriangleEffect* effect = CURRENT_DETACHED;
@@ -213,8 +212,9 @@ void MagicDrawFlash(void) {
 }
 
 void MagicUpdatePath(void) {
-    MATRIX unusedMatrix;
-    SVECTOR unusedAngles[2];
+    MATRIX rotation; // unused, like the two below: for children that fly off in all directions
+    SVECTOR angles;
+    SVECTOR velocity;
     MagicTriangleEffect* effect = CURRENT_EFFECT;
     MagicTriangleEffect* child;
     s16 i;

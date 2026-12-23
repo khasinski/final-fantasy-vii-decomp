@@ -37,7 +37,7 @@ typedef struct {
     VECTOR direction;
 } MagicClawWork;
 
-extern VECTOR g_MagicForward;
+extern VECTOR g_MagicClawForward;
 extern MagicClawEdge g_MagicClawShape[TRAIL_LENGTH]; // from 1
 extern MagicClawEdge g_MagicShortClawShape[TRAIL_LENGTH];
 

@@ -16,11 +16,12 @@ typedef struct {
     s16 pad1C[2];
 } MagicTsuraraEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicTsuraraEffect g_BattleEffectSlots[];
 extern MagicTsuraraEffect g_BattleDetachedSlots[];
 
 void MagicDrawDrift(void);
+void MagicSelectPage(void);
+void MagicDrawChip(void);
+void MagicDrawIcicle(void);
 
 #endif

@@ -33,6 +33,8 @@ typedef struct {
     /* 0x04 */ u32 mode;
 } SnowDrawMode;
 
+extern DR_MODE g_SnowHudMode;
+
 #define SNOW_SET_TAG(prim, words) (*(u32*)(prim) = (words) << 24)
 #define SNOW_PAIR(x, y) (((y) << 16) | (u16)(x))
 

@@ -135,4 +135,9 @@ static inline SnowProp* SnowSpawnPropAs(s16 section, SnowPropInit* init, s32 act
     return prop;
 }
 
+void SnowPropBounce(SnowProp* prop);
+void SnowPropFadeOut(SnowProp* prop);
+void SnowPropSway(SnowProp* prop);
+void SnowPropWobble(SnowProp* prop);
+
 #endif

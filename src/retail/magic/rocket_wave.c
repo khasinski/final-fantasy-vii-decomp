@@ -9,7 +9,6 @@ extern s32 g_MagicWaveInnerModel[];
 extern s16 g_MagicWaveModel[];
 extern SVECTOR g_MagicWaveFrom[];
 extern SVECTOR g_MagicWaveTo[];
-extern SVECTOR g_BattleCameraTarget;
 
 // The wave of fire on the ground: it grows from one shape to another and turns.
 void MagicDrawWave(void) {

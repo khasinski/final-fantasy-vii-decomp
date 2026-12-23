@@ -4,7 +4,6 @@
 extern SpriteRenderDesc g_MagicChip;
 extern SpriteAnim* g_MagicChipFrames[7];
 extern s16 g_MagicFlashLevel;
-extern void* g_BattlePrim;
 
 // Turns while it flies away.
 void MagicDrawChip(void) {

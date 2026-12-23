@@ -3,9 +3,6 @@
 #include <game.h>
 #include "rider.h"
 
-#ifdef SNOW_SECOND_COURSE
-#endif
-
 // The slope speeds the rider up along the ground, less the faster it goes. In
 // the air only the drag is left.
 void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {

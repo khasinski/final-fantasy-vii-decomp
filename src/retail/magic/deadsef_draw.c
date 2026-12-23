@@ -4,10 +4,6 @@
 extern MATRIX* g_MagicActorView;
 extern ModelRenderDesc g_MagicActorDesc;
 
-void MagicMoveShards(s32 now);
-void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MagicShard** shards,
-    SVECTOR** places, s16** fades);
-
 void MagicDrawShards(void) {
     MagicShard* shards;
     SVECTOR* places;

@@ -1,26 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 angle;
-    s16 radius;
-    s16 speed;
-    s16 kind;
-    s16 target;
-    s16 caster;
-} MagicShowerEffect;
-
-extern MagicShowerEffect g_BattleEffectSlots[];
+#include "shower.h"
 
 void MagicDrawSequence(void);
-void MagicDrawRing(void);
-void MagicUpdateThread(void);
 
 void MagicUpdateShower(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
@@ -41,7 +22,7 @@ void MagicUpdateShower(void) {
         child->pos.vz = effect->pos.vz;
         distance.vx = effect->velocity.vx - child->pos.vx;
         distance.vz = effect->velocity.vz - child->pos.vz;
-        child->speed = SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) / 24;
+        child->scale = SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) / 24;
     }
     if (effect->frame == 32) {
         BattlePlaySoundAtActor(0x10B, effect->target, 0);
@@ -58,13 +39,13 @@ void MagicUpdateShower(void) {
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         child->pos.vx += (rcos(angle) * 800) >> 12;
         child->pos.vy += (rsin(angle) * 800) >> 12;
-        child->kind = 1;
+        child->picture = 1;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         child->pos.vx += rand() % 600 - 300;
         child->pos.vy += rand() % 600 - 300;
         child->pos.vz += rand() % 600 - 300;
-        child->kind = 0;
+        child->picture = 0;
     }
     if (effect->frame == 90) {
         BattleQueueTargetImpact(effect->target);

@@ -89,13 +89,13 @@ u8 g_JetDrawEnabled;
 u8 g_JetExit;
 SVECTOR g_JetPopupRot;
 u16 g_JetSpriteClut[12];
-extern void* D_80110BB8;
+extern void* g_JetScratchpad;
 void* JetDrawModelTris(JetModelDrawArgs* args);
 void JetProject3Points(SVECTOR* points, u_long* screen);
 void JetProjectBox(SVECTOR* points, u_long* screen);
 void* JetDrawModelTrisUI(JetModelDrawArgs* args);
-POLY_G3* JetDrawTriangle(JetTriangle* arg0, POLY_G3* arg1, OT_TYPE* arg2, JetTriangle* arg3);
-POLY_FT4* JetDrawTrackQuad(SVECTOR* arg0, POLY_FT4* arg1, OT_TYPE* arg2, SVECTOR* arg3);
+POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* unused);
+POLY_FT4* JetDrawTrackQuad(SVECTOR* left, POLY_FT4* prim, OT_TYPE* ot, SVECTOR* right);
 
 static void JetDrawEnergyGauge();
 static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV);
@@ -380,7 +380,7 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
 }
 
 // Load a node's matrix into the GTE and draw its model's triangles.
-static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 arg3, s32 arg4) {
+static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused1, s32 unused2) {
     JetModelDrawArgs args;
     MATRIX* m;
 
@@ -715,7 +715,7 @@ static void JetInitialize(void) {
     s32 i;
 
     g_JetInitMarker = 0;
-    D_80110BB8 = (void*)0x1F800000;
+    g_JetScratchpad = (void*)0x1F800000;
     g_JetScratchBase = (void*)0x1F800000;
     g_JetPaused = 0;
     g_JetWorldMatrix = (MATRIX*)0x1F800010;
