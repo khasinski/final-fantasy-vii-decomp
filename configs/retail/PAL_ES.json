@@ -19642,6 +19642,153 @@
           "g_MagicSpriteMatrix": "0x801e0628",
           "g_MagicView": "0x801e0988"
         }
+      },
+      "gospel_chunk": {
+        "size": 588,
+        "addresses": {
+          ".rodata": "0x801b0040",
+          ".text": "0x801b2620",
+          "g_MagicChunk": "0x801e086c",
+          "g_MagicChunkShapes": "0x801e087c",
+          "g_MagicChunkVertices": "0x801d3ae8",
+          "g_MagicChunkWork": "0x801e08a4",
+          "g_MagicPrimBuffer": "0x801e09a8",
+          "g_MagicView": "0x801e0988"
+        }
+      },
+      "gospel_column": {
+        "size": 768,
+        "addresses": {
+          ".text": "0x801b2d34",
+          "g_MagicColumn": "0x801e08ec",
+          "g_MagicColumnAngle": "0x801e097c",
+          "g_MagicColumnWork": "0x801e08fc",
+          "g_MagicPrimBuffer": "0x801e09a8",
+          "g_MagicView": "0x801e0988"
+        }
+      },
+      "gospel_dome": {
+        "size": 1660,
+        "addresses": {
+          ".text": "0x801b1c6c",
+          "g_MagicDomePlace": "0x801e07e0",
+          "g_MagicDomeWork": "0x801e0800",
+          "g_MagicPrimBuffer": "0x801e09a8",
+          "g_MagicView": "0x801e0988"
+        }
+      },
+      "gospel_flame": {
+        "size": 716,
+        "addresses": {
+          ".text": "0x801b286c",
+          "g_MagicPrimBuffer": "0x801e09a8",
+          "g_MagicShaft": "0x801e08a8",
+          "g_MagicShaftWork": "0x801e08b8",
+          "g_MagicView": "0x801e0988"
+        }
+      },
+      "gospel_ground": {
+        "size": 508,
+        "addresses": {
+          ".text": "0x801b2b38",
+          "g_MagicFlare": "0x801e08bc",
+          "g_MagicFlareMatrix": "0x801e08cc",
+          "g_MagicPrimBuffer": "0x801e09a8"
+        }
+      },
+      "gospel_hit": {
+        "size": 472,
+        "addresses": {
+          ".text": "0x801b31bc",
+          "MagicDrawBurst": "0x801b3034"
+        }
+      },
+      "gospel_light": {
+        "size": 824,
+        "addresses": {
+          ".text": "0x801b22e8",
+          "MagicDrawDome": "0x801b1c6c",
+          "g_MagicBeam": "0x801e0804",
+          "g_MagicBeamEnd": "0x801e0838",
+          "g_MagicBeamEndMatrix": "0x801e0868",
+          "g_MagicBeamEndPlace": "0x801e0848",
+          "g_MagicBeamMatrix": "0x801e0834",
+          "g_MagicBeamPlace": "0x801e0814",
+          "g_MagicPrimBuffer": "0x801e09a8",
+          "g_MagicView": "0x801e0988"
+        }
+      },
+      "gospel_particles": {
+        "size": 404,
+        "addresses": {
+          ".text": "0x801b1270",
+          "g_MagicParticleTasks": "0x801e2130",
+          "g_MagicParticles": "0x801e09c0"
+        }
+      },
+      "gospel_rain": {
+        "size": 548,
+        "addresses": {
+          ".text": "0x801b1a48",
+          "MagicAddParticle": "0x801b1294",
+          "MagicDrawDrop": "0x801b1890"
+        }
+      },
+      "gospel_rings": {
+        "size": 920,
+        "addresses": {
+          ".text": "0x801b1404",
+          "g_MagicPrimBuffer": "0x801e09a8",
+          "g_MagicRingTimer": "0x801e07a8"
+        }
+      },
+      "gospel_sequence": {
+        "size": 1172,
+        "addresses": {
+          ".text": "0x801b3414",
+          "MagicAddColumns": "0x801b2f00",
+          "MagicAddRain": "0x801b1a48",
+          "MagicAddShafts": "0x801b2a2c",
+          "MagicAttachTarget": "0x801b3394",
+          "MagicDrawBeam": "0x801b2418",
+          "MagicDrawBeamEnd": "0x801b252c",
+          "MagicDrawChunk": "0x801b2620",
+          "MagicDrawFlare": "0x801b2b38",
+          "MagicUpdateDome": "0x801b22e8",
+          "g_MagicHitTargets": "0x801e0980",
+          "g_MagicScene": "0x801e0600",
+          "g_MagicView": "0x801e0988"
+        }
+      },
+      "gospel_splash": {
+        "size": 244,
+        "addresses": {
+          ".text": "0x801b179c",
+          "g_MagicPrimBuffer": "0x801e09a8",
+          "g_MagicSplash": "0x801e07ac",
+          "g_MagicSplashFrames": "0x801ddc4c",
+          "g_MagicSplashMatrix": "0x801e07d8",
+          "g_MagicSplashPlace": "0x801e07b8",
+          "g_MagicView": "0x801e0988"
+        }
+      },
+      "gospel_start": {
+        "size": 476,
+        "addresses": {
+          ".text": "0x801b38a8",
+          "MagicClearParticles": "0x801b1270",
+          "MagicSpawnCamera": "0x801b120c",
+          "MagicUpdateParticles": "0x801b130c",
+          "MagicUpdateSequence": "0x801b3414",
+          "g_MagicCameraScriptA": "0x801e0648",
+          "g_MagicCameraScriptB": "0x801e06f8",
+          "g_MagicHitTargets": "0x801e0980",
+          "g_MagicPages": "0x801b3a84",
+          "g_MagicPrimBuffer": "0x801e09a8",
+          "g_MagicScene": "0x801e0600",
+          "g_MagicSceneAngles": "0x801e0620",
+          "g_MagicTexture": "0x801b3a84"
+        }
       }
     },
     "magic_gravide": {
