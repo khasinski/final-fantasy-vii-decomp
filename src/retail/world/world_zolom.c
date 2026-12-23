@@ -2,15 +2,10 @@
 // The sprites of the Midgar Zolom.
 #include "world_private.h"
 
-
 #define NUM_SEGMENTS 12
 #define SEGMENT_SIZE 15
 
 #define ABS(x) ((x) <= 0 ? -(x) : (x))
-
-void WmRotateVectorByYAngle(SVECTOR* vector, s16 angle);
-s32 WmIsPcEntityModelInMask(s32 mask);
-s32 WorldIsPlayerOnChocobo(void);
 
 typedef struct {
     u16 x;

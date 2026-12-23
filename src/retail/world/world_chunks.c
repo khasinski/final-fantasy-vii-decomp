@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-#define CHUNK_SIZE 0x2000
 #define HALF_VIEW 0x380 // angle
 
 // Marks the chunks around a position that are inside the angle of view. The nearest nine always are

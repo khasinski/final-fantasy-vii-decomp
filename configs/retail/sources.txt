@@ -383,6 +383,14 @@ src/retail/world/world_bridge.c
 src/retail/world/world_track.c
 src/retail/world/world_blocks.c
 src/retail/world/world_collision.c
+src/retail/world/world_terrain.c
+src/retail/world/world_probe.c
+src/retail/world/world_light.c
+src/retail/world/world_panorama.c
+src/retail/world/world_model.c
+src/retail/world/world_actor_draw.c
+src/retail/world/world_script.c
+src/retail/world/world_buttons.c
 src/retail/world/world_load.c
 src/retail/world/world_ui_map.c
 reference/ff7-decomp/src/world/world.c
