@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+// matra 0x574: only the place of the load of the scratchpad address differs
 #include "matra.h"
 
 void MagicUpdateMissile(void) {
@@ -23,17 +24,18 @@ void MagicUpdateMissile(void) {
     s32 color;
     s32 i;
 
-    if (!g_BattlePaused) {
-        state = missile->state;
-    } else {
+
+    if (g_BattlePaused) {
         state = MISSILE_PAUSED;
+    } else {
+        state = missile->state;
     }
     moved = 0;
     switch (state) {
     case MISSILE_LAUNCH:
         missile->state = MISSILE_RISE;
         state = g_MagicMissileSize / 10;
-        missile->read = g_MagicMissileSize + (g_MagicMissileSize >> 1);
+        missile->swing = g_MagicMissileSize + (g_MagicMissileSize >> 1);
         missile->speed = state;
     case MISSILE_RISE:
         step.vx = (missile->speed * missile->side.vx) >> 12;
@@ -64,7 +66,7 @@ void MagicUpdateMissile(void) {
         write = MagicGetRotationAxis(&missile->direction, &missile->aim, &axis);
         MagicRotateAboutAxis(write, &matrix, &axis);
         ApplyMatrixLV(&matrix, &missile->side, &missile->side);
-        missile->read = write * 2 + (write >> 1);
+        missile->swing = write * 2 + (write >> 1);
         missile->side.pad = 0x1000 / (rand() % 8 + 10);
         missile->direction.pad = missile->side.pad;
         missile->aim.pad = rand() % 8 + 6;
