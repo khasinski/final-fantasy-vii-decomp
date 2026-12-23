@@ -7,6 +7,7 @@
 #define TRAIL_LENGTH 24
 #define HAND_BONE 10
 #define CLAW_HEIGHT -380
+#define SHORT_TRAIL_LENGTH 16
 
 typedef struct {
     s16 startFrame;

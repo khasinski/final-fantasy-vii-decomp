@@ -156,9 +156,9 @@ ModelRenderDesc g_MagicPulseModel = {
     g_Jammer2PulseModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicPulseRotation = {-0x400, 0, 0};
-s16 g_MagicRingLevel = 0;
-VECTOR g_MagicRingScale = {0x1800, 0x1800, 0x1800};
-ModelRenderDesc g_MagicRing = {
+s16 g_MagicWaveLevel = 0;
+VECTOR g_MagicWaveScale = {0x1800, 0x1800, 0x1800};
+ModelRenderDesc g_MagicWave = {
     g_Jammer2RingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SpriteRenderDesc g_MagicChip = {0, {128, 128, 128, SPRITE_POLY_TRANS}};

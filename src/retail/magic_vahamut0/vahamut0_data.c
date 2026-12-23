@@ -185,18 +185,18 @@ MATRIX g_MagicFaceMatB = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {-40, -0x100, 0x100
 VECTOR* g_MagicFaceScale = (VECTOR*)getScratchAddr(0);
 ModelRenderDesc g_MagicGleamModel = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 Vahamut0GleamWork* g_MagicGleamWork = (Vahamut0GleamWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicVahamut0GlobeDesc = {
+ModelRenderDesc g_MagicGlobeDesc = {
     g_Vahamut0BallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicVahamut0GlobeMat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -296, 0x1000}};
+MATRIX g_MagicGlobeMat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -296, 0x1000}};
 // not used
 void* g_MagicUnusedWork2 = (void*)getScratchAddr(0);
 // with the command byte of a translucent POLY_GT4
-CVECTOR g_MagicVahamut0WaveBaseColor = {128, 128, 128, 0x3E};
-s32 g_MagicVahamut0WaveBuffer = 0;
+CVECTOR g_MagicWaveBaseColor = {128, 128, 128, 0x3E};
+s32 g_MagicWaveBuffer = 0;
 // not used
 CVECTOR g_MagicUnusedColor = {128, 128, 128, 0};
-Vahamut0WaveWork* g_MagicVahamut0WaveWork = (Vahamut0WaveWork*)getScratchAddr(0);
+Vahamut0WaveWork* g_MagicWaveWork = (Vahamut0WaveWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHitFlashModel = {
     g_Vahamut0BallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

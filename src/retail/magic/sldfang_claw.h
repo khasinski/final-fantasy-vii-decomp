@@ -37,7 +37,7 @@ typedef struct {
 
 extern VECTOR g_MagicClawForward;
 extern MagicClawEdge g_MagicClawShape[TRAIL_LENGTH]; // from 1
-extern MagicClawEdge g_MagicShortClawShape[TRAIL_LENGTH];
+extern MagicClawEdge g_MagicShortClawShape[SHORT_TRAIL_LENGTH];
 
 void MagicProjectEdge(MagicClawWork* work, SVECTOR* left, SVECTOR* right);
 void MagicAddTrailSegment(MagicClawWork* work, s32 step, s32 count);

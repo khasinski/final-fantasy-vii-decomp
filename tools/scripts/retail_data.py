@@ -16,7 +16,7 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 
 CONFIG = Path("configs/retail")
-SECTIONS = (".rodata", ".data")
+SECTIONS = (".rodata", ".data", ".sdata")
 
 
 def listed(name):
@@ -39,10 +39,11 @@ def code_references(elf, section):
         word = struct.unpack_from("<I", text, r["r_offset"])[0]
         if r["r_info_type"] == 5:
             high = word << 16
-        elif r["r_info_type"] == 6:
+        elif r["r_info_type"] in (6, 7):  # R_MIPS_GPREL16 has no high half
             low = ((word + 0x8000) & 0xFFFF) - 0x8000
+            upper = high if r["r_info_type"] == 6 else 0
             named = symbol["st_info"]["bind"] != "STB_LOCAL"
-            offset = ((high + low) & 0xFFFFFFFF) + symbol["st_value"]
+            offset = ((upper + low) & 0xFFFFFFFF) + symbol["st_value"]
             yield r["r_offset"], symbol["st_value"] if named else offset
 
 
@@ -189,7 +190,11 @@ def find_data(obj, target, origin, unit, common, free, places, hint):
         found = places[section]
         placed = []
         for start, end in zip(offsets, [*offsets[1:], len(data)]):
-            bases = {hint} if hint else candidates(found, start)
+            small = section == ".sdata"
+            bases = {hint} if hint and not small else candidates(found, start)
+            # A few bytes fit in many places, so several known ones prove nothing
+            if small and len(bases) > 1:
+                continue
             if not bases:
                 position = unique_position(data, relocs, start, end, target)
                 bases = set() if position is None else {origin + position - start}
@@ -244,7 +249,7 @@ def link_data(obj, group, output):
     symbols = group["symbols"]
     lines = ["SECTIONS {"]
     lines += [f"  {n} = {value};" for n, value in symbols.items() if n[0] != "."]
-    for name in {".text", ".rodata", ".data", ".bss"} - {section}:
+    for name in {".text", ".rodata", ".data", ".sdata", ".sbss", ".bss"} - {section}:
         value = symbols.get(name, "0x80000000")
         lines.append(f"  {name} {value} (NOLOAD) : SUBALIGN(4) {{ *({name}) }}")
     lines.append(f"  {section} {group['address']} : SUBALIGN(4) {{ *({section}) }}")
@@ -366,23 +371,31 @@ def match_assembly(version, manifest, plan, discover, folder, ranges):
     return rows
 
 
+def share_memory(a, b):
+    """Whether two modules overlap, so that they are never loaded together."""
+    return (
+        a["origin"] < b["origin"] + b["size"] and b["origin"] < a["origin"] + a["size"]
+    )
+
+
+def names_for(module, modules, find):
+    """Addresses of the names that the code of a module and of its neighbours in memory uses.
+
+    find gives them for a set of modules. The own names come first: another overlay may have
+    a function of the same name.
+    """
+    others = {m for m in modules if not share_memory(modules[m], modules[module])}
+    return {**find(others), **find({module})}
+
+
 def agrees(places, module, address, modules):
     """Note the address of a name in a module, unless it contradicts one that is known already.
 
-    Two overlays in the same memory are never loaded together, so both may use a name. The
-    addresses under None come from the verified code and hold everywhere.
+    Two overlays in the same memory may both use a name.
     """
-
-    def overlap(a, b):
-        a, b = modules[a], modules[b]
-        return (
-            a["origin"] < b["origin"] + b["size"]
-            and b["origin"] < a["origin"] + a["size"]
-        )
-
     for other, known in places.items():
         if known != address and (
-            other is None or other == module or not overlap(other, module)
+            other == module or not share_memory(modules[other], modules[module])
         ):
             return False
     places.setdefault(module, address)
@@ -393,7 +406,8 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
     from retail_match import compile_unit, module_for
 
     saved = plan.setdefault("data", {})
-    symbols = {name: {None: int(value, 16)} for name, value in common.items()}
+    modules = manifest["modules"]
+    symbols = {}
     rows = []
     sources = listed("data.txt") if discover else dict.fromkeys(map(Path, saved), 0)
     sources = {src: at for src, at in sources.items() if module_for(src) in ranges}
@@ -404,15 +418,26 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
         objects[src] = compile_unit(src, version, folder / "units", info, target)
     if discover:
         # A table that differs still tells its place to the source which has the right one
-        known = {name: {places[None]} for name, places in symbols.items()}
-        names = {name: set(places) for name, places in known.items()}
+        known = {
+            m: {name: {int(value, 16)} for name, value in common[m].items()}
+            for m in {module_for(src) for src in objects}
+        }
+        names = {m: {k: set(v) for k, v in known[m].items()} for m in known}
         for src, obj in objects.items():
-            places = known_places(obj, plan["units"].get(str(src)), known)
+            own = module_for(src)
+            near = [
+                m
+                for m in known
+                if m == own or not share_memory(modules[m], modules[own])
+            ]
+            places = known_places(obj, plan["units"].get(str(src)), known[own])
             for section, _, _, symbols_in, _ in data_objects(obj):
                 for name, offset in symbols_in.items():
-                    if name not in known:
-                        bases = candidates(places[section], offset)
-                        names.setdefault(name, set()).update(b + offset for b in bases)
+                    if name in known[own]:
+                        continue
+                    found = {b + offset for b in candidates(places[section], offset)}
+                    for m in near:
+                        names[m].setdefault(name, set()).update(found)
     for src, obj in objects.items():
         module = module_for(src)
         info = manifest["modules"][module]
@@ -426,9 +451,9 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
                 target,
                 origin,
                 unit,
-                common,
+                common[module],
                 Ranges(free.taken, free.size),
-                known_places(obj, unit, names),
+                known_places(obj, unit, names[module]),
                 sources[src],
             )
             if not groups:
@@ -438,11 +463,11 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
             output = folder / "data" / module / f"{obj.stem}.{number}.elf"
             linked = link_data(obj, group, output)
             for name, value in group["symbols"].items():
-                if name[0] != "." and not agrees(
-                    symbols.setdefault(name, {}),
-                    module,
-                    int(value, 16),
-                    manifest["modules"],
+                if name[0] == ".":
+                    continue
+                address = int(value, 16)
+                if int(common[module].get(name, value), 16) != address or not agrees(
+                    symbols.setdefault(name, {}), module, address, modules
                 ):
                     raise ValueError(f"{src}: {name} disagrees with other files")
             base = int(group["address"], 16) - origin
@@ -481,6 +506,13 @@ def alignment(ranges, variables, target):
         end = max(end, stop)
 
 
+def empty_tail(ranges, target):
+    """Count the unmatched zeros at the end of a file, where variables without a value lie."""
+    start = len(target.rstrip(b"\0"))
+    used = sum(max(0, min(b, ranges.size) - max(a, start)) for a, b in ranges.taken)
+    return ranges.size - start - used
+
+
 def match_extra(version, manifest, plan, discover, folder, occupied, results):
     from retail_match import module_for
 
@@ -491,7 +523,12 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
         m: Ranges(occupied.get(m, []), manifest["modules"][m]["size"]) for m in modules
     }
     origins = {m: info["origin"] for m, info in manifest["modules"].items()}
-    common = known_addresses(plan, results, {*modules, "main"}, origins, module_for)
+    listed_modules = {m: manifest["modules"][m] for m in {*modules, "main"}}
+
+    def find(names):
+        return known_addresses(plan, results, names, origins, module_for)
+
+    common = {m: names_for(m, listed_modules, find) for m in listed_modules}
     report = {}
     for name, rows in (
         (
@@ -520,6 +557,6 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
         covered = sum(min(b, free.size) - a for a, b in free.taken)
         print(
             f"{version}: {module} has {sum(size for _, size in gaps)} bytes of alignment"
-            f" and {free.size - covered} unmatched bytes."
+            f" and {free.size - covered} unmatched bytes, {empty_tail(free, target)} of them zeros at its end."
         )
     return report

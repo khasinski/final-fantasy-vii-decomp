@@ -31,3 +31,7 @@ ChocoboClassSpeed g_ChocoboClassSpeeds[4] = {
     {3500, 700, 3000, 500},
     {5000, 800, 4000, 500},
 };
+
+// An arc and a pair of numbers that no code uses.
+s32 g_ChocoboUnusedArc[15] = {27, 48, 59, 63, 64, 64, 62, 59, 53, 50, 45, 40, 33, 20, 0};
+s16 g_ChocoboUnusedPair[2] = {0, 10};

@@ -99,7 +99,7 @@ s32 g_MagicFireAngles[4] = {0x400, 0x800, 0xC00, 0};
 s32 g_MagicFireFrames[4] = {199, 199, 199, 199};
 SpriteRenderDesc g_MagicFireSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicFireMat = {0};
-s32 g_MagicBoltFrames[4] = {2, 8, 13, 17};
+s32 g_MagicFireStarts[4] = {2, 8, 13, 17};
 s32 g_MagicWaveAngles[2] = {0x400, 0xC00};
 // Of the lower and of the upper edge: colour and far colour
 CVECTOR g_MagicWaveColors[4] = {{0, 0, 0, 0}, {104, 104, 168, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};

@@ -17,10 +17,12 @@ from retail_data import (
     Ranges,
     agrees,
     alignment,
+    empty_tail,
     find_data,
     infer_object,
     known_places,
     link_data,
+    names_for,
 )
 from retail_match import (
     check_effect_symbols,
@@ -393,6 +395,78 @@ table: .word 5, other, first
             (group,) = find(bytes(20) + data[4:], {})
             self.assertEqual(group["objects"], [[8, 12]])
 
+    def test_relink_small_data(self):
+        """Variables of -G sources are found through $gp, also between the halves of an address."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".set noreorder
+.text
+.ent user
+user:
+lui $2,%hi(table)
+lw $3,%gp_rel(small)($gp)
+lw $2,%lo(table)($2)
+lw $4,%gp_rel(hidden)($gp)
+jr $31
+nop
+.end user
+.data
+.word 1
+table: .word 5, small
+.section .sdata
+.globl small
+small: .word 7, table
+hidden: .word 9
+""",
+            )
+            origin, gp = 0x800A0000, 0x800A8000
+            table, small = origin + 28, origin + 36
+            code = struct.pack(
+                "<6I",
+                0x3C02800A,
+                0x8F830000 | (small - gp) & 0xFFFF,
+                0x8C420000 | table & 0xFFFF,
+                0x8F840000 | (small + 8 - gp) & 0xFFFF,
+                0x03E00008,
+                0,
+            )
+            values = struct.pack("<3I", 7, table, 9)
+            target = code + struct.pack("<3I", 1, 5, small) + values
+            text, relocs, _ = object_code(obj)
+            unit = infer(text, relocs, target, origin, gp)
+            self.assertEqual(unit["addresses"][".sdata"], hex(small))
+            places = known_places(obj, unit, {})
+            self.assertEqual(places[".data"], {4: {table}})
+            self.assertEqual(places[".sdata"], {0: {small}, 8: {small + 8}})
+
+            def find(target, places, taken=(), hint=0):
+                free = Ranges([(0, 24), *taken], len(target))
+                groups = find_data(obj, target, origin, unit, {}, free, places, hint)
+                return {g["section"]: g for g in groups}
+
+            groups = find(target, places)
+            self.assertEqual(groups[".data"]["objects"], [[0, 4], [4, 8]])
+            self.assertEqual(groups[".sdata"]["objects"], [[0, 8], [8, 4]])
+            linked = link_data(obj, groups[".sdata"], Path(tmp) / "small.elf")
+            self.assertEqual(linked, values)
+            # The address in the list belongs to the other sections
+            self.assertEqual(find(target, places, hint=origin + 24), groups)
+            # Bytes of others, other contents and two possible places are not counted
+            taken = find(target, places, [(44, 48)])[".sdata"]
+            self.assertEqual(taken["objects"], [[0, 8]])
+            changed = find(target[:-4] + bytes(4), places)[".sdata"]
+            self.assertEqual(changed["objects"], [[0, 8]])
+            twice = {**places, ".sdata": {8: {small + 8, small + 20}}}
+            self.assertNotIn(".sdata", find(target + values, twice))
+
+    def test_empty_tail(self):
+        target = b"code" + bytes(12)
+        self.assertEqual(empty_tail(Ranges([(0, 4)], 16), target), 12)
+        # A matched variable may be zero, and zeros in front of other contents are not the end
+        self.assertEqual(empty_tail(Ranges([(0, 6), (8, 10)], 16), target), 8)
+        self.assertEqual(empty_tail(Ranges([], 17), target + b"x"), 0)
+
     def test_data_ranges(self):
         ranges = Ranges([(0, 16)], 32)
         ranges.claim(16, 24, "table")
@@ -542,8 +616,26 @@ class DataSymbolTest(unittest.TestCase):
     def test_other_contradictions_are_found(self):
         self.assertFalse(agrees({"snobo": 0x4100}, "snobo", 0x4200, self.modules))
         self.assertFalse(agrees({"main": 0x1100}, "snobo", 0x4200, self.modules))
-        self.assertFalse(agrees({None: 0x4100}, "snobo", 0x4200, self.modules))
-        self.assertTrue(agrees({None: 0x4100}, "snobo", 0x4100, self.modules))
+        self.assertTrue(agrees({"main": 0x1100}, "snobo", 0x1100, self.modules))
+
+    def test_names_come_from_the_module_and_its_neighbours(self):
+        code = {
+            "main": {"rand": "0x1100", "Draw": "0x1200"},
+            "snobo": {"SnowStart": "0x4100", "Draw": "0x4200"},
+            "snobo2": {"SnowStart": "0x4300"},
+        }
+
+        def find(names):
+            return {k: v for m in sorted(names) for k, v in code[m].items()}
+
+        self.assertEqual(
+            names_for("snobo", self.modules, find),
+            {"rand": "0x1100", "SnowStart": "0x4100", "Draw": "0x4200"},
+        )
+        self.assertEqual(
+            names_for("snobo2", self.modules, find),
+            {"rand": "0x1100", "SnowStart": "0x4300", "Draw": "0x1200"},
+        )
 
 
 class DirectCacheTest(unittest.TestCase):

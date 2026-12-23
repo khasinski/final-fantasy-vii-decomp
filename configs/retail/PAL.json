@@ -940,49 +940,6 @@
         "g_RandomTable": "0x800e0650"
       }
     },
-    "src/PREVIEWS/overlays/field/field_camera.c": {
-      "size": 2940,
-      "addresses": {
-        ".data": "0x800df0a4",
-        ".rodata": "0x800a00dc",
-        ".text": "0x800aa930",
-        "FieldCalcWorldToScreenPos": "0x800a41cc",
-        "FieldModelAnimCalcMtrxs": "0x800aee24",
-        "FieldModelLoadGlobalModels": "0x800adc90",
-        "FieldModelPrepareRender": "0x800ae23c",
-        "FieldModelStructInit": "0x800adaa4",
-        "KawaiClearData": "0x800afde4",
-        "KawaiExecute": "0x800afe1c",
-        "KawaiLoadEyesMouthTexToVram": "0x800b1c7c",
-        "LoadLocalFieldModelAndInitAll": "0x800ac35c",
-        "SysCdromStartLoadLzs": "0x80033e7c",
-        "SysMovieAbortPlay": "0x800355d4",
-        "SysMoviePlay": "0x80034fa4",
-        "SysMovieStartPlay": "0x8003546c",
-        "SystemCdromReadChain": "0x80034b20",
-        "g_BlinkRandomIndex": "0x801144f0",
-        "g_FieldCamera": "0x80071d24",
-        "g_FieldCameraP": "0x8008344c",
-        "g_FieldCurrentMap": "0x80099f2c",
-        "g_FieldCurrentRenderData": "0x800df130",
-        "g_FieldEntity": "0x80074d88",
-        "g_FieldFaceTextureData": "0x800dfcb8",
-        "g_FieldFileInfo": "0x800da5b8",
-        "g_FieldModelData": "0x8004a4f8",
-        "g_FieldModelDataEnd": "0x80075cf0",
-        "g_FieldModelLoadCursor": "0x800e021c",
-        "g_FieldModelLoaderHeader": "0x8007e650",
-        "g_FieldMovieJustEnded": "0x801142e0",
-        "g_FieldMovieJustStarted": "0x801144a0",
-        "g_FieldMoviePlayed": "0x800e4d5c",
-        "g_FieldPrimitiveBufferIndex": "0x800df12c",
-        "g_FieldState": "0x8009aac0",
-        "g_IsFieldLoading": "0x800964b8",
-        "g_MovieCamera": "0x80062e90",
-        "g_RandomTable": "0x800e0650",
-        "g_RenderBufferIndex": "0x80075ccc"
-      }
-    },
     "src/PREVIEWS/overlays/field/field_debug.c": {
       "size": 10316,
       "addresses": {
@@ -16365,26 +16322,51 @@
         "g_ChocoboRacerData": "0x800b2580"
       }
     },
-    "src/retail/ending/ending.c": {
-      "size": 15560,
+    "src/retail/ending/ending_logo.c": {
+      "size": 2116,
       "addresses": {
-        ".bss": "0x800a6900",
+        ".data": "0x800a68c0",
         ".rodata": "0x800a0000",
         ".text": "0x800a0048",
         "AddPrim": "0x80046660",
-        "AkaoExec": "0x8002daa4",
-        "BreakDraw": "0x80048374",
         "CdControlB": "0x8003dff4",
         "CdRead": "0x80041c1c",
         "CdReadSync": "0x80041d24",
         "CdSearchFile": "0x8003fa80",
+        "ClearImage": "0x80043e38",
+        "ClearOTagR": "0x80044110",
+        "DrawOTag": "0x80044208",
+        "DrawSync": "0x80043ca4",
+        "GetODE": "0x800447d4",
+        "GetTPage": "0x80046438",
+        "LoadImage": "0x80043ecc",
+        "SetDispMask": "0x80043c08",
+        "SetDrawMode": "0x80044934",
+        "SetGameResolution": "0x800a28cc",
+        "SetSemiTrans": "0x80046714",
+        "SetTile": "0x8004687c",
+        "StartFrame": "0x800a2b18",
+        "SystemLzsDecompress": "0x80034b8c",
+        "g_CurrentDispEnv": "0x80062e68",
+        "g_CurrentDrawEnv": "0x80062e5c",
+        "printf": "0x80042cbc"
+      }
+    },
+    "src/retail/ending/ending.c": {
+      "size": 13444,
+      "addresses": {
+        ".bss": "0x800a7a58",
+        ".data": "0x800a3d10",
+        ".text": "0x800a088c",
+        "AddPrim": "0x80046660",
+        "AkaoExec": "0x8002daa4",
+        "BreakDraw": "0x80048374",
         "ClearImage": "0x80043e38",
         "ClearOTag": "0x80044058",
         "ClearOTagR": "0x80044110",
         "DrawOTag": "0x80044208",
         "DrawSync": "0x80043ca4",
         "GetClut": "0x80046500",
-        "GetODE": "0x800447d4",
         "GetTPage": "0x80046438",
         "InitGeom": "0x80039da8",
         "InputReadPadsRaw": "0x8001c824",
@@ -16429,7 +16411,6 @@
         "SysMovieStartPlay": "0x8003546c",
         "SystemCdromReadChain": "0x80034b20",
         "SystemLoadFileBySector": "0x80033e3c",
-        "SystemLzsDecompress": "0x80034b8c",
         "VSync": "0x8003cda8",
         "VectorNormal": "0x80039f58",
         "g_AkaoCmd": "0x80099ed0",
@@ -16438,26 +16419,32 @@
         "g_MovieFrameHeader": "0x80062e14",
         "g_SpriteFrameHeader": "0x80036108",
         "g_SpriteFrameParts": "0x8003610c",
+        "g_endingClearTile1": "0x800a7a18",
+        "g_endingClearTile2": "0x800a7a38",
+        "g_endingCurOT": "0x800af7c4",
+        "g_endingDbIndex": "0x800af7e4",
+        "g_endingDispEnvs": "0x800af774",
+        "g_endingDrawEnvs": "0x800af6bc",
         "g_endingFadeOutDrMode": "0x800a6858",
         "g_endingFadeOutOT": "0x800a6830",
         "g_endingFadeOutTile": "0x800a6838",
-        "g_endingFiles": "0x800a6774",
-        "g_endingOpcodeFirstRun": "0x800a676c",
-        "g_endingOpcodeHandlers": "0x800a67b8",
-        "g_endingScriptFrameFinished": "0x800a6770",
-        "g_endingStarBuf": "0x800a67a8",
-        "g_endingStarVerts": "0x800a6790",
-        "g_endingUnusedDistance": "0x800a67ac",
-        "g_endingUnusedX": "0x800a67b0",
-        "g_endingUnusedY": "0x800a67b4",
-        "g_endingWaitFrames": "0x800a678c",
-        "g_logoFadeDrMode": "0x800a68c8",
-        "g_logoFadeOT": "0x800a68c0",
-        "g_logoFadeTile": "0x800a68e0",
-        "printf": "0x80042cbc",
+        "g_endingInProgress": "0x800af7ec",
+        "g_endingMovieBuffer": "0x800a6900",
+        "g_endingNextPrim": "0x800af7d8",
+        "g_endingNode0": "0x800af7a4",
+        "g_endingNode1": "0x800af7b4",
+        "g_endingNode4": "0x800a7a08",
+        "g_endingOT": "0x800af7dc",
+        "g_endingPad0Keys": "0x800af7d0",
+        "g_endingPad0KeysPressed": "0x800af7c8",
+        "g_endingPad0KeysReleased": "0x800af79c",
+        "g_endingPad1Keys": "0x800af7d4",
+        "g_endingPad1KeysPressed": "0x800af7cc",
+        "g_endingPad1KeysReleased": "0x800af7a0",
+        "g_endingScriptPc": "0x800a6904",
+        "g_endingSprites": "0x800a6908",
+        "g_endingVSyncMode": "0x800af7e8",
         "rand": "0x80042c9c",
-        "script_ending_credits": "0x800a5424",
-        "script_intro_credits": "0x800a3d10",
         "srand": "0x80042cac"
       }
     },
@@ -17165,6 +17152,49 @@
           }
         }
       ]
+    },
+    "src/retail/field/field_camera.c": {
+      "size": 2940,
+      "addresses": {
+        ".data": "0x800df0a4",
+        ".rodata": "0x800a00dc",
+        ".text": "0x800aa930",
+        "FieldCalcWorldToScreenPos": "0x800a41cc",
+        "FieldModelAnimCalcMtrxs": "0x800aee24",
+        "FieldModelLoadGlobalModels": "0x800adc90",
+        "FieldModelPrepareRender": "0x800ae23c",
+        "FieldModelStructInit": "0x800adaa4",
+        "KawaiClearData": "0x800afde4",
+        "KawaiExecute": "0x800afe1c",
+        "KawaiLoadEyesMouthTexToVram": "0x800b1c7c",
+        "LoadLocalFieldModelAndInitAll": "0x800ac35c",
+        "SysCdromStartLoadLzs": "0x80033e7c",
+        "SysMovieAbortPlay": "0x800355d4",
+        "SysMoviePlay": "0x80034fa4",
+        "SysMovieStartPlay": "0x8003546c",
+        "SystemCdromReadChain": "0x80034b20",
+        "g_BlinkRandomIndex": "0x801144f0",
+        "g_FieldCamera": "0x80071d24",
+        "g_FieldCameraP": "0x8008344c",
+        "g_FieldCurrentMap": "0x80099f2c",
+        "g_FieldCurrentRenderData": "0x800df130",
+        "g_FieldEntity": "0x80074d88",
+        "g_FieldFaceTextureData": "0x800dfcb8",
+        "g_FieldFileInfo": "0x800da5b8",
+        "g_FieldModelData": "0x8004a4f8",
+        "g_FieldModelDataEnd": "0x80075cf0",
+        "g_FieldModelLoadCursor": "0x800e021c",
+        "g_FieldModelLoaderHeader": "0x8007e650",
+        "g_FieldMovieJustEnded": "0x801142e0",
+        "g_FieldMovieJustStarted": "0x801144a0",
+        "g_FieldMoviePlayed": "0x800e4d5c",
+        "g_FieldPrimitiveBufferIndex": "0x800df12c",
+        "g_FieldState": "0x8009aac0",
+        "g_IsFieldLoading": "0x800964b8",
+        "g_MovieCamera": "0x80062e90",
+        "g_RandomTable": "0x800e0650",
+        "g_RenderBufferIndex": "0x80075ccc"
+      }
     }
   },
   "effects": {
@@ -46505,82 +46535,6 @@
         "symbols": {}
       }
     ],
-    "src/retail/ending/ending_handlers.c": [
-      {
-        "section": ".data",
-        "address": "0x800a67b8",
-        "objects": [
-          [
-            0,
-            120
-          ]
-        ],
-        "symbols": {
-          "EndingOpAddStaffRollLine": "0x800a157c",
-          "EndingOpAkaoCommand": "0x800a2748",
-          "EndingOpDrawStarfield": "0x800a1d6c",
-          "EndingOpEnd": "0x800a269c",
-          "EndingOpFadeSprite": "0x800a1074",
-          "EndingOpHalt": "0x800a22ac",
-          "EndingOpHideSprite": "0x800a26ac",
-          "EndingOpInitStarfield": "0x800a1b88",
-          "EndingOpJumpBack": "0x800a263c",
-          "EndingOpLoadFile": "0x800a22b4",
-          "EndingOpLoadFileLzsAsync": "0x800a2310",
-          "EndingOpLoadTim": "0x800a2390",
-          "EndingOpLoadTimLzs": "0x800a23dc",
-          "EndingOpMoveSprite": "0x800a1aac",
-          "EndingOpPlayMovie": "0x800a2454",
-          "EndingOpPlayMusic": "0x800a26f0",
-          "EndingOpSetDispMask": "0x800a2558",
-          "EndingOpSetLoopingSprite": "0x800a0f70",
-          "EndingOpSetResolution": "0x800a24c0",
-          "EndingOpSetSprite": "0x800a1884",
-          "EndingOpSetVSyncMode": "0x800a266c",
-          "EndingOpStartFixedSprites": "0x800a0e80",
-          "EndingOpStartMovingSprites": "0x800a1764",
-          "EndingOpStartStaffRoll": "0x800a1358",
-          "EndingOpStopSpriteTask": "0x800a2610",
-          "EndingOpWaitCdIdle": "0x800a236c",
-          "EndingOpWaitCdIdle2": "0x800a249c",
-          "EndingOpWaitCdState8": "0x800a27c0",
-          "EndingOpWaitFrames": "0x800a2594",
-          "EndingOpWaitMovieFrame": "0x800a27e8"
-        }
-      }
-    ],
-    "src/PREVIEWS/overlays/ending/ending.c": [
-      {
-        "section": ".data",
-        "address": "0x800a3d10",
-        "objects": [
-          [
-            0,
-            5908
-          ]
-        ],
-        "symbols": {}
-      },
-      {
-        "section": ".data",
-        "address": "0x800a4574",
-        "objects": [
-          [
-            8696,
-            4
-          ],
-          [
-            8700,
-            4
-          ],
-          [
-            8728,
-            4
-          ]
-        ],
-        "symbols": {}
-      }
-    ],
     "src/PREVIEWS/overlays/field/field_debug.c": [
       {
         "section": ".rodata",
@@ -47313,67 +47267,6 @@
         "symbols": {}
       }
     ],
-    "reference/ff7-decomp/src/ending/ending.c": [
-      {
-        "section": ".data",
-        "address": "0x800a3d10",
-        "objects": [
-          [
-            10880,
-            24
-          ],
-          [
-            10904,
-            4
-          ],
-          [
-            10908,
-            4
-          ],
-          [
-            10912,
-            4
-          ],
-          [
-            10916,
-            4
-          ],
-          [
-            11040,
-            8
-          ],
-          [
-            11048,
-            32
-          ],
-          [
-            11080,
-            24
-          ],
-          [
-            11104,
-            80
-          ],
-          [
-            11184,
-            4
-          ],
-          [
-            11188,
-            4
-          ],
-          [
-            11192,
-            24
-          ],
-          [
-            11216,
-            32
-          ]
-        ],
-        "symbols": {}
-      }
-    ],
     "src/retail/field/field_files.c": [
       {
         "section": ".data",
@@ -47931,6 +47824,151 @@
           ],
           [
             32,
+            8
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/ending/ending_logo.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800a0000",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            48,
+            22
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800a68c0",
+        "objects": [
+          [
+            0,
+            8
+          ],
+          [
+            8,
+            24
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/ending/ending.c": [
+      {
+        "section": ".data",
+        "address": "0x800a3d10",
+        "objects": [
+          [
+            0,
+            5908
+          ],
+          [
+            5908,
+            4936
+          ],
+          [
+            10844,
+            4
+          ],
+          [
+            10848,
+            4
+          ],
+          [
+            10852,
+            24
+          ],
+          [
+            10876,
+            4
+          ],
+          [
+            10880,
+            24
+          ],
+          [
+            10904,
+            4
+          ],
+          [
+            10908,
+            4
+          ],
+          [
+            10912,
+            4
+          ],
+          [
+            10916,
+            4
+          ],
+          [
+            10920,
+            120
+          ]
+        ],
+        "symbols": {
+          "EndingOpAddStaffRollLine": "0x800a157c",
+          "EndingOpAkaoCommand": "0x800a2748",
+          "EndingOpDrawStarfield": "0x800a1d6c",
+          "EndingOpEnd": "0x800a269c",
+          "EndingOpFadeSprite": "0x800a1074",
+          "EndingOpHalt": "0x800a22ac",
+          "EndingOpHideSprite": "0x800a26ac",
+          "EndingOpInitStarfield": "0x800a1b88",
+          "EndingOpJumpBack": "0x800a263c",
+          "EndingOpLoadFile": "0x800a22b4",
+          "EndingOpLoadFileLzsAsync": "0x800a2310",
+          "EndingOpLoadTim": "0x800a2390",
+          "EndingOpLoadTimLzs": "0x800a23dc",
+          "EndingOpMoveSprite": "0x800a1aac",
+          "EndingOpPlayMovie": "0x800a2454",
+          "EndingOpPlayMusic": "0x800a26f0",
+          "EndingOpSetDispMask": "0x800a2558",
+          "EndingOpSetLoopingSprite": "0x800a0f70",
+          "EndingOpSetResolution": "0x800a24c0",
+          "EndingOpSetSprite": "0x800a1884",
+          "EndingOpSetVSyncMode": "0x800a266c",
+          "EndingOpStartFixedSprites": "0x800a0e80",
+          "EndingOpStartMovingSprites": "0x800a1764",
+          "EndingOpStartStaffRoll": "0x800a1358",
+          "EndingOpStopSpriteTask": "0x800a2610",
+          "EndingOpWaitCdIdle": "0x800a236c",
+          "EndingOpWaitCdIdle2": "0x800a249c",
+          "EndingOpWaitCdState8": "0x800a27c0",
+          "EndingOpWaitFrames": "0x800a2594",
+          "EndingOpWaitMovieFrame": "0x800a27e8"
+        }
+      }
+    ],
+    "src/retail/field/field_camera.c": [
+      {
+        "section": ".data",
+        "address": "0x800df0a4",
+        "objects": [
+          [
+            0,
+            72
+          ],
+          [
+            72,
             8
           ]
         ],
