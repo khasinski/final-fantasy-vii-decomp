@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from effect_progress import function_bytes
-from retail_data import Ranges, find_data, infer_object, known_places, link_data
+from retail_data import Ranges, alignment, find_data, infer_object, known_places, link_data
 from retail_match import (
     check_effect_symbols,
     check_group,
@@ -379,6 +379,21 @@ table: .word 5, other, first
         for start, end in ((8, 20), (20, 28), (28, 36), (24, 24)):
             with self.assertRaisesRegex(ValueError, "overlapping or invalid"):
                 ranges.claim(start, end, "table")
+
+    def test_alignment(self):
+        def gaps(taken, variables, target):
+            return list(alignment(Ranges(taken, len(target)), variables, target))
+
+        # Garbage after a variable, and a zero word in front of a file
+        target = b"abcde\x99\x98\x97" + bytes(4) + b"code"
+        self.assertEqual(gaps([(0, 5), (8, 12)], {5}, target[:12]), [(5, 3)])
+        self.assertEqual(gaps([(0, 8), (12, 16)], set(), target), [(8, 4)])
+        # Not after a variable, too long, not zero, not up to a word, or at the end
+        self.assertEqual(gaps([(0, 5), (8, 12)], set(), target[:12]), [])
+        self.assertEqual(gaps([(0, 5), (12, 16)], {5}, target), [])
+        self.assertEqual(gaps([(0, 8), (12, 16)], {8}, b"x" * 16), [])
+        self.assertEqual(gaps([(0, 5), (7, 16)], {5}, target), [])
+        self.assertEqual(gaps([(0, 8)], set(), target[:12]), [])
 
     def test_reordered_local_call(self):
         cross = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
