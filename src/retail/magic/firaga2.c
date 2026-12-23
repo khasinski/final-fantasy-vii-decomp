@@ -225,7 +225,6 @@ void MagicDrawSpark(void) {
 void MagicUpdateSparks(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
     MagicFireEffect* child;
-    s32 random;
     s32 size;
     s32 radius;
     s32 scale;
@@ -244,7 +243,7 @@ void MagicUpdateSparks(void) {
             child->pos.vx += rand() % (radius * 2) - radius;
             child->pos.vy += rand() % (radius * 2) - radius;
             child->pos.vz += rand() % (radius * 2) - radius;
-            size = effect->growth + (random = rand() % 0x1000 + 0x800);
+            size = effect->growth + 0x800 + rand() % 0x1000;
             child->size = (size * scale) >> 12;
             child->growth = child->size / 6;
         }

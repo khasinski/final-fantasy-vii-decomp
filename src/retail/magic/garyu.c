@@ -44,8 +44,6 @@ void MagicDrawSmoke(void) {
     s32 size;
     s32 angle;
     s32 distance;
-    s32 slowest;
-    s32 smallest;
     s32 i;
     s32 j;
 
@@ -90,10 +88,10 @@ void MagicDrawSmoke(void) {
             g_MagicSmoke[j].pos.vx = g_MagicTornadoPos.vx + ((rcos(angle) * distance) >> 12);
             g_MagicSmoke[j].pos.vy = 0;
             g_MagicSmoke[j].pos.vz = g_MagicTornadoPos.vz - ((rsin(angle) * distance) >> 12);
-            distance = rand() % 50 + (slowest = effect->frame * 8 + 60);
+            distance = rand() % 50 + 60 + effect->frame * 8;
             g_MagicSmoke[j].velocity.vx = (rcos(angle) * distance) >> 12;
             g_MagicSmoke[j].velocity.vz = -((rsin(angle) * distance) >> 12);
-            angle = rand() % 2560 + (smallest = effect->frame * 8 + 0x800);
+            angle = rand() % 2560 + 0x800 + effect->frame * 8;
             g_MagicSmoke[j].size = (size * angle) >> 12;
         }
     }
