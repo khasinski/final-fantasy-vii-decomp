@@ -65,7 +65,6 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
     WorldChunk* previous;
     WorldProbe* probe;
     WorldProbe* found;
-    WorldProbe* first_;
     WorldProbe** next;
     WorldProbe** lastWaiting;
     WorldProbe** other;
@@ -254,16 +253,15 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         BlendActorFacing(probe->direction);
     } else if (g_WorldProbeFrames >= 8) {
         // Nothing free on this side for a while, try the other one
-        first_ = probes[0][0];
-        probe = first_;
+        probe = probes[0][0];
         if (!g_WorldProbeSide) {
             probe = probes[1][0];
         }
-        while (g_WorldProbeSide ? probe < first_ + NUM_DIRECTIONS * NUM_STEPS : probe < probes[2][0]) {
+        for (; probe < (!g_WorldProbeSide ? probes[1][0] : probes[0][0]) + NUM_DIRECTIONS * NUM_STEPS;
+             probe += NUM_STEPS) {
             if (IS_LINE_FREE(probe)) {
                 break;
             }
-            probe += NUM_STEPS;
         }
         if (!g_WorldProbeSide ? probe < probes[2][0] : probe < probes[1][0]) {
             g_WorldPlayerPosition = probe->position;

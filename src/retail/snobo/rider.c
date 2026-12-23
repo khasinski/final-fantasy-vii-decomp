@@ -14,13 +14,9 @@ typedef void (*SnowRiderState)(SnowRider* rider, s32 init, SnowRiderWork* work);
 
 extern SnowRiderState g_SnowRiderStates[];
 extern MATRIX g_SnowModelMatrix;
-extern s16 g_SnowScriptIndex;
-extern s16 g_SnowLoopDepth;
 extern u8 g_SnowShadowVisible;
 extern s16 g_SnowShadowHeights[]; // how high the rider jumps before the shadow shows, by state
-extern u8 g_SnowTriggerEnabled[4];
 #ifdef SNOW_VARIABLE_POSE
-extern s16 g_SnowRiderKind;
 extern SnowScriptData g_SnowRiderScripts[];
 #endif
 

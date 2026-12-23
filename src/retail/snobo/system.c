@@ -34,7 +34,6 @@ typedef struct {
 extern u32 g_SnowPrevButtons;
 extern u32 g_SnowRepeatButtons;
 extern s32 g_SnowRepeatTimer;
-extern s32 g_SnowFrameIdx;
 extern DRAWENV g_SnowDrawEnv[2];
 extern DISPENV g_SnowDispEnv[2];
 extern u_long g_SnowOtBuffers[2][SNOW_OT_SIZE];

@@ -14,15 +14,12 @@
 
 #ifdef SNOW_SECOND_COURSE
 extern s16 g_SnowTimeTrial;
-extern s16 g_SnowSpecialFlag;
 extern u16 g_SnowBalloonScore;
 extern u16 g_SnowBalloonPoints[];
 #else
-extern s16 g_SnowBalloonCount;
 extern u16 g_SnowBalloonPts[];
 #endif
 
-void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
 void SnowSpawnBonusRing(void);
 void SnowSpawnBonusStars(void);
 void SNOW_PROP_AFTER_HIT(SnowProp* prop);
