@@ -596,10 +596,15 @@ extern SPRT g_SubLeftLamp[2]; // the second of each blinks
 extern SPRT g_SubRightSignal[2];
 extern SPRT g_SubLeftSignal[2];
 extern SPRT g_SubTubeLamps[8];
-extern s32 g_SubTopSpeed;
+
+// The picture of the beam of the right dial.
+typedef struct {
+    /* 0x0 */ s32 frame;
+    /* 0x4 */ s32 row;
+} SubRadar;
+
 extern u16 g_SubRadarTexture[6]; // the places of the beam of the right dial
-extern s32 g_SubRadarFrame;
-extern s32 g_SubRadarRow;
+extern SubRadar g_SubRadar;
 extern s32 g_SubWaveFrame; // of the beam of the left dial; the sonar starts it anew
 extern s32 g_SubLampFrame;
 extern s32 g_SubRightSignalFrame;
