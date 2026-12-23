@@ -41,11 +41,11 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `club2_club.c` (club2; one load comes too late).
 - `retail/magic/`, functions that are written but do not give the original bytes yet. None of them is in `effects.txt`.
   Most differ in the registers or the order of a few instructions:
-  `aeroga_wind`, `atomic_light`, `awa_stream`, `berserk_sprites`, `bioga1_dome`, `brizag2_flare`,
+  `aeroga_wind`, `atomic_light`, `awa_stream`, `bioga1_dome`, `brizag2_flare`,
   `brizag2_spike_fade`, `daisenp_wind`, `debucho_ring`, `dive_attack`, `gaisei_find_vertices`,
   `gaishu_glow`, `graviga1_streak`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
   `ito_lines`, `kona_ring`, `kyogiri_cut`, `mizufuki_drop`, `mod_puffs`, `model_prims_height`, `model_prims_mirror`,
-  `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, 
+  `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`,
   `siva_release`, `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
   `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
   `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).
