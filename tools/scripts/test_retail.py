@@ -13,16 +13,19 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from effect_progress import function_bytes
+from extract_assets import in_version, place_assets, tim_size, write_assets
 from retail_data import (
     Ranges,
     agrees,
     alignment,
+    asset_spans,
     empty_tail,
     find_data,
     infer_object,
     known_places,
     link_data,
     names_for,
+    split_assets,
 )
 from retail_match import (
     check_effect_symbols,
@@ -37,7 +40,9 @@ from retail_match import (
     infer,
     load_module,
     locate,
+    map_symbols,
     object_code,
+    prepare_retail_assets,
     run,
 )
 from spain_revision import descriptions
@@ -654,6 +659,136 @@ class DataSymbolTest(unittest.TestCase):
             names_for("snobo2", self.modules, find),
             {"rand": "0x1100", "SnowStart": "0x4300", "Draw": "0x1200"},
         )
+
+
+class RetailAssetTest(unittest.TestCase):
+    BASE = 0x800A0000
+
+    def place(self, lines, data, symbols=None, version="USA"):
+        rows, missing = place_assets(lines, version, "game", symbols or {}, data, self.BASE)
+        return {name: (int(at, 16) - self.BASE, int(count)) for _, at, _, count, name in rows}, missing
+
+    def test_versions(self):
+        self.assertTrue(in_version("*", "JP"))
+        self.assertTrue(in_version("USA,PAL_ES", "PAL_ES_REV1"))
+        self.assertFalse(in_version("USA,PAL_ES", "PAL"))
+        self.assertFalse(in_version("!JP", "JP"))
+        self.assertTrue(in_version("!JP", "JP_INT"))
+
+    def test_places(self):
+        data = struct.pack("<4I", 0, self.BASE + 12, self.BASE + 4, 0) + bytes(16)
+        lines = [
+            "# comment",
+            "other * @ u8 1 g_Other",
+            "game USA 0x800A0010 u8 5 g_Number",
+            "game JP 0x800A0000 u8 5 g_Number",
+            "game * + s16*3,u16 1 g_Behind",
+            "game * @ u32 1 g_Used",
+            "game * *g_Table+0x4 u32 1 g_Pointer",
+            "game * **g_Table+0x8 u32 1 g_Twice",
+        ]
+        symbols = {"g_Used": self.BASE + 8, "g_Table": self.BASE}
+        found, missing = self.place(lines, data, symbols)
+        self.assertEqual(missing, [])
+        self.assertEqual(
+            found,
+            {
+                "g_Number": (16, 5),
+                "g_Behind": (24, 1),
+                "g_Used": (8, 1),
+                "g_Pointer": (12, 1),
+                "g_Twice": (12, 1),
+            },
+        )
+        found, _ = self.place(lines, data, symbols, "JP")
+        self.assertEqual((found["g_Number"], found["g_Behind"]), ((0, 5), (8, 1)))
+
+    def test_unknown_place(self):
+        """What lies behind an asset without a place has none either. Nothing is guessed."""
+        lines = ["game * @ u8 4 g_First", "game * + u8 4 g_Second", "game USA 0x800A0000 u8 4 g_Third"]
+        self.assertEqual(self.place(lines, bytes(8)), ({"g_Third": (0, 4)}, ["g_First", "g_Second"]))
+        for line in ("game * 0x800A0008 u8 1 g_X", "game * *g_Table+0x8 u8 1 g_X"):
+            with self.assertRaisesRegex(ValueError, "g_X"):
+                self.place([line], bytes(8), {"g_Table": self.BASE})
+
+    def test_texture_size(self):
+        pixels = struct.pack("<I4H", 12 + 8, 0, 0, 2, 2) + bytes(8)
+        palette = struct.pack("<I4H", 12 + 32, 0, 0, 16, 1) + bytes(32)
+        for flags, tim in ((2, pixels), (8, palette + pixels)):
+            data = bytes(4) + struct.pack("<2I", 0x10, flags) + tim + bytes(8)
+            self.assertEqual(tim_size(data, 4), 8 + len(tim))
+            found, _ = self.place(["game * 0x800A0004 u_long tim g_Tim"], data)
+            self.assertEqual(found, {"g_Tim": (4, (8 + len(tim)) // 4)})
+        with self.assertRaisesRegex(ValueError, "no TIM"):
+            tim_size(bytes(8), 0)
+
+    def test_struct_members(self):
+        with TemporaryDirectory() as tmp:
+            data = struct.pack("<hhIhhI", -1, 2, 3, 4, 5, 6)
+            row = ("game", hex(self.BASE), "s16*2,u32", "2", "g_Pairs")
+            write_assets([row], data, self.BASE, Path(tmp))
+            text = (Path(tmp) / "g_Pairs.inc").read_text()
+            self.assertEqual(
+                text.split(),
+                ["0xFFFF,", "0x0002,", "0x00000003,", "0x0004,", "0x0005,", "0x00000006,"],
+            )
+
+    def test_symbols_of_a_module(self):
+        def unit(**names):
+            return {"addresses": {".text": "0x1", **names}}
+
+        plan = {
+            "units": {
+                "src/retail/game/a.c": unit(g_A="0x10", g_B="0x20"),
+                "src/retail/game/b.c": {"groups": [unit(g_A="0x10", g_B="0x24")]},
+                "src/retail/other/c.c": unit(g_A="0x30", g_C="0x40"),
+            },
+            "effects": {"game": {"d": unit(g_D="0x50")}, "other": {"d": unit(g_D="0x60")}},
+        }
+        self.assertEqual(map_symbols(plan, "game"), {"g_A": 0x10, "g_D": 0x50})
+
+    def test_stale_file_is_removed(self):
+        """An asset whose place is no longer known must not be compiled from an earlier run."""
+        with TemporaryDirectory() as tmp:
+            previous = os.getcwd()
+            os.chdir(tmp)
+            try:
+                info = {"origin": self.BASE}
+                file = Path("assets/USA/stale_test/g_A.inc")
+                with patch("retail_match.asset_list", lambda: ("stale_test * @ u8 4 g_A",)):
+                    for names, exists in (({"g_A": hex(self.BASE)}, True), ({}, False)):
+                        plan = {"units": {"src/retail/stale_test/a.c": {"addresses": names}}}
+                        prepare_retail_assets("USA", "stale_test", info, bytes(8), plan)
+                        self.assertEqual(file.exists(), exists)
+            finally:
+                os.chdir(previous)
+
+    def test_assets_are_counted_apart(self):
+        def split(size, *spans):
+            return list(split_assets(8, size, spans))
+
+        self.assertEqual(split(16), [(False, 8, 16)])
+        self.assertEqual(split(16, (8, 24)), [(True, 8, 16)])
+        self.assertEqual(split(16, (0, 8), (24, 30)), [(False, 8, 16)])
+        # The zeros up to the next word belong to the asset, but not what follows
+        self.assertEqual(split(8, (8, 13)), [(True, 8, 8)])
+        self.assertEqual(split(16, (12, 17)), [(False, 8, 4), (True, 12, 8), (False, 20, 4)])
+
+    def test_asset_ranges_of_an_object(self):
+        with TemporaryDirectory() as tmp:
+            source = b""".data
+.globl g_Written
+g_Written: .word 1, 2
+s_Picture: .word 3, 4, 5
+.section .rodata
+.globl g_Model
+g_Model: .word 6
+"""
+            obj = RetailTests.assemble(self, tmp, source)
+            self.assertEqual(
+                asset_spans(obj, {"Picture": 12, "Model": 4}),
+                {".data": [(8, 20, "Picture")], ".rodata": [(0, 4, "Model")]},
+            )
 
 
 class DirectCacheTest(unittest.TestCase):

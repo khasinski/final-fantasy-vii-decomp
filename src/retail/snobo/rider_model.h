@@ -51,6 +51,31 @@ typedef struct {
 #define SNOW_BONE_LENGTH(bone) ((bone)->axes.extra)
 #endif
 
+// The bones of a skeleton. Only the arms and legs show that there are two sides, not which one is the left.
+enum {
+    SNOW_BONE_HIPS,
+    SNOW_BONE_CHEST,
+    SNOW_BONE_HEAD,
+    SNOW_BONE_COLLAR_1,
+    SNOW_BONE_SHOULDER_1,
+    SNOW_BONE_UPPER_ARM_1,
+    SNOW_BONE_FOREARM_1,
+    SNOW_BONE_COLLAR_2,
+    SNOW_BONE_SHOULDER_2,
+    SNOW_BONE_UPPER_ARM_2,
+    SNOW_BONE_FOREARM_2,
+    SNOW_BONE_HIP_1,
+    SNOW_BONE_THIGH_1,
+    SNOW_BONE_SHIN_1,
+    SNOW_BONE_FOOT_1, // carries the board
+    SNOW_BONE_HIP_2,
+    SNOW_BONE_THIGH_2,
+    SNOW_BONE_SHIN_2,
+    SNOW_BONE_FOOT_2,
+    SNOW_BONE_HAIR, // from here only Tifa
+    SNOW_BONE_HAIR_END
+};
+
 typedef struct {
     /* 0x00 */ s16 model;
     /* 0x02 */ s16 drawMode;
@@ -59,9 +84,19 @@ typedef struct {
 } SnowBodyPart;
 
 #ifdef SNOW_VARIABLE_POSE
+#define SNOW_CLOUD_BONES 19
+#define SNOW_TIFA_BONES 21
+#define SNOW_CID_BONES 19
+#define SNOW_BONE_JOINTS 3 // base, rest and axes of a SnowBone
+
+extern SnowBone g_SnowCloudBones[SNOW_CLOUD_BONES];
+extern SnowBone g_SnowTifaBones[SNOW_TIFA_BONES];
+extern SnowBone g_SnowCidBones[SNOW_CID_BONES];
 extern s16 g_SnowBoneCounts[SNOW_RIDER_COUNT];
 extern SnowBone* g_SnowSkeletons[SNOW_RIDER_COUNT];
 extern SnowBodyPart* g_SnowBodies[SNOW_RIDER_COUNT];
+#else
+extern SnowBone g_SnowBones[SNOW_BONE_COUNT];
 #endif
 
 #endif

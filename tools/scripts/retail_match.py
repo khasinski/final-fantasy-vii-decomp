@@ -18,7 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from elftools.elf.elffile import ELFFile
-from extract_assets import write_assets
+from extract_assets import place_assets, write_assets
 
 from retail import address_map, effect_units, layout
 from retail_data import match_extra
@@ -294,6 +294,61 @@ class DirectCache:
             temporary.replace(self.folder / (name + suffix))
 
 
+def map_symbols(plan, module):
+    """Addresses of the names in the matched code of a module, if the code agrees on them."""
+    values = {}
+    units = [u for source, u in plan["units"].items() if module_for(Path(source)) == module]
+    units += plan.get("effects", {}).get(module, {}).values()
+    for unit in units:
+        for group in unit.get("groups", [unit]):
+            for name, value in group["addresses"].items():
+                if name[0] != ".":
+                    values.setdefault(name, set()).add(int(value, 16))
+    return {name: next(iter(v)) for name, v in values.items() if len(v) == 1}
+
+
+@cache
+def reviewed_plan(version):
+    path = address_map(version)
+    return json.loads(path.read_text()) if path.exists() else {"units": {}}
+
+
+@cache
+def asset_list():
+    path = CONFIG / "assets.txt"
+    return tuple(path.read_text().splitlines()) if path.exists() else ()
+
+
+def retail_assets(version, module, info, target, plan):
+    """The rows of configs/retail/assets.txt for a module with their addresses, and the names without one."""
+    lines = [line for line in asset_list() if line.startswith(module + " ")]
+    if not lines:
+        return [], []
+    symbols = map_symbols(plan or reviewed_plan(version), module)
+    return place_assets(lines, version, module, symbols, target, info["origin"])
+
+
+WRITTEN = {}
+
+
+def prepare_retail_assets(version, module, info, target, plan):
+    """Extract the content of a module that its sources include."""
+    rows, missing = retail_assets(version, module, info, target, plan)
+    if WRITTEN.get((version, module)) == (rows, missing):
+        return
+    folder = Path("assets") / version / module
+    if rows:
+        write_assets(rows, target, info["origin"], folder)
+    for name in missing:  # one of an earlier run may come from another place
+        (folder / f"{name}.inc").unlink(missing_ok=True)
+    WRITTEN[version, module] = rows, missing
+
+
+def missing_assets(version, module):
+    """Names in the list whose place the matched code does not tell, for a message."""
+    return WRITTEN.get((version, module), ([], []))[1]
+
+
 def effect_assets(listing, module, version):
     """Rows of the demo's asset list with the addresses of a retail version."""
     rows = [line.split() for line in listing if line.startswith(module + " ")]
@@ -305,7 +360,8 @@ def effect_assets(listing, module, version):
     return rows
 
 
-def compile_unit(src, version, folder, info, target):
+def compile_unit(src, version, folder, info, target, plan=None):
+    """Compile a source. The plan tells where its assets are, without one the reviewed map does."""
     cpp = f"-Iassets/{version}"
     if src.is_relative_to(REFERENCE):
         # Skip the upstream assembly stubs. Only locally compiled C is eligible.
@@ -324,6 +380,7 @@ def compile_unit(src, version, folder, info, target):
         listing = Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
         rows = effect_assets(listing, module, version)
         write_assets(rows, target, info["origin"], Path("assets") / version / module)
+    prepare_retail_assets(version, module, info, target, plan)
     env = dict(
         os.environ,
         FF7D_VERSION="PREVIEWS",
@@ -346,7 +403,9 @@ def compile_unit(src, version, folder, info, target):
             ["tools/scripts/cc.sh", src, obj], check=False, env=env, stderr=log
         )
         if proc.returncode:
-            raise RuntimeError(f"compiler failed for {src}, see {log.name}")
+            unknown = missing_assets(version, module)
+            hint = f" ({module}: no matched code leads to {', '.join(unknown)})" if unknown else ""
+            raise RuntimeError(f"compiler failed for {src}, see {log.name}{hint}")
     if direct:
         direct.add(obj, started)
     return obj
@@ -749,7 +808,7 @@ def run(version, manifest, action):
             not discover_mode and plan["modules"][module] != sha
         ):
             raise ValueError(f"{module}: module SHA-1 mismatch")
-        obj = compile_unit(src, version, folder / "units", info, target)
+        obj = compile_unit(src, version, folder / "units", info, target, plan)
         ranges = occupied.setdefault(module, [])
         try:
             if discover_mode:
