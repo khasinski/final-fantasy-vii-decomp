@@ -77,10 +77,6 @@ typedef struct {
 } ChocoboTrackSegment;
 
 typedef struct {
-    /* 0x0 */ FieldModelData* data;
-} ChocoboModelTable;
-
-typedef struct {
     /* 0x0 */ u8 strIndex;
     /* 0x1 */ u8 bonusOnly;
     /* 0x2 */ u8 value;
@@ -314,7 +310,7 @@ extern ChocoboLight g_ChocoboPlayerLight[5];
 extern ChocoboLight g_ChocoboPlayerLightAlt[5];
 extern u8* g_ChocoboNextPacket;
 extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
-extern ChocoboModelTable g_ChocoboModelTable;
+extern FieldModelData* g_ChocoboModelData;
 extern s32 g_ChocoboCanSkip;
 extern s32 g_ChocoboLastRacerId;
 extern ChocoboSegmentTable g_ChocoboSegmentTable;

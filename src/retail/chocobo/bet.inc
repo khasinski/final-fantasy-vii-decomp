@@ -332,7 +332,7 @@ void ChocoboDrawBetPreview(s32 racerId) {
     PushMatrix();
 
     animation = racer->effectMode == 2;
-    mount = &g_ChocoboModelTable.data->models[racer->mountModel];
+    mount = &g_ChocoboModelData->models[racer->mountModel];
     animations = (FieldModelAnimation*)(mount->modelData + mount->animationOffset);
     // Holding R2 on the first pad hands manual preview controls to the second.
     if (g_ChocoboPadState.pressed & PAD_R2) {
@@ -399,9 +399,9 @@ void ChocoboDrawBetPreview(s32 racerId) {
     } else if (g_ChocoboFrame & 2) {
         g_ChocoboPreviewYaw++;
     }
-    g_ChocoboModelTable.data->models[racer->riderModel].rotationX = mount->rotationX = -g_ChocoboPreviewPitch;
-    g_ChocoboModelTable.data->models[racer->riderModel].rotationY = mount->rotationY = -g_ChocoboPreviewYaw;
-    g_ChocoboModelTable.data->models[racer->riderModel].rotationZ = mount->rotationZ = -g_ChocoboPreviewRoll;
+    g_ChocoboModelData->models[racer->riderModel].rotationX = mount->rotationX = -g_ChocoboPreviewPitch;
+    g_ChocoboModelData->models[racer->riderModel].rotationY = mount->rotationY = -g_ChocoboPreviewYaw;
+    g_ChocoboModelData->models[racer->riderModel].rotationZ = mount->rotationZ = -g_ChocoboPreviewRoll;
     g_ChocoboPreviewFrame += 256;
     if (g_ChocoboPreviewFrame >> 8 >= animations[animation].frameCount) {
         g_ChocoboPreviewFrame &= 0xFF;
@@ -410,9 +410,9 @@ void ChocoboDrawBetPreview(s32 racerId) {
     KawaiBuildBoneMatrices(mount, &matrix, animation, g_ChocoboPreviewFrame >> 8);
     KawaiDrawModel(mount);
     *(u32*)getScratchAddr(0) = 3;
-    KawaiBuildBoneMatrices(&g_ChocoboModelTable.data->models[racer->riderModel], &matrix, animation,
+    KawaiBuildBoneMatrices(&g_ChocoboModelData->models[racer->riderModel], &matrix, animation,
                            g_ChocoboPreviewFrame >> 8);
-    KawaiDrawModel(&g_ChocoboModelTable.data->models[racer->riderModel]);
+    KawaiDrawModel(&g_ChocoboModelData->models[racer->riderModel]);
     PopMatrix();
 }
 

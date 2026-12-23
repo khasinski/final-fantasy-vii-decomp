@@ -1,5 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
-// USA 0x800A34A8, 4156 bytes. Same size, all addresses checked; only s4 and s5 are swapped (9 instructions).
+// USA 0x800A34A8, 4156 bytes. All but one swap of s4 and s5 matched with a plain g_ChocoboSegments.
 #ifndef RETAIL_JP
 #include <game.h>
 #include <libgte.h>
@@ -216,7 +216,7 @@ void ChocoboSetupRacers(void) {
     // The colour of the rider shows the character of the bird.
     for (i = 0; i < NUM_CHOCOBO; i++) {
         c = &g_ChocoboRacers[i];
-        model = &g_ChocoboModelTable.data->models[c->riderModel];
+        model = &g_ChocoboModelData->models[c->riderModel];
         if (Savemap.memory_bank_3[CHOCOBO_SPECIAL_RIVAL] && i == 1) {
             continue;
         }

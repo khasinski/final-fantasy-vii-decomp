@@ -156,7 +156,7 @@ void ChocoboInit(void) {
     g_ChocoboBuffers[0].gaugeFill.x1 = g_ChocoboBuffers[0].gaugeFill.x3 = 30;
     g_ChocoboBuffers[0].gaugeFill.y2 = g_ChocoboBuffers[0].gaugeFill.y3 = 209;
     g_ChocoboBuffers[1].gaugeFill = g_ChocoboBuffers[0].gaugeFill;
-    ChocoboInitModels(g_ChocoboModelTable.data, Savemap.memory_bank_3[7]);
+    ChocoboInitModels(g_ChocoboModelData, Savemap.memory_bank_3[7]);
     ChocoboInitTrackProps();
 }
 #endif

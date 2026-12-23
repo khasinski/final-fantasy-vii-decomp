@@ -157,6 +157,8 @@ src/retail/chocobo/packet_mode.c
 src/retail/chocobo/racer_jp.c
 src/retail/chocobo/track.c
 src/retail/chocobo/track_jp.c
+src/retail/chocobo/update.c
+src/retail/chocobo/update_jp.c
 src/retail/chocobo/course.c
 src/retail/chocobo/course_jp.c
 src/retail/chocobo/models.c

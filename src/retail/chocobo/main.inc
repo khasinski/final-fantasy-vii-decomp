@@ -30,7 +30,7 @@ void MINI_Chocobo(void) {
     s32 frames;
     ChocoboGpuBuffer* gfx;
     Chocobo* chocobos;
-    ChocoboModelTable* modelTable;
+    FieldModelData** modelTable;
     s32* flags;
     Chocobo* model;
     POLY_F4* tile;
@@ -119,7 +119,7 @@ void MINI_Chocobo(void) {
         ChocoboDrawTrackSegments();
         ResetSpadStack();
         ChocoboDrawTrackProps();
-        for (i = 0, mode = 3, modelTable = &g_ChocoboModelTable, flags = g_ChocoboRacerVisible; i < NUM_CHOCOBO; i++) {
+        for (i = 0, mode = 3, modelTable = &g_ChocoboModelData, flags = g_ChocoboRacerVisible; i < NUM_CHOCOBO; i++) {
             if (!flags[i]) {
                 continue;
             }
@@ -127,9 +127,9 @@ void MINI_Chocobo(void) {
             pos2 = model->animation;
             dir = model->animationTime;
             *(u_long*)getScratchAddr(0) = mode;
-            KawaiBuildBoneMatrices(&modelTable->data->models[model->riderModel], &g_ChocoboWorldMatrix, pos2, dir >> 8);
+            KawaiBuildBoneMatrices(&(*modelTable)->models[model->riderModel], &g_ChocoboWorldMatrix, pos2, dir >> 8);
             *(u_long*)getScratchAddr(0) = mode;
-            KawaiBuildBoneMatrices(&modelTable->data->models[model->mountModel], &g_ChocoboWorldMatrix, pos2, dir >> 8);
+            KawaiBuildBoneMatrices(&(*modelTable)->models[model->mountModel], &g_ChocoboWorldMatrix, pos2, dir >> 8);
         }
         for (i = 0; i < NUM_CHOCOBO; i++) {
             if (!g_ChocoboRacerVisible[i]) {
@@ -139,7 +139,7 @@ void MINI_Chocobo(void) {
             count = g_ChocoboTrackHolder.count;
             next = count + 1;
             g_ChocoboTrackHolder.count = next;
-            g_ChocoboDrawQueue[count] = &(models = g_ChocoboModelTable.data)->models[model->riderModel];
+            g_ChocoboDrawQueue[count] = &(models = g_ChocoboModelData)->models[model->riderModel];
             g_ChocoboTrackHolder.count = count + 2;
             g_ChocoboDrawQueue[next] = &models->models[model->mountModel];
         }
@@ -169,7 +169,7 @@ void MINI_Chocobo(void) {
             (g_ChocoboPadState.pressed & PAD_SELECT)) {
             chocobos->manualControl = !chocobos->manualControl;
         }
-        g_ChocoboTrackHolder.drawStart = VSync(1);
+        *&g_ChocoboTrackHolder.drawStart = VSync(1);
         DrawSync(0);
         g_ChocoboTrackHolder.drawEnd = VSync(1);
         if (maxVSync1 < g_ChocoboTrackHolder.drawStart) {
@@ -201,7 +201,7 @@ void MINI_Chocobo(void) {
         }
         chocobos->countdown--;
         VSync(2);
-        g_ChocoboPadState.frame++;
+        (*&g_ChocoboPadState.frame)++;
         g_ChocoboEventState.vblank = VSync(1);
         PutDrawEnv(&g_ChocoboCurBuf->draw);
         PutDispEnv(&g_ChocoboCurBuf->disp);
@@ -281,11 +281,11 @@ void ChocoboDrawTrackPropRange(s32 start, s32 end) {
     s32 flag;
     s32 i;
     u8 n;
-    ChocoboModelTable* table;
+    FieldModelData** table;
     s32 id;
 
     for (i = start; i < end; i++) {
-        table = &g_ChocoboModelTable;
+        table = &g_ChocoboModelData;
         n = g_ChocoboSegments[i].prop;
         if (n == 0) {
             continue;
@@ -294,7 +294,7 @@ void ChocoboDrawTrackPropRange(s32 start, s32 end) {
         id = prop->model;
         gte_ldv0(prop);
         gte_rtps();
-        model = &table->data->models[id];
+        model = &(*table)->models[id];
         anim = (u16*)(model->animationOffset + model->modelData);
         gte_stflg(&flag);
         if (flag < 0) {
@@ -308,8 +308,8 @@ void ChocoboDrawTrackPropRange(s32 start, s32 end) {
         model->rotationZ = prop->b;
         PushMatrix();
         *(u_long*)getScratchAddr(0) = 3;
-        KawaiBuildBoneMatrices(&table->data->models[id], &g_ChocoboWorldMatrix, 0, prop->frame);
-        g_ChocoboDrawQueue[g_ChocoboTrackHolder.count++] = &table->data->models[id];
+        KawaiBuildBoneMatrices(&(*table)->models[id], &g_ChocoboWorldMatrix, 0, prop->frame);
+        g_ChocoboDrawQueue[g_ChocoboTrackHolder.count++] = &(*table)->models[id];
         PopMatrix();
         prop->frame += prop->step;
         if (prop->frame >= *anim) {
@@ -326,16 +326,16 @@ void ChocoboDrawTrackPropRange(s32 start, s32 end) {
 }
 
 void ChocoboResetRacerColors(void) {
-    ChocoboModelTable* table;
+    FieldModelData** table;
     FieldModel* model;
     Chocobo* chocobo;
     s32 i;
 
-    for (i = 0, table = &g_ChocoboModelTable; i < NUM_CHOCOBO; i++) {
+    for (i = 0, table = &g_ChocoboModelData; i < NUM_CHOCOBO; i++) {
         chocobo = &g_ChocoboRacers[i];
-        model = &table->data->models[chocobo->mountModel];
-        table->data->models[chocobo->riderModel].rotationX = model->rotationX = 0xC0;
-        table->data->models[chocobo->riderModel].rotationY = model->rotationY = 0;
-        table->data->models[chocobo->riderModel].rotationZ = model->rotationZ = 0x80;
+        model = &(*table)->models[chocobo->mountModel];
+        (*table)->models[chocobo->riderModel].rotationX = model->rotationX = 0xC0;
+        (*table)->models[chocobo->riderModel].rotationY = model->rotationY = 0;
+        (*table)->models[chocobo->riderModel].rotationZ = model->rotationZ = 0x80;
     }
 }
