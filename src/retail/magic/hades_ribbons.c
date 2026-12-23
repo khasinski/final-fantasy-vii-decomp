@@ -1,6 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
+#define RIBBON_POINTS 14
+#define RIBBON_SPAWN_END 19 // a frame
+#define MAX_NEW_RIBBONS 5   // in one frame
+#define LIGHT_RING_INDEX (HADES_RIBBON_COUNT - 1) // the last buffer, which the ribbons leave free
+#define LIGHT_RING_POINTS 5
+#define LIGHT_RING_RADIUS 3000
+
 extern s32 g_MagicRibbonColor;
 extern s32 g_MagicRibbonFarColor;
 extern CVECTOR g_MagicRingBaseColor;
@@ -67,13 +74,7 @@ void MagicUpdateRibbon(void) {
     count = ring->count - 1;
     PROJECT_RIBBON_POINT(ctx, ring->entries[i]);
     for (step = 1; step <= count; step++) {
-        if (i >= ring->capacity) {
-            i = 0;
-        }
-        next = i + 1;
-        if (next >= ring->capacity) {
-            next = 0;
-        }
+        TRAIL_STEP(ring, i, next);
         ctx->prevSxy[0] = ctx->sxy[0];
         ctx->prevSxy[1] = ctx->sxy[1];
         ctx->prevOtz = ctx->otz;
@@ -109,16 +110,16 @@ void MagicSpawnRibbons(void) {
         if (slot->frame == 0) {
             slot->lifetime = 1;
         }
-        if (slot->frame >= 2 && slot->frame < 19) {
+        if (slot->frame >= 2 && slot->frame < RIBBON_SPAWN_END) {
             count = slot->lifetime;
             if ((s16)(slot->frame % 3) == 0) {
                 slot->lifetime++;
             }
-            if (count > 5) {
-                count = 5;
+            if (count > MAX_NEW_RIBBONS) {
+                count = MAX_NEW_RIBBONS;
             }
             for (i = 0; i < count; i++) {
-                if (g_MagicRibbonCount >= HADES_RIBBON_COUNT - 1) {
+                if (g_MagicRibbonCount >= LIGHT_RING_INDEX) {
                     break;
                 }
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRibbon)].ribbon;
@@ -134,11 +135,11 @@ void MagicSpawnRibbons(void) {
                 child->lifetime = value % 4 + 4;
                 g_MagicRingBufs[g_MagicRibbonCount].head = g_MagicRingBufs[g_MagicRibbonCount].tail =
                     g_MagicRingBufs[g_MagicRibbonCount].count = 0;
-                g_MagicRingBufs[g_MagicRibbonCount].capacity = 14;
+                g_MagicRingBufs[g_MagicRibbonCount].capacity = RIBBON_POINTS;
                 g_MagicRibbonCount++;
             }
         }
-        if (slot->frame >= 18) {
+        if (slot->frame >= RIBBON_SPAWN_END - 1) {
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
@@ -173,27 +174,21 @@ void MagicUpdateLightRing(void) {
     cur = ring->tail;
     count = ring->count - 1;
     ctx->v[2] = *ring->entries[cur];
-    MagicBuildCircleVerts(ctx, &ctx->v[2], 32, 3000);
+    MagicBuildCircleVerts(ctx, &ctx->v[2], TUBE_SIDES, LIGHT_RING_RADIUS);
     SetRotMatrix(&g_MagicWorldMat);
     SetTransMatrix(&g_MagicFogWorldMat);
-    MagicProjectRingVerts(ctx, 32);
+    MagicProjectRingVerts(ctx, TUBE_SIDES);
     for (i = 1; i <= count; i++) {
-        if (cur >= ring->capacity) {
-            cur = 0;
-        }
-        next = cur + 1;
-        if (next >= ring->capacity) {
-            next = 0;
-        }
+        TRAIL_STEP(ring, cur, next);
         ctx->prevOtz = ctx->otz;
         ctx->prevShaded = ctx->shaded;
         ctx->v[2] = *ring->entries[next];
-        for (j = 0; j < 32; j++) {
+        for (j = 0; j < TUBE_SIDES; j++) {
             g_MagicPrevCircleSxy[j] = g_MagicCircleSxy[j];
             g_MagicCircleVerts[j].vy = ctx->v[2].vy;
         }
-        MagicProjectRingVerts(ctx, 32);
-        MagicAddTubeSegment(ctx, i, count, 32);
+        MagicProjectRingVerts(ctx, TUBE_SIDES);
+        MagicAddTubeSegment(ctx, i, count, TUBE_SIDES);
         cur++;
     }
 
@@ -245,9 +240,10 @@ void MagicSpawnLightRing(void) {
             child->rise = -3400;
             child->pos.vx = child->pos.vz = 0;
             child->pos.vy = 0;
-            child->index = 31;
-            g_MagicRingBufs[31].head = g_MagicRingBufs[31].tail = g_MagicRingBufs[31].count = 0;
-            g_MagicRingBufs[31].capacity = 5;
+            child->index = LIGHT_RING_INDEX;
+            g_MagicRingBufs[LIGHT_RING_INDEX].head = g_MagicRingBufs[LIGHT_RING_INDEX].tail =
+                g_MagicRingBufs[LIGHT_RING_INDEX].count = 0;
+            g_MagicRingBufs[LIGHT_RING_INDEX].capacity = LIGHT_RING_POINTS;
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;

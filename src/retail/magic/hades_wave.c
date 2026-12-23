@@ -3,6 +3,9 @@
 
 #define WAVE_HEIGHT 1000
 #define WAVE_RADIUS 3000
+#define WAVE_POINTS 44
+#define WAVE_FRAMES 60
+#define WAVE_STOP 40 // the frame from which the end catches up
 
 // Of the lower and of the upper edge.
 typedef struct {
@@ -56,13 +59,7 @@ void MagicUpdateWave(void) {
     ctx->edge[1].vz = ctx->edge[0].vz;
     MagicProjectTri(ctx, &ctx->edge[0], &ctx->edge[1], &ctx->edge[0]);
     for (step = 1; step <= count; step++) {
-        if (read >= trail->capacity) {
-            read = 0;
-        }
-        next = read + 1;
-        if (next >= trail->capacity) {
-            next = 0;
-        }
+        TRAIL_STEP(trail, read, next);
         ctx->prevSxy[0] = ctx->sxy[0];
         ctx->prevSxy[1] = ctx->sxy[1];
         ctx->prevOtz = ctx->otz;
@@ -76,11 +73,11 @@ void MagicUpdateWave(void) {
         MagicAddWaveSegment(ctx, step, count);
         read++;
     }
-    if (slot->frame >= 60) {
+    if (slot->frame >= WAVE_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (slot->frame >= 40) {
+        if (slot->frame >= WAVE_STOP) {
             for (read = 0; read < 2; read++) {
                 trail->tail++;
                 if (trail->tail >= trail->capacity) {
@@ -111,7 +108,7 @@ void MagicSpawnWaves(void) {
                 child->angle = 0;
                 child->index = i;
                 g_MagicRingBufs[i].head = g_MagicRingBufs[i].tail = g_MagicRingBufs[i].count = 0;
-                g_MagicRingBufs[i].capacity = 44;
+                g_MagicRingBufs[i].capacity = WAVE_POINTS;
             }
         }
         if (slot->frame >= g_MagicWaveFrames[1]) {

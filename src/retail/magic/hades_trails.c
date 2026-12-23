@@ -1,19 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-#define TUBE_SIDES 32
+#define TRAIL_FRAMES 40
 #define CREST_HEIGHT 180
 #define RIBBON_WIDTH 300
-
-// Goes round at the end of the buffer.
-#define TRAIL_STEP(trail, read, next)                                                                                  \
-    if (read >= trail->capacity) {                                                                                     \
-        read = 0;                                                                                                      \
-    }                                                                                                                  \
-    next = read + 1;                                                                                                   \
-    if (next >= trail->capacity) {                                                                                     \
-        next = 0;                                                                                                      \
-    }
 
 // A tube along the way of something that flies up.
 void MagicUpdateTubeTrail(void) {
@@ -57,7 +47,7 @@ void MagicUpdateTubeTrail(void) {
         MagicAddTubeSegment(ctx, step, count, TUBE_SIDES);
         read++;
     }
-    if (slot->frame >= 40) {
+    if (slot->frame >= TRAIL_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -141,7 +131,7 @@ void MagicUpdateCrestTrail(void) {
         MagicAddCrestSegment(ctx, step, count);
         read++;
     }
-    if (slot->frame >= 40) {
+    if (slot->frame >= TRAIL_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -218,7 +208,7 @@ void MagicUpdateRibbonTrail(void) {
         MagicAddRibbonSegment(ctx, step, count);
         read++;
     }
-    if (slot->frame >= 40) {
+    if (slot->frame >= TRAIL_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

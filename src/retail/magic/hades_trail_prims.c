@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
-#include "effect.h"
 #include <psxsdk/inline_c.h>
 
 // The quads between two neighbouring points of a trail. All of them fade towards the far colour with
@@ -20,8 +19,6 @@
     *(s32*)&prim->r3 = lastColorB;                                                                                     \
     setPolyG4(prim);                                                                                                   \
     setSemiTrans(prim, 1)
-
-extern void* g_BattlePrim;
 
 // One quad with an own colour for each of its edges.
 void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
@@ -194,10 +191,10 @@ void MagicInitRingBufs(void) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < HADES_RIBBON_COUNT; i++) {
         g_MagicRingBufs[i].head = g_MagicRingBufs[i].tail = g_MagicRingBufs[i].count = g_MagicRingBufs[i].capacity = 0;
         g_MagicRingBufs[i].lastHead = -1;
-        for (j = 63; j >= 0; j--) {
+        for (j = HADES_RIBBON_POINTS - 1; j >= 0; j--) {
             g_MagicRingBufs[i].entries[j] = 0;
         }
     }

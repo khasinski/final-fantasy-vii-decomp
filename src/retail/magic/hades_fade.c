@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
 #include "hades.h"
 
 extern s16 g_BattleSennkokuTargetMask;
@@ -20,7 +19,7 @@ void MagicHoldTargetMask(void) {
     HadesBaseEffect* slot;
 
     g_BattleSennkokuTargetMask = 0x140;
-    if (g_BattlePaused == 0) {
+    if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->base;
         slot->frame++;
     }

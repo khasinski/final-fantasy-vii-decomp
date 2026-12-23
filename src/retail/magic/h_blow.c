@@ -5,8 +5,10 @@
 #define BLOW_END 60
 #define BURST_FRAMES 15
 #define RING_COUNT 3
+#define RING_INTERVAL 3
 #define RING_FRAMES 10
 #define THROWN_FRAMES 20
+#define SMOKE_SPAWN_FRAMES 5
 
 // The blow throws up a burst, smoke and three rings behind it. A target that it kills flies away.
 typedef struct {
@@ -140,14 +142,14 @@ void MagicUpdateRings(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame % 3 == 0) {
+    if (effect->frame % RING_INTERVAL == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = 0;
         child->pos.vy = -500;
         child->pos.vz = -(effect->startFrame * 300) - 500;
         child->rotation.vx = child->rotation.vy = child->rotation.vz = 0;
         child->scale = 0x200;
-        if (++effect->startFrame > RING_COUNT - 1) {
+        if (++effect->startFrame >= RING_COUNT) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -197,7 +199,7 @@ void MagicSpawnSmoke(void) {
             child->rotation.vz = angle;
             child->scale = 0x2000;
         }
-        if (++effect->frame >= 5) {
+        if (++effect->frame >= SMOKE_SPAWN_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

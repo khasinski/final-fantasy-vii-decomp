@@ -4,7 +4,7 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-// Two renderers for models of textured faces that show only a value of the model.
+// Two renderers for models of textured faces that show only a part of the model.
 #define CUT_VERTEX(n, offset) ctx->v[n] = *MODEL_VERTEX(pool, offset)
 #define CUT_UV(n, word) PRIM_HALF(ctx->uv[n]) = (word)
 
@@ -132,7 +132,7 @@ static void* AddQuadsAbove(HadesDrawCtx* ctx, u8* pool, s32* list, s32 floor) {
     return face;
 }
 
-// Draws the value of a model above the height `floor`.
+// Draws the part of a model above the height `floor`.
 void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 floor) {
     s32* model = ctx->model;
     u8* pool = (u8*)(model + 1);

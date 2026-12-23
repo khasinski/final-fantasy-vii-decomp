@@ -54,7 +54,7 @@ void MagicDrawPillar(void) {
     ctx->otShift = 12;
     ctx->ot = g_cDb->ot;
     ctx->prim = g_BattlePrim;
-    g_BattlePrim = MagicDrawPillarModel(ctx, slot->fade);
+    g_BattlePrim = MagicDrawPillarModel(ctx, slot->floor);
 
     if (slot->frame >= 40) {
         slot->startFrame = EFFECT_DONE;
@@ -62,7 +62,7 @@ void MagicDrawPillar(void) {
     if (!g_BattlePaused) {
         if (slot->frame < 16) {
             slot->y += slot->speed;
-            slot->fade -= slot->speed;
+            slot->floor -= slot->speed;
         }
         slot->frame++;
     }

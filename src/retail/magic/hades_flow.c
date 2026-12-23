@@ -2,7 +2,30 @@
 #include "hades.h"
 
 #define FLOW_PARTICLE_COUNT 430
+#define SPARK_SPAWN_FRAMES 40
+#define SPARK_FRAMES 68
+#define BLAST_FRAMES 29
+#define PARTICLE_FRAMES 24 // of the blast
+#define PARTICLE_SCALE 6160
 #define FLOW_COLOR(channels) (*(s32*)&(channels) | 0x2E000000) // red and blue of a particle
+
+// The colour of a particle swings between red and blue.
+#define SWING_COLOR(particle)                                                                                          \
+    if ((particle).toBlue) {                                                                                           \
+        (particle).red -= (particle).colorStep;                                                                        \
+        (particle).blue += (particle).colorStep;                                                                       \
+        if ((particle).red < 0) {                                                                                      \
+            (particle).red = 0;                                                                                        \
+            (particle).toBlue ^= 1;                                                                                    \
+        }                                                                                                              \
+    } else {                                                                                                           \
+        (particle).red += (particle).colorStep;                                                                        \
+        (particle).blue -= (particle).colorStep;                                                                       \
+        if ((particle).blue < 0) {                                                                                     \
+            (particle).blue = 0;                                                                                       \
+            (particle).toBlue ^= 1;                                                                                    \
+        }                                                                                                              \
+    }
 
 typedef struct {
     s32 distance[2]; // of the nearest two points
@@ -77,21 +100,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
                     particles[i].inertia--;
                 }
                 particles[i].scale += particles[i].scale >> 5;
-                if (particles[i].toBlue) {
-                    particles[i].red -= particles[i].colorStep;
-                    particles[i].blue += particles[i].colorStep;
-                    if (particles[i].red < 0) {
-                        particles[i].red = 0;
-                        particles[i].toBlue ^= 1;
-                    }
-                } else {
-                    particles[i].red += particles[i].colorStep;
-                    particles[i].blue -= particles[i].colorStep;
-                    if (particles[i].blue < 0) {
-                        particles[i].blue = 0;
-                        particles[i].toBlue ^= 1;
-                    }
-                }
+                SWING_COLOR(particles[i]);
             }
             work->mat.m[0][0] = work->mat.m[1][1] = work->mat.m[2][2] = particles[i].scale;
             work->mat.t[0] = particles[i].x = x + dx;
@@ -128,12 +137,12 @@ void MagicUpdateRingSparks(void) {
         work->points[i] = g_MagicFlowPoints[i];
     }
     MagicUpdateFlow(particles, work);
-    if (slot->frame >= 68) {
+    if (slot->frame >= SPARK_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (slot->frame < 40) {
-            s32 scale = 6160;
+        if (slot->frame < SPARK_SPAWN_FRAMES) {
+            s32 scale = PARTICLE_SCALE;
 
             count = (60 - slot->frame) / 8 + rand() % 6;
             for (i = 0; i < count; i++) {
@@ -178,7 +187,7 @@ void MagicUpdateBlast(void) {
     s32 angle;
     s32 speed;
 
-    for (i = 0; i < 300; i++) {
+    for (i = 0; i < HADES_BLAST_COUNT; i++) {
         p = &particles[i];
         if (p->active) {
             g_MagicBlastDesc.frameIndex = p->frame & 0xF;
@@ -200,22 +209,8 @@ void MagicUpdateBlast(void) {
                 p->scale += p->growth;
                 p->vy += p->lift;
                 p->lift -= p->lift >> 4;
-                if (p->toBlue) {
-                    p->red -= p->colorStep;
-                    p->blue += p->colorStep;
-                    if (p->red < 0) {
-                        p->red = 0;
-                        p->toBlue ^= 1;
-                    }
-                } else {
-                    p->red += p->colorStep;
-                    p->blue -= p->colorStep;
-                    if (p->blue < 0) {
-                        p->blue = 0;
-                        p->toBlue ^= 1;
-                    }
-                }
-                if (p->frame >= 23) {
+                SWING_COLOR(*p);
+                if (p->frame >= PARTICLE_FRAMES - 1) {
                     p->active = 0;
                 }
                 p->frame++;
@@ -224,23 +219,23 @@ void MagicUpdateBlast(void) {
     }
 
     if (!g_BattlePaused) {
-        if (slot->frame >= 29) {
+        if (slot->frame >= BLAST_FRAMES) {
             slot->startFrame = EFFECT_DONE;
         }
-        if (slot->frame < 29) {
-            s32 scale = 6160;
+        if (slot->frame < BLAST_FRAMES) {
+            s32 scale = PARTICLE_SCALE;
 
             count = (59 - slot->frame) / 6 + rand() % 6;
             if (count < 10) {
                 count = 10;
             }
             for (i = 0; i < count; i++) {
-                for (j = 0; j < 300; j++) {
+                for (j = 0; j < HADES_BLAST_COUNT; j++) {
                     if (!particles[j].active) {
                         break;
                     }
                 }
-                if (j >= 300) {
+                if (j >= HADES_BLAST_COUNT) {
                     break;
                 }
                 particles[j].active = 1;
@@ -287,12 +282,12 @@ void MagicUpdateStageSparks(void) {
         work->points[i] = g_MagicFlowPoints[i];
     }
     MagicUpdateFlow(particles, work);
-    if (slot->frame >= 68) {
+    if (slot->frame >= SPARK_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (slot->frame < 40) {
-            s32 scale = 6160;
+        if (slot->frame < SPARK_SPAWN_FRAMES) {
+            s32 scale = PARTICLE_SCALE;
 
             count = (80 - slot->frame) / 6 + rand() % 6;
             for (i = 0; i < count; i++) {
@@ -346,7 +341,7 @@ void MagicStartBlast(void) {
         slot = &CURRENT_EFFECT->base;
         if (slot->frame == 2) {
             BattleEffectRegister(MagicUpdateBlast);
-            for (i = 299; i >= 0; i--) {
+            for (i = HADES_BLAST_COUNT - 1; i >= 0; i--) {
                 g_MagicParticles->blast[i].active = 0;
             }
             slot->startFrame = EFFECT_DONE;
@@ -364,7 +359,7 @@ void MagicStartStageSparks(void) {
         slot = &CURRENT_EFFECT->base;
         if (slot->frame == 2) {
             BattleEffectRegister(MagicUpdateStageSparks);
-            for (i = 299; i >= 0; i--) {
+            for (i = HADES_BLAST_COUNT - 1; i >= 0; i--) {
                 g_MagicParticles->blast[i].active = 0;
             }
             slot->startFrame = EFFECT_DONE;
