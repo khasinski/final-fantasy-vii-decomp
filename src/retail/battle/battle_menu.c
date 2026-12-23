@@ -1670,7 +1670,7 @@ void BattleMenuCommandUpdate(void) {
                     break;
                 case CURSOR_ACTION_W_ITEM:
                     g_WCommandStep = 1;
-                    goto item;
+                    goto item; // a copy of the item case or a fall through compiles to other code
                 case CURSOR_ACTION_W_SUMMON:
                     g_WCommandStep = 1;
                 case CURSOR_ACTION_SUMMON:

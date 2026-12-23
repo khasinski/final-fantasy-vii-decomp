@@ -14,7 +14,7 @@ typedef struct {
 extern MagicSpriteEffect g_BattleEffectSlots[];
 #define FLASH_MODEL ((ModelRenderDesc*)0x1F800000)
 
-extern s32 g_MagicGlintModel[];
+extern s32 g_MagicFlashModel[];
 extern s32 g_MagicGlintScales[];
 
 void MagicDrawGlint(void) {
@@ -22,7 +22,7 @@ void MagicDrawGlint(void) {
     s32 size = (effect->scale * g_MagicGlintScales[effect->frame]) >> 12;
 
     BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
-    FLASH_MODEL->model = g_MagicGlintModel;
+    FLASH_MODEL->model = g_MagicFlashModel;
     FLASH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     FLASH_MODEL->uvOffset = 0;
     FLASH_MODEL->color = 0;

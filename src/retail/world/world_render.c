@@ -15,7 +15,6 @@ typedef struct {
 
 extern WorldTextureAnimations g_WorldTextureAnimations; // the frames follow in the same file
 extern DR_MODE g_WorldDrawModes[2];
-extern s32 g_WorldSkyVisible;
 
 void* WmGetSkyboxOverlayCurrRenderBuffer(void);
 void* WmGetSkyboxOverlayCurrTextureSettingBuffer(void);

@@ -83,6 +83,13 @@ typedef struct {
                      : "r"(r0), "r"(r1), "r"(r2)                                                                       \
                      : "$12", "$13", "$14")
 
+// Reads the textures again.
+typedef struct {
+    u8 pad00[0xC];
+    void* data;
+    s16 mode;
+} TifaVramEvent;
+
 #define TIFA_CTX ((TifaDrawCtx*)0x1F800000)
 
 extern s32 g_MagicCaster;
@@ -106,6 +113,7 @@ void MagicPushArc2(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* cen
 void BattleSpawnPartFlickerEffect(s32 actor);
 void MagicSpawnHandSparkles(s32 rightHand);
 void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColor);
+void MagicDrawRingQuad(TifaDrawCtx* ctx, s32 count, u32 outerColor, u32 innerColor);
 
 // Effects that the attacks start
 void MagicDrawHitBurstA(void);
