@@ -1,5 +1,5 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "nav.h"
 
 // The triangles of the ground.
 
@@ -79,30 +79,6 @@ s16 CondorFindNav(CondorUnit* unit) {
     }
 
     return -1;
-}
-
-// The number if the point is in the triangle, otherwise -1.
-static inline s16 CondorCheckNavTri(s16 index, s16 x, s16 y) {
-    s16 mapX = x + 0x4000;
-    s16 mapY = y + 0x4000;
-    CondorNavTri* tri = &g_CondorNavTris[index];
-
-    if (mapX < tri->minX) {
-        return -1;
-    }
-    if (mapX > tri->maxX) {
-        return -1;
-    }
-    if (mapY < tri->minY) {
-        return -1;
-    }
-    if (mapY > tri->maxY) {
-        return -1;
-    }
-    if (CondorPointInTri(tri, x, y) != 0) {
-        return -1;
-    }
-    return index;
 }
 
 // Looks in the neighbors of the last triangle first.

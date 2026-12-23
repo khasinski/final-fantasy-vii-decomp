@@ -1,47 +1,12 @@
 //! PSYQ=3.3
+#include "nav.h"
 #include "notice.h"
-
-// The triangle if the place is in it, -1 if it is not.
-static inline s16 CondorCheckNav(s16 index, s16 x, s16 y) {
-    s16 mapX;
-    s16 mapY;
-    CondorNavTri* tri;
-
-    mapX = x + 0x4000;
-    mapY = y + 0x4000;
-    tri = &g_CondorNavTris[index];
-    if (mapX < tri->minX) {
-        return -1;
-    }
-    if (mapX > tri->maxX) {
-        return -1;
-    }
-    if (mapY < tri->minY) {
-        return -1;
-    }
-    if (mapY > tri->maxY) {
-        return -1;
-    }
-    if (CondorPointInTri(tri, x, y) != 0) {
-        return -1;
-    }
-    return index;
-}
-
-static inline void CondorStandOn(CondorUnit* unit) {
-    CondorNavTri* tri;
-
-    tri = &g_CondorNavTris[unit->navTri];
-    unit->angle.vx = tri->angleX;
-    unit->angle.vz = tri->angleZ;
-    unit->view.vz = g_CondorScreenDist;
-}
 
 // Follows the triangles of the ground and looks if the unit is where it was going.
 void CondorStepUnitMove(CondorUnit* unit) {
     s16 tri;
 
-    tri = CondorCheckNav(unit->navTri, unit->view.vx, unit->view.vy);
+    tri = CondorCheckNavTri(unit->navTri, unit->view.vx, unit->view.vy);
     if (unit->flags & CONDOR_UNIT_OFF_GROUND) {
         if (tri != unit->navTri) {
             tri = CondorFindNeighborNav(unit);

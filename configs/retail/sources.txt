@@ -146,8 +146,6 @@ src/retail/chocobo/track_jp.c
 src/retail/condor/draw.c
 src/retail/condor/unit_ai.c
 src/retail/condor/screen.c
-src/retail/condor/anim.c
-src/retail/condor/arrows.c
 src/retail/condor/choose_unit.c
 src/retail/condor/collision.c
 src/retail/condor/combat.c
@@ -168,7 +166,6 @@ src/retail/condor/picture.c
 src/retail/condor/place.c
 src/retail/condor/projectile.c
 src/retail/condor/ring.c
-src/retail/condor/spawn_mark.c
 src/retail/condor/stage_load.c
 src/retail/condor/step_unit.c
 src/retail/condor/sub_modes.c
@@ -177,7 +174,6 @@ src/retail/condor/text.c
 src/retail/condor/unit_mesh.c
 src/retail/condor/unit_move.c
 src/retail/condor/spawn_units.c
-src/retail/condor/unit_path.c
 src/retail/condor/unit_update.c
 src/retail/chocobo/kawai_lighting.c
 src/retail/chocobo/kawai_packets.c

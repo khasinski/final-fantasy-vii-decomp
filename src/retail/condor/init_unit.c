@@ -1,5 +1,78 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "anim_step.h"
+#include "line.h"
+#include "nav.h"
+
+// The first half-words of the file are the places of its parts. This one lists the paths of the
+// enemies, and a path lists points of the map in sixteenths, x in the low byte.
+#define CONDOR_PATHS (CONDOR_DATA + 4)
+#define CONDOR_PATH_END 0xFF
+
+// Sends an enemy to the next point of its path. A soldier stands and looks up.
+void CondorAdvancePath(CondorUnit* unit) {
+    u8* data;
+    u16* place;
+    u16 point;
+
+    unit->fracX = 0;
+    unit->fracY = 0;
+    unit->vel.vx = 0;
+    unit->vel.vy = 0;
+    unit->vel.vz = 0;
+    if (unit->type < CONDOR_ENEMY) {
+        unit->vel.vy = 0x100;
+        unit->targetX = 0;
+        unit->targetY = 0;
+        unit->pathPos = 0;
+        unit->dir = CondorDirToAngle(&unit->vel);
+    } else {
+        data = (u8*)CONDOR_DATA;
+        place = (u16*)(data + *(u16*)CONDOR_PATHS);
+        place += unit->pathPos >> 8;
+        place = (u16*)(data + *place);
+        place += unit->pathPos & 0xFF;
+        point = *place;
+        if ((point & 0xFF) != CONDOR_PATH_END) {
+            unit->pathPos++;
+            unit->targetX = (point & 0xFF) << 4;
+            unit->targetY = 0x400 - ((point >> 8) << 4);
+            CondorStartLine(unit->pos.vx, unit->pos.vy, unit->targetX, unit->targetY);
+            unit->vel.vx = g_CondorLineStepX;
+            unit->vel.vy = g_CondorLineStepY;
+            unit->dir = CondorDirToAngle(&unit->vel);
+        } else {
+            unit->dir = 0x800;
+            unit->animFlags &= 0xFF & ~CONDOR_MOVES;
+        }
+    }
+    unit->flash = 0;
+    unit->aimDir = 0;
+}
+
+// Starts the movement that the unit has in anim. The result is 0 if its kind has none.
+s32 CondorResetUnitAnim(CondorUnit* unit) {
+    u8* data;
+    s32 place;
+    s32 step;
+    u16 script;
+
+    unit->frame = 0;
+    unit->frameTimer = 0;
+    unit->duelStep = 0;
+    unit->damage = 0;
+    unit->unused2F = 0;
+    unit->animPos = 0;
+    data = (u8*)CONDOR_DATA;
+    place = *(u16*)(data + 6) + unit->type * 16;
+    place += unit->anim * 2;
+    script = *(u16*)(data + place);
+    unit->animScript = script;
+    if ((script & 0xFF) == 0xFF) {
+        return 0;
+    }
+    script = CondorReadAnimStep(unit, data);
+    return script;
+}
 
 // Puts a unit of a kind at a point, without a slot.
 #define CONDOR_TRY_AT(unit, type, point)                                                           \
@@ -41,15 +114,6 @@ s16 CondorCheckNoGround(s16 type, CondorPoint* point) {
 
     CONDOR_TRY_AT(&unit, type, point);
     return CondorFindNav(&unit) == -1;
-}
-
-static inline void CondorStandOn(CondorUnit* unit) {
-    CondorNavTri* tri;
-
-    tri = &g_CondorNavTris[unit->navTri];
-    unit->angle.vx = tri->angleX;
-    unit->angle.vz = tri->angleZ;
-    unit->view.vz = g_CondorScreenDist;
 }
 
 // Puts a unit in a slot. The result is 1 if there is no room for it on the map. With 0x80 in the

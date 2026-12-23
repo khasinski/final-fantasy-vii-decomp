@@ -1,4 +1,5 @@
 //! PSYQ=3.3
+#include "anim_step.h"
 #include "combat.h"
 
 #define CONDOR_HEAL_AMOUNT (CONDOR_DATA + 0x1C)
@@ -199,4 +200,35 @@ void CondorUpdateUnitAction(CondorUnit* unit, s32 index) {
     if (!(flags & (CONDOR_UNIT_HURT | CONDOR_UNIT_HEALED))) {
         CondorChooseUnitAction(unit, index);
     }
+}
+
+// A frame of the movement. The unit also gets lighter and darker again in some of them.
+void CondorStepUnitAnim(CondorUnit* unit) {
+    u16 light;
+    u8* data;
+
+    light = unit->flash & 0x1FF;
+    if (unit->frameTimer != 0xFF) {
+        data = (u8*)CONDOR_DATA;
+        if (unit->frameTimer == 0) {
+            if (CondorReadAnimStep(unit, data) & 0x80) {
+                if (!(unit->flash & 0x200)) {
+                    light += 16;
+                    unit->flash = light;
+                    if (light >= 0x1FF) {
+                        unit->flash = 0x3FF;
+                    }
+                } else {
+                    light -= 16;
+                    unit->flash = light | 0x200;
+                    if (light > 0xFEFF) {
+                        unit->flash = 0;
+                    }
+                }
+            }
+        } else {
+            unit->frameTimer--;
+        }
+    }
+    unit->aimDir = unit->dir;
 }
