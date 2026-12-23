@@ -211,6 +211,7 @@ src/retail/field/field_loop.c
 src/retail/field/field_bg.c
 src/retail/field/field_bg_drawenv.c
 src/retail/field/field_rain.c
+src/retail/field/field_dialog.c
 src/retail/field/field_arrow.c
 src/retail/main/main.c
 src/retail/main/file_lba.c
