@@ -14,6 +14,11 @@ void SubInitDraw(void) {
     SetDefDispEnv(&g_SubDispEnvs[1], 0, 240, 320, 240);
     SetDefDrawEnv(&g_SubDrawEnvs[1], 0, 0, 320, 240);
 
+#if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || \
+    defined(RETAIL_PAL_ES_REV1)
+    // The picture of 240 lines stands in the middle of the taller PAL screen.
+    g_SubDispEnvs[0].screen.y = g_SubDispEnvs[1].screen.y = 24;
+#endif
     g_SubDrawEnvs[1].ofs[0] = g_SubDrawEnvs[0].ofs[0] = 160;
     g_SubDrawEnvs[0].ofs[1] = 240 + 150;
     g_SubDrawEnvs[1].ofs[1] = 150;
