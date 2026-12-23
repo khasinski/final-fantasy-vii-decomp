@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// Weapons that are thrown at one target (wpba, wpbi, wpcu, wpea, wpke).
+// Weapons that are thrown at one target (wpba, wpbi, wpcu, wpea, wpke, wpsi).
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -13,7 +13,7 @@ typedef struct {
     s16 spin;
     s16 angleZ;
     s16 spinZ;
-    s16 pad1C;
+    s16 trail; // which one it draws, only in wpsi
     s16 pad1E;
 } MagicThrowEffect;
 

@@ -75,5 +75,5 @@ void MagicBeginAnimation(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThrow)];
         break;
     }
-    effect->pad1C = 0;
+    effect->trail = 0;
 }

@@ -12,18 +12,8 @@ typedef struct {
 extern MagicActorState g_BattleActorStates[];
 extern s16 g_MagicCameraScript[];
 extern MATRIX g_MagicCameraView;
-extern SVECTOR g_MagicActorPos;
-extern SVECTOR g_MagicLight;
-extern MATRIX g_MagicActorMatrix;
 extern u8 g_BattleMenuLocked;
-extern CVECTOR g_BattleStageFarColor;
 
-void MagicUpdateFlicker(void);
-void MagicAddRays(void);
-void MagicAddFlashes(void);
-void MagicSplitActor(void);
-void MagicDrawShards(void);
-void MagicDrawWhite(void);
 void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
 void MagicUpdateSequence(void) {
@@ -75,7 +65,7 @@ void MagicUpdateSequence(void) {
     }
 }
 
-void MagicInit(void) {
+void MagicStart(void) {
     s32 i;
 
     BattleGetPartPosition(DEAD_ACTOR, g_BattleModels[DEAD_ACTOR].boneIndices[0], &g_MagicActorPos);

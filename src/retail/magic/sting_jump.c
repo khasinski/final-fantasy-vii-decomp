@@ -1,24 +1,11 @@
 //! PSYQ=3.6 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#include "sting.h"
 
 #define SUBTRACT 0x20
 #define JUMPERS 0x60 // the two that attack together
 #define JUMP_START 5000
 #define ACTOR_AWAY 4
 
-typedef struct {
-    s16 startFrame; // the actor, for those who move one
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 padE[9];
-} MagicStingEffect;
-
-extern MagicStingEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneAngles;
 extern s32 g_MagicLandingDust; // every 256 make a cloud
@@ -30,11 +17,7 @@ extern s16 g_MagicCameraScript[];
 extern u8 g_BattleMenuLocked;
 extern u8 g_BattleCameraPlacement;
 
-void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* world, MATRIX* view);
 void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
-void MagicDrawDust(void);
-void MagicDrawPicture(void);
-void MagicDrawSwirl(void);
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
@@ -261,7 +244,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_BattleMenuLocked = 1;
 }
 
-void MagicStartReturn(void) {
+void MagicStartAlternate(void) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     RotMatrixYXZ(&g_MagicSceneAngles, &g_MagicScene);
     BattleEffectRegister(MagicUpdateDeparture);

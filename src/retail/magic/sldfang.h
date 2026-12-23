@@ -30,4 +30,7 @@ extern MagicSpark g_MagicSparks[SPARKS];
 extern s32 g_MagicNextSpark;
 extern s32 g_MagicTarget;
 
+void MagicDrawDust(void);
+void MagicDrawSparks(void);
+
 #endif
