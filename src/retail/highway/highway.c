@@ -108,7 +108,9 @@ u_long* g_HighwayTimAddr[52] = {
 
 // Main loop: runs one frame per iteration and swaps the two buffers until the race ends.
 void MINI_Highway(void) {
-    s32 unused[6]; // Only the size of the stack frame shows these 24 bytes.
+    // Only the size of the stack frame shows these 16 bytes. The 72 before them come from the running index of
+    // SAVE_GAUGE, but the same index for the scores or another form of the macro does not give the rest.
+    VECTOR unused;
     HighwayBuffer* next;
     s32 i;
 
@@ -176,8 +178,7 @@ void MINI_Highway(void) {
         SAVE_GAUGE(i, HIGHWAY_GAUGE_LOWER_LEFT);
         SAVE_GAUGE(i, HIGHWAY_GAUGE_UPPER_LEFT);
         SAVE_GAUGE(i, HIGHWAY_GAUGE_UPPER_RIGHT);
-        Savemap.memory_bank_1[i++] = g_HighwayGauges[HIGHWAY_GAUGE_LOWER_RIGHT].hp;
-        Savemap.memory_bank_1[i] = g_HighwayGauges[HIGHWAY_GAUGE_LOWER_RIGHT].hp >> 8;
+        SAVE_GAUGE(i, HIGHWAY_GAUGE_LOWER_RIGHT);
     }
 }
 
@@ -307,7 +308,9 @@ void HighwayDrawRoad(HighwayBuffer* db) {
     s32 avg;
     s32 adjacent;
     s32 n;
-    s32 unused[32]; // Only the size of the stack frame shows these 128 bytes.
+    // Only the stack frame shows these 128 bytes. They lie below the first variable for which GCC has no register,
+    // where it puts declared locals. Their type is a guess.
+    s32 unused[32];
 
     seg = &g_HighwayRoad[g_HighwayTrackSegment % LEN(g_HighwayRoad)];
     poly = db->prims.ft4Cursor;

@@ -74,7 +74,9 @@ void HighwayCameraInit(void) {
     }
 
 void HighwayCameraUpdate(s32 trackPos) {
-    s32 unused0[10]; // Only the place of the other locals shows these 40 bytes.
+    // Only the place of the other locals shows these 40 bytes, and further down the 16 of unused1. The locals of
+    // JetCameraUpdate would leave 8 of the 40 open.
+    s32 unused0[10];
     VECTOR d;
     VECTOR n;
     VECTOR pos; // Not used: JetCameraUpdate has the same three locals and samples the track into this one.
@@ -82,7 +84,7 @@ void HighwayCameraUpdate(s32 trackPos) {
     SVECTOR outRot;
     SVECTOR near;
     SVECTOR far;
-    VECTOR unused1; // Only the place of the locals behind it shows these 16 bytes.
+    VECTOR unused1;
     VECTOR delta[NUM_HIGHWAY_RIDERS];
     VECTOR norm[NUM_HIGHWAY_RIDERS];
     s32 dist[NUM_HIGHWAY_RIDERS];
@@ -94,10 +96,9 @@ void HighwayCameraUpdate(s32 trackPos) {
     RideNode* node;
     HighwayRiderState* state;
 
-    // The player is g_HighwayRiders-> here: with [HIGHWAY_PLAYER] GCC computes the addresses in another way.
-    delta[HIGHWAY_PLAYER].vx = g_HighwayRiders->nodes[0]->m.t[0] - g_HighwayCameraEye.vx;
-    delta[HIGHWAY_PLAYER].vy = g_HighwayRiders->nodes[0]->m.t[1] - g_HighwayCameraEye.vy;
-    delta[HIGHWAY_PLAYER].vz = g_HighwayRiders->nodes[0]->m.t[2] - g_HighwayCameraEye.vz;
+    delta[HIGHWAY_PLAYER].vx = g_HighwayRiders[HIGHWAY_PLAYER].nodes[0]->m.t[0] - g_HighwayCameraEye.vx;
+    delta[HIGHWAY_PLAYER].vy = g_HighwayRiders[HIGHWAY_PLAYER].nodes[0]->m.t[1] - g_HighwayCameraEye.vy;
+    delta[HIGHWAY_PLAYER].vz = g_HighwayRiders[HIGHWAY_PLAYER].nodes[0]->m.t[2] - g_HighwayCameraEye.vz;
     dist[HIGHWAY_PLAYER] = SquareRoot0(delta[HIGHWAY_PLAYER].vx * delta[HIGHWAY_PLAYER].vx +
                                        delta[HIGHWAY_PLAYER].vy * delta[HIGHWAY_PLAYER].vy +
                                        delta[HIGHWAY_PLAYER].vz * delta[HIGHWAY_PLAYER].vz);
@@ -141,7 +142,8 @@ void HighwayCameraUpdate(s32 trackPos) {
     if (g_HighwayNearestRiderDist < 800) {
         g_HighwayCameraLift = (800 - g_HighwayNearestRiderDist) >> 2;
     }
-    lift = (g_HighwayRiders->state.common.z - 350000) >> 11;
+    state = &g_HighwayRiders[HIGHWAY_PLAYER].state;
+    lift = (state->common.z - 350000) >> 11;
     if (lift < 0) {
         lift = 0;
     }
@@ -150,12 +152,12 @@ void HighwayCameraUpdate(s32 trackPos) {
     }
     switch (g_HighwayCameraMode) {
     case HIGHWAY_CAMERA_FOLLOW:
-        near.vx = -(g_HighwayRiders->state.common.x >> 9) * 4 / 3;
+        near.vx = -(g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 9) * 4 / 3;
         near.vy = 0x55;
-        near.vz = g_HighwayRiders->state.common.z >> 9;
-        far.vx = g_HighwayRiders->state.common.x >> 8;
+        near.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 9;
+        far.vx = g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 8;
         far.vy = 0x78;
-        far.vz = g_HighwayRiders->state.common.z >> 8;
+        far.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8;
         HighwayTrackSample(trackPos + near.vz, near.vx, &g_HighwayCameraEye, &outRot);
         HighwayTrackSamplePos(trackPos + far.vz, far.vx, &g_HighwayCameraTarget);
         g_HighwayLeftWallOtBias = 150;
@@ -169,10 +171,10 @@ void HighwayCameraUpdate(s32 trackPos) {
         RidePathSample(g_HighwayCameraPathPos, g_HighwayCameraPath, &g_HighwayCameraOffset, 1);
         near.vy = 0x55;
         far.vy = 0x78;
-        far.vx = g_HighwayRiders->state.common.x >> 8;
-        far.vz = g_HighwayRiders->state.common.z >> 8;
-        near.vz = (g_HighwayRiders->state.common.z >> 9) + g_HighwayCameraOffset.vz;
-        near.vx = -(g_HighwayRiders->state.common.x >> 9) * 4 / 3 + g_HighwayCameraOffset.vx;
+        far.vx = g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 8;
+        far.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8;
+        near.vz = (g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 9) + g_HighwayCameraOffset.vz;
+        near.vx = -(g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 9) * 4 / 3 + g_HighwayCameraOffset.vx;
         HighwayTrackSample(trackPos + near.vz, near.vx, &g_HighwayCameraEye, &outRot);
         HighwayTrackSamplePos(trackPos + far.vz, far.vx, &g_HighwayCameraTarget);
         g_HighwayLeftWallOtBias = 200;
@@ -202,8 +204,8 @@ void HighwayCameraUpdate(s32 trackPos) {
     case HIGHWAY_CAMERA_FIXED:
         HighwayTrackSample(g_HighwayCameraFixedPos, g_HighwayCameraFixedOffset.vx + g_HighwayCameraEyeOffset.vx,
                            &g_HighwayCameraEye, &outRot);
-        HighwayTrackSamplePos(trackPos + (g_HighwayRiders->state.common.z >> 8), g_HighwayRiders->state.common.x >> 8,
-                              &g_HighwayCameraTarget);
+        HighwayTrackSamplePos(trackPos + (g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8),
+                              g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 8, &g_HighwayCameraTarget);
         g_HighwayLeftWallOtBias = 200;
         g_HighwayRightWallOtBias = 200;
         g_HighwayCameraEye.vy -= g_HighwayCameraFixedOffset.vy;
@@ -220,7 +222,8 @@ void HighwayCameraUpdate(s32 trackPos) {
     case HIGHWAY_CAMERA_OFFSET:
         HighwayTrackSample(
             trackPos + g_HighwayCameraEyeOffset.vz, g_HighwayCameraEyeOffset.vx, &g_HighwayCameraEye, &outRot);
-        HighwayTrackSamplePos(trackPos + g_HighwayCameraTargetOffset.vz + (g_HighwayRiders->state.common.z >> 8),
+        HighwayTrackSamplePos(trackPos + g_HighwayCameraTargetOffset.vz +
+                                  (g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8),
                               g_HighwayCameraTargetOffset.vx, &g_HighwayCameraTarget);
         g_HighwayLeftWallOtBias = 200;
         g_HighwayRightWallOtBias = 200;

@@ -580,11 +580,6 @@ extern u32* g_ChocoboGilPtr;
 
 extern u8 g_ChocoboPrizeNames[][CHOCOBO_PRIZE_STRIDE];
 
-extern const SVECTOR g_ChocoboZeroRot;
-extern const VECTOR g_ChocoboInitPos;
-extern const RECT g_ChocoboClearRect;
-extern const RECT g_ChocoboTextureRect;
-extern const RECT g_ChocoboBackgroundRect;
 extern s32 g_ChocoboBssStart;
 extern s32 g_ChocoboBssEnd;
 extern ChocoboClassSpeed g_ChocoboClassSpeeds[4];
