@@ -205,7 +205,7 @@ void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
 
     pkt = part->packets;
     poly = part->data + part->polygonsOffset;
-    if (g_KawaiBufferIndex) {
+    if (g_KawaiBufferIndex[0]) {
         pkt += part->packetBufferSize;
     }
     gte_lddp(0x10);
