@@ -2,7 +2,6 @@
 #include "lgirl.h"
 
 extern SpriteRenderDesc g_MagicRing;
-extern MagicTrail g_MagicTrails[];
 extern MagicGirlEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 

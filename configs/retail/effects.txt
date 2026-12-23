@@ -98,7 +98,7 @@ hakou dispatch_pair_data hakou hakou_bounce
 hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fang_update
 hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single white_fang_update_single
 hanmmer dispatch select hanmmer
-hari1000 endpoints flip hari1000 hari1000_needles hari1000_start targets view
+hari1000 flip hari1000 targets view
 harrier dispatch flip harrier harrier_start
 hatena dispatch select model_flat hatena
 heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
@@ -148,7 +148,7 @@ lasboss camera dispatch duration ease flip_table impact_exact script lasboss las
 lasboss2 dispatch flip lasboss2 lasboss2_star
 laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact laser2_alloc laser2_beam laser2_start
-lgirl select lgirl_entry lgirl lgirl_start trail
+lgirl lgirl lgirl_entry lgirl_kiss lgirl_start select trail
 lunatic card dispatch_data select lunatic
 lv4jibak dispatch geometry select lv4jibak lv4jibak_arc lv4jibak_spikes
 m_break dispatch_data flip_large launch_0 pair m_break
@@ -171,7 +171,7 @@ nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare na
 nanntoka dispatch select nanntoka_flash nanntoka_scene nanntoka_start nanntoka_clear nanntoka_copy_screen
 napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
 netsu dispatch flip heat heat_orb heat_wave impact
-night card dispatch geometry glow_model glow_quads_night night night_start select wrap_cylinder wrap_pillar trail
+night card dispatch geometry glow_model glow_quads_night night night_soul night_start select trail wrap_cylinder wrap_pillar
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
 odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_rain_drop odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_ray odin1_start
@@ -215,7 +215,7 @@ search flip impact_1800 scaled_view search
 seed endpoints_8 flip seed_puff
 seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start
 sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start
-sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start
+sflea dispatch flare_disc flare_rays_super flare_sparks_super flare_super flare_super_start flare_super_veil flare_veil select
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_update_short impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip fist_update_shield
 shinra dispatch_data flip_8000 shinra
