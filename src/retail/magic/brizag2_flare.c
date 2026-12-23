@@ -1,12 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
 
+#define FLARE_PARTS 10 // each: sprite, place on the line, size
+#define FLARE_FRAMES 18
+
 extern BattleSpriteDesc g_MagicFlareSprites[];
-extern s32 g_MagicFlareParts[30];
+extern s32 g_MagicFlareParts[FLARE_PARTS * 3];
 
 extern MagicIceEffect g_BattleEffectSlots[];
 extern SVECTOR g_BattleCameraPos;
 
+// Two points of the scene.
 void MagicAddLine(SVECTOR* from, SVECTOR* to, u32 color) {
     LINE_G2* line;
     long p;
@@ -40,7 +44,7 @@ void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level) {
     delta.vz = to->vz - from->vz;
     length = VectorNormal(&delta, &delta);
     length = SquareRoot0(length);
-    for (i = 0; i < 30; i += 3) {
+    for (i = 0; i < FLARE_PARTS * 3; i += 3) {
         part = (length * g_MagicFlareParts[i + 1]) >> 12;
         pos.vx = from->vx + ((part * delta.vx) >> 12);
         pos.vy = from->vy + ((part * delta.vy) >> 12);
@@ -54,6 +58,7 @@ void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level) {
     }
 }
 
+// From the crystal towards the camera. The line turns and rises.
 void MagicDrawFlare(void) {
     SVECTOR angles;
     SVECTOR to;
@@ -87,7 +92,7 @@ void MagicDrawFlare(void) {
         level = 0x80;
     }
     MagicAddFlare(&effect->pos, &to, level);
-    if (effect->frame >= 18) {
+    if (effect->frame >= FLARE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
