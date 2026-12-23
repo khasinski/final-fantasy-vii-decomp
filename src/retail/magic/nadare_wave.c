@@ -7,8 +7,8 @@ extern ModelRenderDesc g_MagicWave;
 // The wave of snow that runs over the targets.
 void MagicDrawWave(void) {
     MATRIX matrix;
-    MATRIX unused;
-    SVECTOR unusedAngles;
+    MATRIX unused; // the original reserves this space
+    SVECTOR unusedAngles; // the original reserves this space
     SVECTOR angles;
     MagicAvalancheEffect* effect = CURRENT_EFFECT;
     MagicAvalancheEffect* snow;

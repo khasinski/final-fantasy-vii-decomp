@@ -9,7 +9,7 @@
 void MagicUpdateFists(void) {
     MagicFistEffect* effect = CURRENT_EFFECT;
     MagicFistEffect* fist;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

@@ -3,7 +3,7 @@
 #include "knights.h"
 
 void MagicGetCameraAnchor(s32 actor, s32 part, MATRIX* scene, SVECTOR* pos) {
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
 
     if (part != -1) {
         MagicGetKnightPart(&g_MagicKnightModels[actor].bones[part].m, pos);

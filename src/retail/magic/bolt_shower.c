@@ -112,7 +112,7 @@ void MagicUpdateBolt(void) {
     MagicRockEffect* rock;
     s32 i;
     s32 target;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

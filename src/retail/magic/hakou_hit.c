@@ -9,7 +9,7 @@ extern SVECTOR g_MagicHitPos;
 extern u8 g_BattleLimitSideTarget; // the small waves of Blade Beam, which go on to the other enemies
 
 void MagicUpdateHit(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR direction;
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* child;

@@ -13,7 +13,7 @@ void MagicDrawFireball(void) {
     MATRIX direction;
     MATRIX world;
     MATRIX view;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     VECTOR scale = g_MagicFireballScale;
     MagicFireballEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicFireballEffect* child;

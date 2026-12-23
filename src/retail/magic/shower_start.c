@@ -6,9 +6,9 @@ void MagicDrawSequence(void);
 void MagicUpdateShower(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
     MagicShowerEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR distance;
-    SVECTOR unused2[4];
+    SVECTOR unused2[4]; // the original reserves this space
     s16 angle;
 
     if (g_BattlePaused) {

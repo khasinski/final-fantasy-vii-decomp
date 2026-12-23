@@ -11,9 +11,9 @@ void MagicUpdateRaid(void) {
     MagicHitEvent* event;
     s32 slot;
     s16 hit;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR goal;
-    MATRIX unusedMatrix;
+    MATRIX unusedMatrix; // the original reserves this space
     s16 angle;
     s16 i;
 

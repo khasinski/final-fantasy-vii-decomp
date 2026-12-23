@@ -19,7 +19,7 @@ void MagicDrawTrail(void) {
     MATRIX world;
     MATRIX view;
     MATRIX direction;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicBottleEffect* effect = CURRENT_EFFECT;
 
     BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[7], &effect->pos);
@@ -44,9 +44,9 @@ void MagicDrawTrail(void) {
 }
 
 void MagicUpdateAttack(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR pos;
-    SVECTOR unused2;
+    SVECTOR unused2; // the original reserves this space
     MagicBottleEffect* effect = CURRENT_EFFECT;
     MagicBottleEffect* child;
     s16 angle;

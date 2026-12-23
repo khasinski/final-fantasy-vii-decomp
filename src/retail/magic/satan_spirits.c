@@ -25,7 +25,7 @@ void MagicDrawSpirit(void) {
     MATRIX m;
     VECTOR scale;
     VECTOR ahead;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     SVECTOR target;
     SatanEffect* effect = CURRENT_EFFECT;
     SatanSpirit* spirit = &g_MagicSpirits[effect->timer];

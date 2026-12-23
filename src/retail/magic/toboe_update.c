@@ -6,7 +6,7 @@ void MagicUpdateWaves(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;
     MagicWaveEffect* child;
     MATRIX matrix;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR rotation;
     SVECTOR offset;
     s32 flag;

@@ -148,8 +148,8 @@ void MagicDrawFlash(void) {
 void MagicUpdateCannon(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
-    SVECTOR unused[3];
-    MATRIX unusedMatrix;
+    SVECTOR unused[3]; // the original reserves this space
+    MATRIX unusedMatrix; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

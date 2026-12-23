@@ -50,7 +50,7 @@ extern MagicTumble g_MagicDebrisTumble[100]; // one per effect slot
 void MagicDrawCharge(void) {
     VECTOR scale;
     MATRIX matrix;
-    s32 unused[6];
+    s32 unused[6]; // the original reserves this space
     MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = effect->frame;
 

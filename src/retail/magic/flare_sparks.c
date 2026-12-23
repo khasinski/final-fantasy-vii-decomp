@@ -68,7 +68,7 @@ void MagicDrawFlareSpark(void) {
     s32 level;
     s16 size;
     s32 time;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     if (effect->outward) {
         size = effect->size;

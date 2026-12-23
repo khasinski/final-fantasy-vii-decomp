@@ -2,6 +2,7 @@
 #include "siva.h"
 
 // A line from the particle's place to its last one, white to grey.
+// `life` is there because the drawing functions of the particles share their parameters.
 void MagicDrawParticleLine(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     LINE_G2* line = g_BattlePrim;
     s32 otz;

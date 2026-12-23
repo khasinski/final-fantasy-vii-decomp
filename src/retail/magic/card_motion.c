@@ -65,7 +65,7 @@ void MagicCardTurn(void) {
     SVECTOR unused; // Same reserved stack slots as the other card passes.
     MATRIX transform;
     MATRIX rotation;
-    VECTOR unusedScale;
+    VECTOR unusedScale; // the original reserves this space
     ModelRenderDesc* desc;
     MagicCardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
@@ -116,10 +116,10 @@ void MagicCardTurn(void) {
 
 void MagicCardStrike(void) {
     SVECTOR angles;
-    SVECTOR unusedFacing;
-    SVECTOR unusedOffset;
+    SVECTOR unusedFacing; // the original reserves this space
+    SVECTOR unusedOffset; // the original reserves this space
     MATRIX transform;
-    MATRIX unusedRotation;
+    MATRIX unusedRotation; // the original reserves this space
     VECTOR scale;
     s32 pan;
     ModelRenderDesc* desc;

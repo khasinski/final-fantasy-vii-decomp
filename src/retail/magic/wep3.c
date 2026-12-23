@@ -16,8 +16,8 @@ extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
 
 void MagicDrawGlow(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
-    MATRIX unusedToo[2];
+    SVECTOR unused; // the original reserves this space
+    MATRIX unusedToo[2]; // the original reserves this space
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
     SCRATCH_MODEL->model = g_MagicGlowModel;
@@ -72,7 +72,7 @@ void MagicDrawOrb(void) {
     MagicOrbTrail* trail = &g_MagicTrails[effect->trail];
     SVECTOR* points = g_MagicTrailPoints[effect->trail];
     s32 index = trail->read;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
 
     for (; i < trail->count; i++) {
         if (index >= trail->length) {
@@ -100,7 +100,7 @@ void MagicDrawOrb(void) {
 
 void MagicDrawWave(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     VECTOR scale;
     VECTOR axis;

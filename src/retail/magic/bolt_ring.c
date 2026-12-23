@@ -9,7 +9,7 @@ void MagicDrawBoltRing(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
     MATRIX m;
     VECTOR scale;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s16 cell = effect->frame & 15;
     s32 frame = cell;
 

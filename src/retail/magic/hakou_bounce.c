@@ -15,7 +15,7 @@ void SysNop(void);
 
 // The wave goes on from the first target to another.
 void MagicUpdateBounce(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR direction;
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* wave;

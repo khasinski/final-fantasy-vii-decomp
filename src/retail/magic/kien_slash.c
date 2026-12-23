@@ -7,7 +7,7 @@ extern MATRIX g_MagicSlashMatrix;
 extern MATRIX g_MagicSlashTurn;
 
 MATRIX* MagicSetTurnedMatrix(SVECTOR* pos, SVECTOR rotation, s16 scale) {
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);

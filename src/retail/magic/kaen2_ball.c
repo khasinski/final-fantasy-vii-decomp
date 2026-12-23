@@ -7,7 +7,7 @@ void MagicDrawBall(void) {
     MATRIX facing;
     MATRIX matrix;
     MATRIX view;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     BattleMatrixFromDirection(&effect->velocity, &facing);
     RotMatrixYXZ(&g_MagicBallRotation, &matrix);
