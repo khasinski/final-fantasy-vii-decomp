@@ -113,7 +113,7 @@ hmoon dispatch_data geometry select hmoon hmoon_start
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
 hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail hyper_shell
-ifleet camera dispatch_data duration ease script_ifleet sprite ifleet_pillar ifleet_shockwave ifleet_flames ifleet_ring ifleet ifleet_charge ifleet_cocoon ifleet_flight ifleet_heat ifleet_shells ifleet_shockwave33 ifleet_flames33
+ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet_pillar ifleet_shockwave ifleet_flames ifleet_ring ifleet ifleet_charge ifleet_cocoon ifleet_flight ifleet_heat ifleet_shells ifleet_shockwave33 ifleet_flames33
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
 jaki dispatch_data follow jaki jaki_start
