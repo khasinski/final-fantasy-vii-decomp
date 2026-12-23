@@ -10,7 +10,8 @@
 # PSYQ=3.3 and 3.5 select cc1 2.6.3 (tools/old-gcc-2.6.3, setup_cc1_263.sh).
 #
 # Environment: FF7D_VERSION (SAMPLER/PREVIEWS), FF7D_CROSS (binutils prefix),
-# FF7D_MODERN_CPP (a GNU cpp; default cpp-16 or mipsel-linux-gnu-cpp).
+# FF7D_MODERN_CPP (a GNU cpp; default cpp-16 or mipsel-linux-gnu-cpp),
+# FF7D_OBJ_CACHE with FF7D_TOOLS_KEY (reuse objects of the same preprocessed text, see retail_match.py).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
@@ -67,7 +68,28 @@ mkdir -p "$(dirname "$OUT")"
     -MMD -MP -MF "$OUT.d" -MT "$OUT" -lang-c -undef -Wall -fno-builtin "$IN" \
     | "$ROOT/tools/str" "$VERSION" \
     | iconv -f UTF-8 -t CP932 \
-    | "$ROOT/tools/str" --cp932 \
-    | "$CC1" -w -quiet -mcpu=3000 -mgas $cc_opt $cc_gp $g_opt $gcoff_opt $unroll \
-    | "$ROOT/.venv/bin/python" "$ROOT/tools/scripts/maspsx_gp.py" $as_flags \
-    | "$AS" -I"$ROOT" -I"$ROOT/include" -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0 -o "$OUT"
+    | "$ROOT/tools/str" --cp932 >"$OUT.i"
+
+compile() {
+    "$CC1" -w -quiet -mcpu=3000 -mgas $cc_opt $cc_gp $g_opt $gcoff_opt $unroll <"$OUT.i" \
+        | "$ROOT/.venv/bin/python" "$ROOT/tools/scripts/maspsx_gp.py" $as_flags \
+        | "$AS" -I"$ROOT" -I"$ROOT/include" -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0 -o "$1"
+}
+
+if [ -n "${FF7D_OBJ_CACHE:-}" ]; then
+    # The key is everything that decides the object: the preprocessed text, the flags and the tools.
+    key=$({ echo "${FF7D_TOOLS_KEY:?} ${FF7D_FUNCTION_SYMBOLS:-} $cc1 $cc_opt $cc_gp $g_opt $gcoff_opt $unroll $as_flags"
+            cat "$OUT.i"; } | shasum -a 256 | cut -c1-64)
+    cached="$FF7D_OBJ_CACHE/${key:0:2}/$key.o"
+    if [ ! -f "$cached" ]; then
+        mkdir -p "${cached%/*}"
+        tmp="$cached.$$"
+        trap 'rm -f "$tmp"' EXIT
+        compile "$tmp"
+        mv "$tmp" "$cached"
+    fi
+    cp "$cached" "$OUT"
+else
+    compile "$OUT"
+fi
+rm -f "$OUT.i"

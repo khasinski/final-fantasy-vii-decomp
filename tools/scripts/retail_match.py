@@ -12,6 +12,7 @@ import re
 import struct
 import subprocess
 from collections import Counter
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -209,6 +210,20 @@ def prepare_demo_assets(sources, version):
         write_assets(rows, binary.read_bytes(), base, Path("assets") / version / module)
 
 
+@cache
+def tools_key():
+    """Hash of everything besides the source and the flags that decides an object."""
+    digest = hashlib.sha256()
+    files = [*Path("tools").glob("old-gcc*/cc1"), Path("tools/scripts/maspsx_gp.py")]
+    files += Path("tools/maspsx").rglob("*.py")
+    files += [f for f in Path("include").rglob("*") if f.suffix in (".inc", ".s")]
+    for file in sorted(files):
+        digest.update(f"{file}\0".encode() + file.read_bytes())
+    assembler = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-") + "as"
+    digest.update(subprocess.check_output([assembler, "--version"]))
+    return digest.hexdigest()
+
+
 def compile_unit(src, version, folder, info, target):
     cpp = f"-Iassets/{version}"
     if src.is_relative_to(REFERENCE):
@@ -240,7 +255,10 @@ def compile_unit(src, version, folder, info, target):
         FF7D_VERSION="PREVIEWS",
         FF7D_CPP_FLAGS=cpp,
         FF7D_FUNCTION_SYMBOLS="1",
+        FF7D_TOOLS_KEY=tools_key(),
     )
+    # Most objects are the same in every release. FF7D_OBJ_CACHE= turns this off.
+    env.setdefault("FF7D_OBJ_CACHE", "build/objcache")
     obj.parent.mkdir(parents=True, exist_ok=True)
     with obj.with_suffix(".log").open("wb") as log:
         proc = subprocess.run(
