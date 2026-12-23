@@ -176,8 +176,18 @@ extern WorldFile g_WorldMapFiles[];
 extern WorldFile g_WorldScriptFiles[];
 extern WorldFile g_WorldFieldTableFile;
 
+// For a player who has to leave the place where a battle or a menu began
+enum { STEP_NONE, STEP_FORWARD, STEP_REQUESTED };
 enum { VIEW_HIGH, VIEW_FAR, VIEW_BEHIND, VIEW_AIRSHIP };
 
+typedef struct WorldBlock {
+    struct WorldBlock* next;
+    s16 id;
+    s16 index;
+} WorldBlock;
+
+extern WorldBlock g_WorldBlocks[];
+extern WorldBlock* g_WorldFreeBlocks;
 extern VECTOR g_WorldScriptPoints[NUM_WORLD_POINTS];
 extern WorldActor* g_WorldActiveActor;
 extern s32 g_WorldCameraAngle;
@@ -221,7 +231,7 @@ void WorldLightSelect(u32 index, s32 kind);
 void WorldPlayerEnter(s32 active);
 void WorldPlayerGetOff(void);
 void WorldPlayerSetHidden(s32 hidden);
-void WorldReloadChunks(void);
+void WorldTrackRequestRestart(void);
 void WorldStartEvent(s32 event);
 
 FieldModel* WmGetModelDataByModelId(s16 model);
@@ -246,5 +256,13 @@ extern s32 g_WorldShaking;
 
 void WmSetGteColourSettings(void);
 void WorldCameraFollow(VECTOR* position, s32 mode);
+
+extern s32 g_WorldBlocksLoaded;
+extern s32 g_WorldPlayerReady;
+extern s32 g_WorldPlayerStep;
+extern s32 g_WorldPlayerStepDistance;
+extern s32 g_WorldTrackRestart;
+
+void WorldPlayerStepBack(void);
 
 #endif

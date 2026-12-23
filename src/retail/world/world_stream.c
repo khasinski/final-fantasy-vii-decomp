@@ -7,14 +7,8 @@
 #define MAX_WAITING_FRAMES 300
 
 enum { WAIT_START = 1, WAIT_END = 4 };
-enum { PLAYER_STEPS_FORWARD = 1 };
 
-extern s32 g_WorldBlocksLoaded; // the first ones: from now on the others follow the player
 extern s32 g_WorldWaitingFrames;
-extern s32 g_WorldReloadRequested;
-extern s32 g_WorldPlayerReady;
-extern s32 g_WorldPlayerStep;
-extern s32 g_WorldPlayerStepDistance;
 extern s32 g_WorldPaletteDistance;
 extern s32 g_WorldCenterDistance;
 
@@ -90,7 +84,7 @@ void WmUpdateStreamingAndCamera(s16 angle, s32 isDrawn) {
     }
     if (WorldGetEnterState() == ENTER_LEAVES) {
         WmMovePcEntityByDistance(0);
-    } else if (g_WorldPlayerStep == PLAYER_STEPS_FORWARD) {
+    } else if (g_WorldPlayerStep == STEP_FORWARD) {
         WmMovePcEntityByDistance(g_WorldPlayerStepDistance);
     }
     WmGetPosFromPcEntity(&moved);
@@ -104,6 +98,6 @@ void WmUpdateStreamingAndCamera(s16 angle, s32 isDrawn) {
     }
 }
 
-void WorldReloadChunks(void) { g_WorldReloadRequested = 1; }
+void WorldTrackRequestRestart(void) { g_WorldTrackRestart = 1; }
 
 s32 WorldPlayerIsReady(void) { return g_WorldPlayerReady; }

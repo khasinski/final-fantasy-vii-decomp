@@ -15,7 +15,7 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
         (len = (g_HighwayGauges[index].hp * 64) / g_HighwayGauges[index].maxHp - 1) < 0) {
         len = 0;
     }
-    // A single-iteration loop keeps the colour setup ahead of the HP load in GCC 2.6.3.
+    // The original computes both colours of the bar before it loads the HP, which GCC does only with this block.
     do {
         barR = flash * 2;
         barG = 0x80 - flash;

@@ -100,7 +100,11 @@ s16 CondorUpdateProjectiles(void) {
     }
     unit = &g_CondorUnits[CONDOR_FIGHTERS];
     for (i = CONDOR_FIGHTERS; i < CONDOR_UNITS; unit++, i++) {
-        if (unit->flags != 0 && (unit->stepTimer--, unit->stepTimer == 0)) {
+        if (unit->flags == 0) {
+            continue;
+        }
+        unit->stepTimer--;
+        if (unit->stepTimer == 0) {
             unit->stepTimer = unit->stepReload;
             if (unit->type == CONDOR_MISSILE) {
                 CondorMoveProjectile(unit);

@@ -11,7 +11,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
         step = g_SnowPolyIdx - start >> 1;
         if (step >= 0) {
             state = &g_SnowRider.state;
-            // Without the block the compiler folds the pointer back into the global.
+            // The original keeps the address of the state in a register, which GCC does only with this block.
             do {
                 if (state->bytes[0] != SNOW_STATE_FALL &&
                     (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > g_SnowWallHeight[step]) {

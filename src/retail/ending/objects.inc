@@ -1,7 +1,7 @@
-// Positions and matrices of the objects of the ending.
-
+// The position of an object in the space of its parent
 static void EndingObjInit(EndingObj* parent, EndingObj* child) {
-    parent->child = (u_long)child;
+    // BUG: writes to address 4 for an object without a parent
+    parent->child = child;
     child->parent = parent;
     child->scale.pad = 0x1000;
     child->scale.vz = 0x1000;

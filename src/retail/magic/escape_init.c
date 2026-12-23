@@ -1,11 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-// escape: the function at 0x9C of the overlay; two strength-reduced variables have each other's stack slot, and
-// the address of the first grid point is kept in a variable of its own that the original does not have.
 #include "escape.h"
 
-extern POLY_F4 g_MagicEscapeFadePoly[2];
-
-void MagicEscapeInit(void) {
+// Measures the grid over the screen, gives each tile its picture and flight, and prepares the fade.
+void MagicInitEscape(void) {
     s32 y;
     s32 x;
     s32 idx;
@@ -24,9 +21,10 @@ void MagicEscapeInit(void) {
     }
 
     for (y = 0, idx = 0; y < 21; y++) {
-        vy = y * 2 - 32;
         for (x = 0; x < 40; x++) {
-            vx = x * 2 - 42;
+            // The tiles fly away from the middle of the screen.
+            vx = (x - 20) * 2 - 2;
+            vy = (y - 15) * 2 - 2;
             g_MagicEscapeTiles[idx].rot.vx = g_MagicEscapeTiles[idx].rot.vy = g_MagicEscapeTiles[idx].rot.vz = 0;
             g_MagicEscapeTiles[idx].rotVel.vx = (rand() & 0x3FF) - 512;
             g_MagicEscapeTiles[idx].rotVel.vy = (rand() & 0x3FF) - 512;

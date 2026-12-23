@@ -3,11 +3,16 @@
 #include "../../../src/retail/submar/sea.h"
 
 // Offset 0xc2fc, 1860 bytes in USA; this version has 1888. What is known:
-// - In the loops the original loads work->z0 and its neighbours with lh and the heights with one lhu. Here cc1 knows
-//   the value of "work" and turns "work + 4" into "work | 4", which is no address, so that it cannot join the load
-//   with the extension. Before the loops the original shows the same effect (the last test of x1). So its loops see a
-//   pointer of unknown value in the same register; no source for that was found.
-// - With such a pointer (tried with an asm that returns it) the loads agree.
+// - In the loops the original loads work->z0 and its neighbours with lh, here it is lhu with two shifts. The combine
+//   pass knows the bits of a pointer that is only set to 0x1F800000, and turns "work + 4" into "work | 4", which is
+//   no address, so that it cannot join the load with the extension. Offset 0 always gives lh.
+// - The original knows the pointer before the loops (the last test of x1 is lhu with a shift) and not in them, although
+//   it is in s0 all the time. A pointer that is unknown everywhere (set a second time to a value that cc1 cannot
+//   see) gives lh in the loops, but also in that test. A second variable for the loops moves the first one to a0.
+// - No scheduling crosses the place between "near" and "row = 1" in the original.
+// - No help: a second assignment of the same address before or in the loops, a copy of the pointer, an inline function,
+//   a loop around the loops, bit fields, unions, arrays, casts, s16 locals, FORCE_MEM, CC1=2.6.3, UNROLL.
+//   -fno-expensive-optimizations gives lh in the loops, but also in the test of x1; -O1 is far off.
 // - The variables of the original have several roles: v1 and a0 hold the heights, the colours and places on the
 //   screen; "i" is also the depth.
 

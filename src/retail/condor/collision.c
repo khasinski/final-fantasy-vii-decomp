@@ -7,6 +7,121 @@
 #define CONDOR_LEFT 4
 #define CONDOR_RIGHT 8
 
+// Each of these gives 0 when the other unit stands right in that way, and else the way.
+static inline s16 CondorBlockUp(s16 x, s16 y, s16 otherX, s16 otherY, s32 width, s32 height) {
+    if (y > otherY && otherY == y - height) {
+        if (x >= otherX) {
+            if (x - width < otherX) {
+                return 0;
+            }
+        } else {
+            if (otherX - width < x) {
+                return 0;
+            }
+        }
+    }
+    return CONDOR_UP;
+}
+
+static inline s16 CondorBlockDown(s16 x, s16 y, s16 otherX, s16 otherY, s32 width, s32 otherHeight) {
+    if (y < otherY && y == otherY - otherHeight) {
+        if (x >= otherX) {
+            if (x - width < otherX) {
+                return 0;
+            }
+        } else {
+            if (otherX - width < x) {
+                return 0;
+            }
+        }
+    }
+    return CONDOR_DOWN;
+}
+
+static inline s16 CondorBlockLeft(s16 x, s16 y, s16 otherX, s16 otherY, s32 width, s32 height, s32 otherHeight) {
+    if (x > otherX && otherX == x - width) {
+        if (y >= otherY) {
+            if (y - height < otherY) {
+                return 0;
+            }
+        } else {
+            if (otherY - otherHeight < y) {
+                return 0;
+            }
+        }
+    }
+    return CONDOR_LEFT;
+}
+
+static inline s16 CondorBlockRight(s16 x, s16 y, s16 otherX, s16 otherY, s32 width, s32 height, s32 otherHeight) {
+    if (x < otherX && x == otherX - width) {
+        if (y >= otherY) {
+            if (y - height < otherY) {
+                return 0;
+            }
+        } else {
+            if (otherY - otherHeight < y) {
+                return 0;
+            }
+        }
+    }
+    return CONDOR_RIGHT;
+}
+
+// The ways that stay open to a unit that goes in a direction and has another one beside it.
+s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir) {
+    s16 way;
+    s16 side;
+    s16 x;
+    s16 y;
+    s16 otherX;
+    s16 otherY;
+    s32 height;
+    s32 otherHeight;
+    s32 width;
+
+    way = dir & (CONDOR_UP | CONDOR_DOWN);
+    side = dir & (CONDOR_LEFT | CONDOR_RIGHT);
+    x = unit->pos.vx;
+    y = unit->pos.vy;
+    otherX = other->pos.vx;
+    otherY = other->pos.vy;
+    height = unit->height;
+    otherHeight = other->height;
+    width = (u32)(unit->width + other->width) / 2;
+    switch (dir) {
+    case CONDOR_UP:
+        way = CondorBlockUp(x, y, otherX, otherY, width, height);
+        break;
+    case CONDOR_DOWN:
+        way = CondorBlockDown(x, y, otherX, otherY, width, otherHeight);
+        break;
+    case CONDOR_LEFT:
+        way = CondorBlockLeft(x, y, otherX, otherY, width, height, otherHeight);
+        break;
+    case CONDOR_RIGHT:
+        way = CondorBlockRight(x, y, otherX, otherY, width, height, otherHeight);
+        break;
+    case CONDOR_UP | CONDOR_LEFT:
+        way = CondorBlockUp(x, y, otherX, otherY, width, height);
+        side = CondorBlockLeft(x, y, otherX, otherY, width, height, otherHeight);
+        break;
+    case CONDOR_UP | CONDOR_RIGHT:
+        way = CondorBlockUp(x, y, otherX, otherY, width, height);
+        side = CondorBlockRight(x, y, otherX, otherY, width, height, otherHeight);
+        break;
+    case CONDOR_DOWN | CONDOR_LEFT:
+        way = CondorBlockDown(x, y, otherX, otherY, width, otherHeight);
+        side = CondorBlockLeft(x, y, otherX, otherY, width, height, otherHeight);
+        break;
+    case CONDOR_DOWN | CONDOR_RIGHT:
+        way = CondorBlockDown(x, y, otherX, otherY, width, otherHeight);
+        side = CondorBlockRight(x, y, otherX, otherY, width, height, otherHeight);
+        break;
+    }
+    return way | side;
+}
+
 // Finds a way past the units that touch this one. The result is 0 when there is none, 1 when it
 // has moved a pixel aside, and 0x80 when nothing is in the way.
 s16 CondorResolveUnitCollision(CondorUnit* unit) {
@@ -49,7 +164,7 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
         return 0;
     }
     if (dir == open) {
-        goto stuck; // the original jumps back; a second return 0 gives other code
+        goto stuck; // the original jumps back to the first return, which a second return 0 does not give
     }
     i = 1;
     switch (open) {

@@ -65,7 +65,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
 }
 
 void CondorUpdateUnitMove(CondorUnit* unit) {
-    if ((u16)unit->vel.vx | (u16)unit->vel.vy) {
+    if (unit->vel.vx | unit->vel.vy) {
         CondorApplyVelocity(unit);
         CondorStepUnitMove(unit);
     }

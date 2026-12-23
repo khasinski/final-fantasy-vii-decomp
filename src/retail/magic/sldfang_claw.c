@@ -30,6 +30,7 @@ void MagicDrawClaw(void) {
             points[trail->write].vx = (work->newest.vx + work->oldest.vx) >> 1;
             points[trail->write].vy = CLAW_HEIGHT;
             points[trail->write].vz = (work->newest.vz + work->oldest.vz) >> 1;
+            MagicTrailPush(trail, &points[trail->write]);
         } else {
             work->middle.vx = (work->newest.vx + work->oldest.vx) >> 1;
             work->middle.vy = CLAW_HEIGHT;
@@ -43,13 +44,10 @@ void MagicDrawClaw(void) {
             points[trail->write].vx = (work->middle.vx + work->newest.vx) >> 1;
             points[trail->write].vy = CLAW_HEIGHT;
             points[trail->write].vz = (work->middle.vz + work->newest.vz) >> 1;
-        }
-        MagicTrailPush(trail, &points[trail->write]);
-        // Only with a block of its own here do points and index get the registers of the original.
-        do {
-            points[trail->write] = work->newest;
             MagicTrailPush(trail, &points[trail->write]);
-        } while (0);
+        }
+        points[trail->write] = work->newest;
+        MagicTrailPush(trail, &points[trail->write]);
     }
     angle = effect->angle + effect->frame * g_MagicSlashLooks[0].turn;
     twist = g_MagicSlashLooks[0].step;
@@ -150,6 +148,7 @@ void MagicDrawShortClaw(void) {
             points[trail->write].vx = (work->newest.vx + work->oldest.vx) >> 1;
             points[trail->write].vy = CLAW_HEIGHT;
             points[trail->write].vz = (work->newest.vz + work->oldest.vz) >> 1;
+            MagicTrailPush(trail, &points[trail->write]);
         } else {
             work->middle.vx = (work->newest.vx + work->oldest.vx) >> 1;
             work->middle.vy = CLAW_HEIGHT;
@@ -163,8 +162,8 @@ void MagicDrawShortClaw(void) {
             points[trail->write].vx = (work->middle.vx + work->newest.vx) >> 1;
             points[trail->write].vy = CLAW_HEIGHT;
             points[trail->write].vz = (work->middle.vz + work->newest.vz) >> 1;
+            MagicTrailPush(trail, &points[trail->write]);
         }
-        MagicTrailPush(trail, &points[trail->write]);
         points[trail->write] = work->newest;
         MagicTrailPush(trail, &points[trail->write]);
     }
