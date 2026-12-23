@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
-// SubDrawColumns (USA 0x1f9c, 3808 bytes) agrees except for one delay slot, but only with gte_lh of loads.h, a plain
-// load in inline assembly that is not accepted in src. 2 lines differ and 4 bytes are too many (3812): at the start
-// of the second loop (0x26b0) the target has "sll a0,t8,6" (z * 64) in the slot, and we have the "move v0,t7" of the
-// return.
+// NONMATCHING: SubDrawColumns, 3808 bytes, open in all 8 versions: 0x1f9c in USA and JP_INT, 0x1fb0 in the five PAL
+// versions, 0x1f74 in JP. In each of them 2 instructions differ and 4 bytes are too many (3812), and that only with
+// gte_lh of loads.h, a plain load in inline assembly that is not accepted in src. At the start of the second loop (USA
+// 0x26b0) the target has "sll a0,t8,6" (z * 64) in the slot, and we have the "move v0,t7" of the return.
 // - Reason (reorg.c of GCC 2.7.2): the slot is first filled from the place the branch goes to, and only the first
 //   instruction there counts. The target needs one that reorg does not take, an asm or a store, but none is in the
 //   code. Tried: a store to a global after the loop, which gives the slot of the target (and the store). The guess of
@@ -14,7 +14,8 @@
 //   and lhu with shifts at 0xB0, 0xB2, 0xB4 of the same register in the same block; no C is known that gives both.
 //   Plain C gives both only with a base that is not known (a parameter) and volatile on the fields read with lhu. Here
 //   the base has one set, the constant (a second set to it changes nothing), and volatile on lightPos and the limits of
-//   the loops breaks other parts: 31 lines with gte_lh. With plain loads in place of gte_lh: 70 lines, 3868 bytes.
+//   the loops breaks other parts: 31 lines with gte_lh, 3836 bytes. With plain loads in place of gte_lh: 109 lines (61
+//   without the registers), 3868 bytes.
 // What decided the rest, perhaps of use elsewhere:
 // - FORCE_ADDR, and loads of the GTE at an offset of the scratchpad ("i") in place of an address ("m").
 // - gte_ldv1_2: two statements that both compute the address, so that cc1 moves it out of the loops.
@@ -66,21 +67,21 @@
     gte_ctc2_r(g, 14);                                                                             \
     gte_ctc2_r(b, 15)
 
-// The scratchpad while the columns are drawn.
+// The scratchpad while the columns are drawn. This function does not use the fields named pad.
 typedef struct {
     /* 0x000 */ SVECTOR v[4];
-    /* 0x020 */ u8 unk20[0x20];
+    /* 0x020 */ u8 pad20[0x20];
     /* 0x040 */ s32 top[2]; // the places of the upper edge on the screen, and their depths
     /* 0x048 */ s32 bottom[2];
-    /* 0x050 */ u8 unk50[0x10];
+    /* 0x050 */ u8 pad50[0x10];
     /* 0x060 */ s32 topZ[2];
-    /* 0x068 */ u8 unk68[0x18];
+    /* 0x068 */ u8 pad68[0x18];
     /* 0x080 */ s32 clip;
-    /* 0x084 */ s32 unk84;
+    /* 0x084 */ s32 pad84;
     /* 0x088 */ s32 otz;
     /* 0x08C */ u32 code;
     /* 0x090 */ s32 normal[2]; // an SVECTOR
-    /* 0x098 */ u8 unk98[0x14];
+    /* 0x098 */ u8 pad98[0x14];
     /* 0x0AC */ s16 x;
     /* 0x0AE */ s16 z;
     /* 0x0B0 */ SVECTOR lightPos;
@@ -94,27 +95,27 @@ typedef struct {
     /* 0x0D2 */ u16 rightY;
     /* 0x0D4 */ u16 upY;
     /* 0x0D6 */ u16 wallEnd;
-    /* 0x0D8 */ s32 unkD8;
+    /* 0x0D8 */ s32 padD8;
     /* 0x0DC */ u_long* ot;
-    /* 0x0E0 */ s32 unkE0;
+    /* 0x0E0 */ s32 padE0;
     /* 0x0E4 */ s16 xMax;
     /* 0x0E6 */ s16 xMin;
     /* 0x0E8 */ s16 zMax;
     /* 0x0EA */ s16 zMin;
-    /* 0x0EC */ u8 unkEC[8];
+    /* 0x0EC */ u8 padEC[8];
     /* 0x0F4 */ s32 dist;
-    /* 0x0F8 */ s32 unkF8;
+    /* 0x0F8 */ s32 padF8;
     /* 0x0FC */ u32 side;
     /* 0x100 */ s32 found;
     /* 0x104 */ u32 colors[17];
-} FloorWork;
+} ColumnWork;
 
 #define WORD(value) (*(s32*)&(value))
 
 // Draws the columns that rise from the sea floor around the player: their tops, and the walls down to lower
 // neighbours. The searchlight of the player gives every polygon its colour.
 POLY_F4* SubDrawColumns(void) {
-    FloorWork* w;
+    ColumnWork* w;
     s32 x;
     s32 z;
     POLY_F4* poly;
@@ -125,8 +126,8 @@ POLY_F4* SubDrawColumns(void) {
     s16 z0;
     s16 z1;
 
-    w = (FloorWork*)0x1F800000;
-    w->code = 0x2A000000;
+    w = (ColumnWork*)0x1F800000;
+    w->code = 0x2A000000; // POLY_F4, half transparent
     w->ot = g_SubOt[g_SubBuffer];
     poly = (POLY_F4*)g_SubColumnPrims[g_SubBuffer];
     WORD(w->lightPos.vz) = WORD(g_SubLight.pos.vz);
@@ -142,28 +143,28 @@ POLY_F4* SubDrawColumns(void) {
     w->normal[0] = 0x10000000;
     w->normal[1] = 0;
 
-    cz = (2048 - g_SubPlayer.viewPos.vz) / 64;
-    cx = (g_SubPlayer.viewPos.vx + 2048) / 64;
-    if ((w->zMax = cz + g_SubWindowZ[1]) >= 64) {
-        w->zMax = 63;
+    cz = (SUB_SEA_HALF - g_SubPlayer.viewPos.vz) / SUB_CELL_SIZE;
+    cx = (g_SubPlayer.viewPos.vx + SUB_SEA_HALF) / SUB_CELL_SIZE;
+    if ((w->zMax = cz + g_SubWindowZ[1]) >= SUB_MAP_SIDE) {
+        w->zMax = SUB_MAP_SIDE - 1;
     }
     if (w->zMax < 0) {
         w->zMax = 0;
     }
-    if ((w->zMin = cz + g_SubWindowZ[0]) >= 64) {
-        w->zMin = 63;
+    if ((w->zMin = cz + g_SubWindowZ[0]) >= SUB_MAP_SIDE) {
+        w->zMin = SUB_MAP_SIDE - 1;
     }
     if (w->zMin < 0) {
         w->zMin = 0;
     }
-    if ((w->xMax = cx + g_SubWindowX[1]) >= 64) {
-        w->xMax = 63;
+    if ((w->xMax = cx + g_SubWindowX[1]) >= SUB_MAP_SIDE) {
+        w->xMax = SUB_MAP_SIDE - 1;
     }
     if (w->xMax < 0) {
         w->xMax = 0;
     }
-    if ((w->xMin = cx + g_SubWindowX[0]) >= 64) {
-        w->xMin = 63;
+    if ((w->xMin = cx + g_SubWindowX[0]) >= SUB_MAP_SIDE) {
+        w->xMin = SUB_MAP_SIDE - 1;
     }
     if (w->xMin < 0) {
         w->xMin = 0;
@@ -178,14 +179,14 @@ POLY_F4* SubDrawColumns(void) {
         gte_ldbkdir_3(r, g, b);
     }
     for (z = w->zMax; z >= w->zMin; z--) {
-        z0 = 2048 - z * 64;
-        z1 = z0 - 64;
+        z0 = SUB_SEA_HALF - z * SUB_CELL_SIZE;
+        z1 = z0 - SUB_CELL_SIZE;
         w->v[0].vz = z0;
         w->v[1].vz = z0;
         w->v[2].vz = z1;
         w->v[3].vz = z1;
         for (x = w->xMax; x >= w->xMin; x--) {
-            cell = &g_SubMapCells[z * 64 + x];
+            cell = &g_SubMapCells[z * SUB_MAP_SIDE + x];
             w->topY = cell->topY;
             if (w->topY != cell->floorY) {
                 s32 dx;
@@ -212,8 +213,8 @@ POLY_F4* SubDrawColumns(void) {
                 depth = cell->mineY;
                 color = w->code | w->colors[depth / 64];
                 gte_mtc2(color, 6);
-                x0 = x * 64 - 2048;
-                x1 = x * 64 - 1984;
+                x0 = x * SUB_CELL_SIZE - SUB_SEA_HALF;
+                x1 = x * SUB_CELL_SIZE - (SUB_SEA_HALF - SUB_CELL_SIZE);
                 w->v[0].vx = x0;
                 w->v[2].vx = x0;
                 w->v[1].vx = x1;
@@ -316,7 +317,7 @@ POLY_F4* SubDrawColumns(void) {
                     u_long* entry;
 
                     entry = &w->ot[w->otz];
-                    poly->tag = SUB_ADDR(*entry) | 0x5000000;
+                    poly->tag = SUB_ADDR(*entry) | SUB_LENGTH(POLY_F4);
                     *entry = SUB_ADDR(poly);
                     poly++;
                 }
@@ -326,12 +327,12 @@ POLY_F4* SubDrawColumns(void) {
     }
 
     for (z = w->zMax; z >= w->zMin; z--) {
-        w->z = 2048 - z * 64;
+        w->z = SUB_SEA_HALF - z * SUB_CELL_SIZE;
         for (x = w->xMax; x >= w->xMin; x--) {
             s32 zero = 0;
             u16 edge;
 
-            cell = &g_SubMapCells[z * 64 + x];
+            cell = &g_SubMapCells[z * SUB_MAP_SIDE + x];
             WORD(w->topY) = WORD(cell->topY);
             WORD(w->leftY) = WORD(cell->leftY);
             WORD(w->upY) = WORD(cell->upY);
@@ -346,7 +347,7 @@ POLY_F4* SubDrawColumns(void) {
                 gte_mtc2(depth, 6);
             }
             gte_ldbkdir(zero, zero, zero);
-            w->x = x * 64 - 2048;
+            w->x = x * SUB_CELL_SIZE - SUB_SEA_HALF;
             w->side = 0;
             do {
                 u32 y;
@@ -367,8 +368,8 @@ POLY_F4* SubDrawColumns(void) {
                             w->normal[1] = 0x1000;
                             w->found = 1;
                             x0 = w->x;
-                            x1 = x0 + 64;
-                            z1 = w->z - 64;
+                            x1 = x0 + SUB_CELL_SIZE;
+                            z1 = w->z - SUB_CELL_SIZE;
                             w->v[0].vx = x0;
                             w->v[2].vx = x0;
                             w->v[1].vx = x1;
@@ -393,7 +394,7 @@ POLY_F4* SubDrawColumns(void) {
                             w->found = 1;
                             x0 = w->x;
                             z0 = w->z;
-                            x1 = x0 + 64;
+                            x1 = x0 + SUB_CELL_SIZE;
                             w->v[1].vx = x0;
                             w->v[3].vx = x0;
                             w->v[0].vx = x1;
@@ -418,7 +419,7 @@ POLY_F4* SubDrawColumns(void) {
                             w->found = 1;
                             z0 = w->z;
                             x0 = w->x;
-                            z1 = z0 - 64;
+                            z1 = z0 - SUB_CELL_SIZE;
                             w->v[0].vx = x0;
                             w->v[1].vx = x0;
                             w->v[2].vx = x0;
@@ -441,9 +442,9 @@ POLY_F4* SubDrawColumns(void) {
                             w->normal[0] = 0xF000;
                             w->normal[1] = 0;
                             w->found = 1;
-                            x1 = w->x + 64;
+                            x1 = w->x + SUB_CELL_SIZE;
                             z0 = w->z;
-                            z1 = z0 - 64;
+                            z1 = z0 - SUB_CELL_SIZE;
                             w->v[0].vx = x1;
                             w->v[1].vx = x1;
                             w->v[2].vx = x1;
@@ -619,7 +620,7 @@ POLY_F4* SubDrawColumns(void) {
                         u_long* entry;
 
                         entry = &w->ot[w->otz];
-                        poly->tag = SUB_ADDR(*entry) | 0x5000000;
+                        poly->tag = SUB_ADDR(*entry) | SUB_LENGTH(POLY_F4);
                         *entry = SUB_ADDR(poly);
                         poly++;
                     }

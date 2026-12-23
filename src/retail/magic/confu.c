@@ -403,7 +403,7 @@ void MagicDrawOrbitStar(void) {
 void MagicDrawFallingStar(void) {
     MagicStarEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR offset; // unused: left over, MagicDrawOrbitStar moves its star away from the middle by it
     MATRIX view;
     VECTOR scale;
     u8 level;

@@ -48,7 +48,8 @@ void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fad
 
 // Shines below the caster and sends out rays in random directions.
 void MagicDrawBurst(void) {
-    MATRIX unused[2]; // the original reserves this space
+    MATRIX local; // unused, like `view`: left over, MagicDrawBushinBeam in bushin2_rings.c has them for its model
+    MATRIX view;
     SVECTOR pos;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* ray;

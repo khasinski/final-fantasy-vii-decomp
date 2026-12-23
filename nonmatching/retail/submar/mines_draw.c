@@ -36,8 +36,9 @@ extern u32 g_SubMineFaces[MINE_FACES];
 extern u32 g_SubMineColors[MINE_FACES];
 extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 
-// NONMATCHING: only registers differ (19 lines, same size, the same in JP at 0xad44): the original leaves $12 free in
-// the loop over the mines, and the place of a mine and the map go one register higher.
+// NONMATCHING: SubDrawMines, 1396 bytes, open in all 8 versions: 0xb518 in USA and JP_INT, 0xb52c in the five PAL
+// versions, 0xad44 in JP. In each of them 19 instructions differ, only in their registers: the original leaves $12 free
+// in the loop over the mines, and the place of a mine and the map go one register higher.
 // Ruled out:
 // - The macros of inline_o.h: they change $12 to $15, and the original keeps the place of the mine in $13 to $15
 //   over gte_rtpt. SubDrawModel keeps a value in $12 over the asm for mtc2, mfc2, the flags, nclip and avsz3, so
@@ -65,7 +66,7 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 // - possible, but no other function needs it: gte_sqr0, gte_readmac, gte_waitzeros, gte_ldir;
 // - possible, and used only here: gte_ldlight, gte_stsxy3_f3, gte_dpcl_b.
 // So seven macros are left, or a second form of one of the others, and the code of the module cannot tell which one it
-// was. With gte_sqr0 or gte_dpcl_b, JP and PAL match too.
+// was. With gte_sqr0, gte_dpcl_b or gte_ldlight, JP and PAL match too.
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;
@@ -93,7 +94,7 @@ void SubDrawMines(void) {
         g_SubSonarDist = dist;
         work->waveDist = dist;
     }
-    work->code = 0x22000000;
+    work->code = 0x22000000; // POLY_F3, half transparent
     {
         u32* from = (u32*)g_SubMineCorners;
         u32* to = (u32*)work->corners;
@@ -166,7 +167,8 @@ void SubDrawMines(void) {
             g_SubMapCells[work->mine->pad].flags |= SUB_CELL_SONAR;
             dist = work->dist;
             range = work->range;
-            work->light = ((range - dist) << 12) / range * (work->waveWidth - (work->waveDist - dist)) / work->waveWidth;
+            work->light = ((range - dist) << 12) / range *
+                          (work->waveWidth - (work->waveDist - dist)) / work->waveWidth;
         }
 
         for (work->face = 0; work->face < MINE_FACES; work->face++) {
@@ -218,7 +220,7 @@ void SubDrawMines(void) {
                 if (depth < SUB_OT_LENGTH) {
                     u_long* entry = &work->ot[depth];
 
-                    prim[0] = SUB_ADDR(*entry) | 0x04000000;
+                    prim[0] = SUB_ADDR(*entry) | SUB_LENGTH(POLY_F3);
                     *entry = SUB_ADDR(prim);
                     prim += 5;
                     __asm__ volatile("swc2 $22,%0" : "=m"(prim[-4]));

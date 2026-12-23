@@ -32,7 +32,7 @@ void MagicDrawFist(void) {
     MATRIX direction;
     MATRIX world;
     MATRIX view;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR forward; // unused: left over, MagicDrawSpike in quake_crack.c gets `direction` from it
     VECTOR scale = {0x1000, 0x1000, 0x1000};
     MagicFistEffect* effect = CURRENT_EFFECT;
 
