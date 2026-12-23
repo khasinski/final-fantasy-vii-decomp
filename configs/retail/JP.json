@@ -16773,6 +16773,35 @@
           "g_MagicPages": "0x801b7d2c",
           "g_MagicPrimBuffer": "0x801cfd2c"
         }
+      },
+      "lv4jibak": {
+        "size": 1220,
+        "addresses": {
+          ".rodata": "0x801b0000",
+          ".text": "0x801b04a8",
+          "MagicDrawArc": "0x801b0cf4",
+          "MagicDrawArcSpikes": "0x801b096c",
+          "g_MagicArcs": "0x801cfd40",
+          "g_MagicPrimBuffer": "0x801cfd2c",
+          "g_MagicSpark": "0x801b7d20"
+        }
+      },
+      "lv4jibak_arc": {
+        "size": 3088,
+        "addresses": {
+          ".text": "0x801b0cf4",
+          "MagicGetRotationAxis": "0x801b0090",
+          "MagicRotateAboutAxis": "0x801b016c",
+          "MagicSelectPage": "0x801b001c",
+          "MagicUpdateArc": "0x801b0574",
+          "g_MagicArcCount": "0x801cfd3c",
+          "g_MagicArcs": "0x801cfd40",
+          "g_MagicCasterPos": "0x801cfd34",
+          "g_MagicForward": "0x801b7d00",
+          "g_MagicPageTask": "0x801cfd30",
+          "g_MagicPrimBuffer": "0x801cfd2c",
+          "g_MagicTexture": "0x801b1904"
+        }
       }
     },
     "magic_m_break": {

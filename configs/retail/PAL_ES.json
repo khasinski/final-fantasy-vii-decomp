@@ -14808,6 +14808,47 @@
           "g_MagicPages": "0x801c7a00",
           "g_MagicPrimBuffer": "0x801dfa00"
         }
+      },
+      "beam_start": {
+        "size": 84,
+        "addresses": {
+          ".text": "0x801b0054",
+          "MagicStart": "0x801b1564",
+          "g_MagicOrange": "0x801dfa34"
+        }
+      },
+      "geometry_272": {
+        "size": 1048,
+        "addresses": {
+          ".text": "0x801b00a8"
+        }
+      },
+      "beam": {
+        "size": 4464,
+        "addresses": {
+          ".text": "0x801b04c0",
+          "MagicGetRotationAxis": "0x801b00a8",
+          "MagicRotateAboutAxis": "0x801b0184",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicBeamOrange": "0x801c63e4",
+          "g_MagicBeamWhite": "0x801c5978",
+          "g_MagicCaster": "0x801dfa10",
+          "g_MagicCasterPos": "0x801dfa1c",
+          "g_MagicDirection": "0x801dfa24",
+          "g_MagicFirstTarget": "0x801dfa0c",
+          "g_MagicFlash": "0x801c79f4",
+          "g_MagicForward": "0x801c79d8",
+          "g_MagicGlowOrange": "0x801c740c",
+          "g_MagicGlowWhite": "0x801c6e50",
+          "g_MagicOrange": "0x801dfa34",
+          "g_MagicPageTask": "0x801dfa04",
+          "g_MagicPrimBuffer": "0x801dfa00",
+          "g_MagicSpark": "0x801c79e8",
+          "g_MagicTargetPos": "0x801dfa14",
+          "g_MagicTargets": "0x801dfa08",
+          "g_MagicTexture": "0x801b1630",
+          "g_MagicUp": "0x801c79c8"
+        }
       }
     },
     "magic_beast": {
@@ -20305,6 +20346,35 @@
           "g_MagicPages": "0x801b7d2c",
           "g_MagicPrimBuffer": "0x801cfd2c"
         }
+      },
+      "lv4jibak": {
+        "size": 1220,
+        "addresses": {
+          ".rodata": "0x801b0000",
+          ".text": "0x801b04a8",
+          "MagicDrawArc": "0x801b0cf4",
+          "MagicDrawArcSpikes": "0x801b096c",
+          "g_MagicArcs": "0x801cfd40",
+          "g_MagicPrimBuffer": "0x801cfd2c",
+          "g_MagicSpark": "0x801b7d20"
+        }
+      },
+      "lv4jibak_arc": {
+        "size": 3088,
+        "addresses": {
+          ".text": "0x801b0cf4",
+          "MagicGetRotationAxis": "0x801b0090",
+          "MagicRotateAboutAxis": "0x801b016c",
+          "MagicSelectPage": "0x801b001c",
+          "MagicUpdateArc": "0x801b0574",
+          "g_MagicArcCount": "0x801cfd3c",
+          "g_MagicArcs": "0x801cfd40",
+          "g_MagicCasterPos": "0x801cfd34",
+          "g_MagicForward": "0x801b7d00",
+          "g_MagicPageTask": "0x801cfd30",
+          "g_MagicPrimBuffer": "0x801cfd2c",
+          "g_MagicTexture": "0x801b1904"
+        }
       }
     },
     "magic_m_break": {
@@ -24417,6 +24487,12 @@
           "g_MagicPageTask": "0x801eb6b4",
           "g_MagicPages": "0x801d36b0",
           "g_MagicPrimBuffer": "0x801eb6b0"
+        }
+      },
+      "geometry_272": {
+        "size": 1048,
+        "addresses": {
+          ".text": "0x801b0074"
         }
       }
     },

@@ -60,11 +60,13 @@ s16 MagicVerticalDistance(SVECTOR* point, SVECTOR* origin, VECTOR* normal) {
     VECTOR up;
     s32 start;
     s32 end;
+    s32 slope;
 
     up.vx = 0;
     up.vy = -FIXED_ONE;
     up.vz = 0;
     start = point->vx * normal->vx + point->vy * normal->vy + point->vz * normal->vz;
     end = origin->vx * normal->vx + origin->vy * normal->vy + origin->vz * normal->vz;
-    return (end - start) / ((normal->vx * up.vx + normal->vy * up.vy + normal->vz * up.vz) >> 12);
+    slope = (normal->vx * up.vx + normal->vy * up.vy + normal->vz * up.vz) >> 12;
+    return (end - start) / slope;
 }

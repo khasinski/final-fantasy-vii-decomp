@@ -10,7 +10,7 @@ atomic endpoints flip
 awa dispatch endpoints_8 flip impact_1000
 ayasii dispatch select
 bacume dispatch endpoints_8 flip
-beam select
+beam select beam_start geometry_272 beam
 beast select dispatch_null beast
 beat dispatch_data flip_large
 beata dispatch select
@@ -150,7 +150,7 @@ laser dispatch flip_large launch_1
 laser2 dispatch flip impact
 lgirl select
 lunatic card dispatch_data select
-lv4jibak dispatch geometry select
+lv4jibak dispatch geometry select lv4jibak lv4jibak_arc
 m_break dispatch_data flip_large launch_0 pair
 magend dispatch flip_8000 launch
 magikal dispatch select
@@ -262,7 +262,7 @@ vahamut2 camera dispatch_data duration ease model_prims script shake_depth sprit
 veget flip_large launch_0
 w_wind flip_large
 wall dispatch flip_large
-wep3 dispatch select
+wep3 dispatch select geometry_272
 wep4 dispatch select
 whirl dispatch launch_90 tornado_funnel
 wlaser dispatch flip sequence_geki

@@ -23,7 +23,6 @@ void MagicTrailPush(MagicTrail* trail, SVECTOR* point) {
     if (count >= length) {
         count = length;
     }
-    trail->write = write;
     if (write == read) {
         read++;
         count--;
@@ -31,6 +30,7 @@ void MagicTrailPush(MagicTrail* trail, SVECTOR* point) {
             read = 0;
         }
     }
+    trail->write = write;
     trail->read = read;
     trail->count = count;
     trail->length = length;

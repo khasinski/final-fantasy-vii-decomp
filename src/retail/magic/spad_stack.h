@@ -8,15 +8,15 @@
 #define SetSpadStack(address)                                                                                          \
     {                                                                                                                  \
         __asm__ volatile("move $8,%0" : : "r"(address) : "$8", "memory");                                              \
-        __asm__ volatile("sw $29,0($8)");                                                                              \
+        __asm__ volatile("sw $sp,0($8)");                                                                              \
         __asm__ volatile("addiu $8,$8,-4");                                                                            \
-        __asm__ volatile("move $29,$8");                                                                               \
+        __asm__ volatile("move $sp,$8");                                                                               \
     }
 
 #define ResetSpadStack()                                                                                               \
     {                                                                                                                  \
-        __asm__ volatile("addiu $29,$29,4");                                                                           \
-        __asm__ volatile("lw $29,0($29)");                                                                             \
+        __asm__ volatile("addiu $sp,$sp,4");                                                                           \
+        __asm__ volatile("lw $sp,0($sp)");                                                                             \
     }
 
 #endif
