@@ -3291,22 +3291,6 @@
         "g_SnowTriggerPending": "0x800ffc20"
       }
     },
-    "src/retail/snobo/next_course.c": {
-      "size": 384,
-      "addresses": {
-        ".text": "0x800a41dc",
-        "ApplyMatrixSV": "0x8003b2cc",
-        "SnowFindSurfacePoly": "0x800a39cc",
-        "g_SnowCourseId": "0x801028e0",
-        "g_SnowCourseState": "0x801028ec",
-        "g_SnowCourses": "0x800d37d4",
-        "g_SnowPolyIdx": "0x801027c8",
-        "g_SnowSegment": "0x801027c4",
-        "g_SnowSinCos": "0x8004bc98",
-        "g_SnowTrackCourse": "0x801028d4",
-        "g_SnowTrackTiles": "0x800c000c"
-      }
-    },
     "src/retail/snobo/pad.c": {
       "size": 164,
       "addresses": {
@@ -3729,15 +3713,6 @@
         "g_SnoboSinCosTable": "0x8004bc98"
       }
     },
-    "src/retail/snobo/seg_transform.c": {
-      "size": 256,
-      "addresses": {
-        ".text": "0x800a38cc",
-        "ApplyMatrixSV": "0x8003b2cc",
-        "g_SnowSinCos": "0x8004bc98",
-        "g_SnowTrackTiles": "0x800c000c"
-      }
-    },
     "src/retail/snobo/seg_verts.c": {
       "size": 440,
       "addresses": {
@@ -4150,22 +4125,6 @@
         "g_SnowCourse": "0x80106af8",
         "g_SnowSegment": "0x801069cc",
         "g_SnowTriggerPending": "0x80103e48"
-      }
-    },
-    "src/retail/snobo2/next_course.c": {
-      "size": 384,
-      "addresses": {
-        ".text": "0x800a53a0",
-        "ApplyMatrixSV": "0x8003b2cc",
-        "SnowFindSurfacePoly": "0x800a4b78",
-        "g_SnowCourseId": "0x80106b04",
-        "g_SnowCourseState": "0x80106b4c",
-        "g_SnowCourses": "0x800c824c",
-        "g_SnowPolyIdx": "0x801069d0",
-        "g_SnowSegment": "0x801069cc",
-        "g_SnowSinCos": "0x8004bc98",
-        "g_SnowTrackCourse": "0x80106af8",
-        "g_SnowTrackTiles": "0x800b85d8"
       }
     },
     "src/retail/snobo2/pad.c": {
@@ -4679,15 +4638,6 @@
         ".text": "0x800a370c",
         "g_SnoboSegTemplates": "0x800b85d8",
         "g_SnoboSinCosTable": "0x8004bc98"
-      }
-    },
-    "src/retail/snobo2/seg_transform.c": {
-      "size": 256,
-      "addresses": {
-        ".text": "0x800a4a78",
-        "ApplyMatrixSV": "0x8003b2cc",
-        "g_SnowSinCos": "0x8004bc98",
-        "g_SnowTrackTiles": "0x800b85d8"
       }
     },
     "src/retail/snobo2/seg_verts.c": {
@@ -7656,6 +7606,246 @@
         "SnowPropMoogleAnim": "0x800abe74"
       }
     },
+    "src/retail/snobo/camera_follow.c": {
+      "size": 1108,
+      "addresses": {
+        ".text": "0x800a50b4",
+        "ApplyMatrixSV": "0x8003b2cc",
+        "RotMatrix": "0x8003bf8c",
+        "SetGeomOffset": "0x8003b6bc",
+        "SetGeomScreen": "0x8003b6dc",
+        "SetRotMatrix": "0x8003b48c",
+        "SetTransMatrix": "0x8003b51c",
+        "SnowStepAngle": "0x800a8b20",
+        "g_SnoboTrackYaw": "0x801027bc",
+        "g_SnowButtons": "0x801027ac",
+        "g_SnowCamMat": "0x801027f4",
+        "g_SnowCamPos": "0x8010284c",
+        "g_SnowCamPreset": "0x800bfe90",
+        "g_SnowCamRig": "0x800ffaf4",
+        "g_SnowCameraTurns": "0x800bff8c",
+        "g_SnowCourse": "0x801028d4",
+        "g_SnowRider": "0x800db1d4",
+        "g_SnowSegment": "0x801027c4",
+        "g_SnowTiles": "0x800c000c",
+        "ratan2": "0x8003cc1c"
+      }
+    },
+    "src/retail/snobo/draw_tile.c": {
+      "size": 1696,
+      "addresses": {
+        ".text": "0x800a2934",
+        "g_SnowMapColors": "0x800bfee4"
+      }
+    },
+    "src/retail/snobo/subdivide_row.c": {
+      "size": 348,
+      "addresses": {
+        ".text": "0x800a318c"
+      }
+    },
+    "src/retail/snobo/draw_tile_models.c": {
+      "size": 828,
+      "addresses": {
+        ".text": "0x800a32e8",
+        "g_SnoboTmdQueue": "0x80101194",
+        "g_SnoboTmdQueueCount": "0x80102954",
+        "g_SnoboVisibleProps": "0x800ff784",
+        "g_SnowCourses": "0x800d37d4",
+        "g_SnowFencePosts": "0x800bff1c"
+      }
+    },
+    "src/retail/snobo/track.c": {
+      "size": 4196,
+      "addresses": {
+        ".text": "0x800a36c4",
+        "ApplyMatrixLV": "0x8003ab84",
+        "ApplyMatrixSV": "0x8003b2cc",
+        "SnowHandleCollision": "0x800a8b68",
+        "g_SnoboTrackYaw": "0x801027bc",
+        "g_SnowCourse": "0x801028d4",
+        "g_SnowCourseId": "0x801028e0",
+        "g_SnowCourseState": "0x801028ec",
+        "g_SnowCourses": "0x800d37d4",
+        "g_SnowGoalReady": "0x800dd744",
+        "g_SnowLocalX": "0x801028e4",
+        "g_SnowLocalZ": "0x801028e8",
+        "g_SnowPolyIdx": "0x801027c8",
+        "g_SnowRider": "0x800db1d4",
+        "g_SnowSegment": "0x801027c4",
+        "g_SnowSinCos": "0x8004bc98",
+        "g_SnowTileZones": "0x800bff28",
+        "g_SnowTiles": "0x800c000c",
+        "g_SnowZoneHandlers": "0x800bff68",
+        "ratan2": "0x8003cc1c"
+      }
+    },
+    "src/retail/snobo/run.c": {
+      "size": 996,
+      "addresses": {
+        ".text": "0x800a0f1c",
+        "SetSp": "0x80042b10",
+        "SnowCalcSurfaceNormal": "0x800a4930",
+        "SnowDrawCourse": "0x800a212c",
+        "SnowDrawRider": "0x800a6d28",
+        "SnowFollowTrack": "0x800a36c4",
+        "SnowMoveRider": "0x800a88a8",
+        "SnowNormalToAngles": "0x800a48d4",
+        "SnowPlaneHeight": "0x800a4728",
+        "SnowSavePosition": "0x800a17a4",
+        "SnowUpdateCamLookAt": "0x800a5848",
+        "SnowUpdateCameraAngles": "0x800a18c4",
+        "SnowUpdateHud": "0x800a1978",
+        "SnowUpdateJump": "0x800a8a80",
+        "SnowUpdateReverbMode": "0x800a1a68",
+        "g_SnowCamPos": "0x8010284c",
+        "g_SnowCourse": "0x801028d4",
+        "g_SnowCourseFirstSec": "0x800bfe70",
+        "g_SnowCourseGoalSec": "0x800bfe80",
+        "g_SnowCourseId": "0x801028e0",
+        "g_SnowCourseLocations": "0x800bfec0",
+        "g_SnowCurSec": "0x8010281c",
+        "g_SnowGoalReady": "0x800dd744",
+        "g_SnowHudActive": "0x801028f4",
+        "g_SnowLocal": "0x801028e4",
+        "g_SnowPolyIdx": "0x801027c8",
+        "g_SnowRider": "0x800db1d4",
+        "g_SnowRiderView": "0x800dd734",
+        "g_SnowSavedLocation": "0x8009d456",
+        "g_SnowSavedPosition": "0x801028f8",
+        "g_SnowSavedSp": "0x8010285c",
+        "g_SnowSegment": "0x801027c4",
+        "g_SnowTiles": "0x800c000c"
+      }
+    },
+    "src/retail/snobo/load.c": {
+      "size": 348,
+      "addresses": {
+        ".text": "0x800a1514",
+        "DrawSync": "0x80043dd8",
+        "LoadImage": "0x80044000",
+        "OpenTIM": "0x80046cfc",
+        "ReadTIM": "0x80046d0c",
+        "SnowRelocateTmd": "0x800aae1c",
+        "SysCdromStartLoadLzs": "0x80033e74",
+        "SystemCdromReadChain": "0x80034b44",
+        "g_SnowModelFile": "0x800bfd84",
+        "g_SnowSoundFile": "0x800bfd74",
+        "g_SnowTextureFile": "0x800bfd7c",
+        "g_SnowTextureOffsets": "0x800bfec8"
+      }
+    },
+    "src/retail/snobo/start.c": {
+      "size": 1132,
+      "addresses": {
+        ".text": "0x800a1cc0",
+        "AkaoExec": "0x8002da7c",
+        "ApplyMatrixSV": "0x8003b2cc",
+        "SnowClearEffects": "0x800bc58c",
+        "SnowClearSlots": "0x800aa66c",
+        "SnowFindSurfacePoly": "0x800a39cc",
+        "SnowResetEvents": "0x800bc4ec",
+        "g_AkaoCmd": "0x8009a000",
+        "g_SnowAmbienceOffset": "0x800bfeb4",
+        "g_SnowBalloonCount": "0x801027c0",
+        "g_SnowBgmOffset": "0x800bfeb0",
+        "g_SnowCamPos": "0x8010284c",
+        "g_SnowCamPreset": "0x800bfe90",
+        "g_SnowCamRig": "0x800ffaf4",
+        "g_SnowCourse": "0x801028d4",
+        "g_SnowCourseId": "0x801028e0",
+        "g_SnowCourses": "0x800d37d4",
+        "g_SnowCrashCount": "0x801027cc",
+        "g_SnowDefaultCamPreset": "0x800bfea0",
+        "g_SnowGoalReady": "0x800dd744",
+        "g_SnowPaused": "0x801027f0",
+        "g_SnowPolyIdx": "0x801027c8",
+        "g_SnowReverbFlag": "0x800dd73c",
+        "g_SnowRider": "0x800db1d4",
+        "g_SnowRunTime": "0x801028d8",
+        "g_SnowScoreFlagA": "0x80102814",
+        "g_SnowScoreFlagB": "0x801028f0",
+        "g_SnowSegment": "0x801027c4",
+        "g_SnowShowBalloons": "0x80102848",
+        "g_SnowSinCos": "0x8004bc98",
+        "g_SnowSpeedDisplay": "0x80102910",
+        "g_SnowTiles": "0x800c000c",
+        "g_SnowTimerRunning": "0x801027a4"
+      }
+    },
+    "src/retail/snobo2/camera_follow.c": {
+      "size": 1108,
+      "addresses": {
+        ".text": "0x800a627c",
+        "ApplyMatrixSV": "0x8003b2cc",
+        "RotMatrix": "0x8003bf8c",
+        "SetGeomOffset": "0x8003b6bc",
+        "SetGeomScreen": "0x8003b6dc",
+        "SetRotMatrix": "0x8003b48c",
+        "SetTransMatrix": "0x8003b51c",
+        "SnowStepAngle": "0x800aa140",
+        "g_SnoboTrackYaw": "0x801053b4",
+        "g_SnowButtons": "0x801053a0",
+        "g_SnowCamMat": "0x801069fc",
+        "g_SnowCamPos": "0x80106a60",
+        "g_SnowCamPreset": "0x800b8384",
+        "g_SnowCamRig": "0x80103d04",
+        "g_SnowCameraTurns": "0x800b84f0",
+        "g_SnowCourse": "0x80106af8",
+        "g_SnowRider": "0x800dde64",
+        "g_SnowSegment": "0x801069cc",
+        "g_SnowTiles": "0x800b85d8",
+        "ratan2": "0x8003cc1c"
+      }
+    },
+    "src/retail/snobo2/draw_tile.c": {
+      "size": 1692,
+      "addresses": {
+        ".text": "0x800a3ae4",
+        "g_SnowMapColors": "0x800b8448"
+      }
+    },
+    "src/retail/snobo2/subdivide_row.c": {
+      "size": 348,
+      "addresses": {
+        ".text": "0x800a4338"
+      }
+    },
+    "src/retail/snobo2/draw_tile_models.c": {
+      "size": 828,
+      "addresses": {
+        ".text": "0x800a4494",
+        "g_SnoboTmdQueue": "0x801053b8",
+        "g_SnoboTmdQueueCount": "0x80105384",
+        "g_SnoboVisibleProps": "0x80103994",
+        "g_SnowCourses": "0x800c824c",
+        "g_SnowFencePosts": "0x800b8480"
+      }
+    },
+    "src/retail/snobo2/track.c": {
+      "size": 4224,
+      "addresses": {
+        ".text": "0x800a4870",
+        "ApplyMatrixLV": "0x8003ab84",
+        "ApplyMatrixSV": "0x8003b2cc",
+        "SnowHandleCollision": "0x800aa188",
+        "g_SnoboTrackYaw": "0x801053b4",
+        "g_SnowCourse": "0x80106af8",
+        "g_SnowCourseId": "0x80106b04",
+        "g_SnowCourseState": "0x80106b4c",
+        "g_SnowCourses": "0x800c824c",
+        "g_SnowLocalX": "0x80106b44",
+        "g_SnowLocalZ": "0x80106b48",
+        "g_SnowPolyIdx": "0x801069d0",
+        "g_SnowRider": "0x800dde64",
+        "g_SnowSegment": "0x801069cc",
+        "g_SnowSinCos": "0x8004bc98",
+        "g_SnowTileZones": "0x800b848c",
+        "g_SnowTiles": "0x800b85d8",
+        "g_SnowZoneHandlers": "0x800b84cc",
+        "ratan2": "0x8003cc1c"
+      }
+    },
     "src/PREVIEWS/main/kernel.c": {
       "groups": [
         {
@@ -7819,7 +8009,9 @@
             "g_GameState": "0x8009c560",
             "g_PlayerModelId": "0x800965e0",
             "g_FieldState": "0x8009abf4",
-            "g_WorldMapExitAction": "0x80071e28"
+            "g_WorldMapExitAction": "0x80071e28",
+            "g_FieldPreloadedMapId": "0x80071a5c",
+            "g_IsFieldLoading": "0x800965e8"
           },
           "functions": {
             "SysInitDispenvDrawenv": [
@@ -7841,6 +8033,10 @@
             "InitFieldFromSavemap": [
               2044,
               200
+            ],
+            "ResetFieldPreload": [
+              1584,
+              24
             ]
           }
         }
@@ -8395,6 +8591,14 @@
             "SysMenuShowFirstBuffer": [
               21336,
               56
+            ],
+            "SysMenuSound": [
+              892,
+              64
+            ],
+            "SysMenuNop2": [
+              1092,
+              8
             ]
           }
         },
@@ -8490,6 +8694,10 @@
             "SysMenuUpdateExpResult": [
               10440,
               3076
+            ],
+            "SysMenuSetOvlDst": [
+              6952,
+              12
             ]
           }
         },
@@ -8541,6 +8749,10 @@
             "SysMenuSetMenuListAnimation": [
               14784,
               104
+            ],
+            "SysMenuGetMenuListState": [
+              14772,
+              12
             ]
           }
         },
@@ -8746,6 +8958,18 @@
             "SysUpdateCatsBell": [
               27684,
               304
+            ],
+            "SysResetObtainedMateria": [
+              24100,
+              12
+            ],
+            "SysMenuNop3": [
+              24848,
+              8
+            ],
+            "SysMenuNop4": [
+              27008,
+              8
             ]
           }
         }
@@ -8858,6 +9082,22 @@
             "SysUnpackWindow": [
               828,
               156
+            ]
+          }
+        }
+      ]
+    },
+    "src/PREVIEWS/overlays/batres/batres.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x801aff20",
+            "g_CharacterTable": "0x80082268"
+          },
+          "functions": {
+            "LearnLimitBreaks": [
+              6316,
+              372
             ]
           }
         }
@@ -9158,6 +9398,10 @@
             "BattleEffectTimeoutTick": [
               37324,
               120
+            ],
+            "BattleEffectNop": [
+              37180,
+              8
             ]
           }
         }
@@ -10163,6 +10407,10 @@
             "BattleCheckPrimOverflow": [
               36040,
               180
+            ],
+            "BattleBoneSetParentMatrix": [
+              34124,
+              8
             ]
           }
         },
@@ -11085,6 +11333,10 @@
             "MateriaGetDescription": [
               11248,
               64
+            ],
+            "MateriaDummy": [
+              11240,
+              8
             ]
           }
         },
@@ -11610,6 +11862,10 @@
             "IsShiftJisLead": [
               7268,
               52
+            ],
+            "SaveCleanupCardEvents": [
+              5764,
+              8
             ]
           }
         },
@@ -13896,7 +14152,8 @@
             "SetGeomOffset": "0x8003b6bc",
             "SetGeomScreen": "0x8003b6dc",
             "WmSetRenderBuffers": "0x800a0b48",
-            "func_800ADFC0": "0x800adfc0"
+            "func_800ADFC0": "0x800adfc0",
+            "D_800E55EC": "0x800e55ec"
           },
           "functions": {
             "WmSetRenderBuffers": [
@@ -13922,6 +14179,14 @@
             "WmPrepareForRender": [
               2096,
               172
+            ],
+            "WmGetCurrRenderBufferId": [
+              148,
+              16
+            ],
+            "func_800A0D1C": [
+              476,
+              16
             ]
           }
         },
@@ -13995,6 +14260,10 @@
             "func_800A2108": [
               3360,
               156
+            ],
+            "func_800A2078": [
+              3216,
+              16
             ]
           }
         },
@@ -14067,7 +14336,8 @@
             "WmWriteSavemap": "0x800b7480",
             "func_800A12AC": "0x800a12ac",
             "func_800A38C8": "0x800a38c8",
-            "func_800A3908": "0x800a3908"
+            "func_800A3908": "0x800a3908",
+            "D_800E5628": "0x800e5628"
           },
           "functions": {
             "func_800A31C0": [
@@ -14097,6 +14367,14 @@
             "WmUpdateWorldState": [
               5488,
               784
+            ],
+            "func_800A31E8": [
+              3572,
+              16
+            ],
+            "func_800A32F4": [
+              3840,
+              16
             ]
           }
         },
@@ -14533,7 +14811,8 @@
             "func_800A71E8": "0x800a71e8",
             "func_800A7E9C": "0x800a7e9c",
             "func_800BC1AC": "0x800bc1ac",
-            "D_80109D3C": "0x80109d3c"
+            "D_80109D3C": "0x80109d3c",
+            "WmAbortMapLoading": "0x800a7f38"
           },
           "functions": {
             "InitWorldState": [
@@ -14551,6 +14830,10 @@
             "IsChunkLoaded": [
               19160,
               92
+            ],
+            "WmAbortMapLoadingWrapper": [
+              18160,
+              32
             ]
           }
         },
@@ -14796,7 +15079,10 @@
             "WmSetTranslationVectorInScreenSpace": "0x800a1fac",
             "func_800A32F4": "0x800a32f4",
             "D_80109D70": "0x80109d70",
-            "WmGetPcEntityTerrainId": "0x800a9a44"
+            "WmGetPcEntityTerrainId": "0x800a9a44",
+            "D_8010AD44": "0x8010ad44",
+            "D_8010AD48": "0x8010ad48",
+            "D_8010AD4C": "0x8010ad4c"
           },
           "functions": {
             "FindCollidingActor": [
@@ -14830,6 +15116,10 @@
             "WmGetBuggyMoveAnimationId": [
               27100,
               280
+            ],
+            "func_800AA8D8": [
+              26804,
+              32
             ]
           }
         },
@@ -15114,6 +15404,14 @@
             "WmInitOverlayTexturePrims": [
               37112,
               412
+            ],
+            "func_800ADC70": [
+              33980,
+              16
+            ],
+            "func_800AE628": [
+              36468,
+              16
             ]
           }
         },
@@ -15334,7 +15632,8 @@
             "RegisterChunk": "0x800b10ac",
             "WmGetPosFromPcEntity": "0x800aa0e0",
             "WmGetRealCamRot": "0x800a1d14",
-            "WmGetRotFromEntityToEntity": "0x800ae47c"
+            "WmGetRotFromEntityToEntity": "0x800ae47c",
+            "func_800B190C": "0x800b190c"
           },
           "functions": {
             "SetCurrentTriangle": [
@@ -15348,6 +15647,10 @@
             "GetTriangleCenter": [
               42080,
               228
+            ],
+            "func_800B22E4": [
+              41228,
+              32
             ]
           }
         },
@@ -15448,6 +15751,14 @@
             "func_800B338C": [
               43840,
               140
+            ],
+            "func_800B2F94": [
+              42824,
+              16
+            ],
+            "func_800B32F0": [
+              43684,
+              16
             ]
           }
         },
@@ -15561,6 +15872,10 @@
             "WmDrawGroundQuad": [
               45608,
               648
+            ],
+            "func_800B57C0": [
+              45044,
+              28
             ]
           }
         },
@@ -15649,6 +15964,10 @@
             "WmCalculateBonesAndLighting": [
               47576,
               640
+            ],
+            "func_800B63E0": [
+              46740,
+              16
             ]
           }
         },
@@ -15875,7 +16194,10 @@
             "func_800ADC3C": "0x800adc3c",
             "func_800B7C58": "0x800b7c58",
             "func_800BBC4C": "0x800bbc4c",
-            "func_800BCA48": "0x800bca48"
+            "func_800BCA48": "0x800bca48",
+            "WmLoadPcCharModelIntoMemory": "0x800b6a4c",
+            "WmRemoveMutexPriority": "0x800add4c",
+            "WmLoadPackModelsIntoMemory": "0x800b6d10"
           },
           "functions": {
             "WmLoadPcCharModelIntoMemory": [
@@ -16153,6 +16475,30 @@
             "func_800BBD20": [
               69420,
               1164
+            ],
+            "WmPcCharModelLoadFileCallback": [
+              48376,
+              60
+            ],
+            "WmPackModelLoadFileCallback": [
+              49112,
+              60
+            ],
+            "func_800B7820": [
+              51756,
+              24
+            ],
+            "func_800B7C14": [
+              52768,
+              8
+            ],
+            "WmDialogIsWindowWithId0Showing": [
+              55176,
+              16
+            ],
+            "func_800BBD0C": [
+              69400,
+              20
             ]
           }
         },
@@ -16171,6 +16517,10 @@
             "func_800BCA48": [
               70712,
               48
+            ],
+            "WmGetCamMode": [
+              70696,
+              16
             ]
           }
         }
@@ -33332,5 +33682,7 @@
         }
       }
     }
-  }
+  },
+  "assembly": {},
+  "data": {}
 }

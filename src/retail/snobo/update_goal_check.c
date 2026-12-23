@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "common.h"
+#include "region.h"
 
 typedef union {
     u8 b;
@@ -16,6 +17,9 @@ extern SnowPlayerState g_SnowPlayerState;
 extern u8 g_SnowGoalReady;
 extern s32 g_SnowFinishFade;
 extern s32 g_SnowFinishTimer;
+#ifdef SNOW_PAL
+extern u8 g_SnowFinishDone;
+#endif
 extern void (*g_SnowMainFunc)(void);
 
 extern void SnowStepRun(s32, s32);
@@ -38,6 +42,9 @@ void SnowUpdateGoalCheck(void) {
         if (g_SnowGoalReady != 0) {
             g_SnowFinishFade = 0;
             g_SnowFinishTimer = 0;
+#ifdef SNOW_PAL
+            g_SnowFinishDone = 0;
+#endif
             g_SnowMainFunc = SnowUpdateFinishState;
         }
     }

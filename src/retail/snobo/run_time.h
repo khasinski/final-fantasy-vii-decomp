@@ -1,0 +1,25 @@
+#ifndef RETAIL_SNOW_RUN_TIME_H
+#define RETAIL_SNOW_RUN_TIME_H
+
+#include <common.h>
+
+// Decimal digits of the time of a run, from 100 microseconds up.
+typedef struct {
+    u32 tenThousandths : 4;
+    u32 thousandths : 4;
+    u32 hundredths : 4;
+    u32 tenths : 4;
+    u32 seconds : 4;
+    u32 tensOfSeconds : 4;
+    u32 minutes : 4;
+    u32 tensOfMinutes : 4;
+} SnowTimeDigits;
+
+typedef union {
+    SnowTimeDigits digits;
+    u32 value;
+} SnowTime;
+
+extern SnowTime g_SnowRunTime;
+
+#endif

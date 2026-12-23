@@ -1,0 +1,48 @@
+#ifndef RETAIL_SNOW_DRAW_H
+#define RETAIL_SNOW_DRAW_H
+
+#include "tile.h"
+#include <libgpu.h>
+
+// Work area in the scratchpad while the course is drawn.
+typedef struct {
+    /* 0x000 */ u8 flat;     // draw without shading, for the map
+    /* 0x001 */ u8 pad001;
+    /* 0x002 */ u8 newCourse; // the last tile was the end of a course
+    /* 0x003 */ u8 branching;
+    /* 0x004 */ s16 column;
+    /* 0x006 */ u8 pad006[6];
+    /* 0x00C */ u32 flatColors[2];
+    /* 0x014 */ s32 facing;
+    /* 0x018 */ SnowPoint origin;
+    /* 0x024 */ s16 segment;
+    /* 0x026 */ s16 courseId;
+    /* 0x028 */ s16 branch; // course to draw after this one, 0 for none
+    /* 0x02A */ u8 pad02A[4];
+    /* 0x02E */ s16 tilesLeft;
+    /* 0x030 */ s16 branchTilesLeft;
+    /* 0x032 */ s16 riderCourse;
+    /* 0x034 */ s16 riderSegment;
+    /* 0x036 */ s16 tileCount;
+    /* 0x038 */ SnowCourse* course;
+    /* 0x03C */ SnowTile* tile;
+    /* 0x040 */ SnowPoint* point;
+    /* 0x044 */ MATRIX mat;
+    /* 0x064 */ MATRIX local;
+    /* 0x084 */ MATRIX camera;
+    /* 0x0A4 */ u32 colors[SNOW_TILE_VERTS];
+    /* 0x168 */ u32 stitchColors[2 * SNOW_ROW - 1];
+    /* 0x19C */ u32 sxy[SNOW_TILE_VERTS];
+    /* 0x260 */ u8 pad260[8];
+    /* 0x268 */ u32 stitchSxy[2 * SNOW_ROW - 1];
+    /* 0x29C */ u32 sz[SNOW_TILE_VERTS];
+    /* 0x360 */ u8 pad360[8];
+    /* 0x368 */ u32 stitchSz[2 * SNOW_ROW - 1];
+    /* 0x39C */ u_long* ot;
+    /* 0x3A0 */ u_long* prim;
+    /* 0x3A4 */ SVECTOR vector;
+} SnowDrawWork;
+
+#define SNOW_DRAW_WORK ((SnowDrawWork*)0x1F800000)
+
+#endif
