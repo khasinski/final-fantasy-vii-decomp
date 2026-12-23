@@ -1,12 +1,12 @@
-// Positions and matrices of the objects of the ending.
-
+// The position of an object in the space of its parent
 static void EndingObjInit(EndingObj* parent, EndingObj* child) {
-    parent->child = (u_long)child;
+    // BUG: writes to address 4 for an object without a parent
+    parent->child = child;
     child->parent = parent;
-    child->scale.pad = ONE;
-    child->scale.vz = ONE;
-    child->scale.vy = ONE;
-    child->scale.vx = ONE;
+    child->scale.pad = 0x1000;
+    child->scale.vz = 0x1000;
+    child->scale.vy = 0x1000;
+    child->scale.vx = 0x1000;
     child->pos.pad = 0;
     child->pos.vz = 0;
     child->pos.vy = 0;
@@ -30,7 +30,6 @@ static void EndingSetViewMatrix(MATRIX* m, SVECTOR* pos, SVECTOR* rot) {
     m->t[2] = -m->t[2];
 }
 
-// Turns `m` from `eye` to `target` and moves the eye to the origin.
 static void EndingLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     VECTOR d;
     VECTOR x;
@@ -77,7 +76,6 @@ static void EndingLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     m->t[2] = -m->t[2];
 }
 
-// The same without the change of sign of the translation. Not used.
 static void EndingLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     VECTOR d;
     VECTOR x;
@@ -153,8 +151,8 @@ static s32 EndingObjUpdateMatrixYXZ(EndingObj* obj) {
     return flag;
 }
 
-// Writes to `out` the 20.12 step from `obj` toward `target` at `speed` (ONE: one unit). Returns 1 on the last step
-// (2 units or closer). Not used.
+// Writes to `out` the 20.12 step from `obj` toward `target` at `speed`. Returns 1 on the last step (2 units or
+// closer).
 static s32 EndingObjStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s32 speed) {
     VECTOR d;
 
@@ -172,13 +170,13 @@ static s32 EndingObjStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s32 
         return 1;
     }
 
-    if (speed == ONE) {
+    if (speed == 0x1000) {
         return 0;
     }
 
-    out->vx = (out->vx * speed) / ONE;
-    out->vy = (out->vy * speed) / ONE;
-    out->vz = (out->vz * speed) / ONE;
+    out->vx = (out->vx * speed) / 4096;
+    out->vy = (out->vy * speed) / 4096;
+    out->vz = (out->vz * speed) / 4096;
 
     return 0;
 }
