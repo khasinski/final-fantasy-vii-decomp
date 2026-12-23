@@ -1,5 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true
-// Best version so far: 2552 of 2552 bytes, 40 instructions differ in registers and order.
+// Best version so far: 2552 of 2552 bytes, two pairs of registers are swapped.
 #include <game.h>
 #include <libgte.h>
 #include "../../../src/retail/chocobo/chocobo_retail.h"
@@ -29,6 +29,8 @@ void ChocoboUpdateCamera(void);
 void ChocoboUpdateCameraAndEvents(void) {
     MATRIX unusedMatrix;
     s32 angle;
+    s32 active;
+    s32 height;
     SVECTOR* s;
     s32 angle0, angle1, gfirst, glast;
     SVECTOR unusedRotation;
@@ -82,15 +84,16 @@ void ChocoboUpdateCameraAndEvents(void) {
         break;
     case 3: {
         Chocobo* c = &ANCHOR;
+        s32 segment = c->segment;
         Chocobo* focus = &g_ChocoboRacers[FOCUS_RACER];
 
-        if (focus->segment < c->segment) {
+        if (focus->segment < segment) {
             s32 n = g_ChocoboSegCount - 100;
-            FIRST_SEGMENT = (focus->segment + n) % g_ChocoboSegCount;
-            g_ChocoboTrackHolder.endSegment = c->segment + 10;
+            g_ChocoboFirstVisibleSegment = (focus->segment + n) % g_ChocoboSegCount;
+            g_ChocoboTrackHolder.endSegment = segment + 10;
         } else {
             s32 n = g_ChocoboSegCount + 100;
-            FIRST_SEGMENT = c->segment - 15;
+            g_ChocoboFirstVisibleSegment = segment - 15;
             g_ChocoboTrackHolder.endSegment = (focus->segment + n) % g_ChocoboSegCount;
         }
         g_ChocoboEyeGoal.vy = ANCHOR.pos.vy + g_ChocoboEventState.event.height;
@@ -127,15 +130,16 @@ void ChocoboUpdateCameraAndEvents(void) {
     }
     case 11: {
         SVECTOR* eye = &g_ChocoboEyeGoal;
+        s32 value;
 
         g_ChocoboTrackHolder.endSegment = 70;
-        { SVECTOR* s = &FOCUS.pos; g_ChocoboEyeGoal.vx = s->vx; g_ChocoboEyeGoal.vy = s->vy; g_ChocoboEyeGoal.vz = s->vz; }
-        FIRST_SEGMENT = g_ChocoboSegCount - 20;
+        COPY_POSITION(g_ChocoboEyeGoal, FOCUS.pos);
+        g_ChocoboFirstVisibleSegment = g_ChocoboSegCount - 20;
         eye->vy += 800;
         angle = FRAME;
-        eye->vx -= rcos(angle * 16) / 6;
+        eye->vx = eye->vx - rcos(angle * 16) / 6;
         angle = FRAME;
-        eye->vz -= rsin(angle * 16) / 6;
+        eye->vz = eye->vz - rsin(angle * 16) / 6;
         COPY_POSITION(g_ChocoboTargetGoal, FOCUS.pos);
         g_ChocoboTargetGoal.vy += 200;
         break;
