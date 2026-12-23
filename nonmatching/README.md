@@ -46,7 +46,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `gaishu_glow`, `graviga1_streak`, `h_blow_smoke`, `hakou_hit`, `hiwind_raid`, `hmoon_lines`, `hyper_shell`,
   `ito_lines`, `kona_ring`, `kyogiri_cut`, `mizufuki_drop`, `mod_puffs`, `model_prims_height`, `model_prims_mirror`,
   `nadare_sort`, `nadare_wave`, `nanntoka_band`, `odin1_rain_drop`, `odin1_ray`, `queig_draw`, `rakuseki_piece`,
-  `siva_release`, `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
+  `slipl_spawn`, `utagoe_note` and `wpsi_ribbon`. For the newest ones the cause is known:
   `catastro_ground` is 4 bytes short, because two uses of one address share a register. In `catastro_wave` and
   `sldfang_claw` two variables have each other's register (the second function of `sldfang_claw` matches).
   `satan_grid` and `titan_aim_stones` have the operands of an addition the other way round; in `satan_grid` the last

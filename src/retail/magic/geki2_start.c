@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "geki2.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicQuakeEffect;
-
-extern MagicQuakeEffect g_BattleEffectSlots[];
 extern MagicQuakeEffect g_BattleDetachedSlots[];
 extern s16 g_BattleDetachedCursor;
 extern SpriteRenderDesc g_MagicStone;
@@ -27,14 +11,6 @@ extern s16 g_MagicRingScales[8];
 extern s16 g_MagicRingHeights[8];
 extern s16 g_MagicTargets;
 extern void* g_BattlePrim;
-
-void MagicDrawDome(void);
-void MagicDrawDust(void);
-void MagicDrawSpark(void);
-void MagicDrawColumn(void);
-void MagicDrawRing(void);
-void MagicDrawCrack(void);
-void MagicDrawImpactExact(void);
 
 // Stays on when the attack is over: it has a slot of the other list.
 void MagicDrawStone(void) {

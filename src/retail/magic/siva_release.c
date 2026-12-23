@@ -1,23 +1,21 @@
 //! PSYQ=3.6 CC1=2.6.3
-// SIVA 0x3408 (572 bytes): one instruction off, how the amount gets its first value.
 #include "siva.h"
-
 
 extern s32 g_MagicSnowflakeCursor;
 extern RotationWork* g_MagicReleaseWork;
 extern MATRIX g_MagicSnowflakeMatrices[SNOWFLAKE_COUNT];
 
-
 void MagicDrawSnowflake(void);
 
+// Lets go of four snowflakes a frame, in all directions within a cone.
 void MagicUpdateRelease(void) {
     MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicSivaEffect* child;
-    s32 amount; // starts from 0
-    SVECTOR unused;
+    s32 rate; // in 1/256; a rate that is not whole adds the fraction in some of the frames
 
     if (!g_BattlePaused) {
-        for (amount += 0x400; amount >= 0x100; amount -= 0x100) {
+        rate = 0x400;
+        for (rate += (rate * effect->frame) & 0xFF; rate >= 0x100; rate -= 0x100) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSnowflake)];
             child->pos.vx = 0;
             child->pos.vy = -3000;
@@ -39,4 +37,3 @@ void MagicUpdateRelease(void) {
         }
     }
 }
-
