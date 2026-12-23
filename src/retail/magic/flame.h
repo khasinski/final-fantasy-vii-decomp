@@ -3,6 +3,9 @@
 
 #include "effect.h"
 
+// Streams of fire, red, blue or both, from the hands or from two muzzles of the caster.
+// flame_start.c aims them.
+
 // One flame of the stream. It sways aside, falls and dies.
 typedef struct {
     s16 startFrame;
@@ -51,6 +54,8 @@ enum { MAGIC_FLAME_RED, MAGIC_FLAME_BLUE, MAGIC_FLAME_MIXED };
 #define HIT_FRAME 30
 #define RIGHT_HAND 8
 #define LEFT_HAND 9
+#define FLAMES_PER_FRAME 4
+#define MUZZLE_BONE 2
 #define BLUE_CLUT 0x40
 
 extern MagicStreamEffect g_BattleEffectSlots[];

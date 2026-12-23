@@ -70,7 +70,7 @@ faiga dispatch select faiga
 faiga2 dispatch select model_cue firaga2
 flame flip_large flame flame_start
 flea dispatch select flare_rays flare_sparks flare_spell
-freeze dispatch flip_8000 launch_0 freeze freeze_ring freeze_start
+freeze dispatch flip_8000 launch_0 freeze
 frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start frog_smoke
 fubuki dispatch flip impact_battle_1000 fubuki
 fullcare dispatch follow fullcare fullcare_start

@@ -4,8 +4,6 @@
 #include <psxsdk/inline_o.h>
 #include <psxsdk/gtemac.h>
 
-// A volley sweeps the glass lift: every shot breaks the round wall where it enters and where it
-// leaves, and splinters fall from both holes.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -23,9 +21,22 @@ typedef struct {
 
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define SPLINTER_FRAMES 15
+#define FLASH_FRAMES 4 // the second half of the animation
 #define FLASH_SPEED 0 // the flash stays where it is
 #define BURST_POINTS 8
+#define SPLINTERS_PER_HOLE 20
+
+// The volley turns through this angle.
+#define VOLLEY_START -0x300
+#define VOLLEY_ANGLE 0x500
+
+// The part of the wall behind the lift where a shot that misses leaves a flash.
 #define WALL_X -3300
+#define WALL_Z_MIN -3499
+#define WALL_Z_MAX 700
+
+#define F3_CODE (0x22 << 24)
+#define G3_CODE (0x32 << 24)
 
 extern MagicVolleyEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicSplinterShape[3];
@@ -63,12 +74,12 @@ void MagicDrawSplinter(MagicSplinter* splinter) {
     gte_stflg(flag);
     if (!(*flag & GTE_CLIP_FLAGS)) {
         color = (splinter->life << 7) / SPLINTER_FRAMES;
-        color = 0x22000000 | (color << 16) | (color << 8) | color;
+        color = F3_CODE | (color << 16) | (color << 8) | color;
         gte_avsz3();
         gte_stotz(otz);
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         *(s32*)&poly->r0 = color;
-        *(s32*)poly = 0x04000000;
+        *(s32*)poly = 4 << 24;
         AddPrim(&g_cDb->ot[*otz >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }
@@ -116,10 +127,10 @@ void MagicDrawFlash(void) {
     MagicVolleyEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale << 5) >> 12);
-    g_MagicFlash.frameIndex = (effect->frame + 4) | SPRITE_CLUT_BIAS;
+    g_MagicFlash.frameIndex = (effect->frame + FLASH_FRAMES) | SPRITE_CLUT_BIAS;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
     effect->pos.vy += FLASH_SPEED;
-    if (++effect->frame >= 4) {
+    if (++effect->frame >= FLASH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -154,7 +165,7 @@ void MagicDrawBurst(SVECTOR* pos) {
     }
     poly = g_MagicPrimBuffer;
     for (i = 0; i < BURST_POINTS; i++) {
-        *(s32*)poly = 0x06000000;
+        *(s32*)poly = 6 << 24;
         gte_ldv3(&points[i], &points[(i + 1) & (BURST_POINTS - 1)], &g_MagicOrigin);
         gte_rtpt();
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
@@ -162,7 +173,7 @@ void MagicDrawBurst(SVECTOR* pos) {
         gte_stflg(&flag);
         gte_avsz3();
         gte_stotz(&otz);
-        *(s32*)&poly->r0 = 0x32000000;
+        *(s32*)&poly->r0 = G3_CODE;
         *(s32*)&poly->r1 = 0x30000000;
         *(s32*)&poly->r2 = 0x30808080;
         AddPrim(&g_cDb->ot[otz >> 2], poly);
@@ -178,7 +189,7 @@ void MagicBreakGlass(SVECTOR* pos, SVECTOR* direction) {
     MagicVolleyEffect* effect;
     s32 i;
 
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < SPLINTERS_PER_HOLE; i++) {
         splinter = MagicAddSplinter();
         splinter->pos.vx = pos->vx;
         splinter->pos.vy = pos->vy;
@@ -227,7 +238,7 @@ void MagicUpdateVolley(void) {
     s32 distance;
 
     if (effect->frame < VOLLEY_FRAMES) {
-        angle = effect->frame * 0x500 / VOLLEY_FRAMES - 0x300;
+        angle = effect->frame * VOLLEY_ANGLE / VOLLEY_FRAMES + VOLLEY_START;
         g_MagicShot.vx = rsin(angle);
         g_MagicShot.vy = rand() % 0x200 - 0x100;
         g_MagicShot.vz = rcos(angle);
@@ -246,7 +257,7 @@ void MagicUpdateVolley(void) {
         } else {
             distance = ((WALL_X - g_MagicGunPos.vx) << 12) / g_MagicShot.vx;
             g_MagicEntry.vz = g_MagicGunPos.vz + ((g_MagicShot.vz * distance) >> 12);
-            if (g_MagicEntry.vz >= -3499 && g_MagicEntry.vz < 700) {
+            if (g_MagicEntry.vz >= WALL_Z_MIN && g_MagicEntry.vz < WALL_Z_MAX) {
                 g_MagicEntry.vx = WALL_X;
                 g_MagicEntry.vy = g_MagicGunPos.vy + ((g_MagicShot.vy * distance) >> 12);
                 flash = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];

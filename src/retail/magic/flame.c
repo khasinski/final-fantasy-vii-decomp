@@ -155,7 +155,7 @@ void MagicUpdateStream(void) {
         BattleEffectRegister(MagicDrawFlames);
     }
     if (effect->frame >= 0 && effect->frame < STREAM_FRAMES) {
-        MagicAddFlames(&effect->pos, &effect->direction, effect->frame, 4);
+        MagicAddFlames(&effect->pos, &effect->direction, effect->frame, FLAMES_PER_FRAME);
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->startFrame);
@@ -186,7 +186,7 @@ void MagicUpdateBoth(void) {
         ApplyMatrixSV(&g_MagicStreamWork->matrix, &effect->direction, &g_MagicStreamWork->direction);
         BattleGetPartPosition(effect->startFrame, g_BattleModels[effect->startFrame].boneIndices[RIGHT_HAND],
                               &g_MagicStreamWork->pos);
-        MagicAddFlames(&g_MagicStreamWork->pos, &g_MagicStreamWork->direction, effect->frame, 4);
+        MagicAddFlames(&g_MagicStreamWork->pos, &g_MagicStreamWork->direction, effect->frame, FLAMES_PER_FRAME);
         g_MagicStreamWork->direction.vx = 0;
         g_MagicStreamWork->direction.vy = -effect->angle;
         g_MagicStreamWork->direction.vz = 0;
@@ -194,7 +194,7 @@ void MagicUpdateBoth(void) {
         ApplyMatrixSV(&g_MagicStreamWork->matrix, &effect->direction, &g_MagicStreamWork->direction);
         BattleGetPartPosition(effect->startFrame, g_BattleModels[effect->startFrame].boneIndices[LEFT_HAND],
                               &g_MagicStreamWork->pos);
-        MagicAddFlames(&g_MagicStreamWork->pos, &g_MagicStreamWork->direction, effect->frame, 4);
+        MagicAddFlames(&g_MagicStreamWork->pos, &g_MagicStreamWork->direction, effect->frame, FLAMES_PER_FRAME);
         effect->angle += effect->turn;
     }
     if (effect->frame == HIT_FRAME) {
@@ -223,7 +223,7 @@ void MagicUpdateMuzzles(void) {
         BattleEffectRegister(MagicDrawFlames);
     }
     if (effect->frame >= 0 && effect->frame < STREAM_FRAMES) {
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[effect->startFrame].boneTransforms[2].m,
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[effect->startFrame].boneTransforms[MUZZLE_BONE].m,
                                     &g_MagicHandWork->matrix);
         SetRotMatrix(&g_MagicHandWork->matrix);
         SetTransMatrix(&g_MagicHandWork->matrix);
@@ -237,7 +237,7 @@ void MagicUpdateMuzzles(void) {
         g_MagicHandWork->pos.vx = g_MagicHandWork->right.vx;
         g_MagicHandWork->pos.vy = g_MagicHandWork->right.vy;
         g_MagicHandWork->pos.vz = g_MagicHandWork->right.vz;
-        MagicAddFlames(&g_MagicHandWork->pos, &g_MagicHandWork->direction, effect->frame, 4);
+        MagicAddFlames(&g_MagicHandWork->pos, &g_MagicHandWork->direction, effect->frame, FLAMES_PER_FRAME);
         g_MagicHandWork->direction.vx = 0;
         g_MagicHandWork->direction.vy = -effect->angle;
         g_MagicHandWork->direction.vz = 0;
@@ -246,7 +246,7 @@ void MagicUpdateMuzzles(void) {
         g_MagicHandWork->pos.vx = g_MagicHandWork->left.vx;
         g_MagicHandWork->pos.vy = g_MagicHandWork->left.vy;
         g_MagicHandWork->pos.vz = g_MagicHandWork->left.vz;
-        MagicAddFlames(&g_MagicHandWork->pos, &g_MagicHandWork->direction, effect->frame, 4);
+        MagicAddFlames(&g_MagicHandWork->pos, &g_MagicHandWork->direction, effect->frame, FLAMES_PER_FRAME);
         effect->angle += effect->turn;
     }
     if (effect->frame == HIT_FRAME) {
@@ -262,28 +262,20 @@ void MagicUpdateMuzzles(void) {
     effect->frame++;
 }
 
-void MagicAttachRight(s32 target, s32 caster) {
-    SVECTOR pos;
-    SVECTOR unused; // the original reserves this space
-    MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
+// A stream from one hand of the caster to a target.
+#define ATTACH_STREAM(function, hand)                                                                                  \
+    void function(s32 target, s32 caster) {                                                                            \
+        SVECTOR pos;                                                                                                   \
+        SVECTOR unused; /* the original reserves this space */                                                         \
+        MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];                     \
+                                                                                                                       \
+        effect->startFrame = target;                                                                                   \
+        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);                                    \
+        BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[hand], &effect->pos);                         \
+        effect->direction.vx = pos.vx - effect->pos.vx;                                                                \
+        effect->direction.vy = pos.vy - effect->pos.vy;                                                                \
+        effect->direction.vz = pos.vz - effect->pos.vz;                                                                \
+    }
 
-    effect->startFrame = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[RIGHT_HAND], &effect->pos);
-    effect->direction.vx = pos.vx - effect->pos.vx;
-    effect->direction.vy = pos.vy - effect->pos.vy;
-    effect->direction.vz = pos.vz - effect->pos.vz;
-}
-
-void MagicAttachLeft(s32 target, s32 caster) {
-    SVECTOR pos;
-    SVECTOR unused; // the original reserves this space
-    MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
-
-    effect->startFrame = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[LEFT_HAND], &effect->pos);
-    effect->direction.vx = pos.vx - effect->pos.vx;
-    effect->direction.vy = pos.vy - effect->pos.vy;
-    effect->direction.vz = pos.vz - effect->pos.vz;
-}
+ATTACH_STREAM(MagicAttachRight, RIGHT_HAND)
+ATTACH_STREAM(MagicAttachLeft, LEFT_HAND)
