@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "model_prims.h"
+#include "model_prims_scatter.h"
 #include <psxsdk/inline_c.h>
 #include <psxsdk/gtemac.h>
 
@@ -13,20 +14,17 @@ typedef struct {
 #define SCATTER_WORK ((ScatterWork*)0x1F800300)
 #define SCATTER_TRANSFORM ((MATRIX*)0x1F800328)
 
-// The first Japanese release takes a table of pointers to the buckets.
 #ifdef RETAIL_JP
-typedef u_long* ScatterBucket;
 #define SCATTER_BUCKET(ot, z) ((ot)[z])
 #else
-typedef u_long ScatterBucket;
 #define SCATTER_BUCKET(ot, z) (&(ot)[z])
 #endif
 
 // Draws a model whose triangles fly apart: every face has its own offset and spins
 // around its centre by the rotation in local. Only the two triangle lists are drawn,
 // from both sides. The textured quad list is skipped, so it has to be empty.
-static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, s32 shift, ModelPrimPtr prim, SVECTOR* offset,
-                                      MATRIX* view, MATRIX* local) {
+static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, s32 shift, ModelPrimPtr prim,
+                                      SVECTOR* offset, MATRIX* view, MATRIX* local) {
     s32 flag;
     s32 otz;
     s32 i;
@@ -152,8 +150,8 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
     return prim.next;
 }
 
-void* MagicAddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, s32 shift, void* buffer, SVECTOR* offset, MATRIX* view,
-                             MATRIX* local) {
+void* MagicAddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, s32 shift, void* buffer, SVECTOR* offset,
+                             MATRIX* view, MATRIX* local) {
     ModelPrimPtr prim;
 
     prim.next = buffer;

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "toboe.h"
 
-extern s32 g_MagicStarFrames[2]; // a SpriteAnim, of which only the length is read
+extern SpriteAnim g_MagicStarFrames;
 extern SpriteRenderDesc g_MagicStar;
 
 // A star flies away from the target.
@@ -14,7 +14,7 @@ void MagicDrawStar(void) {
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
-        if (++effect->frame == g_MagicStarFrames[1]) {
+        if (++effect->frame == g_MagicStarFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

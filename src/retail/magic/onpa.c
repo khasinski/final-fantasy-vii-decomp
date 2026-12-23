@@ -7,8 +7,6 @@
 #define STAR_END 25
 #endif
 
-#define RING_FRAMES 20 // to the target
-
 void MagicUpdateWaves(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;
     MagicWaveEffect* child;
@@ -52,5 +50,5 @@ void MagicSpawnWaves(s32 target, s32 caster) {
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnWaves);
-    BattlePlaySoundAtActor(0x118, caster, 0x40);
+    BattlePlaySoundAtActor(0x118, caster, AKAO_PAN_CENTER);
 }

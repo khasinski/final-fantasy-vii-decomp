@@ -34,15 +34,25 @@ extern void* g_BattlePrim;
 #define STAR_TOP 1500
 #endif
 
-#define PLAY_SOUND(op, sound)                                                                                          \
-    g_AkaoCmd.opcode = op;                                                                                             \
-    g_AkaoCmd.params[0] = 0x40;                                                                                        \
-    g_AkaoCmd.params[1] = sound;                                                                                       \
-    AkaoExec();
 #define SET_POSITION(effect, x, y, z)                                                                                  \
     (effect)->pos.vx = x;                                                                                              \
     (effect)->pos.vy = y;                                                                                              \
     (effect)->pos.vz = z
+
+// Of MagicUpdateScene
+#define GATHER_FRAME 10 // the battle disappears, the clouds of the sky gather
+#define CORE_FRAME 40
+#define FLASH_FRAME 180
+#define FLIGHT_FRAME 200
+#define RETURN_FRAME 320
+#define HIT_FRAME 330
+#define SCENE_FRAMES 350
+
+// Of what is seen during the flight
+#define FLIGHT_FRAMES 120
+#define FLIGHT_FADE_FRAME 88
+#define FLIGHT_PICTURES_FILE 27
+
 #define SCENE_Y -300
 #define SCENE_NEAR 4800
 #define SCENE_FAR 5000
@@ -209,10 +219,10 @@ void MagicDrawSky(void) {
     g_MagicSky.color.r = g_MagicSky.color.g = g_MagicSky.color.b = effect->level;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSky, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 88) {
+        if (effect->frame >= FLIGHT_FADE_FRAME) {
             effect->level -= 2;
         }
-        if (++effect->frame == 120) {
+        if (++effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -226,10 +236,10 @@ void MagicDrawGalaxy(void) {
     g_MagicGalaxy.color.r = g_MagicGalaxy.color.g = g_MagicGalaxy.color.b = effect->level;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGalaxy, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 88) {
+        if (effect->frame >= FLIGHT_FADE_FRAME) {
             effect->level -= 2;
         }
-        if (++effect->frame == 120) {
+        if (++effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -242,10 +252,10 @@ void MagicDrawPlanet(void) {
     g_MagicPlanet.color.r = g_MagicPlanet.color.g = g_MagicPlanet.color.b = effect->level;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPlanet, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 88) {
+        if (effect->frame >= FLIGHT_FADE_FRAME) {
             effect->level -= 4;
         }
-        if (++effect->frame == 120) {
+        if (++effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -322,10 +332,10 @@ void MagicDrawStars(void) {
                 }
             }
         }
-        if (effect->frame >= 88) {
+        if (effect->frame >= FLIGHT_FADE_FRAME) {
             effect->level -= 4;
         }
-        if (++effect->frame == 120) {
+        if (++effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -342,7 +352,7 @@ void MagicUpdateScene(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 10) {
+    if (effect->frame == GATHER_FRAME) {
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
@@ -350,10 +360,10 @@ void MagicUpdateScene(void) {
         }
         // The pictures of the flight are loaded while the sky gathers.
         event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->file = 27;
+        event->file = FLIGHT_PICTURES_FILE;
         event->buffer = g_MagicTexture;
     }
-    if (effect->frame == 10) {
+    if (effect->frame == GATHER_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
         SET_POSITION(child, -1600, -800, SCENE_FAR);
         child->kind = 0;
@@ -363,7 +373,7 @@ void MagicUpdateScene(void) {
         child->kind = 1;
         child->level = 0;
     }
-    if (effect->frame == 40) {
+    if (effect->frame == CORE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         SET_POSITION(child, 0, SCENE_Y, SCENE_NEAR);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCore)];
@@ -374,7 +384,7 @@ void MagicUpdateScene(void) {
             child->kind = -(i * 4 + 8);
             child->level = 0;
         }
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x28F);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x28F);
     }
     if (effect->frame >= 80 && effect->frame < 140 && effect->frame % 2 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
@@ -392,17 +402,17 @@ void MagicUpdateScene(void) {
         SET_POSITION(child, g_MagicBurstX[g_MagicBurstIndex++] - 600, rand() % 800 - 700, SCENE_NEAR);
         child->scale = 0;
     }
-    if (effect->frame == 180) {
+    if (effect->frame == FLASH_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
         SET_POSITION(child, 0, SCENE_Y, SCENE_NEAR);
         child->scale = 0;
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x182);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x182);
     }
     if (effect->frame == 196) {
         BattleWaitCdrom();
         BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     }
-    if (effect->frame == 200) {
+    if (effect->frame == FLIGHT_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSky)];
         SET_POSITION(child, 0, SCENE_Y, SCENE_FAR);
         child->level = 64;
@@ -416,9 +426,9 @@ void MagicUpdateScene(void) {
         child->level = 128;
     }
     if (effect->frame == 245) {
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x145);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x145);
     }
-    if (effect->frame == 320) {
+    if (effect->frame == RETURN_FRAME) {
         g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
@@ -426,14 +436,14 @@ void MagicUpdateScene(void) {
         }
         BattleFixedPointRampUpdateInit(0, 16);
     }
-    if (effect->frame == 330) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (++effect->frame == 350) {
+    if (++effect->frame == SCENE_FRAMES) {
         g_BattleMenuLocked = 0;
         effect->startFrame = EFFECT_DONE;
     }
@@ -457,6 +467,6 @@ void MagicStart(s32 targets, s32 caster) {
     for (i = 0; i < STAR_COUNT; i++) {
         g_MagicStars[i].active = 0;
     }
-    PLAY_SOUND(AKAO_PLAY_SLOT1, 0x28C);
+    PLAY_SOUND(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x28C);
     g_BattleMenuLocked = 1;
 }

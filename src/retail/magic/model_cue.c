@@ -159,7 +159,7 @@ static void* AddFacesG4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
             gte_dpcs();
             gte_strgb(&prim->r3);
             setlen(prim, 8);
-            setcode(prim, MODEL_G3_CODE | 0xA);
+            setcode(prim, MODEL_G4_CODE | 2);
             CUE_ADD(prim);
             prim++;
         }

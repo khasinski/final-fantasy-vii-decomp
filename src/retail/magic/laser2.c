@@ -37,16 +37,16 @@ void MagicDrawLaserTrails(void) {
         if (g_MagicTrails[i].active != 0) {
             trail = &g_MagicTrails[i];
             v0.vx = trail->p0.vx;
-            v0.vy = trail->p0.vy + 20;
+            v0.vy = trail->p0.vy + TRAIL_HALF_HEIGHT;
             v0.vz = trail->p0.vz;
             v2.vx = trail->p0.vx;
-            v2.vy = trail->p0.vy - 20;
+            v2.vy = trail->p0.vy - TRAIL_HALF_HEIGHT;
             v2.vz = trail->p0.vz;
             v1.vx = trail->p1.vx;
-            v1.vy = trail->p1.vy + 20;
+            v1.vy = trail->p1.vy + TRAIL_HALF_HEIGHT;
             v1.vz = trail->p1.vz;
             v3.vx = trail->p1.vx;
-            v3.vy = trail->p1.vy - 20;
+            v3.vy = trail->p1.vy - TRAIL_HALF_HEIGHT;
             v3.vz = trail->p1.vz;
 
             poly = g_MagicPrimBuffer;
@@ -79,7 +79,7 @@ void MagicUpdateLaserTrails(void) {
                 }
             }
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == ATTACK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -114,7 +114,7 @@ void MagicUpdateLaserBeam(void) {
         if (trail != NULL) {
             MagicComputeLaserPoint(effect, &trail->p1);
         }
-        if (++effect->frame == 16) {
+        if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -180,7 +180,7 @@ void MagicUpdateLaserMain(void) {
         child->pos.vy += rand() % 1000 - 500;
         child->pos.vz += rand() % 1000 - 500;
     }
-    if (++effect->frame == 30) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -203,7 +203,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTimData, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnLaserTarget);
-    BattlePlaySoundAtActor(0x6C, caster, 0x40);
+    BattlePlaySoundAtActor(0x6C, caster, AKAO_PAN_CENTER);
     for (i = 0; i < TRAIL_COUNT; i++) {
         g_MagicTrails[i].active = 0;
     }

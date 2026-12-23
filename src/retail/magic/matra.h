@@ -11,6 +11,8 @@
 #define MISSILE_UNUSED 6
 #endif
 #define MISSILES_PER_TARGET 8
+#define TARGET_MAX_RADIUS 1266
+#define CASTER_MAX_RADIUS 1900
 
 typedef struct {
     s16 startFrame;
@@ -96,8 +98,6 @@ typedef struct {
     VECTOR axis;
 } MagicTubeWork;
 
-#define MATRA_MODEL ((ModelRenderDesc*)0x1F800000)
-
 extern MagicMatraEffect g_BattleEffectSlots[];
 extern s32 g_MagicMissileModel[];
 extern VECTOR g_MagicForward;
@@ -116,7 +116,7 @@ extern MagicMatraTarget g_MagicMatraTargets[6];
 extern s32 g_MagicOrder[6];
 extern s32 g_MagicOrderIndex;
 extern s32 g_MagicPhase;
-extern s16* g_MagicPageTask;
+extern MagicMatraEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);

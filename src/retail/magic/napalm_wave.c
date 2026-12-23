@@ -3,10 +3,6 @@
 
 #define WAVE_FRAMES 30
 
-#ifndef WAVE_FLAGS
-#define WAVE_FLAGS (MODEL_NO_CULL | MODEL_SEMI_TRANS) // of the first of its three models
-#endif
-
 extern s16 g_MagicWaveLevel;
 extern ModelRenderDesc g_MagicWave;
 extern s32 g_MagicWaveOuterModel[];
@@ -14,6 +10,10 @@ extern s32 g_MagicWaveInnerModel[];
 extern s16 g_MagicWaveModel[];
 extern SVECTOR g_MagicWaveFrom[];
 extern SVECTOR g_MagicWaveTo[];
+
+#ifndef WAVE_BODY_FLAGS
+#define WAVE_BODY_FLAGS (MODEL_NO_CULL | MODEL_SEMI_TRANS) // rocket has a solid one
+#endif
 
 // The wave of fire on the ground: it grows from one shape to another and turns.
 void MagicDrawWave(void) {
@@ -47,7 +47,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicWave.flags = WAVE_FLAGS;
+    g_MagicWave.flags = WAVE_BODY_FLAGS;
     g_MagicWave.model = (s32*)g_MagicWaveModel;
     g_MagicWave.color = g_MagicWaveLevel << 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);

@@ -5,8 +5,11 @@
 
 #define TRAIL_COUNT 500 // pieces of all trails
 #define TRAIL_FRAMES 8  // that a piece is seen
+#define TRAIL_HALF_HEIGHT 20
 #define BEAM_COUNT 10
-#define FLIGHT_FRAMES 10
+#define BEAM_FRAMES 16
+#define FLIGHT_FRAMES 10 // to the target, then a beam winds around it
+#define ATTACK_FRAMES 30
 
 typedef struct {
     s16 active;
@@ -28,7 +31,7 @@ typedef struct {
     s16 pad1E;
 } Laser2BeamEffect;
 
-extern s16 g_MagicLaserDir;
+extern s16 g_MagicLaserDir; // -1 when the target is on the side of the smaller z
 extern Laser2Trail g_MagicTrails[TRAIL_COUNT];
 extern u8 g_MagicTimData[];
 

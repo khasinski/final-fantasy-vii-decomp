@@ -1,6 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lasboss.h"
 
+// Of MagicUpdateAttack
+#define CHARGED_FRAME 70 // the charge has its full size, the smoke ends
+#define BEAM_FRAME 110   // the charge has shrunk again
+#define TUNNEL_FRAME 130
+#define TUNNEL_CLOSE_FRAME 170
+#define HIT_FRAME 180
+#define TUNNEL_END_FRAME 190
+#define ATTACK_FRAMES 200
+
+#define TUNNEL_FRAMES 10 // of one piece, then the next one follows
+
 extern SpriteRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstFrameCount; // of its animation
 extern ModelRenderDesc g_MagicCharge;
@@ -31,7 +42,7 @@ void MagicDrawBurst(void) {
     MATRIX matrix;
     SVECTOR rotation; // unused: left over, MagicDrawRay in jibaku2_ray.c turns its picture by it
     s32 flag;
-    MagicRiseEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
     s16 i;
 
     for (i = 0; i < 3; i++) {
@@ -62,8 +73,8 @@ void MagicDrawCharge(void) {
     SVECTOR pos;
     MATRIX matrix;
     s32 flag;
-    MagicRiseEffect* effect = CURRENT_EFFECT;
-    MagicRiseEffect* child;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* child;
     s16 angle;
     s16 radius;
     s16 i;
@@ -86,9 +97,9 @@ void MagicDrawCharge(void) {
                 SetRotMatrix(&matrix);
                 SetTransMatrix(&matrix);
                 RotTransSV(&g_MagicSparkVelocity, &child->velocity, &flag);
-                child->pos.vx += -child->velocity.vx * 10;
-                child->pos.vy += -child->velocity.vy * 10;
-                child->pos.vz += -child->velocity.vz * 10;
+                child->pos.vx += -child->velocity.vx * SPARK_FRAMES;
+                child->pos.vy += -child->velocity.vy * SPARK_FRAMES;
+                child->pos.vz += -child->velocity.vz * SPARK_FRAMES;
             }
             if (rand() % 4 == 0) {
                 angle = rand() % 4096;
@@ -109,12 +120,12 @@ void MagicDrawCharge(void) {
                 child->pos.vz = pos.vz;
             }
         }
-        if (effect->frame < 70) {
+        if (effect->frame < CHARGED_FRAME) {
             effect->scale += 80;
         } else {
             effect->scale -= 40;
         }
-        if (++effect->frame == 110) {
+        if (++effect->frame == BEAM_FRAME) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -123,12 +134,12 @@ void MagicDrawCharge(void) {
 // Rises in a spiral around the effect.
 void MagicDrawSmoke(void) {
     SVECTOR pos;
-    MagicRiseEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
 
     pos.vx = effect->pos.vx + ((rsin(effect->angle) * effect->scale) >> 12);
     pos.vz = effect->pos.vz + ((rcos(effect->angle) * effect->scale) >> 12);
     pos.vy = effect->pos.vy;
-    BattleSetBillboardMatrix(&pos, effect->speed, 0);
+    BattleSetBillboardMatrix(&pos, effect->smokeSize, 0);
     g_MagicSmoke.frameIndex = effect->frame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -143,7 +154,7 @@ void MagicDrawSmoke(void) {
 }
 
 void MagicDrawDust(void) {
-    MagicRiseEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicDust.frameIndex = effect->frame;
@@ -163,7 +174,7 @@ void MagicDrawBall(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
-    MagicRiseEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = effect->frame << 8;
     rotation.vy = effect->frame << 8;
@@ -186,8 +197,8 @@ void MagicDrawBall(void) {
 }
 
 void MagicSpawnDust(void) {
-    MagicRiseEffect* effect = CURRENT_EFFECT;
-    MagicRiseEffect* child;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* child;
 
     if (g_BattlePaused) {
         return;
@@ -209,8 +220,8 @@ void MagicSpawnDust(void) {
 void MagicDrawBeam(void) {
     MATRIX matrix;
     MATRIX view;
-    MagicRiseEffect* effect = CURRENT_EFFECT;
-    MagicRiseEffect* child;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* child;
 
     RotMatrixYXZ(&g_MagicBeamRotation, &matrix);
     g_MagicBeamScale.vy = effect->frame * 0x640;
@@ -240,7 +251,7 @@ void MagicDrawTunnel(void) {
     MATRIX matrix;
     MATRIX view;
     VECTOR scale;
-    MagicRiseEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicTunnelRotation, &matrix);
     scale.vy = 0x5000;
@@ -256,7 +267,7 @@ void MagicDrawTunnel(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vz += 698;
-        if (++effect->frame == 10) {
+        if (++effect->frame == TUNNEL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -264,24 +275,24 @@ void MagicDrawTunnel(void) {
 
 // Shakes the camera, more and more.
 void MagicUpdateShake(void) {
-    MagicRiseEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
 
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 70) {
+    if (effect->frame < CHARGED_FRAME) {
         g_MagicShake++;
     }
     g_BattleCameraTarget.vy += -(s16)g_MagicShake / 2 + effect->frame % 2 * (s16)g_MagicShake;
     g_BattleCameraPos.vy += -(s16)g_MagicShake / 2 + effect->frame % 2 * (s16)g_MagicShake;
-    if (++effect->frame == 70) {
+    if (++effect->frame == CHARGED_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
 }
 
 void MagicUpdateAttack(void) {
-    MagicRiseEffect* effect = CURRENT_EFFECT;
-    MagicRiseEffect* child;
+    MagicLasbossEffect* effect = CURRENT_EFFECT;
+    MagicLasbossEffect* child;
     SVECTOR unused[7]; // the original reserves this space
     s16 i;
 
@@ -294,12 +305,9 @@ void MagicUpdateAttack(void) {
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
         child->scale = 0;
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = 0x40;
-        g_AkaoCmd.params[1] = 0x13D;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x13D);
     }
-    if (effect->frame < 70) {
+    if (effect->frame < CHARGED_FRAME) {
         if (effect->frame < 40) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
             child->pos.vx = effect->pos.vx;
@@ -308,7 +316,7 @@ void MagicUpdateAttack(void) {
             child->velocity.vy = -50;
             child->angle = rand() % 2048 - 1024;
             child->scale = rand() % 1000 + 500;
-            child->speed = 0x3000;
+            child->smokeSize = 0x3000;
         } else {
             for (i = 0; i < 2; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
@@ -318,39 +326,30 @@ void MagicUpdateAttack(void) {
                 child->velocity.vy = -50;
                 child->angle = rand() % 2048 - 1024;
                 child->scale = rand() % 3000 + 1000;
-                child->speed = 0x4000;
+                child->smokeSize = 0x4000;
             }
         }
     }
-    if (effect->frame == 70) {
+    if (effect->frame == CHARGED_FRAME) {
         BattleEffectRegister(MagicDrawFlash);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = 0x40;
-        g_AkaoCmd.params[1] = 0x182;
-        AkaoExec();
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-        g_AkaoCmd.params[0] = 0x40;
-        g_AkaoCmd.params[1] = 0x241;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x182);
+        PLAY_SOUND(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x241);
     }
-    if (effect->frame == 110) {
+    if (effect->frame == BEAM_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
     }
-    if (effect->frame == 130) {
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-        g_AkaoCmd.params[0] = 0x40;
-        g_AkaoCmd.params[1] = 0x13E;
-        AkaoExec();
+    if (effect->frame == TUNNEL_FRAME) {
+        PLAY_SOUND(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x13E);
     }
-    if (effect->frame >= 130 && effect->frame < 190) {
-        if (effect->frame % 10 == 0) {
+    if (effect->frame >= TUNNEL_FRAME && effect->frame < TUNNEL_END_FRAME) {
+        if (effect->frame % TUNNEL_FRAMES == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnel)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
@@ -378,29 +377,26 @@ void MagicUpdateAttack(void) {
             child->velocity.vy = -200;
             child->velocity.vz = rand() % 100 + 400;
         }
-        if (effect->frame >= 170) {
+        if (effect->frame >= TUNNEL_CLOSE_FRAME) {
             g_MagicTunnelScale -= 600;
         }
     }
-    if (effect->frame == 180) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (++effect->frame == 200) {
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = 0x40;
-        g_AkaoCmd.params[1] = 0x0;
-        AkaoExec();
+    if (++effect->frame == ATTACK_FRAMES) {
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0); // silence
         g_BattleMenuLocked = 0;
         effect->startFrame = EFFECT_DONE;
     }
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    MagicRiseEffect* effect;
+    MagicLasbossEffect* effect;
 
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

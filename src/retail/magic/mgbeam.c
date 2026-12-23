@@ -1,6 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mgbeam.h"
 
+#define BEAM_FRAMES 15 // then the target is hit
+#define PATH_FRAMES 40
+#define RINGS_PER_FRAME 3
+
 extern u8 g_BattleHitActor;
 extern u_long g_MagicRingTexture[];
 extern u_long g_MagicTexture[];
@@ -35,7 +39,7 @@ void MagicUpdatePath(void) {
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
     }
-    if (effect->frame < 15) {
+    if (effect->frame < BEAM_FRAMES) {
         g_MagicHeading.t[0] = effect->pos.vx;
         g_MagicHeading.t[1] = effect->pos.vy;
         g_MagicHeading.t[2] = effect->pos.vz;
@@ -44,10 +48,10 @@ void MagicUpdatePath(void) {
         velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
         velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
         velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < RINGS_PER_FRAME; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-            offset.vx = rcos((effect->frame << 9) + i * 0x555) >> 5;
-            offset.vy = rsin((effect->frame << 9) + i * 0x555) >> 5;
+            offset.vx = rcos((effect->frame << 9) + i * (0x1000 / RINGS_PER_FRAME)) >> 5;
+            offset.vy = rsin((effect->frame << 9) + i * (0x1000 / RINGS_PER_FRAME)) >> 5;
             offset.vz = rand() % 100 - 50;
             RotTransSV(&offset, &child->pos, &flag);
             child->velocity.vx = velocity.vx;
@@ -64,10 +68,10 @@ void MagicUpdatePath(void) {
         child->size = 0x3000;
         child->depth = -g_BattleModels[g_BattleHitActor].collisionRadius;
     }
-    if (effect->frame == 15) {
+    if (effect->frame == BEAM_FRAMES) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == PATH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
