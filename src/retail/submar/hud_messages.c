@@ -83,8 +83,8 @@ void SubUpdateScoreHud(void) {
     SCORE_DIGIT(4).u0 = digit << 4;
 }
 
-#define SUB_COLOR_MARKED 0x64808080 // with the command of a sprite
-#define SUB_COLOR_DIM 0x64202020
+#define SUB_COLOR_MARKED SUB_SPRITE_COLOR(0x808080)
+#define SUB_COLOR_DIM SUB_SPRITE_COLOR(0x202020)
 
 // Puts the number of the sunk enemies into the text of the end, before the number of all of them.
 void SubSetSunkCount(void) {

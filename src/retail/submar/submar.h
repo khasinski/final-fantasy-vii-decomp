@@ -81,6 +81,12 @@
 #define SUB_END_TIME 3
 #define SUB_END_QUIT 5
 
+// The command of a sprite, alone and in the word of its colour (BGR); BLEND is half transparent.
+#define SUB_SPRITE_CODE 0x64
+#define SUB_SEMI_TRANS 2
+#define SUB_SPRITE_COLOR(color) (SUB_SPRITE_CODE << 24 | (color))
+#define SUB_SPRITE_BLEND(color) ((SUB_SPRITE_CODE | SUB_SEMI_TRANS) << 24 | (color))
+
 // The palettes of the display, by their distance from the first one, which most instruments have.
 #define SUB_CLUT_ALARM 1 // and the beams of the dials
 #define SUB_CLUT_DIAL 2

@@ -6,15 +6,13 @@
 // links; the digits are set while the game runs.
 
 #define SPRITE_TAG 0x04FFFFFF
-#define SPRITE_CODE 0x64
-#define SEMI_TRANS 2
 
-#define GREEN 0x00, 0x80, 0x00, SPRITE_CODE
-#define YELLOW 0x60, 0x60, 0x00, SPRITE_CODE
-#define DARK_YELLOW 0x40, 0x40, 0x00, SPRITE_CODE | SEMI_TRANS
-#define WHITE 0x80, 0x80, 0x80, SPRITE_CODE
-#define GRAY 0x40, 0x40, 0x40, SPRITE_CODE
-#define DARK 0x20, 0x20, 0x20, SPRITE_CODE
+#define GREEN 0x00, 0x80, 0x00, SUB_SPRITE_CODE
+#define YELLOW 0x60, 0x60, 0x00, SUB_SPRITE_CODE
+#define DARK_YELLOW 0x40, 0x40, 0x00, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define WHITE 0x80, 0x80, 0x80, SUB_SPRITE_CODE
+#define GRAY 0x40, 0x40, 0x40, SUB_SPRITE_CODE
+#define DARK 0x20, 0x20, 0x20, SUB_SPRITE_CODE
 
 // The place of the letters in the texture (u, v), the palette and the size.
 #define GLYPH_A 0x00, 0x00, 0, 19, 19
@@ -142,12 +140,12 @@ SPRT g_SubTextTimeLimit[SUB_TIME_LIMIT_LAST + 1] = {
 
 // The time that is left: the frame with the colon, then the digits of minutes and seconds.
 SPRT g_SubClock[6] = {
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SPRITE_CODE | SEMI_TRANS, 104, 63, 0x78, 0xC8, 0, 47, 16},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SPRITE_CODE, 124, 67, 0xC8, 0xC0, 0, 8, 8},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SPRITE_CODE, 108, 67, 0x78, 0xC0, 0, 8, 8},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SPRITE_CODE, 117, 67, 0x78, 0xC0, 0, 8, 8},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SPRITE_CODE, 130, 67, 0x78, 0xC0, 0, 8, 8},
-    {SPRITE_TAG, 0x80, 0x80, 0x80, SPRITE_CODE, 139, 67, 0x78, 0xC0, 0, 8, 8},
+    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE | SUB_SEMI_TRANS, 104, 63, 0x78, 0xC8, 0, 47, 16},
+    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 124, 67, 0xC8, 0xC0, 0, 8, 8},
+    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 108, 67, 0x78, 0xC0, 0, 8, 8},
+    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 117, 67, 0x78, 0xC0, 0, 8, 8},
+    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 130, 67, 0x78, 0xC0, 0, 8, 8},
+    {SPRITE_TAG, 0x80, 0x80, 0x80, SUB_SPRITE_CODE, 139, 67, 0x78, 0xC0, 0, 8, 8},
 };
 
 // PAUSE

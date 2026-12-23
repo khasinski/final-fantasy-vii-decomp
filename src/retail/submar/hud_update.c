@@ -27,7 +27,7 @@
 // The place of a digit of the clock in the texture.
 #define CLOCK_DIGIT_U(digit) ((digit) * 8 + 0x78)
 
-// The colour of a sprite with its command: 0x64, or 0x66 for a half transparent one.
+// The word of a sprite with its colour and its command.
 #define SPRITE_COLOR(sprite) (*(u32*)&(sprite).r0)
 
 // Counts a frame counter up, from the end back to the first frame.
@@ -132,13 +132,13 @@ void SubUpdateHud(void) {
         s32 angle;
 
         angle = g_SubPlayer.rot.vx;
-        u = 0x66808080;
+        u = SUB_SPRITE_BLEND(0x808080);
         if (angle == 0) {
-            u = 0x66C0C0A0;
+            u = SUB_SPRITE_BLEND(0xC0C0A0);
         }
-        n = 0x66808080;
+        n = SUB_SPRITE_BLEND(0x808080);
         if (angle == 0) {
-            n = 0x64606060;
+            n = SUB_SPRITE_COLOR(0x606060);
         }
         angle /= SUB_PITCH_SCALE;
         SPRITE_COLOR(g_SubPitchGauge[0]) = n;
@@ -250,14 +250,14 @@ void SubUpdateHud(void) {
             n = 0x20;
             tube = g_SubPlayer.tubes[i];
             value = tube & 0xFFFF;
-            color = 0x66000000;
+            color = SUB_SPRITE_BLEND(0);
             if (tube & SUB_TUBE_LOADING) {
                 value = value * 255 / g_SubTubeTime;
                 n = 0x18;
                 value = (255 - value) & 0xFF;
                 color = value | (value << 8) | (value << 16) | color;
             } else if (tube & SUB_TUBE_READY) {
-                color = 0x66FFFFFF;
+                color = SUB_SPRITE_BLEND(0xFFFFFF);
                 n = 0x10;
             }
             SPRITE_COLOR(g_SubTubeLamps[i + 4]) = color;
