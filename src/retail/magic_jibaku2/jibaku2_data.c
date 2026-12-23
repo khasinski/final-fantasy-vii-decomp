@@ -119,7 +119,7 @@ SpriteAnim* g_MagicBurstFrames[7] = {
 };
 SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicRay = {(SpriteAnim*)&s_RayAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSpike = {(SpriteAnim*)&s_RayAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicShockwave = {
     g_Jibaku2ShockwaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

@@ -164,7 +164,7 @@ extern SVECTOR g_MagicInnerRing[];
 
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicTransformPoint(MATRIX* mat, SVECTOR* in, SVECTOR* out);
+void MagicGetBonePoint(MATRIX* mat, SVECTOR* in, SVECTOR* out);
 void MagicBuildCircle(s32 count, s32 radius);
 void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);
 void MagicProjectTri(TifaDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);

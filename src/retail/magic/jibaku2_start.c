@@ -40,7 +40,7 @@ void MagicUpdateAttack(void) {
                 child->kind = rand() % 20;
             }
             for (i = 0; i < RAY_COUNT; i++) {
-                child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawRay)];
+                child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpike)];
                 child->pos.vx = effect->velocity.vx;
                 child->pos.vy = 0;
                 child->pos.vz = effect->velocity.vz;

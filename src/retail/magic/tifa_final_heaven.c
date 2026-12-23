@@ -48,7 +48,7 @@ void MagicTifaFinalHeaven(void) {
     offset.vx = 0;
     offset.vy = 0;
     offset.vz = -180;
-    MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &offset, &g_MagicTifaChargePos);
+    MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &offset, &g_MagicTifaChargePos);
     if (g_BattlePaused) {
         return;
     }

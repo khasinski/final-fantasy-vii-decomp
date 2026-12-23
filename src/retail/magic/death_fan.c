@@ -13,7 +13,6 @@ extern MagicDeathArc g_MagicDeathArcs[];
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicAddDeathRibbon(MagicDeathTrail* trail, s32 color, s32 lastColor);
 void MagicProjectDeathPoints(MagicDeathTrail* trail, SVECTOR* grip, SVECTOR* tip);
-void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out);
 
 // Like MagicUpdateDeathTrail, but the blades lie level around the reaper, drift outwards and are
 // joined by an arc instead of a straight quad.

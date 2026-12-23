@@ -23,22 +23,7 @@ extern s32 g_MagicFlashScales[FLASH_FRAMES];
 
 void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
 
-void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out) {
-    SVECTOR offset;
-    MATRIX view;
-    MATRIX matrix;
-
-    offset.vx = bone->t[0] - g_BattleWorldView.m.t[0];
-    offset.vy = bone->t[1] - g_BattleWorldView.m.t[1];
-    offset.vz = bone->t[2] - g_BattleWorldView.m.t[2];
-    TransposeMatrix(&g_BattleWorldView.m, &view);
-    ApplyMatrixSV(&view, &offset, &offset);
-    MulMatrix0(&view, bone, &matrix);
-    ApplyMatrixSV(&matrix, point, out);
-    out->vx += offset.vx;
-    out->vy += offset.vy;
-    out->vz += offset.vz;
-}
+#include "bone_point.c"
 
 // Smoke that the foot of the tornado throws out.
 void MagicDrawSmoke(void) {
