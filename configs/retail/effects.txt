@@ -222,7 +222,7 @@ shinra dispatch_data flip_8000 shinra
 shower dispatch flip launch sequence_shower shower shower_start
 siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva siva33 siva_forces33 siva_particles33 siva_line siva_release
 sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail sldfang_segment
-slipl dispatch select slipl slipl_start
+slipl dispatch select slipl slipl_start slipl_spawn
 slow dispatch flip_large slow slow_start
 smkball dispatch flip_large smkball smkball_start
 smog2 dispatch flip smog2
