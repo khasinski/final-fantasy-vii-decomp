@@ -163,7 +163,17 @@ s32 SAVEMENU_Title(void);
 s32 SAVEMENU_Main(void);
 void SaveInitCardEvents(void);
 void SaveCleanupCardEvents(void);
+#ifdef RETAIL_JP_INT
+// Two directory entries can correspond to the same slot number on International.
+#define SAVE_ORIGINAL 1
+#define SAVE_INTERNATIONAL 2
+#define SAVE_SLOT_BITS(slot) (3 << ((slot) * 2))
+static inline u32 SaveSlotPresent(s32 slot) { return g_SaveSlotMask & SAVE_SLOT_BITS(slot); }
+u32 GetSaveSlotMask(s32 cardSlot);
+#else
+#define SaveSlotPresent(slot) ((g_SaveSlotMask >> (slot)) & 1)
 u16 GetSaveSlotMask(s32 cardSlot);
+#endif
 SaveHeader* SaveGetHeader(s32 file);
 void SaveFetchAllCardStatus(s32 retryCounter);
 s32 SaveFetchHeader(s32 cardId, s32 slotId);

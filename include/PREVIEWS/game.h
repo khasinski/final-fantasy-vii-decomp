@@ -138,7 +138,10 @@ typedef enum {
     LABEL_SADNESS,
 } Labels;
 
-extern u8 g_MenuLabels[][18]; // by Labels
+#ifndef MENU_LABEL_SIZE
+#define MENU_LABEL_SIZE 18
+#endif
+extern u8 g_MenuLabels[][MENU_LABEL_SIZE]; // by Labels
 
 typedef enum {
     INIT_YAMADA,
@@ -1513,7 +1516,11 @@ extern u8 g_ChocoboRate;
 extern u8 g_PreemptiveRate;
 extern s32 g_BattleSceneID;
 extern Gpu g_PolyPtr;
+#ifdef RETAIL_JP_INT
+extern u32 g_SaveSlotMask;
+#else
 extern u16 g_SaveSlotMask;
+#endif
 extern s32 g_MenuRenderBufferIndex;
 extern s32 g_BattleLoadFlags;
 extern OT_TYPE* g_CurrentOT;

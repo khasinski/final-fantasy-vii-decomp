@@ -30,8 +30,10 @@ extern u8 g_StatStatusPolys[2][0x4000];
 extern s32 g_StatPartySlot;
 extern MenuTable g_StatMenuTables[3];
 #else
+#ifndef STAT_DIGITS
 #define STAT_VALUE_X 88
 #define STAT_DIGITS 3
+#endif
 #define STAT_LABEL_Y 0
 #define LIMIT_LEVEL_X 212
 #define DrawStatLabel SysMenuDraw8widthFont
@@ -122,9 +124,6 @@ static void DrawCharacterHeader(void) {
     SysMenuSetDrawMode(0, 1, 0x7F, &rect);
 }
 
-#ifdef STAT_SEPARATE_PAGES
-static void DrawElementPage(s32 x, s32 y);
-#else
 // The status names as single letters, 13 to a line, the ones that apply lit up.
 // Row 0 is what the character's attack inflicts, row 1 what the character is immune to.
 static void DrawStatusRow(s32 x, s32 y, s32 row) {
@@ -194,6 +193,9 @@ static void DrawElementRow(s32 x, s32 y, s32 row) {
     }
 }
 
+#ifdef STAT_SEPARATE_PAGES
+#include "../../../retail/statmenu/element_page.inc"
+#else
 static void DrawElementPage(s32 x, s32 y) {
     s32 unused[2];
     RECT rect;
