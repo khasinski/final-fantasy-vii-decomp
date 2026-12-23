@@ -132,7 +132,7 @@ kafun flip impact_1800 kafun kafun_start
 kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
 kama dispatch endpoints flip sequence_kama kama_puff kama kama_start
 kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start
-kien flip sequence_kama kien_slash kien_blade kien_start
+kien flip sequence_kama kien_slash kien_blade kien_start kien
 kinzan dispatch flip path kinzan kinzan_start
 knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite knights_unit knights_sparkle knights_ember knights_bone_pos knights_orb knights_spawn_model knights_step_skeleton knights_impact_sparks knights_ramp knights_slash_ring kujata_ground_wave sprite_tile
 kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start
@@ -193,7 +193,7 @@ queir dispatch select queir_ground queir
 raise select raise
 rakuseki dispatch flip impact_1800 rakuseki_view rakuseki rakuseki_rocks
 ranto dispatch_data flip_8000 ranto
-re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow
+re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow re_do
 reazer dispatch geometry select reazer_line reazer_blast reazer_beam_poly reazer_start
 reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
 reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice reito_start
@@ -239,7 +239,7 @@ tan flip impact_exact_1c00 tan
 tbreath dispatch flip_table impact_exact_3000 targets view tbreath tbreath_blast
 tears dispatch flip_large follow tears tears_start
 threat dispatch flip_large threat_start threat
-thunder2 debris_short dispatch path_9 sequence_geki shockwave tail thunder2_spike
+thunder2 debris_short dispatch flip_fade path_9 sequence_geki shockwave tail thunder2_bolt thunder2_spike thunder2_start thunder2
 thundg1 bolt_ground bolt_ring bolt_rock bolt_spark bolt_start bolt_update dispatch flip_last pair_position
 thundg2 bolt_shower dispatch
 tifa dispatch_data geometry variants_combo world_line tifa_extent tifa_blast tifa_flash tifa_glint tifa_poly_g3 tifa_poly_ft tifa_project_tri tifa_transform tifa_fan tifa_circle tifa_hit_fx tifa_shockwave tifa_rings tifa_meteor_rock tifa_waterkick tifa_dolphin tifa_debris tifa_finalheaven tifa_queue_vram tifa_init tifa_flip tifa_first_target tifa_flash_orb tifa_charge_orb

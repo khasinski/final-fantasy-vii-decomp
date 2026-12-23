@@ -19,12 +19,19 @@ extern MagicPageEffect g_BattleEffectSlots[];
 extern u8 g_MagicPages[2][MAGIC_PAGE_STRIDE];
 extern void* g_MagicPrimBuffer;
 
+#ifdef MAGIC_PAGE_FADE
+void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
+#endif
+
 void MagicFlipPage(void) {
     MagicPageEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     g_MagicPrimBuffer = g_MagicPages[effect->page];
     effect->page ^= 1;
     if (g_BattleEffectCount < 2) {
+#ifdef MAGIC_PAGE_FADE
+        BattleFixedPointRampUpdateInit(0, MAGIC_PAGE_FADE);
+#endif
         effect->startFrame = EFFECT_DONE;
     }
 }
