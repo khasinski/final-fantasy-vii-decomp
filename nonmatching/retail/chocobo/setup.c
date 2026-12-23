@@ -1,5 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
-// USA 0x800A34A8, 4156 bytes. All but one swap of s4 and s5 matched with a plain g_ChocoboSegments.
+// USA 0x800A34A8, 4156 bytes. Draft: only registers s4 and s5 are swapped (9 instructions).
 #ifndef RETAIL_JP
 #include <game.h>
 #include <libgte.h>
