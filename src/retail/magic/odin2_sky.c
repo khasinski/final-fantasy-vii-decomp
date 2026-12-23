@@ -135,17 +135,17 @@ void MagicDrawFog(void) {
         frame -= 35;
         if (frame < 10) {
             level = (((frame << 12) / 10) << 6) >> 12;
-            goto color;
+            g_MagicFog.color.r = level;
+            g_MagicFog.color.g = level;
+            g_MagicFog.color.b = level;
+        } else if ((frame -= 10) < 15) {
+            level = 0x40;
+            g_MagicFog.color.r = level;
+            g_MagicFog.color.g = level;
+            g_MagicFog.color.b = level;
         } else {
-            frame -= 10;
-            if (frame < 15) {
-                level = 0x40;
-color:
-                g_MagicFog.color.b = g_MagicFog.color.g = g_MagicFog.color.r = level;
-            } else {
-                effect->startFrame = EFFECT_DONE;
-                return;
-            }
+            effect->startFrame = EFFECT_DONE;
+            return;
         }
     }
     MagicSetViewPosition(&effect->pos, 0, &g_MagicFogMatrix);
