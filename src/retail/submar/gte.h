@@ -22,6 +22,14 @@
 #define gte_stline01(line) __asm__ volatile("swc2 $12,8(%0); swc2 $13,12(%0)" : : "r"(line) : "memory")
 #define gte_rtps_nop() __asm__ volatile("nop; nop; .word 0x4A180001; nop")
 
+// Without waiting for the result of the last command.
+#define gte_rtpt_b() __asm__ volatile(".word 0x4A280030")
+#define gte_readflag_b(value) __asm__ volatile("cfc2 %0,$31" : "=r"(value))
+#define gte_stsxy3_b(xy0, xy1, xy2)                                                                \
+    __asm__ volatile("swc2 $12,%0; swc2 $13,%1; swc2 $14,%2" : "=m"(xy0), "=m"(xy1), "=m"(xy2))
+#define gte_readsz_b(z1, z2, z3)                                                                   \
+    __asm__ volatile("mfc2 %0,$17; mfc2 %1,$18; mfc2 %2,$19" : "=r"(z1), "=r"(z2), "=r"(z3))
+
 #define gte_ldir(x, y, z)                                                                          \
     gte_mtc2(x, 9);                                                                                \
     gte_mtc2(y, 10);                                                                               \

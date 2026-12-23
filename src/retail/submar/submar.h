@@ -34,17 +34,22 @@
 
 // What the player is warned of.
 #ifdef RETAIL_JP
-#define SUB_ALERT_HULL_MASK 0x0003
-#define SUB_ALERT_HULL_HIGH 0x0002
-#define SUB_ALERT_SCRAPE 0x0004
+#define SUB_ALERT_FLOOR_MASK 0x0003
+#define SUB_ALERT_FLOOR_HIT 0x0002
+#define SUB_ALERT_MINE 0x0004
 #define SUB_ALERT_ENEMY_NEAR 0x0100
 #define SUB_ALERT_TORPEDO_NEAR 0x0200
 #define SUB_ALERT_ENEMY 0x0400
 #define SUB_ALERT_TORPEDO 0x0800
 #else
-#define SUB_ALERT_HULL_MASK 0x0300
-#define SUB_ALERT_HULL_HIGH 0x0200
-#define SUB_ALERT_SCRAPE 0x0400
+// Something is in the way. Then the submarine turns by itself.
+#define SUB_ALERT_AHEAD 0x0001
+#define SUB_ALERT_LEFT 0x0004
+#define SUB_ALERT_RIGHT 0x0008
+#define SUB_ALERT_FLOOR_MASK 0x0300
+#define SUB_ALERT_FLOOR_NEAR 0x0100
+#define SUB_ALERT_FLOOR_HIT 0x0200
+#define SUB_ALERT_MINE 0x0400
 #define SUB_ALERT_ENEMY_NEAR 0x1000
 #define SUB_ALERT_TORPEDO_NEAR 0x2000
 #define SUB_ALERT_ENEMY 0x4000
@@ -243,7 +248,7 @@ typedef struct {
     /* 0x05C */ SVECTOR moveRot;
     /* 0x064 */ SVECTOR moveDir;
     /* 0x06C */ s32 camera;
-    /* 0x070 */ s32 unk70;
+    /* 0x070 */ s32 farCamera; // the fifth preset is on
     /* 0x074 */ s32 camDist;
     /* 0x078 */ s32 unk78[4];
     /* 0x088 */ SVECTOR viewPos; // the point of the sea floor that it looks at
@@ -251,8 +256,8 @@ typedef struct {
     /* 0x094 */ s32 camMode;
     /* 0x098 */ s32 camFixed; // the camera does not turn with the submarine
     /* 0x09C */ u32 alerts;
-    /* 0x0A0 */ s32 unkA0;
-    /* 0x0A4 */ s32 unkA4;
+    /* 0x0A0 */ s32 turnsBack; // it turns without the pad
+    /* 0x0A4 */ s32 lastTurn; // see SUB_TURN_RIGHT
     /* 0x0A8 */ s32 speedLevel;
     /* 0x0AC */ s32 speed;
     /* 0x0B0 */ SubModel* model;
@@ -280,6 +285,10 @@ typedef struct {
     /* 0x28 */ s32 sonarSpeed;
     /* 0x2C */ s32 pad2C;
 } SubCamPreset;
+
+// Which way the player turned last.
+#define SUB_TURN_RIGHT 1
+#define SUB_TURN_LEFT 2
 
 // The way from one camera to another.
 typedef struct {
@@ -414,6 +423,7 @@ extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
 
 extern SubPlayer g_SubPlayer;
+extern s32 g_SubSpeeds[19];
 extern s32 g_SubShots; // all torpedoes that the player fired
 extern s32 g_SubTubeSide;
 extern s32 g_SubTubeUp;
@@ -490,6 +500,7 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
 void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
 void SubStepCamera(void);
+void SubStartPlayer(SubPlayerStart* start);
 void SubTrimOt(void);
 void SubDrawFloor(void);
 void SubUpdateFloor(void);
@@ -501,6 +512,9 @@ void SubDrawPlayerDepth(void);
 void SubAimTorpedoes(void);
 void SubUpdateTorpedoes(void);
 void SubFireTorpedo(void);
+void SubDrawTrails(void);
+void SubControlPlayer(void);
+void SubProbePlayer(void);
 void SubSteerTorpedo(SubTorpedo* torpedo);
 void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);
