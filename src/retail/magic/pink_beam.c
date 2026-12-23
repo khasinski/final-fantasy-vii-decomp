@@ -1,13 +1,18 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "pink_beam.h"
+#include "pink.h"
 
 #ifndef BEAM_GROWTH
 #define BEAM_GROWTH 10
 #define BEAM_RANDOM_ANGLE() (rand() & 0xFFF)
 #endif
+
+extern MagicSpark g_MagicSparks[SPARK_COUNT];
 extern u16 g_MagicBeamLevel;
 extern VECTOR g_MagicBeamScale;
 extern ModelRenderDesc g_MagicBeam;
+
+MagicSpark* MagicNewSpark(void);
+void MagicDrawSparks(MagicBeamEffect* effect);
 
 void MagicUpdateSparks(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;

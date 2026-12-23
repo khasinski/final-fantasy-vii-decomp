@@ -7,7 +7,7 @@ angermax dispatch_data flip_large angermax angermax_hit angermax_blade angermax_
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_render_target antlion_pit_draw antlion_sink antlion_tick
 aqua dispatch select aqua
 atomic atomic atomic_ball atomic_light atomic_path atomic_start endpoints flip
-awa awa awa_beam awa_reset awa_start awa_stream beam_spark dispatch endpoints_8 flip impact_1000
+awa awa awa_beam awa_reset awa_start awa_stream beam_spark dispatch endpoints_8 flip impact_1000 pink_sparks
 ayasii dispatch select kusai
 bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start
 beam select beam_start geometry_272 beam
@@ -182,7 +182,7 @@ onsen dispatch eruption eruption_path_steam eruption_start flip path
 osen dispatch flip impact_battle_exact_1000 scene_matrix osen_start osen_impact
 otsunami dispatch flip sequence_water wave wave_start wave_surface
 phoenix camera dispatch_data duration ease script sprite phoenix_sparkle model_prims_lit phoenix_blaze phoenix_burst phoenix_ember phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_rise phoenix_start phoenix_wave phoenix_wave_height phoenix_render_target
-pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start
+pink beam_spark dispatch flip impact_1000 pink_beam pink_drop pink_sparks pink_start
 punch fist fist_launch fist_start flip
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
