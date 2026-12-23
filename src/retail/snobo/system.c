@@ -4,8 +4,6 @@
 #include "tmd.h"
 
 #define SNOW_TEXTURE_BUFFER 0x80120000
-#define SNOW_OT_SIZE 0x1000
-
 extern u32 g_SnowPrevButtons;
 extern u32 g_SnowRepeatButtons;
 extern s32 g_SnowRepeatTimer;

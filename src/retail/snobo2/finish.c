@@ -161,7 +161,7 @@ void SnowMainFadeToRestart(void) {
     }
     g_SnowFinish.timer += 8;
     if (g_SnowFinish.timer < 0x100) {
-        SnowDrawFade(g_SnowFinish.timer, g_SnowOt);
+        SnowDrawFadeToWhite(g_SnowFinish.timer, g_SnowOt);
         g_SnowPressedButtons = 0;
         g_SnowButtons = 0;
         g_SnowRunActive = 0;
@@ -171,7 +171,7 @@ void SnowMainFadeToRestart(void) {
             SNOW_KEEPS_GHOST()) {
             SnowSaveGhost();
         }
-        SnowDrawColorFade(0xFFFFFF, g_SnowOt);
+        SnowFillScreen(0xFFFFFF, g_SnowOt);
         g_SnowMainState = SnowMainRestart;
     }
 }
@@ -188,7 +188,7 @@ void SnowMainLeave(void) {
         g_SnowRunActive = 0;
         SnowRunFrameActive();
     } else {
-        SnowDrawColorFade(0, g_SnowOt);
+        SnowFillScreen(0, g_SnowOt);
         g_SnowRunning = 0;
     }
 }
@@ -197,6 +197,6 @@ void SnowMainRestart(void) {
     SnowInitSound();
     SnowStartAmbience();
     SnowStartRun(0, 0, SNOW_STATE_READY);
-    SnowDrawColorFade(0xFFFFFF, g_SnowOt);
+    SnowFillScreen(0xFFFFFF, g_SnowOt);
     g_SnowMainState = SnowMainTitle;
 }

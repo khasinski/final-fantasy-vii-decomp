@@ -24,7 +24,7 @@ void SnowMainTitle(void) {
 #endif
     time = ++SNOW_TITLE_TIMER;
     if (time < 128) {
-        SnowDrawFade(0x100 - time * 2, g_SnowOt);
+        SnowDrawFadeToWhite(0x100 - time * 2, g_SnowOt);
     }
     if (time < SNOW_INTRO_FRAMES) {
         g_SnowCamPreset.rot.vx = ((time * 0x60) >> 8) - 0x20;

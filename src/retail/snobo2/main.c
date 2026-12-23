@@ -43,7 +43,7 @@ extern RECT g_SnowScreens; // both frame buffers
 extern s32 g_SnowGoalMusicOffset;
 extern s16 g_SnowPauseMenu;
 extern s16 g_SnowPauseChoice;
-extern s16 g_SnowFlatCourse; // a trial shows the course without shading
+extern s16 g_SnowCheckered; // the choice of the player for the trials
 
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
@@ -74,7 +74,7 @@ void MINI_Snobo2(void) {
     SetDispMask(1);
     g_SnowRunning = 1;
 #ifndef RETAIL_JP
-    g_SnowFlatCourse = 1;
+    g_SnowCheckered = 1;
 #endif
     g_SnowMainState = SnowMainInit;
 #ifndef RETAIL_JP
@@ -109,14 +109,14 @@ void SnowMainInit(void) {
     SnowInitSound();
     SnowStartAmbience();
     SnowStartRun(0, 0, SNOW_STATE_READY);
-    SnowDrawColorFade(0, g_SnowOt);
+    SnowFillScreen(0, g_SnowOt);
     g_SnowMainState = SnowMainFadeIn;
 }
 
 void SnowMainFadeIn(void) {
     u8 level = g_SnowFinish.timer;
 
-    SnowDrawColorFade((level << 16) | (level << 8) | level, g_SnowOt);
+    SnowFillScreen((level << 16) | (level << 8) | level, g_SnowOt);
     g_SnowFinish.timer += 4;
     if (g_SnowFinish.timer >= 256) {
         g_SnowFinish.timer = 0;
@@ -151,7 +151,7 @@ void SnowMainRun(void) {
             g_SnowCloudTimer = 8;
         }
 #ifndef RETAIL_JP
-        if (!(g_SnowTimeTrial & g_SnowFlatCourse))
+        if (!(g_SnowTimeTrial & g_SnowCheckered))
 #endif
         {
             SnowDrawWake(&g_SnowRider, &g_SnowCamMat, SNOW_SCRATCH, g_SnowRunActive);
@@ -355,7 +355,7 @@ void SnowUpdatePause(void) {
         }
         break;
     case SNOW_PAUSE_SURFACE:
-        g_SnowFlatCourse = g_SnowPauseChoice;
+        g_SnowCheckered = g_SnowPauseChoice;
         if (g_SnowPressedButtons & SNOW_PAD_CHOOSE) {
             g_SnowPaused = 0;
         }
@@ -364,7 +364,7 @@ void SnowUpdatePause(void) {
         if (g_SnowPressedButtons & SNOW_PAD_CHOOSE) {
             if (g_SnowPauseChoice) {
                 g_SnowPauseMenu = SNOW_PAUSE_SURFACE;
-                g_SnowPauseChoice = g_SnowFlatCourse;
+                g_SnowPauseChoice = g_SnowCheckered;
             } else {
                 g_SnowPauseMenu = SNOW_PAUSE_GHOST;
                 g_SnowPauseChoice = g_SnowGhostStyle;

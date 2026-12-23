@@ -107,7 +107,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s16 segmentCount;
     /* 0x02 */ u8 closed; // the rider cannot enter it
-    /* 0x03 */ u8 previous; // courses joined to this one, 0xFF for none
+    /* 0x03 */ u8 previous; // courses joined to this one, SNOW_NO_COURSE for none
     /* 0x04 */ u8 next;
     /* 0x05 */ u8 nextBranch;
     /* 0x06 */ u8 pad06[2];
@@ -118,6 +118,8 @@ typedef struct {
     /* 0x18 */ s16* headings;
     /* 0x1C */ SnowPoint* points;
 } SnowCourse;
+
+#define SNOW_NO_COURSE 0xFF
 
 // Flags of a segment.
 #define SNOW_SEGMENT_SLIPPERY 1
@@ -149,6 +151,9 @@ typedef struct {
 #else
 #define SNOW_SOUND_BUFFER 0x801FC000
 #endif
+
+// The ordering table. The higher an entry, the farther away and the earlier drawn.
+#define SNOW_OT_SIZE 0x1000
 
 typedef u8 SnowCommand[4];
 
@@ -281,7 +286,7 @@ void SnowUpdateCamera(s32 mode);
 void SnowUpdateCameraAngles(void);
 
 // The screen.
-void SnowDrawColorFade(u32 color, u_long* ot);
+void SnowFillScreen(u32 color, u_long* ot);
 void SnowDrawSky(void);
 void SnowLoadTextures(void);
 void SnowSwapBuffers(void);

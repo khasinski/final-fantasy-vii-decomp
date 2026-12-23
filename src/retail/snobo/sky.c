@@ -26,7 +26,6 @@ typedef struct {
 #endif
 #endif
 
-#define SNOW_SKY_OT 0xFFF
 #define SNOW_LEFT -160
 #define SNOW_RIGHT 160
 #define SNOW_CLOUD_SIZE 64
@@ -52,7 +51,7 @@ SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS] = {
 // Fills the screen behind the course: a single color in the fog, otherwise bands that follow the pitch of the camera.
 // On the first course clouds above them turn with the camera.
 void SnowDrawSky(void) {
-    u_long* ot = &g_SnowOt[SNOW_SKY_OT];
+    u_long* ot = &g_SnowOt[SNOW_OT_SIZE - 1];
     u8* prim = g_SnowPrim;
     SnowSkyBand* band;
     s32 i;
@@ -75,8 +74,8 @@ void SnowDrawSky(void) {
 
         SNOW_SET_TAG(rect, 3);
         rect->colorCode = SNOW_FOG_COLOR;
-        rect->xy = SNOW_PAIR(-160, -120);
-        rect->wh = SNOW_PAIR(320, 240);
+        rect->xy = SNOW_SCREEN_XY;
+        rect->wh = SNOW_SCREEN_WH;
         addPrim(ot, rect);
         g_SnowPrim = (u8*)(rect + 1);
         return;
@@ -158,7 +157,7 @@ void SnowDrawSky(void) {
 
         SNOW_SET_TAG(rect, 3);
         rect->colorCode = 0x60D75C0F;
-        rect->xy = SNOW_PAIR(-160, -120);
+        rect->xy = SNOW_SCREEN_XY;
         rect->wh = SNOW_PAIR(320, -(top + 120));
         addPrim(ot, rect);
         prim = (u8*)(rect + 1);

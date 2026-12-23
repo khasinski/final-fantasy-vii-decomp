@@ -6,14 +6,14 @@
 
 // Work area in the scratchpad while the course is drawn.
 typedef struct {
-    /* 0x000 */ u8 flat;     // draw without shading, for the map
+    /* 0x000 */ u8 checkered; // draw in squares of two colors instead of the shaded snow
     /* 0x001 */ u8 pad001;
     /* 0x002 */ u8 newCourse; // the last tile was the end of a course
     /* 0x003 */ u8 branching;
-    /* 0x004 */ s16 column;
+    /* 0x004 */ s16 column; // of the checkered tile
     /* 0x006 */ u8 pad006[6];
-    /* 0x00C */ u32 flatColors[2];
-    /* 0x014 */ s32 facing;
+    /* 0x00C */ u32 checkerColors[2];
+    /* 0x014 */ s32 facing; // negative for a triangle that is seen from behind
     /* 0x018 */ SnowPoint origin;
     /* 0x024 */ s16 segment;
     /* 0x026 */ s16 courseId;

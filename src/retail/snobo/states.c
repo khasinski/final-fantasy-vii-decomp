@@ -17,7 +17,7 @@ void SnowMainFadeIn(void) {
 
     g_SnowFade.timer += 4;
     c = g_SnowFade.timer;
-    SnowDrawColorFade((c << 16) | (c << 8) | c, g_SnowOt);
+    SnowFillScreen((c << 16) | (c << 8) | c, g_SnowOt);
     if (g_SnowFade.timer >= 0xFC) {
         g_SnowFade.timer = 0;
         g_SnowMainState = SnowMainTitle;
@@ -141,7 +141,7 @@ void SnowMainFinish(void) {
     SnowStepRun(1, 1);
     if (++g_SnowFade.timer > 60) {
         g_SnowFade.level += 2;
-        SnowDrawFade(g_SnowFade.level, g_SnowOt);
+        SnowDrawFadeToWhite(g_SnowFade.level, g_SnowOt);
         if (g_SnowFade.level >= 0xFC) {
             g_SnowMainState = SnowMainFadeOut;
         }
@@ -152,7 +152,7 @@ void SnowMainFadeOut(void) {
     s32 level = g_SnowFade.level -= 4;
 
     level &= 0xFF;
-    SnowDrawColorFade((level << 16) | (level << 8) | level, g_SnowOt);
+    SnowFillScreen((level << 16) | (level << 8) | level, g_SnowOt);
     if (g_SnowFade.level <= 0) {
         g_SnowRunning = 0;
     }

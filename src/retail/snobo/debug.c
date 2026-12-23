@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
+#include "prims.h"
 #include "yaw.h"
 #include <gtemac.h>
 #include <inline_o.h>
@@ -15,7 +16,7 @@ typedef struct {
 SVECTOR g_SnowAxisVerts[6] = {{-32, 0, 0}, {32, 0, 0}, {0, 0, 32}, {0, 0, -64}, {0, 0, 0}, {0, -96, 0}};
 CVECTOR g_SnowAxisColors[3] = {{0, 0, 240}, {240, 0, 0}, {240, 0, 0}};
 
-// Neither is called.
+// Nothing calls these two functions.
 void SnowDrawDebugAxes(MATRIX* mat) {
     SVECTOR v;
     s32 otz;
@@ -97,7 +98,7 @@ void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
     gte_SetTransMatrix(mat);
 
     prim = (POLY_G3*)g_SnowPrim;
-    prim->tag = 0x06000000;
+    SNOW_SET_TAG(prim, 6);
     *(u32*)&prim->r0 = 0x30F08080;
     *(u32*)&prim->r1 = 0x0080F080;
     *(u32*)&prim->r2 = 0x008080F0;
