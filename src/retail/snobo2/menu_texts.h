@@ -59,8 +59,9 @@
 #define TEXT_SLEIGH "TRINEO"
 #define TEXT_SNOW "NIEVE"
 #define TEXT_CHECKED "DAMERO"
-#define TEXT_GHOST "FANTASMA"
-#define TEXT_SURFACE "SUPERFICIE"
+// The Spanish release has these two the wrong way round: "surface" opens the ghosts and "ghost" the look of the course.
+#define TEXT_GHOST "SUPERFICIE"
+#define TEXT_SURFACE "FANTASMA"
 #define TEXT_TECHNIQUE "TE(CNICA"
 #define TEXT_TIME "TIEMPO"
 #define TEXT_BALLOON "GLOBO"
