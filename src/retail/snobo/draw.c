@@ -1,0 +1,612 @@
+//! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "draw.h"
+#include "tmd.h"
+#include "yaw.h"
+#include <inline_o.h>
+
+#define SNOW_NEAR 0x1000
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_IS_FLAT(work) ((work)->flat)
+#else
+#define SNOW_IS_FLAT(work) ((work)->flat & 1)
+#endif
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_POST_MODEL 0xAF
+#else
+#define SNOW_POST_MODEL 0xE6
+#endif
+
+typedef struct {
+    u32 tag;
+    u32 color;
+    u32 xy[3];
+} SnowFlatPrim;
+
+typedef struct {
+    u32 tag;
+    struct {
+        u32 color, xy;
+    } v[3];
+} SnowTriPrim;
+
+typedef struct {
+    u32 tag;
+    struct {
+        u32 color, xy;
+    } v[4];
+} SnowQuadPrim;
+
+typedef union {
+    u32 word;
+    struct {
+        s16 x, y;
+    } pos;
+    struct {
+        u8 r, g, b, code;
+    } rgb;
+} SnowPacked;
+
+extern MATRIX g_SnowCamMat;
+extern SnowPoint g_SnowCamPos;
+extern u_long* g_SnowOt;
+extern u_long* g_SnoboPrimPtr;
+extern s16 g_SnowCourseId;
+#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
+extern u8 g_Snow2FinishFlag; // set for a time trial
+extern u8 g_SnowFlatCourse;
+#endif
+extern u32 g_SnowMapColors[][2];
+extern s16 g_SnowFencePosts[6]; // vertices with a post at both sides of the course
+extern s16 g_SnowEventBases[];
+
+void SnowActivateEvent(s32 id);
+void SnowUpdateProps(SnowDrawWork* work);
+
+void SnoboAddVisibleProp(SnowDrawWork* work);
+void SnoboSetupSegMatrix(SnowDrawWork* work);
+s32 SnoboTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors);
+void SnowDrawTile(SnowDrawWork* work);
+void SnoboTransformSegVerts(SnowDrawWork* work);
+void SnoboSubdivideRow(SnowDrawWork* work);
+void SnowQueueTileModels(SnowDrawWork* work);
+void SnowTriggerSegmentEvents(SnowDrawWork* work);
+
+// Draws the tiles around the rider, starting some tiles behind him. Where the
+// course splits, the tiles of both branches are drawn.
+#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
+void SnowDrawCourse(s32 behind, s16 count) {
+#else
+void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
+#endif
+    SnowDrawWork* work = SNOW_DRAW_WORK;
+    s16 segment;
+    s16 courseId;
+    s16 previous;
+    u32* sxy;
+    u32* sz;
+    u32* colors;
+
+    work->branch = 0;
+#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
+    work->flat = g_Snow2FinishFlag & g_SnowFlatCourse;
+#else
+    work->flat = flat;
+#endif
+    work->camera = g_SnowCamMat;
+    work->tilesLeft = count;
+    work->tileCount = 0;
+    work->riderCourse = g_SnowCourseId;
+    work->riderSegment = g_SnowSegment;
+    work->ot = g_SnowOt;
+    work->prim = g_SnoboPrimPtr;
+    work->origin.x = g_SnowCamPos.x;
+    work->origin.y = g_SnowCamPos.y;
+    work->origin.z = g_SnowCamPos.z;
+    segment = g_SnowSegment - behind;
+    courseId = g_SnowCourseId;
+    if (segment < 0) {
+        previous = g_SnowCourse->previous;
+        if (previous == 0xFF) {
+            segment = 0;
+        } else {
+            segment += g_SnowCourses[previous].segmentCount;
+            if (segment < 0) {
+                segment = 0;
+            }
+            courseId = previous;
+        }
+    }
+    work->segment = segment;
+    work->courseId = courseId;
+    work->course = &g_SnowCourses[courseId];
+    work->point = &work->course->points[work->segment];
+    SnoboSetupSegMatrix(work);
+    SnoboTransformSegVerts(work);
+    // A loop here would change the registers of the inner one.
+drawBranch:
+    SnowDrawTile(work);
+    SnoboAddVisibleProp(work);
+    work->branching = 0;
+    while (work->tilesLeft-- > 0) {
+        if (work->tile->kind == 3) {
+            work->courseId = work->course->next;
+            work->branch = work->course->nextBranch;
+            work->course = &g_SnowCourses[work->courseId];
+            work->segment = 0;
+            work->point = work->course->points;
+            work->branchTilesLeft = --work->tilesLeft;
+            work->newCourse = 1;
+        } else {
+            if (++work->segment >= work->course->segmentCount) {
+                break;
+            }
+            work->newCourse = 0;
+            work->point++;
+        }
+        SnoboSetupSegMatrix(work);
+        if (work->newCourse) {
+            SnoboTransformSegVertsStitch(work, work->stitchSxy, work->stitchSz, work->stitchColors);
+        } else {
+            SnoboTransformSegVertsStitch(work, &work->sxy[42], &work->sz[42], &work->colors[42]);
+        }
+        SnowDrawTile(work);
+        SnoboAddVisibleProp(work);
+    }
+    if (work->branch) {
+        work->courseId = work->branch;
+        work->branch = 0;
+        work->course = &g_SnowCourses[work->courseId];
+        work->segment = 0;
+        work->point = work->course->points;
+        work->tilesLeft = work->branchTilesLeft;
+        SnoboSetupSegMatrix(work);
+        // The other branch starts at the right half of the split row.
+        sxy = work->stitchSxy;
+        sz = work->stitchSz;
+        colors = work->stitchColors;
+        sxy += SNOW_ROW - 1;
+        sz += SNOW_ROW - 1;
+        colors += SNOW_ROW - 1;
+        if (!SnoboTransformSegVertsStitch(work, sxy, sz, colors)) {
+            goto drawBranch;
+        }
+    }
+    g_SnoboPrimPtr = work->prim;
+    SnowQueueTileModels(work);
+    SnowTriggerSegmentEvents(work);
+    SnowUpdateProps(work);
+}
+
+void SnoboAddVisibleProp(SnowDrawWork* work) {
+    SnowDrawnTile* drawn = &g_SnoboVisibleProps[work->tileCount];
+
+    drawn->courseId = work->courseId;
+    drawn->segment = work->segment;
+    drawn->tile = work->tile;
+    drawn->mat = work->mat;
+    work->tileCount++;
+}
+
+// Places the current tile and gives the GTE its matrix.
+void SnoboSetupSegMatrix(SnowDrawWork* work) {
+    SnowSinCos* sc;
+    s32 yaw;
+    s16 sinVal;
+    s16 cosVal;
+    MATRIX* local;
+    MATRIX* world;
+    MATRIX* camera;
+
+    yaw = work->course->headings[work->segment];
+    sc = &g_SnowSinCos[yaw & 0xFFF];
+    sinVal = sc->sin;
+    cosVal = sc->cos;
+    work->local.m[1][1] = 0x1000;
+    work->local.m[0][1] = 0;
+    work->local.m[1][0] = 0;
+    work->local.m[1][2] = 0;
+    work->local.m[2][1] = 0;
+    work->local.m[0][2] = sinVal;
+    work->local.m[0][0] = cosVal;
+    work->local.m[2][0] = -sinVal;
+    work->local.m[2][2] = cosVal;
+
+    work->local.t[0] = work->point->x - work->origin.x;
+    work->local.t[1] = work->point->y - work->origin.y;
+    work->local.t[2] = work->point->z - work->origin.z;
+
+    camera = &work->camera;
+    local = &work->local;
+
+    gte_SetRotMatrix(camera);
+    gte_ldclmv(&local->m[0][0]);
+    gte_rtir();
+    world = &work->mat;
+    gte_stclmv(&world->m[0][0]);
+    gte_ldclmv(&work->local.m[0][1]);
+    gte_rtir();
+    gte_stclmv(&work->mat.m[0][1]);
+    gte_ldclmv(&work->local.m[0][2]);
+    gte_rtir();
+    gte_stclmv(&work->mat.m[0][2]);
+    gte_SetTransMatrix(camera);
+    gte_ldlv0(&work->local.t[0]);
+    gte_rt();
+    gte_stlvl(&work->mat.t[0]);
+
+    gte_SetRotMatrix(world);
+    gte_SetTransMatrix(world);
+
+    work->tile = &g_SnowTiles[work->course->tiles[work->segment]];
+}
+
+// Transforms the vertices of a tile. Its first row is the last one of the tile before it.
+s32 SnoboTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors) {
+    u32* sxyDst;
+    u32* szDst;
+    u32* colorDst;
+    SVECTOR* v;
+    u32* colorSrc;
+    s32 n;
+
+    sxyDst = work->sxy;
+    szDst = work->sz;
+    colorDst = work->colors;
+    for (n = SNOW_ROW; --n != -1;) {
+        *sxyDst++ = *prevSxy++;
+        *szDst++ = *prevSz++;
+        *colorDst++ = *prevColors++;
+    }
+
+    v = &work->tile->verts[SNOW_ROW];
+    n = SNOW_TILE_VERTS - SNOW_ROW;
+    do {
+        gte_ldv3(&v[0], &v[1], &v[2]);
+        gte_rtpt();
+        gte_stsxy3(&sxyDst[0], &sxyDst[1], &sxyDst[2]);
+        gte_stsz3c(szDst);
+        n -= 3;
+        v += 3;
+        sxyDst += 3;
+        szDst += 3;
+    } while (n > 0);
+
+    colorSrc = &work->tile->colors[SNOW_ROW];
+    for (n = SNOW_TILE_VERTS - SNOW_ROW; --n != -1;) {
+        *colorDst++ = *colorSrc++;
+    }
+
+    if (work->tile->kind == 3) {
+        SnoboSubdivideRow(work);
+    }
+    return 0;
+}
+
+void SnowDrawTile(SnowDrawWork* work) {
+    s32 i;
+    s32 column;
+    u32 poly;
+    u32* polys;
+
+    if (!SNOW_IS_FLAT(work)) {
+        if (work->sz[45] < SNOW_NEAR) {
+            SnowTriPrim* prim = (SnowTriPrim*)work->prim;
+
+            s32 a, b, c;
+            u32 depth;
+
+            polys = (u32*)work->tile->polys;
+            for (i = SNOW_TILE_POLYS - 1; i != -1; i--) {
+                a = *polys++;
+                b = (u32)a >> 8;
+                c = (u32)a >> 16;
+                a &= 0xFF;
+                b &= 0xFF;
+                c &= 0xFF;
+                gte_ldsxy3(work->sxy[a], work->sxy[b], work->sxy[c]);
+                gte_nclip();
+                gte_stopz(&work->facing);
+                if (work->facing >= 0) {
+                    depth = work->sz[a];
+                    if (depth < work->sz[b]) {
+                        depth = work->sz[b];
+                    }
+                    if (depth < work->sz[c]) {
+                        depth = work->sz[c];
+                    }
+                    depth = (s32)depth >> 2;
+                    if (depth - 1 < 0xFFF) {
+                        prim->tag = 0x06000000;
+                        prim->v[0].color = work->colors[a];
+                        prim->v[0].xy = work->sxy[a];
+                        prim->v[1].color = work->colors[b];
+                        prim->v[1].xy = work->sxy[b];
+                        prim->v[2].color = work->colors[c];
+                        prim->v[2].xy = work->sxy[c];
+                        addPrim(&work->ot[depth], prim);
+                        prim++;
+                    }
+                }
+            }
+            work->prim = (u_long*)prim;
+        } else {
+            SnowQuadPrim* prim = (SnowQuadPrim*)work->prim;
+            s32 a, b, c, d;
+            u32 depth;
+
+            a = 0;
+            column = 0;
+            do {
+                b = a + 1;
+                c = a + SNOW_ROW;
+                d = a + SNOW_ROW + 1;
+                gte_ldsxy3(work->sxy[a], work->sxy[b], work->sxy[c]);
+                gte_nclip();
+                gte_stopz(&work->facing);
+                if (work->facing >= 0) {
+                    depth = work->sz[a];
+                    if (depth < work->sz[b]) {
+                        depth = work->sz[b];
+                    }
+                    if (depth < work->sz[c]) {
+                        depth = work->sz[c];
+                    }
+                    if (depth < work->sz[d]) {
+                        depth = work->sz[d];
+                    }
+                    depth = (s32)depth >> 2;
+                    if (depth - 1 < 0xFFF) {
+                        prim->tag = 0x08000000;
+                        prim->v[0].color = work->colors[a] | 0x08000000;
+                        prim->v[0].xy = work->sxy[a];
+                        prim->v[1].color = work->colors[b];
+                        prim->v[1].xy = work->sxy[b];
+                        prim->v[2].color = work->colors[c];
+                        prim->v[2].xy = work->sxy[c];
+                        prim->v[3].color = work->colors[d];
+                        prim->v[3].xy = work->sxy[d];
+                        addPrim(&work->ot[depth], prim);
+                        prim++;
+                    }
+                }
+                column++;
+                a++;
+                if (column >= SNOW_ROW - 1) {
+                    column = 0;
+                    a++;
+                }
+            } while (a < SNOW_TILE_VERTS - SNOW_ROW - 1);
+            work->prim = (u_long*)prim;
+        }
+    } else {
+        SnowFlatPrim* prim = (SnowFlatPrim*)work->prim;
+        s32 a, b, c, d;
+        u32 depth;
+
+        work->column = 0;
+        work->flatColors[0] = g_SnowMapColors[work->courseId][0];
+        work->flatColors[1] = g_SnowMapColors[work->courseId][1];
+        for (a = 0; a < SNOW_TILE_VERTS - SNOW_ROW; a++) {
+            if (++work->column >= SNOW_ROW) {
+                work->column = 0;
+                continue;
+            }
+            b = a + 1;
+            c = a + SNOW_ROW;
+            d = a + SNOW_ROW + 1;
+            depth = work->sz[a];
+            if (depth < work->sz[b]) {
+                depth = work->sz[b];
+            }
+            if (depth < work->sz[c]) {
+                depth = work->sz[c];
+            }
+            if (depth < work->sz[d]) {
+                depth = work->sz[d];
+            }
+            depth = (s32)depth >> 2;
+            if (depth - 1 < 0xFFF) {
+                gte_ldsxy3(work->sxy[a], work->sxy[b], work->sxy[c]);
+                gte_nclip();
+                gte_stopz(&work->facing);
+                if (work->facing > 0) {
+                    prim->tag = 0x04000000;
+                    prim->color = work->flatColors[a & 1];
+                    prim->xy[0] = work->sxy[a];
+                    prim->xy[1] = work->sxy[b];
+                    prim->xy[2] = work->sxy[c];
+                    addPrim(&work->ot[depth], prim);
+                    prim++;
+                }
+                gte_ldsxy3(work->sxy[b], work->sxy[d], work->sxy[c]);
+                gte_nclip();
+                gte_stopz(&work->facing);
+                if (work->facing > 0) {
+                    prim->tag = 0x04000000;
+                    prim->color = work->flatColors[a & 1];
+                    prim->xy[0] = work->sxy[b];
+                    prim->xy[1] = work->sxy[d];
+                    prim->xy[2] = work->sxy[c];
+                    addPrim(&work->ot[depth], prim);
+                    prim++;
+                }
+            }
+        }
+        work->prim = (u_long*)prim;
+    }
+}
+
+// The same for the first tile, which has no row to take over. The light comes from the tile before it.
+void SnoboTransformSegVerts(SnowDrawWork* work) {
+    u32* sxyDst;
+    u32* szDst;
+    SVECTOR* v;
+    s32 n;
+    s32 prevSeg;
+    u32* colorSrc;
+    s32 i;
+    u32* colorDst;
+
+    sxyDst = work->sxy;
+    szDst = work->sz;
+    v = work->tile->verts;
+    n = SNOW_TILE_VERTS;
+    do {
+        gte_ldv3(&v[0], &v[1], &v[2]);
+        gte_rtpt();
+        gte_stsxy3(&sxyDst[0], &sxyDst[1], &sxyDst[2]);
+        gte_stsz3c(szDst);
+        n -= 3;
+        v += 3;
+        sxyDst += 3;
+        szDst += 3;
+    } while (n > 0);
+
+    prevSeg = work->segment - 1;
+    if (prevSeg < 0) {
+        u8 prevCourse = work->course->previous;
+        if (prevCourse == 0xFF) {
+            colorSrc = work->tile->colors;
+        } else {
+            SnowCourse* c = &g_SnowCourses[prevCourse];
+            colorSrc = &g_SnowTiles[c->tiles[c->segmentCount - 1]].colors[SNOW_TILE_VERTS - SNOW_ROW];
+        }
+    } else {
+        colorSrc = &g_SnowTiles[work->course->tiles[prevSeg]].colors[SNOW_TILE_VERTS - SNOW_ROW];
+    }
+
+    colorDst = work->colors;
+    for (i = SNOW_ROW; --i != -1;) {
+        *colorDst++ = *colorSrc++;
+    }
+    colorSrc = &work->tile->colors[SNOW_ROW];
+    for (i = SNOW_TILE_VERTS - SNOW_ROW; --i != -1;) {
+        *colorDst++ = *colorSrc++;
+    }
+
+    if (work->tile->kind == 3) {
+        SnoboSubdivideRow(work);
+    }
+}
+
+// The first tile of a course has twice as many vertices in its first row.
+// Puts the last row of the tile before it in the stitch buffers and adds the
+// points between the vertices.
+void SnoboSubdivideRow(SnowDrawWork* work) {
+    s32 from;
+    s32 to;
+    u32 depth;
+    u32 next;
+    SnowPacked position0;
+    SnowPacked position1;
+    SnowPacked middle;
+    SnowPacked color;
+    SnowPacked color0;
+    SnowPacked color1;
+
+    to = 0;
+    for (from = SNOW_TILE_VERTS - SNOW_ROW; from < SNOW_TILE_VERTS - 1; from++) {
+        position0.word = work->sxy[from];
+        position1.word = work->sxy[from + 1];
+        work->stitchSxy[to] = position0.word;
+        middle.pos.x = (u32)(position0.pos.x + position1.pos.x) >> 1;
+        middle.pos.y = (u32)(position0.pos.y + position1.pos.y) >> 1;
+        work->stitchSxy[to + 1] = middle.word;
+
+        depth = work->sz[from];
+        next = work->sz[from + 1];
+        work->stitchSz[to] = depth;
+        work->stitchSz[to + 1] = (depth + next) >> 1;
+
+        color0.word = work->colors[from];
+        color1.word = work->colors[from + 1];
+        color.rgb.r = (color0.rgb.r + color1.rgb.r) >> 1;
+        color.rgb.g = (color0.rgb.g + color1.rgb.g) >> 1;
+        color.rgb.b = (color0.rgb.b + color1.rgb.b) >> 1;
+        color.rgb.code = color0.rgb.code;
+        work->stitchColors[to] = color0.word;
+        work->stitchColors[to + 1] = color.word;
+        to += 2;
+    }
+    work->stitchSxy[to] = work->sxy[from];
+    work->stitchSz[to] = work->sz[from];
+    work->stitchColors[to] = work->colors[from];
+}
+
+static inline void SnowQueueModel(MATRIX* mat, s32 model, u32 drawMode) {
+    SnoboTmdQueueItem* item = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+
+    item->mat = *mat;
+    item->xformMode = 0;
+    item->objIdx = model;
+    item->drawMode = drawMode;
+    item->flags = 0;
+}
+
+// Drawn with the matrix of the model before it.
+static inline void SnowQueueSubModel(s32 model) {
+    SnoboTmdQueueItem* item = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+
+    item->xformMode = 2;
+    item->objIdx = model;
+    item->drawMode = 0;
+    item->flags = 0;
+}
+
+// Queues the models that belong to the drawn tiles. Tiles without any get a
+// row of posts at each side.
+void SnowQueueTileModels(SnowDrawWork* work) {
+    SnowDrawnTile* drawn;
+    SVECTOR* vert;
+    SnoboTmdQueueItem* item;
+    u32 models;
+    s32 count;
+    s32 i;
+
+    drawn = g_SnoboVisibleProps;
+    count = work->tileCount;
+    while (--count != -1) {
+        work->mat = drawn->mat;
+        models = g_SnowCourses[drawn->courseId].models[drawn->segment];
+        if (models) {
+            SnowQueueModel(&work->mat, models & 0xFF, 0);
+            for (models >>= 8; models; models >>= 8) {
+                SnowQueueSubModel(models & 0xFF);
+            }
+        } else {
+            work->local.t[0] = work->mat.t[0];
+            work->local.t[1] = work->mat.t[1];
+            work->local.t[2] = work->mat.t[2];
+            for (i = 0; i < 6; i++) {
+                vert = &drawn->tile->verts[g_SnowFencePosts[i]];
+                work->vector.vx = vert->vx;
+                work->vector.vy = vert->vy;
+                work->vector.vz = vert->vz;
+                gte_SetRotMatrix(&work->mat);
+                gte_ldv0(&work->vector);
+                gte_rtv0();
+                gte_stlvnl(work->mat.t);
+                work->mat.t[0] += work->local.t[0];
+                work->mat.t[1] += work->local.t[1];
+                work->mat.t[2] += work->local.t[2];
+                item = &g_SnoboTmdQueue[g_SnoboTmdQueueCount++];
+                item->mat = work->mat;
+                item->xformMode = 0;
+                item->objIdx = SNOW_POST_MODEL;
+                item->drawMode = 2;
+                item->flags = 0;
+            }
+        }
+        drawn++;
+    }
+}
+
+void SnowTriggerSegmentEvents(SnowDrawWork* work) {
+    SnowDrawnTile* drawn;
+    s16 count;
+
+    drawn = g_SnoboVisibleProps;
+    for (count = work->tileCount; --count != -1; drawn++) {
+        SnowActivateEvent(g_SnowEventBases[drawn->courseId] + drawn->segment);
+    }
+}

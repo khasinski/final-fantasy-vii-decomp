@@ -3737,13 +3737,6 @@
         "write": "0x80042a18"
       }
     },
-    "src/retail/snobo/add_vis_prop.c": {
-      "size": 152,
-      "addresses": {
-        ".text": "0x800a24c8",
-        "g_SnoboVisibleProps": "0x800ff824"
-      }
-    },
     "src/retail/snobo/bcd.c": {
       "size": 136,
       "addresses": {
@@ -3910,12 +3903,6 @@
       "size": 40,
       "addresses": {
         ".text": "0x800bcb74"
-      }
-    },
-    "src/retail/snobo/model.c": {
-      "size": 124,
-      "addresses": {
-        ".text": "0x800a64fc"
       }
     },
     "src/retail/snobo/motion.c": {
@@ -4329,39 +4316,6 @@
         "g_SnowWallHeight": "0x800d4ac8"
       }
     },
-    "src/retail/snobo/seg_events.c": {
-      "size": 160,
-      "addresses": {
-        ".text": "0x800a3628",
-        "SnowActivateEvent": "0x800b7bfc",
-        "g_SnowEventBases": "0x800bff10",
-        "g_SnowSegmentEvents": "0x800ff824"
-      }
-    },
-    "src/retail/snobo/seg_matrix.c": {
-      "size": 672,
-      "addresses": {
-        ".text": "0x800a2560",
-        "g_SnoboSegTemplates": "0x800c00ac",
-        "g_SnoboSinCosTable": "0x8004bc00"
-      }
-    },
-    "src/retail/snobo/seg_verts.c": {
-      "size": 440,
-      "addresses": {
-        ".text": "0x800a2fd8",
-        "SnoboSubdivideRow": "0x800a3190",
-        "g_SnoboCourses": "0x800d3874",
-        "g_SnoboSegTemplates": "0x800c00a0"
-      }
-    },
-    "src/retail/snobo/seg_verts_stitch.c": {
-      "size": 312,
-      "addresses": {
-        ".text": "0x800a2800",
-        "SnoboSubdivideRow": "0x800a3190"
-      }
-    },
     "src/retail/snobo/slide_sfx.c": {
       "size": 364,
       "addresses": {
@@ -4372,14 +4326,6 @@
         "g_SnoboSlideSfxTable": "0x800dd208",
         "g_SnoboSoundCmd": "0x8009a0cc",
         "g_SnoboSurfaceType": "0x8010298c"
-      }
-    },
-    "src/retail/snobo/slots.c": {
-      "size": 48,
-      "addresses": {
-        ".text": "0x800bf660",
-        "g_SnowNextSlot": "0x80101230",
-        "g_SnowSlots": "0x80101130"
       }
     },
     "src/retail/snobo/solid_rect.c": {
@@ -4421,11 +4367,22 @@
       }
     },
     "src/retail/snobo/spray.c": {
-      "size": 352,
+      "size": 1968,
       "addresses": {
-        ".text": "0x800bf690",
+        ".text": "0x800bf660",
+        "AddPrim": "0x80046644",
+        "ApplyMatrix": "0x8003b12c",
+        "CompMatrix": "0x8003a4ec",
+        "GetGraphType": "0x80043b70",
+        "SetRotMatrix": "0x8003b33c",
+        "SetTransMatrix": "0x8003b3cc",
+        "g_SnoboOt": "0x80102834",
+        "g_SnoboPrimPtr": "0x80102838",
+        "g_SnoboSurfaceType": "0x8010298c",
+        "g_SnowCamPos": "0x801028ec",
         "g_SnowNextSlot": "0x80101230",
-        "g_SnowSlots": "0x80101130"
+        "g_SnowSlots": "0x80101130",
+        "g_SnowWakeFrame": "0x800dd7c8"
       }
     },
     "src/retail/snobo/steer.c": {
@@ -4475,53 +4432,6 @@
         "g_SnoboOtBuf": "0x800f77f0",
         "g_SnoboPrimBuf": "0x800dd7f0",
         "g_SnoboPrimPtr": "0x80102838"
-      }
-    },
-    "src/retail/snobo/tmd_ft3.c": {
-      "size": 580,
-      "addresses": {
-        ".text": "0x800a6c80"
-      }
-    },
-    "src/retail/snobo/tmd_g3.c": {
-      "size": 508,
-      "addresses": {
-        ".text": "0x800a6834"
-      }
-    },
-    "src/retail/snobo/tmd_g3_fog.c": {
-      "size": 592,
-      "addresses": {
-        ".text": "0x800a6a30"
-      }
-    },
-    "src/retail/snobo/tmd_g3_st.c": {
-      "size": 640,
-      "addresses": {
-        ".text": "0x800a6ec4"
-      }
-    },
-    "src/retail/snobo/tmd_object.c": {
-      "size": 364,
-      "addresses": {
-        ".text": "0x800a66c8",
-        "g_SnoboTmdDrawFuncs": "0x800d3a84"
-      }
-    },
-    "src/retail/snobo/tmd_queue.c": {
-      "size": 336,
-      "addresses": {
-        ".text": "0x800a6578",
-        "SnoboDrawTmdObject": "0x800a66c8",
-        "g_SnoboTmdQueue": "0x80101234",
-        "g_SnoboTmdQueueCount": "0x801029f0"
-      }
-    },
-    "src/retail/snobo2/add_vis_prop.c": {
-      "size": 152,
-      "addresses": {
-        ".text": "0x800a3690",
-        "g_SnoboVisibleProps": "0x801039e0"
       }
     },
     "src/retail/snobo2/bcd.c": {
@@ -4615,12 +4525,6 @@
         "g_SnoboPrimPtr": "0x801053d8",
         "g_SnoboSegIdx": "0x80106a18",
         "g_SnoboSinCosTable": "0x8004bc00"
-      }
-    },
-    "src/retail/snobo2/digits.c": {
-      "size": 112,
-      "addresses": {
-        ".text": "0x800ac4c8"
       }
     },
     "src/retail/snobo2/events.c": {
@@ -4728,12 +4632,6 @@
       "size": 68,
       "addresses": {
         ".text": "0x800a8fe8"
-      }
-    },
-    "src/retail/snobo2/model.c": {
-      "size": 124,
-      "addresses": {
-        ".text": "0x800ab4ac"
       }
     },
     "src/retail/snobo2/moogle.c": {
@@ -5240,39 +5138,6 @@
         "g_SnowShortcutOpen421": "0x800c8322"
       }
     },
-    "src/retail/snobo2/seg_events.c": {
-      "size": 160,
-      "addresses": {
-        ".text": "0x800a47ec",
-        "SnowActivateEvent": "0x800b3b94",
-        "g_SnowEventBases": "0x800b83ac",
-        "g_SnowSegmentEvents": "0x801039e0"
-      }
-    },
-    "src/retail/snobo2/seg_matrix.c": {
-      "size": 672,
-      "addresses": {
-        ".text": "0x800a3728",
-        "g_SnoboSegTemplates": "0x800b862c",
-        "g_SnoboSinCosTable": "0x8004bc00"
-      }
-    },
-    "src/retail/snobo2/seg_verts.c": {
-      "size": 440,
-      "addresses": {
-        ".text": "0x800a419c",
-        "SnoboSubdivideRow": "0x800a4354",
-        "g_SnoboCourses": "0x800c82a0",
-        "g_SnoboSegTemplates": "0x800b8620"
-      }
-    },
-    "src/retail/snobo2/seg_verts_stitch.c": {
-      "size": 312,
-      "addresses": {
-        ".text": "0x800a39c8",
-        "SnoboSubdivideRow": "0x800a4354"
-      }
-    },
     "src/retail/snobo2/signs.c": {
       "size": 3068,
       "addresses": {
@@ -5304,14 +5169,6 @@
         "g_SnoboSlideSfxTable": "0x800de1a8",
         "g_SnoboSoundCmd": "0x8009a0cc",
         "g_SnoboSurfaceType": "0x80106b98"
-      }
-    },
-    "src/retail/snobo2/slots.c": {
-      "size": 48,
-      "addresses": {
-        ".text": "0x800ad7c4",
-        "g_SnowNextSlot": "0x80103fb8",
-        "g_SnowSlots": "0x80103eb8"
       }
     },
     "src/retail/snobo2/snowman.c": {
@@ -5391,11 +5248,20 @@
       }
     },
     "src/retail/snobo2/spray.c": {
-      "size": 352,
+      "size": 1124,
       "addresses": {
-        ".text": "0x800ad7f4",
+        ".text": "0x800ad7c4",
+        "ApplyMatrix": "0x8003b12c",
+        "GetGraphType": "0x80043b70",
+        "SetTransMatrix": "0x8003b3cc",
+        "g_SnoboOt": "0x801053cc",
+        "g_SnoboPrimPtr": "0x801053d8",
+        "g_SnowCamPos": "0x80106aac",
+        "g_SnowCourse": "0x80106b44",
         "g_SnowNextSlot": "0x80103fb8",
-        "g_SnowSlots": "0x80103eb8"
+        "g_SnowSegment": "0x80106a18",
+        "g_SnowSlots": "0x80103eb8",
+        "g_SnowWakeFrame": "0x800dfa98"
       }
     },
     "src/retail/snobo2/steer.c": {
@@ -5445,46 +5311,6 @@
         "g_SnoboOtBuf": "0x800fb9a0",
         "g_SnoboPrimBuf": "0x800e19a0",
         "g_SnoboPrimPtr": "0x801053d8"
-      }
-    },
-    "src/retail/snobo2/tmd_ft3.c": {
-      "size": 580,
-      "addresses": {
-        ".text": "0x800abc30"
-      }
-    },
-    "src/retail/snobo2/tmd_g3.c": {
-      "size": 508,
-      "addresses": {
-        ".text": "0x800ab7e4"
-      }
-    },
-    "src/retail/snobo2/tmd_g3_fog.c": {
-      "size": 592,
-      "addresses": {
-        ".text": "0x800ab9e0"
-      }
-    },
-    "src/retail/snobo2/tmd_g3_st.c": {
-      "size": 640,
-      "addresses": {
-        ".text": "0x800abe74"
-      }
-    },
-    "src/retail/snobo2/tmd_object.c": {
-      "size": 364,
-      "addresses": {
-        ".text": "0x800ab678",
-        "g_SnoboTmdDrawFuncs": "0x800df600"
-      }
-    },
-    "src/retail/snobo2/tmd_queue.c": {
-      "size": 336,
-      "addresses": {
-        ".text": "0x800ab528",
-        "SnoboDrawTmdObject": "0x800ab678",
-        "g_SnoboTmdQueue": "0x80105404",
-        "g_SnoboTmdQueueCount": "0x801053d0"
       }
     },
     "src/retail/submar/cam_preset.c": {
@@ -7639,30 +7465,6 @@
         "rsin": "0x80039924"
       }
     },
-    "src/retail/snobo2/update_end_transition.c": {
-      "size": 300,
-      "addresses": {
-        ".text": "0x800a1540",
-        "Snow2DrawFade": "0x800a7124",
-        "Snow2DrawSolidFade": "0x800a71fc",
-        "Snow2RunFrameActive": "0x800a1714",
-        "Snow2SaveGhost": "0x800a2968",
-        "Snow2StartFadeOut": "0x800a1db8",
-        "Snow2StateEnd": "0x800a781c",
-        "g_Snow2CourseIdx": "0x80106a74",
-        "g_Snow2Fade": "0x801039a0",
-        "g_Snow2FadeColor": "0x801053cc",
-        "g_Snow2FinishFlag": "0x801053f0",
-        "g_Snow2FrameMode": "0x80106b9c",
-        "g_Snow2GhostCount": "0x800b83f6",
-        "g_Snow2GhostEnabled": "0x800e1994",
-        "g_Snow2MainState": "0x800e1998",
-        "g_Snow2Records": "0x800b8400",
-        "g_Snow2RunTimer": "0x80106b48",
-        "g_Snow2Unk53A0": "0x801053ec",
-        "g_Snow2Unk53B0": "0x801053fc"
-      }
-    },
     "src/retail/snobo/prop_jump_bob.c": {
       "size": 260,
       "addresses": {
@@ -7706,23 +7508,6 @@
         "g_SnowShowBalloons": "0x801028e8",
         "g_SnowSpeedDisplay": "0x800bff08",
         "g_SnowTimerRunning": "0x80102844"
-      }
-    },
-    "src/retail/snobo/update_finish_state.c": {
-      "size": 240,
-      "addresses": {
-        ".text": "0x800a0dc8",
-        "SnowDrawFade": "0x800a6268",
-        "SnowEndResult": "0x800a0eb8",
-        "SnowStepRun": "0x800a0f24",
-        "g_SnowFadeColor": "0x80102834",
-        "g_SnowFinish": "0x800ff7f0",
-        "g_SnowFinishFade": "0x800ff7f4",
-        "g_SnowMainFunc": "0x800dd7e8",
-        "g_SnowPadA": "0x80102858",
-        "g_SnowPadB": "0x8010284c",
-        "g_SnowPlayerState": "0x800dcf24",
-        "g_SnowSpeedState": "0x800dcf50"
       }
     },
     "src/retail/snobo/prop_hit_spin_fly.c": {
@@ -7774,26 +7559,6 @@
         "g_SnowBalloonPts": "0x800d3d1c",
         "g_SnowTriggerId": "0x80100ff0",
         "rsin": "0x80039924"
-      }
-    },
-    "src/retail/snobo/update_goal_check.c": {
-      "size": 236,
-      "addresses": {
-        ".text": "0x800a0cdc",
-        "SnowStepRun": "0x800a0f24",
-        "SnowUpdateFinishState": "0x800a0dc8",
-        "g_SnowCourseGoalSec": "0x800bff20",
-        "g_SnowCourseId": "0x80102980",
-        "g_SnowCurSec": "0x801028bc",
-        "g_SnowFinishDone": "0x80102844",
-        "g_SnowFinishFade": "0x800ff7f4",
-        "g_SnowFinishTimer": "0x800ff7f0",
-        "g_SnowGoalReady": "0x800dd7e4",
-        "g_SnowGoalTimer": "0x80102868",
-        "g_SnowMainFunc": "0x800dd7e8",
-        "g_SnowPadA": "0x80102858",
-        "g_SnowPadB": "0x8010284c",
-        "g_SnowPlayerState": "0x800dcf24"
       }
     },
     "src/retail/snobo/prop_walk_turn_dir.c": {
@@ -7878,26 +7643,6 @@
         "rsin": "0x80039924"
       }
     },
-    "src/retail/snobo2/update_finish_wait.c": {
-      "size": 224,
-      "addresses": {
-        ".text": "0x800a10b0",
-        "Snow2DrawBannerB": "0x800ac8b8",
-        "Snow2PrepareFinishA": "0x800a2290",
-        "Snow2PrepareFinishB": "0x800a21f8",
-        "Snow2RunFrameReplay": "0x800a1870",
-        "Snow2UpdateFinishFade": "0x800a127c",
-        "Snow2UpdateResultCount": "0x800a1190",
-        "g_Snow2BannerTimer": "0x801039ac",
-        "g_Snow2FinishArg": "0x801039b0",
-        "g_Snow2FinishFlag": "0x801053f0",
-        "g_Snow2FinishMode": "0x801039a4",
-        "g_Snow2FinishTimer": "0x801039a0",
-        "g_Snow2MainState": "0x800e1998",
-        "g_Snow2Unk53A0": "0x801053ec",
-        "g_Snow2Unk53B0": "0x801053fc"
-      }
-    },
     "src/retail/snobo2/update_props.c": {
       "size": 2012,
       "addresses": {
@@ -7951,17 +7696,6 @@
         ".text": "0x800a7bf8"
       }
     },
-    "src/retail/snobo/update_intro_fade.c": {
-      "size": 128,
-      "addresses": {
-        ".text": "0x800a057c",
-        "SnowDrawColorFade": "0x800a6340",
-        "SnowMainNext": "0x800a05fc",
-        "g_SnowFade": "0x800ff7f0",
-        "g_SnowMainFunc": "0x800dd7e8",
-        "g_SnowOt": "0x80102834"
-      }
-    },
     "src/retail/snobo/prop_moogle_fade.c": {
       "size": 120,
       "addresses": {
@@ -7992,30 +7726,6 @@
         "g_SnowSegment": "0x80102864",
         "g_SnowTiles": "0x800c00ac",
         "ratan2": "0x8003cacc"
-      }
-    },
-    "src/retail/snobo/draw_tile.c": {
-      "size": 1696,
-      "addresses": {
-        ".text": "0x800a2938",
-        "g_SnowMapColors": "0x800bff84"
-      }
-    },
-    "src/retail/snobo/subdivide_row.c": {
-      "size": 348,
-      "addresses": {
-        ".text": "0x800a3190"
-      }
-    },
-    "src/retail/snobo/draw_tile_models.c": {
-      "size": 828,
-      "addresses": {
-        ".text": "0x800a32ec",
-        "g_SnoboTmdQueue": "0x80101234",
-        "g_SnoboTmdQueueCount": "0x801029f0",
-        "g_SnoboVisibleProps": "0x800ff824",
-        "g_SnowCourses": "0x800d3874",
-        "g_SnowFencePosts": "0x800bffbc"
       }
     },
     "src/retail/snobo/track.c": {
@@ -8159,30 +7869,6 @@
         "g_SnowSegment": "0x80106a18",
         "g_SnowTiles": "0x800b862c",
         "ratan2": "0x8003cacc"
-      }
-    },
-    "src/retail/snobo2/draw_tile.c": {
-      "size": 1692,
-      "addresses": {
-        ".text": "0x800a3b00",
-        "g_SnowMapColors": "0x800b849c"
-      }
-    },
-    "src/retail/snobo2/subdivide_row.c": {
-      "size": 348,
-      "addresses": {
-        ".text": "0x800a4354"
-      }
-    },
-    "src/retail/snobo2/draw_tile_models.c": {
-      "size": 828,
-      "addresses": {
-        ".text": "0x800a44b0",
-        "g_SnoboTmdQueue": "0x80105404",
-        "g_SnoboTmdQueueCount": "0x801053d0",
-        "g_SnoboVisibleProps": "0x801039e0",
-        "g_SnowCourses": "0x800c82a0",
-        "g_SnowFencePosts": "0x800b84d4"
       }
     },
     "src/retail/snobo2/track.c": {
@@ -8342,9 +8028,9 @@
       }
     },
     "src/retail/snobo2/blend_pose.c": {
-      "size": 204,
+      "size": 196,
       "addresses": {
-        ".text": "0x800a9d30",
+        ".text": "0x800a9d38",
         "g_SnowOffset": "0x80106aa0",
         "g_SnowPose": "0x80106ac0",
         "g_SnowScriptData": "0x80103ea8"
@@ -8392,1553 +8078,6 @@
         "SnowRunScript": "0x800a7878",
         "g_SnowRider": "0x800ddeb8"
       }
-    },
-    "src/PREVIEWS/main/cd.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x80033a9c",
-            "Savemap": "0x8009c7ac",
-            "g_BattleLock": "0x80071f10",
-            "g_FieldMusicLock": "0x800717b4",
-            "g_FieldState": "0x8009acbc",
-            "g_MovieLock": "0x800717ac",
-            "g_PartyUpdatedByFieldScript": "0x80071f14",
-            "CdControlB": "0x8003dfd8",
-            "CdInit": "0x8003daa8",
-            "CdSetDebug": "0x8003dc7c",
-            "ReadDiskNo": "0x80034338",
-            "SysMovieInit": "0x80034efc",
-            "SysMovieLoadMovieSettings": "0x80034f1c",
-            "VSync": "0x8003cd8c",
-            "g_CdRequest": "0x80071b40",
-            "CdFlush": "0x8003dc5c",
-            "CdReset": "0x8003dbf0",
-            "SystemCdromAbortLoading": "0x80034074",
-            "SystemCdromReadChain": "0x80034b04"
-          },
-          "functions": {
-            "SysSavemapReset": [
-              0,
-              224
-            ],
-            "SysCdromInit": [
-              224,
-              112
-            ],
-            "SysCdromShutdown": [
-              336,
-              64
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80033a94",
-            "CdControl": "0x8003dd74",
-            "CdIntToPos": "0x8003e1a8",
-            "SysMovieAbortPlay": "0x800355b8",
-            "SystemCdromReadChain": "0x80034b04",
-            "g_CdRequest": "0x80071b40",
-            "SysCdromSetChainParam": "0x80033ca4"
-          },
-          "functions": {
-            "SysCdromSetChainParam": [
-              528,
-              244
-            ],
-            "SysCdromStartSeek": [
-              772,
-              56
-            ],
-            "SysCdromSetLocation": [
-              828,
-              80
-            ],
-            "SystemLoadFileBySector": [
-              908,
-              64
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80033a90",
-            "SysCdromStartSeek": "0x80033d98",
-            "SystemCdromReadChain": "0x80034b04",
-            "VSync": "0x8003cd8c",
-            "g_CdRequest": "0x80071b40",
-            ".rodata": "0x80010450",
-            "CdReadyCallback": "0x8003dd5c",
-            "CdRequestPause": "0x80034030",
-            "CdSyncCallback": "0x8003dd44",
-            "SysMovieAbortPlay": "0x800355b8",
-            "CdControlB": "0x8003dfd8",
-            "CdDiskReady": "0x80040520",
-            "CdGetDiskType": "0x80040644",
-            "CdIntToPos": "0x8003e1a8",
-            "ReadDiskNo": "0x80034338",
-            "SysCdromStop": "0x800340ec",
-            "SysMovieLoadMovieSettings": "0x80034f1c",
-            "SystemLoadFileBySector": "0x80033e20",
-            "SysCdromStartLoadLzs": "0x80033e60"
-          },
-          "functions": {
-            "SysCdromSeek": [
-              1076,
-              100
-            ],
-            "CdRequestPause": [
-              1440,
-              68
-            ],
-            "SystemCdromAbortLoading": [
-              1508,
-              120
-            ],
-            "SysCdromStop": [
-              1628,
-              76
-            ],
-            "SysCdromRecover": [
-              1704,
-              512
-            ],
-            "CdOpCallback": [
-              2460,
-              56
-            ],
-            "SysCdromLoadFile": [
-              1176,
-              132
-            ],
-            "SysCdromLoadLzs": [
-              1308,
-              132
-            ],
-            "SYS_GetDiskNo": [
-              2376,
-              32
-            ],
-            "SysCdromGetOp": [
-              2408,
-              16
-            ],
-            "CdOpIdle": [
-              2424,
-              8
-            ],
-            "CdOpStopped": [
-              2432,
-              8
-            ],
-            "CdOpComplete": [
-              2440,
-              20
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".bss": "0x800699e4",
-            ".rodata": "0x800103ec",
-            ".text": "0x80033a90",
-            "CdControlB": "0x8003dfd8",
-            "CdRead": "0x80041c00",
-            "CdReadSync": "0x80041d08",
-            "CdSearchFile": "0x8003fa64",
-            "SystemCdromReadChain": "0x80034b04"
-          },
-          "functions": {
-            "ReadDiskNo": [
-              2216,
-              160
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80033a80",
-            "CdPlayErrorSound": "0x80034c6c",
-            "CdRead": "0x80041c00",
-            "g_CdRequest": "0x80071b40",
-            "CdReadSync": "0x80041d08"
-          },
-          "functions": {
-            "CdOpRead": [
-              3152,
-              92
-            ],
-            "CdOpReadWait": [
-              3244,
-              96
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".bss": "0x800699e4",
-            ".text": "0x80033a78",
-            "CdPlayErrorSound": "0x80034c6c",
-            "CdRead": "0x80041c00",
-            "g_CdRequest": "0x80071b40"
-          },
-          "functions": {
-            "CdOpLzsRead": [
-              3660,
-              128
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".bss": "0x800699e4",
-            ".text": "0x80033a68",
-            "CdControlF": "0x8003deac",
-            "g_CdRequest": "0x80071b40",
-            "CdOpCallback": "0x8003442c",
-            "CdPlayErrorSound": "0x80034c6c",
-            "CdSync": "0x8003dd04",
-            "VSync": "0x8003cd8c",
-            ".data": "0x8004a59c",
-            "AkaoExec": "0x8002da88",
-            "g_AkaoCmd": "0x8009a0cc"
-          },
-          "functions": {
-            "CdOpPause": [
-              4016,
-              56
-            ],
-            "CdOpPauseWait": [
-              4072,
-              180
-            ],
-            "SystemCdromReadChain": [
-              4252,
-              108
-            ],
-            "SystemLzsDecompress": [
-              4360,
-              252
-            ],
-            "CdPlayErrorSound": [
-              4612,
-              68
-            ]
-          }
-        }
-      ]
-    },
-    "src/PREVIEWS/main/kernel.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x80014c7c"
-          },
-          "functions": {
-            "SysAppendString": [
-              248,
-              68
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80014c78",
-            "SysAppendString": "0x80014d74",
-            "SysGetKernTextPtr": "0x80014db8"
-          },
-          "functions": {
-            "SysKernAppendText": [
-              372,
-              60
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80014cbc",
-            "SysGetKernTextPtr": "0x80014db8"
-          },
-          "functions": {
-            "SysGetKernBattleTextPtr": [
-              1364,
-              40
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80014cc8",
-            "BattleActionQueueReset": "0x800a3278",
-            "BattleQueue1Execute": "0x800b6d6c",
-            "_gp": "0x80062cac",
-            "g_BattleState": "0x800f849c",
-            "g_EngineErrorCode": "0x80062ea8",
-            "g_EngineErrorTimer": "0x80062efc",
-            "g_Pad0BattleKeys": "0x80062cf0"
-          },
-          "functions": {
-            "SysShowEngineError": [
-              2308,
-              164
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80014c5c",
-            "g_CharacterTable": "0x8008233c"
-          },
-          "functions": {
-            "SysGetLimitCmdId": [
-              3772,
-              72
-            ]
-          }
-        }
-      ]
-    },
-    "src/PREVIEWS/main/main.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x8001117c",
-            "AkaoExec": "0x8002da88",
-            "g_AkaoCmd": "0x8009a0cc",
-            "AkaoPlaySoundEffect": "0x8001117c",
-            "Savemap": "0x8009c7ac",
-            "SysRunBattleModules": "0x800146c0",
-            "g_BattleModeFlags": "0x800717b0",
-            "g_BattleParams": "0x8007089c",
-            "g_FieldState": "0x8009acbc",
-            ".data": "0x80048bac",
-            "AkaoLoadInstr2": "0x80029824",
-            "SystemCdromReadChain": "0x80034b04",
-            "SystemLoadFileBySector": "0x80033e20"
-          },
-          "functions": {
-            "AkaoPlaySoundEffect": [
-              0,
-              104
-            ],
-            "RunBattle": [
-              104,
-              144
-            ],
-            "LoadInstr2": [
-              248,
-              116
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800112f8",
-            "DrawOTag": "0x800441ec",
-            "PutDispEnv": "0x8004435c",
-            "PutDrawEnv": "0x80044260",
-            "SysFadeBgUpdate": "0x8001381c",
-            "g_BgFadeMode": "0x80071b38",
-            "g_DispEnvs": "0x8007ec44",
-            "g_DrawEnvs": "0x8007eb88",
-            "g_FadeOT": "0x8007e87c",
-            "g_RenderBufferIndex": "0x80075ec8",
-            ".rodata": "0x80010000",
-            "BattleMenuVsyncUpdate": "0x800d8d78",
-            "Savemap": "0x8009c7ac",
-            "SysBattleSwirlRender": "0x800140c0",
-            "SysBgFadeRender": "0x8001146c",
-            "SysMenuDrawBattleResult": "0x80022b9c",
-            "g_BattlePaused": "0x80062d00",
-            "g_SavemapBusy": "0x80062d01",
-            "g_VSyncFlag": "0x8007e844",
-            "g_VSyncRenderMode": "0x80095ea4"
-          },
-          "functions": {
-            "SysBgFadeRender": [
-              372,
-              240
-            ],
-            "VSyncCallbackFunc": [
-              612,
-              448
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x80048bac",
-            ".text": "0x8001130c",
-            "FIELD_Init": "0x800cf60c",
-            "FIELD_Main": "0x800a16cc",
-            "SysGzipBinDecompress": "0x80015cbc",
-            "SystemCdromReadChain": "0x80034b04",
-            "SystemLoadFileBySector": "0x80033e20",
-            "g_PrevGameState": "0x800966b8",
-            "AkaoLoadEffect": "0x800299a4",
-            "AkaoStart": "0x80029898",
-            "Savemap": "0x8009c7ac",
-            "g_FieldCurrentMap": "0x8009a128",
-            "g_FieldEntity": "0x80074f84",
-            "g_FieldStepId": "0x8009c608",
-            "g_FieldStepOffset": "0x8009adf4",
-            "g_GameState": "0x8009c628",
-            "g_PlayerModelId": "0x800966b0",
-            "g_FieldState": "0x8009acbc",
-            "g_WorldMapExitAction": "0x80071f08",
-            "g_FieldPreloadedMapId": "0x80071b3c",
-            "g_IsFieldLoading": "0x800966b4"
-          },
-          "functions": {
-            "HandleField": [
-              1392,
-              192
-            ],
-            "AkaoInit": [
-              1608,
-              172
-            ],
-            "InitWorldFromSavemap": [
-              1780,
-              264
-            ],
-            "InitFieldFromSavemap": [
-              2044,
-              200
-            ],
-            "ResetFieldPreload": [
-              1584,
-              24
-            ]
-          }
-        }
-      ]
-    },
-    "src/PREVIEWS/main/materia.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x80017254",
-            "SysGetMateriaActivatedStars": "0x8001acb8",
-            ".data": "0x80048e10",
-            ".sbss": "0x80062dbc",
-            "Savemap": "0x8009c7ac",
-            "SysAddMateriaReplacingLowest": "0x80025520",
-            "SysGetArmorAddressById": "0x80025764",
-            "SysGetPartyPlayerStructureAddressByPartyId": "0x80025794",
-            "SysUnpackMateria": "0x80017254",
-            "_gp": "0x80062cac",
-            "g_MateriaInfoMode": "0x80062fcc",
-            "g_MateriaLevelUpMasks": "0x80062ecc",
-            "g_MateriaMaxStars": "0x80062f60"
-          },
-          "functions": {
-            "SysUnpackMateria": [
-              0,
-              52
-            ],
-            "SysGiveApToEquippedMateria": [
-              52,
-              1036
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".bss": "0x800695c0",
-            ".data": "0x80048e10",
-            ".sbss": "0x80062dbc",
-            ".text": "0x80017288",
-            "GetPartySlotArmorMateriaSlots": "0x80025674",
-            "Savemap": "0x8009c7ac",
-            "SysAddPairMateriaWithSlotCheck": "0x80017e84",
-            "SysApplyFieldBonuses": "0x8001ae24",
-            "SysCopyAndSortCommand": "0x8001b960",
-            "SysCopyBoostedStatToUnitStructure": "0x8001af00",
-            "SysCopySummonToUnitStructure": "0x8001b58c",
-            "SysCopyTempMagicToUnitStructure": "0x8001bc34",
-            "SysGetPartyPlayerStructureAddressByPartyId": "0x80025794",
-            "SysInitPlayerTempStat": "0x8001bdcc",
-            "SysParseMateriaEquip": "0x800197d4",
-            "SysParseMegaallMateria": "0x800196ac",
-            "SysSortMagicInUnitStructure": "0x8001c108",
-            "_gp": "0x80062cac",
-            "g_MateriaInfoMode": "0x80062fcc",
-            "SysAddPairMateriaUnordered": "0x80017f54",
-            "SysAddPairMateriaOrdered": "0x80018044",
-            "g_MateriaData": "0x800731b0",
-            ".rodata": "0x80010158",
-            "SysAddPairFlagToCommandMagicSummon": "0x80018d68",
-            "SysAddPairWithAddedEffect": "0x80018318",
-            "SysAddPairWithAll": "0x8001945c",
-            "SysAddPairWithCounter": "0x800183ac",
-            "SysAddPairWithElemental": "0x8001823c",
-            "SysAddPairWithMagicCounter": "0x80018428",
-            "SysAddPairWithMpTurbo": "0x80018cb0",
-            "SysAddPairWithQuadraMagic": "0x800191bc",
-            "SysAddPairWithSneakFinalAttack": "0x800184dc",
-            "SysGetMateriaActivatedStars": "0x8001acb8",
-            "SysAddPairCommandWithCounter": "0x8001864c",
-            "SysAddPairMasterMateriaWithCounter": "0x800185c4",
-            "SysAddPairMagicWithMagicCounter": "0x80018850",
-            "SysAddPairSummonWithMagicCounter": "0x80018950",
-            "SysSearchExistedCommand": "0x80019624"
-          },
-          "functions": {
-            "SysInitPlayerStatFromMateria": [
-              1536,
-              1532
-            ],
-            "SysAddPairMateriaWithSlotCheck": [
-              3068,
-              208
-            ],
-            "SysAddPairMateriaUnordered": [
-              3276,
-              240
-            ],
-            "SysAddPairMateriaOrdered": [
-              3516,
-              504
-            ],
-            "SysAddPairWithElemental": [
-              4020,
-              220
-            ],
-            "SysAddPairWithAddedEffect": [
-              4240,
-              148
-            ],
-            "SysAddPairWithCounter": [
-              4388,
-              124
-            ],
-            "SysAddPairWithMagicCounter": [
-              4512,
-              180
-            ],
-            "SysAddPairWithSneakFinalAttack": [
-              4692,
-              232
-            ],
-            "SysAddPairMasterMateriaWithCounter": [
-              4924,
-              136
-            ],
-            "SysAddPairCommandWithCounter": [
-              5060,
-              516
-            ],
-            "SysAddPairMagicWithMagicCounter": [
-              5576,
-              256
-            ],
-            "SysAddPairSummonWithMagicCounter": [
-              5832,
-              208
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800172a0",
-            "SysAddPairMagicWithMpTurbo": "0x80018bd4",
-            "SysAddPairMasterMagicWithMpTurbo": "0x80018b30",
-            "SysAddPairMasterSummonWithMpTurbo": "0x80018acc",
-            "SysAddPairSummonWithMpTurbo": "0x80018a20",
-            "g_MateriaData": "0x800731b0",
-            ".rodata": "0x80010158",
-            "SysAddPairFlagToActiveCommand": "0x80018ee8",
-            "SysAddPairFlagToAllActiveCommands": "0x80018fdc",
-            "SysAddPairFlagToAllMagics": "0x80019080",
-            "SysAddPairFlagToAllSummons": "0x80018eac",
-            "SysAddPairFlagToMagic": "0x80019104",
-            "SysAddPairFlagToSummon": "0x80018e34",
-            ".sbss": "0x80062dbc",
-            "SysGetMateriaActivatedStars": "0x8001acb8",
-            "_gp": "0x80062cac",
-            ".bss": "0x800695c0",
-            "SysSearchExistedCommand": "0x80019624",
-            "SysSearchExistedMagic": "0x80019668",
-            "SysAddPairMagicWithQuadraMagic": "0x80019270",
-            "SysAddPairMasterMagicWithQuadraMagic": "0x80019354",
-            "SysAddPairMasterSummonWithQuadraMagic": "0x80019410",
-            "SysAddPairSummonWithQuadraMagic": "0x80019398",
-            "SysAddPairMagicWithAll": "0x80019560",
-            "SysAddPairMasterMagicWithAll": "0x800194d8",
-            "SysCopyCommandToUnitStructure": "0x8001bb4c",
-            "SysAddMateriaCommand": "0x8001b720",
-            "SysAddMateriaCommandReplace": "0x80019d38",
-            "SysAddMateriaEnemySkill": "0x8001a3d4",
-            "SysAddMateriaEquipStatBonus": "0x80019994",
-            "SysAddMateriaField": "0x8001a99c",
-            "SysAddMateriaMagic": "0x8001b600",
-            "SysAddMateriaMasterCommand": "0x8001a45c",
-            "SysAddMateriaMasterMagic": "0x8001a4c4",
-            "SysAddMateriaMasterSummon": "0x8001a534",
-            "SysAddMateriaMegaAll": "0x8001a3a0",
-            "SysAddMateriaStat": "0x8001a5d0",
-            "SysAddMateriaSummon": "0x8001b4bc",
-            "SysAddMateriaSupport": "0x8001a190",
-            "SysAddMateriaWCommand": "0x80019fac",
-            "g_MateriaInfo": "0x80062f1c",
-            "g_MateriaInfoMode": "0x80062fcc",
-            ".data": "0x80048e10",
-            "SysAddMateriaAttackCommand": "0x80019ea0",
-            "SysAddMateriaLongRange": "0x80019e68",
-            "g_MateriaInfoType": "0x80062fa8",
-            "SysAddCommandToTemp": "0x8001b850",
-            "SysAddMateriaSupportCount": "0x8001a1e4",
-            "SysAddMateriaSupportPercent": "0x8001a29c",
-            "SysAddMagicSummonSkillToUnitStructure": "0x8001bd6c",
-            "SysAddMagicToTemp": "0x8001bd04",
-            "SysAddMateriaAbility": "0x80019d90",
-            "SysAddMateriaHpMpSwap": "0x8001a6a0",
-            "SysAddMateriaStatPlus": "0x8001a79c",
-            "SysAddMateriaStatValue": "0x8001a890"
-          },
-          "functions": {
-            "SysAddPairWithMpTurbo": [
-              6672,
-              184
-            ],
-            "SysAddPairFlagToCommandMagicSummon": [
-              6856,
-              204
-            ],
-            "SysAddPairFlagToSummon": [
-              7060,
-              120
-            ],
-            "SysAddPairFlagToAllSummons": [
-              7180,
-              60
-            ],
-            "SysAddPairFlagToActiveCommand": [
-              7240,
-              244
-            ],
-            "SysAddPairFlagToAllActiveCommands": [
-              7484,
-              164
-            ],
-            "SysAddPairFlagToAllMagics": [
-              7648,
-              132
-            ],
-            "SysAddPairFlagToMagic": [
-              7780,
-              184
-            ],
-            "SysAddPairWithQuadraMagic": [
-              7964,
-              180
-            ],
-            "SysAddPairMagicWithQuadraMagic": [
-              8144,
-              228
-            ],
-            "SysAddPairMasterMagicWithQuadraMagic": [
-              8372,
-              68
-            ],
-            "SysAddPairSummonWithQuadraMagic": [
-              8440,
-              120
-            ],
-            "SysAddPairMasterSummonWithQuadraMagic": [
-              8560,
-              76
-            ],
-            "SysAddPairWithAll": [
-              8636,
-              124
-            ],
-            "SysAddPairMasterMagicWithAll": [
-              8760,
-              136
-            ],
-            "SysAddPairMagicWithAll": [
-              8896,
-              196
-            ],
-            "SysSearchExistedCommand": [
-              9092,
-              68
-            ],
-            "SysSearchExistedMagic": [
-              9160,
-              68
-            ],
-            "SysParseMegaallMateria": [
-              9228,
-              296
-            ],
-            "SysParseMateriaEquip": [
-              9524,
-              448
-            ],
-            "SysAddMateriaEquipStatBonus": [
-              9972,
-              932
-            ],
-            "SysAddMateriaCommandReplace": [
-              10904,
-              88
-            ],
-            "SysAddMateriaAbility": [
-              10992,
-              44
-            ],
-            "SysAddMateriaCounterAttack": [
-              11036,
-              172
-            ],
-            "SysAddMateriaLongRange": [
-              11208,
-              56
-            ],
-            "SysAddMateriaAttackCommand": [
-              11264,
-              268
-            ],
-            "SysAddMateriaWCommand": [
-              11532,
-              484
-            ],
-            "SysAddMateriaSupport": [
-              12016,
-              84
-            ],
-            "SysAddMateriaSupportCount": [
-              12100,
-              184
-            ],
-            "SysAddMateriaSupportPercent": [
-              12284,
-              260
-            ],
-            "SysAddMateriaMegaAll": [
-              12544,
-              52
-            ],
-            "SysAddMateriaEnemySkill": [
-              12596,
-              136
-            ],
-            "SysAddMateriaMasterCommand": [
-              12732,
-              104
-            ],
-            "SysAddMateriaMasterMagic": [
-              12836,
-              112
-            ],
-            "SysAddMateriaMasterSummon": [
-              12948,
-              156
-            ],
-            "SysAddMateriaStat": [
-              13104,
-              208
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".bss": "0x800695c0",
-            ".text": "0x800172f8",
-            "SysAddMateriaCounterAttack": "0x80019dbc",
-            "SysGetMateriaActivatedStars": "0x8001acb8",
-            "_gp": "0x80062cac",
-            "g_MateriaData": "0x800731b0",
-            "g_MateriaInfo": "0x80062f1c",
-            "g_MateriaInfoMode": "0x80062fcc",
-            "g_MateriaInfoType": "0x80062fa8",
-            "SysAddMateriaEncounter": "0x8001ab38",
-            "SysAddMateriaFieldBonus": "0x8001a9e8",
-            ".sbss": "0x80062dbc",
-            "g_MateriaApToNextStar": "0x80062ea4",
-            "g_MateriaMaxStars": "0x80062f60"
-          },
-          "functions": {
-            "SysAddMateriaStatPlus": [
-              13476,
-              244
-            ],
-            "SysAddMateriaStatValue": [
-              13720,
-              268
-            ],
-            "SysAddMateriaField": [
-              13988,
-              76
-            ],
-            "SysAddMateriaFieldBonus": [
-              14064,
-              336
-            ],
-            "SysAddMateriaEncounter": [
-              14400,
-              384
-            ],
-            "SysGetMateriaActivatedStars": [
-              14784,
-              364
-            ],
-            "SysApplyFieldBonuses": [
-              15148,
-              220
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".bss": "0x800695c0",
-            ".sbss": "0x80062dbc",
-            ".text": "0x80017330",
-            "SysAddCommandToTemp": "0x8001b850",
-            "SysAddMagicSummonSkillToUnitStructure": "0x8001bd6c",
-            "SysGetMateriaActivatedStars": "0x8001acb8",
-            "_gp": "0x80062cac",
-            "g_MateriaData": "0x800731b0",
-            "g_MateriaInfo": "0x80062f1c",
-            "g_MateriaInfoMode": "0x80062fcc",
-            "g_MateriaInfoType": "0x80062fa8",
-            "SysAddMagicToTemp": "0x8001bd04",
-            "SysCopyCommandToUnitStructure": "0x8001bb4c",
-            "SysGetCommandOrder": "0x8001ba70",
-            "SysRemoveStealIfMug": "0x8001b8c4",
-            "g_BattleCommandTable": "0x800708a4",
-            "g_AttackTable": "0x800709a4",
-            "SysGetPlayerBaseAttackDefense": "0x8001fbc8"
-          },
-          "functions": {
-            "SysAddMateriaSummon": [
-              16780,
-              208
-            ],
-            "SysCopySummonToUnitStructure": [
-              16988,
-              116
-            ],
-            "SysAddMateriaMagic": [
-              17104,
-              288
-            ],
-            "SysAddMateriaCommand": [
-              17392,
-              304
-            ],
-            "SysAddCommandToTemp": [
-              17696,
-              116
-            ],
-            "SysRemoveStealIfMug": [
-              17812,
-              156
-            ],
-            "SysCopyAndSortCommand": [
-              17968,
-              272
-            ],
-            "SysGetCommandOrder": [
-              18240,
-              220
-            ],
-            "SysCopyCommandToUnitStructure": [
-              18460,
-              232
-            ],
-            "SysCopyTempMagicToUnitStructure": [
-              18692,
-              208
-            ],
-            "SysAddMagicToTemp": [
-              18900,
-              104
-            ],
-            "SysAddMagicSummonSkillToUnitStructure": [
-              19004,
-              96
-            ],
-            "SysInitPlayerTempStat": [
-              19100,
-              828
-            ]
-          }
-        }
-      ]
-    },
-    "src/PREVIEWS/main/menu.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".sbss": "0x80062e08",
-            ".sdata": "0x80062d38",
-            ".text": "0x8001f6c8",
-            "_gp": "0x80062cac",
-            ".data": "0x80049124",
-            "InputReadPad0Raw": "0x8001c4b4",
-            "MENU_SetWindowColors": "0x8001df0c",
-            "SysGetSingleStringWidth": "0x80026b7c",
-            "SysMenuDrawString": "0x80026f50",
-            "SysMenuDrawWindow": "0x8001e05c",
-            "SysMenuRestoreWindowColor": "0x8001decc",
-            "SysMenuSetWindowRect": "0x8001de28",
-            "SysMenuStoreWindowColor": "0x8001de8c",
-            "SystemCdromReadChain": "0x80034b04",
-            "AkaoExec": "0x8002da88",
-            "g_AkaoCmd": "0x8009a0cc",
-            "g_AccessoryTable": "0x80071d04",
-            "g_ArmorTable": "0x80071f24",
-            "g_ItemTable": "0x800723ac",
-            "g_WeaponTable": "0x80073980",
-            "Savemap": "0x8009c7ac",
-            "g_BattleCharIdToCharId": "0x80049080",
-            ".rodata": "0x80010314",
-            "g_ActiveCharacters": "0x8009d914",
-            "SysAddAttackType": "0x8001ff6c",
-            "SysAddElementalDefense": "0x8001fe88",
-            "SysAddStats": "0x8001fcf8",
-            "SysAddStatusAttackBit": "0x8001ffa8",
-            "SysAddStatusProtect": "0x80020038",
-            "SysAddStatusProtectBit": "0x8001fff0",
-            "SysGetAccessoryAddressById": "0x80025780",
-            "SysGetArmorAddressById": "0x80025764"
-          },
-          "functions": {
-            "SysMenuRequestAddWindow": [
-              20,
-              36
-            ],
-            "SysMenuSetPosAddWindow": [
-              56,
-              44
-            ],
-            "SysMenuDrawAddWindow": [
-              100,
-              792
-            ],
-            "SysMenuPlaySoundSlot2": [
-              956,
-              68
-            ],
-            "SysMenuPlaySoundSlot1": [
-              1024,
-              68
-            ],
-            "SysMenuGetInventoryRestrictionMask": [
-              1100,
-              180
-            ],
-            "SysGetPlayerBaseAttackDefense": [
-              1280,
-              304
-            ],
-            "SysAddStats": [
-              1584,
-              400
-            ],
-            "SysAddElementalDefense": [
-              1984,
-              228
-            ],
-            "SysAddAttackType": [
-              2212,
-              60
-            ],
-            "SysAddStatusProtect": [
-              2416,
-              60
-            ],
-            "SysInitPlayerStatFromEquip": [
-              2476,
-              1676
-            ],
-            "SysMenuSound": [
-              892,
-              64
-            ],
-            "SysMenuNop2": [
-              1092,
-              8
-            ],
-            "SysAddStatusAttackBit": [
-              2272,
-              72
-            ],
-            "SysAddStatusProtectBit": [
-              2344,
-              72
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".sdata": "0x80062d38",
-            ".text": "0x8001f6b8",
-            "SystemCdromReadChain": "0x80034b04",
-            "SystemLoadFileBySector": "0x80033e20",
-            "_gp": "0x80062cac",
-            "g_MenuFiles": "0x80048e10",
-            "LoadMenuOvl": "0x800211ec",
-            "SysKernGetString": "0x80015264",
-            ".bss": "0x80069808",
-            ".data": "0x80049124",
-            ".sbss": "0x80062e08",
-            "AddPrim": "0x80046644",
-            "Savemap": "0x8009c7ac",
-            "SetSemiTrans": "0x800466f8",
-            "SetTile": "0x80046860",
-            "SysMenuDrawDigitsWithoutLeadingZeroes": "0x80028e0c",
-            "SysMenuDrawString": "0x80026f50",
-            "SysMenuDrawTexturedRect": "0x80028cac",
-            "SysMenuDrawWindow": "0x8001e05c",
-            "SysMenuHandleButtons": "0x800264b4",
-            "SysMenuPlaySoundSlot2": "0x8001fa84",
-            "SysMenuSetDrawMode": "0x80026a40",
-            "SysMenuSetWindowRect": "0x8001de28",
-            "SysMenuSound": "0x8001fa44",
-            "g_BattleResultFrame": "0x80062f98",
-            "g_BattleRewards": "0x8009d8a0",
-            "g_MenuFadeStep": "0x80062fc4",
-            "g_MenuRenderBufferIndex": "0x80062ef0",
-            "g_Pad0KeysPressed": "0x80062ce4",
-            "g_Pad0KeysRepeat": "0x80062ce6",
-            "PutDispEnv": "0x8004435c",
-            "PutDrawEnv": "0x80044260",
-            "g_MenuDispEnvs": "0x8007083c",
-            "g_MenuDrawEnvs": "0x80070784"
-          },
-          "functions": {
-            "LoadMenuOvl": [
-              6964,
-              72
-            ],
-            "SysMenuLoadMenuFileById": [
-              7036,
-              76
-            ],
-            "SysGetMateriaName": [
-              7112,
-              40
-            ],
-            "SysGetItemName": [
-              7152,
-              40
-            ],
-            "SysMenuUpdateRewards": [
-              7192,
-              2308
-            ],
-            "SysMenuShowFirstBuffer": [
-              21336,
-              56
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x80049120",
-            ".text": "0x8001f6d0",
-            "SysGetMateriaName": "0x80021280",
-            "SysMenuDrawString": "0x80026f50",
-            "SysMenuDrawTexturedRect": "0x80028cac",
-            "SysMenuDrawWindow": "0x8001e05c",
-            "SysMenuGetMateriaColorByType": "0x80026048",
-            "SysMenuSetDrawMode": "0x80026a40",
-            "SysMenuSetWindowRect": "0x8001de28",
-            ".sbss": "0x80062e08",
-            "SysKernGetString": "0x80015264",
-            "_gp": "0x80062cac",
-            "Savemap": "0x8009c7ac",
-            "SysGetLimitCmdId": "0x80015b18",
-            "g_BattleCharIdToCharId": "0x80049080"
-          },
-          "functions": {
-            "SysMenuDrawMateriaLevelUp": [
-              9660,
-              272
-            ],
-            "SysMenuDrawNewMateria": [
-              9932,
-              276
-            ],
-            "SysMenuDrawNewLimit": [
-              10208,
-              232
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x8001f6dc",
-            "PutDispEnv": "0x8004435c",
-            "PutDrawEnv": "0x80044260",
-            "SysAddBattleEarnedItems": "0x800159cc",
-            "_gp": "0x80062cac",
-            "g_MenuDispEnvs": "0x8007083c",
-            "g_MenuDrawEnvs": "0x80070784",
-            "g_MenuRenderBufferIndex": "0x80062ef0",
-            ".sbss": "0x80062e08",
-            ".sdata": "0x80062d38",
-            "g_PartyMenuListTransitionFactor": "0x80062eb8",
-            "g_PartyMenuPreviousMenuId": "0x80062ea0",
-            "g_PartyMenuSelectedMenuId": "0x80062f38",
-            "g_PartyMenuTables": "0x8009a190",
-            "SysMenuSetCursorMovement": "0x80026454",
-            "g_MainMenuTableId": "0x80062f00",
-            ".data": "0x80049124"
-          },
-          "functions": {
-            "SysMenuFinishBattleResult": [
-              14660,
-              112
-            ],
-            "SysMenuSetMenuListAnimation": [
-              14784,
-              104
-            ],
-            "SysMenuInitInput": [
-              16372,
-              252
-            ],
-            "SysGetHoursFromSeconds": [
-              16624,
-              164
-            ],
-            "SysGetMinutesFromSeconds": [
-              16788,
-              276
-            ],
-            "SysGetSecondsFromSeconds": [
-              17064,
-              388
-            ],
-            "SysMenuGetMenuListState": [
-              14772,
-              12
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x8001f6c0",
-            "LoadMenuOvl": "0x800211ec",
-            "NAMEMENU_Main": "0x801d1338",
-            "SystemCdromReadChain": "0x80034b04",
-            "VSync": "0x8003cd8c",
-            "FORMMENU_Main": "0x801d1a64",
-            "SHOPMENU_Main": "0x801d41d8",
-            "SAVEMENU_Title": "0x801d4d50",
-            "SAVEMENU_Main": "0x801d17d4",
-            ".data": "0x80049124",
-            "Savemap": "0x8009c7ac",
-            "BGINMENU_ScalePartyHp": "0x801d027c",
-            "HandleNameMenu": "0x80024d94",
-            "HandlePartySelectMenu": "0x80024de0",
-            "HandleSaveMenu": "0x80024ea0",
-            "HandleShopMenu": "0x80024e24",
-            "HandleTitle": "0x80024e68",
-            "InputReadPadsRaw": "0x8001c824",
-            "SysMenuShow": "0x80024a48",
-            "SysMenuSound": "0x8001fa44",
-            "SysMenuGetMateriaColorByType": "0x80026048",
-            ".bss": "0x80069808",
-            ".sbss": "0x80062e08",
-            "_gp": "0x80062cac",
-            "SysPushObtainedMateria": "0x800254f0",
-            "g_ArmorTable": "0x80071f24",
-            "g_BattleCharIdToCharId": "0x80049080",
-            "g_WeaponTable": "0x80073980",
-            "g_ActiveCharacters": "0x8009d914",
-            "DrawSync": "0x80043c88",
-            "LoadImage": "0x80043eb0",
-            "OpenTIM": "0x80046bac",
-            "ReadTIM": "0x80046bbc",
-            "MENU_LoadTim": "0x80025d20",
-            "SysCdromLoadFile": "0x80033f28",
-            "g_AvatarFiles": "0x80048e98",
-            "MoveImage": "0x80043f78",
-            "SysMenuStoreCharacterClutToRam": "0x80025ce0",
-            "g_PartyPortraitClut": "0x800757d8",
-            "g_MateriaData": "0x800731b0",
-            "LIMTMENU_SetPartyLimits": "0x801d11a8",
-            "g_PartyLimitsPending": "0x80062f34",
-            "BreakDraw": "0x80048358",
-            "IsIdleGPU": "0x800483f0",
-            "StoreImage": "0x80043f14",
-            "SysCalcTotalLureGilPreempVal": "0x80017694",
-            "SysInitPlayerStatFromEquip": "0x80020074",
-            "SysInitPlayerStatFromMateria": "0x80017888",
-            "SysMenuRestoreFontVram": "0x80025c60",
-            "SysMenuStoreFontVram": "0x80025c20",
-            "HandleLoadCoinTexture": "0x80025014",
-            "InputInit": "0x8001c450",
-            "SysMenuLoadParty": "0x800260e8",
-            "SysMenuLoadPartyLimits": "0x8002609c",
-            "SystemMenuAddHpByPartyId": "0x800258c8",
-            "ITEMMENU_StealAllMateria": "0x801d2d34",
-            "ITEMMENU_ReturnStolenMateria": "0x801d2e44",
-            "ITEMMENU_UnequipCharacterMateria": "0x801d2ec0",
-            "ITEMMENU_RestoreCharacterMateria": "0x801d30f8",
-            "ITEMMENU_BackupCharacterMateria": "0x801d2fd8",
-            "ITEMMENU_LoadCoinTexture": "0x801d31e8",
-            "BGINMENU_CheckMasterMateria": "0x801d05c4",
-            "BGINMENU_AddMasterMateria": "0x801d0704",
-            "g_AccessoryTable": "0x80071d04"
-          },
-          "functions": {
-            "HandleNameMenu": [
-              22228,
-              76
-            ],
-            "HandlePartySelectMenu": [
-              22304,
-              68
-            ],
-            "HandleShopMenu": [
-              22372,
-              68
-            ],
-            "HandleTitle": [
-              22440,
-              56
-            ],
-            "HandleSaveMenu": [
-              22496,
-              56
-            ],
-            "SnapshotPartyLevels": [
-              22924,
-              116
-            ],
-            "HandleScalePartyHp": [
-              23040,
-              56
-            ],
-            "SysMenuTestLauncher": [
-              23232,
-              276
-            ],
-            "SysMenuRemoveItem": [
-              23508,
-              136
-            ],
-            "SysMenuSearchItem": [
-              23644,
-              80
-            ],
-            "SysMenuPlaySfx19F": [
-              23724,
-              32
-            ],
-            "SysMenuAddItem": [
-              23756,
-              172
-            ],
-            "SysMenuAddMateria": [
-              23928,
-              172
-            ],
-            "SysPushObtainedMateria": [
-              24112,
-              48
-            ],
-            "SysAddMateriaReplacingLowest": [
-              24160,
-              308
-            ],
-            "GetPartySlotArmorMateriaSlots": [
-              24500,
-              116
-            ],
-            "GetPartySlotWeaponMateriaSlots": [
-              24616,
-              124
-            ],
-            "SysGetPartyPlayerStructureAddressByPartyId": [
-              24788,
-              60
-            ],
-            "GetCharacterName": [
-              24856,
-              52
-            ],
-            "SystemMenuRemovePartyGold": [
-              25692,
-              56
-            ],
-            "SystemMenuAddPartyGold": [
-              25748,
-              52
-            ],
-            "MENU_LoadTim": [
-              26208,
-              228
-            ],
-            "SysMenuLoadAvatars": [
-              26436,
-              220
-            ],
-            "SysMenuLoadPartyPortraits": [
-              26656,
-              352
-            ],
-            "SysMenuGetMateriaColorByType": [
-              27016,
-              84
-            ],
-            "SysMenuLoadPartyLimits": [
-              27100,
-              76
-            ],
-            "SysMenuLoadParty": [
-              27176,
-              380
-            ],
-            "SysMenuInit": [
-              27556,
-              128
-            ],
-            "SysUpdateCatsBell": [
-              27684,
-              304
-            ],
-            "HandleStealAllMateria": [
-              22552,
-              56
-            ],
-            "HandleReturnStolenMateria": [
-              22608,
-              56
-            ],
-            "HandleUnequipCharacterMateria": [
-              22664,
-              68
-            ],
-            "HandleRestoreCharacterMateria": [
-              22732,
-              68
-            ],
-            "HandleBackupCharacterMateria": [
-              22800,
-              68
-            ],
-            "HandleLoadCoinTexture": [
-              22868,
-              56
-            ],
-            "HandleMasterMateriaCheck": [
-              23096,
-              68
-            ],
-            "HandleAddMasterMateria": [
-              23164,
-              68
-            ],
-            "SysResetObtainedMateria": [
-              24100,
-              12
-            ],
-            "SysMenuRemoveMateria": [
-              24468,
-              8
-            ],
-            "SysMenuSearchMateria": [
-              24476,
-              8
-            ],
-            "SysGetLeaderLevel": [
-              24484,
-              16
-            ],
-            "SysGetArmorAddressById": [
-              24740,
-              28
-            ],
-            "SysGetAccessoryAddressById": [
-              24768,
-              20
-            ],
-            "SysMenuNop3": [
-              24848,
-              8
-            ],
-            "SystemMenuRemoveHpByPartyId": [
-              24908,
-              188
-            ],
-            "SystemMenuAddHpByPartyId": [
-              25096,
-              204
-            ],
-            "SystemMenuRemoveMpByPartyId": [
-              25300,
-              188
-            ],
-            "SystemMenuAddMpByPartyId": [
-              25488,
-              204
-            ],
-            "SystemMenuGetPartyGold": [
-              25800,
-              16
-            ],
-            "SysMenuStoreAvatarVram": [
-              25816,
-              68
-            ],
-            "SysMenuRestoreAvatarVram": [
-              25884,
-              68
-            ],
-            "SysMenuStoreFontVram": [
-              25952,
-              64
-            ],
-            "SysMenuRestoreFontVram": [
-              26016,
-              64
-            ],
-            "SysMenuLoadCharacterClutFromRam": [
-              26080,
-              64
-            ],
-            "SysMenuStoreCharacterClutToRam": [
-              26144,
-              64
-            ],
-            "SysMenuNop4": [
-              27008,
-              8
-            ]
-          }
-        }
-      ]
-    },
-    "src/PREVIEWS/main/menuwin.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x8001cdc0",
-            "AddPrim": "0x80046644",
-            "GetClut": "0x800464e4",
-            "GetTPage": "0x8004641c",
-            "SetPolyFT4": "0x800467ac",
-            "SetShadeTex": "0x80046720",
-            "g_CurrentOT": "0x80062f6c",
-            "g_PolyPtr": "0x80062ebc",
-            "SetSemiTrans": "0x800466f8",
-            "SetTile1": "0x80046824",
-            "SetLineF2": "0x80046874"
-          },
-          "functions": {
-            "SysMenuDrawTexturePreview": [
-              0,
-              408
-            ],
-            "SysMenuDrawAvatar": [
-              408,
-              580
-            ],
-            "SysMenuDrawAvatar2": [
-              988,
-              576
-            ],
-            "SysMenuDrawYellowDot": [
-              1564,
-              188
-            ],
-            "SysMenuDrawHorizontalLine": [
-              1752,
-              240
-            ],
-            "SysMenuDrawLine": [
-              1992,
-              316
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x8001cdcc",
-            ".data": "0x800490b8",
-            "AddPrim": "0x80046644",
-            "SetShadeTex": "0x80046720",
-            "g_CurrentOT": "0x80062f6c",
-            "g_PolyPtr": "0x80062ebc",
-            ".sdata": "0x80062d1c",
-            "GetClut": "0x800464e4",
-            "GetTPage": "0x8004641c",
-            "SetSemiTrans": "0x800466f8",
-            "SysMenuSetDrawMode": "0x80026a40",
-            "_gp": "0x80062cac",
-            ".bss": "0x800697fc"
-          },
-          "functions": {
-            "SysMenuCopyWindowRect": [
-              4240,
-              48
-            ],
-            "MENU_SetWindowColors": [
-              4416,
-              52
-            ],
-            "SysMenuDrawColoredRect": [
-              4468,
-              284
-            ],
-            "SysMenuDrawWindow": [
-              4752,
-              2796
-            ],
-            "SysMenuDrawCursor": [
-              7548,
-              324
-            ],
-            "SysMenuDrawDialogTimer": [
-              7872,
-              788
-            ],
-            "SysMenuDrawDialogDigits": [
-              8660,
-              568
-            ],
-            "SysMenuStoreWindowColor": [
-              4288,
-              64
-            ],
-            "SysMenuRestoreWindowColor": [
-              4352,
-              64
-            ]
-          }
-        }
-      ]
-    },
-    "src/PREVIEWS/main/movie.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".rodata": "0x8001049c",
-            ".text": "0x80034efc",
-            "CdControlB": "0x8003dfd8",
-            "CdRead": "0x80041c00",
-            "CdReadSync": "0x80041d08",
-            "CdSearchFile": "0x8003fa64",
-            "g_MovieInfo": "0x8009a2bc"
-          },
-          "functions": {
-            "SysMovieLoadMovieSettings": [
-              32,
-              108
-            ]
-          }
-        }
-      ]
     },
     "src/PREVIEWS/main/yamada.c": {
       "groups": [
@@ -12783,49 +10922,34 @@
       ]
     },
     "src/retail/main/kernel.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".rodata": "0x80010100",
-            ".text": "0x80014c8c",
-            "g_AttackTable": "0x800709a4",
-            "g_ItemTable": "0x800723ac",
-            "Savemap": "0x8009c7ac",
-            "SysAppendString": "0x80014d74"
-          },
-          "functions": {
-            "SysKernGetConditionSubmenu": [
-              76,
-              156
-            ],
-            "SysAppendCharName": [
-              412,
-              104
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".sbss": "0x80062d84",
-            ".text": "0x80014d14",
-            "Savemap": "0x8009c7ac",
-            "_gp": "0x80062cac",
-            "g_BattleRewards": "0x8009d8a0",
-            "g_ResultsExp": "0x80075de0",
-            "g_ResultsLevelExp": "0x80075e00"
-          },
-          "functions": {
-            "SysResultsExpUpdate": [
-              2416,
-              840
-            ],
-            "SysAddBattleEarnedItems": [
-              3256,
-              332
-            ]
-          }
-        }
-      ]
+      "size": 3796,
+      "addresses": {
+        ".bss": "0x8006350c",
+        ".rodata": "0x80010100",
+        ".sbss": "0x80062d84",
+        ".sdata": "0x80062cb8",
+        ".text": "0x80014c8c",
+        "BattleActionQueueReset": "0x800a3278",
+        "BattleCopyMessageWithArgs": "0x800a5e0c",
+        "BattleGetStringPtrFromStringBuffer": "0x800a5f90",
+        "BattleQueue1Execute": "0x800b6d6c",
+        "Savemap": "0x8009c7ac",
+        "_gp": "0x80062cac",
+        "g_AttackTable": "0x800709a4",
+        "g_BattleData": "0x80163704",
+        "g_BattleRewards": "0x8009d8a0",
+        "g_BattleState": "0x800f849c",
+        "g_CharacterTable": "0x8008233c",
+        "g_EngineErrorCode": "0x80062ea8",
+        "g_EngineErrorTimer": "0x80062efc",
+        "g_FFTextLetterOffset": "0x800f7fc8",
+        "g_FFTextNumberOffset": "0x800fb0c8",
+        "g_ItemTable": "0x800723ac",
+        "g_Pad0BattleKeys": "0x80062cf0",
+        "g_ResultsExp": "0x80075de0",
+        "g_ResultsLevelExp": "0x80075e00",
+        "g_RetailBattleWork": "0x800f5cb0"
+      }
     },
     "src/retail/formmenu/formmenu.c": {
       "groups": [
@@ -13895,275 +12019,6 @@
             "BattleModelUpdateBoneHeight": [
               15676,
               36
-            ]
-          }
-        }
-      ]
-    },
-    "reference/ff7-decomp/src/main/110B8.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".data": "0x80048bac",
-            ".text": "0x8001117c",
-            "D_80071A5C": "0x80071b3c",
-            "D_80071E28": "0x80071f08",
-            "D_800730CC": "0x800731ac",
-            "D_80075DEC": "0x80075ec8",
-            "D_80095DDC": "0x80095eac",
-            "SysGzipBinDecompress": "0x80015cbc",
-            "SystemCdromReadChain": "0x80034b04",
-            "SystemLoadFileBySector": "0x80033e20",
-            "WORLD_Main": "0x800a4600",
-            "g_FieldCurrentMap": "0x8009a128",
-            "g_FieldState": "0x8009acbc",
-            "g_IsFieldLoading": "0x800966b4",
-            "g_PrevGameState": "0x800966b8"
-          },
-          "functions": {
-            "func_800112E8": [
-              364,
-              388
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80011288",
-            "Savemap": "0x8009c7ac",
-            ".data": "0x80048bac",
-            ".rodata": "0x80010000",
-            "AkaoDeinit": "0x800299d4",
-            "AkaoExec": "0x8002da88",
-            "AkaoInit": "0x80011954",
-            "ClearImage": "0x80043e1c",
-            "DSCHANGE_GameOver": "0x800a0c6c",
-            "DSCHANGE_WaitDiskLoop": "0x800a0000",
-            "D_800716D0": "0x800717b0",
-            "D_8007173C": "0x8007181c",
-            "D_80071744": "0x80071824",
-            "D_80071E28": "0x80071f08",
-            "D_800722C8": "0x800723a8",
-            "D_8007EBC8": "0x8007eca4",
-            "D_80095DD4": "0x80095ea4",
-            "D_80095DD8": "0x80095ea8",
-            "D_80095DDC": "0x80095eac",
-            "D_8009C6D8": "0x8009c7a0",
-            "DrawSync": "0x80043c88",
-            "ENDING_Loop": "0x800a088c",
-            "ENDING_SceaLoop": "0x800a0048",
-            "FIELD_Init": "0x800cf60c",
-            "HandleAddMasterMateria": "0x8002513c",
-            "HandleBackupCharacterMateria": "0x80024fd0",
-            "HandleField": "0x8001187c",
-            "HandleMasterMateriaCheck": "0x800250f8",
-            "HandleNameMenu": "0x80024d94",
-            "HandlePartySelectMenu": "0x80024de0",
-            "HandleRestoreCharacterMateria": "0x80024f8c",
-            "HandleReturnStolenMateria": "0x80024f10",
-            "HandleSaveMenu": "0x80024ea0",
-            "HandleScalePartyHp": "0x800250c0",
-            "HandleShopMenu": "0x80024e24",
-            "HandleStealAllMateria": "0x80024ed8",
-            "HandleTitle": "0x80024e68",
-            "HandleUnequipCharacterMateria": "0x80024f48",
-            "InitFieldFromSavemap": "0x80011b08",
-            "InitWorldFromSavemap": "0x80011a00",
-            "InputInit": "0x8001c450",
-            "MINI_Chocobo": "0x800a02d0",
-            "MINI_Jet": "0x800a0450",
-            "SYS_GetDiskNo": "0x800343d8",
-            "SetMem": "0x800428a8",
-            "SnapshotPartyLevels": "0x8002504c",
-            "SysBattleModeReset": "0x800148bc",
-            "SysCdromInit": "0x80033b7c",
-            "SysCdromLoadFile": "0x80033f28",
-            "SysGzipBinDecompress": "0x80015cbc",
-            "SysInitBase": "0x8001171c",
-            "SysInitDispenvDrawenv": "0x8001178c",
-            "SysInitNewGame": "0x80011bd0",
-            "SysMenuShow": "0x80024a48",
-            "SysSavemapReset": "0x80033a9c",
-            "SystemCdromReadChain": "0x80034b04",
-            "SystemLoadFileBySector": "0x80033e20",
-            "__main": "0x800110b8",
-            "func_800111E4": "0x800111e4",
-            "func_80011274": "0x80011274",
-            "func_800112E8": "0x800112e8",
-            "func_80011920": "0x8001193c",
-            "func_800148B4": "0x800148d0",
-            "func_80014934": "0x80014950",
-            "func_80026090": "0x8002609c",
-            "func_800260DC": "0x800260e8",
-            "func_80026258": "0x80026264",
-            "func_80033BE0": "0x80033bec",
-            "func_800A00BC": "0x800a00bc",
-            "func_800A00D0": "0x800a00d0",
-            "func_800A0390": "0x800a0390",
-            "func_800A0448": "0x800a0444",
-            "func_800B6B58": "0x800b6bac",
-            "g_AkaoCmd": "0x8009a0cc",
-            "g_BattleLock": "0x80071f10",
-            "g_BattleParams": "0x8007089c",
-            "g_FieldState": "0x8009acbc",
-            "g_GameState": "0x8009c628",
-            "g_MenuTutorial": "0x800e48f8",
-            "g_PartyUpdatedByFieldScript": "0x80071f14",
-            "g_PrevGameState": "0x800966b8"
-          },
-          "functions": {
-            "SysInitNewGame": [
-              2376,
-              104
-            ],
-            "main": [
-              2480,
-              3108
-            ]
-          }
-        }
-      ]
-    },
-    "reference/ff7-decomp/src/main/14C70.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".sbss": "0x80062d84",
-            ".text": "0x80014c8c",
-            "_gp": "0x80062cac",
-            "g_KernelTextBlockOffsets": "0x8006959c",
-            "g_KernelTextBuffer": "0x8006363c",
-            ".rodata": "0x80010100",
-            "SysAppendCharName": "0x80014e28",
-            "SysAppendString": "0x80014d74",
-            "SysKernAppendText": "0x80014dec",
-            "SysKernGetString": "0x80015264",
-            "g_BattleData": "0x80163704",
-            "g_BattleWork": "0x800f5cb0",
-            "g_FFTextLetterOffset": "0x800f7fc8",
-            "g_FFTextNumberOffset": "0x800fb0c8",
-            "D_80063560": "0x8006350c",
-            "SysDecompKernStringWithF9": "0x80015100",
-            "SysGetKernBattleTextPtr": "0x80015210",
-            ".sdata": "0x80062cb8",
-            "BattleCopyMessageWithArgs": "0x800a5e0c",
-            "BattleGetStringPtrFromStringBuffer": "0x800a5f90",
-            "D_80063660": "0x8006360c",
-            "SysExpandBattleString": "0x80014e90",
-            "SysGetKernBattleTextById": "0x80015238",
-            "SysGetKernTextPtr": "0x80014db8",
-            "g_BattleState": "0x800f849c"
-          },
-          "functions": {
-            "func_80014C80": [
-              16,
-              60
-            ],
-            "SysGetKernTextPtr": [
-              300,
-              52
-            ],
-            "SysExpandBattleString": [
-              516,
-              624
-            ],
-            "SysDecompKernStringWithF9": [
-              1140,
-              272
-            ],
-            "SysGetKernBattleTextById": [
-              1452,
-              44
-            ],
-            "SysKernGetString": [
-              1496,
-              860
-            ]
-          }
-        }
-      ]
-    },
-    "reference/ff7-decomp/src/main/17238.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".sbss": "0x80062dbc",
-            ".text": "0x80017254",
-            "D_80062F18": "0x80062eac",
-            "D_80062F19": "0x80062ead",
-            "D_80062F1A": "0x80062eae",
-            "D_80062F1B": "0x80062eaf",
-            "Savemap": "0x8009c7ac",
-            "SysGetPartyPlayerStructureAddressByPartyId": "0x80025794",
-            "_gp": "0x80062cac",
-            "SysGetMateriaActivatedStars": "0x8001acb8",
-            "g_MateriaData": "0x800731b0"
-          },
-          "functions": {
-            "SysCalcTotalLureGilPreempVal": [
-              1088,
-              500
-            ],
-            "SysAddPairSummonWithMpTurbo": [
-              6092,
-              172
-            ],
-            "SysAddPairMasterSummonWithMpTurbo": [
-              6264,
-              100
-            ]
-          }
-        }
-      ]
-    },
-    "reference/ff7-decomp/src/main/1CDA4.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".rodata": "0x80010300",
-            ".sdata": "0x80062ce0",
-            ".text": "0x8001cdc0",
-            "AddPrim": "0x80046644",
-            "D_80062F9C": "0x80062f40",
-            "D_80062FF0": "0x80062f9c",
-            "D_800707C0": "0x800708a0",
-            "GetClut": "0x800464e4",
-            "GetTPage": "0x8004641c",
-            "SetSemiTrans": "0x800466f8",
-            "SetShadeTex": "0x80046720",
-            "SysMenuSetDrawMode": "0x80026a40",
-            "_gp": "0x80062cac",
-            "g_CurrentOT": "0x80062f6c",
-            "g_PolyPtr": "0x80062ebc"
-          },
-          "functions": {
-            "SysMenuDrawDialogString": [
-              2308,
-              1892
-            ]
-          }
-        }
-      ]
-    },
-    "reference/ff7-decomp/src/main/34F3C.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x80034e30",
-            "CdControl": "0x8003dd74",
-            "CdRead2": "0x8004046c",
-            "VSync": "0x8003cd8c",
-            "D_80071A60": "0x80071b40",
-            "D_80095D88": "0x80095e58"
-          },
-          "functions": {
-            "func_80035CF0": [
-              3508,
-              116
-            ],
-            "func_80035D64": [
-              3624,
-              100
             ]
           }
         }
@@ -18074,27 +15929,941 @@
       ]
     },
     "src/retail/snobo/hud.c": {
+      "size": 1396,
+      "addresses": {
+        ".text": "0x800beff4",
+        "AddPrim": "0x80046644",
+        "g_SnoboPrimPtr": "0x80102838",
+        "g_SnowDigitX": "0x800dd79c",
+        "g_SnowFrameCount": "0x801029f4",
+        "g_SnowHudMode": "0x80101124",
+        "g_SnowOt": "0x80102834",
+        "g_SnowSeparatorU": "0x800dd780",
+        "g_SnowSeparatorWidth": "0x800dd788",
+        "g_SnowSeparatorX": "0x800dd794"
+      }
+    },
+    "src/retail/main/cd_late.c": {
+      "size": 4628,
+      "addresses": {
+        ".bss": "0x800699f0",
+        ".data": "0x8004a59c",
+        ".rodata": "0x80010438",
+        ".sbss": "0x80062e38",
+        ".text": "0x80033a9c",
+        "AkaoExec": "0x8002da88",
+        "CdControl": "0x8003dd74",
+        "CdControlB": "0x8003dfd8",
+        "CdControlF": "0x8003deac",
+        "CdDiskReady": "0x80040520",
+        "CdFlush": "0x8003dc5c",
+        "CdGetDiskType": "0x80040644",
+        "CdInit": "0x8003daa8",
+        "CdIntToPos": "0x8003e1a8",
+        "CdMix": "0x8003e11c",
+        "CdRead": "0x80041c00",
+        "CdReadSync": "0x80041d08",
+        "CdReadyCallback": "0x8003dd5c",
+        "CdReset": "0x8003dbf0",
+        "CdSearchFile": "0x8003fa64",
+        "CdSetDebug": "0x8003dc7c",
+        "CdSync": "0x8003dd04",
+        "CdSyncCallback": "0x8003dd44",
+        "Savemap": "0x8009c7ac",
+        "SysCdromContinueLzsExtract": "0x80034d1c",
+        "SysCdromSetLzsExtract": "0x80034cec",
+        "SysMovieAbortPlay": "0x800355b8",
+        "SysMovieInit": "0x80034efc",
+        "SysMovieLoadMovieSettings": "0x80034f1c",
+        "VSync": "0x8003cd8c",
+        "_gp": "0x80062cac",
+        "g_AkaoBgmLanes": "0x8009a1cc",
+        "g_AkaoCmd": "0x8009a0cc",
+        "g_BattleLock": "0x80071f10",
+        "g_CdRequest": "0x80071b40",
+        "g_FieldMusicLock": "0x800717b4",
+        "g_FieldState": "0x8009acbc",
+        "g_LzsChunkSectors": "0x8006e1f8",
+        "g_LzsSrc": "0x80034cb0",
+        "g_MovieLock": "0x800717ac",
+        "g_PartyUpdatedByFieldScript": "0x80071f14"
+      }
+    },
+    "src/retail/main/main.c": {
+      "size": 5856,
+      "addresses": {
+        ".rodata": "0x80010000",
+        ".text": "0x8001117c",
+        "AkaoDeinit": "0x800299d4",
+        "AkaoExec": "0x8002da88",
+        "AkaoLoadEffect": "0x800299a4",
+        "AkaoLoadInstr2": "0x80029824",
+        "AkaoStart": "0x80029898",
+        "BattleMenuVsyncUpdate": "0x800d8d78",
+        "ClearImage": "0x80043e1c",
+        "DSCHANGE_GameOver": "0x800a0c6c",
+        "DSCHANGE_WaitDiskLoop": "0x800a0000",
+        "DrawOTag": "0x800441ec",
+        "DrawSync": "0x80043c88",
+        "ENDING_Loop": "0x800a088c",
+        "ENDING_SceaLoop": "0x800a0048",
+        "FIELD_Init": "0x800cf60c",
+        "FIELD_Main": "0x800a16cc",
+        "HandleAddMasterMateria": "0x8002513c",
+        "HandleBackupCharacterMateria": "0x80024fd0",
+        "HandleMasterMateriaCheck": "0x800250f8",
+        "HandleNameMenu": "0x80024d94",
+        "HandlePartySelectMenu": "0x80024de0",
+        "HandleRestoreCharacterMateria": "0x80024f8c",
+        "HandleReturnStolenMateria": "0x80024f10",
+        "HandleSaveMenu": "0x80024ea0",
+        "HandleScalePartyHp": "0x800250c0",
+        "HandleShopMenu": "0x80024e24",
+        "HandleStealAllMateria": "0x80024ed8",
+        "HandleTitle": "0x80024e68",
+        "HandleUnequipCharacterMateria": "0x80024f48",
+        "InitGeom": "0x80039d8c",
+        "InputInit": "0x8001c450",
+        "MINI_Chocobo": "0x800a02d0",
+        "MINI_Condor": "0x800b6bac",
+        "MINI_Highway": "0x800a00d0",
+        "MINI_Jet": "0x800a0450",
+        "MINI_Snobo": "0x800a0390",
+        "MINI_Snobo2": "0x800a0444",
+        "MINI_Submar": "0x800a00bc",
+        "PutDispEnv": "0x8004435c",
+        "PutDrawEnv": "0x80044260",
+        "ResetCallback": "0x8003cf70",
+        "ResetGraph": "0x800437e8",
+        "SYS_GetDiskNo": "0x800343d8",
+        "Savemap": "0x8009c7ac",
+        "SetDefDispEnv": "0x800437ac",
+        "SetDefDrawEnv": "0x800436ec",
+        "SetDispMask": "0x80043bec",
+        "SetGraphDebug": "0x80043a58",
+        "SetMem": "0x800428a8",
+        "SetVideoMode": "0x8003da50",
+        "SnapshotPartyLevels": "0x8002504c",
+        "SpuInit": "0x80036148",
+        "StopCallback": "0x8003d064",
+        "SysBattleModeReset": "0x800148bc",
+        "SysBattleSwirlRender": "0x800140c0",
+        "SysCdromInit": "0x80033b7c",
+        "SysCdromLoadFile": "0x80033f28",
+        "SysCdromShutdown": "0x80033bec",
+        "SysFadeBgUpdate": "0x8001381c",
+        "SysGzipBinDecompress": "0x80015cbc",
+        "SysLoadInitialSavemap": "0x80014950",
+        "SysLoadKernel": "0x800148d0",
+        "SysMenuDrawBattleResult": "0x80022b9c",
+        "SysMenuInit": "0x80026264",
+        "SysMenuLoadParty": "0x800260e8",
+        "SysMenuLoadPartyLimits": "0x8002609c",
+        "SysMenuShow": "0x80024a48",
+        "SysRunBattleModules": "0x800146c0",
+        "SysSavemapReset": "0x80033a9c",
+        "SystemCdromReadChain": "0x80034b04",
+        "SystemLoadFileBySector": "0x80033e20",
+        "VSyncCallback": "0x8003d000",
+        "WORLD_Main": "0x800a4600",
+        "__main": "0x800110b8",
+        "g_AkaoCmd": "0x8009a0cc",
+        "g_BattleLock": "0x80071f10",
+        "g_BattleModeFlags": "0x800717b0",
+        "g_BattleParams": "0x8007089c",
+        "g_BattlePaused": "0x80062d00",
+        "g_BgFadeMode": "0x80071b38",
+        "g_DispEnvs": "0x8007ec44",
+        "g_DrawEnvs": "0x8007eb88",
+        "g_EncounterCheckTimer": "0x8009c7a0",
+        "g_EncounterDanger": "0x8007181c",
+        "g_EncounterTriggered": "0x8007eca4",
+        "g_FadeOT": "0x8007e87c",
+        "g_FieldCurrentMap": "0x8009a128",
+        "g_FieldEntity": "0x80074f84",
+        "g_FieldPreloadedMapId": "0x80071b3c",
+        "g_FieldState": "0x8009acbc",
+        "g_FieldStepId": "0x8009c608",
+        "g_FieldStepOffset": "0x8009adf4",
+        "g_GameState": "0x8009c628",
+        "g_IsFieldLoading": "0x800966b4",
+        "g_MenuTutorial": "0x800e48f8",
+        "g_NextModuleDst": "0x800723a8",
+        "g_NextModuleLen": "0x80095ea8",
+        "g_NextModuleLoc": "0x80071824",
+        "g_PartyUpdatedByFieldScript": "0x80071f14",
+        "g_PlayerModelId": "0x800966b0",
+        "g_PrevGameState": "0x800966b8",
+        "g_RenderBufferIndex": "0x80075ec8",
+        "g_SavemapBusy": "0x80062d01",
+        "g_VSyncFlag": "0x8007e844",
+        "g_VSyncRenderMode": "0x80095ea4",
+        "g_WorldBattleParams": "0x80095eac",
+        "g_WorldFieldId": "0x800731ac",
+        "g_WorldMapExitAction": "0x80071f08",
+        "yama_field_dschange": "0x80048bfc",
+        "yama_field_ending": "0x80048c04",
+        "yama_field_field": "0x80048bd4",
+        "yama_mini_chocobo": "0x80048c0c",
+        "yama_mini_condor": "0x80048be4",
+        "yama_mini_highway": "0x80048c24",
+        "yama_mini_jet": "0x80048c14",
+        "yama_mini_snobo": "0x80048bec",
+        "yama_mini_snobo2": "0x80048bf4",
+        "yama_mini_submar": "0x80048c1c",
+        "yama_sound_effect": "0x80048bb4",
+        "yama_sound_instr2_all": "0x80048bc4",
+        "yama_sound_instr2_dat": "0x80048bcc",
+        "yama_sound_instr_all": "0x80048bac",
+        "yama_sound_instr_dat": "0x80048bbc",
+        "yama_world_world": "0x80048bdc"
+      }
+    },
+    "src/retail/main/materia.c": {
+      "size": 20148,
+      "addresses": {
+        ".bss": "0x800695c0",
+        ".data": "0x80048e10",
+        ".rodata": "0x80010158",
+        ".sbss": "0x80062dbc",
+        ".text": "0x80017254",
+        "GetPartySlotArmorMateriaSlots": "0x80025674",
+        "Savemap": "0x8009c7ac",
+        "SysAddMateriaReplacingLowest": "0x80025520",
+        "SysGetArmorAddressById": "0x80025764",
+        "SysGetPartyPlayerStructureAddressByPartyId": "0x80025794",
+        "SysGetPlayerBaseAttackDefense": "0x8001fbc8",
+        "SysSortMagicInUnitStructure": "0x8001c108",
+        "_gp": "0x80062cac",
+        "g_AttackTable": "0x800709a4",
+        "g_BattleCommandTable": "0x800708a4",
+        "g_ChocoboRate": "0x80062eae",
+        "g_EncounterRate": "0x80062ead",
+        "g_GilRate": "0x80062eac",
+        "g_MateriaApToNextStar": "0x80062ea4",
+        "g_MateriaData": "0x800731b0",
+        "g_MateriaInfo": "0x80062f1c",
+        "g_MateriaInfoMode": "0x80062fcc",
+        "g_MateriaInfoType": "0x80062fa8",
+        "g_MateriaLevelUpMasks": "0x80062ecc",
+        "g_MateriaMaxStars": "0x80062f60",
+        "g_PreemptiveRate": "0x80062eaf"
+      }
+    },
+    "src/retail/main/menu.c": {
+      "size": 27980,
+      "addresses": {
+        ".bss": "0x80069808",
+        ".data": "0x800492c4",
+        ".rodata": "0x80010314",
+        ".sbss": "0x80062e08",
+        ".sdata": "0x80062d38",
+        ".text": "0x8001f6c8",
+        "AddPrim": "0x80046644",
+        "AkaoExec": "0x8002da88",
+        "BGINMENU_AddMasterMateria": "0x801d0704",
+        "BGINMENU_CheckMasterMateria": "0x801d05c4",
+        "BGINMENU_ScalePartyHp": "0x801d027c",
+        "BreakDraw": "0x80048358",
+        "ClearOTag": "0x8004403c",
+        "DrawOTag": "0x800441ec",
+        "DrawSync": "0x80043c88",
+        "FORMMENU_Main": "0x801d1a64",
+        "GetGraphType": "0x80043b70",
+        "GetTPage": "0x8004641c",
+        "ITEMMENU_BackupCharacterMateria": "0x801d2fd8",
+        "ITEMMENU_LoadCoinTexture": "0x801d31e8",
+        "ITEMMENU_RestoreCharacterMateria": "0x801d30f8",
+        "ITEMMENU_ReturnStolenMateria": "0x801d2e44",
+        "ITEMMENU_StealAllMateria": "0x801d2d34",
+        "ITEMMENU_UnequipCharacterMateria": "0x801d2ec0",
+        "InputInit": "0x8001c450",
+        "InputReadPad0Raw": "0x8001c4b4",
+        "InputReadPadsRaw": "0x8001c824",
+        "InputUpdateKeyStates": "0x8001cb64",
+        "IsIdleGPU": "0x800483f0",
+        "LIMTMENU_SetPartyLimits": "0x801d11a8",
+        "LoadImage": "0x80043eb0",
+        "MENU_SetWindowColors": "0x8001df0c",
+        "MoveImage": "0x80043f78",
+        "NAMEMENU_Main": "0x801d1338",
+        "OpenTIM": "0x80046bac",
+        "PutDispEnv": "0x8004435c",
+        "PutDrawEnv": "0x80044260",
+        "ReadTIM": "0x80046bbc",
+        "ResetGraph": "0x800437e8",
+        "SAVEMENU_Main": "0x801d17d4",
+        "SAVEMENU_Title": "0x801d4d50",
+        "SHOPMENU_Main": "0x801d41d8",
+        "Savemap": "0x8009c7ac",
+        "SetDefDispEnv": "0x800437ac",
+        "SetDefDrawEnv": "0x800436ec",
+        "SetDispMask": "0x80043bec",
+        "SetSemiTrans": "0x800466f8",
+        "SetTile": "0x80046860",
+        "StoreImage": "0x80043f14",
+        "SysAddBattleEarnedItems": "0x800159cc",
+        "SysCalcTotalLureGilPreempVal": "0x80017694",
+        "SysCdromLoadFile": "0x80033f28",
+        "SysGetLimitCmdId": "0x80015b18",
+        "SysGetSingleStringWidth": "0x80026b7c",
+        "SysInitPlayerStatFromMateria": "0x80017888",
+        "SysKernGetString": "0x80015264",
+        "SysMenuDraw8widthFont": "0x80027360",
+        "SysMenuDrawAvatar": "0x8001cf58",
+        "SysMenuDrawCursor": "0x8001eb48",
+        "SysMenuDrawDigitsWithLeadingZeroes": "0x80029120",
+        "SysMenuDrawDigitsWithoutLeadingZeroes": "0x80028e0c",
+        "SysMenuDrawHpMpBar": "0x80027414",
+        "SysMenuDrawProgressBar": "0x800285b8",
+        "SysMenuDrawSingleFontLetter": "0x80027098",
+        "SysMenuDrawString": "0x80026f50",
+        "SysMenuDrawTexturedRect": "0x80028cac",
+        "SysMenuDrawWindow": "0x8001e05c",
+        "SysMenuHandleButtons": "0x800264b4",
+        "SysMenuRestoreWindowColor": "0x8001decc",
+        "SysMenuSetCursorMovement": "0x80026454",
+        "SysMenuSetDrawMode": "0x80026a40",
+        "SysMenuSetDrawenv": "0x80026aa0",
+        "SysMenuSetOtag": "0x80026a0c",
+        "SysMenuSetPoly": "0x800269cc",
+        "SysMenuSetWindowRect": "0x8001de28",
+        "SysMenuStoreWindowColor": "0x8001de8c",
+        "SysResultsExpUpdate": "0x80015684",
+        "SystemCdromReadChain": "0x80034b04",
+        "SystemLoadFileBySector": "0x80033e20",
+        "TutorialInit": "0x8001c4a0",
+        "VSync": "0x8003cd8c",
+        "_gp": "0x80062cac",
+        "g_AccessoryTable": "0x80071d04",
+        "g_ActiveCharacters": "0x8009d914",
+        "g_AkaoCmd": "0x8009a0cc",
+        "g_ArmorTable": "0x80071f24",
+        "g_AvatarFiles": "0x80048e98",
+        "g_BattleCharIdToCharId": "0x80049080",
+        "g_BattleResultDone": "0x80062f3c",
+        "g_BattleResultFrame": "0x80062f98",
+        "g_BattleRewards": "0x8009d8a0",
+        "g_ItemTable": "0x800723ac",
+        "g_MainMenuState": "0x80062f64",
+        "g_MainMenuTableId": "0x80062f00",
+        "g_MateriaData": "0x800731b0",
+        "g_MateriaLevelUpMasks": "0x80062ecc",
+        "g_MateriaMenuVisible": "0x80062fd0",
+        "g_MenuDispEnvs": "0x8007083c",
+        "g_MenuDrawEnvs": "0x80070784",
+        "g_MenuDrawModePerString": "0x80062d65",
+        "g_MenuFadeStep": "0x80062fc4",
+        "g_MenuFiles": "0x80048e10",
+        "g_MenuLabels": "0x800490f8",
+        "g_MenuLockedMask": "0x80062ee8",
+        "g_MenuPartySlot": "0x80062f0c",
+        "g_MenuPolyBuffers": "0x80078040",
+        "g_MenuRenderBufferIndex": "0x80062ef0",
+        "g_MenuSlideStep": "0x80062fa0",
+        "g_MenuVisibleMask": "0x80062ee4",
+        "g_OrderFirstSlot": "0x80062fc8",
+        "g_OrderSlotPicked": "0x80062f20",
+        "g_Pad0KeysPressed": "0x80062ce4",
+        "g_Pad0KeysRepeat": "0x80062ce6",
+        "g_PartyLimitsPending": "0x80062f34",
+        "g_PartyMenuListTransitionFactor": "0x80062eb8",
+        "g_PartyMenuPreviousMenuId": "0x80062ea0",
+        "g_PartyMenuSelectedMenuId": "0x80062f38",
+        "g_PartyMenuTables": "0x8009a190",
+        "g_PartyPortraitClut": "0x800757d8",
+        "g_TutorialActive": "0x80062f44",
+        "g_VSyncRenderMode": "0x80095ea4",
+        "g_WeaponTable": "0x80073980"
+      }
+    },
+    "src/retail/main/menuwin.c": {
+      "size": 10504,
+      "addresses": {
+        ".bss": "0x800697fc",
+        ".data": "0x800490b8",
+        ".rodata": "0x80010300",
+        ".sdata": "0x80062d1c",
+        ".text": "0x8001cdc0",
+        "AddPrim": "0x80046644",
+        "GetClut": "0x800464e4",
+        "GetTPage": "0x8004641c",
+        "Savemap": "0x8009c7ac",
+        "SetDefDrawEnv": "0x800436ec",
+        "SetDrawEnv": "0x80044970",
+        "SetLineF2": "0x80046874",
+        "SetPolyFT4": "0x800467ac",
+        "SetSemiTrans": "0x800466f8",
+        "SetShadeTex": "0x80046720",
+        "SetTile1": "0x80046824",
+        "SysMenuSetDrawMode": "0x80026a40",
+        "SysMenuSetOtag": "0x80026a0c",
+        "SysMenuSetPoly": "0x800269cc",
+        "_gp": "0x80062cac",
+        "g_CurrentOT": "0x80062f6c",
+        "g_FontWidths": "0x800708a0",
+        "g_MenuDrawModePerString": "0x80062d65",
+        "g_MenuPolyBuffers": "0x80078040",
+        "g_PolyPtr": "0x80062ebc",
+        "s_DialogBytesRead": "0x80062f9c",
+        "s_DialogRow": "0x80062f40"
+      }
+    },
+    "src/retail/main/movie_late.c": {
+      "size": 4592,
+      "addresses": {
+        ".rodata": "0x8001049c",
+        ".sbss": "0x80062e44",
+        ".text": "0x80034efc",
+        "AkaoExec": "0x8002da88",
+        "CdControl": "0x8003dd74",
+        "CdControlB": "0x8003dfd8",
+        "CdRead": "0x80041c00",
+        "CdRead2": "0x8004046c",
+        "CdReadSync": "0x80041d08",
+        "CdSearchFile": "0x8003fa64",
+        "ClearImage": "0x80043e1c",
+        "DecDCTReset": "0x80041dec",
+        "DecDCTin": "0x80041f1c",
+        "DecDCTout": "0x80041f98",
+        "DecDCToutCallback": "0x8004201c",
+        "DecDCTvlc": "0x80042504",
+        "DrawSync": "0x80043c88",
+        "LoadImage": "0x80043eb0",
+        "StCdInterrupt": "0x80040b80",
+        "StCdIntrFlag": "0x80075ddc",
+        "StFreeRing": "0x800409a0",
+        "StGetBackloc": "0x800408b8",
+        "StGetNext": "0x80040a9c",
+        "StRingStatus": "0x800416e8",
+        "StSetMask": "0x80040b60",
+        "StSetRing": "0x8003da78",
+        "StSetStream": "0x80040918",
+        "StUnSetRing": "0x800407d0",
+        "SysCdromGetPackPointer": "0x80034cd8",
+        "SysCdromSetVolume": "0x80033c2c",
+        "SysCdromStartSeek": "0x80033d98",
+        "SystemLoadFileBySector": "0x80033e20",
+        "VSync": "0x8003cd8c",
+        "_gp": "0x80062cac",
+        "g_AkaoCmd": "0x8009a0cc",
+        "g_CdRequest": "0x80071b40",
+        "g_CurrentDispEnv": "0x80062f04",
+        "g_CurrentDrawEnv": "0x80062ef8",
+        "g_Movie": "0x80095e58",
+        "g_MovieCamera": "0x80062f2c",
+        "g_MovieCameraData": "0x80078018",
+        "g_MovieDrawBackground": "0x80062f8c",
+        "g_MovieFrameHeader": "0x80062eb0",
+        "g_MovieFromMemory": "0x80062f68",
+        "g_MovieInfo": "0x8009a2bc",
+        "g_MovieInitialHeader": "0x80075ecc"
+      }
+    },
+    "src/retail/snobo/tmd.c": {
+      "size": 3144,
+      "addresses": {
+        ".text": "0x800a64fc",
+        "g_SnoboTmdDrawFuncs": "0x800d3a84",
+        "g_SnoboTmdQueue": "0x80101234",
+        "g_SnoboTmdQueueCount": "0x801029f0"
+      }
+    },
+    "src/retail/snobo2/tmd.c": {
+      "size": 3144,
+      "addresses": {
+        ".text": "0x800ab4ac",
+        "g_SnoboTmdDrawFuncs": "0x800df600",
+        "g_SnoboTmdQueue": "0x80105404",
+        "g_SnoboTmdQueueCount": "0x801053d0"
+      }
+    },
+    "src/retail/snobo2/clock.c": {
+      "size": 336,
+      "addresses": {
+        ".text": "0x800a2660",
+        "AkaoExec": "0x8002da88",
+        "SnowDrawSpeed": "0x800ac538",
+        "SnowDrawTimes": "0x800ac360",
+        "SnowEvalMaskTable": "0x800ad6cc",
+        "SnowTickTimer": "0x800ac13c",
+        "g_AkaoCmd": "0x8009a0cc",
+        "g_Snow2BranchSet": "0x801053e4",
+        "g_Snow2FrameMode": "0x80106b9c",
+        "g_SnowFrameCounter": "0x801053c8",
+        "g_SnowPreviousRunTime": "0x801039c8",
+        "g_SnowRider": "0x800ddeb8",
+        "g_SnowRunEnded": "0x800e1994",
+        "g_SnowRunTime": "0x80106b48",
+        "g_SnowSpeedDigits": "0x80106bb8"
+      }
+    },
+    "src/retail/snobo2/draw.c": {
+      "size": 5544,
+      "addresses": {
+        ".text": "0x800a32e4",
+        "SnowActivateEvent": "0x800b3b94",
+        "SnowUpdateProps": "0x800b3c3c",
+        "g_SnoboPrimPtr": "0x801053d8",
+        "g_SnoboTmdQueue": "0x80105404",
+        "g_SnoboTmdQueueCount": "0x801053d0",
+        "g_SnoboVisibleProps": "0x801039e0",
+        "g_Snow2FinishFlag": "0x801053f0",
+        "g_SnowCamMat": "0x80106a48",
+        "g_SnowCamPos": "0x80106aac",
+        "g_SnowCourse": "0x80106b44",
+        "g_SnowCourseId": "0x80106b50",
+        "g_SnowCourses": "0x800c82a0",
+        "g_SnowEventBases": "0x800b83ac",
+        "g_SnowFencePosts": "0x800b84d4",
+        "g_SnowFlatCourse": "0x801039d0",
+        "g_SnowMapColors": "0x800b849c",
+        "g_SnowOt": "0x801053cc",
+        "g_SnowSegment": "0x80106a18",
+        "g_SnowSinCos": "0x8004bc00",
+        "g_SnowTiles": "0x800b862c"
+      }
+    },
+    "src/retail/snobo2/fade.c": {
+      "size": 216,
+      "addresses": {
+        ".text": "0x800a704c",
+        "AddPrim": "0x80046644",
+        "GetGraphType": "0x80043b70",
+        "SetDrawMode": "0x80044918",
+        "g_SnoboPrimPtr": "0x801053d8"
+      }
+    },
+    "src/retail/snobo2/ghost.c": {
+      "size": 1444,
+      "addresses": {
+        ".text": "0x800a2968",
+        "CompMatrix": "0x8003a4ec",
+        "MulMatrix0": "0x8003a64c",
+        "RotMatrixYXZ": "0x8003c0cc",
+        "g_SnoboTmdQueue": "0x80105404",
+        "g_SnoboTmdQueueCount": "0x801053d0",
+        "g_Snow2CourseIdx": "0x80106a74",
+        "g_Snow2FrameMode": "0x80106b9c",
+        "g_SnowCamMat": "0x80106a48",
+        "g_SnowCamPos": "0x80106aac",
+        "g_SnowFrameCounter": "0x801053c8",
+        "g_SnowGhostBlinkModels": "0x800b8494",
+        "g_SnowGhostModels": "0x800b848c",
+        "g_SnowGhostStyle": "0x800b8434",
+        "g_SnowGhosts": "0x800b83f4",
+        "g_SnowRider": "0x800ddeb8",
+        "g_SnowRunTime": "0x80106b48",
+        "g_SnowSinCos": "0x8004bc00"
+      }
+    },
+    "src/retail/snobo2/music.c": {
+      "size": 248,
+      "addresses": {
+        ".text": "0x800a1db8",
+        "AkaoExec": "0x8002da88",
+        "g_AkaoCmd": "0x8009a0cc",
+        "g_SnowAmbienceOffset": "0x800b83cc"
+      }
+    },
+    "src/retail/snobo2/rank.c": {
+      "size": 172,
+      "addresses": {
+        ".text": "0x800a7770",
+        "g_Snow2CourseIdx": "0x80106a74",
+        "g_Snow2FinishFlag": "0x801053f0",
+        "g_SnowRankLimits": "0x800b85ac",
+        "g_SnowRunTime": "0x80106b48",
+        "g_SnowScore": "0x801053dc"
+      }
+    },
+    "src/retail/snobo2/records.c": {
+      "size": 700,
+      "addresses": {
+        ".text": "0x800a209c",
+        "g_Snow2CourseIdx": "0x80106a74",
+        "g_Snow2RunTimer": "0x80106b48",
+        "g_SnowBestScores": "0x80106b40",
+        "g_SnowBestTimes": "0x80106a0c",
+        "g_SnowRankTimes": "0x80106b54",
+        "g_SnowSavedRecords": "0x8009d5c0",
+        "g_SnowScore": "0x801053dc"
+      }
+    },
+    "src/retail/snobo2/replay_camera.c": {
+      "size": 168,
+      "addresses": {
+        ".text": "0x800a6870",
+        "SnowCalcCameraFixed": "0x800a66ec",
+        "g_SnowCamPreset": "0x800b83d4"
+      }
+    },
+    "src/retail/snobo2/start.c": {
+      "size": 984,
+      "addresses": {
+        ".text": "0x800a2f0c",
+        "ApplyMatrixSV": "0x8003b17c",
+        "SnowClearEffects": "0x800b3c04",
+        "SnowClearSlots": "0x800ad7c4",
+        "SnowFindSurfacePoly": "0x800a4b94",
+        "SnowInitHud": "0x800ac0f4",
+        "SnowResetEvents": "0x800b3b64",
+        "SnowResetScript": "0x800a80dc",
+        "g_SnoboTrackYaw": "0x80105400",
+        "g_Snow2BalloonScore": "0x80106a08",
+        "g_Snow2BranchSet": "0x801053e4",
+        "g_Snow2CourseIdx": "0x80106a74",
+        "g_Snow2Fade": "0x801039a0",
+        "g_Snow2FinishFlag": "0x801053f0",
+        "g_Snow2GhostEnabled": "0x800e1994",
+        "g_Snow2SpecialFlag": "0x801053d4",
+        "g_SnowBestScores": "0x80106b40",
+        "g_SnowCamPos": "0x80106aac",
+        "g_SnowCamPreset": "0x800b83d4",
+        "g_SnowCamRig": "0x80103d50",
+        "g_SnowCourse": "0x80106b44",
+        "g_SnowCourseId": "0x80106b50",
+        "g_SnowCourses": "0x800c82a0",
+        "g_SnowDefaultCamPreset": "0x800b83e4",
+        "g_SnowDoubleVSync": "0x80106aa8",
+        "g_SnowGhosts": "0x800b83f4",
+        "g_SnowPolyIdx": "0x80106a1c",
+        "g_SnowPreviousRunTime": "0x801039c8",
+        "g_SnowRider": "0x800ddeb8",
+        "g_SnowRunTime": "0x80106b48",
+        "g_SnowSegYaw": "0x80106a78",
+        "g_SnowSegment": "0x80106a18",
+        "g_SnowShortcutOpen206": "0x800c82e2",
+        "g_SnowShortcutOpen421": "0x800c8322",
+        "g_SnowSinCos": "0x8004bc00",
+        "g_SnowSpeedDigits": "0x80106bb8",
+        "g_SnowTiles": "0x800b862c",
+        "g_SnowTurnCount": "0x80106a20",
+        "g_SnowUnusedCount": "0x80106a44"
+      }
+    },
+    "src/retail/snobo2/state_end.c": {
+      "size": 92,
+      "addresses": {
+        ".text": "0x800a781c",
+        "SnoboDrawSolidOverlay": "0x800a71fc",
+        "Snow2StartAmbience": "0x800a1e2c",
+        "Snow2StateTitle": "0x800a06c8",
+        "SnowInitSound": "0x800a1cc0",
+        "SnowStartRun": "0x800a2f0c",
+        "g_SnoboOt": "0x801053cc",
+        "g_Snow2MainState": "0x800e1998"
+      }
+    },
+    "src/retail/snobo2/step_run.c": {
+      "size": 648,
+      "addresses": {
+        ".text": "0x800a19c0",
+        "SnowCalcSurfaceNormal": "0x800a5b14",
+        "SnowFollowTrack": "0x800a488c",
+        "SnowLoadSegmentOrigin": "0x800a255c",
+        "SnowNormalToAngles": "0x800a5ab8",
+        "SnowPlaneHeight": "0x800a590c",
+        "SnowUpdateCamera": "0x800a27b0",
+        "SnowUpdateJump": "0x800aa060",
+        "SnowUpdateRiderPhysics": "0x800a9e58",
+        "g_SnowCourse": "0x80106b44",
+        "g_SnowCourseFirstSec": "0x800b83ac",
+        "g_SnowCourseId": "0x80106b50",
+        "g_SnowCurSec": "0x80106a7c",
+        "g_SnowGroundVerts": "0x800e1964",
+        "g_SnowLocal": "0x80106b90",
+        "g_SnowPolyIdx": "0x80106a1c",
+        "g_SnowRider": "0x800ddeb8",
+        "g_SnowSavedPosition": "0x80106ba0",
+        "g_SnowSegment": "0x80106a18",
+        "g_SnowTileEdge": "0x800e197c",
+        "g_SnowTiles": "0x800b862c"
+      }
+    },
+    "src/retail/snobo2/stop.c": {
+      "size": 276,
+      "addresses": {
+        ".text": "0x800a9c24",
+        "SnowRunScript": "0x800a7878",
+        "g_SnowBranch": "0x80103e9c",
+        "g_SnowSegYaw": "0x80106a78"
+      }
+    },
+    "src/retail/snobo2/score.c": {
+      "size": 308,
+      "addresses": {
+        ".text": "0x800a7274",
+        "g_Snow2BalloonScore": "0x80106a08",
+        "g_Snow2CourseIdx": "0x80106a74",
+        "g_SnowParTimes": "0x800b85c2",
+        "g_SnowRunTime": "0x80106b48",
+        "g_SnowScore": "0x801053dc",
+        "g_SnowTurnCount": "0x80106a20"
+      }
+    },
+    "src/retail/snobo2/sky.c": {
+      "size": 536,
+      "addresses": {
+        ".text": "0x800a6e34",
+        "g_SnoboOt": "0x801053cc",
+        "g_SnoboPrimPtr": "0x801053d8",
+        "g_SnowCamRig": "0x80103d50",
+        "g_SnowCourse": "0x80106b44",
+        "g_SnowSegment": "0x80106a18",
+        "g_SnowSkyBands": "0x800b85a0"
+      }
+    },
+    "src/retail/snobo2/rider_model.c": {
+      "size": 4180,
+      "addresses": {
+        ".text": "0x800aa458",
+        "g_SnoboTmdQueue": "0x80105404",
+        "g_SnoboTmdQueueCount": "0x801053d0",
+        "g_SnowBodies": "0x800df5f4",
+        "g_SnowBoneCounts": "0x800df458",
+        "g_SnowOffset": "0x80106aa0",
+        "g_SnowPose": "0x80106ac0",
+        "g_SnowRiderKind": "0x80106a04",
+        "g_SnowSinCos": "0x8004bc00",
+        "g_SnowSkeletons": "0x800df460"
+      }
+    },
+    "src/retail/snobo2/finish.c": {
+      "size": 1636,
+      "addresses": {
+        ".text": "0x800a10b0",
+        "AkaoExec": "0x8002da88",
+        "SnoboDrawFadeOverlay": "0x800a7124",
+        "SnoboDrawSolidOverlay": "0x800a71fc",
+        "SnoboPlayChannelSfx": "0x800a1c48",
+        "Snow2DrawBannerB": "0x800ac8b8",
+        "Snow2DrawFade": "0x800a704c",
+        "Snow2GetRank": "0x800a7770",
+        "Snow2PrepareFinishA": "0x800a2290",
+        "Snow2PrepareFinishB": "0x800a21f8",
+        "Snow2RunFrameActive": "0x800a1714",
+        "Snow2RunFrameReplay": "0x800a1870",
+        "Snow2SaveGhost": "0x800a2968",
+        "Snow2StartFadeOut": "0x800a1db8",
+        "Snow2StateEnd": "0x800a781c",
+        "SnowDrawCoursePicture": "0x800acac8",
+        "SnowDrawMenu": "0x800ac610",
+        "SnowDrawRecords": "0x800ace2c",
+        "SnowDrawScore": "0x800acba0",
+        "g_AkaoCmd": "0x8009a0cc",
+        "g_SnoboOt": "0x801053cc",
+        "g_Snow2CourseIdx": "0x80106a74",
+        "g_Snow2FinishFlag": "0x801053f0",
+        "g_Snow2GhostCount": "0x800b83f6",
+        "g_Snow2GhostEnabled": "0x800e1994",
+        "g_Snow2MainState": "0x800e1998",
+        "g_SnowButtons": "0x801053ec",
+        "g_SnowFinish": "0x801039a0",
+        "g_SnowHudActive": "0x80106b9c",
+        "g_SnowPressedButtons": "0x801053fc",
+        "g_SnowRecords": "0x800b8400",
+        "g_SnowRider": "0x800ddeb8",
+        "g_SnowRunTime": "0x80106b48",
+        "g_SnowRunning": "0x800e1990",
+        "g_SnowScore": "0x801053dc"
+      }
+    },
+    "src/retail/snobo/draw.c": {
+      "size": 5528,
+      "addresses": {
+        ".text": "0x800a2130",
+        "SnowActivateEvent": "0x800b7bfc",
+        "SnowUpdateProps": "0x800b7c9c",
+        "g_SnoboPrimPtr": "0x80102838",
+        "g_SnoboTmdQueue": "0x80101234",
+        "g_SnoboTmdQueueCount": "0x801029f0",
+        "g_SnoboVisibleProps": "0x800ff824",
+        "g_SnowCamMat": "0x80102894",
+        "g_SnowCamPos": "0x801028ec",
+        "g_SnowCourse": "0x80102974",
+        "g_SnowCourseId": "0x80102980",
+        "g_SnowCourses": "0x800d3874",
+        "g_SnowEventBases": "0x800bff10",
+        "g_SnowFencePosts": "0x800bffbc",
+        "g_SnowMapColors": "0x800bff84",
+        "g_SnowOt": "0x80102834",
+        "g_SnowSegment": "0x80102864",
+        "g_SnowSinCos": "0x8004bc00",
+        "g_SnowTiles": "0x800c00ac"
+      }
+    },
+    "src/retail/snobo/camera_goal.c": {
+      "size": 444,
+      "addresses": {
+        ".text": "0x800a550c",
+        "ApplyMatrix": "0x8003b12c",
+        "g_SnowCamPos": "0x801028ec",
+        "g_SnowCourseGoalSec": "0x800bff20",
+        "g_SnowCourseId": "0x80102980",
+        "g_SnowGoalVerts": "0x800c004c",
+        "g_SnowPolyIdx": "0x80102868",
+        "g_SnowSectionOrigins": "0x800d12dc",
+        "g_SnowSectionTiles": "0x800d071c",
+        "g_SnowSegYaw": "0x801028b8",
+        "g_SnowSinCos": "0x8004bc00",
+        "g_SnowTiles": "0x800c00ac"
+      }
+    },
+    "src/retail/snobo/rider_model.c": {
+      "size": 3988,
+      "addresses": {
+        ".text": "0x800bddf4",
+        "g_SnoboTmdQueue": "0x80101234",
+        "g_SnoboTmdQueueCount": "0x801029f0",
+        "g_SnowBodyParts": "0x800dd708",
+        "g_SnowBones": "0x800dd248",
+        "g_SnowOffset": "0x801028e0",
+        "g_SnowPose": "0x80102900",
+        "g_SnowSinCos": "0x8004bc00"
+      }
+    },
+    "src/retail/snobo/states.c": {
+      "size": 2472,
+      "addresses": {
+        ".text": "0x800a057c",
+        "AkaoExec": "0x8002da88",
+        "SetSp": "0x800429e8",
+        "SnowCalcCameraFixed": "0x800a56c8",
+        "SnowCalcSurfaceNormal": "0x800a4934",
+        "SnowCheckGoal": "0x800a63b8",
+        "SnowDrawColorFade": "0x800a6340",
+        "SnowDrawCourse": "0x800a2130",
+        "SnowDrawFade": "0x800a6268",
+        "SnowDrawRider": "0x800bbcfc",
+        "SnowDrawSky": "0x800a5e84",
+        "SnowDrawWake": "0x800bfb7c",
+        "SnowFollowTrack": "0x800a36c8",
+        "SnowLoadSegmentOrigin": "0x800a187c",
+        "SnowMoveRider": "0x800bd87c",
+        "SnowNormalToAngles": "0x800a48d8",
+        "SnowPlaceGoalCamera": "0x800a550c",
+        "SnowPlaneHeight": "0x800a472c",
+        "SnowSavePosition": "0x800a17ac",
+        "SnowSpawnSpray": "0x800bf690",
+        "SnowStepRun": "0x800a0f24",
+        "SnowUpdateCamera": "0x800a1b0c",
+        "SnowUpdateCameraAngles": "0x800a18cc",
+        "SnowUpdateHud": "0x800a1980",
+        "SnowUpdateJump": "0x800bda54",
+        "SnowUpdateReverbMode": "0x800a1a6c",
+        "g_AkaoCmd": "0x8009a0cc",
+        "g_SnowCamMat": "0x80102894",
+        "g_SnowCamPos": "0x801028ec",
+        "g_SnowCamPreset": "0x800bff30",
+        "g_SnowCameraMode": "0x800bff0c",
+        "g_SnowCourse": "0x80102974",
+        "g_SnowCourseFirstSec": "0x800bff10",
+        "g_SnowCourseGoalSec": "0x800bff20",
+        "g_SnowCourseId": "0x80102980",
+        "g_SnowCurSec": "0x801028bc",
+        "g_SnowDefaultCamPreset": "0x800bff40",
+        "g_SnowDoubleVSync": "0x801028e8",
+        "g_SnowFade": "0x800ff7f0",
+        "g_SnowFinishDone": "0x80102844",
+        "g_SnowGoalReady": "0x800dd7e4",
+        "g_SnowGoalTimer": "0x80102868",
+        "g_SnowHudActive": "0x80102994",
+        "g_SnowIntroView": "0x800ff810",
+        "g_SnowLocal": "0x80102984",
+        "g_SnowMainFunc": "0x800dd7e8",
+        "g_SnowOt": "0x80102834",
+        "g_SnowPadA": "0x80102858",
+        "g_SnowPadB": "0x8010284c",
+        "g_SnowPaused": "0x80102890",
+        "g_SnowPolyIdx": "0x80102868",
+        "g_SnowRider": "0x800dcf18",
+        "g_SnowRiderView": "0x800dd7cc",
+        "g_SnowRunning": "0x800dd7e0",
+        "g_SnowSavedPosition": "0x80102998",
+        "g_SnowSavedSp": "0x801028fc",
+        "g_SnowSegment": "0x80102864",
+        "g_SnowTiles": "0x800c00ac",
+        "g_SnowTimerRunning": "0x80102844"
+      }
+    },
+    "src/retail/snobo2/load.c": {
       "groups": [
         {
           "addresses": {
-            ".text": "0x800beff4",
-            "SnowDrawHudSprite": "0x800bf15c",
-            "g_SnoboPrimPtr": "0x80102838",
-            "g_SnowDigitX": "0x800dd79c",
-            "g_SnowHudMode": "0x80101124",
-            "g_SnowOt": "0x80102834",
-            "g_SnowSeparatorU": "0x800dd780",
-            "g_SnowSeparatorWidth": "0x800dd788",
-            "g_SnowSeparatorX": "0x800dd794"
+            ".text": "0x800a1f54",
+            "SysCdromStartLoadLzs": "0x80033e60",
+            "SystemCdromReadChain": "0x80034b04",
+            "g_SnowSoundFile": "0x800b82b0",
+            "SnowRelocateTmd": "0x800ab4ac",
+            "g_SnowModelFile": "0x800b82c0"
           },
           "functions": {
-            "SnowDrawTimer": [
+            "SnowLoadSounds": [
               0,
-              360
+              72
             ],
-            "SnowDrawHudSprite": [
+            "SnowLoadModels": [
+              248,
+              80
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/snobo2/menu.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x800ac360"
+          },
+          "functions": {
+            "SnowWriteDigits": [
               360,
-              104
+              112
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800ac364",
+            "g_SnoboOt": "0x801053cc",
+            "g_SnoboPrimPtr": "0x801053d8",
+            "g_SnowCoursePictures": "0x800df6f0",
+            ".rodata": "0x800a0408",
+            "SnowDrawPanel": "0x800ad218",
+            "SnowDrawText": "0x800ad090",
+            "g_Snow2CourseIdx": "0x80106a74",
+            "g_SnowBestScores": "0x80106b40",
+            "g_SnowFrameCounter": "0x801053c8",
+            "g_SnowScore": "0x801053dc",
+            "g_SnowScoreLines": "0x800df7d8",
+            "g_SnowScoreNames": "0x800df7b0",
+            "g_SnowScoreTexts": "0x800df7c4"
+          },
+          "functions": {
+            "SnowDrawCoursePicture": [
+              1892,
+              216
+            ],
+            "SnowDrawScore": [
+              2108,
+              652
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x800ac388"
+          },
+          "functions": {
+            "SnowDrawOutline": [
+              4644,
+              180
+            ],
+            "SnowDrawDot": [
+              4824,
+              108
             ]
           }
         }
@@ -35563,6 +34332,24 @@
       "size": 1836,
       "addresses": {
         ".text": "0x800d7d3c"
+      }
+    },
+    "src/PREVIEWS/main/memcopy.s": {
+      "size": 104,
+      "addresses": {
+        ".text": "0x8001c3e8"
+      }
+    },
+    "src/PREVIEWS/main/lzss.s": {
+      "size": 588,
+      "addresses": {
+        ".text": "0x80034cb0"
+      }
+    },
+    "src/PREVIEWS/main/spriteframe.s": {
+      "size": 92,
+      "addresses": {
+        ".text": "0x800360ec"
       }
     }
   },

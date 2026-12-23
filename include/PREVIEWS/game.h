@@ -136,6 +136,8 @@ typedef enum {
     LABEL_LEVEL_UP,
     LABEL_FURY,
     LABEL_SADNESS,
+    LABEL_NEW_LIMIT,   // Japanese results screen
+    LABEL_NEW_MATERIA,
 } Labels;
 
 #ifndef MENU_LABEL_SIZE
@@ -904,6 +906,7 @@ typedef struct {
 // ActiveCharacterData.characterFlags bits.
 // https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Battle_Mechanics.html
 typedef enum {
+    CHARFLAG_UNDERWATER = 0x01,
     CHARFLAG_LONG_RANGE = 0x04, // clears TARGET_SHORT_RANGE on the character's attacks
     CHARFLAG_HP_MP_SWAP = 0x08, // HP<->MP materia: swaps the HP and MP caps
 } CharacterFlags;
@@ -1628,7 +1631,7 @@ s32 SetGraphDebug(s32);
 void SystemError(char c, long n);
 void SysIncSeedForRandom(void);
 u16 SysRandomTwoBytes(void);
-s32 SysGetKernBattleTextById(s32);
+u8* SysGetKernBattleTextById(s32 textId);
 u8* SysGetKernBattleTextPtr(s32 textId);
 const char* SysKernGetString(s32 type, s32 index, s32 blockOffset);
 void SysSetEngineErrorCode(); // battle passes values the function ignores

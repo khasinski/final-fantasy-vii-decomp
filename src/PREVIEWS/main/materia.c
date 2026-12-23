@@ -10,9 +10,16 @@ typedef struct {
     u8 materiaId2;
 } PairMateriaTypes;
 
+#define MATERIA_ATTR_UNDERWATER 0x0C
 #define MATERIA_ATTR_HP_MP_SWAP 0x62
 #define MATERIA_AP_MASTER 0xFFFFFF
 #define COST_TURBO_MASK 0xE0 // costModifier: tenths added to the MP cost by MP Turbo
+#ifdef MATERIA_INTERNATIONAL
+// Unlike the first Japanese release, MP Turbo preserves the other five bits.
+#define TURBO_COST(previous, stars) (((previous) & ~COST_TURBO_MASK) | (((stars) & 7) << 5))
+#else
+#define TURBO_COST(previous, stars) (((stars) & 7) << 5)
+#endif
 #define MATERIA_ENEMY_AWAY 7
 #define MATERIA_PRE_EMPTIVE 10
 #define MATERIA_LONG_RANGE 11
@@ -297,6 +304,10 @@ void SysCalcTotalLureGilPreempVal(void) {
     g_EncounterRate = 16;
     g_ChocoboRate = 0;
     g_PreemptiveRate = 16;
+#ifdef MATERIA_INTERNATIONAL
+    // Recompute the party-wide Underwater flag in the field script bank.
+    Savemap.memory_bank_1[0x7A] &= ~0x80;
+#endif
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] != 0xFF) {
             party_char = SysGetPartyPlayerStructureAddressByPartyId(i);
@@ -305,6 +316,11 @@ void SysCalcTotalLureGilPreempVal(void) {
             encounterDown += party_char->encounterDownRate;
             g_ChocoboRate += party_char->chocoboChance;
             g_PreemptiveRate += party_char->preemptiveChance;
+#ifdef MATERIA_INTERNATIONAL
+            if (party_char->characterFlags & CHARFLAG_UNDERWATER) {
+                Savemap.memory_bank_1[0x7A] |= 0x80;
+            }
+#endif
         }
     }
     if (encounterUp + 16 < encounterDown) {
@@ -755,7 +771,7 @@ static void SysAddPairSummonWithMpTurbo(s32 stars, s32 materiaId, s32 ap) {
         if (newVal > 5) {
             newVal = 5;
         }
-        party_char->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].costModifier = (newVal & 7) << 5;
+        party_char->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].costModifier = TURBO_COST(costMod, newVal);
         count--;
     }
 }
@@ -771,7 +787,7 @@ static void SysAddPairMasterSummonWithMpTurbo(u8 stars) {
         if (newVal > 5) {
             newVal = 5;
         }
-        party_char->enabledMagic[NUM_MAGICS + i].costModifier = (newVal & 7) << 5;
+        party_char->enabledMagic[NUM_MAGICS + i].costModifier = TURBO_COST(costMod, newVal);
     }
 }
 
@@ -787,7 +803,7 @@ static void SysAddPairMasterMagicWithMpTurbo(s32 stars) {
             if (newVal > 5) {
                 newVal = 5;
             }
-            (&g_TempMagics[idx])->costModifier = (newVal & 7) << 5;
+            (&g_TempMagics[idx])->costModifier = TURBO_COST(g_TempMagics[idx].costModifier, newVal);
         }
     }
 }
@@ -807,7 +823,7 @@ static void SysAddPairMagicWithMpTurbo(s32 stars, s32 materiaId, s32 ap) {
             if (newVal > 5) {
                 newVal = 5;
             }
-            g_TempMagics[idx].costModifier = (newVal & 7) << 5;
+            g_TempMagics[idx].costModifier = TURBO_COST(g_TempMagics[idx].costModifier, newVal);
         }
         count--;
     }
@@ -1508,8 +1524,21 @@ static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap) {
         if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_HP_MP_SWAP) {
             party_char->characterFlags |= CHARFLAG_HP_MP_SWAP;
         }
-    } else if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_HP_MP_SWAP) {
-        g_MateriaInfoType = MATERIA_INFO_HP_MP_SWAP;
+#ifdef MATERIA_INTERNATIONAL
+        if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_UNDERWATER) {
+            party_char->characterFlags |= CHARFLAG_UNDERWATER;
+        }
+#endif
+    } else {
+        if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_HP_MP_SWAP) {
+            g_MateriaInfoType = MATERIA_INFO_HP_MP_SWAP;
+        }
+#ifdef MATERIA_INTERNATIONAL
+        // Both independent materia use the same detail panel.
+        if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_UNDERWATER) {
+            g_MateriaInfoType = MATERIA_INFO_HP_MP_SWAP;
+        }
+#endif
     }
 }
 
@@ -1707,6 +1736,14 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     if (g_StatPercents[STAT_10] > 32) {
         g_StatPercents[STAT_10] = 32;
     }
+#ifdef MATERIA_INTERNATIONAL
+    // Negative bonuses stay signed. Nonnegative bonuses wrap at 256.
+    for (i = 0; i < LEN(g_StatBonuses); i++) {
+        if (!(g_StatBonuses[i] & 0x8000)) {
+            g_StatBonuses[i] &= 0xFF;
+        }
+    }
+#endif
     g_TempStats.strength = g_TempStats.strength + g_TempStats.strength * g_StatPercents[0] / 100 + g_StatBonuses[0];
     g_TempStats.vitality = g_TempStats.vitality + g_TempStats.vitality * g_StatPercents[1] / 100 + g_StatBonuses[1];
     g_TempStats.magic = g_TempStats.magic + g_TempStats.magic * g_StatPercents[2] / 100 + g_StatBonuses[2];

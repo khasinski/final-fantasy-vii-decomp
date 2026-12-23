@@ -43,6 +43,17 @@ typedef struct {
     /* 0x3A4 */ SVECTOR vector;
 } SnowDrawWork;
 
+// The tiles drawn in this frame, for what belongs to them.
+typedef struct {
+    /* 0x00 */ s16 courseId;
+    /* 0x02 */ s16 segment;
+    /* 0x04 */ u32 pad04;
+    /* 0x08 */ SnowTile* tile;
+    /* 0x0C */ MATRIX mat;
+} SnowDrawnTile;
+
+extern SnowDrawnTile g_SnoboVisibleProps[];
+
 #define SNOW_DRAW_WORK ((SnowDrawWork*)0x1F800000)
 
 #endif
