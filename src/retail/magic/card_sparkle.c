@@ -1,5 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_prims.h"
+
+#define SPAWN_FRAMES 30
 
 #define SCRATCH_SPRITE ((BattleSpriteDesc*)0x1F800000)
 
@@ -31,12 +34,12 @@ void MagicDrawSparkle(void) {
     SCRATCH_SPRITE->w = 31;
     SCRATCH_SPRITE->h = 31;
     SCRATCH_SPRITE->tpage = effect->tpage;
-    *(u32*)&SCRATCH_SPRITE->r = 0x2E808080;
+    *(u32*)&SCRATCH_SPRITE->r = FT4_GREY_TRANS;
     SCRATCH_SPRITE->clut = effect->clut;
     g_MagicPrimBuffer = BattleEffectSpriteAdd(SCRATCH_SPRITE, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         frame = ++effect->frame;
-        if (effect->row == 0x80 ? frame >= 8 : frame >= 9) {
+        if (effect->row == 0x80 ? frame >= 8 : frame >= 9) { // the last row has one picture less
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -63,7 +66,7 @@ void MagicUpdateSparkles(void) {
         sparkle->scale = (rand() & 0xFFF) + 0x1000;
         sparkle->tpage = effect->tpage;
     }
-    if (++effect->frame >= 30) {
+    if (++effect->frame >= SPAWN_FRAMES) {
         BattleQueueTargetImpact(effect->target);
         effect->startFrame = EFFECT_DONE;
     }
