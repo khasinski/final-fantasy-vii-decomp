@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 #ifndef MAGIC_LIFETIME
 #define MAGIC_LIFETIME 20
@@ -19,7 +17,6 @@ extern MagicBurstEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicBurstRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicBurstModel;
-extern void* g_MagicPrimBuffer;
 
 void MagicDrawBurst(void) {
     MATRIX transform;

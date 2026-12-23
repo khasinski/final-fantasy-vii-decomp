@@ -8,7 +8,6 @@ void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
-    s16* script;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
