@@ -25,7 +25,12 @@ static void ConvertDigitToString(u16 value, u8* dst);
 static void ConvertNumToStrWithSpace(u16 value, u8* dst);
 static void ConvertHexToString(u16 value, u8* dst);
 
+// 0 to 9 and A to F in the font
+#ifdef RETAIL
+u8 g_DialogDigitCharacters[16] = {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 33, 34, 35, 36, 37, 38};
+#else
 u8 g_DialogDigitCharacters[16] = {51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 180, 181, 182, 183, 184, 185};
+#endif
 
 u8* g_WindowStringPtr[NUM_WINDOWS];
 s16 g_WindowTotalRowsHeight[NUM_WINDOWS];
@@ -551,6 +556,53 @@ static void FieldDialogCopyTextFromField(s16 window) {
             g_WindowTextBudget[window] = 0;
             goto end;
 
+#ifdef RETAIL
+        case TEXT_INDENT:
+            g_WindowStringPtr[window]++;
+            for (i = 0; i < 4; i++) {
+                g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_SPACE;
+                g_WindowData[window].stringByteLength++;
+                g_WindowData[window].stringLength++;
+            }
+            continue;
+
+        case TEXT_CHOICE_INDENT:
+            g_WindowStringPtr[window]++;
+            for (i = 0; i < 10; i++) {
+                g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_SPACE;
+                g_WindowData[window].stringByteLength++;
+                g_WindowData[window].stringLength++;
+            }
+            continue;
+
+        case TEXT_COMMA_SPACE:
+            g_WindowStringPtr[window]++;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_COMMA;
+            g_WindowData[window].stringByteLength++;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_SPACE;
+            g_WindowData[window].stringByteLength++;
+            g_WindowData[window].stringLength += 2;
+            continue;
+
+        case TEXT_PERIOD_QUOTE:
+            g_WindowStringPtr[window]++;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_PERIOD;
+            g_WindowData[window].stringByteLength++;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_QUOTE;
+            g_WindowData[window].stringByteLength++;
+            g_WindowData[window].stringLength += 2;
+            continue;
+
+        case TEXT_ELLIPSIS_QUOTE:
+            g_WindowStringPtr[window]++;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_ELLIPSIS;
+            g_WindowData[window].stringByteLength++;
+            g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_QUOTE;
+            g_WindowData[window].stringByteLength++;
+            g_WindowData[window].stringLength += 2;
+            continue;
+
+#endif
         // Write player-chosen character name from savemap.
         case TEXT_CLOUD:
         case TEXT_BARRET:
@@ -1035,6 +1087,32 @@ s32 CopyDialogToMapName(s16 stringId) {
         case TEXT_END:
             goto end;
 
+#ifdef RETAIL
+        case TEXT_COMMA_SPACE:
+            str++;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_COMMA;
+            i++;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_SPACE;
+            i++;
+            break;
+
+        case TEXT_PERIOD_QUOTE:
+            str++;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_PERIOD;
+            i++;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_QUOTE;
+            i++;
+            break;
+
+        case TEXT_ELLIPSIS_QUOTE:
+            str++;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_ELLIPSIS;
+            i++;
+            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_QUOTE;
+            i++;
+            break;
+
+#endif
         case TEXT_CLOUD:
         case TEXT_BARRET:
         case TEXT_TIFA:

@@ -25,6 +25,12 @@ enum {
 #define SCENE_PACK_SECTORS 4
 #define CD_SECTOR_SIZE 2048
 
+#ifdef RETAIL
+extern s32 g_FFTextNumberOffset;
+extern s32 g_FFTextLetterOffset;
+#endif
+#define ERROR_BAD_INVENTORY 0x27
+
 #define NUM_LIMITS 12 // per character, 3 in each of the 4 levels
 
 // g_BattleStartFXFlags bits above the four statuses
@@ -58,6 +64,9 @@ void BattleInitMain(s32 sceneID) {
     s32 i;
     s32 tableIndex;
     BattleUnit* unit;
+#ifdef RETAIL
+    u8* offsets;
+#endif
 
     SysInitRndTablePos(VSync(-1));
     VSync(-1);
@@ -67,6 +76,11 @@ void BattleInitMain(s32 sceneID) {
         SysInitPlayerStatFromMateria(i);
     }
     SysCalcTotalLureGilPreempVal();
+#ifdef RETAIL
+    offsets = (u8*)SysGetKernBattleTextById(BATTLE_TEXT_OFFSET_ENTRY);
+    g_FFTextNumberOffset = offsets[0];
+    g_FFTextLetterOffset = offsets[1];
+#endif
     BattleActionQueueReset();
     BattleCmdScriptInitTbl();
     BattleHitFormulaInit();
@@ -747,7 +761,11 @@ static void BattleInitFormation(void) {
         sideMask = ~5;
     }
     intro = battle_intro_cameras[g_BattleWork.encounterType];
+#ifdef RETAIL
+    if (intro != 0xFF && g_BattleState.sceneID != SCENE_RUBY_WEAPON) {
+#else
     if (intro != 0xFF) {
+#endif
         BattleQueueMessage(intro);
     }
     mask = 0;
@@ -776,6 +794,11 @@ static void BattleInitFormation(void) {
             }
         }
         mask = zone[2] | (partyMask & 2);
+#ifdef RETAIL
+        if (g_BattleState.sceneID == SCENE_RUBY_WEAPON) {
+            mask &= ~partyMask;
+        }
+#endif
         break;
     default:
         zone[0] = partyMask & sideMask;
@@ -845,6 +868,13 @@ static void BattleInitItemList(void) {
         if (id != 0xFFFF) {
             count = (u32)id >> 9;
             id &= 0x1FF;
+#ifdef RETAIL_JP
+            if (id >= INV_TYPE_ACCESSORY_END || count >= 100 || count == 0) {
+                SysSetEngineErrorCode(ERROR_BAD_INVENTORY);
+                Savemap.inventory[i] = 0xFFFF;
+                continue;
+            }
+#endif
             if (id < INV_TYPE_ITEM_END) {
                 flags = g_ItemTable[id].restrictionMask & BATTLE_ITEM_RESTRICT_MASK;
                 targetFlags = g_ItemTable[id].targetFlags;

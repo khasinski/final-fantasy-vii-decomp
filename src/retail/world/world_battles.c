@@ -1,33 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The random battles of the world map and the state in front of them.
-#include "world_private.h"
+#include "world_battles.h"
 
 #define PALETTE_WORDS 0x200
-#define NUM_REGIONS 16
-#define NUM_REGION_TERRAINS 4
-#define SCENE(id, chance) ((chance) << 10 | (id)) // the chances of a list add up to 64
-#define DENSITY(on, density) ((density) << 8 | (on))
-
-typedef struct {
-    u16 level; // highest one of the leader for this battle
-    u16 scene;
-} WorldYuffieBattle;
-
-typedef struct {
-    u16 scene;
-    u16 rating;
-} WorldChocoboRating;
-
-typedef struct {
-    /* 0x00 */ u16 density;
-    /* 0x02 */ u16 normal[6];
-    /* 0x0E */ u16 backAttack[2];
-    /* 0x12 */ u16 sideAttack;
-    /* 0x14 */ u16 pincer;
-    /* 0x16 */ u16 chocobo[4];
-    /* 0x1E */ u16 unused;
-} WorldBattles; // size: 0x20
-
 OT_TYPE* g_WorldOt = NULL;
 s32 g_WorldCenterDistance = 0;
 s32 g_WorldPaletteDistance = 0;

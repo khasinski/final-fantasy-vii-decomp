@@ -366,8 +366,13 @@ typedef struct {
 } FormationEntry;
 
 // https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/Enemy.cs
+#define SCENE_RUBY_WEAPON 982 // retail: it has tentacles behind the party, and no introduction
+
+#ifndef ENEMY_NAME_SIZE // the releases outside of Japan have longer names
+#define ENEMY_NAME_SIZE 0x10
+#endif
 typedef struct {
-    u8 name[0x10];
+    u8 name[ENEMY_NAME_SIZE];
 
     u8 level;
     u8 speed;
@@ -414,7 +419,7 @@ typedef struct {
     SceneEnemy enemy[NUM_ENEMY_TYPES];
     AttackData attacks[0x20];
     u16 attackIDs[0x20];
-    u8 attackNames[0x20][0x10];
+    u8 attackNames[0x20][ENEMY_NAME_SIZE];
 
     FormationAIScripts formationAI;
     u8 script[0x1000];
@@ -764,7 +769,7 @@ typedef struct {
     SceneEnemy enemy[NUM_ENEMY_TYPES];
     AttackData attacks[0x20];
     u16 attackIDs[0x20];
-    u8 attackNames[0x20][0x10];
+    u8 attackNames[0x20][ENEMY_NAME_SIZE];
 
     BattleActionEntry currentAction;
     BattleActionEntry actionQueue[64];

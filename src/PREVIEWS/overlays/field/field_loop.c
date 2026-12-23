@@ -34,7 +34,9 @@ s32 g_ScanlineBeforeDrawSync;
 s32 g_ScanlineAfterDrawSync;
 
 s32 FieldMainLoop(void) {
+#ifndef RETAIL
     u8 unused[0x100];
+#endif
     RECT wideTop = {0, 0, 480, 8};
     RECT wideMiddle = {0, 232, 480, 8};
     RECT wideBottom = {0, 464, 480, 8};
@@ -88,7 +90,7 @@ s32 FieldMainLoop(void) {
         FieldBGShakeUpdate(&g_FieldState.shakeY);
         FieldBGUpdateDrawenv(renderData);
         PreloadNextFieldMap(&g_FieldEntity[g_PlayerModelId], g_FieldTriggers->gateways);
-#ifdef RETAIL_JP
+#if defined(RETAIL) || defined(RETAIL_JP)
         if ((g_FieldState.activeKeysRaw & SOFT_RESET_BUTTONS) == SOFT_RESET_BUTTONS) {
             g_FieldState.eventCmd = EVTCMD_TITLE_SCREEN;
             SysMovieAbortPlay();
@@ -131,7 +133,7 @@ s32 FieldMainLoop(void) {
             StopFieldMapPreload();
             return;
         }
-#ifdef RETAIL_JP
+#if defined(RETAIL) || defined(RETAIL_JP)
         if ((g_FieldKeyState & PAD_TRIANGLE) && !g_FieldState.menuDisabled && !g_FieldMoviePlayed &&
             !g_FieldMovieJustStarted) {
             g_GameState = GAMESTATE_MENU;
@@ -162,6 +164,9 @@ s32 FieldMainLoop(void) {
         HandleKawaiDataInModel(renderData);
         FieldRainUpdate();
         FieldRainAddToRender(renderData->ot, renderData->rain, &g_FieldCamera->lookAt, &renderData->rainDm);
+#ifdef RETAIL
+        FieldArrowsAddToRender(renderData, &g_FieldCamera->lookAt, g_FieldTriggers->gateways);
+#endif
         SysFadeUpdate();
         g_ScanlineBeforeDrawSync = VSync(1);
         while (DrawSync(1)) {

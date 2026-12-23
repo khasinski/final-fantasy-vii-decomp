@@ -145,7 +145,11 @@ typedef struct {
 } FieldTilemap;
 
 typedef struct {
-    OT_TYPE ot[4096];     // 0x00000: Main scene ordering table
+    OT_TYPE ot[4096]; // 0x00000: Main scene ordering table
+#ifdef RETAIL
+    SPRT_16 arrows[24]; // Arrows over the exits of the map
+    DR_MODE arrowsDm;   // Arrow sprite draw mode
+#endif
     OT_TYPE otFadeDrenv;  // 0x0418c: Fade draw environment OT entry
     OT_TYPE otSceneDrenv; // 0x04190: Scene draw environment OT entry
 
@@ -381,6 +385,10 @@ void FieldUpdateMovieStream(void);
 
 // field_rain.c
 void FieldRainInit(FieldRenderData* renderData);
+#ifdef RETAIL
+void FieldArrowsInit(SPRT_16* arrows, DR_MODE* drawMode);
+void FieldArrowsAddToRender(FieldRenderData* renderData, MATRIX* matrix, FieldGateway* gateways);
+#endif
 void FieldRainUpdate(void);
 void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* rainDm);
 
