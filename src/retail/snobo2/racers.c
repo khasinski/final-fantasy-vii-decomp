@@ -80,8 +80,10 @@ void SnowSkierAcross(SnowProp* prop) {
             prop->init.rot.vy += 0x80;
             if (x < 0xEFDE6) {
                 prop->init.update = SnowRacerLeave;
+#ifndef SNOW_JAPAN
                 prop->init.model = 0xD3;
                 prop->init.subModel = 0xD4;
+#endif
             }
         }
     } else {
@@ -91,8 +93,10 @@ void SnowSkierAcross(SnowProp* prop) {
             prop->init.rot.vy -= 0x80;
             if (x > 0xF08E5) {
                 prop->init.update = SnowRacerLeave;
+#ifndef SNOW_JAPAN
                 prop->init.model = 0xD3;
                 prop->init.subModel = 0xD4;
+#endif
             }
         }
     }
@@ -187,6 +191,10 @@ void SnowRacerLeave(SnowProp* prop) {
         prop->active = 0;
         return;
     }
+#ifdef SNOW_JAPAN
+    prop->init.model = 0xD3;
+    prop->init.subModel = 0xD4;
+#endif
     prop->init.pos.x += prop->velX;
     z = prop->init.pos.z += prop->velZ;
     ground = SNOW_SLOPE_Y(z);

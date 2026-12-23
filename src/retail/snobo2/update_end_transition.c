@@ -7,6 +7,20 @@ typedef struct {
     /* 0x04 */ u32 pad04[3];
 } Snow2CourseRecord;
 
+#ifdef RETAIL_JP
+typedef struct {
+    /* 0x00 */ s16 valid;
+    /* 0x02 */ s16 frames;
+    /* 0x04 */ s16 pad04[4];
+} Snow2GhostHeader;
+
+#define SNOW_GHOST_FRAMES 0x2220
+#define SNOW_KEEPS_GHOST() (!g_Snow2RaceGhost || !g_Snow2Ghosts[g_Snow2CourseIdx].valid)
+#else
+#define SNOW_GHOST_FRAMES 0x1BB0
+#define SNOW_KEEPS_GHOST() (g_Snow2RunTimer < g_Snow2Records[g_Snow2CourseIdx].bestTime)
+#endif
+
 typedef struct {
     /* 0x00 */ s32 timer;
 } Snow2FadeState;
@@ -22,6 +36,10 @@ extern s16 g_Snow2GhostCount;
 extern s16 g_Snow2CourseIdx;
 extern u32 g_Snow2RunTimer;
 extern Snow2CourseRecord g_Snow2Records[];
+#ifdef RETAIL_JP
+extern s32 g_Snow2RaceGhost;
+extern Snow2GhostHeader g_Snow2Ghosts[];
+#endif
 extern void (*g_Snow2MainState)(void);
 
 void Snow2StartFadeOut(void);
@@ -46,8 +64,8 @@ void Snow2UpdateEndTransition(void) {
     } else {
         if (g_Snow2GhostEnabled != 0 &&
             g_Snow2FinishFlag != 0 &&
-            g_Snow2GhostCount < 0x1BB0 &&
-            g_Snow2RunTimer < g_Snow2Records[g_Snow2CourseIdx].bestTime) {
+            g_Snow2GhostCount < SNOW_GHOST_FRAMES &&
+            SNOW_KEEPS_GHOST()) {
             Snow2SaveGhost();
         }
         Snow2DrawSolidFade(0x00FFFFFF, g_Snow2FadeColor);

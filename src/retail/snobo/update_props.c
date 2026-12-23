@@ -157,7 +157,7 @@ void SnowUpdateProps(SnowPropWork* work) {
         if (prop->init.hitState[slot]) {
             value = prop->init.hitState[slot];
             if (value == 0x80) {
-#ifdef SNOW_SECOND_COURSE
+#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
                 if (g_SnowRider.state.bytes[0] >= 11 && g_SnowRider.state.bytes[0] <= 15) {
 #else
                 if (g_SnowRider.state.bytes[0] == 11) {

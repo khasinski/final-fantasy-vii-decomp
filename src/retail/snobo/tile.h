@@ -1,0 +1,27 @@
+#ifndef RETAIL_SNOW_TILE_H
+#define RETAIL_SNOW_TILE_H
+
+#include "snow.h"
+
+// A tile of the course is a grid of 7 by 7 vertices. Its first row joins the
+// last row of the previous tile.
+#define SNOW_ROW 7
+#define SNOW_TILE_VERTS (SNOW_ROW * SNOW_ROW)
+#define SNOW_TILE_POLYS 72
+
+// The spare halfword of the vertices holds what the collision code needs:
+// vertices 0 to 2 the X limits between the columns of zones, 3 to 5 the Z
+// limits between the rows, 6 the longest side of a polygon and 8 onwards the
+// direction the course takes in every row of polygons.
+typedef struct {
+    /* 0x000 */ s16 kind;
+    /* 0x002 */ s16 pad002[3];
+    /* 0x008 */ SVECTOR verts[SNOW_TILE_VERTS];
+    /* 0x190 */ u32 colors[SNOW_TILE_VERTS];
+    /* 0x254 */ u8 polys[SNOW_TILE_POLYS][4]; // three vertices and the surface
+} SnowTile;
+
+extern SnowTile g_SnowTiles[];
+extern SnowCourse g_SnowCourses[];
+
+#endif

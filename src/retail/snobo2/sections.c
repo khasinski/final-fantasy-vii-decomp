@@ -33,7 +33,7 @@ void SnowSection3(s32 section, s32 enter) {
 void SnowSection12(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnModel(section, g_SnowModels12);
-        if (g_Snow2FinishFlag && g_SnowBestTime1 != 0 && g_SnowBestTime1 < 0x1050000) {
+        if (g_Snow2FinishFlag && g_SnowBestTime1 != 0 && g_SnowBestTime1 < SNOW_TRIAL_TIME1) {
             SnowSpawnBalloon(section, g_SnowBalloons12);
         }
     }
@@ -366,7 +366,7 @@ void SnowSection219(s32 section, s32 enter) {
         SnowSpawnModel(section, g_SnowModels219);
         SnowSpawnBalloon(section, g_SnowBalloons219);
         SnowSpawnPillar(section, g_SnowPillars219);
-        if (g_Snow2FinishFlag && g_SnowBestTime2 != 0 && g_SnowBestTime2 < 0x1200000) {
+        if (g_Snow2FinishFlag && g_SnowBestTime2 != 0 && g_SnowBestTime2 < SNOW_TRIAL_TIME2) {
             SnowSpawnBalloon(section, g_SnowTrialBalloons219);
         }
     }
