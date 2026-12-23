@@ -57,11 +57,38 @@ typedef struct {
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
+// HighwayRiderParams.status
+enum HighwayRiderStatus {
+    HIGHWAY_RIDER_RIDING = 0,
+    HIGHWAY_RIDER_HIT = 1,      // staggers for a few frames
+    HIGHWAY_RIDER_CRASHED = 2,  // falls behind, then is removed
+    HIGHWAY_RIDER_INACTIVE = 5, // not on the road
+    HIGHWAY_RIDER_SCRIPTED = 6, // moved by the ending of the course
+};
+
+// HighwayRiderParams.type
+enum HighwayRiderType {
+    HIGHWAY_RIDER_PLAYER = 0,
+    HIGHWAY_RIDER_TRUCK = 1,
+    HIGHWAY_RIDER_ENEMY = 2,
+    HIGHWAY_RIDER_BOSS = 10,
+};
+
+// HighwayRiderParams.aiMode; the enemy bikes all hunt the truck.
+enum HighwayEnemyAiMode {
+    HIGHWAY_AI_EVASIVE = 10, // turns away when the player swings the sword nearby
+    HIGHWAY_AI_DIRECT = 11,
+    HIGHWAY_AI_ERRATIC = 12, // goes for the player now and then
+};
+
+#define HIGHWAY_NO_MODEL 19 // the unused last entry of g_HighwayKawaiStates
+
+// The part of the state that all riders share.
 typedef struct {
-    /* 0x00 */ s32 status; // 0 normal, 1 hit, 2 dying, 5 inactive
-    /* 0x04 */ s32 type;   // 0 player, 1 truck, 2 enemy bike
-    /* 0x08 */ s32 modelIndex;
-    /* 0x0C */ s32 secondModelIndex;
+    /* 0x00 */ s32 status;
+    /* 0x04 */ s32 type;
+    /* 0x08 */ s32 vehicleModel; // bike, truck or boss; HIGHWAY_NO_MODEL for none
+    /* 0x0C */ s32 riderModel;   // the people on it
     /* 0x10 */ s32 nodeCount;
     /* 0x14 */ s32 allocatedNodes;
     /* 0x18 */ s32 x;
@@ -80,10 +107,9 @@ typedef struct {
     /* 0x68 */ s32 frontRadius;
     /* 0x6C */ s32 rearRadius;
     /* 0x70 */ char pad70[0x8];
-    /* 0x78 */ s32 steerChance;
-    /* 0x7C */ s32 acceleration;
-    /* 0x80 */ s32 speedThreshold;
-    /* 0x84 */ s32 randomLimit;
+    /* 0x78 */ s32 steerChance;  // of 4096 per frame
+    /* 0x7C */ s32 acceleration; // for the player the change of tilt per frame
+    /* 0x80 */ s32 reserved80[2];
     /* 0x88 */ s32 hp;
     /* 0x8C */ s32 maxHp;
     /* 0x90 */ s32 aiMode;
@@ -92,37 +118,79 @@ typedef struct {
     /* 0xA4 */ s32 velX;
     /* 0xA8 */ s32 reservedA8;
     /* 0xAC */ s32 velZ;
-    /* 0xB0 */ s32 overrideAnimation;
-    /* 0xB4 */ s32 animation;
-    /* 0xB8 */ s32 frame;
-    /* 0xBC */ s32 overrideSecondAnimation;
-    /* 0xC0 */ s32 secondAnimation;
-    /* 0xC4 */ s32 secondFrame;
+    /* 0xB0 */ s32 overrideRiderAnimation; // for one frame, else animation 0 loops
+    /* 0xB4 */ s32 riderAnimation;
+    /* 0xB8 */ s32 riderFrame;
+    /* 0xBC */ s32 overrideVehicleAnimation;
+    /* 0xC0 */ s32 vehicleAnimation;
+    /* 0xC4 */ s32 vehicleFrame;
     /* 0xC8 */ s32 leanRadius;
-    /* 0xCC */ s32 onPath;
+    /* 0xCC */ s32 onPath; // 1 follows the path, 2 stays at its end
     /* 0xD0 */ SVECTOR* path;
     /* 0xD4 */ s32 pathEnd;
     /* 0xD8 */ s32 pathPos;
-    /* 0xDC */ char padDC[0x14];
-    /* 0xF0 */ s32 turnTimer;
-    /* 0xF4 */ s32 decisionTimer;
-    /* 0xF8 */ s32 targetDirection;
-    /* 0xFC */ s32 direction;
-    /* 0x100 */ s32 hitTimer;
-    /* 0x104 */ s32 attackTimer;
+} HighwayRiderParams; // size: 0xDC
+
+typedef struct {
+    /* 0x00 */ s32 reserved0[0x20];
+    /* 0x80 */ s32 uprightStep; // how fast the bike returns from its tilt
+    /* 0x84 */ s32 reserved84[0x1B];
+    /* 0xF0 */ s32 effectTimer;    // frames left of the effect model at node 3
+    /* 0xF4 */ s32 flickerVisible; // draw the flickering model at node 2 in this frame
+    /* 0xF8 */ s32 flickerFrame;
+    /* 0xFC */ s32 reservedFC[2];
+    /* 0x104 */ s32 attackTimer; // counts to 0, from above for the left and from below for the right side
     /* 0x108 */ s32 crashTimer;
     /* 0x10C */ s32 lean;
-    /* 0x110 */ s32 motionStep;
-    /* 0x114 */ s32 attackEnabled;
+    /* 0x110 */ s32 tilt;
+} HighwayPlayerParams;
+
+typedef struct {
+    /* 0x00 */ s32 reserved0[0x3D];
+    /* 0xF4 */ s32 steerTimer;
+    /* 0xF8 */ s32 steerDirection;
+    /* 0xFC */ s32 finishTimer; // counts the last animation down
+    /* 0x100 */ s32 hitTimer;
+} HighwayTruckParams;
+
+typedef struct {
+    /* 0x00 */ s32 reserved0[0x20];
+    /* 0x80 */ s32 chaseChance;    // set like that of the boss, but not used
+    /* 0x84 */ s32 maxSteerFrames; // the same
+    /* 0x88 */ s32 reserved88[0x1A];
+    /* 0xF0 */ s32 effectTimer; // frames left of the effect model at node 2
+    /* 0xF4 */ s32 reservedF4[2];
+    /* 0xFC */ s32 direction;
+    /* 0x100 */ s32 reserved100;
+    /* 0x104 */ s32 hitTimer;
+    /* 0x108 */ s32 crashTimer;
+    /* 0x10C */ s32 reserved10C;
+    /* 0x110 */ s32 crashSpeed; // how fast it falls behind
+    /* 0x114 */ s32 retreating; // leaves the race
     /* 0x118 */ s32 crashVariant;
-    /* 0x11C */ s32 aiTimer;
-    /* 0x120 */ char pad120[0xC];
+    /* 0x11C */ s32 aiTimer; // frames left to go for the player
+} HighwayEnemyParams;
+
+typedef struct {
+    /* 0x00 */ s32 reserved0[0x20];
+    /* 0x80 */ s32 chaseChance; // of 4096, to steer for the truck
+    /* 0x84 */ s32 maxSteerFrames;
+    /* 0x88 */ s32 reserved88[0x1C];
+    /* 0xF8 */ s32 steerTimer;
+    /* 0xFC */ s32 direction;
+    /* 0x100 */ s32 reserved100[3];
+    /* 0x10C */ s32 effectTimer; // frames left of the effect model at node 1
+    /* 0x110 */ s32 reserved110[7];
     /* 0x12C */ s32 animationTick;
-} HighwayRiderParams;
+} HighwayBossParams;
 
 typedef union {
     s32 raw[0x50];
     HighwayRiderParams common;
+    HighwayPlayerParams player;
+    HighwayTruckParams truck;
+    HighwayEnemyParams enemy;
+    HighwayBossParams boss;
 } HighwayRiderState; // size: 0x140
 
 typedef struct {

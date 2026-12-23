@@ -342,9 +342,9 @@ void HighwayEventsUpdate(void) {
             g_HighwayOverlayOn3 = 1;
             break;
         case 8:
-            g_HighwayRiders[2].state.common.attackEnabled = 1;
-            g_HighwayRiders[3].state.common.attackEnabled = 1;
-            g_HighwayRiders[4].state.common.attackEnabled = 1;
+            g_HighwayRiders[2].state.enemy.retreating = 1;
+            g_HighwayRiders[3].state.enemy.retreating = 1;
+            g_HighwayRiders[4].state.enemy.retreating = 1;
             g_HighwayEnemiesDisabled = 1;
             break;
         case 14:
@@ -356,23 +356,23 @@ void HighwayEventsUpdate(void) {
             g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
             g_AkaoCmd.params[1] = 0x126;
             AkaoExec();
-            g_HighwayRiders[5].state.common.status = 0;
+            g_HighwayRiders[5].state.common.status = HIGHWAY_RIDER_RIDING;
             break;
         case 20:
             state = &g_HighwayRiders[0].state;
-            state->common.crashTimer = 0;
+            state->player.crashTimer = 0;
             state->common.pathOriginX = -0xC800;
             state->common.pathOriginZ = 0x38400;
             HighwayRiderSetPath(0, 7);
             state = &g_HighwayRiders[5].state;
             state->common.pathOriginX = 0xAA00;
             state->common.pathOriginZ = 0x1F400;
-            state->common.status = 6;
+            state->common.status = HIGHWAY_RIDER_SCRIPTED;
             HighwayRiderSetPath(5, 6);
             state = &g_HighwayRiders[1].state;
             state->common.pathOriginX = -0xB400;
             state->common.pathOriginZ = 0x5DC00;
-            state->common.status = 6;
+            state->common.status = HIGHWAY_RIDER_SCRIPTED;
             HighwayRiderSetPath(1, 8);
             HighwayCameraSetPath(2, 4, 0x10000);
             g_HighwayInputDisabled = 1;
@@ -382,8 +382,8 @@ void HighwayEventsUpdate(void) {
         case 21:
             if (!g_HighwayArcadeFinish) {
                 g_HighwayRiders[0].state.common.nodeCount--;
-                g_HighwayRiders[0].state.common.crashTimer = 0x4A;
-                g_HighwayRiders[1].state.common.direction = 0x31;
+                g_HighwayRiders[0].state.player.crashTimer = 0x4A;
+                g_HighwayRiders[1].state.truck.finishTimer = 0x31;
                 HighwayCameraSetPath(9, 4, 0x10000);
                 g_HighwayInputDisabled = 1;
                 g_HighwayArcadeFinish = 1;
@@ -401,7 +401,7 @@ void HighwayEventsUpdate(void) {
             g_HighwayBanner = 0;
             break;
         case 28:
-            g_HighwayRiders[0].state.common.status = 6;
+            g_HighwayRiders[0].state.common.status = HIGHWAY_RIDER_SCRIPTED;
             break;
         }
         g_HighwayEventIndex++;
@@ -475,7 +475,7 @@ void HighwayEventsUpdate(void) {
     }
     if (g_HighwayStoryEnding) {
         if (g_HighwayEndingTimer >= 221) {
-            g_HighwayRiders[5].state.common.animationTick++;
+            g_HighwayRiders[5].state.boss.animationTick++;
         }
         if (g_HighwayEndingTimer >= 181) {
             if (g_HighwaySpeed > 0) {
