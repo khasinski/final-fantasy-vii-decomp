@@ -20,18 +20,9 @@ extern SVECTOR g_StingSwirlShape7[];
 // g_MagicDustFrames of the code
 static SPRITE_ANIM(16) s_DustAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_FRAME(0, -32, -32, 0, 0, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 64, 0, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 128, 0, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 192, 0, PAGE, PALETTE(0), 64, 63, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 0, 64, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 64, 64, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 128, 64, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 192, 64, PAGE, PALETTE(0), 64, 63, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 0, 128, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 64, 128, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 128, 128, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 192, 128, PAGE, PALETTE(0), 64, 63, 64, 64),
+        SPRITE_ROW_64(0, 0, PAGE, PALETTE(0)),
+        SPRITE_ROW_64(0, 1, PAGE, PALETTE(0)),
+        SPRITE_ROW_64(0, 2, PAGE, PALETTE(0)),
         SPRITE_FRAME(0, -32, -32, 0, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
         SPRITE_FRAME(0, -32, -32, 64, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
         SPRITE_FRAME(0, -32, -32, 128, 192, PAGE, PALETTE(0), 64, 64, 64, 62),

@@ -23,26 +23,26 @@ extern s32 g_ReikiWaveModel[];
 
 static SPRITE_ANIM(20) s_SparkAnim = {
     SPRITE_ANIM_MARK, 20, {
-        SPRITE_FRAME(0, -16, -16, 128, 0, PAGE(1), PALETTE(1), 32, 32, 32, 32),
-        SPRITE_FRAME(0, -16, -16, 160, 0, PAGE(1), PALETTE(1), 32, 32, 32, 32),
-        SPRITE_FRAME(0, -16, -16, 192, 0, PAGE(1), PALETTE(1), 32, 32, 32, 32),
-        SPRITE_FRAME(0, -16, -16, 224, 0, PAGE(1), PALETTE(1), 32, 31, 32, 32),
-        SPRITE_FRAME(0, -8, -8, 128, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 144, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 160, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 176, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 192, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 208, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 224, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 240, 32, PAGE(1), PALETTE(1), 16, 15, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 128, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 144, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 160, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 176, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 192, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 208, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 224, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 240, 48, PAGE(1), PALETTE(1), 16, 15, 16, 16),
+        SPRITE_CELL(32, 0, 4, 0, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(32, 0, 5, 0, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(32, 0, 6, 0, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(32, 0, 7, 0, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 8, 2, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 9, 2, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 10, 2, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 11, 2, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 12, 2, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 13, 2, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 14, 2, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 15, 2, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 8, 3, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 9, 3, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 10, 3, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 11, 3, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 12, 3, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 13, 3, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 14, 3, PAGE(1), PALETTE(1)),
+        SPRITE_CELL(16, 0, 15, 3, PAGE(1), PALETTE(1)),
     },
 };
 
@@ -53,7 +53,7 @@ static SPRITE_ANIM(8) s_ImpactAnim = {
 
 static SPRITE_ANIM(1) s_OrbGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 128, PAGE(1), PALETTE(2), 64, 64, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 2, PAGE(1), PALETTE(2)),
     },
 };
 

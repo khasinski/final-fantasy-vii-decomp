@@ -21,7 +21,7 @@ extern s32 g_SaikyoWaveModel[]; // g_MagicWaveModel of the code
 
 static SPRITE_ANIM(1) s_BlastGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 128, PAGE(1, 960, 0), PALETTE(4), 64, 64, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 2, PAGE(1, 960, 0), PALETTE(4)),
     },
 };
 

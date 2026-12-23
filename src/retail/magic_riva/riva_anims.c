@@ -24,7 +24,7 @@ SVECTOR* g_MagicTidalShapes[7] = {
 // g_MagicSprayFrames is its number of frames.
 SPRITE_ANIM(8) g_RivaSprayAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 224, PAGE, PALETTE(0), 32, 32, 32, 31),
+        SPRITE_CELL(32, SPRITE_TRANS, 0, 7, PAGE, PALETTE(0)),
         SPRITE_FRAME(SPRITE_TRANS, -16, -18, 32, 224, PAGE, PALETTE(0), 32, 32, 32, 31),
         SPRITE_FRAME(SPRITE_TRANS, -16, -20, 64, 224, PAGE, PALETTE(0), 32, 32, 32, 31),
         SPRITE_FRAME(SPRITE_TRANS, -16, -22, 96, 224, PAGE, PALETTE(0), 32, 32, 32, 31),

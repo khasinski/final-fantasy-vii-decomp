@@ -15,8 +15,8 @@ extern s32 g_ReDoRingModel[];
 
 static SPRITE_ANIM(2) s_GlowAnim = {
     SPRITE_ANIM_MARK, 2, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 0, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 0, PAGE, PALETTE(0), 64, 63, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, PAGE, PALETTE(0)),
     },
 };
 

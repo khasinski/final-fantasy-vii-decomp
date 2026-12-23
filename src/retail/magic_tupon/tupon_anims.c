@@ -104,10 +104,7 @@ SPRITE_ANIM(1) g_TuponRockAnim8 = {
 // g_MagicSmokeAnim of the code
 SPRITE_ANIM(8) g_TuponSmokeAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(0, -32, -32, 0, 128, PAGE(1, 896, 0), PALETTE(16), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 64, 128, PAGE(1, 896, 0), PALETTE(16), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 128, 128, PAGE(1, 896, 0), PALETTE(16), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -32, -32, 192, 128, PAGE(1, 896, 0), PALETTE(16), 64, 63, 64, 64),
+        SPRITE_ROW_64(0, 2, PAGE(1, 896, 0), PALETTE(16)),
         SPRITE_FRAME(0, -32, -32, 0, 192, PAGE(1, 896, 0), PALETTE(16), 64, 64, 64, 60),
         SPRITE_FRAME(0, -32, -32, 64, 192, PAGE(1, 896, 0), PALETTE(16), 64, 64, 64, 60),
         SPRITE_FRAME(0, -32, -32, 128, 192, PAGE(1, 896, 0), PALETTE(16), 64, 64, 64, 60),

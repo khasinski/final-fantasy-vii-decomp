@@ -25,68 +25,32 @@ SPRITE_ANIM(12) g_SekikaBeamImpactAnim1 = {
 
 static SPRITE_ANIM(6) s_PuffAnim0 = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 0, PAGE(1, 896, 0), getClut(128, 483), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 0, PAGE(1, 896, 0), getClut(128, 483), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 0, PAGE(1, 896, 0), getClut(128, 483), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 0, PAGE(1, 896, 0), getClut(128, 483), 64, 63, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 64, PAGE(1, 896, 0), getClut(128, 483), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 64, PAGE(1, 896, 0), getClut(128, 483), 64, 64, 64, 64),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 483)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 1, PAGE(1, 896, 0), getClut(128, 483)),
+        SPRITE_CELL(64, SPRITE_TRANS, 1, 1, PAGE(1, 896, 0), getClut(128, 483)),
     },
 };
 
 static SPRITE_ANIM(6) s_PuffAnim1 = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -32, -32, 0, 0, PAGE(1, 896, 0), getClut(128, 484), 64, 64, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -32, -32, 64, 0, PAGE(1, 896, 0), getClut(128, 484), 64, 64, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -32, -32, 128, 0, PAGE(1, 896, 0), getClut(128, 484), 64, 64, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -32, -32, 192, 0, PAGE(1, 896, 0), getClut(128, 484), 64, 63, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -32, -32, 0, 64, PAGE(1, 896, 0), getClut(128, 484), 64, 64, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -32, -32, 64, 64, PAGE(1, 896, 0), getClut(128, 484), 64, 64, 64,
-            64),
+        SPRITE_ROW_64(SPRITE_TRANS | SPRITE_PALETTE(1), 0, PAGE(1, 896, 0), getClut(128, 484)),
+        SPRITE_CELL(64, SPRITE_TRANS | SPRITE_PALETTE(1), 0, 1, PAGE(1, 896, 0), getClut(128, 484)),
+        SPRITE_CELL(64, SPRITE_TRANS | SPRITE_PALETTE(1), 1, 1, PAGE(1, 896, 0), getClut(128, 484)),
     },
 };
 
 static SPRITE_ANIM(6) s_PuffAnim2 = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(2), -32, -32, 0, 0, PAGE(1, 896, 0), getClut(128, 485), 64, 64, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(2), -32, -32, 64, 0, PAGE(1, 896, 0), getClut(128, 485), 64, 64, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(2), -32, -32, 128, 0, PAGE(1, 896, 0), getClut(128, 485), 64, 64, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(2), -32, -32, 192, 0, PAGE(1, 896, 0), getClut(128, 485), 64, 63, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(2), -32, -32, 0, 64, PAGE(1, 896, 0), getClut(128, 485), 64, 64, 64,
-            64),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(2), -32, -32, 64, 64, PAGE(1, 896, 0), getClut(128, 485), 64, 64, 64,
-            64),
+        SPRITE_ROW_64(SPRITE_TRANS | SPRITE_PALETTE(2), 0, PAGE(1, 896, 0), getClut(128, 485)),
+        SPRITE_CELL(64, SPRITE_TRANS | SPRITE_PALETTE(2), 0, 1, PAGE(1, 896, 0), getClut(128, 485)),
+        SPRITE_CELL(64, SPRITE_TRANS | SPRITE_PALETTE(2), 1, 1, PAGE(1, 896, 0), getClut(128, 485)),
     },
 };
 
 // g_MagicSparkFrames is its number of frames.
 static SPRITE_ANIM(8) s_SparkAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(6), -16, -16, 0, 64, PAGE(1, 640, 256), getClut(112, 486), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(6), -16, -16, 32, 64, PAGE(1, 640, 256), getClut(112, 486), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(6), -16, -16, 64, 64, PAGE(1, 640, 256), getClut(112, 486), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(6), -16, -16, 96, 64, PAGE(1, 640, 256), getClut(112, 486), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(6), -16, -16, 128, 64, PAGE(1, 640, 256), getClut(112, 486), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(6), -16, -16, 160, 64, PAGE(1, 640, 256), getClut(112, 486), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(6), -16, -16, 192, 64, PAGE(1, 640, 256), getClut(112, 486), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(6), -16, -16, 224, 64, PAGE(1, 640, 256), getClut(112, 486), 32, 31,
-            32, 32),
+        SPRITE_ROW_32(SPRITE_TRANS | SPRITE_PALETTE(6), 2, PAGE(1, 640, 256), getClut(112, 486)),
     },
 };
 

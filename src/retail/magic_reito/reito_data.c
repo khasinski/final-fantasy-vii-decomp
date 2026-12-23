@@ -24,32 +24,14 @@ static SPRITE_ANIM(16) s_ImpactExactAnim = {
 // g_MagicSparkFrames is its number of frames.
 static SPRITE_ANIM(8) s_SparkAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(5), -16, -16, 0, 64, PAGE(1, 640, 256), getClut(112, 485), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(5), -16, -16, 32, 64, PAGE(1, 640, 256), getClut(112, 485), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(5), -16, -16, 64, 64, PAGE(1, 640, 256), getClut(112, 485), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(5), -16, -16, 96, 64, PAGE(1, 640, 256), getClut(112, 485), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(5), -16, -16, 128, 64, PAGE(1, 640, 256), getClut(112, 485), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(5), -16, -16, 160, 64, PAGE(1, 640, 256), getClut(112, 485), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(5), -16, -16, 192, 64, PAGE(1, 640, 256), getClut(112, 485), 32, 32,
-            32, 32),
-        SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(5), -16, -16, 224, 64, PAGE(1, 640, 256), getClut(112, 485), 32, 31,
-            32, 32),
+        SPRITE_ROW_32(SPRITE_TRANS | SPRITE_PALETTE(5), 2, PAGE(1, 640, 256), getClut(112, 485)),
     },
 };
 
 // g_MagicMuzzleFrames is its number of frames.
 static SPRITE_ANIM(4) s_MuzzleAnim = {
     SPRITE_ANIM_MARK, 4, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 63, 64, 64),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 481)),
     },
 };
 

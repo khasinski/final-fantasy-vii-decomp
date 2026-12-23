@@ -7,14 +7,7 @@
 // g_MagicSparkFrames of the code
 SPRITE_ANIM(8) g_TitanSparkAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 32, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 64, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 96, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 128, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 160, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 192, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 32, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 224, 160, PAGE(1, 640, 256), getClut(112, 488), 32, 31, 32, 32),
+        SPRITE_ROW_32(SPRITE_TRANS, 5, PAGE(1, 640, 256), getClut(112, 488)),
     },
 };
 
