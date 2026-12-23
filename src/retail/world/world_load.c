@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-extern s32 g_WorldCharacterFiles[]; // pairs of sector and size
 extern s32 g_WorldCharacterReady;
 extern s32 g_WorldCharacterModel;
 extern s32 g_WorldCharacterLoading;

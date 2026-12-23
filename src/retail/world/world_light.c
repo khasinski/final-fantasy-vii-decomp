@@ -19,7 +19,6 @@ extern CVECTOR g_WorldSkyBottom;
 extern POLY_G4 g_WorldSky[2];
 extern DR_MODE g_WorldSkyModes[2];
 
-s32 WmGetDistanceBetweenPoints(VECTOR* a, VECTOR* b);
 void WmCreateSkyboxOverlayRenderBuffers(void);
 
 #define MIX(from, to) ((distance * (from) + closeness * (to)) / range)

@@ -27,27 +27,13 @@ enum { TERRAIN_SEA = 3, TERRAIN_BRIDGE = 14, TERRAIN_NO_LANDING = 27 };
 enum { WORLD_STATE_MENU = 2 };
 enum { MODELS_WITH_MENU = 0x47, MODEL_SUBMARINE_MASK = 0x2000 };
 
-extern s32 g_WorldInputOn;
-extern s32 g_WorldInputDelay;
-extern s32 g_WorldCameraView;
-extern s32 g_WorldCameraLocked;
-extern s32 g_WorldCameraAngle;
-extern s32 g_WorldCameraTargetAngle;
-extern s32 g_WorldScreenShift;
-extern s32 g_WorldScreenTargetShift;
-extern s32 g_WorldFlightCeiling;
-extern s32 g_WorldCanRise;
-extern s32 g_WorldCameraRoll;
-extern s32 g_WorldPlayerDirection;
 extern s32 g_WorldPitch;
 extern u32 g_WorldLastButtons;
 extern s16 g_WorldDirection;
 extern s16 g_WorldFlightSpeed;
 
 u32 InputReadPads(void);
-s32 WorldPlayerIsReady(void);
 s32 WorldActorIsMoving(void);
-void WmSetCamView(s32 view);
 s32 WmSnowUpdate(s32 arrows, s32 circle);
 void WmSetActiveEntityDirection(s16 direction);
 void WmAddToActiveEntityY(s32 y);
@@ -55,10 +41,7 @@ void WorldPlayerSetTilt(s16 pitch, s16 roll, s16 turn);
 void WorldSetSoundParameter(s32 channel, s32 value);
 void WmSubmarineSubmergeUnderwater(void);
 s16 WmGetCamMode(void);
-void WmSetCamMode(s16 mode);
-void WorldStartEvent(s32 event);
 void WorldBridgePush(s32* x, s32* z);
-void ToggleAmbientSound(s32 sound);
 void WmMoveActiveEntity(s32 x, s32 z);
 WorldActor* WorldActorCollide(void);
 
