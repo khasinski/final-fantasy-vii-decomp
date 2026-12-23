@@ -9,24 +9,24 @@ void ChocoboApplyItemEffect(s32 id, s32 effect) {
 
     switch (effect) {
     case 1:
-        c->speedTarget = g_ChocoboTrack->baseSpeed + 20;
+        c->spurtSegment = g_ChocoboTrack->spurtSegment + 20;
         break;
     case 2:
         c->maxStamina += c->maxStamina * 4 / 3;
         c->stamina = c->maxStamina;
         break;
     case 3:
-        c->speedTarget = g_ChocoboTrack->baseSpeed - 20;
+        c->spurtSegment = g_ChocoboTrack->spurtSegment - 20;
         break;
     case 4:
         c->effectMode = 2;
         break;
     case 5:
-        c->accelDelay = 0;
+        c->canSpurt = 0;
         break;
     case 6:
         c->intelligence = 100;
-        c->speedMode = 0;
+        c->racingLine = 0;
         c->movementMode = 3;
         break;
     case 7:
@@ -37,22 +37,22 @@ void ChocoboApplyItemEffect(s32 id, s32 effect) {
         c->stamina = c->maxStamina;
         break;
     case 9:
-        c->abilityFlags &= 2;
+        c->slowSurfaces &= 2;
         break;
     case 10:
-        c->abilityFlags &= 1;
+        c->slowSurfaces &= 1;
         break;
     case 11:
-        c->slowStart = -1;
+        c->fastStart = -1;
         if (rand() & 1) {
             c->maxStamina /= 2;
         }
         break;
     case 12:
-        c->effect12 = -1;
+        c->steadySpeed = -1;
         break;
     case 13:
-        c->speedMode = 3;
+        c->racingLine = 3;
         break;
     }
 }

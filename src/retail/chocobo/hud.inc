@@ -15,15 +15,6 @@ typedef struct {
     ChocoboGpuBuffer* current;
 } ChocoboBufferRef;
 
-extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
-extern SPRT g_ChocoboMountSprites[NUM_CHOCOBO];
-extern s32 g_ChocoboMoodFrames[5];
-extern s32 g_ChocoboFinishFrames[7];
-extern SPRT g_ChocoboSkipSprites[2];
-extern POLY_FT4 g_ChocoboManualSign;
-extern POLY_FT4 g_ChocoboAutoSign;
-extern s32 g_ChocoboPlaceY[NUM_CHOCOBO];
-
 // The compiler keeps the addresses of these variables in registers.
 #define BUFFER (*&((ChocoboBufferRef*)&g_ChocoboCurBuf)->current)
 #define PRIM_COUNT (*&((ChocoboPrimCounter*)&g_ChocoboPrimCount)->count)
@@ -189,9 +180,9 @@ void ChocoboDrawHud(void) {
         }
     }
     racer = g_ChocoboRacers;
-    ADD_BUFFER_PRIM(3, gauge);
+    ADD_BUFFER_PRIM(3, courseMap);
     if (PLAYER_RACING) {
-        if (racer->startDelay && FRAME & 4) {
+        if (racer->dashTime && FRAME & 4) {
             BUFFER->gaugeFrame.clut = 0x3CA7;
         } else {
             BUFFER->gaugeFrame.clut = 0x2064;
