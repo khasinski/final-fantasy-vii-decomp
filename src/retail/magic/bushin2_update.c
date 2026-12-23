@@ -33,12 +33,6 @@ typedef struct {
     s16 index;
 } MagicSequenceEvent;
 
-typedef struct {
-    s16 r;
-    s16 g;
-    s16 b;
-} MagicStageColor;
-
 extern Bushin2Effect g_BattleEffectSlots[];
 extern MagicActorState g_BattleActorStates[];
 extern BattleWeaponModel g_BattleWeaponModels[];

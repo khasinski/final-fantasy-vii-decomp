@@ -18,6 +18,10 @@ typedef struct {
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
+typedef struct {
+    SpriteAnim* list[2]; // rising, fading
+} MagicSmokeFrames;
+
 extern MagicFrogEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicHeading;
 
