@@ -75,7 +75,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
         if (trigger) {
             ChocoboSetNodeStep(trigger);
         }
-        if (g_ChocoboModeFlags.playerRacing && (trigger = g_ChocoboSegments[c->segment].p0.pad)) {
+        if (g_ChocoboPlayerRacing && (trigger = g_ChocoboSegments[c->segment].p0.pad)) {
             trigger--;
             g_AkaoCmd.opcode = g_ChocoboTrack->sounds[trigger].opcode;
             g_AkaoCmd.params[0] = g_ChocoboTrack->sounds[trigger].params[0];
@@ -112,7 +112,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     (((g_ChocoboSegments[n].p0.vx - c->pos.vx) * normal.vx + (g_ChocoboSegments[n].p0.vz - c->pos.vz) * normal.vz + \
       normal.vy * g_ChocoboSegments[n].p0.vy) / \
      normal.vy)
-        i = PLANE_HEIGHT(g_ChocoboRacers[g_ChocoboFocus.racer].segment);
+        i = PLANE_HEIGHT(g_ChocoboRacers[g_ChocoboFocusRacer].segment);
         SmoothGround(i);
         i = PLANE_HEIGHT(c->segment);
     } else {
@@ -121,7 +121,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     c->pos.vy = (c->smoothPos.vy + i) / 2;
     c->smoothPos.vy = c->pos.vy;
     if (mode && g_ChocoboModeFlags.raceStarted) {
-        focus = &g_ChocoboRacers[g_ChocoboFocus.racer];
+        focus = &g_ChocoboRacers[g_ChocoboFocusRacer];
         id = focus->segment - c->segment;
         c->speed = focus->speed;
         if (!focus->finished) {

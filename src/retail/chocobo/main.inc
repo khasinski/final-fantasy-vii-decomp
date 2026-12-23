@@ -65,10 +65,10 @@ void MINI_Chocobo(void) {
     }
     ChocoboResetRacerColors();
     g_ChocoboFadeAlpha = 0xFF;
-    g_ChocoboFocus.racer = 0;
-    g_ChocoboEventState.fadeSpeed = -0x10;
+    g_ChocoboFocusRacer = 0;
+    g_ChocoboFadeSpeed = -0x10;
     for (k = 0; k < NUM_CHOCOBO; k++) {
-        if (!g_ChocoboModeFlags.playerRacing || chocobos[k].mountModel) {
+        if (!g_ChocoboPlayerRacing || chocobos[k].mountModel) {
             chocobos[k].stamina *= 2;
             chocobos[k].maxStamina *= 2;
         }
@@ -78,11 +78,11 @@ void MINI_Chocobo(void) {
     AkaoExec();
     maxVSync2 = 0;
     maxVSync1 = 0;
-    g_ChocoboPadState.frame = 0;
+    g_ChocoboFrame = 0;
     VSync(2);
     while (1) {
         if (g_ChocoboEventState.finishFrames > 3000) {
-            g_ChocoboEventState.fadeSpeed = 0x10;
+            g_ChocoboFadeSpeed = 0x10;
             g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
             g_AkaoCmd.params[0] = 0x3C;
             g_AkaoCmd.params[1] = 0;
@@ -100,7 +100,7 @@ void MINI_Chocobo(void) {
         SetSpadStack(getScratchAddr(0xFF));
         ChocoboUpdateCameraAndEvents();
         ResetSpadStack();
-        segment = &g_ChocoboSegments[chocobos[g_ChocoboFocus.racer].segment];
+        segment = &g_ChocoboSegments[chocobos[g_ChocoboFocusRacer].segment];
         if (segment->flags & 1) {
             ClearOTag(g_ChocoboCurBuf->ot2, LEN(g_ChocoboCurBuf->ot2));
             SetSpadStack(getScratchAddr(0xFF));
@@ -158,14 +158,14 @@ void MINI_Chocobo(void) {
         }
         g_ChocoboTrackHolder.previousButtons = g_ChocoboPadState.pressed;
         if ((g_ChocoboPadState.pressed & 0x800) && g_ChocoboCanSkip) {
-            g_ChocoboEventState.fadeSpeed = 0x10;
+            g_ChocoboFadeSpeed = 0x10;
             g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
             g_AkaoCmd.params[0] = 0x3C;
             g_AkaoCmd.params[1] = 0;
             AkaoExec();
         }
         g_ChocoboPadState.pressed = InputReadPadsRaw();
-        if (g_ChocoboTrackHolder.previousButtons != g_ChocoboPadState.pressed && g_ChocoboModeFlags.playerRacing &&
+        if (g_ChocoboTrackHolder.previousButtons != g_ChocoboPadState.pressed && g_ChocoboPlayerRacing &&
             (g_ChocoboPadState.pressed & PAD_SELECT)) {
             chocobos->manualControl = !chocobos->manualControl;
         }
@@ -187,7 +187,7 @@ void MINI_Chocobo(void) {
             paused = !paused;
             frames++;
         }
-        if (g_ChocoboModeFlags.playerRacing && frames > 10) {
+        if (g_ChocoboPlayerRacing && frames > 10) {
             limit = chocobos->maxStamina;
             chocobos->stamina += limit / 150;
             if (limit < chocobos->stamina) {
@@ -195,13 +195,13 @@ void MINI_Chocobo(void) {
             }
             frames = 0;
         }
-        if (g_ChocoboFadeAlpha >= 0x100 && g_ChocoboEventState.fadeSpeed > 0) {
-            g_ChocoboEventState.fadeSpeed = 0;
+        if (g_ChocoboFadeAlpha >= 0x100 && g_ChocoboFadeSpeed > 0) {
+            g_ChocoboFadeSpeed = 0;
             break;
         }
         chocobos->cryDelay--;
         VSync(2);
-        (*&g_ChocoboPadState.frame)++;
+        g_ChocoboFrame++;
         g_ChocoboEventState.vblank = VSync(1);
         PutDrawEnv(&g_ChocoboCurBuf->draw);
         PutDispEnv(&g_ChocoboCurBuf->disp);

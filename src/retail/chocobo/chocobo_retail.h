@@ -127,13 +127,7 @@ typedef struct {
 typedef struct {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ u32 pressed;
-    /* 0x8 */ s32 frame;
 } ChocoboPadState;
-
-// The racer that the camera follows.
-typedef struct {
-    s32 racer;
-} ChocoboFocus;
 
 typedef struct {
     /* 0x00 */ s8 type;
@@ -160,7 +154,6 @@ typedef struct {
     /* 0x28 */ s16 vblank;
     /* 0x2A */ s16 unk2A;
     /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 fadeSpeed;
 } ChocoboEventState;
 
 typedef struct {
@@ -329,7 +322,10 @@ extern s32 g_ChocoboRacerDepth[NUM_CHOCOBO];
 extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1];
 extern ChocoboGpuBufferPtr g_ChocoboGpuPtr;
 extern ChocoboPadState g_ChocoboPadState;
-extern ChocoboFocus g_ChocoboFocus;
+extern s32 g_ChocoboFrame;
+extern s32 g_ChocoboFocusRacer; // The camera follows this racer; the bet menu shows it.
+extern s32 g_ChocoboPlayerRacing;
+extern s32 g_ChocoboFadeSpeed;
 extern ChocoboEventState g_ChocoboEventState;
 extern ChocoboGpuBuffer* g_ChocoboCurBuf;
 extern ChocoboGpuBuffer g_ChocoboBuffers[2];

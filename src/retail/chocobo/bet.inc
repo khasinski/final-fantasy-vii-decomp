@@ -4,13 +4,6 @@
 #include <libetc.h>
 #include "chocobo_retail.h"
 
-// The race reads these words as members of g_ChocoboPadState, g_ChocoboFocus, g_ChocoboModeFlags and
-// g_ChocoboEventState. This file must see plain variables, whose loads and stores the compiler orders in another way.
-extern s32 g_ChocoboFrame;
-extern s32 g_ChocoboFocusRacer;
-extern s32 g_ChocoboPlayerRacing;
-extern s32 g_ChocoboFadeSpeed;
-
 // The longest names; the French release has room for ten letters.
 #ifdef RETAIL_PAL_FR
 #define CHOCOBO_BET_NAME_LEN 10

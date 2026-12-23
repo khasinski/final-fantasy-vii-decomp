@@ -18,9 +18,6 @@ typedef struct {
 // The compiler keeps the addresses of these variables in registers.
 #define BUFFER (*&((ChocoboBufferRef*)&g_ChocoboCurBuf)->current)
 #define PRIM_COUNT (*&((ChocoboPrimCounter*)&g_ChocoboPrimCount)->count)
-#define FRAME (*&g_ChocoboPadState.frame)
-#define FOCUS_RACER (*&g_ChocoboFocus.racer)
-#define PLAYER_RACING (*&g_ChocoboModeFlags.playerRacing)
 
 #define PLACE(i) ((SPRT*)&g_ChocoboPlaceSprites[i])
 #define MOUNT(i) ((SPRT*)&g_ChocoboMountSprites[i])
@@ -51,7 +48,7 @@ void ChocoboDrawHud(void) {
     s16 pos;
     s32 blink;
 
-    if (!(FRAME & 15)) {
+    if (!(g_ChocoboFrame & 15)) {
         for (i = 0; i < NUM_CHOCOBO; i++) {
             racer = &g_ChocoboRacers[i];
             if (racer->finished) {
@@ -74,7 +71,7 @@ void ChocoboDrawHud(void) {
             Chocobo* racers = g_ChocoboRacers;
             Chocobo* racer = &racers[order[i].id];
 
-            if (PLAYER_RACING) {
+            if (g_ChocoboPlayerRacing) {
                 s32 top;
 
                 PLACE(i)->x0 = i * 40 + 8;
@@ -109,7 +106,7 @@ void ChocoboDrawHud(void) {
             setlen(PLACE(i), 4);
         }
     }
-    if (PLAYER_RACING) {
+    if (g_ChocoboPlayerRacing) {
         if (g_ChocoboRacers[0].manualControl) {
             PRIM.ft4 = g_ChocoboManualSign;
         } else {
@@ -119,14 +116,14 @@ void ChocoboDrawHud(void) {
     }
     for (k = 0; k < NUM_CHOCOBO; k++) {
         if (g_ChocoboCanSkip) {
-            blink = FRAME & 8;
+            blink = g_ChocoboFrame & 8;
             PRIM.sprt = g_ChocoboSkipSprites[0];
             if (blink) {
                 PRIM.sprt.clut = 0x3CE7;
             } else {
                 PRIM.sprt.clut = 0x3D27;
             }
-            if (!PLAYER_RACING) {
+            if (!g_ChocoboPlayerRacing) {
                 PRIM.sprt.y0 += 140;
                 PRIM.sprt.x0 += 8;
             }
@@ -137,7 +134,7 @@ void ChocoboDrawHud(void) {
             } else {
                 PRIM.sprt.clut = 0x3D27;
             }
-            if (!PLAYER_RACING) {
+            if (!g_ChocoboPlayerRacing) {
                 PRIM.sprt.y0 += 140;
                 PRIM.sprt.x0 += 18;
             }
@@ -159,7 +156,7 @@ void ChocoboDrawHud(void) {
             pos = racer->pos.vz / 610;
             buffer->racerMarkers[k].y0 = buffer->racerMarkers[k].y1 = pos + 40;
             buffer->racerMarkers[k].y2 = buffer->racerMarkers[k].y3 = pos + 43;
-            if (k == FOCUS_RACER && FRAME & 8) {
+            if (k == g_ChocoboFocusRacer && g_ChocoboFrame & 8) {
                 CVECTOR* color = &g_ChocoboIndicatorColors[k];
 
                 ((P_TAG*)&BUFFER->racerMarkers[k])->r0 = color->r;
@@ -172,7 +169,7 @@ void ChocoboDrawHud(void) {
                 SET_HALF_COLOR(g0, color->g);
                 SET_HALF_COLOR(b0, color->b);
             }
-            if (k == FOCUS_RACER) {
+            if (k == g_ChocoboFocusRacer) {
                 addPrim(&BUFFER->ot[1], &BUFFER->racerMarkers[k]);
             } else {
                 addPrim(&BUFFER->ot[2], &BUFFER->racerMarkers[k]);
@@ -181,8 +178,8 @@ void ChocoboDrawHud(void) {
     }
     racer = g_ChocoboRacers;
     ADD_BUFFER_PRIM(3, courseMap);
-    if (PLAYER_RACING) {
-        if (racer->dashTime && FRAME & 4) {
+    if (g_ChocoboPlayerRacing) {
+        if (racer->dashTime && g_ChocoboFrame & 4) {
             BUFFER->gaugeFrame.clut = 0x3CA7;
         } else {
             BUFFER->gaugeFrame.clut = 0x2064;
