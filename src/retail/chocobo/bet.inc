@@ -4,6 +4,156 @@
 #include <libetc.h>
 #include "chocobo_retail.h"
 
+void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
+    SPRT_16 digits[11];
+    s32 i;
+    s32 digit;
+
+    g_ChocoboDigitPage.tpage = GetTPage(0, 0, 640, 256);
+    g_ChocoboCurBuf->prims[g_ChocoboPrimCount].ft3 = g_ChocoboDigitPage;
+    addPrim(&g_ChocoboCurBuf->ot[61], &g_ChocoboCurBuf->prims[g_ChocoboPrimCount]);
+    g_ChocoboPrimCount++;
+
+    if (!number) {
+        digits[0].x0 = x;
+        digits[0].y0 = y;
+        digits[0].u0 = 8;
+        digits[0].v0 = 240;
+        digits[0].clut = 0x79E4;
+        setlen(&digits[0], 3);
+        *(u32*)&digits[0].r0 = 0x7C808080;
+        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].sprt16 = digits[0];
+        addPrim(&g_ChocoboCurBuf->ot[60], &g_ChocoboCurBuf->prims[g_ChocoboPrimCount]);
+        g_ChocoboPrimCount++;
+    } else {
+        for (i = 0; i < LEN(digits); i++) {
+            digit = number % 10;
+            digits[i].x0 = x - i * 12;
+            digits[i].y0 = y;
+            if (number) {
+                digits[i].u0 = digit * 16 + 8;
+            } else {
+                digits[i].u0 = 240;
+            }
+            digits[i].v0 = 240;
+            digits[i].clut = 0x79E4;
+            setlen(&digits[i], 3);
+            *(u32*)&digits[i].r0 = 0x7C808080;
+            number /= 10;
+            g_ChocoboCurBuf->prims[g_ChocoboPrimCount].sprt16 = digits[i];
+            addPrim(&g_ChocoboCurBuf->ot[60], &g_ChocoboCurBuf->prims[g_ChocoboPrimCount]);
+            g_ChocoboPrimCount++;
+        }
+    }
+}
+
+void ChocoboDrawBetPreview(s32 racerId) {
+    MATRIX matrix;
+    SVECTOR rotation;
+    VECTOR position;
+    Chocobo* racer = &g_ChocoboRacers[racerId];
+    FieldModel* mount;
+    FieldModelAnimation* animations;
+    s32 animation;
+    u32 pad;
+
+    rotation.vx = 0;
+    rotation.vy = 0;
+    rotation.vz = 0x800;
+    RotMatrix(&rotation, &matrix);
+    position.vx = g_ChocoboPreviewX;
+    position.vy = g_ChocoboPreviewY;
+    position.vz = g_ChocoboPreviewZ;
+    TransMatrix(&matrix, &position);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    PushMatrix();
+
+    animation = racer->effectMode == 2;
+    mount = &g_ChocoboModelTable.data->models[racer->mountModel];
+    animations = (FieldModelAnimation*)(mount->modelData + mount->animationOffset);
+    // Holding R2 on the first pad hands manual preview controls to the second.
+    if (g_ChocoboPadState.pressed & PAD_R2) {
+        pad = g_ChocoboPadState.pressed >> 16;
+        if (pad & PAD_LEFT) {
+            g_ChocoboPreviewYaw++;
+        }
+        if (pad & PAD_RIGHT) {
+            g_ChocoboPreviewYaw--;
+        }
+        if (pad & PAD_UP) {
+            g_ChocoboPreviewPitch++;
+        }
+        if (pad & PAD_DOWN) {
+            g_ChocoboPreviewPitch--;
+        }
+        if (pad & PAD_L1) {
+            g_ChocoboPreviewRoll++;
+        }
+        if (pad & PAD_L2) {
+            g_ChocoboPreviewRoll--;
+        }
+        if (pad & PAD_R1) {
+            g_ChocoboPreviewZ -= 20;
+            if (g_ChocoboPreviewZ < 150) {
+                g_ChocoboPreviewZ = 150;
+            }
+        }
+        if (pad & PAD_R2) {
+            g_ChocoboPreviewZ += 20;
+            if (g_ChocoboPreviewZ > 2048) {
+                g_ChocoboPreviewZ = 2048;
+            }
+        }
+        if (pad & PAD_SQUARE) {
+            g_ChocoboPreviewX -= 20;
+            if (g_ChocoboPreviewX < -1024) {
+                g_ChocoboPreviewX = -1024;
+            }
+        }
+        if (pad & PAD_CIRCLE) {
+            g_ChocoboPreviewX += 20;
+            if (g_ChocoboPreviewX > 1024) {
+                g_ChocoboPreviewX = 1024;
+            }
+        }
+        if (pad & PAD_TRIANGLE) {
+            g_ChocoboPreviewY -= 20;
+            if (g_ChocoboPreviewY < -1024) {
+                g_ChocoboPreviewY = -1024;
+            }
+        }
+        if (pad & PAD_CROSS) {
+            g_ChocoboPreviewY += 20;
+            if (g_ChocoboPreviewY > 1024) {
+                g_ChocoboPreviewY = 1024;
+            }
+        }
+        if (pad & PAD_SELECT) {
+            g_ChocoboPreviewZ = 900;
+            g_ChocoboPreviewY = 240;
+            g_ChocoboPreviewX = 320;
+        }
+    } else if (g_ChocoboPadState.frame & 2) {
+        g_ChocoboPreviewYaw++;
+    }
+    g_ChocoboModelTable.data->models[racer->riderModel].rotationX = mount->rotationX = -g_ChocoboPreviewPitch;
+    g_ChocoboModelTable.data->models[racer->riderModel].rotationY = mount->rotationY = -g_ChocoboPreviewYaw;
+    g_ChocoboModelTable.data->models[racer->riderModel].rotationZ = mount->rotationZ = -g_ChocoboPreviewRoll;
+    g_ChocoboPreviewFrame += 256;
+    if (g_ChocoboPreviewFrame >> 8 >= animations[animation].frameCount) {
+        g_ChocoboPreviewFrame &= 0xFF;
+    }
+    *(u32*)getScratchAddr(0) = 3;
+    KawaiBuildBoneMatrices(mount, &matrix, animation, g_ChocoboPreviewFrame >> 8);
+    KawaiDrawModel(mount);
+    *(u32*)getScratchAddr(0) = 3;
+    KawaiBuildBoneMatrices(&g_ChocoboModelTable.data->models[racer->riderModel], &matrix, animation,
+                           g_ChocoboPreviewFrame >> 8);
+    KawaiDrawModel(&g_ChocoboModelTable.data->models[racer->riderModel]);
+    PopMatrix();
+}
+
 void ChocoboSetPrizeTable(void) {
     s32 ids[16];
     s32 groups[16];

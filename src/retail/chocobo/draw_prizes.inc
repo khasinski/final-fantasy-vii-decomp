@@ -1,5 +1,7 @@
 #include "chocobo_retail.h"
 
+#define NEXT_PRIM g_ChocoboCurBuf->prims[g_ChocoboPrimCount]
+
 void ChocoboDrawPrizes(void) {
     s32 i;
 
@@ -7,19 +9,19 @@ void ChocoboDrawPrizes(void) {
     ChocoboDrawText(g_ChocoboPrizeNames[g_ChocoboPrizeIndices[1]], CHOCOBO_PRIZE_NAME_LEN, 0x25, 0xC0);
     ChocoboDrawText(g_ChocoboPrizeNames[g_ChocoboPrizeIndices[2]], CHOCOBO_PRIZE_NAME_LEN, 0x25, 0xD4);
     for (i = 0; i < 3; i++) {
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].x0 = g_ChocoboCurBuf->prims[g_ChocoboPrimCount].x2 = 15;
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].y0 = g_ChocoboCurBuf->prims[g_ChocoboPrimCount].y1 = i * 21 + 0xA9;
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].x1 = g_ChocoboCurBuf->prims[g_ChocoboPrimCount].x3 = 15 + 16;
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].y2 = g_ChocoboCurBuf->prims[g_ChocoboPrimCount].y3 = i * 21 + 0xA9 + 16;
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].tpage = GetTPage(0, 0, 640, 256);
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].clut = 0x7A64;
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].u0 = g_ChocoboCurBuf->prims[g_ChocoboPrimCount].u2 = 0xD8;
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].u1 = g_ChocoboCurBuf->prims[g_ChocoboPrimCount].u3 = 0xD8 + 16;
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].v0 = g_ChocoboCurBuf->prims[g_ChocoboPrimCount].v1 = i * 34 + 0x98;
-        g_ChocoboCurBuf->prims[g_ChocoboPrimCount].v2 = g_ChocoboCurBuf->prims[g_ChocoboPrimCount].v3 = i * 34 + 0x98 + 16;
-        *(u32*)&g_ChocoboCurBuf->prims[g_ChocoboPrimCount].r0 = 0x2E808080;
-        setlen(&g_ChocoboCurBuf->prims[g_ChocoboPrimCount], 9);
-        addPrim(&g_ChocoboCurBuf->ot[2], &g_ChocoboCurBuf->prims[g_ChocoboPrimCount]);
+        NEXT_PRIM.ft4.x0 = NEXT_PRIM.ft4.x2 = 15;
+        NEXT_PRIM.ft4.y0 = NEXT_PRIM.ft4.y1 = i * 21 + 0xA9;
+        NEXT_PRIM.ft4.x1 = NEXT_PRIM.ft4.x3 = 15 + 16;
+        NEXT_PRIM.ft4.y2 = NEXT_PRIM.ft4.y3 = i * 21 + 0xA9 + 16;
+        NEXT_PRIM.ft4.tpage = GetTPage(0, 0, 640, 256);
+        NEXT_PRIM.ft4.clut = 0x7A64;
+        NEXT_PRIM.ft4.u0 = NEXT_PRIM.ft4.u2 = 0xD8;
+        NEXT_PRIM.ft4.u1 = NEXT_PRIM.ft4.u3 = 0xD8 + 16;
+        NEXT_PRIM.ft4.v0 = NEXT_PRIM.ft4.v1 = i * 34 + 0x98;
+        NEXT_PRIM.ft4.v2 = NEXT_PRIM.ft4.v3 = i * 34 + 0x98 + 16;
+        *(u32*)&NEXT_PRIM.ft4.r0 = 0x2E808080;
+        setlen(&NEXT_PRIM.ft4, 9);
+        addPrim(&g_ChocoboCurBuf->ot[2], &NEXT_PRIM);
         g_ChocoboPrimCount++;
     }
 }

@@ -82,10 +82,17 @@ typedef struct {
     /* 0x3 */ u8 exclusive;
 } ChocoboPrize;
 
+// The buffer mixes packet types in slots of the largest one.
+typedef union {
+    POLY_FT4 ft4;
+    POLY_FT3 ft3;
+    SPRT_16 sprt16;
+} ChocoboPacket;
+
 typedef struct {
     /* 0x00000 */ OT_TYPE ot[0x1000];
     /* 0x04000 */ u8 reserved4000[0x10];
-    /* 0x04010 */ POLY_FT4 prims[2500];
+    /* 0x04010 */ ChocoboPacket prims[2500];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
     /* 0x1C740 */ POLY_FT4 gauge;
     /* 0x1C768 */ u8 reserved1C768[0x18];
@@ -300,6 +307,8 @@ typedef struct {
 extern ChocoboRacerData g_ChocoboRacerData;
 void ChocoboSelectRacer(s32 id);
 void ChocoboDrawTrackSegmentRange(s32 start, s32 end);
+void ChocoboDrawBetNumber(u32 number, s32 x, s32 y);
+void ChocoboDrawBetPreview(s32 racerId);
 void ChocoboDrawText(const u8* str, s32 len, s32 x, s32 y);
 
 // Each class pool starts with a count. The class C pool changed in translation.
