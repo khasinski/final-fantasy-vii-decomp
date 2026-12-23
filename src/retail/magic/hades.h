@@ -4,19 +4,42 @@
 #include "effect.h"
 
 typedef struct {
+    u8 u;
+    u8 v;
+} HadesUv;
+
+// The renderers' variables, in the scratchpad.
+typedef struct {
     s32* model;
     u_long* ot;
     s32 otShift;
     void* prim;
-    u8 pad10[0xC];
-    s16 otz;
-    s16 pad1E;
-    u8 pad20[0x28];
-    SVECTOR radVec;
-    SVECTOR rotOut;
-    u8 pad58[0x70];
+    s32 tpage;
+    s32 opz;
+    s32 pad18;
+    s32 otz;
+    s32 lastOtz;
+    s32 flag;
+    SVECTOR v[4]; // of the face, or offsets of the edges of a ribbon
+    SVECTOR edge[4];
+    s32 sxy[3];
+    u8 pad74[0x14];
+    s32 lastSxy[3];
+    u8 pad94[0x14];
+    CVECTOR farColor;
+    s32 color;
+    s32 shaded;
+    s32 lastShaded;
+    CVECTOR farColor2;
+    s32 color2;
+    s32 shaded2;
+    s32 lastShaded2;
     SVECTOR rot;
     MATRIX mat;
+    u8 padF0[0x20];
+    VECTOR ray0;
+    VECTOR ray1;
+    HadesUv uv[4];
 } HadesDrawCtx;
 
 typedef struct {
