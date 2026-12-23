@@ -4,9 +4,69 @@
 #include <akao.h>
 #include "rider.h"
 
-extern u8 g_SnowCollisionTable[];
-extern s16 g_SnowPolyIdx;
-extern s16 g_SnowSlideSounds[]; // by state
+#define SNOW_COLLISION_NONE 0xFF
+#define SNOW_COLLISION_BUMP 0xFE
+
+// The new state after a collision with the side of the course, for each state: three columns by the speed for a
+// weak, a stronger and a hard impact.
+#define NONE SNOW_COLLISION_NONE
+#define BUMP SNOW_COLLISION_BUMP
+#define SIDE SNOW_STATE_TUMBLE_LEFT // or to the right
+#define DOWN SNOW_STATE_CRASH
+#define FALL SNOW_STATE_FALL
+#define BACK SNOW_STATE_CRASH_BACK
+#define FAST SNOW_STATE_CRASH_FAST
+#define IGNORED NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE
+u8 g_SnowCollisionTable[SNOW_STATE_COUNT * 9] = {
+    IGNORED,
+    SIDE, SIDE, DOWN, SIDE, SIDE, BACK, BACK, BACK, BACK, // SNOW_STATE_IDLE
+    IGNORED,
+    SIDE, SIDE, FALL, SIDE, SIDE, BACK, BACK, BACK, BACK, // SNOW_STATE_JUMP
+    SIDE, SIDE, FALL, SIDE, SIDE, BACK, BACK, BACK, BACK,
+    SIDE, SIDE, FALL, SIDE, SIDE, BACK, BACK, BACK, BACK,
+    SIDE, SIDE, FALL, SIDE, SIDE, BACK, BACK, BACK, BACK,
+    FALL, FALL, FALL, SIDE, SIDE, BACK, BACK, BACK, BACK, // SNOW_STATE_LANDED
+    FALL, FALL, FALL, FALL, FALL, BACK, BACK, BACK, BACK,
+    FALL, FALL, FALL, FALL, FALL, BACK, BACK, BACK, BACK,
+    IGNORED,                                              // SNOW_STATE_CRASH
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    SIDE, SIDE, DOWN, SIDE, SIDE, BACK, BACK, BACK, BACK, // SNOW_STATE_TURN_LEFT
+    SIDE, SIDE, DOWN, SIDE, SIDE, BACK, BACK, BACK, BACK,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    BUMP, BUMP, DOWN, BUMP, BUMP, BACK, BUMP, BUMP, BACK, // SNOW_STATE_CROUCH
+    FALL, FALL, DOWN, FAST, FAST, BACK, BACK, BACK, BACK, // SNOW_STATE_SPIN_LEFT
+    FALL, FALL, DOWN, FAST, FAST, BACK, BACK, BACK, BACK,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+    IGNORED,
+};
+
+// The sound of the board on the snow in each state.
+#define SNOW_SOUND_SLIDE 0xED
+s16 g_SnowSlideSounds[SNOW_STATE_COUNT] = {
+    [SNOW_STATE_IDLE] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_PUSH] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_LANDED] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_TUMBLE_LEFT] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_TUMBLE_RIGHT] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_FALL] = 0x10F,
+    [SNOW_STATE_TURN_LEFT] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_TURN_RIGHT] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_CROUCH] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_SPIN_LEFT] = SNOW_SOUND_SLIDE,
+    [SNOW_STATE_SPIN_RIGHT] = SNOW_SOUND_SLIDE,
+};
 
 void SnowHandleCollision(SnowRider* rider, s32 impact) {
     s32 idx;
@@ -28,14 +88,14 @@ void SnowHandleCollision(SnowRider* rider, s32 impact) {
 
     nextState = g_SnowCollisionTable[idx];
     switch (nextState) {
-    case 0xFF:
+    case SNOW_COLLISION_NONE:
         break;
-    case 0xFE:
+    case SNOW_COLLISION_BUMP:
         SnowPlaySfx(3, 0x135, 0);
         rider->velocityX -= rider->velocityX >> 2;
         rider->velocityZ -= rider->velocityZ >> 2;
         break;
-    case 8:
+    case SNOW_STATE_TUMBLE_LEFT:
         if ((s16)(g_SnowPolyIdx % 12) >= 7) {
             nextState++;
         }
@@ -53,7 +113,7 @@ void SnowUpdateSlideSfx(SnowRider* rider) {
 
     if (rider->airborneTicks < 9) {
         sfx = g_SnowSlideSounds[rider->state.bytes[0]];
-        if (g_SnowSlideSounds[rider->state.bytes[0]] == 0xED && (g_SnowSurfaceType & 4)) {
+        if (g_SnowSlideSounds[rider->state.bytes[0]] == SNOW_SOUND_SLIDE && (g_SnowSurfaceType & 4)) {
             sfx = 0x105;
         }
     } else {

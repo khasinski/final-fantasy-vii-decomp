@@ -1,4 +1,5 @@
-# These routines follow the initialized data on the disc.
+# Drawing routines of the roller coaster. They follow the initialized data on the disc: the source probably had
+# no .text, so that the assembler left them in the data section. Code from the C compiler never lands there.
 .include "macro.inc"
 .include "src/retail/project.inc"
 
@@ -6,7 +7,9 @@
 .set noreorder
 .text
 
-# The collision test uses six centres. Three RTPTs store eight screen positions.
+# void JetProjectBox(SVECTOR* points, u_long* screen)
+# Screen positions of the six face centres of a hit box. Three RTPTs project nine points and store eight of them, so
+# the last two overwrite what follows the six words of the caller.
 glabel JetProjectBox
     LoadTriangle
     nop
@@ -40,6 +43,7 @@ glabel JetProjectBox
      nop
 endlabel JetProjectBox
 
+# void JetProject3Points(SVECTOR* points, u_long* screen)
 glabel JetProject3Points
     LoadTriangle
     nop
@@ -52,6 +56,7 @@ glabel JetProject3Points
      nop
 endlabel JetProject3Points
 
+# POLY_G3* JetDrawModelTris(JetModelDrawArgs* args)
 # Depth-cue the vertex colours and insert triangles at their average depth.
 glabel JetDrawModelTris
     LoadModelDrawArgs
@@ -98,6 +103,7 @@ glabel JetDrawModelTris
      nop
 endlabel JetDrawModelTris
 
+# POLY_G3* JetDrawModelTrisUI(JetModelDrawArgs* args)
 # The UI version divides the average depth by 16 before selecting an OT slot.
 glabel JetDrawModelTrisUI
     LoadModelDrawArgs
@@ -146,6 +152,8 @@ glabel JetDrawModelTrisUI
      nop
 endlabel JetDrawModelTrisUI
 
+# POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* unused)
+# One triangle of the background, visible up to a depth of 4000.
 glabel JetDrawTriangle
     ProjectModelTriangle
     bltz       $t0, .LJetDrawTriangleReturn
@@ -183,6 +191,9 @@ glabel JetDrawTriangle
      nop
 endlabel JetDrawTriangle
 
+# POLY_FT4* JetDrawTrackQuad(SVECTOR* left, POLY_FT4* prim, OT_TYPE* ot, SVECTOR* right)
+# One piece of the track between left[0], right[1], left[8] and right[9]: a grey that fades with the depth and always
+# the same 32 x 32 texture. The packet needs a second projection for its fourth corner.
 glabel JetDrawTrackQuad
     lwc2       $0, 0($a0)
     lwc2       $1, 4($a0)

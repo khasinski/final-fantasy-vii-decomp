@@ -162,7 +162,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 triCount;
-    /* 0x02 */ s16 quadCount;
+    /* 0x02 */ s16 texturedTriCount;
     /* 0x04 */ SVECTOR boundsMin;
     /* 0x0C */ SVECTOR boundsMax;
     /* 0x14 */ s16 radius;
@@ -337,7 +337,7 @@ extern HighwayCameraMatrices g_HighwayCameraStorage;
 
 extern HighwayModelInfo* g_HighwayModelInfoAddr;
 extern JetTriangle* g_HighwayTrianglesAddr;
-extern JetQuad* g_HighwayQuadsAddr;
+extern JetTexturedTriangle* g_HighwayTexturedTrisAddr;
 extern JetNode g_HighwayNodePool[400];
 extern HighwayModelInfo* g_HighwayModelInfo;
 extern JetModel* g_HighwayModelTable[181];
@@ -349,8 +349,8 @@ extern JetTriangle* g_HighwayTriangles;
 extern JetModel g_HighwayModelPool[185];
 extern s16 g_HighwayNextFreeNode;
 extern JetNode g_HighwayRootNode;
-extern s32 g_HighwayQuadCursor;
-extern JetQuad* g_HighwayQuads;
+extern s32 g_HighwayTexturedTriCursor;
+extern JetTexturedTriangle* g_HighwayTexturedTris;
 extern s16 g_HighwayObjectFreeList[100];
 extern HighwayObject g_HighwayObjectTemplate;
 extern HighwayObject g_HighwayObjects[100];
@@ -452,7 +452,8 @@ extern u16 g_HighwaySpriteClut[3];
 void HighwayNodesInit(void);
 void HighwayNodeInit(JetNode* node, s16 index);
 JetNode* HighwayNodeAlloc(
-    s16 modelId, s32 arg1, s32 arg2, s32 arg3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY, s16 rotZ);
+    s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
+    s16 rotZ);
 void HighwayNodeSetTransform(JetNode* node, SVECTOR* rot, VECTOR* pos);
 JetNode* HighwayNodeAllocYXZ(s16 modelId, JetNode* parent, VECTOR* pos, SVECTOR* rot);
 void HighwayNodeFree(JetNode* node);
@@ -464,7 +465,7 @@ void HighwayModelsReset(void);
 JetModel* HighwayModelBuild(s32 infoIndex);
 JetModel* HighwayModelAlloc(void);
 JetTriangle* HighwayTrianglesAlloc(s32 count);
-JetQuad* HighwayQuadsAlloc(s32 count);
+JetTexturedTriangle* HighwayTexturedTrisAlloc(s32 count);
 void HighwayObjectsInit(void);
 s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex);
 s16 HighwayObjectIndexAlloc(void);
@@ -567,7 +568,7 @@ void HighwayGaugeDamage(u8 index, s16 damage);
 void HighwayKawaiModelsUpdate(void);
 
 void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused);
-void HighwayDrawOverlayQuads(HighwayBuffer* db, JetNode* node, s16 depth);
+void HighwayDrawOverlays(HighwayBuffer* db, JetNode* node, s16 depth);
 void HighwayDrawOverlayTris(HighwayBuffer* db, JetNode* node, s16 depth);
 void HighwayScratchpadInit(void);
 void HighwayOverlaysInit(void);
@@ -605,8 +606,8 @@ void HighwayDrawNumber(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad);
 void HighwayDrawNumberSmall(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad);
 void HighwayKawaiModelsInit(void);
 void HighwayObjectsUpdate(HighwayBuffer* db);
-POLY_FT3* HighwayDrawDepthFT3(JetQuad* quad, POLY_FT3* prim, OT_TYPE* ot);
-POLY_FT3* HighwayDrawBackdropFT3(JetQuad* quad, POLY_FT3* prim, OT_TYPE* ot);
+POLY_FT3* HighwayDrawDepthFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
+POLY_FT3* HighwayDrawBackdropFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
 POLY_G3* HighwayDrawModelTris(JetModelDrawArgs* args);
 POLY_G3* HighwayDrawBackdropTris(JetModelDrawArgs* args);
 void HighwayDrawSprite(HighwayBuffer* db, s16 sprite, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth,

@@ -26,7 +26,8 @@ typedef struct {
     /* 0x1A */ u16 pad1A;
 } SnowTmdFt3;
 
-extern void (*g_SnowTmdDrawFuncs[])(SnowTmdCtx*, void*, s32);
+typedef void (*SnowTmdDrawFunc)(SnowTmdCtx* ctx, void* prims, s32 count);
+extern SnowTmdDrawFunc g_SnowTmdDrawFuncs[];
 
 void SnowDrawTmdObject(SnowTmdCtx* ctx);
 
@@ -289,3 +290,10 @@ void SnowDrawTmdG3SemiTrans(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     }
     ctx->prim = prim;
 }
+
+SnowTmdDrawFunc g_SnowTmdDrawFuncs[4] = {
+    (SnowTmdDrawFunc)SnowDrawTmdG3,
+    (SnowTmdDrawFunc)SnowDrawTmdG3Fog,
+    (SnowTmdDrawFunc)SnowDrawTmdFt3,
+    (SnowTmdDrawFunc)SnowDrawTmdG3SemiTrans,
+};

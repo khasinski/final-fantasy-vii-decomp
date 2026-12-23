@@ -11,8 +11,7 @@ static inline u16 CondorReadAnimStep(CondorUnit* unit, u8* data) {
     s32 place;
 
     place = (u16)(unit->animScript + unit->animPos);
-    place += (s32)data;
-    step = *(u16*)place;
+    step = *(u16*)(data + place);
     if (step == 0xFFFF) {
         unit->frameTimer = 0xFF;
         CondorShowUnitFrame(unit);
@@ -20,7 +19,8 @@ static inline u16 CondorReadAnimStep(CondorUnit* unit, u8* data) {
     }
     if (step == 0xFFFE) {
         unit->animPos = 0;
-        step = *(u16*)(data + unit->animScript);
+        place = unit->animScript;
+        step = *(u16*)(data + place);
     }
     frame = step & 0xFF;
     if (step & 0x80) {

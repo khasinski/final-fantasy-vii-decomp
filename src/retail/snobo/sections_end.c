@@ -1,18 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "sections.h"
+#include "sections_data.h"
 
-extern SnowPos g_SnowPos15[], g_SnowPos50[], g_SnowPos61[], g_SnowPos63[], g_SnowPos115[], g_SnowPos233[];
-extern SnowPos g_SnowPos277[], g_SnowPos317[], g_SnowPos318[], g_SnowPos319[], g_SnowPos320[], g_SnowPos321[];
-extern SnowPos g_SnowPos322[], g_SnowPos323[], g_SnowPos324[], g_SnowPos325[], g_SnowPos330[], g_SnowPos332[];
-extern SnowPos g_SnowPos333[], g_SnowPos334[], g_SnowPos335[], g_SnowPos336[], g_SnowPos337[], g_SnowPos371[];
-extern SnowPos g_SnowPos373[], g_SnowPos375[], g_SnowPos377[], g_SnowPos379[], g_SnowPos381[], g_SnowPos385[];
-extern SnowPos g_SnowPos387[], g_SnowPos389[], g_SnowPos391[], g_SnowPos468[], g_SnowPos470[], g_SnowPos477[];
-extern SnowPos g_SnowPos478[], g_SnowPos483[], g_SnowPos484[], g_SnowPos486[], g_SnowPos487[], g_SnowPos488[];
-extern SnowIciclePos g_SnowPos519[], g_SnowPos520[], g_SnowPos525[], g_SnowPos526[], g_SnowPos527[];
-extern SnowIciclePos g_SnowPos528[], g_SnowPos529[], g_SnowPos530[], g_SnowPos531[], g_SnowPos532[];
-extern SnowIciclePos g_SnowPos533[], g_SnowPos534[], g_SnowPos535[], g_SnowPos536[];
-
-extern s16 g_SnowWallHeight[];
 extern s32 g_SnowSpeed;
 
 // A rider below the edge of the wall falls back with at least a set speed.
@@ -22,7 +10,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
     s32 speed;
 
     if (section == g_SnowCurSec) {
-        step = (s16)g_SnowPolyIdx - start >> 1;
+        step = g_SnowPolyIdx - start >> 1;
         if (step >= 0) {
             state = &g_SnowRider.state;
             // Without the block the compiler folds the pointer back into the global.

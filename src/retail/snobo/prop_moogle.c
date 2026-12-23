@@ -3,9 +3,7 @@
 
 #define SNOW_SWAYING_MOOGLE 0xEC
 
-void SnowPropWobble(SnowProp* prop);
 void SnowPropMoogleFade(SnowProp* prop);
-void SnowPropSway(SnowProp* prop);
 
 #ifndef SNOW_SECOND_COURSE
 void SnowPropMoogleIdle(SnowProp* prop) {

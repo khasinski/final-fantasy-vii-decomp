@@ -46,6 +46,14 @@ typedef struct {
     /* 0x2CC */ void* prim;
 } SnowTmdCtx;
 
+// How a model is drawn.
+enum {
+    SNOW_DRAW_G3,
+    SNOW_DRAW_G3_FOG,
+    SNOW_DRAW_FT3,
+    SNOW_DRAW_G3_SEMI_TRANS
+};
+
 // A model waiting to be drawn.
 typedef struct {
     /* 0x00 */ MATRIX mat;
@@ -57,5 +65,7 @@ typedef struct {
 
 extern SnowTmdQueueItem g_SnowTmdQueue[];
 extern s16 g_SnowTmdQueueCount;
+
+void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf);
 
 #endif

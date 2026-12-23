@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
+#include "prims.h"
 #include <libgpu.h>
 #include <psxsdk/inline_o.h>
 
@@ -56,21 +57,12 @@ typedef struct {
     /* 0x40 */ MATRIX mat;
 } SnowWakeWork;
 
-#define SNOW_SET_TAG(prim, words) (*(u32*)(prim) = (words) << 24)
-#define SNOW_PAIR(x, y) (((y) << 16) | (u16)(x))
 #define SNOW_UV(u, v) ((u16)(((v) << 8) | (u)))
-#define SNOW_SEGMENT_NO_SPRAY 0x10
 #define SNOW_SURFACE_NO_SPRAY 4
 
 extern SnowSpraySlot g_SnowSlots[SNOW_SPRAY_COUNT];
 extern s16 g_SnowNextSlot;
-#ifdef SNOW_SECOND_COURSE
-extern SnowCourse* g_SnowCourse;
-extern s16 g_SnowSegment;
-extern s16 g_SnowTimeTrial; // a trial against the time
-#else
-#endif
-extern u16 g_SnowWakeFrame;
+u16 g_SnowWakeFrame = 0;
 
 void SnowClearSlots(void) {
     SnowSpraySlot* slot;

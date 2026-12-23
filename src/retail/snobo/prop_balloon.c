@@ -13,11 +13,10 @@
 #endif
 
 #ifdef SNOW_SECOND_COURSE
-extern s16 g_SnowTimeTrial;
 extern u16 g_SnowBalloonScore;
-extern u16 g_SnowBalloonPoints[];
+u16 g_SnowBalloonPoints[6] = {1, 3, 5};
 #else
-extern u16 g_SnowBalloonPts[];
+u16 g_SnowBalloonPts[6] = {1, 3, 5};
 #endif
 
 void SnowSpawnBonusRing(void);

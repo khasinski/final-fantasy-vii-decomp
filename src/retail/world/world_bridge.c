@@ -20,7 +20,6 @@ extern s32 g_WorldBridgePushX; // moves the player along with the bridge
 extern s32 g_WorldBridgePushZ;
 
 WorldBridge* WorldBridgeFind(s16 chunkX, s16 chunkZ);
-s32 WorldBridgeIsBlocked(void);
 
 // Swings the vertices of a rope bridge and the player who walks on it
 void WorldBridgeSwing(s16 chunkX, s16 chunkZ) {

@@ -4,29 +4,11 @@
 #include "tile.h"
 #include "yaw.h"
 
-#define SNOW_PAD_SHARP 0xC // L1 and R1
-#define SNOW_PAD_JUMP 0x40
-#define SNOW_PAD_UP 0x1000
-#define SNOW_PAD_RIGHT 0x2000
-#define SNOW_PAD_BRAKE 0x4080
-#define SNOW_PAD_LEFT 0x8000
+#define SNOW_PAD_SHARP (SNOW_PAD_L1 | SNOW_PAD_R1)
+#define SNOW_PAD_JUMP SNOW_PAD_CROSS
+#define SNOW_PAD_BRAKE (SNOW_PAD_DOWN | SNOW_PAD_SQUARE)
 
 #define SNOW_SURFACE_SLIPPERY 8
-
-// States of the rider that the code enters. The scripts enter the others.
-enum {
-    SNOW_STATE_IDLE = 1,
-    SNOW_STATE_PUSH,
-    SNOW_STATE_JUMP,
-    SNOW_STATE_JUMP_RIGHT,
-    SNOW_STATE_JUMP_LEFT,
-    SNOW_STATE_TRICK,
-    SNOW_STATE_TURN_LEFT = 17,
-    SNOW_STATE_TURN_RIGHT,
-    SNOW_STATE_CROUCH = 22,
-    SNOW_STATE_SPIN_LEFT,
-    SNOW_STATE_SPIN_RIGHT
-};
 
 // Work area in the scratchpad while the rider moves.
 typedef struct {

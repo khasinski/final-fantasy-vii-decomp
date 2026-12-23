@@ -34,7 +34,7 @@ Yamada g_HighwayAssetFiles[3] = {
 u_long g_HighwayMusicAddr = 0x80120000;
 HighwayModelInfo* g_HighwayModelInfoAddr = (HighwayModelInfo*)0x8012200C;
 JetTriangle* g_HighwayTrianglesAddr = (JetTriangle*)0x80123104;
-JetQuad* g_HighwayQuadsAddr = (JetQuad*)0x8018D1CC;
+JetTexturedTriangle* g_HighwayTexturedTrisAddr = (JetTexturedTriangle*)0x8018D1CC;
 HighwayCourse g_HighwayCourses[2] = {
     {
         (u8*)0x8019023C,
@@ -763,7 +763,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
 void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) {
     JetModelDrawArgs args;
     POLY_FT3* prim;
-    JetQuad* quad;
+    JetTexturedTriangle* triangle;
     MATRIX* m;
     s32 visible;
     s32 i;
@@ -808,12 +808,12 @@ void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) 
     if (!visible) {
         return;
     }
-    if (node->model->quadCount) {
-        quad = node->model->quads;
+    if (node->model->texturedTriCount) {
+        triangle = node->model->texturedTris;
         prim = db->prims.ft3Cursor;
-        for (i = 0; i < node->model->quadCount; i++) {
-            prim = HighwayDrawDepthFT3(quad, prim, &db->ot[(s16)otIndex]);
-            quad++;
+        for (i = 0; i < node->model->texturedTriCount; i++) {
+            prim = HighwayDrawDepthFT3(triangle, prim, &db->ot[(s16)otIndex]);
+            triangle++;
         }
         db->prims.ft3Cursor = prim;
     } else {
@@ -825,9 +825,9 @@ void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused) 
     }
 }
 
-void HighwayDrawOverlayQuads(HighwayBuffer* db, JetNode* node, s16 depth) {
+void HighwayDrawOverlays(HighwayBuffer* db, JetNode* node, s16 depth) {
     POLY_FT3* prim;
-    JetQuad* quad;
+    JetTexturedTriangle* triangle;
     s32 i;
 
     g_HighwayWorldMatrix->t[0] = 0;
@@ -840,10 +840,10 @@ void HighwayDrawOverlayQuads(HighwayBuffer* db, JetNode* node, s16 depth) {
     }
     gte_SetTransMatrix(g_HighwayWorldMatrix);
     prim = db->prims.ft3Cursor;
-    quad = node->model->quads;
-    for (i = 0; i < node->model->quadCount; i++) {
-        prim = HighwayDrawBackdropFT3(quad, prim, db->bgOt);
-        quad++;
+    triangle = node->model->texturedTris;
+    for (i = 0; i < node->model->texturedTriCount; i++) {
+        prim = HighwayDrawBackdropFT3(triangle, prim, db->bgOt);
+        triangle++;
     }
     db->prims.ft3Cursor = prim;
 }

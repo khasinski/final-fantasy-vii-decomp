@@ -145,3 +145,145 @@ void CondorRunFrame(s16 input) {
 
     DrawSync(0);
 }
+
+// The first line of the picture on the television.
+#if defined(RETAIL_JP) || defined(RETAIL_USA) || defined(RETAIL_JP_INT)
+#define CONDOR_SCREEN_TOP 8
+#else
+#define CONDOR_SCREEN_TOP 24
+#endif
+
+// Prepares everything for a battle. After a defeat only the rest of it can be played.
+void CondorInitBattle(void) {
+    s32 scale;
+    s16 i;
+    u16 page;
+    u16 clut;
+
+    if (g_CondorResult == CONDOR_START_BATTLE) {
+        g_CondorBattleState = CONDOR_BATTLE_SAVED;
+    }
+    g_CondorNextSpawnSec = 0;
+    g_CondorUnusedTimer = 0;
+    g_CondorFrameCount = 0;
+    g_CondorAnimTick = 0;
+    g_CondorFrameTimer = 0;
+    g_CondorMinuteTimer = 0;
+    g_CondorSpawnTimer = 0;
+    g_CondorResult = 0;
+    g_CondorOutcome = 0;
+    g_CondorUnusedCount = 0;
+    g_CondorWarningTimer = 0;
+    g_CondorMessageTimer = 0;
+    g_CondorSpeedStep = 2;
+    g_CondorDyingActive = 0;
+    g_CondorSpawnPending = 0;
+    g_CondorColorQueueCount = 0;
+    g_CondorBufDirty1 = 0;
+    g_CondorBufDirty0 = 0;
+    g_CondorNextPhase = 0;
+    g_CondorPhase = 0;
+    g_CondorRangeRadius = 0;
+    g_CondorUploadPopups = 0;
+    g_CondorUploadTextId = CONDOR_NO_TEXT;
+    g_CondorCursorHeld = 0;
+    g_CondorEnemiesSent = 0;
+    g_CondorEnemyCount = 0;
+    g_CondorAllyCount = 0;
+    g_CondorPanelTiles = 0;
+    g_CondorFlashTimer = 0;
+    g_CondorEnemyAdvance = 0;
+    g_CondorViewAngle.vx = 0;
+    g_CondorViewAngle.vy = 0;
+    g_CondorViewAngle.vz = 0;
+    g_CondorModelAngle.vx = 0;
+    g_CondorModelAngle.vy = 0;
+    g_CondorModelAngle.vz = 0;
+    g_CondorBgTrans.vx = 0;
+    g_CondorBgTrans.vy = 0;
+    g_CondorBgTrans.vz = 0;
+    g_CondorModelTrans.vx = 0;
+    g_CondorModelTrans.vy = 0;
+    g_CondorModelTrans.vz = 0x100;
+    g_CondorPreviewAngle = 0;
+    g_CondorPreviewTilt = 0;
+    g_CondorIntroStep = 0;
+    g_CondorNotice = 0;
+    g_CondorPadPrev = 0;
+    g_CondorPauseFlag = 0;
+    g_CondorUnusedUnit = -1;
+    g_CondorSelectedTarget = -1;
+    g_CondorCurUnit = -1;
+    g_CondorCursorMoved = 0;
+    g_CondorDebugMode = 0;
+    g_CondorUnusedLight = 0x100;
+    g_CondorSelectionScale = 0x100;
+    g_CondorSelectionAngle = 0;
+    g_CondorDebugTriIdx = 0;
+    g_CondorUnusedFrame = 0;
+    g_CondorRepeatTimer = 10;
+    g_CondorUiState = CONDOR_UI_MAP;
+    g_CondorBannerY = 96;
+    g_CondorSubMode = CONDOR_MODE_INTRO;
+    scale = g_CondorScreenDist / (u16)g_CondorScaleDivisor;
+    g_CondorViewScale.vx = scale;
+    g_CondorViewScale.vy = scale;
+    g_CondorViewScale.vz = scale;
+    g_CondorUnusedStep = 0;
+    g_CondorCanPlace = 0;
+    g_CondorListTop = 0;
+    g_CondorBlueTint = 0;
+    for (i = 0; i < 32; i++) {
+        g_CondorUnitSerials[i] = 1;
+    }
+
+    // Both halves of the screen are cleared once, the map covers them later.
+    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 0, 0x140, 0x1E0);
+    g_CondorBuffers[0].draw.isbg = 1;
+    setRGB0(&g_CondorBuffers[0].draw, 0, 0, 0);
+    PutDrawEnv(&g_CondorBuffers[0].draw);
+    DrawSync(0);
+    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, 0, 0x140, 0x1E0);
+    g_CondorBuffers[1].draw.isbg = 1;
+    setRGB0(&g_CondorBuffers[1].draw, 0, 0, 0);
+    PutDrawEnv(&g_CondorBuffers[1].draw);
+    DrawSync(0);
+    g_CondorBuffers[0].draw.isbg = 0;
+    g_CondorBuffers[1].draw.isbg = 0;
+#if defined(RETAIL_JP) || defined(RETAIL_USA)
+    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 8, 0x140, 0xDC);
+    SetDefDispEnv(&g_CondorBuffers[0].disp, 0, 0xF0, 0x140, 0xF0);
+    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, 0xF8, 0x140, 0xDC);
+    SetDefDispEnv(&g_CondorBuffers[1].disp, 0, 0, 0x140, 0xF0);
+#else
+    SetDefDispEnv(&g_CondorBuffers[0].disp, 0, 0xF0, 0x140, 0xF0);
+    SetDefDispEnv(&g_CondorBuffers[1].disp, 0, 0, 0x140, 0xF0);
+    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 8, 0x140, 0xDC);
+    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, 0xF8, 0x140, 0xDC);
+#endif
+    setRECT(&g_CondorBuffers[0].disp.screen, 0, CONDOR_SCREEN_TOP, 0x100, 0xD8);
+    setRECT(&g_CondorBuffers[1].disp.screen, 0, CONDOR_SCREEN_TOP, 0x100, 0xD8);
+
+    page = GetTPage(0, 0, 0x3C0, 0);
+    clut = GetClut(0x3C0, 0xF0);
+    g_CondorDrawBuf = &g_CondorBuffers[1];
+    CondorInitBufPrims(&g_CondorBuffers[0], page, clut, 0);
+    CondorInitBufPrims(&g_CondorBuffers[1], page, clut, 1);
+    CondorSpawnInitialAllies();
+    CondorInitPanels();
+    CondorInitMarkers();
+    if (g_CondorDrawBuf == &g_CondorBuffers[0]) {
+        g_CondorDrawBuf = &g_CondorBuffers[1];
+        g_CondorBufIdx = 1;
+    } else {
+        g_CondorDrawBuf = &g_CondorBuffers[0];
+        g_CondorBufIdx = 0;
+    }
+    ClearOTagR(g_CondorDrawBuf->ot, 0x1000);
+    SetDispMask(1);
+    if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
+        g_CondorUploadTextId = CONDOR_TEXT_PLACING;
+    } else {
+        g_CondorUploadTextId = CONDOR_TEXT_START;
+    }
+}

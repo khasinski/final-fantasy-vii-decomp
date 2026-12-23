@@ -16,7 +16,7 @@ typedef struct {
 } KnightShard;
 
 extern ModelRenderDesc g_MagicShard;
-extern KnightOrbitWork* g_MagicShardWork;
+extern KnightOrbitWork* g_MagicFlyingShardWork;
 extern SVECTOR g_MagicShardFrom;
 extern SVECTOR g_MagicShardTo;
 extern SVECTOR* g_MagicShardVec;
@@ -34,20 +34,20 @@ void MagicDrawShard(void) {
     s32 ease;
 
     ease = MagicEaseZero(t, 0x1E0);
-    g_MagicShardWork->v.vx = shard->angle.r << 4;
-    g_MagicShardWork->v.vy = shard->angle.g << 4;
-    g_MagicShardWork->v.vz = shard->angle.b << 4;
-    RotMatrixYXZ(&g_MagicShardWork->v, &g_MagicShardWork->mat);
-    g_MagicShardWork->mat.t[0] = shard->pos.vx + ((shard->path.vx * ease) >> 12);
-    g_MagicShardWork->mat.t[1] = shard->pos.vy + ((shard->path.vy * ease) >> 12);
-    g_MagicShardWork->mat.t[2] = shard->pos.vz + ((shard->path.vz * ease) >> 12);
+    g_MagicFlyingShardWork->v.vx = shard->angle.r << 4;
+    g_MagicFlyingShardWork->v.vy = shard->angle.g << 4;
+    g_MagicFlyingShardWork->v.vz = shard->angle.b << 4;
+    RotMatrixYXZ(&g_MagicFlyingShardWork->v, &g_MagicFlyingShardWork->mat);
+    g_MagicFlyingShardWork->mat.t[0] = shard->pos.vx + ((shard->path.vx * ease) >> 12);
+    g_MagicFlyingShardWork->mat.t[1] = shard->pos.vy + ((shard->path.vy * ease) >> 12);
+    g_MagicFlyingShardWork->mat.t[2] = shard->pos.vz + ((shard->path.vz * ease) >> 12);
     ease = MagicEaseZero(t, -0x1E0);
-    g_MagicShardWork->scale.vx = g_MagicShardWork->scale.vy = g_MagicShardWork->scale.vz =
+    g_MagicFlyingShardWork->scale.vx = g_MagicFlyingShardWork->scale.vy = g_MagicFlyingShardWork->scale.vz =
         (shard->size * LERP(0x1000, 0, ease)) >> 12;
-    ScaleMatrix(&g_MagicShardWork->mat, &g_MagicShardWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicShardWork->mat, &g_MagicShardWork->mat);
-    SetRotMatrix(&g_MagicShardWork->mat);
-    SetTransMatrix(&g_MagicShardWork->mat);
+    ScaleMatrix(&g_MagicFlyingShardWork->mat, &g_MagicFlyingShardWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicFlyingShardWork->mat, &g_MagicFlyingShardWork->mat);
+    SetRotMatrix(&g_MagicFlyingShardWork->mat);
+    SetTransMatrix(&g_MagicFlyingShardWork->mat);
     g_BattlePrim = BattleModelAddPrims(&g_MagicShard, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++shard->frame >= 30) {
@@ -219,7 +219,7 @@ s32 MagicUpdateKnight9(void) {
         } else {
             knight->tilt.vz = 0;
         }
-        MagicStepKnightModel(knight);
+        MagicStepKnightSkeleton(knight);
         effect->frame++;
     }
 }

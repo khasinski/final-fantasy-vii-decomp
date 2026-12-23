@@ -2,10 +2,10 @@
 #include "props.h"
 #include "snow.h"
 
-extern u16 g_SnowWalkFrames[];
+u16 g_SnowWalkFrames[6] = {0x106, 0x107, 0x108, 0x106, 0x109, 0x10A};
 
 void SnowPropHitSpinFly(SnowProp* prop);
-void SnowPropHitAlt(SnowProp* prop);
+void SnowPropWalkerFade(SnowProp* prop);
 void SnowPropWalkTurnDir(SnowProp* prop);
 void SnowPropWalkPatrol(SnowProp* prop);
 void SnowPropWalkTurnHop(SnowProp* prop);
@@ -19,7 +19,7 @@ static inline void SnowCheckWalkerHit(SnowProp* prop) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropHitSpinFly;
         } else {
-            prop->init.update = SnowPropHitAlt;
+            prop->init.update = SnowPropWalkerFade;
         }
     }
 }
@@ -72,7 +72,7 @@ void SnowPropHitSpinFly(SnowProp* prop) {
     }
 }
 
-void SnowPropHitAlt(SnowProp* prop) {
+void SnowPropWalkerFade(SnowProp* prop) {
     if (prop->timer++ > 60 && prop->fade++ > 30) {
         prop->active = 0;
     }
@@ -125,7 +125,7 @@ void SnowPropHopWait(SnowProp* prop) {
     if (prop->init.param[3] > 0) {
         prop->init.subModel = 0x106;
         if (prop->hitFlags & 1) {
-            prop->init.update = SnowPropHitAlt;
+            prop->init.update = SnowPropWalkerFade;
             return;
         }
     } else if (prop->init.param[3] < 0) {

@@ -11,6 +11,35 @@ typedef union {
     u8 bytes[2];
 } SnowScriptState;
 
+// States of the rider. The scripts enter those which the code does not.
+enum {
+    SNOW_STATE_STAND,
+    SNOW_STATE_IDLE,
+    SNOW_STATE_PUSH,
+    SNOW_STATE_JUMP,
+    SNOW_STATE_JUMP_RIGHT,
+    SNOW_STATE_JUMP_LEFT,
+    SNOW_STATE_TRICK,
+    SNOW_STATE_LANDED,
+    SNOW_STATE_TUMBLE_LEFT,
+    SNOW_STATE_TUMBLE_RIGHT,
+    SNOW_STATE_CRASH,
+    SNOW_STATE_FALL, // over the edge of the course
+    SNOW_STATE_CRASH_BACK,
+    SNOW_STATE_DOWN, // after the crash
+    SNOW_STATE_CRASH_FAST,
+    SNOW_STATE_DOWN_FAST,
+    SNOW_STATE_READY,
+    SNOW_STATE_TURN_LEFT,
+    SNOW_STATE_TURN_RIGHT,
+    SNOW_STATE_CROUCH = 22,
+    SNOW_STATE_SPIN_LEFT,
+    SNOW_STATE_SPIN_RIGHT,
+    SNOW_STATE_COUNT = 32
+};
+
+enum { SNOW_RIDER_CLOUD, SNOW_RIDER_TIFA, SNOW_RIDER_CID, SNOW_RIDER_COUNT };
+
 #define SNOW_RIDER_STOPPED 1
 #define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
 
@@ -67,6 +96,35 @@ typedef struct {
     /* 0x1C */ SnowPoint* points;
 } SnowCourse;
 
+// Flags of a segment.
+#define SNOW_SEGMENT_SLIPPERY 1
+#define SNOW_SEGMENT_FOG 2
+#define SNOW_SEGMENT_QUIET 4 // the music fades away
+#define SNOW_SEGMENT_STEEP 8 // the camera looks down
+#define SNOW_SEGMENT_NO_SPRAY 0x10
+#define SNOW_SEGMENT_KEEPS_GROUND 0x20 // the board follows the ground instead of leaving it
+#define SNOW_SEGMENT_GOAL 0x80
+
+#define SNOW_PAD_L1 4
+#define SNOW_PAD_R1 8
+#define SNOW_PAD_CIRCLE 0x20
+#define SNOW_PAD_CROSS 0x40
+#define SNOW_PAD_SQUARE 0x80
+#define SNOW_PAD_START 0x800
+#define SNOW_PAD_UP 0x1000
+#define SNOW_PAD_RIGHT 0x2000
+#define SNOW_PAD_DOWN 0x4000
+#define SNOW_PAD_LEFT 0x8000
+
+#define SNOW_SCRATCH ((void*)0x1F800000)
+
+// Where the music is loaded.
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_BGM_BASE 0x801F8000
+#else
+#define SNOW_BGM_BASE 0x801FC000
+#endif
+
 typedef u8 SnowCommand[4];
 
 // JP embeds both pose tables. Later SNOBO2 loads the layout with the script.
@@ -93,6 +151,11 @@ typedef struct {
 extern SnowScriptData* g_SnowScriptData;
 #endif
 
+typedef struct {
+    /* 0x00 */ s32 timer;
+    /* 0x04 */ s32 level;
+} SnowFade;
+
 typedef s32 (*SnowCurve)(s32 progress);
 
 extern s32 g_SnowPose[];
@@ -116,6 +179,10 @@ extern u8 g_SnowTriggerPending[4];
 extern s16 g_SnowCourseId; // the piece of course the rider is on
 extern s16 g_SnowCurSec;   // the segment, counted through all the courses
 extern s16 g_SnowCourseFirstSec[];
+extern s16 g_SnowPolyIdx; // of the tile below the rider
+extern s16 g_SnowTimeTrial; // a trial against the time
+extern u8 g_SnowTimerRunning;
+extern SnowFade g_SnowFade;
 extern VECTOR g_SnowSavedPosition; // before the last step
 extern s16 g_SnowRunActive;        // the clock and the props move
 extern s16 g_SnowPaused;
@@ -133,8 +200,11 @@ extern u8* g_SnowPrim; // the next free place for primitives
 
 // Setup and frames.
 extern s32 g_SnowFrameIdx;
+extern u16 g_SnowFrameCounter;
 extern u32 g_SnowSavedSp;
+extern void (*g_SnowMainFunc)(void);
 u32 SetSp(u32 sp);
+void SnowInitHud(void);
 void SnowLoadModels(void);
 void SnowReadPad(void);
 void SnowStartRun(s32 courseId, s32 segment, s32 state);
@@ -144,7 +214,7 @@ void SnowStateTitle(void);
 extern s16 g_SnowBalloonCount;
 extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
 extern s16 g_SnowGhostStyle; // the ghost to race, or whether to show one at all
-extern s16 g_SnowScoreFlagA;
+extern s16 g_SnowRunScored;
 extern s16 g_SnowScoreFlagB;
 extern u8 g_SnowGoalReady;
 extern u8 g_SnowRunning; // cleared to leave the minigame
@@ -160,7 +230,7 @@ void SnowUpdateLeave(void);
 extern SVECTOR g_SnowLocal; // the rider on the current tile
 extern SVECTOR g_SnowRiderView;
 extern s16 g_SnowLoopDepth;
-extern s16 g_SnowRiderKind;
+extern s16 g_SnowRiderKind; // SNOW_RIDER_*
 extern s16 g_SnowScriptIndex;
 extern s16 g_SnowSpecialFlag;
 extern u8 g_SnowSurfaceType;
@@ -176,7 +246,7 @@ void SnowUpdateJump(SnowRider* rider);
 // The camera and the course.
 extern MATRIX g_SnowSegmentMatrix;
 extern s16 g_SnowCourseGoalSec[];
-extern s16 g_SnowCourseIdx; // from 1
+extern s16 g_SnowCourseIdx; // from 1, 0 before the choice
 extern s16 g_SnowCurveAngle;
 extern u8 g_SnowBranchSet;
 extern u8 g_SnowShortcutOpen206;

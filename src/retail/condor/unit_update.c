@@ -190,6 +190,41 @@ void CondorUpdateUnitAction(CondorUnit* unit, s32 index) {
     }
 }
 
+// A unit that has met another one gives and takes blows until they are apart again.
+void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index) {
+    s32 other; // the number of the other one, and then the result of the blow
+
+    if (CondorOverlapAt(unit, unit->owner) != -1) {
+        if (unit->duelStep == CONDOR_DUEL_NONE) {
+            other = g_CondorUnits[index].owner;
+            if (g_CondorUnits[other].duelStep == CONDOR_DUEL_NONE) {
+                unit->duelStep = CONDOR_DUEL_START;
+            }
+        } else if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
+            other = g_CondorUnits[index].owner;
+            other = CondorDuel(index, other);
+            if (other == 1) {
+                unit->duelStep = CONDOR_DUEL_NONE;
+                unit->damage = 120;
+            }
+        }
+    } else {
+        unit->flags = CONDOR_UNIT_USED;
+        unit->owner = 0xFF;
+        unit->duelStep = CONDOR_DUEL_NONE;
+        unit->damage = 0;
+        unit->unused2F = 0;
+        if (unit->type < CONDOR_ENEMY) {
+            unit->dir = 0;
+        } else {
+            if (unit->pathPos & 0xFF) {
+                unit->pathPos--;
+            }
+            CondorAdvancePath(unit);
+        }
+    }
+}
+
 // A frame of the movement. The unit also gets lighter and darker again in some of them.
 void CondorStepUnitAnim(CondorUnit* unit) {
     u16 light;

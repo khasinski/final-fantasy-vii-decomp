@@ -2,34 +2,20 @@
 #include <game.h>
 #include <akao.h>
 #include "run_time.h"
-#include "tile.h"
+#include "camera.h"
 #include "yaw.h"
 #ifdef SNOW_SECOND_COURSE
 #include "../snobo2/ghost.h"
 #endif
 
-typedef struct {
-    s16 values[8];
-} SnowCamPreset;
-
-extern s16 g_SnowPolyIdx;
-extern SnowCamPreset g_SnowCamPreset;
-extern SnowCamPreset g_SnowDefaultCamPreset;
-extern SVECTOR g_SnowCamRig;
 
 #ifdef SNOW_SECOND_COURSE
 extern SnowTime g_SnowPreviousRunTime;
-extern s16 g_SnowTimeTrial;
 extern s16 g_SnowSpeedDigits;
 extern s16 g_SnowBalloonScore;
-extern s16 g_SnowSegYaw;
 extern u8 g_SnowGhostEnabled;
-extern s32 g_SnowFade;
 extern u8 g_SnowBestScores[3];
 #else
-#define SNOW_BGM_BASE 0x801FC000
-
-extern u8 g_SnowTimerRunning;
 extern s16 g_SnowSpeedDisplay;
 #endif
 
@@ -38,7 +24,6 @@ void SnowClearSlots(void);
 void SnowResetEvents(void);
 void SnowClearEffects(void);
 #ifdef SNOW_SECOND_COURSE
-void SnowInitHud(void);
 #else
 #endif
 
@@ -70,7 +55,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowCloudTimer = 0;
     g_SnowCrashCount = 0;
     g_SnowBalloonCount = 0;
-    g_SnowScoreFlagA = 0;
+    g_SnowRunScored = 0;
     g_SnowScoreFlagB = 0;
     g_SnowReverbFlag = 0;
     g_SnowGoalReady = 0;
@@ -80,9 +65,9 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowSegment = segment;
     tile = &g_SnowTiles[course->tiles[segment]];
     g_SnowCamPreset = g_SnowDefaultCamPreset;
-    g_SnowCamRig.vx = 0;
-    g_SnowCamRig.vy = 0x800;
-    g_SnowCamRig.vz = 0;
+    g_SnowCamRig.rot.vx = 0;
+    g_SnowCamRig.rot.vy = 0x800;
+    g_SnowCamRig.rot.vz = 0;
     heading = g_SnowCourse->headings[segment];
     SnowYawMatrix(heading, &mat);
     local.vx = (tile->verts[0].pad + tile->verts[2].pad) >> 1;
@@ -130,7 +115,7 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowTrackYaw = 0;
     g_SnowSegYaw = 0;
     g_SnowGhostEnabled = 0;
-    g_SnowFade = 0;
+    g_SnowFade.timer = 0;
     g_SnowShortcutOpen206 = g_SnowBestScores[0] < 70;
     g_SnowShortcutOpen421 = g_SnowBestScores[1] < 70;
 #else

@@ -1,6 +1,9 @@
 //! PSYQ=3.3
 #include "combat.h"
 #include "angle.h"
+#include "anim_step.h"
+#include "line.h"
+#include "spawn.h"
 
 // Things that are thrown or set: stones, shells, arrows, bombs and the marks of blows.
 
@@ -197,4 +200,90 @@ void CondorStartProjectile(CondorUnit* owner, CondorUnit* unit) {
         unit->frame = CONDOR_FRAME_STONE;
         break;
     }
+}
+
+// Throws or sets something of a kind; 0 and 1 are the two stones that a tristoner throws beside the
+// first one. The result is the number of its unit, -1 when there is no place for one.
+s16 CondorSpawnProjectile(CondorUnit* owner, s16 type) {
+    u16 slot;
+    CondorPoint point;
+    CondorUnit* unit;
+    s16 dist;
+    s16 fall;
+    s16 i;
+
+    slot = CondorFindFreeProjectile();
+    if (slot != 0xFFFF) {
+        if (type < 2) {
+            i = CONDOR_MISSILE;
+        } else {
+            i = type;
+        }
+        g_CondorSpawnBuf->type = i;
+        g_CondorSpawnBuf->time = g_CondorSpawnBuf->path = 0;
+        g_CondorSpawnBuf->x = g_CondorSpawnBuf->y = 0;
+        point.x = g_CondorSpawnBuf->x;
+        point.y = g_CondorSpawnBuf->y;
+        unit = &g_CondorUnits[slot];
+        CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
+        unit->pos.vx = owner->pos.vx;
+        unit->pos.vy = owner->pos.vy;
+        unit->pos.vz = owner->pos.vz;
+        unit->view.vx = owner->view.vx;
+        unit->view.vy = owner->view.vy;
+        unit->view.vz = owner->view.vz;
+        unit->dir = owner->dir;
+        unit->pos.vz -= 20;
+        unit->view.vz -= 20;
+        unit->attack = owner->attack;
+        unit->stepTimer = 1;
+        unit->stepReload = 1;
+        unit->unitClass = owner->type;
+        if (type < 25) {
+            if (type < 2) {
+                unit->frame = type;
+                unit->hp = owner->hp;
+                unit->unitClass = owner->unitClass;
+            } else {
+                unit->hp = owner->range;
+            }
+            CondorStartProjectile(owner, unit);
+            CondorReadAnimStep(unit, (u8*)CONDOR_DATA);
+        }
+        unit->maxHp = unit->hp;
+        switch (unit->frame) {
+        case CONDOR_FRAME_SHELL:
+        case CONDOR_FRAME_FIRE_SHELL:
+            CondorTurnStep(unit->dir, owner->range);
+            break;
+        default:
+            CondorTurnStep(unit->dir, 100);
+            break;
+        }
+        unit->targetX = unit->pos.vx + g_CondorLineStepX;
+        unit->targetY = unit->pos.vy + g_CondorLineStepY;
+        CondorStartLine(unit->pos.vx, unit->pos.vy, unit->targetX, unit->targetY);
+        unit->vel.vx = g_CondorLineStepX;
+        unit->vel.vy = g_CondorLineStepY;
+        switch (unit->frame) {
+        case CONDOR_FRAME_SHELL:
+        case CONDOR_FRAME_FIRE_SHELL:
+            if (unit->vel.vx == 0x100) {
+                dist = unit->pos.vx - unit->targetX;
+            } else {
+                dist = unit->pos.vy - unit->targetY;
+            }
+            if (dist < 0) {
+                dist = -dist;
+            }
+            fall = 0;
+            for (i = 0; i < dist / 2; i++) {
+                fall += 20;
+            }
+            unit->fallSpeed = dist * 2 - fall;
+            break;
+        }
+        return slot;
+    }
+    return -1;
 }

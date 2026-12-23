@@ -1,22 +1,28 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections.h"
-
-#include <libgte.h>
+#include "../snobo/tmd.h"
 
 extern SnowPropInit g_SnowSparkleInit;
-extern SnowPropInit g_SnowLeftSignInit;
-extern SnowPropInit g_SnowRightSignInit;
-extern SnowPropInit g_SnowModelInit;
-extern SnowPropInit g_SnowPillarInit;
-extern SnowPropInit g_SnowRockInit;
 
-void SnowPropFallen(SnowProp* prop);
 void SnowDrawBonusRing(s32 frame);
 void SnowDrawBonusStars(s32 frame);
 void SnowBonusRing(SnowProp* prop);
 void SnowBonusStars(SnowProp* prop);
 void SnowLeftSignFall(SnowProp* prop);
 void SnowRightSignFall(SnowProp* prop);
+void SnowLeftSign(SnowProp* prop);
+void SnowRightSign(SnowProp* prop);
+void SnowPropHitSfx(SnowProp* prop);
+
+SnowPropInit g_SnowLeftSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
+                                            SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowLeftSign);
+SnowPropInit g_SnowRightSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
+                                             SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowRightSign);
+SnowPropInit g_SnowModelInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
+SnowPropInit g_SnowPillarInit = SNOW_PROP(0xF0, 0, 0, SNOW_DRAW_G3, 0x80, 0x170, 0x140,
+                                          SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropHitSfx);
+SnowPropInit g_SnowRockInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0x200, 0x1E0,
+                                        SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropHitSfx);
 
 void SnowSpawnBonusRing(s16 section) {
     g_SnowSparkleInit.update = SnowBonusRing;
