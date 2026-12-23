@@ -560,8 +560,8 @@ void ChocoboStartProp(s16 prop);
 // Display of the race.
 extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
 extern SPRT g_ChocoboMountSprites[NUM_CHOCOBO];
-extern s32 g_ChocoboMoodFrames[5];
-extern s32 g_ChocoboFinishFrames[7];
+extern s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS];
+extern s32 g_ChocoboFinishFrames[NUM_CHOCOBO];
 extern SPRT g_ChocoboSkipSprites[2];
 extern POLY_FT4 g_ChocoboManualSign;
 extern POLY_FT4 g_ChocoboAutoSign;
