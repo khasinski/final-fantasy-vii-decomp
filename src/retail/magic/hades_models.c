@@ -1,7 +1,5 @@
 #include "hades.h"
 
-#define SCRATCHPAD ((HadesDrawCtx*)0x1F800000)
-
 typedef struct {
     s16 state;
     s16 frame;

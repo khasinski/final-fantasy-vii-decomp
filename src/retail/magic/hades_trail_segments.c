@@ -4,7 +4,7 @@
 // The quads between two neighbouring points of a trail. All of them fade towards the far colour with
 // the distance from the oldest point.
 #define FADE_ALONG(level, color, far, out)                                                                               \
-    SetFarColor(far.r, far.g, far.b);                                                                                  \
+    SetFarColor(((CVECTOR*)&far)->r, ((CVECTOR*)&far)->g, ((CVECTOR*)&far)->b);                                        \
     DpqColor((CVECTOR*)&color, level, (CVECTOR*)&out)
 
 #define SET_SEGMENT(prim, xyA, xyB, lastA, lastB, colorA, colorB, lastColorA, lastColorB)                              \

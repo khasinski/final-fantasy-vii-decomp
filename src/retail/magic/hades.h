@@ -26,11 +26,11 @@ typedef struct {
     u8 pad74[0x14];
     s32 lastSxy[3];
     u8 pad94[0x14];
-    CVECTOR farColor;
+    s32 farColor;
     s32 color;
     s32 shaded;
     s32 lastShaded;
-    CVECTOR farColor2;
+    s32 farColor2;
     s32 color2;
     s32 shaded2;
     s32 lastShaded2;
@@ -41,6 +41,8 @@ typedef struct {
     VECTOR ray1;
     HadesUv uv[4];
 } HadesDrawCtx;
+
+#define SCRATCHPAD ((HadesDrawCtx*)0x1F800000)
 
 // The latest points of something that moves, oldest at the tail.
 typedef struct {
@@ -61,6 +63,7 @@ extern SVECTOR g_MagicCircleVerts[];
 extern s32 g_MagicCircleSxy[];
 extern s32 g_MagicLastCircleSxy[];
 extern HadesRingBuf g_MagicRingBufs[32];
+extern SVECTOR g_MagicTrailPoints[32][64];
 extern MATRIX g_MagicFogMat;
 extern MATRIX g_MagicStageMat;
 extern MATRIX g_MagicWorldMat;
