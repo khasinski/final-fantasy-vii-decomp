@@ -1,5 +1,9 @@
 #include "chocobo_retail.h"
 
+// No code of any release reads this word, so the type is a guess. It stands behind g_ChocoboPlayerColors and could be a
+// sixth colour of that table.
+s32 g_ChocoboUnusedWord = 0;
+
 // Texture columns of 32 pixels for g_ChocoboPlaceSprites: by the animation of a running racer...
 #ifdef CHOCOBO_TRANSLATED
 s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS] = {0, 2, 3, 0, 0, 1};

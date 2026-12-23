@@ -13,6 +13,7 @@ extern ModelRenderDesc g_MagicBeam;
 MagicSpark* MagicNewSpark(void);
 void MagicDrawSparks(MagicBeamEffect* effect);
 
+// The sparks around the beam: new ones appear while it is there, all of them circle it.
 void MagicUpdateSparks(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicSpark* spark;
@@ -24,7 +25,7 @@ void MagicUpdateSparks(void) {
         return;
     }
     effect->growth += BEAM_GROWTH;
-    if (effect->frame > 0 && effect->frame < 25) {
+    if (effect->frame > 0 && effect->frame < SPARK_SPAWN_FRAMES) {
         for (i = 0; i < 4; i++) {
             spark = MagicNewSpark();
             if (spark != NULL) {
@@ -37,12 +38,12 @@ void MagicUpdateSparks(void) {
         if (g_MagicSparks[i].active != 0) {
             count++;
             g_MagicSparks[i].angle -= 0x80;
-            if (++g_MagicSparks[i].frame == 25) {
+            if (++g_MagicSparks[i].frame == SPARK_FRAMES) {
                 g_MagicSparks[i].active = 0;
             }
         }
     }
-    if (++effect->frame > 25 && count == 0) {
+    if (++effect->frame > SPARK_SPAWN_FRAMES && count == 0) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -68,13 +69,13 @@ void MagicDrawBeam(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->growth += BEAM_GROWTH;
-        if (effect->frame < 8) {
+        if (effect->frame < BEAM_FADE_FRAMES) {
             g_MagicBeamLevel++;
         }
-        if (effect->frame >= 38) {
+        if (effect->frame >= BEAM_OUT_FRAME) {
             g_MagicBeamLevel--;
         }
-        if (++effect->frame == 45) {
+        if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

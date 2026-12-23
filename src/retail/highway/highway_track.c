@@ -487,7 +487,7 @@ void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot) {
 void HighwayTrackSpawnProps(void) {
     VECTOR pos;
     SVECTOR rot;
-    SVECTOR zeroRot; // Set and never read.
+    SVECTOR zeroRot; // Never read, but the code fills it.
     u8 modelId;
     s16 offset;
     s16 height;

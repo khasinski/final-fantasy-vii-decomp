@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
@@ -15,9 +16,9 @@ void* MagicInitBurstFaces(MagicIceWork* work, u8* vertices, s32* list) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        a = (SVECTOR*)(vertices + face->vertices[0]);
-        b = (SVECTOR*)(vertices + face->vertices[1]);
-        c = (SVECTOR*)(vertices + face->vertices[2]);
+        a = MODEL_VERTEX(vertices, face->vertices[0]);
+        b = MODEL_VERTEX(vertices, face->vertices[1]);
+        c = MODEL_VERTEX(vertices, face->vertices[2]);
         work->edges[0].vx = b->vx - c->vx;
         work->edges[0].vy = b->vy - c->vy;
         work->edges[0].vz = b->vz - c->vz;
@@ -50,7 +51,7 @@ void* MagicInitBurstFaces(MagicIceWork* work, u8* vertices, s32* list) {
 
 void MagicInitBurst(MagicIceWork* work) {
     s32* model = work->model;
-    u8* vertices = (u8*)(model + 1);
+    u8* vertices = MODEL_POOL(model);
     s32* list = (s32*)(vertices + *model);
 
     work->shard = 0;
@@ -80,9 +81,9 @@ void* MagicAddBurstFaces(MagicIceWork* work, u8* vertices, s32* list, s32 frame)
     face = (MagicIceFace*)(list + 1);
     prim = work->prim;
     for (i = 0; i < count; i++, shard++, face++) {
-        work->vertices[0] = *(SVECTOR*)(vertices + face->vertices[0]);
-        work->vertices[1] = *(SVECTOR*)(vertices + face->vertices[1]);
-        work->vertices[2] = *(SVECTOR*)(vertices + face->vertices[2]);
+        work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
+        work->vertices[1] = *MODEL_VERTEX(vertices, face->vertices[1]);
+        work->vertices[2] = *MODEL_VERTEX(vertices, face->vertices[2]);
         x = g_MagicShards[shard].burst.offset[0];
         y = g_MagicShards[shard].burst.offset[1];
         z = g_MagicShards[shard].burst.offset[2];
@@ -128,7 +129,7 @@ void* MagicAddBurstFaces(MagicIceWork* work, u8* vertices, s32* list, s32 frame)
 
 void* MagicAddBurst(MagicIceWork* work, s32 frame) {
     s32* model = work->model;
-    u8* vertices = (u8*)(model + 1);
+    u8* vertices = MODEL_POOL(model);
     s32* list = (s32*)(vertices + *model);
 
     work->tpage = *list & 0xFFFF0000;

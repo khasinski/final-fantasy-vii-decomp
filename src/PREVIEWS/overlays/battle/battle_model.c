@@ -28,6 +28,9 @@ BattleUnitClut g_BattleUnitCluts[10];
 s16 g_BattleCurrentTargetMask;
 u16 g_BattleTintedCluts[10][3][16];
 u8 g_BattleEffectModelNotSummon;
+#ifdef RETAIL
+u8 g_BattleSavedSpecialFlags[10]; // specialFlags before the summon
+#endif
 
 void BattleStoreUnitClut(u_long* pTim, s32 unit) {
     TIM_IMAGE tim;
@@ -104,9 +107,17 @@ static void BattleFadeOutUntargetedEnemies(void) {
     s32 j;
 
     for (i = START_ENEMY; i < LEN(g_BattleModels); i++) {
+#ifdef RETAIL
+        g_BattleSavedSpecialFlags[i] = g_BattleModels[i].specialFlags;
+#endif
         g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_OUT;
     }
     for (i = START_ENEMY; i < LEN(g_BattleModels); i++) {
+#ifdef RETAIL
+        if (g_BattleSavedSpecialFlags[i] & BATTLE_MODEL_HIDDEN) {
+            g_BattleModels[i].animControlFlags &= ~ANIM_CTRL_FADE_OUT;
+        }
+#endif
         if ((g_BattleCurrentTargetMask >> i) & 1) {
             for (j = START_ENEMY; j < LEN(g_BattleModels); j++) {
                 if (g_BattleHomePositions[i].vx == g_BattleHomePositions[j].vx &&
@@ -123,7 +134,11 @@ static void BattleFadeInUntargetedEnemies(void) {
     s32 j;
 
     for (i = START_ENEMY; i < LEN(g_BattleModels); i++) {
+#ifdef RETAIL
+        if (!((g_BattleCurrentTargetMask >> i) & 1) && !(g_BattleSavedSpecialFlags[i] & BATTLE_MODEL_HIDDEN)) {
+#else
         if (!((g_BattleCurrentTargetMask >> i) & 1)) {
+#endif
             g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_IN;
             g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_HIDDEN;
         }
@@ -314,7 +329,13 @@ static void BattleFadeInAfterSummon(void) {
         if (g_BattleEffectCount == 0) {
             for (i = 0; i < NUM_PARTY; i++) {
                 g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_IN;
+#ifdef RETAIL
+                if (Savemap.partyID[i] != 0xFF) {
+                    g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_INACTIVE;
+                }
+#else
                 g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_INACTIVE;
+#endif
             }
             if (g_BattleSetupType == SETUP_PINCER) {
                 BattleFadeInUntargetedEnemies();
@@ -390,21 +411,49 @@ static void BattleUpdateEffectModelAnim(void) {
     }
 }
 
+#ifdef RETAIL_JP
+typedef struct {
+    s32 offsets[8];
+    u16 pad0;
+    u16 shadowScaleX;
+    u16 shadowScaleZ;
+} EffectModelParts;
+
+#endif
 static void BattleLoadEffectModel(void) {
     EffectModelHeader* header = &g_BattleEffectModel->header;
+#ifdef RETAIL_JP
+    EffectModelParts* parts;
+#else
     s32* offsets;
+#endif
     s32 i;
 
     if (g_BattleEffectOnlyAction == 0) {
         header->offsets[1] += (s32)g_BattleEffectModel;
+#ifdef RETAIL_JP
+        parts = (EffectModelParts*)header->offsets[1];
+#else
         offsets = (s32*)header->offsets[1];
+#endif
         for (i = 0; i < 8; i++) {
+#ifdef RETAIL_JP
+            parts->offsets[i] += header->offsets[1];
+#else
             *offsets++ += header->offsets[1];
+#endif
         }
         BattleUnitInitBonesAndMatrixes(EFFECT_MODEL_SLOT,
                                        g_BattleEffectModel->bytes + header->offsets[EFFECT_MODEL_SKELETON], 0);
+#ifdef RETAIL_JP
+        // offsets[1] is an address by now, so this reads the wrong place; later releases store 0
+        parts = (EffectModelParts*)(g_BattleEffectModel->bytes + header->offsets[1]);
+        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleX = parts->shadowScaleX;
+        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleZ = parts->shadowScaleZ;
+#else
         g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleX = 0;
         g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleZ = 0;
+#endif
         g_BattleModels[EFFECT_MODEL_SLOT].deathType = 0;
         g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
         g_BattleActorStates[EFFECT_MODEL_SLOT].animSpeed = ANIM_SPEED_NORMAL;

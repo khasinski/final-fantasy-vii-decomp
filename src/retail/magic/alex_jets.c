@@ -80,7 +80,7 @@ void MagicUpdateDampedSubSmoke(AlexSubSlot* slot) {
 }
 
 // Blows smoke out of the mouth in jets that keep their direction for a few frames.
-// Declared with a result that it never sets.
+// Declared with a result that it never sets; as a void function it does not match.
 s32 MagicSpawnMouthSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexSubSlot* smoke;

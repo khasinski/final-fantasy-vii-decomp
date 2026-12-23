@@ -16,7 +16,7 @@ void MagicDrawIce(void) {
     MATRIX view;
     MATRIX spin;
     MagicFreezeEffect* effect = CURRENT_EFFECT;
-    MagicShardFace* faces;
+    MagicShardPtr faces;
     s32 shard;
     s16 i;
 
@@ -46,13 +46,14 @@ void MagicDrawIce(void) {
                     g_MagicShardFalls[shard] = 1;
                 }
             }
-            faces = (MagicShardFace*)((s32*)g_MagicIceVertices + 1);
-            faces = (MagicShardFace*)((u8*)faces + g_MagicIceSize);
+            faces.bytes = (u8*)g_MagicIceVertices;
+            faces.count++;
+            faces.bytes += g_MagicIceSize;
             for (i = 0; i < SHARD_COUNT; i++) {
                 if (g_MagicShardFalls[i] == 1) {
                     g_MagicShardOffsets[i].vy += 20;
-                    if (faces[i].grey != 0) {
-                        faces[i].grey -= 0x10;
+                    if (faces.face[i].grey != 0) {
+                        faces.face[i].grey -= 0x10;
                     }
                 }
             }

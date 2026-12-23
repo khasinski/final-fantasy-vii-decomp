@@ -62,6 +62,20 @@ enum ChocoboLba {
 #endif
 };
 
+// The sizes of the resources in memory. On the first Japanese disc they are also the sectors that each one takes there;
+// later builds still pass them, although the compressed resources are shorter. COURSE_A_MODELS_SIZE and
+// COURSE_B_MODELS_SIZE are in the header, because the packets follow the models.
+enum ChocoboLoadSize {
+    COURSE_TEXTURE_SIZE = 256 * 256 * sizeof(u16), // g_ChocoboTextureRect
+    BET_BACKGROUND_SIZE = 384 * 256 * sizeof(u16), // g_ChocoboBackgroundRect
+    COURSE_A_SIZE = 0x7D000,
+    COURSE_B_SIZE = 0x6A000,
+    MUSIC_RACE_SIZE = 0x1000,
+    MUSIC_BET_SIZE = 0x1000,
+    MUSIC_WON_SIZE = 0x800,
+    MUSIC_LOST_SIZE = 0x800
+};
+
 // Loads the textures and models of the course and the background of the bet screens, then the course itself.
 void ChocoboLoadTrackData(s32 course, s32 raceClass) {
     s32 unused; // Only the stack frame of the builds without optimization shows it.
@@ -72,9 +86,9 @@ void ChocoboLoadTrackData(s32 course, s32 raceClass) {
     backgroundRect = g_ChocoboBackgroundRect;
 
     if (course != 0) {
-        LoadRaceFile(LBA_COURSE_B_TEXTURE, 0x20000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_B_TEXTURE, COURSE_TEXTURE_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
     } else {
-        LoadRaceFile(LBA_COURSE_A_TEXTURE, 0x20000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_A_TEXTURE, COURSE_TEXTURE_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
     }
 
     while (SystemCdromReadChain()) {
@@ -94,16 +108,16 @@ void ChocoboLoadTrackData(s32 course, s32 raceClass) {
 
     switch (raceClass) {
     case CHOCOBO_CLASS_C:
-        LoadRaceFile(LBA_CLASS_C, 0x30000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_CLASS_C, BET_BACKGROUND_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
         break;
     case CHOCOBO_CLASS_B:
-        LoadRaceFile(LBA_CLASS_B, 0x30000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_CLASS_B, BET_BACKGROUND_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
         break;
     case CHOCOBO_CLASS_A:
-        LoadRaceFile(LBA_CLASS_A, 0x30000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_CLASS_A, BET_BACKGROUND_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
         break;
     case CHOCOBO_CLASS_S:
-        LoadRaceFile(LBA_CLASS_S, 0x30000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_CLASS_S, BET_BACKGROUND_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
         break;
     }
 
@@ -114,9 +128,9 @@ void ChocoboLoadTrackData(s32 course, s32 raceClass) {
     DrawSync(0);
 
     if (course) {
-        LoadRaceFile(LBA_COURSE_B, 0x6A000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_B, COURSE_B_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
     } else {
-        LoadRaceFile(LBA_COURSE_A, 0x7D000, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_A, COURSE_A_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
     }
 
     while (SystemCdromReadChain()) {
@@ -124,16 +138,16 @@ void ChocoboLoadTrackData(s32 course, s32 raceClass) {
 }
 
 void ChocoboLoadMusic(void) {
-    LoadRaceFile(LBA_MUSIC_RACE, 0x1000, (u_long*)CHOCOBO_MUSIC_RACE, NULL);
+    LoadRaceFile(LBA_MUSIC_RACE, MUSIC_RACE_SIZE, (u_long*)CHOCOBO_MUSIC_RACE, NULL);
     while (SystemCdromReadChain()) {
     }
-    LoadRaceFile(LBA_MUSIC_BET, 0x1000, (u_long*)CHOCOBO_MUSIC_BET, NULL);
+    LoadRaceFile(LBA_MUSIC_BET, MUSIC_BET_SIZE, (u_long*)CHOCOBO_MUSIC_BET, NULL);
     while (SystemCdromReadChain()) {
     }
-    LoadRaceFile(LBA_MUSIC_WON, 0x800, (u_long*)CHOCOBO_MUSIC_WON, NULL);
+    LoadRaceFile(LBA_MUSIC_WON, MUSIC_WON_SIZE, (u_long*)CHOCOBO_MUSIC_WON, NULL);
     while (SystemCdromReadChain()) {
     }
-    LoadRaceFile(LBA_MUSIC_LOST, 0x800, (u_long*)CHOCOBO_MUSIC_LOST, NULL);
+    LoadRaceFile(LBA_MUSIC_LOST, MUSIC_LOST_SIZE, (u_long*)CHOCOBO_MUSIC_LOST, NULL);
     while (SystemCdromReadChain()) {
     }
 }

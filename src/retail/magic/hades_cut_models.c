@@ -4,12 +4,12 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-// Two renderers for models of textured faces that show only a value of the model.
+// Two renderers for models of textured faces that show only a part of the model.
 #define CUT_VERTEX(n, offset) ctx->v[n] = *MODEL_VERTEX(pool, offset)
 #define CUT_UV(n, word) PRIM_HALF(ctx->uv[n]) = (word)
 
-#define FT3_UV0(face) (((u16*)&(face)->uv0)[0])
-#define FT3_CLUT(face) (((u16*)&(face)->uv0)[1])
+// The upper half of uv0: `uv0 >> 16` gives other code.
+#define FACE_CLUT(face) (((u16*)&(face)->uv0)[1])
 
 // Sends the prim of a face whose first three corners are in the GTE.
 #define CUT_ADD_FT3(prim)                                                                                              \
@@ -59,8 +59,8 @@ static void* AddTrianglesAbove(HadesDrawCtx* ctx, u8* pool, u16* list, s32 floor
             gte_rtpt();
             PRIM_WORD(prim->r0) = (face->grey << 16) | (face->grey << 8) | face->grey;
             prim->tpage = ctx->tpage;
-            prim->clut = FT3_CLUT(face);
-            PRIM_HALF(prim->u0) = FT3_UV0(face);
+            prim->clut = FACE_CLUT(face);
+            PRIM_HALF(prim->u0) = face->uv0;
             PRIM_HALF(prim->u1) = face->uv1;
             PRIM_HALF(prim->u2) = face->uv2;
             setPolyFT3(prim);
@@ -96,7 +96,7 @@ static void* AddQuadsAbove(HadesDrawCtx* ctx, u8* pool, s32* list, s32 floor) {
             below |= 2;
         }
         if (below != 3) {
-            CUT_UV(0, FT3_UV0(face));
+            CUT_UV(0, face->uv0);
             CUT_UV(1, face->uv1);
             CUT_UV(2, face->uv2);
             CUT_UV(3, face->uv3);
@@ -118,7 +118,7 @@ static void* AddQuadsAbove(HadesDrawCtx* ctx, u8* pool, s32* list, s32 floor) {
             value = face->grey;
             PRIM_WORD(prim->r0) = (value << 16) | (value << 8) | value;
             prim->tpage = ctx->tpage;
-            prim->clut = FT3_CLUT(face);
+            prim->clut = FACE_CLUT(face);
             PRIM_HALF(prim->u0) = PRIM_HALF(ctx->uv[0]);
             PRIM_HALF(prim->u1) = PRIM_HALF(ctx->uv[1]);
             PRIM_HALF(prim->u2) = PRIM_HALF(ctx->uv[2]);
@@ -132,16 +132,16 @@ static void* AddQuadsAbove(HadesDrawCtx* ctx, u8* pool, s32* list, s32 floor) {
     return face;
 }
 
-// Draws the value of a model above the height `floor`.
+// Draws the part of a model above the height `floor`.
 void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 floor) {
     s32* model = ctx->model;
-    u8* pool = (u8*)(model + 1);
-    void* list = pool + *model;
+    u8* pool = MODEL_POOL(model);
+    u16* list = (u16*)(pool + *model);
 
-    ctx->tpage = ((u16*)list)[1];
+    ctx->tpage = list[1];
     SetSpadStack(SPAD_STACK);
     list = AddTrianglesAbove(ctx, pool, list, floor);
-    AddQuadsAbove(ctx, pool, list, floor);
+    AddQuadsAbove(ctx, pool, (s32*)list, floor);
     ResetSpadStack();
     return ctx->prim;
 }
@@ -162,7 +162,7 @@ static void* AddSectors(HadesDrawCtx* ctx, u8* pool, u16* list, s32 reach) {
         CUT_VERTEX(0, (u16)face->v0);
         CUT_VERTEX(1, (u16)face->v1);
         CUT_VERTEX(2, (u16)face->v2);
-        CUT_UV(0, FT3_UV0(face));
+        CUT_UV(0, face->uv0);
         CUT_UV(1, face->uv1);
         CUT_UV(2, face->uv2);
         ctx->ray0.vx = ctx->v[0].vx - ctx->v[2].vx;
@@ -196,7 +196,7 @@ static void* AddSectors(HadesDrawCtx* ctx, u8* pool, u16* list, s32 reach) {
         value = face->grey;
         PRIM_WORD(prim->r0) = (value << 16) | (value << 8) | value;
         prim->tpage = ctx->tpage;
-        prim->clut = FT3_CLUT(face);
+        prim->clut = FACE_CLUT(face);
         PRIM_HALF(prim->u0) = PRIM_HALF(ctx->uv[0]);
         PRIM_HALF(prim->u1) = PRIM_HALF(ctx->uv[1]);
         PRIM_HALF(prim->u2) = PRIM_HALF(ctx->uv[2]);
@@ -226,8 +226,8 @@ static void* AddQuads(HadesDrawCtx* ctx, u8* pool, s32* list, s32 reach) {
         gte_rtpt();
         PRIM_WORD(prim->r0) = (face->grey << 16) | (face->grey << 8) | face->grey;
         prim->tpage = ctx->tpage;
-        prim->clut = FT3_CLUT(face);
-        PRIM_HALF(prim->u0) = FT3_UV0(face);
+        prim->clut = FACE_CLUT(face);
+        PRIM_HALF(prim->u0) = face->uv0;
         PRIM_HALF(prim->u1) = face->uv1;
         PRIM_HALF(prim->u2) = face->uv2;
         PRIM_HALF(prim->u3) = face->uv3;
@@ -243,10 +243,10 @@ static void* AddQuads(HadesDrawCtx* ctx, u8* pool, s32* list, s32 reach) {
 // Draws a disc up to the distance `reach` from its centre.
 void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 reach) {
     s32* model = ctx->model;
-    u8* pool = (u8*)(model + 1);
-    void* list = pool + *model;
+    u8* pool = MODEL_POOL(model);
+    u16* list = (u16*)(pool + *model);
 
-    ctx->tpage = ((u16*)list)[1];
+    ctx->tpage = list[1];
     SetSpadStack(SPAD_STACK);
     list = AddSectors(ctx, pool, list, reach);
     AddQuads(ctx, pool, list, reach);

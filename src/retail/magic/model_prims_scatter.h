@@ -19,6 +19,13 @@ typedef struct {
     u16 uv2;
 } MagicShardFace;
 
+// Walks through the data of a model: over the vertices by bytes, over the count, then along the faces.
+typedef union {
+    u8* bytes;
+    s32* count;
+    MagicShardFace* face;
+} MagicShardPtr;
+
 // Draws a model whose triangles fly apart: see model_prims_scatter.c.
 void* MagicAddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, s32 shift, void* buffer, SVECTOR* offset, MATRIX* view,
                              MATRIX* local);

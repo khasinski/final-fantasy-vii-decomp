@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
@@ -22,15 +23,15 @@ void* MagicInitFallingFaces(MagicIceWork* work, u8* vertices, s32* list) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        vertex = (SVECTOR*)(vertices + face->vertices[0]);
+        vertex = MODEL_VERTEX(vertices, face->vertices[0]);
         x = vertex->vx;
         y = vertex->vy;
         z = vertex->vz;
-        vertex = (SVECTOR*)(vertices + face->vertices[1]);
+        vertex = MODEL_VERTEX(vertices, face->vertices[1]);
         x += vertex->vx;
         y += vertex->vy;
         z += vertex->vz;
-        vertex = (SVECTOR*)(vertices + face->vertices[2]);
+        vertex = MODEL_VERTEX(vertices, face->vertices[2]);
         x += vertex->vx;
         y += vertex->vy;
         z += vertex->vz;
@@ -67,7 +68,7 @@ void* MagicInitFallingFaces(MagicIceWork* work, u8* vertices, s32* list) {
 
 void MagicInitFalling(MagicIceWork* work) {
     s32* model = work->model;
-    u8* vertices = (u8*)(model + 1);
+    u8* vertices = MODEL_POOL(model);
     s32* list = (s32*)(vertices + *model);
 
     work->shard = 0;
@@ -91,15 +92,15 @@ void* MagicAddFallingFaces(MagicIceWork* work, u8* vertices, s32* list, s32 fram
     for (; i < count; i++, shard++, face++) {
         if (g_MagicShards[shard].falling.age < age + 7) {
             work->center = g_MagicShards[shard].falling.center;
-            work->vertices[0] = *(SVECTOR*)(vertices + face->vertices[0]);
+            work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
             work->vertices[0].vx -= work->center.vx;
             work->vertices[0].vy -= work->center.vy;
             work->vertices[0].vz -= work->center.vz;
-            work->vertices[1] = *(SVECTOR*)(vertices + face->vertices[1]);
+            work->vertices[1] = *MODEL_VERTEX(vertices, face->vertices[1]);
             work->vertices[1].vx -= work->center.vx;
             work->vertices[1].vy -= work->center.vy;
             work->vertices[1].vz -= work->center.vz;
-            work->vertices[2] = *(SVECTOR*)(vertices + face->vertices[2]);
+            work->vertices[2] = *MODEL_VERTEX(vertices, face->vertices[2]);
             work->vertices[2].vx -= work->center.vx;
             work->vertices[2].vy -= work->center.vy;
             work->vertices[2].vz -= work->center.vz;
@@ -232,7 +233,7 @@ void MagicRotateScale(s16* angles, MATRIX* matrix, VECTOR* scale) {
 
 void* MagicAddFalling(MagicIceWork* work, s32 frame) {
     s32* model = work->model;
-    u8* vertices = (u8*)(model + 1);
+    u8* vertices = MODEL_POOL(model);
     s32* list = (s32*)(vertices + *model);
 
     work->tpage = *list & 0xFFFF0000;

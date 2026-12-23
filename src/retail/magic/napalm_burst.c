@@ -29,7 +29,7 @@ void MagicUpdatePath(void) {
                 child->velocity.vx = rcos(angle) * 80 >> 12;
                 child->velocity.vz = rsin(angle) * 80 >> 12;
                 child->velocity.vy = -rand() % 80;
-                child->type = 0;
+                child->type = PUFF_LAUNCH;
             }
         }
         if (effect->frame == 5) {

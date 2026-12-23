@@ -14,7 +14,8 @@ extern SVECTOR g_MagicRingRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicRingModel;
 
-// Shrinks and fades out behind the projectile, from the third frame on.
+// One of the rings that the flying shot of volley.c leaves behind, a new one every second frame. It is turned to the
+// line of fire, appears after three frames, shrinks and fades out. Used by hadoho, re_do and shaku.
 void MagicDrawRing(void) {
     MATRIX transform;
     MATRIX view;

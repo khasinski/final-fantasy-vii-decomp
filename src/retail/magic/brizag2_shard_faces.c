@@ -1,10 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
+#include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
 #define LOAD_VERTEX(i)                                                                                                 \
-    work->vertices[i] = *(SVECTOR*)(vertices + face->vertices[i]);                                                     \
+    work->vertices[i] = *MODEL_VERTEX(vertices, face->vertices[i]);                                                    \
     work->vertices[i].vx -= work->origin.vx;                                                                           \
     work->vertices[i].vy -= work->origin.vy;                                                                           \
     work->vertices[i].vz -= work->origin.vz
@@ -214,7 +215,7 @@ void* MagicAddShadedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList* 
 
 void* MagicAddShards(MagicIceWork* work, s32 depth) {
     s32* model = work->model;
-    u8* vertices = (u8*)(model + 1);
+    u8* vertices = MODEL_POOL(model);
     MagicFaceList* list = (MagicFaceList*)(vertices + *model);
 
     work->tpage = *(s32*)list & 0xFFFF0000;

@@ -1,7 +1,38 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define VALUE_LITERAL 0x110
+#define MAX_PRIORITY 3
+#define SCRIPTS_OF_MODELS 0x4000
+#define SCRIPTS_OF_GROUND 0x8000
+
+// What is on the stack, and in which bank in the low two bits
+enum { VALUE_LITERAL = 0x110, VALUE_BIT = 0x114, VALUE_BYTE = 0x118, VALUE_WORD = 0x11C };
+#define BANK_SPECIAL 3 // the state of the game:
+enum {
+    VALUE_CHUNK_X,
+    VALUE_CHUNK_Z,
+    VALUE_X,
+    VALUE_Z,
+    VALUE_DIRECTION,
+    VALUE_ENTER, // given by the field before
+    VALUE_ENTER_FIELD,
+    VALUE_VIEW,
+    VALUE_PLAYER_MODEL,
+    VALUE_CHOCOBO_RATING,
+    VALUE_CHOCOBO_FOUGHT,
+    VALUE_ESCAPED,
+    VALUE_ANSWER,
+    VALUE_GROUND_EVENT,
+    VALUE_LEADER,
+    VALUE_MODEL,
+    VALUE_RANDOM,
+    VALUE_JOINED_1,
+    VALUE_JOINED_2,
+    VALUE_LEFT_1,
+    VALUE_LEFT_2
+};
+#define SCRIPT_CLEAR 0x100
+enum { SCRIPT_JUMP = 0x200, SCRIPT_JUMP_IF_NOT, SCRIPT_RETURN = 0x203, SCRIPT_CALL };
 
 enum {
     SCRIPT_NEGATE = 0x15,
@@ -30,13 +61,329 @@ enum {
 
 typedef struct {
     s32 value;
-    s16 kind; // the opcode which pushed it: a literal or one of the memory banks
+    u16 kind; // the opcode which pushed it: a literal or one of the memory banks
 } WorldScriptValue;
 
-extern WorldScriptValue* g_WorldScriptStack;
+typedef struct {
+    u16 id;
+    u16 start;
+} WorldScriptFunction;
 
-void WmScriptWriteBank(s32 value);
+typedef struct {
+    WorldScriptFunction functions[256]; // sorted by the id
+    u16 code[0x3600];
+} WorldScripts;
+
+extern WorldScripts* g_WorldScripts;
+extern WorldScriptValue* g_WorldScriptStack;
+extern WorldScriptValue g_WorldScriptValues[];
+extern u8* g_WorldScriptBanks[4];
+extern u8 g_WorldScriptMemory[64];
+
+s16 WmDialogGetAskResult(void);
+s32 WmGetCamViewAndMode(void);
 s32 WmGetDistanceToActivePoint(VECTOR* position);
+s32 WorldGetChocoboRating(void);
+s32 WorldGetExitField(void);
+s32 WorldGetExitValue(void);
+s32 WorldIsChocoboFought(void);
+s32 WorldZolomHasPassed(void);
+
+void WmScriptInitVariables(WorldScripts* scripts) {
+    s32 i;
+
+    g_WorldScripts = scripts;
+    g_WorldScriptCode = scripts->code;
+    g_WorldScriptStack = g_WorldScriptValues;
+    g_WorldScriptBanks[0] = Savemap.memory_bank_1;
+    g_WorldScriptBanks[1] = g_WorldScriptBanks[2] = g_WorldScriptBanks[3] = g_WorldScriptMemory;
+    g_WorldScriptActor = NULL;
+    g_WorldPlayerEvent = 0;
+    g_WorldScriptSkipsWaits = 0;
+    g_WorldScriptMoved = 0;
+    for (i = 0; i < LEN(g_WorldScriptMemory); i++) {
+        g_WorldScriptMemory[i] = 0;
+    }
+    for (i = 0; i < NUM_WORLD_POINTS; i++) {
+        g_WorldScriptPoints[i].vx = g_WorldScriptPoints[i].vy = g_WorldScriptPoints[i].vz = 0;
+    }
+    g_WorldPartyJoined[0] = g_WorldPartyJoined[1] = 0;
+    g_WorldPartyLeft[0] = g_WorldPartyLeft[1] = 0;
+    g_WorldSavedPosition.vx = g_WorldSavedPosition.vy = g_WorldSavedPosition.vz = 0;
+}
+
+void WmScriptRunFunction(s32 id, s32 priority) {
+    WorldScriptFunction* function;
+    WorldScriptCall* call;
+    s32 called;
+    s32 step;
+
+    called = 0;
+    if (g_WorldActiveActor != NULL &&
+        (g_WorldActiveActor->priority < priority ||
+         (g_WorldActiveActor->priority == priority && priority == MAX_PRIORITY) || g_WorldActiveActor->script == 0)) {
+        if (g_WorldActiveActor->callDepth >= LEN(g_WorldActiveActor->calls)) {
+            WmDebugError(65);
+        }
+        if (g_WorldActiveActor->script != 0) {
+            call = &g_WorldActiveActor->calls[g_WorldActiveActor->callDepth++];
+            call->script = g_WorldActiveActor->script;
+            call->waitFrames = g_WorldActiveActor->waitFrames;
+            called = 1;
+            call->priority = g_WorldActiveActor->priority;
+        }
+
+        for (step = LEN(g_WorldScripts->functions) / 4,
+            function = &g_WorldScripts->functions[LEN(g_WorldScripts->functions) / 2];
+             step != 0; step >>= 1) {
+            if (function->id == id) {
+                break;
+            }
+            if (function->id < id) {
+                function += step;
+            } else {
+                function -= step;
+            }
+        }
+
+        if (function->id == id) {
+            g_WorldActiveActor->script = function->start;
+            g_WorldActiveActor->priority = priority;
+        } else {
+            g_WorldActiveActor->script = 0;
+            g_WorldActiveActor->priority = 0;
+        }
+        if (called && g_WorldActiveActor->script == 0) {
+            call = &g_WorldActiveActor->calls[--g_WorldActiveActor->callDepth];
+            g_WorldActiveActor->script = call->script;
+            g_WorldActiveActor->waitFrames = call->waitFrames;
+            g_WorldActiveActor->priority = call->priority;
+        }
+    }
+}
+
+void WmScriptDisableForPcEntity(s32 disabled) {
+    if (g_WorldPlayer != NULL) {
+        if (disabled) {
+            g_WorldPlayer->flags |= ACTOR_IGNORED;
+        } else {
+            g_WorldPlayer->flags &= ~ACTOR_IGNORED;
+        }
+    }
+}
+
+void WorldActorStartFunction(s32 function) {
+    s32 priority;
+    s32 id;
+
+    if (g_WorldActiveActor != NULL) {
+        priority = function - 2;
+        if (!(g_WorldActiveActor->flags & ACTOR_IGNORED)) {
+            id = function & 0xFF;
+            if (priority < 0) {
+                priority = 0;
+            }
+            if (priority > MAX_PRIORITY) {
+                priority = MAX_PRIORITY;
+            }
+            WmScriptRunFunction(id, priority);
+        }
+    }
+}
+
+void WorldActorStartScript(s32 model, s32 function) {
+    s32 priority;
+    s32 modelBits;
+    s32 functionBits;
+    s32 id;
+
+    WmSetActiveEntityWithModelId(model);
+    if (g_WorldActiveActor != NULL) {
+        priority = function - 2;
+        if (!(g_WorldActiveActor->flags & ACTOR_IGNORED)) {
+            modelBits = (model << 8) & 0x3F00;
+            functionBits = (function & 0xFF) | SCRIPTS_OF_MODELS;
+            id = modelBits | functionBits;
+            if (priority < 0) {
+                priority = 0;
+            }
+            if (priority > MAX_PRIORITY) {
+                priority = MAX_PRIORITY;
+            }
+            WmScriptRunFunction(id, priority);
+        }
+    }
+}
+
+void WorldStartEvent(s32 event) {
+    s32 priority;
+    s32 id;
+
+    g_WorldActiveActor = &g_WorldSystemActor;
+    if (event == 1) {
+        g_WorldScriptSkipsWaits = event;
+    }
+    priority = event - 2;
+    id = event & 0xFF;
+    if (priority < 0) {
+        priority = 0;
+    }
+    if (priority > MAX_PRIORITY) {
+        priority = MAX_PRIORITY;
+    }
+    WmScriptRunFunction(id, priority);
+}
+
+void WorldStartGroundEvent(s16 kind, s16 group) {
+    s16 chunkX;
+    s16 chunkZ;
+    s32 chunk;
+    s32 function;
+
+    g_WorldActiveActor = &g_WorldSystemActor;
+    WmExtractLoopCoordsTopBottomParts(&g_WorldPlayer->pos, NULL, &chunkX, &chunkZ);
+    chunk = (((chunkZ * 36) + chunkX) * 16 & 0x3FF0);
+    function = ((kind + (group * 5)) & 0xF) | SCRIPTS_OF_GROUND;
+    WmScriptRunFunction(chunk | function, MAX_PRIORITY);
+}
+
+s32 WmScriptPopStack(void) {
+    s32 result;
+    u8* bytes;
+
+    result = 0;
+    if (g_WorldScriptValues >= g_WorldScriptStack--) {
+        WmDebugError(62);
+    }
+
+    if ((g_WorldScriptStack->kind & 3) < BANK_SPECIAL) {
+        switch (g_WorldScriptStack->kind & ~3) {
+        case VALUE_LITERAL:
+            result = g_WorldScriptStack->value;
+            break;
+        case VALUE_BIT:
+            result = g_WorldScriptBanks[g_WorldScriptStack->kind & 3][g_WorldScriptStack->value >> 3] >>
+                         (g_WorldScriptStack->value & 7) &
+                     1;
+            break;
+        case VALUE_BYTE:
+            result = g_WorldScriptBanks[g_WorldScriptStack->kind & 3][g_WorldScriptStack->value];
+            break;
+        case VALUE_WORD:
+            bytes = &g_WorldScriptBanks[g_WorldScriptStack->kind & 3][g_WorldScriptStack->value];
+            if ((s32)bytes & 1) {
+                WmDebugError(63);
+            }
+            result = *(s16*)bytes;
+        }
+    } else {
+        switch (g_WorldScriptStack->value) {
+        case VALUE_CHUNK_X:
+            result = g_WorldActiveActor->pos.vx >> CHUNK_SHIFT;
+            break;
+        case VALUE_CHUNK_Z:
+            result = g_WorldActiveActor->pos.vz >> CHUNK_SHIFT;
+            break;
+        case VALUE_X:
+            result = g_WorldActiveActor->pos.vx & (CHUNK_SIZE - 1);
+            break;
+        case VALUE_Z:
+            result = g_WorldActiveActor->pos.vz & (CHUNK_SIZE - 1);
+            break;
+        case VALUE_DIRECTION:
+            result = (g_WorldActiveActor->direction >> 4) & 0xFF;
+            break;
+        case VALUE_ENTER:
+            result = WorldGetExitValue();
+            break;
+        case VALUE_ENTER_FIELD:
+            result = WorldGetExitField();
+            break;
+        case VALUE_VIEW:
+            result = WmGetCamViewAndMode();
+            break;
+        case VALUE_PLAYER_MODEL:
+            result = WmGetModelIdFromPcEntity();
+            break;
+        case VALUE_MODEL:
+            result = g_WorldActiveActor->model;
+            break;
+        case VALUE_CHOCOBO_RATING:
+            result = WorldGetChocoboRating();
+            break;
+        case VALUE_CHOCOBO_FOUGHT:
+            result = WorldIsChocoboFought();
+            break;
+        case VALUE_ESCAPED:
+            result = WorldZolomHasPassed();
+            break;
+        case VALUE_ANSWER:
+            result = WmDialogGetAskResult();
+            break;
+        case VALUE_GROUND_EVENT:
+            result = (g_WorldActiveActor->walkmesh >> 5) & 7;
+            break;
+        case VALUE_LEADER:
+            result = WmGetPcCharModelIdFromParty();
+            break;
+        case VALUE_RANDOM:
+            result = WmRandom();
+            break;
+        case VALUE_JOINED_1:
+            result = g_WorldPartyJoined[0];
+            break;
+        case VALUE_JOINED_2:
+            result = g_WorldPartyJoined[1];
+            break;
+        case VALUE_LEFT_1:
+            result = g_WorldPartyLeft[0];
+            break;
+        case VALUE_LEFT_2:
+            result = g_WorldPartyLeft[1];
+        }
+    }
+    return result;
+}
+
+void WmScriptWriteBank(s32 value) {
+    s32 bit;
+    s32 byte;
+    u8* bytes;
+
+    if (g_WorldScriptValues >= g_WorldScriptStack--) {
+        WmDebugError(62);
+    }
+
+    bytes = g_WorldScriptBanks[g_WorldScriptStack->kind & 3];
+    switch (g_WorldScriptStack->kind & ~3) {
+    case VALUE_BIT:
+        bytes = &bytes[g_WorldScriptStack->value >> 3];
+        bit = 1 << (g_WorldScriptStack->value & 7);
+        *bytes &= ~bit;
+        byte = *bytes;
+        if (value) {
+            byte |= bit;
+        }
+        *bytes = byte;
+        break;
+    case VALUE_BYTE:
+        bytes[g_WorldScriptStack->value] = (u8)value;
+        break;
+    case VALUE_WORD:
+        bytes = &bytes[g_WorldScriptStack->value];
+        if ((s32)bytes & 1) {
+            WmDebugError(63);
+        }
+        *(u16*)bytes = value;
+        break;
+    default:
+        WmDebugError(64);
+        break;
+    }
+    g_WorldScriptStack->value = value;
+    g_WorldScriptStack->kind = VALUE_LITERAL;
+    g_WorldScriptStack++;
+}
 
 // Operators of the scripts. The result replaces the operands on the stack.
 void WmScriptOpcode000Handle(u16 opcode) {
@@ -153,4 +500,71 @@ void WmScriptOpcode000Handle(u16 opcode) {
     }
     g_WorldScriptStack->kind = VALUE_LITERAL;
     g_WorldScriptStack++;
+}
+
+void WmScriptOpcode100Handle(u16 opcode) {
+    if (opcode == SCRIPT_CLEAR) {
+        g_WorldScriptStack = g_WorldScriptValues;
+        return;
+    }
+    if (g_WorldScriptStack == NULL || g_WorldScriptActor == NULL) {
+        WmDebugError(61);
+    }
+    g_WorldScriptStack->kind = opcode;
+    (g_WorldScriptStack++)->value = g_WorldScriptCode[g_WorldScriptActor->script++];
+}
+
+s32 WmScriptOpcode200Handle(u16 opcode) {
+    WorldActor* actor;
+    WorldScriptCall* call;
+    s32 stops;
+    s16 target;
+
+    stops = 0;
+    switch (opcode) {
+    case SCRIPT_JUMP:
+        target = g_WorldScriptCode[g_WorldScriptActor->script++];
+        g_WorldScriptActor->script = target;
+        break;
+    case SCRIPT_JUMP_IF_NOT:
+        target = g_WorldScriptCode[g_WorldScriptActor->script++];
+        if (WmScriptPopStack() == 0) {
+            g_WorldScriptActor->script = target;
+        }
+        break;
+    case SCRIPT_RETURN:
+        if (g_WorldScriptActor->callDepth != 0) {
+            call = &g_WorldScriptActor->calls[--g_WorldScriptActor->callDepth];
+            g_WorldScriptActor->script = call->script;
+            g_WorldScriptActor->waitFrames = call->waitFrames;
+            g_WorldScriptActor->priority = call->priority;
+            break;
+        }
+        g_WorldScriptActor->script = g_WorldScriptActor->priority = 0;
+        if (g_WorldScriptSkipsWaits) {
+            if (g_WorldScriptActor == &g_WorldSystemActor) {
+                for (actor = g_WorldActors; actor != NULL; actor = actor->next) {
+                    WorldActorStartScript(actor->model, 1);
+                }
+            }
+        } else {
+            if (g_WorldScriptActor == &g_WorldSystemActor) {
+                WorldStartEvent(2);
+            } else {
+                WorldActorStartScript(g_WorldScriptActor->model, 2);
+            }
+        }
+        stops = 1;
+        break;
+    default:
+        g_WorldScriptActor->calledModel = WmScriptPopStack();
+        if (g_WorldScriptActor->calledModel < NUM_MODELS) {
+            WorldActorStartScript(g_WorldScriptActor->calledModel, opcode - SCRIPT_CALL);
+        } else {
+            g_WorldScriptActor->calledModel = g_WorldActiveActor->model;
+            WorldActorStartFunction(opcode - SCRIPT_CALL);
+        }
+        stops = 1;
+    }
+    return stops;
 }

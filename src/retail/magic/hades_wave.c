@@ -47,13 +47,7 @@ void MagicUpdateWave(void) {
     ctx->edge[1].vz = ctx->edge[0].vz;
     MagicProjectTri(ctx, &ctx->edge[0], &ctx->edge[1], &ctx->edge[0]);
     for (step = 1; step <= count; step++) {
-        if (read >= trail->capacity) {
-            read = 0;
-        }
-        next = read + 1;
-        if (next >= trail->capacity) {
-            next = 0;
-        }
+        TRAIL_STEP(trail, read, next);
         ctx->prevSxy[0] = ctx->sxy[0];
         ctx->prevSxy[1] = ctx->sxy[1];
         ctx->prevOtz = ctx->otz;

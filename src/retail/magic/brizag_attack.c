@@ -10,9 +10,6 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define ATTACK_FRAMES 50
 #define MAX_ICE_SIZE 0x66C
 
-// All words of a pillar but the first one.
-#define COPY_EFFECT_WORD(to, from, i) ((s32*)&(to)->height)[i] = ((s32*)&(from)->height)[i]
-
 extern u8 g_MagicTim[];
 
 s32 BattleEntityGetStereoPan(s32 targets);

@@ -50,7 +50,7 @@ void WorldLoadFirstBlocks(void) {
             quarter = (z - 4) * 3 + (x - 1) + 77;
         }
     }
-    SystemLoadFileBySector(g_WorldMapQuarters[map].sector + quarter * (NUM_LOADED_BLOCKS * BLOCK_SECTORS),
+    SystemLoadFileBySector(g_WorldMapQuarters[map * 2 + FILE_SECTOR] + quarter * (NUM_LOADED_BLOCKS * BLOCK_SECTORS),
                            NUM_LOADED_BLOCKS * BLOCK_SIZE, g_WorldBlockData, NULL);
     while (SystemCdromReadChain()) {
     }

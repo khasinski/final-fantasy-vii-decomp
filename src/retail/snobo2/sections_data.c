@@ -36,9 +36,9 @@ SnowKindSpot g_SnowBalloons119[1] = {{0x10DB, -37, 326, 1463, 0}};
 SnowKindSpot g_SnowBalloons125[1] = {{0xC99, -509, 128, -691, 0}};
 SnowKindSpot g_SnowBalloons137[1] = {{0xF00, -974, 179, 248, 0}};
 SnowKindSpot g_SnowBalloons140[1] = {{0x1000, -768, 92, 1020, 1}};
-SnowSpot g_SnowSkierAcrosss142[1] = {{0xA00, -2943, 16, 62}};
+SnowSpot g_SnowSkierAcross142[1] = {{0xA00, -2943, 16, 62}};
 SnowKindSpot g_SnowLeftSigns142[1] = {{0x600, -2943, 0, 0, 0}};
-SnowSpot g_SnowSkierAcrosss143[1] = {{0x600, -128, 15, 54}};
+SnowSpot g_SnowSkierAcross143[1] = {{0x600, -128, 15, 54}};
 SnowKindSpot g_SnowLeftSigns143[1] = {{0xA00, -128, 0, 0, 0}};
 SnowKindSpot g_SnowBalloons148[1] = {{0x1000, -1536, 199, 746, 0}};
 SnowKindSpot g_SnowSnowmans149[1] = {{0, -2308, 66, 247, 0}};
@@ -63,9 +63,9 @@ SnowKindSpot g_SnowLeftSigns169[6] = {
     {0x1600, -2302, 65, 240, 0},
     {0xA00, -2806, 65, 240, 0},
 };
-SnowSpot g_SnowBoarderAcrosss172[1] = {{0xA00, -2943, 16, 62}};
+SnowSpot g_SnowBoarderAcross172[1] = {{0xA00, -2943, 16, 62}};
 SnowKindSpot g_SnowLeftSigns172[1] = {{0x600, -2943, 0, 0, 0}};
-SnowSpot g_SnowBoarderAcrosss173[1] = {{0x600, -128, 15, 54}};
+SnowSpot g_SnowBoarderAcross173[1] = {{0x600, -128, 15, 54}};
 SnowKindSpot g_SnowLeftSigns173[1] = {{0xA00, -128, 0, 0, 0}};
 SnowKindSpot g_SnowBalloons174[1] = {{0x1000, -2312, 331, 1235, 0}};
 SnowKindSpot g_SnowBalloons178[1] = {{0x1000, -1536, 265, 990, 0}};

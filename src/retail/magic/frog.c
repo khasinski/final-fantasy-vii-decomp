@@ -52,7 +52,7 @@ void MagicDrawCloud(void) {
 }
 
 // Two of the four beams leave smoke at their far end while they swing.
-// Declared to return a value, but never does.
+// Declared to return a value, but never does; as a void function it does not match.
 s32 MagicDrawBeam(void) {
     MATRIX matrix;
     MATRIX unused; // the original reserves this space

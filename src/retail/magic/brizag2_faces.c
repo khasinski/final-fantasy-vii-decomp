@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
+#include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
@@ -12,9 +13,9 @@ void* MagicAddTexturedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList*
     s32 count = list->count;
 
     for (i = 0; i < count; i++, face++) {
-        work->vertices[0] = *(SVECTOR*)(vertices + face->vertices[0]);
-        work->vertices[1] = *(SVECTOR*)(vertices + face->vertices[1]);
-        work->vertices[2] = *(SVECTOR*)(vertices + face->vertices[2]);
+        work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
+        work->vertices[1] = *MODEL_VERTEX(vertices, face->vertices[1]);
+        work->vertices[2] = *MODEL_VERTEX(vertices, face->vertices[2]);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         setlen(prim, 7);
@@ -51,10 +52,10 @@ void* MagicAddTexturedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* lis
     s32 count = list->count;
 
     for (i = 0; i < count; i++, face++) {
-        work->vertices[0] = *(SVECTOR*)(vertices + face->vertices[0]);
-        work->vertices[1] = *(SVECTOR*)(vertices + face->vertices[1]);
-        work->vertices[2] = *(SVECTOR*)(vertices + face->vertices[2]);
-        work->vertices[3] = *(SVECTOR*)(vertices + face->vertices[3]);
+        work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
+        work->vertices[1] = *MODEL_VERTEX(vertices, face->vertices[1]);
+        work->vertices[2] = *MODEL_VERTEX(vertices, face->vertices[2]);
+        work->vertices[3] = *MODEL_VERTEX(vertices, face->vertices[3]);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         setlen(prim, 9);
@@ -94,9 +95,9 @@ void* MagicAddShadedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* l
     s32 count = *(s32*)list;
 
     for (i = 0; i < count; i++, face++) {
-        work->vertices[0] = *(SVECTOR*)(vertices + face->vertices[0]);
-        work->vertices[1] = *(SVECTOR*)(vertices + face->vertices[1]);
-        work->vertices[2] = *(SVECTOR*)(vertices + face->vertices[2]);
+        work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
+        work->vertices[1] = *MODEL_VERTEX(vertices, face->vertices[1]);
+        work->vertices[2] = *MODEL_VERTEX(vertices, face->vertices[2]);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         gte_nclip();
@@ -127,10 +128,10 @@ void* MagicAddShadedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list,
     s32 count = list->count;
 
     for (i = 0; i < count; i++, face++) {
-        work->vertices[0] = *(SVECTOR*)(vertices + face->vertices[0]);
-        work->vertices[1] = *(SVECTOR*)(vertices + face->vertices[1]);
-        work->vertices[2] = *(SVECTOR*)(vertices + face->vertices[2]);
-        work->vertices[3] = *(SVECTOR*)(vertices + face->vertices[3]);
+        work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
+        work->vertices[1] = *MODEL_VERTEX(vertices, face->vertices[1]);
+        work->vertices[2] = *MODEL_VERTEX(vertices, face->vertices[2]);
+        work->vertices[3] = *MODEL_VERTEX(vertices, face->vertices[3]);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         gte_nclip();
@@ -162,7 +163,7 @@ void* MagicAddShadedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list,
 
 void* MagicAddIce(MagicIceWork* work, s32 depth) {
     s32* model = work->model;
-    u8* vertices = (u8*)(model + 1);
+    u8* vertices = MODEL_POOL(model);
     MagicFaceList* list = (MagicFaceList*)(vertices + *model);
 
     work->tpage = *(s32*)list & 0xFFFF0000;

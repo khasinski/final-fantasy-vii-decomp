@@ -17,6 +17,7 @@ typedef struct {
 enum {
     ACTOR_MOVED = 1,
     ACTOR_VISIBLE = 2,
+    ACTOR_Y_SET = 4, // does not follow the ground
     ACTOR_HIDDEN = 8,
     ACTOR_IGNORED = 0x10,
     ACTOR_HOLDS_FRAME = 0x20,
@@ -24,29 +25,55 @@ enum {
     ACTOR_DISABLED = 0x80
 };
 
-enum { MODEL_HIGHWIND = 3, MODEL_TINY_BRONCO = 5, MODEL_BUGGY = 6, MODEL_ULTIMATE_WEAPON = 11, MODEL_SUBMARINE = 13 };
+enum {
+    MODEL_CLOUD,
+    MODEL_TIFA,
+    MODEL_CID,
+    MODEL_HIGHWIND,
+    MODEL_WILD_CHOCOBO,
+    MODEL_TINY_BRONCO,
+    MODEL_BUGGY,
+    MODEL_CARGO_SHIP = 8,
+    MODEL_PROPELLERS,
+    MODEL_DIAMOND_WEAPON,
+    MODEL_ULTIMATE_WEAPON,
+    MODEL_SUBMARINE = 13,
+    MODEL_CHOCOBO = 19,
+    MODEL_FLAG = 21,
+    MODEL_EMERALD_WEAPON = 30 // under water, not in the first release
+};
+#define NUM_MODELS 64
+#define NUM_VEHICLE_MODELS 32 // the masks of the models have a bit for each of them
+#define NUM_WORLD_MODELS 43
+#define MODEL_MEMBERS 32 // the members of the party
+enum { KAWAI_NONE = -1, KAWAI_LIGHT = 2, KAWAI_WATER = 12 };
 enum { WORLD_EXIT_FIELD, WORLD_EXIT_BATTLE, WORLD_EXIT_MENU }; // what comes before or after the map
 // what the player does when getting on or off
 enum { ENTER_NONE, ENTER_FADES, ENTER_LEAVES };
+
+typedef struct {
+    s16 script;
+    u8 waitFrames;
+    u8 priority;
+} WorldScriptCall;
 
 typedef struct WorldActor {
     /* 0x00 */ struct WorldActor* next;
     /* 0x04 */ struct WorldActor* collide;
     /* 0x08 */ struct WorldActor* riding;
     /* 0x0C */ VECTOR pos;
-    /* 0x1C */ VECTOR previous; // vy is the height of the ground
-    /* 0x2C */ s32 scripts[3];
-    /* 0x38 */ s32 unk38;
+    /* 0x1C */ VECTOR previous;          // vy is the height of the ground
+    /* 0x2C */ WorldScriptCall calls[4]; // scripts that wait for the running one
     /* 0x3C */ s16 angle;
     /* 0x3E */ u16 turn; // added to the angle, follows the direction smoothly
     /* 0x40 */ s16 direction;
-    /* 0x42 */ s16 unk42;
+    /* 0x42 */ s16 ground;
     /* 0x44 */ s16 offsetY;
     /* 0x46 */ s16 script;
-    /* 0x48 */ s16 unk48;
+    /* 0x48 */ s16 drawnGround; // lower near the horizon
     /* 0x4A */ s16 walkmesh;
     /* 0x4C */ s16 facing;
-    /* 0x4E */ s16 unk4E;
+    /* 0x4E */ s16 unused4E; // only written
     /* 0x50 */ u8 model;
     /* 0x51 */ u8 flags;
     /* 0x52 */ u8 calledModel; // its script was started by this one
@@ -57,7 +84,7 @@ typedef struct WorldActor {
     /* 0x57 */ u8 priority;  // of the running script, 0 when there is none
     /* 0x58 */ u8 speed;     // of the animation, 16 for a frame in each step
     /* 0x59 */ u8 frameTime; // what is left of the last step
-    /* 0x5A */ u8 unk5A[2];
+    /* 0x5A */ u8 unused5A[2];
     /* 0x5C */ s8 sinkSpeed;
     /* 0x5D */ s8 animation; // 0 follows the movement
     /* 0x5E */ s8 kawaiType;
@@ -79,9 +106,33 @@ typedef struct WorldActor {
 #define WORLD_HEIGHT (28 * CHUNK_SIZE)
 
 extern WorldActor* g_WorldPlayer;
+extern WorldActor g_WorldSystemActor; // runs the scripts without a model
+extern WorldActor* g_WorldActors;     // the first of the list
+
+typedef struct {
+    s32 x;  // in the low 19 bits, then 5 bits of the model and 8 of the direction
+    s32 yz; // z in the low 18 bits
+} WorldSavedActor;
+
+enum { LOADS_MAP, LOADS_MODEL = 2 }; // kinds of loading; a higher one stops the others
 
 enum { WORLD_MAP_OVERWORLD, WORLD_MAP_OVERWORLD_LATE, WORLD_MAP_UNDERWATER, WORLD_MAP_SNOW };
-enum { WORLD_STATE_RUNNING = 1 };
+enum {
+    WORLD_STATE_STARTING, // counts up from a negative number
+    WORLD_STATE_RUNNING,
+    WORLD_STATE_MENU,
+    WORLD_STATE_ENDING,
+    WORLD_STATE_SINKING,
+    WORLD_STATE_SURFACING,
+    WORLD_STATE_UNDERWATER, // the map to load next
+    WORLD_STATE_SURFACE,
+    WORLD_STATE_FIELD,
+    WORLD_STATE_LEAVING
+};
+enum { WAIT_OFF, WAIT_START, WAIT_BLINKING, WAIT_STILL, WAIT_END }; // of the sign for slow loading
+
+#define OVERWORLD_CEILING 2000
+#define HIGHWIND_CEILING 4000
 
 #define WORLD_OT_FAR 2500
 
@@ -119,7 +170,7 @@ void WmExtractLoopCoordsTopBottomParts(VECTOR* position, SVECTOR* inChunk, s16* 
 void WmFadeOut(s32 type, s32 speed);
 s32 WmGetModelIdFromActiveEntity(void);
 s16 WmGetRotFromVector(s32 x, s32 z);
-s32 WmIsModelIdInMask(s32 mask, s32 model);
+s32 WmIsModelIdInMask(s32 mask, u8 model);
 s32 WmIsPcEntityModelInMask(s32 mask);
 s32 WmIsPcEntityPosNeedRecalculation(void);
 void WmRotateVectorByYAngle(SVECTOR* vector, s16 angle);
@@ -167,13 +218,25 @@ typedef struct {
     s32 size;
 } WorldFile;
 
+// Every word is an offset in bytes from the header
+typedef struct {
+    /* 0x00 */ u32 rest; // only in the short file, which follows a preload
+    /* 0x04 */ u32 textures;
+    /* 0x08 */ u32 palettes; // then a list of images
+    /* 0x0C */ u32 animations;
+    /* 0x10 */ u32 scripts;
+    /* 0x14 */ u32 music[7];
+} WorldDataHeader;
+
+#define SECTION(file, offset) ((u32*)(file) + ((offset) >> 2))
+
 extern WorldEntrance g_WorldEntrances[]; // two for each field that has an entrance on the map
-extern WorldFile g_WorldDataFiles[];
-extern WorldFile g_WorldRestFiles[];   // what is missing in the preloaded module
-extern WorldFile g_WorldMapQuarters[]; // groups of four blocks, one for each position
-extern s32 g_WorldCharacterFiles[];    // pairs of sector and size
-extern WorldFile g_WorldMapFiles[];
-extern WorldFile g_WorldScriptFiles[];
+extern s32 g_WorldDataFiles[];
+extern s32 g_WorldRestFiles[];      // what is missing in the preloaded module
+extern s32 g_WorldMapQuarters[];    // groups of four blocks, one for each position
+extern s32 g_WorldCharacterFiles[]; // pairs of sector and size
+extern s32 g_WorldMapFiles[];
+extern s32 g_WorldScriptFiles[];
 extern WorldFile g_WorldFieldTableFile;
 
 // For a player who has to leave the place where a battle or a menu began
@@ -190,6 +253,14 @@ extern WorldBlock g_WorldBlocks[];
 extern WorldBlock* g_WorldFreeBlocks;
 extern VECTOR g_WorldScriptPoints[NUM_WORLD_POINTS];
 extern WorldActor* g_WorldActiveActor;
+extern WorldActor* g_WorldScriptActor;
+extern s32 g_WorldScriptMoved; // only one step in each frame
+extern s32 g_WorldScriptSkipsWaits;
+extern u16* g_WorldScriptCode;
+extern VECTOR g_WorldSavedPosition;
+extern s32 g_WorldPartyJoined[2]; // models of the members who came
+extern s32 g_WorldPartyLeft[2];
+extern s16 g_WorldPlayerEvent; // of the ground below the player
 extern s32 g_WorldCameraAngle;
 extern s32 g_WorldCameraTransition;
 extern s32 g_WorldCameraRoll;

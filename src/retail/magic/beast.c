@@ -126,7 +126,7 @@ static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
 }
 
 static void* AddRingModel(RingWork* work) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     u16* list = (u16*)(pool + *work->model);
 
     work->tpage = *(u32*)list & 0xFFFF0000;
