@@ -9,8 +9,8 @@
 // 360000 random shapes (types, casts, reused variables, inline functions, other prototypes of SnowStepAngle) say why:
 // "sll 16" and "sra 16" stay apart only when they are in two basic blocks, because the combine pass works inside one
 // block. The sll belongs to the block that takes the step, the sra to the one that compares it with 4, and the
-// branch between the two is gone from the final code. The original probably had a condition there without any effect. With
-// an s16 speed this agrees in every byte with SNOBO and SNOBO2:
+// branch between the two is gone from the final code. The original probably had a condition there without any
+// effect. With an s16 speed this agrees in every byte with SNOBO and SNOBO2:
 //     speed = g_SnowRider.speed >> 4;
 //     offset = speed;
 //     step = (0x800 - value) & 0xFFF;
