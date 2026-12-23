@@ -32,7 +32,7 @@ extern s32 g_MagicTargetMask;
 extern s32 g_MagicBeamPitch;
 
 void BattleMatrixOrthonormalize(MATRIX* m);
-void MagicUpdateBeamHits(void);
+void MagicLockOnTargets(void);
 void MagicDrawMainImpact(void);
 void MagicDrawBeamFlash(void);
 void MagicDrawSubBeam(void);

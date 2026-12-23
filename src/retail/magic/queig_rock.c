@@ -30,7 +30,7 @@ static ModelFaceFT4* BreakFacesFT3(RockWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 count = *list;
     s32 speed = work->speed;
-    s32 step = 49000000 / work->opz;
+    s32 step = 7000 * 7000 / work->opz;
     s32 faces = work->faces;
     SVECTOR* vertex;
     s32 rnd;
@@ -65,7 +65,7 @@ static ModelFaceG3* BreakFacesFT4(RockWork* work, u8* pool, u16* list) {
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
     s32 count = *list;
     s32 speed = work->speed;
-    s32 step = 10562500 / work->opz;
+    s32 step = 3250 * 3250 / work->opz;
     s32 faces = work->faces;
     SVECTOR* vertex;
     s32 rnd;

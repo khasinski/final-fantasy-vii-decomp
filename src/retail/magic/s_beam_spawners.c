@@ -64,7 +64,7 @@ void MagicUpdateSBeam(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 18) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeamHits)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicLockOnTargets)];
             child->startFrame = 0;
             BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x246);
         }

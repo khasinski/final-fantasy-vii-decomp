@@ -263,7 +263,7 @@ void MagicUpdateLock(void) {
 }
 
 // Darkens the picture and locks on to one target after the other.
-void MagicUpdateBeamHits(void) {
+void MagicLockOnTargets(void) {
     SBeamLockEffect* effect = CURRENT_EFFECT;
     SBeamLockEffect* child;
 
