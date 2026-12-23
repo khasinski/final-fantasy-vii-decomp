@@ -18,6 +18,8 @@
 // - "do {} while (0)": the notes of the loop end keep the scheduler from mixing "near" and the places of the line with
 //   what follows, and raise the weight of "value", which gives it its register.
 
+extern u32 g_SubSeaColors[17]; // in sea.h of claude2/review-s; drop this line after the merge
+
 // Halfwords at an offset of the scratchpad.
 #define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
 #define gte_lhu(value, base, offset) __asm__ volatile("lhu %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
@@ -125,7 +127,7 @@ void SubDrawSeaFloor(void) {
         work->x1 = 0;
     }
     for (i = 0; i < 17; i++) {
-        work->colors[i] = g_SubDepthColors[i];
+        work->colors[i] = g_SubSeaColors[i];
     }
     for (i = 0; i < SUB_MAP_SIDE; i++) {
         work->depths[i] = g_SubMapCells[i].floorY;
