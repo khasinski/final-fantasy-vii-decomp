@@ -2,6 +2,11 @@
 
 #include "../../../src/retail/snobo/camera.h"
 
+// SNOBO 0x4d38 and SNOBO2 0x5f00 (with SNOW_SECOND_COURSE), 892 bytes; this gives 884. Everything agrees but the
+// limit of the turn: the original keeps "sra 20", "sll 16", "sra 16" for the shifted speed and the compiler joins ours
+// into one "sra 20". No difference: s16, u16, s32 and u32 temporaries, copies through a second s16, reuse of a
+// variable of the second half, inline functions, a block of its own, another order of the angle and the limit.
+
 void SnowSnapCamera(SnowCamWork* work) {
     s32 value;
     s32 offset;
