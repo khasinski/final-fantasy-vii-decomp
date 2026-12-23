@@ -30,20 +30,6 @@ typedef struct {
     u32 xy[3];
 } SnowCheckerPrim;
 
-typedef struct {
-    u32 tag;
-    struct {
-        u32 color, xy;
-    } v[3];
-} SnowTriPrim;
-
-typedef struct {
-    u32 tag;
-    struct {
-        u32 color, xy;
-    } v[4];
-} SnowQuadPrim;
-
 typedef union {
     u32 word;
     struct {
@@ -297,7 +283,7 @@ void SnowDrawTile(SnowDrawWork* work) {
 
     if (!SNOW_IS_CHECKERED(work)) {
         if (work->sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR) {
-            SnowTriPrim* prim = (SnowTriPrim*)work->prim;
+            SnowShadedTriangle* prim = (SnowShadedTriangle*)work->prim;
 
             s32 a, b, c;
             u32 depth;
@@ -324,12 +310,12 @@ void SnowDrawTile(SnowDrawWork* work) {
                     depth = (s32)depth >> 2;
                     if (depth - 1 < SNOW_OT_SIZE - 1) {
                         SNOW_SET_TAG(prim, 6);
-                        prim->v[0].color = work->colors[a];
-                        prim->v[0].xy = work->sxy[a];
-                        prim->v[1].color = work->colors[b];
-                        prim->v[1].xy = work->sxy[b];
-                        prim->v[2].color = work->colors[c];
-                        prim->v[2].xy = work->sxy[c];
+                        prim->points[0].colorCode = work->colors[a];
+                        prim->points[0].xy = work->sxy[a];
+                        prim->points[1].colorCode = work->colors[b];
+                        prim->points[1].xy = work->sxy[b];
+                        prim->points[2].colorCode = work->colors[c];
+                        prim->points[2].xy = work->sxy[c];
                         addPrim(&work->ot[depth], prim);
                         prim++;
                     }
@@ -337,7 +323,7 @@ void SnowDrawTile(SnowDrawWork* work) {
             }
             work->prim = (u_long*)prim;
         } else {
-            SnowQuadPrim* prim = (SnowQuadPrim*)work->prim;
+            SnowGradient* prim = (SnowGradient*)work->prim;
             s32 a, b, c, d;
             u32 depth;
 
@@ -364,14 +350,14 @@ void SnowDrawTile(SnowDrawWork* work) {
                     depth = (s32)depth >> 2;
                     if (depth - 1 < SNOW_OT_SIZE - 1) {
                         SNOW_SET_TAG(prim, 8);
-                        prim->v[0].color = work->colors[a] | SNOW_QUAD_CODE;
-                        prim->v[0].xy = work->sxy[a];
-                        prim->v[1].color = work->colors[b];
-                        prim->v[1].xy = work->sxy[b];
-                        prim->v[2].color = work->colors[c];
-                        prim->v[2].xy = work->sxy[c];
-                        prim->v[3].color = work->colors[d];
-                        prim->v[3].xy = work->sxy[d];
+                        prim->points[0].colorCode = work->colors[a] | SNOW_QUAD_CODE;
+                        prim->points[0].xy = work->sxy[a];
+                        prim->points[1].colorCode = work->colors[b];
+                        prim->points[1].xy = work->sxy[b];
+                        prim->points[2].colorCode = work->colors[c];
+                        prim->points[2].xy = work->sxy[c];
+                        prim->points[3].colorCode = work->colors[d];
+                        prim->points[3].xy = work->sxy[d];
                         addPrim(&work->ot[depth], prim);
                         prim++;
                     }
