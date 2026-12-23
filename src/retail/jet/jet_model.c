@@ -35,10 +35,10 @@ JetModel* JetModelBuild(s32 infoIndex) {
     model->boundsMaxX = g_JetModelInfo[infoIndex].boundsMax.vx;
     model->boundsMinZ = g_JetModelInfo[infoIndex].boundsMin.vz;
     model->boundsMaxZ = g_JetModelInfo[infoIndex].boundsMax.vz;
-    model->reserved2 = 0;
+    model->unused2 = 0;
     model->triCount = numTri;
     model->texturedTriCount = numTexturedTris;
-    model->reserved8 = 0;
+    model->unused8 = 0;
     model->polyCount = numTri + numTexturedTris;
     model->tris = JetTrianglesAlloc(numTri);
     model->texturedTris = JetTexturedTrisAlloc(numTexturedTris);

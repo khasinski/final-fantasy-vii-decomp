@@ -166,9 +166,9 @@ void MagicUpdateThread(void) {
 void MagicUpdatePath(void) {
     MagicPowderEffect* effect = CURRENT_EFFECT;
     MagicPowderEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR distance;
-    MATRIX unusedMatrix;
+    MATRIX unusedMatrix; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

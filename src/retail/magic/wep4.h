@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-#define TARGET_COUNT 10
+#define ROCK_KINDS 3
 #define SPRAY_COUNT 4
 #define SPRAY_SIZE 100
 
@@ -16,7 +16,7 @@ typedef struct {
     s16 speed;        // of a rock: turn about X. Of a thrown target: turn about Z
     s16 kind;         // of a rock: the model, of a pillar: when it narrows, of a ring: height
     s16 change;
-    s16 index;
+    s16 index;        // of a spray and of a thrown target: which one, of a rock and of a ring: frames, see there
     s16 fadeFrame;
 } MagicEruptionEffect;
 
@@ -33,7 +33,7 @@ extern MagicEruptionEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos;
 extern s32 g_MagicCaster;
-extern s32 g_MagicTargets[TARGET_COUNT];
+extern s32 g_MagicTargets[NUM_BATTLE_ACTOR];
 extern s32 g_MagicTargetCount;
 extern u8 g_BattleMenuLocked;
 

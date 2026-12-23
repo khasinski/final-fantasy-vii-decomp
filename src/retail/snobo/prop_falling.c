@@ -4,10 +4,8 @@
 #include "tmd.h"
 
 s32 rand(void);
-void SnowPropIcicleDrop(SnowProp* prop);
 void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
-void SnowPropIcicleWait(SnowProp* prop);
 void SnowPropBallWait(SnowProp* prop);
 void SnowPropBounce(SnowProp* prop);
 
@@ -144,33 +142,6 @@ void SnowSpawnBoulder(s16 section, s16 path, SnowPos* pos) {
     prop->fade = -1;
 }
 
-void SnowPropIcicleDrop(SnowProp* prop) {
-    if (prop->timer++ < 8) {
-        prop->init.drawMode = SNOW_DRAW_G3_FOG;
-        prop->init.drawFlags = (8 - prop->timer) << 7;
-    } else {
-        prop->init.drawMode = SNOW_DRAW_G3;
-    }
-
-    prop->velY += 0x1000;
-    prop->init.pos.y += prop->velY;
-    if (prop->init.pos.y > prop->init.ground) {
-        prop->init.update = SnowPropFadeOut;
-        prop->timer = 0x3C;
-    }
-
-    if (prop->phase == 0 && prop->init.pos.y > prop->init.ground - 0x20000) {
-        SnowPlaySfx(3, SNOW_SFX_THUD, 0);
-        prop->phase = 1;
-    }
-
-    if (prop->hitFlags & SNOW_HIT_FAST) {
-        SnowPlaySfx(2, SNOW_SFX_PROP_HIT, 0);
-        prop->hitFlags = 0;
-        prop->init.hitRadius = 0;
-    }
-}
-
 void SnowPropBoulderWait(SnowProp* prop) {
     if (prop->section - g_SnowCurSec < 4) {
         if (--prop->timer != -1) {
@@ -213,26 +184,6 @@ void SnowPropBoulderRoll(SnowProp* prop) {
     prop->init.pos.z += prop->velZ;
     prop->init.rot.vx += g_SnowBoulderSpin[prop->init.param[3]];
     prop->init.rot.pad = 0;
-}
-
-// The icicle drops when the rider comes close.
-void SnowPropIcicleWait(SnowProp* prop) {
-    s32 dx;
-    s32 dz;
-
-    prop->fade = -(prop->section - g_SnowCurSec >= 3);
-    dx = (g_SnowRider.position.vx - prop->init.pos.x) >> 12;
-    dz = (g_SnowRider.position.vz - prop->init.pos.z) >> 12;
-    if (SquareRoot0(dx * dx + dz * dz) < g_SnowRider.speed + 0x400) {
-        prop->init.update = SnowPropIcicleDrop;
-        if (prop->init.param[0] & 1) {
-            prop->init.hitRadius = 0x60;
-        } else {
-            prop->init.hitRadius = 0x40;
-        }
-        prop->init.hitAbove = 0x100;
-        prop->init.hitBelow = 0x100;
-    }
 }
 
 void SnowPropBallWait(SnowProp* prop) {

@@ -22,7 +22,7 @@ void HighwayNodeInit(JetNode* node, s16 index) {
     node->next = NULL;
 }
 
-// Same as JetNodeAlloc.
+// Same as JetNodeAlloc. The callers pass 0, 0 and 1 for the unused parameters.
 JetNode* HighwayNodeAlloc(
     s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
     s16 rotZ) {
@@ -53,7 +53,7 @@ void HighwayNodeSetTransform(JetNode* node, SVECTOR* rot, VECTOR* pos) {
 
 // Like HighwayNodeAlloc, but with a VECTOR position and YXZ rotation.
 JetNode* HighwayNodeAllocYXZ(s16 modelId, JetNode* parent, VECTOR* pos, SVECTOR* rot) {
-    SVECTOR unused;
+    SVECTOR nodeRot; // Not used: HighwayNodeAlloc builds its rotation here, this function gets one.
     JetNode* node;
     s16 index;
 
@@ -137,10 +137,10 @@ JetModel* HighwayModelBuild(s32 infoIndex) {
     model->boundsMaxX = g_HighwayModelInfo[infoIndex].boundsMax.vx;
     model->boundsMinZ = g_HighwayModelInfo[infoIndex].boundsMin.vz;
     model->boundsMaxZ = g_HighwayModelInfo[infoIndex].boundsMax.vz;
-    model->reserved2 = 0;
+    model->unused2 = 0;
     model->triCount = numTri;
     model->texturedTriCount = numTexturedTris;
-    model->reserved8 = 0;
+    model->unused8 = 0;
     model->polyCount = numTri + numTexturedTris;
     model->tris = HighwayTrianglesAlloc(numTri);
     model->texturedTris = HighwayTexturedTrisAlloc(numTexturedTris);

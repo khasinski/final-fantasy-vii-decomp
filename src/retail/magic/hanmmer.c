@@ -31,7 +31,6 @@ void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 // Grows beside the target, then swings down on it.
 void MagicDrawHammer(void) {
     MagicHammerEffect* effect = CURRENT_EFFECT;
-    ModelRenderDesc* model = SCRATCH_MODEL;
     SVECTOR swing;
     SVECTOR rotation;
     SVECTOR offset;

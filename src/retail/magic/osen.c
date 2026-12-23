@@ -127,7 +127,7 @@ void MagicDrawShot(void) {
 void MagicDrawWave(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     SVECTOR rotation;
 #ifndef RETAIL_JP
     s32 x;

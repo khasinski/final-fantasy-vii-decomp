@@ -57,7 +57,7 @@ void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fad
 
 // Shines below the caster and sends out rays in random directions.
 void MagicDrawBurst(void) {
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
     SVECTOR pos;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* ray;
@@ -170,9 +170,9 @@ void MagicUpdateBushin(void) {
     }
     if (effect->frame == 185) {
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)].scale = 0x80;
-        if (effect->frame == 185) {
-            PLAY_SOUND(0x28, 0x241);
-        }
+    }
+    if (effect->frame == 185) {
+        PLAY_SOUND(0x28, 0x241);
     }
     if (effect->frame == 219) {
         PLAY_SOUND(0x28, 0x189);

@@ -10,7 +10,7 @@ void MagicDrawPuff(void) {
 
     g_MagicPuff.frameIndex = effect->frame;
     if (view->t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {

@@ -15,7 +15,7 @@ typedef struct {
     s16 height;
     s16 scale;
     s16 pad16;
-    s16 target; // of a page of puffs: its first;
+    s16 target; // of a page of puffs: its first
     s16 pad1A[3];
 } MagicSmokeEffect;
 
@@ -107,5 +107,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicSpawnSmoke);
     g_MagicNextPuff = 0;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x134);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x134);
 }

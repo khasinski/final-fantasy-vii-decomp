@@ -1,3 +1,9 @@
+#define NUM_ELEMENT_EFFECTS 4
+#define NUM_STATUS_EFFECTS 2
+#define STATUS_UNUSED 19 // the status without a name
+#define PAGE_LINE_HEIGHT 14
+
+// The names of the elements (page 1) and of the statuses (page 2). White: the equipment has the effect of the row.
 static void DrawElementPage(s32 x, s32 y) {
     s32 row;
     s32 i;
@@ -10,17 +16,17 @@ static void DrawElementPage(s32 x, s32 y) {
 
     switch (g_StatPage) {
     case 1:
-        SysMenuDrawString(x - 16, y - 16, g_StatElementLabels[0], 5);
-        SysMenuDrawString(x, y, g_StatElementLabels[2], 5);
-        SysMenuDrawString(x, y + 34, g_StatElementLabels[4], 5);
-        SysMenuDrawString(x, y + 68, g_StatElementLabels[5], 5);
-        SysMenuDrawString(x, y + 102, g_StatElementLabels[6], 5);
-        for (row = 0, baseY = y; row < 4; row++) {
+        SysMenuDrawString(x - 16, y - 16, g_StatElementLabels[0], TEXT_CYAN);
+        SysMenuDrawString(x, y, g_StatElementLabels[2], TEXT_CYAN);
+        SysMenuDrawString(x, y + 34, g_StatElementLabels[4], TEXT_CYAN);
+        SysMenuDrawString(x, y + 68, g_StatElementLabels[5], TEXT_CYAN);
+        SysMenuDrawString(x, y + 102, g_StatElementLabels[6], TEXT_CYAN);
+        for (row = 0, baseY = y; row < NUM_ELEMENT_EFFECTS; row++) {
             labelX = x + ELEMENT_MARGIN;
             for (i = 0, index = 0, labelY = baseY; i < NUM_ELEMENTS; i++, index += ELEMENT_NAME_SIZE) {
                 u32 mask = 1U << i;
 
-                // The original compiler keeps the shift operand in t0 across this scope.
+                // GCC only matches with a scope of its own around the switch.
                 {
                     switch (row) {
                     case 0:
@@ -39,10 +45,10 @@ static void DrawElementPage(s32 x, s32 y) {
                 }
                 label = (u8*)g_StatElementNames + index;
                 if (SysGetSingleStringWidth(label) + labelX > 350) {
-                    labelY += 14;
+                    labelY += PAGE_LINE_HEIGHT;
                     labelX = x + ELEMENT_MARGIN;
                 }
-                SysMenuDrawString(labelX, labelY, label, active ? 7 : 0);
+                SysMenuDrawString(labelX, labelY, label, active ? TEXT_WHITE : TEXT_GREY);
                 labelX += 10 + SysGetSingleStringWidth(label);
             }
             baseY += 34;
@@ -51,10 +57,10 @@ static void DrawElementPage(s32 x, s32 y) {
     case 2:
         x -= 16;
         y -= 2;
-        SysMenuDrawString(x - 14, y - 14, g_StatElementLabels[1], 5);
-        SysMenuDrawString(x - 10, y, g_StatElementLabels[2], 5);
-        SysMenuDrawString(x - 10, y + 72, g_StatElementLabels[3], 5);
-        for (row = 0, baseY = y; row < 2; row++) {
+        SysMenuDrawString(x - 14, y - 14, g_StatElementLabels[1], TEXT_CYAN);
+        SysMenuDrawString(x - 10, y, g_StatElementLabels[2], TEXT_CYAN);
+        SysMenuDrawString(x - 10, y + 72, g_StatElementLabels[3], TEXT_CYAN);
+        for (row = 0, baseY = y; row < NUM_STATUS_EFFECTS; row++) {
             labelX = x + STATUS_MARGIN;
 #ifdef STAT_POLYS_FOR_IMMUNITIES
             if (row == 1) {
@@ -62,10 +68,10 @@ static void DrawElementPage(s32 x, s32 y) {
                 SysMenuSetPoly(g_StatStatusPolys[g_MenuRenderBufferIndex]);
             }
 #endif
-            for (i = 0, index = 0, labelY = baseY; i < NUM_STATUSES; i++, index += 20) {
+            for (i = 0, index = 0, labelY = baseY; i < NUM_STATUSES; i++, index += STATUS_NAME_SIZE) {
                 u32 mask;
 
-                if (i == 19) {
+                if (i == STATUS_UNUSED) {
                     continue;
                 }
                 mask = 1U << i;
@@ -79,10 +85,10 @@ static void DrawElementPage(s32 x, s32 y) {
                 }
                 label = (u8*)&g_StatStatusNames + index;
                 if (SysGetSingleStringWidth(label) + labelX > STATUS_RIGHT) {
-                    labelY += 14;
+                    labelY += PAGE_LINE_HEIGHT;
                     labelX = x + STATUS_MARGIN;
                 }
-                SysMenuDrawString(labelX + STATUS_INDENT, labelY, label, active ? 7 : 0);
+                SysMenuDrawString(labelX + STATUS_INDENT, labelY, label, active ? TEXT_WHITE : TEXT_GREY);
                 labelX += 6 + SysGetSingleStringWidth(label);
             }
             baseY += 72;

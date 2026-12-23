@@ -7,6 +7,7 @@
 #include "../snobo/run.h"
 #include "finish.h"
 #include "ghost.h"
+#include "menu_ids.h"
 #include <libgpu.h>
 
 // Four seconds.
@@ -25,7 +26,7 @@
 #else
 #define SNOW_GHOST_FRAMES 0x1BB0
 #define SNOW_KEEPS_GHOST() (g_SnowRunTime.value < g_SnowGhosts[g_SnowCourseIdx].time.value)
-#define SnowDrawFinishMenu(choice) SnowDrawMenu(0, choice)
+#define SnowDrawFinishMenu(choice) SnowDrawMenu(SNOW_MENU_FINISH, choice)
 #endif
 
 void SnowDrawFinishBanner(s32 frame);

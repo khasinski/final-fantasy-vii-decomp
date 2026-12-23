@@ -123,7 +123,7 @@ void MagicDrawCrystal(void) {
 void MagicUpdateCross(void) {
     MagicCrossEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicCrossEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

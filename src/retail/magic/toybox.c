@@ -17,8 +17,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicToyEffect;
 
-#define TOY_MODEL ((ModelRenderDesc*)0x1F800000)
-
 extern MagicToyEffect g_BattleEffectSlots[];
 extern s32 g_MagicHammerModel[];
 extern s32 g_MagicToyModel1[];
@@ -38,7 +36,7 @@ void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 
 #define HIT_TARGETS()                                                                                                  \
-    for (i = 0; i < 10; i++) {                                                                                         \
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
         if ((1 << i) & g_MagicTargets) {                                                                               \
             BattleQueueTargetImpact(i);                                                                                \
         }                                                                                                              \
@@ -75,13 +73,13 @@ void MagicDrawHammer(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    TOY_MODEL->model = g_MagicHammerModel;
-    TOY_MODEL->flags = MODEL_DEPTH_CUE;
-    TOY_MODEL->uvOffset = 0;
-    TOY_MODEL->color = 0;
-    TOY_MODEL->tpage = 0;
-    TOY_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(TOY_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicHammerModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 26) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -118,13 +116,13 @@ void MagicDrawToy(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    TOY_MODEL->model = g_MagicToyModel;
-    TOY_MODEL->flags = MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS;
-    TOY_MODEL->uvOffset = 0;
-    TOY_MODEL->color = 0;
-    TOY_MODEL->tpage = 0;
-    TOY_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(TOY_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicToyModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 26) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -136,7 +134,7 @@ void MagicDrawToy(void) {
             effect->offset += effect->fall;
         }
         if (effect->frame == 6) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xA6);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xA6);
         }
         effect->frame++;
     }
@@ -250,7 +248,7 @@ void MagicStartHammer(void) {
     effect->spin = 0x13C;
     effect->size = 0x39DF;
     effect->growth = 0x74;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0xA4);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0xA4);
 }
 
 #define START_TOY(function, toy, toySize, outer, inner, dustSize, speed)                                               \
@@ -263,20 +261,20 @@ void MagicStartHammer(void) {
         BattleEntityGetCenter(g_MagicTargets, &center);                                                                \
         center.vy = 0;                                                                                                 \
         slots = g_BattleEffectSlots;                                                                                   \
-        effect = &slots[BattleEffectRegister(MagicDrawToy)];                                             \
+        effect = &slots[BattleEffectRegister(MagicDrawToy)];                                                           \
         effect->pos = center;                                                                                          \
         effect->angle = rand() % 0x1000;                                                                               \
         effect->size = toySize;                                                                                        \
         effect->offset = -3500;                                                                                        \
         effect->fall = 583;                                                                                            \
         g_MagicToyModel = toy;                                                                                         \
-        effect = &slots[BattleEffectRegister(MagicUpdateDust)];                                          \
+        effect = &slots[BattleEffectRegister(MagicUpdateDust)];                                                        \
         effect->pos = center;                                                                                          \
         effect->angle = outer;                                                                                         \
         effect->spin = inner;                                                                                          \
         effect->size = dustSize;                                                                                       \
         effect->growth = speed;                                                                                        \
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x85);                                       \
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x85);                            \
     }
 
 START_TOY(MagicStartToy1, g_MagicToyModel1, 0x19E7, 2600, 1700, 0x39DF, 211)

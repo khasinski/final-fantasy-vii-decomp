@@ -16,20 +16,20 @@ extern SVECTOR g_BattleCameraPos;
 extern u8 g_BattleStageHideFlags;
 extern MATRIX g_MagicLocal;
 extern SVECTOR g_MagicAngles;
-extern s16 g_MagicScreen[2];
-extern RECT g_MagicScreenArea;
+extern SVECTOR g_MagicGroundCenter; // vy: how far above it the picture is taken
+extern RECT g_MagicGroundRect;
 extern SVECTOR g_MagicSeat[2];
 extern MagicWork* g_MagicWork;
 extern s32 g_MagicTargets;
 
-void MagicOpenSky(s16* screen, RECT* area);
-void MagicBuildSky(void);
-void MagicDrawSky(void);
+void MagicRenderGround(SVECTOR* pos, RECT* rect);
+void MagicBuildGround(void);
+void MagicDrawGround(void);
 void MagicDrawFlame(void);
 void MagicDrawPillar(void);
 void MagicAddEmbers(void);
 void MagicAddFeathers(void);
-void MagicSinkModel(void);
+void MagicRaiseModel(void);
 void MagicDrawHalo(void);
 void MagicDrawBurst(void);
 void MagicDrawGlow(void);
@@ -50,9 +50,9 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < 10) {
             if (frame == 0) {
-                g_MagicScreen[1] = ReadGeomScreen() * 24;
-                MagicOpenSky(g_MagicScreen, &g_MagicScreenArea);
-                MagicBuildSky();
+                g_MagicGroundCenter.vy = ReadGeomScreen() * 24;
+                MagicRenderGround(&g_MagicGroundCenter, &g_MagicGroundRect);
+                MagicBuildGround();
             }
         } else if ((frame -= 10) < 45) {
             if (frame == 0) {
@@ -64,7 +64,7 @@ void MagicUpdateSequence(void) {
                 added->velocity.vy = 156;
                 added->velocity.vz = 0;
                 added->scale = 0x1000;
-                BattleEffectRegister(MagicDrawSky);
+                BattleEffectRegister(MagicDrawGround);
                 BattleAkaoCommand(0x22, 0x40, 0x1F1, 0x1F2, 0x1F3);
             }
         } else if ((frame -= 45) < 20) {
@@ -88,7 +88,7 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicAddEmbers);
                 BattleEffectRegister(MagicAddFeathers);
-                BattleEffectRegister(MagicSinkModel);
+                BattleEffectRegister(MagicRaiseModel);
                 BattleEffectRegister(MagicDrawHalo);
             }
         } else if ((frame -= 20) < 25) {

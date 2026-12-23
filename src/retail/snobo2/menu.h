@@ -1,6 +1,7 @@
 #ifndef RETAIL_SNOW_MENU_H
 #define RETAIL_SNOW_MENU_H
 
+#include "menu_ids.h"
 #include "../snobo/snow.h"
 #include "../snobo/prims.h"
 #include <libgte.h>

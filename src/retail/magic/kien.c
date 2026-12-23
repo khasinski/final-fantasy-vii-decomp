@@ -60,7 +60,7 @@ void MagicUpdateBlade(void) {
     MagicBladeEffect* child;
     MATRIX matrix;
     SVECTOR offset;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 flag;
     s16 i;
 
@@ -110,7 +110,7 @@ void MagicUpdateBlade(void) {
 }
 
 void MagicSpawnBlade(s32 target, s32 caster) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicBladeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlade)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);

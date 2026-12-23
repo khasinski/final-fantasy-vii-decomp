@@ -61,7 +61,7 @@ void MagicTifaFinalHeaven(void) {
         MagicBuildCircle(32, 0x400);
     }
     if (effect->frame == 12) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x241);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x241);
     }
     time = (u16)effect->frame;
     if (time >= 12 && time < 62) {
@@ -174,7 +174,7 @@ void MagicTifaFinalHeaven(void) {
             added->blast.duration = 18;
             added->blast.fadeStart = 12;
         }
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x176);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x176);
     }
     if (effect->frame >= 89 && effect->frame < 95) {
         value = effect->scale + (effect->scale >> 1);

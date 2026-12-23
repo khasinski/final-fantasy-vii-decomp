@@ -490,8 +490,8 @@ typedef struct {
 
 // The parts of g_AkaoCmd, which this program sets as separate variables.
 extern s16 g_CondorSoundCmd;
-extern s32 g_CondorSoundParam1;
-extern s32 g_CondorSoundParam2;
+extern s32 g_CondorSoundParam1; // where the sound comes from, 0x40 in the middle; for music its address
+extern s32 g_CondorSoundId;
 extern s32 g_CondorFiles[][2]; // sector and size
 extern CondorSavedUnit g_CondorSavedUnits[];
 extern CondorSpawn* g_CondorSpawnBuf;
@@ -609,7 +609,7 @@ extern s16 g_CondorCursorMoved; // looks again for a unit under the cursor
 extern s16 g_CondorPauseFlag;
 extern u16 g_CondorCamX;
 extern u16 g_CondorCamY;
-extern s16 g_CondorScaleDivisor; // of the distance, for the scale of a unit
+extern u16 g_CondorScaleDivisor; // of the distance, for the scale of a unit
 extern u16 g_CondorSavedCamX;
 extern u16 g_CondorSavedCamY;
 extern u16 g_CondorOldAim; // before the player turned the unit
@@ -736,7 +736,7 @@ void CondorUpdatePopups(void);
 void CondorDrawFlash(void);
 s32 CondorDrawMap(u_long* ot);
 void CondorDrawNavDebug(u_long* ot, s32 bufIdx);
-void CondorLoadStageAssets(s32 x, s32 y, s32 unused);
+void CondorLoadStageAssets(s32 x, s32 y, s32 one); // the last one is not used
 void CondorInitStageUnits(void);
 void CondorInitBattle(void);
 void CondorRunFrame(s16 input);
@@ -790,8 +790,8 @@ void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1);
 void CondorDrawKindInfo(s16 type);
 s32 CondorSpawnAllyUnit(u8 type);
 void CondorUploadName(s16 type, s16 index);
-void CondorLoadFile(s32 index, s32 unused, u_long* dst);
-void CondorLoadFileLzs(s32 index, s32 unused, u_long* dst);
+void CondorLoadFile(s32 index, s32 size, u_long* dst);
+void CondorLoadFileLzs(s32 index, s32 size, u_long* dst);
 void CondorStepUnitAnim(CondorUnit* unit);
 void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx);
 void CondorSpawnInitialAllies(void);
@@ -857,7 +857,7 @@ enum CondorMenuSound { CONDOR_SOUND_OK = 1, CONDOR_SOUND_REFUSED = 3, CONDOR_SOU
 static inline void CondorPlayMenuSound(s32 sound) {
     g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL4;
     g_CondorSoundParam1 = 0x40;
-    g_CondorSoundParam2 = sound;
+    g_CondorSoundId = sound;
     AkaoExec();
 }
 

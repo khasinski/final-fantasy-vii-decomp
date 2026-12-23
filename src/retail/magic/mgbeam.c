@@ -10,7 +10,7 @@ extern u_long g_MagicTexture[];
 
 void MagicDrawRing(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicBeamEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicRingAngles, &matrix);
@@ -36,15 +36,14 @@ void MagicDrawRing(void) {
 
 // Three rings leave the muzzle every frame and turn about each other. Puffs rise where they hit.
 void MagicUpdatePath(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR offset;
     SVECTOR velocity;
     SVECTOR muzzle;
-    VECTOR unused2[2];
+    VECTOR unused2[2]; // the original reserves this space
     s32 flag;
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
-    s16 angle;
     s16 i;
 
     if (g_BattlePaused) {

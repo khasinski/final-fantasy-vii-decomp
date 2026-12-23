@@ -80,7 +80,7 @@ void MagicDrawBurst(void) {
 
 void MagicDrawShot(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicShotEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicShotRotation, &matrix);
@@ -111,11 +111,11 @@ void MagicDrawShot(void) {
 void MagicUpdateShots(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR offset;
     SVECTOR velocity;
     SVECTOR muzzle;
-    MATRIX unused2;
+    MATRIX unused2; // the original reserves this space
     s32 flag;
     s16 i;
 

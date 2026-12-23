@@ -23,7 +23,8 @@ void SnowRunScript(void) {
     s32 i;
     const u8* cmd;
 
-    // The trigger block precedes the scan in the original code.
+    // The original jumps over the trigger block to the scan. With the block in the loop, in an inline function or
+    // behind a second test GCC never puts it there.
     goto search;
 trigger:
     g_SnowScriptIndex = g_SnowTriggerTarget[i];

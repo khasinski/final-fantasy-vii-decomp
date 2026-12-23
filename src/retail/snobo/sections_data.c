@@ -5,12 +5,9 @@
 
 // The props of the first course: what they are like, where they stand and which function places them.
 
-void SnowPropMoogleIdle(SnowProp* prop);
 void SnowPropSignHit(SnowProp* prop);
-void SnowPropSnowman(SnowProp* prop);
 void SnowPropTree(SnowProp* prop);
 void SnowPropTreeSway(SnowProp* prop);
-void SnowPropObstacle(SnowProp* prop);
 void SnowPropBalloonBob(SnowProp* prop);
 void SnowPropHitToSink(SnowProp* prop);
 void SnowPropWalkBounce(SnowProp* prop);

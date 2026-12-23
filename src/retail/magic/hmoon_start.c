@@ -17,7 +17,7 @@ void MagicSelectPage(void);
 void MagicDrawMoon(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     VECTOR scale;
     MagicMoonWork* work;

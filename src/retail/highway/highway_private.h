@@ -44,7 +44,7 @@ typedef struct {
     /* 0x0 */ u16 maxHp;
     /* 0x2 */ u16 hp;
     /* 0x4 */ s16 damage;
-    /* 0x6 */ s16 reserved;
+    /* 0x6 */ s16 unused6; // only cleared
     /* 0x8 */ u8 flash;
     /* 0x9 */ u8 iconState;
 } HighwayGauge; // size: 0xA
@@ -199,9 +199,7 @@ typedef union {
 } HighwayRiderState; // size: 0x140
 
 typedef struct {
-    /* 0x00 */ s32 reserved0;
-    /* 0x04 */ s32 reserved4;
-    /* 0x08 */ s32 reserved8;
+    /* 0x00 */ s32 unused0[3]; // only cleared: the state has the position
     /* 0x0C */ s32 : 32;
     /* 0x10 */ SVECTOR rotation;
     /* 0x18 */ JetNode* nodes[10];
@@ -234,7 +232,7 @@ typedef struct {
     /* 0x60 */ char pad60[0x18];
     /* 0x78 */ s32 riderIndex;
     /* 0x7C */ char pad7C[0x2C];
-    /* 0xA8 */ s32 reservedA8;
+    /* 0xA8 */ s32 unusedA8; // only cleared
     /* 0xAC */ char padAC[0x28];
     /* 0xD4 */ JetNode* node;
     /* 0xD8 */ s16 index; // -1 when free
@@ -320,7 +318,7 @@ typedef struct {
     /* 0x060 */ VECTOR currentPoint;
     /* 0x070 */ VECTOR nextPoint;
     /* 0x080 */ char pad80[0x28];
-    /* 0x0A8 */ char padA8[0x20];
+    /* 0x0A8 */ char unusedA8[0x20]; // only its address is kept
     /* 0x0C8 */ MATRIX worldMatrix;
     /* 0x0E8 */ char padE8[0x20];
     /* 0x108 */ SVECTOR vertices[11];
@@ -466,7 +464,7 @@ extern u8 g_HighwayBackdropOn3;
 extern HighwayCameraMatrices* g_HighwayCameraMatrices;
 extern s32 g_HighwayFogFar;
 extern s32 g_HighwayFarLimit1;
-extern void* g_HighwayScratchA8;
+extern void* g_HighwayUnusedScratch; // set, but nothing reads it
 extern s32 g_HighwayStoryEnding;
 extern HighwayCameraMatrices g_HighwayCameraStorage;
 
@@ -562,11 +560,11 @@ typedef struct {
     /* 0x00 */ MATRIX m;
     /* 0x20 */ s32 lastFrame[20]; // per animation
     /* 0x70 */ char pad70[0x28];
-    /* 0x98 */ s32 reserved98;
-    /* 0x9C */ s32 reserved9C;
+    /* 0x98 */ s32 unused98; // only cleared, like the next one
+    /* 0x9C */ s32 unused9C;
     /* 0xA0 */ s32 animation;
     /* 0xA4 */ s32 frame;
-    /* 0xA8 */ s32 reservedA8;
+    /* 0xA8 */ s32 unusedA8; // only cleared
     /* 0xAC */ s16 flash; // set to 0xFF when hit
     /* 0xAE */ s16 applyFlash;
     /* 0xB0 */ s16 lastAnimation;

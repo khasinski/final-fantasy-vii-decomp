@@ -8,7 +8,7 @@
 extern AntlionPitMesh g_AntlionPitMeshData[]; // g_MagicTimData of the code
 extern s32 g_BattleShadowModel[];
 
-SVECTOR g_MagicPitRot = {0, 0, 0};
+SVECTOR g_MagicPlaceAngle = {0, 0, 0};
 MATRIX g_MagicPlace = {0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 0, 0};

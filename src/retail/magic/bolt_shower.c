@@ -21,7 +21,7 @@ extern u_long g_MagicPage[];
 // One bolt of many. It fades in four frames and throws up sparkles the whole time.
 void MagicDrawBolt(void) {
     SpriteRenderDesc bolt = {(SpriteAnim*)&g_MagicTexture[0x8030], {0x80, 0x80, 0x80, 0x2E}};
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
     s32 frame = effect->frame;
     s32 i;
@@ -59,7 +59,7 @@ void MagicDrawBolt(void) {
 
 // Lightning over the whole screen. Four pictures, then the same four mirrored.
 void MagicDrawScreenBolt(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame & 7;
 
     if (frame < 4) {
@@ -106,13 +106,13 @@ void MagicDrawScreenBolt(void) {
 
 // Five bolts around the targets, sparks on each of them and lightning over the screen.
 void MagicUpdateBolt(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
     MagicBoltEffect* child;
     MagicBoltEffect* ground;
     MagicRockEffect* rock;
     s32 i;
     s32 target;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -144,7 +144,7 @@ void MagicUpdateBolt(void) {
         ground->pos = child->pos;
     }
     if (effect->frame == 40) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -177,7 +177,7 @@ void MagicUpdateBolt(void) {
 
 // Only one page of its own: the texture is in VRAM by now, so its memory serves as the other.
 void MagicFlipPage(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = effect->frame == 0 ? g_MagicPage : g_MagicTexture;
     effect->frame ^= 1;
@@ -198,5 +198,5 @@ void MagicStart(s32 targetMask, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBolt)];
     effect->caster = caster;
     effect->target = g_BattleHitActor;
-    BattleAkaoCommand(0x20, 0x40, 0x56);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x56);
 }

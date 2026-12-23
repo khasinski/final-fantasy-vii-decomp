@@ -55,6 +55,7 @@ static void JetNodeInit(JetNode* node, s16 index) {
     node->next = 0;
 }
 
+// The callers pass 0, 0 and 1 for the unused parameters.
 JetNode* JetNodeAlloc(
     s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
     s16 rotZ) {

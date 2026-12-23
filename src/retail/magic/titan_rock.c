@@ -29,10 +29,10 @@ void MagicDrawRock(void) {
     }
     frame = effect->frame;
     if (frame < 10) {
-        g_MagicRock.flags = 0x80;
+        g_MagicRock.flags = MODEL_DEPTH_CUE;
         g_MagicRock.color = 0;
     } else if ((frame -= 10) < 5) {
-        g_MagicRock.flags = 0x88;
+        g_MagicRock.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         g_MagicRock.color = frame * 0x800 / 5 + 0x800;
     } else {
         effect->startFrame = EFFECT_DONE;

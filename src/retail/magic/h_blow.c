@@ -106,6 +106,7 @@ void MagicDrawRing(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
+        // `level` is set again below, but the original has this value in its register.
         g_MagicRing.color = level = (effect->frame << 12) / RING_FRAMES;
     }
     if (effect->frame < RING_FRAMES) {

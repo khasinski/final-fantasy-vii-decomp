@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define TARGET_COUNT 10
 #define PUFF_COUNT 444
 
 typedef struct {
@@ -75,7 +74,7 @@ void MagicDrawSmoke(void) {
     }
 }
 
-// One or two blasts of each kind every frame, anywhere in the box.
+// One or two blasts of each kind every frame, anywhere in the box. Only the first of the two is ever drawn.
 void MagicUpdateBlasts(void) {
     MagicBlastEffect* effect;
     MagicBlastEffect* puffs;
@@ -123,11 +122,11 @@ void MagicUpdateBlasts(void) {
         }
         g_MagicNextPuff = index;
         if ((effect->frame & 1) == 0) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x7C);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x7C);
         }
     }
     if (effect->frame == 44) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }

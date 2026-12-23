@@ -8,7 +8,7 @@ extern s16 g_MagicRingWidths[5];
 void MagicUpdateFang(void) {
     MagicFangEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicFangEffect* child;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
     s32 angle;
     s16 i;
 

@@ -41,15 +41,15 @@ void MagicDrawPillar(void) {
     s32 angle;
 
     fade = (effect->frame << 12) / 55;
-    height = ((g_BattleModels[SUMMON].rootTrans.vy + 27500) << 12) / 2000;
+    height = ((g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy + 27500) << 12) / 2000;
     g_MagicPillarScale.vy = height > 0x7FFF ? 0x7FFF : height;
     angle = effect->frame * 128;
     g_MagicPillarAngle.vy = angle;
     RotMatrixYXZ(&g_MagicPillarAngle, MATRIX_WORK);
     ScaleMatrix(MATRIX_WORK, &g_MagicPillarScale);
-    MATRIX_WORK->t[0] = g_BattleModels[SUMMON].rootTrans.vx;
-    MATRIX_WORK->t[1] = g_BattleModels[SUMMON].rootTrans.vy + 2000;
-    MATRIX_WORK->t[2] = g_BattleModels[SUMMON].rootTrans.vz;
+    MATRIX_WORK->t[0] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx;
+    MATRIX_WORK->t[1] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy + 2000;
+    MATRIX_WORK->t[2] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz;
     CompMatrix(&g_BattleWorldView, MATRIX_WORK, MATRIX_WORK);
     SetRotMatrix(MATRIX_WORK);
     SetTransMatrix(MATRIX_WORK);

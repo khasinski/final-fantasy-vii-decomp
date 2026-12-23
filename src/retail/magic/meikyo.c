@@ -198,7 +198,7 @@ void MagicDrawMirror(void) {
 void MagicUpdateMirrors(void) {
     MagicMirrorEffect* effect = CURRENT_EFFECT;
     MagicMirrorEffect* mirror;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
     s16 i;
 
     MagicDrawParticles();

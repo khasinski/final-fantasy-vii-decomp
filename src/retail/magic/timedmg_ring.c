@@ -2,7 +2,7 @@
 #include "timedmg.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;
@@ -15,7 +15,7 @@ extern MATRIX g_MagicRingMat;
 
 // Sixteen sprites on a wavy ring that opens, turns about the target and flies apart.
 void MagicDrawClockRing(void) {
-    TimeDmgRingEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TimeDmgRingEffect* effect = CURRENT_EFFECT;
     SVECTOR* point = (SVECTOR*)0x1F800008;
     MATRIX* rotation = (MATRIX*)0x1F800010;
     DVECTOR* screen = (DVECTOR*)0x1F800030;
@@ -38,7 +38,7 @@ void MagicDrawClockRing(void) {
         g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b = -(frame << 7) / 10 + 0x80;
         radius = frame * 400 + 1000;
     } else {
-        effect->state = -1;
+        effect->startFrame = EFFECT_DONE;
         return;
     }
     ReadGeomOffset(&ox, &oy);

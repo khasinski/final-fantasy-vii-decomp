@@ -2,6 +2,7 @@
 
 #include "sea.h"
 
+#ifndef RETAIL_JP // JP splits the triangles: nonmatching/retail/submar/sea_split.c
 // Draws a triangle of the floor. What is nearer than the picture is cut off.
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     SeaWork* work;
@@ -72,8 +73,9 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
             work->depth[2] = z2;
             break;
         case 0:
-        case 7:
             break;
+        case 7:
+            return;
     }
     gte_readside(side);
     if (side <= 0) {
@@ -232,7 +234,7 @@ void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1) {
         *(u_long*)&poly->x1 = xy1;
         *(u_long*)&poly->x2 = xy2;
         entry = &SEA_WORK->ot[SEA_WORK->otz];
-        *(u_long*)poly = SUB_ADDR(*entry) | 0x06000000;
+        *(u_long*)poly = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
         *entry = SUB_ADDR(poly);
         poly++;
         SEA_WORK->poly = poly;
@@ -295,7 +297,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         *(u_long*)&poly->r0 = SEA_WORK->code | SUB_ADDR(SEA_WORK->edgeColor);
     }
     entry = &SEA_WORK->ot[SEA_WORK->otz];
-    *(u_long*)poly = SUB_ADDR(*entry) | 0x06000000;
+    *(u_long*)poly = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
     *entry = SUB_ADDR(poly);
     poly++;
     SEA_WORK->poly = poly;
@@ -348,7 +350,8 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         *(u_long*)&poly->r2 = color;
     }
     entry = &SEA_WORK->ot[SEA_WORK->otz];
-    *(u_long*)poly = SUB_ADDR(*entry) | 0x06000000;
+    *(u_long*)poly = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
     *entry = SUB_ADDR(poly);
     SEA_WORK->poly = poly + 1;
 }
+#endif

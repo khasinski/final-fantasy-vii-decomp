@@ -20,7 +20,7 @@ void MagicDrawEnergyOrb(void) {
         if (frame < 10) {
             *(u32*)&g_MagicOrbDesc.color = 0x2E808080;
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -62,7 +62,7 @@ void MagicSpawnEnergyOrbs(void) {
             child->scale = rand() % 0x300 + 0x300;
         }
         if (++effect->frame >= 22) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -88,7 +88,7 @@ void MagicDrawChargeBall(void) {
                 t = (frame << 12) / 15;
                 scale = (-(t * 0x1800) >> 12) + 0x2000;
             } else {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }

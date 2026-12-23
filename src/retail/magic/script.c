@@ -123,7 +123,7 @@ void MagicUpdateCamera(void) {
 #ifdef CAM_REPEAT_EASE
     s32 pass;
 #endif
-    u8 unused[0x100]; // Reserved stack space in the original function.
+    u8 unused[0x100]; // the original reserves this space
     s32 flag;
 
 #ifdef CAM_DETACHED

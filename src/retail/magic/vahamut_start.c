@@ -30,13 +30,13 @@ void MagicUpdateScene(void) {
                 BattleFixedPointRampUpdateInit(0x1000, 5);
             }
             if (frame == 9) {
-                g_BattleStageHideFlags |= 7;
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
             }
         } else if ((frame -= 10) < 45) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnSparks);
                 BattleEffectRegister(MagicDrawSky);
-                BattleAkaoCommand(0x22, 0x40, 0x27C, 0x27D, 0x27E);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x27C, 0x27D, 0x27E);
             }
         } else if ((frame -= 45) < 30) {
             // the sky opens
@@ -46,7 +46,7 @@ void MagicUpdateScene(void) {
             }
         } else if ((frame -= 10) < 60) {
             if (frame == 50) {
-                BattleAkaoCommand(0x22, 0x40, 0x27F, 0x280, 0x281);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x27F, 0x280, 0x281);
             }
         } else if ((frame -= 60) < 55) {
             if (frame == 0) {
@@ -59,7 +59,7 @@ void MagicUpdateScene(void) {
                 BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
             }
             if (frame == 0) {
-                g_BattleStageHideFlags &= ~7;
+                g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
                 BattleFixedPointRampUpdateInit(0x800, 55);
                 g_BattleStageFarColor.r = 0;
                 g_BattleStageFarColor.g = 0;
@@ -75,7 +75,7 @@ void MagicUpdateScene(void) {
                 BattleEffectRegister(MagicSpawnChargeLines);
             }
             if (frame == 10) {
-                BattleAkaoCommand(0x22, 0x40, 0x282, 0x283, 0x284);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x282, 0x283, 0x284);
             }
         } else if ((frame -= 40) < 5) {
             if (frame == 0) {
@@ -109,7 +109,7 @@ void MagicUpdateScene(void) {
                 child->scale = 0x1000;
             }
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x285, 0x286, 0x287);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x285, 0x286, 0x287);
             }
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
@@ -131,7 +131,7 @@ void MagicUpdateScene(void) {
 // The dragon comes down, rises a little and stays until it leaves.
 void MagicMoveSummon(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
-    BattleModel* model = &g_BattleModels[SUMMON];
+    BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
     EffectModelStartEvent* event;
     s32 frame;
     s32 t;
@@ -148,7 +148,7 @@ void MagicMoveSummon(void) {
                 event->Pos.vy = g_MagicSummonWork->vy + g_MagicPlace.t[1];
                 event->Pos.vz = g_MagicSummonWork->vz + g_MagicPlace.t[2];
                 event->RotY = g_MagicPlaceAngle.vy + 0x800;
-                g_BattleModels[SUMMON].scale = 0xC00;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0xC00;
             }
             t = MagicEaseCamera((frame << 12) / 60, 0x280);
             g_MagicSummonPos.vy = (t * 23500 >> 12) - 27500;
@@ -192,5 +192,5 @@ void MagicStart(s32 targets, s32 caster) {
     } else {
         MagicSpawnCamera(g_MagicPathB, &g_MagicPlace, caster);
     }
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

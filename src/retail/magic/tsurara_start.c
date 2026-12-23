@@ -31,7 +31,7 @@ void MagicDrawBurst(void) {
 void MagicUpdateTsurara(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
     MagicTsuraraEffect* child;
-    MATRIX unused[2];
+    MATRIX unused[2]; // the original reserves this space
     s16 angle;
     s16 i;
 
@@ -101,7 +101,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicSelectPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnTsurara);
-    BattlePlaySoundAtActor(0x16E, caster, 0x40);
+    BattlePlaySoundAtActor(0x16E, caster, AKAO_PAN_CENTER);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
     g_BattleStageFarColor.b = 0x40;
     BattleFixedPointRampUpdateInit(0x1000, 10);

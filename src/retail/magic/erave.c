@@ -97,7 +97,7 @@ void MagicUpdateAttack(void) {
         g_BattleModels[g_MagicSource].rootRot.vy = g_MagicNextPos.pad;
     }
     if (effect->frame == g_MagicHitFrames[effect->u.attack.hit] && effect->u.attack.hit < HIT_COUNT) {
-        event = BattleEventQueuePush(10);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event[0] = effect->u.attack.target;
         event[8] = effect->u.attack.hit;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHit)];

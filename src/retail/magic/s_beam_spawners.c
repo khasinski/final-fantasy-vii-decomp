@@ -2,7 +2,7 @@
 #include "s_beam.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;
@@ -15,12 +15,12 @@ typedef struct {
 extern SBeamSpawnEffect g_BattleEffectSlots[];
 
 void MagicSpawnSubBeams(void) {
-    SBeamSpawnEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SBeamSpawnEffect* effect = CURRENT_EFFECT;
     SBeamSpawnEffect* beam;
     SBeamSpawnEffect* flash;
 
     if (!g_BattlePaused) {
-        if ((s16)(slot->frame % 3) == 0) {
+        if ((s16)(effect->frame % 3) == 0) {
             beam = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSubBeam)];
             beam->pos.vx = g_MagicTargetCenter.vx + (rand() % 6000 - 3000);
             beam->pos.vy = 0;
@@ -34,8 +34,8 @@ void MagicSpawnSubBeams(void) {
             flash->pos = beam->pos;
             flash->scale = 0x800;
         }
-        if (++slot->frame >= 33) {
-            slot->state = -1;
+        if (++effect->frame >= 33) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

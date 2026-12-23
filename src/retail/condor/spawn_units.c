@@ -21,7 +21,7 @@ void CondorSpawnInitialAllies(void) {
     CondorUnit* unit;
     CondorSpawn* spawn;
     CondorSavedUnit* saved;
-    s32 unused[2];
+    CondorPoint unused; // the frame of the original has room for a second point
     CondorPoint point;
     s16 failed;
     s32 slot;

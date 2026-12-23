@@ -74,7 +74,7 @@ void MagicTurnGround(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicHole, &g_cDb->ot[4095], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->ot[4095], 0x40);
+    BattleAddDrawModePrim(&g_cDb->ot[4095], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < 64) {

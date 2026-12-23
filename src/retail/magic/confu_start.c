@@ -7,7 +7,7 @@ void MagicStartDoll(void) {
     SVECTOR head;
     SVECTOR rotation;
     MATRIX matrix;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 count;
     s32 i;
 

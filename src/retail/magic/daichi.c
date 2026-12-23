@@ -179,6 +179,7 @@ void MagicUpdateRibbon(void) {
             sparkle->pos.vz = g_MagicRibbonPoint->vz + (rand() % 600 - 300);
         }
     }
+    // While the battle is paused the level is not set, a mistake of the original.
     MagicDrawRibbon(effect->ribbon, level);
 }
 

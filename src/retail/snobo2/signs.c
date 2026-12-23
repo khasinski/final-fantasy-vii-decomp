@@ -12,7 +12,6 @@ void SnowLeftSignFall(SnowProp* prop);
 void SnowRightSignFall(SnowProp* prop);
 void SnowLeftSign(SnowProp* prop);
 void SnowRightSign(SnowProp* prop);
-void SnowPropObstacle(SnowProp* prop);
 
 SnowPropInit g_SnowLeftSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
                                             SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowLeftSign);
@@ -61,7 +60,7 @@ void SnowLeftSign(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowLeftSignFall;
-            SnowPlaySfx(1, SNOW_SFX_10C, 127);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
         } else {
             prop->init.update = SnowPropFallen;
         }
@@ -89,7 +88,7 @@ void SnowRightSign(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowRightSignFall;
-            SnowPlaySfx(1, SNOW_SFX_10C, 127);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
         } else {
             prop->init.update = SnowPropFallen;
         }

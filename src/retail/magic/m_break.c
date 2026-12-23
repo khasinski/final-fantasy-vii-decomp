@@ -37,7 +37,7 @@ void MagicDrawBall(void) {
     s32 frame = effect->frame;
     VECTOR scale;
     MATRIX view;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
 
     if (frame < CHARGE_FRAMES) {
         scale.vx = scale.vy = scale.vz = frame * 448 / CHARGE_FRAMES + 64;

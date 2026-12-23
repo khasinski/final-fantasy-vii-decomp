@@ -52,7 +52,7 @@ void MagicDrawRing(void) {
         SetRotMatrix(matrix);
         SetTransMatrix(matrix);
         g_BattlePrim = BattleModelAddPrims(&g_MagicPit, &g_cDb->ot[4095], 0, g_BattlePrim);
-        BattleAddDrawModePrim(&g_cDb->ot[4095], 0x40);
+        BattleAddDrawModePrim(&g_cDb->ot[4095], BLEND_SUBTRACT);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;

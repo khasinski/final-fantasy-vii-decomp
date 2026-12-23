@@ -11,7 +11,7 @@ void MagicUpdateEnergy(void) {
     MagicEnergyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicEnergyEffect* child;
     SVECTOR distance;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     s16 length;
     s16 i;
 
@@ -33,13 +33,13 @@ void MagicUpdateEnergy(void) {
             length = SquareRoot0(distance.vx * distance.vx + distance.vy * distance.vy +
                                  distance.vz * distance.vz);
             child->length = length * 0x1200 / 3000;
-            child->pad1A = 0;
+            child->unused1A = 0;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeamHead)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
             child->length = length;
-            child->pad1A = 0;
+            child->unused1A = 0;
         }
         if (effect->frame >= 7 && effect->frame < 14) {
             for (i = 0; i < 2; i++) {

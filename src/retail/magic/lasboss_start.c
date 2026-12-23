@@ -29,7 +29,7 @@ void MagicSpawnCamera(void* script, MATRIX* matrix, s32 caster);
 void MagicDrawBurst(void) {
     MATRIX turn;
     MATRIX matrix;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 flag;
     MagicRiseEffect* effect = CURRENT_EFFECT;
     s16 i;
@@ -282,7 +282,7 @@ void MagicUpdateShake(void) {
 void MagicUpdateAttack(void) {
     MagicRiseEffect* effect = CURRENT_EFFECT;
     MagicRiseEffect* child;
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

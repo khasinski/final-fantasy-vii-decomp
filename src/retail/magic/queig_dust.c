@@ -8,7 +8,7 @@ extern MATRIX g_MagicDustMatrix;
 // The wave around the rock; it spreads and sinks.
 void MagicDrawWave(void) {
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     VECTOR scale;
     MagicBreakEffect* effect = CURRENT_EFFECT;
@@ -29,13 +29,13 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    EFFECT_DESC->model = g_MagicWaveModel;
-    EFFECT_DESC->flags = MODEL_SEMI_TRANS;
-    EFFECT_DESC->uvOffset = 0;
-    EFFECT_DESC->color = 0x80;
-    EFFECT_DESC->tpage = 0x20;
-    EFFECT_DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(EFFECT_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicWaveModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }

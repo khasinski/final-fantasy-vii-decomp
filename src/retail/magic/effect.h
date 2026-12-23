@@ -39,6 +39,16 @@ typedef struct {
 #define BLEND_ADD 0x20
 #define BLEND_SUBTRACT 0x40
 
+// What BattleEventQueuePush returns for BATTLE_EVENT_TARGET_SEQUENCE: one of several hits on a target.
+typedef struct {
+    s16 target;
+    s16 pad02[7];
+    s16 hit;
+} TargetSequenceEvent;
+
+// A model that is drawn at once is described in the scratchpad.
+#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
+
 #define SET_STAGE_FADE(level)                                                                                          \
     do {                                                                                                               \
         g_BattleStageFade = level;                                                                                     \

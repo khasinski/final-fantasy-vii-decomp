@@ -1,24 +1,18 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "menu.h"
 #include "menu_layout.h"
+#include "menu_texts.h"
 
 extern u8 g_SnowRunTimeText[];
 extern u8 g_SnowNoRunTimeText[];
 extern u8 g_SnowBestTimeText[];
 extern u8 g_SnowNoBestTimeText[];
 extern u8 g_SnowSpeedText[];
-#ifdef RETAIL_PAL_DE
-extern u8 g_SnowSpeedLabel[];
-#endif
-extern SnowMenu g_SnowMenus[];
 extern SnowPicture g_SnowCoursePictures[];
-extern u8* g_SnowScoreNames[SNOW_LINES];
-extern u8* g_SnowScoreTexts[SNOW_LINES];
 extern s16 g_SnowScoreLines[SNOW_LINES];
 extern u8 g_SnowRecordTitle[];
 extern u8 g_SnowRecordText[];
 extern u8 g_SnowNoRecordText[];
-extern u8* g_SnowRankNames[SNOW_LINES];
 extern SnowGlyph g_SnowGlyphs[];
 
 void SnowDrawText(u8* text, s32 x, s32 y, s32 color);
@@ -28,7 +22,7 @@ void SnowWriteDigits(u8* dst, u32 value, s32 zero);
 
 void SnowDrawTimes(u32 time, s16 x, s16 y) {
     SnowDrawText("\x1C", x, y, 0x808080);
-    SnowDrawText("\x1E", x + SNOW_BEST_LABEL_X, y + 14, 0x808080);
+    SnowDrawText(TEXT_BEST_TIME, x + SNOW_BEST_LABEL_X, y + 14, 0x808080);
     x += SNOW_TIMES_X;
     if (g_SnowCourseIdx) {
         SnowWriteDigits(g_SnowRunTimeText, time, 0x10);
@@ -70,10 +64,29 @@ void SnowDrawSpeed(u16 speed, s16 x, s16 y) {
         g_SnowSpeedText[i] = '@';
     }
 #ifdef RETAIL_PAL_DE
-    SnowDrawText(g_SnowSpeedLabel, x - 6, y, 0x808080);
+    SnowDrawText("GESCHWINDIGKEIT", x - 6, y, 0x808080);
 #endif
     SnowDrawText(g_SnowSpeedText, x + SNOW_SPEED_X, y + SNOW_SPEED_Y, 0x808080);
 }
+
+// The lines of the menus. A run without a trial has no options, and the last ghost only comes after a fast time.
+u8* g_SnowFinishTexts[2] = {TEXT_AGAIN, TEXT_EXIT};
+u8* g_SnowPauseTexts[4] = {TEXT_OPTION, TEXT_CONTINUE, TEXT_RETRY, TEXT_EXIT};
+u8* g_SnowGhostTexts[4] = {TEXT_OFF, TEXT_BOARD, TEXT_SLEIGH, "? ? ?"};
+u8* g_SnowSurfaceTexts[2] = {TEXT_SNOW, TEXT_CHECKED};
+u8* g_SnowOptionTexts[2] = {TEXT_GHOST, TEXT_SURFACE};
+
+// The lines of a pause are around the middle of the screen, and the chosen one pulses twice as fast as at the goal.
+#define PAUSE_MENU(count, width, texts) {0, -SNOW_MENU_LINE * (count) / 2, count, width, 1, texts}
+SnowMenu g_SnowMenus[SNOW_MENU_COUNT] = {
+    [SNOW_MENU_FINISH] = {0, 48, 2, SNOW_FINISH_WIDTH, 0, g_SnowFinishTexts},
+    [SNOW_MENU_RUN] = PAUSE_MENU(3, SNOW_PAUSE_WIDTH, &g_SnowPauseTexts[1]),
+    [SNOW_MENU_TRIAL] = PAUSE_MENU(4, SNOW_PAUSE_WIDTH, g_SnowPauseTexts),
+    [SNOW_MENU_TWO_GHOSTS] = PAUSE_MENU(3, SNOW_GHOST_WIDTH, g_SnowGhostTexts),
+    [SNOW_MENU_THREE_GHOSTS] = PAUSE_MENU(4, SNOW_GHOST_WIDTH, g_SnowGhostTexts),
+    [SNOW_MENU_SURFACE] = PAUSE_MENU(2, SNOW_SURFACE_WIDTH, g_SnowSurfaceTexts),
+    [SNOW_MENU_OPTIONS] = PAUSE_MENU(2, SNOW_OPTIONS_WIDTH, g_SnowOptionTexts),
+};
 
 void SnowDrawMenu(s32 id, s32 choice) {
     SnowMenu* menu = &g_SnowMenus[id];
@@ -172,6 +185,10 @@ void SnowDrawCoursePicture(s32 course) {
     g_SnowPrim = (u8*)((SnowDrawMode*)sprite + 1);
 }
 
+u8* g_SnowScoreNames[SNOW_LINES] = {TEXT_TECHNIQUE, TEXT_TIME, TEXT_BALLOON, TEXT_TOTAL, TEXT_BEST};
+// SnowDrawScore writes the points into these.
+u8* g_SnowScoreTexts[SNOW_LINES] = {"  0/30", "  1/30", "  2/40", "  3/#", "  4/#"};
+
 // The points of the run. The lines appear one after the other.
 void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
     s32 i;
@@ -237,6 +254,8 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
         SnowDrawPanel(panel, scale, ot);
     }
 }
+
+u8* g_SnowRankNames[SNOW_LINES] = TEXT_RANKS;
 
 static inline u8* SnowFormatTime(u8* dst, u32 time) {
     dst[0] = (time >> 28) + '0';

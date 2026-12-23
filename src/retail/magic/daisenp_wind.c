@@ -80,7 +80,7 @@ void MagicUpdateWind(void) {
         g_MagicPathPos.vx += g_MagicPathStep.vx;
         g_MagicPathPos.vy = 0;
         g_MagicPathPos.vz += g_MagicPathStep.vz;
-        i = rsin(effect->angle); // not a variable of its own: that changes the registers
+        i = rsin(effect->angle); // i, dust and size are used again: with variables of their own the registers differ
         dust = effect->first * 8;
         size = (dust * i) >> 12;
         effect->angle += effect->spin;

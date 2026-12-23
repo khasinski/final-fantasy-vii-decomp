@@ -158,7 +158,7 @@ void WorldPlayerEnter(s32 active) {
                         PlayMusicTrack(MUSIC_OVERWORLD);
                         WmFadeOut(0, 6);
                         if (model == MODEL_WILD_CHOCOBO) {
-                            WorldReloadChunks();
+                            WorldTrackRequestRestart();
                         } else if (model >= MODEL_FIRST_CHOCOBO) {
                             WmSetActiveEntityWithModelId(WmGetPcCharModelIdFromParty());
                             WmSetActiveEntityAsPcEntity();

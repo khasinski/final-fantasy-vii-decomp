@@ -12,7 +12,7 @@ void MagicAddHitSparks(void) {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR direction;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     MagicFangEffect* effect;
     MagicFangEffect* sparks;
     s32 index;
@@ -29,7 +29,7 @@ void MagicAddHitSparks(void) {
             sparks->velocity.vx = HIT_SPARKS;
             sparks->size = index;
             angles.vx = 0;
-            angles.vy = g_BattleModels[g_MagicTarget].rootRot.vy;
+            angles.vy = g_BattleModels[g_MagicCaster].rootRot.vy;
             angles.vz = 0;
             RotMatrix(&angles, &matrix);
             for (i = 0; i < HIT_SPARKS; i++) {
@@ -83,7 +83,7 @@ void MagicAddBigHitSparks(void) {
         if (effect->frame >= 1 && effect->frame < 5) {
             scale = 0x2333;
             angles.vx = 0;
-            angles.vy = g_BattleModels[g_MagicTarget].rootRot.vy;
+            angles.vy = g_BattleModels[g_MagicCaster].rootRot.vy;
             angles.vz = 0;
             RotMatrix(&angles, &matrix);
             ApplyMatrixLV(&matrix, &g_MagicForward, &direction);
@@ -114,7 +114,7 @@ void MagicAddBigHitSparks(void) {
             sparks->velocity.vx = BIG_HIT_SPARKS;
             sparks->size = index;
             angles.vx = 0;
-            angles.vy = g_BattleModels[g_MagicTarget].rootRot.vy;
+            angles.vy = g_BattleModels[g_MagicCaster].rootRot.vy;
             angles.vz = 0;
             RotMatrix(&angles, &matrix);
             for (i = 0; i < BIG_HIT_SPARKS; i++) {

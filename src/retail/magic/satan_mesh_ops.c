@@ -23,7 +23,7 @@ void MagicDrawSatanTerrain(void) {
     ModelRenderDesc* desc = (ModelRenderDesc*)0x1F800000;
 
     desc->model = g_MagicTerrainModel;
-    desc->flags = 0x80;
+    desc->flags = MODEL_DEPTH_CUE;
     desc->uvOffset = 0;
     desc->color = 0;
     desc->tpage = 0x20;

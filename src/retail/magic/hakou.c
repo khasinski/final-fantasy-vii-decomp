@@ -84,7 +84,7 @@ void MagicDrawSpark(void) {
 }
 
 void MagicDrawWave(void) {
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* child;
     MATRIX* matrix = (MATRIX*)0x1F800000;

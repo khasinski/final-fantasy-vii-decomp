@@ -5,6 +5,9 @@
 
 #define TRAILS 6
 #define TRAIL_LENGTH 24
+#define HAND_BONE 10
+#define CLAW_HEIGHT -380
+#define SHORT_TRAIL_LENGTH 16
 
 typedef struct {
     s16 startFrame;
@@ -37,7 +40,7 @@ extern MagicSlashEffect g_BattleEffectSlots[];
 extern MagicTrail g_MagicTrails[TRAILS];
 extern SVECTOR g_MagicTrailPoints[TRAILS][TRAIL_LENGTH];
 extern MagicSlashLook g_MagicSlashLooks[2];
-extern s32 g_MagicTarget;
+extern s32 g_MagicCaster;
 
 void MagicTrailPush(MagicTrail* trail, SVECTOR* point);
 

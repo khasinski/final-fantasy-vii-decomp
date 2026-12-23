@@ -22,7 +22,7 @@ extern s32 g_MagicSpriteFrames; // the count at the head of the sprite's data
 void BattleSpawnFloatingIcon(s16 actor, s16 icon);
 
 void MagicDrawSprite(void) {
-    MagicThreatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicThreatEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSprite.frameIndex = effect->frame;
@@ -38,7 +38,7 @@ void MagicUpdateThreat(void) {
     MagicThreatEffect* child;
     MagicThreatEffect* effect;
 
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

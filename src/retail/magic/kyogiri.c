@@ -39,9 +39,9 @@ void MagicDrawCut(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
     MagicSlashEffect* flash;
     SpriteRenderDesc sprite;
-    VECTOR unusedScale;
-    MATRIX unusedMatrix;
-    SVECTOR unusedRotation;
+    VECTOR unusedScale; // the original reserves this space
+    MATRIX unusedMatrix; // the original reserves this space
+    SVECTOR unusedRotation; // the original reserves this space
     s32 frame;
 
     sprite.frames = effect->frames;

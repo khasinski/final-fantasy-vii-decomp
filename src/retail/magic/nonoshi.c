@@ -125,7 +125,7 @@ void MagicDrawLetter(void) {
     SVECTOR offset;
     SVECTOR angles;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicCurseEffect* effect = CURRENT_EFFECT;
     MagicCurseEffect* shards;
 
@@ -175,7 +175,7 @@ void MagicDrawLetter(void) {
 }
 
 void MagicUpdatePath(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MagicCurseEffect* effect = CURRENT_EFFECT;
     MagicCurseEffect* child;
     s16 i;

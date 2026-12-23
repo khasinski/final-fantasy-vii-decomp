@@ -320,14 +320,14 @@ inline void JetObjectCreateUnscheduled(s16 x, s16 y, s16 z, s16 type, s16 modelI
     g_JetSpawnTemplate.state.needsInit = 1;
     g_JetSpawnTemplate.state.modelId = modelId;
     g_JetSpawnTemplate.state.hit = 0;
-    g_JetSpawnTemplate.state.params.common.reserved30 = 0;
+    g_JetSpawnTemplate.state.params.common.unused30 = 0;
     JetObjectAlloc(&g_JetSpawnTemplate, 0);
 }
 
 // Step every live object through its behaviour, then queue its model.
 void JetObjectsUpdate(JetBuffer* db) {
     VECTOR next;
-    VECTOR unused[2];
+    VECTOR unused[2]; // Only the size of the stack frame shows them.
     VECTOR pos;
     SVECTOR rot;
     JetObject* obj;
@@ -363,7 +363,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             continue;
         }
         drawMode = 0;
-        // An empty loop keeps GCC from loading the type before drawMode is stored.
+        // The original stores drawMode before it loads the type, which GCC does only with this empty loop.
         do {
         } while (0);
         switch (obj->state.type) {

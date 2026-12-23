@@ -81,9 +81,9 @@ void MagicDrawGlow(void) {
 
 void MagicDrawRay(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     MATRIX matrix;
-    MATRIX unused2;
+    MATRIX unused2; // the original reserves this space
     MATRIX view;
     s16 level = 8;
     s32 steps;

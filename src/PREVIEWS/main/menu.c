@@ -182,11 +182,18 @@ u8 g_MenuLabels[][18] = {
 void* g_ItemDataTables[5] = {g_ItemTable, g_WeaponTable, g_ArmorTable, g_AccessoryTable, g_MateriaData};
 s32 g_ItemDataSizes[5] = {0xE00, 0x1600, 0x480, 0x200, 0x7D0};
 u8 g_NoticeWindowColors[NUM_MENU_COLOR] = {112, 0, 176, 112, 0, 128, 112, 0, 80, 112, 0, 32};
+#ifndef HP_LABEL
+#define HP_LABEL "ＨＰ"
+#define MP_LABEL "ＭＰ"
+#endif
+#ifndef LEVEL_LABEL
+#define LEVEL_LABEL "ＬＶ"
+#endif
 enum { STAT_LABEL_HP, STAT_LABEL_MP, STAT_LABEL_LV };
 u8 g_PartyStatLabels[][8] = {
-    _S("ＨＰ"),
-    _S("ＭＰ"),
-    _S("ＬＶ"),
+    _S(HP_LABEL),
+    _S(MP_LABEL),
+    _S(LEVEL_LABEL),
 };
 // by menu id; the ids without a menu of their own have those of the item menu
 
@@ -280,12 +287,10 @@ s32 g_MenuOvlDst = 0x801D0000;
 s32 g_MenuListHeight = 132;
 s32 g_MenuGridSelected = -1;
 MenuListState g_PartyMenuListState = MENU_LIST_OPEN;
-#ifndef RETAIL_MAIN_MENU // the retail game has these in menuwin.c
 RECT g_MenuGridRect = {0, 20, 160, 120};
 DVECTOR g_MenuGridSize = {2, 1};
 DVECTOR g_MenuGridMargin = {6, 6};
 DVECTOR g_MenuGridStep = {1, 1};
-#endif
 
 static s32 g_RewardMenuHasItems;
 static OT_TYPE* g_MenuOT;

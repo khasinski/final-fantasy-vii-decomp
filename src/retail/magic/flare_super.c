@@ -19,7 +19,7 @@ void MagicStartSuperExplosion(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame == 44) {
         ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareDisc)];
         ring->pos = effect->pos;
@@ -54,7 +54,7 @@ void MagicUpdateSuperFlare(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     // Sparks gather around the target...
     if (effect->frameIndex < FLARE_SPARK_COUNT) {
         spark = (MagicFlareSpark*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareSpark)];
@@ -137,9 +137,9 @@ void MagicUpdateSuperFlare(void) {
         }
     }
     if (effect->frame == 24) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x175);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x175);
     } else if (effect->frame == 45) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x176);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x176);
     }
     if (effect->frame < 10) {
         g_MagicVeilColor.r = g_MagicVeilColor.g = g_MagicVeilColor.b = 255;
@@ -174,7 +174,7 @@ void MagicStartSuperFlare(void) {
     MagicFlareEffect* effect;
     MagicFlareEffect* explosion;
 
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSuperFlare)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
@@ -187,5 +187,5 @@ void MagicStartSuperFlare(void) {
     explosion = &g_BattleEffectSlots[BattleEffectRegister(MagicStartSuperExplosion)];
     explosion->pos = effect->pos;
     explosion->size = effect->size << 1;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x174);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x174);
 }

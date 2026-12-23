@@ -17,7 +17,7 @@ extern Bushin2SlashEffect g_BattleEffectSlots[];
 void MagicDrawBushinSlashA(void) {
     Bushin2SlashEffect* effect = CURRENT_EFFECT;
     MATRIX mat;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -41,7 +41,7 @@ void MagicDrawBushinSlashA(void) {
 void MagicDrawBushinSlashB(void) {
     Bushin2SlashEffect* effect = CURRENT_EFFECT;
     MATRIX mat;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -55,7 +55,7 @@ void MagicDrawBushinSlashB(void) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
     SetFarColor(0, 0, 0);
-    g_MagicSlashModelB.color = 0x1000 - ((rsin(effect->frame << 8) << 12) >> 12);
+    g_MagicSlashModelB.color = 0x1000 - ((rsin(effect->frame << 8) * 0x1000) >> 12);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSlashModelB, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->angle += 0x60;

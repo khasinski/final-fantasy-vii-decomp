@@ -94,8 +94,8 @@ void MagicComputeLaserPoint(Laser2BeamEffect* effect, SVECTOR* out) {
 void MagicUpdateLaserBeam(void) {
     Laser2BeamEffect* effect = CURRENT_EFFECT;
     Laser2Trail* trail;
-    SVECTOR unused0;
-    SVECTOR unused1;
+    SVECTOR unused0; // the original reserves this space
+    SVECTOR unused1; // the original reserves this space
 
     if (!g_BattlePaused) {
         trail = MagicAllocLaserTrail();

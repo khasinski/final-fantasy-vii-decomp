@@ -11,7 +11,7 @@ extern u8 g_BattleLimitSideTarget; // the small waves of Blade Beam, which go on
 // The wave flies to the first target. There it breaks into puffs, or into streaks when small waves go on to the
 // other enemies.
 void MagicUpdateHit(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR direction;
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* child;

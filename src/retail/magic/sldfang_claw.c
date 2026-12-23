@@ -19,7 +19,7 @@ void MagicDrawClaw(void) {
     s32 yaw;
 
     if (!g_BattlePaused) {
-        BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HAND_BONE], &work->newest);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE], &work->newest);
         work->newest.vy = CLAW_HEIGHT;
         index = trail->write - 1;
         if (index < 0) {
@@ -30,6 +30,7 @@ void MagicDrawClaw(void) {
             points[trail->write].vx = (work->newest.vx + work->oldest.vx) >> 1;
             points[trail->write].vy = CLAW_HEIGHT;
             points[trail->write].vz = (work->newest.vz + work->oldest.vz) >> 1;
+            MagicTrailPush(trail, &points[trail->write]);
         } else {
             work->middle.vx = (work->newest.vx + work->oldest.vx) >> 1;
             work->middle.vy = CLAW_HEIGHT;
@@ -43,17 +44,14 @@ void MagicDrawClaw(void) {
             points[trail->write].vx = (work->middle.vx + work->newest.vx) >> 1;
             points[trail->write].vy = CLAW_HEIGHT;
             points[trail->write].vz = (work->middle.vz + work->newest.vz) >> 1;
-        }
-        MagicTrailPush(trail, &points[trail->write]);
-        // Only with a block of its own here do points and index get the registers of the original.
-        do {
-            points[trail->write] = work->newest;
             MagicTrailPush(trail, &points[trail->write]);
-        } while (0);
+        }
+        points[trail->write] = work->newest;
+        MagicTrailPush(trail, &points[trail->write]);
     }
     angle = effect->angle + effect->frame * g_MagicSlashLooks[0].turn;
     twist = g_MagicSlashLooks[0].step;
-    yaw = g_BattleModels[g_MagicTarget].rootRot.vy;
+    yaw = g_BattleModels[g_MagicCaster].rootRot.vy;
     work->angles.vx = 0;
     work->angles.vy = yaw;
     work->angles.vz = 0;
@@ -139,7 +137,7 @@ void MagicDrawShortClaw(void) {
     s32 yaw;
 
     if (!g_BattlePaused) {
-        BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HAND_BONE], &work->newest);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE], &work->newest);
         work->newest.vy = CLAW_HEIGHT;
         index = trail->write - 1;
         if (index < 0) {
@@ -150,6 +148,7 @@ void MagicDrawShortClaw(void) {
             points[trail->write].vx = (work->newest.vx + work->oldest.vx) >> 1;
             points[trail->write].vy = CLAW_HEIGHT;
             points[trail->write].vz = (work->newest.vz + work->oldest.vz) >> 1;
+            MagicTrailPush(trail, &points[trail->write]);
         } else {
             work->middle.vx = (work->newest.vx + work->oldest.vx) >> 1;
             work->middle.vy = CLAW_HEIGHT;
@@ -163,14 +162,14 @@ void MagicDrawShortClaw(void) {
             points[trail->write].vx = (work->middle.vx + work->newest.vx) >> 1;
             points[trail->write].vy = CLAW_HEIGHT;
             points[trail->write].vz = (work->middle.vz + work->newest.vz) >> 1;
+            MagicTrailPush(trail, &points[trail->write]);
         }
-        MagicTrailPush(trail, &points[trail->write]);
         points[trail->write] = work->newest;
         MagicTrailPush(trail, &points[trail->write]);
     }
     angle = effect->angle + effect->frame * g_MagicSlashLooks[1].turn;
     twist = g_MagicSlashLooks[1].step;
-    yaw = g_BattleModels[g_MagicTarget].rootRot.vy;
+    yaw = g_BattleModels[g_MagicCaster].rootRot.vy;
     work->angles.vx = 0;
     work->angles.vy = yaw;
     work->angles.vz = 0;
@@ -183,8 +182,8 @@ void MagicDrawShortClaw(void) {
     count = trail->count - 1;
     radius = effect->radius;
     reach = effect->reach;
-    if (count > 15) {
-        count = 15;
+    if (count > SHORT_TRAIL_LENGTH - 1) {
+        count = SHORT_TRAIL_LENGTH - 1;
     }
     index = trail->write - 1;
     if (index < 0) {

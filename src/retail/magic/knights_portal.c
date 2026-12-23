@@ -94,7 +94,6 @@ void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
     s32 j;
     s32 ease;
     s32 grey;
-    u32 color;
 
     for (i = 0; i < PORTAL_RINGS; i++) {
         ease = (i << 12) / (PORTAL_RINGS - 1);
@@ -104,7 +103,7 @@ void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
         }
         grey = innerGrey + (((outerGrey - innerGrey) * ((ratio * ease) >> 12)) >> 12);
         // the grey for all three channels, with the code of the primitive on top
-        g_MagicPortalMesh->colors[i] = grey | (color = grey << 8 | 0x3C000000) | grey << 16;
+        g_MagicPortalMesh->colors[i] = 0x3C000000 | grey | grey << 8 | grey << 16;
     }
 }
 

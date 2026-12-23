@@ -10,7 +10,7 @@ extern SpriteRenderDesc g_MagicBoltSpark;
 extern s32 g_MagicBoltSparkFrames; // the count at the head of the sprite's data
 
 void MagicDrawBoltSpark(void) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBoltEffect* effect = CURRENT_EFFECT;
 
     g_MagicBoltSpark.frameIndex = effect->frame >> 8;
     BattleSetBillboardMatrix(&effect->pos, SPARK_SCALE, 0);

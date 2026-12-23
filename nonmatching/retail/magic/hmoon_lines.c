@@ -1,6 +1,23 @@
 //! PSYQ=3.3 CC1=2.6.3
-// hmoon: the function at 0x5E8 of the overlay; the registers of the primitive's words differ.
-#include "hmoon.h"
+// hmoon 0x5E8, one instruction in another place: the original adds tpageBase to the row before the store of u0, here it
+// comes after it. The row is set at the head of the body and shifted later: a variable with two values is no counter
+// for the loop pass, so clut and tpage are not turned into counters of their own. With the four words stored in the
+// order 0, 1, 2, 3 the order of the instructions is right, but clut and tpage change their registers.
+// Why (dumps of cc1): local-alloc gives v0 to the group of variables with the higher uses/lifetime. row, tpage and
+// tpage + 0x100 are one group (they die into each other), clut and clut + 0x100 the other. In the original clut has v0.
+// With the stores 0, 2, 1, 3 clut wins, but tpage is added too late; with 0, 1, 2, 3 the additions are right, but the
+// row group wins (64/8 against 30/5). It loses if u3 is stored after the length is set: then all these registers and
+// additions are right, but u3 is stored too late. Something in the original weakens the row group or strengthens clut.
+// Without "row = i" clut and tpage become counters: gcc weighs 28 * lifetime * 2 against 98 instructions, so only a
+// value used once stays. Storing clutBase + (i << 8) and tpageBase + (i << 8) directly and reading them back for u2 and
+// u3 gives all registers and the order without "row = i", but two loads too many.
+// Same result as this draft (2): the base first and the row added in a second statement, a struct or an array of words
+// for the primitive, an inline function that stores one word and the word + 0x100. Three: the stores of u0 and u2 each
+// in a do while (0) of its own, order 0, 1, 2, 3. An inline function for all four words, the length through a variable,
+// other do while (0) blocks, an inner loop over the two rows and row += 0x100 are worse.
+// Worse: clut += 0x100, all other orders of the six stores, all loop forms, coordinates in another
+// order.
+#include "../../../src/retail/magic/hmoon.h"
 
 // The picture goes on screen line by line, every line a little to the side of the last.
 void MagicAddMoonLines(MagicMoonWork* work) {
@@ -16,6 +33,7 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     s32 clutBase;
     s32 tpageBase;
     s32 i;
+    s32 row;
 
     work->vertices[0].vx = -0x400;
     work->vertices[0].vy = -0x400;
@@ -42,6 +60,7 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     clutBase = 0x78080000;
     tpageBase = 0x2C00FF;
     for (i = 0; i < MOON_LINES; i++, poly++) {
+        row = i;
         sway = 0;
         if (work->swayWidth != 0) {
             sway = (rsin(angle) * work->swayWidth) >> 12;
@@ -58,14 +77,12 @@ void MagicAddMoonLines(MagicMoonWork* work) {
         work->vertices[1].vy = work->vertices[3].vy;
         work->vertices[2].vy += 8;
         work->vertices[3].vy += 8;
-        do {
-        } while (0);
-        clut = i << 8;
-        tpage = tpageBase + clut;
-        clut = clut + clutBase;
+        row <<= 8;
+        clut = clutBase + row;
+        tpage = tpageBase + row;
         *(s32*)&poly->u0 = clut;
-        *(s32*)&poly->u1 = tpage;
         *(s32*)&poly->u2 = clut + 0x100;
+        *(s32*)&poly->u1 = tpage;
         *(s32*)&poly->u3 = tpage + 0x100;
         *(s32*)&poly->r0 = color;
         setlen(poly, 9);

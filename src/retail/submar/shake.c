@@ -2,8 +2,6 @@
 
 #include "submar.h"
 
-#define SUB_SINE(angle) ((s16*)g_SubSinCos)[2 * (angle)]
-
 // Moves the picture along two sines whose size goes down after a hit.
 void SubUpdateShake(void) {
     s32 sine;
@@ -19,9 +17,9 @@ void SubUpdateShake(void) {
         g_SubShake.angleX = (g_SubShake.angleX + g_SubShake.speedX) & 0xFFF;
         g_SubShake.angleY = (g_SubShake.angleY + g_SubShake.speedY) & 0xFFF;
     }
-    sine = SUB_SINE(g_SubShake.angleX);
+    sine = ((SubSinCos*)g_SubSinCos)[g_SubShake.angleX].sine;
     g_SubShake.x = g_SubShake.size * sine / 4096 >> 8;
-    sine = SUB_SINE(g_SubShake.angleY);
+    sine = ((SubSinCos*)g_SubSinCos)[g_SubShake.angleY].sine;
     g_SubShake.y = g_SubShake.size * sine / 4096 >> 8;
     g_SubShake.size += g_SubShake.growth;
     if (g_SubShake.size < 0) {

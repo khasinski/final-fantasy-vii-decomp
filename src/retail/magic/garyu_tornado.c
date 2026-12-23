@@ -294,7 +294,7 @@ void MagicUpdateTornado(void) {
     SetTransMatrix(&matrix);
     MagicDrawTornado(effect->frame << 7, level);
     g_MagicTornadoPos = effect->pos;
-    g_MagicTornadoPos.pad = width;
+    g_MagicTornadoPos.pad = width; // not set while paused, a mistake of the original
     if (!g_BattlePaused) {
         if (effect->frame >= 32 && effect->frame < 55) {
             for (i = 0; i < 3; i++) {

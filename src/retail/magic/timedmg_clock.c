@@ -2,7 +2,7 @@
 #include "timedmg.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     s16 pad04[14];
 } TimeDmgClockEffect;
@@ -10,10 +10,10 @@ typedef struct {
 extern TimeDmgClockEffect g_BattleEffectSlots[];
 
 void MagicDrawClockHands(void) {
-    TimeDmgClockEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TimeDmgClockEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     SVECTOR* rot = (SVECTOR*)0x1F800020;
-    s32 frame = slot->frame;
+    s32 frame = effect->frame;
     s32 ox;
     s32 oy;
 
@@ -31,7 +31,7 @@ void MagicDrawClockHands(void) {
                 g_MagicHandDesc.color.r = g_MagicHandDesc.color.g = g_MagicHandDesc.color.b =
                     (-(frame << 7)) / 10 + 0x80;
             } else {
-                slot->state = -1;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
@@ -40,7 +40,7 @@ void MagicDrawClockHands(void) {
     ReadGeomOffset(&ox, &oy);
     rot->vx = 0;
     rot->vy = 0;
-    rot->vz = slot->frame * 0x100;
+    rot->vz = effect->frame * 0x100;
     RotMatrixYXZ(rot, mat);
     ScaleMatrix(mat, &g_MagicHandScale0);
     mat->t[0] = (g_MagicScreenPos.vx - ox) * 4;
@@ -57,6 +57,6 @@ void MagicDrawClockHands(void) {
     g_MagicPrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicHandDesc, &g_cDb->otFront[1], 0, g_MagicPrim);
 
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

@@ -13,12 +13,6 @@ typedef struct {
     s16 size;
 } MagicBlast;
 
-typedef struct {
-    s16 target;
-    s16 pad[7];
-    s16 index;
-} MagicSequenceEvent;
-
 #define MODEL ((ModelRenderDesc*)0x1F800000)
 #define WRAP ((WrapWork*)0x1F800000)
 
@@ -208,7 +202,7 @@ void MagicDrawShock(void) {
 // Light drawn into the caster.
 void MagicDrawGather(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     ModelRenderDesc* model = MODEL;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -576);
@@ -357,7 +351,7 @@ void MagicUpdateMeteor(void) {
 void MagicUpdateMeteorRain(void) {
     MagicMeteorEffect* effect;
     MagicMeteorRing* child;
-    MagicSequenceEvent* event;
+    TargetSequenceEvent* event;
     s32 target;
     s32 radius;
     s32 i; // or the size of the caster, or the target hit now
@@ -438,9 +432,9 @@ void MagicUpdateMeteorRain(void) {
     if (effect->frame >= 50 && (s16)(effect->frame % 3) == 0) {
         i = g_BattleTargetSlots[effect->index];
         if (i != 255) {
-            event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = i;
-            event->index = effect->index;
+            event->hit = effect->index;
             effect->index++;
         }
     }
@@ -453,7 +447,7 @@ void MagicUpdateMeteorRain(void) {
 }
 
 void MagicStartMeteorRain(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);

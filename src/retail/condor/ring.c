@@ -100,7 +100,7 @@ void CondorUpdateRing(void) {
         g_CondorRingFront = place;
         g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL1;
         g_CondorSoundParam1 = 0x40;
-        g_CondorSoundParam2 = 1;
+        g_CondorSoundId = 1;
         AkaoExec();
         place += g_CondorListTop;
         if (place >= g_CondorRingCount) {

@@ -18,7 +18,6 @@
 #define SNOW_FRAME_TIME 0x167
 #endif
 
-extern SnowTime g_SnowPreviousRunTime;
 extern u16 g_SnowSpeedDigits;
 
 SnowTime SnowTickTimer(SnowTime time, u16 step);
@@ -78,7 +77,7 @@ void SnowCalcRunScore(void) {
     g_SnowScore.technique = score;
 
     time = g_SnowRunTime.value;
-    seconds = ((time >> 16) & 0xF) + ((time >> 20) & 0xF) * 10 + ((time >> 24) & 0xF) * 60 + (time >> 28) * 3600;
+    seconds = SNOW_SECONDS(time);
     score = (seconds - g_SnowParTimes[g_SnowCourseIdx - 1]) >> 1;
     score = 30 - score;
     if (score > 30) {

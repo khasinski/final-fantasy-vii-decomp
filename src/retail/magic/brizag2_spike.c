@@ -9,10 +9,10 @@ extern s32 g_MagicSpikeModel[];
 // Pushed in from outside, and gone at once.
 void MagicDrawSpike(void) {
     SVECTOR angles;
-    SVECTOR unused1;
+    SVECTOR unused1; // the original reserves this space
     SVECTOR back;
     MATRIX matrix;
-    MATRIX unused2;
+    MATRIX unused2; // the original reserves this space
     VECTOR scale;
     MagicSpikeEffect* effect = CURRENT_EFFECT;
 
@@ -54,10 +54,10 @@ void MagicDrawSpike(void) {
 // Fades for its last six frames.
 void MagicDrawFadingSpike(void) {
     SVECTOR angles;
-    SVECTOR unused1;
+    SVECTOR unused1; // the original reserves this space
     SVECTOR back;
     MATRIX matrix;
-    MATRIX unused2;
+    MATRIX unused2; // the original reserves this space
     VECTOR scale;
     MagicSpikeEffect* effect = CURRENT_EFFECT;
     s32 level;

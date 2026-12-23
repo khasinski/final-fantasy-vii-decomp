@@ -5,10 +5,10 @@
 
 // The ball of light in the mouth: grows slowly, swells before the shot and collapses.
 void MagicDrawMouthGlow(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     VECTOR dir;
     s32 flag;
-    s32 frame = slot->frame;
+    s32 frame = effect->frame;
     s32 scale;
     s32 back;
 
@@ -29,7 +29,7 @@ void MagicDrawMouthGlow(void) {
                 if (frame < 5) {
                     scale = 0x600;
                 } else {
-                    slot->state = EFFECT_DONE;
+                    effect->startFrame = EFFECT_DONE;
                     return;
                 }
             }
@@ -48,6 +48,6 @@ void MagicDrawMouthGlow(void) {
     SetTransMatrix(&g_MagicGlowMat);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGlowModel, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

@@ -15,7 +15,7 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
         (len = (g_HighwayGauges[index].hp * 64) / g_HighwayGauges[index].maxHp - 1) < 0) {
         len = 0;
     }
-    // A single-iteration loop keeps the colour setup ahead of the HP load in GCC 2.6.3.
+    // The original computes both colours of the bar before it loads the HP, which GCC does only with this block.
     do {
         barR = flash * 2;
         barG = 0x80 - flash;
@@ -219,11 +219,11 @@ void HighwayKawaiModelsInit(void) {
         g_HighwayKawaiStates[i].m.t[0] = 0;
         g_HighwayKawaiStates[i].m.t[1] = 0;
         g_HighwayKawaiStates[i].m.t[2] = 0;
-        g_HighwayKawaiStates[i].reserved98 = 0;
-        g_HighwayKawaiStates[i].reserved9C = 0;
+        g_HighwayKawaiStates[i].unused98 = 0;
+        g_HighwayKawaiStates[i].unused9C = 0;
         g_HighwayKawaiStates[i].animation = 0;
         g_HighwayKawaiStates[i].frame = 0;
-        g_HighwayKawaiStates[i].reservedA8 = 0;
+        g_HighwayKawaiStates[i].unusedA8 = 0;
         g_HighwayKawaiStates[i].flash = 0;
         g_HighwayKawaiStates[i].applyFlash = 0;
     }
@@ -235,7 +235,7 @@ void HighwayKawaiModelsUpdate(void) {
 
     state = g_HighwayKawaiStates;
     for (i = 0; i < g_HighwayKawai->count; i++, state++) {
-        *getScratchAddr(0) = 3;
+        *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
         KawaiBuildBoneMatrices(&g_HighwayKawaiModels[i], &state->m, state->animation, state->frame);
     }
     state = g_HighwayKawaiStates;
@@ -244,7 +244,7 @@ void HighwayKawaiModelsUpdate(void) {
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
-            g_HighwayKawaiLight[6] = 1;
+            g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;
             KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
             state->applyFlash = 0;
         }
@@ -253,7 +253,7 @@ void HighwayKawaiModelsUpdate(void) {
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
             KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
-            g_HighwayKawaiLight[6] = 1;
+            g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;
             KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
             if (state->flash < 0) {
                 state->flash = 0;

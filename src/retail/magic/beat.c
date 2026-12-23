@@ -79,7 +79,7 @@ void MagicDrawSpark(void) {
     }
     g_MagicSparkWork->rotation.vx = 0;
     g_MagicSparkWork->rotation.vy = 0;
-    g_MagicSparkWork->rotation.vz = effect->roll;
+    g_MagicSparkWork->rotation.vz = effect->u.turn.roll;
     RotMatrixYXZ(&g_MagicSparkWork->rotation, &g_MagicSparkWork->matrix);
     g_MagicSparkWork->scale.vx = g_MagicSparkWork->scale.vy = g_MagicSparkWork->scale.vz = size;
     ScaleMatrix(&g_MagicSparkWork->matrix, &g_MagicSparkWork->scale);
@@ -90,7 +90,7 @@ void MagicDrawSpark(void) {
     if (!g_BattlePaused) {
         if (effect->frame < 25) {
             effect->pos.vy += 75;
-            effect->roll += 0x80;
+            effect->u.turn.roll += 0x80;
         }
         effect->frame++;
     }
@@ -111,7 +111,7 @@ void MagicSpawnSparks(void) {
         spark->pos.vx += rand() % 200 - 100;
         spark->pos.vy += rand() % 200 - 1975;
         spark->pos.vz += rand() % 200 - 100;
-        spark->roll = rand() & 0xFFF;
+        spark->u.turn.roll = rand() & 0xFFF;
         spark->size = rand() % 1024 + 0x400;
         spark->depth = effect->depth;
     }
@@ -132,12 +132,12 @@ void MagicDrawDust(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        effect->pos.vx += effect->velocityX;
-        effect->pos.vy += effect->angle;
-        effect->pos.vz += effect->roll;
-        effect->velocityX = effect->velocityX * 3 >> 2;
-        effect->angle = (effect->angle * 7 >> 3) + 30;
-        effect->roll = effect->roll * 3 >> 2;
+        effect->pos.vx += effect->u.velocity.vx;
+        effect->pos.vy += effect->u.velocity.vy;
+        effect->pos.vz += effect->u.velocity.vz;
+        effect->u.velocity.vx = effect->u.velocity.vx * 3 >> 2;
+        effect->u.velocity.vy = (effect->u.velocity.vy * 7 >> 3) + 30;
+        effect->u.velocity.vz = effect->u.velocity.vz * 3 >> 2;
     }
 }
 
@@ -165,13 +165,13 @@ void MagicUpdateSpiral(void) {
     }
     smoke = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
     smoke->startFrame = effect->frame & 1;
-    smoke->pos.vx = effect->pos.vx + ((rsin(effect->angle) * effect->depth) >> 12);
+    smoke->pos.vx = effect->pos.vx + ((rsin(effect->u.turn.angle) * effect->depth) >> 12);
     smoke->pos.vy = effect->pos.vy + rand() % 100 - 50;
-    smoke->pos.vz = effect->pos.vz + ((rcos(effect->angle) * effect->depth) >> 12);
+    smoke->pos.vz = effect->pos.vz + ((rcos(effect->u.turn.angle) * effect->depth) >> 12);
     smoke->size = rand() % 4096 + 0x1000;
     smoke->depth = -(smoke->size * 16) >> 9;
     effect->pos.vy -= 40;
-    effect->angle += 0x280;
+    effect->u.turn.angle += 0x280;
     if (++effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -208,7 +208,7 @@ void MagicUpdateLight(void) {
             g_MagicDustWork->vector.vx = rand() % 200 + 300;
             g_MagicDustWork->vector.vy = 0;
             g_MagicDustWork->vector.vz = 0;
-            ApplyMatrixSV(&g_MagicDustWork->matrix, &g_MagicDustWork->vector, (SVECTOR*)&child->velocityX);
+            ApplyMatrixSV(&g_MagicDustWork->matrix, &g_MagicDustWork->vector, &child->u.velocity);
         }
         BattleQueueTargetImpact(effect->startFrame);
         effect->startFrame = EFFECT_DONE;

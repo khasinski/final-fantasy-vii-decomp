@@ -5,6 +5,12 @@ extern MagicIceEffect g_BattleEffectSlots[];
 
 #define ICE_MODEL ((ModelRenderDesc*)0x1F800000)
 
+// The ice fades in as a whole; from FALL_FRAME or BURST_FRAME on its pieces are drawn.
+#define FALL_FADE_FRAMES 8
+#define FALL_FRAME 11
+#define BURST_FADE_FRAMES 2
+#define BURST_FRAME 2
+
 // Falls apart from the bottom up.
 void MagicDrawFallingIce(void) {
     SVECTOR angles;
@@ -15,7 +21,7 @@ void MagicDrawFallingIce(void) {
     s32 i;
 
     SetFarColor(0, 0, 0);
-    if (effect->frame < 11) {
+    if (effect->frame < FALL_FRAME) {
         angles.vx = 0;
         angles.vy = 0;
         angles.vz = 0;
@@ -28,8 +34,8 @@ void MagicDrawFallingIce(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        if (effect->frame < 8) {
-            level = 0x1000 - effect->frame * 512;
+        if (effect->frame < FALL_FADE_FRAMES) {
+            level = 0x1000 - effect->frame * (0x1000 / FALL_FADE_FRAMES);
             if (level < 0) {
                 level = 0;
             }
@@ -38,7 +44,7 @@ void MagicDrawFallingIce(void) {
         }
         ICE_MODEL->color = level;
         ICE_MODEL->model = g_MagicIce;
-        ICE_MODEL->flags = MODEL_SEMI_TRANS | 0x80;
+        ICE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         ICE_MODEL->uvOffset = 0;
         ICE_MODEL->tpage = 0x20;
         ICE_MODEL->clut = 0;
@@ -89,7 +95,7 @@ void MagicDrawBurstingIce(void) {
     s32 i;
 
     SetFarColor(0, 0, 0);
-    if (effect->frame < 2) {
+    if (effect->frame < BURST_FRAME) {
         angles.vx = 0;
         angles.vy = 0;
         angles.vz = 0;
@@ -102,8 +108,8 @@ void MagicDrawBurstingIce(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        if (effect->frame < 2) {
-            level = 0x1000 - effect->frame * 2048;
+        if (effect->frame < BURST_FADE_FRAMES) {
+            level = 0x1000 - effect->frame * (0x1000 / BURST_FADE_FRAMES);
             if (level < 0) {
                 level = 0;
             }
@@ -112,7 +118,7 @@ void MagicDrawBurstingIce(void) {
         }
         ICE_MODEL->color = level;
         ICE_MODEL->model = g_MagicIce;
-        ICE_MODEL->flags = MODEL_SEMI_TRANS | 0x80;
+        ICE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         ICE_MODEL->uvOffset = 0;
         ICE_MODEL->tpage = 0x20;
         ICE_MODEL->clut = 0;
@@ -125,7 +131,7 @@ void MagicDrawBurstingIce(void) {
         ICE_WORK->view = g_BattleWorldView.m;
         ICE_WORK->scale.vx = ICE_WORK->scale.vy = ICE_WORK->scale.vz = effect->scale;
         ICE_WORK->pos = effect->pos;
-        g_MagicPrimBuffer = MagicAddBurst(ICE_WORK, effect->frame - 2);
+        g_MagicPrimBuffer = MagicAddBurst(ICE_WORK, effect->frame - BURST_FRAME);
     }
     if (effect->frame < 23) {
         level = 0x800;

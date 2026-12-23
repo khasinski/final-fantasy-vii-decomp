@@ -15,12 +15,6 @@ extern SVECTOR g_MagicCasterPos;
 extern s16 g_MagicTarget;
 extern s16 g_MagicCaster;
 
-typedef struct {
-    s16 slot;
-    s16 pad2[7];
-    s16 hit;
-} MagicHitEvent;
-
 void RotMatrixZYX(SVECTOR* rotation, MATRIX* m);
 void BattleSpawnFloatingIconAtPart(s16 actor, s32 icon, s32 scale);
 void MagicDrawSequence(void);
@@ -32,7 +26,7 @@ void MagicUpdateSword(void) {
     MATRIX matrix;
     SVECTOR rotation;
     s32 flag;
-    MagicHitEvent* event;
+    TargetSequenceEvent* event;
     s16 angle;
     s16 radius;
     s16 i;
@@ -57,8 +51,8 @@ void MagicUpdateSword(void) {
             4, g_MagicJumpFrames[g_MagicHit + 1] - g_MagicJumpFrames[g_MagicHit]);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
-        event = (MagicHitEvent*)BattleEventQueuePush(10);
-        event->slot = g_MagicTarget;
+        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event->target = g_MagicTarget;
         event->hit = g_MagicHit;
         BattleSpawnFloatingIconAtPart(g_MagicTarget, 0x23, 0xC00);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
@@ -83,7 +77,7 @@ void MagicUpdateSword(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePillar)];
         BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
         child->pos.vy = 0;
-        g_AkaoCmd.opcode = 0x21;
+        g_AkaoCmd.opcode = AKAO_PLAY_TWO_SOUNDS;
         g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_MagicPoint);
         g_AkaoCmd.params[1] = 0x155;
         g_AkaoCmd.params[2] = 0x142;

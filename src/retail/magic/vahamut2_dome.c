@@ -12,7 +12,7 @@ void MagicDrawFlareDome(void) {
         if (frame < 30) {
             g_MagicDomeModel.color = (frame << 12) / 30;
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }

@@ -89,9 +89,9 @@ inline void HighwayRiderReset(s32 index) {
     s32 i;
 
     state = &g_HighwayRiders[index].state;
-    g_HighwayRiders[index].reserved0 = 0;
-    g_HighwayRiders[index].reserved4 = 0;
-    g_HighwayRiders[index].reserved8 = 0;
+    g_HighwayRiders[index].unused0[0] = 0;
+    g_HighwayRiders[index].unused0[1] = 0;
+    g_HighwayRiders[index].unused0[2] = 0;
     g_HighwayRiders[index].rotation.vx = 0;
     g_HighwayRiders[index].rotation.vy = 0;
     g_HighwayRiders[index].rotation.vz = 0;
@@ -263,8 +263,9 @@ void HighwayRidersClamp(void) {
 }
 
 void HighwayRiderClamp(s32 index) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused[2];
+    // Not used, but the frame has the room of these two locals of HighwayRiderMove.
+    VECTOR pos;
+    VECTOR ahead;
     HighwayRiderState* state;
     s32 limit;
     s32 i;
@@ -590,9 +591,13 @@ void HighwayRiderMove(s32 index) {
 }
 
 void HighwayEnemyMove(s32 index) {
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    MATRIX unused[2];
-    SVECTOR unused2;
+    // Not used, but the frame has the room of the same locals as in HighwayRiderAction.
+    VECTOR pos;
+    VECTOR ahead;
+    SVECTOR rot;
+    SVECTOR aheadRot;
+    u8 hits[6];
+    VECTOR unused;
     HighwayRiderState* state;
 
     state = &g_HighwayRiders[index].state;
@@ -640,7 +645,6 @@ void HighwayRiderAction(s32 index) {
     s16 turn;
     s32 frame;
     s32 i;
-    s32 j;
     s32 angle;
     u8 hit;
     u8 found;
@@ -1252,6 +1256,7 @@ void HighwayRiderDamage(s32 index, s32 damage) {
     }
 }
 
+// The original passes `index`, but the function does not use it.
 void HighwayTruckHit(s32 index, s32 angle) {
     if (g_HighwayScore) {
         g_HighwayScore -= 50;
@@ -1501,17 +1506,16 @@ void HighwayCameraInit(void) {
 void HighwayCameraUpdate(s32 trackPos) {
     // Unused locals account for the original stack frame. Their types do not survive in the code.
     MATRIX unused0;
-    SVECTOR unused1;
+    SVECTOR unused1; // the original reserves this space
     VECTOR d;
     VECTOR n;
-    // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused2;
+    VECTOR pos; // Not used: JetCameraUpdate has the same three locals and samples the track into this one.
     SVECTOR rot;
     SVECTOR outRot;
     SVECTOR near;
     SVECTOR far;
     // Unused locals account for the original stack frame. Their types do not survive in the code.
-    VECTOR unused3;
+    VECTOR unused2;
     VECTOR delta[6];
     VECTOR norm[6];
     s32 dist[6];

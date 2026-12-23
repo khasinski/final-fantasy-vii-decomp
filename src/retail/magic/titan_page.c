@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan.h"
 
-// The picture at the right edge of the screen.
+// Shows a page of the video memory in the upper left corner of the screen. No part of the effect starts it.
 void MagicDrawPage(void) {
     POLY_FT4* prim = g_BattlePrim;
     MagicSpriteEffect* effect = CURRENT_EFFECT;

@@ -8,13 +8,6 @@
 #define MODULE_ADDR ((u8*)0x800A0000)
 #define TIM_HAS_CLUT 8
 
-#ifdef RETAIL_YAMADA
-#include "retail_files.h"
-#define YAMADA_SECTOR LBA_INIT_YAMADA_BIN
-#else
-#define YAMADA_SECTOR LBA_INIT_YAMADA
-#endif
-
 u8 g_YamadaId[] = {'Y', 'A', 'M', 'A', '@', 'F', 'F', '7'};
 // sectors of the BATTLE and INIT files
 Yamada g_YamadaTable[YAMADA_FILE_NUM] = {
@@ -64,7 +57,7 @@ static void SysYamadaNop(void) {}
 // Reads the file table from INIT/YAMADA.BIN
 void SysLoadYamadaTable(void) {
     u8 buf[2048];
-    SystemLoadFileBySector(YAMADA_SECTOR, sizeof(buf), (u_long*)&buf, NULL);
+    SystemLoadFileBySector(LBA_INIT_YAMADA, sizeof(buf), (u_long*)&buf, NULL);
     SystemCdWaitCallback(NULL);
     SysMemCopy32(g_YamadaTable, &buf, sizeof(Yamada) * YAMADA_FILE_NUM);
 }
@@ -179,7 +172,7 @@ void SysLoadInitialSavemap(void) {
     SysGzipPackDecompressById(PACK_ADDR, &Savemap.party, KERNEL_INIT);
 }
 
-#if !defined(RETAIL_JP) && !defined(RETAIL_YAMADA)
+#ifndef RETAIL_MAIN
 // Stops drawing and waits for the GPU
 static void SysStopDrawing(void) {
     while (BreakDraw() == -1) {
@@ -192,13 +185,13 @@ static void SysStopDrawing(void) {
 // Sends a TIM to VRAM
 void SysLoadUncompressImg(u8* tim) {
     if (((u32*)tim)[1] & TIM_HAS_CLUT) {
-#if !defined(RETAIL_JP) && !defined(RETAIL_YAMADA)
+#ifndef RETAIL_MAIN
         SysStopDrawing();
 #endif
         LoadImage((RECT*)(tim + 12), (u_long*)(tim + 20));
         tim += (((u32*)tim)[2] >> 2) << 2;
     }
-#if !defined(RETAIL_JP) && !defined(RETAIL_YAMADA)
+#ifndef RETAIL_MAIN
     SysStopDrawing();
 #endif
     LoadImage((RECT*)(tim + 12), (u_long*)(tim + 20));

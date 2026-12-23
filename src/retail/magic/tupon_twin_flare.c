@@ -2,7 +2,7 @@
 #include "tupon.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR posA;
     SVECTOR posB;
@@ -13,8 +13,8 @@ extern TuponTwinFlareEffect g_BattleEffectSlots[];
 
 // Two flares that grow for 3 frames, then shrink and fade for 12.
 void MagicDrawTwinFlare(void) {
-    TuponTwinFlareEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    s32 frame = slot->frame;
+    TuponTwinFlareEffect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
     s32 t;
     s32 scale;
 
@@ -29,16 +29,16 @@ void MagicDrawTwinFlare(void) {
             scale = ((0x1000 - t) * 0x800) >> 12;
             g_MagicFlareModel.color = t;
         } else {
-            slot->state = -1;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
     SetFarColor(0, 0, 0);
-    MagicSetSpriteMatrix(&slot->posA, (s16)scale, 0);
+    MagicSetSpriteMatrix(&effect->posA, (s16)scale, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, &g_cDb->otFront[1], 0, g_BattlePrim);
-    MagicSetSpriteMatrix(&slot->posB, (s16)scale, 0);
+    MagicSetSpriteMatrix(&effect->posB, (s16)scale, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

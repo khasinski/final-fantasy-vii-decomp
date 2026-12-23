@@ -5,12 +5,12 @@
 
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
 
-// The original extends the sign by hand although the value has it already.
+// Extends the sign of a half-word by hand and moves it so that the map has no numbers below 0.
 static inline s32 CondorMapCoord(s16 v) {
     s32 w;
 
     if (v & 0x8000) {
-        w = (s16)v;
+        w = (s16)(v | 0xFFFF0000);
     } else {
         w = v;
     }
@@ -55,23 +55,24 @@ static inline s32 CondorMax3(s16 a, s16 b, s16 c) {
     return r;
 }
 
-// The box around a triangle on the map. The unused variables are in the original too.
+// The box around a triangle on the map. The original stores the zeros of the two short vectors, as in
+// CondorDrawUnits, and never loads them. Only the size of the frame shows the unused variables.
 void CondorSetNavBounds(CondorNavTri* tri) {
     MATRIX unusedMatrix[2];
     VECTOR unusedVector;
-    SVECTOR unusedFrom;
-    SVECTOR unusedTo;
+    SVECTOR angle;
+    SVECTOR offset;
     s32 unused[10];
     s16 a;
     s16 b;
     s16 c;
 
-    unusedFrom.vx = 0;
-    unusedFrom.vy = 0;
-    unusedFrom.vz = 0;
-    unusedTo.vx = 0;
-    unusedTo.vy = 0;
-    unusedTo.vz = 0;
+    angle.vx = 0;
+    angle.vy = 0;
+    angle.vz = 0;
+    offset.vx = 0;
+    offset.vy = 0;
+    offset.vz = 0;
     a = CondorMapCoord(tri->corners[0].vx);
     b = CondorMapCoord(tri->corners[1].vx);
     c = CondorMapCoord(tri->corners[2].vx);
@@ -162,7 +163,7 @@ static inline u8* CondorFilePart(s32 offset) {
 }
 
 // Loads the pictures and the sounds, and sets up the camera.
-void CondorLoadStageAssets(s32 x, s32 y, s32 unused) {
+void CondorLoadStageAssets(s32 x, s32 y, s32 one) {
     g_CondorPadHeld = 0;
     InitGeom();
     SetGeomOffset(x, y);
@@ -267,7 +268,7 @@ s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY) {
 }
 
 s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
-    u32 unused[6];
+    TIM_IMAGE unused; // the frame of the original has room for one, as in CondorLoadTimImage
 
     CondorLoadFileLzs(1, 0x48000, (u_long*)CONDOR_FILE);
 

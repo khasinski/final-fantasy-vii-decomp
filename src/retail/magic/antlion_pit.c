@@ -77,7 +77,6 @@ void MagicDeformPitMesh(s32 depth, s32 innerGrey, s32 outerGrey) {
     s32 ease;
     s32 ratio;
     s32 grey;
-    u32 color;
 
     ratio = (depth << 12) / 1000;
     for (ring = 0; ring < 16; ring++) {
@@ -88,7 +87,7 @@ void MagicDeformPitMesh(s32 depth, s32 innerGrey, s32 outerGrey) {
         }
         grey = innerGrey + (((outerGrey - innerGrey) * ((ratio * ease) >> 12)) >> 12);
         // the grey for all three channels, with the code of the primitive on top
-        *(u32*)&g_MagicPitMesh->colors[ring] = grey | (color = grey << 8 | 0x3C000000) | grey << 16;
+        *(u32*)&g_MagicPitMesh->colors[ring] = 0x3C000000 | grey | grey << 8 | grey << 16;
     }
 }
 

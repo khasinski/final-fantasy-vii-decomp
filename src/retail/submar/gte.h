@@ -11,6 +11,7 @@
 #define gte_mtc2(value, reg) __asm__ volatile("mtc2 %z0,$" #reg : : "rJ"(value))
 #define gte_ctc2(value, reg) __asm__ volatile("ctc2 %z0,$" #reg : : "rJ"(value))
 #define gte_mfc2(value, reg) __asm__ volatile("mfc2 %0,$" #reg : "=r"(value))
+#define gte_mfc2_n(value, reg) __asm__ volatile("mfc2 %0,$" #reg "; nop" : "=r"(value))
 
 #define gte_readsxy2(value) __asm__ volatile("mfc2 %0,$14; nop" : "=r"(value))
 
@@ -24,6 +25,8 @@
 // Without waiting for the result of the last command.
 #define gte_rtpt_b() __asm__ volatile(".word 0x4A280030")
 #define gte_readflag_b(value) __asm__ volatile("cfc2 %0,$31" : "=r"(value))
+// With the waiting on both sides.
+#define gte_readflag_n(value) __asm__ volatile("nop; cfc2 %0,$31; nop" : "=r"(value))
 #define gte_stsxy3_b(xy0, xy1, xy2)                                                                \
     __asm__ volatile("swc2 $12,%0; swc2 $13,%1; swc2 $14,%2" : "=m"(xy0), "=m"(xy1), "=m"(xy2))
 #define gte_nclip_b() __asm__ volatile(".word 0x4B400006")
@@ -143,6 +146,9 @@
 
 // MAC1 alone, as the result of a scalar product.
 #define gte_readmac1(value) __asm__ volatile("nop; mfc2 %0,$25; nop" : "=r"(value))
+
+// MAC1 and MAC3, as the squares of X and Z.
+#define gte_readmac13(x, z) __asm__ volatile("mfc2 %0,$25; mfc2 %1,$27; nop" : "=r"(x), "=r"(z))
 
 // A quotient without the checks for 0 and overflow that the compiler puts around a division.
 #define SUB_DIV(quotient, a, b) __asm__ volatile("div $0,%1,%2; nop; mflo %0" : "=r"(quotient) : "r"(a), "r"(b))

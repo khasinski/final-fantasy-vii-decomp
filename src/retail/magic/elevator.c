@@ -23,6 +23,7 @@ typedef struct {
 
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define SPLINTER_FRAMES 15
+#define FLASH_SPEED 0 // the flash stays where it is
 #define BURST_POINTS 8
 #define WALL_X -3300
 
@@ -115,9 +116,9 @@ void MagicDrawFlash(void) {
     MagicVolleyEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale << 5) >> 12);
-    g_MagicFlash.frameIndex = (effect->frame + 4) | 0x8000;
+    g_MagicFlash.frameIndex = (effect->frame + 4) | SPRITE_CLUT_BIAS;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
-    effect->pos.vy += 0;
+    effect->pos.vy += FLASH_SPEED;
     if (++effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -147,14 +148,14 @@ void MagicDrawBurst(SVECTOR* pos) {
     SetTransMatrix(&matrix);
     for (i = 0; i < BURST_POINTS; i++) {
         radius = rand() % 500 + 1000;
-        points[i].vx = (rsin(i << 9) * radius) >> 12;
-        points[i].vy = (rcos(i << 9) * radius) >> 11;
+        points[i].vx = (rsin(i * (0x1000 / BURST_POINTS)) * radius) >> 12;
+        points[i].vy = (rcos(i * (0x1000 / BURST_POINTS)) * radius) >> 11;
         points[i].vz = 0;
     }
     poly = g_MagicPrimBuffer;
     for (i = 0; i < BURST_POINTS; i++) {
         *(s32*)poly = 0x06000000;
-        gte_ldv3(&points[i], &points[(i + 1) & 7], &g_MagicOrigin);
+        gte_ldv3(&points[i], &points[(i + 1) & (BURST_POINTS - 1)], &g_MagicOrigin);
         gte_rtpt();
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_stdp(&depth);
@@ -171,7 +172,7 @@ void MagicDrawBurst(SVECTOR* pos) {
 }
 
 void MagicBreakGlass(SVECTOR* pos, SVECTOR* direction) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     MagicSplinter* splinter;
     MagicVolleyEffect* effect;

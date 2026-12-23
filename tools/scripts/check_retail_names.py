@@ -1,31 +1,68 @@
-"""Lint of the retail maps: byte-equal code can still call an SDK function by a wrong name. Run from the root."""
-import collections
+"""Lint of the retail maps: byte-equal code can still call an SDK function by a wrong name. Run from the root.
+
+Prints the names of the USA map that the symbols of the reference checkout contradict, and in every map the names
+that have several addresses, one of them in the executable. discover and verify compare the names with the
+functions that matched.
+"""
+
 import json
 import re
+from collections import defaultdict
 from pathlib import Path
-ref=collections.defaultdict(set)
-for f in ('symbols.main.us.txt',):
-    for l in open('reference/ff7-decomp/config/'+f):
-        m=re.match(r'\s*(\w+)\s*=\s*(0x\w+)',l)
-        if m: ref[int(m[2],16)].add(m[1])
-byname={n:a for a,s in ref.items() for n in s}
-d=json.load(open('configs/retail/USA.json')); bad=collections.defaultdict(set)
-for s,u in d['units'].items():
-    for g in u.get('groups',[u]):
-        for n,a in g['addresses'].items():
-            a=int(a,16)
-            if n[0]!='.' and n in byname and byname[n]!=a and a<0x800a0000: bad[(n,hex(a),tuple(ref.get(a,())),hex(byname[n]))].add(s)
-            if n[0]!='.' and 0x80034000<=a<0x80048000 and ref.get(a) and n not in ref[a]: bad[(n,hex(a),tuple(ref[a]),'')].add(s)
-for k,s in sorted(bad.items()): print(k,len(s),sorted(s)[:3])
 
-# One name bound to two addresses.
-for v in 'USA JP JP_INT PAL PAL_DE PAL_FR PAL_ES'.split():
-    p=json.load(open(f'configs/retail/{v}.json')); d=collections.defaultdict(lambda:collections.defaultdict(list))
-    for s,u in p['units'].items():
-        for g in u.get('groups',[u]):
-            for n,a in g['addresses'].items():
-                if n[0]!='.': d[n][a].append(s)
-    # one name, more addresses in the fixed address range (EXE)
-    for n,x in d.items():
-        ex=[a for a in x if int(a,16)<0x800a0000]
-        if len(x)>1 and len(ex)>=1 and n!='_gp': print(v,n,{a:q[:3] for a,q in x.items()})
+from retail import BOOT, address_map
+
+SYMBOLS = Path("reference/ff7-decomp/config/symbols.main.us.txt")
+OVERLAYS = 0x800A0000  # the executable lies below
+SDK = range(0x80034000, 0x80048000)
+
+
+def used_names(version):
+    """Yield name, address and source of everything that the matched code refers to."""
+    for source, unit in json.loads(address_map(version).read_text())["units"].items():
+        for group in unit.get("groups", [unit]):
+            for name, address in group["addresses"].items():
+                if name[0] != ".":
+                    yield name, int(address, 16), source
+
+
+def reference_names():
+    """Names by address."""
+    names = defaultdict(set)
+    for line in SYMBOLS.read_text().splitlines():
+        if match := re.match(r"\s*(\w+)\s*=\s*(0x\w+)", line):
+            names[int(match[2], 16)].add(match[1])
+    return names
+
+
+def wrong_names():
+    """(name, address, names of the reference there, address of the name in the reference) -> sources"""
+    reference = reference_names()
+    address_of = {name: address for address, names in reference.items() for name in names}
+    wrong = defaultdict(set)
+    for name, address, source in used_names("USA"):
+        there = tuple(sorted(reference.get(address, ())))
+        if address < OVERLAYS and address_of.get(name, address) != address:
+            wrong[name, hex(address), there, hex(address_of[name])].add(source)
+        if address in SDK and there and name not in there:
+            wrong[name, hex(address), there, ""].add(source)
+    return wrong
+
+
+def ambiguous_names(version):
+    """Names with several addresses. Overlays may share one, but the executable is always loaded."""
+    places = defaultdict(lambda: defaultdict(list))
+    for name, address, source in used_names(version):
+        places[name][address].append(source)
+    for name, found in places.items():
+        if len(found) > 1 and min(found) < OVERLAYS and name != "_gp":
+            yield name, {hex(address): sources[:3] for address, sources in found.items()}
+
+
+if __name__ == "__main__":
+    for key, sources in sorted(wrong_names().items()):
+        print(key, len(sources), sorted(sources)[:3])
+    for version in BOOT:
+        if version != "PAL_ES_REV1":  # it shares the map of PAL_ES
+            for name, found in ambiguous_names(version):
+                print(version, name, found)

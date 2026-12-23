@@ -20,7 +20,7 @@ void MagicDrawRock(void) {
             light = (frame << 12) / 5; // the darkness here
             g_MagicRockDesc.color = light;
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -34,14 +34,14 @@ void MagicDrawRock(void) {
     RotMatrixYXZ(&g_MagicRockWork->rotation, &g_MagicRockWork->matrix);
     PLACE_MODEL(g_MagicRockWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
     SetFarColor(0, 0, 0);
-    g_MagicRockDesc.model = g_MagicRockModels[effect->state];
+    g_MagicRockDesc.model = g_MagicRockModels[effect->startFrame];
     g_BattlePrim = BattleModelAddPrims(&g_MagicRockDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         if (effect->pos.vy > 0) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
         effect->pos.vz += effect->velocity.vz;
@@ -82,13 +82,13 @@ void MagicSpawnRocks(void) {
                 count = 1;
                 fade = 0x200;
             } else {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
         for (i = 0; i < count; i++) {
             child = NEW_PART(MagicDrawRock);
-            child->state = rand() % 3;
+            child->startFrame = rand() % 3;
             angle = rand() & 0xFFF;
             g_MagicRockSpot->vx = (rsin(angle) * 4000) >> 12;
             g_MagicRockSpot->vz = (rcos(angle) * 4000) >> 12;

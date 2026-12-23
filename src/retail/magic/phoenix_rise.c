@@ -11,8 +11,8 @@ extern MATRIX g_MagicLocal;
 extern SVECTOR g_MagicEggPos;
 extern MagicLightWork* g_MagicEggWork;
 
-// The bird's model sinks into the ground.
-void MagicSinkModel(void) {
+// The bird's model rises from 1000 to 2500 above the ground (up is negative).
+void MagicRaiseModel(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
@@ -27,8 +27,8 @@ void MagicSinkModel(void) {
         SetRotMatrix(&g_MagicLocal);
         SetTransMatrix(&g_MagicLocal);
         RotTrans(&g_MagicEggPos, &g_MagicEggWork->world, (long*)&g_MagicEggWork->flag);
-        g_BattleModels[3].rootTrans.vx = g_MagicEggWork->world.vx;
-        g_BattleModels[3].rootTrans.vy = g_MagicEggWork->world.vy;
-        g_BattleModels[3].rootTrans.vz = g_MagicEggWork->world.vz;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx = g_MagicEggWork->world.vx;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = g_MagicEggWork->world.vy;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_MagicEggWork->world.vz;
     }
 }

@@ -101,19 +101,23 @@ at `reference/ff7-decomp`, commit `33ce78c94021b2e1705785347da58a2ca30ba705` (AG
 The build defines `SKIP_ASM` for that checkout to exclude assembly stubs. The local demo
 builds and tests run independently of this checkout.
 
+Do the [setup](#setup) first. Put the raw Disc 1 image (`.bin`, MODE2/2352) of each release anywhere under `disc/`.
+Its file name does not matter, the release is recognised by the content.
+
 ```sh
-make VERSION=PREVIEWS extract overlay-configs
-.venv/bin/python tools/scripts/retail.py status
-.venv/bin/python tools/scripts/test_retail.py
-make VERSION=JP_INT verify
-make VERSION=PAL report
-make -j4 verify-retail                 # all eight profiles and the HTML report
+make VERSION=PREVIEWS extract overlay-configs     # some shared sources take textures from this demo
+.venv/bin/python tools/scripts/retail.py status   # which releases were found under disc/
+make VERSION=USA extract                          # disc -> assets/USA, original/USA, build/USA/disc.json
+make VERSION=USA verify                           # build and compare at the addresses of configs/retail/USA.json
+make VERSION=USA discover                         # search for the addresses again, see "Extending a map"
+make -j4 verify-retail                            # verify all eight profiles and write the HTML report
+.venv/bin/python tools/scripts/test_retail.py     # tests of these tools, no disc needed
 .venv/bin/python tools/scripts/region_visuals.py
 .venv/bin/python tools/scripts/spain_revision.py
 ```
 
-For one profile you can pass `DISC_BIN=/path/to/disc.bin` to make. The multi-profile
-target looks under `disc/`. The gallery generator reads all eight first discs and
+`verify` and `discover` extract the disc themselves. For one profile you can pass `DISC_BIN=/path/to/disc.bin` to
+make. The multi-profile target looks under `disc/`. The gallery generator reads all eight first discs and
 writes local PNGs under `docs/local/`. The USA tunnel preview uses zeroes for missing
 texture bytes in the decoded stream.
 
@@ -172,23 +176,38 @@ limit. Those header and descriptor bytes are excluded from code coverage.
 
 ### Extending a map
 
-1. Put new C files under `src/retail/<module>/`. The compiler uses the `//!` options and
-   defines `RETAIL_<VERSION>`. Add each source to `configs/retail/sources.txt`.
-2. Run `make VERSION=USA discover`. Inspect `build/USA/candidate.json` and
-   `build/USA/discovery.json`. Check the placement of each new range, the inferred
-   symbols and the existing coverage. Discovery prefers complete object sections.
-   Where a section differs, it looks for unique aligned ELF functions of at least
-   32 bytes, with at least 24 fixed bytes before relocation.
-3. After review, replace the corresponding map under `configs/retail/`. The two
-   Spanish profiles use `PAL_ES.json`. Run `make VERSION=USA verify` for a fresh build
-   with the saved addresses. Repeat for each affected release. Use `report` to update
-   the site from verified outputs.
+1. Add the file to its list in `configs/retail/`:
+
+   | What | Where the file goes | List |
+   |---|---|---|
+   | C of a module | `src/retail/<module>/<name>.c` | `sources.txt`: the path |
+   | C of a battle effect | `src/retail/magic/<name>.c` | `effects.txt`: `<name>` in the row of every overlay that has it |
+   | Initialized data | the C file that defines it | `data.txt`: the path, also if it is in `sources.txt` already |
+   | Handwritten assembly | `src/retail/<module>/<name>.s` | `assembly.txt`: the path |
+
+   `<module>` is the name of the overlay in small letters, `main` for the executable. The first line of a C file has
+   the `//!` options of its [compiler](#compiler). `RETAIL_<VERSION>` is defined, for code that differs in a release.
+2. Run `make VERSION=USA discover`. It writes `build/USA/candidate.json`, the new map, and `build/USA/discovery.json`,
+   what matched where. Check that the new file is there, the placement of each new range, the inferred symbols and
+   the existing coverage. A file that is missing did not match. Discovery prefers complete object sections. Where a
+   section differs, it looks for unique aligned ELF functions of at least 32 bytes. Both need at least 24 fixed bytes
+   before relocation. An effect only matches as a complete file.
+3. Read the lines `Contradiction in the names`: the bytes are equal, but the code uses a name for another address than
+   that of its function. `.venv/bin/python tools/scripts/check_retail_names.py` compares the names with the symbols of
+   the reference checkout.
+4. After review, copy the candidate to `configs/retail/USA.json`. The two Spanish profiles use `PAL_ES.json`. Run
+   `make VERSION=USA verify` for a fresh build with the saved addresses. Repeat for each affected release. Use
+   `report` to update the site from verified outputs.
+
+`verify` only checks what the map has. It lists the files that are in no map yet.
+If a git merge stops at the maps, `python3 tools/scripts/merge_retail_maps.py` merges them key by key.
 
 Verification checks module hashes and links with GNU ld. For partial objects it
 retains the original instructions, symbols and addends, filtering out only the
 relocation records for functions outside the selected group. It verifies function
 boundaries, checks the linked bytes against the original and rejects overlapping
-ranges. Symbols indexed inside a complete section are searchable and their bytes
+ranges. The jump tables of the matched functions have to lead to the same places,
+because the instructions of a `switch` do not show a wrong case. Symbols indexed inside a complete section are searchable and their bytes
 are counted once. Retail assembly uses weak function symbols to preserve named
 MIPS call relocations within an object. Whole sections keep the original relative
 layout. Partial groups can move callees independently, with aligned in-module
@@ -206,15 +225,21 @@ does not have, is compared as zero and not counted.
 `data` in the maps and in `matched.json`) and are never part of the bytes of C code.
 
 - `configs/retail/assembly.txt` lists handwritten `.s` modules. The assembler gets `RETAIL_<VERSION>` as a symbol.
-- `configs/retail/data.txt` lists C files whose `.data` and `.rodata` are compared, in order of preference. A
-  variable is looked for where the matched code uses it, or next to its neighbours in the file. Names of other
-  listed files help too, so a table that differs in retail can go to a file of its own. Pointers must agree with
-  the addresses of the code. If no name leads to a section, its address can follow the file name.
+- `configs/retail/data.txt` lists C files whose `.data`, `.rodata` and `.sdata` are compared, in order of
+  preference. A variable is looked for where the matched code uses it, or next to its neighbours in the file. Names of
+  other listed files help too, so a table that differs in retail can go to a file of its own. Pointers must agree with
+  the addresses of the code. A pointer to a name that no matched code uses takes its address from the disc, which
+  proves nothing about the name. If no name leads to a section, its address can follow the file name.
+- Files compiled with `-G` keep small variables in `.sdata`. The code reaches them through `$gp`, whose value comes
+  from the start code of the executable. A variable with several possible places is left out, and the address after a
+  file name does not apply to `.sdata`.
 
 `extract` writes `assets/<VERSION>/retail_files.h` with the sector and size of every file on that disc, for the file
 tables. Sony's assembler left garbage in the padding after short tables. It is different in every release and
 is not counted as data. `alignment` in `matched.json` lists it, with the zero words between files, and the build
-prints how many bytes of a module are neither matched nor alignment.
+prints how many bytes of a module are neither matched nor alignment. Variables without a value (`.sbss` and `.bss`)
+are not compared: the executable has only zeros for them, which fit any source. The build prints on its own how many
+of the unmatched bytes are zeros at the end of a file.
 The number of matched bytes is unsuitable as a percentage of the executable code.
 
 ### Permuting on darwine

@@ -9,15 +9,15 @@ extern s32 g_MagicStormGlowModel[];
 extern s32 g_MagicStormVeilModel[];
 
 // Puts the storm at the effect, turned by "rotation".
-#define SET_STORM_VIEW()                                                                                              \
-    RotMatrixYXZ(&rotation, &matrix);                                                                                 \
-    g_MagicStormScale.vx = g_MagicStormScale.vy = g_MagicStormScale.vz = 0x1000;                                      \
-    ScaleMatrix(&matrix, &g_MagicStormScale);                                                                         \
-    matrix.t[0] = effect->pos.vx;                                                                                     \
-    matrix.t[1] = effect->pos.vy;                                                                                     \
-    matrix.t[2] = effect->pos.vz;                                                                                     \
-    CompMatrix(&g_BattleWorldView.m, &matrix, &view);                                                                 \
-    SetRotMatrix(&view);                                                                                              \
+#define SET_STORM_VIEW()                                                                                               \
+    RotMatrixYXZ(&rotation, &matrix);                                                                                  \
+    g_MagicStormScale.vx = g_MagicStormScale.vy = g_MagicStormScale.vz = 0x1000;                                       \
+    ScaleMatrix(&matrix, &g_MagicStormScale);                                                                          \
+    matrix.t[0] = effect->pos.vx;                                                                                      \
+    matrix.t[1] = effect->pos.vy;                                                                                      \
+    matrix.t[2] = effect->pos.vz;                                                                                      \
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);                                                                  \
+    SetRotMatrix(&view);                                                                                               \
     SetTransMatrix(&view)
 
 // Dust and rocks fly from the turning storm towards the targets.
@@ -32,7 +32,7 @@ void MagicDrawStorm(void) {
 
     rotation.vx = rotation.vy = rotation.vz = 0;
     SET_STORM_VIEW();
-    g_MagicStorm.flags = 8;
+    g_MagicStorm.flags = MODEL_SEMI_TRANS;
     g_MagicStorm.color = g_MagicStormLevel << 4;
     g_MagicStorm.model = g_MagicStormModels[(s16)(effect->frame % 10)];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -49,7 +49,7 @@ void MagicDrawStorm(void) {
     SET_STORM_VIEW();
     SetFarColor(0, 0, 0);
     g_MagicStorm.color = 0x1000 - g_MagicStormLevel * 0x200;
-    g_MagicStorm.flags = 0x80;
+    g_MagicStorm.flags = MODEL_DEPTH_CUE;
     g_MagicStorm.model = g_MagicStormVeilModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

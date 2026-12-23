@@ -94,7 +94,7 @@ typedef union {
         /* 0x0C */ s32 reservedC[7];
         /* 0x28 */ enum JetObjectAwardMode awardMode;
         /* 0x2C */ s32 awardTilt;
-        /* 0x30 */ s32 reserved30;
+        /* 0x30 */ s32 unused30; // only cleared
         /* 0x34 */ s32 health;
         /* 0x38 */ s32 reserved38[3];
         /* 0x44 */ s32 spawnSfx;
@@ -305,7 +305,7 @@ extern u16 g_JetSpriteClut[12];
 void JetPrimCursorsReset(JetPrimBuffer* prims);
 void JetNodeFree(JetNode* node);
 void JetPlaySfx(s16 soundId);
-void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object);
+void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object);
 s32 JetVectorInsidePlanes(VECTOR* point);
 void JetObjectsInit(void);
 void JetFrustumInit(void);
@@ -316,7 +316,7 @@ void JetNodesInit(void);
 void JetTrackSample(u32 trackPosition, s32 heightOffset, VECTOR* position, SVECTOR* rotation);
 void JetAudioFadeOut(void);
 void JetObjectsUpdate(JetBuffer* db);
-void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object);
+void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object);
 JetNode* JetNodeAlloc(
     s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
     s16 rotZ);

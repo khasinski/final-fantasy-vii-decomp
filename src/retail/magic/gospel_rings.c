@@ -8,7 +8,7 @@ extern s32 g_MagicRingTimer;
 // A disc on the screen, bright in the middle.
 void MagicDrawDisc(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     POLY_G3* prim;
     s32 frame;
     s32 amount;

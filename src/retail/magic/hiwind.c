@@ -1,13 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// What BattleEventQueuePush returns for BATTLE_EVENT_TARGET_SEQUENCE: one hit of the attack.
-typedef struct {
-    s16 slot;
-    s16 pad2[7];
-    s16 hit;
-} MagicHitEvent;
-
 // The airship drops bombs over the targets, then a last charge goes off in a white flash.
 typedef struct {
     s16 startFrame;
@@ -200,12 +193,12 @@ void MagicDrawBlast(void) {
 void MagicUpdateRaid(void) {
     MagicBombEffect* effect = CURRENT_EFFECT;
     MagicBombEffect* child;
-    MagicHitEvent* event;
+    TargetSequenceEvent* event;
     s32 slot;
     s16 hit;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR goal;
-    MATRIX unusedMatrix;
+    MATRIX unusedMatrix; // the original reserves this space
     s16 angle;
     s16 i;
 
@@ -244,12 +237,12 @@ void MagicUpdateRaid(void) {
     }
     if (((effect->frame >= 69 && effect->frame < 96) || (effect->frame >= 111 && effect->frame < 138)) &&
         effect->frame % 3 == 0) {
-        event = (MagicHitEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         hit = g_MagicHits;
         slot = g_BattleTargetSlots[hit];
         event->hit = hit;
         g_MagicHits++;
-        event->slot = slot;
+        event->target = slot;
     }
     if (effect->frame == LAST_CHARGE) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];

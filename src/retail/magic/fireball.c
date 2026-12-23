@@ -12,7 +12,7 @@ void MagicUpdatePath(void) {
     MagicFireballEffect* effect = CURRENT_EFFECT;
     MagicFireballEffect* child;
     s16 i;
-    SVECTOR unused[6];
+    SVECTOR unused[6]; // the original reserves this space
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {

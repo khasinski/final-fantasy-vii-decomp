@@ -6,7 +6,7 @@ void MagicUpdateWaves(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;
     MagicWaveEffect* child;
     MATRIX matrix;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR rotation;
     SVECTOR offset;
     s32 flag;
@@ -52,7 +52,7 @@ void MagicUpdateWaves(void) {
         }
     }
     if (++effect->frame == 40) {
-        *(s16*)BattleEventQueuePush(4) = effect->target;
+        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
         effect->startFrame = EFFECT_DONE;
     }
 }

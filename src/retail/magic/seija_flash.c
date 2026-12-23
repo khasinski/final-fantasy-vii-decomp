@@ -4,6 +4,7 @@
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim* g_MagicFlashFrames[];
 
+// Rises and fades. No part of the effect starts it.
 void MagicDrawFlash(void) {
     MagicSwordEffect* effect = CURRENT_EFFECT;
 

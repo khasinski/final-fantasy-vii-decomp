@@ -25,10 +25,10 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 polyCount;
-    /* 0x02 */ s16 reserved2;
+    /* 0x02 */ s16 unused2; // only cleared
     /* 0x04 */ s16 triCount;
     /* 0x06 */ s16 texturedTriCount;
-    /* 0x08 */ s16 reserved8;
+    /* 0x08 */ s16 unused8; // only cleared
     /* 0x0A */ s16 : 16;
     /* 0x0C */ JetTriangle* tris;
     /* 0x10 */ JetTexturedTriangle* texturedTris;

@@ -12,9 +12,9 @@
 void MagicUpdatePath(void) {
     MagicSickleEffect* effect = CURRENT_EFFECT;
     MagicSickleEffect* child;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     SVECTOR distance;
-    MATRIX unusedMatrix;
+    MATRIX unusedMatrix; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {

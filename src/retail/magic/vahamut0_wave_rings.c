@@ -3,14 +3,14 @@
 
 // One of the rings around the column: spreads and fades.
 void MagicUpdateWaveRing(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame;
 
     if (g_MagicWaveRingModel.model == NULL) {
         g_MagicWaveRingModel.model = (s32*)FILE_PART(g_MagicFile, 2);
     }
 
-    frame = slot->frame;
+    frame = effect->frame;
     if (frame < 10) {
         g_MagicWaveRingModel.color = 0;
     } else {
@@ -18,17 +18,17 @@ void MagicUpdateWaveRing(void) {
         if (frame < 5) {
             g_MagicWaveRingModel.color = (frame << 12) / 5;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    RotMatrixYXZ(&slot->rot, &g_MagicWaveRingWork->mat);
-    g_MagicWaveRingWork->mat.t[0] = slot->pos.vx;
-    g_MagicWaveRingWork->mat.t[1] = slot->pos.vy;
-    g_MagicWaveRingWork->mat.t[2] = slot->pos.vz;
+    RotMatrixYXZ(&effect->rot, &g_MagicWaveRingWork->mat);
+    g_MagicWaveRingWork->mat.t[0] = effect->pos.vx;
+    g_MagicWaveRingWork->mat.t[1] = effect->pos.vy;
+    g_MagicWaveRingWork->mat.t[2] = effect->pos.vz;
     g_MagicWaveRingWork->scale.vx = g_MagicWaveRingWork->scale.vz =
-        (slot->scale * MagicEaseCamera((slot->frame << 12) / 15, -0x280)) >> 12;
+        (effect->scale * MagicEaseCamera((effect->frame << 12) / 15, -0x280)) >> 12;
     g_MagicWaveRingWork->scale.vy = 0x1000;
     ScaleMatrix(&g_MagicWaveRingWork->mat, &g_MagicWaveRingWork->scale);
     CompMatrix(&g_MagicView, &g_MagicWaveRingWork->mat, &g_MagicWaveRingWork->mat);
@@ -37,13 +37,13 @@ void MagicUpdateWaveRing(void) {
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicWaveRingModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }
 
 // Five rings at once, each higher and smaller than the last.
 void MagicSpawnWaveRings(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     Vahamut0Effect* child;
     s32 size;
     s32 i;
@@ -59,6 +59,6 @@ void MagicSpawnWaveRings(void) {
             child->scale = size + 0x1000;
             size >>= 1;
         }
-        slot->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }

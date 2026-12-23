@@ -132,7 +132,8 @@ void SnowDrawCourse(u8 flat, s32 behind, s16 count) {
     work->point = &work->course->points[work->segment];
     SnowSetupSegMatrix(work);
     SnowTransformSegVerts(work);
-    // A loop here would change the registers of the inner one.
+    // Inside an outer loop GCC gives the first test of the tiles left the registers of the later ones and merges the
+    // two, which the original does not do.
 drawBranch:
     SnowDrawTile(work);
     SnowAddVisibleProp(work);

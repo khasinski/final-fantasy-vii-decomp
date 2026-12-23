@@ -7,13 +7,13 @@ extern SpriteRenderDesc g_MagicHitBurstB;
 
 void BattleSpawnSparkleEffect(SVECTOR* pos, s32 scaleX, s32 scaleY);
 
-void MagicSpawnHandSparkles(s32 rightHand) {
+void MagicSpawnFootSparkles(s32 kickingFoot) {
     SVECTOR pos;
 
-    if (rightHand != 0) {
-        BattleGetPartPosition(g_MagicCaster, TIFA_FOOT, &pos);
+    if (kickingFoot != 0) {
+        BattleGetPartPosition(g_MagicCaster, TIFA_KICKING_FOOT, &pos);
     } else {
-        BattleGetPartPosition(g_MagicCaster, TIFA_HIP, &pos);
+        BattleGetPartPosition(g_MagicCaster, TIFA_STANDING_FOOT, &pos);
     }
     BattleSpawnSparkleEffect(&pos, 0x1000, 0x1000);
     pos.vx += (rand() % 100) - 50;
@@ -25,7 +25,7 @@ void MagicSpawnHandSparkles(s32 rightHand) {
 void MagicDrawHitBurstA(void) {
     TifaHitEffect* effect = CURRENT_EFFECT;
 
-    g_MagicHitBurstA.frameIndex = effect->frame | 0x8000;
+    g_MagicHitBurstA.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicHitBurstA.clutBias = effect->palette << 6;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHitBurstA, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -40,7 +40,7 @@ void MagicDrawHitBurstA(void) {
 void MagicDrawHitBurstB(void) {
     TifaHitEffect* effect = CURRENT_EFFECT;
 
-    g_MagicHitBurstB.frameIndex = effect->frame | 0x8000;
+    g_MagicHitBurstB.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicHitBurstB.clutBias = effect->palette << 6;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHitBurstB, g_cDb->ot, 12, g_MagicPrimBuffer);

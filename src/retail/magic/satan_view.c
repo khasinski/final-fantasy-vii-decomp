@@ -2,8 +2,6 @@
 #include "satan.h"
 #include "satan_ground.h"
 
-#define SATAN_LEAVE 2
-#define SATAN_END 0x80
 
 typedef struct {
     s16 state;
@@ -30,7 +28,6 @@ typedef struct {
 } SatanView;
 
 extern SatanView g_MagicView;
-extern u32 g_MagicSatanFlags;
 extern SatanViewEffect g_BattleDetachedSlots[];
 extern s16 g_BattleDetachedCursor;
 extern SVECTOR g_BattleCameraPos;
@@ -76,7 +73,7 @@ void MagicUpdateSatanView(void) {
         return;
     }
     effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
-    if (g_MagicSatanFlags & SATAN_END) {
+    if (g_MagicFlags & SCENE_SECOND_PART) {
         g_BattleMenuLocked = 0;
         effect->state = -1;
         return;
@@ -137,7 +134,7 @@ void MagicUpdateSatanView(void) {
             g_MagicView.pos.value.vz = -10000;
             BattleEffectRegister(MagicSatanWaitFlag);
         }
-        if (!(g_MagicSatanFlags & SATAN_END)) {
+        if (!(g_MagicFlags & SCENE_SECOND_PART)) {
             break;
         }
         NEXT_STEP();
@@ -145,7 +142,7 @@ void MagicUpdateSatanView(void) {
         if (effect->stepFrame >= 4) {
             g_BattleMenuLocked = 0;
             effect->state = -1;
-            g_MagicSatanFlags |= SATAN_LEAVE;
+            g_MagicFlags |= SCENE_LEAVE;
         }
         break;
     case 7:
@@ -163,7 +160,7 @@ void MagicUpdateSatanView(void) {
             g_MagicView.turn.way.pad = 80;
             BattleEffectRegister(MagicSatanWaitFlag);
         }
-        if (g_MagicSatanFlags & SATAN_END) {
+        if (g_MagicFlags & SCENE_SECOND_PART) {
             effect->step = 6;
             effect->stepFrame = 0;
         }

@@ -11,12 +11,6 @@ s32 s_DialogBytesRead;
 u8 g_MenuColors[NUM_MENU_COLOR] = {0, 88, 176, 0, 0, 128, 0, 0, 80, 0, 0, 32};
 s32 s_TimerDivisors[4] = {600, 60, 10, 1}; // tens and units of minutes and seconds
 s32 digit_splitter[8] = {10000000, 1000000, 100000, 10000, 1000, 100, 10, 1};
-#ifdef RETAIL_MAIN_MENU // the demo has these in menu.c
-RECT g_MenuGridRect = {0, 20, 160, 120};
-DVECTOR g_MenuGridSize = {2, 1};
-DVECTOR g_MenuGridMargin = {6, 6};
-DVECTOR g_MenuGridStep = {1, 1};
-#endif
 s16 s_DialogColor = 7;
 s16 s_DialogBlink = 0;
 s16 s_DialogRainbow = 0;

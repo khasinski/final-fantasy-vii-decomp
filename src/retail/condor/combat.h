@@ -51,10 +51,10 @@ static inline u8 CondorCalcDamage(CondorUnit* weapon, CondorUnit* target) {
 static inline void CondorPlayUnitSound(s32 sound, u16 x) {
     g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL3;
     g_CondorSoundParam1 = 0x40;
-    g_CondorSoundParam2 = 0;
+    g_CondorSoundId = 0;
     AkaoExec();
     g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
-    g_CondorSoundParam2 = sound;
+    g_CondorSoundId = sound;
     g_CondorSoundParam1 = (x & 0x1FF) >> 2;
     AkaoExec();
 }

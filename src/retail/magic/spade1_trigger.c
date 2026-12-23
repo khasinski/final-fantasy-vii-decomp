@@ -3,7 +3,7 @@
 
 // Shows the icon and the sound of the card, then the damage.
 void MagicCardTrigger(void) {
-    MagicCardEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCardEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (effect->frame == 90) {

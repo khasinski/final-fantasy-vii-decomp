@@ -3,7 +3,7 @@
 
 // The face of Bahamut from near: two models that come up, open and grow.
 void MagicDrawFace(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     u_long* file;
     s32 frame;
     s32 t;
@@ -12,7 +12,7 @@ void MagicDrawFace(void) {
     s32 weight;
     s32 scale;
 
-    if (slot->frame == 0) {
+    if (effect->frame == 0) {
         g_MagicFaceModelA.model = (s32*)FILE_PART(g_MagicFaceFile, 2);
         file = g_MagicFaceFile;
         g_MagicFaceModelB.model = (s32*)(file + file[3]);
@@ -20,7 +20,7 @@ void MagicDrawFace(void) {
         g_MagicFaceDeltasB = (u8*)(file + file[6]);
     }
 
-    frame = slot->frame;
+    frame = effect->frame;
     if (frame < 40) {
         t = (frame << 12) / 40;
         weight = 0;
@@ -49,7 +49,7 @@ void MagicDrawFace(void) {
             g_MagicFaceRotB.vx = ((weight * 0x600) >> 12) + 0x400;
             weight = MagicEaseCamera(t, 0x3FF);
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -69,6 +69,6 @@ void MagicDrawFace(void) {
     g_BattlePrim =
         MagicAddMorphedPrims(&g_MagicFaceModelB, &g_cDb->ot[0xFFF], 0, g_BattlePrim, g_MagicFaceDeltasB, weight);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

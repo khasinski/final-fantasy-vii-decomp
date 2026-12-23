@@ -276,11 +276,8 @@ s32 SnowChooseJump(SnowRider* rider) {
 // Turns the direction of the ride, less at a high speed and in the air. Sharp turns slow the rider down.
 static inline void SnowSteer(SnowRider* rider, s32 steer, SnowRiderWork* work) {
     s32 speedSq;
-    s32 sinVal;
-    s32 cosVal;
     s32 absSteer;
     s32 drag;
-    u16* sc;
 
     if (rider->airborneTicks >= 25) {
         return;
@@ -292,19 +289,7 @@ static inline void SnowSteer(SnowRider* rider, s32 steer, SnowRiderWork* work) {
         steer = (steer * (24 - rider->airborneTicks)) >> 4;
     }
 
-    sc = g_SnowSinCos[(steer >> 2) & 0xfff];
-    sinVal = sc[SNOW_SIN];
-    cosVal = sc[SNOW_COS];
-
-    work->matrix.m[0][1] = 0;
-    work->matrix.m[1][0] = 0;
-    work->matrix.m[1][1] = 0x1000;
-    work->matrix.m[1][2] = 0;
-    work->matrix.m[2][1] = 0;
-    work->matrix.m[0][2] = sinVal;
-    work->matrix.m[0][0] = cosVal;
-    work->matrix.m[2][2] = cosVal;
-    work->matrix.m[2][0] = -sinVal;
+    SnowYawMatrix(steer >> 2, &work->matrix);
 
     ApplyMatrixLV(&work->matrix, (VECTOR*)&rider->velocityX, &work->vector);
 
@@ -655,5 +640,5 @@ void SnowStartFall(void) {
         speed = 0x40000;
     }
     g_SnowRider.velocity = speed;
-    SnowPlaySfx(2, SNOW_SFX_10C, 0);
+    SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
 }

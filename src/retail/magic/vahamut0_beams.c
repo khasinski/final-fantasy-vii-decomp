@@ -2,7 +2,7 @@
 #include "vahamut0.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
@@ -12,14 +12,14 @@ typedef struct {
 
 // A streak that flies out of the burst, slows down and gets shorter.
 void MagicUpdateBeam(void) {
-    Vahamut0Beam* slot = (Vahamut0Beam*)CURRENT_EFFECT;
-    s32 t = (slot->frame << 12) / 10;
+    Vahamut0Beam* effect = (Vahamut0Beam*)CURRENT_EFFECT;
+    s32 t = (effect->frame << 12) / 10;
     s32 way = 0x12FF - MagicEaseCamera(t, 0);
 
-    RotMatrixYXZ(&slot->rot, &g_MagicBeamWork->mat);
-    g_MagicBeamWork->mat.t[0] = slot->pos.vx + ((slot->vel.vx * way) >> 12);
-    g_MagicBeamWork->mat.t[1] = slot->pos.vy + ((slot->vel.vy * way) >> 12);
-    g_MagicBeamWork->mat.t[2] = slot->pos.vz + ((slot->vel.vz * way) >> 12);
+    RotMatrixYXZ(&effect->rot, &g_MagicBeamWork->mat);
+    g_MagicBeamWork->mat.t[0] = effect->pos.vx + ((effect->vel.vx * way) >> 12);
+    g_MagicBeamWork->mat.t[1] = effect->pos.vy + ((effect->vel.vy * way) >> 12);
+    g_MagicBeamWork->mat.t[2] = effect->pos.vz + ((effect->vel.vz * way) >> 12);
     g_MagicBeamWork->scale.vx = g_MagicBeamWork->scale.vz = 0x400;
     g_MagicBeamWork->scale.vy = ((0x1000 - t) * 0x5000) >> 12;
     ScaleMatrix(&g_MagicBeamWork->mat, &g_MagicBeamWork->scale);
@@ -28,16 +28,16 @@ void MagicUpdateBeam(void) {
     SetTransMatrix(&g_MagicBeamWork->mat);
     g_BattlePrim = BattleModelAddPrims(&g_MagicBeamModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
-        if (slot->frame >= 10) {
-            slot->state = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 10) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Starts eight streaks per frame, all across the line of sight. The budget is in 1/256 streaks.
 void MagicSpawnBeams(void) {
-    Vahamut0Beam* slot = (Vahamut0Beam*)CURRENT_EFFECT;
+    Vahamut0Beam* effect = (Vahamut0Beam*)CURRENT_EFFECT;
     Vahamut0Beam* child;
     s32 budget;
     s32 angle;
@@ -45,7 +45,7 @@ void MagicSpawnBeams(void) {
 
     if (!g_BattlePaused) {
         budget = 0x800;
-        budget += (budget * slot->frame) & 0xFF;
+        budget += (budget * effect->frame) & 0xFF;
         while (budget >= 0x100) {
             budget -= 0x100;
             child = (Vahamut0Beam*)NEW_PART(MagicUpdateBeam);
@@ -61,9 +61,9 @@ void MagicSpawnBeams(void) {
             child->pos.vy = -10000;
             child->pos.vz = -10000;
         }
-        slot->frame++;
-        if (slot->frame >= 35) {
-            slot->state = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 35) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

@@ -1,60 +1,27 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dejon.h"
 
-extern s16 g_BattleHitTargetMask;
+void MagicUpdateAttack(void);
 
-void MagicDrawGround(void);
-void MagicDrawSparkle(void);
-void MagicDrawPillar(void);
-void MagicUpdateDying(void);
-
-void MagicUpdateAttack(void) {
-    MagicHeartEffect* effect = CURRENT_EFFECT;
-    MagicHeartEffect* child;
+// Makes fifteen copies of the palette of the texture, each turned by one more colour.
+void MagicStart(s32 targets, s32 caster) {
+    u16* source;
+    s32 color;
     s32 i;
+    s32 j;
 
-    if (g_BattlePaused) {
-        return;
-    }
-    if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGround)];
-        child->pos = g_MagicCenter;
-    }
-    if (effect->frame >= 0 && effect->frame < 30) {
-        for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
-            child->pos.vx = g_MagicCenter.vx + rand() % 10000 - 5000;
-            child->pos.vy = -rand() % 5000;
-            child->pos.vz = g_MagicCenter.vz + rand() % 10000 - 5000;
-            child->velocity.vx = (g_MagicCenter.vx - child->pos.vx) / 27;
-            child->velocity.vy = -child->pos.vy / 27;
-            child->velocity.vz = (g_MagicCenter.vz - child->pos.vz) / 27;
-            child->scale = rand() % 0xD00 + 0x500;
+    BattleEffectRegister(MagicFlipPage);
+    g_MagicTargetMask = targets;
+    BattleEntityGetCenter(targets, &g_MagicCenter);
+    source = (u16*)g_MagicTexture + 11;
+    for (i = 0; i < 15; i++) {
+        color = *source++;
+        g_MagicPalettes[i][0] = 0;
+        for (j = 0; j < 15; j++) {
+            g_MagicPalettes[j][(j + i) % 15 + 1] = color;
         }
     }
-    if (effect->frame == 2) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
-        child->pos = g_MagicCenter;
-        child->pos.vy = 0;
-    }
-    if (effect->frame == 20) {
-        for (i = 0; i < 10; i++) {
-            if ((g_MagicTargetMask >> i) & 1) {
-                if ((g_BattleHitTargetMask >> i) & 1) {
-                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDying)];
-                    child->pos = g_BattleModels[i].rootTrans;
-                    child->scale = g_BattleModels[i].scale;
-                    child->target = i;
-                    child->velocity.vx = (g_MagicCenter.vx - child->pos.vx) / 30;
-                    child->velocity.vy = (g_MagicCenter.vy - child->pos.vy) / 30;
-                    child->velocity.vz = (g_MagicCenter.vz - child->pos.vz) / 30;
-                }
-            }
-        }
-    }
-    if (effect->frame == 30) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    effect->frame++;
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleEffectRegister(MagicUpdateAttack);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x4F);
 }
-

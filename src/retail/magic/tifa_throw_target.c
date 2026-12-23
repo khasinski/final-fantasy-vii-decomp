@@ -25,7 +25,7 @@ void MagicTifaThrowTarget(void) {
     SVECTOR rotated;
     SVECTOR pos;
     MATRIX mat;
-    MATRIX unused; // The original stack frame reserves a further 32 bytes.
+    MATRIX unused; // the original reserves this space
     TifaTargetEffect* effect;
     s32 i;  // also the angle: the original has both in one variable
     s32 id; // also the side Tifa stands on
@@ -69,6 +69,7 @@ void MagicTifaThrowTarget(void) {
             }
             effect->rotStep = i / 14;
         }
+        // Left from debugging: the masks of the battle are overwritten with coordinates.
         g_BattleSennkokuTargetMask = g_MagicTargetHead.vx;
         g_BattleSennkokuCandidateMask = g_BattleModels[effect->target].rootTrans.vx;
         UPDATE_HOLD_POS(point);

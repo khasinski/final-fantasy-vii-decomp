@@ -45,7 +45,7 @@ static inline void CondorRestorePlace(CondorUnit* unit) {
 }
 
 void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
-    s32 unused[4];
+    s32 unused[4]; // the frame of the original has room for them
 
     CondorSavePlace(unit);
     if (unit->owner == 0xFF) {

@@ -1,11 +1,9 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-typedef struct {
-    s16 blend; // 4 adds a quarter
-    s16 time;
-    s16 image;
-} CondorBlastFrame;
+// The tables of the frames have three numbers for each one: how it is drawn (0 solid, 1 adds to the
+// background, 4 adds a quarter), its time and its image.
+#define CONDOR_FRAME_NUMBERS 3
 
 // The images stand in two rows of four, 64 by 32.
 #define CONDOR_PUT_BLAST(poly, explosion, top)                                                     \
@@ -29,13 +27,12 @@ typedef struct {
 // Draws an explosion, which hurts the enemies around it at the end.
 void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
-    CondorBlastFrame frames[] = {
-        {4, 1, 0}, {1, 1, 0}, {0, 1, 0}, {0, 2, 1}, {0, 2, 2}, {0, 2, 3},
-        {0, 4, 4}, {0, 6, 5}, {0, 6, 6}, {1, 6, 7}, {4, 6, 7}, {4, 1, 7},
+    s16 frames[] = {
+        4, 1, 0, 1, 1, 0, 0, 1, 0, 0, 2, 1, 0, 2, 2, 0, 2, 3,
+        0, 4, 4, 0, 6, 5, 0, 6, 6, 1, 6, 7, 4, 6, 7, 4, 1, 7,
     };
     s16 blend;
     u32 step;
-    s16 timer;
     u16 z;
 
     step = explosion->step;
@@ -45,18 +42,13 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     } else if (step < 11) {
         if (explosion->timer == 0) {
             explosion->step++;
-            // The original reads the low bytes of the time and the image at offsets from the table.
-            timer = ((u8*)frames)[explosion->step * 6 + 2];
-            timer--;
-            explosion->timer = timer;
-            explosion->image = ((u8*)frames)[explosion->step * 6 + 4];
+            explosion->timer = frames[explosion->step * CONDOR_FRAME_NUMBERS + 1] - 1;
+            explosion->image = frames[explosion->step * CONDOR_FRAME_NUMBERS + 2];
             poly->clut = GetClut(0x340, 0xF1);
         } else {
-            timer = explosion->timer;
-            timer--;
-            explosion->timer = timer;
+            explosion->timer--;
         }
-        blend = frames[explosion->step].blend;
+        blend = frames[explosion->step * CONDOR_FRAME_NUMBERS];
         if (blend == 0) {
             SetSemiTrans(poly, 0);
         }
@@ -89,13 +81,12 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
 // The same for a smaller one.
 void CondorDrawSmoke(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
-    CondorBlastFrame frames[] = {
-        {4, 1, 0}, {0, 1, 0}, {0, 1, 0}, {0, 2, 1}, {4, 2, 2}, {4, 2, 3},
-        {4, 4, 4}, {4, 6, 5}, {4, 6, 6}, {4, 3, 7}, {4, 2, 7}, {4, 1, 7},
+    s16 frames[] = {
+        4, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2, 1, 4, 2, 2, 4, 2, 3,
+        4, 4, 4, 4, 6, 5, 4, 6, 6, 4, 3, 7, 4, 2, 7, 4, 1, 7,
     };
     s16 blend;
     u32 step;
-    s16 timer;
     u16 z;
 
     step = explosion->step;
@@ -105,18 +96,13 @@ void CondorDrawSmoke(POLY_FT4* poly, CondorExplosion* explosion) {
     } else if (step < 11) {
         if (explosion->timer == 0) {
             explosion->step++;
-            // The original reads the low bytes of the time and the image at offsets from the table.
-            timer = ((u8*)frames)[explosion->step * 6 + 2];
-            timer--;
-            explosion->timer = timer;
-            explosion->image = ((u8*)frames)[explosion->step * 6 + 4];
+            explosion->timer = frames[explosion->step * CONDOR_FRAME_NUMBERS + 1] - 1;
+            explosion->image = frames[explosion->step * CONDOR_FRAME_NUMBERS + 2];
             poly->clut = GetClut(0x340, 0xF3);
         } else {
-            timer = explosion->timer;
-            timer--;
-            explosion->timer = timer;
+            explosion->timer--;
         }
-        blend = frames[explosion->step].blend;
+        blend = frames[explosion->step * CONDOR_FRAME_NUMBERS];
         if (blend == 0) {
             SetSemiTrans(poly, 0);
         }
@@ -158,10 +144,10 @@ s32 CondorAddExplosion(CondorUnit* unit) {
             x = unit->pos.vx;
             g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
             g_CondorSoundParam1 = 0x40;
-            g_CondorSoundParam2 = 0;
+            g_CondorSoundId = 0;
             AkaoExec();
             g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
-            g_CondorSoundParam2 = 0xF;
+            g_CondorSoundId = 0xF;
             g_CondorSoundParam1 = (x & 0x1FF) >> 2;
             AkaoExec();
             g_CondorExplosions[i].step = 0;

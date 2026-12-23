@@ -9,8 +9,8 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
-    s16 size; // or the index of the first spark
+    SVECTOR velocity; // of the sparks: vx is their number
+    s16 size;         // of the sparks: the index of the first
     s16 pad16[5];
 } MagicFangEffect;
 
@@ -26,7 +26,7 @@ typedef struct {
 extern MagicFangEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARKS];
 extern s32 g_MagicNextSpark;
-extern s32 g_MagicTarget;
+extern s32 g_MagicCaster;
 
 void MagicDrawDust(void);
 void MagicDrawSparks(void);

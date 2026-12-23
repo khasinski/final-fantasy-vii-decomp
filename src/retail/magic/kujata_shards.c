@@ -282,6 +282,7 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
 
 // Draws a sprite at every second triangle of a model, on its way from the origin (t = 0) to
 // its place around the point of `to`.
+// The original passes `ot` and `shift`, but the function does not use them.
 void* MagicDrawRingModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t, MATRIX* view,
                          MATRIX* local, SpriteRenderDesc* sprite) {
     s32 i;

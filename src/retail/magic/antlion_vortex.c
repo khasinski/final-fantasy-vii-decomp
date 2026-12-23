@@ -18,7 +18,7 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
     ScaleMatrix(&g_MagicVortexWork->mat, &g_MagicVortexWork->scale);
     SetRotMatrix(&g_MagicVortexWork->mat);
     SetTransMatrix(&g_MagicVortexWork->mat);
-    BattleAddDrawModePrim(&g_cDb->otShadow, 0x40);
+    BattleAddDrawModePrim(&g_cDb->otShadow, BLEND_SUBTRACT);
     for (ring = 0; ring < 16; ring++) {
         for (segment = 0; segment < 16; segment++) {
             quad = &g_MagicPitMesh->quads[ring][segment];

@@ -3,8 +3,8 @@
 
 // The flash in the middle of the battlefield when the blast lands.
 void MagicDrawHitFlash(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
-    s32 frame = slot->frame;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
     s32 t;
 
     if (frame < 5) {
@@ -15,16 +15,16 @@ void MagicDrawHitFlash(void) {
             t = (frame << 12) / 10;
             g_MagicHitFlashModel.color = t;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    t = (slot->frame << 12) / 15;
+    t = (effect->frame << 12) / 15;
     MagicSetSpriteMatrix(&g_MagicHitFlashPos, (s16)t, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicHitFlashModel, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

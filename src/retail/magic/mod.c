@@ -153,7 +153,7 @@ void MagicDrawSerpent(void) {
 void MagicDrawShadow(void) {
     VECTOR scale;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MATRIX view;
     MagicSerpentEffect* effect = CURRENT_EFFECT;
 

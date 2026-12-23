@@ -45,9 +45,9 @@ void MagicUpdateBreath(void) {
 void MagicUpdatePath(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR distance;
-    SVECTOR unused2[4];
+    SVECTOR unused2[4]; // the original reserves this space
     s16 angle;
 
     if (!g_BattlePaused) {

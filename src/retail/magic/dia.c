@@ -80,7 +80,7 @@ void MagicDrawHalo(void) {
 
     BattleSetBillboardMatrix(&effect->pos, (s16)(rsin(effect->frame * 12) * 6), -1000);
     SetFarColor(0, 0, 0);
-    g_MagicHalo.color = 0x1000 - ((rsin(effect->frame * 25) << 12) >> 12);
+    g_MagicHalo.color = 0x1000 - ((rsin(effect->frame * 25) * 0x1000) >> 12);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 80) {
@@ -187,7 +187,7 @@ void MagicDrawShard(void) {
     s16 i;
 
     BattleMatrixFromDirection(&effect->velocity, &world);
-    g_MagicShardScale.vz = ((rsin(effect->frame << 7) << 12) >> 12) + 0x1000;
+    g_MagicShardScale.vz = ((rsin(effect->frame << 7) * 0x1000) >> 12) + 0x1000;
     ScaleMatrix(&world, &g_MagicShardScale);
     world.t[0] = effect->pos.vx;
     world.t[1] = effect->pos.vy;
@@ -216,7 +216,7 @@ void MagicDrawFlake(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2800, 0);
     g_MagicFlake.frameIndex = effect->frame;
     if (effect->variant) {
-        g_MagicFlake.frameIndex |= 0x8000;
+        g_MagicFlake.frameIndex |= SPRITE_CLUT_BIAS;
         g_MagicFlake.clutBias = 0x40;
     }
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlake, g_cDb->ot, 12, g_BattlePrim);
@@ -432,7 +432,7 @@ void MagicUpdateDia(void) {
     if (effect->frame >= 35 && effect->frame < 50) {
         for (i = 0; i < 3; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawFlake)];
-            angle = rand() % 4096;
+            rand();
             offset.vx = 0;
             offset.vy = -rand() % 1200;
             offset.vz = 0;
@@ -453,7 +453,7 @@ void MagicUpdateDia(void) {
     if (effect->frame >= 40 && effect->frame < 55) {
         for (i = 0; i < 3; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMist)];
-            angle = rand() % 4096;
+            rand();
             offset.vx = 0;
             offset.vy = -rand() % 1500;
             offset.vz = 0;

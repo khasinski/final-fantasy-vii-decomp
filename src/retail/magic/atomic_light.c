@@ -8,7 +8,7 @@ extern SpriteAnim* g_MagicLightFrames[2];
 // Circles around the effect's place and fades out.
 void MagicDrawSparkle(void) {
     SVECTOR offset;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     MATRIX matrix;
     s32 flag[2];
     MagicAtomicEffect* effect = CURRENT_EFFECT;

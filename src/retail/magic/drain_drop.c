@@ -9,7 +9,7 @@ extern SpriteAnim g_MagicSwirlAnimation;
 
 // A drop that falls for ten frames.
 void MagicDrawDrop(void) {
-    MagicDrainEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDrainEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicDrop.frameIndex = effect->frame % g_MagicDropAnimations[effect->angle]->frameCount;
@@ -25,7 +25,7 @@ void MagicDrawDrop(void) {
 
 // A light that spirals up into the orb.
 void MagicDrawSwirl(void) {
-    MagicDrainEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDrainEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
 
     pos.vx = effect->pos.vx + ((rsin(effect->angle) * effect->radius) >> 12);

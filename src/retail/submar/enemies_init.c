@@ -2,6 +2,24 @@
 
 #include "submar.h"
 
+// Turns the way points of the file into places of the game and their numbers into addresses.
+void SubInitWaypoints(SubWaypoint* wp) {
+    do {
+        u32 next;
+
+        wp->x = SUB_CELLS_TO_POS(wp->x);
+        next = wp->next.idx;
+        wp->y = SUB_CELLS_TO_POS(wp->y);
+        wp->z = SUB_CELLS_TO_POS(wp->z);
+        if (next > SUB_WAYPOINTS) {
+            next = 0;
+        }
+        wp->next.ptr = &g_SubWaypoints[next];
+        wp++;
+    } while (wp < &g_SubWaypoints[SUB_WAYPOINTS]);
+}
+
+// Puts the enemies at their places in the file of the level.
 void SubInitEnemies(SubEnemyStart* start) {
     SubEnemy* enemy;
 
@@ -11,9 +29,9 @@ void SubInitEnemies(SubEnemyStart* start) {
     g_SubEnemySinking = 0;
     g_SubTotalEnemyHp = 0;
     do {
-        enemy->pos.vx = start->x << 18;
-        enemy->pos.vy = start->y << 18;
-        enemy->pos.vz = start->z << 18;
+        enemy->pos.vx = SUB_CELLS_TO_POS(start->x);
+        enemy->pos.vy = SUB_CELLS_TO_POS(start->y);
+        enemy->pos.vz = SUB_CELLS_TO_POS(start->z);
 #ifndef RETAIL_JP
         enemy->cell = SubCellAt(enemy->pos.vx >> 12, enemy->pos.vz >> 12);
 #endif

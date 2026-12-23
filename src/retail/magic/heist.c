@@ -219,7 +219,6 @@ void MagicSubShape(SVECTOR* from, SVECTOR* to, SVECTOR* change) {
 // Bends the thief from one shape to the next, then hits the targets.
 void MagicUpdateShape(void) {
     MagicHeistEffect* effect;
-    SVECTOR* shape;
     s32 i;
 
     if (g_BattlePaused) {

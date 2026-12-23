@@ -19,7 +19,7 @@ void MagicGetThreadEnd(MagicThreadEffect* thread, SVECTOR* pos) {
 void MagicUpdateThread(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;
     MagicThreadLine* line;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -51,7 +51,7 @@ void MagicUpdateThread(void) {
 void MagicUpdateSpit(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;
     MagicThreadEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR offset;
     SVECTOR mouth;
     MATRIX matrix;

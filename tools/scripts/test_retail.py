@@ -3,29 +3,50 @@
 import gzip
 import hashlib
 import io
+import json
 import os
 import shutil
 import struct
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from effect_progress import function_bytes
-from retail_data import Ranges, alignment, find_data, infer_object, known_places, link_data
+from retail_data import (
+    Ranges,
+    agrees,
+    alignment,
+    contradictions,
+    empty_tail,
+    extra_modules,
+    find_data,
+    infer_object,
+    known_places,
+    link_data,
+    names_for,
+    unique_position,
+)
 from retail_match import (
     check_effect_symbols,
     check_group,
+    check_jump_tables,
     check_sprite_animation,
     disc_size,
     effect_addresses,
     effect_externals,
     find_groups,
+    fixed_bytes,
     function_addresses,
     infer,
+    infer_whole,
+    jump_tables,
     load_module,
     locate,
+    module_for,
+    not_in_maps,
     object_code,
     run,
 )
@@ -385,6 +406,223 @@ table: .word 5, other, first
             (group,) = find(bytes(20) + data[4:], {})
             self.assertEqual(group["objects"], [[8, 12]])
 
+    def test_relink_small_data(self):
+        """Variables of -G sources are found through $gp, also between the halves of an address."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".set noreorder
+.text
+.ent user
+user:
+lui $2,%hi(table)
+lw $3,%gp_rel(small)($gp)
+lw $2,%lo(table)($2)
+lw $4,%gp_rel(hidden)($gp)
+jr $31
+nop
+.end user
+.data
+.word 1
+table: .word 5, small
+.section .sdata
+.globl small
+small: .word 7, table
+hidden: .word 9
+""",
+            )
+            origin, gp = 0x800A0000, 0x800A8000
+            table, small = origin + 28, origin + 36
+            code = struct.pack(
+                "<6I",
+                0x3C02800A,
+                0x8F830000 | (small - gp) & 0xFFFF,
+                0x8C420000 | table & 0xFFFF,
+                0x8F840000 | (small + 8 - gp) & 0xFFFF,
+                0x03E00008,
+                0,
+            )
+            values = struct.pack("<3I", 7, table, 9)
+            target = code + struct.pack("<3I", 1, 5, small) + values
+            text, relocs, _ = object_code(obj)
+            unit = infer(text, relocs, target, origin, gp)
+            self.assertEqual(unit["addresses"][".sdata"], hex(small))
+            places = known_places(obj, unit, {})
+            self.assertEqual(places[".data"], {4: {table}})
+            self.assertEqual(places[".sdata"], {0: {small}, 8: {small + 8}})
+
+            def find(target, places, taken=(), hint=0):
+                free = Ranges([(0, 24), *taken], len(target))
+                groups = find_data(obj, target, origin, unit, {}, free, places, hint)
+                return {g["section"]: g for g in groups}
+
+            groups = find(target, places)
+            self.assertEqual(groups[".data"]["objects"], [[0, 4], [4, 8]])
+            self.assertEqual(groups[".sdata"]["objects"], [[0, 8], [8, 4]])
+            linked = link_data(obj, groups[".sdata"], Path(tmp) / "small.elf")
+            self.assertEqual(linked, values)
+            # The address in the list belongs to the other sections
+            self.assertEqual(find(target, places, hint=origin + 24), groups)
+            # Bytes of others, other contents and two possible places are not counted
+            taken = find(target, places, [(44, 48)])[".sdata"]
+            self.assertEqual(taken["objects"], [[0, 8]])
+            changed = find(target[:-4] + bytes(4), places)[".sdata"]
+            self.assertEqual(changed["objects"], [[0, 8]])
+            twice = {**places, ".sdata": {8: {small + 8, small + 20}}}
+            self.assertNotIn(".sdata", find(target + values, twice))
+
+    def test_jump_table_is_part_of_the_function(self):
+        """The code of a switch is equal whatever its table says, so the table is compared too."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".set noreorder
+.text
+.ent select
+select:
+lui $2,%hi(table)
+addu $2,$2,$4
+lw $2,%lo(table)($2)
+nop
+jr $2
+nop
+first: jr $31
+li $2,1
+second: jr $31
+li $2,2
+.end select
+.section .rodata
+.word 0
+table: .word first, second, select
+""",
+            )
+            origin = 0x800A0000
+            text, relocs, functions = code = object_code(obj)
+            tables = jump_tables(obj)
+            # A pointer to the start of a function is data, not a jump
+            self.assertEqual(tables, [(4, 24), (8, 32)])
+            body = struct.pack("<I", 0x3C02800A) + text[4:8]
+            body += struct.pack("<I", 0x8C420000 | len(text) + 4) + text[12:]
+            words = [0, origin + 24, origin + 32, origin]
+            good = body + struct.pack("<4I", *words)
+            wrong = body + struct.pack("<4I", *words[:2], origin + 24, origin)
+            info = {"origin": origin, "size": len(good)}
+            entry = infer(text, relocs, good, origin, 0)
+            spans = [(0, len(text))]
+            check_jump_tables(tables, spans, entry["addresses"], good, origin)
+            with self.assertRaisesRegex(ValueError, "jump table"):
+                check_jump_tables(tables, spans, entry["addresses"], wrong, origin)
+            with self.assertRaisesRegex(ValueError, "jump table"):
+                check_jump_tables(tables, spans, entry["addresses"], body, origin)
+            (group,) = find_groups(code, good, info, 0, "test", [], tables)
+            self.assertEqual(find_groups(code, wrong, info, 0, "test", [], tables), [])
+            check_group(obj, code, group, "test", good, info, [])
+            with self.assertRaisesRegex(ValueError, "jump table"):
+                check_group(obj, code, group, "test", wrong, info, [])
+
+    def test_pointer_without_an_address(self):
+        """ld leaves the pointer to an unknown name zero, which must not pass for a null pointer."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(tmp, b".data\n.word 7, other\n.word 8\n")
+            group = {
+                "section": ".data",
+                "address": "0x800a0000",
+                "objects": [[0, 8]],
+                "symbols": {},
+            }
+            output = Path(tmp) / "data.elf"
+            with self.assertRaisesRegex(ValueError, "no address for other"):
+                link_data(obj, group, output)
+            group["symbols"] = {"other": "0x80012340"}
+            linked = link_data(obj, group, output)
+            self.assertEqual(linked, struct.pack("<3I", 7, 0x80012340, 8))
+            # Only the variables that are counted need their pointers
+            group.update(symbols={}, objects=[[8, 4]])
+            self.assertEqual(link_data(obj, group, output)[8:], struct.pack("<I", 8))
+
+    def test_zeros_have_no_unique_position(self):
+        target = b"\1" * 32 + bytes(32) + b"\1" * 32
+        self.assertIsNone(unique_position(bytes(32), [], 0, 32, target))
+        self.assertEqual(unique_position(b"\1" * 4 + bytes(28), [], 0, 32, target), 28)
+
+    def test_short_file_needs_fixed_bytes(self):
+        """A whole file is found like a single function: 24 bytes besides the addresses."""
+        self.assertEqual(fixed_bytes(32, [(0, 4), (4, 5), (8, 6)]), 24)
+        calls = [(at, 4, 1, "x", 0) for at in range(0, 12, 4)]
+        with self.assertRaisesRegex(ValueError, "too few"):
+            infer_whole(bytes(32), calls, bytes(32), 0x800A0000, 0)
+
+    def test_saved_module_cannot_be_skipped(self):
+        """verify checks what the map has, also if the lists do not name the module any more."""
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "module.bin"
+            path.write_bytes(b"data")
+            info = {"path": path, "origin": 0x800A0000, "size": 4}
+            info["sha1"] = hashlib.sha1(b"data").hexdigest()
+            manifest = {"modules": {"main": info, "gone": info}}
+
+            def saved(part, module, **more):
+                return {"units": {}, "modules": {}, part: {f"src/retail/{module}/a.c": []}, **more}
+
+            def modules(plan, discover=False):
+                with patch("retail_data.listed", return_value={}):
+                    return extra_modules(plan, manifest, discover)
+
+            self.assertEqual(modules(saved("data", "gone")), {"gone"})
+            self.assertEqual(modules(saved("assembly", "gone")), {"gone"})
+            with self.assertRaisesRegex(ValueError, "absent from disc"):
+                modules(saved("data", "other"))
+            with self.assertRaisesRegex(ValueError, "SHA-1"):
+                modules(saved("data", "gone", modules={"gone": "another"}))
+            path.write_bytes(b"file")
+            with self.assertRaisesRegex(ValueError, "SHA-1"):
+                modules(saved("data", "gone"))
+
+    def test_contradicting_names(self):
+        modules = {
+            "main": {"origin": 0x80010000, "size": 0x1000},
+            "world": {"origin": 0x800A0000, "size": 0x1000},
+            "field": {"origin": 0x800A0000, "size": 0x1000},
+        }
+        body = {"source": "b.c", "module": "world", "offset": "0x100"}
+        rows = [{**body, "function": "Light"}, {**body, "module": "field", "function": "Own"}]
+
+        def found(module, **addresses):
+            plan = {"units": {f"src/retail/{module}/a.c": {"addresses": addresses}}}
+            return contradictions(plan, rows, modules, module_for)
+
+        self.assertEqual(found("world", Light="0x800a0100"), [])
+        (line,) = found("world", Light="0x800a0200")
+        for part in ("Light", "0x800a0100", "0x800a0200", "src/retail/world/a.c", "b.c"):
+            self.assertIn(part, line)
+        # Modules in the same memory may share a name, others may not
+        self.assertEqual(found("world", Own="0x800a0200"), [])
+        self.assertEqual(len(found("main", Light="0x800a0200")), 1)
+        effects = {"units": {}, "effects": {"world": {"flash": {"addresses": {"Light": "0x800a0200"}}}}}
+        self.assertEqual(len(contradictions(effects, rows, modules, module_for)), 1)
+        two = {f"src/retail/world/{n}.c": {"addresses": {"g_X": a}} for n, a in (("c", "0x1"), ("d", "0x2"))}
+        self.assertEqual(len(contradictions({"units": two}, rows, modules, module_for)), 1)
+
+    def test_files_in_no_map(self):
+        plans = [{"units": {"a.c": {}}, "effects": {"magic_x": {"beam": {}}}}, {"data": {"t.c": []}}]
+        lists = {
+            "units": ["a.c", "new.c"],
+            "data": ["t.c", "u.c"],
+            "assembly": [],
+            "effects": ["magic_x/beam", "magic_y/beam"],
+        }
+        self.assertEqual(
+            not_in_maps(lists, plans),
+            {"units": ["new.c"], "data": ["u.c"], "effects": ["magic_y/beam"]},
+        )
+
+    def test_empty_tail(self):
+        target = b"code" + bytes(12)
+        self.assertEqual(empty_tail(Ranges([(0, 4)], 16), target), 12)
+        # A matched variable may be zero, and zeros in front of other contents are not the end
+        self.assertEqual(empty_tail(Ranges([(0, 6), (8, 10)], 16), target), 8)
+        self.assertEqual(empty_tail(Ranges([], 17), target + b"x"), 0)
+
     def test_data_ranges(self):
         ranges = Ranges([(0, 16)], 32)
         ranges.claim(16, 24, "table")
@@ -516,6 +754,83 @@ nop
         for bad in (b"ABCDzz44", obj + obj, b"." + obj):
             with self.assertRaises(ValueError):
                 locate(obj, [(4, 7)], bad)
+
+
+class DataSymbolTest(unittest.TestCase):
+    modules = {
+        "main": {"origin": 0x1000, "size": 0x1000},
+        "snobo": {"origin": 0x4000, "size": 0x1000},
+        "snobo2": {"origin": 0x4000, "size": 0x2000},
+    }
+
+    def test_overlays_in_the_same_memory_may_share_a_name(self):
+        places = {}
+        self.assertTrue(agrees(places, "snobo", 0x4100, self.modules))
+        self.assertTrue(agrees(places, "snobo2", 0x4200, self.modules))
+        self.assertEqual(places, {"snobo": 0x4100, "snobo2": 0x4200})
+
+    def test_other_contradictions_are_found(self):
+        self.assertFalse(agrees({"snobo": 0x4100}, "snobo", 0x4200, self.modules))
+        self.assertFalse(agrees({"main": 0x1100}, "snobo", 0x4200, self.modules))
+        self.assertTrue(agrees({"main": 0x1100}, "snobo", 0x1100, self.modules))
+
+    def test_names_come_from_the_module_and_its_neighbours(self):
+        code = {
+            "main": {"rand": "0x1100", "Draw": "0x1200"},
+            "snobo": {"SnowStart": "0x4100", "Draw": "0x4200"},
+            "snobo2": {"SnowStart": "0x4300"},
+        }
+
+        def find(names):
+            return {k: v for m in sorted(names) for k, v in code[m].items()}
+
+        self.assertEqual(
+            names_for("snobo", self.modules, find),
+            {"rand": "0x1100", "SnowStart": "0x4100", "Draw": "0x4200"},
+        )
+        self.assertEqual(
+            names_for("snobo2", self.modules, find),
+            {"rand": "0x1100", "SnowStart": "0x4300", "Draw": "0x1200"},
+        )
+
+
+class MergeMapsTest(unittest.TestCase):
+    def test_conflicting_map_is_not_staged(self):
+        """A map with a contradiction stays unmerged in git, so that nobody commits one side of it."""
+        script = Path(__file__).resolve().with_name("merge_retail_maps.py")
+        with TemporaryDirectory() as folder:
+            maps = Path(folder) / "configs/retail"
+            maps.mkdir(parents=True)
+
+            def git(*args, check=True):
+                command = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args]
+                return subprocess.run(
+                    command, cwd=folder, check=check, capture_output=True, text=True
+                ).stdout
+
+            def commit(usa, jp):
+                for name, units in (("USA", usa), ("JP", jp)):
+                    text = json.dumps({"exe": "x", "units": units}, indent=2)
+                    (maps / f"{name}.json").write_text(text + "\n")
+                git("add", ".")
+                git("commit", "-qm", "maps")
+
+            git("init", "-qb", "ours")
+            commit({"a": 1}, {"a": 1})
+            git("checkout", "-qb", "theirs")
+            commit({"a": 1, "b": 2}, {"a": 2})
+            git("checkout", "-q", "ours")
+            commit({"a": 1, "c": 3}, {"a": 3})
+            git("merge", "theirs", check=False)
+            merged = subprocess.run(
+                [sys.executable, script], cwd=folder, capture_output=True, text=True
+            )
+            self.assertNotEqual(merged.returncode, 0)
+            self.assertIn("JP/units/a", merged.stderr)
+            usa = json.loads((maps / "USA.json").read_text())
+            self.assertEqual(usa["units"], {"a": 1, "b": 2, "c": 3})
+            unmerged = git("diff", "--name-only", "--diff-filter=U").split()
+            self.assertEqual(unmerged, ["configs/retail/JP.json"])
 
 
 class DirectCacheTest(unittest.TestCase):

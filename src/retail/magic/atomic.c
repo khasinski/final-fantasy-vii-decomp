@@ -12,7 +12,7 @@ void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void MagicSetSpriteMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     MATRIX turn;
     MATRIX matrix;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     s32 flag;
     s16 i;
 
@@ -47,9 +47,9 @@ void MagicDrawPuff(void) {
 
 void MagicDrawBolt(void) {
     VECTOR scale;
-    VECTOR unused0;
+    VECTOR unused0; // the original reserves this space
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MATRIX view;
     MagicAtomicEffect* effect = CURRENT_EFFECT;
 

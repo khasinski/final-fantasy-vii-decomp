@@ -4,7 +4,7 @@
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
-// g_MagicBeamLength is its number of frames.
+// g_MagicBeamFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_BeamAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(SPRITE_TRANS, 0, -16, 8, 0, PAGE(1, 896, 0), getClut(128, 480), 64, 64, 32, 32),
