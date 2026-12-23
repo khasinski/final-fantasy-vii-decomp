@@ -19670,6 +19670,38 @@
           "g_MagicSpriteMatrix": "0x801eec4c",
           "g_MagicView": "0x801eff80"
         }
+      },
+      "siva_models": {
+        "size": 2040,
+        "addresses": {
+          ".text": "0x801b1370",
+          "g_MagicShardWork": "0x801eee14"
+        }
+      },
+      "siva_snow": {
+        "size": 3244,
+        "addresses": {
+          ".text": "0x801b27c0",
+          "MagicEaseCamera": "0x801b01d4",
+          "MagicSetSpriteMatrix": "0x801b007c",
+          "MagicSpawnParticle": "0x801b2514",
+          "MagicSpawnPuff": "0x801b2640",
+          "MagicUpdateParticles": "0x801b2234",
+          "g_MagicFlash": "0x801eeedc",
+          "g_MagicFlashWork": "0x801eeeec",
+          "g_MagicGlow": "0x801eeecc",
+          "g_MagicHandPos": "0x801effa4",
+          "g_MagicSnow": "0x801eeea4",
+          "g_MagicSnowVelocity": "0x801eeeb0",
+          "g_MagicSnowWork": "0x801eeeb8",
+          "g_MagicSnowflake": "0x801eef00",
+          "g_MagicSnowflakeWork": "0x801eef10",
+          "g_MagicSparkle": "0x801eeef4",
+          "g_MagicSparkleDistance": "0x801eeef0",
+          "g_MagicSparkleFrames": "0x801d9d1c",
+          "g_MagicVeil": "0x801eeebc",
+          "g_MagicView": "0x801eff80"
+        }
       }
     },
     "magic_sldfang": {

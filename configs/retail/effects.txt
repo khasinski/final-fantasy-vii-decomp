@@ -220,7 +220,7 @@ shaku burst debris dispatch drift flare_red flip hado_glow hado_start impact_bat
 shield fist_launch_shield fist_shield fist_start flip
 shinra dispatch_data flip_8000
 shower dispatch flip launch sequence_shower
-siva camera dispatch_data duration ease script_siva script_siva36 sprite
+siva camera dispatch_data duration ease script_siva script_siva36 sprite siva_models siva_forces siva_particles siva_snow siva
 sldfang geometry select variants_data
 slipl dispatch select
 slow dispatch flip_large
