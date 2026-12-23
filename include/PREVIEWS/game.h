@@ -1502,12 +1502,7 @@ extern u16 g_Pad0KeysRepeat;
 extern s32 g_BattleCharIdToCharId[14];
 extern u8 g_MenuColors[NUM_MENU_COLOR]; // 4 corners x RGB
 extern FieldModelData* g_FieldModelData;
-#ifdef MAGIC_CAMERA_RECHECK_PAUSE
-// Preserve both pause reads around the summon camera interpreter.
 extern volatile u8 g_BattlePaused;
-#else
-extern u8 g_BattlePaused;
-#endif
 // Set while a memory-card transfer is in flight and the savemap must not be
 // touched; battle code spin-waits on it.
 extern volatile u8 g_SavemapBusy;
