@@ -38,8 +38,8 @@ void MagicAddWaves(void);
 
 // Runs the summon: each part starts what belongs to it in its first frame.
 void MagicUpdateSequence(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* added;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* added;
     BattleEvent* event;
     s32 frame;
     s32 i;

@@ -12,7 +12,7 @@ void MagicDrawFeather(void) {
     s32* otz = (s32*)0x1F800040;
     s32* p = (s32*)0x1F800044;
     s32* flag = (s32*)0x1F800048;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     POLY_F4* prim;
     s32 frame;
     s32 width;

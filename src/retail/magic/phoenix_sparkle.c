@@ -6,7 +6,7 @@ extern SpriteAnim g_MagicSparkleFrames;
 
 // One of the sparks that the falling flame leaves behind.
 void MagicDrawSparkle(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&effect->pos, effect->scale, 0);
     g_MagicSparkle.frameIndex = effect->frame;

@@ -3,6 +3,7 @@
 
 #include "effect.h"
 
+// The slot of all tasks: models, sprites and the sequence.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -10,7 +11,7 @@ typedef struct {
     SVECTOR velocity;
     s16 scale;
     s16 pad16[5];
-} MagicSpriteEffect;
+} MagicCatastroEffect;
 
 // The phases of the attack, in frames. The caster and the sequence go through them side by side.
 #define PHASE_DRAW 54 // the caster draws the weapon
@@ -19,7 +20,7 @@ typedef struct {
 #define PHASE_BEAM 115
 #define PHASE_LAND 10
 
-extern MagicSpriteEffect g_BattleEffectSlots[];
+extern MagicCatastroEffect g_BattleEffectSlots[];
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicBeamStart;
 extern SVECTOR g_MagicBeamEnd;
