@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
 #include "yaw.h"
+#include <gtemac.h>
 #include <inline_o.h>
 #include <libgpu.h>
 
@@ -90,20 +91,7 @@ void SnowDrawDebugTri(SnowDebugWork* work, SVECTOR* verts) {
     work->mat.t[2] = point->z - g_SnowCamPos.z;
 
     mat = &work->mat;
-    gte_SetRotMatrix(&g_SnowCamMat);
-    gte_ldclmv(&mat->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&mat->m[0][0]);
-    gte_ldclmv(&work->mat.m[0][1]);
-    gte_rtir();
-    gte_stclmv(&work->mat.m[0][1]);
-    gte_ldclmv(&work->mat.m[0][2]);
-    gte_rtir();
-    gte_stclmv(&work->mat.m[0][2]);
-    gte_SetTransMatrix(&g_SnowCamMat);
-    gte_ldlv0(&work->mat.t[0]);
-    gte_rt();
-    gte_stlvl(&work->mat.t[0]);
+    gte_CompMatrix(&g_SnowCamMat, mat, &work->mat);
 
     gte_SetRotMatrix(mat);
     gte_SetTransMatrix(mat);

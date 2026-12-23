@@ -2,6 +2,7 @@
 #include "draw.h"
 #include "tmd.h"
 #include "yaw.h"
+#include <gtemac.h>
 #include <inline_o.h>
 
 #define SNOW_NEAR 0x1000
@@ -226,23 +227,8 @@ void SnowSetupSegMatrix(SnowDrawWork* work) {
 
     camera = &work->camera;
     local = &work->local;
-
-    gte_SetRotMatrix(camera);
-    gte_ldclmv(&local->m[0][0]);
-    gte_rtir();
+    gte_CompMatrix(camera, local, &work->mat);
     world = &work->mat;
-    gte_stclmv(&world->m[0][0]);
-    gte_ldclmv(&work->local.m[0][1]);
-    gte_rtir();
-    gte_stclmv(&work->mat.m[0][1]);
-    gte_ldclmv(&work->local.m[0][2]);
-    gte_rtir();
-    gte_stclmv(&work->mat.m[0][2]);
-    gte_SetTransMatrix(camera);
-    gte_ldlv0(&work->local.t[0]);
-    gte_rt();
-    gte_stlvl(&work->mat.t[0]);
-
     gte_SetRotMatrix(world);
     gte_SetTransMatrix(world);
 

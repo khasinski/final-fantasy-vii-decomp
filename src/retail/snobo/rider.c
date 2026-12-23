@@ -2,6 +2,7 @@
 
 #include "rider.h"
 #include "tmd.h"
+#include <gtemac.h>
 #include <inline_o.h>
 
 #ifdef SNOW_SECOND_COURSE
@@ -209,20 +210,7 @@ void SnowDrawPlayerShadow(SnowRiderWork* work) {
     work->matrix.t[1] = (g_SnowRider.ground >> 12) - g_SnowCamPos.y;
     work->matrix.t[2] = g_SnowRider.matrix.t[2];
 
-    gte_SetRotMatrix(&g_SnowCamMat);
-    gte_ldclmv(&mat->m[0][0]);
-    gte_rtir();
-    gte_stclmv(&mat->m[0][0]);
-    gte_ldclmv(&work->matrix.m[0][1]);
-    gte_rtir();
-    gte_stclmv(&work->matrix.m[0][1]);
-    gte_ldclmv(&work->matrix.m[0][2]);
-    gte_rtir();
-    gte_stclmv(&work->matrix.m[0][2]);
-    gte_SetTransMatrix(&g_SnowCamMat);
-    gte_ldlv0(&work->matrix.t[0]);
-    gte_rt();
-    gte_stlvl(&work->matrix.t[0]);
+    gte_CompMatrix(&g_SnowCamMat, mat, &work->matrix);
 
     item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
     item->mat = work->matrix;

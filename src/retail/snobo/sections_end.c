@@ -1,8 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections_data.h"
 
-extern s32 g_SnowSpeed;
-
 // A rider below the edge of the wall falls back with at least a set speed.
 static inline void SnowCheckWall(s32 section, s32 start) {
     SnowScriptState* state;
@@ -17,7 +15,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
             do {
                 if (state->bytes[0] != SNOW_STATE_FALL &&
                     (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > g_SnowWallHeight[step]) {
-                    speed = g_SnowSpeed;
+                    speed = g_SnowRider.velocity;
                     state->value = SNOW_STATE_FALL;
                     if (speed < 0) {
                         speed = -speed;
@@ -25,7 +23,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
                     if (speed < 0x40000) {
                         speed = 0x40000;
                     }
-                    g_SnowSpeed = speed;
+                    g_SnowRider.velocity = speed;
                     SnowPlaySfx(2, SNOW_SFX_10C, 0);
                 }
             } while (0);
