@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
-// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3804 bytes,
-// 11 lines, 4 without the registers. The original loads the places in v with lh and all other signed halfwords of the
+// SubDrawFloor (USA 0x1f9c, 3808 bytes) is complete, but registers and some places of instructions differ: 3812 bytes,
+// 8 lines, 2 without the registers. The original loads the places in v with lh and all other signed halfwords of the
 // scratchpad with lhu and two shifts; sea_draw.c says why the lh are taken for assembly macros of the original.
 // What is known:
 // - In the second loop the loads of v are between the calculations in an order that gives no wait for a load, but no
@@ -57,6 +57,8 @@
     __asm__ volatile("lwc2 $" #reg0 ",%1(%0); lwc2 $" #reg1 ",%2(%0)" : : "r"(base), "i"(offset), "i"((offset) + 4))
 #define gte_ldv01_at(base)                                                                         \
     __asm__ volatile("lwc2 $0,0(%0); lwc2 $1,4(%0); lwc2 $2,8(%0); lwc2 $3,12(%0)" : : "r"(base))
+#define gte_ctc2_r(value, reg) __asm__ volatile("ctc2 %0,$" #reg : : "r"(value))
+#define gte_ldbkdir_3(r, g, b) gte_ctc2_r(r, 13); gte_ctc2_r(g, 14); gte_ctc2_r(b, 15)
 #define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
 
 // The scratchpad while the sea floor is drawn.
@@ -164,12 +166,12 @@ POLY_F4* SubDrawFloor(void) {
     }
 
     {
-        s32 b = 0;
-        s32 rg = 0;
+        s32 r;
+        s32 g;
+        s32 b;
 
-        gte_ctc2(rg, 13);
-        gte_ctc2(rg, 14);
-        gte_ctc2(b, 15);
+        r = g = b = 0;
+        gte_ldbkdir_3(r, g, b);
     }
     for (z = w->zMax; z >= w->zMin; z--) {
         z0 = 2048 - z * 64;
@@ -338,11 +340,10 @@ POLY_F4* SubDrawFloor(void) {
                 continue;
             }
             {
-                u32 color;
+                u32 depth = cell->mineY;
 
-                color = w->colors[cell->mineY >> 6];
- color |= w->code;
-                gte_mtc2(color, 6);
+                depth = w->code | w->colors[depth >> 6];
+                gte_mtc2(depth, 6);
             }
             gte_ldbkdir(zero, zero, zero);
             w->x = x * 64 - 2048;
