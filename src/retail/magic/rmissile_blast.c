@@ -5,7 +5,7 @@
 extern SVECTOR g_MagicBlastRotation;
 extern ModelRenderDesc g_MagicBlast;
 
-// A dome that grows and fades in fifteen frames.
+// A dome that grows and fades.
 void MagicDrawBlast(void) {
     MagicMissileEffect* effect = CURRENT_EFFECT;
     MATRIX world;
