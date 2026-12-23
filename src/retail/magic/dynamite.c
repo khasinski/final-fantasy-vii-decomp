@@ -87,7 +87,7 @@ void MagicDrawFuse(SVECTOR* pos, SVECTOR* rotation, s16 heading) {
 
 // Tumbles in an arc to the target.
 void MagicDrawStick(void) {
-    MATRIX unused; // the original reserves this space
+    MATRIX heading; // unused: left over, MagicDrawMissile in rocket.c turns its model along the path with it
     MATRIX matrix;
     MATRIX view;
     MagicBombEffect* effect = CURRENT_EFFECT;

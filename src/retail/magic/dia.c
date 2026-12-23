@@ -293,7 +293,7 @@ void MagicDrawCone(void) {
 void MagicDrawWave(void) {
     MATRIX world;
     MATRIX view;
-    SVECTOR unused;
+    SVECTOR rotation; // unused: left over, MagicDrawOrb in heat_orb.c turns its model by it
     MagicDiaEffect* effect = CURRENT_EFFECT;
     MagicDiaEffect* child;
 

@@ -110,7 +110,7 @@ void MagicUpdateBlade(void) {
 }
 
 void MagicSpawnBlade(s32 target, s32 caster) {
-    SVECTOR unused; // the original reserves this space
+    SVECTOR direction; // unused: left over, MagicSpawnShots in harrier.c turns its shots along it
     MagicBladeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlade)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
