@@ -66,7 +66,7 @@ POLY_FT4 g_WorldMeteor[] = {
     {0, 0x80, 0x80, 0x80, 0x00, 0, 0, 0, 180, 0x7ACF, 0, 0, 143, 180, 0x0, 0, 0, 0, 243, 0x0, 0, 0, 143, 243, 0x0},
 };
 MATRIX g_WorldLight = {{{-4096, -4096, -4096}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
-MATRIX g_WorldSnowLight = {{{0, -4096, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
+MATRIX g_WorldUnderwaterLight = {{{0, -4096, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
 MATRIX g_WorldLightColor = {{{1774, 0, 0}, {1774, 0, 0}, {1774, 0, 0}}, {0, 0, 0}};
 // How the palettes fade into the fog: each color is scaled, then the offset is added
 s32 g_WorldPaletteOffsets[] = {0, 32, 48, 64, 80, 88, 96, 100, 104, 108, 112, 116, 120, 124, 126, 127};

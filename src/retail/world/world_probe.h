@@ -20,7 +20,7 @@ typedef struct {
     /* 0x26 */ s16 direction;
     /* 0x28 */ s16 height;
     /* 0x2A */ s16 ground;
-    /* 0x2C */ s32 unk2C;
+    /* 0x2C */ s32 unused;
 } WorldProbe; // size: 0x30
 
 #define IS_LINE_FREE(line)                                                                                             \

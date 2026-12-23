@@ -18,6 +18,9 @@ static void BattleModelScaleTick(void);
 static void* BattleAddRainSplash(OT_TYPE* ot, s16 texture);
 static void* BattleAddRainDrop(OT_TYPE** ot);
 
+#ifdef RETAIL
+extern u8 g_BattleEnemyMarkerHidden;
+#endif
 u8 g_BattleStatusTints[11][4] = {
     {0},
     {1, 0, 255},
@@ -391,6 +394,18 @@ static SPRT* BattleAddPopupSprite(u32* ot, s16 x, s32 y, s32 u, u16 v, u16 w, u1
     sprt++;
     return sprt;
 }
+
+#ifdef RETAIL
+// The mark over an enemy
+void BattleDrawEnemyMarker(s32 slot) {
+    u8 actor = slot;
+
+    if (g_BattlePhase == BATTLE_PHASE_RUNNING && g_BattleMenuLocked == 0 && g_BattleEnemyMarkerHidden == 0) {
+        g_BattlePrim = BattleAddPopupSprite((u32*)g_cDb->otFront + 1, g_modelScreenPos[actor].x + 3,
+                                            (s16)(g_modelScreenPos[actor].y - 14), 0, 208, 48, 16, 0);
+    }
+}
+#endif
 
 void BattleDamagePopupTick(void) {
     BattleDamagePopupSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].damagePopup;
@@ -962,9 +977,14 @@ static void BattleUpdateFrogModel(u8 actor) {
             BattleRestorePlayerAnimScriptsPtr();
         } else {
             g_BattleActorStates[actor].modelFile = 0;
+#ifdef RETAIL
+            g_BattleModels[actor].ready = 1;
+#endif
         }
     }
+#ifndef RETAIL
     g_BattleModels[actor].ready = 1;
+#endif
     g_BattleModels[actor].animControlFlags |= ANIM_CTRL_RESTART;
     if (actor < START_ENEMY) {
         BattlePlayerInitModelWithSettings(actor);
