@@ -1,0 +1,37 @@
+//! PSYQ=3.3 CC1=2.6.3
+// The animations, descriptors and settings of the effect kyogiri, after its pictures and models.
+#include "../magic/effect_data.h"
+
+#define PAGE TPAGE(0, 1, 768, 0)
+#define PALETTE(row) getClut(128, 480 + (row))
+
+SPRITE_ANIM(1) g_MagicFirstCut = {
+    SPRITE_ANIM_MARK, 1, {
+        SPRITE_PLAIN_FRAME(SPRITE_TRANS, -31, -24, 1, 8, PAGE, PALETTE(0), 15, 55),
+    },
+};
+
+SPRITE_ANIM_OF(1, 4) g_MagicSecondCut = {
+    SPRITE_ANIM_MARK, 1, {
+        {0, 4, {
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, 16, -31, 112, 1, PAGE, PALETTE(0), 16, 62),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, 8, 8, 104, 40, PAGE, PALETTE(0), 8, 8),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, -16, 16, 80, 48, PAGE, PALETTE(0), 32, 8),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, -32, 24, 64, 56, PAGE, PALETTE(0), 48, 7),
+        }},
+    },
+};
+
+SPRITE_ANIM_OF(1, 7) g_MagicThirdCut = {
+    SPRITE_ANIM_MARK, 1, {
+        {0, 7, {
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, -31, -32, 1, 64, PAGE, PALETTE(0), 47, 8),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, -24, -24, 8, 72, PAGE, PALETTE(0), 40, 8),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, -16, -16, 16, 80, PAGE, PALETTE(0), 32, 24),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, 16, 0, 48, 96, PAGE, PALETTE(0), 8, 8),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, -24, 8, 8, 104, PAGE, PALETTE(0), 16, 8),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, 0, 8, 32, 104, PAGE, PALETTE(0), 16, 8),
+            SPRITE_PLAIN_QUAD(SPRITE_TRANS, -24, 16, 8, 112, PAGE, PALETTE(0), 8, 8),
+        }},
+    },
+};

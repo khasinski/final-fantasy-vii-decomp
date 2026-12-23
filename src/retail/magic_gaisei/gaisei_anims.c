@@ -1,0 +1,46 @@
+//! PSYQ=3.3 CC1=2.6.3
+// Animations of the effect gaisei.
+#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has gaisei_anims_jp.c
+#include "../magic/effect_data.h"
+
+#define PAGE TPAGE(0, 1, 768, 0)
+#define PALETTE(row) getClut(128, 480 + (row))
+
+SPRITE_ANIM(5) g_GaiseiSmokeAnim0 = {
+    SPRITE_ANIM_MARK, 5, {
+        SPRITE_FRAME(SPRITE_TRANS, -16, -112, 0, 0, PAGE, PALETTE(0), 32, 32, 112, 112),
+        SPRITE_FRAME(SPRITE_TRANS, -16, -88, 32, 24, PAGE, PALETTE(0), 32, 32, 88, 88),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -88, 64, 24, PAGE, PALETTE(0), 16, 16, 88, 88),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -88, 80, 24, PAGE, PALETTE(0), 16, 16, 88, 88),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -80, 96, 32, PAGE, PALETTE(0), 16, 16, 80, 80),
+    },
+};
+
+SPRITE_ANIM(8) g_GaiseiSmokeAnim1 = {
+    SPRITE_ANIM_MARK, 8, {
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 112, PAGE, PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 112, PAGE, PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 112, PAGE, PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 112, PAGE, PALETTE(1), 64, 63, 64, 64),
+#ifdef RETAIL_JP
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 176, PAGE, PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 176, PAGE, PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 176, PAGE, PALETTE(1), 64, 64, 64, 64),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 176, PAGE, PALETTE(1), 64, 63, 64, 64),
+#else
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 176, PAGE, PALETTE(1), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 176, PAGE, PALETTE(1), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 176, PAGE, PALETTE(1), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 176, PAGE, PALETTE(1), 64, 63, 64, 63),
+#endif
+    },
+};
+
+SPRITE_ANIM(3) g_GaiseiDebrisAnim = {
+    SPRITE_ANIM_MARK, 3, {
+        SPRITE_FRAME(0, -16, -16, 112, 0, PAGE, PALETTE(3), 32, 32, 32, 32),
+        SPRITE_FRAME(0, -12, -12, 144, 0, PAGE, PALETTE(3), 24, 24, 24, 24),
+        SPRITE_FRAME(0, -8, -8, 168, 0, PAGE, PALETTE(3), 16, 16, 16, 16),
+    },
+};
+#endif

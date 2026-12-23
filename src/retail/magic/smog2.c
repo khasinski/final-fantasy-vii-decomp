@@ -21,8 +21,8 @@ typedef struct {
 
 extern MagicSmogEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSmoke;
-extern s16 g_MagicSmokeSizes[8];
-extern SpriteAnim* g_MagicSmokeFrames[8];
+extern s16 g_MagicSmokeSizes[7];
+extern SpriteAnim* g_MagicSmokeFrames[7];
 extern SpriteRenderDesc g_MagicPuff;
 extern s16 g_MagicPuffSizes[PUFF_COUNT];
 extern u_long g_MagicTexture[];

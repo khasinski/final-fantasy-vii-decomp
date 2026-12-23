@@ -2,12 +2,6 @@
 
 #include "riva.h"
 
-// A model whose faces are drawn apart from each other.
-typedef struct {
-    ModelRenderDesc base;
-    SVECTOR* faceOffsets; // added to the vertices, one per face
-} MovedModelRenderDesc;
-
 extern SVECTOR g_MagicSphereRotation1;
 extern SVECTOR g_MagicSphereRotation2;
 extern ModelRenderDesc g_MagicSphere;
