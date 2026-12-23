@@ -1,21 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "resist.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 target;
-    s16 pad06;
-    SVECTOR pos;
-    SVECTOR rotation; // the way it flies
-    s16 speed;
-    s16 scale;
-    s16 spin;
-    s16 pad1E;
-} MagicSparkleEffect;
-
-extern MagicSparkleEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicDirection;
+#include "rising_sparkle.h"
 
 // It turns upwards as it slows down.
 void MagicDrawSparkle(void) {

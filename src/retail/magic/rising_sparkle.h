@@ -1,0 +1,27 @@
+#ifndef RETAIL_MAGIC_RISING_SPARKLE_H
+#define RETAIL_MAGIC_RISING_SPARKLE_H
+
+#include "effect.h"
+
+// Rings of sparkles that fly outwards and turn upwards as they slow down (almighty, esna, resist, w_wind).
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 target;
+    s16 pad06;
+    SVECTOR pos;
+    SVECTOR rotation; // the way it flies
+    s16 speed;
+    s16 scale;
+    s16 spin;
+    s16 pad1E;
+} MagicSparkleEffect;
+
+extern MagicSparkleEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicDirection;
+extern s32 g_MagicSparkleCount; // in a ring
+extern s32 g_MagicTargetCount;
+
+void MagicSpawnSparkles(s32 target, s32 caster);
+
+#endif
