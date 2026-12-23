@@ -12,17 +12,28 @@ extern s32 g_MagicOrbStep; // only counted
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void ReadGeomOffset(s32* x, s32* y);
 
+// The first release lets the drops come down from above instead of moving the centre of the projection
+#ifdef RETAIL_JP
+#define DROP_Y -1000
+#else
+#define DROP_Y 0
+#endif
+
 // Draws the drop g_MagicDropIndex, which flies along the tunnel towards the camera.
 void MagicDrawDrop(void) {
     MATRIX matrix;
     MATRIX facing;
     SVECTOR rotation;
+#ifndef RETAIL_JP
     s32 offsetX;
     s32 offsetY;
+#endif
     MagicDrop* drop = &g_MagicDrops[g_MagicDropIndex];
 
+#ifndef RETAIL_JP
     ReadGeomOffset(&offsetX, &offsetY);
     SetGeomOffset(160, 90);
+#endif
     BattleMatrixFromDirection(&drop->velocity, &facing);
     rotation.vx = -0x400;
     rotation.vy = drop->angle + 0x400;
@@ -38,8 +49,13 @@ void MagicDrawDrop(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDropModel, g_cDb->otStage, 1, g_MagicPrimBuffer);
+#ifndef RETAIL_JP
     SetGeomOffset(offsetX, offsetY);
+#endif
     if (!g_BattlePaused) {
+#ifdef RETAIL_JP
+        drop->pos.vy += drop->velocity.vy;
+#endif
         drop->pos.vz += drop->velocity.vz;
         if (++drop->frame == 12) {
             drop->state = EFFECT_DONE;
@@ -73,9 +89,12 @@ void MagicDrawTunnel(void) {
     for (i = 0; i < count; i++) {
         drop = &g_MagicDrops[MagicAllocDrop()];
         drop->pos.vx = 0;
-        drop->pos.vy = 0;
+        drop->pos.vy = DROP_Y;
         drop->pos.vz = 14000;
         drop->velocity.vz = -1200;
+#ifdef RETAIL_JP
+        drop->velocity.vy = 80;
+#endif
         drop->length = effect->frame * 120 + 0x800;
         angle = rand() % 4096;
         drop->angle = angle;
