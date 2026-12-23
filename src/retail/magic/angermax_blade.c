@@ -22,8 +22,8 @@ extern ModelRenderDesc g_MagicBlade;
 extern ModelRenderDesc g_MagicBladeEnd;
 extern MATRIX* g_MagicBladeWork;
 
-// The light on the ground under the tip of the weapon, flickering; startFrame tells whether it is dim.
-void MagicDrawFloor(void) {
+// Nothing starts this. The light on the ground under the tip of the weapon, flickering; startFrame tells whether it is dim.
+void MagicDrawGroundLight(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
     MATRIX view;
     s32 p;

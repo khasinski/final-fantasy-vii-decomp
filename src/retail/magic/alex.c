@@ -6,23 +6,14 @@
 #define SWEEP_STEPS 30
 #define SWEEP_SPEED (0xE00 / SWEEP_STEPS)
 
-// Has a file of the effect loaded while the effect runs.
-typedef struct {
-    s16 pad00[6];
-    u_long* buffer;
-    s16 file;
-} AlexLoadEvent;
-
 typedef union {
     EffectModelStartEvent start;
-    AlexLoadEvent load;
+    LoadFileEvent load;
 } AlexEvent;
 
 extern SVECTOR g_MagicFootPos[2];
 extern SVECTOR* g_MagicCrackCenter;
 extern u_long g_MagicBeamTexture[];
-
-void BattleWaitCdrom(void);
 
 void MagicUpdateAlexander(void) {
     AlexEffect* effect = CURRENT_EFFECT;
@@ -51,7 +42,7 @@ void MagicUpdateAlexander(void) {
             BattleEffectRegister(MagicDrawPit);
             BattleEffectRegister(MagicSpawnSwirlSmoke);
             BattleEffectRegister(MagicShakeCamera);
-            BattleAkaoCommand(0x22, 0x40, 0x20D, 0x20E, 0x20F);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x20D, 0x20E, 0x20F);
         }
     } else if ((frame -= 10) < 30) {
         if (frame == 28) {
@@ -68,12 +59,13 @@ void MagicUpdateAlexander(void) {
             BattleEffectRegister(MagicRaiseAlexander);
         }
     } else if ((frame -= 30) < 30) {
+        // Alexander rises, see MagicRaiseAlexander.
     } else if ((frame -= 30) < 30) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnDebris);
         }
         if (frame == 10) {
-            BattleAkaoCommand(0x22, 0x40, 0x210, 0x211, 0x212);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x210, 0x211, 0x212);
         }
     } else if ((frame -= 30) < 40) {
         if (frame == 0) {
@@ -100,7 +92,7 @@ void MagicUpdateAlexander(void) {
             }
         }
         if (frame == 0) {
-            BattleAkaoCommand(0x22, 0x40, 0x213, 0x214, 0x215);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x213, 0x214, 0x215);
         }
     } else if ((frame -= 35) < 25) {
         if (frame == 0) {
@@ -133,7 +125,7 @@ void MagicUpdateAlexander(void) {
             child->vel.vy = (rand() % 0x2000 + 0x1000) / SWEEP_STEPS;
             child->pos.vz = -(rand() % 0x100 + 0x180);
             child->scale = rand() % 1000 + 1000;
-            BattleAkaoCommand(0x22, 0x40, 0x216, 0x217, 0x218);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x216, 0x217, 0x218);
         }
     } else if ((frame -= 30) < 5) {
         if (frame == 0) {

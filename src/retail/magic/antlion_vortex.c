@@ -26,7 +26,7 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
             g_MagicVortexWork->otz =
                 RotAverage4(quad->v[0], quad->v[1], quad->v[2], quad->v[3], (s32*)&prim->x0, (s32*)&prim->x1,
                             (s32*)&prim->x2, (s32*)&prim->x3, &g_MagicVortexWork->p, &g_MagicVortexWork->flag);
-            if (g_MagicVortexWork->flag & 0x60000) {
+            if (g_MagicVortexWork->flag & GTE_CLIP_FLAGS) {
                 continue;
             }
             SetFarColor(0, 0, 0);
@@ -45,7 +45,7 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
 
 // Two layers turn at different speeds.
 void MagicUpdateVortex(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionEffect* effect = CURRENT_EFFECT;
     SVECTOR unused;
     MATRIX mat;
     s32 frame = effect->frame;

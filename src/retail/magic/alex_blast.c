@@ -93,7 +93,7 @@ void MagicSpawnSpikes(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* spike;
     s32 angle;
-    s32 turn;
+    s32 turn; // only keeps the order of the sum
     s32 i;
 
     if (!g_BattlePaused) {

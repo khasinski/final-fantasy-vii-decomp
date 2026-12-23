@@ -19,7 +19,7 @@ void MagicDrawSpark(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     g_MagicProjectWork->otz =
         RotTransPers(&effect->pos, (u_long*)&tile->x0, &g_MagicProjectWork->p, &g_MagicProjectWork->flag);
-    if (!(g_MagicProjectWork->flag & 0x60000)) {
+    if (!(g_MagicProjectWork->flag & GTE_CLIP_FLAGS)) {
         tile->tag = 3 << 24;
         SetFarColor(0, 0, 0);
         DpqColor(&effect->color, (effect->frame << 12) / 5, (CVECTOR*)&tile->r0);

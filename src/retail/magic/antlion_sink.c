@@ -38,8 +38,8 @@ void MagicUpdateSinkingModel(BattleModel* model, AntlionEffect* effect) {
 }
 
 // Those who are not hit sink and come up again.
-void MagicSinkTarget(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicSinkBystander(void) {
+    AntlionEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[effect->startFrame];
     s32 frame;
 
@@ -66,8 +66,8 @@ void MagicSinkTarget(void) {
 }
 
 // A target turns faster and faster on its way to the middle, fades to black and is gone.
-void MagicSinkTargetAlt(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicSwallowTarget(void) {
+    AntlionEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[effect->startFrame];
     BattleWeaponModel* weapon = &g_BattleWeaponModels[effect->startFrame];
     s32 frame;
