@@ -2,6 +2,8 @@
 
 #include "tornado.h"
 
+// WHIRL is the same effect, but draws the sparks at any depth (TORNADO_NO_CLIP) and starts with the colour in
+// MagicDrawRibbon.
 extern u8 g_MagicPages[2][MAGIC_PAGE_SIZE];
 
 // Scratchpad work area
@@ -28,7 +30,8 @@ void MagicDrawSpark(MagicTrail* trail) {
     SVECTOR* angles = TRAIL_ANGLES;
     MATRIX* rotation = (MATRIX*)0x1F800010;
     s32 height;
-    s32 radius;
+    s16 radius;
+    s32 old;
     s32 i;
     s32 count;
     s32 index;
@@ -38,7 +41,8 @@ void MagicDrawSpark(MagicTrail* trail) {
         for (i = 0; i < 3; i++) {
             trail->angle += 0x25000 / trail->radius;
             height = trail->height -= 15000 / (trail->radius - 300);
-            trail->radius = radius = height >> 3 >= -109 ? trail->radius - 100 - (height >> 4) : trail->radius + 10;
+            old = trail->radius;
+            trail->radius = radius = height >> 3 >= -109 ? old - 100 - (height >> 4) : old + 10;
             if (radius < 400) {
                 trail->radius = 400;
             }
@@ -84,6 +88,9 @@ void MagicDrawSpark(MagicTrail* trail) {
 
 // The same spiral, drawn as a ribbon that gets brighter towards its head.
 void MagicDrawRibbon(MagicTrail* trail) {
+#ifdef TORNADO_NO_CLIP
+    s32 color = 0x3A000000;
+#endif
     SVECTOR* point = TRAIL_POINT;
     SVECTOR* angles = TRAIL_ANGLES;
     SVECTOR* v0 = (SVECTOR*)0x1F800010;
@@ -91,7 +98,9 @@ void MagicDrawRibbon(MagicTrail* trail) {
     SVECTOR* v2 = (SVECTOR*)0x1F800020;
     SVECTOR* v3 = (SVECTOR*)0x1F800028;
     MATRIX* rotation = (MATRIX*)0x1F800030;
+#ifndef TORNADO_NO_CLIP
     s32 color = 0x3A000000;
+#endif
     POLY_G4* prim;
     s32 p;
     s32 flag;
@@ -99,7 +108,8 @@ void MagicDrawRibbon(MagicTrail* trail) {
     s32 level;
     s32 next;
     s32 height;
-    s32 radius;
+    s16 radius;
+    s32 old;
     s32 i;
     s32 count;
     s32 index;
@@ -108,7 +118,8 @@ void MagicDrawRibbon(MagicTrail* trail) {
         for (i = 0; i < 3; i++) {
             trail->angle += 0x25000 / trail->radius;
             height = trail->height -= 15000 / (trail->radius - 300);
-            trail->radius = radius = height >> 3 >= -109 ? trail->radius - 100 - (height >> 4) : trail->radius + 10;
+            old = trail->radius;
+            trail->radius = radius = height >> 3 >= -109 ? old - 100 - (height >> 4) : old + 10;
             if (radius < 400) {
                 trail->radius = 400;
             }

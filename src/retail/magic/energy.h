@@ -21,7 +21,7 @@ void MagicDrawBattleImpact(void);
 void MagicDrawBlast(void);
 void MagicDrawDebris(void);
 void MagicDrawWhirl(void);
-void MagicDrawMuzzle(void);
+void MagicDrawFlash(void);
 void MagicDrawBeam(void);
 void MagicDrawBeamHead(void);
 void MagicUpdateEnergy(void);
