@@ -66,7 +66,7 @@ typedef struct {
     /* 0x10 */ u8 reserved10;
     /* 0x11 */ u8 prop;
     /* 0x12 */ u8 reserved12;
-    /* 0x13 */ u8 drawFlags;
+    /* 0x13 */ s8 drawFlags;
     /* 0x14 */ u8 r;
     /* 0x15 */ u8 g;
     /* 0x16 */ u8 b;
@@ -84,18 +84,21 @@ typedef struct {
     /* 0x3 */ u8 exclusive;
 } ChocoboPrize;
 
-// The buffer mixes packet types in slots of the largest one.
+// One pool holds every kind of primitive of the frame.
 typedef union {
     POLY_FT4 ft4;
     POLY_FT3 ft3;
+    POLY_G4 g4;
+    POLY_G3 g3;
+    POLY_F4 f4;
     SPRT sprt;
     SPRT_16 sprt16;
-} ChocoboPacket;
+} ChocoboPrim;
 
 typedef struct {
     /* 0x00000 */ OT_TYPE ot[0x1000];
     /* 0x04000 */ OT_TYPE menuOt[4];
-    /* 0x04010 */ ChocoboPacket prims[2500];
+    /* 0x04010 */ ChocoboPrim prims[2500];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
     /* 0x1C740 */ POLY_FT4 gauge;
     /* 0x1C768 */ u8 reserved1C768[0x18];
@@ -154,7 +157,7 @@ typedef struct {
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
-    /* 0x6 */ u16 flags;
+    /* 0x6 */ s16 flags;
     /* 0x8 */ s16 step;
     /* 0xA */ s16 frame;
     /* 0xC */ u8 r;
@@ -171,7 +174,7 @@ typedef struct {
 
 typedef struct {
     SVECTOR vertex[4];
-    u32 color2;
+    u32 color3;
     u32 color0;
 } ChocoboCourseQuad;
 
@@ -181,6 +184,11 @@ typedef struct {
     s16 width, height;
     u16 uv1, uv3, uv0, uv2;
 } ChocoboCourseSprite;
+
+// Bias that a light adds to the colours of a model.
+typedef struct {
+    s8 r, g, b, pad;
+} ChocoboLight;
 
 typedef struct ChocoboTri {
     /* 0x00 */ SVECTOR v[3];
@@ -267,11 +275,11 @@ extern s32 g_ChocoboPreviewZ;
 extern s32 g_ChocoboPreviewFrame;
 extern POLY_FT3 g_ChocoboDigitPage;
 extern u8* g_ChocoboLight;
-extern CVECTOR g_ChocoboMountLight[NUM_CHOCOBO];
-extern CVECTOR g_ChocoboPlayerLight[5];
-extern CVECTOR g_ChocoboPlayerLightAlt[5];
+extern ChocoboLight g_ChocoboMountLight[NUM_CHOCOBO];
+extern ChocoboLight g_ChocoboPlayerLight[5];
+extern ChocoboLight g_ChocoboPlayerLightAlt[5];
 extern u8* g_ChocoboNextPacket;
-extern CVECTOR g_ChocoboLightColors[NUM_CHOCOBO];
+extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
 extern ChocoboModelTable g_ChocoboModelTable;
 extern s32 g_ChocoboCanSkip;
 extern s32 g_ChocoboLastRacerId;
