@@ -31,7 +31,7 @@ void MagicUpdateStage(void) {
     } else if (effect->frame == 31) {
         BattleFixedPointRampReconfigure(10);
     }
-    if (effect->frame == 35) {
+    if (effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

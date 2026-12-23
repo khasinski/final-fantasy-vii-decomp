@@ -1,6 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hmoon.h"
 
+#define SWIM_IN_FRAMES 13
+#define SWIM_OUT 49 // the frame in which the moon starts to swim out
+#define MOON_FADE 57
+#define MOON_FRAMES 65
+#define DUST_START 58
+#define DUST_END 61
+#define STAGE_LEVEL 0x800 // of the red light
+#define STAGE_FADE_OUT 62
+#define ATTACK_FRAMES 70
+#define MAX_CASTER_RADIUS 1900
+
 extern SVECTOR g_BattleCameraPos;
 extern VECTOR g_MagicForward;
 extern u_long g_MagicTexture[];
@@ -38,11 +49,11 @@ void MagicDrawMoon(void) {
     work = MOON_WORK;
     MOON_WORK->swayStep = 0x20;
     MOON_WORK->swayAngle = effect->frame << 7;
-    if (effect->frame < 13) {
+    if (effect->frame < SWIM_IN_FRAMES) {
         MOON_WORK->swayWidth = (rcos(effect->frame * 0x55) << 11) >> 12;
         MOON_WORK->semiTrans = 1;
-    } else if (effect->frame >= 49) {
-        MOON_WORK->swayWidth = (rsin((effect->frame - 49) << 6) << 11) >> 12;
+    } else if (effect->frame >= SWIM_OUT) {
+        MOON_WORK->swayWidth = (rsin((effect->frame - SWIM_OUT) << 6) << 11) >> 12;
         MOON_WORK->semiTrans = 1;
     } else {
         MOON_WORK->swayWidth = 0;
@@ -50,13 +61,13 @@ void MagicDrawMoon(void) {
     }
     if (effect->frame < 8) {
         work->grey = effect->frame * 12;
-    } else if (effect->frame >= 57) {
-        work->grey = 0x60 - (effect->frame - 57) * 12;
+    } else if (effect->frame >= MOON_FADE) {
+        work->grey = 0x60 - (effect->frame - MOON_FADE) * 12;
     } else {
         work->grey = 0x60;
     }
     MagicAddMoonLines(work);
-    if (effect->frame >= 65) {
+    if (effect->frame >= MOON_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -67,7 +78,7 @@ void MagicDrawMoon(void) {
 void MagicUpdateMoon(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     MagicMoonEffect* child;
-    VECTOR level;
+    VECTOR direction;
     VECTOR toCamera;
     VECTOR axis;
     MATRIX tilt;
@@ -77,10 +88,10 @@ void MagicUpdateMoon(void) {
     s32 size;
     s32 i;
 
-    level.vx = g_BattleCameraPos.vx - effect->pos.vx;
-    level.vy = 0;
-    level.vz = g_BattleCameraPos.vz - effect->pos.vz;
-    VectorNormal(&level, &g_MagicToCamera);
+    direction.vx = g_BattleCameraPos.vx - effect->pos.vx;
+    direction.vy = 0;
+    direction.vz = g_BattleCameraPos.vz - effect->pos.vz;
+    VectorNormal(&direction, &g_MagicToCamera);
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &g_MagicToCamera, &axis), &g_MagicFacing, &axis);
     toCamera.vx = g_BattleCameraPos.vx - effect->pos.vx;
     toCamera.vy = g_BattleCameraPos.vy - effect->pos.vy;
@@ -99,7 +110,7 @@ void MagicUpdateMoon(void) {
         child->size = effect->size;
         child->scale = 0xC80;
     }
-    if (effect->frame >= 58 && effect->frame < 61) {
+    if (effect->frame >= DUST_START && effect->frame < DUST_END) {
         size = 0xC80;
         for (i = 0; i < DUST_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
@@ -119,19 +130,19 @@ void MagicUpdateMoon(void) {
         g_BattleStageFarColor.r = 0x40;
         g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         fade = effect->frame << 8;
-    } else if (effect->frame < 62) {
-        fade = 0x800;
+    } else if (effect->frame < STAGE_FADE_OUT) {
+        fade = STAGE_LEVEL;
     } else {
-        fade = 0x800 - ((effect->frame - 62) << 8);
+        fade = STAGE_LEVEL - ((effect->frame - STAGE_FADE_OUT) << 8);
     }
-    if (effect->frame == 65) {
+    if (effect->frame == MOON_FRAMES) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 70) {
+    if (effect->frame >= ATTACK_FRAMES) {
         fade = 0;
         g_BattleStageFarColor.r = 0;
         effect->startFrame = EFFECT_DONE;
@@ -151,8 +162,8 @@ void MagicStartMoon(void) {
     effect = &slots[BattleEffectRegister(MagicUpdateMoon)];
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicCaster].collisionRadius + 0x180;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_CASTER_RADIUS) {
+        radius = MAX_CASTER_RADIUS;
     }
     effect->size = radius;
     effect->moonSpawned = 0;
