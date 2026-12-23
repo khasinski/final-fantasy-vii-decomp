@@ -39,9 +39,16 @@ typedef struct {
     MATRIX matrix; // of the shard
     SVECTOR vertices[4];
     SVECTOR middle;
+    SVECTOR point; // that the ground is looked for under
+    SVECTOR corner; // of the face that was found
+    VECTOR normal;
+    VECTOR edges[2];
+    s32 found;
+    s32 squares;
 } GroundWork;
 
 extern MagicShard g_MagicShards[];
+extern MATRIX g_MagicGroundMatrix;
 
 void* MagicAddGround(GroundWork* work, s32 depth);
 void MagicBreakGround(GroundWork* work);
