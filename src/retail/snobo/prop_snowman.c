@@ -3,10 +3,20 @@
 #include "snow.h"
 #include "run_time.h"
 
-#ifndef SNOW_SECOND_COURSE
-void SnowPropSnowmanFade(SnowProp* prop);
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_SNOWMAN_VEL_X -0x1260
+#define SNOW_SNOWMAN_VEL_Z -0x1A40
+#define SNOW_SNOWMAN_AFTER_HIT SnowPropFallen
+#else
+#define SNOW_SNOWMAN_VEL_X -0x24C0
+#define SNOW_SNOWMAN_VEL_Z -0x3480
+#define SNOW_SNOWMAN_AFTER_HIT SnowPropSnowmanFade
+#endif
+
+void SNOW_SNOWMAN_AFTER_HIT(SnowProp* prop);
 void SnowSpawnThrown(s16 section, s32 angle, SnowPos* pos, SnowPos* velocity);
 
+// A snowman breaks into three pieces and may have something inside.
 void SnowPropSnowman(SnowProp* prop) {
     SnowProp* piece;
 
@@ -14,8 +24,8 @@ void SnowPropSnowman(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
-            prop->velX = -0x24C0;
-            prop->velZ = -0x3480;
+            prop->velX = SNOW_SNOWMAN_VEL_X;
+            prop->velZ = SNOW_SNOWMAN_VEL_Z;
             prop->velY = -0x24000;
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropBounce;
@@ -34,18 +44,34 @@ void SnowPropSnowman(SnowProp* prop) {
                     prop->velY = -0x23800;
                     piece->velZ = -prop->velX;
                     piece->init.model = prop->init.model + 2;
+#ifdef SNOW_SECOND_COURSE
+                    switch (prop->init.param[0]) {
+                    case 1:
+                        SnowSpawnAmbusher(prop);
+                        break;
+                    case 2:
+                        SnowSpawnThrownRacer(prop);
+                        break;
+                    case 3:
+                        SnowSpawnHiddenRacer(prop, 0);
+                        break;
+                    case 4:
+                        SnowSpawnHiddenRacer(prop, 1);
+                        break;
+                    }
+#else
                     if ((g_SnowRunTime.value & 0xF0000) == 0x70000) {
                         SnowSpawnThrown(prop->section, g_SnowRider.heading + 0x800, &prop->init.pos,
                                         (SnowPos*)&prop->velX);
                     }
+#endif
                 }
             }
         } else {
-            prop->init.update = SnowPropSnowmanFade;
+            prop->init.update = SNOW_SNOWMAN_AFTER_HIT;
         }
     }
 }
-#endif
 
 void SnowPropBounce(SnowProp* prop) {
     if (prop->timer++ > 40) {

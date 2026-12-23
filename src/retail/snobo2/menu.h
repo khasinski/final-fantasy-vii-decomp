@@ -1,6 +1,7 @@
 #ifndef RETAIL_SNOW_MENU_H
 #define RETAIL_SNOW_MENU_H
 
+#include "menu_ids.h"
 #include "../snobo/snow.h"
 #include "../snobo/prims.h"
 #include <libgte.h>
@@ -44,17 +45,6 @@ typedef struct {
     /* 0x08 */ s16 pulse;
     /* 0x0C */ u8** items;
 } SnowMenu;
-
-enum {
-    SNOW_MENU_FINISH,
-    SNOW_MENU_RUN,
-    SNOW_MENU_TRIAL,
-    SNOW_MENU_TWO_GHOSTS,
-    SNOW_MENU_THREE_GHOSTS,
-    SNOW_MENU_SURFACE,
-    SNOW_MENU_OPTIONS,
-    SNOW_MENU_COUNT
-};
 
 // The first release has its texts as pictures.
 typedef struct {
