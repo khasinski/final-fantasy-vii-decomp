@@ -3,6 +3,11 @@
 
 extern ModelRenderDesc g_MagicFlame;
 extern SVECTOR g_MagicFlameRotation;
+extern u8 g_MagicPages[2][0xF000];
+extern u_long g_MagicTexture[]; // the sprites follow the picture
+
+s32 BattleCountSetBits(s32 mask);
+void MagicSpawnRage(s32 target, s32 caster);
 
 void MagicDrawFlame(void) {
     MagicBerserkEffect* effect = CURRENT_EFFECT;
@@ -40,4 +45,110 @@ void MagicDrawFlame(void) {
             effect->startFrame = EFFECT_DONE;
         }
     }
+}
+
+void MagicDrawFace(void) {
+    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x8205], {0x80, 0x80, 0x80, 0x2E}, 0, 0};
+    MagicBerserkEffect* effect = CURRENT_EFFECT;
+
+    sprite.frameIndex = effect->frame & 3;
+    if (effect->frame < 12) {
+        sprite.color.r = sprite.color.g = sprite.color.b = 0x80;
+    } else {
+        sprite.color.r = sprite.color.g = sprite.color.b = 0x80 - ((effect->frame - 12) << 7) / 5;
+    }
+    BattleSetBillboardMatrix(&effect->pos, 0x2500, effect->depth);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (++effect->frame >= 17) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicDrawSteam(void) {
+    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x825B], {0x80, 0x80, 0x80, 0x2E}, 0, 0};
+    MagicBerserkEffect* effect = CURRENT_EFFECT;
+
+    sprite.frameIndex = effect->frame;
+    BattleSetBillboardMatrix(&effect->pos, 0x1500, 0);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->velocity.vy -= 8;
+        if (++effect->frame >= 14) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicUpdateRage(void) {
+    MagicBerserkEffect* effect = CURRENT_EFFECT;
+    MagicBerserkEffect* child;
+    s32 angle;
+    s32 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
+        child->pos = effect->pos;
+        child->pos.vy = 0;
+    }
+    if (effect->frame == 0) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFace)];
+        child->pos = effect->pos;
+        child->depth = -g_BattleModels[effect->target].collisionRadius;
+    }
+    if (effect->frame >= 0 && effect->frame < 8) {
+        for (i = 0; i < 3; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSteam)];
+            child->pos = effect->pos;
+            child->pos.vy = 0;
+            angle = rand() & 0xFFF;
+            child->pos.vx += (rsin(angle) * 250) >> 12;
+            child->pos.vz += (rcos(angle) * 250) >> 12;
+            child->velocity.vx = (rsin(angle) * 70) >> 12;
+            child->velocity.vz = (rcos(angle) * 70) >> 12;
+            child->velocity.vy = 0;
+        }
+    }
+    if (effect->frame == 8) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    effect->frame++;
+}
+
+void MagicSpawnRage(s32 target, s32 caster) {
+    MagicBerserkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRage)];
+
+    effect->target = target;
+    effect->caster = caster;
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleQueueTargetImpact(target);
+    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[target].rootTrans), 0x42);
+}
+
+void MagicFlipPage(void) {
+    MagicBerserkEffect* effect = CURRENT_EFFECT;
+
+    g_MagicPrimBuffer = g_MagicPages[effect->frame];
+    effect->frame ^= 1;
+    if (g_BattleEffectCount < 2) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    s32 step = 0;
+
+    if (BattleCountSetBits(targets) >= 4) {
+        step = 8;
+    }
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleEffectRegister(MagicFlipPage);
+    MagicAnimationRegister(targets, caster, step, MagicSpawnRage);
 }
