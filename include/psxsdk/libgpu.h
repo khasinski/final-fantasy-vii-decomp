@@ -9,6 +9,9 @@ extern int (*GPU_printf)(); /* printf() object */
 #define setVector(v, _x, _y, _z)                                               \
 	(v)->vx = (_x), (v)->vy = (_y), (v)->vz = (_z)	
 
+#define applyVector(v, _x, _y, _z, _op)                                        \
+	(v)->vx _op (_x), (v)->vy _op (_y), (v)->vz _op (_z)
+
 #define setRECT(r, _x, _y, _w, _h)                                             \
     (r)->x = (_x), (r)->y = (_y), (r)->w = (_w), (r)->h = (_h)
 

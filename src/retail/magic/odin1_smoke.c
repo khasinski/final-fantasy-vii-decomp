@@ -143,9 +143,7 @@ void MagicDrawMist(MagicParticle* particle) {
             particle->startFrame = EFFECT_DONE;
             return;
         }
-        particle->pos.vx = particle->pos.vx;
-        particle->pos.vy -= 20;
-        particle->pos.vz -= 40;
+        applyVector(&particle->pos, 0, -20, -40, +=);
     }
 }
 
