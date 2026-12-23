@@ -20,7 +20,6 @@ extern s32 g_MagicRockSizes[ROCK_MODELS];
 extern s32 g_MagicRockScales[ROCK_MODELS];
 extern u_long g_MagicTexture[];
 
-void BattleWaitCdrom(void);
 void MagicBuildCircle(s32 count, s32 radius);
 void MagicRenderGround(RECT* source, RECT* area);
 void MagicDrawChargeLine(void);
@@ -58,7 +57,7 @@ void MagicTifaFinalHeaven(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor].blast;
+    effect = &CURRENT_EFFECT->blast;
     if (effect->frame == 0) {
         added = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaChargeOrb)];
         added->blast.scale = 0;

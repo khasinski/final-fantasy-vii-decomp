@@ -11,8 +11,6 @@ typedef struct {
 
 extern KnightSparkEffect g_BattleEffectSlots[];
 
-void MagicUpdateImpactSpark(void);
-
 void MagicSpawnImpactSparks(SVECTOR* origin) {
     SVECTOR pos;
     SVECTOR rot;
@@ -26,7 +24,7 @@ void MagicSpawnImpactSparks(SVECTOR* origin) {
         for (i = 0; i < 10; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 3; j++) {
-                    spark = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateImpactSpark)];
+                    spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmber)];
                     MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &pos);
                     spark->pos = pos;
                     diff.vx = pos.vx - origin->vx;

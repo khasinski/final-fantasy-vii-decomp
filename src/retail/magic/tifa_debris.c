@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define MODEL_DESC ((ModelRenderDesc*)0x1F800000)
 
 typedef struct {
@@ -24,7 +23,6 @@ typedef struct {
 } TifaDebrisEffect;
 
 extern TifaDebrisEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern s32* g_MagicDebrisModels[];
 
 void MagicDrawDebrisRock(void) {

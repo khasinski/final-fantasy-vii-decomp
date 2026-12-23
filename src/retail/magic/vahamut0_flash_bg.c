@@ -10,7 +10,7 @@ typedef struct {
 extern Vahamut0BgFlashEffect g_BattleEffectSlots[];
 
 void MagicDrawBgFlash(void) {
-    Vahamut0BgFlashEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0BgFlashEffect* slot = CURRENT_EFFECT;
 
     AddPrim(&g_cDb->ot[0xFFF], &g_MagicBgTiles[g_MagicBgFlip]);
     g_MagicBgFlip ^= 1;

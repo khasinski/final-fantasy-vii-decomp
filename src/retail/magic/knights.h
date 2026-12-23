@@ -114,16 +114,24 @@ extern SVECTOR g_MagicTargetPos[];
 extern KnightRingWork* g_MagicRingWork;
 extern ModelRenderDesc g_MagicRingRender;
 extern MATRIX g_MagicView;
-extern void* g_BattlePrim;
+extern MATRIX g_MagicPlace; // of the whole scene on the battlefield
+extern KnightModel g_MagicKnightModels[2];
+extern s16 g_MagicHiddenUnits;
+extern s16 g_MagicFollowers; // targets that move with another one
+extern u8 g_MagicSavedFlags[];
+extern u8 g_MagicLeaders[];
 
 s32 RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, s32* sxy0, s32* sxy1, s32* sxy2, s32* depth, s32* flag);
-s32 MagicEaseZero(s32 t, s32 weight);
+s32 MagicEaseCamera(s32 t, s32 weight);
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
 s32 MagicGetGroundHeight(s32 distance);
+void MagicGetKnightPart(MATRIX* bone, SVECTOR* pos);
 void MagicDrawKnight(KnightModel* knight);
 void MagicStepKnightSkeleton(KnightModel* knight);
 void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()); // none of their results is used
 void MagicSpawnSwordTrail(KnightModel* knight, s32 duration, KnightTrailDesc* desc);
+void MagicDrawEmber(void);
+void MagicDrawGroundWave(void);
 void MagicQueueKnightDamage(void);
 void* MagicAddTintedModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, CVECTOR* tint, s32 fade);
 

@@ -46,11 +46,11 @@ s32 MagicUpdateKnight12(void) {
                 knight->rot.vz = 15000;
             }
             t = (frame << 12) / 30;
-            ease = MagicEaseZero(t, -0x2F0);
+            ease = MagicEaseCamera(t, -0x2F0);
             angle = LERP(0, 0x800, ease);
             radius = 5000;
             knight->tilt.vx = knight->tilt.vz = LERP(0x400, 0, ease);
-            ease = MagicEaseZero(t, -0x2F0);
+            ease = MagicEaseCamera(t, -0x2F0);
             knight->scale = LERP(8, 0x1000, ease);
             knight->fade = 0x1000 - ease;
         } else if ((frame -= 30) < 11) {
@@ -67,7 +67,7 @@ s32 MagicUpdateKnight12(void) {
             radius = 5000;
         } else if ((frame -= 11) < 30) {
             t = (frame << 12) / 30;
-            ease = MagicEaseZero(t, -0x3F0);
+            ease = MagicEaseCamera(t, -0x3F0);
             angle = 0x800;
             radius = LERP(5000, -10000, ease);
         } else {

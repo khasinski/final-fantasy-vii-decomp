@@ -1,22 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#include "vahamut.h"
 
 #define SHAPE_POINTS 289
 #define SKY_HEIGHT -20000
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 scale;
-    s16 growth;
-    s16 pad18[4];
-} MagicSkyEffect;
-
-#define SCRATCH(type, offset) ((type*)(0x1F800000 + offset))
 
 typedef struct {
     SVECTOR pad0;
@@ -24,12 +10,9 @@ typedef struct {
     MATRIX matrix;
 } MagicWaveWork;
 
-extern MagicSkyEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc* g_MagicSpark;
 extern SpriteAnim g_MagicSparkFrames[];
 extern SpriteAnim g_MagicFirstSparkFrames[];
-extern MATRIX g_MagicPlace;
-extern MATRIX g_MagicView;
 extern SVECTOR g_MagicShape[SHAPE_POINTS];
 extern SVECTOR g_MagicShapeTarget[SHAPE_POINTS];
 extern SVECTOR g_MagicShapeStep[SHAPE_POINTS];
@@ -42,13 +25,11 @@ extern MagicWaveWork* g_MagicWaveWork;
 extern SpriteAnim* g_MagicBlastFrames[];
 extern SpriteRenderDesc g_MagicBlast;
 
-void MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-
 void MagicDrawSpark(void) {
-    MagicSkyEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
-    g_MagicSpark = (SpriteRenderDesc*)0x1F800000;
+    g_MagicSpark = SCRATCH(SpriteRenderDesc, 0);
     if (frame < 4) {
         g_MagicSpark->color.r = g_MagicSpark->color.g = g_MagicSpark->color.b = frame * 32;
     } else if ((frame -= 4) < 4) {
@@ -61,18 +42,18 @@ void MagicDrawSpark(void) {
     g_MagicSpark->color.cd = 0x2E;
     g_MagicSpark->frameIndex = 0;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleSpriteAnimAdd(g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
 void MagicSpawnSparks(void) {
-    MagicSkyEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     SVECTOR* pos;
     VECTOR* view;
     s32* flag;
-    MagicSkyEffect* spark;
+    VahamutEffect* spark;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -82,7 +63,7 @@ void MagicSpawnSparks(void) {
         SetRotMatrix(&g_MagicPlace);
         SetTransMatrix(&g_MagicPlace);
         for (i = 0; i < 2; i++) {
-            spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            spark = NEW_PART(MagicDrawSpark);
             pos->vx = rand() % 2000 - 1000;
             pos->vy = SKY_HEIGHT;
             pos->vz = rand() % 2000 - 1000;
@@ -115,7 +96,7 @@ void MagicDrawSky(void) {
     MATRIX* model = SCRATCH(MATRIX, 0);
     MATRIX* view = SCRATCH(MATRIX, 0x20);
     VECTOR* scale = SCRATCH(VECTOR, 0x40);
-    MagicSkyEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 angle;
     SVECTOR* shape;
@@ -150,7 +131,7 @@ void MagicDrawSky(void) {
     SetRotMatrix(view);
     SetTransMatrix(view);
     g_MagicSky.flags = 0xA0;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, &g_cDb->ot[4095], 0, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSky, &g_cDb->ot[4095], 0, g_BattlePrim);
     model->t[1] = SKY_HEIGHT;
     angle = -(effect->frame * 16);
     g_MagicSkyAngle.vy = angle;
@@ -161,7 +142,7 @@ void MagicDrawSky(void) {
     SetRotMatrix(view);
     SetTransMatrix(view);
     g_MagicSky.flags = 0xA8;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSky, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame >= 35 && (frame -= 35) < 30) {
@@ -177,7 +158,7 @@ void MagicDrawSky(void) {
 }
 
 void MagicDrawGlow(void) {
-    MagicSkyEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 scale;
 
@@ -193,7 +174,7 @@ void MagicDrawGlow(void) {
     }
     MagicSetSpriteMatrix(&effect->pos, (s16)(scale * effect->scale >> 12), 0);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -213,7 +194,7 @@ void MagicSetRotation(SVECTOR* rot, MATRIX* matrix) {
 void MagicDrawRing(void) {
     MATRIX* matrix = SCRATCH(MATRIX, 0);
     VECTOR* scale = SCRATCH(VECTOR, 0x20);
-    MagicSkyEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 10) {
@@ -235,7 +216,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->scale += effect->growth;
         effect->growth = effect->growth * 15 >> 4;
@@ -244,7 +225,7 @@ void MagicDrawRing(void) {
 }
 
 void MagicDrawWave(void) {
-    MagicSkyEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 15) {
@@ -266,7 +247,7 @@ void MagicDrawWave(void) {
     CompMatrix(&g_MagicView, &g_MagicWaveWork->matrix, &g_MagicWaveWork->matrix);
     SetRotMatrix(&g_MagicWaveWork->matrix);
     SetTransMatrix(&g_MagicWaveWork->matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->scale += effect->growth;
         effect->growth = effect->growth * 15 >> 4;
@@ -276,13 +257,48 @@ void MagicDrawWave(void) {
 }
 
 void MagicDrawBlast(void) {
-    MagicSkyEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -256);
     g_MagicBlast.frames = g_MagicBlastFrames[effect->frame];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 16) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// Two blasts in each of 15 frames, somewhere where the beam hits the ground.
+void MagicSpawnBlasts(void) {
+    VahamutEffect* effect = CURRENT_EFFECT;
+    VahamutEffect* blast;
+    SVECTOR* pos;
+    VECTOR* world;
+    s32* flag;
+    s32 budget; // in 1/256 blasts
+
+    if (!g_BattlePaused) {
+        pos = SCRATCH(SVECTOR, 0);
+        world = SCRATCH(VECTOR, 8);
+        flag = SCRATCH(s32, 0x18);
+        SetRotMatrix(&g_MagicPlace);
+        SetTransMatrix(&g_MagicPlace);
+        budget = 0x200;
+        budget += (budget * effect->frame) & 0xFF;
+        while (budget >= 0x100) {
+            blast = NEW_PART(MagicDrawBlast);
+            pos->vx = rand() % 8000 - 4000;
+            pos->vy = rand() % 4000 - 4000;
+            pos->vz = rand() % 10000 + 5000;
+            RotTrans(pos, world, flag);
+            blast->pos.vx = world->vx;
+            blast->pos.vy = world->vy;
+            blast->pos.vz = world->vz;
+            blast->scale = rand() % 0x3800 + 0x3000;
+            budget -= 0x100;
+        }
+        if (++effect->frame >= 15) {
             effect->startFrame = EFFECT_DONE;
         }
     }

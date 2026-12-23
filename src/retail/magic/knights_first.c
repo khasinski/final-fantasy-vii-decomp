@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -56,7 +54,7 @@ void MagicUpdateFirstKnight(void) {
             knight->rot.vy = -500;
             knight->rot.vz = 10000;
         }
-        ease = MagicEaseZero((frame << 12) / 30, -0x3D0);
+        ease = MagicEaseCamera((frame << 12) / 30, -0x3D0);
         g_MagicOrbitRadius = 3000;
         g_MagicOrbitAngle = (ease * 0x800) >> 12;
         knight->scale = ease;
@@ -79,7 +77,7 @@ void MagicUpdateFirstKnight(void) {
             knight->rot.vy = -500 - knight->pos.vy;
             knight->rot.vz = 10000 - knight->pos.vz;
         }
-        ease = MagicEaseZero((frame << 12) / 30, -0x1E0);
+        ease = MagicEaseCamera((frame << 12) / 30, -0x1E0);
         g_MagicOrbitAngle = ((ease * 0x800) >> 12) + 0x800;
         g_MagicOrbitRadius = ((ease * 7000) >> 12) + 3000;
         knight->scale = ((ease * -0x1000) >> 12) + 0x1000;

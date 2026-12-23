@@ -129,7 +129,7 @@ void MagicVahamut0WaveStep(void) {
 
         g_MagicVahamut0WaveGrid->vels[i] += 1500;
         g_MagicVahamut0WaveGrid->vels[i] +=
-            (MagicEaseZero(rsin(i * 32 + 1024), -960) * 5000) >> 12;
+            (MagicEaseCamera(rsin(i * 32 + 1024), -960) * 5000) >> 12;
 
         if (-g_MagicVahamut0WaveGrid->verts[i][0].vy < 500) {
             p = 0x1000 + ((g_MagicVahamut0WaveGrid->verts[i][0].vy << 12) / 500);
@@ -149,7 +149,7 @@ void MagicVahamut0WaveImpulse(s32 impulse) {
 }
 
 void MagicVahamut0WaveDraw(void) {
-    Vahamut0WaveEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0WaveEffect* slot = CURRENT_EFFECT;
     Vahamut0WaveCell* cell;
     POLY_GT4* prim;
     s32 i;

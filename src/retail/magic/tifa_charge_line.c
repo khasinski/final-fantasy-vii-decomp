@@ -7,7 +7,7 @@ extern SVECTOR g_MagicTifaChargePos;
 void MagicDrawChargeLine(void) {
     VECTOR dir;
     SVECTOR tail;
-    TifaChargeLineEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].line;
+    TifaChargeLineEffect* effect = &CURRENT_EFFECT->line;
     s32 dist;
     LINE_G2* prim;
     long depthCue;

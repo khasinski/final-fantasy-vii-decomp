@@ -15,7 +15,7 @@ void MagicTifaWaterkick(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor].hit;
+    effect = &CURRENT_EFFECT->hit;
     ctx = TIFA_CTX;
     if (effect->frame == 6) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitBurstA)];

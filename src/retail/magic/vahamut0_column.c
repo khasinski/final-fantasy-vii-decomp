@@ -16,7 +16,7 @@ extern Vahamut0ColumnEffect g_BattleEffectSlots[];
 
 // The column of light where the blast lands. It gets thinner from the start.
 void MagicDrawColumn(void) {
-    Vahamut0ColumnEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0ColumnEffect* slot = CURRENT_EFFECT;
     s32 frame;
 
     if (g_MagicColumnModel.model == NULL) {

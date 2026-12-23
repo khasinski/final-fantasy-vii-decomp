@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -21,7 +19,7 @@ void MagicDrawSlashRing(void) {
     s32 e;
     s32 s;
 
-    e = MagicEaseZero(t, desc->rotYWeight);
+    e = MagicEaseCamera(t, desc->rotYWeight);
     g_MagicRingWork->rot.vz = 0;
     g_MagicRingWork->rot.vx = 0;
     g_MagicRingWork->rot.vy = (desc->rotYEnd * e) >> 12;
@@ -32,12 +30,12 @@ void MagicDrawSlashRing(void) {
     g_MagicRingWork->mat.t[1] = effect->pos.vy;
     g_MagicRingWork->mat.t[2] = effect->pos.vz;
 
-    e = MagicEaseZero(t, desc->scaleWeight);
+    e = MagicEaseCamera(t, desc->scaleWeight);
     s = desc->scaleStart + (((desc->scaleEnd - desc->scaleStart) * e) >> 12);
     g_MagicRingWork->scale.vx = g_MagicRingWork->scale.vy = g_MagicRingWork->scale.vz = s;
     ScaleMatrix(&g_MagicRingWork->mat, &g_MagicRingWork->scale);
 
-    g_MagicRingRender.color = MagicEaseZero(t, desc->colorWeight);
+    g_MagicRingRender.color = MagicEaseCamera(t, desc->colorWeight);
     CompMatrix(&g_MagicView, &g_MagicRingWork->mat, &g_MagicRingWork->mat);
     SetRotMatrix(&g_MagicRingWork->mat);
     SetTransMatrix(&g_MagicRingWork->mat);

@@ -150,10 +150,10 @@ void MagicFloatOnWave(void) {
         }
         g_MagicFloatWork->center.vx = g_MagicFloatWork->center.vy = 0;
         g_MagicFloatWork->center.vz = -5000;
-        ApplyMatrixSV(&g_MagicStartMat, &g_MagicFloatWork->center, &g_MagicFloatWork->center);
-        g_MagicFloatWork->offset.vx = model->rootTrans.vx - (g_MagicFloatWork->center.vx + g_MagicStartMat.t[0]);
+        ApplyMatrixSV(&g_MagicPlace, &g_MagicFloatWork->center, &g_MagicFloatWork->center);
+        g_MagicFloatWork->offset.vx = model->rootTrans.vx - (g_MagicFloatWork->center.vx + g_MagicPlace.t[0]);
         g_MagicFloatWork->offset.vy = 0;
-        g_MagicFloatWork->offset.vz = model->rootTrans.vz - (g_MagicFloatWork->center.vz + g_MagicStartMat.t[2]);
+        g_MagicFloatWork->offset.vz = model->rootTrans.vz - (g_MagicFloatWork->center.vz + g_MagicPlace.t[2]);
         distance = SquareRoot0(VectorNormal(&g_MagicFloatWork->offset, &g_MagicFloatWork->offset));
         ring = distance / KUJATA_WAVE_RING_WIDTH;
         t = ((distance % KUJATA_WAVE_RING_WIDTH) << 12) / KUJATA_WAVE_RING_WIDTH;

@@ -14,12 +14,6 @@ typedef struct {
 } MagicOdinEffect;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-typedef struct {
-    s16 pad0[6];
-    void* buffer;
-    s16 file;
-} LoadFileEvent;
-
 #define ODIN_IMPACT_FILE 2
 
 extern MATRIX g_MagicView;

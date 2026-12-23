@@ -16,7 +16,7 @@ extern Vahamut0CloudEffect g_BattleEffectSlots[];
 
 // Draws the two turning shells of clouds. They fade out while the planets are in view.
 void MagicDrawClouds(void) {
-    Vahamut0CloudEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0CloudEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
 
     if (frame < 110) {

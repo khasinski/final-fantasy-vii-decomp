@@ -11,7 +11,7 @@ extern Vahamut0RingEffect g_BattleEffectSlots[];
 
 // A ring in front of the mouth that shrinks to nothing.
 void MagicUpdateRing(void) {
-    Vahamut0RingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0RingEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
 
     if (frame < 5) {
@@ -28,7 +28,7 @@ void MagicUpdateRing(void) {
     }
 
     g_MagicRingMat.m[0][0] = g_MagicRingMat.m[1][1] = g_MagicRingMat.m[2][2] =
-        (-(MagicEaseZero((slot->frame << 12) / 10, -0x2FF) << 12) >> 12) + 0x1000;
+        (-(MagicEaseCamera((slot->frame << 12) / 10, -0x2FF) << 12) >> 12) + 0x1000;
     CompMatrix(&VAHAMUT0_MOUTH_MATRIX, &g_MagicRingMat, g_MagicRingWork);
     SetRotMatrix(g_MagicRingWork);
     SetTransMatrix(g_MagicRingWork);
@@ -41,7 +41,7 @@ void MagicUpdateRing(void) {
 
 // Starts rings faster and faster, up to one in two frames. The count is in 1/256 rings.
 void MagicSpawnVahamutRings(void) {
-    Vahamut0RingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0RingEffect* slot = CURRENT_EFFECT;
     s32 t;
 
     if (!g_BattlePaused) {

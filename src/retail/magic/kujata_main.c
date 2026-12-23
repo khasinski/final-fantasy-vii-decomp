@@ -3,12 +3,6 @@
 
 #define KUJATA_ACTOR 3 // the model of the summon
 
-typedef struct {
-    s16 pad0[6];
-    void* buffer;
-    s16 file;
-} LoadFileEvent;
-
 typedef union {
     EffectModelStartEvent start;
     LoadFileEvent load;
@@ -25,7 +19,7 @@ void MagicUpdateKujataMain(void) {
     s32 frame;
     s32 i;
 
-    CompMatrix(&g_BattleWorldView.m, &g_MagicStartMat, &g_MagicView);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = slot->frame;
         if (frame < 5) {
@@ -113,8 +107,8 @@ void MagicUpdateKujataMain(void) {
             }
             if (frame == 14) {
                 event = (KujataEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                SetRotMatrix(&g_MagicStartMat);
-                SetTransMatrix(&g_MagicStartMat);
+                SetRotMatrix(&g_MagicPlace);
+                SetTransMatrix(&g_MagicPlace);
                 RotTrans(&g_MagicBodyStart, &g_MagicBodyStartWork->pos, &g_MagicBodyStartWork->flag);
                 event->start.Pos.vx = g_MagicBodyStartWork->pos.vx;
                 event->start.Pos.vy = g_MagicBodyStartWork->pos.vy;

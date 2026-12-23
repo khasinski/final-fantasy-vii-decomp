@@ -12,6 +12,16 @@ extern void* g_MagicPrimBuffer;
 extern CVECTOR g_BattleStageFarColor;
 extern s16 g_BattleDetachedCursor;
 extern SVECTOR g_BattleCameraTarget;
+extern u8 g_BattleStageHideFlags;
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+
+// What BattleEventQueuePush returns for BATTLE_EVENT_LOAD_FILE: a file of the effect is read while the effect runs.
+typedef struct {
+    s16 pad00[6];
+    u_long* buffer;
+    s16 file;
+} LoadFileEvent;
 
 #define SET_STAGE_FADE(level)                                                                                          \
     do {                                                                                                               \
@@ -24,6 +34,8 @@ void BattleFixedPointRampInit(s32 frames);
 void BattleFixedPointRampReconfigure(s32 frames);
 void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void BattlePlaySoundAtActor(); // called without a prototype
+void BattleWaitCdrom(void);
+void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
 void BattleAddDrawModePrim(u_long* ot, u16 tpage);
 u_long* BattleAddScreenFlash(); // called without a prototype

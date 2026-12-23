@@ -22,10 +22,10 @@ void MagicDrawCastFlash(void) {
     s16 scale;
 
     if (frame < 10) {
-        ease = MagicEaseZero((frame << 12) / 10, 0x1FF);
+        ease = MagicEaseCamera((frame << 12) / 10, 0x1FF);
         scale = LERP(0x3000, 0x100, ease);
     } else if ((frame -= 10) < 10) {
-        ease = MagicEaseZero((frame << 12) / 10, 0);
+        ease = MagicEaseCamera((frame << 12) / 10, 0);
         scale = LERP(0x100, 0, ease);
     } else {
         effect->startFrame = EFFECT_DONE;
@@ -55,7 +55,7 @@ void MagicDrawCastRing(void) {
         }
     }
     g_MagicCastRingWork->scale.vx = g_MagicCastRingWork->scale.vy = g_MagicCastRingWork->scale.vz =
-        LERP(0, 0x1400, MagicEaseZero((effect->frame << 12) / 20, 0x2F0));
+        LERP(0, 0x1400, MagicEaseCamera((effect->frame << 12) / 20, 0x2F0));
     RotMatrixYXZ(&effect->rot, &g_MagicCastRingWork->mat);
     g_MagicCastRingWork->mat.t[0] = g_MagicCastRingWork->mat.t[1] = g_MagicCastRingWork->mat.t[2] = 0;
     ScaleMatrix(&g_MagicCastRingWork->mat, &g_MagicCastRingWork->scale);
@@ -124,10 +124,10 @@ s32 MagicUpdateKnight7(void) {
                 knight->rot.vz = 15000;
             }
             t = (frame << 12) / 15;
-            angle = LERP(0, 0x600, MagicEaseZero(t, -0x1FF));
+            angle = LERP(0, 0x600, MagicEaseCamera(t, -0x1FF));
             radius = 5000;
             knight->tilt.vz = LERP(-0x400, 0, t);
-            ease = MagicEaseZero(t, -0x1FF);
+            ease = MagicEaseCamera(t, -0x1FF);
             knight->scale = LERP(8, 0x1000, ease);
             knight->fade = 0x1000 - ease;
         } else if ((frame -= 15) < 31) {
@@ -145,10 +145,10 @@ s32 MagicUpdateKnight7(void) {
             radius = 5000;
         } else if ((frame -= 31) < 25) {
             t = (frame << 12) / 25;
-            ease = MagicEaseZero(t, 0x2FF);
+            ease = MagicEaseCamera(t, 0x2FF);
             angle = 0x600;
             radius = LERP(5000, 10000, ease);
-            ease = MagicEaseZero(t, -0x1FF);
+            ease = MagicEaseCamera(t, -0x1FF);
             knight->scale = LERP(0x1000, 8, ease);
             knight->fade = ease;
         } else {

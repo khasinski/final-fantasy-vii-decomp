@@ -13,10 +13,9 @@ typedef struct TifaChargeOrbSlot {
 
 extern TifaChargeOrbSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicTifaChargePos;
-extern MATRIX* BattleSetBillboardMatrix(SVECTOR* pos, s32 scale, s32 zOff);
 
 void MagicTifaChargeOrb(void) {
-    TifaChargeOrbSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TifaChargeOrbSlot* slot = CURRENT_EFFECT;
     s32 p;
     u32 base0;
     u32 out0;

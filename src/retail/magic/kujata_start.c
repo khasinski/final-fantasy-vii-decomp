@@ -10,14 +10,14 @@ void MagicStartKujata(s32 targetMask, s32 caster) {
     if (center.vz < g_BattleModels[caster].rootTrans.vz) {
         g_MagicStartRot.vy = 0x800;
     }
-    RotMatrixYXZ(&g_MagicStartRot, &g_MagicStartMat);
+    RotMatrixYXZ(&g_MagicStartRot, &g_MagicPlace);
     g_MagicShardBurst = (SVECTOR*)g_MagicTimData;
     g_MagicShardPlaces = (SVECTOR*)g_MagicTimData + KUJATA_SHARDS;
-    g_MagicStartMat.t[2] = center.vz;
+    g_MagicPlace.t[2] = center.vz;
     if (rand() & 0x100) {
-        MagicStartCamScript(&g_MagicCamScriptB, &g_MagicStartMat, caster);
+        MagicStartCamScript(&g_MagicCamScriptB, &g_MagicPlace, caster);
     } else {
-        MagicStartCamScript(&g_MagicCamScriptA, &g_MagicStartMat, caster);
+        MagicStartCamScript(&g_MagicCamScriptA, &g_MagicPlace, caster);
     }
     BattleEffectRegister(MagicUpdateKujataMain);
     g_BattleStageHideFlags |= 8;

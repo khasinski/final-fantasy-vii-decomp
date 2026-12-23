@@ -10,7 +10,7 @@ typedef struct {
 extern Vahamut0PlanetSpawnEffect g_BattleEffectSlots[];
 
 void MagicSpawnPlanets(void) {
-    Vahamut0PlanetSpawnEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0PlanetSpawnEffect* slot = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (slot->frame == 0) {

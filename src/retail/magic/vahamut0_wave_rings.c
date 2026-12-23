@@ -15,7 +15,7 @@ extern Vahamut0WaveRingEffect g_BattleEffectSlots[];
 
 // One of the rings around the column: spreads and fades.
 void MagicUpdateWaveRing(void) {
-    Vahamut0WaveRingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0WaveRingEffect* slot = CURRENT_EFFECT;
     s32 frame;
 
     if (g_MagicWaveRingModel.model == NULL) {
@@ -40,7 +40,7 @@ void MagicUpdateWaveRing(void) {
     g_MagicWaveRingWork->mat.t[1] = slot->pos.vy;
     g_MagicWaveRingWork->mat.t[2] = slot->pos.vz;
     g_MagicWaveRingWork->scale.vx = g_MagicWaveRingWork->scale.vz =
-        (slot->scale * MagicEaseZero((slot->frame << 12) / 15, -0x280)) >> 12;
+        (slot->scale * MagicEaseCamera((slot->frame << 12) / 15, -0x280)) >> 12;
     g_MagicWaveRingWork->scale.vy = 0x1000;
     ScaleMatrix(&g_MagicWaveRingWork->mat, &g_MagicWaveRingWork->scale);
     CompMatrix(&g_MagicView, &g_MagicWaveRingWork->mat, &g_MagicWaveRingWork->mat);
@@ -55,7 +55,7 @@ void MagicUpdateWaveRing(void) {
 
 // Five rings at once, each higher and smaller than the last.
 void MagicSpawnWaveRings(void) {
-    Vahamut0WaveRingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0WaveRingEffect* slot = CURRENT_EFFECT;
     Vahamut0WaveRingEffect* child;
     s32 size;
     s32 i;

@@ -12,11 +12,11 @@ extern ModelRenderDesc g_MagicVahamut0GlobeDesc;
 extern MATRIX g_MagicVahamut0GlobeMat;
 
 void MagicVahamut0GlobeTick(void) {
-    Vahamut0GlobeSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0GlobeSlot* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
 
     if (frame < 45) {
-        s32 s = ((MagicEaseZero((frame << 12) / 45, -752) * 992) >> 12) + 16;
+        s32 s = ((MagicEaseCamera((frame << 12) / 45, -752) * 992) >> 12) + 16;
         g_MagicVahamut0GlobeMat.m[2][2] = s;
         g_MagicVahamut0GlobeMat.m[1][1] = s;
         g_MagicVahamut0GlobeMat.m[0][0] = s;

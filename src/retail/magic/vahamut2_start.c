@@ -5,13 +5,6 @@
 #define DRAGON_FILE_SKY 5
 #define DRAGON_FILE_BEAM 6
 
-typedef struct {
-    s16 pad0[6];
-    u_long* buffer;
-    s16 file;
-} LoadFileEvent;
-
-extern u8 g_BattleStageHideFlags;
 extern SVECTOR g_MagicPlaceAngle;
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s32 g_MagicTargetsHidden;
@@ -22,7 +15,6 @@ extern u_long g_MagicTextures[];
 extern s16 g_MagicPathA[];
 extern s16 g_MagicPathB[];
 
-void BattleWaitCdrom(void);
 void MagicSpawnShake(s32 amplitude, s32 delay, s32 frames, s32 mode);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicDrawGroundWave(void);

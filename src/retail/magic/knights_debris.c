@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define DEBRIS_TPAGE 0x12D
 
 typedef struct {
@@ -119,7 +118,7 @@ void MagicSpawnDebris(void) {
             debris = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
             debris->size = (rand() & 1) + 1;
             angle = rand() & 0x7FF;
-            radius = ((MagicEaseZero(rand() & 0xFFF, 0x1FF) * 0x800) >> 12) + 0x800;
+            radius = ((MagicEaseCamera(rand() & 0xFFF, 0x1FF) * 0x800) >> 12) + 0x800;
             radius = (radius * 0x1200) >> 12;
             debris->pos.vx = (rsin(angle) * radius) >> 12;
             debris->pos.vy = MagicGetGroundHeight(radius);

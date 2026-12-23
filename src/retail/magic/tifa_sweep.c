@@ -11,7 +11,7 @@
 
 void MagicDrawSweepTrail(void) {
     TifaDrawCtx* ctx = TIFA_CTX;
-    TifaTrailEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor].trail;
+    TifaTrailEffect* effect = &CURRENT_EFFECT->trail;
     MagicTrail* middle = &g_MagicTrails[effect->trail];
     MagicTrail* left = &g_MagicTrails[effect->trail + 1];
     MagicTrail* right = &g_MagicTrails[effect->trail + 2];
@@ -69,7 +69,7 @@ void MagicUpdateBeatRush(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor].hit;
+    effect = &CURRENT_EFFECT->hit;
     ctx = TIFA_CTX;
     if (effect->frame == 5 || effect->frame == 9 || effect->frame == 12) {
         added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitBurstA)];

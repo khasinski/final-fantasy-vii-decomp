@@ -15,7 +15,7 @@ extern Vahamut0ShaftEffect g_BattleEffectSlots[];
 // The great beam. It is first seen leaving the mouth and then, from outside, coming down on
 // the target, where a glow at its tip shrinks when it has arrived.
 void MagicDrawBeamShaft(void) {
-    Vahamut0ShaftEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0ShaftEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 length;
     s32 scale;
@@ -69,7 +69,7 @@ void MagicDrawBeamShaft(void) {
             g_BattlePrim = BattleModelAddPrims(&g_MagicTipModel, g_cDb->ot, 12, g_BattlePrim);
         } else {
             frame = slot->frame - 30;
-            scale = MagicEaseZero((frame << 12) / 40, 0x2FF);
+            scale = MagicEaseCamera((frame << 12) / 40, 0x2FF);
             RotMatrixYXZ(&g_MagicMouthRot, &g_MagicShaftWork->mat);
             g_MagicShaftWork->scale.vx = g_MagicShaftWork->scale.vy = g_MagicShaftWork->scale.vz = (scale * 32) >> 12;
             ScaleMatrix(&g_MagicShaftWork->mat, &g_MagicShaftWork->scale);

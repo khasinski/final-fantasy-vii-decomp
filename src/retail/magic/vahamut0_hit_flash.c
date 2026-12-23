@@ -11,7 +11,7 @@ extern Vahamut0HitFlashEffect g_BattleEffectSlots[];
 
 // The flash in the middle of the battlefield when the blast lands.
 void MagicDrawHitFlash(void) {
-    Vahamut0HitFlashEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0HitFlashEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
 
@@ -29,7 +29,7 @@ void MagicDrawHitFlash(void) {
     }
 
     t = (slot->frame << 12) / 15;
-    MagicSetBillboardAt(&g_MagicHitFlashPos, (s16)t, 0);
+    MagicSetSpriteMatrix(&g_MagicHitFlashPos, (s16)t, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicHitFlashModel, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {

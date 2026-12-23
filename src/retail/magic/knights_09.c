@@ -26,14 +26,12 @@ extern KnightTrailDesc g_MagicTrail9A;
 extern KnightTrailDesc g_MagicTrail9B;
 extern KnightOrbitWork* g_MagicKnight9Work;
 
-void MagicGetKnightPart(MATRIX* part, SVECTOR* pos);
-
 void MagicDrawShard(void) {
     KnightShard* shard = (KnightShard*)CURRENT_EFFECT;
     s32 t = (shard->frame << 12) / 30;
     s32 ease;
 
-    ease = MagicEaseZero(t, 0x1E0);
+    ease = MagicEaseCamera(t, 0x1E0);
     g_MagicFlyingShardWork->v.vx = shard->angle.r << 4;
     g_MagicFlyingShardWork->v.vy = shard->angle.g << 4;
     g_MagicFlyingShardWork->v.vz = shard->angle.b << 4;
@@ -41,7 +39,7 @@ void MagicDrawShard(void) {
     g_MagicFlyingShardWork->mat.t[0] = shard->pos.vx + ((shard->path.vx * ease) >> 12);
     g_MagicFlyingShardWork->mat.t[1] = shard->pos.vy + ((shard->path.vy * ease) >> 12);
     g_MagicFlyingShardWork->mat.t[2] = shard->pos.vz + ((shard->path.vz * ease) >> 12);
-    ease = MagicEaseZero(t, -0x1E0);
+    ease = MagicEaseCamera(t, -0x1E0);
     g_MagicFlyingShardWork->scale.vx = g_MagicFlyingShardWork->scale.vy = g_MagicFlyingShardWork->scale.vz =
         (shard->size * LERP(0x1000, 0, ease)) >> 12;
     ScaleMatrix(&g_MagicFlyingShardWork->mat, &g_MagicFlyingShardWork->scale);
@@ -101,9 +99,9 @@ void MagicDrawBurst(void) {
     s32 scale;
 
     if (frame < 5) {
-        scale = (burst->size * MagicEaseZero((frame << 12) / 5, 0x1FF)) >> 12;
+        scale = (burst->size * MagicEaseCamera((frame << 12) / 5, 0x1FF)) >> 12;
     } else if ((frame -= 5) < 5) {
-        scale = (burst->size * (0x1000 - MagicEaseZero((frame << 12) / 5, -0x1FF))) >> 12;
+        scale = (burst->size * (0x1000 - MagicEaseCamera((frame << 12) / 5, -0x1FF))) >> 12;
     } else {
         burst->startFrame = EFFECT_DONE;
         return;
@@ -181,10 +179,10 @@ s32 MagicUpdateKnight9(void) {
                 knight->rot.vz = 20000;
             }
             t = (frame << 12) / 40;
-            ease = MagicEaseZero(t, -0x3D0);
+            ease = MagicEaseCamera(t, -0x3D0);
             angle = LERP(0x300, 0x680, ease);
             radius = LERP(5000, 12000, ease);
-            ease = MagicEaseZero(t, -0x1FF);
+            ease = MagicEaseCamera(t, -0x1FF);
             knight->scale = LERP(8, 0x1000, ease);
             knight->fade = 0x1000 - ease;
         } else if ((frame -= 40) < 40) {
@@ -196,7 +194,7 @@ s32 MagicUpdateKnight9(void) {
             radius = 12000;
         } else if ((frame -= 40) < 15) {
             t = (frame << 12) / 15;
-            ease = MagicEaseZero(t, 0x2FF);
+            ease = MagicEaseCamera(t, 0x2FF);
             angle = 0x680;
             radius = LERP(12000, 20000, ease);
         } else {

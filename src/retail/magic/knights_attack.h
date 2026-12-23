@@ -5,7 +5,6 @@
 
 // The attacks of the single knights: each flies in, strikes and fades out again.
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define LERP(from, to, t) ((from) + ((((to) - (from)) * (t)) >> 12))
 
 typedef struct {

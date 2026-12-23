@@ -11,7 +11,7 @@ extern Vahamut0GleamEffect g_BattleEffectSlots[];
 
 // A turning gleam behind the face that flashes up after ten frames.
 void MagicDrawGleam(void) {
-    Vahamut0GleamEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0GleamEffect* slot = CURRENT_EFFECT;
     s32 frame;
 
     if (slot->frame == 0) {

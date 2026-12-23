@@ -203,14 +203,12 @@ extern ModelRenderDesc g_MagicColumnCoreModel;
 extern MATRIX g_MagicColumnMat;
 extern MATRIX g_MagicColumnCoreMat;
 extern Vahamut0ColumnWork* g_MagicColumnWork;
-extern s16 g_BattleEffectCount;
-extern void* g_BattlePrim;
 
 void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight);
-MATRIX* MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
+MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 zOffset);
 void* MagicAddSpriteTile(MagicTileDesc* desc, u_long* ot, SPRT* prim);
 POLY_G3* MagicProjectTriG3(void);
-s32 MagicEaseZero(s32 t, s32 weight);
+s32 MagicEaseCamera(s32 t, s32 weight);
 Vahamut0SubSlot* MagicSubEffectAlloc(void (*fn)(void*));
 void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POLY_FT4* prim);
 void MagicDrawPlanetA(void);

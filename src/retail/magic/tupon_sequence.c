@@ -1,12 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 
-typedef struct {
-    s16 pad0[6];
-    u_long* buffer;
-    s16 file;
-} LoadFileEvent;
-
 typedef union {
     EffectModelStartEvent start;
     LoadFileEvent load;

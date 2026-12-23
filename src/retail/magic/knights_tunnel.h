@@ -3,8 +3,6 @@
 
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 // A tunnel of textured rings that a knight attacks in.
 typedef struct {
     CVECTOR color;

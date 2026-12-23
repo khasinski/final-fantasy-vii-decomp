@@ -62,7 +62,7 @@ void MagicUpdateRay(Vahamut0Ray* ray) {
 
 // Starts ten rays per frame at first and two at the end. The budget is in 1/256 rays.
 void MagicSpawnRays(void) {
-    Vahamut0RaySpawnEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0RaySpawnEffect* slot = CURRENT_EFFECT;
     Vahamut0Ray* ray;
     s32 budget;
 

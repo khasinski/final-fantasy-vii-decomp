@@ -4,11 +4,11 @@
 void MagicDrawGroundWave(void) {
     MATRIX mat;
 
-    g_MagicWaveMat.m[0][0] = g_MagicWaveMat.m[2][2] = g_MagicWaveScale;
-    if (g_MagicWaveFlip) {
-        g_MagicWaveMat.t[2] = g_MagicWaveZ;
+    g_MagicWaveMat.m[0][0] = g_MagicWaveMat.m[2][2] = g_MagicPlace.m[0][0];
+    if (g_MagicPlaceAngle.vy) {
+        g_MagicWaveMat.t[2] = g_MagicPlace.t[2];
     } else {
-        g_MagicWaveMat.t[2] = -g_MagicWaveZ;
+        g_MagicWaveMat.t[2] = -g_MagicPlace.t[2];
     }
     CompMatrix(&g_MagicWaveBaseMat, &g_MagicWaveMat, &mat);
     MagicRenderStageToRect(&mat, &g_MagicWaveRect);

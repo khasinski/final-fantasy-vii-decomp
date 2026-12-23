@@ -10,7 +10,7 @@ typedef struct {
 extern Vahamut0SkyEffect g_BattleEffectSlots[];
 
 void MagicDrawSkyModel(void) {
-    Vahamut0SkyEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0SkyEffect* slot = CURRENT_EFFECT;
 
     MulMatrix0(&g_MagicView, &g_MagicSkyMat, g_MagicSkyWork);
     ScaleMatrixL(g_MagicSkyWork, &g_MagicSkyScale);

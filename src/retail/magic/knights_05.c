@@ -37,14 +37,14 @@ s32 MagicUpdateKnight5(void) {
                 knight->rot.vy = 0x800;
             }
             t = (frame << 12) / 15;
-            knight->scale = MagicEaseZero(t, -0x1FF);
+            knight->scale = MagicEaseCamera(t, -0x1FF);
             knight->fade = 0x1000 - t;
-            ease = MagicEaseZero(t, 0x1FF);
+            ease = MagicEaseCamera(t, 0x1FF);
             knight->pos.vx = 2000;
             knight->pos.vy = LERP(5000, 0, ease);
             knight->pos.vz = 8000;
         } else if ((frame -= 15) < 41) {
-            ease = MagicEaseZero((frame << 12) / 41, -0x1FF);
+            ease = MagicEaseCamera((frame << 12) / 41, -0x1FF);
             knight->pos.vx = LERP(2000, -1000, ease);
             knight->pos.vy = LERP(0, -2000, ease);
             knight->pos.vz = LERP(8000, 20000, ease);
@@ -55,7 +55,7 @@ s32 MagicUpdateKnight5(void) {
                 }
             } else {
                 t = frame - 26;
-                ease = MagicEaseZero((t << 12) / 15, -0x1FF);
+                ease = MagicEaseCamera((t << 12) / 15, -0x1FF);
                 knight->scale = LERP(0x1000, 0, ease);
                 knight->fade = ease;
             }

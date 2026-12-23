@@ -15,7 +15,7 @@ extern Vahamut0SparkEffect g_BattleEffectSlots[];
 
 // A turning ray around the mouth: a triangle drawn flat on the screen.
 void MagicUpdateSpark(void) {
-    Vahamut0SparkEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0SparkEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     POLY_G3* prim;
     s32 depth;
@@ -69,7 +69,7 @@ void MagicUpdateSpark(void) {
 
 // Starts one ray per frame, each turned away from the last. The budget is in 1/256 rays.
 void MagicSpawnVahamutSparks(void) {
-    Vahamut0SparkEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0SparkEffect* slot = CURRENT_EFFECT;
     Vahamut0SparkEffect* child;
     s32 budget;
     s32 angle;

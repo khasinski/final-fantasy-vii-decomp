@@ -121,7 +121,6 @@ typedef struct {
     *(u32*)&(prim)->r1 = *(u32*)&(prim)->r2 = outerColor
 
 extern Vahamut2Effect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 
 extern s32 g_MagicGroundModel[];

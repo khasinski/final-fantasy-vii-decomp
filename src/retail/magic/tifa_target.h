@@ -6,7 +6,6 @@
 // Meteodrive, Meteor Strike and Final Heaven move the target around. Models that stand on the same spot
 // (parts of one enemy) go with it.
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define MODEL_LIFTED (BATTLE_MODEL_NO_CURSOR | BATTLE_MODEL_NO_SHADOW)
 
 typedef struct {

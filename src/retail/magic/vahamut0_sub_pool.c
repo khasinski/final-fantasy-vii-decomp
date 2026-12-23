@@ -32,7 +32,7 @@ Vahamut0SubSlot* MagicSubEffectAlloc(void (*fn)(void*)) {
 }
 
 void MagicUpdateSubEffects(void) {
-    Vahamut0PoolEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0PoolEffect* slot = CURRENT_EFFECT;
     s32 active = 0;
     s32 i;
 

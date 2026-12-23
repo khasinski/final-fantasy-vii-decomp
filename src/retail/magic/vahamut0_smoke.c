@@ -19,7 +19,7 @@ typedef struct {
 } Vahamut0Smoke;
 
 void MagicUpdateSmoke(Vahamut0Smoke* smoke) {
-    MagicSetBillboardAt(&smoke->pos, smoke->scale, 0);
+    MagicSetSpriteMatrix(&smoke->pos, smoke->scale, 0);
     g_MagicSmokeSprite.frameIndex = smoke->frame;
     g_BattlePrim = MagicAddProjectedSprite(&g_MagicSmokeSprite, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -32,7 +32,7 @@ void MagicUpdateSmoke(Vahamut0Smoke* smoke) {
 
 // Smoke on the ground, on a circle that gets larger. The budget is in 1/256 puffs.
 void MagicSpawnSmoke(void) {
-    Vahamut0SmokeSpawnEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0SmokeSpawnEffect* slot = CURRENT_EFFECT;
     Vahamut0Smoke* smoke;
     s32 budget;
     s32 radius;

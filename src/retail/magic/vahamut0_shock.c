@@ -11,7 +11,7 @@ extern Vahamut0ShockEffect g_BattleEffectSlots[];
 
 // The shell of the explosion: grows for a second and fades from the sixth frame.
 void MagicDrawShock(void) {
-    Vahamut0ShockEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0ShockEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 scale;
 
@@ -48,7 +48,7 @@ void MagicDrawShock(void) {
 
 // The larger shell behind it, added to the picture instead of drawn over it.
 void MagicDrawShockGlow(void) {
-    Vahamut0ShockEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0ShockEffect* slot = CURRENT_EFFECT;
     s32 scale = (((slot->frame << 12) / 40) * 0x2000) >> 12;
 
     g_MagicShockGlowWork->scale.vx = g_MagicShockGlowWork->scale.vy = g_MagicShockGlowWork->scale.vz = scale;

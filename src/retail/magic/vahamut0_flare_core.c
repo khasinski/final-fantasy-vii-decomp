@@ -10,7 +10,7 @@ typedef struct {
 extern Vahamut0FlareEffect g_BattleEffectSlots[];
 
 void MagicDrawFlareCore(void) {
-    Vahamut0FlareEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0FlareEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 scale;
 
@@ -26,8 +26,8 @@ void MagicDrawFlareCore(void) {
         }
     }
 
-    scale = (MagicEaseZero((slot->frame << 12) / 45, 0) * 5) >> 3;
-    MagicSetBillboardAt(&g_MagicFlarePos, (s16)scale, 0);
+    scale = (MagicEaseCamera((slot->frame << 12) / 45, 0) * 5) >> 3;
+    MagicSetSpriteMatrix(&g_MagicFlarePos, (s16)scale, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

@@ -61,20 +61,20 @@ void MagicUpdateKnight2(void) {
                 knight->rot.vz = 0x800;
             }
             if (frame < 40) {
-                ease = MagicEaseZero((frame << 12) / 40, -0x3D0);
+                ease = MagicEaseCamera((frame << 12) / 40, -0x3D0);
                 knight->fade = 0x1000 - ease;
             } else {
                 knight->fade = 0;
             }
             t = (frame << 12) / 56;
-            knight->scale = LERP(0x100, 0x1000, MagicEaseZero(t, -0x3D0));
-            ease = MagicEaseZero(t, -0x3D0);
+            knight->scale = LERP(0x100, 0x1000, MagicEaseCamera(t, -0x3D0));
+            ease = MagicEaseCamera(t, -0x3D0);
             effect->pos.vy = LERP(5000, -7000, ease);
         } else if ((frame -= 56) < 16) {
             t = (frame << 12) / 16;
-            knight->fade = MagicEaseZero(t, 0x1FF);
-            knight->scale = LERP(0x1000, 0, MagicEaseZero(t, 0x1FF));
-            effect->pos.vy = LERP(-7000, -15000, MagicEaseZero(t, 0x1FF));
+            knight->fade = MagicEaseCamera(t, 0x1FF);
+            knight->scale = LERP(0x1000, 0, MagicEaseCamera(t, 0x1FF));
+            effect->pos.vy = LERP(-7000, -15000, MagicEaseCamera(t, 0x1FF));
         } else {
             effect->startFrame = EFFECT_DONE;
             return;

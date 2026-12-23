@@ -15,7 +15,7 @@ extern Vahamut0StarEffect g_BattleEffectSlots[];
 // Scrolls the starry sky with the direction of the camera: six tiles of stars that repeat
 // every 256 pixels and three nebulae that come back after 768.
 void MagicDrawStars(void) {
-    Vahamut0StarEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0StarEffect* slot = CURRENT_EFFECT;
     s32 scrollX;
     s32 scrollY;
     s32 x;

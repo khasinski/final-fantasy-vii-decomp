@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define TRAIL_STEPS 8
 
 typedef struct {
@@ -31,8 +30,6 @@ typedef struct {
 extern KnightTrailEffect g_BattleEffectSlots[];
 extern KnightTrailWork* g_MagicTrailWork;
 extern MATRIX g_MagicIdentity;
-
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 
 static inline s32 MagicLerp(s32 from, s32 to, s32 t) { return from + (((to - from) * t) >> 12); }
 

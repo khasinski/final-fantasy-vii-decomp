@@ -19,12 +19,6 @@ typedef struct {
     s16 pad14[6];
 } Vahamut0SequenceEffect;
 
-typedef struct {
-    s16 pad00[6];
-    void* buffer;
-    s16 file;
-} LoadFileEvent;
-
 extern Vahamut0SequenceEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicPlace;
 extern SVECTOR g_MagicPlaceAngle;
@@ -34,9 +28,7 @@ extern Vahamut0TurnWork* g_MagicTurnWork;
 extern s32 g_MagicTargets;
 extern u8 g_MagicSavedFlags[ACTORS];
 extern s16 g_MagicCameraPath[];
-extern u8 g_BattleStageHideFlags;
 
-void BattleWaitCdrom(void);
 void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicClearSubEffects(void);
@@ -70,23 +62,23 @@ void MagicTurnSpace(s32 frame) {
     s32 t;
 
     if (frame < 45) {
-        t = MagicEaseZero((frame << 12) / 45, -0x1FF);
+        t = MagicEaseCamera((frame << 12) / 45, -0x1FF);
         g_MagicTurnWork->angles.vx = 0;
         g_MagicTurnWork->angles.vy = (t * 0x400) >> 12;
         g_MagicTurnWork->angles.vz = 0;
     } else if ((frame -= 45) < 45) {
-        t = MagicEaseZero((frame << 12) / 45, 0x2FF);
+        t = MagicEaseCamera((frame << 12) / 45, 0x2FF);
         g_MagicTurnWork->angles.vx = 0;
         g_MagicTurnWork->angles.vy = ((t * 0x400) >> 12) + 0x400;
         g_MagicTurnWork->angles.vz = (t * 0x200) >> 12;
     } else if ((frame -= 45) < 45) {
-        t = MagicEaseZero((frame << 12) / 45, -0x3FF);
+        t = MagicEaseCamera((frame << 12) / 45, -0x3FF);
         g_MagicTurnWork->angles.vx = (t * 0x600) >> 12;
         g_MagicTurnWork->angles.vy = ((t * 0x400) >> 12) + 0x800;
         g_MagicTurnWork->angles.vz = (-(t * 0x300) >> 12) + 0x200;
     } else {
         frame -= 45;
-        t = MagicEaseZero((frame << 12) / 45, 0x2FF);
+        t = MagicEaseCamera((frame << 12) / 45, 0x2FF);
         g_MagicTurnWork->angles.vx = (-(t * 0x600) >> 12) + 0x600;
         g_MagicTurnWork->angles.vy = ((t * 0x400) >> 12) + 0xC00;
         g_MagicTurnWork->angles.vz = ((t * 0x100) >> 12) - 0x100;
@@ -100,7 +92,7 @@ void MagicTurnSpace(s32 frame) {
 
 // The whole summon, one act after another. Each file is asked for while the act before runs.
 void MagicUpdateSequence(void) {
-    Vahamut0SequenceEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0SequenceEffect* slot = CURRENT_EFFECT;
     Vahamut0SequenceEffect* child;
     LoadFileEvent* event;
     s32 frame;
@@ -285,7 +277,7 @@ void MagicUpdateSequence(void) {
 
 // Bahamut flies away in a curve, waits above the clouds for the shot and is seen once more.
 void MagicMoveSummon(void) {
-    Vahamut0SequenceEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0SequenceEffect* slot = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[SUMMON];
     EffectModelStartEvent* event;
     s32 frame;
@@ -326,13 +318,13 @@ void MagicMoveSummon(void) {
                 g_BattleModels[SUMMON].scale = 0x200;
             }
             if (frame < 15) {
-                MagicEaseZero((frame << 12) / 15, -0x1FF);
+                MagicEaseCamera((frame << 12) / 15, -0x1FF);
             } else if ((frame -= 15) < 20) {
                 t = (frame << 12) / 20;
                 g_BattleModels[SUMMON].rootRot.vy = g_MagicPlaceAngle.vy + (-(t * 0x800) >> 12);
             } else {
                 frame -= 20;
-                MagicEaseZero((frame << 12) / 20, 0x1FF);
+                MagicEaseCamera((frame << 12) / 20, 0x1FF);
                 g_BattleModels[SUMMON].rootRot.vy = g_MagicPlaceAngle.vy - 0x800;
             }
             g_MagicSummonWork->angles.vx = g_MagicSummonWork->angles.vz = 0;
@@ -342,7 +334,7 @@ void MagicMoveSummon(void) {
             g_MagicSummonWork->angles.vy = SUMMON_STEP_Y;
             g_MagicSummonWork->angles.vz = SUMMON_STEP_Z;
             ApplyMatrixSV(&g_MagicSummonWork->mat, &g_MagicSummonWork->angles, &g_MagicSummonWork->angles);
-            t = 0x1000 - MagicEaseZero((flight << 12) / 55, 0x2C0);
+            t = 0x1000 - MagicEaseCamera((flight << 12) / 55, 0x2C0);
             g_MagicSummonPos.vx += (g_MagicSummonWork->angles.vx * t) >> 12;
             g_MagicSummonPos.vy += (g_MagicSummonWork->angles.vy * t) >> 12;
             g_MagicSummonPos.vz += (g_MagicSummonWork->angles.vz * t) >> 12;

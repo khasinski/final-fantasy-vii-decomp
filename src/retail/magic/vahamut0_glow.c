@@ -13,7 +13,7 @@ extern Vahamut0GlowEffect g_BattleEffectSlots[];
 
 // The ball of light in the mouth: grows slowly, swells before the shot and collapses.
 void MagicDrawMouthGlow(void) {
-    Vahamut0GlowEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0GlowEffect* slot = CURRENT_EFFECT;
     VECTOR dir;
     s32 flag;
     s32 frame = slot->frame;
@@ -21,18 +21,18 @@ void MagicDrawMouthGlow(void) {
     s32 back;
 
     if (frame < 75) {
-        scale = (MagicEaseZero((frame << 12) / 75, 0) * 0x400) >> 12;
+        scale = (MagicEaseCamera((frame << 12) / 75, 0) * 0x400) >> 12;
 
     } else {
         frame -= 75;
         if (frame < 8) {
-            back = MagicEaseZero((frame << 12) / 8, 0x4FF);
+            back = MagicEaseCamera((frame << 12) / 8, 0x4FF);
             scale = ((back * 0x1C00) >> 12) + 0x400;
 
         } else {
             frame -= 8;
             if (frame < 2) {
-                back = MagicEaseZero((frame << 12) / 2, 0x1FF);
+                back = MagicEaseCamera((frame << 12) / 2, 0x1FF);
                 scale = (-(back * 0x1A00) >> 12) + 0x2000;
 
             } else {

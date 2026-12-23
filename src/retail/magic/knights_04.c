@@ -41,7 +41,7 @@ s32 MagicUpdateKnight4(void) {
                 knight->rot.vy = -1000;
                 knight->rot.vz = 10000;
             }
-            ease = MagicEaseZero((frame << 12) / 24, -0x3D0);
+            ease = MagicEaseCamera((frame << 12) / 24, -0x3D0);
             g_MagicKnight4Radius = 3000;
             g_MagicKnight4Angle = LERP(0, -0x800, ease);
             knight->scale = ease;
@@ -60,11 +60,11 @@ s32 MagicUpdateKnight4(void) {
                 knight->rot.vy = -1000 - knight->pos.vy;
                 knight->rot.vz = 10000 - knight->pos.vz;
             }
-            ease = MagicEaseZero((frame << 12) / 54, -0x3D0);
+            ease = MagicEaseCamera((frame << 12) / 54, -0x3D0);
             g_MagicKnight4Angle = -0x800;
             g_MagicKnight4Radius = LERP(3000, -12000, ease);
             if (frame > 24) {
-                ease = MagicEaseZero(((frame - 24) << 12) / 30, -0x1FF); // never used
+                ease = MagicEaseCamera(((frame - 24) << 12) / 30, -0x1FF); // never used
             }
         } else {
             effect->startFrame = EFFECT_DONE;
