@@ -20,22 +20,27 @@ typedef struct {
 extern TifaRiseSparkEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicRiseSpark;
 
+// A puff that shoots up from the ground, slows down and fades out.
 void MagicDrawRiseSpark(void) {
     TifaRiseSparkEffect* effect = CURRENT_EFFECT;
-    s32 frame = effect->frame;
+    CVECTOR* color;
+    s32 shade;
 
-    if (frame < effect->delay) {
+    if (effect->frame < effect->delay) {
         if (!g_BattlePaused) {
-            effect->frame = frame + 1;
+            effect->frame++;
         }
         return;
     }
-    if (frame >= 2) {
-        frame = -0x80 - ((frame - 2) << 4);
+    if (effect->frame >= 2) {
+        shade = -0x80 - ((effect->frame - 2) << 4);
     } else {
-        frame = 0x80;
+        shade = 0x80;
     }
-    g_MagicRiseSpark.color.r = g_MagicRiseSpark.color.g = g_MagicRiseSpark.color.b = frame;
+    color = &g_MagicRiseSpark.color;
+    color->b = shade;
+    color->g = shade;
+    color->r = shade;
     BattleSetBillboardMatrix(&effect->pos, effect->spriteScale, -(effect->spriteScale >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRiseSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->endFrame) {
