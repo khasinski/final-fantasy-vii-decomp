@@ -327,7 +327,7 @@ inline void JetObjectCreateUnscheduled(s16 x, s16 y, s16 z, s16 type, s16 modelI
 // Step every live object through its behaviour, then queue its model.
 void JetObjectsUpdate(JetBuffer* db) {
     VECTOR next;
-    VECTOR unused[2];
+    VECTOR unused[2]; // Only the size of the stack frame shows them.
     VECTOR pos;
     SVECTOR rot;
     JetObject* obj;

@@ -95,7 +95,7 @@ void* JetDrawModelTris(JetModelDrawArgs* args);
 void JetProject3Points(SVECTOR* points, u_long* screen);
 void JetProjectBox(SVECTOR* points, u_long* screen);
 void* JetDrawModelTrisUI(JetModelDrawArgs* args);
-POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* unused);
+POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* sameTriangle);
 POLY_FT4* JetDrawTrackQuad(SVECTOR* left, POLY_FT4* prim, OT_TYPE* ot, SVECTOR* right);
 
 static void JetDrawEnergyGauge(void);
@@ -118,7 +118,7 @@ static void JetTrackPathLoad(s32 pathIndex, s32 unused);
 static void JetInputUpdate(void);
 static void JetDrawListsInit(void);
 static void JetTrackListsAdvance(s32 speed);
-static void JetTrackListsClean(s32 unusedArg);
+static void JetTrackListsClean(s32 speed);
 static void JetTriangleListAppend(u16 triangleId);
 static void JetTriangleListRemove(u16 triangleId);
 static void JetTrackListAppend(u16 trackId);
@@ -166,6 +166,7 @@ static VECTOR g_JetDebugOffset = {0, 0, 0, 0};
 static s32 g_JetUnusedPair[2] = {0, 0};
 
 u16 MINI_Jet(void) {
+    // Unused locals account for the original stack frame. Their types do not survive in the code.
     s32 unused[2];
     JetBuffer* next;
     JetBuffer* current;
@@ -239,7 +240,7 @@ u16 MINI_Jet(void) {
 }
 
 // Draw one object's model, project its bounding box and flag a cursor hit.
-void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object) {
+void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object) {
     JetModelDrawArgs args;
     s16 xs[6];
     s16 ys[6];
@@ -309,9 +310,11 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
     }
 }
 
-void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object) {
+void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object) {
     JetModelDrawArgs args;
-    MATRIX unused;
+    // Not used, but the frame has the room of these two locals of JetDrawObjectAndCheckHit.
+    s16 xs[6];
+    s16 ys[6];
     u_long screen[12];
     MATRIX* m;
 
@@ -354,8 +357,9 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
     g_JetBeam1Vertex2X = screen[2];
 }
 
-// Load a node's matrix into the GTE and draw its model's triangles.
-static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused1, s32 unused2) {
+// Load a node's matrix into the GTE and draw its model's triangles. It has the parameters of
+// JetDrawObjectAndCheckHit but does not use the last two.
+static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused, JetObject* object) {
     JetModelDrawArgs args;
     MATRIX* m;
 
@@ -554,7 +558,7 @@ static void JetDrawEnergyGauge(void) {
 
 // Spin and draw the score model, alternating it with the title every so often.
 static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ) {
-    s32 unused;
+    JetObject* object; // Never set: the model has no object, and JetDrawNodeUI does not use it.
 
     if (modelId == 0 || modelId == JET_MODEL_UFO) {
         return;
@@ -565,7 +569,7 @@ static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rot
     g_JetPopupRot.vz += rotationZ;
     if (g_JetScorePopupAlternate == 1) {
         RotMatrix(&g_JetPopupRot, &g_JetPopupNode[0]->m);
-        JetDrawNodeUI(db, g_JetPopupNode[0], 0, 0, unused);
+        JetDrawNodeUI(db, g_JetPopupNode[0], 0, 0, object);
         JetDrawNumber(g_JetPopupPoints, 220, 160, 0, 0x18);
     }
     g_JetPopupTimer--;
@@ -729,9 +733,9 @@ static void JetInitialize(void) {
 }
 
 static void JetLoadAssets(void) {
-    RECT unused;
+    RECT viewport; // Set and never read.
 
-    unused = g_JetUnusedViewport;
+    viewport = g_JetUnusedViewport;
 
     SystemLoadFileBySector(g_JetAssetFiles[0].loc, g_JetAssetFiles[0].len, (u_long*)g_JetTexAdr, NULL);
     while (SystemCdromReadChain())
@@ -941,6 +945,7 @@ static void JetCameraUpdate(void) {
     CompMatrix(&g_JetCameraRollMatrix, &g_JetCameraRot, &g_JetCameraRot);
 }
 
+// The callers pass 0 or 3 for the unused parameter.
 static void JetTrackPathLoad(s32 pathIndex, s32 unused) {
     s32 offset;
     u8* base;
@@ -1199,7 +1204,8 @@ static void JetTrackListsAdvance(s32 speed) {
     }
 }
 
-static void JetTrackListsClean(s32 unusedArg) {
+// The speed is not used: JetTrackListsAdvance has counted the segments.
+static void JetTrackListsClean(s32 speed) {
     u32 i;
     u32 id;
 

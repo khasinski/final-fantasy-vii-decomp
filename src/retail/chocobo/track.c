@@ -10,7 +10,7 @@ void ChocoboDrawBackdrop(void) {
     ChocoboBackdropTri* tri;
     POLY_G3* p;
     s32 flag;
-    VECTOR unused; // Only its place in the stack frame is left.
+    s32 depth[3]; // Not used: the locals begin like those of ChocoboDrawCourseTri.
     s32 area;
     s32 i;
     s32 n;
@@ -60,12 +60,6 @@ void ChocoboDrawTrackSegments(void) {
         ChocoboDrawTrackSegmentRange(start, end);
     }
 }
-
-// Consecutive depth FIFO stores use a single base address, as in gte_stsxy3_g3.
-#define gte_stsz3c(dst) __asm__ volatile("swc2 $17,0(%0); swc2 $18,4(%0); swc2 $19,8(%0)" :: "r"(dst) : "memory")
-#define gte_stsz4c(dst)                                                                                                \
-    __asm__ volatile("swc2 $16,0(%0); swc2 $17,4(%0); swc2 $18,8(%0); swc2 $19,12(%0)" :: "r"(dst) : "memory")
-#define gte_nop() __asm__ volatile("nop")
 
 enum ChocoboCourseCommand { COURSE_TRIANGLE = 0, COURSE_QUAD = 1, COURSE_SPRITE = 33 };
 #define COURSE_END 0xFFFFFFFF
