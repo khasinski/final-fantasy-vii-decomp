@@ -1,0 +1,80 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "tifa.h"
+
+// One segment of a trail with a bright middle line between two edges. It takes on the far colour towards its end.
+void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
+    POLY_G4* prim;
+    s32 edge;
+    s32 prevEdge;
+    s32 middle;
+    s32 prevMiddle;
+    s32 depth;
+    s32 fade = 0x1000 / count * step;
+
+    SetFarColor(ctx->u.trail[0].far.r, ctx->u.trail[0].far.g, ctx->u.trail[0].far.b);
+    DpqColor((CVECTOR*)&ctx->u.trail[0].color, fade, (CVECTOR*)&ctx->u.trail[0].cur);
+    edge = ctx->u.trail[0].cur;
+    prevEdge = ctx->u.trail[0].prev;
+    SetFarColor(ctx->u.trail[1].far.r, ctx->u.trail[1].far.g, ctx->u.trail[1].far.b);
+    DpqColor((CVECTOR*)&ctx->u.trail[1].color, fade, (CVECTOR*)&ctx->u.trail[1].cur);
+    middle = ctx->u.trail[1].cur;
+    prevMiddle = ctx->u.trail[1].prev;
+
+    prim = g_MagicPrimBuffer;
+    depth = (ctx->otz + ctx->prevOtz) >> 3;
+    *(s32*)&prim->x0 = ctx->sxy0;
+    *(s32*)&prim->x1 = ctx->sxy2;
+    *(s32*)&prim->x2 = ctx->prevSxy0;
+    *(s32*)&prim->x3 = ctx->prevSxy2;
+    *(s32*)&prim->r0 = edge;
+    *(s32*)&prim->r1 = middle;
+    *(s32*)&prim->r2 = prevEdge;
+    *(s32*)&prim->r3 = prevMiddle;
+    setlen(prim, 8);
+    setcode(prim, 0x3A);
+    addPrim(&g_cDb->ot[depth], prim);
+    prim++;
+    *(s32*)&prim->x0 = ctx->sxy2;
+    *(s32*)&prim->x1 = ctx->sxy1;
+    *(s32*)&prim->x2 = ctx->prevSxy2;
+    *(s32*)&prim->x3 = ctx->prevSxy1;
+    *(s32*)&prim->r0 = middle;
+    *(s32*)&prim->r1 = edge;
+    *(s32*)&prim->r2 = prevMiddle;
+    *(s32*)&prim->r3 = prevEdge;
+    setlen(prim, 8);
+    setcode(prim, 0x3A);
+    addPrim(&g_cDb->ot[depth], prim);
+    prim++;
+    g_MagicPrimBuffer = prim;
+}
+
+// The same for a trail of a single colour between its two edges.
+void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
+    POLY_G4* prim;
+    s32 color;
+    s32 prevColor;
+    s32 depth;
+    s32 fade = 0x1000 / count * step;
+
+    SetFarColor(ctx->u.trail[0].far.r, ctx->u.trail[0].far.g, ctx->u.trail[0].far.b);
+    DpqColor((CVECTOR*)&ctx->u.trail[0].color, fade, (CVECTOR*)&ctx->u.trail[0].cur);
+    color = ctx->u.trail[0].cur;
+    prevColor = ctx->u.trail[0].prev;
+
+    prim = g_MagicPrimBuffer;
+    depth = (ctx->otz + ctx->prevOtz) >> 3;
+    *(s32*)&prim->x0 = ctx->sxy0;
+    *(s32*)&prim->x1 = ctx->sxy1;
+    *(s32*)&prim->x2 = ctx->prevSxy0;
+    *(s32*)&prim->x3 = ctx->prevSxy1;
+    *(s32*)&prim->r0 = color;
+    *(s32*)&prim->r1 = color;
+    *(s32*)&prim->r2 = prevColor;
+    *(s32*)&prim->r3 = prevColor;
+    setlen(prim, 8);
+    setcode(prim, 0x3A);
+    addPrim(&g_cDb->ot[depth], prim);
+    prim++;
+    g_MagicPrimBuffer = prim;
+}
