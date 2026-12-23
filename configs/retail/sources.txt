@@ -206,7 +206,6 @@ src/retail/snobo/pad.c
 src/retail/snobo/play_sfx_ch.c
 src/retail/snobo/player_shadow.c
 src/retail/snobo/pose.c
-src/retail/snobo/prop_blink_out.c
 src/retail/snobo/prop_bounce.c
 src/retail/snobo/prop_fade.c
 src/retail/snobo/prop_fall_wait.c
@@ -477,3 +476,18 @@ src/retail/snobo2/draw_tile.c
 src/retail/snobo2/subdivide_row.c
 src/retail/snobo2/draw_tile_models.c
 src/retail/snobo2/track.c
+src/retail/snobo/turn.c
+src/retail/snobo/tumble.c
+src/retail/snobo/physics.c
+src/retail/snobo/blend_pose.c
+src/retail/snobo/timer.c
+src/retail/snobo/rider.c
+src/retail/snobo/stand.c
+src/retail/snobo2/turn.c
+src/retail/snobo2/tumble.c
+src/retail/snobo2/physics.c
+src/retail/snobo2/blend_pose.c
+src/retail/snobo2/timer.c
+src/retail/snobo2/rider.c
+src/retail/snobo2/stand.c
+src/retail/snobo/hud.c

@@ -12,7 +12,7 @@ typedef union {
 } SnowScriptState;
 
 #define SNOW_RIDER_STOPPED 1
-#define SNOW_RIDER_STARTED 0x8000
+#define SNOW_STATE_ENTERED 0x8000 // set in the state once its first frame has run
 
 typedef struct {
     /* 0x00 */ s32 flags; // SNOW_RIDER_*
@@ -41,6 +41,10 @@ typedef struct {
     /* 0x74 */ s16 pad74;
     /* 0x76 */ s16 heading;
     /* 0x78 */ s16 pad78;
+    /* 0x7A */ s16 pad7A[9];
+    /* 0x8C */ s16 fall[3];
+    /* 0x92 */ s16 pad92[3];
+    /* 0x98 */ MATRIX matrix;
 } SnowRider;
 
 typedef struct {

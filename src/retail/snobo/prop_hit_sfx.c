@@ -1,25 +1,23 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "props.h"
 
-#include <common.h>
-
-typedef struct {
-    /* 0x00 */ u8 pad00;
-    /* 0x01 */ u8 hitFlags;
-    /* 0x02 */ u8 pad02[0x12];
-    /* 0x14 */ s16 timer;
-    /* 0x16 */ u8 pad16[0x22];
-    /* 0x38 */ void (*update)(void*);
-} SnowProp;
-
-void SnowPlaySfx(s32 ch, s32 sfx, s32 vol);
-void SnowPropHitState(void* prop);
+void SnowPlaySfx(s32 channel, s32 sound, s32 volume);
+void SnowPropHitState(SnowProp* prop);
 
 void SnowPropHitSfx(SnowProp* prop) {
     if (prop->hitFlags != 0) {
         if (prop->hitFlags & 2) {
-            prop->timer = 0;
+            prop->init.hitRadius = 0;
             SnowPlaySfx(2, 0x10C, 0);
         }
-        prop->update = SnowPropHitState;
+        prop->init.update = SnowPropHitState;
+    }
+}
+
+// Every kind of prop has its own copy of the routine that blinks and
+// removes it after a hit.
+void SnowPropHitState(SnowProp* prop) {
+    if (prop->timer++ > 60 && prop->fade++ > 30) {
+        prop->active = 0;
     }
 }
