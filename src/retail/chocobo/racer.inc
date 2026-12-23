@@ -25,7 +25,7 @@ void ChocoboApplyItemEffect(s32 id, s32 effect) {
         c->accelDelay = 0;
         break;
     case 6:
-        c->effectTimer = 100;
+        c->intelligence = 100;
         c->speedMode = 0;
         c->movementMode = 3;
         break;
@@ -107,17 +107,17 @@ void ChocoboSelectRacer(s32 id) {
         *c = g_ChocoboRacers[id];
         c->laneWeight = 0x7F;
         w = 0x81;
-        c->x = (g_ChocoboSegments[c->segment].p0.vx * c->laneWeight + g_ChocoboSegments[c->segment].p1.vx * w) / 256;
-        c->y = (g_ChocoboSegments[c->segment].p0.vy * c->laneWeight + g_ChocoboSegments[c->segment].p1.vy * w) / 256;
-        c->z = (g_ChocoboSegments[c->segment].p0.vz * c->laneWeight + g_ChocoboSegments[c->segment].p1.vz * w) / 256;
-        c->nextX = (g_ChocoboSegments[c->nextSegment].p0.vx * c->laneWeight + g_ChocoboSegments[c->nextSegment].p1.vx * w) / 256;
-        c->nextY = (g_ChocoboSegments[c->nextSegment].p0.vy * c->laneWeight + g_ChocoboSegments[c->nextSegment].p1.vy * w) / 256;
-        c->nextZ = (g_ChocoboSegments[c->nextSegment].p0.vz * c->laneWeight + g_ChocoboSegments[c->nextSegment].p1.vz * w) / 256;
-        dir.vx = c->nextX - c->x;
+        c->pos.vx = (g_ChocoboSegments[c->segment].p0.vx * c->laneWeight + g_ChocoboSegments[c->segment].p1.vx * w) / 256;
+        c->pos.vy = (g_ChocoboSegments[c->segment].p0.vy * c->laneWeight + g_ChocoboSegments[c->segment].p1.vy * w) / 256;
+        c->pos.vz = (g_ChocoboSegments[c->segment].p0.vz * c->laneWeight + g_ChocoboSegments[c->segment].p1.vz * w) / 256;
+        c->next.vx = (g_ChocoboSegments[c->nextSegment].p0.vx * c->laneWeight + g_ChocoboSegments[c->nextSegment].p1.vx * w) / 256;
+        c->next.vy = (g_ChocoboSegments[c->nextSegment].p0.vy * c->laneWeight + g_ChocoboSegments[c->nextSegment].p1.vy * w) / 256;
+        c->next.vz = (g_ChocoboSegments[c->nextSegment].p0.vz * c->laneWeight + g_ChocoboSegments[c->nextSegment].p1.vz * w) / 256;
+        dir.vx = c->next.vx - c->pos.vx;
         dir.vy = 0;
-        dir.vz = c->nextZ - c->z;
+        dir.vz = c->next.vz - c->pos.vz;
         VectorNormal(&dir, &dir);
-        c->heading = ChocoboCalcAngle(dir.vx, dir.vz);
+        c->rot.vy = ChocoboCalcAngle(dir.vx, dir.vz);
     }
 }
 
@@ -136,15 +136,15 @@ void ChocoboSelectRacerAtSegment(s32 chocoboId, s32 speed, s32 seg) {
     c->segment = seg;
     c->speed = speed;
     c->nextSegment = next;
-    c->x = (g_ChocoboSegments[seg].p0.vx * c->laneWeight + g_ChocoboSegments[seg].p1.vx * w) / 256;
-    c->y = (g_ChocoboSegments[seg].p0.vy * c->laneWeight + g_ChocoboSegments[seg].p1.vy * w) / 256;
-    c->z = (g_ChocoboSegments[seg].p0.vz * c->laneWeight + g_ChocoboSegments[seg].p1.vz * w) / 256;
-    c->nextX = (g_ChocoboSegments[next].p0.vx * c->laneWeight + g_ChocoboSegments[next].p1.vx * w) / 256;
-    c->nextY = (g_ChocoboSegments[next].p0.vy * c->laneWeight + g_ChocoboSegments[next].p1.vy * w) / 256;
-    c->nextZ = (g_ChocoboSegments[next].p0.vz * c->laneWeight + g_ChocoboSegments[next].p1.vz * w) / 256;
-    dir.vx = c->nextX - c->x;
+    c->pos.vx = (g_ChocoboSegments[seg].p0.vx * c->laneWeight + g_ChocoboSegments[seg].p1.vx * w) / 256;
+    c->pos.vy = (g_ChocoboSegments[seg].p0.vy * c->laneWeight + g_ChocoboSegments[seg].p1.vy * w) / 256;
+    c->pos.vz = (g_ChocoboSegments[seg].p0.vz * c->laneWeight + g_ChocoboSegments[seg].p1.vz * w) / 256;
+    c->next.vx = (g_ChocoboSegments[next].p0.vx * c->laneWeight + g_ChocoboSegments[next].p1.vx * w) / 256;
+    c->next.vy = (g_ChocoboSegments[next].p0.vy * c->laneWeight + g_ChocoboSegments[next].p1.vy * w) / 256;
+    c->next.vz = (g_ChocoboSegments[next].p0.vz * c->laneWeight + g_ChocoboSegments[next].p1.vz * w) / 256;
+    dir.vx = c->next.vx - c->pos.vx;
     dir.vy = 0;
-    dir.vz = c->nextZ - c->z;
+    dir.vz = c->next.vz - c->pos.vz;
     VectorNormal(&dir, &dir);
-    c->heading = ChocoboCalcAngle(dir.vx, dir.vz);
+    c->rot.vy = ChocoboCalcAngle(dir.vx, dir.vz);
 }

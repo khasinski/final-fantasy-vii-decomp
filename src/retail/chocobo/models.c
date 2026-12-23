@@ -1,5 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2
 
-#ifndef RETAIL_JP
+#if defined(RETAIL_USA) || defined(RETAIL_PAL)
 #include "models.inc"
 #endif

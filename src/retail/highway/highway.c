@@ -103,7 +103,6 @@ void MINI_Highway(void) {
     s32 unused[6];
     HighwayBuffer* next;
     s32 i;
-    u8* kawaiBuffer;
 
     g_HighwayActive = 1;
     g_HighwayScore = 0;
@@ -146,8 +145,7 @@ void MINI_Highway(void) {
         DrawOTag(&g_HighwayBufferPtr->ot[LEN(g_HighwayBufferPtr->ot) - 1]);
         DrawOTag(&g_HighwayBufferPtr->hudOt[LEN(g_HighwayBufferPtr->hudOt) - 1]);
         next = g_HighwayBuffers;
-        kawaiBuffer = &g_KawaiBufferIndex;
-        *kawaiBuffer ^= 1;
+        g_KawaiBufferIndex[0] ^= 1;
         if (g_HighwayBufferPtr == next) {
             next++;
         }

@@ -14,46 +14,50 @@ typedef struct {
     /* 0x04 */ s16 speed;
     /* 0x06 */ s16 movementMode;
     /* 0x08 */ u8 reserved8[0x8];
-    /* 0x10 */ s16 x;
-    /* 0x12 */ s16 y;
-    /* 0x14 */ s16 z;
-    /* 0x16 */ u8 reserved16[0x12];
-    /* 0x28 */ s16 nextX;
-    /* 0x2A */ s16 nextY;
-    /* 0x2C */ s16 nextZ;
-    /* 0x2E */ u8 reserved2E[0xC];
-    /* 0x3A */ s16 heading;
-    /* 0x3C */ u8 reserved3C[0xC];
+    /* 0x10 */ SVECTOR pos;
+    /* 0x18 */ u8 reserved18[0x10];
+    /* 0x28 */ SVECTOR next;
+    /* 0x30 */ SVECTOR targetRot;
+    /* 0x38 */ SVECTOR rot;
+    /* 0x40 */ SVECTOR prevPos;
     /* 0x48 */ s16 startDelay;
     /* 0x4A */ u8 reserved4A[0x2];
     /* 0x4C */ s16 effectMode;
-    /* 0x4E */ u8 reserved4E[0x4];
+    /* 0x4E */ s16 reserved4E;
+    /* 0x50 */ u8 reserved50[0x2];
     /* 0x52 */ s16 speedMode;
-    /* 0x54 */ u8 reserved54[0xC];
+    /* 0x54 */ u8 reserved54[0x2];
+    /* 0x56 */ s16 runSpeed;
+    /* 0x58 */ s16 dashSpeed;
+    /* 0x5A */ u8 reserved5A[0x2];
+    /* 0x5C */ s16 reserved5C;
+    /* 0x5E */ s16 acceleration;
     /* 0x60 */ s16 manualControl;
-    /* 0x62 */ u8 reserved62[0x2];
-    /* 0x64 */ s16 effectTimer;
-    /* 0x66 */ u8 reserved66[0x2];
+    /* 0x62 */ s16 cooperation;
+    /* 0x64 */ s16 intelligence;
+    /* 0x66 */ s16 reserved66;
     /* 0x68 */ s32 stamina;
     /* 0x6C */ s32 maxStamina;
     /* 0x70 */ s16 finishPlace;
     /* 0x72 */ s16 animationTime;
-    /* 0x74 */ u8 reserved74[0x8];
+    /* 0x74 */ u8 reserved74[0x2];
+    /* 0x76 */ s16 reserved76;
+    /* 0x78 */ u8 reserved78[0x4];
     /* 0x7C */ s16 laneWeight;
     /* 0x7E */ s16 finished;
     /* 0x80 */ s16 animation;
     /* 0x82 */ s16 rank;
     /* 0x84 */ s16 reserved84;
     /* 0x86 */ s16 abilityFlags;
-    /* 0x88 */ u8 reserved88[0x8];
+    /* 0x88 */ u8 name[8];
     /* 0x90 */ s16 riderModel;
     /* 0x92 */ s16 mountModel;
     /* 0x94 */ s16 countdown;
-    /* 0x96 */ u8 reserved96[0x2];
+    /* 0x96 */ s16 reserved96;
     /* 0x98 */ s16 speedTarget;
     /* 0x9A */ s16 accelDelay;
     /* 0x9C */ s16 effect7;
-    /* 0x9E */ u8 reserved9E[0x2];
+    /* 0x9E */ s16 reserved9E;
     /* 0xA0 */ s16 slowStart;
     /* 0xA2 */ s16 effect12;
 } Chocobo;
@@ -64,7 +68,7 @@ typedef struct {
     /* 0x10 */ u8 reserved10;
     /* 0x11 */ u8 prop;
     /* 0x12 */ u8 reserved12;
-    /* 0x13 */ u8 drawFlags;
+    /* 0x13 */ s8 drawFlags;
     /* 0x14 */ u8 r;
     /* 0x15 */ u8 g;
     /* 0x16 */ u8 b;
@@ -154,7 +158,7 @@ typedef struct {
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
-    /* 0x6 */ u16 flags;
+    /* 0x6 */ s16 flags;
     /* 0x8 */ s16 step;
     /* 0xA */ s16 frame;
     /* 0xC */ u8 r;
@@ -171,7 +175,7 @@ typedef struct {
 
 typedef struct {
     SVECTOR vertex[4];
-    u32 color2;
+    u32 color3;
     u32 color0;
 } ChocoboCourseQuad;
 
@@ -181,6 +185,11 @@ typedef struct {
     s16 width, height;
     u16 uv1, uv3, uv0, uv2;
 } ChocoboCourseSprite;
+
+// Bias that a light adds to the colours of a model.
+typedef struct {
+    s8 r, g, b, pad;
+} ChocoboLight;
 
 typedef struct ChocoboTri {
     /* 0x00 */ SVECTOR v[3];
@@ -246,11 +255,11 @@ extern s32 g_ChocoboPreviewZ;
 extern s32 g_ChocoboPreviewFrame;
 extern POLY_FT3 g_ChocoboDigitPage;
 extern u8* g_ChocoboLight;
-extern CVECTOR g_ChocoboMountLight[NUM_CHOCOBO];
-extern CVECTOR g_ChocoboPlayerLight[5];
-extern CVECTOR g_ChocoboPlayerLightAlt[5];
+extern ChocoboLight g_ChocoboMountLight[NUM_CHOCOBO];
+extern ChocoboLight g_ChocoboPlayerLight[5];
+extern ChocoboLight g_ChocoboPlayerLightAlt[5];
 extern u8* g_ChocoboNextPacket;
-extern CVECTOR g_ChocoboLightColors[NUM_CHOCOBO];
+extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
 extern ChocoboModelTable g_ChocoboModelTable;
 extern s32 g_ChocoboCanSkip;
 extern s32 g_ChocoboLastRacerId;
@@ -362,6 +371,14 @@ extern const RECT g_ChocoboTextureRect;
 extern const RECT g_ChocoboBackgroundRect;
 extern s32 g_ChocoboBssStart;
 extern s32 g_ChocoboBssEnd;
+// Ranges of the random speeds of the rivals in each class.
+typedef struct {
+    s16 dash, dashRange;
+    s16 run, runRange;
+} ChocoboClassSpeed;
+
+extern ChocoboClassSpeed g_ChocoboClassSpeeds[4];
+extern u8 g_ChocoboTeiohName[8];
 extern s16 g_ChocoboState0;
 extern s16 g_ChocoboState1;
 extern s16 g_ChocoboState2;
@@ -373,6 +390,8 @@ void ChocoboInitModels(FieldModelData* data, s32 course);
 void ChocoboInitTrackProps(void);
 
 s32 ChocoboCalcAngle(s16 x, s16 y);
+s32 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to);
+void ChocoboApplyItemEffect(s32 id, s32 effect);
 // Sixteen BGR555 entries per rider, transferred as 32-bit words.
 #define CHOCOBO_CLUT_WORDS 8
 #define CHOCOBO_PLAYER_COLOR 17
