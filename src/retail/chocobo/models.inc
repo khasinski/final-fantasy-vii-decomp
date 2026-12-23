@@ -1,21 +1,24 @@
 #include "chocobo_retail.h"
 #include <libetc.h>
 
-// The light command stores each signed colour bias as a little-endian pair.
-#define SET_MOUNT_LIGHT(color, buffer)                            \
-    g_ChocoboLight[0] = (color).r;                                \
-    g_ChocoboLight[1] = (s8)(color).r >> 7;                       \
-    g_ChocoboLight[2] = (color).g;                                \
-    g_ChocoboLight[3] = (s8)(color).g >> 7;                       \
-    g_ChocoboLight[4] = (color).b;                                \
-    g_ChocoboLight[5] = (s8)(color).b >> 7;                       \
-    g_ChocoboLight[6] = 1;                                        \
-    g_KawaiBufferIndex = buffer;                                  \
-    KawaiLightModel(model, g_ChocoboLight)
+// The light command stores each signed colour bias as a little-endian pair. The braces are part of the match:
+// their notes make GCC keep the constants of the loop in registers.
+#define SET_LIGHT_CHANNEL(channel, value)                \
+    {                                                    \
+        g_ChocoboLight[(channel) * 2] = (value);         \
+        g_ChocoboLight[(channel) * 2 + 1] = (value) >> 8;\
+    }
+#define SET_MOUNT_LIGHT(red, green, blue)                \
+    SET_LIGHT_CHANNEL(0, red)                            \
+    SET_LIGHT_CHANNEL(1, green)                          \
+    SET_LIGHT_CHANNEL(2, blue)                           \
+    g_ChocoboLight[6] = 1
 
+// The registers are visible in the builds without optimization.
 void ChocoboInitModels(FieldModelData* data, s32 course) {
-    FieldModel* model;
-    u32 i, id, color;
+    register u32 i;
+    register FieldModel* model;
+    register u32 id;
 
     if (course) {
         g_ChocoboNextPacket = (u8*)0x801AE000;
@@ -30,27 +33,29 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         model->scale = 640;
         g_ChocoboNextPacket = KawaiInitModel(model, g_ChocoboNextPacket, i);
         if (Savemap.memory_bank_3[CHOCOBO_SPECIAL_RIVAL] && i == 1) {
-            g_ChocoboLight[0] = -100;
-            g_ChocoboLight[1] = -1;
-            g_ChocoboLight[2] = -100;
-            g_ChocoboLight[3] = -1;
-            g_ChocoboLight[4] = -100;
-            g_ChocoboLight[5] = -1;
-            g_ChocoboLight[6] = 1;
-            g_KawaiBufferIndex = 0;
+            SET_MOUNT_LIGHT(-100, -100, -100);
+            g_KawaiBufferIndex[0] = 0;
             KawaiLightModel(model, g_ChocoboLight);
-            g_KawaiBufferIndex = 1;
+            g_KawaiBufferIndex[0] = 1;
             KawaiLightModel(model, g_ChocoboLight);
-            g_ChocoboLightColors[1].r = g_ChocoboLightColors[1].g = g_ChocoboLightColors[1].b = 64;
+            g_ChocoboLightColors[i].r = g_ChocoboLightColors[i].g = g_ChocoboLightColors[i].b = 64;
         } else if (g_ChocoboModeFlags.playerRacing && i == 0) {
-            color = Savemap.memory_bank_3[CHOCOBO_PLAYER_COLOR];
-            g_ChocoboLightColors[0] = g_ChocoboPlayerLight[color];
-            SET_MOUNT_LIGHT(g_ChocoboPlayerLight[color], 0);
-            SET_MOUNT_LIGHT(g_ChocoboPlayerLightAlt[color], 1);
+            s32 color = Savemap.memory_bank_3[CHOCOBO_PLAYER_COLOR];
+            g_ChocoboLightColors[i] = g_ChocoboPlayerLight[color];
+            SET_MOUNT_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g, g_ChocoboPlayerLight[color].b);
+            g_KawaiBufferIndex[0] = 0;
+            KawaiLightModel(model, g_ChocoboLight);
+            SET_MOUNT_LIGHT(g_ChocoboPlayerLightAlt[color].r, g_ChocoboPlayerLightAlt[color].g, g_ChocoboPlayerLightAlt[color].b);
+            g_KawaiBufferIndex[0] = 1;
+            KawaiLightModel(model, g_ChocoboLight);
         } else {
             g_ChocoboLightColors[i] = g_ChocoboMountLight[i];
-            SET_MOUNT_LIGHT(g_ChocoboMountLight[i], 0);
-            SET_MOUNT_LIGHT(g_ChocoboMountLight[i], 1);
+            SET_MOUNT_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
+            g_KawaiBufferIndex[0] = 0;
+            KawaiLightModel(model, g_ChocoboLight);
+            SET_MOUNT_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
+            g_KawaiBufferIndex[0] = 1;
+            KawaiLightModel(model, g_ChocoboLight);
         }
     }
 
@@ -91,11 +96,16 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         model->rotationZ = 0x80;
     }
     for (i = 0; i < g_ChocoboTrackHolder.track->nodeCount; i++) {
-        if (g_ChocoboTrackHolder.track->nodes[i].flags & 1) {
-            model = &data->models[g_ChocoboTrackHolder.track->nodes[i].model];
-            *(u8*)getScratchAddr(0x80) = 0xFF;
-            ChocoboSetPacketMode(model, (u8*)getScratchAddr(0x80));
+        FieldModelPart* parts;
+
+        if (!(g_ChocoboTrackHolder.track->nodes[i].flags & 1)) {
+            continue;
         }
+        model = &data->models[g_ChocoboTrackHolder.track->nodes[i].model];
+        parts = (FieldModelPart*)(model->modelData + model->partsOffset); // never used
+        *(u8*)getScratchAddr(0x80) = 0xFF;
+        ChocoboSetPacketMode(model, (u8*)getScratchAddr(0x80));
     }
 }
 #undef SET_MOUNT_LIGHT
+#undef SET_LIGHT_CHANNEL

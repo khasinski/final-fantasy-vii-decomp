@@ -154,7 +154,7 @@ typedef struct {
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
-    /* 0x6 */ u16 flags;
+    /* 0x6 */ s16 flags;
     /* 0x8 */ s16 step;
     /* 0xA */ s16 frame;
     /* 0xC */ u8 r;
@@ -181,6 +181,11 @@ typedef struct {
     s16 width, height;
     u16 uv1, uv3, uv0, uv2;
 } ChocoboCourseSprite;
+
+// Bias that a light adds to the colours of a model.
+typedef struct {
+    s8 r, g, b, pad;
+} ChocoboLight;
 
 typedef struct ChocoboTri {
     /* 0x00 */ SVECTOR v[3];
@@ -246,11 +251,11 @@ extern s32 g_ChocoboPreviewZ;
 extern s32 g_ChocoboPreviewFrame;
 extern POLY_FT3 g_ChocoboDigitPage;
 extern u8* g_ChocoboLight;
-extern CVECTOR g_ChocoboMountLight[NUM_CHOCOBO];
-extern CVECTOR g_ChocoboPlayerLight[5];
-extern CVECTOR g_ChocoboPlayerLightAlt[5];
+extern ChocoboLight g_ChocoboMountLight[NUM_CHOCOBO];
+extern ChocoboLight g_ChocoboPlayerLight[5];
+extern ChocoboLight g_ChocoboPlayerLightAlt[5];
 extern u8* g_ChocoboNextPacket;
-extern CVECTOR g_ChocoboLightColors[NUM_CHOCOBO];
+extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
 extern ChocoboModelTable g_ChocoboModelTable;
 extern s32 g_ChocoboCanSkip;
 extern s32 g_ChocoboLastRacerId;
