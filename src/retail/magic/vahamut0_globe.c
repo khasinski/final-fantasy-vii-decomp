@@ -1,35 +1,29 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct Vahamut0GlobeSlot {
-    s16 state;
-    s16 frame;
-    s16 pad[14];
-} Vahamut0GlobeSlot;
+extern ModelRenderDesc g_MagicGlobeDesc;
+extern MATRIX g_MagicGlobeMat;
 
-extern Vahamut0GlobeSlot g_BattleEffectSlots[];
-extern ModelRenderDesc g_MagicVahamut0GlobeDesc;
-extern MATRIX g_MagicVahamut0GlobeMat;
-
-void MagicVahamut0GlobeTick(void) {
-    Vahamut0GlobeSlot* slot = CURRENT_EFFECT;
+// The globe behind the scene grows out of nothing.
+void MagicDrawGlobe(void) {
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
 
     if (frame < 45) {
         s32 s = ((MagicEaseCamera((frame << 12) / 45, -752) * 992) >> 12) + 16;
-        g_MagicVahamut0GlobeMat.m[2][2] = s;
-        g_MagicVahamut0GlobeMat.m[1][1] = s;
-        g_MagicVahamut0GlobeMat.m[0][0] = s;
+        g_MagicGlobeMat.m[2][2] = s;
+        g_MagicGlobeMat.m[1][1] = s;
+        g_MagicGlobeMat.m[0][0] = s;
     } else {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
         return;
     }
 
-    SetRotMatrix(&g_MagicVahamut0GlobeMat);
-    SetTransMatrix(&g_MagicVahamut0GlobeMat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicVahamut0GlobeDesc, &g_cDb->ot[4094], 0, g_BattlePrim);
+    SetRotMatrix(&g_MagicGlobeMat);
+    SetTransMatrix(&g_MagicGlobeMat);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGlobeDesc, &g_cDb->ot[4094], 0, g_BattlePrim);
 
-    if (g_BattlePaused == 0) {
+    if (!g_BattlePaused) {
         slot->frame++;
     }
 }

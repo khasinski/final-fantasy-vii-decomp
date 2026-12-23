@@ -39,7 +39,7 @@ void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POL
                           &g_MagicSpriteWork->corners[2], &g_MagicSpriteWork->corners[3], (long*)&prim->x0,
                           (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicSpriteWork->depthCue,
                           &g_MagicSpriteWork->flag);
-        if (!(g_MagicSpriteWork->flag & 0x60000)) {
+        if (!(g_MagicSpriteWork->flag & CLIP_FLAGS)) {
             *(u32*)prim = 0x09000000;
             *(u32*)&prim->r0 = *(u32*)&desc->color;
             prim->clut = pos.quad->clut;

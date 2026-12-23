@@ -1,16 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0PlanetEffect;
-
-extern Vahamut0PlanetEffect g_BattleEffectSlots[];
-
 void MagicDrawPlanetA(void) {
-    Vahamut0PlanetEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     MATRIX* mat = MagicSetSpriteMatrix(&g_MagicPlanetAPos, 0x2800, 0);
     s32 frame = slot->frame;
     s32 t;
@@ -25,7 +17,7 @@ void MagicDrawPlanetA(void) {
             mat->t[0] -= 900;
             mat->t[1] -= 1200;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -39,7 +31,7 @@ void MagicDrawPlanetA(void) {
 }
 
 void MagicDrawPlanetB(void) {
-    Vahamut0PlanetEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     MATRIX* mat = MagicSetSpriteMatrix(&g_MagicPlanetBPos, 0x3000, 0);
     s32 frame = slot->frame;
     s32 t;
@@ -54,7 +46,7 @@ void MagicDrawPlanetB(void) {
             mat->t[0] -= 2450;
             mat->t[1] -= 4500;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -69,7 +61,7 @@ void MagicDrawPlanetB(void) {
 
 // The lens flares that spread from the third planet and fade.
 void MagicDrawPlanetC(void) {
-    Vahamut0PlanetEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 fade;
     s32 spread;
@@ -88,7 +80,7 @@ void MagicDrawPlanetC(void) {
             spread = 0x1000;
             fade = (frame << 12) / 22;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

@@ -1,17 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0HitFlashEffect;
-
-extern Vahamut0HitFlashEffect g_BattleEffectSlots[];
-
 // The flash in the middle of the battlefield when the blast lands.
 void MagicDrawHitFlash(void) {
-    Vahamut0HitFlashEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
 
@@ -23,7 +15,7 @@ void MagicDrawHitFlash(void) {
             t = (frame << 12) / 10;
             g_MagicHitFlashModel.color = t;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

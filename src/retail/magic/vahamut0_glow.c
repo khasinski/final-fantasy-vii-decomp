@@ -1,19 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0GlowEffect;
-
-extern Vahamut0GlowEffect g_BattleEffectSlots[];
-
 #define GLOW_DEPTH_BIAS 0
 
 // The ball of light in the mouth: grows slowly, swells before the shot and collapses.
 void MagicDrawMouthGlow(void) {
-    Vahamut0GlowEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     VECTOR dir;
     s32 flag;
     s32 frame = slot->frame;
@@ -22,25 +14,22 @@ void MagicDrawMouthGlow(void) {
 
     if (frame < 75) {
         scale = (MagicEaseCamera((frame << 12) / 75, 0) * 0x400) >> 12;
-
     } else {
         frame -= 75;
         if (frame < 8) {
             back = MagicEaseCamera((frame << 12) / 8, 0x4FF);
             scale = ((back * 0x1C00) >> 12) + 0x400;
-
         } else {
             frame -= 8;
             if (frame < 2) {
                 back = MagicEaseCamera((frame << 12) / 2, 0x1FF);
                 scale = (-(back * 0x1A00) >> 12) + 0x2000;
-
             } else {
                 frame -= 2;
                 if (frame < 5) {
                     scale = 0x600;
                 } else {
-                    slot->state = -1;
+                    slot->state = EFFECT_DONE;
                     return;
                 }
             }

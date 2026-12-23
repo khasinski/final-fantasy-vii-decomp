@@ -1,16 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0FlareEffect;
-
-extern Vahamut0FlareEffect g_BattleEffectSlots[];
-
 void MagicDrawFlareCore(void) {
-    Vahamut0FlareEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 scale;
 
@@ -21,7 +13,7 @@ void MagicDrawFlareCore(void) {
         if (frame < 35) {
             g_MagicFlareModel.color = (frame << 12) / 35;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

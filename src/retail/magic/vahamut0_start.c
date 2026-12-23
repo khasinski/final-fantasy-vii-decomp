@@ -17,9 +17,8 @@ typedef struct {
     SVECTOR rotA;
     SVECTOR rotB;
     s16 pad14[6];
-} Vahamut0SequenceEffect;
+} Vahamut0Sequence;
 
-extern Vahamut0SequenceEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicPlace;
 extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicSummonPos;
@@ -31,31 +30,6 @@ extern s16 g_MagicCameraPath[];
 
 void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void MagicClearSubEffects(void);
-void MagicUpdateSubEffects(void);
-void MagicDrawClouds(void);
-void MagicDrawSkyModel(void);
-void MagicDrawStars(void);
-void MagicSpawnPlanets(void);
-void MagicSpawnBeams(void);
-void MagicDrawFlareCore(void);
-void MagicSpawnVahamutRings(void);
-void MagicDrawMouthGlow(void);
-void MagicSpawnVahamutSparks(void);
-void MagicDrawBeamShaft(void);
-void MagicDrawShock(void);
-void MagicDrawShockGlow(void);
-void MagicDrawFace(void);
-void MagicDrawBgFlash(void);
-void MagicDrawGleam(void);
-void MagicVahamut0GlobeTick(void);
-void MagicDrawColumn(void);
-void MagicSpawnSmoke(void);
-void MagicDrawHitFlash(void);
-void MagicDrawDome(void);
-void MagicVahamut0WaveDraw(void);
-void MagicSpawnWaveRings(void);
-void MagicSpawnRays(void);
 
 // Turns the space scene around the camera while Bahamut flies up.
 void MagicTurnSpace(s32 frame) {
@@ -92,8 +66,8 @@ void MagicTurnSpace(s32 frame) {
 
 // The whole summon, one act after another. Each file is asked for while the act before runs.
 void MagicUpdateSequence(void) {
-    Vahamut0SequenceEffect* slot = CURRENT_EFFECT;
-    Vahamut0SequenceEffect* child;
+    Vahamut0Sequence* slot = (Vahamut0Sequence*)CURRENT_EFFECT;
+    Vahamut0Sequence* child;
     LoadFileEvent* event;
     s32 frame;
     s32 i;
@@ -133,7 +107,7 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampReconfigure(15);
             }
             if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClouds)];
+                child = (Vahamut0Sequence*)NEW_PART(MagicDrawClouds);
                 child->rotA.vx = child->rotA.vy = child->rotA.vz = 0;
                 child->rotB.vx = child->rotB.vy = child->rotB.vz = 0;
                 BattleEffectRegister(MagicDrawSkyModel);
@@ -164,9 +138,9 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 30) < 15) {
         } else if ((frame -= 15) < 90) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnVahamutRings);
+                BattleEffectRegister(MagicSpawnRings);
                 BattleEffectRegister(MagicDrawMouthGlow);
-                BattleEffectRegister(MagicSpawnVahamutSparks);
+                BattleEffectRegister(MagicSpawnSparks);
             }
             if (frame == 75) {
                 BattleEffectRegister(MagicDrawBeamShaft);
@@ -202,7 +176,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawGleam);
             }
             if (frame == 25) {
-                BattleEffectRegister(MagicVahamut0GlobeTick);
+                BattleEffectRegister(MagicDrawGlobe);
             }
             if (frame == 55) {
                 BattleWaitCdrom();
@@ -235,7 +209,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 10) < 90) {
             if (frame == 0) {
-                g_MagicSubSlots = (Vahamut0SubSlot*)FILE_PART(g_MagicFile, 5);
+                g_MagicSubSlots = (Vahamut0Effect*)FILE_PART(g_MagicFile, 5);
                 MagicClearSubEffects();
                 BattleEffectRegister(MagicDrawColumn);
                 BattleEffectRegister(MagicSpawnSmoke);
@@ -244,7 +218,7 @@ void MagicUpdateSequence(void) {
             if (frame == 1) {
                 BattleEffectRegister(MagicDrawHitFlash);
                 BattleEffectRegister(MagicDrawDome);
-                BattleEffectRegister(MagicVahamut0WaveDraw);
+                BattleEffectRegister(MagicDrawWave);
                 BattleEffectRegister(MagicSpawnWaveRings);
                 BattleEffectRegister(MagicSpawnRays);
             }
@@ -264,7 +238,7 @@ void MagicUpdateSequence(void) {
                 }
             }
             g_BattleStageHideFlags = 0;
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }
@@ -277,7 +251,7 @@ void MagicUpdateSequence(void) {
 
 // Bahamut flies away in a curve, waits above the clouds for the shot and is seen once more.
 void MagicMoveSummon(void) {
-    Vahamut0SequenceEffect* slot = CURRENT_EFFECT;
+    Vahamut0Sequence* slot = (Vahamut0Sequence*)CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[SUMMON];
     EffectModelStartEvent* event;
     s32 frame;
@@ -370,7 +344,7 @@ void MagicMoveSummon(void) {
             }
             if (frame == 34) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
             }
         }
         ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->angles);

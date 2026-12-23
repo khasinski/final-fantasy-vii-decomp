@@ -1,16 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0SkyEffect;
-
-extern Vahamut0SkyEffect g_BattleEffectSlots[];
-
 void MagicDrawSkyModel(void) {
-    Vahamut0SkyEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
 
     MulMatrix0(&g_MagicView, &g_MagicSkyMat, g_MagicSkyWork);
     ScaleMatrixL(g_MagicSkyWork, &g_MagicSkyScale);
@@ -20,7 +12,7 @@ void MagicDrawSkyModel(void) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 550) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

@@ -1,17 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0RingEffect;
-
-extern Vahamut0RingEffect g_BattleEffectSlots[];
-
 // A ring in front of the mouth that shrinks to nothing.
 void MagicUpdateRing(void) {
-    Vahamut0RingEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
 
     if (frame < 5) {
@@ -22,7 +14,7 @@ void MagicUpdateRing(void) {
         if (frame < 5) {
             g_MagicRingModel.color = 0;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -40,8 +32,8 @@ void MagicUpdateRing(void) {
 }
 
 // Starts rings faster and faster, up to one in two frames. The count is in 1/256 rings.
-void MagicSpawnVahamutRings(void) {
-    Vahamut0RingEffect* slot = CURRENT_EFFECT;
+void MagicSpawnRings(void) {
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 t;
 
     if (!g_BattlePaused) {
@@ -53,7 +45,7 @@ void MagicSpawnVahamutRings(void) {
         }
         slot->frame++;
         if (slot->frame >= 65) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

@@ -4,14 +4,6 @@
 typedef struct {
     s16 state;
     s16 frame;
-    s16 pad04[14];
-} Vahamut0RaySpawnEffect;
-
-extern Vahamut0RaySpawnEffect g_BattleEffectSlots[];
-
-typedef struct {
-    s16 state;
-    s16 frame;
     s16 speed;
     s16 pad06;
     s16 distance;
@@ -37,7 +29,7 @@ void MagicUpdateRay(Vahamut0Ray* ray) {
         if (frame < 5) {
             g_MagicRayModel.color = (frame << 12) / 5;
         } else {
-            ray->state = -1;
+            ray->state = EFFECT_DONE;
             return;
         }
     }
@@ -62,7 +54,7 @@ void MagicUpdateRay(Vahamut0Ray* ray) {
 
 // Starts ten rays per frame at first and two at the end. The budget is in 1/256 rays.
 void MagicSpawnRays(void) {
-    Vahamut0RaySpawnEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     Vahamut0Ray* ray;
     s32 budget;
 
@@ -80,7 +72,7 @@ void MagicSpawnRays(void) {
         }
         slot->frame++;
         if (slot->frame >= 30) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

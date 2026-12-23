@@ -1,16 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0PlanetSpawnEffect;
-
-extern Vahamut0PlanetSpawnEffect g_BattleEffectSlots[];
-
 void MagicSpawnPlanets(void) {
-    Vahamut0PlanetSpawnEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (slot->frame == 0) {
@@ -26,7 +18,7 @@ void MagicSpawnPlanets(void) {
             g_MagicPlanetStage++;
         }
         if (g_MagicPlanetStage >= 3) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
         slot->frame++;
     }

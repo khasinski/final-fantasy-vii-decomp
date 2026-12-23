@@ -1,21 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[4];
-    s16 scale;
-    s16 pad1E;
-} Vahamut0WaveRingEffect;
-
-extern Vahamut0WaveRingEffect g_BattleEffectSlots[];
-
 // One of the rings around the column: spreads and fades.
 void MagicUpdateWaveRing(void) {
-    Vahamut0WaveRingEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame;
 
     if (g_MagicWaveRingModel.model == NULL) {
@@ -30,7 +18,7 @@ void MagicUpdateWaveRing(void) {
         if (frame < 5) {
             g_MagicWaveRingModel.color = (frame << 12) / 5;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -55,15 +43,15 @@ void MagicUpdateWaveRing(void) {
 
 // Five rings at once, each higher and smaller than the last.
 void MagicSpawnWaveRings(void) {
-    Vahamut0WaveRingEffect* slot = CURRENT_EFFECT;
-    Vahamut0WaveRingEffect* child;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* child;
     s32 size;
     s32 i;
 
     if (!g_BattlePaused) {
         size = 0x6000;
         for (i = 0; i < 5; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaveRing)];
+            child = NEW_PART(MagicUpdateWaveRing);
             child->pos.vx = child->pos.vz = 0;
             child->pos.vy = i * -2000 - 5000;
             child->rot.vx = child->rot.vz = 0;
@@ -71,6 +59,6 @@ void MagicSpawnWaveRings(void) {
             child->scale = size + 0x1000;
             size >>= 1;
         }
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
 }

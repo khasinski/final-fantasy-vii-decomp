@@ -10,7 +10,7 @@ extern Vahamut2RayWork* g_MagicFallRayWork;
 
 // The flash where the targets come from
 void MagicDrawImpact(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 scale;
 
@@ -21,7 +21,7 @@ void MagicDrawImpact(void) {
         if (frame < 15) {
             g_MagicImpactDesc.color = (frame << 12) / 15;
         } else {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
@@ -40,7 +40,7 @@ s32 MagicFallOffsetX(s32 height) {
 }
 
 void MagicDrawFallingRock(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
 
     g_MagicFallingRockWork->rotation.vx = effect->spin.x << 4;
     g_MagicFallingRockWork->rotation.vy = effect->spin.y << 4;
@@ -53,7 +53,7 @@ void MagicDrawFallingRock(void) {
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
         if (effect->pos.vy >= 0) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
         effect->velocity.vy = ((effect->velocity.vy * 63) >> 6) + 60;
@@ -65,7 +65,7 @@ void MagicDrawFallingRock(void) {
 }
 
 void MagicSpawnFallingRocks(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     s32 i;
 
@@ -81,14 +81,14 @@ void MagicSpawnFallingRocks(void) {
             *(u32*)&child->spin = rand() & 0xFFFFFF;
         }
         if (++effect->frame >= 10) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }
 
 // Carries a fighter up with the ground and lets it fall back at the end.
 void MagicMoveFighter(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[effect->state];
     s32 frame;
     s32 t;
@@ -131,7 +131,7 @@ void MagicMoveFighter(void) {
             }
         } else {
             model->rootTrans = effect->pos;
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
         effect->frame++;
@@ -144,7 +144,7 @@ void MagicStartFighter(s32 actor) {
 
 // A ray of the flash above the falling rocks
 void MagicDrawFallRay(void) {
-    Vahamut2Ray* ray = (Vahamut2Ray*)SELF;
+    Vahamut2Ray* ray = (Vahamut2Ray*)CURRENT_EFFECT;
     s32 frame = ray->frame;
     s32 t;
     POLY_G3* prim;
@@ -160,7 +160,7 @@ void MagicDrawFallRay(void) {
             t = (frame << 12) / 5;
             g_MagicFallRayWork->scale.vx = (ray->length * (0x1000 - t)) >> 12;
         } else {
-            ray->state = -1;
+            ray->state = EFFECT_DONE;
             return;
         }
     }
@@ -169,13 +169,13 @@ void MagicDrawFallRay(void) {
     if (!g_BattlePaused) {
         ray->frame++;
         if (ray->frame + ray->state >= 40) {
-            ray->state = -1;
+            ray->state = EFFECT_DONE;
         }
     }
 }
 
 void MagicSpawnFallRays(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Ray* ray;
     s32 rate;
 
@@ -194,7 +194,7 @@ void MagicSpawnFallRays(void) {
             rate -= 0x100;
         }
         if (++effect->frame >= 40) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }

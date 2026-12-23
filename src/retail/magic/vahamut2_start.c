@@ -17,27 +17,6 @@ extern s16 g_MagicPathB[];
 
 void MagicSpawnShake(s32 amplitude, s32 delay, s32 frames, s32 mode);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void MagicDrawGroundWave(void);
-
-void MagicStartFighter(s32 actor);
-void MagicSpawnSmoke(void);
-void MagicDrawGround(void);
-void MagicSpawnDust(void);
-void MagicSpawnRocks(void);
-void MagicDrawFlareDome(void);
-void MagicDrawFlareOverlay(void);
-void MagicDrawFlares(void);
-void MagicSpawnShafts(void);
-void MagicDrawPlanet(void);
-void MagicDrawSky(void);
-void MagicSpawnEnergyOrbs(void);
-void MagicDrawChargeBall(void);
-void MagicSpawnRays(void);
-void MagicDrawBeam(void);
-void MagicSpawnDebris(void);
-void MagicDrawImpact(void);
-void MagicSpawnFallingRocks(void);
-void MagicSpawnFallRays(void);
 
 // Changes a flag of the targets for their flight, and at the second call puts the old flags back.
 void MagicToggleTargetFlags(void) {
@@ -47,7 +26,7 @@ void MagicToggleTargetFlags(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
-                g_BattleModels[i].specialFlags |= 0x10;
+                g_BattleModels[i].specialFlags |= BATTLE_MODEL_NO_SHADOW;
             }
         }
     } else {
@@ -62,7 +41,7 @@ void MagicToggleTargetFlags(void) {
 
 // The dragon rises in front of the planet, and later stands behind the beam.
 void MagicMoveSummon(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     EffectModelStartEvent* event;
     s32 frame;
     s32 t;
@@ -97,7 +76,7 @@ void MagicMoveSummon(void) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             }
         } else {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
         ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, g_MagicSummonWork);
@@ -110,7 +89,7 @@ void MagicMoveSummon(void) {
 
 // The whole attack, one act after another
 void MagicUpdateSequence(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     LoadFileEvent* event;
     s32 frame;
@@ -247,7 +226,7 @@ void MagicUpdateSequence(void) {
                 }
             }
             g_BattleStageHideFlags = 0;
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
         effect->frame++;

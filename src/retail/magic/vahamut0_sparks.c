@@ -1,21 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[4];
-    s16 scale;
-    s16 spin;
-} Vahamut0SparkEffect;
-
-extern Vahamut0SparkEffect g_BattleEffectSlots[];
-
 // A turning ray around the mouth: a triangle drawn flat on the screen.
 void MagicUpdateSpark(void) {
-    Vahamut0SparkEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     POLY_G3* prim;
     s32 depth;
@@ -31,10 +19,10 @@ void MagicUpdateSpark(void) {
         } else {
             frame -= 6;
             if (frame < 3) {
-        t = (frame << 12) / 3;
+                t = (frame << 12) / 3;
                 g_MagicSparkWork->scale.vx = (slot->scale * (0x1000 - t)) >> 12;
             } else {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
         }
@@ -68,9 +56,9 @@ void MagicUpdateSpark(void) {
 }
 
 // Starts one ray per frame, each turned away from the last. The budget is in 1/256 rays.
-void MagicSpawnVahamutSparks(void) {
-    Vahamut0SparkEffect* slot = CURRENT_EFFECT;
-    Vahamut0SparkEffect* child;
+void MagicSpawnSparks(void) {
+    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* child;
     s32 budget;
     s32 angle;
     s32 startFrame;
@@ -81,7 +69,7 @@ void MagicSpawnVahamutSparks(void) {
         startFrame = slot->frame & 0x7FFF;
         budget += (budget * startFrame) & 0xFF;
         while (budget >= 0x100) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpark)];
+            child = NEW_PART(MagicUpdateSpark);
             startFrame = (u16)slot->frame;
             child->state = startFrame;
             child->pos.vy = 150;
@@ -101,7 +89,7 @@ void MagicSpawnVahamutSparks(void) {
         }
         slot->frame++;
         if (slot->frame >= 63) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

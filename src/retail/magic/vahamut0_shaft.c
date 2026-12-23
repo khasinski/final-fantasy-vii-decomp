@@ -1,21 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0ShaftEffect;
-
-extern Vahamut0ShaftEffect g_BattleEffectSlots[];
-
 #define SHAFT_LENGTH 9141
 #define SHAFT_MODEL_LENGTH 5103
 
 // The great beam. It is first seen leaving the mouth and then, from outside, coming down on
 // the target, where a glow at its tip shrinks when it has arrived.
 void MagicDrawBeamShaft(void) {
-    Vahamut0ShaftEffect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 length;
     s32 scale;
@@ -28,7 +20,7 @@ void MagicDrawBeamShaft(void) {
         if (frame < 40) {
             length = SHAFT_LENGTH;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

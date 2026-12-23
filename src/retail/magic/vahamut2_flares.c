@@ -16,7 +16,7 @@ extern u_long g_MagicFlareOt[2][FLARE_OT_LEN];
 // Two flares fly apart, mirrored. They have ordering tables of their own behind everything else, over a tile
 // that covers the middle of the screen and later all of it.
 void MagicDrawFlares(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
 
@@ -30,7 +30,7 @@ void MagicDrawFlares(void) {
         if (frame < 55) {
             g_MagicFlareGlowDesc.color = 0;
         } else {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
