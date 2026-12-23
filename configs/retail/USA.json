@@ -1790,6 +1790,205 @@
         "g_CondorWindows": "0x8010bb94"
       }
     },
+    "src/retail/condor/calc_dir_angle.c": {
+      "size": 556,
+      "addresses": {
+        ".text": "0x800a7bf4",
+        "CondorVecToAngle": "0x800a7584",
+        "g_CondorDeltaX": "0x8012c554",
+        "g_CondorDeltaY": "0x8012c558",
+        "g_CondorNegX": "0x8012c564",
+        "g_CondorNegY": "0x8012c568",
+        "g_CondorScratchA": "0x8012c55c",
+        "g_CondorScratchB": "0x8012c560",
+        "g_CondorStepX": "0x8012c544",
+        "g_CondorStepY": "0x8012c548"
+      }
+    },
+    "src/retail/condor/check_unit_guard.c": {
+      "size": 412,
+      "addresses": {
+        ".text": "0x800b64ec",
+        "CondorAcquireGuardTarget": "0x800b636c",
+        "CondorCheckGuardTarget": "0x800b61f4",
+        "CondorInitUnitMove": "0x800b37b8",
+        "g_CondorUnits": "0x800be8c0"
+      }
+    },
+    "src/retail/condor/condor_main_loop.c": {
+      "size": 416,
+      "addresses": {
+        ".text": "0x800b6b58",
+        "CondorInitHudSprites": "0x800b70c8",
+        "CondorInitStageUnits": "0x800b2804",
+        "CondorLoadStageAssets": "0x800b2520",
+        "CondorPollInput": "0x800a9b20",
+        "CondorRunFrame": "0x800b6cf8",
+        "CondorSubmitSound": "0x8002da7c",
+        "DrawSync": "0x80043dd8",
+        "VSync": "0x80043d3c",
+        "g_CondorAllyCount": "0x8012c508",
+        "g_CondorEnemyCount": "0x8012c50c",
+        "g_CondorEnemyTotal": "0x8012c510",
+        "g_CondorFunds": "0x8012c538",
+        "g_CondorMaxWait": "0x8012c448",
+        "g_CondorMode": "0x8012c404",
+        "g_CondorPadBufA": "0x8012c67c",
+        "g_CondorPadBufB": "0x8012c69c",
+        "g_CondorResult": "0x8012c408",
+        "g_CondorSaveBlock": "0x8009c6e4",
+        "g_CondorSaveFunds": "0x8009d260",
+        "g_CondorSaveStageId": "0x8009d331",
+        "g_CondorSaveUnitInit": "0x8009d33b",
+        "g_CondorSoundCmd": "0x8009a000",
+        "g_CondorStageId": "0x8012c40c",
+        "g_CondorUnitInit": "0x8012c418"
+      }
+    },
+    "src/retail/condor/confirm_menu.c": {
+      "size": 592,
+      "addresses": {
+        ".text": "0x800a6048",
+        "CondorSubmitSound": "0x8002da7c",
+        "g_CondorConfirmY": "0x8012c4f4",
+        "g_CondorCursorSprY": "0x8010bc44",
+        "g_CondorFlag3": "0x8012c47c",
+        "g_CondorFlag4": "0x8012c484",
+        "g_CondorFlag5": "0x8012c480",
+        "g_CondorFlagD": "0x8012c42c",
+        "g_CondorPadTrig": "0x8012c39c",
+        "g_CondorResult": "0x8012c408",
+        "g_CondorScrollY": "0x8012c438",
+        "g_CondorSoundCmd": "0x8009a000",
+        "g_CondorSubMode": "0x8012c3ec",
+        "g_CondorUploadIconId": "0x8012af58"
+      }
+    },
+    "src/retail/condor/end_melee_duel.c": {
+      "size": 316,
+      "addresses": {
+        ".text": "0x800a709c",
+        "CondorCanControlUnit": "0x800b2cd8",
+        "CondorRefreshHighlight": "0x800a93a0",
+        "g_CondorDuelAbort": "0x8012c4bc",
+        "g_CondorFlag3": "0x8012c47c",
+        "g_CondorFlag4": "0x8012c480",
+        "g_CondorFlag5": "0x8012c484",
+        "g_CondorFlagC": "0x8012c428",
+        "g_CondorFlagD": "0x8012c42c",
+        "g_CondorFocusUnitIdx": "0x8012c424",
+        "g_CondorGameMode": "0x8012c3e8",
+        "g_CondorSelectedUnit": "0x8012c41c",
+        "g_CondorSubMode": "0x8012c3ec",
+        "g_CondorUnits": "0x800be8c0"
+      }
+    },
+    "src/retail/condor/find_nav_tri.c": {
+      "size": 340,
+      "addresses": {
+        ".text": "0x800a8004",
+        "CondorPointInTri": "0x800a7e20",
+        "g_CondorNavTriCount": "0x8012c518",
+        "g_CondorNavTris": "0x8010c33c"
+      }
+    },
+    "src/retail/condor/proj_explode.c": {
+      "size": 352,
+      "addresses": {
+        ".text": "0x800afd74",
+        "CondorSubmitSound": "0x8002da7c",
+        "g_CondorExplosions": "0x8011cb3c",
+        "g_CondorSoundCmd": "0x8009a000",
+        "g_CondorSoundParam1": "0x8009a004",
+        "g_CondorSoundParam2": "0x8009a008"
+      }
+    },
+    "src/retail/condor/proj_hit_b.c": {
+      "size": 312,
+      "addresses": {
+        ".text": "0x800af470",
+        "CondorApplyDamage": "0x800af08c",
+        "CondorFindOverlaps": "0x800a2068",
+        "g_CondorOverlapCount": "0x8012b85c",
+        "g_CondorOverlaps": "0x8012b75c"
+      }
+    },
+    "src/retail/condor/scroll_step.c": {
+      "size": 448,
+      "addresses": {
+        ".text": "0x800aba58",
+        "g_CondorBgTrans": "0x8012c6ec",
+        "g_CondorScrollX": "0x8012c434",
+        "g_CondorScrollY": "0x8012c438"
+      }
+    },
+    "src/retail/condor/stop_battle_sfx.c": {
+      "size": 356,
+      "addresses": {
+        ".text": "0x800b7638",
+        "CondorSubmitSound": "0x8002da7c",
+        "g_CondorBannerY": "0x8012c4b8",
+        "g_CondorBuffers": "0x80121eec",
+        "g_CondorCurBufIdx": "0x8012c3f0",
+        "g_CondorFlag2": "0x8012c488",
+        "g_CondorFlag3": "0x8012c47c",
+        "g_CondorFlag4": "0x8012c480",
+        "g_CondorFlag5": "0x8012c484",
+        "g_CondorFlagD": "0x8012c42c",
+        "g_CondorIntroStep": "0x8012c5d0",
+        "g_CondorSelectedUnit": "0x8012c41c",
+        "g_CondorSoundCmd": "0x8009a000"
+      }
+    },
+    "src/retail/condor/swap_frame.c": {
+      "size": 632,
+      "addresses": {
+        ".text": "0x800b7874",
+        "ClearImage": "0x80043f6c",
+        "ClearOTagR": "0x80044244",
+        "CondorPostSwap": "0x800a4dfc",
+        "CondorUpdateAudioTick": "0x800be77c",
+        "DrawOTag": "0x8004433c",
+        "DrawSync": "0x80043dd8",
+        "LoadImage": "0x80044000",
+        "PutDispEnv": "0x800444ac",
+        "PutDrawEnv": "0x800443b0",
+        "VSync": "0x8003cedc",
+        "g_CondorAnimTick": "0x8012c5bc",
+        "g_CondorBuffers": "0x8011cbbc",
+        "g_CondorCurBufIdx": "0x8012c3f0",
+        "g_CondorDrawBuf": "0x80129f34",
+        "g_CondorFrameCount": "0x8012c3cc",
+        "g_CondorHpBuf": "0x8012af5c",
+        "g_CondorMode": "0x8012c400",
+        "g_CondorSubMode": "0x8012c3ec",
+        "g_CondorUploadHpFlag": "0x8012af54",
+        "g_CondorUploadIconId": "0x8012af58",
+        "g_CondorUploadRect": "0x8012af3c",
+        "g_CondorVSync0": "0x8012c3d4",
+        "g_CondorVSync1": "0x8012c3d0"
+      }
+    },
+    "src/retail/condor/update_repair_unit.c": {
+      "size": 424,
+      "addresses": {
+        ".text": "0x800b6758",
+        "CondorFindOverlaps": "0x800a2068",
+        "CondorResetUnitAnim": "0x800ac498",
+        "g_CondorOverlapCount": "0x8012b85c",
+        "g_CondorOverlaps": "0x8012b75c",
+        "g_CondorUnits": "0x800be8c0"
+      }
+    },
+    "src/retail/condor/update_shooter_unit.c": {
+      "size": 396,
+      "addresses": {
+        ".text": "0x800b5a50",
+        "CondorResetUnitAnim": "0x800ac498",
+        "CondorSpawnSubProj": "0x800b0604",
+        "g_CondorUnits": "0x800be8c0"
+      }
+    },
     "src/retail/magic_choco0/choco0.c": {
       "size": 8252,
       "addresses": {
@@ -12596,35 +12795,15 @@
         {
           "addresses": {
             ".text": "0x800a78e4",
-            "D_8012C544": "0x8012c544",
-            "D_8012C548": "0x8012c548",
-            "D_8012C554": "0x8012c554",
-            "D_8012C558": "0x8012c558",
-            "D_8012C55C": "0x8012c55c",
-            "D_8012C560": "0x8012c560",
-            "D_8012C564": "0x8012c564",
-            "D_8012C568": "0x8012c568",
-            "func_800A7584": "0x800a7584",
             "D_8012C5A4": "0x8012c5a4",
             "D_8012C5A8": "0x8012c5a8",
             "D_8012C5AC": "0x8012c5ac",
-            "func_800A7BF4": "0x800a7bf4",
-            "D_8010C33C": "0x8010c33c",
-            "D_8012C518": "0x8012c518",
-            "func_800A7E20": "0x800a7e20"
+            "func_800A7BF4": "0x800a7bf4"
           },
           "functions": {
-            "func_800A7BF4": [
-              784,
-              556
-            ],
             "func_800A7E20": [
               1340,
               484
-            ],
-            "func_800A8004": [
-              1824,
-              340
             ]
           }
         },
@@ -12675,10 +12854,6 @@
             "func_800AB71C": [
               2584,
               828
-            ],
-            "func_800ABA58": [
-              3412,
-              448
             ]
           }
         },
