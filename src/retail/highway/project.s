@@ -116,7 +116,7 @@ glabel HighwayDrawBackdropGT3
      nop
 endlabel HighwayDrawBackdropGT3
 
-# POLY_FT3* HighwayDrawBackdropFT3(JetQuad* quad, POLY_FT3* prim, OT_TYPE* ot)
+# POLY_FT3* HighwayDrawBackdropFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
 # The same as a flat triangle (0x26808080).
 glabel HighwayDrawBackdropFT3
     LoadTriangle
@@ -184,7 +184,7 @@ glabel HighwayDrawDepthGT3
      nop
 endlabel HighwayDrawDepthGT3
 
-# POLY_FT3* HighwayDrawDepthFT3(JetQuad* quad, POLY_FT3* prim, OT_TYPE* ot)
+# POLY_FT3* HighwayDrawDepthFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot)
 glabel HighwayDrawDepthFT3
     LoadTriangle
     rtpt

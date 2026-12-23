@@ -117,10 +117,10 @@ void HighwayNodeUnlink(JetNode* node) {
 // Same as JetModelsReset.
 void HighwayModelsReset(void) {
     g_HighwayTriangleCursor = 0;
-    g_HighwayQuadCursor = 0;
+    g_HighwayTexturedTriCursor = 0;
     g_HighwayModelCount = 0;
     g_HighwayTriangles = g_HighwayTrianglesAddr;
-    g_HighwayQuads = g_HighwayQuadsAddr;
+    g_HighwayTexturedTris = g_HighwayTexturedTrisAddr;
     g_HighwayModelInfo = g_HighwayModelInfoAddr;
 }
 
@@ -128,22 +128,22 @@ void HighwayModelsReset(void) {
 JetModel* HighwayModelBuild(s32 infoIndex) {
     JetModel* model;
     s32 numTri;
-    s32 numQua;
+    s32 numTexturedTris;
 
     model = HighwayModelAlloc();
     numTri = g_HighwayModelInfo[infoIndex].triCount;
-    numQua = g_HighwayModelInfo[infoIndex].quadCount;
+    numTexturedTris = g_HighwayModelInfo[infoIndex].texturedTriCount;
     model->boundsMinX = g_HighwayModelInfo[infoIndex].boundsMin.vx;
     model->boundsMaxX = g_HighwayModelInfo[infoIndex].boundsMax.vx;
     model->boundsMinZ = g_HighwayModelInfo[infoIndex].boundsMin.vz;
     model->boundsMaxZ = g_HighwayModelInfo[infoIndex].boundsMax.vz;
     model->reserved2 = 0;
     model->triCount = numTri;
-    model->quadCount = numQua;
+    model->texturedTriCount = numTexturedTris;
     model->reserved8 = 0;
-    model->polyCount = numTri + numQua;
+    model->polyCount = numTri + numTexturedTris;
     model->tris = HighwayTrianglesAlloc(numTri);
-    model->quads = HighwayQuadsAlloc(numQua);
+    model->texturedTris = HighwayTexturedTrisAlloc(numTexturedTris);
     model->radius = g_HighwayModelInfo[infoIndex].radius;
     return model;
 }
@@ -158,10 +158,10 @@ JetTriangle* HighwayTrianglesAlloc(s32 count) {
     return &g_HighwayTriangles[index];
 }
 
-JetQuad* HighwayQuadsAlloc(s32 count) {
+JetTexturedTriangle* HighwayTexturedTrisAlloc(s32 count) {
     s32 index;
 
-    index = g_HighwayQuadCursor;
-    g_HighwayQuadCursor += count;
-    return &g_HighwayQuads[index];
+    index = g_HighwayTexturedTriCursor;
+    g_HighwayTexturedTriCursor += count;
+    return &g_HighwayTexturedTris[index];
 }

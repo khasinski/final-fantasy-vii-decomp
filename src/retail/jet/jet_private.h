@@ -41,7 +41,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 triCount;
-    /* 0x02 */ s16 quadCount;
+    /* 0x02 */ s16 texturedTriCount;
     /* 0x04 */ SVECTOR boundsMin;
     /* 0x0C */ SVECTOR boundsMax;
 } JetModelInfo; // size: 0x14
@@ -253,7 +253,7 @@ typedef struct {
     /* 0x34 */ s32* objectPathLengths;
     /* 0x38 */ JetObjectSpawn* spawns;
     /* 0x3C */ u8* spawnCounts;
-    /* 0x40 */ JetQuad* quads;
+    /* 0x40 */ JetTexturedTriangle* texturedTris;
 } JetXbinAdr; // size: 0x44
 
 extern VECTOR g_JetCameraPosCopy;
