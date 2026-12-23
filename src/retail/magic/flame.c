@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flame.h"
 
-extern s16 g_BattleCurrentTargetMask;
 extern s32 g_MagicStyle;
 extern MagicFlame g_MagicFlames[FLAME_COUNT];
 extern SpriteRenderDesc g_MagicFire;
@@ -12,30 +11,28 @@ extern SVECTOR g_MagicRightMuzzle;
 extern SVECTOR g_MagicLeftMuzzle;
 extern MagicHandWork* g_MagicHandWork;
 
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
-
 void MagicStart(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_RED;
     MagicStartRight(targets, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1DE);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1DE);
 }
 
 void MagicStartRightBlue(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_BLUE;
     MagicStartRight(g_BattleCurrentTargetMask, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), 0x1FA);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), 0x1FA);
 }
 
 void MagicStartLeftBlue(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_BLUE;
     MagicStartLeft(g_BattleCurrentTargetMask, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), 0x1FA);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), 0x1FA);
 }
 
 void MagicStartBothRed(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_RED;
     MagicStartBoth(targets, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1DE);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1DE);
 }
 
 void MagicStartBothBlue(s32 targets, s32 caster) {
@@ -46,13 +43,13 @@ void MagicStartBothBlue(s32 targets, s32 caster) {
 void MagicStartBothMixed(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_MIXED;
     MagicStartBoth(targets, caster);
-    BattleAkaoCommand(0x21, BattleEntityGetStereoPan(targets), 0x1DE, 0x1FA);
+    BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattleEntityGetStereoPan(targets), 0x1DE, 0x1FA);
 }
 
 void MagicStartMuzzlesRed(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_RED;
     MagicStartMuzzles(targets, caster);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1DE);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1DE);
 }
 
 void MagicDrawFlame(MagicFlame* flame) {

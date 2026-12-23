@@ -11,7 +11,7 @@
 
 // Start the eruption, tint the screen while it lasts and hit the target near its end.
 void MagicUpdatePath(void) {
-    MagicEruptionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicEruptionEffect* effect = CURRENT_EFFECT;
 #ifdef ERUPTION_ALL
     s16 i;
 #endif

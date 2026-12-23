@@ -105,7 +105,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame == 25) {
-        BattlePlaySoundAtActor(0xFA, -1, 0x40);
+        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 25 && effect->frame < 29 && effect->frame % 2 == 0) {
         for (i = 0; i < 10; i++) {

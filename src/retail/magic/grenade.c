@@ -256,7 +256,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == 40) {
         BattleFixedPointRampInit(1);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xFA);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
     }
     if (effect->frame == 41) {
         BattleFixedPointRampReconfigure(3);

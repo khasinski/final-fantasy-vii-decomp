@@ -43,7 +43,7 @@ void MagicUpdateAttack(void) {
         ((MagicFlashEffect*)child)->size = ((MagicFlashEffect*)child)->growth = 0x3D7;
         ((MagicFlashEffect*)child)->angle = 0;
         ((MagicFlashEffect*)child)->shrink = 0x333;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x130);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x130);
     }
     if (effect->frame == 30) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
@@ -64,9 +64,9 @@ void MagicUpdateAttack(void) {
         tornado->velocity.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 10 * 2;
     }
     if (effect->frame == 53) {
-        BattleAkaoCommand(0x20, 0x40, 0x182);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x182);
     } else if (effect->frame == 105 || (g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
-        BattleAkaoCommand(0x20, 0x40, 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0);
     }
     if (effect->frame == 37) {
         BattleDetachedRegister(MagicDrawSmoke);

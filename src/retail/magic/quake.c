@@ -14,7 +14,7 @@ void MagicDrawShockwave(void);
 
 // Start the crack at the caster and shake the camera once it has reached the target.
 void MagicUpdatePath(void) {
-    MagicQuakeEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;
     s16 angle;
     s16 i;

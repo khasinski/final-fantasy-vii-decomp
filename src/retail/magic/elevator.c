@@ -60,7 +60,7 @@ void MagicDrawSplinter(MagicSplinter* splinter) {
     gte_ldv3(&g_MagicSplinterShape[0], &g_MagicSplinterShape[1], &g_MagicSplinterShape[2]);
     gte_rtpt();
     gte_stflg(flag);
-    if (!(*flag & 0x60000)) {
+    if (!(*flag & GTE_CLIP_FLAGS)) {
         color = (splinter->life << 7) / SPLINTER_FRAMES;
         color = 0x22000000 | (color << 16) | (color << 8) | color;
         gte_avsz3();
@@ -239,7 +239,7 @@ void MagicUpdateVolley(void) {
                 MagicDrawBurst(&g_MagicExit);
             }
             if (g_MagicGlassBroken == 0) {
-                BattleAkaoCommand(0x29, BattlePositionToStereoPan(&g_MagicEntry), 0x227);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_MagicEntry), 0x227);
                 g_MagicGlassBroken = 1;
             }
         } else {
@@ -253,7 +253,7 @@ void MagicUpdateVolley(void) {
                 flash->scale = 0x4000;
             }
             if (g_MagicGlassBroken == 0) {
-                BattleAkaoCommand(0x28, BattlePositionToStereoPan(&g_MagicEntry), 0x1E7);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicEntry), 0x1E7);
             }
         }
     }

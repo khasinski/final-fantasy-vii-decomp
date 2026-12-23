@@ -295,5 +295,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartFire);
     g_MagicTargets = targets;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0xA9);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA9);
 }

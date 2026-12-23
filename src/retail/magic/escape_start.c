@@ -10,10 +10,10 @@ typedef struct {
 extern EscapeEffectSlot g_BattleEffectSlots[];
 
 void MagicHideModels(void) {
-    EscapeEffectSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EscapeEffectSlot* slot = CURRENT_EFFECT;
     s32 i;
 
-    g_BattleStageHideFlags |= 7;
+    g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     for (i = 0; i < 10; i++) {
         g_BattleModels[i].specialFlags |= 2;
     }
@@ -25,5 +25,5 @@ void MagicStart(void) {
     MagicCopyScreen();
     BattleEffectRegister(MagicUpdateEscape);
     BattleEffectRegister(MagicHideModels);
-    BattleAkaoCommand(0x20, 0x40, 0x5D);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x5D);
 }

@@ -29,7 +29,7 @@ void MagicDrawDome(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicDome.model = g_MagicDomeModels[effect->frame % 4];
-    g_MagicDome.flags = 0x28;
+    g_MagicDome.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicDome.color = 0x80 - effect->frame * 8;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicDome.model = g_MagicDomeModels[(effect->frame + 1) % 4];
