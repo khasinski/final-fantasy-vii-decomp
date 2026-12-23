@@ -13,7 +13,6 @@ extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 extern u8 g_BattleStageHideFlags;
 extern SVECTOR g_BattleCameraPos;
-extern SVECTOR g_BattleCameraTarget;
 
 void MagicDrawShadow(void);
 void MagicDrawRing(void);

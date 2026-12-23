@@ -58,7 +58,7 @@ void MagicDrawDrop(void) {
 #endif
         drop->pos.vz += drop->velocity.vz;
         if (++drop->frame == 12) {
-            drop->state = EFFECT_DONE;
+            drop->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -106,7 +106,7 @@ void MagicDrawTunnel(void) {
         g_MagicTunnelLevel++;
     }
     if (++effect->frame == 85) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -139,6 +139,6 @@ void MagicDrawOrb(void) {
         effect->scale = effect->scale * 224 / 256;
     }
     if (++effect->frame == 40) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }

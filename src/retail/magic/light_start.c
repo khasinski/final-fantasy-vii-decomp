@@ -1,11 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
+#include "effect.h"
 
-s32 BattleEffectRegister(void (*callback)(void));
-void BattlePlaySoundAtActor(); // called without a prototype
-void MagicFlipPage(void);
 void MagicAttachLight(s32 target, s32 caster);
 extern u_long g_MagicTexture[];
 extern u_long g_MagicFlashTexture[];

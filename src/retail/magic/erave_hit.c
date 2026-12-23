@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "erave.h"
 
-void MagicDrawSpray(void);
 void MagicDrawRay(void);
 void MagicDrawRing(void);
 void MagicDrawRock(void);

@@ -33,7 +33,6 @@ typedef struct {
 
 extern MagicSnowEffect g_BattleEffectSlots[];
 extern MagicSnowEffect g_BattleDetachedSlots[];
-extern void* g_BattlePrim;
 extern u8 g_BattleStageHideFlags;
 extern MATRIX g_MagicUnitMatrix;
 extern SpriteRenderDesc g_MagicFog;

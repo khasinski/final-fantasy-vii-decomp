@@ -101,6 +101,9 @@ typedef struct {
 #define TORNADO_ALTERNATE 0x20000000
 #define TORNADO_IMPACT 0x40000000
 
+#define SMOKE_COUNT 140
+#define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)
+
 extern MagicTornadoEffect g_BattleEffectSlots[];
 extern MagicTornadoEffect g_BattleDetachedSlots[];
 extern s32 g_MagicTargets;
@@ -112,6 +115,8 @@ extern SVECTOR g_MagicSavedTrans[TARGET_COUNT];
 extern SVECTOR g_MagicSavedRot[TARGET_COUNT];
 extern u8 g_MagicSavedFlags[TARGET_COUNT];
 extern MagicLiftGroup g_MagicLiftGroups[TARGET_COUNT];
+extern u8* g_MagicPages; // two pages, allocated by the start of the effect
+extern s32* g_MagicPageTask;
 
 void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out);
 void MagicUpdateTornado(void);

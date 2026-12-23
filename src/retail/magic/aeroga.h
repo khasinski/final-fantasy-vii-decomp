@@ -37,6 +37,9 @@ typedef struct {
 } MagicStripColor;
 
 extern MagicWindEffect g_BattleEffectSlots[];
+extern s16 g_MagicBrightness;
+extern s16 g_MagicFinished;
+extern MagicStrip g_MagicStrips[STRIP_COUNT];
 
 void MagicDrawStrips(void);
 void MagicUpdateSpiral(void);

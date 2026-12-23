@@ -8,24 +8,23 @@ void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
-    s16* script;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &center);
     if (center.vz < g_BattleModels[caster].rootTrans.vz) {
-        g_MagicSceneRotation.vy = 0x800;
-        g_MagicScene.t[2] = center.vz + 5000;
+        g_MagicPlaceAngle.vy = 0x800;
+        g_MagicPlace.t[2] = center.vz + 5000;
     } else {
-        g_MagicScene.t[2] = center.vz - 5000;
+        g_MagicPlace.t[2] = center.vz - 5000;
     }
-    RotMatrixYXZ(&g_MagicSceneRotation, &g_MagicScene);
-    MagicSubReset200();
-    BattleEffectRegister(MagicUpdateSubEffects200);
+    RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
+    MagicClearSubEffects();
+    BattleEffectRegister(MagicUpdateSubEffects);
     if (rand() & 0x100) {
-        MagicSpawnCamera(g_MagicCameraNear, &g_MagicScene, caster);
+        MagicSpawnCamera(g_MagicCameraNear, &g_MagicPlace, caster);
     } else {
-        MagicSpawnCamera(g_MagicCameraFar, &g_MagicScene, caster);
+        MagicSpawnCamera(g_MagicCameraFar, &g_MagicPlace, caster);
     }
     BattleEffectRegister(MagicUpdateAlexander);
     g_BattleStageHideFlags |= 8;

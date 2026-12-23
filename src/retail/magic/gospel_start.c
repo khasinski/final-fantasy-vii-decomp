@@ -5,13 +5,10 @@
 
 extern u_long g_MagicTexture[];
 extern u8 g_MagicPages[2][PAGE_SIZE];
-extern s32 g_MagicHitTargets;
-extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneAngles;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 extern u8 g_BattleMenuLocked;
-extern u8 g_BattleStageHideFlags;
 
 void MagicClearParticles(void);
 void MagicUpdateParticles(void);
@@ -19,7 +16,7 @@ void MagicUpdateSequence(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // The effect flips the pages itself: its frame is the other page.
-void MagicSwapPages(void) {
+void MagicFlipPage(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->frame == 0 ? 1 : 0];
@@ -34,7 +31,7 @@ void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicSwapPages);
+    BattleEffectRegister(MagicFlipPage);
     g_MagicHitTargets = targets;
     BattleEntityGetCenter(targets, &center);
     g_MagicSceneAngles.vy = g_BattleModels[caster].rootRot.vy + 0x800;

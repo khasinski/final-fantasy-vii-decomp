@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2
-#include "effect.h"
+#include "beam.h"
 
 // Light gathers at the caster, then a beam reaches the target and bursts there.
 typedef struct {
@@ -31,7 +31,6 @@ extern s32 g_MagicCaster;
 extern SVECTOR g_MagicTargetPos; // pad: the target's radius
 extern SVECTOR g_MagicCasterPos; // pad: the caster's
 extern VECTOR g_MagicDirection;
-extern s32 g_MagicOrange;
 extern SVECTOR g_BattleCameraPos;
 extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
@@ -220,7 +219,7 @@ void MagicDrawGlow(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicBeamEffect* effect;
     MagicBeamEffect* child;
     MagicBeamEffect* spark;
@@ -293,11 +292,11 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAttack(void) {
     SVECTOR unused;
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].size = 0;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].size = 0;
     BattleGetPartPosition(g_MagicFirstTarget, FIRST_BONE(g_MagicFirstTarget), &g_MagicTargetPos);
     g_MagicTargetPos.pad = g_BattleModels[g_MagicFirstTarget].collisionRadius + 0x100;
 }
@@ -308,7 +307,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;
     for (i = 0, count = 0; i < 10; i++) {
         if ((targets >> i) & 1) {

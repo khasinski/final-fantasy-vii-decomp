@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -15,7 +13,6 @@ typedef struct {
 } MagicShakeEffect;
 
 extern MagicShakeEffect g_BattleEffectSlots[];
-s32 BattleEffectRegister(void (*callback)(void));
 
 #ifndef SHAKE_AXIS
 #define SHAKE_AXIS vy

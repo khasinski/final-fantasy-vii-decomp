@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -25,9 +23,7 @@ extern s32 g_MagicVolleyCore[];
 extern SpriteRenderDesc g_MagicVolleyGlow;
 extern s16 g_MagicVolleyFade;
 extern s16 g_MagicVolleyAngle;
-extern void* g_MagicPrimBuffer;
 
-s32 BattleEffectRegister(void (*callback)(void));
 void MagicDrawRing(void);
 void MagicDrawDebris(void);
 void MagicDrawShard(void);

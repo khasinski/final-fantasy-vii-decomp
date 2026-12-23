@@ -1,28 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 angles[2];
-    s16 scale;
-    s16 pad12;
-    s16 length;
-    s16 speed;
-    s16 burst; // or a duration
-    s16 step;
-    s16 pad1C[2];
-} MagicIceEffect;
-
 extern MagicIceEffect g_BattleEffectSlots[];
 
 #define ICE_MODEL ((ModelRenderDesc*)0x1F800000)
-
-extern s32 g_MagicIce[];
-extern s32 g_MagicTargets;
 
 // Falls apart from the bottom up.
 void MagicDrawFallingIce(void) {

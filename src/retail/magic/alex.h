@@ -60,8 +60,8 @@ extern AlexEffect g_BattleEffectSlots[];
 extern SVECTOR g_BattleCameraPos;
 
 extern MATRIX g_MagicView;
-extern MATRIX g_MagicScene; // turned to the targets, behind or before them
-extern SVECTOR g_MagicSceneRotation;
+extern MATRIX g_MagicPlace; // turned to the targets, behind or before them
+extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
@@ -78,8 +78,8 @@ extern s32 g_MagicPitPage;
 extern POLY_F4 g_MagicPitCover[2][4];
 extern AlexPitWork* g_MagicPitWork;
 
-extern AlexSubSlot g_MagicSubSlots200[200];
-extern void (*g_MagicSubFuncs200[200])();
+extern AlexSubSlot g_MagicSubSlots[200];
+extern void (*g_MagicSubFuncs[200])();
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern SpriteRenderDesc g_MagicSmokeDesc2;
 extern SpriteAnim g_MagicSmokeAnim;
@@ -87,16 +87,15 @@ extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
 extern AlexModelWork* g_MagicDebrisWork;
 extern s16 g_BattleEffectCount;
-extern void* g_BattlePrim;
 
 void MagicCalcMorphDeltas(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas);
 void MagicApplyMorph(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas, s32 progress);
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicDrawGroundWave(void);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
-void MagicSubReset200(void);
-AlexSubSlot* MagicSubAlloc200(void (*update)());
-void MagicUpdateSubEffects200(void);
+void MagicClearSubEffects(void);
+AlexSubSlot* MagicNewSubEffect(void (*update)());
+void MagicUpdateSubEffects(void);
 void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale);
 
 // The effects in the order of the overlay.

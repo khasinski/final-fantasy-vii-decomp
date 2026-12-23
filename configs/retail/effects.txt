@@ -54,7 +54,7 @@ dia dispatch flip targets view dia
 dia1 card card_begin card_motion card_trigger dispatch geometry select dia1
 dia2 card card_begin card_motion card_trigger dispatch geometry select sailess dia2_resolve
 dise card dispatch_data geometry select dise
-dive dispatch_data flip_8000 dive dive_start dive_attack
+dive dispatch_data flip_8000 dive dive_start
 dokueki breath breath_cloud breath_start dispatch endpoints_8 flip
 dokufuki breath breath_puff_dark breath_start_mouth flip breath_cloud_dark
 dragonn dispatch select dragonn dragonn_spawn dragonn_start

@@ -4,13 +4,7 @@
 extern VECTOR g_MagicColumnScale;
 extern SVECTOR g_MagicColumnRotation;
 extern ModelRenderDesc g_MagicColumn;
-extern VECTOR g_MagicRingScale;
 extern SVECTOR g_MagicRingRotation;
-extern ModelRenderDesc g_MagicRing;
-extern VECTOR g_MagicCrackScale;
-extern SVECTOR g_MagicCrackRotation;
-extern ModelRenderDesc g_MagicCrack;
-extern u_long* g_MagicCrackModels[4];
 
 void MagicDrawColumn(void) {
     MATRIX view;

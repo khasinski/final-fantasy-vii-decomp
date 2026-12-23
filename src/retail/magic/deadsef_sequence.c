@@ -12,11 +12,7 @@ typedef struct {
 extern MagicActorState g_BattleActorStates[];
 extern s16 g_MagicCameraScript[];
 extern MATRIX g_MagicCameraView;
-extern SVECTOR g_MagicActorPos;
-extern SVECTOR g_MagicLight;
-extern MATRIX g_MagicActorMatrix;
 extern u8 g_BattleMenuLocked;
-extern CVECTOR g_BattleStageFarColor;
 
 void MagicUpdateFlicker(void);
 void MagicAddRays(void);
