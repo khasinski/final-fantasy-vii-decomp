@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nonoshi.h"
 
-#define LETTER_COUNT 5
 #define FLIGHT_FRAMES 20
 #define CLOSE_FRAME 40 // the letters have closed up
 #define PATH_FRAMES 80
@@ -19,7 +18,6 @@ extern VECTOR g_MagicShardsScale;
 extern SVECTOR g_MagicShardsAngles;
 extern s16 g_MagicLettersDone;
 extern ModelRenderDesc g_MagicLetter;
-extern s32* g_MagicLetterModels[LETTER_COUNT];
 
 void MagicDrawBattleImpact(void);
 

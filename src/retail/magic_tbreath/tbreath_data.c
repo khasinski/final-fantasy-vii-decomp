@@ -2,12 +2,13 @@
 // Animations, descriptors and settings of the effect tbreath.
 #if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has tbreath_data_jp.c
 #include "../magic/effect_data.h"
+#include "../magic/tbreath.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 481 + (row))
 
 extern u8 g_TbreathPage[];
-extern u_long g_TbreathTexture[]; // g_MagicTexture of the code
+extern u_long g_MagicTexture[];
 extern s32 g_TbreathBallModel[];
 extern s32 g_TbreathBallModel2[];
 extern s32 g_TbreathBallModel3[];
@@ -33,7 +34,7 @@ static SPRITE_ANIM(16) s_ImpactExactAnim = {
 
 static SPRITE_ANIM(1) s_BallGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 128, PAGE(1, 960, 0), PALETTE(4), 64, 64, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 2, PAGE(1, 960, 0), PALETTE(4)),
     },
 };
 
@@ -144,7 +145,7 @@ static SPRITE_ANIM(14) s_BoltAnim1 = {
 };
 
 // The second page takes the place of the pictures, which are in the video memory by then.
-void* g_MagicPageTable[2] = {g_TbreathPage, g_TbreathTexture};
+void* g_MagicPageTable[2] = {g_TbreathPage, g_MagicTexture};
 SpriteRenderDesc g_MagicBolt = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteAnim* g_MagicBoltAnims[2] = {(SpriteAnim*)&s_BoltAnim0, (SpriteAnim*)&s_BoltAnim1};
 s16 g_MagicFlashLevel = 0;
@@ -152,7 +153,7 @@ ModelRenderDesc g_MagicPillar = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAG
 SpriteRenderDesc g_MagicPillarGlow = {(SpriteAnim*)&s_PillarGlowAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicSpark = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicSparkAnims[2] = {(SpriteAnim*)&s_SparkAnim0, (SpriteAnim*)&s_SparkAnim1};
-s16 g_MagicSparkPictures[28] = {
+s16 g_MagicSparkPictures[PILLAR_FRAMES] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 };
 ModelRenderDesc g_MagicBall = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};

@@ -1,37 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "mod.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // or the target
-    s16 angle;
-    s16 type;
-    s16 radius;
-    s16 step; // or the frame of arrival
-    s16 target;
-    s16 caster;
-} MagicSerpentEffect;
-
-#define TRAIL_LENGTH 16
-#define SEGMENT_COUNT 14
-#define FULL_LEVEL 16
-#define SHADOW_FRAMES 60
-#define PUFF_FRAMES 30
-#define RING_COUNT 32
-
-extern MagicSerpentEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffAnims[3];
 extern s16 g_MagicTrailCursor;
 extern ModelRenderDesc g_MagicSegment;
-extern s32* g_MagicSegmentModels[SEGMENT_COUNT];
 extern s32* g_MagicHeadModels[4];
 extern s32* g_MagicHeadLights[3];
 extern s16 g_MagicSegmentLevel;
-extern s16 g_MagicSegmentScales[SEGMENT_COUNT];
 extern ModelRenderDesc g_MagicShadow;
 extern SVECTOR g_MagicShadowAngles;
 extern SpriteRenderDesc g_MagicRing;

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect thunder2.
 #include "../magic/effect_data.h"
+#include "../magic/debris_anim.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 480 + (row))
@@ -23,6 +24,7 @@ static SPRITE_ANIM(10) s_BoltAnim = {
     },
 };
 
+// only for g_MagicUnusedSprite
 static SPRITE_ANIM(2) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 2, {
         SPRITE_FRAME(SPRITE_TRANS, -16, -32, 192, 192, PAGE(1, 896, 0), PALETTE(8), 32, 32, 32, 32),
@@ -30,23 +32,21 @@ static SPRITE_ANIM(2) s_UnusedAnim = {
     },
 };
 
-static SPRITE_ANIM(20) s_DebrisAnim = {
-#include "../magic/anim_debris_20.h"
-};
+static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 0, 2, TPAGE(0, 1, 896, 0), getClut(128, 481));
 
-static SPRITE_ANIM(8) s_SpriteAnim0 = {
+static SPRITE_ANIM(8) s_SequenceAnim0 = {
 #include "../magic/anim_sprite_8.h"
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim1 = {
+static SPRITE_ANIM(8) s_SequenceAnim1 = {
 #include "../magic/anim_sprite_8.h"
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim2 = {
+static SPRITE_ANIM(8) s_SequenceAnim2 = {
 #include "../magic/anim_sprite_8_3.h"
 };
 
-static SPRITE_ANIM(8) s_SpriteAnim3 = {
+static SPRITE_ANIM(8) s_SequenceAnim3 = {
 #include "../magic/anim_sprite_8_4.h"
 };
 
@@ -65,10 +65,10 @@ static SPRITE_ANIM(8) s_UnusedAnim2 = {
 
 SpriteRenderDesc g_MagicSequence = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicAnimations[4] = {
-    (SpriteAnim*)&s_SpriteAnim0,
-    (SpriteAnim*)&s_SpriteAnim1,
-    (SpriteAnim*)&s_SpriteAnim2,
-    (SpriteAnim*)&s_SpriteAnim3,
+    (SpriteAnim*)&s_SequenceAnim0,
+    (SpriteAnim*)&s_SequenceAnim1,
+    (SpriteAnim*)&s_SequenceAnim2,
+    (SpriteAnim*)&s_SequenceAnim3,
 };
 SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};

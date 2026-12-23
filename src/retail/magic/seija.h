@@ -3,6 +3,8 @@
 
 #include "effect.h"
 
+#define HIT_COUNT 15
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -15,6 +17,8 @@ typedef struct {
 } MagicSwordEffect;
 
 extern MagicSwordEffect g_BattleEffectSlots[];
+extern s16 g_MagicJumpFrames[HIT_COUNT + 1];
+extern s16 g_MagicHitFrames[HIT_COUNT];
 
 void MagicUpdateSword(void);
 void MagicDrawSpark(void);

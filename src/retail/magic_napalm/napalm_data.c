@@ -8,7 +8,7 @@
 
 extern s32 g_NapalmMissileModel[];
 extern s32 g_NapalmBlastModel[];
-extern s32 g_NapalmWaveModel[]; // g_MagicWaveModel of the code
+extern s32 g_MagicWaveModel[];
 
 static SPRITE_ANIM(3) s_FlameAnim = {
     SPRITE_ANIM_MARK, 3, {
@@ -92,5 +92,5 @@ SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SP
 SVECTOR g_MagicBlastRotation = {0, 0, 0};
 ModelRenderDesc g_MagicBlast = {g_NapalmBlastModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicWaveLevel = 8;
-ModelRenderDesc g_MagicWave = {g_NapalmWaveModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicWave = {g_MagicWaveModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 #endif

@@ -3,8 +3,6 @@
 
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
-extern s32 g_MagicRockSizes[ROCK_KINDS];  // of the models
-extern s32 g_MagicRockScales[ROCK_KINDS]; // as they should look
 extern s32 g_MagicImpactTargets;
 extern MagicEruptionEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];

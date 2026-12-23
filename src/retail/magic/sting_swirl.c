@@ -1,7 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "sting.h"
 
-#define SWIRL_SHAPES 8
 #define SHAPE_FRAMES 4
 #define SWIRL_DISTANCE 1000
 
@@ -15,7 +14,6 @@ extern s32 g_MagicSwirlSide;
 extern SVECTOR g_MagicSwirlDustAngles;
 extern VECTOR g_MagicSwirlDustScale;
 extern ModelRenderDesc g_MagicSwirl;
-extern SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1];
 extern SVECTOR g_MagicSwirlAngles;
 extern VECTOR g_MagicSwirlScale;
 extern MagicSwirlModel g_MagicSwirlModel;

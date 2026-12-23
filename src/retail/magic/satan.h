@@ -70,6 +70,7 @@ extern u8 g_BattleMenuLocked;
 extern SatanQueue g_MagicQueues[SATAN_SPIRITS];
 extern s32 g_MagicSpiritCount;
 extern SatanSpirit g_MagicSpirits[SATAN_SPIRITS];
+extern SatanPath g_MagicPaths[SATAN_SPIRITS];
 extern u8 g_MagicTerrainModel[];
 extern SVECTOR g_MagicTerrainVerts[TERRAIN_VERTICES];
 extern void* g_MagicPrim;
