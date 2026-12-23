@@ -64,7 +64,7 @@ elecball ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
 energy beam_head blast debris_long dispatch energy_beam energy_burst energy_whirl flip hado_flash impact impact_battle_2800 launch targets view
 erave dispatch_data geometry select erave erave_debris erave_hit erave_spray
-escape dispatch escape_copy escape_start
+escape dispatch escape_copy escape_start escape_tick
 esna dispatch flip_large esna esna_start
 faiga dispatch select faiga
 faiga2 dispatch select model_cue firaga2
