@@ -28,6 +28,10 @@ extern struct { s32 value; } g_yFrame, g_yFocus;
 
 extern struct { s32 value; } g_yRacing;
 #define g_xRacing (*&g_yRacing.value)
+typedef struct { u32 addr : 24, len : 8; u32 r0 : 8, g0 : 8, b0 : 8, code : 8; } BITS;
+static inline void SetHalf0(POLY_F4* p, u8 v) { p->r0 = v; }
+static inline void SetHalf1(POLY_F4* p, u8 v) { p->g0 = v; }
+static inline void SetHalf2(POLY_F4* p, u8 v) { p->b0 = v; }
 #define PRIM g_ChocoboCurBuf->prims[g_ChocoboPrimCount]
 #define ADD_PRIM(layer)                         \
     addPrim(&g_ChocoboCurBuf->ot[layer], &PRIM); \
@@ -41,7 +45,6 @@ void ChocoboDrawHud(void) {
     ChocoboOrder order[NUM_CHOCOBO];
     ChocoboOrder swap;
     Chocobo* racer;
-    Chocobo* racers;
     u32 i;
     u32 j;
     s32 k;
@@ -69,8 +72,9 @@ void ChocoboDrawHud(void) {
             }
         }
         for (i = 0; i < NUM_CHOCOBO; i++) {
-            racers = g_ChocoboRacers;
-            racer = &racers[order[i].id];
+            Chocobo* racers = g_ChocoboRacers;
+            Chocobo* racer = &racers[order[i].id];
+
             if (g_xRacing) {
                 PLACE(i)->x0 = i * 40 + 8;
                 MOUNT(i)->x0 = i * 40 + 16;
@@ -167,13 +171,11 @@ void ChocoboDrawHud(void) {
                     ((P_TAG*)&g_ChocoboCurBuf->racerMarkers[k])->b0 = color->b;
                 }
             } else {
-                {
-                    CVECTOR* color = &g_ChocoboIndicatorColors[k];
+                CVECTOR* color = &g_ChocoboIndicatorColors[k];
 
-                    ((u8*)&g_ChocoboCurBuf->racerMarkers[k])[4] = color->r / 2;
-                    ((u8*)&g_ChocoboCurBuf->racerMarkers[k])[5] = color->g / 2;
-                    ((u8*)&g_ChocoboCurBuf->racerMarkers[k])[6] = color->b / 2;
-                }
+                { POLY_F4* marker = (POLY_F4*)(k * sizeof(POLY_F4) + (u32)g_ChocoboCurBuf); marker = ((ChocoboGpuBuffer*)marker)->racerMarkers; marker->r0 = color->r / 2; }
+                { POLY_F4* marker = (POLY_F4*)(k * sizeof(POLY_F4) + (u32)g_ChocoboCurBuf); marker = ((ChocoboGpuBuffer*)marker)->racerMarkers; marker->g0 = color->g / 2; }
+                { POLY_F4* marker = (POLY_F4*)(k * sizeof(POLY_F4) + (u32)g_ChocoboCurBuf); marker = ((ChocoboGpuBuffer*)marker)->racerMarkers; marker->b0 = color->b / 2; }
             }
             if (k == g_xFocus) {
                 addPrim(&g_ChocoboCurBuf->ot[1], &g_ChocoboCurBuf->racerMarkers[k]);
