@@ -587,7 +587,7 @@ void SubProbePlayer(void) {
 
 #endif
 
-// Draws a dotted line from the sea floor up to the submarine of the player.
+// Draws a line from the sea floor up to the submarine of the player, a scale with a tick for every 64 units.
 void SubDrawPlayerDepth(void) {
     u_long* ot;
     u8* prim;
