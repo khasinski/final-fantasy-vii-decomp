@@ -83,10 +83,10 @@ void HighwayCameraUpdate(s32 trackPos) {
     SVECTOR near;
     SVECTOR far;
     VECTOR unused1; // The same.
-    VECTOR delta[6];
-    VECTOR norm[6];
-    s32 dist[6];
-    s32 vol[6];
+    VECTOR delta[NUM_HIGHWAY_RIDERS];
+    VECTOR norm[NUM_HIGHWAY_RIDERS];
+    s32 dist[NUM_HIGHWAY_RIDERS];
+    s32 vol[NUM_HIGHWAY_RIDERS];
     s32 pan;
     s32 lift;
     s32 offset;
@@ -94,21 +94,24 @@ void HighwayCameraUpdate(s32 trackPos) {
     RideNode* node;
     HighwayRiderState* state;
 
-    delta[0].vx = g_HighwayRiders->nodes[0]->m.t[0] - g_HighwayCameraEye.vx;
-    delta[0].vy = g_HighwayRiders->nodes[0]->m.t[1] - g_HighwayCameraEye.vy;
-    delta[0].vz = g_HighwayRiders->nodes[0]->m.t[2] - g_HighwayCameraEye.vz;
-    dist[0] = SquareRoot0(delta[0].vx * delta[0].vx + delta[0].vy * delta[0].vy + delta[0].vz * delta[0].vz);
-    vol[0] = dist[0] >> 5;
-    GET_PAN_AND_DAMPING(0);
-    g_HighwayEngineVolumeCopy = g_HighwayEngineVolume = AKAO_VOL_MAX - vol[0];
+    // The player is g_HighwayRiders-> here: with [HIGHWAY_PLAYER] GCC computes the addresses in another way.
+    delta[HIGHWAY_PLAYER].vx = g_HighwayRiders->nodes[0]->m.t[0] - g_HighwayCameraEye.vx;
+    delta[HIGHWAY_PLAYER].vy = g_HighwayRiders->nodes[0]->m.t[1] - g_HighwayCameraEye.vy;
+    delta[HIGHWAY_PLAYER].vz = g_HighwayRiders->nodes[0]->m.t[2] - g_HighwayCameraEye.vz;
+    dist[HIGHWAY_PLAYER] = SquareRoot0(delta[HIGHWAY_PLAYER].vx * delta[HIGHWAY_PLAYER].vx +
+                                       delta[HIGHWAY_PLAYER].vy * delta[HIGHWAY_PLAYER].vy +
+                                       delta[HIGHWAY_PLAYER].vz * delta[HIGHWAY_PLAYER].vz);
+    vol[HIGHWAY_PLAYER] = dist[HIGHWAY_PLAYER] >> 5;
+    GET_PAN_AND_DAMPING(HIGHWAY_PLAYER);
+    g_HighwayEngineVolumeCopy = g_HighwayEngineVolume = AKAO_VOL_MAX - vol[HIGHWAY_PLAYER];
     HighwaySetSlotPan(pan, HIGHWAY_SFX_ACTION);
     HighwaySetSlotPan(pan, HIGHWAY_SFX_PLAYER_ENGINE);
     HighwaySetSlotVolume(g_HighwayEngineVolume, HIGHWAY_SFX_CRASH);
     HighwaySetSlotVolume(g_HighwayEngineVolume, HIGHWAY_SFX_PLAYER_ENGINE);
     g_HighwayNearestEnemyDist = 0x7FFFFFFF;
     g_HighwayNearestEnemy = 0;
-    g_HighwayNearestRiderDist = dist[0];
-    for (i = 1; i < 6; i++) {
+    g_HighwayNearestRiderDist = dist[HIGHWAY_PLAYER];
+    for (i = HIGHWAY_TRUCK; i < NUM_HIGHWAY_RIDERS; i++) {
         node = g_HighwayRiders[i].nodes[0];
         delta[i].vx = node->m.t[0] - g_HighwayCameraEye.vx;
         delta[i].vy = node->m.t[1] - g_HighwayCameraEye.vy;
@@ -116,10 +119,12 @@ void HighwayCameraUpdate(s32 trackPos) {
         state = &g_HighwayRiders[i].state;
         dist[i] = SquareRoot0(delta[i].vx * delta[i].vx + delta[i].vy * delta[i].vy + delta[i].vz * delta[i].vz);
         vol[i] = dist[i] >> 5;
-        if (dist[i] < g_HighwayNearestRiderDist && i > 0 && state->common.status != HIGHWAY_RIDER_INACTIVE) {
+        if (dist[i] < g_HighwayNearestRiderDist && i > HIGHWAY_PLAYER &&
+            state->common.status != HIGHWAY_RIDER_INACTIVE) {
             g_HighwayNearestRiderDist = dist[i];
         }
-        if (dist[i] < g_HighwayNearestEnemyDist && i >= 2 && state->common.status != HIGHWAY_RIDER_INACTIVE) {
+        if (dist[i] < g_HighwayNearestEnemyDist && i >= HIGHWAY_ENEMY0 &&
+            state->common.status != HIGHWAY_RIDER_INACTIVE) {
             g_HighwayNearestEnemy = i;
             g_HighwayNearestEnemyDist = dist[i];
         }
@@ -263,6 +268,7 @@ void HighwayCameraUpdate(s32 trackPos) {
     g_HighwayCameraYaw = rot.vy;
 }
 
+// Empty in the game, and nothing calls it.
 void HighwayCameraHook(void) {}
 
 void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 step) {
@@ -274,7 +280,7 @@ void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 step) {
     g_HighwayCameraPathEnd = ((g_HighwayPathLen - 1) << 16) - 1;
 }
 
-// Load path pathIndex: like the path part of JetObjectPathLoad.
+// Find a path in the data file for HighwayCameraSetPath and HighwayRiderSetPath, like JetObjectPathLoad.
 void HighwayPathLoad(u8 pathIndex) {
     s32* lengths;
     s32* offsets;

@@ -178,11 +178,11 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
         obj->index = index;
         if (parentIndex == 0) {
             obj->node = RideNodeAlloc(rawId, 0, 0, 1, &g_RideRootNode, spawn->position.vx, spawn->position.vy,
-                                     spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
+                                      spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         } else {
             parentObj = &g_JetObjects[parentIndex];
             obj->node = RideNodeAlloc(rawId, 0, 0, 1, parentObj->node, spawn->position.vx, spawn->position.vy,
-                                     spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
+                                      spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         }
         minX = g_RideModelInfo[modelId].boundsMin.vx;
         maxX = g_RideModelInfo[modelId].boundsMax.vx;
