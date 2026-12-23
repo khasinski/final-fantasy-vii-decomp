@@ -180,9 +180,9 @@ void ChocoboDrawHud(void) {
         }
     }
     racer = g_ChocoboRacers;
-    ADD_BUFFER_PRIM(3, gauge);
+    ADD_BUFFER_PRIM(3, courseMap);
     if (PLAYER_RACING) {
-        if (racer->startDelay && FRAME & 4) {
+        if (racer->dashTime && FRAME & 4) {
             BUFFER->gaugeFrame.clut = 0x3CA7;
         } else {
             BUFFER->gaugeFrame.clut = 0x2064;

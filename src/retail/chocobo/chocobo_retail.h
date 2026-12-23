@@ -20,22 +20,22 @@ typedef struct {
     /* 0x30 */ SVECTOR targetRot;
     /* 0x38 */ SVECTOR rot;
     /* 0x40 */ SVECTOR prevPos;
-    /* 0x48 */ s16 startDelay;
-    /* 0x4A */ u8 reserved4A[0x2];
+    /* 0x48 */ s16 dashTime; // In segments. A dash uses topSpeed and costs stamina.
+    /* 0x4A */ s16 smoothLane;
     /* 0x4C */ s16 effectMode;
-    /* 0x4E */ s16 reserved4E;
-    /* 0x50 */ u8 reserved50[0x2];
-    /* 0x52 */ s16 speedMode;
-    /* 0x54 */ u8 reserved54[0x2];
+    /* 0x4E */ s16 targetSpeed; // paceSpeed follows it as fast as the acceleration allows.
+    /* 0x50 */ s16 laneBias; // Added to each change of the lane. No code sets it.
+    /* 0x52 */ s16 racingLine; // 0 is the line of the cleverest birds, 3 the worst one.
+    /* 0x54 */ s16 paceSpeed; // Speed without the effects of the course.
     /* 0x56 */ s16 runSpeed;
     /* 0x58 */ s16 topSpeed;
-    /* 0x5A */ u8 reserved5A[0x2];
-    /* 0x5C */ s16 reserved5C;
+    /* 0x5A */ s16 speedChange; // Percent that targetSpeed gains at each segment, counted down to 0.
+    /* 0x5C */ s16 unk5C; // An eighth of the intelligence. No code reads it.
     /* 0x5E */ s16 acceleration;
     /* 0x60 */ s16 manualControl;
     /* 0x62 */ s16 cooperation;
     /* 0x64 */ s16 intelligence;
-    /* 0x66 */ s16 reserved66;
+    /* 0x66 */ s16 laneStep; // Largest change of the lane at one segment.
     /* 0x68 */ s32 stamina;
     /* 0x6C */ s32 maxStamina;
     /* 0x70 */ s16 finishPlace;
@@ -43,33 +43,33 @@ typedef struct {
     /* 0x74 */ s16 riderTime;
     /* 0x76 */ s16 animationStep;
     /* 0x78 */ s16 lastAnimation;
-    /* 0x7A */ u8 reserved7A[0x2];
-    /* 0x7C */ s16 laneWeight;
+    /* 0x7A */ u8 unk7A[0x2];
+    /* 0x7C */ s16 laneWeight; // Place between the sides p1 (0) and p0 (256) of the course.
     /* 0x7E */ s16 finished;
     /* 0x80 */ s16 animation;
     /* 0x82 */ s16 rank;
-    /* 0x84 */ s16 reserved84;
-    /* 0x86 */ s16 abilityFlags;
+    /* 0x84 */ s16 stuckTime; // Frames since the last new segment. After 16 the bird is put back on the course.
+    /* 0x86 */ s16 slowSurfaces; // The surfaces of the course that slow the bird down.
     /* 0x88 */ u8 name[8];
     /* 0x90 */ s16 riderModel;
     /* 0x92 */ s16 mountModel;
-    /* 0x94 */ s16 countdown;
-    /* 0x96 */ s16 reserved96;
-    /* 0x98 */ s16 speedTarget;
-    /* 0x9A */ s16 accelDelay;
-    /* 0x9C */ s16 effect7;
-    /* 0x9E */ s16 reserved9E;
-    /* 0xA0 */ s16 slowStart;
-    /* 0xA2 */ s16 effect12;
+    /* 0x94 */ s16 cryDelay; // Frames until the bird of the player can cry again when it is pushed.
+    /* 0x96 */ s16 spurtLane; // The lane at the start, taken again in the final spurt.
+    /* 0x98 */ s16 spurtSegment; // The final spurt starts here.
+    /* 0x9A */ s16 canSpurt;
+    /* 0x9C */ s16 effect7; // Set by an item effect. No code reads it.
+    /* 0x9E */ s16 unk9E;
+    /* 0xA0 */ s16 fastStart; // A long and very fast dash after the start.
+    /* 0xA2 */ s16 steadySpeed; // Always runs at runSpeed when it does not dash.
 } Chocobo;
 
 typedef struct {
-    /* 0x00 */ SVECTOR p0;
-    /* 0x08 */ SVECTOR p1;
-    /* 0x10 */ u8 reserved10;
+    /* 0x00 */ SVECTOR p0; // pad: number of a sound of the course
+    /* 0x08 */ SVECTOR p1; // pad: node whose animation starts
+    /* 0x10 */ s8 event;   // Camera event that the first racer starts.
     /* 0x11 */ u8 prop;
-    /* 0x12 */ u8 reserved12;
-    /* 0x13 */ s8 drawFlags;
+    /* 0x12 */ u8 visibleCount;
+    /* 0x13 */ s8 surface; // Bits 0 and 1 slow some birds down, bit 7 hides the back faces.
     /* 0x14 */ u8 r;
     /* 0x15 */ u8 g;
     /* 0x16 */ u8 b;
@@ -103,10 +103,10 @@ typedef struct {
     /* 0x04000 */ OT_TYPE menuOt[4];
     /* 0x04010 */ ChocoboPrim prims[2500];
     /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
-    /* 0x1C740 */ POLY_FT4 gauge;
-    /* 0x1C768 */ u8 reserved1C768[0x18];
+    /* 0x1C740 */ POLY_FT4 courseMap;
+    /* 0x1C768 */ u8 unk1C768[0x18];
     /* 0x1C780 */ POLY_F4 gaugeFill;
-    /* 0x1C798 */ u8 reserved1C798[0x28];
+    /* 0x1C798 */ u8 unk1C798[0x28];
     /* 0x1C7C0 */ POLY_FT4 gaugeFrame;
     /* 0x1C7E8 */ OT_TYPE ot2[4];
     /* 0x1C7F8 */ POLY_G3 polys[250];
@@ -121,15 +121,15 @@ typedef struct {
 typedef struct {
     /* 0x0 */ u8 index;
     /* 0x1 */ u8 otBits;
-    /* 0x2 */ u8 reserved2[2];
+    /* 0x2 */ u8 unk2[2];
     /* 0x04 */ ChocoboGpuBuffer* cur;
-    /* 0x08 */ u8 reserved8[4];
+    /* 0x08 */ u8 unk8[4];
     /* 0x0C */ DRAWENV draw[2];
     /* 0xC4 */ DISPENV disp[2];
 } ChocoboGpuBufferPtr;
 
 typedef struct {
-    /* 0x0 */ s32 reserved0;
+    /* 0x0 */ s32 unk0;
     /* 0x4 */ u32 pressed;
     /* 0x8 */ s32 frame;
 } ChocoboPadState;
@@ -156,14 +156,14 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s32 startFrame;
-    /* 0x04 */ s32 eventFrame;
+    /* 0x04 */ s32 finalSpurt; // Set when a racer spurts. No code reads it.
     /* 0x08 */ s32 finishFrames;
     /* 0x0C */ s32 eventIndex;
-    /* 0x10 */ u8 reserved10[0x4]; // g_ChocoboClassDelay
+    /* 0x10 */ u8 unk10[0x4]; // g_ChocoboClassDelay
     /* 0x14 */ ChocoboTrackEvent event;
     /* 0x28 */ s16 vblank;
-    /* 0x2A */ s16 reserved2A;
-    /* 0x2C */ s32 reserved2C;
+    /* 0x2A */ s16 unk2A;
+    /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 fadeSpeed;
 } ChocoboEventState;
 
@@ -174,9 +174,9 @@ typedef struct {
     /* 0x6 */ s16 flags;
     /* 0x8 */ s16 step;
     /* 0xA */ s16 frame;
-    /* 0xC */ u8 r;
-    /* 0xD */ u8 g;
-    /* 0xE */ u8 b;
+    /* 0xC */ u8 rotX;
+    /* 0xD */ u8 rotY;
+    /* 0xE */ u8 rotZ;
     /* 0xF */ u8 model;
 } ChocoboTrackNode;
 
@@ -213,12 +213,18 @@ typedef struct ChocoboTri {
 typedef struct {
     /* 0x0 */ u16 opcode;
     /* 0x2 */ u16 params[6];
-    /* 0xE */ u8 reservedE[2];
+    /* 0xE */ u8 unkE[2];
 } ChocoboTrackSound;
+
+// The lanes that the racers aim at in a segment, and the 1024ths of their speed that they gain there.
+typedef struct {
+    /* 0x0 */ u8 lane[4];
+    /* 0x4 */ s8 speed[4];
+} ChocoboRacingLines;
 
 typedef struct {
     /* 0x00 */ s32 count;
-    /* 0x04 */ s32 baseSpeed;
+    /* 0x04 */ s32 spurtSegment;
     /* 0x08 */ ChocoboTrackSegment* segments;
     /* 0x0C */ s32 quadCount;
     /* 0x10 */ ChocoboCourseQuad* quads;
@@ -227,11 +233,11 @@ typedef struct {
     /* 0x1C */ s16* commandOffsets;
     /* 0x20 */ u32* commands;
     /* 0x24 */ s16 nTris;
-    /* 0x26 */ u8 reserved26[0x2];
+    /* 0x26 */ u8 unk26[0x2];
     /* 0x28 */ ChocoboTri* tris;
     /* 0x2C */ s32 spriteCount;
     /* 0x30 */ ChocoboCourseSprite* sprites;
-    /* 0x34 */ u8 reserved34[4];
+    /* 0x34 */ ChocoboRacingLines* racingLines;
     /* 0x38 */ ChocoboTrackEvent* events;
     /* 0x3C */ u32 nodeCount;
     /* 0x40 */ ChocoboTrackNode* nodes;
@@ -242,13 +248,13 @@ typedef struct {
     /* 0x00 */ s32 count;
     /* 0x04 */ s32 endSegment;
     /* 0x08 */ u32 previousButtons;
-    /* 0x0C */ u8 reservedC[0x4]; // g_ChocoboTrack
+    /* 0x0C */ u8 unkC[0x4]; // g_ChocoboTrack
     /* 0x10 */ s32 selectedRacer;
     /* 0x14 */ s32 eventRacer;
     /* 0x18 */ s16 drawStart;
-    /* 0x1A */ s16 reserved1A;
+    /* 0x1A */ s16 unk1A;
     /* 0x1C */ s16 drawEnd;
-    /* 0x1E */ s16 reserved1E;
+    /* 0x1E */ s16 unk1E;
     /* 0x20 */ s32 raceClass;
     /* 0x24 */ s16 queuedEvent;
 } ChocoboTrackHolder;
@@ -460,8 +466,8 @@ extern u8 g_ChocoboTeiohName[8];
 extern s16 g_ChocoboState0;
 extern s16 g_ChocoboState1;
 extern s16 g_ChocoboState2;
-extern POLY_FT4 g_ChocoboGaugeTemplateA;
-extern POLY_FT4 g_ChocoboGaugeTemplateB;
+extern POLY_FT4 g_ChocoboCourseMapTemplate;
+extern POLY_FT4 g_ChocoboGaugeFrameTemplate;
 void ChocoboLoadMusic(void);
 void ChocoboLoadTrackData(s32 course, s32 bg);
 void ChocoboInitModels(FieldModelData* data, s32 course);

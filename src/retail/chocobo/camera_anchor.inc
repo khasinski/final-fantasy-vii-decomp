@@ -49,7 +49,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     toRacer.vz = c->pos.vz - seg->p0.vz;
     OuterProduct12(&side, &toRacer, &side);
     if (side.vy >= 0) {
-        c->reserved84 = 0;
+        c->stuckTime = 0;
         last = c->segment + 60;
         for (i = c->segment; i < last; i++) {
             id = (i + g_ChocoboSegCount) % g_ChocoboSegCount;

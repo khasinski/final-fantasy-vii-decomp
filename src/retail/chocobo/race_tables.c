@@ -6,9 +6,9 @@
      left, bottom, u, vBottom, 0, right, bottom, uRight, vBottom, 0}
 
 // The map of the course.
-POLY_FT4 g_ChocoboGaugeTemplateA = GAUGE(252, 24, 316, 56, 0, 0, 64, 32);
+POLY_FT4 g_ChocoboCourseMapTemplate = GAUGE(252, 24, 316, 56, 0, 0, 64, 32);
 // The frame of the stamina gauge.
-POLY_FT4 g_ChocoboGaugeTemplateB = GAUGE(20, 120, 36, 216, 236, 159, 251, 255);
+POLY_FT4 g_ChocoboGaugeFrameTemplate = GAUGE(20, 120, 36, 216, 236, 159, 251, 255);
 
 // The classes C to S.
 ChocoboClassSpeed g_ChocoboClassSpeeds[4] = {

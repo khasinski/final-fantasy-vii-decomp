@@ -60,20 +60,20 @@ void ChocoboSetupRacers(void) {
             c->manualControl = 1;
             c->stamina = c->maxStamina = stamina;
             c->effectMode = stats[8];
-            c->reserved5C = c->intelligence / 10;
+            c->unk5C = c->intelligence / 10;
             switch (stats[7]) {
             case 1:
-                c->abilityFlags = 1;
+                c->slowSurfaces = 1;
                 break;
             case 2:
-                c->abilityFlags = 2;
+                c->slowSurfaces = 2;
                 break;
             case 3:
             case 4:
-                c->abilityFlags = 0;
+                c->slowSurfaces = 0;
                 break;
             default:
-                c->abilityFlags = 3;
+                c->slowSurfaces = 3;
                 break;
             }
             c->intelligence = Savemap.memory_bank_3[16];
@@ -89,38 +89,38 @@ void ChocoboSetupRacers(void) {
             c->manualControl = 1;
             c->stamina = c->maxStamina = stamina;
             c->effectMode = (rand() & 7) ? 0 : 2;
-            c->abilityFlags = 3;
-            c->reserved5C = c->intelligence / 10;
+            c->slowSurfaces = 3;
+            c->unk5C = c->intelligence / 10;
             c->intelligence = (rand() & 1) * 50 + 50;
         }
         if (c->intelligence < 40) {
-            c->speedMode = 3;
-            c->reserved66 = (40 - c->intelligence) / 10;
+            c->racingLine = 3;
+            c->laneStep = (40 - c->intelligence) / 10;
         } else if (c->intelligence < 60) {
-            c->speedMode = 2;
-            c->reserved66 = (60 - c->intelligence) / 5;
+            c->racingLine = 2;
+            c->laneStep = (60 - c->intelligence) / 5;
         } else if (c->intelligence < 80) {
-            c->speedMode = 1;
-            c->reserved66 = (80 - c->intelligence) / 5;
+            c->racingLine = 1;
+            c->laneStep = (80 - c->intelligence) / 5;
         } else {
-            c->speedMode = 0;
-            c->reserved66 = (110 - c->intelligence) / 5;
+            c->racingLine = 0;
+            c->laneStep = (110 - c->intelligence) / 5;
         }
-        c->reserved5C = c->intelligence / 8;
-        c->speedTarget = g_ChocoboTrack->baseSpeed;
+        c->unk5C = c->intelligence / 8;
+        c->spurtSegment = g_ChocoboTrack->spurtSegment;
         c->rank = i;
         c->speed = c->runSpeed / 2;
-        c->reserved84 = 0;
-        c->slowStart = 0;
-        c->reserved9E = 0;
+        c->stuckTime = 0;
+        c->fastStart = 0;
+        c->unk9E = 0;
         c->effect7 = 0;
-        c->effect12 = 0;
+        c->steadySpeed = 0;
         lane = c->laneWeight;
-        c->reserved96 = lane;
-        c->reserved4E = c->runSpeed;
+        c->spurtLane = lane;
+        c->targetSpeed = c->runSpeed;
         c->segment = 10;
         c->nextSegment = 11;
-        c->accelDelay = -1;
+        c->canSpurt = -1;
         w = 256 - lane;
         c->pos.vx = (g_ChocoboSegments[c->segment].p0.vx * c->laneWeight + g_ChocoboSegments[c->segment].p1.vx * w) / 256;
         c->pos.vy = (g_ChocoboSegments[c->segment].p0.vy * c->laneWeight + g_ChocoboSegments[c->segment].p1.vy * w) / 256;
@@ -166,7 +166,7 @@ void ChocoboSetupRacers(void) {
         g_ChocoboRacers[1].topSpeed += g_ChocoboRacers[1].topSpeed / 10;
         g_ChocoboRacers[1].riderModel = 2;
         g_ChocoboRacers[1].movementMode = 3;
-        g_ChocoboRacers[1].abilityFlags = 0;
+        g_ChocoboRacers[1].slowSurfaces = 0;
         g_ChocoboRacers[1].riderModel = 9;
         g_ChocoboRacers[1].mountModel = 1;
     }

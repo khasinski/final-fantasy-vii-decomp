@@ -149,10 +149,10 @@ void MINI_Chocobo(void) {
         if (++g_ChocoboEventState.startFrame == 60) {
             g_ChocoboModeFlags.raceStarted = -1;
             for (k = 0; k < NUM_CHOCOBO; k++) {
-                if (chocobos[k].slowStart) {
-                    chocobos[k].startDelay = 60;
+                if (chocobos[k].fastStart) {
+                    chocobos[k].dashTime = 60;
                 } else {
-                    chocobos[k].startDelay = 10;
+                    chocobos[k].dashTime = 10;
                 }
             }
         }
@@ -199,7 +199,7 @@ void MINI_Chocobo(void) {
             g_ChocoboEventState.fadeSpeed = 0;
             break;
         }
-        chocobos->countdown--;
+        chocobos->cryDelay--;
         VSync(2);
         g_ChocoboPadState.frame++;
         g_ChocoboEventState.vblank = VSync(1);
@@ -303,9 +303,9 @@ void ChocoboDrawTrackPropRange(s32 start, s32 end) {
         model->translationX = prop->x;
         model->translationY = prop->y;
         model->translationZ = prop->z;
-        model->rotationX = prop->r;
-        model->rotationY = prop->g;
-        model->rotationZ = prop->b;
+        model->rotationX = prop->rotX;
+        model->rotationY = prop->rotY;
+        model->rotationZ = prop->rotZ;
         PushMatrix();
         *(u_long*)getScratchAddr(0) = 3;
         KawaiBuildBoneMatrices(&table->data->models[id], &g_ChocoboWorldMatrix, 0, prop->frame);

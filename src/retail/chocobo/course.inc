@@ -192,7 +192,7 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end) {
             if (--count < 0) {
                 break;
             }
-            cull = g_ChocoboSegments[++start].drawFlags & 0x80;
+            cull = g_ChocoboSegments[++start].surface & 0x80;
         }
         switch ((u8)(command >> 16)) {
         case 0:

@@ -48,8 +48,8 @@ void ChocoboRaceInit(void) {
     g_ChocoboEventState.startFrame = 0;
     g_ChocoboEventState.finishFrames = 0;
     g_ChocoboModeFlags.raceStarted = 0;
-    g_ChocoboEventState.eventFrame = 0;
-    g_ChocoboRacers[0].countdown = 30;
+    g_ChocoboEventState.finalSpurt = 0;
+    g_ChocoboRacers[0].cryDelay = 30;
     g_ChocoboFocus.racer = 0;
 }
 
@@ -147,14 +147,14 @@ void ChocoboInit(void) {
     SetSemiTrans(&g_ChocoboBuffers[0].bg, 1);
     g_ChocoboBuffers[1].bg = g_ChocoboBuffers[0].bg;
 
-    g_ChocoboBuffers[0].gauge = g_ChocoboGaugeTemplateA;
-    SetPolyFT4(&g_ChocoboBuffers[0].gauge);
-    SetSemiTrans(&g_ChocoboBuffers[0].gauge, 1);
-    g_ChocoboBuffers[0].gauge.clut = GetClut(576, 128);
-    g_ChocoboBuffers[0].gauge.tpage = GetTPage(0, 0, 384, 0);
-    g_ChocoboBuffers[1].gauge = g_ChocoboBuffers[0].gauge;
+    g_ChocoboBuffers[0].courseMap = g_ChocoboCourseMapTemplate;
+    SetPolyFT4(&g_ChocoboBuffers[0].courseMap);
+    SetSemiTrans(&g_ChocoboBuffers[0].courseMap, 1);
+    g_ChocoboBuffers[0].courseMap.clut = GetClut(576, 128);
+    g_ChocoboBuffers[0].courseMap.tpage = GetTPage(0, 0, 384, 0);
+    g_ChocoboBuffers[1].courseMap = g_ChocoboBuffers[0].courseMap;
 
-    g_ChocoboBuffers[0].gaugeFrame = g_ChocoboGaugeTemplateB;
+    g_ChocoboBuffers[0].gaugeFrame = g_ChocoboGaugeFrameTemplate;
     SetPolyFT4(&g_ChocoboBuffers[0].gaugeFrame);
     SetSemiTrans(&g_ChocoboBuffers[0].gaugeFrame, 1);
     g_ChocoboBuffers[0].gaugeFrame.clut = GetClut(576, 129);
