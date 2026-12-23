@@ -21,7 +21,6 @@ extern ModelRenderDesc g_MagicSpark;
 extern VECTOR g_MagicSparkScale;
 extern u_long* g_MagicSparkModels[4];
 extern MATRIX g_MagicBeamBasis;
-extern CVECTOR g_BattleStageFarColor;
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
@@ -29,7 +28,6 @@ void MagicDrawFlash(void);
 void MagicDrawBall(void);
 void MagicDrawBolt(void);
 void MagicDrawBeamHead(void);
-void MagicDrawImpact(void);
 
 void MagicDrawSpark(void) {
     MATRIX matrix;

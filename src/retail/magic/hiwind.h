@@ -30,6 +30,9 @@ typedef struct {
     AkaoExec();
 
 extern MagicBombEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicTargetPos;
+extern s16 g_MagicTargets;
+extern s8 g_BattleMenuLocked;
 
 void MagicDrawFlash(void);
 void MagicSpawnFlames(void);

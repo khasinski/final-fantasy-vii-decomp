@@ -25,6 +25,7 @@ typedef struct {
 #define RING_COUNT 32
 
 extern MagicSerpentEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
 
 void MagicDrawPuff(void);
 void MagicUpdate(void);

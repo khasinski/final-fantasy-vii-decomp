@@ -31,7 +31,6 @@ extern void* g_BattlePrim;
 
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleAddDrawModePrim(u_long* ot, u16 tpage);
 
 void MagicDrawSplash(void) {
     MagicJetEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];

@@ -23,6 +23,8 @@ typedef struct {
 } MagicFrogEffect;
 
 extern MagicFrogEffect g_BattleEffectSlots[];
+extern s32 g_MagicTarget;
+extern s32 g_MagicNextPuff;
 
 void MagicUpdatePuffs(void);
 void MagicUpdateStars(void);

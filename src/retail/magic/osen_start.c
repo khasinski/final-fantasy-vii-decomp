@@ -15,7 +15,6 @@ extern MagicSpriteEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern u8 g_MagicTexture[];
 
-void MagicFlipPage(void);
 void MagicUpdateAttack(void);
 
 void MagicStart(s32 targets, s32 caster) {

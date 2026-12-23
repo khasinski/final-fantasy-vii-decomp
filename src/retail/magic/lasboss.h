@@ -19,6 +19,10 @@ typedef struct {
 } MagicRiseEffect;
 
 extern MagicRiseEffect g_BattleEffectSlots[];
+extern void* g_BattlePrim;
+extern s16 g_MagicTunnelScale;
+extern s16 g_MagicTargets;
+extern u8 g_BattleMenuLocked;
 
 void MagicDrawFlash(void);
 void MagicDrawSpark(void);

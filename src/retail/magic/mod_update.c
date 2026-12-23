@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mod.h"
 
-extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
-
 void MagicUpdate(void) {
     SVECTOR offset;
     MagicSerpentEffect* effect = CURRENT_EFFECT;

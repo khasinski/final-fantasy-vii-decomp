@@ -18,10 +18,8 @@ typedef struct {
 extern u_long g_MagicTexture[];
 extern SpriteAnim g_MagicCoronaA;
 extern SpriteAnim g_MagicCoronaB;
-extern SpriteAnim g_MagicOrbFrames;
 extern SpriteAnim g_MagicFlashFrames;
 extern SVECTOR g_MagicSceneRotation;
-extern SVECTOR* g_MagicSource; // where the lightning comes from
 extern SVECTOR g_MagicStaff;
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
@@ -33,13 +31,11 @@ extern SpriteRenderDesc g_MagicFlash;
 extern MATRIX g_MagicFlashMatrix;
 extern SVECTOR g_MagicStaffTip;
 extern MagicLamuEffect* g_MagicTargetShake;
-extern MATRIX g_MagicScene;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos[10];
 extern u8 g_BattleStageHideFlags;
 
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void BattleMatrixOrthonormalize(MATRIX* m);
 void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 
 void MagicShakeCamera(void);

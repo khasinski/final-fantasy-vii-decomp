@@ -14,12 +14,9 @@ typedef struct {
 } MagicBlastEffect;
 
 extern MagicBlastEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[6];
 extern SpriteRenderDesc g_MagicSmoke;
-
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 
 void MagicDrawDarkness(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;

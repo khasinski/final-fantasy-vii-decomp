@@ -12,7 +12,6 @@ typedef struct {
 } MagicRayEffect;
 
 extern MagicRayEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 extern SpriteRenderDesc g_MagicRay;
 extern void* g_BattlePrim;
 

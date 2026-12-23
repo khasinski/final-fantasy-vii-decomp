@@ -27,7 +27,6 @@ typedef struct {
 } MagicBreathEffect;
 
 extern MagicFlameEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern s16 g_BattleStageFade;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;

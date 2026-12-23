@@ -12,7 +12,6 @@ extern SVECTOR g_MagicBeamRotation;
 extern ModelRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicTunnelRotation;
 extern ModelRenderDesc g_MagicTunnel;
-extern s16 g_MagicTunnelScale;
 extern u16 g_MagicShake;
 extern SVECTOR g_BattleCameraPos;
 

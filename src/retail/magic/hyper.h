@@ -26,6 +26,7 @@ typedef struct {
 #define UPDATE_FRAMES 100
 
 extern MagicBottleEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 
 void MagicInitShards(void);
 void MagicMoveShards(void);
