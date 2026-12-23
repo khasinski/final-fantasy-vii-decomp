@@ -6,7 +6,7 @@
 
 typedef struct WorldSprite {
     /* 0x00 */ struct WorldSprite* next;
-    /* 0x04 */ VECTOR position; // pad is set when a sprite has started to burn
+    /* 0x04 */ VECTOR position;
     /* 0x14 */ s16 speedX;
     /* 0x16 */ s16 speedY;
     /* 0x18 */ s16 speedZ;
@@ -18,6 +18,9 @@ typedef struct WorldSprite {
     /* 0x20 */ s16 brightness;
     /* 0x24 */ POLY_FT4 prims[2];
 } WorldSprite;
+
+// Set once a sprite is at its brightest or falls; the position has a word to spare
+#define HAS_PEAKED(sprite) ((sprite)->position.pad)
 
 typedef struct {
     u8 frame;

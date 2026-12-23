@@ -294,8 +294,9 @@ void WorldSetBattleToLoad(s32 battle) {
 
 #ifndef RETAIL_JP
 void WorldStartCountdown(s32 seconds) {
-    // The cast keeps gcc from treating the later functions as if they used volatile data
-    *(volatile s32*)&Savemap.countdown_timer_seconds = seconds;
+    volatile u32* timer = &Savemap.countdown_timer_seconds;
+
+    *timer = seconds;
     g_WorldCountdownOn = 1;
     COUNTDOWN_ON = 1;
 }

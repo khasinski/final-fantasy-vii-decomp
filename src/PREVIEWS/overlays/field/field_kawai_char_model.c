@@ -3421,6 +3421,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
     s32 blendR, blendG, blendB;
     s32 distance;
     KawaiGradientVertex* vertices;
+    // The registers which the macros above name in their text; the first two vertices are loaded in C
     register u32 w0 __asm__("$12");
     register u32 w1 __asm__("$13");
     register u32 w2 __asm__("$14");
