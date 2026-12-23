@@ -12,7 +12,7 @@ typedef struct {
     /* 0x084 */ s32 flag0;
     /* 0x088 */ s32 flag1;
     /* 0x08C */ u32 code;
-    /* 0x090 */ s32 pad90;
+    /* 0x090 */ s32 pad90; // not used
     /* 0x094 */ u8* prim;
     /* 0x098 */ u32* shades;
     /* 0x09C */ u32 heads[5][4];
