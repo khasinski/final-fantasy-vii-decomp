@@ -1571,7 +1571,7 @@ static void BattleQueue1UpdateTargMasks(void) {
 
 static void BattleWaitSaveDone(void) {
 #ifdef RETAIL
-    volatile s32 unused; // a rest on the stack of the disc's code
+    volatile s32 waiting; // not used here, see BattleNextStartSeq
 
 #endif
     while (g_SavemapBusy) {

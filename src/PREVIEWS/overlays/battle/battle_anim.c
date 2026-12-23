@@ -530,6 +530,7 @@ Yamada g_BattleMagicFiles[312] = {
     {DISC_FILE_SECTORS(MAGIC_TO_SEKI_BIN)},
     {DISC_FILE_SECTORS(MAGIC_DEADSEF_BIN)},
 };
+#endif
 s16 g_BattleItemFileIds[70] = {
     MAGIC_FILE_CAREL,
     MAGIC_FILE_CAREL,
@@ -1613,7 +1614,6 @@ MagicEntry g_BattleThrowEntries[127] = {
     MAGIC_Wpbi_12,
     MAGIC_Wpbi_13,
 };
-#endif
 BattleEnemyModelMapping g_BattleEnemyMappings[16];
 s8 g_BattleImpactNoDamage;
 s32 g_BattleSavedEffectAnims[NUM_PARTY][NUM_EFFECT_ANIMS];

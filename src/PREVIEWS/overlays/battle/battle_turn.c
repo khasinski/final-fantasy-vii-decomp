@@ -4781,9 +4781,12 @@ void BattleSetFormulaAndBaseDmg(void) {
         ACTION_EFFECT_POWER_FROM_AP,
         ACTION_EFFECT_POWER_FROM_KILLS,
         ACTION_EFFECT_POWER_FROM_LIMIT,
+#if !defined(RETAIL) && !defined(RETAIL_JP)
+        // left behind the table by the assembler, other bytes in every release
         ACTION_EFFECT_REVIVE_PARTY,
         0,
         0,
+#endif
     };
 
     s32 formulaIds = g_CurrentAction->formulaIds;

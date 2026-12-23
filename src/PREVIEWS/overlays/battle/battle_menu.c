@@ -1104,7 +1104,7 @@ s16 y;
 // Primitives are queued front to back: the old background goes back first, then the new one is saved,
 // then the cursor is drawn.
 static void BattleTargetCursorDraw(OT_TYPE* ot, s16 unit) {
-    s32 pad[2];
+    SVECTOR position; // unused, like the offset
     SVECTOR offset = {0, 0, 0};
     s16 x;
     s16 y;
