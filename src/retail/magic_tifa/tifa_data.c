@@ -5,19 +5,19 @@
 
 #define ROCK_MODELS 3
 
-extern u8 g_TifaRockModel1[];
-extern u8 g_TifaRockModel2[];
-extern u8 g_TifaRockModel3[];
-extern u8 g_TifaRockModel4[];
-extern u8 g_TifaRockModel5[];
-extern u8 g_TifaRockModel6[];
-extern u8 g_TifaRockModel7[];
-extern u8 g_TifaRockModel8[];
-extern u8 g_TifaRockModel9[];
-extern u8 g_TifaRockModel10[];
-extern u8 g_TifaRockModel11[];
-extern u8 g_TifaRockModel12[];
-extern u8 g_TifaRockModel13[];
+extern u8 g_TifaRockVertices1[];
+extern u8 g_TifaRockVertices2[];
+extern u8 g_TifaRockVertices3[];
+extern u8 g_TifaRockVertices4[];
+extern u8 g_TifaRockVertices5[];
+extern u8 g_TifaRockVertices6[];
+extern u8 g_TifaRockVertices7[];
+extern u8 g_TifaRockVertices8[];
+extern u8 g_TifaRockVertices9[];
+extern u8 g_TifaRockVertices10[];
+extern u8 g_TifaRockVertices11[];
+extern u8 g_TifaRockVertices12[];
+extern u8 g_TifaRockVertices13[];
 extern SpriteAnim g_TifaHitBurstAAnim;
 extern SpriteAnim g_TifaHitBurstBAnim;
 extern SpriteAnim g_TifaRiseSparkAnim;
@@ -26,19 +26,19 @@ extern s32 g_TifaDebrisModel2[];
 extern s32 g_TifaDebrisModel3[];
 
 u8* g_MagicRockFrames[] = {
-    g_TifaRockModel1,
-    g_TifaRockModel2,
-    g_TifaRockModel3,
-    g_TifaRockModel4,
-    g_TifaRockModel5,
-    g_TifaRockModel6,
-    g_TifaRockModel7,
-    g_TifaRockModel8,
-    g_TifaRockModel9,
-    g_TifaRockModel10,
-    g_TifaRockModel11,
-    g_TifaRockModel12,
-    g_TifaRockModel13,
+    g_TifaRockVertices1,
+    g_TifaRockVertices2,
+    g_TifaRockVertices3,
+    g_TifaRockVertices4,
+    g_TifaRockVertices5,
+    g_TifaRockVertices6,
+    g_TifaRockVertices7,
+    g_TifaRockVertices8,
+    g_TifaRockVertices9,
+    g_TifaRockVertices10,
+    g_TifaRockVertices11,
+    g_TifaRockVertices12,
+    g_TifaRockVertices13,
 };
 POLY_FT4 g_MagicStageBlend = {PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 255, 255, 0, 128, 0, 255,
     255, TPAGE(2, 1, 768, 0), 0, 128, 255, 255, 0, 128, 128, 255, 255, 0};

@@ -253,7 +253,6 @@ src/retail/magic_vahamut/vahamut_anims2.c 0x801DAB60
 src/retail/magic_vahamut/vahamut_data.c 0x801EEE78
 src/retail/magic_vahamut/vahamut_tables.c 0x801DB950
 src/retail/magic_vahamut0/vahamut0_anims.c 0x801F05CC
-src/retail/magic_vahamut0/vahamut0_data.c 0x801FCBF4
-src/retail/magic_vahamut0/vahamut0_tables.c 0x801FC8B8
+src/retail/magic_vahamut0/vahamut0_data.c 0x801FC8B8
 src/retail/magic_vahamut2/vahamut2_anims.c 0x801D8C28
 src/retail/magic_vahamut2/vahamut2_data.c 0x801EEDD0

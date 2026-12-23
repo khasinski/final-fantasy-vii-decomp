@@ -5,8 +5,9 @@
 #include "../magic/vahamut2.h"
 
 #define CAM_PROJECTION(path, distance) (path) | 8, distance
-typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
 #define SUMMON 3
+
+typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
 
 extern s32 g_Vahamut2GroundModel[]; // g_MagicGroundModel of the code
 extern SpriteAnim g_Vahamut2SmokeAnim;

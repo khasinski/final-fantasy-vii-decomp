@@ -83,3 +83,5 @@ TILE g_MagicShardTiles[2] = {
     {PRIM_LENGTH(3), 255, 255, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
 };
 KnightShatterWork* g_MagicShatterWork = (KnightShatterWork*)getScratchAddr(0);
+s32 g_MagicKnightSlot = 0;
+s32 g_MagicTunnelPage = 0;
