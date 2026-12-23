@@ -4,7 +4,7 @@
 
 // Blow a puff every frame and swing the mouth up and down.
 void MagicUpdateBreath(void) {
-    MagicBreathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* puff;
     SVECTOR rotation;
     SVECTOR forward;
@@ -43,7 +43,7 @@ void MagicUpdateBreath(void) {
 
 // Breathe at the target and circle it with clouds when the breath arrives.
 void MagicUpdatePath(void) {
-    MagicBreathEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
     SVECTOR unused;
     SVECTOR distance;

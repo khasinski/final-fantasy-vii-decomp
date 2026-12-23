@@ -16,7 +16,7 @@ typedef struct {
 extern Bushin2RingEffect g_BattleEffectSlots[];
 
 void MagicDrawBushinRingA(void) {
-    Bushin2RingEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2RingEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
     VECTOR scale;
@@ -44,7 +44,7 @@ void MagicDrawBushinRingA(void) {
 }
 
 void MagicDrawBushinRingB(void) {
-    Bushin2RingEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2RingEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
     VECTOR scale;
@@ -72,7 +72,7 @@ void MagicDrawBushinRingB(void) {
 }
 
 void MagicDrawBushinBeam(void) {
-    Bushin2RingEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2RingEffect* effect = CURRENT_EFFECT;
     MATRIX local;
     MATRIX view;
 

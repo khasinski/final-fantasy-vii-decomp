@@ -52,7 +52,7 @@ void MagicUpdateAttack(void) {
         child->pos.vy = 0;
         child->scale = 0;
         child->growth = (effect->scale << 12) / 9900;
-        BattleAkaoCommand(0x28, BattleEntityGetStereoPan(g_MagicTargets), 0x1DF);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(g_MagicTargets), 0x1DF);
     }
     if (effect->frame == 28) {
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)].pos = effect->pos;

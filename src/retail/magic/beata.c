@@ -31,7 +31,7 @@ void MagicDrawWall(void) {
     SetTransMatrix(&matrix);
     level = 0x80;
     WIND_MODEL->model = g_MagicWallModel;
-    WIND_MODEL->flags = 8;
+    WIND_MODEL->flags = MODEL_SEMI_TRANS;
     WIND_MODEL->uvOffset = 0;
     WIND_MODEL->color = level;
     WIND_MODEL->tpage = 0x20;
@@ -73,7 +73,7 @@ void MagicDrawCore(void) {
     SetTransMatrix(&matrix);
     level = 0x80;
     WIND_MODEL->model = g_MagicCoreModel;
-    WIND_MODEL->flags = 8;
+    WIND_MODEL->flags = MODEL_SEMI_TRANS;
     WIND_MODEL->uvOffset = 0;
     WIND_MODEL->color = level;
     WIND_MODEL->tpage = 0x20;

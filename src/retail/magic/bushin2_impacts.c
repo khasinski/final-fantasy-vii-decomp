@@ -15,7 +15,7 @@ typedef struct {
 extern Bushin2ImpactEffect g_BattleEffectSlots[];
 
 void MagicDrawBushinHit(void) {
-    Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
     MATRIX unused[2];
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
@@ -36,7 +36,7 @@ void MagicDrawBushinHit(void) {
 }
 
 void MagicDrawBushinSpark(void) {
-    Bushin2ImpactEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2ImpactEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSparkDesc.frameIndex = effect->frame;

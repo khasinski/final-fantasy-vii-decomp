@@ -45,7 +45,7 @@ void MagicUpdateAttack(void) {
         child->scale = effect->scale;
         child->burst = 1;
         child->step = 0;
-        BattleAkaoCommand(0x28, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
     }
     if (effect->frame < 10) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
@@ -88,7 +88,7 @@ void MagicBeginAttack(void) {
         effect->step = 0;
         effect->burst = 0;
         MagicInitFalling(ICE_WORK);
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
     } else {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
         BattleEntityGetCenter(g_MagicTargets, &effect->pos);
@@ -96,7 +96,7 @@ void MagicBeginAttack(void) {
         effect->scale = 0x700;
         g_MagicCenter = effect->pos;
         MagicInitBurst(ICE_WORK);
-        BattleAkaoCommand(0x29, BattleEntityGetStereoPan(g_MagicTargets), 0xA3);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(g_MagicTargets), 0xA3);
     }
 }
 
