@@ -89,7 +89,7 @@
 #define SNOW_DIGIT_TYPE s32
 #endif
 
-extern u16 g_SnowSpeedDisplay;
+extern u16 g_SnowSpeedDigits;
 
 // The digits of the time from the right, and before, between and after them the word and the two marks.
 #define SNOW_TIME_DIGITS \
@@ -221,11 +221,11 @@ void SnowUpdateHud(void) {
         }
 #endif
         if (g_SnowFrameCounter & 1) {
-            g_SnowSpeedDisplay = SnowToBcd((g_SnowRider.speed * 150) / 2048);
+            g_SnowSpeedDigits = SnowToBcd((g_SnowRider.speed * 150) / 2048);
         }
     }
     SnowDrawTimer(g_SnowRunTime, -0x98, -0x60);
-    SnowDrawSpeed(g_SnowSpeedDisplay, SNOW_SPEED_X, -0x60);
+    SnowDrawSpeed(g_SnowSpeedDigits, SNOW_SPEED_X, -0x60);
     if (g_SnowPaused) {
         SnowDrawPauseSign();
     }

@@ -49,15 +49,17 @@ DISPENV g_SnowDispEnv[2] = {SNOW_DISP_ENV(240), SNOW_DISP_ENV(0)};
 // The first segment of every course and the one with the goal, counted through all the courses.
 #ifdef SNOW_SECOND_COURSE
 s16 g_SnowCourseFirstSec[6] = {0, 8, 206, 215, 421, 0};
-s16 g_SnowCourseGoalSec[10] = {300, 350, 500, 400, 450, 550, 600}; // left from the first game
+s16 g_SnowCourseGoalSec[8] = {300, 350, 500, 400, 450, 550, 600}; // left from the first game
 #else
 s16 g_SnowCourseFirstSec[8] = {0, 301, 451, 351, 401, 501, 551};
 s16 g_SnowCourseGoalSec[8] = {300, 350, 500, 400, 450, 550, 600};
 #endif
 
+// Where the pieces of music are in the sound file.
 #ifdef SNOW_SECOND_COURSE
+s32 g_SnowBgmOffset = 0;
 s32 g_SnowAmbienceOffset = 0x1C;
-s32 g_SnowBgmOffset = 0x10A4;
+s32 g_SnowGoalMusicOffset = 0x10A4;
 #endif
 
 // How the camera sits behind the rider. The game changes the first one.

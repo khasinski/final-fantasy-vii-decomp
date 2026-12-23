@@ -91,7 +91,7 @@ void SnowHandleCollision(SnowRider* rider, s32 impact) {
     case SNOW_COLLISION_NONE:
         break;
     case SNOW_COLLISION_BUMP:
-        SnowPlaySfx(3, 0x135, 0);
+        SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         rider->velocityX -= rider->velocityX >> 2;
         rider->velocityZ -= rider->velocityZ >> 2;
         break;
@@ -101,7 +101,7 @@ void SnowHandleCollision(SnowRider* rider, s32 impact) {
         }
         /* fallthrough */
     default:
-        SnowPlaySfx(3, 0xEF, 0);
+        SnowPlaySfx(3, SNOW_SFX_CRASH, 0);
         rider->state.value = nextState;
         break;
     }

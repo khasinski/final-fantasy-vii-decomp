@@ -1,8 +1,7 @@
 #ifndef RETAIL_SNOW_PROPS_H
 #define RETAIL_SNOW_PROPS_H
 
-#include <common.h>
-#include <libgte.h>
+#include "snow.h"
 
 #define SNOW_MAX_PROPS 32
 
@@ -42,9 +41,13 @@ typedef struct {
     /* 0x38 */ s32 param[4];
 } SnowPropInit;
 
+// What the rider did to a prop.
+#define SNOW_HIT_TOUCHED 1
+#define SNOW_HIT_FAST 2 // fast enough to knock it away
+
 typedef struct SnowProp {
-    /* 0x00 */ u8 active;
-    /* 0x01 */ u8 hitFlags;
+    /* 0x00 */ u8 active;   // SNOW_PROP_*
+    /* 0x01 */ u8 hitFlags; // SNOW_HIT_TOUCHED, SNOW_HIT_FAST
     /* 0x02 */ s16 section;
     /* 0x04 */ SnowPropInit init;
     /* 0x4C */ MATRIX matrix;
@@ -89,19 +92,19 @@ typedef struct {
 // Another prop that belongs to this one, kept in a parameter.
 #define SNOW_PART(prop, i) ((SnowProp*)(prop)->init.param[i])
 
-extern SnowProp g_SnowEffects[SNOW_MAX_PROPS];
-extern s16 g_SnowEffectCount; // slot to try first
+extern SnowProp g_SnowProps[SNOW_MAX_PROPS];
+extern s16 g_SnowPropSlot; // slot to try first
 
 static inline SnowProp* SnowAllocProp(void) {
     SnowProp* prop;
     s32 slot;
     s32 i;
 
-    slot = g_SnowEffectCount;
+    slot = g_SnowPropSlot;
     for (i = SNOW_MAX_PROPS - 1; i != -1; i--) {
-        prop = &g_SnowEffects[slot];
+        prop = &g_SnowProps[slot];
         if (!prop->active) {
-            g_SnowEffectCount = (slot + 1) & (SNOW_MAX_PROPS - 1);
+            g_SnowPropSlot = (slot + 1) & (SNOW_MAX_PROPS - 1);
             return prop;
         }
         slot = (slot + 1) & (SNOW_MAX_PROPS - 1);

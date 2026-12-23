@@ -25,7 +25,7 @@ void SnowSpawnHopper(s16 section, SnowKindSpot* spot) {
 
 void SnowHopperWait(SnowProp* prop) {
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             SnowHopperHit(prop);
             return;
         }
@@ -40,7 +40,7 @@ void SnowHopperWait(SnowProp* prop) {
 void SnowHopperJump(SnowProp* prop) {
     s32 y;
 
-    if (prop->hitFlags & 2) {
+    if (prop->hitFlags & SNOW_HIT_FAST) {
         SnowHopperHit(prop);
         return;
     }
@@ -66,7 +66,7 @@ void SnowHopperHit(SnowProp* prop) {
     prop->velY = -0x20000;
     prop->velZ = prop->hitVz;
     prop->init.update = SnowHopperThrown;
-    SnowPlaySfx(3, 0x135, 0);
+    SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
 }
 
 void SnowHopperThrown(SnowProp* prop) {

@@ -273,7 +273,7 @@ static inline void SnowQueueParts(SnowModelWork* work, MATRIX* rider, MATRIX* ca
         pos++;
         item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
         item->mat = work->model;
-        item->xformMode = 0;
+        item->xformMode = SNOW_XFORM_FULL;
         item->objIdx = part->model;
         item->drawMode = part->drawMode;
         item->flags = 0;

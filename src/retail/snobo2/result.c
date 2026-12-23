@@ -5,6 +5,7 @@
 #include "../snobo/region.h"
 #include "../snobo/run_time.h"
 #include "../snobo/track.h"
+#include "finish.h"
 #include "records.h"
 
 #define SNOW_CLOCK_X -152
@@ -19,22 +20,19 @@
 
 extern SnowTime g_SnowPreviousRunTime;
 extern u16 g_SnowSpeedDigits;
-#ifdef SNOW_PAL
-extern u8 g_SnowRunEnded;
-#endif
 
 SnowTime SnowTickTimer(SnowTime time, u16 step);
 void SnowDrawTimes(SnowTime time, s16 x, s16 y);
 void SnowDrawSpeed(u16 speed, s16 x, s16 y);
 
 // Moves the clock and the speedometer and draws both.
-void SnowUpdateClock(void) {
+void SnowUpdateHud(void) {
 #ifdef SNOW_PAL
     SnowTime time;
 
 #endif
     if (g_SnowRunActive) {
-        if (g_SnowBranchSet) {
+        if (g_SnowTimerRunning) {
             g_SnowPreviousRunTime = g_SnowRunTime;
             g_SnowRunTime = SnowTickTimer(g_SnowRunTime, SNOW_FRAME_TIME);
         }
@@ -67,7 +65,7 @@ void SnowUpdateWindPitch(void) {
 extern s16 g_SnowBalloonScore;
 s16 g_SnowParTimes[SNOW_COURSES] = {90, 105, 120}; // seconds
 
-void SnowCalcScore(void) {
+void SnowCalcRunScore(void) {
     s32 score;
     s32 balloons;
     s32 seconds;

@@ -4,19 +4,16 @@
 #include "run_time.h"
 
 #ifndef SNOW_SECOND_COURSE
-
 void SnowPropSnowmanFade(SnowProp* prop);
 void SnowSpawnThrown(s16 section, s32 angle, SnowPos* pos, SnowPos* velocity);
-#endif
 
-#ifndef SNOW_SECOND_COURSE
 void SnowPropSnowman(SnowProp* prop) {
     SnowProp* piece;
 
     if (prop->hitFlags) {
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, 0xF0, 0);
+            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->velX = -0x24C0;
             prop->velZ = -0x3480;
             prop->velY = -0x24000;

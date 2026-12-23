@@ -74,7 +74,7 @@ typedef struct {
 extern SnowPos g_SnowSectionOrigins[]; // whole world units
 
 void SnowPropFallen(SnowProp* prop);
-void SnowStartJumpSfx(void);
+void SnowStartFall(void);
 
 void SnowSpawnModel(s16 section, SnowModelSpot* spot);
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot);
@@ -107,11 +107,11 @@ static inline void SnowPlaceInit(SnowPropInit* init, s16 section, SnowSpot* spot
     init->pos.z = (spot->z + origin->z) << 12;
 }
 
-// Falling behind a cliff makes the rider scream.
+// Falling behind a cliff starts a fall.
 static inline void SnowCheckFall(s32 section) {
-    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != 11 &&
+    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != SNOW_STATE_FALL &&
         (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > 0x240) {
-        SnowStartJumpSfx();
+        SnowStartFall();
     }
 }
 
@@ -120,19 +120,19 @@ static inline void SnowCheckArch(s32 section) {
     s32 height;
     s32 state;
 
-    if (section == g_SnowCurSec && (u32)((u16)g_SnowPolyIdx - 24) < 24 && g_SnowRider.state.bytes[0] != 10 &&
-        g_SnowRider.state.bytes[0] != 12) {
+    if (section == g_SnowCurSec && (u32)((u16)g_SnowPolyIdx - 24) < 24 &&
+        g_SnowRider.state.bytes[0] != SNOW_STATE_CRASH && g_SnowRider.state.bytes[0] != SNOW_STATE_CRASH_BACK) {
         height = (g_SnowRider.ground - g_SnowRider.position.vy) >> 12;
         if (height >= 256) {
             if (height < 448) {
-                state = 12;
+                state = SNOW_STATE_CRASH_BACK;
             } else if (height < 456) {
-                state = 10;
+                state = SNOW_STATE_CRASH;
             } else {
                 return;
             }
             g_SnowRider.state.value = state;
-            SnowPlaySfx(2, 0xF0, 0);
+            SnowPlaySfx(2, SNOW_SFX_PROP_HIT, 0);
         }
     }
 }

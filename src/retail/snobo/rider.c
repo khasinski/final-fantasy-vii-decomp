@@ -22,12 +22,12 @@ extern SnowScriptData g_SnowRiderScripts[];
 void SnowStateScript();
 void SnowStateIdle();
 void SnowStatePush();
-void SnowStateLand();
-void SnowStateRecover();
+void SnowStateJump();
+void SnowStateTrick();
 void SnowStateTumble();
 void SnowStateCrash();
-void SnowStateSlide();
-void SnowStateWait();
+void SnowStateFall();
+void SnowStateDown();
 void SnowStateReady();
 void SnowStateTurnLeft();
 void SnowStateTurnRight();
@@ -50,19 +50,19 @@ SnowRiderState g_SnowRiderStates[SNOW_STATE_COUNT] = {
 #endif
     SnowStateIdle,
     SnowStatePush,
-    SnowStateLand,
-    SnowStateLand,
-    SnowStateLand,
-    SnowStateRecover,
+    SnowStateJump,
+    SnowStateJump,
+    SnowStateJump,
+    SnowStateTrick,
     SnowStateIdle,
     SnowStateTumble,
     SnowStateTumble,
     SnowStateCrash,
-    SnowStateSlide,
+    SnowStateFall,
     SnowStateCrash,
-    SnowStateWait,
+    SnowStateDown,
     SnowStateCrash,
-    SnowStateWait,
+    SnowStateDown,
     SnowStateReady,
     SnowStateTurnLeft,
     SnowStateTurnRight,
@@ -227,7 +227,7 @@ void SnowDrawPlayerShadow(SnowRiderWork* work) {
     item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
     item->mat = work->matrix;
     item->objIdx = SNOW_SHADOW_MODEL;
-    item->drawMode = 3;
-    item->xformMode = 0;
+    item->drawMode = SNOW_DRAW_G3_SEMI_TRANS;
+    item->xformMode = SNOW_XFORM_FULL;
     item->flags = 2;
 }

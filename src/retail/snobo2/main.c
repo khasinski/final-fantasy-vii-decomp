@@ -11,12 +11,10 @@
 #include "records.h"
 
 #ifdef RETAIL_JP
-#define SNOW_PAD_CHOOSE 0x860
+#define SNOW_PAD_CHOOSE (SNOW_PAD_START | SNOW_PAD_CROSS | SNOW_PAD_CIRCLE)
 #else
-#define SNOW_PAD_CHOOSE 0x820
+#define SNOW_PAD_CHOOSE (SNOW_PAD_START | SNOW_PAD_CIRCLE)
 #endif
-#define SNOW_STATE_START 0x10
-#define SNOW_STATE_GOAL 0x1C
 #define SNOW_INTRO_FRAMES 256
 
 // The best time on the first course that shows the third ghost, with a decimal digit in every four bits.
@@ -44,10 +42,10 @@ enum {
 extern RECT g_SnowScreens; // both frame buffers
 extern SVECTOR g_SnowTitleView;
 extern SVECTOR g_SnowRunView;
+extern s32 g_SnowGoalMusicOffset;
 extern s16 g_SnowPauseMenu;
 extern s16 g_SnowPauseChoice;
 extern s16 g_SnowFlatCourse; // a trial shows the course without shading
-extern u32 g_SnowBestTimes[];
 
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
@@ -57,18 +55,17 @@ void SnowUpdateWindPitch(void);
 void SnowDrawRunMenu(s16 choice);
 void SnowDrawTrialMenu(s16 choice);
 void SnowDrawGhostMenu(s16 choice);
-#else
 #endif
 void SnowDrawFinishBanner(s32 frame);
-void SnowCalcScore(void);
+void SnowCalcRunScore(void);
 void SnowFinishRunTime(void);
-void SnowUpdateFinishWait(void);
+void SnowMainFinish(void);
 
-void SnowStateInit(void);
-void SnowStateFadeIn(void);
-void SnowStateRun(void);
+void SnowMainInit(void);
+void SnowMainFadeIn(void);
+void SnowMainRun(void);
 void SnowUpdatePause(void);
-void SnowStateGoal(void);
+void SnowMainGoal(void);
 
 // Entry of the module: the snowboard game of the Gold Saucer.
 void MINI_Snobo2(void) {
@@ -86,7 +83,7 @@ void MINI_Snobo2(void) {
 #ifndef RETAIL_JP
     g_SnowFlatCourse = 1;
 #endif
-    g_SnowMainState = SnowStateInit;
+    g_SnowMainState = SnowMainInit;
 #ifndef RETAIL_JP
     switch (g_SnowSavedRecords.rider) {
     case SNOW_SAVED_TIFA:
@@ -115,27 +112,27 @@ void MINI_Snobo2(void) {
     SnowInitSound();
 }
 
-void SnowStateInit(void) {
+void SnowMainInit(void) {
     SnowInitSound();
     SnowStartAmbience();
-    SnowStartRun(0, 0, SNOW_STATE_START);
+    SnowStartRun(0, 0, SNOW_STATE_READY);
     SnowDrawColorFade(0, g_SnowOt);
-    g_SnowMainState = SnowStateFadeIn;
+    g_SnowMainState = SnowMainFadeIn;
 }
 
-void SnowStateFadeIn(void) {
+void SnowMainFadeIn(void) {
     u8 level = g_SnowFinish.timer;
 
     SnowDrawColorFade((level << 16) | (level << 8) | level, g_SnowOt);
     g_SnowFinish.timer += 4;
     if (g_SnowFinish.timer >= 256) {
         g_SnowFinish.timer = 0;
-        g_SnowMainState = SnowStateTitle;
+        g_SnowMainState = SnowMainTitle;
     }
 }
 
 // Moves the camera around the waiting rider until the run starts.
-void SnowStateTitle(void) {
+void SnowMainTitle(void) {
     s32 time;
 
     if (g_SnowPressedButtons & SNOW_PAD_START) {
@@ -165,14 +162,14 @@ void SnowStateTitle(void) {
     g_SnowTitleView.vz = (g_SnowRider.position.vz >> 12) - g_SnowCamPos.z;
     SnowDrawRider(&g_SnowTitleView, SNOW_SCRATCH, 1, 1);
     SnowDrawSky();
-    SnowUpdateClock();
-    if (g_SnowRider.state.bytes[0] != SNOW_STATE_START && g_SnowFinish.timer > SNOW_INTRO_FRAMES) {
-        g_SnowMainState = SnowStateRun;
+    SnowUpdateHud();
+    if (g_SnowRider.state.bytes[0] != SNOW_STATE_READY && g_SnowFinish.timer > SNOW_INTRO_FRAMES) {
+        g_SnowMainState = SnowMainRun;
         g_SnowFinish.timer = 0;
     }
 }
 
-void SnowStateRun(void) {
+void SnowMainRun(void) {
     s32 course;
 
     SnowSavePosition();
@@ -209,23 +206,23 @@ void SnowStateRun(void) {
         SnowUpdateGhost();
     }
     if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_GOAL) {
-        g_SnowBranchSet = 0;
+        g_SnowTimerRunning = 0;
         g_SnowFinish.timer = 0;
-        g_SnowFinish.newRecord = g_SnowTimeTrial && g_SnowBestTimes[course = g_SnowCourseIdx - 1] &&
-                                 g_SnowRunTime.value < g_SnowBestTimes[course];
+        g_SnowFinish.newRecord = g_SnowTimeTrial && g_SnowBestTimes[course = g_SnowCourseIdx - 1].value &&
+                                 g_SnowRunTime.value < g_SnowBestTimes[course].value;
         SnowFinishRunTime();
         g_SnowFinish.bannerFrame = 16;
-        g_SnowGhostEnabled = 1;
-        g_SnowMainState = SnowStateGoal;
+        g_SnowRunEnded = 1;
+        g_SnowMainState = SnowMainGoal;
         g_AkaoCmd.opcode = AKAO_SET_TEMPO_AND_PITCH;
         g_AkaoCmd.params[0] = 0;
         AkaoExec();
         g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-        g_AkaoCmd.params[0] = g_SnowBgmOffset + SNOW_BGM_BASE;
+        g_AkaoCmd.params[0] = g_SnowGoalMusicOffset + SNOW_BGM_BASE;
         AkaoExec();
     }
     SnowDrawSky();
-    SnowUpdateClock();
+    SnowUpdateHud();
 }
 
 #ifdef RETAIL_JP
@@ -283,11 +280,11 @@ void SnowUpdatePause(void) {
         case SNOW_PAUSE_RUN:
             switch (g_SnowPauseChoice) {
             case 1:
-                g_SnowMainState = SnowUpdateEndTransition;
+                g_SnowMainState = SnowMainFadeToRestart;
                 g_SnowPaused = 0;
                 break;
             case 2:
-                g_SnowMainState = SnowUpdateLeave;
+                g_SnowMainState = SnowMainLeave;
                 g_SnowPaused = 0;
                 break;
             case 0:
@@ -344,7 +341,7 @@ void SnowUpdatePause(void) {
         last = 3;
         break;
     case SNOW_PAUSE_GHOST:
-        if (g_SnowBestTimes[0] > SNOW_THIRD_GHOST_TIME) {
+        if (g_SnowBestTimes[0].value > SNOW_THIRD_GHOST_TIME) {
             menu = 3;
             last = 2;
         } else {
@@ -384,11 +381,11 @@ void SnowUpdatePause(void) {
                 g_SnowPaused = 0;
                 break;
             case 1:
-                g_SnowMainState = SnowUpdateEndTransition;
+                g_SnowMainState = SnowMainFadeToRestart;
                 g_SnowPaused = 0;
                 break;
             case 2:
-                g_SnowMainState = SnowUpdateLeave;
+                g_SnowMainState = SnowMainLeave;
                 g_SnowPaused = 0;
                 break;
             }
@@ -426,20 +423,20 @@ void SnowUpdatePause(void) {
 #endif
 
 // The rider has passed the goal and comes to rest.
-void SnowStateGoal(void) {
+void SnowMainGoal(void) {
     switch (g_SnowRider.state.bytes[0]) {
-    case 1:
-    case 2:
-    case 17:
-    case 18:
-    case 22:
-        g_SnowRider.state.value = SNOW_STATE_GOAL;
+    case SNOW_STATE_IDLE:
+    case SNOW_STATE_PUSH:
+    case SNOW_STATE_TURN_LEFT:
+    case SNOW_STATE_TURN_RIGHT:
+    case SNOW_STATE_CROUCH:
+        g_SnowRider.state.value = SNOW_STATE_TURN_TO_STOP;
         break;
     case 19:
     case 20:
     case 21:
     case 25:
-        g_SnowRider.state.value = 0;
+        g_SnowRider.state.value = SNOW_STATE_STAND;
         break;
     }
     if (g_SnowFinish.newRecord) {
@@ -449,9 +446,9 @@ void SnowStateGoal(void) {
     g_SnowButtons = 0;
     SnowRunFrameActive();
     g_SnowFinish.timer++;
-    if (g_SnowRider.state.bytes[0] == 0) {
+    if (g_SnowRider.state.bytes[0] == SNOW_STATE_STAND) {
         g_SnowCamRig.rot.pad = 0;
-        SnowCalcScore();
-        g_SnowMainState = SnowUpdateFinishWait;
+        SnowCalcRunScore();
+        g_SnowMainState = SnowMainFinish;
     }
 }

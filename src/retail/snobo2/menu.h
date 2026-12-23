@@ -71,6 +71,7 @@ typedef struct {
 #define SNOW_BEST_LINE 4
 #define SNOW_GREY(level) ((level) | (((level) << 16) | ((level) << 8)))
 
+// The menus of the original read the times of records.h as plain words, and SnowScore line by line.
 extern u32 g_SnowBestTimes[];
 extern u8 g_SnowBestScores[];
 extern u32 g_SnowRecords[][SNOW_LINES];

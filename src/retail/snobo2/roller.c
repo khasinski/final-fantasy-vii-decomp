@@ -87,7 +87,7 @@ void SnowRoller(SnowProp* prop, SnowPropWork* work) {
         }
     } else if (prop->hitFlags) {
         g_SnowHitSection = prop->section;
-        if (prop->hitFlags & 2) {
+        if (prop->hitFlags & SNOW_HIT_FAST) {
             // The ball goes to one side and the runner to the other.
             prop->init.hitRadius = 0;
             work->vector.vx = prop->hitVx >> 12;
@@ -104,7 +104,7 @@ void SnowRoller(SnowProp* prop, SnowPropWork* work) {
             runner->init.model = 0xCA;
             runner->init.update = SnowRollerThrown;
             runner->init.subModel = 0xD0;
-            SnowPlaySfx(3, 0x135, 0);
+            SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         } else {
             prop->timer = 1;
         }

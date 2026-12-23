@@ -7,7 +7,6 @@ extern SVECTOR* g_SnowTileEdge;
 
 extern SVECTOR g_SnowReplayRiderView;
 
-
 void SnowRunFrameActive(void) {
     SnowSavePosition();
     if (g_SnowRunActive) {
@@ -28,7 +27,7 @@ void SnowRunFrameActive(void) {
     SetSp(g_SnowSavedSp);
 
     SnowDrawSky();
-    SnowUpdateClock();
+    SnowUpdateHud();
     if (g_SnowTimeTrial) {
         SnowRecordGhostFrame();
         SnowUpdateGhost();
@@ -55,7 +54,7 @@ void SnowRunFrameReplay(void) {
     SetSp(g_SnowSavedSp);
 
     SnowDrawSky();
-    SnowUpdateClock();
+    SnowUpdateHud();
     if (g_SnowTimeTrial) {
         SnowUpdateGhost();
     }
