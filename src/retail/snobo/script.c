@@ -23,8 +23,8 @@ void SnowRunScript(void) {
     s32 i;
     const u8* cmd;
 
-    // The original jumps over the trigger block to the scan. With the block in the loop, in an inline function or
-    // behind a second test GCC never puts it there.
+    // The original jumps over the trigger block to the scan: of all forms tried only a goto and a loop with a flag put
+    // the block there, and the flag leaves instructions that the original does not have.
     goto search;
 trigger:
     g_SnowScriptIndex = g_SnowTriggerTarget[i];
