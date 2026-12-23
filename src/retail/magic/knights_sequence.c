@@ -28,9 +28,9 @@ void MagicSpawnShake(s32 amplitude, s32 end, s32 frames, s32 fade);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicLoadKnightFile(s32 file, u_long* dest) {
-    LoadFileEvent* event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+    BattleEvent* event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
 
-    event->file = file;
+    event->u.file = file;
     event->buffer = dest;
 }
 

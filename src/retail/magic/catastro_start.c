@@ -11,12 +11,6 @@ typedef struct {
     s16 index;
 } MagicTargetEntry;
 
-typedef struct {
-    s16 target;
-    s16 pad2[7];
-    s16 index;
-} MagicSequenceEvent;
-
 extern MATRIX* g_MagicWeaponMatrix;
 extern SVECTOR g_MagicWeaponEnd;
 extern MagicSpriteEffect* g_MagicRippleEffect;
@@ -43,7 +37,7 @@ void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicUpdateSequence(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     MagicSpriteEffect* flare;
-    MagicSequenceEvent* event;
+    BattleEvent* event;
     s32 frame;
 
     BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m,
@@ -84,9 +78,9 @@ void MagicUpdateSequence(void) {
             if (frame >= 15) {
                 frame -= 15;
                 if (frame % 9 == 4 && g_MagicHitCount < TARGETS) {
-                    event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+                    event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = g_MagicTargetOrder[g_MagicHitCount].target;
-                    event->index = g_MagicTargetOrder[g_MagicHitCount].index;
+                    event->u.hit = g_MagicTargetOrder[g_MagicHitCount].index;
                     g_MagicHitCount++;
                 }
             }

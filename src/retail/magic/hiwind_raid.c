@@ -8,7 +8,7 @@ extern s16 g_MagicHits;
 void MagicUpdateRaid(void) {
     MagicBombEffect* effect = CURRENT_EFFECT;
     MagicBombEffect* child;
-    MagicHitEvent* event;
+    BattleEvent* event;
     s32 slot;
     s16 hit;
     SVECTOR unused; // the original reserves this space
@@ -52,13 +52,13 @@ void MagicUpdateRaid(void) {
     }
     if (((effect->frame >= 69 && effect->frame < 96) || (effect->frame >= 111 && effect->frame < 138)) &&
         (s16)(effect->frame % 3) == 0) {
-        event = (MagicHitEvent*)BattleEventQueuePush(10);
+        event = BattleEventQueuePush(10);
         hit = g_MagicHits;
         slot = hit;
         slot = g_BattleTargetSlots[slot];
-        event->hit = hit;
+        event->u.hit = hit;
         g_MagicHits++;
-        event->slot = slot;
+        event->target = slot;
     }
     if (effect->frame == 140) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];

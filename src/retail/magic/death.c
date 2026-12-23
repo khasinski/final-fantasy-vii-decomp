@@ -36,15 +36,15 @@ void MagicSelectPage(void);
 
 void MagicUpdateDeathOne(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     SVECTOR unused[6]; // the original reserves this space
     s32 hits;
     s32 i;
 
     if (effect->frame == 1) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = (effect->angle + 0x800) & 0xFFF;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = (effect->angle + 0x800) & 0xFFF;
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A4);
     } else if (effect->frame == 55) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
@@ -87,14 +87,14 @@ void MagicUpdateDeathOne(void) {
 
 void MagicUpdateDeathGroup(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     SVECTOR unused[6]; // the original reserves this space
     s32 i;
 
     if (effect->frame == 1) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle;
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A4);
     } else if (effect->frame == 55) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

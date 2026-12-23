@@ -38,13 +38,4 @@ typedef enum {
 #define CAM_DETACH(path) (path) | CAM_OP_DETACH
 #define CAM_END -1
 
-// What BattleEventQueuePush returns for BATTLE_EVENT_EFFECT_MODEL_START: where
-// to put the effect's own model.
-typedef struct {
-    s16 pad0[2];
-    SVECTOR Pos;
-    s16 pad1[2];
-    s16 RotY;
-} EffectModelStartEvent;
-
 #endif

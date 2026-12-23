@@ -75,7 +75,7 @@ void MagicDrawSparks(void) {
 // The toy soldier marches three steps from the caster and shoots.
 void MagicUpdateSoldier(void) {
     MagicSoldierEffect* effect;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 i;
 
     if (g_BattlePaused) {
@@ -83,9 +83,9 @@ void MagicUpdateSoldier(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 4) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->pos.pad;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->pos.pad;
     }
     if (effect->frame >= 26 && effect->frame < 39) {
         g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx += effect->speedX;

@@ -5,12 +5,6 @@
 
 // The airship drops bombs over the targets, then a last charge goes off in a white flash.
 typedef struct {
-    s16 slot;
-    s16 pad2[7];
-    s16 hit;
-} MagicHitEvent;
-
-typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;

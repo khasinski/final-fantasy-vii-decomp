@@ -14,13 +14,6 @@
 #define SCENE_NEAR 4800
 #define SCENE_FAR 5000
 
-// Loads the pictures of the second part while the first one plays.
-typedef struct {
-    s16 pad0[6];
-    u_long* buffer;
-    s16 file;
-} MagicLoadEvent;
-
 extern MATRIX g_MagicStarView;
 extern u8 g_BattleStageHideFlags;
 extern s8 g_BattleMenuLocked;
@@ -107,7 +100,7 @@ void MagicDrawStars(void) {
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
     MagicSceneEffect* child;
-    MagicLoadEvent* event;
+    BattleEvent* event;
     s16 i;
     SVECTOR unused[6]; // the original reserves this space
 
@@ -120,8 +113,9 @@ void MagicUpdateScene(void) {
             g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
             g_BattleModels[i].specialFlags |= 2;
         }
-        event = (MagicLoadEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->file = 27;
+        // The pictures of the second part, while the first one plays.
+        event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->u.file = 27;
         event->buffer = g_MagicTexture;
         if (effect->frame == 10) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];

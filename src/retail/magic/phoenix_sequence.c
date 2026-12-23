@@ -5,13 +5,6 @@
 #define SPARKS 100
 #define SEAT_BONE 10 // of the bird that carries the camera
 
-typedef struct {
-    s16 pad[2];
-    SVECTOR pos;
-    s16 padC[2];
-    s16 direction;
-} MagicSummonEvent;
-
 extern SVECTOR g_BattleCameraPos;
 extern u8 g_BattleStageHideFlags;
 extern MATRIX g_MagicLocal;
@@ -41,7 +34,7 @@ void MagicAddWaves(void);
 void MagicUpdateSequence(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     MagicSpriteEffect* added;
-    MagicSummonEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -78,11 +71,11 @@ void MagicUpdateSequence(void) {
                 added->pos.vz = 0;
             }
             if (frame == 19) {
-                event = (MagicSummonEvent*)BattleEventQueuePush(1);
+                event = BattleEventQueuePush(1);
                 event->pos.vx = g_MagicLocal.t[0];
                 event->pos.vy = -1000;
                 event->pos.vz = g_MagicLocal.t[2];
-                event->direction = g_MagicAngles.vy ^ 0x800;
+                event->u.rotY = g_MagicAngles.vy ^ 0x800;
             }
         } else if ((frame -= 20) < 20) {
             if (frame == 0) {

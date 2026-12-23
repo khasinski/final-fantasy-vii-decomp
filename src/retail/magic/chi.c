@@ -5,13 +5,6 @@
 #define MODEL_POS(index) ((SVECTOR*)((u8*)&g_BattleModels->rootTrans + (index) * sizeof(BattleModel)))
 #define MODEL_ROTATION(index) ((SVECTOR*)((u8*)&g_BattleModels->rootRot + (index) * sizeof(BattleModel)))
 
-// Sets one of the hits of the attack off.
-typedef struct {
-    s16 target;
-    s16 pad[7];
-    s16 index;
-} MagicSequenceEvent;
-
 extern s16 g_MagicRoundFrames[ROUND_COUNT + 2];
 extern s16 g_MagicHitFrames[ROUND_COUNT];
 extern s16 g_MagicRound;
@@ -28,7 +21,7 @@ void MagicDrawBattleImpact(void);
 // The caster is put beside a target, anywhere around it, before every hit.
 void MagicUpdateDash(void) {
     MagicDashEffect* effect = CURRENT_EFFECT;
-    MagicSequenceEvent* event;
+    BattleEvent* event;
     SVECTOR* targetPos;
     s16 angle;
     s16 distance;
@@ -61,9 +54,9 @@ void MagicUpdateDash(void) {
             g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
-        event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = g_MagicTarget;
-        event->index = g_MagicRound;
+        event->u.hit = g_MagicRound;
         BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0],
                               &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBattleImpact)].pos);
         g_AkaoCmd.opcode = 0x21;

@@ -4,12 +4,6 @@
 #define BURST_VERTICES 122
 #define BURST_FRAMES 15
 
-typedef struct {
-    s16 slot;
-    s16 pad2[7];
-    s16 hit;
-} MagicHitEvent;
-
 extern SVECTOR g_MagicBurstVertices[BURST_VERTICES];
 extern SVECTOR g_MagicBurstFrom[BURST_VERTICES];
 extern SVECTOR g_MagicBurstTo[BURST_VERTICES];
@@ -135,16 +129,16 @@ void MagicDrawBurst(void) {
 void MagicUpdateDive(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;
     MagicDiveEffect* burst;
-    MagicHitEvent* event;
+    BattleEvent* event;
     VECTOR unused[2]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
     }
     if (effect->frame == 10) {
-        event = (MagicHitEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
-        event->slot = effect->target;
-        event->hit = effect->hit;
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event->target = effect->target;
+        event->u.hit = effect->hit;
         effect->velocity.vy = -210;
         BattleSpawnFloatingIconAtPart(effect->target, 0x23, 0x1000);
         BattlePlaySoundAtActor(0x15A, effect->caster, 0);

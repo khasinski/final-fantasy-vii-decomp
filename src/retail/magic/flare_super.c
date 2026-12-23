@@ -49,7 +49,7 @@ void MagicUpdateSuperFlare(void) {
     s32 n;      // or its yaw
     s32 i;
     s16 level;
-    s16* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
@@ -160,7 +160,7 @@ void MagicUpdateSuperFlare(void) {
         } else {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_DAMAGE);
         }
-        *event = g_MagicTarget;
+        event->target = g_MagicTarget;
     }
     if (effect->frame >= 77) {
         g_MagicVeilColor.cd = 0;

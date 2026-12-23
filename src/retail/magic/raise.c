@@ -126,13 +126,13 @@ void MagicDrawVapour(void) {
 
 void MagicUpdateReaper(void) {
     MagicRaiseEffect* effect = CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 i;
 
     if (effect->frame == 1) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle;
     } else if (effect->frame == 32) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
@@ -271,16 +271,16 @@ void MagicStartDeath(s32 targets, s32 caster) {
 
 void MagicUpdateAngel(void) {
     MagicRaiseEffect* effect;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 1) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle;
     } else if (effect->frame == 26) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }

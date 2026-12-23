@@ -8,13 +8,6 @@
 #define GROUND_VERTEX_COUNT 136
 #define GROUND_STEP_COUNT 8 // rests and moves in turn
 
-typedef struct {
-    s16 pad0[2];
-    SVECTOR pos;
-    s16 pad0C[2];
-    s16 angle;
-} MagicModelEvent;
-
 extern u_long g_MagicTexture[];
 extern SpriteAnim g_MagicCoronaA;
 extern SpriteAnim g_MagicCoronaB;
@@ -230,7 +223,7 @@ void MagicSetTargetShake(s32 distance) {
 void MagicUpdateAttack(void) {
     MagicLamuEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicLamuEffect* child;
-    MagicModelEvent* event;
+    BattleEvent* event;
     SVECTOR* pos;
     VECTOR* placed;
     s32 flag;
@@ -297,11 +290,11 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             MagicSetShake(0);
             BattleFixedPointRampReconfigure(10);
-            event = (MagicModelEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->pos.vx = g_MagicScene.t[0];
             event->pos.vy = g_MagicSource->vy;
             event->pos.vz = g_MagicScene.t[2];
-            event->angle = g_MagicSceneRotation.vy ^ 0x800;
+            event->u.rotY = g_MagicSceneRotation.vy ^ 0x800;
             BattleAkaoCommand(0x22, 0x40, 0x140, 0x141, 0x142);
         }
         if (frame == 10) {

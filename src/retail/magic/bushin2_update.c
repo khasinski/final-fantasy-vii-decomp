@@ -24,13 +24,6 @@ typedef struct {
     u8 boneFlags[2];
 } BattleWeaponModel;
 
-// Sets one of the hits of the attack off.
-typedef struct {
-    s16 target;
-    s16 pad[7];
-    s16 index;
-} MagicSequenceEvent;
-
 extern Bushin2Effect g_BattleEffectSlots[];
 extern MagicActorState g_BattleActorStates[];
 extern BattleWeaponModel g_BattleWeaponModels[];
@@ -130,7 +123,7 @@ void MagicUpdateBushin(void) {
     s32 flag;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* child;
-    MagicSequenceEvent* event;
+    BattleEvent* event;
     s16 distance; // or an angle, or a size
     s16 count;
     s16 i;
@@ -224,9 +217,9 @@ void MagicUpdateBushin(void) {
         MagicSpawnBushinSparks(&offset, 200, -100, 4);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
-        event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = g_MagicTarget;
-        event->index = g_MagicRound;
+        event->u.hit = g_MagicRound;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnHitSprites)];
         child->target = g_MagicTarget;
         child->scale = g_MagicHitScales[g_MagicRound];

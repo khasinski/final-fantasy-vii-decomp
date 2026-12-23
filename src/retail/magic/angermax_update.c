@@ -1,12 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "angermax.h"
 
-typedef struct {
-    s16 target;
-    s16 pad02[7];
-    s16 index;
-} MagicSequenceEvent;
-
 extern s32 g_MagicTarget;
 extern s16 g_MagicHitFrames[];
 extern u8 g_BattleTargetSlots[];
@@ -16,7 +10,7 @@ void MagicSpawnHit(s32 target);
 
 void MagicUpdateHits(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
-    MagicSequenceEvent* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
@@ -29,9 +23,9 @@ void MagicUpdateHits(void) {
         if (g_MagicTarget != 0xFF) {
             BattleEffectRegister(MagicDrawBlade);
             MagicSpawnHit(g_MagicTarget);
-            event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = g_MagicTarget;
-            event->index = effect->startFrame++;
+            event->u.hit = effect->startFrame++;
             BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_BattleModels[g_MagicTarget].rootTrans),
                               0xF);
         } else {

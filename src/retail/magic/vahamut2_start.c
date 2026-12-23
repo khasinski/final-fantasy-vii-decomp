@@ -41,7 +41,7 @@ void MagicToggleTargetFlags(void) {
 // The dragon rises in front of the planet, and later stands behind the beam.
 void MagicMoveSummon(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 t;
 
@@ -52,12 +52,12 @@ void MagicMoveSummon(void) {
             return;
         } else if ((frame -= 207) < 110) {
             if (frame == 0) {
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, g_MagicSummonWork);
-                event->Pos.vx = g_MagicSummonWork->vx + g_MagicPlace.t[0];
-                event->Pos.vy = g_MagicSummonWork->vy + g_MagicPlace.t[1];
-                event->Pos.vz = g_MagicSummonWork->vz + g_MagicPlace.t[2];
-                event->RotY = g_MagicPlaceAngle.vy + 0x800;
+                event->pos.vx = g_MagicSummonWork->vx + g_MagicPlace.t[0];
+                event->pos.vy = g_MagicSummonWork->vy + g_MagicPlace.t[1];
+                event->pos.vz = g_MagicSummonWork->vz + g_MagicPlace.t[2];
+                event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
             }
             t = MagicEaseCamera((frame << 12) / 110, 0x3E0);
             g_MagicSummonPos.vy = ((t * 11200) >> 12) - 10000;
@@ -90,7 +90,7 @@ void MagicMoveSummon(void) {
 void MagicUpdateSequence(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
-    LoadFileEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -107,8 +107,8 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 5) < 10) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnSmoke);
-                event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->file = DRAGON_FILE_SKY;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = DRAGON_FILE_SKY;
                 event->buffer = g_MagicTextures;
                 MagicSpawnShake(50, 0, 20, 0);
             }
@@ -143,8 +143,8 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawFlareDome);
                 BattleEffectRegister(MagicDrawFlareOverlay);
-                event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->file = DRAGON_FILE_BEAM;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = DRAGON_FILE_BEAM;
                 event->buffer = g_MagicTextures;
             }
             if (frame == 15) {

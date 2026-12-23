@@ -40,7 +40,7 @@ void MagicUpdateAttack(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
     MagicEraveEffect* child;
     VECTOR direction;
-    s16* event;
+    BattleEvent* event;
     u8 level;
 
     if (effect->frame <= 0) {
@@ -98,8 +98,8 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == g_MagicHitFrames[effect->u.attack.hit] && effect->u.attack.hit < HIT_COUNT) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
-        event[0] = effect->u.attack.target;
-        event[8] = effect->u.attack.hit;
+        event->target = effect->u.attack.target;
+        event->u.hit = effect->u.attack.hit;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHit)];
         BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[10], &child->pos);
         child->u.attack.target = effect->u.attack.hit;

@@ -44,7 +44,7 @@ void MagicDrawDust(void) {
 void MagicUpdateDash(void) {
     MagicDashEffect* effect = CURRENT_EFFECT;
     MagicDashEffect* dust;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     SVECTOR pos;
     SVECTOR beside;
     SVECTOR* targetPos;
@@ -73,9 +73,9 @@ void MagicUpdateDash(void) {
         MODEL_ROTATION(effect->caster)->vx = 0;
         MODEL_ROTATION(effect->caster)->vy = angle;
         MODEL_ROTATION(effect->caster)->vz = 0;
-        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = target;
-        event->hit = g_MagicRound;
+        event->u.hit = g_MagicRound;
         BattlePlaySoundAtActor(0x15A, target, 0);
         g_MagicRound++;
     }

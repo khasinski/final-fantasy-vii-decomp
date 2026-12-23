@@ -26,7 +26,7 @@ void MagicUpdateSword(void) {
     MATRIX matrix;
     SVECTOR rotation;
     s32 flag;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s16 angle;
     s16 radius;
     s16 i;
@@ -51,9 +51,9 @@ void MagicUpdateSword(void) {
             4, g_MagicJumpFrames[g_MagicHit + 1] - g_MagicJumpFrames[g_MagicHit]);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
-        event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = g_MagicTarget;
-        event->hit = g_MagicHit;
+        event->u.hit = g_MagicHit;
         BattleSpawnFloatingIconAtPart(g_MagicTarget, 0x23, 0xC00);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
         BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);

@@ -185,7 +185,7 @@ void MagicToggleTargets(void) {
 // Odin on his horse: falls from the sky, runs and strikes twice, leaves.
 void MagicUpdateRide(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     MagicOdinEffect* child;
     s32 frame;
     s32 i;
@@ -207,11 +207,11 @@ void MagicUpdateRide(void) {
         // the clouds and the moon come first
     } else if ((frame -= 84) < 60) {
         if (frame == 0) {
-            event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->Pos.vx = 0;
-            event->Pos.vy = -30000;
-            event->Pos.vz = 0;
-            event->RotY = g_MagicStageRotation.vy + 0x800;
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = 0;
+            event->pos.vy = -30000;
+            event->pos.vz = 0;
+            event->u.rotY = g_MagicStageRotation.vy + 0x800;
             g_MagicRider->colorR = 0;
             g_MagicRider->colorG = 0;
             g_MagicRider->colorB = 0;

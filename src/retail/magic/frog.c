@@ -119,7 +119,7 @@ void MagicUpdatePath(void) {
     MagicFrogEffect* child;
     s16 distance;
     s16 i;
-    s16* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
@@ -171,11 +171,11 @@ void MagicUpdatePath(void) {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_REFLECT);
         } else if ((g_BattleHitTargetMask >> effect->target) & 1) {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
-            event[8] = 0;
+            event->u.hit = 0;
         } else {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT);
         }
-        event[0] = effect->target;
+        event->target = effect->target;
     }
     if (++effect->frame == 80) {
         BattleFixedPointRampUpdateInit(0, 10);

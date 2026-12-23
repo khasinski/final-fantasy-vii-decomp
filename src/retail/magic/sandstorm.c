@@ -780,7 +780,7 @@ void MagicAddGreyBars(s32 level) {
 void MagicUpdateSandstorm(void) {
     MagicSandEffect* effect = CURRENT_EFFECT;
     MagicSandEffect* child;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s32 fade;
     s32 size; // of the cloud, then of a ring
     s32 target; // also the speed of a ring: the registers show that the original has both in one variable
@@ -836,9 +836,9 @@ void MagicUpdateSandstorm(void) {
     if (effect->frame >= 38 && effect->frame % 4 == 0) {
         target = g_BattleTargetSlots[effect->target];
         if (target != 0xFF) {
-            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = target;
-            event->hit = effect->target;
+            event->u.hit = effect->target;
             effect->target++;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnHits)];
             BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);

@@ -2,12 +2,6 @@
 
 #include "cometeo.h"
 
-typedef struct {
-    s16 target;
-    s16 pad[7];
-    s16 index;
-} MagicSequenceEvent;
-
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
 
 void MagicDrawComet(void);
@@ -76,7 +70,7 @@ void MagicUpdateComet(void) {
 void MagicUpdateShower(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* child;
-    MagicSequenceEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 target;
 
@@ -93,9 +87,9 @@ void MagicUpdateShower(void) {
             if (frame - 20 >= 0 && ((frame - 20) & 7) == 0) {
                 target = g_BattleTargetSlots[effect->startFrame];
                 if (target != 255) {
-                    event = (MagicSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+                    event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = target;
-                    event->index = effect->startFrame;
+                    event->u.hit = effect->startFrame;
                     effect->startFrame++;
                 }
             }
