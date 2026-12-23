@@ -5,12 +5,12 @@
 
 extern s32 g_CondorFileOffsets[]; // the start of CONDOR_FILE
 
-// The original extends the sign by hand although the value has it already.
+// Extends the sign of a half-word by hand and moves it so that the map has no numbers below 0.
 static inline s32 CondorMapCoord(s16 v) {
     s32 w;
 
     if (v & 0x8000) {
-        w = (s16)v;
+        w = (s16)(v | 0xFFFF0000);
     } else {
         w = v;
     }
